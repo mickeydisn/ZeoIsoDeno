@@ -92,7 +92,7 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "paper", "n": 2 }, { "id": "compass", "n": 1 }],
-        "out": [{ "id": "chart", "n": 1 }],
+        "out": [{ "id": "chart", "n": 3 }],
         "seconds": 15,
         "inCap": 12,
         "outCap": 8

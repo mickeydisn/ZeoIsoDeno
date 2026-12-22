@@ -12,6 +12,7 @@ import { mergePhases } from "@iso-engine/game/phases.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { BuildDef, Rules } from "@iso-engine/game/types.ts";
+import { balance } from "../tools/balance.ts";
 import { LATER } from "../../../iso-game/3d/placeables/index.ts";
 import { readRules } from "../../../libs/server/rules/gameRules.ts";
 
@@ -193,6 +194,10 @@ Deno.test("ages: every workshop holds at least one batch of what it takes and ma
     assert(out <= b.workshop.outCap, `${b.id}: makes ${out}, holds ${b.workshop.outCap}`);
     for (const s of b.workshop.in) assert(s.n <= b.workshop.inCap, `${b.id}: takes ${s.n} ${s.id}`);
   }
+});
+
+Deno.test("ages: each age from 4 to 9 lasts about three quarters of an hour", () => {
+  for (const row of balance(ALL)) assert(row.minutes >= 35 && row.minutes <= 60, `age ${row.age}: ${row.minutes} minutes`);
 });
 
 Deno.test("ages: a second town is founded in age 5", () => {

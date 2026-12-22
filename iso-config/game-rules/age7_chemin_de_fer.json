@@ -244,19 +244,19 @@
       "seconds": 240,
       "cost": [
         { "id": "cutstone", "n": 120 },
-        { "id": "brick", "n": 100 },
+        { "id": "brick", "n": 120 },
         { "id": "steel", "n": 60 },
-        { "id": "sleeper", "n": 60 },
-        { "id": "rail", "n": 80 }
+        { "id": "sleeper", "n": 100 },
+        { "id": "rail", "n": 120 }
       ],
       "max": 1,
       "stages": [
-        { "name": "Piles", "cost": [{ "id": "cutstone", "n": 100 }, { "id": "brick", "n": 60 }] },
+        { "name": "Piles", "cost": [{ "id": "cutstone", "n": 100 }, { "id": "brick", "n": 72 }] },
         {
           "name": "Arches",
-          "cost": [{ "id": "cutstone", "n": 20 }, { "id": "brick", "n": 40 }, { "id": "steel", "n": 60 }]
+          "cost": [{ "id": "cutstone", "n": 20 }, { "id": "brick", "n": 48 }, { "id": "steel", "n": 60 }]
         },
-        { "name": "Voie", "cost": [{ "id": "sleeper", "n": 60 }, { "id": "rail", "n": 80 }] }
+        { "name": "Voie", "cost": [{ "id": "sleeper", "n": 100 }, { "id": "rail", "n": 120 }] }
       ],
       "aura": { "radius": 24, "bonus": 0.25 },
       "rite": { "every": 150 },

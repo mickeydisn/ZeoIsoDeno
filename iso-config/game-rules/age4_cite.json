@@ -62,7 +62,7 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "paper", "n": 3 }, { "id": "cloth", "n": 1 }],
-        "out": [{ "id": "book", "n": 1 }],
+        "out": [{ "id": "book", "n": 2 }],
         "seconds": 15,
         "inCap": 12,
         "outCap": 8
@@ -172,8 +172,8 @@
       "age": 4,
       "seconds": 25,
       "cost": [
-        { "id": "cutstone", "n": 120 },
-        { "id": "brick", "n": 100 },
+        { "id": "cutstone", "n": 80 },
+        { "id": "brick", "n": 60 },
         { "id": "steel", "n": 40 },
         { "id": "glass", "n": 40 },
         { "id": "book", "n": 40 }

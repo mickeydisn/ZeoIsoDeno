@@ -155,7 +155,7 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "circuit", "n": 2 }, { "id": "plastic", "n": 1 }],
-        "out": [{ "id": "chip", "n": 1 }],
+        "out": [{ "id": "chip", "n": 2 }],
         "seconds": 15,
         "inCap": 12,
         "outCap": 8
@@ -174,7 +174,7 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "steel", "n": 2 }, { "id": "copper_ingot", "n": 1 }],
-        "out": [{ "id": "alloy", "n": 2 }],
+        "out": [{ "id": "alloy", "n": 3 }],
         "seconds": 15,
         "inCap": 12,
         "outCap": 8

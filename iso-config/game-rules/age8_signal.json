@@ -245,7 +245,7 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "radio", "n": 1 }, { "id": "tar", "n": 1 }],
-        "out": [{ "id": "tape", "n": 3 }],
+        "out": [{ "id": "tape", "n": 2 }],
         "seconds": 16,
         "inCap": 12,
         "outCap": 8
@@ -278,22 +278,22 @@
       "seconds": 240,
       "cost": [
         { "id": "steel", "n": 120 },
-        { "id": "wire", "n": 100 },
-        { "id": "battery", "n": 40 },
-        { "id": "bulb", "n": 40 },
-        { "id": "radio", "n": 40 },
-        { "id": "crystal", "n": 40 }
+        { "id": "wire", "n": 120 },
+        { "id": "battery", "n": 100 },
+        { "id": "bulb", "n": 120 },
+        { "id": "radio", "n": 100 },
+        { "id": "crystal", "n": 100 }
       ],
       "max": 1,
       "stages": [
-        { "name": "Socle", "cost": [{ "id": "steel", "n": 60 }, { "id": "wire", "n": 40 }] },
+        { "name": "Socle", "cost": [{ "id": "steel", "n": 60 }, { "id": "wire", "n": 48 }] },
         {
           "name": "Mât",
-          "cost": [{ "id": "steel", "n": 60 }, { "id": "wire", "n": 60 }, { "id": "battery", "n": 40 }]
+          "cost": [{ "id": "steel", "n": 60 }, { "id": "wire", "n": 72 }, { "id": "battery", "n": 100 }]
         },
         {
           "name": "Signal",
-          "cost": [{ "id": "bulb", "n": 40 }, { "id": "radio", "n": 40 }, { "id": "crystal", "n": 40 }]
+          "cost": [{ "id": "bulb", "n": 120 }, { "id": "radio", "n": 100 }, { "id": "crystal", "n": 100 }]
         }
       ],
       "aura": { "radius": 24, "bonus": 0.25 },
