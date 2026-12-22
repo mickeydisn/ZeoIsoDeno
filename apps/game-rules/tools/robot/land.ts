@@ -50,10 +50,11 @@ export class Land {
     return at;
   }
 
-  /** The nearest free place for `def` around `at`, with the streets it needs. */
-  spot(def: BuildDef, at: Point, outpost = false): Spot | null {
+  /** The nearest free place for `def` around `at`, with the streets it needs. `to`: see `polePlace`. */
+  spot(def: BuildDef, at: Point, outpost = false, to?: Point): Spot | null {
     const { p } = this, { w, h } = this.size(def), taken = new Set<string>();
     for (const q of p.s.placed) for (const c of q.cells) taken.add(key(c.x, c.y));
+    if (to) return this.polePlace(def, at, to, taken);
     const across = (n: number) => Math.ceil((n + 1) / PITCH), nx = across(w), ny = across(h);
     const near = def.near && p.all(def.near.of).find((q) => q.built);
     const from = near ? { x: near.x, y: near.y } : at;
@@ -92,6 +93,20 @@ export class Land {
           if (!road) continue;
           [best, worth] = [{ x, y, cells, road }, value];
         }
+      }
+    }
+    return best;
+  }
+
+  /** A pole needs no street: any free tile, in reach of the pole at `at` and the nearest to `to`. */
+  private polePlace(def: BuildDef, at: Point, to: Point, taken: Set<string>): Spot | null {
+    const { p } = this, reach = def.pole!.radius * 2 - 1.5;
+    let best: Spot | null = null, left = dist(at, to) - 1;
+    for (let x = Math.ceil(at.x - reach); x <= at.x + reach; x++) {
+      for (let y = Math.ceil(at.y - reach); y <= at.y + reach; y++) {
+        const cells = [{ x, y }], d = dist({ x, y }, to);
+        if (d >= left || dist({ x, y }, at) > reach || x % PITCH === 0 || y % PITCH === 0 || taken.has(key(x, y)) || p.s.paths[key(x, y)] || this.bad.has(`${def.id} ${x},${y}`) || !revealed(p.s, p.rules, x, y) || p.world.view.blocked!(cells)) continue;
+        [best, left] = [{ x, y, cells, road: [] }, d];
       }
     }
     return best;

@@ -77,9 +77,9 @@ export class Brain {
   // ---------- buildings ----------
 
   /** The buildings wanted, the most urgent first. */
-  private wishes(): { id: string; at?: Point }[] {
-    const { p, age } = this, out: { id: string; at?: Point }[] = [], n = (id: string) => p.all(id).length;
-    const want = (id: string, at?: Point) => void out.push({ id, at });
+  private wishes(): { id: string; at?: Point & { to?: Point } }[] {
+    const { p, age } = this, out: { id: string; at?: Point & { to?: Point } }[] = [], n = (id: string) => p.all(id).length;
+    const want = (id: string, at?: Point & { to?: Point }) => void out.push({ id, at });
     for (const id of ["campfire", "hut", "slab", "woodpile"]) if (!n(id)) want(id);
     if (p.depots().length && p.space() < 25) want("woodpile");
     if (p.s.ended) return out; // the rocket left: what is made now is for the hold (colony.ts)
@@ -145,7 +145,7 @@ export class Brain {
       const no = p.lacks(cost, short);
       if (!no) {
         const at = w.at ? { x: w.at.x, y: w.at.y } : undefined;
-        if (p.raise(w.id, at)) {
+        if (p.raise(w.id, at, false, w.at?.to)) {
           this.billed = -1e9;
           return true;
         }
@@ -174,14 +174,14 @@ export class Brain {
   // ---------- power ----------
 
   /** Where the next pole goes: by the power plant, then step by step along a straight line to a machine without power. */
-  private wire(plant: Placed, users: Placed[]): Point | null {
+  private wire(plant: Placed, users: Placed[]): (Point & { to?: Point }) | null {
     const { p } = this, r = p.def("pole").pole!.radius - 0.5, line = p.all("pole").filter((x) => dist(x, plant) < r), rest = p.all("pole").filter((x) => !line.includes(x));
     if (!line.length) return { x: plant.x, y: plant.y };
     for (let i = 0; i < line.length; i++) for (const x of [...rest]) if (dist(x, line[i]) <= r * 2) line.push(...rest.splice(rest.indexOf(x), 1));
     const dark = users.find((q) => !line.some((x) => dist(x, q) < r));
     if (!dark) return null;
-    const last = line.sort((a, b) => dist(a, dark) - dist(b, dark))[0], k = Math.min(1, 10 / dist(last, dark));
-    return { x: last.x + (dark.x - last.x) * k, y: last.y + (dark.y - last.y) * k };
+    const last = line.sort((a, b) => dist(a, dark) - dist(b, dark))[0];
+    return { x: last.x, y: last.y, to: { x: dark.x, y: dark.y } };
   }
 
   /** An electric machine stands near the power plant; a steam one by the steam engine that has the most left to give (the grid reaches 12 steps of path). */
@@ -194,7 +194,7 @@ export class Brain {
     return steam.filter((g) => p.def(g.build).power!.gives).sort((a, b) => left(b) - left(a))[0];
   }
 
-  private power(want: (id: string, at?: Point) => void) {
+  private power(want: (id: string, at?: Point & { to?: Point }) => void) {
     const { p } = this;
     for (const grid of ["steam", "electric"] as const) {
       const users = p.s.placed.filter((q) => p.def(q.build).power?.needs && p.def(q.build).power!.grid === grid && dist(q, p.land.camp) < 90);

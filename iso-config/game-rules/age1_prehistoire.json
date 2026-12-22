@@ -11,6 +11,7 @@
     }
   ],
   "settings": {
+    "fuelCap": 36,
     "nightFrom": 2,
     "nightWork": 0.5,
     "weatherFrom": 2,

@@ -204,8 +204,8 @@ export class Player {
   // ---------- buildings ----------
 
   /** Puts up one building at a good place: its site is planned, the bag brings the pieces, then hands work. */
-  raise(id: string, at: Point = this.land.camp, outpost = false): boolean {
-    const def = this.def(id), spot = this.land.spot(def, at, outpost);
+  raise(id: string, at: Point = this.land.camp, outpost = false, to?: Point): boolean {
+    const def = this.def(id), spot = this.land.spot(def, at, outpost, to);
     if (!spot) return false;
     if (dist(at, this.land.camp) <= CAMP) this.empty(this.cost(def));
     for (const s of this.cost(def)) this.fetch(s.id, Math.min(s.n, 20 * Math.max(1, this.s.inventory.size - 3)));
