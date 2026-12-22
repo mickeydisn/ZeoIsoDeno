@@ -49,7 +49,7 @@ export class Player extends Bot {
   /** Why the last thing wanted could not be had. */
   lack = "";
   /** The most pieces the player picks by hand of a thing a building already makes. */
-  byHand = 12;
+  byHand = 30;
 
   constructor(rules: Rules, difficulty: GameState["difficulty"] = "normal") {
     super(rules, 0);
@@ -178,7 +178,7 @@ export class Player extends Bot {
   /** The whole cost in the bag (nothing is fetched when a part of it does not exist yet). */
   gather(cost: Stack[]): boolean {
     for (const s of cost) {
-      const made = !(recipeFor(this.rules, s.id, this.s.age) && !this.depots().some(() => this.s.placed.some((p) => this.def(p.build).role === "relay" && p.built))) && !!this.s.placed.some((p) => p.built && (this.def(p.build).extractor?.item === s.id || this.def(p.build).workshop?.out.some((o) => o.id === s.id)));
+      const made = !this.land.centers.has(s.id) && !(recipeFor(this.rules, s.id, this.s.age) && !this.depots().some(() => this.s.placed.some((p) => this.def(p.build).role === "relay" && p.built))) && !!this.s.placed.some((p) => p.built && (this.def(p.build).extractor?.item === s.id || this.def(p.build).workshop?.out.some((o) => o.id === s.id)));
       if (made && this.have(s.id) + this.s.placed.reduce((n, p) => n + (this.def(p.build).workshop ? p.store.find((x) => x.id === s.id)?.n ?? 0 : 0), 0) < s.n) return this.no(s.id);
     }
     this.empty(new Set(cost.map((s) => s.id)));

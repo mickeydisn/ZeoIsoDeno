@@ -62,7 +62,7 @@ function queue(p: Player, plan: Plan): string[] {
   const jobs = p.s.placed.reduce((n, q) => n + (p.def(q.build).extractor || p.def(q.build).workshop ? 1 : p.def(q.build).porters ?? 0), 0);
   if (!count_(p, "campfire")) out.push("campfire");
   // growth first: a new bed as soon as all are taken
-  if (people >= beds(p) && beds(p) < Math.max(PEOPLE[plan.age - 1], jobs + 2)) out.push(...["house", "home"].flatMap((r) => open(r).map(([id]) => id)), "hut");
+  if (people >= beds(p) && beds(p) < Math.min(jobs + 2, PEOPLE[plan.age - 1] * 2)) out.push(...["house", "home"].flatMap((r) => open(r).map(([id]) => id)), "hut");
   if (room(p) < 30 || capacity(p) < 60 * Math.min(8, 1 + plan.age * 2)) out.push(...open("depot").map(([id]) => id));
   const shops = p.s.placed.filter((q) => p.def(q.build).workshop).length;
   for (const [id, n] of open("relay")) if (shops && count_(p, id) < Math.min(n, Math.ceil(shops / 3))) out.push(id);
@@ -220,7 +220,7 @@ export function playthrough(rules: Rules, difficulty: GameState["difficulty"] = 
   while (!result) {
     const age = p.s.age, start = p.time, blocked = new Map<string, number>();
     Deno.mkdirSync(dir, { recursive: true });
-    if (age > from) Deno.writeTextFileSync(file(age), JSON.stringify({ save: serialize(p.s), pos: p.pos }));
+    if (age > from && import.meta.main) Deno.writeTextFileSync(file(age), JSON.stringify({ save: serialize(p.s), pos: p.pos }));
     let plan = planFor(rules, age, p.s.unlocks), mark = "", since = p.time, reload: boolean | undefined;
     while (p.s.age === age && !p.s.ended && !result) {
       const before = p.time;

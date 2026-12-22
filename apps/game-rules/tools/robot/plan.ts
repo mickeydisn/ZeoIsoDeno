@@ -89,7 +89,8 @@ export function planFor(rules: Rules, age: number, done: string[]): Plan {
     wanted.push(b);
   };
   build(monument);
-  for (const u of rules.unlocks) if (unlockAge(rules, u) <= age) need(u);
+  // of the others, only those that make the people faster (a good player leaves the rest)
+  for (const u of rules.unlocks) if (unlockAge(rules, u) <= age && (u.effects.carry || u.effects.posts || u.effects.walk || u.effects.bag)) need(u);
   if (monument.role === "launchpad") for (const s of launchNeeds(rules)) add(s.id, s.n);
   // the camp itself: fire, beds, reserves, carriers, a table, a school
   for (const role of ["fire", "table"]) for (const b of rules.builds.filter((x) => x.role === role && x.age <= age)) build(b);
