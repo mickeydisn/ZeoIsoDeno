@@ -10,7 +10,9 @@
  */
 
 import type { ScreenMessageHandler } from "@iso-web/js/screen/index.ts";
-import { MenuTab } from "../headMenu.ts";
+import { el } from "../head/dom.ts";
+import type { MenuTab } from "../head/types.ts";
+import { openInventoryDialog } from "../dialogs/inventory/inventoryDialog.ts";
 
 import {
   initAssetDialog,
@@ -36,101 +38,6 @@ let assetImagePreviewEl: HTMLElement | null = null;
 let itemsBoxSelected: ItemsBox | null = null;
 let itemsBoxSelectingFromMap: boolean = true; // default to pick mode
 let itemsBoxCardEl: HTMLElement | null = null;
-
-// ============================================================================
-// CSS (exported for headMenu)
-// ============================================================================
-
-export const assetCssClass = /*css*/ `
-  #dialog-tool-asset {
-    display: grid;
-    grid-template-columns: 1fr 5fr;
-    grid-template-rows: minmax(0, 1fr); /* each pane scrolls on its own */
-    height: 100%;
-    min-height: 0;
-  }
-  #dialog-tool-asset-group-list {
-    display: flex;
-    flex-direction: column;
-    overflow: auto;
-    gap: 4px;
-  }
-  #dialog-tool-asset-group-list .asset-mgroup-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  #dialog-tool-asset-group-list .asset-mgroup-item {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  /* hide the real checkbox — its label does the toggling */
-  #dialog-tool-asset-group-list input.asset-mgroup-cb {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-    margin: 0;
-    width: 0;
-    height: 0;
-  }
-  /* mgroup header */
-  #dialog-tool-asset-group-list label.asset-mgroup-label {
-    display: block;
-    padding: 6px 10px;
-    background: #4a4a4a;
-    color: #fff;
-    border: 1px solid #555;
-    border-radius: 4px;
-    font-weight: bold;
-    font-size: 0.85rem;
-    cursor: pointer;
-    user-select: none;
-  }
-  #dialog-tool-asset-group-list label.asset-mgroup-label:hover {
-    background: #5a5a5a;
-  }
-  /* sub list: closed by default, open when its checkbox is checked */
-  #dialog-tool-asset-group-list .asset-group-sub-list {
-    display: none;
-    list-style: none;
-    margin: 2px 0 0 0;
-    padding: 0 0 0 10px;
-    border-left: 2px solid #666;
-  }
-  #dialog-tool-asset-group-list input.asset-mgroup-cb:checked ~ .asset-group-sub-list {
-    display: block;
-  }
-  #dialog-tool-asset-group-list .asset-group-item {
-    list-style: none;
-    padding: 1px 0;
-    margin: 0;
-  }
-  #dialog-tool-asset-group-list .asset-group-item .select-btn {
-    width: 100%;
-    text-align: left;
-    background: #2a2a2a;
-    border: 1px solid #444;
-    color: #ccc;
-    padding: 3px 8px;
-    border-radius: 3px;
-    cursor: pointer;
-    font-size: 0.8rem;
-    font-family: monospace;
-  }
-  #dialog-tool-asset-group-list .asset-group-item .select-btn:hover {
-    background: #3a3a3a;
-    color: #fff;
-    border-color: #777;
-  }
-  #dialog-tool-asset-image-list {
-    display: flex;
-    overflow: scroll;
-  }
-`;
 
 // ============================================================================
 // ASSET CARD MOUNT FUNCTIONS
@@ -201,70 +108,29 @@ function mountItemsBoxCard(container: HTMLElement): void {
 
 function renderItemsBoxCard(): void {
   if (!itemsBoxCardEl) return;
+  const picking = itemsBoxSelectingFromMap;
+  const button = (text: string, title: string, onClick: () => void, extra = "") => {
+    const b = el("button", { class: `dlg-btn ${extra}`, title, "aria-label": title }, text);
+    b.addEventListener("click", onClick);
+    return b;
+  };
 
-  const modeLabel = itemsBoxSelectingFromMap ? "🎯 Pick" : "📍 Place";
-  const modeColor = itemsBoxSelectingFromMap ? "#a75" : "#4a7";
-
-  itemsBoxCardEl.innerHTML = `
-    <div style="display:flex;flex-direction:row;gap:8px;padding:8px;color:#fff;font-family:monospace;min-width:220px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <strong style="font-size:1rem;">📦 ItemsBox</strong>
-        <span id="itemsbox-mode" style="padding:3px 10px;border-radius:12px;font-size:0.75rem;background:${modeColor};">${modeLabel}</span>
-      </div>
-      <div id="itemsbox-selected" style="padding:8px 10px;background:#333;border-radius:4px;font-size:0.9rem;text-align:center;font-weight:bold;white-space:pre-wrap;word-break:break-word;min-height:20px;">
-        ${itemsBoxSelected?.title || "No box selected"}
-      </div>
-      <div style="display:flex;flex-direction:row;gap:4px;">
-        <button id="itemsbox-create" style="flex:1;padding:6px 8px;border:none;border-radius:4px;background:#4a7;color:#fff;cursor:pointer;font-size:0.8rem;">➕ New</button>
-        <button id="itemsbox-edit" style="flex:1;padding:6px 8px;border:none;border-radius:4px;background:#57a;color:#fff;cursor:pointer;font-size:0.8rem;">✏️ Edit</button>
-        <button id="itemsbox-clear" style="flex:1;padding:6px 8px;border:none;border-radius:4px;background:#c33;color:#fff;cursor:pointer;font-size:0.8rem;">🗑️ Clear</button>
-      </div>
-      <div style="display:flex;flex-direction:row;gap:4px;">
-        <button id="itemsbox-toggle" style="flex:1;padding:6px 8px;border:none;border-radius:4px;background:${modeColor};color:#fff;cursor:pointer;font-size:0.8rem;">${
-    itemsBoxSelectingFromMap ? "➡️ Switch to Place" : "🎯 Switch to Pick"
-  }</button>
-      </div>
-    </div>
-  `;
-
-  itemsBoxCardEl.querySelector("#itemsbox-create")?.addEventListener(
-    "click",
-    () => openItemsBoxDialog(),
-  );
-  itemsBoxCardEl.querySelector("#itemsbox-edit")?.addEventListener(
-    "click",
-    () => {
-      if (itemsBoxSelected) {
-        openItemsBoxDialog(itemsBoxSelected);
-      }
-    },
-  );
-  itemsBoxCardEl.querySelector("#itemsbox-toggle")?.addEventListener(
-    "click",
-    () => {
+  itemsBoxCardEl.replaceChildren(el("div", { class: "menu-card" },
+    el("strong", {}, `📦 ${itemsBoxSelected?.title || "No box selected"}`),
+    el("span", { class: "dlg-label" }, picking ? "🎯 Pick" : "📍 Place"),
+    button("➕ New", "Write a new box", () => openItemsBoxDialog()),
+    button("✏️ Edit", "Edit the selected box", () => {
+      if (itemsBoxSelected) openItemsBoxDialog(itemsBoxSelected);
+    }),
+    button("🗑️ Clear", "Remove the box of the last tile", () => gameWorker.postMessage(msgToWorker.clearItemsBoxAtTile({ x: undefined, y: undefined }))),
+    button(picking ? "➡️ Switch to Place" : "🎯 Switch to Pick", "Change what a tap on the map does", () => {
       itemsBoxSelectingFromMap = !itemsBoxSelectingFromMap;
-      gameWorker.postMessage(msgToWorker.setSelectingTile({
-        value: itemsBoxSelectingFromMap,
-      }));
-      // When switching to place mode, also activate the place tool
-      if (!itemsBoxSelectingFromMap) {
-        gameWorker.postMessage(msgToWorker.setActiveTool({
-          toolId: "place_itemsbox",
-        }));
-      }
+      gameWorker.postMessage(msgToWorker.setSelectingTile({ value: itemsBoxSelectingFromMap }));
+      if (!itemsBoxSelectingFromMap) gameWorker.postMessage(msgToWorker.setActiveTool({ toolId: "place_itemsbox" }));
       renderItemsBoxCard();
-    },
-  );
-  itemsBoxCardEl.querySelector("#itemsbox-clear")?.addEventListener(
-    "click",
-    () => {
-      // Send a clear itemsbox command (removes box from current/selected tile)
-      gameWorker.postMessage(msgToWorker.clearItemsBoxAtTile({
-        x: 0,
-        y: 0,
-      }));
-    },
-  );
+    }, "is-primary"),
+    button("🎒", "Open the inventory", () => openInventoryDialog(gameWorker, "items")),
+  ));
 }
 
 // ============================================================================
@@ -354,78 +220,39 @@ export function handleItemsBoxOverlayOpen(box: ItemsBox): void {
 // MENU TAB FACTORY
 // ============================================================================
 
-export const assetMenuTab = (
-  gw: Worker,
-  _init_handlers: ScreenMessageHandler,
-) => {
+export const assetMenuTab = (gw: Worker): MenuTab => {
   gameWorker = gw;
 
   return {
     id: "Struct",
     icon: "🧩",
+    label: "Objects",
     sub: [
       {
         id: "clean_asset",
         icon: "🧹",
+        label: "Remove objects",
+        toolId: "clear_items",
         usesBrushSize: true,
-        params: [
-          {
-            id: "brushSize",
-            type: "range",
-            min: 1,
-            max: 9,
-            step: 2,
-            default: 3,
-            callback_change: (value) => {
-              gameWorker.postMessage(msgToWorker.setBrushSize({
-                size: Number(value), // ranges send a number
-              }));
-            },
-          },
-        ],
-        callback_select: () => {
-          gameWorker.postMessage(msgToWorker.setActiveTool({
-            toolId: "clear_items",
-          }));
-        },
+        params: [{ id: "brushSize", label: "Brush size", type: "range", min: 1, max: 9, step: 2, default: 3 }],
       },
       {
         id: "add_asset",
         icon: "+",
-        callback_select: () => {
-          gameWorker.postMessage(msgToWorker.setActiveTool({
-            toolId: "place_asset",
-          }));
-        },
+        label: "Place an object",
+        toolId: "place_asset",
         params: [
-          {
-            id: "assetsList2",
-            type: "div",
-            mount: mountAssetListCard,
-          },
-          {
-            id: "assetBox2",
-            type: "div",
-            mount: mountAssetPreviewCard,
-          },
+          { id: "assetsList2", type: "div", mount: mountAssetListCard },
+          { id: "assetBox2", type: "div", mount: mountAssetPreviewCard },
         ],
       },
       {
         id: "itemsBox",
         icon: "📦",
-        callback_select: () => {
-          gameWorker.postMessage(msgToWorker.setActiveTool({
-            toolId: "place_itemsbox",
-          }));
-        },
-        params: [
-          {
-            id: "itemsBoxCard",
-            type: "div",
-            mount: mountItemsBoxCard,
-          },
-        ],
+        label: "Text boxes",
+        toolId: "place_itemsbox",
+        params: [{ id: "itemsBoxCard", type: "div", mount: mountItemsBoxCard }],
       },
     ],
-  } as MenuTab;
+  };
 };

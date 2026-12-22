@@ -13,7 +13,7 @@
  * The "Selected" name is refreshed by selectBuilding() (dialogs/building/post.ts).
  */
 
-import { MenuTab } from "@iso-web/js/menu/headMenu.ts";
+import type { MenuTab } from "../head/types.ts";
 import type { ScreenMessageHandler } from "@iso-web/js/screen/index.ts";
 
 import { openJsonDialog } from "../dialogs/building/buildingDialogConfig.ts";
@@ -76,6 +76,8 @@ export const buildingMenuTab = (
     {
       id: "place",
       icon: "🏠",
+      label: "Build here",
+      toolId: "place_building",
       callback_select: () => {
         const currentId = getSelectedBuildingId();
         if (currentId) {
@@ -83,40 +85,28 @@ export const buildingMenuTab = (
             configId: currentId,
           }));
         }
-        gameWorker.postMessage(msgToWorker.setActiveTool({
-          toolId: "place_building",
-        }));
       },
       params: [
         { id: "place_card", type: "div" as const, mount: mountPlaceCard },
-        {
-          id: "growSize",
-          type: "range",
-          min: 5,
-          max: 300,
-          step: 5,
-          default: getGrowSizeValue(),
-          callback_change: (value: number | string) => {
-            gameWorker.postMessage(msgToWorker.setBuildingParams({
-              growLoop: Number(value),
-            }));
-          },
-        },
+        { id: "growSize", label: "Size", type: "range", min: 5, max: 300, step: 5, default: getGrowSizeValue() },
       ],
     },
     {
       id: "select_config",
       icon: "📋",
+      label: "Choose a building",
       callback_select: () => openBuildingDialog(),
     },
     {
       id: "asset_preview",
       icon: "🎨",
+      label: "Building tiles",
       callback_select: withSelectedBuilding(openAssetDialog),
     },
     {
       id: "json_config",
       icon: "📄",
+      label: "Building JSON",
       callback_select: withSelectedBuilding(openJsonDialog),
     },
   ];
@@ -124,6 +114,7 @@ export const buildingMenuTab = (
   return {
     id: "building",
     icon: "🏡",
+    label: "Buildings",
     sub,
   } as MenuTab;
 };
