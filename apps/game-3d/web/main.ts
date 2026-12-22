@@ -23,6 +23,7 @@ import { GameView } from "./gameView.ts";
 import { stage3d } from "./stage3d.ts";
 import { loadKit } from "../../../libs/3d/character/people/kit.ts";
 import { modelOf } from "./works.ts";
+import { landOf } from "./landOf.ts";
 
 // the people are made ready behind the title screen
 loadKit().catch(() => {});
@@ -119,11 +120,10 @@ try {
   const { conf } = parseMapFiles(configs[MAP]);
   // after the rocket, another world has its own map, drawn with the seed of its save
   jeu.onPlanet = (planet, planetSeed) => {
-    const land = planet ? parseMapFiles(configs[planet.map]).conf : conf;
-    const drawn = planet ? { ...land, world: { ...land.world, seed: String(planetSeed) } } : conf;
-    setLand(drawn);
-    if (world.voxel) world.voxel.town = planet ? null : towns[MAP] ?? null;
-    scene.start(drawn, CHUNKS, true);
+    const land = landOf(conf, planet ? { map: planet.map, conf: parseMapFiles(configs[planet.map]).conf } : null, planetSeed, towns[MAP] ?? null);
+    setLand(land.conf);
+    if (world.voxel) world.voxel.town = land.town;
+    scene.start(land.conf, CHUNKS, land.city);
     applyGround(scene, render);
   };
   seed = conf.world.seed;

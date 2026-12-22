@@ -12,7 +12,8 @@
   ],
   "settings": {
     "pathKinds": {
-      "belt": { "speed": 1, "item": "plastic", "n": 1, "age": 9, "needs": "tapis", "name": "Tapis roulant" }
+      "belt": { "speed": 1, "item": "plastic", "n": 1, "age": 9, "needs": "tapis", "name": "Tapis roulant" },
+      "asphalt": { "speed": 2.2, "item": "concrete", "n": 1, "age": 9, "name": "Asphalte" }
     }
   },
   "items": [
@@ -25,7 +26,77 @@
     { "id": "engine", "name": "Moteur-fusée", "stack": 20, "color": "#B5533F" },
     { "id": "ration", "name": "Ration", "stack": 20, "color": "#8FA05C" },
     { "id": "chip", "name": "Puce de données", "stack": 20, "color": "#3A6EA5" },
-    { "id": "rocket_fuel", "name": "Carburant de fusée", "stack": 20, "color": "#F06A2A" }
+    { "id": "rocket_fuel", "name": "Carburant de fusée", "stack": 20, "color": "#F06A2A" },
+    {
+      "id": "chainsaw",
+      "name": "Tronçonneuse",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "axe", "tier": 5, "speed": 9, "more": 5, "reach": 2 }
+    },
+    {
+      "id": "jackhammer",
+      "name": "Marteau-piqueur",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "pickaxe", "tier": 5, "speed": 9, "more": 5, "reach": 2 }
+    },
+    {
+      "id": "brushcutter",
+      "name": "Débroussailleuse",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "knife", "tier": 5, "speed": 9, "more": 5, "reach": 2 }
+    },
+    { "id": "concrete", "name": "Béton", "stack": 40, "color": "#9A968C" }
+  ],
+  "recipes": [
+    {
+      "id": "chainsaw",
+      "name": "Tronçonneuse",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 3 }, { "id": "piston", "n": 1 }, { "id": "fuel", "n": 1 }],
+      "out": { "id": "chainsaw", "n": 1 },
+      "seconds": 10,
+      "needs": "petrole"
+    },
+    {
+      "id": "jackhammer",
+      "name": "Marteau-piqueur",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 4 }, { "id": "piston", "n": 2 }, { "id": "fuel", "n": 1 }],
+      "out": { "id": "jackhammer", "n": 1 },
+      "seconds": 10,
+      "needs": "petrole"
+    },
+    {
+      "id": "brushcutter",
+      "name": "Débroussailleuse",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 2 }, { "id": "piston", "n": 1 }, { "id": "fuel", "n": 1 }],
+      "out": { "id": "brushcutter", "n": 1 },
+      "seconds": 10,
+      "needs": "petrole"
+    },
+    {
+      "id": "concrete",
+      "name": "Béton",
+      "at": "slab",
+      "in": [{ "id": "gravel", "n": 3 }, { "id": "sand", "n": 1 }, { "id": "ash", "n": 1 }],
+      "out": { "id": "concrete", "n": 2 },
+      "seconds": 6,
+      "needs": "petrole"
+    },
+    {
+      "id": "parpaings",
+      "name": "Parpaings",
+      "at": "slab",
+      "in": [{ "id": "concrete", "n": 1 }],
+      "out": { "id": "cutstone", "n": 2 },
+      "seconds": 3,
+      "needs": "petrole",
+      "optional": true
+    }
   ],
   "harvest": [
     {
@@ -331,21 +402,21 @@
       "age": 9,
       "seconds": 240,
       "cost": [
-        { "id": "cutstone", "n": 100 },
-        { "id": "steel", "n": 80 },
-        { "id": "alloy", "n": 60 },
-        { "id": "wire", "n": 80 },
-        { "id": "circuit", "n": 50 },
-        { "id": "plastic", "n": 60 },
+        { "id": "cutstone", "n": 60 },
+        { "id": "steel", "n": 50 },
+        { "id": "alloy", "n": 45 },
+        { "id": "wire", "n": 50 },
+        { "id": "circuit", "n": 32 },
+        { "id": "plastic", "n": 40 },
         { "id": "chip", "n": 10 }
       ],
       "max": 1,
       "stages": [
-        { "name": "Socle", "cost": [{ "id": "cutstone", "n": 100 }, { "id": "steel", "n": 40 }] },
-        { "name": "Tour", "cost": [{ "id": "steel", "n": 40 }, { "id": "alloy", "n": 40 }] },
-        { "name": "Câblage", "cost": [{ "id": "wire", "n": 80 }, { "id": "circuit", "n": 30 }] },
-        { "name": "Bras", "cost": [{ "id": "alloy", "n": 20 }, { "id": "plastic", "n": 60 }] },
-        { "name": "Contrôle", "cost": [{ "id": "circuit", "n": 20 }, { "id": "chip", "n": 10 }] }
+        { "name": "Socle", "cost": [{ "id": "cutstone", "n": 60 }, { "id": "steel", "n": 25 }] },
+        { "name": "Tour", "cost": [{ "id": "steel", "n": 25 }, { "id": "alloy", "n": 30 }] },
+        { "name": "Câblage", "cost": [{ "id": "wire", "n": 50 }, { "id": "circuit", "n": 20 }] },
+        { "name": "Bras", "cost": [{ "id": "alloy", "n": 15 }, { "id": "plastic", "n": 40 }] },
+        { "name": "Contrôle", "cost": [{ "id": "circuit", "n": 12 }, { "id": "chip", "n": 10 }] }
       ],
       "aura": { "radius": 24, "bonus": 0.25 },
       "rite": { "every": 150 }
@@ -536,7 +607,7 @@
       "id": "tapis",
       "name": "Le tapis roulant",
       "text": "Les objets avancent seuls, sans porteur.",
-      "cost": [{ "id": "chip", "n": 15 }],
+      "cost": [{ "id": "chip", "n": 10 }],
       "age": 9,
       "seconds": 3,
       "effects": {}
@@ -545,7 +616,7 @@
       "id": "solaire",
       "name": "Le solaire",
       "text": "Le soleil donne du courant, sans charbon.",
-      "cost": [{ "id": "chip", "n": 15 }],
+      "cost": [{ "id": "chip", "n": 10 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["solarfarm"] }
@@ -554,7 +625,7 @@
       "id": "immeubles",
       "name": "Les immeubles",
       "text": "Vingt habitants dans une seule tour.",
-      "cost": [{ "id": "chip", "n": 20 }],
+      "cost": [{ "id": "chip", "n": 12 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["tower"] },
@@ -564,7 +635,7 @@
       "id": "robots",
       "name": "Les robots",
       "text": "Des porteurs de métal qui ne dorment jamais.",
-      "cost": [{ "id": "chip", "n": 25 }],
+      "cost": [{ "id": "chip", "n": 15 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["robothub"] },
@@ -574,7 +645,7 @@
       "id": "avion",
       "name": "L'avion",
       "text": "Les villes à portée d'ailes, en un instant.",
-      "cost": [{ "id": "chip", "n": 25 }],
+      "cost": [{ "id": "chip", "n": 15 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["airport"] },
@@ -584,7 +655,7 @@
       "id": "coque",
       "name": "La coque",
       "text": "La peau de la fusée, plaque après plaque.",
-      "cost": [{ "id": "chip", "n": 30 }],
+      "cost": [{ "id": "chip", "n": 18 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["hullworks"] },
@@ -594,7 +665,7 @@
       "id": "moteurs",
       "name": "Les moteurs",
       "text": "Un coeur de feu pour quitter la terre.",
-      "cost": [{ "id": "chip", "n": 30 }],
+      "cost": [{ "id": "chip", "n": 18 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["engineworks", "fuelplant"] },
@@ -604,7 +675,7 @@
       "id": "rations",
       "name": "Les rations",
       "text": "Manger loin de la maison, pendant des mois.",
-      "cost": [{ "id": "chip", "n": 30 }],
+      "cost": [{ "id": "chip", "n": 15 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["rationplant"] }
@@ -613,7 +684,7 @@
       "id": "pas_de_tir",
       "name": "Le pas de tir",
       "text": "Le dernier chantier : de là, on repart.",
-      "cost": [{ "id": "chip", "n": 40 }],
+      "cost": [{ "id": "chip", "n": 25 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["launchpad"] },
@@ -631,7 +702,14 @@
       "plans": ["solaire", "tapis", "immeubles"]
     }
   ],
-  "texts": { "few_oil": "Pas assez de pétrole autour : {n} cases sur {need}.", "plant_ore_oil": "Pétrole" },
+  "texts": {
+    "few_oil": "Pas assez de pétrole autour : {n} cases sur {need}.",
+    "plant_ore_oil": "Pétrole",
+    "item_use_chainsaw": "Coupe les arbres 9 fois plus vite, 5 de plus à chaque geste et atteint 2 cases plus loin.",
+    "item_use_jackhammer": "Casse la pierre et les minerais 9 fois plus vite, 5 de plus à chaque geste et atteint 2 cases plus loin.",
+    "item_use_brushcutter": "Coupe les plantes 9 fois plus vite, 5 de plus à chaque geste et atteint 2 cases plus loin.",
+    "item_use_concrete": "Routes d’asphalte, et parpaings à la place de la pierre taillée."
+  },
   "links": [
     {
       "id": "plane",
@@ -645,11 +723,11 @@
   "launch": {
     "seconds": 30,
     "needs": [
-      { "id": "hull", "n": 40 },
+      { "id": "hull", "n": 25 },
       { "id": "engine", "n": 5 },
-      { "id": "rocket_fuel", "n": 60 },
-      { "id": "ration", "n": 40 },
-      { "id": "chip", "n": 20 }
+      { "id": "rocket_fuel", "n": 40 },
+      { "id": "ration", "n": 24 },
+      { "id": "chip", "n": 10 }
     ]
   }
 }

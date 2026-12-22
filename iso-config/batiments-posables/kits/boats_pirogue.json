@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "boats",
+  "style": "lowpoly",
+  "description": "One hollowed trunk and a paddle. Moving thing.",
+  "palette": {},
+  "params": {
+    "piece": "pirogue"
+  }
+}

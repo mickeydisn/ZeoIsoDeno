@@ -31,7 +31,7 @@ const VERTEX = /* glsl */ `
   {
     vec4 ww = vec4(transformed, 1.0);
     vec3 wn = objectNormal;
-    vWallUp = transformed.y;
+    vWallUp = transformed.y - aBase; // the floor of the building, in a merged mesh (0 elsewhere)
 #ifdef USE_INSTANCING
     ww = instanceMatrix * ww;
     wn = mat3(instanceMatrix) * wn;
@@ -316,13 +316,13 @@ export function addWallTexture(mat: THREE.Material, spin = false): void {
     shader.uniforms.uNight = WALL_NIGHT;
     Object.assign(shader.uniforms, PACK);
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", `#include <common>\nattribute vec4 aFx;\n${VARYINGS}`)
+      .replace("#include <common>", `#include <common>\nattribute vec4 aFx;\nattribute float aBase;\n${VARYINGS}`)
       .replace("#include <project_vertex>", `#include <project_vertex>\n${spin ? VERTEX_SPIN : VERTEX}`);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>\nuniform float uNight;\n${DEFINES}\n${PACK_COMMON}\n${COMMON}`)
       .replace("#include <color_fragment>", `#include <color_fragment>\nvec3 wTint = diffuseColor.rgb;\n${FRAGMENT}\n${PACK_FRAGMENT}`)
       .replace("#include <specularmap_fragment>", "float specularStrength = 1.0 + wShine * 24.0;")
-      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  normal = bumpNormal(-vViewPosition, normal, wH);\n  normal = normalize(normal + (viewMatrix * vec4(wBump * 1.4, 0.0)).xyz);")
+      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  normal = bumpNormal(-vViewPosition, normal, wH);\n  normal = normalize(normal + (viewMatrix * vec4(wBump * 2.2, 0.0)).xyz);")
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance += wGlow;");
   };
 }

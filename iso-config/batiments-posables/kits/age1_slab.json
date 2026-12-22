@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "age1",
+  "style": "lowpoly",
+  "description": "Age 1: a slab on three stone legs, flints and a hammer. 1 x 1.",
+  "palette": {},
+  "params": {
+    "piece": "slab",
+    "fill": 100
+  }
+}

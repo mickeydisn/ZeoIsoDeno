@@ -1,4 +1,5 @@
 /** The buildings of the later ages (6 to 9) and the moving things of the map. */
+import { BOATS, SHORE } from "./boats.ts";
 import { INDUSTRY } from "./industry.ts";
 import { MOVING } from "./moving.ts";
 import { PLANETS } from "./planets.ts";
@@ -9,7 +10,7 @@ import type { LaterSpec } from "./spec.ts";
 
 export type { LaterSpec } from "./spec.ts";
 
-export const LATER: LaterSpec[] = [...INDUSTRY, ...RAILWAY, ...SIGNAL, ...TODAY, ...MOVING, ...PLANETS];
+export const LATER: LaterSpec[] = [...INDUSTRY, ...RAILWAY, ...SIGNAL, ...TODAY, ...MOVING, ...BOATS, ...SHORE, ...PLANETS];
 
 /** Colour shades of the later ages, one per variant: brick, roof slate, white panels. */
 export const LATER_COLORS = {

@@ -42,7 +42,12 @@ mounted like the others).
 - **Calendar** (`libs/engine/game/clock.ts`): 24 minutes a day, a month a day; the page turns the hour into the hour of the light (`lightHour`) for `scene.setClock`, so dawn ends at sunrise and dusk starts at sunset; the plate shows the hour and month, the sun times on hover.
 - **Paths** (`libs/engine/game/roads.ts`): three kinds; `routeTool.ts` keeps the kind in hand (the path key again: the next one) and shows the bill, `works.ts` draws planks and cobbles on the earth, `player.pace` makes the player faster on them.
 - **Wrecked capsule** (the start): its own kit `voxelBuilding/kits/camp_capsule.ts` and configs in `batiments-posables/`; `works.ts` draws it instead of a building site, with its smoke (`CAPSULE_SMOKE`) and no flag; `tips.ts` (`siteText`) says it is searched, not built.
-- **Fluidity**: in a crowd only the nearest citizens in view have a detailed model (`scene.citizenDetail`, the others are two instanced shapes, made in `works.ts`); what is only shown (flags, alerts, sounds) reads `flows` through `libs/web/gameUi/flowsNow.ts`, once for all; `essai/fluidite.ts` measures it.
+- **Fluidity**: in a crowd only the nearest citizens in view have a detailed model (`scene.citizenDetail`, the others are two instanced shapes, made in `works.ts`); what is only shown (signs over stuck buildings, alerts, sounds) reads `flows` through `libs/web/gameUi/flowsNow.ts`, once for all; `essai/fluidite.ts` measures it.
+  - A town's buildings and their ground patches are one mesh per block of 12 x 12 tiles (`townBatch.ts`); the launch pad stays apart. `aBase` (wallFx.ts) keeps the height of each floor.
+  - `flows` is read again for each new state only when it is cheap (under 4 ms); else every 750 ms at least.
+  - Trial: `essai/grande-ville.ts` with `essai/probe.ts` (JS time, draws, triangles, programs, warm-up apart); `build-player.ts --readable` for profiles.
+  - Figures (22/12, RTX 4050, shared PC, 300 buildings + 300 citizens), before then after: frame median 28.6 -> 23.5 ms, 95 % 169 -> 49 ms, worst 242 -> 78 ms. Batching alone (0 citizens): 699 -> 400 draws. At 500 + 300: 22 / 67 / 107 ms.
+  - Left: loading still stops for 11 to 18 s (shaders compiled), the detailed citizens are most of the draws, no far model of the buildings.
 - **Config store**: `game-rules` is a normal domain (`libs/engine/config/paths.ts`, `pipeline.ts`, `libs/server/rules/configHandler.ts`), mounted in `webServer.ts` and listed in `libs/web/appNav.ts`.
 - **Characters**: the rigger characters (`libs/3d/character/`) walk as the player and the citizens; `species.ts` has the extra species.
 - **The rest of the world** (`scene.ts`, `chunks.ts`, `flora.ts`, `player.ts`): the game adds a `player` mode with a top view, harvest of plants, collisions, and a few hooks the page uses (`world.plantAt`, `groundAt`, `trunksNear`).
@@ -103,6 +108,16 @@ Lines added and removed since your first commit. The new files are not listed he
   Key N on a building takes the same one in hand; once placed, the path to it draws itself (`libs/web/gameUi/build/extend.ts`).
 - The wall, bench, fountain and lamp change model along the ages (`libs/web/gameUi/build/eraLook.ts`); a placed one keeps
   the age it was built in (`Placed.age`). Paved paths are dark asphalt from age 9. The 2D page keeps the player's place.
+
+## Boats
+
+- Models: kit `boats` (`libs/engine/generator/voxelBuilding/kits/boats.ts`, `ships.ts`, `boatParts.ts`), moving
+  parts in `boatsMoving.ts`. No mirrored variant; the bow is +x, the water z = 0.
+- Drawing: `iso-game/3d/movers.ts` (roll, moving parts, load), `moverLooks.ts` (load slots, size), `moverFx.ts`
+  (wake, smoke), `cargo.ts` (shape of a load by item id).
+- Links: `web/boatLinks.ts` (boats of a link, waiting at quays). The player aboard: `web/sailor.ts` and the
+  `boat` hook of `player.ts`. Water anywhere on the map: `ChunkQueries.wetTile`.
+- Pictures: `essai/flotte.ts <port> <folder>` (needs `serveur.ts`).
 
 ## Sounds (the Atelier de sons)
 

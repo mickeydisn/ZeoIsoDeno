@@ -27,6 +27,9 @@ export const hasPicture = (id: string): boolean => id in ITEM_PICTURES;
 export const NEAR_PICTURE: Record<string, string> = {
   pickaxe: "axe", knife: "axe", torch: "wood", basket: "rope", peg: "wood", thatch: "fiber", bucket: "rope",
   pot: "clay", hinge: "nail", wheel: "plank", lamp: "resin",
+  // the tools by age: the flint axe for now (agents/gp-specs/icones-outils.md)
+  ...Object.fromEntries(["hammer", "shovel", "drill", "chainsaw", "jackhammer", "brushcutter",
+    ...["iron", "bronze", "steel"].flatMap((m) => ["axe", "pickaxe", "sickle", "hammer", "shovel"].map((t) => `${m}_${t}`))].map((id) => [id, "axe"])),
 };
 
 let sack = "";

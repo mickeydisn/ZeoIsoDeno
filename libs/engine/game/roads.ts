@@ -1,5 +1,5 @@
 /**
- * The three kinds of path: how fast each one is walked, what a tile of it costs, and the bill of a
+ * The kinds of path: how fast each one is walked, what a tile of it costs, and the bill of a
  * stroke (the same for the engine and for the drawing screen).
  */
 import { count } from "./inventory.ts";
@@ -9,12 +9,15 @@ import type { GameState, PathKind, PathTile, Point, Rules, Stack } from "./types
 export const PATH_KINDS: Record<PathKind, { speed: number; item?: string; n?: number; also?: Stack[]; age?: number; load?: number; cap?: number; needs?: string; name?: string }> = {
   earth: { speed: 1 },
   planks: { speed: 1.3, item: "wood", n: 1 },
+  gravel: { speed: 1.45, item: "gravel", n: 1, age: 2 },
   stone: { speed: 1.6, item: "stone", n: 1, age: 3 },
+  flagstone: { speed: 1.9, item: "cutstone", n: 1, age: 4 },
+  asphalt: { speed: 2.2, item: "concrete", n: 1, age: 9 },
   rail: { speed: 3, load: 4, item: "iron", n: 1, age: 6 },
   erail: { speed: 4, load: 5, item: "iron", n: 1, age: 8 },
   belt: { speed: 1, item: "iron", n: 1, age: 6 },
 };
-const RANK: Record<PathKind, number> = { earth: 0, planks: 1, stone: 2, rail: 3, erail: 4, belt: 5 };
+const RANK: Record<PathKind, number> = { earth: 0, planks: 1, gravel: 2, stone: 3, flagstone: 4, asphalt: 5, rail: 6, erail: 7, belt: 8 };
 
 export const kindOf = (v: PathTile): PathKind => v === true ? "planks" : v;
 export const tileOf = (k: PathKind): PathTile => k === "planks" ? true : k;

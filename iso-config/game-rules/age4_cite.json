@@ -10,6 +10,9 @@
       "reveal": 5
     }
   ],
+  "settings": {
+    "pathKinds": { "flagstone": { "speed": 1.9, "item": "cutstone", "n": 1, "age": 4, "name": "Dalles" } }
+  },
   "items": [
     { "id": "paper", "name": "Papier", "stack": 20, "color": "#EFE8D4" },
     { "id": "book", "name": "Livre", "stack": 20, "color": "#8A4B3A" },
@@ -18,7 +21,42 @@
     { "id": "glass", "name": "Verre", "stack": 20, "color": "#A8DCD8" },
     { "id": "steel", "name": "Acier", "stack": 20, "color": "#6F7C8C" },
     { "id": "nozzle_broken", "name": "Tuyère tordue", "stack": 1, "color": "#6A6A72" },
-    { "id": "nozzle_fixed", "name": "Tuyère réparée", "stack": 1, "color": "#B8BCC8" }
+    { "id": "nozzle_fixed", "name": "Tuyère réparée", "stack": 1, "color": "#B8BCC8" },
+    {
+      "id": "steel_axe",
+      "name": "Hache d’acier",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "axe", "tier": 4, "speed": 6, "more": 2, "reach": 1 }
+    },
+    {
+      "id": "steel_pickaxe",
+      "name": "Pioche d’acier",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "pickaxe", "tier": 4, "speed": 6, "more": 2, "reach": 1 }
+    },
+    {
+      "id": "steel_sickle",
+      "name": "Faux d’acier",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "knife", "tier": 4, "speed": 6, "more": 2, "reach": 1 }
+    },
+    {
+      "id": "steel_hammer",
+      "name": "Masse d’acier",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "hammer", "tier": 4, "speed": 2, "reach": 2 }
+    },
+    {
+      "id": "steel_shovel",
+      "name": "Pelle d’acier",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "shovel", "tier": 4, "speed": 6, "more": 2, "reach": 1 }
+    }
   ],
   "recipes": [
     {
@@ -28,6 +66,51 @@
       "in": [{ "id": "nozzle_broken", "n": 1 }, { "id": "steel", "n": 4 }, { "id": "brick", "n": 6 }],
       "out": { "id": "nozzle_fixed", "n": 1 },
       "seconds": 8
+    },
+    {
+      "id": "steel_axe",
+      "name": "Hache d’acier",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 2 }, { "id": "plank", "n": 1 }],
+      "out": { "id": "steel_axe", "n": 1 },
+      "seconds": 8,
+      "needs": "acier"
+    },
+    {
+      "id": "steel_pickaxe",
+      "name": "Pioche d’acier",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 3 }, { "id": "plank", "n": 1 }],
+      "out": { "id": "steel_pickaxe", "n": 1 },
+      "seconds": 8,
+      "needs": "acier"
+    },
+    {
+      "id": "steel_sickle",
+      "name": "Faux d’acier",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 2 }, { "id": "plank", "n": 2 }],
+      "out": { "id": "steel_sickle", "n": 1 },
+      "seconds": 7,
+      "needs": "acier"
+    },
+    {
+      "id": "steel_hammer",
+      "name": "Masse d’acier",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 3 }, { "id": "plank", "n": 2 }],
+      "out": { "id": "steel_hammer", "n": 1 },
+      "seconds": 8,
+      "needs": "acier"
+    },
+    {
+      "id": "steel_shovel",
+      "name": "Pelle d’acier",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 2 }, { "id": "plank", "n": 2 }],
+      "out": { "id": "steel_shovel", "n": 1 },
+      "seconds": 7,
+      "needs": "acier"
     }
   ],
   "builds": [
@@ -141,7 +224,7 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "iron_ingot", "n": 2 }, { "id": "coal", "n": 2 }],
-        "out": [{ "id": "steel", "n": 1 }],
+        "out": [{ "id": "steel", "n": 2 }],
         "seconds": 18,
         "inCap": 12,
         "outCap": 8
@@ -388,6 +471,13 @@
       "plans": ["essieux_acier", "besace", "moulin_vent"]
     }
   ],
+  "texts": {
+    "item_use_steel_axe": "Coupe les arbres 6 fois plus vite, 2 de plus à chaque geste et atteint 1 case plus loin.",
+    "item_use_steel_pickaxe": "Casse la pierre et les minerais 6 fois plus vite, 2 de plus à chaque geste et atteint 1 case plus loin.",
+    "item_use_steel_sickle": "Coupe les plantes 6 fois plus vite, 2 de plus à chaque geste et atteint 1 case plus loin.",
+    "item_use_steel_hammer": "Monte les chantiers 2 fois plus vite, atteint 2 cases plus loin.",
+    "item_use_steel_shovel": "Creuse l’argile 6 fois plus vite, 2 de plus à chaque geste et atteint 1 case plus loin."
+  },
   "biomes": [
     {
       "id": "coast",

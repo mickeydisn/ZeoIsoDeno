@@ -12,6 +12,7 @@
  */
 import type { Ctx } from "./ctx.ts";
 // life systems
+import { gearFactor } from "./tools.ts";
 import { findHaul, stepHauler } from "./builders.ts";
 import { stepFar } from "./far.ts";
 import { nightFactor } from "./light.ts";
@@ -24,7 +25,7 @@ import { isOff } from "./conf.ts";
 import { powerFactor } from "./power.ts";
 import { bestDepot, findJob, noDepotWhy, placesOpen } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
-import { buildOf, goneCode, nameOf, postRule } from "./rules.ts";
+import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rules.ts";
 import { made, picked } from "./stats.ts";
 import {
   carryOf,
@@ -325,7 +326,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
         if (carry.n < cap && !post.empty) return;
         if (post.empty) {
           const code = post.empty;
-          cit.why = why(code, { item: nameOf(c.rules, ex.item) });
+          cit.why = code === goneCode(ex) ? goneWhy(c.rules, ex) : why(code, { item: nameOf(c.rules, ex.item) });
           if (carry.n === 0) {
             // nothing in hand: a post whose plants will never come back lets its worker go
             if (code === goneCode(ex)) release(c, cit);
@@ -443,7 +444,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
 
 /** Game seconds of one piece at a post (the walk out, the cut and the walk back together). */
 function pieceSeconds(c: Ctx, ex: ExtractorDef, post: Placed): number {
-  return 60 / (ex.perMin * postsFactor(c.s, c.rules, post) * fedFactor(c.s, c.rules) * nightFactor(c, post) * needsFactor(c.s, c.rules));
+  return 60 / (ex.perMin * postsFactor(c.s, c.rules, post) * gearFactor(c.rules, post) * fedFactor(c.s, c.rules) * nightFactor(c, post) * needsFactor(c.s, c.rules));
 }
 
 /** Seconds the worker needs to walk from where it stands back to its post. */

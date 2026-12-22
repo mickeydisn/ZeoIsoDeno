@@ -16,6 +16,8 @@ import { BagWindow } from "./bagWindow.ts";
 import { Journal } from "./journal.ts";
 import type { Hotbar } from "./hotbar.ts";
 import { HotbarView } from "./hotbarView.ts";
+import { PinnedGoal } from "./pinned.ts";
+import { stockOf } from "@iso-engine/game/roads.ts";
 import { FlowsPanel } from "./flowsPanel.ts";
 
 export type Say = (code: string, vars?: Record<string, string | number>) => string;
@@ -80,6 +82,7 @@ export class Hud {
   private journal: Journal;
   private hotbar: Hotbar | null = null;
   private hotbarView: HotbarView;
+  private pinned = new PinnedGoal();
   private flowsPanel: FlowsPanel;
   private lastT = performance.now();
   private alertT = 1;
@@ -98,10 +101,10 @@ export class Hud {
     });
     this.journal = new Journal(rules, say);
     this.alerts = new Alerts(say, (id) => this.on.goTo(id));
-    this.flowsPanel = new FlowsPanel(rules, say);
+    this.flowsPanel = new FlowsPanel(rules, say, (r) => this.pinned.pin(r.item, r.name, stockOf(this.state!, this.rules, r.item)));
     this.hotbarView = new HotbarView(rules, say, { use: (i) => this.on.slot(i), clear: (i) => this.on.clearSlot(i) });
     this.clockEl.append(this.clockText, h("s", {}, this.clockMark));
-    this.root.append(this.clockEl, this.alerts.root, this.flowsPanel.root, this.hotbarView.root, this.msg, this.queue, this.gains, this.keys, this.help, this.promptEl, this.bagWin.root, this.journal.root, this.journal.cheer, this.tipEl, this.hold);
+    this.root.append(this.clockEl, this.alerts.root, this.flowsPanel.root, this.pinned.root, this.hotbarView.root, this.msg, this.queue, this.gains, this.keys, this.help, this.promptEl, this.bagWin.root, this.journal.root, this.journal.cheer, this.tipEl, this.hold);
     host.append(this.root);
     // la file de fabrication : clics délégués, pour survivre aux redessins
     this.queue.addEventListener("click", (e) => {
@@ -192,6 +195,11 @@ export class Hud {
     }
   }
 
+  /** The tool of the aimed plant, lit in the belt. */
+  aimTool(tool: string | undefined): void {
+    this.hotbarView.aim(tool);
+  }
+
   /** La barre rapide du monde en cours (null : aucune). */
   setHotbar(bar: Hotbar | null): void {
     this.hotbar = bar;
@@ -248,6 +256,7 @@ export class Hud {
       this.alerts.update(s, this.rules);
     }
     this.flowsPanel.update(dt, s);
+    this.pinned.update((item) => stockOf(s, this.rules, item));
   }
 
   private changed(key: string, sign: unknown): boolean {

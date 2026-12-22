@@ -208,6 +208,8 @@ export function wayLines(tiles: { x: number; y: number }[], on: On): XZ[][] {
   for (const t of tiles) see(t.x, t.y);
   // a tile next to the asked ones (bridge and land) ends the line there
   for (const list of [...next.values()]) for (const k of list) see(...k.split(",").map(Number) as XZ);
+  // what lies further than that tile is not known here: a road longer than one block must not break the drawing
+  for (const [k, list] of next) next.set(k, list.filter((m) => next.has(m)));
   const pair = new Map<string, string>();
   for (const [k, list] of next) {
     if (list.length < 2) continue;

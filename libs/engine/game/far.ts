@@ -8,7 +8,7 @@ import { bestDepot, noDepotWhy } from "./jobs.ts";
 import { isOff } from "./conf.ts";
 import { paceAt } from "./roads.ts";
 import { made, picked } from "./stats.ts";
-import { goneCode, nameOf } from "./rules.ts";
+import { goneCode, goneWhy, nameOf } from "./rules.ts";
 import { addTo, carryOf, depotRoom, fullWhy, placedOf, routeBetween, speedOf, why } from "./walking.ts";
 import type { Citizen, ExtractorDef, Placed, Point } from "./types.ts";
 
@@ -81,7 +81,7 @@ export function stepFar(c: Ctx, cit: Citizen, dt: number, hooks: FarHooks): bool
     const took = hooks.take(c, post, ex);
     if (took !== "ok") {
       post.empty = took === "gone" ? goneCode(ex) : "plants_regrow";
-      cit.why = why(post.empty, { item: nameOf(c.rules, ex.item) });
+      cit.why = took === "gone" ? goneWhy(c.rules, ex) : why(post.empty, { item: nameOf(c.rules, ex.item) });
       break;
     }
     delete post.empty;

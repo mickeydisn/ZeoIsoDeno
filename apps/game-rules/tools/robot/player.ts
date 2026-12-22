@@ -75,7 +75,7 @@ export class Player {
   all = (id: string) => this.s.placed.filter((p) => p.build === id);
   role = (role: string) => this.s.placed.filter((p) => p.built && this.def(p.build).role === role);
   /** The reserves within `r` tiles of a place (the camp by default). */
-  depots = (at: Point = this.land.camp, r = CAMP) => this.role("depot").filter((p) => dist(p, at) <= r && (at !== this.land.camp || this.land.linked(p)));
+  depots = (at: Point = this.land.camp, r = CAMP) => this.role("depot").filter((p) => at === this.land.camp ? dist(p, at) <= r + 15 && this.land.linked(p) : dist(p, at) <= r); // (the camp grows: a reserve on its streets counts a little farther)
   held = (item: string) => count(this.s.inventory, item);
   static in = (list: Stack[], item: string) => list.find((x) => x.id === item)?.n ?? 0;
   stored = (item: string, from = this.depots()) => from.reduce((n, p) => n + Player.in(p.store, item), 0);
@@ -123,7 +123,7 @@ export class Player {
     }
   }
 
-  recipe = (item: string) => this.rules.recipes.find((r) => r.out.id === item && r.in.every((s) => !this.rules.items.find((i) => i.id === s.id)?.tool) && r.id !== "hide_rope" && r.id !== "galette");
+  recipe = (item: string) => this.rules.recipes.find((r) => r.out.id === item && r.in.every((s) => !this.rules.items.find((i) => i.id === s.id)?.tool) && r.id !== "hide_rope" && r.id !== "galette" && !r.optional);
 
   /** Can `cost` be had now, with the reserves, the bag and the crafts by hand, without touching `kept`? The first thing that lacks, or null. */
   lacks(cost: Stack[], kept?: Set<string>): string | null {
@@ -204,8 +204,8 @@ export class Player {
   // ---------- buildings ----------
 
   /** Puts up one building at a good place: its site is planned, the bag brings the pieces, then hands work. */
-  raise(id: string, at: Point = this.land.camp, outpost = false): boolean {
-    const def = this.def(id), spot = this.land.spot(def, at, outpost);
+  raise(id: string, at: Point = this.land.camp, outpost = false, to?: Point): boolean {
+    const def = this.def(id), spot = this.land.spot(def, at, outpost, to);
     if (!spot) return false;
     if (dist(at, this.land.camp) <= CAMP) this.empty(this.cost(def));
     for (const s of this.cost(def)) this.fetch(s.id, Math.min(s.n, 20 * Math.max(1, this.s.inventory.size - 3)));

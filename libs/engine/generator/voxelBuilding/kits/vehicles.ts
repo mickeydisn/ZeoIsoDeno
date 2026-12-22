@@ -58,14 +58,6 @@ export function plane(z = 0): Primitive[] {
   ];
 }
 
-const barge: Piece = (rng) => [
-  box("tar", 0.66, 0.42, 0.14, -0.06, 0, 0), { shape: "frustum", r0: 0.21, r1: 0.21, h: 0.14, sides: 3, role: "tar", pos: [0.28, 0, 0] },
-  box("red", 0.68, 0.44, 0.035, -0.06, 0, 0.1), box("wood", 0.62, 0.36, 0.02, -0.06, 0, 0.14),
-  box("cream", 0.18, 0.24, 0.18, -0.29, 0, 0.16), box("red", 0.22, 0.28, 0.04, -0.29, 0, 0.34), box("dark", 0.012, 0.16, 0.06, -0.19, 0, 0.23),
-  box("plankPale", 0.17, 0.17, 0.13, 0.0, -0.06, 0.16), box("plank", 0.14, 0.14, 0.11, 0.17, 0.08, 0.16), cyl("wood", 0.07, 0.14, 0.18, -0.1, 0.16, 8),
-  ...lumps(["cream", "plankPale"], 0.02, 0.1, 0.08, 0.06, 3, 0.06, rng),
-];
-
 const cart: Piece = (rng) => [
   box("plank", 0.42, 0.34, 0.04, -0.17, 0, 0.2), box("wood", 0.42, 0.035, 0.12, -0.17, -0.17, 0.22), box("wood", 0.42, 0.035, 0.12, -0.17, 0.17, 0.22), box("wood", 0.035, 0.34, 0.12, -0.38, 0, 0.22),
   disc("log", -0.18, -0.21, 0.15, 0.15, 0.04), disc("log", -0.18, 0.21, 0.15, 0.15, 0.04), disc("iron", -0.18, -0.235, 0.15, 0.035, 0.012, 8), disc("iron", -0.18, 0.235, 0.15, 0.035, 0.012, 8),
@@ -79,7 +71,6 @@ const cart: Piece = (rng) => [
 
 export const VEHICLE_PIECES: Record<string, Piece> = {
   charrette: cart,
-  peniche: barge,
   locomotive: (rng) => locomotive(rng),
   wagon: (rng) => wagon(rng),
   robot_porteur: () => robot(),

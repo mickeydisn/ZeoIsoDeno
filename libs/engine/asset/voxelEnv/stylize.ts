@@ -61,7 +61,7 @@ export function facesToMesh(faces: Face[], colorOf: (face: Face, i: number) => V
 
 /** The faces of a model's primitives, without the ones too small to see. */
 export function modelFaces(prims: Primitive[]): Face[] {
-  return prims.flatMap(primFaces).filter((f) => f.pts.length >= 3);
+  return prims.flatMap((p, solid) => primFaces(p).map((f) => ({ ...f, solid }))).filter((f) => f.pts.length >= 3);
 }
 
 /** Primitives -> mesh in style `style`, coloured from `palette` and shaded by `shade`, the jitter drawn from `seed`. */

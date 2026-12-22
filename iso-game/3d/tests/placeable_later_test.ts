@@ -11,7 +11,7 @@ const NO_HEAP = new Set(["maison_brique", "grande_forge", "viaduc", "poteau", "l
 
 Deno.test("later ages: every id of the content plan is there", () => {
   const count = (kit: string) => LATER.filter((s) => s.kit === kit).length;
-  assertEquals([count("industry"), count("railway"), count("signal"), count("today"), count("vehicle"), count("planets")], [11, 10, 13, 16, 6, 6]);
+  assertEquals([count("industry"), count("railway"), count("signal"), count("today"), count("vehicle"), count("boats"), count("planets")], [11, 10, 13, 16, 5, 11, 6]);
   assertEquals(new Set(LATER.map((s) => s.id)).size, LATER.length);
 });
 

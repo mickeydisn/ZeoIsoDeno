@@ -50,3 +50,37 @@ Deno.test("la carrière exige un filon de pierre : des rochers ne suffisent pas"
   }
   assert(refusal.includes("refused") && refusal.includes("0 sur 4"), refusal);
 });
+
+Deno.test("a worked-out seam with restPerMin never falls to zero: slow, for ever, and the player is told before and after", () => {
+  const def = R.builds.find((b) => b.id === "quarry")!, whole = def.extractor!;
+  Object.assign(R.texts, { seam_low: "{n} {item}", seam_slow: "{item} {n}" });
+  def.extractor = { ...whole, restPerMin: 10 };
+  try {
+    const rocks: { x: number; y: number }[] = [0, 1, 2, 3].map((i) => ({ x: 22 + (i % 2), y: 3 + Math.floor(i / 2) }));
+    const world: WorldView = { near: (x, y, r) => rocks.map((o) => ({ ...o, sheet: "VoxRock", label: "vox_ore_stone_low", n: 50 })).filter((o) => Math.hypot(o.x - x, o.y - y) <= r) };
+    const h = hamlet([["pile", "woodpile", 14], ["quarry", "quarry", 22, world]]);
+    let s = h.s;
+    const said = new Set<string>(), made = () => s.stats.produced.stone ?? 0;
+    const clear = () => s.placed = s.placed.map((p) => p.id === h.id.pile ? { ...p, store: [] } : p); // the reserve never fills
+    for (let t = 0; t < 3000 && made() < 200; t += 5) {
+      clear();
+      s = pass(s, 5, world);
+      const flow = flows(s, R, world).buildings.find((b) => b.id === h.id.quarry)!;
+      if (flow.why) said.add(flow.why.code);
+    }
+    assert(said.has("seam_low"), [...said].join());
+    assert(made() >= 200, `${made()}`);
+    const before = made();
+    for (let t = 0; t < 1800; t += 5) {
+      clear();
+      s = pass(s, 5, world);
+      const flow = flows(s, R, world).buildings.find((b) => b.id === h.id.quarry)!;
+      if (flow.why) said.add(flow.why.code);
+    }
+    const perMin = (made() - before) / 30;
+    assert(perMin > 3 && perMin <= 10, `${perMin} a minute`);
+    assert(said.has("seam_slow") && !said.has("vein_empty"), [...said].join());
+  } finally {
+    def.extractor = whole;
+  }
+});

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "boats",
+  "style": "lowpoly",
+  "description": "A small brown sail, a net and baskets of fish. Moving thing.",
+  "palette": {},
+  "params": {
+    "piece": "barque_peche"
+  }
+}

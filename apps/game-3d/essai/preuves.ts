@@ -1,5 +1,5 @@
 /** Proofs by clicks. deno run -A preuves.ts <end|moon|oceane|views> [port] [shots folder] (serveur.ts already running). */
-import { advance, browser, check, click, clickText, finish, group, js, newGame, page, playing, shot, shots, text, title, wait } from "./ecransCommun.ts";
+import { advance, browser, check, click, clickText, finish, group, js, newGame, page, playing, shot, shots, text, title, url, wait } from "./ecransCommun.ts";
 
 const state = "globalThis.__jeu.session.state";
 const count = () => js(`${state}.placed.length`) as Promise<number>;
@@ -65,22 +65,89 @@ async function settle(planet: string) {
   check(`${planet}: the card gives its goals`, (await page.$$(".jeu-tuto .goal")).length >= 3, await text(".jeu-tuto"));
   await advance(9);
   const def = await js(`(() => { const j = globalThis.__jeu, b = j.rules.builds; return {
-    fire: b.find(x => !x.planet && /fire|campfire|foyer/.test(x.id))?.id, house: b.find(x => !x.planet && (x.beds || x.housing))?.id,
-    shop: b.find(x => x.planet === '${planet}' && x.workshop)?.id }; })()`) as { fire: string; house: string; shop: string };
-  check(`${planet}: fire, house and a workshop of the planet put down from the bag`, (await build(def.fire)) && (await build(def.house)) && (await build(def.shop)), JSON.stringify(def));
+    relay: b.find(x => !x.planet && x.role === 'relay')?.id, fire: b.find(x => !x.planet && /fire|campfire|foyer/.test(x.id))?.id, house: b.find(x => !x.planet && x.houses)?.id,
+    shop: b.find(x => x.planet === '${planet}' && x.workshop)?.id }; })()`) as { relay: string; fire: string; house: string; shop: string };
+  check(`${planet}: fire, house and a workshop of the planet put down from the bag`, (await build(def.fire)) && (await build(def.house)) && (await build(def.house)) && (await build(def.shop)) && (await build(def.relay)), JSON.stringify(def));
   // what the workshop takes goes into the reserve, then time passes
   const made = await js(`(() => { const j = globalThis.__jeu, s = ${state}, w = j.rules.builds.find(b => b.id === '${def.shop}').workshop;
     const depot = s.placed.find(p => j.rules.builds.find(b => b.id === p.build)?.role === 'depot');
     depot.store.push(...w.in.map(x => ({ id: x.id, n: 200 })), { id: 'ration', n: 200 }, { id: 'bread', n: 200 });
+    // people only walk on paths: every free tile round the camp, one by one
+    const taken = new Set(s.placed.flatMap(p => p.cells.map(c => c.x + ',' + c.y)));
+    const xs = s.placed.map(p => p.x), ys = s.placed.map(p => p.y);
+    for (let x = Math.min(...xs) - 2; x <= Math.max(...xs) + 4; x++) for (let y = Math.min(...ys) - 2; y <= Math.max(...ys) + 4; y++)
+      if (!taken.has(x + ',' + y)) j.session.dispatch({ type: 'path', tiles: [{ x, y }], on: true });
     for (let i = 0; i < 6000; i++) j.session.dispatch({ type: 'tick', dt: 0.25 });
     const now = j.session.state;
-    return { out: w.out[0].id, n: now.stats.produced[w.out[0].id] ?? 0, people: now.citizens.length, why: now.placed.filter(p => p.build === '${def.shop}').map(p => p.built + ' ' + p.worker) }; })()`) as { n: number };
+    return { out: w.out[0].id, n: now.stats.produced[w.out[0].id] ?? 0, people: now.citizens.length, why: now.citizens.map(c => [c.phase, c.job, c.why?.code].join(' ')), site: now.placed.map(p => [p.id, p.build, p.built, p.worker, p.x, p.y, p.input.map(i => i.id + i.n).join('+')].join(' ')), conf: now.time }; })()`) as { n: number };
   check(`${planet}: the workshop works`, made.n > 0, JSON.stringify(made));
   await wait(2000);
   await shot(`planete-${planet}`);
 }
 
 const groups: Record<string, () => Promise<void>> = {
+  async street() {
+    await title();
+    await js('localStorage.clear()');
+    await newGame('easy');
+    // walls, bench, fountain and lamps of age 4 then of age 9, already built, round the player
+    for (const age of [4, 9]) {
+      await advance(age);
+      const put = await js(`(() => { const j = globalThis.__jeu, s = ${state};
+        const ids = j.rules.builds.filter(b => /banc|bench|fontaine|fountain|lamp|wall|mur|palissade/.test(b.id) && (b.age ?? 1) <= ${age}).map(b => b.id);
+        s.placed = s.placed.filter(p => j.rules.builds.find(b => b.id === p.build)?.salvage);
+        ids.slice(0, 10).forEach((id, i) => { const x = Math.round(s.player.x) - 7 + (i % 5) * 3, y = Math.round(s.player.y) + 3 + Math.floor(i / 5) * 3;
+          s.placed.push({ id: s.nextId++, build: id, x, y, r: 0, cells: [{ x, y }], built: true, progress: 1, age: ${age}, store: [], input: [], worker: null, supply: null }); });
+        if (${age} === 9) j.session.dispatch({ type: 'path', tiles: Array.from({ length: 16 }, (_, k) => ({ x: Math.round(s.player.x) - 8 + k, y: Math.round(s.player.y) + 1 })), on: true, kind: 'stone' });
+        return ids.join(' ') + ' | paths ' + Object.values(${state}.paths).map(p => typeof p === 'string' ? p : p.kind).join(' ').slice(0, 60); })()`);
+      await clickText('Passer le tuto');
+      await wait(3000);
+      check(`street furniture of age ${age}`, String(put).length > 10, put);
+      await shot(`rue-age${age}`);
+    }
+  },
+  async sounds() {
+    const errors: string[] = [];
+    page.on('console', (m: any) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e: any) => errors.push(e.message));
+    page.on('response', (r: any) => r.status() >= 400 && console.log('BAD URL', r.status(), r.url()));
+    await page.evaluateOnNewDocument("globalThis.__long = []; new PerformanceObserver(l => l.getEntries().forEach(e => __long.push(Math.round(e.duration)))).observe({ type: 'longtask', buffered: true })");
+    const t0 = performance.now();
+    await page.goto(url + 'sons.html', { waitUntil: 'load' });
+    await page.waitForFunction("/sounds,/.test(document.getElementById('state').textContent) && !/rendering/.test(document.getElementById('state').textContent)", { timeout: 240000, polling: 1000 });
+    const state = await text('#state');
+    check('sons.html: every sound computed', true, state + ' | ' + ((performance.now() - t0) / 1000).toFixed(0) + ' s, ' + (await page.$$('tr')).length + ' rows');
+    check('sons.html: no console error', !errors.length, errors.join(' | ').slice(0, 300));
+    const long = await js('__long') as number[];
+    check('sons.html: longest time the page is blocked', Math.max(0, ...long) < 500, Math.max(0, ...long) + ' ms, ' + long.length + ' long tasks');
+    await shot('sons');
+  },
+  async extra() {
+    let t0 = performance.now();
+    await title();
+    check('title screen shown', true, ((performance.now() - t0) / 1000).toFixed(1) + ' s first load');
+    t0 = performance.now();
+    await title();
+    check('title screen again', true, ((performance.now() - t0) / 1000).toFixed(1) + ' s with cache');
+    await js('localStorage.clear()');
+    await title();
+    await clickText('Nouvelle partie');
+    await clickText('Partie normale');
+    await page.waitForSelector('.ng-panel', { visible: true });
+    check('skill cards', (await page.$$('.ng-card')).length > 4, await text('.ng-panel'));
+    await shot('competences');
+    await click('.ng-go');
+    await click('.zm-skip');
+    await playing();
+    await advance(6);
+    await wait(2500);
+    check('phase name in the banner', /Aube|Matin|Jour|Soir|Nuit/.test(await text('.ds-root')), await text('.ds-root'));
+    await click('.dk-btn[data-window="book"]');
+    await wait(800);
+    check('book: levels of making', await js("(() => { const h = [...document.querySelectorAll('.dk-panel h3')].find(e => e.textContent.startsWith('Niveaux de fabrication')); h?.scrollIntoView(); return !!h; })()") as boolean);
+    await wait(800);
+    await shot('livre-niveaux');
+  },
   async end() {
     await title();
     await js("localStorage.clear()");
@@ -120,7 +187,7 @@ const groups: Record<string, () => Promise<void>> = {
     await shot("second-lancement");
     await click(".dk-close");
     await wait(400);
-    await js(`(() => { const j = globalThis.__jeu, def = j.rules.builds.find(b => b.workshop), s = ${state};
+    await js(`(() => { const j = globalThis.__jeu, def = j.rules.builds.find(b => b.role === 'fire'), s = ${state};
       s.placed.push({ id: s.nextId++, build: def.id, x: Math.round(s.player.x) - 8, y: Math.round(s.player.y), r: 0, cells: [{ x: Math.round(s.player.x) - 8, y: Math.round(s.player.y) }], built: true, progress: 1, store: [], input: [], worker: null, supply: null }); })()`);
     await page.waitForSelector(".dk-card:not([hidden]) .ad-plan", { timeout: 30000 });
     const before = await count();
@@ -148,6 +215,9 @@ const groups: Record<string, () => Promise<void>> = {
     await wait(4000);
     check("Oceane: saved and loaded again", (await js(`${state}.planet`)) === "oceane" && (await js(`${state}.placed.map(p => p.build).join()`)) === kept, kept);
     await shot("oceane-rechargee");
+    await clickText('Vue du ciel');
+    await wait(9000);
+    await shot('oceane-ciel');
   },
   async views() {
     await title();
@@ -196,7 +266,7 @@ const groups: Record<string, () => Promise<void>> = {
     await shot("menu-pause");
     console.log("menu buttons:", await js("[...document.querySelectorAll('.zm-layer button')].filter(b => b.offsetParent).map(b => b.textContent.trim() + (b.title ? ' [' + b.title + ']' : '')).join(' / ')"));
     const made = await js(`JSON.stringify([${state}.age, ${state}.towns.length, ${state}.links.length])`);
-    check("save by hand, from the menu", await clickText("Sauvegarder"));
+    check("save by hand, from the menu", await clickText("Sauver et revenir au titre"));
     await wait(1200);
     await title();
     await clickText("Continuer");

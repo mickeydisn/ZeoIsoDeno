@@ -7,6 +7,7 @@
 import { prefabSites, prefabsOpen } from "./blueprint.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { isLit } from "./light.ts";
+import { supplyAround } from "./supply.ts";
 import { availableBuilds } from "./state.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, WorldView } from "./types.ts";
 
@@ -37,7 +38,10 @@ export function suggest(s: GameState, rules: Rules, view?: WorldView): Suggestio
   };
   const one = (why: Suggestion["why"], def: BuildDef | undefined, near: Placed) => {
     if (!def || out.length >= 3 || out.some((o) => o.build === def.id)) return;
-    const at = spot(centerOf(near), (x, y) => free([{ x, y }]));
+    // a post goes only where it finds enough around it, or the advice could not be followed
+    const ex = def.extractor;
+    const fed = (x: number, y: number) => !ex || !view?.near || supplyAround(s, rules, view, ex, { x: x + 0.5, y: y + 0.5 })! >= ex.need;
+    const at = spot(centerOf(near), (x, y) => free([{ x, y }]) && fed(x, y));
     if (at) out.push({ why, build: def.id, ...at });
   };
   const defOf = (p: Placed) => rules.builds.find((b) => b.id === p.build);

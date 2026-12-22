@@ -3172,7 +3172,7 @@
       ],
       "nextStep": "Voir les bouchons sur les liens à l'écran.",
       "where": [
-        "apps/game-3d/web/flags.ts",
+        "apps/game-3d/web/stuckSign.ts",
         "libs/web/gameUi/flowsPanel.ts"
       ],
       "tasks": [
