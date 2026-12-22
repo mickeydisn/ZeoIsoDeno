@@ -12,7 +12,6 @@ import { brokenImports } from "../../.agent/cleaner/check-deps.ts";
 /** Broken imports still left (19/12/2026), `file  =>  target`. */
 const KNOWN: string[] = [
   "apps/asset-voxel-env/tools/format.ts  =>  iso-config/asset-voxel-env",
-  "apps/generator-map/web/ui/assetThumbs.ts  =>  iso-game/render/asset/assetUtils.ts",
   "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/generate/generator.ts",
   "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/place.ts",
   "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/types.ts",
