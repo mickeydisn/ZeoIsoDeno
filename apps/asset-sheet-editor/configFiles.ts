@@ -34,7 +34,6 @@ import {
   originalName,
 } from "@iso-engine/asset/fixedSheet.ts";
 import {
-  formatConfig,
   parseConfig,
   syncSheets,
 } from "@iso-engine/asset/sheet/model.ts";
