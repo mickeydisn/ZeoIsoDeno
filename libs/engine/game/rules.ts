@@ -15,7 +15,7 @@ import { PATH_KINDS } from "./roads.ts";
 import { checkMachineLinks, checkMachines, checkMachineSettings } from "./rulesMachines.ts";
 import { checkPlanetRules } from "./planetRules.ts";
 import { checkWorldRules } from "./worldRules.ts";
-import { type AgeDef, type BuildDef, type BuildRole, type ExtractorDef, type HarvestRule, type ItemDef, type ObjectiveDef, type OrderDef, OBJECTIVE_LINES, type ObjectiveLine, type Recipe, type Rules, type Settings, type UnlockDef, type WorkshopDef } from "./types.ts";
+import { type AgeDef, type BuildDef, type BuildRole, type ExtractorDef, type HarvestRule, type ItemDef, type ObjectiveDef, type OrderDef, OBJECTIVE_LINES, type ObjectiveLine, type Recipe, type Rules, type Settings, type UnlockDef, type Why, type WorkshopDef } from "./types.ts";
 
 // life systems
 import { lifeRules, lifeSettings } from "./lifeRules.ts";
@@ -225,6 +225,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         item,
         perMin: r.num(x.perMin, `${w}.extractor.perMin`, 6, 0.1, 10000),
         ...(x.regrowPerMin !== undefined ? { regrowPerMin: r.num(x.regrowPerMin, `${w}.extractor.regrowPerMin`, 4, 0.1, 10000) } : {}),
+        ...(x.restPerMin !== undefined ? { restPerMin: r.num(x.restPerMin, `${w}.extractor.restPerMin`, 10, 0.1, 10000) } : {}),
         need: Math.floor(r.num(x.need, `${w}.extractor.need`, 1, 0, 1000)),
         radius: r.num(x.radius, `${w}.extractor.radius`, 5, 1, 100),
         ...(x.vein !== undefined ? { vein: r.str(x.vein, `${w}.extractor.vein`) } : {}),
@@ -535,6 +536,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   for (const b of rules.builds) {
     const code = b.extractor?.fewCode;
     if (code && !(code in rules.texts)) r.bad(`texts.${code}`, `missing (used by ${b.id})`);
+    if (b.extractor?.restPerMin) for (const k of ["seam_low", "seam_slow"]) if (!(k in rules.texts)) r.bad(`texts.${k}`, `missing (used by ${b.id})`);
     if (b.extractor?.vein && !("vein_empty" in rules.texts)) r.bad("texts.vein_empty", `missing (used by ${b.id})`);
   }
 
@@ -581,6 +583,12 @@ export function postRule(rules: Rules, ex: ExtractorDef, sheet: string, label: s
 /** The reason of a post that will never find anything again. */
 export function goneCode(ex: ExtractorDef): "plants_gone" | "vein_empty" {
   return ex.vein ? "vein_empty" : "plants_gone";
+}
+
+/** What to say of it: a worked-out seam that still gives a little does not ask to be moved. */
+export function goneWhy(rules: Rules, ex: ExtractorDef): Why {
+  const item = nameOf(rules, ex.item);
+  return ex.restPerMin ? { code: "seam_slow", vars: { item, n: ex.restPerMin } } : { code: goneCode(ex), vars: { item } };
 }
 
 /**

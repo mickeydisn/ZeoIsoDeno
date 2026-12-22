@@ -22,8 +22,7 @@ export class Land {
   readonly bad = new Set<string>();
   private sizes = new Map<string, { w: number; h: number }>();
   private far = new Map<string, Point | null>();
-  /** Veins dug out: the next patch is taken. */
-  private spent: (Point & { item: string })[] = [];
+  private turn = -1;
 
   constructor(private p: Player) {}
 
@@ -36,26 +35,19 @@ export class Land {
     return s;
   }
 
-  /** Nothing left at `at`: another patch from now on (false when it was the last one). */
-  leave(item: string, at: Point): boolean {
-    this.spent.push({ ...at, item });
-    this.far.delete(item);
-    if (this.source(item)) return true;
-    this.spent.pop();
-    this.far.delete(item);
-    return false;
-  }
-
-  /** The best place for `item`: a rich patch, as near the camp as possible (known from the map). */
+  /** The best place for `item`: a rich patch, as near the camp as possible, where something is left (looked at again every ten minutes). */
   source(item: string): Point | null {
+    const { p } = this, turn = Math.floor(p.s.time / 600);
+    if (turn !== this.turn) [this.turn, this.far] = [turn, new Map()];
     let at = this.far.get(item);
     if (at !== undefined) return at;
     at = null;
     let best = -Infinity;
-    for (const q of this.p.world.of(item)) {
+    for (const q of p.world.of(item)) {
       const d = dist(q, this.camp);
-      if (d > 280 || (q.x + q.y) % 2 || this.spent.some((z) => z.item === item && dist(z, q) < 14)) continue;
-      const worth = Math.min(30, this.p.world.density(item, q.x, q.y, 5)) * 4 - d;
+      if (d > 280 || (q.x + q.y) % 2) continue;
+      const left = p.world.around(q.x, q.y, 5).filter((z) => z.item === item && p.s.harvested[key(z.x, z.y)] !== null).length;
+      const worth = Math.min(30, left) * 4 - d - (left < 4 ? 500 : 0);
       if (worth > best) [best, at] = [worth, { x: q.x, y: q.y }];
     }
     this.far.set(item, at);

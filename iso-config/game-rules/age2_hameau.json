@@ -306,7 +306,7 @@
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
       "places": 4,
-      "extractor": { "item": "iron_ore", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_iron" }
+      "extractor": { "item": "iron_ore", "perMin": 10, "restPerMin": 10, "need": 4, "radius": 4, "fewCode": "few_iron" }
     },
     {
       "id": "coalmine",
@@ -318,7 +318,7 @@
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
       "places": 4,
-      "extractor": { "item": "coal", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_coal" }
+      "extractor": { "item": "coal", "perMin": 10, "restPerMin": 10, "need": 4, "radius": 4, "fewCode": "few_coal" }
     },
     {
       "id": "claypit",
@@ -335,7 +335,7 @@
         { "id": "bucket", "n": 1 }
       ],
       "places": 4,
-      "extractor": { "item": "clay", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_clay" }
+      "extractor": { "item": "clay", "perMin": 10, "restPerMin": 10, "need": 4, "radius": 4, "fewCode": "few_clay" }
     },
     {
       "id": "kiln",
@@ -349,7 +349,7 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "clay", "n": 2 }, { "id": "coal", "n": 1 }],
-        "out": [{ "id": "brick", "n": 2 }, { "id": "ash", "n": 1 }],
+        "out": [{ "id": "brick", "n": 3 }, { "id": "ash", "n": 1 }],
         "seconds": 12,
         "inCap": 12,
         "outCap": 8,
@@ -598,7 +598,7 @@
       "places": 4,
       "extractor": {
         "item": "stone",
-        "perMin": 10,
+        "perMin": 10, "restPerMin": 10,
         "need": 4,
         "radius": 4,
         "vein": "vox_ore_stone",

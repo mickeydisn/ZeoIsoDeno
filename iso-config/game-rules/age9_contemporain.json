@@ -331,21 +331,21 @@
       "age": 9,
       "seconds": 240,
       "cost": [
-        { "id": "cutstone", "n": 100 },
-        { "id": "steel", "n": 80 },
-        { "id": "alloy", "n": 60 },
-        { "id": "wire", "n": 80 },
-        { "id": "circuit", "n": 50 },
-        { "id": "plastic", "n": 60 },
+        { "id": "cutstone", "n": 60 },
+        { "id": "steel", "n": 50 },
+        { "id": "alloy", "n": 45 },
+        { "id": "wire", "n": 50 },
+        { "id": "circuit", "n": 32 },
+        { "id": "plastic", "n": 40 },
         { "id": "chip", "n": 10 }
       ],
       "max": 1,
       "stages": [
-        { "name": "Socle", "cost": [{ "id": "cutstone", "n": 100 }, { "id": "steel", "n": 40 }] },
-        { "name": "Tour", "cost": [{ "id": "steel", "n": 40 }, { "id": "alloy", "n": 40 }] },
-        { "name": "Câblage", "cost": [{ "id": "wire", "n": 80 }, { "id": "circuit", "n": 30 }] },
-        { "name": "Bras", "cost": [{ "id": "alloy", "n": 20 }, { "id": "plastic", "n": 60 }] },
-        { "name": "Contrôle", "cost": [{ "id": "circuit", "n": 20 }, { "id": "chip", "n": 10 }] }
+        { "name": "Socle", "cost": [{ "id": "cutstone", "n": 60 }, { "id": "steel", "n": 25 }] },
+        { "name": "Tour", "cost": [{ "id": "steel", "n": 25 }, { "id": "alloy", "n": 30 }] },
+        { "name": "Câblage", "cost": [{ "id": "wire", "n": 50 }, { "id": "circuit", "n": 20 }] },
+        { "name": "Bras", "cost": [{ "id": "alloy", "n": 15 }, { "id": "plastic", "n": 40 }] },
+        { "name": "Contrôle", "cost": [{ "id": "circuit", "n": 12 }, { "id": "chip", "n": 10 }] }
       ],
       "aura": { "radius": 24, "bonus": 0.25 },
       "rite": { "every": 150 }
@@ -536,7 +536,7 @@
       "id": "tapis",
       "name": "Le tapis roulant",
       "text": "Les objets avancent seuls, sans porteur.",
-      "cost": [{ "id": "chip", "n": 15 }],
+      "cost": [{ "id": "chip", "n": 10 }],
       "age": 9,
       "seconds": 3,
       "effects": {}
@@ -545,7 +545,7 @@
       "id": "solaire",
       "name": "Le solaire",
       "text": "Le soleil donne du courant, sans charbon.",
-      "cost": [{ "id": "chip", "n": 15 }],
+      "cost": [{ "id": "chip", "n": 10 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["solarfarm"] }
@@ -554,7 +554,7 @@
       "id": "immeubles",
       "name": "Les immeubles",
       "text": "Vingt habitants dans une seule tour.",
-      "cost": [{ "id": "chip", "n": 20 }],
+      "cost": [{ "id": "chip", "n": 12 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["tower"] },
@@ -564,7 +564,7 @@
       "id": "robots",
       "name": "Les robots",
       "text": "Des porteurs de métal qui ne dorment jamais.",
-      "cost": [{ "id": "chip", "n": 25 }],
+      "cost": [{ "id": "chip", "n": 15 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["robothub"] },
@@ -574,7 +574,7 @@
       "id": "avion",
       "name": "L'avion",
       "text": "Les villes à portée d'ailes, en un instant.",
-      "cost": [{ "id": "chip", "n": 25 }],
+      "cost": [{ "id": "chip", "n": 15 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["airport"] },
@@ -584,7 +584,7 @@
       "id": "coque",
       "name": "La coque",
       "text": "La peau de la fusée, plaque après plaque.",
-      "cost": [{ "id": "chip", "n": 30 }],
+      "cost": [{ "id": "chip", "n": 18 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["hullworks"] },
@@ -594,7 +594,7 @@
       "id": "moteurs",
       "name": "Les moteurs",
       "text": "Un coeur de feu pour quitter la terre.",
-      "cost": [{ "id": "chip", "n": 30 }],
+      "cost": [{ "id": "chip", "n": 18 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["engineworks", "fuelplant"] },
@@ -604,7 +604,7 @@
       "id": "rations",
       "name": "Les rations",
       "text": "Manger loin de la maison, pendant des mois.",
-      "cost": [{ "id": "chip", "n": 30 }],
+      "cost": [{ "id": "chip", "n": 15 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["rationplant"] }
@@ -613,7 +613,7 @@
       "id": "pas_de_tir",
       "name": "Le pas de tir",
       "text": "Le dernier chantier : de là, on repart.",
-      "cost": [{ "id": "chip", "n": 40 }],
+      "cost": [{ "id": "chip", "n": 25 }],
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["launchpad"] },
@@ -645,11 +645,11 @@
   "launch": {
     "seconds": 30,
     "needs": [
-      { "id": "hull", "n": 40 },
+      { "id": "hull", "n": 25 },
       { "id": "engine", "n": 5 },
-      { "id": "rocket_fuel", "n": 60 },
-      { "id": "ration", "n": 40 },
-      { "id": "chip", "n": 20 }
+      { "id": "rocket_fuel", "n": 40 },
+      { "id": "ration", "n": 24 },
+      { "id": "chip", "n": 10 }
     ]
   }
 }

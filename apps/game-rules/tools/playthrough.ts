@@ -71,7 +71,7 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
     p.pos = o.from.pos;
   } else p.salvage();
   const begin = p.s.time;
-  let result = "";
+  let result = p.s.ended ? "launched" : ""; // a game taken up again after the launch: only the colony is left
   while (!result) {
     const age = p.s.age, start = p.s.ageAt?.[age] ?? p.s.time, waited = new Map<string, number>(), crew = { work: 0, walk: 0, idle: 0, stopped: 0 };
     let mark = "", since = p.s.time, all = 0;
@@ -125,19 +125,24 @@ if (import.meta.main) {
   const dir = Deno.env.get("ROBOT_SAVES") ?? `${Deno.env.get("TEMP") ?? "/tmp"}/zeoiso-robot`;
   const file = (age: number | string) => `${dir}/${difficulty}-age${age}.json`;
   Deno.mkdirSync(dir, { recursive: true });
+  const from: Checkpoint | undefined = first === "1" ? undefined : JSON.parse(Deno.readTextFileSync(file(first)));
+  let last = from;
   const run = playthrough(rules, realWorld(rules), {
     difficulty: difficulty as GameState["difficulty"],
     lastAge: Number(last),
-    from: first === "1" ? undefined : JSON.parse(Deno.readTextFileSync(file(first))),
+    from,
     onAge: (age, at) => {
       Deno.writeTextFileSync(file(age), JSON.stringify(at));
       if (kept) keep(rules, `age${age}`, at);
     },
-    onMinutes: (at) => Deno.writeTextFileSync(file("now"), JSON.stringify(at)),
+    onMinutes: (at) => Deno.writeTextFileSync(file("now"), JSON.stringify(last = at)),
     onRow: (row) => console.log(JSON.stringify(row)),
   });
   Deno.writeTextFileSync(file("end"), JSON.stringify(checkpointOf(run.player)));
   if (run.result === "launched") {
+    Deno.writeTextFileSync(file("now"), JSON.stringify(checkpointOf(run.player)));
+    if (kept && last && last !== from) keep(rules, "launch", last);
+    console.log(`launched at ${(run.player.s.ended!.time / 60).toFixed(0)} min of game, ${run.player.s.citizens.length} people`);
     const c = colony(rules, run.player, run.brain, (r, map) => realWorld(r, 144, map));
     console.log(JSON.stringify({ colony: c.result, home: c.home, goals: c.goals, people: c.people }));
     if (kept) keep(rules, "moon", checkpointOf(c.player));

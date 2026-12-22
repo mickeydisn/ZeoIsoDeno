@@ -77,7 +77,7 @@
         { "id": "torch", "n": 2 }
       ],
       "places": 4,
-      "extractor": { "item": "copper_ore", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_copper" }
+      "extractor": { "item": "copper_ore", "perMin": 10, "restPerMin": 10, "need": 4, "radius": 4, "fewCode": "few_copper" }
     },
     {
       "id": "smelter_copper",

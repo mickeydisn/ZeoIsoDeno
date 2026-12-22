@@ -24,7 +24,7 @@ import { isOff } from "./conf.ts";
 import { powerFactor } from "./power.ts";
 import { bestDepot, findJob, noDepotWhy, placesOpen } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
-import { buildOf, goneCode, nameOf, postRule } from "./rules.ts";
+import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rules.ts";
 import { made, picked } from "./stats.ts";
 import {
   carryOf,
@@ -325,7 +325,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
         if (carry.n < cap && !post.empty) return;
         if (post.empty) {
           const code = post.empty;
-          cit.why = why(code, { item: nameOf(c.rules, ex.item) });
+          cit.why = code === goneCode(ex) ? goneWhy(c.rules, ex) : why(code, { item: nameOf(c.rules, ex.item) });
           if (carry.n === 0) {
             // nothing in hand: a post whose plants will never come back lets its worker go
             if (code === goneCode(ex)) release(c, cit);
