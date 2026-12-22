@@ -2,6 +2,8 @@
  * Editor controller: owns the state, wires the panels together and runs the
  * render -> generate -> draw cycle.
  */
+import { mountUndo, typingKey } from "../../../libs/web/undoButtons.ts";
+import { GraphHistory } from "./undo.ts";
 import {
   createInitialState,
   type EditorContext,
@@ -35,6 +37,8 @@ export class EditorApp implements EditorContext {
   private readonly linkRoot = byId("linkbox");
   private readonly generator = new GeneratorPanel();
   private readonly replay = new ReplayPanel();
+  private readonly history = new GraphHistory();
+  private refreshUndo = () => {};
   private readonly importer = new ImportPanel(byId("importbox"));
   private readonly files = new FilesPanel(
     byId("filebox"),
@@ -63,9 +67,28 @@ export class EditorApp implements EditorContext {
     this.generator.bind(this);
     this.replay.bind(this);
     this.checks.bind(this);
+    this.bindUndo();
     this.rerender();
     // Then default.json from iso-config/generator-building-graph/ replaces the built-in config.
     void this.files.start(this);
+  }
+
+  private bindUndo(): void {
+    const step = (way: "undo" | "redo") => {
+      const cfg = this.history.step(way);
+      if (!cfg) return;
+      this.state.cfg = cfg;
+      this.state.selectedLink = null;
+      this.rerender();
+    };
+    this.refreshUndo = mountUndo({
+      before: byId("btnSave"),
+      undo: () => step("undo"),
+      redo: () => step("redo"),
+      canUndo: () => this.history.canUndo,
+      canRedo: () => this.history.canRedo,
+      seal: () => this.history.seal(),
+    });
   }
 
   rerender = (): void => {
@@ -139,6 +162,8 @@ export class EditorApp implements EditorContext {
   /** File status, graph check, import preview, start-tile list, then a fresh layout. */
   private refreshDerived(): void {
     const { cfg } = this.state;
+    this.history.track(this.state.file, cfg, typingKey());
+    this.refreshUndo();
     this.files.update(cfg);
     this.checks.update(cfg);
     this.importer.update();
