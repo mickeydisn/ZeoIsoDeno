@@ -187,7 +187,7 @@ export class Bot {
       const src = this.sources(item)[0];
       if (!src) {
         // nothing grows it: a hand or slab recipe makes it (a peg, a bucket, a lamp...), from what it asks
-        const rec = this.rules.recipes.find((r) => r.out.id === item && (r.at === "hand" || r.at === "slab") && !this.rules.items.find((i) => i.id === item)?.tool);
+        const rec = this.rules.recipes.find((r) => r.out.id === item && !r.optional && (r.at === "hand" || r.at === "slab") && !this.rules.items.find((i) => i.id === item)?.tool);
         if (!rec) throw new Error(`nothing gives ${item}`);
         const times = Math.ceil((n - count(this.s.inventory, item)) / rec.out.n);
         for (const c of rec.in) this.ensure(c.id, c.n * times);

@@ -12,7 +12,8 @@
   ],
   "settings": {
     "pathKinds": {
-      "belt": { "speed": 1, "item": "plastic", "n": 1, "age": 9, "needs": "tapis", "name": "Tapis roulant" }
+      "belt": { "speed": 1, "item": "plastic", "n": 1, "age": 9, "needs": "tapis", "name": "Tapis roulant" },
+      "asphalt": { "speed": 2.2, "item": "concrete", "n": 1, "age": 9, "name": "Asphalte" }
     }
   },
   "items": [
@@ -25,7 +26,77 @@
     { "id": "engine", "name": "Moteur-fusée", "stack": 20, "color": "#B5533F" },
     { "id": "ration", "name": "Ration", "stack": 20, "color": "#8FA05C" },
     { "id": "chip", "name": "Puce de données", "stack": 20, "color": "#3A6EA5" },
-    { "id": "rocket_fuel", "name": "Carburant de fusée", "stack": 20, "color": "#F06A2A" }
+    { "id": "rocket_fuel", "name": "Carburant de fusée", "stack": 20, "color": "#F06A2A" },
+    {
+      "id": "chainsaw",
+      "name": "Tronçonneuse",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "axe", "tier": 5, "speed": 9, "more": 5, "reach": 2 }
+    },
+    {
+      "id": "jackhammer",
+      "name": "Marteau-piqueur",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "pickaxe", "tier": 5, "speed": 9, "more": 5, "reach": 2 }
+    },
+    {
+      "id": "brushcutter",
+      "name": "Débroussailleuse",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "knife", "tier": 5, "speed": 9, "more": 5, "reach": 2 }
+    },
+    { "id": "concrete", "name": "Béton", "stack": 40, "color": "#9A968C" }
+  ],
+  "recipes": [
+    {
+      "id": "chainsaw",
+      "name": "Tronçonneuse",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 3 }, { "id": "piston", "n": 1 }, { "id": "fuel", "n": 1 }],
+      "out": { "id": "chainsaw", "n": 1 },
+      "seconds": 10,
+      "needs": "petrole"
+    },
+    {
+      "id": "jackhammer",
+      "name": "Marteau-piqueur",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 4 }, { "id": "piston", "n": 2 }, { "id": "fuel", "n": 1 }],
+      "out": { "id": "jackhammer", "n": 1 },
+      "seconds": 10,
+      "needs": "petrole"
+    },
+    {
+      "id": "brushcutter",
+      "name": "Débroussailleuse",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 2 }, { "id": "piston", "n": 1 }, { "id": "fuel", "n": 1 }],
+      "out": { "id": "brushcutter", "n": 1 },
+      "seconds": 10,
+      "needs": "petrole"
+    },
+    {
+      "id": "concrete",
+      "name": "Béton",
+      "at": "slab",
+      "in": [{ "id": "gravel", "n": 3 }, { "id": "sand", "n": 1 }, { "id": "ash", "n": 1 }],
+      "out": { "id": "concrete", "n": 2 },
+      "seconds": 6,
+      "needs": "petrole"
+    },
+    {
+      "id": "parpaings",
+      "name": "Parpaings",
+      "at": "slab",
+      "in": [{ "id": "concrete", "n": 1 }],
+      "out": { "id": "cutstone", "n": 2 },
+      "seconds": 3,
+      "needs": "petrole",
+      "optional": true
+    }
   ],
   "harvest": [
     {
@@ -631,7 +702,14 @@
       "plans": ["solaire", "tapis", "immeubles"]
     }
   ],
-  "texts": { "few_oil": "Pas assez de pétrole autour : {n} cases sur {need}.", "plant_ore_oil": "Pétrole" },
+  "texts": {
+    "few_oil": "Pas assez de pétrole autour : {n} cases sur {need}.",
+    "plant_ore_oil": "Pétrole",
+    "item_use_chainsaw": "Coupe les arbres 9 fois plus vite, 5 de plus à chaque geste et atteint 2 cases plus loin.",
+    "item_use_jackhammer": "Casse la pierre et les minerais 9 fois plus vite, 5 de plus à chaque geste et atteint 2 cases plus loin.",
+    "item_use_brushcutter": "Coupe les plantes 9 fois plus vite, 5 de plus à chaque geste et atteint 2 cases plus loin.",
+    "item_use_concrete": "Routes d’asphalte, et parpaings à la place de la pierre taillée."
+  },
   "links": [
     {
       "id": "plane",

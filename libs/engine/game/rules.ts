@@ -10,6 +10,7 @@
  * Same pattern as the city config (@iso-engine/generator/city/conf.ts).
  * Pure: the editor app, the server and the game share it.
  */
+import { TOOL_FAMILIES } from "./tools.ts";
 import { isObject } from "../core/json.ts";
 import { PATH_KINDS } from "./roads.ts";
 import { checkMachineLinks, checkMachines, checkMachineSettings } from "./rulesMachines.ts";
@@ -183,6 +184,16 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       stack: tool ? 1 : Math.floor(r.num(e.stack, `${w}.stack`, 20, 1, 9999)),
       ...(tool ? { tool } : {}),
     };
+    if (e.use !== undefined) {
+      const u = isObject(e.use) ? e.use : {};
+      const family = TOOL_FAMILIES.find((x) => x === u.family);
+      if (!family || !tool) r.bad(`${w}.use`, `a tool needs a family among ${TOOL_FAMILIES.join(", ")}`);
+      else {
+        item.use = { family, tier: Math.floor(r.num(u.tier, `${w}.use.tier`, 1, 1, 20)), speed: r.num(u.speed, `${w}.use.speed`, 2, 1, 100) };
+        if (u.more !== undefined) item.use.more = Math.floor(r.num(u.more, `${w}.use.more`, 1, 0, 100));
+        if (u.reach !== undefined) item.use.reach = r.num(u.reach, `${w}.use.reach`, 1, 0, 20);
+      }
+    }
     if (e.color !== undefined) {
       if (typeof e.color === "string" && /^#[0-9A-Fa-f]{6}$/.test(e.color)) item.color = e.color;
       else r.bad(`${w}.color`, `expected a colour like "#C9772B", got ${JSON.stringify(e.color)}`);
@@ -344,6 +355,8 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       out,
       seconds: r.num(e.seconds, `${w}.seconds`, 1, 0, 3600),
     };
+    if (e.needs !== undefined) rec.needs = r.str(e.needs, `${w}.needs`);
+    if (e.optional === true) rec.optional = true;
     rules.recipes.push(rec);
   });
 
@@ -378,6 +391,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       const item = r.str(t.item, `${w}.tool.item`);
       if (!itemIds.has(item)) r.bad(`${w}.tool.item`, `unknown item "${item}"`);
       rule.tool = { item, speed: r.num(t.speed, `${w}.tool.speed`, 2, 1, 100) };
+      if (t.tier !== undefined) rule.tool.tier = Math.floor(r.num(t.tier, `${w}.tool.tier`, 1, 1, 20));
     }
     rules.harvest.push(rule);
   });
@@ -441,6 +455,9 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     }
   });
 
+  for (const rec of rules.recipes) {
+    if (rec.needs !== undefined && !unlockIds.has(rec.needs)) r.bad(`recipe ${rec.id}`, `needs "${rec.needs}", which does not exist`);
+  }
   // the researches that a research needs must exist, and not loop
   for (const u of rules.unlocks) {
     for (const n of u.needs ?? []) {

@@ -92,7 +92,7 @@ export class RouteTool {
       const def = rules.settings.pathKinds[this.kind]!;
       const each = def.item ? [{ id: def.item, n: def.n ?? 0 }, ...(def.also ?? [])] : [];
       const cost = each.length ? each.map((e) => say(rules, "ui_path_each", { n: e.n, item: nameOf(rules, e.id) })).join(" · ") : say(rules, "ui_path_free");
-      return hud.tip(tile ? { name: this.nameOfKind(rules), gives: cost, hint: say(rules, "ui_path_switch"), far: false, item: null } : null, mx, my);
+      return hud.tip(tile ? { name: this.nameOfKind(rules), gives: cost, more: [say(rules, "ui_path_speed", { n: def.speed.toLocaleString("fr-FR") })], hint: say(rules, "ui_path_switch"), far: false, item: null } : null, mx, my);
     }
     const world = this.routeWorld(rules, st), { start, on } = this.stroke;
     const key = JSON.stringify([this.kind, start, tile, on, this.flip, this.straight, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);

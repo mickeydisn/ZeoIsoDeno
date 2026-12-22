@@ -116,6 +116,13 @@
 .jeu-hud .jeu-hotbar .cell.on { border-color: var(--accent); border-bottom-color: var(--accent); background: #6b4c1f; }
 .jeu-hotbar .cell.on b { color: var(--accent); }
 .jeu-hotbar .cell.poor i { opacity: .4; }
+.jeu-hud .jeu-pinned { position: absolute; left: 12px; bottom: 96px; display: flex; align-items: center; gap: 8px; padding: 4px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; font-size: 18px; pointer-events: auto; }
+.jeu-hud .jeu-pinned[hidden] { display: none; }
+.jeu-pinned i { width: 26px; height: 26px; background: center / contain no-repeat; }
+.jeu-hotbar .belt { display: flex; gap: 4px; padding-right: 6px; margin-right: 2px; border-right: 1px solid var(--line); }
+.jeu-hotbar .belt[hidden] { display: none; }
+.jeu-hud .jeu-hotbar .belt .cell.tool { background: rgba(24, 20, 17, .6); }
+.jeu-hud .jeu-hotbar .belt .cell.tool.on { background: #6b4c1f; }
 
 /* the inventory (E): the bag on the left, crafting or the character on the right */
 .jeu-bag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 8px; padding: 8px; background: var(--frame); border: 1px solid #0d0d0d; border-radius: 3px; box-shadow: var(--raise), 0 14px 44px rgba(0, 0, 0, .7); pointer-events: auto; font-size: 18px; }

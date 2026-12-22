@@ -18,8 +18,8 @@ import type { DifficultyDef, LifeAction, LifeEvent, LifePlaced, LifeSettings, Li
 
 /** A path tile in the state: `true` is planks (every path of an older save). */
 import type { WorldAction, WorldBuildDef, WorldEvent, WorldRules, WorldSettings, WorldState } from "./worldTypes.ts";
-export type PathTile = true | "earth" | "stone" | "rail" | "erail" | "belt";
-export type PathKind = "earth" | "planks" | "stone" | "rail" | "erail" | "belt";
+export type PathTile = true | "earth" | "gravel" | "stone" | "flagstone" | "asphalt" | "rail" | "erail" | "belt";
+export type PathKind = "earth" | "planks" | "gravel" | "stone" | "flagstone" | "asphalt" | "rail" | "erail" | "belt";
 
 export interface Point {
   x: number;
@@ -42,9 +42,13 @@ export interface ItemDef {
   /** Pieces per slot of the bag. */
   stack: number;
   tool?: boolean;
+  /** A tool's work: its family, its tier, how much faster, and its extra (see tools.ts). */
+  use?: { family: ToolFamily; tier: number; speed: number; more?: number; reach?: number };
   /** Colour of the item on screen (#RRGGBB): the load, the pile, the icon, the counter. */
   color?: string;
 }
+
+export type ToolFamily = "axe" | "pickaxe" | "knife" | "hammer" | "shovel";
 
 /** "hand" (anywhere) or the id of a build with role "table" (the player stands near it). */
 export type CraftPlace = string;
@@ -57,6 +61,10 @@ export interface Recipe {
   out: Stack;
   /** Time to make one, in game seconds. */
   seconds: number;
+  /** A research (unlock id) that opens this recipe. */
+  needs?: string;
+  /** Another way to get an item of the main chain: never made by itself as an ingredient. */
+  optional?: true;
 }
 
 /**
@@ -81,8 +89,11 @@ export interface HarvestRule {
   wild?: number | null;
   /** Something more the last gesture gives once the research `needs` is done (the seeds of a cut tree), while the village holds fewer than `most`. */
   bonus?: { id: string; n: number; needs: string; most?: number };
-  /** A tool owned that makes it faster: the gestures needed are divided by `speed`. */
-  tool?: { item: string; speed: number };
+  /**
+   * The family of tools (named by one of its items) that makes it faster. With `tier`, only tools
+   * of that tier or more count. An item without `use`: own it, gestures divided by `speed`.
+   */
+  tool?: { item: string; speed: number; tier?: number };
 }
 
 export type BuildRole =
@@ -461,6 +472,8 @@ export interface BuildConfSet {
 
 /** A building put on the map. `built` stays false until the player has held E long enough. */
 export interface Placed extends LifePlaced {
+  /** The tool (item id) the workers of this post were given (see tools.ts). */
+  gear?: string;
   id: number;
   build: string;
   x: number;
@@ -712,6 +725,7 @@ export type Action =
   | LifeAction
   | { type: "move"; x: number; y: number }
   | { type: "harvest"; x: number; y: number; sheet: string; label: string }
+  | { type: "equip"; id: number }
   | { type: "craft"; recipe: string; n?: number }
   | { type: "cancel"; index: number }
   | { type: "place"; build: string; x: number; y: number; r: number; cells: Point[]; plan?: boolean }

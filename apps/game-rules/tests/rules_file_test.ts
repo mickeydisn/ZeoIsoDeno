@@ -40,6 +40,7 @@ Deno.test("game rules file: 0 problem on the real ages, and their text is the st
     "crude_oil", "fuel", "plastic", "alloy", "circuit", "hull", "engine", "ration", "chip", "rocket_fuel", // age 9
     "selenite", "moon_lens", "moon_cell", "coral", "lime", "sea_glass", // the other planets
     "solar_broken", "solar_fixed", "flightcomputer_broken", "flightcomputer_fixed", "navcore_broken", "navcore_fixed",
+    "charcoal", "leather", "gravel", "bronze_ingot", "concrete", // materials that open choices
     // the parts of the capsule, broken then repaired (ages 1 to 4)
     "beacon_broken", "beacon_fixed", "porthole_broken", "porthole_fixed", "tank_broken", "tank_fixed", "nozzle_broken", "nozzle_fixed",
   ].sort());
