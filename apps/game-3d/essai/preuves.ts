@@ -1,5 +1,5 @@
 /** Proofs by clicks. deno run -A preuves.ts <end|moon|oceane|views> [port] [shots folder] (serveur.ts already running). */
-import { advance, browser, check, click, clickText, finish, group, js, newGame, page, playing, shot, shots, text, title, wait } from "./ecransCommun.ts";
+import { advance, browser, check, click, clickText, finish, group, js, newGame, page, playing, shot, shots, text, title, url, wait } from "./ecransCommun.ts";
 
 const state = "globalThis.__jeu.session.state";
 const count = () => js(`${state}.placed.length`) as Promise<number>;
@@ -97,8 +97,8 @@ const groups: Record<string, () => Promise<void>> = {
         const ids = j.rules.builds.filter(b => /banc|bench|fontaine|fountain|lamp|wall|mur|palissade/.test(b.id) && (b.age ?? 1) <= ${age}).map(b => b.id);
         s.placed = s.placed.filter(p => j.rules.builds.find(b => b.id === p.build)?.salvage);
         ids.slice(0, 10).forEach((id, i) => { const x = Math.round(s.player.x) - 7 + (i % 5) * 3, y = Math.round(s.player.y) + 3 + Math.floor(i / 5) * 3;
-          s.placed.push({ id: s.nextId++, build: id, x, y, r: 0, cells: [{ x, y }], built: true, progress: 1, store: [], input: [], worker: null, supply: null }); });
-        if (${age} === 9) j.session.dispatch({ type: 'path', tiles: Array.from({ length: 16 }, (_, k) => ({ x: Math.round(s.player.x) - 8 + k, y: Math.round(s.player.y) + 1 })), on: true, kind: 'asphalt' });
+          s.placed.push({ id: s.nextId++, build: id, x, y, r: 0, cells: [{ x, y }], built: true, progress: 1, age: ${age}, store: [], input: [], worker: null, supply: null }); });
+        if (${age} === 9) j.session.dispatch({ type: 'path', tiles: Array.from({ length: 16 }, (_, k) => ({ x: Math.round(s.player.x) - 8 + k, y: Math.round(s.player.y) + 1 })), on: true, kind: 'stone' });
         return ids.join(' ') + ' | paths ' + Object.values(${state}.paths).map(p => typeof p === 'string' ? p : p.kind).join(' ').slice(0, 60); })()`);
       await clickText('Passer le tuto');
       await wait(3000);
@@ -214,6 +214,9 @@ const groups: Record<string, () => Promise<void>> = {
     await wait(4000);
     check("Oceane: saved and loaded again", (await js(`${state}.planet`)) === "oceane" && (await js(`${state}.placed.map(p => p.build).join()`)) === kept, kept);
     await shot("oceane-rechargee");
+    await clickText('Vue du ciel');
+    await wait(9000);
+    await shot('oceane-ciel');
   },
   async views() {
     await title();
