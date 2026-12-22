@@ -23,9 +23,9 @@ import { footprint, footprintSize, placeable, PLACEABLES } from "../placeable.ts
 import type { Scene3D } from "../scene.ts";
 import { PALETTE } from "../look/palette.ts";
 import { colorOf } from "./icons.ts";
-import { logRoads } from "./logPath.ts";
 import { type Box, type Disc, pushOut, type Solids } from "./solids.ts";
 import { pathStrength } from "./trails.ts";
+import { woodPaths, woodStyle } from "./logPath.ts";
 import { FLAG_SIZE, flagMaterial } from "./flags.ts";
 import { lookOf } from "./status.ts";
 import { touches } from "./routing.ts";
@@ -89,13 +89,13 @@ export class Works {
   private zoneEdge = flat(0x9ad8ff, 0.95);
   private ghostCells = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.35, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
   /** Le tracé en cours : rondins fantômes bleus, cases rouges, contour vert des bâtiments reliés. */
-  private routeLogs: THREE.InstancedMesh | null = null;
+  private routeLogs: THREE.Group | null = null;
   private routeKey = "";
   /** Les cases de terre du tracé à venir : à plat, en bleu (les rondins ne servent qu'aux ponts). */
   private goodCells = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x5aa9ff, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
   private linkBox = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x5bd66b, depthTest: false, transparent: true }));
   private paths: THREE.Mesh | null = null;
-  private logs: THREE.InstancedMesh | null = null;
+  private logs: THREE.Group | null = null;
   private pathKey = "";
   private pathEpoch = "";
   private clock = 0;
@@ -234,7 +234,7 @@ export class Works {
     this.routeKey = key;
     if (this.routeLogs) {
       this.group.remove(this.routeLogs);
-      this.routeLogs.dispose();
+      for (const o of this.routeLogs.children as THREE.Mesh[]) o.geometry.dispose();
       this.routeLogs = null;
     }
     this.linkBox.visible = false;
@@ -257,12 +257,10 @@ export class Works {
     }
     if (!r.erase && r.wet.length) {
       const set = new Set(r.wet.map((t) => tileKey(t.x, t.y)));
-      const logs = logRoads(r.wet, (x, y) => set.has(tileKey(x, y)) || r.on(x, y), (x, z) => this.world.groundAt(x, z)?.y ?? 0, false);
+      const wet = (x: number, y: number) => set.has(tileKey(x, y));
+      const logs = woodPaths(r.wet, (x, y) => wet(x, y) || r.on(x, y), (x, z) => this.world.groundAt(x, z)?.y ?? 0, wet, false);
       if (logs) {
-        const white = new THREE.Color(0xffffff);
-        for (let i = 0; i < logs.count; i++) logs.setColorAt(i, white);
-        logs.material = GHOST_LOGS;
-        logs.renderOrder = 17;
+        for (const o of logs.children as THREE.Mesh[]) o.material = GHOST_LOGS, o.renderOrder = 17;
         this.routeLogs = logs;
         this.group.add(logs);
       }
@@ -333,7 +331,7 @@ export class Works {
 
   /** The paths: a fine sheet over the ground, opaque where people walk, its edge soft and uneven. */
   private syncPaths(s: GameState): void {
-    const keys = Object.keys(s.paths), key = keys.join(" ");
+    const keys = Object.keys(s.paths), key = `${woodStyle()} ${keys.join(" ")}`;
     // the ground may be drawn again with more detail: the sheet follows it
     const epoch = `${this.world.plantsEpoch}`;
     if (key === this.pathKey && (epoch === this.pathEpoch || !keys.length)) return;
@@ -346,11 +344,13 @@ export class Works {
     }
     if (this.logs) {
       this.group.remove(this.logs);
-      this.logs.dispose();
+      for (const o of this.logs.children as THREE.Mesh[]) o.geometry.dispose();
       this.logs = null;
     }
     if (!keys.length) return;
     const on = (x: number, y: number) => !!s.paths[tileKey(x, y)];
+    // the earth stops at the banks
+    const earth = (x: number, y: number) => on(x, y) && !s.bridges?.[tileKey(x, y)];
     const near = new Set<string>();
     for (const k of keys) {
       const [x, y] = k.split(",").map(Number);
@@ -363,7 +363,7 @@ export class Works {
       for (let j = 0; j <= FINE; j++) {
         for (let i = 0; i <= FINE; i++) {
           const px = x + i / FINE, pz = y + j / FINE;
-          a.push(pathStrength(px, pz, on));
+          a.push(pathStrength(px, pz, earth));
           pos.push(px, (this.world.groundAt(px, pz)?.y ?? 0) + 0.035, pz);
         }
       }
@@ -391,9 +391,9 @@ export class Works {
     this.paths.renderOrder = 1;
     this.group.add(this.paths);
     const tiles = keys.map((k) => k.split(",").map(Number)).map(([x, y]) => ({ x, y }));
-    // trails are bare earth; logs only make the bridges
-    const laid = tiles.filter((t) => s.bridges?.[tileKey(t.x, t.y)]);
-    this.logs = logRoads(laid, on, (x, z) => this.world.groundAt(x, z)?.y ?? 0, this.scene.effects.shadows);
+    // wood over the trodden earth; over water, a bridge (no earth under it)
+    const over = (x: number, y: number) => !!s.bridges?.[tileKey(x, y)];
+    this.logs = woodPaths(tiles, on, (x, z) => this.world.groundAt(x, z)?.y ?? 0, over, this.scene.effects.shadows);
     if (this.logs) this.group.add(this.logs);
   }
 
@@ -544,7 +544,7 @@ export class Works {
     }
     if (this.logs) {
       this.group.remove(this.logs);
-      this.logs.dispose();
+      for (const o of this.logs.children as THREE.Mesh[]) o.geometry.dispose();
       this.logs = null;
     }
     this.pathKey = "";
