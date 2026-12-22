@@ -82,6 +82,9 @@ export class Scene3D {
     useFilmLight(this.renderer);
     const sky = new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyOff);
     this.scene.add(sky, this.skyDome.mesh, this.grass.mesh, this.fires.group);
+    // neither the scene nor the world's group moves: left automatic, they would have
+    // every matrix under them made again at each frame
+    this.scene.matrixAutoUpdate = this.world.group.matrixAutoUpdate = false;
     this.sun.position.set(1, 2, 0.5);
     this.scene.add(this.sun);
     this.effects = new Effects(this.renderer, this.scene, this.camera, this.sun, sky);
