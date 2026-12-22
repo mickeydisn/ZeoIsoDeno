@@ -38,6 +38,7 @@ export function lookOf(f: BuildingFlow, def: BuildDef | undefined, rules: Rules)
 /** L'objet qui manque : ce que le poste ne ramasse plus, ce qui manque à l'entrée, ce qui ne sort plus. */
 function missingItem(f: BuildingFlow, def: BuildDef, _rules: Rules): string | null {
   if (def.extractor) return def.extractor.item;
+  if (def.workshop && f.why?.code === "byproduct_full") return def.workshop.out[1]?.id ?? null;
   if (def.workshop) return f.why?.code === "output_full" ? def.workshop.out[0]?.id ?? null : def.workshop.in[0]?.id ?? null;
   if (def.role === "depot") return f.majority ?? null;
   return null;

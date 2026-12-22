@@ -18,6 +18,7 @@ const stack = <T extends { id: string; n: number }>(l: T[]): T[] => l.map((x) =>
 
 function placed(p: Placed): Placed {
   const q: Placed = { ...p, store: stack(p.store), input: stack(p.input) };
+  if (p.by) q.by = stack(p.by);
   if (p.conf) q.conf = structuredClone(p.conf);
   return q;
 }
