@@ -14,6 +14,8 @@ export interface NewGameOptions {
   look: HeroLook;
   /** The bodies the page can draw (id and French name). */
   bodies: { id: string; name: string }[];
+  /** A picture of the character (image address), or null when the page cannot draw it. */
+  portrait(look: HeroLook): string | null;
   done(choice: NewGameChoice): void;
   back(): void;
 }
@@ -22,6 +24,12 @@ export function newGameScreen(o: NewGameOptions): HTMLElement {
   let difficulty: DifficultyId = "normal";
   const look = { ...o.look };
 
+  const picture = h("img", { class: "ng-portrait", attrs: { alt: "Ton personnage" } }) as HTMLImageElement;
+  const redraw = () => {
+    const url = o.portrait(look);
+    picture.hidden = !url;
+    if (url) picture.src = url;
+  };
   const cards = o.difficulties.map((d) =>
     h("button", { type: "button", class: `ng-card${d.id === difficulty ? " on" : ""}`, dataset: { id: d.id }, onclick: () => {
       difficulty = d.id;
@@ -34,6 +42,7 @@ export function newGameScreen(o: NewGameOptions): HTMLElement {
       h("button", { type: "button", class: `ng-swatch${look[key] === c ? " on" : ""}`, style: { background: c }, dataset: { color: c }, attrs: { "aria-label": `Couleur ${c}` }, onclick: () => {
         look[key] = c;
         for (const b of all) b.classList.toggle("on", b.dataset.color === c);
+        redraw();
       } }));
     return h("div", { class: "ng-row" }, ...all);
   };
@@ -41,17 +50,20 @@ export function newGameScreen(o: NewGameOptions): HTMLElement {
     h("button", { type: "button", class: `zm-btn small ng-body${look.species === b.id ? " on" : ""}`, dataset: { id: b.id }, onclick: () => {
       look.species = b.id;
       for (const x of bodies) x.classList.toggle("on", x.dataset.id === b.id);
+      redraw();
     } }, b.name));
 
+  redraw();
   return h("section", { class: "zm-panel ng-panel" },
     h("h2", {}, "Nouvelle partie"),
     h("h3", {}, "Difficulté"),
     h("div", { class: "ng-cards" }, ...cards),
     h("h3", {}, "Ton personnage"),
+    h("div", { class: "ng-hero" }, picture, h("div", {},
     h("label", { class: "ng-row" }, h("span", {}, "Nom"), nameBox),
     bodies.length > 1 ? h("div", { class: "ng-row" }, h("span", {}, "Corps"), ...bodies) : null,
     h("div", { class: "ng-row" }, h("span", {}, "Combinaison"), swatches("suit", SUIT_COLORS)),
-    h("div", { class: "ng-row" }, h("span", {}, "Détails"), swatches("accent", ACCENT_COLORS)),
+    h("div", { class: "ng-row" }, h("span", {}, "Détails"), swatches("accent", ACCENT_COLORS)))),
     h("div", { class: "ng-row ng-foot" },
       h("button", { type: "button", class: "zm-btn", onclick: () => o.back() }, "Retour"),
       h("button", { type: "button", class: "zm-btn primary ng-go", onclick: () => o.done({ difficulty, look: { ...look, name: cleanName(nameBox.value) } }) }, "Commencer")));

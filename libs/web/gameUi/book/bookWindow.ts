@@ -35,7 +35,8 @@ export function bookPages(s: GameState, rules: Rules): BookPage[] {
 export const bookWindow: WindowDef = {
   id: "book",
   label: "Livre",
-  code: "KeyL",
+  icon: "📖",
+  action: "livre",
   // from the second age: the first minutes stay simple
   visible: ({ state }) => state.age >= 2 || Object.keys(state.found ?? {}).length > 0,
   stamp: ({ state, rules }) => [state.age, state.found, state.neighbours, state.placed.length, districtStars(state, rules)],

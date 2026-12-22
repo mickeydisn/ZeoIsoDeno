@@ -12,6 +12,7 @@ import { mountMenus } from "../../../libs/web/gameUi/menus.ts";
 import { actionOf, ARROWS, FIXED_KEYS, liveKeys, PLAYER_CODE } from "../../../libs/web/gameUi/settings.ts";
 import { checkRenderConf, DEFAULT_RENDER, defaultRenderConf } from "../../../libs/3d/renderConf.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
+import { setLand } from "../../../libs/web/gameUi/map/land.ts";
 import type { MapFiles } from "@iso-engine/generator/map/types.ts";
 import { loadModels } from "@iso-game/3d/loadModels.ts";
 import { applyGround } from "@iso-game/3d/render.ts";
@@ -93,6 +94,7 @@ try {
   ]);
   const { conf } = parseMapFiles(configs[MAP]);
   seed = conf.world.seed;
+  setLand(conf);
   if (world.voxel) world.voxel.town = towns[MAP] ?? null;
   scene.actors.size = ANIMALS.size;
   scene.actors.count = ANIMALS.count;

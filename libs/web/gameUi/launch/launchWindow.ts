@@ -10,6 +10,7 @@ let asking = false;
 export const launchWindow: WindowDef = {
   id: "launch",
   label: "Lancement",
+  icon: "🚀",
   visible: ({ state, rules }) => !!rules.launch && (padBuilt(state, rules) || !!state.launch || !!state.ended),
   stamp: ({ state, rules }) => [asking, Math.floor(state.launch?.t ?? -1), !!state.ended, launchLines(state, rules).map((l) => l.have)],
   body({ state, rules, act }, again) {

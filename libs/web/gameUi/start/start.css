@@ -16,3 +16,6 @@
 .er-box pre { white-space: pre-wrap; font-size: calc(18px * var(--zt, 1)); color: #ee8f77; }
 .er-row { display: flex; gap: 12px; flex-wrap: wrap; }
 .er-row button { font: inherit; padding: 8px 18px; cursor: pointer; }
+.ng-hero { display: flex; gap: 18px; align-items: center; }
+.ng-portrait { width: 220px; height: 260px; object-fit: contain; background: var(--zm-leather2); border-radius: 8px; }
+.ng-portrait[hidden] { display: none; }

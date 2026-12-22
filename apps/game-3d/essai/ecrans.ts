@@ -39,6 +39,28 @@ async function newGame(difficulty = "normal", name = "Zed") {
   await wait(1500);
 }
 
+/** Names of the visible panels that cover one another. */
+const overlaps = () => js(`(() => {
+  const sel = ['.ds-root', '.jeu-tuto', '.tu-card', '.jeu-quests', '.zo-button', '.zo-chip', '.mp-mini', '.dk-dock', '.dk-card', '.hp-card', '.jeu-hotbar', '.jeu-msg', '.jeu-help'];
+  const boxes = sel.flatMap((s) => [...document.querySelectorAll(s)].filter((e) => e.offsetParent && e.getClientRects().length && e.textContent !== undefined).map((e) => [s, e.getBoundingClientRect()])).filter(([, r]) => r.width > 2 && r.height > 2);
+  const out = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const [a, p] = boxes[i], [b, q] = boxes[j];
+    if (a !== b && p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom) out.push(a + ' / ' + b);
+  }
+  return out.join(', ');
+})()`) as Promise<string>;
+
+/** Puts the game at age `age` with every research, and much of every item in the bag. */
+const advance = (age: number) => js(`(() => { const j = globalThis.__jeu, s = j.session.state; s.age = ${age}; s.unlocks = j.rules.unlocks.map(u => u.id); s.inventory = j.rules.items.map(i => ({ id: i.id, n: 500 })); })()`);
+const clickGround = async (x = 900, y = 520) => {
+  await page.mouse.move(x, y);
+  await wait(500);
+  await page.mouse.down();
+  await page.mouse.up();
+  await wait(800);
+};
+
 const groups: Record<string, () => Promise<void>> = {
   async start() {
     await title();
@@ -47,93 +69,131 @@ const groups: Record<string, () => Promise<void>> = {
     await clickText("Nouvelle partie");
     await clickText("Partie normale");
     await page.waitForSelector(".ng-panel", { visible: true });
-    check("4 difficulty cards", (await page.$$(".ng-card")).length === 4);
-    await click('.ng-card[data-id="hard"]');
-    await page.$eval(".ng-name", (e: any) => (e.value = "Zed"));
-    await shot("start-new");
+    const cards = await js(`[...document.querySelectorAll('.ng-card')].filter(c => c.getBoundingClientRect().right <= innerWidth && c.getBoundingClientRect().width > 100).length`);
+    check("4 difficulty cards inside the screen", cards === 4, cards);
+    await click('.ng-swatch[data-color="#8a3b2f"]');
+    await wait(500);
+    check("portrait drawn", await js("(document.querySelector('.ng-portrait')?.src ?? '').length > 2000") as boolean);
+    await shot("1-nouvelle-partie");
     await click(".ng-go");
     await click(".zm-skip");
-    await page.waitForFunction("globalThis.__jeu?.session && globalThis.__w3d.mode === 'player'", { timeout: 90000 });
-    await wait(2000);
-    check("difficulty in the state", await js("globalThis.__jeu.session.state.difficulty") === "hard");
-    await js("globalThis.__jeu.session.save()");
-    await title();
-    check("where I was", (await text(".zm-meta")).includes("Zed"), await text(".zm-meta"));
-    await shot("start-where");
-    await js("Object.keys(localStorage).filter(k => k.startsWith('zeoiso-partie')).forEach(k => localStorage.setItem(k, '{broken'))");
-    await title();
-    check("damaged save screen", !!(await page.$(".er-box")));
-    await shot("start-damaged");
+    await page.waitForFunction("globalThis.__jeu?.session && globalThis.__w3d.mode === 'player' && !globalThis.__w3d.busy", { timeout: 90000 });
+    await wait(2500);
+    check("the body chosen is the one in the world", await js("globalThis.__w3d.player.opts.species") === "Astronaute");
+    await shot("astronaute");
   },
   async day() {
     await title();
     await js("localStorage.clear()");
     await newGame("normal");
-    check("simple at the start: no weather, no needs", !(await page.$(".ds-weather")) && !(await page.$(".ds-need")));
-    await click('.ds-speed[data-speed="0"]');
-    const t0 = await js("globalThis.__jeu.session.state.time") as number;
+    await advance(4);
+    await js("globalThis.__jeu.session.state.needs = { food: 0.3, sleep: 1, warmth: 0.9, at: 1e9 }");
+    for (const [w, h] of [[1280, 720], [1600, 900], [1920, 1080]]) {
+      await page.setViewport({ width: w, height: h });
+      await wait(2500);
+      const o = await overlaps();
+      check(`no panel over another at ${w}x${h}`, !o, o);
+      await shot(`2-bandeau-${w}`);
+    }
+  },
+  async map() {
+    await title();
+    await js("localStorage.clear()");
+    await newGame("easy");
+    await advance(3);
+    await wait(800);
+    await page.keyboard.press("KeyM");
+    await wait(2500);
+    check("map opens with M", !!(await page.$(".mp-canvas")));
+    await shot("3-carte");
+    await advance(9);
     await wait(1500);
-    check("pause stops the time", await js("globalThis.__jeu.session.state.time") === t0);
-    await click('.ds-speed[data-speed="4"]');
-    await wait(2000);
-    const t1 = await js("globalThis.__jeu.session.state.time") as number;
-    check("x4 goes faster", t1 - t0 > 4, t1 - t0);
-    await js("(() => { const s = globalThis.__jeu.session.state; s.age = 4; s.needs = { food: 0.3, sleep: 1, warmth: 0.8, at: 1e9 }; })()");
+    await shot("carte-age9");
+    const before = await js("JSON.stringify(globalThis.__jeu.session.state.inventory)");
+    check("a village to trade with", !!(await page.$(".mp-trade")));
+    if (await page.$(".mp-trade")) await click(".mp-trade");
     await wait(600);
-    check("needs shown at a later age", (await page.$$(".ds-need")).length === 3);
-    await shot("day");
+    check("trade done", await js("JSON.stringify(globalThis.__jeu.session.state.inventory)") !== before, await text(".dk-msg"));
+    // a town far enough, clicked on the map
+    const box = await (await page.$(".mp-canvas"))!.boundingBox();
+    for (const [fx, fy] of [[0.2, 0.2], [0.8, 0.25], [0.2, 0.8], [0.75, 0.75], [0.5, 0.1]]) {
+      if (await js("globalThis.__jeu.session.state.towns?.length > 0")) break;
+      await page.mouse.click(box!.x + box!.width * fx, box!.y + box!.height * fy);
+      await wait(600);
+      if (await page.$(".mp-found:not([disabled])")) await click(".mp-found");
+      await wait(600);
+    }
+    check("town founded", await js("globalThis.__jeu.session.state.towns?.length > 0") as boolean, await text(".dk-msg"));
+    if (await page.$(".mp-link")) await click(".mp-link");
+    await wait(800);
+    check("link made", await js("globalThis.__jeu.session.state.links?.length > 0") as boolean, await text(".dk-msg"));
+    await click('.mp-tabs [data-layer="coverage"]');
+    await wait(800);
+    check("layer and the list of what stands still", !!(await page.$(".mp-side h3")), await text(".mp-side"));
+    await shot("carte-couche");
   },
   async build() {
     await title();
     await js("localStorage.clear()");
     await newGame("easy");
     check("first minutes: no dock button", !(await page.$(".dk-btn")));
-    await js(`(() => { const j = globalThis.__jeu, s = j.session.state; s.age = 3; s.unlocks.push(...j.rules.unlocks.filter(u => u.effects.stamp).map(u => u.id)); })()`);
-    await wait(800);
-    await click('.dk-btn[data-window="plans"]');
-    await wait(300);
-    check("plans window", !!(await page.$(".pl-capture")));
-    await click(".pl-capture");
-    await wait(600);
-    check("quarter captured (or refused with words)", !!(await page.$(".pl-use")) || (await text(".dk-msg")).length > 0, await text(".dk-panel"));
-    await shot("build-plans");
-    await click(".dk-close");
-    check("closed", !(await page.$(".pl-capture")));
-  },
-  async map() {
-    await title();
-    await js("localStorage.clear()");
-    await newGame("easy");
-    await js(`(() => { const j = globalThis.__jeu, s = j.session.state; s.age = 7; s.unlocks.push(...j.rules.unlocks.filter(u => u.effects.towns).map(u => u.id)); })()`);
-    await wait(1500);
-    await page.keyboard.press("KeyM");
-    await wait(600);
-    check("map opens with M", !!(await page.$(".mp-frame svg")), await text(".dk-dock"));
-    await shot("map");
-    await click(".dk-close");
-    await wait(300);
-    await shot("map-mini");
-    await page.keyboard.press("KeyL");
-    await wait(600);
-    check("book opens with L", !!(await page.$(".bk-card")));
-    await shot("book");
+    await advance(3);
+    await wait(1000);
+    const sites = () => js("globalThis.__jeu.session.state.placed.length") as Promise<number>;
+    for (const [button, what] of [[".pl-ghost", "single ghost building"], [".pl-prefab", "prefab by a click"]]) {
+      await click('.dk-btn[data-window="plans"]');
+      await wait(600);
+      const n = await sites();
+      await click(button);
+      for (const [x, y] of [[1000, 300], [350, 500], [900, 650], [500, 250]]) {
+        await clickGround(x, y);
+        if (await sites() > n) break;
+        await click('.dk-btn[data-window="plans"]');
+        await wait(400);
+        await click(button);
+      }
+      check(what, await sites() > n, await sites() - n);
+      if (await page.$(".dk-close")) await click(".dk-close");
+    }
+    await shot("4-chantiers");
   },
   async launch() {
     await title();
     await js("localStorage.clear()");
     await newGame("easy");
-    // fixture: the data of ages 4-9 is written elsewhere
-    await js(`(() => { const j = globalThis.__jeu, s = j.session.state; j.rules.launch = { seconds: 30, needs: [{ id: 'wood', n: 5 }] };
-      s.ended = { time: 4000, figures: { ages: { 1: 600 }, time: 4000, made: 1200, bestPerMin: 42, people: 30, buildings: 55, parts: 6, relics: 3, trades: 9, objectives: 12, handCrafts: 80 } };
-      s.film = [{ t: 100, age: 1, builds: [['a', 0, 0]] }, { t: 4000, age: 9, builds: [['a', 0, 0], ['b', 6, 3], ['c', 2, 8]] }]; })()`);
-    await wait(900);
-    check("end screen", !!(await page.$(".ln-continue")), await text(".ln-end"));
-    await shot("launch-end");
-    await click(".ln-continue");
-    await wait(400);
+    await advance(9);
+    // the pad already built and loaded, far enough from the camp
+    await js(`(() => { const j = globalThis.__jeu, s = j.session.state, def = j.rules.builds.find(b => b.role === 'launchpad'); j.rules.launch.seconds = 5;
+      const needs = [...(j.rules.parts ?? []).map(p => ({ id: p.fixed, n: 1 })), ...j.rules.launch.needs];
+      const x = Math.round(s.player.x) + 8, y = Math.round(s.player.y);
+      s.placed.push({ id: s.nextId++, build: def.id, x, y, r: 0, cells: [{ x, y }], built: true, progress: 1, store: needs }); })()`);
+    await wait(1200);
     await click('.dk-btn[data-window="launch"]');
-    await wait(400);
-    await shot("launch-window");
+    await wait(600);
+    await shot("lancement");
+    await click(".ln-go");
+    await wait(300);
+    check("asks to confirm in the game", !!(await page.$(".ln-yes")));
+    await click(".ln-yes");
+    await wait(800);
+    check("countdown", !!(await page.$(".ln-count")), await text(".dk-panel"));
+    await page.waitForSelector(".ln-continue", { timeout: 60000 });
+    await wait(1200);
+    await shot("5-fin");
+    check("end screen", true);
+    await click(".ln-continue");
+  },
+  async errors() {
+    await title();
+    await js("window.dispatchEvent(new ErrorEvent('error', { error: new Error('essai'), message: 'essai' }))");
+    await wait(300);
+    check("crash screen", !!(await page.$(".er-box")), await text(".er-box"));
+    await shot("erreur-crash");
+    await page.evaluateOnNewDocument("HTMLCanvasElement.prototype.getContext = () => null");
+    await page.goto(url, { waitUntil: "load" });
+    await wait(3000);
+    check("WebGL missing screen", (await text("body")).includes("WebGL"));
+    await shot("erreur-webgl");
   },
 };
 

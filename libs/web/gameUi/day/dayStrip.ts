@@ -12,7 +12,7 @@ export class DayStrip {
   private info = h("div", { class: "ds-info" });
   private buttons = SPEEDS.map((s) =>
     h("button", { type: "button", class: `ds-speed${s === 1 ? " on" : ""}`, dataset: { speed: String(s) }, attrs: { title: SPEED_TEXT[s][1], "aria-label": SPEED_TEXT[s][1] }, onclick: () => this.set(s) }, SPEED_TEXT[s][0]));
-  readonly root = h("div", { class: "ds-root" }, h("div", { class: "ds-speeds" }, ...this.buttons), this.info);
+  readonly root = h("div", { class: "ds-root" }, this.info, h("div", { class: "ds-speeds" }, ...this.buttons));
 
   set(speed: Speed): void {
     this.speed = speed;
@@ -20,13 +20,16 @@ export class DayStrip {
   }
 
   render(d: DayInfo): void {
-    const key = JSON.stringify([d.season, d.weather?.kind, d.weather?.why, d.needs.map((n) => [Math.round(n.value * 100), n.why])]);
+    // the needs are said only when one is getting low
+    const low = d.needs.some((n) => n.value < 0.8);
+    const key = JSON.stringify([d.hour, d.season, d.weather?.kind, d.weather?.why, d.needs.map((n) => [Math.round(n.value * 100), n.why])]);
     if (key === this.shown) return;
     this.shown = key;
     this.info.replaceChildren(
+      h("span", { class: "ds-chip" }, d.hour),
       h("span", { class: "ds-chip" }, d.season),
       ...(d.weather ? [h("span", { class: "ds-chip ds-weather", attrs: { title: d.weather.why } }, `${d.weather.sign} ${d.weather.name}`)] : []),
-      ...d.needs.map((n) =>
-        h("span", { class: `ds-chip ds-need ${n.level}`, dataset: { need: n.id }, attrs: { title: n.why } }, `${LEVEL_SIGN[n.level]} ${n.name} ${Math.round(n.value * 100)} %`)));
+      ...(low ? d.needs : []).map((n) =>
+        h("span", { class: `ds-chip ds-need ${n.level}`, dataset: { need: n.id }, attrs: { title: n.why } }, `${LEVEL_SIGN[n.level]} ${n.sign} ${Math.round(n.value * 100)} %`)));
   }
 }

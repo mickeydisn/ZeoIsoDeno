@@ -29,6 +29,7 @@ export class EndScreen {
 
   /** Shows the screen once for each ended game. */
   update(s: GameState, rules: Rules): void {
+    if (this.root.parentElement !== document.body) document.body.append(this.root);
     if (!s.ended || !this.root.hidden) return;
     const seen = `${s.world.id}:${s.seed}:${s.ended.time}`;
     if (localStorage.getItem(END_KEY) === seen) return;
@@ -37,31 +38,49 @@ export class EndScreen {
 
   private show(s: GameState, rules: Rules, done: () => void): void {
     const film = (s.film ?? []).filter((f) => f.builds.length);
-    const canvas = h("canvas", { width: 340, height: 340 }) as HTMLCanvasElement;
+    const canvas = h("canvas", { width: 520, height: 520 }) as HTMLCanvasElement;
     const when = h("p", {});
     let at = 0;
     const step = () => {
       if (!film.length) return;
-      drawSnapshot(canvas.getContext("2d")!, 340, film, at);
-      when.textContent = `${duration(film[at].t)} · âge ${film[at].age} · ${film[at].builds.length} bâtiment${film[at].builds.length > 1 ? "s" : ""}`;
+      drawSnapshot(canvas.getContext("2d")!, 520, film, at);
+      const n = film[at].builds.length;
+      when.textContent = `${duration(film[at].t)} · âge ${film[at].age} · ${n} bâtiment${n > 1 ? "s" : ""}`;
       at = (at + 1) % film.length;
     };
+    const figures = figureLines(s.ended!.figures, s.towns?.length ?? 0, rules);
+    const ages = Object.keys(s.ended!.figures.ages).length;
+    const big = figures.slice(0, 4), small = figures.slice(4, figures.length - ages), line = figures.slice(figures.length - ages);
+    const close = () => {
+      clearInterval(this.timer);
+      this.root.hidden = true;
+      done();
+    };
     this.root.replaceChildren(h("section", { class: "ln-box" },
-      h("h2", {}, "La capsule est partie !"),
-      h("div", { class: "ln-cols" },
-        h("table", {}, ...figureLines(s.ended!.figures, s.towns?.length ?? 0, rules).map(([k, v]) => h("tr", {}, h("th", {}, k), h("td", {}, v)))),
-        film.length ? h("div", {}, canvas, when) : null),
-      h("button", { type: "button", class: "ln-continue", onclick: () => {
-        clearInterval(this.timer);
-        this.root.hidden = true;
-        done();
-      } }, "Continuer la partie")));
+      h("h1", {}, "La capsule est partie !"),
+      film.length ? h("div", { class: "ln-film" }, canvas, when) : null,
+      h("div", { class: "ln-big" }, ...big.map(([k, v]) => h("div", {}, h("b", {}, v), h("span", {}, k)))),
+      h("table", {}, ...small.map(([k, v]) => h("tr", {}, h("th", {}, k), h("td", {}, v)))),
+      h("p", { class: "ln-ages" }, line.map(([k, v]) => `${k} : ${v}`).join("  →  ")),
+      h("div", { class: "ln-buttons" },
+        h("button", { type: "button", class: "ln-continue", onclick: close }, "Continuer la partie"),
+        film.length ? h("button", { type: "button", class: "ln-keep", onclick: () => keepPicture(canvas, film) }, "Garder une image") : null)));
     this.root.hidden = false;
     step();
     // reduced motion: the last image only
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (reducedMotion()) {
       at = Math.max(0, film.length - 1);
       step();
     } else this.timer = window.setInterval(step, 500);
   }
+}
+
+export const reducedMotion = (): boolean => document.documentElement.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Saves the village as it is at the end, in a png file. */
+function keepPicture(shown: HTMLCanvasElement, film: Snapshot[]): void {
+  const picture = document.createElement("canvas");
+  picture.width = picture.height = shown.width;
+  drawSnapshot(picture.getContext("2d")!, picture.width, film, film.length - 1);
+  h("a", { href: picture.toDataURL("image/png"), attrs: { download: "zeoiso-village.png" } }).click();
 }

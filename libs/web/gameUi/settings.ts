@@ -87,6 +87,8 @@ export const ACTIONS: readonly ActionDef[] = [
   act("Fenêtres", "recherche", "KeyT", "Recherche"),
   act("Fenêtres", "commandes", "KeyO", "Commandes de la capsule"),
   act("Fenêtres", "production", "KeyP", "Production"),
+  act("Fenêtres", "carte", "KeyM", "Carte"),
+  act("Fenêtres", "livre", "KeyL", "Livre"),
   act("Fenêtres", "journal", "KeyJ", "Journal des quêtes"),
   act("Fenêtres", "aide", "KeyH", "Aide des touches"),
   ...Array.from({ length: 9 }, (_, i) => act("Barre rapide", `case${i + 1}`, `Digit${i + 1}`, `Case ${i + 1}`)),
@@ -99,7 +101,6 @@ export const ARROWS: readonly string[] = ["ArrowUp", "ArrowDown", "ArrowLeft", "
 /** Pourquoi cette touche ne peut pas servir à une action ("" : elle peut). */
 export function refusal(code: string): string {
   if (code === FIXED_KEYS.close) return "Échap ferme et met en pause.";
-  if (code === "KeyM") return "M est réservée à la carte.";
   if (ARROWS.includes(code)) return "Les flèches servent toujours à marcher.";
   if (/^(F\d{1,2}|(Control|Alt|Meta|OS)(Left|Right)|ContextMenu|PrintScreen)$/.test(code) || /^Ctrl\+[wtn]$/.test(code)) {
     return "Le navigateur garde cette touche.";
@@ -227,6 +228,9 @@ export interface Settings {
   uiVolume: number;
   /** Sound cut, the volume kept. */
   muted: boolean;
+  /** Less movement; signs drawn with a shape besides their colour. */
+  calm: boolean;
+  shapes: boolean;
   /** Le bois des chemins (game/logPath.ts). */
   wood: WoodStyle;
   keys: Keys;
@@ -247,7 +251,7 @@ export type VolumeKey = typeof VOLUME_KEYS[number];
 export const volumesOf = (s: Settings) => ({ music: s.musicVolume, ambience: s.ambienceVolume, effects: s.effectsVolume, interface: s.uiVolume });
 
 export function defaultSettings(): Settings {
-  return { version: SETTINGS_VERSION, quality: "moyenne", fps: 60, brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, musicVolume: 0.7, ambienceVolume: 0.7, effectsVolume: 0.7, uiVolume: 0.7, muted: false, wood: "planches", keys: defaultKeys() };
+  return { version: SETTINGS_VERSION, quality: "moyenne", fps: 60, brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, musicVolume: 0.7, ambienceVolume: 0.7, effectsVolume: 0.7, uiVolume: 0.7, muted: false, calm: false, shapes: true, wood: "planches", keys: defaultKeys() };
 }
 
 /** Un nombre dans ses limites, arrondi à son pas ; sinon la valeur d'origine. */
@@ -281,6 +285,8 @@ export function normalizeSettings(raw: unknown): Settings {
     // an old save had one `volume`: it becomes the start of the four
     ...Object.fromEntries(VOLUME_KEYS.map((k) => [k, round(number(r[k] ?? r.volume, LIMITS.volume, d[k]))])) as Pick<Settings, VolumeKey>,
     muted: r.muted === true,
+    calm: r.calm === true,
+    shapes: r.shapes !== false,
     wood: WOOD_STYLES.includes(r.wood as WoodStyle) ? (r.wood as WoodStyle) : d.wood,
     keys,
   };

@@ -42,6 +42,8 @@ import { hasWindow } from "../../../libs/web/gameUi/machine.ts";
 import { readLook } from "../../../libs/web/gameUi/start/heroLook.ts";
 import type { NewGameChoice } from "../../../libs/web/gameUi/start/newGameScreen.ts";
 import { worldLink } from "./worldLink.ts";
+import { heroPortrait } from "./heroBody.ts";
+import { HelpCard } from "../../../libs/web/gameUi/help/helpCards.ts";
 import { Windows, type WindowHost } from "../../../libs/web/gameUi/dock/windows.ts";
 import { hasExtras } from "../../../libs/web/gameUi/build/buildingExtras.ts";
 import { plansWindow } from "../../../libs/web/gameUi/build/plansWindow.ts";
@@ -99,9 +101,11 @@ export class GameView {
   private turn = 0;
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
   private chosen: NewGameChoice | null = null;
+  readonly portrait = heroPortrait;
   readonly day = new DayStrip();
   readonly windows = new Windows([plansWindow, mapWindow, bookWindow, launchWindow]);
   private ending = new EndScreen();
+  private help = new HelpCard();
   private mini = new MiniMap(() => this.windows.toggle("map"));
   private advice = new AdviceCard((a) => this.plan(a));
   /** What the next click on the ground places (a prefab, a saved plan). */
@@ -181,10 +185,10 @@ export class GameView {
         clearSlot: (i) => this.hotbar?.clear(i),
       });
       this.tutorial = new TutorialView(r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), this.store);
-      this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root);
+      this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.help.root);
       window.addEventListener("keydown", (e) => {
         if (this.prev !== "player" || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
-        if (this.windows.key(e.code)) e.preventDefault();
+        if (this.windows.key(actionOf(liveKeys(), e))) e.preventDefault();
       });
     } catch (e) {
       console.warn("Game rules not loaded: no game.", e);
@@ -548,6 +552,7 @@ export class GameView {
   /** What the windows of the later systems see and may ask. */
   private windowHost(): WindowHost {
     return {
+      ghost: (build, x, y) => void this.plan({ why: "suggest_beds", build, x, y }),
       rules: this.rules!,
       state: this.session!.state,
       view: this.view,
@@ -747,6 +752,7 @@ export class GameView {
     this.advice.update(later, dt, (code) => say(rules, code));
     this.mini.update(later, dt);
     this.ending.update(s.state, rules);
+    this.help.update(s.state, rules, dt);
     worldLink(this.scene).fog((x, y) => revealed(s.state, rules, x, y));
     sound.setWeather(info.weather?.kind ?? "clear");
     worldLink(this.scene).weather(info.weather?.kind ?? "clear", info.weather?.power ?? 0);

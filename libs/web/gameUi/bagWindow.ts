@@ -15,6 +15,7 @@ import type { Action, BuildConfSet, BuildDef, GameState, Placed, Recipe, Rules }
 import { clickAmount, type Tab, TABS, tabOf, useCode } from "./bagLogic.ts";
 import { buildIconUrl, canPlace } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
+import { buildRates, itemRates } from "./build/rates.ts";
 import { buildingExtras } from "./build/buildingExtras.ts";
 import { cycleOf, machineBody, nextKeep, reserveSettings, statusLine } from "./machine.ts";
 
@@ -235,6 +236,10 @@ export class BagWindow {
     if (this.card.dataset.of !== `${id}|${this.key.length}`) {
       this.card.dataset.of = `${id}|${this.key.length}`;
       this.card.replaceChildren(...(d.path ? [h("h4", {}, this.say("ui_path")), h("p", {}, this.say("ui_path_what")), h("p", { class: "dim" }, `${this.say("ui_free")} · C`)] : d.craft ? this.recipeCard(s, this.rules.recipes.find((r) => r.id === d.craft)!) : d.build || d.closed ? this.buildCard(s, this.rules.builds.find((b) => b.id === (d.build ?? d.closed))!) : this.itemCard(s, d.item!)));
+      const def = this.rules.builds.find((b) => b.id === (d.build ?? d.closed));
+      const made = d.craft ? this.rules.recipes.find((r) => r.id === d.craft)?.out.id : d.item;
+      const rates = def ? buildRates(s, this.rules, def) : made ? itemRates(s, this.rules, made) : [];
+      this.card.append(...rates.map((t) => h("p", { class: "dim" }, t)));
     }
     const box = this.root.getBoundingClientRect(), w = this.card.offsetWidth, hh = this.card.offsetHeight;
     const x = Math.min(e.clientX + 18, innerWidth - w - 8), y = Math.min(e.clientY + 14, innerHeight - hh - 8);

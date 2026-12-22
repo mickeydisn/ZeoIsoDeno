@@ -14,7 +14,7 @@ Deno.test("building lines: pole, light and pieces still to bring", () => {
   const { state, hut } = camp();
   const p = state.placed.find((x) => x.id === hut)!;
   const r = structuredClone(rules);
-  Object.assign(r.builds.find((b) => b.id === p.build)!, { pole: { radius: 5 }, light: 4 });
+  Object.assign(r.builds.find((b) => b.id === p.build)!, { pole: { radius: 5 }, light: { radius: 4 } });
   const lines = extrasLines(state, r, { ...p, due: [{ id: r.items[0].id, n: 3 }] });
   assertEquals(lines.length, 3);
   assert(lines[2].includes("3 "));
