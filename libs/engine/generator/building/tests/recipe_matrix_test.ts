@@ -14,7 +14,7 @@ import { buildingSizes } from "../assets/model.ts";
 import { tileLayer } from "../config/model.ts";
 import { edgeTypeOf } from "../config/labels.ts";
 import type { BuildingConfig } from "../types.ts";
-import { BUILDINGS } from "./buildings.ts";
+import { BUILDINGS, readConf } from "./buildings.ts";
 
 // Matrix ids are places in the all-pairs list: m09, m11, m27.
 for (const n of [9, 11, 27]) {
@@ -36,7 +36,7 @@ function grown(cfg: BuildingConfig, grow: number, seed: number) {
 }
 
 Deno.test("catalogue: the 12 layouts x 4 looks are written and each one grows a house", () => {
-  const cat: Catalogue = JSON.parse(Deno.readTextFileSync(new URL("../../../../../iso-config/generator-building-recipe/catalogue.json", import.meta.url)));
+  const cat = readConf("generator-building-recipe").catalogue as Catalogue;
   assertEquals(catalogueRecipes(cat).length, 12);
   const looks = cat.layouts.flatMap((l) => l.looks.map((_, i) => lookName(l.id, i)));
   assertEquals(looks.length, 48);
