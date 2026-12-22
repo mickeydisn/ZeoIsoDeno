@@ -1,0 +1,37 @@
+/**
+ * The pictures of the texture pack over the drawn patterns: projected on the three planes of the
+ * part, tinted by the palette, with their relief and occlusion. WebGL2 only.
+ */
+import { MATERIALS } from "@iso-engine/generator/voxelBuilding/materials.ts";
+
+export const PACK_COMMON = /* glsl */ `
+#if __VERSION__ >= 300
+precision highp sampler2DArray;
+uniform float uPackOn;
+uniform sampler2DArray uPackAlbedo;
+uniform sampler2DArray uPackRelief;
+uniform vec2 uPackKinds[${MATERIALS.length}];
+#endif
+`;
+
+/** Runs after the drawn pattern: `wTint` is the colour before it. */
+export const PACK_FRAGMENT = /* glsl */ `
+vec3 wBump = vec3(0.0);
+#if __VERSION__ >= 300
+{
+  vec2 kind = uPackKinds[int(clamp(vWallFx.x + 0.5, 0.0, ${MATERIALS.length - 1}.0))];
+  if (uPackOn > 0.5 && kind.x >= 0.0) {
+    vec3 n = normalize(vWallNormal), w = pow(abs(n), vec3(4.0));
+    w /= w.x + w.y + w.z;
+    vec3 p = vWallWorld * kind.y + vWallFx.y * 7.0;
+    vec3 ux = vec3(p.z, p.y, kind.x), uy = vec3(p.x, p.z, kind.x), uz = vec3(p.x, p.y, kind.x);
+    vec3 albedo = texture(uPackAlbedo, ux).rgb * w.x + texture(uPackAlbedo, uy).rgb * w.y + texture(uPackAlbedo, uz).rgb * w.z;
+    vec3 rx = texture(uPackRelief, ux).rgb, ry = texture(uPackRelief, uy).rgb, rz = texture(uPackRelief, uz).rgb;
+    float occlusion = rx.b * w.x + ry.b * w.y + rz.b * w.z;
+    wBump = vec3(0.0, rx.g - 0.5, rx.r - 0.5) * w.x + vec3(ry.r - 0.5, 0.0, ry.g - 0.5) * w.y + vec3(rz.r - 0.5, rz.g - 0.5, 0.0) * w.z;
+    diffuseColor.rgb = wTint * albedo * 2.0 * mix(1.0, occlusion, 0.8);
+    wH = 0.0;
+  }
+}
+#endif
+`;

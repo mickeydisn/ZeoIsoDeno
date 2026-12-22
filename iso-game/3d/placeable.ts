@@ -181,6 +181,14 @@ export function placeableStand(id: string, o: PlaceOpts): { x: number; y: number
   return { x: s[0], y: s[1], fx: f[0], fz: f[1] };
 }
 
+/** Baked occlusion where a building meets the ground: darker in the lowest half tile. */
+function contactShade(colors: Float32Array, pos: Float32Array, base: number): void {
+  for (let i = 0; i < pos.length; i += 3) {
+    const k = 0.55 + 0.45 * Math.sqrt(Math.min(1, Math.max(0, pos[i + 1] + base) / 0.45));
+    colors[i] *= k, colors[i + 1] *= k, colors[i + 2] *= k;
+  }
+}
+
 /** One mesh of the page from flat faces (map frame, taken from `at`), in the page's frame (y up). */
 function meshOfFaces(all: ColoredFace[], seed: number, at: Vec3 = [0, 0, 0]): Omit<BuildingMesh, "id" | "look" | "lvl" | "fires"> {
   const faces = all.map((f, i) => ({ ...f, i }));
@@ -204,6 +212,7 @@ function meshOfFaces(all: ColoredFace[], seed: number, at: Vec3 = [0, 0, 0]): Om
   const index = new Uint32Array(m.index.length);
   for (let i = 0; i < index.length; i += 3) index[i] = m.index[i], index[i + 1] = m.index[i + 2], index[i + 2] = m.index[i + 1];
   softNormals(pos, nor);
+  contactShade(m.colors, pos, at[2]);
   return { positions: pos, normals: nor, colors: m.colors, fx, index };
 }
 

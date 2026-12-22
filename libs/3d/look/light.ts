@@ -16,25 +16,29 @@ let done = false;
 
 export function useFilmLight(renderer: THREE.WebGLRenderer): void {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.5;
+  renderer.toneMappingExposure = LIGHT.exposure;
   if (done) return;
   done = true;
   const chunk = THREE.ShaderChunk as unknown as Record<string, string>;
   // after the colour is known, before it is lit (every material that uses a colour includes this chunk)
   chunk.alphamap_fragment += "\n  diffuseColor.rgb = pow(max(diffuseColor.rgb, vec3(0.0)), vec3(2.2));\n";
   // the end of every material: linear light -> screen
-  chunk.encodings_fragment = "  gl_FragColor.rgb = pow(max(gl_FragColor.rgb, vec3(0.0)), vec3(1.0 / 2.2));\n";
+  chunk.encodings_fragment = "  gl_FragColor.rgb = pow(max(gl_FragColor.rgb, vec3(0.0)), vec3(1.0 / 2.2));\n" + GRADE;
 }
 
-/** The sun and the sky of a late golden afternoon (with the sun's shadows, and without). */
+/** The grade of every picture, in screen colours: less saturated, a little colder and darker. */
+export const GRADE = "  gl_FragColor.rgb = mix(vec3(dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114))), gl_FragColor.rgb, 0.8) * vec3(0.95, 0.96, 0.98);\n";
+
+/** The sun and the sky of a dull late afternoon (with the sun's shadows, and without). */
 export const LIGHT = {
-  sun: 0xffdcae,
-  sky: 0xa9c8f2,
-  ground: 0x7d6a4c,
-  sunOn: 3.0,
-  skyOn: 0.9,
+  exposure: 0.43,
+  sun: 0xf8ddba,
+  sky: 0x97aac4,
+  ground: 0x4a3f30,
+  sunOn: 2.9,
+  skyOn: 0.68,
   sunOff: 1.7,
-  skyOff: 1.5,
+  skyOff: 1.2,
 };
 
 /**

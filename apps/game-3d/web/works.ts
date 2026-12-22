@@ -31,6 +31,7 @@ import { lookOf } from "../../../libs/web/gameUi/status.ts";
 import { eraModel } from "../../../libs/web/gameUi/build/eraLook.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
 import { BuildingModels } from "./buildingGeometry.ts";
+import { groundDecal } from "../../../iso-game/3d/groundDecal.ts";
 import { atWork, MovingParts } from "./movingParts.ts";
 import { reducedMotion } from "../../../libs/web/gameUi/launch/endScreen.ts";
 import { Crowd, speciesOf } from "./folk.ts";
@@ -357,6 +358,8 @@ export class Works {
       mesh.position.set(p.cells[0].x + 0.5, g.y + 0.03 + g.slope * 0.35, p.cells[0].y + 0.5);
       mesh.castShadow = mesh.receiveShadow = this.scene.effects.shadows;
       mesh.name = p.build;
+      const size = footprintSize(id, opts.size);
+      mesh.add(groundDecal(size.w, size.h, p.id));
       still(mesh);
       this.group.add(mesh);
       const fires: Fire[] = [];
