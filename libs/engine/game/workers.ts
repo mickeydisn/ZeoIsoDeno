@@ -39,6 +39,7 @@ import {
   RETRY,
   speedOf,
   routeBetween,
+  spanBetween,
   fullWhy,
   stockTotal,
   walk,
@@ -94,7 +95,7 @@ function freeHome(c: Ctx): Placed | null {
   if (free.length < 2) return free[0] ?? null;
   const lacking = jobsLacking(c);
   for (const p of lacking) {
-    const home = free.find((h) => routeBetween(c, h.id, p.id));
+    const home = free.find((h) => spanBetween(c, h.id, p.id) !== null);
     if (home) return home;
   }
   return free[0];
