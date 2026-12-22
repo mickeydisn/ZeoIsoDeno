@@ -28,6 +28,7 @@ import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, room } from "./inventory.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
 import { bonusOf, regrowOf, stepNurseries, stepRegrowth, withFarm } from "./nourriture.ts";
+import { answerVisit } from "./visits.ts";
 import { stepOrder, updateObjectives } from "./objectives.ts";
 import { gesture, hammerFactor, postOffer } from "./tools.ts";
 import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
@@ -261,6 +262,8 @@ function handle(c: Ctx, a: Action) {
       return choosePlan(c, a.plan);
     case "refusePlans":
       return refusePlans(c);
+    case "visit":
+      return answerVisit(c, a.n);
     case "upgrade": // machines
       return upgrade(c, a.id, a.build, a.cells, (id) => availableBuilds(c.s, c.rules).some((b) => b.id === id));
     case "reconvert":

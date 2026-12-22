@@ -231,8 +231,15 @@
 /* the tutorial: one card, one arrow in the world, a light round what to click */
 .jeu-tuto { position: absolute; left: 12px; top: 12px; width: 330px; background: var(--bg); border: 1px solid #0d0d0d; border-radius: 3px; box-shadow: var(--raise), 0 6px 20px rgba(0, 0, 0, .5); pointer-events: auto; font-size: 18px; }
 .jeu-tuto[hidden], .jeu-tuto-arrow[hidden] { display: none; }
-.jeu-tuto .head { display: flex; padding: 7px 12px; background: #e8cf9f; color: #1a140c; }
+.jeu-tuto .head { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 7px 12px; background: #e8cf9f; color: #1a140c; }
 .jeu-tuto .head b { flex: 1; font-size: 18px; }
+.jeu-tuto .head i, .jeu-tuto .visit i { width: 30px; height: 30px; background: center / contain no-repeat; display: inline-block; vertical-align: middle; }
+.jeu-tuto .head span { font-weight: 700; white-space: nowrap; }
+.jeu-tuto p[hidden] { display: none; }
+.jeu-tuto .stuck { display: block; width: 100%; box-sizing: border-box; padding: 6px 12px; border: 0; text-align: left; font: inherit; font-size: 16px; color: #fff; background: #7a2f22; cursor: pointer; }
+.jeu-tuto .visit { padding: 6px 12px 8px; border-top: 2px solid #e8cf9f; }
+.jeu-tuto .visit div { display: flex; align-items: center; gap: 10px; }
+.jeu-tuto .visit button { margin-left: auto; }
 .jeu-tuto p { margin: 10px 12px; line-height: 1.45; }
 .jeu-tuto .needs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 12px 10px; }
 .jeu-tuto .needs span { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; background: #262526; box-shadow: var(--sink); font-weight: 600; }

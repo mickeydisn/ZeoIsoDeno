@@ -273,6 +273,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ? { order: { id: r.order.id, held: isNum(r.order.held) ? Math.max(0, r.order.held) : 0 } }
       : {}),
     ...(r.offer !== undefined ? { offer: strings(r.offer, "offer") } : {}),
+    ...(isNum(r.visited) ? { visited: Math.floor(r.visited) } : {}),
     ...(isNum(r.plansRefused) ? { plansRefused: Math.max(0, Math.floor(r.plansRefused)) } : {}),
     ...(r.ordersDone !== undefined ? { ordersDone: strings(r.ordersDone, "ordersDone") } : {}),
     unlocks: strings(r.unlocks, "unlocks"),

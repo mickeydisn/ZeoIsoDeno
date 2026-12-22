@@ -64,6 +64,9 @@ import { DayStrip } from "../../../libs/web/gameUi/day/dayStrip.ts";
 import { dayInfo } from "../../../libs/web/gameUi/day/dayText.ts";
 import { substeps } from "../../../libs/web/gameUi/day/speed.ts";
 import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
+import { momentsOf } from "../../../libs/web/gameUi/moments.ts";
+import { buildIconUrl } from "../../../libs/web/gameUi/buildIcons.ts";
+import { iconUrl } from "../../../libs/web/gameUi/icons.ts";
 import { type Aim, Aiming } from "./aiming.ts";
 import { GuideSpot } from "./guideSpot.ts";
 import { RouteTool } from "./routeTool.ts";
@@ -206,7 +209,10 @@ export class GameView {
         slot: (i) => this.useSlot(i),
         clearSlot: (i) => this.hotbar?.clear(i),
       });
-      this.tutorial = new TutorialView(r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), this.store);
+      this.tutorial = new TutorialView(r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), this.store, {
+        go: (t) => this.goToThing(t),
+        visit: (n) => this.session?.dispatch({ type: "visit", n }),
+      });
       this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.cards.root);
       window.addEventListener("keydown", (e) => {
         if (this.prev !== "player" || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
@@ -452,6 +458,13 @@ export class GameView {
     if (!p) return;
     const c = centerOf(p);
     this.lookAt(c.x + 0.5, c.y + 0.5); // le milieu des cases
+  }
+
+  /** A click on the "to do" line: the building, or the nearest tree or rock that gives the item. */
+  private goToThing(t: { place?: number; item?: string }): void {
+    if (t.place !== undefined) return this.goTo(t.place);
+    const at = t.item && this.session && this.rules ? this.guide.spotOf(t.item, this.session.state, this.rules) : null;
+    if (at) this.lookAt(at.x, at.y);
   }
 
   private lookAt(x: number, z: number): void {
@@ -776,6 +789,11 @@ export class GameView {
           hud.message(this.rules.ages.find((a) => a.id === e.age)?.name ?? "", "good");
           break;
       }
+    }
+    for (const m of momentsOf(events, this.session.state, this.rules)) {
+      const builds = m.builds.map((id) => this.rules!.builds.find((b) => b.id === id)!).map(buildIconUrl);
+      hud.celebrate(m.text, m.title, [...m.items.map(iconUrl), ...builds]);
+      sound.play("research");
     }
     if (events.some((e) => e.type === "placed" || e.type === "built" || e.type === "dismantled" || e.type === "pathChanged")) this.syncWorks(0, true);
     if (events.some((e) => e.type !== "refused")) hud.render(this.session.state);

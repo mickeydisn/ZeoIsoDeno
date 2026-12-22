@@ -627,6 +627,8 @@ export interface ResearchRun {
 }
 
 export interface GameState extends WorldState, LifeState {
+  /** Number of the last visit answered (visits.ts). */
+  visited?: number;
   /** Save format. */
   version: number;
   world: { id: string; arrival: Point };
@@ -728,6 +730,7 @@ export interface WorldView {
 // ---------- actions and events ----------
 
 export type Action =
+  | { type: "visit"; n: number } // says yes to a visitor (visits.ts)
   /** Take a boat at the shore, leave it (sailing.ts). */
   | { type: "embark" }
   | { type: "land" }
@@ -777,6 +780,7 @@ export type Action =
   | { type: "reconvert"; id: number; into: string; cells?: Point[] };
 
 export type GameEvent =
+  | { type: "visitDone"; kind: "wish" | "trade" | "gift"; item: string; n: number }
   | WorldEvent // worldTypes.ts
   | LifeEvent
   | { type: "refused"; action: Action["type"]; reason: string; text: string }

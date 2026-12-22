@@ -41,6 +41,14 @@ export class GuideSpot {
     return { x: ((side * v.x + 1) / 2) * r.width, y: ((1 - side * v.y) / 2) * r.height, width: r.width, height: r.height };
   }
 
+  /** Where the nearest source of `item` stands, for the camera. */
+  spotOf(item: string, s: GameState, rules: Rules): Point | null {
+    const t = this.nearestSource(item, s, rules), plant = t && this.world.plantAt(t.x, t.y);
+    if (!plant) return null;
+    const p = this.aiming.placeOf(plant);
+    return { x: p.x, y: p.z };
+  }
+
   /** The tile of the nearest plant or rock that gives `item`, within 40 tiles of the player. */
   private nearestSource(item: string, s: GameState, rules: Rules): Point | null {
     const me = s.player;
