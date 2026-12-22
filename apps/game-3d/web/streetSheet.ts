@@ -11,6 +11,7 @@ import { materialId } from "@iso-engine/generator/voxelBuilding/materials.ts";
 import { placeable } from "@iso-game/3d/placeable.ts";
 import { WALL_NIGHT } from "../../../iso-game/3d/night.ts";
 import type { ChunkWorld } from "../../../iso-game/3d/chunks.ts";
+import { trafficMeshes } from "./traffic.ts";
 
 const STREET_AGE = 6;
 /** The builds set down on a pavement. */
@@ -42,6 +43,29 @@ function run(street: Set<string>, x: number, y: number, dx: number, dy: number):
 
 const hash = (a: number, b: number) => ((Math.imul(a, 374761393) ^ Math.imul(b, 668265263)) >>> 0) % 1000 / 1000;
 
+/** A point of a square of the surface: east, south, distance to the edge of the street. */
+type Corner = [number, number, number];
+
+function edgeDistance(px: number, py: number, outside: [number, number][]): number {
+  let d = 9;
+  for (const [tx, ty] of outside) d = Math.min(d, Math.hypot(Math.max(tx - px, 0, px - tx - 1), Math.max(ty - py, 0, py - ty - 1)));
+  return d;
+}
+
+/** The part of a shape further than `at` from the edge (side 1) or nearer (side -1). Pure. */
+export function clip(shape: Corner[], at: number, side: 1 | -1): Corner[] {
+  const out: Corner[] = [];
+  for (let i = 0; i < shape.length; i++) {
+    const a = shape[i], b = shape[(i + 1) % shape.length], da = (a[2] - at) * side, db = (b[2] - at) * side;
+    if (da >= 0) out.push(a);
+    if ((da < 0) !== (db < 0)) {
+      const t = da / (da - db);
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, at]);
+    }
+  }
+  return out;
+}
+
 interface Surface { color: string; material: string; y: number }
 const PAVEMENT: Surface = { color: "#8d887c", material: "concrete", y: 0.085 };
 const KERB: Surface = { color: "#aaa492", material: "plain", y: 0.1 };
@@ -71,25 +95,31 @@ export function streetMeshes(s: GameState, street: Set<string>, block: { x: numb
       for (let j = 0; j < FINE; j++) {
         for (let i = 0; i < FINE; i++) {
           const px = x + (i + 0.5) / FINE, py = y + (j + 0.5) / FINE;
-          let d = 9;
-          for (const [tx, ty] of outside) d = Math.min(d, Math.hypot(Math.max(tx - px, 0, px - tx - 1), Math.max(ty - py, 0, py - ty - 1)));
-          const k = d < pave ? PAVEMENT : d < pave + 0.13 ? KERB : d < pave + 0.26 ? GUTTER : ROAD;
+          const x0 = x + i / FINE, z0 = y + j / FINE;
+          const corners = [[x0, z0], [x0 + 1 / FINE, z0], [x0 + 1 / FINE, z0 + 1 / FINE], [x0, z0 + 1 / FINE]].map(([cx, cz]): Corner => [cx, cz, edgeDistance(cx, cz, outside)]);
+          const d = edgeDistance(px, py, outside);
+          // the square is cut along the true lines of the kerb and the gutter: smooth curves, no steps
+          for (const [k, lo, hi] of [[PAVEMENT, -1, pave], [KERB, pave, pave + 0.13], [GUTTER, pave + 0.13, pave + 0.26], [ROAD, pave + 0.26, 99]] as const) {
+          const shape = clip(clip(corners, lo, 1), hi, -1);
+          if (shape.length < 3) continue;
           // slabs and patches: each a little different, never one flat colour
           const slab = k === PAVEMENT ? hash(Math.floor(px * 2.6), Math.floor(py * 2.6)) : 0.5 + 0.2 * Math.sin(px * 1.7 + Math.sin(py * 2.3)) * Math.sin(py * 1.3);
           colour.set(k.color).multiplyScalar(0.9 + 0.2 * slab);
           if (k === PAVEMENT && ((px * 2.6) % 1 < 0.13 || (py * 2.6) % 1 < 0.13)) colour.multiplyScalar(0.82);
           // the wheels polished two soft tracks along the kerbs
           if (k === ROAD) colour.multiplyScalar(1 - 0.2 * Math.exp(-(((d - pave - 0.65) / 0.17) ** 2)));
-          const first = pos.length / 3, mat = materialId(k.material), x0 = x + i / FINE, z0 = y + j / FINE;
-          for (const [vx, vz] of [[x0, z0], [x0 + 1 / FINE, z0], [x0, z0 + 1 / FINE], [x0 + 1 / FINE, z0 + 1 / FINE]]) {
+          const first = pos.length / 3, mat = materialId(k.material);
+          for (const [vx, vz] of shape) {
             pos.push(vx, height(vx, vz) + k.y, vz), nor.push(0, 1, 0), col.push(colour.r, colour.g, colour.b), fx.push(mat, slab, 0, 1);
           }
-          index.push(first, first + 2, first + 1, first + 1, first + 2, first + 3);
+          for (let v = 2; v < shape.length; v++) index.push(first, first + v, first + v - 1);
+          }
         }
       }
-      things.push(...furniture(street, x, y, wide, ground, material, shadows));
+      things.push(...furniture(street, x, y, wide, ground, world, material, shadows));
     }
   }
+  things.push(...trafficMeshes(s, street, block, height, material, shape));
   if (!pos.length) return things;
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -103,8 +133,8 @@ export function streetMeshes(s: GameState, street: Set<string>, block: { x: numb
 }
 
 /** The pool of light under a lamp at night: a soft warm disc, faded to nothing by day. */
-const HALO = new THREE.CircleGeometry(1.3, 24).rotateX(-Math.PI / 2);
-HALO.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: HALO.getAttribute("position").count }, (_, i) => (i ? [0, 0, 0] : [0.55, 0.36, 0.13])).flat(), 3));
+const HALO = new THREE.CircleGeometry(2.2, 24).rotateX(-Math.PI / 2);
+HALO.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: HALO.getAttribute("position").count }, (_, i) => (i ? [0, 0, 0] : [0.78, 0.52, 0.2])).flat(), 3));
 const HALO_MATERIAL = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
 
 const shapes = new Map<string, THREE.BufferGeometry>();
@@ -124,8 +154,11 @@ function shape(id: string, r: number, seed: number): THREE.BufferGeometry {
   return g;
 }
 
+/** The broad-leaved trees of the forest that line a boulevard. */
+const STREET_TREES = ["vox_tree_oak", "vox_tree_default", "vox_tree_broad"];
+
 /** The trees, lamps and benches the pavement grows by itself, on the side of a tile that leaves the street. */
-function furniture(street: Set<string>, x: number, y: number, wide: boolean, ground: number, material: THREE.Material, shadows: boolean): THREE.Mesh[] {
+function furniture(street: Set<string>, x: number, y: number, wide: boolean, ground: number, world: ChunkWorld, material: THREE.Material, shadows: boolean): THREE.Mesh[] {
   const sides = [[0, -1], [1, 0], [0, 1], [-1, 0]].filter(([dx, dy]) => !street.has(tileKey(x + dx, y + dy)));
   if (sides.length !== 1) return []; // not the middle of a crossing, not a corner
   const [dx, dy] = sides[0], along = Math.abs(dx ? y : x);
@@ -133,15 +166,18 @@ function furniture(street: Set<string>, x: number, y: number, wide: boolean, gro
   if (!id) return [];
   // a bench turns its back to the road
   const r = id === "banc_rue" ? (dy === -1 ? 0 : dy === 1 ? 2 : dx === 1 ? 1 : 3) : 0;
-  const mesh = new THREE.Mesh(shape(id, r, id === "arbre_rue" ? 1 + (along * 7 + Math.abs(x)) % 5 : 1), material);
+  const n = along * 7 + Math.abs(x);
+  const forest = id === "arbre_rue" ? world.treeMesh(STREET_TREES[n % STREET_TREES.length], n) : null;
+  const mesh = forest ?? new THREE.Mesh(shape(id, r, 1), material);
   const out = wide ? 0.18 : -0.3; // towards the road on a boulevard, against the houses in a narrow street
   mesh.position.set(x + 0.5 - dx * out, ground + 0.085, y + 0.5 - dy * out);
+  if (forest) return [mesh];
   mesh.castShadow = mesh.receiveShadow = shadows;
   mesh.userData.shared = true;
   if (id !== "reverbere") return [mesh];
   const halo = new THREE.Mesh(HALO, HALO_MATERIAL);
   halo.position.set(mesh.position.x, ground + 0.12, mesh.position.z);
   halo.userData.shared = true;
-  halo.onBeforeRender = () => void (HALO_MATERIAL.opacity = 0.75 * WALL_NIGHT.value);
+  halo.onBeforeRender = () => void (HALO_MATERIAL.opacity = WALL_NIGHT.value);
   return [mesh, halo];
 }

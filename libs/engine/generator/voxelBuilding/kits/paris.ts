@@ -31,9 +31,14 @@ function chimney(x: number, y: number, z: number, len: number, h: number, rng: R
 }
 
 /** The roof of zinc: the steep mansard, the flat top with its seams, a lantern or a hatch. */
-function roof(walls: [number, number, number, boolean][], z: number, rng: Rng): Primitive[] {
+function roof(walls: [number, number, number, boolean][], z: number, rng: Rng, terrace = false): Primitive[] {
+  if (terrace) { // a flat roof behind its stone parapet, with a skylight and vent pipes
+    const out: Primitive[] = [solid("sill", walls, z, z + 0.1), solid("tar", walls.map(([nx, ny, d, s]) => [nx, ny, d - 0.1, s]), z + 0.1, z + 0.12), box("glass", 0.5, 0.36, 0.08, -0.4, 0.1, z + 0.12)];
+    for (const x of [0.4, 0.7, 1]) out.push(cyl("zincPale", 0.05, 0.2 + rng() * 0.1, x, -0.4, z + 0.12, 6));
+    return out;
+  }
   const inner = walls.map(([nx, ny, d, s]): [number, number, number, boolean] => [nx, ny, s ? d - 0.24 : d, s]);
-  const out: Primitive[] = [solid(rng() < 0.4 ? "slate" : "zinc", walls, z, z + 0.46, 0.24), solid("zincPale", inner, z + 0.46, z + 0.62, 0.55)];
+  const out: Primitive[] = [solid(pick(rng, ["zinc", "zinc", "zincPale", "slate", "slateWarm"]), walls, z, z + 0.46, 0.24), solid("zincPale", inner, z + 0.46, z + 0.62, 0.55)];
   for (let x = -1; x <= 0.6; x += 0.4) out.push(box("zinc", 0.025, 0.75, 0.02, x, 0, z + 0.625));
   out.push(box("zincPale", 0.34, 0.26, 0.08, -0.6 + rng(), -0.25 + rng() * 0.3, z + 0.62), box("glass", 0.24, 0.18, 0.02, -0.5 + rng() * 0.8, 0.15, z + 0.63));
   return out;
@@ -43,19 +48,24 @@ const FRONT = 1.24, BACK = -1.22;
 
 /** One apartment block; `kind` sets its height and bays, the chance its colours and shops. */
 const block = (kind: number): Piece => (rng) => {
-  const floors = [4, 5, 4, 3, 5][kind], bays = [6, 5, 5, 6, 6][kind], ground = 0.62 + (kind % 2) * 0.05, step = 0.42 + (kind === 3 ? 0.05 : 0);
+  const floors = [4, 5, 4, 3, 5][kind] + (rng() < 0.3 ? -1 : 0), bays = [6, 5, 5, 6, 6][kind], ground = 0.62 + (kind % 2) * 0.05, step = 0.42 + (kind === 3 ? 0.05 : 0);
   const stone = kind === 3 ? "stoneBrick" : STONES[(kind + Math.floor(rng() * 2)) % 5], shutter = pick(rng, SHUTTERS), z = ground + floors * step;
   const shops = [pick(rng, CLOTHS), rng() < 0.35 ? "" : pick(rng, CLOTHS), ...(kind % 2 ? [] : [rng() < 0.5 ? "" : pick(rng, CLOTHS)])];
   // the paved plot: no grass between a house and its pavement or its courtyard
   const out: Primitive[] = [box("yardStone", 3, 3, 0.04, 0, 0, 0), box(stone, 3, FRONT - BACK, z, 0, (FRONT + BACK) / 2, 0)];
   out.push(...facade({ a: [-1.48, FRONT], b: [1.48, FRONT], ground, step, floors, bays, shutter, balconies: floors > 3 ? [2, floors] : [2], shops }));
   out.push(...facade({ a: [1.45, BACK], b: [-1.45, BACK], ground, step, floors, bays: 5, shutter }));
-  out.push(...roof([[0, 1, FRONT, true], [0, -1, -BACK, true], [1, 0, 1.5, false], [-1, 0, 1.5, false]], z, rng));
-  for (let i = 0; i < bays; i += kind === 1 ? 1 : 2) {
+  // the end walls have their few windows too: they show at the end of a row
+  for (let k = 0; k < floors; k++) {
+    for (const x of [-1.505, 1.505]) for (const y of [-0.55, 0.45]) out.push(box("sill", 0.014, 0.23, 0.29, x, y, ground + k * step + 0.05), box("glass", 0.022, 0.17, 0.24, x, y, ground + k * step + 0.08));
+  }
+  const terrace = rng() < 0.18;
+  out.push(...roof([[0, 1, FRONT, true], [0, -1, -BACK, true], [1, 0, 1.5, false], [-1, 0, 1.5, false]], z, rng, terrace));
+  if (!terrace) for (let i = 0; i < bays; i += kind === 1 ? 1 : 2) {
     const u = (i + (kind === 1 ? 0.5 : 1)) * (2.96 / bays);
     out.push(...dormer([-1.48, FRONT], [1.48, FRONT], Math.min(2.8, u), 0.12, z + 0.08));
   }
-  for (const u of [0.6, 1.5, 2.3]) out.push(...dormer([1.48, BACK], [-1.48, BACK], u, 0.12, z + 0.08));
+  if (!terrace) for (const u of [0.6, 1.5, 2.3]) out.push(...dormer([1.48, BACK], [-1.48, BACK], u, 0.12, z + 0.08));
   // the party walls rise over the roof, with the stacks on them
   for (const x of [-1.41, 1.41]) out.push(box(stone, 0.12, 1.5, 0.52, x, 0.02, z), box("sill", 0.14, 1.54, 0.03, x, 0.02, z + 0.52), ...chimney(x, -0.3 + rng() * 0.6, z + 0.5, 0.45 + rng() * 0.25, 0.22 + rng() * 0.14, rng));
   out.push(...chimney(-0.7 + rng() * 0.5, -0.45, z + 0.55, 0.3 + rng() * 0.3, 0.22, rng));
@@ -160,7 +170,7 @@ const PALETTE: Record<string, string> = {
   zinc: "#525a60", zincPale: "#656b6e", slate: "#3d444d", skylight: "#9aa4a6", brickOld: "#83503f", clay: "#a8583a", glass: "#2c3a42", iron: "#2b2e2f", shopWood: "#45362a",
   shutGreen: "#56665a", shutGrey: "#8a8c87", shutBrown: "#6a5040", shutBlue: "#566675", shutPale: "#a8a495",
   clothRed: "#7e4438", clothGreen: "#4c5e47", clothOchre: "#9a7b45", clothBlue: "#465766", clothCream: "#b2a586",
-  bronze: "#4f6558", kiosk: "#2f4035", poster: "#a89c80", horse: "#4a3426", foliage: "#56673a", foliageB: "#495a33",
+  bronze: "#4f6558", water: "#31464a", slateWarm: "#4a4340", tar: "#3a3936", shopGlass: "#2c3a42", kiosk: "#2f4035", poster: "#a89c80", horse: "#4a3426", foliage: "#56673a", foliageB: "#495a33",
 };
 
 const base = pieceArchetype("paris", "Town of pale stone", PARIS_PIECES, false);
@@ -170,6 +180,6 @@ export const paris: BuildingArchetype = {
   materials: {
     ...WORKS_MATERIALS,
     stoneA: "plaster", stoneB: "plaster", stoneC: "plaster", stoneD: "plaster", stoneE: "plaster", stoneBrick: "brickwork", yardStone: "concrete", sill: "plain", cut: "concrete", cutB: "concrete",
-    zinc: "zinc", zincPale: "zinc", slate: "slate", brickOld: "brickwork", clay: "plain", glass: "glass", shopWood: "wood", foliage: "leaf", foliageB: "leaf",
+    zinc: "zinc", zincPale: "zinc", slate: "slate", slateWarm: "slate", tar: "asphalt", shopGlass: "shopglass", water: "plain", brickOld: "brickwork", clay: "plain", glass: "glass", shopWood: "wood", foliage: "leaf", foliageB: "leaf",
   },
 };

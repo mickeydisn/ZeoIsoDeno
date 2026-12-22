@@ -189,11 +189,11 @@ const FRAGMENT = /* glsl */ `
       c *= 0.78 + 0.44 * wFbm((p.xz + p.y) * 12.0);
     } else if (kind == M_FIRE) {
       wGlow = pow(c, vec3(2.2)) * (2.2 + 1.6 * wNoise(uv * 24.0));
-    } else if (kind == M_GLASS) {
+    } else if (kind == M_GLASS || kind == M_SHOPGLASS) {
       c = mix(c, vec3(0.5, 0.6, 0.68), 0.35 * smoothstep(0.3, 0.8, wNoise(uv * 3.0 + roll * 5.0)));
       wShine = 1.0;
       // at night, some windows are lit
-      wGlow = vec3(1.0, 0.62, 0.26) * uNight * step(0.4, fract(roll * 7.3)) * 0.85;
+      wGlow = vec3(1.0, 0.62, 0.26) * uNight * (kind == M_SHOPGLASS ? 1.0 : step(0.4, fract(roll * 7.3)) * 0.85);
     } else if (kind == M_SOIL) {
       // soil under the buildings: large dry and damp places, coarse grain, small pebbles, a few thin cracks (it must sit well on the rough ground)
       vec2 q = p.xz + roll * 3.0;

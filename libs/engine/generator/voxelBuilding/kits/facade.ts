@@ -51,7 +51,7 @@ export function facade(f: Facade): Primitive[] {
   const n = f.shops.length, wide = len / n;
   f.shops.forEach((awning, i) => {
     const u = (i + 0.5) * wide;
-    out.push(at("shopWood", wide - 0.1, 0.03, f.ground - 0.12, u, 0.012, 0.02), at("glass", wide - 0.24, 0.02, f.ground * 0.5, u, 0.035, 0.1));
+    out.push(at("shopWood", wide - 0.1, 0.03, f.ground - 0.12, u, 0.012, 0.02), at("shopGlass", wide - 0.24, 0.02, f.ground * 0.5, u, 0.035, 0.1));
     out.push(at("iron", 0.02, 0.022, f.ground * 0.5, u, 0.038, 0.1), at("sill", wide - 0.18, 0.025, 0.07, u, 0.04, f.ground - 0.19));
     // the awning: two steps of cloth, its hem
     if (awning) out.push(at(awning, wide - 0.14, 0.12, 0.03, u, 0.09, f.ground - 0.22), at(awning, wide - 0.14, 0.11, 0.03, u, 0.19, f.ground - 0.27), at(awning, wide - 0.14, 0.012, 0.05, u, 0.245, f.ground - 0.31));
