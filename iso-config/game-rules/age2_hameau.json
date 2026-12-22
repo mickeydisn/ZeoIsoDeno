@@ -10,6 +10,7 @@
       "reveal": 3
     }
   ],
+  "settings": { "foods": ["meat", "cooked_meat", "root", "smoked_meat"] },
   "items": [
     { "id": "plank", "name": "Planche", "stack": 20, "color": "#F2C28B" },
     { "id": "cutstone", "name": "Pierre taillée", "stack": 20, "color": "#D5DEE6" },
@@ -528,6 +529,7 @@
       "seconds": 5,
       "cost": [{ "id": "wood", "n": 8 }, { "id": "rope", "n": 2 }],
       "planter": {
+        "winterStop": true,
         "item": "grain",
         "sheet": "VoxFlower",
         "label": "vox_crops_wheatA",
@@ -602,6 +604,18 @@
         "vein": "vox_ore_stone",
         "fewCode": "few_vein"
       }
+    },
+    {
+      "id": "street_lamp",
+      "name": "Lampadaire",
+      "building": "feu_de_camp",
+      "look": "feu_de_camp",
+      "role": "decor",
+      "age": 2,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }],
+      "light": { "radius": 10 },
+      "appeal": 2
     }
   ],
   "objectives": [
@@ -1028,6 +1042,16 @@
       "age": 2,
       "seconds": 3,
       "effects": { "builds": ["pen_goat"] }
+    },
+    {
+      "id": "lampes",
+      "name": "Lampadaires",
+      "text": "300 bois coupés : le village apprend à s'éclairer la nuit.",
+      "cost": [],
+      "seconds": 1,
+      "age": 2,
+      "auto": { "type": "produced", "item": "wood", "n": 300 },
+      "effects": { "builds": ["street_lamp"] }
     }
   ],
   "biomes": [
@@ -1107,6 +1131,59 @@
       "gives": [{ "id": "resin", "n": 6 }, { "id": "meat", "n": 4 }],
       "trust": 3,
       "text": "Ils connaissent chaque arbre, mais la pierre leur manque."
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "house_row",
+      "name": "Rangée de huttes",
+      "age": 2,
+      "builds": [
+        { "build": "hut", "dx": 0, "dy": 0 },
+        { "build": "hut", "dx": 2, "dy": 0 },
+        { "build": "hut", "dx": 4, "dy": 0 }
+      ],
+      "paths": [
+        { "x": 0, "y": 1 },
+        { "x": 1, "y": 1 },
+        { "x": 2, "y": 1 },
+        { "x": 3, "y": 1 },
+        { "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "id": "road_piece",
+      "name": "Bout de route",
+      "age": 2,
+      "builds": [],
+      "paths": [
+        { "x": 0, "y": 0 },
+        { "x": 1, "y": 0 },
+        { "x": 2, "y": 0 },
+        { "x": 3, "y": 0 },
+        { "x": 4, "y": 0 },
+        { "x": 5, "y": 0 },
+        { "x": 6, "y": 0 },
+        { "x": 7, "y": 0 }
+      ]
+    },
+    {
+      "id": "small_quarter",
+      "name": "Petit quartier",
+      "age": 2,
+      "builds": [
+        { "build": "hut", "dx": 0, "dy": 0 },
+        { "build": "hut", "dx": 2, "dy": 0 },
+        { "build": "campfire", "dx": 4, "dy": 0 },
+        { "build": "woodpile", "dx": 0, "dy": 2 }
+      ],
+      "paths": [
+        { "x": 0, "y": 1 },
+        { "x": 1, "y": 1 },
+        { "x": 2, "y": 1 },
+        { "x": 3, "y": 1 },
+        { "x": 4, "y": 1 }
+      ]
     }
   ]
 }

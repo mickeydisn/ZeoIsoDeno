@@ -34,10 +34,13 @@ import {
   type WorkshopDef,
 } from "./types.ts";
 
+// life systems
+import { lifeRules, lifeSettings } from "./lifeRules.ts";
+
 export const RULES_VERSION = 1;
 
 /** The fields of a rules file, in the order they are written. */
-export const RULES_KEYS = ["version", "description", "age", "ages", "settings", "items", "recipes", "harvest", "builds", "objectives", "unlocks", "orders", "texts", "start", "biomes", "parts", "relics", "neighbours", "links", "townLevels", "launch"] as const;
+export const RULES_KEYS = ["version", "description", "age", "ages", "settings", "items", "recipes", "harvest", "builds", "objectives", "unlocks", "orders", "texts", "start", "biomes", "parts", "relics", "neighbours", "links", "townLevels", "launch", "difficulties", "weather", "prefabs"] as const;
 
 /** Every code the game can show, so a file that forgets one is reported. */
 export const REQUIRED_TEXTS: readonly string[] = [
@@ -203,6 +206,8 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     const s = src.settings;
     const d = DEFAULT_SETTINGS;
     rules.settings = {
+      // life: night, weather, needs, far crowds (the items are not read yet: kept by name)
+      ...lifeSettings(r, s, () => new Set((Array.isArray(src.items) ? src.items : []).map((i) => isObject(i) ? String(i.id) : ""))),
       pathKinds: isObject(s.pathKinds) ? { ...d.pathKinds, ...(s.pathKinds as typeof d.pathKinds) } : d.pathKinds,
       bagSize: Math.floor(r.num(s.bagSize, "settings.bagSize", d.bagSize, 1, 200)),
       harvestReach: r.num(s.harvestReach, "settings.harvestReach", d.harvestReach, 0.5, 50),
@@ -330,6 +335,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         label: r.str(x.label, `${w}.planter.label`),
         perMin: r.num(x.perMin, `${w}.planter.perMin`, 3, 0.1, 600),
         radius: r.num(x.radius, `${w}.planter.radius`, 5, 1, 100),
+        ...(x.winterStop === true ? { winterStop: true } : {}),
         grow: r.num(x.grow, `${w}.planter.grow`, 180, 1, 1e7),
       };
     }
@@ -389,6 +395,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       b.rite = { every: r.num(x.every, `${w}.rite.every`, 120, 5, 3600) };
     }
     if (e.appeal !== undefined) b.appeal = r.num(e.appeal, `${w}.appeal`, 1, 1, 100);
+    if (e.light !== undefined) b.light = { radius: r.num(isObject(e.light) ? e.light.radius : undefined, `${w}.light.radius`, 10, 1, 200) };
     if (e.needWater !== undefined) b.needWater = e.needWater === true;
     if (e.salvage !== undefined) b.salvage = r.stacks(e.salvage, `${w}.salvage`, itemIds);
     checkMachines(r, e, w, b, itemIds);
@@ -518,6 +525,11 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       seconds: r.num(e.seconds, `${w}.seconds`, 3, 0.1, 600),
       effects,
     });
+    if (e.auto !== undefined) {
+      // a production milestone (a build or an unlock it names must come before in the file)
+      const when = checkCondition(r, e.auto, `${w}.auto`, { itemIds, recipeIds: new Set(), buildIds, unlockIds });
+      if (when) rules.unlocks[rules.unlocks.length - 1].auto = when;
+    }
   });
 
   // the researches that a research needs must exist, and not loop
@@ -632,6 +644,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   if (oreOf.size && !("ore_unknown" in rules.texts)) r.bad("texts.ore_unknown", "missing (some research opens an ore)");
 
   checkWorldRules(r, src, rules, itemIds); // World systems, before the dead-end guard (parts)
+  lifeRules(r, src, rules);
   checkNoDeadEnd(r, rules);
   checkKnowledgeCircle(r, rules);
   checkMachineLinks(r, rules); // machines: the names and the texts of upgrades and power
@@ -951,6 +964,7 @@ export function formatRules(rules: Rules): string {
       reconvert: b.reconvert,
       scout: b.scout,
       trader: b.trader,
+      light: b.light,
     })),
     objectives: rules.objectives,
     unlocks: rules.unlocks,
@@ -965,6 +979,9 @@ export function formatRules(rules: Rules): string {
     links: rules.links,
     townLevels: rules.townLevels,
     launch: rules.launch,
+    difficulties: rules.difficulties,
+    weather: rules.weather,
+    prefabs: rules.prefabs,
   };
   return pretty(body) + "\n";
 }

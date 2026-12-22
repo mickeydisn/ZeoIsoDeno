@@ -11,6 +11,11 @@
  *   stepCitizens(ctx, dt)            the same on the private copy of the reducer
  */
 import type { Ctx } from "./ctx.ts";
+// life systems
+import { findHaul, stepHauler } from "./builders.ts";
+import { stepFar } from "./far.ts";
+import { nightFactor } from "./light.ts";
+import { needsFactor } from "./needs.ts";
 import { buildOn } from "./building.ts";
 import { random } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
@@ -62,7 +67,9 @@ export function tickCitizens(state: GameState, dt: number, rules: Rules): { stat
 /** One step of at most MAX_STEP seconds, on the private copy. */
 export function stepCitizens(c: Ctx, dt: number) {
   arrivals(c);
-  for (const cit of c.s.citizens) stepCitizen(c, cit, dt);
+  // life: the post workers far from a crowd are computed by rate
+  const far = { piece: pieceSeconds, take: takeFromGround };
+  for (const cit of c.s.citizens) if (!stepFar(c, cit, dt, far)) stepCitizen(c, cit, dt);
   stepWorkshops(c, dt);
 }
 
@@ -181,7 +188,7 @@ function findSite(c: Ctx, cit: Citizen) {
   let best: { p: Placed; route: Point[] } | null = null;
   let bestLen = Infinity;
   for (const p of s.placed) {
-    if (p.built || s.citizens.some((z) => z.at === p.id && (z.phase === "toSite" || z.phase === "build"))) continue;
+    if (p.built || p.due || s.citizens.some((z) => z.at === p.id && (z.phase === "toSite" || z.phase === "build"))) continue;
     const to = centerOf(p), here = { x: cit.x, y: cit.y };
     const d = Math.hypot(to.x - here.x, to.y - here.y);
     const linked = routeBetween(c, cit.home, p.id);
@@ -217,9 +224,12 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       if (cit.timer < RETRY) return;
       cit.timer = 0;
       findJob(c, cit);
-      if (cit.job === null) findSite(c, cit);
+      if (cit.job === null && !findHaul(c, cit)) findSite(c, cit);
       return;
     }
+    case "fetch":
+    case "haul":
+      return stepHauler(c, cit, dt);
     case "toSite": {
       const site = cit.at == null ? undefined : placedOf(s, cit.at);
       if (!site || site.built) return release(c, cit); // finished or gone meanwhile
@@ -423,7 +433,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
 
 /** Game seconds of one piece at a post (the walk out, the cut and the walk back together). */
 function pieceSeconds(c: Ctx, ex: ExtractorDef, post: Placed): number {
-  return 60 / (ex.perMin * postsFactor(c.s, c.rules, post) * fedFactor(c.s, c.rules));
+  return 60 / (ex.perMin * postsFactor(c.s, c.rules, post) * fedFactor(c.s, c.rules) * nightFactor(c, post) * needsFactor(c.s, c.rules));
 }
 
 /** Seconds the worker needs to walk from where it stands back to its post. */
