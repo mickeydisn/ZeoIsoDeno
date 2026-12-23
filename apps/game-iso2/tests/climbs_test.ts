@@ -28,3 +28,17 @@ Deno.test("climbs: every kind of road has its whole, half and wide way up, four 
   assertEquals(images.length, 18);
   for (const image of images) for (const cell of image.cells) assert(cell.data.some((v, i) => i % 4 === 3 && v > 0), image.label);
 });
+
+Deno.test("climbs: a road walked onto a high bridge and off it, no jump", () => {
+  // a hollow of two levels under tiles 2 and 3, a viaduct over it; the last bank is a level up
+  const paths = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((x) => [`${x},0`, "earth" as const]));
+  const bridged = { paths, bridges: { "2,0": true, "3,0": true }, earth: {} };
+  for (const hollow of [{ level: (x: number) => x === 2 || x === 3 ? -2 : 0 }, { level: (x: number) => x === 2 || x === 3 ? -2 : x > 3 ? 1 : 0 }]) {
+    let before = 0;
+    for (let x = -0.4; x < 5.4; x += 0.05) {
+      const z = levelAt(hollow, x, 0) + footLift(bridged, hollow, x, 0);
+      assert(Math.abs(z - before) < 0.2 && z > -0.01, `jump at ${x.toFixed(2)}: ${before} -> ${z}`);
+      before = z;
+    }
+  }
+});

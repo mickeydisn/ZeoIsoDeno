@@ -35,5 +35,7 @@ export function footLift(s: Pick<GameState, "bridges" | "paths" | "decks" | "ear
   const dug: Ground = { level: (a, b) => s.canals?.[key(a, b)] ?? s.earth?.[key(a, b)] ?? land.level(a, b) }, ups = climbsOf(s.paths, dug, i, j);
   const joins = SIDES.reduce((m, d) => road(s.paths, i + d.dx, j + d.dy) ? m | d.bit : m, 0);
   const rise = ups.map((up) => climbAt([u, v, 1 - u, 1 - v][up], climbShape(joins, ups)));
-  return round3(dug.level(i, j) + Math.max(0, ...rise) - levelAt(dug, x, y));
+  const up = dug.level(i, j) + Math.max(0, ...rise) - levelAt(dug, x, y);
+  // beside a bridge, the deck already rises over this half of the road tile: without it he would jump onto it
+  return round3(SIDES.some((d) => key(i + d.dx, j + d.dy) in (s.bridges ?? {})) ? Math.max(up, deckLift(s, land, x, y)) : up);
 }
