@@ -15,6 +15,10 @@ export const HEADGEAR: Vec3 = [0, 0.3, 1.45], PIT_WHEEL: Vec3 = [0.42, -0.3, 1.9
 export const DRUM: Vec3 = [-0.02, -0.2, 0.68];
 export const BEAM: Vec3 = [-0.1, 0.14, 1.45], CRANK: Vec3 = [-0.95, 0.32, 0.62], PUMP: Vec3 = [0.55, 0.45, 0.52];
 
+export const LADLE: Vec3 = [-0.36, 0.06, 1.42], SAW: Vec3 = [0.3, 0.2, 0.52], COIL: Vec3 = [0.25, 0.3, 0];
+export const GEAR_A: Vec3 = [-0.42, 0.32, 0.82], GEAR_B: Vec3 = [0.56, 0.32, 0.62], HOIST: Vec3 = [0.3, 0.05, 1.45], TABLE: Vec3 = [-0.5, 0.3, 0];
+export const REEL: Vec3 = [0.58, 0.28, 0.72], FAN: Vec3 = [0.62, -0.82, 1.17], ARM: Vec3 = [0.88, -0.02, 0.62], MIXER: Vec3 = [-0.62, 0.14, 0];
+
 const glow: Mover = { part: GLOW, pivot: [0, 0, 0], axis: [0, 0, 1], speed: 0, lamp: true };
 
 export const FORGED_HAND_MOVING: Record<string, Moving> = {
@@ -32,6 +36,15 @@ export const FORGED_HAND_MOVING: Record<string, Moving> = {
 export const FORGED_MACHINE_MOVING: Record<string, Moving> = {
   machine_vapeur: { parts: [{ part: TURN, pivot: FLY, axis: [0, 1, 0], speed: 2 }, { part: ROCK, pivot: CROSS, axis: [0, 1, 0], speed: 2, swing: 0.11 }, glow] },
   centrale: { parts: [{ part: TURN, pivot: TURBINE, axis: [0, 1, 0], speed: 3 }, glow] },
+  fonderie_vapeur: { parts: [{ part: ROCK, pivot: LADLE, axis: [0, 1, 0], speed: 1.3, swing: 0.2 }, glow] },
+  scierie_vapeur: { parts: [{ part: TURN, pivot: SAW, axis: [0, 1, 0], speed: 6 }, glow] },
+  tuyauterie: { parts: [{ part: TURN, pivot: COIL, axis: [0, 0, 1], speed: 1.4 }, glow] },
+  // two gears in mesh turn against each other, the small one faster
+  taillerie_engrenages: { parts: [{ part: TURN, pivot: GEAR_A, axis: [0, 1, 0], speed: 0.9 }, { part: ROCK, pivot: GEAR_B, axis: [0, 1, 0], speed: -1.4 }, glow] },
+  atelier_machines: { parts: [{ part: TURN, pivot: TABLE, axis: [0, 0, 1], speed: 0.7 }, { part: ROCK, pivot: HOIST, axis: [0, 1, 0], speed: 1.8, swing: 0.16 }, glow] },
+  trefilerie: { parts: [{ part: TURN, pivot: REEL, axis: [0, 1, 0], speed: 2.6 }, glow] },
+  usine_circuits: { parts: [{ part: TURN, pivot: FAN, axis: [0, 0, 1], speed: 5 }, { part: ROCK, pivot: ARM, axis: [0, 0, 1], speed: 2.6, swing: 0.3 }, glow] },
+  plasturgie: { parts: [{ part: TURN, pivot: MIXER, axis: [0, 0, 1], speed: 2.2 }, glow] },
   // the pump nods: its beam swings to and fro, the crank goes round
   puits_petrole: { parts: [{ part: ROCK, pivot: BEAM, axis: [0, 1, 0], speed: 1.6, swing: 0.16 }, { part: TURN, pivot: CRANK, axis: [0, 1, 0], speed: 1.6 }, glow] },
   raffinerie: { parts: [{ part: TURN, pivot: PUMP, axis: [0, 1, 0], speed: 2.4 }, glow] },

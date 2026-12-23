@@ -2,6 +2,7 @@
  * The "signal" kit (age 8): copper, coils and insulators, poles with wires, bulbs
  * that glow, and a tall lattice antenna. Brick gives way to white walls.
  */
+import { wireMill } from "./forgedModern.ts";
 import { powerPlant } from "./forgedPlants.ts";
 import { box, chimney, crate, cyl, disc, hall, heaped, lattice, lumps, type Piece, pieceArchetype, pipe, rod, yard } from "./worksParts.ts";
 import { wirePole } from "./railway.ts";
@@ -23,15 +24,6 @@ function bulb(x: number, y: number, z: number, r: number): Primitive[] {
   ];
 }
 
-const wiremill: Piece = (_rng, _hr, fill) => [
-  ...yard(3, "paving"),
-  ...hall(-0.4, -0.95, 1.9, 0.75, 0.65, { roof: "glass" }),
-  // the drawing bench: copper bar in, thin wire out onto the great drum
-  box("ironB", 1.5, 0.3, 0.32, -0.55, 0.05, 0), box("iron", 0.14, 0.34, 0.25, -0.55, 0.05, 0.32),
-  rod([-1.35, 0.05, 0.44], [-0.55, 0.05, 0.44], 0.055, 0.055, "copper", 8), rod([-0.55, 0.05, 0.44], [0.55, 0.05, 0.44], 0.018, 0.018, "copper", 5),
-  ...spool(0.85, -0.05, 0, 0.55),
-  ...heaped(8, fill, (i) => spool(-1.05 + (i % 4) * 0.5 + Math.floor(i / 4) * 0.05, 0.7 + Math.floor(i / 4) * 0.45, 0, 0.19)),
-];
 
 /** A horseshoe magnet lying open to the sky, standing on its bend. */
 function horseshoe(x: number, y: number, z: number, r: number, t: number): Primitive[] {
@@ -227,7 +219,7 @@ const antenna: Piece = () => {
 };
 
 export const SIGNAL_PIECES: Record<string, Piece> = {
-  trefilerie: wiremill, aimanterie: magnetworks, atelier_dynamos: dynamoworks, centrale: (rng, _hr, fill) => powerPlant(rng, fill), poteau: pole, serre_cristaux: crystalgrower,
+  trefilerie: (rng, _hr, fill) => wireMill(rng, fill), aimanterie: magnetworks, atelier_dynamos: dynamoworks, centrale: (rng, _hr, fill) => powerPlant(rng, fill), poteau: pole, serre_cristaux: crystalgrower,
   lamperie: bulbworks, lampadaire: streetlamp, fabrique_batteries: batteryworks, laboratoire_radio: radiolab, studio: tapeworks, chambre_froide: coldroom, antenne: antenna,
 };
 

@@ -2,7 +2,8 @@
  * The "today" kit (age 9): clean white panels, orange accents and teal glass (the
  * palette of the modern house kits), tanks, columns, solar panels and robots.
  */
-import { box, crate, cyl, disc, gear, hall, part, heaped, lattice, lumps, moved, type Piece, pieceArchetype, pipe, rod, sized, smoke, tank, windows, yard } from "./worksParts.ts";
+import { circuitFab, plasticWorks } from "./forgedModern.ts";
+import { box, crate, cyl, disc, gear, hall, heaped, lumps, moved, type Piece, pieceArchetype, pipe, rod, sized, smoke, tank, windows, yard } from "./worksParts.ts";
 import { plane, robot } from "./vehicles.ts";
 import { oilWell, refinery } from "./forgedOil.ts";
 import { SPACE_PIECES } from "./todaySpace.ts";
@@ -17,23 +18,6 @@ const modern = (x: number, y: number, sx: number, sy: number, h: number): Primit
 /** A barrel of oil or fuel. */
 const drum = (x: number, y: number, z: number, role: string): Primitive[] => [cyl(role, 0.13, 0.3, x, y, z, 10), cyl("rivet", 0.136, 0.03, x, y, z + 0.08, 10), cyl("rivet", 0.136, 0.03, x, y, z + 0.21, 10)];
 
-const plasticworks: Piece = (_rng, _hr, fill) => [
-  ...yard(3, "concrete"),
-  ...modern(-0.55, -0.85, 1.6, 0.85, 0.7),
-  // the hopper and the moulding machine
-  cyl("steel", 0.1, 0.4, 0.8, -0.8, 0.7, 10), cyl("steel", 0.1, 0.45, 0.8, -0.8, 1.1, 10, 0.42), cyl("green", 0.38, 0.012, 0.8, -0.8, 1.55, 10),
-  box("band", 0.4, 0.5, 0.7, 0.8, -0.8, 0), box("wallB", 1.3, 0.45, 0.45, -0.55, 0.15, 0), rod([0.1, 0.15, 0.3], [0.55, 0.15, 0.3], 0.14, 0.14, "steel", 10), box("dark", 0.5, 0.012, 0.2, -0.7, 0.38, 0.2),
-  // the big coloured toy blocks: plastic reads at once
-  ...[["red", -1.05, 0.9], ["blue", -0.6, 1.0], ["yellow", -0.83, 0.95]].flatMap(([role, x, y], i) => {
-    const z = i === 2 ? 0.34 : 0, cx = x as number, cy = y as number;
-    return [box(role as string, 0.42, 0.32, 0.3, cx, cy, z), cyl(role as string, 0.08, 0.06, cx - 0.1, cy, z + 0.3, 10), cyl(role as string, 0.08, 0.06, cx + 0.1, cy, z + 0.3, 10)];
-  }),
-  ...heaped(12, fill, (i) => {
-    const x = 0.05 + (i % 4) * 0.32, y = 0.65 + (Math.floor(i / 4) % 2) * 0.36, z = Math.floor(i / 8) * 0.18;
-    const role = ["red", "blue", "yellow", "green"][i % 4];
-    return [box(role, 0.27, 0.27, 0.15, x, y, z + 0.035), cyl(role, 0.07, 0.035, x, y, z + 0.185, 8)];
-  }),
-];
 
 const alloyfurnace: Piece = (rng, _hr, fill) => [
   ...yard(3, "concreteB"),
@@ -62,14 +46,6 @@ function board(x: number, y: number, z: number, w: number, d: number): Primitive
   return out;
 }
 
-const circuitfab: Piece = (_rng, _hr, fill) => [
-  ...yard(3, "concrete"),
-  ...modern(-0.15, -0.6, 2.3, 1.35, 0.75),
-  ...board(-0.15, -0.6, 0.9, 1.9, 1.05),
-  box("iron", 1.9, 0.34, 0.2, -0.2, 0.6, 0), box("dark", 1.86, 0.28, 0.012, -0.2, 0.6, 0.2),
-  ...[-0.85, -0.2, 0.45].flatMap((x) => board(x, 0.6, 0.212, 0.36, 0.24)),
-  ...heaped(12, fill, (i) => board(-0.85 + (i % 4) * 0.42, 1.14, 0.035 + Math.floor(i / 4) * 0.09, 0.34, 0.3)),
-];
 
 /** A big microchip: black square, silver pins, a gold mark. */
 function chip(x: number, y: number, z: number, s: number): Primitive[] {
@@ -233,7 +209,7 @@ const tower: Piece = (rng) => {
 };
 
 export const TODAY_PIECES: Record<string, Piece> = {
-  puits_petrole: (rng, _hr, fill) => oilWell(rng, fill), raffinerie: (rng, _hr, fill) => refinery(rng, fill), plasturgie: plasticworks, four_alliages: alloyfurnace, usine_circuits: circuitfab, centre_calcul: chiplab,
+  puits_petrole: (rng, _hr, fill) => oilWell(rng, fill), raffinerie: (rng, _hr, fill) => refinery(rng, fill), plasturgie: (rng, _hr, fill) => plasticWorks(rng, fill), four_alliages: alloyfurnace, usine_circuits: (rng, _hr, fill) => circuitFab(rng, fill), centre_calcul: chiplab,
   atelier_coques: hullworks, atelier_moteurs: engineworks, usine_rations: rationplant, usine_carburant: fuelplant, champ_solaire: solarfarm,
   base_robots: robothub, aeroport: airport, immeuble: tower, ...SPACE_PIECES,
 };

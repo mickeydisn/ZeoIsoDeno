@@ -197,8 +197,10 @@ export function beam(a: Vec3, b: Vec3, r = 0.085, role = "wTar", strap = true): 
 export function lampPost(x: number, y: number, h = 1.3): Primitive[] {
   return [
     ...block("wStoneB", 0.2, 0.2, 0.1, x, y, 0), rod([x, y, 0.08], [x, y, h], 0.05, 0.04, "wTar", 6),
-    box("wIron", 0.2, 0.2, 0.04, x, y, h + 0.19), box("wPit", 0.11, 0.11, 0.15, x, y, h + 0.02),
-    ...tagged(GLOW, [box("wLamp", 0.15, 0.15, 0.17, x, y, h + 0.025)]),
+    // a small lantern: iron cup, tapered glass, pointed cap and knob
+    cyl("wIron", 0.035, 0.04, x, y, h - 0.02, 6, 0.065), cyl("wPit", 0.035, 0.13, x, y, h + 0.02, 6, 0.06),
+    ...tagged(GLOW, [cyl("wLamp", 0.05, 0.13, x, y, h + 0.02, 6, 0.075)]),
+    cyl("wIron", 0.12, 0.07, x, y, h + 0.15, 6, 0.02), cyl("wIronHi", 0.022, 0.04, x, y, h + 0.215, 5, 0.01),
   ];
 }
 
