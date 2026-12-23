@@ -251,6 +251,7 @@
       "hits": 3,
       "regrow": 240,
       "wild": null,
+      "find": { "id": "root", "n": 2, "every": 8 },
       "tool": { "item": "axe", "speed": 2 }
     },
     { "sheet": "VoxTree", "label": "vox_cactus*", "gives": null, "hits": 1, "regrow": null },
@@ -306,6 +307,7 @@
       "gives": { "id": "fiber", "n": 3 },
       "hits": 2,
       "regrow": 60,
+      "find": { "id": "root", "n": 1, "every": 7 },
       "tool": { "item": "knife", "speed": 2 }
     },
     {
@@ -951,6 +953,8 @@
     "ui_path_help": "Glisser : tracer · Clic droit : effacer · Échap : finir",
     "ui_site": "Tiens E pour bâtir ({n} %)",
     "ui_place_ok": "Clic pour poser",
+    "ui_found": "Trouvé en plus : {item} !",
+    "ui_place_near": "Pris ici. Clic : posé juste à côté",
     "ui_take_back": "Clic droit : reprendre",
     "ui_open": "Clic : ouvrir",
     "ui_rate": "{n} {item} par minute",
