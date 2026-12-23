@@ -56,6 +56,10 @@ export interface Options {
   from?: Checkpoint;
   /** Stops after this many minutes of game. */
   minutes?: number;
+  /** A game rebuilt from its actions, to go on with (whole_game.ts). */
+  resume?: { s: GameState; pos: { x: number; y: number } };
+  /** Asked before each decision: true stops there, the result is "paused". */
+  stop?: () => boolean;
   /** Gets every action of the robot (see whole_game.ts). */
   log?: Action[];
   onAge?: (age: number, at: Checkpoint) => void;
@@ -76,7 +80,8 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
     if (!back.state) throw new Error(`the checkpoint cannot be read: ${back.problems?.join(", ")}`);
     p.s = back.state;
     p.pos = o.from.pos;
-  } else p.salvage();
+  } else if (o.resume) [p.s, p.pos] = [o.resume.s, o.resume.pos];
+  else p.salvage();
   const begin = p.s.time;
   let result = p.s.ended ? "launched" : ""; // a game taken up again after the launch: only the colony is left
   while (!result) {
@@ -84,6 +89,10 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
     let mark = "", since = p.s.time, all = 0;
     while (p.s.age === age && !p.launched && !result) {
       o.onStep?.(p);
+      if (o.stop?.()) {
+        result = "paused";
+        break;
+      }
       const before = p.s.time, lack = brain.step();
       if (p.s.time === before) p.wait(1);
       if (lack) waited.set(lack, (waited.get(lack) ?? 0) + p.s.time - before);
