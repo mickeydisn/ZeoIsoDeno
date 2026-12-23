@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "group": "life_veh_wagon_tank",
+  "mgroup": "life",
+  "src": "life/life_veh_wagon_tank.png",
+  "imgType": "anim",
+  "imgWidth": 200,
+  "imgHeight": 184,
+  "anchor": [
+    100,
+    170
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "veh_wagon_tank",
+      "frames": 1
+    },
+    {
+      "row": 8,
+      "label": "veh_wagon_tank_half",
+      "frames": 1
+    }
+  ]
+}

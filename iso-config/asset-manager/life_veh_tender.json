@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "group": "life_veh_tender",
+  "mgroup": "life",
+  "src": "life/life_veh_tender.png",
+  "imgType": "anim",
+  "imgWidth": 160,
+  "imgHeight": 176,
+  "anchor": [
+    80,
+    170
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "veh_tender",
+      "frames": 1
+    },
+    {
+      "row": 8,
+      "label": "veh_tender_half",
+      "frames": 1
+    }
+  ]
+}

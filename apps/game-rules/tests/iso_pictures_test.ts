@@ -1,0 +1,56 @@
+/** Every resource the real rules can harvest has a picture in the iso sheets. */
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import { CROP_STAGES } from "@iso-engine/game/crops.ts";
+import { type Trade, tradeOf } from "@iso-engine/game/trades.ts";
+import { PATH_KINDS } from "@iso-engine/game/roads.ts";
+import { BELTS, RAILS, ROADS } from "@iso-engine/asset/isoLife/track.ts";
+import { SEASONS, SPECIES, treeLabel, treePicture } from "@iso-engine/asset/isoLife/trees.ts";
+import { TRADES } from "@iso-engine/asset/isoLife/people.ts";
+import { FAUNA, FIELD_STAGES, orePicture } from "@iso-engine/asset/isoLife/nature.ts";
+import { BEASTS } from "@iso-engine/asset/isoLife/animals.ts";
+
+const CONF = new URL("../../../iso-config/", import.meta.url);
+const json = async (path: string) => JSON.parse(await Deno.readTextFile(new URL(path, CONF)));
+
+async function labelsOf(sheet: string): Promise<string[]> {
+  return (await json(`asset-manager/${sheet}.json`)).images.map((i: { label: string }) => i.label);
+}
+
+Deno.test("each harvest of the ten ages names at least one iso picture", async () => {
+  let seen = 0;
+  for await (const file of Deno.readDir(new URL("game-rules/", CONF))) {
+    if (!file.name.endsWith(".json")) continue;
+    const rules = await json(`game-rules/${file.name}`);
+    for (const h of rules.harvest ?? []) {
+      seen++;
+      if (h.sheet === "Faune") {
+        assert(BEASTS.some((b) => `beast_${b}` === FAUNA[h.label]), `${file.name}: ${h.label} has no animal`);
+        continue;
+      }
+      const head = (h.label ?? "").replace("*", ""), labels = await labelsOf(h.sheet);
+      assert(labels.some((l) => l.startsWith(head)), `${file.name}: no ${h.sheet} picture for ${h.label}`);
+      if (head.startsWith("vox_ore_")) assert([0.4, 0.1].every((s) => labels.includes(orePicture(head, s))), `${head}: a level is missing`);
+    }
+  }
+  assert(seen > 20);
+});
+
+Deno.test("the iso sheets know the stages of a field and the trades of the game", () => {
+  assertEquals([...FIELD_STAGES], [...CROP_STAGES]);
+  const known: readonly Trade[] = TRADES;
+  assert(known.includes(tradeOf(undefined)));
+  assertEquals(new Set(known).size, 9);
+});
+
+Deno.test("every kind of path of the game has its iso pieces", () => {
+  assertEquals([...ROADS, ...RAILS, ...BELTS].sort(), Object.keys(PATH_KINDS).sort());
+});
+
+Deno.test("every tree a harvest rule names has its tall tree, in each season", async () => {
+  const known = new Set((await Promise.all(SPECIES.map((s) => labelsOf(`life_tree_${s}`)))).flat());
+  for (const s of SPECIES) for (const season of SEASONS) for (const shape of [0, 1, 2]) assert(known.has(treeLabel(s, shape, season)), `${s} ${season}`);
+  for (const label of await labelsOf("VoxTree")) {
+    const tall = treePicture(label, 5);
+    assert(tall === label || known.has(tall), `${label} -> ${tall}`);
+  }
+});
