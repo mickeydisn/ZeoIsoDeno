@@ -28,6 +28,8 @@ export interface Todo {
   /** What the arrow points at: the nearest source of an item, or a placed building. */
   item?: string;
   place?: number;
+  /** A research to choose: "Voir" opens the researches. */
+  research?: string;
   /** Squares of the windows to light up. */
   marks: string[];
 }
@@ -45,13 +47,15 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
   if (have >= n) return null;
   const name = nameOf(rules, item), count = { have, need: n, icon: item, marks: [] as string[] };
   const byHand = rules.harvest.some((h) => h.gives?.id === item);
-  const makers = rules.builds.filter((b) => (b.extractor?.item === item || b.workshop?.out[0]?.id === item) && (!b.planet || b.planet === s.planet));
+  // those that make it first, then those that leave it as a by-product
+  const makers = rules.builds.filter((b) => (b.extractor?.item === item || b.workshop?.out.some((o) => o.id === item)) && (!b.planet || b.planet === s.planet))
+    .sort((a, b) => Number(!!a.workshop && a.workshop.out[0]?.id !== item) - Number(!!b.workshop && b.workshop.out[0]?.id !== item));
   const open = availableBuilds(s, rules);
   const maker = makers.find((b) => s.placed.some((p) => p.build === b.id && p.built)) ?? makers.find((b) => open.includes(b));
-  if (byHand && (!maker || n - have <= BY_HAND)) return { ...count, line: `Ramasse : ${name}`, item, key: "click" };
+  if (byHand && (!maker || n - have <= BY_HAND)) return { ...count, line: `Ramasse : ${name} (suis la flèche)`, item, key: "click" };
   const recipe = rules.recipes.find((r) => r.out.id === item && !r.optional && (!r.needs || s.unlocks.includes(r.needs)));
   if (recipe && depth < MAX_DEPTH) {
-    if (s.queue.some((j) => j.recipe === recipe.id)) return { ...count, line: `Attends : ${name}` };
+    if (s.queue.some((j) => j.recipe === recipe.id)) return { ...count, line: `Attends : ${name} se fabrique dans ton sac` };
     const table = recipe.at === "hand" ? undefined : s.placed.find((p) => p.build === recipe.at && p.built);
     if (recipe.at !== "hand" && !table) return build(s, rules, recipe.at, depth + 1);
     const batches = Math.ceil((n - have) / recipe.out.n);
@@ -59,7 +63,8 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
       const first = obtain(s, rules, c.id, c.n * Math.min(batches, 5), depth + 1);
       if (first) return first;
     }
-    return { ...count, line: `Fabrique : ${name}`, key: "sac", place: table?.id, marks: [`[data-craft=${recipe.id}]`] };
+    const where = table ? ` près de : ${nameOf(rules, table.build)}` : " dans ton sac";
+    return { ...count, line: `Fabrique : ${name}${where}`, key: "sac", place: table?.id, marks: [`[data-craft=${recipe.id}]`] };
   }
   if (maker && depth < MAX_DEPTH) {
     const placed = s.placed.find((p) => p.build === maker.id && p.built);
@@ -68,12 +73,16 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
       const first = obtain(s, rules, c.id, c.n * 2, depth + 1);
       if (first) return first;
     }
-    return { ...count, line: `Attends : ${name} (${maker.name})`, place: placed.id };
+    return { ...count, line: `Attends : ${name}, fait à : ${maker.name}`, place: placed.id };
   }
   // closed by a research
   const gate = rules.unlocks.find((u) => !s.unlocks.includes(u.id) && (u.effects.ores?.includes(item) || makers.some((b) => u.effects.builds?.includes(b.id))));
   if (gate && depth < MAX_DEPTH) return research(s, rules, gate.id, depth + 1);
-  return byHand ? { ...count, line: `Ramasse : ${name}`, item, key: "click" } : { ...count, line: `Trouve : ${name}` };
+  if (byHand) return { ...count, line: `Ramasse : ${name} (suis la flèche)`, item, key: "click" };
+  if (makers[0] && depth < MAX_DEPTH) return build(s, rules, makers[0].id, depth + 1);
+  const found = rules.harvest.find((h) => h.find?.id === item)?.gives?.id;
+  if (found) return { ...count, line: `Ramasse : ${nameOf(rules, found)}, pour trouver : ${name}`, item: found, key: "click" };
+  return { ...count, line: `Cherche : ${name} (dehors, autour du village)` };
 }
 
 /** The first thing to do to have the building `id` standing. */
@@ -112,9 +121,9 @@ function research(s: GameState, rules: Rules, id: string, depth = 0): Todo {
     const first = obtain(s, rules, colour.id, Math.min(left, 5), depth + 1);
     if (first) return first;
   }
-  if (!run) return { line: `Recherche : ${u.name}`, key: "recherche", marks: [`[data-start=${id}]`, `[data-id=${id}]`] };
+  if (!run) return { line: `Recherche : ${u.name} (ouvre les recherches)`, key: "recherche", research: id, marks: [`[data-start=${id}]`, `[data-id=${id}]`] };
   // lessons are given with a vial in the bag, or by a school
-  return { line: `Attends la recherche : ${u.name}`, marks: [] };
+  return { line: `Attends : la recherche « ${u.name} » avance seule`, research: id, marks: [] };
 }
 
 /** The first thing to do to make a condition of a quest true. */
@@ -131,22 +140,32 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
       const beds = s.placed.reduce((n, p) => n + bedsOf(s, rules, p), 0);
       const home = availableBuilds(s, rules).filter((b) => b.houses).at(-1);
       if (beds <= s.citizens.length && home) return build(s, rules, home.id, depth);
-      return { line: "Attends un habitant", have: s.citizens.length, need: c.n, marks: [] };
+      const fire = s.placed.find((p) => p.built && buildOf(rules, p.build)?.role === "fire");
+      return { line: "Attends : un habitant arrive au feu du camp", have: s.citizens.length, need: c.n, place: fire?.id, marks: [] };
     }
-    case "employed": return { line: "Trace un sentier vers un poste", have: s.citizens.filter((z) => z.job !== null).length, need: c.n, key: "sentier", marks: [] };
-    case "seen": return { line: `Va voir : ${nameOf(rules, c.item)}`, icon: c.item, item: c.item, marks: [] };
+    case "employed": {
+      const post = s.placed.find((p) => p.built && buildOf(rules, p.build)?.role === "post");
+      return { line: "Trace : un sentier de ta hutte à un poste", have: s.citizens.filter((z) => z.job !== null).length, need: c.n, key: "sentier", place: post?.id, marks: [] };
+    }
+    case "seen": return { line: `Marche jusqu'à : ${nameOf(rules, c.item)} (suis la flèche)`, icon: c.item, item: c.item, marks: [] };
     default: return null;
   }
 }
 
 /** The line to show now. `walked` and `tool`: as for the tutorial; `tutorial`: its cards are still on. */
-export function todoOf(s: GameState, rules: Rules, say: (code: string, vars?: Record<string, string | number>) => string, walked = 0, tool: string | null = null, tutorial = false): Todo & { guide?: Guide } {
+export function todoOf(s: GameState, rules: Rules, say: (code: string, vars?: Record<string, string | number>) => string, walked = 0, tool: string | null = null, tutorial = false, bridge = false, skipped: readonly string[] = []): Todo & { guide?: Guide } {
   // a later age is past the first steps, even when one of them was never done
-  const g = tutorial && s.age === 1 ? guide(s, rules, walked, tool) : null;
+  const g = tutorial && s.age === 1 ? guide(s, rules, walked, tool, bridge, skipped) : null;
   if (g) {
     const lacking = g.needs.find((n) => n.have < n.n);
     const item = lacking?.id ?? g.item;
-    return { guide: g, line: say(g.title), have: lacking?.have, need: lacking?.n, icon: item, key: g.keys.find((k) => k !== "move"), item: g.item, place: g.place, marks: g.marks };
+    return { guide: g, line: say(g.title), have: lacking?.have, need: lacking?.n, icon: item, key: g.keys.find((k) => k !== "move"), item: g.item, place: g.place, research: g.research, marks: g.marks };
+  }
+  // the river stops the player: the bridge comes before the rest
+  const gate = bridge ? rules.unlocks.find((u) => u.effects.bridge !== undefined) : undefined;
+  if (gate && !s.unlocks.some((id) => unlockOf(rules, id)?.effects.bridge !== undefined)) {
+    const todo = research(s, rules, gate.id);
+    return { ...todo, line: `Pour passer l'eau. ${todo.line}`, research: gate.id };
   }
   // no room left anywhere: a new reserve comes before everything else
   if (depotsFull(s, rules)) {

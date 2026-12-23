@@ -22,13 +22,16 @@ type Spot = { x: number; y: number; width: number; height: number } | null;
 
 export interface TodoHandlers {
   /** The camera goes to a building, or to the nearest source of an item. */
-  go(target: { place?: number; item?: string }): void;
+  go(target: { place?: number; item?: string; research?: string }): void;
   /** Yes to the visitor number `n`. */
   visit(n: number): void;
 }
 
 /** Where the page remembers that the tutorial was left or finished. */
 export const TUTORIAL_KEY = "zeoiso-tuto";
+const BRIDGE_KEY = "zeoiso-bridge";
+/** The steps passed by the player, with the seed of their game. */
+const SKIP_KEY = "zeoiso-tuto-skip";
 const EDGE = 70;
 
 export class TutorialView {
@@ -37,21 +40,24 @@ export class TutorialView {
   /** The light round the squares: a rule of style, so that it stays when a window draws its squares again. */
   private light = h("style", {});
   private key = "";
+  /** Of the game shown. */
+  private seed?: number;
   private walked = 0;
   private last: { x: number; y: number } | null = null;
   private now: Todo | null = null;
   private visitor: Visit | null = null;
-  /** The text asked for with "?" (or put away), for this step. */
-  private detail: { id: string; open: boolean } | null = null;
+  /** The step whose text was put away with "?". */
+  private folded = "";
 
   constructor(private rules: Rules, private say: Say, private store: Store, private on_: TodoHandlers = { go() {}, visit() {} }) {
     this.root.addEventListener("click", (e) => {
       const t = e.target as HTMLElement;
       if (t.closest("[data-leave]")) return this.leave();
+      if (t.closest("[data-skip]")) return this.skip();
       if (t.closest("[data-yes]")) return this.visitor && this.on_.visit(this.visitor.n);
       if (t.closest("[data-more]")) {
         const id = (this.now as { guide?: Guide } | null)?.guide?.id ?? "";
-        this.detail = { id, open: !this.open(id) };
+        this.folded = this.folded === id ? "" : id;
         this.key = "";
         return;
       }
@@ -74,17 +80,31 @@ export class TutorialView {
   /** From the pause menu: shows it again, from where the game is. */
   restart(): void {
     this.store.removeItem(TUTORIAL_KEY);
+    this.store.removeItem(SKIP_KEY);
+    this.key = "";
+  }
+
+  private skipped(seed: number): string[] {
+    const [of, ids = ""] = (this.store.getItem(SKIP_KEY) ?? "").split(":");
+    return of === String(seed) ? ids.split(",") : [];
+  }
+
+  private skip(): void {
+    const id = (this.now as { guide?: Guide } | null)?.guide?.id;
+    if (!id || this.seed === undefined) return;
+    this.store.setItem(SKIP_KEY, `${this.seed}:${[...this.skipped(this.seed), id].join(",")}`);
+    this.key = "";
+  }
+
+  /** The player drew a trail over water without the bridge (`seed`: of that game). */
+  wantBridge(seed: number): void {
+    this.store.setItem(BRIDGE_KEY, String(seed));
     this.key = "";
   }
 
   leave(): void {
     this.store.setItem(TUTORIAL_KEY, "1");
     this.key = "";
-  }
-
-  /** The tutorial explains each step; "?" puts the text away or back. */
-  private open(id: string): boolean {
-    return this.detail?.id === id && this.detail.open;
   }
 
   /** Once per frame. `spot`: where the thing to point at is on the screen, null when there is none. */
@@ -94,13 +114,13 @@ export class TutorialView {
       if (this.last) this.walked += Math.min(1, Math.hypot(s.player.x - this.last.x, s.player.y - this.last.y));
       this.last = { ...s.player };
     }
-    const t = todoOf(s, this.rules, this.say, this.walked, tool, this.on);
+    const t = todoOf(s, this.rules, this.say, this.walked, tool, this.on, this.store.getItem(BRIDGE_KEY) === String(s.seed), this.skipped(this.seed = s.seed));
     // past the last step: the tutorial is over, the line stays
     if (this.on && !t.guide) this.store.setItem(TUTORIAL_KEY, "1");
     this.now = t;
     // one offer at a time: the visitor waits while an outing is being played
     this.visitor = this.learning || outingNow(s, this.rules)?.done ? null : visitNow(s);
-    const key = JSON.stringify([t, this.visitor && [this.visitor.n, Math.ceil(this.visitor.left / 30)], this.detail]);
+    const key = JSON.stringify([t, this.visitor && [this.visitor.n, Math.ceil(this.visitor.left / 30)], this.folded]);
     if (key !== this.key) {
       this.key = key;
       this.draw(t);
@@ -139,15 +159,20 @@ export class TutorialView {
     const g = t.guide, count = t.need ? ` ${Math.min(t.have ?? 0, t.need)}/${t.need}` : "";
     // a click is said by the text itself: only real keys are shown as keys
     const keys = (g ? g.keys : t.key ? [t.key] : []).filter((k) => !g || k !== "click");
-    const detail = g && this.open(g.id);
+    const folded = !!g && this.folded === g.id;
     const [key = ""] = keys.filter((k) => k !== "click" && k !== "move").flatMap((k) => this.keyOf(k));
-    const full = g ? this.say(g.text, { item: g.item ? nameOf(this.rules, g.item) : "", key }) : "";
+    const lacking = g?.item ?? g?.needs.find((n) => n.have < n.n)?.id;
+    const full = g ? this.say(g.text, { item: lacking ? nameOf(this.rules, lacking) : "", key }) : "";
     this.root.hidden = false;
+    const see = t.place !== undefined || t.item || t.research;
     this.root.replaceChildren(
-      h("div", { class: "head", dataset: { todo: "1" }, title: "Voir" }, t.icon ? this.picture(t.icon) : null, h("b", {}, `À faire : ${t.line}`), h("span", {}, count)),
-      ...(g ? [h("p", {}, detail ? full : full.split(/(?<=[.!?]) /)[0])] : []),
-      ...(detail && g!.needs.length > 1 ? [h("div", { class: "needs" }, ...g!.needs.map((n) => h("span", { class: n.have >= n.n ? "ok" : "no" }, this.picture(n.id), `${Math.min(n.have, n.n)} / ${n.n}`)))] : []),
+      h("div", { class: "head", dataset: { todo: "1" }, title: "Voir" }, t.icon ? this.picture(t.icon) : null, h("b", {}, `À faire : ${t.line}`), h("span", {}, count), see ? h("button", { type: "button", class: "see", dataset: { todo: "1" } }, "Voir") : null),
+      ...(g && !folded ? [h("p", {}, full)] : []),
+      ...(g?.hold ? [h("div", { class: "hold" }, h("i", { class: "mouse" }), this.say("tuto_hold"))] : []),
+      ...(g?.done !== undefined ? [h("div", { class: "progress" }, h("i", { style: { width: `${g.done}%` } }))] : []),
+      ...(g && g.needs.length > 1 ? [h("div", { class: "needs" }, ...g!.needs.map((n) => h("span", { class: n.have >= n.n ? "ok" : "no" }, this.picture(n.id), `${Math.min(n.have, n.n)} / ${n.n}`)))] : []),
       ...(keys.length || g ? [h("div", { class: "foot" }, h("span", {}, ...keys.flatMap((k) => this.keyOf(k)).map((k) => h("kbd", {}, k))), g ? h("button", { type: "button", dataset: { more: "1" } }, "?") : null, g ? h("button", { type: "button", dataset: { leave: "1" } }, this.say("tuto_leave")) : null)] : []),
+      ...(g?.skippable ? [h("button", { type: "button", class: "skip", dataset: { skip: "1" } }, "Passer cette étape")] : []),
       ...(this.visitor ? [this.visitRow(this.visitor)] : []),
     );
     this.light.textContent = t.marks.length ? `${t.marks.map((m) => /^\[data-(start|id)=/.test(m) ? m : `.jeu-bag ${m}`).join(", ")} { outline: 3px solid #ffd36b; outline-offset: -1px; z-index: 2; animation: tuto-mark .9s ease-in-out infinite alternate; }` : "";

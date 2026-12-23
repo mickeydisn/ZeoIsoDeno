@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** The mark of an outing over its spot on the ground (at the edge of the screen when far), with what to do and the seconds left. */
+/** The mark of an outing over its spot on the ground (at the edge of the screen when far), with where it is, what to do and what it earns: no clock for a young player. */
 import { h } from "../dom.ts";
 import type { Outing, OutingKind, OutingVerb } from "@iso-engine/game/outings.ts";
 import { flyToBag } from "./flyReward.ts";
@@ -43,21 +43,22 @@ export class OutingView {
     if (this.last && host) flyToBag(host, this.last, item, 6);
   }
 
-  /** `spot`: where it is on the screen (null: nothing now). */
-  update(o: Outing | null, spot: { x: number; y: number; width: number; height: number } | null, held = 0): void {
+  /** `spot`: where it is on the screen (null: nothing now); `reward`: the name of what it gives. */
+  update(o: Outing | null, spot: { x: number; y: number; width: number; height: number } | null, held = 0, reward = ""): void {
     this.root.hidden = !o || !spot;
     if (!o || !spot) return;
     const work = held > 0 && o.hold ? ` ${Math.min(100, Math.round(held / o.hold * 100))} %` : "";
-    const text = `${OUTING_TEXT[o.kind]} : ${VERB_TEXT[o.verb]}${work} · ${Math.ceil(o.left)} s`;
+    const x = Math.max(160, Math.min(spot.width - 160, spot.x)), y = Math.max(135 + LIFT, Math.min(spot.height - 110, spot.y));
+    const far = x !== spot.x || y !== spot.y;
+    const text = `${OUTING_TEXT[o.kind]}${far ? " (clique pour voir)" : ""} : ${VERB_TEXT[o.verb]}${work}. Tu gagnes : ${o.reward.n} ${reward}`;
     if (text !== this.key) {
       this.key = text;
       const [picture, label] = this.root.children as unknown as HTMLElement[];
       picture.style.backgroundImage = `url(${iconUrl(o.reward.id)})`;
       label.textContent = text;
     }
-    const x = Math.max(110, Math.min(spot.width - 110, spot.x)), y = Math.max(135 + LIFT, Math.min(spot.height - 110, spot.y));
     this.last = { x, y };
-    this.root.classList.toggle("far", x !== spot.x || y !== spot.y);
+    this.root.classList.toggle("far", far);
     this.root.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, calc(-100% - ${LIFT}px))`;
   }
 }

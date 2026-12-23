@@ -5,6 +5,7 @@
  */
 import { autoText } from "./autoText.ts";
 import { count } from "@iso-engine/game/inventory.ts";
+import { currentObjective } from "@iso-engine/game/objectives.ts";
 import { nameOf, unlockOf } from "@iso-engine/game/rules.ts";
 import type { GameState, Rules, Stack, UnlockDef } from "@iso-engine/game/types.ts";
 
@@ -115,6 +116,8 @@ export function cardStatus(
     const done = u.cost.reduce((n, c) => n + (run.fed[c.id] ?? 0), 0), need = u.cost.reduce((n, c) => n + c.n, 0);
     return { kind: "running", reason: "", missing, have, canStart: false, progress: need ? Math.min(1, (done + run.acc / Math.max(0.001, u.seconds)) / need) : 1 };
   }
+  // the same rule as the engine: a research that says its age waits for it
+  if (u.age !== undefined && u.age > s.age) return { kind: "blocked", reason: say("ui_opens_age", { n: u.age }), missing, have, canStart: false, progress: 0 };
   // a production milestone comes by itself: never a button
   if (u.auto) return { kind: "blocked", reason: autoText(u, s, rules), missing: [], have, canStart: false, progress: 0 };
   const first = (u.needs ?? []).find((n) => !s.unlocks.includes(n) && unlockOf(rules, n));
@@ -122,6 +125,17 @@ export function cardStatus(
     return { kind: "blocked", reason: say("needs_first", { name: u.name, need: unlockOf(rules, first)!.name }), missing, have, canStart: false, progress: 0 };
   }
   return { kind: "possible", reason: "", missing, have, canStart: true, progress: 0 };
+}
+
+/**
+ * The age a research belongs to: its own, that of what it needs, and that of the earliest building it opens (many
+ * researches of the later age files say no age of their own).
+ */
+export function ageOf(rules: Rules, u: UnlockDef, seen = new Set<string>()): number {
+  seen.add(u.id);
+  const opened = (u.effects.builds ?? []).map((id) => rules.builds.find((b) => b.id === id)?.age ?? 1);
+  const needs = (u.needs ?? []).map((id) => unlockOf(rules, id)).filter((n) => !!n && !seen.has(n.id)).map((n) => ageOf(rules, n!, seen));
+  return Math.max(u.age ?? 1, opened.length ? Math.min(...opened) : 1, ...needs);
 }
 
 /** Ce que la recherche débloque, en phrases courtes (les bâtiments par leur nom). */
@@ -148,14 +162,16 @@ export function unlockedBy(rules: Rules, u: UnlockDef): string[] {
 }
 
 /**
- * The one research to show first: the running one, else one that can start with what the bag holds, else one that
- * can start, else the first one that does not come by itself. Among equals, the one that opens the most.
+ * The one research to show first: the running one, else the one the quest asks for, else the cheapest one of the
+ * current age (one the bag can pay first), else an older one. A research of a later age is never shown first.
  */
 export function nextUseful(s: GameState, rules: Rules, say: (code: string, vars?: Record<string, string | number>) => string): UnlockDef | undefined {
-  const all = rules.unlocks.map((u) => ({ u, st: cardStatus(s, rules, u, say), opens: opensNext(rules, u.id).length }));
+  const quest = rules.objectives?.length ? currentObjective(s, rules, "minute")?.when : undefined;
+  const all = rules.unlocks.map((u) => ({ u, st: cardStatus(s, rules, u, say), age: ageOf(rules, u), price: u.cost.reduce((n, c) => n + c.n, 0) }))
+    .filter((x) => !(x.age > s.age));
   const score = (x: (typeof all)[number]) =>
-    x.st.kind === "running" ? 4 : x.st.kind === "possible" ? (x.st.missing.length ? 2 : 3) : x.st.kind === "blocked" && !x.u.auto ? 1 : 0;
-  return all.sort((a, b) => score(b) - score(a) || b.opens - a.opens)[0]?.u;
+    x.st.kind === "running" ? 3 : x.st.kind === "possible" ? (quest?.type === "unlocked" && quest.unlock === x.u.id ? 2 : 1) : 0;
+  return all.sort((a, b) => score(b) - score(a) || b.age - a.age || Number(!!a.st.missing.length) - Number(!!b.st.missing.length) || a.price - b.price)[0]?.u;
 }
 
 /** Les recherches qui s'ouvrent après celle-ci. */

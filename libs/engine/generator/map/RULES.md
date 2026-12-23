@@ -26,5 +26,6 @@ La matrice de `biomes.json` a été changée : la grande forêt proche du camp (
 ## Drawn lands
 `lands.ts` turns a code ("V-4K7M2") into a MapConf made from the map read; the config files are never changed.
 `shape.ts` adds what only those lands have (`world.shape`: river near the start, gulf, strait, valley, massifs).
-`landCheck.ts` says if a land is fair to start on; `landPicture.ts` draws one and its small map. Changing any of
+`landCheck.ts` says if a land is fair to start on (among them: a dry flat square of 10 x 10 tiles with few trees and
+rocks by the start, the room of the first camp); `landPicture.ts` draws one and its small map. Changing any of
 these changes the land of a code already played.

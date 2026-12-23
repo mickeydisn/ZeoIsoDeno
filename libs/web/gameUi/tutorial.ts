@@ -4,8 +4,11 @@
  * to build, a thing to make. A game that goes another way is never blocked: a step already done is passed.
  */
 import { count } from "@iso-engine/game/inventory.ts";
-import { buildOf, recipeOf } from "@iso-engine/game/rules.ts";
-import type { GameState, Rules, Stack } from "@iso-engine/game/types.ts";
+import { centerOf } from "@iso-engine/game/graph.ts";
+import { difficultyOf } from "@iso-engine/game/difficulty.ts";
+import { buildOf, recipeOf, unlockOf } from "@iso-engine/game/rules.ts";
+import { tabOf } from "./bagLogic.ts";
+import type { GameState, Point, Recipe, Rules, Stack } from "@iso-engine/game/types.ts";
 
 /** What the page must show: a text of the rules, the keys, and what to point at. */
 export interface Guide {
@@ -18,11 +21,21 @@ export interface Guide {
   text: string;
   /** Actions of settings.ts whose keys are shown, or "click", "move". */
   keys: string[];
+  /** The gesture is a click that is held: the card draws it. */
+  hold?: boolean;
+  /** How far the site pointed at is built, in percent. */
+  done?: number;
+  /** A research the step asks for (the "Voir" of the card opens the researches). */
+  research?: string;
   /** What is needed, with what the bag holds. */
   needs: { id: string; n: number; have: number }[];
   /** Point at the nearest source of this item, or at this building. */
   item?: string;
   place?: number;
+  /** The post in hand: the arrow shows a place where the rules would find enough around it. */
+  post?: string;
+  /** This step needs what the land may not have (trees, rocks): the card offers to pass it. */
+  skippable?: boolean;
   /** The squares of the windows to light up. */
   marks: string[];
 }
@@ -36,6 +49,10 @@ interface Step {
   /** The tab of the bag where the recipe is. */
   tab?: string;
   gather?: Stack;
+  /** How many of the recipe (default 1). */
+  n?: number;
+  /** A research to have done. */
+  unlock?: string;
 }
 
 /** The steps, in order. `quest` ids are those of the rules' step-by-step line. */
@@ -48,6 +65,8 @@ export const STEPS: readonly Step[] = [
   { id: "slab", quest: "m_slab", build: "slab" },
   { id: "rope", quest: "m_rope", recipe: "rope", tab: "matter" },
   { id: "axe", quest: "m_axe", recipe: "axe", tab: "tools" },
+  { id: "pick", quest: "m_pick", recipe: "pickaxe", tab: "tools" },
+  { id: "knife", quest: "m_knife", recipe: "knife", tab: "tools" },
   { id: "fire", quest: "m_fire", build: "campfire" },
   { id: "hut", quest: "m_hut", build: "hut" },
   { id: "pile", quest: "m_pile", build: "woodpile" },
@@ -55,62 +74,112 @@ export const STEPS: readonly Step[] = [
   { id: "path", quest: "m_path" },
   { id: "crew" },
   { id: "stonepost", build: "stonepicker" },
+  { id: "vials", quest: "m_tablet", recipe: "tablet", tab: "know", n: 5 },
+  { id: "research", quest: "m_research", unlock: "hotte" },
+  { id: "school", quest: "m_school", build: "school" },
+  { id: "bridge", quest: "m_bridge", unlock: "pont" },
 ];
+
+/** The steps that depend on what grows around: the player may pass them. */
+export const SKIPPABLE: readonly string[] = ["post", "path", "crew", "stonepost"];
 
 /** How far the player walks before the first step is done, in tiles. */
 export const WALK = 6;
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** Whether a step is behind the player: read from the state itself, so a game that went another way goes on. */
+function passed(st: Step, s: GameState, rules: Rules, walked: number, skipped: readonly string[]): boolean {
+  if (skipped.includes(st.id)) return true;
+  // without the wood post there is nothing to join nor to staff
+  if ((st.id === "path" || st.id === "crew") && skipped.includes("post") && !s.placed.some((p) => p.build === "gatherer" && p.built)) return true;
+  if (st.id === "capsule") return !s.placed.some((p) => p.build === rules.start?.wreck?.build && !p.built);
+  if (st.id === "walk") return walked >= WALK || s.done.length > 0;
+  if (st.id === "crew") return s.placed.some((p) => (p.conf?.crew ?? 0) > 1) || s.unlocks.length > 0;
+  if (st.quest && s.done.includes(st.quest)) return true;
+  if (st.unlock) return s.unlocks.includes(st.unlock);
+  // a quest waits for the one before it (the citizen on its way): what already stands is done all the same
+  if (st.build) return s.placed.some((p) => p.build === st.build && p.built);
+  if (st.gather) return (s.stats.produced[st.gather.id] ?? 0) >= st.gather.n;
+  if (st.recipe) {
+    const out = recipeOf(rules, st.recipe)!.out.id;
+    // the vials are spent by the research: once it is done they are not asked for again
+    return (s.stats.crafted[st.recipe] ?? 0) >= (st.n ?? 1) || s.tools.includes(out) || (st.id === "vials" && s.unlocks.includes("hotte"));
+  }
+  return s.citizens.some((c) => c.job !== null);
+}
 
 /** The step to show now; null: the tutorial is over. `walked`: tiles walked since the start; `tool`: what is in hand. */
-export function guide(s: GameState, rules: Rules, walked: number, tool: string | null): Guide | null {
-  // a quest waits for the one before it (the citizen on its way): what already stands is done all the same
-  const stands = (st: Step) => !!st.build && s.placed.some((p) => p.build === st.build && p.built);
-  const sent = s.placed.some((p) => (p.conf?.crew ?? 0) > 1);
-  const i = STEPS.findIndex((st) => {
-    if (st.id === "capsule") return s.placed.some((p) => p.build === rules.start?.wreck?.build && !p.built);
-    if (st.id === "walk") return walked < WALK && !s.done.length;
-    if (st.id === "crew") return !sent;
-    return !stands(st) && !(st.quest && s.done.includes(st.quest));
-  });
+export function guide(s: GameState, rules: Rules, walked: number, tool: string | null, bridge = false, skipped: readonly string[] = []): Guide | null {
+  // a player stopped by the river hears of the bridge before the school
+  const steps = bridge ? [...STEPS.filter((x) => x.id !== "school" && x.id !== "bridge"), ...STEPS.filter((x) => x.id === "bridge"), ...STEPS.filter((x) => x.id === "school")] : STEPS;
+  const i = steps.findIndex((st) => !passed(st, s, rules, walked, skipped));
   if (i < 0) return null;
-  const st = STEPS[i];
+  const st = steps[i];
   const g: Guide = { id: st.id, at: i + 1, of: STEPS.length, title: `tuto_${st.id}`, text: `tuto_${st.id}_do`, keys: [], needs: [], marks: [] };
+  if (SKIPPABLE.includes(st.id)) g.skippable = true;
   const lacks = (list: readonly Stack[]) => {
     g.needs = list.map((c) => ({ id: c.id, n: c.n, have: count(s.inventory, c.id) }));
     return g.needs.find((c) => c.have < c.n);
   };
-  const gather = (item: string): Guide => {
-    // what is missing is made before it is gathered (the ropes of a post)
-    const made = rules.recipes.find((r) => r.out.id === item && r.at === "hand");
-    if (made && made.in.every((c) => count(s.inventory, c.id) >= c.n)) return { ...g, text: "tuto_make", keys: ["sac"], marks: ["[data-tab=matter]", `[data-craft=${made.id}]`] };
-    return { ...g, text: "tuto_gather", keys: ["click"], item: made ? made.in.find((c) => count(s.inventory, c.id) < c.n)!.id : item };
+  const standing = (build: string) => s.placed.find((p) => p.build === build && p.built);
+  /** How to make `rec` at least once: what it lacks first, else the squares of the bag to click. */
+  const make = (rec: Recipe, out: Guide, depth: number): Guide => {
+    if (s.queue.some((j) => j.recipe === rec.id)) return { ...out, text: "tuto_wait" };
+    const short = rec.in.find((c) => count(s.inventory, c.id) < c.n);
+    if (short && depth < 4) return gather(short.id, short.n, depth + 1);
+    const tab = tabOf(rec, rules), table = rec.at === "hand" ? undefined : standing(rec.at);
+    // one makes things beside the table, not from anywhere
+    if (table && s.player && distance(s.player, centerOf(table)) > rules.settings.tableReach) return { ...out, text: "tuto_near", place: table.id };
+    return { ...out, keys: ["sac"], place: table?.id, marks: [`[data-tab=${tab}]`, `[data-craft=${rec.id}]`] };
+  };
+  /** Where to get `item`: by hand in the world, or made from what is gathered. */
+  const gather = (item: string, need: number, depth = 0): Guide => {
+    const lack = { ...g, needs: [{ id: item, n: need, have: count(s.inventory, item) }] };
+    const made = rules.recipes.find((r) => r.out.id === item && !r.optional);
+    if (made) return make(made, { ...lack, text: "tuto_make" }, depth);
+    return { ...lack, text: "tuto_gather", keys: ["click"], item, hold: true };
   };
 
-  if (st.id === "capsule") return { ...g, keys: ["click"], place: s.placed.find((p) => p.build === rules.start?.wreck?.build)?.id };
+  if (st.id === "capsule") return { ...g, keys: ["click"], hold: true, place: s.placed.find((p) => p.build === rules.start?.wreck?.build)?.id };
   if (st.id === "walk") return { ...g, keys: ["move", "courir"] };
   if (st.gather) {
     const have = Math.min(st.gather.n, s.stats.produced[st.gather.id] ?? 0);
-    return { ...g, keys: ["click"], needs: [{ ...st.gather, have }], item: st.gather.id };
+    return { ...g, keys: ["click"], hold: true, needs: [{ ...st.gather, have }], item: st.gather.id };
   }
-  if (st.id === "crew") {
-    const post = s.placed.find((p) => p.build === "gatherer" && p.built);
-    return { ...g, keys: ["click"], place: post?.id, marks: ["[data-crew]:last-of-type"] };
-  }
+  if (st.id === "crew") return { ...g, keys: ["click"], place: standing("gatherer")?.id, marks: ["[data-crew]:last-of-type"] };
   if (st.build) {
     const site = s.placed.find((p) => p.build === st.build && !p.built);
-    if (site) return { ...g, text: "tuto_site", keys: ["click"], place: site.id };
-    const missing = lacks(buildOf(rules, st.build)?.cost ?? []);
-    if (missing) return gather(missing.id);
-    if (tool === st.build) return { ...g, text: `tuto_${st.id}_where`, keys: ["click", "tourner"] };
+    if (site) return { ...g, text: "tuto_site", keys: ["click"], hold: true, place: site.id, done: Math.floor(site.progress * 100) };
+    const cost = (buildOf(rules, st.build)?.cost ?? []).map((c) => ({ id: c.id, n: Math.max(1, Math.round(c.n * difficultyOf(s, rules).cost)) }));
+    const missing = lacks(cost);
+    if (missing) return gather(missing.id, missing.n);
+    if (tool === st.build) {
+      const ex = buildOf(rules, st.build)?.extractor;
+      return { ...g, text: `tuto_${st.id}_where`, keys: ["click", "tourner"], item: ex?.item, post: ex ? st.build : undefined };
+    }
     return { ...g, keys: ["construire"], marks: [`[data-build=${st.build}]`] };
   }
   if (st.recipe) {
-    if (s.queue.some((j) => j.recipe === st.recipe)) return { ...g, text: "tuto_wait" };
-    const rec = recipeOf(rules, st.recipe), missing = lacks(rec?.in ?? []);
-    if (missing) return gather(missing.id);
-    const table = rec && rec.at !== "hand" ? s.placed.find((p) => p.build === rec.at && p.built) : undefined;
-    return { ...g, keys: ["sac"], place: table?.id, marks: [`[data-tab=${st.tab}]`, `[data-craft=${st.recipe}]`] };
+    const rec = recipeOf(rules, st.recipe)!;
+    const out = make(rec, g, 0);
+    // how many are made, of how many
+    return st.n && out.text === g.text ? { ...out, needs: [{ id: rec.out.id, n: st.n, have: s.stats.crafted[rec.id] ?? 0 }] } : out;
+  }
+  if (st.unlock) {
+    const u = unlockOf(rules, st.unlock)!, run = s.research?.unlock === u.id ? s.research : null;
+    const fed = run?.fed ?? s.kept?.[u.id] ?? {};
+    // the vials come first: a research without them stands still
+    const short = u.cost.find((c) => count(s.inventory, c.id) < c.n - (fed[c.id] ?? 0));
+    if (short) return { ...gather(short.id, short.n - (fed[short.id] ?? 0)), research: u.id };
+    if (run) return { ...g, text: "tuto_wait", research: u.id };
+    return { ...g, keys: ["recherche"], research: u.id, marks: [`[data-start=${u.id}]`] };
   }
   // the trail from the hut to the post, then to the reserve
-  const post = s.placed.find((p) => p.build === "gatherer" && p.built);
-  return { ...g, text: !s.citizens.length ? "tuto_arriving" : tool === "path" ? "tuto_path_where" : "tuto_path_do", keys: s.citizens.length ? ["sentier"] : [], place: post?.id };
+  const post = standing("gatherer");
+  // a trail is there but someone cannot walk from home to work: say which end is missing
+  if (tool !== "path" && Object.keys(s.paths).length && s.citizens.some((c) => c.why?.code === "no_path_home")) {
+    const home = s.placed.find((p) => p.built && buildOf(rules, p.build)?.houses);
+    return { ...g, text: "tuto_path_home", keys: ["sentier"], place: home?.id };
+  }
+  return { ...g, text: !s.citizens.length ? "tuto_arriving" : tool === "path" ? "tuto_path_where" : "tuto_path_do", keys: s.citizens.length ? ["sentier"] : [], hold: tool === "path", place: post?.id };
 }

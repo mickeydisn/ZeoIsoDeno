@@ -37,7 +37,7 @@ async function build(id: string): Promise<boolean> {
       await page.keyboard.press("KeyE");
       await wait(500);
     }
-    const cell = await page.$(`.jeu-bag .cell[data-build="${id}"]`);
+    const cell = await page.$(`.jeu-bag [data-build="${id}"]`);
     if (!cell) return console.log("no cell for", id), false;
     await cell.click();
     await wait(300);
