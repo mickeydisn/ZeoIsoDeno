@@ -55,6 +55,17 @@ try {
       await board("forge-face", [[turned[0]]], 420, ["de face"], { tilt: 0.12, ground: 0x3c332a, cast: true });
       await board("forge-jeu", [[...turned, validated[1]]], 270, ["au repos", "en marche", "le bûcheron validé"], { tilt: 0.62, ground: 0x3c332a, cast: true });
     }
+    // one or a few trades very close, seen from above and behind too: what pierces shows here
+    if (sheet.startsWith("near:")) {
+      const list = sheet.slice(5).split(",").map((s) => s.split("."));
+      const rows = [0, 2.6].map((turn) => list.map(([sex, trade]) => ({ ...who(sex, trade, trade === "farmer" ? 1 : 0), clip: "idle", cycle: 0.2, turn })));
+      await board("near", rows, 420, list.map(([sex, trade]) => `${trade} ${sex}`), { tilt: 0.7, ground: 0x3c332a });
+    }
+    // the eight trades of the model picture, each alone, to lay beside its drawing
+    if (sheet === "eight") {
+      const list = [["female", "smith"], ["male", "cook"], ["female", "scholar"], ["male", "fisher"], ["female", "farmer"], ["male", "builder"], ["female", "carrier"], ["male", "miner"]];
+      await board("eight", [list.map(([sex, trade]) => ({ ...who(sex, trade, trade === "farmer" ? 1 : 0), clip: "idle", cycle: 0.2 }))], 260, [], { tilt: 0.35, ground: 0x3c332a, cast: true });
+    }
     if (sheet === "corps") {
       const people: Record<string, unknown> = {};
       const rows = SEXES.map((sex) => SHAPES.map((shape) => {
@@ -87,17 +98,41 @@ try {
           const x = X - 9 + i * 3, y = Y - 7, cells = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, c]) => ({ x: x + a, y: y + c }));
           s.placed.push({ id: 900 + i, build: def.id, x, y, r: 0, cells, progress: 1, built: true, store: [], input: [], worker: null, supply: null });
         });
-        for (let i = 0; i < 30; i++) {
+        for (let i = 0; i < 10; i++) {
           const job = i % (defs.length + 1);
-          s.citizens.push({ id: 5000 + i, name: "N" + i, home: 900, job: job < defs.length ? 900 + job : null, depot: null, phase: "idle", x: X - 5 + (i % 6) * 1.9 + Math.sin(i * 7) * 0.4, y: Y - 3 + Math.floor(i / 6) * 1.5 + Math.cos(i * 5) * 0.4, carry: null, route: [], leg: 0, timer: 0, why: null });
+          s.citizens.push({ id: 5000 + i, name: "N" + i, home: 900, job: job < defs.length ? 900 + job : null, depot: null, phase: "idle", x: X - 4 + (i % 5) * 1.6 + Math.sin(i * 7) * 0.4, y: Y - 2 + Math.floor(i / 5) * 1.6 + Math.cos(i * 5) * 0.4, carry: null, route: [], leg: 0, timer: 0, why: null });
         }
         s.nextId = 9000;
         s.time = 3 / 24 * 24 * 60;
       });
       await p.addStyleTag({ content: ".jeu-hud, [class*=tip] { visibility: hidden }" });
+      // ten people at work, at the game's own zoom, then close
       await wait(9000);
-      await p.screenshot({ path: `${out}/village-4.png` as any });
-      console.log("written village-4");
+      await p.screenshot({ path: `${out}/village-normal.png` as any });
+      await p.mouse.move(800, 450);
+      for (let i = 0; i < 8; i++) await p.mouse.wheel({ deltaY: -200 }), await wait(150);
+      await wait(2500);
+      await p.screenshot({ path: `${out}/village-close.png` as any });
+      console.log("written village");
+      // what 50 people at work cost: the middle time of 90 frames, and the triangles drawn
+      for (let i = 0; i < 8; i++) await p.mouse.wheel({ deltaY: 200 }), await wait(150);
+      await p.evaluate(() => {
+        const s = (globalThis as any).__jeu.session.state, ten = [...s.citizens], X = s.player.x, Y = s.player.y;
+        s.citizens.length = 0;
+        for (let i = 0; i < 50; i++) s.citizens.push({ ...ten[i % 10], id: 6000 + i, x: X - 6 + (i % 10) * 1.2, y: Y - 3 + Math.floor(i / 10) * 1.1, route: [] });
+      });
+      await wait(6000);
+      console.log("50 people", await p.evaluate(() => {
+        const g = globalThis as any, w = g.__w3d, j = g.__jeu, gl = w.renderer.getContext(), dot = new Uint8Array(4), times: number[] = [];
+        for (let i = 0; i < 90; i++) {
+          const t = performance.now();
+          j.works.update(1 / 60, j.session.state, j.session.rules ?? j.rules);
+          w.renderer.render(w.scene, w.camera ?? j.scene.camera);
+          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot);
+          times.push(performance.now() - t);
+        }
+        return `frame ${times.sort((x, y) => x - y)[45].toFixed(2)} ms, triangles ${w.renderer.info.render.triangles}`;
+      }));
     }
   }
 } finally {
