@@ -32,6 +32,7 @@ export const cityWindow: WindowDef = {
     ];
     if (next) {
       out.push(row(h("b", {}, `Pour devenir ${next.name} :`)));
+      if (next.age > state.age) out.push(row(h("b", {}, `Attends l'âge ${next.age} (${rules.ages.find((a) => a.id === next.age)?.name ?? ""}).`)));
       for (const a of next.asks) {
         const { have, need } = askState(state, rules, a), ok = have >= need;
         out.push(row(h("span", {}, ok ? "✔" : "☐"), h("span", { class: "grow" }, ` ${a.text}`), h("b", {}, need > 1 ? `${Math.min(have, need)} / ${need}` : "")));
@@ -40,6 +41,7 @@ export const cityWindow: WindowDef = {
       }
       out.push(row(h("span", { class: "dk-muted" }, `Tu gagneras : ${next.gives.toLowerCase()}.`)));
     } else out.push(row("Ta ville est une capitale !"));
+    out.push(row(h("span", { class: "dk-muted" }, RANKS.slice(1).map((r) => `${r.name} : âge ${r.age}`).join(" · "))));
 
     // the order of the city: one thing, never a must
     const o = orderNow(state.city?.order);

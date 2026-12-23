@@ -23,6 +23,8 @@ export type Ask =
 
 export interface Rank {
   name: string;
+  /** The first age that has everything this rank asks: the window says it from the start. */
+  age: number;
   asks: Ask[];
   /** What the player reads: what this rank gives. */
   gives: string;
@@ -35,28 +37,28 @@ export interface Rank {
 }
 
 export const RANKS: Rank[] = [
-  { name: "Camp", asks: [], gives: "", arrival: 0, work: 0, know: 0 },
-  { name: "Hameau", gives: "Les nouveaux arrivent plus vite", arrival: 0.2, work: 0, know: 0, asks: [
+  { name: "Camp", age: 1, asks: [], gives: "", arrival: 0, work: 0, know: 0 },
+  { name: "Hameau", age: 1, gives: "Les nouveaux arrivent plus vite", arrival: 0.2, work: 0, know: 0, asks: [
     { people: 4, text: "4 habitants" },
     { builds: ["campfire", "hearth"], text: "Un feu" },
     { item: "wood", n: 20, text: "20 bois en réserve" },
   ] },
-  { name: "Village", gives: "Les ateliers vont un peu plus vite", arrival: 0.2, work: 0.05, know: 0, asks: [
+  { name: "Village", age: 2, gives: "Les ateliers vont un peu plus vite", arrival: 0.2, work: 0.05, know: 0, asks: [
     { people: 8, text: "8 habitants" },
     { builds: ["school"], text: "Une école" },
     { item: "plank", n: 20, text: "20 planches en réserve" },
   ] },
-  { name: "Bourg", gives: "La ville passe des commandes et étudie seule", arrival: 0.25, work: 0.05, know: 0.5, asks: [
+  { name: "Bourg", age: 3, gives: "La ville passe des commandes et étudie seule", arrival: 0.25, work: 0.05, know: 0.5, asks: [
     { people: 16, text: "16 habitants" },
     { people: 5, kind: "craftsman", text: "5 artisans (maison à colombages)" },
     { made: "bread", n: 20, text: "20 pains cuits" },
   ] },
-  { name: "Ville", gives: "Ateliers plus rapides, plus de savoir", arrival: 0.3, work: 0.1, know: 1, asks: [
+  { name: "Ville", age: 6, gives: "Ateliers plus rapides, plus de savoir", arrival: 0.3, work: 0.1, know: 1, asks: [
     { people: 32, text: "32 habitants" },
     { people: 16, kind: "townsman", text: "16 citadins (immeuble)" },
     { made: "glass", n: 10, text: "10 verres fondus" },
   ] },
-  { name: "Capitale", gives: "Ateliers très rapides, beaucoup de savoir", arrival: 0.3, work: 0.15, know: 2, asks: [
+  { name: "Capitale", age: 7, gives: "Ateliers très rapides, beaucoup de savoir", arrival: 0.3, work: 0.15, know: 2, asks: [
     { people: 80, text: "80 habitants" },
     { people: 48, kind: "townsman", text: "48 citadins (immeubles)" },
     { builds: ["station"], text: "Une gare" },
