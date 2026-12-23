@@ -4,6 +4,8 @@
  * The sorts only change a few numbers of the map read; the config files are never touched. Pure.
  */
 import type { MapConf } from "./types.ts";
+import { NO_CLIMATE } from "./climate.ts";
+import { traitsOf } from "./traits.ts";
 
 export type LandType = "V" | "B" | "I" | "M";
 
@@ -19,10 +21,13 @@ export const LAND_TYPES: { id: LandType; name: string }[] = [
 const LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 /**
  * The length of a code says which generator drew its land, so a code already given keeps its map: 5 letters the
- * first one, 6 the natural one (nature.ts), the only one new codes are drawn with.
+ * first one, 6 the natural one (nature.ts), 7 the rich one (climate.ts, traits.ts), the only one new codes are drawn with.
  */
-const FIRST = 5, LENGTH = 6;
+const FIRST = 5, NATURAL = 6, LENGTH = 7;
 const CODE = new RegExp(`^[VBIM]-[${LETTERS}]{${FIRST},${LENGTH}}$`);
+
+/** The climate of the new lands, on a map that has none. */
+const RICH_CLIMATE = { ...NO_CLIMATE, patch: 150, strength: 92, bend: 22, mix: 17, cool: 9, wet: 34 };
 
 /** How much closer the rivers and hills of a drawn land are than those of the map read. */
 const PEAK_SHRINK = 3.5;
@@ -54,7 +59,10 @@ export const incomplete = (typed: string): boolean => {
 export const typeOf = (code: string): LandType | null => (CODE.test(code) ? code[0] as LandType : null);
 
 /** Whether the natural generator draws this code. */
-export const natural = (code: string): boolean => CODE.test(code) && code.length === LENGTH + 2;
+export const natural = (code: string): boolean => CODE.test(code) && code.length >= NATURAL + 2;
+
+/** Whether the rich generator draws this code: patches of biomes and two traits. */
+export const rich = (code: string): boolean => CODE.test(code) && code.length === LENGTH + 2;
 
 /** The map of this code, made from the map read (which is not changed). */
 export function landConf(base: MapConf, code: string): MapConf {
@@ -97,6 +105,18 @@ export function landConf(base: MapConf, code: string): MapConf {
     conf.world.shape = { ...conf.world.shape, natural: true };
     // fewer fords: a river is not a dotted line
     conf.relief.peak = { ...conf.relief.peak, riverFord: 0.05 };
+  }
+  if (rich(code)) {
+    // a map that has its own climate (the Map Generator page) gives it to its lands
+    const climate = { ...(base.biomes.climate?.patch ? base.biomes.climate : RICH_CLIMATE) };
+    for (const t of traitsOf(code)) {
+      conf.world.shape = { ...conf.world.shape, ...t.shape };
+      for (const [k, v] of Object.entries(t.climate ?? {})) climate[k as keyof typeof climate] = k === "strength" ? v : climate[k as keyof typeof climate] + v;
+    }
+    conf.world.shape = { ...conf.world.shape, sea: conf.world.waterLvl / 256, keep: conf.items.deposits?.start.map((v) => ({ x: v.x, y: v.y })) };
+    // more places to cross a river on foot: the land is rich in waters
+    conf.relief.peak = { ...conf.relief.peak, riverFord: 0.1 };
+    conf.biomes = { ...conf.biomes, climate };
   }
   return conf;
 }

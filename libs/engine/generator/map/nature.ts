@@ -3,21 +3,21 @@
  * so no line stays straight, mountains are massifs of uneven forms and sizes, and islands differ from each other.
  * Its own small noise, so it only needs the numbers of the seed. Pure.
  */
-function dot(i: number, j: number, salt: number): number {
+export function dot(i: number, j: number, salt: number): number {
   let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(salt, 2246822519);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
 /** A smooth noise in [0, 1): one lump every unit. */
-function lumps(x: number, y: number, salt: number): number {
+export function lumps(x: number, y: number, salt: number): number {
   const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
   const top = dot(i, j, salt) * (1 - u) + dot(i + 1, j, salt) * u, low = dot(i, j + 1, salt) * (1 - u) + dot(i + 1, j + 1, salt) * u;
   return top * (1 - v) + low * v;
 }
 
 /** Three sizes of lumps, turned against each other so no grid shows. */
-function rough(x: number, y: number, salt: number): number {
+export function rough(x: number, y: number, salt: number): number {
   return lumps(x, y, salt) * 0.6 + lumps((x * 0.8 - y * 0.6) * 2.3, (x * 0.6 + y * 0.8) * 2.3, salt + 1) * 0.27 +
     lumps((x * 0.6 + y * 0.8) * 5.1, (y * 0.6 - x * 0.8) * 5.1, salt + 2) * 0.13;
 }

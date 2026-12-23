@@ -77,6 +77,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Asset",
   },
   {
+    id: "generator-sound",
+    icon: "🔊",
+    name: "Sound Workshop",
+    path: "/generator-sound/",
+    hint: "Sound effects made by calculation: layers, frequencies, a scene, WAV export",
+    section: "Asset",
+  },
+  {
     id: "asset-sheet-editor",
     icon: "✏️",
     name: "Sheet Editor",

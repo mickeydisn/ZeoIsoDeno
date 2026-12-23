@@ -1,8 +1,9 @@
 /// <reference lib="dom" />
 /** The window "Trains", all by the mouse: lay rails, place a named station, add a train, give it a line, drive. */
 import { openKinds } from "./pathKinds.ts";
+import { ORDERS, orderStop } from "./trainOrders.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
-import { TRAIN_AGE, TRAIN_COSTS } from "@iso-engine/game/trainActions.ts";
+import { ELECTRIC_AGE, ELECTRIC_COST, TRAIN_AGE, TRAIN_COSTS } from "@iso-engine/game/trainActions.ts";
 import { loaded } from "@iso-engine/game/trainCargo.ts";
 import type { Stack } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
@@ -12,9 +13,9 @@ import { iconUrl } from "../icons.ts";
 /** The train the player drives (the camera follows it). */
 export const cab = { driving: null as number | null };
 
-const WHY = { no_path: "Pas de chemin", blocked: "Voie occupée", deadlock: "Ajoute une voie d'évitement", no_fuel: "Plus de charbon", no_schedule: "Pas d'horaire", no_goods: "Rien à charger", stores_full: "Réserve pleine, ajoutes-en une" };
+const WHY = { no_path: "Pas de chemin", blocked: "Voie occupée", deadlock: "Ajoute une voie d'évitement", no_fuel: "Plus de charbon", no_current: "Pas de courant : rails électriques et poteau près d'une gare", no_schedule: "Pas d'horaire", no_goods: "Rien à charger", stores_full: "Réserve pleine, ajoutes-en une" };
 /** What the player is choosing in the window: name of the next station, wagons, line of each train. */
-const form = { name: "", wagons: 2, lines: new Map<number, [number, number]>() };
+const form = { name: "", wagons: 2, electric: false, lines: new Map<number, [number, number]>() };
 
 const hasRail = ({ state }: WindowHost) => Object.values(state.paths).some((p) => p === "rail" || p === "erail");
 
@@ -50,9 +51,14 @@ export const trainsWindow: WindowDef = {
     if (stations.length) {
       const wagons = select(form.wagons, [0, 1, 2, 3, 4].map((n) => [n, `${n} wagon${n > 1 ? "s" : ""}`]), (v) => (form.wagons = v, again()));
       out.push(row(h("span", { class: "grow" }, "Nouveau train"), wagons));
+      if (state.age >= ELECTRIC_AGE) {
+        const kind = (electric: boolean, text: string, picture: string) => h("button", { type: "button", class: form.electric === electric ? "on" : "", onclick: () => (form.electric = electric, again()) }, icon(picture), ` ${text}`);
+        out.push(row(kind(false, "Vapeur", "coal"), kind(true, "Électrique", "wire")));
+      }
       // the whole price on a line of its own
-      const all = TRAIN_COSTS.loco.map((c) => ({ id: c.id, n: c.n + form.wagons * (TRAIN_COSTS.wagon.find((w) => w.id === c.id)?.n ?? 0) }));
-      const more = TRAIN_COSTS.wagon.filter((w) => !TRAIN_COSTS.loco.some((c) => c.id === w.id)).map((c) => ({ id: c.id, n: c.n * form.wagons })).filter((c) => c.n);
+      const loco = form.electric ? ELECTRIC_COST : TRAIN_COSTS.loco;
+      const all = loco.map((c) => ({ id: c.id, n: c.n + form.wagons * (TRAIN_COSTS.wagon.find((w) => w.id === c.id)?.n ?? 0) }));
+      const more = TRAIN_COSTS.wagon.filter((w) => !loco.some((c) => c.id === w.id)).map((c) => ({ id: c.id, n: c.n * form.wagons })).filter((c) => c.n);
       out.push(row(price([...all, ...more])));
     }
     // the one next step, large, at the top
@@ -65,7 +71,7 @@ export const trainsWindow: WindowDef = {
       out.splice(out.indexOf(stationRow), 1);
       out.unshift(stationRow);
     }
-    else if (!trains.length) next("Poser un train", () => host.act({ type: "rail", op: "train", station: stations[0].id, wagons: form.wagons }));
+    else if (!trains.length) next("Poser un train", () => host.act({ type: "rail", op: "train", station: stations[0].id, wagons: form.wagons, electric: form.electric }));
     else if (idle) next("Faire la navette", () => host.act({ type: "rail", op: "schedule", id: idle.id, stops: [{ station: stations[0].id, until: "full" }, { station: stations[1].id, until: "empty" }] }));
     else next("Voir mon train", () => {
       const [x, y] = trains[0].tiles[Math.round(trains[0].at)].split(",").map(Number);
@@ -73,7 +79,7 @@ export const trainsWindow: WindowDef = {
     });
     for (const st of stations) {
       out.push(row(h("b", { class: "grow" }, st.name),
-        button("+ train", () => host.act({ type: "rail", op: "train", station: st.id, wagons: form.wagons })),
+        button("+ train", () => host.act({ type: "rail", op: "train", station: st.id, wagons: form.wagons, electric: form.electric })),
         button("Voir", () => host.look(st.x, st.y)),
         button("Retirer", () => host.act({ type: "rail", op: "removeStation", id: st.id }))));
     }
@@ -82,7 +88,13 @@ export const trainsWindow: WindowDef = {
       const near = [...stations].sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
       const why = t.why ? `${WHY[t.why]}${near ? ` près de ${near.name}` : ""}` : t.waiting ? "À quai" : t.speed > 0 ? "En route" : "À l'arrêt";
       out.push(row(h("b", {}, `Train ${t.id}`), h("span", { class: "grow" }, ` ${why} · ${loaded(t)} chargés`), button("Voir", () => host.look(x, y))));
-      if (t.stops.length) out.push(row(t.stops.map((s) => `${name(s.station)} (${s.until === "full" ? "charger" : s.until === "empty" ? "vider" : "attendre"})`).join(" → ")));
+      // each stop of the line, with its order picked by a picture
+      t.stops.forEach((s, i) => out.push(row(h("span", { class: "grow" }, name(s.station)), ...ORDERS.map((o) => h("button", {
+        type: "button",
+        title: o.text,
+        class: s.until === o.until ? "on" : "",
+        onclick: () => (host.act({ type: "rail", op: "schedule", id: t.id, stops: orderStop(t.stops, i, o.until) }), again()),
+      }, o.until === "time" && s.until === "time" ? `${o.picture} ${s.seconds ?? 10} s` : o.picture)))));
       if (stations.length > 1) {
         const line = form.lines.get(t.id) ?? [t.stops[0]?.station ?? stations[0].id, t.stops[1]?.station ?? stations[1].id];
         const options = stations.map((s) => [s.id, s.name] as [number, string]);

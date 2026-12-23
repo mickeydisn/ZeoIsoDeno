@@ -21,6 +21,9 @@ try {
   await clickText("Nouvelle partie");
   await clickText("Partie normale");
   await page.waitForSelector(".ng-go:not([disabled])", { timeout: 60000 });
+  // always the same valley, with its river
+  await page.$eval(".ng-code", (e: any) => (e.value = "V-7K4M2P", e.dispatchEvent(new Event("change"))));
+  await page.waitForSelector(".ng-go:not([disabled])", { timeout: 60000 });
   await page.$eval(".ng-go", (e: any) => e.click());
   await page.$eval(".zm-skip", (e: any) => e.click());
   await page.waitForFunction("globalThis.__jeu?.session && globalThis.__w3d.mode === 'player' && !globalThis.__w3d.busy", { timeout: 90000 });
@@ -97,7 +100,7 @@ try {
   await drag("4-sans-pont", [bank.a, bank.b]);
   const said = await js("document.querySelector('.jeu-msg')?.textContent ?? ''");
   check("without the research: says what to look for", /pont/i.test(said) && !(await paths()).length, said);
-  await js(`(() => { const s = globalThis.__jeu.session.state; s.unlocks.push('pont'); s.inventory[0] = { id: 'wood', n: 90 }; })()`);
+  await js(`(() => { const s = globalThis.__jeu.session.state; s.unlocks.push('pont'); s.inventory.slots = [{ id: 'wood', n: 20 }, { id: 'wood', n: 20 }]; })()`);
   await wait(500);
   await drag("5-pont-trace", [bank.a, bank.b]);
   const bridges = await js("Object.keys(globalThis.__jeu.session.state.bridges).length");
