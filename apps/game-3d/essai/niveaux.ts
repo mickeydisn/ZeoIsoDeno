@@ -19,7 +19,7 @@ try {
       const x = -7 + i * 3, y = -4 + k * 3;
       s.placed.push({ id: 100 + i * 3 + k, build: id, x, y, r: 0, cells: [0, 1].flatMap((a) => [0, 1].map((c) => ({ x: x + a, y: y + c }))), progress: 1, built: true, store: [], input: [], worker: null, supply: null, ...(level > 1 ? { level } : {}) });
     }));
-    for (const id of ["plank", "cutstone", "brick", "beam", "glass"]) s.inventory.slots[s.inventory.slots.findIndex((x: any) => !x)] = { id, n: 40 };
+    for (const id of ["plank", "cutstone", "brick", "beam", "glass"]) s.inventory.slots.push({ id, n: 40 });
     const q = g.__w3d.player.pos; q.x = 0.5; q.z = 2.5;
     g.__w3d.player.top.px = 62;
   });
@@ -32,6 +32,8 @@ try {
   // the level 2 house, where the picture shows it
   const at = { x: 150, y: 248 };
   console.log("click at", JSON.stringify(at));
+  await p.mouse.move(at.x, at.y);
+  await wait(500);
   await p.mouse.click(at.x, at.y);
   await wait(900);
   await p.screenshot({ path: `${out}/2-fiche.png` as any });
@@ -70,6 +72,7 @@ try {
   await p.evaluate(() => {
     const g = globalThis as any, s = g.__jeu.session.state;
     s.citizens = [];
+    s.spots = { ...s.spots, [g.__jeu.session.rules.neighbours[0].id]: { x: 30, y: 0 } };
     s.neighbours = { [g.__jeu.session.rules.neighbours[0].id]: { trust: 0, trades: 0, nextAt: 0, people: 10, gift: s.time + 999 } };
   });
   await wait(1500);
@@ -77,10 +80,9 @@ try {
   await click('[data-choice="trade"]');
   const where = await p.evaluate(() => {
     const g = globalThis as any, def = g.__jeu.session.rules.neighbours[0], s = g.__jeu.session.state;
-    const at = s.spots?.[def.id] ?? def;
-    g.__w3d.player.pos.x = at.x + 0.5; g.__w3d.player.pos.z = at.y + 7.5;
+    g.__w3d.player.pos.x = 30.5; g.__w3d.player.pos.z = 8.5;
     g.__w3d.player.top.px = 30;
-    return { x: at.x, y: at.y, choice: s.neighbours[def.id].choice };
+    return { choice: s.neighbours[def.id].choice };
   });
   console.log("village", JSON.stringify(where));
   await wait(9000);

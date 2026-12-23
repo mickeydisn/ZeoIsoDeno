@@ -789,7 +789,6 @@ export class GameView {
     this.syncTaken();
     this.syncWorks(0, true);
     this.hud?.render(s);
-    if (this.rules) showChoice(s, this.rules, (a) => void this.act(a));
   }
 
   /** The lands of the games (main.ts gives them). */
@@ -1043,6 +1042,7 @@ export class GameView {
     this.scene.player.pace = this.rules ? paceAt(s.state, this.rules, Math.floor(me.x), Math.floor(me.y)) : 1;
     for (const step of substeps(dt, this.day.speed)) s.update(step);
     hud.render(s.state);
+    showChoice(s.state, rules, (a) => void this.act(a));
     const info = dayInfo(s.state, rules);
     this.day.render(info);
     const later = this.windowHost();
