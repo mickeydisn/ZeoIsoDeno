@@ -11,6 +11,7 @@ import { dryingRack, logBench, vegetables, woodStack } from "./yardThings.ts";
 import { clamp01, cyl, grown, mirrored, type Rng } from "./hameauOutils.ts";
 import { shadeHollows } from "./rustique.ts";
 import { variantOfSeed } from "./hameau.ts";
+import { FORGED_MATERIALS, FORGED_PALETTE } from "./worksPalette.ts";
 import { POSTS } from "./age1More.ts";
 import { AGE1_REST } from "./age1Rest.ts";
 
@@ -228,6 +229,7 @@ export const age1: BuildingArchetype = {
     hide: "#a58a6a", hideB: "#937759", hideC: "#b49b79", hideD: "#b09673", hideE: "#a48866", flapDark: "#6c3f31", dirt: "#80664b", paint: "#8e3a27", seam: "#6b533c", flap: "#93503c", roll: "#d0bc98",
     dark: "#17100b", pole: "#80603f", polePale: "#b08e62", rope: "#c0a677", stone: "#aab0ba", stoneDark: "#939aa6", ash: "#4a423b", ember: "#e8701c", fire: "#ff8a2a",
     char: "#5a4330", charEnd: "#9a4a20", bark: "#94704a", cut: "#e8c58c", ring: "#b08a55", awning: "#7e4c40", shade: "#4e3a2a",
+    ...FORGED_PALETTE,
   },
   materials: {
     tipi: "hide", tipiB: "hide", tipiPaint: "hide", tipiBlack: "hide", fur: "hide", furB: "hide", furC: "hide", ivory: "bone", ivoryB: "bone",
@@ -237,6 +239,7 @@ export const age1: BuildingArchetype = {
     hide: "hide", hideB: "hide", hideC: "hide", hideD: "hide", hideE: "hide", flapDark: "hide", dirt: "hide", paint: "hide", seam: "twine", flap: "hide", roll: "hide", awning: "hide", shade: "plain",
     dark: "plain", pole: "stripped", polePale: "stripped", rope: "twine", stone: "boulder", stoneDark: "boulder", ash: "soil", ember: "plain", fire: "fire",
     char: "bark", charEnd: "wood", bark: "bark", cut: "wood", ring: "wood",
+    ...FORGED_MATERIALS,
   },
   generate(params: ParamTree, _shape: TileShape, ctx: KitContext): Primitive[] {
     const make = AGE1_PIECES[String(params.piece)] ?? POSTS[String(params.piece)] ?? AGE1_REST[String(params.piece)] ?? hut;
