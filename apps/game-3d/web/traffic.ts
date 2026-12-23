@@ -61,7 +61,7 @@ export function trafficMeshes(
       const length = road.to - road.from - 2;
       for (let n = 0; n < Math.ceil(length / 14); n++) {
         // a carriage drives one way on its side of the road, and starts again at the end
-        const mesh = new THREE.Mesh(shape("caleche", way > 0 ? (road.turn ? 1 : 0) : (road.turn ? 3 : 2), 1), material);
+        const mesh = new THREE.Mesh(shape("caleche", way > 0 ? (road.turn ? 1 : 0) : (road.turn ? 3 : 2), 1 + (n * 2 + (way > 0 ? 1 : 0)) % 5), material);
         mesh.userData.shared = true;
         mesh.castShadow = true;
         mesh.frustumCulled = false;

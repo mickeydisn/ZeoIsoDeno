@@ -2,7 +2,7 @@
 import { isBelt } from "./roads.ts";
 import { isObject, isNum } from "../core/json.ts";
 import { savedCitizen } from "./saveCitizens.ts";
-import type { Belt, GameState } from "./types.ts";
+import type { Belt, BeltPiece, GameState } from "./types.ts";
 
 const TILE = /^-?\d+,-?\d+$/;
 
@@ -13,7 +13,9 @@ export function loadMachines(raw: Record<string, unknown>, state: GameState) {
     if (!isObject(e) || !Array.isArray(e.tiles)) continue;
     // only the tiles that are still belts
     const tiles = e.tiles.filter((k): k is string => typeof k === "string" && TILE.test(k) && isBelt(state.paths[k]));
-    if (tiles.length) belts.push({ tiles, acc: isNum(e.acc) ? Math.min(1, Math.max(0, e.acc)) : 0, ...(typeof e.item === "string" ? { item: e.item } : {}) });
+    const line = (Array.isArray(e.line) ? e.line : []).filter((x): x is BeltPiece => Array.isArray(x) && typeof x[0] === "string" && isNum(x[1]) && x[1] >= 0 && x[1] < tiles.length);
+    const more = { ...(typeof e.item === "string" ? { item: e.item } : {}), ...(line.length ? { line } : {}), ...(e.turn === true ? { turn: true } : {}) };
+    if (tiles.length) belts.push({ tiles, acc: isNum(e.acc) ? Math.min(1, Math.max(0, e.acc)) : 0, ...more });
   }
   if (Array.isArray(raw.belts)) state.belts = belts;
   if (isObject(raw.wear)) {
