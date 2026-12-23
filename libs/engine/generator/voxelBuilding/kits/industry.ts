@@ -2,8 +2,8 @@
  * The "industry" kit (age 6, the machine age): red brick, cast iron, riveted
  * boilers, tall chimneys. One big object per workshop; `fill` grows the output heap.
  */
-import { steamFoundry, steamSaw } from "./forgedSteam.ts";
-import { part, box, chimney, crate, cyl, disc, flywheel, gear, hall, heaped, lumps, type Piece, pieceArchetype, pipe, rod, smoke, windows, yard } from "./worksParts.ts";
+import { pipeWorks, steamFoundry, steamSaw } from "./forgedSteam.ts";
+import { part, box, chimney, crate, cyl, disc, flywheel, gear, hall, heaped, lumps, type Piece, pieceArchetype, rod, smoke, windows, yard } from "./worksParts.ts";
 import { steamEngine } from "./forgedPlants.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 
@@ -30,24 +30,6 @@ const gearworks: Piece = (rng, _hr, fill) => [
   ...heaped(8, fill, (i) => gear(0.63 + (i % 2) * 0.44, 0.78 + (Math.floor(i / 2) % 2) * 0.34, 0.08 + Math.floor(i / 4) * 0.09, 0.18, 8, i % 2 ? "steel" : "steelB", 0.07, i)),
 ];
 
-const pipeworks: Piece = (rng, _hr, fill) => [
-  ...yard(3, "earth"),
-  ...hall(-0.6, -0.9, 1.5, 0.8, 0.6),
-  ...chimney(0.55, -1.05, 1.4, rng),
-  // a great loop of copper pipe standing in front, like the shop's sign
-  ...pipe([-1.2, 0.25, 0], [-1.2, 0.25, 1.05], 0.11), ...pipe([-1.25, 0.25, 1.05], [-0.25, 0.25, 1.05], 0.11),
-  ...pipe([-0.25, 0.25, 1.1], [-0.25, 0.25, 0.5], 0.11), ...pipe([-0.3, 0.25, 0.5], [0.45, 0.25, 0.5], 0.11), ...pipe([0.45, 0.25, 0.55], [0.45, 0.25, 0], 0.11),
-  disc("red", -0.75, 0.42, 1.05, 0.14, 0.05), disc("brass", -0.75, 0.44, 1.05, 0.05, 0.06),
-  // the bending drum
-  cyl("iron", 0.3, 0.25, 1.0, 0.0, 0, 14), cyl("steel", 0.22, 0.12, 1.0, 0.0, 0.25, 14), ...pipe([1.0, -0.3, 0.33], [1.4, -0.05, 0.33], 0.07),
-  // the finished pipes, stacked
-  box("wood", 0.12, 0.7, 0.07, -0.5, 1.0, 0), box("wood", 0.12, 0.7, 0.07, 0.8, 1.0, 0),
-  ...heaped(12, fill, (i) => {
-    const row = i < 5 ? 0 : i < 9 ? 1 : 2, k = i - [0, 5, 9][row];
-    const y = 0.72 + k * 0.15 + row * 0.075, z = 0.14 + row * 0.13;
-    return [...pipe([-0.75, y, z], [1.1, y, z], 0.065, row % 2 ? "copperB" : "copper"), rod([1.1, y, z], [1.112, y, z], 0.04, 0.04, "dark", 8)];
-  }),
-];
 
 const boilershop: Piece = (rng, _hr, fill) => [
   ...yard(3, "earth"),
@@ -160,7 +142,7 @@ const drawingoffice: Piece = (_rng, _hr, fill) => [
 ];
 
 export const INDUSTRY_PIECES: Record<string, Piece> = {
-  taillerie_engrenages: gearworks, tuyauterie: pipeworks, chaudronnerie: boilershop, atelier_machines: toolroom, bureau_dessin: drawingoffice,
+  taillerie_engrenages: gearworks, tuyauterie: (rng, _hr, fill) => pipeWorks(rng, fill), chaudronnerie: boilershop, atelier_machines: toolroom, bureau_dessin: drawingoffice,
   machine_vapeur: (rng, _hr, fill) => steamEngine(rng, fill), fonderie_vapeur: (rng, _hr, fill) => steamFoundry(rng, fill), scierie_vapeur: (rng, _hr, fill) => steamSaw(rng, fill), laminoir: railmill, maison_brique: brickhouse, grande_forge: greatforge,
 };
 
