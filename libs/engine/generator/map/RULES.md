@@ -16,6 +16,7 @@ Chaque règle est un réglage dans `iso-config/generator-map/<carte>/items.json`
 | 10 | Aucun filon sur une pente de plus d'un niveau | pas faite : la pente lissée n'est connue qu'après la pose des plantes | — |
 | 11 | Les pins ne sont que dans la forêt de pins, le lin (fleurs violettes) que dans la prairie | bandes de `apps/generator-map/tools/biome-plants.py` | « rule 11 » |
 | 12 | Au zoom le plus loin (53 × 30 cases), 2 filons au plus dans 95 % des vues | `deposits.cell` | « rule 12 » |
+| 13 | Sur une carte neuve (code de 8 lettres), pierres à la main et fibre partout, pins en montagne ; une carte déjà donnée ne change pas | `stocked.ts` | `apps/game-rules/tests/start_land_test.ts` |
 | — | Un filon est riche au centre, pauvre au bord, son bord est cassé | labels `ore`, `ore_mid`, `ore_low` | — |
 | — | La même graine donne le même monde, morceau par morceau | — | « the same from another region » |
 
