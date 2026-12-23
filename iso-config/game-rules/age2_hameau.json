@@ -837,7 +837,7 @@
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 10 }, { "id": "rope", "n": 2 }],
       "needWater": true,
-      "places": 1,
+      "places": 2,
       "workshop": { "in": [], "out": [{ "id": "fish", "n": 1 }], "seconds": 12, "inCap": 1, "outCap": 8 }
     }
   ],

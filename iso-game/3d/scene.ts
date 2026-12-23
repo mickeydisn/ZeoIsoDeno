@@ -249,7 +249,7 @@ export class Scene3D {
 
   /** The buildings that light the night: their middle, ground height and radius (tiles). */
   setLights(pools: LightPool[]): void {
-    this.lights.set(pools);
+    this.lights.set(pools, (x, z) => this.world.groundAt(x, z)?.y);
   }
 
   /** Land not revealed lies under clouds; null: everything is seen. `revealed(x, y)` is in tiles. */
