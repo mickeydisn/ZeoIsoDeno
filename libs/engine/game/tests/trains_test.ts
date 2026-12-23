@@ -139,3 +139,18 @@ Deno.test("trains: two face to face pass each other at the loop, again and again
   const { state, arrived } = watch(s, 600);
   for (const id of [one, two]) assert((arrived.get(id) ?? 0) >= 8, `train ${id} arrived ${arrived.get(id)} times; ${JSON.stringify(state.rail!.trains.map((t) => [t.why, t.tiles[Math.round(t.at)], t.waiting, t.aside, t.waited, t.stop, t.at, t.clear, t.tiles.length]))}`);
 });
+
+Deno.test("trains: a train of an older save, one slot shorter, takes its tender and still runs", () => {
+  let s = world(ring(0, 0, 30, 12)), a: number, b: number;
+  [s, a] = station(s, 10, 0);
+  [s, b] = station(s, 10, 11);
+  s = run(s, { type: "rail", op: "train", station: a, wagons: 2 });
+  const t = s.rail!.trains[0];
+  // as saved before the tender: two tiles less behind it
+  const old = { ...t, tiles: t.tiles.slice(2), at: t.at - 2, clear: t.clear - 2 };
+  s = parse(JSON.stringify({ ...s, rail: { ...s.rail!, trains: [old] } })).state!;
+  s = run(s, { type: "rail", op: "schedule", id: t.id, stops: [{ station: a, until: "time", seconds: 2 }, { station: b, until: "time", seconds: 2 }] });
+  const { state, arrived } = watch(s, 100);
+  assertEquals(state.rail!.trains[0].wagons, 2);
+  assert((arrived.get(t.id) ?? 0) >= 2);
+});

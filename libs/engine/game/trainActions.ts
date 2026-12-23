@@ -142,7 +142,7 @@ export function cleanRail(r: unknown): Rail {
   const stations = (Array.isArray(raw.stations) ? raw.stations : []).filter((x: Station) => num(x?.id) && num(x.x) && num(x.y) && typeof x.name === "string");
   const trains = (Array.isArray(raw.trains) ? raw.trains : []).filter((t: Train) =>
     num(t?.id) && num(t.wagons) && num(t.at) && num(t.clear) && num(t.speed) && num(t.coal) && Array.isArray(t.tiles) && t.tiles.every((k) => typeof k === "string" && Number.isFinite(xyOf(k).y)) &&
-    t.at >= lengthOf(t) && t.at < t.tiles.length && Array.isArray(t.cargo) && Array.isArray(t.stops)
+    t.at >= 0 && t.at < t.tiles.length && Array.isArray(t.cargo) && Array.isArray(t.stops)
   );
   return { stations, trains };
 }

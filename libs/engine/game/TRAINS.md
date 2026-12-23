@@ -15,6 +15,10 @@ Modules: `railNet.ts` (network, routes), `trains.ts` (movement, signals), `train
   free place (`trainAside.ts`), one train at a time. When it stays stuck (45 s), the window says "Ajoute une voie
   d'évitement" near a station. By hand, only the tiles just ahead are reserved. A second train is refused on a
   track with two ends and no switch or loop, and a line refuses trains longer in all than half its tiles.
+- **Length**: `CAR` = 2 tiles a slot: engine, tender (coal, never cargo), wagons. A train of an older save takes
+  its new slot behind it, else ahead; with no room at all its last wagon is refunded.
+- **Read from the drawings**: `trainView.ts` takes `locomotiveCar`, `wagonCar`, `tender` (when there) and `PIVOT`
+  from `trainModels.ts`.
 - **Determinism**: no random number and no clock; trains move in the order of their number.
 - **Save**: `state.rail = { stations, trains }`, checked on load. An older save has none; its "train" links between
   towns are untouched.
