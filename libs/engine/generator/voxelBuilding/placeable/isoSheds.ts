@@ -12,6 +12,9 @@ import type { ColoredFace, Vec3 } from "../types.ts";
 export const PLAIN: readonly string[] = [
   "cabane_peche", "boussolier", "caisserie", "poulieur", "port", "cartographe", "bureau_depeches", "maison_brique", "laboratoire_radio",
   "studio", "base_robots", "chambre_froide", "trefilerie", "lamperie", "usine_circuits", "gare",
+  // the brick and stone sheds of the works
+  "fromagerie", "atelier_machines", "fonderie_vapeur", "machine_vapeur", "taillerie_engrenages", "tuyauterie", "ferblanterie", "centrale",
+  "atelier_moteurs",
 ];
 
 /** A door, in tiles: a person of 0.8 and room over the head. */
