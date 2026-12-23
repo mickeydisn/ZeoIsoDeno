@@ -339,7 +339,8 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
           cit.why = code === goneCode(ex) ? goneWhy(c.rules, ex) : why(code, { item: nameOf(c.rules, ex.item) });
           if (carry.n === 0) {
             // nothing in hand: a post whose plants will never come back lets its worker go
-            if (code === goneCode(ex)) release(c, cit);
+            // a slow seam keeps its worker: its pockets come back (`restPerMin`)
+            if (code === goneCode(ex) && !ex.restPerMin) release(c, cit);
             return;
           }
           // a partial load is carried to the depot rather than kept
