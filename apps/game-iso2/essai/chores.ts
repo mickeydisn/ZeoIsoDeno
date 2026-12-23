@@ -175,6 +175,8 @@ export class Chores {
     await this.get(u.cost);
     await this.p.page.keyboard.press("KeyT");
     await wait(500);
+    // the window shows the next one only: all of them behind "Tout voir"
+    if (!await this.p.ask(`!!document.querySelector('[data-start="${id}"], [data-id="${id}"]')`)) await this.p.click("Tout voir", 2).catch(() => {}), await wait(300);
     await this.p.click(`[data-id="${id}"]`, 3).catch(() => {});
     await wait(250);
     await this.p.shot(`research-${id}`);
