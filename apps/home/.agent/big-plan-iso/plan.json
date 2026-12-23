@@ -2127,9 +2127,9 @@
         {
           "id": "temps-morts",
           "title": "Remplir le long moment vide de l'âge 5",
-          "state": "doing",
+          "state": "todo",
           "effort": "S",
-          "detail": "11,6 minutes sans nouveauté dans la partie du robot. À régler dans les règles, pour les deux jeux."
+          "detail": "11,6 minutes sans nouveauté à l'âge 5. Outil de mesure prêt (gaps.ts) ; à mesurer quand le PC est plus libre."
         },
         {
           "id": "preuve",
@@ -2251,9 +2251,9 @@
         {
           "id": "temps-morts",
           "title": "Remplir les longs moments vides",
-          "state": "doing",
+          "state": "todo",
           "effort": "S",
-          "detail": "7,9 minutes à l'âge 7 et 18,9 à l'âge 8 dans la partie du robot."
+          "detail": "7,9 minutes à l'âge 7 et 18,9 à l'âge 8. Piste : une quête récompensée à chaque étape de l'antenne. À mesurer quand le PC est plus libre."
         },
         {
           "id": "preuve",
