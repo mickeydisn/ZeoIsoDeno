@@ -1,5 +1,5 @@
 /** The hats of the trades, around the centre `C` of a head of radius 13. Pure. */
-import type { Vec3 } from "../../asset/voxelEnv/types.ts";
+import type { Vec3 } from "../voxelEnv/types.ts";
 import { add, ball, bar, box, flat, type Poly } from "./solid.ts";
 
 export type HatKind = "none" | "toque" | "bucket" | "straw" | "scarf" | "iron" | "cap" | "helmetSpace";

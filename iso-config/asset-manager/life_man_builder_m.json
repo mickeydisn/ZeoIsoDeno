@@ -4,11 +4,11 @@
   "mgroup": "life",
   "src": "life/life_man_builder_m.png",
   "imgType": "anim",
-  "imgWidth": 128,
-  "imgHeight": 168,
+  "imgWidth": 144,
+  "imgHeight": 176,
   "anchor": [
-    64,
-    160
+    72,
+    168
   ],
   "footprint": [
     1,

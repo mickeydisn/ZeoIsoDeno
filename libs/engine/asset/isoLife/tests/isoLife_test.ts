@@ -1,0 +1,57 @@
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import { assetImageCells } from "../../sheetConfig.ts";
+import { BEAST_CELL, beastAnims, BEASTS } from "../animals.ts";
+import { NATURE, orePicture, regrowPicture } from "../nature.ts";
+import { astronautAnims, PERSON_CELL, tradeAnims, TRADES } from "../people.ts";
+import { type Anim, type Cell, headingOf, lifeGroup, renderCell } from "../sheet.ts";
+
+/** Every frame draws something that stays inside its cell. */
+function fits(anims: Anim[], size: Cell, rows: number[]) {
+  for (const a of anims) {
+    for (let f = 0; f < a.frames; f++) {
+      const faces = a.draw(f);
+      for (const r of rows) {
+        const cell = renderCell(faces, headingOf(r), size);
+        let drawn = 0, edge = 0;
+        for (let y = 0; y < size.h; y++) {
+          for (let x = 0; x < size.w; x++) {
+            if (!cell.data[(y * size.w + x) * 4 + 3]) continue;
+            drawn++;
+            if (x === 0 || y === 0 || x === size.w - 1 || y === size.h - 1) edge++;
+          }
+        }
+        assert(drawn > 300, `${a.label} frame ${f} row ${r}: empty`);
+        assertEquals(edge, 0, `${a.label} frame ${f} row ${r}: leaves its cell`);
+      }
+    }
+  }
+}
+
+Deno.test("the astronaut and every trade keep every frame inside the cell", () => {
+  fits(astronautAnims(), PERSON_CELL, [0, 1, 2, 3, 4, 5, 6, 7]);
+  for (const t of TRADES) for (const female of [true, false]) fits(tradeAnims(t, female), PERSON_CELL, [1, 6]);
+});
+
+Deno.test("the animals stand, walk, eat and lie inside their cell", () => {
+  for (const b of BEASTS) fits(beastAnims(b), BEAST_CELL, [1, 3, 5, 7]);
+});
+
+Deno.test("the group of a sheet cuts as many frames as each gesture has", () => {
+  const group = lifeGroup("life_man_astronaut", astronautAnims(), PERSON_CELL);
+  const walk = group.images[1];
+  assertEquals([walk.label, walk.row, walk.frames], ["man_astronaut_walk", 8, 6]);
+  assertEquals(assetImageCells(group.imgType, walk, 1).length, 8 * 6);
+});
+
+Deno.test("a sheet is the same from one bake to the next", () => {
+  const draw = () => renderCell(astronautAnims()[1].draw(2), 45, PERSON_CELL).data;
+  assertEquals(draw(), draw());
+});
+
+Deno.test("a cut plant, a mined deposit: each state has a drawing", () => {
+  assertEquals(regrowPicture("VoxTree", "vox_tree_oak", 0), "vox_stump");
+  assertEquals(regrowPicture("VoxTree", "vox_tree_pineTallB", 0.7), "vox_young_pine");
+  assertEquals(regrowPicture("VoxFlower", "vox_plant_bush", 0.2), "vox_cut");
+  for (const label of ["vox_stump", "vox_young_pine", "vox_cut", "vox_young_bush", "vox_field_ripe"]) assert(label in NATURE, label);
+  assertEquals([1, 0.4, 0.1].map((s) => orePicture("vox_ore_iron", s)), ["vox_ore_iron", "vox_ore_iron_mid", "vox_ore_iron_low"]);
+});

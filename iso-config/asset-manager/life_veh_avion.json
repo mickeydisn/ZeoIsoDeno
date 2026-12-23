@@ -4,11 +4,11 @@
   "mgroup": "life",
   "src": "life/life_veh_avion.png",
   "imgType": "anim",
-  "imgWidth": 144,
-  "imgHeight": 120,
+  "imgWidth": 216,
+  "imgHeight": 176,
   "anchor": [
-    72,
-    120
+    108,
+    162
   ],
   "footprint": [
     1,

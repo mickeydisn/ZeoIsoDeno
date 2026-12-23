@@ -2,13 +2,15 @@
  * The astronaut and the 9 trades x woman / man: their clothes (after the
  * drawings the player accepted) and their gestures, frame by frame. Pure.
  */
-import type { Trade } from "../../game/trades.ts";
 import { type Arm, type Leg, type Look, person, type Pose } from "./figure.ts";
 import type { ToolKind } from "./tools.ts";
 import type { Anim, Cell } from "./sheet.ts";
 
-export const PERSON_CELL: Cell = { w: 128, h: 168 };
-export const TRADES: Trade[] = ["miner", "carrier", "builder", "farmer", "cook", "smith", "scholar", "fisher", "none"];
+/** The trades of game/trades.ts, which this module may not import (a test compares them). */
+export const TRADES = ["miner", "carrier", "builder", "farmer", "cook", "smith", "scholar", "fisher", "none"] as const;
+export type Trade = typeof TRADES[number];
+
+export const PERSON_CELL: Cell = { w: 144, h: 176 };
 
 export const ASTRONAUT: Look = {
   female: false, skin: 0xf0c29a, hair: 0x5a3a24, top: 0xf4f6fa, sleeve: 0xdbe2ec, trousers: 0xe4e9f2, cuff: 0xf08a24, boots: 0x5d6678,

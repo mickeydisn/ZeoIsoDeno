@@ -4,11 +4,13 @@
  * `deno run -A --no-lock apps/game-3d/tools/isoLife/bake.ts [family...]`
  */
 import { encodePng } from "@iso-engine/raster/png.ts";
-import { lifeGroup, lifeSheet } from "../../../../libs/engine/generator/isoLife/sheet.ts";
+import { lifeGroup, lifeSheet } from "@iso-engine/asset/isoLife/sheet.ts";
 import type { Job } from "./job.ts";
+import { writeNature } from "./natureSheet.ts";
+import { writeGround } from "./groundSheet.ts";
 import { vehicleJobs } from "./vehicles.ts";
-import { BEAST_CELL, beastAnims, BEASTS } from "../../../../libs/engine/generator/isoLife/animals.ts";
-import { ASTRONAUT, astronautAnims, PERSON_CELL, tradeAnims, TRADES } from "../../../../libs/engine/generator/isoLife/people.ts";
+import { BEAST_CELL, beastAnims, BEASTS } from "@iso-engine/asset/isoLife/animals.ts";
+import { ASTRONAUT, astronautAnims, PERSON_CELL, tradeAnims, TRADES } from "@iso-engine/asset/isoLife/people.ts";
 
 const root = new URL("../../../../", import.meta.url);
 const PNG_DIR = new URL("img/asset-opti/life/", root), CONF_DIR = new URL("iso-config/asset-manager/", root);
@@ -29,9 +31,11 @@ export async function write(job: Job): Promise<number> {
 
 if (import.meta.main) {
   await Deno.mkdir(PNG_DIR, { recursive: true });
-  for (const family of Deno.args.length ? Deno.args : Object.keys(FAMILIES)) {
+  for (const family of Deno.args.length ? Deno.args : [...Object.keys(FAMILIES), "nature", "ground"]) {
     let bytes = 0;
-    for (const job of FAMILIES[family]()) bytes += await write(job);
+    if (family === "nature") bytes = await writeNature(PNG_DIR, CONF_DIR);
+    else if (family === "ground") bytes = await writeGround(PNG_DIR, CONF_DIR);
+    else for (const job of FAMILIES[family]()) bytes += await write(job);
     console.log(family, (bytes / 1e6).toFixed(2), "MB");
   }
 }

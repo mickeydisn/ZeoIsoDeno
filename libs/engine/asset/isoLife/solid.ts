@@ -4,9 +4,9 @@
  * tile's centre. Each face takes one of 3 tones of its colour, the light
  * always from the same side of the screen. Pure.
  */
-import { icosphere } from "../../asset/voxelEnv/primitives.ts";
-import type { EnvMesh, Vec3 } from "../../asset/voxelEnv/types.ts";
-import { DEFAULT_LIGHT } from "../../asset/voxelEnv/render.ts";
+import { icosphere } from "../voxelEnv/primitives.ts";
+import type { EnvMesh, Vec3 } from "../voxelEnv/types.ts";
+import { DEFAULT_LIGHT } from "../voxelEnv/render.ts";
 
 /** One flat convex face, counter-clockwise seen from outside; `flat`: its colour as is. */
 export interface Poly {

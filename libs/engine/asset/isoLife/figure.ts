@@ -3,7 +3,7 @@
  * hair, skin) and a `Pose`. Big head and hands, about 90 sheet px high,
  * facing +x. Pure.
  */
-import type { Vec3 } from "../../asset/voxelEnv/types.ts";
+import type { Vec3 } from "../voxelEnv/types.ts";
 import { add, ball, bar, box, flat, move, pitch, type Poly, scale } from "./solid.ts";
 import { tool, type ToolKind } from "./tools.ts";
 import { hat, type HatKind } from "./hats.ts";

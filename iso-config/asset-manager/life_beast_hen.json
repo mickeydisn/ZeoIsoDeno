@@ -4,11 +4,11 @@
   "mgroup": "life",
   "src": "life/life_beast_hen.png",
   "imgType": "anim",
-  "imgWidth": 144,
-  "imgHeight": 144,
+  "imgWidth": 160,
+  "imgHeight": 184,
   "anchor": [
-    72,
-    136
+    80,
+    176
   ],
   "footprint": [
     1,

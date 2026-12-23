@@ -6,7 +6,7 @@
  * (w / 2, h - 8). Pure.
  */
 import { Raster } from "../../raster/raster.ts";
-import { renderMesh } from "../../asset/voxelEnv/render.ts";
+import { renderMesh } from "../voxelEnv/render.ts";
 import { meshOf, PLAIN_LIGHT, type Poly, yaw } from "./solid.ts";
 
 /** A gesture: its label, how many frames, and the faces of one of them, facing +x. */

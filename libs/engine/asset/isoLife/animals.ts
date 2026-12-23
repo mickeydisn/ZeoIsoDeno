@@ -2,12 +2,12 @@
  * The 8 animals of the drawing (references/animaux/animaux-8.png) in low poly:
  * stand, walk, eat, lie down. Facing +x, in sheet px. Pure.
  */
-import type { Vec3 } from "../../asset/voxelEnv/types.ts";
+import type { Vec3 } from "../voxelEnv/types.ts";
 import { add, ball, bar, box, flat, type Poly } from "./solid.ts";
 import type { Anim, Cell } from "./sheet.ts";
 import { hen, rabbit } from "./smallAnimals.ts";
 
-export const BEAST_CELL: Cell = { w: 144, h: 144 };
+export const BEAST_CELL: Cell = { w: 160, h: 184 };
 export const BEASTS = ["sheep", "cow", "hen", "deer", "wolf", "boar", "horse", "rabbit"] as const;
 export type Beast = typeof BEASTS[number];
 export type BeastGesture = "stand" | "walk" | "eat" | "lie";

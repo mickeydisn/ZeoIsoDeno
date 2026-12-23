@@ -1,8 +1,8 @@
 /** What a person holds: each tool from the hand `h`, along the angle `a` (degrees: 0 down, 90 ahead, 180 up). Pure. */
-import type { Vec3 } from "../../asset/voxelEnv/types.ts";
-import { add, ball, bar, box, flat, pitch, type Poly, scale, shift } from "./solid.ts";
+import type { Vec3 } from "../voxelEnv/types.ts";
+import { add, ball, bar, box, flat, type Poly, scale } from "./solid.ts";
 
-export type ToolKind = "none" | "sledge" | "pick" | "axe" | "hammer" | "hoe" | "ladle" | "scroll" | "hook" | "staff" | "lantern" | "drill";
+export type ToolKind = "none" | "sledge" | "pick" | "axe" | "hammer" | "hoe" | "ladle" | "scroll" | "hook" | "staff" | "lantern";
 
 const WOOD = 0x9a6235, IRON = 0x8f9aab, DARK = 0x4a4f5c;
 
@@ -21,7 +21,7 @@ export function tool(kind: ToolKind, h: Vec3, a: number): Poly[] {
     case "hammer":
       return [...handle(-4, 14, 1.8), ...bar(at(14, -6), at(14, 7), 4.2, 4.2, DARK, 4)];
     case "hoe":
-      return [...handle(-20, 30), ...bar(at(30), at(33, 13), 3, 6, IRON, 4, 0.4)];
+      return [...handle(-18, 26), ...bar(at(26), at(29, 13), 3, 6, IRON, 4, 0.4)];
     case "ladle":
       return [...bar(at(0), at(17), 1.4, 1.4, IRON, 4), ...ball(at(20), 5, IRON, 0)];
     case "scroll":
@@ -32,8 +32,6 @@ export function tool(kind: ToolKind, h: Vec3, a: number): Poly[] {
       return bar([h[0], h[1], 0], [h[0], h[1], h[2] + 26], 2, 2, WOOD, 5);
     case "lantern":
       return [...box(add(h, [0, 0, -8]), [7, 7, 2], DARK), ...flat(box(add(h, [0, 0, -12]), [6, 6, 7], 0xffd35a)), ...box(add(h, [0, 0, -16]), [8, 8, 2], DARK)];
-    case "drill":
-      return [...shift(box([4, 0, 0], [12, 7, 8], 0xf08a24), h), ...bar(at(8), at(20), 3, 0.6, IRON, 5), ...pitch(box(add(h, [0, 0, -6]), [4, 4, 8], DARK), 0, h)];
     default:
       return [];
   }

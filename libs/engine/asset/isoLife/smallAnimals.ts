@@ -1,5 +1,5 @@
 /** The hen and the rabbit, a little bigger than life so they read on a tile. Pure. */
-import type { Vec3 } from "../../asset/voxelEnv/types.ts";
+import type { Vec3 } from "../voxelEnv/types.ts";
 import { add, ball, bar, box, flat, type Poly } from "./solid.ts";
 import type { BeastGesture } from "./animals.ts";
 

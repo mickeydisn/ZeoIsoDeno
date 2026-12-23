@@ -12,8 +12,8 @@ import { electricBody } from "@iso-engine/generator/voxelBuilding/kits/trainElec
 import { driverAxle, DRIVER_R, DRIVERS, engineBody, LEADER_R, LEADERS, sideRod, tenderBody } from "@iso-engine/generator/voxelBuilding/kits/trainEngine.ts";
 import { LIFT, wheelSet } from "@iso-engine/generator/voxelBuilding/kits/trainParts.ts";
 import { bogieFrame, wagonBody, type WagonKind } from "@iso-engine/generator/voxelBuilding/kits/trainWagons.ts";
-import { PX_LEVEL, PX_TILE, type Poly, yaw } from "../../../../libs/engine/generator/isoLife/solid.ts";
-import { type Cell, HALF_TURN, headingOf } from "../../../../libs/engine/generator/isoLife/sheet.ts";
+import { PX_LEVEL, PX_TILE, type Poly, yaw } from "@iso-engine/asset/isoLife/solid.ts";
+import { type Cell, HALF_TURN, headingOf } from "@iso-engine/asset/isoLife/sheet.ts";
 import type { Job } from "./job.ts";
 
 /** A little more saturated than the 3D, as the iso sheets are. */
@@ -71,7 +71,7 @@ const TRAINS: Record<string, () => Poly[]> = {
 export const ROAD_AND_WATER = ["charrette", "robot_porteur", "avion", "radeau", "pirogue", "barque_peche", "voilier", "peniche", "vapeur", "cargo"];
 
 /** The small ones drawn bigger, so they read beside a person. */
-const BIGGER: Record<string, number> = { charrette: 1.6, robot_porteur: 1.7, avion: 1.6 };
+const BIGGER: Record<string, number> = { charrette: 1.6, robot_porteur: 1.5, avion: 2.4 };
 
 /** The smallest cell that holds the faces in every direction. */
 export function fitCell(faces: Poly[], turns: number[]): Cell {
