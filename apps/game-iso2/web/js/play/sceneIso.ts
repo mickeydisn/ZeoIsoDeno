@@ -224,6 +224,7 @@ export class SceneIso implements GameScene {
       if (!p.built || x < b.x - 2 || x > b.x + b.w + 2 || y < b.y - 2 || y > b.y + b.h + 2) continue;
       boxes.push({ x0: b.x + m, z0: b.y + m, x1: b.x + b.w - m, z1: b.y + b.h - m });
     }
+    boxes.push(...this.towns.solids(x, y));
     for (const p of this.people.places(this.now())) if (Math.hypot(p.x - x, p.y - y) < 2) discs.push({ x: p.x, z: p.y, r: 0.17 });
     return { discs, boxes };
   }
@@ -267,9 +268,9 @@ export class SceneIso implements GameScene {
       this.list.clear();
       this.effects.clear();
       this.people.clear();
-      this.beasts.clear();
       this.towns.clear();
       this.townWait = 0;
+      this.beasts.clear();
       for (const owner of [...this.flats.keys()]) this.setLevels(owner, []);
       this.net = this.newNetwork();
       this.goods = { labels: [], at: new Float32Array(0) };
@@ -338,12 +339,12 @@ export class SceneIso implements GameScene {
     const inside = (z: Citizen) => huts.some((h) => z.x + 0.5 > h.x + 0.3 && z.x + 0.5 < h.x + h.w - 0.3 && z.y + 0.5 > h.y + 0.3 && z.y + 0.5 < h.y + h.h - 0.3);
     this.rules = rules;
     this.list.set("people", this.people.things(s, rules, now, inside, (x, y) => this.deck(x, y)));
-    this.list.set("beasts", this.beasts.things(beastsOf(s, rules), me, now));
     if ((this.townWait -= dt) <= 0) {
       const { camera, window } = this.parts.view, middle = toLand(camera.view, window, window.w / 2, window.h / 2, this.parts.land.levelAt(Math.floor(me.x), Math.floor(me.y)));
       this.townWait = WALK_STEP;
       this.list.set("towns", this.towns.things(s, rules, [me, middle], now / 1000));
     }
+    this.list.set("beasts", this.beasts.things(beastsOf(s, rules), me, now));
     this.network(s, rules);
     if ((this.slow -= dt) > 0) return;
     this.slow = SLOW;

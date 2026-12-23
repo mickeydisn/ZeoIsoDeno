@@ -14,6 +14,7 @@ import { miniOn } from "./mapWindow.ts";
 import { type Area, fit, groundColor, groundUnder, nextZoom, PLATE, toMap, ZOOMS, zoomOf } from "./followMath.ts";
 import { drawDots, drawFrame, drawPlace, drawPlayer } from "./followMarks.ts";
 import { drawBuilt, Plates } from "./followPlates.ts";
+import { mapTowns, townWalkers } from "./followTowns.ts";
 
 const ZOOM_KEY = "zeoiso-minicarte-zoom";
 /** Tiles drawn round what is seen: the player walks that far before the sheet is made again. */
@@ -123,6 +124,7 @@ export class FollowMap {
     const on = (p: Point) => toMap(p.x - at.x, p.y - at.y, k);
     if (under && !whole) drawFrame(g, [[0, 0], [box.width, 0], [box.width, box.height], [0, box.height]].map(([x, y]) => on(under({ x, y }))));
     drawDots(g, this.walkers(dt, s, on, w, height), whole ? 1.4 : Math.max(1.8, Math.min(3, k * 0.6)), "#8fe3ff");
+    drawDots(g, townWalkers(s, rules, performance.now() / 1000, (x, y) => this.scene.land.wetTile(x, y)).map(on), Math.max(1.4, Math.min(2.4, k * 0.5)), "#ffe9a8");
     const home = homeOf(s), camp = on({ x: home.x + 0.5, y: home.y + 0.5 }), target = this.target && on(this.target);
     // the quest is at the camp: one mark is enough
     if (!target || Math.hypot(target.x - camp.x, target.y - camp.y) > 14) drawPlace(g, "camp", camp, w, height);
@@ -179,7 +181,7 @@ export class FollowMap {
       this.seen = seenAreas(s, rules, side);
       this.changed();
     }
-    if (this.plates.look(s)) this.changed();
+    if (this.plates.look(s, rules)) this.changed();
   }
 
   /** Makes the sheet again when the view leaves it or when something changed. */
@@ -246,7 +248,8 @@ export class FollowMap {
     const x = Math.min(...xs), y = Math.min(...ys), side = Math.max(Math.max(...xs) - x, Math.max(...ys) - y) + size;
     const g = this.blank(x, y, side, WHOLE / side), land = landPicture({ x: x + side / 2, y: y + side / 2 }, side / 2, groundColor);
     if (land) g.drawImage(land, 0, 0, side, side);
-    drawBuilt(g, s, rules, x, y, side);
+    const towns = mapTowns(s, rules, (i, j) => this.scene.land.wetTile(i, j));
+    drawBuilt(g, { ...s, paths: { ...towns.paths, ...s.paths }, placed: [...towns.placed, ...s.placed] }, rules, x, y, side);
     this.fog(g, rules);
   }
 

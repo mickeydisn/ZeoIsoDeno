@@ -5,6 +5,7 @@
  */
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import { categoryOf } from "../build/category.ts";
+import { mapTowns, type MapTown, townSizeKey } from "./followTowns.ts";
 import type { PlantSeen, SceneLand } from "../play/scene.ts";
 import { FAMILY, footprint, groundColor, landOf, marksOf, oreColor, PLATE, plateKey } from "./followMath.ts";
 
@@ -91,11 +92,21 @@ export class Plates {
   private made = new Set<string>();
   private marks = new Map<string, number>();
   private from: { harvested?: unknown; paths?: unknown; placed: string } = { placed: "" };
+  private towns: MapTown = { paths: {}, placed: [], cover: new Set() };
+  private townsKey = "";
 
   constructor(private land: SceneLand, private scale: number) {}
 
   /** Reads what the player changed. False: nothing. */
-  look(s: GameState): boolean {
+  look(s: GameState, rules: Rules): boolean {
+    const towns = townSizeKey(s);
+    if (towns !== this.townsKey) {
+      // a town grew: every plate is drawn again
+      this.townsKey = towns;
+      this.towns = mapTowns(s, rules, (x, y) => this.land.wetTile(x, y));
+      this.kept.clear();
+      this.from = { placed: "" };
+    }
     const placed = s.placed.map((p) => p.built ? p.id : -p.id).join();
     if (this.from.harvested === s.harvested && this.from.paths === s.paths && this.from.placed === placed) return false;
     this.from = { harvested: s.harvested, paths: s.paths, placed };
@@ -140,10 +151,10 @@ export class Plates {
     for (let y = 0; y < PLATE; y++) {
       for (let x = 0; x < PLATE; x++) {
         const p = land.plantAt(x0 + x, y0 + y);
-        if (p) drawPlant(g, p, x + 0.5, y + 0.5, snow.has(y * PLATE + x));
+        if (p && !this.towns.cover.has(`${x0 + x},${y0 + y}`)) drawPlant(g, p, x + 0.5, y + 0.5, snow.has(y * PLATE + x));
       }
     }
-    drawBuilt(g, s, rules, x0, y0, PLATE);
+    drawBuilt(g, { ...s, paths: { ...this.towns.paths, ...s.paths }, placed: [...this.towns.placed, ...s.placed] }, rules, x0, y0, PLATE);
     this.kept.delete(key);
     this.kept.set(key, { canvas, mark: this.marks.get(key) ?? 0 });
     if (this.kept.size > KEPT) this.kept.delete(this.kept.keys().next().value!);
