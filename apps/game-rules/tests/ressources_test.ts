@@ -9,6 +9,7 @@ import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { flows } from "@iso-engine/game/flows.ts";
 import { checkRules, harvestRuleFor } from "@iso-engine/game/rules.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
+import { progressOf } from "@iso-engine/game/objectives.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
 
@@ -209,4 +210,21 @@ Deno.test("sous un arbre sur huit : des racines, en plus du bois (les réglages 
     }
   }
   assert(roots >= trees / 16 && roots <= trees / 4, `${roots} trouvailles pour ${trees} arbres`);
+});
+
+Deno.test("les grands ouvrages : une quête par étape, lue sur le chantier ; une partie qui les a déjà bâtis les passe", () => {
+  for (const [build, steps] of [["viaduct", 3], ["antenna", 3], ["launchpad", 5]] as const) {
+    const def = R.builds.find((b) => b.id === build)!;
+    assertEquals(def.stages?.length, steps);
+    const quests = R.objectives.filter((o) => o.when.type === "stage" && o.when.build === build);
+    const stages = quests.map((o) => o.when.type === "stage" ? o.when.n : 0);
+    assert(stages.length >= 2 && stages.every((n, i) => n < steps && n > (stages[i - 1] ?? 0)), `${build}: ${stages}`);
+    const s = newGame(R, { seed: 1 }), site = { id: 999, build, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], built: false, progress: 0, stage: 1, store: [] };
+    const of = (part: Partial<typeof site>) => progressOf(quests[0].when, { ...s, placed: [...s.placed, { ...site, ...part }] }, R).have;
+    assertEquals([of({}), of({ progress: 1 / steps }), of({ progress: 1, built: true })], [0, 1, steps]);
+    // the chain: each step leads to the next, the last one to "built"
+    let at = quests[0];
+    for (let i = 0; i < quests.length; i++) at = R.objectives.find((o) => o.id === at.next)!;
+    assertEquals(at.when, { type: "built", build, n: 1 });
+  }
 });

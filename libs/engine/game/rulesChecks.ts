@@ -47,6 +47,10 @@ export function checkCondition(r: Reader, v: unknown, where: string, c: CondCtx)
       const build = known(v.build, c.buildIds, "build");
       return build ? { type: "salvaged", build } : null;
     }
+    case "stage": {
+      const build = known(v.build, c.buildIds, "build");
+      return build ? { type: "stage", build, n: n() } : null;
+    }
     case "age":
       return { type: "age", n: n() };
     case "rate": {

@@ -129,7 +129,8 @@ function research(s: GameState, rules: Rules, id: string, depth = 0): Todo {
 /** The first thing to do to make a condition of a quest true. */
 function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | null {
   switch (c.type) {
-    case "built": return build(s, rules, c.build, depth);
+    case "built":
+    case "stage": return build(s, rules, c.build, depth);
     case "produced": return obtain(s, rules, c.item, stockOf(s, rules, c.item) + c.n - (s.stats.produced[c.item] ?? 0), depth);
     case "crafted": {
       const r = rules.recipes.find((x) => x.id === c.recipe);
