@@ -6,6 +6,7 @@
  * Costs are whole numbers and equal costs keep the order they were found in (a queue per cost), so
  * the same camp always gives the same ways.
  */
+import { isBelt } from "./roads.ts";
 import { kindOf, PATH_KINDS } from "./roads.ts";
 import type { GameState, Point, WorldView } from "./types.ts";
 
@@ -37,7 +38,7 @@ export interface Grid {
 }
 
 export function newGrid(paths: GameState["paths"], built: Set<string>, kinds: typeof PATH_KINDS, water: WorldView["water"]): Grid {
-  const keys = Object.keys(paths).filter((k) => paths[k] && paths[k] !== "belt");
+  const keys = Object.keys(paths).filter((k) => paths[k] && !isBelt(paths[k]));
   const n = keys.length;
   const g: Grid = { id: new Map(), x: new Int32Array(n), y: new Int32Array(n), next: new Int32Array(n * 8).fill(-1), cost: new Int32Array(n * 8), max: 1, perLen: 1 };
   /** Half a straight step on a tile: the time it takes, in whole numbers. */

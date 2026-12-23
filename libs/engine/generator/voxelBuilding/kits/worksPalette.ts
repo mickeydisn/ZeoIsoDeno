@@ -27,7 +27,7 @@ export const FORGED_MATERIALS: Record<string, Material> = {
   ...made("metal", "wPlate wPlateB wPlateHi wIron wIronHi wBrass wBrassHi wCopper wOchre wRed wSage"),
   ...made("plain", "wDust wSoot wPit wRust wRustB wOil wHide wGlass wWater wStone wStoneB wStoneHi wSlab wSlabB wSlabHi"), ...made("wood", "wTimber wTimberB wTimberHi wTar wEnd wSawn"), ...made("twine", "wRope"),
   ...made("wood", "wShingle wShingleB wShingleHi"), ...made("slate", "wSlate wSlateB wSlateHi"), 
-  ...made("masonry", "wBrick wBrickB wBrickHi"), ...made("lit", "wGlow wGlowHi wLamp"),
+  ...made("brickwork", "wBrick wBrickB wBrickHi"), ...made("lit", "wGlow wGlowHi wLamp"),
 };
 
 export const WORKS_PALETTE: Record<string, string> = {
