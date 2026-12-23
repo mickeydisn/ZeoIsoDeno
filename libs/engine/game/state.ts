@@ -249,7 +249,7 @@ function handle(c: Ctx, a: Action) {
     case "dismantle":
       return dismantle(c, a.id);
     case "path":
-      return paths(c, a.tiles, a.on, a.kind);
+      return paths(c, a.tiles, a.on, a.kind, a.earth);
     case "research":
       return research(c, a.unlock);
     case "study":
