@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { shortWhy } from "../repair.ts";
+import { repairOf, shortWhy } from "../repair.ts";
 import type { BuildingFlow } from "@iso-engine/game/flows.ts";
-import type { Rules } from "@iso-engine/game/types.ts";
+import type { GameState, Rules } from "@iso-engine/game/types.ts";
 
 const rules = { items: [{ id: "stone", name: "Pierre" }] } as unknown as Rules;
 const flow = (code: string | null) => ({ why: code ? { code } : null }) as BuildingFlow;
@@ -15,4 +15,20 @@ Deno.test("repair: every reason is told in five words at most", () => {
 
 Deno.test("repair: an empty entrance names what is missing", () => {
   assertEquals(shortWhy(rules, { workshop: { in: [{ id: "stone", n: 1 }] } } as never, flow("input_empty")), "Il manque : Pierre.");
+});
+
+const world = {
+  items: [], unlocks: [], ages: [], recipes: [],
+  builds: [{ id: "hut", age: 1, houses: 2, role: "home", cost: [] }, { id: "post", role: "post", places: 2, cost: [] }],
+} as unknown as Rules;
+const post = { id: 2, build: "post", built: true, conf: { crew: 1 } } as never;
+const home = { id: 1, build: "hut", built: true, x: 0, y: 0, cells: [{ x: 0, y: 0 }] };
+const camp = (citizens: unknown[], placed: unknown[]) => ({ citizens, placed, unlocks: [], age: 1 }) as unknown as GameState;
+
+Deno.test("repair: the label says what the click does", () => {
+  const label = (s: GameState, code: string) => repairOf(s, world, { why: { code }, status: "blocked" } as never, post)?.label ?? null;
+  assertEquals(label(camp([{ job: null }], [home]), "no_citizen"), "Tracer un sentier");
+  assertEquals(label(camp([{ job: 2 }, { job: null }], [home]), "crew_short"), "Ajouter un habitant");
+  assertEquals(label(camp([], []), "no_citizen"), "Poser une hutte");
+  assertEquals(label(camp([], [home]), "no_citizen"), null); // a bed is empty: somebody is coming
 });

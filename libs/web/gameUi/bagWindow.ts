@@ -124,7 +124,11 @@ export class BagWindow {
     const role = depot && this.rules.builds.find((b) => b.id === depot.build)?.role;
     this.drawBag(s, !!depot);
     if (depot && role === "depot") this.drawDepot(s, depot);
-    else if (depot) this.right.replaceChildren(h("div", { class: "bar" }, h("h2", {}, this.rules.builds.find((b) => b.id === depot.build)?.name ?? ""), this.cross()), h("div", { class: "col machine" }, ...machineBody(s, this.rules, this.say, depot, (f) => runFix(f, this.on), buildingExtras(s, this.rules, depot, (a) => this.on.act(a)))));
+    else if (depot) this.right.replaceChildren(h("div", { class: "bar" }, h("h2", {}, this.rules.builds.find((b) => b.id === depot.build)?.name ?? ""), this.cross()), h("div", { class: "col machine" }, ...machineBody(s, this.rules, this.say, depot, (f) => {
+        runFix(f, this.on);
+        // what is now in hand is used on the ground: the window leaves the way
+        if (f.do === "build" || f.do === "path") this.close();
+      }, buildingExtras(s, this.rules, depot, (a) => this.on.act(a)))));
     else if (this.page === "self") this.drawSelf(s);
     else this.drawCraft(s);
   }

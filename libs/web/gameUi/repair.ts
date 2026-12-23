@@ -7,6 +7,7 @@ import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
 import { wantedOf } from "@iso-engine/game/conf.ts";
+import { bedsOf } from "@iso-engine/game/walking.ts";
 import type { BuildConfSet, BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 
 /** What the button does. */
@@ -78,16 +79,26 @@ export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed)
   };
   const wanted = wantedOf(def, p), crew = s.citizens.filter((z) => z.job === p.id).length;
   const free = s.citizens.some((z) => z.job === null);
-  const more: Repair = { label: "Mettre un habitant", fix: { do: "set", id: p.id, set: { crew: wanted + 1 } } };
+  // said only when the click gives one at once: somebody is free and a place is open
+  const more: Repair = { label: "Ajouter un habitant", fix: { do: "set", id: p.id, set: { crew: wanted + 1 } } };
+  const trail: Repair = { label: "Tracer un sentier", fix: { do: "path" } };
   const code = f.why?.code;
   if (!code) return free && crew >= wanted && wanted < placesOf(def) ? more : null;
   if (code === "switched_off") return { label: "Rallumer", fix: { do: "set", id: p.id, set: { off: false } } };
+  // nobody free: a hut, unless a bed is already empty (then somebody is on the way: nothing to do)
+  const hut = () => bedFree(s, rules) ? null : place("Poser une hutte", (b) => !!b.houses);
   if (code === "crew_short" || code === "no_citizen") {
-    if (free && wanted < placesOf(def)) return more;
-    return free ? { label: "Relier", fix: { do: "path" } } : place("Ajouter un habitant", (b) => !!b.houses);
+    if (!free) return hut();
+    if (crew >= wanted) return wanted < placesOf(def) ? more : null;
+    return trail; // somebody is free and asked for, yet does not come
   }
-  if (/^no_path|not_linked/.test(code)) return { label: "Relier", fix: { do: "path" } };
+  if (/^no_path|not_linked/.test(code)) return trail;
   if (/depot|reserve|output_full|byproduct_full/.test(code)) return place("Poser une réserve", (b) => b.role === "depot");
+  const relay = s.placed.find((q) => q.built && rules.builds.find((b) => b.id === q.build)?.role === "relay");
+  if (code === "no_porter" && relay) {
+    const its = rules.builds.find((b) => b.id === relay.build)!;
+    return free ? { label: "Ajouter un porteur", fix: { do: "set", id: relay.id, set: { crew: wantedOf(its, relay) + 1 } } } : hut();
+  }
   if (code === "no_relay" || code === "no_porter") return place("Poser un relais", (b) => b.role === "relay");
   if (code === "input_empty") {
     const i = def.workshop?.in.find((x) => count(s.inventory, x.id) > 0 && (p.input.find((y) => y.id === x.id)?.n ?? 0) < x.n);
@@ -95,6 +106,9 @@ export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed)
   }
   return null;
 }
+
+/** Is a bed of the camp still empty? */
+export const bedFree = (s: GameState, rules: Rules): boolean => s.placed.reduce((n, p) => n + bedsOf(s, rules, p), 0) > s.citizens.length;
 
 export function runFix(f: Fix, on: Fixer): void {
   if (f.do === "build") on.build(f.build);

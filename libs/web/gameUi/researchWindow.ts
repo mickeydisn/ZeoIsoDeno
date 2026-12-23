@@ -224,7 +224,7 @@ export class ResearchUi {
     const go = st.kind === "possible" ? [h("button", { type: "button", dataset: { start: u.id } }, "Chercher")]
       : st.kind === "running" ? [h("p", {}, "Ça prend dans ton sac.")]
       : st.kind === "known" ? [h("p", {}, "Tu sais déjà.")]
-      : need && !u.auto ? [h("button", { type: "button", dataset: { id: need.id }, title: st.reason }, "Chercher d'abord ça"), this.picture(need, "zr-pic")]
+      : need && !u.auto ? [h("button", { type: "button", dataset: { id: need.id }, title: st.reason }, "Voir d'abord ça"), this.picture(need, "zr-pic")]
       : [h("p", { title: st.reason }, u.auto ? "Elle vient toute seule." : "Pas encore possible.")];
     const more = h("details", { class: "zr-more", open: this.more }, h("summary", {}, "Plus"),
       h("p", {}, u.text), ...unlockedBy(rules, u).map((t) => h("p", {}, t)), u.auto && st.reason ? h("p", {}, st.reason) : null);

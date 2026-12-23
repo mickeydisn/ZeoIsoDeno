@@ -12,6 +12,7 @@ import { nameOf } from "@iso-engine/game/rules.ts";
 import { h } from "../../dom.ts";
 import type { WindowDef } from "../dock/windows.ts";
 import { iconUrl } from "../icons.ts";
+import { bedFree } from "../repair.ts";
 
 const KINDS: [Kind, string][] = [["villager", "Villageois"], ["craftsman", "Artisans"], ["townsman", "Citadins"]];
 
@@ -49,7 +50,7 @@ export const cityWindow: WindowDef = {
       }
       // the one button: a hut brings people, and people are what a rank asks most
       const hut = availableBuilds(state, rules).find((b) => b.houses);
-      if (hut) out.push(h("div", { class: "dk-row dk-next" }, button("Poser une hutte", () => host.arm("Hutte : choisis une place", (x, y) => host.ghost(hut.id, x, y)))));
+      if (hut && !bedFree(state, rules)) out.push(h("div", { class: "dk-row dk-next" }, button("Poser une hutte", () => host.arm("Hutte : choisis une place", (x, y) => host.ghost(hut.id, x, y)))));
       rest.push(row(h("b", { class: "dk-muted" }, "Tu gagnes :")));
       rest.push(row(h("span", {}, `${next.gives}.`)));
       for (const gain of next.gains) rest.push(row(h("span", {}, "★"), h("span", { class: "grow" }, ` ${gain}`)));

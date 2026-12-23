@@ -19,6 +19,8 @@
 .dk-card { pointer-events: auto; position: absolute; right: 12px; bottom: 130px; max-width: 340px; background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 3px; padding: 8px 12px; font-size: calc(18px * var(--zt, 1)); color: var(--ink); }
 .dk-card[hidden] { display: none; }
 .dk-muted { opacity: .7; }
+/* a large window keeps its corners: the small map waits until it closes */
+.jeu-hud:has(.jeu-bag:not([hidden]), .dk-panel:not([hidden])) .mp-mini { display: none; }
 .dk-more summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
 /* the dock: one vertical bar, in the style of the hotbar */
 .dk-dock { padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; bottom: 90px; }
