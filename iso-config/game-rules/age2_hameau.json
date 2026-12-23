@@ -122,6 +122,14 @@
       "seconds": 6
     },
     {
+      "id": "egg_bread",
+      "name": "Galette aux œufs",
+      "at": "hearth",
+      "in": [{ "id": "grain", "n": 2 }, { "id": "egg", "n": 1 }],
+      "out": { "id": "bread", "n": 2 },
+      "seconds": 6
+    },
+    {
       "id": "porthole_fixed",
       "name": "Réparer le hublot",
       "at": "slab",
