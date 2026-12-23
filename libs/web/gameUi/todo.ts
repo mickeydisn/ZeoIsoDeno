@@ -149,6 +149,8 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
       return { line: "Trace : un sentier de ta hutte à un poste", have: s.citizens.filter((z) => z.job !== null).length, need: c.n, key: "sentier", place: post?.id, marks: [] };
     }
     case "seen": return { line: `Marche jusqu'à : ${nameOf(rules, c.item)} (suis la flèche)`, icon: c.item, item: c.item, marks: [] };
+    case "canal": return { line: "Chemins, puis Canal : pars de l'eau et tire", marks: [] };
+    case "highBridge": return { line: "Chemins, puis Pont haut : trace d'une rive à l'autre", marks: [] };
     default: return null;
   }
 }

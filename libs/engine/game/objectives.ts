@@ -40,6 +40,10 @@ export function progressOf(cond: Condition, s: GameState, rules: Rules): { have:
     case "salvaged":
       // the wreck is a site that has not been worked to its end yet
       return { have: s.placed.some((p) => p.build === cond.build && !p.built) ? 0 : 1, need: 1 };
+    case "canal":
+      return { have: Object.keys(s.canals ?? {}).length, need: cond.n };
+    case "highBridge":
+      return { have: Object.keys(s.decks ?? {}).length, need: cond.n };
     case "age":
       return { have: s.age, need: cond.n };
     case "rate":

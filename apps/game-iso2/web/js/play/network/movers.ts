@@ -85,7 +85,7 @@ export class Movers {
     }
     for (const p of s.placed) {
       if (!p.built || p.build !== "fisher") continue;
-      const way = this.ways.fishingWay(p.id, p.cells[0]);
+      const way = this.ways.fishingWay(p.id, p.cells[0], lowBridges(s));
       if (!way || way.length < 2) continue;
       const length = way.slice(1).reduce((n, q, i) => n + Math.hypot(q.x - way[i].x, q.y - way[i].y), 0);
       boat(`fisher:${p.id}`, "barque_peche", way, length / 0.9, p.id * 7, (back) => back ? "fish" : undefined);

@@ -301,6 +301,9 @@ export type Condition =
   | { type: "salvaged"; build: string }
   /** `n` stages of a monument in stages are finished (all of them once it is built): a goal on the way to a great work. */
   | { type: "stage"; build: string; n: number }
+  /** `n` tiles of canal are dug; a high bridge stands, with this many tiles over the water (canal.ts, grade.ts). */
+  | { type: "canal"; n: number }
+  | { type: "highBridge"; n: number }
   | { type: "rate"; item: string; perMin: number }
   /** Every item of `items` is brought in by a building at `perMin` or more (the camp works alone). */
   | { type: "automated"; items: string[]; perMin: number };

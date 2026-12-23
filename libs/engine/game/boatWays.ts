@@ -50,10 +50,10 @@ export class BoatWays {
   }
 
   /** The way of the boat of fishing hut `id`, out to open water, or null. */
-  fishingWay(id: number, hut: Point): Point[] | null {
+  fishingWay(id: number, hut: Point, bridges: Set<string> = new Set()): Point[] | null {
     let spot = this.spots.get(id);
     if (spot === undefined) this.spots.set(id, spot = this.openWater(hut));
-    return spot && this.way(hut, spot, new Set(), FISH_REACH);
+    return spot && this.way(hut, spot, bridges, FISH_REACH);
   }
 
   /** A water tile well away from `from` (10 to 16 tiles), or null. */

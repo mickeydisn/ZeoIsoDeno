@@ -52,7 +52,9 @@ export function checkCondition(r: Reader, v: unknown, where: string, c: CondCtx)
       return build ? { type: "stage", build, n: n() } : null;
     }
     case "age":
-      return { type: "age", n: n() };
+    case "canal":
+    case "highBridge":
+      return { type: v.type, n: n() };
     case "rate": {
       const item = known(v.item, c.itemIds, "item");
       return item ? { type: "rate", item, perMin: r.num(v.perMin, `${where}.perMin`, 1, 0, 1e6) } : null;
