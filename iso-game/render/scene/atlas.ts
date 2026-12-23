@@ -16,6 +16,8 @@ const LEVELS = [0.25, 0.5, 1];
 const IDLE = 15;
 /** Milliseconds before a full set may be made again. */
 const RENEW = 4000;
+/** New cells per picture: the others are drawn from their sheet meanwhile, or a change of zoom would stop the game. */
+const NEW = 40;
 
 export interface Slot {
   canvas: OffscreenCanvas;
@@ -40,8 +42,7 @@ class Page {
     if (this.x + w > SIDE) this.x = 0, this.y += this.row, this.row = 0;
     if (w > SIDE || this.y + h > SIDE) return null;
     const slot = { canvas: this.canvas, x: this.x + GAP, y: this.y + GAP };
-    const small = cell.half && this.level <= 0.5, k = small ? 0.5 : 1;
-    this.ctx.drawImage(small ? cell.half! : cell.image, (cell.sx + x0) * k, (cell.sy + y0) * k, (x1 - x0) * k, (y1 - y0) * k, slot.x, slot.y, (x1 - x0) * this.level, (y1 - y0) * this.level);
+    this.ctx.drawImage(cell.image, cell.sx + x0, cell.sy + y0, x1 - x0, y1 - y0, slot.x, slot.y, (x1 - x0) * this.level, (y1 - y0) * this.level);
     this.x += w;
     this.row = Math.max(this.row, h);
     return slot;
@@ -72,6 +73,11 @@ class Shelf {
 export class Atlas {
   private shelves = new Map<number, Shelf>();
   private shelf = new Shelf(1);
+  private added = 0;
+
+  /** `most`: new cells per picture. */
+  constructor(private most = NEW) {}
+
 
   /** Before the pictures of a frame are chosen. `q`: device px for one px of a sheet. */
   begin(q: number, now: number): void {
@@ -82,6 +88,7 @@ export class Atlas {
     shelf.used = now;
     for (const [l, s] of this.shelves) if (now - s.used > IDLE * 1000) this.shelves.delete(l);
     this.shelf = shelf;
+    this.added = 0;
   }
 
   get level(): number {
@@ -93,6 +100,6 @@ export class Atlas {
 
   /** Where the box of the cell is; null: no room, draw it from its sheet. */
   slot(cell: Cell): Slot | null {
-    return this.shelf.slots.get(cell) ?? (this.shelf.full ? null : this.shelf.add(cell));
+    return this.shelf.slots.get(cell) ?? (this.shelf.full || ++this.added > this.most ? null : this.shelf.add(cell));
   }
 }

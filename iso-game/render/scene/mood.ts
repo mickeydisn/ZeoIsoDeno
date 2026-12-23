@@ -2,6 +2,7 @@
  * The hour and the weather over the finished picture. The night is a small picture of the light (one px for LOW px of the
  * canvas): dark blue, the lamps added in it, then multiplied over the scene, so a lit wall keeps its colours.
  */
+import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { Weather } from "./weather.ts";
 import type { Explored, SceneMood } from "@iso-game/protocol/scene.ts";
 import type { SceneLand } from "./land.ts";
@@ -11,8 +12,8 @@ import type { SceneScreen } from "./screen.ts";
 type Ctx = OffscreenCanvasRenderingContext2D;
 
 const LOW = 6;
-/** The same for the clouds over the unknown map, and their colour. */
-const HAZE = 12, CLOUD = "rgba(38, 50, 62, .93)";
+/** The same for the clouds over the unknown map (px at zoom 1), the px kept around them, and their colour. */
+const HAZE = 24, EDGE = 8, CLOUD = "rgba(38, 50, 62, .93)";
 /** Colour the scene is multiplied by at full night */
 const NIGHT = [132, 152, 208];
 const LAMP = "#ffc27a";
@@ -21,6 +22,7 @@ export class MoodPass {
   private light = new OffscreenCanvas(1, 1);
   private spots = new Map<string, OffscreenCanvas>();
   private clouds = new OffscreenCanvas(1, 1);
+  private cloudsOf = "";
   moving = false;
   private weather = new Weather();
 
@@ -39,30 +41,45 @@ export class MoodPass {
     this.moving = this.weather.draw(ctx, screen, mood, now);
   }
 
-  /** Clouds with soft edges over the areas not explored: a small picture, the known areas taken out of it. */
+  /**
+   * Clouds with soft edges over the areas not explored: one small picture of the whole explored map (a blur at each
+   * picture cost more than all the sprites), made again only when an area is found.
+   */
   private unknown(ctx: Ctx, screen: SceneScreen, e: Explored): void {
-    const w = Math.ceil(screen.w / HAZE), h = Math.ceil(screen.h / HAZE), z = screen.view.z;
-    if (this.clouds.width !== w || this.clouds.height !== h) this.clouds = new OffscreenCanvas(w, h);
+    const key = `${e.cx},${e.cy},${e.n},${e.size},${e.areas}`;
+    if (key !== this.cloudsOf) this.cloudsOf = key, this.makeClouds(e);
+    const x = e.cx * e.size, y = e.cy * e.size, side = e.n * e.size, { clouds } = this, q = screen.zoom * HAZE;
+    const left = screen.x(x, y + side) - EDGE * q, top = screen.y(x + side, y + side, screen.view.z) - EDGE * q;
+    const right = left + clouds.width * q, bottom = top + clouds.height * q;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(clouds, left, top, right - left, bottom - top);
+    // all is unknown around it
+    ctx.fillStyle = CLOUD;
+    const x0 = Math.max(0, left), x1 = Math.min(screen.w, right);
+    if (top > 0) ctx.fillRect(0, 0, screen.w, Math.min(top, screen.h));
+    if (bottom < screen.h) ctx.fillRect(0, Math.max(0, bottom), screen.w, screen.h);
+    const y0 = Math.max(0, top), tall = Math.min(screen.h, bottom) - y0;
+    if (x0 > 0 && tall > 0) ctx.fillRect(0, y0, Math.min(x0, screen.w), tall);
+    if (x1 < screen.w && tall > 0) ctx.fillRect(Math.max(0, x1), y0, screen.w, tall);
+  }
+
+  private makeClouds(e: Explored): void {
+    const w = Math.ceil(2 * e.n * e.size * SX / HAZE) + 2 * EDGE, h = Math.ceil(2 * e.n * e.size * SY / HAZE) + 2 * EDGE;
+    this.clouds = new OffscreenCanvas(w, h);
     const c = this.clouds.getContext("2d")!, known = new Path2D();
-    for (let i = 0; i < e.areas.length; i++) {
-      if (e.areas[i] !== "1") continue;
-      const x = (e.cx + Math.floor(i / e.n)) * e.size, y = (e.cy + i % e.n) * e.size;
-      [[x, y], [x + e.size, y], [x + e.size, y + e.size], [x, y + e.size]].forEach(([a, b], k) => {
-        const [px, py] = screen.at(a, b, z);
-        if (k) known.lineTo(px / HAZE, py / HAZE);
-        else known.moveTo(px / HAZE, py / HAZE);
-      });
+    const at = (i: number, j: number): [number, number] => [EDGE + (i - j + e.n) * e.size * SX / HAZE, EDGE + (2 * e.n - i - j) * e.size * SY / HAZE];
+    for (let k = 0; k < e.areas.length; k++) {
+      if (e.areas[k] !== "1") continue;
+      const i = Math.floor(k / e.n), j = k % e.n;
+      known.moveTo(...at(i, j));
+      for (const [a, b] of [[i + 1, j], [i + 1, j + 1], [i, j + 1]]) known.lineTo(...at(a, b));
       known.closePath();
     }
-    c.globalCompositeOperation = "source-over";
-    c.filter = "none";
     c.fillStyle = CLOUD;
-    c.clearRect(0, 0, w, h);
     c.fillRect(0, 0, w, h);
     c.globalCompositeOperation = "destination-out";
-    c.filter = `blur(${Math.max(1, 40 * screen.zoom / HAZE)}px)`;
+    c.filter = `blur(${40 / HAZE}px)`;
     c.fill(known);
-    ctx.drawImage(this.clouds, 0, 0, w * HAZE, h * HAZE);
   }
 
   private night(ctx: Ctx, screen: SceneScreen, mood: SceneMood, glows: readonly Glow[]): void {
