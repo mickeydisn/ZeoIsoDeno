@@ -10,7 +10,9 @@ const HOME = { craftsman: "timberhouse", townsman: "townblock" } as const;
 /** The homes the next rank asks for: the building and how many of it are needed. */
 export function rankHomes(s: GameState, rules: Rules): { id: string; most: number }[] {
   const next = RANKS[(s.city?.rank ?? 0) + 1];
-  return (next?.asks ?? []).flatMap((a) => {
+  // a rank of a later age waits: its researches would be refused, and no other would be chosen
+  if (!next || next.age > s.age) return [];
+  return next.asks.flatMap((a) => {
     // bread is baked: an oven, and wheat for it
     if ("made" in a && a.made === "bread") return [{ id: "field", most: 3 }, { id: "grainpicker", most: 2 }, { id: "bakery", most: 1 }];
     // a building the rank names (a school, a station)

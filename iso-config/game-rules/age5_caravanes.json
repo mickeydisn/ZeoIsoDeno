@@ -243,7 +243,10 @@
         { "id": "pulley", "n": 40 },
         { "id": "glass", "n": 40 },
         { "id": "preserves", "n": 40 },
-        { "id": "book", "n": 40 }
+        { "id": "book", "n": 40 },
+        { "id": "compass", "n": 20 },
+        { "id": "chart", "n": 20 },
+        { "id": "cheese", "n": 20 }
       ],
       "max": 1,
       "stages": [
@@ -258,6 +261,10 @@
         {
           "name": "Lanterne",
           "cost": [{ "id": "glass", "n": 40 }, { "id": "preserves", "n": 40 }, { "id": "book", "n": 40 }]
+        },
+        {
+          "name": "Cabine du gardien",
+          "cost": [{ "id": "compass", "n": 20 }, { "id": "chart", "n": 20 }, { "id": "cheese", "n": 20 }]
         }
       ],
       "aura": { "radius": 24, "bonus": 0.25 },

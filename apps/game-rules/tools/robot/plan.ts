@@ -99,6 +99,8 @@ export function billOf(p: Player, extra: Stack[]): Bill {
   };
 
   for (const c of extra) add(c.id, c.n);
+  // what a planned site still waits for must be made too, or it never stands
+  for (const q of s.placed) if (!q.built && q.build !== monument.id && !p.def(q.build).salvage) for (const c of q.due ?? []) add(c.id, c.n);
   const gate = rules.unlocks.find((u) => u.effects.builds?.includes(monument.id));
   if (gate) study(gate);
   const site = p.all(monument.id)[0], stages = monument.stages?.map((x) => x.cost) ?? [monument.cost];

@@ -1,14 +1,16 @@
 /**
  * The whole game, a slice of each age: from the games the robot kept at the start of the ages
  * (tests/checkpoints/), it plays on with the player's actions only, on the real map and the real rules.
- * The complete run is a task: `deno task game:play`.
+ * The complete run is by hand: tools/whole_game.ts.
  *
  *   deno test -A apps/game-rules/tests/full_game_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { parse } from "@iso-engine/game/save.ts";
+import { parse, serialize } from "@iso-engine/game/save.ts";
+import type { Action } from "@iso-engine/game/types.ts";
 import { playthrough } from "../tools/playthrough.ts";
+import { replay } from "../tools/robot/proof.ts";
 import { keptGames, recall } from "../tools/robot/checkpoints.ts";
 import { realWorld } from "../tools/robot/world.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
@@ -18,11 +20,12 @@ const world = realWorld(rules);
 /** Minutes of game played in each age. */
 const SLICE = 3;
 
-Deno.test("full game: age 1 from the wreck to the totem in less than 20 minutes", () => {
-  const { rows, player } = playthrough(rules, world, { lastAge: 1 });
+Deno.test("full game: from the wreck through age 1 and into age 2, nothing given", () => {
+  const log: Action[] = [];
+  const { rows, player } = playthrough(rules, world, { lastAge: 2, minutes: 25, log });
   assertEquals(player.s.age, 2);
   assert(rows[0].minutes < 20, `age 1 in ${rows[0].minutes} minutes`);
-  assert(player.s.citizens.length >= 5, `${player.s.citizens.length} people`);
+  assertEquals(serialize(replay(rules, world, log).state), serialize(player.s), "something was given");
 });
 
 Deno.test("full game: the kept games are there (without them, no age after the first is tested)", () => {
