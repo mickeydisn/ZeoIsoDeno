@@ -16,9 +16,8 @@ export function listenPlay(canvas: HTMLElement, play: PlayController): void {
     at(e);
     play.controls.press(e.button, e.shiftKey, e.ctrlKey);
   });
-  const release = () => play.controls.release();
-  window.addEventListener("pointerup", release);
-  window.addEventListener("blur", release);
+  window.addEventListener("pointerup", (e) => play.controls.release({ x: e.clientX, y: e.clientY }));
+  window.addEventListener("blur", () => play.controls.release());
   window.addEventListener("pagehide", () => play.session?.save());
   window.addEventListener("visibilitychange", () => document.hidden && play.session?.save());
   window.addEventListener("keydown", (e) => {

@@ -433,7 +433,7 @@ export class PlayController implements PlayContext, GameHost {
   /** What is under the mouse, the hand that works on it, and what is said of it. */
   private point(dt: number, s: GameSession, rules: Rules, me: Point): void {
     const { scene, hand, gather, tips } = this, { hud } = this.screen, { top } = scene.player;
-    this.aim = scene.camera.pick(this.mouse, me, this.reach(s.state, rules));
+    this.pick(s.state, rules, me);
     const { tool } = hand, over = tool || !top ? null : hovered(this);
     if (tool || over) this.aim.plant = null; // the mouse is busy with something else
     scene.draw.aim(this.aim, !!tool);
@@ -448,6 +448,15 @@ export class PlayController implements PlayContext, GameHost {
     if (site && !plant) hud.prompt(siteText(rules, site));
     else if (!over && !hand.tool && !top && plant) hud.prompt(`${plantName(rules, plant.sheet, plant.label)} · ${keyName("recolter")}`);
     else hud.prompt("");
+  }
+
+  private pick(s: GameState, rules: Rules, me: Point): void {
+    this.aim = this.scene.camera.pick(this.mouse, me, this.reach(s, rules), this.hand.tool?.kind === "path");
+  }
+
+  /** Aims again between two frames: a press is on what is under the mouse now, not on what the last frame saw. */
+  aimNow(): void {
+    if (this.session && this.rules) this.pick(this.session.state, this.rules, this.me());
   }
 
   /** How far the player harvests, with the longest of its tools. */

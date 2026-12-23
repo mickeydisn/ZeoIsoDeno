@@ -180,8 +180,8 @@ export interface ScenePlayer {
 export interface SceneCamera {
   /** Where the picture of the world is in the window. */
   box(): { left: number; top: number; width: number; height: number };
-  /** What the pointer aims at. `mouse`: in the window; `me`: the player's place; `reach`: how far it can harvest. */
-  pick(mouse: { x: number; y: number; inside: boolean }, me: Point, reach: number): Aim;
+  /** What the pointer aims at. `mouse`: in the window; `me`: the player's place; `reach`: how far it can harvest; `walls`: a building takes the mouse over its whole picture, not only its tiles (a trail is dragged to it). */
+  pick(mouse: { x: number; y: number; inside: boolean }, me: Point, reach: number, walls: boolean): Aim;
   /** A point of the ground on the screen, `up` tiles above it. */
   screenOf(at: Point, up?: number): ScreenPoint;
   /** Looks at a point, and stays there `seconds` or until the player walks. */

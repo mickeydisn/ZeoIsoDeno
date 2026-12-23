@@ -1,6 +1,6 @@
 /** What a button or a key of the player does to the world. input.ts sends them from the page; a test calls them. */
 import { count } from "@iso-engine/game/inventory.ts";
-import type { Placed } from "@iso-engine/game/types.ts";
+import type { Placed, Point } from "@iso-engine/game/types.ts";
 import { hasExtras } from "../build/buildingExtras.ts";
 import { hasWindow } from "../machine.ts";
 import type { GameSession } from "../session.ts";
@@ -31,8 +31,10 @@ export class Controls {
 
   /** A button goes down on the world (0: left, 2: right). */
   press(button: number, shift = false, ctrl = false): void {
-    const s = this.play.session, { tile } = this.play.aim;
+    const s = this.play.session;
     if (!s) return;
+    this.play.aimNow();
+    const { tile } = this.play.aim;
     if (this.armed) {
       const place = this.armed;
       this.armed = null;
@@ -53,11 +55,18 @@ export class Controls {
     }
   }
 
-  /** The button is let go, or the page is left. */
-  release(): void {
+  /** The button is let go at `at`, in the window; none: the page is left. */
+  release(at?: Point): void {
+    const { session, rules, route, screen } = this.play;
+    // the trail ends where the button is let go, even between two frames
+    if (at && route.drawing && session && rules) {
+      this.play.mouse = { ...at, inside: this.play.mouse.inside };
+      this.play.aimNow();
+      route.update(rules, session, screen.hud, this.play.aim.tile, at.x, at.y);
+    }
     this.play.gather.release();
     this.details = false;
-    if (this.play.route.drawing && this.play.session && this.play.rules) this.play.route.end(this.play.rules, this.play.session, this.play.screen.hud);
+    if (route.drawing && session && rules) route.end(rules, session, screen.hud);
     this.play.hand.release();
   }
 

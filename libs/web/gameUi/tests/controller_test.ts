@@ -169,3 +169,14 @@ Deno.test("messages: a refusal is bad news, a gesture too fast says nothing", as
   assertEquals(saidOf({ type: "refused", action: "place", reason: "gesture_busy", text: "x" }, g.state, rules), []);
   assertEquals(saidOf({ type: "gain", item: "wood", n: 3 }, g.state, rules), [{ kind: "gain", item: "wood", n: 3 }]);
 });
+
+Deno.test("mouse: a press and a release are on what is under the mouse now, not in the last frame", async () => {
+  const { g } = await rich();
+  g.press("KeyC");
+  g.aim(24, 24);
+  // the mouse has moved since, with no frame between
+  g.play.mouse = { x: 265, y: 245, inside: true };
+  g.play.controls.press(0);
+  g.play.controls.release({ x: 295, y: 245 });
+  assertEquals(Object.keys(g.state.paths), ["26,24", "27,24", "28,24", "29,24"]);
+});

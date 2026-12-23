@@ -43,6 +43,8 @@ export class PlayScene3d implements GameScene {
   private quarterSign: QuarterSign | null = null;
   private feast: Feast | null = null;
   private sailor: Sailor;
+  /** The game now (`watch`). */
+  private state: () => GameState | null = () => null;
 
   constructor(readonly scene: Scene3D, readonly canvas: HTMLCanvasElement) {
     this.fx = new PlantFx(scene.world);
@@ -70,6 +72,7 @@ export class PlayScene3d implements GameScene {
   }
 
   watch(state: () => GameState | null): void {
+    this.state = state;
     this.scene.player.solids = (x, z) => {
       const s = state();
       return s ? this.works.solidsNear(s, x, z) : { discs: this.scene.world.trunksNear(x, z, 1.5), boxes: [] };
@@ -174,8 +177,10 @@ export class PlayScene3d implements GameScene {
 
   readonly camera: SceneCamera = {
     box: () => this.canvas.getBoundingClientRect(),
-    pick: (mouse, me, reach) => {
+    pick: (mouse, me, reach, walls) => {
+      const s = walls ? this.state() : null;
       this.aiming.mouse = mouse;
+      this.aiming.blocks = () => s ? this.works.boxes(s.placed) : [];
       this.aiming.find(me, reach);
       const { plant, tile, point, far } = this.aiming.now;
       return { plant, tile, point: point && { x: point.x, y: point.z }, far };
