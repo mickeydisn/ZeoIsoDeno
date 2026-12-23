@@ -21,6 +21,7 @@ import { plantPicture } from "../../../../../libs/engine/asset/isoLife/trees.ts"
 import type { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
 import { hasTrunk } from "../../../../../libs/engine/generator/map/plants.ts";
 import type { Aim, GameScene, PlantSeen, RouteShown, SceneCamera, SceneDrawing, SceneLand, SceneModels, SceneMood, ScenePlayer } from "../../../../../libs/web/gameUi/play/scene.ts";
+import { beastsOf } from "../../../../../libs/web/gameUi/play/beasts.ts";
 import { flowsNow } from "../../../../../libs/web/gameUi/flowsNow.ts";
 import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
 import { DrawList } from "./drawList.ts";
@@ -28,7 +29,8 @@ import { bankThings, townSizes } from "./earthThings.ts";
 import { Effects } from "./effects.ts";
 import type { LandIso } from "./landIso.ts";
 import { landShown } from "./landIso.ts";
-import { aimThings, plantUnder, ringOf, TILE_UP } from "./aim.ts";
+import { aimThings, plantUnder, preyUnder, ringOf, TILE_UP } from "./aim.ts";
+import { BeastsIso } from "./beasts.ts";
 import { boxOf, type Earth, ghostThings, routeThings, squareThings, zoneThings } from "./marks.ts";
 import { nightAt } from "./night.ts";
 import { OutingIso } from "./outing.ts";
@@ -78,6 +80,7 @@ export class SceneIso implements GameScene {
   private list = new DrawList();
   private effects = new Effects();
   private people = new People();
+  private beasts = new BeastsIso((x, y) => this.open(x, y));
   private outing = new OutingIso();
   private state: () => GameState | null = () => null;
   private rules: Rules | null = null;
@@ -197,6 +200,12 @@ export class SceneIso implements GameScene {
     return { kind: "sprite", id: "player", ...(lift ? { lift } : {}), label: `man_astronaut_${gesture}`, x: round(pos.x - 0.5), y: round(pos.y - 0.5), w: 1, h: 1, dir, clear: true, outline: OUTLINE, fps: FPS[gesture] * (moving && running ? 1.5 : 1) };
   }
 
+  /** A beast may stand there: dry, nothing built, no trunk nor rock. */
+  private open(x: number, y: number): boolean {
+    const { land } = this.parts, p = land.plantAt(x, y);
+    return !land.wetTile(x, y) && !(p && (p.tree || p.sheet === "VoxRock")) && !this.state()?.placed.some((b) => b.cells.some((c) => c.x === x && c.y === y));
+  }
+
   /** What nobody walks through near a point: trunks, buildings, people. */
   private solids(x: number, y: number): Solids {
     const { land } = this.parts, discs = land.land.trunksNear(x - 0.5, y - 0.5, 1.5).map((d) => ({ x: d.x + 0.5, z: d.y + 0.5, r: d.r }));
@@ -249,6 +258,7 @@ export class SceneIso implements GameScene {
       this.list.clear();
       this.effects.clear();
       this.people.clear();
+      this.beasts.clear();
       for (const owner of [...this.flats.keys()]) this.setLevels(owner, []);
       this.net = this.newNetwork();
       this.goods = { labels: [], at: new Float32Array(0) };
@@ -317,6 +327,7 @@ export class SceneIso implements GameScene {
     const inside = (z: Citizen) => huts.some((h) => z.x + 0.5 > h.x + 0.3 && z.x + 0.5 < h.x + h.w - 0.3 && z.y + 0.5 > h.y + 0.3 && z.y + 0.5 < h.y + h.h - 0.3);
     this.rules = rules;
     this.list.set("people", this.people.things(s, rules, now, inside, (x, y) => this.deck(x, y)));
+    this.list.set("beasts", this.beasts.things(beastsOf(s, rules), me, now));
     this.network(s, rules);
     if ((this.slow -= dt) > 0) return;
     this.slow = SLOW;
@@ -442,7 +453,8 @@ export class SceneIso implements GameScene {
       const near = (c: Point) => Math.hypot(c.x + 0.5 - point.x, c.y + 0.5 - point.y);
       return { ...none, tile: hit.cells.reduce((a, b) => near(b) < near(a) ? b : a), point };
     }
-    const plant = plantUnder(land, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy, tile, (p) => Math.hypot(p.x - me.x, p.y - me.y) <= reach);
+    const prey = preyUnder(this.beasts.prey, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy);
+    const plant = prey ?? plantUnder(land, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy, tile, (p) => Math.hypot(p.x - me.x, p.y - me.y) <= reach);
     return { plant, tile, point, far: !!plant && Math.hypot(plant.x - me.x, plant.y - me.y) > reach };
   }
 }
