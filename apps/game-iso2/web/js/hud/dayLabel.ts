@@ -15,7 +15,7 @@ export function showDay(day: number, time: number, text: string): void {
   }
   label.textContent = text;
   if (shownDay !== null && day !== shownDay) {
-    const banner = el("div", { class: "hud-banner", role: "status" }, `A new day: ${text}`);
+    const banner = el("div", { class: "hud-banner", role: "status" }, `Un nouveau jour : ${text}`);
     document.body.appendChild(banner);
     setTimeout(() => banner.remove(), 3500);
   }

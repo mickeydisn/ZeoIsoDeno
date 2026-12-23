@@ -10,13 +10,13 @@ import { el } from "../head/dom.ts";
 import { dialogs } from "../dialog.ts";
 import { renderField, uuid } from "./dialogHelpers.ts";
 import { renderActionList } from "./potion/actionList.ts";
+import { effectName, fieldName } from "./potion/effectWords.ts";
 import { sendSavePotion, syncInventoryToWorker } from "./potion/potionStore.ts";
 
 const craftableActions = () => ACTION_REGISTRY.filter((a) => a.meta);
 
 export async function openCraftDialog(gameWorker: Worker, editPotion?: Potion): Promise<void> {
   const craftable = craftableActions();
-  const labelOf = (key: string) => craftable.find((a) => a.key === key)?.meta?.label ?? key;
   const pending: PotionActionEntry[] = (editPotion?.actions ?? []).map((a) => ({ ...a, config: { ...a.config } }));
   let selected = "";
   let editIndex: number | null = null;
@@ -30,7 +30,7 @@ export async function openCraftDialog(gameWorker: Worker, editPotion?: Potion): 
   name.value = editPotion?.name ?? "";
   const list = el("div", { class: "potion-actions" });
   const select = el("select", { class: "dlg-input", title: "Effet à ajouter" }, el("option", { value: "" }, "Choisir un effet"));
-  for (const action of craftable) select.appendChild(el("option", { value: action.key }, labelOf(action.key)));
+  for (const action of craftable) select.appendChild(el("option", { value: action.key }, effectName(action.key)));
   const form = el("div", {});
   const addBtn = el("button", { class: "dlg-btn", title: "Ajouter cet effet à la potion" }, "Ajouter l'effet");
   const saveBtn = el("button", { class: "dlg-btn is-primary", title: "Garder la potion" }, "Garder");
@@ -58,12 +58,14 @@ export async function openCraftDialog(gameWorker: Worker, editPotion?: Potion): 
     if (!action?.meta) return;
     for (const k in values) delete values[k];
     for (const f of action.meta.fields) values[f.key] = existing?.[f.key] ?? f.default;
-    form.replaceChildren(el("strong", {}, "Réglages"), ...action.meta.fields.map((f) => renderField(f, values)));
+    // some actions tell the same setting twice
+    const shown = action.meta.fields.filter((f, i, all) => all.findIndex((x) => x.key === f.key) === i);
+    form.replaceChildren(el("strong", {}, "Réglages"), ...shown.map((f) => renderField({ ...f, label: fieldName(f.key), default: values[f.key] as typeof f.default }, values)));
     selected = key;
     addBtn.disabled = false;
   };
   const refresh = () => {
-    renderActionList(list, pending, labelOf, (index) => {
+    renderActionList(list, pending, effectName, (index) => {
       editIndex = index;
       select.value = pending[index].func;
       addBtn.textContent = "Changer l'effet";
@@ -94,10 +96,10 @@ export async function openCraftDialog(gameWorker: Worker, editPotion?: Potion): 
   });
 
   saveBtn.addEventListener("click", () => {
-    if (!name.value.trim() || !pending.length) return;
+    if (!pending.length) return;
     const potion: Potion = {
       id: editPotion?.id ?? uuid(),
-      name: name.value.trim(),
+      name: name.value.trim() || name.placeholder,
       icon: icon.value.trim(),
       actions: [...pending],
       remainingUses: editPotion?.remainingUses ?? 1,
