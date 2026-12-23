@@ -190,6 +190,8 @@ export interface SceneMood {
   rain?: number;
   snow?: number;
   fog?: number;
+  /** 0 spring, 1 summer, 2 autumn, 3 winter. */
+  season?: number;
   /** The map not explored yet lies under dark clouds. Absent: all of it is known. */
   explored?: Explored;
 }

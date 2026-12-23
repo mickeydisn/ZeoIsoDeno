@@ -2,6 +2,7 @@
  * The hour and the weather over the finished picture. The night is a small picture of the light (one px for LOW px of the
  * canvas): dark blue, the lamps added in it, then multiplied over the scene, so a lit wall keeps its colours.
  */
+import { Weather } from "./weather.ts";
 import type { Explored, SceneMood } from "@iso-game/protocol/scene.ts";
 import type { SceneLand } from "./land.ts";
 import type { Glow } from "./spritePass.ts";
@@ -21,6 +22,7 @@ export class MoodPass {
   private spots = new Map<string, OffscreenCanvas>();
   private clouds = new OffscreenCanvas(1, 1);
   moving = false;
+  private weather = new Weather();
 
   constructor(private land: SceneLand) {}
 
@@ -34,9 +36,7 @@ export class MoodPass {
       cover(ctx, screen, mood.dusk.color, mood.dusk.strength);
       ctx.globalCompositeOperation = "source-over";
     }
-    if (mood.rain) this.rain(ctx, screen, mood.rain, now);
-    if (mood.snow) this.snow(ctx, screen, mood.snow, now);
-    if (mood.fog) cover(ctx, screen, "#dfe6ea", mood.fog * 0.6);
+    this.moving = this.weather.draw(ctx, screen, mood, now);
   }
 
   /** Clouds with soft edges over the areas not explored: a small picture, the known areas taken out of it. */
@@ -104,33 +104,6 @@ export class MoodPass {
     }
     return s;
   }
-
-  private rain(ctx: Ctx, screen: SceneScreen, force: number, now: number): void {
-    this.moving = true;
-    cover(ctx, screen, "#24364a", force * 0.18);
-    const n = Math.round(screen.w * screen.h / 5200 * force);
-    ctx.beginPath();
-    for (let i = 0; i < n; i++) {
-      const [a, b, speed] = drop(i), y = (b * screen.h + now * (0.9 + speed * 0.5)) % (screen.h + 40) - 20;
-      const x = (a * screen.w + screen.w - y * 0.18) % screen.w, long = 14 + speed * 10;
-      ctx.moveTo(x, y);
-      ctx.lineTo(x - long * 0.18, y + long);
-    }
-    ctx.strokeStyle = "rgba(200,220,240,.5)";
-    ctx.lineWidth = 1.3;
-    ctx.stroke();
-  }
-
-  private snow(ctx: Ctx, screen: SceneScreen, force: number, now: number): void {
-    this.moving = true;
-    const n = Math.round(screen.w * screen.h / 6500 * force);
-    ctx.fillStyle = "rgba(255,255,255,.88)";
-    for (let i = 0; i < n; i++) {
-      const [a, b, speed] = drop(i), size = 2 + Math.round(speed * 2);
-      const y = (b * screen.h + now * (0.05 + speed * 0.06)) % screen.h;
-      ctx.fillRect((a * screen.w + Math.sin(now / 900 + i) * 14 + screen.w) % screen.w, y, size, size);
-    }
-  }
 }
 
 function cover(ctx: Ctx, screen: SceneScreen, color: string, alpha: number): void {
@@ -139,6 +112,3 @@ function cover(ctx: Ctx, screen: SceneScreen, color: string, alpha: number): voi
   ctx.fillRect(0, 0, screen.w, screen.h);
   ctx.globalAlpha = 1;
 }
-
-/** Three fixed numbers 0..1 for drop `i`: the same drop falls at the same place in every picture. */
-const drop = (i: number): [number, number, number] => [i * 0.6180339 % 1, i * 0.7548777 % 1, i * 0.5698403 % 1];
