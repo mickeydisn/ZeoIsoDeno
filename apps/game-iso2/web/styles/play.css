@@ -56,6 +56,7 @@
 .i2-aim span { color: var(--i2-green-light); }
 .i2-aim em { font-style: normal; font-size: max(13px, .9em); color: var(--i2-dim); }
 .i2-aim.far em { color: var(--i2-red); }
+.i2-aim.far span { color: var(--i2-red); }
 .i2-hold { position: fixed; z-index: 40; width: 52px; height: 11px; padding: 2px; box-sizing: border-box; border-radius: 6px; background: #1b1b1d; }
 .i2-hold i { display: block; height: 100%; border-radius: 4px; background: var(--i2-gold); }
 .i2-cheer { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 14px; max-width: 70vw; padding: 14px 26px 16px 18px; border-radius: 22px; background: var(--i2-panel); box-shadow: 0 0 0 4px var(--i2-gold), 0 8px 0 4px rgba(0, 0, 0, .3); font-size: 1.3em; animation: i2-jump .5s cubic-bezier(.34, 1.56, .64, 1); }

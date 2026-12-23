@@ -84,7 +84,7 @@ Deno.test("the rules: placing grades, demolishing leaves it flat, undo gives the
   assertEquals(sim(built, { type: "dismantle", id, earth }, view).state.earth, {});
   const no = sim(s, at, graded(s, (x) => x >= 61 ? 9 : 0)).events.find((e) => e.type === "refused");
   assert(no?.type === "refused" && no.reason === "grade_gap");
-  assertEquals(no.text, "Trop de dénivelé : 9 niveaux (2 au plus).");
+  assertEquals(no.text, "Trop de dénivelé : 9 niveaux, 2 au plus.");
 });
 
 Deno.test("a town: flat plots, streets of one step at most; too rough, refused", () => {

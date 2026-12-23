@@ -61,6 +61,8 @@ export class GameIso extends PlayController {
     this.view.cold = (at) => scene.cold(at);
     // a path or a rail moves the earth under it; asked of the land shown, which changes with the game
     this.view.grade = route.earthworks = (kind, tiles, s) => scene.gradedLand.view.grade!(kind, tiles, s);
+    this.view.plot = (cells, s, r) => scene.gradedLand.view.plot!(cells, s, r);
+    this.view.town = (site, s) => scene.gradedLand.view.town!(site, s);
     listenPlay(canvas, this);
     this.ready.then(() => {
       this.isoHud = hud;

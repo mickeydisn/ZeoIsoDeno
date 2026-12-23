@@ -23,6 +23,7 @@ import { hasTrunk } from "../../../../../libs/engine/generator/map/plants.ts";
 import type { Aim, GameScene, PlantSeen, RouteShown, SceneCamera, SceneDrawing, SceneLand, SceneModels, SceneMood, ScenePlayer } from "../../../../../libs/web/gameUi/play/scene.ts";
 import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
 import { DrawList } from "./drawList.ts";
+import { bankThings, townSizes } from "./earthThings.ts";
 import { Effects } from "./effects.ts";
 import type { LandIso } from "./landIso.ts";
 import { landShown } from "./landIso.ts";
@@ -276,8 +277,12 @@ export class SceneIso implements GameScene {
 
   private sync(s: GameState, rules: Rules): void {
     // the earth moved under the paths, first: a building stands on the land as it is now
-    const moved = this.gradedLand.sync(s).length, earth = Object.entries(s.earth ?? {});
-    if (moved || (earth.length && !this.flats.has("earth"))) this.setLevels("earth", earth.map(([key, level]) => ({ x: xy(key)[0], y: xy(key)[1], level })));
+    this.gradedLand.townSize = townSizes(rules);
+    const moved = this.gradedLand.sync(s).length, works = [...this.gradedLand.works()];
+    if (moved || (works.length && !this.flats.has("earth"))) {
+      this.setLevels("earth", works.map(([key, w]) => ({ x: xy(key)[0], y: xy(key)[1], level: w.to })));
+      this.list.set("banks", bankThings(this.parts.land));
+    }
     const gone = new Set([...this.flats.keys()].filter((k) => k.startsWith("bld-")));
     for (const p of s.placed) {
       const owner = `bld-${p.id}`;

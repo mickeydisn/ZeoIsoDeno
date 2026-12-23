@@ -34,7 +34,7 @@ export const GRADE_TEXTS: Record<Refused, string> = {
   grade_curve: "La pente des rails va tout droit : allongez la ligne avant la montée.",
   grade_fixed: "On ne peut pas creuser ici.",
   grade_line: "L'autre ligne n'est pas à la même hauteur : rejoignez-la ailleurs.",
-  grade_gap: "Trop de dénivelé : {gap} niveaux ({allowed} au plus).",
+  grade_gap: "Trop de dénivelé : {gap} niveaux, {allowed} au plus.",
   grade_edge: "Le bord serait trop haut à côté d'un bâtiment ou d'un chemin.",
   grade_town: "Le terrain est trop accidenté pour un village ici.",
 };
@@ -238,13 +238,13 @@ function why(rail: boolean, cells: Point[], land: GradeLand, read: Cell[]): Refu
   return rail && solve(false, readCells(false, cells, land, false)) ? "grade_curve" : "grade_steep";
 }
 
-/** Eases the ground around the tiles moved, by steps of one level, until it meets the land (MAX_CUT tiles away at most). */
-export function shoulders(moved: { x: number; y: number; lo: number; hi: number }[], kept: Set<string>, land: GradeLand): Change[] {
+/** Eases the ground around the tiles moved, by steps of one level, until it meets the land (`reach` tiles away at most). */
+export function shoulders(moved: { x: number; y: number; lo: number; hi: number }[], kept: Set<string>, land: GradeLand, reach = MAX_CUT): Change[] {
   const out: Change[] = [], done = new Set(kept), far = moved.map(() => 0);
   for (let i = 0; i < moved.length; i++) {
     const m = moved[i];
     // on a long slope the step would never meet the land: it stops
-    if (far[i] >= MAX_CUT) continue;
+    if (far[i] >= reach) continue;
     for (const [dx, dy] of AROUND) {
       const x = m.x + dx, y = m.y + dy, k = tileKey(x, y);
       if (done.has(k)) continue;
