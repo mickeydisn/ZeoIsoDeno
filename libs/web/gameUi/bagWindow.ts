@@ -15,6 +15,7 @@ import type { Action, BuildConfSet, BuildDef, GameState, Placed, Recipe, Rules }
 import { clickAmount, type Tab, TABS, tabOf, useCode } from "./bagLogic.ts";
 import { buildIconUrl, canPlace } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
+import { buildCards, buildList } from "./build/buildList.ts";
 import { buildRates, itemRates } from "./build/rates.ts";
 import { buildingExtras } from "./build/buildingExtras.ts";
 import { cycleOf, machineBody, nextKeep, reserveSettings, statusLine } from "./machine.ts";
@@ -41,8 +42,6 @@ export const CRAFT_MANY = 5;
 const COLS = 10, ROWS = 10;
 
 type Group = Tab | "builds";
-/** The lines of the building grid: a kind of building per line. */
-const BUILD_LINES: readonly (readonly BuildDef["role"][])[] = [["table", "fire", "totem", "relay"], ["home", "house", "depot", "decor"], ["post"], ["workshop"]];
 const GROUPS: readonly Group[] = ["builds", ...TABS];
 const GROUP_ICON: Record<Group, string> = { builds: "build_cabane_a", tools: "axe", matter: "rope", know: "tablet" };
 
@@ -62,6 +61,10 @@ export class BagWindow {
   /** The settings of a reserve are shown in place of its content. */
   private sets = false;
   private key = "";
+  /** The search box of the build list, kept while the list is drawn again. */
+  private search = h("input", { type: "text", class: "bsearch", attrs: { placeholder: "Chercher un bâtiment", "aria-label": "Chercher un bâtiment" } }) as HTMLInputElement;
+  /** "Plus tard" is open. */
+  private later = false;
   private state: GameState | null = null;
   /** A button of the mouse is down on the window: nothing is drawn again before it is up, or the click would be lost. */
   private held = false;
@@ -78,6 +81,9 @@ export class BagWindow {
     });
     this.root.addEventListener("mousemove", (e) => this.hover(e));
     this.root.addEventListener("mouseleave", () => (this.card.hidden = true));
+    this.search.addEventListener("input", () => this.state && this.render(this.state));
+    // Escape leaves the search, then the window
+    this.search.addEventListener("keydown", (e) => e.key === "Escape" && this.close());
   }
 
   get isOpen(): boolean {
@@ -98,6 +104,8 @@ export class BagWindow {
   /** Opens it on the buildings. */
   openBuilds(): void {
     this.group = "builds";
+    this.search.value = "";
+    this.later = false;
     this.page = "craft";
     this.open();
   }
@@ -117,7 +125,7 @@ export class BagWindow {
     if (!this.isOpen) return;
     const depot = this.depotId === null ? null : s.placed.find((p) => p.id === this.depotId) ?? null;
     if (this.depotId !== null && !depot) return this.close(); // the reserve was taken back
-    const key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks, depot?.store, depot && this.beat(s, depot), this.group, this.page, s.placed.length, this.page === "self" ? Math.floor(s.time / 5) : 0]);
+    const key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks, depot?.store, depot && this.beat(s, depot), this.group, this.page, this.search.value, this.later, s.placed.length, this.page === "self" ? Math.floor(s.time / 5) : 0]);
     if (depot) this.right.querySelectorAll<HTMLElement>("[data-cycle]").forEach((el) => (el.style.width = `${cycleOf(this.rules, depot) * 100}%`));
     if (key === this.key || this.held) return;
     this.key = key;
@@ -183,29 +191,26 @@ export class BagWindow {
   }
 
   private drawCraft(s: GameState): void {
-    const lines: HTMLElement[][] = this.group === "builds"
-      ? BUILD_LINES.map((roles, i) => [...(i === 0 ? [this.square(iconUrl("ui_path"), null, { path: "1" })] : []), ...this.buildSquares(s, roles)])
-      : [this.rules.recipes.filter((r) => tabOf(r, this.rules) === this.group && (!r.needs || s.unlocks.includes(r.needs))).map((r) => {
-        const owned = this.rules.items.find((i) => i.id === r.out.id)?.tool && s.tools.includes(r.out.id), n = canMake(s, r.in);
-        return this.square(iconUrl(r.out.id), owned ? null : n || null, { craft: r.id }, owned ? "owned" : n ? "" : "short");
-      })];
-    // each kind starts a line; what is left of the line is a groove
-    const cells = lines.flatMap((line) => [...line, ...Array.from({ length: (COLS - (line.length % COLS)) % COLS }, () => this.square(null, null, {}, "groove"))]);
+    const tabs = h("div", { class: "tabs" }, ...GROUPS.map((g) => h("button", { type: "button", class: this.group === g ? "on" : "", dataset: { tab: g }, title: this.say(g === "builds" ? "ui_build" : `ui_tab_${g}`) }, h("i", { style: { "background-image": `url(${iconUrl(GROUP_ICON[g])})` } }))));
+    if (this.group === "builds") return this.drawBuilds(s, tabs);
+    const line = this.rules.recipes.filter((r) => tabOf(r, this.rules) === this.group && (!r.needs || s.unlocks.includes(r.needs))).map((r) => {
+      const owned = this.rules.items.find((i) => i.id === r.out.id)?.tool && s.tools.includes(r.out.id), n = canMake(s, r.in);
+      return this.square(iconUrl(r.out.id), owned ? null : n || null, { craft: r.id }, owned ? "owned" : n ? "" : "short");
+    });
+    // what is left of the last line is a groove
+    const cells = [...line, ...Array.from({ length: (COLS - (line.length % COLS)) % COLS }, () => this.square(null, null, {}, "groove"))];
     while (cells.length < ROWS * COLS) cells.push(this.square(null, null, {}, "groove"));
-    this.right.replaceChildren(
-      this.pages(),
-      h("div", { class: "tabs" }, ...GROUPS.map((g) => h("button", { type: "button", class: this.group === g ? "on" : "", dataset: { tab: g }, title: this.say(g === "builds" ? "ui_build" : `ui_tab_${g}`) }, h("i", { style: { "background-image": `url(${iconUrl(GROUP_ICON[g])})` } })))),
-      h("div", { class: "col" }, h("div", { class: "grid" }, ...cells)),
-    );
+    this.right.replaceChildren(this.pages(), tabs, h("div", { class: "col" }, h("div", { class: "grid" }, ...cells)));
   }
 
-  /** The buildings of these kinds: those that can be placed, then those still closed, dark. */
-  private buildSquares(s: GameState, roles: readonly BuildDef["role"][]): HTMLElement[] {
-    const can = this.builds(s), known = new Set(can.map((b) => b.id));
-    return this.rules.builds.filter((b) => roles.includes(b.role) && canPlace(b)).flatMap((b) => {
-      if (known.has(b.id)) return [this.square(buildIconUrl(b), canMake(s, b.cost) || null, { build: b.id }, canMake(s, b.cost) ? "" : "short")];
-      return this.opener(s, b) ? [this.square(buildIconUrl(b), null, { closed: b.id }, "closed")] : [];
-    });
+  private drawBuilds(s: GameState, tabs: HTMLElement): void {
+    const typing = document.activeElement === this.search;
+    const scroll = this.right.querySelector(".col.builds")?.scrollTop ?? 0;
+    const list = buildList(this.rules, s.age, this.builds(s), (b) => (canPlace(b) ? this.opener(s, b) : ""), this.search.value);
+    const col = h("div", { class: "col builds" }, ...buildCards(s, this.rules, list, buildIconUrl, this.later || !!this.search.value, !this.search.value));
+    this.right.replaceChildren(this.pages(), tabs, this.search, col);
+    col.scrollTop = scroll;
+    if (typing) this.search.focus({ preventScroll: true });
   }
 
   /** What opens a building that is still closed; "": nothing does (there is one already, for instance). */
@@ -234,7 +239,7 @@ export class BagWindow {
   // ---------- the card that follows the mouse ----------
 
   private hover(e: MouseEvent): void {
-    const c = (e.target as HTMLElement).closest<HTMLElement>(".cell[data-item], .cell[data-craft], .cell[data-build], .cell[data-closed], .cell[data-path]"), s = this.state;
+    const c = (e.target as HTMLElement).closest<HTMLElement>(".cell[data-item], .cell[data-craft], .bcard[data-build], .bcard[data-closed], .bcard[data-path]"), s = this.state;
     this.card.hidden = !c || !s;
     if (!c || !s) return;
     const d = c.dataset, id = d.craft ?? d.build ?? d.closed ?? d.path ?? d.item!;
@@ -283,6 +288,10 @@ export class BagWindow {
     if (!b || !s) return;
     const d = b.dataset;
     if (d.close) this.close();
+    else if (d.later) {
+      this.later = !this.later;
+      this.render(s);
+    }
     else if (this.depotId !== null && d.crew) this.on.set(this.depotId, { crew: Number(d.crew) });
     else if (this.depotId !== null && d.filter !== undefined) this.on.set(this.depotId, { only: d.filter ? [d.filter] : null });
     else if (this.depotId !== null && d.set) {

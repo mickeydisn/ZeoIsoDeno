@@ -151,7 +151,7 @@ const groups: Record<string, () => Promise<void>> = {
     await click(".dk-close");
     await page.keyboard.press("KeyE");
     await wait(900);
-    for (const cell of await page.$$(".jeu-bag .cell[data-build]")) {
+    for (const cell of await page.$$(".jeu-bag [data-build]")) {
       await cell.hover();
       await wait(150);
       if ((await text(".jeu-bag .info-box")).includes("par minute")) break;
