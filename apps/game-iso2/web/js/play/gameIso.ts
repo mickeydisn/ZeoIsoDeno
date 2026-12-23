@@ -1,0 +1,102 @@
+/// <reference lib="dom" />
+/**
+ * The game in the iso page: the play controller shared with the 3D (libs/web/gameUi/play/), with the iso world, the
+ * screen of the page under the iso interface (js/ui/), and what this page adds: the buttons of the tool in hand.
+ */
+import { facing, rowPlaces, snap } from "../../../../../libs/engine/game/townLaying.ts";
+import { STREET_UNLOCK, widen } from "../../../../../libs/engine/game/streetWidth.ts";
+import type { PathKind } from "../../../../../libs/engine/game/types.ts";
+import type { KeyedStore } from "../../../../../libs/web/gameUi/packedStore.ts";
+import { PlayController } from "../../../../../libs/web/gameUi/play/controller.ts";
+import { listenPlay } from "../../../../../libs/web/gameUi/play/input.ts";
+import { readRules, readSounds } from "../../../../../libs/web/gameUi/play/loadPlay.ts";
+import { PageScreen } from "../../../../../libs/web/gameUi/play/pageScreen.ts";
+import { RouteTool } from "../../../../../libs/web/gameUi/play/routeTool.ts";
+import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
+import { IsoHud } from "../ui/isoHud.ts";
+import type { HandButton, ShellHost } from "../ui/types.ts";
+import { IsoWindows } from "../ui/windows/isoWindows.ts";
+import type { SceneIso } from "./sceneIso.ts";
+
+export interface GameIsoParts {
+  scene: SceneIso;
+  client: SceneClient;
+  host: HTMLElement;
+  canvas: HTMLElement;
+  store: KeyedStore;
+  worldId: () => string;
+}
+
+/** The streets of several tiles come with a later age: one tile until the iso page has their buttons. */
+const ONE_TILE = { width: 1, grow: { on: true, set: () => {} }, show: () => {} };
+
+export class GameIso extends PlayController {
+  readonly client: SceneClient;
+  private trail: RouteTool;
+  isoHud: IsoHud | null = null;
+
+  constructor({ scene, client, host, canvas, store, worldId }: GameIsoParts) {
+    let hud: IsoHud | null = null;
+    const screen = new PageScreen(host, store, (host, rules, words, on, defs) => {
+      hud = new IsoHud(host, rules, words, on);
+      const windows = new IsoWindows(defs, hud.frames);
+      hud.useWindows(windows);
+      return { hud, windows, day: hud.day };
+    });
+    const route = new RouteTool(scene, { unlock: STREET_UNLOCK, widen, picker: ONE_TILE });
+    super({
+      scene,
+      screen,
+      store,
+      worldId,
+      rules: () => readRules(),
+      route,
+      laying: { facing, snap, rowPlaces },
+      // the sound files are those of the 3D game, asked of the server
+      sounds: () => readSounds("/game-3d", () => new Worker(new URL("./soundWorker.ts", import.meta.url), { type: "module" })),
+      bodies: [{ id: "Astronaute", name: "Astronaute" }],
+    });
+    this.client = client;
+    this.trail = route;
+    listenPlay(canvas, this);
+    this.ready.then(() => {
+      this.isoHud = hud;
+      if (hud) hud.shell = this.shell();
+    });
+  }
+
+  /** What the interface can ask besides the handlers of the hud. */
+  private shell(): ShellHost {
+    const { camera } = this.client;
+    return {
+      hand: () => this.handButtons(),
+      pathKind: () => this.hand.tool?.kind === "path" ? this.trail.kindInHand : null,
+      pickPath: (kind) => this.pickPath(kind),
+      look: (x, y) => this.scene.camera.lookAt({ x: x + 0.5, y: y + 0.5 }, 600),
+      zoom: (step) => camera.zoomBy(step > 0 ? 1.25 : 0.8),
+      menu: () => window.dispatchEvent(new KeyboardEvent("keydown", { code: "Escape", key: "Escape", bubbles: true })),
+      create: () => void (location.href = "./create.html"),
+    };
+  }
+
+  private pickPath(kind: PathKind): void {
+    if (this.hand.tool?.kind !== "path") this.hand.pickPath();
+    this.trail.pickKind(kind);
+  }
+
+  private handButtons(): HandButton[] {
+    const { hand } = this;
+    if (!hand.tool) return [];
+    return [
+      ...(hand.tool.kind === "build" ? [{ id: "rotate", icon: "rotate" as const, label: "Tourner", key: "R", press: () => hand.rotate(false) }] : []),
+      { id: "undo", icon: "undo", label: "Annuler", key: "Ctrl Z", press: () => hand.undo(false) },
+      { id: "drop", icon: "close", label: "Ranger", press: () => hand.set(null) },
+    ];
+  }
+
+  /** Each frame, after the controller: the work of the hands is seen on the body. */
+  hands(): void {
+    const id = this.gather.working, site = id === null ? null : this.session?.state.placed.find((p) => p.id === id);
+    if (site) (this.scene as SceneIso).act("build", 0.25, { x: site.x + 0.5, y: site.y + 0.5 });
+  }
+}

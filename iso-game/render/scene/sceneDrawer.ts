@@ -73,6 +73,13 @@ export class SceneDrawer {
     this.list.apply(change, now);
     this.dirty = true;
   }
+  /** Another land: its squares are asked again, from the new one. */
+  newLand(): void {
+    this.land.reset();
+    this.ground.reset();
+    this.sprites.shapeChanged();
+    this.dirty = true;
+  }
   changeLand(change: LandChange): void {
     this.land.apply(change);
   }

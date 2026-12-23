@@ -1,5 +1,5 @@
 /**
- * Light server for the browser trial of the 2D page: the game, its configs and the city editor.
+ * Light server for the browser trial of the 2D page: the game (its rules, plants and sounds), its configs and the city editor.
  * deno run -A --no-lock --config "<worktree>/deno.json" serveur.ts "<worktree>" <port>
  * The game saves in <worktree>/data as it is played: after a trial, `git checkout data` there.
  */
@@ -18,6 +18,11 @@ const userRouter = createUserRouter(serverDataBase, "trial-user");
 const { buildingConfigRouter } = await mod("apps/building-config/serve.ts");
 const { toolsCityRouter } = await mod("apps/generator-city/serve.ts");
 const { mapGeneratorRouter } = await mod("apps/generator-map/serve.ts");
+const { voxelEnvRouter } = await mod("apps/asset-voxel-env/serve.ts");
+const { game3dRouter } = await mod("apps/game-3d/serve.ts"); // its sounds, shared by the iso game
+const { addGameRulesRoutes } = await mod("apps/game-rules/configFiles.ts");
+const rules = new Router();
+addGameRulesRoutes(rules);
 
 const pages = new Router();
 pages.get("/favicon.ico", (ctx: any) => {
@@ -37,7 +42,7 @@ app.use(async (ctx: any, next: any) => {
   ctx.response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
   await next();
 });
-for (const r of [configStoreRouter(), assetConfigRouter, mapRouter, userRouter, pages, gameIso2Router, buildingConfigRouter, toolsCityRouter, mapGeneratorRouter]) {
+for (const r of [configStoreRouter(), assetConfigRouter, mapRouter, userRouter, pages, gameIso2Router, buildingConfigRouter, toolsCityRouter, mapGeneratorRouter, voxelEnvRouter, rules, game3dRouter]) {
   app.use(r.routes());
 }
 app.addEventListener("listen", () => console.log(`PRET http://localhost:${port}/game-iso2/`));

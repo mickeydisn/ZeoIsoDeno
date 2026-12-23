@@ -77,6 +77,12 @@ export class SceneLand {
     return null;
   }
 
+  /** Another land: nothing of this one is kept, its changes neither. */
+  reset(): void {
+    for (const kept of [this.made, this.seen, this.asked, this.hidden, this.paint, this.raised]) kept.clear();
+    this.last = null;
+  }
+
   receive(s: LandSquare): void {
     if (this.terraced) for (const t of s.things) t.key = plantLabel(t.key, s.kinds[index(Math.round(t.x), Math.round(t.y))], hashName(`${t.x},${t.y}`));
     this.made.set(tileKey(s.cx, s.cy), s);

@@ -9,6 +9,7 @@ import { ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
 import type { MsgOf, SceneToPage, SceneToWorker } from "@iso-game/protocol/sceneMessages.ts";
 import { SceneDrawer } from "@iso-game/render/scene/sceneDrawer.ts";
 import { SceneSheets } from "@iso-game/render/scene/sheets.ts";
+import { askGameLand, type GameLandAsk } from "./gameLandRole.ts";
 import { askLandFrom, isLandRole, landRole } from "./landRole.ts";
 
 type WorkerScope = typeof globalThis & { postMessage(message: unknown): void };
@@ -25,6 +26,7 @@ class SceneWorker {
   private on = true;
   private wantStats = false;
   private asked = false;
+  private gameLand: GameLandAsk | null = null;
   private second = { start: 0, pictures: 0, last: 0, worst: 0 };
 
   receive(m: MsgOf<SceneToWorker>): void {
@@ -35,7 +37,8 @@ class SceneWorker {
 
   private async start(m: SceneToWorker["start"]): Promise<void> {
     const origin = self.location.origin, world = new URLSearchParams(self.location.search).get("world") ?? "";
-    const land = askLandFrom(m.map, (square) => this.drawer?.land.receive(square), failed);
+    if (m.game) (this.gameLand = askGameLand((square) => this.drawer?.land.receive(square), failed)).make(m.game);
+    const land = this.gameLand?.square ?? askLandFrom(m.map, (square) => this.drawer?.land.receive(square), failed);
     const reply = await fetch(`${origin}${ASSET_CONFIG_URL}`);
     if (!reply.ok) throw new Error(`${ASSET_CONFIG_URL}: status ${reply.status}`);
     const configs = await reply.json() as TypeAssetGroupConfig[];
@@ -62,6 +65,9 @@ class SceneWorker {
         return drawer.change(m, performance.now());
       case "land":
         return drawer.changeLand(m);
+      case "newLand":
+        this.gameLand?.make(m.game);
+        return drawer.newLand();
       case "preload":
         return this.sheets?.preload(m.labels);
       case "stats":

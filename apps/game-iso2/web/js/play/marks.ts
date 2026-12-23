@@ -10,14 +10,23 @@ const pairs = (cells: Point[]): [number, number][] => cells.map((c) => [c.x, c.y
 const tiles = (id: string, cells: Point[], color: string, edge = false): SceneThing[] =>
   cells.length ? [{ kind: "mark", id, shape: "tiles", tiles: pairs(cells), color, edge }] : [];
 
-/** The 4 sides of the buildings, one per quarter turn. */
-const TURNS: SceneDir[] = ["SW", "SE", "NE", "NW"];
+/**
+ * Where the front of a building looks after `r` quarter turns: the first column of its sheet (NE) is the model as made,
+ * and a footprint that is not square only makes half turns (placeable.ts).
+ */
+const TURNS: SceneDir[] = ["NE", "NW", "SW", "SE"];
+export const turnDir = (r: number, w: number, h: number): SceneDir => TURNS[(((r % 4) + 4) % 4) & (w === h ? 3 : 2)];
+
+/** The box of a group of tiles. */
+export function boxOf(cells: Point[]): { x: number; y: number; w: number; h: number } {
+  const xs = cells.map((c) => c.x), ys = cells.map((c) => c.y), x = Math.min(...xs), y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1 };
+}
 
 export function ghostThings(label: string, cells: Point[], r: number, ok: boolean): SceneThing[] {
   if (!cells.length) return [];
-  const xs = cells.map((c) => c.x), ys = cells.map((c) => c.y);
-  const x = Math.min(...xs), y = Math.min(...ys);
-  return [{ kind: "mark", id: "ghost", shape: "ghost", label, x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1, dir: TURNS[((r % 4) + 4) % 4], ok }];
+  const { x, y, w, h } = boxOf(cells);
+  return [{ kind: "mark", id: "ghost", shape: "ghost", label, x, y, w, h, dir: turnDir(r, w, h), ok }];
 }
 
 export function zoneThings(zone: ZoneShown | null): SceneThing[] {

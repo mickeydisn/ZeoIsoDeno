@@ -57,6 +57,12 @@ export class GroundPictures {
 
   constructor(private land: SceneLand, private paintLabel: PaintLabel, private cartoon = false) {}
 
+  /** Another land: every picture goes, what the page laid on the ground stays. */
+  reset(): void {
+    this.pictures.clear();
+    this.bytes = 0;
+  }
+
   // ---------- what lies on the ground ----------
 
   put(g: SceneGround): void {

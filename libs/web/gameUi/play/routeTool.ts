@@ -40,6 +40,14 @@ export class RouteTool implements RouteHand {
     this.kind = kindOf(tile);
   }
 
+  /** The kind in hand, and the one a page's own buttons choose. */
+  get kindInHand(): PathKind {
+    return this.kind;
+  }
+  pickKind(kind: PathKind): void {
+    this.kind = kind;
+  }
+
   /** The path key pressed again with the path in hand: the next kind open at this age. */
   nextKind(rules: Rules, age: number, unlocks: readonly string[] = []): void {
     const open = openKinds(rules, age, unlocks);

@@ -21,6 +21,18 @@ const KINDS: Record<string, number> = {
   "Alpine Tundra": SNOW,
   Ocean: WATER,
   River: WATER,
+  // the names of the map of the game (iso-config/generator-map/bois-vallee)
+  Glacier: SNOW,
+  "Toundra glacée": SNOW,
+  "Taïga enneigée": SNOW,
+  Savane: DIRT,
+  "Désert de sable": SAND,
+  Plage: SAND,
+  "Terres volcaniques": STONE,
+  "Pied de montagne": STONE,
+  // out of the water: a ford one walks through
+  Rivière: SAND,
+  Océan: SAND,
 };
 /** The forests, meadows and steppes, and any biome made later: grass. */
 export const landKind = (biome: string, water: boolean): number => water ? WATER : KINDS[biome] ?? GRASS;

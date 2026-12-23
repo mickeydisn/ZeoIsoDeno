@@ -60,9 +60,9 @@ Deno.test("web app imports the engine only from iso-game/protocol/", async () =>
   const protocol = join(GAME, "protocol");
   const bad: string[] = [];
   for (const web of PAGES) {
-    const entry = join(web, "gameWorker.ts");
+    const entries = ["gameWorker.ts", "sceneWorker.ts"].map((f) => join(web, f)); // the two workers a page starts
     for await (const file of tsFiles(web)) {
-      if (file === entry) continue;
+      if (entries.includes(file)) continue;
       for (const spec of await imports(file)) {
         // "/" on Linux, "\\" on Windows
         const t = spec.startsWith("@iso-game/") ? join(GAME, spec.slice(10)) : target(file, spec);

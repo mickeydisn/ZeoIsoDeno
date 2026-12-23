@@ -16,11 +16,11 @@ import { buildIconUrl } from "../buildIcons.ts";
 import { showChoice } from "../choiceCard.ts";
 import { DayStrip } from "../day/dayStrip.ts";
 import { dayInfo } from "../day/dayText.ts";
-import { Windows } from "../dock/windows.ts";
+import { type WindowDef, Windows } from "../dock/windows.ts";
 import { flyToBag } from "../flyReward.ts";
 import { freePanel } from "../freePanel.ts";
 import { HelpCard } from "../help/helpCards.ts";
-import { Hud } from "../hud.ts";
+import { Hud, type HudHandlers, type Say } from "../hud.ts";
 import { iconUrl } from "../icons.ts";
 import { keyText } from "../keyTexts.ts";
 import { EndScreen } from "../launch/endScreen.ts";
@@ -43,11 +43,22 @@ import type { PlayScreen, ScreenAsks, ScreenFrame, Spot } from "./screen.ts";
 /** The pictures of what was picked fly at most this often (ms). */
 const FLY_EVERY = 450;
 
+type Face<T> = Pick<T, keyof T>;
+/** The hud of a page that has its own look, with the windows and the strip of the day it places itself. */
+export interface ScreenLook {
+  hud: Face<Hud>;
+  windows: Face<Windows>;
+  day: Face<DayStrip>;
+}
+export type MakeLook = (host: HTMLElement, rules: Rules, words: Say, on: HudHandlers, windows: WindowDef[]) => ScreenLook;
+
+const WINDOWS = [plansWindow, mapWindow, bookWindow, launchWindow, travelWindow, trainsWindow, cityWindow];
+
 export class PageScreen implements PlayScreen {
-  hud!: Hud;
+  hud!: Face<Hud>;
   tutorial: TutorialView | null = null;
-  readonly day = new DayStrip();
-  readonly windows = new Windows([plansWindow, mapWindow, bookWindow, launchWindow, travelWindow, trainsWindow, cityWindow]);
+  day: Face<DayStrip> = new DayStrip();
+  windows: Face<Windows> = new Windows(WINDOWS);
   private rules: Rules | null = null;
   private asks!: ScreenAsks;
   private panel: ReturnType<typeof freePanel> | null = null;
@@ -60,8 +71,8 @@ export class PageScreen implements PlayScreen {
   private playing = false;
   private flewAt = 0;
 
-  /** `host`: the element that holds the world. `store`: where the tutorial keeps how far it went. */
-  constructor(private host: HTMLElement, private store: Store) {}
+  /** `host`: the element that holds the world. `store`: where the tutorial keeps how far it went. `look`: another hud than the one of the 3D page. */
+  constructor(private host: HTMLElement, private store: Store, private look?: MakeLook) {}
 
   build(rules: Rules, asks: ScreenAsks): void {
     this.asks = asks;
@@ -72,11 +83,13 @@ export class PageScreen implements PlayScreen {
       const s = asks.session();
       if (s) this.hud.render(s.state);
     });
-    this.hud = new Hud(this.host, rules, words, asks.hud);
+    const own = this.look?.(this.host, rules, words, asks.hud, WINDOWS);
+    if (own) ({ hud: this.hud, windows: this.windows, day: this.day } = own);
+    else this.hud = new Hud(this.host, rules, words, asks.hud);
     this.tutorial = new TutorialView(rules, words, this.store, { go: (t) => asks.goToThing(t), visit: (n) => asks.visited(n) });
     this.trips = new OutingView(() => asks.goToOuting());
     this.advice = new AdviceCard((s) => asks.plan(s));
-    this.hud.root.append(this.trips.root, this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.cards.root);
+    this.hud.root.append(this.trips.root, this.tutorial.root, this.tutorial.arrow, ...(own ? [] : [this.day.root]), this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.cards.root);
     this.rules = rules;
     window.addEventListener("keydown", (e) => {
       if (!this.playing || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;

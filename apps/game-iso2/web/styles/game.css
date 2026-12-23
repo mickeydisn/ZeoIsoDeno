@@ -1,0 +1,6 @@
+/* The page of the game: the picture of the world fills the window, the interface lies over it. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #22303a; }
+#game { position: fixed; inset: 0; }
+#world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.sky-button { position: fixed; right: 12px; bottom: 12px; z-index: 1001; color: #fff; font: 700 15px "Segoe UI Variable Display", "Segoe UI", sans-serif; box-shadow: 0 3px 0 #232325; }
+.scene-error { position: fixed; inset: auto 0 40% 0; z-index: 3000; text-align: center; color: #fff; font: 600 18px "Segoe UI", sans-serif; }

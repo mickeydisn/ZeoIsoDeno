@@ -7,7 +7,18 @@
  */
 import type { IsoView } from "@iso-engine/iso/view.ts";
 import type { CellOutline } from "@iso-engine/iso/pick.ts";
+import type { CityConf } from "@iso-engine/generator/city/conf.ts";
+import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
+import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import type { LandChange, SceneChange, SceneDir } from "./scene.ts";
+
+/** The land of a game (`GameLand`), made by the worker from the same words as the page: nothing saved is read. */
+export interface GameLandWanted {
+  conf: MapConf;
+  files: PlantFiles;
+  /** The city config whose camp is laid at the centre. */
+  town: CityConf | null;
+}
 
 /** Page to worker: message name -> payload. The worker plays them in order. */
 export interface SceneToWorker {
@@ -20,7 +31,11 @@ export interface SceneToWorker {
     cartoon?: boolean;
     /** Sheet groups (Asset Manager) the game may draw; absent: all. A sheet is loaded when it is first drawn. */
     groups?: string[];
+    /** The land of a game, instead of a saved world or a map config. */
+    game?: GameLandWanted;
   };
+  /** Another land in place of the one drawn (only after a `start` with `game`): the changes of the old one go. */
+  newLand: { game: GameLandWanted };
   /** The window: size in css px and device pixels per css px. */
   size: { w: number; h: number; ratio: number };
   /** What the camera shows. The page owns the camera (`SceneCamera`) and sends it when it moved. */

@@ -31,6 +31,9 @@ export function treePicture(label: string, seed: number, season: Season = "summe
   return treeLabel(species, seed, season);
 }
 
+/** The picture of the plant of tile (x, y): neighbours differ, the same tile never changes. The page and the worker of a game both ask it. */
+export const plantPicture = (label: string, x: number, y: number): string => treePicture(label, Math.abs(Math.imul(x, 7) + Math.imul(y, 13) + (x * y >> 2)));
+
 const BARK = 0x9a5a36, PALE = 0xf1ece0, SNOW = 0xf2f7fb, SNOW_SHADE = 0xd3e0ee;
 const CROWN: Record<"oak" | "birch" | "fruit", Record<"summer" | "autumn", number[]>> = {
   oak: { summer: [0x4f9a36, 0x5cab3c, 0x458a33], autumn: [0xd9822b, 0xc55a27, 0xe0a030] },

@@ -11,6 +11,7 @@ import { serverSync } from "@iso-game/map/persistence/map/serverSync.ts";
 import { isWaterTile } from "@iso-engine/world/view.ts";
 import { landKind } from "@iso-game/render/scene/landKinds.ts";
 import { LAND_SIDE, type LandSquare } from "@iso-game/render/scene/land.ts";
+import { gameLandRole } from "./gameLandRole.ts";
 
 type RawItem = { key?: string | string[]; off?: { x: number; y: number }; lvl?: number };
 type Answer = { square: LandSquare } | { failed: string };
@@ -42,6 +43,7 @@ export const isLandRole = (): boolean => params().get("role") === "land";
 
 /** Runs in the second worker: answers each [cx, cy], in order. */
 export function landRole(): void {
+  if (params().has("game")) return gameLandRole();
   const scope = self as unknown as { postMessage(m: Answer, transfer?: Transferable[]): void };
   const world = params().get("world") ?? "", source = new GeneratorSource(), todo: [number, number][] = [];
   const map = new MapStore(source, {
