@@ -16,6 +16,8 @@ export interface Plant extends Point {
   label: string;
   /** What it gives, for the robot's own searches. */
   item?: string;
+  /** The second thing it gives (the resin of a pine). */
+  also?: string;
 }
 
 export interface RobotWorld {
@@ -44,14 +46,15 @@ export function realWorld(rules: Rules, half = HALF, name = "bois-vallee", code 
   const kinds = conf.items.items.map((i) => {
     const label = i.key.split("#")[0].replace(/_(NE|NW|SE|SW)$/, "");
     const sheet = /^vox_(tree|cactus|log|stump)/.test(label) ? "VoxTree" : /^vox_(rock|stone|ore)/.test(label) ? "VoxRock" : "VoxFlower";
-    return { sheet, label, item: harvestRuleFor(rules, sheet, label)?.gives?.id };
+    const rule = harvestRuleFor(rules, sheet, label);
+    return { sheet, label, item: rule?.gives?.id, also: rule?.also?.id };
   });
   const plants = new Map<number, Plant>(), byItem = new Map<string, Plant[]>(), ores = new Map<number, number>();
   land.item.forEach((i, k) => {
     if (i < 0) return;
     const p = { x: k % size - half, y: Math.floor(k / size) - half, ...kinds[i] };
     plants.set(k, p);
-    if (p.item) (byItem.get(p.item) ?? byItem.set(p.item, []).get(p.item)!).push(p);
+    for (const id of [p.item, p.also]) if (id) (byItem.get(id) ?? byItem.set(id, []).get(id)!).push(p);
   });
   const water = (x: number, y: number) => {
     const k = at(x, y);
@@ -93,7 +96,7 @@ export function realWorld(rules: Rules, half = HALF, name = "bois-vallee", code 
       water: (tiles) => tiles.filter((t) => water(t.x, t.y)),
     },
     around,
-    density: (item, x, y, r) => around(x, y, r).filter((p) => p.item === item).length,
+    density: (item, x, y, r) => around(x, y, r).filter((p) => p.item === item || p.also === item).length,
     water,
     of: (item) => byItem.get(item) ?? [],
   };

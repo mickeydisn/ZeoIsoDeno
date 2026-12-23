@@ -5,6 +5,7 @@
  */
 import type { MapConf } from "./types.ts";
 import { NO_CLIMATE } from "./climate.ts";
+import { stocked } from "./stocked.ts";
 import { traitsOf } from "./traits.ts";
 
 export type LandType = "V" | "B" | "I" | "M";
@@ -21,9 +22,10 @@ export const LAND_TYPES: { id: LandType; name: string }[] = [
 const LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 /**
  * The length of a code says which generator drew its land, so a code already given keeps its map: 5 letters the
- * first one, 6 the natural one (nature.ts), 7 the rich one (climate.ts, traits.ts), the only one new codes are drawn with.
+ * first one, 6 the natural one (nature.ts), 7 the rich one (climate.ts, traits.ts), 8 the rich one with stone, fibre
+ * and mountain pines at hand (stocked.ts), the only one new codes are drawn with.
  */
-const FIRST = 5, NATURAL = 6, LENGTH = 7;
+const FIRST = 5, NATURAL = 6, RICH = 7, LENGTH = 8;
 const CODE = new RegExp(`^[VBIM]-[${LETTERS}]{${FIRST},${LENGTH}}$`);
 
 /** The climate of the new lands, on a map that has none. */
@@ -62,7 +64,7 @@ export const typeOf = (code: string): LandType | null => (CODE.test(code) ? code
 export const natural = (code: string): boolean => CODE.test(code) && code.length >= NATURAL + 2;
 
 /** Whether the rich generator draws this code: patches of biomes and two traits. */
-export const rich = (code: string): boolean => CODE.test(code) && code.length === LENGTH + 2;
+export const rich = (code: string): boolean => CODE.test(code) && code.length >= RICH + 2;
 
 /** The map of this code, made from the map read (which is not changed). */
 export function landConf(base: MapConf, code: string): MapConf {
@@ -118,5 +120,6 @@ export function landConf(base: MapConf, code: string): MapConf {
     conf.relief.peak = { ...conf.relief.peak, riverFord: 0.1 };
     conf.biomes = { ...conf.biomes, climate };
   }
+  if (code.length === LENGTH + 2) conf.items = stocked(conf);
   return conf;
 }

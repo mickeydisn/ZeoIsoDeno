@@ -158,6 +158,11 @@ export function chain(rules: Rules): ChainResult {
       note: h.tool ? `avec ${nameOf(rules, h.tool.item)} : ${r1(handRate(h.gives, h.hits, g, h.tool.speed))} par minute` : undefined,
     });
   }
+  // sources : ce que la plante donne en plus quand elle tombe
+  for (const h of rules.harvest) {
+    if (!h.gives || !h.also) continue;
+    get(h.also.id)?.sources.push({ kind: "hand", label: `${h.sheet}${h.label ? ` · ${h.label}` : ""} (en plus)`, perMin: r1(handRate(h.also, h.hits, g)) });
+  }
   // les pièces de la capsule : trouvées sur la carte, et réparées elles vont à la fusée
   for (const p of rules.parts ?? []) {
     get(p.item)?.sources.push({ kind: "hand", label: `${p.name} (à trouver)`, perMin: 0 });

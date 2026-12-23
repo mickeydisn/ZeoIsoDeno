@@ -276,9 +276,14 @@
     {
       "sheet": "VoxTree",
       "label": "vox_tree_pine*",
-      "gives": { "id": "resin", "n": 3 },
+      "gives": { "id": "wood", "n": 3 },
+      "also": { "id": "resin", "n": 3, "regrow": 120 },
       "hits": 3,
-      "regrow": 120
+      "regrow": 240,
+      "wild": null,
+      "bonus": { "id": "seed_tree", "n": 1, "needs": "graines", "most": 20 },
+      "find": { "id": "root", "n": 2, "every": 8 },
+      "tool": { "item": "axe", "speed": 2 }
     },
     {
       "sheet": "VoxFlower",

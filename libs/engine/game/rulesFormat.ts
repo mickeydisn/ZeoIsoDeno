@@ -46,6 +46,7 @@ export function formatRules(rules: Rules): string {
       sheet: h.sheet,
       label: h.label,
       gives: h.gives,
+      also: h.also,
       hits: h.hits,
       regrow: h.regrow,
       wild: h.wild,

@@ -70,7 +70,7 @@ export interface Options {
   /** Nobody is sent to the villages (to measure what sending changes). */
   alone?: boolean;
   /** Before each decision of the robot: something more it does (boredom.ts plays the outings here). */
-  onStep?: (p: Player) => void;
+  onStep?: (p: Player, brain: Brain) => void;
 }
 
 export const checkpointOf = (p: Player): Checkpoint => ({ save: serialize(p.s), pos: p.pos });
@@ -91,7 +91,7 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
     const age = p.s.age, start = p.s.ageAt?.[age] ?? p.s.time, waited = new Map<string, number>(), crew = { work: 0, walk: 0, idle: 0, stopped: 0 };
     let mark = "", since = p.s.time, all = 0;
     while (p.s.age === age && !p.launched && !result) {
-      o.onStep?.(p);
+      o.onStep?.(p, brain);
       idlePeople(p, o.alone);
       if (o.stop?.()) {
         result = "paused";

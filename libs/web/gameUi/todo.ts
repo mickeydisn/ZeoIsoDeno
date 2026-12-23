@@ -11,7 +11,7 @@ import { waitingStage } from "@iso-engine/game/building.ts";
 import { difficultyOf } from "@iso-engine/game/difficulty.ts";
 import { lessonColour } from "@iso-engine/game/research.ts";
 import { stockOf } from "@iso-engine/game/roads.ts";
-import { buildOf, nameOf, unlockOf } from "@iso-engine/game/rules.ts";
+import { buildOf, givesItem, nameOf, unlockOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, Condition, GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import { depotsFull } from "./alerts.ts";
 import { guide, type Guide } from "./tutorial.ts";
@@ -46,7 +46,7 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
   const have = stockOf(s, rules, item);
   if (have >= n) return null;
   const name = nameOf(rules, item), count = { have, need: n, icon: item, marks: [] as string[] };
-  const byHand = rules.harvest.some((h) => h.gives?.id === item);
+  const byHand = rules.harvest.some((h) => givesItem(h, item));
   // those that make it first, then those that leave it as a by-product
   const makers = rules.builds.filter((b) => (b.extractor?.item === item || b.workshop?.out.some((o) => o.id === item)) && (!b.planet || b.planet === s.planet))
     .sort((a, b) => Number(!!a.workshop && a.workshop.out[0]?.id !== item) - Number(!!b.workshop && b.workshop.out[0]?.id !== item));

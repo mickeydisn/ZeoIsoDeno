@@ -83,6 +83,12 @@ export interface HarvestRule {
   label?: string;
   /** What the whole plant gives, over all its gestures. null: nothing to take here (cactus). */
   gives: Stack | null;
+  /**
+   * A second thing the same plant holds (the resin of a pine): the hand gets it too when the plant falls. A post of
+   * this item takes it instead of `gives`, `n` pieces a plant, and with `regrow` the plant is back after that for
+   * such a post, a wild one too (a tap does not fell the tree).
+   */
+  also?: { id: string; n: number; regrow?: number };
   /** Gestures needed with the bare hand. */
   hits: number;
   /** Seconds before the plant is back. null: it never comes back. */

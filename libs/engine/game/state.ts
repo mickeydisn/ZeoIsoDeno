@@ -404,6 +404,15 @@ function takePlant(c: Ctx, a: { x: number; y: number }, rule: HarvestRule, total
       s.inventory = g.inv;
       if (g.left < more.n) c.events.push({ type: "gain", item: more.id, n: more.n - g.left });
     }
+    const also = rule.also; // the second thing of the plant comes down with it (the resin of a pine)
+    if (also) {
+      const g = add(s.inventory, rules.items, also.id, also.n);
+      s.inventory = g.inv;
+      if (g.left < also.n) {
+        made(c, also.id, also.n - g.left);
+        c.events.push({ type: "gain", item: also.id, n: also.n - g.left });
+      }
+    }
     // now and then a plant hides something more (the same plant of the same world always does)
     const find = rule.find;
     if (find && (((s.seed ?? 1) ^ Math.imul(a.x, 73856093) ^ Math.imul(a.y, 19349663)) >>> 0) % find.every === 0) {

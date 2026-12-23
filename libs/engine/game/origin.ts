@@ -17,7 +17,7 @@ const makersOf = (rules: Rules): Maker[] => [
 /** What the camp itself gives: its plants and veins, its posts, the parts found. */
 function local(rules: Rules): string[] {
   return [
-    ...rules.harvest.flatMap((h) => h.gives ? [h.gives.id] : []),
+    ...rules.harvest.flatMap((h) => h.gives ? [h.gives.id, ...(h.also ? [h.also.id] : [])] : []),
     ...rules.builds.flatMap((b) => b.extractor ? [b.extractor.item] : []),
     ...(rules.parts ?? []).map((p) => p.item),
     ...(rules.biomes ?? []).filter((b) => b.home).flatMap((b) => b.gives.map((g) => g.id)),

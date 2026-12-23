@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** Where the thing the tutorial speaks of is: the place in the world, then on the screen. */
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
-import { harvestRuleFor, postRule } from "@iso-engine/game/rules.ts";
+import { givesItem, harvestRuleFor, postRule } from "@iso-engine/game/rules.ts";
 import { supplyAround } from "@iso-engine/game/supply.ts";
 import { reduce } from "@iso-engine/game/state.ts";
 import type { GameState, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
@@ -61,7 +61,7 @@ export class GuideSpot {
     let t = this.nearestSource(item, s, rules, view);
     if (!t && s.player) {
       // farther than the chunks looked at: the map itself
-      const me = s.player, far = (view?.near?.(me.x, me.y, 250) ?? []).filter((p) => harvestRuleFor(rules, p.sheet, p.label)?.gives?.id === item && !(tileKey(p.x, p.y) in s.harvested));
+      const me = s.player, far = (view?.near?.(me.x, me.y, 250) ?? []).filter((p) => givesItem(harvestRuleFor(rules, p.sheet, p.label), item) && !(tileKey(p.x, p.y) in s.harvested));
       far.sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y));
       t = far[0] ?? null;
       if (t && !this.scene.land.plantAt(t.x, t.y)) return { x: t.x + 0.5 + this.scene.shift, y: t.y + 0.5 + this.scene.shift };
@@ -109,7 +109,7 @@ export class GuideSpot {
           const x = cx + dx, y = cy + dy, d = Math.hypot(x + 0.5 - me.x, y + 0.5 - me.y);
           if (d >= bestD || tileKey(x, y) in s.harvested) continue;
           const p = this.scene.land.plantAt(x, y);
-          if (!p || harvestRuleFor(rules, p.sheet, p.label)?.gives?.id !== item) continue;
+          if (!p || !givesItem(harvestRuleFor(rules, p.sheet, p.label), item)) continue;
           // a building right beside would hide it: the click would open the building
           if (hidden(s, x, y)) continue;
           // never send the player into the river: what is across water is passed over
