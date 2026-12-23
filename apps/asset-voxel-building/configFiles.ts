@@ -5,6 +5,8 @@
  *   PUT    /asset-voxel-building/api/edits/:id  -> through the config store (domain asset-voxel-building)
  *   DELETE /asset-voxel-building/api/edits/:id  -> back to the recipe
  *   POST   /asset-voxel-building/api/export/:id -> { png (base64), config }: the 2D sheet of one building
+ *   GET /asset-voxel-building/api/games -> which game uses what (libs/server/asset/gameUse.ts)
+ *   GET /asset-voxel-building/api/iso-building/:id -> { config, sheets }: a building of Iso game (iso-config/v1) and the sheets it is made of
  *   plus image and export-config (libs/server/asset/isoExportRoutes.ts)
  *
  * The buildings themselves are code (the kits): the page reads them directly.
@@ -13,6 +15,7 @@ import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { addStoreRoutes } from "../../libs/server/config/http.ts";
 import { readBuildingEdits } from "../../libs/server/voxel/buildingEdits.ts";
+import { addGameUseRoute, readIsoBuilding } from "../../libs/server/asset/gameUse.ts";
 import { fail } from "../../libs/server/files.ts";
 import { addIsoExportRoutes } from "../../libs/server/asset/isoExportRoutes.ts";
 import { writeSingle } from "./exportFiles.ts";
@@ -45,6 +48,12 @@ export function addConfigRoutes(router: Router): void {
     ctx.response.body = await readState();
   });
   addIsoExportRoutes(router, VOXEL_BUILDING_API);
+  addGameUseRoute(router, VOXEL_BUILDING_API);
+  router.get(`${VOXEL_BUILDING_API}/iso-building/:id`, async (ctx) => {
+    const found = await readIsoBuilding((ctx as typeof ctx & { params: { id: string } }).params.id);
+    if (!found) return fail(ctx, 404, "Iso game has no such building");
+    ctx.response.body = found;
+  });
   router.post(`${VOXEL_BUILDING_API}/export/:id`, async (ctx) => {
     try {
       const { png, config } = await ctx.request.body.json();
