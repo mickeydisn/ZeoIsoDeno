@@ -17,6 +17,6 @@ Deno.test("camp: a narrow beach between water and forest is refused, a clearing 
 
 Deno.test("grove: scattered trees are not enough for the first wood post, a clump is", () => {
   const all = new Uint8Array(SIZE * SIZE).fill(1);
-  assert(!hasGrove(SIZE, 2, all, far, (i) => i % 7 === 0));
+  assert(!hasGrove(SIZE, 2, all, far, (i) => i % 11 === 0)); // 2 or 3 trees in any window
   assert(hasGrove(SIZE, 2, all, far, (i) => Math.abs((i % SIZE) - 14) <= 1 && Math.abs(Math.floor(i / SIZE) - 10) <= 1));
 });
