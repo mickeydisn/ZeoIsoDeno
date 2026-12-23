@@ -81,7 +81,7 @@
 /* the map: a square as high as the window, the trades beside it */
 .i2-dlg[data-dialog=map] .i2-dlg-body { container-type: size; }
 /* the layers in a column beside the map: the map takes the whole height */
-.dk-panel .mp-left { display: flex; gap: 10px; align-items: flex-start; flex: none; width: auto; }
+.dk-panel .mp-left { display: flex; gap: 10px; align-items: flex-start; flex: none; width: auto; align-self: flex-start; position: sticky; top: 0; }
 .dk-panel .mp-left .mp-tabs { display: grid; gap: 4px; flex: none; margin: 0; }
 .dk-panel .mp-left .mp-tabs button { padding: 0 12px; font-size: 13px; text-align: left; }
 .dk-panel .mp-left canvas.mp-canvas { width: max(170px, min(100cqh - 26px, 100cqw - 370px)) !important; max-height: none; border-radius: 12px; }
