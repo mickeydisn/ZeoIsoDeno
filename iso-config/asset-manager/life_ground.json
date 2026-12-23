@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_ground",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_ground.png",
   "imgType": "default",
   "imgWidth": 144,

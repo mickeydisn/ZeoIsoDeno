@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_beast_hen",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_beast_hen.png",
   "imgType": "anim",
   "imgWidth": 160,

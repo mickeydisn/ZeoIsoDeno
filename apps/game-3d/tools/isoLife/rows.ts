@@ -19,6 +19,7 @@ export async function writeRows(group: string, rows: Row[], size: Cell, pngDir: 
     version: 1,
     group,
     mgroup: "life",
+    lazy: true,
     src: `life/${group}.png`,
     imgType: "default",
     imgWidth: w,

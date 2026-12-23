@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_icons",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_icons.png",
   "imgType": "default",
   "imgWidth": 64,

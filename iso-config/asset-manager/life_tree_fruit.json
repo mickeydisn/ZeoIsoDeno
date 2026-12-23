@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_tree_fruit",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_tree_fruit.png",
   "imgType": "default",
   "imgWidth": 104,

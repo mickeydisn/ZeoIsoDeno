@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_veh_voilier",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_veh_voilier.png",
   "imgType": "anim",
   "imgWidth": 392,

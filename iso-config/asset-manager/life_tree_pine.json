@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_tree_pine",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_tree_pine.png",
   "imgType": "default",
   "imgWidth": 144,

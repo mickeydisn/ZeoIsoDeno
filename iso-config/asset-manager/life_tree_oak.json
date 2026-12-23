@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_tree_oak",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_tree_oak.png",
   "imgType": "default",
   "imgWidth": 216,

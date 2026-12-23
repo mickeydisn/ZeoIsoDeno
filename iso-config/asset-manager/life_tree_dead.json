@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_tree_dead",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_tree_dead.png",
   "imgType": "default",
   "imgWidth": 136,

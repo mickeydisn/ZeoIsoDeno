@@ -3687,7 +3687,7 @@
       "nextStep": "Écouter les sons un par un sur la page des sons.",
       "where": [
         "libs/web/gameUi/sound",
-        "apps/game-3d/web/soundScape.ts"
+        "libs/web/gameUi/play/soundScape.ts"
       ],
       "tasks": [
         {

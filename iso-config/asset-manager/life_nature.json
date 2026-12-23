@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_nature",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_nature.png",
   "imgType": "default",
   "imgWidth": 192,
