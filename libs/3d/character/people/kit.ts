@@ -36,7 +36,7 @@ export class Kit {
   private bake(sex: Sex, shape: Shape, stance: Stance): Baked {
     // the player keeps a dark line round him from far: he is small on the screen
     const bold = !!stance.hero;
-    const poser = new Poser(this.people, sex, shape, stance), joints = this.people.file.joints.length + 2;
+    const poser = new Poser(this.people, sex, shape, stance), joints = this.people.file.joints.length + 3;
     const names = Object.keys(CLIPS) as ClipName[], clips = {} as Baked["clips"];
     let rows = 0;
     for (const name of names) {

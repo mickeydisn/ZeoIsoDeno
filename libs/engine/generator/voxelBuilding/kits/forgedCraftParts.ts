@@ -46,6 +46,6 @@ export function vat(body: string, fill: string, x: number, y: number, z: number,
 
 /** A round dial lying flat: brass rim, pale face, marks. */
 export function dial(x: number, y: number, z: number, r: number, face = "wIns"): Primitive[] {
-  return [cyl("wIron", r * 1.08, 0.08, x, y, z, 20), cyl(face, r, 0.02, x, y, z + 0.08, 20), ...ring("wBrass", x, y, z + 0.11, r * 1.03, 0.05, 12),
+  return [cyl("wIron", r * 1.08, 0.08, x, y, z, 14), cyl(face, r, 0.02, x, y, z + 0.08, 14), ...ring("wBrass", x, y, z + 0.11, r * 1.03, 0.05, 10),
     ...Array.from({ length: 8 }, (_, i) => rod([x + Math.cos(i * Math.PI / 4) * r * 0.72, y + Math.sin(i * Math.PI / 4) * r * 0.72, z + 0.11], [x + Math.cos(i * Math.PI / 4) * r * 0.92, y + Math.sin(i * Math.PI / 4) * r * 0.92, z + 0.11], 0.025, 0.025, "wSoot", 4))];
 }

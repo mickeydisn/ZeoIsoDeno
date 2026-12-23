@@ -10,13 +10,19 @@ import { SMOKE_PART } from "./worksMoving.ts";
 import { moved } from "./worksParts.ts";
 import { rocket } from "./todaySpace.ts";
 
+/** A half round vault lying along y, flat on the ground. */
+function vault(role: string, x: number, y: number, r: number, len: number): Primitive {
+  const arch = Array.from({ length: 9 }, (_, i): [number, number, number, number] => [Math.cos((i / 8) * Math.PI), 0, Math.sin((i / 8) * Math.PI), r]);
+  return { shape: "hull", role, pos: [x, y, 0.08], planes: [...arch, [0, 0, -1, 0], [0, 1, 0, len / 2], [0, -1, 0, len / 2]] };
+}
+
 /** The airport: a runway across, a vaulted hangar, a plane waiting and the radar turning on its tower. */
 export function airfield(_rng: Rng, fill: number): Primitive[] {
   const [x, y, z] = RADAR;
   const out: Primitive[] = [...foot(4.92, 4.92, 351, 0.08), box("wSoot", 4.6, 1.25, 0.03, 0, 1.4, 0.09), ...[-1.9, -1.14, -0.38, 0.38, 1.14, 1.9].map((d) => box("wIns", 0.42, 0.09, 0.012, d, 1.4, 0.12))];
   for (const d of [-2.2, -1.1, 0, 1.1, 2.2]) out.push(...tagged(91, [box("wGlowHi", 0.09, 0.09, 0.05, d, 0.7, 0.09), box("wGlowHi", 0.09, 0.09, 0.05, d, 2.1, 0.09)]));
   // the hangar: a vault of sheet ribs, its mouth to the south
-  out.push(rod([-1.25, -2.2, 0.1], [-1.25, -0.85, 0.1], 0.95, 0.95, "wPlate", 16), ...[-2.15, -1.7, -1.25, -0.9].map((d) => rod([-1.25, d, 0.1], [-1.25, d + 0.08, 0.1], 0.99, 0.99, "wRed", 16)), box("wPit", 1.35, 0.03, 0.66, -1.25, -0.83, 0.09), ...glowWindow(-1.25, -0.8, 0.16, 0.9, 0.4, 3));
+  out.push(vault("wPlate", -1.25, -1.52, 0.95, 1.35), ...[-2.15, -1.7, -1.25, -0.9].map((d) => vault("wRed", -1.25, d, 0.99, 0.08)), box("wPit", 1.35, 0.03, 0.66, -1.25, -0.83, 0.09), ...glowWindow(-1.25, -0.8, 0.16, 0.9, 0.4, 3));
   // the control tower and its radar
   out.push(...block("wConc", 0.62, 0.62, z - 0.45, x, y, 0.08, "wConcHi"), cyl("wPane", 0.52, 0.3, x, y, z - 0.37, 8, 0.62), cyl("wRed", 0.66, 0.09, x, y, z - 0.07, 8));
   out.push(...tagged(TURN, [cyl("wIron", 0.07, 0.2, x, y, z, 8), rod([x, y - 0.05, z + 0.25], [x, y + 0.14, z + 0.34], 0.5, 0.42, "wPlateHi", 14), rod([x, y + 0.14, z + 0.34], [x, y + 0.36, z + 0.42], 0.03, 0.03, "wRed", 5)]));

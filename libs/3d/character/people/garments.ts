@@ -63,13 +63,13 @@ function shirt(f: Fitting, tint: number): Garb[] {
   const pelvis = f.rest("pelvis"), neck = f.rest("neck_01"), arm = f.rest("upperarm_l"), elbow = f.rest("lowerarm_l");
   const sx = Math.abs(arm.x), ex = Math.abs(elbow.x);
   const trunk = f.body.filter((b) => /^(pelvis|spine|clavicle|neck)/.test(b.joint) || (/^upperarm/.test(b.joint) && Math.abs(b.p.x) < sx + 0.02));
-  const collar: Ring[] = [{ centre: v(0, neck.y + 0.012, neck.z + 0.005), out: 0, round: 0.092 }, { centre: v(0, neck.y + 0.045, neck.z + 0.012), out: 0, round: 0.074 }];
+  const collar: Ring[] = [{ centre: v(0, neck.y - 0.004, neck.z + 0.005), out: 0, round: 0.088 }, { centre: v(0, neck.y + 0.012, neck.z + 0.012), out: 0, round: 0.068 }];
   const list: Garb[] = [];
   if (f.under === undefined) {
     const low = pelvis.y + 0.02, high = neck.y - 0.02;
     const rings: Ring[] = [...Array(14)].map((_, i) => ({ centre: v(0, lerp(low, high, i / 13), neck.z), out: 0.007, fold: 0.006 * (1 - i / 13) }));
     list.push(piece(slope(tube(trunk, "y", [...rings, ...collar], 24, 7), f), "cotton", tint));
-  } else list.push(piece(tube(trunk, "y", [{ centre: v(0, neck.y - 0.02, neck.z), out: 0, round: 0.1 }, ...collar], 24, 1), "cotton", shade(tint, 1.06)));
+  } else list.push(piece(tube(trunk, "y", [{ centre: v(0, neck.y - 0.02, neck.z), out: 0, round: 0.1 }, ...collar], 24, 1), "cotton", tint));
   for (const side of [1, -1]) {
     const arms = only(f.body, /^(upperarm|lowerarm)/, side);
     const at = (x: number, out: number, fold = 0.007): Ring => {
@@ -172,38 +172,36 @@ function hemOf(g: Garb, tint: number, columns = 33): Garb {
   return { g: h, tile: g.tile, tint };
 }
 
-/** A headscarf that follows the skull: down to the brow in front, to the nape behind, knotted there. */
+/** A headscarf: a flat triangle of cloth over the hair, from the brow to the nape, its point down the back, tied there. */
 function scarf(f: Fitting, tint: number): Garb[] {
   const head = f.rest("Head"), centre = v(0, head.y + 0.1, head.z + 0.01), rows = 9, around = 24, c = cloth();
   const skin = { j: [f.joint("Head"), 0, 0, 0], w: [255, 0, 0, 0] };
   for (let r = 0; r <= rows; r++) {
     for (let s = 0; s <= around; s++) {
       const a = (s / around) * Math.PI * 2, back = (1 - Math.cos(a)) / 2;
-      const phi = (r / rows) * lerp(1.05, 2.35, back), way = v(Math.sin(phi) * Math.sin(a), Math.cos(phi), Math.sin(phi) * Math.cos(a));
-      let far = 0.09;
+      const phi = (r / rows) * lerp(0.92, 2.2, back), way = v(Math.sin(phi) * Math.sin(a), Math.cos(phi), Math.sin(phi) * Math.cos(a));
+      // just over the hair under it, so none comes through
+      let far = 0.095;
       for (const q of f.skull) {
         const d = q.p.clone().sub(centre), along = d.dot(way);
-        if (along > far && along > 0.9 * d.length()) far = along;
+        if (along > far && along > 0.85 * d.length()) far = along;
       }
-      point(c, centre.clone().addScaledVector(way, Math.min(far, 0.13) + 0.01), skin, r === rows ? 0.55 : 1 + 0.06 * Math.sin(a * 5) * (r / rows));
+      point(c, centre.clone().addScaledVector(way, Math.min(far, 0.16) + 0.014), skin, r === rows ? 0.7 : 1);
     }
   }
   weave(c, rows + 1, around + 1);
   const list = [piece(c, "cotton", tint)];
-  // the knot at the nape and its two tails
   let back = 0.1;
-  for (const q of f.skull) if (Math.abs(q.p.y - centre.y + 0.04) < 0.03 && Math.abs(q.p.x) < 0.05) back = Math.max(back, centre.z - q.p.z);
-  const z = centre.z - back - 0.02, y = centre.y - 0.07;
-  const tails = cloth();
-  for (const side of [-1, 1]) {
-    for (const p of [v(side * 0.005, y, z), v(side * 0.06, y + 0.01, z), v(side * 0.085, y - 0.24, z - 0.06), v(side * 0.17, y - 0.19, z - 0.05)]) point(tails, p, skin, 0.85);
-    weave(tails, 2, 2);
-  }
-  list.push(piece(tails, "cotton", tint));
-  const knot = new THREE.SphereGeometry(0.052, 8, 6).scale(1.4, 0.9, 0.9).translate(0, y, z), n = knot.getAttribute("position").count;
+  for (const q of f.skull) if (Math.abs(q.p.y - centre.y + 0.04) < 0.05 && Math.abs(q.p.x) < 0.07) back = Math.max(back, centre.z - q.p.z);
+  const z = centre.z - back - 0.03, y = centre.y - 0.05;
+  const point3 = cloth();
+  for (const p of [v(-0.11, y + 0.02, z + 0.03), v(0.11, y + 0.02, z + 0.03), v(-0.006, y - 0.23, z - 0.03), v(0.006, y - 0.23, z - 0.03)]) point(point3, p, skin, 0.9);
+  weave(point3, 2, 2);
+  list.push(piece(point3, "cotton", tint));
+  const knot = new THREE.SphereGeometry(0.038, 8, 6).scale(1.6, 0.8, 0.9).translate(0, y - 0.02, z - 0.012), n = knot.getAttribute("position").count;
   knot.setAttribute("skinIndex", new THREE.Float32BufferAttribute([...Array(n)].flatMap(() => skin.j), 4));
   knot.setAttribute("skinWeight", new THREE.Float32BufferAttribute([...Array(n)].flatMap(() => skin.w), 4));
-  list.push({ g: knot, tile: "plain", tint: shade(tint, 0.85) });
+  list.push({ g: knot, tile: "plain", tint: shade(tint, 0.75) });
   return list;
 }
 
@@ -216,7 +214,7 @@ function jerkin(f: Fitting, tint: number, tile: Tile): Garb[] {
   const trunk = f.body.filter((b) => /^(pelvis|spine|clavicle|neck)/.test(b.joint) || (/^upperarm/.test(b.joint) && Math.abs(b.p.x) < sx + 0.01));
   const around = 28, open = 2, low = pelvis.y + 0.05, high = neck.y - 0.02;
   const rings: Ring[] = [...Array(15)].map((_, i) => ({ centre: v(0, lerp(low, high, i / 14), neck.z), out: 0.016 }));
-  rings.push({ centre: v(0, neck.y + 0.008, neck.z), out: 0, round: 0.098 });
+  rings.push({ centre: v(0, neck.y - 0.012, neck.z), out: 0, round: 0.09 });
   const c = slope(tube(trunk, "y", rings, around, 1), f);
   // the quads of the front columns are the shirt seen in the opening
   const front = (i: number) => {
@@ -315,7 +313,7 @@ function apron(f: Fitting, tint: number, tile: Tile = "leather"): Garb[] {
   return list;
 }
 
-const linen_apron = (f: Fitting, tint: number): Garb[] => apron(f, tint, "cotton");
+const linen_apron = (f: Fitting, tint: number): Garb[] => apron(f, tint, "linen");
 
 export const GARMENTS = { shirt, breeches, tall_boots, gloves, apron, linen_apron, skirt, scarf, vest, coat };
 export type Garment = keyof typeof GARMENTS;

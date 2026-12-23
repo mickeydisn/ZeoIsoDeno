@@ -11,6 +11,7 @@ import { ring } from "./forgedRound.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
 
 const lamps = (): Primitive[] => [...lampPost(-1.32, 1.05, 1.1), ...lampPost(1.32, 1.05, 1.1), ...lampPost(1.33, -0.25, 1.3)];
+/** How many of `n` pieces are stored, `fill` from 0 to 1. */
 
 /** The sleeper yard: a yellow derrick slewing a bundle of sleepers beside the long black tar cylinder. */
 export function sleeperYard(rng: Rng, fill: number): Primitive[] {
@@ -61,7 +62,7 @@ export function steamMill(rng: Rng, fill: number): Primitive[] {
 /** The locomotive works: a turntable that turns a green engine, a fan of brick stalls behind it. */
 export function locoWorks(_rng: Rng, fill: number): Primitive[] {
   const [x, y] = TURNTABLE;
-  const out: Primitive[] = [...foot(2.9, 2.9, 213, 0.06), cyl("wPit", 0.93, 0.02, x, y, 0.06, 20), ...ring("wStoneHi", x, y, 0.11, 0.95, 0.07, 14), ...ring("wIron", x, y, 0.1, 0.72, 0.025, 12)];
+  const out: Primitive[] = [...foot(2.9, 2.9, 213, 0.06), cyl("wPit", 0.93, 0.02, x, y, 0.06, 20), ...ring("wStoneHi", x, y, 0.11, 0.95, 0.07, 20), ...ring("wIron", x, y, 0.1, 0.72, 0.025, 18)];
   // three stalls on an arc at the back, each with its arch and smoke vent
   for (const a of [-0.75, 0, 0.75]) {
     const sx = x + Math.sin(a) * 1.22, sy = y - Math.cos(a) * 1.02;
@@ -72,10 +73,14 @@ export function locoWorks(_rng: Rng, fill: number): Primitive[] {
   deck.push(rod([x - 0.6, y, 0.55], [x + 0.28, y, 0.55], 0.23, 0.23, "wGreen", 12), ...[-0.45, -0.1, 0.22].map((d) => rod([x + d, y, 0.55], [x + d + 0.05, y, 0.55], 0.245, 0.245, "wBrassHi", 12)));
   deck.push(rod([x - 0.66, y, 0.55], [x - 0.6, y, 0.55], 0.16, 0.2, "wSoot", 12), cyl("wSoot", 0.07, 0.3, x - 0.48, y, 0.72, 8, 0.11), cyl("wBrass", 0.1, 0.14, x - 0.08, y, 0.74, 10, 0.06));
   deck.push(box("wRed", 0.42, 0.5, 0.46, x + 0.52, y, 0.34), box("wPlateHi", 0.5, 0.56, 0.05, x + 0.52, y, 0.8), box("wSoot", 1.45, 0.34, 0.1, x + 0.02, y, 0.24));
-  for (const d of [-0.42, -0.08, 0.26]) for (const s of [-1, 1]) deck.push(...wheel(x + d, y + s * 0.24, 0.33, 0.13, "wIron", "wRed", { spokes: 3 }));
+  for (const d of [-0.42, -0.08, 0.26]) for (const s of [-1, 1]) deck.push(...wheel(x + d, y + s * 0.24, 0.33, 0.13, "wIron", "wRed", { spokes: 4 }));
   out.push(...tagged(TURN, deck));
   out.push(...bay(0, 1.22, 1.6));
-  for (let i = 0; i < count(fill, 4); i++) out.push(rod([-0.55 + i * 0.37, 1.2, 0.3], [-0.55 + i * 0.37, 1.25, 0.3], 0.15, 0.15, "wIronHi", 12), rod([-0.55 + i * 0.37, 1.25, 0.3], [-0.55 + i * 0.37, 1.27, 0.3], 0.06, 0.06, "wRed", 6));
+  // finished wheels on the bay: plain discs, light to draw
+  for (let i = 0; i < count(fill, 4); i++) {
+    const wx = -0.55 + i * 0.37;
+    out.push(rod([wx, 1.19, 0.3], [wx, 1.25, 0.3], 0.16, 0.16, "wIronHi", 14), rod([wx, 1.18, 0.3], [wx, 1.27, 0.3], 0.11, 0.11, "wRed", 10), rod([wx, 1.17, 0.3], [wx, 1.29, 0.3], 0.04, 0.04, "wIronHi", 6));
+  }
   return [...out, ...lamps()];
 }
 
