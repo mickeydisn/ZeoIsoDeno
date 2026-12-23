@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "group": "Single_bourgade_load_crate",
+  "mgroup": "4xBldAge1",
+  "src": "voxel-single/Single_bourgade_load_crate.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_bourgade_load_crate","footprint":[1,1],"anchor":[96,184]}
+  ]
+}
