@@ -4,7 +4,7 @@ import { placeable, footprintSize } from "@iso-game/3d/placeable.ts";
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { levelGeometry, placePieces } from "../web/levelDress.ts";
-import { type Family, piecesOf } from "../web/levelPieces.ts";
+import { type Family, piecesOf } from "@iso-engine/generator/voxelBuilding/placeable/levelPieces.ts";
 
 function model(id: string): THREE.BufferGeometry {
   const m = placeable(id, { x: 0, y: 0, r: 0, seed: 1 }), g = new THREE.BufferGeometry();
