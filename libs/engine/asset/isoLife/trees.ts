@@ -31,8 +31,13 @@ export function treePicture(label: string, seed: number, season: Season = "summe
   return treeLabel(species, seed, season);
 }
 
-/** The picture of the plant of tile (x, y): neighbours differ, the same tile never changes. The page and the worker of a game both ask it. */
-export const plantPicture = (label: string, x: number, y: number): string => treePicture(label, Math.abs(Math.imul(x, 7) + Math.imul(y, 13) + (x * y >> 2)));
+/**
+ * The picture of the plant of tile (x, y): neighbours differ, the same tile never changes. Snow lies on it where the `ground` (rgb) is white.
+ * The page and the worker of a game both ask it. */
+export const plantPicture = (label: string, x: number, y: number, ground: readonly number[]): string =>
+  treePicture(label, Math.abs(Math.imul(x, 7) + Math.imul(y, 13) + (x * y >> 2)), Math.min(...ground) > SNOWY ? "winter" : "summer");
+/** The darkest channel of a snowy ground is over this (sand has less blue). */
+const SNOWY = 155;
 
 const BARK = 0x9a5a36, PALE = 0xf1ece0, SNOW = 0xf2f7fb, SNOW_SHADE = 0xd3e0ee;
 const CROWN: Record<"oak" | "birch" | "fruit", Record<"summer" | "autumn", number[]>> = {

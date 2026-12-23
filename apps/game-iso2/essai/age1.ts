@@ -80,7 +80,7 @@ try {
   if (await p.ask("[...document.querySelectorAll('button')].some((b) => b.textContent === 'Continuer' && !b.disabled)")) await p.click("Continuer"), await p.playing();
   else await p.newGame();
   await wait(1500);
-  const camp: At = await p.ask("(({ x, y }) => ({ x: Math.floor(x), y: Math.floor(y) }))(__jeu.session.state.world.arrival)"), at = (x: number, y: number) => ({ x: camp.x + x, y: camp.y + y });
+  const camp: At = await p.ask("(({ x, y }) => ({ x: Math.floor(x), y: Math.floor(y) }))(__jeu.session.state.home)"), at = (x: number, y: number) => ({ x: camp.x + x, y: camp.y + y });
   const paths = () => p.ask("Object.keys(__jeu.session.state.paths).length"), filled = () => p.ask("__jeu.session.state.placed.some((p) => p.build === 'woodpile' && p.store.length)");
   const steps: [string, () => Promise<boolean>, () => Promise<void>][] = [
     ["the capsule is searched", async () => !await p.ask("__jeu.session.state.placed.some((p) => p.build === 'capsule')"), async () => void await p.work((await p.ask("__jeu.session.state.placed.find((p) => p.build === 'capsule')")).id, 30, "capsule")],

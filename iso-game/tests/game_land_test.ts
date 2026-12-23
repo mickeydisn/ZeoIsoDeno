@@ -20,6 +20,6 @@ Deno.test("a square has the level, the colour and the plants of its tiles, taken
   const s = packGameSquare(land, 1, -1);
   assertEquals([s.levels[0], s.colors[0]], [Math.fround(LAND_SIDE - LAND_SIDE / 100), 0x010203]);
   assertEquals([s.kinds[0], s.kinds[LAND_SIDE]], [LANDS.indexOf("sand"), WATER]);
-  assertEquals(s.things, [{ key: plantPicture("tree_oak", LAND_SIDE + 2, -1), x: LAND_SIDE + 2, y: -1, z: LAND_SIDE + 2 - 0.01, up: 0 }]);
+  assertEquals(s.things, [{ key: plantPicture("tree_oak", LAND_SIDE + 2, -1, [1, 2, 3]), x: LAND_SIDE + 2, y: -1, z: LAND_SIDE + 2 - 0.01, up: 0 }]);
   assert(CHUNK_SIZE % LAND_SIDE === 0 || LAND_SIDE % CHUNK_SIZE === 0);
 });

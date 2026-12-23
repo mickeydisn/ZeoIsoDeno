@@ -26,6 +26,8 @@ class SceneWorker {
   private on = true;
   private wantStats = false;
   private asked = false;
+  /** The land of a game just asked for is not on the screen yet. */
+  private landing = false;
   private gameLand: GameLandAsk | null = null;
   private second = { start: 0, pictures: 0, last: 0, worst: 0 };
 
@@ -37,7 +39,7 @@ class SceneWorker {
 
   private async start(m: SceneToWorker["start"]): Promise<void> {
     const origin = self.location.origin, world = new URLSearchParams(self.location.search).get("world") ?? "";
-    if (m.game) (this.gameLand = askGameLand((square) => this.drawer?.land.receive(square), failed)).make(m.game);
+    if (m.game) (this.gameLand = askGameLand((square) => this.drawer?.land.receive(square), failed)).make(m.game), this.landing = true;
     const land = this.gameLand?.square ?? askLandFrom(m.map, (square) => this.drawer?.land.receive(square), failed);
     const reply = await fetch(`${origin}${ASSET_CONFIG_URL}`);
     if (!reply.ok) throw new Error(`${ASSET_CONFIG_URL}: status ${reply.status}`);
@@ -67,6 +69,7 @@ class SceneWorker {
         return drawer.changeLand(m);
       case "newLand":
         this.gameLand?.make(m.game);
+        this.landing = true;
         return drawer.newLand();
       case "preload":
         return this.sheets?.preload(m.labels);
@@ -101,6 +104,8 @@ class SceneWorker {
       s.pictures++;
       if (s.last) s.worst = Math.max(s.worst, now - s.last);
       s.last = now;
+      // the first picture asks for its squares; the one that lacks none is the land
+      if (this.landing && drawer.land.whole) this.landing = false, send("landed", {});
     }
     if (now - s.start < 1000) return;
     if (this.wantStats) send("stats", { fps: Math.round(s.pictures * 1000 / (now - s.start)), worst: Math.round(s.worst), ...drawer.stats() });

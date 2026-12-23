@@ -175,6 +175,18 @@ export interface SceneMood {
   rain?: number;
   snow?: number;
   fog?: number;
+  /** The map not explored yet lies under dark clouds. Absent: all of it is known. */
+  explored?: Explored;
+}
+
+/** A square of n x n areas of `size` tiles, its first one at (cx, cy); outside it nothing is known. */
+export interface Explored {
+  size: number;
+  cx: number;
+  cy: number;
+  n: number;
+  /** One letter for each area, column after column of x: "1" is known. */
+  areas: string;
 }
 
 export type SceneThing = SceneGround | SceneSprite | SceneMark;

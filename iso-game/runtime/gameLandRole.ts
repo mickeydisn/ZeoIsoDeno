@@ -29,7 +29,7 @@ export function packGameSquare(land: GameLand, cx: number, cy: number): LandSqua
       s.colors[k] = r << 16 | g << 8 | b;
       s.low = Math.min(s.low, z);
       s.high = Math.max(s.high, z);
-      if (plant) s.things.push({ key: plantPicture(plant.label, x, y), x, y, z, up: 0 });
+      if (plant) s.things.push({ key: plantPicture(plant.label, x, y, [r, g, b]), x, y, z, up: 0 });
     }
   }
   return s;

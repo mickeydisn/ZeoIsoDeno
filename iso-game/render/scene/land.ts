@@ -83,6 +83,11 @@ export class SceneLand {
     this.last = null;
   }
 
+  /** Every square asked for is there (none asked yet: false). */
+  get whole(): boolean {
+    return this.asked.size > 0 && this.asked.size === this.made.size;
+  }
+
   receive(s: LandSquare): void {
     if (this.terraced) for (const t of s.things) t.key = plantLabel(t.key, s.kinds[index(Math.round(t.x), Math.round(t.y))], hashName(`${t.x},${t.y}`));
     this.made.set(tileKey(s.cx, s.cy), s);

@@ -21,6 +21,7 @@ function fakeLand(level = (_x: number, _y: number) => 0) {
   return new LandIso({
     lvlAt: level,
     wetTile: () => false,
+    colorAt: () => [90, 120, 60],
     trunksNear: () => [],
     plantAt: (x: number, y: number, all = false) => x === 8 && y === 9 && (all || !taken.has("8,9")) ? tree : null,
     hideTiles: (c: { x: number; y: number }[]) => c.forEach((t) => taken.add(`${t.x},${t.y}`)),
@@ -124,6 +125,19 @@ Deno.test("the ground under a building is made flat, and its own again when it g
   s.draw.sync(state([]), rules);
   s.step(0);
   assertEquals([lands[1].level, land.levelAt(3, 0)], [cells.map((c) => ({ ...c, level: null })), 3]);
+});
+
+Deno.test("the areas not explored are told once, and again when one is found", () => {
+  const { s, sent } = scene();
+  s.mood.fog("a", (x) => x < 16);
+  s.step(0);
+  s.mood.fog("a", (x) => x < 16);
+  s.step(0);
+  const { cx, n, areas } = sent[0].mood!.explored!;
+  assertEquals([sent.length, areas.length, areas[-cx * n], areas[(1 - cx) * n]], [1, n * n, "1", "0"]);
+  s.mood.fog("b", () => true);
+  s.step(0);
+  assertEquals(sent[1].mood!.explored, undefined);
 });
 
 Deno.test("night is full at midnight and gone at noon", () => {

@@ -52,6 +52,8 @@ const LEFT_REACH = 40;
 const SLOW = 0.5;
 /** The lit pool of a lamp, part of the reach of its light in the rules. */
 const POOL = 0.3;
+/** Tiles of a side of the areas asked to the fog, and how many on each side of the player's own. */
+const AREA = 16, AREAS = 14;
 /** The gesture of the player, by the family of the tool in hand. */
 const GESTURE: Record<string, string> = { axe: "chop", pickaxe: "mine", hammer: "build" };
 const FPS: Record<string, number> = { stand: 2, walk: 10, gather: 7, chop: 8, mine: 8, build: 8 };
@@ -77,6 +79,7 @@ export class SceneIso implements GameScene {
   private flats = new Map<number, Point[]>();
   private paths: unknown = null;
   private slow = 0;
+  private fogKey = "";
   private storm = false;
   /** A tool is in hand: the mouse aims at tiles, not at pictures. */
   private tool = false;
@@ -220,7 +223,7 @@ export class SceneIso implements GameScene {
     shake: (x, y) => this.sway(x, y),
     hide: (x, y, now) => {
       const p = now ? null : this.parts.land.plantAt(x, y);
-      if (p) this.effects.fall(x, y, pictureOf(p));
+      if (p) this.effects.fall(x, y, this.pictureOf(p));
       this.hide(x, y);
       this.slow = 0;
     },
@@ -304,12 +307,16 @@ export class SceneIso implements GameScene {
     this.changed.show.push([x, y]);
   }
 
+  private pictureOf(p: PlantSeen): string {
+    return plantPicture(p.label, p.x, p.y, this.parts.land.colorAt(p.x, p.y));
+  }
+
   /** A plant sways: its own picture is replaced by one that moves, for a moment. */
   private sway(x: number, y: number): void {
     const p = this.parts.land.plantAt(x, y);
     if (!p) return;
     this.changed.hide.push([x, y]);
-    this.effects.sway(x, y, pictureOf(p), () => !this.hidden.has(tileKey(x, y)) && this.changed.show.push([x, y]));
+    this.effects.sway(x, y, this.pictureOf(p), () => !this.hidden.has(tileKey(x, y)) && this.changed.show.push([x, y]));
   }
 
   /** The ground under a building is flat; `cells` null: as the land made it. */
@@ -332,8 +339,17 @@ export class SceneIso implements GameScene {
     clock: (hour) => void (this.shown = { ...this.shown, night: Math.round(nightAt(hour) * 50) / 50 }),
     night: (hour) => nightAt(hour),
     storm: (on) => void (this.storm = on),
-    fog: () => {}, // TODO: the unexplored map
+    fog: (key, seen) => this.explore(key, seen),
   };
+
+  /** The areas known round the player: asked again when one is found or when he goes into another. */
+  private explore(key: string, seen: (x: number, y: number) => boolean): void {
+    const { pos } = this.walk, cx = Math.floor(pos.x / AREA) - AREAS, cy = Math.floor(pos.y / AREA) - AREAS, n = 2 * AREAS + 1;
+    if (this.fogKey === (this.fogKey = `${key} ${cx},${cy}`)) return;
+    let areas = "";
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) areas += seen((cx + i + 0.5) * AREA, (cy + j + 0.5) * AREA) ? "1" : "0";
+    this.shown = { ...this.shown, explored: areas.includes("0") ? { size: AREA, cx, cy, n, areas } : undefined };
+  }
 
   // ---------- the view ----------
 
@@ -389,8 +405,6 @@ export class SceneIso implements GameScene {
 }
 
 const xy = (key: string) => key.split(",").map(Number) as [number, number];
-
-const pictureOf = (p: PlantSeen): string => plantPicture(p.label, p.x, p.y);
 
 /** What is aimed at: a gold ring at the foot of a plant (red: out of reach), else the tile. */
 function aimThings({ plant, tile, far }: Aim, tool: boolean): SceneMarkThing[] {

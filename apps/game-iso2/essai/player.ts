@@ -122,7 +122,7 @@ export class Player {
     while (await this.have(item) < n) {
       if (Date.now() > end) return false;
       const plant = await this.ask(`(() => { const p = __iso.scene.walk.pos, l = __iso.land(), tried = ${JSON.stringify(tried)}; let best = null, d = 1e9;
-        const gives = (q) => { const soft = /bush|fern|reed/.test(q.label); return q.sheet === "VoxRock" ? /ore_(?!stone)/.test(q.label) ? "" : "stone" : q.sheet === "VoxTree" && !soft ? /cactus/.test(q.label) ? "" : "wood" : /mushroom/.test(q.label) ? "root" : /bamboo/.test(q.label) ? "wood" : "fiber"; };
+        const gives = (q) => { let best = null, top = -1; for (const h of __jeu.rules.harvest) { if (h.sheet !== q.sheet) continue; const n = h.label === undefined ? 0 : h.label === q.label ? 1e4 : h.label.endsWith("*") && q.label.startsWith(h.label.slice(0, -1)) ? h.label.length : -1; if (n > top) top = n, best = h; } return best?.gives?.id ?? ""; };
         for (let x = -40; x <= 40; x++) for (let y = -40; y <= 40; y++) { const q = l.plantAt(Math.floor(p.x) + x, Math.floor(p.y) + y); if (q && Math.hypot(x, y) < d && gives(q) === "${item}" && !tried.includes(q.x + "," + q.y)) d = Math.hypot(x, y), best = q; } return best; })()`);
       if (!plant) return false;
       tried.push(`${plant.x},${plant.y}`);
@@ -170,7 +170,7 @@ export class Player {
         await this.mouse(x + 0.5, y + 0.5);
         why = await this.ask("__jeu.hand.why || ''");
         if (why) continue;
-        if (shot) await this.shot(`${shot}-ghost`);
+        if (shot) await this.shot(`${shot}-ghost`), shot = "";
         await this.page.mouse.down();
         await wait(60);
         await this.page.mouse.up();

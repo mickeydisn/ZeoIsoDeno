@@ -30,7 +30,6 @@ export class StageIso implements GameStage {
 
   /** `mode`: told of each change. */
   constructor(private scene: SceneIso, private client: SceneClient, private land: () => LandIso, private changed: (mode: StageMode) => void) {
-    client.ready.then(() => (this.drawn = true), () => {});
     client.camera.zoomTo(START_ZOOM);
   }
 
@@ -45,8 +44,13 @@ export class StageIso implements GameStage {
 
   gpuName = (): string => "";
   loading = () => ({ ready: this.made, total: TOTAL, done: this.drawn && this.made >= TOTAL });
+  /** The worker shows the whole land. */
+  landed(): void {
+    this.drawn = true;
+  }
   /** Another land: its chunks are to be made. */
   newLand(): void {
+    this.drawn = false;
     this.made = 0;
   }
 

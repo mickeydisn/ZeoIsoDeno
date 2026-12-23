@@ -82,7 +82,7 @@ async function start(): Promise<void> {
     canvas,
     levelAt: (x, y) => land.levelAt(x, y),
     start: { cartoon: true, game: { conf, files, town: camp } },
-    on: { failed: (m) => showError(new Error(m.message)), missing: (m) => missing.add(m.label) },
+    on: { landed: () => stage.landed(), failed: (m) => showError(new Error(m.message)), missing: (m) => missing.add(m.label) },
   });
   const missing = new Set<string>();
   const size = () => client.resize(innerWidth, innerHeight, devicePixelRatio);

@@ -3,6 +3,7 @@
  * The pictures of the buildings: cut out of their own iso sheet (`Single_<model>.png`, 4 directions in a row), so the
  * menu shows what will stand on the map. While a sheet loads, or when there is none, the painted icon is shown.
  */
+import { ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
 import { modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import type { BuildDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl, useBuildModels } from "../../../../../libs/web/gameUi/buildIcons.ts";
@@ -32,8 +33,15 @@ function bounds(data: Uint8ClampedArray, w: number, h: number): [number, number,
   return x1 < 0 ? null : [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
 }
 
-function cut(img: HTMLImageElement): string | null {
-  const w = Math.floor(img.naturalWidth / DIRECTIONS), h = img.naturalHeight;
+/** The height of a row of each sheet: the building alone is on the first, its loads and its lights on the next ones. */
+let rows: Promise<Map<string, number>> | null = null;
+const rowOf = async (model: string): Promise<number | undefined> => {
+  rows ??= fetch(ASSET_CONFIG_URL).then((r) => r.json()).then((all: { group: string; imgHeight?: number }[]) => new Map(all.map((g) => [g.group, g.imgHeight ?? 0])));
+  return (await rows.catch(() => null))?.get(`Single_${model}`) || undefined;
+};
+
+function cut(img: HTMLImageElement, row = img.naturalHeight): string | null {
+  const w = Math.floor(img.naturalWidth / DIRECTIONS), h = Math.min(row, img.naturalHeight);
   const cell = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = cell.getContext("2d", { willReadFrequently: true })!;
   g.drawImage(img, COLUMN * w, 0, w, h, 0, 0, w, h);
   const box = bounds(g.getImageData(0, 0, w, h).data, w, h);
@@ -46,8 +54,8 @@ function cut(img: HTMLImageElement): string | null {
 function load(model: string): void {
   found.set(model, null);
   const img = new Image();
-  img.onload = () => {
-    found.set(model, cut(img));
+  img.onload = async () => {
+    found.set(model, cut(img, await rowOf(model)));
     changes++;
   };
   img.src = `${SHEETS}Single_${model}.png`;
