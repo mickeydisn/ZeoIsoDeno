@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 /** The 2D export of the building shown (libs/web/exportPanel.ts), and the marks of the list. */
-import { exportState, type ExportState } from "@iso-engine/asset/isoExport.ts";
+import type { ExportState } from "@iso-engine/asset/isoExport.ts";
 import { singleGroup } from "@iso-engine/generator/voxelBuilding/singleSheet.ts";
-import { isoSheet } from "@iso-engine/generator/voxelBuilding/placeable/isoSheet.ts";
+import { sheetState, wantedSheet } from "@iso-engine/generator/voxelBuilding/placeable/sheetState.ts";
 import { encodePalettePng } from "@iso-engine/raster/png.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
 import { byId, h } from "../../../libs/web/dom.ts";
@@ -12,15 +12,16 @@ import type { VoxelBuildingApp } from "./app.ts";
 
 const API = "./api";
 
-type Sheet = ReturnType<typeof isoSheet>;
+type Sheet = ReturnType<typeof wantedSheet>;
 
 /** Where the export of model `id` stands, compared with the files the server has. */
-async function stateOf(id: string, { image, config }: Sheet): Promise<ExportState> {
+async function stateOf(id: string, sheet: Sheet): Promise<ExportState> {
+  const { config } = sheet;
   const get = (url: string) => fetch(url, { cache: "no-store" });
   const c = await get(`${API}/export-config/${singleGroup(id)}`);
   const p = c.ok ? await get(`${API}/image?path=${encodeURIComponent(config.src)}`) : null;
   if (!c.ok && c.status !== 404) throw new Error(`cannot read the Asset Manager config (${c.status})`);
-  return await exportState({ config, label: config.images[0].label, row: 0, picture: image }, c.ok ? await c.text() : null, p?.ok ? new Uint8Array(await p.arrayBuffer()) : null);
+  return await sheetState(sheet, c.ok ? await c.text() : null, p?.ok ? new Uint8Array(await p.arrayBuffer()) : null);
 }
 
 async function write(id: string, { image, config }: Sheet): Promise<void> {
@@ -31,8 +32,7 @@ async function write(id: string, { image, config }: Sheet): Promise<void> {
 
 export class SingleExports {
   private sheet(id: string): Sheet {
-    const wish = this.app.sheets.get(id);
-    return isoSheet(id, wish && `4xBldAge${wish.age}`, wish?.dress);
+    return wantedSheet(id, this.app.sheets.get(id));
   }
 
   private seq = 0;
@@ -44,7 +44,7 @@ export class SingleExports {
 
   async show(): Promise<void> {
     const root = byId("exportPanel"), seq = ++this.seq, id = this.app.current;
-    const { image, config } = this.sheet(id);
+    const sheet = this.sheet(id), { image, config } = sheet;
     const view = {
       name: config.images[0].label,
       state: null as ExportState | null,
@@ -59,7 +59,7 @@ export class SingleExports {
     const render = (v: typeof view) => (renderExportPanel(root, v), root.append(this.allButton()));
     render(view);
     try {
-      let state = await stateOf(id, { image, config });
+      let state = await stateOf(id, sheet);
       if (state === "exported" && this.app.dirty(id)) state = "changed";
       if (seq === this.seq) render({ ...view, state });
     } catch (e) {
