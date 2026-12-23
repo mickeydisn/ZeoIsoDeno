@@ -9,7 +9,9 @@ import { ruleModels, TOWN_KIT } from "../../../libs/engine/generator/voxelBuildi
 import { STAGED_MODELS } from "../../../libs/engine/generator/voxelBuilding/placeable/isoViaduct.ts";
 import { drawnFaces, isoFaces } from "../../../libs/engine/generator/voxelBuilding/placeable/isoSheet.ts";
 import { RISE, RISING } from "../../../libs/engine/generator/voxelBuilding/placeable/isoHeights.ts";
+import { COTTAGES, DOORS, LODGES } from "../../../libs/engine/generator/voxelBuilding/placeable/isoHomes.ts";
 import { PLAIN, shedDress } from "../../../libs/engine/generator/voxelBuilding/placeable/isoSheds.ts";
+import { TALL_DOOR } from "../../../libs/engine/generator/voxelBuilding/placeable/isoShapes.ts";
 import { SINGLE_GEN_DIR, singleGroup } from "../../../libs/engine/generator/voxelBuilding/singleSheet.ts";
 import { ASSET_IMG_ABS, assetConfPath } from "../../../libs/server/asset/assetConfigFiles.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
@@ -94,7 +96,8 @@ Deno.test("beside a person of 0.8 tile: what one enters rises by 1.35 at most, t
   };
   const wrong: string[] = [];
   for (const { model } of ruleModels(rules!.builds)) {
-    if (model === "viaduc") continue;
+    // these are drawn anew, not stretched: the viaduct, the offices turned into houses, what was too small
+    if (model === "viaduc" || COTTAGES[model] || LODGES[model] || ["caleche", "fabrique_encre"].includes(model)) continue;
     const drawn = drawnFaces(model), risen = isoFaces(model);
     if (!RISING.includes(model)) {
       if (JSON.stringify(drawn) !== JSON.stringify(risen)) wrong.push(`${model} changed`);
@@ -114,4 +117,16 @@ Deno.test("beside a person of 0.8 tile: what one enters rises by 1.35 at most, t
 
 Deno.test("every plain box has a door a person of 0.8 tile walks through", () => {
   for (const model of PLAIN) assert(shedDress(model, isoFaces(model)).length > 0 || shedDress(model, drawnFaces(model)).length > 0, model);
+});
+
+Deno.test("the offices, the lodges and the blank walls have a door a person walks through", () => {
+  // the door colour of the iso dressing (isoShapes.ts), and how high it stands
+  const door = (model: string) => {
+    const z = isoFaces(model).filter((f) => Math.round(f.color[0] * 255) === 0x6b && Math.round(f.color[1] * 255) === 0x40).flatMap((f) => f.pts.map((p) => p[2]));
+    return z.length ? Math.max(...z) - Math.min(...z) : 0;
+  };
+  for (const model of [...Object.keys(COTTAGES), ...Object.keys(LODGES), "immeuble", "immeuble_a", "gare", "atelier_locomotives", "aeroport", "pas_de_tir"]) {
+    assert(Math.abs(door(model) - TALL_DOOR) < 0.02, `${model} ${door(model)}`);
+  }
+  for (const [model, [, , , high]] of Object.entries(DOORS)) assert(Math.abs(door(model) - high) < 0.02, `${model} ${door(model)}`);
 });

@@ -1,15 +1,11 @@
 /**
  * What the iso sheets draw differently from the 3D game, which keeps its models as they are: no flags, one
  * lamp post a yard instead of two or three, the thin things (walls, fences, poles) bigger and lighter,
- * windows, cornices and a door on the blank walls of the apartment blocks, lit openings on the homes that had
- * none, and a totem on the small huts of level 3. Pure.
+ * lit openings on the homes that had none, and a totem on the small huts of level 3. Pure.
  */
 import { modelFaces } from "../../../asset/voxelEnv/stylize.ts";
 import { HUTS } from "../../../game/eraLook.ts";
 import { box } from "../kits/hameauOutils.ts";
-import { facade } from "../kits/facade.ts";
-import { paris } from "../kits/paris.ts";
-import { SIZE } from "../kits/scaleTable.ts";
 import type { ColoredFace, Vec3 } from "../types.ts";
 import { isoViaduct } from "./isoViaduct.ts";
 
@@ -28,19 +24,6 @@ const BIGGER: Record<string, [number, number]> = {
 };
 /** How much brighter they are painted. The three channels grow together, so the saturation stays. */
 const BRIGHTEN = 1.25;
-
-/** The apartment blocks: storeys, and their blank walls as [from, to] (the wall's front is on the left); "door": it
- * has its windows, only the door is missing. */
-type Wall = [[number, number], [number, number], "door"?];
-const ENDS: Wall[] = [[[1.5, 1.24], [1.5, -1.22]], [[-1.5, -1.22], [-1.5, 1.24]], [[1.45, -1.22], [-1.45, -1.22], "door"]];
-const BLOCKS: Record<string, { floors: number; walls: Wall[] }> = {
-  immeuble_a: { floors: 2, walls: ENDS },
-  immeuble_b: { floors: 3, walls: ENDS },
-  immeuble_c: { floors: 2, walls: ENDS },
-  immeuble_d: { floors: 2, walls: ENDS },
-  immeuble_e: { floors: 3, walls: ENDS },
-  immeuble_coin: { floors: 3, walls: [[[-1.5, -1.48], [-1.5, 1.24]], [[1.24, -1.5], [-1.48, -1.5]]] },
-};
 
 interface Volume {
   min: number[];
@@ -63,12 +46,6 @@ function volumes(faces: ColoredFace[]): Map<number, Volume> {
 const size = (v: Volume): number[] => [0, 1, 2].map((k) => v.max[k] - v.min[k]);
 const centre = (v: Volume, k: number): number => (v.min[k] + v.max[k]) / 2;
 
-/** Toys drawn in a model, by the box that holds them (from, to), in tiles from the middle of the footprint. */
-const TOYS: Record<string, [Vec3, Vec3]> = {
-  // the little plane of the airfield: only its nose shows, at its true size, out of the hangar (isoSheds.ts)
-  aeroport: [[-1.45, -0.95, 0], [1.45, 1.25, 1.3]],
-};
-
 /** The volumes of the flags, and of every lamp post of a yard but the first. */
 function unwanted(id: string, faces: ColoredFace[]): Set<number> {
   const all = volumes(faces), out = new Set<number>();
@@ -90,31 +67,6 @@ function unwanted(id: string, faces: ColoredFace[]): Set<number> {
 }
 
 const hex = (c: string): Vec3 => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as Vec3;
-
-/** Windows, cornices and a door on the blank walls of a block, in the colours of its kit. */
-/** (`cx`, `cy`): the middle of the footprint, where the kit's origin is. */
-function walls(id: string, cx: number, cy: number): ColoredFace[] {
-  const b = BLOCKS[id];
-  if (!b) return [];
-  const colors = paris.palette as Record<string, string | string[]>, step = SIZE.storey, ground = SIZE.shopStorey;
-  const shapes = b.walls.flatMap(([from, to, only]) => {
-    const dx = to[0] - from[0], dy = to[1] - from[1], len = Math.hypot(dx, dy), turn = Math.atan2(dy, dx);
-    const at = (role: string, w: number, d: number, h: number, out: number, z: number) =>
-      box(role, w, d, h, (from[0] + to[0]) / 2 - (dy / len) * out, (from[1] + to[1]) / 2 + (dx / len) * out, z, turn);
-    return [
-      at("sill", 0.5, 0.05, SIZE.door + 0.1, 0.06, 0.02), at("shopWood", 0.38, 0.05, SIZE.door, 0.085, 0.02),
-      ...(only ? [] : [
-        ...facade({ a: from, b: to, ground, step, floors: b.floors, bays: 4, shutter: "sill" }),
-        at("sill", len, 0.05, 0.07, 0.025, ground - 0.04), at("sill", len, 0.08, 0.07, 0.035, ground + b.floors * step - 0.07),
-      ]),
-    ];
-  });
-  return modelFaces(shapes).map((f) => {
-    const role = f.role.split("^")[0], c = colors[role], color = hex((Array.isArray(c) ? c[0] : c) ?? "#d8cdb4");
-    const pts = f.pts.map((p) => [p[0] + cx, p[1] + cy, p[2]] as Vec3);
-    return { pts, color, solid: 2e6 + (f.solid ?? 0), material: role === "glass" ? "glass" : "plain" } as ColoredFace;
-  });
-}
 
 /** Homes without a lamp of their own: their windows and doorways are lit at night. */
 const NIGHT_HOMES = new Set([...HUTS, "cabane_a", "cabane_b", "immeuble"]);
@@ -165,13 +117,6 @@ export function isoDress(id: string, faces: ColoredFace[], w: number, h: number)
   if (id === "viaduc") return isoViaduct(4);
   const gone = unwanted(id, faces), big = BIGGER[id];
   const cx = (Math.max(1, w) - 1) / 2, cy = (Math.max(1, h) - 1) / 2;
-  const toy = TOYS[id];
-  if (toy) {
-    for (const [n, v] of volumes(faces)) {
-      // the flat things under it (slabs, paint) stay
-      if (v.max[2] > 0.2 && [0, 1, 2].every((k) => v.min[k] - (k < 2 ? [cx, cy][k] : 0) >= toy[0][k] && v.max[k] - (k < 2 ? [cx, cy][k] : 0) <= toy[1][k])) gone.add(n);
-    }
-  }
   let out = faces.filter((f) => f.solid === undefined || !gone.has(f.solid));
   if (big) {
     const [wide, tall] = big;
@@ -182,5 +127,5 @@ export function isoDress(id: string, faces: ColoredFace[], w: number, h: number)
     }));
   }
   if (NIGHT_HOMES.has(id)) out = lightHome(out);
-  return [...out, ...walls(id, cx, cy)];
+  return out;
 }

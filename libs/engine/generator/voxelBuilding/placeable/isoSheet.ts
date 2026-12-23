@@ -5,6 +5,7 @@
  *   base_<id>       the building without its moving parts, and part_<id>_0..3 the frames of those parts
  *   lit_<id>        over it at night: its windows and fires
  *   lvl_<id>_2, _3  over it: the roof and the pieces of levels 2 and 3 (buildings that rise)
+ *   cut_viaduc_<part>  the parts of the viaduct alone: arches, deck, gates, river
  * and, for the building site, site_<size>_0..4: the progress of a site of 1, 2 or 3 tiles a side. Pure.
  */
 import type { CartoonFace } from "../../../asset/cartoon/render.ts";
@@ -14,9 +15,11 @@ import { type SheetRow, singleGroup, singleSheet } from "../singleSheet.ts";
 import type { ColoredFace, Vec3 } from "../types.ts";
 import { hutSign, isoDress } from "./isoDress.ts";
 import { type Dress, levelFaces } from "./levelFaces.ts";
-import { isoViaduct } from "./isoViaduct.ts";
+import { cutViaduct, isoViaduct } from "./isoViaduct.ts";
+import { isoBlock } from "./isoBlocks.ts";
+import { isoWork } from "./isoWorks.ts";
 import { heighten, stretched } from "./isoHeights.ts";
-import { shedDress } from "./isoSheds.ts";
+import { finished } from "./isoHomes.ts";
 import { footprintSize, placeableFaces, type PlaceOpts, variantOf } from "./placeable.ts";
 
 const SEED = 1;
@@ -24,6 +27,8 @@ export const FILLS = [25, 50, 75, 100];
 export const FRAMES = 4;
 /** What shines at night, and in which colour. */
 const LIGHTS: Record<string, [number, number, number]> = { fire: [1, 0.66, 0.18], lit: [1, 0.86, 0.45], glass: [1, 0.86, 0.45] };
+
+const shine = (f: CartoonFace): CartoonFace => (LIGHTS[f.material ?? ""] ? { ...f, color: LIGHTS[f.material ?? ""], glow: true } : f);
 
 /** `v` turned by `angle` about the unit of `axis` (Rodrigues). */
 function rotate(v: Vec3, axis: Vec3, angle: number): Vec3 {
@@ -35,7 +40,8 @@ function rotate(v: Vec3, axis: Vec3, angle: number): Vec3 {
 /** The faces of a model as the iso sheets draw it (isoDress.ts), without the drawn puffs of smoke. */
 function facesOf(id: string, o: Partial<PlaceOpts>): ColoredFace[] {
   const { w, h } = footprintSize(id, o.size);
-  return isoDress(id, placeableFaces(id, { x: 0, y: 0, r: 0, seed: SEED, ...o }).filter((f) => f.part !== SMOKE_PART), w, h);
+  // some are drawn anew for the iso game, at the size of its trains, its plane and its persons
+  return isoWork(id, o.fill) ?? isoBlock(id) ?? isoDress(id, placeableFaces(id, { x: 0, y: 0, r: 0, seed: SEED, ...o }).filter((f) => f.part !== SMOKE_PART), w, h);
 }
 
 function siteRows(): SheetRow[] {
@@ -55,7 +61,9 @@ function modelRows(id: string, dress?: Dress): SheetRow[] {
   const row = (label: string, more: Partial<SheetRow> = {}): SheetRow => {
     const made: SheetRow = { label, faces, w, h, ...more };
     const risen = stretched(id, made.faces, tall);
-    return { ...made, faces: [...risen, ...shedDress(id, risen)] };
+    const done = finished(id, risen as ColoredFace[]);
+    // at night, the windows the last dressing has added shine too
+    return { ...made, faces: label === `lit_${id}` ? done.map(shine) : done };
   };
   const rows = [row(bld)];
   if (fills) FILLS.forEach((fill, k) => rows.push(row(`fill_${id}_${k + 1}`, { faces: at(fill), over: bld })));
@@ -84,14 +92,16 @@ function modelRows(id: string, dress?: Dress): SheetRow[] {
   }
 
   if (faces.some((f) => LIGHTS[f.material ?? ""])) {
-    const lit = faces.map((f): CartoonFace => (LIGHTS[f.material ?? ""] ? { ...f, color: LIGHTS[f.material ?? ""], glow: true } : f));
+    const lit = faces.map(shine);
     rows.push(row(`lit_${id}`, { faces: lit, keep: (f) => !!f.glow }));
   }
   if (dress) {
-    for (const level of [2, 3] as const) rows.push(row(`lvl_${id}_${level}`, { faces: [...levelFaces(faces as ColoredFace[], level, w, h, dress), ...hutSign(id, level, w, h).map((f) => ({ ...f, pts: f.pts.map((p) => [p[0], p[1], p[2] * 1.2 / tall] as Vec3) }))], over: bld }));
+    // the awnings of a level would bar the mouth of the engine shed: its levels add nothing
+    for (const level of [2, 3] as const) rows.push(row(`lvl_${id}_${level}`, { faces: [...(id === "atelier_locomotives" ? faces as ColoredFace[] : levelFaces(faces as ColoredFace[], level, w, h, dress)), ...hutSign(id, level, w, h).map((f) => ({ ...f, pts: f.pts.map((p) => [p[0], p[1], p[2] * 1.2 / tall] as Vec3) }))], over: bld }));
   }
   // a monument with pictures of its stages (Piles, Arches, Voie)
   if (id === "viaduc") for (const stage of [1, 2, 3] as const) rows.push(row(`stage_${id}_${stage}`, { faces: isoViaduct(stage) }));
+  if (id === "viaduc") for (const [part, faces] of cutViaduct()) rows.push(row(`cut_${id}_${part}`, { faces }));
   return id === "chantier" ? [...rows, ...siteRows()] : rows;
 }
 
@@ -102,7 +112,7 @@ export const drawnFaces = (id: string): CartoonFace[] => facesOf(id, {});
 export function isoFaces(id: string): CartoonFace[] {
   const faces = facesOf(id, {});
   const risen = stretched(id, faces, heighten(id));
-  return [...risen, ...shedDress(id, risen)];
+  return finished(id, risen);
 }
 
 /** The sheet and the Asset Manager group of model `id`. */
