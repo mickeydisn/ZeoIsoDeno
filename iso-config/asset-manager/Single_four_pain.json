@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "group": "Single_four_pain",
+  "mgroup": "4xBldAge3",
+  "src": "voxel-single/Single_four_pain.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 352,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_four_pain","footprint":[3,3],"anchor":[192,248]},
+    {"row":1,"label":"fill_four_pain_1","footprint":[3,3],"anchor":[192,248],"whole":true},
+    {"row":2,"label":"fill_four_pain_2","footprint":[3,3],"anchor":[192,248],"whole":true},
+    {"row":3,"label":"fill_four_pain_3","footprint":[3,3],"anchor":[192,248],"whole":true},
+    {"row":4,"label":"fill_four_pain_4","footprint":[3,3],"anchor":[192,248],"whole":true},
+    {"row":5,"label":"lit_four_pain","footprint":[3,3],"anchor":[192,248]}
+  ]
+}

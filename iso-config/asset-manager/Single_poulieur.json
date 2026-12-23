@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "group": "Single_poulieur",
+  "mgroup": "4xBldAge5",
+  "src": "voxel-single/Single_poulieur.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 320,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_poulieur","footprint":[3,3],"anchor":[192,216],"anim":{"base":"base_poulieur","part":"part_poulieur","frames":4,"speed":1.3}},
+    {"row":1,"label":"fill_poulieur_1","footprint":[3,3],"anchor":[192,216]},
+    {"row":2,"label":"fill_poulieur_2","footprint":[3,3],"anchor":[192,216]},
+    {"row":3,"label":"fill_poulieur_3","footprint":[3,3],"anchor":[192,216]},
+    {"row":4,"label":"fill_poulieur_4","footprint":[3,3],"anchor":[192,216]},
+    {"row":5,"label":"base_poulieur","footprint":[3,3],"anchor":[192,216]},
+    {"row":6,"label":"part_poulieur_0","footprint":[3,3],"anchor":[192,216]},
+    {"row":7,"label":"part_poulieur_1","footprint":[3,3],"anchor":[192,216]},
+    {"row":8,"label":"part_poulieur_2","footprint":[3,3],"anchor":[192,216]},
+    {"row":9,"label":"part_poulieur_3","footprint":[3,3],"anchor":[192,216]},
+    {"row":10,"label":"lit_poulieur","footprint":[3,3],"anchor":[192,216]}
+  ]
+}

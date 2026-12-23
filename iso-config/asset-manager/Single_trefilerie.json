@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "group": "Single_trefilerie",
+  "mgroup": "4xBldAge8",
+  "src": "voxel-single/Single_trefilerie.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 352,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_trefilerie","footprint":[3,3],"anchor":[192,248],"anim":{"base":"base_trefilerie","part":"part_trefilerie","frames":4,"speed":2.6}},
+    {"row":1,"label":"fill_trefilerie_1","footprint":[3,3],"anchor":[192,248]},
+    {"row":2,"label":"fill_trefilerie_2","footprint":[3,3],"anchor":[192,248]},
+    {"row":3,"label":"fill_trefilerie_3","footprint":[3,3],"anchor":[192,248]},
+    {"row":4,"label":"fill_trefilerie_4","footprint":[3,3],"anchor":[192,248]},
+    {"row":5,"label":"base_trefilerie","footprint":[3,3],"anchor":[192,248]},
+    {"row":6,"label":"part_trefilerie_0","footprint":[3,3],"anchor":[192,248]},
+    {"row":7,"label":"part_trefilerie_1","footprint":[3,3],"anchor":[192,248]},
+    {"row":8,"label":"part_trefilerie_2","footprint":[3,3],"anchor":[192,248]},
+    {"row":9,"label":"part_trefilerie_3","footprint":[3,3],"anchor":[192,248]},
+    {"row":10,"label":"lit_trefilerie","footprint":[3,3],"anchor":[192,248]}
+  ]
+}

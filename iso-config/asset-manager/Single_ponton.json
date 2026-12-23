@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "group": "Single_ponton",
+  "mgroup": "4xBldAge2",
+  "src": "voxel-single/Single_ponton.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_ponton","footprint":[2,2],"anchor":[96,152]},
+    {"row":1,"label":"fill_ponton_1","footprint":[2,2],"anchor":[96,152]},
+    {"row":2,"label":"fill_ponton_2","footprint":[2,2],"anchor":[96,152]},
+    {"row":3,"label":"fill_ponton_3","footprint":[2,2],"anchor":[96,152]},
+    {"row":4,"label":"fill_ponton_4","footprint":[2,2],"anchor":[96,152]},
+    {"row":5,"label":"lit_ponton","footprint":[2,2],"anchor":[96,152]}
+  ]
+}

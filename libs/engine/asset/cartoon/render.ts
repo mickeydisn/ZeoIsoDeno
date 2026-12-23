@@ -5,7 +5,7 @@
  */
 import { Raster } from "../../raster/raster.ts";
 import { projectModel, TO_CAMERA, turn } from "../voxelEnv/render.ts";
-import { cleanPalette, type Rgb, shade, toneOf } from "./palette.ts";
+import { cleanPalette, newPalette, type Palette, type Rgb, shade, toneOf } from "./palette.ts";
 
 export interface CartoonFace {
   pts: [number, number, number][];
@@ -52,12 +52,17 @@ function withoutTiny(faces: CartoonFace[]): CartoonFace[] {
 }
 
 /** `faces` seen with `turns` quarter turns, in a cell `w` x `h` whose origin is moved by (`dx`, `dy`). */
-export function renderCartoon(all: CartoonFace[], turns: number, cell: { w: number; h: number; dx: number; dy: number }, keep?: (f: CartoonFace) => boolean): Raster {
+export function renderCartoon(all: CartoonFace[], turns: number, cell: { w: number; h: number; dx: number; dy: number }, keep?: (f: CartoonFace) => boolean, shared: Palette = newPalette()): Raster {
   const faces = withoutTiny(all), normals = faces.map((f) => normalOf(f.pts));
-  const palette = cleanPalette(faces.map((f, i) => ({ color: f.color, area: Math.hypot(...normals[i]) })));
+  // the lights keep their own colour and stay out of the palette
+  const lit = faces.map((f, i) => ({ color: f.color, area: Math.hypot(...normals[i]), i })).filter((c) => !faces[c.i].glow);
+  const palette: Rgb[] = [];
+  cleanPalette(lit, shared).forEach((c, n) => palette[lit[n].i] = c);
   const W = cell.w * S, H = cell.h * S;
   const depth = new Float32Array(W * H).fill(-Infinity), owner = new Int32Array(W * H).fill(-1);
   const paint: Rgb[] = [], facing: Rgb[] = [];
+  // the samples any face reaches: the edges are only looked for there
+  const box = [W, H, -1, -1];
   faces.forEach((f, i) => {
     const raw = turn(normals[i], turns), len = Math.hypot(...raw) || 1, n: Rgb = [raw[0] / len, raw[1] / len, raw[2] / len];
     facing[i] = n, paint[i] = f.glow ? f.color : shade(palette[i], toneOf(n));
@@ -72,6 +77,7 @@ export function renderCartoon(all: CartoonFace[], turns: number, cell: { w: numb
       if (Math.abs(area) < 1e-9) continue;
       const x0 = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))), x1 = Math.min(W - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
       const y0 = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))), y1 = Math.min(H - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+      box[0] = Math.min(box[0], x0), box[1] = Math.min(box[1], y0), box[2] = Math.max(box[2], x1), box[3] = Math.max(box[3], y1);
       for (let y = y0; y <= y1; y++) {
         for (let x = x0; x <= x1; x++) {
           const px = x + 0.5, py = y + 0.5;
@@ -88,36 +94,36 @@ export function renderCartoon(all: CartoonFace[], turns: number, cell: { w: numb
   });
     // `keep`: only these faces are drawn (an overlay), the others still hide them
   const shown = faces.map((f) => (keep ? keep(f) : true)), glow = faces.map((f) => !!f.glow);
-  return outlined(W, H, cell, depth, owner, paint, facing, shown, glow);
+  return outlined(W, H, cell, box, depth, owner, paint, facing, shown, glow);
 }
 
 /** The samples turned into pixels, with the edges: round the drawing, before a drop in depth, along a crease. */
-function outlined(W: number, H: number, cell: { w: number; h: number }, depth: Float32Array, owner: Int32Array, paint: Rgb[], facing: Rgb[], shown: boolean[], glow: boolean[]): Raster {
+function outlined(W: number, H: number, cell: { w: number; h: number }, box: number[], depth: Float32Array, owner: Int32Array, paint: Rgb[], facing: Rgb[], shown: boolean[], glow: boolean[]): Raster {
   const sum = new Float64Array(cell.w * cell.h * 4);
-  const around = (r: number) => [[r, 0], [-r, 0], [0, r], [0, -r]];
+  const around = (r: number) => ({ x: [r, -r, 0, 0], y: [0, 0, r, -r] });
   const near = around(S), wide = around(S + 1);
   const at = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H ? -1 : owner[y * W + x] < 0 ? -1 : y * W + x);
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
+  for (let y = Math.max(0, box[1] - S - 1); y <= Math.min(H - 1, box[3] + S + 1); y++) {
+    for (let x = Math.max(0, box[0] - S - 1); x <= Math.min(W - 1, box[2] + S + 1); x++) {
       const k = y * W + x, i = owner[k];
       let c: Rgb | undefined, f = 1;
       if (i < 0) {
         // outside: one sheet px of edge, in the colour of what it goes round
-        for (const [ox, oy] of near) {
-          const q = at(x + ox, y + oy);
+        for (let e = 0; e < 4; e++) {
+          const q = at(x + near.x[e], y + near.y[e]);
           if (q >= 0 && shown[owner[q]] && !glow[owner[q]]) c = paint[owner[q]], f = 0.5;
         }
         if (!c) continue;
       } else {
         if (!shown[i]) continue;
         c = paint[i];
-        for (const [ox, oy] of glow[i] ? [] : wide) {
-          const q = at(x + ox, y + oy);
+        for (let e = 0; e < (glow[i] ? 0 : 4); e++) {
+          const q = at(x + wide.x[e], y + wide.y[e]);
           if (q < 0) f = Math.min(f, 0.72);
           else if (depth[q] - depth[k] > STEP) f = Math.min(f, 0.64);
         }
-        for (const [ox, oy] of glow[i] ? [] : near) {
-          const q = at(x + ox, y + oy);
+        for (let e = 0; e < (glow[i] ? 0 : 4); e++) {
+          const q = at(x + near.x[e], y + near.y[e]);
           if (q < 0 || owner[q] === i) continue;
           const a = facing[i], b = facing[owner[q]];
           if (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < 0.7 && toneOf(a) < toneOf(b)) f = Math.min(f, 0.8);

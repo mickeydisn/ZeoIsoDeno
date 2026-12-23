@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "group": "Single_tas_de_bois",
+  "mgroup": "4xBldAge1",
+  "src": "voxel-single/Single_tas_de_bois.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_tas_de_bois","footprint":[1,1],"anchor":[96,184]},
+    {"row":1,"label":"fill_tas_de_bois_1","footprint":[1,1],"anchor":[96,184],"whole":true},
+    {"row":2,"label":"fill_tas_de_bois_2","footprint":[1,1],"anchor":[96,184]},
+    {"row":3,"label":"fill_tas_de_bois_3","footprint":[1,1],"anchor":[96,184]},
+    {"row":4,"label":"fill_tas_de_bois_4","footprint":[1,1],"anchor":[96,184]}
+  ]
+}

@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { placeable } from "../placeable.ts";
 import { LOOKS, modelOf, type MoverLook } from "../moverLooks.ts";
-import { BOATS } from "../placeables/boats.ts";
+import { BOATS } from "@iso-engine/generator/voxelBuilding/placeable/placeables/boats.ts";
 import { cargoGeometry, cargoOf, CARGO_SHAPES } from "../cargo.ts";
 
 Deno.test("boats: each one keeps to its length and beam, on the water, under 6 000 triangles", () => {

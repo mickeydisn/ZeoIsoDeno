@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "group": "Single_aeroport",
+  "mgroup": "4xBldAge9",
+  "src": "voxel-single/Single_aeroport.png",
+  "imgType": "default",
+  "imgWidth": 768,
+  "imgHeight": 480,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_aeroport","footprint":[5,5],"anchor":[384,312],"anim":{"base":"base_aeroport","part":"part_aeroport","frames":4,"speed":1.6}},
+    {"row":1,"label":"fill_aeroport_1","footprint":[5,5],"anchor":[384,312]},
+    {"row":2,"label":"fill_aeroport_2","footprint":[5,5],"anchor":[384,312]},
+    {"row":3,"label":"fill_aeroport_3","footprint":[5,5],"anchor":[384,312]},
+    {"row":4,"label":"fill_aeroport_4","footprint":[5,5],"anchor":[384,312]},
+    {"row":5,"label":"base_aeroport","footprint":[5,5],"anchor":[384,312]},
+    {"row":6,"label":"part_aeroport_0","footprint":[5,5],"anchor":[384,312]},
+    {"row":7,"label":"part_aeroport_1","footprint":[5,5],"anchor":[384,312]},
+    {"row":8,"label":"part_aeroport_2","footprint":[5,5],"anchor":[384,312]},
+    {"row":9,"label":"part_aeroport_3","footprint":[5,5],"anchor":[384,312]},
+    {"row":10,"label":"lit_aeroport","footprint":[5,5],"anchor":[384,312]}
+  ]
+}

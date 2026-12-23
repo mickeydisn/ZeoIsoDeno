@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "group": "Single_quai_pierre",
+  "mgroup": "4xBldAge4",
+  "src": "voxel-single/Single_quai_pierre.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_quai_pierre","footprint":[2,2],"anchor":[192,152]},
+    {"row":1,"label":"fill_quai_pierre_1","footprint":[2,2],"anchor":[192,152]},
+    {"row":2,"label":"fill_quai_pierre_2","footprint":[2,2],"anchor":[192,152]},
+    {"row":3,"label":"fill_quai_pierre_3","footprint":[2,2],"anchor":[192,152]},
+    {"row":4,"label":"fill_quai_pierre_4","footprint":[2,2],"anchor":[192,152]},
+    {"row":5,"label":"lit_quai_pierre","footprint":[2,2],"anchor":[192,152]}
+  ]
+}

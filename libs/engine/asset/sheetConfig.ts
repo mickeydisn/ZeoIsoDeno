@@ -55,6 +55,8 @@ export type TypeAssetImageConfig = {
   anchor?: [number, number];
   /** A building with moving parts: the picture without them, and the parts' frames to draw over it. */
   anim?: { base: string; part: string; frames: number; speed: number };
+  /** An overlay stored as a whole picture: draw it in place of the building, not over it. */
+  whole?: boolean;
 };
 
 export type TypeAssetGroupConfig = {

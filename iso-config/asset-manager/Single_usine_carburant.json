@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "group": "Single_usine_carburant",
+  "mgroup": "4xBldAge9",
+  "src": "voxel-single/Single_usine_carburant.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 384,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_usine_carburant","footprint":[3,3],"anchor":[192,280],"anim":{"base":"base_usine_carburant","part":"part_usine_carburant","frames":4,"speed":5}},
+    {"row":1,"label":"fill_usine_carburant_1","footprint":[3,3],"anchor":[192,280]},
+    {"row":2,"label":"fill_usine_carburant_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":3,"label":"fill_usine_carburant_3","footprint":[3,3],"anchor":[192,280]},
+    {"row":4,"label":"fill_usine_carburant_4","footprint":[3,3],"anchor":[192,280]},
+    {"row":5,"label":"base_usine_carburant","footprint":[3,3],"anchor":[192,280]},
+    {"row":6,"label":"part_usine_carburant_0","footprint":[3,3],"anchor":[192,280]},
+    {"row":7,"label":"part_usine_carburant_1","footprint":[3,3],"anchor":[192,280]},
+    {"row":8,"label":"part_usine_carburant_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":9,"label":"part_usine_carburant_3","footprint":[3,3],"anchor":[192,280]},
+    {"row":10,"label":"lit_usine_carburant","footprint":[3,3],"anchor":[192,280]}
+  ]
+}

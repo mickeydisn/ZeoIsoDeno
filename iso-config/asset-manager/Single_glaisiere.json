@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "group": "Single_glaisiere",
+  "mgroup": "4xBldAge1",
+  "src": "voxel-single/Single_glaisiere.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_glaisiere","footprint":[3,3],"anchor":[192,120]},
+    {"row":1,"label":"fill_glaisiere_1","footprint":[3,3],"anchor":[192,120]},
+    {"row":2,"label":"fill_glaisiere_2","footprint":[3,3],"anchor":[192,120]},
+    {"row":3,"label":"fill_glaisiere_3","footprint":[3,3],"anchor":[192,120]},
+    {"row":4,"label":"fill_glaisiere_4","footprint":[3,3],"anchor":[192,120]}
+  ]
+}

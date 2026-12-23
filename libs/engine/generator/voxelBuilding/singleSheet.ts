@@ -9,6 +9,7 @@ import { ASSET_CELL_H, ASSET_CELL_W, ASSET_CONF_VERSION, ASSET_DIRS_4 } from "..
 import { DIR_TURNS } from "../../asset/tileIso/tileIsoConfig.ts";
 import { projectModel } from "../../asset/voxelEnv/render.ts";
 import { type CartoonFace, renderCartoon } from "../../asset/cartoon/render.ts";
+import { newPalette } from "../../asset/cartoon/palette.ts";
 import { quantize } from "../../asset/cartoon/quantize.ts";
 import type { TypeAssetImageConfig } from "../../asset/sheetConfig.ts";
 import { Raster } from "../../raster/raster.ts";
@@ -26,7 +27,8 @@ export interface SheetRow {
   h: number;
   /** An overlay: only these faces are drawn (the others still hide them). */
   keep?: (f: CartoonFace) => boolean;
-  /** An overlay: only the pixels that differ from the picture of this label (a row before this one). */
+  /** An overlay: only the pixels that differ from the picture of this label (a row before this one). Kept whole (and
+   * said so, `whole`) when things of that picture vanish: it is then drawn in its place. */
   over?: string;
   anim?: TypeAssetImageConfig["anim"];
 }
@@ -35,6 +37,12 @@ const centred = ({ faces, w, h }: SheetRow): CartoonFace[] => {
   const mid = [(Math.max(1, w) - 1) / 2, (Math.max(1, h) - 1) / 2];
   return faces.map((f) => ({ ...f, pts: f.pts.map((p) => [p[0] - mid[0], p[1] - mid[1], p[2]] as Vec3) }));
 };
+
+/** How many pixels of a drawing may vanish (an overlay cannot rub them out) before it is stored whole. */
+const VANISHED = 60;
+
+const vanished = (picture: Raster, under: Raster): number =>
+  picture.data.reduce((n, v, i) => n + (i % 4 === 3 && v < 64 && under.data[i] > 128 ? 1 : 0), 0);
 
 /** The pixels of `picture` that are not those of `under`; the others transparent. */
 function difference(picture: Raster, under: Raster): Raster {
@@ -65,15 +73,16 @@ export function singleSheet(group: string, rows: SheetRow[], mgroup = SINGLE_MGR
   const ch = Math.max(ASSET_CELL_H, Math.ceil((up + tiles * 16 + 8 + 2) / 32) * 32);
   const under = (r: number) => (Math.max(1, rows[r].w) + Math.max(1, rows[r].h)) * 16 + 8;
   const image = new Raster(ASSET_DIRS_4.length * cw, rows.length * ch);
-  const drawn: Raster[][] = [];
+  const drawn: Raster[][] = [], whole: boolean[] = [];
+  // one palette for the whole group: a wall keeps its colour from one picture to the next
+  const palette = newPalette();
   rows.forEach((row, r) => {
     const base = row.over === undefined ? -1 : rows.findIndex((q) => q.label === row.over);
-    drawn[r] = ASSET_DIRS_4.map((dir, c) => {
-      const cell = renderCartoon(models[r], DIR_TURNS[dir] ?? 0, { w: cw, h: ch, dx: cw / 2 - ox, dy: ch - under(r) - oy }, row.keep);
-      const picture = base < 0 ? cell : difference(new Raster(cw, ch, cell.data.slice()), drawn[base][c]);
-      image.put(picture, c * cw, r * ch);
-      return cell;
-    });
+    drawn[r] = ASSET_DIRS_4.map((dir) =>
+      renderCartoon(models[r], DIR_TURNS[dir] ?? 0, { w: cw, h: ch, dx: cw / 2 - ox, dy: ch - under(r) - oy }, row.keep, palette)
+    );
+    whole[r] = base >= 0 && drawn[r].some((cell, c) => vanished(cell, drawn[base][c]) > VANISHED);
+    drawn[r].forEach((cell, c) => image.put(base < 0 || whole[r] ? cell : difference(new Raster(cw, ch, cell.data.slice()), drawn[base][c]), c * cw, r * ch));
   });
   quantize(image);
   const config = {
@@ -93,6 +102,7 @@ export function singleSheet(group: string, rows: SheetRow[], mgroup = SINGLE_MGR
       footprint: [Math.max(1, row.w), Math.max(1, row.h)],
       anchor: [cw / 2, ch - under(r)],
       ...(row.anim ? { anim: row.anim } : {}),
+      ...(whole[r] ? { whole: true } : {}),
     })),
   };
   return { image, config };
