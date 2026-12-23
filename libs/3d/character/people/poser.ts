@@ -112,6 +112,13 @@ export class Poser {
       neck.quaternion.premultiply(above.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(side, -0.38)).multiply(above));
     }
     if (source === "idle") this.atEase();
+    // the player's own person: chin up (his face is seen from above) and wide gestures, read from far
+    if (this.stance.hero) {
+      if (!BENT.has(name)) this.bend("Head", -0.32);
+      const wave = Math.sin(share * Math.PI);
+      if (name === "swing") this.bend("spine_02", -0.3 + 0.75 * (0.5 - 0.5 * Math.cos(share * Math.PI * 2)));
+      if (name === "gather") this.bend("spine_02", 0.45 * wave);
+    }
     // the one at rest looks up a little, towards who looks at him
     if (name === "idle" && this.stance.still) this.bend("Head", -0.2);
     if (this.shape.stoop && name !== "sit") {
@@ -195,7 +202,9 @@ export class Poser {
   /** Both hands bring the tool from over the right shoulder down in front (our own stroke: the pack's lunge falls over). */
   private stroke(share: number): void {
     const b = this.bones, down = 0.5 - 0.5 * Math.cos(share * Math.PI * 2);
-    const grip = new THREE.Vector3(-0.2, 1.5, 0.12).lerp(new THREE.Vector3(-0.06, 0.95, 0.42), down);
+    // (the player lifts it higher and brings it lower)
+    const [top, low] = this.stance.hero ? [1.78, 0.72] : [1.5, 0.95];
+    const grip = new THREE.Vector3(-0.2, top, 0.12).lerp(new THREE.Vector3(-0.06, low, 0.42), down);
     const way = new THREE.Vector3(-0.35, 0.75, -0.55).lerp(new THREE.Vector3(0, -0.45, 0.9), down).normalize();
     reach(b.upperarm_r, b.lowerarm_r, b.hand_r, this.world(grip), new THREE.Vector3(-0.9, -0.2, -0.2));
     reach(b.upperarm_l, b.lowerarm_l, b.hand_l, this.world(grip.clone().addScaledVector(way, 0.2)), new THREE.Vector3(0.9, -0.4, 0));

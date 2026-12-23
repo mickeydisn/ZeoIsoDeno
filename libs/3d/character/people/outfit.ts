@@ -55,6 +55,8 @@ export interface Stance {
   tool?: number[];
   /** The hands are held only standing: they swing with the walk. */
   still?: boolean;
+  /** The player's own person: chin up, wide gestures, a stronger line from far. */
+  hero?: boolean;
 }
 
 /** What makes two people of the same entry differ: another face, another build [width, height]. */
