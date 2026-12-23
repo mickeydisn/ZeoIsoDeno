@@ -27,13 +27,34 @@ const VERB_TEXT: Record<OutingVerb, string> = {
 /** Pixels between the thing and its label. */
 const LIFT = 70;
 
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+/** Updates between two measures of what the label must not cover, and the space left between them (px). */
+const MEASURE = 30, GAP = 10;
+
+/** How far to move a label right (or down, when there is no room) so it does not cover `card`. */
+export function besideCard(label: Box, card: Box | null, width: number): { dx: number; dy: number } {
+  if (!card || label.left >= card.right + GAP || label.right <= card.left || label.top >= card.bottom + GAP || label.bottom <= card.top) return { dx: 0, dy: 0 };
+  const dx = card.right + GAP - label.left;
+  return label.right + dx <= width ? { dx, dy: 0 } : { dx: 0, dy: card.bottom + GAP - label.top };
+}
+
 export class OutingView {
   readonly root = h("button", { type: "button", class: "jeu-outing", hidden: true }, h("i", {}), h("span", {}));
   private key = "";
   /** Where the mark was last drawn. */
   private last: { x: number; y: number } | null = null;
 
-  constructor(go: () => void) {
+  private size = { w: 0, h: 0 };
+  private under: Box | null = null;
+  private wait = 0;
+
+  /** `card`: what the label never covers (the quest card), in px of the screen. */
+  constructor(go: () => void, private card: () => Box | null = () => null) {
     this.root.addEventListener("click", go);
   }
 
@@ -56,9 +77,12 @@ export class OutingView {
       const [picture, label] = this.root.children as unknown as HTMLElement[];
       picture.style.backgroundImage = `url(${iconUrl(o.reward.id)})`;
       label.textContent = text;
+      this.wait = 0;
     }
-    this.last = { x, y };
+    if (--this.wait <= 0) this.wait = MEASURE, this.size = { w: this.root.offsetWidth, h: this.root.offsetHeight }, this.under = this.card();
+    const { w, h: high } = this.size, off = besideCard({ left: x - w / 2, right: x + w / 2, top: y - LIFT - high, bottom: y - LIFT }, this.under, spot.width);
+    this.last = { x: x + off.dx, y: y + off.dy };
     this.root.classList.toggle("far", far);
-    this.root.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, calc(-100% - ${LIFT}px))`;
+    this.root.style.transform = `translate(${Math.round(this.last.x)}px, ${Math.round(this.last.y)}px) translate(-50%, calc(-100% - ${LIFT}px))`;
   }
 }

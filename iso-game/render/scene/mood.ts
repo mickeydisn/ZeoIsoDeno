@@ -13,7 +13,7 @@ const LOW = 6;
 /** The same for the clouds over the unknown map, and their colour. */
 const HAZE = 12, CLOUD = "rgba(38, 50, 62, .93)";
 /** Colour the scene is multiplied by at full night */
-const NIGHT = [74, 92, 150];
+const NIGHT = [132, 152, 208];
 const LAMP = "#ffc27a";
 
 export class MoodPass {
