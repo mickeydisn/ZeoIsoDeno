@@ -143,7 +143,8 @@ export class TutorialView {
     const keys = (g ? g.keys : t.key ? [t.key] : []).filter((k) => !g || k !== "click");
     const folded = !!g && this.folded === g.id;
     const [key = ""] = keys.filter((k) => k !== "click" && k !== "move").flatMap((k) => this.keyOf(k));
-    const full = g ? this.say(g.text, { item: g.item ? nameOf(this.rules, g.item) : "", key }) : "";
+    const lacking = g?.item ?? g?.needs.find((n) => n.have < n.n)?.id;
+    const full = g ? this.say(g.text, { item: lacking ? nameOf(this.rules, lacking) : "", key }) : "";
     this.root.hidden = false;
     const see = t.place !== undefined || t.item || t.research;
     this.root.replaceChildren(
