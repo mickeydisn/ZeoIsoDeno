@@ -43,17 +43,18 @@ try {
       for (let i = 0; i < 2; i++) for (let k = 0; k < 2; k++) cells.push({ x: x + i, y: y + k });
       s.placed.push({ id: id++, build: "woodpile", x, y, r: 0, built: true, progress: 1, cells, input: [], store, worker: null, supply: 0 });
     };
-    put(0, 0); put(12, 0); put(12, 4); put(0, 7); put(0, 9);
-    const at = s.placed.slice(-5);
+    put(0, 0); put(12, 0); put(12, 4); put(0, 7); put(0, 9); put(9, 7);
+    const at = s.placed.slice(-6);
     for (const p of at) (p.x += ox, p.y += oy, p.cells.forEach((c) => (c.x += ox, c.y += oy)));
     at[0].store = [{ id: "wood", n: 60 }];
     at[3].store = [{ id: "stone", n: 60 }];
     at[4].store = [{ id: "plank", n: 30 }];
+    at[5].store = [{ id: "wood", n: 100000 }]; // a full reserve: the strap to it jams
     s.citizens = [];
     s.inventory = { ...s.inventory, slots: [{ id: "iron_ingot", n: 40 }, { id: "iron_ingot", n: 20 }] };
     s.nextId = id;
     j.session.state = s;
-    console.log("DONNÉ: âge 8, Les courroies, sol dégagé, 5 réserves (60 bois, 60 pierres, 30 planches), 60 lingots de fer, aucun habitant");
+    console.log("DONNÉ: âge 8, Les courroies, sol dégagé, 6 réserves (60 bois, 60 pierres, 30 planches, une pleine), 60 lingots de fer, aucun habitant");
     w.player.spawn(ox + k + 7.5, oy + k + 4.5);
     window.__o = { ox, oy };`);
   await wait(4000);
@@ -86,18 +87,24 @@ try {
   await drag([2, 0], [11, 0]); // the main line
   await drag([5, 1], [5, 4]); // starts beside it: takes one piece in two
   await drag([6, 4], [11, 4]);
-  await drag([2, 7], [8, 7]); // ends on nothing: it fills up and stops
+  await drag([2, 7], [8, 7]); // ends on a full reserve: it fills up and stops
   await run(`j.route.kind = "belt";`);
   await drag([2, 9], [8, 9]); // the electric one, with no current
   await p.keyboard.press("Escape");
   await run(`j.setTool(null);`);
   await p.mouse.move(800, 150);
   for (let i = 0; i < 3; i++) (await p.mouse.wheel({ deltaY: -300 }), await wait(150));
-  await wait(40000);
-  const got = await run(`const s = j.session.state; return { lines: (s.belts ?? []).map((b) => [b.tiles.length, (b.line ?? []).length]),
+  const look = () => run(`const s = j.session.state; return { t: Math.round(s.time), lines: (s.belts ?? []).map((b) => [s.paths[b.tiles[0]], b.tiles.length, (b.line ?? []).length, (b.line ?? [])[0]?.[1] ?? "-"]),
     stores: s.placed.filter((p) => p.build === "woodpile" && p.x >= window.__o.ox).map((p) => p.store.map((x) => x.n + " " + x.id).join("+")) };`);
-  console.log("après 40 s", JSON.stringify(got));
-  await p.screenshot({ path: `${out}/partage.png` as any });
+  await wait(30000);
+  console.log("après 30 s", JSON.stringify(await look()));
+  const clip = { x: 100, y: 60, width: 1400, height: 660 };
+  await p.screenshot({ path: `${out}/partage.png` as any, clip });
+  await wait(1500);
+  const got = await look();
+  console.log("après 31 s", JSON.stringify(got));
+  await p.screenshot({ path: `${out}/partage-2.png` as any, clip });
+  c.check("the strap to the full reserve is jammed, the electric belt is empty", got.lines[3]?.[2] >= 10 && got.lines[4]?.[2] === 0, got.lines);
   c.check("the branch and the main line both deliver", /wood/.test(got.stores[1]) && /wood/.test(got.stores[2]), got.stores);
   c.finish();
 } finally {

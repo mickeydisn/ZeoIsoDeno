@@ -4,6 +4,7 @@ import { assert, assertEquals } from "@std/assert";
 import type * as THREE from "three";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { BeltView } from "../web/beltView.ts";
+import { trainMaterial } from "../web/trainMesh.ts";
 
 const rules = { items: [{ id: "iron_ore", color: "#8a5a40" }, { id: "iron", color: "#999999" }], builds: [], settings: { beltPerMin: 480 }, unlocks: [] } as unknown as Rules;
 const state = (belts: GameState["belts"], kind = "strap") => ({ placed: [], belts, paths: Object.fromEntries((belts ?? []).flatMap((b) => b.tiles.map((k) => [k, kind]))) }) as unknown as GameState;
@@ -40,4 +41,11 @@ Deno.test("belt view: an arm the player placed, empty, loaded, swinging, then go
   }
   view.update(1, { paths: {}, placed: [] } as unknown as GameState, armed);
   assertEquals([count(view, "arm-claw"), count(view, "piece-ingots")], [0, 0]);
+});
+
+Deno.test("belt view: its coloured instances never share the material of the rails (the page stopped)", () => {
+  const view = new BeltView(() => 0);
+  view.update(1, state([{ tiles: ["0,0", "1,0"], acc: 0 }]), rules);
+  const meshes = view.group.children as THREE.InstancedMesh[];
+  assert(meshes.length > 0 && meshes.every((m) => m.instanceColor && m.material !== trainMaterial()));
 });
