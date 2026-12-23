@@ -127,6 +127,16 @@ Deno.test("the ground under a building is made flat, and its own again when it g
   assertEquals([lands[1].level, land.levelAt(3, 0)], [cells.map((c) => ({ ...c, level: null })), 3]);
 });
 
+Deno.test("a path may give levels too: only the tiles that change are sent", () => {
+  const { s, lands, land } = scene();
+  s.setLevels("grade", [{ x: 1, y: 1, level: 2 }, { x: 2, y: 1, level: 3 }]);
+  s.step(0);
+  s.setLevels("grade", [{ x: 1, y: 1, level: 2 }, { x: 3, y: 1, level: 4 }]);
+  s.step(0);
+  assertEquals(lands[1].level, [{ x: 2, y: 1, level: null }, { x: 3, y: 1, level: 4 }]);
+  assertEquals([1, 2, 3].map((x) => land.levelAt(x, 1)), [2, 0, 4]);
+});
+
 Deno.test("the areas not explored are told once, and again when one is found", () => {
   const { s, sent } = scene();
   s.mood.fog("a", (x) => x < 16);

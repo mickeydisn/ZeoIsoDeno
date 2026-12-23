@@ -43,11 +43,15 @@ function siteBar(p: Placed): SceneMark[] {
   return [{ kind: "mark", id: `bar-${p.id}`, shape: "bar", ...boxOf(p.cells), up: 58, value: p.progress, color: "#ffc94a" }];
 }
 
+/** The flames of a fire that burns. */
+const flames = (p: Placed, def: BuildDef): SceneThing[] =>
+  p.built && def.role === "fire" ? [{ kind: "sprite", id: `fire-${p.id}`, label: "fx_fire", ...boxOf(p.cells), dir: "NE", fps: 8 }] : [];
+
 export function buildingThings(s: GameState, rules: Rules): SceneThing[] {
   const defs = new Map(rules.builds.map((b) => [b.id, b]));
   return s.placed.flatMap((p): SceneThing[] => {
     const def = defs.get(p.build), thing = def && buildingThing(p, def);
-    return thing ? [thing, ...(def.salvage ? [] : siteBar(p))] : [];
+    return thing ? [thing, ...flames(p, def), ...(def.salvage ? [] : siteBar(p))] : [];
   });
 }
 
