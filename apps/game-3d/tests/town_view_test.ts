@@ -20,7 +20,9 @@ Deno.test("town plan: every build exists, nothing overlaps, every home has its h
   for (const [, people] of TOWN_RANKS) {
     for (const biome of Object.keys(SPECIALITY)) {
       const t = town(biome, Math.max(6, people)), p = townPlan(t, size);
-      assertEquals(p.things.filter((a) => a.house).length, t.homes);
+      // a hamlet is read by its huts: one for two inhabitants, never fewer than its homes
+      const houses = p.look === "hamlet" ? Math.max(t.homes!, Math.ceil(t.people! / 2)) : t.homes!;
+      assertEquals(p.things.filter((a) => a.house).length, Math.min(houses, p.look === "hamlet" ? 14 : houses));
       const taken = new Set<string>();
       for (const a of p.things) {
         assert(rules.builds.some((b) => b.id === a.build), a.build);
