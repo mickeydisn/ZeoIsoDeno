@@ -110,7 +110,7 @@
         {
           "id": "check-deps",
           "title": "Autoriser game-iso2 dans le contrôle des liens",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "La liste des pages de jeu est écrite en dur dans check-deps.ts.",
           "where": [
@@ -120,7 +120,7 @@
         {
           "id": "sans-alias",
           "title": "Interdire @game-page/ dans game-iso2, avec un test",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Environ 25 fichiers de game-iso s'en servent. Dans la copie : chemins relatifs.",
           "where": [
@@ -130,7 +130,7 @@
         {
           "id": "border",
           "title": "Étendre les tests de frontière du protocole",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Le chemin de game-iso est écrit en dur dans ces contrôles.",
           "where": [
@@ -141,7 +141,7 @@
         {
           "id": "menu-des-apps",
           "title": "Ajouter game-iso2 au menu, à l'accueil et au serveur",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Même nom pour le dossier, l'adresse et l'identifiant.",
           "where": [
@@ -152,7 +152,7 @@
         {
           "id": "garde-game-iso",
           "title": "Un test qui prouve que game-iso n'a pas changé",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Image et messages de game-iso comparés avant et après chaque étape.",
           "where": [
@@ -276,31 +276,31 @@
         {
           "id": "quartiers",
           "title": "Pose des maisons d'un quartier et largeur des rues",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "courbes",
           "title": "Courbe et place des wagons",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "fils",
           "title": "Fils électriques, navettes des porteurs et chemins des bateaux",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "cultures",
           "title": "Étapes des champs",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "formes-de-route",
           "title": "Forme d'une case de route selon ses voisines",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "La même signature servira à choisir l'image en 2D."
         },
@@ -389,7 +389,7 @@
         {
           "id": "code-de-carte",
           "title": "Partager le code de carte et le terrain de départ",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "where": [
             "libs/engine/generator/map/lands.ts"
@@ -398,36 +398,36 @@
         {
           "id": "terrain-memoire",
           "title": "Un terrain en mémoire, lu tout de suite par les règles",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
           "detail": "Près de quoi, combien de minerai, bloqué, eau, navigable."
         },
         {
           "id": "eau-et-pente",
           "title": "La même règle d'eau et de pente",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "La pente est comptée en unités 3D : à convertir en niveaux iso."
         },
         {
           "id": "decalage",
           "title": "Régler le décalage d'une demi-case",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "La 3D décale ses cases ; la 2D non."
         },
         {
           "id": "camp",
           "title": "Poser le même camp de départ",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "meme-reponse",
           "title": "Tester que les deux jeux acceptent les mêmes poses",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Sur 20 cartes et tous les bâtiments."
+          "detail": "Réponses identiques sur 12 000 poses, 10 cartes et 152 bâtiments."
         }
       ]
     },
@@ -457,27 +457,27 @@
         {
           "id": "prefixe",
           "title": "Un rangement à préfixe pour chaque jeu",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "ecritures-directes",
           "title": "Faire passer les écritures directes par ce rangement",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Cartes d'aide, écran de fin, petite carte."
         },
         {
           "id": "echange",
           "title": "Passer une partie de la 3D à l'iso par fichier",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Même format des deux côtés."
         },
         {
           "id": "test",
           "title": "Tester qu'aucun jeu ne voit ni n'efface les parties de l'autre",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         }
       ]
@@ -593,42 +593,42 @@
         {
           "id": "astronaute",
           "title": "L'astronaute à visière noire, marche et gestes",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
           "detail": "8 directions : marcher, couper, miner, cueillir, bâtir."
         },
         {
           "id": "metiers",
           "title": "Les 9 métiers, femme et homme",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
           "detail": "D'après les dessins validés pour la 3D."
         },
         {
           "id": "animaux",
           "title": "Les 8 animaux validés",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
           "detail": "Mouton, vache, poule, cerf, loup, sanglier, cheval, lapin."
         },
         {
           "id": "vehicules",
           "title": "Charrettes, bateaux, dirigeable, robots",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "12 allures dans moverLooks.ts, dont 7 bateaux."
+          "detail": "Robot et avion refaits après l'avis de Gaïlen ; planche d'échelles faite."
         },
         {
           "id": "trains",
           "title": "Locomotive, tender, 5 wagons, version électrique",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
           "detail": "16 directions pour des courbes propres."
         },
         {
           "id": "icones",
           "title": "Vérifier que les 138 objets ont une icône",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "202 images existent déjà.",
           "where": [
@@ -952,33 +952,34 @@
         {
           "id": "ressources",
           "title": "Relier chaque ressource à son image",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "17 cueillettes à l'âge 1, plus celles des âges suivants."
         },
         {
           "id": "etats",
           "title": "Arbre coupé, souche, repousse, champ qui mûrit",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "sol",
           "title": "Un sol plus riche, dans le style iso",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "Herbe, sable, terre battue, neige ; raccords doux entre les cases."
+          "detail": "Pièces dessinées (herbe, sable, terre, neige, pierre, raccords). Pas encore posées dans le jeu."
         },
         {
           "id": "eau",
           "title": "Une eau animée et des rives propres",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Pièces dessinées (4 images d'eau, rives). Pas encore posées dans le jeu."
         },
         {
           "id": "minerais",
           "title": "Gisements visibles, qui s'épuisent",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
@@ -1017,40 +1018,40 @@
         {
           "id": "raccords",
           "title": "Les raccords d'un chemin avec ses voisins",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "Droit, coude, T, croix, bout, pente."
+          "detail": "16 raccords dessinés pour chaque chemin ; à poser dans le jeu."
         },
         {
           "id": "dix-chemins",
           "title": "Les 10 sortes de chemins",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
           "detail": "Sentier, terre, pierre, rue, courroie, tapis, rail et les autres."
         },
         {
           "id": "ponts",
           "title": "Les ponts, au-dessus de l'eau",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "tapis",
           "title": "Les tapis avec leurs objets qui avancent",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
           "detail": "Virages, bras, passages sous terre."
         },
         {
           "id": "rails",
           "title": "Rails, courbes, aiguillages, butoirs, passages à niveau",
-          "state": "todo",
+          "state": "doing",
           "effort": "M"
         },
         {
           "id": "fils",
           "title": "Poteaux et fils électriques",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         }
       ]
@@ -1333,7 +1334,7 @@
         {
           "id": "copie",
           "title": "Copier la page avec ses propres chemins",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Serveur, menu, clés du navigateur et tests compris."
         },
