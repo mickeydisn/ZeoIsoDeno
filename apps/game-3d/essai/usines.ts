@@ -1,7 +1,7 @@
 /**
  * The buildings with the worked-iron look beside the age 1 hut, in the real page, all at work:
  * normal zoom and a closer crop, by day and by night.
- *   deno run -A --no-lock usines.ts <port> <folder of the pictures> <prefix> [set: premier | a | b | c | r | d | e]
+ *   deno run -A --no-lock usines.ts <port> <folder of the pictures> <prefix> [set: premier | a | b | c | r | d | e | f]
  */
 import puppeteer from "npm:puppeteer-core@23";
 const [port, out, prefix = "usines", which = "premier"] = Deno.args, wait = (n: number) => new Promise((r) => setTimeout(r, n));
@@ -25,6 +25,7 @@ try {
       c: [["hutte", -1, 1, 2], ["fonderie_vapeur", -8, -4, 3], ["scierie_vapeur", -4, -4, 3], ["tuyauterie", 1, -4, 3], ["taillerie_engrenages", 5, -4, 3], ["atelier_machines", -8, 0, 3], ["trefilerie", -5, 0, 3], ["usine_circuits", 3, 3, 3], ["plasturgie", -6, 4, 3]],
       d: [["hutte", -1, 1, 2], ["four_alliages", -8, -4, 3], ["atelier_coques", -4, -4, 3], ["champ_solaire", 1, -4, 3], ["usine_carburant", 5, -4, 3], ["chantier_traverses", -8, 0, 3], ["moulin_vapeur", -4, 0, 3], ["four_chaux", 3, -1, 2]],
       e: [["hutte", -1, 1, 2], ["atelier_locomotives", -8, -4, 3], ["wagonnerie", -4, -4, 3], ["serre_cristaux", 1, -4, 3], ["aimanterie", 5, -4, 3], ["atelier_dynamos", -8, 0, 3], ["fabrique_batteries", -4, 0, 3], ["four_chaux", 3, -1, 2]],
+      f: [["hutte", -1, 1, 2], ["fromagerie", -8, -4, 3], ["verger", -4, -4, 3], ["lamperie", 1, -4, 3], ["conserverie", 5, -4, 3], ["atelier_locomotives", -8, 0, 3], ["chantier_traverses", -4, 0, 3], ["gare", 2, 0, 4]],
       r: [["hutte", -3, 1, 2], ["puits_petrole", -6, -3, 3], ["raffinerie", -1, -3, 3], ["four_chaux", 4, -3, 2]],
     };
     (sets[which] ?? sets.premier).forEach(([piece, x, y, w], i) => {
@@ -90,5 +91,29 @@ try {
       const w = (globalThis as any).__jeu.works;
       return JSON.stringify({ smoke: w.moving.smoke().slice(0, 3), n: w.moving.smoke().length, fires: w.fires.fires.length });
     }));
+  }
+  // the lime kiln only exists on the ocean world: travel there (the ending is forced) and place it beside the player
+  if (which === "f") {
+    console.log("OCEAN", await p.evaluate(async () => {
+      const j = (globalThis as any).__jeu, S = j.session;
+      const put = (building: string, id: number, dx: number, w: number) => {
+        const s = S.state, def = S.rules.builds.find((d: any) => d.building === building), X = Math.floor(s.player.x) + dx, Y = Math.floor(s.player.y) - 3;
+        if (!def) return false;
+        const cells = Array.from({ length: w * w }, (_, k) => ({ x: X + (k % w), y: Y + Math.floor(k / w) }));
+        s.placed.push({ id, build: def.id, x: X, y: Y, r: 0, cells, progress: 1, built: true, store: [{ id: "rocket_fuel", n: 60 }], input: [], worker: null, supply: null });
+        return true;
+      };
+      S.state.ended = true;
+      const pad = put("pas_de_tir", 990, -8, 5);
+      S.state.inventory = [...S.state.inventory, { id: "rocket_fuel", n: 60 }];
+      S.dispatch({ type: "travel", planet: "oceane" });
+      await new Promise((r) => setTimeout(r, 4000));
+      const kiln = put("four_chaux", 991, 2, 3);
+      S.state.time = (3 / 24) * 24 * 60;
+      S.dispatch({ type: "tick", dt: 0.1 });
+      return JSON.stringify({ pad, planet: S.state.planet, kiln });
+    }));
+    await wait(14000);
+    await p.screenshot({ path: `${out}/${prefix}-ocean.png` as any });
   }
 } finally { await b.close(); }

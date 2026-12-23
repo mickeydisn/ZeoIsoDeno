@@ -2,8 +2,11 @@
  * The "railway" kit (age 7): brick halls with glass roofs, rails on sleepers,
  * a real small locomotive at the works and the station, a stone viaduct.
  */
+import { dispatchHouse, inkHouse } from "./forgedWords.ts";
+import { railStation } from "./forgedRoads.ts";
+import { cannery as forgedCannery, tinWorks } from "./forgedWorkshops.ts";
 import { locomotive, wagon } from "./vehicles.ts";
-import { box, chimney, crate, cyl, disc, hall, heaped, lumps, type Piece, pieceArchetype, pipe, rod, sized, smoke, tank, windows, yard } from "./worksParts.ts";
+import { box, cyl, lumps, type Piece, pieceArchetype, sized, tank, yard } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { sleeperYard, steamMill, locoWorks, wagonShop } from "./forgedRails.ts";
 
@@ -15,92 +18,6 @@ export function track(x: number, y: number, len: number, z0 = 0.035): Primitive[
     box("steel", len, 0.035, 0.035, x, y - 0.14, z0 + 0.035), box("steel", len, 0.035, 0.035, x, y + 0.14, z0 + 0.035),
   ];
 }
-
-/** A tin can with its label. */
-const can = (x: number, y: number, z: number, label: string): Primitive[] =>
-  [cyl("rivet", 0.1, 0.19, x, y, z, 9), cyl(label, 0.104, 0.11, x, y, z + 0.04, 9)];
-
-const canworks: Piece = (rng, _hr, fill) => [
-  ...yard(3, "ballast"),
-  ...hall(-0.65, -0.9, 1.4, 0.8, 0.62),
-  ...chimney(0.55, -1.1, 1.4, rng, 0.11),
-  // the stamping press and its sheets of iron
-  box("ironB", 0.6, 0.55, 0.3, -0.75, 0.35, 0), box("iron", 0.12, 0.2, 0.7, -0.98, 0.35, 0.3), box("iron", 0.12, 0.2, 0.7, -0.52, 0.35, 0.3), box("red", 0.66, 0.3, 0.18, -0.75, 0.35, 0.95),
-  cyl("steel", 0.05, 0.3, -0.75, 0.35, 0.68, 8), cyl("rivet", 0.18, 0.07, -0.75, 0.35, 0.55, 10),
-  ...[0, 1, 2, 3].map((i) => box(i % 2 ? "rivet" : "steel", 0.6, 0.4, 0.035, -0.8, 1.05, i * 0.04, i * 0.05)),
-  // a giant bare can, the sign
-  cyl("rivet", 0.38, 0.75, 0.9, -0.3, 0, 16), cyl("steelB", 0.4, 0.05, 0.9, -0.3, 0.12, 16), cyl("steelB", 0.4, 0.05, 0.9, -0.3, 0.6, 16), cyl("steel", 0.3, 0.012, 0.9, -0.3, 0.75, 16),
-  // the pyramid of shiny cans
-  ...heaped(14, fill, (i) => {
-    const level = i < 9 ? 0 : i < 13 ? 1 : 2, k = i - [0, 9, 13][level], side = 3 - level;
-    return can(0.45 + (k % side) * 0.23 + level * 0.115, 0.55 + Math.floor(k / side) * 0.23 + level * 0.115, level * 0.2, "steel");
-  }),
-];
-
-const cannery: Piece = (rng, _hr, fill) => [
-  ...yard(3, "ballast"),
-  ...hall(-0.45, -0.8, 1.8, 1.0, 0.75, { roof: "glass", windows: 4 }),
-  ...chimney(1.05, -1.05, 1.5, rng, 0.12),
-  // two copper kettles steaming
-  ...[-0.95, -0.2].flatMap((x) => [cyl("brickB", 0.34, 0.18, x, 0.35, 0, 10), cyl("copper", 0.3, 0.42, x, 0.35, 0.18, 14, 0.33), cyl("copperB", 0.35, 0.06, x, 0.35, 0.56, 14), cyl("red", 0.24, 0.03, x, 0.35, 0.62, 12), ...smoke(x, 0.35, 0.82, 3, rng, 0.1)]),
-  ...pipe([-0.95, 0.35, 0.95], [-0.95, -0.4, 0.95], 0.045),
-  box("wood", 1.0, 0.55, 0.06, 0.75, 0.75, 0),
-  ...heaped(18, fill, (i) => can(0.35 + (i % 4) * 0.25, 0.6 + (Math.floor(i / 4) % 2) * 0.25, 0.06 + Math.floor(i / 8) * 0.2, i % 3 ? "red" : "green")),
-  ...crate(-1.0, 1.1, 0, 0.3), ...crate(-0.6, 1.15, 0, 0.26),
-];
-
-const inkmaker: Piece = (rng, _hr, fill) => [
-  ...yard(2, "ballast"),
-  ...hall(-0.35, -0.5, 0.95, 0.6, 0.5, { windows: 2 }),
-  // a giant ink bottle and its quill
-  cyl("ink", 0.3, 0.45, 0.4, 0.2, 0, 8), cyl("ink", 0.3, 0.14, 0.4, 0.2, 0.45, 8, 0.13), cyl("ink", 0.13, 0.13, 0.4, 0.2, 0.59, 8), cyl("brass", 0.16, 0.06, 0.4, 0.2, 0.72, 8),
-  box("paper", 0.34, 0.012, 0.2, 0.4, 0.49, 0.14),
-  rod([0.4, 0.2, 0.72], [0.82, -0.05, 1.55], 0.018, 0.012, "cream", 5),
-  { shape: "box", size: [0.2, 0.03, 0.55], role: "paper", pos: [0.57, 0.1, 1.0], rot: [0, 0.48, -0.5] },
-  // the soot vat
-  cyl("wood", 0.24, 0.28, -0.6, 0.35, 0, 10, 0.27), cyl("ink", 0.24, 0.012, -0.6, 0.35, 0.28, 10), ...smoke(-0.6, 0.35, 0.45, 2, rng, 0.08),
-  ...heaped(8, fill, (i) => {
-    const x = -0.45 + (i % 4) * 0.24, y = 0.66 + Math.floor(i / 4) * 0.2;
-    return [cyl("ink", 0.08, 0.12, x, y, 0.035, 8), cyl("brass", 0.045, 0.05, x, y, 0.155, 6)];
-  }),
-];
-
-/** A pole with two crossbars and white insulators. */
-export function wirePole(x: number, y: number, h: number): Primitive[] {
-  const out: Primitive[] = [cyl("log", 0.055, h, x, y, 0, 7, 0.04)];
-  for (const [k, w] of [[0.95, 0.56], [0.82, 0.44]]) {
-    out.push(box("wood", w, 0.05, 0.04, x, y, h * k));
-    for (const s of [-1, -0.45, 0.45, 1]) out.push(cyl("paper", 0.03, 0.08, x + (s * w) / 2.2, y, h * k + 0.04, 6, 0.02));
-  }
-  return out;
-}
-
-const telegraph: Piece = (_rng, _hr, fill) => [
-  ...yard(2, "ballast"),
-  ...hall(-0.2, -0.3, 1.3, 0.75, 0.65, { windows: 3 }),
-  ...wirePole(0.67, 0.45, 1.85),
-  rod([0.45, 0.45, 1.77], [-0.2, -0.3, 1.0], 0.006, 0.006, "dark", 3), rod([0.89, 0.45, 1.77], [0.9, -0.8, 1.6], 0.006, 0.006, "dark", 3),
-  // the great envelope on the front
-  box("paper", 0.5, 0.04, 0.32, -0.45, 0.42, 0.55), rod([-0.69, 0.45, 0.85], [-0.45, 0.45, 0.69], 0.012, 0.012, "red", 4), rod([-0.45, 0.45, 0.69], [-0.21, 0.45, 0.85], 0.012, 0.012, "red", 4), cyl("red", 0.035, 0.04, -0.45, 0.455, 0.66, 6),
-  box("wood", 0.75, 0.26, 0.05, -0.1, 0.72, 0.12),
-  ...heaped(9, fill, (i) => [box(i % 3 === 2 ? "yellow" : "paper", 0.18, 0.2, 0.035, -0.38 + (i % 3) * 0.26, 0.72, 0.17 + Math.floor(i / 3) * 0.04, (i % 3) * 0.15)]),
-];
-
-const station: Piece = (rng, _hr, fill) => {
-  const out: Primitive[] = [...yard(4, "ballast"), ...hall(0, -1.2, 3.0, 1.0, 0.85, { windows: 7 })];
-  // the clock tower
-  out.push(...hall(0, -1.0, 0.75, 0.75, 1.65, { roof: "none", windows: 2 }), box("slate", 0.85, 0.85, 0.12, 0, -1.0, 1.7), cyl("slate", 0.55, 0.5, 0, -1.0, 1.8, 4, 0.02));
-  out.push(disc("frame", 0, -0.6, 1.42, 0.24, 0.05, 16), box("dark", 0.025, 0.02, 0.17, 0, -0.56, 1.42), box("dark", 0.12, 0.02, 0.025, 0.06, -0.56, 1.41));
-  // the platform and its glass canopy
-  out.push(box("cut", 3.6, 0.65, 0.14, 0, -0.15, 0), box("yellow", 3.6, 0.05, 0.012, 0, 0.14, 0.14));
-  for (const x of [-1.6, -0.55, 0.55, 1.6]) out.push(cyl("iron", 0.035, 0.65, x, 0.05, 0.14, 6));
-  out.push(box("glass", 3.5, 0.6, 0.04, 0, -0.15, 0.82, 0, -0.12), box("iron", 3.55, 0.05, 0.06, 0, 0.14, 0.77));
-  // the train at the platform
-  out.push(...track(0, 0.65, 3.8), ...track(0, 1.45, 3.8));
-  out.push(...sized(locomotive(rng), 1.25, 1.05, 0.65, 0.06), ...sized(wagon(rng), 1.15, -0.2, 0.65, 0.06), ...sized(wagon(rng, false), 1.15, -1.3, 0.65, 0.06));
-  out.push(...heaped(5, fill, (i) => crate(-1.5 + i * 0.28, -0.3, 0.14, 0.2)));
-  return out;
-};
 
 /** A stone arch between x0 and x1: voussoirs on a half circle, the wall above them up to z. */
 function arch(x0: number, x1: number, width: number, z: number): Primitive[] {
@@ -133,8 +50,8 @@ const viaduct: Piece = (rng) => {
 };
 
 export const RAILWAY_PIECES: Record<string, Piece> = {
-  chantier_traverses: (rng, _hr, fill) => sleeperYard(rng, fill), wagonnerie: (rng, _hr, fill) => wagonShop(rng, fill), atelier_locomotives: (rng, _hr, fill) => locoWorks(rng, fill), ferblanterie: canworks, conserverie: cannery,
-  fabrique_encre: inkmaker, bureau_depeches: telegraph, gare: station, moulin_vapeur: (rng, _hr, fill) => steamMill(rng, fill), viaduc: viaduct,
+  chantier_traverses: (rng, _hr, fill) => sleeperYard(rng, fill), wagonnerie: (rng, _hr, fill) => wagonShop(rng, fill), atelier_locomotives: (rng, _hr, fill) => locoWorks(rng, fill), ferblanterie: (rng, _hr, fill) => tinWorks(rng, fill), conserverie: (rng, _hr, fill) => forgedCannery(rng, fill),
+  fabrique_encre: (rng, _hr, fill) => inkHouse(rng, fill), bureau_depeches: (rng, _hr, fill) => dispatchHouse(rng, fill), gare: (rng, _hr, fill) => railStation(rng, fill), moulin_vapeur: (rng, _hr, fill) => steamMill(rng, fill), viaduc: viaduct,
 };
 
 export const railway = pieceArchetype("railway", "Railway: the buildings of the railway age (age 7)", RAILWAY_PIECES);

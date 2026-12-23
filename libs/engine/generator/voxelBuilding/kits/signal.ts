@@ -2,80 +2,13 @@
  * The "signal" kit (age 8): copper, coils and insulators, poles with wires, bulbs
  * that glow, and a tall lattice antenna. Brick gives way to white walls.
  */
+import { bulbHall, powerPole } from "./forgedWords.ts";
+import { radioLab, tapeStudio } from "./forgedWorkshops.ts";
 import { wireMill } from "./forgedModern.ts";
 import { powerPlant } from "./forgedPlants.ts";
-import { box, chimney, crate, cyl, disc, hall, heaped, lattice, lumps, type Piece, pieceArchetype, pipe, rod, yard } from "./worksParts.ts";
-import { wirePole } from "./railway.ts";
-import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
+import { box, crate, cyl, disc, hall, heaped, lattice, type Piece, pieceArchetype, pipe, rod, yard } from "./worksParts.ts";
+import type { Primitive, } from "../../../asset/voxelEnv/types.ts";
 import { crystalDome, magnetPress, dynamoHall, batteryVats } from "./forgedPower.ts";
-
-/** A wooden drum of copper wire standing on its flange. */
-function spool(x: number, y: number, z: number, r: number, role = "copper"): Primitive[] {
-  return [
-    cyl("plankPale", r, r * 0.16, x, y, z, 12), cyl(role, r * 0.74, r * 0.85, x, y, z + r * 0.16, 12),
-    cyl("copperB", r * 0.76, r * 0.06, x, y, z + r * 0.45, 12), cyl("plankPale", r, r * 0.16, x, y, z + r * 1.01, 12), cyl("dark", r * 0.2, 0.012, x, y, z + r * 1.17, 8),
-  ];
-}
-
-/** A light bulb on its brass socket, glowing. */
-function bulb(x: number, y: number, z: number, r: number): Primitive[] {
-  return [
-    cyl("brass", r * 0.45, r * 0.6, x, y, z, 10), cyl("ironB", r * 0.5, r * 0.1, x, y, z + r * 0.2, 10),
-    { shape: "lathe", sides: 10, role: "bulb", pos: [x, y, z + r * 0.6], profile: [[r * 0.4, 0], [r * 0.55, r * 0.35], [r, r * 0.95], [r * 0.9, r * 1.5], [r * 0.55, r * 1.85], [0, r * 2]] },
-  ];
-}
-
-/** A horseshoe magnet lying open to the sky, standing on its bend. */
-function horseshoe(x: number, y: number, z: number, r: number, t: number): Primitive[] {
-  const out: Primitive[] = [], n = 8, cz = z + r + t / 2;
-  for (let i = 0; i < n; i++) {
-    const a = Math.PI + (Math.PI * (i + 0.5)) / n;
-    out.push({ shape: "box", size: [(Math.PI * r) / n + 0.06, t, t], role: "red", pos: [x + Math.cos(a) * r, y, cz + Math.sin(a) * r - t / 2], rot: [0, Math.PI / 2 - a, 0] });
-  }
-  for (const s of [-1, 1]) out.push(box("red", t, t * 1.02, r * 0.8, x + s * r, y, cz - 0.02), box("rivet", t * 1.02, t * 1.04, r * 0.45, x + s * r, y, cz + r * 0.8 - 0.02));
-  return out;
-}
-
-/** A dynamo lying along x: copper windings between two iron end plates, a shaft and a pulley. */
-function dynamo(x: number, y: number, z: number, len: number, r: number): Primitive[] {
-  const out: Primitive[] = [
-    rod([x - len / 2, y, z], [x + len / 2, y, z], r * 0.82, r * 0.82, "copper", 14),
-    rod([x - len * 0.8, y, z], [x + len * 0.8, y, z], r * 0.14, r * 0.14, "steel", 8),
-  ];
-  for (const s of [-1, 1]) {
-    out.push(rod([x + s * len * 0.5, y, z], [x + s * len * 0.62, y, z], r, r, "blueDark", 14));
-    out.push(box("blueDark", len * 0.14, r * 1.5, Math.max(0.03, z - r * 0.7), x + s * len * 0.56, y, 0));
-  }
-  for (let i = 1; i < 6; i++) out.push(rod([x - len / 2 + (len * i) / 6 - 0.012, y, z], [x - len / 2 + (len * i) / 6 + 0.012, y, z], r * 0.86, r * 0.86, "copperB", 14));
-  out.push(rod([x + len * 0.74, y, z], [x + len * 0.82, y, z], r * 0.55, r * 0.55, "ironB", 14), box("brass", len * 0.25, r * 0.45, r * 0.16, x, y, z + r * 0.78));
-  return out;
-}
-
-/** The electric pole (1 x 1). */
-const pole: Piece = () => [
-  box("stoneDark", 0.24, 0.24, 0.08, 0, 0, 0), ...wirePole(0, 0, 1.6),
-  ...[-0.23, 0.23].map((x) => rod([x, -0.46, 1.5], [x, 0.46, 1.5], 0.006, 0.006, "dark", 3)),
-  box("iron", 0.14, 0.12, 0.2, 0, 0.1, 0.9), box("yellow", 0.1, 0.012, 0.09, 0, 0.165, 0.96),
-];
-
-/** A six sided crystal and its point. */
-function crystal(x: number, y: number, z: number, r: number, h: number, role: string, lean: Vec3 = [0, 0, 0]): Primitive[] {
-  return [{ shape: "lathe", sides: 6, role, pos: [x, y, z], rot: lean, profile: [[r * 0.8, 0], [r, h * 0.7], [0, h]] }];
-}
-
-const bulbworks: Piece = (rng, _hr, fill) => [
-  ...yard(3, "paving"),
-  ...hall(-0.65, -0.9, 1.4, 0.8, 0.62, { wall: "wall" }),
-  ...chimney(0.35, -1.15, 1.2, rng, 0.1),
-  // the giant bulb, the sign of the lamp works
-  cyl("ironB", 0.32, 0.18, 0.55, 0.05, 0, 10), ...bulb(0.55, 0.05, 0.18, 0.52),
-  // the glass blowing furnace
-  cyl("brick", 0.3, 0.4, -0.85, 0.3, 0, 10, 0.24), cyl("fire", 0.13, 0.2, -0.85, 0.3, 0.4, 6, 0.01), rod([-0.6, 0.55, 0.25], [-0.2, 0.75, 0.5], 0.015, 0.015, "iron", 5), { shape: "blob", detail: 1, role: "molten", jitter: 0, seed: 1, pos: [-0.17, 0.77, 0.52], scale: [0.09, 0.09, 0.09] },
-  ...heaped(10, fill, (i) => {
-    const x = 0.0 + (i % 5) * 0.27, y = 0.82 + Math.floor(i / 5) * 0.33;
-    return [...crate(x, y, 0, 0.2), ...bulb(x, y, 0.16, 0.08)];
-  }),
-];
 
 /** The street lamp (1 x 1). */
 const streetlamp: Piece = () => [
@@ -84,50 +17,11 @@ const streetlamp: Piece = () => [
   cyl("ironB", 0.09, 0.05, 0, 0, 1.34, 6, 0.12), cyl("lamp", 0.12, 0.2, 0, 0, 1.39, 6, 0.16), cyl("ironB", 0.2, 0.1, 0, 0, 1.59, 6, 0.03), cyl("brass", 0.025, 0.08, 0, 0, 1.69, 6),
 ];
 
-/** A battery: a fat cylinder, orange and black, a brass plus cap. */
-const battery = (x: number, y: number, z: number, r: number, h: number): Primitive[] => [
-  cyl("band", r, h * 0.62, x, y, z, 12), cyl("ironB", r, h * 0.38, x, y, z + h * 0.62, 12), cyl("rivet", r * 0.9, h * 0.04, x, y, z + h, 12), cyl("brass", r * 0.3, h * 0.12, x, y, z + h * 1.02, 8),
-];
-
 /** A dish aerial tilted to the south. */
 const dish = (x: number, y: number, z: number, r: number): Primitive[] => [
   { shape: "lathe", sides: 12, role: "wall", pos: [x, y, z], rot: [-0.75, 0, 0], profile: [[0.02, 0], [r * 0.6, r * 0.12], [r, r * 0.38]] },
   rod([x, y, z], [x, y + r * 0.55, z + r * 0.6], 0.012, 0.012, "iron", 4), box("band", 0.06, 0.06, 0.06, x, y + r * 0.55, z + r * 0.57),
   cyl("iron", 0.03, z, x, y, 0, 6),
-];
-
-const radiolab: Piece = (_rng, _hr, fill) => [
-  ...yard(3, "paving"),
-  ...hall(-0.6, -0.85, 1.5, 0.85, 0.62, { wall: "wall", roof: "flat" }),
-  ...lattice(0.85, -0.9, 0, 1.9, 0.3, 0.07), cyl("blink", 0.055, 0.09, 0.85, -0.9, 1.9, 6),
-  // the giant radio set: wooden cabinet, speaker, dial, knobs
-  box("wood", 1.2, 0.55, 0.72, -0.5, 0.3, 0.06), box("log", 1.26, 0.6, 0.08, -0.5, 0.3, 0.78), disc("plankPale", -0.82, 0.6, 0.44, 0.23, 0.03, 16), disc("dark", -0.82, 0.62, 0.44, 0.17, 0.02, 16),
-  box("lamp", 0.46, 0.02, 0.2, -0.24, 0.58, 0.48), box("red", 0.02, 0.03, 0.2, -0.2, 0.585, 0.48), disc("brass", -0.38, 0.61, 0.24, 0.07, 0.05, 10), disc("brass", -0.1, 0.61, 0.24, 0.07, 0.05, 10),
-  rod([-0.9, 0.2, 0.86], [-1.15, 0.2, 1.5], 0.01, 0.01, "rivet", 4),
-  ...dish(0.85, 0.2, 0.55, 0.4),
-  ...heaped(8, fill, (i) => {
-    const x = -0.3 + (i % 4) * 0.33, y = 1.0 + Math.floor(i / 4) * 0.27;
-    return [box(i % 2 ? "wood" : "red", 0.24, 0.16, 0.17, x, y, 0.035), disc("cream", x - 0.04, y + 0.085, 0.12, 0.05, 0.012, 8), box("lamp", 0.06, 0.012, 0.04, x + 0.07, y + 0.083, 0.13)];
-  }),
-];
-
-/** A flat tape reel: brown tape wound, a silver flange with three holes. */
-const reel = (x: number, y: number, z: number, r: number, t = 0.07): Primitive[] => [
-  cyl("door", r, t, x, y, z, 16), cyl("rivet", r * 0.8, t * 0.35, x, y, z + t, 16),
-  ...[0, 1, 2].map((i) => cyl("door", r * 0.2, 0.012, x + Math.cos((i * Math.PI * 2) / 3) * r * 0.46, y + Math.sin((i * Math.PI * 2) / 3) * r * 0.46, z + t * 1.35, 8)),
-  cyl("band", r * 0.17, t * 0.5, x, y, z + t, 10),
-];
-
-const tapeworks: Piece = (_rng, _hr, fill) => [
-  ...yard(3, "paving"),
-  ...hall(-0.55, -0.95, 1.6, 0.75, 0.62, { wall: "wall", roof: "flat" }),
-  ...dish(0.85, -0.95, 1.0, 0.3),
-  // the giant tape recorder, its two reels facing the sky
-  box("blueDark", 2.1, 1.0, 0.3, -0.15, 0.1, 0), box("wallB", 1.96, 0.88, 0.02, -0.15, 0.1, 0.3),
-  ...reel(-0.68, 0.0, 0.32, 0.44), ...reel(0.38, 0.0, 0.32, 0.44),
-  box("door", 1.5, 0.07, 0.03, -0.15, 0.4, 0.36), box("lamp", 0.3, 0.2, 0.012, -0.8, 0.46, 0.32), box("lamp", 0.3, 0.2, 0.012, 0.5, 0.46, 0.32), box("brass", 0.18, 0.12, 0.09, -0.15, 0.45, 0.32),
-  ...[0, 1, 2].map((i) => cyl(i === 2 ? "red" : "iron", 0.06, 0.08, 1.12, -0.15 + i * 0.22, 0.0, 8)),
-  ...heaped(12, fill, (i) => reel(-0.9 + (i % 4) * 0.36, 1.05, Math.floor(i / 4) * 0.12, 0.16)),
 ];
 
 const coldroom: Piece = (_rng, _hr, fill) => {
@@ -171,8 +65,8 @@ const antenna: Piece = () => {
 };
 
 export const SIGNAL_PIECES: Record<string, Piece> = {
-  trefilerie: (rng, _hr, fill) => wireMill(rng, fill), aimanterie: (rng, _hr, fill) => magnetPress(rng, fill), atelier_dynamos: (rng, _hr, fill) => dynamoHall(rng, fill), centrale: (rng, _hr, fill) => powerPlant(rng, fill), poteau: pole, serre_cristaux: (rng, _hr, fill) => crystalDome(rng, fill),
-  lamperie: bulbworks, lampadaire: streetlamp, fabrique_batteries: (rng, _hr, fill) => batteryVats(rng, fill), laboratoire_radio: radiolab, studio: tapeworks, chambre_froide: coldroom, antenne: antenna,
+  trefilerie: (rng, _hr, fill) => wireMill(rng, fill), aimanterie: (rng, _hr, fill) => magnetPress(rng, fill), atelier_dynamos: (rng, _hr, fill) => dynamoHall(rng, fill), centrale: (rng, _hr, fill) => powerPlant(rng, fill), poteau: powerPole, serre_cristaux: (rng, _hr, fill) => crystalDome(rng, fill),
+  lamperie: (rng, _hr, fill) => bulbHall(rng, fill), lampadaire: streetlamp, fabrique_batteries: (rng, _hr, fill) => batteryVats(rng, fill), laboratoire_radio: (rng, _hr, fill) => radioLab(rng, fill), studio: (rng, _hr, fill) => tapeStudio(rng, fill), chambre_froide: coldroom, antenne: antenna,
 };
 
 export const signal = pieceArchetype("signal", "Signal: the buildings of the age of the signal (age 8)", SIGNAL_PIECES);
