@@ -43,7 +43,8 @@ Deno.test("streets, crossings, steps, bridges and the sides of the graded land",
 
   const hill: Land = { level: (x) => x >= 2 ? 1 : 0 };
   const stepped = pathThings(state(line("earth", 4)), hill) as SceneGround[];
-  assertEquals(stepped.filter((t) => t.label === "path_earth_step").map((t) => [t.x, t.dir]), [[2, "SW"]]);
+  // one level: the lower tile is a way up (climbs_test.ts)
+  assertEquals(stepped.filter((t) => t.label !== "path_earth_5" && t.label !== "path_earth_4" && t.label !== "path_earth_1").map((t) => [t.label, t.x, t.dir]), [["path_earth_climb", 1, "NE"]]);
   // a save laid before the grading: two levels at once still have their stairs, three are a cliff
   const drop = (levels: number): string[] => (pathThings(state(line("earth", 4)), { level: (x) => x >= 2 ? levels : 0 }) as SceneGround[]).flatMap((t) => t.label?.includes("_step") ? [t.label] : []);
   assertEquals([drop(2), drop(3)], [["path_earth_step2"], []]);

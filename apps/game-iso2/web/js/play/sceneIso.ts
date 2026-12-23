@@ -35,7 +35,7 @@ import { boxOf, type Earth, ghostThings, routeThings, squareThings, zoneThings }
 import { nightAt } from "./night.ts";
 import { OutingIso } from "./outing.ts";
 import { NetworkScene } from "./network/network.ts";
-import { deckLift } from "./network/paths.ts";
+import { footLift } from "./network/climb.ts";
 import { withRoute } from "./paths.ts";
 import { People } from "./people.ts";
 import { smokeThings } from "./folk.ts";
@@ -180,7 +180,7 @@ export class SceneIso implements GameScene {
   /** The levels a bridge raises who stands at (x, y). */
   private deck(x: number, y: number): number {
     const s = this.state();
-    return s && Object.keys(s.bridges ?? {}).length ? deckLift(s, { level: this.parts.land.naturalAt }, x, y) : 0;
+    return s ? footLift(s, { level: this.parts.land.naturalAt }, x, y) : 0;
   }
 
   // ---------- the player ----------
