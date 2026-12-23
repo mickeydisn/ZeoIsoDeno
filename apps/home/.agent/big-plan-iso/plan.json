@@ -158,6 +158,13 @@
           "where": [
             "apps/game-iso/tests"
           ]
+        },
+        {
+          "id": "version-1-comme-main",
+          "title": "La version 1 reste exactement celle de main",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Demande de Gaïlen du 23/12 : ni l'interface ni le reste ne changent. Tout le travail va dans Iso game 2. Les deux jeux sont dans le menu."
         }
       ]
     },
@@ -628,7 +635,7 @@
         {
           "id": "icones",
           "title": "Vérifier que les 138 objets ont une icône",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "detail": "202 images existent déjà.",
           "where": [
@@ -708,27 +715,27 @@
         {
           "id": "worker",
           "title": "Une entrée de worker pour game-iso2",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Terrain, caméra et dessin seulement."
         },
         {
           "id": "messages",
           "title": "Ses propres messages, avec leurs types",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "monde",
           "title": "Son propre monde sur le serveur",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Sinon il écrit par-dessus la carte de game-iso."
         },
         {
           "id": "liste-a-dessiner",
           "title": "Recevoir la liste des choses à dessiner",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
           "detail": "Envois courts, seulement ce qui a changé."
         }
@@ -761,7 +768,7 @@
         {
           "id": "couches",
           "title": "Quatre couches : sol, objets, aperçu, nuit",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Vides par défaut : game-iso ne change pas.",
           "where": [
@@ -771,14 +778,14 @@
         {
           "id": "grandes-images",
           "title": "Images de toute taille, posées au bon point",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Au moins 384 × 288."
         },
         {
           "id": "profondeur",
           "title": "Bon ordre devant et derrière",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
           "detail": "3 × 3, 5 × 5, gens et trains qui passent à côté. Avec des images de test.",
           "where": [
@@ -788,20 +795,20 @@
         {
           "id": "derriere",
           "title": "Voir le joueur derrière un grand bâtiment",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Le bâtiment devient un peu transparent."
         },
         {
           "id": "apercu",
           "title": "Aperçu de pose, cases, rayon et tracé",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "signes",
           "title": "Signes d'alerte, barres de chantier, étiquettes",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         }
       ]
@@ -832,40 +839,40 @@
         {
           "id": "mesure",
           "title": "Une mesure en une minute, relançable",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Images par seconde, mémoire, temps par couche."
         },
         {
           "id": "hors-ecran",
           "title": "Ne dessiner que ce qui est à l'écran",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "sol-en-cache",
           "title": "Garder le sol en image toute prête",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
           "detail": "Refait seulement si une case change."
         },
         {
           "id": "deux-rythmes",
           "title": "Séparer le rythme du dessin et celui des règles",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "But : 60 images par seconde, 30 au minimum dans une grande ville."
         },
         {
           "id": "feuilles-utiles",
           "title": "Ne charger que les feuilles utiles à l'âge",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "petits-objets",
           "title": "Dessiner les objets des tapis en un seul lot",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         }
       ]
@@ -895,33 +902,33 @@
         {
           "id": "molette",
           "title": "Zoomer à la molette, vers la souris",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "deplacer",
           "title": "Déplacer la vue et revenir au joueur",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "glisser",
           "title": "Tirer une ligne et clic droit",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Clic droit pour annuler ou effacer, comme en 3D."
         },
         {
           "id": "pointer",
           "title": "Pointer vite la bonne case et le bon bâtiment",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Même sur une pente ou derrière un toit."
         },
         {
           "id": "doigts",
           "title": "Deux doigts pour zoomer, un doigt pour bouger",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         }
       ]
@@ -1053,6 +1060,103 @@
           "title": "Poteaux et fils électriques",
           "state": "doing",
           "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "relief-chemins-rails",
+      "title": "Étape 3 · Le relief sous les chemins et les rails",
+      "area": "iso-game",
+      "tags": [
+        "content",
+        "gameplay"
+      ],
+      "dependsOn": [
+        "routes-tapis-rails",
+        "terrain-commun"
+      ],
+      "score": 72,
+      "scoreWhy": "Demande de Gaïlen du 23/12 : le relief ne doit jamais casser l'image.",
+      "effort": "M",
+      "why": "Une voie posée sur un terrain irrégulier casse la perspective. Il faut un relief propre et une pente toujours pareille.",
+      "state": "Pas géré : poser un chemin ou un rail ne change pas le terrain, et aucune image de rail en pente n'existe. Les outils Smooth, Level by steps et Flatten existent dans le moteur.",
+      "ideas": [],
+      "nextStep": "Écrire la règle de terrassement, puis dessiner la pente unique des rails.",
+      "where": [
+        "iso-game/features/terrain",
+        "libs/engine/game/roads.ts",
+        "libs/engine/game/railNet.ts"
+      ],
+      "tasks": [
+        {
+          "id": "chemins-en-blocs",
+          "title": "Les chemins suivent le terrain en blocs, sans pente",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Un chemin reste plat sur chaque case. D'une case à la suivante, jamais plus d'une marche."
+        },
+        {
+          "id": "lisser-sous-chemin",
+          "title": "Poser un chemin lisse le terrain",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Le tracé applique l'action de terrain du jeu (lisser, mettre par paliers) sur ses cases et ses bords, en bougeant le moins de terre possible."
+        },
+        {
+          "id": "pente-unique-rail",
+          "title": "Une seule pente pour les rails",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Toujours la même montée, sur une ligne droite. Jamais de pente dans un virage, un aiguillage, une gare ou un passage à niveau."
+        },
+        {
+          "id": "terrasser-sous-rail",
+          "title": "Poser un rail règle le terrain à cette pente",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Remblai, tranchée ou pont selon la hauteur. Les bords rejoignent le terrain par paliers propres."
+        },
+        {
+          "id": "images-de-pente",
+          "title": "Les images de rails en pente",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Quatre directions, rails simples et électriques, talus et bords compris."
+        },
+        {
+          "id": "trains-en-pente",
+          "title": "Les trains montent et descendent penchés",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Locomotives et wagons suivent la pente, sans saut au début ni à la fin."
+        },
+        {
+          "id": "apercu-terrassement",
+          "title": "Voir avant de poser ce qui va changer",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Cases à creuser ou à remblayer en couleur, et la raison d'un refus en clair."
+        },
+        {
+          "id": "ne-rien-casser",
+          "title": "Ne jamais bouger le sol sous un bâtiment, l'eau ou une autre voie",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Le tracé contourne, propose un pont ou dit pourquoi il refuse."
+        },
+        {
+          "id": "terrain-garde",
+          "title": "Le terrain changé est gardé dans la partie",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Enregistré, relu, et la version 1 et la 3D ne changent pas."
+        },
+        {
+          "id": "planche-relief",
+          "title": "Contrôle à l'image : colline, vallée, rivière",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Un chemin et une voie ferrée traversent les trois, dans les 4 directions, sans trou ni image coupée."
         }
       ]
     },
@@ -1341,21 +1445,21 @@
         {
           "id": "partie",
           "title": "Démarrer une partie avec les règles du jeu",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Une session, une carte, une horloge."
         },
         {
           "id": "scene-iso",
           "title": "Écrire la scène iso du pilote partagé",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
           "detail": "Elle répond aux mêmes demandes que la scène 3D."
         },
         {
           "id": "marcher",
           "title": "Marcher sur la même carte que la 3D",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Eau, pentes et arbres bloquent pareil."
         },
