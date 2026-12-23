@@ -114,7 +114,8 @@ export function beltState(s: GameState, rules: Rules, belt: Belt): { from: Place
       break;
     }
   }
-  const power = Math.max(powerAt(s, rules, point(first)), powerAt(s, rules, point(last)));
+  // the strap asks for no current: steam comes at age 6, long before any electric network
+  const power = s.paths[first] === "strap" ? 1 : Math.max(powerAt(s, rules, point(first)), powerAt(s, rules, point(last)));
   const why = !from ? { code: "belt_no_source" } : !to ? { code: "belt_no_target" } : power <= 0 ? { code: "no_power" } : null;
   return { from, to, power, why };
 }

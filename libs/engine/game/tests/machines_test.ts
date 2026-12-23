@@ -104,9 +104,7 @@ Deno.test("strap: carries like the belt, four times slower, and says what it car
   const tiles = line(1, 7, 3).map((p) => `${p.x},${p.y}`);
   s.paths = Object.fromEntries(tiles.map((k) => [k, "strap"]));
   s.belts = [{ tiles, acc: 0 }];
-  put(s, "pole", 2, 5);
-  put(s, "panel", 4, 7);
-  s = pass(s, 2);
+  s = pass(s, 2); // no current anywhere: the strap still runs
   const got = stock(s, to.id, "store", "wood");
   assert(got >= 2 && got <= 5, `carried ${got}`);
   assertEquals(s.belts![0].item, "wood");
