@@ -47,6 +47,8 @@ export function checkWorldRules(r: Reader, src: Obj, rules: Rules, itemIds: Set<
     const e = builds.get(b.id);
     if (isObject(e?.scout)) b.scout = { areas: Math.floor(r.num(e.scout.areas, `build ${b.id}.scout.areas`, 1, 1, 100)) };
     if (e?.trader === true) b.trader = true;
+    if (e?.shop === "cafe" || e?.shop === "news" || e?.shop === "theatre") b.shop = e.shop;
+    if (e?.fete !== undefined) b.fete = Math.floor(r.num(e.fete, `build ${b.id}.fete`, 1, 1, 1000));
   }
   for (const u of rules.unlocks) {
     const fx = unlocks.get(u.id)?.effects;

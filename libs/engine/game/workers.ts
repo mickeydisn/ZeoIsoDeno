@@ -259,7 +259,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       if (!walk(c, cit, dt)) return;
       cit.timer = 0;
       const role = cit.job === null ? undefined : buildOf(c.rules, placedOf(s, cit.job)?.build ?? "")?.role;
-      if (role === "workshop" || role === "school") cit.phase = "work";
+      if (role === "workshop" || role === "school" || (cit.job !== null && buildOf(c.rules, placedOf(s, cit.job)?.build ?? "")?.shop)) cit.phase = "work";
       else if (role === "relay") {
         cit.phase = "wait";
         cit.at = cit.job;
@@ -271,7 +271,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       // a workshop's worker stays at it; the workshop itself makes the pieces (see workshops.ts)
       const work = cit.job === null ? undefined : placedOf(s, cit.job);
       const wdef = work && buildOf(c.rules, work.build);
-      if (!work || !(wdef?.workshop || wdef?.school) || isOff(work) || cit.quit) return release(c, cit);
+      if (!work || !(wdef?.workshop || wdef?.school || wdef?.shop) || isOff(work) || cit.quit) return release(c, cit);
       cit.timer += dt;
       if (cit.timer < RETRY) return;
       cit.timer = 0;

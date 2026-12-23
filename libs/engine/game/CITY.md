@@ -88,9 +88,25 @@ The village must be found on the map; it takes one group every 4 min.
 | 40 | Ville (full) | 4 times |
 
 The goods go to the reserves; what finds no room is lost. Settings: `villageGroup`, `villageKeep`, `villageSeconds`,
-`villageRest` (age 2 file). On screen (`villageTrips.ts`, from the game time alone): the group and its cart walk out
+`villageRest` (age 2 file). On screen (`roadTrips.ts`, from the game time alone): the group and its cart walk out
 of the camp and into the village, the village is built like a second town of the same rank, a cart comes to the camp
-before each delivery. An older save opens unchanged. Measure: `apps/game-rules/tools/villages.ts <age> [send]`.
+before each delivery. An older save opens unchanged. Measure: `apps/game-rules/tools/villages.ts <age> [alone]`.
+
+## Shops of the paved street (`street.ts`)
+A café (`cafetables`), a kiosk (`kiosk`) and a theatre column (`postercolumn`), 2 places each, take people
+without work like a workshop. Open: someone at work there, a paved street beside it. At most 3 of a trade count.
+
+| Shop | Gives |
+|---|---|
+| Café | every workshop 4 % faster |
+| Kiosque | 0.25 free lesson a minute |
+| Théâtre | 5 bread into the reserves every 3 min |
+
+The viaduct (age 7) asks a feast (`fete`: 42): once its three stages are paid, each trade open gives one point
+a minute; at 42 it opens. With the three trades: 14 min. With one: 42 min.
+
+The groups go to the towns of the player too (`destination` in `settlers.ts`): they move in, the town asks
+planks for their houses by itself. The road walked: `roadTrips.ts` (along the paths, then straight on).
 
 ## Second towns (`townLife.ts`; plan `townPlan.ts`, day `townDay.ts`; drawn by `apps/game-3d/web/townView.ts`)
 Founded from the map with the goods of level 1; 6 inhabitants leave the camp (4 at least stay) with a cart (30 planks, 30 bread).

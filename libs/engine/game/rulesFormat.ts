@@ -77,6 +77,8 @@ export function formatRules(rules: Rules): string {
       near: b.near,
       aura: b.aura,
       rite: b.rite,
+      shop: b.shop,
+      fete: b.fete,
       appeal: b.appeal,
       salvage: b.salvage,
       power: b.power,

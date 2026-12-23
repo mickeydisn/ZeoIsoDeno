@@ -16,6 +16,7 @@ import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { keep, recall } from "./robot/checkpoints.ts";
 import { Brain } from "./robot/brain.ts";
 import { colony } from "./robot/colony.ts";
+import { idlePeople } from "./robot/street.ts";
 import { Player } from "./robot/player.ts";
 import { realWorld, type RobotWorld } from "./robot/world.ts";
 
@@ -66,6 +67,8 @@ export interface Options {
   onRow?: (row: AgeRow) => void;
   /** Every ten minutes of game: a run cut by the clock goes on from there (first age `now`). */
   onMinutes?: (at: Checkpoint) => void;
+  /** Nobody is sent to the villages (to measure what sending changes). */
+  alone?: boolean;
   /** Before each decision of the robot: something more it does (boredom.ts plays the outings here). */
   onStep?: (p: Player) => void;
 }
@@ -89,6 +92,7 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
     let mark = "", since = p.s.time, all = 0;
     while (p.s.age === age && !p.launched && !result) {
       o.onStep?.(p);
+      if (!o.alone) idlePeople(p);
       if (o.stop?.()) {
         result = "paused";
         break;
