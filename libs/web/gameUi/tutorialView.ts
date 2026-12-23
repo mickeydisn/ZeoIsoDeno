@@ -5,6 +5,7 @@
  * card also shows the longer text ("?" puts it away); an arrow shows the tree, the rock
  * or the building, and the squares to click are lit.
  */
+import type { Clear } from "./play/clearSpot.ts";
 import type { Store } from "./session.ts";
 import { h } from "../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
@@ -33,9 +34,13 @@ const BRIDGE_KEY = "zeoiso-bridge";
 /** The steps passed by the player, with the seed of their game. */
 const SKIP_KEY = "zeoiso-tuto-skip";
 const EDGE = 70;
+/** The arrow (px): half of its width, its height. */
+const ARROW = { half: 29, high: 58 };
 
 export class TutorialView {
   readonly root = h("div", { class: "jeu-tuto", hidden: true });
+  /** A page whose cards may be anywhere says where the arrow can stand. */
+  clear: Clear | null = null;
   readonly arrow = h("div", { class: "jeu-tuto-arrow", hidden: true }, h("i", {}));
   /** The light round the squares: a rule of style, so that it stays when a window draws its squares again. */
   private light = h("style", {});
@@ -128,10 +133,13 @@ export class TutorialView {
     const p = t.item || t.place !== undefined ? spot(t as unknown as Guide) : null;
     this.arrow.hidden = !p;
     if (p) {
-      const x = Math.max(EDGE, Math.min(p.width - EDGE, p.x)), y = Math.max(EDGE, Math.min(p.height - EDGE - 60, p.y)), far = x !== p.x || y !== p.y;
+      const { half, high } = ARROW, free = this.clear?.({ x: p.x - half, y: p.y - high, w: 2 * half, h: high });
+      const x = free ? free.x + half : Math.max(EDGE, Math.min(p.width - EDGE, p.x)), y = free ? free.y + high : Math.max(EDGE, Math.min(p.height - EDGE - 60, p.y)), far = x !== p.x || y !== p.y;
       this.arrow.classList.toggle("far", far);
       // over the thing it points down; at the edge it points toward it
-      this.arrow.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) rotate(${far ? Math.atan2(p.y - y, p.x - x) - Math.PI / 2 : 0}rad)`;
+      // off the cards it turns round its own middle: it stays in its box
+      if (free) this.arrow.style.transformOrigin = `0 ${-high / 2}px`;
+      this.arrow.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) rotate(${far ? Math.atan2(p.y - (free ? y - high / 2 : y), p.x - x) - Math.PI / 2 : 0}rad)`;
     }
   }
 

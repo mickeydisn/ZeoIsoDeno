@@ -9,7 +9,9 @@ import type { PlantSeen, SceneLand } from "../play/scene.ts";
 import { FAMILY, footprint, groundColor, landOf, marksOf, oreColor, PLATE, plateKey } from "./followMath.ts";
 
 /** Plates kept at most: more than the middle zoom shows. */
-const KEPT = 220;
+const KEPT = 260;
+/** Px of a tile: sharp on a close map of a screen with 2 px for one. */
+const SCALE = 8;
 const PATH: Record<string, string> = { gravel: "#cfc4ae", stone: "#c9ced6", flagstone: "#d8dbe0", asphalt: "#5b5e66", rail: "#3a2f2a", erail: "#3a2f2a", strap: "#7c5a36", belt: "#4a4d57" };
 const EARTH = "#f0d7a0", PLANKS = "#a8713d", EDGE = "#2b2622";
 
@@ -92,16 +94,19 @@ export class Plates {
   private marks = new Map<string, number>();
   private from: { harvested?: unknown; paths?: unknown; placed: string } = { placed: "" };
 
-  constructor(private land: SceneLand, private scale: number) {}
+  /** Moves when the player changed something. */
+  version = 0;
 
-  /** Reads what the player changed. False: nothing. */
-  look(s: GameState): boolean {
+  constructor(private land: SceneLand) {}
+
+  /** Reads what the player changed. */
+  look(s: GameState): void {
     const placed = s.placed.map((p) => p.built ? p.id : -p.id).join();
-    if (this.from.harvested === s.harvested && this.from.paths === s.paths && this.from.placed === placed) return false;
+    if (this.from.harvested === s.harvested && this.from.paths === s.paths && this.from.placed === placed) return;
     this.from = { harvested: s.harvested, paths: s.paths, placed };
     // a tick may copy these lists without changing them
     const before = this.marks, marks = this.marks = marksOf(s);
-    return marks.size !== before.size || [...marks].some(([key, n]) => before.get(key) !== n);
+    if (marks.size !== before.size || [...marks].some(([key, n]) => before.get(key) !== n)) this.version++;
   }
 
   /** The plate as it was last drawn, or null; `fresh`: nothing changed on it since. */
@@ -118,9 +123,9 @@ export class Plates {
       this.land.colorAt(px * PLATE, py * PLATE);
       return false;
     }
-    const { land, scale } = this, x0 = px * PLATE, y0 = py * PLATE, key = plateKey(x0, y0);
+    const { land } = this, x0 = px * PLATE, y0 = py * PLATE, key = plateKey(x0, y0);
     const canvas = this.kept.get(key)?.canvas ?? document.createElement("canvas");
-    canvas.width = canvas.height = PLATE * scale;
+    canvas.width = canvas.height = PLATE * SCALE;
     const g = canvas.getContext("2d")!, ground = document.createElement("canvas"), level = (x: number, y: number) => land.levelAt?.(x, y) ?? 0;
     ground.width = ground.height = PLATE;
     const paint = ground.getContext("2d")!, img = paint.createImageData(PLATE, PLATE), snow = new Set<number>();
@@ -133,7 +138,7 @@ export class Plates {
       }
     }
     paint.putImageData(img, 0, 0);
-    g.scale(scale, scale);
+    g.scale(SCALE, SCALE);
     g.imageSmoothingEnabled = false;
     g.drawImage(ground, 0, 0);
     this.drawSteps(g, x0, y0, level);

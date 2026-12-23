@@ -5,8 +5,12 @@ import { landPicture } from "./land.ts";
 import { type LayerId, layerSpots } from "./layers.ts";
 import { MARK_NAME, MARK_SIGN, type MapData } from "./mapData.ts";
 
+/** What a place is: its sign. */
+export type ThingKind = "camp" | "town" | "train" | keyof typeof MARK_SIGN;
+
 export interface Thing {
   id: string;
+  kind: ThingKind;
   name: string;
   what: string;
   x: number;
@@ -17,10 +21,10 @@ export interface Thing {
 
 export function thingsOf(d: MapData): Thing[] {
   return [
-    ...d.trains.map((t) => ({ id: `train:${t.id}`, name: `Train ${t.id}`, what: t.waits ? "Voie occupée" : "Train", x: t.x, y: t.y, sign: t.waits ? "⚠" : "▬", color: t.waits ? "#ee5a4a" : "#e8dfc8" })),
-    { id: "camp", name: "Le camp", what: "Ton village", x: d.home.x, y: d.home.y, sign: "★", color: "#ffd36b" },
-    ...d.towns.map((t) => ({ id: `town:${t.id}`, name: t.name, what: `Ville de niveau ${t.level}`, x: t.x, y: t.y, sign: "⬟", color: "#f1efea" })),
-    ...d.marks.map((m) => ({ id: m.id, name: m.name, what: `${MARK_NAME[m.kind]}${m.found ? " (trouvé)" : ""}`, x: m.x, y: m.y, sign: MARK_SIGN[m.kind], color: m.found ? "#bfe79a" : "#ffad94" })),
+    ...d.trains.map((t) => ({ id: `train:${t.id}`, kind: "train" as const, name: `Train ${t.id}`, what: t.waits ? "Voie occupée" : "Train", x: t.x, y: t.y, sign: t.waits ? "⚠" : "▬", color: t.waits ? "#ee5a4a" : "#e8dfc8" })),
+    { id: "camp", kind: "camp", name: "Le camp", what: "Ton village", x: d.home.x, y: d.home.y, sign: "★", color: "#ffd36b" },
+    ...d.towns.map((t) => ({ id: `town:${t.id}`, kind: "town" as const, name: t.name, what: `Ville de niveau ${t.level}`, x: t.x, y: t.y, sign: "⬟", color: "#f1efea" })),
+    ...d.marks.map((m) => ({ id: m.id, kind: m.kind, name: m.name, what: `${MARK_NAME[m.kind]}${m.found ? " (trouvé)" : ""}`, x: m.x, y: m.y, sign: MARK_SIGN[m.kind], color: m.found ? "#bfe79a" : "#ffad94" })),
   ];
 }
 
@@ -67,8 +71,6 @@ export function basePicture(d: MapData, s: GameState, size = 768): HTMLCanvasEle
 }
 
 export class MapCanvas {
-  /** The iso page: a square canvas, and the first view goes to what has been seen (no dark band round it). */
-  static snug = false;
   readonly root = document.createElement("canvas");
   private tip = "";
   private view: View;
@@ -82,7 +84,7 @@ export class MapCanvas {
   /** `pick`: a click on the land (a thing near it, or null). */
   constructor(private pick: (thing: Thing | null, x: number, y: number) => void) {
     this.root.width = 640;
-    this.root.height = MapCanvas.snug ? 640 : 560;
+    this.root.height = 560;
     this.root.className = "mp-canvas";
     this.view = { x: Number.NaN, y: 0, zoom: 1 };
     let drag: { x: number; y: number; moved: boolean } | null = null;
@@ -126,12 +128,7 @@ export class MapCanvas {
     this.rules = rules;
     this.layer = layer;
     this.picked = picked;
-    const first = Number.isNaN(this.view.x);
-    if (first) this.view = { x: d.home.x, y: d.home.y, zoom: this.root.height / (2 * d.half) };
-    if (first && MapCanvas.snug && d.seen.length) {
-      const xs = d.seen.map((a) => a.x), ys = d.seen.map((a) => a.y), x0 = Math.max(Math.min(...xs), d.home.x - d.half), y0 = Math.max(Math.min(...ys), d.home.y - d.half), x1 = Math.min(Math.max(...xs) + d.area, d.home.x + d.half), y1 = Math.min(Math.max(...ys) + d.area, d.home.y + d.half);
-      this.view = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, zoom: Math.max(this.view.zoom, this.root.height / Math.max(x1 - x0, y1 - y0)) };
-    }
+    if (Number.isNaN(this.view.x)) this.view = { x: d.home.x, y: d.home.y, zoom: this.root.height / (2 * d.half) };
     this.base = basePicture(d, s);
     this.draw();
   }

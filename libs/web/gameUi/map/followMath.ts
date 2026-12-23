@@ -15,6 +15,9 @@ const HALF = Math.SQRT1_2;
 /** A move on the land, in tiles -> on the map, in px (`k` px a tile). */
 export const toMap = (dx: number, dy: number, k: number): Point => ({ x: (dx - dy) * HALF * k, y: -(dx + dy) * HALF * k });
 
+/** And back. */
+export const fromMap = (x: number, y: number, k: number): Point => ({ x: (x - y) * HALF / k, y: -(x + y) * HALF / k });
+
 /** The three zooms: tiles across the map; null: all the land known. */
 export const ZOOMS: readonly (number | null)[] = [70, 150, null];
 export const zoomOf = (kept: string | null): number => {
