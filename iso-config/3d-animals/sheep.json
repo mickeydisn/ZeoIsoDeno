@@ -262,6 +262,8 @@
   }
  },
  "herd": {
+  "where": "meadow",
+  "mind": "flee",
   "count": [
    4,
    8

@@ -3,9 +3,9 @@
   "picture": "mouton.png",
   "metres": 1.07,
   "length": [155, 577],
-  "locks": { "size": 0.17, "depth": 0.026, "shade": 0.23 },
-  "tones": { "wool": [1.0, 1.0, 1.0], "face": [0.74, 0.69, 0.66], "ear": [0.64, 0.58, 0.56], "leg": [0.72, 0.67, 0.62] },
-  "herd": { "count": [4, 8], "walk": 0.7, "run": 3, "fear": 2.2, "roam": 2.4, "room": 0.42, "body": 0.2, "tone": [0.77, 0.74, 0.63] },
+  "locks": { "size": 0.17, "depth": 0.026, "shade": 0.2 },
+  "tones": { "coat": [1.0, 1.0, 1.0], "face": [0.97, 0.95, 0.94], "ear": [0.9, 0.86, 0.84], "leg": [0.76, 0.71, 0.66] },
+  "herd": { "where": "meadow", "mind": "flee", "count": [4, 8], "walk": 0.7, "run": 3, "fear": 2.2, "roam": 2.4, "room": 0.42, "body": 0.2, "tone": [0.77, 0.74, 0.63] },
   "views": {
     "left": { "box": [140, 40, 590, 372], "axis": 366, "top": 52, "floor": 362 },
     "right": { "box": [755, 40, 1205, 372], "axis": 978, "top": 52, "floor": 362 },
@@ -37,13 +37,13 @@
     }
   },
   "parts": [
-    { "name": "body", "group": "wool", "sides": 24, "power": 2.3, "bumps": 1, "rings": [
+    { "name": "body", "group": "coat", "sides": 24, "power": 2.3, "bumps": 1, "rings": [
       [559, 135, 560, 215, 22, "pelvis"], [549, 113, 552, 252, 54, "pelvis"], [522, 101, 530, 270, 73, "pelvis"],
       [486, 95, 492, 268, 84, "pelvis"], [440, 97, 440, 263, 86, "pelvis:1 chest:1"], [395, 103, 395, 268, 86, "chest"],
       [350, 106, 345, 270, 86, "chest"], [318, 101, 305, 273, 82, "chest"], [300, 96, 270, 256, 72, "chest:4 neck:1"],
       [293, 87, 244, 228, 59, "chest:2 neck:3"], [282, 73, 226, 192, 48, "neck"], [266, 62, 219, 161, 39, "neck:3 head:2"],
       [246, 62, 228, 132, 28, "head"] ] },
-    { "name": "tuft", "group": "wool", "sides": 12, "power": 2.2, "bumps": 0.8, "rings": [
+    { "name": "tuft", "group": "coat", "sides": 12, "power": 2.2, "bumps": 0.8, "rings": [
       [188, 84, 190, 93, 11, "head"], [207, 62, 213, 88, 31, "head"], [238, 53, 242, 92, 36, "head"],
       [265, 60, 268, 100, 34, "head"], [286, 78, 281, 106, 22, "head"] ] },
     { "name": "head", "group": "face", "density": 2.2, "sides": 12, "power": 2.8, "rings": [
@@ -51,7 +51,7 @@
       [212, 81, 232, 152, 33, "head"], [238, 80, 255, 142, 32, "head"], [258, 90, 262, 130, 16, "head"] ] },
     { "name": "ear", "group": "ear", "density": 1.5, "mirror": true, "sides": 8, "bone": "head", "side": [0, 0.55, 0.83], "path": [
       [244, 92, 24, 9, 7], [248, 91, 42, 16, 5], [254, 89, 60, 16, 4], [261, 85, 75, 6, 3] ] },
-    { "name": "tail", "group": "wool", "sides": 10, "bumps": 0.6, "bone": "tail", "path": [
+    { "name": "tail", "group": "coat", "sides": 10, "bumps": 0.6, "bone": "tail", "path": [
       [539, 131, 0, 8, 8], [560, 142, 0, 19, 17], [568, 170, 0, 20, 15], [564, 192, 0, 9, 8] ] }
   ],
   "bones": {
