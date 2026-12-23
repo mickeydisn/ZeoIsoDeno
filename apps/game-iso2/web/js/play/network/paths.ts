@@ -35,12 +35,19 @@ export function joinsOf(paths: Paths, x: number, y: number, of: Family): number 
 }
 const straight = (mask: number): boolean => mask === 5 || mask === 10;
 
+const WAYS = ["NE", "NW", "SW", "SE"];
+
 /**
- * The ramps of the rails, read from the levels: where a line goes up one level, the two straight tiles before the
- * step are its low and high halves (both stand on the lower level).
+ * The ramps of the rails: those of the state (`ramps`, laid by grade.ts: "lNE", "hNE"...); without them, read from
+ * the levels: where a line goes up one level, the two straight tiles before the step are its low and high halves.
+ * Both halves stand on the lower level.
  */
-export function rampsOf(paths: Paths, land: Ground): Map<string, Ramp> {
+export function rampsOf(paths: Paths, land: Ground, stored?: Record<string, string>): Map<string, Ramp> {
   const out = new Map<string, Ramp>();
+  if (stored) {
+    for (const [k, v] of Object.entries(stored)) if (k in paths) out.set(k, { up: WAYS.indexOf(v.slice(1)), half: v[0] === "l" ? 0 : 1 });
+    return out;
+  }
   for (const [k, tile] of Object.entries(paths)) {
     if (familyOf(tile) !== "rail") continue;
     const [x, y] = xy(k), z = land.level(x, y);
@@ -115,9 +122,27 @@ function bridge(s: GameState, land: Land, x: number, y: number, tile: PathTile):
   else if (beside.length === 2) part = "deck";
   else if (beside.length === 1) part = "side", dir = SIDES[sideOf(beside[0] > 0 ? -ax : ax, beside[0] > 0 ? -ay : ay)].dir;
   else if (banks.length === 1) part = "end", dir = SIDES[sideOf(ax * banks[0], ay * banks[0])].dir;
-  // the deck meets banks that stand a level above the water
-  const bank = Math.max(land.level(x + ax, y + ay), land.level(x - ax, y - ay));
-  return piece(`net:${x},${y}`, x, y, familyOf(tile) === "rail" ? "rail" : "road", `bridge_${material}_${part}${bank > land.level(x, y) ? "_up1" : ""}`, dir);
+  // the deck meets banks that stand above the water or the hollow
+  const up = Math.min(DECK_MOST, Math.max(0, deckLevel(s, land, x, y) - land.level(x, y)));
+  return piece(`net:${x},${y}`, x, y, familyOf(tile) === "rail" ? "rail" : "road", `bridge_${material}_${part}${up ? `_up${up}` : ""}`, dir);
+}
+
+/** Levels a bridge deck can be drawn above the ground under it. */
+const DECK_MOST = 3;
+
+/** The level of a bridge over (x, y): that of its higher bank, at the ends of the bridge tiles in a row. */
+export function deckLevel(s: Pick<GameState, "bridges" | "paths">, land: Ground, x: number, y: number): number {
+  let best = -Infinity;
+  for (const side of SIDES) {
+    for (let n = 1; n <= 32; n++) {
+      const k = key(x + side.dx * n, y + side.dy * n);
+      if (!(k in s.paths)) break;
+      if (k in s.bridges) continue;
+      best = Math.max(best, land.level(x + side.dx * n, y + side.dy * n));
+      break;
+    }
+  }
+  return best === -Infinity ? land.level(x, y) : best;
 }
 
 /** A rail tile that roads run into from both its other sides. */

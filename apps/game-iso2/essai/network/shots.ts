@@ -1,0 +1,46 @@
+/**
+ * Four pictures of the living network a second apart, then its frames per second:
+ *   SHOTS=<folder> deno run -A --no-lock apps/game-iso2/essai/network/shots.ts
+ */
+import puppeteer from "npm:puppeteer-core@23";
+import { startNetworkTrial } from "./server.ts";
+
+const EDGE = Deno.env.get("EDGE_PATH") ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+const PORT = Number(Deno.env.get("PORT") ?? 8128), SHOTS = Deno.env.get("SHOTS") ?? ".", wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+// deno-lint-ignore no-explicit-any
+type Trial = { trial: any };
+
+const stop = new AbortController();
+await startNetworkTrial(PORT, stop.signal);
+const browser = await puppeteer.launch({ executablePath: EDGE, headless: true, args: ["--use-angle=d3d11", "--force_high_performance_gpu", "--enable-gpu", "--ignore-gpu-blocklist"] });
+try {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1600, height: 900 });
+  page.on("pageerror", (e) => console.log("PAGE ERROR", String(e)));
+  page.on("console", (m) => ["error", "warn"].includes(m.type()) && console.log(m.type(), m.text()));
+  const open = async (query: string) => {
+    await page.goto(`http://localhost:${PORT}/?${query}`, { waitUntil: "domcontentloaded", timeout: 90_000 });
+    await page.waitForSelector("body[data-ready]", { timeout: 60_000 });
+    await wait(4000);
+  };
+  await open("zoom=1&x=4&y=4");
+  for (let i = 1; i <= 4; i++) {
+    await page.screenshot({ path: `${SHOTS}/live-${i}.png` });
+    await wait(1000);
+  }
+  await open("zoom=0.55&x=6&y=12");
+  await page.evaluate(() => (globalThis as unknown as Trial).trial.scene.send("stats", { on: true }));
+  await wait(9000);
+  await page.screenshot({ path: `${SHOTS}/live-whole.png` });
+  const got = await page.evaluate(() => {
+    const { stats, missing, failures, report } = (globalThis as unknown as Trial).trial;
+    return { stats: stats.slice(1), missing, failures, report: report() };
+  });
+  const mean = (k: string) => Math.round(got.stats.reduce((a: number, s: Record<string, number>) => a + s[k], 0) / got.stats.length * 100) / 100;
+  console.log(`fps ${mean("fps")} (worst ${Math.max(...got.stats.map((s: Record<string, number>) => s.worst))} ms) | worker ms: ground ${mean("ground")} sprites ${mean("sprites")} items ${mean("items")} | drawn ${got.stats.at(-1)?.drawn}`);
+  console.log("page:", JSON.stringify(got.report));
+  console.log("labels without a sheet:", got.missing.join(" ") || "none", "| failures:", got.failures.join(" ") || "none");
+} finally {
+  await browser.close();
+  stop.abort();
+}

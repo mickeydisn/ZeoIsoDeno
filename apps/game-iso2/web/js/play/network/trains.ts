@@ -74,6 +74,7 @@ export class TrainThings {
     return Math.min(t.at + t.speed * passed, Math.max(t.at, t.tiles.length - 1));
   }
 
+  /** `land`: the level of the line under a train (the deck on a bridge). */
   things(s: GameState, ramps: Map<string, Ramp>, land: Ground, now: number): SceneSprite[] {
     const out: SceneSprite[] = [];
     for (const t of s.rail?.trains ?? []) {

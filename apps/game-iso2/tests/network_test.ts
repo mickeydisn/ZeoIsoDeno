@@ -3,7 +3,7 @@ import { assert, assertEquals, assertStrictEquals } from "jsr:@std/assert@1";
 import type { SceneGround, SceneSprite } from "../../../iso-game/protocol/scene.ts";
 import { levelAt as workerStyle } from "../web/js/play/network/geo.ts";
 import { Gliders, type Pose } from "../web/js/play/network/motion.ts";
-import { earthSides, type Land, pathThings, rampsOf } from "../web/js/play/network/paths.ts";
+import { deckLevel, earthSides, type Land, pathThings, rampsOf } from "../web/js/play/network/paths.ts";
 import { BeltGoods, beltThings } from "../web/js/play/network/belts.ts";
 import { carPose, carsOf, railLevel, wagonFor } from "../web/js/play/network/trains.ts";
 import { NetworkScene } from "../web/js/play/network/network.ts";
@@ -105,4 +105,17 @@ Deno.test("the whole network: the ways sent once, the trains as motions", () => 
   const moving = first.groups["net:moving"] as SceneSprite[];
   assertEquals(moving.map((m) => m.label), ["veh_locomotive", "veh_tender", "fx_smoke"]);
   assertStrictEquals(second.groups["net:moving"][0], moving[0]);
+});
+
+Deno.test("the ramps and the earth of the state are followed; a bridge deck meets its banks", () => {
+  const paths = line("rail", 6);
+  const stored = rampsOf(paths, flat, { "1,0": "lNE", "2,0": "hNE", "9,9": "lSW" });
+  assertEquals([...stored], [["1,0", { up: 0, half: 0 }], ["2,0", { up: 0, half: 1 }]]);
+  // a hollow of 2 under the two middle tiles, bridged: the deck stays at the level of the banks
+  const hollow: Land = { level: (x) => x === 2 || x === 3 ? -2 : 0 };
+  const s = state(paths, { bridges: { "2,0": true, "3,0": true } });
+  assertEquals([deckLevel(s, hollow, 2, 0), deckLevel(s, hollow, 3, 0)], [0, 0]);
+  assertEquals(labels(pathThings(s, hollow))["net:2,0"], "bridge_wood_rail_up2 NE");
+  const net = new NetworkScene(flat), frame = net.update(state(paths, { earth: { "0,1": 1 } }), rules, 0);
+  assert((frame.groups["net:paths"] as SceneGround[]).some((t) => t.label === "ground_fill"));
 });

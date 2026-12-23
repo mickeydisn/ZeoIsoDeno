@@ -10,9 +10,10 @@ import type { SceneItems, SceneMark, SceneThing } from "../../../../../../iso-ga
 import type { GameState, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { polesOf, wiresOf } from "../../../../../../libs/engine/game/wires.ts";
 import { armThings, BeltGoods, beltThings } from "./belts.ts";
+import { key, xy } from "./geo.ts";
 import { Gliders } from "./motion.ts";
 import { Movers } from "./movers.ts";
-import { type Earthworks, earthSides, familyOf, type Land, pathThings, type Ramp, rampsOf } from "./paths.ts";
+import { deckLevel, type Earthworks, earthSides, familyOf, type Land, pathThings, type Ramp, rampsOf } from "./paths.ts";
 import { lineThings, TrainThings } from "./trains.ts";
 
 /** Px at zoom 1 of the top of a pole. */
@@ -39,20 +40,33 @@ export class NetworkScene {
   private ramps = new Map<string, Ramp>();
   private laid = "";
   private lines = "";
+  /** The land as drawn (the earth moved by the state applied), and the same with the bridge decks, for the rails. */
+  private land: Land;
+  private line: Land;
 
-  constructor(private land: Land, private works: () => Earthworks = () => new Map()) {
+  /** `natural`: the levels of the map itself, before any earthwork. */
+  constructor(private natural: Land) {
+    this.land = this.line = natural;
     this.gliders = new Gliders(() => this.land);
     this.trains = new TrainThings(this.gliders);
     this.movers = new Movers(this.gliders, () => this.land);
   }
 
+  private graded(s: GameState): Earthworks {
+    const earth = s.earth ?? {}, natural = this.natural;
+    this.land = { ...natural, level: (x, y) => earth[key(x, y)] ?? natural.level(x, y) };
+    const land = this.land;
+    this.line = { level: (x, y) => key(x, y) in s.bridges ? deckLevel(s, land, x, y) : land.level(x, y) };
+    return new Map(Object.entries(earth).map(([k, to]) => [k, { from: natural.level(...xy(k)), to }]));
+  }
+
   update(s: GameState, rules: Rules, now: number): NetworkFrame {
     const groups: Record<string, SceneThing[]> = {};
-    const paths = Object.entries(s.paths).join(";"), works = this.works();
-    const laid = `${paths}|${Object.keys(s.bridges).join()}|${s.placed.length}|${s.belts?.map((b) => `${b.tiles.length}/${b.under?.join() ?? ""}`).join()}|${works.size}`;
+    const paths = Object.entries(s.paths).join(";"), works = this.graded(s);
+    const laid = `${paths}|${Object.keys(s.bridges).join()}|${s.placed.length}|${s.belts?.map((b) => `${b.tiles.length}/${b.under?.join() ?? ""}`).join()}|${Object.entries(s.earth ?? {}).join()}`;
     if (laid !== this.laid) {
       this.laid = laid;
-      this.ramps = rampsOf(s.paths, this.land);
+      this.ramps = rampsOf(s.paths, this.land, s.ramps);
       groups["net:paths"] = [...pathThings(s, this.land, this.ramps), ...beltThings(s, this.land), ...earthSides(works, this.land)];
     }
     // stations, signals (red while a train holds them), poles and wires
@@ -65,7 +79,7 @@ export class NetworkScene {
       groups["net:lines"] = [...lineThings(s, this.ramps), ...wireThings(s, rules)];
     }
     groups["net:arms"] = armThings(s, rules);
-    const moving = [...this.trains.things(s, this.ramps, this.land, now), ...this.movers.things(s, rules, now)];
+    const moving = [...this.trains.things(s, this.ramps, this.line, now), ...this.movers.things(s, rules, now)];
     this.gliders.keep(moving.map((m) => m.id));
     groups["net:moving"] = moving;
     return { groups, items: this.goods.update(s, now) };
