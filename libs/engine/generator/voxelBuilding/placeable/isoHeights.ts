@@ -19,7 +19,7 @@ const MOST = 2;
 export const LEAST = { hut: 1.9 * ISO_PERSON, building: 2.2 * ISO_PERSON };
 
 /** Yards, pits, decks and crops: nobody walks into them. */
-export const OPEN = ["chantier", "glaisiere", "tailleur", "ponton", "quai_pierre", "cueilleur_ble", "poste_cueilleur", "relais", "carriere_selenite", "poste_corail", "bourgade_quay", "bourgade_nets"];
+export const OPEN = ["chantier", "glaisiere", "tailleur", "ponton", "quai_pierre", "cueilleur_ble", "poste_cueilleur", "relais", "fosse_goudron", "carriere_selenite", "poste_corail", "bourgade_quay", "bourgade_nets"];
 /** Drawn at the game's size already (boats), or drawn anew for the iso game. */
 const AS_DRAWN = ["barque_peche", "voilier", "lampadaire", "poteau", "viaduc"];
 /** Fences and walls were grown once for the iso game (isoDress.ts). */

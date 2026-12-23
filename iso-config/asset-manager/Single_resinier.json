@@ -5,17 +5,17 @@
   "src": "voxel-single/Single_resinier.png",
   "imgType": "default",
   "imgWidth": 384,
-  "imgHeight": 256,
+  "imgHeight": 288,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_resinier","footprint":[2,2],"anchor":[192,184]},
-    {"row":1,"label":"fill_resinier_1","footprint":[2,2],"anchor":[192,184]},
-    {"row":2,"label":"fill_resinier_2","footprint":[2,2],"anchor":[192,184]},
-    {"row":3,"label":"fill_resinier_3","footprint":[2,2],"anchor":[192,184]},
-    {"row":4,"label":"fill_resinier_4","footprint":[2,2],"anchor":[192,184]},
-    {"row":5,"label":"lit_resinier","footprint":[2,2],"anchor":[192,184]},
-    {"row":6,"label":"lvl_resinier_2","footprint":[2,2],"anchor":[192,184]},
-    {"row":7,"label":"lvl_resinier_3","footprint":[2,2],"anchor":[192,184]}
+    {"row":0,"label":"bld_resinier","footprint":[2,2],"anchor":[192,216]},
+    {"row":1,"label":"fill_resinier_1","footprint":[2,2],"anchor":[192,216]},
+    {"row":2,"label":"fill_resinier_2","footprint":[2,2],"anchor":[192,216]},
+    {"row":3,"label":"fill_resinier_3","footprint":[2,2],"anchor":[192,216]},
+    {"row":4,"label":"fill_resinier_4","footprint":[2,2],"anchor":[192,216]},
+    {"row":5,"label":"lit_resinier","footprint":[2,2],"anchor":[192,216]},
+    {"row":6,"label":"lvl_resinier_2","footprint":[2,2],"anchor":[192,216]},
+    {"row":7,"label":"lvl_resinier_3","footprint":[2,2],"anchor":[192,216]}
   ]
 }
