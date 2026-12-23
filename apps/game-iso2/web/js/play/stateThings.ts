@@ -7,6 +7,7 @@ import type { BuildDef, GameState, Placed, Rules } from "../../../../../libs/eng
 import { regrowPicture } from "../../../../../libs/engine/asset/isoLife/nature.ts";
 import { modelOf } from "../../../../../libs/engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { PLACEABLES } from "../../../../../libs/engine/generator/voxelBuilding/placeable/placeableData.ts";
+import { STAGED_MODELS } from "../../../../../libs/engine/generator/voxelBuilding/placeable/isoViaduct.ts";
 import type { SceneMark, ScenePart, SceneSprite, SceneThing } from "../../../../../iso-game/protocol/scene.ts";
 import { harvestRuleFor } from "../../../../../libs/engine/game/rules.ts";
 import { regrowOf } from "../../../../../libs/engine/game/nourriture.ts";
@@ -43,6 +44,8 @@ export function buildingThing(p: Placed, def: BuildDef, busy = false): SceneSpri
   const model = modelShown(p, def);
   if (!model) return null;
   const { x, y, w, h } = boxOf(p.cells), base = { kind: "sprite" as const, id: `bld-${p.id}`, x, y, w, h, clear: true };
+  // a monument with its own pictures: what its paid stages are building
+  if (!p.built && def.stages && STAGED_MODELS.includes(model)) return { ...base, label: `stage_${model}_${Math.max(1, Math.min(3, p.stage ?? 3))}`, dir: turnDir(p.r, w, h) };
   if (!p.built && !def.salvage) {
     const side = Math.max(1, Math.min(SITE_SIDE, Math.max(w, h)));
     return { ...base, label: `site_${side}_${Math.min(SITE_STEPS, Math.floor(p.progress * (SITE_STEPS + 1)))}`, dir: "NE" };
