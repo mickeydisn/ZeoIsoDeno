@@ -154,3 +154,20 @@ Deno.test("trains: a train of an older save, one slot shorter, takes its tender 
   assertEquals(state.rail!.trains[0].wagons, 2);
   assert((arrived.get(t.id) ?? 0) >= 2);
 });
+
+Deno.test("trains: two towns linked, ten minutes of the game's own loop: deliveries never stop", () => {
+  let s = world(ring(0, 0, 60, 20)), a: number, b: number;
+  const depot = s.placed[0];
+  // a quarry town with stone, and a town that receives it
+  for (let i = 0; i < 6; i++) s.placed.push({ ...depot, id: 10 + i, x: 6 + i, y: 1, cells: [{ x: 6 + i, y: 1 }], store: [{ id: "stone", n: 200 }] });
+  for (let i = 0; i < 6; i++) s.placed.push({ ...depot, id: 20 + i, x: 36 + i, y: 18, cells: [{ x: 36 + i, y: 18 }], store: [] });
+  [s, a] = station(s, 10, 0);
+  [s, b] = station(s, 40, 19);
+  s = run(s, { type: "rail", op: "train", station: a, wagons: 2 });
+  s = run(s, { type: "rail", op: "schedule", id: s.rail!.trains[0].id, stops: [{ station: a, until: "full" }, { station: b, until: "empty" }] });
+  const carried = (w: GameState) => w.placed.filter((p) => p.id >= 20 && p.id < 26).reduce((n, p) => n + p.store.reduce((m, x) => m + x.n, 0), 0);
+  const half = pass(s, 300).state;
+  const end = pass(half, 300).state;
+  assert(carried(half) >= 80, `after 5 min: ${carried(half)}`);
+  assert(carried(end) > carried(half), `after 10 min: ${carried(end)}`);
+});

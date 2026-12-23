@@ -13,6 +13,8 @@
 .dk-body { overflow: auto; padding: 8px 14px 14px; }
 .dk-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 5px 0; border-bottom: 1px solid var(--line); }
 .dk-row > .grow { flex: 1; min-width: 14em; }
+.dk-tight { gap: 6px; }
+.dk-tight > .grow { min-width: 6em; }
 .dk-card { pointer-events: auto; position: absolute; right: 12px; bottom: 130px; max-width: 340px; background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 3px; padding: 8px 12px; font-size: calc(18px * var(--zt, 1)); color: var(--ink); }
 .dk-card[hidden] { display: none; }
 .dk-muted { opacity: .7; }
