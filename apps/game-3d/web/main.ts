@@ -25,6 +25,7 @@ import { modelOf } from "./works.ts";
 import { landOf } from "./landOf.ts";
 import { landDrawer } from "./landDraw.ts";
 import { games } from "../../../libs/web/gameUi/games.ts";
+import { gameStore } from "../../../libs/web/gameUi/packedStore.ts";
 import { landConf } from "@iso-engine/generator/map/lands.ts";
 
 /** The map the game is played on, and its size in chunks. */
@@ -33,6 +34,7 @@ const MAP = "bois-vallee", CHUNKS = 16;
 const ANIMALS = { count: 20, size: 0.6 };
 
 const host = byId("scene");
+const store = gameStore();
 watchCrashes();
 if (!hasWebGL()) {
   showProblem("webgl");
@@ -58,7 +60,14 @@ function enterGame(): void {
 // ---------- the inhabitants and the satellite view ----------
 
 const actorsKey = () => `zeoiso-actors-${MAP}-${seed}`;
-const keepActors = () => seed && world.ready && localStorage.setItem(actorsKey(), writeActors(scene.actors.places()));
+function keepActors(): void {
+  if (!seed || !world.ready) return;
+  try {
+    store.setItem(actorsKey(), writeActors(scene.actors.places()));
+  } catch (e) {
+    console.warn("Game: the inhabitants' places are not kept", e);
+  }
+}
 window.addEventListener("pagehide", keepActors);
 setInterval(keepActors, 30_000);
 
@@ -117,7 +126,7 @@ try {
     loadRender(),
   ]);
   const base = parseMapFiles(configs[MAP]).conf;
-  const lands = games(localStorage, MAP, base.world.seed);
+  const lands = games(store, MAP, base.world.seed);
   // the land of the game in progress; an older save has none and stays on the first map
   let conf = landConf(base, lands.current());
   // after the rocket, another world has its own map, drawn with the seed of its save
@@ -147,7 +156,7 @@ try {
         setLand(conf);
         if (world.voxel) world.voxel.town = towns[MAP] ?? null;
         scene.start(conf, CHUNKS, true);
-        scene.actors.restore(readActors(localStorage.getItem(actorsKey())));
+        scene.actors.restore(readActors(store.getItem(actorsKey())));
         applyGround(scene, render);
       }
       scene.pan(home.x - scene.viewPoint.x, home.z - scene.viewPoint.z);
@@ -161,7 +170,7 @@ try {
   scene.actors.size = ANIMALS.size;
   scene.actors.count = ANIMALS.count;
   scene.start(conf, CHUNKS, true);
-  scene.actors.restore(readActors(localStorage.getItem(actorsKey())));
+  scene.actors.restore(readActors(store.getItem(actorsKey())));
   applyGround(scene, render);
   menus.start();
 } catch (e) {

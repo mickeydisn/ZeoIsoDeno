@@ -32,8 +32,12 @@ export function games(store: Store, map: string, first: string) {
     taken: (code: string): boolean => store.getItem(saveKey(id(code))) !== null,
     /** This land is the one played from now on. */
     choose(code: string): void {
-      store.setItem(index, JSON.stringify([...new Set([...codes(), code])]));
-      store.setItem(current, code);
+      try {
+        store.setItem(index, JSON.stringify([...new Set([...codes(), code])]));
+        store.setItem(current, code);
+      } catch (e) {
+        console.warn("Game: the land could not be noted", e); // full: the save says it to the player
+      }
     },
     list(): SavedGame[] {
       return codes().flatMap((code) => {

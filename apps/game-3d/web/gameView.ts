@@ -10,6 +10,8 @@
  * Its parts: aiming.ts (what is under the mouse), routeTool.ts (drawing paths), tips.ts (tooltips, reach),
  * guideSpot.ts (where the tutorial points), works.ts (what is built, drawn).
  */
+import { gameStore, type KeyedStore } from "../../../libs/web/gameUi/packedStore.ts";
+import { saveProblem } from "../../../libs/web/gameUi/start/saveProblem.ts";
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { fetchJson } from "../../../libs/web/http.ts";
@@ -161,7 +163,7 @@ export class GameView {
   /** Tiles under a building or a path: their small plants are hidden. */
   private covered = new Set<string>();
 
-  constructor(private scene: Scene3D, private host: HTMLElement, readonly worldId: () => string, private store: Storage = localStorage) {
+  constructor(private scene: Scene3D, private host: HTMLElement, readonly worldId: () => string, private store: KeyedStore = gameStore()) {
     this.world = scene.world;
     this.soundScape = new SoundScape(sound, this.world);
     this.canvas = host.querySelector("canvas")!;
@@ -281,6 +283,7 @@ export class GameView {
       const pos = this.scene.player.pos;
       this.session = new GameSession(this.whole ??= structuredClone(this.rules), id, this.free ? freeStore(this.store) : this.store, this.view, { start: startSpot({ x: pos.x, y: pos.z }, this.view), wreck: true });
       this.session.onEvents = (events, action) => this.events(events, action);
+      this.session.onTrouble = (trouble) => saveProblem(trouble, this.session!);
       this.showPlanet();
       if (this.free) unlockAll(this.session);
       else if (this.chosen) this.session.dispatch({ type: "difficulty", id: this.chosen.difficulty });

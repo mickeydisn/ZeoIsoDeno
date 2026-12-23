@@ -17,6 +17,7 @@ import { TROUVAILLES } from "./livreDonnees.ts";
 import { OrdersUi } from "./ordersWindow.ts";
 import { ResearchUi } from "./researchWindow.ts";
 import { saveKey } from "./session.ts";
+import { gameStore, type KeyedStore } from "./packedStore.ts";
 import { freeStore } from "./freePlay.ts";
 import { newGameScreen } from "./start/newGameScreen.ts";
 import { landPicker } from "./start/landPicker.ts";
@@ -51,7 +52,7 @@ export interface Menus {
   settings(): Settings;
 }
 
-export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, enterGame: () => void, store: Storage = localStorage): Menus {
+export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, enterGame: () => void, store: KeyedStore = gameStore()): Menus {
   const query = new URLSearchParams(location.search);
   const direct = query.has("direct");
 
