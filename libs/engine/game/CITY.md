@@ -74,7 +74,7 @@ start of age 6, Bourg 23 min and Ville 52 min. Small changes move these times by
 ## Not done yet
 Monuments, rocket asking for a capital.
 
-## Second towns (`townLife.ts`, drawn by `apps/game-3d/web/townView.ts`)
+## Second towns (`townLife.ts`; plan `townPlan.ts`, day `townDay.ts`; drawn by `apps/game-3d/web/townView.ts`)
 Founded from the map with the goods of level 1; 6 inhabitants leave the camp (4 at least stay) with a cart (30 planks, 30 bread).
 One newcomer each 15 s while there is bread; a new house (10 planks) when all are full.
 | Rank | People |
@@ -86,3 +86,18 @@ One newcomer each 15 s while there is bread; a new house (10 planks) when all ar
 
 It sends goods with the links of the map (porters, cart, boat, train) and takes planks and bread the same way.
 The window "Ville" lists the places, what each lacks, and `Y aller` moves the view there.
+
+### The place of a second town (nothing saved: a function of its land, homes and rank)
+| Rank | Look |
+|---|---|
+| Camp, Hameau | huts around a fire and a well, trodden earth |
+| Village | cabins on one earth street, a square with a well and two loaded carts, gardens |
+| Bourg | timbered houses, stone square, belfry, bakery, carpenter |
+| Ville | Paris blocks on a boulevard, square with a great fountain |
+
+The yard of the speciality stands at the east end (fields, stacks, fence). No house on water or up a cliff.
+A new house or a new rank rises under scaffolds. People leave home in the morning, work, gather at the fire in
+the evening and sleep at night; small windows are lit at night. A cart of a land link comes, unloads and leaves.
+
+A home placed near a path at the camp turns to it and slides against it (`townLaying.ts`), said once by a help card.
+
