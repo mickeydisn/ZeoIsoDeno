@@ -12,6 +12,7 @@
  * in French; the code only knows codes like "bag_full".
  */
 
+import type { BuildLevel, LevelCost, LevelRules } from "./levels.ts";
 import type { Rail, RailOp } from "./trainTypes.ts";
 import type { Sailing } from "./sailing.ts";
 import type { PATH_KINDS } from "./roads.ts";
@@ -248,6 +249,8 @@ export interface BuildDef extends WorldBuildDef {
   robots?: true;
   /** The builds this one may become, and those it may become once its vein is empty (see upgrade.ts). */
   upgrades?: string[];
+  /** Levels 2 and 3, written by the reader (levels.ts). */
+  levels?: BuildLevel[];
   reconvert?: string[];
   /** Life: gives light at night to the posts and workshops within `radius` tiles. */
   light?: { radius: number };
@@ -427,6 +430,8 @@ export interface Rules extends WorldRules {
   // life systems
   difficulties?: DifficultyDef[];
   skills?: SkillDef[];
+  levels?: LevelRules;
+  levelCosts?: LevelCost[];
   weather?: WeatherRules;
   prefabs?: PrefabDef[];
   /** The orders of the capsule (a file without them has none). */
@@ -499,6 +504,8 @@ export interface Placed extends LifePlaced {
   shore?: true;
   /** The tool (item id) the workers of this post were given (see tools.ts). */
   gear?: string;
+  /** 2 or 3 once it rose (levels.ts). */
+  level?: number;
   id: number;
   build: string;
   x: number;
@@ -773,6 +780,8 @@ export type Action =
   | { type: "move"; x: number; y: number }
   | { type: "harvest"; x: number; y: number; sheet: string; label: string; near?: { x: number; y: number; sheet: string; label: string }[] }
   | { type: "equip"; id: number }
+  | { type: "levelUp"; id: number }
+  | { type: "levelUpAll"; build: string }
   | { type: "craft"; recipe: string; n?: number }
   | { type: "cancel"; index: number }
   | { type: "place"; build: string; x: number; y: number; r: number; cells: Point[]; plan?: boolean }
@@ -871,6 +880,7 @@ export type GameEvent =
   | { type: "configured"; id: number }
   | { type: "assigned"; citizen: number; post: number }
   | { type: "upgraded"; id: number; build: string }
+  | { type: "leveled"; id: number; level: number }
   | { type: "reconverted"; id: number; build: string }
   /** The grass wore into a dirt path. */
   | { type: "trail"; x: number; y: number }

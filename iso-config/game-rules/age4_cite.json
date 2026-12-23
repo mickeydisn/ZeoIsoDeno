@@ -597,5 +597,6 @@
       "mult": 4,
       "cap": 300
     }
-  ]
+  ],
+  "levelCosts": [{ "id": "4", "cost": [{ "id": "beam", "n": 6 }, { "id": "brick", "n": 10 }] }]
 }

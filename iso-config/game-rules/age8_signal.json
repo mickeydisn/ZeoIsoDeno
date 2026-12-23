@@ -582,5 +582,6 @@
       ],
       "paths": []
     }
-  ]
+  ],
+  "levelCosts": [{ "id": "8", "cost": [{ "id": "steel", "n": 10 }, { "id": "pipe", "n": 4 }] }]
 }

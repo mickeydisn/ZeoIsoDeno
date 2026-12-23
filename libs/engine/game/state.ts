@@ -47,7 +47,7 @@ import { stepBelts } from "./belts.ts";
 import { stepArms } from "./arms.ts";
 import { stepPower } from "./power.ts";
 import { stepRobots } from "./robots.ts";
-import { reconvert, upgrade } from "./upgrade.ts";
+import { levelUp, levelUpAll, reconvert, upgrade } from "./upgrade.ts";
 import { dist, finite, give, placedOf, Refusal, spend } from "./common.ts";
 import { paths } from "./paths.ts";
 import { embark, land } from "./sailing.ts";
@@ -230,6 +230,10 @@ function handle(c: Ctx, a: Action) {
       return cancel(c, a.index);
     case "place":
       return place(c, a);
+    case "levelUp":
+      return levelUp(c, a.id);
+    case "levelUpAll":
+      return levelUpAll(c, a.build);
     case "equip":
       return equip(c, a.id);
     case "work":

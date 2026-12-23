@@ -754,5 +754,6 @@
       "tripSeconds": 4,
       "needs": "charrette"
     }
-  ]
+  ],
+  "levelCosts": [{ "id": "3", "cost": [{ "id": "brick", "n": 8 }, { "id": "plank", "n": 8 }] }]
 }

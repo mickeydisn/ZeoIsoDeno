@@ -8,6 +8,7 @@
  * `workshopWhy` says in a code of the rules' texts why a workshop stands still (nobody, no path,
  * no carrier, nothing to work on, output full), or null when it works.
  */
+import { levelSpeed } from "./levels.ts";
 import { cityBoost } from "./city.ts";
 import { beltFeeds } from "./belts.ts";
 import type { Ctx } from "./ctx.ts";
@@ -85,7 +86,7 @@ export function stepWorkshops(c: Ctx, dt: number) {
       }
     } else if (p.enough) delete p.enough;
     // a fed village and a water wheel near make the batch go faster
-    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p) + cityBoost(c.s, c.rules, p)) * crewFactor(workingCount(c.s, p)) * powerFactor(c.s, c.rules, p) * nightFactor(c, p) * needsFactor(c.s, c.rules);
+    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p) + cityBoost(c.s, c.rules, p)) * crewFactor(workingCount(c.s, p)) * powerFactor(c.s, c.rules, p) * nightFactor(c, p) * needsFactor(c.s, c.rules) * levelSpeed(buildOf(c.rules, p.build), p);
     const power = powerFactor(c.s, c.rules, p); // machines: no power, no work
     let left = power > 0 ? dt : 0;
     for (let guard = 0; guard < 50 && left > 1e-9; guard++) {
