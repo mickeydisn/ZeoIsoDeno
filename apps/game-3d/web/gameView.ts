@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * The game in the 3D page: the play controller shared with the 2D (libs/web/gameUi/play/), with the 3D world, the
- * screen of the page, and what is kept in this page: the path tool, the start place, the bodies of the player.
+ * screen of the page, and what is kept in this page: the width of the streets, the bodies of the player.
  */
 import type { Scene3D } from "@iso-game/3d/scene.ts";
 import { gameStore, type KeyedStore } from "../../../libs/web/gameUi/packedStore.ts";
@@ -10,11 +10,11 @@ import { PlayController } from "../../../libs/web/gameUi/play/controller.ts";
 import type { Tool } from "../../../libs/web/gameUi/play/hand.ts";
 import { listenPlay } from "../../../libs/web/gameUi/play/input.ts";
 import { readRules, readSounds } from "../../../libs/web/gameUi/play/loadPlay.ts";
+import { RouteTool } from "../../../libs/web/gameUi/play/routeTool.ts";
 import { PageScreen } from "../../../libs/web/gameUi/play/pageScreen.ts";
 import { heroPortrait } from "./heroBody.ts";
 import { PlayScene3d } from "./playScene.ts";
-import { RouteTool } from "./routeTool.ts";
-import { startSpot } from "./startSpot.ts";
+import { STREET_UNLOCK, widen, WidthPicker } from "./streetWidth.ts";
 import { facing, rowPlaces, snap } from "./townLaying.ts";
 
 const BODIES = [{ id: "Astronaute", name: "Astronaute" }, { id: "Astronaute F", name: "Astronaute (femme)" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
@@ -29,9 +29,8 @@ export class GameView extends PlayController {
       store,
       worldId,
       rules: () => readRules(),
-      route: new RouteTool(world.works),
+      route: new RouteTool(world, { unlock: STREET_UNLOCK, widen, picker: new WidthPicker() }),
       laying: { facing, snap, rowPlaces },
-      startSpot,
       sounds: () => readSounds("/game-3d", () => new Worker(new URL("./soundWorker.ts", import.meta.url), { type: "module" })),
       bodies: BODIES,
       portrait: heroPortrait,

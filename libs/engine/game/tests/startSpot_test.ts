@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { startSpot } from "../web/startSpot.ts";
-import type { Point } from "@iso-engine/game/types.ts";
+import { startSpot } from "../startSpot.ts";
+import type { Point } from "../types.ts";
 
 /** A world with a river at x >= 30 and trees everywhere. */
 const view = {

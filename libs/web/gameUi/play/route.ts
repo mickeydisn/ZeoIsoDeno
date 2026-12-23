@@ -29,6 +29,16 @@ export interface RouteHand {
   end(rules: Rules, s: GameSession, hud: HudView): void;
 }
 
+/** The wide streets of a town: a stone path laid 2, 3 or 6 tiles wide in one gesture (given by the page). */
+export interface StreetWidths {
+  /** The research that opens them. */
+  unlock: string;
+  /** The tiles of a band `width` wide along the drawn line, the line's own first. */
+  widen(line: Point[], width: number): Point[];
+  /** The buttons that choose the width, and whether the houses grow by themselves. */
+  picker: { readonly width: number; grow: { on: boolean; set: (on: boolean) => void }; show(on: boolean): void };
+}
+
 /** Homes and blocks laid along a street (pure calculations, given by the page). */
 export interface TownLaying {
   /** The turn that puts the front of these tiles on the path beside them, or null. `corner`: a block with two fronts. */

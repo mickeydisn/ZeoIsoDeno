@@ -5,11 +5,10 @@
 import type { Point, Rules } from "@iso-engine/game/types.ts";
 import { PlayController, type PlayOptions } from "../play/controller.ts";
 import type { Said } from "../play/messages.ts";
-import type { RouteHand } from "../play/route.ts";
+import { RouteTool } from "../play/routeTool.ts";
 import type { GameScene, PlantSeen } from "../play/scene.ts";
 import type { HudView, PlayScreen, ScreenAsks } from "../play/screen.ts";
 import type { StageMode } from "../stage.ts";
-import { lineTiles } from "../trails.ts";
 
 /** The screen shows this many pixels for a tile, and starts at tile (0, 0). */
 const PX = 10;
@@ -135,30 +134,6 @@ export function fakeScreen() {
   return screen;
 }
 
-/** A path tool that lays the straight line of the drag, in earth. */
-export function fakeRoute(): RouteHand {
-  let from: Point | null = null, to: Point | null = null, on = true;
-  return {
-    get drawing() {
-      return !!from;
-    },
-    straight: false,
-    onNeedBridge() {},
-    start(button, tile) {
-      [from, to, on] = [tile, tile, button === 0];
-    },
-    turn() {},
-    cancel: () => void (from = null),
-    pick() {},
-    nextKind() {},
-    update: (_rules, _s, _hud, tile) => void (to = tile ?? to),
-    end(_rules, s) {
-      if (from && to) s.dispatch({ type: "path", tiles: lineTiles(from, to), on });
-      from = null;
-    },
-  };
-}
-
 /** A browser store in memory. */
 export function memory() {
   const m = new Map<string, string>();
@@ -176,9 +151,8 @@ export function fakePlay(rules: Rules, scene: ReturnType<typeof fakeScene>, stor
     store,
     worldId: () => "essai",
     rules: () => Promise.resolve(structuredClone(rules)),
-    route: fakeRoute(),
+    route: new RouteTool(scene, { unlock: "", widen: (line) => line, picker: { width: 1, grow: { on: true, set() {} }, show() {} } }),
     laying: { facing: () => null, snap: () => [0, 0], rowPlaces: () => [] },
-    startSpot: (at) => at,
   });
   /** Time goes by, frame after frame. */
   const wait = (seconds: number, until: () => boolean = () => false) => {

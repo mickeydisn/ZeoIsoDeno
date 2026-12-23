@@ -16,7 +16,8 @@ import { type Outing, outingNow } from "@iso-engine/game/outings.ts";
 import { settle } from "@iso-engine/game/parts.ts";
 import { HOME, planetOf, rulesOn } from "@iso-engine/game/planets.ts";
 import { paceAt } from "@iso-engine/game/roads.ts";
-import { harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
+import { harvestRuleFor, nameOf } from "@iso-engine/game/rules.ts";
+import { startSpot } from "@iso-engine/game/startSpot.ts";
 import { gesture } from "@iso-engine/game/tools.ts";
 import { citizenTrade } from "@iso-engine/game/trades.ts";
 import { RANKS } from "@iso-engine/game/cityRules.ts";
@@ -64,11 +65,9 @@ export interface PlayOptions {
   worldId: () => string;
   /** Reads the rules (loadPlay.ts). */
   rules: () => Promise<Rules>;
-  /** The path tool. */
+  /** The path tool (routeTool.ts). */
   route: RouteHand;
   laying: TownLaying;
-  /** Where a new game begins, near `at`. */
-  startSpot: (at: Point, view: WorldView) => Point;
   /** Called when a game is entered: reads the sounds, past the title screen (loadPlay.ts). */
   sounds?: () => void;
   /** The bodies offered in "Nouvelle partie", and their pictures. */
@@ -281,7 +280,7 @@ export class PlayController implements PlayContext, GameHost {
   /** Loads the game of this world, or starts one with the choices of the player. */
   private open(id: string, store: Store): void {
     this.session?.save();
-    const start = this.o.startSpot({ ...this.scene.player.pos }, this.view);
+    const start = startSpot({ ...this.scene.player.pos }, this.view);
     const s = this.session = new GameSession(this.whole ??= structuredClone(this.rules!), id, store, this.view, { start, wreck: true });
     s.onEvents = (events) => this.events(events);
     if (this.dry) settle(s.state, s.rules, this.dry);

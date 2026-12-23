@@ -96,8 +96,8 @@ Deno.test("a whole beginning of game, played by the controller with no picture",
 /** A game with a full bag, standing in the bare middle. */
 async function rich() {
   const scene = fakeScene(land(), (x) => x >= 60), g = fakePlay(rules, scene, memory());
-  scene.player.spawn(28, 24);
   await g.enter();
+  g.walk(28, 24);
   const { inventory } = g.state;
   inventory.slots = [{ id: "wood", n: 20 }, { id: "wood", n: 20 }, { id: "stone", n: 20 }, { id: "fiber", n: 20 }];
   return { scene, g };
