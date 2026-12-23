@@ -32,6 +32,8 @@ export interface Guide {
   /** Point at the nearest source of this item, or at this building. */
   item?: string;
   place?: number;
+  /** The arrow wants a spot with that many sources of `item` together (a post needs a grove, not one tree). */
+  group?: number;
   /** The squares of the windows to light up. */
   marks: string[];
 }
@@ -142,7 +144,10 @@ export function guide(s: GameState, rules: Rules, walked: number, tool: string |
     const cost = (buildOf(rules, st.build)?.cost ?? []).map((c) => ({ id: c.id, n: Math.max(1, Math.round(c.n * difficultyOf(s, rules).cost)) }));
     const missing = lacks(cost);
     if (missing) return gather(missing.id, missing.n);
-    if (tool === st.build) return { ...g, text: `tuto_${st.id}_where`, keys: ["click", "tourner"] };
+    if (tool === st.build) {
+      const ex = buildOf(rules, st.build)?.extractor;
+      return { ...g, text: `tuto_${st.id}_where`, keys: ["click", "tourner"], item: ex?.item, group: ex?.need };
+    }
     return { ...g, keys: ["construire"], marks: [`[data-build=${st.build}]`] };
   }
   if (st.recipe) {

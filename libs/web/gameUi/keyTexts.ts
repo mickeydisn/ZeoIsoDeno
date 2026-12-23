@@ -15,12 +15,10 @@ const TEXTS: Record<string, string> = {
   quest_help_built: "Touche {construire} : choisis le bâtiment, clique pour le poser, puis tiens le clic dessus pour le bâtir.",
   quest_help_employed: "Touche {sentier} : trace un sentier du poste à la hutte.",
   quest_help_salvaged: "Approche-toi de la capsule et tiens le clic dessus : elle donne ton premier équipement.",
-  quest_help_unlocked: "Touche {sac}, onglet Savoir : clique sur Rechercher.",
+  quest_help_unlocked: "Touche {recherche} : choisis et clique sur Chercher.",
   quest_help_age: "Touche {construire} : bâtis le Totem du clan.",
   quest_help_rate: "Touche {production} : regarde ce que tes postes font par minute.",
   quest_help_automated: "Touche {production} : regarde ce que tes postes font par minute.",
-  tuto_site: "Va au chantier. Tiens le clic dessus.",
-  tuto_capsule_do: "Va à la capsule qui fume. Tiens le clic dessus.",
 };
 
 /** The same for the two objectives whose sentence names a key. */

@@ -130,12 +130,12 @@ async function placeHere(build: string) {
   const at = await me();
   const before = (await now()).placed.length;
   const goal = build === "gatherer" ? "wood" : build === "stonepicker" ? "stone" : "";
-  if (goal) {
-    const t = await source(goal);
-    if (t) await walk(t.x, t.y, 4);
-  }
-  const from = goal ? await me() : at;
-  for (const r of [3, 4.5, 6, 8]) {
+  // where the arrow of the tutorial points (a grove, rocks)
+  const arrow = await js(`(() => { const j = __jeu, t = j.guide.source?.tile; return t ? { x: t.x + .5, y: t.y + .5 } : null; })()`) as { x: number; y: number } | null;
+  console.log("arrow at", JSON.stringify(arrow), "me", JSON.stringify(at));
+  if (goal && arrow) await walk(arrow.x, arrow.y, 3);
+  const from = goal && arrow ? arrow : at;
+  for (const r of [2, 3, 4.5, 6, 8]) {
     for (let i = 0; i < 8; i++) {
       const a = (i * Math.PI) / 4 + (before % 3), q = await screen(from.x + Math.cos(a) * r, from.y + Math.sin(a) * r);
       if (!onScreen(q) || (q.x < 370 && q.y < 330)) continue;
@@ -148,7 +148,7 @@ async function placeHere(build: string) {
       }
     }
   }
-  console.log("no free square for", build);
+  console.log("no free square for", build, JSON.stringify(await js(`__jeu.ghostWhy`)));
   await key("KeyW", 700);
 }
 

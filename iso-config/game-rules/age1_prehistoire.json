@@ -884,7 +884,7 @@
     "no_path_reserve": "Pas de sentier entre l'atelier et une réserve.",
     "nothing_to_carry": "Rien à porter pour l'instant.",
     "not_input": "{build} n'utilise pas : {item}.",
-    "need_bridge": "Pour passer l'eau, cherche d'abord « Le pont de rondins » (onglet Savoir).",
+    "need_bridge": "Pour passer l'eau, cherche d'abord « Le pont de rondins » (touche T).",
     "need_rail": "Il faut un rail ici.",
     "train_room": "Il faut un rail libre plus long derrière la gare.",
     "need_loop": "Voie unique : ajoute d'abord une boucle d'évitement.",

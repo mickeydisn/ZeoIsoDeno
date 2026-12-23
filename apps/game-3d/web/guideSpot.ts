@@ -36,7 +36,11 @@ export class GuideSpot {
       at = c ? { x: c.x + 0.5, y: c.y + 0.5 } : null;
     } else if (g.item) {
       const now = performance.now();
-      if (!this.source || this.source.item !== g.item || now - this.source.at > 1000) this.source = { item: g.item, at: now, tile: this.nearestSource(g.item, s, rules, view) };
+      const wanted = `${g.item}|${g.group ?? 1}`;
+      if (!this.source || this.source.item !== wanted || now - this.source.at > 1000) {
+        // a grove first; with none around, the nearest one all the same
+        this.source = { item: wanted, at: now, tile: this.nearestSource(g.item, s, rules, view, g.group) ?? this.nearestSource(g.item, s, rules, view) };
+      }
       const t = this.source.tile, plant = t && this.world.plantAt(t.x, t.y);
       if (plant) {
         const p = this.aiming.placeOf(plant);
@@ -71,8 +75,20 @@ export class GuideSpot {
     return { x: p.x, y: p.z };
   }
 
+  /** How many plants giving `item` stand within 4 tiles of (x, y). */
+  private around(item: string, x: number, y: number, rules: Rules): number {
+    let n = 0;
+    for (let dx = -4; dx <= 4; dx++) {
+      for (let dy = -4; dy <= 4; dy++) {
+        const p = this.world.plantAt(x + dx, y + dy);
+        if (p && harvestRuleFor(rules, p.sheet, p.label)?.gives?.id === item) n++;
+      }
+    }
+    return n;
+  }
+
   /** The tile of the nearest plant or rock that gives `item`, within 40 tiles of the player. */
-  private nearestSource(item: string, s: GameState, rules: Rules, view?: WorldView): Point | null {
+  private nearestSource(item: string, s: GameState, rules: Rules, view?: WorldView, group = 1): Point | null {
     const me = s.player;
     if (!me) return null;
     const cx = Math.floor(me.x), cy = Math.floor(me.y);
@@ -88,6 +104,7 @@ export class GuideSpot {
           if (hidden(s, x, y)) continue;
           // never send the player into the river: what is across water is passed over
           if (view?.water?.(lineTo(me, { x, y })).length) continue;
+          if (group > 1 && this.around(item, x, y, rules) < group) continue;
           best = { x, y };
           bestD = d;
         }
