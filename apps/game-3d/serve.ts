@@ -6,6 +6,8 @@
  */
 import { addSoundRoutes } from "../../libs/server/sound/soundRoutes.ts";
 import { addBuildingEditsRoute } from "../../libs/server/voxel/buildingEdits.ts";
+import { addAnimalRoutes } from "../../libs/server/animals/animalRoutes.ts";
+import { addPeopleRoutes } from "../../libs/server/people/peopleRoutes.ts";
 import { defineWebApp } from "../../libs/server/webApp.ts";
 
-export const game3dRouter = defineWebApp(import.meta.url, { mount: "/game-3d", port: 8095, routes: (r) => (addSoundRoutes(r), addBuildingEditsRoute(r, "/game-3d")) }).router;
+export const game3dRouter = defineWebApp(import.meta.url, { mount: "/game-3d", port: 8095, routes: (r) => (addSoundRoutes(r), addBuildingEditsRoute(r, "/game-3d"), addAnimalRoutes(r, "/game-3d"), addPeopleRoutes(r)) }).router;

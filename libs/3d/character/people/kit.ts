@@ -7,6 +7,10 @@ import { makeAtlas, makeRelief } from "./atlas.ts";
 import { type ClipName, CLIPS, Poser } from "./poser.ts";
 import { peopleMaterials } from "./material.ts";
 import { buildPerson } from "./merge.ts";
+import { facetMaterials, facetPerson } from "./facet/figure.ts";
+import { wearsFacets } from "./facet/style.ts";
+import { sheetMaterials, sheetPerson } from "./sheet/figure.ts";
+import { Retarget } from "./sheet/retarget.ts";
 import { type Look, lookKey, outfit, type Stance } from "./outfit.ts";
 import type { Shape } from "./body.ts";
 
@@ -20,6 +24,8 @@ export interface Baked {
   /** Height at rest in metres; distance of one cycle of walk and run, in heights. */
   height: number;
   stride: { Walk: number; Run: number };
+  /** A darker shadow at the feet. */
+  grounded: boolean;
 }
 
 export class Kit {
@@ -33,10 +39,13 @@ export class Kit {
     this.relief = makeRelief(people);
   }
 
-  private bake(sex: Sex, shape: Shape, stance: Stance): Baked {
+  private bake(sex: Sex, shape: Shape, stance: Stance, facet: boolean): Baked {
+    const sheet = stance.own ? this.people.sheet : undefined;
     // the player keeps a dark line round him from far: he is small on the screen
     const bold = !!stance.hero;
-    const poser = new Poser(this.people, sex, shape, stance), joints = this.people.file.joints.length + 3;
+    const poser = new Poser(this.people, sex, shape, stance);
+    const painted = sheet && new Retarget(this.people, sex, sheet, poser);
+    const joints = sheet ? sheet.file.names.length + 1 : this.people.file.joints.length + 3;
     const names = Object.keys(CLIPS) as ClipName[], clips = {} as Baked["clips"];
     let rows = 0;
     for (const name of names) {
@@ -47,13 +56,15 @@ export class Kit {
     const data = new Float32Array(joints * 12 * rows);
     for (const name of names) {
       const { first, count } = clips[name];
-      for (let i = 0; i < count; i++) poser.write(name, i / count, data, (first + i) * joints * 12);
+      for (let i = 0; i < count; i++) (painted ?? poser).write(name, i / count, data, (first + i) * joints * 12);
     }
     const poses = new THREE.DataTexture(data, joints * 3, rows, THREE.RGBAFormat, THREE.FloatType);
     poses.needsUpdate = true;
     const height = 1.83;
-    const stride = { Walk: poser.stride("walk") / height, Run: poser.stride("run") / height };
-    return { clips, materials: peopleMaterials(this.atlas, this.relief, poses, bold), height, stride };
+    const legs = painted?.legs ?? 1;
+    const stride = { Walk: poser.stride("walk") * legs / height, Run: poser.stride("run") * legs / height };
+    const materials = sheet ? sheetMaterials(poses, sheet) as unknown as ReturnType<typeof peopleMaterials> : facet ? facetMaterials(poses) as unknown as ReturnType<typeof peopleMaterials> : peopleMaterials(this.atlas, this.relief, poses, bold);
+    return { clips, materials, height, stride, grounded: facet || !!sheet };
   }
 
   /** The poses and materials of this person, baked at the first of its sex, shape and stance. */
@@ -62,8 +73,9 @@ export class Kit {
     let made = this.looks.get(key);
     if (made) return made;
     const o = outfit(this.people.parts, look), sex = o.posed.split(" ")[0] as Sex;
-    made = this.baked.get(o.posed);
-    if (!made) this.baked.set(o.posed, made = this.bake(sex, o.shape, o.stance));
+    const facet = wearsFacets(look), posed = `${o.posed}${facet ? " facet" : ""}`;
+    made = this.baked.get(posed);
+    if (!made) this.baked.set(posed, made = this.bake(sex, o.shape, o.stance, facet));
     this.looks.set(key, made);
     return made;
   }
@@ -82,7 +94,11 @@ export class Kit {
   geometry(look: Look, lod: number): THREE.BufferGeometry {
     const key = `${lookKey(look)} ${lod}`;
     let g = this.geometries.get(key);
-    if (!g) this.geometries.set(key, g = buildPerson(this.people, look, lod));
+    if (!g) {
+      const o = outfit(this.people.parts, look);
+      g = o.sheet && this.people.sheet ? sheetPerson(this.people.sheet, o.tool, lod >= 2) : wearsFacets(look) ? facetPerson(this.people, look) : buildPerson(this.people, look, lod);
+      this.geometries.set(key, g);
+    }
     return g;
   }
 }

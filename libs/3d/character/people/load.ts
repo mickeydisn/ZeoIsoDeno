@@ -2,12 +2,13 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { Parts } from "./outfit.ts";
+import { loadSheet, type Sheet } from "./sheet/files.ts";
 import { type ClipEntry, type MeshEntry, NORMAL_ONE, type PeopleFile, POSITION_ONE, QUAT_ONE, type Range, type Sex, UV_ONE } from "./format.ts";
 
 export class People {
   private geometries = new Map<string, THREE.BufferGeometry>();
   private clips = new Map<string, THREE.AnimationClip>();
-  constructor(readonly file: PeopleFile, readonly parts: Parts, private bin: ArrayBuffer, private textures: Record<string, THREE.Texture>) {}
+  constructor(readonly file: PeopleFile, readonly parts: Parts, private bin: ArrayBuffer, private textures: Record<string, THREE.Texture>, readonly sheet?: Sheet) {}
 
   private read<T>(type: new (b: ArrayBuffer, at: number, n: number) => T, [at, n]: Range): T {
     return new type(this.bin, at, n);
@@ -88,5 +89,5 @@ export async function loadPeople(base: string): Promise<People> {
     textures[`painted:${name}`] = t;
   }));
   const parts: Parts = await (await get("parts.json")).json();
-  return new People(file, parts, bin, textures);
+  return new People(file, parts, bin, textures, await loadSheet(base, "heroic"));
 }

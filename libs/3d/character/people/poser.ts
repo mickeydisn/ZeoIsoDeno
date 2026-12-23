@@ -35,7 +35,7 @@ export class Poser {
   constructor(private people: People, private sex: Sex, private shape: Shape = {}, private stance: Stance = {}) {
     const file = people.file.sexes[sex]!, names = people.file.joints;
     const wide = shape.wide ?? 1;
-    this.body.scale.set((sex === "male" ? 1.13 : 1.07) * wide, 0.98, sex === "male" ? 1.14 : 1.08);
+    if (!stance.own) this.body.scale.set((sex === "male" ? 1.13 : 1.07) * wide, 0.98, sex === "male" ? 1.14 : 1.08);
     this.root.add(this.body);
     const bones = file.joints.map((j, i) => {
       const bone = new THREE.Bone();
@@ -47,7 +47,7 @@ export class Poser {
     file.joints.forEach((j, i) => (j.parent < 0 ? this.body : bones[j.parent]).add(bones[i]));
     this.inverses = file.joints.map((j) => new THREE.Matrix4().fromArray(j.inverse));
     this.body.add(this.axe, this.log);
-    this.bones.Head.scale.setScalar(sex === "male" ? 1.2 : 1.18);
+    this.bones.Head.scale.setScalar(stance.own ? 1 : sex === "male" ? 1.2 : 1.18);
     this.mixer = new THREE.AnimationMixer(this.body);
     const foot = () => {
       this.root.updateMatrixWorld(true);
@@ -69,6 +69,12 @@ export class Poser {
     }
     this.drop = before - foot();
     this.body.position.y = this.drop;
+  }
+
+  /** Poses the skeleton for one who has his own joints (sheet/retarget.ts), with where he holds and carries. */
+  take(name: ClipName, share: number): { tool: THREE.Object3D; log: THREE.Object3D } {
+    this.pose(name, share);
+    return { tool: this.axe, log: this.log };
   }
 
   duration(clip: ClipName): number {
@@ -120,7 +126,8 @@ export class Poser {
     this.mixer.stopAllAction();
     this.mixer.clipAction(clip).play();
     this.mixer.setTime(Math.min(clip.duration * 0.999, share * clip.duration));
-    if (!BENT.has(name)) {
+    if (!BENT.has(name) && this.stance.upright) this.straight();
+    else if (!BENT.has(name)) {
       const still = this.people.clip(this.sex, "idle").tracks;
       for (const [joint, part] of UPRIGHT) {
         const track = still.find((t) => t.name === `${joint}.quaternion`)!;
@@ -147,7 +154,7 @@ export class Poser {
       this.bend("neck_01", -this.shape.stoop * 0.8);
     }
     this.root.updateMatrixWorld(true);
-    if (name === "idle" && !this.stance.hero) this.ease();
+    if (name === "idle" && !this.stance.hero) this.stance.upright ? this.atEase() : this.ease();
     if (this.stance.ease && !BENT.has(name)) {
       this.bend("Head", -0.27);
       for (const [side, turn] of [["l", -0.13], ["r", 0.13]] as const) this.close(`upperarm_${side}`, turn);
@@ -163,11 +170,19 @@ export class Poser {
       if (name === "carry") this.shoulderLoad(along);
       const standing = name === "idle" || name === "walk" || name === "run";
       if (standing && (name === "idle" || !this.stance.still)) this.hold(name !== "idle");
-      this.haft(standing ? this.stance.tool : undefined);
+      this.haft(standing || name === "carry" ? this.stance.tool : undefined);
       this.axe.scale.setScalar(standing && this.stance.stow ? 0.001 : 1);
       if (standing && this.stance.grip) this.twoHands(this.stance.grip);
     }
     this.root.updateMatrixWorld(true);
+  }
+
+  /** The back, neck and head as the file binds them: upright, the chest open, the head over the shoulders. */
+  private straight(): void {
+    const file = this.people.file.sexes[this.sex]!.joints, names = this.people.file.joints;
+    for (const joint of ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "Head"]) {
+      this.bones[joint].quaternion.slerp(new THREE.Quaternion().fromArray(file[names.indexOf(joint)].quaternion), 0.9);
+    }
   }
 
   /** Turns a bone around the forward axis of the body: brings a hanging arm to the side. */
@@ -242,8 +257,8 @@ export class Poser {
       if (!at) continue;
       const b = this.bones, target = this.local(`upperarm_${side}`).add(new THREE.Vector3().fromArray(at)), x = side === "r" ? -1 : 1;
       // (a hand that holds something high stays on it)
-      if (at[1] < -0.33 && !this.stance.stow) target.z -= x * THREE.MathUtils.clamp(lead * 0.4, -0.2, 0.2);
-      reach(b[`upperarm_${side}`], b[`lowerarm_${side}`], b[`hand_${side}`], this.world(target), new THREE.Vector3(x, -0.3, -0.6));
+      if (at[1] < -0.33 && !this.stance.stow) target.z -= x * THREE.MathUtils.clamp(lead * 0.4, -0.2, 0.2) * (this.stance.upright ? 0.4 : 1);
+      reach(b[`upperarm_${side}`], b[`lowerarm_${side}`], b[`hand_${side}`], this.world(target), new THREE.Vector3(this.stance.upright ? x * 0.15 : x, -0.3, -0.6));
       this.root.updateMatrixWorld(true);
     }
   }

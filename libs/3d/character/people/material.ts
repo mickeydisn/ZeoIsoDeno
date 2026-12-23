@@ -47,7 +47,7 @@ bool hiddenLoad() {
 }
 `;
 
-function patch(material: THREE.Material, uniforms: Record<string, THREE.IUniform>, edit?: (s: THREE.Shader) => void): void {
+export function patch(material: THREE.Material, uniforms: Record<string, THREE.IUniform>, edit?: (s: THREE.Shader) => void): void {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -57,7 +57,7 @@ function patch(material: THREE.Material, uniforms: Record<string, THREE.IUniform
   };
 }
 
-const moved = (from: string, hide: string) => `vec3 transformed = (vec4(${from}, 1.0) * pose()).xyz;\n  if (${hide}) transformed = vec3(0.0);`;
+export const moved = (from: string, hide: string) => `vec3 transformed = (vec4(${from}, 1.0) * pose()).xyz;\n  if (${hide}) transformed = vec3(0.0);`;
 
 export function peopleMaterials(atlas: THREE.Texture, relief: THREE.Texture, poses: THREE.Texture, bold = false) {
   const uniforms = { uPose: { value: poses }, uWet: PEOPLE_WEATHER.uWet, uHalfH: PEOPLE_VIEW.uHalfH };

@@ -6,13 +6,19 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import "../web/main.ts";
+// for a trial that looks into the scene (heroTone.ts)
+(globalThis as any).__THREE = THREE;
 import { LIGHT, useFilmLight } from "../../../libs/3d/look/light.ts";
 import { loadKit } from "../../../libs/3d/character/people/kit.ts";
 import { Herd } from "../../../libs/3d/character/people/herd.ts";
 import type { Look } from "../../../libs/3d/character/people/outfit.ts";
 import { PEOPLE_VIEW } from "../../../libs/3d/character/people/material.ts";
 import { PEOPLE_WEATHER } from "../../../libs/3d/character/people/matter.ts";
+import { PEOPLE_STYLE } from "../../../libs/3d/character/people/facet/style.ts";
 import type { ClipName } from "../../../libs/3d/character/people/poser.ts";
+
+// the old look, for a trial that compares (read before anyone is drawn)
+if (localStorage.getItem("zeoiso-facets") === "0") PEOPLE_STYLE.facets = false;
 
 export interface Stand {
   look: Look;
