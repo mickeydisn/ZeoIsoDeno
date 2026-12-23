@@ -94,7 +94,7 @@ export class TrainThings {
   }
 }
 
-const railAlongX = (s: GameState, x: number, y: number): boolean => (joinsOf(s.paths, x, y, "rail") & 5) !== 0;
+export const railAlongX = (s: GameState, x: number, y: number): boolean => (joinsOf(s.paths, x, y, "rail") & 5) !== 0;
 
 /** Stations with their names, a signal at each junction, a pole every 4th tile of electric line. */
 export function lineThings(s: GameState, ramps: Map<string, Ramp>): SceneThing[] {

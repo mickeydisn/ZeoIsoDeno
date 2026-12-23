@@ -14,6 +14,7 @@ import { key, xy } from "./geo.ts";
 import { Gliders } from "./motion.ts";
 import { Movers } from "./movers.ts";
 import { deckGround, deckLift, type Earthworks, earthSides, familyOf, type Land, pathThings, type Ramp, rampsOf } from "./paths.ts";
+import { platformThings, type Tails } from "./platforms.ts";
 import { lineThings, TrainThings } from "./trains.ts";
 
 /** Px at zoom 1 of the top of a pole. */
@@ -47,6 +48,8 @@ export class NetworkScene {
   private laid = "";
   private lines = "";
   /** The land as drawn (the earth moved by the state applied), and the same with the bridge decks, for the rails. */
+  /** Where the train last stood at each station, for the length of its platform. */
+  private tails: Tails = new Map();
   private land: Land;
   private line: Land;
   private state?: GameState;
@@ -89,7 +92,7 @@ export class NetworkScene {
     const lines = `${laid}|${stations}|${rails ? held : ""}|${s.placed.filter((p) => p.built).length}`;
     if (lines !== this.lines) {
       this.lines = lines;
-      groups["net:lines"] = [...lineThings(s, this.ramps), ...wireThings(s, rules)];
+      groups["net:lines"] = [...lineThings(s, this.ramps), ...platformThings(s, this.ramps, this.land, this.tails), ...wireThings(s, rules)];
     }
     groups["net:arms"] = armThings(s, rules);
     const moving = [...this.trains.things(s, this.ramps, this.line, now), ...this.movers.things(s, rules, now)];

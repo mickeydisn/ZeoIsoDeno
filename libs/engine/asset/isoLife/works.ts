@@ -108,6 +108,10 @@ export const WORKS: Record<string, () => Poly[]> = {
     ...box([0, 53, 168], [72, 26, 8], 0xd8402f), ...box([0, 53, 175], [56, 14, 7], 0xb53226),
     ...box([0, 59, 96], [36, 3, 24], 0xf6efd8), ...box([-18, 42, 38], [24, 9, 4], WOOD), ...box([28, 46, 36], [15, 15, 19], 0xc88a45),
   ], (p) => [p[0], p[1] + 9, p[2]]),
+  // the same platform going on along the rail, one tile a piece, so that a whole train stands at it
+  station_platform: () => [
+    ...box([0, 55, 12], [91, 30, 24], STONE_DARK), ...box([0, 55, 25], [91, 28, 3], STONE), ...box([0, 41.5, 26], [91, 3, 3], 0xffcf3d),
+  ],
   // the arm at the height of the electric engine's pantograph (262 px)
   pole_electric: () => aside([...high(pole(), 2.9), ...bar([0, 0, 232], [0, 44, 264], 2.2, 2.2, IRON, 4)]),
   pole_wire_end: () => aside([...high(pole(), 2.9), ...bar([0, 0, 284], [-30, 0, 2], 1.2, 1.2, DARK, 4), ...box([-9, 0, 90], [7, 7, 34], STONE_DARK)]),
