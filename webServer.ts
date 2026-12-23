@@ -25,6 +25,7 @@ import { toolsCityRouter } from "./apps/generator-city/serve.ts";
 import { gameRulesRouter } from "./apps/game-rules/serve.ts";
 import { mapGeneratorRouter } from "./apps/generator-map/serve.ts";
 import { animGeneratorRouter } from "./apps/generator-animation/serve.ts";
+import { soundRouter } from "./apps/generator-sound/serve.ts";
 import { worldRouter } from "./apps/game-world/serve.ts";
 import { assetManagerRouter } from "./apps/asset-manager/serve.ts";
 import { homeRouter } from "./apps/home/serve.ts";
@@ -169,6 +170,9 @@ app.use(mapGeneratorRouter.allowedMethods());
 // /generator-animation/  (Animation Variants: recolour / resize body parts of the reference animations)
 app.use(animGeneratorRouter.routes());
 app.use(animGeneratorRouter.allowedMethods());
+// /generator-sound/  (Sound Workshop: sound effects made by calculation)
+app.use(soundRouter.routes());
+app.use(soundRouter.allowedMethods());
 // /game-world/  (saved worlds: map config + saved tiles, one db per world)
 app.use(worldRouter.routes());
 app.use(worldRouter.allowedMethods());
