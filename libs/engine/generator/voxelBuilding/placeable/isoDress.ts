@@ -63,6 +63,12 @@ function volumes(faces: ColoredFace[]): Map<number, Volume> {
 const size = (v: Volume): number[] => [0, 1, 2].map((k) => v.max[k] - v.min[k]);
 const centre = (v: Volume, k: number): number => (v.min[k] + v.max[k]) / 2;
 
+/** Toys drawn in a model, by the box that holds them (from, to), in tiles from the middle of the footprint. */
+const TOYS: Record<string, [Vec3, Vec3]> = {
+  // the little plane of the airfield: only its nose shows, at its true size, out of the hangar (isoSheds.ts)
+  aeroport: [[-1.45, -0.95, 0], [1.45, 1.25, 1.3]],
+};
+
 /** The volumes of the flags, and of every lamp post of a yard but the first. */
 function unwanted(id: string, faces: ColoredFace[]): Set<number> {
   const all = volumes(faces), out = new Set<number>();
@@ -159,6 +165,13 @@ export function isoDress(id: string, faces: ColoredFace[], w: number, h: number)
   if (id === "viaduc") return isoViaduct(4);
   const gone = unwanted(id, faces), big = BIGGER[id];
   const cx = (Math.max(1, w) - 1) / 2, cy = (Math.max(1, h) - 1) / 2;
+  const toy = TOYS[id];
+  if (toy) {
+    for (const [n, v] of volumes(faces)) {
+      // the flat things under it (slabs, paint) stay
+      if (v.max[2] > 0.2 && [0, 1, 2].every((k) => v.min[k] - (k < 2 ? [cx, cy][k] : 0) >= toy[0][k] && v.max[k] - (k < 2 ? [cx, cy][k] : 0) <= toy[1][k])) gone.add(n);
+    }
+  }
   let out = faces.filter((f) => f.solid === undefined || !gone.has(f.solid));
   if (big) {
     const [wide, tall] = big;

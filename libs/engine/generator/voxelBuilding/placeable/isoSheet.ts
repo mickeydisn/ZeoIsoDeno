@@ -16,6 +16,7 @@ import { hutSign, isoDress } from "./isoDress.ts";
 import { type Dress, levelFaces } from "./levelFaces.ts";
 import { isoViaduct } from "./isoViaduct.ts";
 import { heighten, stretched } from "./isoHeights.ts";
+import { shedDress } from "./isoSheds.ts";
 import { footprintSize, placeableFaces, type PlaceOpts, variantOf } from "./placeable.ts";
 
 const SEED = 1;
@@ -39,7 +40,7 @@ function facesOf(id: string, o: Partial<PlaceOpts>): ColoredFace[] {
 
 function siteRows(): SheetRow[] {
   // one stretch for the whole site, so that it rises evenly
-  const k = heighten("chantier", facesOf("chantier", { size: 2, fill: 100 }));
+  const k = heighten("chantier");
   return [1, 2, 3].flatMap((size) =>
     [0, ...FILLS].map((fill, i) => ({ label: `site_${size}_${i}`, faces: stretched("chantier", facesOf("chantier", { size, fill }), k), w: size, h: size }))
   );
@@ -50,10 +51,11 @@ function modelRows(id: string, dress?: Dress): SheetRow[] {
   const fills = id !== "chantier" && JSON.stringify(at(0)) !== JSON.stringify(at(100));
   const faces = at(fills ? 0 : undefined), bld = `bld_${id}`;
   // as tall as the persons of the iso game want it: one stretch for all the pictures of the model
-  const tall = heighten(id, faces);
+  const tall = heighten(id);
   const row = (label: string, more: Partial<SheetRow> = {}): SheetRow => {
     const made: SheetRow = { label, faces, w, h, ...more };
-    return { ...made, faces: stretched(id, made.faces, tall) };
+    const risen = stretched(id, made.faces, tall);
+    return { ...made, faces: [...risen, ...shedDress(id, risen)] };
   };
   const rows = [row(bld)];
   if (fills) FILLS.forEach((fill, k) => rows.push(row(`fill_${id}_${k + 1}`, { faces: at(fill), over: bld })));
@@ -93,10 +95,14 @@ function modelRows(id: string, dress?: Dress): SheetRow[] {
   return id === "chantier" ? [...rows, ...siteRows()] : rows;
 }
 
+/** The faces of the building's picture before anything rises (what the 3D draws), for the tests. */
+export const drawnFaces = (id: string): CartoonFace[] => facesOf(id, {});
+
 /** The faces of the building's own picture as the sheet draws them: what a test measures. */
 export function isoFaces(id: string): CartoonFace[] {
   const faces = facesOf(id, {});
-  return stretched(id, faces, heighten(id, faces));
+  const risen = stretched(id, faces, heighten(id));
+  return [...risen, ...shedDress(id, risen)];
 }
 
 /** The sheet and the Asset Manager group of model `id`. */

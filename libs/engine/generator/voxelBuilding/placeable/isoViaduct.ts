@@ -1,12 +1,12 @@
 /**
  * The viaduct as Iso game 2 draws it (the 3D keeps its own): tall stone arches a boat passes under, a river
- * with its banks, and on top the engine and tender of the game (isoLife/trainFigures.ts) between two portals.
+ * with its banks, and on top the engine and tender of the game (trainFigures.ts) between two portals.
  * Beside them: lamps, a signal, a ladder, the keeper's house and the game's people. `stage` 1 to 3 is the
  * monument being built (Piles, Arches, Voie), 4 the finished one. 5 x 5 tiles. Pure.
  */
 import { tradeAnims, type Trade } from "../../../asset/isoLife/people.ts";
 import { type Poly, PX_LEVEL, PX_TILE, yaw } from "../../../asset/isoLife/solid.ts";
-import { TRAINS } from "../../../asset/isoLife/trainFigures.ts";
+import { TRAINS } from "./trainFigures.ts";
 import { hexColor, modelFaces } from "../../../asset/voxelEnv/stylize.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { box, cyl } from "../kits/hameauOutils.ts";
