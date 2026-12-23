@@ -1,7 +1,7 @@
 /**
  * The buildings with the worked-iron look beside the age 1 hut, in the real page, all at work:
  * normal zoom and a closer crop, by day and by night.
- *   deno run -A --no-lock usines.ts <port> <folder of the pictures> <prefix> [set: premier | a | b | c | r]
+ *   deno run -A --no-lock usines.ts <port> <folder of the pictures> <prefix> [set: premier | a | b | c | r | d | e]
  */
 import puppeteer from "npm:puppeteer-core@23";
 const [port, out, prefix = "usines", which = "premier"] = Deno.args, wait = (n: number) => new Promise((r) => setTimeout(r, n));
@@ -23,6 +23,8 @@ try {
       a: [["hutte", -3, 1, 2], ["mine_fer", -7, -3, 3], ["poste_pierres", -3, -3, 2], ["bas_fourneau", 0, -3, 2], ["four_briques", 3, -3, 2], ["mine_cuivre", -7, 1, 3]],
       b: [["hutte", -3, 1, 2], ["mine_charbon", -7, -3, 3], ["puits_petrole", -3, -3, 3], ["raffinerie", 1, -3, 3], ["four_chaux", 5, -3, 2]],
       c: [["hutte", -1, 1, 2], ["fonderie_vapeur", -8, -4, 3], ["scierie_vapeur", -4, -4, 3], ["tuyauterie", 1, -4, 3], ["taillerie_engrenages", 5, -4, 3], ["atelier_machines", -8, 0, 3], ["trefilerie", -5, 0, 3], ["usine_circuits", 3, 3, 3], ["plasturgie", -6, 4, 3]],
+      d: [["hutte", -1, 1, 2], ["four_alliages", -8, -4, 3], ["atelier_coques", -4, -4, 3], ["champ_solaire", 1, -4, 3], ["usine_carburant", 5, -4, 3], ["chantier_traverses", -8, 0, 3], ["moulin_vapeur", -4, 0, 3], ["four_chaux", 3, -1, 2]],
+      e: [["hutte", -1, 1, 2], ["atelier_locomotives", -8, -4, 3], ["wagonnerie", -4, -4, 3], ["serre_cristaux", 1, -4, 3], ["aimanterie", 5, -4, 3], ["atelier_dynamos", -8, 0, 3], ["fabrique_batteries", -4, 0, 3], ["four_chaux", 3, -1, 2]],
       r: [["hutte", -3, 1, 2], ["puits_petrole", -6, -3, 3], ["raffinerie", -1, -3, 3], ["four_chaux", 4, -3, 2]],
     };
     (sets[which] ?? sets.premier).forEach(([piece, x, y, w], i) => {

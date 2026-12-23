@@ -1,10 +1,13 @@
-/** Any number of figures: one instanced draw a look and a detail (two with the dark line of the near ones). */
+/** Any number of figures: one instanced draw a look and a detail (two with the dark line, except the far ones). */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { Contact } from "./contact.ts";
+import { PEOPLE_VIEW } from "./material.ts";
 import { kit } from "./kit.ts";
 import { type Look, lookKey } from "./outfit.ts";
 import type { ClipName } from "./poser.ts";
+
+const SCREEN = new THREE.Vector2();
 
 interface Group {
   meshes: THREE.InstancedMesh[];
@@ -47,9 +50,11 @@ export class Herd {
     const body = new THREE.InstancedMesh(g, materials.body, room);
     body.customDepthMaterial = materials.depth;
     body.castShadow = lod < 2;
-    body.receiveShadow = lod === 0;
+    // shadows falling on so small a body only make blotches (the survivor, looked at closely, keeps them)
+    body.receiveShadow = lod === 0 && look.trade === "survivor";
+    body.onBeforeRender = (renderer: THREE.WebGLRenderer) => void (PEOPLE_VIEW.uHalfH.value = renderer.getSize(SCREEN).y / 2);
     const meshes: THREE.InstancedMesh[] = [body];
-    if (lod === 0) {
+    if (lod < 2) {
       const line = new THREE.InstancedMesh(g, materials.line, room);
       line.instanceMatrix = body.instanceMatrix;
       line.customDepthMaterial = materials.depth; // should a caller give it a shadow

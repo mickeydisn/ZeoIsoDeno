@@ -72,5 +72,9 @@ export function serve(c: Ctx, t: Train, st: Station, until: string, dt: number):
   t.acc = Math.min(t.acc + LOAD_PER_SEC * dt, LOAD_PER_SEC);
   const n = Math.floor(t.acc);
   if (n < 1) return;
-  t.acc -= until === "full" ? load(c, t, st, n) : unload(c, t, st, n);
+  const moved = until === "full" ? load(c, t, st, n) : unload(c, t, st, n);
+  t.acc -= moved;
+  // it waits at the platform: the player is told what for
+  if (!moved && until === "full" && !isFull(t)) t.why = "no_goods";
+  if (!moved && until === "empty" && loaded(t)) t.why = "stores_full";
 }

@@ -114,6 +114,14 @@ export const PLACEABLES: PlaceableDef[] = [
   { id: "torchere", label: "Torchère", w: 1, h: 1 },
   // ages 6 to 9 and the moving things (placeables/)
   ...LATER.map((s) => ({ id: s.id, label: s.label, w: s.size, h: s.size, ...(s.size === 0 && { deco: true }) })),
+  { id: "bourgade_well", label: "Puits", w: 1, h: 1 },
+  { id: "bourgade_stall", label: "Étal", w: 2, h: 1 },
+  { id: "bourgade_fence", label: "Barrière", w: 1, h: 1 },
+  { id: "bourgade_gate", label: "Portillon", w: 1, h: 1 },
+  { id: "bourgade_scarecrow", label: "Épouvantail", w: 1, h: 1 },
+  { id: "bourgade_quay", label: "Quai de bois", w: 2, h: 2 },
+  { id: "bourgade_nets", label: "Filets", w: 2, h: 1 },
+  { id: "bourgade_crane", label: "Grue de quai", w: 2, h: 2 },
 ];
 
 /** Les constructions de l'âge 2 : leur `fill` (0 à 100) fait grandir le tas de sortie. */
@@ -217,6 +225,7 @@ const age3 = (id: string, name: string, desc: string, archetype = "bourg"): Entr
 /** Ages 4 and 5, relics and walls: the kit "ages", with the town colours. */
 const later = (id: string, name: string, desc: string): Entry => age3(id, name, desc, "ages");
 
+const settlement = (piece: string, name: string, desc: string): Entry => age3(`bourgade_${piece}`, name, desc, "town");
 const ENTRIES: Entry[] = [
   entry("pierre_plate", "Stone slab", "Age 1: a slab on three stone legs, flints and a hammer. 1 x 1.", "age1_slab",
     kit("age1", "Age 1: a slab on three stone legs, flints and a hammer. 1 x 1.", { piece: "slab", fill: 100 })),
@@ -315,6 +324,14 @@ const ENTRIES: Entry[] = [
   later("mur_age5", "Caravan wall", "Decoration wall, age 5: ochre adobe and lanterns."),
   later("torchere", "Torch post", "The street lamp of the hamlet: a pole with a burning basket."),
   ...LATER.map((s) => entry(s.id, s.name, s.desc, `${s.kit}_${s.id}`, kit(s.kit, s.desc, { piece: s.id }), LATER_COLORS)),
+  settlement("well", "Well", "Town: a stone well with posts, a shingle roof and a bucket. 1 x 1."),
+  settlement("stall", "Stall", "Town: a market stall with a cloth roof and goods. 2 x 1."),
+  settlement("fence", "Fence", "Town: posts and split rails, one tile. 1 x 1."),
+  settlement("gate", "Gate", "Town: a field gate half open. 1 x 1."),
+  settlement("scarecrow", "Scarecrow", "Town: a scarecrow. 1 x 1."),
+  settlement("quay", "Quay", "Town: a wooden quay on piles. 2 x 2."),
+  settlement("nets", "Nets", "Town: a drying net and baskets of fish. 2 x 1."),
+  settlement("crane", "Crane", "Town: a wooden quay crane. 2 x 2."),
 ];
 
 /** Tout ce que `placeable` lit : les configs, les looks et les kits (les mêmes formes que les fichiers de papa). */

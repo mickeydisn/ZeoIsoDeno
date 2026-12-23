@@ -66,6 +66,35 @@ try {
       const list = [["female", "smith"], ["male", "cook"], ["female", "scholar"], ["male", "fisher"], ["female", "farmer"], ["male", "builder"], ["female", "carrier"], ["male", "miner"]];
       await board("eight", [list.map(([sex, trade]) => ({ ...who(sex, trade, trade === "farmer" ? 1 : 0), clip: "idle", cycle: 0.2 }))], 260, [], { tilt: 0.35, ground: 0x3c332a, cast: true });
     }
+    // matt or not: the ten of the model picture at the game's size (dry, rain, from behind), then close
+    if (sheet === "matte") {
+      const list = [["female", "farmer"], ["female", "smith"], ["male", "fisher"], ["female", "scholar"], ["male", "cook"], ["male", "miner"], ["male", "builder"], ["female", "carrier"], ["male", "farmer"], ["male", "none"]];
+      const row = list.map(([sex, trade]) => ({ ...who(sex, trade, trade === "farmer" ? 1 : 0), clip: "idle", cycle: 0.2 }));
+      const far = { tilt: 0.75, ground: 0x39402a, cast: true, asGame: true };
+      await board("matte-dry", [row], 72, [], far);
+      await board("matte-rain", [row], 72, [], { ...far, wet: 1 });
+      await board("matte-back", [row], 72, [], { ...far, face: 2.5 });
+      await board("matte-near", [row.slice(0, 5), row.slice(5)], 220, [], { tilt: 0.6, ground: 0x39402a, cast: true });
+    }
+    // the walk and the gestures: eight pictures of a cycle, from the side and from the front, at game size and near
+    if (sheet === "marche") {
+      const cycle = (sex: string, trade: string, clip: string, load = 0) => Array.from({ length: 8 }, (_, i) => ({ ...who(sex, trade, trade === "farmer" ? 1 : 0), clip, cycle: i / 8, load }));
+      const shot = async (name: string, sex: string, trade: string, clip: string, face: number, load = 0) => await board(name, [cycle(sex, trade, clip, load)], 110, [], { tilt: 0.55, ground: 0x39402a, cast: true, face });
+      await shot("marche-1", "female", "scholar", "walk", 1.57);
+      await shot("marche-2", "female", "scholar", "walk", 0);
+      await shot("marche-3", "male", "builder", "walk", 1.57);
+      await shot("marche-4", "female", "carrier", "walk", 0.35);
+      await shot("marche-5", "male", "miner", "swing", 1.1);
+      await shot("marche-6", "female", "farmer", "swing", 1.1);
+      await shot("marche-7", "female", "smith", "hammer", 1.1);
+      await shot("marche-8", "male", "fisher", "gather", 1.1);
+    }
+    // ten of a group, close: every face different
+    if (sheet === "visages") {
+      const ten = [["female", "farmer", 1], ["female", "smith", 0], ["female", "scholar", 0], ["female", "carrier", 0], ["female", "cook", 0], ["male", "miner", 0], ["male", "cook", 0], ["male", "builder", 0], ["male", "fisher", 0], ["male", "none", 0]] as const;
+      const row = ten.map(([sex, trade, v]) => ({ ...who(sex, trade, v), clip: "idle", cycle: 0.2 }));
+      await board("visages", [row.slice(0, 5), row.slice(5)], 260, [], { tilt: 0.3, ground: 0x39402a, face: 0.15 });
+    }
     if (sheet === "corps") {
       const people: Record<string, unknown> = {};
       const rows = SEXES.map((sex) => SHAPES.map((shape) => {
@@ -131,7 +160,7 @@ try {
           gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot);
           times.push(performance.now() - t);
         }
-        return `frame ${times.sort((x, y) => x - y)[45].toFixed(2)} ms, triangles ${w.renderer.info.render.triangles}`;
+        return `frame ${times.sort((x, y) => x - y)[45].toFixed(2)} ms, triangles ${w.renderer.info.render.triangles}, draws ${w.renderer.info.render.calls}`;
       }));
     }
   }
