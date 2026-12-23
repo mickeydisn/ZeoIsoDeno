@@ -9,6 +9,7 @@ import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bourg, tileRoof } from "./bourg.ts";
 import { rock, rod } from "./camp.ts";
+import { crate } from "./ageTools.ts";
 import { barrel, beam, box, cyl, post, sack, type Rng } from "./hameauOutils.ts";
 
 type Piece = (rng: Rng) => Primitive[];
@@ -101,8 +102,19 @@ const crane: Piece = (rng) => {
   return out;
 };
 
-const PIECES: Record<string, Piece> = { well, stall, fence, gate, scarecrow, quay, nets, crane };
-export const TOWN_PIECES = Object.keys(PIECES);
+/** A plank crate with dark edges and two iron straps, its boards showing on the sides. */
+const boxed = (x: number, y: number, z: number, s: number): Primitive[] => {
+  const out: Primitive[] = [...crate(x, y, z, s), box("iron", s * 1.05, s * 0.09, s * 0.82, x, y - s * 0.24, z), box("iron", s * 1.05, s * 0.09, s * 0.82, x, y + s * 0.24, z)];
+  for (const u of [-1, 1]) for (const v of [-1, 1]) out.push(box("woodDark", s * 0.12, s * 0.12, s * 0.82, x + u * s * 0.47, y + v * s * 0.47, z));
+  return out;
+};
+
+/** The three loads a ship puts down: crates, sacks, barrels. About 0.35 of a tile. */
+const load_crate: Piece = () => [...boxed(0, 0, 0, 0.32), ...boxed(0.04, -0.02, 0.26, 0.2)];
+const load_sacks: Piece = (rng) => [sack("flourB", -0.09, 0, 0, 0.14, rng), sack("bread", 0.09, 0.05, 0, 0.13, rng), sack("flourB", 0.01, -0.03, 0.12, 0.12, rng)];
+const load_cask: Piece = () => [...barrel(-0.09, 0, 0.32, 0.11), ...barrel(0.11, 0.05, 0.26, 0.09)];
+
+const PIECES: Record<string, Piece> = { well, stall, fence, gate, scarecrow, quay, nets, crane, load_crate, load_sacks, load_cask };
 
 export const town: BuildingArchetype = {
   id: "town",

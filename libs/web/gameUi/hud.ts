@@ -101,7 +101,12 @@ export class Hud {
     });
     this.journal = new Journal(rules, say);
     this.alerts = new Alerts(say, (id) => this.on.goTo(id), (ids) => this.sendPeople(ids));
-    this.flowsPanel = new FlowsPanel(rules, say, (r) => this.pinned.pin(r.item, r.name, stockOf(this.state!, this.rules, r.item)));
+    this.flowsPanel = new FlowsPanel(rules, say, (r) => this.pinned.pin(r.item, r.name, stockOf(this.state!, this.rules, r.item)), {
+      build: (id) => this.on.build(id),
+      path: () => this.on.path(),
+      set: (id, set) => this.on.set(id, set),
+      deposit: (id, item, n) => this.on.deposit(id, item, n),
+    });
     this.hotbarView = new HotbarView(rules, say, { use: (i) => this.on.slot(i), clear: (i) => this.on.clearSlot(i) });
     this.clockEl.append(this.clockText, h("s", {}, this.clockMark));
     this.root.append(this.clockEl, this.alerts.root, this.flowsPanel.root, this.pinned.root, this.hotbarView.root, this.msg, this.queue, this.gains, this.keys, this.help, this.promptEl, this.bagWin.root, this.journal.root, this.journal.cheer, this.tipEl, this.hold);
@@ -195,6 +200,7 @@ export class Hud {
       ...row("Clic tenu", "Récolter, bâtir, poser"),
       ...row("Clic droit", "Retirer"),
       ...row("Ctrl + clic", "Remplir ou vider un bâtiment"),
+      ...row("Alt tenu", "Voir ce que trie et fabrique chaque bâtiment"),
       ...row("Molette", "Zoom"),
       ...row("Échap", "Fermer, pause"),
     );

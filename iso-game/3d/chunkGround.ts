@@ -55,7 +55,7 @@ export abstract class ChunkGround extends ChunkState {
    * join. A skirt hangs from its four edges, under the joins between details.
    *
    * Besides the colour, each vertex carries a mask `aMask` = (road, water, light,
-   * depth) for the ground shader (groundFx.ts): it paints crisp roads and water
+   * depth, or minus the thickness of the trees on dry land) for the ground shader (groundFx.ts): it paints crisp roads and water
    * where the mask passes 0.5. A road or water vertex takes the colour of the land
    * around it, so no grey or blue fringe bleeds into the grass. The normals are
    * computed from the heights around, neighbour chunks included, so the light does
@@ -105,6 +105,21 @@ export abstract class ChunkGround extends ChunkState {
       if (own && sum < 0.5) return 0.62;
       return Math.min(1, Math.max(0, 0.5 + (sum - 0.69) * 1.6));
     };
+    // the trees of the tiles, to know where a group of them stands (the forest floor)
+    const trunks = new Float32Array((n + 4) * (n + 4)), tw = n + 4;
+    for (let j = 0; j < tw; j++) {
+      for (let i = 0; i < tw; i++) {
+        const s = this.sample(c.x + (i - 2) * mod, c.y + (j - 2) * mod, c), it = s ? s[0].item[s[1]] : -1;
+        const label = it >= 0 ? this.flora.labels[this.flora.itemLabel[it] ?? 0] : undefined;
+        if (label?.tree) trunks[j * tw + i] = 1;
+      }
+    }
+    /** How thick the trees stand round a vertex, 0 to 1 (a lone tree: next to nothing). */
+    const thick = (i: number, j: number): number => {
+      let sum = 0;
+      for (let b = 0; b < 5; b++) for (let a = 0; a < 5; a++) sum += trunks[(j + b) * tw + i + a] * PATH_BLUR[a] * PATH_BLUR[b];
+      return sum;
+    };
     const put = (tx: number, ty: number, i: number, j: number) => {
       const h = (a: number, b: number) => hs[(b + 1) * w + a + 1];
       pos.push(tx, h(i, j), ty);
@@ -131,7 +146,8 @@ export abstract class ChunkGround extends ChunkState {
       // a river is clear at its edge and darker towards the middle (the more water around the vertex, the deeper)
       const wetHere = flood(i, j);
       const depth = d.peakType[q] === 1 ? 0.1 + 0.3 * Math.min(1, Math.max(0, (wetHere - 0.5) * 2)) : Math.min(1, Math.max(0, (waterLvl - d.fLvl[q]) / 14)) * 0.85 + 0.1;
-      mask.push(water ? 0 : path(i, j), wetHere, light, depth);
+      // far from any water the depth is not read: that room carries the trees (negative)
+      mask.push(water ? 0 : path(i, j), wetHere, light, wetHere || road ? depth : -thick(i, j));
     };
     for (let j = 0; j < n; j++) {
       for (let i = 0; i < n; i++) put(c.x + i * mod, c.y + j * mod, i, j);

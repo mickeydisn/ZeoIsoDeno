@@ -301,10 +301,14 @@ Deno.test("chemins : cases gênées en rouge avec la raison, l'autre coude d'abo
   assertEquals(r.bad, []);
   assertEquals(r.horizFirst, false);
   assert(r.ok);
-  // deux coudes gênés : on garde le voulu, ses cases rouges disent pourquoi, rien n'est posable
-  const both = route({ start: P(0, 0), end: P(5, 3), reasonOf: (p) => ((p.x === 3 && p.y === 0) || (p.x === 0 && p.y === 2) ? "plant_in_way" : p.x === 4 && p.y === 3 ? "too_steep" : null) });
-  assertEquals(both.ok, false);
-  assert(both.bad.length >= 1 && both.bad.every((b) => b.reason === "plant_in_way" || b.reason === "too_steep"));
+  // deux coudes gênés : le sentier contourne tout seul
+  const blocked = (p: { x: number; y: number }) => (p.x === 3 && p.y === 0) || (p.x === 0 && p.y === 2) ? "plant_in_way" : p.x === 4 && p.y === 3 ? "too_steep" : null;
+  const round = route({ start: P(0, 0), end: P(5, 3), reasonOf: blocked });
+  assert(round.ok && round.all.every((t) => !blocked(t)));
+  // l'arrivée enfermée : aucun chemin, une seule raison, rien à poser
+  const shut = route({ start: P(0, 0), end: P(5, 3), reasonOf: (p) => Math.abs(p.x - 5) + Math.abs(p.y - 3) === 1 ? "too_steep" : null });
+  assertEquals(shut.ok, false);
+  assert(shut.bad.length >= 1 && shut.bad.every((b) => b.reason === "no_way"));
   // un bâtiment sur le trajet : sol pris
   const wall = route({ start: P(0, 0), end: P(5, 0), straight: true, buildings: [{ id: 9, cells: [P(2, 0)] }] });
   assertEquals(wall.bad.map((b) => b.reason), ["ground_taken"]);

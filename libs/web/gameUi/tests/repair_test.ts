@@ -1,0 +1,43 @@
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import { repairOf, shortWhy } from "../repair.ts";
+import type { BuildingFlow } from "@iso-engine/game/flows.ts";
+import type { GameState, Rules } from "@iso-engine/game/types.ts";
+
+const rules = { items: [{ id: "stone", name: "Pierre" }] } as unknown as Rules;
+const flow = (code: string | null) => ({ why: code ? { code } : null }) as BuildingFlow;
+
+Deno.test("repair: every reason is told in five words at most", () => {
+  for (const code of [null, "crew_short", "no_citizen", "no_relay", "input_empty", "switched_off", "something_new"]) {
+    const text = shortWhy(rules, { workshop: { in: [{ id: "stone", n: 1 }] } } as never, flow(code));
+    assert(text.split(" ").filter((w) => w !== ":").length <= 5, text);
+  }
+});
+
+Deno.test("repair: an empty entrance names what is missing", () => {
+  assertEquals(shortWhy(rules, { workshop: { in: [{ id: "stone", n: 1 }] } } as never, flow("input_empty")), "Il manque : Pierre.");
+});
+
+const world = {
+  items: [], unlocks: [], ages: [], recipes: [],
+  builds: [{ id: "hut", age: 1, houses: 2, role: "home", cost: [] }, { id: "post", role: "post", places: 2, cost: [] }],
+} as unknown as Rules;
+const post = { id: 2, build: "post", built: true, conf: { crew: 1 } } as never;
+const home = { id: 1, build: "hut", built: true, x: 0, y: 0, cells: [{ x: 0, y: 0 }] };
+const camp = (citizens: unknown[], placed: unknown[]) => ({ citizens, placed, unlocks: [], age: 1 }) as unknown as GameState;
+
+Deno.test("repair: the label says what the click does", () => {
+  const label = (s: GameState, code: string) => repairOf(s, world, { why: { code }, status: "blocked" } as never, post)?.label ?? null;
+  assertEquals(label(camp([{ job: null }], [home]), "no_citizen"), "Tracer un sentier");
+  assertEquals(label(camp([{ job: 2 }, { job: null }], [home]), "crew_short"), "Ajouter un habitant");
+  assertEquals(label(camp([], []), "no_citizen"), "Poser une hutte");
+  assertEquals(label(camp([], [home]), "no_citizen"), null); // a bed is empty: somebody is coming
+});
+
+Deno.test("repair: no Remplir button from too far, the rules would refuse", () => {
+  const rules = { ...world, settings: { tableReach: 4 }, builds: [{ id: "cut", age: 1, workshop: { in: [{ id: "stone", n: 1 }], out: [], inCap: 12 }, cost: [] }] } as unknown as Rules;
+  const cut = { id: 3, build: "cut", built: true, x: 0, y: 0, cells: [{ x: 0, y: 0 }], input: [] } as never;
+  const at = (x: number) => repairOf({ citizens: [], placed: [], unlocks: [], age: 1, player: { x, y: 0 }, inventory: { size: 1, slots: [{ id: "stone", n: 5 }] } } as unknown as GameState,
+    rules, { why: { code: "input_empty" }, status: "blocked" } as never, cut)?.label ?? null;
+  assertEquals(at(1), "Remplir");
+  assertEquals(at(30), null);
+});

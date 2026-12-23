@@ -294,6 +294,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       b.boost = {
         radius: r.num(x.radius, `${w}.boost.radius`, 5, 1, 100),
         bonus: r.num(x.bonus, `${w}.boost.bonus`, 0.5, 0.01, 10),
+        ...(Array.isArray(x.only) ? { only: x.only.map(String) } : {}),
       };
     }
     if (Array.isArray(e.stages)) {

@@ -258,11 +258,26 @@
         { "id": "cutstone", "n": 80 },
         { "id": "brick", "n": 60 },
         { "id": "steel", "n": 40 },
-        { "id": "glass", "n": 40 },
-        { "id": "book", "n": 40 }
+        { "id": "glass", "n": 60 },
+        { "id": "book", "n": 60 },
+        { "id": "paper", "n": 30 }
       ],
       "max": 1,
-      "ageUp": 5
+      "ageUp": 5,
+      "stages": [
+        {
+          "name": "Fondations",
+          "cost": [{ "id": "cutstone", "n": 80 }, { "id": "brick", "n": 60 }]
+        },
+        {
+          "name": "Coupole",
+          "cost": [{ "id": "steel", "n": 40 }, { "id": "glass", "n": 40 }, { "id": "book", "n": 40 }]
+        },
+        {
+          "name": "Lunettes",
+          "cost": [{ "id": "glass", "n": 20 }, { "id": "book", "n": 20 }, { "id": "paper", "n": 30 }]
+        }
+      ]
     }
   ],
   "objectives": [

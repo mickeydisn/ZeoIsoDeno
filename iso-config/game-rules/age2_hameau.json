@@ -12,6 +12,10 @@
   ],
   "settings": {
     "foods": ["meat", "cooked_meat", "root", "smoked_meat", "fish", "cooked_fish", "smoked_fish"],
+    "villageGroup": 5,
+    "villageKeep": 3,
+    "villageSeconds": 300,
+    "villageRest": 240,
     "pathKinds": { "gravel": { "speed": 1.45, "item": "gravel", "n": 1, "age": 2, "name": "Gravier" } }
   },
   "items": [
@@ -804,6 +808,41 @@
       "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }],
       "light": { "radius": 10 },
       "appeal": 2
+    },
+    {
+      "id": "village_well",
+      "name": "Puits",
+      "building": "bourgade_well",
+      "look": "bourgade_well",
+      "role": "decor",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "cutstone", "n": 6 }, { "id": "rope", "n": 2 }],
+      "appeal": 5
+    },
+    {
+      "id": "pen_fence",
+      "name": "Barrière d'enclos",
+      "building": "bourgade_fence",
+      "look": "bourgade_fence",
+      "role": "decor",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 2 }],
+      "boost": { "radius": 3, "bonus": 0.2, "only": ["pen_goat"] }
+    },
+    {
+      "id": "fishing_quay",
+      "name": "Quai de pêche",
+      "building": "bourgade_quay",
+      "look": "bourgade_quay",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 10 }, { "id": "rope", "n": 2 }],
+      "needWater": true,
+      "places": 2,
+      "workshop": { "in": [], "out": [{ "id": "fish", "n": 1 }], "seconds": 12, "inCap": 1, "outCap": 8 }
     }
   ],
   "objectives": [
@@ -1097,7 +1136,7 @@
       "needs": ["cuisson"],
       "age": 2,
       "seconds": 3,
-      "effects": { "builds": ["fisher", "fish_smoker", "jetty"] }
+      "effects": { "builds": ["fisher", "fish_smoker", "jetty", "fishing_quay"] }
     },
     {
       "id": "grenier",
@@ -1105,7 +1144,7 @@
       "text": "Un grand magasin de 200 pièces pour garder le surplus des ateliers.",
       "cost": [{ "id": "bark", "n": 10 }],
       "seconds": 3,
-      "effects": { "builds": ["granary"] }
+      "effects": { "builds": ["granary", "pen_fence"] }
     },
     {
       "id": "charbon",

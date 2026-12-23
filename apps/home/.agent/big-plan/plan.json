@@ -1,7 +1,7 @@
 {
-  "refreshedAt": "2026-12-23T07:30:00Z",
-  "gitHead": "55699dbd",
-  "summary": "Le jeu va du camp de la préhistoire à la fusée dans les règles et les tests, en 3D, avec 10 âges. Le robot qui joue seul atteint l'âge 9 : la fusée et la Capitale ne sont pas prouvées, et personne n'a joué une partie entière. Trains, tapis, ville, nouveaux personnages et textures peintes sont en jeu. Restent surtout la fin, les usines des âges avancés, les personnages, les monuments et l'écoute des sons.",
+  "refreshedAt": "2026-12-23T12:00:00Z",
+  "gitHead": "c7a5e7e2",
+  "summary": "Le jeu va du camp de la préhistoire à la fusée dans les règles et les tests, en 3D, avec 10 âges. Le robot qui joue seul atteint l'âge 9 : la fusée et la Capitale ne sont pas prouvées, et personne n'a joué une partie entière. Trains, tapis, ville, nouveaux personnages, usines redessinées, champs et port sont en jeu. Restent surtout la mise en ligne, la validation à l'écran, les monuments, les icônes de recherche et l'écoute des sons.",
   "sections": [
     {
       "id": "boucle-de-jeu",
@@ -402,14 +402,14 @@
           "where": [
             "Dockerfile"
           ],
-          "detail": "Choix de Gaïlen ou de son père : où mettre le jeu."
+          "detail": "apps/home/.agent/doc/hosting.md décrit les choix. Rien n'est publié : choix de Gaïlen ou de son père."
         },
         {
           "id": "devlog",
           "title": "Commencer un journal de développement",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "Aucun journal. C'est à l'auteur de le tenir."
+          "detail": "apps/home/.agent/doc/devlog.md existe, écrit d'après l'historique git, jusqu'au 22/12. À tenir par l'auteur."
         },
         {
           "id": "retours",
@@ -1408,7 +1408,7 @@
       "scoreWhy": "Qualité du code, pas visible.",
       "effort": "M",
       "why": "Les gros fichiers ralentissent chaque changement et cachent des bugs.",
-      "state": "rules.ts est découpé (610 lignes). Trois fichiers de la page 3D dépassent 700 lignes.",
+      "state": "rules.ts est découpé (643 lignes). gameView.ts et menus.ts dépassent 700 lignes.",
       "ideas": [],
       "nextStep": "Découper gameView.ts quand les équipes d'écran ont fini.",
       "where": [
@@ -1433,7 +1433,7 @@
           "where": [
             "iso-game/.agent/builder/Review_02.md"
           ],
-          "detail": "rules.ts est passé de 994 à 610 lignes. gameView.ts, works.ts et menus.ts restent gros."
+          "detail": "rules.ts fait 643 lignes (994 avant). gameView.ts (1210), menus.ts (762) et works.ts (598) restent gros."
         },
         {
           "id": "renommage",
@@ -3395,9 +3395,9 @@
         {
           "id": "fusee-dessin",
           "title": "Fusée et planètes : le dessin, en dernier",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "Les règles marchent. Le dessin passe après tout le reste."
+          "detail": "Le pas de tir et la fusée ont le nouveau dessin (forgedSky.ts, placeable_later_test.ts). Les planètes restent à dessiner, et tout est à voir."
         }
       ],
       "ideas": [],
@@ -3485,12 +3485,12 @@
       "scoreWhy": "Demande directe de Gaïlen, et c'est ce qu'on voit tout le temps.",
       "effort": "L",
       "why": "Gaïlen veut des personnages comme dans Factorio : réalistes, sombres, usés. Les 6 versions faites par le code sont refusées.",
-      "state": "Les nouveaux personnages et l'astronaute sont dans le jeu. Matière, marche et visages restent à finir.",
+      "state": "Les nouveaux personnages, le tissu mat, la marche et l'astronaute sont dans le jeu. Visages et atelier restent à faire.",
       "ideas": [
         "Une étape à la fois, avec un essai à la fin.",
         "Noter la preuve avant de cocher."
       ],
-      "nextStep": "Réunir le tissu mat et la marche, puis les montrer à Gaïlen.",
+      "nextStep": "Montrer matières et marche à Gaïlen, puis faire des visages différents.",
       "where": [
         "libs/3d/character",
         "iso-game/3d/actors.ts",
@@ -3530,7 +3530,7 @@
           "title": "Meilleures matières et lumière",
           "state": "doing",
           "effort": "M",
-          "detail": "Tissu mat prêt sur une branche, pas réuni. En jeu, de loin, ils font plastique."
+          "detail": "Tissu mat et personnages lisibles de loin réunis et branchés (material.ts, matter.ts). À juger à l'écran."
         },
         {
           "id": "habits",
@@ -3551,7 +3551,7 @@
           "title": "Une marche et des gestes naturels",
           "state": "doing",
           "effort": "M",
-          "detail": "La nouvelle marche est sur une branche, pas encore réunie."
+          "detail": "Marche et gestes de travail réunis (poser.ts, people_test.ts). Personne n'a jugé à l'écran s'ils sont naturels."
         },
         {
           "id": "visages",
@@ -3562,8 +3562,8 @@
         }
       ],
       "agentNote": {
-        "at": "2026-12-23T07:30:00Z",
-        "text": "Comparé avec le code et les tests le 23/12 au matin."
+        "at": "2026-12-23T12:00:00Z",
+        "text": "Comparé avec le code et les tests le 23/12 après les dernières réunions."
       }
     },
     {
@@ -3579,12 +3579,12 @@
       "scoreWhy": "Ce sont les premiers bâtiments qu'on voit en commençant.",
       "effort": "L",
       "why": "Gaïlen trouve les bâtiments de l'âge 1 moches : huttes en ballon, trop claires, trop lisses.",
-      "state": "L'âge 1 est validé. Les textures peintes sont en jeu. Les usines des âges plus tardifs sont en cours.",
+      "state": "L'âge 1 est validé. Les textures peintes sont en jeu. Les usines, les champs et les puits ont leur dessin, à valider à l'écran.",
       "ideas": [
         "Une étape à la fois, avec un essai à la fin.",
         "Noter la preuve avant de cocher."
       ],
-      "nextStep": "Finir les usines des âges 5 à 9.",
+      "nextStep": "Montrer les usines, les champs et la lumière à Gaïlen.",
       "where": [
         "iso-game/3d/wallFx.ts",
         "libs/engine/generator/voxelBuilding/kits"
@@ -3609,7 +3609,7 @@
           "title": "Lumière et sol plus sombres dans tout le jeu",
           "state": "doing",
           "effort": "S",
-          "detail": "En cours sur une branche."
+          "detail": "Réuni : un jour plus clair et des ombres plus courtes (daylight.ts). Le titre demande plus sombre : à trancher à l'écran."
         },
         {
           "id": "premiers",
@@ -3637,14 +3637,14 @@
           "title": "Dessiner les usines des âges 5 à 9",
           "state": "doing",
           "effort": "L",
-          "detail": "Deux lots réunis. Les bâtiments des âges 5, 7, 8 et 9 restent à finir."
+          "detail": "Les 24 derniers bâtiments ont chacun leur forme (kits forged*.ts, placeable_later_test.ts). Reste à les valider à l'écran."
         },
         {
           "id": "champs",
           "title": "Refaire les champs et les puits",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "Une équipe est lancée, rien de réuni."
+          "detail": "Champs des villes (crops.ts, town_crops_test.ts), blé et puits de pierre réunis et branchés. À voir à l'écran en jeu."
         },
         {
           "id": "lumiere-foret",
@@ -3662,8 +3662,8 @@
         }
       ],
       "agentNote": {
-        "at": "2026-12-23T07:30:00Z",
-        "text": "Comparé avec le code et les tests le 23/12 au matin."
+        "at": "2026-12-23T12:00:00Z",
+        "text": "Comparé avec le code et les tests le 23/12 après les dernières réunions."
       }
     },
     {
@@ -3839,7 +3839,7 @@
           "title": "Charger une grande ville sans bloquer",
           "state": "doing",
           "effort": "M",
-          "detail": "Passé de 34 s à environ 9 s. Une mesure à 45 s sur un PC occupé : à refaire."
+          "detail": "Passé de 34 s à environ 9 s. Plus d'image bloquée par un shader (shaderGate_test.ts). Une mesure à 45 s sur un PC occupé : à refaire."
         }
       ],
       "agentNote": {
@@ -4243,14 +4243,14 @@
         {
           "id": "port",
           "title": "Un beau port, montré dans le jeu",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "Les bâtiments de la rive sont trop sombres."
+          "detail": "Quai, grue et bateau qui décharge codés (townPort.ts, town_port_test.ts). Pas validé à l'écran en partie réelle."
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T23:10:00Z",
-        "text": "Nouvelle section, demandée par Gaïlen le 22/12."
+        "at": "2026-12-23T12:00:00Z",
+        "text": "Comparé avec le code et les tests le 23/12 après les dernières réunions."
       }
     },
     {

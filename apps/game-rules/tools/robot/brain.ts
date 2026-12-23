@@ -219,7 +219,7 @@ export class Brain {
   private research() {
     const { p } = this;
     if (!p.s.research) {
-      const ready = this.bill.unlocks.filter((u) => !p.s.unlocks.includes(u.id) && (u.needs ?? []).every((n) => p.s.unlocks.includes(n)) && !u.cost.some((c) => p.have(c.id) < Math.min(3, c.n) && !p.recipe(c.id)));
+      const ready = this.bill.unlocks.filter((u) => !p.s.unlocks.includes(u.id) && (u.age ?? 0) <= p.s.age && (u.needs ?? []).every((n) => p.s.unlocks.includes(n)) && !u.cost.some((c) => p.have(c.id) < Math.min(3, c.n) && !p.recipe(c.id)));
       // what the next rank asks is studied first
       const first = new Set(rankStudies(p.s, p.rules).map((u) => u.id));
       for (const id of first) for (const need of p.rules.unlocks.find((u) => u.id === id)?.needs ?? []) first.add(need);

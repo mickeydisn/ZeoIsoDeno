@@ -11,7 +11,7 @@
  */
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { parse, serialize } from "../../../libs/engine/game/save.ts";
-import type { GameState, Rules } from "../../../libs/engine/game/types.ts";
+import type { Action, GameState, Rules } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { keep, recall } from "./robot/checkpoints.ts";
 import { Brain } from "./robot/brain.ts";
@@ -56,6 +56,12 @@ export interface Options {
   from?: Checkpoint;
   /** Stops after this many minutes of game. */
   minutes?: number;
+  /** A game rebuilt from its actions, to go on with (whole_game.ts). */
+  resume?: { s: GameState; pos: { x: number; y: number } };
+  /** Asked before each decision: true stops there, the result is "paused". */
+  stop?: () => boolean;
+  /** Gets every action of the robot (see whole_game.ts). */
+  log?: Action[];
   onAge?: (age: number, at: Checkpoint) => void;
   onRow?: (row: AgeRow) => void;
   /** Every ten minutes of game: a run cut by the clock goes on from there (first age `now`). */
@@ -68,12 +74,14 @@ export const checkpointOf = (p: Player): Checkpoint => ({ save: serialize(p.s), 
 
 export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): Run {
   const p = new Player(rules, world, o.difficulty), brain = new Brain(p), rows: AgeRow[] = [];
+  p.log = o.log;
   if (o.from) {
     const back = parse(o.from.save);
     if (!back.state) throw new Error(`the checkpoint cannot be read: ${back.problems?.join(", ")}`);
     p.s = back.state;
     p.pos = o.from.pos;
-  } else p.salvage();
+  } else if (o.resume) [p.s, p.pos] = [o.resume.s, o.resume.pos];
+  else p.salvage();
   const begin = p.s.time;
   let result = p.s.ended ? "launched" : ""; // a game taken up again after the launch: only the colony is left
   while (!result) {
@@ -81,6 +89,10 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
     let mark = "", since = p.s.time, all = 0;
     while (p.s.age === age && !p.launched && !result) {
       o.onStep?.(p);
+      if (o.stop?.()) {
+        result = "paused";
+        break;
+      }
       const before = p.s.time, lack = brain.step();
       if (p.s.time === before) p.wait(1);
       if (lack) waited.set(lack, (waited.get(lack) ?? 0) + p.s.time - before);
@@ -141,7 +153,7 @@ if (import.meta.main) {
   };
   const from: Checkpoint | undefined = first === "1" ? undefined : saved(first);
   let newest = from;
-  const run = playthrough(rules, realWorld(rules), {
+  const run = playthrough(rules, realWorld(rules, undefined, undefined, Deno.env.get("ROBOT_CODE") ?? ""), {
     difficulty: difficulty as GameState["difficulty"],
     lastAge: Number(last),
     from,

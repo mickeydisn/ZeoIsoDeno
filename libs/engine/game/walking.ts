@@ -92,7 +92,7 @@ export function boostOf(s: GameState, rules: Rules, p: Placed): number {
   for (const q of s.placed) {
     if (!q.built || q === p) continue;
     const b = buildOf(rules, q.build)?.boost;
-    if (!b) continue;
+    if (!b || (b.only && !b.only.includes(p.build))) continue;
     const there = centerOf(q);
     if (Math.hypot(here.x - there.x, here.y - there.y) <= b.radius) best = Math.max(best, b.bonus);
   }

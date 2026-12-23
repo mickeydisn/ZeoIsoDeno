@@ -71,7 +71,7 @@ export function findWaterway(from: Point, to: Point, navigable: Navigable, bridg
 }
 
 /** A small binary heap of (priority, tile). */
-class Heap {
+export class Heap {
   private items: [number, number][] = [];
   get size() {
     return this.items.length;

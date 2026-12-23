@@ -130,6 +130,9 @@ tiles at most, an open tile before and after (the two mouths). The hidden tiles 
 the pieces ride them, they feed and take nothing, and they are paid like any tile. Taking a mouth off removes them
 and gives half back. A turn or a longer obstacle cuts the line as before.
 
+When the player draws: **a belt goes under when the drag is straight (same row or column, or Shift) or when there
+is no way round; else it goes round what is in its way, like a trail** (libs/web/gameUi/routing.ts).
+
 ## Sorting arm, copy and paste, detail view
 
 `configure` with `only` also works on an arm: it then takes that item alone (picked by its picture in the arm's

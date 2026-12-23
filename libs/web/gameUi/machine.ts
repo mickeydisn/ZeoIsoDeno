@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
- * The window of one building, like the window of a machine: is it working and why not, what goes in, how far the
- * batch is, what comes out, who works there, and what it makes per minute next to what it could make. It is the
+ * The window of one building, like the window of a machine: a dot and five words (is it working), what goes in and
+ * comes out as pictures, one button for the most useful thing. Pace, crew and settings are behind "Plus" (the crew stays in sight: the tutorial points at it). It is the
  * right side of the bag (bagWindow.ts). It shows and asks; the rules decide.
  */
 import { h } from "../dom.ts";
@@ -15,6 +15,7 @@ import { buildIconUrl } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
 import { keyName } from "./settings.ts";
 import { lookOf, MOOD_COLOR } from "./status.ts";
+import { bedFree, type Fix, repairOf, shortWhy } from "./repair.ts";
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
 
@@ -34,42 +35,69 @@ const cell = (id: string, n: string, data: Record<string, string>, title: string
 /** The state of the building: a colour and a sentence. */
 export function statusLine(s: GameState, rules: Rules, say: Say, p: Placed): HTMLElement {
   const def = rules.builds.find((b) => b.id === p.build), f = flows(s, rules).buildings.find((b) => b.id === p.id)!, look = lookOf(f, def, rules);
-  const text = f.why ? say(f.why.code, f.why.vars) : say(def?.role === "depot" ? "ui_ready" : "ui_working");
-  return h("div", { class: "health", style: { "--c": MOOD_COLOR[look?.mood ?? "work"] } }, h("u", {}), h("span", {}, text));
+  // five words here; the whole sentence of the rules when the mouse stays on it
+  return h("div", { class: "health", title: f.why ? say(f.why.code, f.why.vars) : "", style: { "--c": MOOD_COLOR[look?.mood ?? "work"] } }, h("u", {}), h("span", {}, shortWhy(rules, def, f)));
 }
 
-/** The body of the window of a post, a workshop or a relay. */
-export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed): HTMLElement[] {
+/** "Plus" stays open while the window is drawn again, every second. */
+let moreOpen = false;
+
+/**
+ * The body of the window of a post, a workshop or a relay. `fix` runs the one repair button; `extras` (upgrades,
+ * machine lines) go behind "Plus".
+ */
+export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed, fix?: (f: Fix) => void, extras: HTMLElement[] = []): HTMLElement[] {
   if (rules.builds.find((b) => b.id === p.build)?.arm) return sorterBody(s, rules, p);
   const def = rules.builds.find((b) => b.id === p.build)!, w = def.workshop, f = flows(s, rules).buildings.find((b) => b.id === p.id)!;
   const people = s.citizens.filter((z) => z.job === p.id), out: HTMLElement[] = [statusLine(s, rules, say, p)];
   const row = (k: string, v: string | number) => h("div", { class: "stat" }, h("span", {}, k), h("b", {}, typeof v === "number" ? v.toLocaleString("fr-FR") : v));
   const have = (list: Stack[], id: string) => list.find((x) => x.id === id)?.n ?? 0;
+  const arrow = () => h("em", { class: "to" }, "\u2192");
+  const building = () => h("i", { class: "pic", title: def.name, style: { "background-image": `url(${buildIconUrl(def)})` } });
   if (w) {
     out.push(h("div", { class: "make" },
       h("div", { class: "side" }, ...w.in.map((i) => cell(i.id, `${have(p.input, i.id)}/${w.inCap}`, { item: i.id, pour: i.id }, say("ui_pour", { item: nameOf(rules, i.id) }), have(p.input, i.id) < i.n ? "short" : ""))),
-      h("div", { class: "run" }, h("i", { class: "pic", style: { "background-image": `url(${buildIconUrl(def)})` } }), h("div", { class: "fill" }, h("i", { dataset: { cycle: "1" } })), h("span", {}, say("ui_seconds", { n: w.seconds }))),
+      arrow(),
+      h("div", { class: "run" }, building(), h("div", { class: "fill" }, h("i", { dataset: { cycle: "1" } })), h("span", {}, `${w.seconds} s`)),
+      arrow(),
       h("div", { class: "side" }, ...w.out.map((o) => cell(o.id, `${have(p.store, o.id)}/${w.outCap}`, { item: o.id, empty: o.id }, say("ui_empty_it", { item: nameOf(rules, o.id) }))))));
   } else if (def.extractor) {
     out.push(h("div", { class: "make" },
-      h("div", { class: "run" }, h("i", { class: "pic", style: { "background-image": `url(${buildIconUrl(def)})` } })),
+      h("div", { class: "run" }, building()),
+      arrow(),
       h("div", { class: "side" }, h("div", { class: "cell big" }, h("i", { style: { "background-image": `url(${iconUrl(def.extractor.item)})` } })))));
   }
+  // asked for more people than are here: why nobody came, in five words
+  const missing = people.length < wantedOf(def, p);
+  const repair = fix ? repairOf(s, rules, f, p) : null;
+  // nothing may move under the mouse: what comes and goes has its place kept, empty when there is nothing to say
+  out.push(h("div", { class: "keep-fix" }, repair ? h("button", { type: "button", class: "bx-change fix", onclick: () => fix!(repair.fix) }, repair.label) : null));
+  const rest: HTMLElement[] = [h("p", { class: "bx-line keep-why" }, f.why ? say(f.why.code, f.why.vars) : "")];
   // several people go faster: a post adds them up, a workshop a little less
   const wanted = wantedOf(def, p), speed = w ? crewFactor(Math.max(1, wanted)) : Math.max(1, wanted);
   const pace = promised(s, rules, def), most = Math.round((pace[0]?.n ?? 0) * speed * 10) / 10;
   if (most) {
     const now = f.producedPerMin, part = Math.min(1, now / most);
-    out.push(h("h3", {}, say("ui_pace")), h("div", { class: "pace" }, h("div", { class: "fill" }, h("i", { style: { width: `${Math.round(part * 100)}%` } })), h("b", {}, say("ui_pace_n", { n: now.toLocaleString("fr-FR"), max: most.toLocaleString("fr-FR") }))));
+    rest.push(h("h3", {}, say("ui_pace")), h("div", { class: "pace" }, h("div", { class: "fill" }, h("i", { style: { width: `${Math.round(part * 100)}%` } })), h("b", {}, say("ui_pace_n", { n: now.toLocaleString("fr-FR"), max: most.toLocaleString("fr-FR") }))));
   }
   const places = placesOf(def);
+  const said = h("p", { class: "bx-line short keep-said" }, missing && people.length ? whyNobody(s, rules) : "");
   const slots = Array.from({ length: places }, (_, k) => h("i", { class: k < people.length ? "here" : k < wanted ? "asked" : "" }));
   out.push(h("div", { class: "crew" }, h("h3", {}, say("ui_crew")), h("div", { class: "slots" }, ...slots),
     h("button", { type: "button", dataset: { crew: String(wanted - 1) }, disabled: wanted <= 0, title: say("ui_crew_less") }, "−"), h("b", {}, `${wanted} / ${places}`),
     h("button", { type: "button", dataset: { crew: String(wanted + 1) }, disabled: wanted >= places, title: say("ui_crew_more") }, "+")));
-  out.push(h("div", { class: "stats" }, ...people.map((z) => row(z.name, z.why ? say(z.why.code, z.why.vars) : z.carry?.n ? say("ui_carries", { n: z.carry.n, item: nameOf(rules, z.carry.id) }) : say(z.phase === "toPost" ? "ui_on_way" : "ui_at_work"))),
-    ...(people.length < wanted ? [row(say(s.citizens.length ? "ui_waiting" : "ui_nobody"), "")] : [])));
-  out.push(...settings(s, rules, say, p, def));
+  const lines = [
+    ...people.map((z) => row(z.name, z.why ? say(z.why.code, z.why.vars) : z.carry?.n ? say("ui_carries", { n: z.carry.n, item: nameOf(rules, z.carry.id) }) : say(z.phase === "toPost" ? "ui_on_way" : "ui_at_work"))),
+    ...(people.length < wanted ? [row(say(s.citizens.length ? "ui_waiting" : "ui_nobody"), "")] : []),
+  ];
+  // one line for each place of the building, empty ones included
+  while (lines.length < places) lines.push(row("\u00a0", ""));
+  out.push(said);
+  rest.push(h("div", { class: "stats" }, ...lines));
+  rest.push(...settings(s, rules, say, p, def), ...extras);
+  const more = h("details", { class: "more", open: moreOpen }, h("summary", {}, "Plus"), ...rest);
+  more.addEventListener("toggle", () => (moreOpen = more.open));
+  out.push(more);
   return out;
 }
 
@@ -82,14 +110,21 @@ export function sorterBody(s: GameState, rules: Rules, p: Placed): HTMLElement[]
   const picked = p.conf?.only?.[0] ?? "";
   return [
     h("h3", {}, "Le bras prend"),
-    h("div", { class: "pick" }, h("button", { type: "button", class: picked ? "" : "on", dataset: { sort: "" } }, "Tout")),
-    h("div", { class: "grid" }, ...seen(s, rules, p).map((i) => h("button", { type: "button", class: `cell ${i.id === picked ? "on" : picked ? "closed" : ""}`, title: nameOf(rules, i.id), dataset: { item: i.id, sort: i.id } }, h("i", { style: { "background-image": `url(${iconUrl(i.id)})` } })))),
+    h("div", { class: "pick" }, h("button", { type: "button", class: picked ? "" : "on", dataset: { filter: "" } }, "Tout")),
+    h("div", { class: "grid" }, ...seen(s, rules, p).map((i) => h("button", { type: "button", class: `cell ${i.id === picked ? "on" : picked ? "closed" : ""}`, title: nameOf(rules, i.id), dataset: { item: i.id, filter: i.id } }, h("i", { style: { "background-image": `url(${iconUrl(i.id)})` } })))),
     keysHint(),
   ];
 }
 
 /** How to copy these settings to another building. */
 export const keysHint = () => h("p", { class: "help" }, `${keyName("copier")} : copier les réglages · ${keyName("coller")} : les coller · Alt : les voir`);
+
+/** Why nobody came for the place asked, in five words. A free citizen who builds finishes first, then comes. */
+export function whyNobody(s: GameState, rules: Rules): string {
+  const free = s.citizens.filter((z) => z.job === null);
+  if (free.some((z) => z.phase === "build" || z.phase === "toSite")) return "Il finit un chantier.";
+  return free.length ? "Il ne peut pas venir." : bedFree(s, rules) ? "Un habitant arrive bientôt." : "Personne n'est libre.";
+}
 
 /** The numbers a workshop can stop at (0: never). */
 const STOPS = [0, 20, 50, 100, 200] as const;

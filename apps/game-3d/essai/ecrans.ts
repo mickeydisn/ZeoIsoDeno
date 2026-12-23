@@ -118,6 +118,8 @@ const groups: Record<string, () => Promise<void>> = {
     check("trade done", await js("JSON.stringify(globalThis.__jeu.session.state.inventory)") !== before, await text(".dk-msg"));
     await advance(9);
     await wait(600);
+    // a town takes people from the camp (10 at least): given here
+    await js(`(() => { const s = globalThis.__jeu.session.state; s.citizens = Array.from({ length: 12 }, (_, i) => ({ id: s.nextId++, name: 'H' + i, home: 0, job: null, depot: null, phase: 'idle', x: s.player?.x ?? 0, y: s.player?.y ?? 0, carry: null, route: [], leg: 0, timer: 0, why: null })); })()`);
     // a town far enough, clicked on the map
     const box = await (await page.$(".mp-canvas"))!.boundingBox();
     for (const [fx, fy] of [[0.2, 0.2], [0.8, 0.25], [0.2, 0.8], [0.75, 0.75], [0.5, 0.1]]) {
@@ -226,9 +228,11 @@ const groups: Record<string, () => Promise<void>> = {
     await click(".zm-skip");
     await page.waitForFunction("globalThis.__jeu?.session && globalThis.__w3d.mode === 'player' && !globalThis.__w3d.busy", { timeout: 90000 });
     await page.setViewport({ width: 1280, height: 720 });
+    await wait(2500);
+    // checked before the game is pushed on: a game at age 4 with everything has finished its tutorial
+    check("no help card while the tutorial speaks", await js("!document.querySelector('.hp-card:not([hidden]):not(.quiet)')") as boolean);
     await advance(4);
     await wait(2500);
-    check("no help card while the tutorial speaks", await js("!document.querySelector('.hp-card:not([hidden]):not(.quiet)')") as boolean);
     const small = () => js(`[...document.querySelectorAll('.jeu-tuto *, .hp-card *, .jeu-help *')].filter(e => e.offsetParent && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 18).map(e => e.textContent.trim().slice(0, 20)).join(', ')`) as Promise<string>;
     check("tutorial text 18 px at least", !(await small()), await small());
     await shot("couleurs-brouillard");

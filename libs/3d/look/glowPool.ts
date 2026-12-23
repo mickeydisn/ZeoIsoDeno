@@ -5,6 +5,15 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 
+/**
+ * For a disc of light on the ground: its vertices are drawn `lift` units nearer along the ray of the eye,
+ * so at the same place on the screen, but in front of the ground that rises a little through it
+ * (without this the glow stops along a curved edge, where the land stands higher than the lamp). `mvPosition`: the vertex seen from the camera.
+ */
+export const overGround = (lift: number): string => /* glsl */ `
+  mvPosition.xyz *= 1.0 - min(0.5, ${lift.toFixed(1)} / length(mvPosition.xyz));
+  gl_Position = projectionMatrix * mvPosition;`;
+
 export class GlowPools {
   readonly group = new THREE.Group();
   private mesh: THREE.InstancedMesh | null = null;
@@ -18,7 +27,8 @@ export class GlowPools {
       varying vec2 vAt;
       void main() {
         vAt = uv * 2.0 - 1.0;
-        gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
+        vec4 mvPosition = viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
+        ${overGround(1)}
       }`,
     fragmentShader: /* glsl */ `
       uniform float uNight;

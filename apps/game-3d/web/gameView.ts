@@ -32,7 +32,7 @@ import { streetTiles } from "./streetSheet.ts";
 import { facing, rowPlaces, snap } from "./townLaying.ts";
 import { sortBag } from "../../../libs/web/gameUi/bagLogic.ts";
 import { Hotbar, PATH } from "../../../libs/web/gameUi/hotbar.ts";
-import { actionOf, FIXED_KEYS, keyName, liveKeys } from "../../../libs/web/gameUi/settings.ts";
+import { actionOf, DETAIL_KEYS, FIXED_KEYS, keyName, liveKeys } from "../../../libs/web/gameUi/settings.ts";
 import { flowsNow } from "../../../libs/web/gameUi/flowsNow.ts";
 import { keyText } from "../../../libs/web/gameUi/keyTexts.ts";
 import { Hud } from "../../../libs/web/gameUi/hud.ts";
@@ -77,6 +77,7 @@ import { OutingScene } from "./outingScene.ts";
 import { Feast } from "./feast.ts";
 import { citizenTrade } from "@iso-engine/game/trades.ts";
 import { TownView } from "./townView.ts";
+import { VillageView } from "./villageView.ts";
 import { SETTLERS, TOWN_RANKS } from "../../../libs/engine/game/townLife.ts";
 import { QuarterSign } from "./quarterSign.ts";
 import { quarterAt, type QuarterId, QUARTERS, shoreTiles } from "../../../libs/engine/game/quarters.ts";
@@ -148,6 +149,7 @@ export class GameView {
   private outingScene: OutingScene | null = null;
   private feast: Feast | null = null;
   private townView: TownView | null = null;
+  private villageView: VillageView | null = null;
   private quarterSign: QuarterSign | null = null;
   private quarter: QuarterId | null = null;
   private turn = 0;
@@ -497,6 +499,7 @@ export class GameView {
     }
     // nor any tree inside the houses of the second towns
     for (const k of this.townView?.covered ?? []) want.add(k);
+    for (const k of this.villageView?.covered ?? []) want.add(k);
     for (const k of [...this.covered]) {
       if (want.has(k)) continue;
       this.covered.delete(k);
@@ -971,6 +974,18 @@ export class GameView {
           sound.play("bell");
           break;
         }
+        case "peopleSent":
+          hud.message(`${e.n} habitants partent à pied !`, "good");
+          break;
+        case "villageGrew": {
+          const village = this.rules.neighbours?.find((v) => v.id === e.id);
+          if (village) rankBanner(`${village.name} : ${TOWN_RANKS[e.rank][0]}`, "Il t'envoie plus de choses");
+          sound.play("bell");
+          break;
+        }
+        case "villageGift":
+          hud.message(`Charrette : ${e.n} × ${nameOf(this.rules, e.item)}`, "good");
+          break;
         case "ageUp":
           hud.message(this.rules.ages.find((a) => a.id === e.age)?.name ?? "", "good");
           break;
@@ -1059,6 +1074,8 @@ export class GameView {
     this.feast?.update(dt);
     if (!this.townView) this.works.group.add((this.townView = new TownView((x, z) => this.world.groundAt(x, z)?.y ?? null, this.scene.realMaterial, this.world, this.scene.effects.shadows)).group);
     this.townView.update(s.state, rules, performance.now() / 1000, me);
+    if (!this.villageView) this.works.group.add((this.villageView = new VillageView((x, z) => this.world.groundAt(x, z)?.y ?? null, this.scene.realMaterial, this.world, this.scene.effects.shadows)).group);
+    this.villageView.update(s.state, rules, performance.now() / 1000, me);
     (this.network ??= new Network(this.scene, this.works.group)).update(dt, s.state, rules);
     this.ride();
     this.build(dt, s);
@@ -1205,7 +1222,7 @@ export class GameView {
         return;
       }
       // Alt held: the detail view (the browser must not open its menu)
-      if (e.key === "Alt") {
+      if (DETAIL_KEYS.includes(e.code)) {
         e.preventDefault();
         this.detail.on = true;
         return;
@@ -1240,7 +1257,7 @@ export class GameView {
     });
     window.addEventListener("keyup", (e) => {
       this.route.straight = e.shiftKey;
-      if (e.key === "Alt") (e.preventDefault(), this.detail.on = false);
+      if (DETAIL_KEYS.includes(e.code)) (e.preventDefault(), this.detail.on = false);
       if (actionOf(liveKeys(), e) === "recolter") this.holding = false;
     });
   }

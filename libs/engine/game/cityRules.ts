@@ -9,7 +9,7 @@ import type { Stack } from "./types.ts";
 export type Kind = "villager" | "craftsman" | "townsman";
 export const KIND_OF_HOME: Record<string, Kind> = { timberhouse: "craftsman", brickhouse: "craftsman", townblock: "townsman", cornerblock: "townsman", tower: "townsman" };
 
-export const FOUNTAINS = ["fontaine", "puits_fleuri", "townfountain", "kiosk", "cafetables"];
+export const FOUNTAINS = ["fontaine", "puits_fleuri", "village_well", "townfountain", "kiosk", "cafetables"];
 export const PARKS = ["jardin", "banc", ...FOUNTAINS];
 export const LAMPS = ["street_lamp", "streetlamp"];
 

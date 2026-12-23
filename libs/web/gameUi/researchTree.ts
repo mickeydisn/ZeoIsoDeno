@@ -147,6 +147,17 @@ export function unlockedBy(rules: Rules, u: UnlockDef): string[] {
   return out;
 }
 
+/**
+ * The one research to show first: the running one, else one that can start with what the bag holds, else one that
+ * can start, else the first one that does not come by itself. Among equals, the one that opens the most.
+ */
+export function nextUseful(s: GameState, rules: Rules, say: (code: string, vars?: Record<string, string | number>) => string): UnlockDef | undefined {
+  const all = rules.unlocks.map((u) => ({ u, st: cardStatus(s, rules, u, say), opens: opensNext(rules, u.id).length }));
+  const score = (x: (typeof all)[number]) =>
+    x.st.kind === "running" ? 4 : x.st.kind === "possible" ? (x.st.missing.length ? 2 : 3) : x.st.kind === "blocked" && !x.u.auto ? 1 : 0;
+  return all.sort((a, b) => score(b) - score(a) || b.opens - a.opens)[0]?.u;
+}
+
 /** Les recherches qui s'ouvrent après celle-ci. */
 export function opensNext(rules: Rules, id: string): UnlockDef[] {
   return rules.unlocks.filter((u) => (u.needs ?? []).includes(id));

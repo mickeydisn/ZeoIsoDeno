@@ -18,6 +18,7 @@ import { iconUrl } from "./icons.ts";
 import { buildRates, itemRates } from "./build/rates.ts";
 import { buildingExtras } from "./build/buildingExtras.ts";
 import { cycleOf, machineBody, nextKeep, reserveSettings, statusLine } from "./machine.ts";
+import { runFix } from "./repair.ts";
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
 
@@ -123,7 +124,11 @@ export class BagWindow {
     const role = depot && this.rules.builds.find((b) => b.id === depot.build)?.role;
     this.drawBag(s, !!depot);
     if (depot && role === "depot") this.drawDepot(s, depot);
-    else if (depot) this.right.replaceChildren(h("div", { class: "bar" }, h("h2", {}, this.rules.builds.find((b) => b.id === depot.build)?.name ?? ""), this.cross()), h("div", { class: "col machine" }, ...machineBody(s, this.rules, this.say, depot), ...buildingExtras(s, this.rules, depot, (a) => this.on.act(a))));
+    else if (depot) this.right.replaceChildren(h("div", { class: "bar" }, h("h2", {}, this.rules.builds.find((b) => b.id === depot.build)?.name ?? ""), this.cross()), h("div", { class: "col machine" }, ...machineBody(s, this.rules, this.say, depot, (f) => {
+        runFix(f, this.on);
+        // what is now in hand is used on the ground: the window leaves the way
+        if (f.do === "build" || f.do === "path") this.close();
+      }, buildingExtras(s, this.rules, depot, (a) => this.on.act(a)))));
     else if (this.page === "self") this.drawSelf(s);
     else this.drawCraft(s);
   }
@@ -279,7 +284,7 @@ export class BagWindow {
     const d = b.dataset;
     if (d.close) this.close();
     else if (this.depotId !== null && d.crew) this.on.set(this.depotId, { crew: Number(d.crew) });
-    else if (this.depotId !== null && d.sort !== undefined) this.on.set(this.depotId, { only: d.sort ? [d.sort] : null });
+    else if (this.depotId !== null && d.filter !== undefined) this.on.set(this.depotId, { only: d.filter ? [d.filter] : null });
     else if (this.depotId !== null && d.set) {
       const [what, n] = d.set.split(":");
       this.on.set(this.depotId, what === "off" ? { off: n === "1" } : what === "priority" ? { priority: Number(n) as 0 | 1 | 2 } : { stopAt: Number(n) || null });
