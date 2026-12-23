@@ -1,0 +1,142 @@
+/**
+ * One picture of game-iso2, layer after layer: ground, ground marks, pieces on the belts, sprites, night and weather,
+ * signs. It draws again only when something changed or moves.
+ */
+import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
+import type { IsoView } from "@iso-engine/iso/view.ts";
+import type { LandChange, SceneChange } from "@iso-game/protocol/scene.ts";
+import type { SceneStats } from "@iso-game/protocol/sceneMessages.ts";
+import { GroundPictures } from "./groundPictures.ts";
+import { ItemPass } from "./itemPass.ts";
+import { SceneLand } from "./land.ts";
+import { Marks } from "./marks.ts";
+import { MoodPass } from "./mood.ts";
+import { SceneList } from "./sceneList.ts";
+import { SceneScreen } from "./screen.ts";
+import type { SceneSheets } from "./sheets.ts";
+import { SpritePass } from "./spritePass.ts";
+
+/** Behind the land (nothing is ever seen there but the first moments). */
+const EMPTY = "#22303a";
+
+type Layer = "ground" | "sprites" | "items" | "marks" | "night";
+
+export class SceneDrawer {
+  readonly land: SceneLand;
+  readonly list: SceneList;
+  private ctx: OffscreenCanvasRenderingContext2D;
+  private ground: GroundPictures;
+  private sprites: SpritePass;
+  private items: ItemPass;
+  private marks: Marks;
+  private mood: MoodPass;
+  private view: IsoView = { x: 0, y: 0, z: 0, zoom: 1 };
+  private player: string | undefined;
+  private ratio = 1;
+  private dirty = true;
+  private last = 0;
+  private spent: Record<Layer, number> = { ground: 0, sprites: 0, items: 0, marks: 0, night: 0 };
+  private pictures = 0;
+
+  constructor(private canvas: OffscreenCanvas, askLand: (cx: number, cy: number) => void, private sheets: SceneSheets) {
+    this.ctx = canvas.getContext("2d", { alpha: false })! as OffscreenCanvasRenderingContext2D;
+    this.land = new SceneLand({
+      ask: askLand,
+      changed: (x, y, shape) => {
+        this.ground.tileChanged(x, y, shape);
+        if (shape) this.sprites.shapeChanged();
+        this.dirty = true;
+      },
+    });
+    this.ground = new GroundPictures(this.land, (ctx, label, px, py) => this.paintLabel(ctx, label, px, py));
+    this.sprites = new SpritePass(this.land, this.ground, sheets);
+    this.items = new ItemPass(this.land, sheets);
+    this.marks = new Marks(this.land, sheets);
+    this.mood = new MoodPass(this.land);
+    this.list = new SceneList(this.ground);
+  }
+
+  size(w: number, h: number, ratio: number): void {
+    this.canvas.width = Math.max(1, Math.round(w * ratio));
+    this.canvas.height = Math.max(1, Math.round(h * ratio));
+    this.ratio = ratio;
+    this.dirty = true;
+  }
+  look(view: IsoView & { player?: string }): void {
+    this.view = view;
+    this.land.unknown = view.z;
+    this.player = view.player;
+    this.dirty = true;
+  }
+  change(change: SceneChange, now: number): void {
+    this.list.apply(change, now);
+    this.dirty = true;
+  }
+  changeLand(change: LandChange): void {
+    this.land.apply(change);
+  }
+  sheetsLoaded(): void {
+    this.ground.sheetsLoaded();
+    this.items.sheetsLoaded();
+    this.dirty = true;
+  }
+
+  /** Draws when needed; false when the last picture is still right. */
+  frame(now: number): boolean {
+    if (!this.dirty) return false;
+    const { ctx, list, spent } = this, dt = Math.min(0.1, (now - this.last) / 1000);
+    this.last = now;
+    const screen = new SceneScreen(this.view, this.canvas.width, this.canvas.height, this.ratio);
+    let t = performance.now();
+    const lap = (layer: Layer) => {
+      const end = performance.now();
+      spent[layer] += end - t;
+      t = end;
+    };
+    ctx.fillStyle = EMPTY;
+    ctx.fillRect(0, 0, screen.w, screen.h);
+    const more = this.ground.draw(ctx, screen);
+    lap("ground");
+    this.marks.under(ctx, screen, list.marks.values());
+    lap("marks");
+    this.items.draw(ctx, screen, list, now);
+    lap("items");
+    this.sprites.draw(ctx, screen, list, this.player, now, dt);
+    lap("sprites");
+    this.mood.draw(ctx, screen, list.mood, now);
+    lap("night");
+    this.marks.over(ctx, screen, list.marks.values(), now);
+    lap("marks");
+    this.pictures++;
+    this.dirty = more || this.sprites.moving || this.items.moving || this.marks.moving || this.mood.moving;
+    return true;
+  }
+
+  /** Since the last call: milliseconds per picture of each layer, and what is kept. */
+  stats(): Omit<SceneStats, "fps" | "worst"> {
+    const n = Math.max(1, this.pictures), per = (l: Layer) => Math.round(this.spent[l] / n * 100) / 100;
+    const s = {
+      ground: per("ground"),
+      sprites: per("sprites"),
+      items: per("items"),
+      marks: per("marks"),
+      night: per("night"),
+      drawn: this.sprites.drawn + this.items.drawn,
+      baked: this.ground.baked,
+      sheets: this.sheets.count,
+      sheetMB: Math.round((this.sheets.bytes + this.sprites.atlas.bytes) / 1e6),
+      groundMB: Math.round(this.ground.bytes / 1e6),
+    };
+    this.pictures = this.ground.baked = 0;
+    for (const l of Object.keys(this.spent) as Layer[]) this.spent[l] = 0;
+    return s;
+  }
+
+  private paintLabel(ctx: OffscreenCanvasRenderingContext2D, name: string, px: number, py: number): boolean {
+    const cell = this.sheets.named(name);
+    if (!cell) return false;
+    const [ax, ay] = cellAnchor(cell.shape, 1, 1), { cw, ch } = cell.shape;
+    ctx.drawImage(cell.image, cell.sx, cell.sy, cw, ch, px - ax / SHEET_SCALE, py - ay / SHEET_SCALE, cw / SHEET_SCALE, ch / SHEET_SCALE);
+    return true;
+  }
+}
