@@ -70,7 +70,7 @@ export class GameLand {
   private moved: Record<string, number> | undefined;
   private towns = new Map<string, Record<string, number>>();
   private townKeys = "";
-  private townSize: SizeOf = () => ({ w: 2, h: 2 });
+  townSize: SizeOf = () => ({ w: 2, h: 2 });
   private earthworks = false;
 
   constructor(readonly conf: MapConf, files: PlantFiles, opts: LandOptions = {}) {
@@ -164,6 +164,15 @@ export class GameLand {
       out.push({ x, y });
     }
     return out;
+  }
+
+  /** Every tile the game has moved (paths, buildings, towns): its level on the map, and its level now. */
+  works(): Map<string, { from: number; to: number }> {
+    return new Map(Object.entries(this.earth).map(([k, to]) => {
+      const [x, y] = k.split(",").map(Number);
+      this.lvlAt(x, y); // makes the chunk, which keeps the level of the map
+      return [k, { from: Math.round(this.natural.get(k) ?? to), to }];
+    }));
   }
 
   /** The terraces of a town as it is now: worked out from its plan and the map alone, so nothing is saved. */

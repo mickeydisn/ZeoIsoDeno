@@ -22,7 +22,14 @@ function fakeLand(level = (_x: number, _y: number) => 0) {
   return new LandIso({
     lvlAt: level,
     wetTile: () => false,
-    sync: (s: { earth?: unknown }) => s.earth ? [{ x: 0, y: 0 }] : [],
+    earth: {} as Record<string, number>,
+    sync(s: { earth?: Record<string, number> }) {
+      this.earth = s.earth ?? {};
+      return s.earth ? [{ x: 0, y: 0 }] : [];
+    },
+    works() {
+      return new Map(Object.entries(this.earth).map(([k, to]) => [k, { from: 0, to }]));
+    },
     colorAt: () => [90, 120, 60],
     trunksNear: () => [],
     plantAt: (x: number, y: number, all = false) => x === 8 && y === 9 && (all || !taken.has("8,9")) ? tree : null,

@@ -3,13 +3,15 @@ import type { SceneDir, SceneThing } from "../../../../../iso-game/protocol/scen
 import type { Point } from "../../../../../libs/engine/game/types.ts";
 import type { RouteShown, ZoneShown } from "../../../../../libs/web/gameUi/play/scene.ts";
 
-const GOOD = "#6cc94a", BAD = "#d8503a", WATER = "#4aa8d8", ZONE = "#f2d15a", LINK = "#ffffff", DIG = "#b5682e", FILL = "#e0b050";
+const GOOD = "#6cc94a", BAD = "#d8503a", WATER = "#4aa8d8", ZONE = "#f2d15a", LINK = "#ffffff", DIG = "#5b8fd0", FILL = "#b07a3c", WALL = "#5e5a55", BRIDGE = "#f0a040";
 
 /** The tiles whose ground would move. */
 export interface Earth {
   dig: Point[];
   fill: Point[];
   bridges?: Point[];
+  /** The tiles that will hold a low wall. */
+  walls?: Point[];
 }
 
 const pairs = (cells: Point[]): [number, number][] => cells.map((c) => [c.x, c.y]);
@@ -34,8 +36,8 @@ export function boxOf(cells: Point[]): { x: number; y: number; w: number; h: num
 }
 
 /** The earth to dig, to fill, and what a bridge spans, under a path or round a building in hand. */
-const earthThings = (id: string, { dig, fill, bridges }: Earth): SceneThing[] =>
-  [...tiles(`${id}-dig`, dig, DIG, true), ...tiles(`${id}-fill`, fill, FILL, true), ...tiles(`${id}-bridges`, bridges ?? [], WATER, true)];
+const earthThings = (id: string, { dig, fill, bridges, walls }: Earth): SceneThing[] =>
+  [...tiles(`${id}-dig`, dig, DIG, true), ...tiles(`${id}-fill`, fill, FILL, true), ...tiles(`${id}-bridges`, bridges ?? [], BRIDGE, true), ...tiles(`${id}-walls`, walls ?? [], WALL, true)];
 
 /** `earth`: the ground eased round the building, when the land is graded. */
 export function ghostThings(label: string, cells: Point[], r: number, ok: boolean, earth?: Earth): SceneThing[] {

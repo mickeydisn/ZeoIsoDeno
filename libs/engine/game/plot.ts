@@ -10,6 +10,8 @@ import type { Point } from "./types.ts";
 
 /** A wall between a plot and what cannot be moved holds this many levels at most. */
 export const MAX_WALL = 2;
+/** Tiles eased round a plot: further, a hut on a hillside would raise a whole pyramid of terraces. */
+export const EASE_REACH = 2;
 
 /** The levels allowed between the lowest and the highest tile of a footprint, by its long side. */
 export const allowedGap = (side: number): number => side <= 2 ? 2 : side <= 4 ? 3 : 4;
@@ -70,7 +72,7 @@ export function gradePlot(cells: Point[], land: GradeLand, opts: { r?: number } 
   });
   // eased from the whole plot: a plot that does not move may still stand above or below its surroundings
   const moved = cells.map((c) => ({ x: c.x, y: c.y, lo: level, hi: level }));
-  change.push(...shoulders(moved, new Set(own), land));
+  change.push(...shoulders(moved, new Set(own), land, EASE_REACH));
   const to = new Map(change.map((c) => [tileKey(c.x, c.y), c.to]));
   const after = (x: number, y: number) => own.has(tileKey(x, y)) ? level : to.get(tileKey(x, y)) ?? land.level(x, y);
   // the walls: a drop of two levels or more between graded ground and what stays
@@ -155,7 +157,7 @@ export function gradeTown(plan: Pick<TownPlan, "things" | "paving">, land: Grade
     moved.push({ x, y, lo: to, hi: to });
     if (to !== from) change.push({ x, y, from, to });
   }
-  change.push(...shoulders(moved, new Set([...flat.keys(), ...street.keys()]), land));
+  change.push(...shoulders(moved, new Set([...flat.keys(), ...street.keys()]), land, EASE_REACH));
   return { plots, dropped, change };
 }
 
