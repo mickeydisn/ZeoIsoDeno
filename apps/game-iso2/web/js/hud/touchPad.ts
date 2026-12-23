@@ -4,7 +4,7 @@ import { el } from "../menu/head/dom.ts";
 
 export function initTouchPad(press: (move: TypeKeysAction, down: boolean) => void): void {
   const pad = el("div", { id: "touchPad" });
-  const arrows: [TypeKeysAction, string, string][] = [["up", "▲", "Walk up"], ["left", "◀", "Walk left"], ["right", "▶", "Walk right"], ["down", "▼", "Walk down"]];
+  const arrows: [TypeKeysAction, string, string][] = [["up", "▲", "Vers le haut"], ["left", "◀", "Vers la gauche"], ["right", "▶", "Vers la droite"], ["down", "▼", "Vers le bas"]];
   for (const [move, text, title] of arrows) {
     const b = el("button", { class: `hud-btn pad-${move}`, title, "aria-label": title }, text);
     b.addEventListener("pointerdown", (e) => {

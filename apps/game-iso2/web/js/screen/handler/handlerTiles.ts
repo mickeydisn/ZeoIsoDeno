@@ -52,14 +52,14 @@ export const tileInfo: TScreenHandlerAction<EventTileInfo> = screenAction<
     }`;
 
     const buildingInfo = tile.buildingTile
-      ? `<div class="inspect-row"><span class="inspect-label">Building:</span> <span class="inspect-value">${
+      ? `<div class="inspect-row"><span class="inspect-label">Bâtiment :</span> <span class="inspect-value">${
         tile.buildingTile.isFaceConfiguredType || "configured"
       }</span></div>`
       : "";
 
     // Assets / items on the tile
     const itemsInfo = tile.items && tile.items.length > 0
-      ? `<div class="inspect-section">Assets:</div>` +
+      ? `<div class="inspect-section">Objets</div>` +
         tile.items.map((item) =>
           `<div class="inspect-row"><span class="inspect-label">• ${item.t}:</span> <span class="inspect-value">${item.key}</span></div>`
         ).join("")
@@ -67,7 +67,7 @@ export const tileInfo: TScreenHandlerAction<EventTileInfo> = screenAction<
 
     // Generated assets (from map generation)
     const genItemsInfo = tile.genItems && tile.genItems.length > 0
-      ? `<div class="inspect-section">Gen Assets:</div>` +
+      ? `<div class="inspect-section">Objets de la nature</div>` +
         tile.genItems.map((item) =>
           `<div class="inspect-row"><span class="inspect-label">• ${item.t}:</span> <span class="inspect-value">${item.key}</span></div>`
         ).join("")
@@ -75,7 +75,7 @@ export const tileInfo: TScreenHandlerAction<EventTileInfo> = screenAction<
 
     // Entities on the tile
     const entitiesInfo = tile.entities && tile.entities.length > 0
-      ? `<div class="inspect-section">Entities:</div>` +
+      ? `<div class="inspect-section">Habitants et bêtes</div>` +
         tile.entities.map((entity) =>
           `<div class="inspect-row"><span class="inspect-label">• ${entity.name}:</span> <span class="inspect-value">${entity.assetkey} (${entity.direction})</span></div>`
         ).join("")
@@ -83,35 +83,35 @@ export const tileInfo: TScreenHandlerAction<EventTileInfo> = screenAction<
 
     // ItemsBox on the tile
     const itemsBoxInfo = tile.itemsBox
-      ? `<div class="inspect-section">ItemsBox:</div>` +
-        `<div class="inspect-row"><span class="inspect-label">Title:</span> <span class="inspect-value">${tile.itemsBox.title}</span></div>` +
-        `<div class="inspect-row"><span class="inspect-label">Type:</span> <span class="inspect-value">${tile.itemsBox.type}</span></div>` +
+      ? `<div class="inspect-section">Panneau</div>` +
+        `<div class="inspect-row"><span class="inspect-label">Titre :</span> <span class="inspect-value">${tile.itemsBox.title}</span></div>` +
+        `<div class="inspect-row"><span class="inspect-label">Genre :</span> <span class="inspect-value">${tile.itemsBox.type}</span></div>` +
         (tile.itemsBox.content?.text
-          ? `<div class="inspect-row" style="flex-wrap:wrap;"><span class="inspect-label">Text:</span> <span class="inspect-value">${tile.itemsBox.content.text}</span></div>`
+          ? `<div class="inspect-row" style="flex-wrap:wrap;"><span class="inspect-label">Texte :</span> <span class="inspect-value">${tile.itemsBox.content.text}</span></div>`
           : "")
       : "";
 
     infoCell.innerHTML = `
       <div class="inspect-info">
-        <div class="inspect-row"><span class="inspect-label">Position:</span> <span class="inspect-value">(${tile.x}, ${tile.y})</span></div>
-        <div class="inspect-row"><span class="inspect-label">Level:</span> <span class="inspect-value">${tile.currentLvl}</span></div>
-        <div class="inspect-row"><span class="inspect-label">Block:</span> <span class="inspect-value">${
+        <div class="inspect-row"><span class="inspect-label">Case :</span> <span class="inspect-value">(${tile.x}, ${tile.y})</span></div>
+        <div class="inspect-row"><span class="inspect-label">Hauteur :</span> <span class="inspect-value">${tile.currentLvl}</span></div>
+        <div class="inspect-row"><span class="inspect-label">Bloquée :</span> <span class="inspect-value">${
       tile.isBlock ? "Yes" : "No"
     }</span></div>
-        <div class="inspect-row"><span class="inspect-label">Frise:</span> <span class="inspect-value">${
+        <div class="inspect-row"><span class="inspect-label">Figée :</span> <span class="inspect-value">${
       tile.isFrise ? "Yes" : "No"
     }</span></div>
         </div>
     <div class="inspect-info">
-        <div class="inspect-row"><span class="inspect-label">Biome:</span> <span class="inspect-value">${tile.biome}</span></div>
-        <div class="inspect-row"><span class="inspect-label">Color:</span> <span class="inspect-value" style="color:${colorHex}">${colorHex}</span></div>
-        <div class="inspect-row"><span class="inspect-label">Hydro:</span> <span class="inspect-value">${
+        <div class="inspect-row"><span class="inspect-label">Pays :</span> <span class="inspect-value">${tile.biome}</span></div>
+        <div class="inspect-row"><span class="inspect-label">Couleur :</span> <span class="inspect-value" style="color:${colorHex}">${colorHex}</span></div>
+        <div class="inspect-row"><span class="inspect-label">Eau :</span> <span class="inspect-value">${
       tile.fHydro.toFixed(2)
     }</span></div>
-        <div class="inspect-row"><span class="inspect-label">Temp:</span> <span class="inspect-value">${
+        <div class="inspect-row"><span class="inspect-label">Chaleur :</span> <span class="inspect-value">${
       tile.fTemp.toFixed(2)
     }</span></div>
-        <div class="inspect-row"><span class="inspect-label">Peak:</span> <span class="inspect-value">${tile.peakType} (${
+        <div class="inspect-row"><span class="inspect-label">Sommet :</span> <span class="inspect-value">${tile.peakType} (${
       tile.peakValue.toFixed(2)
     })</span></div>
 

@@ -16,14 +16,14 @@ export async function buildPotionPane(container: HTMLElement, { worker, onCraft 
   let admin = false;
   let swapWith: HTMLElement | null = null;
 
-  const adminBtn = el("button", { class: "dlg-btn", title: "Toggle admin mode (edit / delete / craft)", "aria-label": "Admin mode" }, "🔧 Admin");
-  const craftBtn = el("button", { class: "dlg-btn is-primary potion-craft", title: "Craft a new potion" }, "🧪 Craft New Potion");
+  const adminBtn = el("button", { class: "dlg-btn", title: "Changer, enlever ou préparer des potions", "aria-label": "Modifier les potions" }, "Modifier");
+  const craftBtn = el("button", { class: "dlg-btn is-primary potion-craft", title: "Préparer une nouvelle potion" }, "Nouvelle potion");
   const column = (title: string) => {
     const list = el("div", { class: "potion-list" });
     return { list, node: el("div", { class: "potion-column" }, el("div", { class: "dlg-label" }, title), list) };
   };
-  const quick = column("⚡ Quick Bar");
-  const back = column("📦 Backpack");
+  const quick = column("Barre rapide");
+  const back = column("Dans le sac");
 
   const onTap = (row: HTMLElement) => {
     if (!swapWith) {
@@ -58,15 +58,15 @@ export async function buildPotionPane(container: HTMLElement, { worker, onCraft 
     const all = screenState.inventory;
     swapWith = null;
     const inBar = all.filter((p) => p.remainingUses > 0).slice(0, BAR_SLOTS);
-    fill(quick.list, inBar, all.length ? "No potions in quick bar" : "No potions crafted yet.");
-    fill(back.list, all.filter((p) => !inBar.includes(p)), all.length ? "All potions are in the quick bar" : "");
+    fill(quick.list, inBar, all.length ? "Aucune potion dans la barre" : "Aucune potion pour l'instant.");
+    fill(back.list, all.filter((p) => !inBar.includes(p)), all.length ? "Toutes tes potions sont dans la barre" : "");
     craftBtn.style.display = admin ? "" : "none";
   };
 
   adminBtn.addEventListener("click", () => {
     admin = !admin;
     adminBtn.classList.toggle("is-primary", admin);
-    adminBtn.textContent = admin ? "🔧 Admin ON" : "🔧 Admin";
+    adminBtn.textContent = admin ? "Terminé" : "Modifier";
     draw();
   });
   craftBtn.addEventListener("click", () => onCraft());

@@ -16,7 +16,7 @@ import { initViewDialog, openViewDialog } from "../dialogs/viewDialog.ts";
 // ============================================================================
 
 function mountViewCard(container: HTMLElement): void {
-  const button = el("button", { class: "dlg-btn is-primary", title: "Choose which layers the map shows" }, "View layers");
+  const button = el("button", { class: "dlg-btn is-primary", title: "Choisir ce que la carte montre" }, "Choisir les calques");
   button.addEventListener("click", () => openViewDialog());
   container.appendChild(el("div", { class: "menu-card" }, button));
 }
@@ -30,13 +30,13 @@ export const viewMenuTab = (gameWorker: Worker): MenuTab => {
 
   return {
     id: "view",
-    icon: "👁️",
-    label: "View",
+    icon: { svg: "view" },
+    label: "Vue",
     sub: [
       {
         id: "configure",
-        icon: "⚙️",
-        label: "Layers",
+        icon: { svg: "layers" },
+        label: "Calques",
         params: [{ id: "view_card", type: "div", mount: mountViewCard }],
       },
     ],

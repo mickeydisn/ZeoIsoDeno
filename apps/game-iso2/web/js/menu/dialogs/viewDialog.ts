@@ -34,7 +34,7 @@ export function initViewDialog(gw: Worker): void {
 export function openViewDialog(): void {
   const dialog = dialogs;
 
-  const { body } = dialog.setPanel("👁️ View Layers");
+  const { body } = dialog.setPanel("Ce que la carte montre");
   const listEl = document.createElement("div");
   listEl.style.cssText = "display:flex;flex-direction:column;gap:8px;";
   body.appendChild(listEl);
@@ -48,28 +48,28 @@ export function openViewDialog(): void {
   }> = [
     {
       id: "view-frise",
-      label: "Show Frise (🧱)",
+      label: "Cases figées",
       get: () => showIsFrise,
       set: (v) => { showIsFrise = v; },
       key: "showIsFrise",
     },
     {
       id: "view-block",
-      label: "Show Block (🚧)",
+      label: "Cases bloquées",
       get: () => showIsBlock,
       set: (v) => { showIsBlock = v; },
       key: "showIsBlock",
     },
     {
       id: "view-tilebox",
-      label: "Show Tile Box (🔲)",
+      label: "Cadre des cases",
       get: () => showTileBox,
       set: (v) => { showTileBox = v; },
       key: "showTileBox",
     },
     {
       id: "view-building",
-      label: "Show Building (🏠)",
+      label: "Bâtiments",
       get: () => showIsBuilding,
       set: (v) => { showIsBuilding = v; },
       key: "showIsBuilding",

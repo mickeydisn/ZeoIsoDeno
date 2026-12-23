@@ -1,12 +1,14 @@
 /** What the head menu is made of: its tabs, tools and settings, and the callbacks of the page. */
 
+import type { IconName } from "../../ui/icons.ts";
+
 export type DisplayState = "visible" | "disabled" | "hidden";
 
 /**
  * Icon of a tab / sub-tool.
- * Emoji placeholder today ("🎨"), real art later ({ src: "img/icons/color.png" }).
+ * `svg`: a drawing of the interface's own set (ui/icons.ts), the usual case; a picture file; or a word.
  */
-export type MenuIcon = string | { src: string; alt?: string };
+export type MenuIcon = { svg: IconName } | string | { src: string; alt?: string };
 
 export interface ParamConfig {
   id: string;
@@ -27,6 +29,8 @@ export interface SubTool {
   icon: MenuIcon;
   /** Tooltip and accessible name. */
   label?: string;
+  /** The word under the icon, when the name is too long for it. */
+  short?: string;
   /** The engine tool this button activates (the page posts it, see control/toolController.ts). */
   toolId?: string;
   display?: DisplayState;

@@ -4,13 +4,13 @@ import { el } from "../menu/head/dom.ts";
 export function showError(message: string): void {
   let screen = document.getElementById("errorScreen");
   if (!screen) {
-    const reload = el("button", { class: "dlg-btn is-primary", title: "Load the game again" }, "Reload");
+    const reload = el("button", { class: "dlg-btn is-primary", title: "Charger le jeu à nouveau" }, "Recharger");
     reload.addEventListener("click", () => location.reload());
-    const close = el("button", { class: "dlg-btn", title: "Close and keep playing" }, "Continue");
-    screen = el("div", { id: "errorScreen", class: "hud-screen", role: "alertdialog", "aria-label": "Error" },
+    const close = el("button", { class: "dlg-btn", title: "Fermer et continuer" }, "Continuer");
+    screen = el("div", { id: "errorScreen", class: "hud-screen", role: "alertdialog", "aria-label": "Erreur" },
       el("div", { class: "hud-card" },
-        el("h2", {}, "Something went wrong"),
-        el("p", {}, "Your map is saved as you play. You can reload the page."),
+        el("h2", {}, "Un problème est arrivé"),
+        el("p", {}, "Ta carte est gardée pendant que tu joues. Tu peux recharger la page."),
         el("pre", { class: "error-message" }),
         el("div", { class: "hud-row" }, reload, close),
       ),
@@ -28,5 +28,5 @@ export function installErrorScreen(worker: Worker): void {
     if (e.message && !e.message.includes("ResizeObserver")) showError(e.message);
   });
   globalThis.addEventListener("unhandledrejection", (e) => showError(String(e.reason?.message ?? e.reason)));
-  worker.addEventListener("error", (e) => showError((e as ErrorEvent).message || "The game could not start."));
+  worker.addEventListener("error", (e) => showError((e as ErrorEvent).message || "Le jeu n'a pas pu démarrer."));
 }

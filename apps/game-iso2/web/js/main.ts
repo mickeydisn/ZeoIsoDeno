@@ -118,7 +118,7 @@ document.addEventListener("visibilitychange", () => {
 // ?map=<name>: play another map config of iso-config/generator-map (e.g. default-max); absent: default.
 const mapParam = new URLSearchParams(location.search).get("map");
 const map = mapParam && /^[A-Za-z0-9_-]{1,64}$/.test(mapParam) ? { map: mapParam } : {};
-const startTimer = setTimeout(() => showError("The game is taking too long to start. Is the server running?"), 60_000);
+const startTimer = setTimeout(() => showError("Le jeu est long à démarrer. Le serveur est-il lancé ?"), 60_000);
 await handler.sendMessageWithResponse({ action: "initWorker", ...map });
 clearTimeout(startTimer);
 // no answer to wait for: the worker reads the messages in order

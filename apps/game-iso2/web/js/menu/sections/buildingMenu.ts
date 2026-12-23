@@ -41,13 +41,13 @@ let gameWorker: Worker;
 function mountPlaceCard(container: HTMLElement): void {
   container.innerHTML = `
     <div class="hm-chip hm-chip-static">
-      <span class="hm-chip-label">Selected:</span>
+      <span class="hm-chip-label">Choisi :</span>
       <span class="hm-chip-name" id="building-place-name"></span>
     </div>
   `;
   // textContent: building names come from config files, not trusted HTML
   container.querySelector("#building-place-name")!.textContent =
-    getSelectedBuildingName() || "None";
+    getSelectedBuildingName() || "aucun";
 }
 
 // Asset / JSON need a building: with none selected, open the picker instead
@@ -75,8 +75,8 @@ export const buildingMenuTab = (
   const sub = [
     {
       id: "place",
-      icon: "🏠",
-      label: "Build here",
+      icon: { svg: "build" },
+      label: "Bâtir ici",
       toolId: "place_building",
       callback_select: () => {
         const currentId = getSelectedBuildingId();
@@ -88,33 +88,36 @@ export const buildingMenuTab = (
       },
       params: [
         { id: "place_card", type: "div" as const, mount: mountPlaceCard },
-        { id: "growSize", label: "Size", type: "range", min: 5, max: 300, step: 5, default: getGrowSizeValue() },
+        { id: "growSize", label: "Taille", type: "range", min: 5, max: 300, step: 5, default: getGrowSizeValue() },
       ],
     },
     {
       id: "select_config",
-      icon: "📋",
-      label: "Choose a building",
+      icon: { svg: "order" },
+      short: "Choisir",
+      label: "Choisir un bâtiment",
       callback_select: () => openBuildingDialog(),
     },
     {
       id: "asset_preview",
-      icon: "🎨",
-      label: "Building tiles",
+      icon: { svg: "tiles" },
+      short: "Pièces",
+      label: "Les pièces du bâtiment",
       callback_select: withSelectedBuilding(openAssetDialog),
     },
     {
       id: "json_config",
-      icon: "📄",
-      label: "Building JSON",
+      icon: { svg: "doc" },
+      short: "Fiche",
+      label: "La fiche complète (JSON)",
       callback_select: withSelectedBuilding(openJsonDialog),
     },
   ];
 
   return {
     id: "building",
-    icon: "🏡",
-    label: "Buildings",
+    icon: { svg: "town" },
+    label: "Bâtiments",
     sub,
   } as MenuTab;
 };

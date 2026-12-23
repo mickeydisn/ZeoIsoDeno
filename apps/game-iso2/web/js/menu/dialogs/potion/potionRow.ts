@@ -37,13 +37,13 @@ export function buildPotionRow(potion: Potion, index: number, admin: boolean, { 
 
   if (admin) {
     row.appendChild(el("div", { class: "potion-row-admin" },
-      smallButton("+100", "Add 100 uses", "is-add", () => {
+      smallButton("+100", "Ajouter 100 doses", "is-add", () => {
         potion.remainingUses += 100;
         sendSavePotion(potion, worker);
         badge.textContent = usesText(potion.remainingUses);
       }),
-      smallButton("✏️", "Edit potion", "is-edit", () => onEdit(potion)),
-      smallButton("🗑️", "Delete potion", "is-delete", () => {
+      smallButton("Changer", "Changer la potion", "is-edit", () => onEdit(potion)),
+      smallButton("Enlever", "Enlever la potion", "is-delete", () => {
         sendDeletePotion(potion.id, worker);
         row.remove();
       }),

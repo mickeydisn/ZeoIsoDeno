@@ -40,25 +40,27 @@ export const potionMenuTab = (worker: Worker): MenuTab => {
 
   return {
     id: "potion",
-    icon: "🧪",
+    icon: { svg: "potion" },
     label: "Potions",
     sub: [
       {
         id: "craft_potion",
-        icon: "🔬",
-        label: "Craft a potion",
-        params: [{ id: "craft_card", type: "div", mount: card("Craft a potion", "Open the potion workshop", () => openCraftDialog(gameWorker)) }],
+        icon: { svg: "know" },
+        short: "Préparer",
+        label: "Préparer une potion",
+        params: [{ id: "craft_card", type: "div", mount: card("Préparer une potion", "Ouvrir l'atelier des potions", () => openCraftDialog(gameWorker)) }],
       },
       {
         id: "potion_list",
-        icon: "📜",
-        label: "Inventory",
-        params: [{ id: "inventory_card", type: "div", mount: card("Open inventory", "Open potions and items", () => openInventoryDialog(gameWorker)) }],
+        icon: { svg: "bag" },
+        label: "Sac",
+        params: [{ id: "inventory_card", type: "div", mount: card("Ouvrir le sac", "Voir les potions et les objets", () => openInventoryDialog(gameWorker)) }],
       },
       {
         id: "use_potion",
-        icon: "🧪",
-        label: "Use a potion",
+        icon: { svg: "potion" },
+        short: "Utiliser",
+        label: "Utiliser une potion",
         params: [{ id: "use_card", type: "div", mount: mountUsePotionCard }],
       },
     ],

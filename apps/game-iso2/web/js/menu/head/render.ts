@@ -22,14 +22,14 @@ export function render(
   onInput: (tab: MenuTab, scope: string, param: ParamConfig, value: number | string) => void,
 ): Views {
   const icons = el("div", { id: "HeadMenuIcons" });
-  icons.append(arrow("left", { id: "HeadMenuSelectLeft", class: "hm-label nav left" }, "Previous menu"));
+  icons.append(arrow("left", { id: "HeadMenuSelectLeft", class: "hm-label nav left" }, "Onglet précédent"));
   for (const tab of tabs) {
     const name = tabName(tab);
-    const lbl = el("label", { class: "hm-label menu-icone", "data-tab-id": tab.id, title: name, "aria-label": name, role: "button" }, renderIcon(tab.icon));
+    const lbl = el("label", { class: "hm-label menu-icone", "data-tab-id": tab.id, title: name, "aria-label": name, role: "button" }, renderIcon(tab.icon), el("small", {}, name));
     applyDisplay(lbl, displayOf(state, tab.id));
     icons.append(lbl);
   }
-  icons.append(arrow("right", { id: "HeadMenuSelectRight", class: "hm-label nav right" }, "Next menu"));
+  icons.append(arrow("right", { id: "HeadMenuSelectRight", class: "hm-label nav right" }, "Onglet suivant"));
 
   const panel = el("div", { id: "HeadMenuPanel" });
   const views: Views = { root: el("div", { id: "HeadMenuRoot" }, icons, panel), icons, panel, sections: new Map(), paramAreas: [], mounts: [] };
@@ -42,16 +42,16 @@ export function render(
     if (tab.sub?.length) {
       const list = el("div", { class: "hm-sub-icons" });
       for (const sub of tab.sub) {
-        const name = sub.label ?? sub.id;
-        const lbl = el("span", { class: "hm-label menu-icone", "data-sub-id": sub.id, "data-tab-id": tab.id, title: name, "aria-label": name, role: "button" }, renderIcon(sub.icon));
+        const name = sub.label ?? sub.id, short = sub.short ?? name;
+        const lbl = el("span", { class: "hm-label menu-icone", "data-sub-id": sub.id, "data-tab-id": tab.id, title: name, "aria-label": name, role: "button" }, renderIcon(sub.icon), el("small", {}, short));
         applyDisplay(lbl, displayOf(state, tab.id, sub.id));
         list.append(lbl);
       }
       section.classList.add("has-sub");
       section.append(el("div", { class: "hm-sub-strip" },
-        arrow("left", { class: "hm-label nav", "data-sub-nav": "left", "data-tab-id": tab.id }, "Previous tool"),
+        arrow("left", { class: "hm-label nav", "data-sub-nav": "left", "data-tab-id": tab.id }, "Outil précédent"),
         list,
-        arrow("right", { class: "hm-label nav", "data-sub-nav": "right", "data-tab-id": tab.id }, "Next tool"),
+        arrow("right", { class: "hm-label nav", "data-sub-nav": "right", "data-tab-id": tab.id }, "Outil suivant"),
       ));
     }
 

@@ -21,11 +21,11 @@ export async function openBuildingDialog(): Promise<void> {
   const dialog = dialogs;
   const configs = await fetchBuildingConfigList();
 
-  const { body } = dialog.setPanel("🏡 Select Building");
+  const { body } = dialog.setPanel("Choisir un bâtiment");
 
   if (configs.length === 0) {
     body.innerHTML =
-      `<div class="dlg-empty">No building configurations available.</div>`;
+      `<div class="dlg-empty">Aucun bâtiment.</div>`;
     dialog.open();
     return;
   }

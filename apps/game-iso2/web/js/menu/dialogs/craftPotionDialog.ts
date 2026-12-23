@@ -22,24 +22,24 @@ export async function openCraftDialog(gameWorker: Worker, editPotion?: Potion): 
   let editIndex: number | null = null;
   const values: Record<string, unknown> = {};
 
-  const { body, foot } = dialogs.setPanel(editPotion ? "✏️ Edit Potion" : "🧪 Craft Potion");
+  const { body, foot } = dialogs.setPanel(editPotion ? "Changer la potion" : "Préparer une potion");
 
-  const icon = el("input", { class: "dlg-input potion-icon-input", type: "text", maxlength: "2", title: "Potion icon", placeholder: "🧪" });
+  const icon = el("input", { class: "dlg-input potion-icon-input", type: "text", maxlength: "2", title: "Image de la potion", placeholder: "🧪" });
   icon.value = editPotion?.icon ?? "🧪";
-  const name = el("input", { class: "dlg-input potion-name-input", type: "text", title: "Potion name", placeholder: "My Potion" });
+  const name = el("input", { class: "dlg-input potion-name-input", type: "text", title: "Nom de la potion", placeholder: "Ma potion" });
   name.value = editPotion?.name ?? "";
   const list = el("div", { class: "potion-actions" });
-  const select = el("select", { class: "dlg-input", title: "Action to add" }, el("option", { value: "" }, "-- Select action --"));
+  const select = el("select", { class: "dlg-input", title: "Effet à ajouter" }, el("option", { value: "" }, "Choisir un effet"));
   for (const action of craftable) select.appendChild(el("option", { value: action.key }, labelOf(action.key)));
   const form = el("div", {});
-  const addBtn = el("button", { class: "dlg-btn", title: "Add the action to the potion" }, "+ Add Action");
-  const saveBtn = el("button", { class: "dlg-btn is-primary", title: "Save the potion" }, editPotion ? "💾 Update Potion" : "💾 Save Potion");
+  const addBtn = el("button", { class: "dlg-btn", title: "Ajouter cet effet à la potion" }, "Ajouter l'effet");
+  const saveBtn = el("button", { class: "dlg-btn is-primary", title: "Garder la potion" }, "Garder");
 
   body.append(
-    el("div", { class: "potion-line" }, el("span", { class: "dlg-label" }, "Icon"), icon, el("span", { class: "dlg-label" }, "Name"), name),
-    el("strong", {}, "Action Sequence:"),
+    el("div", { class: "potion-line" }, el("span", { class: "dlg-label" }, "Image"), icon, el("span", { class: "dlg-label" }, "Nom"), name),
+    el("strong", {}, "Les effets, dans l'ordre"),
     list,
-    el("div", { class: "potion-line" }, el("span", { class: "dlg-label" }, "Action"), select),
+    el("div", { class: "potion-line" }, el("span", { class: "dlg-label" }, "Effet"), select),
     form,
     addBtn,
   );
@@ -50,7 +50,7 @@ export async function openCraftDialog(gameWorker: Worker, editPotion?: Potion): 
     selected = "";
     select.value = "";
     form.innerHTML = "";
-    addBtn.textContent = "+ Add Action";
+    addBtn.textContent = "Ajouter l'effet";
     addBtn.disabled = true;
   };
   const showForm = (key: string, existing?: Record<string, unknown>) => {
@@ -58,7 +58,7 @@ export async function openCraftDialog(gameWorker: Worker, editPotion?: Potion): 
     if (!action?.meta) return;
     for (const k in values) delete values[k];
     for (const f of action.meta.fields) values[f.key] = existing?.[f.key] ?? f.default;
-    form.replaceChildren(el("strong", {}, "Config:"), ...action.meta.fields.map((f) => renderField(f, values)));
+    form.replaceChildren(el("strong", {}, "Réglages"), ...action.meta.fields.map((f) => renderField(f, values)));
     selected = key;
     addBtn.disabled = false;
   };
@@ -66,7 +66,7 @@ export async function openCraftDialog(gameWorker: Worker, editPotion?: Potion): 
     renderActionList(list, pending, labelOf, (index) => {
       editIndex = index;
       select.value = pending[index].func;
-      addBtn.textContent = "✏️ Update Action";
+      addBtn.textContent = "Changer l'effet";
       showForm(pending[index].func, pending[index].config);
     }, () => saveBtn.disabled = pending.length === 0);
     saveBtn.disabled = pending.length === 0;
@@ -76,7 +76,7 @@ export async function openCraftDialog(gameWorker: Worker, editPotion?: Potion): 
     const key = select.value;
     if (!key) return resetForm();
     editIndex = null;
-    addBtn.textContent = "+ Add Action";
+    addBtn.textContent = "Ajouter l'effet";
     showForm(key);
   });
 

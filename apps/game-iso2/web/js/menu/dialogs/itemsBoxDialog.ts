@@ -33,15 +33,15 @@ export function initItemsBoxDialog(gw: Worker): void {
 
 export function openItemsBoxViewDialog(box: ItemsBox): void {
   const dialog = dialogs;
-  const { body, foot } = dialog.setPanel(box.title || "Untitled");
+  const { body, foot } = dialog.setPanel(box.title || "Sans titre");
 
   body.innerHTML = `
     <div class="dlg-field">
-      <label class="dlg-label">Type</label>
+      <label class="dlg-label">Genre</label>
       <div class="dlg-box">${esc(box.type)}</div>
     </div>
     <div class="dlg-field">
-      <label class="dlg-label">Content</label>
+      <label class="dlg-label">Texte</label>
       <div class="dlg-box" style="min-height:80px;">${
     box.content?.text
       ? esc(box.content.text)
@@ -53,13 +53,13 @@ export function openItemsBoxViewDialog(box: ItemsBox): void {
   if (box.content?.items?.length) {
     body.insertAdjacentHTML("beforeend", `
       <div class="dlg-field">
-        <label class="dlg-label">Items</label>
+        <label class="dlg-label">Objets</label>
         <div class="dlg-box">${esc(formatStacks(box.content.items))}</div>
       </div>`);
     const takeBtn = document.createElement("button");
     takeBtn.className = "dlg-btn is-primary";
-    takeBtn.textContent = "🎒 Take";
-    takeBtn.title = "Put the items in your bag";
+    takeBtn.textContent = "Prendre";
+    takeBtn.title = "Mettre les objets dans ton sac";
     takeBtn.addEventListener("click", () => {
       gameWorker.postMessage(msgToWorker.takeItemsBox({ boxId: box.id }));
       dialog.close();
@@ -68,9 +68,9 @@ export function openItemsBoxViewDialog(box: ItemsBox): void {
   }
 
   const editBtn = document.createElement("button");
-  editBtn.title = "Edit this box";
+  editBtn.title = "Changer ce panneau";
   editBtn.className = "dlg-btn is-primary";
-  editBtn.textContent = "✏️ Edit";
+  editBtn.textContent = "Changer";
   editBtn.addEventListener("click", () => openItemsBoxDialog(box));
   foot.appendChild(editBtn);
 
@@ -84,24 +84,24 @@ export function openItemsBoxViewDialog(box: ItemsBox): void {
 export function openItemsBoxDialog(existing?: ItemsBox | null): void {
   const dialog = dialogs;
   const { body, foot } = dialog.setPanel(
-    `📦 ${existing ? "Edit" : "New"} ItemsBox`,
+    existing ? "Changer le panneau" : "Nouveau panneau",
   );
 
   body.innerHTML = `
     <div class="dlg-field">
-      <label class="dlg-label" for="itemsbox-title">Title (multi-line ok)</label>
+      <label class="dlg-label" for="itemsbox-title">Titre (plusieurs lignes possibles)</label>
       <textarea id="itemsbox-title" class="dlg-input" rows="3">${
     esc(existing?.title ?? "")
   }</textarea>
     </div>
     <div class="dlg-field">
-      <label class="dlg-label" for="itemsbox-text">Text Content</label>
+      <label class="dlg-label" for="itemsbox-text">Texte</label>
       <textarea id="itemsbox-text" class="dlg-input" rows="6">${
     esc(existing?.content?.text ?? "")
   }</textarea>
     </div>
     <div class="dlg-field">
-      <label class="dlg-label" for="itemsbox-items">Items to take (one per line: wood x 5)</label>
+      <label class="dlg-label" for="itemsbox-items">Objets à prendre (un par ligne : wood x 5)</label>
       <textarea id="itemsbox-items" class="dlg-input" rows="3">${
     esc(formatStacks(existing?.content?.items))
   }</textarea>
@@ -113,10 +113,10 @@ export function openItemsBoxDialog(existing?: ItemsBox | null): void {
 
   const saveBtn = document.createElement("button");
   saveBtn.className = "dlg-btn is-primary";
-  saveBtn.textContent = "Save";
-  saveBtn.title = "Save the box";
+  saveBtn.textContent = "Garder";
+  saveBtn.title = "Garder le panneau";
   saveBtn.addEventListener("click", () => {
-    const title = titleInput.value.trim() || "Untitled";
+    const title = titleInput.value.trim() || "Sans titre";
     const text = textInput.value;
     const items = parseStacks((body.querySelector("#itemsbox-items") as HTMLTextAreaElement).value);
 

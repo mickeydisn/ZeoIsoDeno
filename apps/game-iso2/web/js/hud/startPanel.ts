@@ -12,14 +12,14 @@ export function showStartPanel(choose: (mode: Mode) => void): void {
     });
     return b;
   };
-  const panel = el("div", { id: "startPanel", class: "hud-screen", role: "dialog", "aria-label": "Start" },
+  const panel = el("div", { id: "startPanel", class: "hud-screen", role: "dialog", "aria-label": "Départ" },
     el("div", { class: "hud-card" },
       el("h1", {}, "ZeoIso"),
-      el("p", {}, "Creative mode: paint a world, build, make potions, without costs."),
-      el("p", {}, "Move with the arrows or Z Q S D. Tap a citizen or a building to know more."),
+      el("p", {}, "Les outils de création : peins un monde et bâtis, sans rien payer."),
+      el("p", {}, "Avance avec les flèches ou Z Q S D. Touche un habitant ou un bâtiment pour en savoir plus."),
       el("div", { class: "hud-row" },
-        option("play", "▶️ Play", "Walk around the world"),
-        option("create", "🛠️ Create", "Edit the world with the menus"),
+        option("play", "Se promener", "Marcher dans le monde"),
+        option("create", "Créer", "Changer le monde avec les outils"),
       ),
     ),
   );

@@ -11,7 +11,7 @@ export function renderActionList(
 ): void {
   container.innerHTML = "";
   if (!actions.length) {
-    container.appendChild(el("div", { class: "dlg-empty" }, "No actions added yet."));
+    container.appendChild(el("div", { class: "dlg-empty" }, "Aucun effet pour l'instant."));
     return;
   }
   const redraw = () => {
@@ -31,12 +31,12 @@ export function renderActionList(
       return b;
     };
     container.appendChild(el("div", { class: "potion-action" },
-      button("↑", "Move up", "", () => move(i, i - 1), i === 0),
-      button("↓", "Move down", "", () => move(i, i + 1), i === actions.length - 1),
+      button("↑", "Monter", "", () => move(i, i - 1), i === 0),
+      button("↓", "Descendre", "", () => move(i, i + 1), i === actions.length - 1),
       el("span", { class: "potion-action-name" }, labelOf(entry.func)),
       el("span", { class: "potion-action-config" }, config ? `(${config})` : ""),
-      button("✏️", "Edit action config", "is-edit", () => onEdit(i)),
-      button("🗑️", "Remove", "is-delete", () => {
+      button("Régler", "Régler cet effet", "is-edit", () => onEdit(i)),
+      button("Enlever", "Enlever cet effet", "is-delete", () => {
         actions.splice(i, 1);
         redraw();
       }),

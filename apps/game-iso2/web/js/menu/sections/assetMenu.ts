@@ -45,10 +45,10 @@ let itemsBoxCardEl: HTMLElement | null = null;
 
 function mountAssetListCard(container: HTMLElement): void {
   container.innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:8px;padding:8px;color:#fff;font-family:monospace;">
-      <strong style="font-size:1rem;">Select Asset</strong>
-      <label id="assetImageListSelect" style="padding:6px 10px;background:#333;border-radius:4px;cursor:pointer;font-size:0.9rem;">
-        ${assetImageSelectedID || "Click to select..."}
+    <div class="menu-card">
+      <strong>Objet à poser</strong>
+      <label id="assetImageListSelect" class="dlg-btn" role="button">
+        ${assetImageSelectedID || "Choisir..."}
       </label>
     </div>
   `;
@@ -74,9 +74,9 @@ function mountAssetListCard(container: HTMLElement): void {
 
 function mountAssetPreviewCard(container: HTMLElement): void {
   container.innerHTML = `
-    <div id="selectedAssetPreview" style="display:flex;flex-direction:column;gap:4px;padding:8px;color:#fff;font-family:monospace;">
-      <strong style="font-size:1rem;">Preview</strong>
-      <div class="asset-empty" style="opacity:0.5;font-size:0.8rem;">Select an asset from the list</div>
+    <div id="selectedAssetPreview" class="menu-card">
+      <strong>Aperçu</strong>
+      <div class="asset-empty">Choisis un objet dans la liste</div>
     </div>
   `;
   assetImagePreviewEl = container.querySelector("#selectedAssetPreview");
@@ -116,20 +116,20 @@ function renderItemsBoxCard(): void {
   };
 
   itemsBoxCardEl.replaceChildren(el("div", { class: "menu-card" },
-    el("strong", {}, `📦 ${itemsBoxSelected?.title || "No box selected"}`),
-    el("span", { class: "dlg-label" }, picking ? "🎯 Pick" : "📍 Place"),
-    button("➕ New", "Write a new box", () => openItemsBoxDialog()),
-    button("✏️ Edit", "Edit the selected box", () => {
+    el("strong", {}, itemsBoxSelected?.title || "Aucun panneau choisi"),
+    el("span", { class: "dlg-label" }, picking ? "Un clic en choisit un" : "Un clic le pose"),
+    button("Nouveau", "Écrire un nouveau panneau", () => openItemsBoxDialog()),
+    button("Changer", "Changer le panneau choisi", () => {
       if (itemsBoxSelected) openItemsBoxDialog(itemsBoxSelected);
     }),
-    button("🗑️ Clear", "Remove the box of the last tile", () => gameWorker.postMessage(msgToWorker.clearItemsBoxAtTile({ x: undefined, y: undefined }))),
-    button(picking ? "➡️ Switch to Place" : "🎯 Switch to Pick", "Change what a tap on the map does", () => {
+    button("Enlever", "Enlever le panneau de la dernière case", () => gameWorker.postMessage(msgToWorker.clearItemsBoxAtTile({ x: undefined, y: undefined }))),
+    button(picking ? "Poser" : "Choisir sur la carte", "Ce que fait un clic sur la carte", () => {
       itemsBoxSelectingFromMap = !itemsBoxSelectingFromMap;
       gameWorker.postMessage(msgToWorker.setSelectingTile({ value: itemsBoxSelectingFromMap }));
       if (!itemsBoxSelectingFromMap) gameWorker.postMessage(msgToWorker.setActiveTool({ toolId: "place_itemsbox" }));
       renderItemsBoxCard();
     }, "is-primary"),
-    button("🎒", "Open the inventory", () => openInventoryDialog(gameWorker, "items")),
+    button("Sac", "Ouvrir le sac", () => openInventoryDialog(gameWorker, "items")),
   ));
 }
 
@@ -164,7 +164,7 @@ export function handleAssetGroups(
   if (assetImageListEl) {
     const label = assetImageListEl.querySelector("#assetImageListSelect");
     if (label) {
-      label.textContent = assetImageSelectedID || "Click to select...";
+      label.textContent = assetImageSelectedID || "Choisir...";
     }
   }
 }
@@ -178,14 +178,14 @@ export function handleAssetPreview(blobUrl: string): void {
   }
 
   assetImagePreviewEl.innerHTML =
-    `<img src="${blobUrl}" class="asset-preview-img" alt="Asset Preview">`;
+    `<img src="${blobUrl}" class="asset-preview-img" alt="Aperçu">`;
 }
 
 export function renderAssetImageList(): void {
   if (assetImageListEl) {
     const label = assetImageListEl.querySelector("#assetImageListSelect");
     if (label) {
-      label.textContent = assetImageSelectedID || "Click to select...";
+      label.textContent = assetImageSelectedID || "Choisir...";
     }
   }
 }
@@ -225,21 +225,23 @@ export const assetMenuTab = (gw: Worker): MenuTab => {
 
   return {
     id: "Struct",
-    icon: "🧩",
-    label: "Objects",
+    icon: { svg: "crate" },
+    label: "Objets",
     sub: [
       {
         id: "clean_asset",
-        icon: "🧹",
-        label: "Remove objects",
+        icon: { svg: "erase" },
+        short: "Enlever",
+        label: "Enlever des objets",
         toolId: "clear_items",
         usesBrushSize: true,
-        params: [{ id: "brushSize", label: "Brush size", type: "range", min: 1, max: 9, step: 2, default: 3 }],
+        params: [{ id: "brushSize", label: "Taille du pinceau", type: "range", min: 1, max: 9, step: 2, default: 3 }],
       },
       {
         id: "add_asset",
-        icon: "+",
-        label: "Place an object",
+        icon: { svg: "plus" },
+        short: "Poser",
+        label: "Poser un objet",
         toolId: "place_asset",
         params: [
           { id: "assetsList2", type: "div", mount: mountAssetListCard },
@@ -248,8 +250,9 @@ export const assetMenuTab = (gw: Worker): MenuTab => {
       },
       {
         id: "itemsBox",
-        icon: "📦",
-        label: "Text boxes",
+        icon: { svg: "order" },
+        short: "Panneaux",
+        label: "Panneaux avec un texte",
         toolId: "place_itemsbox",
         params: [{ id: "itemsBoxCard", type: "div", mount: mountItemsBoxCard }],
       },

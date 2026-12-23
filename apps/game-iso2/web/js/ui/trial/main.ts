@@ -29,6 +29,11 @@ import { TutorialView } from "../../../../../../libs/web/gameUi/tutorialView.ts"
 import { initTooltips } from "../../hud/tooltip.ts";
 import { fetchJson } from "../../../../../../libs/web/http.ts";
 import { initHeadMenu } from "../../menu/headMenu.ts";
+import { assetMenuTab } from "../../menu/sections/assetMenu.ts";
+import { buildingMenuTab } from "../../menu/sections/buildingMenu.ts";
+import { inspectMenuTab } from "../../menu/sections/inspectMenu.ts";
+import { potionMenuTab } from "../../menu/sections/potionMenu.ts";
+import type { ScreenMessageHandler } from "../../screen/index.ts";
 import { colorMenuTab } from "../../menu/sections/colorMenu.ts";
 import { flyMenuTab } from "../../menu/sections/flyMenu.ts";
 import { terrainMenuTab } from "../../menu/sections/terrainMenu.ts";
@@ -107,7 +112,7 @@ class TrialGame {
     };
     // the real creative menu, on a worker that hears nothing
     const deaf = { postMessage() {}, addEventListener() {}, removeEventListener() {} } as unknown as Worker;
-    this.create = new CreateMode(document.getElementById("game")!, { hud: this.hud, tools: () => initHeadMenu({ tabs: [flyMenuTab(deaf), terrainMenuTab(), colorMenuTab(), viewMenuTab(deaf)], defaultIndex: 1 }), changed: () => this.take(null) });
+    this.create = new CreateMode(document.getElementById("game")!, { hud: this.hud, tools: () => initHeadMenu({ tabs: [flyMenuTab(deaf), inspectMenuTab(), terrainMenuTab(), colorMenuTab(), assetMenuTab(deaf), buildingMenuTab(deaf, {} as ScreenMessageHandler), potionMenuTab(deaf), viewMenuTab(deaf)], defaultIndex: 2 }), changed: () => this.take(null) });
     this.hud.show(true);
     this.listen();
   }

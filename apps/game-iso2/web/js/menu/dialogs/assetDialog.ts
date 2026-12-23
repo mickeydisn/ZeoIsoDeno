@@ -189,7 +189,7 @@ export function openAssetDialog(
   onSelect: (imageName: string) => void,
 ): void {
   const dialogMgr = dialogs;
-  const { body } = dialogMgr.setPanel("🖼️ Select Asset", { fill: true });
+  const { body } = dialogMgr.setPanel("Choisir un objet", { fill: true });
   body.innerHTML = `
     <div id="dialog-tool-asset">
       <div id="dialog-tool-asset-group-list"></div>

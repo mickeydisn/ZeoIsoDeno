@@ -17,7 +17,7 @@ import { fetchFullConfig } from "./fetch.ts";
 export async function openAssetDialog(configId: string): Promise<void> {
   const dialog = dialogs;
 
-  const { body: container } = dialog.setPanel("🎨 Assets in Configuration");
+  const { body: container } = dialog.setPanel("Les pièces du bâtiment");
 
   const assetGrid = document.createElement("div");
   assetGrid.style.cssText =
@@ -44,7 +44,7 @@ function renderAssetPreviewGrid(
   configJson: string,
 ): void {
   container.innerHTML =
-    "<div style='opacity:0.6;font-size:0.8rem;'>Loading asset previews...</div>";
+    "<div style='opacity:0.6;font-size:0.8rem;'>Les images arrivent...</div>";
 
   try {
     const parsed = JSON.parse(configJson);
@@ -64,7 +64,7 @@ function renderAssetPreviewGrid(
 
     if (assetKeys.size === 0) {
       container.innerHTML =
-        "<div style='opacity:0.5;font-size:0.8rem;'>No specific assets referenced.</div>";
+        "<div style='opacity:0.5;font-size:0.8rem;'>Ce bâtiment n'a pas de pièce à lui.</div>";
       return;
     }
 
@@ -88,7 +88,7 @@ function renderAssetPreviewGrid(
     container.appendChild(grid);
   } catch {
     container.innerHTML =
-      "<div style='opacity:0.5;font-size:0.8rem;'>Could not parse config for asset preview.</div>";
+      "<div style='opacity:0.5;font-size:0.8rem;'>La fiche de ce bâtiment est illisible.</div>";
   }
 }
 
