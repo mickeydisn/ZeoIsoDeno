@@ -16,6 +16,8 @@ export interface SceneToWorker {
     canvas: OffscreenCanvas;
     /** Map config when the world is not a saved one (iso-config/generator-map/<map>); absent: "default". */
     map?: string;
+    /** The cartoon ground (sheet `life_ground`, whole levels); absent: the plain colours of the map. */
+    cartoon?: boolean;
     /** Sheet groups (Asset Manager) the game may draw; absent: all. A sheet is loaded when it is first drawn. */
     groups?: string[];
   };

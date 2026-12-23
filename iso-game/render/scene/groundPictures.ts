@@ -5,13 +5,17 @@
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import type { SceneGround } from "@iso-game/protocol/scene.ts";
+import { paintCartoonTile } from "./cartoonGround.ts";
 import { paintPiece, paintTile, paintTileFast } from "./groundPaint.ts";
 import { LAND_SIDE, type SceneLand, tileKey } from "./land.ts";
 import type { SceneScreen } from "./screen.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
-/** Pictures at this scale or smaller hold the land's plants and stones too: thousands of them, too small to walk behind. */
-export const FAR_SCALE = 0.25;
+/**
+ * Pictures at this scale or smaller hold the land's plants and stones too, thousands of them: only those just in front of
+ * a sprite are drawn again (spritePass.ts).
+ */
+export const FAR_SCALE = 0.5;
 /** Draws a sheet picture with the front corner of its tile at (px, py); false while its sheet is not loaded. */
 export type PaintLabel = (ctx: Ctx, label: string, px: number, py: number) => boolean;
 
@@ -49,7 +53,7 @@ export class GroundPictures {
   baked = 0;
   bytes = 0;
 
-  constructor(private land: SceneLand, private paintLabel: PaintLabel) {}
+  constructor(private land: SceneLand, private paintLabel: PaintLabel, private cartoon = false) {}
 
   // ---------- what lies on the ground ----------
 
@@ -127,7 +131,7 @@ export class GroundPictures {
   /** Paints one tile again over what is already drawn: a hill in front of a sprite. `ctx` is in device px. */
   paintOver(ctx: Ctx, screen: SceneScreen, x: number, y: number): void {
     const z = this.land.level(x, y), px = screen.x(x, y), py = screen.y(x, y, z);
-    if (!this.pieces.has(tileKey(x, y))) {
+    if (!this.cartoon && !this.pieces.has(tileKey(x, y))) {
       return paintTileFast(ctx, px, py, screen.zoom, this.land.color(x, y), z - this.land.level(x, y - 1), z - this.land.level(x - 1, y));
     }
     ctx.save();
@@ -170,7 +174,8 @@ export class GroundPictures {
   private paint(p: Picture, x0: number, y0: number, only: Set<number> | null): void {
     const ctx = p.canvas.getContext("2d")!;
     ctx.setTransform(p.scale, 0, 0, p.scale, p.ox * p.scale, p.oy * p.scale);
-    ctx.lineWidth = 0.6 / p.scale;
+    // wide enough to cover the edge shared with the next picture, half transparent in both
+    ctx.lineWidth = 1.6 / p.scale;
     p.incomplete = false;
     const clips: number[][] = [];
     if (only) {
@@ -191,7 +196,7 @@ export class GroundPictures {
         const j = sum - i, z = this.land.level(x0 + i, y0 + j);
         const px = (i - j) * SX, py = -sum * SY - z * LEVEL_PX;
         if (only && !clips.some(([x, y, w, h]) => px + SX > x && px - SX < x + w && py - 70 < y + h && py + 400 > y)) continue;
-        if (!this.tile(ctx, x0 + i, y0 + j, z, px, py)) p.incomplete = true;
+        if (!this.tile(ctx, x0 + i, y0 + j, z, px, py, p.scale > 0.25)) p.incomplete = true;
       }
     }
     if (only) ctx.restore();
@@ -204,9 +209,10 @@ export class GroundPictures {
   }
 
   /** The tile and its pieces; false when a piece's sheet is not there yet. */
-  private tile(ctx: Ctx, x: number, y: number, z: number, px: number, py: number): boolean {
-    paintTile(ctx, px, py, this.land.color(x, y), z - this.land.level(x, y - 1), z - this.land.level(x - 1, y));
+  private tile(ctx: Ctx, x: number, y: number, z: number, px: number, py: number, detail = true): boolean {
     let whole = true;
+    if (this.cartoon) whole = paintCartoonTile(ctx, this.land, this.paintLabel, x, y, z, px, py, detail);
+    else paintTile(ctx, px, py, this.land.color(x, y), z - this.land.level(x, y - 1), z - this.land.level(x - 1, y));
     for (const g of this.pieces.get(tileKey(x, y)) ?? []) {
       if (g.label && this.paintLabel(ctx, `${g.label}_${g.dir ?? "NE"}`, px, py)) continue;
       if (g.label) whole = false;

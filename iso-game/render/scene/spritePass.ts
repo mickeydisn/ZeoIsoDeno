@@ -24,6 +24,8 @@ const HILL_PX = 6, HILL = 0.3;
 const HILL_REACH = 7;
 /** Under this size (device px per px at zoom 1) hills are not painted again: nothing would be seen. */
 const HILL_ZOOM = 0.4;
+/** How many tiles in front of a sprite a plant may still cover it. */
+const PLANT_REACH = 3;
 /** Alpha of a building with the player behind it, and how fast it comes (per second). */
 const FADED = 0.4, FADE_SPEED = 5;
 
@@ -56,6 +58,8 @@ export class SpritePass {
   private rise = HILL;
   private tints = new Tints();
   readonly atlas = new Atlas();
+  /** Far away: the tiles whose plants are drawn again, being in front of a sprite. */
+  private before = new Set<number>();
   /** Something moves by itself: the next frame is not the same. */
   moving = false;
   drawn = 0;
@@ -71,6 +75,7 @@ export class SpritePass {
     this.count = 0;
     this.moving = false;
     this.hillsNow.clear();
+    this.before.clear();
     this.atlas.begin(screen.zoom / SHEET_SCALE, now);
     const rise = Math.max(HILL, Math.ceil(HILL_PX / (LEVEL_PX * screen.zoom) * 4) / 4);
     if (rise !== this.rise) this.rise = rise, this.hills.clear();
@@ -79,6 +84,7 @@ export class SpritePass {
     const spot = who && { ...placeAt(who, now) };
     for (const t of list.sprites.values()) this.sprite(screen, t, spot, list.mood.night, now, dt);
     for (const m of list.marks.values()) if (m.shape === "ghost") this.ghost(screen, m);
+    for (const key of this.before) this.thingsOf(screen, Math.floor(key / 0x100000) - 0x80000, key % 0x100000 - 0x80000);
     this.paint(ctx, screen);
   }
 
@@ -91,6 +97,18 @@ export class SpritePass {
         if (!screen.sees(cx * LAND_SIDE, cy * LAND_SIDE, LAND_SIDE, LAND_SIDE, 40, 40)) continue;
         for (const t of this.land.square(cx, cy)?.things ?? []) this.landThing(screen, t);
       }
+    }
+  }
+
+  private thingsOf(screen: SceneScreen, x: number, y: number): void {
+    const things = this.land.square(Math.floor(x / LAND_SIDE), Math.floor(y / LAND_SIDE))?.things ?? [];
+    for (const t of things) if (Math.round(t.x) === x && Math.round(t.y) === y) this.landThing(screen, t);
+  }
+
+  /** Marks the tiles in front of a footprint whose plants may cover it. */
+  private plantsBefore(x: number, y: number, w: number, h: number): void {
+    for (let i = -PLANT_REACH; i < w; i++) {
+      for (let j = -PLANT_REACH; j < h; j++) if (i < 0 || j < 0) this.before.add(tileKey(x + i, y + j));
     }
   }
 
@@ -120,6 +138,7 @@ export class SpritePass {
     const sx = screen.x(x, y), sy = screen.y(x, y, z);
     const alpha = (s.alpha ?? 1) * this.fade(t, cell, x, y, z, player, dt);
     if (this.picture(screen, cell, sx, sy, s.w, s.h, x + y, alpha, true)) {
+      if (this.ground.far) this.plantsBefore(Math.round(x), Math.round(y), s.w, s.h);
       for (let i = 0; i < s.w; i++) this.hillsBefore(screen, Math.round(x) + i, Math.round(y), z);
       for (let j = 1; j < s.h; j++) this.hillsBefore(screen, Math.round(x), Math.round(y) + j, z);
     }
@@ -128,8 +147,9 @@ export class SpritePass {
       if (shown < 0.02) continue;
       const over = this.sheets.cell(part.label, part.dir ?? s.dir, part.frame ?? 0);
       if (!over) continue;
-      const depth = stripDepth(x, y, stripAt(s.w, s.h, part.dx / SX)) - 0.02;
-      this.picture(screen, over, sx + part.dx * screen.zoom, sy + part.dy * screen.zoom, s.w, s.h, depth, shown, false);
+      // a part of the whole building (its stock, its lit windows) is cut in strips like it
+      const whole = !part.dx && !part.dy, depth = (whole ? x + y : stripDepth(x, y, stripAt(s.w, s.h, part.dx / SX))) - 0.02;
+      this.picture(screen, over, sx + part.dx * screen.zoom, sy + part.dy * screen.zoom, s.w, s.h, depth, shown, whole);
     }
   }
 
@@ -191,7 +211,7 @@ export class SpritePass {
 
   private job(cell: Cell, a: number, b: number, left: number, right: number, top: number, bottom: number, depth: number, alpha: number): void {
     const j = this.next(depth, 1), slot = this.atlas.slot(cell), k = slot ? this.atlas.level : 1;
-    j.image = slot ? this.atlas.canvas : cell.image;
+    j.image = slot ? slot.canvas : cell.image;
     j.sx = slot ? slot.x + (a - cell.box.x0) * k : cell.sx + a;
     j.sy = slot ? slot.y : cell.sy + cell.box.y0;
     j.sw = (b - a) * k;

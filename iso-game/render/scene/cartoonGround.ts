@@ -1,0 +1,83 @@
+/**
+ * The land in the cartoon look: the tiles of the sheet `life_ground` (@iso-engine/asset/isoLife/ground.ts), soft joins
+ * between two lands and along the water, plain sides. The levels are whole steps, so a slope reads as wide terraces.
+ */
+import { LANDS, type Rgb, TONES } from "@iso-engine/asset/isoLife/ground.ts";
+import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
+import { LEVEL_PX } from "@iso-engine/iso/view.ts";
+import type { PaintLabel } from "./groundPictures.ts";
+import type { SceneLand } from "./land.ts";
+import { WATER } from "./landKinds.ts";
+
+type Ctx = OffscreenCanvasRenderingContext2D;
+
+const css = ([r, g, b]: Rgb, light: number): string => `rgb(${r * light | 0},${g * light | 0},${b * light | 0})`;
+/** Colours of a kind: its top; its sides for a step of one level (a soft edge); its sides for a cliff. */
+const COLORS = [...LANDS.map((l) => TONES[l][0]), TONES.water[0]].map((c) => ({
+  top: css(c, 1),
+  step: [css(c, 0.93), css(c, 0.87)],
+  cliff: [css(c, 0.84), css(c, 0.72)],
+}));
+
+/** The neighbours of a tile: the side or corner of it where they lie. The sides first. */
+const AROUND: [string, number, number][] = [
+  ["NE", 1, 0], ["NW", 0, 1], ["SW", -1, 0], ["SE", 0, -1], ["N", 1, 1], ["W", -1, 1], ["S", -1, -1], ["E", 1, -1],
+];
+/** The two sides next to each corner, in AROUND. */
+const BESIDE: Record<number, [number, number]> = { 4: [0, 1], 5: [1, 2], 6: [2, 3], 7: [3, 0] };
+const TURNS = ["NE", "NW", "SW", "SE"];
+/** Above this difference of level two lands do not join. */
+const JOIN_STEP = 1;
+
+/** The same number for a tile each time, 0 .. 15: which of the pictures it takes. */
+const pick = (x: number, y: number): number => ((x * 73856093 ^ y * 19349663) >>> 7) & 15;
+
+function side(ctx: Ctx, color: string, px: number, py: number, way: 1 | -1, down: number): void {
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  ctx.lineTo(px + way * SX, py - SY);
+  ctx.lineTo(px + way * SX, py - SY + down);
+  ctx.lineTo(px, py + down);
+  ctx.closePath();
+  ctx.fillStyle = ctx.strokeStyle = color;
+  ctx.fill();
+  ctx.stroke();
+}
+
+/**
+ * The tile whose front corner is at (px, py), px at zoom 1. `detail` false: only its colours (far away). False when the
+ * sheet is not there yet: the colours were painted instead.
+ */
+export function paintCartoonTile(ctx: Ctx, land: SceneLand, paintLabel: PaintLabel, x: number, y: number, z: number, px: number, py: number, detail: boolean): boolean {
+  const kind = land.kind(x, y), colors = COLORS[kind], se = z - land.level(x, y - 1), sw = z - land.level(x - 1, y);
+  if (se > 0) side(ctx, (se > 1 ? colors.cliff : colors.step)[0], px, py, 1, se * LEVEL_PX);
+  if (sw > 0) side(ctx, (sw > 1 ? colors.cliff : colors.step)[1], px, py, -1, sw * LEVEL_PX);
+  const own = land.painted(x, y);
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  ctx.lineTo(px + SX, py - SY);
+  ctx.lineTo(px, py - 2 * SY);
+  ctx.lineTo(px - SX, py - SY);
+  ctx.closePath();
+  ctx.fillStyle = ctx.strokeStyle = own ?? colors.top;
+  ctx.fill();
+  ctx.stroke();
+  if (!detail || own) return true;
+
+  const n = pick(x, y);
+  let whole = true;
+  if (kind === WATER) whole = paintLabel(ctx, `ground_water_${n & 3}_${TURNS[n >> 2]}`, px, py);
+  // one tile in three has its tufts or stones: more would be noise
+  else if (n % 3 === 0) whole = paintLabel(ctx, `ground_${LANDS[kind]}_${n % 5 % 3}_${TURNS[n >> 2]}`, px, py);
+
+  const near = AROUND.map(([, dx, dy]) => Math.abs(land.level(x + dx, y + dy) - z) <= JOIN_STEP ? land.kind(x + dx, y + dy) : kind);
+  const join = (name: string, isOver: (other: number) => boolean) => {
+    for (let i = 0; i < 8; i++) {
+      if (!isOver(near[i]) || BESIDE[i]?.some((s) => isOver(near[s]))) continue;
+      whole = paintLabel(ctx, `ground_${name}_edge_${AROUND[i][0]}`, px, py) && whole;
+    }
+  };
+  if (kind === WATER) join("shore", (other) => other !== WATER);
+  else for (let k = kind + 1; k < LANDS.length; k++) join(LANDS[k], (other) => other === k);
+  return whole;
+}

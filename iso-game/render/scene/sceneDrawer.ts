@@ -38,7 +38,7 @@ export class SceneDrawer {
   private spent: Record<Layer, number> = { ground: 0, sprites: 0, items: 0, marks: 0, night: 0 };
   private pictures = 0;
 
-  constructor(private canvas: OffscreenCanvas, askLand: (cx: number, cy: number) => void, private sheets: SceneSheets) {
+  constructor(private canvas: OffscreenCanvas, askLand: (cx: number, cy: number) => void, private sheets: SceneSheets, cartoon = false) {
     this.ctx = canvas.getContext("2d", { alpha: false })! as OffscreenCanvasRenderingContext2D;
     this.land = new SceneLand({
       ask: askLand,
@@ -48,7 +48,8 @@ export class SceneDrawer {
         this.dirty = true;
       },
     });
-    this.ground = new GroundPictures(this.land, (ctx, label, px, py) => this.paintLabel(ctx, label, px, py));
+    this.land.terraced = cartoon;
+    this.ground = new GroundPictures(this.land, (ctx, label, px, py) => this.paintLabel(ctx, label, px, py), cartoon);
     this.sprites = new SpritePass(this.land, this.ground, sheets);
     this.items = new ItemPass(this.land, sheets);
     this.marks = new Marks(this.land, sheets);

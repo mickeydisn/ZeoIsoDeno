@@ -45,7 +45,7 @@ class SceneWorker {
       outline: (label, dir, outline) => send("outline", { label, dir, outline }),
     });
     sheets.learn(m.groups ? configs.filter((g) => m.groups!.includes(g.group)) : configs);
-    this.drawer = new SceneDrawer(m.canvas, land, sheets);
+    this.drawer = new SceneDrawer(m.canvas, land, sheets, m.cartoon ?? false);
     for (const e of this.early) this.play(e, this.drawer);
     this.early = [];
     send("ready", { world: world || "default" });

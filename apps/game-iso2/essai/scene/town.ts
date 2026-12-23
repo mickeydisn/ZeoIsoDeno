@@ -5,7 +5,7 @@ import { HOUSE_SIZES } from "./testSheets.ts";
 /** One block: a crossroad of streets every BLOCK tiles, a belt in the middle of each street. */
 const BLOCK = 8;
 /** About the level of the land there. */
-export const LEVEL = 136;
+export const LEVEL = 150;
 const DIRS: SceneDir[] = ["NE", "NW", "SW", "SE"];
 
 export interface Walker {

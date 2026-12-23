@@ -6,6 +6,7 @@ import { SceneClient } from "@iso-game/protocol/sceneClient.ts";
 import type { SceneChange, SceneSprite } from "@iso-game/protocol/scene.ts";
 import type { SceneStats } from "@iso-game/protocol/sceneMessages.ts";
 import { isoPointer } from "../../../../libs/web/isoPointer.ts";
+import { realVillage } from "./village.ts";
 import { LEVEL, moveGoods, town, walkers, walkOn } from "./town.ts";
 
 const q = new URLSearchParams(location.search), canvas = document.querySelector("canvas")!, info = document.querySelector("#info")!;
@@ -17,6 +18,7 @@ const stats: SceneStats[] = [], missing: string[] = [], failures: string[] = [];
 const scene = new SceneClient({
   worker: new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
   canvas,
+  start: { cartoon: q.get("cartoon") !== "0" },
   levelAt: (x, y) => levels.get(`${x},${y}`) ?? LEVEL,
   on: {
     stats: (s) => {
@@ -46,7 +48,10 @@ function raise(x: number, y: number, level: number) {
 const player: SceneSprite = { kind: "sprite", id: "player", label: "bld_man_red", x: 0, y: 0, w: 1, h: 1, dir: "NE" };
 scene.player = "player";
 const LEG = 1000;
-if (q.get("case") === "depth") {
+if (q.get("case") === "real") {
+  flat(-9, 9);
+  scene.change({ put: [player, ...realVillage()] });
+} else if (q.get("case") === "depth") {
   flat(-14, 14);
   scene.change({ put: [player] });
 } else if (q.has("town")) {
