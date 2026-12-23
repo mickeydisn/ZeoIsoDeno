@@ -33,7 +33,7 @@ export const townPeople = (t: Town) => t.people ?? SETTLERS;
 export const townHomes = (t: Town) => t.homes ?? FIRST_HOMES;
 export const townRank = (t: Town) => TOWN_RANKS.reduce((r, [, n], i) => (townPeople(t) >= n ? i : r), 0);
 /** From a village on, the speciality is made: so many a minute. */
-export const specialityRate = (t: Town) => Math.max(0, townRank(t) - 1) * 4;
+export const specialityRate = (t: Town) => Math.max(0, townRank(t) - 1) * (t.choice === "craft" ? 6 : 4);
 
 const has = (t: Town, item: string) => amount(t.larder ?? [], item) + amount(t.stock, item);
 
@@ -66,7 +66,7 @@ export function stepTownLife(c: Ctx, t: Town, cap: number) {
     if (n > 0) pile(t.stock, spec.item, n);
   }
   if (s.time < (t.next ?? 0)) return;
-  t.next = s.time + NEWCOMER_SECONDS;
+  t.next = s.time + NEWCOMER_SECONDS * (t.choice === "trade" ? 0.75 : 1);
   const people = townPeople(t), homes = townHomes(t);
   if (people >= homes * PER_HOME) {
     if (homes >= MOST_HOMES || has(t, "plank") < HOME_PLANKS) return;

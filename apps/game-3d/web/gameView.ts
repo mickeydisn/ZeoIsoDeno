@@ -56,6 +56,8 @@ import type { PlanetDef } from "@iso-engine/game/worldTypes.ts";
 import { heroPortrait } from "./heroBody.ts";
 import { HelpCard } from "../../../libs/web/gameUi/help/helpCards.ts";
 import { Windows, type WindowHost } from "../../../libs/web/gameUi/dock/windows.ts";
+import { GRADE_NAMES } from "@iso-engine/game/skills.ts";
+import { showChoice } from "../../../libs/web/gameUi/choiceCard.ts";
 import { hasExtras } from "../../../libs/web/gameUi/build/buildingExtras.ts";
 import { plansWindow } from "../../../libs/web/gameUi/build/plansWindow.ts";
 import { mapWindow } from "../../../libs/web/gameUi/map/mapWindow.ts";
@@ -787,6 +789,7 @@ export class GameView {
     this.syncTaken();
     this.syncWorks(0, true);
     this.hud?.render(s);
+    if (this.rules) showChoice(s, this.rules, (a) => void this.act(a));
   }
 
   /** The lands of the games (main.ts gives them). */
@@ -960,6 +963,17 @@ export class GameView {
           break;
         case "feteAsked":
           rankBanner("La ville veut une fête", "Ouvre café, kiosque, théâtre");
+          sound.play("bell");
+          break;
+        case "chosen":
+          sound.play("bell");
+          break;
+        case "graded": {
+          const who = this.session.state.citizens.find((z) => z.id === e.id);
+          if (who) hud.message(`${who.name} est ${GRADE_NAMES[e.grade]} ! ${"★".repeat(e.grade + 1)}`, "good");
+          break;
+        }
+        case "leveled":
           sound.play("bell");
           break;
         case "villageGift":

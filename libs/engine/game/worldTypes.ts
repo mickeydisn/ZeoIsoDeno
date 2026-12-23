@@ -166,6 +166,7 @@ export interface Town {
   made?: number;
   /** When the last group from the camp left for it (settlers.ts). */
   sentAt?: number;
+  choice?: Choice;
 }
 
 export interface Link {
@@ -203,6 +204,8 @@ export interface Snapshot {
   builds: [string, number, number][];
 }
 
+export type Choice = "trade" | "craft";
+
 export interface NeighbourState {
   trust: number;
   trades: number;
@@ -211,6 +214,8 @@ export interface NeighbourState {
   people?: number;
   sentAt?: number;
   gift?: number;
+  /** The speciality the player chose once it became a village (settlers.ts). */
+  choice?: Choice;
 }
 
 export interface WorldState {
@@ -240,6 +245,8 @@ export type WorldAction =
   | { type: "trade"; id: string }
   /** A group without work leaves for the neighbour village `id` (settlers.ts). */
   | { type: "sendPeople"; id: string }
+  /** Trade or craft, chosen once for a village or a town that rose. */
+  | { type: "choose"; id: string; choice: Choice }
   | { type: "foundTown"; x: number; y: number; biome: string; name: string }
   /** `a`, `b`: town ids, 0 is the camp. `item` goes from a to b, `back` from b to a. */
   | { type: "link"; a: number; b: number; kind: string; item: string; back?: string }
@@ -254,6 +261,7 @@ export type WorldEvent =
   | { type: "traded"; id: string; trust: number }
   | { type: "newcomers"; id: string }
   | { type: "peopleSent"; id: string; n: number }
+  | { type: "chosen"; id: string; choice: Choice }
   /** The shops of the street (street.ts): an evening at the theatre, and the feast the town asks. */
   | { type: "show"; n: number }
   | { type: "feteAsked"; build: string }

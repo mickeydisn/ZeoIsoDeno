@@ -228,7 +228,7 @@ export class TownView {
   update(s: GameState, rules: Rules, now = performance.now() / 1000, me?: { x: number; y: number }): void {
     let recover = false;
     for (const t of s.towns ?? []) {
-      const key = `${t.biome}:${t.x},${t.y}:${t.homes ?? ""}:${townRank(t)}:${s.age}`;
+      const key = `${t.biome}:${t.x},${t.y}:${t.homes ?? ""}:${townRank(t)}:${t.choice ?? ""}:${s.age}`;
       let d = this.towns.get(t.id);
       if (!d || d.key !== key) d = this.lay(s, rules, t, key, now), recover = true;
       if (d.done !== d.ready.filter((r) => r <= now).length && (d.done >= 0 || now - (d.tried ?? -9) > 2)) this.build(s, rules, d, now);

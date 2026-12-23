@@ -9,27 +9,27 @@ import * as THREE from "three";
 export const TALLER = [1.18, 1.38];
 /** The roof colours: terracotta tiles, then blue slate. */
 const ROOF = ["#c4552f", "#47658a"].map((c) => new THREE.Color(c));
-const STONE = "#b9b3a6", WOOD = "#a9733f", IRON = "#44464a", BRICK = "#a4503a";
+const STONE = "#8d877b", WOOD = "#a9733f", IRON = "#44464a", BRICK = "#a4503a";
 
 /** A box added round the building: size, place of its middle, colour. */
 type Block = [number, number, number, number, number, number, string];
 
 /** The stone base, the crates and, at level 3, the chimney: `w` x `h` cells centred on the building, ground at y = 0. */
 export function levelBlocks(level: number, w: number, h: number): Block[] {
-  const x = w / 2 - 0.04, z = h / 2 - 0.04, tall = level > 2 ? 0.24 : 0.16;
+  const x = w / 2 - 0.04, z = h / 2 - 0.04, tall = level > 2 ? 0.16 : 0.1;
   // a low wall on the back and the sides, two pieces at the front (the door stays free)
   const out: Block[] = [[2 * x, tall, 0.1, 0, tall / 2, -z, STONE]];
   for (const side of [-1, 1]) {
-    out.push([0.1, tall, 2 * z, side * x, tall / 2, 0, STONE]);
+    out.push([0.09, tall, 2 * z, side * x, tall / 2, 0, STONE]);
     out.push([0.55 * x, tall, 0.1, side * 0.72 * x, tall / 2, z, STONE]);
-    out.push([0.2, tall * 2.4, 0.2, side * x, tall * 1.2, z, STONE]);
+    out.push([0.18, tall * 2.2, 0.18, side * x, tall * 1.1, z, STONE]);
   }
   out.push([0.26, 0.26, 0.26, x - 0.16, tall + 0.13, z - 0.16, WOOD]);
   out.push([0.22, 0.34, 0.22, -x + 0.16, tall + 0.17, z - 0.16, WOOD]);
   if (level > 2) {
     out.push([0.2, 0.2, 0.2, x - 0.16, tall + 0.36, z - 0.16, WOOD]);
-    out.push([0.26, 1.9, 0.26, x - 0.22, 0.95, -z + 0.22, BRICK]);
-    out.push([0.36, 0.1, 0.36, x - 0.22, 1.95, -z + 0.22, IRON]);
+    out.push([0.22, 1.4, 0.22, x - 0.2, 0.7, -z + 0.2, BRICK]);
+    out.push([0.3, 0.08, 0.3, x - 0.2, 1.44, -z + 0.2, IRON]);
   }
   return out;
 }

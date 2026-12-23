@@ -6,7 +6,7 @@ import { launch, stepEnding } from "./ending.ts";
 import { fogOn, homeOf, stepFog } from "./fog.ts";
 import { cargoFlight, stepPlanet, travel } from "./planets.ts";
 import { trade } from "./neighbours.ts";
-import { sendPeople, stepVillages } from "./settlers.ts";
+import { choose, sendPeople, stepVillages } from "./settlers.ts";
 import { findPart } from "./parts.ts";
 import { foundTown, makeLink, stepTowns, unlink } from "./towns.ts";
 import type { Action, Why } from "./types.ts";
@@ -20,6 +20,8 @@ export function worldAction(c: Ctx, a: Action): Why | null | undefined {
       return trade(c, a.id);
     case "sendPeople":
       return sendPeople(c, a.id);
+    case "choose":
+      return choose(c, a.id, a.choice);
     case "foundTown":
       return foundTown(c, a);
     case "link":

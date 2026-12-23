@@ -581,6 +581,8 @@ export interface Trip {
 }
 
 export interface Citizen {
+  /** Seconds worked in each trade (a build id): its grade (skills.ts). */
+  xp?: Record<string, number>;
   id: number;
   name: string;
   /** The id of its hut. */
@@ -881,6 +883,7 @@ export type GameEvent =
   | { type: "assigned"; citizen: number; post: number }
   | { type: "upgraded"; id: number; build: string }
   | { type: "leveled"; id: number; level: number }
+  | { type: "graded"; id: number; grade: number; build: string }
   | { type: "reconverted"; id: number; build: string }
   /** The grass wore into a dirt path. */
   | { type: "trail"; x: number; y: number }

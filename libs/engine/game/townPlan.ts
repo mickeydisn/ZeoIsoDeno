@@ -157,6 +157,20 @@ export function townPlan(t: Town, size: SizeOf, wet: (x: number, y: number) => b
       prop("fence", x - 1, 1, 9, 5);
     }
   }
+  // the place of the speciality the player chose: a market or a craftsmen's yard, south of the street
+  if (t.choice) {
+    pave(-5, 9, 5, 14, look === "town" ? "stone" : "flagstone");
+    if (t.choice === "trade") {
+      add("relay", -4, 10);
+      add("relay", 2, 10);
+      prop("stall", -1, 10, 2, 1);
+      prop("stall", -1, 12, 2, 1);
+    } else {
+      add("carpenter", -4, 10);
+      add("woodpile", 2, 10);
+      prop("logs", -1, 12, 3, 2);
+    }
+  }
   return { look, things, props, paving, fire: { x: t.x + fire.x, y: t.y + fire.y }, yard: { x: t.x + x + 1, y: t.y }, port: findPort(t, shore) };
 }
 

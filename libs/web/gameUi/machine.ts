@@ -4,6 +4,7 @@
  * comes out as pictures, one button for the most useful thing. Pace, crew and settings are behind "Plus" (the crew stays in sight: the tutorial points at it). It is the
  * right side of the bag (bagWindow.ts). It shows and asks; the rules decide.
  */
+import { GRADE_NAMES, gradeOf } from "@iso-engine/game/skills.ts";
 import { CAFE_WORK, shopClosed, SHOW_BREAD } from "@iso-engine/game/street.ts";
 import { h } from "../dom.ts";
 import { crewFactor, priorityOf, wantedOf } from "@iso-engine/game/conf.ts";
@@ -92,12 +93,12 @@ export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed, fix
   }
   const places = placesOf(def);
   const said = h("p", { class: "bx-line short keep-said" }, missing && people.length ? whyNobody(s, rules) : "");
-  const slots = Array.from({ length: places }, (_, k) => h("i", { class: k < people.length ? "here" : k < wanted ? "asked" : "" }));
+  const slots = Array.from({ length: places }, (_, k) => h("i", { class: k < people.length ? "here" : k < wanted ? "asked" : "", title: people[k] ? GRADE_NAMES[gradeOf(people[k], p.build)] : "" }, people[k] ? "★".repeat(gradeOf(people[k], p.build) + 1) : ""));
   out.push(h("div", { class: "crew" }, h("h3", {}, say("ui_crew")), h("div", { class: "slots" }, ...slots),
     h("button", { type: "button", dataset: { crew: String(wanted - 1) }, disabled: wanted <= 0, title: say("ui_crew_less") }, "−"), h("b", {}, `${wanted} / ${places}`),
     h("button", { type: "button", dataset: { crew: String(wanted + 1) }, disabled: wanted >= places, title: say("ui_crew_more") }, "+")));
   const lines = [
-    ...people.map((z) => row(z.name, z.why ? say(z.why.code, z.why.vars) : z.carry?.n ? say("ui_carries", { n: z.carry.n, item: nameOf(rules, z.carry.id) }) : say(z.phase === "toPost" ? "ui_on_way" : "ui_at_work"))),
+    ...people.map((z) => row(`${z.name} ${"★".repeat(gradeOf(z, p.build) + 1)} ${GRADE_NAMES[gradeOf(z, p.build)]}`, z.why ? say(z.why.code, z.why.vars) : z.carry?.n ? say("ui_carries", { n: z.carry.n, item: nameOf(rules, z.carry.id) }) : say(z.phase === "toPost" ? "ui_on_way" : "ui_at_work"))),
     ...(people.length < wanted ? [row(say(s.citizens.length ? "ui_waiting" : "ui_nobody"), "")] : []),
   ];
   // one line for each place of the building, empty ones included
