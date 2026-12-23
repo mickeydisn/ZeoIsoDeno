@@ -14,7 +14,7 @@ One by one: start `serveur.ts "<repository>" <port>`, then
 |---|---|
 | Checks | `jouer`, `gestes`, `machines`, `collisions`, `menus`, `capsule`, `tuto`, `son` (offline, no server), `commandes` (part of `menus`), `ecrans` (the player's screens), `construire` (partly out of date) |
 | Picture boards | `sheet` (contact sheet of any buildings, no server needed: `sheet.ts <port> <out.png> <id[@fill],...|all>`), `planche` (one building), `chemin`, `cycle` (day and seasons), `portee`, `monde` (weather, lights, vehicles, fog, sky, launch) |
-| Speed | `fps`, `mesure`, `conso`, `fluidite`, `foule` (1000 citizens), `memoire` (fixed scenes and crowds) |
+| Speed | `chargement` (start of a new game: times, freezes, slow shaders), `shader` (compile time of the slow shaders alone, `lourd.sh feuille`), `fps`, `mesure`, `conso`, `fluidite`, `foule` (1000 citizens), `memoire` (fixed scenes and crowds) |
 | Shared | `lib.ts`, `serveur.ts`, `atelier.html` (page that shows the boards) |
 
 `serveur.ts` adds `globalThis.__w3d` and `globalThis.__jeu` to the page so a
