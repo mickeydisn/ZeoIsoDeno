@@ -72,6 +72,7 @@ try {
   await at(9, 10.2, "jour-bas", 0);
   await at(2, 6, "jour-gauche", 0);
   await at(14, 10.5, "gare", 0);
+  await at(2, 9, "fourgon-voiture", 0);
   await at(6.5, 12.5, "butoir", 0);
   await run(`const s = structuredClone(j.session.state); s.rail.trains = w.__trains.slice(1); j.session.state = s;`);
   await at(15, 4, "jour-courbe", -200);

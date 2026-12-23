@@ -77,7 +77,7 @@ export function station(): Primitive[] {
   out.push(box("wTar", 0.3, 1.1, 0.3, 1.09, -0.45, 0.08), box("wTimberHi", 0.36, 1.14, 0.035, 1.07, -0.45, 0.38), box("wPit", 0.02, 0.3, 0.24, 1.21, -0.6, 0.46), box("wLamp", 0.012, 0.24, 0.18, 1.198, -0.6, 0.49), box("wIron", 0.014, 0.014, 0.2, 1.19, -0.6, 0.48),
     box("wPlateB", 0.02, 0.34, 0.2, 1.2, -0.14, 0.48), box("wEnd", 0.014, 0.26, 0.13, 1.19, -0.14, 0.515));
   // (courses runs along x: it is drawn there, then turned a quarter round the shed's middle)
-  const roof = courses(0, 1.34, -0.46, 1.12, 0.46, 0.83, 4, ["wShingle", "wShingleB", "wShingleHi"], 4, 7);
+  const roof = courses(0, 1.34, -0.46, 1.12, 0.46, 0.83, 4, ["wRed", "wRustB", "wBrick"], 4, 7);
   out.push(...roof.map((p) => turnedRoof(p, 0.96, -0.45)));
   out.push(...streaks(1.02, 1.22, -0.99, 0.7, 2, 0.3, 9, "wSoot"));
   // the water crane at the far end: a riveted tank on legs, its swinging spout over the track

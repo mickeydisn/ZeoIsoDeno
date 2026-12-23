@@ -140,7 +140,7 @@ export function tenderBody(): Primitive[] {
   }
   out.push(box("wSage", 0.72, 0.04, 0.36, 0, -0.66, 0.41), box("wSage", 0.72, 0.04, 0.16, 0, 0.66, 0.41), box("wIron", 0.64, 0.035, 0.42, 0, -0.34, 0.41));
   // the coal, heaped and spilling toward the cab
-  out.push(box("wSoot", 0.64, 0.98, 0.2, 0, 0.16, 0.41), ...heap(["coal", "coal", "coalHi"], 0, 0.14, 0.27, 0.46, 18, 0.12, 0.3, rnd, 18, 0.28, 0).map((p) => ({ ...p, pos: [p.pos![0], p.pos![1], p.pos![2] + 0.56] as Vec3 })));
+  out.push(box("wSoot", 0.64, 0.98, 0.2, 0, 0.16, 0.41), ...heap(["wSoot", "wPit", "wSoot", "wIron"], 0, 0.14, 0.27, 0.46, 18, 0.12, 0.3, rnd, 18, 0.28, 0).map((p) => ({ ...p, pos: [p.pos![0], p.pos![1], p.pos![2] + 0.56] as Vec3 })));
   out.push(box("wTimber", 0.64, 0.035, 0.08, 0, 0.66, 0.57), rod([0.1, 0.5, 0.72], [-0.14, 0.02, 0.86], 0.013, 0.013, "wTimberHi", 5), box("wIronHi", 0.1, 0.11, 0.015, 0.12, 0.54, 0.71));
   // the water deck at the back: filler cap, tool box, rail and lamp
   out.push(box("wPlate", 0.64, 0.3, 0.06, 0, -0.5, 0.72), cyl("wIron", 0.1, 0.06, -0.14, -0.5, 0.78, 8), cyl("wBrassHi", 0.07, 0.025, -0.14, -0.5, 0.84, 8), ...block("wRed", 0.2, 0.14, 0.09, 0.17, -0.5, 0.78, "wBrass", 0.03),

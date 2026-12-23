@@ -94,10 +94,10 @@ function van(v: number): Primitive[] {
       box("wIronHi", 0.025, 0.66, 0.025, s * 0.362, 0, 0.83), ...numberPlate(s * 0.344, -0.56, 0.6, String(57 + v)));
   }
   // the roof: five strips on a curve, ribs across, a walking board and a hatch
-  for (const [x, z] of [[0, 0.93], [-0.14, 0.915], [0.14, 0.915], [-0.29, 0.875], [0.29, 0.875]]) out.push(box(x ? "wPlateB" : "wPlate", 0.155, 1.76, 0.04, x, 0, z - 0.02));
+  for (const [x, z] of [[0, 0.93], [-0.14, 0.915], [0.14, 0.915], [-0.29, 0.875], [0.29, 0.875]]) out.push(box(x ? "wRustB" : "wRust", 0.155, 1.76, 0.04, x, 0, z - 0.02));
   for (const s of [-1, 1]) out.push(box("wIron", 0.06, 1.78, 0.035, s * 0.375, 0, 0.84), box("wPlate", 0.6, 0.04, 0.05, 0, s * 0.855, 0.85));
-  for (const y of [-0.66, -0.22, 0.22, 0.66]) out.push(box("wIron", 0.62, 0.028, 0.016, 0, y, 0.945));
-  out.push(box("wTimberHi", 0.11, 1.64, 0.018, 0, 0, 0.957), ...block("wRust", 0.2, 0.22, 0.04, 0.2, -0.44, 0.93, "", 0.02));
+  for (const y of [-0.66, -0.22, 0.22, 0.66]) out.push(box("wPlateHi", 0.62, 0.028, 0.016, 0, y, 0.945), box("wIron", 0.62, 0.014, 0.012, 0, y + 0.022, 0.943));
+  out.push(box("wTimberHi", 0.11, 1.64, 0.018, 0, 0, 0.957), ...block("wPlate", 0.2, 0.22, 0.04, 0.2, -0.44, 0.93, "wPlateHi", 0.02));
   return out;
 }
 
@@ -115,8 +115,8 @@ function coach(v: number): Primitive[] {
     out.push(box("wTar", 0.2, 0.012, 0.42, 0, s * 0.756, 0.42), box("wLamp", 0.09, 0.008, 0.11, 0, s * 0.765, 0.66),
       ...[-0.31, -0.12, 0.12, 0.31].map((x) => rod([x, s * 0.87, 0.4], [x, s * 0.87, 0.62], 0.011, 0.011, "wBrass", 4)), cross(-0.31, -0.12, s * 0.87, 0.62, 0.012, "wBrassHi", 4), cross(0.12, 0.31, s * 0.87, 0.62, 0.012, "wBrassHi", 4));
   }
-  for (const [x, z] of [[-0.24, 0.93], [0.24, 0.93]]) out.push(box("wPlateB", 0.24, 1.72, 0.045, x, 0, z - 0.02));
-  out.push(box("wIron", 0.24, 1.3, 0.1, 0, 0, 0.92), box("wPlate", 0.3, 1.36, 0.035, 0, 0, 1.01));
+  for (const [x, z] of [[-0.24, 0.93], [0.24, 0.93]]) out.push(box(v % 2 ? "wRed" : "wSage", 0.24, 1.72, 0.045, x, 0, z - 0.02), box("wBrass", 0.022, 1.74, 0.02, x * 1.45, 0, z + 0.015));
+  out.push(box("wIron", 0.24, 1.3, 0.1, 0, 0, 0.92), box("wEnd", 0.3, 1.36, 0.035, 0, 0, 1.01));
   for (const s of [-1, 1]) for (const y of [-0.45, -0.15, 0.15, 0.45]) out.push(box("wLamp", 0.008, 0.16, 0.035, s * 0.123, y, 0.955));
   for (const y of [-0.5, 0.05, 0.55]) out.push(cyl("wIron", 0.04, 0.06, 0, y, 1.04, 8), cyl("wIronHi", 0.055, 0.02, 0, y, 1.1, 8, 0.02));
   out.push(box("wLamp", 0.05, 0.02, 0.06, 0.26, -0.87, 0.66));
@@ -126,7 +126,7 @@ function coach(v: number): Primitive[] {
 export const wagonBody = (kind: WagonKind, v: number): Primitive[] => ({ open, log: logCar, tank, van, coach })[kind](v);
 
 const ORE: Record<string, string[]> = {
-  coal: ["coal", "coal", "coalHi"], stone: ["stone", "stoneDark", "wStoneHi"], iron_ore: ["wRust", "wRustB", "stoneDark"], copper_ore: ["wCopper", "wSage", "stoneDark"],
+  coal: ["wSoot", "wPit", "wSoot", "wIron"], stone: ["wStoneHi", "wStone", "wPlateHi"], iron_ore: ["wRust", "wRustB", "wStoneB"], copper_ore: ["wCopper", "wSage", "wStoneB"],
   clay: ["wBrick", "wBrickB", "wBrickHi"], sand: ["wDust", "wDust", "wEnd"], iron: ["wIronHi", "wIron"], copper: ["wCopper", "wBrass"], brick: ["wBrick", "wBrickHi"],
 };
 const raised = (prims: Primitive[], z: number): Primitive[] => prims.map((p) => ({ ...p, pos: [p.pos![0], p.pos![1], p.pos![2] + z] as Vec3 }));
