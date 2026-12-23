@@ -95,8 +95,17 @@
 .jeu-alerts .alert i { flex: none; width: 24px; height: 24px; background: center / contain no-repeat; }
 
 /* panneau de production (P) */
-.jeu-flows { position: absolute; right: 12px; top: 210px; width: 400px; max-height: calc(100% - 300px); overflow: auto; padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; pointer-events: auto; }
+.jeu-flows { position: absolute; right: 12px; top: 210px; width: 400px; max-height: calc(100% - 405px); overflow: auto; padding: 12px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; pointer-events: auto; }
 .jeu-flows[hidden] { display: none; }
+.jeu-flows .link { border-left: 4px solid var(--c); padding: 4px 0 4px 8px; border-top: 1px solid var(--line); }
+.jeu-flows .link.stopped { background: rgba(181, 83, 60, .25); }
+.jeu-flows .chain { display: flex; align-items: center; gap: 6px; }
+.jeu-flows .chain em { font-style: normal; font-size: 20px; color: var(--dim); }
+.jeu-flows .chain .pic { position: relative; }
+.jeu-flows .chain .pic i { display: block; width: 40px; height: 40px; background: center / contain no-repeat; }
+.jeu-flows .chain .pic b { position: absolute; right: -2px; bottom: -2px; font-size: 14px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.jeu-flows .fix { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.jeu-flows summary, .jeu-bag summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .jeu-flows table { width: 100%; border-collapse: collapse; }
 .jeu-flows th { color: var(--dim); font-weight: 600; text-align: right; padding: 2px 4px; }
 .jeu-flows td { padding: 4px; text-align: right; font-variant-numeric: tabular-nums; border-top: 1px solid var(--line); }
@@ -169,6 +178,9 @@
 .jeu-bag .health u { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
 .jeu-bag .make { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 8px; background: #1c1c1c; box-shadow: var(--sink); }
 .jeu-bag .make .side { display: flex; gap: 4px; }
+.jeu-bag .make .to { font-style: normal; font-size: 24px; color: var(--dim); }
+.jeu-hud .jeu-bag .bx-change.fix { min-height: 42px; font-weight: 700; background: #5fa03f; color: #0f1a0a; }
+.jeu-bag .more { display: flex; flex-direction: column; gap: 7px; }
 .jeu-hud .jeu-bag .cell.big { width: 62px; height: 62px; }
 .jeu-bag .run { flex: 1; max-width: 170px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--dim); }
 .jeu-bag .run .fill { width: 100%; }
