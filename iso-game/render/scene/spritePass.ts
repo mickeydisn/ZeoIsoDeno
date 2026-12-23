@@ -7,7 +7,7 @@ import { firstStrip, isBehind, lastStrip, stripAt, stripDepth } from "@iso-engin
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
 import type { SceneMark } from "@iso-game/protocol/scene.ts";
-import { isMoving, placeAt } from "@iso-game/protocol/sceneMotion.ts";
+import { isMoving, liftAt, placeAt } from "@iso-game/protocol/sceneMotion.ts";
 import { Atlas } from "./atlas.ts";
 import type { GroundPictures } from "./groundPictures.ts";
 import { LAND_SIDE, type LandThing, type SceneLand, tileKey } from "./land.ts";
@@ -134,7 +134,7 @@ export class SpritePass {
     let cell = this.sheets.cell(s.label, s.dir, frame);
     if (!cell) return;
     if (s.tint) cell = this.tints.of(cell, s.tint);
-    const z = this.groundLevel(x, y, s.w, s.h) + (s.lift ?? 0);
+    const z = this.groundLevel(x, y, s.w, s.h) + liftAt(t, now);
     const sx = screen.x(x, y), sy = screen.y(x, y, z);
     const alpha = (s.alpha ?? 1) * this.fade(t, cell, x, y, z, player, dt);
     if (this.picture(screen, cell, sx, sy, s.w, s.h, x + y, alpha, true)) {

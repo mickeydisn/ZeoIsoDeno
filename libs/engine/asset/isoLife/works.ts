@@ -97,6 +97,18 @@ export const WORKS: Record<string, () => Poly[]> = {
   ],
   rail_signal_red: () => signal(0xff4a3d, 71),
   rail_signal_green: () => signal(0x54e06a, 61),
+  // a platform on the far side of a track that runs along x (dir SE for a track along y)
+  station: () => [
+    ...box([0, 46, 5], [88, 30, 10], STONE_DARK), ...box([0, 46, 11], [86, 28, 3], STONE),
+    ...both((s) => bar([s * 22, 56, 12], [s * 22, 56, 52], 2.4, 2, WOOD_DARK, 4)),
+    ...box([0, 53, 55], [60, 22, 6], 0xd8402f), ...box([0, 53, 60], [46, 12, 5], 0xb53226),
+    ...box([0, 58, 34], [30, 3, 14], 0xf6efd8), ...box([-16, 42, 17], [22, 8, 3], WOOD), ...box([26, 46, 19], [12, 12, 13], 0xc88a45),
+  ],
   pole_electric: () => aside([...pole(), ...bar([0, 0, 74], [0, 28, 91], 1.6, 1.6, IRON, 4)]),
   pole_wire_end: () => aside([...pole(), ...bar([0, 0, 98], [-26, 0, 2], 1.2, 1.2, DARK, 4), ...box([-9, 0, 40], [7, 7, 18], STONE_DARK)]),
 };
+
+/** The bridges drawn one level higher: laid on the water, they meet banks that stand a level above it. */
+export const RAISED: Record<string, () => Poly[]> = Object.fromEntries(
+  Object.entries(WORKS).filter(([id]) => id.startsWith("bridge_")).map(([id, draw]) => [`${id}_up1`, () => move(draw(), (p) => [p[0], p[1], p[2] + 26])]),
+);

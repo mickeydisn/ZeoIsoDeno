@@ -13,7 +13,7 @@ import { type Cell, lifeGroup, lifeSheet, renderCell } from "@iso-engine/asset/i
 import { beltImages, pathImages, railImages } from "@iso-engine/asset/isoLife/track.ts";
 import { RAMP_CELL, rampImages, SIDE_CELL, sideImages } from "@iso-engine/asset/isoLife/relief.ts";
 import { rampCars, rampPoles } from "./ramps.ts";
-import { ARM_CELL, armAnims, WORKS } from "@iso-engine/asset/isoLife/works.ts";
+import { ARM_CELL, armAnims, WORKS, RAISED } from "@iso-engine/asset/isoLife/works.ts";
 import { EFFECTS, effectCells, FX_CELL } from "@iso-engine/asset/isoLife/effects.ts";
 import { SEASONS_OF, SPECIES, type Species, tree, treeLabel } from "@iso-engine/asset/isoLife/trees.ts";
 import { iconCell, ICONS } from "@iso-engine/asset/isoLife/icons.ts";
@@ -85,7 +85,7 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   paths: rows("life_paths", GROUND_CELL, pathImages),
   rails: rows("life_rails", GROUND_CELL, railImages),
   belts: rows("life_belts", GROUND_CELL, beltImages),
-  works: rows("life_works", STILL, () => stills(WORKS)),
+  works: rows("life_works", STILL, () => stills({ ...WORKS, ...RAISED })),
   arms: jobs(() => [{ group: "life_arm", cell: ARM_CELL, anims: armAnims }]),
   ramps: async () =>
     await rows("life_ramps", RAMP_CELL, rampImages, RAMP_CELL.anchor)() + await rows("life_sides", SIDE_CELL, sideImages, SIDE_CELL.anchor)() +
