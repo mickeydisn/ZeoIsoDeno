@@ -63,15 +63,23 @@ export function wardrobe({ garment, flesh, skeleton, at, tear }: Sewing): void {
     (v) => 0.03 + (v.y > ankle + (knee - ankle) * 0.6 ? 0.018 : 0), 4), 700);
 
   // skirts in layers, open robe, short apron, shoulder cape and stole, each with its sewn edge
+  // the shirt: whole cloth, no torn hem, the sleeves to above the elbow
+  const sx = Math.abs(at("upperarm_l").x), ex = Math.abs(at("lowerarm_l").x);
+  garment("shirt", "cloth", layer(flesh, skeleton, (v) => (/^(spine|pelvis|clavicle)/.test(v.joint) && v.y > waist - 0.06 && v.y < neck + 0.005 && !(v.z > 0 && Math.abs(v.x) < (v.y - neck + 0.09) * 0.4)) ||
+    (/^(upperarm|clavicle|spine_03)/.test(v.joint) && Math.abs(v.x) < sx + (ex - sx) * 0.7 && v.y > 1), () => 0.036, 8), 2200);
+  // skirts that fall from the waist along the legs, in a few deep folds
+  const fall = (name: string, bottom: number, from: number, to: number, out: number, deep: number) =>
+    hung([flesh], skeleton, waist + 0.02, bottom, from, to, out, 0.012, HIPS - 0.02, deep, 9);
   const edged = (name: string, mesh: Primitive, budget: number) => {
     garment(name, "cloth", mesh, budget);
     garment(`${name}_hem`, "cloth", trim(mesh), 200);
   };
-  edged("underskirt", hung([flesh], skeleton, waist + 0.02, knee - 0.02, -Math.PI, Math.PI, 0.045, 0.025, HIPS), 600);
+  edged("underskirt", fall("underskirt", knee - 0.02, -Math.PI, Math.PI, 0.026, 0.02), 600);
   edged("overskirt", hung([flesh], skeleton, waist + 0.04, (waist + knee) / 2 - 0.03, -Math.PI, Math.PI, 0.062, 0.07, HIPS), 600);
-  edged("open_robe", hung([flesh], skeleton, waist + 0.05, ankle + 0.1, 0.42, Math.PI * 2 - 0.42, 0.064, 0.02, HIPS), 700);
-  edged("apron_knee", hung([flesh], skeleton, waist + 0.03, knee - 0.01, -0.78, 0.78, 0.095, 0.02, HIPS), 300);
+  edged("open_robe", fall("open_robe", ankle + 0.14, 0.42, Math.PI * 2 - 0.42, 0.038, 0.022), 700);
+  edged("apron_knee", fall("apron_knee", knee - 0.01, -0.8, 0.8, 0.058, 0.01), 300);
   edged("capelet", hung([flesh], skeleton, neck - 0.035, neck - 0.23, -Math.PI, Math.PI, 0.062, 0.035), 700);
+  edged("full_skirt", fall("full_skirt", ankle + 0.2, -Math.PI, Math.PI, 0.03, 0.028), 700);
   for (const [name, side] of [["stole_l", 1], ["stole_r", -1]] as const) {
     edged(name, hung([flesh], skeleton, neck - 0.1, knee + 0.06, side * 0.24 - 0.13, side * 0.24 + 0.13, 0.105, 0.012, HIPS), 100);
   }

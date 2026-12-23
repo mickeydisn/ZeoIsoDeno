@@ -116,6 +116,10 @@ export class Poser {
     }
     this.root.updateMatrixWorld(true);
     if (name === "idle") this.ease();
+    if (this.stance.ease && !BENT.has(name)) {
+      this.bend("Head", -0.27);
+      for (const [side, turn] of [["l", -0.13], ["r", 0.13]] as const) this.close(`upperarm_${side}`, turn);
+    }
     // the log rests on the left shoulder, across it from back to front
     const shoulder = this.local("upperarm_l"), along = new THREE.Vector3(0.45, -0.12, 0.88).normalize();
     this.log.position.set(shoulder.x - 0.03, shoulder.y + 0.2, shoulder.z - 0.09);
@@ -129,6 +133,14 @@ export class Poser {
       if (standing && this.stance.grip) this.twoHands(this.stance.grip);
     }
     this.root.updateMatrixWorld(true);
+  }
+
+  /** Turns a bone around the forward axis of the body: brings a hanging arm to the side. */
+  private close(joint: string, angle: number): void {
+    this.root.updateMatrixWorld(true);
+    const bone = this.bones[joint], above = bone.parent!.getWorldQuaternion(new THREE.Quaternion());
+    const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), angle);
+    bone.quaternion.premultiply(above.clone().invert().multiply(turn).multiply(above));
   }
 
   /** Turns a bone around the sideways axis of the body: forwards when positive. */

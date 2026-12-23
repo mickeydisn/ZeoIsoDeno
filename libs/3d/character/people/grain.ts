@@ -164,6 +164,7 @@ export function makeGrains() {
     wrap: mat(texture("#a89478", wound)),
     linen: mat(texture("#c0ae90", sewn(folds(0.34, 0.2)))),
     weave: mat(texture("#8a7862", folds(0.5, 0.24))),
+    cotton: mat(texture("#c8b898", worn("rgba(70,48,28,0.2)", "rgba(255,244,218,0.2)", 8))),
     straps: mat(texture("#6e5038", wound)),
     fur: mat(texture("#a8947a", worn("rgba(45,30,18,0.5)", "rgba(225,208,180,0.5)", 420))),
     steel: new THREE.MeshPhongMaterial({ color: 0x42454a, shininess: 40, specular: 0x333333 }),

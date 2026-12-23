@@ -43,6 +43,11 @@ try {
       const rows = [["walk", 0.3], ["idle", 0.2]].map(([clip, cycle]) => three.map((s, i) => (i === 2 && clip === "walk" ? { ...s, clip: "carry", cycle, load: 1 } : { ...s, clip, cycle, load: 0 })));
       await board("metiers-4", rows, 270, ["cuisinier", "savante", "bûcheron validé", "fermière", "savant"], { tilt: 0.62, ground: 0x352820, cast: true });
     }
+    if (sheet === "quatre") {
+      const four = [who("female", "smith"), who("male", "builder"), validated[1], who("female", "carrier"), who("male", "fisher")];
+      const rows = [["walk", 0.3], ["idle", 0.2]].map(([clip, cycle]) => four.map((s, i) => (i === 2 && clip === "walk" ? { ...s, clip: "carry", cycle, load: 1 } : { ...s, clip, cycle, load: 0 })));
+      await board("metiers-4b", rows, 270, ["forgeronne", "bâtisseur", "bûcheron validé", "porteuse", "pêcheur"], { tilt: 0.62, ground: 0x352820, cast: true });
+    }
     if (sheet === "corps") {
       const people: Record<string, unknown> = {};
       const rows = SEXES.map((sex) => SHAPES.map((shape) => {

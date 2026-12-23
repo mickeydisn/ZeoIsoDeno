@@ -55,6 +55,8 @@ export interface Stance {
   tool?: number[];
   /** Metres between the two hands on the haft (the left one follows the tool). */
   grip?: number;
+  /** Chin up and arms close to the body. */
+  ease?: boolean;
 }
 
 /** What makes two people of the same entry differ: another face, another build [width, height]. */

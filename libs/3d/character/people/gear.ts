@@ -143,10 +143,29 @@ export const GEAR: Record<string, Make> = {
   ],
   /** A scarf tied over the hair, knotted, its corners down the neck. */
   kerchief: (r) => [
-    hat(r, cap(0.152, 0.45).scale(1.04, 0.85, 1.08), 0.045, "linen", 0xf0e0b8, -0.055),
-    hat(r, ring(0.143, 0.014), 0.065, "linen", 0xd8c498, -0.05),
-    hat(r, new THREE.ConeGeometry(0.11, 0.24, 6).scale(1, 1, 0.4).rotateX(-2.6), -0.05, "linen", 0xf0e0b8, -0.19),
-    hat(r, ball(0.045), -0.02, "linen", 0xd8c498, -0.18),
+    hat(r, cap(0.158, 0.47).scale(1.02, 0.92, 1.1), 0.035, "cotton", 0xd8b878, -0.035),
+    hat(r, ring(0.15, 0.012).scale(1, 1, 1.08), 0.05, "cotton", 0xa88858, -0.035),
+    hat(r, ball(0.05), -0.04, "cotton", 0xd8b878, -0.17),
+    ...[-1, 1].map((x) => on(r, HEAD, new THREE.ConeGeometry(0.045, 0.19, 5).scale(1, 1, 0.45).rotateX(Math.PI).rotateZ(x * 0.35), x * 0.14, -0.06, -0.07, "cotton", 0xd8b878)),
+  ],
+  /** A shirt collar standing open round the neck. */
+  collar: (r) => [-1, 1].map((x) => on(r, BACK, box(0.1, 0.035, 0.05).rotateZ(x * 0.5).rotateY(x * -0.4), x * 0.07, 0.17, 0.14, "cotton", 0xfff4e0)),
+  /** The builder: chisels and punches in their loops along the belt. */
+  toolbelt: (r) => [
+    ...[-0.2, -0.14, -0.08].flatMap((x, i) => [
+      on(r, "pelvis", cylinder(0.016, 0.016, 0.09, 6), x, -0.02, 0.23, "wood"),
+      on(r, "pelvis", box(0.032, 0.11, 0.012), x, -0.12 - (i % 2) * 0.02, 0.23, "steel"),
+    ]),
+    ...bag(r, 0.22, -0.04, 0.18, 0.09),
+  ],
+  /** The porter: a tall basket on the back, a crate on top and rolls of cloth. */
+  backpack: (r) => [
+    on(r, BACK, cylinder(0.24, 0.19, 0.56, 14), 0, -0.04, -0.37, "straps", 0xf0d0a0),
+    ...[0.1, -0.22].map((y) => on(r, BACK, ring(0.235, 0.02), 0, y, -0.37, "leather")),
+    on(r, BACK, box(0.42, 0.2, 0.3), 0, 0.37, -0.37, "wood", 0xf0d8b0),
+    ...[-0.12, 0.12].map((x) => on(r, BACK, box(0.035, 0.22, 0.32), x, 0.37, -0.37, "wood", 0x8c7050)),
+    on(r, BACK, cylinder(0.085, 0.085, 0.52, 10).rotateZ(Math.PI / 2), 0, 0.53, -0.37, "cotton", 0xc8b088),
+    on(r, BACK, cylinder(0.08, 0.08, 0.5, 10).rotateZ(Math.PI / 2), 0, -0.34, -0.36, "linen", 0xb0a070),
   ],
   /** The scholar: a rolled scroll in the left hand. */
   scroll: (r) => [

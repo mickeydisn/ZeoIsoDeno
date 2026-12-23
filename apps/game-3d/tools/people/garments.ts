@@ -68,7 +68,7 @@ export function layer(skin: Primitive, skeleton: Model, inside: (v: Vertex) => b
  * Cloth hung from the waist: rings fitted on the body below, between `from` and `to` (angles, 0 = front), a torn hem.
  * The lower it is, the more each side follows its thigh.
  */
-export function hung(body: Primitive[], skeleton: Model, top: number, bottom: number, from: number, to: number, out: number, torn: number, reach = 0.36): Primitive {
+export function hung(body: Primitive[], skeleton: Model, top: number, bottom: number, from: number, to: number, out: number, torn: number, reach = 0.36, deep = 0.012, folds = 11): Primitive {
   const rows = 9, around = Math.max(6, Math.round((to - from) * 6));
   const radius = (y: number, a: number) => {
     let far = 0.14;
@@ -91,7 +91,7 @@ export function hung(body: Primitive[], skeleton: Model, top: number, bottom: nu
       const y = top + (bottom - top) * down + (r === rows ? torn * (0.5 + 0.5 * rough(s * 0.9, to)) : 0);
       // cloth never goes back in under a bulge
       const far = widest[s] = Math.max(widest[s] - 0.004, radius(y, a) + out);
-      const fold = 0.012 * down * Math.sin(a * 11);
+      const fold = deep * down * Math.sin(a * folds);
       const x = Math.sin(a) * (far + fold), z = Math.cos(a) * (far + fold);
       p.position.push(x, y, z);
       p.normal.push(Math.sin(a), 0, Math.cos(a));

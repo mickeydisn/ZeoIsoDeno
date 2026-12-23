@@ -6,7 +6,7 @@ import type { People } from "./load.ts";
 
 export const TILES = [
   "tunic", "trousers", "red", "wrap", "straps", "fur", "leather", "rope",
-  "wood", "bark", "cut", "plain", "ranger", "skin", "hair", "eyes", "face", "skin_female", "stub", "steel", "edge", "linen", "weave",
+  "wood", "bark", "cut", "plain", "ranger", "skin", "hair", "eyes", "face", "skin_female", "stub", "steel", "edge", "linen", "weave", "cotton",
 ] as const;
 
 /** Rows of the atlas (4 tiles a row). */

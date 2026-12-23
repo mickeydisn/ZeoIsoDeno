@@ -62,12 +62,12 @@ function sickle(): Part[] {
 }
 
 function ladle(): Part[] {
-  const bowl = new THREE.SphereGeometry(0.105, 14, 7, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).translate(0, 0, 0.55);
+  const bowl = new THREE.SphereGeometry(0.095, 14, 7, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).translate(0, 0, 0.4);
   return [
-    { g: new THREE.CylinderGeometry(0.02, 0.024, 0.7, 8).rotateX(Math.PI / 2).translate(0, 0, 0.12), tile: "edge" },
+    { g: new THREE.CylinderGeometry(0.018, 0.022, 0.52, 8).rotateX(Math.PI / 2).translate(0, 0, 0.1), tile: "steel" },
     { g: bowl, tile: "steel" },
-    { g: new THREE.TorusGeometry(0.105, 0.012, 6, 18).rotateX(Math.PI / 2).translate(0, 0, 0.55), tile: "edge" },
-    { g: new THREE.CylinderGeometry(0.03, 0.03, 0.22, 8).rotateX(Math.PI / 2).translate(0, 0, -0.14), tile: "wood" },
+    { g: new THREE.TorusGeometry(0.095, 0.011, 6, 18).rotateX(Math.PI / 2).translate(0, 0, 0.4), tile: "steel" },
+    { g: new THREE.CylinderGeometry(0.028, 0.028, 0.18, 8).rotateX(Math.PI / 2).translate(0, 0, -0.1), tile: "wood" },
   ];
 }
 
@@ -101,10 +101,16 @@ function maul(): Part[] {
 }
 
 function hoe(): Part[] {
+  const blade = new THREE.Shape();
+  blade.moveTo(-0.05, 0);
+  blade.lineTo(0.05, 0);
+  blade.lineTo(0.105, -0.23);
+  blade.lineTo(-0.105, -0.23);
+  blade.closePath();
   return [
     { g: new THREE.CylinderGeometry(0.024, 0.026, 1.25, 7).rotateX(Math.PI / 2).translate(0, 0, -0.1), tile: "wood" },
-    { g: new THREE.BoxGeometry(0.2, 0.17, 0.035).translate(0, -0.08, 0.5), tile: "trousers" },
-    ...binding([0.45]),
+    { g: new THREE.CylinderGeometry(0.045, 0.045, 0.09, 8).translate(0, 0, 0.5), tile: "steel" },
+    { g: new THREE.ExtrudeGeometry(blade, { depth: 0.022, bevelEnabled: false }).rotateX(0.35).translate(0, -0.02, 0.5), tile: "steel" },
   ];
 }
 
