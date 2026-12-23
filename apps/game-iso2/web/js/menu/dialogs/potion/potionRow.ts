@@ -1,6 +1,6 @@
 /** One potion in the inventory list, with the edit buttons of the admin mode. */
 import { ACTION_REGISTRY, type Potion } from "@iso-game/protocol/index.ts";
-import { el } from "../../head/dom.ts";
+import { el, potionIcon } from "../../head/dom.ts";
 import { sendDeletePotion, sendSavePotion, usesText } from "./potionStore.ts";
 
 export type RowActions = { worker: Worker; onEdit: (potion: Potion) => void };
@@ -18,7 +18,7 @@ export function buildPotionRow(potion: Potion, index: number, admin: boolean, { 
   const badge = el("span", { class: "potion-uses-badge" }, usesText(potion.remainingUses));
   const row = el("div", { class: "potion-row", "data-index": String(index), "data-potion-id": potion.id },
     el("div", { class: "potion-row-head" },
-      el("span", {}, potion.icon || "🧪"),
+      el("span", {}, potionIcon(potion)),
       el("span", { class: "potion-row-name" }, potion.name),
       badge,
     ),

@@ -21,6 +21,9 @@ export const renderIcon = (icon: MenuIcon): Node => {
   return img;
 };
 
+/** The letter or picture the player gave to a potion; the drawn flask by default (older potions kept its emoji). */
+export const potionIcon = (potion: { icon?: string }): Node => renderIcon(!potion.icon || potion.icon === "\u{1F9EA}" ? { svg: "potion" } : potion.icon);
+
 export const applyDisplay = (node: HTMLElement, state: DisplayState) => {
   node.classList.remove("hm-disabled", "hm-hidden");
   if (state === "disabled") node.classList.add("hm-disabled");

@@ -83,7 +83,7 @@
 .dk-panel .mp-left { flex: none; width: min(100cqw - 240px, 400px); }
 .dk-panel .mp-left .mp-tabs { flex-wrap: nowrap; gap: 3px; }
 .dk-panel .mp-left .mp-tabs button { flex: 1; min-width: 0; padding: 0 6px; font-size: 13px; }
-.dk-panel .mp-left canvas.mp-canvas { width: max(220px, min(100%, 100cqh - 76px)) !important; max-height: none; margin: 0 auto; border-radius: 12px; }
+.dk-panel .mp-left canvas.mp-canvas { width: max(150px, min(100%, 100cqh - 76px)) !important; max-height: none; margin: 0 auto; border-radius: 12px; }
 .dk-panel .mp-side { max-height: none; min-width: 230px; }
 
 /* the small map and the cards the controller adds, in the columns */

@@ -24,8 +24,8 @@ export async function openCraftDialog(gameWorker: Worker, editPotion?: Potion): 
 
   const { body, foot } = dialogs.setPanel(editPotion ? "Changer la potion" : "Préparer une potion");
 
-  const icon = el("input", { class: "dlg-input potion-icon-input", type: "text", maxlength: "2", title: "Image de la potion", placeholder: "🧪" });
-  icon.value = editPotion?.icon ?? "🧪";
+  const icon = el("input", { class: "dlg-input potion-icon-input", type: "text", maxlength: "2", title: "Image de la potion", placeholder: "A" });
+  icon.value = editPotion?.icon ?? "";
   const name = el("input", { class: "dlg-input potion-name-input", type: "text", title: "Nom de la potion", placeholder: "Ma potion" });
   name.value = editPotion?.name ?? "";
   const list = el("div", { class: "potion-actions" });
@@ -98,7 +98,7 @@ export async function openCraftDialog(gameWorker: Worker, editPotion?: Potion): 
     const potion: Potion = {
       id: editPotion?.id ?? uuid(),
       name: name.value.trim(),
-      icon: icon.value.trim() || "🧪",
+      icon: icon.value.trim(),
       actions: [...pending],
       remainingUses: editPotion?.remainingUses ?? 1,
       createdAt: editPotion?.createdAt ?? Date.now(),

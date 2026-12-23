@@ -54,6 +54,9 @@
   .i2-right .mp-mini { display: none !important; }
   .i2-bottom { max-width: 100vw; }
   .i2-hotbar { justify-content: flex-start; }
+  .i2-hotbar .cell { flex: none; }
+  .ng-hero.ng-land { grid-template-columns: 1fr; flex-direction: column; align-items: center; }
+  .ng-hero.ng-land .ng-map { width: 200px; height: 200px; }
   .i2-dlg-body.i2-bag { grid-template-columns: 1fr; grid-template-rows: 2fr 3fr; }
   .i2-keys { columns: 1; }
   .i2-cat small { display: none; }
