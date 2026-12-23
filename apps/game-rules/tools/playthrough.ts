@@ -141,7 +141,7 @@ if (import.meta.main) {
   };
   const from: Checkpoint | undefined = first === "1" ? undefined : saved(first);
   let newest = from;
-  const run = playthrough(rules, realWorld(rules), {
+  const run = playthrough(rules, realWorld(rules, undefined, undefined, Deno.env.get("ROBOT_CODE") ?? ""), {
     difficulty: difficulty as GameState["difficulty"],
     lastAge: Number(last),
     from,
