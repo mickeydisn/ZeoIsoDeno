@@ -54,5 +54,9 @@ act({ type: "rail", op: "train", station: a, wagons: 4 });
 const id = s.rail!.trains[0]?.id;
 if (id !== undefined) act({ type: "rail", op: "schedule", id, stops: [{ station: a, until: "time", seconds: 45 }, { station: b, until: "time", seconds: 10 }] });
 console.log("train", JSON.stringify(s.rail!.trains.map((t) => [t.car, t.wagons, t.at, t.tiles.length, t.waiting])), "level", level);
-const out = new Blob([JSON.stringify({ save: s })]).stream().pipeThrough(new CompressionStream("gzip"));
+// the page refuses a save with anything to mend: what the cleared strip left without a home goes too
+const mended = parse(JSON.stringify(parse(JSON.stringify(s)).state));
+if (mended.problems.length) console.log("problems", JSON.stringify(mended.problems.slice(0, 5)));
+s = mended.state!;
+const out = new Blob([JSON.stringify({ save: JSON.stringify(s) })]).stream().pipeThrough(new CompressionStream("gzip"));
 await Deno.writeFile(to, out);

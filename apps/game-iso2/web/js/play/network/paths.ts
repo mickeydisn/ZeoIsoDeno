@@ -4,6 +4,7 @@
  */
 import type { SceneGround } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, PathTile, Point } from "../../../../../../libs/engine/game/types.ts";
+import { climbShape, climbsOf } from "./climb.ts";
 import { type Ground, key, sideOf, SIDES, xy, levelAt, round3 } from "./geo.ts";
 
 /** A half of a ramp: `up` the side the rail climbs to (0 NE, 1 NW, 2 SW, 3 SE), `half` 0 the low one. */
@@ -75,7 +76,8 @@ export function steps(paths: Paths, land: Ground, x: number, y: number, kind: st
     const near = paths[key(x + s.dx, y + s.dy)];
     if (near === undefined || familyOf(near) === "rail") return [];
     const down = z - land.level(x + s.dx, y + s.dy);
-    if (down !== 1 && down !== 2) return [];
+    // one level between two roads is a way up of the lower tile (climb.ts), not stairs
+    if (down !== 2 && !(down === 1 && (familyOf(near) !== "road" || familyOf(paths[key(x, y)] ?? "belt") !== "road"))) return [];
     const label = `path_${kind}_step${down > 1 ? down : ""}${under.endsWith("_fill") ? "_fill" : ""}`;
     return [piece(`net:${x},${y}:${s.dir}:${under}`, x, y, "road", label, s.dir)];
   });
@@ -218,11 +220,16 @@ export function pathThings(s: GameState, land: Land, ramps = rampsOf(s.paths, la
       else if (family(s.paths, x + d.dx, y + d.dy) === "rail" && crossing(s.paths, x + d.dx, y + d.dy)) joins |= d.bit;
     });
     if (!(joins & (joins - 1))) joins |= doors;
+    const ups = climbsOf(s.paths, land, x, y);
+    const climb = (up: number, shape: string, pieceId: string) => piece(pieceId, x, y, "road", `path_${kind}_climb${shape}`, SIDES[up].dir);
     if (wide(s.paths, land, x, y)) {
+      if (ups.length) return [climb(ups[0], "_fill", id), ...steps(s.paths, land, x, y, kind, `path_${kind}_fill`)];
       const fill = `path_${kind}_fill`;
       return [piece(id, x, y, "road", fill), ...(PAVED.test(kind) ? pavements(s.paths, x, y) : []), ...steps(s.paths, land, x, y, kind, fill)];
     }
     const label = `path_${kind}_${joins}`;
-    return [piece(id, x, y, "road", label, "NE", joins), ...steps(s.paths, land, x, y, kind, label)];
+    if (ups.length && climbShape(joins, ups) === "full") return [climb(ups[0], "", id), ...steps(s.paths, land, x, y, kind, label)];
+    const arms = ups.map((up) => climb(up, "_half", `net:${k}:climb${up}:${label}`));
+    return [piece(id, x, y, "road", label, "NE", joins), ...arms, ...steps(s.paths, land, x, y, kind, label)];
   });
 }

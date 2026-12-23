@@ -24,3 +24,9 @@ export const CART = 0.8, PORTER = 0.75;
  * direction, a car taking 3 tiles (the rules' `carTiles`). `TRAIN_WIDE` keeps two tracks side by side apart.
  */
 export const TRAIN = 1.45, TRAIN_UP = 1.35, TRAIN_WIDE = 1.06;
+
+/** The boats of the links and the plane, times their models: the steamer about 5 tiles long, the cargo ship 7,
+ *  the sailing ship stays at its 4. */
+export const STEAMER = 1.35, CARGO_SHIP = 1.55, PLANE = 1.3;
+/** How long the boats are drawn, in tiles. */
+export const BOAT_LONG: Record<string, number> = { voilier: 3.9, peniche: 3.7, vapeur: 5, cargo: 7 };

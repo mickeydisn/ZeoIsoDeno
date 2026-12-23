@@ -15,18 +15,9 @@ const wheel = async (notches: number) => {
 };
 const train = () => p.ask("(() => { const t = __jeu.session.state.rail.trains[0]; return t && { x: t.tiles[t.at]?.x ?? t.tiles[t.at]?.[0], at: t.at, waiting: t.waiting, speed: t.speed, car: t.car, wagons: t.wagons }; })()");
 try {
-  const kept = await new Response((await Deno.open(from)).readable.pipeThrough(new DecompressionStream("gzip"))).json();
-  const save = kept.save, file = await Deno.makeTempFile({ suffix: ".json" });
   await p.open();
   await wait(1500);
-  save.world.id = await p.ask("__jeu.worldId()");
-  await Deno.writeTextFile(file, JSON.stringify(save));
-  await p.click("Sauvegardes");
-  await wait(300);
-  await (await p.page.$(".zm-save-file")).uploadFile(file);
-  await wait(600);
-  await p.click("Oui, charger");
-  await p.playing();
+  await p.importGame(from);
   await wait(5000);
   console.log("train", JSON.stringify(await train()));
   await shot("01-station");

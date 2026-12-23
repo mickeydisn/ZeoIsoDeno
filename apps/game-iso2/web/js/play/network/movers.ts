@@ -2,7 +2,8 @@
  * What runs between places: carts and the plane of the links, boats on their way of water, the fishers' boats,
  * the porter robots with their loads, the carts of the groups sent away. Pure.
  */
-import { boatOf, BoatWays, DWELL, BOAT_SPEED, sailing } from "../../../../../../libs/engine/game/boatWays.ts";
+import { BOAT_LONG } from "../../../../../../libs/engine/asset/isoLife/scale.ts";
+import { type BoatLook, boatOf, BoatWays, DWELL, BOAT_SPEED, sailing } from "../../../../../../libs/engine/game/boatWays.ts";
 import { onRoad } from "../../../../../../libs/engine/game/roadTrips.ts";
 import type { GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { lowBridges, quayReach } from "../../../../../../libs/engine/game/waterway.ts";
@@ -26,6 +27,12 @@ export function onLine(points: Point[], t: number): { x: number; y: number; dx: 
   while (i < lengths.length - 1 && left > lengths[i]) left -= lengths[i++];
   const a = points[i], b = points[i + 1] ?? a, k = lengths[i] ? left / lengths[i] : 0;
   return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, dx: b.x - a.x, dy: b.y - a.y };
+}
+
+/** The share of its way that a boat leaves free at each end, to turn round off the quay: half its length, a quarter of the way at most. */
+export function quayRoom(look: string, way: Point[]): number {
+  const long = way.slice(1).reduce((n, p, i) => n + Math.hypot(p.x - way[i].x, p.y - way[i].y), 0);
+  return long ? Math.max(0, Math.min(long / 4, (BOAT_LONG[look] ?? 4) / 2 - 1.5)) / long : 0;
 }
 
 export class Movers {
@@ -54,10 +61,12 @@ export class Movers {
     const ground = (x: number, y: number) => levelAt(land, x, y);
     // who goes by road takes the deck of a bridge; a boat passes under it
     const road = (x: number, y: number) => ground(x, y) + this.deck(x, y);
-    const boat = (id: string, look: string, way: Point[], sail: number, offset: number, item: string | ((back: boolean) => string | undefined)) =>
+    const boat = (id: string, look: BoatLook | "barque_peche", way: Point[], sail: number, offset: number, item: string | ((back: boolean) => string | undefined)) =>
       add(id, (ahead) => {
         const at = sailing(time(ahead) + offset, sail), points = at.back ? [...way].reverse() : way;
-        const p = onLine(points, at.back ? 1 - at.t : at.t), cargo = typeof item === "string" ? item : item(at.back);
+        // a long boat turns round off the quay: it keeps half its length from each end of its way
+        const share = at.back ? 1 - at.t : at.t, off = quayRoom(look, points);
+        const p = onLine(points, off + share * (1 - 2 * off)), cargo = typeof item === "string" ? item : item(at.back);
         return { x: p.x, y: p.y, z: ground(p.x, p.y), label: `veh_${look}`, dir: heading8(p.dx, p.dy), behind: underDeck(s.decks, p.x, p.y), ...(cargo ? { over: [{ label: `good_${cargo}`, dx: 0, dy: -18, dir: "NE" }] } : {}) };
       });
 

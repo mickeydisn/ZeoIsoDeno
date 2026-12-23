@@ -107,6 +107,12 @@ function cutFace(land: Land, pebbles = true): Face {
   const soil = land === "stone" ? rgb(0x8b8f99) : land === "sand" ? rgb(0xcfa86a) : rgb(0x95694a);
   return (s, d) => {
     const fringe = 3 + Math.round(noise(Math.floor(s * 11), 3) * 4);
+    // grass: the bank is a green shoulder like the natural steps, a thin brown lip at its foot
+    if (land === "grass") {
+      if (d < 2) return light;
+      if (d > LEVEL - 5 + noise(Math.floor(s * 13), 5) * 2) return d > LEVEL - 2 ? shade(soil, 0.7) : soil;
+      return shade(d < fringe ? top : dark, noise(Math.floor(s * 14), Math.floor(d / 6)) > 0.8 ? 1.07 : d < fringe ? 1 : 1.08);
+    }
     if (d < fringe) return d < 2 ? light : top;
     if (d < fringe + 2) return dark;
     if (d > LEVEL - 2) return shade(soil, 0.6);

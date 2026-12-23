@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_veh_vapeur.png",
   "imgType": "anim",
-  "imgWidth": 368,
-  "imgHeight": 288,
+  "imgWidth": 488,
+  "imgHeight": 384,
   "anchor": [
-    184,
-    221
+    244,
+    286
   ],
   "footprint": [
     1,

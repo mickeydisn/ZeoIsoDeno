@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_veh_cargo.png",
   "imgType": "anim",
-  "imgWidth": 440,
-  "imgHeight": 336,
+  "imgWidth": 672,
+  "imgHeight": 512,
   "anchor": [
-    220,
-    251
+    336,
+    369
   ],
   "footprint": [
     1,

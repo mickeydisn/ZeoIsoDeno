@@ -57,6 +57,7 @@ function under(look: BridgeLook, y: number, far: boolean): Poly[] {
   if (look === "concrete") return box([0, y, -13], [2 * END, 6, 7], CONCRETE_B);
   if (look === "lattice") return box([0, y, -8], [2 * END, 4, 7], IRON);
   if (look === "covered") return box([0, y, -9], [2 * END, 6, 7], WOOD_DARK);
+  if (look === "rope") return [];
   return far ? [] : box([0, y, -7], [2 * END, 4, 4], WOOD_DARK);
 }
 
@@ -66,8 +67,13 @@ function guard(look: BridgeLook, y: number, far: boolean): Poly[] {
   const rail = (color: number, h: number, r: number) => bar([-END, y, h], [END, y, h], r, r, color, 4);
   if (look === "log") return [...posts(WOOD_DARK, 14, 3), ...rail(WOOD, 13, 3.4)];
   if (look === "rope") {
-    const rope = [-1, 0].flatMap((k) => bar([k * (END - 4), y, 24], [(k + 1) * (END - 4), y, 24], 1.5, 1.5, ROPE, 4));
-    return [...posts(WOOD_DARK, 26, 2.6), ...rope, ...rail(ROPE, 12, 1.2)];
+    // hung from a post at each end of the tile: the hand rope and the deck line sag between them
+    const high = (x: number) => 14 + 12 * (x / END) ** 2, low = (x: number) => -4 * (1 - (x / END) ** 2);
+    const hung = Array.from({ length: 6 }, (_, i) => {
+      const a = -END + (i * END) / 3, b = a + END / 3;
+      return [...bar([a, y, high(a)], [b, y, high(b)], 1.6, 1.6, ROPE, 4), ...bar([a, y, low(a)], [b, y, low(b)], 1.6, 1.6, ROPE, 4), ...i ? bar([a, y, low(a)], [a, y, high(a)], 0.9, 0.9, ROPE, 4) : []];
+    }).flat();
+    return [...[-END + 2, END - 2].flatMap((x) => bar([x, y, -4], [x, y, 26], 2.6, 2.6, WOOD_DARK, 4)), ...hung];
   }
   if (look === "hump") return [...box([0, y, 7], [2 * END, 7, 14], STONE), ...[-22, 0, 22].flatMap((x) => box([x, y, 15.5 + (x ? 0 : 3)], [24, 10, x ? 4 : 8], CAP))];
   if (look === "concrete") return [...box([0, y, 5], [2 * END, 5, 10], CONCRETE), ...posts(0x8f9aab, 20, 1.8), ...rail(0x8f9aab, 20, 2)];
@@ -116,12 +122,14 @@ export function bridge(look: BridgeLook, part: BridgePart, n: number, far: numbe
   // the end of a low bridge slopes down to the bank
   const slope = part === "end" && n === 0 ? span.map((f) => ({ ...f, pts: f.pts.map((p): [number, number, number] => [p[0], p[1], p[2] - (6 * (p[0] + END)) / (2 * END)]) })) : span;
   const laid = lift(slope, LEVEL * n + top);
-  // a low bridge has its arches under the water
-  return [...n < 2 ? overEdge(laid) : laid, ...part === "rail" ? lift(track(), LEVEL * n - 6.5) : []];
+  // a low bridge has its arches under the water; flush with the banks, the rail one keeps its floor (works.ts)
+  const under13 = part === "rail" && !n ? DECK + 6.5 : 0;
+  return [...n < 2 ? lift(overEdge(lift(laid, under13)), -under13) : laid, ...part === "rail" ? lift(track(), LEVEL * n - 6.5) : []];
 }
 
-/** What stands in the water behind the deck of level `n`, at the two ends of its tile. */
+/** What stands in the water behind the deck of level `n`, at the two ends of its tile. A rope bridge hangs: nothing. */
 export function foot(look: BridgeLook, n: number): Poly[] {
+  if (look === "rope") return [];
   const top = LEVEL * n - 4, mid = (FOOT + top) / 2, high = top - FOOT;
   const column = (x: number, y: number): Poly[] => {
     if (look === "hump") return [...box([x, y, mid], [12, 18, high], DARK_STONE), ...box([x, y, FOOT + 4], [15, 23, 8], STONE_B)];
@@ -130,7 +138,7 @@ export function foot(look: BridgeLook, n: number): Poly[] {
     return bar([x, y, FOOT], [x, y, top], look === "log" ? 6 : 4.4, look === "log" ? 5.2 : 3.6, color, 6);
   };
   const xs = [-END + 6, END - 6], ys = [-31, 31];
-  const braces = look === "lattice" || look === "covered" || look === "rope"
+  const braces = look === "lattice" || look === "covered"
     ? xs.flatMap((x) => [...bar([x, -31, FOOT + 4], [x, 31, top - 4], 1.8, 1.8, look === "lattice" ? IRON : WOOD_DARK, 4), ...bar([x, 31, FOOT + 4], [x, -31, top - 4], 1.8, 1.8, look === "lattice" ? IRON : WOOD_DARK, 4)])
     : [];
   return [...xs.flatMap((x) => ys.flatMap((y) => column(x, y))), ...braces];

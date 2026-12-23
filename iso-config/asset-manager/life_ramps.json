@@ -31,6 +31,78 @@
     {
       "row": 3,
       "label": "path_erail_ramp_high"
+    },
+    {
+      "row": 4,
+      "label": "path_earth_climb"
+    },
+    {
+      "row": 5,
+      "label": "path_earth_climb_half"
+    },
+    {
+      "row": 6,
+      "label": "path_earth_climb_fill"
+    },
+    {
+      "row": 7,
+      "label": "path_planks_climb"
+    },
+    {
+      "row": 8,
+      "label": "path_planks_climb_half"
+    },
+    {
+      "row": 9,
+      "label": "path_planks_climb_fill"
+    },
+    {
+      "row": 10,
+      "label": "path_gravel_climb"
+    },
+    {
+      "row": 11,
+      "label": "path_gravel_climb_half"
+    },
+    {
+      "row": 12,
+      "label": "path_gravel_climb_fill"
+    },
+    {
+      "row": 13,
+      "label": "path_stone_climb"
+    },
+    {
+      "row": 14,
+      "label": "path_stone_climb_half"
+    },
+    {
+      "row": 15,
+      "label": "path_stone_climb_fill"
+    },
+    {
+      "row": 16,
+      "label": "path_flagstone_climb"
+    },
+    {
+      "row": 17,
+      "label": "path_flagstone_climb_half"
+    },
+    {
+      "row": 18,
+      "label": "path_flagstone_climb_fill"
+    },
+    {
+      "row": 19,
+      "label": "path_asphalt_climb"
+    },
+    {
+      "row": 20,
+      "label": "path_asphalt_climb_half"
+    },
+    {
+      "row": 21,
+      "label": "path_asphalt_climb_fill"
     }
   ]
 }

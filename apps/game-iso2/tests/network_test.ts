@@ -1,4 +1,5 @@
 /** The living network of game-iso2: what a state gives to draw. */
+import { quayRoom } from "../web/js/play/network/movers.ts";
 import { assert, assertEquals, assertStrictEquals } from "jsr:@std/assert@1";
 import type { SceneGround, SceneSprite } from "../../../iso-game/protocol/scene.ts";
 import { levelAt as workerStyle } from "../web/js/play/network/geo.ts";
@@ -43,7 +44,8 @@ Deno.test("streets, crossings, steps, bridges and the sides of the graded land",
 
   const hill: Land = { level: (x) => x >= 2 ? 1 : 0 };
   const stepped = pathThings(state(line("earth", 4)), hill) as SceneGround[];
-  assertEquals(stepped.filter((t) => t.label === "path_earth_step").map((t) => [t.x, t.dir]), [[2, "SW"]]);
+  // one level: the lower tile is a way up (climbs_test.ts)
+  assertEquals(stepped.filter((t) => t.label !== "path_earth_5" && t.label !== "path_earth_4" && t.label !== "path_earth_1").map((t) => [t.label, t.x, t.dir]), [["path_earth_climb", 1, "NE"]]);
   // a save laid before the grading: two levels at once still have their stairs, three are a cliff
   const drop = (levels: number): string[] => (pathThings(state(line("earth", 4)), { level: (x) => x >= 2 ? levels : 0 }) as SceneGround[]).flatMap((t) => t.label?.includes("_step") ? [t.label] : []);
   assertEquals([drop(2), drop(3)], [["path_earth_step2"], []]);
@@ -158,4 +160,11 @@ Deno.test("a square of earth is painted whole without pavement; over two levels 
 Deno.test("a path saved as `true` is planks", () => {
   assertEquals([kindOf(true), kindOf("stone")], ["planks", "stone"]);
   assertEquals(labels(pathThings(state({ "0,0": true, "1,0": true }), flat))["net:0,0"], "path_planks_1 NE");
+});
+
+Deno.test("a boat keeps off the quay by half its length, a boat of the fishers too", () => {
+  const way = [{ x: 0, y: 0 }, { x: 20, y: 0 }];
+  assertEquals(quayRoom("cargo", way), 2 / 20);
+  assertEquals(quayRoom("barque_peche", way), 0.5 / 20);
+  assertEquals(quayRoom("cargo", [{ x: 0, y: 0 }, { x: 4, y: 0 }]), 0.25);
 });

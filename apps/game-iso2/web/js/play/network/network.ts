@@ -8,13 +8,14 @@
  */
 import type { SceneItems, SceneMark, SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, Rules } from "../../../../../../libs/engine/game/types.ts";
+import { footLift } from "./climb.ts";
 import { polesOf, wiresOf } from "../../../../../../libs/engine/game/wires.ts";
 import { armThings, BeltGoods, beltThings } from "./belts.ts";
 import { liftDecks } from "./decks.ts";
 import { key, xy } from "./geo.ts";
 import { Gliders } from "./motion.ts";
 import { Movers } from "./movers.ts";
-import { deckGround, deckLift, type Earthworks, earthSides, familyOf, type Land, pathThings, type Ramp, rampsOf } from "./paths.ts";
+import { deckGround, type Earthworks, earthSides, familyOf, type Land, pathThings, type Ramp, rampsOf } from "./paths.ts";
 import { platformThings, type Tails } from "./platforms.ts";
 import { lineThings, TrainThings } from "./trains.ts";
 
@@ -65,7 +66,7 @@ export class NetworkScene {
 
   /** The lift of a cart or a robot over a bridge, in the state of the last update. */
   private deck(x: number, y: number): number {
-    return this.state ? deckLift(this.state, this.natural, x, y) : 0;
+    return this.state ? footLift(this.state, this.natural, x, y) : 0;
   }
 
   private graded(s: GameState): Earthworks {
