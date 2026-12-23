@@ -93,14 +93,20 @@ const corner: Piece = (rng) => {
   return out;
 };
 
-/** The fountain of the square: a round stone basin, two bowls, a bronze figure. */
-const fountain: Piece = () => [
-  box("yardStone", 2, 2, 0.05, 0, 0, 0),
-  cyl("sill", 0.99, 0.06, 0, 0, 0, 20), cyl("cut", 0.85, 0.24, 0, 0, 0.06, 16), cyl("water", 0.74, 0.012, 0, 0, 0.3, 16),
-  cyl("cutB", 0.2, 0.55, 0, 0, 0.1, 10, 0.13), cyl("cut", 0.16, 0.1, 0, 0, 0.62, 12, 0.48), cyl("water", 0.42, 0.012, 0, 0, 0.72, 12),
-  cyl("cutB", 0.09, 0.42, 0, 0, 0.68, 8), cyl("cut", 0.08, 0.07, 0, 0, 1.08, 10, 0.24), cyl("bronze", 0.09, 0.3, 0, 0, 1.15, 7, 0.03),
-  { shape: "blob", detail: 0, role: "bronze", pos: [0, 0, 1.52], scale: [0.06, 0.06, 0.07] }, rod([0, 0, 1.38], [0.18, 0.04, 1.55], 0.018, 0.012, "bronze", 5),
-];
+/** The fountain of the square: a round stone basin (a ring, so its water shows), two bowls, a bronze figure. */
+const fountain: Piece = () => {
+  const out: Primitive[] = [box("paveStone", 2, 2, 0.085, 0, 0, 0), cyl("basinStone", 0.99, 0.1, 0, 0, 0, 24), cyl("water", 0.84, 0.012, 0, 0, 0.13, 24)];
+  for (let i = 0; i < 24; i++) {
+    const a = i * Math.PI / 12, c = Math.cos(a), s = Math.sin(a);
+    out.push(box("basinStone", 0.13, 0.245, 0.24, c * 0.86, s * 0.86, 0, a), box("basinRim", 0.17, 0.262, 0.04, c * 0.865, s * 0.865, 0.24, a));
+  }
+  out.push(
+    cyl("basinStone", 0.2, 0.55, 0, 0, 0.1, 10, 0.13), cyl("basinRim", 0.16, 0.1, 0, 0, 0.62, 12, 0.48), cyl("water", 0.43, 0.012, 0, 0, 0.72, 16),
+    cyl("basinStone", 0.09, 0.42, 0, 0, 0.68, 8), cyl("basinRim", 0.08, 0.07, 0, 0, 1.08, 10, 0.24), cyl("bronze", 0.09, 0.3, 0, 0, 1.15, 7, 0.03),
+    { shape: "blob", detail: 0, role: "bronze", pos: [0, 0, 1.52], scale: [0.06, 0.06, 0.07] }, rod([0, 0, 1.38], [0.18, 0.04, 1.55], 0.018, 0.012, "bronze", 5),
+  );
+  return out;
+};
 
 /** A newspaper kiosk: dark green, a dome of zinc. */
 const kiosk: Piece = () => [
@@ -137,12 +143,19 @@ const cafe: Piece = (rng) => {
   return out;
 };
 
-/** A street tree in its iron grate. */
+/** A street tree in its iron grate: a full dull crown (the street trims some square, see streetSheet). */
 const tree: Piece = (rng) => {
-  const out: Primitive[] = [box("iron", 0.55, 0.55, 0.015, 0, 0, 0), box("earthDark", 0.28, 0.28, 0.02, 0, 0, 0), cyl("log", 0.055, 0.62, 0, 0, 0, 6, 0.035)];
-  for (const [x, y, z, r] of [[0, 0, 0.92, 0.37], [0.18, 0.1, 0.82, 0.24], [-0.17, -0.07, 0.86, 0.25], [0.02, -0.12, 1.14, 0.22]]) {
-    out.push({ shape: "blob", detail: 1, role: rng() < 0.5 ? "foliage" : "foliageB", pos: [x, y, z], scale: [r, r, r * 0.85], jitter: 0.22, seed: Math.floor(rng() * 999) });
-  }
+  const out: Primitive[] = [box("earthDark", 0.44, 0.44, 0.012, 0, 0, 0), cyl("log", 0.06, 0.66, 0, 0, 0, 6, 0.038)];
+  // the iron grid at the foot: its frame and bars
+  for (let v = -0.18; v <= 0.19; v += 0.09) out.push(box("iron", 0.018, 0.44, 0.01, v, 0, 0.012));
+  for (const y of [-0.22, 0.22]) out.push(box("iron", 0.46, 0.022, 0.014, 0, y, 0.012));
+  const leaf = () => (rng() < 0.5 ? "foliage" : "foliageB");
+  const clump = (x: number, y: number, z: number, rx: number, rz: number) =>
+    out.push({ shape: "blob", detail: 1, role: leaf(), pos: [x, y, z], scale: [rx, rx, rz], jitter: 0.26, seed: Math.floor(rng() * 999) });
+  clump(0, 0, 0.98, 0.42, 0.36);
+  for (let i = 0; i < 6; i++) clump(Math.cos(i * 1.05) * 0.27, Math.sin(i * 1.05) * 0.27, 0.82 + rng() * 0.3, 0.23, 0.19);
+  for (let i = 0; i < 9; i++) clump(Math.cos(i * 0.7 + 0.4) * 0.3 * rng(), Math.sin(i * 0.7 + 0.4) * 0.3, 1.02 + rng() * 0.22, 0.14, 0.12);
+  clump(0.03, -0.03, 1.27, 0.25, 0.2);
   return out;
 };
 
@@ -170,7 +183,7 @@ const PALETTE: Record<string, string> = {
   zinc: "#525a60", zincPale: "#656b6e", slate: "#3d444d", skylight: "#9aa4a6", brickOld: "#83503f", clay: "#a8583a", glass: "#2c3a42", iron: "#2b2e2f", shopWood: "#45362a",
   shutGreen: "#56665a", shutGrey: "#8a8c87", shutBrown: "#6a5040", shutBlue: "#566675", shutPale: "#a8a495",
   clothRed: "#7e4438", clothGreen: "#4c5e47", clothOchre: "#9a7b45", clothBlue: "#465766", clothCream: "#b2a586",
-  bronze: "#4f6558", water: "#31464a", slateWarm: "#4a4340", tar: "#3a3936", shopGlass: "#2c3a42", kiosk: "#2f4035", poster: "#a89c80", horse: "#4a3426", foliage: "#56673a", foliageB: "#495a33",
+  bronze: "#4f6558", water: "#6b979c", basinStone: "#c4bca9", basinRim: "#d8d1bf", paveStone: "#8d887c", slateWarm: "#4a4340", tar: "#3a3936", shopGlass: "#2c3a42", kiosk: "#2f4035", poster: "#a89c80", horse: "#4a3426", foliage: "#6a7440", foliageB: "#56632f",
 };
 
 const base = pieceArchetype("paris", "Town of pale stone", PARIS_PIECES, false);
@@ -180,6 +193,6 @@ export const paris: BuildingArchetype = {
   materials: {
     ...WORKS_MATERIALS,
     stoneA: "plaster", stoneB: "plaster", stoneC: "plaster", stoneD: "plaster", stoneE: "plaster", stoneBrick: "brickwork", yardStone: "concrete", sill: "plain", cut: "concrete", cutB: "concrete",
-    zinc: "zinc", zincPale: "zinc", slate: "slate", slateWarm: "slate", tar: "asphalt", shopGlass: "shopglass", water: "plain", brickOld: "brickwork", clay: "plain", glass: "glass", shopWood: "wood", foliage: "leaf", foliageB: "leaf",
+    zinc: "zinc", zincPale: "zinc", slate: "slate", slateWarm: "slate", tar: "asphalt", shopGlass: "shopglass", water: "plain", basinStone: "concrete", basinRim: "plain", paveStone: "concrete", brickOld: "brickwork", clay: "plain", glass: "glass", shopWood: "wood", foliage: "leaf", foliageB: "leaf",
   },
 };

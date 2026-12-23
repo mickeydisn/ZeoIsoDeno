@@ -12,6 +12,7 @@ import { placeable } from "@iso-game/3d/placeable.ts";
 import { WALL_NIGHT } from "../../../iso-game/3d/night.ts";
 import type { ChunkWorld } from "../../../iso-game/3d/chunks.ts";
 import { trafficMeshes } from "./traffic.ts";
+import { strollerMeshes } from "./strollers.ts";
 
 const STREET_AGE = 6;
 /** The builds set down on a pavement. */
@@ -119,7 +120,7 @@ export function streetMeshes(s: GameState, street: Set<string>, block: { x: numb
       things.push(...furniture(street, x, y, wide, ground, world, material, shadows));
     }
   }
-  things.push(...trafficMeshes(s, street, block, height, material, shape));
+  things.push(...trafficMeshes(s, street, block, height, material, shape), ...strollerMeshes(s, street, block, height));
   if (!pos.length) return things;
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -154,8 +155,17 @@ function shape(id: string, r: number, seed: number): THREE.BufferGeometry {
   return g;
 }
 
-/** The broad-leaved trees of the forest that line a boulevard. */
-const STREET_TREES = ["vox_tree_oak", "vox_tree_default", "vox_tree_broad"];
+let clipped: THREE.BufferGeometry | undefined;
+/** The street tree with its crown cut square and flat, as along the avenues. */
+function trimmedTree(): THREE.BufferGeometry {
+  if (clipped) return clipped;
+  clipped = shape("arbre_rue", 0, 1).clone();
+  const p = clipped.getAttribute("position") as THREE.BufferAttribute;
+  const cut = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.68) p.setXYZ(i, cut(p.getX(i), -0.3, 0.3), cut(p.getY(i), 0.74, 1.2), cut(p.getZ(i), -0.3, 0.3));
+  clipped.computeVertexNormals();
+  return clipped;
+}
 
 /** The trees, lamps and benches the pavement grows by itself, on the side of a tile that leaves the street. */
 function furniture(street: Set<string>, x: number, y: number, wide: boolean, ground: number, world: ChunkWorld, material: THREE.Material, shadows: boolean): THREE.Mesh[] {
@@ -166,12 +176,12 @@ function furniture(street: Set<string>, x: number, y: number, wide: boolean, gro
   if (!id) return [];
   // a bench turns its back to the road
   const r = id === "banc_rue" ? (dy === -1 ? 0 : dy === 1 ? 2 : dx === 1 ? 1 : 3) : 0;
-  const n = along * 7 + Math.abs(x);
-  const forest = id === "arbre_rue" ? world.treeMesh(STREET_TREES[n % STREET_TREES.length], n) : null;
-  const mesh = forest ?? new THREE.Mesh(shape(id, r, 1), material);
+  // a whole stretch of a side is trimmed square, the next one grows free
+  const trimmed = Math.floor(along / 12) % 2 === 0;
+  const mesh = new THREE.Mesh(id === "arbre_rue" && trimmed ? trimmedTree() : shape(id, r, 1), material);
+  if (id === "arbre_rue" && !trimmed) mesh.scale.setScalar(0.92 + 0.16 * hash(x, y));
   const out = wide ? 0.18 : -0.3; // towards the road on a boulevard, against the houses in a narrow street
   mesh.position.set(x + 0.5 - dx * out, ground + 0.085, y + 0.5 - dy * out);
-  if (forest) return [mesh];
   mesh.castShadow = mesh.receiveShadow = shadows;
   mesh.userData.shared = true;
   if (id !== "reverbere") return [mesh];
