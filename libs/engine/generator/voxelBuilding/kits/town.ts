@@ -41,8 +41,8 @@ const stall: Piece = (rng) => {
 /** One tile of fence along x: two leaning posts, two split rails. 1 x 1, on the middle line. */
 const fence: Piece = (rng) => {
   const out: Primitive[] = [];
-  for (const x of [-0.46, 0]) out.push(rod([x, 0, 0], [x + (rng() - 0.5) * 0.04, (rng() - 0.5) * 0.04, 0.42 + rng() * 0.06], 0.033, 0.028, "log", 5));
-  for (const z of [0.18, 0.33]) out.push(rod([-0.49, 0, z + (rng() - 0.5) * 0.03], [0.49, 0, z + (rng() - 0.5) * 0.03], 0.02, 0.018, "logB", 5));
+  for (const x of [-0.43, 0]) out.push(rod([x, 0, 0], [x + (rng() - 0.5) * 0.04, (rng() - 0.5) * 0.04, 0.42 + rng() * 0.06], 0.033, 0.028, "log", 5));
+  for (const z of [0.18, 0.33]) out.push(rod([-0.48, 0, z + (rng() - 0.5) * 0.03], [0.48, 0, z + (rng() - 0.5) * 0.03], 0.02, 0.018, "logB", 5));
   return out;
 };
 

@@ -186,7 +186,7 @@ const cueilleurBle: Piece = (_p, rng, hr, fill) => {
     // le sillon de terre, puis des touffes de tiges fines, chacune coiffée de son épi penché
     out.push(box("earth", 1.14, 0.08, 0.035, 0.38, y + 0.16, 0));
     for (let k = 0; k < 13; k++) {
-      const x = -0.13 + k * 0.085 + (rng() - 0.5) * 0.04, j = (rng() - 0.5) * 0.09, h = 0.27 + 0.1 * rng(), lean = (rng() - 0.5) * 0.1;
+      const x = -0.13 + k * 0.083 + (rng() - 0.5) * 0.04, j = (rng() - 0.5) * 0.09, h = 0.27 + 0.1 * rng(), lean = (rng() - 0.5) * 0.1;
       const top: Vec3 = [x + lean, y + j + (rng() - 0.5) * 0.08, h];
       out.push(beam(k % 3 ? "wheat" : "wheatB", [x, y + j, 0], top, 0.028), beam("wheatEar", top, [top[0] + lean * 0.7, top[1], h + 0.1], 0.06));
     }

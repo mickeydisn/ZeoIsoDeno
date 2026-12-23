@@ -35,7 +35,7 @@ const POOL = new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.A
 
 const shapes = new Map<string, THREE.BufferGeometry>();
 /** The small things of the "town" kit are drawings, not builds of the rules. */
-const own = (build: string) => build.startsWith("bourgade_") || build === "tas_de_bois";
+const own = (build: string) => build.startsWith("bourgade_") || ["tas_de_bois", "barque_peche", "voilier"].includes(build);
 
 /** The drawing of a build, made once for each turn and variant. */
 function shape(rules: Rules, build: string, r: number, seed: number, age: number): THREE.BufferGeometry | null {
@@ -262,7 +262,7 @@ export class TownView {
       const plan = this.towns.get(t.id)!.plan;
       for (let i = 0; i < Math.min(townPeople(t), MOST_WALKERS / Math.max(1, near.length)) && n < MOST_WALKERS; i++) {
         const w = walkerAt(plan, i, k.hour, k.rise, k.set, now);
-        if (w) this.walkers.put(n++, this.at.set(w.x, this.height(w.x, w.y) ?? 0, w.y), w.turn, 0.85, TRADES[i % TRADES.length], i + t.id, w.moving);
+        if (w && !this.world?.wetTile(Math.floor(w.x), Math.floor(w.y))) this.walkers.put(n++, this.at.set(w.x, this.height(w.x, w.y) ?? 0, w.y), w.turn, 0.85, TRADES[i % TRADES.length], i + t.id, w.moving);
       }
       for (const l of s.links ?? []) {
         // boats have their own drawing (boatLinks.ts)

@@ -34,12 +34,14 @@ export function findPort(t: { x: number; y: number }, wet: (x: number, y: number
       for (let d = 6; d < far; d++) {
         const x = t.x + dx * d - dy * side, y = t.y + dy * d + dx * side;
         if (!wet(x, y)) continue;
+        // dry ground behind, wide enough for the nets and the crates
+        if ([-2, 0, 2].some((n) => wet(x - dx * 2 - dy * n, y - dy * 2 + dx * n))) continue;
         // a pond is no port: water for five tiles out and along the quay
         if ([2, 4].every((n) => wet(x + dx * n, y + dy * n)) && [-2, 2].every((n) => wet(x + dx * 2 - dy * n, y + dy * 2 + dx * n))) {
           best = { x, y, dx, dy };
           far = d;
+          break;
         }
-        break;
       }
     }
   }
