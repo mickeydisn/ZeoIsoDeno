@@ -4,6 +4,8 @@ import { SPECIALITY } from "@iso-engine/game/townLife.ts";
 import { linkBlocked } from "./linkState.ts";
 import { h } from "../../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
+import { count } from "@iso-engine/game/inventory.ts";
+import { iconUrl } from "../icons.ts";
 import { townsOpen } from "@iso-engine/game/towns.ts";
 import type { GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import type { WindowDef, WindowHost } from "../dock/windows.ts";
@@ -27,16 +29,34 @@ function select(label: string, cls: string, options: [string, string][]): HTMLSe
   return h("select", { class: cls, attrs: { "aria-label": label } }, ...options.map(([v, t]) => h("option", { value: v }, t))) as HTMLSelectElement;
 }
 
+/** "Plus" stays open while the window is drawn again. */
+let moreOpen = false;
+
+/** Items as their pictures with a number; the name stays under the mouse. */
+const goods = (rules: Rules, stacks: Stack[]) =>
+  stacks.map((x) => h("span", { class: "mp-good", title: nameOf(rules, x.id) }, h("i", { style: { "background-image": `url(${iconUrl(x.id)})` } }), h("b", {}, x.n)));
+
+/** One trade per village: what it wants, what it gives, one button. The ones the bag can pay come first. */
 function villages({ state, rules, act }: WindowHost): HTMLElement[] {
   const known = mapData(state, rules).marks.filter((m) => m.kind === "village" && (!selected || selected.id === m.id));
-  return known.flatMap((m) => {
-    const def = rules.neighbours!.find((n) => n.id === m.id)!;
-    const now = state.neighbours?.[m.id];
-    return [h("div", { class: "dk-row" },
-      h("span", { class: "grow" }, h("b", {}, `● ${def.name}`), ` : ${list(rules, def.wants)} → ${list(rules, def.gives)}. Confiance ${now?.trust ?? 0}.`),
-      h("button", { type: "button", class: "mp-trade", dataset: { id: m.id }, disabled: (now?.nextAt ?? 0) > state.time, onclick: () => act({ type: "trade", id: m.id }) },
-        (now?.nextAt ?? 0) > state.time ? "Ils préparent…" : "Échanger"))];
+  const def = (id: string) => rules.neighbours!.find((n) => n.id === id)!;
+  const can = (id: string) => def(id).wants.every((w) => count(state.inventory, w.id) >= w.n);
+  return known.sort((a, b) => Number(can(b.id)) - Number(can(a.id))).map((m) => {
+    const d = def(m.id), now = state.neighbours?.[m.id], wait = (now?.nextAt ?? 0) > state.time;
+    return h("div", { class: "dk-row mp-village", title: `${d.name}. Confiance ${now?.trust ?? 0}.` },
+      h("span", { class: "grow" }, ...goods(rules, d.wants), h("em", {}, "\u2192"), ...goods(rules, d.gives)),
+      h("button", { type: "button", class: "mp-trade", dataset: { id: m.id }, disabled: wait, onclick: () => act({ type: "trade", id: m.id }) }, wait ? "Ils préparent…" : "Échanger"));
   });
+}
+
+/** The side of the map: the place chosen, else the best trade; everything else behind "Plus". */
+function side(host: WindowHost, again: () => void): (HTMLElement | null)[] {
+  const trades = villages(host), rest = [...trades.slice(1), ...towns(host, again)];
+  const more = h("details", { class: "mp-more", open: moreOpen || !!picked }, h("summary", {}, "Plus"), ...rest,
+    h("p", { class: "dk-muted" }, "★ camp  ■ pièce  ▲ ruine  ◆ grotte  ● village  ⬟ ville"),
+    h("button", { type: "button", class: "mp-mini-toggle", onclick: () => (localStorage.setItem(MINI_KEY, miniOn() ? "0" : "1"), again()) }, miniOn() ? "Cacher la mini-carte" : "Montrer la mini-carte"));
+  more.addEventListener("toggle", () => (moreOpen = more.open));
+  return [card(host), trades[0] ? h("h3", {}, "Échanger") : null, trades[0] ?? null, more];
 }
 
 function towns(host: WindowHost, again: () => void): (HTMLElement | null)[] {
@@ -88,7 +108,7 @@ function towns(host: WindowHost, again: () => void): (HTMLElement | null)[] {
 }
 
 function card(host: WindowHost): HTMLElement | null {
-  if (!selected) return h("p", { class: "dk-muted" }, "Clique un lieu. Molette : zoom.");
+  if (!selected) return null;
   const home = mapData(host.state, host.rules).home;
   const far = Math.round(Math.hypot(selected.x - home.x, selected.y - home.y));
   return h("div", { class: "mp-card" }, h("h3", {}, `${selected.sign} ${selected.name}`), h("p", {}, `${selected.what} · ${far} cases`),
@@ -124,6 +144,7 @@ export const mapWindow: WindowDef = {
     const d = mapData(host.state, host.rules);
     if (selected) selected = thingsOf(d).find((t) => t.id === selected!.id) ?? null;
     canvas.show(d, host.state, host.rules, layer, townsOpen(host.state, host.rules) ? picked : null);
+    canvas.root.title = "Clique un lieu. Molette : zoom.";
     const tabs = h("div", { class: "mp-tabs" }, ...LAYERS.map(([id, label]) =>
       h("button", { type: "button", class: layer === id ? "on" : "", dataset: { layer: id }, onclick: () => {
         layer = id;
@@ -131,9 +152,7 @@ export const mapWindow: WindowDef = {
         again();
       } }, label)));
     return [h("div", { class: "mp-split" },
-      h("div", { class: "mp-left" }, tabs, canvas.root,
-        h("p", { class: "dk-muted" }, "★ camp  ■ pièce  ▲ ruine  ◆ grotte  ● village  ⬟ ville  ? la prochaine pièce"),
-        h("button", { type: "button", class: "mp-mini-toggle", onclick: () => (localStorage.setItem(MINI_KEY, miniOn() ? "0" : "1"), again()) }, miniOn() ? "Cacher la mini-carte" : "Montrer la mini-carte")),
-      h("div", { class: "mp-side" }, ...(layer === "none" ? [card(host), ...villages(host), ...towns(host, again)] : stopped(host)).filter((e): e is HTMLElement => !!e)))];
+      h("div", { class: "mp-left" }, tabs, canvas.root),
+      h("div", { class: "mp-side" }, ...(layer === "none" ? side(host, again) : stopped(host)).filter((e): e is HTMLElement => !!e)))];
   },
 };

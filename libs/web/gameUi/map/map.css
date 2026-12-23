@@ -15,3 +15,8 @@
 /* over the page rule for the 3D canvas: the map stays in its column */
 .dk-panel .mp-left canvas.mp-canvas { position: static !important; inset: auto !important; width: 100% !important; height: auto !important; max-height: 54vh; }
 .mp-blocked { color: #ff9b85; }
+.mp-village .grow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mp-village em { font-style: normal; font-size: 1.4em; }
+.mp-good { display: flex; align-items: center; gap: 2px; }
+.mp-good i { width: 36px; height: 36px; background: center / contain no-repeat; }
+.mp-more summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
