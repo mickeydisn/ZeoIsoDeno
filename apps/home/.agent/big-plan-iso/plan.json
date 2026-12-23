@@ -1091,44 +1091,44 @@
         {
           "id": "chemins-en-blocs",
           "title": "Les chemins suivent le terrain en blocs, sans pente",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "Un chemin reste plat sur chaque case. D'une case à la suivante, jamais plus d'une marche."
+          "detail": "Règle écrite et testée ; à voir dans le jeu."
         },
         {
           "id": "lisser-sous-chemin",
           "title": "Poser un chemin lisse le terrain",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "Le tracé applique l'action de terrain du jeu (lisser, mettre par paliers) sur ses cases et ses bords, en bougeant le moins de terre possible."
+          "detail": "Règle écrite et testée ; à voir dans le jeu."
         },
         {
           "id": "pente-unique-rail",
           "title": "Une seule pente pour les rails",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "Toujours la même montée, sur une ligne droite. Jamais de pente dans un virage, un aiguillage, une gare ou un passage à niveau."
+          "detail": "Règle et images faites ; à voir dans le jeu."
         },
         {
           "id": "terrasser-sous-rail",
           "title": "Poser un rail règle le terrain à cette pente",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "Remblai, tranchée ou pont selon la hauteur. Les bords rejoignent le terrain par paliers propres."
+          "detail": "Remblai, tranchée ou pont : 200 tracés testés sur 10 cartes."
         },
         {
           "id": "images-de-pente",
           "title": "Les images de rails en pente",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Quatre directions, rails simples et électriques, talus et bords compris."
+          "detail": "Quatre directions, rails simples et électriques, talus et bords. Une seule pente : 1 niveau sur 2 cases."
         },
         {
           "id": "trains-en-pente",
           "title": "Les trains montent et descendent penchés",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "Locomotives et wagons suivent la pente, sans saut au début ni à la fin."
+          "detail": "Images des wagons penchés faites ; reste à les faire rouler dans le jeu."
         },
         {
           "id": "apercu-terrassement",
@@ -1140,16 +1140,16 @@
         {
           "id": "ne-rien-casser",
           "title": "Ne jamais bouger le sol sous un bâtiment, l'eau ou une autre voie",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "Le tracé contourne, propose un pont ou dit pourquoi il refuse."
+          "detail": "Testé : aucun bâtiment, eau ou autre voie déplacé. À voir dans le jeu."
         },
         {
           "id": "terrain-garde",
           "title": "Le terrain changé est gardé dans la partie",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "Enregistré, relu, et la version 1 et la 3D ne changent pas."
+          "detail": "Enregistré et relu dans les tests."
         },
         {
           "id": "planche-relief",
@@ -1157,6 +1157,103 @@
           "state": "todo",
           "effort": "S",
           "detail": "Un chemin et une voie ferrée traversent les trois, dans les 4 directions, sans trou ni image coupée."
+        }
+      ]
+    },
+    {
+      "id": "relief-batiments-villes",
+      "title": "Étape 3 · Le relief sous les bâtiments et les villes",
+      "area": "iso-game",
+      "tags": [
+        "content",
+        "gameplay"
+      ],
+      "dependsOn": [
+        "relief-chemins-rails",
+        "terrain-commun"
+      ],
+      "score": 72,
+      "scoreWhy": "Demande de Gaïlen du 23/12 : un bâtiment est toujours posé à plat.",
+      "effort": "M",
+      "why": "Un bâtiment posé sur une pente flotte ou s'enfonce. Le sol doit être plat dessous et doux autour.",
+      "state": "Le jeu refuse déjà un terrain trop pentu, mais il n'aplatit rien. Les villes ne préparent pas leur terrain.",
+      "ideas": [],
+      "nextStep": "Écrire la règle d'aplatissement et ses limites, avec la même méthode que pour les chemins.",
+      "where": [
+        "libs/engine/game/grade.ts",
+        "libs/engine/generator/map",
+        "iso-game/features/terrain"
+      ],
+      "tasks": [
+        {
+          "id": "aplatir-dessous",
+          "title": "Le sol devient plat sous le bâtiment",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Avec l'action Flatten du jeu, à la hauteur qui bouge le moins de terre."
+        },
+        {
+          "id": "lisser-autour",
+          "title": "Le terrain autour rejoint le bâtiment en douceur",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Avec les actions Smooth et Level by steps : une marche au plus par case."
+        },
+        {
+          "id": "limite-hauteur",
+          "title": "Trop de différence de hauteur : on ne peut pas construire",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Limite selon la taille du bâtiment. Le jeu dit pourquoi et montre la bonne place la plus proche."
+        },
+        {
+          "id": "sol-protege",
+          "title": "Ne jamais toucher au sol des voisins, de l'eau ou des voies",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Si le bord ne peut pas être adouci, un petit mur propre, ou un refus."
+        },
+        {
+          "id": "entree-accessible",
+          "title": "L'entrée reste accessible",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Le chemin arrive à la porte à la même hauteur, ou une marche plus haut ou plus bas."
+        },
+        {
+          "id": "bord-de-l-eau",
+          "title": "Quais, ports et moulins gardent leur règle au bord de l'eau",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Le côté eau n'est pas remblayé."
+        },
+        {
+          "id": "villes-en-terrasses",
+          "title": "Les villes et les villages préparent leur terrain",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Chaque parcelle est plate, les rues montent d'une marche au plus. Un site trop pentu est refusé et la ville va ailleurs."
+        },
+        {
+          "id": "apercu-batiment",
+          "title": "Voir le terrain changé avant de poser",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Cases à creuser et à remblayer en couleur, bâtiment rouge et raison en clair si c'est refusé."
+        },
+        {
+          "id": "ameliorer-deplacer",
+          "title": "Améliorer, agrandir, démolir ou annuler sans abîmer le sol",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Annuler rend le terrain ; démolir le laisse plat."
+        },
+        {
+          "id": "planche-batiments",
+          "title": "Contrôle à l'image : pente, falaise, bord de l'eau, village",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Rien qui flotte, rien d'enfoncé, dans les 4 directions."
         }
       ]
     },
@@ -2030,7 +2127,7 @@
         {
           "id": "temps-morts",
           "title": "Remplir le long moment vide de l'âge 5",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "11,6 minutes sans nouveauté dans la partie du robot. À régler dans les règles, pour les deux jeux."
         },
@@ -2154,7 +2251,7 @@
         {
           "id": "temps-morts",
           "title": "Remplir les longs moments vides",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "7,9 minutes à l'âge 7 et 18,9 à l'âge 8 dans la partie du robot."
         },
