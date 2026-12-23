@@ -8,6 +8,7 @@ import { add } from "@iso-engine/game/inventory.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { flows } from "@iso-engine/game/flows.ts";
 import { checkRules, harvestRuleFor } from "@iso-engine/game/rules.ts";
+import { parse, serialize } from "@iso-engine/game/save.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
 
@@ -69,8 +70,12 @@ const have = (s: GameState, item: string) => s.stats.produced[item] ?? 0;
 
 // ---------- les règles ----------
 
-Deno.test("ressources : pin -> résine, fleur violette -> lin, argile au sol ; la pierre et l'argile se prennent à la main", () => {
-  assertEquals(harvestRuleFor(R, "VoxTree", "vox_tree_pineTallB")?.gives?.id, "resin");
+Deno.test("ressources : pin -> bois et résine, fleur violette -> lin, argile au sol ; la pierre et l'argile se prennent à la main", () => {
+  const pine = harvestRuleFor(R, "VoxTree", "vox_tree_pineTallB")!;
+  assertEquals([pine.gives?.id, pine.also?.id], ["wood", "resin"]);
+  // a pine is a tree like any other: same wood, gestures, tool, regrowth and seeds as the general rule
+  const { label: _, also: __, ...same } = pine;
+  assertEquals(same, harvestRuleFor(R, "VoxTree", "vox_tree_oak"));
   assertEquals(harvestRuleFor(R, "VoxTree", "vox_tree_oak")?.gives?.id, "wood");
   assertEquals(harvestRuleFor(R, "VoxFlower", "vox_flower_purpleA")?.gives?.id, "flax");
   assertEquals(harvestRuleFor(R, "VoxFlower", "vox_flower_yellowA")?.gives?.id, "fiber");
@@ -147,4 +152,46 @@ Deno.test("pierre du sol : un ramasseur de pierres posé sur le filon sort des p
   // un sol nu : refusé avec le texte
   const bare = sim(sim(h.s, { type: "move", x: 30, y: 2 }).state, { type: "place", build: "stonepicker", x: 30, y: 1, r: 0, cells: [{ x: 30, y: 1 }] }, world([]));
   assertEquals(bare.events[0].type, "refused");
+});
+
+// ---------- le pin : du bois comme tous les arbres, et de la résine ----------
+
+Deno.test("pin à la main : du bois à chaque geste, la résine quand il tombe ; le pin sauvage coupé ne revient pas", () => {
+  let s = sim(give(newGame(R, { seed: 1, start: { x: 40, y: 40 } }), {}), { type: "move", x: 40, y: 40 }).state;
+  const gains: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    s = pass(s, 1);
+    const r = sim(s, { type: "harvest", x: 40, y: 41, sheet: "VoxTree", label: "vox_tree_pineTallB" });
+    s = r.state;
+    gains.push(...r.events.flatMap((e) => e.type === "gain" ? [`${e.item} ${e.n}`] : []));
+  }
+  assertEquals(gains, ["wood 1", "wood 1", "resin 3", "wood 1"]);
+  assertEquals([have(s, "wood"), have(s, "resin")], [3, 3]);
+  assertEquals(s.harvested["40,41"], null);
+});
+
+Deno.test("pins : un poste de cueilleur en tire du bois, un résinier de la résine et le pin entaillé revient", () => {
+  for (const [build, item, other] of [["gatherer", "wood", "resin"], ["resintap", "resin", "wood"]]) {
+    const w = world(field(22, 0, "VoxTree", "vox_tree_pineTallB", 8));
+    const h = hamlet([["pile", "woodpile", 14], ["poste", build, 22, w]]);
+    const s = pass(h.s, 240, w);
+    assert(have(s, item) >= 6, `${build} : ${item} ${have(s, item)}`);
+    assertEquals(have(s, other), 0, build);
+    const cut = Object.values(s.harvested);
+    assert(cut.length > 0);
+    // le résinier entaille : le pin revient ; le poste à bois l'abat : un pin sauvage ne revient pas
+    assert(cut.every((back) => build === "resintap" ? back !== null : back === null), `${build} : ${cut}`);
+  }
+});
+
+Deno.test("une partie d'avant (pin coupé, résine au sac) s'ouvre et le pin voisin donne du bois", () => {
+  const old = give(newGame(R, { seed: 1, start: { x: 40, y: 40 } }), { resin: 5 });
+  old.harvested["40,41"] = 3; // the old pine rule: it was to come back
+  old.hits["41,40"] = 2; // a pine tapped twice of three
+  const { state, problems } = parse(serialize(old));
+  assertEquals(problems, []);
+  const s = pass(sim(state!, { type: "move", x: 40, y: 40 }).state, 4);
+  assertEquals(s.harvested["40,41"], undefined);
+  const r = sim(s, { type: "harvest", x: 41, y: 40, sheet: "VoxTree", label: "vox_tree_pineTallB" });
+  assertEquals(r.events.flatMap((e) => e.type === "gain" ? [`${e.item} ${e.n}`] : []), ["resin 3", "wood 1"]);
 });

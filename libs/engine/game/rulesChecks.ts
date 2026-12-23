@@ -103,6 +103,7 @@ export function checkNoDeadEnd(r: Reader, rules: Rules) {
   const renewable = new Set<string>();
   // an ore deposit (`vox_ore_*`) never grows back, but the map scatters deposits without end: the next one is farther away, never missing
   for (const h of [...rules.harvest, ...(rules.planets ?? []).flatMap((p) => p.harvest ?? [])]) if (h.gives && (h.regrow !== null || h.label?.startsWith("vox_ore_"))) renewable.add(h.gives.id);
+  for (const h of rules.harvest) if (h.also && h.regrow !== null) renewable.add(h.also.id);
   // a part of the capsule is found on the map, once
   for (const p of rules.parts ?? []) renewable.add(p.item);
   // and the villages and the second towns bring theirs for ever
@@ -157,7 +158,7 @@ export function checkKnowledgeCircle(r: Reader, rules: Rules) {
     const lockedOres = new Set(shut.flatMap((x) => x.effects.ores ?? []));
     // what can be had with all the rest of the game
     const have = new Set<string>();
-    for (const h of rules.harvest) if (h.gives && !lockedOres.has(h.gives.id)) have.add(h.gives.id);
+    for (const h of rules.harvest) for (const g of [h.gives, h.also]) if (g && !lockedOres.has(g.id)) have.add(g.id);
     const tables = new Set(rules.builds.filter((b) => b.role === "table" && !lockedBuilds.has(b.id)).map((b) => b.id));
     const makers: { in: Stack[]; out: Stack[] }[] = [
       ...rules.recipes.filter((x) => x.at === "hand" || tables.has(x.at)).map((x) => ({ in: x.in, out: [x.out] })),

@@ -56,6 +56,7 @@ One job each; the file says more at its top.
 ## Tools, materials, paths
 
 - `items[].use = { family, tier, speed, more?, reach? }` (tools only; families: axe, pickaxe, knife, hammer, shovel). `tools.ts` takes the best owned tool of the family a harvest rule names (`harvest[].tool.item` names the family through any of its items). `speed` divides the gestures, `more` adds pieces a gesture, `reach` adds tiles. `tool.tier` (iron, coal, copper veins: 2) keeps weaker tools out. An item without `use` keeps the old rule (own the named item).
+- `harvest[].also = { id, n, regrow? }`: a second thing of the plant (the resin of a pine). The hand gets it when the plant falls; a post of that item takes it instead of `gives` (`rules.ts` `postRule`), and with `regrow` the plant, a wild one too, is back after it (a tap does not fell the tree).
 - Hammer: a building site goes `speed` times faster, `reach` tiles further. A post can be given a spare set (action `equip`, paid like the tool): it works 10 % faster per tier (`Placed.gear`).
 - `recipes[].needs`: the research that opens a recipe. `recipes[].optional`: another way to get an item of the main chain; never made by itself as an ingredient (nor by the test robot).
 - Materials, each with two uses or more: charcoal (briquettes = coal, bronze), leather (iron and bronze tools), bronze ingot (four tools), gravel (path, concrete), concrete (asphalt, parpaings = cut stone).

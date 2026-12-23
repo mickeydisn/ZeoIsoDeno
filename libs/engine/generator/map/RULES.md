@@ -19,7 +19,7 @@ Chaque règle est un réglage dans `iso-config/generator-map/<carte>/items.json`
 | — | Un filon est riche au centre, pauvre au bord, son bord est cassé | labels `ore`, `ore_mid`, `ore_low` | — |
 | — | La même graine donne le même monde, morceau par morceau | — | « the same from another region » |
 
-Biomes de `bois-vallee` : plaine (`1`) = charbon, prairie (`-2`) = argile et lin, forêt de pins (`-6`) = pins (résine), montagne (`mont1`) = fer, forêt de feuillus (`2`) = cuivre (très loin du camp). La pierre est en plaine, prairie, forêt de feuillus et montagne, jamais en forêt de pins.
+Biomes de `bois-vallee` : plaine (`1`) = charbon, prairie (`-2`) = argile et lin, forêt de pins (`-6`) = pins (bois et résine), montagne (`mont1`) = fer, forêt de feuillus (`2`) = cuivre (très loin du camp). La pierre est en plaine, prairie, forêt de feuillus et montagne, jamais en forêt de pins.
 
 La matrice de `biomes.json` a été changée : la grande forêt proche du camp (au sud-ouest) est la forêt de pins `-6`, la forêt de feuillus `2` est passée à l'endroit où était la forêt de pins, à plus de 400 cases.
 

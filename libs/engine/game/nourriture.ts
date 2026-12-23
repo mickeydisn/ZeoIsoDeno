@@ -12,7 +12,7 @@ import type { Ctx } from "./ctx.ts";
 import { accepts } from "./conf.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { count } from "./inventory.ts";
-import { goneCode, harvestRuleFor, postRule, unlockOf } from "./rules.ts";
+import { givesItem, goneCode, harvestRuleFor, postRule, unlockOf } from "./rules.ts";
 import { addTo, amountOf, depotRoom } from "./walking.ts";
 import type { BuildDef, GameState, HarvestRule, Placed, Point, Rules, WorldView } from "./types.ts";
 
@@ -151,7 +151,7 @@ export function seedsOf(c: Ctx, rule: HarvestRule) {
 export function seedComing(c: Ctx, mid: Point, radius: number, item: string): boolean {
   return Object.entries(c.s.planted ?? {}).some(([k, e]) => {
     const [x, y] = k.split(",").map(Number);
-    return Math.hypot(x - mid.x, y - mid.y) <= radius && harvestRuleFor(c.rules, e.sheet, e.label)?.gives?.id === item;
+    return Math.hypot(x - mid.x, y - mid.y) <= radius && givesItem(harvestRuleFor(c.rules, e.sheet, e.label), item);
   });
 }
 
