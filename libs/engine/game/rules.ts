@@ -415,6 +415,12 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       rule.bonus = { id, n: Math.floor(r.num(bo.n, `${w}.bonus.n`, 1, 1, 100)), needs: r.str(bo.needs, `${w}.bonus.needs`) };
       if (bo.most !== undefined) rule.bonus.most = Math.floor(r.num(bo.most, `${w}.bonus.most`, 20, 1, 1e6));
     }
+    if (e.find !== undefined) {
+      const f = isObject(e.find) ? e.find : {};
+      const id = r.str(f.id, `${w}.find.id`);
+      if (!itemIds.has(id)) r.bad(`${w}.find.id`, `unknown item "${id}"`);
+      rule.find = { id, n: Math.floor(r.num(f.n, `${w}.find.n`, 1, 1, 100)), every: Math.floor(r.num(f.every, `${w}.find.every`, 10, 1, 1e6)) };
+    }
     if (e.tool !== undefined) {
       const t = isObject(e.tool) ? e.tool : {};
       const item = r.str(t.item, `${w}.tool.item`);
