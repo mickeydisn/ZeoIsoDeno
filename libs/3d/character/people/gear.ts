@@ -5,12 +5,17 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { Tile } from "./atlas.ts";
+import { brimShape, capeShape, hoodShape } from "./drapes.ts";
 
 export interface Gear {
   g: THREE.BufferGeometry;
   tile: Tile;
   tint?: number;
   joint: string;
+  /** Times brighter than its tint: a lamp that reads by night. */
+  glow?: number;
+  /** Its lower part follows the joint of the capes (poser.ts). */
+  sway?: boolean;
 }
 
 type Rest = (name: string) => THREE.Vector3;
@@ -66,14 +71,30 @@ function mantle(rest: Rest, tile: Tile, tint: number, long: number): Gear[] {
   return [on(rest, "spine_03", cape, 0, 0.05, -0.03, tile, tint), on(rest, "spine_03", back, 0, 0.14 - long / 2, -0.19, tile, tint)];
 }
 
+/** A crate of planks, dark gaps between them, corner posts, two ropes over it. */
+function crate(rest: Rest, x: number, y: number, z: number): Gear[] {
+  const part = (w: number, h: number, d: number, dx: number, dy: number, dz: number, tint: number) => on(rest, BACK, box(w, h, d).scale(1.14, 1.08, 1.1), x + dx * 1.14, y + dy * 1.08, z + dz * 1.1, "plain", tint);
+  const woods = [0xb88c54, 0x9c7442, 0xc89c60, 0xa47c4a];
+  return [
+    part(0.43, 0.29, 0.31, 0, 0, 0, 0x3c2a18),
+    ...[0, 1, 2, 3].map((i) => part(0.1, 0.025, 0.34, -0.168 + i * 0.112, 0.155, 0, woods[i])),
+    ...[0, 1, 2].flatMap((i) => [-1, 1].map((s) => part(0.46, 0.082, 0.022, 0, -0.1 + i * 0.1, s * 0.163, woods[(i + s + 4) % 4]))),
+    ...[0, 1, 2].flatMap((i) => [-1, 1].map((s) => part(0.022, 0.082, 0.33, s * 0.222, -0.1 + i * 0.1, 0, woods[(i * 3 + s + 4) % 4]))),
+    ...[-1, 1].flatMap((s) => [-1, 1].map((t) => part(0.04, 0.33, 0.04, s * 0.222, 0.005, t * 0.163, 0x6c4c2c))),
+    ...[-0.11, 0.11].map((dx) => part(0.016, 0.352, 0.372, dx, 0.005, 0, 0xc8ac74)),
+  ];
+}
+
 const HEAD = "Head", BACK = "spine_03";
 
 /** A hood open on the face, its point down the back. */
 function hood(rest: Rest, tint: number): Gear[] {
-  const sides = new THREE.SphereGeometry(0.19, 18, 8, Math.PI / 2 + 0.8, Math.PI * 2 - 1.6, 0.9, 1.4).scale(1.02, 1.05, 1.12);
-  const top = new THREE.SphereGeometry(0.19, 18, 6, 0, Math.PI * 2, 0, 0.92).scale(1.02, 1.05, 1.12);
-  const point = new THREE.ConeGeometry(0.11, 0.24, 8).rotateX(-2.2);
-  return [hat(rest, sides, 0.015, "cotton", tint, 0.005), hat(rest, top, 0.015, "cotton", tint, 0.005), hat(rest, point, 0.03, "cotton", tint, -0.19)];
+  return [hat(rest, hoodShape(), 0.015, "cotton", tint, 0.005)];
+}
+
+/** A pleated cape on the shoulders, down the back by `long`. */
+function cape(rest: Rest, tint: number, long: number): Gear[] {
+  return [{ ...on(rest, BACK, capeShape(long), 0, 0.17, -0.02, "cotton", tint), sway: true }];
 }
 
 /**
@@ -86,7 +107,12 @@ function hat(rest: Rest, g: THREE.BufferGeometry, y: number, tile: Tile, tint?: 
 const cap = (radius: number, share = 0.5) => new THREE.SphereGeometry(radius, 16, 8, 0, Math.PI * 2, 0, Math.PI * share);
 
 export const GEAR: Record<string, Make> = {
-  straw_hat: (r) => [hat(r, lathe([[0.1, 0.05], [0.2, 0.062], [0.3, 0.044], [0.315, 0.062], [0.2, 0.082], [0.11, 0.075]], 24), 0.02, "cotton", 0xffd030, -0.03), hat(r, cap(0.125).scale(1, 0.8, 1), 0.085, "cotton", 0xf0bc20, -0.03), hat(r, ring(0.125, 0.017), 0.092, "leather", 0xa05838, -0.03)],
+  straw_hat: (r) => [
+    hat(r, brimShape(0.345), 0.02, "plain", 0xe8d07c, -0.03),
+    hat(r, cap(0.125).scale(1, 0.8, 1), 0.085, "plain", 0xdcc470, -0.03),
+    ...[0.11, 0.14, 0.17].map((y, i) => hat(r, ring(0.116 - i * 0.026, 0.006), y, "plain", 0xa88c4c, -0.03)),
+    hat(r, ring(0.125, 0.017), 0.092, "leather", 0x9c5c40, -0.03),
+  ],
   /** The cook: a low linen cap, puffed over its stitched band. */
   cook_cap: (r) => [
     hat(r, cylinder(0.14, 0.135, 0.11, 18), 0.1, "cotton", 0xffffff, -0.01),
@@ -98,9 +124,10 @@ export const GEAR: Record<string, Make> = {
   headscarf: (r) => [hat(r, cap(0.168, 0.52).scale(1.02, 0.9, 1.08), 0.015, "rope", 0x8c6450), hat(r, new THREE.ConeGeometry(0.1, 0.24, 6).scale(1, 1, 0.4).rotateX(-2.7), -0.03, "rope", 0x8c6450, -0.19)],
   /** The fisher: a small felt hat, a short brim turned down. */
   fish_cap: (r) => [
-    hat(r, dome(0.2).scale(1, 0.95, 1.05), 0.05, "cotton", 0x2fa04c, -0.02),
-    hat(r, cylinder(0.215, 0.29, 0.045, 20), 0.06, "cotton", 0x268a40, -0.02),
-    hat(r, ball(0.035), 0.245, "cotton", 0x1e6c34, -0.02),
+    hat(r, dome(0.2).scale(1, 0.95, 1.05), 0.05, "weave", 0x6c9c60, -0.02),
+    hat(r, ring(0.198, 0.016), 0.075, "leather", 0x8c6c44, -0.02),
+    hat(r, brimShape(0.295, false), 0.0, "plain", 0x3c683c, -0.02),
+    hat(r, ball(0.035), 0.245, "cotton", 0x365a32, -0.02),
   ],
   /** A knot of hair low on the nape, in the person's own hair colour (merge.ts). */
   low_knot: (r) => [on(r, HEAD, ball(0.07).scale(1.15, 1, 0.9), 0, 0.0, -0.13, "hair"), on(r, HEAD, ring(0.035, 0.012).rotateX(Math.PI / 2), 0, 0.0, -0.195, "leather")],
@@ -109,12 +136,12 @@ export const GEAR: Record<string, Make> = {
     hat(r, cap(0.185).scale(1, 0.95, 1.08), 0.045, "leather", 0xc07c40, -0.02),
     hat(r, ring(0.19, 0.028).scale(1, 1, 1.08), 0.05, "leather", 0x70482c, -0.02),
     hat(r, box(0.035, 0.03, 0.36), 0.215, "leather", 0x70482c, -0.02),
-    hat(r, ball(0.062), 0.11, "plain", 0xfff0a0, 0.17),
+    { ...hat(r, ball(0.062), 0.11, "plain", 0xffd870, 0.17), glow: 1.7 },
   ],
   lantern: (r) => [
     held(r, ring(0.04, 0.008).rotateX(Math.PI / 2), "plain", 0x40403c),
     held(r, cylinder(0.02, 0.07, 0.04, 8).translate(0, -0.06, 0), "plain", 0x50504c),
-    held(r, cylinder(0.052, 0.052, 0.11, 8).translate(0, -0.135, 0), "plain", 0xffd060),
+    { ...held(r, cylinder(0.052, 0.052, 0.11, 8).translate(0, -0.135, 0), "plain", 0xffd060), glow: 1.6 },
     held(r, cylinder(0.065, 0.065, 0.025, 8).translate(0, -0.2, 0), "plain", 0x50504c),
   ],
   fur_cap: (r) => [hat(r, cap(0.17), 0.02, "fur", 0xa89478), hat(r, ring(0.16, 0.038), 0.035, "fur", 0x6e5c48)],
@@ -127,8 +154,7 @@ export const GEAR: Record<string, Make> = {
   frame: (r) => [
     on(r, BACK, cylinder(0.25, 0.19, 0.56, 14), 0, 0.0, -0.36, "straps", 0xe8c48c),
     ...[-0.2, 0.04, 0.27].map((y) => on(r, BACK, ring(0.19 + 0.11 * (y + 0.28) * 0.9 + 0.012, 0.018), 0, y, -0.36, "rope")),
-    on(r, BACK, box(0.46, 0.3, 0.34), 0.01, 0.43, -0.37, "wood", 0xf4d8a4),
-    ...[-0.12, 0.12].map((y) => on(r, BACK, box(0.48, 0.035, 0.36), 0.01, 0.43 + y, -0.37, "wood", 0x8c6440)),
+    ...crate(r, 0.01, 0.43, -0.37),
   ],
   /** The builder: planks across the back and a coil of rope. */
   planks: (r) => [
@@ -242,20 +268,22 @@ export const GEAR: Record<string, Make> = {
   net: (r) => netted(r),
   /** The builder: two planks on the left shoulder and a coil of rope at the hip. */
   shoulder_planks: (r) => [
-    on(r, BACK, box(0.17, 0.13, 1.5).rotateX(-0.12).rotateY(-0.35), 0.24, 0.24, 0, "wood", 0xf4d49c),
+    on(r, BACK, box(0.17, 0.13, 1.5).rotateX(-0.12).rotateY(-0.35), 0.24, 0.24, 0, "plain", 0xc8945a),
+    ...[-0.05, -0.012, 0.022, 0.058].map((x, i) => on(r, BACK, box(0.012 + 0.006 * (i % 2), 0.006, 1.3 - i * 0.24).translate(x, 0.066, ((i * 3) % 4) * 0.08 - 0.12).rotateX(-0.12).rotateY(-0.35), 0.24, 0.24, 0, "plain", 0x8c6434)),
+    ...[-1, 1].map((x) => on(r, x < 0 ? "upperarm_r" : "upperarm_l", dome(0.14).scale(1.05, 0.7, 1.05), x * 0.02, 0.012, 0, "weave", 0xff7c14)),
     ...[-0.76, 0.76].map((z) => on(r, BACK, box(0.175, 0.135, 0.03).translate(0, 0, z).rotateX(-0.12).rotateY(-0.35), 0.24, 0.24, 0, "cut", 0xffffff)),
     on(r, "pelvis", new THREE.TorusGeometry(0.11, 0.035, 7, 16).rotateY(Math.PI / 2), -0.29, -0.03, 0, "rope"),
   ],
   gourd: (r) => [on(r, "pelvis", ball(0.09), -0.26, -0.02, 0.02, "plain", 0xc09458), on(r, "pelvis", ball(0.055), -0.26, 0.09, 0.02, "plain", 0xc09458)],
   /** The smith: a dark red hood and shoulder pieces. */
-  smith_hood: (r) => hood(r, 0xb02c24),
-  smith_shoulders: (r) => [-1, 1].map((x) => on(r, x < 0 ? "upperarm_r" : "upperarm_l", dome(0.155).scale(1, 0.85, 1), x * 0.03, -0.005, 0, "cotton", 0xa82820)),
+  smith_hood: (r) => hood(r, 0x9c3c30),
+  smith_shoulders: (r) => [-1, 1].map((x) => on(r, x < 0 ? "upperarm_r" : "upperarm_l", dome(0.155).scale(1, 0.85, 1), x * 0.03, -0.005, 0, "cotton", 0x8c342c)),
   /** The scholar: a blue hood and cape. */
-  blue_hood: (r) => hood(r, 0x2c64d8),
-  blue_cape: (r) => mantle(r, "cotton", 0x2c64d8, 0.85),
+  blue_hood: (r) => hood(r, 0x46669c),
+  blue_cape: (r) => cape(r, 0x46669c, 0.85),
   /** Without a trade: a cream hood and cape. */
-  cream_hood: (r) => hood(r, 0xf4ecd4),
-  cream_cape: (r) => mantle(r, "cotton", 0xf4ecd4, 0.7),
+  cream_hood: (r) => hood(r, 0xdccfae),
+  cream_cape: (r) => cape(r, 0xdccfae, 0.7),
   /** The survivor: what is left of the suit of the capsule, pale plates and orange patches over the leather. */
   suit: (r) => [
     on(r, BACK, ring(0.16, 0.05).scale(1.15, 1, 1), 0, 0.17, 0.01, "plain", 0xe4e0d4),

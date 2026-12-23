@@ -58,6 +58,8 @@ export interface Stance {
   tool?: number[];
   /** Metres between the two hands on the haft (the left one follows the tool). */
   grip?: number;
+  /** Both hands are busy: the tool is put away while standing and walking. */
+  stow?: boolean;
   /** Chin up and arms close to the body. */
   ease?: boolean;
   /** The hands are held only standing: they swing with the walk. */

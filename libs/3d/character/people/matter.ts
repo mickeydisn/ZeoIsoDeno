@@ -40,7 +40,7 @@ export const MATTER_COLOUR = `
   } else if (cloth) {
     float weave = sin(vRest.x * 520.0 + vRest.z * 310.0) * sin(vRest.y * 520.0);
     float fine = 1.0 - smoothstep(0.002, 0.006, texel3);
-    diffuseColor.rgb *= 0.95 + 0.1 * big + 0.09 * weave * fine * (isCell(cell, 11.0) ? 0.0 : 1.0);
+    diffuseColor.rgb *= 0.86 + 0.18 * big + 0.1 * noise3(vRest * 27.0) + 0.1 * weave * fine * (isCell(cell, 11.0) ? 0.0 : 1.0);
     bumpH = (noise3(vRest * vec3(30.0, 12.0, 30.0)) * 0.003 + weave * 0.0008 * fine * (isCell(cell, 11.0) ? 0.0 : 1.0)) * near;
   } else if (fur || hair) {
     float strand = noise3(vRest * vec3(120.0, 16.0, 120.0) + big * 2.0);
@@ -69,14 +69,15 @@ export const MATTER_RELIEF = `
 
 /** How each matter shines. */
 export const MATTER_SHINE = `
-  float shine = 0.012, sharp = 8.0;
-  if (skin) { shine = 0.03; sharp = 12.0; }
-  else if (leather) { shine = 0.035; sharp = 18.0; }
-  else if (hair) { shine = 0.022; sharp = 26.0; }
-  else if (metal) { shine = cell > 19.5 ? 0.75 : 0.45; sharp = 90.0; }
+  // wool, straw, felt and fur stay matt, even under the rain: only skin, leather and metal catch it
+  float shine = 0.004, sharp = 8.0, wet = 0.0;
+  if (skin) { shine = 0.03; sharp = 12.0; wet = 0.06; }
+  else if (leather) { shine = 0.025; sharp = 18.0; wet = 0.06; }
+  else if (hair) { shine = 0.015; sharp = 26.0; wet = 0.02; }
+  else if (metal) { shine = cell > 19.5 ? 0.75 : 0.45; sharp = 90.0; wet = 0.15; }
   else if (isCell(cell, 15.0)) { shine = 0.9; sharp = 90.0; }
-  material.specularColor = vec3(shine + 0.28 * uWet);
-  material.specularShininess = mix(sharp, 60.0, uWet);
+  material.specularColor = vec3(shine + wet * uWet);
+  material.specularShininess = sharp;
 `;
 
 /** The extra light on a person, added to the lit colour (linear). */

@@ -36,6 +36,20 @@ interface Added {
   /** The joint it follows whole; none: the weights of the geometry. */
   joint?: number;
   kind?: number;
+  glow?: number;
+}
+
+/** Weights of a hanging cloth: its top on `joint`, its foot on `loose`, shared in between (bytes, as the file's). */
+function hang(g: THREE.BufferGeometry, joint: number, loose: number): void {
+  const p = g.getAttribute("position"), box = new THREE.Box3().setFromBufferAttribute(p as THREE.BufferAttribute);
+  const joints: number[] = [], weights: number[] = [];
+  for (let i = 0; i < p.count; i++) {
+    const down = (box.max.y - p.getY(i)) / (box.max.y - box.min.y), share = THREE.MathUtils.smoothstep(down, 0.1, 0.8);
+    joints.push(joint, loose, 0, 0);
+    weights.push(255 * (1 - share), 255 * share, 0, 0);
+  }
+  g.setAttribute("skinIndex", new THREE.Float32BufferAttribute(joints, 4));
+  g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(weights, 4));
 }
 
 function join(list: Added[]): THREE.BufferGeometry {
@@ -46,7 +60,7 @@ function join(list: Added[]): THREE.BufferGeometry {
     const first = position.length / 3, p = a.g.getAttribute("position"), n = a.g.getAttribute("normal"), t = a.g.getAttribute("uv");
     const light = a.g.getAttribute("color"), own = a.g.getAttribute("skinIndex"), share = a.g.getAttribute("skinWeight");
     const [cell, base] = tileOf(a.tile);
-    tint.setHex(a.tint ?? 0xffffff).multiply(new THREE.Color(base));
+    tint.setHex(a.tint ?? 0xffffff).multiply(new THREE.Color(base)).multiplyScalar(a.glow ?? 1);
     for (let i = 0; i < p.count; i++) {
       position.push(p.getX(i), p.getY(i), p.getZ(i));
       normal.push(n.getX(i), n.getY(i), n.getZ(i));
@@ -114,7 +128,7 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
     if (suited && piece === "arms") continue;
     const source = part(piece);
     const flat = sex === "female" ? FLAT[piece] : undefined;
-    const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source, wear.brow * (sex === "female" ? 0.75 : 1))
+    const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source, wear.brow * (sex === "female" ? 0.45 : 1))
       : flat !== undefined ? straight(source, rest("spine_03"), rest("pelvis"), flat, piece === "head" ? rest("neck_01").y - 0.02 : Infinity)
       : source;
     // bare upper arms would come through a sleeve: under cloth only the forearms and hands are kept
@@ -158,7 +172,11 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   // hats and loads stay at every detail: they tell the trades apart from far
   const hair = wear.worn.find(([, tile]) => tile === "hair")?.[2];
   for (const name of wear.gear) if (name !== "spacesuit") {
-    for (const p of GEAR[name](rest)) list.push({ ...p, tint: p.tile === "hair" ? hair : p.tint, joint: names.indexOf(p.joint), kind: PLAIN });
+    for (const p of GEAR[name](rest)) {
+      const joint = names.indexOf(p.joint);
+      if (p.sway) hang(p.g, joint, names.length + 2);
+      list.push({ ...p, tint: p.tile === "hair" ? hair : p.tint, joint: p.sway ? undefined : joint, kind: PLAIN });
+    }
   }
   if (wear.basket) for (const p of basketParts(wear.basket, chest)) list.push({ ...p, joint: names.indexOf("spine_03"), kind: PLAIN });
   if (wear.tool) for (const p of toolParts(wear.tool)) list.push({ ...p, joint: names.length, kind: held });

@@ -26,37 +26,40 @@ try {
       draw(z, w, lod, size, dt, speed);
     };
   }, TRADES);
-  // grass: flat open land; sand: a bank of the water with room for ten
+  // ten on free ground, two lines of five across the screen, away from the wreck; sand: the line with most water by it
   const spots = await p.evaluate(() => {
     const j = (globalThis as any).__jeu, w = (globalThis as any).__w3d;
     const cx = Math.round(w.player.pos.x), cy = Math.round(w.player.pos.z);
-    const ground = (x: number, y: number) => j.works.groundOf([{ x, y }]);
-    const clear = (x: number, y: number) => {
-      const g = ground(x, y), plant = w.world.plantAt(x, y);
-      return !!g && g.dry && g.slope < 0.4 && !plant?.tree && plant?.sheet !== "VoxRock" && Math.hypot(x - cx, y - cy) > 14;
+    const ground = (x: number, y: number) => j.works.groundOf([{ x: Math.round(x), y: Math.round(y) }]);
+    const empty = (x: number, y: number) => {
+      const g = ground(x, y), plant = w.world.plantAt(Math.round(x), Math.round(y));
+      return !!g && g.dry && g.slope < 0.4 && !plant?.tree && plant?.sheet !== "VoxRock";
     };
-    const shore = (x: number, y: number) => clear(x, y) && [[2, 0], [-2, 0], [0, 2], [0, -2]].some(([a, c]) => ground(x + a, y + c)?.dry === false);
-    const find = (fit: (x: number, y: number) => boolean, want: number) => {
-      let best: { x: number; y: number }[] = [];
-      for (let d = 2; d < 90 && best.length < want; d += 2) {
-        for (let dy = -d; dy <= d; dy += 3) {
-          for (let dx = -d; dx <= d; dx += 3) {
-            const found: { x: number; y: number }[] = [];
-            for (let y = 0; y < 6; y += 2) {
-              for (let x = 0; x < 13 && found.length < want; x += 2) if (fit(cx + dx + x, cy + dy + y)) found.push({ x: cx + dx + x, y: cy + dy + y });
-            }
-            if (found.length > best.length) best = found;
-          }
+    const clear = (x: number, y: number) => Math.hypot(x - cx, y - cy) > 24 && [-1, 0, 1].every((a) => [-1, 0, 1].every((c) => empty(x + a, y + c)));
+    const wet = (x: number, y: number) => [[3, 0], [-3, 0], [0, 3], [0, -3]].some(([a, c]) => ground(x + a, y + c)?.dry === false) ? 1 : 0;
+    const line = (x: number, y: number) => Array.from({ length: 10 }, (_, i) => {
+      const along = (i % 5) - 2, down = Math.floor(i / 5) * 2 - 1;
+      return { x: x + along * 1.3 + down * 0.9, y: y - along * 1.3 + down * 0.9 };
+    });
+    let grass: { x: number; y: number }[] = [], sand: { x: number; y: number }[] = [], most = 0;
+    for (let d = 24; d < 110 && (!grass.length || most < 4); d += 3) {
+      for (let dy = -d; dy <= d; dy += 3) {
+        for (let dx = -d; dx <= d; dx += 3) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== d && d > 24) continue;
+          const row = line(cx + dx, cy + dy);
+          if (!row.every((q) => clear(q.x, q.y))) continue;
+          const water = row.reduce((n, q) => n + wet(q.x, q.y), 0);
+          if (!grass.length && !water) grass = row;
+          if (water > most) sand = row, most = water;
         }
       }
-      return best;
-    };
-    return { grass: find(clear, 10), sand: find(shore, 10) };
+    }
+    return { grass, sand };
   });
   const rows: Record<string, { x: number; y: number }[]> = { ...spots, paving: spots.grass };
   const shots: { name: string; px: number; people: { trade: string; x: number; y: number }[] }[] = [];
   for (const [ground, places] of Object.entries(rows)) {
-    if (places.length < 6) {
+    if (places.length < 10) {
       console.log("no place for", ground, places.length);
       continue;
     }
@@ -64,6 +67,7 @@ try {
       const j = (globalThis as any).__jeu, w = (globalThis as any).__w3d, s = j.session.state;
       const mid = { x: places.reduce((a, q) => a + q.x, 0) / places.length, y: places.reduce((a, q) => a + q.y, 0) / places.length };
       s.age = 3, s.player.x = w.player.pos.x = mid.x, s.player.y = w.player.pos.z = mid.y + 0.5;
+      w.player.pos.x = s.player.x = mid.x;
       if (paved) for (let y = -4; y < 10; y++) for (let x = -9; x < 10; x++) s.paths[`${Math.round(mid.x) + x},${Math.round(mid.y) + y}`] = "flagstone";
       s.citizens = places.map((q, i) => ({ id: 7000 + i, name: "N" + i, home: 0, job: null, depot: null, phase: "idle", x: q.x, y: q.y, carry: null, route: [], leg: 0, timer: 0, why: null }));
       // the player steps aside, the camera stays on the row

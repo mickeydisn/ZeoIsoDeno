@@ -77,7 +77,7 @@ export function peopleMaterials(atlas: THREE.Texture, relief: THREE.Texture, pos
         ${MATTER_COLOUR}
         // from far: lighter in the dark tones and a little more colour, so nobody melts into the ground
         float grey = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
-        vec3 bright = pow(max(mix(vec3(grey), diffuseColor.rgb, 1.3), 0.0), vec3(0.72)) * 1.08;
+        vec3 bright = pow(max(mix(vec3(grey), diffuseColor.rgb, 1.12), 0.0), vec3(0.76)) * 1.04;
         diffuseColor.rgb = mix(diffuseColor.rgb, bright, vFar * vLift);`)
       .replace("#include <normal_fragment_maps>", `
         vec3 mapN = texture2DGradEXT(normalMap, st, dFdx(vUv) * vec2(0.246, ${0.985 / ROWS}), dFdy(vUv) * vec2(0.246, ${0.985 / ROWS})).xyz * 2.0 - 1.0;
@@ -92,7 +92,7 @@ export function peopleMaterials(atlas: THREE.Texture, relief: THREE.Texture, pos
         ${MATTER_LIGHT}
         // the thin light edge on the side of the sun (up and left of the screen), and a floor of light at night
         float edgeLit = smoothstep(0.35, 0.75, 1.0 - abs(dot(normal, normalize(vViewPosition)))) * max(dot(normal, normalize(vec3(-0.6, 0.7, 0.35))), 0.0);
-        outgoingLight += vFar * vLift * (vec3(0.6, 0.55, 0.42) * edgeLit + diffuseColor.rgb * 0.1);`);
+        outgoingLight += vFar * vLift * ((diffuseColor.rgb * 0.6 + vec3(0.07, 0.06, 0.045)) * edgeLit + diffuseColor.rgb * 0.1);`);
   });
   const line = new THREE.MeshBasicMaterial({ color: 0x261509, side: THREE.BackSide });
   patch(line, uniforms, (shader) => {
