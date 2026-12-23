@@ -21,10 +21,12 @@ import { count } from "@iso-engine/game/inventory.ts";
 import { reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameEvent, GameState, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { ChunkWorld, PlantRef } from "@iso-game/3d/chunks.ts";
-import { footprintSize } from "@iso-game/3d/placeable.ts";
+import { footprint, footprintSize } from "@iso-game/3d/placeable.ts";
 import { isOre } from "@iso-game/3d/flora.ts";
 import type { Mode, Scene3D } from "@iso-game/3d/scene.ts";
 import { Sailor } from "./sailor.ts";
+import { streetTiles } from "./streetSheet.ts";
+import { facing, rowPlaces } from "./townLaying.ts";
 import { sortBag } from "../../../libs/web/gameUi/bagLogic.ts";
 import { Hotbar, PATH } from "../../../libs/web/gameUi/hotbar.ts";
 import { actionOf, FIXED_KEYS, keyName, liveKeys } from "../../../libs/web/gameUi/settings.ts";
@@ -65,7 +67,9 @@ import { dayInfo } from "../../../libs/web/gameUi/day/dayText.ts";
 import { substeps } from "../../../libs/web/gameUi/day/speed.ts";
 import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { OutingView } from "../../../libs/web/gameUi/outingView.ts";
-import { OUTING_REACH, outingNow } from "@iso-engine/game/outings.ts";
+import { OutingScene } from "./outingScene.ts";
+import { outingNow } from "@iso-engine/game/outings.ts";
+import { visitNow } from "@iso-engine/game/visits.ts";
 import { momentsOf } from "../../../libs/web/gameUi/moments.ts";
 import { buildIconUrl } from "../../../libs/web/gameUi/buildIcons.ts";
 import { iconUrl } from "../../../libs/web/gameUi/icons.ts";
@@ -121,6 +125,7 @@ export class GameView {
   private extending: Help = { from: null };
   tutorial: TutorialView | null = null;
   private outing: OutingView | null = null;
+  private outingScene: OutingScene | null = null;
   private turn = 0;
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
   private chosen: NewGameChoice | null = null;
@@ -385,7 +390,7 @@ export class GameView {
     const e = this.session?.dispatch(a).find((x) => x.type === "placed");
     if (e?.type !== "placed") return null;
     afterPlace(this.extending, this.session!, this.rules!, this.view, e.id, (text) => this.hud?.message(text, "info"));
-    return { id: e.id, build: a.build, x: a.x, y: a.y, r: this.turn, cells: a.cells ?? [] };
+    return { id: e.id, build: a.build, x: a.x, y: a.y, r: a.r ?? this.turn, cells: a.cells ?? [] };
   }
 
   /** Fin d'un geste de pose : tout ce qui a été posé s'annule d'un coup ; la main est vidée sauf si on a tenu Maj ou tiré une ligne. */
@@ -421,6 +426,11 @@ export class GameView {
     for (const k of [...want]) {
       const [x, y] = xy(k);
       for (const [ax, ay] of [[x + 1, y], [x, y + 1], [x + 1, y + 1]]) if (isShrub(this.world.plantAt(ax, ay))) want.add(tileKey(ax, ay));
+    }
+    // the slabs of ore beside a paved street spread over its pavement
+    for (const k of streetTiles(s)) {
+      const [x, y] = xy(k);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (isOre(this.world.plantAt(x + dx, y + dy)?.label ?? "")) want.add(tileKey(x + dx, y + dy));
     }
     for (const k of [...this.covered]) {
       if (want.has(k)) continue;
@@ -487,7 +497,28 @@ export class GameView {
     const t = this.tool, at = this.aim.point;
     if (t?.kind !== "build" || !at) return null;
     const cells = cellsAt(t.model, at);
-    return { type: "place", build: t.id, x: cells[0].x, y: cells[0].y, r: this.turn, cells };
+    return { type: "place", build: t.id, x: cells[0].x, y: cells[0].y, r: this.turnFor(t.model, cells), cells };
+  }
+
+  /** An apartment block turns its front to the street by itself, as long as the player has not turned it. */
+  private turnFor(model: string, cells: Point[]): number {
+    const paths = this.session?.state.paths;
+    if (this.turn || !model.startsWith("immeuble") || !paths) return this.turn;
+    return facing(cells, (x, y) => !!paths[tileKey(x, y)], model === "immeuble_coin") ?? this.turn;
+  }
+
+  /** Homes and street things: a held click dragged along sets them side by side. */
+  private layRow(rules: Rules, sr: { pieces: Piece[]; last: Point; moved: boolean }, t: { id: string; model: string }): void {
+    const def = rules.builds.find((b) => b.id === t.id), here = this.placing();
+    if (!here || (def?.role !== "house" && def?.role !== "decor")) return;
+    const { w, h } = footprintSize(t.model), from = sr.pieces[sr.pieces.length - 1];
+    for (const c of rowPlaces(from, here, w, h)) {
+      const cells = footprint(t.model, c);
+      const piece = this.place({ type: "place", build: t.id, x: c.x, y: c.y, r: this.turnFor(t.model, cells), cells });
+      if (!piece) return; // taken, or nothing left to pay with: the refusal says which
+      sr.pieces.push(piece);
+      sr.moved = true;
+    }
   }
 
   /** Each frame with a tool in hand: the ghost and why it is refused, or the path being drawn. */
@@ -504,6 +535,7 @@ export class GameView {
       sr.last = this.aim.tile;
       sr.moved = true;
     }
+    if (sr && !sr.one && this.aim.tile) this.layRow(rules, sr, t);
     const a = this.placing();
     if (!a) {
       this.works.ghost(null);
@@ -826,6 +858,7 @@ export class GameView {
           break;
       }
     }
+    for (const e of events) if (e.type === "outingDone") this.outing?.fly(e.item);
     for (const m of momentsOf(events, this.session.state, this.rules)) {
       const builds = m.builds.map((id) => this.rules!.builds.find((b) => b.id === id)!).map(buildIconUrl);
       hud.celebrate(m.text, m.title, [...m.items.map(iconUrl), ...builds]);
@@ -880,7 +913,9 @@ export class GameView {
     this.mini.update(later, dt);
     this.ending.update(s.state, rules);
     setPhotoAge(s.state.age);
-    this.cards.update(s.state, rules, dt, !this.free && !!this.tutorial?.on && !s.state.planet);
+    // a help card waits while something else is on the screen
+    const busy = !!outingNow(s.state, rules, this.view)?.done || !!visitNow(s.state) || alertsOf(s.state, rules, (code) => code).length > 0;
+    this.cards.update(s.state, rules, dt, !this.free && !s.state.planet && (!!this.tutorial?.on || busy));
     worldLink(this.scene).fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     sound.setWeather(info.weather?.kind ?? "clear", info.weather?.power);
     this.soundScape.update(dt, s.state, rules, pl.pos, me, pl.view === "top" ? 0.4 : 0);
@@ -909,15 +944,31 @@ export class GameView {
       else hud.prompt("");
     } else hud.prompt("");
     this.clearTheWay();
-    if (!this.free) this.goOut(s, rules, me);
+    if (!this.free) this.goOut(s, rules, me, dt);
     if (!this.free) this.tutorial?.update(s.state, this.inHand(), (g) => this.guide.of(g, s.state, rules));
   }
 
-  /** The outing of the moment: its mark, and done by walking onto it. */
-  private goOut(s: GameSession, rules: Rules, me: { x: number; y: number }): void {
+  /** The outing of the moment (for the trials too). */
+  outingNow() {
+    return this.session && this.rules ? outingNow(this.session.state, this.rules, this.view) : null;
+  }
+
+  /** The outing of the moment: its thing in the world, its mark, and its steps done on the spot. */
+  private goOut(s: GameSession, rules: Rules, me: { x: number; y: number }, dt: number): void {
     const o = outingNow(s.state, rules, this.view), k = this.world.tileShift / 2;
-    if (o && Math.hypot(me.x - o.at.x - 0.5, me.y - o.at.y - 0.5) < OUTING_REACH - 0.5) s.dispatch({ type: "search", n: o.n });
-    this.outing?.update(o, o && this.guide.screen({ x: o.at.x + 0.5 + k, y: o.at.y + 0.5 + k }, 1.6));
+    if (!this.outingScene) {
+      this.outingScene = new OutingScene(this.scene.realMaterial, (x, z) => this.world.groundAt(x, z)?.y ?? 0, k);
+      this.works.group.add(this.outingScene.group);
+    }
+    // the storm: wind, rain and a dark sky until the stock is covered
+    const storm = o?.kind === "storm";
+    if (this.network) this.network.storm = storm;
+    if (storm) sound.setWeather("rain", 1);
+    this.hud!.root.classList.toggle("storm", storm);
+    const done = this.outingScene.update(o, me, dt, performance.now() / 1000);
+    const spot = o && this.guide.screen({ x: o.at.x + 0.5 + k, y: o.at.y + 0.5 + k }, 1.6);
+    if (o && done) s.dispatch({ type: "search", n: o.n });
+    this.outing?.update(o, spot, this.outingScene.held);
   }
 
   /** A held click (or F) makes a gesture on the aimed plant, one every `gestureSeconds`. */

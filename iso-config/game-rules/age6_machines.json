@@ -260,6 +260,83 @@
       "houses": 8
     },
     {
+      "id": "townblock",
+      "name": "Immeuble",
+      "building": "immeuble_a",
+      "look": "immeuble_a",
+      "role": "house",
+      "age": 6,
+      "seconds": 12,
+      "cost": [{ "id": "cutstone", "n": 40 }, { "id": "beam", "n": 10 }, { "id": "glass", "n": 8 }],
+      "houses": 16
+    },
+    {
+      "id": "cornerblock",
+      "name": "Immeuble d'angle",
+      "building": "immeuble_coin",
+      "look": "immeuble_coin",
+      "role": "house",
+      "age": 6,
+      "seconds": 12,
+      "cost": [{ "id": "cutstone", "n": 40 }, { "id": "beam", "n": 10 }, { "id": "glass", "n": 8 }],
+      "houses": 16
+    },
+    {
+      "id": "townfountain",
+      "name": "Grande fontaine",
+      "building": "fontaine_paris",
+      "look": "fontaine_paris",
+      "role": "decor",
+      "age": 6,
+      "seconds": 4,
+      "cost": [{ "id": "cutstone", "n": 6 }],
+      "appeal": 1
+    },
+    {
+      "id": "kiosk",
+      "name": "Kiosque",
+      "building": "kiosque",
+      "look": "kiosque",
+      "role": "decor",
+      "age": 6,
+      "seconds": 4,
+      "cost": [{ "id": "cutstone", "n": 6 }],
+      "appeal": 1
+    },
+    {
+      "id": "postercolumn",
+      "name": "Colonne à affiches",
+      "building": "colonne_affiches",
+      "look": "colonne_affiches",
+      "role": "decor",
+      "age": 6,
+      "seconds": 4,
+      "cost": [{ "id": "cutstone", "n": 6 }],
+      "appeal": 1
+    },
+    {
+      "id": "carriage",
+      "name": "Calèche",
+      "building": "caleche",
+      "look": "caleche",
+      "role": "decor",
+      "age": 6,
+      "seconds": 4,
+      "cost": [{ "id": "cutstone", "n": 6 }],
+      "appeal": 1
+    },
+    {
+      "id": "cafetables",
+      "name": "Terrasse de café",
+      "building": "cafe_terrasse",
+      "look": "cafe_terrasse",
+      "role": "decor",
+      "age": 6,
+      "seconds": 4,
+      "cost": [{ "id": "cutstone", "n": 6 }],
+      "appeal": 1
+    },
+    {
       "id": "greatforge",
       "name": "Grande forge",
       "building": "grande_forge",
@@ -431,6 +508,25 @@
     }
   ],
   "unlocks": [
+    {
+      "id": "ville_pierre",
+      "name": "La ville de pierre",
+      "text": "Des immeubles et des rues. Deux chemins de pierre côte à côte font une rue.",
+      "cost": [{ "id": "blueprint", "n": 10 }],
+      "age": 6,
+      "seconds": 3,
+      "effects": {
+        "builds": [
+          "townblock",
+          "cornerblock",
+          "townfountain",
+          "kiosk",
+          "postercolumn",
+          "carriage",
+          "cafetables"
+        ]
+      }
+    },
     {
       "id": "vapeur",
       "name": "La vapeur",

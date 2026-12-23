@@ -60,6 +60,8 @@ export interface Options {
   onRow?: (row: AgeRow) => void;
   /** Every ten minutes of game: a run cut by the clock goes on from there (first age `now`). */
   onMinutes?: (at: Checkpoint) => void;
+  /** Before each decision of the robot: something more it does (boredom.ts plays the outings here). */
+  onStep?: (p: Player) => void;
 }
 
 export const checkpointOf = (p: Player): Checkpoint => ({ save: serialize(p.s), pos: p.pos });
@@ -78,6 +80,7 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
     const age = p.s.age, start = p.s.ageAt?.[age] ?? p.s.time, waited = new Map<string, number>(), crew = { work: 0, walk: 0, idle: 0, stopped: 0 };
     let mark = "", since = p.s.time, all = 0;
     while (p.s.age === age && !p.launched && !result) {
+      o.onStep?.(p);
       const before = p.s.time, lack = brain.step();
       if (p.s.time === before) p.wait(1);
       if (lack) waited.set(lack, (waited.get(lack) ?? 0) + p.s.time - before);

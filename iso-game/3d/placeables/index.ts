@@ -5,12 +5,13 @@ import { MOVING } from "./moving.ts";
 import { PLANETS } from "./planets.ts";
 import { RAILWAY } from "./railway.ts";
 import { SIGNAL } from "./signal.ts";
+import { TOWN } from "./town.ts";
 import { TODAY } from "./today.ts";
 import type { LaterSpec } from "./spec.ts";
 
 export type { LaterSpec } from "./spec.ts";
 
-export const LATER: LaterSpec[] = [...INDUSTRY, ...RAILWAY, ...SIGNAL, ...TODAY, ...MOVING, ...BOATS, ...SHORE, ...PLANETS];
+export const LATER: LaterSpec[] = [...INDUSTRY, ...RAILWAY, ...SIGNAL, ...TODAY, ...MOVING, ...BOATS, ...SHORE, ...PLANETS, ...TOWN];
 
 /** Colour shades of the later ages, one per variant: brick, roof slate, white panels. */
 export const LATER_COLORS = {

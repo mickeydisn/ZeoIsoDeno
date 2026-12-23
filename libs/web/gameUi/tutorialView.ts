@@ -7,6 +7,7 @@
  */
 import { h } from "../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
+import { outingNow } from "@iso-engine/game/outings.ts";
 import { visitNow, type Visit } from "@iso-engine/game/visits.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { iconUrl } from "./icons.ts";
@@ -90,7 +91,8 @@ export class TutorialView {
     // past the last step: the tutorial is over, the line stays
     if (this.on && !t.guide) this.store.setItem(TUTORIAL_KEY, "1");
     this.now = t;
-    this.visitor = visitNow(s);
+    // one offer at a time: the visitor waits while an outing is being played
+    this.visitor = outingNow(s, this.rules)?.done ? null : visitNow(s);
     const key = JSON.stringify([t, this.visitor && [this.visitor.n, Math.ceil(this.visitor.left / 30)], this.detail]);
     if (key !== this.key) {
       this.key = key;
