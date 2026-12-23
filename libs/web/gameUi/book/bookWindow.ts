@@ -45,6 +45,13 @@ function levelCards(s: GameState, rules: Rules): BookPage["cards"] {
   });
 }
 
+/** The sections opened under the first one stay open while the window is drawn again. */
+const opened = new Set<string>();
+
+/** One card: a sign and a name; its story under the mouse. Unknown: only a dark shape. */
+const card = (c: BookPage["cards"][number]) =>
+  h("article", { class: `bk-card${c.known ? "" : " unknown"}`, title: c.text }, h("span", { class: "bk-sign" }, c.sign), c.known ? h("b", {}, c.name) : h("b", {}, "?"));
+
 export const bookWindow: WindowDef = {
   id: "book",
   label: "Livre",
@@ -53,9 +60,14 @@ export const bookWindow: WindowDef = {
   // from the second age: the first minutes stay simple
   visible: ({ state }) => state.age >= 2 || Object.keys(state.found ?? {}).length > 0,
   stamp: ({ state, rules }) => [state.age, state.found, state.neighbours, state.placed.length, districtStars(state, rules), biomesLinked(state, rules)],
+  // the parts of the capsule are what the player looks for: they are shown; the other sections open on a click
   body: ({ state, rules }) =>
-    bookPages(state, rules).flatMap((page) => [
-      h("h3", {}, `${page.title} (${page.cards.filter((c) => c.known).length} / ${page.cards.length})`),
-      h("div", { class: "bk-grid" }, ...page.cards.map((c) => h("article", { class: `bk-card${c.known ? "" : " unknown"}` }, h("span", { class: "bk-sign" }, c.sign), h("b", {}, c.name), h("p", {}, c.text)))),
-    ]),
+    bookPages(state, rules).flatMap((page, i) => {
+      const title = `${page.title} ${page.cards.filter((c) => c.known).length} / ${page.cards.length}`;
+      const grid = h("div", { class: "bk-grid" }, ...page.cards.map(card));
+      if (i === 0) return [h("h3", {}, title), grid];
+      const fold = h("details", { class: "bk-fold", open: opened.has(page.title) }, h("summary", {}, title), grid);
+      fold.addEventListener("toggle", () => void (fold.open ? opened.add(page.title) : opened.delete(page.title)));
+      return [fold];
+    }),
 };
