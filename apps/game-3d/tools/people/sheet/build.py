@@ -12,10 +12,10 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))
-from loft import normals
 from pictures import View
 from render import grey, raster, turn
-from shape import Sheet, man
+from body import Sheet
+from man import man
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parents[4] / "iso-config" / "3d-people" / "heroes"
@@ -23,18 +23,17 @@ OUT = HERE.parents[4] / "iso-config" / "3d-people" / "heroes"
 AROUND = {"front": 0, "left": 90, "back": 180, "right": -90}
 
 
-def assemble(parts):
-    points, faces, ids, names, first = [], [], [], [], 0
-    for name, p, f in parts:
-        if name not in names:
-            names.append(name)
-        points.append(p)
+def assemble(parts, spare=False):
+    points, faces, n, first = [], [], [], 0
+    for part in parts:
+        if part.spare != spare:
+            continue
+        f = part.faces()
+        points.append(part.points)
         faces.append(f + first)
-        ids.extend([names.index(name)] * len(p))
-        first += len(p)
-    points, faces = np.concatenate(points), np.concatenate(faces)
-    n = np.concatenate([normals(p, f) for _, p, f in parts])
-    return points, faces, n, np.array(ids, np.uint8), names
+        n.append(part.normals(f))
+        first += len(part.points)
+    return np.concatenate(points), np.concatenate(faces), np.concatenate(n)
 
 
 def overlap(views, points, faces):
@@ -45,26 +44,6 @@ def overlap(views, points, faces):
         mask, _ = raster(turn(points, AROUND[name]), faces, points, width, height, view.scale, view.axis, view.floor)
         out[name] = (float((mask & view.mask).sum() / (mask | view.mask).sum()), mask)
     return out
-
-
-def write(markup, points, faces, n, ids, names):
-    OUT.mkdir(parents=True, exist_ok=True)
-    blobs, entry, at = [], {}, 0
-    for key, data in (("position", np.round(points * 8192).astype("<i2")), ("normal", np.round(n * 127).astype("i1")),
-                      ("part", ids), ("index", faces.astype("<u2"))):
-        raw = data.tobytes()
-        entry[key] = [at, int(data.size)]
-        raw += b"\0" * (-len(raw) % 4)
-        blobs.append(raw)
-        at += len(raw)
-    view = markup["views"]["front"]
-    scale = (view["rows"][1] - view["rows"][0]) / markup["metres"]
-    joints = {k: [round((x - view["axis"]) / scale, 4), round((view["rows"][1] - y) / scale, 4), round(z / scale, 4)]
-              for k, (x, y, z) in markup["joints"].items()}
-    header = {"triangles": len(faces), "parts": names, "joints": joints, "mesh": entry}
-    (OUT / f"{markup['name']}.bin").write_bytes(b"".join(blobs))
-    (OUT / f"{markup['name']}.json").write_text(json.dumps(header, indent=1) + "\n", newline="\n")
-    return at
 
 
 def sheet_of(folder, markup, views, found, points, faces, n, path):
@@ -115,10 +94,10 @@ def main(args):
     markup = json.loads((pathlib.Path(args[1]) if len(args) > 1 else HERE / "heroic.json").read_text())
     rows = markup["views"]["front"]["rows"]
     views = {name: View(folder, entry, rows, markup["metres"]) for name, entry in markup["views"].items()}
-    points, faces, n, ids, names = assemble(man(Sheet(views, markup)))
+    parts = man(Sheet(views, markup))
+    points, faces, n = assemble(parts)
     found = overlap(views, points, faces)
-    size = write(markup, points, faces, n, ids, names)
-    print("triangles", len(faces), "points", len(points), "bytes", size)
+    print("triangles", len(faces), "points", len(points))
     print("overlap", " ".join(f"{k} {v[0] * 100:.1f}" for k, v in found.items()))
     if sheet_path:
         sheet_of(folder, markup, views, found, points, faces, n, sheet_path)
