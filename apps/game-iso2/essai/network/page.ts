@@ -1,4 +1,4 @@
-/** The page of the trial: the state of /state.json played by the rules, and the network drawn from it. `?x=&y=&zoom=&hill&freeze` */
+/** The page of the trial: the state of /state.json played by the rules, and the network drawn from it. `?x=&y=&zoom=&hill&freeze` and `&folk=200&night&season=&rain=&snow=&fog=` */
 import { SceneClient } from "@iso-game/protocol/sceneClient.ts";
 import type { SceneStats } from "@iso-game/protocol/sceneMessages.ts";
 import { checkRules } from "../../../../libs/engine/game/rules.ts";
@@ -8,6 +8,9 @@ import { DrawList } from "../../web/js/play/drawList.ts";
 import { NetworkScene, TRAIN_PICTURES } from "../../web/js/play/network/network.ts";
 import { buildingThings } from "../../web/js/play/stateThings.ts";
 import { BASE, natural, water } from "./land.ts";
+import { People } from "../../web/js/play/people.ts";
+import { smokeThings } from "../../web/js/play/folk.ts";
+import { crowd, hourOf } from "./folk.ts";
 
 const q = new URLSearchParams(location.search), canvas = document.querySelector("canvas")!, info = document.querySelector("#info")!;
 const rules = checkRules(await (await fetch("/rules.json")).json()).rules;
@@ -58,6 +61,23 @@ if (q.has("hill")) {
 
 let drawn = shifted(state), last = performance.now(), due = 0, sends = 0, sent = 0, spent = 0, frames = 0;
 list.set("buildings", buildingThings(drawn, rules));
+// the folk and the weather asked for
+const night = q.has("night"), folk = q.has("folk") ? crowd(rules, Number(q.get("folk")), night) : undefined, people = new People();
+const clock = folk ? hourOf(rules, state, night) : 0;
+const weather = { season: q.has("season") ? Number(q.get("season")) : undefined, rain: Number(q.get("rain") ?? 0), snow: Number(q.get("snow") ?? 0), fog: Number(q.get("fog") ?? 0) };
+scene.change({ mood: { kind: "mood", night: night ? 0.7 : 0, lights: night ? [{ x: 3.5, y: 3.5, r: 4 }] : [], ...weather } });
+let age = 0, step = 1;
+const stepFolk = (dt: number, now: number) => {
+  if (!folk) return;
+  age += dt;
+  if ((step += dt) < 0.25) return;
+  step = 0;
+  folk.walk(age);
+  const shown = { ...drawn, time: clock, citizens: folk.citizens, placed: [...drawn.placed, ...folk.placed] };
+  list.set("people", people.things(shown, rules, now, () => false));
+  list.set("smoke", smokeThings({ ...shown, placed: folk.placed }, rules));
+};
+
 const frame = (now: number) => {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
@@ -66,6 +86,7 @@ const frame = (now: number) => {
     drawn = shifted(state), due = 0;
     list.set("buildings", buildingThings(drawn, rules));
   }
+  stepFolk(dt, now);
   const start = performance.now();
   const { groups, items } = net.update(drawn, rules, now);
   for (const [owner, things] of Object.entries(groups)) list.set(owner, things);

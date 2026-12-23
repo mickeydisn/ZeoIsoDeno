@@ -26,6 +26,22 @@ try {
     await page.waitForSelector("body[data-ready]", { timeout: 60_000 });
     await wait(4000);
   };
+  // FOLK=1: 200 people by day, the fire by night, rain and snow, then the frames per second
+  if (Deno.env.get("FOLK")) {
+    for (const [name, query] of [["folk-day", "zoom=1&x=4&y=2&season=2"], ["folk-night", "zoom=1.6&x=3&y=3&night&season=3&snow=0.6"], ["folk-rain", "zoom=1&x=4&y=2&season=0&rain=0.8&fog=0.8"]]) {
+      await open(`${query}&folk=200`);
+      await page.screenshot({ path: `${SHOTS}/${name}.png` });
+    }
+    await open("zoom=0.55&x=5&y=3&folk=200&season=1");
+    await page.evaluate(() => (globalThis as unknown as Trial).trial.scene.send("stats", { on: true }));
+    await wait(8000);
+    const got = await page.evaluate(() => (globalThis as unknown as Trial).trial.stats.slice(1));
+    const mean = (k: string) => Math.round(got.reduce((a: number, s: Record<string, number>) => a + s[k], 0) / got.length * 100) / 100;
+    console.log(`200 people: fps ${mean("fps")} (worst ${Math.max(...got.map((s: Record<string, number>) => s.worst))} ms) | sprites ${mean("sprites")} ms | drawn ${got.at(-1)?.drawn}`);
+    await browser.close().catch(() => {});
+    stop.abort();
+    Deno.exit(0);
+  }
   // RAMP=1: only the full train on the ramp, standing, then running
   if (Deno.env.get("RAMP")) {
     await open("zoom=0.55&x=4&y=8&hill&freeze");
