@@ -5,6 +5,7 @@
 import { locomotive, wagon } from "./vehicles.ts";
 import { box, chimney, crate, cyl, disc, hall, heaped, lumps, type Piece, pieceArchetype, pipe, rod, sized, smoke, tank, windows, yard } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
+import { sleeperYard, steamMill, locoWorks, wagonShop } from "./forgedRails.ts";
 
 /** A length of track along x, centred at (x, y), its sleepers on the ground (z0). */
 export function track(x: number, y: number, len: number, z0 = 0.035): Primitive[] {
@@ -14,48 +15,6 @@ export function track(x: number, y: number, len: number, z0 = 0.035): Primitive[
     box("steel", len, 0.035, 0.035, x, y - 0.14, z0 + 0.035), box("steel", len, 0.035, 0.035, x, y + 0.14, z0 + 0.035),
   ];
 }
-
-const sleeperyard: Piece = (rng, _hr, fill) => [
-  ...yard(3, "ballast"),
-  ...hall(-0.75, -0.95, 1.2, 0.7, 0.55, { windows: 2 }),
-  // the tar kettle
-  box("brickB", 0.55, 0.55, 0.14, 0.75, -0.8, 0), cyl("fire", 0.2, 0.1, 0.75, -0.8, 0.1, 8, 0.15), cyl("ironB", 0.26, 0.38, 0.75, -0.8, 0.2, 12, 0.32), cyl("tar", 0.3, 0.015, 0.75, -0.8, 0.58, 12), ...smoke(0.8, -0.8, 0.75, 3, rng, 0.1),
-  // a track being laid
-  ...track(0, 0.05, 2.7),
-  // a sawhorse with a beam
-  box("wood", 0.08, 0.4, 0.3, -1.0, 0.75, 0), box("wood", 0.08, 0.4, 0.3, -0.4, 0.75, 0), box("log", 1.1, 0.16, 0.14, -0.7, 0.75, 0.3),
-  ...heaped(24, fill, (i) => {
-    const layer = Math.floor(i / 4), k = (i % 4) - 1.5;
-    return [layer % 2 ? box("tar", 0.14, 0.72, 0.085, 0.7 + k * 0.19, 0.9, layer * 0.09) : box("log", 0.76, 0.13, 0.085, 0.7, 0.9 + k * 0.19, layer * 0.09)];
-  }),
-];
-
-const wagonworks: Piece = (rng, _hr, fill) => [
-  ...yard(3, "ballast"),
-  ...hall(-0.3, -0.95, 2.1, 0.75, 0.75, { roof: "glass", door: false, windows: 5 }),
-  ...track(0, 0.0, 2.8), ...track(0.0, 0.95, 2.8),
-  ...sized(wagon(rng, false), 1.55, -0.55, 0.0, 0.03),
-  // a wagon still without its sides
-  box("ironB", 0.95, 0.36, 0.09, 0.75, 0.0, 0.28), box("plank", 0.95, 0.5, 0.05, 0.75, 0.0, 0.37), disc("ironB", 0.45, -0.22, 0.24, 0.16, 0.07), disc("ironB", 1.05, -0.22, 0.24, 0.16, 0.07), disc("ironB", 0.45, 0.22, 0.24, 0.16, 0.07), disc("ironB", 1.05, 0.22, 0.24, 0.16, 0.07),
-  // the finished wheel sets
-  ...heaped(6, fill, (i) => {
-    const x = -1.05 + i * 0.42;
-    return [rod([x, 0.72, 0.24], [x, 1.18, 0.24], 0.03, 0.03, "steel", 6), ...[0.81, 1.09].flatMap((y) => [disc("ironB", x, y, 0.24, 0.17, 0.06), disc("red", x, y + 0.035, 0.24, 0.06, 0.02)])];
-  }),
-];
-
-const locoworks: Piece = (rng, _hr, fill) => [
-  ...yard(3, "ballast"),
-  // the great hall, open on the south
-  box("brick", 0.2, 1.3, 1.05, -1.28, -0.65, 0), box("brick", 0.2, 1.3, 1.05, 1.28, -0.65, 0), box("brick", 2.6, 0.2, 1.05, 0, -1.3, 0),
-  ...hall(0, -1.12, 2.7, 0.5, 1.0, { roof: "glass", door: false, windows: 6, rise: 0.5 }),
-  ...chimney(-1.2, -0.45, 1.9, rng, 0.11),
-  // the locomotive coming out, big
-  ...track(0.05, 0.25, 2.8), ...sized(locomotive(rng), 1.9, 0.1, 0.25, 0.06),
-  // boilers and spare wheels waiting
-  ...heaped(3, fill, (i) => [rod([-1.3 + i * 0.75, 1.1, 0.2], [-0.75 + i * 0.75, 1.1, 0.2], 0.17, 0.17, "green", 12), rod([-1.2 + i * 0.75, 1.1, 0.2], [-1.14 + i * 0.75, 1.1, 0.2], 0.18, 0.18, "brass", 12)]),
-  ...heaped(3, fill, (i) => [disc("red", 1.1, 0.85 + i * 0.18, 0.19, 0.18, 0.06), disc("brass", 1.1, 0.88 + i * 0.18, 0.19, 0.05, 0.02)]),
-];
 
 /** A tin can with its label. */
 const can = (x: number, y: number, z: number, label: string): Primitive[] =>
@@ -143,24 +102,6 @@ const station: Piece = (rng, _hr, fill) => {
   return out;
 };
 
-const steammill: Piece = (rng, _hr, fill) => [
-  ...yard(3, "ballast"),
-  // the tall round silo of brick
-  cyl("brick", 0.55, 1.7, -0.65, -0.65, 0, 14, 0.48), cyl("frame", 0.51, 0.07, -0.65, -0.65, 1.15, 14), cyl("slate", 0.6, 0.55, -0.65, -0.65, 1.7, 14, 0.04),
-  ...windows(-0.95, -0.35, -0.11, 0.6, 2, 0.13, 0.2),
-  ...hall(0.55, -0.85, 1.1, 0.75, 0.65, { windows: 2 }),
-  ...chimney(1.2, -0.25, 1.5, rng, 0.11),
-  // the great millstone and its wheat
-  cyl("cut", 0.55, 0.22, -0.55, 0.55, 0, 16), cyl("stone", 0.45, 0.2, -0.55, 0.55, 0.22, 16), cyl("dark", 0.08, 0.012, -0.55, 0.55, 0.42, 8), rod([-0.55, 0.55, 0.45], [0.1, 0.35, 0.55], 0.045, 0.045, "wood", 6),
-  ...lumps(["yellow", "plankPale"], -1.2, 1.05, 0.18, 0.18, 7, 0.07, rng),
-  // the loaves and flour sacks
-  box("wood", 1.05, 0.55, 0.08, 0.75, 0.9, 0),
-  ...heaped(12, fill, (i) => {
-    const x = 0.4 + (i % 4) * 0.23, y = 0.75 + (Math.floor(i / 4) % 2) * 0.27, z = 0.08 + Math.floor(i / 8) * 0.14;
-    return i % 3 === 0 ? [cyl("paper", 0.1, 0.18, x, y, z, 7, 0.06), cyl("wood", 0.035, 0.05, x, y, z + 0.18, 6)] : [rod([x, y - 0.09, z + 0.07], [x, y + 0.09, z + 0.07], 0.08, 0.08, "brass", 7)];
-  }),
-];
-
 /** A stone arch between x0 and x1: voussoirs on a half circle, the wall above them up to z. */
 function arch(x0: number, x1: number, width: number, z: number): Primitive[] {
   const c = (x0 + x1) / 2, r = (x1 - x0) / 2, n = 9, out: Primitive[] = [];
@@ -192,8 +133,8 @@ const viaduct: Piece = (rng) => {
 };
 
 export const RAILWAY_PIECES: Record<string, Piece> = {
-  chantier_traverses: sleeperyard, wagonnerie: wagonworks, atelier_locomotives: locoworks, ferblanterie: canworks, conserverie: cannery,
-  fabrique_encre: inkmaker, bureau_depeches: telegraph, gare: station, moulin_vapeur: steammill, viaduc: viaduct,
+  chantier_traverses: (rng, _hr, fill) => sleeperYard(rng, fill), wagonnerie: (rng, _hr, fill) => wagonShop(rng, fill), atelier_locomotives: (rng, _hr, fill) => locoWorks(rng, fill), ferblanterie: canworks, conserverie: cannery,
+  fabrique_encre: inkmaker, bureau_depeches: telegraph, gare: station, moulin_vapeur: (rng, _hr, fill) => steamMill(rng, fill), viaduc: viaduct,
 };
 
 export const railway = pieceArchetype("railway", "Railway: the buildings of the railway age (age 7)", RAILWAY_PIECES);

@@ -6,6 +6,7 @@ import { circuitFab, plasticWorks } from "./forgedModern.ts";
 import { box, crate, cyl, disc, gear, hall, heaped, lumps, moved, type Piece, pieceArchetype, pipe, rod, sized, smoke, tank, windows, yard } from "./worksParts.ts";
 import { plane, robot } from "./vehicles.ts";
 import { oilWell, refinery } from "./forgedOil.ts";
+import { alloyFurnace, fuelPlant, hullDock, solarStation } from "./forgedSpace.ts";
 import { SPACE_PIECES } from "./todaySpace.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 
@@ -19,24 +20,6 @@ const modern = (x: number, y: number, sx: number, sy: number, h: number): Primit
 const drum = (x: number, y: number, z: number, role: string): Primitive[] => [cyl(role, 0.13, 0.3, x, y, z, 10), cyl("rivet", 0.136, 0.03, x, y, z + 0.08, 10), cyl("rivet", 0.136, 0.03, x, y, z + 0.21, 10)];
 
 
-const alloyfurnace: Piece = (rng, _hr, fill) => [
-  ...yard(3, "concreteB"),
-  // the arc furnace: a white drum, a glowing bath, three black electrodes
-  cyl("iron", 0.75, 0.16, -0.35, -0.45, 0, 16), cyl("wall", 0.65, 0.75, -0.35, -0.45, 0.16, 16), cyl("band", 0.665, 0.12, -0.35, -0.45, 0.6, 16), cyl("iron", 0.68, 0.08, -0.35, -0.45, 0.91, 16),
-  cyl("molten", 0.55, 0.03, -0.35, -0.45, 0.98, 16), cyl("flame", 0.2, 0.025, -0.3, -0.4, 1.01, 8),
-  ...[0, 1, 2].map((i) => cyl("dark", 0.08, 0.9, -0.35 + Math.cos(i * 2.1) * 0.24, -0.45 + Math.sin(i * 2.1) * 0.24, 1.02, 8)),
-  cyl("iron", 0.07, 2.1, -1.2, -1.0, 0, 8), rod([-1.2, -1.0, 2.0], [-0.35, -0.45, 1.92], 0.07, 0.07, "band", 6),
-  ...smoke(-0.1, -0.75, 1.3, 3, rng, 0.11),
-  ...modern(0.85, -0.85, 0.85, 0.75, 0.6),
-  // the pouring spout and mould
-  box("iron", 0.4, 0.18, 0.1, 0.4, -0.2, 0.6, 0.6), box("molten", 0.1, 0.1, 0.55, 0.57, -0.06, 0.1), box("stoneDark", 0.4, 0.4, 0.12, 0.65, 0.0, 0), box("molten", 0.26, 0.26, 0.012, 0.65, 0.0, 0.12),
-  // the alloy ingots, bright and bluish
-  ...heaped(14, fill, (i) => {
-    const level = i < 8 ? 0 : i < 12 ? 1 : 2, k = i - [0, 8, 12][level], per = [4, 4, 2][level];
-    const x = -0.75 + (k % per) * 0.42 + level * (level === 2 ? 0.42 : 0), y = 0.68 + Math.floor(k / per) * 0.34 + (level ? 0.17 : 0);
-    return [box("glassB", 0.36, 0.2, 0.1, x, y, 0.035 + level * 0.11), box("ice", 0.28, 0.14, 0.012, x, y, 0.135 + level * 0.11)];
-  }),
-];
 
 /** A circuit board lying flat: gold traces and black chips. */
 function board(x: number, y: number, z: number, w: number, d: number): Primitive[] {
@@ -68,27 +51,6 @@ const chiplab: Piece = (_rng, _hr, fill) => [
   ]),
   ...pipe([0.3, -0.6, 1.3], [1.2, -0.6, 1.3], 0.05, "glassB"),
   ...heaped(12, fill, (i) => chip(-0.95 + (i % 6) * 0.38, 0.55 + Math.floor(i / 6) * 0.5, 0.035, 0.22)),
-];
-
-/** A curved hull plate: half a tube along x, open upwards. */
-function hullShell(x: number, y: number, z: number, len: number, r: number, role: string): Primitive[] {
-  const n = 7;
-  return Array.from({ length: n }, (_, i): Primitive => {
-    const a = Math.PI + (Math.PI * (i + 0.5)) / n;
-    return { shape: "box", size: [len, (Math.PI * r) / n + 0.03, 0.06], role: i % 3 === 1 ? "wallB" : role, pos: [x, y + Math.cos(a) * r, z + r + Math.sin(a) * r], rot: [a + Math.PI / 2, 0, 0] };
-  });
-}
-
-const hullworks: Piece = (_rng, _hr, fill) => [
-  ...yard(3, "concreteB"),
-  ...modern(-0.55, -1.0, 1.6, 0.6, 0.6),
-  box("iron", 0.16, 1.1, 0.14, -1.0, 0.0, 0), box("iron", 0.16, 1.1, 0.14, 0.25, 0.0, 0),
-  ...hullShell(-0.38, 0.0, 0.14, 1.75, 0.55, "wall"), ...[-1.1, -0.38, 0.34].map((x) => box("band", 0.1, 0.1, 0.06, x, -0.55, 0.66)),
-  // the robot arm welding
-  cyl("band", 0.2, 0.22, 1.05, -0.45, 0, 10), rod([1.05, -0.45, 0.22], [1.15, -0.55, 1.2], 0.09, 0.07, "band", 8), rod([1.15, -0.55, 1.2], [0.45, -0.1, 1.0], 0.07, 0.045, "band", 8),
-  disc("iron", 1.15, -0.55, 1.2, 0.11, 0.2, 10), cyl("iron", 0.03, 0.2, 0.45, -0.1, 0.8, 6), { shape: "blob", detail: 0, role: "lamp", jitter: 0.3, seed: 5, pos: [0.45, -0.1, 0.77], scale: [0.09, 0.09, 0.09] },
-  // finished plates
-  ...heaped(6, fill, (i) => hullShell(-0.75 + (i % 3) * 0.85, 1.0, 0.035 + Math.floor(i / 3) * 0.14, 0.7, 0.3, "wall")),
 ];
 
 /** A rocket engine: chamber on top, the flaring bell below. */
@@ -125,40 +87,6 @@ const rationplant: Piece = (_rng, _hr, fill) => [
     const x = -0.95 + (i % 6) * 0.36, y = 0.8 + (Math.floor(i / 6) % 2) * 0.34, z = 0.035 + Math.floor(i / 12) * 0.14;
     return [box("rivet", 0.3, 0.26, 0.12, x, y, z), box(i % 3 ? "band" : "green", 0.31, 0.09, 0.125, x, y, z)];
   }),
-];
-
-/** A round tank on legs with an orange belt. */
-function sphereTank(x: number, y: number, r: number): Primitive[] {
-  const z = r * 0.55;
-  return [
-    { shape: "lathe", sides: 14, role: "wall", pos: [x, y, z], profile: [[0, 0], [r * 0.6, r * 0.2], [r * 0.92, r * 0.6], [r, r], [r * 0.92, r * 1.4], [r * 0.6, r * 1.8], [0, r * 2]] },
-    cyl("band", r * 1.02, r * 0.22, x, y, z + r * 0.89, 14), cyl("iron", 0.06, 0.08, x, y, z + r * 1.96, 8),
-    ...[0, 1, 2, 3].map((i) => rod([x + Math.cos(i * 1.57 + 0.78) * r * 0.85, y + Math.sin(i * 1.57 + 0.78) * r * 0.85, 0], [x + Math.cos(i * 1.57 + 0.78) * r * 0.75, y + Math.sin(i * 1.57 + 0.78) * r * 0.75, z + r * 0.6], 0.035, 0.035, "iron", 5)),
-  ];
-}
-
-const fuelplant: Piece = (_rng, _hr, fill) => [
-  ...yard(3, "concreteB"),
-  ...sphereTank(-0.75, -0.65, 0.62), ...sphereTank(0.7, -0.8, 0.52),
-  ...modern(0.85, 0.2, 0.75, 0.55, 0.5),
-  ...pipe([-0.75, -0.05, 0.3], [0.45, 0.2, 0.3], 0.06, "steel"), ...pipe([0.7, -0.3, 0.45], [-0.3, -0.5, 0.45], 0.06, "copper"), disc("red", -0.1, 0.12, 0.45, 0.12, 0.04),
-  ...heaped(8, fill, (i) => {
-    const x = -1.1 + (i % 4) * 0.4, y = 0.62 + Math.floor(i / 4) * 0.46;
-    return [cyl("red", 0.15, 0.42, x, y, 0.035, 12), { shape: "lathe", sides: 12, role: "red", pos: [x, y, 0.455], profile: [[0.15, 0], [0.09, 0.08], [0, 0.1]] }, cyl("yellow", 0.154, 0.09, x, y, 0.2, 12), cyl("steel", 0.035, 0.07, x, y, 0.54, 6)];
-  }),
-];
-
-/** A tilted solar panel on its post. */
-const solarPanel = (x: number, y: number): Primitive[] => [
-  cyl("iron", 0.035, 0.3, x, y, 0, 6),
-  { shape: "box", size: [0.82, 0.56, 0.04], role: "rivet", pos: [x, y, 0.32], rot: [-0.55, 0, 0] },
-  ...[-0.2, 0.2].flatMap((dx) => [-0.12, 0.12].map((t): Primitive => ({ shape: "box", size: [0.36, 0.21, 0.012], role: dx * t > 0 ? "panel" : "panelB", pos: [x + dx, y + t * Math.cos(0.55) + 0.022, 0.365 - t * Math.sin(0.55)], rot: [-0.55, 0, 0] }))),
-];
-
-const solarfarm: Piece = () => [
-  ...yard(3, "grass"),
-  ...[-0.92, 0.0, 0.92].flatMap((x) => [-0.9, -0.05, 0.8].flatMap((y) => solarPanel(x, y))),
-  box("wall", 0.3, 0.2, 0.28, 1.25, 1.27, 0), box("band", 0.31, 0.21, 0.04, 1.25, 1.27, 0.18),
 ];
 
 const robothub: Piece = () => {
@@ -209,8 +137,8 @@ const tower: Piece = (rng) => {
 };
 
 export const TODAY_PIECES: Record<string, Piece> = {
-  puits_petrole: (rng, _hr, fill) => oilWell(rng, fill), raffinerie: (rng, _hr, fill) => refinery(rng, fill), plasturgie: (rng, _hr, fill) => plasticWorks(rng, fill), four_alliages: alloyfurnace, usine_circuits: (rng, _hr, fill) => circuitFab(rng, fill), centre_calcul: chiplab,
-  atelier_coques: hullworks, atelier_moteurs: engineworks, usine_rations: rationplant, usine_carburant: fuelplant, champ_solaire: solarfarm,
+  puits_petrole: (rng, _hr, fill) => oilWell(rng, fill), raffinerie: (rng, _hr, fill) => refinery(rng, fill), plasturgie: (rng, _hr, fill) => plasticWorks(rng, fill), four_alliages: (rng, _hr, fill) => alloyFurnace(rng, fill), usine_circuits: (rng, _hr, fill) => circuitFab(rng, fill), centre_calcul: chiplab,
+  atelier_coques: (rng, _hr, fill) => hullDock(rng, fill), atelier_moteurs: engineworks, usine_rations: rationplant, usine_carburant: (rng, _hr, fill) => fuelPlant(rng, fill), champ_solaire: (rng, _hr, fill) => solarStation(rng, fill),
   base_robots: robothub, aeroport: airport, immeuble: tower, ...SPACE_PIECES,
 };
 
