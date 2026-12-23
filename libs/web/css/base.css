@@ -448,3 +448,12 @@ dl.stats dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
   .inspector { border-left: 0; border-top: 1px solid var(--line); }
   :root { --control-h: 44px; }
 }
+
+/* ---------- Export as 2D IsoAsset (libs/web/exportPanel.ts) ---------- */
+.export-panel { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-bottom: 1px solid var(--line, #444); }
+.export-panel h2, .export-panel p { margin: 0; }
+.export-sheet { width: 100%; height: auto; background: repeating-conic-gradient(#8884 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
+.export-state.is-exported { color: #3fa45b; }
+.export-state.is-changed { color: #d08a1e; }
+.export-error { color: var(--danger); }
+.export-mark { font-size: 11px; white-space: nowrap; margin-left: 4px; }

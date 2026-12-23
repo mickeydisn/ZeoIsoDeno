@@ -109,6 +109,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "3D Asset Creator",
   },
   {
+    id: "asset-voxel-building",
+    icon: "🛖",
+    name: "Voxel Building",
+    path: "/asset-voxel-building/",
+    hint: "Every single building of the 3D game: view, colours, 2D iso sheet",
+    section: "3D Asset Creator",
+  },
+  {
     id: "game-rules",
     icon: "📜",
     name: "Game Rules",

@@ -6,7 +6,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import type { Fire } from "../../../libs/3d/look/fire.ts";
+import type { Fire } from "./look/fire.ts";
 
 /** The buildings at work: nothing stops them (power included), and a workshop has a batch going. */
 export function atWork(buildings: { id: number; status: string; workshop?: { progress: number } }[]): Set<number> {
