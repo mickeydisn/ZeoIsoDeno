@@ -111,6 +111,17 @@
 .jeu-tuto .needs { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .jeu-tuto .needs span { display: inline-flex; align-items: center; gap: 4px; }
 .jeu-tuto .needs i { width: 24px; height: 24px; }
+/* the visitor: what is given, what is got, as pictures */
+.jeu-tuto .visit > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; }
+.jeu-tuto .visit span { display: inline-flex; align-items: center; gap: 3px; }
+.jeu-tuto .visit i { width: 28px; height: 28px; background: center / contain no-repeat; }
+/* two cards open, the rest in a line (js/ui/hud/cardStack.ts) */
+.i2-left > .folded { display: none !important; }
+.i2-fold { order: 3; display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 5px; border-radius: 16px; background: var(--i2-panel-glass); box-shadow: 0 3px 0 rgba(0, 0, 0, .3); }
+.i2-fold[hidden] { display: none; }
+.i2-fold button { width: 40px; height: 40px; padding: 6px; border: 0; border-radius: 12px; background: var(--i2-raised); cursor: pointer; }
+.i2-fold button:hover { background: #000; box-shadow: inset 0 0 0 2px var(--i2-gold); }
+.i2-fold .i2-ico { width: 28px; height: 28px; }
 .jeu-tuto .needs .ok { color: var(--i2-green-light); }
 .jeu-tuto .needs .no { color: var(--i2-red); }
 .jeu-tuto .progress { height: 9px; margin: 6px 0; border-radius: 5px; background: #1b1b1d; overflow: hidden; }
