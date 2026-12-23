@@ -379,7 +379,7 @@ export class Works {
       }
       if (wreck === "capsule") {
         const [x, y, z] = CAPSULE_SMOKE; // from the centre of its 2 x 2 cells, z up
-        fires.push({ x: mesh.position.x + 0.5 + x, y: mesh.position.y + z, z: mesh.position.z + 0.5 + y, size: 0.5, smoke: true });
+        fires.push({ x: mesh.position.x + 0.5 + x, y: mesh.position.y + z, z: mesh.position.z + 0.5 + y, size: 1.3, smoke: true });
       }
       this.shown.set(p.id, { key, mesh, fires });
       this.moving.add(p.id, mesh.position, m.parts, m.smoke);
