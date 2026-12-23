@@ -5,6 +5,7 @@
  * kept is the number of the last visit answered (`visited`).
  */
 import { createRng } from "../core/rng.ts";
+import { VISIT_BONUS } from "./cityRules.ts";
 import { Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { nameOf } from "./rules.ts";
@@ -41,9 +42,11 @@ export function visitNow(s: GameState): Visit | null {
   const kind = KINDS[n % KINDS.length];
   const first = pick(), others = known.filter((id) => id !== first);
   const second = others.length ? others[Math.floor(rng() * others.length)] : first;
-  if (kind === "gift") return { n, kind, give: null, get: { id: first, n: size }, left };
+  // the higher the rank of the place, the more the visitor brings
+  const more = 1 + VISIT_BONUS * (s.city?.rank ?? 0);
+  if (kind === "gift") return { n, kind, give: null, get: { id: first, n: Math.round(size * more) }, left };
   // a wish is paid back less than a trade: its reward is the feast
-  return { n, kind, give: { id: first, n: size }, get: { id: second, n: Math.round(size * (kind === "trade" ? 1.5 : 1)) }, left };
+  return { n, kind, give: { id: first, n: size }, get: { id: second, n: Math.round(size * (kind === "trade" ? 1.5 : 1) * more) }, left };
 }
 
 /** Says yes to the visitor `n`: pays, receives, and the visitor goes. */

@@ -13,9 +13,9 @@ import type { GameState, Rules, Stack, Why } from "./types.ts";
 export const TRAIN_AGE = 7;
 export const MAX_WAGONS = 4;
 export const TRAIN_COSTS: Record<"station" | "loco" | "wagon", Stack[]> = {
-  station: [{ id: "wood", n: 10 }, { id: "iron", n: 2 }],
-  loco: [{ id: "iron", n: 12 }],
-  wagon: [{ id: "iron", n: 6 }],
+  station: [{ id: "wood", n: 10 }, { id: "iron_ingot", n: 2 }],
+  loco: [{ id: "iron_ingot", n: 12 }],
+  wagon: [{ id: "iron_ingot", n: 6 }],
 };
 const NAMES = ["La Mine", "Le Bourg", "Les Forges", "Le Port", "La Colline", "Les Champs", "Le Moulin", "La Gare"];
 

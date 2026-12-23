@@ -5,6 +5,7 @@
  * card also shows the longer text ("?" puts it away); an arrow shows the tree, the rock
  * or the building, and the squares to click are lit.
  */
+import type { Store } from "./session.ts";
 import { h } from "../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { outingNow } from "@iso-engine/game/outings.ts";
@@ -43,7 +44,7 @@ export class TutorialView {
   /** The text asked for with "?" (or put away), for this step. */
   private detail: { id: string; open: boolean } | null = null;
 
-  constructor(private rules: Rules, private say: Say, private store: Storage, private on_: TodoHandlers = { go() {}, visit() {} }) {
+  constructor(private rules: Rules, private say: Say, private store: Store, private on_: TodoHandlers = { go() {}, visit() {} }) {
     this.root.addEventListener("click", (e) => {
       const t = e.target as HTMLElement;
       if (t.closest("[data-leave]")) return this.leave();
