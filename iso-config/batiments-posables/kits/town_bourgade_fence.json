@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "town",
+  "style": "lowpoly",
+  "description": "Town: posts and split rails, one tile. 1 x 1.",
+  "palette": {},
+  "params": {
+    "piece": "bourgade_fence"
+  }
+}

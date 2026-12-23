@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "town",
+  "style": "lowpoly",
+  "description": "Town: a stone well with posts, a shingle roof and a bucket. 1 x 1.",
+  "palette": {},
+  "params": {
+    "piece": "bourgade_well"
+  }
+}

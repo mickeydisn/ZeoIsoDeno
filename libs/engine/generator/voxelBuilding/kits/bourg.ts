@@ -181,11 +181,14 @@ const cueilleurBle: Piece = (_p, rng, hr, fill) => {
   const out: Primitive[] = [...ground("earth", 0.97, 1, 1, 404)];
   // le blé encore debout : six rangs de touffes serrées (tiges dorées, épis plus clairs et penchés), sur un sol labouré
   out.push(box("earthDark", 1.2, 1.62, 0.03, 0.38, -0.12, 0));
-  for (let i = 0; i < 6; i++) {
-    const y = -0.78 + i * 0.28;
-    for (let k = 0; k < 8; k++) {
-      const x = -0.12 + k * 0.145 + (rng() - 0.5) * 0.03, h = 0.34 + 0.08 * rng(), j = (rng() - 0.5) * 0.04;
-      out.push(rock((i + k) % 2 ? "wheat" : "wheatB", x, y + j, h * 0.5, 0.075, 0.085, h * 0.5, rng, 0.18, 0), rock("wheatEar", x + 0.01, y + j, h * 0.96, 0.06, 0.07, 0.1, rng, 0.2, 0));
+  for (let i = 0; i < 5; i++) {
+    const y = -0.74 + i * 0.33;
+    // le sillon de terre, puis des touffes de tiges fines, chacune coiffée de son épi penché
+    out.push(box("earth", 1.14, 0.08, 0.035, 0.38, y + 0.16, 0));
+    for (let k = 0; k < 13; k++) {
+      const x = -0.13 + k * 0.083 + (rng() - 0.5) * 0.04, j = (rng() - 0.5) * 0.09, h = 0.27 + 0.1 * rng(), lean = (rng() - 0.5) * 0.1;
+      const top: Vec3 = [x + lean, y + j + (rng() - 0.5) * 0.08, h];
+      out.push(beam(k % 3 ? "wheat" : "wheatB", [x, y + j, 0], top, 0.028), beam("wheatEar", top, [top[0] + lean * 0.7, top[1], h + 0.1], 0.06));
     }
   }
   // la partie fauchée : chaume, trois gerbes dressées et liées

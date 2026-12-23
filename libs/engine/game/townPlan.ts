@@ -2,7 +2,7 @@
  * The plan of a second town: where its houses, street, square, yard and fields are. A pure function of its
  * place, its rank, its homes and the water around; nothing is saved (see CITY.md).
  */
-import { SPECIALITY, townHomes, townRank } from "./townLife.ts";
+import { SPECIALITY, townHomes, townPeople, townRank } from "./townLife.ts";
 import type { Town } from "./worldTypes.ts";
 
 export type TownLook = "hamlet" | "village" | "burg" | "town";
@@ -11,7 +11,7 @@ export const lookOfRank = (rank: number): TownLook => (rank >= 4 ? "town" : rank
 /** A building of the plan: its build, its north-west tile and its turn (0: front to the south, 2: to the north). */
 export interface PlanThing { build: string; x: number; y: number; r: number; w: number; h: number; house?: boolean }
 /** A small thing drawn by the town itself, over a rectangle of tiles. */
-export interface PlanProp { type: "field" | "garden" | "fence" | "well" | "logs"; x: number; y: number; w: number; h: number }
+export interface PlanProp { type: "field" | "garden" | "fence" | "well" | "logs" | "stall"; x: number; y: number; w: number; h: number }
 export interface TownPlan {
   look: TownLook;
   things: PlanThing[];
@@ -21,6 +21,31 @@ export interface TownPlan {
   /** Where people gather in the evening, and where they work. */
   fire: { x: number; y: number };
   yard: { x: number; y: number };
+  /** Where the town touches the water: the first wet tile, and the way out to the open water. */
+  port?: Port;
+}
+export interface Port { x: number; y: number; dx: number; dy: number }
+
+/** The nearest shore with room for a quay: four ways out from the middle, a few lines each. */
+export function findPort(t: { x: number; y: number }, wet: (x: number, y: number) => boolean): Port | undefined {
+  let best: Port | undefined, far = 27;
+  for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+    for (const side of [0, -5, 5, -10, 10]) {
+      for (let d = 6; d < far; d++) {
+        const x = t.x + dx * d - dy * side, y = t.y + dy * d + dx * side;
+        if (!wet(x, y)) continue;
+        // dry ground behind, wide enough for the nets and the crates
+        if ([-2, 0, 2].some((n) => wet(x - dx * 2 - dy * n, y - dy * 2 + dx * n))) continue;
+        // a pond is no port: water for five tiles out and along the quay
+        if ([2, 4].every((n) => wet(x + dx * n, y + dy * n)) && [-2, 2].every((n) => wet(x + dx * 2 - dy * n, y + dy * 2 + dx * n))) {
+          best = { x, y, dx, dy };
+          far = d;
+          break;
+        }
+      }
+    }
+  }
+  return best;
 }
 
 export type SizeOf = (build: string) => { w: number; h: number };
@@ -38,7 +63,7 @@ const STREETS = {
   town: { top: -2, bottom: 2, half: 4, gap: 0, kind: "stone", house: "townblock" },
 } as const;
 
-export function townPlan(t: Town, size: SizeOf, wet: (x: number, y: number) => boolean = () => false): TownPlan {
+export function townPlan(t: Town, size: SizeOf, wet: (x: number, y: number) => boolean = () => false, shore: (x: number, y: number) => boolean = () => false): TownPlan {
   const look = lookOfRank(townRank(t)), things: PlanThing[] = [], props: PlanProp[] = [];
   const paving: TownPlan["paving"] = {};
   const dry = (x: number, y: number, w: number, h: number) => {
@@ -65,9 +90,10 @@ export function townPlan(t: Town, size: SizeOf, wet: (x: number, y: number) => b
   if (look === "hamlet") {
     add("campfire", 0, 0);
     prop("well", -2, 0, 1, 1);
+    prop("stall", -4, -3, 2, 1);
     add("woodpile", 2, -2);
     add("slab", -2, 2);
-    for (let i = 0, placed = 0; i < RING.length && placed < homes; i++) if (add("hut", ...RING[i], true)) placed++;
+    for (let i = 0, placed = 0; i < RING.length && placed < Math.max(homes, Math.ceil(townPeople(t) / 2)); i++) if (add("hut", ...RING[i], true)) placed++;
     pave(-2, -2, 3, 3, true);
     pave(3, 0, 8, 1, true);
     east = 8;
@@ -94,6 +120,8 @@ export function townPlan(t: Town, size: SizeOf, wet: (x: number, y: number) => b
       prop("well", -1, -3, 1, 1);
       add("relay", -4, 1); // the small market: two loaded carts
       add("relay", 2, 1);
+      prop("stall", -4, -3, 2, 1);
+      prop("stall", 2, -3, 2, 1);
     } else if (look === "burg") {
       pave(-s.half, -s.half, s.half, s.half, "flagstone");
       fire = { x: 0, y: 0 };
@@ -102,6 +130,8 @@ export function townPlan(t: Town, size: SizeOf, wet: (x: number, y: number) => b
       add("bakery", -4, 2);
       add("carpenter", 1, 2);
       add("relay", -4, -5);
+      prop("stall", -5, -2, 2, 1);
+      prop("stall", 3, -2, 2, 1);
     } else {
       pave(-s.half, -6, s.half, s.top, "stone");
       fire = { x: 0, y: -3 };
@@ -127,7 +157,7 @@ export function townPlan(t: Town, size: SizeOf, wet: (x: number, y: number) => b
       prop("fence", x - 1, 1, 9, 5);
     }
   }
-  return { look, things, props, paving, fire: { x: t.x + fire.x, y: t.y + fire.y }, yard: { x: t.x + x + 1, y: t.y } };
+  return { look, things, props, paving, fire: { x: t.x + fire.x, y: t.y + fire.y }, yard: { x: t.x + x + 1, y: t.y }, port: findPort(t, shore) };
 }
 
 /** The tiles where no tree nor bush may stand: under the plan, and one tile around. */
