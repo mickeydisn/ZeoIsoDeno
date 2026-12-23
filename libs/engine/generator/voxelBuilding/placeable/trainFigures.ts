@@ -5,15 +5,15 @@
  * with their colours: the game's sheets and whoever wants the same train (a viaduct's picture) draw these.
  * Pure.
  */
-import { electricBody } from "../../generator/voxelBuilding/kits/trainElectric.ts";
-import { driverAxle, DRIVER_R, DRIVERS, engineBody, LEADER_R, sideRod, tenderBody } from "../../generator/voxelBuilding/kits/trainEngine.ts";
-import { LIFT, studs, wheelSet } from "../../generator/voxelBuilding/kits/trainParts.ts";
-import { bogieFrame, cargoHeap, wagonBody, type WagonKind } from "../../generator/voxelBuilding/kits/trainWagons.ts";
-import { box } from "../../generator/voxelBuilding/kits/hameauOutils.ts";
-import type { Primitive, Vec3 } from "../voxelEnv/types.ts";
+import { electricBody } from "../kits/trainElectric.ts";
+import { driverAxle, DRIVER_R, DRIVERS, engineBody, LEADER_R, sideRod, tenderBody } from "../kits/trainEngine.ts";
+import { LIFT, studs, wheelSet } from "../kits/trainParts.ts";
+import { bogieFrame, cargoHeap, wagonBody, type WagonKind } from "../kits/trainWagons.ts";
+import { box } from "../kits/hameauOutils.ts";
+import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { kit } from "./kitPolys.ts";
-import { TRAIN, TRAIN_UP, TRAIN_WIDE } from "./scale.ts";
-import { pitch, PX_LEVEL, PX_TILE, type Poly } from "./solid.ts";
+import { TRAIN, TRAIN_UP, TRAIN_WIDE } from "../../../asset/isoLife/scale.ts";
+import { pitch, PX_LEVEL, PX_TILE, type Poly } from "../../../asset/isoLife/solid.ts";
 
 export type Car = "locomotive" | "tender" | "wagon" | "wagon_log" | "wagon_tank" | "wagon_van" | "wagon_coach" | "electric" | "electric_rear";
 

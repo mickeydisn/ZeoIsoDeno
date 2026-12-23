@@ -12,11 +12,11 @@ import { type Cell, HALF_TURN, headingOf } from "@iso-engine/asset/isoLife/sheet
 import type { Job } from "./job.ts";
 import { beast, beastScale } from "@iso-engine/asset/isoLife/animals.ts";
 import { cargoPlane, porter } from "@iso-engine/asset/isoLife/machines.ts";
-import { vivid } from "@iso-engine/asset/isoLife/kitPolys.ts";
-import { TRAINS } from "@iso-engine/asset/isoLife/trainFigures.ts";
+import { vivid } from "@iso-engine/generator/voxelBuilding/placeable/kitPolys.ts";
+import { TRAINS } from "@iso-engine/generator/voxelBuilding/placeable/trainFigures.ts";
 import { CART, PORTER } from "@iso-engine/asset/isoLife/scale.ts";
 
-export { TRAINS } from "@iso-engine/asset/isoLife/trainFigures.ts";
+export { TRAINS } from "@iso-engine/generator/voxelBuilding/placeable/trainFigures.ts";
 
 export function toPolys(faces: ReturnType<typeof placeableFaces>, k = 1): Poly[] {
   return faces.map((f) => ({ pts: f.pts.map((p): Vec3 => [p[0] * PX_TILE * k, -p[1] * PX_TILE * k, p[2] * PX_LEVEL * k]).reverse(), color: vivid(f.color) }));

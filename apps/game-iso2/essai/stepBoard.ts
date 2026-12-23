@@ -1,15 +1,15 @@
 /**
  * A board of the paths on slopes, laid by the real `pathThings` over terraces: straight up both ways, a zigzag,
  * a crossroad, the far side, two levels at once; one panel for each kind of path.
- * `deno run -A --no-lock apps/game-3d/tools/isoLife/stepBoard.ts <out.png>`
+ * `deno run -A --no-lock apps/game-iso2/essai/stepBoard.ts <out.png>`
  */
 import { decodePng, encodePng } from "@iso-engine/raster/png.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
 import { ROADS } from "@iso-engine/asset/isoLife/track.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
-import { pathThings } from "../../../game-iso2/web/js/play/network/paths.ts";
+import { pathThings } from "../web/js/play/network/paths.ts";
 
-const root = new URL("../../../../", import.meta.url), PW = 760, PH = 370, W = 2 * PW, H = 3 * PH;
+const root = new URL("../../../", import.meta.url), PW = 760, PH = 370, W = 2 * PW, H = 3 * PH;
 const pieces = new Map<string, { png: string; w: number; h: number; ax: number; ay: number; anim: boolean; row: number }>();
 for await (const f of Deno.readDir(new URL("iso-config/asset-manager/", root))) {
   if (!/^(life_|VoxTree)/.test(f.name)) continue;

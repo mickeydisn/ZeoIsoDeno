@@ -6,7 +6,7 @@
 import { ball, bar, box, type Poly } from "@iso-engine/asset/isoLife/solid.ts";
 import { HALF_TURN } from "@iso-engine/asset/isoLife/sheet.ts";
 import type { Job } from "./job.ts";
-import { cargo, grown, TRAINS } from "@iso-engine/asset/isoLife/trainFigures.ts";
+import { cargo, grown, TRAINS } from "@iso-engine/generator/voxelBuilding/placeable/trainFigures.ts";
 import { CART } from "@iso-engine/asset/isoLife/scale.ts";
 import { cart, fitCell } from "./vehicles.ts";
 
