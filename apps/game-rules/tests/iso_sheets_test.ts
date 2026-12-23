@@ -7,6 +7,8 @@ import { modelOf } from "../../../libs/engine/generator/voxelBuilding/placeable/
 import { PLACEABLES } from "../../../libs/engine/generator/voxelBuilding/placeable/placeableData.ts";
 import { ruleModels, TOWN_KIT } from "../../../libs/engine/generator/voxelBuilding/placeable/ruleModels.ts";
 import { STAGED_MODELS } from "../../../libs/engine/generator/voxelBuilding/placeable/isoViaduct.ts";
+import { isoFaces } from "../../../libs/engine/generator/voxelBuilding/placeable/isoSheet.ts";
+import { LEAST, leastHeight, mainHeight } from "../../../libs/engine/generator/voxelBuilding/placeable/isoHeights.ts";
 import { SINGLE_GEN_DIR, singleGroup } from "../../../libs/engine/generator/voxelBuilding/singleSheet.ts";
 import { ASSET_IMG_ABS, assetConfPath } from "../../../libs/server/asset/assetConfigFiles.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
@@ -79,4 +81,14 @@ Deno.test("a staged monument has a picture for each stage being built", async ()
     const def = rules!.builds.find((b) => modelOf(b, 0, b.age) === model)!, known = await labels(model);
     assertEquals(def.stages!.map((_, i) => `stage_${model}_${i + 1}`).filter((l) => !known.includes(l)), []);
   }
+});
+
+Deno.test("beside a person of 0.8 tile: a hut over 1.5 tile, a building one walks into over 1.75", () => {
+  const low: string[] = [];
+  for (const { model } of ruleModels(rules!.builds)) {
+    const least = leastHeight(model), main = least && mainHeight(isoFaces(model));
+    // a yard of posts and frames may stop short: never under the hut's height
+    if (least && main < Math.min(least, LEAST.hut) - 0.02) low.push(`${model} ${main.toFixed(2)} < ${least.toFixed(2)}`);
+  }
+  assertEquals(low, []);
 });

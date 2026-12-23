@@ -15,6 +15,7 @@ import type { ColoredFace, Vec3 } from "../types.ts";
 import { hutSign, isoDress } from "./isoDress.ts";
 import { type Dress, levelFaces } from "./levelFaces.ts";
 import { isoViaduct } from "./isoViaduct.ts";
+import { heighten, stretched } from "./isoHeights.ts";
 import { footprintSize, placeableFaces, type PlaceOpts, variantOf } from "./placeable.ts";
 
 const SEED = 1;
@@ -37,8 +38,10 @@ function facesOf(id: string, o: Partial<PlaceOpts>): ColoredFace[] {
 }
 
 function siteRows(): SheetRow[] {
+  // one stretch for the whole site, so that it rises evenly
+  const k = heighten("chantier", facesOf("chantier", { size: 2, fill: 100 }));
   return [1, 2, 3].flatMap((size) =>
-    [0, ...FILLS].map((fill, k) => ({ label: `site_${size}_${k}`, faces: facesOf("chantier", { size, fill }), w: size, h: size }))
+    [0, ...FILLS].map((fill, i) => ({ label: `site_${size}_${i}`, faces: stretched("chantier", facesOf("chantier", { size, fill }), k), w: size, h: size }))
   );
 }
 
@@ -46,7 +49,12 @@ function modelRows(id: string, dress?: Dress): SheetRow[] {
   const { w, h } = footprintSize(id), at = (fill?: number) => facesOf(id, { fill });
   const fills = id !== "chantier" && JSON.stringify(at(0)) !== JSON.stringify(at(100));
   const faces = at(fills ? 0 : undefined), bld = `bld_${id}`;
-  const row = (label: string, more: Partial<SheetRow> = {}): SheetRow => ({ label, faces, w, h, ...more });
+  // as tall as the persons of the iso game want it: one stretch for all the pictures of the model
+  const tall = heighten(id, faces);
+  const row = (label: string, more: Partial<SheetRow> = {}): SheetRow => {
+    const made: SheetRow = { label, faces, w, h, ...more };
+    return { ...made, faces: stretched(id, made.faces, tall) };
+  };
   const rows = [row(bld)];
   if (fills) FILLS.forEach((fill, k) => rows.push(row(`fill_${id}_${k + 1}`, { faces: at(fill), over: bld })));
 
@@ -78,11 +86,17 @@ function modelRows(id: string, dress?: Dress): SheetRow[] {
     rows.push(row(`lit_${id}`, { faces: lit, keep: (f) => !!f.glow }));
   }
   if (dress) {
-    for (const level of [2, 3] as const) rows.push(row(`lvl_${id}_${level}`, { faces: [...levelFaces(faces as ColoredFace[], level, w, h, dress), ...hutSign(id, level, w, h)], over: bld }));
+    for (const level of [2, 3] as const) rows.push(row(`lvl_${id}_${level}`, { faces: [...levelFaces(faces as ColoredFace[], level, w, h, dress), ...hutSign(id, level, w, h).map((f) => ({ ...f, pts: f.pts.map((p) => [p[0], p[1], p[2] * 1.2 / tall] as Vec3) }))], over: bld }));
   }
   // a monument with pictures of its stages (Piles, Arches, Voie)
   if (id === "viaduc") for (const stage of [1, 2, 3] as const) rows.push(row(`stage_${id}_${stage}`, { faces: isoViaduct(stage) }));
   return id === "chantier" ? [...rows, ...siteRows()] : rows;
+}
+
+/** The faces of the building's own picture as the sheet draws them: what a test measures. */
+export function isoFaces(id: string): CartoonFace[] {
+  const faces = facesOf(id, {});
+  return stretched(id, faces, heighten(id, faces));
 }
 
 /** The sheet and the Asset Manager group of model `id`. */
