@@ -1,7 +1,7 @@
 /**
  * Pictures of the survivor: close views and the game's camera, beside the lumberjack, or his gestures.
  * serveur.ts runs with ZEO_ENTRY=apps/game-3d/essai/survivorPage.ts.
- *   deno run -A --no-lock survivorShots.ts <port> <folder> [suit|head|gestures] [male|female]
+ *   deno run -A --no-lock survivorShots.ts <port> <folder> [suit,head,gestures] [male|female]
  */
 import { launch } from "./lib.ts";
 
@@ -13,8 +13,8 @@ const cell = (look: object, turn: number, tilt: number, word = "", clip = "idle"
 const TURNS: [number, string][] = [[0, "face"], [0.7, "trois quarts"], [Math.PI / 2, "profil"], [Math.PI, "dos"]];
 const BOARDS: Record<string, [unknown[][], number, number?, number?, number?]> = {
   suit: [[
-    [...TURNS.map(([t, w]) => cell(me, t, 0.12, w)), cell(jack, 0.35, 0.12, "bûcheron")],
-    [...TURNS.map(([t]) => cell(me, t, 0.9, "caméra du jeu")), cell(jack, 0.35, 0.9, "bûcheron")],
+    [...TURNS.map(([t, w]) => cell(me, t, 0.12, w)), cell({ ...me, hung: true }, 2.5, 0.12, "casque ôté"), cell(jack, 0.35, 0.12, "bûcheron")],
+    [...TURNS.map(([t]) => cell(me, t, 0.9, "caméra du jeu")), cell({ ...me, hung: true }, 0.5, 0.9, "casque ôté"), cell(jack, 0.35, 0.9, "bûcheron")],
   ], 300],
   head: [[[0, 0.6, Math.PI / 2, 2.5].map((t) => cell(me, t, 0.1)), [0, 0.6, Math.PI / 2, 2.5].map((t) => cell(me, t, 0.75))], 620, 0.65, 0.65, 1.5],
   gestures: [[
@@ -27,12 +27,14 @@ try {
   const p = await b.newPage();
   p.on("pageerror", (e: any) => console.log("PAGE ERROR", e.message));
   p.on("console", (m: any) => m.type() === "error" && !m.text().includes("404") && console.log("CONSOLE", m.text().slice(0, 900)));
-  await p.goto(`http://127.0.0.1:${port}/game-3d/`, { waitUntil: "domcontentloaded" });
-  await p.waitForFunction(() => (globalThis as any).__cells, { timeout: 90000, polling: 300 });
-  const [rows, pixels, wide, high, mid] = BOARDS[board];
-  const data = await p.evaluate((...a: any[]) => (globalThis as any).__cells(...a), rows, pixels, wide, high, mid) as string;
-  await Deno.writeFile(`${out}/${board}.png`, Uint8Array.from(atob(data), (c) => c.charCodeAt(0)));
-  console.log("written", `${out}/${board}.png`);
+  await p.goto(`http://127.0.0.1:${port}/game-3d/`, { waitUntil: "domcontentloaded", timeout: 150000 });
+  await p.waitForFunction(() => (globalThis as any).__cells, { timeout: 150000, polling: 300 });
+  for (const name of board.split(",")) {
+    const [rows, pixels, wide, high, mid] = BOARDS[name];
+    const data = await p.evaluate((...a: any[]) => (globalThis as any).__cells(...a), rows, pixels, wide, high, mid) as string;
+    await Deno.writeFile(`${out}/${name}.png`, Uint8Array.from(atob(data), (c) => c.charCodeAt(0)));
+    console.log("written", `${out}/${name}.png`);
+  }
 } finally {
   await b.close();
 }

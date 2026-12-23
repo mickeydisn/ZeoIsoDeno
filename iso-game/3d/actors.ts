@@ -398,6 +398,8 @@ export interface Character {
   stride: { Walk: number; Run: number };
   /** What moves by itself (the player's cape): call it each frame after the animation. */
   tick: (dt: number) => void;
+  /** A person with a helmet takes it off, or puts it back on. */
+  bare?: (off: boolean) => void;
 }
 
 /**
@@ -437,7 +439,7 @@ const lookOf = (name: string): Look =>
 export function makeCharacter(name = randomResident()): Character {
   if (isPerson(name)) {
     const p = person(lookOf(name));
-    return Object.defineProperties({ root: p.root, body: p.root, animate: p.animate, fit: p.fit, feet: p.feet, tick: () => {} } as unknown as Character, {
+    return Object.defineProperties({ root: p.root, body: p.root, animate: p.animate, bare: p.bare, fit: p.fit, feet: p.feet, tick: () => {} } as unknown as Character, {
       stride: { get: () => p.stride, enumerable: true },
     });
   }

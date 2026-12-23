@@ -83,6 +83,7 @@ export class Scene3D {
   private brightnessK = 1;
   readonly grass = new Grass();
   private fires = new Fires();
+  private homeFires: Fire[] = [];
   readonly effects: Effects;
   readonly weather = new Weather();
   readonly lights = new LightPools();
@@ -214,6 +215,9 @@ export class Scene3D {
     this.exposureK = d.exposure;
     this.renderer.toneMappingExposure = LIGHT.exposure * this.brightnessK * d.exposure;
     this.fires.night = WALL_NIGHT.value = d.night;
+    // the village at night: a fire or a lit chimney close to him
+    const { x, z } = this.player.pos;
+    this.player.atHome = d.night > 0.5 && this.homeFires.some((f) => Math.hypot(f.x - x, f.z - z) < 10);
     WATER_SKY.copy(d.mid);
     // the lamp of the one who walks: always a little, more in the dark
     this.lamp.intensity = this.mode === "player" ? 1.1 * d.night : 0;
@@ -632,7 +636,7 @@ export class Scene3D {
     const r = this.world.centre;
     // the city and the characters are tiles: shown at grain 1 only
     if (!r || !this.world.ready || this.world.grain !== 1) {
-      this.fires.set([]);
+      this.fires.set(this.homeFires = []);
       this.actors.place({ size: 1, top: [0], lvl: [0], dry: [0], spawn: [] });
       return;
     }
@@ -664,7 +668,7 @@ export class Scene3D {
       this.real.add(mesh);
     }
 
-    this.fires.set(fires);
+    this.fires.set(this.homeFires = fires);
 
     // the other buildings (preview blocks): 2 to 4 tiles high, one colour per building
     const built = building ? building.reduce((a, b) => a + (b && !realIds.has(b) ? 1 : 0), 0) : 0;

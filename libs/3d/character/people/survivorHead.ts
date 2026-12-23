@@ -1,4 +1,4 @@
-/** The survivor's head: a few days of beard on the jaw, short messy hair (the woman keeps hers tied). */
+/** The survivor's head: a young face with big calm eyes, a shade of beard, short hair (the woman keeps hers tied). */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 
@@ -12,9 +12,36 @@ export function stubble(head: THREE.BufferGeometry, eyes: THREE.BufferGeometry):
     const mouth = x < 0.024 && Math.abs(down - 0.072) < 0.008;
     const grown = THREE.MathUtils.smoothstep(down - Math.max(0, x - 0.04) * -0.8, 0.045, 0.075) * (down < 0.17 && p.getZ(i) > eye.z - 0.09 && !mouth ? 1 : 0);
     // a little darker and greyer, in grains
-    const k = 1 - grown * (0.2 + 0.14 * Math.abs(Math.sin(p.getX(i) * 610) * Math.sin(p.getY(i) * 530)));
+    const k = 1 - grown * (0.06 + 0.06 * Math.abs(Math.sin(p.getX(i) * 610) * Math.sin(p.getY(i) * 530)));
     c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k);
+    // the corners of the mouth a little up: a quiet smile
+    const corner = Math.max(0, 1 - Math.hypot(x - 0.024, down - 0.072) / 0.016);
+    if (p.getZ(i) > eye.z - 0.05) p.setY(i, p.getY(i) + 0.005 * corner);
   }
+  return g;
+}
+
+/** Big calm eyes, as in the drawing: each grown about its own centre, the brows lifted (no scowl). */
+export function open(eyes: THREE.BufferGeometry, by = 1.22): THREE.BufferGeometry {
+  const g = eyes.clone(), p = g.getAttribute("position") as THREE.BufferAttribute, sum = [0, 0].map(() => ({ at: new THREE.Vector3(), n: 0 }));
+  const side = (i: number) => sum[p.getX(i) > 0 ? 0 : 1];
+  for (let i = 0; i < p.count; i++) side(i).at.add(new THREE.Vector3().fromBufferAttribute(p, i)), side(i).n++;
+  for (const s of sum) s.at.divideScalar(s.n || 1);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    const c = side(i).at;
+    v.fromBufferAttribute(p, i).sub(c).multiplyScalar(by).add(c);
+    p.setXYZ(i, v.x, v.y, v.z + 0.002);
+  }
+  return g;
+}
+
+/** Thin brows, lifted and level: the face of the drawing is at peace. */
+export function calm(brows: THREE.BufferGeometry): THREE.BufferGeometry {
+  brows.computeBoundingBox();
+  const mid = brows.boundingBox!.getCenter(new THREE.Vector3());
+  const g = brows.clone(), p = g.getAttribute("position") as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) p.setY(i, mid.y + (p.getY(i) - mid.y) * 0.45 + 0.009);
   return g;
 }
 
@@ -25,7 +52,7 @@ export function tousled(source: THREE.BufferGeometry, eyes: THREE.BufferGeometry
   const g = source.clone(), p = g.getAttribute("position") as THREE.BufferAttribute, n = g.getAttribute("normal");
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), high = THREE.MathUtils.smoothstep(y, eye.y, eye.y + 0.08);
-    const k = high * (0.004 + 0.022 * Math.abs(Math.sin(x * 120 + z * 60) * Math.sin(z * 105 - y * 40)));
+    const k = high * (0.003 + 0.012 * Math.abs(Math.sin(x * 120 + z * 60) * Math.sin(z * 105 - y * 40)));
     const brow = z > eye.z - 0.03 && y < eye.y + 0.045 ? 0.02 : 0;
     p.setXYZ(i, x + n.getX(i) * k + k * 0.35, y + n.getY(i) * k + brow, z + n.getZ(i) * k);
   }

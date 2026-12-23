@@ -14,7 +14,8 @@ import { bakeHollows } from "./hollow.ts";
 import { reshape } from "./body.ts";
 import { GEAR } from "./gear.ts";
 import { survivorSuit } from "./survivorSuit.ts";
-import { stubble, tousled } from "./survivorHead.ts";
+import { around, helmet, inside } from "./survivorHelmet.ts";
+import { calm, open, stubble, tousled } from "./survivorHead.ts";
 
 /**
  * Kind of a vertex (shader): 0 body, 2 log, 3 sack; + NO_LINE: no dark outline around it; + PLAIN: tied or held, so
@@ -48,7 +49,9 @@ function join(list: Added[]): THREE.BufferGeometry {
       normal.push(n.getX(i), n.getY(i), n.getZ(i));
       uv.push(t.getX(i), t.getY(i));
       const k = light ? light.getX(i) : 1;
-      color.push(tint.r * k, tint.g * k, tint.b * k);
+      // a suit's shade is warm (three values a vertex), the others' grey
+      const [g, b] = light?.itemSize === 3 ? [light.getY(i), light.getZ(i)] : [k, k];
+      color.push(tint.r * k, tint.g * g, tint.b * b);
       if (a.joint === undefined) {
         joints.push(own.getX(i), own.getY(i), own.getZ(i), own.getW(i));
         // the file's weights are bytes: three r128 reads them raw
@@ -86,7 +89,17 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   const rest = (n: string) => new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(file.joints[names.indexOf(n)].inverse).invert());
   // the survivor's suit is cut from the body and replaces the bare arms
   const suited = wear.gear.includes("spacesuit");
-  if (suited) list.push(...survivorSuit(["torso", "legs", "arms"].map(part), names, rest, lod));
+  if (suited) list.push(...survivorSuit(["torso", "legs", "arms"].map(part), names, rest, lod, look.hung));
+  // the worn helmet: it follows the head, which is pressed inside it
+  let worn: ReturnType<typeof around> | undefined;
+  if (suited && !look.hung) {
+    const eyes = new THREE.Box3().setFromBufferAttribute(part("eyes").getAttribute("position") as THREE.BufferAttribute);
+    worn = around(eyes.getCenter(new THREE.Vector3()));
+    for (const piece of helmet(worn.r)) {
+      piece.g.translate(worn.centre.x, worn.centre.y, worn.centre.z);
+      list.push({ ...piece, joint: names.indexOf("Head"), kind: 0 });
+    }
+  }
   for (const [piece, tile, tint] of wear.worn) {
     if (suited && piece === "arms") continue;
     const source = part(piece);
@@ -94,8 +107,12 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
     const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source, wear.brow)
       : flat !== undefined ? straight(source, rest("spine_03"), rest("pelvis"), flat, piece === "head" ? rest("neck_01").y - 0.02 : Infinity)
       : source;
-    const made = !suited ? g : piece === "head" && sex === "male" ? stubble(g, part("eyes")) : piece === "hair_parted" ? tousled(g, part("eyes")) : g;
-    list.push({ g: made, tile, tint, kind: /hair|brows|eyes|apron|skirt|torso|legs|shorts|bandeau|bib|kilt|robe|poncho|cape|loincloth/.test(piece) ? NO_LINE : 0 });
+    const made = !suited ? g : piece === "head" && sex === "male" ? stubble(g, part("eyes")) : piece === "hair_parted" ? tousled(g, part("eyes")) : piece === "eyes" ? open(g)
+      : piece === "brows" ? calm(g) : g;
+    const pressed = worn && /^(hair|head$)/.test(piece) ? inside(made, worn.centre, worn.r) : made;
+    // his boots are of the light brown leather of the drawing
+    const boot = suited && piece === "ranger_boots";
+    list.push({ g: pressed, tile: boot ? "plain" : tile, tint: boot ? 0x98704a : tint, kind: /hair|brows|eyes|apron|skirt|torso|legs|shorts|bandeau|bib|kilt|robe|poncho|cape|loincloth/.test(piece) ? NO_LINE : 0 });
     if (/tunic|skirt|trousers|apron|vest|coat|torso|robe|kilt|bib|poncho|cape|shorts/.test(piece)) cloud.push(g.getAttribute("position").array as Float32Array);
   }
   if (wear.beard !== undefined) list.push({ g: beard(part("head"), part("eyes")), tile: "hair", tint: wear.beard, kind: NO_LINE });
@@ -120,6 +137,6 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   const kind = out.getAttribute("aKind");
   // (lighter on the face: no black hole under the brow)
   const spot = out.getAttribute("position"), neck = rest("neck_01").y;
-  if (lod < 2) bakeHollows(out, (i) => kind.getX(i) % 8 > 1, (i) => spot.getY(i) > neck && spot.getZ(i) > 0.03 ? 0.3 : 1);
+  if (lod < 2) bakeHollows(out, (i) => kind.getX(i) % 8 > 1, (i) => spot.getY(i) > neck && spot.getZ(i) > (suited ? -0.06 : 0.03) ? (suited ? 0 : 0.3) : 1);
   return out;
 }

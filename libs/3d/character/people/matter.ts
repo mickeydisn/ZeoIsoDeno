@@ -40,7 +40,7 @@ export const MATTER_COLOUR = `
   } else if (cloth) {
     float weave = sin(vRest.x * 520.0 + vRest.z * 310.0) * sin(vRest.y * 520.0);
     float fine = 1.0 - smoothstep(0.002, 0.006, texel3);
-    diffuseColor.rgb *= 0.9 + 0.2 * big + 0.09 * weave * fine;
+    diffuseColor.rgb *= 0.9 + 0.2 * big + 0.09 * weave * fine * (isCell(cell, 11.0) ? 0.3 : 1.0);
     bumpH = (noise3(vRest * vec3(30.0, 12.0, 30.0)) * 0.003 + weave * 0.0008 * fine) * near;
   } else if (fur || hair) {
     float strand = noise3(vRest * vec3(120.0, 16.0, 120.0) + big * 2.0);

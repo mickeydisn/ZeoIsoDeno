@@ -53,6 +53,8 @@ export interface Stance {
   r?: number[];
   l?: number[];
   tool?: number[];
+  /** The hands are held only standing: they swing with the walk. */
+  still?: boolean;
 }
 
 /** What makes two people of the same entry differ: another face, another build [width, height]. */
@@ -81,9 +83,11 @@ export interface Look {
   v: number;
   /** Instead of the person's own tool (the player at work, the trade). */
   tool?: Tool;
+  /** The survivor's helmet taken off and hung at his pack (worn otherwise). */
+  hung?: boolean;
 }
 
-export const lookKey = (l: Look): string => `${l.sex} ${l.trade} ${l.v} ${l.tool ?? "-"}`;
+export const lookKey = (l: Look): string => `${l.sex} ${l.trade} ${l.v} ${l.tool ?? "-"} ${l.hung ? "hung" : "-"}`;
 
 /** What the geometry is made of. */
 export interface Outfit {

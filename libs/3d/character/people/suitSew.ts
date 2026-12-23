@@ -34,7 +34,8 @@ export class Sewing {
       this.surface.skin[typeof at === "number" ? at : at(i)].forEach(([j, w], k) => (joints[i * 4 + k] = j, weights[i * 4 + k] = w));
       // a little dirt on everything
       const k = (light ? light(i) : 1) * (0.82 + 0.3 * grime(p.getX(i) * 0.6, p.getY(i) * 0.6, p.getZ(i) * 0.6));
-      shade.set([k, k, k], i * 3);
+      // what is dirty or in a hollow goes warm, never grey
+      shade.set([k, k * (1 - 0.14 * Math.max(0, 1 - k)), k * (1 - 0.36 * Math.max(0, 1 - k))], i * 3);
     }
     if (!g.getAttribute("normal")) g.computeVertexNormals();
     if (!g.getAttribute("uv")) g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(n * 2), 2));
@@ -74,7 +75,7 @@ export class Sewing {
         uv.push(u, w);
         follow.push(h.i);
         // the stitched border is darker
-        dark.push(c === 0 || r === 0 || c === cols || r === rows ? 0.55 : 1);
+        dark.push(c === 0 || r === 0 || c === cols || r === rows ? 0.66 : 1);
       }
     }
     for (let r = 0; r < rows; r++) {

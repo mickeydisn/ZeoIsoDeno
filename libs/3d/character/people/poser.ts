@@ -34,7 +34,8 @@ export class Poser {
 
   constructor(private people: People, private sex: Sex, private shape: Shape = {}, private stance: Stance = {}) {
     const file = people.file.sexes[sex]!, names = people.file.joints;
-    this.body.scale.set(sex === "male" ? 1.13 : 1.07, 0.98, sex === "male" ? 1.14 : 1.08);
+    const wide = shape.wide ?? 1;
+    this.body.scale.set((sex === "male" ? 1.13 : 1.07) * wide, 0.98, sex === "male" ? 1.14 : 1.08);
     this.root.add(this.body);
     const bones = file.joints.map((j, i) => {
       const bone = new THREE.Bone();
@@ -110,6 +111,7 @@ export class Poser {
       const above = neck.parent!.getWorldQuaternion(new THREE.Quaternion());
       neck.quaternion.premultiply(above.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(side, -0.38)).multiply(above));
     }
+    if (source === "idle") this.atEase();
     if (this.shape.stoop && name !== "sit") {
       this.bend("spine_02", this.shape.stoop);
       this.bend("neck_01", -this.shape.stoop * 0.8);
@@ -123,10 +125,33 @@ export class Poser {
     else {
       if (name === "carry") this.shoulderLoad(along);
       const standing = name === "idle" || name === "walk" || name === "run";
-      if (standing) this.hold();
+      if (standing && (name === "idle" || !this.stance.still)) this.hold();
       this.haft(standing ? this.stance.tool : undefined);
     }
     this.root.updateMatrixWorld(true);
+  }
+
+  /** The pack's idle crouches wide, as before a fight: at rest the feet are under the hips and the knees nearly straight. */
+  private atEase(): void {
+    this.root.updateMatrixWorld(true);
+    const b = this.bones, at = (bone: THREE.Bone) => new THREE.Vector3().setFromMatrixPosition(bone.matrixWorld);
+    const long = at(b.thigh_l).distanceTo(at(b.calf_l)) + at(b.calf_l).distanceTo(at(b.foot_l));
+    const flat = ["l", "r"].map((side) => b[`foot_${side}`].getWorldQuaternion(new THREE.Quaternion()));
+    // where the feet stand now: the hips rise over them
+    const ground = [this.local("foot_l").y, this.local("foot_r").y];
+    // the hips up, as high as almost straight legs carry them
+    const hips = at(b.pelvis);
+    hips.y += at(b.foot_l).y + long * 0.994 - at(b.thigh_l).y;
+    b.pelvis.position.copy(b.pelvis.parent!.worldToLocal(hips));
+    this.root.updateMatrixWorld(true);
+    for (const [i, side] of ["l", "r"].entries()) {
+      const thigh = this.local(`thigh_${side}`);
+      const under = new THREE.Vector3(thigh.x * 1.25, Math.min(ground[0], ground[1]), thigh.z - 0.02);
+      reach(b[`thigh_${side}`], b[`calf_${side}`], b[`foot_${side}`], this.world(under), new THREE.Vector3(0, 0, 1));
+      const end = b[`foot_${side}`];
+      end.quaternion.copy(end.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(flat[i]));
+      this.root.updateMatrixWorld(true);
+    }
   }
 
   /** Turns a bone around the sideways axis of the body: forwards when positive. */

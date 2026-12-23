@@ -6,10 +6,11 @@
 // @ts-types="npm:@types/three@0.128.0"
 import type * as THREE from "three";
 import { inflate, smooth, subdivide, weld } from "./suitSurface.ts";
-import { grime, Sewing, type Spot, v } from "./suitSew.ts";
+import { grime, type Sewn, Sewing, type Spot, v } from "./suitSew.ts";
 import { survivorKit } from "./survivorKit.ts";
 
-export const CLOTH = 0xe6dfcc, CANVAS = 0xb4a27c, SEAM = 0x7a6a50, RUST = 0xcc6438, BROWN = 0xa87248, DARK = 0x57402e, GREY = 0x8d8f8c;
+/** The colours of the drawing: warm cream cloth, faded terracotta, light leather, sand gloves. */
+export const CLOTH = 0xdcc89c, FOLD = 0xc9b386, SEAM = 0x9a8260, RUST = 0xc87c52, BROWN = 0xa87c50, DARK = 0x7c5c40, SAND = 0xc4a97c, GREY = 0x98948a;
 
 /** Where the joints are, in the rest pose. */
 export type Rest = (name: string) => THREE.Vector3;
@@ -22,12 +23,14 @@ export interface SuitBody {
   rest: Rest;
   /** Height of the belt. */
   waist: number;
+  /** The helmet is off, hung at the pack. */
+  hung: boolean;
 }
 
 /** A spot around the trunk: height `y`, angle 0 in front, a quarter turn = the left side (+x). */
 export const trunk = (y: number, a: number): Spot => [v(0, y, -0.012), v(Math.sin(a), 0, Math.cos(a))];
 
-export function survivorSuit(pieces: THREE.BufferGeometry[], names: string[], rest: Rest, lod: number) {
+export function survivorSuit(pieces: THREE.BufferGeometry[], names: string[], rest: Rest, lod: number, hung = false) {
   let s = weld(pieces, names);
   const neck = rest("neck_01").y, waist = rest("pelvis").y + 0.1, knee = rest("calf_l").y, ankle = rest("foot_l").y;
   const elbow = rest("lowerarm_l").x, wrist = rest("hand_l").x, shoulder = rest("upperarm_l").x, armY = rest("upperarm_l").y;
@@ -59,22 +62,27 @@ export function survivorSuit(pieces: THREE.BufferGeometry[], names: string[], re
     return out + 0.0085 * ripple[i];
   });
   const sew = new Sewing(s);
+  // dirt where he kneels, at the cuffs and at the hem
+  const worn = (p: THREE.Vector3) =>
+    Math.min(1, bell(p.y, knee, 0.06) * (p.z > 0 ? 1 : 0.3) + bell(Math.abs(p.x), wrist - 0.07, 0.035) + bell(p.y, ankle + 0.21, 0.035)) *
+    (0.5 + grime(p.x * 3, p.y * 3, p.z * 3));
   const light = (i: number) => {
     const p = s.p[i];
     // the folds are dark in their hollows; scorched from below, stains here and there
     const scorch = Math.max(0, 1 - (p.y - ankle - 0.08) / (knee - 0.1)) * (0.4 + grime(p.x * 2.3, p.y * 2.3, p.z * 2.3));
     const stain = Math.max(0, grime(p.x * 0.5 + 3, p.y * 0.5, p.z * 0.5) - 0.62);
-    return (1 + 0.2 * Math.min(0, ripple[i]) + 0.06 * Math.max(0, ripple[i])) * (1 - 0.42 * Math.min(1, scorch)) * (1 - 0.9 * stain);
+    return (1 + 0.16 * Math.min(0, ripple[i]) + 0.06 * Math.max(0, ripple[i])) * (1 - 0.3 * Math.min(1, scorch)) * (1 - 0.7 * stain) * (1 - 0.22 * worn(p));
   };
   const uv = (p: THREE.Vector3, i: number): [number, number] => arm(i) ? [Math.atan2(p.z, p.y - armY) / 2, Math.abs(p.x) * 2] : [Math.atan2(p.x, p.z) / 2, p.y * 1.6];
   sew.cloth((i) => !hand(i) && s.p[i].y < neck + 0.03 && s.p[i].y > ankle + 0.05 && !/^(foot|ball)/.test(s.joint[i]), "plain", CLOTH, light, uv);
-  sew.cloth((i) => hand(i) || Math.abs(s.p[i].x) > wrist - 0.02, "leather", BROWN, () => 1, uv);
-  const body: SuitBody = { sew, rest, waist };
+  sew.cloth((i) => hand(i) || Math.abs(s.p[i].x) > wrist - 0.02, "leather", SAND, () => 1, uv);
+  const body: SuitBody = { sew, rest, waist, hung };
   if (lod < 2) {
     sewn(body);
     survivorKit(body, lod);
   }
-  return sew.list;
+  // the leather and steel tiles darken: everything on the suit takes its colour on the plain one
+  return sew.list.map((s): Sewn => s.tile === "leather" || s.tile === "steel" ? { ...s, tile: "plain" } : s);
 }
 
 /** The pads, the cuffs and the mends. */
@@ -100,7 +108,7 @@ function sewn({ sew, rest }: SuitBody): void {
   const thigh = rest("thigh_l"), knee = rest("calf_l");
   const leg = (x: number) => (y: number, a: number): Spot => [v(x, y, 0), v(Math.sin(a), 0, Math.cos(a))];
   // a leather mend on the right thigh, and a tear on the left one sewn with string
-  sew.pad((u, w) => leg(-thigh.x)(knee.y + 0.13 + 0.13 * w, -0.75 + 0.9 * u + 0.15 * w), 0.006, "leather", 0x6c4a34);
+  sew.pad((u, w) => leg(-thigh.x)(knee.y + 0.13 + 0.13 * w, -0.75 + 0.9 * u + 0.15 * w), 0.006, "leather", 0x9c7450);
   const tear = leg(thigh.x), from = knee.y + 0.27;
   const at = (t: number, off: number) => {
     const spot = tear(from - 0.13 * t, 0.25 + 0.7 * t + off);
@@ -118,10 +126,10 @@ function seams(sew: Sewing, rest: Rest): void {
   const waist = rest("pelvis").y + 0.1, neck = rest("neck_01").y, knee = rest("calf_l").y, ankle = rest("foot_l").y, thigh = rest("thigh_l").x;
   const line = (spots: Spot[], wide = 0.011, tint = SEAM) => sew.strap(spots, wide, "leather", tint, 0.0045, 30);
   // a second layer over the upper chest and back, hemmed
-  sew.laid(36, 6, (u, w) => trunk(neck - 0.13 + 0.1 * w, u * Math.PI * 2), (_, w) => w > 0.99 ? 0.002 : 0.009, "plain", CANVAS, 8);
+  sew.laid(36, 6, (u, w) => trunk(neck - 0.13 + 0.1 * w, u * Math.PI * 2), (_, w) => w > 0.99 ? 0.002 : 0.009, "plain", FOLD, 8);
   line(Array.from({ length: 13 }, (_, i) => trunk(neck - 0.132, i / 12 * Math.PI * 2)), 0.014);
   // the closing down the front, a flap with its stitches
-  line([trunk(neck - 0.04, 0), trunk(waist + 0.02, 0)], 0.03, 0x8c7e62);
+  line([trunk(neck - 0.04, 0), trunk(waist + 0.02, 0)], 0.03, 0xb09a74);
   for (const x of [-0.016, 0.016]) line([[v(x, neck - 0.05, 0), v(0, 0, 1)], [v(x, waist + 0.03, 0), v(0, 0, 1)]], 0.005);
   for (const a of [1.55, -1.55]) line([trunk(neck - 0.16, a), trunk(waist, a)]);
   for (const k of [1, -1]) {
@@ -129,14 +137,14 @@ function seams(sew: Sewing, rest: Rest): void {
     line([[v(x, waist - 0.08, 0), side], [v(x, knee + 0.1, 0), side], [v(x, knee - 0.12, 0), side], [v(x, ankle + 0.24, 0), side]]);
     line([[v(x, knee + 0.26, 0), v(0, 0, -1)], [v(x, knee + 0.1, 0), v(0, 0, -1)]]);
     // the hem, turned twice, where the leg is pulled into the boot
-    for (const [y, tint] of [[ankle + 0.245, CANVAS], [ankle + 0.222, SEAM]]) {
+    for (const [y, tint] of [[ankle + 0.245, FOLD], [ankle + 0.222, SEAM]]) {
       sew.laid(20, 2, (u, w) => [v(x, y + (w - 0.5) * 0.02, -0.02), v(Math.sin(u * Math.PI * 2), 0, Math.cos(u * Math.PI * 2))], (_, w) => w === 0.5 ? 0.012 : 0.004, "plain", tint, 8);
     }
     if (k < 0) continue;
     const pocket = (dy: number, high: number, up: number, tint: number) =>
       sew.pad((u, w) => [v(x, knee + dy + high * w, 0), v(Math.sin(u * 1.1 - 0.55 + Math.atan2(out.x, out.z)), 0, Math.cos(u * 1.1 - 0.55 + Math.atan2(out.x, out.z)))], up, "plain", tint);
-    pocket(0.12, 0.13, 0.022, CANVAS);
-    pocket(0.215, 0.05, 0.03, 0x86744f);
+    pocket(0.12, 0.13, 0.022, FOLD);
+    pocket(0.215, 0.05, 0.03, 0xb09a70);
   }
   for (const side of ["l", "r"]) {
     const a = rest(`upperarm_${side}`), b = rest(`hand_${side}`);

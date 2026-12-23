@@ -27,6 +27,8 @@ export interface Shape {
   head?: number;
   /** How far the back is bent, radians. */
   stoop?: number;
+  /** Width of the whole body, as a factor. */
+  wide?: number;
 }
 
 const REGIONS: [RegExp, keyof Shape][] = [

@@ -122,6 +122,10 @@ export class Player {
   private nextGesture = 10;
   /** A gesture asked for (`act`), and the seconds it still lasts. */
   private acting = "";
+  /** At home in the night (the scene says it): he takes his helmet off. */
+  atHome = false;
+  /** His own choice for the helmet, by its key (none: home and night decide). */
+  private helmetOff?: boolean;
   private actLeft = 0;
 
   constructor() {
@@ -170,6 +174,7 @@ export class Player {
   }
 
   key(code: string, down: boolean): void {
+    if (down && code === "KeyK" && !this.keys.has(code)) this.helmetOff = !(this.helmetOff ?? this.atHome);
     if (down) this.keys.add(code);
     else this.keys.delete(code);
   }
@@ -346,6 +351,7 @@ export class Player {
     const speed = this.opts.speed * (running ? this.opts.run : 1);
     const stride = running ? c.stride.Run : c.stride.Walk;
     this.animTime += dt * (moving ? Math.min(7.5, speed / (stride * this.opts.size)) : PLAYBACK.DEFAULT_FPS / 4);
+    c.bare?.(this.helmetOff ?? this.atHome);
     c.animate(name, this.animTime);
     c.root.position.set(this.pos.x, (Number.isNaN(this.pos.y) ? 0 : this.pos.y) + (this.boat?.deck ?? 0) - c.feet * this.drawnSize, this.pos.z);
     c.tick(dt); // the cape follows the move
