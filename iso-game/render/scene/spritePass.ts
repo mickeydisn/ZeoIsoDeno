@@ -2,11 +2,12 @@
  * Everything that stands on the land, far to near: the land's plants, the sprites of the scene (cut in strips,
  * @iso-engine/iso/depth.ts), and the hills in front of them, painted again over what they hide.
  */
+import { paintWire } from "./wire.ts";
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import { firstStrip, isBehind, lastStrip, stripAt, stripDepth } from "@iso-engine/iso/depth.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
-import type { SceneMark } from "@iso-game/protocol/scene.ts";
+import type { SceneMark, MarkWire } from "@iso-game/protocol/scene.ts";
 import { isMoving, liftAt, placeAt } from "@iso-game/protocol/sceneMotion.ts";
 import { Atlas } from "./atlas.ts";
 import type { GroundPictures } from "./groundPictures.ts";
@@ -41,6 +42,8 @@ interface Job {
   dw: number;
   dh: number;
   alpha: number;
+  /** A wire to draw instead of a picture. */
+  wire: MarkWire | null;
 }
 
 export interface PlayerSpot {
@@ -83,7 +86,10 @@ export class SpritePass {
     const who = player ? list.sprites.get(player) : undefined;
     const spot = who && { ...placeAt(who, now) };
     for (const t of list.sprites.values()) this.sprite(screen, t, spot, list.mood.night, now, dt);
-    for (const m of list.marks.values()) if (m.shape === "ghost") this.ghost(screen, m);
+    for (const m of list.marks.values()) {
+      if (m.shape === "ghost") this.ghost(screen, m);
+      else if (m.shape === "wire") this.next((m.from[0] + m.from[1] + m.to[0] + m.to[1]) / 2, 1).wire = m;
+    }
     for (const key of this.before) this.thingsOf(screen, Math.floor(key / 0x100000) - 0x80000, key % 0x100000 - 0x80000);
     this.paint(ctx, screen);
   }
@@ -271,7 +277,9 @@ export class SpritePass {
     }
     // an integer: the depth in 1/64 tile, the rank, the number of the job
     this.order[i] = ((0x400000 - Math.round(depth * 64)) * 2 + rank) * 0x100000 + i;
-    return this.jobs[i] ??= { image: null, sx: 0, sy: 0, sw: 0, sh: 0, dx: 0, dy: 0, dw: 0, dh: 0, alpha: 1 };
+    const job = this.jobs[i] ??= { image: null, sx: 0, sy: 0, sw: 0, sh: 0, dx: 0, dy: 0, dw: 0, dh: 0, alpha: 1, wire: null };
+    job.wire = null;
+    return job;
   }
 
   private paint(ctx: Ctx, screen: SceneScreen): void {
@@ -279,6 +287,11 @@ export class SpritePass {
     let alpha = 1;
     for (let i = 0; i < order.length; i++) {
       const j = this.jobs[order[i] % 0x100000];
+      if (j.wire) {
+        if (alpha !== 1) ctx.globalAlpha = alpha = 1;
+        paintWire(ctx, screen, this.land, j.wire);
+        continue;
+      }
       if (!j.image) {
         if (alpha !== 1) ctx.globalAlpha = alpha = 1;
         this.ground.paintOver(ctx, screen, j.dx, j.dy);
