@@ -1,9 +1,11 @@
 /**
  * What the iso sheets draw differently from the 3D game, which keeps its models as they are: no flags, one
- * lamp post a yard instead of two or three, the thin things (walls, fences, poles) bigger and lighter, and
- * windows, cornices and a door on the blank walls of the apartment blocks. Pure.
+ * lamp post a yard instead of two or three, the thin things (walls, fences, poles) bigger and lighter,
+ * windows, cornices and a door on the blank walls of the apartment blocks, lit openings on the homes that had
+ * none, and a totem on the small huts of level 3. Pure.
  */
 import { modelFaces } from "../../../asset/voxelEnv/stylize.ts";
+import { HUTS } from "../../../game/eraLook.ts";
 import { box } from "../kits/hameauOutils.ts";
 import { facade } from "../kits/facade.ts";
 import { paris } from "../kits/paris.ts";
@@ -107,6 +109,49 @@ function walls(id: string, cx: number, cy: number): ColoredFace[] {
   });
 }
 
+/** Homes without a lamp of their own: their windows and doorways are lit at night. */
+const NIGHT_HOMES = new Set([...HUTS, "cabane_a", "cabane_b", "immeuble"]);
+
+/**
+ * Marks as "lit" the small dark openings of a home, and the blue panes of the tower. Only the material changes:
+ * the day picture is the same, the sheet gets its `lit_` row.
+ */
+function lightHome(faces: ColoredFace[]): ColoredFace[] {
+  const all = volumes(faces);
+  return faces.map((f) => {
+    const [r, , b] = f.color, v = f.solid === undefined ? undefined : all.get(f.solid);
+    const opening = Math.max(...f.color) < 0.1 || (r < 0.5 && b > r * 1.1 && f.material === "plain");
+    return v && opening && Math.max(...size(v)) < 0.8 ? { ...f, material: "lit" } : f;
+  });
+}
+
+/** The colours of the totem, from its foot to its wings. */
+const TOTEM: Record<string, string> = { wood: "#8a5a32", red: "#c8362a", gold: "#eeb12f", teal: "#1f8f8a", white: "#f4ead2", dark: "#2b1c12" };
+
+/**
+ * The sign of a small hut of level 3: a tall painted totem at its front corner, seen from the four sides and by
+ * far the highest thing of the hut. Empty for the other models and levels.
+ */
+export function hutSign(id: string, level: number, w: number, h: number): ColoredFace[] {
+  if (level !== 3 || !HUTS.includes(id)) return [];
+  const x = w - 0.68, y = h - 0.68;
+  const head = (role: string, z: number) => [
+    box(role, 0.26, 0.26, 0.27, x, y, z),
+    ...[-0.065, 0.065].flatMap((e) => [box("white", 0.07, 0.02, 0.07, x + e, y + 0.135, z + 0.13), box("white", 0.02, 0.07, 0.07, x + 0.135, y + e, z + 0.13)]),
+    box("dark", 0.28, 0.28, 0.035, x, y, z + 0.27),
+  ];
+  const shapes = [
+    box("wood", 0.19, 0.19, 0.55, x, y, 0),
+    ...head("teal", 0.55),
+    ...head("gold", 0.855),
+    ...head("red", 1.16),
+    // the wings, then the crest
+    box("gold", 0.62, 0.09, 0.11, x, y, 1.25, -Math.PI / 4),
+    box("red", 0.14, 0.14, 0.14, x, y, 1.465, Math.PI / 4),
+  ];
+  return modelFaces(shapes).map((f) => ({ pts: f.pts, color: hex(TOTEM[f.role.split("^")[0]]), solid: 3e6 + (f.solid ?? 0), material: "plain" }) as ColoredFace);
+}
+
 /** `faces` of model `id` (its footprint `w` x `h` starting on tile (0, 0)) as the iso sheet draws them. */
 export function isoDress(id: string, faces: ColoredFace[], w: number, h: number): ColoredFace[] {
   const gone = unwanted(id, faces), big = BIGGER[id];
@@ -120,5 +165,6 @@ export function isoDress(id: string, faces: ColoredFace[], w: number, h: number)
       pts: f.pts.map((p) => [cx + (p[0] - cx) * wide, cy + (p[1] - cy) * wide, p[2] * tall] as Vec3),
     }));
   }
+  if (NIGHT_HOMES.has(id)) out = lightHome(out);
   return [...out, ...walls(id, cx, cy)];
 }

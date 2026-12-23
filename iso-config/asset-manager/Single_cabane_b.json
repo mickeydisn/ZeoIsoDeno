@@ -10,7 +10,8 @@
   "lazy": true,
   "images": [
     {"row":0,"label":"bld_cabane_b","footprint":[3,3],"anchor":[192,216]},
-    {"row":1,"label":"lvl_cabane_b_2","footprint":[3,3],"anchor":[192,216]},
-    {"row":2,"label":"lvl_cabane_b_3","footprint":[3,3],"anchor":[192,216]}
+    {"row":1,"label":"lit_cabane_b","footprint":[3,3],"anchor":[192,216]},
+    {"row":2,"label":"lvl_cabane_b_2","footprint":[3,3],"anchor":[192,216]},
+    {"row":3,"label":"lvl_cabane_b_3","footprint":[3,3],"anchor":[192,216]}
   ]
 }
