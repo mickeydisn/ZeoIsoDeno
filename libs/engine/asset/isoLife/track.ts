@@ -42,7 +42,8 @@ export interface Look {
 
 /** Half the width of every path, in tiles: 88 % of the tile, the same for all kinds so that any two meet to the pixel. */
 export const ROAD_HALF = 0.44;
-const RIM = 0.06;
+/** Width of the darker line along each side of a path. */
+export const RIM = 0.06;
 
 export const LOOKS: Record<Road, Look> = {
   earth: { half: ROAD_HALF, rim: rgb(0x7a5432), paint: (u, v, at) => noise(Math.floor(u * 22), Math.floor(v * 22)) > 0.93 ? rgb(0x97714b) : Math.abs(at.d - 0.19) < 0.035 ? rgb(0xb0865a) : rgb(0xc29a6a) },
@@ -125,15 +126,21 @@ export function pavementCell(dir: number): Raster {
 
 const STEEL = rgb(0xe4e9f0), STEEL_SIDE = rgb(0x6a7080), BALLAST = rgb(0xa89d8c), BALLAST_DARK = rgb(0x8d8272);
 
+/** The middle of each rail from the middle of the track, in tiles: the wheels of the trains (trainFigures.ts). */
+export const GAUGE = 0.29;
+/** Half the width of the sleepers and of the ballast bed. */
+const SLEEPER = 0.4;
+export const BED = 0.45;
+
 /** Rails over their sleepers; `lines` may hold several ways through the tile (a switch). */
 export function track(kind: Rail, lines: Line[], u: number, v: number): Rgb | undefined {
   const all = lines.map((l) => near(u, v, l)).filter((at) => !at.past);
   if (!all.length) return undefined;
-  if (all.some((at) => Math.abs(at.d - 0.13) < 0.022)) return STEEL;
-  if (all.some((at) => Math.abs(at.d - 0.13) < 0.045)) return STEEL_SIDE;
+  if (all.some((at) => Math.abs(at.d - GAUGE) < 0.03)) return STEEL;
+  if (all.some((at) => Math.abs(at.d - GAUGE) < 0.058)) return STEEL_SIDE;
   const sleeper = kind === "rail" ? rgb(0x7a4e30) : rgb(0xc9c6bd);
-  if (all.some((at) => at.d < 0.22 && frac((at.s / at.length) * Math.round(at.length * 5) + 0.28) < 0.5)) return sleeper;
-  if (all.some((at) => at.d < 0.27)) return noise(Math.floor(u * 24), Math.floor(v * 24)) > 0.6 ? BALLAST_DARK : BALLAST;
+  if (all.some((at) => at.d < SLEEPER && frac((at.s / at.length) * Math.round(at.length * 4) + 0.28) < 0.48)) return sleeper;
+  if (all.some((at) => at.d < BED)) return noise(Math.floor(u * 24), Math.floor(v * 24)) > 0.6 ? BALLAST_DARK : BALLAST;
   return undefined;
 }
 

@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_veh_wagon_van.png",
   "imgType": "anim",
-  "imgWidth": 200,
-  "imgHeight": 184,
+  "imgWidth": 272,
+  "imgHeight": 264,
   "anchor": [
-    100,
-    176
+    136,
+    237
   ],
   "footprint": [
     1,

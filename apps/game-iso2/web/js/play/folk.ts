@@ -6,11 +6,12 @@
 import type { Citizen, GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
 import { tradeOf } from "../../../../../libs/engine/game/trades.ts";
 import { phaseOf } from "../../../../../libs/engine/game/clock.ts";
+import { PEOPLE } from "../../../../../libs/engine/asset/isoLife/scale.ts";
 import type { SceneDir, ScenePart, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
 import { dirOf } from "./walk.ts";
 
-/** Frames of the walk and tiles covered in one turn of it: the pace that keeps the feet from sliding. */
-const FRAMES = 6, STRIDE = 0.8;
+/** Frames of the walk and tiles covered in one turn of it (a stride of the drawn size): the feet do not slide. */
+const FRAMES = 6, STRIDE = 0.8 * PEOPLE;
 
 export const walkFps = (tilesPerSecond: number): number => Math.max(4, Math.min(20, Math.round(FRAMES * tilesPerSecond / STRIDE)));
 
@@ -31,7 +32,7 @@ export function facing(s: GameState, z: Citizen): SceneDir | undefined {
 }
 
 /** The goods seen on top of what a citizen holds (a small picture over the crate; their sheet has one view, NE). */
-export const goodsOver = (z: Citizen): ScenePart[] | undefined => z.carry?.n ? [{ label: `good_${z.carry.id}`, dx: 0, dy: -6, dir: "NE" }] : undefined;
+export const goodsOver = (z: Citizen): ScenePart[] | undefined => z.carry?.n ? [{ label: `good_${z.carry.id}`, dx: 0, dy: -4, dir: "NE" }] : undefined;
 
 /** At night, one with nothing to do near a fire sits down, turned to it. */
 export function byTheFire(s: GameState, rules: Rules, z: Citizen): SceneDir | undefined {

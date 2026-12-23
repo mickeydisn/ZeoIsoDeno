@@ -5,6 +5,8 @@
 import { type Arm, type Leg, type Look, person, type Pose } from "./figure.ts";
 import type { ToolKind } from "./tools.ts";
 import type { Anim, Cell } from "./sheet.ts";
+import { PEOPLE } from "./scale.ts";
+import { move, type Poly, scale } from "./solid.ts";
 
 /** The trades of game/trades.ts, which this module may not import (a test compares them). */
 export const TRADES = ["miner", "carrier", "builder", "farmer", "cook", "smith", "scholar", "fisher", "none"] as const;
@@ -112,7 +114,10 @@ const crouch = (k: number): Pose => ({
 /** Down on the ground, legs out, the hands on the knees. */
 const sit: Pose = { legL: [86, 92], legR: [78, 84], lean: 6, armL: [44, 34, 0], armR: [44, 34, 0] };
 
-const loop = (label: string, frames: number, look: Look, pose: (f: number) => Pose): Anim => ({ label, frames, draw: (f) => person(look, pose(f)) });
+/** A person as the game draws them: at P (scale.ts), feet on the ground. Whoever wants the same person calls this. */
+export const inhabitant = (look: Look, pose: Pose): Poly[] => move(person(look, pose), (p) => scale(p, PEOPLE));
+
+const loop = (label: string, frames: number, look: Look, pose: (f: number) => Pose): Anim => ({ label, frames, draw: (f) => inhabitant(look, pose(f)) });
 
 export function astronautAnims(): Anim[] {
   const L = ASTRONAUT, p = "man_astronaut_";

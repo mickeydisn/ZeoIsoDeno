@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_veh_charrette.png",
   "imgType": "anim",
-  "imgWidth": 216,
-  "imgHeight": 184,
+  "imgWidth": 168,
+  "imgHeight": 144,
   "anchor": [
-    108,
-    166
+    84,
+    140
   ],
   "footprint": [
     1,

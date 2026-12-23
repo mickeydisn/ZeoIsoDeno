@@ -10,6 +10,7 @@ import type { KeyedStore } from "../../../../../libs/web/gameUi/packedStore.ts";
 import { PlayController } from "../../../../../libs/web/gameUi/play/controller.ts";
 import { listenPlay } from "../../../../../libs/web/gameUi/play/input.ts";
 import { readRules, readSounds } from "../../../../../libs/web/gameUi/play/loadPlay.ts";
+import { isoRules } from "./isoRules.ts";
 import { PageScreen } from "../../../../../libs/web/gameUi/play/pageScreen.ts";
 import { RouteTool } from "../../../../../libs/web/gameUi/play/routeTool.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
@@ -49,7 +50,7 @@ export class GameIso extends PlayController {
       screen,
       store,
       worldId,
-      rules: () => readRules(),
+      rules: () => readRules().then(isoRules),
       route,
       laying: { facing, snap, rowPlaces },
       // the sound files are those of the 3D game, asked of the server

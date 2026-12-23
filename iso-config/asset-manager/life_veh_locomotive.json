@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_veh_locomotive.png",
   "imgType": "anim",
-  "imgWidth": 216,
-  "imgHeight": 248,
+  "imgWidth": 288,
+  "imgHeight": 344,
   "anchor": [
-    108,
-    228
+    144,
+    308
   ],
   "footprint": [
     1,

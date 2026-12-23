@@ -6,10 +6,10 @@
   "src": "life/life_ramp_poles.png",
   "imgType": "default",
   "imgWidth": 192,
-  "imgHeight": 224,
+  "imgHeight": 320,
   "anchor": [
     96,
-    216
+    312
   ],
   "footprint": [
     1,

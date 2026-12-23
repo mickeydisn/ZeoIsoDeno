@@ -69,7 +69,7 @@ const POOL = 0.3;
 const AREA = 16, AREAS = 14;
 /** The gesture of the player, by the family of the tool in hand. */
 const GESTURE: Record<string, string> = { axe: "chop", pickaxe: "mine", hammer: "build" };
-const FPS: Record<string, number> = { stand: 2, walk: 10, gather: 7, chop: 8, mine: 8, build: 8 };
+const FPS: Record<string, number> = { stand: 2, walk: 14, gather: 7, chop: 8, mine: 8, build: 8 };
 
 /** A tile and its level, in levels of the land. */
 export type TileLevel = { x: number; y: number; level: number };

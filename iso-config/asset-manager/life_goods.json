@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_goods.png",
   "imgType": "default",
-  "imgWidth": 20,
-  "imgHeight": 20,
+  "imgWidth": 14,
+  "imgHeight": 14,
   "anchor": [
-    10,
-    42
+    7,
+    39
   ],
   "footprint": [
     1,
