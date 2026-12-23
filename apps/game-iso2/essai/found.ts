@@ -6,12 +6,12 @@
  */
 import { openGame, wait } from "./player.ts";
 
-const [port = "8131", shots = ".", game = new URL("../../game-rules/tests/checkpoints/age5.json.gz", import.meta.url).pathname.replace(/^\/(\w:)/, "$1")] = Deno.args;
+const [port = "8131", shots = ".", game = [import.meta.dirname, "..", "..", "game-rules", "tests", "checkpoints", "age5.json.gz"].join("/")] = Deno.args;
 const p = await openGame(port, shots), note = (name: string, info: unknown = "") => console.log(name, JSON.stringify(info));
 
 async function load() {
   const file = await Deno.makeTempFile({ suffix: ".json" });
-  const zipped = await Deno.open(decodeURIComponent(game));
+  const zipped = await Deno.open(game);
   const kept = await new Response(zipped.readable.pipeThrough(new DecompressionStream("gzip"))).json();
   const save = JSON.parse(kept.save);
   save.world.id = await p.ask("__jeu.worldId()");
