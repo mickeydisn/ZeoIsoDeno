@@ -11,6 +11,7 @@ import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
 import * as esbuild from "npm:esbuild@0.20.2";
 
 import { serveStatic as StaticRouterIso } from "./apps/game-iso/web/serveIso.ts";
+import { gameIso2Router } from "./apps/game-iso2/serve.ts";
 import { serveStatic as serveStaticPallet } from "./apps/other-tools/web/servePallet.ts";
 import { voxelRiggerRouter } from "./apps/asset-voxel-rigger/serve.ts";
 import { voxelEnvRouter } from "./apps/asset-voxel-env/serve.ts";
@@ -134,6 +135,10 @@ isoStaticRouter.get("/game-iso/(.*)", StaticRouterIso);
 
 app.use(isoStaticRouter.routes());
 app.use(isoStaticRouter.allowedMethods());
+
+// /game-iso2/  (the full game in 2D iso, with its own saved world)
+app.use(gameIso2Router.routes());
+app.use(gameIso2Router.allowedMethods());
 
 // /asset-manager/  (Asset sheet configs editor)
 app.use(assetManagerRouter.routes());
