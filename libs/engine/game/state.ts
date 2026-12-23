@@ -25,6 +25,7 @@ import { stepNeeds } from "./needs.ts";
 import { stepGrowth } from "./growth.ts";
 import { stepCity } from "./city.ts";
 import { answerCity } from "./cityOrders.ts";
+import { stockPen } from "./herds.ts";
 import { regrowFactor } from "./clock.ts";
 import { buildOn, stepRites } from "./building.ts";
 import { cloneForTick } from "./clone.ts";
@@ -172,7 +173,7 @@ const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<C
 
 /** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
 const KEEPS_ROUTES = new Set<Action["type"]>([
-  "tick", "work", "harvest", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city",
+  "tick", "work", "harvest", "stock", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city",
 ]);
 
 /** `fast: false` makes a tick copy the whole state like the other actions (the test compares the two). */
@@ -224,6 +225,8 @@ function handle(c: Ctx, a: Action) {
       return;
     case "harvest":
       return harvest(c, a);
+    case "stock":
+      return stockPen(c, a.id, a.how);
     case "craft":
       return craft(c, a.recipe, a.n ?? 1);
     case "cancel":
@@ -610,6 +613,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
     y: a.y,
     r: ((Math.round(a.r) % 4) + 4) % 4,
     cells,
+    ...(def.herd ? { heads: 0 } : {}),
     age: s.age,
     progress: 0,
     built: false,

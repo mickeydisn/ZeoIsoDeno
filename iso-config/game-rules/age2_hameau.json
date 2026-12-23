@@ -11,7 +11,7 @@
     }
   ],
   "settings": {
-    "foods": ["meat", "cooked_meat", "root", "smoked_meat", "fish", "cooked_fish", "smoked_fish"],
+    "foods": ["meat", "cooked_meat", "root", "smoked_meat", "fish", "cooked_fish", "smoked_fish", "egg"],
     "villageGroup": 5,
     "villageKeep": 3,
     "villageSeconds": 300,
@@ -76,7 +76,9 @@
     },
     { "id": "charcoal", "name": "Charbon de bois", "stack": 20, "color": "#4B443E" },
     { "id": "leather", "name": "Cuir", "stack": 20, "color": "#8A6240" },
-    { "id": "gravel", "name": "Gravier", "stack": 40, "color": "#8C877C" }
+    { "id": "gravel", "name": "Gravier", "stack": 40, "color": "#8C877C" },
+    { "id": "wool", "name": "Laine", "stack": 20, "color": "#EFE6D2" },
+    { "id": "egg", "name": "Oeuf", "stack": 20, "color": "#F1D9AE" }
   ],
   "recipes": [
     {
@@ -196,6 +198,14 @@
       "in": [{ "id": "stone", "n": 1 }],
       "out": { "id": "gravel", "n": 2 },
       "seconds": 2
+    },
+    {
+      "id": "wool_cloth",
+      "name": "Toile de laine",
+      "at": "slab",
+      "in": [{ "id": "wool", "n": 3 }],
+      "out": { "id": "cloth", "n": 1 },
+      "seconds": 5
     }
   ],
   "harvest": [
@@ -775,7 +785,86 @@
         "seconds": 20,
         "inCap": 16,
         "outCap": 12
+      },
+      "herd": {
+        "kind": "goat",
+        "name": "Chèvres",
+        "max": 6,
+        "every": 6,
+        "buy": [{ "id": "fiber", "n": 10 }],
+        "radius": 30
       }
+    },
+    {
+      "id": "pen_sheep",
+      "name": "Bergerie",
+      "building": "cabane_a",
+      "look": "cabane_a",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "fiber", "n": 4 }],
+        "out": [{ "id": "wool", "n": 2 }],
+        "seconds": 20,
+        "inCap": 16,
+        "outCap": 12
+      },
+      "herd": {
+        "kind": "sheep",
+        "name": "Moutons",
+        "max": 6,
+        "every": 6,
+        "buy": [{ "id": "fiber", "n": 10 }],
+        "radius": 30
+      }
+    },
+    {
+      "id": "henhouse",
+      "name": "Poulailler",
+      "building": "cabane_a",
+      "look": "cabane_a",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 2 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "grain", "n": 2 }],
+        "out": [{ "id": "egg", "n": 3 }],
+        "seconds": 20,
+        "inCap": 16,
+        "outCap": 12
+      },
+      "herd": {
+        "kind": "hen",
+        "name": "Poules",
+        "max": 8,
+        "every": 4,
+        "buy": [{ "id": "grain", "n": 4 }],
+        "radius": 30
+      }
+    },
+    {
+      "id": "stable",
+      "name": "Écurie",
+      "building": "cabane_a",
+      "look": "cabane_a",
+      "role": "decor",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 10 }, { "id": "rope", "n": 4 }],
+      "herd": {
+        "kind": "horse",
+        "name": "Chevaux",
+        "max": 4,
+        "every": 0,
+        "buy": [{ "id": "fiber", "n": 20 }],
+        "radius": 30
+      },
+      "haul": { "radius": 12, "load": 0.5, "speed": 0.25 }
     },
     {
       "id": "quarry",
@@ -829,7 +918,7 @@
       "age": 2,
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 2 }],
-      "boost": { "radius": 3, "bonus": 0.2, "only": ["pen_goat"] }
+      "boost": { "radius": 3, "bonus": 0.2, "only": ["pen_goat", "pen_sheep", "henhouse"] }
     },
     {
       "id": "fishing_quay",
@@ -1278,7 +1367,7 @@
       "needs": ["semailles", "fumage"],
       "age": 2,
       "seconds": 3,
-      "effects": { "builds": ["pen_goat"] }
+      "effects": { "builds": ["pen_goat", "pen_sheep", "henhouse", "stable"] }
     },
     {
       "id": "lampes",
@@ -1302,7 +1391,11 @@
     "ui_path_gravel": "Gravier",
     "ui_path_flagstone": "Dalles",
     "ui_path_asphalt": "Asphalte",
-    "ui_path_speed": "Marche × {n}"
+    "ui_path_speed": "Marche × {n}",
+    "no_beasts": "Enclos vide : attrape ou achète deux bêtes.",
+    "pen_full": "L'enclos est plein.",
+    "cant_buy_beasts": "Il te manque de quoi payer deux bêtes.",
+    "no_wild_beast": "Pas assez de {item} sauvages près d'ici."
   },
   "biomes": [
     {

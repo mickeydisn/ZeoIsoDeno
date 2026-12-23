@@ -39,29 +39,52 @@ const SHEET_GAME = "Faune";
 export const GAME_MEAT = "faune_gibier";
 export const GAME_HIDE = "faune_peau";
 
+/** What a wild herd is: the drawing and the pens read it (the rules of the harvest only read the label of each beast). */
+export const WILD_KINDS = ["deer", "boar", "rabbit", "sheep", "cow", "hen", "horse", "goat"] as const;
+export type WildKind = typeof WILD_KINDS[number];
+
+export interface Herd {
+  kind: WildKind;
+  beasts: { x: number; y: number; sheet: string; label: string }[];
+}
+
 /**
- * The animals within `radius` of (x, y), from the world seed. Same seed, same animals: no save.
- * About half of the chunks hold a herd of 3 to 6 beasts; one in three gives hides (hares, foxes), the others meat.
- * They never get fewer: a beast that was taken comes back after the `regrow` of its rule (it fled, it returns).
+ * The herd of the square (cx, cy) of the land, or null. Computed from the seed: nothing is saved but the beasts taken
+ * (`GameState.harvested`, like a cut plant), so a hunted place is empty and fills again one beast at a time.
  */
-export function animalsNear(seed: number, x: number, y: number, radius: number) {
-  const out: { x: number; y: number; sheet: string; label: string }[] = [];
+export function herdAt(seed: number, cx: number, cy: number): Herd | null {
+  const rnd = createRng((seed * 7919 + cx * 104729 + cy * 1299709) >>> 0);
+  if (rnd() >= 0.5) return null; // no herd in this square
+  const n = 3 + Math.floor(rnd() * 4), beasts: Herd["beasts"] = [];
+  for (let i = 0; i < n; i++) {
+    const x = cx * CHUNK + Math.floor(rnd() * CHUNK), y = cy * CHUNK + Math.floor(rnd() * CHUNK);
+    beasts.push({ x, y, sheet: SHEET_GAME, label: i % 3 === 2 ? GAME_HIDE : GAME_MEAT });
+  }
+  // its own draw: the places of the beasts stay the ones of the old saves
+  const kind = WILD_KINDS[Math.floor(createRng((seed * 31 + cx * 7907 + cy * 6007) >>> 0)() * WILD_KINDS.length)];
+  return { kind, beasts };
+}
+
+/** The herds whose square is within `radius` tiles of (x, y). */
+export function herdsNear(seed: number, x: number, y: number, radius: number): Herd[] {
+  const out: Herd[] = [];
   const c0x = Math.floor((x - radius) / CHUNK), c1x = Math.floor((x + radius) / CHUNK);
   const c0y = Math.floor((y - radius) / CHUNK), c1y = Math.floor((y + radius) / CHUNK);
   for (let cx = c0x; cx <= c1x; cx++) {
     for (let cy = c0y; cy <= c1y; cy++) {
-      const rnd = createRng((seed * 7919 + cx * 104729 + cy * 1299709) >>> 0);
-      if (rnd() >= 0.5) continue; // no herd in this chunk
-      const n = 3 + Math.floor(rnd() * 4);
-      for (let i = 0; i < n; i++) {
-        const ax = cx * CHUNK + Math.floor(rnd() * CHUNK);
-        const ay = cy * CHUNK + Math.floor(rnd() * CHUNK);
-        if (Math.hypot(ax - x, ay - y) > radius) continue;
-        out.push({ x: ax, y: ay, sheet: SHEET_GAME, label: i % 3 === 2 ? GAME_HIDE : GAME_MEAT });
-      }
+      const herd = herdAt(seed, cx, cy);
+      if (herd) out.push(herd);
     }
   }
   return out;
+}
+
+/**
+ * The beasts within `radius` of (x, y). About half of the squares hold a herd of 3 to 6; one in three gives hides,
+ * the others meat. A beast that was taken comes back after the `regrow` of its rule.
+ */
+export function animalsNear(seed: number, x: number, y: number, radius: number) {
+  return herdsNear(seed, x, y, radius).flatMap((h) => h.beasts).filter((b) => Math.hypot(b.x - x, b.y - y) <= radius);
 }
 
 // ---------- the view ----------

@@ -14,6 +14,7 @@
  * A carrier takes the load of the `carry` rule (the hotte, the wheelbarrow make it bigger).
  * Everything goes along the path tiles: no path, no trip.
  */
+import { haulOf } from "./herds.ts";
 import type { Ctx } from "./ctx.ts";
 import { accepts, carriers, isOff, keptOf, priorityOf, recordTrip } from "./conf.ts";
 import { buildOf, unlockOf } from "./rules.ts";
@@ -45,6 +46,9 @@ const isDepot = (c: Ctx, p: Placed) => p.built && buildOf(c.rules, p.build)?.rol
 const isShop = (c: Ctx, p: Placed) => p.built && !!buildOf(c.rules, p.build)?.workshop;
 const isWorkshop = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.workshop;
 const isSchool = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.school;
+/** What this carrier takes at once: the `carry` rule, more beside a stocked stable. */
+const loadOf = (c: Ctx, cit: Citizen) => Math.floor(carryOf(c.s, c.rules) * (cit.job === null ? 1 : haulOf(c.s, c.rules, cit.job).load));
+
 /** A workshop with a by-product heap of this item (switched off too: what lies there stays good to take). */
 const isHeap = (c: Ctx, p: Placed, item: string) => isShop(c, p) && !!p.by && amountOf(p.by, item) > 0;
 /** A building the carriers feed: a workshop, or a school. */
@@ -83,7 +87,7 @@ export function stepPorter(c: Ctx, cit: Citizen, dt: number) {
     case "toSource":
     case "toWork":
     case "toStore": {
-      if (!walk(c, cit, dt)) return;
+      if (!walk(c, cit, dt * haulOf(c.s, c.rules, relay.id).speed)) return;
       // it stands at the building it walked to
       if (cit.phase === "toSource") cit.at = cit.trip?.source ?? relay.id;
       else if (cit.phase === "toWork") cit.at = cit.trip?.work ?? relay.id;
@@ -239,7 +243,7 @@ function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
   if (!cit.carry && work.store.length && !beltDrains(c.s, c.rules, work)) {
     // take what the workshop made: one kind, up to a load
     const st = work.store[0];
-    const n = Math.min(st.n, carryOf(c.s, c.rules));
+    const n = Math.min(st.n, loadOf(c, cit));
     takeFrom(work.store, st.id, n);
     cit.carry = { id: st.id, n };
     cit.from = work.id;
@@ -483,7 +487,7 @@ function load(c: Ctx, cit: Citizen, depot: Placed) {
     ? Math.floor((amountOf(list, trip.item) - stocked(c, work, trip.item, cit)) / 2)
     : amountOf(list, trip.item) - keptOf(depot, trip.item);
   const way = routeBetween(c, depot.id, work.id);
-  const n = Math.min(carryOf(c.s, c.rules) * loadFactor(c.s, c.rules, way), room, have);
+  const n = Math.min(loadOf(c, cit) * loadFactor(c.s, c.rules, way), room, have);
   if (n <= 0 || !way) return waitHere(cit, depot.id);
   takeFrom(list, trip.item, n);
   cit.carry = { id: trip.item, n };

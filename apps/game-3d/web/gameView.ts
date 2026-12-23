@@ -18,6 +18,7 @@ import { fetchJson } from "../../../libs/web/http.ts";
 import { clockOf, clockText, lightHour, sunText } from "@iso-engine/game/clock.ts";
 import { freeSpot, GROUND_REFUSALS, type PlaceAction } from "@iso-engine/game/freeSpot.ts";
 import { gesture } from "@iso-engine/game/tools.ts";
+import type { BeastGame, Prey } from "./flocks.ts";
 import { checkRules, harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
 import { count } from "@iso-engine/game/inventory.ts";
@@ -1106,6 +1107,22 @@ export class GameView {
     this.clearTheWay();
     if (!this.free) this.goOut(s, rules, me, dt);
     if (!this.free) this.tutorial?.update(s.state, this.inHand(), (g) => this.guide.of(g, s.state, rules, this.view));
+  }
+
+  /** The wild beasts drawn now, given by the page (flocks.ts). */
+  set prey(list: () => Prey[]) {
+    this.aiming.prey = list;
+  }
+
+  /** What the drawing of the animals reads of the game. */
+  beasts(): BeastGame | null {
+    const s = this.session?.state, rules = this.rules;
+    if (!s || !rules) return null;
+    const pens = s.placed.flatMap((p) => {
+      const herd = p.built ? rules.builds.find((b) => b.id === p.build)?.herd : undefined;
+      return herd && (p.heads ?? 0) > 0 ? [{ id: p.id, x: p.x, y: p.y, kind: herd.kind, heads: p.heads! }] : [];
+    });
+    return { seed: s.seed, harvested: s.harvested, pens };
   }
 
   /** The outing of the moment (for the trials too). */
