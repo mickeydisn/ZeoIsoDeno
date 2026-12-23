@@ -37,7 +37,8 @@ async function collect(dir: string, re: RegExp): Promise<Set<string>> {
 /** Event names declared in `interface ToScreen { … }`. */
 async function toScreenNames(): Promise<string[]> {
   const text = await Deno.readTextFile(join(ENGINE, "protocol/toScreen.ts"));
-  const body = text.match(/interface ToScreen \{([\s\S]*?)\n\}/)?.[1] ?? "";
+  // version 2 hears the news too (`ToScreenNews`)
+  const body = [...text.matchAll(/interface ToScreen(?:News)? \{([\s\S]*?)\r?\n\}/g)].map((m) => m[1]).join("\n");
   // top-level keys only: two-space indent
   return [...body.matchAll(/^ {2}(\w+)\??:/gm)].map((m) => m[1]);
 }
@@ -57,7 +58,7 @@ Deno.test("protocol: every message the page sends has a worker handler", async (
 
 Deno.test("protocol: every event the engine emits is declared in ToScreen", async () => {
   const declared = new Set(await toScreenNames());
-  const emitted = await collect(ENGINE, /\bemit\(\s*["'](\w+)["']/g);
+  const emitted = await collect(ENGINE, /\bemit(?:\(|News\([\w.]+,)\s*["'](\w+)["']/g);
   assert(emitted.size > 3, "found no emit call");
   assertEquals([...emitted].filter((a) => !declared.has(a)).sort(), []);
 });

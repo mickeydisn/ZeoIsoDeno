@@ -1,4 +1,5 @@
 // Messages of the player's bag: items boxes and potions go into the same inventory.
+import { emitNews } from "@iso-game/protocol/toScreen.ts";
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
 import { gameAction } from "@iso-game/tools/gameAction.ts";
 import type { TGameHandlerAction, TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
@@ -14,7 +15,7 @@ export const setBag: TGameHandlerAction<EventSetBag> = gameAction<EventSetBag>(
   "setBag",
   (data: EventSetBag, ctx: TGameHandlerContext) => {
     ctx.tools.state("inventory").bag = readBag(data.bag);
-    ctx.emit("bagChanged", { bag: ctx.tools.state("inventory").bag });
+    emitNews(ctx.emit, "bagChanged", { bag: ctx.tools.state("inventory").bag });
   },
 );
 
@@ -34,7 +35,7 @@ export const takeItemsBox: TGameHandlerAction<EventTakeItemsBox> = gameAction<Ev
     const emptied = { ...box, content: { ...box.content, items: left }, updatedAt: Date.now() };
     replaceItemsBox(ctx.services, emptied);
     ctx.emit("itemsBoxUpdated", { box: emptied });
-    ctx.emit("bagChanged", { bag });
+    emitNews(ctx.emit, "bagChanged", { bag });
   },
 );
 

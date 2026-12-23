@@ -68,8 +68,6 @@ export interface ViewEntity {
 export interface ToScreen {
   FPS: { fps: number };
   tileInfo: { tile: TileInfo };
-  /** The tile the player stands on, when it changed. */
-  playerAt: { x: number; y: number };
   infoCardPositions: { cards: InfoCardPosition[] };
   assetGroups: { groups: AssetGroup[] };
   assetPreview: { blobUrl: string };
@@ -80,14 +78,6 @@ export interface ToScreen {
   itemsBoxPicked: { box: ItemsBox };
   itemsBoxOverlayOpen: { box: ItemsBox };
   itemsBoxCleared: Record<never, never>;
-  /** The player's bag, after anything changed it. */
-  bagChanged: { bag: Inventory };
-  /** A new day started (also the answer to `setClock`). */
-  newDay: { day: number; hour: number; time: number; text: string };
-  /** Tap with no tool: what is on the tile. */
-  inspected: { found: Inspected };
-  /** Something failed in the worker: the page shows it. */
-  gameError: { message: string };
   /** The headless view is started: the world, and how its saves behave. */
   worldReady: { world: string; autoSync: boolean; pending: number };
   /** The tiles of the watched region, packed, with its buildings and cities. */
@@ -114,12 +104,30 @@ export interface ToScreen {
   syncStatus: { pending: number; pushed?: number; failed?: number };
 }
 
+/**
+ * The events the page of version 1 does not know: sent only when a page asked for them
+ * (protocol/gameOptions.ts), with `emitNews`.
+ */
+export interface ToScreenNews {
+  /** The tile the player stands on, when it changed. */
+  playerAt: { x: number; y: number };
+  /** The player's bag, after anything changed it. */
+  bagChanged: { bag: Inventory };
+  /** A new day started (also the answer to `setClock`). */
+  newDay: { day: number; hour: number; time: number; text: string };
+  /** Tap with no tool: what is on the tile. */
+  inspected: { found: Inspected };
+  /** Something failed in the worker: the page shows it. */
+  gameError: { message: string };
+}
+
+export type ToScreenAll = ToScreen & ToScreenNews;
 export type ToScreenName = keyof ToScreen;
 
 /** The message as it travels: `{ action, pingId?, ...payload }`. */
-export type ToScreenMsgOf<K extends ToScreenName> =
+export type ToScreenMsgOf<K extends keyof ToScreenAll> =
   & { action: K; pingId?: string }
-  & ToScreen[K];
+  & ToScreenAll[K];
 
 /** Union of every worker → screen message. */
 export type ToScreenMsg = { [K in ToScreenName]: ToScreenMsgOf<K> }[ToScreenName];
@@ -128,6 +136,10 @@ export type ToScreenMsg = { [K in ToScreenName]: ToScreenMsgOf<K> }[ToScreenName
 export type TEmit = <K extends ToScreenName>(name: K, payload: ToScreen[K]) => void;
 
 /** What the web app must implement: one handler per event. */
-export type ScreenHandlers<TCtx> = {
-  [K in ToScreenName]: (data: ToScreenMsgOf<K>, ctx: TCtx) => unknown;
+export type ScreenHandlers<TCtx, E extends keyof ToScreenAll = ToScreenName> = {
+  [K in E]: (data: ToScreenMsgOf<K>, ctx: TCtx) => unknown;
 };
+
+/** `emit` for an event of `ToScreenNews`: the caller has checked that the page asked for it. */
+export const emitNews = <K extends keyof ToScreenNews>(emit: TEmit, name: K, payload: ToScreenNews[K]): void =>
+  (emit as unknown as (name: K, payload: ToScreenNews[K]) => void)(name, payload);

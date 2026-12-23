@@ -637,7 +637,7 @@ export const DOC_GROUPS: DocGroup[] = [
         role: "Scripts run by hand: browser trials, checks and writers.",
         features: [
           { name: "Browser trials", what: "The real game played and looked at in Edge; all.ts runs them.", where: ["apps/game-3d/essai/all.ts", "apps/game-3d/essai/README.md"] },
-          { name: "Trials of the 2D and tools", what: "Creative mode in a browser; building looks and sheets; every page opens (deno task pages).", where: ["apps/game-iso/essai/", "apps/building-config/essai/", "apps/home/essai/pages.ts"] },
+          { name: "Trials of the 2D and tools", what: "Creative mode in a browser; building looks and sheets; every page opens (deno task pages).", where: ["apps/game-iso2/essai/", "apps/building-config/essai/", "apps/home/essai/pages.ts"] },
           { name: "Game balance", what: "Cost and minutes of each age; a robot that plays the whole game.", where: ["apps/game-rules/tools/balance.ts", "apps/game-rules/tools/playthrough.ts", "apps/game-rules/tools/robot/"] },
           { name: "Writers", what: "Placeable configs from the code, icons cut from a sheet, map files and plants by biome.", where: ["apps/game-3d/tools/", "apps/generator-map/tools/", "apps/generator-building-graph/tools/", "apps/asset-voxel-env/tools/"] },
           { name: "Tasks of deno.json", what: "start, test, check (types, apps/home/tools/checkApps.ts), pages, building:check, building:recipes, building:looks, building:matrix.", where: ["deno.json", "apps/home/tools/checkApps.ts"] },

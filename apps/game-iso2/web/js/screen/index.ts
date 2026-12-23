@@ -8,6 +8,7 @@ import {
   type IndexedHandlers,
   MessageHandler,
   type ScreenHandlers,
+  type ToScreenAll,
   type ToWorkerMsg,
 } from "@iso-game/protocol/index.ts";
 import type { TScreenHandlerContext } from "./contexts.ts";
@@ -25,7 +26,7 @@ export const indexScreenHandler = buildHandlerIndexes<
 >(screenHandlers);
 
 // Every event of the protocol has its handler, with the protocol's payload.
-const _implementsProtocol: ScreenHandlers<TScreenHandlerContext> =
+const _implementsProtocol: ScreenHandlers<TScreenHandlerContext, keyof ToScreenAll> =
   indexScreenHandler;
 
 export type TScreenHandlerIndex = IndexedHandlers<

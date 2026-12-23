@@ -1,3 +1,4 @@
+import { emitNews } from "@iso-game/protocol/toScreen.ts";
 import type { GameTile } from "@iso-game/map/gameTile.ts";
 import type { CanvasMapDrawers } from "@iso-game/render/canvasMapDrawer.ts";
 import { tickPlayerClimb } from "@iso-game/handlers/game/handler/playerClimb.ts";
@@ -56,7 +57,8 @@ export class FrameLoop {
 
       const { world, state } = this.services;
       const now = performance.now();
-      advanceClock(state, (now - this.lastTick) / 1000, this.emit);
+      const { options } = this.services;
+      if (options.dayClock) advanceClock(state, (now - this.lastTick) / 1000, this.emit);
       this.lastTick = now;
       world.hour = state.clockHour;
       world.tick();
@@ -72,7 +74,7 @@ export class FrameLoop {
       // The hovered tile, every ~16 ticks.
       if (this.frameId % 16 == 0) this.sendHoveredTileInfo();
       // where the player stands, when it changed: the page keeps it for the next visit
-      if (this.frameId % 16 == 0) this.sendPlayerAt();
+      if (options.pageNews && this.frameId % 16 == 0) this.sendPlayerAt();
     }
     requestAnimationFrame(this.frame.bind(this));
   }
@@ -83,7 +85,7 @@ export class FrameLoop {
     const { x, y } = this.services.state.playerState;
     if (this.sentAt === `${x},${y}`) return;
     this.sentAt = `${x},${y}`;
-    this.emit("playerAt", { x, y });
+    emitNews(this.emit, "playerAt", { x, y });
   }
 
   private sendHoveredTileInfo() {

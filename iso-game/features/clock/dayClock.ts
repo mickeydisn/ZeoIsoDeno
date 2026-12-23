@@ -1,4 +1,5 @@
 /** The world's clock in the worker: it advances with the game loop and says when a new day starts. */
+import { emitNews } from "@iso-game/protocol/toScreen.ts";
 import { clockOf, type ClockSettings } from "@iso-engine/game/clock.ts";
 import type { TEmit } from "@iso-game/protocol/toScreen.ts";
 
@@ -31,5 +32,5 @@ export function advanceClock(state: { clockTime: number; clockHour: number }, se
   state.clockTime += Math.min(MAX_STEP_SECONDS, Math.max(0, seconds));
   const now = clockOf(state.clockTime, DAY_SETTINGS);
   state.clockHour = now.hour;
-  if (now.day !== before) emit("newDay", dayEvent(state.clockTime));
+  if (now.day !== before) emitNews(emit, "newDay", dayEvent(state.clockTime));
 }

@@ -145,8 +145,17 @@ export function formatAssetConf(config: TypeAssetGroupConfig): string {
   return `${text},\n  "images": [${lines ? `\n${lines}\n  ` : ""}]\n}\n`;
 }
 
+/** What version 1 of the iso game was made with, kept as it was (iso-config/v1, images in img/asset-opti/v1). */
+const v1File = (name: string) => Deno.readTextFile(`${REPO_ROOT}/iso-config/v1/${name}.json`);
+
 /** GET ASSET_CONFIG_URL: the merged configs, for the game's asset loader. */
 export const assetConfigRouter = new Router();
 assetConfigRouter.get(ASSET_CONFIG_URL, async (ctx) => {
   ctx.response.body = (await readAssetConfFiles()).map((f) => f.config);
 });
+for (const [url, name] of [["/api/v1/asset-config", "assets"], ["/api/v1/buildings", "buildings"]]) {
+  assetConfigRouter.get(url, async (ctx) => {
+    ctx.response.type = "json";
+    ctx.response.body = await v1File(name);
+  });
+}

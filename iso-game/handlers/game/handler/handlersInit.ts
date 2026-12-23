@@ -11,6 +11,8 @@ import {
   TGameHandlerContext,
 } from "../contexts.ts";
 import { loadMapConf, loadWorldMapConf } from "../../../map/persistence/mapConf.ts";
+import { fetchV1Assets, V1_BUILDINGS_URL } from "@iso-game/generators/v1Content.ts";
+import type { GameOptions } from "@iso-game/protocol/gameOptions.ts";
 import { loadBuildingConfs } from "@iso-game/generators/building/buildingConfs.ts";
 import { IsoConfig } from "@iso-game/render/type.ts";
 import { log } from "@iso-engine/core/log.ts";
@@ -20,6 +22,8 @@ import { log } from "@iso-engine/core/log.ts";
 export interface EventInitWorker extends TBaseMessage<"initWorker"> {
   /** The map config to play (iso-config/generator-map/<map>); absent: "default". From the page's ?map= (e.g. default-max). */
   map?: string;
+  /** Left out: version 1 (apps/game-iso). */
+  options?: GameOptions;
 }
 
 const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
@@ -27,8 +31,10 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
 >("initWorker", async (_data: EventInitWorker, _ctx: TGameHandlerContext) => {
   log.debug("=== InitGameWorker");
 
+  const options = Object.assign(_ctx.services.options, _data.options);
+
   log.debug("== Load Asset");
-  _ctx.gameloop.assetLoader = await AssetLoaderOpti.create();
+  _ctx.gameloop.assetLoader = await AssetLoaderOpti.create(options.content === "v1" ? await fetchV1Assets(self.location.origin) : undefined);
 
   const { world, map, mapGen, persistence, chunkSync, sync, state, worldName } =
     _ctx.services;
@@ -48,7 +54,7 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   }
 
   // The building configs (iso-config/building-config, `game: true`).
-  await loadBuildingConfs(self.location.origin);
+  await loadBuildingConfs(self.location.origin, options.content === "v1" ? V1_BUILDINGS_URL : undefined);
 
   log.debug("== Init Persistence");
   await persistence.init();
@@ -85,10 +91,10 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
     // ENTITY
     // (the constructor puts the citizen in world.entities)
     range(0, 20).forEach(() => {
-      new CityEntity(world, map).settle(
-        Math.round(Math.random() * 20) - 10,
-        Math.round(Math.random() * 20) - 10,
-      );
+      const citizen = new CityEntity(world, map);
+      // version 1 lists each citizen twice: it is moved twice per tick, as that page always did
+      if (!options.citizenLife) world.entities.push(citizen);
+      else citizen.settle(Math.round(Math.random() * 20) - 10, Math.round(Math.random() * 20) - 10);
     });
     // CityEntity2 (v2) was moved to __archive__/iso-game/entity/.
     /*

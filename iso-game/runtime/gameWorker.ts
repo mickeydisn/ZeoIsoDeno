@@ -1,3 +1,4 @@
+import { emitNews } from "@iso-game/protocol/toScreen.ts";
 import type { CanvasMapDrawers } from "@iso-game/render/canvasMapDrawer.ts";
 import type { AssetLoaderOpti } from "@iso-game/render/asset/assetLoaderOpti.ts";
 import {
@@ -48,7 +49,9 @@ export class GameWorker implements GameLoop {
     this.gameHandler = new GameMessageHandler(gameContext, indexGameHandler);
     self.onmessage = (e) => this.gameHandler.handleIncoming(e.data);
     // An error of a handler or of the loop: the page shows it instead of a frozen map.
-    const report = (reason: unknown) => emit("gameError", { message: reason instanceof Error ? reason.message : String(reason) });
+    const report = (reason: unknown) => {
+      if (this.services.options.pageNews) emitNews(emit, "gameError", { message: reason instanceof Error ? reason.message : String(reason) });
+    };
     self.addEventListener("unhandledrejection", (e) => report((e as PromiseRejectionEvent).reason));
     self.addEventListener("error", (e) => report((e as ErrorEvent).message));
   }

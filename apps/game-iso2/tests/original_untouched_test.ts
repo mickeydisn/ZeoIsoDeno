@@ -1,46 +1,18 @@
 /**
- * The plan of Iso game 2 keeps apps/game-iso as it is: same files (so the same
- * picture from its side) and same worker messages. A change made on purpose by
- * its owner: run the test and copy the new values it prints.
- *
- * What it does not see: a change in iso-game/ that alters the drawing. What is
- * added there for Iso game 2 must be off by default.
+ * apps/game-iso is version 1: exactly the page of main, in its files and in what the worker
+ * does for it (GAME1_OPTIONS, iso-game/protocol/gameOptions.ts).
  *
  *   deno test -A apps/game-iso2/tests
  */
 import { assertEquals } from "@std/assert";
 import { dirname, fromFileUrl, resolve } from "jsr:@std/path@1";
+import { GAME1_OPTIONS } from "../../../iso-game/protocol/gameOptions.ts";
 
 const ROOT = resolve(dirname(fromFileUrl(import.meta.url)), "../../..");
 const ORIGINAL = `${ROOT}/apps/game-iso`;
 
-/** SHA-256 of every file of game-iso/web (name and text, whatever the line ends). */
-const FILES = "65bd210cd9ad33b9624b093b72612a92840495187ec35a166c57e570e699b426";
-/** The worker's events its page answers. */
-const EVENTS = [
-  "FPS",
-  "assetGroups",
-  "assetPreview",
-  "bagChanged",
-  "cellDetail",
-  "entities",
-  "gameError",
-  "infoCardPositions",
-  "inspected",
-  "itemsBoxCleared",
-  "itemsBoxCreated",
-  "itemsBoxOverlayOpen",
-  "itemsBoxPicked",
-  "itemsBoxUpdated",
-  "newDay",
-  "playerAt",
-  "potionDBSynced",
-  "regionTiles",
-  "syncStatus",
-  "tileInfo",
-  "toolExecuted",
-  "worldReady",
-];
+/** SHA-256 of every file of game-iso/web on main, commit ffdf02e95 (name and text, whatever the line ends). */
+const FILES = "cc886971013e5f2b89dad65eba101547e9c3be1d8cedfab7591b8acc71cc5180";
 
 async function files(dir: string, under = ""): Promise<string[]> {
   const found: string[] = [];
@@ -64,9 +36,8 @@ Deno.test("apps/game-iso has the same files", async () => {
   assertEquals(await fingerprint(`${ORIGINAL}/web`), FILES);
 });
 
-Deno.test("apps/game-iso is sent the same worker events", async () => {
-  // the names of `interface ToScreen`: one line each, two spaces in
-  const text = await Deno.readTextFile(`${ROOT}/iso-game/protocol/toScreen.ts`);
-  const events = text.split("export interface ToScreen {")[1].split(/^}/m)[0];
-  assertEquals([...events.matchAll(/^  (\w+):/gm)].map((m) => m[1]).sort(), EVENTS);
+Deno.test("apps/game-iso is given nothing new: every new behaviour is off unless a page asks", () => {
+  const { content, ...switches } = GAME1_OPTIONS;
+  assertEquals(content, "v1");
+  assertEquals(Object.values(switches).filter(Boolean), []);
 });

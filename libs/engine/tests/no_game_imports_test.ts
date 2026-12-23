@@ -12,7 +12,7 @@ import { dirname, fromFileUrl, join, relative, resolve } from "jsr:@std/path@1";
 const LIBS = resolve(dirname(fromFileUrl(import.meta.url)), "../..");
 const ROOT = resolve(LIBS, "..");
 const FORBIDDEN_DIRS = ["iso-game", "apps"];
-const FORBIDDEN_ALIASES = ["@iso-game/", "@game-page/"];
+const FORBIDDEN_ALIASES = ["@iso-game/", "@iso-web/"];
 const SPECIFIER = /(?:from|import)\s*\(?\s*["']([^"']+)["']/g;
 
 async function* tsFiles(dir: string): AsyncGenerator<string> {

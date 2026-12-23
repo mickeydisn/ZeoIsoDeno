@@ -908,7 +908,7 @@
           "title": "Vérifier dans le navigateur avec 3 graines",
           "state": "done",
           "effort": "S",
-          "detail": "Preuve : essai navigateur apps/game-iso/essai/ville.ts, ville sur 3 cartes (Review_03)."
+          "detail": "Preuve : essai navigateur apps/game-iso2/essai/ville.ts, ville sur 3 cartes (Review_03)."
         },
         {
           "id": "review",
@@ -2275,7 +2275,7 @@
       "ideas": [],
       "nextStep": "Regarder la page 2D à l'écran.",
       "where": [
-        "apps/game-iso/web/js/menu/headMenu.ts"
+        "apps/game-iso2/web/js/menu/headMenu.ts"
       ],
       "tasks": [
         {
@@ -2284,7 +2284,7 @@
           "state": "done",
           "effort": "M",
           "where": [
-            "apps/game-iso/web/js/menu/headMenu.ts"
+            "apps/game-iso2/web/js/menu/headMenu.ts"
           ],
           "detail": "Preuve : headMenu.ts découpé, menuState_test.ts."
         },
