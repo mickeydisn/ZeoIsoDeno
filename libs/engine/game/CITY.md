@@ -66,7 +66,7 @@ the reward and lessons; `Non` costs nothing. List: `CITY_ORDERS` in `cityRules.t
 `deno run -A --no-lock apps/game-rules/tools/city.ts` plays 30 minutes from the start of each age 1 to 6.
 
 ## Not done yet
-Second towns as true places, monuments, rocket asking for a capital.
+Monuments, rocket asking for a capital.
 
 ## Second towns (`townLife.ts`, drawn by `apps/game-3d/web/townView.ts`)
 Founded from the map with the goods of level 1; 6 inhabitants leave the camp (4 at least stay) with a cart (30 planks, 30 bread).
