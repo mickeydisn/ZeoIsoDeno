@@ -115,6 +115,12 @@
 .jeu-tuto .needs .no { color: var(--i2-red); }
 .jeu-tuto .progress { height: 9px; margin: 6px 0; border-radius: 5px; background: #1b1b1d; overflow: hidden; }
 .jeu-tuto .progress i { display: block; height: 100%; background: var(--i2-green-light); }
+/* the visitor: who offers, what for what */
+.jeu-tuto .visit { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, .18); }
+.jeu-tuto .visit > div { display: flex; align-items: center; gap: 8px; }
+.jeu-tuto .visit span { display: inline-flex; align-items: center; gap: 4px; }
+.jeu-tuto .visit i { width: 28px; height: 28px; background: center / contain no-repeat; }
+.jeu-tuto .visit button { margin-left: auto; }
 .jeu-tuto .foot { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 .jeu-tuto .foot:not(:has(button)) { display: none; }
 .jeu-tuto .foot > span { flex: 1; }

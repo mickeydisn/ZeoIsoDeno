@@ -1260,6 +1260,66 @@
       ]
     },
     {
+      "id": "echelle-iso2",
+      "title": "Étape 2 · Tout à la bonne échelle",
+      "area": "iso-game",
+      "tags": [
+        "content",
+        "gameplay"
+      ],
+      "dependsOn": [
+        "feuilles-de-batiments"
+      ],
+      "score": 72,
+      "scoreWhy": "Demandé par l'auteur, visible tout de suite.",
+      "effort": "M",
+      "why": "Demande de Gaïlen le 23/12 : le train du viaduc et beaucoup d'autres choses sont trop petits.",
+      "state": "Les images de bâtiments ne suivent pas la table d'échelle du jeu 3D (SCALE.md).",
+      "ideas": [],
+      "nextStep": "Le viaduc et les trains d'abord, puis les bâtiments âge par âge.",
+      "where": [
+        "libs/engine/asset/isoLife",
+        "libs/engine/generator/voxelBuilding"
+      ],
+      "tasks": [
+        {
+          "id": "viaduc",
+          "title": "Le viaduc et son train à la vraie taille",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Un vrai train du jeu dessus, des arches, une rivière, de la vie autour, et une fiche qui dit à quoi il sert."
+        },
+        {
+          "id": "ponts",
+          "title": "Des ponts de chemin de fer à arches",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Un pont de rails long ou haut devient un viaduc à arches, posé par le joueur."
+        },
+        {
+          "id": "train",
+          "title": "Les trains plus grands",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Locomotive, wagons et tram nettement plus hauts qu'une personne, sans sortir des rails."
+        },
+        {
+          "id": "batiments",
+          "title": "Les bâtiments à l'échelle d'une personne",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Une porte et un étage à la bonne taille sur chaque bâtiment ; les emprises au sol ne changent pas."
+        },
+        {
+          "id": "controle",
+          "title": "Une planche et un test d'échelle",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Chaque image à côté d'une personne, avec un test qui refuse une image trop petite."
+        }
+      ]
+    },
+    {
       "id": "gens-et-vehicules",
       "title": "Étape 2 · Habitants, porteurs, trains et bateaux en mouvement",
       "area": "iso-game",
@@ -1544,28 +1604,28 @@
         {
           "id": "partie",
           "title": "Démarrer une partie avec les règles du jeu",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "detail": "Une session, une carte, une horloge."
         },
         {
           "id": "scene-iso",
           "title": "Écrire la scène iso du pilote partagé",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
           "detail": "Elle répond aux mêmes demandes que la scène 3D."
         },
         {
           "id": "marcher",
           "title": "Marcher sur la même carte que la 3D",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "detail": "Eau, pentes et arbres bloquent pareil."
         },
         {
           "id": "enregistrer",
           "title": "Enregistrer et reprendre",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
@@ -1893,46 +1953,46 @@
         {
           "id": "epave",
           "title": "L'épave, sa fumée et sa fouille",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "cueillette",
           "title": "Cueillir en tenant le clic, avec l'outil qu'il faut",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "batir",
           "title": "Poser, tourner, construire, démonter, annuler",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "habitants",
           "title": "Habitants, maisons, repas et postes",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "sentiers",
           "title": "Sentiers et porteurs",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "tuto",
           "title": "Le tuto entier, avec ses flèches",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Le même que la 3D ; il lui faut seulement la place à l'écran."
         },
         {
           "id": "preuve",
           "title": "Jouer l'âge 1 à la souris, du début à la fin",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Images de chaque étape et liste de ce qui bloque."
+          "detail": "Jouée à la souris de l'épave au totem, âge 2 atteint le 23/12 (carte I-KHHJJM5)."
         }
       ]
     },

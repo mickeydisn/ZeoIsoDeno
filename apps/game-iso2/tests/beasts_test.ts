@@ -3,6 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { animalsNear } from "../../../libs/engine/game/nourriture.ts";
 import { preyUnder } from "../web/js/play/aim.ts";
 import { BeastsIso } from "../web/js/play/beasts.ts";
+import { lookOf } from "../web/js/play/outing.ts";
 
 const game = (harvested: Record<string, number | null> = {}, pens: { id: number; x: number; y: number; kind: string; heads: number }[] = []) => ({ seed: 5, harvested, pens, carts: [] });
 const wild = animalsNear(5, 0, 0, 200)[0], me = { x: wild.x, y: wild.y };
@@ -44,4 +45,9 @@ Deno.test("the mouse takes the beast where it walks; a pen shows its heads", () 
   const p = herd.prey[0], screen = (q: { x: number; y: number }) => ({ x: q.x * 100, y: q.y * 100, behind: false });
   assertEquals(preyUnder(herd.prey, screen, 1, p.at.x * 100, p.at.y * 100 - 10)?.x, p.x);
   assertEquals(preyUnder(herd.prey, screen, 1, p.at.x * 100 - 5000, 0), null);
+});
+
+Deno.test("a hidden seam looks like what it gives", () => {
+  const seam = (id: string) => lookOf({ kind: "seam", reward: { id, n: 1 } });
+  assertEquals([seam("stone"), seam("coal"), seam("iron_ore"), seam("wood")], ["rock_ore_stone", "rock_ore_coal", "rock_ore_iron", "rock_ore_stone"]);
 });
