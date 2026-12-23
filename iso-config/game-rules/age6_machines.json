@@ -422,6 +422,20 @@
       "line": "minute",
       "text": "De l'eau, du feu, et ça pousse. Recherche la vapeur.",
       "when": { "type": "unlocked", "unlock": "vapeur" },
+      "next": "m_belts_res"
+    },
+    {
+      "id": "m_belts_res",
+      "line": "minute",
+      "text": "Recherche les courroies : les pièces voyagent seules.",
+      "when": { "type": "unlocked", "unlock": "courroies" },
+      "next": "m_beltarm"
+    },
+    {
+      "id": "m_beltarm",
+      "line": "minute",
+      "text": "Pose un bras : il prend derrière et pose devant.",
+      "when": { "type": "built", "build": "beltarm", "n": 1 },
       "next": "m_pipe"
     },
     {

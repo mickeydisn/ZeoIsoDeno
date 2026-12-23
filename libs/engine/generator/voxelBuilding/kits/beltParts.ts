@@ -14,7 +14,7 @@ export const BED = 0.27;
 /** The length of one section of frame: four to a tile, so that a curve is turned properly. */
 export const SECTION = 0.25;
 const LOOK = {
-  strap: { beam: "wTar", cap: "wTimber", leg: "wTimberB", band: "wHide", edge: "wRustB" },
+  strap: { beam: "wTar", cap: "wTimber", leg: "wTimberB", band: "wLeather", edge: "wRustB" },
   belt: { beam: "wIron", cap: "wIronHi", leg: "wPlateB", band: "wSoot", edge: "wPit" },
 };
 

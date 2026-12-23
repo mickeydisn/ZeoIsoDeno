@@ -13,7 +13,7 @@ import type { Material } from "../materials.ts";
 export const FORGED_PALETTE: Record<string, string> = {
   wPlate: "#8a837a", wPlateB: "#726c65", wPlateHi: "#aca496", wIron: "#5d5955", wIronHi: "#918b81", wSoot: "#35302b", wPit: "#211d1a",
   wRust: "#8f5c3c", wRustB: "#754a34", wBrass: "#9c8450", wBrassHi: "#bba46e", wCopper: "#94684c",
-  wTimber: "#86633f", wTimberB: "#6d5034", wTimberHi: "#ad8d69", wTar: "#54412f", wEnd: "#c0a076", wSawn: "#b0916a", wRope: "#a4926d", wHide: "#9f876c",
+  wTimber: "#86633f", wTimberB: "#6d5034", wTimberHi: "#ad8d69", wTar: "#54412f", wEnd: "#c0a076", wSawn: "#b0916a", wRope: "#a4926d", wHide: "#9f876c", wLeather: "#6e4a32",
   wShingle: "#75604a", wShingleB: "#6b5743", wShingleHi: "#806a52", wSlate: "#646764", wSlateB: "#535653", wSlateHi: "#7e817c",
   wStone: "#8a8274", wStoneB: "#6d665a", wStoneHi: "#a89e8a", wBrick: "#96604e", wBrickB: "#7d4f41", wBrickHi: "#ae7f6a",
   wSlab: "#989082", wSlabB: "#857d70", wSlabHi: "#b0a896", wOil: "#453d32", wDust: "#95825f",
@@ -25,7 +25,7 @@ const made = (material: Material, roles: string): Record<string, Material> => Ob
 
 export const FORGED_MATERIALS: Record<string, Material> = {
   ...made("metal", "wPlate wPlateB wPlateHi wIron wIronHi wBrass wBrassHi wCopper wOchre wRed wSage"),
-  ...made("plain", "wDust wSoot wPit wRust wRustB wOil wHide wGlass wWater wStone wStoneB wStoneHi wSlab wSlabB wSlabHi"), ...made("wood", "wTimber wTimberB wTimberHi wTar wEnd wSawn"), ...made("twine", "wRope"),
+  ...made("plain", "wLeather wDust wSoot wPit wRust wRustB wOil wHide wGlass wWater wStone wStoneB wStoneHi wSlab wSlabB wSlabHi"), ...made("wood", "wTimber wTimberB wTimberHi wTar wEnd wSawn"), ...made("twine", "wRope"),
   ...made("wood", "wShingle wShingleB wShingleHi"), ...made("slate", "wSlate wSlateB wSlateHi"), 
   ...made("brickwork", "wBrick wBrickB wBrickHi"), ...made("lit", "wGlow wGlowHi wLamp"),
 };
