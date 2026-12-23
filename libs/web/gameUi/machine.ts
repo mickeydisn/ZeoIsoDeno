@@ -4,6 +4,7 @@
  * comes out as pictures, one button for the most useful thing. Pace, crew and settings are behind "Plus" (the crew stays in sight: the tutorial points at it). It is the
  * right side of the bag (bagWindow.ts). It shows and asks; the rules decide.
  */
+import { CAFE_WORK, shopClosed, SHOW_BREAD } from "@iso-engine/game/street.ts";
 import { h } from "../dom.ts";
 import { crewFactor, priorityOf, wantedOf } from "@iso-engine/game/conf.ts";
 import { flows, placesOf } from "@iso-engine/game/flows.ts";
@@ -19,7 +20,7 @@ import { bedFree, type Fix, repairOf, shortWhy } from "./repair.ts";
 type Say = (code: string, vars?: Record<string, string | number>) => string;
 
 /** Has this building a window? (a hut or a fire has nothing to show) */
-export const hasWindow = (def: BuildDef | undefined): boolean => !!def && (def.role === "post" || def.role === "depot" || def.role === "relay" || !!def.workshop);
+export const hasWindow = (def: BuildDef | undefined): boolean => !!def && (def.role === "post" || def.role === "depot" || def.role === "relay" || !!def.workshop || !!def.shop);
 
 /** What it makes per minute when nothing stops it, by item. */
 export function promised(s: GameState, rules: Rules, def: BuildDef): Stack[] {
@@ -31,9 +32,20 @@ export function promised(s: GameState, rules: Rules, def: BuildDef): Stack[] {
 const cell = (id: string, n: string, data: Record<string, string>, title: string, cls = "") =>
   h("button", { type: "button", class: `cell big ${cls}`, dataset: data, title }, h("i", { style: { "background-image": `url(${iconUrl(id)})` } }), h("b", {}, n));
 
+const SHOP_GAIN = {
+  cafe: `Ouverte : ateliers ${CAFE_WORK * 100} % plus rapides.`,
+  news: "Ouvert : la recherche avance.",
+  theatre: `Ouvert : ${SHOW_BREAD} pains, parfois.`,
+};
+
 /** The state of the building: a colour and a sentence. */
 export function statusLine(s: GameState, rules: Rules, say: Say, p: Placed): HTMLElement {
   const def = rules.builds.find((b) => b.id === p.build), f = flows(s, rules).buildings.find((b) => b.id === p.id)!, look = lookOf(f, def, rules);
+  if (def?.shop) {
+    // a shop says what it gives, or why it is closed
+    const no = shopClosed(s, p);
+    return h("div", { class: "health", style: { "--c": MOOD_COLOR[no ? "wait" : "work"] } }, h("u", {}), h("span", {}, no ?? SHOP_GAIN[def.shop]));
+  }
   // five words here; the whole sentence of the rules when the mouse stays on it
   return h("div", { class: "health", title: f.why ? say(f.why.code, f.why.vars) : "", style: { "--c": MOOD_COLOR[look?.mood ?? "work"] } }, h("u", {}), h("span", {}, shortWhy(rules, def, f)));
 }

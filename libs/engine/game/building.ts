@@ -51,7 +51,8 @@ export function buildOn(c: Ctx, p: Placed, def: BuildDef, seconds: number): void
   if (n > 0 && p.stage !== undefined) {
     // a monument in stages: the work stops at the end of a stage until the next one is paid
     for (let left = seconds; left > 1e-9;) {
-      const ceiling = p.stage >= n ? 1 : p.stage / n;
+      // the last step of some great works waits for the feast of the town (street.ts)
+      const ceiling = p.stage >= n ? (def.fete && (s.city?.fete ?? 0) < def.fete ? 0.99 : 1) : p.stage / n;
       const use = Math.min(left, Math.max(0, (ceiling - p.progress) * def.seconds));
       p.progress = Math.min(ceiling, p.progress + use / def.seconds);
       left -= use;

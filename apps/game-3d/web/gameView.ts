@@ -955,6 +955,13 @@ export class GameView {
           sound.play("bell");
           break;
         }
+        case "show":
+          hud.message(`Théâtre : ${e.n} pains offerts !`, "good");
+          break;
+        case "feteAsked":
+          rankBanner("La ville veut une fête", "Ouvre café, kiosque, théâtre");
+          sound.play("bell");
+          break;
         case "villageGift":
           hud.message(`Charrette : ${e.n} × ${nameOf(this.rules, e.item)}`, "good");
           break;

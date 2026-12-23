@@ -272,6 +272,7 @@
       ],
       "aura": { "radius": 24, "bonus": 0.25 },
       "rite": { "every": 150 },
+      "fete": 42,
       "ageUp": 8
     }
   ],

@@ -112,18 +112,18 @@ const fountain: Piece = () => {
   return out;
 };
 
-/** A newspaper kiosk: dark green, a dome of zinc. */
+/** A newspaper kiosk, a shop of the street: tall and wide on its cell, a red awning, a zinc dome. */
 const kiosk: Piece = () => [
-  cyl("kiosk", 0.3, 0.5, 0, 0, 0, 8), cyl("lamp", 0.305, 0.16, 0, 0, 0.24, 8), cyl("kiosk", 0.46, 0.05, 0, 0, 0.5, 8, 0.4),
-  { shape: "lathe", sides: 8, role: "zinc", pos: [0, 0, 0.55], profile: [[0.38, 0], [0.28, 0.16], [0.08, 0.26], [0, 0.4]] },
-  box("paper", 0.34, 0.06, 0.05, 0, 0.33, 0.22), box("clothCream", 0.2, 0.012, 0.18, -0.05, 0.305, 0.04),
+  cyl("kiosk", 0.38, 0.95, 0, 0, 0, 8), cyl("lamp", 0.385, 0.34, 0, 0, 0.4, 8), cyl("clothRed", 0.49, 0.14, 0, 0, 0.9, 8, 0.4), cyl("kiosk", 0.4, 0.1, 0, 0, 1.04, 8),
+  { shape: "lathe", sides: 8, role: "zinc", pos: [0, 0, 1.14], profile: [[0.42, 0], [0.32, 0.26], [0.1, 0.44], [0, 0.66]] },
+  box("paper", 0.46, 0.08, 0.09, 0, 0.4, 0.4), box("clothCream", 0.3, 0.02, 0.34, -0.06, 0.385, 0.03), cyl("brass", 0.06, 0.12, 0, 0, 1.78, 6, 0.01),
 ];
 
-/** The advertising column: posters, a green cap. */
+/** The theatre column, a shop of the street: thick and tall, bright posters, a green cap with a gold tip. */
 const column: Piece = (rng) => {
-  const out: Primitive[] = [cyl("kiosk", 0.2, 0.1, 0, 0, 0, 10), cyl("poster", 0.17, 0.72, 0, 0, 0.1, 10), cyl("kiosk", 0.23, 0.05, 0, 0, 0.82, 10),
-    { shape: "lathe", sides: 10, role: "kiosk", pos: [0, 0, 0.87], profile: [[0.21, 0], [0.13, 0.12], [0.03, 0.18], [0, 0.3]] }];
-  for (let i = 0; i < 6; i++) out.push(box(pick(rng, CLOTHS), 0.11, 0.012, 0.2 + rng() * 0.14, Math.cos(i * 1.05) * 0.172, Math.sin(i * 1.05) * 0.172, 0.2 + rng() * 0.3, i * 1.05 + Math.PI / 2));
+  const out: Primitive[] = [cyl("kiosk", 0.4, 0.16, 0, 0, 0, 10), cyl("poster", 0.32, 1.25, 0, 0, 0.16, 10), cyl("clothRed", 0.44, 0.12, 0, 0, 1.41, 10),
+    { shape: "lathe", sides: 10, role: "kiosk", pos: [0, 0, 1.53], profile: [[0.4, 0], [0.26, 0.22], [0.07, 0.34], [0, 0.56]] }, cyl("brass", 0.06, 0.12, 0, 0, 2.03, 6, 0.01)];
+  for (let i = 0; i < 6; i++) out.push(box(pick(rng, CLOTHS), 0.22, 0.02, 0.45 + rng() * 0.3, Math.cos(i * 1.05) * 0.325, Math.sin(i * 1.05) * 0.325, 0.32 + rng() * 0.3, i * 1.05 + Math.PI / 2));
   return out;
 };
 
@@ -166,14 +166,14 @@ const carriage: Piece = (rng) => {
   return out.concat(horse(0.52, coat));
 };
 
-/** Café tables on the pavement, with their chairs and a parasol. */
+/** The café terrace, a shop of the street: two big parasols over its tables and chairs, filling the cell. */
 const cafe: Piece = (rng) => {
-  const out: Primitive[] = [];
-  for (const [x, y] of [[-0.25, -0.2], [0.22, 0.05], [-0.15, 0.28]]) {
-    out.push(cyl("iron", 0.015, 0.2, x, y, 0, 5), cyl("sill", 0.1, 0.02, x, y, 0.2, 9));
-    for (const s of [-1, 1]) out.push(box("shopWood", 0.08, 0.08, 0.12, x + s * 0.15, y, 0), box("shopWood", 0.02, 0.08, 0.13, x + s * 0.19, y, 0.11));
+  const out: Primitive[] = [box("shopWood", 0.96, 0.96, 0.03, 0, 0, 0)];
+  for (const [x, y] of [[-0.22, -0.22], [0.24, 0.24], [-0.24, 0.26]]) {
+    out.push(cyl("iron", 0.025, 0.3, x, y, 0, 5), cyl("clothCream", 0.15, 0.03, x, y, 0.3, 9));
+    for (const s of [-1, 1]) out.push(box("shopWood", 0.09, 0.11, 0.18, x + s * 0.18, y, 0), box("shopWood", 0.03, 0.11, 0.2, x + s * 0.22, y, 0.16));
   }
-  out.push(cyl("iron", 0.012, 0.55, 0.22, 0.05, 0.2, 4), cyl(pick(rng, CLOTHS), 0.27, 0.12, 0.22, 0.05, 0.62, 8, 0.02));
+  for (const [x, y, z] of [[-0.19, -0.19, 1], [0.19, 0.19, 0.85]]) out.push(cyl("iron", 0.02, z, x, y, 0, 5), cyl(pick(rng, CLOTHS), 0.3, 0.2, x, y, z - 0.08, 8, 0.02));
   return out;
 };
 

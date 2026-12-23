@@ -10,6 +10,8 @@ import { type Ask, KIND_BONUS, RANKS, TOWNSMAN_KNOW } from "./cityRules.ts";
 import { CRAFT_BONUS, GARDEN_KNOW, GARDEN_MOST, quarterOf } from "./quarters.ts";
 import { lessonColour } from "./research.ts";
 import { unlockOf } from "./rules.ts";
+import { CAFE_WORK, openShops, stepShops } from "./street.ts";
+import { buildOn } from "./building.ts";
 import type { BuildDef, GameState, Placed, Rules } from "./types.ts";
 
 /** The free lessons kept while no research runs. */
@@ -37,7 +39,7 @@ export function knowledgeRate(s: GameState): number {
 /** How much faster this workshop works thanks to the city (0: nothing). */
 export function cityBoost(s: GameState, rules: Rules, p: Placed): number {
   if (!s.city) return 0;
-  let boost = rankOf(s).work + (quarterOf(s, p) === "craft" ? CRAFT_BONUS : 0);
+  let boost = rankOf(s).work + (quarterOf(s, p) === "craft" ? CRAFT_BONUS : 0) + openShops(s, rules).cafe * CAFE_WORK;
   // a machine of the ages of iron, with a content craftsman or townsman at it
   if ((rules.builds.find((b) => b.id === p.build)?.age ?? 0) >= 6) {
     const worker = s.citizens.find((z) => z.id === p.worker);
@@ -87,6 +89,7 @@ export function stepCity(c: Ctx, step: number) {
   const old = s.city?.rank ?? 0;
   const content = (["villager", "craftsman", "townsman"] as const).filter((k) => !lacks(s, rules, k).length);
   s.city = { know: 0, done: 0, next: s.time, ...s.city, rank, content };
+  stepShops(c, (c2, site, def) => buildOn(c2, site, def, def.seconds));
   if (rank > old) {
     c.events.push({ type: "rankUp", rank });
     // what is won shows within a minute: a newcomer at once, and the first order (or the next) half a minute later
