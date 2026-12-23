@@ -4,6 +4,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { electricBody } from "@iso-engine/generator/voxelBuilding/kits/trainElectric.ts";
 import type { Primitive } from "@iso-engine/asset/voxelEnv/types.ts";
 import { CYLINDER, driverAxle, DRIVER_R, DRIVERS, engineBody, LEADER_R, LEADERS, sideRod, tenderBody } from "@iso-engine/generator/voxelBuilding/kits/trainEngine.ts";
 import { LIFT, wheelSet } from "@iso-engine/generator/voxelBuilding/kits/trainParts.ts";
@@ -73,6 +74,24 @@ export function tender(): Car {
 }
 
 export const locomotiveCar = engine;
+
+/** One half of the electric locomotive (`rear`: turned round, no pantograph), on the bogies of a wagon. */
+export function electricCar(rear: boolean): Car {
+  const car = empty(), g = car.group, holder = new THREE.Group();
+  holder.add(kitMesh(kitGeometry(`electric-${rear}`, () => electricBody(!rear))));
+  if (rear) holder.rotation.y = Math.PI;
+  g.add(holder);
+  for (const end of [1, -1]) {
+    const bogie = new THREE.Group();
+    bogie.position.z = end * PIVOT;
+    bogie.add(kitMesh(kitGeometry("bogie", bogieFrame, LIFT)));
+    g.add(bogie);
+    car.bogies.push(bogie);
+    for (const z of [-0.15, 0.15]) axle(car, "small", () => wheelSet(0.13), 0.13, z, bogie);
+  }
+  g.add(pool(0, rear ? -2.3 : 2.3, 0.85, 1.5));
+  return car;
+}
 
 /** A wagon of a kind; `n`, its place in the train, gives its wear and its number. */
 export function wagon(kind: WagonKind = "open", n = 0): Car {

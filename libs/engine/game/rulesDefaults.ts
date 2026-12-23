@@ -32,6 +32,7 @@ export const DEFAULT_SETTINGS: Settings = {
   // machines
   upgradeBack: 0.5,
   fuelCap: 10,
+  underMax: 4,
   beltPerMin: 480,
   beltPower: 1,
 };

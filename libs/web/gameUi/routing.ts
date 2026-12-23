@@ -3,6 +3,7 @@
  * le jeu propose UN coude en L (jamais de diagonale), s'accroche au bord des bâtiments, dit quelles cases gênent
  * et pourquoi, compte l'eau (pont de rondins) et les bâtiments reliés. Il ne pose rien : la page envoie l'action `path`.
  */
+import { hiddenTiles } from "@iso-engine/game/tunnels.ts";
 import type { Point } from "@iso-engine/game/types.ts";
 import { findAround } from "./routeAround.ts";
 
@@ -37,6 +38,10 @@ export interface RouteInput {
   reasonOf(p: Point): string | null;
   isWater(p: Point): boolean;
   bridge: Bridge;
+  /** A belt is being drawn: it is not laid on a path. */
+  belt?: boolean;
+  /** A belt: it may go under what is in its way, this many tiles at most. */
+  under?: number;
 }
 
 export interface Bad {
@@ -50,6 +55,8 @@ export interface Route {
   /** Les cases à poser (sans celles qui sont déjà un chemin). */
   tiles: Point[];
   bad: Bad[];
+  /** The tiles a belt goes under. */
+  under: Point[];
   /** Les bâtiments touchés par un côté (leurs ids). */
   linked: number[];
   /** Cases d'eau, et bois du pont. */
@@ -163,13 +170,19 @@ function byHand(trail: Point[], cost: (t: Point) => number | null, inEnd: (t: Po
   return out.filter((t) => !seen.has(key(t)) && seen.add(key(t)));
 }
 
-/** Les cases gênées d'un tracé, et le nombre de cases d'eau. */
-function judge(list: Point[], i: RouteInput, taken: Set<string>): { bad: Bad[]; water: number } {
+/** Les cases gênées d'un tracé, et le nombre de cases d'eau. `i.under` set: a belt that may go under. */
+function judge(list: Point[], i: RouteInput, taken: Set<string>): { bad: Bad[]; water: number; under: Point[] } {
   const bad: Bad[] = [];
   let water = 0;
-  for (const t of list) {
-    if (i.hasPath(t)) continue;
-    if (taken.has(key(t))) bad.push({ tile: t, reason: "ground_taken" });
+  const open = (k: string) => { const [x, y] = k.split(",").map(Number); return !taken.has(k) && !i.hasPath({ x, y }); };
+  const hidden = i.under ? hiddenTiles(list, open, (k) => !open(k), i.under) : new Set<string>();
+  // a belt cannot be laid on a path: in the middle of its line that cuts it (at its ends it joins or extends)
+  const from = list.findIndex((t) => !i.hasPath(t)), to = list.findLastIndex((t) => !i.hasPath(t));
+  list.forEach((t, n) => {
+    if (hidden.has(key(t))) return;
+    if (i.hasPath(t)) {
+      if (i.belt && n > from && n < to) bad.push({ tile: t, reason: "ground_taken" });
+    } else if (taken.has(key(t))) bad.push({ tile: t, reason: "ground_taken" });
     else if (i.isWater(t)) {
       water++;
       if (i.bridge.cost === undefined) bad.push({ tile: t, reason: "need_bridge" });
@@ -177,15 +190,15 @@ function judge(list: Point[], i: RouteInput, taken: Set<string>): { bad: Bad[]; 
       const r = i.reasonOf(t);
       if (r) bad.push({ tile: t, reason: r });
     }
-  }
+  });
   if (water > i.bridge.max && i.bridge.cost !== undefined) {
     for (const t of list) if (!i.hasPath(t) && i.isWater(t)) bad.push({ tile: t, reason: "too_much_water" });
   }
-  return { bad, water };
+  return { bad, water, under: list.filter((t) => hidden.has(key(t))) };
 }
 
 function nothing(): Route {
-  return { all: [], tiles: [], bad: [], linked: [], water: 0, wood: 0, short: false, dangling: false, ok: false, horizFirst: true };
+  return { all: [], tiles: [], under: [], bad: [], linked: [], water: 0, wood: 0, short: false, dangling: false, ok: false, horizFirst: true };
 }
 
 /** Le tracé du joueur : les cases, ce qui gêne, ce qui est relié. */
@@ -198,33 +211,53 @@ export function planRoute(i: RouteInput): Route {
   if (bs) a = edgeTile(bs, b, i.buildings) ?? a;
   if (be) b = edgeTile(be, a, i.buildings) ?? b;
   const taken = new Set(i.buildings.flatMap((x) => x.cells.map(key)));
-  const cost = (t: Point) => i.hasPath(t) ? 1 : taken.has(key(t)) ? null : i.isWater(t) ? (i.bridge.cost === undefined ? null : 5) : i.reasonOf(t) ? null : 1;
+  // a belt drawn in one straight line is the line itself: it may go under
+  const line = i.belt && i.trail && (i.trail.every((t) => t.x === i.trail![0].x) || i.trail.every((t) => t.y === i.trail![0].y));
+  const trail = line ? undefined : i.trail;
+  const end = (t: Point) => key(t) === key(a) || key(t) === key(b);
+  const cost = (t: Point) => i.hasPath(t) ? (i.belt && !end(t) ? null : 1) : taken.has(key(t)) ? null : i.isWater(t) ? (i.bridge.cost === undefined ? null : 5) : i.reasonOf(t) ? null : 1;
   const first = i.flip ? !bigSideFirst(a, b) : bigSideFirst(a, b);
   const options = i.straight
     ? [{ h: bigSideFirst(a, b), list: straightLine(a, b) }]
     : [{ h: first, list: elbow(a, b, first) }, { h: !first, list: elbow(a, b, !first) }];
+  // A belt goes under when the drag is straight (same row or column, or Maj) or when there is no way round;
+  // else it goes round what is in its way, like a trail.
+  const across = !!i.under && (!!i.straight || a.x === b.x || a.y === b.y);
+  const flat = { ...i, under: undefined }, wanted = across ? i : flat;
   // le coude voulu d'abord ; s'il gêne, l'autre est essayé avant de refuser
-  let pick = options[0], res = judge(pick.list, i, taken);
-  if (!i.trail && res.bad.length && options.length > 1) {
-    const other = judge(options[1].list, i, taken);
-    if (!other.bad.length) pick = options[1], res = other;
-  }
+  const bend = (how: RouteInput) => {
+    let pick = options[0], res = judge(pick.list, how, taken);
+    if (!trail && (res.bad.length || res.under.length) && options.length > 1) {
+      const other = judge(options[1].list, how, taken);
+      // the other bend when it is clear and the wanted one is not
+      if (!other.bad.length && (res.bad.length || !other.under.length)) pick = options[1], res = other;
+    }
+    return { pick, res };
+  };
+  let { pick, res } = bend(wanted);
   let all = pick.list;
-  if (i.trail) {
+  if (trail) {
     const ends = new Set([bs, be].flatMap((x) => x?.cells.map(key) ?? []));
-    all = byHand(i.trail, cost, (t) => ends.has(key(t)));
-    res = judge(all, i, taken);
-    if (cost(all[0]) !== null && cost(all[all.length - 1]) !== null) res.bad = res.bad.map((x) => ({ ...x, reason: /bridge|water/.test(x.reason) ? x.reason : "no_way" }));
+    all = byHand(trail, cost, (t) => ends.has(key(t)));
+    res = judge(all, flat, taken);
+    // no way round for a belt: under, along the line drawn
+    const low = i.under && res.bad.length ? judge(all, i, taken) : null;
+    if (low && !low.bad.length) res = low;
   }
   // something is in the way of both bends: the trail goes round by itself (not the straight line the player holds)
-  if (!i.trail && res.bad.length && !i.straight) {
+  if (!trail && res.bad.length && !i.straight) {
     const way = findAround(a, b, cost);
-    const round = way && judge(way, i, taken);
+    const round = way && judge(way, flat, taken);
     if (way && !round!.bad.length) all = way, res = round!;
-    // no way although both ends are free: one short sentence, nothing paid
-    else if (!judge([a, b], i, taken).bad.length) res = { ...res, bad: res.bad.map((x) => ({ ...x, reason: /bridge|water/.test(x.reason) ? x.reason : "no_way" })) };
   }
-  const tiles = all.filter((t) => !i.hasPath(t));
+  // no way round: a belt goes under
+  if (!trail && res.bad.length && i.under && !across) {
+    const low = bend(i);
+    if (!low.res.bad.length) pick = low.pick, all = pick.list, res = low.res;
+  }
+  // no way although both ends are free: one short sentence, nothing paid
+  if (res.bad.length && !i.straight && !judge([a, b], flat, taken).bad.length) res = { ...res, bad: res.bad.map((x) => ({ ...x, reason: /bridge|water/.test(x.reason) ? x.reason : "no_way" })) };
+  const tiles = all.filter((t) => !i.hasPath(t) && !res.under.includes(t));
   const wood = res.water * (i.bridge.cost ?? 0);
   const short = res.bad.length === 0 && wood > i.bridge.wood;
   const near = (t: Point) => i.buildings.filter((x) => x.cells.some((c) => SIDES.some((s) => c.x + s.x === t.x && c.y + s.y === t.y)));
@@ -234,7 +267,7 @@ export function planRoute(i: RouteInput): Route {
   if (be) linked.add(be.id);
   const last = all[all.length - 1];
   const dangling = !near(last).length && !SIDES.some((s) => i.hasPath({ x: last.x + s.x, y: last.y + s.y })) && !be;
-  return { all, tiles, bad: res.bad, linked: [...linked], water: res.water, wood, short, dangling, ok: res.bad.length === 0 && !short && tiles.length > 0, horizFirst: pick.h };
+  return { all, tiles, under: res.under, bad: res.bad, linked: [...linked], water: res.water, wood, short, dangling, ok: res.bad.length === 0 && !short && tiles.length > 0, horizFirst: pick.h };
 }
 
 /** Effacer : la même forme (coude, ligne droite, accroche), seulement les cases qui sont un chemin. */
