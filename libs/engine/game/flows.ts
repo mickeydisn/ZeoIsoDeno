@@ -7,6 +7,7 @@
  * Pure: it only reads the state. The numbers are measured over the last minute
  * (`settings.windowSeconds`), not promised by the rules.
  */
+import { capacityOf, levelSpeed } from "./levels.ts";
 import { count } from "./inventory.ts";
 import { centerOf, newGraphIndex, route, tileKey } from "./graph.ts";
 import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rules.ts";
@@ -84,7 +85,7 @@ export function reachOf(s: GameState, rules: Rules, mid: Point, ex: ExtractorDef
 /** The pieces still to take around a post (the plants alive, minus what was already taken), and for how long. */
 function postLeft(s: GameState, rules: Rules, p: Placed, ex: ExtractorDef, view: WorldView): { pieces: number; minutes: number } {
   const { pieces } = reachOf(s, rules, centerOf(p), ex, view);
-  const pace = ex.perMin * postsFactor(s, rules, p);
+  const pace = ex.perMin * postsFactor(s, rules, p) * levelSpeed(buildOf(rules, p.build), p);
   return { pieces, minutes: Math.round(pieces / pace * 10) / 10 };
 }
 
@@ -213,7 +214,7 @@ function buildingFlowCore(s: GameState, rules: Rules, p: Placed, routeOf: RouteF
     return stopped({ code: "no_seed", vars: { item: rules.items.find((i) => i.id === seed)?.name ?? seed } });
   }
   if (def?.role === "depot") {
-    const fill = { majority: majorityOf(p), fill: Math.min(1, stockTotal(p) / Math.max(1, def.capacity ?? 1)) };
+    const fill = { majority: majorityOf(p), fill: Math.min(1, stockTotal(p) / Math.max(1, capacityOf(def, p))) };
     if (depotRoom(p, def) <= 0) return { ...stopped({ code: "depot_full", vars: { build: def.name } }), ...fill };
     return { ...ok, ...fill };
   }

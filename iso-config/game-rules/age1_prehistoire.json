@@ -845,6 +845,8 @@
     "no_table": "Il faut d'abord bâtir : {build}.",
     "far_table": "Trop loin de {build} : approche-toi pour fabriquer.",
     "have_tool": "Tu as déjà : {item}.",
+    "level_age": "Il faut l'âge {n}.",
+    "level_no": "Déjà au plus haut.",
     "age_low": "{build} n'est pas encore disponible.",
     "ground_taken": "Le sol est déjà pris ici.",
     "no_power": "Pas de courant.",
@@ -1341,5 +1343,6 @@
     "rain": { "field": 1.2, "walk": 0.95, "chance": 0.2 },
     "fog": { "field": 1, "walk": 0.95, "chance": 0.1 },
     "snow": { "field": 0.5, "walk": 0.85, "chance": 0.3 }
-  }
+  },
+  "levels": { "speed": [0.25, 0.5], "capacity": [0.5, 1], "beds": [1, 2] }
 }

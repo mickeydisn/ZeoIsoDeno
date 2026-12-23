@@ -729,5 +729,6 @@
       { "id": "ration", "n": 24 },
       { "id": "chip", "n": 10 }
     ]
-  }
+  },
+  "levelCosts": [{ "id": "9", "cost": [{ "id": "steel", "n": 10 }, { "id": "plastic", "n": 6 }] }]
 }

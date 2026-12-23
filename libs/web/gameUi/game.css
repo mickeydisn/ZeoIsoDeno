@@ -196,6 +196,16 @@
 .jeu-bag .pace { display: flex; align-items: center; gap: 12px; }
 .jeu-bag .pace .fill { flex: 1; }
 .jeu-bag .machine { display: flex; flex-direction: column; gap: 7px; }
+.jeu-bag .crew .slots i { font-style: normal; font-size: 11px; line-height: 60px; color: #ffd45a; text-shadow: 0 0 2px #000; text-align: center; white-space: nowrap; overflow: visible; }
+.jeu-bag .bx-level { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; flex: none; }
+.jeu-bag .bx-level .bx-line { margin: 0; }
+.jeu-bag .bx-stars { font-size: 22px; color: #f2c14e; margin: 0; text-align: center; }
+.jeu-bag .bx-prices { display: flex; justify-content: center; gap: 14px; }
+.jeu-bag .bx-price { display: flex; align-items: center; gap: 4px; font-size: 18px; }
+.jeu-bag .bx-price i { width: 34px; height: 34px; background: center / contain no-repeat; image-rendering: pixelated; }
+.jeu-bag .bx-why { margin: 0; color: #f0a070; text-align: center; }
+.jeu-hud .jeu-bag .bx-change:disabled { opacity: 0.45; }
+.jeu-hud .jeu-bag .bx-small { opacity: 0.7; font-size: 12px; align-self: center; }
 .jeu-bag .crew { display: flex; align-items: center; gap: 8px; }
 .jeu-bag .crew h3 { margin: 0; }
 .jeu-bag .crew .slots { flex: 1; display: flex; gap: 4px; }
@@ -309,3 +319,23 @@
 /* one message at a time (oneBox.ts); a rank never covers a window */
 .waiting { display: none !important; }
 body:has(.jeu-bag:not([hidden]), .zm-modal-layer:not([hidden]), .dk-panel:not([hidden]), .jeu-journal:not([hidden]), .jeu-flows:not([hidden])) .jeu-rank { display: none; }
+
+/* the speciality of a village that rose: two pictures */
+.jeu-choice { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 40; padding: 12px 16px; border-radius: 12px; background: #2b241c; border: 2px solid #c9a36a; color: #f4ead6; text-align: center; }
+.jeu-choice h2 { margin: 0 0 8px; font-size: 17px; }
+.jeu-choice > div { display: flex; gap: 12px; }
+.jeu-choice button { width: 230px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; border-radius: 10px; border: 2px solid #6b5a41; background: #3b3125; color: inherit; cursor: pointer; }
+.jeu-choice button:hover { border-color: #f2c14e; }
+.jeu-choice img { width: 96px; height: 96px; object-fit: contain; }
+
+/* the page "Outils": four ladders side by side */
+.jeu-bag .ladder { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.jeu-bag .ladder .step { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px; border: 1px solid #6b5a41; border-radius: 8px; text-align: center; font-size: 13px; }
+.jeu-bag .ladder .head { display: flex; align-items: center; gap: 6px; }
+.jeu-bag .ladder .pic { width: 30px; height: 30px; background: center / contain no-repeat; image-rendering: pixelated; }
+.jeu-bag .ladder .gain { color: #9fd66b; font-weight: 700; }
+.jeu-choice button span { white-space: normal; line-height: 1.2; font-size: 13px; }
+.jeu-bag .ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.jeu-bag .ladder .bx-prices { flex-wrap: wrap; gap: 6px; }
+.jeu-bag .ladder .bx-price { font-size: 14px; }
+.jeu-bag .ladder .bx-price i { width: 24px; height: 24px; }

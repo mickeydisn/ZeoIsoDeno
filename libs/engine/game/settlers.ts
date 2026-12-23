@@ -11,7 +11,7 @@ import { spend, toReserves } from "./stock.ts";
 import { release } from "./walking.ts";
 import { TOWN_RANKS, townPeople, townRank } from "./townLife.ts";
 import type { Citizen, GameState, Point, Rules, Stack, Why } from "./types.ts";
-import type { NeighbourDef } from "./worldTypes.ts";
+import type { Choice, NeighbourDef } from "./worldTypes.ts";
 
 /** People sent to a village for it to be a Hameau, a Village, a Bourg, a Ville (the ranks 1 to 4 of `TOWN_RANKS`). */
 export const VILLAGE_STEPS = [5, 10, 20, 40];
@@ -110,6 +110,39 @@ export function sendPeople(c: Ctx, id: string): Why | null {
   return null;
 }
 
+/** The first village or town of the player that rose and has no speciality yet, or null. */
+export function toChoose(s: GameState, rules: Rules): { id: string; name: string } | null {
+  if (s.planet) return null;
+  const town = s.towns?.find((t) => !t.choice && townRank(t) > 0);
+  if (town) return { id: townKey(town.id), name: town.name };
+  const def = (rules.neighbours ?? []).find((v) => !s.neighbours?.[v.id]?.choice && villageRank(villagePeople(s, v.id)) > 0);
+  return def ? { id: def.id, name: def.name } : null;
+}
+
+/** What each choice gives: trade is about time (carts, newcomers), craft about quantity. */
+export const CHOICES: Record<Choice, { name: string; village: string; town: string }> = {
+  trade: { name: "Commerce", village: "Ses charrettes viennent plus souvent", town: "Les gens arrivent plus vite" },
+  craft: { name: "Métiers", village: "Ses charrettes sont plus pleines", town: "Sa spécialité donne plus" },
+};
+/** Trade: the gifts of a village come this much sooner. Craft: they hold this much more. */
+export const TRADE_SOONER = 0.75, CRAFT_MORE = 1.5;
+
+export function choose(c: Ctx, id: string, choice: Choice): Why | null {
+  const { s, rules } = c;
+  if (!Object.hasOwn(CHOICES, choice)) return { code: "unknown" };
+  const town = s.towns?.find((t) => townKey(t.id) === id);
+  if (town) {
+    if (town.choice || townRank(town) < 1) return { code: "unknown" };
+    s.towns = s.towns!.map((t) => t === town ? { ...t, choice } : t);
+  } else {
+    const old = s.neighbours?.[id];
+    if (!old || old.choice || !rules.neighbours?.some((v) => v.id === id) || villageRank(villagePeople(s, id)) < 1) return { code: "unknown" };
+    s.neighbours = { ...s.neighbours, [id]: { ...old, choice } };
+  }
+  c.events.push({ type: "chosen", id, choice });
+  return null;
+}
+
 /** Once a game second: each village that has people sends its goods to the reserves of the camp. */
 export function stepVillages(c: Ctx, dt: number): void {
   const { s, rules } = c;
@@ -118,10 +151,10 @@ export function stepVillages(c: Ctx, dt: number): void {
     const state = s.neighbours?.[def.id], rank = villageRank(villagePeople(s, def.id));
     if (!state || !rank || s.time < (state.gift ?? 0)) continue;
     // what finds no room in the reserves stays at the village
-    for (const g of villageGoods(def, rank)) {
+    for (const g of villageGoods(def, rank).map((x) => state.choice === "craft" ? { id: x.id, n: Math.ceil(x.n * CRAFT_MORE) } : x)) {
       const n = toReserves(c, g.id, g.n);
       if (n > 0) c.events.push({ type: "villageGift", id: def.id, item: g.id, n });
     }
-    s.neighbours = { ...s.neighbours, [def.id]: { ...state, gift: s.time + giftSeconds(rules) } };
+    s.neighbours = { ...s.neighbours, [def.id]: { ...state, gift: s.time + giftSeconds(rules) * (state.choice === "trade" ? TRADE_SOONER : 1) } };
   }
 }

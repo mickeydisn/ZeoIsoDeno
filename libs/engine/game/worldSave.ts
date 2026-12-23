@@ -49,6 +49,7 @@ export function cleanWorld(r: Obj, bad: (why: string) => void): WorldState {
           ...(isNum(e.people) ? { people: e.people } : {}),
           ...(isNum(e.sentAt) ? { sentAt: e.sentAt } : {}),
           ...(isNum(e.gift) ? { gift: e.gift } : {}),
+          ...(e.choice === "trade" || e.choice === "craft" ? { choice: e.choice } : {}),
         }
         : null);
   }
@@ -71,6 +72,7 @@ export function cleanWorld(r: Obj, bad: (why: string) => void): WorldState {
           ...(isNum(e.next) ? { next: e.next } : {}),
           ...(isNum(e.made) ? { made: e.made } : {}),
           ...(isNum(e.sentAt) ? { sentAt: e.sentAt } : {}),
+          ...(e.choice === "trade" || e.choice === "craft" ? { choice: e.choice } : {}),
         }
         : null);
   }

@@ -2,7 +2,9 @@
  * The actions on a building that stands: `upgrade` (extend, improve) and `reconvert` (a mine whose
  * vein is empty), and `actionsOf`: what the player may do with a building now.
  */
-import { dist, give, placedOf, Refusal } from "./common.ts";
+import { type BuildLevel, capacityOf, levelOf, nextLevel } from "./levels.ts";
+import { dist, give, placedOf, Refusal, spend } from "./common.ts";
+import { stockOf } from "./roads.ts";
 import { isOff, placesOf } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
@@ -10,7 +12,7 @@ import { missing, pay } from "./inventory.ts";
 import { buildOf, goneCode, nameOf } from "./rules.ts";
 import { used } from "./stats.ts";
 import { addTo, release, stockTotal } from "./walking.ts";
-import type { BuildDef, GameState, Placed, Point, Rules, Stack } from "./types.ts";
+import type { BuildDef, GameState, Placed, Point, Rules, Stack, Why } from "./types.ts";
 
 /** What changing `from` into `to` costs: the new cost minus a share of the old; `back` is what returns. */
 export function upgradeBill(rules: Rules, from: BuildDef, to: BuildDef): { pay: Stack[]; back: Stack[] } {
@@ -52,7 +54,7 @@ export function change(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | undef
   if (miss) throw new Refusal("not_enough", { item: nameOf(rules, miss.id), need: miss.need, have: miss.have });
   s.inventory = pay(s.inventory, bill.pay)!;
   for (const st of bill.pay) used(c, st.id, st.n);
-  if (into.role === "depot" && stockTotal(p) > (into.capacity ?? 0)) throw new Refusal("depot_full", { build: into.name });
+  if (into.role === "depot" && stockTotal(p) > capacityOf(into, p)) throw new Refusal("depot_full", { build: into.name });
   for (const st of bill.back) give(c, st.id, st.n);
   // the batch in progress goes back to the input
   if (p.cycle !== undefined) for (const st of old.workshop?.in ?? []) addTo(p.input, st.id, st.n);
@@ -111,6 +113,46 @@ export interface BuildingAction {
   action: "upgrade" | "reconvert" | "dismantle" | "inspect";
   build?: string;
   cost?: Stack[];
+}
+
+/** What the next level of a building asks, or why it cannot rise now; null when it has none left. */
+export function levelOffer(s: GameState, rules: Rules, p: Placed): { next: BuildLevel; why: Why | null } | null {
+  const def = buildOf(rules, p.build);
+  const next = nextLevel(def, p);
+  if (!next || !p.built) return null;
+  if (s.age < next.age) return { next, why: { code: "level_age", vars: { n: next.age } } };
+  const short = next.cost.find((st) => stockOf(s, rules, st.id) < st.n);
+  return { next, why: short ? { code: "not_enough", vars: { item: nameOf(rules, short.id), need: short.n, have: stockOf(s, rules, short.id) } } : null };
+}
+
+/** Raises one building where it stands: paid from the bag then the reserves; people, stock and settings stay. */
+function raise(c: Ctx, p: Placed): Why | null {
+  const offer = levelOffer(c.s, c.rules, p);
+  if (!offer) return { code: "level_no" };
+  if (offer.why) return offer.why;
+  for (const st of offer.next.cost) spend(c, st.id, st.n);
+  p.level = offer.next.level;
+  c.events.push({ type: "leveled", id: p.id, level: p.level });
+  return null;
+}
+
+export function levelUp(c: Ctx, id: number) {
+  const p = placedOf(c.s, id);
+  if (!p) throw new Refusal("unknown");
+  const no = raise(c, p);
+  if (no) throw new Refusal(no.code, no.vars);
+}
+
+/** Every building of this kind that can rise now, the lowest level first, as long as the materials last. */
+export function levelUpAll(c: Ctx, build: string) {
+  const all = c.s.placed.filter((p) => p.build === build).sort((a, b) => levelOf(a) - levelOf(b));
+  let done = 0, why: Why | null = { code: "level_no" };
+  for (const p of all) {
+    const no = raise(c, p);
+    if (no) why = no;
+    else done++;
+  }
+  if (!done) throw new Refusal(why.code, why.vars);
 }
 
 /** What the player may do with the building `id`: extend or improve, reconvert, take apart, inspect. */

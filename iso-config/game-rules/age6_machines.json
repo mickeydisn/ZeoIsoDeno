@@ -666,5 +666,6 @@
       "angle": 70,
       "text": "Une aile noire qui boit le soleil."
     }
-  ]
+  ],
+  "levelCosts": [{ "id": "6", "cost": [{ "id": "steel", "n": 6 }, { "id": "brick", "n": 12 }] }]
 }

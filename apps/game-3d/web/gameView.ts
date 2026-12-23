@@ -58,6 +58,8 @@ import type { PlanetDef } from "@iso-engine/game/worldTypes.ts";
 import { heroPortrait } from "./heroBody.ts";
 import { HelpCard } from "../../../libs/web/gameUi/help/helpCards.ts";
 import { Windows, type WindowHost } from "../../../libs/web/gameUi/dock/windows.ts";
+import { GRADE_NAMES } from "@iso-engine/game/skills.ts";
+import { showChoice } from "../../../libs/web/gameUi/choiceCard.ts";
 import { hasExtras } from "../../../libs/web/gameUi/build/buildingExtras.ts";
 import { plansWindow } from "../../../libs/web/gameUi/build/plansWindow.ts";
 import { mapWindow } from "../../../libs/web/gameUi/map/mapWindow.ts";
@@ -990,6 +992,17 @@ export class GameView {
           rankBanner("La ville veut une fête", "Ouvre café, kiosque, théâtre");
           sound.play("bell");
           break;
+        case "chosen":
+          sound.play("bell");
+          break;
+        case "graded": {
+          const who = this.session.state.citizens.find((z) => z.id === e.id);
+          if (who) hud.message(`${who.name} est ${GRADE_NAMES[e.grade]} ! ${"★".repeat(e.grade + 1)}`, "good");
+          break;
+        }
+        case "leveled":
+          sound.play("bell");
+          break;
         case "villageGift":
           hud.message(`Charrette : ${e.n} × ${nameOf(this.rules, e.item)}`, "good");
           break;
@@ -1061,6 +1074,7 @@ export class GameView {
     this.scene.player.pace = this.rules ? paceAt(s.state, this.rules, Math.floor(me.x), Math.floor(me.y)) : 1;
     for (const step of substeps(dt, this.day.speed)) s.update(step);
     hud.render(s.state);
+    showChoice(s.state, rules, (a) => void this.act(a));
     const info = dayInfo(s.state, rules);
     this.day.render(info);
     const later = this.windowHost();

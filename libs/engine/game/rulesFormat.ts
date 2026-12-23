@@ -110,6 +110,8 @@ export function formatRules(rules: Rules): string {
     travel: rules.travel,
     difficulties: rules.difficulties,
     skills: rules.skills,
+    levels: rules.levels,
+    levelCosts: rules.levelCosts,
     weather: rules.weather,
     prefabs: rules.prefabs,
   };

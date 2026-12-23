@@ -6,6 +6,7 @@
  * game. With a reserve open, its content takes the right side. No list to read: the name, the cost and the time come in a card that
  * follows the mouse. It shows and asks; the rules decide.
  */
+import { toolLadder } from "./toolLadder.ts";
 import { h } from "../dom.ts";
 import { placesOf } from "@iso-engine/game/flows.ts";
 import { count } from "@iso-engine/game/inventory.ts";
@@ -57,7 +58,7 @@ export class BagWindow {
   private right = h("div", { class: "half right" });
   private card = h("div", { class: "info-box", hidden: true });
   private group: Group = "builds";
-  private page: "craft" | "self" = "craft";
+  private page: "craft" | "self" | "tools" = "craft";
   private depotId: number | null = null;
   /** The settings of a reserve are shown in place of its content. */
   private sets = false;
@@ -117,20 +118,28 @@ export class BagWindow {
     if (!this.isOpen) return;
     const depot = this.depotId === null ? null : s.placed.find((p) => p.id === this.depotId) ?? null;
     if (this.depotId !== null && !depot) return this.close(); // the reserve was taken back
-    const key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks, depot?.store, depot && this.beat(s, depot), this.group, this.page, s.placed.length, this.page === "self" ? Math.floor(s.time / 5) : 0]);
+    const key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks, depot?.store, depot?.level, depot && this.beat(s, depot), this.group, this.page, s.placed.length, this.page === "self" ? Math.floor(s.time / 5) : 0]);
     if (depot) this.right.querySelectorAll<HTMLElement>("[data-cycle]").forEach((el) => (el.style.width = `${cycleOf(this.rules, depot) * 100}%`));
     if (key === this.key || this.held) return;
     this.key = key;
     const role = depot && this.rules.builds.find((b) => b.id === depot.build)?.role;
     this.drawBag(s, !!depot);
     if (depot && role === "depot") this.drawDepot(s, depot);
+    else if (depot && !this.works(depot.build)) this.right.replaceChildren(h("div", { class: "bar" }, h("h2", {}, this.rules.builds.find((b) => b.id === depot.build)?.name ?? ""), this.cross()), h("div", { class: "col machine" }, ...buildingExtras(s, this.rules, depot, (a) => this.on.act(a))));
     else if (depot) this.right.replaceChildren(h("div", { class: "bar" }, h("h2", {}, this.rules.builds.find((b) => b.id === depot.build)?.name ?? ""), this.cross()), h("div", { class: "col machine" }, ...machineBody(s, this.rules, this.say, depot, (f) => {
         runFix(f, this.on);
         // what is now in hand is used on the ground: the window leaves the way
         if (f.do === "build" || f.do === "path") this.close();
       }, buildingExtras(s, this.rules, depot, (a) => this.on.act(a)))));
     else if (this.page === "self") this.drawSelf(s);
+    else if (this.page === "tools") this.right.replaceChildren(this.pages(), toolLadder(s, this.rules, (a) => this.on.act(a)));
     else this.drawCraft(s);
+  }
+
+  /** A building where nobody works (a house) has only what it holds and its levels. */
+  private works(build: string): boolean {
+    const def = this.rules.builds.find((b) => b.id === build);
+    return !!def && !def.houses;
   }
 
   private square(url: string | null, n: number | null, data: Record<string, string> = {}, extra = ""): HTMLElement {
@@ -178,8 +187,8 @@ export class BagWindow {
 
   /** The line at the top of the right side: the pages, and the cross. */
   private pages(): HTMLElement {
-    const page = (id: "craft" | "self", text: string) => h("button", { type: "button", class: this.page === id ? "page on" : "page", dataset: { page: id } }, text);
-    return h("div", { class: "bar pages" }, page("craft", this.say("ui_craft")), page("self", this.say("ui_self")), h("u", {}), this.cross());
+    const page = (id: "craft" | "self" | "tools", text: string) => h("button", { type: "button", class: this.page === id ? "page on" : "page", dataset: { page: id } }, text);
+    return h("div", { class: "bar pages" }, page("craft", this.say("ui_craft")), page("self", this.say("ui_self")), page("tools", "Outils"), h("u", {}), this.cross());
   }
 
   private drawCraft(s: GameState): void {
@@ -305,7 +314,7 @@ export class BagWindow {
       this.group = d.tab as Group;
       this.render(s);
     } else if (d.page) {
-      this.page = d.page as "craft" | "self";
+      this.page = d.page as "craft" | "self" | "tools";
       this.render(s);
     } else if (d.craft) this.on.craft(d.craft, times);
     else if (d.build) {

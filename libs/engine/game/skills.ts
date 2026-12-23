@@ -2,10 +2,11 @@
 import { isObject } from "../core/json.ts";
 import type { Ctx } from "./ctx.ts";
 import { Refusal } from "./common.ts";
+import { buildOf } from "./rules.ts";
 import { add } from "./inventory.ts";
 import type { Reader } from "./rulesReader.ts";
 import type { SkillDef } from "./lifeTypes.ts";
-import type { GameState, Rules } from "./types.ts";
+import type { Citizen, GameState, Placed, Rules } from "./types.ts";
 
 export function readSkills(r: Reader, v: unknown, itemIds: Set<string>): SkillDef[] {
   return r.list(v, "skills").flatMap((e, i) => {
@@ -30,4 +31,45 @@ export function takeSkill(c: Ctx, id: string): void {
   if (!skill || c.s.skill) throw new Refusal("unknown");
   c.s.skill = skill.id;
   for (const st of skill.start ?? []) c.s.inventory = add(c.s.inventory, c.rules.items, st.id, st.n).inv;
+}
+
+// ---------- the trade of each inhabitant ----------
+
+/** Seconds at work in a trade to become a companion, then a master. */
+export const GRADE_SECONDS = [600, 1800];
+export const GRADE_NAMES = ["apprenti", "compagnon", "maître"] as const;
+/** How much faster each grade works (1 = as before). */
+export const GRADE_SPEED = [1, 1.05, 1.1];
+/** A school with someone in it: the trades are learnt this much faster. */
+export const SCHOOL_LEARNS = 1.5;
+
+/** 0 apprentice, 1 companion, 2 master, in the trade of the building `build`. */
+export function gradeOf(z: Citizen, build: string): number {
+  const done = z.xp?.[build] ?? 0;
+  return done >= GRADE_SECONDS[1] ? 2 : done >= GRADE_SECONDS[0] ? 1 : 0;
+}
+
+/** The mean speed of the crew of `p` (1 with no one). */
+export function crewSkill(s: GameState, p: Placed): number {
+  let sum = 0, n = 0;
+  for (const z of s.citizens) if (z.job === p.id) sum += GRADE_SPEED[gradeOf(z, p.build)], n++;
+  return n ? sum / n : 1;
+}
+
+/** Each inhabitant who holds a post or a workshop learns its trade (seen near or far alike); nothing to do. */
+export function stepTrades(c: Ctx, dt: number): void {
+  const { s, rules } = c;
+  const jobs = new Map(s.placed.map((p) => [p.id, p]));
+  let school: boolean | undefined;
+  for (const z of s.citizens) {
+    const p = z.job === null ? undefined : jobs.get(z.job);
+    if (!p) continue;
+    const role = buildOf(rules, p.build)?.role;
+    if (role !== "post" && role !== "workshop") continue;
+    school ??= s.placed.some((q) => q.built && buildOf(rules, q.build)?.school && s.citizens.some((o) => o.job === q.id));
+    const before = gradeOf(z, p.build);
+    z.xp = { ...z.xp, [p.build]: (z.xp?.[p.build] ?? 0) + dt * (school ? SCHOOL_LEARNS : 1) };
+    const after = gradeOf(z, p.build);
+    if (after > before) c.events.push({ type: "graded", id: z.id, grade: after, build: p.build });
+  }
 }

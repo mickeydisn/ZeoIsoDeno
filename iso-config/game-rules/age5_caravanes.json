@@ -512,5 +512,6 @@
       "seconds": 120,
       "plans": ["guet", "boussole", "fromages"]
     }
-  ]
+  ],
+  "levelCosts": [{ "id": "5", "cost": [{ "id": "beam", "n": 8 }, { "id": "glass", "n": 4 }] }]
 }

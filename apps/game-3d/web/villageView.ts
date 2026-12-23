@@ -26,8 +26,8 @@ export function villagesAsTowns(s: GameState, rules: Rules): Town[] {
   return (rules.neighbours ?? []).flatMap((def, i) => {
     const rank = villageRank(villagePeople(s, def.id));
     if (!rank || s.planet) return [];
-    const at = placeOf(s, rules, def), people = TOWN_RANKS[rank][1];
-    return [{ id: 1000 + i, name: def.name, biome: def.biome, x: Math.round(at.x), y: Math.round(at.y), level: 1, stock: [], grows: [], acc: 0, people, homes: Math.ceil(people / PER_HOME) }];
+    const at = placeOf(s, rules, def), people = TOWN_RANKS[rank][1], choice = s.neighbours?.[def.id]?.choice;
+    return [{ id: 1000 + i, name: def.name, biome: def.biome, x: Math.round(at.x), y: Math.round(at.y), level: 1, stock: [], grows: [], acc: 0, people, homes: Math.ceil(people / PER_HOME), ...(choice ? { choice } : {}) }];
   });
 }
 

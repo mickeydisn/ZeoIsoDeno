@@ -159,6 +159,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(isNum(e.stage) && e.stage >= 0 ? { stage: Math.floor(e.stage) } : {}),
       ...(isNum(e.scaffoldUntil) ? { scaffoldUntil: e.scaffoldUntil } : {}),
       ...(typeof e.gear === "string" ? { gear: e.gear } : {}),
+      ...(e.level === 2 || e.level === 3 ? { level: e.level } : {}),
       ...savedSite(e), // life: ghost pieces, cost factor
     });
   }

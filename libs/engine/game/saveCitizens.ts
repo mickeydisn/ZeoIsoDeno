@@ -34,6 +34,7 @@ export function savedCitizen(e: unknown, placedIds: Set<number>): Citizen | null
     leg: isNum(e.leg) ? Math.max(0, Math.floor(e.leg)) : 0,
     timer: isNum(e.timer) ? e.timer : 0,
     ...(isNum(e.at) ? { at: e.at } : {}),
+    ...(isObject(e.xp) ? { xp: Object.fromEntries(Object.entries(e.xp).filter(([, n]) => isNum(n) && n > 0)) as Record<string, number> } : {}),
     ...(e.pinned === true ? { pinned: true as const } : {}),
     ...(e.quit === true ? { quit: true as const } : {}),
     ...(isObject(e.target) && isNum(e.target.x) && isNum(e.target.y) ? { target: { x: e.target.x, y: e.target.y } } : {}),

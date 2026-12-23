@@ -26,6 +26,9 @@ the disk or the clock, so the same actions always play the same game. Each rule 
 | 18 | Three kinds of path (`settings.pathKinds`: dirt track, planks, cobbles from age 3): each has its pace and cost (bag, then reserves; half comes back), walkers take the fastest way, a diagonal never cuts a corner; old paths are planks | `roads.ts`, `graph.ts`, `walking.ts`, `state.ts` | `tests/chemins_test.ts` |
 | 19 | A meal leaves what linked workshops and the launch pad wait for; it takes any food of `settings.foods`; in a real famine it eats anything and `needsWhy` says `famine` | `meals.ts` | `tests/meals_test.ts` |
 | 20 | A post that ran out of wild plants gets one back slowly (`extractor.regrowPerMin`): it never stops for good | `nourriture.ts` | `tests/meals_test.ts` |
+| 21 | Posts, workshops, depots and houses rise to level 2 then 3 where they stand (gains in `levels`, materials of the age in `levelCosts`; level n asks the age of the build plus n - 1) | `levels.ts`, `upgrade.ts` | `apps/game-rules/tests/levels_test.ts` |
+| 22 | Work teaches a trade (the build id): companion after 10 min, master after 30, a little faster; a manned school teaches 1.5 times faster | `skills.ts` | `apps/game-rules/tests/progress_test.ts` |
+| 23 | A village or a town that rose takes one speciality, trade (sooner) or craft (more), once | `settlers.ts`, `townPlan.ts` | `apps/game-rules/tests/progress_test.ts` |
 
 The step of the reducer is measured by `tests/bench_test.ts` (it prints the milliseconds of a step). The limits of timing tests go through `limit` (`tests/calibrate.ts`).
 

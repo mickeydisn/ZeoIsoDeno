@@ -21,11 +21,13 @@ import { flowsNow } from "../../../libs/web/gameUi/flowsNow.ts";
 import { colorOf } from "../../../libs/web/gameUi/icons.ts";
 import { CAPSULE_SMOKE } from "@iso-engine/generator/voxelBuilding/kits/camp_capsule.ts";
 import { type Box, type Disc, pushOut, type Solids } from "@iso-game/3d/solids.ts";
+import { LevelArrows } from "./levelArrows.ts";
 import { Scaffolds } from "./scaffolds.ts";
 import { PathSheet } from "./pathSheet.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
 import { SIGN_SIZE, signMaterial } from "./stuckSign.ts";
 import { lookOf } from "../../../libs/web/gameUi/status.ts";
+import { type Family, levelGeometry, TALLER } from "./levelDress.ts";
 import { BLOCKS, eraModel, HUTS } from "@iso-engine/game/eraLook.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
 import { BuildingModels } from "./buildingGeometry.ts";
@@ -93,6 +95,11 @@ function flat(color: number, opacity: number): THREE.Mesh {
   return m;
 }
 
+/** The family of a building's look at levels 2 and 3, and the colour of what it makes. */
+const familyOf = (def: BuildDef): Family => def.role === "post" ? "post" : def.role === "depot" ? "depot" : def.role === "workshop" ? "workshop" : "house";
+const goodsColor = (rules: Rules, def: BuildDef): string | undefined =>
+  rules.items.find((i) => i.id === (def.workshop?.out[0]?.id ?? def.extractor?.item))?.color;
+
 export class Works {
   private eye = new THREE.Matrix4();
   private view = new THREE.Frustum();
@@ -138,6 +145,7 @@ export class Works {
   private world: ChunkWorld;
 
   private scaffolds?: Scaffolds;
+  private arrows?: LevelArrows;
 
   constructor(private scene: Scene3D) {
     this.world = scene.world;
@@ -326,6 +334,7 @@ export class Works {
     const before = this.shown.size;
     this.syncBuildings(s, rules);
     (this.scaffolds ??= new Scaffolds(this.group as never)).sync(s, (x, z) => this.world.groundAt(x, z)?.y ?? 0);
+    (this.arrows ??= new LevelArrows(this.group as never)).sync(s, rules, (x, z) => this.world.groundAt(x, z)?.y ?? 0);
     (this.sheet ??= new PathSheet(this.group as never, this.world, this.scene.effects.shadows, this.scene.realMaterial)).sync(s);
     // the flags read the flows of the whole village: once a second is enough, at once when a building comes or goes
     const now = performance.now();
@@ -348,7 +357,8 @@ export class Works {
           ? Math.min(100, Math.round((4 * p.store.reduce((n, x) => n + x.n, 0)) / Math.max(1, def.capacity ?? def.workshop?.outCap ?? 20)) * 25)
           : 100
         : Math.round(p.progress * 10) * 10;
-      const key = `${p.build}|${model}|${p.built}|${fill}|${p.r}`;
+      const level = p.built ? p.level ?? 1 : 1;
+      const key = `${p.build}|${model}|${p.built}|${fill}|${p.r}|${level}`;
       const old = this.shown.get(p.id);
       if (old?.key === key) continue;
       const wreck = def.salvage && PLACEABLES.some((q) => q.id === def.id) ? def.id : null;
@@ -364,11 +374,12 @@ export class Works {
       if (old) this.drop(p.id, old);
       // a wreck is never "built": it has its own drawing, not the building site's
       const m = this.models.get(id, opts);
-      const mesh = new THREE.Mesh(m.geometry, this.scene.realMaterial);
+      const size = footprintSize(id, opts.size), tall = level > 1 ? TALLER[level - 2] : 1;
+      // levels 2 and 3 (levelDress.ts): taller, a new roof, a base and props round it
+      const mesh = new THREE.Mesh(level > 1 ? levelGeometry(m.geometry as never, level, size.w, size.h, familyOf(def), goodsColor(rules, def)) as never : m.geometry, this.scene.realMaterial);
       mesh.position.set(p.cells[0].x + 0.5, g.y + 0.03 + g.slope * 0.35, p.cells[0].y + 0.5);
       mesh.castShadow = mesh.receiveShadow = this.scene.effects.shadows;
       mesh.name = p.build;
-      const size = footprintSize(id, opts.size);
       // no trampled earth on a pavement
       if (!ON_PAVEMENT.has(p.build)) mesh.add(groundDecal(size.w, size.h, p.id));
       still(mesh);
@@ -377,14 +388,15 @@ export class Works {
       else this.town.add(p.id, mesh);
       const fires: Fire[] = [];
       for (let i = 0; i < m.fires.length; i += 4) {
-        fires.push({ x: mesh.position.x + m.fires[i], y: g.y + m.fires[i + 1], z: mesh.position.z + m.fires[i + 2], size: m.fires[i + 3] });
+        fires.push({ x: mesh.position.x + m.fires[i], y: g.y + m.fires[i + 1] * tall, z: mesh.position.z + m.fires[i + 2], size: m.fires[i + 3] });
       }
       if (wreck === "capsule") {
         const [x, y, z] = CAPSULE_SMOKE; // from the centre of its 2 x 2 cells, z up
         fires.push({ x: mesh.position.x + 0.5 + x, y: mesh.position.y + z, z: mesh.position.z + 0.5 + y, size: 1.3, smoke: true });
       }
       this.shown.set(p.id, { key, mesh, fires });
-      this.moving.add(p.id, mesh.position, m.parts, m.smoke);
+      // chimneys and fires rise with the walls
+      this.moving.add(p.id, mesh.position, m.parts, tall === 1 ? m.smoke : m.smoke.map((v, i) => (i % 4 === 1 ? v * tall : v)));
       changed = true;
     }
     for (const [id, o] of [...this.shown]) {

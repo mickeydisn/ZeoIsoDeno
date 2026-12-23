@@ -1435,5 +1435,6 @@
         { "x": 4, "y": 1 }
       ]
     }
-  ]
+  ],
+  "levelCosts": [{ "id": "2", "cost": [{ "id": "plank", "n": 6 }, { "id": "cutstone", "n": 4 }] }]
 }
