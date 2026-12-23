@@ -33,7 +33,7 @@ export function shaper(shape: LandShape, seed: string): (x: number, y: number, l
     const along = x * cos + y * sin, across = y * cos - x * sin;
     const bed = (shape.river ?? 0) + 14 * Math.sin(along / 46 + phase) + 6 * Math.sin(along / 17);
     const off = Math.abs(across - bed), away = Math.hypot(x, y);
-    if (shape.valley !== undefined) lvl += 0.2 * ramp(off - shape.valley, 120);
+    if (shape.valley !== undefined) lvl += 0.14 * ramp(off - shape.valley, 130);
     if (shape.ridges !== undefined) {
       // massifs of uneven sizes, the low lines between them are the passes
       const u = along + 30 * Math.sin(across / 43) + 9 * Math.sin((across + along) / 13);
@@ -49,7 +49,8 @@ export function shaper(shape: LandShape, seed: string): (x: number, y: number, l
     }
     if (shape.coast !== undefined) {
       // the river runs down to the sea
-      const sea = ramp(along - shape.coast - 18 * Math.sin(across / 37 + phase), 30);
+      // a wide gulf, not half the world: the far places of the story stay on dry ground
+      const sea = ramp(along - shape.coast - 18 * Math.sin(across / 37 + phase), 30) * (1 - ramp(off - 95 - 20 * Math.sin(along / 31), 30));
       lvl = lvl * (1 - sea) + Math.min(lvl, 0.3) * sea;
     }
     if (shape.river !== undefined && off < 4) peak = 0;

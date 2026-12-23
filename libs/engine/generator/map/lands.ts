@@ -64,7 +64,8 @@ export function landConf(base: MapConf, code: string): MapConf {
   }
   const water = base.world.waterLvl;
   if (type === "V") conf.world.shape = { river: 22, valley: 55 };
-  if (type === "B") conf.world.shape = { river: 24, coast: 85 };
+  if (type === "B") conf.world.shape = { river: 24, coast: 125 };
+  if (type === "B") conf.world.waterLvl = water - 6;
   if (type === "I") {
     // the shapes of the ground alone are smaller, and the sea is high: the land breaks into islands
     conf.world.waterLvl = water + 14;

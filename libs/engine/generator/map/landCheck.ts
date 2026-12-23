@@ -27,6 +27,8 @@ export const FARTHEST: Record<Wanted | "river", number> = { wood: 40, stone: 60,
 export const NEAREST: Partial<Record<Wanted, number>> = { clay: 75, coal: 24, copper: 125, iron: 72 };
 /** The flat place: its side, how far it may be, and the height between its lowest and highest tile. */
 const FLAT = { side: 30, far: 100, rise: 14 };
+/** The first villages and ruins lie about here (tiles): that many of 24 such places must be walked to. */
+const ROOM = { near: 90, far: 118, least: 20 };
 /** A boat needs a water this big (tiles). */
 const BOAT = 600;
 /** The most one climbs from a sample to the next (two tiles away). */
@@ -99,7 +101,21 @@ export function checkLand(conf: MapConf, r: MapRegion): LandCheck {
   const missing = (Object.keys(FARTHEST) as (Wanted | "river")[]).filter((k) => near[k] > FARTHEST[k] || near[k] < (NEAREST[k as Wanted] ?? 0)) as string[];
   if (!flat) missing.push("flat");
   if (!boat) missing.push("boat");
+  if (room(r.size, step, reached, first) < ROOM.least) missing.push("room");
   return { ok: !missing.length, start, near, flat, boat, missing };
+}
+
+/** How many of 24 places all around the start, at the distances of the first villages, are on reached ground. */
+function room(size: number, step: number, reached: Uint8Array, start: number): number {
+  let found = 0;
+  for (let i = 0; i < 24; i++) {
+    const a = i * Math.PI / 12, d = (i % 2 ? ROOM.near : ROOM.far) / step;
+    const x = (start % size) + Math.round(Math.cos(a) * d), y = Math.floor(start / size) + Math.round(Math.sin(a) * d);
+    let near = false;
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) near ||= !!reached[(y + dy) * size + x + dx];
+    if (near) found++;
+  }
+  return found;
 }
 
 /** A square of `FLAT.side` tiles, all reached on foot and nearly level, not far from the start. */
