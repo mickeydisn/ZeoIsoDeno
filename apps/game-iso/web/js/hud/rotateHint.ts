@@ -1,9 +1,0 @@
-/** On a phone held upright: the page works, a small hint says turning it shows more (styles/touch.css). */
-import { el } from "../menu/head/dom.ts";
-
-export function initRotateHint(): void {
-  const ok = el("button", { class: "hud-btn", title: "Hide this hint", "aria-label": "Hide this hint" }, "✕");
-  const hint = el("div", { class: "rotate-hint" }, el("span", {}, "↻ Turn your device for a wider view"), ok);
-  ok.addEventListener("click", () => hint.remove());
-  document.body.appendChild(hint);
-}

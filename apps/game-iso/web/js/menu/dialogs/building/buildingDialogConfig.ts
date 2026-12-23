@@ -6,11 +6,11 @@
  *   - openJsonDialog(id)     – Full Configuration JSON only
  */
 
-import { dialogs } from "@game-page/js/menu/dialog.ts";
+import { dialogs } from "@iso-web/js/menu/dialog.ts";
 import type { BuildingTileConf } from "@iso-game/protocol/index.ts";
-import { fetchFullConfig } from "@game-page/js/menu/dialogs/building/fetch.ts";
-import { syntaxHighlightJson } from "@game-page/js/menu/dialogs/building/utils.ts";
-import { dialogStateBuilding } from "@game-page/js/menu/dialogs/building/states.ts";
+import { fetchFullConfig } from "@iso-web/js/menu/dialogs/building/fetch.ts";
+import { syntaxHighlightJson } from "@iso-web/js/menu/dialogs/building/utils.ts";
+import { dialogStateBuilding } from "@iso-web/js/menu/dialogs/building/states.ts";
 import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 const state = dialogStateBuilding;

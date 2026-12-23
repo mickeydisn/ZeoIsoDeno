@@ -1,7 +1,7 @@
 // ============================================================================
 // SELECT A BUILDING CONFIG
 
-import { dialogStateBuilding } from "@game-page/js/menu/dialogs/building/states.ts";
+import { dialogStateBuilding } from "@iso-web/js/menu/dialogs/building/states.ts";
 import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 // ============================================================================

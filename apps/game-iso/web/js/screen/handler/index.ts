@@ -2,20 +2,20 @@ import {
   FPS,
   infoCardPositions,
   tileInfo,
-} from "./handlerTiles.ts";
+} from "./handler-tiles.ts";
 import {
   assetGroups,
   assetPreview,
-} from "./handlerAssets.ts";
-import { toolExecuted } from "./handlerTools.ts";
-import { potionDBSynced } from "./handlerPotions.ts";
+} from "./handler-assets.ts";
+import { toolExecuted } from "./handler-tools.ts";
+import { potionDBSynced } from "./handler-potions.ts";
 import {
   itemsBoxCreated,
   itemsBoxUpdated,
   itemsBoxPicked,
   itemsBoxOverlayOpen,
   itemsBoxCleared,
-} from "./handlerItemsBox.ts";
+} from "./handler-itemsBox.ts";
 
 import {
   cellDetail,
@@ -23,9 +23,7 @@ import {
   regionTiles,
   syncStatus,
   worldReady,
-} from "./handlerWorldView.ts";
-
-import { bagChanged, gameError, inspected, newDay, playerAt } from "./handlerWorld2d.ts";
+} from "./handler-worldView.ts";
 
 // ----
 
@@ -51,9 +49,4 @@ export const initScreenHandler = [
   cellDetail,
   entities,
   syncStatus,
-  bagChanged,
-  newDay,
-  playerAt,
-  inspected,
-  gameError,
 ] as const;

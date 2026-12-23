@@ -9,7 +9,7 @@ import {
   handleItemsBoxOverlayOpen,
   handleItemsBoxPicked,
   handleItemsBoxUpdated,
-} from "@game-page/js/menu/sections/assetMenu.ts";
+} from "@iso-web/js/menu/sections/assetMenu.ts";
 
 // -------------------------------------------------
 

@@ -1,23 +1,136 @@
-import type { MenuTab, SubTool } from "../head/types.ts";
+// Main thread (e.g., main.ts)
 
-/** A brush tool of the terrain: its button id, icon, engine tool and tooltip. */
-const tool = (id: string, icon: string, label: string, toolId = id): SubTool => ({ id, icon, label, toolId, usesBrushSize: true });
+import { MenuTab } from "../headMenu.ts";
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 
-export const terrainMenuTab = (): MenuTab => ({
-  id: "terrain",
-  icon: "⛰️",
-  label: "Terrain",
-  sub: [
-    tool("raise_terrain", "⬆️", "Raise the ground"),
-    tool("lower_terrain", "⬇️", "Lower the ground"),
-    tool("byStep", "📶", "Level by steps", "lvlByStep"),
-    tool("flatten", "⏹️", "Flatten"),
-    tool("smooth", "↔️", "Smooth"),
-    tool("plateau", "↕️", "Plateau (two clicks)"),
-    tool("frise_layer", "❄️", "Freeze tiles (no more edits)"),
-    tool("unfrise_layer", "☀️", "Unfreeze tiles"),
-    tool("block_layer", "❌", "Block tiles"),
-    tool("unblock_layer", "❎", "Unblock tiles"),
-  ],
-  params: [{ id: "brushSize", label: "Brush size", type: "range", min: 1, max: 21, step: 1, default: 1 }],
-});
+export const terrainMenuTab = (gameWorker: Worker) => {
+  return {
+    id: "terrain",
+    icon: "⛰️",
+    sub: [
+      {
+        id: "raise_terrain",
+        icon: "⬆️",
+        usesBrushSize: true,
+        callback_select: () => {
+          gameWorker.postMessage(msgToWorker.setActiveTool({
+            toolId: "raise_terrain",
+          }));
+        },
+      },
+      {
+        id: "lower_terrain",
+        icon: "⬇️",
+        usesBrushSize: true,
+        callback_select: () => {
+          gameWorker.postMessage(msgToWorker.setActiveTool({
+            toolId: "lower_terrain",
+          }));
+        },
+      },
+
+      {
+        id: "byStep",
+        icon: "📶",
+        usesBrushSize: true,
+        callback_select: () => {
+          gameWorker.postMessage(msgToWorker.setActiveTool({
+            toolId: "lvlByStep",
+          }));
+        },
+      },
+      {
+        id: "flatten",
+        icon: "⏹️",
+        usesBrushSize: true,
+        callback_select: () => {
+          gameWorker.postMessage(msgToWorker.setActiveTool({
+            toolId: "flatten",
+          }));
+        },
+      },
+      {
+        id: "smooth",
+        icon: "↔️",
+        usesBrushSize: true,
+        callback_select: () => {
+          gameWorker.postMessage(msgToWorker.setActiveTool({ toolId: "smooth" }));
+        },
+      },
+      {
+        id: "plateau",
+        icon: "↕️",
+        usesBrushSize: true,
+        callback_select: () => {
+          gameWorker.postMessage(msgToWorker.setActiveTool({
+            toolId: "plateau",
+          }));
+        },
+      },
+      {
+        id: "frise_layer",
+        icon: "❄️",
+        usesBrushSize: true,
+        callback_select: () => {
+          gameWorker.postMessage(msgToWorker.setActiveTool({
+            toolId: "frise_layer",
+          }));
+        },
+      },
+      {
+        id: "unfrise_layer",
+        icon: "☀️",
+        usesBrushSize: true,
+        callback_select: () => {
+          gameWorker.postMessage(msgToWorker.setActiveTool({
+            toolId: "unfrise_layer",
+          }));
+        },
+      },
+
+      {
+        id: "block_layer",
+        icon: "❌",
+        usesBrushSize: true,
+        callback_select: () => {
+          gameWorker.postMessage(msgToWorker.setActiveTool({
+            toolId: "block_layer",
+          }));
+        },
+      },
+      {
+        id: "unblock_layer",
+        icon: "❎",
+        usesBrushSize: true,
+        callback_select: () => {
+          gameWorker.postMessage(msgToWorker.setActiveTool({
+            toolId: "unblock_layer",
+          }));
+        },
+      },
+    ],
+    params: [
+      {
+        id: "brushSize",
+        type: "range",
+        min: 1,
+        max: 21,
+        step: 1,
+        default: 1,
+        callback_change: (value) => {
+          gameWorker.postMessage(msgToWorker.setBrushSize({
+            size: Number(value), // ranges send a number
+          }));
+        },
+      },
+    ],
+  } as MenuTab;
+};
+
+/*
+raise_terrain
+lower_terrain
+flatten
+smooth
+plateau
+*/

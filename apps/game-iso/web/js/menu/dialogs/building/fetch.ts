@@ -1,7 +1,7 @@
 import {
   BuildingConfigInfo,
   dialogStateBuilding,
-} from "@game-page/js/menu/dialogs/building/states.ts";
+} from "@iso-web/js/menu/dialogs/building/states.ts";
 
 // ============================================================================
 // FETCH BUILDING CONFIG LIST AND FULL CONFIGS FROM WORKER

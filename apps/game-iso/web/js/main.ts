@@ -1,33 +1,18 @@
-import { initCanvas, initKeyBoard, pressMove } from "@game-page/js/main/keyboard.ts";
-import { initHeadMenu, type MenuTab } from "@game-page/js/menu/headMenu.ts";
-import { dialogs } from "@game-page/js/menu/dialog.ts";
-import { flyMenuTab } from "@game-page/js/menu/sections/flyMenu.ts";
-import { inspectMenuTab } from "@game-page/js/menu/sections/inspectMenu.ts";
-import { terrainMenuTab } from "@game-page/js/menu/sections/terrainMenu.ts";
-import { assetMenuTab } from "@game-page/js/menu/sections/assetMenu.ts";
-import { colorMenuTab } from "@game-page/js/menu/sections/colorMenu.ts";
-import { buildingMenuTab } from "@game-page/js/menu/sections/buildingMenu.ts";
-import { potionMenuTab } from "@game-page/js/menu/sections/potionMenu.ts";
-import { viewMenuTab } from "@game-page/js/menu/sections/viewMenu.ts";
-import { openInventoryDialog } from "@game-page/js/menu/dialogs/inventory/inventoryDialog.ts";
-import { fetchBuildingConfigList } from "@game-page/js/menu/dialogs/building/fetch.ts";
-import { selectBuilding } from "@game-page/js/menu/dialogs/building/post.ts";
-import { BrushMemory } from "@game-page/js/control/brushMemory.ts";
-import { toolController } from "@game-page/js/control/toolController.ts";
-import { installErrorScreen, showError } from "@game-page/js/hud/errorScreen.ts";
-import { savedTime } from "@game-page/js/hud/dayLabel.ts";
-import { initHudBar } from "@game-page/js/hud/hudBar.ts";
-import { closeInspect, showInspected } from "@game-page/js/hud/inspectPanel.ts";
-import { initMinimap } from "@game-page/js/hud/minimap.ts";
-import { initPlayerMode, type Mode, savedMode } from "@game-page/js/hud/playerMode.ts";
-import { initRotateHint } from "@game-page/js/hud/rotateHint.ts";
-import { showStartPanel } from "@game-page/js/hud/startPanel.ts";
-import { load } from "@game-page/js/hud/storage.ts";
-import { initTooltips } from "@game-page/js/hud/tooltip.ts";
-import { initTouchPad } from "@game-page/js/hud/touchPad.ts";
-import { indexScreenHandler, ScreenMessageHandler } from "@game-page/js/screen/index.ts";
-import { pageEvents } from "@game-page/js/screen/pageEvents.ts";
-import { msgToWorker } from "@iso-game/protocol/index.ts";
+import { flyMenuTab } from "@iso-web/js/menu/sections/flyMenu.ts";
+import { initHeadMenu } from "@iso-web/js/menu/headMenu.ts";
+
+import { initCanvas, initKeyBoard } from "@iso-web/js/main/keyboard.ts";
+import { MenuTab } from "@iso-web/js/menu/headMenu.ts";
+import { terrainMenuTab } from "@iso-web/js/menu/sections/terrainMenu.ts";
+import { assetMenuTab } from "@iso-web/js/menu/sections/assetMenu.ts";
+import { colorMenuTab } from "@iso-web/js/menu/sections/colorMenu.ts";
+import { buildingMenuTab } from "@iso-web/js/menu/sections/buildingMenu.ts";
+import { potionMenuTab } from "@iso-web/js/menu/sections/potionMenu.ts";
+import { viewMenuTab } from "@iso-web/js/menu/sections/viewMenu.ts";
+import {
+  indexScreenHandler,
+  ScreenMessageHandler,
+} from "@iso-web/js/screen/index.ts";
 
 // ============================================================================
 // CREATE WORKER
@@ -37,7 +22,6 @@ const gameWorker = new Worker(
   new URL("./gameWorker.ts", import.meta.url).href,
   { type: "module" },
 );
-installErrorScreen(gameWorker);
 const handler = new ScreenMessageHandler({
   tag: "screen",
   worker: gameWorker,
@@ -45,88 +29,186 @@ const handler = new ScreenMessageHandler({
 
 initKeyBoard(gameWorker);
 initCanvas(handler);
-initTooltips();
 
+// ============================================================================
+// == INIT
+// ============================================================================
+
+// After The Game worker Initialiser . we cant send Shared Array
+const callback_initWorker = (_data: any) => {
+  console.log("✅ Game Worker initialized!");
+
+  handler.sendMessageWithResponse({
+    action: "initCanvasMap",
+    mapConf: {
+      mapGridSize: 30,
+      mapGridTileScale: 1.5,
+      mapGridMod: 1,
+    },
+  });
+  // CITY
+  // 1200, 500
+  /*
+  handlers.send({
+    action: "gridClick",
+    x: 120,
+    y: 50,
+  });
+  */
+};
+
+// ============================================================================
 // ============================================================================
 // == Menu
 // ============================================================================
 
-const tabs: MenuTab[] = [
+const config_tag: MenuTab[] = [
   flyMenuTab(gameWorker),
-  inspectMenuTab(),
-  terrainMenuTab(),
-  colorMenuTab(),
-  assetMenuTab(gameWorker),
+  {
+    id: "inspect",
+    icon: "👀",
+    params: [
+      {
+        id: "inspectInfo",
+        type: "div",
+        mount: (container) => {
+          container.innerHTML = `
+            <div id="infoCell">  
+              <div class="inspect-empty">Hover over the map to see cell info...</div>
+            </div>
+            <style>
+              #infoCell {
+                display: flex;
+                font-family: monospace;
+                font-size: 0.85rem;
+                color: #fff;
+                min-width: 220px;
+              }
+              #infoCell .inspect-empty {
+                opacity: 0.5;
+                font-size: 0.8rem;
+              }
+              #infoCell .inspect-info {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+              }
+              #infoCell .inspect-row {
+                display: flex;
+                gap: 6px;
+                align-items: baseline;
+              }
+              #infoCell .inspect-label {
+                opacity: 0.6;
+                min-width: 60px;
+              }
+              #infoCell .inspect-value {
+                font-weight: bold;
+              }
+              #infoCell .inspect-section {
+                margin-top: 4px;
+                padding-top: 4px;
+                border-top: 1px solid rgba(255,255,255,0.15);
+                opacity: 0.8;
+                font-weight: bold;
+              }
+            </style>
+          `;
+        },
+      },
+    ],
+  },
+  terrainMenuTab(gameWorker),
+  colorMenuTab(gameWorker),
+  assetMenuTab(gameWorker, handler),
   buildingMenuTab(gameWorker, handler),
   potionMenuTab(gameWorker),
   viewMenuTab(gameWorker),
 ];
 
-const post = (message: { action: string }) => gameWorker.postMessage(message);
-const controller = toolController(post, new BrushMemory(localStorage), () => {
-  dialogs.close();
-  closeInspect();
-});
-const menu = initHeadMenu({ tabs, defaultIndex: 1, onSelect: controller.onSelect, onParam: controller.onParam });
+const menu = initHeadMenu(gameWorker, { tabs: config_tag, defaultIndex: 1 });
 
 // Hide terrain's "plateau" sub, disable color's "random shade" sub
 menu.updateDisplay([
-  { id: "terrain", sub: [{ id: "plateau", display: "hidden" }] },
-  { id: "color", sub: [{ id: "ColorRandom", display: "disabled" }] },
+  {
+    id: "terrain",
+    display: "visible",
+    sub: [
+      { id: "raise_terrain", display: "visible" },
+      { id: "lower_terrain", display: "visible" },
+      { id: "flatten", display: "visible" },
+      { id: "smooth", display: "visible" },
+      { id: "plateau", display: "hidden" },
+    ],
+  },
+  {
+    id: "color",
+    sub: [
+      { id: "ColorRandom", display: "disabled" },
+    ],
+  },
+  { id: "fly", display: "visible" },
 ]);
 
 // ============================================================================
-// == Player mode, HUD
+// ============================================================================
+// == LOOP
 // ============================================================================
 
-/** Play: no editing menu and no tool (a tap inspects). Create: the menus, and their tool again. */
-function applyMode(mode: Mode) {
-  menu.setVisible(mode === "create");
-  dialogs.close();
-  closeInspect();
-  if (mode === "play") post(msgToWorker.setActiveTool({ toolId: "" }));
-  else menu.select(menu.getState().activeTab);
+let iFrame = 0;
+let _shouldRun = true;
+
+function frameTick() {
+  /*
+  if (gridMapDrawer) {
+    gridMapDrawer.updateGrid();
+  }
+  */
 }
 
-const playerMode = initPlayerMode(savedMode() ?? "create", applyMode);
-initHudBar(playerMode.button, () => openInventoryDialog(gameWorker), () => showStartPanel(playerMode.set));
-initTouchPad(pressMove);
-initRotateHint();
+// 🌟 Read Matrix & Update Grid Efficiently
+function updateFrame() {
+  iFrame = (iFrame + 1) % 1028;
+  if (iFrame % 4 == 0) {
+    frameTick();
+  }
+  requestAnimationFrame(updateFrame);
+  // setTimeout(updateFrame, 1)
+}
 
-pageEvents.onInspected = (found) =>
-  showInspected(found, {
-    buildSame: async (config) => {
-      const known = (await fetchBuildingConfigList()).find((c) => c.id === config);
-      selectBuilding(config, known?.name ?? config);
-      if (playerMode.get() === "play") playerMode.set("create");
-      menu.select("building", "place");
-    },
-    goTo: (x, y) => post(msgToWorker.setCenter({ x, y })),
-  });
+// ---------------------------------------------------------------------------
+
+function startLoop() {
+  console.log("GameWorker: # START #");
+  _shouldRun = true;
+  updateFrame();
+}
+
+function stopLoop() {
+  console.log("GameWorker: # STOP #");
+  _shouldRun = false;
+}
 
 // Attach Active Page listeners
 document.addEventListener("visibilitychange", () => {
-  handler.send({ action: document.visibilityState === "visible" ? "startRender" : "stopRender" });
+  if (document.visibilityState === "visible") {
+    handler.send({ action: "startRender" });
+    startLoop();
+  } else {
+    handler.send({ action: "stopRender" });
+    stopLoop();
+  }
 });
 
+// ============================================================================
+// ============================================================================
 // ============================================================================
 // == Start Drawing and Worker Loop
 // ============================================================================
 // ?map=<name>: play another map config of iso-config/generator-map (e.g. default-max); absent: default.
 const mapParam = new URLSearchParams(location.search).get("map");
-const map = mapParam && /^[A-Za-z0-9_-]{1,64}$/.test(mapParam) ? { map: mapParam } : {};
-const startTimer = setTimeout(() => showError("The game is taking too long to start. Is the server running?"), 60_000);
-await handler.sendMessageWithResponse({ action: "initWorker", ...map });
-clearTimeout(startTimer);
-// no answer to wait for: the worker reads the messages in order
-handler.send({ action: "initCanvasMap", mapConf: { mapGridSize: 30, mapGridTileScale: 1.5, mapGridMod: 1 } });
-// back where the player left (the worker starts at 0, 0)
-const left = load<{ x: number; y: number } | null>("player", null);
-if (left && Number.isFinite(left.x) && Number.isFinite(left.y)) post(msgToWorker.setCenter(left));
-handler.send({ action: "setBag", bag: load("bag", null) });
-handler.send({ action: "setClock", time: savedTime() });
+await handler.sendMessageWithResponse({ action: "initWorker", ...(mapParam && /^[A-Za-z0-9_-]{1,64}$/.test(mapParam) ? { map: mapParam } : {}) });
+await callback_initWorker("");
 handler.send({ action: "startRender" });
-if (playerMode.get() === "play") post(msgToWorker.setActiveTool({ toolId: "" }));
-initMinimap(gameWorker, handler);
-if (!savedMode()) showStartPanel(playerMode.set);
-document.body.dataset.ready = "1";
+
+startLoop();

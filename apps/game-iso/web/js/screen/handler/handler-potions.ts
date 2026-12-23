@@ -17,7 +17,7 @@ export const potionDBSynced: TScreenHandlerAction<EventPotionDBSynced> =
       screenState.inventory = data.potions;
       // Refresh the potion select dropdown UI
       const { refreshPotionSelect } = await import(
-        "@game-page/js/menu/sections/potionMenu.ts"
+        "@iso-web/js/menu/sections/potionMenu.ts"
       );
       await refreshPotionSelect();
     },
