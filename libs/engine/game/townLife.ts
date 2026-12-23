@@ -9,7 +9,9 @@ import type { Town } from "./worldTypes.ts";
 
 /** What the cart brings with the settlers. */
 export const CART: Stack[] = [{ id: "plank", n: 30 }, { id: "bread", n: 30 }];
-const SETTLERS = 6, FIRST_HOMES = 2;
+const FIRST_HOMES = 2;
+/** Inhabitants of the camp who leave with the cart, and how many must stay behind. */
+export const SETTLERS = 6, STAY = 4;
 /** People a home, planks for a new home, seconds between two newcomers, homes at most. */
 export const PER_HOME = 4, HOME_PLANKS = 10, NEWCOMER_SECONDS = 15, MOST_HOMES = 20;
 

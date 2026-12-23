@@ -1220,6 +1220,8 @@
     "already_found": "Tu l'as déjà trouvé.",
     "village_wait": "Le village prépare ses affaires : reviens dans {n} s.",
     "no_towns": "Il faut d'abord savoir fonder une seconde ville.",
+    "few_settlers": "Il faut {n} habitants au camp : 6 partent fonder la ville.",
+    "town_left": "{n} habitants quittent le camp pour fonder {name}.",
     "too_many_towns": "Tu as déjà {n} villes au loin.",
     "town_near": "Trop près d'une autre ville : au moins {n} cases.",
     "link_exists": "Ce transport existe déjà.",

@@ -52,7 +52,7 @@ the reward and lessons; `Non` costs nothing. List: `CITY_ORDERS` in `cityRules.t
 Second towns as true places, monuments, rocket asking for a capital.
 
 ## Second towns (`townLife.ts`, drawn by `apps/game-3d/web/townView.ts`)
-Founded from the map with the goods of level 1; the settlers come with a cart (30 planks, 30 bread).
+Founded from the map with the goods of level 1; 6 inhabitants leave the camp (4 at least stay) with a cart (30 planks, 30 bread).
 One newcomer each 15 s while there is bread; a new house (10 planks) when all are full.
 | Rank | People |
 |---|---|

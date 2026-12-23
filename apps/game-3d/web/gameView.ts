@@ -69,8 +69,10 @@ import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { OutingView } from "../../../libs/web/gameUi/outingView.ts";
 import { OutingScene } from "./outingScene.ts";
 import { Feast } from "./feast.ts";
+import { speciesOf } from "./folk.ts";
+import { citizenTrade } from "@iso-engine/game/trades.ts";
 import { TownView } from "./townView.ts";
-import { TOWN_RANKS } from "../../../libs/engine/game/townLife.ts";
+import { SETTLERS, TOWN_RANKS } from "../../../libs/engine/game/townLife.ts";
 import { QuarterSign } from "./quarterSign.ts";
 import { quarterAt, type QuarterId, QUARTERS, shoreTiles } from "../../../libs/engine/game/quarters.ts";
 import { rankBanner } from "../../../libs/web/gameUi/rankBanner.ts";
@@ -888,6 +890,11 @@ export class GameView {
         case "rankUp":
           this.cheerRank(e.rank);
           break;
+        case "townFounded": {
+          const town = this.session.state.towns?.find((t) => t.id === e.id);
+          if (town) hud.message(say(this.rules, "town_left", { n: SETTLERS, name: town.name }), "good");
+          break;
+        }
         case "townRank": {
           const town = this.session.state.towns?.find((t) => t.id === e.id);
           if (town) rankBanner(`${town.name} : ${TOWN_RANKS[e.rank][0]}`, e.rank === 2 ? "Sa spécialité commence" : "Elle grandit");
@@ -921,8 +928,9 @@ export class GameView {
     const state = this.session!.state, me = this.scene.player.pos;
     // around the fire of the village when it is near, else around the player
     const fire = state.placed.find((p) => p.built && (p.build === "campfire" || p.build === "hearth") && Math.hypot(p.x - me.x, p.y - me.z) < 14);
-    if (!this.feast) this.works.group.add((this.feast = new Feast((x, z) => this.world.groundAt(x, z)?.y ?? 0)).group);
-    this.feast.start(fire ? fire.x + 0.5 : me.x, fire ? fire.y + 0.5 : me.z);
+    if (!this.feast) this.works.group.add((this.feast = new Feast((x, z) => this.world.groundAt(x, z)?.y ?? 0, () => this.scene.player.drawnSize)).group);
+    const species = state.citizens.map((z) => speciesOf(citizenTrade(state, this.rules!, z), state.age, z.id));
+    this.feast.start(fire ? fire.x + 0.5 : me.x, fire ? fire.y + 0.5 : me.z, species);
     rankBanner(RANKS[rank].name, RANKS[rank].gives);
     sound.play("bell");
   }

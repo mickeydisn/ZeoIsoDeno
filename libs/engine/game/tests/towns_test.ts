@@ -4,7 +4,7 @@ import { placeOf } from "../parts.ts";
 import { amount } from "../stock.ts";
 import { linkRate } from "../towns.ts";
 import type { GameState, Placed } from "../types.ts";
-import { act, game, pass, rules, why } from "./worldFixture.ts";
+import { act, game, pass, rules, why, peopled } from "./worldFixture.ts";
 
 const depot = (store: { id: string; n: number }[]): Placed =>
   ({ id: 1, build: "woodpile", x: 2, y: 2, r: 0, cells: [{ x: 2, y: 2 }], progress: 1, built: true, store, input: [], worker: null, supply: null });
@@ -12,7 +12,7 @@ const depot = (store: { id: string; n: number }[]): Placed =>
 /** A camp with towns open, goods in a reserve and ropes in the bag. */
 function rich(): GameState {
   const s = game();
-  s.unlocks.push("villes");
+  peopled(s).unlocks.push("villes");
   s.placed = [depot([{ id: "wood", n: 40 }])];
   s.nextId = 2;
   s.inventory.slots = [{ id: "rope", n: 20 }, { id: "rope", n: 20 }];
@@ -59,4 +59,11 @@ Deno.test("links: salt comes home, wood goes and the town grows", () => {
   assertEquals(act(s, { type: "unlink", id: 1 }).state.links, []);
   // one big tick or many small ones give the same towns
   assertEquals(pass(linked.state, 30, 30).state.towns, pass(linked.state, 30, 0.25).state.towns);
+});
+
+Deno.test("second town: its settlers leave the camp, and a camp too small cannot send any", () => {
+  assertEquals(found(rich()).state.citizens.length, 4);
+  const few = rich();
+  few.citizens = few.citizens.slice(0, 9);
+  assertEquals(why(found(few).events), "few_settlers");
 });

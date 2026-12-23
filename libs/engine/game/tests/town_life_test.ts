@@ -4,12 +4,12 @@ import { parse, serialize } from "../save.ts";
 import { townLacks, townPeople, townRank } from "../townLife.ts";
 import { amount } from "../stock.ts";
 import type { GameState, Placed } from "../types.ts";
-import { act, game, pass, rules } from "./worldFixture.ts";
+import { act, game, pass, rules, peopled } from "./worldFixture.ts";
 
 const depot: Placed = { id: 1, build: "woodpile", x: 2, y: 2, r: 0, cells: [{ x: 2, y: 2 }], progress: 1, built: true, store: [{ id: "wood", n: 40 }], input: [], worker: null, supply: null };
 
 Deno.test("town life: founded with a cart, a village in 20 minutes, its speciality comes home by cart", () => {
-  const s: GameState = game();
+  const s: GameState = peopled(game());
   s.unlocks.push("villes");
   s.placed = [structuredClone(depot)];
   s.nextId = 2;
