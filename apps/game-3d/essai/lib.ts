@@ -31,8 +31,9 @@ export function checker(tag = "") {
       bad++;
     },
     failed: () => bad,
+    /** The verdict comes when the trial ends normally: a trial stopped by an error never says that all is well. */
     finish() {
-      console.log(bad ? `${prefix}${bad} RATE` : `${prefix}TOUT EST BON`);
+      addEventListener("unload", () => console.log(bad ? `${prefix}${bad} RATE` : `${prefix}TOUT EST BON`));
       if (bad) Deno.exitCode = 1;
     },
   };
