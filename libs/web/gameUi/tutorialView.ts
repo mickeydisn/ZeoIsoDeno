@@ -30,6 +30,8 @@ export interface TodoHandlers {
 /** Where the page remembers that the tutorial was left or finished. */
 export const TUTORIAL_KEY = "zeoiso-tuto";
 const BRIDGE_KEY = "zeoiso-bridge";
+/** The steps passed by the player, with the seed of their game. */
+const SKIP_KEY = "zeoiso-tuto-skip";
 const EDGE = 70;
 
 export class TutorialView {
@@ -38,6 +40,8 @@ export class TutorialView {
   /** The light round the squares: a rule of style, so that it stays when a window draws its squares again. */
   private light = h("style", {});
   private key = "";
+  /** Of the game shown. */
+  private seed?: number;
   private walked = 0;
   private last: { x: number; y: number } | null = null;
   private now: Todo | null = null;
@@ -49,6 +53,7 @@ export class TutorialView {
     this.root.addEventListener("click", (e) => {
       const t = e.target as HTMLElement;
       if (t.closest("[data-leave]")) return this.leave();
+      if (t.closest("[data-skip]")) return this.skip();
       if (t.closest("[data-yes]")) return this.visitor && this.on_.visit(this.visitor.n);
       if (t.closest("[data-more]")) {
         const id = (this.now as { guide?: Guide } | null)?.guide?.id ?? "";
@@ -75,6 +80,19 @@ export class TutorialView {
   /** From the pause menu: shows it again, from where the game is. */
   restart(): void {
     this.store.removeItem(TUTORIAL_KEY);
+    this.store.removeItem(SKIP_KEY);
+    this.key = "";
+  }
+
+  private skipped(seed: number): string[] {
+    const [of, ids = ""] = (this.store.getItem(SKIP_KEY) ?? "").split(":");
+    return of === String(seed) ? ids.split(",") : [];
+  }
+
+  private skip(): void {
+    const id = (this.now as { guide?: Guide } | null)?.guide?.id;
+    if (!id || this.seed === undefined) return;
+    this.store.setItem(SKIP_KEY, `${this.seed}:${[...this.skipped(this.seed), id].join(",")}`);
     this.key = "";
   }
 
@@ -96,7 +114,7 @@ export class TutorialView {
       if (this.last) this.walked += Math.min(1, Math.hypot(s.player.x - this.last.x, s.player.y - this.last.y));
       this.last = { ...s.player };
     }
-    const t = todoOf(s, this.rules, this.say, this.walked, tool, this.on, this.store.getItem(BRIDGE_KEY) === String(s.seed));
+    const t = todoOf(s, this.rules, this.say, this.walked, tool, this.on, this.store.getItem(BRIDGE_KEY) === String(s.seed), this.skipped(this.seed = s.seed));
     // past the last step: the tutorial is over, the line stays
     if (this.on && !t.guide) this.store.setItem(TUTORIAL_KEY, "1");
     this.now = t;
@@ -154,6 +172,7 @@ export class TutorialView {
       ...(g?.done !== undefined ? [h("div", { class: "progress" }, h("i", { style: { width: `${g.done}%` } }))] : []),
       ...(g && g.needs.length > 1 ? [h("div", { class: "needs" }, ...g!.needs.map((n) => h("span", { class: n.have >= n.n ? "ok" : "no" }, this.picture(n.id), `${Math.min(n.have, n.n)} / ${n.n}`)))] : []),
       ...(keys.length || g ? [h("div", { class: "foot" }, h("span", {}, ...keys.flatMap((k) => this.keyOf(k)).map((k) => h("kbd", {}, k))), g ? h("button", { type: "button", dataset: { more: "1" } }, "?") : null, g ? h("button", { type: "button", dataset: { leave: "1" } }, this.say("tuto_leave")) : null)] : []),
+      ...(g?.skippable ? [h("button", { type: "button", class: "skip", dataset: { skip: "1" } }, "Passer cette étape")] : []),
       ...(this.visitor ? [this.visitRow(this.visitor)] : []),
     );
     this.light.textContent = t.marks.length ? `${t.marks.map((m) => /^\[data-(start|id)=/.test(m) ? m : `.jeu-bag ${m}`).join(", ")} { outline: 3px solid #ffd36b; outline-offset: -1px; z-index: 2; animation: tuto-mark .9s ease-in-out infinite alternate; }` : "";

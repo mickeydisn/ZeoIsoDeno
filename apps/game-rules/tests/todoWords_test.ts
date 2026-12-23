@@ -21,3 +21,13 @@ Deno.test("to do: the river brings the bridge before the school", () => {
   assertEquals(t.research, "pont");
   assert(t.line.startsWith("Pour passer l'eau."), t.line);
 });
+
+Deno.test("tutorial: a step the land cannot give can be passed, the next ones follow", () => {
+  const s = start();
+  s.done = ["m_wood", "m_stone", "m_slab", "m_rope", "m_axe", "m_pick", "m_knife", "m_fire", "m_hut", "m_pile"];
+  const post = guide(s, rules!, 99, null)!;
+  assertEquals([post.id, post.skippable], ["post", true]);
+  // without a post, the paths and its crew are passed with it
+  assertEquals(guide(s, rules!, 99, null, false, ["post"])?.id, "stonepost");
+  assertEquals(guide(s, rules!, 99, null, false, ["post", "stonepost"])?.id, "vials");
+});

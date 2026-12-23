@@ -3,7 +3,8 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
-import { harvestRuleFor } from "@iso-engine/game/rules.ts";
+import { harvestRuleFor, postRule } from "@iso-engine/game/rules.ts";
+import { supplyAround } from "@iso-engine/game/supply.ts";
 import type { GameState, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { Scene3D } from "@iso-game/3d/scene.ts";
 import type { Guide } from "../../../libs/web/gameUi/tutorial.ts";
@@ -36,18 +37,17 @@ export class GuideSpot {
       at = c ? { x: c.x + 0.5, y: c.y + 0.5 } : null;
     } else if (g.item) {
       const now = performance.now();
-      const wanted = `${g.item}|${g.group ?? 1}`;
+      const wanted = `${g.item}|${g.post ?? ""}`;
       if (!this.source || this.source.item !== wanted || now - this.source.at > 1000) {
-        // a grove first; with none around, the nearest one all the same
-        this.source = { item: wanted, at: now, tile: this.nearestSource(g.item, s, rules, view, g.group) ?? this.farGrove(g.item, s, rules, view, g.group) ?? this.nearestSource(g.item, s, rules, view) };
+        this.source = { item: wanted, at: now, tile: g.post ? this.postSpot(g.post, s, rules, view) : this.nearestSource(g.item, s, rules, view) };
       }
       const t = this.source.tile, plant = t && this.world.plantAt(t.x, t.y);
       if (plant) {
         const p = this.aiming.placeOf(plant);
         at = { x: p.x, y: p.z };
         up = Math.min(2.4, plant.height + 0.4);
-      // none close by: the arrow still shows the way, from the map itself
-      } else at = this.spotOf(g.item, s, rules, view);
+      // a place for a post is a tile; with no source close by, the arrow still shows the way, from the map itself
+      } else at = g.post ? t && { x: t.x + 0.5, y: t.y + 0.5 } : this.spotOf(g.item, s, rules, view);
     }
     return at ? this.screen(at, up) : null;
   }
@@ -75,29 +75,24 @@ export class GuideSpot {
     return { x: p.x, y: p.z };
   }
 
-  /** A grove farther than the chunks looked at (the map itself), when none is close. */
-  private farGrove(item: string, s: GameState, rules: Rules, view?: WorldView, group = 1): Point | null {
-    const me = s.player;
-    if (!me || group < 2) return null;
-    const all = (view?.near?.(me.x, me.y, 200) ?? []).filter((p) => harvestRuleFor(rules, p.sheet, p.label)?.gives?.id === item && !(tileKey(p.x, p.y) in s.harvested));
-    all.sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y));
-    return all.find((a) => all.filter((b) => Math.abs(a.x - b.x) <= 4 && Math.abs(a.y - b.y) <= 4).length >= group) ?? null;
-  }
-
-  /** How many plants giving `item` stand within 4 tiles of (x, y). */
-  private around(item: string, x: number, y: number, rules: Rules): number {
-    let n = 0;
-    for (let dx = -4; dx <= 4; dx++) {
-      for (let dy = -4; dy <= 4; dy++) {
-        const p = this.world.plantAt(x + dx, y + dy);
-        if (p && harvestRuleFor(rules, p.sheet, p.label)?.gives?.id === item) n++;
+  /** The nearest free tile where the post `id` would find enough around it (counted as the rules count), or null. */
+  postSpot(id: string, s: GameState, rules: Rules, view?: WorldView): Point | null {
+    const me = s.player, ex = rules.builds.find((b) => b.id === id)?.extractor;
+    if (!me || !ex || !view?.near) return null;
+    const far = (p: Point) => Math.hypot(p.x - me.x, p.y - me.y);
+    const sources = view.near(me.x, me.y, 80).filter((p) => postRule(rules, ex, p.sheet, p.label) !== undefined && !(tileKey(p.x, p.y) in s.harvested));
+    for (const t of sources.sort((a, b) => far(a) - far(b))) {
+      for (const [dx, dy] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [-2, -2]]) {
+        const x = t.x + dx, y = t.y + dy;
+        if (this.world.plantAt(x, y, true) || hidden(s, x, y) || view.water?.([{ x, y }]).length) continue;
+        if (supplyAround(s, rules, view, ex, { x: x + 0.5, y: y + 0.5 })! >= ex.need) return { x, y };
       }
     }
-    return n;
+    return null;
   }
 
   /** The tile of the nearest plant or rock that gives `item`, within 40 tiles of the player. */
-  private nearestSource(item: string, s: GameState, rules: Rules, view?: WorldView, group = 1): Point | null {
+  private nearestSource(item: string, s: GameState, rules: Rules, view?: WorldView): Point | null {
     const me = s.player;
     if (!me) return null;
     const cx = Math.floor(me.x), cy = Math.floor(me.y);
@@ -113,7 +108,6 @@ export class GuideSpot {
           if (hidden(s, x, y)) continue;
           // never send the player into the river: what is across water is passed over
           if (view?.water?.(lineTo(me, { x, y })).length) continue;
-          if (group > 1 && this.around(item, x, y, rules) < group) continue;
           best = { x, y };
           bestD = d;
         }

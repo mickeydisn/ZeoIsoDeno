@@ -32,8 +32,10 @@ export interface Guide {
   /** Point at the nearest source of this item, or at this building. */
   item?: string;
   place?: number;
-  /** The arrow wants a spot with that many sources of `item` together (a post needs a grove, not one tree). */
-  group?: number;
+  /** The post in hand: the arrow shows a place where the rules would find enough around it. */
+  post?: string;
+  /** This step needs what the land may not have (trees, rocks): the card offers to pass it. */
+  skippable?: boolean;
   /** The squares of the windows to light up. */
   marks: string[];
 }
@@ -78,12 +80,18 @@ export const STEPS: readonly Step[] = [
   { id: "bridge", quest: "m_bridge", unlock: "pont" },
 ];
 
+/** The steps that depend on what grows around: the player may pass them. */
+export const SKIPPABLE: readonly string[] = ["post", "path", "crew", "stonepost"];
+
 /** How far the player walks before the first step is done, in tiles. */
 export const WALK = 6;
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** Whether a step is behind the player: read from the state itself, so a game that went another way goes on. */
-function passed(st: Step, s: GameState, rules: Rules, walked: number): boolean {
+function passed(st: Step, s: GameState, rules: Rules, walked: number, skipped: readonly string[]): boolean {
+  if (skipped.includes(st.id)) return true;
+  // without the wood post there is nothing to join nor to staff
+  if ((st.id === "path" || st.id === "crew") && skipped.includes("post") && !s.placed.some((p) => p.build === "gatherer" && p.built)) return true;
   if (st.id === "capsule") return !s.placed.some((p) => p.build === rules.start?.wreck?.build && !p.built);
   if (st.id === "walk") return walked >= WALK || s.done.length > 0;
   if (st.id === "crew") return s.placed.some((p) => (p.conf?.crew ?? 0) > 1) || s.unlocks.length > 0;
@@ -101,13 +109,14 @@ function passed(st: Step, s: GameState, rules: Rules, walked: number): boolean {
 }
 
 /** The step to show now; null: the tutorial is over. `walked`: tiles walked since the start; `tool`: what is in hand. */
-export function guide(s: GameState, rules: Rules, walked: number, tool: string | null, bridge = false): Guide | null {
+export function guide(s: GameState, rules: Rules, walked: number, tool: string | null, bridge = false, skipped: readonly string[] = []): Guide | null {
   // a player stopped by the river hears of the bridge before the school
   const steps = bridge ? [...STEPS.filter((x) => x.id !== "school" && x.id !== "bridge"), ...STEPS.filter((x) => x.id === "bridge"), ...STEPS.filter((x) => x.id === "school")] : STEPS;
-  const i = steps.findIndex((st) => !passed(st, s, rules, walked));
+  const i = steps.findIndex((st) => !passed(st, s, rules, walked, skipped));
   if (i < 0) return null;
   const st = steps[i];
   const g: Guide = { id: st.id, at: i + 1, of: STEPS.length, title: `tuto_${st.id}`, text: `tuto_${st.id}_do`, keys: [], needs: [], marks: [] };
+  if (SKIPPABLE.includes(st.id)) g.skippable = true;
   const lacks = (list: readonly Stack[]) => {
     g.needs = list.map((c) => ({ id: c.id, n: c.n, have: count(s.inventory, c.id) }));
     return g.needs.find((c) => c.have < c.n);
@@ -146,7 +155,7 @@ export function guide(s: GameState, rules: Rules, walked: number, tool: string |
     if (missing) return gather(missing.id, missing.n);
     if (tool === st.build) {
       const ex = buildOf(rules, st.build)?.extractor;
-      return { ...g, text: `tuto_${st.id}_where`, keys: ["click", "tourner"], item: ex?.item, group: ex?.need };
+      return { ...g, text: `tuto_${st.id}_where`, keys: ["click", "tourner"], item: ex?.item, post: ex ? st.build : undefined };
     }
     return { ...g, keys: ["construire"], marks: [`[data-build=${st.build}]`] };
   }

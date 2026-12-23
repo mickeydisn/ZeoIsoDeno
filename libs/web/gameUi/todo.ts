@@ -153,9 +153,9 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
 }
 
 /** The line to show now. `walked` and `tool`: as for the tutorial; `tutorial`: its cards are still on. */
-export function todoOf(s: GameState, rules: Rules, say: (code: string, vars?: Record<string, string | number>) => string, walked = 0, tool: string | null = null, tutorial = false, bridge = false): Todo & { guide?: Guide } {
+export function todoOf(s: GameState, rules: Rules, say: (code: string, vars?: Record<string, string | number>) => string, walked = 0, tool: string | null = null, tutorial = false, bridge = false, skipped: readonly string[] = []): Todo & { guide?: Guide } {
   // a later age is past the first steps, even when one of them was never done
-  const g = tutorial && s.age === 1 ? guide(s, rules, walked, tool, bridge) : null;
+  const g = tutorial && s.age === 1 ? guide(s, rules, walked, tool, bridge, skipped) : null;
   if (g) {
     const lacking = g.needs.find((n) => n.have < n.n);
     const item = lacking?.id ?? g.item;
