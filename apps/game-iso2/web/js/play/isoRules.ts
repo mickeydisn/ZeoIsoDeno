@@ -10,6 +10,9 @@ export const HIGH_BRIDGE = { needs: "pont_pierre", cost: [{ id: "stone", n: 2 }]
 /** A canal: the stone of its banks, more for each level dug below the first; 2 or 3 tiles wide from the age of the big boats. */
 export const CANAL = { age: 3, wideAge: 6, cost: [{ id: "stone", n: 2 }], deep: [{ id: "stone", n: 1 }] };
 
+/** The great viaduct: its deck is a rail bridge, 6 levels over its plot. */
+export const VIADUCT = { build: "viaduct", deck: 6 };
+
 /** The quests of the water, each after one of the game (absent from other rules: nothing is added). */
 const QUESTS: [string, Omit<ObjectiveDef, "next">][] = [
   ["m_bread", { id: "m_canal", line: "minute", text: "Fais venir l'eau chez toi : creuse un canal de 3 cases depuis la rivière.", when: { type: "canal", n: 3 } }],
@@ -21,4 +24,4 @@ function insert(objectives: ObjectiveDef[], [after, quest]: (typeof QUESTS)[numb
   return objectives.flatMap((o) => o.id !== after ? [o] : [{ ...o, next: quest.id }, { ...quest, ...(o.next ? { next: o.next } : {}) }]);
 }
 
-export const isoRules = (rules: Rules): Rules => ({ ...rules, objectives: QUESTS.reduce(insert, rules.objectives), settings: { ...rules.settings, carTiles: CAR_TILES, highBridge: HIGH_BRIDGE, canal: CANAL } });
+export const isoRules = (rules: Rules): Rules => ({ ...rules, objectives: QUESTS.reduce(insert, rules.objectives), settings: { ...rules.settings, carTiles: CAR_TILES, highBridge: HIGH_BRIDGE, canal: CANAL, viaduct: VIADUCT } });

@@ -57,6 +57,7 @@ import { paths } from "./paths.ts";
 import { embark, land } from "./sailing.ts";
 import { railAction } from "./trainActions.ts";
 import { stepTrains } from "./trains.ts";
+import { closeViaduct, stepViaducts } from "./viaduct.ts";
 import { learn, research, restudy, stepResearch, stopResearch, study, unstudy } from "./research.ts";
 import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts";
 
@@ -835,6 +836,7 @@ function dismantle(c: Ctx, id: number, earth?: [number, number, number | null][]
     return { id: st.id, n: st.n - owed };
   });
   for (const st of [...back, ...p.store, ...p.input]) if (st.n > 0) give(c, st.id, st.n);
+  closeViaduct(s, p);
   s.placed = s.placed.filter((q) => q !== p); // its worker sees that the post is gone and walks home
   // the ground stays flat, unless the placing is being undone
   if (earth?.every(([x, y]) => finite(x, y))) giveBack(s, earth);
@@ -940,6 +942,7 @@ function tick(c: Ctx, dt: number) {
     stepCitizens(c, step);
     stepRobots(c, step);
     stepBelts(c, step);
+    stepViaducts(c);
     stepArms(c, step);
     stepTrains(c, step);
     stepOrder(c, step);

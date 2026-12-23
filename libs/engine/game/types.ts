@@ -425,6 +425,8 @@ export interface Settings extends WorldSettings, LifeSettings {
   bridgeMax: number;
   /** High bridges and canals, in a game that has them (off when absent): the research or age asked, the price of a tile. */
   highBridge?: { needs?: string; cost: Stack[] };
+  /** The building whose middle row is a rail bridge, this many levels over its plot (viaduct.ts). */
+  viaduct?: { build: string; deck: number };
   canal?: {
     age: number;
     /** From this age a canal may be 2 or 3 tiles wide. */
