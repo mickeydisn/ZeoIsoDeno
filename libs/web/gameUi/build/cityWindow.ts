@@ -15,7 +15,7 @@ const KINDS: [Kind, string][] = [["villager", "Villageois"], ["craftsman", "Arti
 export const cityWindow: WindowDef = {
   id: "city",
   label: "Ville",
-  icon: "⌂",
+  icon: "♜",
   visible: ({ state }) => state.citizens.length > 0 || state.placed.length > 0,
   stamp: ({ state, rules }) => [state.city?.rank, state.city?.order, state.city?.content, peopleByKind(state), RANKS[(state.city?.rank ?? 0) + 1]?.asks.map((a) => askState(state, rules, a).have)],
   body(host, again) {
@@ -42,7 +42,7 @@ export const cityWindow: WindowDef = {
     if (o) {
       const have = count(state.inventory, o.want.id);
       out.push(row(h("b", {}, `La ville demande, ${o.text} :`)));
-      out.push(row(icon(o.want.id), h("span", { class: "grow" }, ` ${o.want.n} ${nameOf(rules, o.want.id).toLowerCase()} (sac : ${have})`),
+      out.push(row(icon(o.want.id), h("span", { class: "grow" }, ` ${nameOf(rules, o.want.id)} × ${o.want.n} (sac : ${have})`),
         button("Donner", () => host.act({ type: "city", give: true }), have < o.want.n), button("Non", () => host.act({ type: "city", give: false }))));
       out.push(row(h("span", { class: "dk-muted" }, "Cadeau : "), icon(o.give.id), h("span", { class: "dk-muted" }, ` ${o.give.n} et du savoir`)));
     }
