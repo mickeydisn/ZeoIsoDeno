@@ -40,8 +40,6 @@ export const REQUIRED_TEXTS: readonly string[] = [
   "far_table",
   "have_tool",
   "age_low",
-  "level_age",
-  "level_no",
   "ground_taken",
   "too_many",
   "few_trees",
