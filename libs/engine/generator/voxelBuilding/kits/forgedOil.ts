@@ -9,7 +9,7 @@ import { BEAM, CRANK, GLOW, PUMP, ROCK, TURN } from "./forgedMoving.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
 
 /** An iron barrel with its two hoops. */
-const drum = (x: number, y: number, role: string): Primitive[] => [cyl(role, 0.13, 0.3, x, y, 0.13, 10), ...[0.19, 0.34].map((z) => cyl("wIronHi", 0.138, 0.03, x, y, z, 10)), cyl("wPit", 0.04, 0.012, x, y, 0.43, 6)];
+const drum = (x: number, y: number, role: string): Primitive[] => [cyl(role, 0.13, 0.3, x, y, 0.13, 8), ...[0.19, 0.34].map((z) => cyl("wIronHi", 0.138, 0.03, x, y, z, 8)), cyl("wPit", 0.04, 0.012, x, y, 0.43, 6)];
 
 /** The drums filled, waiting on the bay. */
 const drums = (fill: number): Primitive[] => Array.from({ length: Math.max(2, Math.ceil(fill * 5)) }, (_, i) => drum(-0.62 + i * 0.31, 1.02, i % 2 ? "wRed" : "wIron")).flat();
@@ -46,13 +46,13 @@ export function oilWell(_rng: Rng, fill: number): Primitive[] {
 
 /** A distillation column: a riveted shaft bound by rings, two iron galleries, a domed head. */
 function column(x: number, y: number, r: number, h: number, body: string): Primitive[] {
-  const out: Primitive[] = [...block("wStoneB", r * 2.5, r * 2.5, 0.14, x, y, 0.08, "wStoneHi"), cyl(body, r, h, x, y, 0.2, 12), { shape: "lathe", sides: 12, role: "wIron", pos: [x, y, 0.2 + h], profile: [[r, 0], [r * 0.5, r * 0.55], [r * 0.14, r * 0.7], [r * 0.14, r * 1.3], [0, r * 1.3]] }];
-  for (const k of [0.2, 0.48, 0.8]) out.push(cyl("wIron", r * 1.08, 0.07, x, y, 0.2 + h * k, 12));
-  for (const k of [0.55, 0.9]) {
+  const out: Primitive[] = [...block("wStoneB", r * 2.5, r * 2.5, 0.14, x, y, 0.08, "wStoneHi"), cyl(body, r, h, x, y, 0.2, 10), { shape: "lathe", sides: 8, role: "wIron", pos: [x, y, 0.2 + h], profile: [[r, 0], [r * 0.5, r * 0.55], [r * 0.14, r * 0.7], [r * 0.14, r * 1.3], [0, r * 1.3]] }];
+  for (const k of [0.2, 0.48, 0.8]) out.push(cyl("wIron", r * 1.08, 0.07, x, y, 0.2 + h * k, 10));
+  for (const k of h > 2 ? [0.55, 0.9] : [0.9]) {
     const z = 0.2 + h * k;
-    out.push(cyl("wRustB", r * 1.45, 0.04, x, y, z, 10));
-    for (let i = 0; i < 10; i++) out.push(rod([x + Math.cos(i * 0.628) * r * 1.43, y + Math.sin(i * 0.628) * r * 1.43, z + 0.2], [x + Math.cos((i + 1) * 0.628) * r * 1.43, y + Math.sin((i + 1) * 0.628) * r * 1.43, z + 0.2], 0.014, 0.014, "wOchre", 4));
-    for (let i = 1; i < 6; i++) out.push(rod([x + Math.cos(i * 0.52) * r * 1.52, y + Math.sin(i * 0.52) * r * 1.52, z], [x + Math.cos(i * 0.52) * r * 1.52, y + Math.sin(i * 0.52) * r * 1.52, z + 0.2], 0.012, 0.012, "wIron", 4));
+    out.push(cyl("wRustB", r * 1.45, 0.04, x, y, z, 8));
+    for (let i = 0; i < 8; i++) out.push(rod([x + Math.cos(i * 0.785) * r * 1.43, y + Math.sin(i * 0.785) * r * 1.43, z + 0.2], [x + Math.cos((i + 1) * 0.785) * r * 1.43, y + Math.sin((i + 1) * 0.785) * r * 1.43, z + 0.2], 0.014, 0.014, "wOchre", 4));
+    for (const a of [0.5, 1.57, 2.64]) out.push(rod([x + Math.cos(a) * r * 1.4, y + Math.sin(a) * r * 1.4, z], [x + Math.cos(a) * r * 1.4, y + Math.sin(a) * r * 1.4, z + 0.2], 0.012, 0.012, "wIron", 4));
   }
   out.push(...streaks(x - r * 0.6, x + r * 0.6, y + r, 0.2 + h * 0.48, 3, 0.3, Math.round(h * 9)));
   return out;
