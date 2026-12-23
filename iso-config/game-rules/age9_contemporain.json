@@ -529,13 +529,27 @@
       "line": "minute",
       "text": "Tout est presque prêt. Recherche le pas de tir.",
       "when": { "type": "unlocked", "unlock": "pas_de_tir" },
-      "next": "m_pad"
+      "next": "m_pad_tower"
     },
     {
       "id": "m_pad",
       "line": "minute",
       "text": "Bâtis le pas de tir et remplis la fusée.",
       "when": { "type": "built", "build": "launchpad", "n": 1 }
+    },
+    {
+      "id": "m_pad_tower",
+      "line": "minute",
+      "text": "Pas de tir : monte la tour.",
+      "when": { "type": "stage", "build": "launchpad", "n": 2 },
+      "next": "m_pad_arm"
+    },
+    {
+      "id": "m_pad_arm",
+      "line": "minute",
+      "text": "Pas de tir : fixe le bras.",
+      "when": { "type": "stage", "build": "launchpad", "n": 4 },
+      "next": "m_pad"
     },
     {
       "id": "l_chip",
