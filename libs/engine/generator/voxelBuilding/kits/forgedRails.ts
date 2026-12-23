@@ -76,7 +76,11 @@ export function locoWorks(_rng: Rng, fill: number): Primitive[] {
   for (const d of [-0.42, -0.08, 0.26]) for (const s of [-1, 1]) deck.push(...wheel(x + d, y + s * 0.24, 0.33, 0.13, "wIron", "wRed", { spokes: 4 }));
   out.push(...tagged(TURN, deck));
   out.push(...bay(0, 1.22, 1.6));
-  for (let i = 0; i < count(fill, 4); i++) out.push(...wheel(-0.55 + i * 0.37, 1.22, 0.3, 0.15, "wIronHi", "wRed", { spokes: 5 }));
+  // finished wheels on the bay: plain discs, light to draw
+  for (let i = 0; i < count(fill, 4); i++) {
+    const wx = -0.55 + i * 0.37;
+    out.push(rod([wx, 1.19, 0.3], [wx, 1.25, 0.3], 0.16, 0.16, "wIronHi", 14), rod([wx, 1.18, 0.3], [wx, 1.27, 0.3], 0.11, 0.11, "wRed", 10), rod([wx, 1.17, 0.3], [wx, 1.29, 0.3], 0.04, 0.04, "wIronHi", 6));
+  }
   return [...out, ...lamps()];
 }
 
