@@ -1,10 +1,10 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { People } from "../3d/character/people/load.ts";
-import { buildPerson } from "../3d/character/people/merge.ts";
+import { People } from "../character/people/load.ts";
+import { buildPerson } from "../character/people/merge.ts";
 
-const DIR = new URL("../../iso-config/3d-people/", import.meta.url);
+const DIR = new URL("../../../iso-config/3d-people/", import.meta.url);
 const json = async (name: string) => JSON.parse(await Deno.readTextFile(new URL(name, DIR)));
 
 Deno.test("the survivor's suit: built at every detail, every vertex follows the skeleton and stays on the body", async () => {
