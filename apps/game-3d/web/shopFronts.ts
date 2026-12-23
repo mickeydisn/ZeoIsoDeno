@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import type { GameState, Placed } from "@iso-engine/game/types.ts";
-import { Crowd } from "./folk.ts";
+import { Crowd } from "./crowd.ts";
 
 const BLOCKS = new Set(["townblock", "cornerblock", "tower"]);
 

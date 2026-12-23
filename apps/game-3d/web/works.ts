@@ -10,10 +10,7 @@
 import * as THREE from "three";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import type { BuildDef, Citizen, GameState, Point, Rules } from "@iso-engine/game/types.ts";
-import { blend } from "../../../libs/3d/character/pose.ts";
-import type { Pose } from "../../../libs/3d/character/types.ts";
 import { type Fire, Fires } from "../../../libs/3d/look/fire.ts";
-import { type Character, disposeCharacter, makeCharacter } from "@iso-game/3d/actors.ts";
 import type { BuildingMesh } from "@iso-game/3d/buildings.ts";
 import { type ChunkWorld, still } from "@iso-game/3d/chunks.ts";
 import { isOre } from "@iso-game/3d/flora.ts";
@@ -39,7 +36,12 @@ import { atWork, MovingParts } from "./movingParts.ts";
 import { daylight } from "../../../libs/3d/look/daylight.ts";
 import { clockOf, lightHour } from "@iso-engine/game/clock.ts";
 import { reducedMotion } from "../../../libs/web/gameUi/launch/endScreen.ts";
-import { Crowd, speciesOf } from "./folk.ts";
+import { clipOf, lookOfCitizen } from "./folk.ts";
+import { Herd } from "../../../libs/3d/character/people/herd.ts";
+import { HEIGHT } from "../../../libs/3d/character/people/character.ts";
+import { kit } from "../../../libs/3d/character/people/kit.ts";
+import { PEOPLE_WEATHER } from "../../../libs/3d/character/people/matter.ts";
+import { WEATHER } from "../../../iso-game/3d/weather.ts";
 import { citizenTrade, type Trade } from "@iso-engine/game/trades.ts";
 
 /** Steepest ground under a building, from its lowest to its highest corner (3D units). */
@@ -73,24 +75,19 @@ interface Shown {
 
 /** Time of a frame given to making new building drawings (ms). */
 const SYNC_BUDGET = 8;
-/** Simple figures at most, detailed models made at most in one frame. */
-const CROWD_MAX = 2048, MADE_PER_FRAME = 2;
+const UP = new THREE.Vector3(0, 1, 0);
 
 interface Walker {
   /** Where the citizen is drawn and where it looks. */
   pos: THREE.Vector3;
   turn: number;
-  /** Its detailed model: only while it is one of the nearest in the view. */
-  char: Character | null;
-  frames: Pose[];
-  anim: string;
+  /** Drawn in this frame. */
+  seen: boolean;
   clock: number;
-  load: THREE.Mesh | null;
   /** Tiles walked in this frame. */
   moved: number;
   /** Looked at again now and then (finding the work place takes a search). */
   trade: Trade;
-  species?: string;
 }
 
 /** A patch of tiles on the ground, seen through what stands on it. */
@@ -108,7 +105,10 @@ export class Works {
   private ball = new THREE.Sphere(new THREE.Vector3(), 0.8);
   private stand = new THREE.Matrix4();
   private tint = new THREE.Color();
-  private crowd = new Crowd(CROWD_MAX);
+  private herd = new Herd();
+  private turned = new THREE.Quaternion();
+  private big = new THREE.Vector3();
+  private age = 1;
   readonly group = new THREE.Group();
   private shown = new Map<number, Shown>();
   private walkers = new Map<number, Walker>();
@@ -160,7 +160,7 @@ export class Works {
     this.goodCells.renderOrder = 16;
     this.goodCells.frustumCulled = false;
     this.goodCells.visible = false;
-    this.group.add(...this.crowd.meshes, this.fires.group, this.ghostCells, this.goodCells, this.linkBox, this.zoneArea, this.zoneMarks, this.zoneEdge, this.moving.group, this.town.group);
+    this.group.add(this.herd.group, this.fires.group, this.ghostCells, this.goodCells, this.linkBox, this.zoneArea, this.zoneMarks, this.zoneEdge, this.moving.group, this.town.group);
   }
 
   /** Lowest, highest and mean ground of a set of tiles, and whether water or a building of the world is there. Null: not loaded. */
@@ -469,6 +469,7 @@ export class Works {
       x1: Math.max(...p.cells.map((c) => c.x)) + 0.7, z1: Math.max(...p.cells.map((c) => c.y)) + 0.7,
     }));
     this.clock += dt;
+    this.age = s.age;
     this.ticks++;
     if (this.pending) this.syncBuildings(s, rules);
     this.move(s, rules);
@@ -481,44 +482,17 @@ export class Works {
       const w = this.glide(z, dt, speed);
       if ((this.ticks + z.id) % 90 === 0) w.trade = citizenTrade(s, rules, z);
       // what is out of the view, or gone into its hut, is neither animated nor drawn
+      w.seen = false;
       const out = !this.seenAt(w.pos) || this.huts.some((h) => w.pos.x > h.x0 && w.pos.x < h.x1 && w.pos.z > h.z0 && w.pos.z < h.z1);
-      if (out) {
-        if (w.char) w.char.root.visible = false;
-        continue;
-      }
-      const d = w.pos.distanceToSquared(this.scene.player.pos);
-      shown.push({ z, w, far: w.char ? d * 0.7 : d }); // one that has its model keeps it a little longer
+      if (out) continue;
+      shown.push({ z, w, far: w.pos.distanceToSquared(this.scene.player.pos) });
     }
     shown.sort((a, b) => a.far - b.far);
-    let made = 0, simple = 0, models = 0;
-    shown.forEach(({ z, w }, i) => {
-      // a few new models a frame at most: making one takes time
-      if (i < this.scene.citizenDetail && (w.char || made++ < MADE_PER_FRAME)) {
-        const species = speciesOf(w.trade, s.age, z.id);
-        if (w.char && w.species !== species) {
-          this.group.remove(w.char.root);
-          disposeCharacter(w.char.root);
-          w.char = null;
-        }
-        w.species = species;
-        return this.walk(z, w, dt, speed);
-      }
-      if (w.char) w.char.root.visible = false;
-      this.crowd.put(simple++, w.pos, w.turn, this.scene.player.drawnSize, w.trade, z.id, w.moved > 0);
-    });
-    this.crowd.done(simple, this.clock);
-    for (const w of this.walkers.values()) if (w.char) models++;
-    for (const [id, w] of [...this.walkers]) {
-      const gone = !seen.has(id);
-      // the models nobody sees are given back past a small reserve
-      if (w.char && (gone || (!w.char.root.visible && models > this.scene.citizenDetail + MADE_PER_FRAME * 8))) {
-        this.group.remove(w.char.root);
-        disposeCharacter(w.char.root);
-        w.char = null;
-        models--;
-      }
-      if (gone) this.walkers.delete(id);
-    }
+    const size = this.scene.player.drawnSize;
+    shown.forEach(({ z, w }, i) => this.draw(z, w, i < this.scene.citizenDetail ? 1 : 2, size, dt, speed));
+    PEOPLE_WEATHER.uWet.value = WEATHER.uWet.value;
+    this.herd.done();
+    for (const id of this.walkers.keys()) if (!seen.has(id)) this.walkers.delete(id);
   }
 
   private seenAt(at: THREE.Vector3): boolean {
@@ -532,7 +506,7 @@ export class Works {
     let w = this.walkers.get(z.id);
     if (!w) {
       const pos = new THREE.Vector3(x, this.world.groundAt(x, zz)?.y ?? 0, zz);
-      this.walkers.set(z.id, w = { pos, turn: 0, char: null, load: null, frames: [], anim: "", clock: z.id, moved: 0, trade: "none" });
+      this.walkers.set(z.id, w = { pos, turn: 0, seen: false, clock: z.id * 0.37, moved: 0, trade: "none" });
     }
     const at = w.pos, dx = x - at.x, dz = zz - at.z, d = Math.hypot(dx, dz);
     w.moved = 0;
@@ -560,37 +534,16 @@ export class Works {
     return w;
   }
 
-  /** The detailed model, with its legs moving. */
-  private walk(z: Citizen, w: Walker, dt: number, speed: number): void {
-    const size = this.scene.player.drawnSize;
-    if (!w.char) {
-      const char = makeCharacter(w.species!);
-      const load = new THREE.Mesh(LOAD_GEO, new THREE.MeshLambertMaterial());
-      // on the back, in character heights
-      load.position.set(0, 0.66 / char.fit, -0.2 / char.fit);
-      load.scale.setScalar(1 / char.fit);
-      char.root.add(load);
-      char.root.traverse((o) => (o.castShadow = true));
-      this.group.add(char.root);
-      w.char = char;
-      w.load = load;
-      w.anim = "";
-    }
-    const char = w.char, root = char.root, load = w.load!;
-    root.visible = true;
-    root.scale.setScalar(char.fit * size);
-    root.position.set(w.pos.x, w.pos.y - char.feet * size, w.pos.z);
-    root.rotation.y = w.turn;
-    const anim = w.moved > 0 ? "Walk" : (z.phase === "build" || ((z.phase === "gather" || z.phase === "cut") && !z.why)) && char.presets[WORK] ? WORK : "Idle";
-    if (anim !== w.anim) {
-      w.anim = anim;
-      w.frames = char.decorate(char.presets[anim]());
-    }
-    w.clock += dt * (anim === "Walk" ? (4 * speed) / (char.stride.Walk * size) : anim === WORK ? 6 : 3);
-    const i = Math.floor(w.clock) % w.frames.length;
-    blend(char.rig.joints, char.rig.jointNames, w.frames[i], w.frames[(i + 1) % w.frames.length], w.clock % 1);
-    load.visible = !!z.carry?.n;
-    if (z.carry?.n) (load.material as THREE.MeshLambertMaterial).color.set(colorOf(z.carry.id));
+  /** One citizen, at detail `lod`, doing what he does. */
+  private draw(z: Citizen, w: Walker, lod: number, size: number, dt: number, speed: number): void {
+    w.seen = true;
+    const look = lookOfCitizen(w.trade, this.age, z.id), clip = clipOf(z, w.trade, w.moved > 0);
+    // walking, the cadence follows the ground covered, so the feet do not slide
+    const stride = kit()?.of(look).stride.Walk ?? 0.8;
+    w.clock += w.moved > 0 ? Math.min(w.moved, dt * speed * 1.5) / (stride * size) : dt / (kit()?.of(look).clips[clip].seconds ?? 1);
+    this.stand.compose(w.pos, this.turned.setFromAxisAngle(UP, w.turn), this.big.setScalar(size / HEIGHT));
+    const load = clip === "carry" ? z.carry!.id === "wood" ? 1 : 2 : 0;
+    this.herd.put({ look, lod, clip, cycle: w.clock, load, color: load === 2 ? this.tint.set(colorOf(z.carry!.id)).getHex() : 0 }, this.stand);
   }
 
   /** What nobody walks through near (x, z): trunks, buildings, and (for the player) the citizens. */
@@ -605,7 +558,7 @@ export class Works {
     if (people) {
       for (const w of this.walkers.values()) {
         const at = w.pos;
-        if (w.char?.root.visible && Math.hypot(at.x - x, at.z - z) < 2) discs.push({ x: at.x, z: at.z, r: 0.17 });
+        if (w.seen && Math.hypot(at.x - x, at.z - z) < 2) discs.push({ x: at.x, z: at.z, r: 0.17 });
       }
     }
     return { discs, boxes };
@@ -613,12 +566,9 @@ export class Works {
 
   /** Another world, or no game: everything goes. */
   clear(): void {
-    this.crowd.done(0, this.clock);
     for (const [id, o] of [...this.shown]) this.drop(id, o);
+    this.herd.clear();
     this.town.clear();
-    for (const w of this.walkers.values()) {
-      if (w.char) this.group.remove(w.char.root), disposeCharacter(w.char.root);
-    }
     this.walkers.clear();
     for (const m of this.lights.values()) this.group.remove(m);
     this.lights.clear();
@@ -632,7 +582,6 @@ export class Works {
 
 /** The gesture of a citizen at its post. */
 const WORK = "Pickup";
-const LOAD_GEO = new THREE.IcosahedronGeometry(0.2, 1);
 
 /** Les rondins fantômes du tracé : bleus, un peu transparents, vus à travers les arbres. */
 const GHOST_LOGS = new THREE.MeshBasicMaterial({ color: 0x5aa9ff, transparent: true, opacity: 0.8, depthTest: false });

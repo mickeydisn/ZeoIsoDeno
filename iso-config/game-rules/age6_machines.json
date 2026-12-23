@@ -20,6 +20,14 @@
         "age": 6,
         "needs": "rail_mine",
         "name": "Rails"
+      },
+      "strap": {
+        "speed": 1,
+        "item": "iron_ingot",
+        "n": 1,
+        "age": 6,
+        "needs": "courroies",
+        "name": "Courroie"
       }
     }
   },
@@ -175,6 +183,18 @@
         "outCap": 8
       },
       "power": { "needs": 1, "grid": "steam" }
+    },
+    {
+      "id": "beltarm",
+      "name": "Bras mécanique",
+      "building": "bras_mecanique",
+      "look": "bras_mecanique",
+      "role": "other",
+      "age": 6,
+      "seconds": 3,
+      "cost": [{ "id": "iron_ingot", "n": 4 }, { "id": "brick", "n": 4 }],
+      "power": { "needs": 1, "grid": "steam" },
+      "arm": true
     },
     {
       "id": "steamfoundry",
@@ -402,6 +422,20 @@
       "line": "minute",
       "text": "De l'eau, du feu, et ça pousse. Recherche la vapeur.",
       "when": { "type": "unlocked", "unlock": "vapeur" },
+      "next": "m_belts_res"
+    },
+    {
+      "id": "m_belts_res",
+      "line": "minute",
+      "text": "Recherche les courroies : les pièces voyagent seules.",
+      "when": { "type": "unlocked", "unlock": "courroies" },
+      "next": "m_beltarm"
+    },
+    {
+      "id": "m_beltarm",
+      "line": "minute",
+      "text": "Pose un bras : il prend derrière et pose devant.",
+      "when": { "type": "built", "build": "beltarm", "n": 1 },
       "next": "m_pipe"
     },
     {
@@ -526,6 +560,15 @@
           "cafetables"
         ]
       }
+    },
+    {
+      "id": "courroies",
+      "name": "Les courroies",
+      "text": "Des bras prennent les pièces et les posent sur les tapis.",
+      "cost": [{ "id": "blueprint", "n": 10 }],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["beltarm"] }
     },
     {
       "id": "vapeur",

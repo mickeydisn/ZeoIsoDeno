@@ -4,6 +4,7 @@
  */
 import { box, crate, cyl, disc, gear, hall, part, heaped, lattice, lumps, moved, type Piece, pieceArchetype, pipe, rod, sized, smoke, tank, windows, yard } from "./worksParts.ts";
 import { plane, robot } from "./vehicles.ts";
+import { oilWell, refinery } from "./forgedOil.ts";
 import { SPACE_PIECES } from "./todaySpace.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 
@@ -15,39 +16,6 @@ const modern = (x: number, y: number, sx: number, sy: number, h: number): Primit
 
 /** A barrel of oil or fuel. */
 const drum = (x: number, y: number, z: number, role: string): Primitive[] => [cyl(role, 0.13, 0.3, x, y, z, 10), cyl("rivet", 0.136, 0.03, x, y, z + 0.08, 10), cyl("rivet", 0.136, 0.03, x, y, z + 0.21, 10)];
-
-const oilwell: Piece = (_rng, _hr, fill) => [
-  ...yard(3, "concrete"),
-  { shape: "frustum", r0: 0.55, r1: 0.45, h: 0.015, sides: 12, role: "oil", pos: [0.9, -0.1, 0.035] },
-  // the pumpjack: the A frame, the nodding beam and its horse head, the counterweight
-  box("ironB", 2.2, 0.4, 0.14, -0.2, -0.2, 0),
-  rod([-0.55, -0.45, 0.14], [-0.15, -0.2, 1.35], 0.06, 0.05, "band", 6), rod([0.25, -0.45, 0.14], [-0.15, -0.2, 1.35], 0.06, 0.05, "band", 6),
-  rod([-0.55, 0.05, 0.14], [-0.15, -0.2, 1.35], 0.06, 0.05, "band", 6), rod([0.25, 0.05, 0.14], [-0.15, -0.2, 1.35], 0.06, 0.05, "band", 6),
-  ...part(1, [
-    { shape: "box", size: [2.0, 0.17, 0.18], role: "yellow", pos: [-0.12, -0.2, 1.3], rot: [0, 0.22, 0] },
-    disc("yellow", 0.82, -0.2, 1.17, 0.3, 0.19, 12), box("yellow", 0.2, 0.19, 0.42, 0.9, -0.2, 0.86),
-  ]),
-  rod([1.0, -0.2, 0.9], [1.0, -0.2, 0.1], 0.012, 0.012, "dark", 4), cyl("iron", 0.1, 0.22, 1.0, -0.2, 0.035, 10),
-  ...part(2, [disc("red", -0.95, -0.2, 0.62, 0.36, 0.3, 14), box("iron", 0.6, 0.32, 0.08, -0.95, -0.2, 0.58)]), rod([-0.95, -0.2, 0.7], [-1.08, -0.2, 1.52], 0.035, 0.035, "steel", 5),
-  ...moved(tank(0, 0, 0.3, 0.55, "steel", "band"), -1.05, -1.05), ...pipe([1.0, -0.3, 0.12], [-0.8, -1.05, 0.12], 0.045, "steel"),
-  ...heaped(8, fill, (i) => drum(-0.75 + (i % 4) * 0.34, 0.72 + Math.floor(i / 4) * 0.36, 0.035, "oil")),
-];
-
-/** A distillation column: tall, ringed with walkways. */
-const column = (x: number, y: number, r: number, h: number): Primitive[] => [
-  cyl("steel", r, h, x, y, 0, 12), { shape: "lathe", sides: 12, role: "steel", pos: [x, y, h], profile: [[r, 0], [r * 0.7, r * 0.5], [0, r * 0.75]] },
-  ...[0.3, 0.55, 0.8].flatMap((k) => [cyl("iron", r * 1.45, 0.04, x, y, h * k, 12), cyl("band", r * 1.04, 0.07, x, y, h * k + 0.08, 12)]),
-];
-
-const refinery: Piece = (rng, _hr, fill) => [
-  ...yard(3, "concreteB"),
-  ...column(-0.85, -0.7, 0.24, 2.4), ...column(-0.15, -0.95, 0.18, 1.8), ...column(0.4, -0.6, 0.2, 2.05),
-  ...pipe([-0.85, -0.45, 0.9], [0.4, -0.38, 0.9], 0.05, "copper"), ...pipe([-0.85, -0.45, 0.6], [-0.85, 0.3, 0.6], 0.05, "steel"), ...pipe([-0.85, 0.3, 0.6], [0.75, 0.3, 0.6], 0.05, "steel"),
-  // the flare
-  cyl("iron", 0.05, 2.3, 1.15, -1.1, 0, 8), cyl("fire", 0.11, 0.4, 1.15, -1.1, 2.3, 7, 0.01), cyl("flame", 0.06, 0.3, 1.15, -1.1, 2.34, 6, 0.01), ...smoke(1.2, -1.1, 2.8, 2, rng, 0.11),
-  ...moved(tank(0, 0, 0.42, 0.55, "wall", "band", 16), 0.95, 0.05),
-  ...heaped(8, fill, (i) => drum(-1.05 + (i % 4) * 0.34, 0.75 + Math.floor(i / 4) * 0.36, 0.035, i % 2 ? "red" : "blue")),
-];
 
 const plasticworks: Piece = (_rng, _hr, fill) => [
   ...yard(3, "concrete"),
@@ -265,7 +233,7 @@ const tower: Piece = (rng) => {
 };
 
 export const TODAY_PIECES: Record<string, Piece> = {
-  puits_petrole: oilwell, raffinerie: refinery, plasturgie: plasticworks, four_alliages: alloyfurnace, usine_circuits: circuitfab, centre_calcul: chiplab,
+  puits_petrole: (rng, _hr, fill) => oilWell(rng, fill), raffinerie: (rng, _hr, fill) => refinery(rng, fill), plasturgie: plasticworks, four_alliages: alloyfurnace, usine_circuits: circuitfab, centre_calcul: chiplab,
   atelier_coques: hullworks, atelier_moteurs: engineworks, usine_rations: rationplant, usine_carburant: fuelplant, champ_solaire: solarfarm,
   base_robots: robothub, aeroport: airport, immeuble: tower, ...SPACE_PIECES,
 };

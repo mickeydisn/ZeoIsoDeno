@@ -18,6 +18,7 @@ import type { Ctx } from "./ctx.ts";
 import { accepts, carriers, isOff, keptOf, priorityOf, recordTrip } from "./conf.ts";
 import { buildOf, unlockOf } from "./rules.ts";
 import { outputRoom } from "./workshops.ts";
+import { beltDrains } from "./belts.ts";
 import { shouldMove } from "./jobs.ts";
 import { loadFactor } from "./traffic.ts";
 import {
@@ -234,7 +235,8 @@ function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
     }
     if (carry.n <= 0) cit.carry = null;
   }
-  if (!cit.carry && work.store.length) {
+  // what a line or an arm takes is left to it
+  if (!cit.carry && work.store.length && !beltDrains(c.s, c.rules, work)) {
     // take what the workshop made: one kind, up to a load
     const st = work.store[0];
     const n = Math.min(st.n, carryOf(c.s, c.rules));

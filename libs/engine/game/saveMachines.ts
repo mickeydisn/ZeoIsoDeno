@@ -31,5 +31,9 @@ export function loadMachines(raw: Record<string, unknown>, state: GameState) {
   for (const e of Array.isArray(raw.placed) ? raw.placed : []) {
     const p = isObject(e) && state.placed.find((q) => q.id === e.id);
     if (p && isNum(e.burn) && e.burn > 0) p.burn = e.burn;
+    if (p && isObject(e.arm) && isNum(e.arm.k)) {
+      const k = Math.min(1, Math.max(0, e.arm.k));
+      p.arm = typeof e.arm.item === "string" ? { k, item: e.arm.item } : { k };
+    }
   }
 }
