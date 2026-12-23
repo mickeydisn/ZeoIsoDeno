@@ -120,7 +120,8 @@ export class Poser {
     this.mixer.stopAllAction();
     this.mixer.clipAction(clip).play();
     this.mixer.setTime(Math.min(clip.duration * 0.999, share * clip.duration));
-    if (!BENT.has(name)) {
+    if (!BENT.has(name) && this.stance.upright) this.straight();
+    else if (!BENT.has(name)) {
       const still = this.people.clip(this.sex, "idle").tracks;
       for (const [joint, part] of UPRIGHT) {
         const track = still.find((t) => t.name === `${joint}.quaternion`)!;
@@ -147,7 +148,7 @@ export class Poser {
       this.bend("neck_01", -this.shape.stoop * 0.8);
     }
     this.root.updateMatrixWorld(true);
-    if (name === "idle" && !this.stance.hero) this.ease();
+    if (name === "idle" && !this.stance.hero) this.stance.upright ? this.atEase() : this.ease();
     if (this.stance.ease && !BENT.has(name)) {
       this.bend("Head", -0.27);
       for (const [side, turn] of [["l", -0.13], ["r", 0.13]] as const) this.close(`upperarm_${side}`, turn);
@@ -163,11 +164,19 @@ export class Poser {
       if (name === "carry") this.shoulderLoad(along);
       const standing = name === "idle" || name === "walk" || name === "run";
       if (standing && (name === "idle" || !this.stance.still)) this.hold(name !== "idle");
-      this.haft(standing ? this.stance.tool : undefined);
+      this.haft(standing || name === "carry" ? this.stance.tool : undefined);
       this.axe.scale.setScalar(standing && this.stance.stow ? 0.001 : 1);
       if (standing && this.stance.grip) this.twoHands(this.stance.grip);
     }
     this.root.updateMatrixWorld(true);
+  }
+
+  /** The back, neck and head as the file binds them: upright, the chest open, the head over the shoulders. */
+  private straight(): void {
+    const file = this.people.file.sexes[this.sex]!.joints, names = this.people.file.joints;
+    for (const joint of ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "Head"]) {
+      this.bones[joint].quaternion.slerp(new THREE.Quaternion().fromArray(file[names.indexOf(joint)].quaternion), 0.9);
+    }
   }
 
   /** Turns a bone around the forward axis of the body: brings a hanging arm to the side. */
@@ -242,8 +251,8 @@ export class Poser {
       if (!at) continue;
       const b = this.bones, target = this.local(`upperarm_${side}`).add(new THREE.Vector3().fromArray(at)), x = side === "r" ? -1 : 1;
       // (a hand that holds something high stays on it)
-      if (at[1] < -0.33 && !this.stance.stow) target.z -= x * THREE.MathUtils.clamp(lead * 0.4, -0.2, 0.2);
-      reach(b[`upperarm_${side}`], b[`lowerarm_${side}`], b[`hand_${side}`], this.world(target), new THREE.Vector3(x, -0.3, -0.6));
+      if (at[1] < -0.33 && !this.stance.stow) target.z -= x * THREE.MathUtils.clamp(lead * 0.4, -0.2, 0.2) * (this.stance.upright ? 0.4 : 1);
+      reach(b[`upperarm_${side}`], b[`lowerarm_${side}`], b[`hand_${side}`], this.world(target), new THREE.Vector3(this.stance.upright ? x * 0.15 : x, -0.3, -0.6));
       this.root.updateMatrixWorld(true);
     }
   }

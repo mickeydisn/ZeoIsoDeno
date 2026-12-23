@@ -546,6 +546,11 @@ export class Scene3D {
     if (this.mode !== "free") this.player.spawn(this.player.pos.x, this.player.pos.z);
   }
 
+  /** A drawing of the game that lives in the world by itself (the flocks). */
+  add(drawing: THREE.Object3D): void {
+    this.scene.add(drawing);
+  }
+
   /** Lights that stay in the scene whatever group is hidden: when their number changes, every material is compiled again. */
   keepLights(lights: THREE.Light[]): void {
     this.scene.add(...lights);

@@ -13,7 +13,6 @@ import { useBuildModels } from "../../../libs/web/gameUi/buildIcons.ts";
 import { hasWebGL, showProblem, watchCrashes } from "../../../libs/web/gameUi/start/errorScreen.ts";
 import { mountMenus } from "../../../libs/web/gameUi/menus.ts";
 import { actionOf, ARROWS, FIXED_KEYS, liveKeys, PLAYER_CODE } from "../../../libs/web/gameUi/settings.ts";
-import { readActors, writeActors } from "@iso-game/3d/actorSave.ts";
 import { checkRenderConf, DEFAULT_RENDER, defaultRenderConf } from "../../../libs/3d/renderConf.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import { setLand } from "../../../libs/web/gameUi/map/land.ts";
@@ -26,6 +25,7 @@ import { GameView } from "./gameView.ts";
 import { stage3d } from "./stage3d.ts";
 import { loadKit } from "../../../libs/3d/character/people/kit.ts";
 import { modelOf } from "./works.ts";
+import { flockMesh } from "./flocks.ts";
 import { landOf } from "./landOf.ts";
 import { landDrawer } from "./landDraw.ts";
 import { games } from "../../../libs/web/gameUi/games.ts";
@@ -37,8 +37,6 @@ loadKit().catch(() => {});
 
 /** The map the game is played on, and its size in chunks. */
 const MAP = "bois-vallee", CHUNKS = 16;
-/** The animals that wander, and their size in tiles. */
-const ANIMALS = { count: 20, size: 0.6 };
 
 const host = byId("scene");
 const store = gameStore();
@@ -52,6 +50,8 @@ const world = scene.world;
 let render = defaultRenderConf();
 let seed = "";
 
+// the sheep of the land (the drawing only: the rules know nothing of them)
+scene.add(flockMesh(scene));
 useBuildModels({ has: (def) => modelOf(def) !== null, photo: buildPhoto });
 const jeu = new GameView(scene, host, () => `${MAP}-${seed}`);
 const menus = mountMenus(stage3d(scene, () => render), jeu, host, enterGame);
@@ -64,19 +64,7 @@ function enterGame(): void {
   scene.play();
 }
 
-// ---------- the inhabitants and the satellite view ----------
-
-const actorsKey = () => `zeoiso-actors-${MAP}-${seed}`;
-function keepActors(): void {
-  if (!seed || !world.ready) return;
-  try {
-    store.setItem(actorsKey(), writeActors(scene.actors.places()));
-  } catch (e) {
-    console.warn("Game: the inhabitants' places are not kept", e);
-  }
-}
-window.addEventListener("pagehide", keepActors);
-setInterval(keepActors, 30_000);
+// ---------- the satellite view ----------
 
 /** The satellite view, from the button or its key; the same again (or Escape) comes back. */
 const satellite = () => scene.mode === "satellite" ? scene.backToPlayer() : scene.toSatellite();
@@ -167,8 +155,6 @@ try {
     freeCurrent: lands.freeCurrent,
     shown: () => seed,
     open(code, free) {
-      // the game shown is saved with its people before its land goes
-      keepActors();
       jeu.landChanged();
       if (free) lands.chooseFree(code);
       else lands.choose(code);
@@ -178,7 +164,6 @@ try {
         setLand(conf);
         if (world.voxel) world.voxel.town = towns[MAP] ?? null;
         scene.start(conf, CHUNKS, true);
-        scene.actors.restore(readActors(store.getItem(actorsKey())));
         applyGround(scene, render);
       }
       scene.pan(home.x - scene.viewPoint.x, home.z - scene.viewPoint.z);
@@ -189,10 +174,7 @@ try {
   if (lands.taken(seed)) lands.choose(seed);
   setLand(conf);
   if (world.voxel) world.voxel.town = towns[MAP] ?? null;
-  scene.actors.size = ANIMALS.size;
-  scene.actors.count = ANIMALS.count;
   scene.start(conf, CHUNKS, true);
-  scene.actors.restore(readActors(store.getItem(actorsKey())));
   applyGround(scene, render);
   menus.start();
 } catch (e) {
