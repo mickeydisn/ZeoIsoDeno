@@ -4,7 +4,7 @@
  */
 import { box } from "@iso-engine/generator/voxelBuilding/parts.ts";
 import { cask, lantern } from "@iso-engine/generator/voxelBuilding/kits/boatParts.ts";
-import { logBench, vegetables, woodStack } from "@iso-engine/generator/voxelBuilding/kits/yardThings.ts";
+import { logBench, woodStack } from "@iso-engine/generator/voxelBuilding/kits/yardThings.ts";
 import type { Primitive } from "@iso-engine/asset/voxelEnv/types.ts";
 import { createRng } from "@iso-engine/core/rng.ts";
 
@@ -13,11 +13,11 @@ export type Family = "post" | "workshop" | "depot" | "house";
 /** The colours of the pieces (the muted ones of the kits); `goods` is the colour of what the building makes. */
 export const PALETTE: Record<string, string> = {
   pole: "#5a3f2a", bark: "#63452d", cut: "#a57f54", polePale: "#8a6a48", plank: "#8a6842", plankB: "#765636", board: "#6b4d32",
-  iron: "#43464a", lamp: "#e0b060", stone: "#8a857a", stoneB: "#7a766d", dirt: "#4f3d2c", leaf: "#5d7a3a", fruit: "#a8632f", rope: "#8d7650",
+  iron: "#43464a", lamp: "#e0b060", stone: "#8a857a", stoneB: "#7a766d", dirt: "#4f3d2c", leaf: "#5d7a3a", cabbage: "#8aa253", fruit: "#a8632f", rope: "#8d7650",
 };
 export const MATERIALS: Record<string, string> = {
   pole: "bark", bark: "bark", cut: "wood", polePale: "wood", plank: "wood", plankB: "wood", board: "wood",
-  lamp: "lit", stone: "rock", stoneB: "rock", dirt: "soil", leaf: "leaf", goods: "plain",
+  lamp: "lit", stone: "rock", stoneB: "rock", dirt: "soil", leaf: "leaf", cabbage: "leaf", goods: "plain",
 };
 
 /** A piece: half width, half depth, where it likes to stand, and its shapes at (x, y), y toward the front. */
@@ -27,6 +27,8 @@ export interface Piece {
   wants: "front" | "side" | "back";
   /** The strong piece of a level 3: it stands in a front corner even when the cells are full. */
   must?: true;
+  /** Drawn this much larger (PIECE_SCALE when absent). */
+  size?: number;
   shapes: (x: number, y: number) => Primitive[];
 }
 
@@ -66,7 +68,7 @@ const workbench: Piece = {
 };
 /** Level 3 of a post: a handcart, loaded. */
 const cart: Piece = {
-  hx: 0.24, hy: 0.28, wants: "side", must: true,
+  hx: 0.24, hy: 0.28, wants: "front", must: true, size: 2.1,
   shapes: (x, y) => [
     ...wheel(x - 0.18, y), ...wheel(x + 0.18, y), box("plank", x, y, 0.13, 0.3, 0.36, 0.03),
     ...[-0.14, 0.14].map((dx) => box("board", x + dx, y, 0.16, 0.025, 0.36, 0.09)), box("board", x, y - 0.17, 0.16, 0.3, 0.025, 0.09),
@@ -76,28 +78,50 @@ const cart: Piece = {
 };
 /** Level 3 of a workshop: a wooden hoist with a load on its rope. */
 const hoist: Piece = {
-  hx: 0.28, hy: 0.14, wants: "side", must: true,
+  hx: 0.28, hy: 0.14, wants: "front", must: true, size: 2,
   shapes: (x, y) => [
     box("stoneB", x - 0.12, y, 0, 0.2, 0.2, 0.06), rod("pole", x - 0.12, y, 0, 0.04, 1.05), box("bark", x + 0.04, y, 1.0, 0.42, 0.055, 0.055),
     { shape: "box", size: [0.3, 0.035, 0.035], role: "pole", pos: [x - 0.04, y, 0.86], rot: [0, -0.72, 0] },
     rod("rope", x + 0.19, y, 0.62, 0.008, 0.4), box("plank", x + 0.19, y, 0.46, 0.14, 0.14, 0.13), box("goods", x + 0.19, y, 0.59, 0.09, 0.09, 0.04),
   ],
 };
-/** Level 3 of a house: a kitchen garden behind its low fence. */
+/** Level 3 of a house: a real kitchen garden, three rows in turned earth behind a fence. */
 const garden: Piece = {
-  hx: 0.24, hy: 0.19, wants: "side", must: true,
-  shapes: (x, y) => [
-    ...vegetables(x, y, createRng(7)),
-    ...[-0.22, -0.07, 0.08, 0.22].map((dx) => rod("polePale", x + dx, y + 0.17, 0, 0.016, 0.14)),
-    box("polePale", x, y + 0.17, 0.09, 0.46, 0.015, 0.02),
-  ],
+  hx: 0.27, hy: 0.24, wants: "front", must: true, size: 1.8,
+  shapes: (x, y) => {
+    const rng = createRng(7);
+    return [
+      box("dirt", x, y, 0, 0.5, 0.44, 0.035),
+      ...[-0.14, 0, 0.14].flatMap((dy, row) => [-0.18, -0.06, 0.06, 0.18].map((dx): Primitive => ({
+        shape: "blob", detail: 1, jitter: 0.25, seed: 1 + Math.floor(rng() * 90), role: row === 1 ? "cabbage" : "leaf",
+        pos: [x + dx, y + dy, 0.065], scale: [0.052, 0.05, 0.045],
+      }))),
+      ...[-0.26, -0.09, 0.09, 0.26].flatMap((dx) => [-0.23, 0.23].map((dy) => rod("polePale", x + dx, y + dy, 0, 0.016, 0.15))),
+      ...[-0.23, 0.23].map((dy) => box("polePale", x, y + dy, 0.1, 0.54, 0.015, 0.02)),
+      ...[-0.26, 0.26].map((dx) => box("polePale", x + dx, y, 0.1, 0.015, 0.46, 0.02)),
+    ];
+  },
 };
+
+/** Level 3 of a reserve: a second bay full of goods, `w` cells wide, along the front (y). */
+export function goodsBay(w: number, y: number): Primitive[] {
+  const n = Math.max(3, Math.floor((w - 0.14) / 0.22)), step = (w - 0.14) / n, left = -0.5 + 0.07;
+  return [
+    box("board", (w - 1) / 2, y, 0, w - 0.08, 0.32, 0.035),
+    ...Array.from({ length: n }, (_, i) => {
+      const x = left + (i + 0.5) * step, high = i % 2 ? 1 : 2;
+      return Array.from({ length: high }, (_, k) => [
+        box("plank", x, y, 0.035 + k * 0.17, step * 0.9, 0.26, 0.14), box("goods", x, y, 0.175 + k * 0.17, step * 0.68, 0.19, 0.035),
+      ]).flat();
+    }).flat(),
+  ];
+}
 
 /** By family: what level 2 adds, then what level 3 adds (its strong piece first, so it gets the room). */
 export const BY_FAMILY: Record<Family, [Piece[], Piece[]]> = {
   post: [[doorstep, stock, barrels, light], [cart]],
   workshop: [[workbench, stock, doorstep, light], [hoist]],
-  depot: [[stock, logs, barrels, light], [stock]],
+  depot: [[stock, logs, barrels, light], []],
   house: [[doorstep, barrels, light, bench], [garden]],
 };
 

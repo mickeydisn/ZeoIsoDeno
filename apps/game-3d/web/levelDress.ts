@@ -9,7 +9,7 @@ import { modelFaces } from "@iso-engine/asset/voxelEnv/stylize.ts";
 import { materialId } from "@iso-engine/generator/voxelBuilding/materials.ts";
 import type { ColoredFace, Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { meshOfFaces } from "@iso-game/3d/placeable.ts";
-import { type Family, MATERIALS, PALETTE, canopy, CANOPIES, type Piece, PIECE_SCALE, piecesOf, shelter } from "./levelPieces.ts";
+import { type Family, MATERIALS, PALETTE, canopy, CANOPIES, goodsBay, type Piece, PIECE_SCALE, piecesOf, shelter } from "./levelPieces.ts";
 import type { Primitive } from "@iso-engine/asset/voxelEnv/types.ts";
 
 export type { Family } from "./levelPieces.ts";
@@ -46,7 +46,7 @@ export function placePieces(source: THREE.BufferGeometry, pieces: Piece[], w: nu
   const { nx, nz, used, cell } = occupancy(source, w, h), out: { piece: Piece; x: number; z: number }[] = [];
   const cx = (w - 1) / 2;
   for (const piece of pieces) {
-    const hx = piece.hx * PIECE_SCALE, hy = piece.hy * PIECE_SCALE;
+    const k = piece.size ?? PIECE_SCALE, hx = Math.min(piece.hx * k, w / 2 - EDGE), hy = Math.min(piece.hy * k, h / 2 - EDGE);
     let best: { x: number; z: number; score: number } | null = null;
     for (let z = -0.5 + EDGE + hy; z <= h - 0.5 - EDGE - hy; z += STEP) {
       for (let x = -0.5 + EDGE + hx; x <= w - 0.5 - EDGE - hx; x += STEP) {
@@ -71,9 +71,9 @@ export function placePieces(source: THREE.BufferGeometry, pieces: Piece[], w: nu
   return out;
 }
 
-/** A shape of a piece standing at (x, y), PIECE_SCALE times larger. */
-function larger(p: Primitive, x: number, y: number): Primitive {
-  const [px, py, pz] = p.pos ?? [0, 0, 0], [sx, sy, sz] = p.scale ?? [1, 1, 1], k = PIECE_SCALE;
+/** A shape of a piece standing at (x, y), `k` times larger. */
+function larger(p: Primitive, x: number, y: number, k: number): Primitive {
+  const [px, py, pz] = p.pos ?? [0, 0, 0], [sx, sy, sz] = p.scale ?? [1, 1, 1];
   return { ...p, pos: [x + (px - x) * k, y + (py - y) * k, pz * k], scale: [sx * k, sy * k, sz * k] };
 }
 
@@ -136,7 +136,7 @@ function grow(g: THREE.BufferGeometry, level: number, w: number, h: number): voi
 }
 
 /** The lean-tos: over the corners of the cells where the drawing is lowest, so nothing tall goes through. */
-function canopies(g: THREE.BufferGeometry, count: number, w: number, h: number): Primitive[] {
+function canopies(g: THREE.BufferGeometry, count: number, w: number, h: number, taken: ReturnType<typeof placePieces>): Primitive[] {
   const pos = g.getAttribute("position"), wide = Math.min(1.1, w * 0.42), deep = Math.min(0.85, h * 0.34);
   const corners = [-1, 1].flatMap((i) => [-1, 1].map((j) => {
     const x = (w - 1) / 2 + i * (w / 2 - wide / 2 - EDGE), y = (h - 1) / 2 + j * (h / 2 - deep / 2 - EDGE);
@@ -144,7 +144,19 @@ function canopies(g: THREE.BufferGeometry, count: number, w: number, h: number):
     for (let k = 0; k < pos.count; k++) if (Math.abs(pos.getX(k) - x) < wide / 2 && Math.abs(pos.getZ(k) - y) < deep / 2) top = Math.max(top, pos.getY(k));
     return { x, y, top };
   }));
-  return corners.sort((a, b) => a.top - b.top).slice(0, count).flatMap((c) => canopy(c.x, c.y, wide, deep, Math.max(0.62, Math.min(1.3, c.top + 0.2))));
+  // never over the strong piece of a level 3
+  const strong = taken.filter((s) => s.piece.must);
+  const clear = corners.filter((c) => strong.every((s) => {
+    const k = s.piece.size ?? PIECE_SCALE;
+    return Math.abs(s.x - c.x) >= wide / 2 + s.piece.hx * k || Math.abs(s.z - c.y) >= deep / 2 + s.piece.hy * k;
+  }));
+  return clear.sort((a, b) => a.top - b.top).slice(0, count).flatMap((c) => canopy(c.x, c.y, wide, deep, Math.max(0.62, Math.min(1.3, c.top + 0.2))));
+}
+
+/** The drawing kept in the back three fifths of its cells. */
+function squeeze(g: THREE.BufferGeometry, h: number): void {
+  const pos = g.getAttribute("position");
+  for (let i = 0; i < pos.count; i++) pos.setZ(i, -0.5 + 0.02 + (pos.getZ(i) + 0.5) * (h - 0.42) / h);
 }
 
 /** The model at this level, shared by every building of the same drawing, level and goods. */
@@ -155,14 +167,18 @@ export function levelGeometry(source: THREE.BufferGeometry, level: number, w: nu
   const base = source.clone();
   reroof(base, level);
   grow(base, level, w, h);
+  // a reserve at level 3: what it was is drawn back, and a second bay of goods stands in front
+  const bay = family === "depot" && level > 2;
+  if (bay) squeeze(base, h);
   const spots = placePieces(base, piecesOf(family, level), w, h);
-  const shapes = spots.flatMap(({ piece, x, z }) => piece.shapes(x, z).map((q) => larger(q, x, z)));
-  shapes.push(...canopies(base, CANOPIES[family][level - 2], w, h));
+  const shapes = spots.flatMap(({ piece, x, z }) => piece.shapes(x, z).map((q) => larger(q, x, z, piece.size ?? PIECE_SCALE)));
+  shapes.push(...canopies(base, CANOPIES[family][level - 2], w, h, spots));
   if (family === "depot") {
     const pos = base.getAttribute("position");
     let top = 0;
     for (let i = 0; i < pos.count; i++) top = Math.max(top, pos.getY(i));
     shapes.push(...shelter(level, w, h, top));
+    if (bay) shapes.push(...goodsBay(w, h - 0.5 - 0.2));
   }
   g = shapes.length ? joined(base, piecesMesh(shapes, goods)) : base;
   made.set(key, g);
