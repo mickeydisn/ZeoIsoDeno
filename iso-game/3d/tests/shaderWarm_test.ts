@@ -1,7 +1,7 @@
 // A slow shader is linked aside: the material stays plain until the driver has finished (no browser: a false card).
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { paintWhenReady } from "../shaderWarm.ts";
+import { fadeIn, paintWhenReady } from "../shaderWarm.ts";
 
 function check(ok: boolean, what: string): void {
   if (!ok) throw new Error(what);
@@ -50,7 +50,9 @@ Deno.test("shader warm-up: plain and matte until the program is linked, painted 
   check(painted.length === 1 && painted[0] !== material, "only the twin is painted while the driver works");
   card.done = true;
   clock.shift()!();
-  check(painted[1] === material && material.specular.getHex() === 0xffffff && !clock.length, "painted when ready, with its shine");
+  check(painted[1] === material && material.specular.getHex() === 0, "painted when ready, still faded out");
+  while (clock.length) clock.shift()!();
+  check(material.specular.getHex() === 0xffffff, "after the fade, the paint has its shine");
 });
 
 Deno.test("shader warm-up: without the extension the material is painted at once", () => {
@@ -58,4 +60,20 @@ Deno.test("shader warm-up: without the extension the material is painted at once
   const material = new THREE.MeshPhongMaterial(), painted: THREE.Material[] = [];
   paintWhenReady(renderer, scene(), new THREE.PerspectiveCamera(), material, (m) => painted.push(m), () => check(false, "no wait"));
   check(painted[0] === material, "painted at once");
+});
+
+Deno.test("shader warm-up: the paint fades in from the plain look, and keeps its own program", () => {
+  const material = new THREE.MeshPhongMaterial(), painted = { value: 0 };
+  material.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.r = 1.0;");
+  };
+  const key = material.customProgramCacheKey();
+  fadeIn(material, painted);
+  const shader = { uniforms: {} as Record<string, unknown>, vertexShader: "", fragmentShader: THREE.ShaderLib.phong.fragmentShader };
+  material.onBeforeCompile(shader as unknown as THREE.Shader, null as unknown as THREE.WebGLRenderer);
+  const f = shader.fragmentShader;
+  check(shader.uniforms.uPainted === painted, "the share of paint is a uniform of the material");
+  check(f.indexOf("vec3 plainColor") < f.indexOf("diffuseColor.r = 1.0"), "the plain colour is kept before the paint");
+  check(f.indexOf("mix(plainColor") > 0 && f.indexOf("mix(plainColor") < f.indexOf("#include <lights_phong_fragment>"), "mixed before the light");
+  check(material.customProgramCacheKey() === "faded " + key, "two paints never share a program");
 });
