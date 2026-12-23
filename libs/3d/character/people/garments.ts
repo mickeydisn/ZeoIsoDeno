@@ -17,13 +17,27 @@ export interface Fitting {
   skull: Flesh[];
   /** Number of the joint in the skeleton. */
   joint(name: string): number;
+  /** The colour of the shirt when a vest or a coat covers it: they then draw its front themselves. */
+  under?: number;
 }
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const shade = (hex: number, k: number) => new THREE.Color(hex).multiplyScalar(k).getHex();
 const piece = (c: Cloth, tile: Tile, tint: number): Garb => ({ g: geometry(c), tile, tint });
+const flat = (g: Garb): Garb => (g.g.userData.flat = true, g);
 const only = (body: Flesh[], joints: RegExp, side = 0) => body.filter((f) => joints.test(f.joint) && f.p.x * side >= 0);
+
+/** Shoulders that slope: the farther from the neck, the lower a trunk may rise, so it never ends in a flat shelf. */
+function slope(c: Cloth, f: Fitting): Cloth {
+  const neck = f.rest("neck_01");
+  for (let i = 0; i < c.p.length; i += 3) {
+    // sideways and behind only: the front of the chest stays covered up to the collar
+    const far = Math.hypot(c.p[i], Math.min(0, c.p[i + 2] - neck.z));
+    c.p[i + 1] = Math.min(c.p[i + 1], neck.y - Math.max(0, far - 0.09));
+  }
+  return c;
+}
 
 /** A flat band along a line, lying on the body: hems, collars, straps. */
 function band(f: Fitting, line: THREE.Vector3[], across: THREE.Vector3, tile: Tile, tint: number): Garb {
@@ -33,7 +47,7 @@ function band(f: Fitting, line: THREE.Vector3[], across: THREE.Vector3, tile: Ti
     for (const s of [-0.5, 0.5]) point(c, at.clone().addScaledVector(across, s), skin);
   }
   weave(c, steps + 1, 2);
-  return piece(c, tile, tint);
+  return flat(piece(c, tile, tint));
 }
 
 /** How far the front (`way` = 1) or the back (-1) of the body comes at (x, y). */
@@ -41,30 +55,32 @@ function front(f: Fitting, x: number, y: number, way = 1): number {
   return reachOut(f.body, v(x, y, 0), "y", v(0, 0, way), 0.045).far;
 }
 
+/**
+ * The shirt. Under a vest or a coat only its sleeves and its collar are made: two layers of cloth round the same trunk
+ * would pierce each other in pale plates.
+ */
 function shirt(f: Fitting, tint: number): Garb[] {
   const pelvis = f.rest("pelvis"), neck = f.rest("neck_01"), arm = f.rest("upperarm_l"), elbow = f.rest("lowerarm_l");
   const sx = Math.abs(arm.x), ex = Math.abs(elbow.x);
   const trunk = f.body.filter((b) => /^(pelvis|spine|clavicle|neck)/.test(b.joint) || (/^upperarm/.test(b.joint) && Math.abs(b.p.x) < sx + 0.02));
-  const low = pelvis.y + 0.02, high = neck.y - 0.03;
-  const rings: Ring[] = [...Array(11)].map((_, i) => ({ centre: v(0, lerp(low, high, i / 10), neck.z), out: 0.007, fold: 0.006 * (1 - i / 10) }));
-  rings.push({ centre: v(0, neck.y + 0.012, neck.z + 0.005), out: 0, round: 0.092 }, { centre: v(0, neck.y + 0.045, neck.z + 0.012), out: 0, round: 0.074 });
-  const list = [piece(tube(trunk, "y", rings, 24, 7), "cotton", tint)];
+  const collar: Ring[] = [{ centre: v(0, neck.y + 0.012, neck.z + 0.005), out: 0, round: 0.092 }, { centre: v(0, neck.y + 0.045, neck.z + 0.012), out: 0, round: 0.074 }];
+  const list: Garb[] = [];
+  if (f.under === undefined) {
+    const low = pelvis.y + 0.02, high = neck.y - 0.02;
+    const rings: Ring[] = [...Array(14)].map((_, i) => ({ centre: v(0, lerp(low, high, i / 13), neck.z), out: 0.007, fold: 0.006 * (1 - i / 13) }));
+    list.push(piece(slope(tube(trunk, "y", [...rings, ...collar], 24, 7), f), "cotton", tint));
+  } else list.push(piece(tube(trunk, "y", [{ centre: v(0, neck.y - 0.02, neck.z), out: 0, round: 0.1 }, ...collar], 24, 1), "cotton", shade(tint, 1.06)));
   for (const side of [1, -1]) {
-    const arms = only(f.body, /^(upperarm|lowerarm|clavicle)/, side);
+    const arms = only(f.body, /^(upperarm|lowerarm)/, side);
     const at = (x: number, out: number, fold = 0.007): Ring => {
       const t = THREE.MathUtils.clamp((x - sx) / (ex - sx), 0, 1);
       return { centre: v(side * x, lerp(arm.y, elbow.y, t), lerp(arm.z, elbow.z, t)), out, fold };
     };
     const end = ex + 0.045;
-    list.push(piece(tube(arms, "x", [at(sx - 0.07, 0.012, 0), ...[0, 0.2, 0.4, 0.6, 0.8].map((t) => at(lerp(sx, end - 0.06, t), 0.016 + 0.01 * t)), at(end - 0.05, 0.022)], 14, 4, 0.04), "cotton", tint));
-    // the sleeve rolled up: a thick ring of the same cloth, a shade lighter
-    list.push(piece(tube(arms, "x", [at(end - 0.055, 0.018, 0), at(end - 0.045, 0.036, 0.004), at(end - 0.015, 0.038, 0.004), at(end, 0.03, 0.004), at(end + 0.004, 0.006, 0)], 14, 5, 0.04), "cotton", shade(tint, 1.08)));
-    // a collar point falling on the chest
-    const top = neck.y + 0.035, tip = v(side * 0.085, neck.y - 0.07, front(f, side * 0.085, neck.y - 0.07) + 0.012);
-    const c = cloth();
-    for (const p of [v(side * 0.012, top, neck.z + 0.085), v(side * 0.078, top, neck.z + 0.05), v(side * 0.016, neck.y - 0.035, front(f, 0.016, neck.y - 0.035) + 0.014), tip]) point(c, p, nearest(trunk, p), 1.1);
-    weave(c, 2, 2);
-    list.push(piece(c, "cotton", shade(tint, 1.1)));
+    list.push(piece(tube(arms, "x", [{ ...at(sx - 0.055, 0, 0), round: 0.045 }, at(sx - 0.02, 0.022, 0), ...[0.15, 0.3, 0.45, 0.6, 0.8].map((t) => at(lerp(sx, end - 0.06, t), 0.016 + 0.01 * t)), at(end - 0.05, 0.022)], 14, 4, 0.04), "cotton", tint));
+    // the sleeve rolled up: a thick ring of the same cloth, its lower edge dark
+    list.push(piece(tube(arms, "x", [at(end - 0.055, 0.018, 0), at(end - 0.045, 0.034, 0.004), at(end - 0.015, 0.036, 0.004), at(end, 0.028, 0.004)], 14, 5, 0.04), "cotton", shade(tint, 0.92)));
+    list.push(piece(tube(arms, "x", [at(end - 0.004, 0.03, 0), at(end + 0.01, 0.024, 0), at(end + 0.012, 0.006, 0)], 14, 1, 0.04), "cotton", shade(tint, 0.55)));
   }
   return list;
 }
@@ -163,13 +179,13 @@ function scarf(f: Fitting, tint: number): Garb[] {
   for (let r = 0; r <= rows; r++) {
     for (let s = 0; s <= around; s++) {
       const a = (s / around) * Math.PI * 2, back = (1 - Math.cos(a)) / 2;
-      const phi = (r / rows) * lerp(0.95, 2.05, back), way = v(Math.sin(phi) * Math.sin(a), Math.cos(phi), Math.sin(phi) * Math.cos(a));
+      const phi = (r / rows) * lerp(1.05, 2.35, back), way = v(Math.sin(phi) * Math.sin(a), Math.cos(phi), Math.sin(phi) * Math.cos(a));
       let far = 0.09;
       for (const q of f.skull) {
         const d = q.p.clone().sub(centre), along = d.dot(way);
         if (along > far && along > 0.9 * d.length()) far = along;
       }
-      point(c, centre.clone().addScaledVector(way, Math.min(far, 0.135) + 0.008), skin, 1 + 0.06 * Math.sin(a * 5) * (r / rows));
+      point(c, centre.clone().addScaledVector(way, Math.min(far, 0.13) + 0.01), skin, r === rows ? 0.55 : 1 + 0.06 * Math.sin(a * 5) * (r / rows));
     }
   }
   weave(c, rows + 1, around + 1);
@@ -177,49 +193,63 @@ function scarf(f: Fitting, tint: number): Garb[] {
   // the knot at the nape and its two tails
   let back = 0.1;
   for (const q of f.skull) if (Math.abs(q.p.y - centre.y + 0.04) < 0.03 && Math.abs(q.p.x) < 0.05) back = Math.max(back, centre.z - q.p.z);
-  const z = centre.z - back - 0.02, y = centre.y - 0.04;
+  const z = centre.z - back - 0.02, y = centre.y - 0.07;
   const tails = cloth();
   for (const side of [-1, 1]) {
-    for (const p of [v(side * 0.005, y, z), v(side * 0.035, y, z), v(side * 0.05, y - 0.13, z - 0.02), v(side * 0.085, y - 0.11, z - 0.02)]) point(tails, p, skin, 0.92);
+    for (const p of [v(side * 0.005, y, z), v(side * 0.06, y + 0.01, z), v(side * 0.085, y - 0.24, z - 0.06), v(side * 0.17, y - 0.19, z - 0.05)]) point(tails, p, skin, 0.85);
     weave(tails, 2, 2);
   }
   list.push(piece(tails, "cotton", tint));
-  const knot = new THREE.SphereGeometry(0.035, 8, 6).scale(1.3, 0.9, 0.9).translate(0, y, z), n = knot.getAttribute("position").count;
+  const knot = new THREE.SphereGeometry(0.052, 8, 6).scale(1.4, 0.9, 0.9).translate(0, y, z), n = knot.getAttribute("position").count;
   knot.setAttribute("skinIndex", new THREE.Float32BufferAttribute([...Array(n)].flatMap(() => skin.j), 4));
   knot.setAttribute("skinWeight", new THREE.Float32BufferAttribute([...Array(n)].flatMap(() => skin.w), 4));
   list.push({ g: knot, tile: "plain", tint: shade(tint, 0.85) });
   return list;
 }
 
-/** A sleeveless padded jerkin, open in front, with darker edges. */
-function vest(f: Fitting, tint: number): Garb[] {
+/**
+ * The trunk of a vest or a coat. It takes the place of the shirt: one closed surface, its front in the shirt's colour,
+ * a dark hem at the bottom and along both edges of the opening.
+ */
+function jerkin(f: Fitting, tint: number, tile: Tile): Garb[] {
   const pelvis = f.rest("pelvis"), neck = f.rest("neck_01"), sx = Math.abs(f.rest("upperarm_l").x);
-  const trunk = f.body.filter((b) => /^(pelvis|spine|clavicle|neck)/.test(b.joint) || (/^upperarm/.test(b.joint) && Math.abs(b.p.x) < sx - 0.02));
-  const rings: Ring[] = [...Array(10)].map((_, i) => ({ centre: v(0, lerp(pelvis.y + 0.06, neck.y - 0.035, i / 9), neck.z), out: 0.028 }));
-  rings.push({ centre: v(0, neck.y + 0.012, neck.z), out: 0, round: 0.102 });
-  return [piece(tube(trunk, "y", rings, 24, 1, 0.045, 0.42), "weave", tint)];
+  const trunk = f.body.filter((b) => /^(pelvis|spine|clavicle|neck)/.test(b.joint) || (/^upperarm/.test(b.joint) && Math.abs(b.p.x) < sx + 0.01));
+  const around = 28, open = 2, low = pelvis.y + 0.05, high = neck.y - 0.02;
+  const rings: Ring[] = [...Array(15)].map((_, i) => ({ centre: v(0, lerp(low, high, i / 14), neck.z), out: 0.016 }));
+  rings.push({ centre: v(0, neck.y + 0.008, neck.z), out: 0, round: 0.098 });
+  const c = slope(tube(trunk, "y", rings, around, 1), f);
+  // the quads of the front columns are the shirt seen in the opening
+  const front = (i: number) => {
+    const column = Math.min(...c.index.slice(i - i % 3, i - i % 3 + 3).map((n) => n % (around + 1)));
+    return column < open || column >= around - open;
+  };
+  const made = (mine: boolean, tileOf: Tile, colour: number) => piece({ ...c, index: c.index.filter((_, i) => front(i) === mine) }, tileOf, colour);
+  const list = [made(false, tile, tint), made(true, "cotton", f.under ?? shade(tint, 1.4))];
+  const dark = shade(tint, 0.5), P = c.p, at = (row: number, column: number) => {
+    const n = (row * (around + 1) + column) * 3, p = v(P[n], P[n + 1], P[n + 2]);
+    return p.add(v(p.x, 0, p.z - neck.z).normalize().multiplyScalar(0.005));
+  };
+  for (const column of [open, around - open]) list.push(band(f, rings.map((_, row) => at(row, column)), v(0.024, 0, 0), tile, dark));
+  list.push(piece(tube(trunk, "y", [{ centre: v(0, low - 0.004, neck.z), out: 0.022 }, { centre: v(0, low + 0.026, neck.z), out: 0.022 }], around, 1), tile, dark));
+  return list;
 }
 
-/** A long coat open in front: the trunk, long sleeves, the skirts to the calf, two lapels. */
+/** A sleeveless padded jerkin. */
+const vest = (f: Fitting, tint: number): Garb[] => jerkin(f, tint, "weave");
+
+/** A long coat open in front: the trunk, long sleeves, the skirts to the calf. */
 function coat(f: Fitting, tint: number): Garb[] {
-  const neck = f.rest("neck_01"), arm = f.rest("upperarm_l"), hand = f.rest("hand_l"), ankle = f.rest("foot_l");
-  const list = vest(f, tint).map((g): Garb => ({ ...g, tile: "cotton" }));
-  list.push(fall(f, ankle.y + 0.28, 0.024, 0.11, 0.5, tint));
+  const arm = f.rest("upperarm_l"), hand = f.rest("hand_l"), ankle = f.rest("foot_l");
+  const list = jerkin(f, tint, "cotton"), bottom = ankle.y + 0.28;
+  list.push(fall(f, bottom, 0.022, 0.11, 0.5, tint), hemOf(fall(f, bottom, 0.022, 0.11, 0.5, tint), shade(tint, 0.55)));
   for (const side of [1, -1]) {
-    const arms = only(f.body, /^(upperarm|lowerarm|clavicle)/, side), sx = Math.abs(arm.x), end = Math.abs(hand.x) - 0.05;
+    const arms = only(f.body, /^(upperarm|lowerarm)/, side), sx = Math.abs(arm.x), end = Math.abs(hand.x) - 0.05;
     const at = (x: number, out: number, fold = 0.006): Ring => {
       const t = THREE.MathUtils.clamp((x - sx) / (end - sx), 0, 1);
       return { centre: v(side * x, lerp(arm.y, hand.y, t), lerp(arm.z, hand.z, t)), out, fold };
     };
-    list.push(piece(tube(arms, "x", [at(sx - 0.07, 0.016, 0), ...[0, 0.2, 0.4, 0.6, 0.8].map((t) => at(lerp(sx, end - 0.08, t), 0.026)), at(end - 0.06, 0.026)], 14, 4, 0.04), "cotton", tint));
-    list.push(piece(tube(arms, "x", [at(end - 0.07, 0.026, 0), at(end - 0.065, 0.042, 0), at(end, 0.042, 0), at(end + 0.004, 0.008, 0)], 14, 1, 0.04), "leather", shade(tint, 0.9)));
-    const c = cloth();
-    for (const [x, y, out] of [[0.04, neck.y + 0.03, 0.05], [0.13, neck.y - 0.02, 0.045], [0.045, neck.y - 0.23, 0.04], [0.09, neck.y - 0.12, 0.045]]) {
-      const p = v(side * x, y, Math.max(front(f, side * x, y), 0.05) + out);
-      point(c, p, nearest(f.body, p), 1.15);
-    }
-    weave(c, 2, 2);
-    list.push(piece(c, "cotton", shade(tint, 1.12)));
+    list.push(piece(tube(arms, "x", [{ ...at(sx - 0.055, 0, 0), round: 0.045 }, at(sx - 0.02, 0.026, 0), ...[0.15, 0.3, 0.45, 0.6, 0.8].map((t) => at(lerp(sx, end - 0.08, t), 0.024)), at(end - 0.06, 0.026)], 14, 4, 0.04), "cotton", tint));
+    list.push(piece(tube(arms, "x", [at(end - 0.07, 0.026, 0), at(end - 0.065, 0.042, 0), at(end, 0.042, 0), at(end + 0.004, 0.008, 0)], 14, 1, 0.04), "leather", shade(tint, 0.6)));
   }
   return list;
 }
@@ -244,7 +274,7 @@ function apron(f: Fitting, tint: number, tile: Tile = "leather"): Garb[] {
       const at = v(x, y, z + wave * deep - (y > waist ? 0.02 : 0.035) * u ** 4);
       const legs = Math.min(0.8, down * 1.2), side = THREE.MathUtils.smoothstep(x, -0.12, 0.12);
       const skin = y > waist ? nearest(f.body, at) : { j: hips.j, w: [(1 - legs) * 255, legs * side * 255, legs * (1 - side) * 255, 0] };
-      point(c, at, skin, 1 + 0.16 * wave * down);
+      point(c, at, skin, 1 + 0.16 * wave * down - (tile === "cotton" ? 0.22 * Math.max(0, Math.sin(x * 41 + 1) * Math.sin(y * 27)) : 0));
       if (s === 0 || s === columns - 1) edge[s ? 1 : 0].push(at.clone().add(v(0, 0, 0.006)));
       if (r === rows - 1) edge[2].push(at.clone().add(v(0, 0.012, 0.006)));
     }
@@ -273,7 +303,7 @@ function apron(f: Fitting, tint: number, tile: Tile = "leather"): Garb[] {
     const x = side * 0.092, high = neck.y - 0.005;
     const corner = v(x, top, front(f, x, top) + 0.028);
     const over = reachOut(f.body, v(x, neck.y - 0.14, neck.z), "x", v(0, 1, 0), 0.03);
-    const up = Math.max(high, neck.y - 0.14 + over.far + 0.012);
+    const up = THREE.MathUtils.clamp(neck.y - 0.14 + over.far + 0.012, high - 0.05, high - 0.015);
     list.push(band(f, [corner, v(x, neck.y - 0.05, front(f, x, neck.y - 0.05) + 0.014), v(x, up, neck.z),
       v(x * 0.8, neck.y - 0.09, -front(f, x, neck.y - 0.09, -1) - 0.012), v(-x * 0.7, waist + 0.03, -front(f, -x * 0.7, waist + 0.03, -1) - 0.016)], v(0.038, 0, 0), tile, dark));
     const buckle = new THREE.TorusGeometry(0.024, 0.007, 4, 4).rotateZ(Math.PI / 4).translate(corner.x, corner.y + 0.012, corner.z + 0.012);

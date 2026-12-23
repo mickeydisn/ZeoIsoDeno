@@ -124,5 +124,8 @@ export function tube(body: Flesh[], axis: "x" | "y", rings: Ring[], around: numb
     }
   });
   weave(c, rings.length, around + 1);
+  // wound the other way when the rings go up (or towards -x): the faces must look outward for the dark line around
+  const way2 = rings[rings.length - 1].centre[axis] - rings[0].centre[axis];
+  if (up ? way2 > 0 : way2 < 0) for (let i = 0; i < c.index.length; i += 3) [c.index[i + 1], c.index[i + 2]] = [c.index[i + 2], c.index[i + 1]];
   return c;
 }

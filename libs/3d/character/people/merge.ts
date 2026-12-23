@@ -77,6 +77,12 @@ function join(list: Added[]): THREE.BufferGeometry {
   return out;
 }
 
+/** Keeps only the triangles of an arm that reach beyond `x` (rest pose, arms out): the rest is inside the sleeve. */
+function below(g: THREE.BufferGeometry, x: number): void {
+  const p = g.getAttribute("position"), index = Array.from(g.index!.array);
+  g.setIndex(index.filter((_, i) => [0, 1, 2].some((k) => Math.abs(p.getX(index[i - i % 3 + k])) > x)));
+}
+
 /** The geometry of `look` at detail `lod` (0 close, 1 near, 2 far), in the rest pose. */
 export function buildPerson(people: People, look: Look, lod: number): THREE.BufferGeometry {
   const wear = outfit(people.parts, look), sex = wear.posed.split(" ")[0] as Sex, names = people.file.joints, file = people.file.sexes[sex]!;
@@ -84,12 +90,15 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   const part = (piece: string) => reshape(people.geometry(sex, piece, lod), names, at, wear.shape);
   const list: Added[] = [], cloud: Float32Array[] = [];
   const rest = (n: string) => new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(file.joints[names.indexOf(n)].inverse).invert());
+  const sleeved = wear.sewn.some(([n]) => n === "shirt" || n === "coat");
   for (const [piece, tile, tint] of wear.worn) {
     const source = part(piece);
     const flat = sex === "female" ? FLAT[piece] : undefined;
     const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source, wear.brow)
       : flat !== undefined ? straight(source, rest("spine_03"), rest("pelvis"), flat, piece === "head" ? rest("neck_01").y - 0.02 : Infinity)
       : source;
+    // bare upper arms would come through a sleeve: under cloth only the forearms and hands are kept
+    if (sleeved && piece === "arms") below(g, Math.abs(rest("lowerarm_l").x));
     list.push({ g, tile, tint, kind: /hair|brows|eyes|apron|skirt|torso|legs|shorts|bandeau|bib|kilt|robe|poncho|cape|loincloth|yoke|shirt/.test(piece) ? NO_LINE : 0 });
     if (/tunic|skirt|trousers|apron|vest|coat|torso|robe|kilt|bib|poncho|cape|shorts|yoke|shirt/.test(piece)) cloud.push(g.getAttribute("position").array as Float32Array);
   }
@@ -99,10 +108,13 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
       const source = part(piece), flat = sex === "female" ? FLAT[piece] : undefined;
       return flesh(flat === undefined ? source : straight(source, rest("spine_03"), rest("pelvis"), flat, Infinity), names);
     });
+    // under a vest or a coat the shirt keeps only its sleeves and collar
+    const under = wear.sewn.some(([n]) => n === "vest" || n === "coat") ? wear.sewn.find(([n]) => n === "shirt")?.[1] : undefined;
     for (const [name, tint] of wear.sewn) {
       const skull = [part("head"), part(file.meshes.hair_buns ? "hair_buns" : "hair_long")].flatMap((g) => flesh(g, names));
-      for (const made of GARMENTS[name]({ body, skull, rest, joint: (n) => names.indexOf(n) }, tint)) {
-        list.push({ ...made, kind: NO_LINE });
+      for (const made of GARMENTS[name]({ body, skull, rest, joint: (n) => names.indexOf(n), under }, tint)) {
+        // closed cloth has the dark line of the person; flat strips would show their backs
+        list.push({ ...made, kind: made.g.userData.flat ? NO_LINE : 0 });
         // what is put on after lies on top of what is already worn
         body.push(...flesh(made.g, names));
         cloud.push(made.g.getAttribute("position").array as Float32Array);
@@ -119,7 +131,10 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   }
   const held = NO_LINE + PLAIN;
   // hats and loads stay at every detail: they tell the trades apart from far
-  for (const name of wear.gear) for (const p of GEAR[name](rest)) list.push({ ...p, joint: names.indexOf(p.joint), kind: held });
+  const hair = wear.worn.find(([, tile]) => tile === "hair")?.[2];
+  for (const name of wear.gear) {
+    for (const p of GEAR[name](rest)) list.push({ ...p, tint: p.tile === "hair" ? hair : p.tint, joint: names.indexOf(p.joint), kind: PLAIN });
+  }
   if (wear.basket) for (const p of basketParts(wear.basket, chest)) list.push({ ...p, joint: names.indexOf("spine_03"), kind: PLAIN });
   if (wear.tool) for (const p of toolParts(wear.tool)) list.push({ ...p, joint: names.length, kind: held });
   for (const p of logParts()) list.push({ ...p, joint: names.length + 1, kind: held + LOG });
