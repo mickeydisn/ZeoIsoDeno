@@ -28,21 +28,20 @@ export class LandIso implements SceneLand {
 
   // ---------- the levels, for the screen ----------
 
-  /** The level of tile (x, y): the land's own, or the flat one under a building. */
+  /** The level of tile (x, y): the land's own, or the one the game gave it. */
   groundAt = (x: number, y: number): number => this.flat.get(key(x, y)) ?? this.land.lvlAt(x, y);
   /** The one drawn: whole steps (the cartoon ground). */
   levelAt = (x: number, y: number): number => terrace(this.groundAt(x, y));
 
-  /** The ground of these tiles is drawn at one level: the one of the middle tile, where the building stands. */
-  flatten(cells: Point[]): number {
+  /** The level a building stands at: the one of its middle tile. */
+  middle(cells: Point[]): number {
     const xs = cells.map((c) => c.x), ys = cells.map((c) => c.y), x = Math.min(...xs), y = Math.min(...ys);
-    const level = this.land.lvlAt(x + Math.floor((Math.max(...xs) - x + 1) / 2), y + Math.floor((Math.max(...ys) - y + 1) / 2));
-    for (const c of cells) this.flat.set(key(c.x, c.y), level);
-    return level;
+    return this.land.lvlAt(x + Math.floor((Math.max(...xs) - x + 1) / 2), y + Math.floor((Math.max(...ys) - y + 1) / 2));
   }
-  /** The ground of these tiles is the land's own again. */
-  unflatten(cells: Point[]): void {
-    for (const c of cells) this.flat.delete(key(c.x, c.y));
+  /** The game gives this tile a level of its own (a building, a path, a rail); null: the land's again. */
+  setLevel(x: number, y: number, level: number | null): void {
+    if (level === null) this.flat.delete(key(x, y));
+    else this.flat.set(key(x, y), level);
   }
 
   // ---------- the chunks ----------

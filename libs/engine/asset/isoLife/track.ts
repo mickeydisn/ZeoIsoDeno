@@ -34,13 +34,13 @@ function stones(u: number, v: number, n: number, tones: Rgb[], joint: Rgb, gap: 
   return tones[Math.floor(noise((col + n) % n, (row + n) % n) * tones.length) % tones.length];
 }
 
-interface Look {
+export interface Look {
   half: number;
   rim: Rgb;
   paint: (u: number, v: number, at: Near) => Rgb;
 }
 
-const LOOKS: Record<Road, Look> = {
+export const LOOKS: Record<Road, Look> = {
   earth: { half: 0.22, rim: rgb(0x8a6440), paint: (u, v, at) => noise(Math.floor(u * 22), Math.floor(v * 22)) > 0.93 ? rgb(0x97714b) : Math.abs(at.d - 0.1) < 0.03 ? rgb(0xb0865a) : rgb(0xc29a6a) },
   planks: {
     half: 0.27,
@@ -91,7 +91,7 @@ export function pavementCell(dir: number): Raster {
 const STEEL = rgb(0xe4e9f0), STEEL_SIDE = rgb(0x6a7080), BALLAST = rgb(0xa89d8c), BALLAST_DARK = rgb(0x8d8272);
 
 /** Rails over their sleepers; `lines` may hold several ways through the tile (a switch). */
-function track(kind: Rail, lines: Line[], u: number, v: number): Rgb | undefined {
+export function track(kind: Rail, lines: Line[], u: number, v: number): Rgb | undefined {
   const all = lines.map((l) => near(u, v, l)).filter((at) => !at.past);
   if (!all.length) return undefined;
   if (all.some((at) => Math.abs(at.d - 0.13) < 0.022)) return STEEL;

@@ -5,7 +5,8 @@
  * about a tile. Pure.
  */
 import { CHUNK_SIZE } from "../../core/const.ts";
-import type { Point, WorldView } from "../../game/types.ts";
+import { type GradeLand, gradeLandOf, gradeLine } from "../../game/grade.ts";
+import type { GameState, Point, WorldView } from "../../game/types.ts";
 import { campPatch, type PatchedTile } from "../city/campPatch.ts";
 import type { CityConf } from "../city/conf.ts";
 import { compileMap, type CompiledMap, generateRegion, oreAmountAt } from "./generate.ts";
@@ -27,6 +28,8 @@ export interface LandOptions {
   town?: CityConf | null;
   /** Display factor of the mountains, from the render config. */
   mountains?: number;
+  /** Paths and rails level the ground (game version 2, game/grade.ts). Off: they follow it as it is. */
+  earthworks?: boolean;
 }
 
 const key = (x: number, y: number) => `${x},${y}`;
@@ -47,6 +50,9 @@ export class GameLand {
   private chunks = new Map<number, Held>();
   private ores = new Map<string, number>();
   private taken = new Set<string>();
+  /** The levels moved (the state's `earth`) and, by moved tile, the level of the map. */
+  private earth: Record<string, number> = {};
+  private natural = new Map<string, number>();
 
   constructor(readonly conf: MapConf, files: PlantFiles, opts: LandOptions = {}) {
     this.cm = compileMap(conf);
@@ -55,6 +61,7 @@ export class GameLand {
     const { lvl } = generateRegion(conf, { x: -WINDOW / 2, y: -WINDOW / 2, size: SAMPLES, step: WINDOW / SAMPLES }, undefined, this.cm).fields;
     let min = Infinity, max = -Infinity;
     for (const v of lvl) min = Math.min(min, v), max = Math.max(max, v);
+    if (opts.earthworks) this.view.grade = (kind, tiles, s) => gradeLine(kind, tiles, this.gradeLand(s));
     this.relief = { min, unit: unitOf(min, max), mountLvl: conf.world.mountLvl, mountains: opts.mountains ?? 5, grain: 1 };
   }
 
@@ -86,7 +93,54 @@ export class GameLand {
       }
     }
     this.chunks.set(chunkKey(cx, cy), held = { region, corners: new Float32Array(CHUNK_SIZE * CHUNK_SIZE).fill(NaN) });
+    for (const k of Object.keys(this.earth)) {
+      const [tx, ty] = k.split(",").map(Number);
+      if (Math.floor(tx / CHUNK_SIZE) === cx && Math.floor(ty / CHUNK_SIZE) === cy) this.level(tx, ty, this.earth[k]);
+    }
     return held;
+  }
+
+  // ---------- the ground moved ----------
+
+  /** Writes a level on a tile of a chunk already made (null: the level of the map again). */
+  private level(x: number, y: number, level: number | null): void {
+    const k = key(x, y), [held, i] = this.at(x, y), lvl = held.region.fields.lvl;
+    if (!this.natural.has(k)) this.natural.set(k, lvl[i]);
+    lvl[i] = level ?? this.natural.get(k)!;
+    if (level === null) this.natural.delete(k);
+    // the corners around are worked out again, on the chunks beside too
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const near = this.chunks.get(chunkKey(Math.floor((x + dx) / CHUNK_SIZE), Math.floor((y + dy) / CHUNK_SIZE)));
+        if (near) near.corners[(((y + dy) % CHUNK_SIZE + CHUNK_SIZE) % CHUNK_SIZE) * CHUNK_SIZE + ((x + dx) % CHUNK_SIZE + CHUNK_SIZE) % CHUNK_SIZE] = NaN;
+      }
+    }
+  }
+
+  /**
+   * Makes the land that of this state (after an action, a save loaded, an undo): `earth` of the state is
+   * applied, what it no longer holds goes back to the map. Returns the tiles that changed, to draw again.
+   */
+  sync(s: { earth?: Record<string, number> }): Point[] {
+    const next = s.earth ?? {};
+    if (next === this.earth) return [];
+    const before = this.earth, out: Point[] = [];
+    this.earth = next;
+    for (const k of new Set([...Object.keys(before), ...Object.keys(next)])) {
+      if (before[k] === next[k]) continue;
+      const [x, y] = k.split(",").map(Number);
+      this.level(x, y, next[k] ?? null);
+      out.push({ x, y });
+    }
+    return out;
+  }
+
+  /** The land as the grading reads it, for this state. */
+  gradeLand(s: GameState): GradeLand {
+    return gradeLandOf(s, {
+      level: (x, y) => this.natural.get(key(x, y)) ?? this.lvlAt(x, y),
+      water: (x, y) => this.wetTile(x, y),
+    });
   }
 
   // ---------- a tile ----------
@@ -170,7 +224,7 @@ export class GameLand {
     });
   }
 
-  readonly view: Required<WorldView> = {
+  readonly view: Required<Omit<WorldView, "grade">> & Pick<WorldView, "grade"> = {
     near: (x, y, radius) => {
       const out: ReturnType<NonNullable<WorldView["near"]>> = [];
       for (let ty = Math.floor(y - radius); ty <= Math.ceil(y + radius); ty++) {

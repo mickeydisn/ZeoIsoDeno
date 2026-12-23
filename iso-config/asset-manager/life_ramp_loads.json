@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "group": "life_ramp_loads",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_ramp_loads.png",
+  "imgType": "default",
+  "imgWidth": 200,
+  "imgHeight": 272,
+  "anchor": [
+    100,
+    240
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "load_wagon_stone_1_up"
+    },
+    {
+      "row": 1,
+      "label": "load_wagon_stone_1_down"
+    },
+    {
+      "row": 2,
+      "label": "load_wagon_stone_2_up"
+    },
+    {
+      "row": 3,
+      "label": "load_wagon_stone_2_down"
+    },
+    {
+      "row": 4,
+      "label": "load_wagon_stone_3_up"
+    },
+    {
+      "row": 5,
+      "label": "load_wagon_stone_3_down"
+    },
+    {
+      "row": 6,
+      "label": "load_wagon_ore_1_up"
+    },
+    {
+      "row": 7,
+      "label": "load_wagon_ore_1_down"
+    },
+    {
+      "row": 8,
+      "label": "load_wagon_ore_2_up"
+    },
+    {
+      "row": 9,
+      "label": "load_wagon_ore_2_down"
+    },
+    {
+      "row": 10,
+      "label": "load_wagon_ore_3_up"
+    },
+    {
+      "row": 11,
+      "label": "load_wagon_ore_3_down"
+    },
+    {
+      "row": 12,
+      "label": "load_wagon_crate_1_up"
+    },
+    {
+      "row": 13,
+      "label": "load_wagon_crate_1_down"
+    },
+    {
+      "row": 14,
+      "label": "load_wagon_crate_2_up"
+    },
+    {
+      "row": 15,
+      "label": "load_wagon_crate_2_down"
+    },
+    {
+      "row": 16,
+      "label": "load_wagon_crate_3_up"
+    },
+    {
+      "row": 17,
+      "label": "load_wagon_crate_3_down"
+    },
+    {
+      "row": 18,
+      "label": "load_wagon_log_wood_1_up"
+    },
+    {
+      "row": 19,
+      "label": "load_wagon_log_wood_1_down"
+    },
+    {
+      "row": 20,
+      "label": "load_wagon_log_wood_2_up"
+    },
+    {
+      "row": 21,
+      "label": "load_wagon_log_wood_2_down"
+    },
+    {
+      "row": 22,
+      "label": "load_wagon_log_wood_3_up"
+    },
+    {
+      "row": 23,
+      "label": "load_wagon_log_wood_3_down"
+    }
+  ]
+}

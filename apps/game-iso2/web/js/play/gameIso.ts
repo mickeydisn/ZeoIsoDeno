@@ -74,8 +74,12 @@ export class GameIso extends PlayController {
       pickPath: (kind) => this.pickPath(kind),
       look: (x, y) => this.scene.camera.lookAt({ x: x + 0.5, y: y + 0.5 }, 600),
       zoom: (step) => camera.zoomBy(step > 0 ? 1.25 : 0.8),
-      menu: () => window.dispatchEvent(new KeyboardEvent("keydown", { code: "Escape", key: "Escape", bubbles: true })),
-      create: () => void (location.href = "./create.html"),
+      menu: () => globalThis.dispatchEvent(new Event("zeoiso-pause")),
+      // the creative tools paint a world of their own, not the land of the rules: they stay in their page
+      create: () => {
+        this.session?.save();
+        location.href = "./create.html";
+      },
     };
   }
 

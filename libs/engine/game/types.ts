@@ -12,6 +12,7 @@
  * in French; the code only knows codes like "bag_full".
  */
 
+import type { Grade } from "./grade.ts";
 import type { BuildLevel, LevelCost, LevelRules } from "./levels.ts";
 import type { Rail, RailOp } from "./trainTypes.ts";
 import type { Sailing } from "./sailing.ts";
@@ -781,6 +782,10 @@ export interface GameState extends WorldState, LifeState {
   belts?: Belt[];
   /** Stations and trains. */
   rail?: Rail;
+  /** Ground moved under paths and rails (game version 2, grade.ts): "x,y" -> whole level. Absent: the map as it is. */
+  earth?: Record<string, number>;
+  /** The rail ramps: "x,y" -> "l" (low half) or "h" and the way up ("lNE"). */
+  ramps?: Record<string, string>;
   /** Times each tile without a path was walked (with `settings.trailSteps`). */
   wear?: Record<string, number>;
   robots?: Citizen[];
@@ -800,6 +805,11 @@ export interface WorldView {
   water?(tiles: Point[]): Point[];
   /** The tiles among `tiles` a boat can sail, anywhere on the map (waterway.ts). */
   navigable?(tiles: Point[]): Point[];
+  /**
+   * The earthwork a line of `kind` needs along `tiles` (grade.ts). Only a page that grades its land gives it:
+   * without it a path follows the ground as it is.
+   */
+  grade?(kind: PathKind, tiles: Point[], s: GameState): Grade;
 }
 
 // ---------- actions and events ----------
@@ -833,7 +843,7 @@ export type Action =
   | { type: "dismantle"; id: number }
   /** `kind` (when laying): the dirt track by default; a better one improves the tiles that are worse. */
   | ({ type: "rail" } & RailOp)
-  | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind }
+  | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind; earth?: [number, number, number | null][] } // earth: ground given back (undo)
   /** The quarter plan: copies these buildings (and the path tiles around them) `dx`, `dy` tiles away, as building sites. */
   | { type: "stamp"; ids: number[]; dx: number; dy: number }
   | { type: "research"; unlock: string }

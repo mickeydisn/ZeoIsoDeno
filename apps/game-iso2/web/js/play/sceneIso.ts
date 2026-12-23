@@ -58,6 +58,9 @@ const AREA = 16, AREAS = 14;
 const GESTURE: Record<string, string> = { axe: "chop", pickaxe: "mine", hammer: "build" };
 const FPS: Record<string, number> = { stand: 2, walk: 10, gather: 7, chop: 8, mine: 8, build: 8 };
 
+/** A tile and its level, in levels of the land. */
+export type TileLevel = { x: number; y: number; level: number };
+
 export class SceneIso implements GameScene {
   mode: StageMode = "free";
   readonly shift = 0.5;
@@ -75,8 +78,8 @@ export class SceneIso implements GameScene {
   private hidden = new Set<string>();
   /** Changes of the land since the last picture. */
   private changed: Required<Omit<LandChange, "paint">> = { hide: [], show: [], level: [] };
-  /** The tiles made flat, by building. */
-  private flats = new Map<number, Point[]>();
+  /** The tiles whose level the game changed, by who asked (`bld-<id>`, later the paths and the rails). */
+  private flats = new Map<string, TileLevel[]>();
   private paths: unknown = null;
   private slow = 0;
   private fogKey = "";
@@ -213,7 +216,7 @@ export class SceneIso implements GameScene {
       this.list.clear();
       this.effects.clear();
       this.people.clear();
-      for (const id of this.flats.keys()) this.level(id, null);
+      for (const owner of [...this.flats.keys()]) this.setLevels(owner, []);
       this.paths = null;
       this.slow = 0;
     },
@@ -253,12 +256,14 @@ export class SceneIso implements GameScene {
   };
 
   private sync(s: GameState, rules: Rules): void {
-    const gone = new Set(this.flats.keys());
+    const gone = new Set([...this.flats.keys()].filter((k) => k.startsWith("bld-")));
     for (const p of s.placed) {
-      gone.delete(p.id);
-      if (!this.flats.has(p.id)) this.level(p.id, p.cells);
+      const owner = `bld-${p.id}`;
+      if (gone.delete(owner) || !p.cells.length) continue;
+      const level = this.parts.land.middle(p.cells);
+      this.setLevels(owner, p.cells.map(({ x, y }) => ({ x, y, level })));
     }
-    for (const id of gone) this.level(id, null);
+    for (const owner of gone) this.setLevels(owner, []);
     this.list.set("buildings", buildingThings(s, rules));
     // the pieces of path only change with the paths and the buildings
     const paths = `${Object.keys(s.paths).length}|${s.placed.length}|${s.placed.at(-1)?.id}|${Object.values(s.paths).join()}`;
@@ -319,18 +324,21 @@ export class SceneIso implements GameScene {
     this.effects.sway(x, y, this.pictureOf(p), () => !this.hidden.has(tileKey(x, y)) && this.changed.show.push([x, y]));
   }
 
-  /** The ground under a building is flat; `cells` null: as the land made it. */
-  private level(id: number, cells: Point[] | null): void {
-    const { land } = this.parts, old = this.flats.get(id) ?? [];
-    if (cells) {
-      const level = land.flatten(cells);
-      this.flats.set(id, cells);
-      this.changed.level.push(...cells.map(({ x, y }) => ({ x, y, level })));
-    } else {
-      land.unflatten(old);
-      this.flats.delete(id);
-      this.changed.level.push(...old.map(({ x, y }) => ({ x, y, level: null })));
+  /** The levels `owner` gives to some tiles, in the place of those it gave before; none: the land as it was. Only what changes is drawn again. */
+  setLevels(owner: string, tiles: TileLevel[]): void {
+    const { land } = this.parts, now = new Map(tiles.map((t) => [tileKey(t.x, t.y), t])), old = this.flats.get(owner) ?? [];
+    for (const { x, y } of old) {
+      if (now.has(tileKey(x, y))) continue;
+      land.setLevel(x, y, null);
+      this.changed.level.push({ x, y, level: null });
     }
+    for (const t of tiles) {
+      if (old.some((o) => o.x === t.x && o.y === t.y && o.level === t.level)) continue;
+      land.setLevel(t.x, t.y, t.level);
+      this.changed.level.push({ ...t });
+    }
+    if (tiles.length) this.flats.set(owner, tiles);
+    else this.flats.delete(owner);
   }
 
   // ---------- the hours ----------

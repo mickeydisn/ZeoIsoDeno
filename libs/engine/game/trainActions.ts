@@ -85,6 +85,7 @@ export function railAction(c: Ctx, a: RailOp): Why | null {
   if (a.op === "station") {
     const k = tileKey(a.x, a.y);
     if (!net.has(k)) return { code: "need_rail" };
+    if (s.ramps?.[k]) return { code: "need_rail" }; // a station stands on the level
     if (rail.stations.some((x) => x.x === a.x && x.y === a.y)) return unknown;
     const no = pay(c, TRAIN_COSTS.station);
     if (no) return no;

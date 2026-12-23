@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "group": "life_ramps",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_ramps.png",
+  "imgType": "default",
+  "imgWidth": 144,
+  "imgHeight": 112,
+  "anchor": [
+    72,
+    104
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "path_rail_ramp_low"
+    },
+    {
+      "row": 1,
+      "label": "path_rail_ramp_high"
+    },
+    {
+      "row": 2,
+      "label": "path_erail_ramp_low"
+    },
+    {
+      "row": 3,
+      "label": "path_erail_ramp_high"
+    }
+  ]
+}

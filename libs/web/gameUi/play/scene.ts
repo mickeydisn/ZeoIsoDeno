@@ -62,6 +62,8 @@ export interface RouteShown {
   links: Point[][];
   /** Is there a path on this tile already? */
   on: (x: number, y: number) => boolean;
+  /** A page that grades its land: the tiles to dig, to fill, and those a bridge spans (water or a deep hollow). */
+  earth?: { dig: Point[]; fill: Point[]; bridges: Point[] };
 }
 
 /** What a building reaches, as tiles. */

@@ -4,7 +4,7 @@
  * annuler une pose, c'est reprendre le bâtiment (le sac est rendu) ; annuler une reprise, c'est le reposer.
  * Une ligne tirée à la souris compte pour un seul geste.
  */
-import type { Action, GameEvent, Point } from "@iso-engine/game/types.ts";
+import type { Action, GameEvent, PathKind, Point } from "@iso-engine/game/types.ts";
 
 export const HISTORY_SIZE = 20;
 
@@ -18,10 +18,18 @@ export interface Piece {
   cells: Point[];
 }
 
+/** A path or rail line that moved earth: its new tiles, and the level each moved tile had (null: the map's). */
+export interface LaidLine {
+  tiles: Point[];
+  kind: PathKind;
+  earth: [number, number, number | null][];
+}
+
 /** "made" : le joueur a posé ; "taken" : le joueur a repris. */
 export interface Step {
   kind: "made" | "taken";
   pieces: Piece[];
+  line?: LaidLine;
 }
 
 export interface Outcome {
@@ -48,7 +56,7 @@ export class History {
 
   /** Une pose ou une reprise du joueur vient d'avoir lieu. Ce qu'on avait à refaire est perdu. */
   record(step: Step): void {
-    if (!step.pieces.length) return;
+    if (!step.pieces.length && !step.line) return;
     this.past.push(step);
     if (this.past.length > HISTORY_SIZE) this.past.shift();
     this.future = [];
@@ -67,10 +75,24 @@ export class History {
     return this.run(this.future, this.past);
   }
 
+  /** A line is taken off with its earth given back, or laid again (the rules grade it anew). */
+  private line(kind: Step["kind"], line: LaidLine, from: Step[], to: Step[]): Outcome {
+    const off = kind === "made";
+    const events = this.send(off ? { type: "path", tiles: line.tiles, on: false, earth: line.earth } : { type: "path", tiles: line.tiles, on: true, kind: line.kind });
+    const no = events.find((e) => e.type === "refused");
+    if (no?.type === "refused") {
+      from.push({ kind, pieces: [], line });
+      return { done: 0, refused: no.text };
+    }
+    to.push({ kind: off ? "taken" : "made", pieces: [], line });
+    return { done: 1, refused: "" };
+  }
+
   /** Défait le dernier geste de `from` et le range dans `to`. Ce qui est refusé reste dans `from`. */
   private run(from: Step[], to: Step[]): Outcome {
     const step = from.pop();
     if (!step) return { done: 0, refused: "" };
+    if (step.line) return this.line(step.kind, step.line, from, to);
     // le geste contraire : une pose se défait en reprenant, une reprise en reposant
     const back: Piece[] = [], left: Piece[] = [];
     let refused = "";

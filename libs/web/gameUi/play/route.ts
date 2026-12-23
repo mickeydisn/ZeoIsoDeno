@@ -3,6 +3,7 @@
  * (left button) or erased (right button) when it is let go. The page gives the tool that computes the trail.
  */
 import type { PathTile, Point, Rules } from "@iso-engine/game/types.ts";
+import type { LaidLine } from "../undo.ts";
 import type { GameSession } from "../session.ts";
 import type { HudView } from "./screen.ts";
 
@@ -13,6 +14,8 @@ export interface RouteHand {
   straight: boolean;
   /** A trail was drawn over water before the bridge is known (the tutorial speaks of it). */
   onNeedBridge: () => void;
+  /** A line was laid and moved earth (a page that grades its land). */
+  onLaid: (line: LaidLine) => void;
   /** The button goes down on `tile` (0: lay, 2: erase); the right one during a stroke undoes it. */
   start(button: number, tile: Point | null): void;
   /** By hand, a bend, the other bend. */
