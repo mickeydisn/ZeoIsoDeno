@@ -3,11 +3,12 @@ import { assert, assertEquals } from "@std/assert";
 import { type CanalLand, planCanal, planFill } from "../canal.ts";
 import { gradeLandOf, gradeLine } from "../grade.ts";
 import { add } from "../inventory.ts";
+import { progressOf } from "../objectives.ts";
 import { gradePlot } from "../plot.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Placed, Point, Rules, WorldView } from "../types.ts";
-import { viaductState } from "../viaduct.ts";
+import { crosses, viaductState } from "../viaduct.ts";
 import { findWaterway, lowBridges } from "../waterway.ts";
 import { R } from "./hameau.ts";
 
@@ -129,4 +130,25 @@ Deno.test("a canal is drawn through the middle arch in one stroke, not through t
 Deno.test("its deck is not erased by hand; it goes when the viaduct is taken back", () => {
   const s = start();
   assertEquals(play(s, { type: "path", tiles: row(30, 34), on: false }).no?.reason, "path_nothing");
+});
+
+Deno.test("a train whose way goes over it runs faster, and asks nothing where the rule is not there", () => {
+  let s = rails(start(), WEST).s;
+  s = rails(s, [...EAST].reverse()).s;
+  const way = row(12, 52).map((t) => `${t.x},${t.y}`);
+  s.rail = { stations: [], trains: [{ id: 1, wagons: 0, cargo: [], tiles: way, at: 8, clear: 40, speed: 2, coal: 50, stops: [], stop: 0, waiting: false, waited: 0, gas: 1 } as never] };
+  assertEquals([crosses(s, s.rail!.trains[0]), crosses(s, s.rail!.trains[0], true)], [true, false]);
+  const top = (trains?: number) => {
+    let g = s, most = 0;
+    const of = { ...rules, settings: { ...rules.settings, viaduct: { build: "viaduct", deck: 6, trains } } };
+    for (let i = 0; i < 40; i++) g = play(g, { type: "tick", dt: 0.1 }, of).s, most = Math.max(most, g.rail!.trains[0].speed);
+    return most;
+  };
+  const plain = top(), swift = top(0.25);
+  assert(Math.abs(swift / plain - 1.25) < 0.01, `${plain} ${swift}`);
+  const on = { ...s, rail: { ...s.rail!, trains: [{ ...s.rail!.trains[0], at: 20 }] } };
+  assertEquals(progressOf({ type: "viaductTrain", age: 9 }, on, rules), { have: 1, need: 1 });
+  assertEquals(progressOf({ type: "viaductTrain", age: 9 }, s, rules).have, 0);
+  assertEquals(progressOf({ type: "viaductTrain", age: 9 }, { ...s, age: 9 }, rules).have, 1);
+  assertEquals(progressOf({ type: "viaductTrain", age: 9, past: "later" }, { ...s, done: ["later"] }, rules).have, 1);
 });

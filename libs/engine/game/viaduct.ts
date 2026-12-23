@@ -56,6 +56,12 @@ export interface ViaductState {
   water: boolean;
 }
 
+/** Does the way of a train go over a viaduct? `now`: is the train on it? */
+export function crosses(s: Laid, t: { tiles: string[]; at: number }, now = false): boolean {
+  const way = now ? [t.tiles[Math.floor(t.at)]] : t.tiles;
+  return openViaducts(s).some((p) => way.includes(keyOf(deckTiles(p)[MID])));
+}
+
 /** What is joined to a viaduct and what is missing, for its picture and its words. */
 export function viaductState(s: Laid & Pick<GameState, "canals">, p: Placed): ViaductState {
   const tiles = deckTiles(p), ends = deckEnds(p), rail = (t: Point) => isRail(s.paths[keyOf(t)]);

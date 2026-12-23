@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "group": "life_bridge_arches",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_bridge_arches.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 320,
+  "anchor": [
+    96,
+    312
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "bridge_arches_0_up3"
+    },
+    {
+      "row": 1,
+      "label": "bridge_arches_1_up3"
+    },
+    {
+      "row": 2,
+      "label": "bridge_arches_2_up3"
+    },
+    {
+      "row": 3,
+      "label": "bridge_arches_3_up3"
+    },
+    {
+      "row": 4,
+      "label": "bridge_arches_4_up3"
+    },
+    {
+      "row": 5,
+      "label": "bridge_arches_0_up4"
+    },
+    {
+      "row": 6,
+      "label": "bridge_arches_1_up4"
+    },
+    {
+      "row": 7,
+      "label": "bridge_arches_2_up4"
+    },
+    {
+      "row": 8,
+      "label": "bridge_arches_3_up4"
+    },
+    {
+      "row": 9,
+      "label": "bridge_arches_4_up4"
+    },
+    {
+      "row": 10,
+      "label": "bridge_arches_0_up5"
+    },
+    {
+      "row": 11,
+      "label": "bridge_arches_1_up5"
+    },
+    {
+      "row": 12,
+      "label": "bridge_arches_2_up5"
+    },
+    {
+      "row": 13,
+      "label": "bridge_arches_3_up5"
+    },
+    {
+      "row": 14,
+      "label": "bridge_arches_4_up5"
+    },
+    {
+      "row": 15,
+      "label": "bridge_arches_0_up6"
+    },
+    {
+      "row": 16,
+      "label": "bridge_arches_1_up6"
+    },
+    {
+      "row": 17,
+      "label": "bridge_arches_2_up6"
+    },
+    {
+      "row": 18,
+      "label": "bridge_arches_3_up6"
+    },
+    {
+      "row": 19,
+      "label": "bridge_arches_4_up6"
+    },
+    {
+      "row": 20,
+      "label": "bridge_arches_0_up7"
+    },
+    {
+      "row": 21,
+      "label": "bridge_arches_1_up7"
+    },
+    {
+      "row": 22,
+      "label": "bridge_arches_2_up7"
+    },
+    {
+      "row": 23,
+      "label": "bridge_arches_3_up7"
+    },
+    {
+      "row": 24,
+      "label": "bridge_arches_4_up7"
+    },
+    {
+      "row": 25,
+      "label": "bridge_arches_0_up8"
+    },
+    {
+      "row": 26,
+      "label": "bridge_arches_1_up8"
+    },
+    {
+      "row": 27,
+      "label": "bridge_arches_2_up8"
+    },
+    {
+      "row": 28,
+      "label": "bridge_arches_3_up8"
+    },
+    {
+      "row": 29,
+      "label": "bridge_arches_4_up8"
+    },
+    {
+      "row": 30,
+      "label": "bridge_arches_0_up9"
+    },
+    {
+      "row": 31,
+      "label": "bridge_arches_1_up9"
+    },
+    {
+      "row": 32,
+      "label": "bridge_arches_2_up9"
+    },
+    {
+      "row": 33,
+      "label": "bridge_arches_3_up9"
+    },
+    {
+      "row": 34,
+      "label": "bridge_arches_4_up9"
+    },
+    {
+      "row": 35,
+      "label": "bridge_arches_stop"
+    },
+    {
+      "row": 36,
+      "label": "viaduct_house"
+    },
+    {
+      "row": 37,
+      "label": "viaduct_keeper"
+    },
+    {
+      "row": 38,
+      "label": "viaduct_ladder"
+    }
+  ]
+}

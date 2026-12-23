@@ -5,7 +5,6 @@
  *   base_<id>       the building without its moving parts, and part_<id>_0..3 the frames of those parts
  *   lit_<id>        over it at night: its windows and fires
  *   lvl_<id>_2, _3  over it: the roof and the pieces of levels 2 and 3 (buildings that rise)
- *   cut_viaduc_<part>  the parts of the viaduct alone: arches, deck, gates, river
  * and, for the building site, site_<size>_0..4: the progress of a site of 1, 2 or 3 tiles a side. Pure.
  */
 import type { CartoonFace } from "../../../asset/cartoon/render.ts";
@@ -15,7 +14,7 @@ import { type SheetRow, singleGroup, singleSheet } from "../singleSheet.ts";
 import type { ColoredFace, Vec3 } from "../types.ts";
 import { hutSign, isoDress } from "./isoDress.ts";
 import { type Dress, levelFaces } from "./levelFaces.ts";
-import { cutViaduct, isoViaduct } from "./isoViaduct.ts";
+import { isoViaduct } from "./isoViaduct.ts";
 import { isoBlock } from "./isoBlocks.ts";
 import { isoWork } from "./isoWorks.ts";
 import { heighten, stretched } from "./isoHeights.ts";
@@ -101,7 +100,6 @@ function modelRows(id: string, dress?: Dress): SheetRow[] {
   }
   // a monument with pictures of its stages (Piles, Arches, Voie)
   if (id === "viaduc") for (const stage of [1, 2, 3] as const) rows.push(row(`stage_${id}_${stage}`, { faces: isoViaduct(stage) }));
-  if (id === "viaduc") for (const [part, faces] of cutViaduct()) rows.push(row(`cut_${id}_${part}`, { faces }));
   return id === "chantier" ? [...rows, ...siteRows()] : rows;
 }
 

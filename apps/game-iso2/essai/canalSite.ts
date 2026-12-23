@@ -18,9 +18,14 @@ export interface Site {
   ports: [Point, Point];
 }
 
-export function findSite(s: GameState): Site | null {
+/** The map of the kept games. */
+export function loadLand(): GameLand {
   const plants = { models: folder("iso-config/asset-voxel-env/models"), sheets: folder("iso-config/asset-voxel-env/sheets") };
-  const land = new GameLand(landConf(parseMapFiles(folder("iso-config/generator-map/bois-vallee")).conf, "vallee495"), plants, { earthworks: true });
+  return new GameLand(landConf(parseMapFiles(folder("iso-config/generator-map/bois-vallee")).conf, "vallee495"), plants, { earthworks: true });
+}
+
+export function findSite(s: GameState): Site | null {
+  const land = loadLand();
   const row = (a: number, b: number, y: number) => Array.from({ length: b - a + 1 }, (_, i) => ({ x: a + i, y })), col = (x: number, a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => ({ x, y: a + i }));
   const empty = { ...s, paths: {}, bridges: {}, placed: [], earth: {}, ramps: {}, towns: [] } as GameState;
   const rocky = (l: Point[]) => l.some((t) => !land.wetTile(t.x, t.y) && land.blocked([t]));

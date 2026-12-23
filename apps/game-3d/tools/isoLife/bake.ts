@@ -20,6 +20,7 @@ import { overEdge, WAYS_UP } from "@iso-engine/asset/isoLife/waysUp.ts";
 import { bridge, type BridgeLook, BRIDGE_PARTS, foot } from "@iso-engine/asset/isoLife/bridges.ts";
 import { CANAL, shade, waterAnims } from "@iso-engine/asset/isoLife/canal.ts";
 import { VIADUCTS } from "@iso-engine/asset/isoLife/viaduct.ts";
+import { archRows } from "./archRows.ts";
 import { EFFECTS, effectCells, FX_CELL } from "@iso-engine/asset/isoLife/effects.ts";
 import { SEASONS_OF, SPECIES, type Species, tree, treeLabel } from "@iso-engine/asset/isoLife/trees.ts";
 import { iconCell, ICONS } from "@iso-engine/asset/isoLife/icons.ts";
@@ -130,6 +131,7 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   // the high bridges apart, a sheet a material, so that none is taller than a browser draws
   bridge_wood: rows("life_bridge_wood", WORK_CELL, () => stills(raised("bridge_wood"), WORK_CELL)),
   bridge_stone: rows("life_bridge_stone", WORK_CELL, () => stills(raised("bridge_stone"), WORK_CELL)),
+  bridge_arches: rows("life_bridge_arches", WORK_CELL, () => archRows(WORK_CELL)),
   bridge_viaduct: rows("life_bridge_viaduct", WORK_CELL, () => stills(VIADUCTS, WORK_CELL)),
   ...Object.fromEntries((Object.keys(BRIDGE_PARTS) as BridgeLook[]).map((look) => [`bridge_${look}`, rows(`life_bridge_${look}`, WORK_CELL, () => bridgeRows(look))])),
   arms: jobs(() => [{ group: "life_arm", cell: ARM_CELL, anims: armAnims }]),

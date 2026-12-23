@@ -4,6 +4,8 @@
  */
 import type { SceneGround } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, PathTile, Point } from "../../../../../../libs/engine/game/types.ts";
+import { viaductParts } from "../../../../../../libs/engine/game/viaduct.ts";
+import { archLabel, archTiles } from "../viaductThings.ts";
 import { climbShape, climbsOf } from "./climb.ts";
 import { type Ground, key, sideOf, SIDES, xy, levelAt, round3 } from "./geo.ts";
 
@@ -203,9 +205,13 @@ const crossing = (paths: Paths, x: number, y: number): boolean => {
 /** All the roads and rails of the state (the belts: belts.ts). */
 export function pathThings(s: GameState, land: Land, ramps = rampsOf(s.paths, land)): SceneGround[] {
   const built = new Set(s.placed.flatMap((p) => p.cells.map((c: Point) => key(c.x, c.y))));
+  // the deck of a viaduct is drawn with it; the bridge that goes on from it wears its arches
+  const own = viaductParts(s), arches = archTiles(s);
   return Object.entries(s.paths).flatMap(([k, tile]): SceneGround[] => {
+    if (own.has(k)) return [];
     const of = familyOf(tile), [x, y] = xy(k), kind = kindOf(tile), id = `net:${k}`;
     if (of === "belt") return [];
+    if (arches.has(k)) return [piece(id, x, y, "rail", archLabel(arches.get(k)!, s.decks![k] - land.level(x, y)), joinsOf(s.paths, x, y, "rail") & 5 ? "NE" : "NW")];
     if (k in s.bridges) return [bridge(s, land, x, y, tile)];
     if (of === "rail") {
       const ramp = ramps.get(k), mask = joinsOf(s.paths, x, y, "rail");
