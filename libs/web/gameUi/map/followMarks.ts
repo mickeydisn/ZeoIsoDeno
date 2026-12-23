@@ -52,6 +52,8 @@ const SHAPES: Record<ThingKind | "target" | "cross", number[][]> = {
   train: [[-7, -3], [7, -3], [7, 3], [-7, 3]],
   cross: [[-2, -7], [2, -7], [2, -2], [7, -2], [7, 2], [2, 2], [2, 7], [-2, 7], [-2, 2], [-7, 2], [-7, -2], [-2, -2]],
 };
+/** The people of the second towns, drawn as dots. */
+export const TOWN_FOLK = "#ffe9a8";
 export type SignKind = keyof typeof SHAPES;
 
 export function drawSign(g: Ctx, kind: SignKind, at: Point, color: string, size = 1): void {

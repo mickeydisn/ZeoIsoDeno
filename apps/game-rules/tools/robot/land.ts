@@ -3,7 +3,7 @@
  * (with its real footprint) has a path beside it. A big one takes a block of lots.
  */
 import { withFarm } from "../../../../libs/engine/game/nourriture.ts";
-import { harvestRuleFor } from "../../../../libs/engine/game/rules.ts";
+import { givesItem, harvestRuleFor } from "../../../../libs/engine/game/rules.ts";
 import { footprintOf } from "../../../../libs/engine/game/footprints.ts";
 import { revealed } from "../../../../libs/engine/game/fog.ts";
 import type { BuildDef, Point } from "../../../../libs/engine/game/types.ts";
@@ -60,7 +60,7 @@ export class Land {
   /** The plants giving `item` around, those the fields have grown included (as the rules count them). */
   private standing(mid: Point, radius: number, item: string): number {
     const { p } = this, view = withFarm(p.world.view, p.s)!;
-    return view.near!(mid.x, mid.y, radius).filter((q) => harvestRuleFor(p.rules, q.sheet, q.label)?.gives?.id === item && p.s.harvested[key(q.x, q.y)] !== null).length;
+    return view.near!(mid.x, mid.y, radius).filter((q) => givesItem(harvestRuleFor(p.rules, q.sheet, q.label), item) && p.s.harvested[key(q.x, q.y)] !== null).length;
   }
 
   spot(def: BuildDef, at: Point, outpost = false, to?: Point): Spot | null {

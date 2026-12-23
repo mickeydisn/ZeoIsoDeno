@@ -79,7 +79,7 @@ export class LandSheet {
       this.stale = true;
       this.ready = null;
     }
-    from.plates.look(s);
+    from.plates.look(s, rules);
     if (from.plates.version === this.version) return;
     this.version = from.plates.version;
     this.stale = true;
@@ -168,7 +168,7 @@ export class LandSheet {
       }
     }
     g.setTransform(scale, 0, 0, scale, 0, 0);
-    if (this.far) drawBuilt(g, s, rules, x, y, side);
+    if (this.far) drawBuilt(g, plates.withTowns(s), rules, x, y, side);
     g.imageSmoothingEnabled = true;
     if (fogOn(rules)) this.fog(g);
   }

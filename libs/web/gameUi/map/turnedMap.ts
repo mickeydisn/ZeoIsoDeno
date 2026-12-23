@@ -5,8 +5,9 @@
  */
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import type { SceneLand } from "../play/scene.ts";
-import { drawName, drawPlayer, drawSign, INK, type SignKind } from "./followMarks.ts";
+import { drawDots, drawName, drawPlayer, drawSign, INK, type SignKind, TOWN_FOLK } from "./followMarks.ts";
 import { fit, fromMap, toMap } from "./followMath.ts";
+import { townWalkers } from "./followTowns.ts";
 import { type LayerId, layerSpots } from "./layers.ts";
 import { LandSheet } from "./landSheet.ts";
 import { type Thing, thingsOf } from "./mapCanvas.ts";
@@ -153,6 +154,8 @@ export class TurnedMap {
     g.setLineDash([]);
     const things = thingsOf(data), taken: { x: number; y: number; half: number }[] = [];
     for (const t of things) drawSign(g, t.kind, this.on(t), t.color, t.id === this.tip ? 1.3 : 1);
+    // the people of the towns, once their streets can be told apart
+    if (this.view.k > 1.5) drawDots(g, townWalkers(state, rules, performance.now() / 1000, (x, y) => this.land!.wetTile(x, y)).map(this.on), Math.min(3, this.view.k * 0.5), TOWN_FOLK);
     if (state.player) drawPlayer(g, this.on(state.player), -Math.PI / 2);
     // the names: the one under the mouse, then those that have room
     for (const t of [...things].sort((a, b) => Number(b.id === this.tip) - Number(a.id === this.tip))) {

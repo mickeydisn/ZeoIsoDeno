@@ -114,6 +114,7 @@ export class Tips {
       far: this.play.aim.far,
       item: gives?.id ?? null,
     };
+    if (rule?.also && gives) tip.gives += `, ${rule.also.n} ${nameOf(rules, rule.also.id)}`;
     const held = rule && gesture(rule, s.state, rules).item;
     if (held) tip.gives += ` · ${say(rules, "ui_with_tool", { name: nameOf(rules, held) })}`;
     if (tip.hint.startsWith("act_")) tip.hint = say(rules, "act_default");

@@ -418,13 +418,27 @@
       "line": "minute",
       "text": "Le ciel attend un appel. Recherche l'antenne.",
       "when": { "type": "unlocked", "unlock": "antenne" },
-      "next": "m_antenna"
+      "next": "m_antenna_base"
     },
     {
       "id": "m_antenna",
       "line": "minute",
       "text": "Bâtis l'antenne.",
       "when": { "type": "built", "build": "antenna", "n": 1 }
+    },
+    {
+      "id": "m_antenna_base",
+      "line": "minute",
+      "text": "Antenne : coule le socle.",
+      "when": { "type": "stage", "build": "antenna", "n": 1 },
+      "next": "m_antenna_mast"
+    },
+    {
+      "id": "m_antenna_mast",
+      "line": "minute",
+      "text": "Antenne : dresse le mât.",
+      "when": { "type": "stage", "build": "antenna", "n": 2 },
+      "next": "m_antenna"
     },
     {
       "id": "l_wire",

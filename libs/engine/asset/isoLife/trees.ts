@@ -4,6 +4,7 @@
  * VoxTree label a harvest rule names. Pure.
  */
 import type { Vec3 } from "../voxelEnv/types.ts";
+import { rockLook, rockPicture } from "./rocks.ts";
 import { hashName, subRng } from "../voxelEnv/params.ts";
 import { add, ball, bar, box, type Poly, scale } from "./solid.ts";
 
@@ -34,8 +35,12 @@ export function treePicture(label: string, seed: number, season: Season = "summe
 /**
  * The picture of the plant of tile (x, y): neighbours differ, the same tile never changes. Snow lies on it where the `ground` (rgb) is white.
  * The page and the worker of a game both ask it. */
-export const plantPicture = (label: string, x: number, y: number, ground: readonly number[]): string =>
-  treePicture(label, Math.abs(Math.imul(x, 7) + Math.imul(y, 13) + (x * y >> 2)), isSnowy(ground) ? "winter" : "summer");
+export function plantPicture(label: string, x: number, y: number, ground: readonly number[]): string {
+  const seed = Math.abs(Math.imul(x, 7) + Math.imul(y, 13) + (x * y >> 2)), rock = rockPicture(label, rockLook(ground), seed);
+  // a stone also turns by the tile it is on
+  return rock ? `${rock}_${TURNS[(seed >> 3) % 4]}` : treePicture(label, seed, isSnowy(ground) ? "winter" : "summer");
+}
+const TURNS = ["NE", "NW", "SW", "SE"];
 /** Is a ground of this colour (rgb) snow? Its darkest channel says it: the pale tundra (162) is grass, the white taiga (208) is not. */
 export const isSnowy = (ground: readonly number[]): boolean => Math.min(...ground) > 190;
 

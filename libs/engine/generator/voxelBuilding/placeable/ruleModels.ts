@@ -9,6 +9,15 @@ import { BLOCKS, HUTS } from "../../../game/eraLook.ts";
 import { modelOf } from "./buildingModel.ts";
 import { PLACEABLES } from "./placeableData.ts";
 
+/**
+ * The small things of the town kit that no building of the rules shows, but a town or its port draws
+ * (apps/game-3d/web/townView.ts and townPort.ts). Those a rule already shows are not listed twice.
+ */
+export const TOWN_KIT = [
+  "bourgade_well", "bourgade_stall", "bourgade_fence", "bourgade_gate", "bourgade_scarecrow", "bourgade_quay", "bourgade_nets", "bourgade_crane",
+  "bourgade_load_crate", "bourgade_load_sacks", "bourgade_load_cask", "tas_de_bois", "barque_peche", "voilier",
+];
+
 /** `items` gives the colour of what a building makes, for the pieces of its levels. */
 export function ruleModels(builds: BuildDef[], items: ItemDef[] = []): { model: string; age: number; dress?: Dress }[] {
   const dressed = new Map<string, Dress>();
@@ -30,5 +39,6 @@ export function ruleModels(builds: BuildDef[], items: ItemDef[] = []): { model: 
     if (def.salvage && PLACEABLES.some((p) => p.id === def.id)) take(def.id, 1);
   }
   take("chantier", 1);
+  for (const id of TOWN_KIT) take(id, 1);
   return [...found].map(([model, age]) => ({ model, age, dress: dressed.get(model) })).sort((a, b) => a.age - b.age || a.model.localeCompare(b.model));
 }

@@ -1,0 +1,404 @@
+{
+  "version": 1,
+  "group": "life_rocks",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_rocks.png",
+  "imgType": "default",
+  "imgWidth": 128,
+  "imgHeight": 128,
+  "anchor": [
+    64,
+    120
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "rock_small_0_grey"
+    },
+    {
+      "row": 1,
+      "label": "rock_small_0_sand"
+    },
+    {
+      "row": 2,
+      "label": "rock_small_0_moss"
+    },
+    {
+      "row": 3,
+      "label": "rock_small_0_snow"
+    },
+    {
+      "row": 4,
+      "label": "rock_small_1_grey"
+    },
+    {
+      "row": 5,
+      "label": "rock_small_1_sand"
+    },
+    {
+      "row": 6,
+      "label": "rock_small_1_moss"
+    },
+    {
+      "row": 7,
+      "label": "rock_small_1_snow"
+    },
+    {
+      "row": 8,
+      "label": "rock_small_2_grey"
+    },
+    {
+      "row": 9,
+      "label": "rock_small_2_sand"
+    },
+    {
+      "row": 10,
+      "label": "rock_small_2_moss"
+    },
+    {
+      "row": 11,
+      "label": "rock_small_2_snow"
+    },
+    {
+      "row": 12,
+      "label": "rock_small_3_grey"
+    },
+    {
+      "row": 13,
+      "label": "rock_small_3_sand"
+    },
+    {
+      "row": 14,
+      "label": "rock_small_3_moss"
+    },
+    {
+      "row": 15,
+      "label": "rock_small_3_snow"
+    },
+    {
+      "row": 16,
+      "label": "rock_small_4_grey"
+    },
+    {
+      "row": 17,
+      "label": "rock_small_4_sand"
+    },
+    {
+      "row": 18,
+      "label": "rock_small_4_moss"
+    },
+    {
+      "row": 19,
+      "label": "rock_small_4_snow"
+    },
+    {
+      "row": 20,
+      "label": "rock_large_0_grey"
+    },
+    {
+      "row": 21,
+      "label": "rock_large_0_sand"
+    },
+    {
+      "row": 22,
+      "label": "rock_large_0_moss"
+    },
+    {
+      "row": 23,
+      "label": "rock_large_0_snow"
+    },
+    {
+      "row": 24,
+      "label": "rock_large_1_grey"
+    },
+    {
+      "row": 25,
+      "label": "rock_large_1_sand"
+    },
+    {
+      "row": 26,
+      "label": "rock_large_1_moss"
+    },
+    {
+      "row": 27,
+      "label": "rock_large_1_snow"
+    },
+    {
+      "row": 28,
+      "label": "rock_large_2_grey"
+    },
+    {
+      "row": 29,
+      "label": "rock_large_2_sand"
+    },
+    {
+      "row": 30,
+      "label": "rock_large_2_moss"
+    },
+    {
+      "row": 31,
+      "label": "rock_large_2_snow"
+    },
+    {
+      "row": 32,
+      "label": "rock_large_3_grey"
+    },
+    {
+      "row": 33,
+      "label": "rock_large_3_sand"
+    },
+    {
+      "row": 34,
+      "label": "rock_large_3_moss"
+    },
+    {
+      "row": 35,
+      "label": "rock_large_3_snow"
+    },
+    {
+      "row": 36,
+      "label": "rock_large_4_grey"
+    },
+    {
+      "row": 37,
+      "label": "rock_large_4_sand"
+    },
+    {
+      "row": 38,
+      "label": "rock_large_4_moss"
+    },
+    {
+      "row": 39,
+      "label": "rock_large_4_snow"
+    },
+    {
+      "row": 40,
+      "label": "rock_tall_0_grey"
+    },
+    {
+      "row": 41,
+      "label": "rock_tall_0_sand"
+    },
+    {
+      "row": 42,
+      "label": "rock_tall_0_moss"
+    },
+    {
+      "row": 43,
+      "label": "rock_tall_0_snow"
+    },
+    {
+      "row": 44,
+      "label": "rock_tall_1_grey"
+    },
+    {
+      "row": 45,
+      "label": "rock_tall_1_sand"
+    },
+    {
+      "row": 46,
+      "label": "rock_tall_1_moss"
+    },
+    {
+      "row": 47,
+      "label": "rock_tall_1_snow"
+    },
+    {
+      "row": 48,
+      "label": "rock_tall_2_grey"
+    },
+    {
+      "row": 49,
+      "label": "rock_tall_2_sand"
+    },
+    {
+      "row": 50,
+      "label": "rock_tall_2_moss"
+    },
+    {
+      "row": 51,
+      "label": "rock_tall_2_snow"
+    },
+    {
+      "row": 52,
+      "label": "rock_tall_3_grey"
+    },
+    {
+      "row": 53,
+      "label": "rock_tall_3_sand"
+    },
+    {
+      "row": 54,
+      "label": "rock_tall_3_moss"
+    },
+    {
+      "row": 55,
+      "label": "rock_tall_3_snow"
+    },
+    {
+      "row": 56,
+      "label": "rock_tall_4_grey"
+    },
+    {
+      "row": 57,
+      "label": "rock_tall_4_sand"
+    },
+    {
+      "row": 58,
+      "label": "rock_tall_4_moss"
+    },
+    {
+      "row": 59,
+      "label": "rock_tall_4_snow"
+    },
+    {
+      "row": 60,
+      "label": "rock_ore_stone"
+    },
+    {
+      "row": 61,
+      "label": "rock_ore_stone_snow"
+    },
+    {
+      "row": 62,
+      "label": "rock_ore_stone_mid"
+    },
+    {
+      "row": 63,
+      "label": "rock_ore_stone_mid_snow"
+    },
+    {
+      "row": 64,
+      "label": "rock_ore_stone_low"
+    },
+    {
+      "row": 65,
+      "label": "rock_ore_stone_low_snow"
+    },
+    {
+      "row": 66,
+      "label": "rock_ore_coal"
+    },
+    {
+      "row": 67,
+      "label": "rock_ore_coal_snow"
+    },
+    {
+      "row": 68,
+      "label": "rock_ore_coal_mid"
+    },
+    {
+      "row": 69,
+      "label": "rock_ore_coal_mid_snow"
+    },
+    {
+      "row": 70,
+      "label": "rock_ore_coal_low"
+    },
+    {
+      "row": 71,
+      "label": "rock_ore_coal_low_snow"
+    },
+    {
+      "row": 72,
+      "label": "rock_ore_iron"
+    },
+    {
+      "row": 73,
+      "label": "rock_ore_iron_snow"
+    },
+    {
+      "row": 74,
+      "label": "rock_ore_iron_mid"
+    },
+    {
+      "row": 75,
+      "label": "rock_ore_iron_mid_snow"
+    },
+    {
+      "row": 76,
+      "label": "rock_ore_iron_low"
+    },
+    {
+      "row": 77,
+      "label": "rock_ore_iron_low_snow"
+    },
+    {
+      "row": 78,
+      "label": "rock_ore_copper"
+    },
+    {
+      "row": 79,
+      "label": "rock_ore_copper_snow"
+    },
+    {
+      "row": 80,
+      "label": "rock_ore_copper_mid"
+    },
+    {
+      "row": 81,
+      "label": "rock_ore_copper_mid_snow"
+    },
+    {
+      "row": 82,
+      "label": "rock_ore_copper_low"
+    },
+    {
+      "row": 83,
+      "label": "rock_ore_copper_low_snow"
+    },
+    {
+      "row": 84,
+      "label": "rock_ore_clay"
+    },
+    {
+      "row": 85,
+      "label": "rock_ore_clay_snow"
+    },
+    {
+      "row": 86,
+      "label": "rock_ore_clay_mid"
+    },
+    {
+      "row": 87,
+      "label": "rock_ore_clay_mid_snow"
+    },
+    {
+      "row": 88,
+      "label": "rock_ore_clay_low"
+    },
+    {
+      "row": 89,
+      "label": "rock_ore_clay_low_snow"
+    },
+    {
+      "row": 90,
+      "label": "rock_ore_oil"
+    },
+    {
+      "row": 91,
+      "label": "rock_ore_oil_snow"
+    },
+    {
+      "row": 92,
+      "label": "rock_ore_oil_mid"
+    },
+    {
+      "row": 93,
+      "label": "rock_ore_oil_mid_snow"
+    },
+    {
+      "row": 94,
+      "label": "rock_ore_oil_low"
+    },
+    {
+      "row": 95,
+      "label": "rock_ore_oil_low_snow"
+    }
+  ]
+}

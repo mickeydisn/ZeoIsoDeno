@@ -8,8 +8,9 @@ import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { gameStore } from "../packedStore.ts";
 import type { GameScene } from "../play/scene.ts";
-import { drawDots, drawFrame, drawPlace, drawPlayer, drawSign } from "./followMarks.ts";
+import { drawDots, drawFrame, drawPlace, drawPlayer, drawSign, TOWN_FOLK } from "./followMarks.ts";
 import { fit, groundUnder, nextZoom, toMap, ZOOMS, zoomOf } from "./followMath.ts";
+import { townWalkers } from "./followTowns.ts";
 import { LandSheet } from "./landSheet.ts";
 import { type Thing, thingsOf } from "./mapCanvas.ts";
 import { mapData } from "./mapData.ts";
@@ -103,6 +104,7 @@ export class FollowMap {
       if (inside(p)) drawSign(g, t.kind, p, t.color, 0.7);
     }
     drawDots(g, this.walkers(dt, s, on).filter(inside), whole ? 1.4 : Math.max(1.8, Math.min(3, k * 0.6)), "#8fe3ff");
+    drawDots(g, townWalkers(s, rules, performance.now() / 1000, (x, y) => this.scene.land.wetTile(x, y)).map(on).filter(inside), Math.max(1.4, Math.min(2.4, k * 0.5)), TOWN_FOLK);
     const home = homeOf(s), camp = on({ x: home.x + 0.5, y: home.y + 0.5 }), target = this.target && on(this.target);
     // the quest is at the camp: one mark is enough
     if (!target || Math.hypot(target.x - camp.x, target.y - camp.y) > 14) drawPlace(g, "camp", camp, w, height);

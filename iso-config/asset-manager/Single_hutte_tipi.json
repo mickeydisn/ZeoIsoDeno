@@ -5,12 +5,13 @@
   "src": "voxel-single/Single_hutte_tipi.png",
   "imgType": "default",
   "imgWidth": 384,
-  "imgHeight": 224,
+  "imgHeight": 256,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_hutte_tipi","footprint":[2,2],"anchor":[192,152]},
-    {"row":1,"label":"lvl_hutte_tipi_2","footprint":[2,2],"anchor":[192,152]},
-    {"row":2,"label":"lvl_hutte_tipi_3","footprint":[2,2],"anchor":[192,152]}
+    {"row":0,"label":"bld_hutte_tipi","footprint":[2,2],"anchor":[192,184]},
+    {"row":1,"label":"lit_hutte_tipi","footprint":[2,2],"anchor":[192,184]},
+    {"row":2,"label":"lvl_hutte_tipi_2","footprint":[2,2],"anchor":[192,184]},
+    {"row":3,"label":"lvl_hutte_tipi_3","footprint":[2,2],"anchor":[192,184]}
   ]
 }

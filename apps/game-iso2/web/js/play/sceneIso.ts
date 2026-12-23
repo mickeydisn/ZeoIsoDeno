@@ -21,13 +21,16 @@ import { plantPicture } from "../../../../../libs/engine/asset/isoLife/trees.ts"
 import type { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
 import { hasTrunk } from "../../../../../libs/engine/generator/map/plants.ts";
 import type { Aim, GameScene, PlantSeen, RouteShown, SceneCamera, SceneDrawing, SceneLand, SceneModels, SceneMood, ScenePlayer } from "../../../../../libs/web/gameUi/play/scene.ts";
+import { beastsOf } from "../../../../../libs/web/gameUi/play/beasts.ts";
+import { flowsNow } from "../../../../../libs/web/gameUi/flowsNow.ts";
 import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
 import { DrawList } from "./drawList.ts";
 import { bankThings, townSizes } from "./earthThings.ts";
 import { Effects } from "./effects.ts";
 import type { LandIso } from "./landIso.ts";
 import { landShown } from "./landIso.ts";
-import { aimThings, plantUnder, ringOf, TILE_UP } from "./aim.ts";
+import { aimThings, plantUnder, preyUnder, ringOf, TILE_UP } from "./aim.ts";
+import { BeastsIso } from "./beasts.ts";
 import { boxOf, type Earth, ghostThings, routeThings, squareThings, zoneThings } from "./marks.ts";
 import { nightAt } from "./night.ts";
 import { OutingIso } from "./outing.ts";
@@ -35,7 +38,10 @@ import { NetworkScene } from "./network/network.ts";
 import { deckLift } from "./network/paths.ts";
 import { withRoute } from "./paths.ts";
 import { People } from "./people.ts";
+import { smokeThings } from "./folk.ts";
+import { clockOf } from "../../../../../libs/engine/game/clock.ts";
 import { buildingThings, leftThings } from "./stateThings.ts";
+import { Towns, WALK_STEP } from "./townThings.ts";
 import { dirOf, Walk } from "./walk.ts";
 
 /** What the scene asks of the drawing: `SceneClient` in the page, a list in a test. */
@@ -77,7 +83,14 @@ export class SceneIso implements GameScene {
   private list = new DrawList();
   private effects = new Effects();
   private people = new People();
+  private beasts = new BeastsIso((x, y) => this.open(x, y));
   private outing = new OutingIso();
+  readonly towns = new Towns({
+    wet: (x, y) => this.parts.land.land.wetTile(x, y),
+    level: (x, y) => this.parts.land.levelAt(x, y),
+    dropped: (t) => this.gradedLand.townGrade(t, { paths: {}, placed: [] }).dropped,
+  });
+  private townWait = 0;
   private state: () => GameState | null = () => null;
   private rules: Rules | null = null;
   private shown: MoodShown = { kind: "mood", night: 0, lights: [] };
@@ -90,6 +103,8 @@ export class SceneIso implements GameScene {
   private route: RouteShown | null = null;
   private flats = new Map<string, TileLevel[]>();
   private net = this.newNetwork();
+  /** The buildings at work now. */
+  private busy = new Set<number>();
   /** The goods of the belts, to send with the next picture. */
   private goods: SceneItems | null = null;
   private slow = 0;
@@ -194,6 +209,12 @@ export class SceneIso implements GameScene {
     return { kind: "sprite", id: "player", ...(lift ? { lift } : {}), label: `man_astronaut_${gesture}`, x: round(pos.x - 0.5), y: round(pos.y - 0.5), w: 1, h: 1, dir, clear: true, outline: OUTLINE, fps: FPS[gesture] * (moving && running ? 1.5 : 1) };
   }
 
+  /** A beast may stand there: dry, nothing built, no trunk nor rock. */
+  private open(x: number, y: number): boolean {
+    const { land } = this.parts, p = land.plantAt(x, y);
+    return !land.wetTile(x, y) && !(p && (p.tree || p.sheet === "VoxRock")) && !this.state()?.placed.some((b) => b.cells.some((c) => c.x === x && c.y === y));
+  }
+
   /** What nobody walks through near a point: trunks, buildings, people. */
   private solids(x: number, y: number): Solids {
     const { land } = this.parts, discs = land.land.trunksNear(x - 0.5, y - 0.5, 1.5).map((d) => ({ x: d.x + 0.5, z: d.y + 0.5, r: d.r }));
@@ -203,6 +224,7 @@ export class SceneIso implements GameScene {
       if (!p.built || x < b.x - 2 || x > b.x + b.w + 2 || y < b.y - 2 || y > b.y + b.h + 2) continue;
       boxes.push({ x0: b.x + m, z0: b.y + m, x1: b.x + b.w - m, z1: b.y + b.h - m });
     }
+    boxes.push(...this.towns.solids(x, y));
     for (const p of this.people.places(this.now())) if (Math.hypot(p.x - x, p.y - y) < 2) discs.push({ x: p.x, z: p.y, r: 0.17 });
     return { discs, boxes };
   }
@@ -246,6 +268,9 @@ export class SceneIso implements GameScene {
       this.list.clear();
       this.effects.clear();
       this.people.clear();
+      this.towns.clear();
+      this.townWait = 0;
+      this.beasts.clear();
       for (const owner of [...this.flats.keys()]) this.setLevels(owner, []);
       this.net = this.newNetwork();
       this.goods = { labels: [], at: new Float32Array(0) };
@@ -266,7 +291,7 @@ export class SceneIso implements GameScene {
       this.slow = 0;
     },
     // no plant leans over what is built: a tile round it is cleared
-    covered: (s) => s.placed.flatMap((p) => ringOf(p.cells)),
+    covered: (s) => [...s.placed.flatMap((p) => ringOf(p.cells)), ...(this.rules ? this.towns.covered(s, this.rules) : [])],
     streets: () => [],
     aim: (aim, tool) => {
       this.tool = tool;
@@ -306,7 +331,7 @@ export class SceneIso implements GameScene {
       this.setLevels(owner, p.cells.map(({ x, y }) => ({ x, y, level })));
     }
     for (const owner of gone) this.setLevels(owner, []);
-    this.list.set("buildings", buildingThings(s, rules));
+    this.list.set("buildings", buildingThings(s, rules, this.busy));
   }
 
   private update(dt: number, s: GameState, rules: Rules, me: Point): void {
@@ -314,9 +339,18 @@ export class SceneIso implements GameScene {
     const inside = (z: Citizen) => huts.some((h) => z.x + 0.5 > h.x + 0.3 && z.x + 0.5 < h.x + h.w - 0.3 && z.y + 0.5 > h.y + 0.3 && z.y + 0.5 < h.y + h.h - 0.3);
     this.rules = rules;
     this.list.set("people", this.people.things(s, rules, now, inside, (x, y) => this.deck(x, y)));
+    if ((this.townWait -= dt) <= 0) {
+      const { camera, window } = this.parts.view, middle = toLand(camera.view, window, window.w / 2, window.h / 2, this.parts.land.levelAt(Math.floor(me.x), Math.floor(me.y)));
+      this.townWait = WALK_STEP;
+      this.list.set("towns", this.towns.things(s, rules, [me, middle], now / 1000));
+    }
+    this.list.set("beasts", this.beasts.things(beastsOf(s, rules), me, now));
     this.network(s, rules);
     if ((this.slow -= dt) > 0) return;
     this.slow = SLOW;
+    // at work: nothing stops it, and a workshop has a batch going (as the 3D)
+    this.busy = new Set(flowsNow(s, rules).buildings.filter((b) => b.status === "ok" && (!b.workshop || b.workshop.progress > 0)).map((b) => b.id));
+    this.list.set("buildings", buildingThings(s, rules, this.busy));
     this.list.set("left", leftThings(s, rules, me, LEFT_REACH, (x, y) => this.parts.land.plantAt(x, y, true)));
     const lights: SceneLight[] = s.placed.flatMap((p) => {
       const light = p.built && rules.builds.find((b) => b.id === p.build)?.light, b = boxOf(p.cells);
@@ -324,7 +358,8 @@ export class SceneIso implements GameScene {
     });
     const w = rules.weather && s.age >= (rules.settings.weatherFrom ?? Infinity) ? weatherAt(s.seed, s.time, rules, s.clockStart) : { kind: "clear", power: 0 };
     const of = (kind: string) => w.kind === kind ? w.power : 0;
-    this.shown = { ...this.shown, lights, rain: this.storm ? 1 : of("rain"), snow: of("snow"), fog: of("fog") };
+    this.shown = { ...this.shown, lights, rain: this.storm ? 1 : of("rain"), snow: of("snow"), fog: of("fog"), season: clockOf(s.time, rules.settings, s.clockStart).season };
+    this.list.set("smoke", smokeThings(s, rules));
   }
 
   private events(events: GameEvent[], s: GameState, rules: Rules): void {
@@ -430,13 +465,18 @@ export class SceneIso implements GameScene {
     // the point on the flat top of the tile that was hit
     const p = toLand(view.camera.view, view.window, sx, sy, land.levelAt(tile.x, tile.y));
     const inTile = (v: number, t: number) => Math.min(t + 0.999, Math.max(t, v)), point = { x: inTile(p.x, tile.x), y: inTile(p.y, tile.y) };
+    // the posts and strings of a site let the ground show between them: it answers there too
+    const sites = this.tool ? [] : this.state()?.placed.filter((b) => !b.built) ?? [];
+    const raised = sites.length ? [0, 8, 16, 24].map((up) => view.pick(sx, sy + up * view.camera.view.zoom).tile) : [];
+    const site = sites.find((b) => raised.some((t) => t && b.cells.some((c) => c.x === t.x && c.y === t.y)));
     // a building answers over its whole picture, but to a hand that places another one behind it
     const hit = walls || !this.tool ? this.state()?.placed.find((b) => `bld-${b.id}` === id) : undefined;
-    if (hit) {
+    if (hit ?? site) {
       const near = (c: Point) => Math.hypot(c.x + 0.5 - point.x, c.y + 0.5 - point.y);
-      return { ...none, tile: hit.cells.reduce((a, b) => near(b) < near(a) ? b : a), point };
+      return { ...none, tile: (hit ?? site)!.cells.reduce((a, b) => near(b) < near(a) ? b : a), point };
     }
-    const plant = plantUnder(land, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy, tile, (p) => Math.hypot(p.x - me.x, p.y - me.y) <= reach);
+    const prey = preyUnder(this.beasts.prey, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy);
+    const plant = prey ?? plantUnder(land, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy, tile, (p) => Math.hypot(p.x - me.x, p.y - me.y) <= reach);
     return { plant, tile, point, far: !!plant && Math.hypot(plant.x - me.x, plant.y - me.y) > reach };
   }
 }

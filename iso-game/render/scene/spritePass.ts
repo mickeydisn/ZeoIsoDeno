@@ -21,7 +21,8 @@ import { Tints } from "./tints.ts";
 type Ctx = OffscreenCanvasRenderingContext2D;
 
 /** A tile must hide this much of a sprite behind it to be painted again (px), and rise at least so many levels. */
-const HILL_PX = 6, HILL = 0.3;
+// steps of one level are not painted again: the lone tile bit the crowns of the trees behind it, and no wall showed why
+const HILL_PX = 6, HILL = 1.5;
 /** How many tiles in front a hill is looked for. */
 const HILL_REACH = 7;
 /** Under this size (device px per px at zoom 1) hills are not painted again: nothing would be seen. */
@@ -60,6 +61,15 @@ export interface PlayerSpot {
   y: number;
 }
 
+/** A lit picture, where it is on the canvas (px), at `q` px of the canvas for one of the sheet. */
+export interface Glow {
+  cell: Cell;
+  x: number;
+  y: number;
+  q: number;
+  alpha: number;
+}
+
 export class SpritePass {
   private jobs: Job[] = [];
   private order = new Float64Array(4096);
@@ -73,6 +83,8 @@ export class SpritePass {
   readonly atlas = new Atlas();
   /** Far away: the tiles whose plants are drawn again, being in front of a sprite. */
   private before = new Set<number>();
+  /** The lit windows and fires of this picture: the night leaves them their light. */
+  readonly glows: Glow[] = [];
   /** Something moves by itself: the next frame is not the same. */
   moving = false;
   drawn = 0;
@@ -87,6 +99,7 @@ export class SpritePass {
   draw(ctx: Ctx, screen: SceneScreen, list: SceneList, player: string | undefined, now: number, dt: number): void {
     this.count = 0;
     this.moving = false;
+    this.glows.length = 0;
     this.hillsNow.clear();
     this.before.clear();
     this.atlas.begin(screen.zoom / SHEET_SCALE, now);
@@ -150,8 +163,18 @@ export class SpritePass {
       this.moving = true;
       frame = (frame + Math.floor(now / 1000 * s.fps)) % Math.max(1, this.sheets.frames(s.label));
     }
-    let cell = this.sheets.cell(s.label, s.dir, frame);
+    let cell = this.sheets.cell(s.label, s.dir, frame), over = s.over;
     if (!cell) return;
+    // the stock drawn with its building, or the building with its parts apart: in the place of its picture
+    const full = over?.find((o) => this.sheets.whole(o.label)), filled = full && this.sheets.cell(full.label, s.dir);
+    if (filled) cell = filled, over = over!.filter((o) => o !== full);
+    else if (s.moves) {
+      const anim = this.sheets.anim(s.label), base = anim && this.sheets.cell(anim.base, s.dir);
+      if (base) {
+        this.moving = true;
+        cell = base, over = [{ label: `${anim.part}_${Math.floor(now / 1000 * s.moves) % anim.frames}`, dx: 0, dy: 0 }, ...over ?? []];
+      }
+    }
     if (s.tint) cell = this.tints.of(cell, s.tint);
     const z = this.groundLevel(x, y, s.w, s.h) + liftAt(t, now);
     const sx = screen.x(x, y), sy = screen.y(x, y, z);
@@ -165,15 +188,22 @@ export class SpritePass {
       for (let i = 0; i < s.w; i++) this.hillsBefore(screen, Math.round(x) + i, Math.round(y), z);
       for (let j = 1; j < s.h; j++) this.hillsBefore(screen, Math.round(x), Math.round(y) + j, z);
     }
-    for (const part of s.over ?? []) {
+    for (const part of over ?? []) {
       const shown = part.glow ? alpha * night : alpha;
-      if (shown < 0.02) continue;
-      const over = this.sheets.cell(part.label, part.dir ?? s.dir, part.frame ?? 0);
-      if (!over) continue;
+      // not every building has something that shines
+      if (shown < 0.02 || (part.glow && !this.sheets.has(part.label))) continue;
+      const top = this.sheets.cell(part.label, part.dir ?? s.dir, part.frame ?? 0);
+      if (!top) continue;
       // a part of the whole building (its stock, its lit windows) is cut in strips like it
       const whole = !part.dx && !part.dy, depth = (whole ? x + y : stripDepth(x, y, stripAt(s.w, s.h, part.dx / SX))) - 0.02;
-      this.picture(screen, over, sx + part.dx * screen.zoom, sy + part.dy * screen.zoom, s.w, s.h, depth, shown, whole);
+      if (part.glow) this.glow(screen, top, sx, sy, s.w, s.h, shown);
+      this.picture(screen, top, sx + part.dx * screen.zoom, sy + part.dy * screen.zoom, s.w, s.h, depth, shown, whole);
     }
+  }
+
+  private glow(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, alpha: number): void {
+    const [ax, ay] = cellAnchor(cell.shape, w, h), q = screen.zoom / SHEET_SCALE;
+    this.glows.push({ cell, x: x + (cell.box.x0 - ax) * q, y: y + (cell.box.y0 - ay) * q, q, alpha });
   }
 
   private ghost(screen: SceneScreen, g: Extract<SceneMark, { shape: "ghost" }>): void {

@@ -95,7 +95,8 @@ export class PageScreen implements PlayScreen {
     if (own) ({ hud: this.hud, windows: this.windows, day: this.day } = own);
     else this.hud = new Hud(this.host, rules, words, asks.hud);
     this.tutorial = new TutorialView(rules, words, this.store, { go: (t) => asks.goToThing(t), visit: (n) => asks.visited(n) });
-    this.trips = new OutingView(() => asks.goToOuting());
+    this.trips = new OutingView(() => asks.goToOuting(), () =>
+      [...this.host.querySelectorAll(".jeu-tuto, .i2-right > *")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0));
     this.advice = new AdviceCard((s) => asks.plan(s));
     if (own?.hud.cards) this.keepOff(own.hud.cards.bind(own.hud));
     this.hud.root.append(this.trips.root, this.tutorial.root, this.tutorial.arrow, ...(own ? [] : [this.day.root]), this.windows.root, this.advice.root, (this.follow ?? this.mini).root, this.ending.root, this.cards.root);

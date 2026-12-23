@@ -403,12 +403,23 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       regrow: e.regrow === null ? null : r.num(e.regrow, `${w}.regrow`, 60, 1, 1e7),
     };
     if (e.wild !== undefined) rule.wild = e.wild === null ? null : r.num(e.wild, `${w}.wild`, 60, 1, 1e7);
+    if (e.also !== undefined) {
+      const also = r.stacks([e.also], `${w}.also`, itemIds)[0], back = isObject(e.also) ? e.also.regrow : undefined;
+      if (e.gives === null) r.bad(`${w}.also`, "a plant that gives nothing has nothing more to give");
+      if (also) rule.also = back === undefined ? also : { ...also, regrow: r.num(back, `${w}.also.regrow`, 60, 1, 1e7) };
+    }
     if (e.bonus !== undefined) {
       const bo = isObject(e.bonus) ? e.bonus : {};
       const id = r.str(bo.id, `${w}.bonus.id`);
       if (!itemIds.has(id)) r.bad(`${w}.bonus.id`, `unknown item "${id}"`);
       rule.bonus = { id, n: Math.floor(r.num(bo.n, `${w}.bonus.n`, 1, 1, 100)), needs: r.str(bo.needs, `${w}.bonus.needs`) };
       if (bo.most !== undefined) rule.bonus.most = Math.floor(r.num(bo.most, `${w}.bonus.most`, 20, 1, 1e6));
+    }
+    if (e.find !== undefined) {
+      const f = isObject(e.find) ? e.find : {};
+      const id = r.str(f.id, `${w}.find.id`);
+      if (!itemIds.has(id)) r.bad(`${w}.find.id`, `unknown item "${id}"`);
+      rule.find = { id, n: Math.floor(r.num(f.n, `${w}.find.n`, 1, 1, 100)), every: Math.floor(r.num(f.every, `${w}.find.every`, 10, 1, 1e6)) };
     }
     if (e.tool !== undefined) {
       const t = isObject(e.tool) ? e.tool : {};
@@ -623,8 +634,18 @@ export const objectiveOf = (rules: Rules, id: string) => rules.objectives.find((
 export function postRule(rules: Rules, ex: ExtractorDef, sheet: string, label: string): HarvestRule | undefined {
   if (ex.vein && !label.startsWith(ex.vein)) return undefined;
   const rule = harvestRuleFor(rules, sheet, label);
-  return rule?.gives?.id === ex.item ? rule : undefined;
+  if (rule?.gives?.id === ex.item) return rule;
+  return rule?.also?.id === ex.item ? tapRule(rule) : undefined;
 }
+
+/** The rule as a post of the second thing sees it: it gives that, leaves the seeds, and may let the plant come back. */
+function tapRule({ also, bonus: _bonus, find: _find, wild, ...rule }: HarvestRule): HarvestRule {
+  const { id, n, regrow } = also!;
+  return { ...rule, gives: { id, n }, ...(regrow !== undefined ? { regrow } : wild !== undefined ? { wild } : {}) };
+}
+
+/** Is `item` among what a plant of this rule gives (first or second thing)? */
+export const givesItem = (rule: HarvestRule | undefined, item: string) => !!rule && (rule.gives?.id === item || rule.also?.id === item);
 
 /** The reason of a post that will never find anything again. */
 export function goneCode(ex: ExtractorDef): "plants_gone" | "vein_empty" {

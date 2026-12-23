@@ -37,6 +37,12 @@ const EDGE = 70;
 /** The arrow (px): half of its width, its height. */
 const ARROW = { half: 29, high: 58 };
 
+/** What a mark of the tutorial lights: in the bag of the 3D page, and the same button in the iso one (its pages and cards have other names). */
+export function markSelector(mark: string): string {
+  if (/^\[data-(start|id)=/.test(mark)) return mark;
+  return `.jeu-bag ${mark}, [class^="i2-"] ${mark.replace("data-tab=", "data-page=").replace("data-build=", "data-card=")}`;
+}
+
 export class TutorialView {
   readonly root = h("div", { class: "jeu-tuto", hidden: true });
   /** A page whose cards may be anywhere says where the arrow can stand. */
@@ -183,7 +189,7 @@ export class TutorialView {
       ...(g?.skippable ? [h("button", { type: "button", class: "skip", dataset: { skip: "1" } }, "Passer cette étape")] : []),
       ...(this.visitor ? [this.visitRow(this.visitor)] : []),
     );
-    this.light.textContent = t.marks.length ? `${t.marks.map((m) => /^\[data-(start|id)=/.test(m) ? m : `.jeu-bag ${m}`).join(", ")} { outline: 3px solid #ffd36b; outline-offset: -1px; z-index: 2; animation: tuto-mark .9s ease-in-out infinite alternate; }` : "";
+    this.light.textContent = t.marks.length ? `${t.marks.map(markSelector).join(", ")} { outline: 3px solid #ffd36b; outline-offset: -1px; z-index: 2; animation: tuto-mark .9s ease-in-out infinite alternate; }` : "";
   }
 
   /** The visitor: who, what for what (pictures), and yes. Saying nothing is fine. */

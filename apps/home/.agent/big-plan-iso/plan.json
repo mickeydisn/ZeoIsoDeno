@@ -162,9 +162,9 @@
         {
           "id": "version-1-comme-main",
           "title": "La version 1 reste exactement celle de main",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Fichiers identiques à main, nouveautés du moteur coupées, comparé à l'écran. Reste l'envoi."
+          "detail": "Envoyé sur gailen le 23/12."
         }
       ]
     },
@@ -197,7 +197,7 @@
         {
           "id": "interface-scene",
           "title": "Écrire l'interface GameScene",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Quatre groupes : terrain, dessin, ambiance (heure, météo, brouillard), joueur.",
           "where": [
@@ -207,20 +207,20 @@
         {
           "id": "pilote",
           "title": "Déplacer le pilote dans libs/web/gameUi/play/",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
           "detail": "Par petits commits ; la 3D se comporte pareil après chacun."
         },
         {
           "id": "messages",
           "title": "Partager le lien entre évènements et messages au joueur",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "touches",
           "title": "Partager les touches et les gestes",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Une seule liste, lue aussi par l'écran des touches.",
           "where": [
@@ -231,7 +231,7 @@
         {
           "id": "trace-routes",
           "title": "Partager le tracé des routes, tapis et rails",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
           "detail": "routeTool garde le calcul, chaque jeu dessine son aperçu.",
           "where": [
@@ -241,19 +241,19 @@
         {
           "id": "conduite",
           "title": "Partager la conduite des trains et bateaux",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "conseils",
           "title": "Partager les conseils et la vue détaillée (touche Alt)",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "tests",
           "title": "Tester le pilote avec une fausse scène",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Un jeu entier piloté sans aucune image."
         }
@@ -314,8 +314,9 @@
         {
           "id": "depart",
           "title": "Choix du point de départ et du camp",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Nouvelles cartes : 15 pierres à 8 cases en général, 25 au plus."
         }
       ]
     },
@@ -993,7 +994,7 @@
         {
           "id": "saisons",
           "title": "Couleurs des quatre saisons",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         }
       ]
@@ -1026,14 +1027,14 @@
         {
           "id": "raccords",
           "title": "Les raccords d'un chemin avec ses voisins",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "detail": "16 raccords dessinés pour chaque chemin ; à poser dans le jeu."
         },
         {
           "id": "dix-chemins",
           "title": "Les 10 sortes de chemins",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
           "detail": "Sentier, terre, pierre, rue, courroie, tapis, rail et les autres."
         },
@@ -1134,7 +1135,7 @@
         {
           "id": "apercu-terrassement",
           "title": "Voir avant de poser ce qui va changer",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "detail": "Cases à creuser ou à remblayer en couleur, et la raison d'un refus en clair."
         },
@@ -1189,21 +1190,21 @@
         {
           "id": "aplatir-dessous",
           "title": "Le sol devient plat sous le bâtiment",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
           "detail": "Avec l'action Flatten du jeu, à la hauteur qui bouge le moins de terre."
         },
         {
           "id": "lisser-autour",
           "title": "Le terrain autour rejoint le bâtiment en douceur",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Avec les actions Smooth et Level by steps : une marche au plus par case."
         },
         {
           "id": "limite-hauteur",
           "title": "Trop de différence de hauteur : on ne peut pas construire",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Limite selon la taille du bâtiment. Le jeu dit pourquoi et montre la bonne place la plus proche."
         },
@@ -1224,21 +1225,21 @@
         {
           "id": "bord-de-l-eau",
           "title": "Quais, ports et moulins gardent leur règle au bord de l'eau",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Le côté eau n'est pas remblayé."
+          "detail": "Seules les cases dessinées en eau comptent comme eau."
         },
         {
           "id": "villes-en-terrasses",
           "title": "Les villes et les villages préparent leur terrain",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
           "detail": "Chaque parcelle est plate, les rues montent d'une marche au plus. Un site trop pentu est refusé et la ville va ailleurs."
         },
         {
           "id": "apercu-batiment",
           "title": "Voir le terrain changé avant de poser",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Cases à creuser et à remblayer en couleur, bâtiment rouge et raison en clair si c'est refusé."
         },
@@ -1255,6 +1256,66 @@
           "state": "todo",
           "effort": "S",
           "detail": "Rien qui flotte, rien d'enfoncé, dans les 4 directions."
+        }
+      ]
+    },
+    {
+      "id": "echelle-iso2",
+      "title": "Étape 2 · Tout à la bonne échelle",
+      "area": "iso-game",
+      "tags": [
+        "content",
+        "gameplay"
+      ],
+      "dependsOn": [
+        "feuilles-de-batiments"
+      ],
+      "score": 72,
+      "scoreWhy": "Demandé par l'auteur, visible tout de suite.",
+      "effort": "M",
+      "why": "Demande de Gaïlen le 23/12 : le train du viaduc et beaucoup d'autres choses sont trop petits.",
+      "state": "Les images de bâtiments ne suivent pas la table d'échelle du jeu 3D (SCALE.md).",
+      "ideas": [],
+      "nextStep": "Le viaduc et les trains d'abord, puis les bâtiments âge par âge.",
+      "where": [
+        "libs/engine/asset/isoLife",
+        "libs/engine/generator/voxelBuilding"
+      ],
+      "tasks": [
+        {
+          "id": "viaduc",
+          "title": "Le viaduc et son train à la vraie taille",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Un vrai train du jeu dessus, des arches, une rivière, de la vie autour, et une fiche qui dit à quoi il sert."
+        },
+        {
+          "id": "ponts",
+          "title": "Des ponts de chemin de fer à arches",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Un pont de rails long ou haut devient un viaduc à arches, posé par le joueur."
+        },
+        {
+          "id": "train",
+          "title": "Les trains plus grands",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Locomotive, wagons et tram nettement plus hauts qu'une personne, sans sortir des rails."
+        },
+        {
+          "id": "batiments",
+          "title": "Les bâtiments à l'échelle d'une personne",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Une porte et un étage à la bonne taille sur chaque bâtiment ; les emprises au sol ne changent pas."
+        },
+        {
+          "id": "controle",
+          "title": "Une planche et un test d'échelle",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Chaque image à côté d'une personne, avec un test qui refuse une image trop petite."
         }
       ]
     },
@@ -1285,19 +1346,19 @@
         {
           "id": "marche",
           "title": "Marche fluide entre deux pas des règles",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "porteurs",
           "title": "Porteurs avec leur charge visible",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "travail",
           "title": "Ouvriers à leur poste, promeneurs, repas",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
@@ -1315,9 +1376,9 @@
         {
           "id": "animaux",
           "title": "Troupeaux, enclos, loups",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Les règles des animaux arrivent avec la version 3D."
+          "detail": "Troupeaux dessinés et chassés à la souris."
         }
       ]
     },
@@ -1348,32 +1409,32 @@
         {
           "id": "nuit",
           "title": "La nuit et ses couleurs, du soir au matin",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "lumieres",
           "title": "Feux, lampes et fenêtres allumées",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "3 portées de lumière dans les règles."
         },
         {
           "id": "meteo",
           "title": "Pluie, neige et orage",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "brouillard",
           "title": "Le brouillard des terres pas encore vues",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "fumee",
           "title": "Fumées, étincelles et poussière",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         }
       ]
@@ -1481,13 +1542,13 @@
         {
           "id": "brancher",
           "title": "Brancher la page 3D sur le pilote partagé",
-          "state": "todo",
+          "state": "done",
           "effort": "M"
         },
         {
           "id": "essais",
           "title": "Rejouer tous les essais du jeu 3D",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "where": [
             "apps/game-3d/essai"
@@ -1543,28 +1604,28 @@
         {
           "id": "partie",
           "title": "Démarrer une partie avec les règles du jeu",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "detail": "Une session, une carte, une horloge."
         },
         {
           "id": "scene-iso",
           "title": "Écrire la scène iso du pilote partagé",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
           "detail": "Elle répond aux mêmes demandes que la scène 3D."
         },
         {
           "id": "marcher",
           "title": "Marcher sur la même carte que la 3D",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "detail": "Eau, pentes et arbres bloquent pareil."
         },
         {
           "id": "enregistrer",
           "title": "Enregistrer et reprendre",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
@@ -1708,7 +1769,7 @@
         {
           "id": "mini-carte",
           "title": "La petite carte avec bâtiments et gens",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "where": [
             "apps/game-iso2/web/js/hud/minimap.ts"
@@ -1717,9 +1778,9 @@
         {
           "id": "mini-carte-suit",
           "title": "La petite carte suit le personnage",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Demande du joueur (23/12) : le personnage au milieu, avec une flèche qui montre où il regarde, et la carte qui glisse sous lui.",
+          "detail": "Le personnage reste au milieu, la carte tourne comme l'écran.",
           "where": [
             "libs/web/gameUi/map/miniMap.ts"
           ]
@@ -1727,9 +1788,9 @@
         {
           "id": "mini-carte-precise",
           "title": "Une petite carte plus précise",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Demande du joueur (23/12) : vue de près, au bon niveau de détail (eau, relief, arbres, rochers, chemins, bâtiments à leur vraie taille, gens), zoom à la molette.",
+          "detail": "3 zooms ; bâtiments à leur vraie taille, arbres, rochers, gens.",
           "where": [
             "libs/web/gameUi/map/miniMap.ts",
             "libs/web/gameUi/map/mapCanvas.ts"
@@ -1892,46 +1953,46 @@
         {
           "id": "epave",
           "title": "L'épave, sa fumée et sa fouille",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "cueillette",
           "title": "Cueillir en tenant le clic, avec l'outil qu'il faut",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "batir",
           "title": "Poser, tourner, construire, démonter, annuler",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "habitants",
           "title": "Habitants, maisons, repas et postes",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "sentiers",
           "title": "Sentiers et porteurs",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "tuto",
           "title": "Le tuto entier, avec ses flèches",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Le même que la 3D ; il lui faut seulement la place à l'écran."
         },
         {
           "id": "preuve",
           "title": "Jouer l'âge 1 à la souris, du début à la fin",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Images de chaque étape et liste de ce qui bloque."
+          "detail": "Jouée à la souris de l'épave au totem, âge 2 atteint le 23/12 (carte I-KHHJJM5)."
         }
       ]
     },
@@ -1980,7 +2041,7 @@
         {
           "id": "carte",
           "title": "La grande carte : zoom, gisements, repères",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
@@ -2132,8 +2193,9 @@
         {
           "id": "villages",
           "title": "Villages voisins et leurs maisons",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Village, bourg et ville dessinés ; reste à empêcher de traverser les maisons."
         },
         {
           "id": "caravanes",
@@ -2150,7 +2212,7 @@
         {
           "id": "temps-morts",
           "title": "Remplir le long moment vide de l'âge 5",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "11,6 minutes sans nouveauté à l'âge 5. Outil de mesure prêt (gaps.ts) ; à mesurer quand le PC est plus libre."
         },
@@ -2274,7 +2336,7 @@
         {
           "id": "temps-morts",
           "title": "Remplir les longs moments vides",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "7,9 minutes à l'âge 7 et 18,9 à l'âge 8. Piste : une quête récompensée à chaque étape de l'antenne. À mesurer quand le PC est plus libre."
         },
@@ -2337,7 +2399,7 @@
         {
           "id": "temps-morts",
           "title": "Remplir le long moment vide de l'âge 9",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "12,4 minutes dans la partie du robot."
         },

@@ -7,7 +7,12 @@ import { dirOf } from "./walk.ts";
 /** Seconds the deer runs to its next place, and the star falls: nothing can be touched before. */
 const RUN = 2.5, FALL = 2.2;
 /** What shows each kind of outing. No drawing of its own yet for the wreck, the seam and the stock: a thing of the land that looks like it. */
-const LOOK: Record<string, string> = { hunt: "beast_deer_stand", lost: "man_none_f_stand", star: "vox_ore_iron", seam: "vox_ore_coal", wreck: "good_crate", storm: "good_crate" };
+const LOOK: Record<string, string> = { hunt: "beast_deer_stand", lost: "man_none_f_stand", star: "rock_ore_iron", wreck: "good_crate", storm: "good_crate" };
+
+/** The ores that have a drawing: a seam shows what it gives. */
+const ORES = /^(stone|coal|iron|copper|clay|oil)/;
+export const lookOf = (o: Pick<Outing, "kind" | "reward">): string =>
+  o.kind === "seam" ? `rock_ore_${ORES.exec(o.reward.id)?.[1] ?? "stone"}` : LOOK[o.kind] ?? "good_crate";
 
 export class OutingIso {
   held = 0;
@@ -32,7 +37,7 @@ export class OutingIso {
     const at = { x: o.at.x, y: o.at.y, w: 1, h: 1 }, runs = o.verb === "catch" && this.since < RUN;
     const k = runs ? this.since / RUN : 1, x = o.from.x + (o.at.x - o.from.x) * k, y = o.from.y + (o.at.y - o.from.y) * k;
     return [
-      { kind: "sprite", id: "outing", label: runs ? "beast_deer_walk" : LOOK[o.kind] ?? "good_crate", ...at, ...(runs ? { x, y } : {}), dir: runs ? dirOf(o.at.x - o.from.x, o.at.y - o.from.y) : "S", ...(runs ? { fps: 10 } : {}) },
+      { kind: "sprite", id: "outing", label: runs ? "beast_deer_walk" : lookOf(o), ...at, ...(runs ? { x, y } : {}), dir: runs ? dirOf(o.at.x - o.from.x, o.at.y - o.from.y) : "S", ...(runs ? { fps: 10 } : {}) },
       ...(o.kind === "wreck" ? [{ kind: "sprite", id: "outing-smoke", label: "fx_smoke", ...at, dir: "NE", fps: 5, lift: 0.5 } as const] : []),
       ...(o.kind === "star" || o.kind === "seam" ? [{ kind: "sprite", id: "outing-star", label: "fx_star", ...at, dir: "NE", fps: 6 } as const] : []),
       { kind: "mark", id: "outing-ring", shape: "radius", x: o.at.x + 0.5, y: o.at.y + 0.5, r: o.reach, color: "#ffc94a" },

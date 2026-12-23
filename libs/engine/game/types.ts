@@ -83,6 +83,12 @@ export interface HarvestRule {
   label?: string;
   /** What the whole plant gives, over all its gestures. null: nothing to take here (cactus). */
   gives: Stack | null;
+  /**
+   * A second thing the same plant holds (the resin of a pine): the hand gets it too when the plant falls. A post of
+   * this item takes it instead of `gives`, `n` pieces a plant, and with `regrow` the plant is back after that for
+   * such a post, a wild one too (a tap does not fell the tree).
+   */
+  also?: { id: string; n: number; regrow?: number };
   /** Gestures needed with the bare hand. */
   hits: number;
   /** Seconds before the plant is back. null: it never comes back. */
@@ -292,6 +298,8 @@ export type Condition =
   | { type: "age"; n: number }
   /** No wreck of this build is left to search (also true in a game that never had one: an old save). */
   | { type: "salvaged"; build: string }
+  /** `n` stages of a monument in stages are finished (all of them once it is built): a goal on the way to a great work. */
+  | { type: "stage"; build: string; n: number }
   | { type: "rate"; item: string; perMin: number }
   /** Every item of `items` is brought in by a building at `perMin` or more (the camp works alone). */
   | { type: "automated"; items: string[]; perMin: number };
