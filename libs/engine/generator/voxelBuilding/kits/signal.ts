@@ -7,6 +7,7 @@ import { powerPlant } from "./forgedPlants.ts";
 import { box, chimney, crate, cyl, disc, hall, heaped, lattice, lumps, type Piece, pieceArchetype, pipe, rod, yard } from "./worksParts.ts";
 import { wirePole } from "./railway.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
+import { crystalDome, magnetPress, dynamoHall, batteryVats } from "./forgedPower.ts";
 
 /** A wooden drum of copper wire standing on its flange. */
 function spool(x: number, y: number, z: number, r: number, role = "copper"): Primitive[] {
@@ -24,7 +25,6 @@ function bulb(x: number, y: number, z: number, r: number): Primitive[] {
   ];
 }
 
-
 /** A horseshoe magnet lying open to the sky, standing on its bend. */
 function horseshoe(x: number, y: number, z: number, r: number, t: number): Primitive[] {
   const out: Primitive[] = [], n = 8, cz = z + r + t / 2;
@@ -35,20 +35,6 @@ function horseshoe(x: number, y: number, z: number, r: number, t: number): Primi
   for (const s of [-1, 1]) out.push(box("red", t, t * 1.02, r * 0.8, x + s * r, y, cz - 0.02), box("rivet", t * 1.02, t * 1.04, r * 0.45, x + s * r, y, cz + r * 0.8 - 0.02));
   return out;
 }
-
-const magnetworks: Piece = (rng, _hr, fill) => [
-  ...yard(3, "paving"),
-  ...hall(-0.65, -0.9, 1.4, 0.8, 0.6),
-  ...chimney(0.6, -1.1, 1.45, rng, 0.11),
-  box("cut", 1.4, 0.55, 0.12, 0.1, 0.2, 0), ...horseshoe(0.1, 0.2, 0.12, 0.5, 0.27),
-  // iron filings jumping to the poles, coal and steel by the side
-  ...lumps(["ironB", "steelB"], -1.05, 0.55, 0.22, 0.22, 7, 0.08, rng), ...lumps(["coal", "coalHi"], 1.1, -0.35, 0.22, 0.25, 7, 0.09, rng),
-  box("plank", 1.7, 0.5, 0.07, 0.25, 1.05, 0),
-  ...heaped(12, fill, (i) => {
-    const x = -0.45 + (i % 6) * 0.28, z = 0.07 + Math.floor(i / 6) * 0.08, y = 1.05;
-    return [box("red", 0.2, 0.2, 0.07, x, y + 0.04, z), box("red", 0.06, 0.18, 0.07, x - 0.07, y - 0.12, z), box("red", 0.06, 0.18, 0.07, x + 0.07, y - 0.12, z), box("rivet", 0.062, 0.07, 0.072, x - 0.07, y - 0.22, z), box("rivet", 0.062, 0.07, 0.072, x + 0.07, y - 0.22, z)];
-  }),
-];
 
 /** A dynamo lying along x: copper windings between two iron end plates, a shaft and a pulley. */
 function dynamo(x: number, y: number, z: number, len: number, r: number): Primitive[] {
@@ -65,16 +51,6 @@ function dynamo(x: number, y: number, z: number, len: number, r: number): Primit
   return out;
 }
 
-const dynamoworks: Piece = (_rng, _hr, fill) => [
-  ...yard(3, "paving"),
-  ...hall(-0.35, -0.95, 2.0, 0.75, 0.7, { wall: "wall", roof: "flat", windows: 5 }),
-  box("concrete", 1.9, 0.85, 0.1, -0.25, 0.15, 0), ...dynamo(-0.3, 0.15, 0.62, 1.1, 0.46),
-  ...pipe([0.95, -0.55, 0], [0.95, -0.55, 0.75], 0.05, "iron"),
-  box("plank", 1.8, 0.45, 0.07, 0.2, 1.05, 0),
-  ...heaped(5, fill, (i) => dynamo(-0.45 + i * 0.34, 1.05, 0.19, 0.18, 0.11)),
-];
-
-
 /** The electric pole (1 x 1). */
 const pole: Piece = () => [
   box("stoneDark", 0.24, 0.24, 0.08, 0, 0, 0), ...wirePole(0, 0, 1.6),
@@ -86,18 +62,6 @@ const pole: Piece = () => [
 function crystal(x: number, y: number, z: number, r: number, h: number, role: string, lean: Vec3 = [0, 0, 0]): Primitive[] {
   return [{ shape: "lathe", sides: 6, role, pos: [x, y, z], rot: lean, profile: [[r * 0.8, 0], [r, h * 0.7], [0, h]] }];
 }
-
-const crystalgrower: Piece = (_rng, _hr, fill) => [
-  ...yard(3, "paving"),
-  // the greenhouse
-  ...hall(-0.35, -0.7, 1.8, 1.1, 0.55, { wall: "glassB", roof: "glass", rise: 0.55, windows: 4 }),
-  ...[-1.25, -0.35, 0.55].map((x) => box("frame", 0.06, 1.14, 0.62, x, -0.7, 0.03)),
-  // the great crystal cluster in its trough
-  box("cut", 1.0, 0.8, 0.18, -0.5, 0.65, 0), ...crystal(-0.55, 0.65, 0.18, 0.2, 0.9, "crystal"), ...crystal(-0.85, 0.55, 0.18, 0.13, 0.55, "crystalB", [0, -0.35, 0]),
-  ...crystal(-0.2, 0.75, 0.18, 0.14, 0.62, "crystalB", [0, 0.4, 0]), ...crystal(-0.45, 0.4, 0.18, 0.1, 0.4, "crystal", [0.4, 0, 0]),
-  box("wood", 0.85, 0.75, 0.07, 0.8, 0.8, 0),
-  ...heaped(9, fill, (i) => crystal(0.55 + (i % 3) * 0.25, 0.57 + Math.floor(i / 3) * 0.23, 0.07, 0.085, 0.28, i % 2 ? "crystal" : "crystalB")),
-];
 
 const bulbworks: Piece = (rng, _hr, fill) => [
   ...yard(3, "paving"),
@@ -123,18 +87,6 @@ const streetlamp: Piece = () => [
 /** A battery: a fat cylinder, orange and black, a brass plus cap. */
 const battery = (x: number, y: number, z: number, r: number, h: number): Primitive[] => [
   cyl("band", r, h * 0.62, x, y, z, 12), cyl("ironB", r, h * 0.38, x, y, z + h * 0.62, 12), cyl("rivet", r * 0.9, h * 0.04, x, y, z + h, 12), cyl("brass", r * 0.3, h * 0.12, x, y, z + h * 1.02, 8),
-];
-
-const batteryworks: Piece = (_rng, _hr, fill) => [
-  ...yard(3, "paving"),
-  ...hall(-0.4, -0.95, 1.9, 0.75, 0.66, { wall: "wall", roof: "flat" }),
-  box("yellow", 0.4, 0.04, 0.24, 0.3, -0.55, 0.4), box("dark", 0.14, 0.05, 0.03, 0.3, -0.54, 0.5), box("dark", 0.03, 0.05, 0.14, 0.3, -0.54, 0.445),
-  // three giant batteries joined by a copper bar
-  ...[-1.0, -0.3, 0.4].flatMap((x) => battery(x, 0.1, 0, 0.3, 1.0)), rod([-1.0, 0.1, 1.14], [0.4, 0.1, 1.14], 0.03, 0.03, "copper", 6),
-  // the acid vat
-  cyl("iron", 0.3, 0.35, 1.05, 0.35, 0, 12), cyl("green", 0.26, 0.012, 1.05, 0.35, 0.35, 12),
-  box("plank", 2.0, 0.5, 0.07, 0.05, 1.05, 0),
-  ...heaped(16, fill, (i) => battery(-0.8 + (i % 8) * 0.24, 0.92 + Math.floor(i / 8) * 0.26, 0.07, 0.085, 0.24)),
 ];
 
 /** A dish aerial tilted to the south. */
@@ -219,8 +171,8 @@ const antenna: Piece = () => {
 };
 
 export const SIGNAL_PIECES: Record<string, Piece> = {
-  trefilerie: (rng, _hr, fill) => wireMill(rng, fill), aimanterie: magnetworks, atelier_dynamos: dynamoworks, centrale: (rng, _hr, fill) => powerPlant(rng, fill), poteau: pole, serre_cristaux: crystalgrower,
-  lamperie: bulbworks, lampadaire: streetlamp, fabrique_batteries: batteryworks, laboratoire_radio: radiolab, studio: tapeworks, chambre_froide: coldroom, antenne: antenna,
+  trefilerie: (rng, _hr, fill) => wireMill(rng, fill), aimanterie: (rng, _hr, fill) => magnetPress(rng, fill), atelier_dynamos: (rng, _hr, fill) => dynamoHall(rng, fill), centrale: (rng, _hr, fill) => powerPlant(rng, fill), poteau: pole, serre_cristaux: (rng, _hr, fill) => crystalDome(rng, fill),
+  lamperie: bulbworks, lampadaire: streetlamp, fabrique_batteries: (rng, _hr, fill) => batteryVats(rng, fill), laboratoire_radio: radiolab, studio: tapeworks, chambre_froide: coldroom, antenne: antenna,
 };
 
 export const signal = pieceArchetype("signal", "Signal: the buildings of the age of the signal (age 8)", SIGNAL_PIECES);

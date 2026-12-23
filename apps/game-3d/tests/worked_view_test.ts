@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { movingOf } from "../../../libs/engine/generator/voxelBuilding/kits/hameau.ts";
 import { footprintSize, placeable, variantOf } from "../../../iso-game/3d/placeable.ts";
 
-const WORKED = ["mine_fer", "mine_cuivre", "mine_charbon", "poste_pierres", "bas_fourneau", "bas_fourneau_cuivre", "four_briques", "puits_petrole", "raffinerie", "four_chaux", "four_alliages", "atelier_coques", "champ_solaire", "usine_carburant",
+const WORKED = ["mine_fer", "mine_cuivre", "mine_charbon", "poste_pierres", "bas_fourneau", "bas_fourneau_cuivre", "four_briques", "puits_petrole", "raffinerie", "four_chaux", "four_alliages", "serre_cristaux", "aimanterie", "atelier_dynamos", "fabrique_batteries", "chantier_traverses", "moulin_vapeur", "atelier_locomotives", "wagonnerie", "atelier_coques", "champ_solaire", "usine_carburant",
   "fonderie_vapeur", "scierie_vapeur", "tuyauterie", "taillerie_engrenages", "atelier_machines", "trefilerie", "usine_circuits", "plasturgie"];
 
 Deno.test("worked buildings: every fill and variant draws its moving parts, inside its cells", () => {
