@@ -10,6 +10,9 @@ const PORT = Number(Deno.env.get("PORT") ?? 8128), SHOTS = Deno.env.get("SHOTS")
 // deno-lint-ignore no-explicit-any
 type Trial = { trial: any };
 
+// Edge's profile may still be busy when puppeteer deletes it: the run is over, it must not hang the browser slot
+addEventListener("unhandledrejection", (e) => e.preventDefault());
+
 const stop = new AbortController();
 await startNetworkTrial(PORT, stop.signal);
 const browser = await puppeteer.launch({ executablePath: EDGE, headless: true, args: ["--use-angle=d3d11", "--force_high_performance_gpu", "--enable-gpu", "--ignore-gpu-blocklist"] });
@@ -28,6 +31,8 @@ try {
     await page.screenshot({ path: `${SHOTS}/live-${i}.png` });
     await wait(1000);
   }
+  await open("zoom=1&x=6&y=8&hill");
+  await page.screenshot({ path: `${SHOTS}/live-hill.png` });
   await open("zoom=0.55&x=6&y=12");
   await page.evaluate(() => (globalThis as unknown as Trial).trial.scene.send("stats", { on: true }));
   await wait(9000);
@@ -41,6 +46,7 @@ try {
   console.log("page:", JSON.stringify(got.report));
   console.log("labels without a sheet:", got.missing.join(" ") || "none", "| failures:", got.failures.join(" ") || "none");
 } finally {
-  await browser.close();
+  await browser.close().catch(() => {});
   stop.abort();
 }
+Deno.exit(0);

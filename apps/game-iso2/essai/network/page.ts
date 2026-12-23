@@ -1,4 +1,4 @@
-/** The page of the trial: the state of /state.json played by the rules, and the network drawn from it. `?x=&y=&zoom=` */
+/** The page of the trial: the state of /state.json played by the rules, and the network drawn from it. `?x=&y=&zoom=&hill` */
 import { SceneClient } from "@iso-game/protocol/sceneClient.ts";
 import type { SceneStats } from "@iso-game/protocol/sceneMessages.ts";
 import { checkRules } from "../../../../libs/engine/game/rules.ts";
@@ -44,6 +44,16 @@ const net = new NetworkScene({ level: (x, y) => BASE + natural(x, y), water }), 
 const shifted = (s: GameState): GameState => ({ ...s, earth: Object.fromEntries(Object.entries(s.earth ?? {}).map(([k, v]) => [k, v + BASE])) });
 scene.camera.follow(Number(q.get("x") ?? 6), Number(q.get("y") ?? 7), BASE);
 scene.camera.zoomTo(Number(q.get("zoom") ?? 1));
+
+// `hill`: play on until the third car of the first train climbs the hill
+if (q.has("hill")) {
+  const probe = new NetworkScene({ level: natural, water }), id = `net:train:${state.rail!.trains[0].id}:2`;
+  for (let i = 0; i < 3000; i++) {
+    const car = probe.update(state, rules, i * 100).groups["net:moving"].find((t) => t.id === id) as { x: number; y: number } | undefined;
+    if (car && car.x > 3 && car.x < 5 && Math.abs(car.y - 8) < 0.1) break;
+    state = reduce(state, { type: "tick", dt: 0.1 }, rules).state;
+  }
+}
 
 let drawn = shifted(state), last = performance.now(), due = 0, sends = 0, sent = 0, spent = 0, frames = 0;
 const frame = (now: number) => {
