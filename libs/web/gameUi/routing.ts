@@ -29,6 +29,8 @@ export interface RouteInput {
   flip?: boolean;
   /** Maj : la ligne droite, sans coude. */
   straight?: boolean;
+  /** Drawn by hand: the tiles the mouse went over (see `follow`); the trail is exactly these, not a bend. */
+  trail?: Point[];
   buildings: Block[];
   hasPath(p: Point): boolean;
   /** Pourquoi le sol de cette case ne porte pas un chemin (arbre, rocher, pente), ou null. L'eau n'est pas dite ici. */
@@ -124,6 +126,43 @@ export function touches(cells: Point[], on: (p: Point) => boolean): boolean {
   return cells.some((c) => SIDES.some((s) => on({ x: c.x + s.x, y: c.y + s.y })));
 }
 
+/** The mouse may move back over this many tiles to take them off the trail; further, it crosses it (a loop). */
+const BACK = 6;
+
+/** The trail once the mouse is on `to`: the tiles in between are filled without a diagonal, a step back takes tiles off. */
+export function follow(trail: Point[], to: Point): Point[] {
+  const out = [...trail];
+  while (out.length) {
+    const from = out[out.length - 1], dx = to.x - from.x, dy = to.y - from.y;
+    if (!dx && !dy) return out;
+    const next = Math.abs(dx) >= Math.abs(dy) ? { x: from.x + Math.sign(dx), y: from.y } : { x: from.x, y: from.y + Math.sign(dy) };
+    const seen = out.findLastIndex((p) => p.x === next.x && p.y === next.y);
+    if (seen >= 0 && seen >= out.length - BACK) out.length = seen + 1;
+    else out.push(next);
+  }
+  return [to];
+}
+
+/** The hand-drawn trail: cut at the buildings it starts and ends in, and led round what stands in its way. */
+function byHand(trail: Point[], cost: (t: Point) => number | null, inEnd: (t: Point) => boolean): Point[] {
+  let from = 0, to = trail.length;
+  while (from < to - 1 && inEnd(trail[from])) from++;
+  while (to > from + 1 && inEnd(trail[to - 1])) to--;
+  const drawn = trail.slice(from, to), out: Point[] = [];
+  for (let n = 0; n < drawn.length; n++) {
+    if (cost(drawn[n]) !== null || !out.length) {
+      out.push(drawn[n]);
+      continue;
+    }
+    const after = drawn.findIndex((t, m) => m > n && cost(t) !== null);
+    const way = after < 0 ? null : findAround(out[out.length - 1], drawn[after], cost);
+    if (way) out.push(...way.slice(1)), n = after;
+    else out.push(drawn[n]); // no way round: this tile is shown in red
+  }
+  const seen = new Set<string>();
+  return out.filter((t) => !seen.has(key(t)) && seen.add(key(t)));
+}
+
 /** Les cases gênées d'un tracé, et le nombre de cases d'eau. */
 function judge(list: Point[], i: RouteInput, taken: Set<string>): { bad: Bad[]; water: number } {
   const bad: Bad[] = [];
@@ -159,20 +198,27 @@ export function planRoute(i: RouteInput): Route {
   if (bs) a = edgeTile(bs, b, i.buildings) ?? a;
   if (be) b = edgeTile(be, a, i.buildings) ?? b;
   const taken = new Set(i.buildings.flatMap((x) => x.cells.map(key)));
+  const cost = (t: Point) => i.hasPath(t) ? 1 : taken.has(key(t)) ? null : i.isWater(t) ? (i.bridge.cost === undefined ? null : 5) : i.reasonOf(t) ? null : 1;
   const first = i.flip ? !bigSideFirst(a, b) : bigSideFirst(a, b);
   const options = i.straight
     ? [{ h: bigSideFirst(a, b), list: straightLine(a, b) }]
     : [{ h: first, list: elbow(a, b, first) }, { h: !first, list: elbow(a, b, !first) }];
   // le coude voulu d'abord ; s'il gêne, l'autre est essayé avant de refuser
   let pick = options[0], res = judge(pick.list, i, taken);
-  if (res.bad.length && options.length > 1) {
+  if (!i.trail && res.bad.length && options.length > 1) {
     const other = judge(options[1].list, i, taken);
     if (!other.bad.length) pick = options[1], res = other;
   }
   let all = pick.list;
+  if (i.trail) {
+    const ends = new Set([bs, be].flatMap((x) => x?.cells.map(key) ?? []));
+    all = byHand(i.trail, cost, (t) => ends.has(key(t)));
+    res = judge(all, i, taken);
+    if (cost(all[0]) !== null && cost(all[all.length - 1]) !== null) res.bad = res.bad.map((x) => ({ ...x, reason: /bridge|water/.test(x.reason) ? x.reason : "no_way" }));
+  }
   // something is in the way of both bends: the trail goes round by itself (not the straight line the player holds)
-  if (res.bad.length && !i.straight) {
-    const way = findAround(a, b, (t) => i.hasPath(t) ? 1 : taken.has(key(t)) ? null : i.isWater(t) ? (i.bridge.cost === undefined ? null : 5) : i.reasonOf(t) ? null : 1);
+  if (!i.trail && res.bad.length && !i.straight) {
+    const way = findAround(a, b, cost);
     const round = way && judge(way, i, taken);
     if (way && !round!.bad.length) all = way, res = round!;
     // no way although both ends are free: one short sentence, nothing paid
@@ -192,7 +238,7 @@ export function planRoute(i: RouteInput): Route {
 }
 
 /** Effacer : la même forme (coude, ligne droite, accroche), seulement les cases qui sont un chemin. */
-export function planErase(i: Pick<RouteInput, "start" | "end" | "flip" | "straight" | "buildings" | "hasPath">): Point[] {
+export function planErase(i: Pick<RouteInput, "start" | "end" | "flip" | "straight" | "trail" | "buildings" | "hasPath">): Point[] {
   const r = planRoute({ ...i, reasonOf: () => null, isWater: () => false, bridge: { cost: 0, max: 99, wood: 0 } });
   return r.all.filter((t) => i.hasPath(t));
 }

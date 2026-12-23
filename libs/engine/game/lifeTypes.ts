@@ -125,6 +125,9 @@ export interface CityState {
   order?: number;
   done: number;
   next: number;
+  /** The shops of the street (street.ts): the next evening at the theatre, the points of the feast. */
+  show?: number;
+  fete?: number;
 }
 
 export interface LifeState {

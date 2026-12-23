@@ -27,22 +27,22 @@ const village = rules.neighbours![0];
 
 Deno.test("a group without work leaves with its food, and the village rises", () => {
   const p = game();
-  assertEquals(cannotSend(p.s, rules, village), null);
+  assertEquals(cannotSend(p.s, rules, village.id), null);
   const before = p.s.citizens.length, working = p.s.citizens.filter((z) => z.job !== null).length;
   p.send({ type: "sendPeople", id: village.id });
   assertEquals(p.s.citizens.length, before - 5);
   assertEquals(p.s.citizens.filter((z) => z.job !== null).length, working, "nobody at work leaves");
   assertEquals(villagePeople(p.s, village.id), 5);
   assertEquals(villageRank(5), 1);
-  assertEquals(cannotSend(p.s, rules, village)?.code, "village_rest", "one group at a time");
+  assertEquals(cannotSend(p.s, rules, village.id)?.code, "village_rest", "one group at a time");
 });
 
 Deno.test("nothing free and no way to be stuck: no food or too few idle people, nobody leaves", () => {
   const p = game();
   const hungry: GameState = { ...p.s, inventory: { ...p.s.inventory, slots: [] }, placed: p.s.placed.map((q) => ({ ...q, store: [] })) };
-  assertEquals(cannotSend(hungry, rules, village)?.code, "village_food");
+  assertEquals(cannotSend(hungry, rules, village.id)?.code, "village_food");
   const busy: GameState = { ...p.s, citizens: p.s.citizens.filter((z) => z.job !== null).concat(jobless(p.s).slice(0, 7)) };
-  assertEquals(cannotSend(busy, rules, village)?.code, "village_few");
+  assertEquals(cannotSend(busy, rules, village.id)?.code, "village_few");
 });
 
 Deno.test("the village sends its goods to the reserves, again and again", () => {
@@ -70,4 +70,13 @@ Deno.test("a save of before (a village traded with, nobody sent) opens the same"
   const back = parse(serialize(p.s)).state!;
   assertEquals(back.neighbours, p.s.neighbours);
   assertEquals(villagePeople(back, village.id), 0);
+});
+
+Deno.test("a town of the player takes a group too, and no house is given", () => {
+  const p = game();
+  p.s.towns = [{ id: 1, name: "Essai", biome: "forest", x: 200, y: 200, level: 1, stock: [], grows: [], acc: 0 }];
+  p.send({ type: "sendPeople", id: "town:1" });
+  assertEquals(p.s.towns[0].people, 11);
+  assertEquals(p.s.towns[0].homes, undefined);
+  assertEquals(parse(serialize(p.s)).state!.towns![0].sentAt, p.s.time);
 });
