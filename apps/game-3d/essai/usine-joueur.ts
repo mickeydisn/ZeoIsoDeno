@@ -1,6 +1,7 @@
 /**
- * Browser trial as a player: mines, foundry, gear works and depot are set down built (with citizens to work them);
- * the arms are placed and the belts drawn with the mouse; then the factory runs one minute alone.
+ * Browser trial as a player: quarry -> strap -> arm -> stone cutter -> arm -> strap -> store. Paths, straps
+ * and arms are put down with the mouse; two citizens work the two buildings; the factory then runs alone.
+ * Everything the script GIVES is printed ("DONNÉ: ..."); the rest is the game.
  *   deno run -A --no-lock usine-joueur.ts <port of serveur.ts> <shots folder>
  */
 
@@ -13,7 +14,7 @@ try {
   const p = await b.newPage();
   await p.setViewport({ width: 1600, height: 900 });
   p.on("pageerror", (e: any) => (console.log("ERREUR PAGE", e.message), c.fail()));
-  p.on("console", (m: any) => m.type() === "error" && console.log("CONSOLE", m.text()));
+  p.on("console", (m: any) => (m.type() === "error" || m.text().startsWith("DONNÉ")) && console.log(m.text()));
   await p.evaluateOnNewDocument(() => (localStorage.clear(), localStorage.setItem("zeoiso-tuto", "1")));
   await p.goto(`http://127.0.0.1:${port}/game-3d/?direct`, { waitUntil: "domcontentloaded" });
   await p.waitForFunction(() => (globalThis as any).__jeu?.session && !(globalThis as any).__w3d.world.progress().busy, { timeout: 90000 });
@@ -33,31 +34,29 @@ try {
       if (!best || score < best.score) best = { ox, oy, score };
     }
     const { ox, oy } = best;
-    s.age = 7;
+    s.age = 6;
     if (!s.unlocks.includes("courroies")) s.unlocks = [...s.unlocks, "courroies"];
-    for (let x = ox - 4; x < ox + 27; x++) for (let y = oy - 9; y < oy + 10; y++) s.harvested[x + "," + y] = null;
-    s.placed = s.placed.filter((p) => !p.cells.some((c) => c.x >= ox - 3 && c.x < ox + 26 && c.y >= oy - 8 && c.y < oy + 9));
+    for (let x = ox - 4; x < ox + 24; x++) for (let y = oy - 6; y < oy + 12; y++) s.harvested[x + "," + y] = null;
+    s.placed = s.placed.filter((p) => !p.cells.some((c) => c.x >= ox - 3 && c.x < ox + 22 && c.y >= oy - 5 && c.y < oy + 11));
     let id = s.nextId;
-    const put = (build, x, y, w, input = []) => {
+    const put = (build, x, y, w) => {
       const cells = [];
       for (let i = 0; i < w; i++) for (let k = 0; k < w; k++) cells.push({ x: x + i, y: y + k });
-      const p = { id: id++, build, x, y, r: 0, built: true, progress: 1, cells, input, store: [], worker: null, supply: 40 };
+      const p = { id: id++, build, x, y, r: 0, built: true, progress: 1, cells, input: [], store: [], worker: null, supply: 40 };
       s.placed.push(p);
       return p;
     };
-    put("ironmine", ox, oy, 3);
-    put("coalmine", ox + 9, oy - 7, 3);
-    put("steamfoundry", ox + 9, oy, 3);
-    put("gearworks", ox + 17, oy, 3);
-    put("woodpile", ox + 22, oy, 2);
-    put("steamengine", ox + 13, oy + 3, 3, [{ id: "coal", n: 20 }]);
-    const homes = [put("cabane_b", ox + 3, oy + 4, 3), put("cabane_b", ox + 7, oy + 4, 3)];
-    for (let x = ox + 6; x <= ox + 22; x++) if (x < ox + 13 || x > ox + 15) s.paths[x + "," + (oy + 3)] = "earth";
-    s.citizens = Array.from({ length: 8 }, (_, i) => ({ id: id++, name: "Ami " + i, home: homes[i % 2].id, job: null, depot: null, phase: "idle", x: ox + 4 + i, y: oy + 3.5, carry: null, route: [], leg: 0, timer: 0, why: null }));
-    s.inventory = { ...s.inventory, slots: [{ id: "iron_ingot", n: 20 }, { id: "brick", n: 20 }, { id: "iron_ingot", n: 20 }, { id: "brick", n: 20 }] };
+    put("quarry", ox, oy, 3);
+    put("stonecutter", ox + 8, oy, 3);
+    put("woodpile", ox + 16, oy, 2);
+    const hut = put("cabane_b", ox + 4, oy + 5, 3);
+    s.citizens = Array.from({ length: 2 }, (_, i) => ({ id: id++, name: "Ami " + i, home: hut.id, job: null, depot: null, phase: "idle", x: ox + 4 + i, y: oy + 4.5, carry: null, route: [], leg: 0, timer: 0, why: null }));
+    // exactly what the eight tiles of strap and the two arms cost
+    s.inventory = { ...s.inventory, slots: [{ id: "iron_ingot", n: 16 }, { id: "brick", n: 8 }] };
     s.nextId = id;
     j.session.state = s;
-    w.player.spawn(ox + k + 11.5, oy + k + 2.5);
+    console.log("DONNÉ: âge 6, recherche Les courroies, sol dégagé, carrière + tailleur de pierre + réserve + 1 cabane déjà bâties, 2 habitants sans travail, 16 lingots de fer, 8 briques");
+    w.player.spawn(ox + k + 9.5, oy + k + 3.5);
     window.__o = { ox, oy };`);
   await wait(4000);
   /** Moves the mouse on the tile (dx, dy) of the scene, corrected until the game aims at it. */
@@ -73,10 +72,11 @@ try {
       if (aim && aim.x === at.tx && aim.y === at.ty) return;
       if (aim) (x += (at.tx - aim.x) * 18, y += (at.ty - aim.y) * 14);
     }
-    console.log("vise manquée", dx, dy);
+    console.log("vise manquée", dx, dy, JSON.stringify(await run(`return j.aim.tile;`)));
   };
   const drag = async (a: [number, number], to: [number, number]) => {
     await over(...a);
+    await over(...a); // the camera may still have been gliding the first time
     await p.mouse.down();
     await over(...to);
     await p.mouse.up();
@@ -84,19 +84,21 @@ try {
   };
   const state = () => run(`const s = j.session.state, of = (b) => s.placed.find((p) => p.build === b && p.x >= window.__o.ox);
     const q = (p) => p && { in: p.input, out: p.store };
-    return { mine: q(of("ironmine")), coal: q(of("coalmine")), foundry: q(of("steamfoundry")), gear: q(of("gearworks")), depot: of("woodpile")?.store,
-      belts: (s.belts ?? []).map((b) => (b.line ?? []).length), arms: s.placed.filter((p) => p.build === "beltarm").map((p) => [p.built, p.arm?.item ?? "-"]),
-      jobs: s.citizens.map((z) => z.job + ":" + z.phase).join(" ") };`);
+    return { quarry: q(of("quarry")), cutter: q(of("stonecutter")), store: of("woodpile")?.store, belts: (s.belts ?? []).map((b) => (b.line ?? []).length),
+      arms: s.placed.filter((p) => p.build === "beltarm").map((p) => [p.built, p.arm?.item ?? "-", p.arm?.k ?? 0]),
+      jobs: s.citizens.map((z) => z.job + ":" + z.phase + ":" + (z.why?.code ?? "")).join(" "), paths: Object.keys(s.paths).length, paused: !!j.session.paused };`);
   await p.keyboard.press("KeyC");
   await wait(300);
+  await run(`j.route.kind = "earth";`);
+  await drag([1, 3], [9, 3]);
+  await drag([5, 3], [5, 4]);
   await run(`j.route.kind = "strap";`);
-  await drag([4, 1], [7, 1]);
-  await drag([13, 1], [15, 1]);
-  await drag([10, -3], [10, -2]);
+  await drag([3, 1], [6, 1]);
+  await drag([12, 1], [15, 1]);
   await p.keyboard.press("Escape");
-  // the arms: chosen in the catalogue (by the script), turned east or south, put down with a click
-  for (const [x, y, r] of [[3, 1, 3], [8, 1, 3], [10, -4, 0], [12, 1, 3], [16, 1, 3], [20, 1, 3]]) {
-    await run(`j.pickBuild("beltarm"); j.turn = ${r};`);
+  // the arms: chosen in the catalogue (by the script), turned east, put down with a click
+  for (const [x, y] of [[7, 1], [11, 1]]) {
+    await run(`j.pickBuild("beltarm"); j.turn = 3;`);
     await over(x, y);
     await p.mouse.down();
     await p.mouse.up();
@@ -104,23 +106,23 @@ try {
   }
   await run(`j.setTool(null);`); // not Escape: with nothing in hand it would pause the game
   let got = await state();
-  c.check("six arms placed and three belts drawn with the mouse", got.arms.length === 6 && got.belts.length === 3, got);
-  // the building work of the sites is not tried here
-  await run(`const s = structuredClone(j.session.state); for (const a of s.placed) if (a.build === "beltarm") (a.built = true, a.progress = 1); j.session.state = s;`);
+  c.check("two arms placed and two straps drawn with the mouse", got.arms.length === 2 && got.belts.length === 2, got);
+  // the building work of the two arms: the action that holding E sends
+  await run(`for (const a of j.session.state.placed.filter((p) => p.build === "beltarm")) for (let i = 0; i < 6; i++) j.session.dispatch({ type: "work", id: a.id, dt: 1 });`);
   await wait(30000);
+  await p.mouse.move(800, 150);
   for (let i = 0; i < 4; i++) (await p.mouse.wheel({ deltaY: -300 }), await wait(150));
   await wait(2000);
   const t0 = await state();
   console.log("t0", JSON.stringify(t0));
-  await p.screenshot({ path: `${out}/usine-2.png` as any });
-  await wait(60000);
+  await p.screenshot({ path: `${out}/usine-3a.png` as any });
+  await wait(2700);
+  await p.screenshot({ path: `${out}/usine-3b.png` as any });
+  await wait(30000);
   const t1 = await state();
-  console.log("t60", JSON.stringify(t1));
-  const drawn = await run(`const g = w.scene.getObjectByName("belts"); return Object.fromEntries(g.children.map((m) => [m.name, m.count]));`);
-  console.log("drawn", JSON.stringify(drawn));
-  await p.setViewport({ width: 1600, height: 900, deviceScaleFactor: 2 });
-  await wait(2500);
-  await p.screenshot({ path: `${out}/bras-2.png` as any, clip: { x: 500, y: 250, width: 600, height: 300 } });
+  console.log("t30", JSON.stringify(t1));
+  const n = (l: any[], id: string) => l?.find((x) => x.id === id)?.n ?? 0;
+  c.check("the store goes up with cut stone made by the chain", n(t1.store, "cutstone") > n(t0.store, "cutstone") && n(t1.store, "cutstone") > 0, [t0.store, t1.store]);
   c.finish();
 } finally {
   await b.close();
