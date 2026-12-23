@@ -4,6 +4,7 @@
  * archetypes inside, their models; the model shown opens its sheets under it,
  * each with a box: on or off in the game. A dirty dot marks unsaved changes.
  */
+import { exportLink } from "../../../../libs/web/exportPanel.ts";
 import { h, rememberFolders } from "../../../../libs/web/dom.ts";
 import type { Selection } from "../types.ts";
 import type { VoxelEnvApp } from "../app.ts";
@@ -114,6 +115,7 @@ export class Sidebar {
       },
       box,
       h("span", { class: "name" }, row.label.replace(/^vox_/, "")),
+      ...(app.exports.exported.has(row.label) ? [exportLink(app.exports.exported.get(row.label)!)] : []),
     );
     item.addEventListener("click", () => this.hooks.select({ kind: "row", sheet, row: index }));
     if (active) this.reveal(item);

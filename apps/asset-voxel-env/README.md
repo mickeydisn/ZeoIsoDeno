@@ -11,6 +11,11 @@ Kind (trees, plants, rocks) > archetype > model > its sheets. A sheet is a model
 with its own seed and changes. Its box switches it on or off in the game (`"off": true`
 in the sheet file). Saving a sheet also updates the configs the game reads.
 
+## Export as 2D IsoAsset
+The panel on the right shows the iso sheet of the sheet shown (NE NW SW SE), its name, whether it is not
+exported, exported or changed since, and once exported a link to it in the Asset Manager (also in the list).
+Shared with Voxel Building: `libs/web/exportPanel.ts` and `@iso-engine/asset/isoExport.ts`.
+
 ## Where things live
 - Models and sheets (data): `iso-config/asset-voxel-env/{models,sheets}/`
 - Generators and rendering (pure): `libs/engine/asset/voxelEnv/`

@@ -17,7 +17,7 @@
 import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { exists, fail } from "../../libs/server/files.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
-import { addStoreRoutes } from "../../libs/server/config/http.ts";
+import { addStoreRoutes, nameParam } from "../../libs/server/config/http.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { writeExports } from "./exportConfigs.ts";
 import { ASSET_IMG_ABS } from "../../libs/server/asset/assetConfigFiles.ts";
@@ -43,6 +43,17 @@ export function addConfigRoutes(router: Router): void {
     ctx.response.type = "image/png";
     ctx.response.headers.set("Cache-Control", "no-cache");
     ctx.response.body = await Deno.readFile(path);
+  });
+
+  // What the last export wrote for a group, to tell whether the sheet changed since.
+  router.get(`${VOXEL_ENV_API}/export-config/:name`, async (ctx) => {
+    const name = nameParam(ctx);
+    if (!name) return;
+    const read = await configStore.read("asset-manager", name).catch(() => null);
+    if (!read) return fail(ctx, 404, "not exported");
+    ctx.response.type = "application/json";
+    ctx.response.headers.set("Cache-Control", "no-cache");
+    ctx.response.body = JSON.stringify(read.value);
   });
 
   // After a sheet is saved: what the game reads follows it.
