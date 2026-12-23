@@ -5,6 +5,9 @@ import * as THREE from "three";
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
 import { harvestRuleFor, postRule } from "@iso-engine/game/rules.ts";
 import { supplyAround } from "@iso-engine/game/supply.ts";
+import { reduce } from "@iso-engine/game/state.ts";
+import { footprint, footprintSize } from "@iso-game/3d/placeable.ts";
+import { modelOf } from "./works.ts";
 import type { GameState, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { Scene3D } from "@iso-game/3d/scene.ts";
 import type { Guide } from "../../../libs/web/gameUi/tutorial.ts";
@@ -47,7 +50,7 @@ export class GuideSpot {
         at = { x: p.x, y: p.z };
         up = Math.min(2.4, plant.height + 0.4);
       // a place for a post is a tile; with no source close by, the arrow still shows the way, from the map itself
-      } else at = g.post ? t && { x: t.x + 0.5, y: t.y + 0.5 } : this.spotOf(g.item, s, rules, view);
+      } else at = g.post ? t : this.spotOf(g.item, s, rules, view);
     }
     return at ? this.screen(at, up) : null;
   }
@@ -75,17 +78,28 @@ export class GuideSpot {
     return { x: p.x, y: p.z };
   }
 
-  /** The nearest free tile where the post `id` would find enough around it (counted as the rules count), or null. */
+  /**
+   * The nearest place where the rules accept the post `id`, or null: the middle of its tiles, so that a click there
+   * sets it down. The rules themselves are asked, the player supposed beside it.
+   */
   postSpot(id: string, s: GameState, rules: Rules, view?: WorldView): Point | null {
-    const me = s.player, ex = rules.builds.find((b) => b.id === id)?.extractor;
-    if (!me || !ex || !view?.near) return null;
-    const far = (p: Point) => Math.hypot(p.x - me.x, p.y - me.y);
+    const me = s.player, def = rules.builds.find((b) => b.id === id), ex = def?.extractor, model = def && modelOf(def, 0, def.age);
+    if (!me || !def || !ex || !model || !view?.near) return null;
+    const far = (p: Point) => Math.hypot(p.x - me.x, p.y - me.y), size = footprintSize(model), seen = new Set<string>();
     const sources = view.near(me.x, me.y, 80).filter((p) => postRule(rules, ex, p.sheet, p.label) !== undefined && !(tileKey(p.x, p.y) in s.harvested));
+    let asked = 0;
     for (const t of sources.sort((a, b) => far(a) - far(b))) {
-      for (const [dx, dy] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [-2, -2]]) {
-        const x = t.x + dx, y = t.y + dy;
-        if (this.world.plantAt(x, y, true) || hidden(s, x, y) || view.water?.([{ x, y }]).length) continue;
-        if (supplyAround(s, rules, view, ex, { x: x + 0.5, y: y + 0.5 })! >= ex.need) return { x, y };
+      for (const [dx, dy] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [-2, -2], [3, 0], [-3, 0]]) {
+        const cells = footprint(model, { x: t.x + dx, y: t.y + dy });
+        const key = tileKey(cells[0].x, cells[0].y), mid = { x: cells[0].x + size.w / 2, y: cells[0].y + size.h / 2 };
+        if (seen.has(key)) continue;
+        seen.add(key);
+        // the cheap checks first: the rules copy the whole game to answer
+        if (hidden(s, cells[0].x, cells[0].y) || view.blocked?.(cells) || supplyAround(s, rules, view, ex, mid)! < ex.need) continue;
+        const no = reduce({ ...s, player: mid }, { type: "place", build: id, x: cells[0].x, y: cells[0].y, r: 0, cells }, rules, view).events.find((e) => e.type === "refused");
+        // what is missing in the bag does not change the place
+        if (!no || (no.type === "refused" && no.reason === "not_enough")) return mid;
+        if (++asked > 40) return null;
       }
     }
     return null;
