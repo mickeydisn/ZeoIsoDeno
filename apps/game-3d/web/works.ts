@@ -28,13 +28,13 @@ import { woodPaths, woodStyle } from "./logPath.ts";
 import { SIGN_SIZE, signMaterial } from "./stuckSign.ts";
 import { lookOf } from "../../../libs/web/gameUi/status.ts";
 import { levelGeometry, TALLER } from "./levelDress.ts";
-import { eraModel } from "../../../libs/web/gameUi/build/eraLook.ts";
+import { BLOCKS, eraModel, HUTS } from "@iso-engine/game/eraLook.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
 import { BuildingModels } from "./buildingGeometry.ts";
 import { TownBatch } from "./townBatch.ts";
 import { groundDecal } from "../../../iso-game/3d/groundDecal.ts";
 import { ON_PAVEMENT } from "./streetSheet.ts";
-import { atWork, MovingParts } from "./movingParts.ts";
+import { atWork, MovingParts } from "../../../libs/3d/movingParts.ts";
 import { daylight } from "../../../libs/3d/look/daylight.ts";
 import { clockOf, lightHour } from "@iso-engine/game/clock.ts";
 import { reducedMotion } from "../../../libs/web/gameUi/launch/endScreen.ts";
@@ -49,12 +49,6 @@ import { citizenTrade, type Trade } from "@iso-engine/game/trades.ts";
 /** Steepest ground under a building, from its lowest to its highest corner (3D units). */
 const MAX_SLOPE = 0.75;
 /** Points per tile side of the drawn paths. */
-
-/** The camp's three kinds of huts: building number `n` gets one, always the same. */
-const HUTS = ["hutte", "hutte_tipi", "hutte_mammouth"];
-
-/** The fronts of an apartment block of the town: building number `n` gets one, always the same. */
-const BLOCKS = ["immeuble_a", "immeuble_b", "immeuble_c", "immeuble_d", "immeuble_e"];
 
 /** The model of a building of the rules (number `n` when it is known), or null: it cannot be placed yet. */
 export function modelOf(def: BuildDef, n = 0, age = 1): string | null {

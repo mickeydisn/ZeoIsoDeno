@@ -33,3 +33,13 @@ Deno.test("an older save stays on the first map, and a new game never writes ove
   lands.erase("M-22222");
   assertEquals(lands.list().map((g) => g.code).sort(), ["V-4K7M2", "vallee495"]);
 });
+
+Deno.test("a free game has its own land: the game in progress keeps its own", () => {
+  const map = new Map<string, string>();
+  const store = { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), removeItem: (k: string) => void map.delete(k) };
+  const lands = games(store, "bois-vallee", "vallee495");
+  lands.choose("V-4K7M2");
+  assertEquals(lands.freeCurrent(), "V-4K7M2");
+  lands.chooseFree("B-QRSTUVW");
+  assertEquals([lands.current(), lands.freeCurrent()], ["V-4K7M2", "B-QRSTUVW"]);
+});

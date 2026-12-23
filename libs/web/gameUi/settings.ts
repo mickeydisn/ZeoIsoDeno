@@ -82,6 +82,8 @@ export const ACTIONS: readonly ActionDef[] = [
   act("Construire", "sentier", "KeyC", "Tracer un sentier"),
   act("Construire", "tourner", "KeyR", "Tourner, autre coude"),
   act("Construire", "pipette", "KeyQ", "Pipette"),
+  act("Construire", "copier", "KeyX", "Copier les réglages"),
+  act("Construire", "coller", "KeyZ", "Coller les réglages"),
   act("Construire", "etendre", "KeyN", "Le même à côté, relié"),
   act("Construire", "recolter", "KeyF", "Récolter (tenir)"),
   act("Construire", "annuler", "Ctrl+z", "Annuler"),
@@ -100,6 +102,8 @@ export const ACTIONS: readonly ActionDef[] = [
 
 /** Les touches fixes : on les montre, on ne les change pas. */
 export const FIXED_KEYS = { close: "Escape" } as const;
+/** Held: the detail view. Not a key the player can move (the browser keeps Alt for itself). */
+export const DETAIL_KEYS: readonly string[] = ["AltLeft", "AltRight"];
 export const ARROWS: readonly string[] = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 
 /** Pourquoi cette touche ne peut pas servir à une action ("" : elle peut). */

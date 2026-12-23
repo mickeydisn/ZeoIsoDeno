@@ -1,7 +1,8 @@
 /// <reference lib="dom" />
 /** The land of a new game: its small map, its sort, another one, and its code to share or to type. */
 import { h } from "../../dom.ts";
-import { LAND_TYPES, type LandType, incomplete, readCode } from "@iso-engine/generator/map/lands.ts";
+import { traitsOf } from "@iso-engine/generator/map/traits.ts";
+import { LAND_TYPES, type LandType, incomplete, readCode, rich } from "@iso-engine/generator/map/lands.ts";
 
 export interface LandPicture {
   code: string;
@@ -21,7 +22,7 @@ export interface LandPickerOptions {
 }
 
 export function landPicker(o: LandPickerOptions): HTMLElement {
-  let type: LandType | "?" = "V";
+  let type: LandType | "?" = "?";
   let asked = 0;
   const map = h("img", { class: "ng-map", attrs: { alt: "La carte", width: "256", height: "256" } }) as HTMLImageElement;
   const note = h("p", { class: "ng-note", attrs: { role: "status" } });
@@ -36,7 +37,9 @@ export function landPicker(o: LandPickerOptions): HTMLElement {
     map.src = land.picture;
     code.value = land.code;
     const taken = o.taken(land.code);
-    note.textContent = taken ? "Tu as déjà une partie sur cette carte." : land.rough ? "Cette carte est rude. Autre carte ?" : "";
+    const sort = LAND_TYPES.find((t) => t.id === land.code[0]);
+    const has = rich(land.code) ? `${sort?.name} : ${traitsOf(land.code).map((t) => t.name.toLowerCase()).join(", ")}.` : "";
+    note.textContent = taken ? "Tu as déjà une partie sur cette carte." : land.rough ? "Cette carte est rude. Autre carte ?" : has;
     o.chosen(taken ? "" : land.code);
   }
 
@@ -51,7 +54,7 @@ export function landPicker(o: LandPickerOptions): HTMLElement {
     // a short code is taken only for a game already there (the codes of the older saves)
     const short = incomplete(code.value) && !(typed && o.taken(typed));
     if (typed && !short) return void show({ code: typed });
-    note.textContent = short ? "Code incomplet : il faut 6 lettres après la première." : "Ce code n'existe pas.";
+    note.textContent = short ? "Code incomplet : il faut 7 lettres après la première." : "Ce code n'existe pas.";
     o.chosen("");
   });
   void show({ type });

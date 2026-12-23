@@ -53,7 +53,7 @@ const isTest = (f: string) => /(^|\/)tests\//.test(f) || /_test\.ts$/.test(f);
 /** The 2D apps that may show a 3D preview, through libs/3d only (owner's choice, 19/12/2026). */
 const VOXEL_APPS = ["apps/asset-voxel-env", "apps/asset-voxel-building-kit", "apps/asset-voxel-rigger", "apps/building-config"];
 /** The pages of the 3D: the settings of the render, and the game. */
-const APPS_3D = ["apps/game-world3d", "apps/game-3d"];
+const APPS_3D = ["apps/game-world3d", "apps/game-3d", "apps/asset-voxel-building"];
 /** The 3D: what only the 3D version needs is in a `3d/` folder of libs and iso-game, and in its two pages. */
 const is3d = (m: string) => m === "libs/3d" || m === "iso-game/3d" || APPS_3D.includes(m);
 

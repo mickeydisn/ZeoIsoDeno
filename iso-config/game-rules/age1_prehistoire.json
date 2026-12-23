@@ -1044,6 +1044,7 @@
     "ui_route_cells": "{n} cases",
     "ui_route_links": "Relie : {names}",
     "ui_route_dangling": "Ce chemin ne mène à aucun bâtiment.",
+    "ui_route_under": "Le tapis passe sous {n} case(s)",
     "ui_route_bridge": "Pont : {n} bois (tu en as {have})",
     "ui_route_wood": "Il faut {n} bois pour le pont, tu en as {have}.",
     "ui_path_earth": "Terre battue",

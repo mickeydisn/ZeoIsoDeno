@@ -29,6 +29,7 @@ import {
 
 import { shaper } from "./shape.ts";
 import { aside } from "./nature.ts";
+import { climateAt } from "./climate.ts";
 import { type CompiledDeposits, compileDeposits, depositAmount, depositAt } from "./deposits.ts";
 
 type ColorFn = (lvl: number, flore: number) => [number, number, number];
@@ -293,6 +294,9 @@ export function noiseGrid(cm: CompiledMap, g: Grid): NoiseGrid {
   const layers = cm.conf.noise.layers;
   const shape = cm.conf.world.shape && shaper(cm.conf.world.shape, cm.conf.world.seed);
   const bends = cm.conf.world.shape?.natural ? seedNumber(cm.conf.world.seed) : 0;
+  const climate = cm.conf.biomes.climate?.patch ? cm.conf.biomes.climate : null;
+  const salt = climate ? seedNumber(cm.conf.world.seed) : 0;
+  const pk = cm.conf.relief.peak;
   for (let j = 0; j < g.h; j++) {
     const y = g.y0 + j * g.step;
     for (let i = 0; i < g.w; i++) {
@@ -313,6 +317,11 @@ export function noiseGrid(cm: CompiledMap, g: Grid): NoiseGrid {
       fTemp[k] = raw.rTemp[k] * 256 & 0xFF;
       fLvl[k] = raw.rLvl[k] * 256 & 0xFF;
       fDensity[k] = raw.rDensity[k] * 255 & 0xFF;
+      if (climate) {
+        const near = (1 - raw.rErosion[k]) * raw.rPeak[k] / (pk.riverPeak * 8);
+        const bank = raw.rErosion[k] > pk.riverErosion && near < 1 ? 1 - near : 0;
+        [fTemp[k], fHydro[k]] = climateAt(climate, x, y, salt, fTemp[k], fHydro[k], fLvl[k] - cm.conf.world.waterLvl, bank);
+      }
     }
   }
   return { ...g, raw, fLvl, fTemp, fHydro, fDensity };
@@ -371,6 +380,9 @@ export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
   const items = cm.conf.items.items, banks = cm.conf.items.banks;
   const c = new Uint8Array(4);
 
+  // mixed biomes share the relief of the plain, or the ground would be spikes at their edges
+  const oneRelief = cm.conf.biomes.climate?.patch ? cm.scales[cm.matrix[3 * 8 + 3]] : null;
+  const own = new Set([cm.special.ocean, cm.special.mount, cm.special.beach, cm.special.mountEdge, cm.special.river]);
   for (let k = 0; k < n; k++) {
     const rLvl = ng.raw.rLvl[k], rLvl2 = ng.raw.rLvl2[k];
     const fLvl = ng.fLvl[k];
@@ -462,7 +474,7 @@ export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
       const rawLvl = rLvl * 255;
       const r2 = 0.5 - (rLvl2 < .5 ? rLvl2 : 1 - rLvl2);
       // The game's bands M1_M2 and M2_T get the mountain ridge: bytes over the mountain level.
-      let v = curveLevel(cm.scales[biome], fLvl, rawLvl);
+      let v = curveLevel(oneRelief && !own.has(biome) ? oneRelief : cm.scales[biome], fLvl, rawLvl);
       if (fLvl > mountLvl) v += r2 * relief.ridgeMountain;
       v += r2 * relief.ridgeAll;
       v = v * relief.gain;

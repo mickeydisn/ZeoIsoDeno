@@ -293,6 +293,7 @@ export class BagWindow {
     const d = b.dataset;
     if (d.close) this.close();
     else if (this.depotId !== null && d.crew) this.on.set(this.depotId, { crew: Number(d.crew) });
+    else if (this.depotId !== null && d.filter !== undefined) this.on.set(this.depotId, { only: d.filter ? [d.filter] : null });
     else if (this.depotId !== null && d.set) {
       const [what, n] = d.set.split(":");
       this.on.set(this.depotId, what === "off" ? { off: n === "1" } : what === "priority" ? { priority: Number(n) as 0 | 1 | 2 } : { stopAt: Number(n) || null });

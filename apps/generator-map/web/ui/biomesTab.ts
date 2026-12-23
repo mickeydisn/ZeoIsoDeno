@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** Map inspector: the Biomes tab. */
 import { esc } from "../../../../libs/web/dom.ts";
-import { BIOME_FIELDS, SPECIAL_INFO } from "@iso-engine/generator/map/conf.ts";
+import { BIOME_FIELDS, CLIMATE_FIELDS, NO_CLIMATE, SPECIAL_INFO } from "@iso-engine/generator/map/conf.ts";
 import {
   defaultAt,
   isDefaultAt,
@@ -31,6 +31,7 @@ export function biomeOptions(c: MapConf): { value: string; label: string }[] {
 
 export function biomesTab(v: InspectorView): string {
   const c = v.conf;
+  c.biomes.climate ??= { ...NO_CLIMATE }; // shown to be filled in; written to the file only once it does something
   const opts = biomeOptions(c);
   const index = new Map(c.biomes.biomes.map((b, i) => [b.id, i]));
   const swatch = (id: string) => cssRgb(classColor(index.get(id) ?? 0));
@@ -89,6 +90,12 @@ export function biomesTab(v: InspectorView): string {
         openDefault: true,
       },
     )
+  }
+    ${
+    section(v, "climate", "Climate patches", fieldGrid(c, ["biomes", "climate"], CLIMATE_FIELDS), {
+      hint: "new lands",
+      changed: !!c.biomes.climate?.patch,
+    })
   }
     ${
     section(v, "matrix", "Climate matrix", matrix, {

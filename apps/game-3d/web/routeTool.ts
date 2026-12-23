@@ -133,7 +133,8 @@ export class RouteTool {
     const trail = this.bend === "hand" && !this.straight ? this.stroke.trail : undefined;
     const key = JSON.stringify([this.kind, this.width(st), start, tile, on, this.bend, this.straight, trail?.length, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);
     if (key !== this.plan.key) {
-      const input = { start, end: tile, flip: this.bend === "other", straight: this.straight, trail, ...world };
+      const under = on && isBelt(this.kind) ? rules.settings.underMax : undefined;
+      const input = { start, end: tile, flip: this.bend === "other", straight: this.straight, trail, ...world, under, belt: isBelt(this.kind) };
       if (on) this.plan = { route: this.widened(planRoute(input), this.width(st), world), erase: [], key };
       else this.plan = { route: null, erase: planErase(input), key };
       const r = this.plan.route;
@@ -154,11 +155,12 @@ export class RouteTool {
       return;
     }
     const names = r.linked.map((id) => rules.builds.find((b) => b.id === st.placed.find((p) => p.id === id)?.build)?.name ?? "").filter(Boolean);
-    const bill = pathBill(st, rules, r.tiles, this.kind, world.isWater);
+    const bill = pathBill(st, rules, r.tiles, this.kind, world.isWater, r.under.length);
     const lines = bill.item ? [{ item: bill.item, need: bill.need, have: bill.have }, ...(bill.also ?? [])] : [];
     const short = lines.find((l) => l.have < l.need), lack = !!short;
     const cost = lines.length ? lines.map((l) => say(rules, "ui_path_bill", { n: l.need, item: nameOf(rules, l.item), have: l.have })).join(" · ") : say(rules, "ui_path_free");
     const ends = isBelt(this.kind) ? [beltEnds(rules, st, start, tile)] : [];
+    if (r.under.length) ends.push(say(rules, "ui_route_under", { n: r.under.length }));
     const hint = short ? say(rules, "ui_path_missing", { n: short.need - short.have, item: nameOf(rules, short.item) }) : r.bad.length ? whyNot(rules, st, r.bad[0].reason) : r.short ? say(rules, "ui_route_wood", { n: r.wood, have: world.bridge.wood }) : r.water ? say(rules, "ui_route_bridge", { n: r.wood, have: world.bridge.wood }) : r.dangling ? say(rules, "ui_route_dangling") : "";
     hud.tip({ name: `${this.nameOfKind(rules)} · ${say(rules, "ui_route_cells", { n: r.tiles.length })}`, gives: cost, more: [...ends, ...(names.length ? [say(rules, "ui_route_links", { names: names.join(", ") })] : [])], hint, far: lack || !r.ok && (r.bad.length > 0 || r.short), item: null }, mx, my);
   }
@@ -178,6 +180,7 @@ export class RouteTool {
     if (!r || !r.tiles.length) return;
     if (r.bad.length) hud.message(whyNot(rules, s.state, r.bad[0].reason), "bad");
     else if (r.short) hud.message(say(rules, "ui_route_wood", { n: r.wood, have: count(s.state.inventory, "wood") }), "bad");
-    else s.dispatch({ type: "path", tiles: r.tiles, on: true, kind: this.kind }); // what is missing is said by the refusal
+    // the engine needs the whole stroke to see what a belt goes under
+    else s.dispatch({ type: "path", tiles: r.under.length ? r.all : r.tiles, on: true, kind: this.kind }); // what is missing is said by the refusal
   }
 }

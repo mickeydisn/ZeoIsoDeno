@@ -1,0 +1,9 @@
+.vb-find { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+.vb-stage { display: flex; flex-direction: column; gap: 8px; }
+.vb-view { flex: 1; min-height: 320px; }
+.vb-view canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.vb-head { padding: 6px 8px 2px; font-size: 11px; text-transform: uppercase; opacity: .7; }
+.vb-sec { padding: 10px; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--line, #444); }
+.vb-sec h2, .vb-sec p { margin: 0; }
+.vb-sec code { word-break: break-all; font-size: 11px; }
+.vb-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }

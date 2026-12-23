@@ -1,7 +1,8 @@
 /** The checks of the biomes and items, and of a whole map config. */
 import { isObject } from "../../../core/json.ts";
 import { type BiomeDef, type BiomesConf, type ItemDef, type BanksConf, type DepositsConf, type ItemsConf, MAP_FILES, type MapConf, type MapFileKey, type MapFiles, SPECIAL_BIOMES } from "../types.ts";
-import { BIOME_FIELDS } from "./fields.ts";
+import { BIOME_FIELDS, CLIMATE_FIELDS } from "./fields.ts";
+import { NO_CLIMATE } from "../climate.ts";
 import { DEFAULTS } from "./defaults.ts";
 import { Checker, type Raw, checkNoise, checkWorld, fields } from "./checker.ts";
 import { checkRelief } from "./checkRelief.ts";
@@ -156,9 +157,10 @@ export function checkBiomes(
     "matrix",
     "biomes",
     ...BIOME_FIELDS.map((f) => f.key),
+    "climate",
   ], "");
   return {
-    conf: { version, ...scal, special, matrix, biomes: list },
+    conf: { version, ...scal, special, matrix, biomes: list, ...(isObject(raw.climate) && { climate: fields(c, raw.climate, CLIMATE_FIELDS, NO_CLIMATE, "climate.") }) },
     problems: c.problems,
   };
 }

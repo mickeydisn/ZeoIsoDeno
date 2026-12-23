@@ -1,5 +1,9 @@
 # Trains (design)
 
+**Electric locomotive** (age 9, steel and wire, no coal): on electric rail it runs 1.5 times quicker as long as one
+station has current (an electric pole nearby); else it creeps and says why.
+
+
 Modules: `railNet.ts` (network, routes), `trains.ts` (movement, signals), `trainCargo.ts` (stations),
 `trainActions.ts` (player actions, save), `trainTypes.ts`.
 
