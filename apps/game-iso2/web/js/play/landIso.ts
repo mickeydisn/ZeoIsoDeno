@@ -111,3 +111,15 @@ export class LandIso implements SceneLand {
     this.land.showTiles([{ x, y }]);
   }
 }
+
+/** One land for who keeps it, whatever the map shown: each question goes to the one of the moment. */
+export const landShown = (now: () => SceneLand): SceneLand => ({
+  plantAt: (x, y, withTaken) => now().plantAt(x, y, withTaken),
+  placeOf: (plant) => now().placeOf(plant),
+  oreAt: (x, y) => now().oreAt(x, y),
+  dryAt: (x, y) => now().dryAt(x, y),
+  wetTile: (x, y) => now().wetTile(x, y),
+  dryTiles: (cells) => now().dryTiles(cells),
+  blocked: (cells) => now().blocked(cells),
+  colorAt: (x, y) => now().colorAt(x, y),
+});

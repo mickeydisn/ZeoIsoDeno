@@ -21,14 +21,14 @@ async function line(name: string, ...at: At[]): Promise<void> {
     for (let i = 1; i <= n; i++) await p.mouse(at[k - 1].x + (at[k].x - at[k - 1].x) * i / n + 0.5, at[k - 1].y + (at[k].y - at[k - 1].y) * i / n + 0.5);
   }
   await wait(250);
-  const shown = await drawn();
+  const shown = await drawn(), refused = await p.ask("!!__jeu.trail.grade?.refused");
   await p.shot(`${name}-preview`);
   await p.page.mouse.up();
   await wait(500);
   await p.page.keyboard.press("Escape");
   await wait(700);
-  const laid = await drawn(), steps = (s: string) => s.replace(/\["step[^\]]*\],?/g, "").replace(/,\]$/, "]");
-  check(`${name}: laid as shown`, (await paths()).length > before && steps(shown) === steps(laid), { tiles: (await paths()).length - before });
+  const laid = await drawn(), tiles = (await paths()).length - before, steps = (s: string) => s.replace(/\["step[^\]]*\],?/g, "").replace(/,\]$/, "]");
+  check(`${name}: ${refused ? "refused by the ground, shown so" : "laid as shown"}`, (refused ? tiles === 0 : tiles > 0) && steps(shown) === steps(laid), { tiles });
   await p.shot(name);
 }
 try {
@@ -55,7 +55,8 @@ try {
     await p.walkTo((hill.from.x + hill.to.x) / 2, (hill.from.y + hill.to.y) / 2, 3);
     await wait(800);
     await line("slope", hill.from, hill.to);
-    check("the earth moved under it", await p.ask("!!Object.keys(__jeu.session.state.earth ?? {}).length"), hill.v);
+    const after: number[] = await p.ask(`(() => { const a = ${JSON.stringify(hill.from)}, b = ${JSON.stringify(hill.to)}; return Array.from({ length: 8 }, (_, k) => __iso.land().levelAt(a.x + (b.x - a.x) * k / 7, a.y + (b.y - a.y) * k / 7)); })()`);
+    check("it climbs one level at a time", after.every((v, k) => !k || Math.abs(v - after[k - 1]) <= 1), { before: hill.v, after });
   } else check("a slope", false);
 } catch (e) {
   check("the trial ends", false, (e as Error).message);

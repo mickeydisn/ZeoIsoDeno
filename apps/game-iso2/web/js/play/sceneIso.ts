@@ -25,6 +25,7 @@ import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
 import { DrawList } from "./drawList.ts";
 import { Effects } from "./effects.ts";
 import type { LandIso } from "./landIso.ts";
+import { landShown } from "./landIso.ts";
 import { aimThings, plantUnder, ringOf, TILE_UP } from "./aim.ts";
 import { boxOf, type Earth, ghostThings, routeThings, squareThings, zoneThings } from "./marks.ts";
 import { nightAt } from "./night.ts";
@@ -100,12 +101,12 @@ export class SceneIso implements GameScene {
   constructor(private parts: SceneIsoParts) {
     this.now = parts.now ?? (() => performance.now());
     const { land } = parts;
+    this.land = landShown(() => this.parts.land);
     this.walk = new Walk({ level: land.groundAt, wet: land.wetTile, solids: (x, y) => this.solids(x, y) });
   }
 
-  get land(): SceneLand {
-    return this.parts.land;
-  }
+  /** Always the land shown now: the controller keeps this very object when the map changes. */
+  readonly land: SceneLand;
   /** The land with the levels its paths and rails gave it. */
   get gradedLand(): GameLand {
     return this.parts.land.land;

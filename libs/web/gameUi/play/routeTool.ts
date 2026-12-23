@@ -158,11 +158,12 @@ export class RouteTool implements RouteHand {
       else this.plan = { route: null, erase: planErase(input), key };
       const r = this.plan.route;
       this.grade = r && !r.bad.length && this.earthworks ? this.earthworks(this.kind, this.line(r, st).filter((t) => !world.buildings.some((b) => b.cells.some((c) => c.x === t.x && c.y === t.y))), st) : null;
+      const refused = !!this.grade?.refused; // the ground cannot be made ready: nothing would be laid
       this.scene.draw.route({
         ...(this.grade && !this.grade.refused ? { earth: { ...earthOf(this.grade), bridges: this.grade.bridges } } : {}),
-        good: on ? r!.tiles.filter((t) => !r!.bad.some((b) => b.tile.x === t.x && b.tile.y === t.y)) : this.plan.erase,
-        bad: on ? r!.bad.map((b) => b.tile) : [],
-        wet: on ? r!.tiles.filter((t) => world.isWater(t)) : [],
+        good: refused ? [] : on ? r!.tiles.filter((t) => !r!.bad.some((b) => b.tile.x === t.x && b.tile.y === t.y)) : this.plan.erase,
+        bad: refused ? r!.tiles : on ? r!.bad.map((b) => b.tile) : [],
+        wet: on && !refused ? r!.tiles.filter((t) => world.isWater(t)) : [],
         erase: !on,
         ...(on ? { kind: this.kind } : {}),
         links: (r?.linked ?? []).map((id) => st.placed.find((p) => p.id === id)?.cells ?? []).filter((c) => c.length),
