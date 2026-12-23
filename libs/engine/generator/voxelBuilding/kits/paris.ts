@@ -57,7 +57,7 @@ const block = (kind: number): Piece => (rng) => {
   out.push(...facade({ a: [1.45, BACK], b: [-1.45, BACK], ground, step, floors, bays: 5, shutter }));
   // the end walls have their few windows too: they show at the end of a row
   for (let k = 0; k < floors; k++) {
-    for (const x of [-1.505, 1.505]) for (const y of [-0.55, 0.45]) out.push(box("sill", 0.014, 0.23, 0.29, x, y, ground + k * step + 0.05), box("glass", 0.022, 0.17, 0.24, x, y, ground + k * step + 0.08));
+    for (const x of [-1.487, 1.487]) for (const y of [-0.55, 0.45]) out.push(box("sill", 0.014, 0.23, 0.29, x, y, ground + k * step + 0.05), box("glass", 0.022, 0.17, 0.24, x, y, ground + k * step + 0.08));
   }
   const terrace = rng() < 0.18;
   out.push(...roof([[0, 1, FRONT, true], [0, -1, -BACK, true], [1, 0, 1.5, false], [-1, 0, 1.5, false]], z, rng, terrace));

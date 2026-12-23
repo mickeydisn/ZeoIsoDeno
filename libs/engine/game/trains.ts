@@ -1,7 +1,8 @@
 /**
  * Trains: they follow their schedule with inertia. Signals are automatic: a train reserves the tiles
- * ahead of it, and crosses a junction only when the whole train fits beyond it, so two trains never
- * share a tile and none waits on a crossing. Trains move in the order of their number: no luck.
+ * ahead of it, and enters a junction, or a single line another train will take the other way, only when
+ * the whole train fits beyond it: two trains never share a tile, none waits on a crossing, and two face
+ * to face wait at the switches of a passing loop. Trains move in the order of their number: no luck.
  */
 import type { Ctx } from "./ctx.ts";
 import { tileKey } from "./graph.ts";
@@ -25,10 +26,33 @@ export const holds = (t: Train): string[] => t.tiles.slice(Math.max(0, Math.floo
 
 const heldByOthers = (trains: Train[], me: Train) => new Set(trains.filter((o) => o !== me).flatMap(holds));
 
-/** Steps another train means to take the other way round cost a lot: trains turn the same way on a loop. */
-function costFor(trains: Train[], me: Train, busy: boolean) {
+/** The tiles another train will run: what is left of its way, or, standing, its way to the next stop. */
+function wayOf(net: Net, stations: Station[], o: Train): string[] {
+  const rest = o.tiles.slice(Math.max(0, Math.floor(o.at) - 1));
+  if (!o.waiting && o.tiles.length - 1 > o.at) return rest;
+  const stop = o.stops.length > 1 ? o.stops[(o.stop + (o.waiting ? 1 : 0)) % o.stops.length] : null;
+  const to = stations.find((s) => s.id === stop?.station);
+  if (!to) return [];
+  const goal = tileKey(to.x, to.y), head = Math.round(o.at), L = lengthOf(o);
+  const tail = o.tiles[Math.max(0, head - L)];
+  const on = findRoute(net, o.tiles[head - 1], o.tiles[head], goal);
+  return on ? [o.tiles[head], ...on] : [tail, ...(findRoute(net, o.tiles[Math.max(0, head - L) + 1], tail, goal) ?? [])];
+}
+
+/** The steps ("from>to") that would meet another train face to face. */
+function against(net: Net, trains: Train[], stations: Station[], me: Train): Set<string> {
   const ways = new Set<string>();
-  for (const o of trains) if (o !== me) for (let i = Math.max(1, Math.floor(o.at)); i < o.tiles.length; i++) ways.add(`${o.tiles[i]}>${o.tiles[i - 1]}`);
+  for (const o of trains) {
+    if (o === me) continue;
+    const way = wayOf(net, stations, o);
+    for (let i = 1; i < way.length; i++) ways.add(`${way[i]}>${way[i - 1]}`);
+  }
+  return ways;
+}
+
+/** Steps another train means to take the other way round cost a lot: trains turn the same way on a loop. */
+function costFor(net: Net, trains: Train[], stations: Station[], me: Train, busy: boolean) {
+  const ways = against(net, trains, stations, me);
   const held = busy ? heldByOthers(trains, me) : null;
   return (a: string, b: string) => (ways.has(`${a}>${b}`) ? 1000 : 0) + (held?.has(b) ? 200 : 0);
 }
@@ -37,11 +61,11 @@ function costFor(trains: Train[], me: Train, busy: boolean) {
  * Sets the way to `goal` from where the train is. At the end of a line (no way ahead) it turns round:
  * the tail becomes the head. False: no way.
  */
-export function route(net: Net, trains: Train[], t: Train, goal: string, busy = false): boolean {
+export function route(net: Net, trains: Train[], stations: Station[], t: Train, goal: string, busy = false): boolean {
   const L = lengthOf(t), head = Math.ceil(Math.max(t.at, t.clear));
   const body = t.tiles.slice(Math.floor(t.at - L), head + 1), at = L + (t.at - Math.floor(t.at));
   if (body[head - Math.floor(t.at - L)] === goal && t.at >= head) return true;
-  const cost = costFor(trains, t, busy);
+  const cost = costFor(net, trains, stations, t, busy);
   const ahead = findRoute(net, body[body.length - 2], body[body.length - 1], goal, cost);
   if (ahead) {
     Object.assign(t, { tiles: [...body, ...ahead], at, clear: body.length - 1 });
@@ -59,16 +83,19 @@ export function route(net: Net, trains: Train[], t: Train, goal: string, busy = 
   return true;
 }
 
-/** Reserves ahead as far as the train needs to stop, a junction block at a time. */
-function reserve(net: Net, trains: Train[], t: Train): void {
+/** Reserves ahead as far as the train needs to stop; a junction or a disputed single line in one block. */
+function reserve(net: Net, trains: Train[], stations: Station[], t: Train): void {
   const held = heldByOthers(trains, t);
   const want = t.at + (t.speed * t.speed) / (2 * BRAKE) + 1.5;
+  if (t.clear >= t.tiles.length - 1 || t.clear >= want) return;
+  const faced = against(net, trains, stations, t);
+  const shared = (i: number) => junction(net, t.tiles[i]) || faced.has(`${t.tiles[i - 1]}>${t.tiles[i]}`);
   while (t.clear < t.tiles.length - 1 && t.clear < want) {
     let end = t.clear + 1;
-    if (junction(net, t.tiles[end])) {
-      // through every junction near, until the whole train is out
+    if (shared(end)) {
+      // through, until the whole train is out of every shared tile
       let plain = 0;
-      while (end < t.tiles.length - 1 && plain <= lengthOf(t)) plain = junction(net, t.tiles[++end]) ? 0 : plain + 1;
+      while (end < t.tiles.length - 1 && plain <= lengthOf(t)) plain = shared(++end) ? 0 : plain + 1;
     }
     for (let i = t.clear + 1; i <= end; i++) if (held.has(t.tiles[i]) || !net.has(t.tiles[i])) return;
     t.clear = end;
@@ -87,7 +114,7 @@ function roll(t: Train, dt: number, electric: boolean): void {
   if (!electric) t.coal = Math.max(0, t.coal - step / COAL_TILES);
 }
 
-function drive(net: Net, trains: Train[], t: Train, dt: number, electric: boolean): void {
+function drive(net: Net, trains: Train[], stations: Station[], t: Train, dt: number, electric: boolean): void {
   // by hand: the way goes on, straight first
   while (t.tiles.length - 1 < t.at + 12) {
     const head = t.tiles[t.tiles.length - 1], prev = t.tiles[t.tiles.length - 2];
@@ -97,7 +124,7 @@ function drive(net: Net, trains: Train[], t: Train, dt: number, electric: boolea
     if (!next) break;
     t.tiles.push(next);
   }
-  reserve(net, trains, t);
+  reserve(net, trains, stations, t);
   roll(t, dt, electric);
 }
 
@@ -110,7 +137,7 @@ export function stepTrain(c: Ctx, net: Net, trains: Train[], stations: Station[]
     t.why = "no_path";
     return;
   }
-  if (t.gas !== undefined) return drive(net, trains, t, dt, electric);
+  if (t.gas !== undefined) return drive(net, trains, stations, t, dt, electric);
   const stop = t.stops[t.stop], station = stations.find((s) => s.id === stop?.station);
   if (!stop || !station) {
     t.why = "no_schedule";
@@ -129,11 +156,11 @@ export function stepTrain(c: Ctx, net: Net, trains: Train[], stations: Station[]
     t.stop = (t.stop + 1) % t.stops.length;
     return;
   }
-  if (t.tiles[t.tiles.length - 1] !== goal && !route(net, trains, t, goal)) {
+  if (t.tiles[t.tiles.length - 1] !== goal && !route(net, trains, stations, t, goal)) {
     t.why = "no_path";
     return roll(t, dt, electric);
   }
-  reserve(net, trains, t);
+  reserve(net, trains, stations, t);
   roll(t, dt, electric);
   if (t.at >= t.tiles.length - 1) {
     t.waiting = true;
@@ -143,7 +170,7 @@ export function stepTrain(c: Ctx, net: Net, trains: Train[], stations: Station[]
     t.waited += dt;
     if (t.waited > PATIENCE) {
       t.waited = 0;
-      route(net, trains, t, goal, true);
+      route(net, trains, stations, t, goal, true);
     }
   } else t.waited = 0;
   if (!electric && t.coal <= 0) t.why ??= "no_fuel";
