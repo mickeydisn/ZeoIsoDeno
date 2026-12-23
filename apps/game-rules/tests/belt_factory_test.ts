@@ -6,6 +6,7 @@
  *   deno test -A apps/game-rules/tests/belt_factory_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
+import { alertsOf } from "../../../libs/web/gameUi/alerts.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, WorldView } from "@iso-engine/game/types.ts";
@@ -56,11 +57,13 @@ async function factory(minutes: number, view?: WorldView, worked = false) {
   }
   const got = s.placed.find((p) => p.id === store.id)!.store.find((x) => x.id === "cutstone")?.n ?? 0;
   const why = s.citizens.map((z) => `${z.job}:${z.phase}:${z.why?.code ?? ""}`).join(" ");
-  return { got, why, said, left };
+  const hint = (code: string) => alertsOf(s, rules, (c) => c).find((a) => a.code === code)?.text;
+  return { got, why, said, left, hint };
 }
 
 Deno.test("real factory: quarry, straps and arms fill a store with cut stone", async () => {
-  const { got, why, said } = await factory(5);
+  const { got, why, said, hint } = await factory(5);
+  assert(!hint("input_empty")?.includes("réserve"), `a fed workshop is told to link a reserve: ${hint("input_empty")}`);
   assert(got >= 5, `cut stone in the store: ${got}; ${why}`);
   assert(!said.has("no_path_reserve"), `a workshop fed by an arm asked for a path: ${[...said]}`);
 });
