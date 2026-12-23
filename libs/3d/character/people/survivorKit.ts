@@ -78,7 +78,7 @@ function belt({ sew, waist }: SuitBody): void {
 /** The box on the chest (dial, switches, lamp) and the two ribbed hoses down to the belt. */
 function chest({ sew, rest, waist }: SuitBody): void {
   const neck = rest("neck_01").y, y = neck - 0.165, spot = trunk(y, 0);
-  const h = sew.fix(slab(0.17, 0.125, 0.06, 0.018, 0.012), spot, "plain", BOX, 0.008);
+  const h = sew.fix(slab(0.19, 0.14, 0.06, 0.02, 0.012), spot, "plain", BOX, 0.008);
   const on = (g: THREE.BufferGeometry, x: number, dy: number, z: number, tile: "steel" | "leather" | "plain", tint: number) =>
     sew.fix(g.translate(x, dy, z), spot, tile, tint, 0.008, h);
   const disc = (r: number, deep: number) => new THREE.CylinderGeometry(r, r, deep, 16).rotateX(Math.PI / 2);
@@ -113,6 +113,11 @@ function pack(body: SuitBody, lod: number): void {
     on(slab(0.026, 0.13, 0.016, 0.006, 0.004), x, -0.005, 0.156, "leather", BROWN);
     on(slab(0.038, 0.03, 0.014, 0.006, 0.004), x, -0.035, 0.17, "steel", 0xc8b48c);
     on(new THREE.SphereGeometry(0.01, 8, 6), x * 1.2, 0.055, 0.165, "steel", 0xc8b48c);
+  }
+  // the round air vent on each side of the pack
+  for (const k of [1, -1]) {
+    on(new THREE.CylinderGeometry(0.036, 0.036, 0.02, 14).rotateZ(Math.PI / 2), k * 0.138, 0.105, 0.035, "steel", 0x9c9480);
+    on(new THREE.TorusGeometry(0.02, 0.006, 6, 14).rotateY(Math.PI / 2), k * 0.15, 0.105, 0.035, "leather", DARK);
   }
   const bottle = () => new THREE.LatheGeometry([[0, -0.11], [0.033, -0.108], [0.038, -0.09], [0.038, 0.07], [0.03, 0.095], [0.014, 0.105], [0.014, 0.12], [0, 0.122]].map(([a, b]) => new THREE.Vector2(a, b)), 12);
   for (const x of [-0.162, 0.162]) {

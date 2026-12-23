@@ -35,16 +35,16 @@ export function helmet(r: number): HelmetPiece[] {
   const hood = new THREE.TorusGeometry(wide * 0.93, r * 0.055, 8, 36).translate(0, 0, at - r * 0.1);
   // two glints: the bubble of glass is open, so that the face shows
   const glint = (from: number, long: number) => new THREE.TorusGeometry(wide * 0.82, r * 0.018, 4, 10, long).rotateZ(from).translate(0, 0, at + r * 0.07);
-  const neck = new THREE.TorusGeometry(r * 0.58, r * 0.11, 8, 28).rotateX(Math.PI / 2).translate(0, -r * 0.83, 0);
+  const neck = new THREE.TorusGeometry(r * 0.58, r * 0.075, 8, 28).rotateX(Math.PI / 2).translate(0, -r * 0.83, 0);
   const ears = [-1, 1].map((k) => new THREE.CylinderGeometry(r * 0.27, r * 0.3, r * 0.18, 16).rotateZ(Math.PI / 2).translate(k * r * 0.98, -r * 0.05, 0));
   return [
     { g: shell, tile: "plain", tint: 0xe0cfa4 },
     { g: hood, tile: "plain", tint: 0xb89a6c },
     { g: glint(2.0, 0.6), tile: "plain", tint: 0xfff8e4 },
     { g: glint(2.75, 0.14), tile: "plain", tint: 0xfff8e4 },
-    { g: rim, tile: "plain", tint: 0xc9bd9e },
-    { g: seam, tile: "plain", tint: 0xc8784c },
-    { g: neck, tile: "plain", tint: 0xc8784c },
+    { g: rim, tile: "plain", tint: 0xb4a88c },
+    { g: seam, tile: "plain", tint: 0xb4663e },
+    { g: neck, tile: "plain", tint: 0xb4663e },
     ...ears.map((g): HelmetPiece => ({ g, tile: "plain", tint: 0xb4a98c })),
   ];
 }

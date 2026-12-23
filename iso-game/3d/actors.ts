@@ -427,13 +427,20 @@ function soles(rig: CharacterRig, base: Record<string, number[]>): number {
   return Math.min(...["anL", "anR"].map((n) => rig.joints[n].getWorldPosition(at).y)) - rest;
 }
 
+/** true = the player keeps the old voxel astronaut (until the author says yes to the new one). */
+const OLD_PLAYER = false;
+/** The woman survivor, chosen at the start of a game (no voxel species of her own). */
+export const PLAYER_WOMAN = "Astronaute F";
+const isPlayer = (name: string) => name === PLAYER_SPECIES || name === PLAYER_WOMAN;
+
 /** The species we draw as realistic people (libs/3d/character/people); the creatures stay the rigger's. */
-const isPerson = (name: string) => name === PLAYER_SPECIES || CITY_FOLK.includes(name) || SPECIES[name].kind === "human";
+const isPerson = (name: string) =>
+  isPlayer(name) ? !OLD_PLAYER || name === PLAYER_WOMAN : CITY_FOLK.includes(name) || SPECIES[name].kind === "human";
 const WOMEN = ["Cueilleuse", "Tanneuse", "Maid"];
 /** What the person of species `name` looks like (all made from the validated lumberjack for now). */
 const lookOf = (name: string): Look =>
   // the player is the survivor of the capsule
-  ({ sex: WOMEN.includes(name) ? "female" : "male", trade: name === PLAYER_SPECIES ? "survivor" : "none", age: 1, v: 0 });
+  ({ sex: WOMEN.includes(name) || name === PLAYER_WOMAN ? "female" : "male", trade: isPlayer(name) ? "survivor" : "none", age: 1, v: 0 });
 
 /** A character of species `name` (an inhabitant of the town if none). */
 export function makeCharacter(name = randomResident()): Character {

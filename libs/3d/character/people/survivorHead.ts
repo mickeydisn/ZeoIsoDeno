@@ -13,16 +13,20 @@ export function stubble(head: THREE.BufferGeometry, eyes: THREE.BufferGeometry):
     const grown = THREE.MathUtils.smoothstep(down - Math.max(0, x - 0.04) * -0.8, 0.045, 0.075) * (down < 0.17 && p.getZ(i) > eye.z - 0.09 && !mouth ? 1 : 0);
     // a little darker and greyer, in grains
     const k = 1 - grown * (0.06 + 0.06 * Math.abs(Math.sin(p.getX(i) * 610) * Math.sin(p.getY(i) * 530)));
-    c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k);
+    // lighter and rosier than the villagers
+    c.setXYZ(i, c.getX(i) * k * 1.34, c.getY(i) * k * 1.3, c.getZ(i) * k * 1.3);
     // the corners of the mouth a little up: a quiet smile
     const corner = Math.max(0, 1 - Math.hypot(x - 0.024, down - 0.072) / 0.016);
+    // a small straight nose
+    const nose = Math.max(0, 1 - Math.hypot(x / 1.4, down - 0.038) / 0.026);
+    if (p.getZ(i) > eye.z) p.setZ(i, p.getZ(i) - 0.011 * nose);
     if (p.getZ(i) > eye.z - 0.05) p.setY(i, p.getY(i) + 0.005 * corner);
   }
   return g;
 }
 
 /** Big calm eyes, as in the drawing: each grown about its own centre, the brows lifted (no scowl). */
-export function open(eyes: THREE.BufferGeometry, by = 1.22): THREE.BufferGeometry {
+export function open(eyes: THREE.BufferGeometry, by = 1.3): THREE.BufferGeometry {
   const g = eyes.clone(), p = g.getAttribute("position") as THREE.BufferAttribute, sum = [0, 0].map(() => ({ at: new THREE.Vector3(), n: 0 }));
   const side = (i: number) => sum[p.getX(i) > 0 ? 0 : 1];
   for (let i = 0; i < p.count; i++) side(i).at.add(new THREE.Vector3().fromBufferAttribute(p, i)), side(i).n++;
