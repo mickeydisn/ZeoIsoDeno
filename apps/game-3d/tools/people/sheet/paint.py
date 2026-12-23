@@ -115,6 +115,8 @@ class Pictures:
             mask = shrink(self.details.mask & polygon(self.details.mask.shape, spec["lane"]))
             if hairy:
                 mask &= ~grow(skin(self.details.image), 2)
+            if name == "top":
+                mask &= self.details.image[..., 1] < 135
             self.made[(name, hairy)] = (fill(self.details.image, mask), mask)
         return self.made[(name, hairy)]
 
@@ -171,6 +173,15 @@ def shade_rotation(pictures, group, p, n, silhouettes):
     return total / weight[:, None]
 
 
+def front_scale(pictures):
+    return pictures.views["front"].scale
+
+
+def front_row(pictures, height):
+    front = pictures.views["front"]
+    return front.floor - height * front.scale
+
+
 def shade_head(pictures, p, n, part):
     hair = part == "hair"
     front = pictures.views["front"]
@@ -193,7 +204,7 @@ def shade_head(pictures, p, n, part):
             # the beard, and the jaw between it and the ear, take hair only
             jaw = np.ones(len(p)) if part == "beard" else np.zeros(len(p))
             if part == "head":
-                jaw = ((np.abs(x) > 25) & (row > 142) & (row < 176) & (z > 2)).astype(float)
+                jaw = ((np.abs(x) > 28) & (row > 154) & (row < 176) & (z > 2) & (z < 28)).astype(float)
             if jaw.any():
                 # where the drawing shows flesh there: a tile of its own beard, strands and all
                 flesh = jaw * sample(skin(pictures.details.image).astype(float)[..., None] * np.ones(3), u, v)[:, 0]
@@ -246,12 +257,16 @@ def bake(pictures, parts, uvs, silhouettes, wrists):
             colour = sample(pictures.detail("axe")[0], at[:, 0], at[:, 1])
         elif group == "fist":
             colour = shade_fist(pictures, p, *wrists[part.name[-1]])
+        elif part.name == "ear":
+            d = pictures.markup["details"]["side"]
+            colour = sample(pictures.detail("side")[0], d["nose"] + (d["from"] - p[:, 2] * front_scale(pictures)) * d["across"],
+                            np.interp(front_row(pictures, p[:, 1]), *zip(*d["rows"])))
         elif group == "head":
             colour = shade_head(pictures, p, n, part.name)
         else:
             colour = shade_rotation(pictures, group, p, n, silhouettes)
             if part.name in ("torso", "neck", "strap"):
-                share = np.clip((n[:, 1] - 0.55) * 3, 0, 1)[:, None]
+                share = np.clip((n[:, 1] - (0.3 if part.name == "strap" else 0.55)) * 3, 0, 1)[:, None]
                 flat = shade_top(pictures, p) if part.name != "strap" else shade_leather(pictures, p)
                 colour = colour * (1 - share) + flat * share
         if group != "axe":

@@ -27,48 +27,63 @@ def resample(path, step):
     return np.stack([np.interp(at, lengths, path[:, k]) for k in range(path.shape[1])], 1)
 
 
-def laid(triangles, path, axis, sign, half, proud=0.009):
-    """A flat strap over (x, y, z) points: its two edges and its middle each rest on what is under them."""
-    along = np.gradient(path, axis=0)
-    out = np.eye(3)[axis] * sign
-    rows = []
-    for p, d in zip(path, along):
-        across = np.cross(out, d)
-        across /= np.linalg.norm(across)
-        line = []
-        for share, lift in ((-1.12, 0.0), (-1, proud), (0, proud * 1.15), (1, proud), (1.12, 0.0)):
-            q = p + across * share * half
-            found = reach(triangles, q, axis, sign)
-            q[axis] = (p[axis] if found is None else found) + sign * lift
-            line.append(q)
-        rows.append(line)
-    return rows
+def surface(triangles):
+    """Points spread on the triangles, with the normal of each."""
+    mixes = [(a / 4, b / 4, 1 - (a + b) / 4) for a in range(5) for b in range(5 - a)]
+    points = np.concatenate([triangles[:, 0] * a + triangles[:, 1] * b + triangles[:, 2] * c for a, b, c in mixes])
+    normal = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
+    return points, np.tile(normal, (len(mixes), 1))
+
+
+def lifted(under, q, out, proud):
+    """q raised along `out` until it stands `proud` of everything under it, near that line."""
+    points, _ = under
+    height = (points - q) @ out
+    aside = np.linalg.norm(points - q - np.outer(height, out), axis=1)
+    near = (aside < 0.022) & (height < 0.09) & (height > -0.09)
+    if not near.any():
+        return q
+    return q + out * (height[near].max() + proud)
 
 
 def strap(views, markup, under):
-    """`under`: triangles the strap rests on."""
+    """`under`: triangles the strap rests on. One band: up the chest, over the shoulder, down the back."""
     front, back, spec = views["front"], views["back"], markup["strap"]
     half = spec["width"] / 2 / front.scale
+    under_points = surface(under)
 
     def flat(view, sign, points):
-        return resample([[sign * (x - view.axis) / view.scale, view.height(y), 0] for x, y in points], 0.045)
-
-    fore, rear = flat(front, 1, spec["front"]), flat(back, -1, spec["back"])
-    for path, sign in ((fore, 1), (rear, -1)):
+        path = resample([[sign * (x - view.axis) / view.scale, view.height(y), 0] for x, y in points], 0.04)
         for p in path:
             found = reach(under, p, 2, sign)
             p[2] = 0 if found is None else found
+        return path
+
+    fore, rear = flat(front, 1, spec["front"]), flat(back, -1, spec["back"])
     a, b = fore[0], rear[0]
-    top = resample([a + (b - a) * t for t in np.linspace(0, 1, 6)], 0.04)
-    for p in top:
-        found = reach(under, p, 1, 1)
-        p[1] = p[1] if found is None else found
-    over = np.array(laid(under, top[::-1], 1, 1, half))
-    # over the sleeve and the trunk, without steps
-    for _ in range(3):
-        over[1:-1, :, 1] = (over[:-2, :, 1] + 2 * over[1:-1, :, 1] + over[2:, :, 1]) / 4
-    return [Part("strap", laid(under, fore, 2, 1, half), density=1.3), Part("strap", laid(under, rear, 2, -1, half), density=1.3),
-            Part("strap", over, density=1.3)]
+    top = reach(under, (a + b) / 2, 1, 1)
+    control = (a + b) / 2
+    control[1] = 2 * (max(top or a[1], a[1]) + 0.012) - (a[1] + b[1]) / 2
+    arc = [(1 - t) ** 2 * a + 2 * (1 - t) * t * control + t ** 2 * b for t in np.linspace(0, 1, 9)[1:-1]]
+    path = np.array([*fore[::-1], *arc, *rear])
+    # which way is out, turning from the chest to the back over the shoulder
+    turn = np.r_[np.zeros(len(fore) - 1), np.linspace(0, np.pi, len(arc) + 2), np.full(len(rear) - 1, np.pi)]
+    out = np.stack([np.zeros(len(path)), np.sin(turn), np.cos(turn)], 1)
+    along = np.gradient(path, axis=0)
+    rows = []
+    for p, d, n in zip(path, along, out):
+        across = np.cross(n, d)
+        across /= max(np.linalg.norm(across), 1e-9)
+        line = []
+        for share, proud in ((-1.12, -0.002), (-1, 0.008), (0, 0.01), (1, 0.008), (1.12, -0.002)):
+            line.append(lifted(under_points, p + across * share * half, n, proud))
+        rows.append(line)
+    rows = np.array(rows)
+    # no step from one row to the next
+    for _ in range(2):
+        rows[1:-1] = (rows[:-2] + 2 * rows[1:-1] + rows[2:]) / 4
+    return [Part("strap", rows, density=1.3)]
 
 
 def buckles(view, markup, under):

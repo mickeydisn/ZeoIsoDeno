@@ -126,7 +126,4 @@ def head(view, markup):
         wide, deep = np.array([2, 4, 4.5, 3.5, 1.5]), np.array([4, 9, 9.5, 7, 3])
         centres = [point(view, x, r, z) for r in rows]
         parts.append(Part("ear", loft(centres, [X] * 5, [Z] * 5, wide / view.scale, deep / view.scale, 8, 2.0), density=1.6))
-        arc = np.radians(np.linspace(40, 320, 6))
-        path = [point(view, x + side * 4, 151 - 8.5 * np.cos(a), z + 7 * np.sin(a)) for a in arc]
-        parts.append(Part("ear", tube(path, np.array([1.2, 2, 2.3, 2.3, 2, 1.2]) / view.scale, 5, side=X), density=1.6))
     return parts

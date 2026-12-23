@@ -84,7 +84,8 @@ export function sheetMaterials(poses: THREE.Texture, sheet: Sheet) {
     shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", moved("position", "hiddenLoad()"));
     shader.fragmentShader = shader.fragmentShader
       // the borrowed parts have no paint: their plain colour alone
-      .replace("#include <map_fragment>", "if (vUv.x >= 0.0) diffuseColor *= texture2D(map, vUv);")
+      // (the paint is as seen: back to light before the lamps, the game's gamma comes after)
+      .replace("#include <map_fragment>", "if (vUv.x >= 0.0) diffuseColor.rgb *= pow(texture2D(map, vUv).rgb, vec3(1.9));")
       // the paint already has its shapes: the scene's light turns less round them
       .replace("#include <normal_fragment_maps>", "normal = normalize(mix(normal, normalize(vViewPosition), 0.35));")
       .replace("#include <envmap_fragment>", `#include <envmap_fragment>
