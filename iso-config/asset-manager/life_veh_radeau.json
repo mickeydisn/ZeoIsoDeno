@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_veh_radeau",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_veh_radeau.png",
   "imgType": "anim",
   "imgWidth": 200,

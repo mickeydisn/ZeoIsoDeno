@@ -3,21 +3,9 @@
  * A street in one gesture: with the stone path in hand (town of pale stone opened), one click chooses the width,
  * and the drag lays roadway and pavements at once. The pavements, lamps and trees draw themselves (streetSheet.ts).
  */
-import type { Point } from "@iso-engine/game/types.ts";
+import { STREET_UNLOCK, widen, WIDTHS } from "@iso-engine/game/streetWidth.ts";
 
-export const WIDTHS = [["Sentier", 1], ["Ruelle", 2], ["Rue", 3], ["Boulevard", 6]] as const;
-export const STREET_UNLOCK = "ville_pierre";
-
-/** The tiles of a band `width` wide along the drawn line (each tile once, the line's own first). Pure. */
-export function widen(line: Point[], width: number): Point[] {
-  const seen = new Set<string>(), out: Point[] = [];
-  const low = -Math.floor((width - 1) / 2), add = (x: number, y: number) => {
-    if (!seen.has(`${x},${y}`)) seen.add(`${x},${y}`), out.push({ x, y });
-  };
-  for (const t of line) add(t.x, t.y);
-  for (const t of line) for (let dy = 0; dy < width; dy++) for (let dx = 0; dx < width; dx++) add(t.x + low + dx, t.y + low + dy);
-  return out;
-}
+export { STREET_UNLOCK, widen, WIDTHS };
 
 /** The row of buttons above the bar; `choose` is told the width clicked. */
 export class WidthPicker {

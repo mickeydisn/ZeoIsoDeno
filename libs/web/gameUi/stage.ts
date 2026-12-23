@@ -16,6 +16,8 @@ export type StageMode = "free" | "player" | "satellite";
 /** The drawing of the world. */
 export interface GameStage {
   readonly mode: StageMode;
+  /** The world is drawn in 2D: the options that only change the 3D drawing are not shown. */
+  readonly flat?: boolean;
   /** A change of view is going on. */
   readonly busy: boolean;
   /** The view turns slowly (title screen). */

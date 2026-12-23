@@ -5,7 +5,8 @@
  * it: stumps, young plants, the stages of a field. Pure.
  */
 import type { Vec3 } from "../voxelEnv/types.ts";
-import { add, ball, bar, box, type Poly } from "./solid.ts";
+import { add, ball, bar, box, type Poly, scale } from "./solid.ts";
+import { tree } from "./trees.ts";
 
 export const NATURE_GROUP = "life_nature";
 
@@ -19,6 +20,7 @@ export const FAUNA: Record<string, string> = { faune_gibier: "beast_deer", faune
 /** The animal drawn for a kind of wild herd (nourriture.ts). */
 export const herdPicture = (kind: string): string => `beast_${kind === "goat" ? "sheep" : kind}`;
 
+const grown = (faces: Poly[], k: number): Poly[] => faces.map((f) => ({ ...f, pts: f.pts.map((p) => scale(p, k)) }));
 const startsWith = (label: string, ...heads: string[]) => heads.some((h) => label.startsWith(h));
 
 /** What is left where a plant was cut: `share` of its regrowth done (0 just cut, 1 grown: the plant itself). */
@@ -39,7 +41,7 @@ export const fieldPicture = (stage: FieldStage): string => `vox_field_${stage}`;
 
 // ---------- the drawings ----------
 
-const WOOD = 0xb5603e, CUT = 0xf0c98a, LEAF = 0x25c29c, DARK_LEAF = 0x1c9a86, GREEN = 0x5fbf3c, SOIL = 0x9a6236, STRAW = 0xf2c544;
+const WOOD = 0x9a5a36, CUT = 0xf0c98a, LEAF = 0x62ad3f, DARK_LEAF = 0x458a33, GREEN = 0x5fbf3c, SOIL = 0x9a6236, STRAW = 0xf2c544;
 
 function stump(bark: number): Poly[] {
   const roots = [0, 1, 2, 3].flatMap((i) => {
@@ -69,10 +71,10 @@ function field(stage: FieldStage): Poly[] {
 }
 
 export const NATURE: Record<string, () => Poly[]> = {
-  vox_stump: () => stump(WOOD),
-  vox_stump_pine: () => stump(0x8a4a34),
-  vox_young_tree: () => [...bar([0, 0, 0], [0, 0, 24], 3, 2.2, WOOD, 5), ...ball([0, 0, 33], [13, 13, 15], LEAF, 0), ...ball([5, -7, 24], 7, DARK_LEAF, 0)],
-  vox_young_pine: () => [...bar([0, 0, 0], [0, 0, 12], 3, 2.6, WOOD, 5), ...bar([0, 0, 10], [0, 0, 30], 15, 3, DARK_LEAF, 7), ...bar([0, 0, 24], [0, 0, 44], 10, 0.5, LEAF, 7)],
+  vox_stump: () => grown(stump(WOOD), 1.4),
+  vox_stump_pine: () => grown(stump(0x8a4a34), 1.2),
+  vox_young_tree: () => grown(tree("oak", 0), 0.46),
+  vox_young_pine: () => grown(tree("pine", 0), 0.44),
   vox_young_bush: () => [[0, 0], [11, 6], [-8, 9], [4, -11]].flatMap(([x, y], i) => tuft([x, y, 0], 15 - i * 1.5, i & 1 ? LEAF : GREEN, 3.4)),
   vox_cut: () => [[0, 0], [12, 4], [-10, 8], [3, -12], [-9, -8]].flatMap(([x, y]) => tuft([x, y, 0], 6, DARK_LEAF, 2.4)),
   vox_young_rock: () => [...ball([0, 0, 3], [11, 10, 7], 0x9aa3b4, 0), ...ball([10, -8, 1], [6, 6, 4], 0x7d8698, 0)],

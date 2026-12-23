@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertNotEquals } from "jsr:@std/assert@1";
-import { assetImageCells } from "../../sheetConfig.ts";
+import { assetCellName, assetImageCells } from "../../sheetConfig.ts";
+import { effectCells, EFFECTS, FX_FRAMES } from "../effects.ts";
 import { BEAST_CELL, beastAnims, BEASTS } from "../animals.ts";
 import { NATURE, orePicture, regrowPicture } from "../nature.ts";
 import { cargoPlane, porter } from "../machines.ts";
@@ -80,4 +81,17 @@ Deno.test("a load keeps only what it changes on its car", () => {
 
 Deno.test("the arm, the robot and the plane move", () => {
   for (const draw of [(f: number) => arm(true, f), porter, cargoPlane]) assertNotEquals(draw(0), draw(1));
+});
+
+Deno.test("a row of frames is cut as one direction, frame by frame", () => {
+  const cells = assetImageCells("default", { label: "fx_smoke", row: 0, frames: FX_FRAMES }, 0);
+  assertEquals([cells.length, assetCellName("fx_smoke", cells[2])], [FX_FRAMES, "fx_smoke_NE_2"]);
+});
+
+Deno.test("every effect draws and moves", () => {
+  for (const name of Object.keys(EFFECTS)) {
+    const [first, , third] = effectCells(name);
+    assert(first.data.some((v) => v > 0), name);
+    assertNotEquals(first.data, third.data, name);
+  }
 });

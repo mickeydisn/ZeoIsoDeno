@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_belts",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_belts.png",
   "imgType": "default",
   "imgWidth": 144,

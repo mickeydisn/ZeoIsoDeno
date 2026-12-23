@@ -4,6 +4,9 @@ import { CROP_STAGES } from "@iso-engine/game/crops.ts";
 import { type Trade, tradeOf } from "@iso-engine/game/trades.ts";
 import { PATH_KINDS } from "@iso-engine/game/roads.ts";
 import { BELTS, RAILS, ROADS } from "@iso-engine/asset/isoLife/track.ts";
+import { SEASONS, SPECIES, treeLabel, treePicture } from "@iso-engine/asset/isoLife/trees.ts";
+import { ICONS } from "@iso-engine/asset/isoLife/icons.ts";
+import { ISO_ITEM_PICTURES } from "../../../libs/web/itemIconsIsoData.ts";
 import { TRADES } from "@iso-engine/asset/isoLife/people.ts";
 import { FAUNA, FIELD_STAGES, orePicture } from "@iso-engine/asset/isoLife/nature.ts";
 import { BEASTS } from "@iso-engine/asset/isoLife/animals.ts";
@@ -43,4 +46,27 @@ Deno.test("the iso sheets know the stages of a field and the trades of the game"
 
 Deno.test("every kind of path of the game has its iso pieces", () => {
   assertEquals([...ROADS, ...RAILS, ...BELTS].sort(), Object.keys(PATH_KINDS).sort());
+});
+
+Deno.test("every tree a harvest rule names has its tall tree, in each season", async () => {
+  const known = new Set((await Promise.all(SPECIES.map((s) => labelsOf(`life_tree_${s}`)))).flat());
+  for (const s of SPECIES) for (const season of SEASONS) for (const shape of [0, 1, 2]) assert(known.has(treeLabel(s, shape, season)), `${s} ${season}`);
+  for (const label of await labelsOf("VoxTree")) {
+    const tall = treePicture(label, 5);
+    assert(tall === label || known.has(tall), `${label} -> ${tall}`);
+  }
+});
+
+Deno.test("every item of the ten ages has its iso icon, in the sheet, the small one and the page data", async () => {
+  const sheet = new Set(await labelsOf("life_icons")), small = new Set(await labelsOf("life_goods"));
+  let seen = 0;
+  for await (const file of Deno.readDir(new URL("game-rules/", CONF))) {
+    if (!file.name.endsWith(".json")) continue;
+    for (const item of (await json(`game-rules/${file.name}`)).items ?? []) {
+      seen++;
+      assert(item.id in ICONS && item.id in ISO_ITEM_PICTURES, `${item.id} has no icon`);
+      assert(sheet.has(`icon_${item.id}`) && small.has(`good_${item.id}`), `${item.id} is not baked`);
+    }
+  }
+  assert(seen > 130);
 });

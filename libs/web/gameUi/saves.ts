@@ -6,6 +6,7 @@
 import { parse } from "@iso-engine/game/save.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import type { Store } from "./session.ts";
+import { ownSave } from "./packedStore.ts";
 
 /** One autosave every 2 minutes of play, in 3 slots used in turn (the oldest is replaced). */
 export const AUTO_EVERY = 120;
@@ -57,7 +58,7 @@ export function dropAuto(store: Store, worldId: string): boolean {
 export function dropOtherAuto(store: Store): boolean {
   for (let i = 0; i < (store.length ?? 0); i++) {
     const key = store.key?.(i);
-    if (!key?.includes("zeoiso-auto-") || key.endsWith("-date")) continue;
+    if (!key || !ownSave(key, "auto-") || key.endsWith("-date")) continue;
     store.removeItem(key);
     store.removeItem(`${key}-date`);
     return true;

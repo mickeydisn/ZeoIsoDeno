@@ -49,11 +49,31 @@ export function packedStore(raw: KeyedStore): KeyedStore {
   };
 }
 
+/** A key of a save of this game: never one of another game of the same site, which has its prefix first. */
+export const ownSave = (key: string, kind = ""): boolean => key.startsWith(`zeoiso-${kind}`) || key.startsWith(`libre-zeoiso-${kind}`);
+
+/**
+ * The part of a storage whose keys start with `prefix`, seen without it: a second game of the
+ * same site keeps the same key names, and neither lists nor removes what the other wrote.
+ */
+export function prefixedStore(raw: KeyedStore, prefix: string): KeyedStore {
+  const keys = () => Array.from({ length: raw.length }, (_, i) => raw.key(i)).filter((k): k is string => !!k?.startsWith(prefix));
+  return {
+    get length() {
+      return keys().length;
+    },
+    key: (i) => keys()[i]?.slice(prefix.length) ?? null,
+    getItem: (key) => raw.getItem(prefix + key),
+    setItem: (key, value) => raw.setItem(prefix + key, value),
+    removeItem: (key) => raw.removeItem(prefix + key),
+  };
+}
+
 /** Makes room once: the big plain values of this game are rewritten packed. */
 export function packOld(raw: KeyedStore): void {
   const keys = Array.from({ length: raw.length }, (_, i) => raw.key(i));
   for (const key of keys) {
-    const value = key?.includes("zeoiso-") ? raw.getItem(key) : null;
+    const value = key && ownSave(key) ? raw.getItem(key) : null;
     if (!key || !value || value.startsWith(MARK) || value.length < PACK_FROM) continue;
     try {
       raw.setItem(key, packed(value));
@@ -64,11 +84,20 @@ export function packOld(raw: KeyedStore): void {
 }
 
 let shared: KeyedStore | null = null;
+let prefix = "";
+
+/** A page with its own games (Iso game 2) says it before anything reads them. The 3D game has no prefix. */
+export function useGamePrefix(own: string): void {
+  if (shared && own !== prefix) throw new Error("useGamePrefix: the game store is already in use");
+  prefix = own;
+}
+
 /** The one store of the game page. */
 export function gameStore(): KeyedStore {
   if (!shared) {
-    packOld(localStorage);
-    shared = packedStore(localStorage);
+    const own = prefix ? prefixedStore(localStorage, prefix) : localStorage;
+    packOld(own);
+    shared = packedStore(own);
   }
   return shared;
 }

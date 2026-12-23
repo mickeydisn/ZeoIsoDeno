@@ -41,3 +41,37 @@ export function segmentDistance(px: number, py: number, ax: number, ay: number, 
 export function inReach(player: { x: number; y: number } | null, tile: { x: number; y: number }, reach: number): boolean {
   return !player || Math.hypot(player.x - tile.x, player.y - tile.y) <= reach + 0.5;
 }
+
+/** A building as the mouse sees it: its tiles and how high it stands. */
+export interface Block {
+  id: number;
+  cells: { x: number; y: number }[];
+  /** The ground under it and the top of its drawing (3D heights). */
+  floor: number;
+  top: number;
+}
+
+/**
+ * The tile of the building the ray goes through first, or null. A building hides the ground behind it: a trail
+ * dragged onto its picture must end in it, not on the tile behind. A tile (x, y) covers [x, x + 1] on the ground.
+ */
+export function pickBlock(o: Vec, d: Vec, blocks: readonly Block[]): { x: number; y: number } | null {
+  let best: { x: number; y: number } | null = null, near = Infinity;
+  for (const b of blocks) {
+    for (const c of b.cells) {
+      const sides: [number, number, number, number][] = [[o.x, d.x, c.x, c.x + 1], [o.y, d.y, b.floor, b.top], [o.z, d.z, c.y, c.y + 1]];
+      let from = 0, to = Infinity;
+      for (const [at, way, low, high] of sides) {
+        if (Math.abs(way) < 1e-9) {
+          if (at < low || at > high) from = Infinity;
+          continue;
+        }
+        const a = (low - at) / way, z = (high - at) / way;
+        from = Math.max(from, Math.min(a, z));
+        to = Math.min(to, Math.max(a, z));
+      }
+      if (from <= to && from < near) near = from, best = { x: c.x, y: c.y };
+    }
+  }
+  return best;
+}

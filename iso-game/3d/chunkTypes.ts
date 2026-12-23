@@ -22,9 +22,7 @@ export const CENTRE = 192;
 export const GRAINS = [1, 2, 4, 8, 16];
 /** Samples per side of the first overview. */
 export const OVERVIEW = 128;
-/** Height of one tile level, in tiles, and of the whole relief at most (at height 1). */
-export const LEVEL = 0.35;
-export const MAX_RELIEF = 30;
+export { LEVEL, MAX_RELIEF } from "@iso-engine/generator/map/ground.ts";
 /** Farther than this from the camera, trees cast no shadow (units). */
 export const SHADOW_FAR = 110;
 /** Time given each frame to building meshes (ms). */

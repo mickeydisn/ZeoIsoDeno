@@ -6,6 +6,7 @@
  * them), then drawn with their look (`buildingMeshes`) for the page.
  * Pure (no DOM): runs in the worker.
  */
+import type { CampPiece } from "@iso-engine/generator/city/camp.ts";
 import { generateWithRetries, withSteps } from "@iso-engine/generator/building/place.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { cellsFaces, type LayoutCell, layoutCells } from "@iso-engine/generator/voxelBuilding/building.ts";
@@ -24,13 +25,7 @@ export interface BuildingPick {
 }
 
 /** A building grown on the map: its look, the seed of its variants and colours, its cells (map tiles). */
-export interface PlacedBuilding {
-  /** The city's building number (the `building` layer holds id + 1). */
-  id: number;
-  look: string;
-  seed: number;
-  cells: LayoutCell[];
-}
+export type PlacedBuilding = CampPiece;
 
 /** How much larger than its tiles a camp of huts is drawn. */
 const CAMP_SCALE = 1.6;

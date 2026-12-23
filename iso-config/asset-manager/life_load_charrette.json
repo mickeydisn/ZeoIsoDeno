@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_load_charrette",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_load_charrette.png",
   "imgType": "anim",
   "imgWidth": 216,

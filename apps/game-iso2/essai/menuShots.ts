@@ -1,0 +1,119 @@
+/**
+ * Pictures of the interface, and the checks a picture does not show: nothing over the edge, nothing over another card,
+ * no cut word, no error in the console. Needs menuServer.ts.
+ *   SHOTS=<folder> deno run -A --no-lock --no-check apps/game-iso2/essai/menuShots.ts [scene...]
+ */
+import { check, finish, launch, SHOTS, wait } from "./outils.ts";
+
+const BASE = `http://localhost:${Deno.env.get("PORT") ?? "8129"}/game-iso2/menu-trial.html`;
+type Page = Awaited<ReturnType<Awaited<ReturnType<typeof launch>>["newPage"]>>;
+interface Scene {
+  size: [number, number];
+  query: string;
+  touch?: boolean;
+  run?(page: Page): Promise<unknown>;
+}
+const tab = (page: Page, id: string) => page.click(`[data-tab=${id}]`);
+const openPlaced = (page: Page, build: string) => page.evaluate((b: string) => {
+  // deno-lint-ignore no-explicit-any
+  const t = (globalThis as any).trial, p = t.session.state.placed.find((q: { build: string }) => q.build === b);
+  if (p) t.hud.openDepot(p.id);
+}, build);
+
+const clickText = async (page: Page, text: string) => {
+  await page.waitForFunction((t: string) => [...document.querySelectorAll("button")].some((b) => b.textContent === t && b.offsetParent), { timeout: 20_000 }, text);
+  await page.evaluate((t: string) => [...document.querySelectorAll("button")].find((b) => b.textContent === t && b.offsetParent)!.click(), text);
+  await wait(400);
+};
+
+const SCENES: Record<string, Scene> = {
+  debut: { size: [1280, 720], query: "state=debut" },
+  batir: { size: [1280, 720], query: "", run: (p) => tab(p, "build") },
+  pose: { size: [1366, 768], query: "", run: async (p) => {
+    await tab(p, "build");
+    await wait(300);
+    await p.click(".i2-strip-line .i2-card:not(.closed)");
+    await p.mouse.move(520, 380);
+    // deno-lint-ignore no-explicit-any
+    await p.evaluate(() => (globalThis as any).trial.hud.message("Pas assez de bois", "bad"));
+  } },
+  chemins: { size: [1280, 720], query: "state=ville", run: (p) => tab(p, "path") },
+  sac: { size: [1280, 720], query: "", run: async (p) => {
+    await tab(p, "bag");
+    await p.click("[data-lead=bag]");
+  } },
+  atelier: { size: [1280, 720], query: "", run: (p) => openPlaced(p, "carpenter") },
+  deux: { size: [1366, 768], query: "", run: async (p) => {
+    await openPlaced(p, "woodpile");
+    // deno-lint-ignore no-explicit-any
+    await p.evaluate(() => (globalThis as any).trial.hud.togglePanel());
+  } },
+  maison: { size: [1280, 720], query: "", run: (p) => openPlaced(p, "hut") },
+  savoir: { size: [1280, 720], query: "", run: (p) => tab(p, "know") },
+  quetes: { size: [1280, 720], query: "", run: async (p) => {
+    await tab(p, "quest");
+    await p.click("[data-lead=quest]");
+  } },
+  ville: { size: [1366, 768], query: "state=ville", run: (p) => tab(p, "town") },
+  carte: { size: [1366, 768], query: "state=ville", run: async (p) => {
+    await tab(p, "map");
+    await p.click("[data-lead=map]");
+  } },
+  vue: { size: [1280, 720], query: "", run: async (p) => {
+    await tab(p, "view");
+    await p.click("[data-card=help]");
+  } },
+  titre: { size: [1280, 720], query: "title=saved", run: () => wait(1500) },
+  nouvelle: { size: [1280, 720], query: "title", run: async (p) => {
+    await clickText(p, "Nouvelle partie");
+    await clickText(p, "Partie normale");
+    await wait(2500);
+  } },
+  parties: { size: [1366, 768], query: "title=saved", run: (p) => clickText(p, "Mes parties") },
+  options: { size: [1280, 720], query: "title", run: (p) => clickText(p, "Paramètres") },
+  doigt: { size: [844, 390], query: "", touch: true, run: (p) => tab(p, "build") },
+};
+
+const wanted = Deno.args.length ? Deno.args : Object.keys(SCENES);
+const browser = await launch();
+for (const name of wanted) {
+  const scene = SCENES[name], page = await browser.newPage(), errors: string[] = [];
+  await page.setViewport({ width: scene.size[0], height: scene.size[1], hasTouch: !!scene.touch, isMobile: !!scene.touch });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => (m.type() === "error" && !(m.location().url ?? "").endsWith("favicon.ico") || m.text().startsWith("trial:")) && errors.push(`${m.text()} ${m.location().url ?? ""}`));
+  await page.goto(`${BASE}?${scene.query}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  try {
+    await page.waitForSelector("body[data-ready]", { timeout: 60_000 });
+    await wait(1200);
+    await scene.run?.(page);
+  } catch (e) {
+    errors.push(String(e));
+  }
+  await wait(900);
+  await page.screenshot({ path: `${SHOTS}/${name}.png` });
+  const found = await page.evaluate(() => {
+    const seen = (e: Element) => (e as HTMLElement).offsetParent !== null || getComputedStyle(e).position === "fixed";
+    const box = (e: Element) => e.getBoundingClientRect(), name = (e: Element) => `${e.className} "${(e.textContent ?? "").slice(0, 24)}"`;
+    const out: string[] = [];
+    // the cards of the screen: none over another one, none out of the window
+    const cards = [...document.querySelectorAll(".i2-tabs, .i2-left > *, .i2-right > *, .i2-params, .i2-hotbar, .i2-strip")].filter((e) => seen(e) && box(e).width > 0);
+    for (const [i, a] of cards.entries()) {
+      const p = box(a);
+      if (p.left < -1 || p.top < -1 || p.right > innerWidth + 1 || p.bottom > innerHeight + 1) out.push(`out: ${name(a)}`);
+      for (const b of cards.slice(i + 1)) {
+        const q = box(b);
+        if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1) out.push(`over: ${name(a)} / ${name(b)}`);
+      }
+    }
+    // words wider or higher than their box
+    for (const e of document.querySelectorAll(".i2-hud b, .i2-hud small, .i2-hud h2, .i2-hud button, .i2-hud .i2-card-line span")) {
+      const el = e as HTMLElement;
+      if (seen(el) && (el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0 && getComputedStyle(el).display !== "inline" || el.scrollHeight > el.clientHeight + 6 && el.clientHeight > 0 && getComputedStyle(el).display !== "inline")) out.push(`cut: ${name(el)}`);
+    }
+    return [...new Set(out)];
+  });
+  check(name, !found.length && !errors.length, [...found, ...errors].slice(0, 12));
+  await page.close();
+}
+await browser.close();
+finish();

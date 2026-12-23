@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_arm",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_arm.png",
   "imgType": "anim",
   "imgWidth": 144,

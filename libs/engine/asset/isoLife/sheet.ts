@@ -100,6 +100,7 @@ export function lifeGroup(group: string, anims: Anim[], size: Cell) {
     version: 1,
     group,
     mgroup: "life",
+    lazy: true,
     src: `life/${group}.png`,
     imgType: "anim" as const,
     imgWidth: size.w,

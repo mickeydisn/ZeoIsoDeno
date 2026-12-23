@@ -8,7 +8,7 @@ import * as THREE from "three";
 import type { Point } from "@iso-engine/game/types.ts";
 import type { PlantRef } from "@iso-game/3d/chunks.ts";
 import type { Scene3D } from "@iso-game/3d/scene.ts";
-import { groundPoint, inReach, segmentDistance } from "../../../libs/web/gameUi/aim.ts";
+import { type Block, groundPoint, inReach, pickBlock, segmentDistance } from "../../../libs/web/gameUi/aim.ts";
 import type { Prey } from "./flocks.ts";
 
 const GOLD = 0xffd36b, RED = 0xff7a6b, WHITE = 0xffffff;
@@ -26,6 +26,8 @@ export interface Aim {
 export class Aiming {
   /** The wild beasts drawn now: aimed at like a plant (flocks.ts). */
   prey: () => Prey[] = () => [];
+  /** The buildings that take the mouse over their picture (given while a trail is drawn). */
+  blocks: () => Block[] = () => [];
   now: Aim = { plant: null, tile: null, point: null, far: false };
   /** The pointer in the window, and whether it is over the world. */
   mouse = { x: 0, y: 0, inside: false };
@@ -66,7 +68,7 @@ export class Aiming {
         const g = groundPoint(o, d, (x, z) => world.groundAt(x, z)?.y ?? null, pl.pos.y);
         if (g) {
           aim.point = new THREE.Vector3(g.x, g.y, g.z);
-          aim.tile = world.tileOf(g.x, g.z);
+          aim.tile = pickBlock(o, d, this.blocks()) ?? world.tileOf(g.x, g.z);
           aim.plant = this.plantUnderMouse(aim.tile);
         }
       }

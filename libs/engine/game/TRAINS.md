@@ -29,5 +29,5 @@ Modules: `railNet.ts` (network, routes), `trains.ts` (movement, signals), `train
 - **Fuel**: one coal for 60 tiles, taken from the reserves at each stop; without coal a train crawls. Electric rail
   needs none. Water is not an item: the tank is taken as filled at stations.
 - **Removal** gives back what the train or station cost, with its coal and cargo.
-- **Page**: the window `libs/web/gameUi/build/trainsWindow.ts` (mouse only); `trainDriver.ts` (V, walking
+- **Page**: the window `libs/web/gameUi/build/trainsWindow.ts` (mouse only); `libs/web/gameUi/play/trainDriver.ts` (V, walking
   keys, whistle); `trainStation.ts` and `trainModels.ts` (station, locomotive, wagons on two bogies).

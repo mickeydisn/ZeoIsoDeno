@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_load_wagon_log",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_load_wagon_log.png",
   "imgType": "anim",
   "imgWidth": 200,

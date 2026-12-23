@@ -8,3 +8,8 @@ export function cropStage(time: number, dayMinutes: number, seed: number): CropS
   const n = Math.floor(time / half) + seed + 3; // a new game starts near the harvest
   return CROP_STAGES[((n % CROP_STAGES.length) + CROP_STAGES.length) % CROP_STAGES.length];
 }
+
+/** The stage of one field or garden: a garden stays green; each field has its own seed, from its place. */
+export function fieldStage(field: { x: number; y: number; garden?: boolean }, time: number, dayMinutes: number): CropStage {
+  return field.garden ? "green" : cropStage(time, dayMinutes, Math.abs(field.x + field.y * 3));
+}

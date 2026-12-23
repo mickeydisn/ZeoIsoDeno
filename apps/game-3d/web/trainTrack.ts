@@ -6,7 +6,7 @@ import { railNet, xyOf } from "@iso-engine/game/railNet.ts";
 import type { Primitive } from "@iso-engine/asset/voxelEnv/types.ts";
 import { ballast, bufferStop, crossing, RAIL, railWeb, sleeper } from "@iso-engine/generator/voxelBuilding/kits/trainLine.ts";
 import { kitGeometry, trainMaterial } from "./trainMesh.ts";
-import { bend, tileOf } from "./trainCurve.ts";
+import { bend, tileOf } from "@iso-engine/game/trainCurve.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 
 const STEPS = 4, SLEEPERS = 4;

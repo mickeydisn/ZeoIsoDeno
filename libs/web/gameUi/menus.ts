@@ -159,6 +159,8 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   /** Une fenêtre (ou un menu) cache le jeu : les touches du jeu ne passent plus. */
   let leaving = false;
   globalThis.addEventListener("zeoiso-research", () => view === "none" && !modal && research.open());
+  globalThis.addEventListener("zeoiso-orders", () => view === "none" && !modal && orders.toggle());
+  globalThis.addEventListener("zeoiso-pause", () => view === "none" && !modal && stage.mode === "player" && openPause());
   const blocking = () => leaving || view !== "none" || modal !== null || research.isOpen || orders.isOpen;
 
   // ---------- loading ----------
@@ -551,10 +553,12 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       head("Paramètres"),
       h("div", { class: "zs-scroll" },
         h("h3", {}, "Image"),
-        h("div", { class: "zs-row" }, h("label", {}, "Qualité"), seg, desc),
+        stage.flat ? null : h("div", { class: "zs-row" }, h("label", {}, "Qualité"), seg, desc),
         h("div", { class: "zs-row" }, h("label", {}, "Images par seconde"), rate, h("p", { class: "zs-note" }, "Une limite fait moins chauffer l'ordinateur. Le jeu va à la même vitesse.")),
-        slider("Luminosité", "brightness", (v) => `${Math.round(v * 100)} %`),
-        h("div", { class: "zs-row" }, h("label", {}, "Bois des chemins"), woods),
+        ...(stage.flat ? [] : [
+          slider("Luminosité", "brightness", (v) => `${Math.round(v * 100)} %`),
+          h("div", { class: "zs-row" }, h("label", {}, "Bois des chemins"), woods),
+        ]),
         h("h3", {}, "Confort"),
         slider("Taille des textes et des boutons", "textScale", (v) => `${Math.round(v * 100)} %`),
         slider("Vitesse de la caméra", "cameraSpeed", (v) => `× ${v.toFixed(1).replace(".", ",")}`),

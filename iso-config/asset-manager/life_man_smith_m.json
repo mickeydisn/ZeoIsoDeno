@@ -2,6 +2,7 @@
   "version": 1,
   "group": "life_man_smith_m",
   "mgroup": "life",
+  "lazy": true,
   "src": "life/life_man_smith_m.png",
   "imgType": "anim",
   "imgWidth": 144,

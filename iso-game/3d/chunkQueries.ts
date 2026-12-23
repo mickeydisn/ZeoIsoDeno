@@ -6,6 +6,8 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { compileMap, generateRegion, oreAmountAt } from "@iso-engine/generator/map/generate.ts";
+import { groundOfCells, isWetSample, refusal } from "@iso-engine/generator/map/ground.ts";
+import { hasTrunk, isOre, trunkRadius } from "@iso-engine/generator/map/plants.ts";
 import { isRoadColor } from "./look/palette.ts";
 import { CHUNK, tileId, type PlantRef, type PlantInstance, still } from "./chunkTypes.ts";
 import { ChunkLoading } from "./chunkLoading.ts";
@@ -23,7 +25,7 @@ export abstract class ChunkQueries extends ChunkLoading {
     const s = own && this.sample(tx, ty, own);
     if (!own || !s || !this.conf) return null;
     const [d, i] = s;
-    let dry = Math.floor(d.fLvl[i]) >= this.conf.world.waterLvl && d.peakType[i] !== 1;
+    let dry = !this.isWater(d, i);
     // water by the bank is shallow: one wades there; the middle is too deep
     const wade = !dry && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => {
       const n = this.sample(tx + a, ty + b, own);
@@ -40,6 +42,19 @@ export abstract class ChunkQueries extends ChunkLoading {
     const top = h(x0, z0) * (1 - fx) + h(x0 + 1, z0) * fx;
     const bottom = h(x0, z0 + 1) * (1 - fx) + h(x0 + 1, z0 + 1) * fx;
     return { y: top * (1 - fz) + bottom * fz, dry, wade };
+  }
+
+  /** Lowest, highest and mean ground of a set of tiles, and whether water or a building of the world is there. Null: not loaded. */
+  groundOf(cells: { x: number; y: number }[]): { y: number; slope: number; dry: boolean } | null {
+    return groundOfCells(cells, (x, y) => this.groundAt(x, y));
+  }
+
+  /** Why the ground refuses a building on these tiles, as a text code of the rules, or null. */
+  blocked(cells: { x: number; y: number }[]): string | null {
+    return refusal(this.groundOf(cells), cells, (x, y) => {
+      const p = this.plantAt(x, y);
+      return !!p && p.sheet === "VoxRock" && !isOre(p.label);
+    });
   }
 
   /** Green ground at (x, z), its height and its map colour (0-255); null on a road, water, rock or earth (a green yard has grass; under a house it does not show). */
@@ -97,8 +112,8 @@ export abstract class ChunkQueries extends ChunkLoading {
     for (let ty = Math.floor(z - radius); ty <= Math.ceil(z + radius); ty++) {
       for (let tx = Math.floor(x - radius); tx <= Math.ceil(x + radius); tx++) {
         const p = this.plantAt(tx, ty);
-        if (!p?.tree || /bush|fern|reed/.test(p.label)) continue;
-        out.push({ x: tx, z: ty, r: /small/i.test(p.label) ? 0.1 : 0.16 });
+        if (!p || !hasTrunk(p)) continue;
+        out.push({ x: tx, z: ty, r: trunkRadius(p.label) });
       }
     }
     return out;
@@ -118,7 +133,7 @@ export abstract class ChunkQueries extends ChunkLoading {
     let sea = this.seas.get(key);
     if (!sea) {
       const r = generateRegion(this.conf, { x: cx, y: cy, size: CHUNK, step: 1 }), level = this.conf.world.waterLvl;
-      this.seas.set(key, sea = Uint8Array.from(r.peakType, (p, i) => +(p === 1 || Math.floor(r.fields.fLvl[i]) < level)));
+      this.seas.set(key, sea = Uint8Array.from(r.peakType, (p, i) => +(isWetSample(r.fields.fLvl[i], p, level))));
     }
     return !!sea[(ty - cy) * CHUNK + tx - cx];
   }
