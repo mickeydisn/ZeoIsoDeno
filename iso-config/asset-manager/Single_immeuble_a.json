@@ -5,13 +5,13 @@
   "src": "voxel-single/Single_immeuble_a.png",
   "imgType": "default",
   "imgWidth": 576,
-  "imgHeight": 448,
+  "imgHeight": 544,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_immeuble_a","footprint":[3,3],"anchor":[288,344]},
-    {"row":1,"label":"lit_immeuble_a","footprint":[3,3],"anchor":[288,344]},
-    {"row":2,"label":"lvl_immeuble_a_2","footprint":[3,3],"anchor":[288,344]},
-    {"row":3,"label":"lvl_immeuble_a_3","footprint":[3,3],"anchor":[288,344]}
+    {"row":0,"label":"bld_immeuble_a","footprint":[3,3],"anchor":[288,440]},
+    {"row":1,"label":"lit_immeuble_a","footprint":[3,3],"anchor":[288,440]},
+    {"row":2,"label":"lvl_immeuble_a_2","footprint":[3,3],"anchor":[288,440]},
+    {"row":3,"label":"lvl_immeuble_a_3","footprint":[3,3],"anchor":[288,440]}
   ]
 }

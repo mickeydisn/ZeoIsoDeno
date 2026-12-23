@@ -5,13 +5,13 @@
   "src": "voxel-single/Single_maison_brique.png",
   "imgType": "default",
   "imgWidth": 384,
-  "imgHeight": 256,
+  "imgHeight": 320,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_maison_brique","footprint":[2,2],"anchor":[192,184]},
-    {"row":1,"label":"lit_maison_brique","footprint":[2,2],"anchor":[192,184]},
-    {"row":2,"label":"lvl_maison_brique_2","footprint":[2,2],"anchor":[192,184]},
-    {"row":3,"label":"lvl_maison_brique_3","footprint":[2,2],"anchor":[192,184]}
+    {"row":0,"label":"bld_maison_brique","footprint":[2,2],"anchor":[192,248]},
+    {"row":1,"label":"lit_maison_brique","footprint":[2,2],"anchor":[192,248]},
+    {"row":2,"label":"lvl_maison_brique_2","footprint":[2,2],"anchor":[192,248]},
+    {"row":3,"label":"lvl_maison_brique_3","footprint":[2,2],"anchor":[192,248]}
   ]
 }
