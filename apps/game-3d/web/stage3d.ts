@@ -12,6 +12,8 @@ import { setWoodStyle } from "./logPath.ts";
 
 /** Mouse sensitivity at 100 %. */
 const MOUSE = 25;
+/** Longest wait for the shaders once the ground is drawn, before the game is shown anyway. */
+const SHADER_WAIT_MS = 6000;
 
 /** The render config drawn at the player's quality. The occlusion keeps the config's strength, as a share of the usual one. */
 export function atQuality(c: RenderConf, quality: Quality): RenderConf {
@@ -26,6 +28,8 @@ export function atQuality(c: RenderConf, quality: Quality): RenderConf {
 
 /** `render`: the config now (it is read after the page has started). */
 export function stage3d(scene: Scene3D, render: () => RenderConf): GameStage {
+  /** When the ground was first all there. */
+  let drawnAt = 0;
   return {
     get mode() {
       return scene.mode;
@@ -48,7 +52,13 @@ export function stage3d(scene: Scene3D, render: () => RenderConf): GameStage {
     gpuName: () => scene.gpuName(),
     loading() {
       const { ready, total } = scene.world.progress();
-      return { ready, total, done: scene.world.ready && !!scene.world.centre };
+      // the shaders in view count too, so the bar moves while the graphics card works
+      const linking = scene.shaders.pending(), asked = scene.shaders.asked();
+      const drawn = scene.world.ready && !!scene.world.centre;
+      if (drawn) drawnAt ||= performance.now();
+      // past this wait, what is missing shows up in the game
+      const done = drawn && (!linking || performance.now() - drawnAt > SHADER_WAIT_MS);
+      return { ready: ready + asked - linking, total: total + asked, done };
     },
     play: () => scene.play(),
     leave: () => scene.leave(),
