@@ -86,6 +86,8 @@ import { reliefView, updateReliefGraph } from "./relief.ts";
 import { onHover, renderTileInfo, unpin } from "./tile.ts";
 import { bindInputs } from "./inputs.ts";
 import { bindActions } from "./actions.ts";
+import { bindGameLand } from "./gameLand.ts";
+import { landConf } from "@iso-engine/generator/map/lands.ts";
 
 export type Block = MapBlock<null>;
 
@@ -136,6 +138,9 @@ export class MapApp {
   rangesSig = "";
 
   genTimer = 0;
+
+  /** The game land shown over the config (its code, gameLand.ts), or "". */
+  land = "";
 
   prefsTimer = 0;
 
@@ -204,6 +209,7 @@ export class MapApp {
     this.bindStage();
     bindInputs(this);
     bindActions(this);
+    bindGameLand(this);
     this.bindKeys();
     this.bindUndo();
     byId<HTMLInputElement>("followToggle").checked = this.prefs.follow;
@@ -427,7 +433,8 @@ export class MapApp {
     this.genTimer = window.setTimeout(() => {
       const c = this.current;
       if (!c) return;
-      this.map.setConf(structuredClone(c.conf), false);
+      // the land of a game is only shown: the config stays as it is
+      this.map.setConf(structuredClone(this.land ? landConf(c.conf, this.land) : c.conf), false);
     }, delay);
   }
 
