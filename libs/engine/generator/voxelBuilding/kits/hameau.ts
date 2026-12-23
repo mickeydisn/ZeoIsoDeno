@@ -223,7 +223,7 @@ const graveur: Piece = (_p, rng, hr, fill) => {
 };
 
 /** Relais de porteurs : trois hottes d'osier chargées (fibres, pierres, sacs) sur leur bâti, bretelles de corde, une grande brouette pleine de pierres,
- *  ballots et caisses, un petit auvent de chaume seulement au-dessus du banc, le mât à fanion. 2 × 2. */
+ *  ballots et caisses, un petit auvent de chaume seulement au-dessus du banc, le poteau à enseigne peinte. 2 × 2. */
 const relais: Piece = (_p, rng) => {
   const out: Primitive[] = [...ground("earth", 0.97, 1, 1, 105)];
   // le petit auvent : un seul pan de chaume au nord-ouest, sur quatre poteaux, avec le banc de repos dessous
@@ -249,8 +249,8 @@ const relais: Piece = (_p, rng) => {
   out.push(...moved(turned(barrow(rng, ["stone", "stoneTop", "stoneDark"], 7), -0.5), 0.4, -0.38));
   // ballots à dos, sac de cuir et deux caisses cerclées, au sud
   out.push(sack("hide", 0.22, 0.78, 0, 0.24, rng), sack("hideB", 0.5, 0.86, 0, 0.2, rng), sack("hide", 0.75, 0.72, 0, 0.18, rng), box("plank", 0.3, 0.24, 0.2, 0.78, 0.35, 0, 0.15), box("plankB", 0.26, 0.2, 0.16, 0.8, 0.36, 0.2, -0.2), box("rope", 0.32, 0.03, 0.02, 0.78, 0.35, 0.1, 0.15));
-  // le mât à fanion au nord-est
-  out.push(post(0.78, -0.75, 1.25, 0.035, "log"), box("hideB", 0.26, 0.02, 0.2, 0.86, -0.75, 1.0), box("paintRed", 0.18, 0.025, 0.06, 0.84, -0.75, 1.07));
+  // le poteau à enseigne (une planche peinte) au nord-est
+  out.push(post(0.62, -0.75, 0.95, 0.035, "log"), post(0.92, -0.75, 0.95, 0.035, "log"), box("plank", 0.4, 0.05, 0.22, 0.77, -0.75, 0.68), box("paintRed", 0.2, 0.065, 0.05, 0.77, -0.75, 0.77));
   return out;
 };
 

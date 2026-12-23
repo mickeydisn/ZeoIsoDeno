@@ -456,6 +456,8 @@ export class GameView {
       const [x, y] = xy(k);
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (isOre(this.world.plantAt(x + dx, y + dy)?.label ?? "")) want.add(tileKey(x + dx, y + dy));
     }
+    // nor any tree inside the houses of the second towns
+    for (const k of this.townView?.covered ?? []) want.add(k);
     for (const k of [...this.covered]) {
       if (want.has(k)) continue;
       this.covered.delete(k);
@@ -521,19 +523,23 @@ export class GameView {
     const t = this.tool, at = this.aim.point;
     if (t?.kind !== "build" || !at) return null;
     let cells = cellsAt(t.model, at);
-    // a block of the town slides against the street beside it
+    // a home or a block of the town slides against the path beside it
     const paths = this.session?.state.paths;
-    if (t.model.startsWith("immeuble") && paths) {
+    const home = this.rules?.builds.find((b) => b.id === t.id)?.role === "house" || t.model.startsWith("immeuble");
+    if (home && paths) {
       const [dx, dy] = snap(cells, (x, y) => !!paths[tileKey(x, y)]);
       cells = cells.map((c) => ({ x: c.x + dx, y: c.y + dy }));
     }
-    return { type: "place", build: t.id, x: cells[0].x, y: cells[0].y, r: this.turnFor(t.model, cells), cells };
+    const r = this.turnFor(t.model, cells, home);
+    // a long cabin turned to a side path takes its tiles the other way
+    if (r !== this.turn) cells = footprint(t.model, { x: cells[0].x, y: cells[0].y, r });
+    return { type: "place", build: t.id, x: cells[0].x, y: cells[0].y, r, cells };
   }
 
-  /** An apartment block turns its front to the street by itself, as long as the player has not turned it. */
-  private turnFor(model: string, cells: Point[]): number {
+  /** A home turns its front to the path beside it by itself, as long as the player has not turned it. */
+  private turnFor(model: string, cells: Point[], home: boolean): number {
     const paths = this.session?.state.paths;
-    if (this.turn || !model.startsWith("immeuble") || !paths) return this.turn;
+    if (this.turn || !home || !paths) return this.turn;
     return facing(cells, (x, y) => !!paths[tileKey(x, y)], model === "immeuble_coin") ?? this.turn;
   }
 
@@ -543,8 +549,9 @@ export class GameView {
     if (!here || (def?.role !== "house" && def?.role !== "decor")) return;
     const { w, h } = footprintSize(t.model), from = sr.pieces[sr.pieces.length - 1];
     for (const c of rowPlaces(from, here, w, h)) {
-      const cells = footprint(t.model, c);
-      const piece = this.place({ type: "place", build: t.id, x: c.x, y: c.y, r: this.turnFor(t.model, cells), cells });
+      const r = this.turnFor(t.model, footprint(t.model, c), def.role === "house" || t.model.startsWith("immeuble"));
+      const cells = footprint(t.model, { ...c, r });
+      const piece = this.place({ type: "place", build: t.id, x: c.x, y: c.y, r, cells });
       if (!piece) return; // taken, or nothing left to pay with: the refusal says which
       sr.pieces.push(piece);
       sr.moved = true;
@@ -999,8 +1006,8 @@ export class GameView {
     this.syncWorks(dt);
     this.works.update(dt, s.state, rules);
     this.feast?.update(dt);
-    if (!this.townView) this.works.group.add((this.townView = new TownView((x, z) => this.world.groundAt(x, z)?.y ?? null, this.scene.realMaterial)).group);
-    this.townView.update(s.state, rules);
+    if (!this.townView) this.works.group.add((this.townView = new TownView((x, z) => this.world.groundAt(x, z)?.y ?? null, this.scene.realMaterial, this.world, this.scene.effects.shadows)).group);
+    this.townView.update(s.state, rules, performance.now() / 1000, me);
     (this.network ??= new Network(this.scene, this.works.group)).update(dt, s.state, rules);
     this.ride();
     this.build(dt, s);

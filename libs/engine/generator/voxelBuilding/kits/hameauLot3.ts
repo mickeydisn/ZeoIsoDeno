@@ -22,7 +22,7 @@ export function vial(role: string, x: number, y: number, z = 0, s = 1.3): Primit
 export const VIALS = ["vialO", "vialV", "vialN", "vialC"];
 
 /** École, le « cercle d'Ama » : sept bancs de rondins en cercle autour d'un petit feu, pierre dressée gravée sous un auvent de peaux
- *  (quatre fanions de couleur), étagère aux fioles des quatre couleurs, caisse de fioles (le tas de sortie). 3 × 3. */
+ *  (quatre gourdes peintes), étagère aux fioles des quatre couleurs, caisse de fioles (le tas de sortie). 3 × 3. */
 const ecole: Piece = (_p, rng, hr, fill) => {
   const out: Primitive[] = [...ground("earth", 1.44, 1, 1, 301)];
   const fx = -0.25, fy = 0.3;
@@ -50,10 +50,10 @@ const ecole: Piece = (_p, rng, hr, fill) => {
   out.push(cyl("engrave", 0.07, 0.014, mx - 0.02, my + 0.108, 0.36, 8), cyl("stoneTop", 0.045, 0.02, mx - 0.02, my + 0.112, 0.37, 8));
   out.push(box("engrave", 0.03, 0.014, 0.26, mx - 0.02, my + 0.1, 0.1), box("paintOchre", 0.2, 0.012, 0.035, mx + 0.01, my + 0.104, 0.52, 0.0, 0, 0));
   for (let i = 0; i < 5; i++) out.push(rock(i % 2 ? "stone" : "stoneDark", mx + (i - 2) * 0.13 + (rng() - 0.5) * 0.04, my + 0.03 + 0.16 * (i % 2 ? 1 : 0.5), 0.05, 0.1, 0.08, 0.07, rng, 0.2, 0));
-  // l'auvent de peaux, haut au nord, sur quatre poteaux, avec ses fanions de couleur
+  // l'auvent de peaux, haut au nord, sur quatre poteaux, avec ses gourdes de couleur
   out.push(...shed(-1.4, -0.34, -1.4, -0.84, 1.0, 1.45, "hide", "hideB", 3));
   out.push(rod([-1.48, -0.8, 0.98], [-0.3, -0.8, 0.98], 0.02, 0.02, "rope", 4));
-  VIALS.forEach((r, i) => out.push(box(r, 0.17, 0.014, 0.3, -1.3 + i * 0.28, -0.79, 0.66)));
+  VIALS.forEach((r, i) => out.push(cyl(r, 0.07, 0.13, -1.3 + i * 0.28, -0.79, 0.82, 8, 0.04)));
   // l'étagère aux fioles, à l'est : deux planches, quatre couleurs bien rangées
   for (const [x, y] of [[0.98, -0.62], [1.4, -0.62], [0.98, 0.98], [1.4, 0.98]]) out.push(post(x, y, 0.64, 0.04, "pole"));
   out.push(board("plank", 1.19, 0.18, 0.28, 0.42, 1.7, 0, 0.04), board("plankB", 1.19, 0.18, 0.6, 0.34, 1.7, 0, 0.04));
@@ -146,8 +146,8 @@ const grandeHalle: Piece = (_p, rng, hr, fill) => {
   out.push(...trunk([-0.95, 1.82, 1.0], [0.95, 1.82, 1.0], 0.075, "woodDark", "woodCut", 6, 2));
   const face: [number, number, number] = [Math.PI / 2, 0, 0];
   out.push({ shape: "frustum", r0: 0.26, r1: 0.26, h: 0.03, sides: 14, role: "paintRed", pos: [0, 1.935, 1.22], rot: face }, { shape: "frustum", r0: 0.18, r1: 0.18, h: 0.03, sides: 14, role: "paintOchre", pos: [0, 1.95, 1.22], rot: face }, { shape: "frustum", r0: 0.08, r1: 0.08, h: 0.03, sides: 10, role: "paintRed", pos: [0, 1.965, 1.22], rot: face });
-  // les deux grandes bannières de peau de part et d'autre de l'entrée
-  for (const x of [-1.25, 1.25]) out.push(post(x, 1.6, 1.15, 0.035, "pole"), box("hideB", 0.3, 0.02, 0.55, x, 1.6, 0.55), box("paintOchre", 0.2, 0.025, 0.07, x, 1.6, 0.95));
+  // les deux lanternes de part et d'autre de l'entrée
+  for (const x of [-1.25, 1.25]) out.push(post(x, 1.6, 1.15, 0.035, "pole"), cyl("woodDark", 0.11, 0.03, x, 1.6, 1.15, 8), cyl("paintOchre", 0.08, 0.16, x, 1.6, 0.99, 8), cyl("woodDark", 0.09, 0.025, x, 1.6, 0.965, 8));
   // les tonneaux et les sacs au nord-est, un peu de pierre : la halle est riche
   out.push(...barrel(1.72, -1.78, 0.36, 0.15), ...barrel(1.45, -1.8, 0.3, 0.13), sack("fibre", -1.6, -1.75, 0, 0.2, rng), sack("fibreB", -1.35, -1.8, 0, 0.17, rng));
   // le tas de sortie : des rouleaux d'écorce et des planches rangés sous le porche, côté ouest

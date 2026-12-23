@@ -2,7 +2,7 @@
   "version": 1,
   "archetype": "ages",
   "style": "lowpoly",
-  "description": "Age 5: a timber tower with a ladder, a platform, a brazier and a flag.",
+  "description": "Age 5: a timber tower with a ladder, a platform, a brazier and a lamp.",
   "palette": {},
   "params": {
     "piece": "tour_guet"
