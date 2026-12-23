@@ -4,7 +4,7 @@
  */
 import type { SceneGround } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, PathTile, Point } from "../../../../../../libs/engine/game/types.ts";
-import { type Ground, key, sideOf, SIDES, xy } from "./geo.ts";
+import { type Ground, key, sideOf, SIDES, xy, levelAt, round3 } from "./geo.ts";
 
 /** A half of a ramp: `up` the side the rail climbs to (0 NE, 1 NW, 2 SW, 3 SE), `half` 0 the low one. */
 export interface Ramp {
@@ -21,7 +21,7 @@ export interface Land extends Ground {
 export type Earthworks = Map<string, { from: number; to: number }>;
 
 type Family = "road" | "rail" | "belt";
-export const kindOf = (tile: PathTile): string => tile === true ? "earth" : tile;
+export const kindOf = (tile: PathTile): string => tile === true ? "planks" : tile;
 export const familyOf = (tile: PathTile): Family => tile === "rail" || tile === "erail" ? "rail" : tile === "belt" || tile === "strap" ? "belt" : "road";
 
 type Paths = GameState["paths"];
@@ -143,6 +143,30 @@ export function deckLevel(s: Pick<GameState, "bridges" | "paths">, land: Ground,
     }
   }
   return best === -Infinity ? land.level(x, y) : best;
+}
+
+/** The ground with each bridge tile at the level of its deck. */
+export const deckGround = (s: Pick<GameState, "bridges" | "paths">, land: Ground): Ground => ({
+  level: (x, y) => key(x, y) in s.bridges ? deckLevel(s, land, x, y) : land.level(x, y),
+});
+
+/** The top of a road bridge's planks above the level of its banks, in levels (a rail bridge is flush). */
+const DECK_TOP = 0.4;
+
+/**
+ * The levels to add to whoever stands at (x, y) - a person, a cart, a robot - so that he walks on the
+ * deck of a bridge instead of the water or the hollow under it; 0 away from the bridges, rising over
+ * the half tile before one. `land`: the map's own levels (same base as `state.earth`, applied here).
+ */
+export function deckLift(s: Pick<GameState, "bridges" | "paths" | "earth">, land: Ground, x: number, y: number): number {
+  const dug: Ground = { level: (i, j) => s.earth?.[key(i, j)] ?? land.level(i, j) }, decks = deckGround(s, dug);
+  const top: Ground = {
+    level: (i, j) => {
+      const k = key(i, j), rail = s.paths[k] !== undefined && familyOf(s.paths[k]) === "rail";
+      return decks.level(i, j) + (k in s.bridges && !rail ? DECK_TOP : 0);
+    },
+  };
+  return round3(levelAt(top, x, y) - levelAt(dug, x, y));
 }
 
 /** A rail tile that roads run into from both its other sides. */

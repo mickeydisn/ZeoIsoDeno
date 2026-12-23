@@ -3,10 +3,11 @@ import { assert, assertEquals, assertStrictEquals } from "jsr:@std/assert@1";
 import type { SceneGround, SceneSprite } from "../../../iso-game/protocol/scene.ts";
 import { levelAt as workerStyle } from "../web/js/play/network/geo.ts";
 import { Gliders, type Pose } from "../web/js/play/network/motion.ts";
-import { deckLevel, earthSides, type Land, pathThings, rampsOf } from "../web/js/play/network/paths.ts";
+import type { Ground } from "../web/js/play/network/geo.ts";
+import { deckLevel, deckLift, earthSides, kindOf, type Land, pathThings, rampsOf } from "../web/js/play/network/paths.ts";
 import { BeltGoods, beltThings } from "../web/js/play/network/belts.ts";
 import { carPose, carsOf, railLevel, wagonFor } from "../web/js/play/network/trains.ts";
-import { NetworkScene } from "../web/js/play/network/network.ts";
+import { NetworkScene, TRAIN_PICTURES } from "../web/js/play/network/network.ts";
 import type { GameState, PathTile } from "../../../libs/engine/game/types.ts";
 import type { Train } from "../../../libs/engine/game/trainTypes.ts";
 import { rules } from "../../../libs/engine/game/tests/helpers.ts";
@@ -118,4 +119,25 @@ Deno.test("the ramps and the earth of the state are followed; a bridge deck meet
   assertEquals(labels(pathThings(s, hollow))["net:2,0"], "bridge_wood_rail_up2 NE");
   const net = new NetworkScene(flat), frame = net.update(state(paths, { earth: { "0,1": 1 } }), rules, 0);
   assert((frame.groups["net:paths"] as SceneGround[]).some((t) => t.label === "ground_fill"));
+});
+
+Deno.test("who stands on a road bridge walks on its planks; a rail bridge is flush; the banks lift nothing", () => {
+  const hollow: Ground = { level: (x) => x === 2 || x === 3 ? -2 : 0 };
+  const s = state(line("earth", 6), { bridges: { "2,0": true, "3,0": true } });
+  assertEquals([0, 1, 2, 3, 5].map((x) => deckLift(s, hollow, x, 0)), [0, 0, 2.4, 2.4, 0]);
+  assert(deckLift(s, hollow, 1.5, 0) > 1 && deckLift(s, hollow, 1.5, 0) < 1.4);
+  assertEquals(deckLift(state(line("rail", 6), { bridges: s.bridges }), hollow, 2, 0), 2);
+});
+
+Deno.test("the pictures asked before the trains come are all in the sheets", async () => {
+  const known = new Set<string>(), folder = new URL("../../../iso-config/asset-manager/", import.meta.url);
+  for await (const f of Deno.readDir(folder)) {
+    if (f.name.startsWith("life_")) for (const i of JSON.parse(await Deno.readTextFile(new URL(f.name, folder))).images) known.add(i.label);
+  }
+  assertEquals(TRAIN_PICTURES.filter((l) => !known.has(l)), []);
+});
+
+Deno.test("a path saved as `true` is planks", () => {
+  assertEquals([kindOf(true), kindOf("stone")], ["planks", "stone"]);
+  assertEquals(labels(pathThings(state({ "0,0": true, "1,0": true }), flat))["net:0,0"], "path_planks_1 NE");
 });

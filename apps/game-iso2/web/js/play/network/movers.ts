@@ -34,7 +34,7 @@ export class Movers {
   /** The state last seen, and when: the game's time goes on from there. */
   private seen: { time: number; since: number } = { time: -1, since: 0 };
 
-  constructor(private gliders: Gliders, private land: () => Land) {
+  constructor(private gliders: Gliders, private land: () => Land, private deck: (x: number, y: number) => number = () => 0) {
     this.ways = new BoatWays((tiles) => tiles.filter((t) => this.land().water?.(t.x, t.y)));
   }
 
@@ -44,6 +44,8 @@ export class Movers {
     const out: SceneSprite[] = [], land = this.land();
     const add = (id: string, at: (ahead: number) => Pose) => out.push(this.gliders.sprite(`net:mover:${id}`, now, at));
     const ground = (x: number, y: number) => levelAt(land, x, y);
+    // who goes by road takes the deck of a bridge; a boat passes under it
+    const road = (x: number, y: number) => ground(x, y) + this.deck(x, y);
     const boat = (id: string, look: string, way: Point[], sail: number, offset: number, item: string | ((back: boolean) => string | undefined)) =>
       add(id, (ahead) => {
         const at = sailing(time(ahead) + offset, sail), points = at.back ? [...way].reverse() : way;
@@ -71,7 +73,7 @@ export class Movers {
         const x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k, way = back ? -1 : 1;
         const dir = heading8((b.x - a.x) * way, (b.y - a.y) * way);
         if (plane) return { x, y, z: ground(x, y) + PLANE_UP, label: "veh_avion", dir, fps: 8 };
-        return { x, y, z: ground(x, y), label: "veh_charrette", dir, fps: 8, over: [{ label: "load_charrette_crate_2", dx: 0, dy: 0 }] };
+        return { x, y, z: road(x, y), label: "veh_charrette", dir, fps: 8, over: [{ label: "load_charrette_crate_2", dx: 0, dy: 0 }] };
       });
     }
     for (const p of s.placed) {
@@ -91,7 +93,7 @@ export class Movers {
       add(`robot:${r.id}`, (ahead) => {
         const t = Math.min(0.6, (now - k.since) / 1000 + ahead), x = k.x + k.vx * t, y = k.y + k.vy * t;
         const dir = heading8(k.vx || (next ? next.x - x : 1), k.vy || (next ? next.y - y : 0));
-        return { x, y, z: ground(x, y), label: "veh_robot_porteur", dir, fps: k.vx || k.vy ? 8 : 0, ...(r.carry?.n ? { over: [{ label: `good_${r.carry.id}`, dx: 0, dy: -30 }] } : {}) };
+        return { x, y, z: road(x, y), label: "veh_robot_porteur", dir, fps: k.vx || k.vy ? 8 : 0, ...(r.carry?.n ? { over: [{ label: `good_${r.carry.id}`, dx: 0, dy: -30 }] } : {}) };
       });
     }
     onRoad(s, rules).forEach((g, i) => {
@@ -99,7 +101,7 @@ export class Movers {
       add(`road:${i}`, (ahead) => {
         const c = onRoad({ ...s, time: time(ahead) }, rules)[i] ?? g, x = c.x - 0.5, y = c.y - 0.5;
         const load = c.loaded ? wagonFor({ id: "crate", n: 1 }).load : null;
-        return { x, y, z: ground(x, y), label: "veh_charrette", dir: heading8(Math.sin(c.turn), Math.cos(c.turn)), fps: 8, ...(load ? { over: [{ label: "load_charrette_crate_1", dx: 0, dy: 0 }] } : {}) };
+        return { x, y, z: road(x, y), label: "veh_charrette", dir: heading8(Math.sin(c.turn), Math.cos(c.turn)), fps: 8, ...(load ? { over: [{ label: "load_charrette_crate_1", dx: 0, dy: 0 }] } : {}) };
       });
     });
     return out;

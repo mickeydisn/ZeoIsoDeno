@@ -13,7 +13,7 @@ import { armThings, BeltGoods, beltThings } from "./belts.ts";
 import { key, xy } from "./geo.ts";
 import { Gliders } from "./motion.ts";
 import { Movers } from "./movers.ts";
-import { deckLevel, type Earthworks, earthSides, familyOf, type Land, pathThings, type Ramp, rampsOf } from "./paths.ts";
+import { deckGround, deckLift, type Earthworks, earthSides, familyOf, type Land, pathThings, type Ramp, rampsOf } from "./paths.ts";
 import { lineThings, TrainThings } from "./trains.ts";
 
 /** Px at zoom 1 of the top of a pole. */
@@ -32,6 +32,12 @@ export function wireThings(s: GameState, rules: Rules): SceneMark[] {
   ));
 }
 
+/** One picture of each sheet a train may need: ask them before a train comes into sight, or its cars arrive late. */
+export const TRAIN_PICTURES = [
+  ...["locomotive", "tender", "wagon", "wagon_log", "wagon_tank", "electric", "electric_rear", "locomotive_up"].map((v) => `veh_${v}`),
+  ...["wagon_stone_1", "wagon_log_wood_1", "wagon_stone_1_up"].map((l) => `load_${l}`),
+];
+
 export class NetworkScene {
   private gliders: Gliders;
   private trains: TrainThings;
@@ -43,20 +49,27 @@ export class NetworkScene {
   /** The land as drawn (the earth moved by the state applied), and the same with the bridge decks, for the rails. */
   private land: Land;
   private line: Land;
+  private state?: GameState;
 
   /** `natural`: the levels of the map itself, before any earthwork. */
   constructor(private natural: Land) {
     this.land = this.line = natural;
     this.gliders = new Gliders(() => this.land);
     this.trains = new TrainThings(this.gliders);
-    this.movers = new Movers(this.gliders, () => this.land);
+    this.movers = new Movers(this.gliders, () => this.land, (x, y) => this.deck(x, y));
+  }
+
+  /** The lift of a cart or a robot over a bridge, in the state of the last update. */
+  private deck(x: number, y: number): number {
+    return this.state ? deckLift(this.state, this.natural, x, y) : 0;
   }
 
   private graded(s: GameState): Earthworks {
+    this.state = s;
     const earth = s.earth ?? {}, natural = this.natural;
     this.land = { ...natural, level: (x, y) => earth[key(x, y)] ?? natural.level(x, y) };
     const land = this.land;
-    this.line = { level: (x, y) => key(x, y) in s.bridges ? deckLevel(s, land, x, y) : land.level(x, y) };
+    this.line = deckGround(s, land);
     return new Map(Object.entries(earth).map(([k, to]) => [k, { from: natural.level(...xy(k)), to }]));
   }
 
