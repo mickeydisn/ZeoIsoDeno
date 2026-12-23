@@ -62,7 +62,7 @@ export const bookWindow: WindowDef = {
   stamp: ({ state, rules }) => [state.age, state.found, state.neighbours, state.placed.length, districtStars(state, rules), biomesLinked(state, rules)],
   // the parts of the capsule are what the player looks for: they are shown; the other sections open on a click
   body: ({ state, rules }) =>
-    bookPages(state, rules).flatMap((page, i) => {
+    bookPages(state, rules).flatMap<HTMLElement>((page, i) => {
       const title = `${page.title} ${page.cards.filter((c) => c.known).length} / ${page.cards.length}`;
       const grid = h("div", { class: "bk-grid" }, ...page.cards.map(card));
       if (i === 0) return [h("h3", {}, title), grid];
