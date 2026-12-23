@@ -315,6 +315,7 @@ export class GameView {
       this.showPlanet();
       if (this.free) unlockAll(this.session);
       else if (this.chosen) this.session.dispatch({ type: "difficulty", id: this.chosen.difficulty });
+      if (this.chosen?.calm) this.session.dispatch({ type: "calm", on: true });
       if (!this.free && this.chosen?.skill) this.session.dispatch({ type: "skill", id: this.chosen.skill });
       this.chosen = null;
     }
@@ -936,6 +937,15 @@ export class GameView {
         case "built":
           hud.message(say(this.rules, "ui_built", { build: this.rules.builds.find((b) => b.id === e.build)?.name ?? "" }), "good");
           break;
+        case "wolvesNear":
+          hud.message(say(this.rules, "ui_wolves_near"), "bad");
+          break;
+        case "wolvesCame":
+          hud.message(say(this.rules, e.lost ? "ui_wolves_took" : "ui_wolves_away"), e.lost ? "bad" : "good");
+          break;
+        case "beastBorn":
+          hud.message(say(this.rules, "ui_beast_born"), "good");
+          break;
         case "citizenArrived":
           hud.message(say(this.rules, "ui_new_citizen", { name: this.session.state.citizens.find((z) => z.id === e.id)?.name ?? "" }), "good");
           break;
@@ -1122,6 +1132,9 @@ export class GameView {
       const herd = p.built ? rules.builds.find((b) => b.id === p.build)?.herd : undefined;
       return herd && (p.heads ?? 0) > 0 ? [{ id: p.id, x: p.x, y: p.y, kind: herd.kind, heads: p.heads! }] : [];
     });
+    // the pack of the evening waits a little way off its pen
+    const pack = s.wolves && !s.wolves.done ? s.placed.find((p) => p.id === s.wolves!.pen) : undefined;
+    if (pack) pens.push({ id: -pack.id, x: pack.x + 4, y: pack.y + 2, kind: "wolf", heads: 3 });
     return { seed: s.seed, harvested: s.harvested, pens };
   }
 

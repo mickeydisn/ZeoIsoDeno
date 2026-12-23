@@ -25,6 +25,7 @@ import { stepNeeds } from "./needs.ts";
 import { stepGrowth } from "./growth.ts";
 import { stepCity } from "./city.ts";
 import { answerCity } from "./cityOrders.ts";
+import { stepWolves } from "./wolves.ts";
 import { stockPen } from "./herds.ts";
 import { regrowFactor } from "./clock.ts";
 import { buildOn, stepRites } from "./building.ts";
@@ -173,7 +174,7 @@ const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<C
 
 /** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
 const KEEPS_ROUTES = new Set<Action["type"]>([
-  "tick", "work", "harvest", "stock", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city",
+  "tick", "work", "harvest", "stock", "calm", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city",
 ]);
 
 /** `fast: false` makes a tick copy the whole state like the other actions (the test compares the two). */
@@ -225,6 +226,10 @@ function handle(c: Ctx, a: Action) {
       return;
     case "harvest":
       return harvest(c, a);
+    case "calm":
+      if (a.on) c.s.calm = true;
+      else delete c.s.calm;
+      return;
     case "stock":
       return stockPen(c, a.id, a.how);
     case "craft":
@@ -908,6 +913,7 @@ function tick(c: Ctx, dt: number) {
     stepPower(c, step); // machines: fuel, then belts and robots after the people
     stepNurseries(c, step, fedFactor(s, rules));
     stepRegrowth(c, step);
+    stepWolves(c);
     stepCitizens(c, step);
     stepRobots(c, step);
     stepBelts(c, step);

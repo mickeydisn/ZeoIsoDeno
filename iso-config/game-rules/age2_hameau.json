@@ -1395,7 +1395,11 @@
     "no_beasts": "Enclos vide : attrape ou achète deux bêtes.",
     "pen_full": "L'enclos est plein.",
     "cant_buy_beasts": "Il te manque de quoi payer deux bêtes.",
-    "no_wild_beast": "Pas assez de {item} sauvages près d'ici."
+    "no_wild_beast": "Pas assez de {item} sauvages près d'ici.",
+    "ui_wolves_near": "Des loups rôdent près d'un enclos. Avant la nuit : une barrière, une lumière, ou restes-y.",
+    "ui_wolves_took": "Les loups ont pris une bête cette nuit.",
+    "ui_wolves_away": "Les loups sont repartis : l'enclos était gardé.",
+    "ui_beast_born": "Une bête est née à l'enclos."
   },
   "biomes": [
     {

@@ -219,6 +219,11 @@ export class Player {
     }
     if (spot.road.length) this.send({ type: "path", tiles: spot.road, on: true });
     this.work(placed.id);
+    // a pen is empty until it has its pair
+    if (def.herd) {
+      for (const c of def.herd.buy) this.fetch(c.id, c.n);
+      this.send({ type: "stock", id: placed.id, how: "buy" });
+    }
     return true;
   }
 

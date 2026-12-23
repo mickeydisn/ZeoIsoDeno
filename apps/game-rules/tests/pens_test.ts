@@ -1,4 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
+import { clockOf } from "@iso-engine/game/clock.ts";
+import { PEACE, stepWolves } from "@iso-engine/game/wolves.ts";
 import { haulOf, herdFactor, stockPen } from "@iso-engine/game/herds.ts";
 import { Refusal } from "@iso-engine/game/common.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
@@ -32,4 +34,31 @@ Deno.test("stable: only with two beasts, and only near", () => {
   assertEquals(haulOf(camp([at(1, "stable", 0, 0), relay]).s, rules, 2), { load: 1, speed: 1 });
   assertEquals(haulOf(camp([at(1, "stable", 0, 2), relay]).s, rules, 2), { load: 1.5, speed: 1.25 });
   assertEquals(haulOf(camp([at(1, "stable", 40, 2), relay]).s, rules, 2), { load: 1, speed: 1 });
+});
+
+Deno.test("wolves: never early, a warning, then one beast unless the pen is guarded", () => {
+  const evening = (placed: unknown[], time: number) => {
+    const c = camp(placed);
+    Object.assign(c.s, { time, draws: 0 });
+    return c;
+  };
+  const hourOf = (t: number) => clockOf(t, rules.settings);
+  stepWolves(evening([at(1, "pen_goat", 0, 6)], 60)); // early: nothing to fail on
+  // look for an evening when the pack comes
+  let t = PEACE, c = evening([at(1, "pen_goat", 0, 6)], t);
+  for (; t < PEACE + 4000 && !c.events.some((e: any) => e.type === "wolvesNear"); t += 5) {
+    c.s.time = t;
+    stepWolves(c);
+  }
+  assert(c.events.some((e: any) => e.type === "wolvesNear"), "a pack comes some evening");
+  const night = () => {
+    while (hourOf(c.s.time).hour < hourOf(c.s.time).set) c.s.time += 1;
+    stepWolves(c);
+  };
+  const before = structuredClone(c.s);
+  night();
+  assertEquals(c.s.placed[0].heads, 5);
+  c.s = { ...before, placed: [...before.placed, at(2, "pen_fence", 2)] };
+  night();
+  assertEquals(c.s.placed[0].heads, 6);
 });

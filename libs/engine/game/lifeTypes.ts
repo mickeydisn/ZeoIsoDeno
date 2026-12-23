@@ -131,6 +131,8 @@ export interface CityState {
 }
 
 export interface LifeState {
+  calm?: boolean;
+  wolves?: { day: number; pen: number; done?: boolean };
   difficulty?: DifficultyId;
   skill?: string;
   needs?: Needs;

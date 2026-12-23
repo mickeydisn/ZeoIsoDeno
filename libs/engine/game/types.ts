@@ -682,6 +682,10 @@ export interface ResearchRun {
 }
 
 export interface GameState extends WorldState, LifeState {
+  /** A game without wolves (chosen at its start). */
+  calm?: boolean;
+  /** The pack of the evening (wolves.ts): the day, the pen it is heard near, `done` once the night has fallen. */
+  wolves?: { day: number; pen: number; done?: boolean };
   /** Number of the last visit answered (visits.ts). */
   visited?: number;
   /** Progress of the current outing, and the last age a plan was found in one (outings.ts). */
@@ -792,6 +796,7 @@ export interface WorldView {
 // ---------- actions and events ----------
 
 export type Action =
+  | { type: "calm"; on: boolean }
   | { type: "stock"; id: number; how: "catch" | "buy" }
   | { type: "search"; n: number } // on the spot of an outing (outings.ts)
   | { type: "visit"; n: number } // says yes to a visitor (visits.ts)
@@ -847,6 +852,8 @@ export type Action =
   | { type: "reconvert"; id: number; into: string; cells?: Point[] };
 
 export type GameEvent =
+  | { type: "wolvesNear"; id: number }
+  | { type: "wolvesCame"; id: number; lost: boolean }
   | { type: "beastsIn" | "beastBorn"; id: number; heads: number }
   | { type: "outingDone"; kind: "wreck" | "hunt" | "lost" | "storm" | "seam" | "star"; item: string; n: number; plan?: string }
   | { type: "visitDone"; kind: "wish" | "trade" | "gift"; item: string; n: number }
