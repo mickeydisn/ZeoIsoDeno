@@ -54,5 +54,5 @@ act({ type: "rail", op: "train", station: a, wagons: 4 });
 const id = s.rail!.trains[0]?.id;
 if (id !== undefined) act({ type: "rail", op: "schedule", id, stops: [{ station: a, until: "time", seconds: 45 }, { station: b, until: "time", seconds: 10 }] });
 console.log("train", JSON.stringify(s.rail!.trains.map((t) => [t.car, t.wagons, t.at, t.tiles.length, t.waiting])), "level", level);
-const out = new Blob([JSON.stringify({ save: s })]).stream().pipeThrough(new CompressionStream("gzip"));
+const out = new Blob([JSON.stringify({ save: JSON.stringify(s) })]).stream().pipeThrough(new CompressionStream("gzip"));
 await Deno.writeFile(to, out);
