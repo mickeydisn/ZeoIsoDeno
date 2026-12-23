@@ -63,7 +63,7 @@ export function stepArms(c: Ctx, dt: number) {
     return b.line!;
   };
   const onTile = new Map<string, { belt: Belt; i: number }>();
-  for (const belt of belts) belt.tiles.forEach((k, i) => onTile.has(k) || onTile.set(k, { belt, i }));
+  for (const belt of belts) belt.tiles.forEach((k, i) => belt.under?.includes(k) || onTile.has(k) || onTile.set(k, { belt, i }));
   const beltAt = (k: string) => onTile.get(k) ?? null;
   for (const p of arms) {
     const { back, front } = armEnds(p), out = beltAt(front), to = out ? null : buildingAt(front);

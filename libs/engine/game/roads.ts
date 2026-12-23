@@ -48,9 +48,9 @@ export function stockOf(s: GameState, rules: Rules, item: string): number {
  * What laying `tiles` as `kind` costs: nothing for the tiles that already are as good, and nothing
  * on a bridge (its wood is counted apart; `wet` says which new tiles are on water).
  */
-export function pathBill(s: GameState, rules: Rules, tiles: Point[], kind: PathKind, wet?: (p: Point) => boolean) {
+export function pathBill(s: GameState, rules: Rules, tiles: Point[], kind: PathKind, wet?: (p: Point) => boolean, hidden = 0) {
   const def = rules.settings.pathKinds[kind];
-  let paid = 0;
+  let paid = hidden; // the tiles a belt goes under are paid too
   for (const t of tiles) {
     const k = `${t.x},${t.y}`;
     if (improves(s.paths[k], kind) && !s.bridges[k] && !(!s.paths[k] && wet?.(t))) paid++;

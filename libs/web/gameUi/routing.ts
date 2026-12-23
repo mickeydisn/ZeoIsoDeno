@@ -3,6 +3,7 @@
  * le jeu propose UN coude en L (jamais de diagonale), s'accroche au bord des bâtiments, dit quelles cases gênent
  * et pourquoi, compte l'eau (pont de rondins) et les bâtiments reliés. Il ne pose rien : la page envoie l'action `path`.
  */
+import { hiddenTiles } from "@iso-engine/game/tunnels.ts";
 import type { Point } from "@iso-engine/game/types.ts";
 
 const key = (p: Point) => `${p.x},${p.y}`;
@@ -34,6 +35,8 @@ export interface RouteInput {
   reasonOf(p: Point): string | null;
   isWater(p: Point): boolean;
   bridge: Bridge;
+  /** A belt: it goes under what is in its way, this many tiles at most. */
+  under?: number;
 }
 
 export interface Bad {
@@ -47,6 +50,8 @@ export interface Route {
   /** Les cases à poser (sans celles qui sont déjà un chemin). */
   tiles: Point[];
   bad: Bad[];
+  /** The tiles a belt goes under. */
+  under: Point[];
   /** Les bâtiments touchés par un côté (leurs ids). */
   linked: number[];
   /** Cases d'eau, et bois du pont. */
@@ -127,8 +132,10 @@ export function touches(cells: Point[], on: (p: Point) => boolean): boolean {
 function judge(list: Point[], i: RouteInput, taken: Set<string>): { bad: Bad[]; water: number } {
   const bad: Bad[] = [];
   let water = 0;
+  const open = (k: string) => { const [x, y] = k.split(",").map(Number); return !taken.has(k) && !i.hasPath({ x, y }); };
+  const hidden = i.under ? hiddenTiles(list, open, (k) => !open(k), i.under) : new Set<string>();
   for (const t of list) {
-    if (i.hasPath(t)) continue;
+    if (i.hasPath(t) || hidden.has(key(t))) continue;
     if (taken.has(key(t))) bad.push({ tile: t, reason: "ground_taken" });
     else if (i.isWater(t)) {
       water++;
@@ -141,11 +148,11 @@ function judge(list: Point[], i: RouteInput, taken: Set<string>): { bad: Bad[]; 
   if (water > i.bridge.max && i.bridge.cost !== undefined) {
     for (const t of list) if (!i.hasPath(t) && i.isWater(t)) bad.push({ tile: t, reason: "too_much_water" });
   }
-  return { bad, water };
+  return { bad, water, under: list.filter((t) => hidden.has(key(t))) };
 }
 
 function nothing(): Route {
-  return { all: [], tiles: [], bad: [], linked: [], water: 0, wood: 0, short: false, dangling: false, ok: false, horizFirst: true };
+  return { all: [], tiles: [], under: [], bad: [], linked: [], water: 0, wood: 0, short: false, dangling: false, ok: false, horizFirst: true };
 }
 
 /** Le tracé du joueur : les cases, ce qui gêne, ce qui est relié. */
@@ -164,12 +171,13 @@ export function planRoute(i: RouteInput): Route {
     : [{ h: first, list: elbow(a, b, first) }, { h: !first, list: elbow(a, b, !first) }];
   // le coude voulu d'abord ; s'il gêne, l'autre est essayé avant de refuser
   let pick = options[0], res = judge(pick.list, i, taken);
-  if (res.bad.length && options.length > 1) {
+  if ((res.bad.length || res.under.length) && options.length > 1) {
     const other = judge(options[1].list, i, taken);
-    if (!other.bad.length) pick = options[1], res = other;
+    // the other bend when it is clear and the wanted one is not
+    if (!other.bad.length && (res.bad.length || !other.under.length)) pick = options[1], res = other;
   }
   const all = pick.list;
-  const tiles = all.filter((t) => !i.hasPath(t));
+  const tiles = all.filter((t) => !i.hasPath(t) && !res.under.includes(t));
   const wood = res.water * (i.bridge.cost ?? 0);
   const short = res.bad.length === 0 && wood > i.bridge.wood;
   const near = (t: Point) => i.buildings.filter((x) => x.cells.some((c) => SIDES.some((s) => c.x + s.x === t.x && c.y + s.y === t.y)));
@@ -179,7 +187,7 @@ export function planRoute(i: RouteInput): Route {
   if (be) linked.add(be.id);
   const last = all[all.length - 1];
   const dangling = !near(last).length && !SIDES.some((s) => i.hasPath({ x: last.x + s.x, y: last.y + s.y })) && !be;
-  return { all, tiles, bad: res.bad, linked: [...linked], water: res.water, wood, short, dangling, ok: res.bad.length === 0 && !short && tiles.length > 0, horizFirst: pick.h };
+  return { all, tiles, under: res.under, bad: res.bad, linked: [...linked], water: res.water, wood, short, dangling, ok: res.bad.length === 0 && !short && tiles.length > 0, horizFirst: pick.h };
 }
 
 /** Effacer : la même forme (coude, ligne droite, accroche), seulement les cases qui sont un chemin. */

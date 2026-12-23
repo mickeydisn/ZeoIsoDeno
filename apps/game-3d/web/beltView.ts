@@ -1,14 +1,14 @@
 /**
  * The straps and belts in 3D (kits/beltParts.ts): frame, legs, pulleys and band, the pieces that ride it as
  * the rules hold them (state.belts[i].line: one drawing for each, where it is), and a mechanical arm where a
- * line meets a building. Instanced: one drawing for each sort of part, however long the lines.
+ * line meets a building. A line that goes under has two mouths and nothing between them. Instanced: one drawing for each sort of part, however long the lines.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { armEnds, armsOf } from "@iso-engine/game/arms.ts";
 import { beltState } from "@iso-engine/game/belts.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import { BED, type BeltKind, legs, piece, type PieceShape, pulley, seam, SECTION, section, shapeOf } from "@iso-engine/generator/voxelBuilding/kits/beltParts.ts";
+import { BED, type BeltKind, legs, mouth, piece, type PieceShape, pulley, seam, SECTION, section, shapeOf } from "@iso-engine/generator/voxelBuilding/kits/beltParts.ts";
 import { armParts, poseArm } from "./beltArm.ts";
 import { kitGeometry, tintedMaterial } from "./trainMesh.ts";
 import { along, type Spot, tileOf } from "./trainCurve.ts";
@@ -20,6 +20,8 @@ const MAX_PIECES = 3000, MAX_ARMS = 60;
 
 interface Line {
   tiles: string[];
+  /** For each tile: is it under something? */
+  hidden: boolean[];
   kind: BeltKind;
   moving: boolean;
   way: number;
@@ -43,6 +45,12 @@ const STEPS = 8;
 const UP = new THREE.Vector3(0, 1, 0);
 const m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
 const tint = new THREE.Color(), view = new THREE.Frustum(), spot = new Float32Array(4);
+
+/** Is a piece at `pos` tiles from the start out of sight: under, or inside a mouth? */
+function sunk(hidden: boolean[], pos: number): boolean {
+  const i = Math.floor(pos), f = pos - i;
+  return !!hidden[i] || (f > 0.75 && !!hidden[i + 1]) || (f < 0.25 && !!hidden[i - 1]);
+}
 
 /** The spot `u` tiles from the start of a line, read in its samples (into `spot`). */
 function spotAt(path: Float32Array, u: number): Float32Array {
@@ -182,6 +190,7 @@ export class BeltView {
       const path = same ? old.path : this.sample(belt.tiles);
       const line: Line = {
         tiles: belt.tiles,
+        hidden: belt.tiles.map((k) => !!belt.under?.includes(k)),
         kind: s.paths[belt.tiles[0]] === "strap" ? "strap" : "belt",
         moving: !state.why && !stuck,
         way: old?.way ?? 0,
@@ -207,7 +216,7 @@ export class BeltView {
     this.shown.clear();
     this.stale = true;
     for (const mesh of this.claws) upload(mesh, false);
-    const sig = (s.belts ?? []).map((b) => `${s.paths[b.tiles[0]]}${b.tiles.join(";")}`).join("/");
+    const sig = (s.belts ?? []).map((b) => `${s.paths[b.tiles[0]]}${b.tiles.join(";")}|${b.under?.join(";") ?? ""}`).join("/");
     if (sig !== this.sig) {
       this.sig = sig;
       this.build();
@@ -255,14 +264,22 @@ export class BeltView {
       const body = this.instanced(`section-${kind}`, () => section(kind), n * 4);
       const feet = this.instanced(`legs-${kind}`, () => legs(kind), n);
       const ends = this.instanced(`pulley-${kind}`, () => pulley(kind), lines.length * 2);
-      for (const { tiles } of lines) {
+      const ins = this.instanced(`mouth-in-${kind}`, () => mouth(kind, "in"), n);
+      const outs = this.instanced(`mouth-out-${kind}`, () => mouth(kind, "out"), n);
+      for (const { tiles, hidden } of lines) {
         for (let i = 0; i < tiles.length; i++) {
+          if (hidden[i]) continue;
+          if (hidden[i + 1]) this.set(ins, ins.count++, along(tiles, i), 0);
+          if (hidden[i - 1]) {
+            const p = along(tiles, i);
+            this.set(outs, outs.count++, { ...p, yaw: p.yaw + Math.PI }, 0);
+          }
           for (let u = -0.5 + SECTION / 2; u < 0.5; u += SECTION) this.set(body, body.count++, along(tiles, i + u), 0);
           this.set(feet, feet.count++, along(tiles, i), 0);
         }
         for (const u of [-0.5, tiles.length - 0.5]) this.set(ends, ends.count++, along(tiles, u), 0);
       }
-      this.fixed.push(body, feet, ends);
+      this.fixed.push(body, feet, ends, ins, outs);
     }
   }
 
@@ -274,6 +291,7 @@ export class BeltView {
     this.lines.forEach((line, i) => {
       if (!line.seen) return;
       for (const [item, pos] of s.belts?.[i]?.line ?? []) {
+        if (sunk(line.hidden, pos)) continue;
         const p = spotAt(line.path, pos);
         this.put(item, p[0], p[1] + BED, p[2], p[3], 1.2);
       }
@@ -296,6 +314,7 @@ export class BeltView {
       if (!line.seen) continue;
       const seams = this.seams.get(line.kind)!;
       for (let k = line.way % 0.5; k < line.tiles.length && seams.count < MAX_PIECES; k += 0.5) {
+        if (sunk(line.hidden, k)) continue;
         const p = spotAt(line.path, k);
         write(seams, seams.count++, p[0], p[1] + 0.003, p[2], p[3], 1);
       }

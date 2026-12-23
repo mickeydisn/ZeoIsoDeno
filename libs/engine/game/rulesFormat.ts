@@ -25,7 +25,7 @@ function inline(v: unknown): string {
 /** The machine settings and path kinds that are still the default are not written: an old file stays the same. */
 function writtenSettings(set: Rules["settings"]): Record<string, unknown> {
   const out: Record<string, unknown> = { ...set };
-  for (const key of ["upgradeBack", "fuelCap", "beltPerMin", "beltPower"] as const) if (set[key] === DEFAULT_SETTINGS[key]) delete out[key];
+  for (const key of ["upgradeBack", "fuelCap", "beltPerMin", "beltPower", "underMax"] as const) if (set[key] === DEFAULT_SETTINGS[key]) delete out[key];
   const kinds: Record<string, unknown> = { ...set.pathKinds };
   for (const k of ["gravel", "flagstone", "asphalt", "rail", "erail", "belt", "strap"] as const) if (JSON.stringify(set.pathKinds[k]) === JSON.stringify(PATH_KINDS[k])) delete kinds[k];
   out.pathKinds = kinds;

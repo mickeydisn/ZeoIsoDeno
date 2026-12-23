@@ -122,3 +122,10 @@ checks in `lifeRules.ts`, save fields in `lifeSave.ts`. Tests: `tests/life_test.
 | The assistant suggests up to 3 builds from what stands still (reads only) | `assistant.ts` |
 | Above `nearCitizens`, the post workers far from the player are computed by rate (same output within 5 %) | `far.ts` |
 | The trade of a citizen (for its look) | `trades.ts` |
+
+## Underground belts (tunnels.ts)
+
+A belt drawn straight across a building, a path, a rail or another belt goes under it: `settings.underMax` (4) hidden
+tiles at most, an open tile before and after (the two mouths). The hidden tiles are part of the line (`Belt.under`):
+the pieces ride them, they feed and take nothing, and they are paid like any tile. Taking a mouth off removes them
+and gives half back. A turn or a longer obstacle cuts the line as before.

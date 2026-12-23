@@ -150,7 +150,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       names: Array.isArray(s.names) && s.names.length && s.names.every((n) => typeof n === "string" && n)
         ? s.names as string[]
         : (r.bad("settings.names", "expected a list of names"), [...d.names]),
-      upgradeBack: d.upgradeBack, fuelCap: d.fuelCap, beltPerMin: d.beltPerMin, beltPower: d.beltPower, // machines
+      upgradeBack: d.upgradeBack, fuelCap: d.fuelCap, beltPerMin: d.beltPerMin, beltPower: d.beltPower, underMax: d.underMax, // machines
     };
     checkMachineSettings(r, s, rules.settings, d);
   } else r.bad("settings", "missing");
