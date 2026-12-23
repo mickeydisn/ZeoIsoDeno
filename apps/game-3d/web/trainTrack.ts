@@ -1,12 +1,15 @@
-/** The track drawn from the rail tiles: ballast, wooden sleepers, two rails, curves at the corners, planks at crossings. */
+/** The track drawn from the rail tiles: broken stone, sleepers no two alike, rails
+ * with a bright top, curves at the corners, boards at crossings, a buffer stop at a dead end (trainLine.ts). */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { railNet, xyOf } from "@iso-engine/game/railNet.ts";
-import { box, METAL, metal } from "./trainModels.ts";
+import type { Primitive } from "@iso-engine/asset/voxelEnv/types.ts";
+import { ballast, bufferStop, crossing, RAIL, railWeb, sleeper } from "@iso-engine/generator/voxelBuilding/kits/trainLine.ts";
+import { kitGeometry, trainMaterial } from "./trainMesh.ts";
 import { bend, tileOf } from "./trainCurve.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 
-const STEPS = 4, SLEEPERS = 3;
+const STEPS = 4, SLEEPERS = 4;
 type Height = (x: number, z: number) => number;
 
 /** Every pair of neighbours a tile joins: the two of a straight or a curve, more on a switch. */
@@ -18,52 +21,54 @@ function pairs(k: string, out: string[]): [{ x: number; z: number }, { x: number
   return n.flatMap((a, i) => n.slice(i + 1).map((b) => [a, b] as [typeof a, typeof a]));
 }
 
+let bright: THREE.MeshPhongMaterial | null = null;
+/** The running top of the rails: polished by the wheels. */
+const shine = () => bright ??= new THREE.MeshPhongMaterial({ color: 0x8f9296, specular: 0xffffff, shininess: 70, emissive: 0x17181a });
+const tops = new THREE.BoxGeometry(0.032, 0.012, 1);
+
 export function trackGroup(paths: GameState["paths"], y: Height): THREE.Group {
   const net = railNet(paths), group = new THREE.Group();
-  const bits = { ballast: [] as THREE.Matrix4[], sleeper: [] as THREE.Matrix4[], rail: [] as THREE.Matrix4[] };
+  const bits = new Map<string, { geometry: THREE.BufferGeometry; at: THREE.Matrix4[] }>();
   const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
-  const put = (list: THREE.Matrix4[], x: number, h: number, z: number, yaw: number, w: number, t: number, d: number) =>
-    list.push(new THREE.Matrix4().compose(new THREE.Vector3(x, h, z), q.setFromAxisAngle(up, yaw), new THREE.Vector3(w, t, d)));
+  const put = (key: string, draw: () => Primitive[], x: number, h: number, z: number, yaw: number, long = 1, side = 0) => {
+    let list = bits.get(key);
+    if (!list) bits.set(key, list = { geometry: key === "top" ? tops : kitGeometry(key, draw), at: [] });
+    const sx = Math.cos(yaw), sz = -Math.sin(yaw);
+    list.at.push(new THREE.Matrix4().compose(new THREE.Vector3(x + sx * side, h, z + sz * side), q.setFromAxisAngle(up, yaw), new THREE.Vector3(1, 1, long)));
+  };
   for (const [k, out] of net) {
+    const at = tileOf(k), { x: cx, y: cy } = xyOf(k);
     for (const [a, b] of pairs(k, out)) {
-      const at = tileOf(k);
       for (let i = 0; i < STEPS; i++) {
-        const p = bend(a, at, b, i / STEPS), r = bend(a, at, b, (i + 1) / STEPS);
-        const x = (p.x + r.x) / 2, z = (p.z + r.z) / 2, len = Math.hypot(r.x - p.x, r.z - p.z) + 0.02, yaw = Math.atan2(r.x - p.x, r.z - p.z), h = y(x, z);
-        put(bits.ballast, x, h + 0.015, z, yaw, 0.92, 0.04, len);
-        const sx = Math.cos(yaw), sz = -Math.sin(yaw);
-        for (const side of [-0.264, 0.264]) put(bits.rail, x + sx * side, h + 0.085, z + sz * side, yaw, 0.05, 0.06, len);
+        const p = bend(a, at, b, i / STEPS), r = bend(a, at, b, (i + 1) / STEPS), v = (cx * 7 + cy * 13 + i) % 3;
+        const x = (p.x + r.x) / 2, z = (p.z + r.z) / 2, len = Math.hypot(r.x - p.x, r.z - p.z) + 0.02, yaw = Math.atan2(r.x - p.x, r.z - p.z), h = y(x, z) + 0.115;
+        put(`ballast${v}`, () => ballast(v), x, h, z, yaw, len);
+        put("web", railWeb, x, h, z, yaw, len);
+        for (const side of [-RAIL, RAIL]) put("top", () => [], x, h - 0.006, z, yaw, len, side);
       }
       for (let i = 0; i < SLEEPERS; i++) {
-        const p = bend(a, at, b, (i + 0.5) / SLEEPERS);
-        put(bits.sleeper, p.x, y(p.x, p.z) + 0.05, p.z, p.yaw, 0.78, 0.035, 0.15);
+        const p = bend(a, at, b, (i + 0.5) / SLEEPERS), n = Math.abs(cx * 31 + cy * 17 + i * 5), v = n % 5;
+        // each a little askew
+        put(`sleeper${v}`, () => sleeper(v), p.x, y(p.x, p.z) + 0.115 + (n % 3) * 0.002, p.z, p.yaw + ((n % 7) - 3) * 0.018);
       }
+    }
+    // a dead end: the stop stands on the far side of the last tile
+    if (out.length === 1) {
+      const from = tileOf(out[0]), yaw = Math.atan2(at.x - from.x, at.z - from.z);
+      put("stop", bufferStop, at.x, y(at.x, at.z) + 0.115, at.z, yaw);
     }
     // a road on both sides: a level crossing
-    const { x, y: ty } = xyOf(k), road = (dx: number, dy: number) => {
-      const t = paths[`${x + dx},${ty + dy}`];
-      return !!t && !net.has(`${x + dx},${ty + dy}`);
+    const road = (dx: number, dy: number) => {
+      const t = paths[`${cx + dx},${cy + dy}`];
+      return !!t && !net.has(`${cx + dx},${cy + dy}`);
     };
-    for (const [dx, dy] of [[1, 0], [0, 1]]) {
-      if (!road(dx, dy) || !road(-dx, -dy)) continue;
-      const at = tileOf(k), h = y(at.x, at.z), deck = new THREE.Group();
-      deck.position.set(at.x, h, at.z);
-      deck.rotation.y = dx ? Math.PI / 2 : 0;
-      for (const off of [-0.41, -0.14, 0, 0.14, 0.41]) box(deck, METAL.wood, 0.12, 0.06, 1, off, 0.085, 0);
-      for (const side of [-1, 1]) {
-        box(deck, METAL.dark, 0.08, 0.9, 0.08, side * 0.62, 0.45, side * 0.42);
-        for (const tilt of [0.6, -0.6]) box(deck, 0xb9b2a0, 0.06, 0.09, 0.46, side * 0.62, 0.92, side * 0.42).rotation.x = tilt;
-        box(deck, 0x8c2f22, 0.11, 0.11, 0.11, side * 0.62, 0.66, side * 0.42);
-      }
-      group.add(deck);
-    }
+    for (const [dx, dy] of [[1, 0], [0, 1]]) if (road(dx, dy) && road(-dx, -dy)) put("crossing", crossing, at.x, y(at.x, at.z) + 0.115, at.z, dx ? 0 : Math.PI / 2);
   }
-  const cube = new THREE.BoxGeometry(1, 1, 1);
-  for (const [name, color] of [["ballast", 0x5b554e], ["sleeper", 0x3b2e24], ["rail", 0x85807a]] as const) {
-    const mesh = new THREE.InstancedMesh(cube, metal(color), Math.max(1, bits[name].length));
-    mesh.count = bits[name].length;
-    bits[name].forEach((m, i) => mesh.setMatrixAt(i, m));
+  for (const { geometry, at } of bits.values()) {
+    const mesh = new THREE.InstancedMesh(geometry, geometry === tops ? shine() : trainMaterial(), at.length);
+    at.forEach((m, i) => mesh.setMatrixAt(i, m));
     mesh.receiveShadow = true;
+    mesh.castShadow = geometry !== tops;
     mesh.frustumCulled = false;
     group.add(mesh);
   }
