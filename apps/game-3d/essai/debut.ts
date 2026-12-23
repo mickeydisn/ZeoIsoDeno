@@ -48,7 +48,7 @@ try {
     return {
       time: Math.round(s.time), line: t?.line ?? "", have: t?.have, need: t?.need, key: t?.key ?? t?.guide?.keys?.[0], item: t?.item, place: t?.place, marks: t?.marks ?? [], step: t?.guide?.id ?? "", text: t?.guide?.text ?? "",
       at, me, made, built: s.placed.filter((q: any) => q.built && q.build !== "capsule").length, sites: s.placed.filter((q: any) => !q.built).length, placed: s.placed.length, people: s.citizens.length, done: s.done.length,
-      card: text(".jeu-tuto"), seen: [...text(".jeu-outing:not([hidden])"), ...text(".jeu-moment:not([hidden])"), ...text(".jeu-card:not([hidden])"), ...text(".jeu-tips:not([hidden]), .jeu-message:not([hidden])")],
+      card: text(".jeu-tuto"), boxes: text(".jeu-tuto, .jeu-outing:not([hidden]), .hp-card:not([hidden]):not(.quiet), .jeu-alerts:not([hidden]), .jeu-rank, .jeu-msg.show, .or-mini:not([hidden]), .zo-mini:not([hidden]), .jeu-advice:not([hidden])"), seen: [...text(".jeu-outing:not([hidden])"), ...text(".jeu-moment:not([hidden])"), ...text(".jeu-card:not([hidden])"), ...text(".jeu-tips:not([hidden]), .jeu-message:not([hidden])")],
     };
   });
   const screen = (at: { x: number; y: number }, up: number) => p.evaluate((at: any, up: number) => {
@@ -101,15 +101,22 @@ try {
 
   const speedTo = () => click(`.ds-speed[data-speed="${speed}"]`);
   await speedTo();
-  let last = "", tries = 0, spot = 0;
+  let last = "", tries = 0, spot = 0, minute = -1;
+  const log = async (line: string) => { console.log(line); await Deno.writeTextFile(`${out}/${prefix}.txt`, line + "\n", { append: true }); };
   while (Date.now() - started < Number(seconds) * 1000) {
     const l = await look();
+    // one picture a minute of the game, with every box then on the screen
+    if (Math.floor(l.time / 60) !== minute) {
+      minute = Math.floor(l.time / 60);
+      await shot(`${prefix}-min-${String(minute).padStart(2, "0")}`);
+      await log(`MINUTE ${minute} t=${l.time}s bati=${l.built} gens=${l.people} :: ${l.boxes.length} boites : ${l.boxes.map((x: string) => x.slice(0, 80)).join(" | ")}`);
+    }
     const key = `${l.line}|${l.built}|${l.people}|${l.seen.join("|").replace(/\d+/g, "#")}`;
     if (key !== last) {
       last = key, tries = 0;
-      console.log(`t=${l.time}s bati=${l.built} gens=${l.people} ramasse=${l.made} :: ${l.card.join(" / ").slice(0, 190)}${l.seen.length ? ` ;; VU: ${l.seen.join(" / ").slice(0, 160)}` : ""}`);
+      await log(`t=${l.time}s bati=${l.built} gens=${l.people} ramasse=${l.made} :: ${l.card.join(" / ").slice(0, 190)}${l.seen.length ? ` ;; VU: ${l.seen.join(" / ").slice(0, 160)}` : ""}`);
       await shot();
-    } else if (++tries === 6) console.log(`t=${l.time}s BLOQUE sur "${l.line}" (${l.text}, item ${l.item}, place ${l.place}, ${JSON.stringify(l.at)})`), await shot();
+    } else if (++tries === 6) await log(`t=${l.time}s BLOQUE sur "${l.line}" (${l.text}, item ${l.item}, place ${l.place}, ${JSON.stringify(l.at)})`), await shot();
 
     const marks: string[] = l.marks;
     const build = marks.map((m) => /^\[data-build=(\w+)\]/.exec(m)?.[1]).find(Boolean);
@@ -167,7 +174,7 @@ try {
     } else await wait(1500);
   }
   const end = await look();
-  console.log(`FIN t=${end.time}s bati=${end.built} gens=${end.people} ramasse=${end.made} fait=${end.done}`);
+  await log(`FIN t=${end.time}s bati=${end.built} gens=${end.people} ramasse=${end.made} fait=${end.done}`);
   const frozen = await p.evaluate(() => (globalThis as any).__freezes.filter((f: number[]) => f[1] > 200));
   console.log("gels_ms(debut,duree)", JSON.stringify(frozen));
   await p.goto("about:blank");

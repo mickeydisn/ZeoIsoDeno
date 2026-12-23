@@ -901,7 +901,10 @@ export class GameView {
         case "objectiveDone": {
           const o = this.rules.objectives.find((x) => x.id === e.id);
           // what was done, not how to do it
-          if (o) hud.celebrate(o.text.split(" : ")[0], "Fait !");
+          if (!o) break;
+          // the first steps have a short title; the others are cut before how to do them
+          const short = say(this.rules, `tuto_${o.id.replace(/^m_/, "")}`);
+          hud.celebrate(short.startsWith("tuto_") ? o.text.split(" : ")[0] : short, "Fait !");
           break;
         }
         case "byproductNear":
