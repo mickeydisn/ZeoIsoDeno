@@ -14,6 +14,8 @@
     {"row":2,"label":"fill_laminoir_2","footprint":[3,3],"anchor":[192,216]},
     {"row":3,"label":"fill_laminoir_3","footprint":[3,3],"anchor":[192,216]},
     {"row":4,"label":"fill_laminoir_4","footprint":[3,3],"anchor":[192,216]},
-    {"row":5,"label":"lit_laminoir","footprint":[3,3],"anchor":[192,216]}
+    {"row":5,"label":"lit_laminoir","footprint":[3,3],"anchor":[192,216]},
+    {"row":6,"label":"lvl_laminoir_2","footprint":[3,3],"anchor":[192,216]},
+    {"row":7,"label":"lvl_laminoir_3","footprint":[3,3],"anchor":[192,216]}
   ]
 }

@@ -19,6 +19,8 @@
     {"row":7,"label":"part_usine_carburant_1","footprint":[3,3],"anchor":[192,280]},
     {"row":8,"label":"part_usine_carburant_2","footprint":[3,3],"anchor":[192,280]},
     {"row":9,"label":"part_usine_carburant_3","footprint":[3,3],"anchor":[192,280]},
-    {"row":10,"label":"lit_usine_carburant","footprint":[3,3],"anchor":[192,280]}
+    {"row":10,"label":"lit_usine_carburant","footprint":[3,3],"anchor":[192,280]},
+    {"row":11,"label":"lvl_usine_carburant_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":12,"label":"lvl_usine_carburant_3","footprint":[3,3],"anchor":[192,280]}
   ]
 }

@@ -10,6 +10,8 @@
   "lazy": true,
   "images": [
     {"row":0,"label":"bld_immeuble_coin","footprint":[3,3],"anchor":[288,440]},
-    {"row":1,"label":"lit_immeuble_coin","footprint":[3,3],"anchor":[288,440]}
+    {"row":1,"label":"lit_immeuble_coin","footprint":[3,3],"anchor":[288,440]},
+    {"row":2,"label":"lvl_immeuble_coin_2","footprint":[3,3],"anchor":[288,440]},
+    {"row":3,"label":"lvl_immeuble_coin_3","footprint":[3,3],"anchor":[288,440]}
   ]
 }

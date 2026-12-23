@@ -14,6 +14,8 @@
     {"row":2,"label":"fill_four_pain_2","footprint":[3,3],"anchor":[192,248],"whole":true},
     {"row":3,"label":"fill_four_pain_3","footprint":[3,3],"anchor":[192,248],"whole":true},
     {"row":4,"label":"fill_four_pain_4","footprint":[3,3],"anchor":[192,248],"whole":true},
-    {"row":5,"label":"lit_four_pain","footprint":[3,3],"anchor":[192,248]}
+    {"row":5,"label":"lit_four_pain","footprint":[3,3],"anchor":[192,248]},
+    {"row":6,"label":"lvl_four_pain_2","footprint":[3,3],"anchor":[192,248]},
+    {"row":7,"label":"lvl_four_pain_3","footprint":[3,3],"anchor":[192,248]}
   ]
 }

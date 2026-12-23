@@ -5,10 +5,10 @@
   "src": "voxel-single/Single_poteau.png",
   "imgType": "default",
   "imgWidth": 192,
-  "imgHeight": 224,
+  "imgHeight": 256,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_poteau","footprint":[1,1],"anchor":[96,184]}
+    {"row":0,"label":"bld_poteau","footprint":[1,1],"anchor":[96,216]}
   ]
 }

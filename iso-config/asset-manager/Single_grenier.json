@@ -4,15 +4,17 @@
   "mgroup": "4xBldAge2",
   "src": "voxel-single/Single_grenier.png",
   "imgType": "default",
-  "imgWidth": 384,
-  "imgHeight": 288,
+  "imgWidth": 576,
+  "imgHeight": 384,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_grenier","footprint":[3,3],"anchor":[192,184]},
-    {"row":1,"label":"fill_grenier_1","footprint":[3,3],"anchor":[192,184]},
-    {"row":2,"label":"fill_grenier_2","footprint":[3,3],"anchor":[192,184]},
-    {"row":3,"label":"fill_grenier_3","footprint":[3,3],"anchor":[192,184]},
-    {"row":4,"label":"fill_grenier_4","footprint":[3,3],"anchor":[192,184]}
+    {"row":0,"label":"bld_grenier","footprint":[3,3],"anchor":[288,280]},
+    {"row":1,"label":"fill_grenier_1","footprint":[3,3],"anchor":[288,280]},
+    {"row":2,"label":"fill_grenier_2","footprint":[3,3],"anchor":[288,280]},
+    {"row":3,"label":"fill_grenier_3","footprint":[3,3],"anchor":[288,280]},
+    {"row":4,"label":"fill_grenier_4","footprint":[3,3],"anchor":[288,280]},
+    {"row":5,"label":"lvl_grenier_2","footprint":[3,3],"anchor":[288,280]},
+    {"row":6,"label":"lvl_grenier_3","footprint":[3,3],"anchor":[288,280]}
   ]
 }

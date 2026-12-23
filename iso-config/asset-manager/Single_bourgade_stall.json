@@ -5,10 +5,12 @@
   "src": "voxel-single/Single_bourgade_stall.png",
   "imgType": "default",
   "imgWidth": 192,
-  "imgHeight": 224,
+  "imgHeight": 288,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_bourgade_stall","footprint":[2,1],"anchor":[96,168]}
+    {"row":0,"label":"bld_bourgade_stall","footprint":[2,1],"anchor":[96,232]},
+    {"row":1,"label":"lvl_bourgade_stall_2","footprint":[2,1],"anchor":[96,232]},
+    {"row":2,"label":"lvl_bourgade_stall_3","footprint":[2,1],"anchor":[96,232]}
   ]
 }

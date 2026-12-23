@@ -5,19 +5,21 @@
   "src": "voxel-single/Single_cordier.png",
   "imgType": "default",
   "imgWidth": 384,
-  "imgHeight": 320,
+  "imgHeight": 384,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_cordier","footprint":[3,3],"anchor":[192,216],"anim":{"base":"base_cordier","part":"part_cordier","frames":4,"speed":2.4}},
-    {"row":1,"label":"fill_cordier_1","footprint":[3,3],"anchor":[192,216]},
-    {"row":2,"label":"fill_cordier_2","footprint":[3,3],"anchor":[192,216]},
-    {"row":3,"label":"fill_cordier_3","footprint":[3,3],"anchor":[192,216]},
-    {"row":4,"label":"fill_cordier_4","footprint":[3,3],"anchor":[192,216]},
-    {"row":5,"label":"base_cordier","footprint":[3,3],"anchor":[192,216]},
-    {"row":6,"label":"part_cordier_0","footprint":[3,3],"anchor":[192,216]},
-    {"row":7,"label":"part_cordier_1","footprint":[3,3],"anchor":[192,216]},
-    {"row":8,"label":"part_cordier_2","footprint":[3,3],"anchor":[192,216]},
-    {"row":9,"label":"part_cordier_3","footprint":[3,3],"anchor":[192,216]}
+    {"row":0,"label":"bld_cordier","footprint":[3,3],"anchor":[192,280],"anim":{"base":"base_cordier","part":"part_cordier","frames":4,"speed":2.4}},
+    {"row":1,"label":"fill_cordier_1","footprint":[3,3],"anchor":[192,280]},
+    {"row":2,"label":"fill_cordier_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":3,"label":"fill_cordier_3","footprint":[3,3],"anchor":[192,280]},
+    {"row":4,"label":"fill_cordier_4","footprint":[3,3],"anchor":[192,280]},
+    {"row":5,"label":"base_cordier","footprint":[3,3],"anchor":[192,280]},
+    {"row":6,"label":"part_cordier_0","footprint":[3,3],"anchor":[192,280]},
+    {"row":7,"label":"part_cordier_1","footprint":[3,3],"anchor":[192,280]},
+    {"row":8,"label":"part_cordier_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":9,"label":"part_cordier_3","footprint":[3,3],"anchor":[192,280]},
+    {"row":10,"label":"lvl_cordier_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":11,"label":"lvl_cordier_3","footprint":[3,3],"anchor":[192,280]}
   ]
 }

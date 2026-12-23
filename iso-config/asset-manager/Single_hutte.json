@@ -9,6 +9,8 @@
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_hutte","footprint":[2,2],"anchor":[192,152]}
+    {"row":0,"label":"bld_hutte","footprint":[2,2],"anchor":[192,152]},
+    {"row":1,"label":"lvl_hutte_2","footprint":[2,2],"anchor":[192,152]},
+    {"row":2,"label":"lvl_hutte_3","footprint":[2,2],"anchor":[192,152]}
   ]
 }

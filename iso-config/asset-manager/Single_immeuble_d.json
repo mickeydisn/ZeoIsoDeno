@@ -10,6 +10,8 @@
   "lazy": true,
   "images": [
     {"row":0,"label":"bld_immeuble_d","footprint":[3,3],"anchor":[288,376]},
-    {"row":1,"label":"lit_immeuble_d","footprint":[3,3],"anchor":[288,376]}
+    {"row":1,"label":"lit_immeuble_d","footprint":[3,3],"anchor":[288,376]},
+    {"row":2,"label":"lvl_immeuble_d_2","footprint":[3,3],"anchor":[288,376]},
+    {"row":3,"label":"lvl_immeuble_d_3","footprint":[3,3],"anchor":[288,376]}
   ]
 }

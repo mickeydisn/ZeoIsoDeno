@@ -14,6 +14,8 @@
     {"row":2,"label":"fill_alchimiste_2","footprint":[3,3],"anchor":[192,280]},
     {"row":3,"label":"fill_alchimiste_3","footprint":[3,3],"anchor":[192,280]},
     {"row":4,"label":"fill_alchimiste_4","footprint":[3,3],"anchor":[192,280]},
-    {"row":5,"label":"lit_alchimiste","footprint":[3,3],"anchor":[192,280]}
+    {"row":5,"label":"lit_alchimiste","footprint":[3,3],"anchor":[192,280]},
+    {"row":6,"label":"lvl_alchimiste_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":7,"label":"lvl_alchimiste_3","footprint":[3,3],"anchor":[192,280]}
   ]
 }

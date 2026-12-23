@@ -19,6 +19,8 @@
     {"row":7,"label":"part_puits_petrole_1","footprint":[3,3],"anchor":[192,216]},
     {"row":8,"label":"part_puits_petrole_2","footprint":[3,3],"anchor":[192,216]},
     {"row":9,"label":"part_puits_petrole_3","footprint":[3,3],"anchor":[192,216]},
-    {"row":10,"label":"lit_puits_petrole","footprint":[3,3],"anchor":[192,216]}
+    {"row":10,"label":"lit_puits_petrole","footprint":[3,3],"anchor":[192,216]},
+    {"row":11,"label":"lvl_puits_petrole_2","footprint":[3,3],"anchor":[192,216]},
+    {"row":12,"label":"lvl_puits_petrole_3","footprint":[3,3],"anchor":[192,216]}
   ]
 }

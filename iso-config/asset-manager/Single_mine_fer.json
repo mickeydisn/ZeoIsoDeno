@@ -19,6 +19,8 @@
     {"row":7,"label":"part_mine_fer_1","footprint":[3,3],"anchor":[192,184]},
     {"row":8,"label":"part_mine_fer_2","footprint":[3,3],"anchor":[192,184]},
     {"row":9,"label":"part_mine_fer_3","footprint":[3,3],"anchor":[192,184]},
-    {"row":10,"label":"lit_mine_fer","footprint":[3,3],"anchor":[192,184]}
+    {"row":10,"label":"lit_mine_fer","footprint":[3,3],"anchor":[192,184]},
+    {"row":11,"label":"lvl_mine_fer_2","footprint":[3,3],"anchor":[192,184]},
+    {"row":12,"label":"lvl_mine_fer_3","footprint":[3,3],"anchor":[192,184]}
   ]
 }

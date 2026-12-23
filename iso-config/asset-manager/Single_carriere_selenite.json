@@ -13,6 +13,8 @@
     {"row":1,"label":"fill_carriere_selenite_1","footprint":[2,2],"anchor":[192,152]},
     {"row":2,"label":"fill_carriere_selenite_2","footprint":[2,2],"anchor":[192,152]},
     {"row":3,"label":"fill_carriere_selenite_3","footprint":[2,2],"anchor":[192,152]},
-    {"row":4,"label":"fill_carriere_selenite_4","footprint":[2,2],"anchor":[192,152]}
+    {"row":4,"label":"fill_carriere_selenite_4","footprint":[2,2],"anchor":[192,152]},
+    {"row":5,"label":"lvl_carriere_selenite_2","footprint":[2,2],"anchor":[192,152]},
+    {"row":6,"label":"lvl_carriere_selenite_3","footprint":[2,2],"anchor":[192,152]}
   ]
 }

@@ -13,6 +13,8 @@
     {"row":1,"label":"fill_cueilleur_lin_1","footprint":[2,2],"anchor":[192,184]},
     {"row":2,"label":"fill_cueilleur_lin_2","footprint":[2,2],"anchor":[192,184]},
     {"row":3,"label":"fill_cueilleur_lin_3","footprint":[2,2],"anchor":[192,184]},
-    {"row":4,"label":"fill_cueilleur_lin_4","footprint":[2,2],"anchor":[192,184]}
+    {"row":4,"label":"fill_cueilleur_lin_4","footprint":[2,2],"anchor":[192,184]},
+    {"row":5,"label":"lvl_cueilleur_lin_2","footprint":[2,2],"anchor":[192,184]},
+    {"row":6,"label":"lvl_cueilleur_lin_3","footprint":[2,2],"anchor":[192,184]}
   ]
 }
