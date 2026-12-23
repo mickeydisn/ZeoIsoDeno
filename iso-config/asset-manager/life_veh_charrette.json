@@ -4,11 +4,11 @@
   "mgroup": "life",
   "src": "life/life_veh_charrette.png",
   "imgType": "anim",
-  "imgWidth": 152,
-  "imgHeight": 144,
+  "imgWidth": 216,
+  "imgHeight": 184,
   "anchor": [
-    76,
-    137
+    108,
+    166
   ],
   "footprint": [
     1,
@@ -18,7 +18,7 @@
     {
       "row": 0,
       "label": "veh_charrette",
-      "frames": 1
+      "frames": 6
     }
   ]
 }

@@ -14,6 +14,8 @@ export interface Anim {
   label: string;
   frames: number;
   draw: (frame: number) => Poly[];
+  /** The image is a load: only what it changes over this drawing is kept, to be laid on top of it. */
+  under?: () => Poly[];
 }
 
 /** A cell size; `cy`: where the tile's centre is from its top (h - 40 as in the game's cell). */
@@ -47,14 +49,32 @@ export function outline(cell: Raster): Raster {
   return out;
 }
 
+/** Fewer distinct colours along the edges: the sheets pack far better, the eye sees no change. */
+function calm(cell: Raster): Raster {
+  for (let i = 0; i < cell.data.length; i += 4) {
+    for (let c = 0; c < 3; c++) cell.data[i + c] = Math.min(255, Math.round(cell.data[i + c] / 6) * 6);
+    cell.data[i + 3] = Math.min(255, Math.round(cell.data[i + 3] / 51) * 51);
+  }
+  return cell;
+}
+
 export function renderCell(faces: Poly[], heading: number, size: Cell): Raster {
   const turned = faces.map((f) => ({ ...f, pts: f.pts.map((p) => yaw(p, heading)) }));
-  return outline(renderMesh(meshOf(turned), { light: PLAIN_LIGHT, supersample: 3 }, {
+  return calm(outline(renderMesh(meshOf(turned), { light: PLAIN_LIGHT, supersample: 3 }, {
     w: size.w,
     h: size.h,
     dx: size.w / 2 - 96,
     dy: centreOf(size) - 184,
-  }));
+  })));
+}
+
+/** What `over` changes in `base`. */
+export function onlyNew(base: Raster, over: Raster): Raster {
+  const out = new Raster(over.width, over.height);
+  for (let i = 0; i < over.data.length; i += 4) {
+    if ([0, 1, 2, 3].some((c) => base.data[i + c] !== over.data[i + c])) out.data.set(over.data.subarray(i, i + 4), i);
+  }
+  return out;
 }
 
 /** The sheet of the gestures (`turn`: degrees added to every row). */
@@ -64,7 +84,11 @@ export function lifeSheet(anims: Anim[], size: Cell, turn: (label: string) => nu
   anims.forEach((a, i) => {
     for (let f = 0; f < a.frames; f++) {
       const faces = a.draw(f);
-      for (let r = 0; r < 8; r++) sheet.put(renderCell(faces, headingOf(r) + turn(a.label), size), f * size.w, (i * 8 + r) * size.h);
+      const under = a.under?.();
+      for (let r = 0; r < 8; r++) {
+        const heading = headingOf(r) + turn(a.label), drawn = renderCell(faces, heading, size);
+        sheet.put(under ? onlyNew(renderCell(under, heading, size), drawn) : drawn, f * size.w, (i * 8 + r) * size.h);
+      }
     }
   });
   return sheet;

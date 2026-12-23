@@ -5,10 +5,10 @@
   "src": "life/life_veh_locomotive.png",
   "imgType": "anim",
   "imgWidth": 216,
-  "imgHeight": 216,
+  "imgHeight": 248,
   "anchor": [
     108,
-    189
+    228
   ],
   "footprint": [
     1,
@@ -18,12 +18,12 @@
     {
       "row": 0,
       "label": "veh_locomotive",
-      "frames": 1
+      "frames": 4
     },
     {
       "row": 8,
       "label": "veh_locomotive_half",
-      "frames": 1
+      "frames": 4
     }
   ]
 }

@@ -5,10 +5,10 @@
   "src": "life/life_veh_wagon_log.png",
   "imgType": "anim",
   "imgWidth": 200,
-  "imgHeight": 160,
+  "imgHeight": 184,
   "anchor": [
     100,
-    147
+    173
   ],
   "footprint": [
     1,
