@@ -14,10 +14,12 @@
 .dk-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 5px 0; border-bottom: 1px solid var(--line); }
 .dk-row > .grow { flex: 1; min-width: 14em; }
 .dk-tight { gap: 6px; }
+.dk-panel .dk-next button { flex: 1; min-height: 44px; font-weight: 700; background: #5fa03f; color: #0f1a0a; }
 .dk-tight > .grow { min-width: 6em; }
 .dk-card { pointer-events: auto; position: absolute; right: 12px; bottom: 130px; max-width: 340px; background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 3px; padding: 8px 12px; font-size: calc(18px * var(--zt, 1)); color: var(--ink); }
 .dk-card[hidden] { display: none; }
 .dk-muted { opacity: .7; }
+.dk-more summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
 /* the dock: one vertical bar, in the style of the hotbar */
 .dk-dock { padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; bottom: 90px; }
 .dk-dock:empty { display: none; }

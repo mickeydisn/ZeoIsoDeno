@@ -42,17 +42,35 @@ export const trainsWindow: WindowDef = {
       if (!host.act({ type: "rail", op: "station", x, y, name: form.name || undefined })) form.name = "";
     });
 
-    const out: HTMLElement[] = [row(button("Tracer des rails", () => host.tool("rail")), h("span", { class: "dk-muted" }, "Glisse la souris sur le sol."))];
+    const rails = h("button", { type: "button", title: "Glisse la souris sur le sol.", onclick: () => host.tool("rail") }, "Tracer des rails");
+    const out: HTMLElement[] = [row(rails)];
     if (state.age < TRAIN_AGE) return [...out, row("La locomotive arrive à l'âge 7.")];
-    out.push(row(input, button("Poser une gare", station), price(TRAIN_COSTS.station)));
+    const stationRow = row(input, button("Poser une gare", station), price(TRAIN_COSTS.station));
+    out.push(stationRow);
     if (stations.length) {
       const wagons = select(form.wagons, [0, 1, 2, 3, 4].map((n) => [n, `${n} wagon${n > 1 ? "s" : ""}`]), (v) => (form.wagons = v, again()));
       out.push(row(h("span", { class: "grow" }, "Nouveau train"), wagons));
       // the whole price on a line of its own
       const all = TRAIN_COSTS.loco.map((c) => ({ id: c.id, n: c.n + form.wagons * (TRAIN_COSTS.wagon.find((w) => w.id === c.id)?.n ?? 0) }));
       const more = TRAIN_COSTS.wagon.filter((w) => !TRAIN_COSTS.loco.some((c) => c.id === w.id)).map((c) => ({ id: c.id, n: c.n * form.wagons })).filter((c) => c.n);
-      out.push(row(h("span", { class: "dk-muted" }, "Prix :"), price([...all, ...more])));
+      out.push(row(price([...all, ...more])));
     }
+    // the one next step, large, at the top
+    const next = (label: string, on: () => void) => out.unshift(h("div", { class: "dk-row dk-next" }, button(label, on)));
+    const idle = trains.find((t) => t.stops.length < 2);
+    if (!hasRail(host)) next("Tracer des rails", () => host.tool("rail"));
+    else if (stations.length < 2) {
+      // its own row, with the name and the price, goes to the top
+      stationRow.classList.add("dk-next");
+      out.splice(out.indexOf(stationRow), 1);
+      out.unshift(stationRow);
+    }
+    else if (!trains.length) next("Poser un train", () => host.act({ type: "rail", op: "train", station: stations[0].id, wagons: form.wagons }));
+    else if (idle) next("Faire la navette", () => host.act({ type: "rail", op: "schedule", id: idle.id, stops: [{ station: stations[0].id, until: "full" }, { station: stations[1].id, until: "empty" }] }));
+    else next("Voir mon train", () => {
+      const [x, y] = trains[0].tiles[Math.round(trains[0].at)].split(",").map(Number);
+      host.look(x, y);
+    });
     for (const st of stations) {
       out.push(row(h("b", { class: "grow" }, st.name),
         button("+ train", () => host.act({ type: "rail", op: "train", station: st.id, wagons: form.wagons })),
