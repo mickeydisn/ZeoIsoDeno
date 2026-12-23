@@ -3,6 +3,7 @@
  * ways) into img/asset-opti/life/ and their Asset Manager groups.
  * `deno run -A --no-lock apps/game-3d/tools/isoLife/bake.ts [family...]`
  */
+import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 import { encodePng } from "@iso-engine/raster/png.ts";
 import { BEAST_CELL, beastAnims, BEASTS } from "@iso-engine/asset/isoLife/animals.ts";
 import { GROUND_CELL, GROUND_GROUP, groundImages } from "@iso-engine/asset/isoLife/ground.ts";
@@ -13,6 +14,7 @@ import { beltImages, pathImages, railImages } from "@iso-engine/asset/isoLife/tr
 import { ARM_CELL, armAnims, WORKS } from "@iso-engine/asset/isoLife/works.ts";
 import { EFFECTS, effectCells, FX_CELL } from "@iso-engine/asset/isoLife/effects.ts";
 import { SEASONS_OF, SPECIES, type Species, tree, treeLabel } from "@iso-engine/asset/isoLife/trees.ts";
+import { iconCell, ICONS } from "@iso-engine/asset/isoLife/icons.ts";
 import type { Job } from "./job.ts";
 import { type Row, writeRows } from "./rows.ts";
 import { fitCell, vehicleJobs } from "./vehicles.ts";
@@ -61,6 +63,22 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   nature: rows(NATURE_GROUP, STILL, () => stills(NATURE)),
   trees,
   effects: rows("life_fx", FX_CELL, () => Object.keys(EFFECTS).map((name) => ({ label: `fx_${name}`, animated: true, cells: effectCells(name) }))),
+  icons: async () => {
+    let bytes = 0;
+    for (const [group, prefix, size] of [["life_icons", "icon_", 64], ["life_goods", "good_", 20]] as const) {
+      const list = Object.keys(ICONS).map((id) => ({ label: prefix + id, cells: [iconCell(id, size)] }));
+      bytes += await writeRows(group, list, { w: size, h: size }, PNG_DIR, CONF_DIR, [size / 2, size / 2 + 32]);
+    }
+    return bytes;
+  },
+  // the same icons as data, in the shape of libs/web/itemIconsData.ts, for the pages
+  iconData: async () => {
+    const lines: string[] = [];
+    for (const id of Object.keys(ICONS)) lines.push(`  ${id}: "data:image/png;base64,${encodeBase64(await encodePng(iconCell(id, 64)))}",`);
+    const text = `/** The items' pictures of the iso game, baked by apps/game-3d/tools/isoLife/bake.ts: do not edit by hand. */\nexport const ISO_ITEM_PICTURES: Record<string, string> = {\n${lines.join("\n")}\n};\n`;
+    await Deno.writeTextFile(new URL("libs/web/itemIconsIsoData.ts", root), text);
+    return text.length;
+  },
   ground: rows(GROUND_GROUP, GROUND_CELL, groundImages),
   paths: rows("life_paths", GROUND_CELL, pathImages),
   rails: rows("life_rails", GROUND_CELL, railImages),
