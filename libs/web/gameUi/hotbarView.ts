@@ -46,6 +46,11 @@ export class HotbarView {
     this.aimed = tool;
   }
 
+  /** The pictures of the buildings changed: drawn again at the next render. */
+  refresh(): void {
+    this.key = "";
+  }
+
   private drawBelt(s: GameState): void {
     const owned = TOOL_FAMILIES.map((f) => bestTool(s, this.rules, f)).filter((t) => t !== undefined);
     this.belt.hidden = !owned.length;
