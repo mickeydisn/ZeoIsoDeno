@@ -3,6 +3,7 @@
  * bring what the far outposts dug, then work with its hands. Everything is read from the state, so a
  * game can be taken up again from a save.
  */
+import { SHOP_AGE, SHOP_BUILDS } from "./street.ts";
 import { launchMissing } from "../../../../libs/engine/game/ending.ts";
 import { placeOf } from "../../../../libs/engine/game/parts.ts";
 import { placesOf } from "../../../../libs/engine/game/conf.ts";
@@ -103,6 +104,7 @@ export class Brain {
     const relays = p.role("relay").length + p.s.placed.filter((q) => !q.built && p.def(q.build).role === "relay").length;
     if (shops && !relays && this.open("relay")) want("relay");
     const goal = PEOPLE[age - 1];
+    if (age >= SHOP_AGE) for (const id of SHOP_BUILDS) if (!n(id) && this.open(id)) want(id);
     for (const h of rankHomes(p.s, p.rules)) if (n(h.id) < h.most && this.open(h.id)) want(h.id, h.id === "grainpicker" ? p.all("field")[0] : undefined);
     if (this.people() + 2 > this.beds() && this.beds() < goal && this.idle() < 4) want(this.best("houses", ["tower", "brickhouse", "timberhouse", "cabane_b", "hut"]));
     if (p.space() < 60 || p.capacity() < ROOM[age - 1] * Math.min(1, 0.12 + this.people() / goal)) want(this.best("capacity", ["sortinghouse", "coldroom", "warehouse", "granary", "woodpile"]));

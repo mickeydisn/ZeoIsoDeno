@@ -245,7 +245,7 @@ Deno.test("quêtes : les objectifs du fichier, faits, en cours, à venir ; l'âg
 });
 
 // ---------- le tracé des chemins ----------
-import { blockAt, edgeTile, elbow, planErase, planRoute, straightLine, touches, type RouteInput } from "../../../libs/web/gameUi/routing.ts";
+import { blockAt, edgeTile, elbow, follow, planErase, planRoute, straightLine, touches, type RouteInput } from "../../../libs/web/gameUi/routing.ts";
 
 const P = (x: number, y: number) => ({ x, y });
 const keys = (l: { x: number; y: number }[]) => l.map((p) => `${p.x},${p.y}`).join(" ");
@@ -334,4 +334,31 @@ Deno.test("chemins : effacer suit la même forme et ne touche que les chemins", 
   const road = new Set(["1,0", "2,0", "5,0"]);
   const gone = planErase({ start: P(0, 0), end: P(5, 0), buildings: [], hasPath: (p) => road.has(`${p.x},${p.y}`) });
   assertEquals(keys(gone), "1,0 2,0 5,0");
+});
+
+Deno.test("trails by hand: the tiles under the mouse, a step back shortens, a loop closes, blocked tiles are gone round", () => {
+  const draw = (...pts: { x: number; y: number }[]) => pts.reduce<{ x: number; y: number }[]>(follow, []);
+  // a U shape stays a U: the game used to answer with one bend from the first tile to the last
+  const u = draw(P(0, 0), P(0, 4), P(4, 4), P(4, 0));
+  assertEquals(keys(route({ start: P(0, 0), end: P(4, 0), trail: u }).all), "0,0 0,1 0,2 0,3 0,4 1,4 2,4 3,4 4,4 4,3 4,2 4,1 4,0");
+  // a quick mouse skips tiles: they are filled, never in diagonal
+  const fast = draw(P(0, 0), P(5, 3));
+  for (let i = 1; i < fast.length; i++) assertEquals(Math.abs(fast[i].x - fast[i - 1].x) + Math.abs(fast[i].y - fast[i - 1].y), 1);
+  assertEquals(keys(draw(P(0, 0), P(6, 0), P(3, 0))), "0,0 1,0 2,0 3,0");
+  const loop = draw(P(0, 0), P(4, 0), P(4, 4), P(0, 4), P(0, 0));
+  const ring = route({ start: P(0, 0), end: P(0, 0), trail: loop });
+  assertEquals([ring.tiles.length, ring.ok], [16, true]);
+  // a tree under the line: round it, the rest exactly as drawn
+  const tree = route({ start: P(0, 0), end: P(6, 0), trail: draw(P(0, 0), P(6, 0)), reasonOf: (p) => p.x === 3 && p.y === 0 ? "plant_in_way" : null });
+  assert(tree.ok && tree.all.some((t) => t.x === 3 && Math.abs(t.y) === 1) && tree.all.some((t) => t.x === 5 && t.y === 0));
+  // from inside a hut to inside a pile: only the ground between them
+  const hut = { id: 1, cells: [P(0, 0), P(1, 0)] }, pile = { id: 2, cells: [P(6, 0)] };
+  const link = route({ start: P(0, 0), end: P(6, 0), trail: draw(P(0, 0), P(6, 0)), buildings: [hut, pile] });
+  assertEquals([keys(link.all), link.linked.sort(), link.ok], ["2,0 3,0 4,0 5,0", [1, 2], true]);
+  // over the river, by hand too
+  const wet = (p: { x: number; y: number }) => p.x === 2 || p.x === 3;
+  assertEquals(route({ start: P(0, 0), end: P(5, 0), trail: draw(P(0, 0), P(5, 0)), isWater: wet }).wood, 4);
+  assertEquals(route({ start: P(0, 0), end: P(5, 0), trail: draw(P(0, 0), P(5, 0)), isWater: wet, bridge: { cost: undefined, max: 16, wood: 0 } }).bad[0].reason, "need_bridge");
+  // erasing by hand takes only what the mouse went over
+  assertEquals(keys(planErase({ start: P(0, 0), end: P(2, 2), trail: draw(P(0, 0), P(0, 2), P(2, 2)), buildings: [], hasPath: () => true })), "0,0 0,1 0,2 1,2 2,2");
 });

@@ -1,0 +1,53 @@
+/**
+ * Voxel Building API.
+ *
+ *   GET /asset-voxel-building/api/state  -> { rules: { file: rules json }, sources: { family or piece: path }, edits: { id: edit } }
+ *   PUT    /asset-voxel-building/api/edits/:id  -> through the config store (domain asset-voxel-building)
+ *   DELETE /asset-voxel-building/api/edits/:id  -> back to the recipe
+ *   POST   /asset-voxel-building/api/export/:id -> { png (base64), config }: the 2D sheet of one building
+ *   plus image and export-config (libs/server/asset/isoExportRoutes.ts)
+ *
+ * The buildings themselves are code (the kits): the page reads them directly.
+ */
+import type { Router } from "https://deno.land/x/oak/mod.ts";
+import { configStore } from "../../libs/server/config/index.ts";
+import { addStoreRoutes } from "../../libs/server/config/http.ts";
+import { readBuildingEdits } from "../../libs/server/voxel/buildingEdits.ts";
+import { fail } from "../../libs/server/files.ts";
+import { addIsoExportRoutes } from "../../libs/server/asset/isoExportRoutes.ts";
+import { writeSingle } from "./exportFiles.ts";
+import { recipeSources } from "./sources.ts";
+
+export const VOXEL_BUILDING_API = "/asset-voxel-building/api";
+
+/** The buildings already exported, by id: their sheet in the Asset Manager. */
+async function readExported(): Promise<Record<string, string>> {
+  const { entries } = await configStore.readAll("asset-manager");
+  const mine = entries.filter((e) => e.name.startsWith("Single_"));
+  return Object.fromEntries(mine.map((e) => [e.name.slice(7), (e.value as { src: string }).src]));
+}
+
+export async function readState() {
+  const { entries } = await configStore.readAll("game-rules");
+  return { rules: Object.fromEntries(entries.map((e) => [e.name, e.value])), sources: await recipeSources(), exported: await readExported(), edits: await readBuildingEdits() };
+}
+
+/** Adds the API routes. Register before mountWebApp's static route. */
+export function addConfigRoutes(router: Router): void {
+  router.get(`${VOXEL_BUILDING_API}/state`, async (ctx) => {
+    ctx.response.headers.set("Cache-Control", "no-cache");
+    ctx.response.body = await readState();
+  });
+  addIsoExportRoutes(router, VOXEL_BUILDING_API);
+  router.post(`${VOXEL_BUILDING_API}/export/:id`, async (ctx) => {
+    try {
+      const { png, config } = await ctx.request.body.json();
+      const id = (ctx as typeof ctx & { params: { id: string } }).params.id;
+      await writeSingle(id, Uint8Array.from(atob(png), (c) => c.charCodeAt(0)), config);
+      ctx.response.body = { exported: id };
+    } catch (e) {
+      fail(ctx, 400, (e as Error).message);
+    }
+  });
+  addStoreRoutes(router, { domain: "asset-voxel-building", path: `${VOXEL_BUILDING_API}/edits` });
+}

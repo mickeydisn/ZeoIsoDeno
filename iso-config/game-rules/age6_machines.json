@@ -321,7 +321,9 @@
       "age": 6,
       "seconds": 4,
       "cost": [{ "id": "cutstone", "n": 6 }],
-      "appeal": 1
+      "appeal": 1,
+      "shop": "news",
+      "places": 2
     },
     {
       "id": "postercolumn",
@@ -332,7 +334,9 @@
       "age": 6,
       "seconds": 4,
       "cost": [{ "id": "cutstone", "n": 6 }],
-      "appeal": 1
+      "appeal": 1,
+      "shop": "theatre",
+      "places": 2
     },
     {
       "id": "carriage",
@@ -354,7 +358,9 @@
       "age": 6,
       "seconds": 4,
       "cost": [{ "id": "cutstone", "n": 6 }],
-      "appeal": 1
+      "appeal": 1,
+      "shop": "cafe",
+      "places": 2
     },
     {
       "id": "greatforge",

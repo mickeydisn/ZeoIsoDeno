@@ -23,6 +23,7 @@ import {
   VOXEL_BUILDING_KITS_DIR,
   VOXEL_ENV_MODELS_DIR,
   VOXEL_ENV_SHEETS_DIR,
+  VOXEL_SINGLE_DIR,
 } from "../config/paths.ts";
 
 import { type ConfigDomainInfo, upstreamIn } from "../config/pipeline.ts";
@@ -32,6 +33,7 @@ export const CONFIG_DOMAIN_IDS = [
   "asset-voxel-model",
   "asset-voxel-env",
   "asset-voxel-building-kit",
+  "asset-voxel-building",
   "asset-sheet-editor",
   "asset-composer",
   "asset-manager",
@@ -53,6 +55,8 @@ export const CONFIG_DOMAINS: Record<DomainId, ConfigDomainInfo> = {
   "asset-voxel-env": { dir: VOXEL_ENV_SHEETS_DIR, label: "Voxel Env sheets", dependsOn: ["asset-voxel-model"] },
   // 3D building kits: each is drawn in 2D: its PNGs are in img/asset-gen/voxel-kit.
   "asset-voxel-building-kit": { dir: VOXEL_BUILDING_KITS_DIR, label: "Voxel Building Kits", dependsOn: ["asset-voxel-model"] },
+  // Colours, materials and numbers laid over the recipes of the single buildings: read by the 3D game and their 2D export.
+  "asset-voxel-building": { dir: VOXEL_SINGLE_DIR, label: "Voxel Building", dependsOn: [] },
   "asset-sheet-editor": { dir: SHEET_EDITOR_CONF_DIR, label: "Sheet Editor", dependsOn: [] },
   "asset-composer": { dir: COMPOSER_CONF_DIR, label: "Row Composer", dependsOn: ["asset-sheet-editor"] },
   "asset-manager": { dir: ASSET_CONF_DIR, label: "Asset Manager", dependsOn: ["asset-composer"] },

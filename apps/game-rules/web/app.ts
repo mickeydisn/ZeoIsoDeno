@@ -6,6 +6,7 @@
  * un champ que la page ne connaît pas n'est jamais effacé. À chaque frappe, `checkRules` et
  * `balanceIssues` (le même code que le jeu) recontrôlent tout.
  */
+import { ruleAddress, voxelLinks } from "./ui/voxelLinks.ts";
 import { byId, h } from "../../../libs/web/dom.ts";
 import { balanceIssues, chain } from "../../../libs/engine/game/chain.ts";
 import { checkPhases, entryKey, mergePhases, needsOf, phaseClosure, type PhaseFiles, phaseOrder } from "../../../libs/engine/game/phases.ts";
@@ -61,7 +62,10 @@ export class RulesApp {
       const names = phaseOrder(this.files()).order;
       if (!names.length) return this.status("Aucun fichier de règles trouvé.", "error");
       this.renderFiles();
-      await this.load(names[0]);
+      const at = ruleAddress(location.hash);
+      await this.load(at && names.includes(at.file) ? at.file : names[0]);
+      this.openAddress();
+      addEventListener("hashchange", () => void this.openAddress());
     } catch (e) {
       this.status(`Impossible de lire les règles : ${(e as Error).message}`, "error");
     }
@@ -79,6 +83,18 @@ export class RulesApp {
     if (this.section === "all" || ((this.section === "settings" || this.section === "texts") && !this.doc[this.section])) this.section = "items";
     this.refreshAll();
     this.status(`« ${name} » est ouvert.`);
+  }
+
+  /** "#<file>/<build id>" (a link from Voxel Building): that building's row. */
+  private async openAddress(): Promise<void> {
+    const at = ruleAddress(location.hash);
+    if (!at || !this.server.rules[at.file]) return;
+    if (at.file !== this.name) {
+      if (this.dirty) return this.status("Enregistre d'abord tes changements.", "error");
+      await this.load(at.file);
+    }
+    const index = this.rows_("builds").findIndex((r) => r.id === at.id);
+    if (index >= 0) this.go("builds", index);
   }
 
   private setDoc(value: Doc): void {
@@ -310,6 +326,7 @@ export class RulesApp {
     title.replaceChildren(info.id === "items" ? iconImg(String(r.id), 24) : "", String(r.name ?? r.id));
     this.form = rowForm(info.id, this.ctx, r);
     if (!this.form) return;
+    if (info.id === "builds") body.append(voxelLinks(r as { id: string; building: string }));
     body.append(this.form.el, this.deleteButton(info.id, i));
     this.form.calc();
   }

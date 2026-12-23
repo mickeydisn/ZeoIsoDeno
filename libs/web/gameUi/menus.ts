@@ -21,6 +21,7 @@ import { gameStore, type KeyedStore } from "./packedStore.ts";
 import { freeStore } from "./freePlay.ts";
 import { newGameScreen } from "./start/newGameScreen.ts";
 import { landPicker } from "./start/landPicker.ts";
+import { landName } from "./start/gamesList.ts";
 import { gamesList } from "./start/gamesList.ts";
 import { readLook, writeLook } from "./start/heroLook.ts";
 import { whereIWas } from "./start/summary.ts";
@@ -192,17 +193,35 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
 
   // ---------- title ----------
 
+  /** Puts this land under the game, when it is not the one already there. */
+  function onLand(code: string, free = false): void {
+    if (jeu.lands && jeu.lands.shown() !== code) jeu.lands.open(code, free);
+  }
+
+  /** Is there a free game to go on with? It has its own land. */
+  const freeSaved = (): boolean => {
+    const id = jeu.lands ? worldId().replace(jeu.lands.shown(), jeu.lands.freeCurrent()) : worldId();
+    return !!freeStore(store).getItem(saveKey(id));
+  };
+
   function showTitle(): void {
+    // back from a free game, the title shows the game in progress and its land
+    if (jeu.lands && jeu.lands.shown() !== jeu.lands.current()) {
+      jeu.setFree(false);
+      onLand(jeu.lands.current());
+    }
     const s = savedGame();
     const minutes = s ? Math.max(1, Math.round(s.time / 60)) : 0;
     titleMeta.textContent = s ? `Partie en cours : ${minutes} min de jeu, âge ${s.age}, ${s.citizens.length} habitant${s.citizens.length > 1 ? "s" : ""}.` : "Aucune partie gardée dans ce navigateur.";
     const where = s && jeu.rules ? whereIWas(s, jeu.rules, readLook(store, worldId()).name) : [];
     if (where.length) titleMeta.replaceChildren(...where.map((line) => h("span", { class: "ng-where" }, line, h("br", {}))));
+    // the land behind the menu is the one of the game in progress: said, so a new one is not taken for it
+    if (jeu.lands) titleMeta.append(h("span", { class: "ng-where" }, h("br", {}), `Carte : ${landName(jeu.lands.current())}. Une nouvelle partie a sa propre carte.`));
     if (!s && store.getItem(saveKey(worldId()))) showProblem("save", "", document.body, store);
     titleMenu.replaceChildren(
-      btn("Continuer", () => (jeu.setFree(false), play()), "big primary"),
+      btn("Continuer", () => (jeu.setFree(false), jeu.lands && onLand(jeu.lands.current()), play()), "big primary"),
       titleMeta,
-      ...(freeStore(store).getItem(saveKey(worldId())) ? [btn("Continuer « Tout débloqué »", () => (jeu.setFree(true), play()), "big")] : []),
+      ...(freeSaved() ? [btn("Continuer « Tout débloqué »", () => (jeu.setFree(true), jeu.lands && onLand(jeu.lands.freeCurrent(), true), play()), "big")] : []),
       btn("Nouvelle partie", () => askKind(!!s), "big"),
       ...(jeu.lands && jeu.lands.list().length ? [btn("Mes parties", () => openModal("games"), "big")] : []),
       btn("Sauvegardes", () => openModal("saves"), "big"),
@@ -223,10 +242,21 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   }
 
   /** A new free game: no story, and only the free save is erased. */
-  function beginFree(): void {
-    jeu.setFree(true);
-    jeu.forget();
-    freeStore(store).removeItem(saveKey(worldId()));
+  async function beginFree(): Promise<void> {
+    if (jeu.lands) {
+      // a new free game has a new land too; the free game before it goes
+      titleMenu.replaceChildren(h("p", { class: "zm-ask" }, "Je dessine la carte…"));
+      const { code } = await jeu.lands.draw({ type: "?" });
+      const old = worldId().replace(jeu.lands.shown(), jeu.lands.freeCurrent());
+      jeu.setFree(true);
+      jeu.forget();
+      freeStore(store).removeItem(saveKey(old));
+      jeu.lands.open(code, true);
+    } else {
+      jeu.setFree(true);
+      jeu.forget();
+      freeStore(store).removeItem(saveKey(worldId()));
+    }
     play();
   }
 

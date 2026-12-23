@@ -70,6 +70,7 @@ export function cleanWorld(r: Obj, bad: (why: string) => void): WorldState {
           ...(e.larder !== undefined ? { larder: stacks(e.larder) } : {}),
           ...(isNum(e.next) ? { next: e.next } : {}),
           ...(isNum(e.made) ? { made: e.made } : {}),
+          ...(isNum(e.sentAt) ? { sentAt: e.sentAt } : {}),
         }
         : null);
   }

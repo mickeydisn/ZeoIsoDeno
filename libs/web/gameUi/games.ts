@@ -3,6 +3,7 @@
  * saves has the seed of the map read as its code: nothing of them is moved or rewritten. Pure, on a `Store`.
  *
  *   zeoiso-carte-<map>    the land of the game in progress ("Continuer"); absent: the first map
+ *   zeoiso-carte-libre-<map>  the land of the free game ("Tout débloqué"); absent: the current one
  *   zeoiso-cartes-<map>   the lands played (the save of each is under its world id, `<map>-<code>`)
  */
 import { parse } from "@iso-engine/game/save.ts";
@@ -18,6 +19,7 @@ export interface SavedGame {
 export function games(store: Store, map: string, first: string) {
   const current = `zeoiso-carte-${map}`, index = `zeoiso-cartes-${map}`;
   const id = (code: string) => `${map}-${code}`;
+  const free = `zeoiso-carte-libre-${map}`;
   const codes = (): string[] => {
     let listed: unknown = [];
     try {
@@ -28,6 +30,15 @@ export function games(store: Store, map: string, first: string) {
   };
   return {
     current: (): string => store.getItem(current) ?? first,
+    freeCurrent: (): string => store.getItem(free) ?? store.getItem(current) ?? first,
+    /** A free game has its own land: the game in progress keeps its own. */
+    chooseFree(code: string): void {
+      try {
+        store.setItem(free, code);
+      } catch (e) {
+        console.warn("Game: the land could not be noted", e);
+      }
+    },
     /** Is there a game on this land already? A new one must not write over it. */
     taken: (code: string): boolean => store.getItem(saveKey(id(code))) !== null,
     /** This land is the one played from now on. */

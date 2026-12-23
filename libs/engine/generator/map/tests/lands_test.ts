@@ -51,7 +51,7 @@ Deno.test("a river passes near the start of nearly every drawn land", () => {
 });
 
 Deno.test("a code already given keeps its map: only the longer new codes get the natural generator", () => {
-  assertEquals(drawCode("V", chance(2)).length, 8);
+  assertEquals(drawCode("V", chance(2)).length, 9);
   assertEquals(landConf(conf, "V-4K7M2").world.shape, { river: 22, valley: 55 });
   assert(landConf(conf, "V-4K7M2X").world.shape?.natural);
   const print = (code: string) => {
