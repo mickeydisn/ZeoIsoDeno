@@ -81,18 +81,10 @@ try {
   await wait(1500);
   if (await p.ask("[...document.querySelectorAll('button')].some((b) => b.textContent === 'Continuer' && !b.disabled)")) await p.click("Continuer"), await p.playing();
   else {
-    // a player also takes another map when the first has no stone or no wood in sight
-    for (let i = 0; i < 8; i++) {
-      await p.newGame();
-      await wait(1200);
-      const [stones, trees] = await p.ask("(() => { const l = __iso.land(), p = __iso.scene.walk.pos; let n = 0, t = 0; for (let x = -20; x <= 20; x++) for (let y = -20; y <= 20; y++) { const q = l.plantAt(Math.floor(p.x) + x, Math.floor(p.y) + y); if (q && /^vox_(stone_small|rockSmall)/.test(q.label)) n++; if (q && q.tree && !/pine|bush|fern|reed|cactus/.test(q.label)) t++; } return [n, t]; })()");
-      log("map", await p.ask("Object.keys(localStorage).filter((k) => /partie/.test(k)).join()"), "within 20 tiles: loose stones", stones, "trees that give wood", trees);
-      if (stones >= 10 && trees >= 15 || i === 7) break;
-      await p.page.keyboard.press("Escape");
-      await wait(500);
-      await p.click("Sauver et revenir au titre");
-      await wait(1200);
-    }
+    // the first map is played, whatever it is: a player must be able to start anywhere
+    await p.newGame();
+    await wait(1200);
+    log("map", await p.ask("Object.keys(localStorage).filter((k) => /partie/.test(k)).join()"), "within 20 tiles:", await p.ask(`(() => { const l = __iso.land(), p = __iso.scene.walk.pos, n = {}; for (let x = -20; x <= 20; x++) for (let y = -20; y <= 20; y++) { const q = l.plantAt(Math.floor(p.x) + x, Math.floor(p.y) + y); if (q && Math.hypot(x, y) <= 20) { const k = q.sheet + (/bush|fern|reed|cactus/.test(q.label) ? " bush" : ""); n[k] = (n[k] ?? 0) + 1; } } return JSON.stringify(n); })()`));
     await p.shot("start");
   }
   await wait(1500);
