@@ -66,6 +66,12 @@ try {
       log("on the other bank:", await p.walkTo(b.x + 0.5, b.y + 0.5, 0.6), await p.pos());
       await p.shot("other-bank");
     }],
+    ["two more huts and their people", async () => await built("hut", 3)() && await p.ask("__jeu.session.state.citizens.length") > 4, async () => {
+      while ((await c.all("hut")).length < 3) await c.make("hut");
+      for (let i = 0; i < 60 && await p.ask("__jeu.session.state.citizens.length") < 5; i++) await p.pass(5), await wait(100);
+      await wait(1500);
+      await p.shot("hamlet");
+    }],
     ["carpenter", built("carpenter"), () => c.make("carpenter")],
     ["stone cutter", built("stonecutter"), () => c.make("stonecutter")],
     ["a hut of level 2", async () => await top("hut") > 1, async () => {
@@ -108,6 +114,8 @@ try {
       log("time is over, the next run goes on at:", name);
       break;
     }
+    // a visitor's gift or trade, as a player takes it
+    if (await p.click("[data-yes]", 0.3).then(() => true, () => false)) await wait(300), log("a visitor's card is taken");
     log("...", name);
     try {
       await go();

@@ -85,6 +85,8 @@ export class Player {
     };
     try {
       for (let again = 0; again < 4; again++) {
+        const here = await this.pos();
+        if (Math.hypot(here.x - x, here.y - y) <= near) return true;
         const way: At[] | null = await this.ask(`(${WAY})(${x}, ${y}, ${near})`);
         if (!way) return false;
         let i = 0, since = Date.now();

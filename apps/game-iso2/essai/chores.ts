@@ -23,7 +23,10 @@ export class Chores {
     const [q] = await this.all(build);
     if (!q) throw new Error(`no ${build}`);
     const m = this.middle(q);
-    if (!await this.p.walkTo(m.x, m.y, 3)) throw new Error(`no way to ${build}`);
+    if (!await this.p.walkTo(m.x, m.y, 3)) {
+      const from = await this.p.pos(), round = await this.p.ask(`(() => { const l = __iso.land(), X = ${Math.floor(from.x)}, Y = ${Math.floor(from.y)}, out = []; for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) out.push((l.land.wetTile(X + x, Y + y) ? "~" : l.plantAt(X + x, Y + y)?.label ?? ".") + Math.round(l.groundAt(X + x, Y + y))); return out.join(" "); })()`);
+      throw new Error(`no way to ${build} at ${JSON.stringify(m)} from ${JSON.stringify(from)}: ${round}`);
+    }
     return q;
   }
 
@@ -101,7 +104,7 @@ export class Chores {
       if (!turn) await this.p.shot(`window-${build}`);
       const made = () => this.p.ask(`(__jeu.session.state.placed.find((q) => q.id === ${q.id}).store.find((x) => x.id === "${item}")?.n ?? 0)`);
       let still = 0;
-      for (let i = 0, last = -1; i < 12 && still < 4; i++) {
+      for (let i = 0, last = -1; i < 16 && still < 6; i++) {
         await this.p.pass(6);
         await wait(120);
         const now = await made();
