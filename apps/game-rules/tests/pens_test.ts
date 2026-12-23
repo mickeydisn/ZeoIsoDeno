@@ -6,6 +6,8 @@ import { Refusal } from "@iso-engine/game/common.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
+import { newGame, reduce } from "@iso-engine/game/state.ts";
+
 const { rules } = checkRules(JSON.parse(await readGameText()));
 
 const at = (id: number, build: string, x: number, heads?: number) => ({ id, build, x, y: 0, r: 0, cells: [{ x, y: 0 }], built: true, store: [], input: [], progress: 1, ...(heads === undefined ? {} : { heads }) });
@@ -61,4 +63,13 @@ Deno.test("wolves: never early, a warning, then one beast unless the pen is guar
   c.s = { ...before, placed: [...before.placed, at(2, "pen_fence", 2)] };
   night();
   assertEquals(c.s.placed[0].heads, 6);
+});
+
+Deno.test("pens: the player's action goes through the reducer", () => {
+  const s = newGame(rules, { seed: 7, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
+  s.placed.push(at(90, "pen_goat", 1, 0) as any);
+  s.inventory.slots[0] = { id: "fiber", n: 20 };
+  const { state, events } = reduce(s, { type: "stock", id: 90, how: "buy" }, rules);
+  assert(events.some((e) => e.type === "beastsIn"));
+  assertEquals(state.placed.at(-1)!.heads, 2);
 });

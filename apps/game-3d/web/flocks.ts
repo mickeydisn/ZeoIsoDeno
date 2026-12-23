@@ -17,7 +17,7 @@ const BASE = "/game-3d/animals";
 /** Tiles: beasts are made within REACH of the view, forgotten past LOST, and none is drawn past SEEN of the eye. */
 const REACH = 30, LOST = 55, SEEN = 60;
 /** A kind with no drawing yet is shown as a sheep of this size. */
-const STAND_IN: Record<string, number> = { deer: 1.15, boar: 0.9, rabbit: 0.45, cow: 1.45, hen: 0.4, horse: 1.45, wolf: 0.85 };
+const STAND_IN: Record<string, number> = { deer: 1.15, boar: 0.9, rabbit: 0.75, cow: 1.45, hen: 0.65, horse: 1.45, wolf: 0.85 };
 
 /** What the page knows of the game: its seed, the beasts taken, and the pens (their kind and their beasts). */
 export interface BeastGame {

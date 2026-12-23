@@ -50,22 +50,33 @@ try {
   const k = await run<number>(`return w.world.tileShift`);
   const open = async (dx: number, dy: number) => {
     const c = await screen(`w.player.pos.clone().set(${at.x + dx + k}, w.world.groundAt(${at.x + dx + k}, ${at.y + dy + k}).y + 0.3, ${at.y + dy + k})`);
-    await p.mouse.click(c.x, c.y);
+    await p.mouse.move(c.x, c.y);
+    await wait(500);
+    await p.mouse.down();
+    await p.mouse.up();
     await wait(700);
   };
   const press = async (how: string) => {
-    const btn = await p.$(`[data-change="${how}"]`);
-    if (btn) await btn.click();
-    await wait(600);
-    return !!btn;
+    const at = await p.evaluate((h: string) => {
+      const e = document.querySelector(`[data-change="${h}"]`);
+      if (!e) return null;
+      e.scrollIntoView({ block: "center" });
+      const r = e.getBoundingClientRect();
+      return r.width ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
+    }, how);
+    if (at) await p.mouse.click(at.x, at.y);
+    await wait(900);
+    return !!at;
   };
   await open(0, 0);
   check("the pen's window has its button", await press("buy"));
   await press("buy");
   await wait(2500);
   check("two pairs bought", await run<number>(`return j.session.state.placed.find((q) => q.id === 901).heads`) === 4);
-  await shot("2-enclos");
+  await shot("2-enclos-fiche");
   await p.keyboard.press("Escape");
+  await wait(2500);
+  await shot("2-enclos");
 
   // 3. the stable makes the relay stronger
   await open(1, -3);
