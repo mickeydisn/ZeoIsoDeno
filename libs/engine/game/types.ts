@@ -505,6 +505,8 @@ export interface Placed extends LifePlaced {
   cycle?: number;
   /** A monument in stages: how many stages are paid (absent: an old save or a building without stages, all paid). */
   stage?: number;
+  /** A house that just grew wears its scaffold until this game time. */
+  scaffoldUntil?: number;
   /** Post: how many plants were around when it was placed (null: the page did not say). */
   supply: number | null;
   /**
@@ -689,6 +691,8 @@ export interface GameState extends WorldState, LifeState {
   seen: string[];
   /** The village is fed until this game time (see the effect `fed`). */
   fedUntil?: number;
+  /** The player stopped the houses from growing by themselves (growth.ts). */
+  noGrowth?: boolean;
   /** The last meal had to take food that a workshop or the rocket was waiting for. */
   famine?: true;
   /** After the rocket (planets.ts): the planet played (absent: home) and the other worlds, frozen. */
@@ -784,6 +788,7 @@ export type Action =
   /** Turns down all the plans offered: the order stays fulfilled, nothing is given. */
   | { type: "refusePlans" }
   // machines (`cells`: the new footprint, when the building needs another one)
+  | { type: "growth"; on: boolean }
   | { type: "upgrade"; id: number; build: string; cells?: Point[] }
   | { type: "reconvert"; id: number; into: string; cells?: Point[] };
 

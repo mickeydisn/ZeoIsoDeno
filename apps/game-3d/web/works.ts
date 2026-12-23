@@ -24,6 +24,7 @@ import { flowsNow } from "../../../libs/web/gameUi/flowsNow.ts";
 import { colorOf } from "../../../libs/web/gameUi/icons.ts";
 import { CAPSULE_SMOKE } from "@iso-engine/generator/voxelBuilding/kits/camp_capsule.ts";
 import { type Box, type Disc, pushOut, type Solids } from "@iso-game/3d/solids.ts";
+import { Scaffolds } from "./scaffolds.ts";
 import { PathSheet } from "./pathSheet.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
 import { SIGN_SIZE, signMaterial } from "./stuckSign.ts";
@@ -140,6 +141,8 @@ export class Works {
   private clock = 0;
   private ticks = 0;
   private world: ChunkWorld;
+
+  private scaffolds?: Scaffolds;
 
   constructor(private scene: Scene3D) {
     this.world = scene.world;
@@ -325,6 +328,7 @@ export class Works {
   sync(s: GameState, rules: Rules): void {
     const before = this.shown.size;
     this.syncBuildings(s, rules);
+    (this.scaffolds ??= new Scaffolds(this.group as never)).sync(s, (x, z) => this.world.groundAt(x, z)?.y ?? 0);
     (this.sheet ??= new PathSheet(this.group as never, this.world, this.scene.effects.shadows, this.scene.realMaterial)).sync(s);
     // the flags read the flows of the whole village: once a second is enough, at once when a building comes or goes
     const now = performance.now();

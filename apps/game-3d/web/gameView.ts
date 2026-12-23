@@ -26,7 +26,7 @@ import { isOre } from "@iso-game/3d/flora.ts";
 import type { Mode, Scene3D } from "@iso-game/3d/scene.ts";
 import { Sailor } from "./sailor.ts";
 import { streetTiles } from "./streetSheet.ts";
-import { facing, rowPlaces } from "./townLaying.ts";
+import { facing, rowPlaces, snap } from "./townLaying.ts";
 import { sortBag } from "../../../libs/web/gameUi/bagLogic.ts";
 import { Hotbar, PATH } from "../../../libs/web/gameUi/hotbar.ts";
 import { actionOf, FIXED_KEYS, keyName, liveKeys } from "../../../libs/web/gameUi/settings.ts";
@@ -501,7 +501,13 @@ export class GameView {
   private placing(): Extract<Action, { type: "place" }> | null {
     const t = this.tool, at = this.aim.point;
     if (t?.kind !== "build" || !at) return null;
-    const cells = cellsAt(t.model, at);
+    let cells = cellsAt(t.model, at);
+    // a block of the town slides against the street beside it
+    const paths = this.session?.state.paths;
+    if (t.model.startsWith("immeuble") && paths) {
+      const [dx, dy] = snap(cells, (x, y) => !!paths[tileKey(x, y)]);
+      cells = cells.map((c) => ({ x: c.x + dx, y: c.y + dy }));
+    }
     return { type: "place", build: t.id, x: cells[0].x, y: cells[0].y, r: this.turnFor(t.model, cells), cells };
   }
 
