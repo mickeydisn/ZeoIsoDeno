@@ -8,6 +8,7 @@ import type { GameState, Point, Rules } from "../../../../../../libs/engine/game
 import { lowBridges, quayReach } from "../../../../../../libs/engine/game/waterway.ts";
 import { shuttle, shuttleLeg } from "../../../../../../libs/engine/game/wires.ts";
 import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
+import { underDeck } from "./decks.ts";
 import { heading8, levelAt } from "./geo.ts";
 import type { Gliders, Pose } from "./motion.ts";
 import { wagonFor } from "./trains.ts";
@@ -57,7 +58,7 @@ export class Movers {
       add(id, (ahead) => {
         const at = sailing(time(ahead) + offset, sail), points = at.back ? [...way].reverse() : way;
         const p = onLine(points, at.back ? 1 - at.t : at.t), cargo = typeof item === "string" ? item : item(at.back);
-        return { x: p.x, y: p.y, z: ground(p.x, p.y), label: `veh_${look}`, dir: heading8(p.dx, p.dy), ...(cargo ? { over: [{ label: `good_${cargo}`, dx: 0, dy: -18, dir: "NE" }] } : {}) };
+        return { x: p.x, y: p.y, z: ground(p.x, p.y), label: `veh_${look}`, dir: heading8(p.dx, p.dy), behind: underDeck(s.decks, p.x, p.y), ...(cargo ? { over: [{ label: `good_${cargo}`, dx: 0, dy: -18, dir: "NE" }] } : {}) };
       });
 
     const place = (id: number): Point | undefined => id === 0 ? s.home ?? s.world.arrival : s.towns?.find((t) => t.id === id);

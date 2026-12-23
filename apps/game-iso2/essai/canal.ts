@@ -93,7 +93,7 @@ try {
   if (st?.length === 2) {
     console.log("train:", await send({ type: "rail", op: "train", station: st[0], wagons: 1 }));
     const id = await state("s.rail.trains[0]?.id");
-    if (id !== undefined) console.log("schedule:", await send({ type: "rail", op: "schedule", id, stops: st.map((station: number) => ({ station, until: "time", seconds: 1 })) }));
+    if (id !== undefined) console.log("schedule:", await send({ type: "rail", op: "schedule", id, stops: st.map((station: number) => ({ station, until: "time", seconds: 2 })) }));
   }
   await p.page.mouse.move(800, 860);
   await wait(1500);

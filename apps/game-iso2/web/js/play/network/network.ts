@@ -10,6 +10,7 @@ import type { SceneItems, SceneMark, SceneThing } from "../../../../../../iso-ga
 import type { GameState, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { polesOf, wiresOf } from "../../../../../../libs/engine/game/wires.ts";
 import { armThings, BeltGoods, beltThings } from "./belts.ts";
+import { liftDecks } from "./decks.ts";
 import { key, xy } from "./geo.ts";
 import { Gliders } from "./motion.ts";
 import { Movers } from "./movers.ts";
@@ -83,7 +84,7 @@ export class NetworkScene {
     if (laid !== this.laid) {
       this.laid = laid;
       this.ramps = rampsOf(s.paths, this.land, s.ramps);
-      groups["net:paths"] = [...pathThings(s, this.land, this.ramps), ...beltThings(s, this.land), ...this.sides ? earthSides(works, this.land) : []];
+      groups["net:paths"] = [...liftDecks(pathThings(s, this.land, this.ramps), s.decks), ...beltThings(s, this.land), ...this.sides ? earthSides(works, this.land) : []];
     }
     // stations, signals (red while a train holds them), poles and wires
     const held = s.rail?.trains.map((t) => `${Math.floor(t.at)}:${t.clear}`).join() ?? "";
