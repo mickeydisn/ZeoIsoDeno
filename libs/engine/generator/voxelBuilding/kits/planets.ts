@@ -49,10 +49,10 @@ const lensOven: Piece = (rng, _hr, fill) => [
   }),
 ];
 
-/** A flag planted on a new world: its mast on a cairn, the cloth, a round sign. */
+/** A beacon set on a new world: its mast on a cairn, a round painted sign and its lamp (no flag). */
 const flagOn = (cloth: string, sign: string): Primitive[] => [
   cyl("steel", 0.035, 1.75, 0, 0, 0, 7), cyl("brass", 0.06, 0.07, 0, 0, 1.75, 7),
-  box(cloth, 0.66, 0.035, 0.42, 0.36, 0, 1.28), disc(sign, 0.36, 0.025, 1.49, 0.11, 0.02, 12),
+  disc(cloth, 0, 0.04, 1.42, 0.27, 0.05, 14), disc(sign, 0, 0.07, 1.42, 0.11, 0.03, 12), cyl("glassB", 0.08, 0.14, 0, 0, 1.82, 8),
 ];
 
 const moonFlag: Piece = (rng) => [

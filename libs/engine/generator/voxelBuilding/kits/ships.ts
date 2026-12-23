@@ -36,8 +36,8 @@ const voilier: Boat = (rng) => {
   out.push(rod([1.5, 0, 0.62], [2.12, 0, 0.88], 0.035, 0.022, "spar", 6));
   out.push(cord([0.3, 0, 2.48], [2.1, 0, 0.88]), cord([0.3, 0, 2.48], [-0.62, 0, 1.93]), cord([-0.62, 0, 1.93], [-1.48, 0, 0.66]));
   for (const s of [-1, 1]) for (const x of [0.12, -0.02]) out.push(cord([0.3, 0, 2.3], [x, s * 0.57, 0.44]));
-  // a pennant at the head of the main mast
-  out.push(...panel("patch", [0.3, 0, 2.6], [-0.08, 0.04, 2.52], [-0.06, 0.04, 2.47], [0.3, 0, 2.46], 0.012), cyl("spar", 0.012, 0.14, 0.3, 0, 2.48, 4));
+  // a lantern at the head of the main mast
+  out.push(...lantern(0.3, 0, 2.48), cyl("spar", 0.012, 0.14, 0.3, 0, 2.48, 4));
   out.push(...hatch(0.62, 0, 0.33, 0.42, 0.42), ...hatch(-0.2, -0.06, 0.32), ...bench(-0.75, 0.3, 0.32), ...coil(-0.85, -0.3, 0.33), ...stowed(rng, -0.45, 0.14, 0.32, 2), ...cask(0.02, -0.36, 0.32), ...cask(0.16, -0.38, 0.32), ...coil(1.12, 0, 0.42));
   return [...out, ...lantern(-1.5, 0.3, 0.62), ...lantern(1.42, 0, 0.55)];
 };
