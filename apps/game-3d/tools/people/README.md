@@ -17,3 +17,14 @@ the animations and the base meshes; the build (`shape.ts`), the textures (`textu
 | `simplify.ts` | three levels of detail |
 | `clips.ts` | the library's animations on our skeleton |
 | `textures.ts`, `pack.ts` | the written files |
+
+## A man from painted sheets (`sheet/`)
+
+    python -E -P apps/game-3d/tools/people/sheet/build.py <folder of the pictures> [markup.json] [--sheet out.png]
+
+The pictures (front, left, back, right on a plain grey ground) give the shapes: at each height the width is read on the
+front view and the depth on the profiles. The markup (`heroic.json`) holds coarse lanes and joints, in pixels. Writes
+`iso-config/3d-people/heroes/` (the same bytes from the same pictures), prints the silhouette overlap of each view and,
+with `--sheet`, draws the painting beside the mesh. Needs Pillow and numpy.
+
+Stage: grey volumes only, to be approved. Not yet: paint, skeleton weights, the game.
