@@ -14,7 +14,7 @@ import type { GroundPictures } from "./groundPictures.ts";
 import { LAND_SIDE, type LandThing, type SceneLand, tileKey } from "./land.ts";
 import type { SceneList, SceneThingState } from "./sceneList.ts";
 import type { SceneScreen } from "./screen.ts";
-import { Veil } from "./veil.ts";
+import { BEHIND_HILL, HILL_SEEN_THROUGH, Veil } from "./veil.ts";
 import type { Cell, SceneSheets } from "./sheets.ts";
 import { Tints } from "./tints.ts";
 
@@ -149,8 +149,10 @@ export class SpritePass {
     if (x < -100 * q || x > screen.w + 100 * q || y < -20 || y > screen.h + 170 * q) return;
     const cell = this.sheets.named(t.key);
     if (!cell) return;
-    this.picture(screen, cell, x, y, 1, 1, t.x + t.y, this.veil.alpha(Math.round(t.x), Math.round(t.y)), false);
-    this.hillsBefore(screen, Math.round(t.x), Math.round(t.y), t.z);
+    const tx = Math.round(t.x), ty = Math.round(t.y);
+    // a plant behind a hill is not covered tile by tile (that cut its crown in two): it is faded as a whole
+    const behind = q >= HILL_ZOOM && this.hillsOf(tx, ty, t.z) ? BEHIND_HILL : 1;
+    this.picture(screen, cell, x, y, 1, 1, t.x + t.y, Math.min(behind, this.veil.alpha(tx, ty)), false);
   }
 
   private sprite(screen: SceneScreen, t: SceneThingState, player: PlayerSpot | undefined, night: number, now: number, dt: number): void {
@@ -340,7 +342,9 @@ export class SpritePass {
         continue;
       }
       if (!j.image) {
-        if (alpha !== 1) ctx.globalAlpha = alpha = 1;
+        // a hill in front of what must stay in sight is seen through
+        const hill = this.veil.alpha(j.dx, j.dy) < 1 ? HILL_SEEN_THROUGH : 1;
+        if (alpha !== hill) ctx.globalAlpha = alpha = hill;
         this.ground.paintOver(ctx, screen, j.dx, j.dy);
         continue;
       }

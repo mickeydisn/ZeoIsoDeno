@@ -62,7 +62,7 @@
   .i2-cats { grid-template-rows: repeat(2, 1fr); }
   .dk-panel .mp-split { flex-direction: column; }
   .dk-panel .mp-left, .dk-panel .mp-side { width: 100%; }
-  .dk-panel .mp-left { flex-direction: column; }
+  .dk-panel .mp-left { flex-direction: column; position: static; }
   .dk-panel .mp-left .mp-tabs { width: 100%; grid-template-columns: repeat(3, 1fr); }
   .dk-panel .mp-left .mp-tabs button { text-align: center; }
   .dk-panel .mp-left canvas.mp-canvas { width: min(100%, 60cqh) !important; }
