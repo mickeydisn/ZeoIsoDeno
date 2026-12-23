@@ -1,0 +1,65 @@
+/// <reference lib="dom" />
+/** The window "Ville": the rank of the place, what the next one asks, the inhabitants, the city's order. */
+import { askState, knowledgeRate, rankOf } from "@iso-engine/game/city.ts";
+import { lacks, peopleByKind } from "@iso-engine/game/cityNeeds.ts";
+import { orderNow } from "@iso-engine/game/cityOrders.ts";
+import { KIND_BONUS, type Kind, RANKS } from "@iso-engine/game/cityRules.ts";
+import { count } from "@iso-engine/game/inventory.ts";
+import { nameOf } from "@iso-engine/game/rules.ts";
+import { h } from "../../dom.ts";
+import type { WindowDef } from "../dock/windows.ts";
+import { iconUrl } from "../icons.ts";
+
+const KINDS: [Kind, string][] = [["villager", "Villageois"], ["craftsman", "Artisans"], ["townsman", "Citadins"]];
+
+export const cityWindow: WindowDef = {
+  id: "city",
+  label: "Ville",
+  icon: "⌂",
+  visible: ({ state }) => state.citizens.length > 0 || state.placed.length > 0,
+  stamp: ({ state, rules }) => [state.city?.rank, state.city?.order, state.city?.content, peopleByKind(state), RANKS[(state.city?.rank ?? 0) + 1]?.asks.map((a) => askState(state, rules, a).have)],
+  body(host, again) {
+    const { state, rules } = host, rank = state.city?.rank ?? 0, next = RANKS[rank + 1];
+    const row = (...parts: (Node | string)[]) => h("div", { class: "dk-row" }, ...parts);
+    const icon = (id: string) => h("img", { attrs: { src: iconUrl(id), alt: nameOf(rules, id), title: nameOf(rules, id), width: "22", height: "22" } });
+    const button = (label: string, on: () => void, off = false) => h("button", { type: "button", disabled: off, onclick: () => (on(), again()) }, label);
+
+    // the rank, large, with one dot for each step
+    const out: HTMLElement[] = [
+      h("h3", {}, `${rankOf(state).name}  `, h("span", { class: "dk-muted" }, RANKS.slice(1).map((_, i) => (i < rank ? "●" : "○")).join(" "))),
+    ];
+    if (next) {
+      out.push(row(h("b", {}, `Pour devenir ${next.name} :`)));
+      for (const a of next.asks) {
+        const { have, need } = askState(state, rules, a), ok = have >= need;
+        out.push(row(h("span", {}, ok ? "✔" : "☐"), h("span", { class: "grow" }, ` ${a.text}`), h("b", {}, need > 1 ? `${Math.min(have, need)} / ${need}` : "")));
+      }
+      out.push(row(h("span", { class: "dk-muted" }, `Tu gagneras : ${next.gives.toLowerCase()}.`)));
+    } else out.push(row("Ta ville est une capitale !"));
+
+    // the order of the city: one thing, never a must
+    const o = orderNow(state.city?.order);
+    if (o) {
+      const have = count(state.inventory, o.want.id);
+      out.push(row(h("b", {}, `La ville demande, ${o.text} :`)));
+      out.push(row(icon(o.want.id), h("span", { class: "grow" }, ` ${o.want.n} ${nameOf(rules, o.want.id).toLowerCase()} (sac : ${have})`),
+        button("Donner", () => host.act({ type: "city", give: true }), have < o.want.n), button("Non", () => host.act({ type: "city", give: false }))));
+      out.push(row(h("span", { class: "dk-muted" }, "Cadeau : "), icon(o.give.id), h("span", { class: "dk-muted" }, ` ${o.give.n} et du savoir`)));
+    }
+
+    // who lives here, and what they lack
+    const people = peopleByKind(state);
+    out.push(row(h("b", {}, "Les habitants")));
+    for (const [kind, label] of KINDS) {
+      if (!people[kind]) continue;
+      const no = lacks(state, rules, kind);
+      out.push(row(h("b", {}, `${people[kind]} ${label.toLowerCase()} `), h("span", { class: "grow" }, no.length ? `il manque : ${no.join(", ")}` : "contents ✔")));
+    }
+    if (rank >= 3 || people.craftsman || people.townsman) {
+      out.push(row(h("span", { class: "dk-muted" }, `Contents, les artisans et citadins font aller les machines plus vite (+${KIND_BONUS * 100} %).`)));
+    }
+    const know = knowledgeRate(state);
+    if (know) out.push(row(h("span", { class: "dk-muted" }, `Savoir : ${know.toFixed(1).replace(".", ",")} leçon par minute.`)));
+    return out;
+  },
+};

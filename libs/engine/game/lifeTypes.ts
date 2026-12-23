@@ -114,10 +114,25 @@ export interface SkillDef {
   start?: Stack[];
 }
 
+export interface CityState {
+  /** Index in `RANKS`; never goes down. */
+  rank: number;
+  /** The kinds of inhabitants that lack nothing now. */
+  content?: ("villager" | "craftsman" | "townsman")[];
+  /** Free lessons not yet used. */
+  know: number;
+  /** The order asked now (index in `CITY_ORDERS`), the orders answered, the game time of the next one. */
+  order?: number;
+  done: number;
+  next: number;
+}
+
 export interface LifeState {
   difficulty?: DifficultyId;
   skill?: string;
   needs?: Needs;
+  /** The living city (city.ts); absent: still a camp. */
+  city?: CityState;
   /** Saved quarter plans. */
   plans?: QuarterPlan[];
 }
