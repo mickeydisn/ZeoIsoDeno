@@ -29,6 +29,8 @@ export const NEAREST: Partial<Record<Wanted, number>> = { clay: 75, coal: 24, co
 const FLAT = { side: 30, far: 100, rise: 14 };
 /** The first villages and ruins lie about here (tiles): that many of 24 such places must be walked to. */
 const ROOM = { near: 90, far: 118, least: 20 };
+/** The camp: a square of this side (tiles) by the start, dry and flat, with few trees and rocks on it. */
+const CAMP = { side: 10, far: 14, busy: 4 };
 /** A boat needs a water this big (tiles). */
 const BOAT = 600;
 /** The most one climbs from a sample to the next (two tiles away). */
@@ -97,10 +99,12 @@ export function checkLand(conf: MapConf, r: MapRegion): LandCheck {
   }
 
   const flat = hasFlat(r.size, step, lvl, reached, far);
+  const busy = (i: number) => r.item[i] >= 0 && (sorts[r.item[i]] === "wood" || sorts[r.item[i]] === "stone");
   const boat = hasWater(wet, sides, far, BOAT / (step * step));
   const missing = (Object.keys(FARTHEST) as (Wanted | "river")[]).filter((k) => near[k] > FARTHEST[k] || near[k] < (NEAREST[k as Wanted] ?? 0)) as string[];
   if (!flat) missing.push("flat");
   if (!boat) missing.push("boat");
+  if (!hasCamp(r.size, step, lvl, reached, far, busy)) missing.push("camp");
   if (room(r.size, step, reached, first) < ROOM.least) missing.push("room");
   return { ok: !missing.length, start, near, flat, boat, missing };
 }
@@ -134,6 +138,28 @@ function hasFlat(size: number, step: number, lvl: Float32Array, reached: Uint8Ar
         }
       }
       if (all) return true;
+    }
+  }
+  return false;
+}
+
+/** Room to build the first camp right where the player wakes up (a narrow beach between forest and water has none). */
+export function hasCamp(size: number, step: number, lvl: Float32Array, reached: Uint8Array, far: (i: number) => number, busy: (i: number) => boolean): boolean {
+  const side = Math.ceil(CAMP.side / step);
+  for (let top = 0; top + side <= size; top++) {
+    for (let left = 0; left + side <= size; left++) {
+      if (far((top + side / 2 | 0) * size + (left + side / 2 | 0)) > CAMP.far) continue;
+      let low = Infinity, high = -Infinity, taken = 0, free = true;
+      for (let j = top; free && j < top + side; j++) {
+        for (let i = left; free && i < left + side; i++) {
+          const k = j * size + i;
+          low = Math.min(low, lvl[k]);
+          high = Math.max(high, lvl[k]);
+          if (busy(k)) taken++;
+          free = !!reached[k] && high - low <= FLAT.rise && taken <= CAMP.busy;
+        }
+      }
+      if (free) return true;
     }
   }
   return false;
