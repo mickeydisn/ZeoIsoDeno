@@ -45,7 +45,7 @@ function station(fill: number): Primitive[] {
 
 /** The engine shed: a hall the engine goes into by its open end (+x), a door for people on its side. */
 function engineShed(fill: number): Primitive[] {
-  const y = 0.75, half = 0.72, high = 2.35, x0 = -0.45, x1 = 2.0;
+  const y = 0.75, half = 0.72, high = 3.0, x0 = -0.45, x1 = 2.0;
   return [
     box("ground", 2.98, 2.98, 0.02, 1, 1, 0),
     ...track(x0, 2.5, y),

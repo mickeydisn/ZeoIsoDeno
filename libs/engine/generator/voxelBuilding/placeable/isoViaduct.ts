@@ -99,7 +99,8 @@ function courses(top: number): Primitive[] {
 
 /** A stone gate over the track at the end `x` of the deck: the train comes out of it, nothing hangs in the air. */
 const portal = (x: number): Primitive[] => {
-  const y = DECK_WIDE / 2 + 0.03, high = 2.1;
+  // the engine of the game stands 2.85 above its rail: it goes under
+  const y = DECK_WIDE / 2 + 0.03, high = 3.05;
   return [
     ...[-1, 1].flatMap((s) => [
       box("stoneDark", 0.34, 0.3, 0.3, x, s * y, DECK + 0.14),
