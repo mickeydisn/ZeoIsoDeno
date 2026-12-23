@@ -7,11 +7,8 @@ export const SMOKE_PART = 90;
 
 /** A wheel or blade facing south: it turns about the axis that points south. */
 const spin = (part: number, x: number, y: number, z: number, speed: number): Mover => ({ part, pivot: [x, y, z], axis: [0, 1, 0], speed });
-/** A gear lying flat. */
-const flat = (part: number, x: number, y: number, speed: number): Mover => ({ part, pivot: [x, y, 0], axis: [0, 0, 1], speed });
 
 export const WORKS_MOVING: Record<string, Moving> = {
-  taillerie_engrenages: { parts: [flat(1, -0.55, 0.45, 0.6), flat(2, 0.5, 0.2, -0.9)] },
   atelier_machines: { parts: [spin(1, 0.55, 0.3, 0.62, 2)] },
   ...FORGED_MACHINE_MOVING,
   grande_forge: { parts: [spin(1, 0, 0.24, 1.62, 1.2)] },

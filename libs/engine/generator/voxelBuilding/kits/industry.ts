@@ -2,6 +2,7 @@
  * The "industry" kit (age 6, the machine age): red brick, cast iron, riveted
  * boilers, tall chimneys. One big object per workshop; `fill` grows the output heap.
  */
+import { gearWorks } from "./forgedMachines.ts";
 import { pipeWorks, steamFoundry, steamSaw } from "./forgedSteam.ts";
 import { part, box, chimney, crate, cyl, disc, flywheel, gear, hall, heaped, lumps, type Piece, pieceArchetype, rod, smoke, windows, yard } from "./worksParts.ts";
 import { steamEngine } from "./forgedPlants.ts";
@@ -18,17 +19,6 @@ function boiler(x: number, y: number, z: number, len: number, r: number, role = 
   out.push(cyl("brass", r * 0.3, r * 0.5, x, y, z + r * 0.85, 10), cyl("steel", r * 0.16, r * 0.3, x + len * 0.25, y, z + r * 0.9, 8));
   return out;
 }
-
-const gearworks: Piece = (rng, _hr, fill) => [
-  ...yard(3, "earth"),
-  ...hall(-0.55, -0.85, 1.6, 0.85, 0.62),
-  ...chimney(0.75, -1.05, 1.55, rng),
-  // two big meshing gears on stands: the sign of the shop
-  cyl("ironB", 0.2, 0.12, -0.55, 0.45, 0, 8), ...part(1, gear(-0.55, 0.45, 0.12, 0.7, 14, "brass", 0.14)),
-  cyl("ironB", 0.14, 0.2, 0.5, 0.2, 0, 8), ...part(2, gear(0.5, 0.2, 0.2, 0.46, 10, "steel", 0.12, 0.3)),
-  box("plank", 0.8, 0.7, 0.08, 0.85, 0.95, 0),
-  ...heaped(8, fill, (i) => gear(0.63 + (i % 2) * 0.44, 0.78 + (Math.floor(i / 2) % 2) * 0.34, 0.08 + Math.floor(i / 4) * 0.09, 0.18, 8, i % 2 ? "steel" : "steelB", 0.07, i)),
-];
 
 
 const boilershop: Piece = (rng, _hr, fill) => [
@@ -142,7 +132,7 @@ const drawingoffice: Piece = (_rng, _hr, fill) => [
 ];
 
 export const INDUSTRY_PIECES: Record<string, Piece> = {
-  taillerie_engrenages: gearworks, tuyauterie: (rng, _hr, fill) => pipeWorks(rng, fill), chaudronnerie: boilershop, atelier_machines: toolroom, bureau_dessin: drawingoffice,
+  taillerie_engrenages: (rng, _hr, fill) => gearWorks(rng, fill), tuyauterie: (rng, _hr, fill) => pipeWorks(rng, fill), chaudronnerie: boilershop, atelier_machines: toolroom, bureau_dessin: drawingoffice,
   machine_vapeur: (rng, _hr, fill) => steamEngine(rng, fill), fonderie_vapeur: (rng, _hr, fill) => steamFoundry(rng, fill), scierie_vapeur: (rng, _hr, fill) => steamSaw(rng, fill), laminoir: railmill, maison_brique: brickhouse, grande_forge: greatforge,
 };
 
