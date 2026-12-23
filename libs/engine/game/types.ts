@@ -478,6 +478,8 @@ export interface BuildConfSet {
 
 /** A building put on the map. `built` stays false until the player has held E long enough. */
 export interface Placed extends LifePlaced {
+  /** Built beside water: its quarter is the water side (quarters.ts). */
+  shore?: true;
   /** The tool (item id) the workers of this post were given (see tools.ts). */
   gear?: string;
   id: number;

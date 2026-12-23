@@ -152,6 +152,24 @@ try {
   const after = await state((s) => ({ order: s.city.order, done: s.city.done, know: s.city.know }));
   t.check("given with the mouse", after.done === order.done + 1, after);
 
+  // a home in hand beside a fountain: the outline of its quarter and its word
+  await button("✕");
+  await p.keyboard.press("Escape");
+  await state((s, j) => {
+    s.inventory.size = 40;
+    s.unlocks = j.session.rules?.unlocks.map((u: any) => u.id) ?? s.unlocks;
+    j.setTool({ kind: "build", id: "hut" });
+  });
+  const spot = await state((s, j, w) => {
+    const c = document.querySelector("canvas")!.getBoundingClientRect();
+    return { x: c.left + c.width * 0.62, y: c.top + c.height * 0.66 };
+  });
+  await p.mouse.move(spot.x - 40, spot.y);
+  await p.mouse.move(spot.x, spot.y);
+  await wait(2500);
+  await p.screenshot({ path: `${out}/quartier.png` as any });
+  t.check("quarter shown with the home in hand", await p.evaluate(() => /Quartier|Bord|Fumées/.test(document.body.innerText)));
+
   const names = ["Hameau", "Village", "Bourg", "Ville"];
   const sheet = await b.newPage();
   await sheet.setViewport({ width: 1600, height: 1024 });

@@ -13,18 +13,32 @@ Code: `cityRules.ts` (the table), `cityNeeds.ts`, `city.ts`, `cityOrders.ts`; wi
 A lack punishes nobody: the bonus of the kind sleeps.
 A content craftsman or townsman at a building of age 6 or more: it works 20 % faster.
 
+## Homes rise
+One inhabitant a second moves into a free bed of a better home: hut, then timbered house, then block.
+
 ## Ranks (never lost; goods are looked at, never taken)
 | Rank | To reach it | Gives | Arrivals sooner | Workshops | Lessons/min |
 |---|---|---|---|---|---|
 | Camp | - | - | - | - | - |
 | Hameau | 4 people, a fire, 20 wood | people come sooner | 20 % | - | - |
 | Village | 8 people, a school, 20 planks | faster workshops | 20 % | +5 % | - |
-| Bourg | 16 people, 5 craftsmen, 10 bread | orders, free lessons | 25 % | +5 % | 0.5 |
-| Ville | 32 people, 16 townsmen, 10 glass | more of both | 30 % | +10 % | 1 |
+| Bourg | 16 people, 5 craftsmen, 20 bread baked | orders, free lessons | 25 % | +5 % | 0.5 |
+| Ville | 32 people, 16 townsmen, 10 glass made | more of both | 30 % | +10 % | 1 |
 | Capitale | 80 people, 48 townsmen, a station | much more | 30 % | +15 % | 2 |
 
 A free lesson goes into the research that runs, without a vial (at most 10 kept).
 Each content townsman adds 1/16 lesson a minute.
+
+## Quarters (`quarters.ts`, what stands within 6 tiles; the first that fits)
+| Quarter | Around | Effect |
+|---|---|---|
+| Fumées (grey) | smelter, forge, lime kiln, steel, steam, refinery | nobody moves up into a home there |
+| Marché (orange) | kiosk, cafe, poster column, caravanserai, station | one more bed in each home |
+| Eau (blue) | a home built beside water, jetty, port, fisher, water wheel | newcomers 10 % sooner |
+| Jardins (green) | garden, bench, fountain | 0.05 lesson a minute for each home lived in (1 at most) |
+| Artisans (brick) | 3 workshops | these workshops 10 % faster |
+
+The outline and the word show while a home is in hand (`apps/game-3d/web/quarterSign.ts`).
 
 ## Orders of the city
 From Bourg, one at a time, 3 minutes after the last answer. `Donner` takes the goods from the bag and gives
@@ -34,4 +48,4 @@ the reward and lessons; `Non` costs nothing. List: `CITY_ORDERS` in `cityRules.t
 `deno run -A --no-lock apps/game-rules/tools/city.ts` plays 30 minutes from the start of each age 1 to 6.
 
 ## Not done yet
-Quarters (market, park, smoke, coloured ground), second towns as true places, monuments, rocket asking for a capital.
+Second towns as true places, monuments, rocket asking for a capital.

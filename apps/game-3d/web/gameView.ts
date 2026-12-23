@@ -69,6 +69,8 @@ import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { OutingView } from "../../../libs/web/gameUi/outingView.ts";
 import { OutingScene } from "./outingScene.ts";
 import { Feast } from "./feast.ts";
+import { QuarterSign } from "./quarterSign.ts";
+import { quarterAt, type QuarterId, QUARTERS, shoreTiles } from "../../../libs/engine/game/quarters.ts";
 import { rankBanner } from "../../../libs/web/gameUi/rankBanner.ts";
 import { startSpot } from "./startSpot.ts";
 import { outingNow } from "@iso-engine/game/outings.ts";
@@ -133,6 +135,8 @@ export class GameView {
   private outing: OutingView | null = null;
   private outingScene: OutingScene | null = null;
   private feast: Feast | null = null;
+  private quarterSign: QuarterSign | null = null;
+  private quarter: QuarterId | null = null;
   private turn = 0;
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
   private chosen: NewGameChoice | null = null;
@@ -337,6 +341,7 @@ export class GameView {
     this.route.cancel();
     this.ghostKey = "";
     this.works.ghost(null);
+    this.quarterSign?.show(null);
     this.hud?.setTool(t ? (t.kind === "path" ? "path" : t.id) : null);
   }
 
@@ -564,9 +569,15 @@ export class GameView {
       const no = reduce(s.state, a, rules, this.view).events.find((e) => e.type === "refused");
       this.ghostWhy = no?.type === "refused" ? no.text : "";
       this.works.ghost(t.model, a.cells, a.r, !no);
+      // a home shows the quarter it would be in
+      const at = rules.builds.find((b) => b.id === t.id)?.houses ? a.cells?.[0] : undefined;
+      const shore = !!at && !!this.view.water?.(shoreTiles(at)).length;
+      this.quarter = at ? quarterAt(s.state, a.cells!, undefined, shore) : null;
+      if (!this.quarterSign) this.works.group.add((this.quarterSign = new QuarterSign((x, z) => this.world.groundAt(x, z)?.y ?? 0)).group);
+      this.quarterSign.show(this.quarter, at);
     }
     const def = rules.builds.find((b) => b.id === t.id)!;
-    hud.tip({ name: def.name, gives: this.ghostWhy || say(rules, "ui_place_ok"), hint: "", far: !!this.ghostWhy, item: null, more: this.tips.showReach(s.state, rules, def, a.cells ?? []) }, mx, my);
+    hud.tip({ name: def.name, gives: this.ghostWhy || say(rules, "ui_place_ok"), hint: this.quarter ? `${QUARTERS[this.quarter].name} : ${QUARTERS[this.quarter].gives}` : "", far: !!this.ghostWhy, item: null, more: this.tips.showReach(s.state, rules, def, a.cells ?? []) }, mx, my);
   }
 
   /** E held near a site: the work goes on; its bar is the ring at the mouse. */

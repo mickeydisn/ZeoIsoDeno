@@ -10,6 +10,7 @@
  *   tickCitizens(state, dt, rules)   pure: { state, events }
  *   stepCitizens(ctx, dt)            the same on the private copy of the reducer
  */
+import { quarterOf, WATER_ARRIVAL } from "./quarters.ts";
 import { rankOf } from "./city.ts";
 import type { Ctx } from "./ctx.ts";
 // life systems
@@ -78,12 +79,15 @@ export function stepCitizens(c: Ctx, dt: number) {
 
 // ---------- arrivals ----------
 
+/** The beds of a home: the research adds some, a market beside it one more. */
+const bedsOf = (c: Ctx, p: Placed, houses: number) => houses + housesBonus(c.s, c.rules) + (quarterOf(c.s, p) === "market" ? 1 : 0);
+
 function beds(c: Ctx): number {
   let n = 0;
   for (const p of c.s.placed) {
     if (!p.built) continue;
     const def = buildOf(c.rules, p.build);
-    if (def && (def.role === "home" || def.role === "house")) n += (def.houses ?? 0) + housesBonus(c.s, c.rules);
+    if (def && (def.role === "home" || def.role === "house")) n += bedsOf(c, p, def.houses ?? 0);
   }
   return n;
 }
@@ -116,7 +120,7 @@ function freeHomes(c: Ctx): Placed[] {
     const def = buildOf(c.rules, p.build);
     if (!def || (def.role !== "home" && def.role !== "house")) continue;
     const used = c.s.citizens.filter((z) => z.home === p.id).length;
-    if (used < (def.houses ?? 0) + housesBonus(c.s, c.rules)) out.push(p);
+    if (used < bedsOf(c, p, def.houses ?? 0)) out.push(p);
   }
   return out;
 }
@@ -125,7 +129,8 @@ function freeHomes(c: Ctx): Placed[] {
 function arrivalDelay(c: Ctx): number {
   const set = c.rules.settings;
   const appeal = c.s.placed.reduce((n, p) => n + (p.built ? buildOf(c.rules, p.build)?.appeal ?? 0 : 0), 0);
-  return set.arrivalEvery * (1 - rankOf(c.s).arrival) * (1 - Math.min(set.appealCap, appeal / 100));
+  const shore = c.s.placed.some((p) => p.built && buildOf(c.rules, p.build)?.houses && quarterOf(c.s, p) === "water");
+  return set.arrivalEvery * (shore ? 1 - WATER_ARRIVAL : 1) * (1 - rankOf(c.s).arrival) * (1 - Math.min(set.appealCap, appeal / 100));
 }
 
 function arrivals(c: Ctx) {
