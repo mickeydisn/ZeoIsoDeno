@@ -2,27 +2,9 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { mergeGeometries } from "./fusion.ts";
+import { CARGO_SHAPES, cargoOf, type CargoShape } from "@iso-engine/game/cargoShape.ts";
 
-export type CargoShape = "crates" | "logs" | "sacks" | "lumps" | "casks";
-
-export const CARGO_SHAPES: CargoShape[] = ["crates", "logs", "sacks", "lumps", "casks"];
-
-/** Items by the look of their load (ids of iso-config/game-rules); the others travel in crates. */
-const BY_SHAPE: [RegExp, CargoShape, number][] = [
-  [/wood|log|plank|beam|rail_bar|pole/, "logs", 0x8c6640],
-  [/grain|wheat|flour|salt|sand|cement|seed|wool|cloth|fiber|hemp/, "sacks", 0xa98552],
-  [/coal|charcoal/, "lumps", 0x3b3835],
-  [/copper/, "lumps", 0xab6a3a],
-  [/iron|steel|ore|tin/, "lumps", 0x6b6e73],
-  [/stone|clay|brick|gravel|flint/, "lumps", 0x7d766a],
-  [/oil|fuel|water|beer|wine|milk|salted|fish/, "casks", 0x85603c],
-];
-
-/** The shape and colour of the load made of `item`. */
-export function cargoOf(item: string): { shape: CargoShape; colour: number } {
-  const found = BY_SHAPE.find(([re]) => re.test(item));
-  return found ? { shape: found[1], colour: found[2] } : { shape: "crates", colour: 0xa98a58 };
-}
+export { CARGO_SHAPES, cargoOf, type CargoShape };
 
 const at = (g: THREE.BufferGeometry, x: number, y: number, z: number, turn = 0) => g.rotateY(turn).translate(x, y, z);
 const log = (x: number, y: number, z: number) => at(new THREE.CylinderGeometry(0.055, 0.055, 0.5, 6).rotateZ(Math.PI / 2), x, y, z);

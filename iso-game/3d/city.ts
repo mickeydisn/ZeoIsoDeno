@@ -16,7 +16,8 @@ import { BoundedSource } from "@iso-engine/map/source.ts";
 import { GeneratorSource } from "@iso-engine/generator/map/source.ts";
 import { noSync } from "@iso-engine/map/sync.ts";
 import type { Tile } from "@iso-engine/map/tile.ts";
-import { layCamp } from "./camp.ts";
+import { layCamp } from "@iso-engine/generator/city/camp.ts";
+import { campSeed } from "@iso-engine/generator/city/campPatch.ts";
 import { type BuildingPick, type PlacedBuilding, realBuildings } from "./buildings.ts";
 
 /** Tiles covered by one building (the City editor's default). */
@@ -50,7 +51,7 @@ export function addCity(conf: MapConf, r: MapRegion, picks: BuildingPick[] = [],
 
   const half = Math.floor(size / 2);
   const start = nearestFree(regionArrays(store, x0, y0, size, conf.world.waterLvl), half, half);
-  const seed = (Math.imul(x0 | 0, 73856093) ^ Math.imul(y0 | 0, 19349663) ^ hash(conf.world.seed)) >>> 0;
+  const seed = campSeed(conf, x0, y0);
   const placed: PlacedBuilding[] = [];
   let turn: number | undefined;
   const maker = realBuildings(picks, {
@@ -102,10 +103,4 @@ export function addCity(conf: MapConf, r: MapRegion, picks: BuildingPick[] = [],
       ms: performance.now() - t0,
     };
   }
-}
-
-function hash(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-  return h >>> 0;
 }

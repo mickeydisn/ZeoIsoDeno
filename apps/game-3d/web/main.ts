@@ -26,7 +26,7 @@ import { stage3d } from "./stage3d.ts";
 import { loadKit } from "../../../libs/3d/character/people/kit.ts";
 import { modelOf } from "./works.ts";
 import { flockMesh } from "./flocks.ts";
-import { landOf } from "./landOf.ts";
+import { landOf } from "@iso-engine/generator/map/landOf.ts";
 import { landDrawer } from "../../../libs/web/gameUi/play/landDraw.ts";
 import { listenWalk, typing } from "../../../libs/web/gameUi/play/walkKeys.ts";
 import { games } from "../../../libs/web/gameUi/games.ts";

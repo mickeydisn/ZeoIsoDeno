@@ -2,12 +2,13 @@
 /**
  * Which chunks exist, at what detail, and the requests to the pool of workers.
  */
+import { unitOf } from "@iso-engine/generator/map/ground.ts";
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { MapRegionRequest } from "@iso-engine/generator/map/types.ts";
 import { type Cells, overlay, resample } from "./cells.ts";
 import type { WorkerIn } from "./worker.ts";
-import { CHUNK, MODS, CENTRE, OVERVIEW, LEVEL, MAX_RELIEF, Tier, type CityStats, type Chunk, type Job, type Slot } from "./chunkTypes.ts";
+import { CHUNK, MODS, CENTRE, OVERVIEW, Tier, type CityStats, type Chunk, type Job, type Slot } from "./chunkTypes.ts";
 import { ChunkPlants } from "./chunkPlants.ts";
 
 export abstract class ChunkLoading extends ChunkPlants {
@@ -174,7 +175,7 @@ export abstract class ChunkLoading extends ChunkPlants {
 
   protected setUnit(): void {
     // tall worlds are squeezed, so they stay a landscape and not a wall
-    this.unit = this.height * Math.min(LEVEL, MAX_RELIEF / Math.max(1, this.max - this.min)) / this.grain;
+    this.unit = unitOf(this.min, this.max, this.height, this.grain);
   }
 
   protected dropGhost(): void {

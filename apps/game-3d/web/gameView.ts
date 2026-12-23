@@ -15,7 +15,7 @@ import { PageScreen } from "../../../libs/web/gameUi/play/pageScreen.ts";
 import { heroPortrait } from "./heroBody.ts";
 import { PlayScene3d } from "./playScene.ts";
 import { STREET_UNLOCK, widen, WidthPicker } from "./streetWidth.ts";
-import { facing, rowPlaces, snap } from "./townLaying.ts";
+import { facing, rowPlaces, snap } from "@iso-engine/game/townLaying.ts";
 
 const BODIES = [{ id: "Astronaute", name: "Astronaute" }, { id: "Astronaute F", name: "Astronaute (femme)" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
 
