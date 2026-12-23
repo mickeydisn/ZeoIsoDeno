@@ -216,7 +216,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     const where = s && jeu.rules ? whereIWas(s, jeu.rules, readLook(store, worldId()).name) : [];
     if (where.length) titleMeta.replaceChildren(...where.map((line) => h("span", { class: "ng-where" }, line, h("br", {}))));
     // the land behind the menu is the one of the game in progress: said, so a new one is not taken for it
-    if (jeu.lands) titleMeta.append(h("span", { class: "ng-where" }, `Carte : ${landName(jeu.lands.current())}. Une nouvelle partie a sa propre carte.`));
+    if (jeu.lands) titleMeta.append(h("span", { class: "ng-where" }, h("br", {}), `Carte : ${landName(jeu.lands.current())}. Une nouvelle partie a sa propre carte.`));
     if (!s && store.getItem(saveKey(worldId()))) showProblem("save", "", document.body, store);
     titleMenu.replaceChildren(
       btn("Continuer", () => (jeu.setFree(false), jeu.lands && onLand(jeu.lands.current()), play()), "big primary"),
