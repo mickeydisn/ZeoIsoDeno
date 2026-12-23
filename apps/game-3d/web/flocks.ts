@@ -119,7 +119,7 @@ export function flockMesh(scene: Scene3D, game: () => BeastGame | null): THREE.M
     for (const p of s.pens) {
       const id = `pen ${p.id}`;
       // the run in front of the pen
-      const tiles = [-1, 0, 1].flatMap((dx) => [1, 2].map((dy) => ({ x: p.x + k - 0.5 + dx, y: p.y + k - 0.5 + dy })));
+      const tiles = [-1, 0, 1].flatMap((dx) => [2, 3].map((dy) => ({ x: p.x + k - 0.5 + dx, y: p.y + k - 0.5 + dy })));
       if (!ground(p.x + k, p.y + k + 1)) continue;
       shown.pen(id, AS[p.kind] ?? p.kind, p.heads, tiles);
       pens.add(id);

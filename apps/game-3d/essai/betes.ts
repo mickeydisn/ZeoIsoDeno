@@ -43,7 +43,7 @@ try {
     s.age = 2; s.unlocks.push("u_given"); w.player.spawn(w.player.pos.x, w.player.pos.z);
     const x = Math.floor(s.player.x) + 2, y = Math.floor(s.player.y);
     const put = (id, build, dx, dy, more) => s.placed.push({ id, build, x: x + dx, y: y + dy, r: 0, cells: [{ x: x + dx, y: y + dy }], progress: 1, built: true, store: [], input: [], worker: null, supply: null, ...more });
-    put(901, "pen_goat", 0, 0, { heads: 0 }); put(902, "pen_fence", -1, 2); put(903, "relay", -3, -2); put(904, "stable", 1, -3, { heads: 0 });
+    put(901, "pen_goat", 0, 0, { heads: 0 }); put(902, "pen_fence", -1, 2); put(903, "relay", -3, -2); put(904, "stable", -4, 1, { heads: 0 });
     s.inventory.slots[0] = { id: "fiber", n: 20 }; s.inventory.slots[1] = { id: "fiber", n: 20 };
     j.syncWorks(0, true); return { x, y };`);
   await wait(2500);
@@ -68,25 +68,38 @@ try {
     await wait(900);
     return !!at;
   };
+  // the cross of the window (Escape would open the pause)
+  const close = async () => {
+    const x = await p.evaluate(() => {
+      const r = [...document.querySelectorAll("button[data-close]")].map((e) => e.getBoundingClientRect()).find((r) => r.width);
+      return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
+    });
+    if (x) await p.mouse.click(x.x, x.y);
+    await wait(500);
+  };
   await open(0, 0);
   check("the pen's window has its button", await press("buy"));
   await press("buy");
   await wait(2500);
   check("two pairs bought", await run<number>(`return j.session.state.placed.find((q) => q.id === 901).heads`) === 4);
   await shot("2-enclos-fiche");
-  await p.keyboard.press("Escape");
+  await close();
   await wait(2500);
   await shot("2-enclos");
 
   // 3. the stable makes the relay stronger
-  await open(1, -3);
+  await open(-4, 1);
+  await shot("3-ecurie-fiche");
   check("the stable's window has its button", await press("buy"));
-  await p.keyboard.press("Escape");
+  check("the stable has its two horses", await run<number>(`return j.session.state.placed.find((q) => q.id === 904).heads`) === 2);
+  await close();
   await open(-3, -2);
   const text = await p.evaluate(() => [...document.querySelectorAll(".bx-line")].map((e) => e.textContent).join(" | "));
   check("the relay's window says what the stable gives", /Attelage/.test(text), text);
+  await shot("3-charrette-fiche");
+  await close();
+  await wait(2500);
   await shot("3-charrette");
-  await p.keyboard.press("Escape");
 
   // 4. wolves: the pack of the evening is given
   // the game is younger than the peace of the wolves: the pack given here only waits, to be seen

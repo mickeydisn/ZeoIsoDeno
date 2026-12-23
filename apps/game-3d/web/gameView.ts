@@ -1135,7 +1135,7 @@ export class GameView {
     });
     // the pack of the evening waits a little way off its pen
     const pack = s.wolves && !s.wolves.done ? s.placed.find((p) => p.id === s.wolves!.pen) : undefined;
-    if (pack) pens.push({ id: -pack.id, x: pack.x + 4, y: pack.y + 2, kind: "wolf", heads: 3 });
+    if (pack) pens.push({ id: -pack.id, x: pack.x - 4, y: pack.y + 2, kind: "wolf", heads: 3 });
     // a horse draws each carrier of a relay a stable helps
     const carts = s.citizens.flatMap((z) => {
       const relay = z.job === null ? undefined : s.placed.find((p) => p.id === z.job);
