@@ -26,20 +26,23 @@ export const WORKS_PATTERNS = /* glsl */ `
       c = mix(c * 0.85, slate, mid);
       wH = 0.016 * (1.0 - f) * mid;
     } else if (kind == M_METAL) {
-      // painted iron: plate seams with rivets, paint worn to steel, streaks of rust running down
+      // painted iron: broad plates of uneven lay, a few big rivets at their corners, rust running down from the joints
       vec2 q = uv + roll * 3.0;
-      vec2 f = fract(uv / vec2(0.22, 0.18));
-      float seam = 1.0 - smoothstep(0.0, 0.05, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
-      vec2 r = fract(uv / vec2(0.055, 0.18)) - vec2(0.5, 0.12);
-      float rivet = 1.0 - smoothstep(0.08, 0.2, length(r * vec2(1.0, 3.0)));
+      vec2 g = uv / vec2(0.46, 0.36);
+      g.x += wHash(vec2(floor(g.y), 3.0)) * 0.6;
+      vec2 id = floor(g), f = fract(g);
+      float seam = 1.0 - smoothstep(0.004, 0.014, min(min(f.x, 1.0 - f.x) * 0.46, min(f.y, 1.0 - f.y) * 0.36));
+      float rivet = 1.0 - smoothstep(0.009, 0.018, length(min(f, 1.0 - f) * vec2(0.46, 0.36) - 0.035));
       c *= 0.86 + 0.28 * wFbm(q * 5.0);
-      c *= 1.0 - 0.28 * seam * mid;
+      c *= 0.92 + 0.16 * wHash(id + 11.0);
+      c *= 1.0 - 0.22 * seam * mid;
       c = mix(c, c * 1.35 + 0.05, rivet * fine * 0.8);
-      float rust = smoothstep(0.55, 0.75, wFbm(vec2(q.x * 14.0, q.y * 2.5)));
-      c = mix(c, vec3(0.42, 0.23, 0.11), rust * (flatTop ? 0.15 : 0.4));
+      float run = smoothstep(0.5, 0.85, wNoise(vec2(q.x * 38.0, q.y * 2.0))) * smoothstep(0.35, 1.0, f.y) * step(0.45, wHash(id + 5.0));
+      float rust = max(run, smoothstep(0.62, 0.8, wFbm(vec2(q.x * 7.0, q.y * 4.0))));
+      c = mix(c, vec3(0.42, 0.23, 0.11), rust * (flatTop ? 0.2 : 0.55));
       c = mix(c, c * vec3(0.7, 0.64, 0.55), foot * 0.5);
       wShine = 0.02;
-      wH = (0.006 * rivet - 0.005 * seam) * mid;
+      wH = (0.007 * rivet - 0.004 * seam) * mid;
     } else if (kind == M_ZINC) {
       // sheets with standing seams, dull patches, rain stains
       vec2 q = flatTop ? p.xz : uv;

@@ -3,6 +3,7 @@
  * boilers, tall chimneys. One big object per workshop; `fill` grows the output heap.
  */
 import { part, box, chimney, crate, cyl, disc, flywheel, gear, hall, heaped, lumps, type Piece, pieceArchetype, pipe, rod, smoke, windows, yard } from "./worksParts.ts";
+import { steamEngine } from "./forgedPlants.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 
 /** A riveted boiler lying along x, on two brick cradles. */
@@ -78,48 +79,6 @@ const toolroom: Piece = (rng, _hr, fill) => [
   }),
 ];
 
-/** A drawing board tilted to the south: blue sheet, white lines. */
-function drawingBoard(x: number, y: number): Primitive[] {
-  const a = 0.62, up: [number, number] = [-Math.cos(a), Math.sin(a)];
-  const on = (role: string, dx: number, t: number, sx: number, sy: number, lift: number): Primitive =>
-    ({ shape: "box", size: [sx, sy, 0.012], role, pos: [x + dx, y + t * up[0] - lift * -up[1], 0.5 + t * up[1] + lift * Math.cos(a)], rot: [-a, 0, 0] });
-  return [
-    { shape: "box", size: [0.95, 0.75, 0.05], role: "wood", pos: [x, y, 0.5], rot: [-a, 0, 0] },
-    on("blue", 0, 0, 0.86, 0.66, 0.055),
-    on("paper", 0, 0.18, 0.6, 0.025, 0.07), on("paper", 0, -0.18, 0.7, 0.025, 0.07), on("paper", -0.25, 0, 0.025, 0.4, 0.07),
-    on("paper", 0.15, 0, 0.3, 0.025, 0.07), on("paper", 0.3, 0.02, 0.025, 0.34, 0.07), on("paper", 0.0, 0.02, 0.025, 0.34, 0.07),
-    rod([x - 0.4, y, 0], [x - 0.4, y, 0.45], 0.035, 0.035, "door", 5), rod([x + 0.4, y, 0], [x + 0.4, y, 0.45], 0.035, 0.035, "door", 5),
-  ];
-}
-
-const drawingoffice: Piece = (_rng, _hr, fill) => [
-  ...yard(3, "earth"),
-  ...hall(-0.3, -0.75, 2.1, 1.0, 0.8, { windows: 5 }),
-  box("glass", 0.8, 0.45, 0.06, -0.6, -0.5, 1.18, 0, -0.56), box("frame", 0.04, 0.47, 0.08, -0.6, -0.5, 1.18, 0, -0.56),
-  cyl("brick", 0.1, 0.4, 0.45, -1.05, 1.0, 8),
-  ...drawingBoard(-0.8, 0.5), ...drawingBoard(0.3, 0.5),
-  // a giant pair of compasses
-  rod([0.95, 0.35, 0], [1.15, 0.3, 0.95], 0.04, 0.03, "brass", 6), rod([1.35, 0.25, 0], [1.15, 0.3, 0.95], 0.04, 0.03, "brass", 6), cyl("brass", 0.07, 0.16, 1.15, 0.3, 0.9, 8),
-  box("plank", 1.4, 0.45, 0.06, 0.2, 1.15, 0),
-  ...heaped(8, fill, (i) => {
-    const x = -0.35 + (i % 4) * 0.34, z = 0.13 + Math.floor(i / 4) * 0.13;
-    return [rod([x, 0.98, z], [x + 0.02, 1.33, z], 0.065, 0.065, "blue", 8), rod([x + 0.02, 1.33, z], [x + 0.021, 1.345, z], 0.045, 0.045, "paper", 8)];
-  }),
-];
-
-const steamengine: Piece = (rng, _hr, fill) => [
-  ...yard(3, "earth"),
-  ...chimney(-1.0, -0.95, 2.1, rng, 0.17, 4),
-  ...boiler(-0.3, -0.5, 0.56, 1.5, 0.4, "ironB"),
-  box("brickB", 0.35, 0.5, 0.6, -1.15, -0.5, 0), box("fire", 0.04, 0.26, 0.2, -1.34, -0.5, 0.12), box("ember", 0.02, 0.3, 0.04, -1.345, -0.5, 0.1),
-  // the huge red flywheel and its piston
-  box("cut", 1.9, 0.55, 0.12, 0.2, 0.45, 0), box("iron", 0.18, 0.36, 0.72, 0.65, 0.45, 0.12),
-  ...part(1, flywheel(0.65, 0.68, 0.9, 0.75, "red", 18, 0.14)),
-  ...pipe([-0.7, 0.45, 0.42], [-0.05, 0.45, 0.42], 0.15, "brass"), rod([-0.05, 0.55, 0.42], [0.65, 0.78, 0.9], 0.03, 0.03, "steel", 6),
-  ...pipe([-0.3, -0.5, 0.9], [-0.3, 0.45, 0.55], 0.06),
-  // the coal waiting to be burnt
-  ...lumps(["coal", "coalHi"], -0.85, 1.0, 0.45, 0.3, 4 + Math.ceil(fill * 16), 0.11, rng),
-];
 
 const steamfoundry: Piece = (rng, _hr, fill) => [
   ...yard(3, "earth"),
@@ -210,9 +169,38 @@ const greatforge: Piece = (rng) => {
   return out;
 };
 
+/** A drawing board tilted to the south: blue sheet, white lines. */
+function drawingBoard(x: number, y: number): Primitive[] {
+  const a = 0.62, up: [number, number] = [-Math.cos(a), Math.sin(a)];
+  const on = (role: string, dx: number, t: number, sx: number, sy: number, lift: number): Primitive =>
+    ({ shape: "box", size: [sx, sy, 0.012], role, pos: [x + dx, y + t * up[0] - lift * -up[1], 0.5 + t * up[1] + lift * Math.cos(a)], rot: [-a, 0, 0] });
+  return [
+    { shape: "box", size: [0.95, 0.75, 0.05], role: "wood", pos: [x, y, 0.5], rot: [-a, 0, 0] },
+    on("blue", 0, 0, 0.86, 0.66, 0.055),
+    on("paper", 0, 0.18, 0.6, 0.025, 0.07), on("paper", 0, -0.18, 0.7, 0.025, 0.07), on("paper", -0.25, 0, 0.025, 0.4, 0.07),
+    on("paper", 0.15, 0, 0.3, 0.025, 0.07), on("paper", 0.3, 0.02, 0.025, 0.34, 0.07), on("paper", 0.0, 0.02, 0.025, 0.34, 0.07),
+    rod([x - 0.4, y, 0], [x - 0.4, y, 0.45], 0.035, 0.035, "door", 5), rod([x + 0.4, y, 0], [x + 0.4, y, 0.45], 0.035, 0.035, "door", 5),
+  ];
+}
+
+const drawingoffice: Piece = (_rng, _hr, fill) => [
+  ...yard(3, "earth"),
+  ...hall(-0.3, -0.75, 2.1, 1.0, 0.8, { windows: 5 }),
+  box("glass", 0.8, 0.45, 0.06, -0.6, -0.5, 1.18, 0, -0.56), box("frame", 0.04, 0.47, 0.08, -0.6, -0.5, 1.18, 0, -0.56),
+  cyl("brick", 0.1, 0.4, 0.45, -1.05, 1.0, 8),
+  ...drawingBoard(-0.8, 0.5), ...drawingBoard(0.3, 0.5),
+  // a giant pair of compasses
+  rod([0.95, 0.35, 0], [1.15, 0.3, 0.95], 0.04, 0.03, "brass", 6), rod([1.35, 0.25, 0], [1.15, 0.3, 0.95], 0.04, 0.03, "brass", 6), cyl("brass", 0.07, 0.16, 1.15, 0.3, 0.9, 8),
+  box("plank", 1.4, 0.45, 0.06, 0.2, 1.15, 0),
+  ...heaped(8, fill, (i) => {
+    const x = -0.35 + (i % 4) * 0.34, z = 0.13 + Math.floor(i / 4) * 0.13;
+    return [rod([x, 0.98, z], [x + 0.02, 1.33, z], 0.065, 0.065, "blue", 8), rod([x + 0.02, 1.33, z], [x + 0.021, 1.345, z], 0.045, 0.045, "paper", 8)];
+  }),
+];
+
 export const INDUSTRY_PIECES: Record<string, Piece> = {
   taillerie_engrenages: gearworks, tuyauterie: pipeworks, chaudronnerie: boilershop, atelier_machines: toolroom, bureau_dessin: drawingoffice,
-  machine_vapeur: steamengine, fonderie_vapeur: steamfoundry, scierie_vapeur: steamsaw, laminoir: railmill, maison_brique: brickhouse, grande_forge: greatforge,
+  machine_vapeur: (rng, _hr, fill) => steamEngine(rng, fill), fonderie_vapeur: steamfoundry, scierie_vapeur: steamsaw, laminoir: railmill, maison_brique: brickhouse, grande_forge: greatforge,
 };
 
 export const industry = pieceArchetype("industry", "Industry: the buildings of the machine age (age 6)", INDUSTRY_PIECES);
