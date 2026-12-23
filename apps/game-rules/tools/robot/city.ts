@@ -12,7 +12,7 @@ export function rankHomes(s: GameState, rules: Rules): { id: string; most: numbe
   const next = RANKS[(s.city?.rank ?? 0) + 1];
   return (next?.asks ?? []).flatMap((a) => {
     // bread is baked: an oven, and wheat for it
-    if ("made" in a && a.made === "bread") return [{ id: "grainpicker", most: 1 }, { id: "field", most: 2 }, { id: "bakery", most: 1 }];
+    if ("made" in a && a.made === "bread") return [{ id: "field", most: 3 }, { id: "grainpicker", most: 2 }, { id: "bakery", most: 1 }];
     if (!("people" in a) || !a.kind || a.kind === "villager") return [];
     const def = rules.builds.find((b) => b.id === HOME[a.kind as keyof typeof HOME]);
     return def && def.age <= s.age ? [{ id: def.id, most: Math.ceil(a.people / (def.houses ?? 1)) }] : [];
