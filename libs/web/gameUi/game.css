@@ -307,7 +307,7 @@
 /* the screen comes once the camera has landed */
 .jeu-hud { transition: opacity .6s; }
 .arriving .jeu-hud { opacity: 0; }
-.jeu-outing { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; font: 600 13px "Segoe UI", sans-serif; color: #eee6d6; background: #2b241bbb; border: 1px solid #c79a45; border-radius: 18px; box-shadow: 0 2px 6px #0008; pointer-events: auto; cursor: pointer; white-space: nowrap; }
+.jeu-outing { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; font: 600 16px "Segoe UI", sans-serif; color: #eee6d6; background: #2b241bbb; border: 1px solid #c79a45; border-radius: 18px; box-shadow: 0 2px 6px #0008; pointer-events: auto; cursor: pointer; white-space: nowrap; }
 .jeu-outing[hidden] { display: none; }
 .jeu-outing i { width: 30px; height: 30px; background: center / contain no-repeat; }
 .jeu-outing:not(.far)::after { content: ""; position: absolute; left: calc(50% - 14px); top: calc(100% + 72px); width: 28px; height: 12px; border: 3px solid #ffd36b; border-radius: 50%; }

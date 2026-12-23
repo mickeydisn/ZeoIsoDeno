@@ -1140,7 +1140,7 @@ export class GameView {
     const done = this.outingScene.update(o, me, dt, performance.now() / 1000);
     const spot = o && this.guide.screen({ x: o.at.x + 0.5 + k, y: o.at.y + 0.5 + k }, 1.6);
     if (o && done) s.dispatch({ type: "search", n: o.n });
-    this.outing?.update(o, spot, this.outingScene.held);
+    this.outing?.update(o, spot, this.outingScene.held, o ? nameOf(rules, o.reward.id) : "");
   }
 
   /** A held click (or F) makes a gesture on the aimed plant, one every `gestureSeconds`. */

@@ -130,10 +130,9 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   const title = h("div", { class: "zm-layer zm-title", hidden: true },
     h("div", { class: "zm-brand" }, h("h1", {}, "ZeoIso"), h("span", { class: "zm-rope" }), h("p", {}, "Un village à bâtir, au bout du monde.")), titleMenu);
 
-  const storyText = h("p", { class: "zm-story-t" });
-  const storyCount = h("span", { class: "zm-story-n" });
+  const storyText = h("div", { class: "zm-story-t" });
   const story = h("div", { class: "zm-layer zm-story", hidden: true, tabIndex: 0 },
-    storyText, h("p", { class: "zm-story-h" }, "Clique pour continuer"), storyCount, btn("Passer l'histoire", () => endStory(), "small ghost zm-skip"));
+    storyText, h("p", { class: "zm-story-h" }, "Clique ou appuie sur une touche"), btn("Jouer", () => endStory(), "primary big zm-skip"));
 
   const pauseMenu = h("nav", { class: "zm-menu" });
   const pause = h("div", { class: "zm-layer zm-pause zm-dim", hidden: true },
@@ -312,9 +311,6 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
 
   // ---------- story ----------
 
-  let lines: string[] = [];
-  let at = 0;
-
   function storyLines(): string[] {
     const texts = jeu.rules?.texts ?? {};
     const out: string[] = [];
@@ -322,27 +318,10 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     return out.length ? out : STORY_FALLBACK;
   }
 
+  /** The whole story on one screen: one click or one key, and the game begins. */
   function beginStory(): void {
-    lines = storyLines();
-    at = 0;
-    drawStory();
+    storyText.replaceChildren(...storyLines().map((line) => h("p", {}, line)));
     setView("story");
-  }
-
-  function drawStory(): void {
-    storyText.textContent = lines[at];
-    // la phrase se montre en douceur à chaque écran
-    storyText.style.animation = "none";
-    void storyText.offsetWidth;
-    storyText.style.animation = "";
-    storyCount.textContent = lines.map((_, i) => (i === at ? "●" : "○")).join(" ");
-  }
-
-  function nextStory(): void {
-    if (at + 1 < lines.length) {
-      at++;
-      drawStory();
-    } else endStory();
   }
 
   /** La partie neuve commence : l'ancienne est effacée (et jamais avant la fin de l'histoire). */
@@ -354,8 +333,14 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     play();
   }
 
+  // the button has its own click
   story.addEventListener("click", (e) => {
-    if (!(e.target as HTMLElement).closest(".zm-skip")) nextStory();
+    if (!(e.target as HTMLElement).closest(".zm-skip")) endStory();
+  });
+  story.addEventListener("keydown", (e) => {
+    if (e.repeat || e.key === "Tab" || (e.target as HTMLElement).closest(".zm-skip")) return;
+    e.preventDefault();
+    endStory();
   });
 
   // ---------- pause ----------
