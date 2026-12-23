@@ -247,7 +247,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     nextId: Math.max(Math.floor(num(r.nextId, "nextId", maxId + 1)), maxId + 1),
     harvested: record(r.harvested, "harvested", (e): e is number | null => e === null || isNum(e), (k) => TILE_KEY.test(k)),
     hits: record(r.hits, "hits", isNum, (k) => TILE_KEY.test(k)),
-    paths: record(r.paths, "paths", (e): e is PathTile => e === true || e === "earth" || e === "gravel" || e === "stone" || e === "flagstone" || e === "asphalt" || e === "rail" || e === "erail" || e === "belt", (k) => TILE_KEY.test(k)),
+    paths: record(r.paths, "paths", (e): e is PathTile => e === true || e === "earth" || e === "gravel" || e === "stone" || e === "flagstone" || e === "asphalt" || e === "rail" || e === "erail" || e === "strap" || e === "belt", (k) => TILE_KEY.test(k)),
     bridges: {},
     citizens,
     arrivalAt: isNum(r.arrivalAt) ? r.arrivalAt : null,

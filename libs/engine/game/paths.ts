@@ -6,7 +6,7 @@ import type { Ctx } from "./ctx.ts";
 import { revealed } from "./fog.ts"; // World systems
 import { tileKey } from "./graph.ts";
 import { add, missing, pay } from "./inventory.ts";
-import { improves, kindOf, stockOf, tileOf } from "./roads.ts";
+import { improves, isBelt, kindOf, stockOf, tileOf } from "./roads.ts";
 import { nameOf, say, unlockOf } from "./rules.ts";
 import { unused, used } from "./stats.ts";
 import { addTo, bridgeLimit } from "./walking.ts";
@@ -116,7 +116,7 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
       unused(c, st.id, half);
     }
   }
-  if (kind === "belt" || s.belts) beltStroke(c, tiles, on);
+  if (isBelt(kind) || s.belts) beltStroke(c, tiles, on);
   if (water) recheckLinks(c);
   c.events.push({ type: "pathChanged", on, n, ...(water ? { water } : {}) });
 }

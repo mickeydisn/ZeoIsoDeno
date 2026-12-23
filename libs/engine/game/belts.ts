@@ -1,11 +1,12 @@
 /**
- * Belts: paths of the kind "belt", directed by the way they were drawn. A belt takes from the
+ * Belts: paths of the kind "strap" (steam, age 6, a quarter as fast) or "belt", directed by the way they were drawn. A belt takes from the
  * building at its first tile (the output of a workshop, a reserve) and puts into the building at its
  * last tile (the input of a workshop, school or generator, or a reserve), `settings.beltPerMin`
  * pieces a minute, with no citizen. It needs electric power at one end.
  *
  *   state.belts: [{ tiles: ["x,y"...], acc }]   one per line, in the order it was drawn
  */
+import { isBelt } from "./roads.ts";
 import type { Ctx } from "./ctx.ts";
 import { accepts, isOff, keptOf } from "./conf.ts";
 import { tileKey } from "./graph.ts";
@@ -26,13 +27,13 @@ const next = (a: string, b: string) => {
 /** After a `path` action: records the new line of belt, or cuts the lines where tiles were taken off. */
 export function beltStroke(c: Ctx, tiles: Point[], on: boolean) {
   const { s } = c;
-  const isBelt = (k: string) => s.paths[k] === "belt";
+  const laid = (k: string) => isBelt(s.paths[k]);
   const known = new Set((s.belts ?? []).flatMap((b) => b.tiles));
   const lines: Belt[] = [];
   const cut = (belt: Belt) => {
     let run: string[] = [];
     for (const k of [...belt.tiles, ""]) {
-      if (k && isBelt(k)) run.push(k);
+      if (k && laid(k)) run.push(k);
       else if (run.length) {
         lines.push({ tiles: run, acc: 0 });
         run = [];
@@ -51,7 +52,7 @@ export function beltStroke(c: Ctx, tiles: Point[], on: boolean) {
     };
     for (const t of tiles) {
       const k = tileKey(t.x, t.y);
-      if (!isBelt(k) || known.has(k) || run.includes(k)) continue;
+      if (!laid(k) || known.has(k) || run.includes(k)) continue;
       if (run.length && !next(run[run.length - 1], k)) push();
       run.push(k);
     }
@@ -98,7 +99,11 @@ const isTarget = (rules: Rules, p: Placed) => {
 export function beltState(s: GameState, rules: Rules, belt: Belt): { from: Placed | null; to: Placed | null; power: number; why: Why | null } {
   const first = belt.tiles[0], last = belt.tiles[belt.tiles.length - 1];
   const froms = touching(s, first).filter((p) => isSource(rules, p));
-  const tos = touching(s, last).filter((p) => isTarget(rules, p));
+  // at its end, and the workshops it passes beside
+  // the tiles beside the middle of the line: one look per building, however long the line
+  const reach = new Set(belt.tiles.slice(1, -1).map(point).flatMap((p) => [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => tileKey(p.x + dx, p.y + dy)))));
+  const beside = s.placed.filter((p) => p.built && !isOff(p) && !!buildOf(rules, p.build)?.workshop && !froms.includes(p) && p.cells.some((c) => reach.has(tileKey(c.x, c.y))));
+  const tos = [...new Set([...beside, ...touching(s, last).filter((p) => isTarget(rules, p))])];
   // the best pair: something to carry that fits
   let from = froms[0] ?? null, to = tos.find((p) => p !== from) ?? null;
   for (const f of froms) {
@@ -109,7 +114,8 @@ export function beltState(s: GameState, rules: Rules, belt: Belt): { from: Place
       break;
     }
   }
-  const power = Math.max(powerAt(s, rules, point(first)), powerAt(s, rules, point(last)));
+  // the strap asks for no current: steam comes at age 6, long before any electric network
+  const power = s.paths[first] === "strap" ? 1 : Math.max(powerAt(s, rules, point(first)), powerAt(s, rules, point(last)));
   const why = !from ? { code: "belt_no_source" } : !to ? { code: "belt_no_target" } : power <= 0 ? { code: "no_power" } : null;
   return { from, to, power, why };
 }
@@ -128,7 +134,8 @@ export function stepBelts(c: Ctx, dt: number) {
   s.belts = s.belts.map((belt) => {
     const { from, to, power, why } = beltState(s, rules, belt);
     if (why || !from || !to) return belt.acc ? { ...belt, acc: 0 } : belt;
-    let acc = belt.acc + rules.settings.beltPerMin / 60 * power * dt;
+    let acc = belt.acc + rules.settings.beltPerMin / (s.paths[belt.tiles[0]] === "strap" ? 240 : 60) * power * dt;
+    let item = offered(rules, from).find((x) => roomFor(rules, to, x.id) > 0)?.id;
     for (const st of offered(rules, from)) {
       const n = Math.min(Math.floor(acc), st.n, roomFor(rules, to, st.id));
       if (n <= 0) continue;
@@ -136,8 +143,9 @@ export function stepBelts(c: Ctx, dt: number) {
       takeFrom(from.store, st.id, n);
       addTo(def.role === "depot" ? to.store : to.input, st.id, n);
       acc -= n;
+      item = st.id;
       break;
     }
-    return { ...belt, acc: Math.min(acc, 1) };
+    return { ...belt, acc: Math.min(acc, 1), ...(item ? { item } : {}) };
   });
 }
