@@ -2,6 +2,7 @@
  * The "vehicle" kit: the small things that move on the map (decor, one cell, heading
  * east), and the drawings the buildings reuse (locomotive, wagon, robot, plane).
  */
+import { grown, moved } from "./hameauOutils.ts";
 import { box, cyl, disc, lumps, part, type Piece, pieceArchetype, rod, smoke, type Rng } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 
@@ -58,16 +59,17 @@ export function plane(z = 0): Primitive[] {
   ];
 }
 
-const cart: Piece = (rng) => [
-  box("plank", 0.42, 0.34, 0.04, -0.17, 0, 0.2), box("wood", 0.42, 0.035, 0.12, -0.17, -0.17, 0.22), box("wood", 0.42, 0.035, 0.12, -0.17, 0.17, 0.22), box("wood", 0.035, 0.34, 0.12, -0.38, 0, 0.22),
-  disc("log", -0.18, -0.21, 0.15, 0.15, 0.04), disc("log", -0.18, 0.21, 0.15, 0.15, 0.04), disc("iron", -0.18, -0.235, 0.15, 0.035, 0.012, 8), disc("iron", -0.18, 0.235, 0.15, 0.035, 0.012, 8),
-  ...lumps(["plankPale", "cream"], -0.18, 0, 0.13, 0.1, 5, 0.07, rng).map((p) => ({ ...p, pos: [p.pos![0], p.pos![1], p.pos![2] * 0.5 + 0.24] as [number, number, number] })),
-  rod([0.02, -0.11, 0.23], [0.3, -0.11, 0.27], 0.016, 0.016, "log", 5), rod([0.02, 0.11, 0.23], [0.3, 0.11, 0.27], 0.016, 0.016, "log", 5),
+/** Drawn small, then grown: the horse's head reaches a person's, cart and horse fill the tile. */
+const cart: Piece = (rng) => moved(grown([
+  box("plank", 0.42, 0.34, 0.04, -0.17, 0, 0.29), box("wood", 0.42, 0.035, 0.12, -0.17, -0.17, 0.31), box("wood", 0.42, 0.035, 0.12, -0.17, 0.17, 0.31), box("wood", 0.035, 0.34, 0.12, -0.38, 0, 0.31),
+  disc("log", -0.18, -0.21, 0.19, 0.19, 0.04), disc("log", -0.18, 0.21, 0.19, 0.19, 0.04), disc("iron", -0.18, -0.235, 0.19, 0.045, 0.012, 8), disc("iron", -0.18, 0.235, 0.19, 0.045, 0.012, 8),
+  ...lumps(["plankPale", "cream"], -0.18, 0, 0.13, 0.1, 5, 0.07, rng).map((p) => ({ ...p, pos: [p.pos![0], p.pos![1], p.pos![2] * 0.5 + 0.33] as [number, number, number] })),
+  rod([0.02, -0.11, 0.3], [0.3, -0.11, 0.29], 0.016, 0.016, "log", 5), rod([0.02, 0.11, 0.3], [0.3, 0.11, 0.29], 0.016, 0.016, "log", 5),
   // the horse
   box("log", 0.24, 0.14, 0.14, 0.24, 0, 0.21), rod([0.33, 0, 0.32], [0.42, 0, 0.47], 0.055, 0.04, "log", 7), rod([0.4, 0, 0.47], [0.465, 0, 0.4], 0.045, 0.03, "log", 7),
   box("tar", 0.09, 0.03, 0.06, 0.37, 0, 0.45), rod([0.13, 0, 0.32], [0.08, 0, 0.2], 0.025, 0.01, "tar", 5),
   ...[[0.15, -0.05], [0.15, 0.05], [0.33, -0.05], [0.33, 0.05]].map(([x, y]) => rod([x, y, 0], [x, y, 0.23], 0.022, 0.028, "tar", 5)),
-];
+], 1.11), -0.045, 0);
 
 export const VEHICLE_PIECES: Record<string, Piece> = {
   charrette: cart,

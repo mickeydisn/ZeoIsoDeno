@@ -6,7 +6,8 @@
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { log, rock, rod } from "./camp.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
-import { at, binding, mix, type Piece, quad, skin } from "./age1.ts";
+import { at, binding, mix, type Piece, quad, skin, pen } from "./age1.ts";
+import { dryingRack, logBench, vegetables, woodStack } from "./yardThings.ts";
 
 /** A sheaf of straw hanging (or lying) from its tie towards `dir`. */
 function sheaf(tie: Vec3, dir: Vec3, spread: number, rng: Rng, flowers = false): Primitive[] {
@@ -34,6 +35,7 @@ const stake = (x: number, y: number, h: number, r = 0.045): Primitive[] => [rod(
 
 /** A tall narrow cone of hides, painted, its long poles crossing high above. */
 const tipi: Piece = (rng) => {
+  const { Z, skin, quad, rod } = pen(0.78, 0.44);
   const out: Primitive[] = [], N = 16, STEP = 360 / N, H = 1.5, r = (z: number) => 0.84 * (1 - z / 1.75);
   const sag = Array.from({ length: N }, () => (rng() - 0.5) * 0.05);
   const P = (i: number, z: number, lift = 0) => at(90 + i * STEP, r(z) + lift + (z > 0 && z < H ? sag[(i + N) % N] * (1 - z / H) : 0), z);
@@ -55,18 +57,20 @@ const tipi: Piece = (rng) => {
     const t = 10 + i * 40;
     out.push(rod(at(t, 0.88, 0), at(t + 180, 0.17 + rng() * 0.08, 2.02 + rng() * 0.14), 0.028, 0.015, "polePale", 6));
   }
-  out.push(cyl("rope", 0.13, 0.1, 0, 0, H - 0.02, 12, 0.1));
+  out.push(cyl("rope", 0.1, 0.08, 0, 0, Z(H) - 0.02, 12, 0.08));
+  out.push(...dryingRack(0.66, -0.72), ...woodStack(-0.72, -0.66), ...logBench(-0.66, 0.74), ...vegetables(0.7, 0.68, rng));
   return out;
 };
 
 /** A curved tusk from its foot, bending in over the dome. */
-function tusk(t: number, r: number, top: number, thick: number): Primitive[] {
+function tusk(t: number, r: number, top: number, thick: number, { rod } = pen(0.8, 0.8)): Primitive[] {
   const pts = [at(t, r, 0), at(t, r * 0.99, top * 0.45), at(t, r * 0.8, top * 0.78), at(t + 4, r * 0.52, top * 0.97), at(t + 9, r * 0.3, top * 0.96)];
   return pts.slice(1).map((p, k) => rod(pts[k], p, thick * (1 - k * 0.2), thick * (0.8 - k * 0.2), k % 2 ? "ivory" : "ivoryB", 7));
 }
 
 /** A low dark dome of furred hides under mammoth tusks, a skull over its door. */
 const mammoth: Piece = (rng) => {
+  const { quad, rod, rock } = pen(0.8, 0.8);
   const out: Primitive[] = [], N = 18, STEP = 360 / N;
   const BELL: [number, number][] = [[0.88, 0], [0.82, 0.35], [0.66, 0.65], [0.4, 0.88], [0.1, 1.0]];
   for (let i = 0; i < N; i++) {
@@ -89,21 +93,22 @@ const mammoth: Piece = (rng) => {
     const t = i * (360 / 14);
     if (Math.abs(((t - 90 + 540) % 360) - 180) > 30) out.push(rock("stone", at(t, 0.91, 0)[0], at(t, 0.91, 0)[1], 0.03, 0.07, 0.065, 0.05, rng, 0.12));
   }
+  out.push(...dryingRack(0.66, -0.74), ...woodStack(-0.72, -0.68), ...logBench(-0.68, 0.76), ...vegetables(0.7, 0.72, rng));
   return out;
 };
 
 /** The gatherer's place: a great stump with the axe planted in it, split logs, a basket of fruit. */
 const gatherer: Piece = (rng) => {
   const out: Primitive[] = [cyl("bark", 0.32, 0.38, -0.2, 0.05, 0, 14, 0.28), cyl("cut", 0.27, 0.012, -0.2, 0.05, 0.38, 14), cyl("ring", 0.16, 0.016, -0.2, 0.05, 0.38, 12), cyl("cut", 0.09, 0.02, -0.2, 0.05, 0.38, 10)];
-  out.push(rod([-0.2, 0.05, 0.48], [0.3, 0.22, 1.28], 0.045, 0.038, "polePale", 7), box("flint", 0.36, 0.11, 0.26, -0.22, 0.04, 0.37), box("iron", 0.08, 0.13, 0.28, -0.4, 0.04, 0.36), binding([-0.2, 0.05, 0.48], [0.3, 0.22, 1.28], 0.1, 0.065));
+  out.push(rod([-0.2, 0.05, 0.46], [0.11, 0.16, 0.96], 0.035, 0.03, "polePale", 7), box("flint", 0.27, 0.09, 0.19, -0.22, 0.04, 0.37), box("iron", 0.06, 0.11, 0.21, -0.35, 0.04, 0.36), binding([-0.2, 0.05, 0.46], [0.11, 0.16, 0.96], 0.1, 0.05));
   for (let i = 0; i < 9; i++) {
     const row = i < 4 ? 0 : i < 7 ? 1 : 2, k = i - [0, 4, 7][row], x = 0.3 + k * 0.15 + row * 0.075, z = 0.075 + row * 0.13;
     out.push(rod([x, -0.72, z], [x, -0.14 - row * 0.05, z], 0.075, 0.07, "bark", 8), rod([x, -0.15 - row * 0.05, z], [x, -0.13 - row * 0.05, z], 0.062, 0.062, "cut", 8));
   }
   for (const s of [-1, 1]) out.push(...stake(-0.45 + s * 0.4, -0.65, 0.75));
   out.push(rod([-0.9, -0.65, 0.66], [0, -0.65, 0.66], 0.025, 0.025, "pole", 6), skin("flap", [-0.72, -0.63, 0.66], [-0.32, -0.63, 0.66], [-0.5, -0.56, 0.14], 0.03));
-  out.push(...basket(0.55, 0.5, 0.25, 0.3, "bark"));
-  for (let i = 0; i < 14; i++) out.push(rock(i % 3 ? "fruit" : "leaf", 0.55 + (rng() - 0.5) * 0.3, 0.5 + (rng() - 0.5) * 0.3, 0.31 + rng() * 0.05, 0.055, 0.055, 0.05, rng, 0.08));
+  out.push(...basket(0.55, 0.5, 0.18, 0.21, "bark"));
+  for (let i = 0; i < 14; i++) out.push(rock(i % 3 ? "fruit" : "leaf", 0.55 + (rng() - 0.5) * 0.22, 0.5 + (rng() - 0.5) * 0.22, 0.22 + rng() * 0.04, 0.042, 0.042, 0.038, rng, 0.08));
   out.push(...log([-0.75, 0.6, 0.06], [-0.3, 0.75, 0.06], 0.065, "bark", "cut"));
   return out;
 };
@@ -123,7 +128,7 @@ const stonePicker: Piece = (rng) => {
   for (const [x, y, h] of posts) out.push(...stake(x, y, h));
   for (let k = 0; k < 2; k++) out.push(rod([posts[k][0], posts[k][1], 0.45], [posts[k + 1][0], posts[k + 1][1], 0.45], 0.022, 0.022, "rope", 5));
   out.push(...stake(0.6, -0.55, 0.9, 0.055), rod([0.25, -0.62, 0.95], [0.95, -0.5, 0.72], 0.032, 0.026, "polePale", 6), rod([0.3, -0.61, 0.92], [0.3, -0.6, 0.45], 0.012, 0.012, "rope", 4));
-  out.push(...basket(0.55, 0.55, 0.28, 0.4), ...[0, 1, 2].map((i) => rock("stone", 0.48 + i * 0.09, 0.55 + (i % 2) * 0.08, 0.41, 0.1, 0.09, 0.08, rng, 0.14)));
+  out.push(...basket(0.55, 0.55, 0.19, 0.27), ...[0, 1, 2].map((i) => rock("stone", 0.49 + i * 0.06, 0.55 + (i % 2) * 0.05, 0.28, 0.07, 0.065, 0.055, rng, 0.14)));
   for (let i = 0; i < 8; i++) out.push(rock("stone", -0.75 + rng() * 1.3, 0.72 + rng() * 0.18, 0.02, 0.055, 0.05, 0.035, rng, 0.2, 0));
   return out;
 };
@@ -138,7 +143,7 @@ const fibrePicker: Piece = (rng) => {
   out.push(rod([-0.95, -0.27, 1.08], [0.95, -0.27, 1.08], 0.038, 0.038, "pole", 7));
   for (const [i, x] of [-0.5, -0.12, 0.27, 0.6].entries()) out.push(...sheaf([x, -0.24, 0.98], [0, 0.14, i < 2 ? -0.66 : -0.55], i < 2 ? 0.19 : 0.14, rng));
   out.push(...sheaf([-0.2, 0.55, 0.11], [0.55, 0.14, -0.02], 0.17, rng));
-  out.push(...basket(0.62, 0.42, 0.21, 0.3, "straw"), ...basket(-0.68, 0.45, 0.17, 0.22, "straw"));
+  out.push(...basket(0.62, 0.42, 0.16, 0.22, "straw"), ...basket(-0.68, 0.45, 0.13, 0.17, "straw"));
   return out;
 };
 

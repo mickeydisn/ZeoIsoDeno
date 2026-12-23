@@ -4,6 +4,7 @@
  * (comme celles de camp.ts) dans le repère de l'emprise : x vers l'est, y vers le sud, z vers le haut,
  * origine au centre de l'emprise.
  */
+import { SIZE } from "./scaleTable.ts";
 import { alignZ } from "../../../asset/voxelEnv/primitives.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { ground, rock, rod } from "./camp.ts";
@@ -187,7 +188,8 @@ export function barrow(rng: Rng, loads: string[] = [], n = 5): Primitive[] {
     const k = 0.075 + 0.04 * rng();
     out.push(rock(loads[i % loads.length], -0.14 + 0.3 * rng() - 0.0, (rng() - 0.5) * 0.2, 0.26 + 0.05 * (i % 3), k * 1.1, k, k * 0.8, rng, 0.2, 0));
   }
-  return out;
+  // drawn large above, then brought to the scale table (handles to wheel: 1.11 tiles as drawn)
+  return grown(out, SIZE.barrow / 1.11);
 }
 
 /** Le miroir d'une scène : x devient -x (`axis` "x") ou y devient -y ("y"). Les formes des primitives sont symétriques : seuls la place et l'angle changent. */

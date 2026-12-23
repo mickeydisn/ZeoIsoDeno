@@ -11,6 +11,8 @@
  * Vus de dessus, à 40-64 px la case, les gros objets se lisent sans texte ; pas de couleur vive,
  * sauf la braise et la flamme (matière `fire`, que la page remplace par de vraies flammes).
  */
+import { dryingRack, HAMLET, logBench, vegetables, woodStack } from "./yardThings.ts";
+import { SIZE } from "./scaleTable.ts";
 import { BOATS_MOVING } from "./boatsMoving.ts";
 import { WORKS_MOVING } from "./worksMoving.ts";
 import { FORGED_HAND_MOVING } from "./forgedMoving.ts";
@@ -236,11 +238,13 @@ const relais: Piece = (_p, rng) => {
     load.forEach((r, i) => o.push(rock(r, x + (i - 1) * 0.09 + tilt, y + (i % 2) * 0.04 - 0.02, h + 0.04 + 0.03 * (i % 2), 0.12, 0.11, 0.1, rng, 0.2, 0)));
     return o;
   };
-  out.push(...hotte(-0.62, 0.2, 0.56, ["fibre", "fibreB", "fibre"]), ...hotte(-0.2, 0.5, 0.5, ["stone", "stoneTop", "stoneDark"], 0.0), ...hotte(-0.62, 0.58, 0.46, ["hide", "hideB"]));
+  const panniers = [...hotte(-0.62, 0.2, 0.56, ["fibre", "fibreB", "fibre"]), ...hotte(-0.2, 0.5, 0.5, ["stone", "stoneTop", "stoneDark"], 0.0), ...hotte(-0.62, 0.58, 0.46, ["hide", "hideB"])];
+  // drawn large, then shrunk on the spot: a full pannier reaches the hips, not the head
+  out.push(...moved(grown(moved(panniers, 0.48, -0.42), 0.72), -0.48, 0.42));
   // un bâton de portage posé en travers, avec ses deux paniers pendus
   out.push(rod([0.0, 0.2, 0.3], [0.9, 0.02, 0.3], 0.025, 0.025, "polePale", 5), cyl("wicker", 0.1, 0.2, 0.12, 0.2, 0.0, 9, 0.14), cyl("wicker", 0.1, 0.2, 0.8, 0.04, 0.0, 9, 0.14), rock("fibre", 0.12, 0.2, 0.2, 0.12, 0.12, 0.07, rng, 0.2, 0), rock("fibreB", 0.8, 0.04, 0.2, 0.12, 0.12, 0.07, rng, 0.2, 0));
   // la grande brouette chargée de pierres, bien au milieu
-  out.push(...moved(turned(grown(barrow(rng, ["stone", "stoneTop", "stoneDark"], 7), 1.3), -0.5), 0.4, -0.38));
+  out.push(...moved(turned(barrow(rng, ["stone", "stoneTop", "stoneDark"], 7), -0.5), 0.4, -0.38));
   // ballots à dos, sac de cuir et deux caisses cerclées, au sud
   out.push(sack("hide", 0.22, 0.78, 0, 0.24, rng), sack("hideB", 0.5, 0.86, 0, 0.2, rng), sack("hide", 0.75, 0.72, 0, 0.18, rng), box("plank", 0.3, 0.24, 0.2, 0.78, 0.35, 0, 0.15), box("plankB", 0.26, 0.2, 0.16, 0.8, 0.36, 0.2, -0.2), box("rope", 0.32, 0.03, 0.02, 0.78, 0.35, 0.1, 0.15));
   // le mât à fanion au nord-est
@@ -410,21 +414,21 @@ function cabin(rng: Rng, v: number, hx: number, hy: number, courses: number, roo
   const w = logWalls(hx, hy, courses, 11 + extra, r);
   out.push(...w.prims);
   // short eaves: the logs and their crossed ends stay visible from above; only the thatch fringe hangs past the walls
-  const top = w.top, H = 0.62 + 0.05 * rng(), z0 = top - 0.04, wid = 2 * hy + 2 * r + 0.06, len = 2 * hx + 2 * r + 0.1, hwRoof = wid / 2 - 0.05;
+  const top = w.top, H = 0.42 + 0.04 * rng(), z0 = top - 0.04, wid = 2 * hy + 2 * r + 0.06, len = 2 * hx + 2 * r + 0.1, hwRoof = wid / 2 - 0.05;
   out.push(...(roof === "thatch" ? thatchRoof(0, 0, z0, len, wid, H, 3 + v + extra) : shingleRoof(0, 0, z0, len, wid, H, 3 + v + extra)));
   // the gable ends: vertical boards in the triangle under the roof
   const hb = hy + r, Hb = H * (hb / hwRoof);
   for (const s of [-1, 1]) out.push(...gableBoards(s * (hx + r + 0.03), s, top - 0.04, hb, Hb));
   // the plank door (tall, with its frame), a window with its shutter, and a doorstep
-  const dh = Math.min(0.9, top - 0.1);
+  const dh = Math.min(SIZE.door, top - 0.1);
   if (door === "gable") out.push(...plankDoor(hx + r + 0.02, 0, 0.04, [1, 0], 0.5, dh), box("plank", 0.34, 0.8, 0.06, hx + r + 0.17, 0, 0));
   else out.push(...plankDoor(0.2, hy + r + 0.02, 0.04, [0, 1], 0.5, dh), box("plank", 0.8, 0.34, 0.06, 0.2, hy + r + 0.17, 0));
   const wx = door === "gable" ? 0.45 : -0.55, wy = door === "gable" ? hy + r + 0.02 : -hy - r - 0.02;
   out.push(box("dark", 0.34, 0.04, 0.3, wx, wy, 0.42), box("beam", 0.44, 0.07, 0.06, wx, wy + 0.01, 0.72), box("beam", 0.44, 0.07, 0.06, wx, wy + 0.01, 0.37), box("beam", 0.06, 0.07, 0.35, wx - 0.2, wy + 0.01, 0.38), box("beam", 0.06, 0.07, 0.35, wx + 0.2, wy + 0.01, 0.38));
   // the stone chimney on the back slope, a tapering stack of grey stones with a dark mouth
   const cx = -hx * 0.35, cd = hwRoof * 0.42, cz = z0 + H * (1 - cd / hwRoof);
-  out.push(box("stone", 0.44, 0.44, 0.78, cx, -cd, cz - 0.1), box("stoneTop", 0.4, 0.04, 0.05, cx, -cd + 0.22, cz + 0.2), box("stoneDark", 0.4, 0.04, 0.05, cx, -cd + 0.22, cz + 0.45), box("stoneDark", 0.52, 0.52, 0.07, cx, -cd, cz + 0.62), box("dark", 0.28, 0.28, 0.02, cx, -cd, cz + 0.69), box("stoneTop", 0.6, 0.12, 0.05, cx, -cd + 0.32, cz - 0.08));
-  out.push(...smoke(cx + 0.02, -cd, cz + 0.8, 2, rng, 0.08));
+  out.push(box("stone", 0.34, 0.34, 0.42, cx, -cd, cz - 0.1), box("stoneTop", 0.31, 0.04, 0.05, cx, -cd + 0.17, cz + 0.14), box("stoneDark", 0.4, 0.4, 0.06, cx, -cd, cz + 0.3), box("dark", 0.22, 0.22, 0.02, cx, -cd, cz + 0.35), box("stoneTop", 0.46, 0.1, 0.05, cx, -cd + 0.24, cz - 0.08));
+  out.push(...smoke(cx + 0.02, -cd, cz + 0.45, 2, rng, 0.08));
   return out;
 }
 
@@ -434,37 +438,36 @@ function cabin(rng: Rng, v: number, hx: number, hy: number, courses: number, roo
  * ends at both corners. The house sits in the north of the footprint; a woodpile, a chopping stump and a doorstep fill the south.
  */
 const cabaneA: Piece = (_p, rng, _hr, _f, v) => {
-  const r = 0.105, hx = 0.8, hy = 0.64, cy0 = -0.3, courses = 8;
+  const r = 0.105, hx = 0.72, hy = 0.56, cy0 = -0.6, courses = 4;
   const out: Primitive[] = [...ground("earth", 1.42, 0.7, 1.02, 108)];
   const w = logWallsFull(hx, hy, courses, 21 + v, r), T = w.top;
   const house: Primitive[] = [...w.prims];
   // straw roof: its outer surface meets the south wall plane at the eave, so the south overhang stays very short
-  const hwR = hy + r + 0.02, H = hwR * 0.8, len = 2 * hx + 0.2;
+  const hwR = hy + r + 0.02, H = hwR * 0.46, len = 2 * hx + 0.2;
   house.push(...strawRoof(0, 0, T - 0.02, len, 2 * hwR, H, 5 + v));
   // the boards under the gables
   const hb = hy + r, Hb = H * (hb / hwR);
   for (const s of [-1, 1]) house.push(...gableBoards(s * (hx + 0.16), s, T - 0.05, hb, Hb));
   // door and window on the long south wall (the logs' outer face is at y = hy + r)
-  house.push(...southDoor(-0.36, hy + r, 0.5, 1.02), ...southWindow(0.5, hy + r, 0.9));
+  house.push(...southDoor(-0.3, hy + r, 0.42, SIZE.door), ...southWindow(0.4, hy + r, 0.48, 0.24, 0.2));
   // the chimney of grey stones on the north slope, its foot buried in the straw
   const cd = hwR * 0.42, cz = T - 0.02 + H * (1 - cd / hwR);
-  house.push(...stoneChimney(-0.35, -cd, cz - 0.3, H * 0.34 + 0.75, 0.36, 5 + v));
-  house.push(...smoke(-0.35, -cd, cz + H * 0.34 + 0.6, 2, rng, 0.06));
+  house.push(...stoneChimney(-0.35, -cd, cz - 0.3, 0.48, 0.27, 5 + v));
+  house.push(...smoke(-0.35, -cd, cz + 0.28, 2, rng, 0.06));
   out.push(...moved(house, 0, cy0));
-  // the front yard: a doorstep of two split logs, a woodpile with the log ends toward the camera, a stump with an axe
+  // the front yard: a doorstep of two split logs, the woodpile and its stump, a bench, a drying rack and the kitchen garden
   const fy = cy0 + hy + r, fl = v === 2 ? -1 : 1;
-  out.push(...trunk([-0.62, fy + 0.2, 0.06], [-0.1, fy + 0.2, 0.06], 0.07, "log^0", "logCut^0", 7, 2), ...trunk([-0.6, fy + 0.34, 0.04], [-0.08, fy + 0.34, 0.04], 0.05, "logB^0", "logCut^0", 7, 2));
-  [[0.48, 0], [0.66, 0], [0.84, 0], [0.57, 1], [0.75, 1], [0.66, 2]].forEach(([x, k], i) => out.push(...trunk([fl * x, fy + 0.2, 0.09 + k * 0.15], [fl * x, fy + 0.62, 0.09 + k * 0.15], 0.085, i % 2 ? "log^0" : "logB^0", "logCut^0", 7, 2)));
-  out.push(box("woodDark^0", 0.6, 0.05, 0.04, fl * 0.66, fy + 0.65, 0.0));
-  out.push(cyl("log^0", 0.15, 0.24, -fl * 0.62, 1.2, 0, 9, 0.14), cyl("logCut^0", 0.13, 0.012, -fl * 0.62, 1.2, 0.24, 9), rod([-fl * 0.62, 1.2, 0.24], [-fl * 0.5, 1.15, 0.52], 0.022, 0.02, "polePale", 5), box("stoneTop", 0.05, 0.12, 0.1, -fl * 0.5, 1.15, 0.46));
+  out.push(...trunk([-0.54, fy + 0.16, 0.05], [-0.08, fy + 0.16, 0.05], 0.055, "log^0", "logCut^0", 7, 2), ...trunk([-0.52, fy + 0.28, 0.035], [-0.1, fy + 0.28, 0.035], 0.04, "logB^0", "logCut^0", 7, 2));
+  [[0.44, 0], [0.56, 0], [0.68, 0], [0.8, 0], [0.5, 1], [0.62, 1], [0.74, 1], [0.56, 2], [0.68, 2]].forEach(([x, k], i) => out.push(...trunk([fl * x, fy + 0.12, 0.06 + k * 0.1], [fl * x, fy + 0.46, 0.06 + k * 0.1], 0.058, i % 2 ? "log^0" : "logB^0", "logCut^0", 7, 2)));
+  out.push(cyl("log^0", 0.11, 0.17, fl * 0.68, 0.72, 0, 9, 0.1), cyl("logCut^0", 0.095, 0.012, fl * 0.68, 0.72, 0.17, 9), rod([fl * 0.68, 0.72, 0.17], [fl * 0.77, 0.69, 0.38], 0.018, 0.016, "polePale", 5), box("stoneTop", 0.04, 0.09, 0.07, fl * 0.77, 0.69, 0.33));
+  out.push(...logBench(-fl * 0.66, fy + 0.2, HAMLET), ...dryingRack(-fl * 0.55, 0.62, ["hide", "hideB"], HAMLET), ...vegetables(-fl * 0.5, 1.14, rng), ...woodStack(fl * 0.66, 1.16, HAMLET));
   return out;
 };
 
 /** The big cabin: 3 x 3, shingle roof, the door on the south long wall. */
 const cabaneB: Piece = (_p, rng, _hr, _f, v) => {
-  const out: Primitive[] = [...ground("earth", 1.46, 1, 1, 109), ...cabin(rng, v, 1.2, 0.95, 5, "shingle", "side", 1)];
-  out.push(...barrel(-1.25, 1.2, 0.34, 0.14));
-  [[1.1, 1.27, 0.08], [1.35, 1.27, 0.08], [1.23, 1.27, 0.24]].forEach(([x, y, z]) => out.push(...trunk([x, y - 0.1, z], [x, y + 0.1, z], 0.08, "log", "logCut", 7, 2)));
+  const out: Primitive[] = [...ground("earth", 1.46, 1, 1, 109), ...cabin(rng, v, 1.12, 0.78, 4, "shingle", "side", 1)];
+  out.push(...barrel(-1.25, 1.14, 0.3, 0.12), ...woodStack(1.2, 1.18, HAMLET), ...logBench(-0.62, 1.2, HAMLET), ...dryingRack(0.55, -1.26, ["hide", "hideB"], HAMLET), ...vegetables(-0.9, -1.26, rng), ...vegetables(-0.4, -1.26, rng));
   return out;
 };
 
@@ -496,6 +499,7 @@ export const hameau: BuildingArchetype = {
   label: "Hamlet: the age 2 buildings (workshops, mines, furnace, granary, relay, log cabins)",
   defaults: HAMEAU_DEFAULTS,
   palette: {
+    leaf: "#5f7a34", fruit: "#a8382c", dirt: "#6a4f34",
     earth: "#7a6040", earthDark: "#5b4631", spoil: "#5a4a3a", dark: "#17110d", pitDark: "#0d0a08",
     woodB: "#664c31", log: "#5a4630", logB: "#50402c", logC: "#675139", logCut: "#cdb07c", woodDark: "#46362a", woodCut: "#dcc08c",
     wood: "#6e5236", plank: "#7a5f3f", plankB: "#6a5136", plankPale: "#957a52", wall: "#9c7648",
@@ -519,6 +523,7 @@ export const hameau: BuildingArchetype = {
     soot: "#2a292b", sootHi: "#46444a", gourd: "#c0a463", gourdB: "#a38848", gourdG: "#86924f", mortarStone: "#77746d",
   },
   materials: {
+    leaf: "leaf", fruit: "plain", dirt: "soil",
     earth: "soil", earthDark: "soil", spoil: "soil", dark: "plain", pitDark: "plain",
     log: "bark", logB: "bark", logC: "bark", logCut: "wood", woodDark: "wood", woodCut: "wood",
     wood: "wood", woodB: "wood", plank: "wood", plankB: "wood", plankPale: "wood", wall: "wood", roofWood: "wood", roofWoodB: "wood",
