@@ -8,7 +8,7 @@ import { SPECIALITY, townHomes, townPeople, townRank } from "@iso-engine/game/to
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { placeable } from "@iso-game/3d/placeable.ts";
 import { Crowd } from "./folk.ts";
-import { geometryOf } from "./works.ts";
+import { geometryOf, modelOf } from "./works.ts";
 
 const MOST_WALKERS = 40, TRADES = ["none", "farmer", "builder", "cook"] as const;
 /** Where the houses stand around the middle, the nearest first. */
@@ -27,10 +27,12 @@ export class TownView {
     for (const m of this.walkers.meshes) m.frustumCulled = false;
   }
 
-  private put(rules: Rules, build: string, x: number, z: number): boolean {
-    const model = rules.builds.find((b) => b.id === build)?.building, y = this.height(x, z);
+  private put(rules: Rules, build: string, x: number, z: number, age: number): boolean {
+    const def = rules.builds.find((b) => b.id === build), seed = Math.abs(x * 7 + z), y = this.height(x, z);
+    // the drawing of a build is not always its `building` (huts have variants): the same choice as at the camp
+    const model = def && modelOf(def, seed, age);
     if (!model || y === null) return false;
-    const mesh = new THREE.Mesh(geometryOf(placeable(model, { x: 0, y: 0, r: 0, seed: Math.abs(x * 7 + z) })), this.material);
+    const mesh = new THREE.Mesh(geometryOf(placeable(model, { x: 0, y: 0, r: 0, seed })), this.material);
     mesh.position.set(x + 0.5, y + 0.03, z + 0.5);
     this.houses.add(mesh);
     return true;
@@ -44,13 +46,13 @@ export class TownView {
       this.houses.clear();
       let all = true;
       for (const t of towns) {
-        all = this.put(rules, "campfire", t.x, t.y) && all;
+        all = this.put(rules, "campfire", t.x, t.y, s.age) && all;
         for (let i = 0; i < townHomes(t) && i < SPOTS.length; i++) {
-          this.put(rules, townRank(t) >= 3 && i % 2 === 0 ? "timberhouse" : "hut", t.x + SPOTS[i][0], t.y + SPOTS[i][1]);
+          this.put(rules, townRank(t) >= 3 && i % 2 === 0 ? "timberhouse" : "hut", t.x + SPOTS[i][0], t.y + SPOTS[i][1], s.age);
         }
-        this.put(rules, "carriage", t.x + 2, t.y + 1);
-        this.put(rules, SPECIALITY[t.biome]?.build ?? "woodpile", t.x - 10, t.y + 2);
-        if (townRank(t) >= 2) this.put(rules, "woodpile", t.x + 10, t.y - 2);
+        this.put(rules, "carriage", t.x + 2, t.y + 1, s.age);
+        this.put(rules, SPECIALITY[t.biome]?.build ?? "woodpile", t.x - 10, t.y + 2, s.age);
+        if (townRank(t) >= 2) this.put(rules, "woodpile", t.x + 10, t.y - 2, s.age);
       }
       // the ground of a far town may not be loaded yet: tried again at the next look
       this.key = all ? key : "";
