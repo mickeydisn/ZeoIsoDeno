@@ -2,11 +2,11 @@
  * Age 5, the roads and the sea: sorting warehouse, port, caravanserai, watchtower and lighthouse (kit "ages").
  * Sailcloth, timber and cut stone.
  */
+import { caravanCourt, harbourDock } from "./forgedRoads.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
-import { tileRoof } from "./bourg.ts";
-import { rock, rod, rope } from "./camp.ts";
+import { rock, rod, } from "./camp.ts";
 import { barrel, box, cyl, ground, ladder, post, sack } from "./hameauOutils.ts";
-import { type AgePiece, awning, crate, hangingLamp, jar, stock, stoneBlock, tent, wheel } from "./ageTools.ts";
+import { type AgePiece, awning, crate, hangingLamp, jar, stock, stoneBlock, wheel } from "./ageTools.ts";
 
 /** Sorting warehouse 4 x 4: an open hall with a sailcloth roof at the back, four bins of sorted goods in front. */
 const entrepotTri: AgePiece = (rng, _hr, fill) => {
@@ -28,60 +28,6 @@ const entrepotTri: AgePiece = (rng, _hr, fill) => {
   out.push(post(0.9, -0.1, 1.0, 0.05), rod([0.4, -0.1, 0.98], [1.4, -0.1, 0.98], 0.025, 0.025, "iron", 5), cyl("brass", 0.2, 0.04, 0.45, -0.1, 0.55, 10), cyl("brass", 0.2, 0.04, 1.35, -0.1, 0.55, 10));
   for (const x of [0.45, 1.35]) out.push(rod([x, -0.1, 0.58], [x, -0.1, 0.98], 0.01, 0.01, "rope", 4));
   out.push(...crate(-0.9, 1.7, 0, 0.3, rng() * 0.4));
-  return out;
-};
-
-/** Port 4 x 4: stone quay to the north, water with a plank pier, a treadwheel crane and a boat with its sail. */
-const port: AgePiece = (rng, _hr, fill) => {
-  const out: Primitive[] = [];
-  out.push(box("river", 3.96, 2.3, 0.04, 0, 0.83, 0), ...stoneBlock(-1.95, 1.95, -1.95, -0.32, 0.18));
-  for (let i = 0; i < 8; i++) out.push(box("riverHi", 0.24 + rng() * 0.2, 0.035, 0.006, -1.6 + rng() * 3.2, 0.1 + rng() * 1.7, 0.04));
-  // the pier
-  for (let i = 0; i < 9; i++) out.push(box(i % 2 ? "plank" : "plankB", 0.95, 0.22, 0.06, -0.45, -0.22 + i * 0.245, 0.17));
-  for (const y of [0.3, 1.15, 1.9]) for (const x of [-0.93, 0.03]) out.push(cyl("log", 0.07, 0.36, x, y, 0, 7));
-  // the crane: mast, arm over the water, treadwheel, hanging crate
-  out.push(cyl("cut", 0.4, 0.2, 1.1, -0.75, 0.18, 10), post(1.1, -0.75, 2.0, 0.1, "woodB", 8), rod([1.1, -1.25, 1.55], [1.1, 0.75, 2.05], 0.07, 0.055, "woodB", 7));
-  out.push(rod([1.1, -0.75, 1.2], [1.1, -0.1, 1.83], 0.04, 0.04, "pole", 6), ...wheel(1.45, -0.75, 0.85, 0.55, "x"));
-  out.push(rod([1.1, 0.7, 2.02], [1.1, 0.7, 0.85], 0.02, 0.02, "rope", 4), ...crate(1.1, 0.7, 0.45, 0.45, 0.3));
-  // the boat
-  const hull = (role: string, sx: number, sy: number, z: number, h: number): Primitive => ({ shape: "hull", role, pos: [-1.45, 0.85, z], planes: [[1, 0, 0, sx], [-1, 0, 0, sx], [0, 1, 0, sy], [0, -1, 0, sy], [1, 0.45, 0, sx * 1.15 + 0.12], [-1, 0.45, 0, sx * 1.15 + 0.12], [1, -0.45, 0, sx * 1.15 + 0.12], [-1, -0.45, 0, sx * 1.15 + 0.12], [0, 0, 1, h], [0, 0, -1, 0]] });
-  out.push(hull("woodDark", 0.36, 0.85, 0.02, 0.2), hull("wood", 0.29, 0.75, 0.2, 0.05), box("plankPale", 0.5, 0.14, 0.04, -1.45, 0.5, 0.26));
-  out.push(post(-1.45, 0.9, 1.6, 0.04, "pole"), box("sail", 0.82, 0.05, 0.8, -1.45, 0.94, 0.6), box("sailStripe", 0.83, 0.06, 0.16, -1.45, 0.94, 0.9), ...hangingLamp(-1.45, 0.9, 1.55, 0.25));
-  out.push(...rope([-1.1, 0.4, 0.25], [-0.93, 0.3, 0.36], 0.08, 0.018, "rope", 3));
-  // the harbour house and the goods on the quay: the output
-  out.push(...stoneBlock(-1.85, -0.75, -1.85, -1.05, 0.55, 0.18), ...tileRoof(-1.3, -1.45, 0.73, 1.2, 0.92, 0.45, 4, 31));
-  out.push(...stock(fill, -0.45, -1.7, 3, 3, 0.38, 0.38, 2, 0.24, (x, y, z, i) => i % 3 === 0 ? barrel(x, y, 0.3, 0.15).map((p) => ({ ...p, pos: [p.pos![0], p.pos![1], p.pos![2] + z + 0.18] as [number, number, number] })) : crate(x, y, z + 0.18, 0.31, rng() * 0.3)));
-  return out;
-};
-
-/** Caravanserai 4 x 4: a walled square court with an arched gate to the south, tents, a well, camels and a cart. */
-const caravanserail: AgePiece = (rng, _hr, fill) => {
-  const out: Primitive[] = [...ground("sand", 1.94, 1, 1, 703)];
-  const wall = (x0: number, x1: number, y0: number, y1: number, h: number) => out.push(...stoneBlock(x0, x1, y0, y1, h, 0, "adobe"));
-  wall(-1.9, 1.9, -1.9, -1.62, 0.72);
-  wall(-1.9, -1.62, -1.62, 1.9, 0.5);
-  wall(1.62, 1.9, -1.62, 1.9, 0.5);
-  wall(-1.62, -0.48, 1.68, 1.9, 0.36);
-  wall(0.48, 1.62, 1.68, 1.9, 0.36);
-  // the gate: two towers and their little domes
-  for (const s of [-1, 1]) out.push(...stoneBlock(s * 0.5 - 0.18, s * 0.5 + 0.18, 1.56, 1.92, 0.9, 0, "adobe"), { shape: "lathe", sides: 10, role: "verdigris", pos: [s * 0.5, 1.74, 0.9], profile: [[0.2, 0], [0.17, 0.14], [0, 0.26]] } as Primitive);
-  out.push(box("woodDark", 0.66, 0.1, 0.1, 0, 1.74, 0.68), ...hangingLamp(-1.75, -1.75, 0.72, 0.8), ...hangingLamp(1.5, -1.75, 0.72, 0.8, "flagOchre"));
-  out.push(...tent(-0.95, -0.95, 0.6, 1.0), ...tent(0.4, -1.05, 0.5, 0.85, "sail", "sailBlue"), ...tent(1.15, -0.45, 0.44, 0.75, "sailOchre", "sail"));
-  // the well
-  out.push(cyl("stone", 0.28, 0.2, 0.1, 0.05, 0, 10), cyl("water", 0.2, 0.01, 0.1, 0.05, 0.2, 10), post(-0.18, 0.05, 0.62, 0.035), post(0.38, 0.05, 0.62, 0.035), rod([-0.2, 0.05, 0.62], [0.4, 0.05, 0.62], 0.03, 0.03, "polePale", 5));
-  // two resting camels, seen from above: body, two humps, long neck, head, a pack
-  const camel = (x: number, y: number, dir: number) => {
-    const at = (u: number): [number, number] => [x + u * dir, y];
-    out.push({ shape: "blob", role: "camel", pos: [x, y, 0.3], scale: [0.36, 0.21, 0.2], detail: 1, jitter: 0.04, seed: 4 });
-    for (const u of [-0.14, 0.14]) out.push({ shape: "blob", role: "camelDark", pos: [...at(u), 0.5], scale: [0.11, 0.12, 0.11], detail: 1, jitter: 0.04, seed: 5 });
-    out.push(rod([...at(0.28), 0.32], [...at(0.52), 0.7], 0.09, 0.06, "camel", 6), box("camel", 0.22, 0.13, 0.11, at(0.6)[0], y, 0.68), box("needleRed", 0.2, 0.44, 0.05, x, y, 0.47));
-    for (const u of [-0.2, 0.2]) for (const v of [-0.12, 0.12]) out.push(post(x + u, y + v, 0.2, 0.035, "camelDark", 5));
-  };
-  camel(-0.9, 0.35, 1);
-  camel(-0.75, 1.05, -1);
-  out.push(box("wood", 0.8, 0.5, 0.14, 1.0, 0.55, 0.2), ...wheel(1.0, 0.26, 0.22, 0.22, "y"), ...wheel(1.0, 0.84, 0.22, 0.22, "y"), rod([0.6, 0.55, 0.25], [0.25, 0.55, 0.05], 0.03, 0.03, "pole", 5));
-  out.push(...stock(fill, 0.75, 0.42, 2, 2, 0.34, 0.28, 2, 0.2, (x, y, z) => crate(x, y, z + 0.34, 0.26, rng() * 0.3)));
-  out.push(...jar(1.4, 1.3, 0, 0.13), ...jar(1.15, 1.42, 0, 0.11), sack("linen", 0.85, 1.35, 0.1, 0.17, rng));
   return out;
 };
 
@@ -128,4 +74,4 @@ const phare: AgePiece = (rng) => {
   return out;
 };
 
-export const HARBOUR: Record<string, AgePiece> = { entrepot_tri: entrepotTri, port, caravanserail, tour_guet: tourGuet, phare };
+export const HARBOUR: Record<string, AgePiece> = { entrepot_tri: entrepotTri, port: (rng, _hr, fill) => harbourDock(rng, fill), caravanserail: (rng, _hr, fill) => caravanCourt(rng, fill), tour_guet: tourGuet, phare };

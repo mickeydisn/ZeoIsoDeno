@@ -3,6 +3,7 @@
  * Each has its own outline: a tilting crucible, a hull on rollers under a gantry, a great
  * tracking panel, two ball tanks beside a fan column.
  */
+import { count } from "./worksParts.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { rod } from "./camp.ts";
 import { bay, beam, block, foot, gauge, glowWindow, lampPost, pipe, rivets, stain, streaks, tagged, wheel } from "./forgedParts.ts";
@@ -12,9 +13,6 @@ import { box, cyl, type Rng } from "./hameauOutils.ts";
 
 const lamps = (): Primitive[] => [...lampPost(-1.3, 1.02, 1.1), ...lampPost(1.3, 1.02, 1.1)];
 /** How many goods lie on the bay: none when empty, `n` when full. */
-/** How many of `n` pieces are stored, `fill` from 0 to 1. */
-const count = (fill: number, n: number) => Math.round(fill * n);
-
 /** The alloy furnace: a fat crucible that tips on its two trunnions, under three great electrodes. */
 export function alloyFurnace(_rng: Rng, fill: number): Primitive[] {
   const [x, y, z] = CRUCIBLE;

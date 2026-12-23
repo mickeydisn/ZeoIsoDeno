@@ -2,6 +2,7 @@
  * The worked works of the railway age (3 x 3): sleeper yard, steam mill, locomotive works
  * and wagon works. A slewing derrick, three tall silos, a turntable, an open gantry.
  */
+import { count } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { rod } from "./camp.ts";
 import { bay, beam, block, foot, glowWindow, lampPost, pipe, rivets, stack, stain, tagged, wheel } from "./forgedParts.ts";
@@ -9,9 +10,8 @@ import { DERRICK, LATHE, MILL_STONES, ROCK, TURN, TURNTABLE, WAGON_HOOK } from "
 import { ring } from "./forgedRound.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
 
-const lamps = (): Primitive[] => [...lampPost(-1.32, 1.05, 1.1), ...lampPost(1.32, 1.05, 1.1)];
+const lamps = (): Primitive[] => [...lampPost(-1.32, 1.05, 1.1), ...lampPost(1.32, 1.05, 1.1), ...lampPost(1.33, -0.25, 1.3)];
 /** How many of `n` pieces are stored, `fill` from 0 to 1. */
-const count = (fill: number, n: number) => Math.round(fill * n);
 
 /** The sleeper yard: a yellow derrick slewing a bundle of sleepers beside the long black tar cylinder. */
 export function sleeperYard(rng: Rng, fill: number): Primitive[] {

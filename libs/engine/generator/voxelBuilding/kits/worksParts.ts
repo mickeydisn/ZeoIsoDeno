@@ -18,6 +18,9 @@ import { WORKS_MATERIALS, WORKS_PALETTE } from "./worksPalette.ts";
 export { box, cyl, moved, post, smoke, turned, type Rng } from "./hameauOutils.ts";
 export { rock, rod } from "./camp.ts";
 
+/** How many of `n` output goods a fill (0..1) shows. */
+export const count = (fill: number, n: number): number => Math.round(fill * n);
+
 /** A piece: the drawing's random, the output heap's random, the fill 0..1. */
 export type Piece = (rng: Rng, hr: Rng, fill: number) => Primitive[];
 

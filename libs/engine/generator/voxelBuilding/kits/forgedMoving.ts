@@ -75,3 +75,39 @@ export const FORGED_MACHINE_MOVING: Record<string, Moving> = {
   champ_solaire: { parts: [{ part: TURN, pivot: TRACKER, axis: [0, 0, 1], speed: 0.35 }, glow] },
   usine_carburant: { parts: [{ part: TURN, pivot: FUEL_FAN, axis: [0, 0, 1], speed: 5 }, glow] },
 };
+
+export const CHEESE: Vec3 = [0.35, 0.15, 0.6], PRESS: Vec3 = [0.1, 0.05, 1.4], GLOBE: Vec3 = [0.75, 0.1, 0.95], COMPASS: Vec3 = [0.2, 0.12, 0.27];
+export const PULLEY: Vec3 = [0.35, -0.15, 1.35], CRATE_SAW: Vec3 = [-0.55, 0.3, 0.45], SEALER: Vec3 = [0.4, 0.2, 0.92];
+const UP: Vec3 = [0, 0, 1], SOUTH: Vec3 = [0, 1, 0];
+const spin = (pivot: Vec3, axis: Vec3, speed: number): Moving => ({ parts: [{ part: TURN, pivot, axis, speed }, glow] });
+const rock_ = (pivot: Vec3, axis: Vec3, speed: number, swing: number): Moving => ({ parts: [{ part: ROCK, pivot, axis, speed, swing }, glow] });
+
+/** The moving tool of each later worked building (craft houses first). */
+export const FORGED_SHOP_MOVING: Record<string, Moving> = {
+  fromagerie: spin(CHEESE, UP, 1.1), verger: spin(PRESS, UP, 0.7), cartographe: spin(GLOBE, UP, 0.5), boussolier: rock_(COMPASS, UP, 1.2, 0.5),
+  poulieur: spin(PULLEY, SOUTH, 1.3), caisserie: spin(CRATE_SAW, UP, 5), conserverie_gres: rock_(SEALER, SOUTH, 2, 0.12),
+};
+
+export const CAN_TABLE: Vec3 = [0.3, 0.18, 0.5], ROLLER: Vec3 = [-0.55, 0.3, 0.66], STAMP: Vec3 = [0.68, 0.1, 1.05];
+export const TUNER: Vec3 = [0.35, 0.3, 0.55], STUDIO_A: Vec3 = [-0.65, 0.05, 0.42], STUDIO_B: Vec3 = [0.4, 0.05, 0.42];
+
+Object.assign(FORGED_SHOP_MOVING, {
+  conserverie: spin(CAN_TABLE, UP, 0.9), ferblanterie: { parts: [{ part: TURN, pivot: ROLLER, axis: [1, 0, 0], speed: 2 }, { part: ROCK, pivot: STAMP, axis: SOUTH, speed: 3, swing: 0.06 }, glow] },
+  laboratoire_radio: rock_(TUNER, UP, 0.9, 1.1),
+  studio: { parts: [{ part: TURN, pivot: STUDIO_A, axis: UP, speed: 2 }, { part: ROCK, pivot: STUDIO_B, axis: UP, speed: 2 }, glow] },
+});
+
+export const HARBOR_WHEEL: Vec3 = [1.05, -0.65, 0.85], WATER_ARM: Vec3 = [1.55, 0.2, 1.35], WELL: Vec3 = [0.05, 0.2, 1.15];
+export const ROBOT_ARM: Vec3 = [0.9, -0.35, 1.15], COOLER: Vec3 = [0.65, -0.3, 0.9], PROP: Vec3 = [-0.4, 0.5, 0.75], PACKER: Vec3 = [0.3, 0.25, 0.55];
+
+Object.assign(FORGED_SHOP_MOVING, {
+  gare: rock_(WATER_ARM, UP, 0.5, 0.7), port: spin(HARBOR_WHEEL, SOUTH, 0.8), caravanserail: spin(WELL, SOUTH, 1),
+  base_robots: { parts: [{ part: TURN, pivot: ROBOT_ARM, axis: UP, speed: 0.6 }, glow] }, centre_calcul: spin(COOLER, UP, 4), atelier_moteurs: spin(PROP, SOUTH, 6),
+  usine_rations: { parts: [{ part: TURN, pivot: PACKER, axis: UP, speed: 0.9 }, { part: ROCK, pivot: [-0.85, 0.3, 0.55], axis: SOUTH, speed: 2, swing: 0.5 }, glow] },
+});
+
+export const KEY: Vec3 = [-0.1, 0.28, 0.5], INK: Vec3 = [-0.25, -0.1, 0], BULBS: Vec3 = [0.3, 0.3, 0.55], RADAR: Vec3 = [1.4, -1.55, 1.9];
+
+Object.assign(FORGED_SHOP_MOVING, {
+  bureau_depeches: rock_(KEY, SOUTH, 5, 0.12), fabrique_encre: spin(INK, UP, 1.4), lamperie: spin(BULBS, UP, 0.8), aeroport: spin(RADAR, UP, 1.6),
+});
