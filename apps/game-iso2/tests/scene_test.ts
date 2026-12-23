@@ -145,6 +145,15 @@ Deno.test("in a thick wood the tree in reach is aimed at, though another one cov
   assertEquals([under(wood, 200), under(wood, 200, (p) => p.x === 5), under(wood, 200, () => false)], ["near", "far", "near"]);
 });
 
+Deno.test("who keeps the land of the scene is answered by the map shown now", () => {
+  const { s } = scene(), kept = s.land; // the controller reads it once, at the start
+  assertEquals(kept.plantAt(8, 9)?.label, "tree_oak");
+  const next = fakeLand();
+  next.plantAt = () => null;
+  s.newLand(next);
+  assertEquals([kept.plantAt(8, 9), s.land === kept], [null, true]);
+});
+
 Deno.test("the ground under a building is made flat, and its own again when it goes", () => {
   const { s, lands, land } = scene((x) => x);
   const cells = [{ x: 3, y: 0 }, { x: 4, y: 0 }], rules = { builds: [], settings: { citizenSpeed: 1 } } as any;
