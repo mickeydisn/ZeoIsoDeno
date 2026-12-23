@@ -1180,7 +1180,7 @@
       "ideas": [],
       "nextStep": "Écrire la règle d'aplatissement et ses limites, avec la même méthode que pour les chemins.",
       "where": [
-        "libs/engine/game/grade.ts",
+        "libs/engine/game/footprints.ts",
         "libs/engine/generator/map",
         "iso-game/features/terrain"
       ],
