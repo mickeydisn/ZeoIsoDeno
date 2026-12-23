@@ -34,7 +34,10 @@
 
 /* lying: what to do, the hour and one alert; the map has its tab */
 @media (max-height: 520px) {
-  .i2-quest, .i2-right .mp-mini:not(.mp-follow), .i2-left .jeu-tuto p { display: none !important; }
+  .i2-right .mp-mini:not(.mp-follow), .i2-left .jeu-tuto p { display: none !important; }
+  .i2-left .hp-card p { font-size: 13px; margin: 4px 0; }
+  /* beside the column of the map, not under it */
+  .sky-button { right: 212px; }
   .i2-left .jeu-tuto { padding: 6px 10px; }
   .zm-title { flex-direction: row; justify-content: center; align-items: center; gap: 26px; padding: 10px; }
   .zm-title .zm-brand h1 { font-size: 58px; }
@@ -47,7 +50,9 @@
   .i2-top { left: 0; right: 0; transform: none; align-items: stretch; }
   .i2-tabs { gap: 0; padding: 2px 2px 4px; border-radius: 0; }
   .i2-tab { flex: 1; width: auto; min-width: 0; max-width: 62px; }
-  .i2-msg { max-width: 92vw; margin: 0 auto; }
+  /* what is said stands over the quick bar: the top is full */
+  .i2-msg { position: fixed; left: 8px; right: 8px; bottom: calc(var(--i2-bar, 60px) + 62px); max-width: none; justify-content: center; }
+  .i2-top > .jeu-outing { position: fixed; left: 50%; bottom: calc(var(--i2-bar, 60px) + 118px); transform: translateX(-50%); max-width: 92vw; }
   .i2-left, .i2-right { top: 62px; }
   .i2-left { width: calc(100vw - 214px); }
   .i2-right .mp-mini:not(.mp-follow) { display: none !important; }
@@ -62,7 +67,7 @@
   .i2-cats { grid-template-rows: repeat(2, 1fr); }
   .dk-panel .mp-split { flex-direction: column; }
   .dk-panel .mp-left, .dk-panel .mp-side { width: 100%; }
-  .dk-panel .mp-left { flex-direction: column; }
+  .dk-panel .mp-left { flex-direction: column; position: static; }
   .dk-panel .mp-left .mp-tabs { width: 100%; grid-template-columns: repeat(3, 1fr); }
   .dk-panel .mp-left .mp-tabs button { text-align: center; }
   .dk-panel .mp-left canvas.mp-canvas { width: min(100%, 60cqh) !important; }

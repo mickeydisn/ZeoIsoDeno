@@ -172,6 +172,8 @@ export interface Town {
 export interface Link {
   /** A bridge closed its way on water: nothing moves. */
   cut?: true;
+  /** Its first goods have arrived (said once). */
+  fed?: true;
   id: number;
   a: number;
   b: number;
@@ -271,6 +273,7 @@ export type WorldEvent =
   | { type: "townGrew"; id: number; level: number }
   | { type: "townRank"; id: number; rank: number }
   | { type: "linked"; id: number }
+  | { type: "linkArrived"; id: number; item: string; n: number; to: number }
   | { type: "linkCut"; id: number }
   | { type: "linkOpen"; id: number }
   | { type: "unlinked"; id: number }

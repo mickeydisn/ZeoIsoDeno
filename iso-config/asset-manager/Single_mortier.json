@@ -5,16 +5,16 @@
   "src": "voxel-single/Single_mortier.png",
   "imgType": "default",
   "imgWidth": 384,
-  "imgHeight": 320,
+  "imgHeight": 352,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_mortier","footprint":[2,2],"anchor":[192,248]},
-    {"row":1,"label":"fill_mortier_1","footprint":[2,2],"anchor":[192,248]},
-    {"row":2,"label":"fill_mortier_2","footprint":[2,2],"anchor":[192,248]},
-    {"row":3,"label":"fill_mortier_3","footprint":[2,2],"anchor":[192,248]},
-    {"row":4,"label":"fill_mortier_4","footprint":[2,2],"anchor":[192,248]},
-    {"row":5,"label":"lvl_mortier_2","footprint":[2,2],"anchor":[192,248]},
-    {"row":6,"label":"lvl_mortier_3","footprint":[2,2],"anchor":[192,248]}
+    {"row":0,"label":"bld_mortier","footprint":[2,2],"anchor":[192,280]},
+    {"row":1,"label":"fill_mortier_1","footprint":[2,2],"anchor":[192,280]},
+    {"row":2,"label":"fill_mortier_2","footprint":[2,2],"anchor":[192,280]},
+    {"row":3,"label":"fill_mortier_3","footprint":[2,2],"anchor":[192,280]},
+    {"row":4,"label":"fill_mortier_4","footprint":[2,2],"anchor":[192,280]},
+    {"row":5,"label":"lvl_mortier_2","footprint":[2,2],"anchor":[192,280]},
+    {"row":6,"label":"lvl_mortier_3","footprint":[2,2],"anchor":[192,280]}
   ]
 }

@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "group": "life_ways",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_ways.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 256,
+  "anchor": [
+    96,
+    112
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "stairs_wood"
+    },
+    {
+      "row": 1,
+      "label": "stairs_stone"
+    },
+    {
+      "row": 2,
+      "label": "ramp_block"
+    },
+    {
+      "row": 3,
+      "label": "bank_stone"
+    },
+    {
+      "row": 4,
+      "label": "ladder_up3"
+    },
+    {
+      "row": 5,
+      "label": "abutment_wood_up1"
+    },
+    {
+      "row": 6,
+      "label": "abutment_wood_up2"
+    },
+    {
+      "row": 7,
+      "label": "abutment_wood_up3"
+    },
+    {
+      "row": 8,
+      "label": "abutment_wood_up4"
+    },
+    {
+      "row": 9,
+      "label": "abutment_wood_up5"
+    },
+    {
+      "row": 10,
+      "label": "abutment_stone_up1"
+    },
+    {
+      "row": 11,
+      "label": "abutment_stone_up2"
+    },
+    {
+      "row": 12,
+      "label": "abutment_stone_up3"
+    },
+    {
+      "row": 13,
+      "label": "abutment_stone_up4"
+    },
+    {
+      "row": 14,
+      "label": "abutment_stone_up5"
+    }
+  ]
+}

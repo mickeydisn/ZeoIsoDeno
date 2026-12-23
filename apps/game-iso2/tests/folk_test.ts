@@ -20,7 +20,7 @@ Deno.test("who works turns to its building, a porter shows what it holds, idle o
   const night = Array.from({ length: 200 }, (_, i) => i * 10).find((t) => byTheFire(state([], [build(3, fire.id, 1)], t), rules, who({})) !== undefined)!;
   assert(night !== undefined, "no night found");
   assertEquals(facing(state([], [build(3, fire.id, 2)]), who({ job: 3, phase: "work" })), "NE");
-  assertEquals(goodsOver(who({ carry: { id: "wood", n: 2 } })), [{ label: "good_wood", dx: 0, dy: -6, dir: "NE" }]);
+  assertEquals(goodsOver(who({ carry: { id: "wood", n: 2 } })), [{ label: "good_wood", dx: 0, dy: -4, dir: "NE" }]);
   assertEquals(byTheFire(state([], [build(3, fire.id, 1)], night), rules, who({ carry: { id: "wood", n: 1 } })), undefined);
   const people = new People(), sprites = people.things(state([who({})], [build(3, fire.id, 1)], night), rules, 0, () => false);
   assertEquals([sprites[0].label.endsWith("_sit"), sprites[0].dir], [true, "NE"]);

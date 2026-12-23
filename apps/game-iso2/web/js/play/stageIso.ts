@@ -11,7 +11,7 @@ import type { SceneIso } from "./sceneIso.ts";
 /** Chunks made round the player before he walks in, and kept ready while he walks (page side). */
 const REACH = 2, TOTAL = (2 * REACH + 1) ** 2;
 /** The zoom of a game that starts, and px of a tile at zoom 1. */
-const START_ZOOM = 1.25, TILE_PX = 64;
+const START_ZOOM = 1.5, TILE_PX = 64;
 /** The title: the land goes by slowly (tiles per second). */
 const DRIFT = 0.6;
 

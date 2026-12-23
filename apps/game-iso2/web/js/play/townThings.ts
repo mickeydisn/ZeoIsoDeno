@@ -182,7 +182,7 @@ export class Towns {
     const round = (v: number) => Math.round((v - 0.5) * 100) / 100, ms = WALK_STEP * 1000;
     return {
       kind: "sprite", id: `town-${town}-man-${i}`, label: `man_${TRADES[i % TRADES.length]}_${(i + town) % 2 ? "f" : "m"}_${gesture}`,
-      x: round(w.x), y: round(w.y), w: 1, h: 1, dir: dirOf(Math.sin(w.turn), Math.cos(w.turn)), fps: w.moving ? 9 : 2,
+      x: round(w.x), y: round(w.y), w: 1, h: 1, dir: dirOf(Math.sin(w.turn), Math.cos(w.turn)), fps: w.moving ? 13 : 2,
       ...(w.moving ? { move: { x: round(next.x), y: round(next.y), ms } } : {}),
     };
   }

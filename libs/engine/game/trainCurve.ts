@@ -34,7 +34,7 @@ export function along(tiles: string[], s: number): Spot {
   return bend(a, at, b, Math.max(0, Math.min(1, s - i + 0.5)));
 }
 
-/** Half the space between the two bogies of the first car (the locomotive), and of the others, in tiles. */
+/** Half the space between the two bogies of the first car (the locomotive), and of the others, in tiles for a car of 2. */
 export const LOCO_PIVOT = 0.7, CAR_PIVOT = 0.55;
 
 /**
@@ -42,7 +42,7 @@ export const LOCO_PIVOT = 0.7, CAR_PIVOT = 0.55;
  * own heading, and the car between them. `head` is the place of the train on its way, `length` of one car.
  */
 export function carPlace(tiles: string[], head: number, i: number, length: number): Spot & { front: Spot; back: Spot; pivot: number } {
-  const pivot = i ? CAR_PIVOT : LOCO_PIVOT, mid = head - i * length - length / 2;
+  const pivot = (i ? CAR_PIVOT : LOCO_PIVOT) * (length / 2), mid = head - i * length - length / 2;
   const front = along(tiles, mid + pivot), back = along(tiles, mid - pivot);
   return { x: (front.x + back.x) / 2, z: (front.z + back.z) / 2, yaw: Math.atan2(front.x - back.x, front.z - back.z), front, back, pivot };
 }

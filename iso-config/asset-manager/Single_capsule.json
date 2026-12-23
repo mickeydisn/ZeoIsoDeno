@@ -5,11 +5,11 @@
   "src": "voxel-single/Single_capsule.png",
   "imgType": "default",
   "imgWidth": 384,
-  "imgHeight": 224,
+  "imgHeight": 256,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_capsule","footprint":[2,2],"anchor":[192,152]},
-    {"row":1,"label":"lit_capsule","footprint":[2,2],"anchor":[192,152]}
+    {"row":0,"label":"bld_capsule","footprint":[2,2],"anchor":[192,184]},
+    {"row":1,"label":"lit_capsule","footprint":[2,2],"anchor":[192,184]}
   ]
 }

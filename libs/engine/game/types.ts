@@ -298,6 +298,8 @@ export type Condition =
   | { type: "age"; n: number }
   /** No wreck of this build is left to search (also true in a game that never had one: an old save). */
   | { type: "salvaged"; build: string }
+  /** `n` stages of a monument in stages are finished (all of them once it is built): a goal on the way to a great work. */
+  | { type: "stage"; build: string; n: number }
   | { type: "rate"; item: string; perMin: number }
   /** Every item of `items` is brought in by a building at `perMin` or more (the camp works alone). */
   | { type: "automated"; items: string[]; perMin: number };
@@ -390,6 +392,8 @@ export interface AgeDef {
 
 /** The numbers that are not about one item or one build. */
 export interface Settings extends WorldSettings, LifeSettings {
+  /** Tiles of one car of a train (2 by default): a game that draws its trains bigger passes more. */
+  carTiles?: number;
   bagSize: number;
   /** Tiles from the player to a plant, to a depot, to a build site. */
   harvestReach: number;

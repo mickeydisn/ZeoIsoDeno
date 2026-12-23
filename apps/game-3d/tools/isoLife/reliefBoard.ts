@@ -157,7 +157,7 @@ async function view(k: number, trains: boolean) {
   let front = 9.3;
   const cars = [["electric", ""], ["wagon", "load_wagon_stone_3"], ["wagon_log", "load_wagon_log_wood_2"], ["wagon_coach", ""], ["wagon_van", ""]];
   for (const [name, load] of trains ? cars : []) {
-    const xs = TRAINS[name]().flatMap((f) => f.pts.map((p) => p[0])), length = (Math.max(...xs) - Math.min(...xs)) / 90.5;
+    const xs = TRAINS[name as keyof typeof TRAINS]().flatMap((f) => f.pts.map((p) => p[0])), length = (Math.max(...xs) - Math.min(...xs)) / 90.5;
     const s = front - length / 2, ramp = s >= 4 && s < 8, col = ramp ? spin(0) : [1, 7, 5, 3][spin(0)], lean = ramp ? "_up" : "";
     up.push({ label: `veh_${name}${lean}`, x: s, y: RAIL + 0.5, z: railAt(s), col, over: load && load + lean });
     front = s - length / 2 - 0.08;

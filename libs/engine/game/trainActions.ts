@@ -5,7 +5,7 @@ import { connected, type Net, railNet, xyOf } from "./railNet.ts";
 import { nameOf, unlockOf } from "./rules.ts";
 import { add } from "./inventory.ts";
 import { lacking, spend, toReserves } from "./stock.ts";
-import { holds, lengthOf } from "./trains.ts";
+import { CAR, holds, lengthOf } from "./trains.ts";
 import type { Rail, RailOp, Station, Train } from "./trainTypes.ts";
 import type { GameState, Rules, Stack, Why } from "./types.ts";
 
@@ -101,20 +101,21 @@ export function railAction(c: Ctx, a: RailOp): Why | null {
     const st = rail.stations.find((x) => x.id === a.station), wagons = Math.floor(a.wagons);
     if (!st || !(wagons >= 0 && wagons <= MAX_WAGONS)) return unknown;
     const head = tileKey(st.x, st.y);
-    const tiles = lay(net, head, lengthOf({ wagons }), new Set(rail.trains.flatMap(holds)));
+    const slot = c.rules.settings.carTiles ?? CAR, car = slot === CAR ? {} : { car: slot };
+    const tiles = lay(net, head, lengthOf({ wagons, ...car }), new Set(rail.trains.flatMap(holds)));
     if (!tiles) return { code: "train_room" };
     // one single track, no loop and no switch: two trains could never pass each other
     if (alone(net, head) && rail.trains.some((t) => t.tiles.some((k) => connected(net, head).has(k)))) return { code: "need_loop" };
     // a line half full could lock itself
     const line = connected(net, head);
     const used = rail.trains.filter((t) => t.tiles.some((k) => line.has(k))).reduce((n, t) => n + lengthOf(t), 0);
-    if (rail.trains.length && used + lengthOf({ wagons }) > line.size / 2) return { code: "line_full" };
+    if (rail.trains.length && used + lengthOf({ wagons, ...car }) > line.size / 2) return { code: "line_full" };
     const electric = a.electric === true;
     if (electric && s.age < ELECTRIC_AGE) return { code: "age_low", vars: { build: "Locomotive électrique" } };
     const no = pay(c, priceOf(wagons, electric));
     if (no) return no;
     const at = tiles.length - 1;
-    rail.trains.push({ id: nextId, wagons, tiles, at, clear: at, speed: 0, cargo: [], coal: 0, stops: [], stop: 0, waiting: false, waited: 0, acc: 0, ...(electric ? { electric } : {}) });
+    rail.trains.push({ id: nextId, wagons, tiles, at, clear: at, speed: 0, cargo: [], coal: 0, stops: [], stop: 0, waiting: false, waited: 0, acc: 0, ...car, ...(electric ? { electric } : {}) });
   } else if (!train) {
     return unknown;
   } else if (a.op === "removeTrain") {

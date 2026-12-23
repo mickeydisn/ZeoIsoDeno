@@ -4,12 +4,15 @@
  * screen of the page under the iso interface (js/ui/), and what this page adds: the buttons of the tool in hand.
  */
 import { facing, rowPlaces, snap } from "../../../../../libs/engine/game/townLaying.ts";
+import { kindRefused } from "../../../../../libs/engine/generator/map/townKind.ts";
+import { openForTown, townAdvice } from "../../../../../libs/web/gameUi/map/townAdvice.ts";
 import { STREET_UNLOCK, widen } from "../../../../../libs/engine/game/streetWidth.ts";
 import type { PathKind } from "../../../../../libs/engine/game/types.ts";
 import type { KeyedStore } from "../../../../../libs/web/gameUi/packedStore.ts";
 import { PlayController } from "../../../../../libs/web/gameUi/play/controller.ts";
 import { listenPlay } from "../../../../../libs/web/gameUi/play/input.ts";
 import { readRules, readSounds } from "../../../../../libs/web/gameUi/play/loadPlay.ts";
+import { isoRules } from "./isoRules.ts";
 import { PageScreen } from "../../../../../libs/web/gameUi/play/pageScreen.ts";
 import { RouteTool } from "../../../../../libs/web/gameUi/play/routeTool.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
@@ -49,7 +52,7 @@ export class GameIso extends PlayController {
       screen,
       store,
       worldId,
-      rules: () => readRules(),
+      rules: () => readRules().then(isoRules),
       route,
       laying: { facing, snap, rowPlaces },
       // the sound files are those of the 3D game, asked of the server
@@ -64,6 +67,9 @@ export class GameIso extends PlayController {
     this.view.plot = (cells, s, r) => scene.gradedLand.view.plot!(cells, s, r);
     this.view.town = (site, s) => scene.gradedLand.view.town!(site, s);
     listenPlay(canvas, this);
+    // a town goes where the land suits its kind (forest among trees...): the Map window shows the good place
+    townAdvice.check = (at, kind, s, rules) =>
+      kindRefused(scene.gradedLand, at, kind, (p) => openForTown(s, rules, p), (p) => !scene.gradedLand.wetTile(p.x, p.y) && !scene.gradedLand.siteRefused(p, s));
     // a click on a town, with nothing in hand, opens its window: the map, as in the 3D
     canvas.addEventListener("pointerup", (e) => {
       const tile = this.aim.tile;

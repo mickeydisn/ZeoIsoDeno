@@ -70,6 +70,21 @@ export class Player {
     await this.click("Jouer");
     await this.playing();
   }
+  /** A kept game (.json.gz of the robot), brought in like a player does: "Sauvegardes", its file, "Oui, charger". */
+  async importGame(kept: string, change?: (game: Record<string, unknown>) => void): Promise<void> {
+    const file = await Deno.makeTempFile({ suffix: ".json" }), zipped = await Deno.open(kept);
+    const { save } = await new Response(zipped.readable.pipeThrough(new DecompressionStream("gzip"))).json();
+    const game = JSON.parse(save);
+    game.world.id = await this.ask("__jeu.worldId()");
+    change?.(game);
+    await Deno.writeTextFile(file, JSON.stringify(game));
+    await this.click("Sauvegardes");
+    await wait(400);
+    await (await this.page.$(".zm-save-file")).uploadFile(file);
+    await wait(800);
+    await this.click("Oui, charger");
+    await this.playing();
+  }
   playing = () => this.page.waitForFunction("__iso.scene.mode === 'player'", { timeout: 60000 });
 
   pos = (): Promise<At> => this.ask("({...__iso.scene.walk.pos})");

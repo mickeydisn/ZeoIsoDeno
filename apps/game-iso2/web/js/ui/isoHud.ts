@@ -18,12 +18,13 @@ import { BagDialog } from "./dialogs/bagDialog.ts";
 import { BuildingDialog } from "./dialogs/buildingDialog.ts";
 import { QuestDialog } from "./dialogs/questDialog.ts";
 import { picturesStamp, usePictures } from "./buildPictures.ts";
+import { type Card, CardStack } from "./hud/cardStack.ts";
 import { AlertCards } from "./hud/alertCards.ts";
 import { CraftQueue } from "./hud/craftQueue.ts";
 import { DayCard } from "./hud/dayCard.ts";
 import { AimCard, Messages } from "./hud/messages.ts";
 import { QuestCard } from "./hud/questCard.ts";
-import { icon, picture } from "./icons.ts";
+import { icon, type IconName, picture } from "./icons.ts";
 import { HandParams } from "./shell/params.ts";
 import { Strip, type StripDef } from "./shell/strip.ts";
 import { openTabs, TAB_DEFS, Tabs } from "./shell/tabs.ts";
@@ -37,10 +38,20 @@ import { iconOf, type IsoWindows } from "./windows/isoWindows.ts";
 export type HudFace = Pick<Hud, keyof Hud>;
 
 /** Where the pieces the controller adds to `root` go: in a column, so that nothing covers anything. */
-const COLUMN: Record<string, "left" | "right"> = { "jeu-tuto": "left", "dk-card": "left", "hp-card": "left", "mp-mini": "right" };
+const COLUMN: Record<string, "left" | "right" | "top"> = { "jeu-outing": "top", "jeu-rank": "top", "jeu-tuto": "left", "dk-card": "left", "hp-card": "left", "mp-mini": "right" };
 /** The alerts and the slow panels are read again this often (seconds). */
 const SLOW = 0.25;
 const CHEER_MS = 2500;
+/** The cards of the left column made by the shared code, the most important first. */
+const STACK: { id: string; cls: string; name: string; icon: IconName }[] = [
+  { id: "todo", cls: "jeu-tuto", name: "À faire", icon: "build" },
+  { id: "advice", cls: "dk-card", name: "Conseil", icon: "town" },
+  { id: "help", cls: "hp-card", name: "Aide", icon: "help" },
+];
+/** A phone lying down: room for one card. */
+const LOW = "(max-height: 520px)";
+/** Px kept for "Vue du ciel" at the right edge. */
+const SKY_WIDE = 140;
 
 export class IsoHud implements HudFace {
   readonly root = h("div", { class: "i2-hud", hidden: true });
@@ -75,6 +86,8 @@ export class IsoHud implements HudFace {
   private lastT = performance.now();
   private slowT = SLOW;
   private pictures = 0;
+  private found = new Map<string, HTMLElement>();
+  private cardStack: CardStack | null = null;
 
   constructor(host: HTMLElement, private rules: Rules, private say: Say, private on: HudHandlers) {
     usePictures(() => this.state?.age ?? 1);
@@ -100,15 +113,41 @@ export class IsoHud implements HudFace {
     };
     this.strips = { build: new BuildStrip(), path: pathStrip, bag: bagStrip(open), know: knowStrip(open), quest: questStrip(open), town: townStrip(open), map: mapStrip(open), view: viewStrip(open) };
     this.top.append(this.tabs.root, this.messages.message);
-    this.left.append(this.quest.root, this.queue.root);
+    this.left.append(this.quest.root);
     this.right.append(this.day.root, this.alerts.root);
-    this.bottom.append(this.messages.gains, this.prompt_, this.params.root, h("div", { class: "i2-hotbar iso-skin" }, this.hotbarView.root), this.strip.root);
+    this.bottom.append(this.messages.gains, this.queue.root, this.prompt_, this.params.root, h("div", { class: "i2-hotbar iso-skin" }, this.hotbarView.root), this.strip.root);
     this.root.append(this.left, this.right, this.top, this.bottom, this.frames.root, h("div", { class: "i2-flows iso-skin" }, this.pinned.root), this.aim.tip, this.aim.hold);
     host.append(this.root);
     // the dialogs follow the room the bars leave
-    new ResizeObserver(() => this.frames.fit()).observe(this.bottom);
+    new ResizeObserver(() => (this.frames.fit(), this.tellLow())).observe(this.bottom);
     // the page clicks the ground: not through a card
     for (const type of ["pointerdown", "mousedown", "wheel"]) for (const el of [this.top, this.left, this.right, this.bottom]) el.addEventListener(type, (e) => e.target !== el && e.stopPropagation());
+  }
+
+  /** The page adds its cards after the hud is made: two stay open, the rest is folded in a line. */
+  private stackCards(): void {
+    const says = (root: HTMLElement) => !root.hidden && !root.classList.contains("quiet"), quest = { id: "quest", name: "Quête", icon: "quest" as const, root: this.quest.root };
+    const cards: Card[] = STACK.flatMap(({ id, name, icon }) => {
+      const root = this.found.get(id);
+      return root ? [{ id, name, icon, root, wants: () => says(root) }] : [];
+    });
+    // the first steps say the quest already
+    cards.splice(2, 0, { ...quest, wants: () => says(quest.root) && !this.found.get("todo")?.querySelector("p") });
+    this.cardStack = new CardStack(cards, () => (matchMedia(LOW).matches ? 1 : 2));
+    this.left.append(this.cardStack.root);
+  }
+
+  /** How high the bars at the bottom reach at the right edge: the button of the page stands over them. */
+  private tellLow(): void {
+    const bars = [...this.bottom.children].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.right > innerWidth - SKY_WIDE);
+    document.documentElement.style.setProperty("--i2-bar", `${Math.round(this.bottom.getBoundingClientRect().height)}px`);
+    document.documentElement.style.setProperty("--i2-low", `${Math.round(bars.length ? innerHeight - Math.min(...bars.map((r) => r.top)) : 0)}px`);
+  }
+
+  /** The boxes of the bars and the cards shown, and of the button of the page: no mark over them. */
+  cards(): { x: number; y: number; w: number; h: number }[] {
+    const all = [this.top, this.left, this.right, this.bottom].flatMap((bar) => [...bar.children]);
+    return [...all, ...document.querySelectorAll(".sky-button, .i2-dlg")].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height }));
   }
 
   /** The windows of the later systems: their tabs and buttons come with them. */
@@ -253,10 +292,15 @@ export class IsoHud implements HudFace {
   /** Draws again what changed in the state (cheap when nothing did). */
   render(s: GameState): void {
     this.state = s;
-    for (const el of [...this.root.children]) {
+    // the banner of a rank is put on the page by the shared code
+    for (const el of [...this.root.children, ...document.querySelectorAll("body > .jeu-rank")]) {
       const column = Object.keys(COLUMN).find((c) => el.classList.contains(c));
       if (column) this[COLUMN[column]].append(el);
+      const card = STACK.find((c) => el.classList.contains(c.cls));
+      if (card) this.found.set(card.id, el as HTMLElement);
     }
+    if (!this.cardStack && this.found.size) this.stackCards();
+    this.cardStack?.update();
     const now = performance.now(), dt = Math.min(1, (now - this.lastT) / 1000);
     this.lastT = now;
     this.slowT += dt;

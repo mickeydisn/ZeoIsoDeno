@@ -3,7 +3,7 @@
  * the rail under its bogies, with its load and the smoke of the engine; the stations, signals and line poles. Pure.
  */
 import type { SceneMark, SceneSprite, SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
-import { along, CAR_PIVOT, carPlace, LOCO_PIVOT } from "../../../../../../libs/engine/game/trainCurve.ts";
+import { along, carPlace } from "../../../../../../libs/engine/game/trainCurve.ts";
 import { WAGON_CAP } from "../../../../../../libs/engine/game/trainCargo.ts";
 import { CAR, holds } from "../../../../../../libs/engine/game/trains.ts";
 import type { Train } from "../../../../../../libs/engine/game/trainTypes.ts";
@@ -34,6 +34,9 @@ export function wagonFor(stack: Stack | undefined): { car: string; load: string 
   return { car: "wagon", load: `load_wagon_${family}_${level}` };
 }
 
+/** Tiles from the middle of the engine to its chimney (trainFigures.ts). */
+const CHIMNEY = 0.92;
+
 /** The cars from the head: their drawing and their load. */
 export function carsOf(t: Train): { car: string; load: string | null }[] {
   const wagons = Array.from({ length: t.wagons }, (_, i) => wagonFor(t.cargo[i]));
@@ -43,7 +46,7 @@ export function carsOf(t: Train): { car: string; load: string | null }[] {
 
 /** A car of a train whose head is `head` tiles along its way. */
 export function carPose(t: Train, i: number, head: number, ramps: Map<string, Ramp>, land: Ground): Pose {
-  const place = carPlace(t.tiles, head, i, CAR), pivot = i ? CAR_PIVOT : LOCO_PIVOT, mid = head - i * CAR - CAR / 2;
+  const slot = t.car ?? CAR, place = carPlace(t.tiles, head, i, slot), { pivot } = place, mid = head - i * slot - slot / 2;
   const front = railLevel(t.tiles, mid + pivot, ramps, land), back = railLevel(t.tiles, mid - pivot, ramps, land);
   const { dir, half, k } = heading16(Math.sin(place.yaw), Math.cos(place.yaw)), { car, load } = carsOf(t)[i];
   // the picture leans once the car itself leans more than half the slope; straight diagonal headings only
@@ -82,15 +85,16 @@ export class TrainThings {
       if (t.electric || t.speed < 0.2) continue;
       // the smoke rides above the chimney, at the front of the engine
       out.push(this.gliders.sprite(`net:train:${t.id}:smoke`, now, (ahead) => {
-        const head = this.head(t, now, ahead), p = along(t.tiles, head - 0.45);
-        return { x: p.x - 0.5, y: p.z - 0.5, z: railLevel(t.tiles, head - 0.45, ramps, land) + 2.6, label: "fx_smoke", dir: "NE", fps: 8 };
+        // the chimney: ahead of the engine's middle, 3.5 persons above the rails
+        const head = this.head(t, now, ahead), at = head - (t.car ?? CAR) / 2 + CHIMNEY, p = along(t.tiles, at);
+        return { x: p.x - 0.5, y: p.z - 0.5, z: railLevel(t.tiles, at, ramps, land) + 8, label: "fx_smoke", dir: "NE", fps: 8 };
       }));
     }
     return out;
   }
 }
 
-const railAlongX = (s: GameState, x: number, y: number): boolean => (joinsOf(s.paths, x, y, "rail") & 5) !== 0;
+export const railAlongX = (s: GameState, x: number, y: number): boolean => (joinsOf(s.paths, x, y, "rail") & 5) !== 0;
 
 /** Stations with their names, a signal at each junction, a pole every 4th tile of electric line. */
 export function lineThings(s: GameState, ramps: Map<string, Ramp>): SceneThing[] {
@@ -98,7 +102,7 @@ export function lineThings(s: GameState, ramps: Map<string, Ramp>): SceneThing[]
     ({ kind: "sprite", id, label, x, y, w: 1, h: 1, dir, fades: false });
   const out: SceneThing[] = (s.rail?.stations ?? []).flatMap((st) => [
     still(`net:station:${st.id}`, "station", st.x, st.y, railAlongX(s, st.x, st.y) ? "NE" : "SE"),
-    { kind: "mark", id: `net:station-name:${st.id}`, shape: "text", text: st.name, x: st.x, y: st.y, w: 1, h: 1, up: 62 } as SceneMark,
+    { kind: "mark", id: `net:station-name:${st.id}`, shape: "text", text: st.name, x: st.x, y: st.y, w: 1, h: 1, up: 112 } as SceneMark,
   ]);
   const held = new Set((s.rail?.trains ?? []).flatMap((t) => holds(t)));
   for (const [k, tile] of Object.entries(s.paths)) {

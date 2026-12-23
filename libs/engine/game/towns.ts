@@ -174,8 +174,12 @@ export function stepTowns(c: Ctx, dt: number): void {
     const n = Math.floor(l.acc + 1e-9);
     if (n < 1) continue;
     l.acc -= n; // an empty trip is not banked
-    carry(c, l.a, l.b, l.item, n);
-    if (l.back !== undefined) carry(c, l.b, l.a, l.back, n);
+    const sent = carry(c, l.a, l.b, l.item, n);
+    const came = l.back !== undefined ? carry(c, l.b, l.a, l.back, n) : 0;
+    if (!l.fed && sent + came > 0) {
+      l.fed = true;
+      c.events.push(sent > 0 ? { type: "linkArrived", id: l.id, item: l.item, n: sent, to: l.b } : { type: "linkArrived", id: l.id, item: l.back!, n: came, to: l.a });
+    }
   }
   for (const t of s.towns ?? []) {
     const next = levelOf(rules, t.level + 1);

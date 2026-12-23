@@ -13,7 +13,10 @@ import { stepAside } from "./trainAside.ts";
 import { TRAIN_COSTS } from "./trainActions.ts";
 import type { Station, Train } from "./trainTypes.ts";
 
-/** Tiles of one slot of a train: the engine, its tender (coal only), then each wagon. */
+/**
+ * Tiles of one slot of a train: the engine, its tender (coal only), then each wagon. A game whose trains are
+ * drawn bigger says more in `settings.carTiles`: each train then carries its own (`Train.car`).
+ */
 export const CAR = 2;
 export const SPEED = 4;
 const PULL = 1, BRAKE = 2;
@@ -26,7 +29,7 @@ const PATIENCE = 8;
 /** Seconds a train that stepped aside stays there, and seconds stuck before saying a track is missing. */
 const REST = 10, STUCK = 45;
 
-export const lengthOf = (t: { wagons: number }) => CAR * (2 + t.wagons);
+export const lengthOf = (t: { wagons: number; car?: number }) => (t.car ?? CAR) * (2 + t.wagons);
 
 /** The tiles a train holds: under it, and reserved ahead. */
 export const holds = (t: Train): string[] => t.tiles.slice(Math.max(0, Math.floor(t.at - lengthOf(t))), Math.max(Math.ceil(t.at), t.clear) + 1);
@@ -172,10 +175,12 @@ export function stepTrain(c: Ctx, net: Net, trains: Train[], stations: Station[]
 }
 
 /**
- * A train of an older save has no track behind it for its tender: it takes some behind, else ahead;
- * with no room at all, its last wagon goes back to the reserves.
+ * A train of an older save has no track behind it for its tender, or for longer cars: it takes some behind,
+ * else ahead; longer cars wait while others are in the way (`STUCK` at most); with no room at all, its
+ * last wagon goes back to the reserves.
  */
-function fit(c: Ctx, net: Net, trains: Train[], t: Train): void {
+function fit(c: Ctx, net: Net, trains: Train[], t: Train, dt: number): void {
+  const long = (t.car ?? CAR) > CAR;
   while (t.at < lengthOf(t)) {
     const held = heldByOthers(trains, t);
     const free = (k: string) => !held.has(k) && !t.tiles.includes(k);
@@ -185,11 +190,16 @@ function fit(c: Ctx, net: Net, trains: Train[], t: Train): void {
       t.tiles.unshift(back);
       t.at++;
       t.clear++;
-    } else if (t.at + 1 <= end) {
+    } else if (t.at + 1 <= end && !(long && held.has(t.tiles[Math.ceil(t.at + 1)]))) {
       t.at++;
       t.clear = Math.max(t.clear, Math.ceil(t.at));
     } else if (on) t.tiles.push(on);
-    else if (t.wagons > 0) {
+    else if (long && (t.stuck ?? 0) < STUCK && [t.tiles[0], t.tiles[end]].some((k) => (net.get(k) ?? []).some((n) => held.has(n)))) {
+      // another train is in the way: it may leave
+      t.stuck = (t.stuck ?? 0) + dt;
+      t.why = "blocked";
+      return;
+    } else if (t.wagons > 0) {
       const load = t.cargo.length === t.wagons ? t.cargo.pop() : undefined;
       for (const st of [...TRAIN_COSTS.wagon, ...(load ? [load] : [])]) give(c, st.id, st.n);
       t.wagons--;
@@ -201,10 +211,11 @@ export function stepTrains(c: Ctx, dt: number): void {
   const rail = c.s.rail;
   if (!rail?.trains.length) return;
   const net = railNet(c.s.paths);
-  // replaced, never changed in place: a tick shares the old trains (see clone.ts)
-  const trains = rail.trains.map((t) => ({ ...t, tiles: [...t.tiles], cargo: t.cargo.map((x) => ({ ...x })) }));
+  // replaced, never changed in place: a tick shares the old trains (see clone.ts); their slot is the rules'
+  const slot = c.rules.settings.carTiles ?? CAR;
+  const trains = rail.trains.map(({ car: _, ...t }): Train => ({ ...t, ...(slot === CAR ? {} : { car: slot }), tiles: [...t.tiles], cargo: t.cargo.map((x) => ({ ...x })) }));
   for (const t of trains) {
-    fit(c, net, trains, t);
+    fit(c, net, trains, t, dt);
     if (t.at >= lengthOf(t)) stepTrain(c, net, trains, rail.stations, t, dt);
   }
   c.s.rail = { stations: rail.stations, trains };

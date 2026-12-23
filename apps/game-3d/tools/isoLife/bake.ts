@@ -13,12 +13,18 @@ import { type Cell, lifeGroup, lifeSheet, renderCell } from "@iso-engine/asset/i
 import { beltImages, pathImages, railImages } from "@iso-engine/asset/isoLife/track.ts";
 import { RAMP_CELL, rampImages, SIDE_CELL, sideImages } from "@iso-engine/asset/isoLife/relief.ts";
 import { rampCars, rampPoles } from "./ramps.ts";
+import { ROCK_CELL, ROCK_GROUP, ROCKS } from "@iso-engine/asset/isoLife/rocks.ts";
 import { ARM_CELL, armAnims, WORKS, RAISED } from "@iso-engine/asset/isoLife/works.ts";
+import { overEdge, WAYS_UP } from "@iso-engine/asset/isoLife/waysUp.ts";
+import { bridge, type BridgeLook, BRIDGE_PARTS, foot } from "@iso-engine/asset/isoLife/bridges.ts";
+import { CANAL, shade, waterAnims } from "@iso-engine/asset/isoLife/canal.ts";
+import { VIADUCTS } from "@iso-engine/asset/isoLife/viaduct.ts";
 import { EFFECTS, effectCells, FX_CELL } from "@iso-engine/asset/isoLife/effects.ts";
 import { SEASONS_OF, SPECIES, type Species, tree, treeLabel } from "@iso-engine/asset/isoLife/trees.ts";
 import { iconCell, ICONS } from "@iso-engine/asset/isoLife/icons.ts";
 import type { Job } from "./job.ts";
 import { type Row, writeRows } from "./rows.ts";
+import type { Raster } from "@iso-engine/raster/raster.ts";
 import { fitCell, vehicleJobs } from "./vehicles.ts";
 import { loadJobs } from "./loads.ts";
 
@@ -42,7 +48,35 @@ const rows = (group: string, size: Cell, list: () => Row[], anchor?: [number, nu
 
 /** The standing things of one tile, in the game's cell, seen NE NW SW SE. */
 const STILL: Cell = { w: 192, h: 224 };
-const stills = (all: typeof NATURE): Row[] => Object.entries(all).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(draw(), h, STILL)) }));
+/** Taller: the roofs and poles beside the trains. */
+const WORK_CELL: Cell = { w: 192, h: 320 };
+const stills = (all: typeof NATURE, cell = STILL): Row[] => Object.entries(all).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(draw(), h, cell)) }));
+
+const WAY_CELL: Cell = { w: 192, h: 256, cy: 80 };
+/** NE and NW are the far sides of a tile. */
+const wayRows = (): Row[] => Object.entries(WAYS_UP).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(h < 180 ? overEdge(draw()) : draw(), h, WAY_CELL)) }));
+/** The canals: their frames are built turned (canal.ts), and the shade of a deck is see-through. */
+const canalRows = (): Row[] => [
+  ...Object.entries(CANAL).map(([label, frames]) => ({ label, cells: frames.map((draw) => renderCell(draw(), 0, STILL)) })),
+  { label: "water_shade", cells: [0, 90, 180, 270].map((h) => fade(renderCell(shade(), h, STILL, true), 0.4)) },
+];
+function fade(cell: Raster, k: number): Raster {
+  for (let i = 3; i < cell.data.length; i += 4) cell.data[i] = Math.round(cell.data[i] * k);
+  return cell;
+}
+
+const raised = (of: string): typeof RAISED => Object.fromEntries(Object.entries(RAISED).filter(([label]) => label.startsWith(of)));
+
+/** The frames of a bridge: the far side of a piece depends on the way it is turned. */
+const bridgeRows = (look: BridgeLook): Row[] => {
+  const turned = (label: string, draw: (far: number) => ReturnType<typeof foot>): Row =>
+    ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(draw(h === 0 || h === 270 ? 1 : -1), h, WORK_CELL)) });
+  const up = (n: number) => n ? `_up${n}` : "";
+  return [
+    ...[0, 1, 2, 3, 4, 5].flatMap((n) => BRIDGE_PARTS[look].map((part) => turned(`bridge_${look}_${part}${up(n)}`, (far) => bridge(look, part, n, far)))),
+    ...[1, 2, 3, 4, 5].map((n) => turned(`bridge_${look}_foot${up(n)}`, () => foot(look, n))),
+  ];
+};
 
 /** One group a species, its cell fitted to the biggest of its trees. */
 async function trees(): Promise<number> {
@@ -63,11 +97,12 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   vehicles: jobs(vehicleJobs),
   loads: jobs(loadJobs),
   nature: rows(NATURE_GROUP, STILL, () => stills(NATURE)),
+  rocks: rows(ROCK_GROUP, ROCK_CELL, () => Object.entries(ROCKS).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(draw(), h, ROCK_CELL)) }))),
   trees,
   effects: rows("life_fx", FX_CELL, () => Object.keys(EFFECTS).map((name) => ({ label: `fx_${name}`, animated: true, cells: effectCells(name) }))),
   icons: async () => {
     let bytes = 0;
-    for (const [group, prefix, size] of [["life_icons", "icon_", 64], ["life_goods", "good_", 20]] as const) {
+    for (const [group, prefix, size] of [["life_icons", "icon_", 64], ["life_goods", "good_", 14]] as const) {
       const list = Object.keys(ICONS).map((id) => ({ label: prefix + id, cells: [iconCell(id, size)] }));
       bytes += await writeRows(group, list, { w: size, h: size }, PNG_DIR, CONF_DIR, [size / 2, size / 2 + 32]);
     }
@@ -85,11 +120,20 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   paths: rows("life_paths", GROUND_CELL, pathImages),
   rails: rows("life_rails", GROUND_CELL, railImages),
   belts: rows("life_belts", GROUND_CELL, beltImages),
-  works: rows("life_works", STILL, () => stills({ ...WORKS, ...RAISED })),
+  // hung below their tile: the cell has its room under the centre
+  ways: rows("life_ways", WAY_CELL, () => wayRows(), [WAY_CELL.w / 2, WAY_CELL.cy! + 32]),
+  canal: rows("life_canal", STILL, () => canalRows()),
+  water: jobs(() => [{ group: "life_water", cell: STILL, anims: waterAnims }]),
+  works: rows("life_works", WORK_CELL, () => stills(WORKS, WORK_CELL)),
+  // the high bridges apart, a sheet a material, so that none is taller than a browser draws
+  bridge_wood: rows("life_bridge_wood", WORK_CELL, () => stills(raised("bridge_wood"), WORK_CELL)),
+  bridge_stone: rows("life_bridge_stone", WORK_CELL, () => stills(raised("bridge_stone"), WORK_CELL)),
+  bridge_viaduct: rows("life_bridge_viaduct", WORK_CELL, () => stills(VIADUCTS, WORK_CELL)),
+  ...Object.fromEntries((Object.keys(BRIDGE_PARTS) as BridgeLook[]).map((look) => [`bridge_${look}`, rows(`life_bridge_${look}`, WORK_CELL, () => bridgeRows(look))])),
   arms: jobs(() => [{ group: "life_arm", cell: ARM_CELL, anims: armAnims }]),
   ramps: async () =>
     await rows("life_ramps", RAMP_CELL, rampImages, RAMP_CELL.anchor)() + await rows("life_sides", SIDE_CELL, sideImages, SIDE_CELL.anchor)() +
-    await rows("life_ramp_poles", STILL, () => stills(rampPoles()))(),
+    await rows("life_ramp_poles", WORK_CELL, () => stills(rampPoles(), WORK_CELL))(),
   rampCars: async () => {
     const { cell, anchor, bodies, cargo } = rampCars();
     return await writeRows("life_ramp_cars", bodies(), cell, PNG_DIR, CONF_DIR, anchor) + await writeRows("life_ramp_loads", cargo(), cell, PNG_DIR, CONF_DIR, anchor);

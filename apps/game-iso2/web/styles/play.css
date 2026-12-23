@@ -69,8 +69,6 @@
 .i2-right { right: 10px; width: min(236px, 20vw); align-items: flex-end; }
 .i2-left > *, .i2-right > * { pointer-events: auto; box-sizing: border-box; max-width: 100%; }
 .i2-quest { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 13px 10px 10px; border: 0; text-align: left; cursor: pointer; }
-/* the first steps say the quest already */
-.i2-left:has(.jeu-tuto:not([hidden]) p) .i2-quest { display: none; }
 .i2-quest:hover { background: var(--i2-raised); }
 .i2-quest .i2-ico { width: 38px; height: 38px; }
 .i2-quest > span > small:first-child { color: var(--i2-gold); }

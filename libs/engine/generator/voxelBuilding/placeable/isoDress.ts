@@ -11,6 +11,7 @@ import { facade } from "../kits/facade.ts";
 import { paris } from "../kits/paris.ts";
 import { SIZE } from "../kits/scaleTable.ts";
 import type { ColoredFace, Vec3 } from "../types.ts";
+import { isoViaduct } from "./isoViaduct.ts";
 
 /** Flags of the kits, by the size of their little volume (x, y, z). */
 const FLAGS: Record<string, [number, number, number][]> = {
@@ -154,6 +155,8 @@ export function hutSign(id: string, level: number, w: number, h: number): Colore
 
 /** `faces` of model `id` (its footprint `w` x `h` starting on tile (0, 0)) as the iso sheet draws them. */
 export function isoDress(id: string, faces: ColoredFace[], w: number, h: number): ColoredFace[] {
+  // drawn anew at the scale of its train (isoViaduct.ts)
+  if (id === "viaduc") return isoViaduct(4);
   const gone = unwanted(id, faces), big = BIGGER[id];
   const cx = (Math.max(1, w) - 1) / 2, cy = (Math.max(1, h) - 1) / 2;
   let out = faces.filter((f) => f.solid === undefined || !gone.has(f.solid));

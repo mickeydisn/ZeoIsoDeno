@@ -49,5 +49,5 @@ Deno.test("the mouse takes the beast where it walks; a pen shows its heads", () 
 
 Deno.test("a hidden seam looks like what it gives", () => {
   const seam = (id: string) => lookOf({ kind: "seam", reward: { id, n: 1 } });
-  assertEquals([seam("stone"), seam("coal"), seam("iron_ore"), seam("wood")], ["vox_ore_stone", "vox_ore_coal", "vox_ore_iron", "vox_ore_stone"]);
+  assertEquals([seam("stone"), seam("coal"), seam("iron_ore"), seam("wood")], ["rock_ore_stone", "rock_ore_coal", "rock_ore_iron", "rock_ore_stone"]);
 });

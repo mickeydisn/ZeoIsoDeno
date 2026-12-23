@@ -7,6 +7,10 @@ import { tileKey } from "./land.ts";
 
 /** Alpha of such a plant. */
 export const VEILED = 0.3;
+/** Alpha of a hill painted again in front of such a thing: the thing shows through, the relief still reads. */
+export const HILL_SEEN_THROUGH = 0.4;
+/** Alpha of a plant that stands behind a hill. */
+export const BEHIND_HILL = 0.5;
 /** A tree is about 7 half tiles high on the screen: one farther in front does not reach the thing. */
 const TALL = 7;
 

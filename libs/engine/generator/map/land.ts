@@ -271,6 +271,12 @@ export class GameLand {
     return isWetSample(c.region.fields.fLvl[i], c.region.peakType[i], this.conf.world.waterLvl);
   }
 
+  /** The name of the biome of tile (x, y) (biomes.json). */
+  biomeName(x: number, y: number): string {
+    const [c, i] = this.at(x, y);
+    return this.conf.biomes.biomes[c.region.biome[i]]?.name ?? "";
+  }
+
   /** The plant or rock of tile (x, y), or null. One the game took is null unless `withTaken`. */
   plantAt(x: number, y: number, withTaken = false): LandPlant | null {
     if (!withTaken && this.taken.has(key(x, y))) return null;

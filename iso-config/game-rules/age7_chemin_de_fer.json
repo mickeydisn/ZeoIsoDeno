@@ -383,13 +383,27 @@
       "line": "minute",
       "text": "La vallée coupe la route. Recherche le viaduc.",
       "when": { "type": "unlocked", "unlock": "viaduc" },
-      "next": "m_viaduct"
+      "next": "m_viaduct_piles"
     },
     {
       "id": "m_viaduct",
       "line": "minute",
       "text": "Bâtis le viaduc, arche après arche.",
       "when": { "type": "built", "build": "viaduct", "n": 1 }
+    },
+    {
+      "id": "m_viaduct_piles",
+      "line": "minute",
+      "text": "Viaduc : dresse les piles dans la vallée.",
+      "when": { "type": "stage", "build": "viaduct", "n": 1 },
+      "next": "m_viaduct_arches"
+    },
+    {
+      "id": "m_viaduct_arches",
+      "line": "minute",
+      "text": "Viaduc : lance les arches.",
+      "when": { "type": "stage", "build": "viaduct", "n": 2 },
+      "next": "m_viaduct"
     },
     {
       "id": "l_sleeper",

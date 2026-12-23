@@ -20,6 +20,8 @@ const COLORS = [...LANDS.map((l) => TONES[l][0]), TONES.water[0]].map((c) => ({
   cliff: [css(c, 0.84), css(c, 0.72)],
 }));
 
+/** The top of a kind of land, without its details. */
+export const cartoonColor = (kind: number): string => COLORS[kind].top;
 const sides = (c: typeof COLORS[number], fall: number): string[] => fall > 3 ? c.cliff : fall > 1 ? c.slope : c.step;
 
 /** The neighbours of a tile: the side or corner of it where they lie. The sides first. */

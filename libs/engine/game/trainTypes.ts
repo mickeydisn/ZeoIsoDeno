@@ -19,6 +19,8 @@ export interface Stop {
 export interface Train {
   id: number;
   wagons: number;
+  /** Tiles of one slot, where the rules of the game say another length than 2 (`settings.carTiles`). */
+  car?: number;
   /** An electric locomotive: no coal, it takes its current from the line. */
   electric?: true;
   /** Rail tiles from behind the tail to the end of the current way. */

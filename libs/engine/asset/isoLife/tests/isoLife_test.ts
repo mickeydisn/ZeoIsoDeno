@@ -3,8 +3,9 @@ import { assetCellName, assetImageCells } from "../../sheetConfig.ts";
 import { effectCells, EFFECTS, FX_FRAMES } from "../effects.ts";
 import { BEAST_CELL, beastAnims, BEASTS } from "../animals.ts";
 import { NATURE, orePicture, regrowPicture } from "../nature.ts";
+import { ROCK_CELL, rockLook, rockPicture, ROCKS } from "../rocks.ts";
 import { cargoPlane, porter } from "../machines.ts";
-import { beltCell, BELTS, railCell, roadCell, ROADS } from "../track.ts";
+import { beltCell, BELTS, railCell, roadCell, ROADS, GAUGE, RIM, ROAD_HALF } from "../track.ts";
 import { LEVEL, RAMP_CELL, rampCell, SIDE_CELL, sideImages } from "../relief.ts";
 import { Raster } from "../../../raster/raster.ts";
 import { arm } from "../works.ts";
@@ -52,6 +53,28 @@ Deno.test("the group of a sheet cuts as many frames as each gesture has", () => 
 Deno.test("a sheet is the same from one bake to the next", () => {
   const draw = () => renderCell(astronautAnims()[1].draw(2), 45, PERSON_CELL).data;
   assertEquals(draw(), draw());
+});
+
+Deno.test("a rock of the map: stones of five shapes a size, dressed for the ground; ores of their own", () => {
+  const grounds = [[206, 188, 132], [90, 150, 60], [236, 242, 248], [128, 124, 120]];
+  assertEquals(grounds.map(rockLook), ["sand", "moss", "snow", "grey"]);
+  for (const size of ["stone_smallC", "stone_largeD", "stone_tallA", "rockSmall", "rockLarge", "rocksTall", "rocks"]) {
+    const drawn = new Set(Array.from({ length: 40 }, (_, seed) => rockPicture(`vox_${size}`, "moss", seed)!));
+    assert(drawn.size >= 5, size);
+    drawn.forEach((label) => assert(label in ROCKS, label));
+  }
+  for (const ore of ["stone", "coal", "iron", "copper", "clay", "oil"]) {
+    for (const state of ["", "_mid", "_low"]) {
+      for (const ground of grounds) assert(rockPicture(`vox_ore_${ore}${state}`, rockLook(ground), 3)! in ROCKS, ore + state);
+    }
+  }
+  assertEquals(rockPicture("vox_young_rock", "grey", 1), null);
+  assertEquals(rockPicture("vox_tree_oak", "grey", 1), null);
+  // nothing is cut by the sides of its cell
+  for (const [label, draw] of Object.entries(ROCKS)) {
+    const { data, width, height } = renderCell(draw(), 90, ROCK_CELL), solid = (x: number, y: number) => data[(y * width + x) * 4 + 3] > 0;
+    for (let i = 0; i < width; i++) assert(!solid(i, 0) && !solid(i, height - 1) && !solid(0, i) && !solid(width - 1, i), label);
+  }
 });
 
 Deno.test("a cut plant, a mined deposit: each state has a drawing", () => {
@@ -132,7 +155,7 @@ Deno.test("a rail climbs from one level to the next without a break, the 4 ways"
       }
     }
     for (let t = -0.8; t < 2.8; t += 0.03) {
-      for (const side of [-0.13, 0.13]) {
+      for (const side of [-GAUGE, GAUGE]) {
         const x = 0.5 + dx * (t - 0.5) - dy * side, y = 0.5 + dy * (t - 0.5) + dx * side;
         const sx = Math.round(x0 + 64 * (x - y)), sy = Math.round(y0 - 32 * (x + y) - Math.max(0, Math.min(2, t)) * LEVEL / 2);
         const steel = [-2, -1, 0, 1, 2].some((e) => [0xe4, 0x6a].includes(out.data[((sy + e) * out.width + sx) * 4]));
@@ -142,15 +165,33 @@ Deno.test("a rail climbs from one level to the next without a break, the 4 ways"
   }
 });
 
-Deno.test("the sides and steps of the relief: a face under the near edges, a lip on the far ones", () => {
+Deno.test("the sides and stairs of the relief: a face under the near edges, a lip on the far ones", () => {
   const labels = sideImages().map((i) => i.label);
-  for (const kind of [...ROADS, ...BELTS]) assert(labels.includes(`path_${kind}_step`), kind);
+  for (const kind of [...ROADS, ...BELTS]) assert(labels.includes(`path_${kind}_step`) && labels.includes(`path_${kind}_step2`), kind);
+  for (const kind of ROADS) assert(labels.includes(`path_${kind}_step_fill`) && labels.includes(`path_${kind}_step2_fill`), kind);
   assert(labels.includes("ground_fill") && labels.includes("ground_cut_grass"));
   const rows = (c: Raster) => Array.from({ length: c.height }, (_, y) => y).filter((y) => Array.from({ length: c.width }, (_, x) => c.data[(y * c.width + x) * 4 + 3]).some((a) => a));
   for (const image of sideImages()) {
     const [ne, , sw] = image.cells;
-    // the lip stays on the top of the tile, the face hangs one level under its front vertex at most
+    // the lip stays on the top of the tile, the face hangs one level (two for `_step2`) under its front vertex at most
+    const levels = image.label.includes("_step2") ? 2 : 1;
     assert(Math.max(...rows(ne)) < SIDE_CELL.anchor[1], image.label);
-    assert(Math.max(...rows(sw)) >= SIDE_CELL.anchor[1] && Math.max(...rows(sw)) < SIDE_CELL.anchor[1] + LEVEL, image.label);
+    assert(Math.max(...rows(sw)) >= SIDE_CELL.anchor[1] && Math.max(...rows(sw)) < SIDE_CELL.anchor[1] + levels * LEVEL, image.label);
+  }
+});
+
+Deno.test("the stairs of a path carry its two side lines down, in one and in two levels", () => {
+  const stairs = sideImages().filter((i) => /^path_stone_step2?$/.test(i.label));
+  assertEquals(stairs.length, 2);
+  for (const [n, image] of stairs.entries()) {
+    const se = image.cells[3], column = (s: number) => {
+      const x = Math.floor(72 + 64 * s), found: number[] = [];
+      for (let y = 0; y < se.height; y++) if (se.data[(y * se.width + x) * 4 + 3]) found.push(se.data[(y * se.width + x) * 4]);
+      return found;
+    };
+    // the line of the side: one colour from the top of the flight to its foot
+    const line = column(0.5 + ROAD_HALF - RIM / 2);
+    assert(line.length >= (n + 1) * LEVEL - 2, `${image.label} ${line.length}`);
+    assertEquals(new Set(line).size, 1, image.label);
   }
 });
