@@ -66,6 +66,10 @@ export class SceneClient {
     for (const t of c.put ?? []) if (t.kind === "sprite") this.sprites.set(t.id, { s: t, since: now });
     this.send("scene", c);
   }
+  /** Fetches the sheets of these labels before they are first drawn. */
+  preload(labels: string[]): void {
+    this.send("preload", { labels });
+  }
   changeLand(c: LandChange): void {
     this.send("land", c);
   }

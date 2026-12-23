@@ -26,6 +26,20 @@ try {
     await page.waitForSelector("body[data-ready]", { timeout: 60_000 });
     await wait(4000);
   };
+  // RAMP=1: only the full train on the ramp, standing, then running
+  if (Deno.env.get("RAMP")) {
+    await open("zoom=0.55&x=4&y=8&hill&freeze");
+    await page.screenshot({ path: `${SHOTS}/ramp-far.png` });
+    await page.goto(`http://localhost:${PORT}/?zoom=0.55&x=4&y=8&hill`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("body[data-ready]", { timeout: 60_000 });
+    for (let i = 1; i <= 2; i++) {
+      await wait(1100);
+      await page.screenshot({ path: `${SHOTS}/ramp-moving-${i}.png` });
+    }
+    await browser.close().catch(() => {});
+    stop.abort();
+    Deno.exit(0);
+  }
   await open("zoom=1&x=4&y=4");
   for (let i = 1; i <= 4; i++) {
     await page.screenshot({ path: `${SHOTS}/live-${i}.png` });
