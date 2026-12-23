@@ -126,6 +126,7 @@ export class Poser {
       const standing = name === "idle" || name === "walk" || name === "run";
       if (standing) this.hold();
       this.haft(standing ? this.stance.tool : undefined);
+      if (standing && this.stance.grip) this.twoHands(this.stance.grip);
     }
     this.root.updateMatrixWorld(true);
   }
@@ -152,6 +153,14 @@ export class Poser {
       reach(b[`thigh_${s}`], b[`calf_${s}`], b[`foot_${s}`], this.world(target), new THREE.Vector3(s === "l" ? 0.1 : -0.25, 0, 1));
       this.root.updateMatrixWorld(true);
     }
+  }
+
+  /** The left hand on the haft, `grip` metres from the right one towards its butt. */
+  private twoHands(grip: number): void {
+    this.root.updateMatrixWorld(true);
+    const way = new THREE.Vector3(0, 0, 1).applyQuaternion(this.axe.quaternion), b = this.bones;
+    const at = this.axe.position.clone().addScaledVector(way, -grip);
+    reach(b.upperarm_l, b.lowerarm_l, b.hand_l, this.world(at), new THREE.Vector3(1, -0.4, -0.4));
   }
 
   /** The hands of the stance, each from its shoulder. */

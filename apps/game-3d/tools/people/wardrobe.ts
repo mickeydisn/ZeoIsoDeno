@@ -35,7 +35,7 @@ export function wardrobe({ garment, flesh, skeleton, at, tear }: Sewing): void {
 
   // torsos
   garment("vest", "cloth", cut((v) => trunk(v) && v.y > waist - 0.1 && v.y < neck - 0.03 + Math.abs(v.x) * 0.1 &&
-    Math.abs(v.x) < 0.2 + Math.max(0, neck - 0.2 - v.y), 0.03, 14), 1600);
+    Math.abs(v.x) < 0.2 + Math.max(0, neck - 0.2 - v.y), 0.05, 14), 1600);
   garment("coat", "fur", layer(flesh, skeleton, (v) => (trunk(v) && v.y > waist - 0.14 && v.y < neck + 0.02) ||
     (/^(upperarm|lowerarm|clavicle|spine_03)/.test(v.joint) && Math.abs(v.x) < Math.abs(at("hand_l").x) - 0.1 - tear(v.y + v.z) && v.y > 1),
     (v) => 0.055 + 0.014 * Math.sin(v.x * 90) * Math.sin(v.y * 75 + v.z * 60), 10), 2200);
@@ -52,6 +52,9 @@ export function wardrobe({ garment, flesh, skeleton, at, tear }: Sewing): void {
   garment("cape", "cloth", hung([flesh], skeleton, neck - 0.07, knee - 0.05, Math.PI * 0.55, Math.PI * 1.45, 0.07, 0.06), 600);
   garment("poncho", "cloth", hung([flesh], skeleton, neck - 0.05, waist - 0.02, -Math.PI, Math.PI, 0.055, 0.07), 700);
 
+  // the top of a shirt: over the shoulders and the chest up to the neck, open in a narrow V
+  garment("yoke", "cloth", layer(flesh, skeleton, (v) => /^(spine_03|clavicle|upperarm|neck)/.test(v.joint) && v.y > neck - 0.17 && v.y < neck + 0.015 &&
+    Math.abs(v.x) < 0.3 && !(v.z > 0 && Math.abs(v.x) < (v.y - neck + 0.1) * 0.4), () => 0.042, 4), 700);
   // shirt sleeves rolled up to under the elbow (a thick roll at the end), and the shaft of a tall boot
   const elbow = Math.abs(at("lowerarm_l").x), shoulder = Math.abs(at("upperarm_l").x), roll = elbow + 0.05;
   garment("rolled_sleeves", "cloth", layer(flesh, skeleton, (v) => /^(upperarm|lowerarm|clavicle)_/.test(v.joint) && Math.abs(v.x) > shoulder - 0.07 && Math.abs(v.x) < roll + 0.03 && v.y > 1,

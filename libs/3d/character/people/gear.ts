@@ -34,12 +34,12 @@ function held(rest: Rest, g: THREE.BufferGeometry, tile: Tile, tint?: number): G
 }
 
 const lathe = (profile: [number, number][], sides = 16) => new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), sides);
-/** A soft bag, its flap and toggle, on the belt at (x, z) from the hips. */
-function bag(rest: Rest, x: number, y: number, z: number, size: number, tint = 0xb89878): Gear[] {
+/** A leather pouch, its flap and toggle, on the belt at (x, z) from the hips. */
+function bag(rest: Rest, x: number, y: number, z: number, size: number, tint = 0xd8b088): Gear[] {
   return [
-    on(rest, "pelvis", ball(size).scale(1, 1.05, 0.62), x, y, z, "leather", tint),
-    on(rest, "pelvis", ball(size * 1.04).scale(1, 0.45, 0.66), x, y + size * 0.55, z + 0.006, "leather", 0x806048),
-    on(rest, "pelvis", ball(size * 0.16), x, y + size * 0.3, z + size * 0.66, "cut", 0xe0c090),
+    on(rest, "pelvis", box(size * 1.5, size * 1.6, size * 0.75), x, y, z, "leather", tint),
+    on(rest, "pelvis", box(size * 1.62, size * 0.7, size * 0.86), x, y + size * 0.55, z + 0.004, "leather", 0xa88060),
+    on(rest, "pelvis", ball(size * 0.17), x, y + size * 0.3, z + size * 0.46, "cut", 0xe0c090),
   ];
 }
 
@@ -65,8 +65,8 @@ export const GEAR: Record<string, Make> = {
   straw_hat: (r) => [hat(r, lathe([[0.1, 0.05], [0.17, 0.062], [0.235, 0.048], [0.245, 0.062], [0.17, 0.08], [0.11, 0.075]], 24), 0.02, "wrap", 0xffdc90, -0.03), hat(r, cap(0.125).scale(1, 0.8, 1), 0.085, "wrap", 0xf8d488, -0.03), hat(r, ring(0.125, 0.017), 0.092, "leather", 0xa05838, -0.03)],
   /** The cook: a low linen cap, puffed over its stitched band. */
   cook_cap: (r) => [
-    hat(r, cylinder(0.133, 0.138, 0.05, 18), 0.085, "linen", 0xc8b898, -0.035),
-    hat(r, lathe([[0.133, 0.108], [0.155, 0.14], [0.135, 0.175], [0.07, 0.195], [0, 0.198]], 18), 0, "linen", 0xfff8e8, -0.045),
+    hat(r, cylinder(0.14, 0.146, 0.055, 18), 0.068, "linen", 0xc8b898, -0.035),
+    hat(r, lathe([[0.14, 0.093], [0.165, 0.128], [0.14, 0.165], [0.075, 0.185], [0, 0.188]], 18), 0, "linen", 0xfff8e8, -0.045),
   ],
   skull_cap: (r) => [hat(r, cap(0.158).scale(1, 0.85, 1.06), 0.02, "leather", 0x5c463c), hat(r, ring(0.158, 0.012), 0.025, "rope", 0x8c7858)],
   scholar_cap: (r) => [hat(r, cap(0.162).scale(1, 0.95, 1.08), 0.03, "linen", 0x94705c), hat(r, ring(0.16, 0.02), 0.03, "leather", 0xc0a060), hat(r, ball(0.028), 0.19, "leather", 0xc0a060)],

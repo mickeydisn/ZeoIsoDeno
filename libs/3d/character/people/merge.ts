@@ -21,7 +21,7 @@ import { GEAR } from "./gear.ts";
 export const LOG = 2, SACK = 3, NO_LINE = 8, PLAIN = 16;
 
 /** How far the front of her chest comes, piece by piece: the clothes fall straight and no skin shows through them. */
-const FLAT: Record<string, number> = { tunic: 0.115, head: 0.09, torso: 0.08, bandeau: 0.105, vest: 0.115, bib: 0.14 };
+const FLAT: Record<string, number> = { tunic: 0.115, head: 0.09, torso: 0.08, bandeau: 0.105, vest: 0.13, yoke: 0.122, bib: 0.145 };
 
 interface Added {
   g: THREE.BufferGeometry;
@@ -88,8 +88,8 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
     const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source, wear.brow)
       : flat !== undefined ? straight(source, rest("spine_03"), rest("pelvis"), flat, piece === "head" ? rest("neck_01").y - 0.02 : Infinity)
       : source;
-    list.push({ g, tile, tint, kind: /hair|brows|eyes|apron|skirt|torso|legs|shorts|bandeau|bib|kilt|robe|poncho|cape|loincloth/.test(piece) ? NO_LINE : 0 });
-    if (/tunic|skirt|trousers|apron|vest|coat|torso|robe|kilt|bib|poncho|cape|shorts/.test(piece)) cloud.push(g.getAttribute("position").array as Float32Array);
+    list.push({ g, tile, tint, kind: /hair|brows|eyes|apron|skirt|torso|legs|shorts|bandeau|bib|kilt|robe|poncho|cape|loincloth|yoke/.test(piece) ? NO_LINE : 0 });
+    if (/tunic|skirt|trousers|apron|vest|coat|torso|robe|kilt|bib|poncho|cape|shorts|yoke/.test(piece)) cloud.push(g.getAttribute("position").array as Float32Array);
   }
   if (wear.beard !== undefined) list.push({ g: beard(part("head"), part("eyes")), tile: "hair", tint: wear.beard, kind: NO_LINE });
   const chest = rest("spine_03");

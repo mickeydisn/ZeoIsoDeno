@@ -62,7 +62,13 @@ function sickle(): Part[] {
 }
 
 function ladle(): Part[] {
-  return [...haft(0.66), { g: new THREE.SphereGeometry(0.1, 10, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).translate(0, 0, 0.47), tile: "wood" }];
+  const bowl = new THREE.SphereGeometry(0.105, 14, 7, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).translate(0, 0, 0.55);
+  return [
+    { g: new THREE.CylinderGeometry(0.02, 0.024, 0.7, 8).rotateX(Math.PI / 2).translate(0, 0, 0.12), tile: "edge" },
+    { g: bowl, tile: "steel" },
+    { g: new THREE.TorusGeometry(0.105, 0.012, 6, 18).rotateX(Math.PI / 2).translate(0, 0, 0.55), tile: "edge" },
+    { g: new THREE.CylinderGeometry(0.03, 0.03, 0.22, 8).rotateX(Math.PI / 2).translate(0, 0, -0.14), tile: "wood" },
+  ];
 }
 
 function spear(): Part[] {
