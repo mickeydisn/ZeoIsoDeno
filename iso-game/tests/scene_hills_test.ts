@@ -17,7 +17,7 @@ function draw(sprites: Record<string, unknown>[]) {
   const level = (x: number, y: number) => x === 9 && y === 9 ? 3 : 0;
   const plant = { key: "tree", x: 10, y: 10, z: 0, up: 0 };
   const land = { level, levelAt: level, square: () => ({ things: [plant] }) };
-  const ground = { far: false, paintOver: () => hills.push(ctx.globalAlpha) };
+  const ground = { far: false, holds: () => false, paintOver: () => hills.push(ctx.globalAlpha) };
   const cell = { box: { x0: 0, y0: 0, x1: 40, y1: 60 }, shape: { w: 40, h: 60 }, image: {}, sx: 0, sy: 0 };
   const sheets = { named: () => cell, cell: () => cell, has: () => true, touch() {} };
   const screen = {
