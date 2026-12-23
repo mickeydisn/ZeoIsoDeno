@@ -5,7 +5,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { Tile } from "./atlas.ts";
-import { brimShape, capeShape, hoodShape } from "./drapes.ts";
+import { brimShape, capeShape, hoodShape, padShape } from "./drapes.ts";
 
 export interface Gear {
   g: THREE.BufferGeometry;
@@ -108,10 +108,10 @@ const cap = (radius: number, share = 0.5) => new THREE.SphereGeometry(radius, 16
 
 export const GEAR: Record<string, Make> = {
   straw_hat: (r) => [
-    hat(r, brimShape(0.345), 0.02, "plain", 0xe8d07c, -0.03),
-    hat(r, cap(0.125).scale(1, 0.8, 1), 0.085, "plain", 0xdcc470, -0.03),
-    ...[0.11, 0.14, 0.17].map((y, i) => hat(r, ring(0.116 - i * 0.026, 0.006), y, "plain", 0xa88c4c, -0.03)),
-    hat(r, ring(0.125, 0.017), 0.092, "leather", 0x9c5c40, -0.03),
+    on(r, HEAD, brimShape(0.26).translate(0, 0.02, -0.03).rotateX(0.06), 0, 0.125, -0.02, "plain", 0xecd488),
+    on(r, HEAD, cap(0.125).scale(1, 0.8, 1).translate(0, 0.085, -0.03).rotateX(0.06), 0, 0.125, -0.02, "plain", 0xe4cc80),
+    ...[0.11, 0.14, 0.17].map((y, i) => on(r, HEAD, ring(0.116 - i * 0.026, 0.006).translate(0, y, -0.03).rotateX(0.06), 0, 0.125, -0.02, "plain", 0xb89c58)),
+    on(r, HEAD, ring(0.125, 0.017).translate(0, 0.092, -0.03).rotateX(0.06), 0, 0.125, -0.02, "leather", 0x9c5c40),
   ],
   /** The cook: a low linen cap, puffed over its stitched band. */
   cook_cap: (r) => [
@@ -249,7 +249,9 @@ export const GEAR: Record<string, Make> = {
     ...[-1, 1].map((s) => on(r, "pelvis", box(0.032, 0.32, 0.025).rotateZ(s * 0.2), 0.1, -0.17, 0.26, "plain", 0x2c2e34)),
     on(r, "pelvis", ring(0.038, 0.014).rotateX(Math.PI / 2), 0.1, -0.09, 0.272, "plain", 0x2c2e34),
     on(r, "pelvis", cylinder(0.022, 0.022, 0.28, 6), -0.14, -0.14, 0.24, "wood", 0xf0d0a0),
-    on(r, "pelvis", box(0.17, 0.075, 0.07), -0.14, 0.0, 0.245, "plain", 0x6c727c),
+    on(r, "pelvis", box(0.11, 0.085, 0.095), -0.14, 0.0, 0.265, "plain", 0x50545c),
+    ...[-1, 1].map((s) => on(r, "pelvis", cylinder(0.052, 0.046, 0.04, 8).rotateZ(-s * Math.PI / 2), -0.14 + s * 0.07, 0.0, 0.265, "plain", 0x7c828c)),
+    on(r, "pelvis", ring(0.026, 0.01), -0.14, -0.06, 0.245, "leather", 0x70482c),
   ],
   /** The scholar: two cases of scrolls slung across the back, their ends over the right shoulder. */
   case: (r) => [
@@ -270,14 +272,14 @@ export const GEAR: Record<string, Make> = {
   shoulder_planks: (r) => [
     on(r, BACK, box(0.17, 0.13, 1.5).rotateX(-0.12).rotateY(-0.35), 0.24, 0.24, 0, "plain", 0xc8945a),
     ...[-0.05, -0.012, 0.022, 0.058].map((x, i) => on(r, BACK, box(0.012 + 0.006 * (i % 2), 0.006, 1.3 - i * 0.24).translate(x, 0.066, ((i * 3) % 4) * 0.08 - 0.12).rotateX(-0.12).rotateY(-0.35), 0.24, 0.24, 0, "plain", 0x8c6434)),
-    ...[-1, 1].map((x) => on(r, x < 0 ? "upperarm_r" : "upperarm_l", dome(0.14).scale(1.05, 0.7, 1.05), x * 0.02, 0.012, 0, "weave", 0xff7c14)),
+    ...[-1, 1].map((x) => on(r, x < 0 ? "upperarm_r" : "upperarm_l", padShape(0.135), x * 0.02, 0.01, 0, "weave", 0xe87820)),
     ...[-0.76, 0.76].map((z) => on(r, BACK, box(0.175, 0.135, 0.03).translate(0, 0, z).rotateX(-0.12).rotateY(-0.35), 0.24, 0.24, 0, "cut", 0xffffff)),
     on(r, "pelvis", new THREE.TorusGeometry(0.11, 0.035, 7, 16).rotateY(Math.PI / 2), -0.29, -0.03, 0, "rope"),
   ],
   gourd: (r) => [on(r, "pelvis", ball(0.09), -0.26, -0.02, 0.02, "plain", 0xc09458), on(r, "pelvis", ball(0.055), -0.26, 0.09, 0.02, "plain", 0xc09458)],
   /** The smith: a dark red hood and shoulder pieces. */
   smith_hood: (r) => hood(r, 0x9c3c30),
-  smith_shoulders: (r) => [-1, 1].map((x) => on(r, x < 0 ? "upperarm_r" : "upperarm_l", dome(0.155).scale(1, 0.85, 1), x * 0.03, -0.005, 0, "cotton", 0x8c342c)),
+  smith_shoulders: (r) => [-1, 1].map((x) => on(r, x < 0 ? "upperarm_r" : "upperarm_l", padShape(0.145), x * 0.03, 0, 0, "leather", 0xd04c3c)),
   /** The scholar: a blue hood and cape. */
   blue_hood: (r) => hood(r, 0x46669c),
   blue_cape: (r) => cape(r, 0x46669c, 0.85),

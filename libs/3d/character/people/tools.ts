@@ -90,7 +90,7 @@ function staff(): Part[] {
 /** A walking staff as tall as the chest, held upright, a knob and a ribbon at the top. */
 function cane(): Part[] {
   return [
-    { g: new THREE.CylinderGeometry(0.026, 0.02, 1.45, 7).rotateX(Math.PI / 2).translate(0, 0, -0.17), tile: "wood" },
+    { g: new THREE.CylinderGeometry(0.026, 0.02, 1.16, 7).rotateX(Math.PI / 2).translate(0, 0, -0.025), tile: "wood" },
     { g: new THREE.SphereGeometry(0.065, 10, 8).translate(0, 0, 0.6), tile: "leather" },
     ...binding([0.48, 0.52]),
   ];

@@ -84,3 +84,15 @@ export function brimShape(radius: number, woven = true): THREE.BufferGeometry {
     return [Math.sin(a) * r, y + 0.004 * ring, Math.cos(a) * r, (ring ? 1.08 : 0.8) * (1 + 0.07 * ray) * (v > 0.95 ? 0.75 : 1)];
   });
 }
+
+/** A shoulder pad of cloth or leather: a low creased dome, a seam along its top and above its torn edge. */
+export function padShape(radius: number): THREE.BufferGeometry {
+  return sheet(32, 8, (u, v) => {
+    const a = u * Math.PI * 2, t = v * 1.6, crease = Math.sin(a * 5 + v * 3) * v;
+    const seam = Math.abs(v - 0.72) < 0.07 || (v < 0.72 && Math.abs(Math.sin(a)) < 0.12);
+    const r = radius * (1 + 0.1 * crease + (v > 0.99 ? 0.07 * Math.sin(a * 11) : 0));
+    const x = Math.sin(t) * Math.sin(a) * r * 1.08, z = Math.sin(t) * Math.cos(a) * r;
+    const y = Math.cos(t) * r * 0.62 + 0.008 * Math.sin(a * 7) * v;
+    return [x, y, z, seam ? 0.55 : (v > 0.95 ? 0.7 : 1) + 0.28 * crease];
+  });
+}
