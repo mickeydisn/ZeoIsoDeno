@@ -26,7 +26,7 @@ function clothes(trade: Trade, f: boolean): Clothes {
     case "miner": return wear({ top: 0x9c5a32, trousers: 0x55463c, sleeve: 0xd9c9a4, gloves: 0x6b4428, hat: "iron", hatColor: 0xa9b4c6 });
     case "carrier": return wear({ top: 0x4f8a55, trousers: 0x6b5238, hat: "cap", hatColor: 0xc8452f, back: "basket" });
     case "builder": return wear({ top: 0xf0e2c2, trousers: 0x4d5668, apron: 0xd9822b, gloves: 0x6b4428, bare: true, hat: f ? "scarf" : "cap", hatColor: 0xf2c230 });
-    case "farmer": return wear({ top: 0xf0e2c2, trousers: 0x6e7d3a, bare: true, hat: f ? "scarf" : "straw", hatColor: 0xf0c94e, apron: f ? 0xd8b36a : undefined, skirt: f ? 0x7f9444 : undefined, vest: f ? undefined : 0x6e8f3c });
+    case "farmer": return wear({ top: 0xf0e2c2, trousers: 0x6e7d3a, bare: true, hat: f ? "scarf" : "straw", hatColor: f ? 0xf6efd8 : 0xf0c94e, apron: f ? 0xd8b36a : undefined, skirt: f ? 0x7f9444 : undefined, vest: f ? undefined : 0x6e8f3c });
     case "cook": return wear({ top: 0xe9d8b4, trousers: 0x6b5238, apron: 0xfbf7ec, hat: "toque", hatColor: 0xffffff, skirt: f ? 0xb4553a : undefined });
     case "smith": return wear({ top: 0xd8c7a0, trousers: 0x3f3a42, apron: 0x7a2f22, gloves: 0x3f2b22, bare: true, hat: f ? "scarf" : "none", hatColor: 0x7a2f22 });
     case "scholar": return wear({ top: 0x2f6f86, sleeve: 0x2f6f86, trousers: 0x55463c, skirt: 0x2a6178, belt: 0xd8a33c, hat: "none", back: "rolls" });

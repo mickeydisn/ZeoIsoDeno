@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "group": "life_man_carrier_m",
+  "mgroup": "life",
+  "src": "life/life_man_carrier_m.png",
+  "imgType": "anim",
+  "imgWidth": 128,
+  "imgHeight": 168,
+  "anchor": [
+    64,
+    160
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "man_carrier_m_stand",
+      "frames": 1
+    },
+    {
+      "row": 8,
+      "label": "man_carrier_m_walk",
+      "frames": 6
+    },
+    {
+      "row": 16,
+      "label": "man_carrier_m_carry",
+      "frames": 6
+    },
+    {
+      "row": 24,
+      "label": "man_carrier_m_work",
+      "frames": 4
+    }
+  ]
+}
