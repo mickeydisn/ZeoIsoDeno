@@ -2,7 +2,7 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import type { CityConf } from "@iso-engine/generator/city/conf.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
-import { landOf } from "../web/landOf.ts";
+import { landOf } from "../landOf.ts";
 
 const conf = (seed: string) => ({ world: { seed } }) as unknown as MapConf;
 const town = { camp: {} } as unknown as CityConf;

@@ -4,6 +4,7 @@
  * loaded samples (heights, occlusion).
  */
 // @ts-types="npm:@types/three@0.128.0"
+import { topOf } from "@iso-engine/generator/map/ground.ts";
 import * as THREE from "three";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { type Cells } from "./cells.ts";
@@ -101,9 +102,8 @@ export abstract class ChunkState {
 
   /** Top of the column of a tile level (3D height). */
   top(lvl: number): number {
-    const l = Math.round(lvl), base = (l - Math.round(this.min)) * this.unit + 1 / this.grain;
-    const mount = this.conf?.world.mountLvl ?? Infinity;
-    return Math.max(0.2 / this.grain, base + Math.max(0, l - mount) * this.unit * (this.mountains - 1));
+    const mountLvl = this.conf?.world.mountLvl ?? Infinity;
+    return topOf(lvl, { min: this.min, unit: this.unit, mountLvl, mountains: this.mountains, grain: this.grain });
   }
 
   /** Data and index of the sample nearest tile (tx, ty), in whichever chunk holds it; null if none loaded. */

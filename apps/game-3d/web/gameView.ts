@@ -31,7 +31,7 @@ import { isOre } from "@iso-game/3d/flora.ts";
 import type { Mode, Scene3D } from "@iso-game/3d/scene.ts";
 import { Sailor } from "./sailor.ts";
 import { streetTiles } from "./streetSheet.ts";
-import { facing, rowPlaces, snap } from "./townLaying.ts";
+import { facing, rowPlaces, snap } from "@iso-engine/game/townLaying.ts";
 import { sortBag } from "../../../libs/web/gameUi/bagLogic.ts";
 import { Hotbar, PATH } from "../../../libs/web/gameUi/hotbar.ts";
 import { actionOf, DETAIL_KEYS, FIXED_KEYS, keyName, liveKeys } from "../../../libs/web/gameUi/settings.ts";

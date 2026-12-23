@@ -5,7 +5,7 @@ import { CAR } from "@iso-engine/game/trains.ts";
 import { WAGON_CAP } from "@iso-engine/game/trainCargo.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import type { Train } from "@iso-engine/game/trainTypes.ts";
-import { along } from "./trainCurve.ts";
+import { along } from "@iso-engine/game/trainCurve.ts";
 import { type Car, electricCar, fill, locomotiveCar, PIVOT, tender, wagonCar } from "./trainModels.ts";
 import { stationModel } from "./trainStation.ts";
 import { trackGroup } from "./trainTrack.ts";

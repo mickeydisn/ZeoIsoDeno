@@ -11,7 +11,7 @@ import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { BED, type BeltKind, legs, mouth, piece, type PieceShape, pulley, seam, SECTION, section, shapeOf } from "@iso-engine/generator/voxelBuilding/kits/beltParts.ts";
 import { armParts, poseArm } from "./beltArm.ts";
 import { kitGeometry, tintedMaterial } from "./trainMesh.ts";
-import { along, type Spot, tileOf } from "./trainCurve.ts";
+import { along, type Spot, tileOf } from "@iso-engine/game/trainCurve.ts";
 
 /** Tiles of line a second the seams run (the pace of the pieces in the rules: beltRate x GAP). */
 const PACE = { strap: 0.5, belt: 2 };

@@ -2,7 +2,7 @@
  * Laying a town by hand: the front of an apartment block turns to the paved path beside it, and a held click
  * dragged along the street sets the next building against the last one. Pure.
  */
-import type { Point } from "@iso-engine/game/types.ts";
+import type { Point } from "./types.ts";
 
 /** The side of the block at turn 0 to 3: south, west, north, east (where its front looks). */
 const SIDES = [[0, 1], [-1, 0], [0, -1], [1, 0]];

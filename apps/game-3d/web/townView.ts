@@ -16,7 +16,7 @@ import { Crowd } from "./crowd.ts";
 import { PathSheet } from "./pathSheet.ts";
 import { mergeMoved } from "./townBatch.ts";
 import { type Block, blocksGeometry, scaffoldBlocks } from "./townProps.ts";
-import { cropStage } from "@iso-engine/game/crops.ts";
+import { fieldStage } from "@iso-engine/game/crops.ts";
 import { cropGeometry, cropMaterial, type CropRect } from "./crops.ts";
 import { groundGeometry } from "./townGround.ts";
 import { incoming, TownPort } from "./townPort.ts";
@@ -209,7 +209,7 @@ export class TownView {
   /** The fields at their stage of the day: built again only when one of them changes. */
   private sow(s: GameState, rules: Rules, d: Drawn, list?: CropRect[]): void {
     const rects = list ?? (d.crops?.userData.list as CropRect[] | undefined) ?? [];
-    for (const r of rects) r.stage = r.garden ? "green" : cropStage(s.time, rules.settings.dayMinutes, Math.abs(r.x + r.y * 3));
+    for (const r of rects) r.stage = fieldStage(r, s.time, rules.settings.dayMinutes);
     const key = rects.map((r) => r.stage).join();
     if (key === d.cropKey) return;
     d.cropKey = key;
