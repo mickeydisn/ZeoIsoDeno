@@ -43,6 +43,7 @@ export const FORGED_MACHINE_MOVING: Record<string, Moving> = {
   taillerie_engrenages: { parts: [{ part: TURN, pivot: GEAR_A, axis: [0, 1, 0], speed: 0.9 }, { part: ROCK, pivot: GEAR_B, axis: [0, 1, 0], speed: -1.4 }, glow] },
   atelier_machines: { parts: [{ part: TURN, pivot: TABLE, axis: [0, 0, 1], speed: 0.7 }, { part: ROCK, pivot: HOIST, axis: [0, 1, 0], speed: 1.8, swing: 0.16 }, glow] },
   trefilerie: { parts: [{ part: TURN, pivot: REEL, axis: [0, 1, 0], speed: 2.6 }, glow] },
+  usine_circuits: { parts: [{ part: TURN, pivot: FAN, axis: [0, 0, 1], speed: 5 }, { part: ROCK, pivot: ARM, axis: [0, 0, 1], speed: 2.6, swing: 0.3 }, glow] },
   // the pump nods: its beam swings to and fro, the crank goes round
   puits_petrole: { parts: [{ part: ROCK, pivot: BEAM, axis: [0, 1, 0], speed: 1.6, swing: 0.16 }, { part: TURN, pivot: CRANK, axis: [0, 1, 0], speed: 1.6 }, glow] },
   raffinerie: { parts: [{ part: TURN, pivot: PUMP, axis: [0, 1, 0], speed: 2.4 }, glow] },

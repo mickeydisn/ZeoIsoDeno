@@ -2,7 +2,8 @@
  * The "today" kit (age 9): clean white panels, orange accents and teal glass (the
  * palette of the modern house kits), tanks, columns, solar panels and robots.
  */
-import { box, crate, cyl, disc, gear, hall, part, heaped, lattice, lumps, moved, type Piece, pieceArchetype, pipe, rod, sized, smoke, tank, windows, yard } from "./worksParts.ts";
+import { circuitFab } from "./forgedModern.ts";
+import { box, crate, cyl, disc, gear, hall, heaped, lumps, moved, type Piece, pieceArchetype, pipe, rod, sized, smoke, tank, windows, yard } from "./worksParts.ts";
 import { plane, robot } from "./vehicles.ts";
 import { oilWell, refinery } from "./forgedOil.ts";
 import { SPACE_PIECES } from "./todaySpace.ts";
@@ -62,14 +63,6 @@ function board(x: number, y: number, z: number, w: number, d: number): Primitive
   return out;
 }
 
-const circuitfab: Piece = (_rng, _hr, fill) => [
-  ...yard(3, "concrete"),
-  ...modern(-0.15, -0.6, 2.3, 1.35, 0.75),
-  ...board(-0.15, -0.6, 0.9, 1.9, 1.05),
-  box("iron", 1.9, 0.34, 0.2, -0.2, 0.6, 0), box("dark", 1.86, 0.28, 0.012, -0.2, 0.6, 0.2),
-  ...[-0.85, -0.2, 0.45].flatMap((x) => board(x, 0.6, 0.212, 0.36, 0.24)),
-  ...heaped(12, fill, (i) => board(-0.85 + (i % 4) * 0.42, 1.14, 0.035 + Math.floor(i / 4) * 0.09, 0.34, 0.3)),
-];
 
 /** A big microchip: black square, silver pins, a gold mark. */
 function chip(x: number, y: number, z: number, s: number): Primitive[] {
@@ -233,7 +226,7 @@ const tower: Piece = (rng) => {
 };
 
 export const TODAY_PIECES: Record<string, Piece> = {
-  puits_petrole: (rng, _hr, fill) => oilWell(rng, fill), raffinerie: (rng, _hr, fill) => refinery(rng, fill), plasturgie: plasticworks, four_alliages: alloyfurnace, usine_circuits: circuitfab, centre_calcul: chiplab,
+  puits_petrole: (rng, _hr, fill) => oilWell(rng, fill), raffinerie: (rng, _hr, fill) => refinery(rng, fill), plasturgie: plasticworks, four_alliages: alloyfurnace, usine_circuits: (rng, _hr, fill) => circuitFab(rng, fill), centre_calcul: chiplab,
   atelier_coques: hullworks, atelier_moteurs: engineworks, usine_rations: rationplant, usine_carburant: fuelplant, champ_solaire: solarfarm,
   base_robots: robothub, aeroport: airport, immeuble: tower, ...SPACE_PIECES,
 };
