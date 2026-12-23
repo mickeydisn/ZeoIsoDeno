@@ -38,6 +38,11 @@ Deno.test("his mesh is whole and light, with open hands or fists round the axe",
     }
     console.log("painted man", tool ?? "empty handed", triangles, "triangles");
     assert(triangles > 3000 && triangles < 7000, `${triangles} triangles`);
+    const light = sheetPerson(sheet, tool, true);
+    let far = 0;
+    for (let k = 0; k < light.index!.count; k += 3) if (light.getAttribute("aKind").getX(light.index!.getX(k)) === 0) far++;
+    console.log("painted man from afar", far, "triangles");
+    assert(far > 1000 && far < triangles / 2, `${far} triangles afar`);
   }
 });
 

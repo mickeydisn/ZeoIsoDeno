@@ -41,6 +41,7 @@ def write(markup, view, parts, uvs, atlas):
     names = list(joints) + ["@tool"]
     position, normal, uv, joint, weight, index, ranges = [], [], [], [], [], [], {}
     sleeve, under, first, total = [], [], 0, 0
+    light, at_point = [], {}
     for piece, keep in PIECES.items():
         start = total
         for part, own in zip(parts, uvs):
@@ -54,11 +55,22 @@ def write(markup, view, parts, uvs, atlas):
             joint.append(j)
             weight.append(w)
             index.append(faces + first)
+            at_point[id(part)] = first
             sleeve.append(np.full(len(points), part.name.startswith("sleeve")))
             under.append(np.full(len(points), part.name == "torso"))
             first += len(points)
             total += len(faces) * 3
         ranges[piece] = [start, total - start]
+    # the same parts lighter, for the far ones and the crowds: more triangles on the same points
+    for piece, keep in PIECES.items():
+        start = total
+        for part in parts:
+            if keep(part):
+                faces = part.faces(light=True)
+                light.append(faces + at_point[id(part)])
+                total += len(faces) * 3
+        ranges[f"{piece}_far"] = [start, total - start]
+    index += light
     position, normal = np.concatenate(position), np.concatenate(normal)
     under = np.concatenate(under)
     smooth(position, normal, np.concatenate(sleeve), (position[under], normal[under].copy()))

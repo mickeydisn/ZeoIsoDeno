@@ -1,6 +1,6 @@
 """Makes a person from a folder of painted pictures and their markup: same pictures, same bytes.
 
-    python -E -P build.py <folder of the pictures> [markup.json] [--sheet <picture.png>]
+    python -E -P build.py <folder of the pictures> [markup.json] [--name <name>] [--sheet <picture.png>]
 
 Writes iso-config/3d-people/<name>.bin, .json and .webp, and prints the overlap of its silhouettes with the pictures.
 """
@@ -93,8 +93,14 @@ def main(args):
         at = args.index("--sheet")
         sheet_path = args[at + 1]
         args = args[:at] + args[at + 2:]
+    name = None
+    if "--name" in args:
+        at = args.index("--name")
+        name = args[at + 1]
+        args = args[:at] + args[at + 2:]
     folder = pathlib.Path(args[0])
     markup = json.loads((pathlib.Path(args[1]) if len(args) > 1 else HERE / "heroic.json").read_text())
+    markup["name"] = name or markup["name"]
     rows = markup["views"]["front"]["rows"]
     views = {name: View(folder, entry, rows, markup["metres"]) for name, entry in markup["views"].items()}
     details = View(folder, {"file": markup["details"]["file"], "columns": [0, 100000], "axis": 0}, rows, markup["metres"])

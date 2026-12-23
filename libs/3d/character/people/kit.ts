@@ -96,7 +96,7 @@ export class Kit {
     let g = this.geometries.get(key);
     if (!g) {
       const o = outfit(this.people.parts, look);
-      g = o.sheet && this.people.sheet ? sheetPerson(this.people.sheet, o.tool) : wearsFacets(look) ? facetPerson(this.people, look) : buildPerson(this.people, look, lod);
+      g = o.sheet && this.people.sheet ? sheetPerson(this.people.sheet, o.tool, lod >= 2) : wearsFacets(look) ? facetPerson(this.people, look) : buildPerson(this.people, look, lod);
       this.geometries.set(key, g);
     }
     return g;

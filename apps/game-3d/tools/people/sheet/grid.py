@@ -15,15 +15,20 @@ class Part:
     def points(self):
         return self.grid.reshape(-1, 3)
 
-    def faces(self):
+    def faces(self, light=False):
+        """light: every other row and column, on the same points (the ends and the slits stay)."""
         rows, columns = self.grid.shape[:2]
+        every = lambda count: sorted({*range(0, count, 2), 1, count - 2, count - 1}) if light and count > 5 else range(count)
+        down, round_ = list(every(rows)), list(range(columns)) if self.gaps else list(every(columns))
+        if light and not self.gaps and columns > 7:
+            round_ = sorted({*range(0, columns, 2), columns - 1})
         p, out = self.points, []
-        for i in range(rows - 1):
-            for k in range(columns - 1):
+        for i, following in zip(down, down[1:]):
+            for k, next_ in zip(round_, round_[1:]):
                 if k in self.gaps:
                     continue
-                a, b = i * columns + k, i * columns + k + 1
-                for f in ((a, b, b + columns), (a, b + columns, a + columns)):
+                a, b, c, d = i * columns + k, i * columns + next_, following * columns + next_, following * columns + k
+                for f in ((a, b, c), (a, c, d)):
                     if np.linalg.norm(np.cross(p[f[1]] - p[f[0]], p[f[2]] - p[f[0]])) > 1e-10:
                         out.append(f)
         out = np.array(out)

@@ -10,8 +10,8 @@ export interface SheetFile {
   joints: Record<string, [number, number, number]>;
   /** Where the closed right hand holds a haft. */
   grip: [number, number, number];
-  /** [first index, count] of each variant: body, hands, fists, axe. */
-  ranges: Record<"body" | "hands" | "fists" | "axe", [number, number]>;
+  /** [first index, count] of each variant: body, hands, fists, axe; "_far": the same lighter. */
+  ranges: Record<string, [number, number]>;
   mesh: Record<"position" | "normal" | "uv" | "joint" | "weight" | "index", Range>;
 }
 

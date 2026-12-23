@@ -6,6 +6,8 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import "../web/main.ts";
+// for a trial that looks into the scene (heroTone.ts)
+(globalThis as any).__THREE = THREE;
 import { LIGHT, useFilmLight } from "../../../libs/3d/look/light.ts";
 import { loadKit } from "../../../libs/3d/character/people/kit.ts";
 import { Herd } from "../../../libs/3d/character/people/herd.ts";

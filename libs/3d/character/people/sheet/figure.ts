@@ -34,7 +34,8 @@ function borrow(out: Lists, g: THREE.BufferGeometry, colour: number, joint: numb
   for (const i of index) out.index.push(first + i);
 }
 
-export function sheetPerson({ file, bin }: Sheet, tool?: Tool): THREE.BufferGeometry {
+/** `far`: the lighter mesh, for those seen from afar. */
+export function sheetPerson({ file, bin }: Sheet, tool?: Tool, far = false): THREE.BufferGeometry {
   const read = <T>(type: new (b: ArrayBuffer, at: number, n: number) => T, key: keyof typeof file.mesh) => new type(bin, ...file.mesh[key]);
   const position = read(Int16Array, "position"), normal = read(Int8Array, "normal"), uv = read(Uint16Array, "uv");
   const joint = read(Uint8Array, "joint"), weight = read(Uint8Array, "weight"), index = read(Uint16Array, "index");
@@ -43,7 +44,7 @@ export function sheetPerson({ file, bin }: Sheet, tool?: Tool): THREE.BufferGeom
   // closed fists round a tool, open hands without
   const wanted = ["body", tool ? "fists" : "hands", ...(tool === "axe" ? ["axe"] : [])] as const;
   for (const piece of wanted) {
-    const [from, count] = file.ranges[piece as keyof typeof file.ranges];
+    const [from, count] = file.ranges[far ? `${piece}_far` : piece];
     for (let k = from; k < from + count; k++) {
       const v = index[k];
       let at = seen.get(v);
@@ -76,22 +77,34 @@ export function sheetPerson({ file, bin }: Sheet, tool?: Tool): THREE.BufferGeom
   return g;
 }
 
+/** How the paint goes through the game's light, set by measure (essai/heroTone.ts): medians in the game as painted. */
+export const PAINT = {
+  /** The paint before the lamps: paint ^ gamma * tone, channel by channel. */
+  gamma: [1.05, 0.88, 0.92],
+  tone: [1.02, 0.82, 0.73],
+  /** The strong light of noon is held down above about this. */
+  knee: 4,
+};
+
 /** Soft diffuse on the paint, a small cool rim from the sky, no dark line. */
 export function sheetMaterials(poses: THREE.Texture, sheet: Sheet) {
-  const uniforms = { uPose: { value: poses } };
+  const tune = { uGamma: { value: new THREE.Vector3(...PAINT.gamma) }, uTone: { value: new THREE.Vector3(...PAINT.tone) }, uKnee: { value: PAINT.knee } };
+  const uniforms = { uPose: { value: poses }, ...tune };
   const body = new THREE.MeshPhongMaterial({ map: sheet.paint, vertexColors: true, shininess: 1, specular: 0x000000, side: THREE.DoubleSide });
+  body.userData.tune = tune;
   patch(body, uniforms, (shader) => {
     shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", moved("position", "hiddenLoad()"));
     shader.fragmentShader = shader.fragmentShader
-      // the borrowed parts have no paint: their plain colour alone
-      // (screen colours, warmed and lifted: the game's film curve and grade give them back as painted)
-      .replace("#include <map_fragment>", "if (vUv.x >= 0.0) diffuseColor.rgb *= pow(texture2D(map, vUv).rgb, vec3(0.8, 0.87, 0.94)) * vec3(0.92, 0.87, 0.82);")
+      .replace("#include <common>", "uniform vec3 uGamma, uTone;\nuniform float uKnee;\n#include <common>")
+      // the borrowed parts have no paint: their plain colour alone (the film light turns screen colours to light itself)
+      .replace("#include <map_fragment>", "if (vUv.x >= 0.0) diffuseColor.rgb *= pow(texture2D(map, vUv).rgb, uGamma) * uTone;")
       // the paint already has its shapes: the scene's light turns less round them
       .replace("#include <normal_fragment_maps>", "normal = normalize(mix(normal, normalize(vViewPosition), 0.35));")
       .replace("#include <envmap_fragment>", `#include <envmap_fragment>
         vec3 up = inverseTransformDirection(normal, viewMatrix);
         float rim = pow(1.0 - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0.0, 1.0), 3.0);
-        outgoingLight += diffuseColor.rgb * (vec3(0.11, 0.1, 0.09) + 0.05 * max(up.y, 0.0)) + vec3(0.06, 0.09, 0.14) * rim * max(up.y + 0.4, 0.0);`);
+        outgoingLight += diffuseColor.rgb * (vec3(0.11, 0.1, 0.09) + 0.05 * max(up.y, 0.0)) + vec3(0.06, 0.09, 0.14) * rim * max(up.y + 0.4, 0.0);
+        outgoingLight /= 1.0 + dot(outgoingLight / max(diffuseColor.rgb, vec3(0.003)), vec3(0.3, 0.55, 0.15)) / uKnee;`);
   });
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   patch(depth, uniforms, (shader) => {
