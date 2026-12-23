@@ -58,7 +58,7 @@ export function facetMaterials(poses: THREE.Texture) {
     shader.fragmentShader = shader.fragmentShader.replace("#include <envmap_fragment>", `#include <envmap_fragment>
       vec3 up = inverseTransformDirection(normal, viewMatrix);
       float rim = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
-      outgoingLight += diffuseColor.rgb * (vec3(0.25, 0.2, 0.16) + 0.08 * max(up.y, 0.0)) + vec3(0.05, 0.07, 0.11) * rim * max(up.y + 0.4, 0.0);`);
+      outgoingLight += diffuseColor.rgb * (vec3(0.2, 0.16, 0.13) + 0.08 * max(up.y, 0.0)) + vec3(0.05, 0.07, 0.11) * rim * max(up.y + 0.4, 0.0);`);
   });
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   patch(depth, uniforms, (shader) => {

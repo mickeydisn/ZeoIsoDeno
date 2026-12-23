@@ -8,7 +8,7 @@ import { checker, launch, wait } from "./lib.ts";
 const [port, out] = Deno.args, t = checker("facet man");
 const b = await launch();
 try {
-  for (const facets of [true, false]) {
+  for (const facets of [false, true]) {
     const p = await b.newPage();
     await p.setViewport({ width: 1280, height: 720 });
     p.on("pageerror", (x: any) => (t.fail(), console.log("RATE page", x.message)));
@@ -25,11 +25,11 @@ try {
         s.placed.push({ id: 900 + i, build: def.id, x, y, r: 0, cells, progress: 1, built: true, store: [], input: [], worker: null, supply: null });
       });
       // four men, two standing and two walking on the spot
-      s.citizens = [0, 1, 2, 3].map((i) => ({ id: 7000 + i, name: "N" + i, home: 900, job: null, depot: null, phase: "idle", x: X - 3 + i * 1.5, y: Y - 1.5 + (i % 2) * 0.6, carry: null, route: [], leg: 0, timer: 0, why: null }));
+      s.citizens = [0, 1, 2, 3].map((i) => ({ id: 7000 + i * 2, name: "N" + i, home: 900, job: null, depot: null, phase: "idle", x: X - 3 + i * 1.5, y: Y - 1.5 + (i % 2) * 0.6, carry: null, route: [], leg: 0, timer: 0, why: null }));
       const works = j.works, draw = works.draw.bind(works);
       works.draw = (z: any, w: any, lod: number, size: number, dt: number, speed: number) => {
-        w.trade = "none", w.sex = "male", w.turn = z.id % 3 === 0 ? 0.5 : -0.3;
-        draw(z, w, lod, size, dt, z.id % 2 ? 1.1 : speed);
+        w.trade = "none", w.turn = z.id % 3 === 0 ? 0.5 : -0.3;
+        draw(z, w, lod, size, dt, z.id % 4 ? 1.1 : speed);
       };
       void j.syncWorks(0, true);
     });
@@ -50,7 +50,7 @@ try {
       const s = (globalThis as any).__jeu.session.state, X = s.player.x, Y = s.player.y;
       s.time = Math.ceil(s.time / 1440) * 1440 + 180;
       (globalThis as any).__w3d.player.top.px = 70;
-      s.citizens = Array.from({ length: 50 }, (_, i) => ({ ...s.citizens[0], id: 6000 + i, x: X - 6 + (i % 10) * 1.2, y: Y - 3 + Math.floor(i / 10) * 1.1, route: [] }));
+      s.citizens = Array.from({ length: 50 }, (_, i) => ({ ...s.citizens[0], id: 6000 + i * 2, x: X - 6 + (i % 10) * 1.2, y: Y - 3 + Math.floor(i / 10) * 1.1, route: [] }));
     });
     await wait(7000);
     console.log(facets ? "50 faceted" : "50 old", await p.evaluate(() => {
