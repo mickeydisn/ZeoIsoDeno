@@ -63,6 +63,12 @@ export function saidOf(e: GameEvent, s: GameState, rules: Rules): Said[] {
       const t = town(e.id);
       return t ? [line(say(rules, "town_left", { n: SETTLERS, name: t.name }), "good")] : [];
     }
+    case "linked": {
+      const l = s.links?.find((x) => x.id === e.id);
+      return l ? [line(`Liaison créée : ${town(l.a)?.name ?? "le camp"} vers ${town(l.b)?.name ?? "le camp"} (${nameOf(rules, l.item)}).`, "good")] : [];
+    }
+    case "linkArrived":
+      return [line(`Première livraison : ${e.n} × ${nameOf(rules, e.item)} arrivent ${e.to === 0 ? "au camp" : `à ${town(e.to)?.name ?? "la ville"}`}.`, "good")];
     case "townRank": {
       const t = town(e.id);
       return [...t ? [banner(`${t.name} : ${TOWN_RANKS[e.rank][0]}`, e.rank === 2 ? "Sa spécialité commence" : "Elle grandit")] : [], bell];

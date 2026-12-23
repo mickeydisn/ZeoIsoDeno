@@ -3,6 +3,7 @@
  * The windows of the later systems: a row of buttons (only for what the game has opened) and one panel.
  * Each system is one module giving a `WindowDef`; this file only shows and closes them.
  */
+import type { SceneLand } from "../play/scene.ts";
 import { h } from "../../dom.ts";
 import { actionOf, keyName, liveKeys } from "../settings.ts";
 import type { Action, GameState, PathKind, Rules, WorldView } from "@iso-engine/game/types.ts";
@@ -12,6 +13,8 @@ export interface WindowHost {
   rules: Rules;
   state: GameState;
   view?: WorldView;
+  /** The land as it is drawn, from a page whose map is turned like its view. */
+  land?: SceneLand;
   /** Does the action; gives the text of a refusal, or "". */
   act(a: Action): string;
   /** The next click on the ground calls `place` with the tile (right click gives up). */

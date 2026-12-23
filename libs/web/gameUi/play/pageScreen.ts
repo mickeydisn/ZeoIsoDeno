@@ -16,7 +16,7 @@ import { buildIconUrl } from "../buildIcons.ts";
 import { showChoice } from "../choiceCard.ts";
 import { DayStrip } from "../day/dayStrip.ts";
 import { dayInfo } from "../day/dayText.ts";
-import { type WindowDef, Windows } from "../dock/windows.ts";
+import { type WindowDef, type WindowHost, Windows } from "../dock/windows.ts";
 import { flyToBag } from "../flyReward.ts";
 import { freePanel } from "../freePanel.ts";
 import { HelpCard } from "../help/helpCards.ts";
@@ -37,6 +37,7 @@ import type { StageMode } from "../stage.ts";
 import { saveProblem } from "../start/saveProblem.ts";
 import { travelWindow } from "../travel/travelWindow.ts";
 import { TutorialView } from "../tutorialView.ts";
+import { type Box, clearSpot } from "./clearSpot.ts";
 import { DetailView } from "./detailView.ts";
 import type { Said } from "./messages.ts";
 import type { PlayScreen, ScreenAsks, ScreenFrame, Spot } from "./screen.ts";
@@ -45,9 +46,11 @@ import type { PlayScreen, ScreenAsks, ScreenFrame, Spot } from "./screen.ts";
 const FLY_EVERY = 450;
 
 type Face<T> = Pick<T, keyof T>;
+/** What a hud of its own also tells: the boxes of its cards, that no mark may cover. */
+type CardsFace = { cards?(): Box[] };
 /** The hud of a page that has its own look, with the windows and the strip of the day it places itself. */
 export interface ScreenLook {
-  hud: Face<Hud>;
+  hud: Face<Hud> & CardsFace;
   windows: Face<Windows>;
   day: Face<DayStrip>;
 }
@@ -73,6 +76,7 @@ export class PageScreen implements PlayScreen {
   private follow: FollowMap | null = null;
   private playing = false;
   private flewAt = 0;
+  private later: WindowHost | null = null;
 
   /** `host`: the element that holds the world. `store`: where the tutorial keeps how far it went. `look`: another hud than the one of the 3D page. */
   constructor(private host: HTMLElement, private store: Store, private look?: MakeLook) {}
@@ -81,7 +85,7 @@ export class PageScreen implements PlayScreen {
     this.asks = asks;
     // the first photos of the build menu compile their own shaders: done while the world loads, not when it first opens
     for (const d of rules.builds) if ((d.age ?? 1) === 1) buildIconUrl(d);
-    if (this.look) this.follow = new FollowMap(asks.scene, () => this.windows.toggle("map"));
+    if (this.look) this.follow = new FollowMap(asks.scene, () => this.openMap());
     const words = (code: string, vars?: Record<string, string | number>) => keyText(code, say(rules, code, vars), vars);
     this.panel = freePanel(this.host, asks.session, () => {
       const s = asks.session();
@@ -94,12 +98,32 @@ export class PageScreen implements PlayScreen {
     this.trips = new OutingView(() => asks.goToOuting(), () =>
       [...this.host.querySelectorAll(".jeu-tuto, .i2-right > *")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0));
     this.advice = new AdviceCard((s) => asks.plan(s));
+    if (own?.hud.cards) this.keepOff(own.hud.cards.bind(own.hud));
     this.hud.root.append(this.trips.root, this.tutorial.root, this.tutorial.arrow, ...(own ? [] : [this.day.root]), this.windows.root, this.advice.root, (this.follow ?? this.mini).root, this.ending.root, this.cards.root);
     this.rules = rules;
     window.addEventListener("keydown", (e) => {
       if (!this.playing || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
       if (this.windows.key(e)) e.preventDefault(), sound.play("menu");
     });
+  }
+
+  /** The big map; before the age that brings it, the small one shows the next zoom. */
+  private openMap(): void {
+    if (this.later && mapWindow.visible(this.later)) return this.windows.toggle("map");
+    this.follow!.cycle();
+    this.hud.message(this.later && this.later.state.age >= 2 ? "Explore : la grande carte vient avec ta première trouvaille." : "La grande carte vient à l'âge 2.", "info");
+  }
+
+  /** The arrow over the ground stands off the cards, and the outing is a line of the page; the cards are measured a few times a second. */
+  private keepOff(cards: () => Box[]): void {
+    this.trips.line = true;
+    let taken: Box[] = [], at = -1e9;
+    const now = () => performance.now() - at < 200 ? taken : (at = performance.now(), taken = cards());
+    this.tutorial!.clear = (want) => {
+      // the line of the outing comes at any moment: read each time
+      const { x, y, width: w, height: h } = this.trips.root.getBoundingClientRect();
+      return clearSpot(want, w ? [...now(), { x, y, w, h }] : now(), innerWidth, innerHeight);
+    };
   }
 
   get speed(): number {
@@ -149,7 +173,8 @@ export class PageScreen implements PlayScreen {
     this.hud.render(state);
     showChoice(state, rules, this.asks.hud.act);
     this.day.render(dayInfo(state, rules));
-    const later = this.asks.windowHost();
+    const later = { ...this.asks.windowHost(), ...(this.follow ? { land: this.asks.scene.land } : {}) };
+    this.later = later;
     this.windows.update(later);
     this.advice.update(later, dt, (code) => say(rules, code));
     if (!this.follow) this.mini.update(later, dt);

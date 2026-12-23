@@ -57,7 +57,7 @@ export function preyUnder(prey: Prey[], screenOf: SceneCamera["screenOf"], zoom:
 export function aimThings({ plant, tile, far }: Aim, tool: boolean): SceneThing[] {
   // a beast is where it walks, not on its tile
   const foot = plant && ("at" in plant ? (plant as Prey).at : { x: plant.x + 0.5, y: plant.y + 0.5 });
-  if (plant && foot) return [{ kind: "mark", id: "aim", shape: "radius", ...foot, r: 0.45, color: far ? "#ff5a48" : "#ffd36b" }];
+  if (plant && foot) return [{ kind: "mark", id: "aim", shape: "radius", ...foot, r: "at" in plant && (plant as Prey).height < 0.45 ? 0.3 : 0.45, color: far ? "#ff5a48" : "#ffd36b" }];
   if (!tile || tool) return [];
   return [{ kind: "mark", id: "aim", shape: "tiles", tiles: [[tile.x, tile.y]], color: "#ffffff", alpha: 0.18, edge: true }];
 }

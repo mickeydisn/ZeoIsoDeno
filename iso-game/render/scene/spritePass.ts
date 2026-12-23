@@ -110,7 +110,7 @@ export class SpritePass {
     const inSight = spot && who.s.clear ? [{ ...spot, w: 1, h: 1 }] : [];
     for (const m of list.marks.values()) if (m.shape === "ghost") inSight.push(m);
     this.veil.begin(clearOf(list), inSight);
-    if (!this.ground.far) this.landThings(screen);
+    this.landThings(screen);
     for (const t of list.sprites.values()) this.sprite(screen, t, spot, list.mood.night, now, dt);
     for (const m of list.marks.values()) {
       if (m.shape === "ghost") this.ghost(screen, m);
@@ -127,13 +127,16 @@ export class SpritePass {
     for (let cx = from.cx; cx <= to.cx; cx++) {
       for (let cy = Math.max(from.cy, from.sum - cx); cy <= Math.min(to.cy, to.sum - cx); cy++) {
         if (!screen.sees(cx * LAND_SIDE, cy * LAND_SIDE, LAND_SIDE, LAND_SIDE, 40, 40)) continue;
+        if (this.ground.holds(cx, cy)) continue;
         for (const t of this.land.square(cx, cy)?.things ?? []) this.landThing(screen, t);
       }
     }
   }
 
   private thingsOf(screen: SceneScreen, x: number, y: number): void {
-    const things = this.land.square(Math.floor(x / LAND_SIDE), Math.floor(y / LAND_SIDE))?.things ?? [];
+    const cx = Math.floor(x / LAND_SIDE), cy = Math.floor(y / LAND_SIDE);
+    // else drawn already with its square
+    const things = this.ground.holds(cx, cy) ? this.land.square(cx, cy)?.things ?? [] : [];
     for (const t of things) if (Math.round(t.x) === x && Math.round(t.y) === y) this.landThing(screen, t);
   }
 
@@ -165,8 +168,10 @@ export class SpritePass {
       this.moving = true;
       frame = (frame + Math.floor(now / 1000 * s.fps)) % Math.max(1, this.sheets.frames(s.label));
     }
-    let cell = this.sheets.cell(s.label, s.dir, frame), over = s.over;
+    // its sheet is being opened: as it was drawn last
+    let cell = this.sheets.cell(s.label, s.dir, frame) ?? t.cell, over = s.over;
     if (!cell) return;
+    t.cell = cell;
     // the stock drawn with its building, or the building with its parts apart: in the place of its picture
     const full = over?.find((o) => this.sheets.whole(o.label)), filled = full && this.sheets.cell(full.label, s.dir);
     if (filled) cell = filled, over = over!.filter((o) => o !== full);
@@ -246,7 +251,6 @@ export class SpritePass {
     const [ax, ay] = cellAnchor(cell.shape, w, h);
     const left = x + (box.x0 - ax) * q, top = y + (box.y0 - ay) * q, right = x + (box.x1 - ax) * q, bottom = y + (box.y1 - ay) * q;
     if (right <= 0 || left >= screen.w || bottom <= 0 || top >= screen.h) return false;
-    this.sheets.touch(cell);
     if (!cut || (w <= 1 && h <= 1)) {
       this.job(cell, box.x0, box.x1, left, right, top, bottom, depth, alpha);
       return true;

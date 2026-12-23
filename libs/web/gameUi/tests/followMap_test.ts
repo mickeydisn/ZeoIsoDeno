@@ -4,7 +4,7 @@ import type { Placed } from "@iso-engine/game/types.ts";
 import { areaSize, revealed, sight } from "@iso-engine/game/fog.ts";
 import { game, rules } from "../../../engine/game/tests/helpers.ts";
 import { toLand, toScreen } from "@iso-engine/iso/view.ts";
-import { fit, footprint, groundColor, groundUnder, landOf, marksOf, nextZoom, onEdge, oreColor, plateKey, toMap, zoomOf } from "../map/followMath.ts";
+import { fit, footprint, fromMap, groundColor, groundUnder, landOf, marksOf, nextZoom, onEdge, oreColor, plateKey, toMap, zoomOf } from "../map/followMath.ts";
 
 const close = (a: { x: number; y: number }, x: number, y: number) => (assertAlmostEquals(a.x, x, 1e-6), assertAlmostEquals(a.y, y, 1e-6));
 
@@ -78,4 +78,8 @@ Deno.test("small map: the fog read once says the same as asked point by point", 
   const s = { ...game(), player: { x: 200, y: 10 }, seen_areas: { "-9,3": true as const } }, open = { ...rules, ages: rules.ages.map((a) => ({ ...a, reveal: 1 })) }, known = sight(s, open);
   for (let x = -400; x < 400; x += 37) for (let y = -200; y < 200; y += 31) assertEquals(known(x, y), revealed(s, open, x, y));
   assert(known(200, 10) && known(-9 * areaSize(open) + 1, 3 * areaSize(open) + 1) && !known(3000, 0));
+});
+
+Deno.test("maps: a click gives back the tile drawn there", () => {
+  for (const k of [0.4, 3, 12]) for (const [x, y] of [[0, 0], [31, -8], [-120, 45]]) close(fromMap(toMap(x, y, k).x, toMap(x, y, k).y, k), x, y);
 });

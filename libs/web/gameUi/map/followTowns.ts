@@ -17,8 +17,16 @@ export interface MapTown {
 /** Changes when a town is founded or looks otherwise. */
 export const townSizeKey = (s: GameState): string => (s.towns ?? []).map((t) => `${t.x},${t.y}:${townRank(t)}:${townHomes(t)}:${t.choice ?? ""}`).join(";");
 
-const plans = (s: GameState, rules: Rules, wet: (x: number, y: number) => boolean) =>
-  (s.towns ?? []).map((t) => ({ t, plan: townPlan(t, (build) => footprintOf(rules.builds.find((b) => b.id === build)?.building ?? build) ?? { w: 2, h: 2 }, wet, wet) }));
+/** The plans of the towns, made again only when one changes: the people on them are drawn at each frame. */
+let made: { key: string; rules: Rules; plans: ReturnType<typeof townPlan>[] } | null = null;
+function plans(s: GameState, rules: Rules, wet: (x: number, y: number) => boolean) {
+  const towns = s.towns ?? [], key = `${s.world.id}:${s.seed}:${s.planet ?? ""}|${townSizeKey(s)}`;
+  if (made?.key !== key || made.rules !== rules) {
+    const size = (build: string) => footprintOf(rules.builds.find((b) => b.id === build)?.building ?? build) ?? { w: 2, h: 2 };
+    made = { key, rules, plans: towns.map((t) => townPlan(t, size, wet, wet)) };
+  }
+  return towns.map((t, i) => ({ t, plan: made!.plans[i] }));
+}
 
 export function mapTowns(s: GameState, rules: Rules, wet: (x: number, y: number) => boolean): MapTown {
   const out: MapTown = { paths: {}, placed: [], cover: new Set() };

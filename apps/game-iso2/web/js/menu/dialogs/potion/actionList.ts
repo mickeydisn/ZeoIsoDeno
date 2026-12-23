@@ -1,5 +1,6 @@
 /** The chain of actions of a potion being crafted: move up / down, edit, remove. */
 import type { PotionActionEntry } from "@iso-game/protocol/index.ts";
+import { settingsText } from "./effectWords.ts";
 import { el } from "../../head/dom.ts";
 
 export function renderActionList(
@@ -23,7 +24,7 @@ export function renderActionList(
     redraw();
   };
   actions.forEach((entry, i) => {
-    const config = Object.entries(entry.config).map(([k, v]) => `${k}:${v}`).join(", ");
+    const config = settingsText(entry.config);
     const button = (text: string, title: string, className: string, onClick: () => void, off = false) => {
       const b = el("button", { class: `potion-mini ${className}`, title, "aria-label": title }, text);
       b.disabled = off;

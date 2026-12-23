@@ -2,7 +2,7 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #22303a; }
 #game { position: fixed; inset: 0; }
 #world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-.sky-button { position: fixed; right: 12px; bottom: 12px; z-index: 1001; color: #fff; font: 700 15px "Segoe UI Variable Display", "Segoe UI", sans-serif; box-shadow: 0 3px 0 #232325; }
+.sky-button { position: fixed; right: 12px; bottom: calc(12px + var(--i2-low, 0px)); z-index: 1001; color: #fff; font: 700 15px "Segoe UI Variable Display", "Segoe UI", sans-serif; box-shadow: 0 3px 0 #232325; }
 .scene-error { position: fixed; inset: auto 0 40% 0; z-index: 3000; text-align: center; color: #fff; font: 600 18px "Segoe UI", sans-serif; }
 
 /* the arrow of the tutorial, over what it speaks of (its place is set by libs/web/gameUi/tutorialView.ts) */
@@ -14,8 +14,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #22303a; }
 @keyframes tuto-mark { from { outline-color: rgba(255, 201, 74, .25); } to { outline-color: var(--i2-gold); } }
 
 /* the name of the outing of the moment, over its place (libs/web/gameUi/outingView.ts) */
-.jeu-outing { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 2px 14px 2px 8px; border: 0; border-radius: 18px; background: var(--i2-panel-glass); color: var(--i2-ink); font: 600 15px var(--i2-font); white-space: nowrap; pointer-events: auto; cursor: pointer; }
+.jeu-outing { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 2px 14px 2px 8px; border: 0; border-radius: 18px; background: var(--i2-panel-glass); color: var(--i2-ink); font: 600 15px var(--i2-font); white-space: nowrap; pointer-events: auto; cursor: pointer; }
 .jeu-outing[hidden] { display: none; }
 .jeu-outing i { width: 28px; height: 28px; background: center / contain no-repeat; }
 /* its reward, flying to the bag */
 .jeu-fly { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; background: center / contain no-repeat; pointer-events: none; z-index: 30; }
+/* a new rank: big, under the lines of the top */
+.jeu-rank { display: flex; flex-direction: column; align-items: center; padding: 8px 28px 11px; border-radius: 22px; background: var(--i2-panel); color: var(--i2-ink); box-shadow: inset 0 0 0 3px var(--i2-gold), 0 3px 0 #232325; font: 600 15px var(--i2-font); text-align: center; }
+.jeu-rank b { color: var(--i2-gold); font-size: 27px; line-height: 1.15; }
