@@ -13,12 +13,13 @@ import type { BuildDef, GameState, Placed, Rules, Stack } from "@iso-engine/game
 import { postsFactor } from "@iso-engine/game/walking.ts";
 import { buildIconUrl } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
+import { keyName } from "./settings.ts";
 import { lookOf, MOOD_COLOR } from "./status.ts";
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
 
 /** Has this building a window? (a hut or a fire has nothing to show) */
-export const hasWindow = (def: BuildDef | undefined): boolean => !!def && (def.role === "post" || def.role === "depot" || def.role === "relay" || !!def.workshop);
+export const hasWindow = (def: BuildDef | undefined): boolean => !!def && (def.role === "post" || def.role === "depot" || def.role === "relay" || !!def.workshop || !!def.arm);
 
 /** What it makes per minute when nothing stops it, by item. */
 export function promised(s: GameState, rules: Rules, def: BuildDef): Stack[] {
@@ -39,6 +40,7 @@ export function statusLine(s: GameState, rules: Rules, say: Say, p: Placed): HTM
 
 /** The body of the window of a post, a workshop or a relay. */
 export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed): HTMLElement[] {
+  if (rules.builds.find((b) => b.id === p.build)?.arm) return sorterBody(s, rules, p);
   const def = rules.builds.find((b) => b.id === p.build)!, w = def.workshop, f = flows(s, rules).buildings.find((b) => b.id === p.id)!;
   const people = s.citizens.filter((z) => z.job === p.id), out: HTMLElement[] = [statusLine(s, rules, say, p)];
   const row = (k: string, v: string | number) => h("div", { class: "stat" }, h("span", {}, k), h("b", {}, typeof v === "number" ? v.toLocaleString("fr-FR") : v));
@@ -71,6 +73,24 @@ export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed): HT
   return out;
 }
 
+/** The items worth offering: seen in the game, or already picked. */
+const seen = (s: GameState, rules: Rules, p: Placed) =>
+  rules.items.filter((i) => !i.tool && ((s.stats.produced[i.id] ?? 0) > 0 || count(s.inventory, i.id) > 0 || p.conf?.only?.includes(i.id) || s.placed.some((q) => q.store.some((x) => x.id === i.id))));
+
+/** The window of an arm: the grid of item pictures, one click and it takes that one alone. */
+export function sorterBody(s: GameState, rules: Rules, p: Placed): HTMLElement[] {
+  const picked = p.conf?.only?.[0] ?? "";
+  return [
+    h("h3", {}, "Le bras prend"),
+    h("div", { class: "pick" }, h("button", { type: "button", class: picked ? "" : "on", dataset: { sort: "" } }, "Tout")),
+    h("div", { class: "grid" }, ...seen(s, rules, p).map((i) => h("button", { type: "button", class: `cell ${i.id === picked ? "on" : picked ? "closed" : ""}`, title: nameOf(rules, i.id), dataset: { item: i.id, sort: i.id } }, h("i", { style: { "background-image": `url(${iconUrl(i.id)})` } })))),
+    keysHint(),
+  ];
+}
+
+/** How to copy these settings to another building. */
+export const keysHint = () => h("p", { class: "help" }, `${keyName("copier")} : copier les réglages · ${keyName("coller")} : les coller · Alt : les voir`);
+
 /** The numbers a workshop can stop at (0: never). */
 const STOPS = [0, 20, 50, 100, 200] as const;
 
@@ -84,6 +104,7 @@ function settings(s: GameState, rules: Rules, say: Say, p: Placed, def: BuildDef
     pick(say("ui_run"), [{ value: "off:0", text: say("ui_on"), on: !off }, { value: "off:1", text: say("ui_off"), on: off }]),
     pick(say("ui_first"), [0, 1, 2].map((n) => ({ value: `priority:${n}`, text: say(`ui_first_${n}`), on: first === n }))),
     ...(def.workshop ? [pick(say("ui_stop_at"), STOPS.map((n) => ({ value: `stopAt:${n}`, text: n ? String(n) : say("ui_never"), on: stop === n })))] : []),
+    keysHint(),
   ];
 }
 
@@ -101,6 +122,7 @@ export function reserveSettings(s: GameState, rules: Rules, say: Say, p: Placed)
       return h("button", { type: "button", class: `cell ${yes ? "" : "closed"}`, dataset: { item: i.id, accept: i.id, keep: String(keep) } }, h("i", { style: { "background-image": `url(${iconUrl(i.id)})` } }), keep ? h("b", {}, `≥${keep}`) : null);
     })),
     h("p", { class: "help" }, say("ui_accepts_hint")),
+    keysHint(),
   ];
 }
 

@@ -129,3 +129,10 @@ A belt drawn straight across a building, a path, a rail or another belt goes und
 tiles at most, an open tile before and after (the two mouths). The hidden tiles are part of the line (`Belt.under`):
 the pieces ride them, they feed and take nothing, and they are paid like any tile. Taking a mouth off removes them
 and gives half back. A turn or a longer obstacle cuts the line as before.
+
+## Sorting arm, copy and paste, detail view
+
+`configure` with `only` also works on an arm: it then takes that item alone (picked by its picture in the arm's
+window). KeyX copies the settings of the aimed building, KeyZ pastes what the other one can take
+(libs/web/gameUi/build/copyConf.ts). Alt held shows over each building what it sorts or makes
+(apps/game-3d/web/detailView.ts).
