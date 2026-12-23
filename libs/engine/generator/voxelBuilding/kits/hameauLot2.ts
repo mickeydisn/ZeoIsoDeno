@@ -5,35 +5,11 @@
  */
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree } from "../types.ts";
+import { brickKiln } from "./forgedKilns.ts";
 import { bundle, ground, rock, rod } from "./camp.ts";
 import { barrel, barrow, board, box, cyl, gable, heap, moved, pad, post, smoke, trunk, turned, type Rng } from "./hameauOutils.ts";
 
 type Piece = (p: ParamTree, rng: Rng, hr: Rng, fill: number, v: number) => Primitive[];
-
-/** Four à briques : dôme de briques à bouche noire et braise, cheminée, briques cuites en pile, briques crues qui sèchent, bûches. 2 × 2. */
-const fourBriques: Piece = (_p, rng, hr, fill) => {
-  const out: Primitive[] = [...ground("earthDark", 0.97, 1, 1, 201)];
-  const cx = -0.05, cy = -0.05;
-  out.push({ shape: "lathe", sides: 12, role: "brick", pos: [cx, cy, 0], profile: [[0.56, 0], [0.56, 0.2], [0.5, 0.42], [0.38, 0.6], [0.2, 0.72], [0.0, 0.76]] });
-  for (const [z, r] of [[0.12, 0.575], [0.34, 0.54], [0.55, 0.43]]) out.push(cyl("brickB", r, 0.045, cx, cy, z, 12));
-  // la cheminée et la bouche d'alimentation
-  out.push(cyl("brickPale", 0.12, 0.38, cx, cy + 0.05, 0.62, 8, 0.09), cyl("ember", 0.08, 0.02, cx, cy + 0.05, 1.0, 8));
-  out.push(cyl("fire", 0.06, 0.22, cx, cy + 0.05, 1.0, 6, 0.004), cyl("flame", 0.035, 0.15, cx + 0.02, cy + 0.05, 1.0, 5, 0.003));
-  out.push(...smoke(cx + 0.03, cy + 0.05, 1.3, 3, rng, 0.09));
-  out.push(box("dark", 0.3, 0.16, 0.3, cx, cy - 0.53, 0.04), box("brickPale", 0.42, 0.08, 0.06, cx, cy - 0.52, 0.34), box("ember", 0.2, 0.02, 0.1, cx, cy - 0.62, 0.08));
-  out.push(cyl("ash", 0.17, 0.02, cx, cy - 0.72, 0.0, 10), cyl("ember", 0.09, 0.03, cx, cy - 0.72, 0.02, 8), cyl("fire", 0.07, 0.2, cx, cy - 0.72, 0.04, 6, 0.005));
-  // les bûches du foyer, à l'ouest
-  [[-0.7, 0.2, 0.07], [-0.7, 0.38, 0.07], [-0.7, 0.29, 0.2]].forEach(([x, y, z]) => out.push(...trunk([x - 0.2, y, z], [x + 0.22, y + (rng() - 0.5) * 0.04, z], 0.08, "log", "logCut", 6)));
-  // les briques cuites : la pile de sortie, au sud-est (3 colonnes sur 2 rangs, 5 couches)
-  const n = Math.ceil(fill * 12);
-  for (let i = 0; i < 12; i++) {
-    const layer = Math.floor(i / 4), k = i % 4, x = 0.42 + (k % 2) * 0.24, y = 0.33 + Math.floor(k / 2) * 0.42, j = (hr() - 0.5) * 0.03;
-    if (i < n) out.push(box(i % 3 ? "brick" : "brickB", 0.22, 0.42, 0.075, x + j, y, layer * 0.08, layer % 2 ? 0.0 : 0.0), box("brickPale", 0.18, 0.38, 0.01, x + j, y, layer * 0.08 + 0.075));
-  }
-  // les briques crues, claires, qui sèchent au sud-ouest
-  for (let i = 0; i < 6; i++) out.push(box("clayPale", 0.2, 0.1, 0.05, -0.85 + 0.23 * (i % 3), 0.75 + 0.18 * Math.floor(i / 3), 0, (rng() - 0.5) * 0.1));
-  return out;
-};
 
 /** Métier à tisser : métier à plat (chaîne tendue, tissu à moitié fait, lisses), auvent de chaume, paniers de laine, rouleaux de tissu. 3 × 3. */
 const metierTisser: Piece = (_p, rng, hr, fill) => {
@@ -199,5 +175,5 @@ const resinier: Piece = (_p, rng, hr, fill) => {
 };
 
 export const LOT2: Record<string, Piece> = {
-  four_briques: fourBriques, metier_tisser: metierTisser, fosse_goudron: fosseGoudron, glaisiere, cueilleur_lin: cueilleurLin, resinier,
+  four_briques: (_p, rng, _hr, fill) => brickKiln(rng, fill), metier_tisser: metierTisser, fosse_goudron: fosseGoudron, glaisiere, cueilleur_lin: cueilleurLin, resinier,
 };

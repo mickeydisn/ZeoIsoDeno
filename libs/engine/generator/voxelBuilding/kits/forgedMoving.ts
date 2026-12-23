@@ -11,13 +11,16 @@ export const TURN = 1, ROCK = 2, GLOW = 91;
 export const WHEEL: Vec3 = [-0.8, 0.78, 0.76], SASH: Vec3 = [0.3, 0.62, 1.66], BELLOWS: Vec3 = [0.74, -0.2, 0.52];
 export const FLY: Vec3 = [0.66, 0.86, 0.86], CROSS: Vec3 = [-0.22, 1.08, 0.52], TURBINE: Vec3 = [0.55, 1.12, 0.92];
 
-export const HEADGEAR: Vec3 = [0, 0.3, 1.45], TREAD: Vec3 = [0.55, 0.12, 0.66], KILN_BELLOWS: Vec3 = [0.28, -0.3, 0.4];
+export const HEADGEAR: Vec3 = [0, 0.3, 1.45], PIT_WHEEL: Vec3 = [0.42, -0.3, 1.95], TREAD: Vec3 = [0.5, 0.1, 0.58], KILN_BELLOWS: Vec3 = [0.28, -0.3, 0.4];
+export const DRUM: Vec3 = [-0.02, -0.2, 0.68];
 
 const glow: Mover = { part: GLOW, pivot: [0, 0, 0], axis: [0, 0, 1], speed: 0, lamp: true };
 
 export const FORGED_HAND_MOVING: Record<string, Moving> = {
   charpentier: { parts: [{ part: TURN, pivot: WHEEL, axis: [0, 1, 0], speed: 1.6 }, { part: ROCK, pivot: SASH, axis: [0, 1, 0], speed: 3.2, swing: 0.09 }, glow] },
   mine_fer: { parts: [{ part: TURN, pivot: HEADGEAR, axis: [0, 1, 0], speed: 1.8 }, glow] },
+  mine_cuivre: { parts: [{ part: TURN, pivot: HEADGEAR, axis: [0, 1, 0], speed: 1.8 }, glow] },
+  mine_charbon: { parts: [{ part: TURN, pivot: PIT_WHEEL, axis: [0, 1, 0], speed: 2.2 }, glow] },
   poste_pierres: { parts: [{ part: TURN, pivot: TREAD, axis: [0, 1, 0], speed: 0.8 }, glow] },
   bas_fourneau: { parts: [{ part: ROCK, pivot: KILN_BELLOWS, axis: [0, 1, 0], speed: 2.4, swing: 0.14 }, glow] },
   bas_fourneau_cuivre: { parts: [{ part: ROCK, pivot: KILN_BELLOWS, axis: [0, 1, 0], speed: 2.4, swing: 0.14 }, glow] },
