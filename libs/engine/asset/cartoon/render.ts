@@ -12,6 +12,8 @@ export interface CartoonFace {
   color: Rgb;
   /** Faces of one same little volume. */
   solid?: number;
+  /** A light: painted in its own colour, without tone nor edge. */
+  glow?: boolean;
 }
 
 /** Samples per side of a sheet pixel. */
@@ -50,7 +52,7 @@ function withoutTiny(faces: CartoonFace[]): CartoonFace[] {
 }
 
 /** `faces` seen with `turns` quarter turns, in a cell `w` x `h` whose origin is moved by (`dx`, `dy`). */
-export function renderCartoon(all: CartoonFace[], turns: number, cell: { w: number; h: number; dx: number; dy: number }): Raster {
+export function renderCartoon(all: CartoonFace[], turns: number, cell: { w: number; h: number; dx: number; dy: number }, keep?: (f: CartoonFace) => boolean): Raster {
   const faces = withoutTiny(all), normals = faces.map((f) => normalOf(f.pts));
   const palette = cleanPalette(faces.map((f, i) => ({ color: f.color, area: Math.hypot(...normals[i]) })));
   const W = cell.w * S, H = cell.h * S;
@@ -58,7 +60,7 @@ export function renderCartoon(all: CartoonFace[], turns: number, cell: { w: numb
   const paint: Rgb[] = [], facing: Rgb[] = [];
   faces.forEach((f, i) => {
     const raw = turn(normals[i], turns), len = Math.hypot(...raw) || 1, n: Rgb = [raw[0] / len, raw[1] / len, raw[2] / len];
-    facing[i] = n, paint[i] = shade(palette[i], toneOf(n));
+    facing[i] = n, paint[i] = f.glow ? f.color : shade(palette[i], toneOf(n));
     if (n[0] * TO_CAMERA[0] + n[1] * TO_CAMERA[1] + n[2] * TO_CAMERA[2] <= 1e-9) return; // back face
     const v = f.pts.map((p) => {
       const q = projectModel(p, turns);
@@ -84,11 +86,13 @@ export function renderCartoon(all: CartoonFace[], turns: number, cell: { w: numb
       }
     }
   });
-  return outlined(W, H, cell, depth, owner, paint, facing);
+    // `keep`: only these faces are drawn (an overlay), the others still hide them
+  const shown = faces.map((f) => (keep ? keep(f) : true)), glow = faces.map((f) => !!f.glow);
+  return outlined(W, H, cell, depth, owner, paint, facing, shown, glow);
 }
 
 /** The samples turned into pixels, with the edges: round the drawing, before a drop in depth, along a crease. */
-function outlined(W: number, H: number, cell: { w: number; h: number }, depth: Float32Array, owner: Int32Array, paint: Rgb[], facing: Rgb[]): Raster {
+function outlined(W: number, H: number, cell: { w: number; h: number }, depth: Float32Array, owner: Int32Array, paint: Rgb[], facing: Rgb[], shown: boolean[], glow: boolean[]): Raster {
   const sum = new Float64Array(cell.w * cell.h * 4);
   const around = (r: number) => [[r, 0], [-r, 0], [0, r], [0, -r]];
   const near = around(S), wide = around(S + 1);
@@ -101,17 +105,18 @@ function outlined(W: number, H: number, cell: { w: number; h: number }, depth: F
         // outside: one sheet px of edge, in the colour of what it goes round
         for (const [ox, oy] of near) {
           const q = at(x + ox, y + oy);
-          if (q >= 0) c = paint[owner[q]], f = 0.5;
+          if (q >= 0 && shown[owner[q]] && !glow[owner[q]]) c = paint[owner[q]], f = 0.5;
         }
         if (!c) continue;
       } else {
+        if (!shown[i]) continue;
         c = paint[i];
-        for (const [ox, oy] of wide) {
+        for (const [ox, oy] of glow[i] ? [] : wide) {
           const q = at(x + ox, y + oy);
           if (q < 0) f = Math.min(f, 0.72);
           else if (depth[q] - depth[k] > STEP) f = Math.min(f, 0.64);
         }
-        for (const [ox, oy] of near) {
+        for (const [ox, oy] of glow[i] ? [] : near) {
           const q = at(x + ox, y + oy);
           if (q < 0 || owner[q] === i) continue;
           const a = facing[i], b = facing[owner[q]];

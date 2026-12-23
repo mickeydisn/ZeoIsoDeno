@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "group": "life_man_none_f",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_man_none_f.png",
+  "imgType": "anim",
+  "imgWidth": 144,
+  "imgHeight": 176,
+  "anchor": [
+    72,
+    168
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "man_none_f_stand",
+      "frames": 1
+    },
+    {
+      "row": 8,
+      "label": "man_none_f_walk",
+      "frames": 6
+    },
+    {
+      "row": 16,
+      "label": "man_none_f_carry",
+      "frames": 6
+    },
+    {
+      "row": 24,
+      "label": "man_none_f_work",
+      "frames": 4
+    }
+  ]
+}

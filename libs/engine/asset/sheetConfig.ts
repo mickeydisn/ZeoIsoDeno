@@ -50,9 +50,16 @@ export type TypeAssetImageConfig = {
   "8axes"?: boolean;
   /** Folder groups: the image's own PNG, in the folder `src`. */
   file?: string;
+  /**
+   * "anim": frames of this image (default ASSET_ANIM_FRAMES). "default": the
+   * columns of the row are that many frames of one direction, `<label>_NE_<frame>`.
+   */
+  frames?: number;
   /** Whole-footprint pictures (buildings): tiles taken, and where the footprint's middle is in the cell (px). */
   footprint?: [number, number];
   anchor?: [number, number];
+  /** A building with moving parts: the picture without them, and the parts' frames to draw over it. */
+  anim?: { base: string; part: string; frames: number; speed: number };
 };
 
 export type TypeAssetGroupConfig = {
@@ -66,6 +73,10 @@ export type TypeAssetGroupConfig = {
   imgWidth?: number;
   imgType?: TypeAssetImgType;
   scall?: boolean;
+  /** Cell px of the tile's front vertex, when the cell is not 192 x 224. */
+  anchor?: [number, number];
+  /** Tiles the drawing stands on. */
+  footprint?: [number, number];
   /** Not loaded with the whole asset list: only by who asks for this group. */
   lazy?: boolean;
 };
@@ -112,13 +123,16 @@ export function assetImageCells(
   const row = assetImageRow(imgType, image, idx);
   if (imgType === "anim") {
     return ASSET_DIRS_ANIM.flatMap((dir, r) =>
-      Array.from({ length: ASSET_ANIM_FRAMES }, (_, frame) => ({ dir, col: frame, row: row + r, frame }))
+      Array.from({ length: image.frames ?? ASSET_ANIM_FRAMES }, (_, frame) => ({ dir, col: frame, row: row + r, frame }))
     );
   }
   if (imgType === "perso") {
     return ASSET_DIRS_PERSO.flatMap((dirs, r) =>
       dirs.map((dir, col) => ({ dir, col, row: row + r }))
     );
+  }
+  if (image.frames) {
+    return Array.from({ length: image.frames }, (_, frame) => ({ dir: "NE", col: frame, row, frame }));
   }
   const cells: TypeAssetCell[] = ASSET_DIRS_4.map((dir, col) => ({ dir, col, row }));
   if (image["8axes"]) {

@@ -13,31 +13,13 @@ import { pathStrength } from "../../../libs/web/gameUi/trails.ts";
 import { LAID, LAID_MATERIALS, PATH_MATERIALS } from "./pathLooks.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
 import { pavementThings, streetMeshes, streetTiles } from "./streetSheet.ts";
+import { BLOCK, blockSignatures } from "@iso-engine/game/pathShape.ts";
 import { isBelt } from "@iso-engine/game/roads.ts";
 
 const FINE = 5;
-export const BLOCK = 16;
+export { BLOCK, blockSignatures };
 /** Time given to the blocks in one frame (milliseconds); at least one block is built. */
 const BUDGET = 6;
-
-/**
- * What each block shows: block key -> signature. A path tile counts for every block within two tiles,
- * since the sheet of a tile looks at its neighbours and theirs. Pure.
- */
-export function blockSignatures(paths: Record<string, unknown>, bridges: Record<string, unknown> = {}): Map<string, string> {
-  const out = new Map<string, string>();
-  for (const k of Object.keys(paths)) {
-    if (!paths[k]) continue;
-    const [x, y] = k.split(",").map(Number), entry = `${k}:${paths[k]}${bridges[k] ? "~" : ""};`;
-    for (let by = Math.floor((y - 2) / BLOCK); by <= Math.floor((y + 2) / BLOCK); by++) {
-      for (let bx = Math.floor((x - 2) / BLOCK); bx <= Math.floor((x + 2) / BLOCK); bx++) {
-        const b = `${bx},${by}`;
-        out.set(b, (out.get(b) ?? "") + entry);
-      }
-    }
-  }
-  return out;
-}
 
 interface Block {
   sig: string;

@@ -141,4 +141,4 @@ is no way round; else it goes round what is in its way, like a trail** (libs/web
 `configure` with `only` also works on an arm: it then takes that item alone (picked by its picture in the arm's
 window). KeyX copies the settings of the aimed building, KeyZ pastes what the other one can take
 (libs/web/gameUi/build/copyConf.ts). Alt held shows over each building what it sorts or makes
-(apps/game-3d/web/detailView.ts).
+(libs/web/gameUi/play/detailView.ts).

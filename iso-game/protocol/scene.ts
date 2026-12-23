@@ -39,7 +39,10 @@ export interface ScenePart {
   dx: number;
   dy: number;
   frame?: number;
+  /** Absent: the sprite's. */
   dir?: SceneDir;
+  /** Seen at night only (`lit_*`): it comes with the dark. */
+  glow?: boolean;
 }
 
 /** A straight move the worker plays alone: from where the sprite is now to (x, y), in `ms`. */

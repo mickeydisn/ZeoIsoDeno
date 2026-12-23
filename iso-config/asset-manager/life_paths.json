@@ -1,0 +1,433 @@
+{
+  "version": 1,
+  "group": "life_paths",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_paths.png",
+  "imgType": "default",
+  "imgWidth": 144,
+  "imgHeight": 80,
+  "anchor": [
+    72,
+    72
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "path_earth_0"
+    },
+    {
+      "row": 1,
+      "label": "path_earth_1"
+    },
+    {
+      "row": 2,
+      "label": "path_earth_2"
+    },
+    {
+      "row": 3,
+      "label": "path_earth_3"
+    },
+    {
+      "row": 4,
+      "label": "path_earth_4"
+    },
+    {
+      "row": 5,
+      "label": "path_earth_5"
+    },
+    {
+      "row": 6,
+      "label": "path_earth_6"
+    },
+    {
+      "row": 7,
+      "label": "path_earth_7"
+    },
+    {
+      "row": 8,
+      "label": "path_earth_8"
+    },
+    {
+      "row": 9,
+      "label": "path_earth_9"
+    },
+    {
+      "row": 10,
+      "label": "path_earth_10"
+    },
+    {
+      "row": 11,
+      "label": "path_earth_11"
+    },
+    {
+      "row": 12,
+      "label": "path_earth_12"
+    },
+    {
+      "row": 13,
+      "label": "path_earth_13"
+    },
+    {
+      "row": 14,
+      "label": "path_earth_14"
+    },
+    {
+      "row": 15,
+      "label": "path_earth_15"
+    },
+    {
+      "row": 16,
+      "label": "path_planks_0"
+    },
+    {
+      "row": 17,
+      "label": "path_planks_1"
+    },
+    {
+      "row": 18,
+      "label": "path_planks_2"
+    },
+    {
+      "row": 19,
+      "label": "path_planks_3"
+    },
+    {
+      "row": 20,
+      "label": "path_planks_4"
+    },
+    {
+      "row": 21,
+      "label": "path_planks_5"
+    },
+    {
+      "row": 22,
+      "label": "path_planks_6"
+    },
+    {
+      "row": 23,
+      "label": "path_planks_7"
+    },
+    {
+      "row": 24,
+      "label": "path_planks_8"
+    },
+    {
+      "row": 25,
+      "label": "path_planks_9"
+    },
+    {
+      "row": 26,
+      "label": "path_planks_10"
+    },
+    {
+      "row": 27,
+      "label": "path_planks_11"
+    },
+    {
+      "row": 28,
+      "label": "path_planks_12"
+    },
+    {
+      "row": 29,
+      "label": "path_planks_13"
+    },
+    {
+      "row": 30,
+      "label": "path_planks_14"
+    },
+    {
+      "row": 31,
+      "label": "path_planks_15"
+    },
+    {
+      "row": 32,
+      "label": "path_gravel_0"
+    },
+    {
+      "row": 33,
+      "label": "path_gravel_1"
+    },
+    {
+      "row": 34,
+      "label": "path_gravel_2"
+    },
+    {
+      "row": 35,
+      "label": "path_gravel_3"
+    },
+    {
+      "row": 36,
+      "label": "path_gravel_4"
+    },
+    {
+      "row": 37,
+      "label": "path_gravel_5"
+    },
+    {
+      "row": 38,
+      "label": "path_gravel_6"
+    },
+    {
+      "row": 39,
+      "label": "path_gravel_7"
+    },
+    {
+      "row": 40,
+      "label": "path_gravel_8"
+    },
+    {
+      "row": 41,
+      "label": "path_gravel_9"
+    },
+    {
+      "row": 42,
+      "label": "path_gravel_10"
+    },
+    {
+      "row": 43,
+      "label": "path_gravel_11"
+    },
+    {
+      "row": 44,
+      "label": "path_gravel_12"
+    },
+    {
+      "row": 45,
+      "label": "path_gravel_13"
+    },
+    {
+      "row": 46,
+      "label": "path_gravel_14"
+    },
+    {
+      "row": 47,
+      "label": "path_gravel_15"
+    },
+    {
+      "row": 48,
+      "label": "path_stone_0"
+    },
+    {
+      "row": 49,
+      "label": "path_stone_1"
+    },
+    {
+      "row": 50,
+      "label": "path_stone_2"
+    },
+    {
+      "row": 51,
+      "label": "path_stone_3"
+    },
+    {
+      "row": 52,
+      "label": "path_stone_4"
+    },
+    {
+      "row": 53,
+      "label": "path_stone_5"
+    },
+    {
+      "row": 54,
+      "label": "path_stone_6"
+    },
+    {
+      "row": 55,
+      "label": "path_stone_7"
+    },
+    {
+      "row": 56,
+      "label": "path_stone_8"
+    },
+    {
+      "row": 57,
+      "label": "path_stone_9"
+    },
+    {
+      "row": 58,
+      "label": "path_stone_10"
+    },
+    {
+      "row": 59,
+      "label": "path_stone_11"
+    },
+    {
+      "row": 60,
+      "label": "path_stone_12"
+    },
+    {
+      "row": 61,
+      "label": "path_stone_13"
+    },
+    {
+      "row": 62,
+      "label": "path_stone_14"
+    },
+    {
+      "row": 63,
+      "label": "path_stone_15"
+    },
+    {
+      "row": 64,
+      "label": "path_flagstone_0"
+    },
+    {
+      "row": 65,
+      "label": "path_flagstone_1"
+    },
+    {
+      "row": 66,
+      "label": "path_flagstone_2"
+    },
+    {
+      "row": 67,
+      "label": "path_flagstone_3"
+    },
+    {
+      "row": 68,
+      "label": "path_flagstone_4"
+    },
+    {
+      "row": 69,
+      "label": "path_flagstone_5"
+    },
+    {
+      "row": 70,
+      "label": "path_flagstone_6"
+    },
+    {
+      "row": 71,
+      "label": "path_flagstone_7"
+    },
+    {
+      "row": 72,
+      "label": "path_flagstone_8"
+    },
+    {
+      "row": 73,
+      "label": "path_flagstone_9"
+    },
+    {
+      "row": 74,
+      "label": "path_flagstone_10"
+    },
+    {
+      "row": 75,
+      "label": "path_flagstone_11"
+    },
+    {
+      "row": 76,
+      "label": "path_flagstone_12"
+    },
+    {
+      "row": 77,
+      "label": "path_flagstone_13"
+    },
+    {
+      "row": 78,
+      "label": "path_flagstone_14"
+    },
+    {
+      "row": 79,
+      "label": "path_flagstone_15"
+    },
+    {
+      "row": 80,
+      "label": "path_asphalt_0"
+    },
+    {
+      "row": 81,
+      "label": "path_asphalt_1"
+    },
+    {
+      "row": 82,
+      "label": "path_asphalt_2"
+    },
+    {
+      "row": 83,
+      "label": "path_asphalt_3"
+    },
+    {
+      "row": 84,
+      "label": "path_asphalt_4"
+    },
+    {
+      "row": 85,
+      "label": "path_asphalt_5"
+    },
+    {
+      "row": 86,
+      "label": "path_asphalt_6"
+    },
+    {
+      "row": 87,
+      "label": "path_asphalt_7"
+    },
+    {
+      "row": 88,
+      "label": "path_asphalt_8"
+    },
+    {
+      "row": 89,
+      "label": "path_asphalt_9"
+    },
+    {
+      "row": 90,
+      "label": "path_asphalt_10"
+    },
+    {
+      "row": 91,
+      "label": "path_asphalt_11"
+    },
+    {
+      "row": 92,
+      "label": "path_asphalt_12"
+    },
+    {
+      "row": 93,
+      "label": "path_asphalt_13"
+    },
+    {
+      "row": 94,
+      "label": "path_asphalt_14"
+    },
+    {
+      "row": 95,
+      "label": "path_asphalt_15"
+    },
+    {
+      "row": 96,
+      "label": "path_earth_fill"
+    },
+    {
+      "row": 97,
+      "label": "path_planks_fill"
+    },
+    {
+      "row": 98,
+      "label": "path_gravel_fill"
+    },
+    {
+      "row": 99,
+      "label": "path_stone_fill"
+    },
+    {
+      "row": 100,
+      "label": "path_flagstone_fill"
+    },
+    {
+      "row": 101,
+      "label": "path_asphalt_fill"
+    },
+    {
+      "row": 102,
+      "label": "path_pavement",
+      "8axes": true
+    }
+  ]
+}

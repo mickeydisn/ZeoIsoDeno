@@ -8,24 +8,20 @@
  */
 import { exportState } from "../../../libs/engine/asset/isoExport.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
-import { footprintSize, placeableFaces } from "../../../libs/engine/generator/voxelBuilding/placeable/placeable.ts";
+import { isoSheet } from "../../../libs/engine/generator/voxelBuilding/placeable/isoSheet.ts";
 import { ruleModels } from "../../../libs/engine/generator/voxelBuilding/placeable/ruleModels.ts";
-import { SINGLE_GEN_DIR, singleGroup, singleSheet } from "../../../libs/engine/generator/voxelBuilding/singleSheet.ts";
+import { SINGLE_GEN_DIR, singleGroup } from "../../../libs/engine/generator/voxelBuilding/singleSheet.ts";
 import { encodePalettePng } from "../../../libs/engine/raster/png.ts";
 import { ASSET_IMG_ABS, assetConfPath } from "../../../libs/server/asset/assetConfigFiles.ts";
 import { writeAssetConfig } from "../../../libs/server/assetWrites.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
-export const sheetOf = (model: string, age: number) => {
-  const { w, h } = footprintSize(model);
-  return singleSheet(model, placeableFaces(model, { x: 0, y: 0, r: 0, seed: 1 }), w, h, `4xBldAge${age}`);
-};
-
 const read = (path: string) => Deno.readFile(path).catch(() => null);
 
 async function bake(model: string, age: number, check: boolean): Promise<{ written: boolean; bytes: number }> {
-  const { image, config } = sheetOf(model, age), png = `${ASSET_IMG_ABS}/${SINGLE_GEN_DIR}/${singleGroup(model)}.png`;
+  const { image, config } = isoSheet(model, `4xBldAge${age}`), png = `${ASSET_IMG_ABS}/${SINGLE_GEN_DIR}/${singleGroup(model)}.png`;
   const text = await Deno.readTextFile(assetConfPath(config.group)!).catch(() => null), found = await read(png);
+  // the whole sheet is compared: its rows are all the pictures of the model
   const state = await exportState({ config, label: `bld_${model}`, row: 0, picture: image }, text, found);
   const same = state === "exported" && JSON.stringify(JSON.parse(text!).images) === JSON.stringify(config.images) &&
     JSON.parse(text!).mgroup === config.mgroup;

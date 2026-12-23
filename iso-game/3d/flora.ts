@@ -20,6 +20,7 @@
  * Each model also has a proxy for the chunks farther away: an egg or a diamond of 8 or 22 triangles (in
  * its crown and trunk colours), a spiky plant as its own triangles thinned. Configs and lib are only read.
  */
+import { isOre } from "@iso-engine/generator/map/plants.ts";
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { SEASON } from "../../libs/3d/look/season.ts";
@@ -54,7 +55,7 @@ export const LABEL_SCALE: Record<string, number> = {
 export const oreGround = (label: string): [number, number, number] =>
   label.includes("clay") ? [0.45, 0.3, 0.2] : label.includes("stone") ? [0.39, 0.35, 0.29] : label.includes("coal") ? [0.29, 0.235, 0.185] : label.includes("copper") ? [0.38, 0.29, 0.21] : [0.37, 0.325, 0.28];
 /** Labels that cover their whole tile, lying on the slope: the ores (sheet VoxRock). */
-export const isOre = (label: string): boolean => label.startsWith("vox_ore_");
+export { isOre };
 /** Every item but the trees is drawn this much smaller (several of them share a tile: see `COPIES_MIN` of chunks.ts). */
 export const FLORA_SHRINK = 1 / 6;
 /** Under this height in the world (before `FLORA_SHRINK`) an item is small (pebbles): no proxy, drawn only near. */

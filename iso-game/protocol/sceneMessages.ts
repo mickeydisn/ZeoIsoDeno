@@ -6,7 +6,8 @@
  *   send("scene", { put: [forge], drop: ["tree-3"] });
  */
 import type { IsoView } from "@iso-engine/iso/view.ts";
-import type { LandChange, SceneChange } from "./scene.ts";
+import type { CellOutline } from "@iso-engine/iso/pick.ts";
+import type { LandChange, SceneChange, SceneDir } from "./scene.ts";
 
 /** Page to worker: message name -> payload. The worker plays them in order. */
 export interface SceneToWorker {
@@ -63,6 +64,8 @@ export interface SceneToPage {
   ready: { world: string };
   failed: { message: string };
   stats: SceneStats;
+  /** The outline of a picture, sent once when its sheet is loaded: the page picks buildings with it (sceneClient.ts). */
+  outline: { label: string; dir: SceneDir; outline: CellOutline };
   /** A label no sheet has: said once per label. */
   missing: { label: string };
 }

@@ -1,0 +1,137 @@
+/**
+ * The land as the scene draws it: plain arrays per square of LAND_SIDE tiles, made elsewhere (runtime/landRole.ts: making
+ * land takes tens of milliseconds, never during a picture), plus the changes of this game only (cut trees, painted tiles).
+ */
+import type { LandChange } from "@iso-game/protocol/scene.ts";
+
+/** Tiles on a side of one square of land (a divisor of the map's CHUNK_SIZE). */
+export const LAND_SIDE = 16;
+
+/** A plant, a stone, an ore of the land: a sheet picture on one tile. */
+export interface LandThing {
+  key: string;
+  /** Corner of its tile, with its own shift. */
+  x: number;
+  y: number;
+  z: number;
+  /** Px at zoom 1 above the ground (piled up things). */
+  up: number;
+}
+
+export interface LandSquare {
+  cx: number;
+  cy: number;
+  /** Level of each tile, [i * LAND_SIDE + j] for (x0 + i, y0 + j). */
+  levels: Float32Array;
+  /** 0xRRGGBB. */
+  colors: Uint32Array;
+  things: LandThing[];
+  low: number;
+  high: number;
+}
+
+/** One number per tile, for maps and sets. */
+export const tileKey = (x: number, y: number): number => (x + 0x80000) * 0x100000 + (y + 0x80000);
+const squareOf = (v: number): number => Math.floor(v / LAND_SIDE);
+
+export class SceneLand {
+  /** As made, and as seen in this game. */
+  private made = new Map<number, LandSquare>();
+  private seen = new Map<number, LandSquare>();
+  /** The last square read: the next question is mostly about the same one. */
+  private last: LandSquare | null = null;
+  private asked = new Set<number>();
+  private hidden = new Set<number>();
+  private paint = new Map<number, number>();
+  private raised = new Map<number, number>();
+  /** The level answered while a square is not there yet. */
+  unknown = 0;
+
+  constructor(private on: {
+    /** Make this square, and give it to `receive`. Asked once. */
+    ask: (cx: number, cy: number) => void;
+    /** The picture of this tile is out of date; `shape`: its level changed too. */
+    changed: (x: number, y: number, shape: boolean) => void;
+  }) {}
+
+  /** A square, or null while it is being made. */
+  square(cx: number, cy: number): LandSquare | null {
+    const last = this.last;
+    if (last && last.cx === cx && last.cy === cy) return last;
+    const key = tileKey(cx, cy), known = this.seen.get(key);
+    if (known) return this.last = known;
+    const made = this.made.get(key);
+    if (made) {
+      const now = this.withChanges(made);
+      this.seen.set(key, now);
+      return this.last = now;
+    }
+    if (!this.asked.has(key)) this.asked.add(key), this.on.ask(cx, cy);
+    return null;
+  }
+
+  receive(s: LandSquare): void {
+    this.made.set(tileKey(s.cx, s.cy), s);
+    this.last = null;
+    this.on.changed(s.cx * LAND_SIDE, s.cy * LAND_SIDE, true);
+    // the walls of the squares behind go down to this one
+    this.on.changed((s.cx + 1) * LAND_SIDE - 1, (s.cy + 1) * LAND_SIDE - 1, true);
+  }
+
+  level(x: number, y: number): number {
+    return this.square(squareOf(x), squareOf(y))?.levels[index(x, y)] ?? this.unknown;
+  }
+  color(x: number, y: number): number {
+    return this.square(squareOf(x), squareOf(y))?.colors[index(x, y)] ?? 0;
+  }
+
+  /** The level under a point between tiles: it goes softly from one tile to the next. */
+  levelAt(x: number, y: number): number {
+    const i = Math.floor(x + 1e-6), j = Math.floor(y + 1e-6), u = x - i, v = y - j;
+    const a = this.level(i, j);
+    if (u < 0.001 && v < 0.001) return a;
+    const b = u < 0.001 ? a : this.level(i + 1, j), c = v < 0.001 ? a : this.level(i, j + 1);
+    const d = u < 0.001 ? c : v < 0.001 ? b : this.level(i + 1, j + 1);
+    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+  }
+
+  apply(change: LandChange): void {
+    for (const [x, y] of change.hide ?? []) this.hidden.add(tileKey(x, y)), this.forget(x, y, false);
+    for (const [x, y] of change.show ?? []) this.hidden.delete(tileKey(x, y)), this.forget(x, y, false);
+    for (const { x, y, color } of change.paint ?? []) {
+      if (color) this.paint.set(tileKey(x, y), color[0] << 16 | color[1] << 8 | color[2]);
+      else this.paint.delete(tileKey(x, y));
+      this.forget(x, y, false);
+    }
+    for (const { x, y, level } of change.level ?? []) {
+      if (level === null) this.raised.delete(tileKey(x, y));
+      else this.raised.set(tileKey(x, y), level);
+      this.forget(x, y, true);
+    }
+  }
+
+  private forget(x: number, y: number, shape: boolean): void {
+    this.last = null;
+    this.seen.delete(tileKey(squareOf(x), squareOf(y)));
+    this.on.changed(x, y, shape);
+  }
+
+  private withChanges(made: LandSquare): LandSquare {
+    const { cx, cy } = made, x0 = cx * LAND_SIDE, y0 = cy * LAND_SIDE;
+    const levels = made.levels.slice(), colors = made.colors.slice();
+    if (this.raised.size || this.paint.size) {
+      for (let i = 0, k = 0; i < LAND_SIDE; i++) {
+        for (let j = 0; j < LAND_SIDE; j++, k++) {
+          const key = tileKey(x0 + i, y0 + j);
+          levels[k] = this.raised.get(key) ?? levels[k];
+          colors[k] = this.paint.get(key) ?? colors[k];
+        }
+      }
+    }
+    const things = made.things.filter((t) => !this.hidden.has(tileKey(Math.round(t.x), Math.round(t.y))));
+    const at = (t: LandThing) => levels[index(Math.round(t.x), Math.round(t.y))];
+    return { cx, cy, levels, colors, things: things.map((t) => ({ ...t, z: at(t) })), low: Math.min(...levels), high: Math.max(...levels) };
+  }
+}
+
+const index = (x: number, y: number): number => (x & (LAND_SIDE - 1)) * LAND_SIDE + (y & (LAND_SIDE - 1));

@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "group": "life_load_wagon",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_load_wagon.png",
+  "imgType": "anim",
+  "imgWidth": 200,
+  "imgHeight": 168,
+  "anchor": [
+    100,
+    159
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "load_wagon_stone_1",
+      "frames": 1
+    },
+    {
+      "row": 8,
+      "label": "load_wagon_stone_1_half",
+      "frames": 1
+    },
+    {
+      "row": 16,
+      "label": "load_wagon_stone_2",
+      "frames": 1
+    },
+    {
+      "row": 24,
+      "label": "load_wagon_stone_2_half",
+      "frames": 1
+    },
+    {
+      "row": 32,
+      "label": "load_wagon_stone_3",
+      "frames": 1
+    },
+    {
+      "row": 40,
+      "label": "load_wagon_stone_3_half",
+      "frames": 1
+    },
+    {
+      "row": 48,
+      "label": "load_wagon_ore_1",
+      "frames": 1
+    },
+    {
+      "row": 56,
+      "label": "load_wagon_ore_1_half",
+      "frames": 1
+    },
+    {
+      "row": 64,
+      "label": "load_wagon_ore_2",
+      "frames": 1
+    },
+    {
+      "row": 72,
+      "label": "load_wagon_ore_2_half",
+      "frames": 1
+    },
+    {
+      "row": 80,
+      "label": "load_wagon_ore_3",
+      "frames": 1
+    },
+    {
+      "row": 88,
+      "label": "load_wagon_ore_3_half",
+      "frames": 1
+    },
+    {
+      "row": 96,
+      "label": "load_wagon_crate_1",
+      "frames": 1
+    },
+    {
+      "row": 104,
+      "label": "load_wagon_crate_1_half",
+      "frames": 1
+    },
+    {
+      "row": 112,
+      "label": "load_wagon_crate_2",
+      "frames": 1
+    },
+    {
+      "row": 120,
+      "label": "load_wagon_crate_2_half",
+      "frames": 1
+    },
+    {
+      "row": 128,
+      "label": "load_wagon_crate_3",
+      "frames": 1
+    },
+    {
+      "row": 136,
+      "label": "load_wagon_crate_3_half",
+      "frames": 1
+    }
+  ]
+}

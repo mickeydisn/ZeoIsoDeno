@@ -1,17 +1,1 @@
-/// <reference lib="webworker" />
-/** Draws the small map of a land in its own thread (served as /game-3d/landWorker.ts). */
-import { drawLand, type DrawnLand, type LandAsked } from "@iso-engine/generator/map/landPicture.ts";
-import type { MapConf } from "@iso-engine/generator/map/types.ts";
-
-export interface LandIn {
-  id: number;
-  base: MapConf;
-  wanted: LandAsked;
-}
-export type LandOut = DrawnLand & { id: number };
-
-self.onmessage = (e: MessageEvent<LandIn>) => {
-  const { id, base, wanted } = e.data;
-  const land = drawLand(base, wanted, Math.random);
-  postMessage({ id, ...land } satisfies LandOut, { transfer: [land.pixels.buffer] });
-};
+import "../../../libs/web/gameUi/play/landWorker.ts"; // the small maps are drawn in this thread (served as /game-3d/landWorker.ts)

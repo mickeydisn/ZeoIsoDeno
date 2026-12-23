@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "group": "life_tree_palm",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_tree_palm.png",
+  "imgType": "default",
+  "imgWidth": 288,
+  "imgHeight": 328,
+  "anchor": [
+    144,
+    349
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "tree_palm_0"
+    },
+    {
+      "row": 1,
+      "label": "tree_palm_1"
+    },
+    {
+      "row": 2,
+      "label": "tree_palm_2"
+    }
+  ]
+}

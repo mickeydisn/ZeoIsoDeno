@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "group": "life_rails",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_rails.png",
+  "imgType": "default",
+  "imgWidth": 144,
+  "imgHeight": 80,
+  "anchor": [
+    72,
+    72
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "path_rail_0"
+    },
+    {
+      "row": 1,
+      "label": "path_rail_1"
+    },
+    {
+      "row": 2,
+      "label": "path_rail_2"
+    },
+    {
+      "row": 3,
+      "label": "path_rail_3"
+    },
+    {
+      "row": 4,
+      "label": "path_rail_4"
+    },
+    {
+      "row": 5,
+      "label": "path_rail_5"
+    },
+    {
+      "row": 6,
+      "label": "path_rail_6"
+    },
+    {
+      "row": 7,
+      "label": "path_rail_7"
+    },
+    {
+      "row": 8,
+      "label": "path_rail_8"
+    },
+    {
+      "row": 9,
+      "label": "path_rail_9"
+    },
+    {
+      "row": 10,
+      "label": "path_rail_10"
+    },
+    {
+      "row": 11,
+      "label": "path_rail_11"
+    },
+    {
+      "row": 12,
+      "label": "path_rail_12"
+    },
+    {
+      "row": 13,
+      "label": "path_rail_13"
+    },
+    {
+      "row": 14,
+      "label": "path_rail_14"
+    },
+    {
+      "row": 15,
+      "label": "path_rail_15"
+    },
+    {
+      "row": 16,
+      "label": "path_erail_0"
+    },
+    {
+      "row": 17,
+      "label": "path_erail_1"
+    },
+    {
+      "row": 18,
+      "label": "path_erail_2"
+    },
+    {
+      "row": 19,
+      "label": "path_erail_3"
+    },
+    {
+      "row": 20,
+      "label": "path_erail_4"
+    },
+    {
+      "row": 21,
+      "label": "path_erail_5"
+    },
+    {
+      "row": 22,
+      "label": "path_erail_6"
+    },
+    {
+      "row": 23,
+      "label": "path_erail_7"
+    },
+    {
+      "row": 24,
+      "label": "path_erail_8"
+    },
+    {
+      "row": 25,
+      "label": "path_erail_9"
+    },
+    {
+      "row": 26,
+      "label": "path_erail_10"
+    },
+    {
+      "row": 27,
+      "label": "path_erail_11"
+    },
+    {
+      "row": 28,
+      "label": "path_erail_12"
+    },
+    {
+      "row": 29,
+      "label": "path_erail_13"
+    },
+    {
+      "row": 30,
+      "label": "path_erail_14"
+    },
+    {
+      "row": 31,
+      "label": "path_erail_15"
+    },
+    {
+      "row": 32,
+      "label": "rail_crossing"
+    }
+  ]
+}

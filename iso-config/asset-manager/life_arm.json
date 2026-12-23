@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "group": "life_arm",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_arm.png",
+  "imgType": "anim",
+  "imgWidth": 144,
+  "imgHeight": 160,
+  "anchor": [
+    72,
+    152
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "arm_hand",
+      "frames": 4
+    },
+    {
+      "row": 8,
+      "label": "arm_power",
+      "frames": 4
+    }
+  ]
+}
