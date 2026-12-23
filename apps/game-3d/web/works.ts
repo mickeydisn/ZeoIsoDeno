@@ -35,6 +35,8 @@ import { BuildingModels } from "./buildingGeometry.ts";
 import { TownBatch } from "./townBatch.ts";
 import { groundDecal } from "../../../iso-game/3d/groundDecal.ts";
 import { atWork, MovingParts } from "./movingParts.ts";
+import { daylight } from "../../../libs/3d/look/daylight.ts";
+import { clockOf, lightHour } from "@iso-engine/game/clock.ts";
 import { reducedMotion } from "../../../libs/web/gameUi/launch/endScreen.ts";
 import { Crowd, speciesOf } from "./folk.ts";
 import { citizenTrade, type Trade } from "@iso-engine/game/trades.ts";
@@ -403,11 +405,13 @@ export class Works {
   }
 
   private lightFires(): void {
-    this.fires.set([...[...this.shown.values()].flatMap((o) => o.fires), ...(reducedMotion() ? [] : this.moving.smoke())]);
+    this.fires.set([...[...this.shown.values()].flatMap((o) => o.fires), ...(reducedMotion() ? [] : this.moving.smoke()), ...this.moving.glows()]);
   }
 
   /** Moving parts and chimney smoke: a building works when nothing stops it (and a workshop has a batch going). */
   private move(s: GameState, rules: Rules): void {
+    const k = clockOf(s.time, rules.settings, s.clockStart);
+    this.fires.night = daylight(lightHour(k.hour, k.rise, k.set), k.season + k.seasonT).night;
     const flows = flowsNow(s, rules);
     if (flows !== this.workingFrom) {
       this.workingFrom = flows;

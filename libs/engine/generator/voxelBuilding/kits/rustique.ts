@@ -15,7 +15,7 @@ import { box, cyl, trunk } from "./hameauOutils.ts";
 export const noise = (i: number): number => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 
 /** Roles that must keep their own colour: light, flames, smoke, water, ground and the black of hollows. */
-const NO_SHADE = /^(fire|flame|ember|smoke|smokeB|water|river|riverHi|dark|pitDark|earth|earthDark|spoil|soil|mud|ash|sawdust)$/;
+const NO_SHADE = /^(fire|flame|ember|smoke|smokeB|water|river|riverHi|dark|pitDark|earth|earthDark|spoil|soil|mud|ash|sawdust|wDust|wSlab|wSlabB|wSlabHi)$/;
 
 /**
  * The common shading of the rustic models. A flat-lit low-poly model looks like plastic: this gives each

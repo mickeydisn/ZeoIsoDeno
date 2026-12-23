@@ -39,7 +39,7 @@ export class BuildingModels {
     let m = this.cache.get(k);
     if (!m) {
       const b = placeable(id, { ...o, seed: seedOfVariant(id, o.seed), split: true });
-      const parts = (b.moving ?? []).map((q) => ({ pivot: q.pivot, axis: q.axis, speed: q.speed, swing: q.swing, geometry: this.geometry({ ...b, ...q }) }));
+      const parts = (b.moving ?? []).map((q) => ({ pivot: q.pivot, axis: q.axis, speed: q.speed, swing: q.swing, lamp: q.lamp, geometry: this.geometry({ ...b, ...q }) }));
       this.cache.set(k, m = { geometry: this.geometry(b), fires: b.fires, parts, smoke: b.smoke ?? [] });
     }
     return m;

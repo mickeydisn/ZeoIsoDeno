@@ -162,15 +162,19 @@ function placement(id: string, o: PlaceOpts): { turn: (p: Vec3) => Vec3; dir: (p
 
 /** Where the drawn puffs stand: one chimney per column of puffs, at its lowest one. */
 function chimneysOf(faces: ColoredFace[]): number[] {
-  const columns: { x: number; z: number; low: number }[] = [];
+  const columns: { x: number; z: number; low: number; wide: number }[] = [];
   for (const f of faces) {
     for (const [x, z, y] of f.pts) {
       const c = columns.find((q) => Math.hypot(q.x - x, q.z - z) < 0.55);
-      if (c) c.low = Math.min(c.low, y);
-      else columns.push({ x, z, low: y });
+      if (c) c.low = Math.min(c.low, y), c.wide = Math.max(c.wide, Math.hypot(c.x - x, c.z - z));
+      else columns.push({ x, z, low: y, wide: 0 });
     }
   }
-  return columns.flatMap((c) => [c.x, c.low - 0.25, c.z, 0.3]);
+  // a fat chimney breathes a fat thread
+  return columns.flatMap((c) => {
+    const size = Math.min(0.75, Math.max(0.3, c.wide * 1.7)), one = [c.x, c.low - 0.25, c.z, size];
+    return size > 0.45 ? [...one, c.x + 0.08, c.low, c.z, size * 1.2] : one;
+  });
 }
 
 /** Where the artisan of a workshop with a moving part stands and looks, in the map's frame (x E, z S in the page's frame), or undefined. */
@@ -246,7 +250,7 @@ export function placeable(id: string, o: PlaceOpts, data: PlaceableData = PLACEA
   // the parts that turn are drawn apart, each from its own pivot (the page spins it about its axis)
   const pl = placement(id, o), moving = mv.parts.map((q) => {
     const pivot = pl.turn(q.pivot), axis = pl.dir(q.axis);
-    return { pivot: [pivot[0], pivot[2], pivot[1]] as Vec3, axis: [axis[0], axis[2], axis[1]] as Vec3, speed: q.speed, swing: q.swing, ...meshOfFaces(faces.filter((f) => f.part === q.part), seed, pivot) };
+    return { pivot: [pivot[0], pivot[2], pivot[1]] as Vec3, axis: [axis[0], axis[2], axis[1]] as Vec3, speed: q.speed, swing: q.swing, lamp: q.lamp, ...meshOfFaces(faces.filter((f) => f.part === q.part), seed, pivot) };
   });
   const apart = new Set(mv.parts.map((q) => q.part));
   return { id: o.uid ?? 0, look: id, lvl: o.lvl ?? 0, ...meshOfFaces(faces.filter((f) => !f.part || !apart.has(f.part)), seed), fires, smoke, moving };
