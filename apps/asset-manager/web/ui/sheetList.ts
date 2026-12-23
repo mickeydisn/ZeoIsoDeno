@@ -5,6 +5,10 @@
  * item, with the animation icon.
  */
 import { byId, h, rememberFolders } from "../../../../libs/web/dom.ts";
+import { gameBadges, GameFilter } from "../../../../libs/web/gameFilter.ts";
+import { fetchJson } from "../../../../libs/web/http.ts";
+import type { GameId } from "@iso-engine/registry/games.ts";
+import type { GameUse } from "@iso-engine/registry/gameUse.ts";
 import { animIcon } from "../../../../libs/web/icons.ts";
 import {
   isDirty,
@@ -29,7 +33,16 @@ export class SheetListView {
   /** Folders the user opened or closed (all are closed by default, except the current sheet's folder). */
   private readonly toggled = rememberFolders(this.root);
 
+  /** Which game loads each group, and the game chosen. */
+  private use: GameUse["sheets"] = {};
+  private readonly filter = new GameFilter(() => this.render());
+
   constructor(private readonly ctx: AppContext) {
+    fetchJson<GameUse>("./api/games", { cache: "no-store" }).then((use) => {
+      this.use = use.sheets;
+      this.root.before(this.filter.el);
+      this.render();
+    }).catch(() => {}); // the list works without it
     this.root.addEventListener("click", (event) => {
       const item = (event.target as Element).closest<HTMLElement>(
         "[data-path]",
@@ -38,12 +51,17 @@ export class SheetListView {
     });
   }
 
+  private games(item: SheetItem): GameId[] {
+    return [...new Set(item.entries.flatMap((e) => this.use[e.config.group] ?? []))];
+  }
+
   render(): void {
     const { state } = this.ctx;
     const items = this.ctx.items();
     const shown = items.filter((item) =>
-      itemMatches(item, state.filter, state.search)
+      itemMatches(item, state.filter, state.search) && this.filter.shows(this.games(item))
     );
+    this.filter.count(items.map((i) => this.games(i)));
 
     const folders = new Map<string, SheetItem[]>();
     for (const item of shown) {
@@ -122,6 +140,7 @@ export class SheetListView {
       },
       files && animIcon("Animation folder: one PNG per animation"),
       h("span", { class: "name" }, files ? `${name}/` : name),
+      this.games(item).length > 0 && gameBadges(this.games(item), true),
       item.entries.some(isDirty) &&
         h("span", { class: "dirty-dot", title: "Not saved" }),
       h(
