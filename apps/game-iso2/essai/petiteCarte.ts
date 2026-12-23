@@ -17,7 +17,7 @@ const FOLLOW = "__jeu.screen.follow";
 async function cost(key: string, ms: number) {
   await p.ask(`(() => { const f = ${FOLLOW}, own = Object.getPrototypeOf(f).frame, t = globalThis.took = []; f.frame = function (...a) { const at = performance.now(); own.apply(this, a); t.push(performance.now() - at); }; })()`);
   // and of its parts: total, worst, calls
-  await p.ask(`(() => { const f = ${FOLLOW}, parts = globalThis.parts = {}; const wrap = (o, name, as) => { const own = Object.getPrototypeOf(o)[name]; o[name] = function (...a) { const at = performance.now(), out = own.apply(this, a), ms = performance.now() - at, q = parts[as] ??= [0, 0, 0]; q[0] += ms; q[1] = Math.max(q[1], ms); q[2]++; return out; }; }; for (const n of ["look", "makeSheet", "walkers", "missing"]) wrap(f, n, n); wrap(f.plates, "look", "plates.look"); wrap(f.plates, "draw", "plates.draw"); })()`);
+  await p.ask(`(() => { const f = ${FOLLOW}, parts = globalThis.parts = {}; const wrap = (o, name, as) => { const own = Object.getPrototypeOf(o)[name]; o[name] = function (...a) { const at = performance.now(), out = own.apply(this, a), ms = performance.now() - at, q = parts[as] ??= [0, 0, 0]; q[0] += ms; q[1] = Math.max(q[1], ms); q[2]++; return out; }; }; wrap(f, "walkers", "walkers"); for (const n of ["look", "make", "missing"]) wrap(f.sheet, n, "sheet." + n); })()`);
   await p.page.keyboard.down(key);
   await wait(ms);
   await p.page.keyboard.up(key);
@@ -36,19 +36,7 @@ async function zooms(name: string) {
 }
 
 async function village() {
-  const file = await Deno.makeTempFile({ suffix: ".json" });
-  const zipped = await Deno.open(game);
-  const kept = await new Response(zipped.readable.pipeThrough(new DecompressionStream("gzip"))).json();
-  const save = JSON.parse(kept.save), world = await p.ask("__jeu.worldId()");
-  save.world.id = world;
-  await Deno.writeTextFile(file, JSON.stringify(save));
-  await p.click("Sauvegardes");
-  await wait(400);
-  await (await p.page.$(".zm-save-file")).uploadFile(file);
-  await wait(800);
-  await p.shot("import-asked");
-  await p.click("Oui, charger");
-  await p.playing();
+  await p.importGame(game);
   await wait(6000);
   check("the village is loaded", await p.ask("__jeu.session.state.placed.length") > 10, await p.ask("({ placed: __jeu.session.state.placed.length, age: __jeu.session.state.age })"));
 }

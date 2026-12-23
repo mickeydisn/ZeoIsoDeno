@@ -70,3 +70,8 @@
 @media (max-width: 640px) {
   #HeadMenuRoot #HeadMenuIcons { left: 0; right: 0; top: 60px; transform: none; max-width: none; border-radius: 0; }
 }
+
+/* the cross of a dialog: a finger has no Escape key */
+.dlg-close { order: 9; margin-left: auto; width: 40px; height: 40px; padding: 7px; flex: none; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
+.dlg-close:hover { background: #000; }
+.dlg-close .i2-ico { width: 26px; height: 26px; }
