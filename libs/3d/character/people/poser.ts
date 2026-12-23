@@ -35,7 +35,7 @@ export class Poser {
   constructor(private people: People, private sex: Sex, private shape: Shape = {}, private stance: Stance = {}) {
     const file = people.file.sexes[sex]!, names = people.file.joints;
     const wide = shape.wide ?? 1;
-    this.body.scale.set((sex === "male" ? 1.13 : 1.07) * wide, 0.98, sex === "male" ? 1.14 : 1.08);
+    if (!stance.own) this.body.scale.set((sex === "male" ? 1.13 : 1.07) * wide, 0.98, sex === "male" ? 1.14 : 1.08);
     this.root.add(this.body);
     const bones = file.joints.map((j, i) => {
       const bone = new THREE.Bone();
@@ -47,7 +47,7 @@ export class Poser {
     file.joints.forEach((j, i) => (j.parent < 0 ? this.body : bones[j.parent]).add(bones[i]));
     this.inverses = file.joints.map((j) => new THREE.Matrix4().fromArray(j.inverse));
     this.body.add(this.axe, this.log);
-    this.bones.Head.scale.setScalar(sex === "male" ? 1.2 : 1.18);
+    this.bones.Head.scale.setScalar(stance.own ? 1 : sex === "male" ? 1.2 : 1.18);
     this.mixer = new THREE.AnimationMixer(this.body);
     const foot = () => {
       this.root.updateMatrixWorld(true);
@@ -69,6 +69,12 @@ export class Poser {
     }
     this.drop = before - foot();
     this.body.position.y = this.drop;
+  }
+
+  /** Poses the skeleton for one who has his own joints (sheet/retarget.ts), with where he holds and carries. */
+  take(name: ClipName, share: number): { tool: THREE.Object3D; log: THREE.Object3D } {
+    this.pose(name, share);
+    return { tool: this.axe, log: this.log };
   }
 
   duration(clip: ClipName): number {

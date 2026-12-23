@@ -4,7 +4,6 @@ import * as THREE from "three";
 import { Contact } from "./contact.ts";
 import { PEOPLE_VIEW } from "./material.ts";
 import { kit } from "./kit.ts";
-import { wearsFacets } from "./facet/style.ts";
 import { type Look, lookKey } from "./outfit.ts";
 import type { ClipName } from "./poser.ts";
 
@@ -101,8 +100,8 @@ export class Herd {
     const [wide, high] = k.build(f.look);
     g.meshes[0].setMatrixAt(i, this.shaped.copy(matrix).scale(this.size.set(wide, high, wide)));
     this.contact.put(matrix);
-    // a darker shadow at the feet of the player and of the faceted people: they stand on the ground
-    if (wearsFacets(f.look)) this.contact.put(this.shaped.copy(matrix).scale(this.size.set(0.7, 1, 0.7)));
+    // a darker shadow at the feet of the player and of the faceted and painted people: they stand on the ground
+    if (k.of(f.look).grounded) this.contact.put(this.shaped.copy(matrix).scale(this.size.set(0.7, 1, 0.7)));
     if (f.look.trade === "survivor") this.contact.put(this.shaped.copy(matrix).scale(this.size.set(1.25, 1, 1.25)));
   }
 

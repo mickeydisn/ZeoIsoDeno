@@ -11,12 +11,15 @@ const parts: Parts = await read("parts.json"), file = await read("people.json");
 const him = { sex: "male", trade: "none", age: 1, v: 0 } as const;
 
 Deno.test("only the man without a trade wears the facets, and one switch takes them off", () => {
+  // (the painted man comes before them while his own switch is on)
+  PEOPLE_STYLE.sheet = false;
   assert(wearsFacets(him));
   assert(!wearsFacets({ ...him, sex: "female" }) && !wearsFacets({ ...him, trade: "miner" }));
   assertEquals(outfit(parts, him).posed, "male facet upright");
   PEOPLE_STYLE.facets = false;
   assert(!wearsFacets(him) && wearsFacets({ ...him, facet: true }));
   PEOPLE_STYLE.facets = true;
+  PEOPLE_STYLE.sheet = true;
 });
 
 Deno.test("the faceted man is light, and every point follows the skeleton", () => {

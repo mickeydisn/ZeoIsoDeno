@@ -2,7 +2,7 @@
 
     python -E -P build.py <folder of the pictures> [markup.json] [--sheet <picture.png>]
 
-Writes iso-config/3d-people/heroes/<name>.bin, .json and .webp, and prints the overlap of its silhouettes with the pictures.
+Writes iso-config/3d-people/<name>.bin, .json and .webp, and prints the overlap of its silhouettes with the pictures.
 """
 import json
 import pathlib

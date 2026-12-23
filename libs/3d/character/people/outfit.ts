@@ -2,7 +2,7 @@
  * Puts a person together from parts (iso-config/3d-people/parts.json): the body, clothes by slot, a face, what is
  * held or carried. The lumberjack the author validated is one entry of that file: he must not change.
  */
-import { wearsFacets } from "./facet/style.ts";
+import { PEOPLE_STYLE, wearsFacets } from "./facet/style.ts";
 import type { Trade } from "@iso-engine/game/trades.ts";
 import type { Sex } from "./format.ts";
 import type { Tile } from "./atlas.ts";
@@ -69,6 +69,8 @@ export interface Stance {
   still?: boolean;
   /** The player's own person: chin up, wide gestures, a stronger line from far. */
   hero?: boolean;
+  /** Proportions of his own: the skeleton only gives the gestures (sheet/retarget.ts). */
+  own?: boolean;
 }
 
 /** What makes two people of the same entry differ: another face, another build [width, height]. */
@@ -99,11 +101,13 @@ export interface Look {
   tool?: Tool;
   /** Faceted or not, whatever the switch says (facet/style.ts). */
   facet?: boolean;
+  /** Painted from the sheets or not, whatever the switch says. */
+  sheet?: boolean;
   /** The survivor's helmet taken off and hung at his pack (worn otherwise). */
   hung?: boolean;
 }
 
-export const lookKey = (l: Look): string => `${l.sex} ${l.trade} ${l.v} ${l.tool ?? "-"} ${l.hung ? "hung" : "-"} ${l.facet ?? "-"}`;
+export const lookKey = (l: Look): string => `${l.sex} ${l.trade} ${l.v} ${l.tool ?? "-"} ${l.hung ? "hung" : "-"} ${l.facet ?? "-"} ${l.sheet ?? "-"}`;
 
 /** What the geometry is made of. */
 export interface Outfit {
@@ -119,6 +123,8 @@ export interface Outfit {
   build: [number, number];
   /** Name of the baked poses: sex, shape and stance. */
   posed: string;
+  /** Painted from the sheets: one mesh and one texture of his own. */
+  sheet?: boolean;
   shape: Shape;
   stance: Stance;
 }
@@ -136,6 +142,19 @@ export function shapeOf(parts: Parts, sex: Sex, name?: string): Shape {
 }
 
 const colour = (hex: string): number => parseInt(hex.slice(1), 16);
+
+/** The painted man, when this look is his: the man without a trade and the woodcutter (his axe in his fist). */
+function sheetOutfit(parts: Parts, look: Look): Outfit | undefined {
+  if (look.sex !== "male" || !(look.sheet ?? (PEOPLE_STYLE.sheet && look.facet === undefined))) return;
+  const names = Object.keys(parts.people).filter((n) => parts.people[n].trade === look.trade && parts.people[n].sex === look.sex);
+  const woodcutter = look.trade === "farmer" && names[look.v % names.length] === "lumberjack";
+  if (!look.sheet && look.trade !== "none" && !woodcutter) return;
+  return {
+    worn: [], sewn: [], ties: [], brow: 0, gear: [], build: [1, 1], sheet: true,
+    tool: look.tool ?? (woodcutter ? "axe" : undefined),
+    posed: "male - sheet", shape: {}, stance: { upright: true, own: true },
+  };
+}
 
 /** The entry `name` of the file, assembled. */
 export function assemble(parts: Parts, name: string, variant: Variant = {}): Outfit {
@@ -176,6 +195,8 @@ export function assemble(parts: Parts, name: string, variant: Variant = {}): Out
 export const TOOLS: Partial<Record<Trade, Tool>> = { miner: "pick", farmer: "stick", builder: "hammer", smith: "hammer" };
 
 export function outfit(parts: Parts, look: Look): Outfit {
+  const painted = sheetOutfit(parts, look);
+  if (painted) return painted;
   if (wearsFacets(look)) return { ...assemble(parts, "facet_man", { build: [1, 1] } as never), tool: look.tool };
   const names = Object.keys(parts.people).filter((n) => parts.people[n].trade === look.trade && parts.people[n].sex === look.sex);
   if (!names.length) return outfit(parts, { ...look, sex: "male" });

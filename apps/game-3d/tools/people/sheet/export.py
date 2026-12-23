@@ -6,7 +6,7 @@ from PIL import Image
 from atlas import SIZE
 from skin import pack, places, weights
 
-OUT = pathlib.Path(__file__).resolve().parents[5] / "iso-config" / "3d-people" / "heroes"
+OUT = pathlib.Path(__file__).resolve().parents[5] / "iso-config" / "3d-people"
 # what a variant of the man is made of: empty hands, or fists round the axe
 PIECES = {"body": lambda p: not p.spare and p.name.split("_")[0] not in ("hand", "axe"),
           "hands": lambda p: not p.spare and p.name.startswith("hand"),
@@ -74,6 +74,7 @@ def write(markup, view, parts, uvs, atlas):
     OUT.mkdir(parents=True, exist_ok=True)
     Image.fromarray(atlas).save(OUT / f"{markup['name']}.webp", quality=90, method=6)
     (OUT / f"{markup['name']}.bin").write_bytes(b"".join(blobs))
-    header = {"names": names, "joints": {k: [round(float(v), 4) for v in p] for k, p in joints.items()}, "ranges": ranges, "mesh": entry}
+    wrist, way = hands(markup, view)["r"]
+    header = {"names": names, "grip": [round(float(v), 4) for v in wrist + way * 0.08], "joints": {k: [round(float(v), 4) for v in p] for k, p in joints.items()}, "ranges": ranges, "mesh": entry}
     (OUT / f"{markup['name']}.json").write_text(json.dumps(header, indent=1) + "\n", newline="\n")
     return at + (OUT / f"{markup['name']}.webp").stat().st_size
