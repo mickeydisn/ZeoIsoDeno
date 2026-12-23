@@ -7,3 +7,8 @@
 .vb-sec h2, .vb-sec p { margin: 0; }
 .vb-sec code { word-break: break-all; font-size: 11px; }
 .vb-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.vb-view[hidden], #sheet[hidden], .btn-row[hidden] { display: none; }
+#layers { position: relative; background: #6f8a52; }
+#sheet { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+#sheet .group-view { flex: 1; min-height: 0; }
+.menu-item .game-badges { max-width: 45%; justify-content: flex-end; }

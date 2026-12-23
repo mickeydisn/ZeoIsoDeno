@@ -44,39 +44,47 @@ export class GroupView {
     return p;
   }
 
-  /** Shows the group; an error (a picture that is missing) is written in the view. */
-  async show(group: TypeAssetGroupConfig | null): Promise<void> {
+  /** Shows the groups one after the other; a picture that cannot be read is told in the view. */
+  async show(groups: TypeAssetGroupConfig | TypeAssetGroupConfig[] | null): Promise<void> {
     const seq = ++this.seq;
     this.draws = [], this.el.replaceChildren();
-    if (!group) return;
-    try {
-      const sheets = new Map(await Promise.all([...new Set(group.images.map((i) => assetImageSrc(group, i)))].map(async (src) => [src, await this.picture(src)] as const)));
+    for (const group of groups ? [groups].flat() : []) {
+      let rows: HTMLElement[];
+      const draws: typeof this.draws = [];
+      try {
+        rows = await this.rows(group, draws);
+      } catch {
+        rows = [h("p", { class: "empty" }, `The picture of ${group.group} cannot be read.`)];
+      }
       if (seq !== this.seq) return;
-      const { w, h: high } = assetCellSize(group), byLabel = new Map(group.images.map((image, i) => [image.label, { image, i }]));
-      const cellsOf = (image: TypeAssetImageConfig, i: number) => ({ img: sheets.get(assetImageSrc(group, image))!, cells: assetImageCells(group.imgType, image, i) });
-      this.el.append(...group.images.map((image, i) => {
-        const own = cellsOf(image, i), under = byLabel.get(underOf(image)), base = under && cellsOf(under.image, under.i);
-        const dirs = [...new Set(own.cells.map((c) => c.dir))];
-        const shown = dirs.map((dir) => {
-          const frames = own.cells.filter((c) => c.dir === dir), below = base?.cells.find((c) => c.dir === dir);
-          const canvas = h("canvas", { title: `${image.label}_${dir}` });
-          canvas.width = w, canvas.height = high;
-          const ctx = canvas.getContext("2d")!;
-          const draw = (frame: number) => {
-            const c = frames[frame % frames.length];
-            ctx.clearRect(0, 0, w, high);
-            if (base && below) ctx.drawImage(base.img, below.col * w, below.row * high, w, high, 0, 0, w, high);
-            ctx.drawImage(own.img, c.col * w, c.row * high, w, high, 0, 0, w, high);
-          };
-          draw(0);
-          if (frames.length > 1) this.draws.push(draw);
-          return h("figure", null, canvas, h("figcaption", null, dir));
-        });
-        const frames = own.cells.length / dirs.length;
-        return h("section", { class: "group-row" }, h("h3", null, image.label, h("span", { class: "hint" }, `${dirs.length} direction${dirs.length > 1 ? "s" : ""}${frames > 1 ? `, ${frames} frames` : ""}`)), h("div", { class: "group-cells" }, ...shown));
-      }));
-    } catch {
-      if (seq === this.seq) this.el.replaceChildren(h("p", { class: "empty" }, `The picture of ${group.group} cannot be read.`));
+      this.el.append(...rows), this.draws.push(...draws);
     }
+  }
+
+  private async rows(group: TypeAssetGroupConfig, draws: typeof this.draws): Promise<HTMLElement[]> {
+    const sheets = new Map(await Promise.all([...new Set(group.images.map((i) => assetImageSrc(group, i)))].map(async (src) => [src, await this.picture(src)] as const)));
+    const { w, h: high } = assetCellSize(group), byLabel = new Map(group.images.map((image, i) => [image.label, { image, i }]));
+    const cellsOf = (image: TypeAssetImageConfig, i: number) => ({ img: sheets.get(assetImageSrc(group, image))!, cells: assetImageCells(group.imgType, image, i) });
+    return group.images.map((image, i) => {
+      const own = cellsOf(image, i), under = byLabel.get(underOf(image)), base = under && cellsOf(under.image, under.i);
+      const dirs = [...new Set(own.cells.map((c) => c.dir))], count = own.cells.length / dirs.length;
+      const shown = dirs.map((dir) => {
+        const frames = own.cells.filter((c) => c.dir === dir), below = base?.cells.find((c) => c.dir === dir);
+        const canvas = h("canvas", { title: `${image.label}_${dir}` });
+        canvas.width = w, canvas.height = high;
+        const ctx = canvas.getContext("2d")!;
+        const draw = (frame: number) => {
+          const c = frames[frame % frames.length];
+          ctx.clearRect(0, 0, w, high);
+          if (base && below) ctx.drawImage(base.img, below.col * w, below.row * high, w, high, 0, 0, w, high);
+          ctx.drawImage(own.img, c.col * w, c.row * high, w, high, 0, 0, w, high);
+        };
+        draw(0);
+        if (frames.length > 1) draws.push(draw);
+        return h("figure", null, canvas, h("figcaption", null, dir));
+      });
+      const words = `${dirs.length} direction${dirs.length > 1 ? "s" : ""}${count > 1 ? `, ${count} frames` : ""}`;
+      return h("section", { class: "group-row" }, h("h3", null, image.label, h("span", { class: "hint" }, words)), h("div", { class: "group-cells" }, ...shown));
+    });
   }
 }

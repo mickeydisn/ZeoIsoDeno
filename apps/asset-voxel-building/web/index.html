@@ -6,6 +6,7 @@
   <title>Voxel Building</title>
   <link rel="stylesheet" href="./lib/css/theme.css">
   <link rel="stylesheet" href="./lib/css/base.css">
+  <link rel="stylesheet" href="./lib/css/studio.css">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./main.ts"></script>
 </head>
@@ -17,7 +18,7 @@
     <div class="top-row">
       <div class="brand">
         <h1>Voxel Building</h1>
-        <p>The single buildings of the 3D game. Not the layer kits of the building graph (3D Building Kits).</p>
+        <p>The buildings of the three games, and which game uses each. Not the layer kits of the building graph (3D Building Kits).</p>
       </div>
       <div class="status" id="status" role="status" aria-live="polite">Loading…</div>
     </div>
@@ -26,6 +27,7 @@
   <div class="workspace">
     <aside class="sidebar">
       <div class="vb-find">
+        <div id="games"></div>
         <input type="search" id="search" placeholder="Search a building" aria-label="Search a building">
         <label class="field inline">Sort by <select id="groupBy"><option value="age">age</option><option value="family">family</option></select></label>
       </div>
@@ -42,7 +44,10 @@
         <label class="check"><input type="checkbox" id="working" checked> Working</label>
         <label class="check"><input type="checkbox" id="night"> Night</label>
       </div>
-      <div class="vb-view"><canvas id="view3d"></canvas></div>
+      <p class="help" id="stageNote" hidden></p>
+      <div class="vb-view" id="solid"><canvas id="view3d"></canvas></div>
+      <div class="vb-view" id="layers" hidden></div>
+      <div id="sheet" hidden></div>
     </main>
 
     <aside class="inspector">
