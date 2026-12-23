@@ -399,7 +399,7 @@ export class SceneIso implements GameScene {
       const near = (c: Point) => Math.hypot(c.x + 0.5 - point.x, c.y + 0.5 - point.y);
       return { ...none, tile: hit.cells.reduce((a, b) => near(b) < near(a) ? b : a), point };
     }
-    const plant = plantUnder(land, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy, tile);
+    const plant = plantUnder(land, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy, tile, (p) => Math.hypot(p.x - me.x, p.y - me.y) <= reach);
     return { plant, tile, point, far: !!plant && Math.hypot(plant.x - me.x, plant.y - me.y) > reach };
   }
 }

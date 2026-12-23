@@ -8,9 +8,11 @@ import { boxOf } from "./marks.ts";
 
 /** Px of a tile's height on the screen at zoom 1 (`screenOf` counts `up` in tiles). */
 export const TILE_UP = 64;
+/** Added to the distance of a plant out of reach: any in reach is before it. */
+const FAR = 1000;
 
-/** The plant whose picture, from its foot to its top, is the nearest to the mouse. */
-export function plantUnder(land: LandIso, screenOf: SceneCamera["screenOf"], zoom: number, sx: number, sy: number, tile: Point): PlantSeen | null {
+/** The plant whose picture, from its foot to its top, is the nearest to the mouse. In a wood they cover each other: those in reach of the hand come first. */
+export function plantUnder(land: LandIso, screenOf: SceneCamera["screenOf"], zoom: number, sx: number, sy: number, tile: Point, inReach: (p: Point) => boolean): PlantSeen | null {
   let best: PlantSeen | null = null, bestD = Infinity;
   // a tall plant shows above its foot: those nearer than the ground under the mouse count too
   for (let down = -1; down <= 8; down++) {
@@ -20,7 +22,9 @@ export function plantUnder(land: LandIso, screenOf: SceneCamera["screenOf"], zoo
       if (!p) continue;
       const foot = screenOf(land.placeOf(p)), top = p.height * TILE_UP * zoom;
       const d = Math.hypot(sx - foot.x, Math.max(0, sy - foot.y, foot.y - top - sy));
-      if (d <= Math.max(12, (p.tree ? 26 : 22) * zoom) && d < bestD) best = p, bestD = d;
+      if (d > Math.max(12, (p.tree ? 26 : 22) * zoom)) continue;
+      const rank = d + (inReach(p) ? 0 : FAR);
+      if (rank < bestD) best = p, bestD = rank;
     }
   }
   return best;

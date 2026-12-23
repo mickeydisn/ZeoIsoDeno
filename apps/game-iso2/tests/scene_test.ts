@@ -11,6 +11,7 @@ import { SceneCamera } from "../../../libs/engine/iso/camera.ts";
 import { pickTile } from "../../../libs/engine/iso/pick.ts";
 import { toScreen } from "../../../libs/engine/iso/view.ts";
 import { LandIso } from "../web/js/play/landIso.ts";
+import { plantUnder } from "../web/js/play/aim.ts";
 import { ghostThings, routeThings, turnDir } from "../web/js/play/marks.ts";
 import { nightAt } from "../web/js/play/night.ts";
 import { SceneIso } from "../web/js/play/sceneIso.ts";
@@ -121,6 +122,14 @@ Deno.test("a point of the ground goes to the screen and back, and a tree answers
   assertAlmostEquals(p.point!.y, 4.75, 0.05);
   assertEquals([at(8.5, 9.5).plant?.label, at(8.5, 9.5, 1.5).plant?.label, at(8.5, 9.5, 3.5).plant], ["tree_oak", "tree_oak", null]);
   assertEquals([at(8.5, 9.5).far, s.camera.pick({ x: 0, y: 0, inside: false }, s.player.pos, 3, false).tile], [false, null]);
+});
+
+Deno.test("in a thick wood the tree in reach is aimed at, though another one covers it", () => {
+  const trees = [{ x: 4, y: 4, height: 3, tree: true }, { x: 3, y: 3, height: 3, tree: true }];
+  const land = { plantAt: (x: number, y: number) => trees.find((t) => t.x === x && t.y === y) ?? null, placeOf: (p: unknown) => p } as unknown as Parameters<typeof plantUnder>[0];
+  const under = (inReach: (p: { x: number }) => boolean) => plantUnder(land, (p) => ({ x: 0, y: -(p.x + p.y) * 16 }) as any, 1, 0, -150, { x: 5, y: 5 }, inReach);
+  assertEquals([under((p) => p.x === 4)?.x, under((p) => p.x === 3)?.x], [4, 3]);
+  assert(under(() => false)); // both too far: still told to the player
 });
 
 Deno.test("the ground under a building is made flat, and its own again when it goes", () => {
