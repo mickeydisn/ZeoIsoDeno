@@ -12,7 +12,7 @@ import type { ChunkWorld } from "../../../iso-game/3d/chunks.ts";
 import { pathStrength } from "../../../libs/web/gameUi/trails.ts";
 import { LAID, LAID_MATERIALS, PATH_MATERIALS } from "./pathLooks.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
-import { streetMeshes, streetTiles } from "./streetSheet.ts";
+import { pavementThings, streetMeshes, streetTiles } from "./streetSheet.ts";
 import { isBelt } from "@iso-engine/game/roads.ts";
 
 const FINE = 5;
@@ -51,19 +51,24 @@ export class PathSheet {
   private wanted = new Map<string, string>();
   private queue = new Set<string>();
   private state?: GameState;
+  private style = "";
 
   constructor(private group: THREE.Group, private world: ChunkWorld, private shadows: boolean, private material: THREE.Material) {}
 
   /** Finds the blocks to build again (cheap: called a few times a second). */
   sync(s: GameState): void {
     this.state = s;
-    this.wanted = blockSignatures(s.paths, s.bridges ?? {});
-    const style = lookOf(), epoch = this.world.groundEpoch, now = performance.now();
+    // a thing put on a pavement or taken away draws its street again
+    this.wanted = blockSignatures({ ...s.paths, ...Object.fromEntries(pavementThings(s)) }, s.bridges ?? {});
+    // the rank and the blocks of flats change what the paved streets show
+    const life = `${s.city?.rank ?? 0}.${s.placed.filter((p) => p.built && /block|tower/.test(p.build)).length}`;
+    this.style = lookOf() + life;
+    const epoch = this.world.groundEpoch, now = performance.now();
     for (const [b, block] of this.blocks) if (!this.wanted.has(b)) this.drop(b, block);
     for (const [b, sig] of this.wanted) {
       const block = this.blocks.get(b);
       // the paths changed: at once; only the ground: not more than every two seconds
-      if (!block || block.sig !== style + sig || (block.epoch !== epoch && now - block.at > 2000)) this.queue.add(b);
+      if (!block || block.sig !== this.style + sig || (block.epoch !== epoch && now - block.at > 2000)) this.queue.add(b);
     }
   }
 
@@ -106,7 +111,7 @@ export class PathSheet {
     meshes.push(...this.wood(bare, bx * BLOCK, by * BLOCK));
     meshes.push(...streetMeshes(s, street, { x: bx * BLOCK, y: by * BLOCK, size: BLOCK }, this.world, this.material, this.shadows));
     for (const m of meshes) this.group.add(m);
-    this.blocks.set(key, { sig: lookOf() + sig, epoch: this.world.groundEpoch, at: performance.now(), meshes });
+    this.blocks.set(key, { sig: this.style + sig, epoch: this.world.groundEpoch, at: performance.now(), meshes });
   }
 
   private earthSheet(s: GameState, x0: number, y0: number, look: "path_earth" | typeof LAID[number]): THREE.Mesh | null {

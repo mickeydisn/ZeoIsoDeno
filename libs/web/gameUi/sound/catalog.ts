@@ -21,5 +21,5 @@ export const RENDER_ORDER: readonly ClipName[] = [
   "campfire", "workshop", "saw", "rain", "downpour", "thunderFar", "thunderNear", "storm", "stepSnow",
   "forge", "furnace", "belt", "drill", "press", "steam", "train", "whistle", "generator", "robot", "countdown", "rocket", "orbit",
   "headFlint", "headMetal", "headPower", "rockBreak", "leaves", "insects", "village", "owl", "crow", "gull", "animal",
-  "hull", "sail", "paddle", "boatEngine",
+  "hull", "sail", "paddle", "boatEngine", "bell",
 ];

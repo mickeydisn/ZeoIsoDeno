@@ -2,7 +2,7 @@
  * The town of pale stone (kit "paris"): apartment blocks standing side by side (3 x 3, front to the south,
  * shared side walls), the corner block with its cut corner, and the things of the square and pavements.
  */
-import type { Primitive } from "../../../asset/voxelEnv/types.ts";
+import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { BuildingArchetype } from "./kit.ts";
 import { dormer, facade } from "./facade.ts";
 import { SIZE } from "./scaleTable.ts";
@@ -127,13 +127,43 @@ const column: Piece = (rng) => {
   return out;
 };
 
-/** A carriage with its horse, standing along x. */
-const carriage: Piece = () => {
-  const out: Primitive[] = [box("shopWood", 0.72, 0.4, 0.26, -0.35, 0, 0.2), box("iron", 0.5, 0.42, 0.32, -0.38, 0, 0.46), box("dark", 0.56, 0.46, 0.04, -0.38, 0, 0.78), box("glass", 0.16, 0.425, 0.2, -0.38, 0, 0.53)];
-  for (const x of [-0.62, -0.08]) for (const y of [-0.23, 0.23]) out.push(rod([x, y - 0.02, 0.17], [x, y + 0.02, 0.17], 0.17, 0.17, "dark", 9), rod([x, y - 0.03, 0.17], [x, y + 0.03, 0.17], 0.04, 0.04, "brass", 6));
-  out.push(box("horse", 0.45, 0.17, 0.2, 0.52, 0, 0.27), rod([0.7, 0, 0.42], [0.84, 0, 0.66], 0.065, 0.05, "horse", 6), box("horse", 0.18, 0.09, 0.09, 0.88, 0, 0.62), rod([0, -0.1, 0.3], [0.4, -0.1, 0.35], 0.012, 0.012, "iron", 4));
-  for (const x of [0.36, 0.68]) for (const y of [-0.06, 0.06]) out.push(box("horse", 0.045, 0.045, 0.29, x, y, 0));
+/** A horse in harness along x, its feet at `x`: barrel, chest and rump, arched neck, long head, mane and tail. */
+const horse = (x: number, coat: string): Primitive[] => {
+  const mass = (dx: number, z: number, rx: number, ry: number, rz: number): Primitive => ({ shape: "blob", detail: 1, role: coat, pos: [x + dx, 0, z], scale: [rx, ry, rz], jitter: 0.03, seed: 3 });
+  const out: Primitive[] = [mass(0, 0.38, 0.23, 0.1, 0.105), mass(-0.15, 0.4, 0.12, 0.105, 0.115), mass(0.16, 0.39, 0.1, 0.095, 0.115)];
+  out.push(rod([x + 0.18, 0, 0.42], [x + 0.31, 0, 0.6], 0.08, 0.05, coat, 8), rod([x + 0.29, 0, 0.62], [x + 0.43, 0, 0.51], 0.052, 0.034, coat, 8));
+  for (const y of [-0.025, 0.025]) out.push(rod([x + 0.29, y, 0.64], [x + 0.3, y, 0.7], 0.014, 0.004, coat, 5));
+  out.push(rod([x + 0.13, 0, 0.5], [x + 0.27, 0, 0.67], 0.028, 0.024, "mane", 6), rod([x - 0.25, 0, 0.44], [x - 0.33, 0, 0.18], 0.028, 0.018, "mane", 6));
+  // the legs, two of them in a step
+  for (const [dx, y, step] of [[0.17, 0.055, 0.06], [0.17, -0.055, -0.02], [-0.17, 0.055, -0.05], [-0.17, -0.055, 0.03]]) {
+    out.push(rod([x + dx, y, 0.34], [x + dx + step * 0.4, y, 0.17], 0.042, 0.024, coat, 6), rod([x + dx + step * 0.4, y, 0.17], [x + dx + step, y, 0.03], 0.022, 0.018, coat, 6), cyl("dark", 0.028, 0.035, x + dx + step, y, 0, 6, 0.022));
+  }
+  out.push(rod([x + 0.17, -0.085, 0.3], [x + 0.12, -0.07, 0.52], 0.02, 0.02, "leather", 5), rod([x + 0.17, 0.085, 0.3], [x + 0.12, 0.07, 0.52], 0.02, 0.02, "leather", 5));
+  for (const y of [-0.12, 0.12]) out.push(rod([x - 0.36, y, 0.3], [x + 0.18, y, 0.36], 0.012, 0.012, "shopWood", 5));
   return out;
+};
+
+/** A carriage with its horse and its coachman, standing along x: painted body, pale roof, spoked wheels, lamps. */
+const carriage: Piece = (rng) => {
+  const paint = pick(rng, ["coachRed", "coachGreen", "coachBlue"]), coat = pick(rng, ["horse", "horseBay", "horseGrey"]);
+  const out: Primitive[] = [box("shopWood", 0.98, 0.3, 0.04, -0.42, 0, 0.22), box(paint, 0.56, 0.4, 0.2, -0.56, 0, 0.27), box(paint, 0.62, 0.42, 0.05, -0.56, 0, 0.47), box("brass", 0.63, 0.43, 0.014, -0.56, 0, 0.46)];
+  // the cab: posts, windows all round, a pale roof that stands out from above
+  out.push(box("glass", 0.54, 0.37, 0.24, -0.56, 0, 0.52));
+  for (const x of [-0.83, -0.56, -0.29]) for (const y of [-0.195, 0.195]) out.push(box(paint, 0.05, 0.03, 0.25, x, y, 0.52));
+  out.push(box("coachRoof", 0.68, 0.48, 0.035, -0.56, 0, 0.77), box("coachRoof", 0.54, 0.36, 0.03, -0.56, 0, 0.805), box("brass", 0.69, 0.49, 0.012, -0.56, 0, 0.765));
+  for (const y of [-0.215, 0.215]) out.push(box("brass", 0.03, 0.012, 0.012, -0.5, y, 0.42), cyl("lamp", 0.028, 0.07, -0.25, y * 1.08, 0.55, 6), cyl("brass", 0.034, 0.02, -0.25, y * 1.08, 0.62, 6, 0.01));
+  // the coachman on his seat, the reins in his hands
+  out.push(box("leather", 0.16, 0.34, 0.05, -0.14, 0, 0.44), box(paint, 0.2, 0.34, 0.18, -0.13, 0, 0.26));
+  out.push({ shape: "lathe", sides: 9, role: "coachCloak", pos: [-0.14, 0, 0.48], profile: [[0.1, 0], [0.095, 0.12], [0.075, 0.22], [0.03, 0.27], [0, 0.28]] });
+  out.push({ shape: "blob", detail: 1, role: "coachSkin", pos: [-0.13, 0, 0.8], scale: [0.05, 0.048, 0.058], jitter: 0, seed: 1 }, cyl("dark", 0.075, 0.014, -0.13, 0, 0.835, 9), cyl("dark", 0.048, 0.09, -0.13, 0, 0.845, 9, 0.052));
+  for (const y of [-0.07, 0.07]) out.push(rod([-0.12, y, 0.66], [0.02, y * 0.6, 0.6], 0.028, 0.02, "coachCloak", 6), rod([0.02, y * 0.6, 0.6], [0.86, y * 0.5, 0.56], 0.005, 0.005, "leather", 4));
+  // the wheels: rim, spokes, hub; the back pair is the larger
+  for (const [x, r] of [[-0.74, 0.2], [-0.12, 0.15]]) for (const y of [-0.235, 0.235]) {
+    const rim = (i: number): Vec3 => [x + Math.cos(i * Math.PI / 6) * r, y, r + 0.012 + Math.sin(i * Math.PI / 6) * r];
+    for (let i = 0; i < 12; i++) out.push(rod(rim(i), rim(i + 1), 0.018, 0.018, "wheel", 5), ...(i % 2 ? [] : [rod([x, y, r + 0.012], rim(i), 0.009, 0.009, "wheel", 4)]));
+    out.push(rod([x, y - 0.025, r + 0.012], [x, y + 0.025, r + 0.012], 0.035, 0.035, "brass", 7));
+  }
+  return out.concat(horse(0.52, coat));
 };
 
 /** Café tables on the pavement, with their chairs and a parasol. */
@@ -163,6 +193,17 @@ const tree: Piece = (rng) => {
   return out;
 };
 
+/** The same tree trimmed as along the avenues: a crown with straight sides, made of many small tufts. */
+const trimmedTree: Piece = (rng, hr, fill) => {
+  const out: Primitive[] = tree(rng, hr, fill).filter((p) => p.shape !== "blob");
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = 0; k < 3; k++) {
+    if (!i && !j && k < 2) continue;
+    const corner = i && j ? 0.92 : 1;
+    out.push({ shape: "blob", detail: 1, role: rng() < 0.55 ? "foliage" : "foliageB", pos: [i * 0.2 * corner + (rng() - 0.5) * 0.04, j * 0.2 * corner + (rng() - 0.5) * 0.04, 0.84 + k * 0.17 + rng() * 0.03], scale: [0.15, 0.15, 0.13], jitter: 0.3, seed: Math.floor(rng() * 999) });
+  }
+  return out;
+};
+
 /** A cast iron street lamp. */
 const lamp: Piece = () => [
   cyl("kiosk", 0.07, 0.12, 0, 0, 0, 8, 0.045), cyl("kiosk", 0.032, 1.15, 0, 0, 0.12, 6, 0.022), box("kiosk", 0.24, 0.025, 0.025, 0, 0, 1.1),
@@ -178,7 +219,7 @@ const bench: Piece = () => [
 export const PARIS_PIECES: Record<string, Piece> = {
   immeuble_a: block(0), immeuble_b: block(1), immeuble_c: block(2), immeuble_d: block(3), immeuble_e: block(4), immeuble_coin: corner,
   fontaine_paris: fountain, kiosque: kiosk, colonne_affiches: column, caleche: carriage, cafe_terrasse: cafe,
-  arbre_rue: tree, reverbere: lamp, banc_rue: bench,
+  arbre_rue: tree, arbre_taille: trimmedTree, reverbere: lamp, banc_rue: bench,
 };
 
 const PALETTE: Record<string, string> = {
@@ -187,7 +228,7 @@ const PALETTE: Record<string, string> = {
   zinc: "#525a60", zincPale: "#656b6e", slate: "#3d444d", skylight: "#9aa4a6", brickOld: "#83503f", clay: "#a8583a", glass: "#2c3a42", iron: "#2b2e2f", shopWood: "#45362a",
   shutGreen: "#56665a", shutGrey: "#8a8c87", shutBrown: "#6a5040", shutBlue: "#566675", shutPale: "#a8a495",
   clothRed: "#7e4438", clothGreen: "#4c5e47", clothOchre: "#9a7b45", clothBlue: "#465766", clothCream: "#b2a586",
-  bronze: "#4f6558", water: "#6b979c", basinStone: "#c4bca9", basinRim: "#d8d1bf", paveStone: "#8d887c", slateWarm: "#4a4340", tar: "#3a3936", shopGlass: "#2c3a42", kiosk: "#2f4035", poster: "#a89c80", horse: "#4a3426", foliage: "#6a7440", foliageB: "#56632f",
+  bronze: "#4f6558", water: "#6b979c", basinStone: "#c4bca9", basinRim: "#d8d1bf", paveStone: "#8d887c", slateWarm: "#4a4340", tar: "#3a3936", shopGlass: "#2c3a42", kiosk: "#2f4035", poster: "#a89c80", horse: "#7d5233", horseBay: "#5e3a24", horseGrey: "#a39c90", mane: "#2e231c", leather: "#4a3022", coachRed: "#a8402f", coachGreen: "#4d7a61", coachBlue: "#4c6c93", coachRoof: "#8b7b62", coachCloak: "#55483a", coachSkin: "#c08a64", wheel: "#a5813f", foliage: "#6a7440", foliageB: "#56632f",
 };
 
 const base = pieceArchetype("paris", "Town of pale stone", PARIS_PIECES, false);
@@ -197,6 +238,6 @@ export const paris: BuildingArchetype = {
   materials: {
     ...WORKS_MATERIALS,
     stoneA: "plaster", stoneB: "plaster", stoneC: "plaster", stoneD: "plaster", stoneE: "plaster", stoneBrick: "brickwork", yardStone: "concrete", sill: "plain", cut: "concrete", cutB: "concrete",
-    zinc: "zinc", zincPale: "zinc", slate: "slate", slateWarm: "slate", tar: "asphalt", shopGlass: "shopglass", water: "plain", basinStone: "concrete", basinRim: "plain", paveStone: "concrete", brickOld: "brickwork", clay: "plain", glass: "glass", shopWood: "wood", foliage: "leaf", foliageB: "leaf",
+    zinc: "zinc", zincPale: "zinc", slate: "slate", slateWarm: "slate", tar: "asphalt", shopGlass: "shopglass", water: "plain", basinStone: "concrete", basinRim: "plain", paveStone: "concrete", brickOld: "brickwork", clay: "plain", glass: "glass", shopWood: "wood", foliage: "leaf", foliageB: "leaf", mane: "plain", horse: "plain", horseBay: "plain", horseGrey: "plain", coachRed: "wood", coachGreen: "wood", coachBlue: "wood", coachRoof: "hide", coachCloak: "hide", coachSkin: "plain", wheel: "plain", leather: "hide",
   },
 };

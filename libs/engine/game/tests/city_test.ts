@@ -1,9 +1,11 @@
 /** The living city: ranks, kinds, order. The fixture rules have no Paris: the state is written by hand. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { cityBoost, knowledgeRate } from "../city.ts";
+import { askState, cityBoost, knowledgeRate, stepCity } from "../city.ts";
 import { lacks, peopleByKind } from "../cityNeeds.ts";
 import { parse, serialize } from "../save.ts";
+import { quarterAt } from "../quarters.ts";
 import { act, game, give, pass, rules } from "./helpers.ts";
+import type { Ctx } from "../ctx.ts";
 import type { GameState, Placed } from "../types.ts";
 
 const home = (id: number, build: string, x: number): Placed => ({ id, build, x, y: 0, r: 0, cells: [{ x, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null });
@@ -41,6 +43,17 @@ Deno.test("city: the kinds come from the home, and a lack only puts the bonus to
   assertEquals(cityBoost(s, rules, s.placed[0]), 0);
 });
 
+Deno.test("city: inhabitants move up into a better home, one a second; bread counts once baked", () => {
+  const s = hamlet();
+  s.placed.push(home(3, "timberhouse", 5));
+  // the fixture has no timbered house: one made like its hut
+  const more = { ...rules, builds: [...rules.builds, { ...rules.builds.find((b) => b.id === "hut")!, id: "timberhouse", houses: 5 }] };
+  stepCity({ s, rules: more, events: [] } as unknown as Ctx, 1.1);
+  assertEquals(peopleByKind(s).craftsman, 1);
+  s.stats.produced.bread = 20;
+  assertEquals(askState(s, rules, { made: "bread", n: 20, text: "" }), { have: 20, need: 20 });
+});
+
 Deno.test("city: an order is answered from the bag, or refused", () => {
   const s = give(game(), { plank: 20 });
   s.city = { rank: 3, know: 0, done: 0, next: 0, order: 0 };
@@ -55,4 +68,16 @@ Deno.test("city: the save keeps it, an old save has none", () => {
   s.city = { rank: 2, know: 1, done: 3, next: 50, order: 1 };
   assertEquals(parse(serialize(s)).state!.city, s.city);
   assertEquals(parse(serialize(hamlet())).state!.city, undefined);
+});
+
+Deno.test("city: the quarter comes from what is around, and smoke wins", () => {
+  const s = hamlet(), at = [{ x: 4, y: 0 }];
+  assertEquals(quarterAt(s, at), null);
+  s.placed.push(home(3, "jardin", 6));
+  assertEquals(quarterAt(s, at), "gardens");
+  assertEquals(quarterAt(s, at, undefined, true), "water");
+  s.placed.push(home(4, "kiosk", 7));
+  assertEquals(quarterAt(s, at), "market");
+  s.placed.push(home(5, "forge", 8));
+  assertEquals(quarterAt(s, at), "smoke");
 });

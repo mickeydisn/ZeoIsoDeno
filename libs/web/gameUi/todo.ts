@@ -4,6 +4,7 @@
  * step-by-step quest, else the monument of the next age) down to the first thing that can be done now.
  * A thing that stands still gives a second line: why, and how to repair.
  */
+import { bedsOf } from "@iso-engine/game/walking.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
 import { currentObjective } from "@iso-engine/game/objectives.ts";
 import { waitingStage } from "@iso-engine/game/building.ts";
@@ -127,7 +128,7 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
     }
     case "unlocked": return research(s, rules, c.unlock, depth);
     case "population": {
-      const beds = s.placed.reduce((n, p) => n + (p.built ? buildOf(rules, p.build)?.houses ?? 0 : 0), 0);
+      const beds = s.placed.reduce((n, p) => n + bedsOf(s, rules, p), 0);
       const home = availableBuilds(s, rules).filter((b) => b.houses).at(-1);
       if (beds <= s.citizens.length && home) return build(s, rules, home.id, depth);
       return { line: "Attends un habitant", have: s.citizens.length, need: c.n, marks: [] };

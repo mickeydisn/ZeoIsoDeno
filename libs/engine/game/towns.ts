@@ -3,6 +3,8 @@
  * item (and one back) between two towns (0: the camp). A town grows when the links have brought
  * what its next level wants. All at each tick, in O(links + towns).
  */
+import { SETTLERS, STAY } from "./townLife.ts";
+import { CART, stepTownLife } from "./townLife.ts";
 import { findWaterway, quayReach } from "./waterway.ts";
 import type { Ctx } from "./ctx.ts";
 import { areaSize, homeOf, revealed } from "./fog.ts";
@@ -33,9 +35,13 @@ export function foundTown(c: Ctx, a: Extract<Action, { type: "foundTown" }>): Wh
   if (near) return { code: "town_near", vars: { n: gap } };
   const miss = lacking(c, first.wants);
   if (miss) return { code: "not_enough", vars: { item: nameOf(rules, miss.id), need: miss.need, have: miss.have } };
+  if (s.citizens.length < SETTLERS + STAY) return { code: "few_settlers", vars: { n: SETTLERS + STAY } };
   spend(c, first.wants);
+  // the settlers leave the camp: those without work first
+  const leaving = new Set([...s.citizens].sort((a, b) => Number(a.job !== null) - Number(b.job !== null)).slice(0, SETTLERS).map((z) => z.id));
+  s.citizens = s.citizens.filter((z) => !leaving.has(z.id));
   const id = Math.max(0, ...(s.towns ?? []).map((t) => t.id)) + 1;
-  const town: Town = { id, name: a.name.trim().slice(0, 24), biome: biome.id, x: Math.round(a.x), y: Math.round(a.y), level: 1, stock: [], grows: [], acc: 0 };
+  const town: Town = { id, name: a.name.trim().slice(0, 24), biome: biome.id, x: Math.round(a.x), y: Math.round(a.y), level: 1, stock: [], grows: [], acc: 0, larder: CART.map((x) => ({ ...x })) };
   s.towns = [...(s.towns ?? []), town];
   c.events.push({ type: "townFounded", id });
   return null;
@@ -145,6 +151,7 @@ export function stepTowns(c: Ctx, dt: number): void {
   for (const t of s.towns ?? []) {
     const level = levelOf(rules, t.level), biome = rules.biomes?.find((b) => b.id === t.biome);
     if (!level || !biome) continue;
+    if (Math.floor(s.time) !== Math.floor(s.time - dt)) stepTownLife(c, t, level.cap);
     t.acc += (level.mult * dt) / 60;
     const whole = Math.floor(t.acc + 1e-9);
     if (whole < 1) continue;

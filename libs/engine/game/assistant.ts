@@ -4,6 +4,7 @@
  *
  *   suggest(state, rules, view?) -> [{ why, prefab | build, x, y }]   (`why` is a text code)
  */
+import { bedsOf } from "./walking.ts";
 import { prefabSites, prefabsOpen } from "./blueprint.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { isLit } from "./light.ts";
@@ -48,7 +49,7 @@ export function suggest(s: GameState, rules: Rules, view?: WorldView): Suggestio
 
   // no free bed: a row of houses, or one home
   const fire = s.placed.find((p) => p.built && defOf(p)?.role === "fire");
-  const beds = s.placed.reduce((n, p) => n + (p.built ? defOf(p)?.houses ?? 0 : 0), 0);
+  const beds = s.placed.reduce((n, p) => n + bedsOf(s, rules, p), 0);
   if (fire && s.citizens.length >= beds) {
     const row = prefabsOpen(s.age, s.unlocks, rules).find((p) => p.builds.length > 1 && p.builds.every((b) => open.some((o) => o.id === b.build && o.houses)));
     const at = row && spot(centerOf(fire), (x, y) => prefabSites(row, x, y).every((site) => free(site.cells)));

@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /** The window "Carte" (M): the map, trade with villages, second towns and their links. */
+import { SPECIALITY } from "@iso-engine/game/townLife.ts";
 import { linkBlocked } from "./linkState.ts";
 import { h } from "../../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
@@ -50,6 +51,13 @@ function towns(host: WindowHost, again: () => void): (HTMLElement | null)[] {
   const kinds = (rules.links ?? []).filter((l) => !l.needs || state.unlocks.includes(l.needs));
   const kind = select("Moyen", "mp-kind", kinds.map((l) => [l.id, `${l.name} (${list(rules, l.cost)} pour 10 cases, ${l.load} par voyage)`]));
   const item = select("Aller", "mp-item", items), back = select("Retour", "mp-back", [["", "rien au retour"], ...items]);
+  // the first offer is what the place of departure is good at
+  const offer = () => {
+    const spec = SPECIALITY[state.towns?.find((t) => String(t.id) === from.value)?.biome ?? ""];
+    if (spec && items.some(([id]) => id === spec.item)) item.value = spec.item;
+  };
+  from.addEventListener("change", offer);
+  offer();
   const townName = (id: number) => all.find(([v]) => v === String(id))?.[1] ?? "?";
   return [
     h("h3", {}, "Mes villes"),

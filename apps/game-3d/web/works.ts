@@ -582,7 +582,7 @@ const WORK = "Pickup";
 /** Les rondins fantômes du tracé : bleus, un peu transparents, vus à travers les arbres. */
 const GHOST_LOGS = new THREE.MeshBasicMaterial({ color: 0x5aa9ff, transparent: true, opacity: 0.8, depthTest: false });
 
-function geometryOf(m: BuildingMesh): THREE.BufferGeometry {
+export function geometryOf(m: BuildingMesh): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(m.positions, 3));
   g.setAttribute("normal", new THREE.BufferAttribute(m.normals, 3));
