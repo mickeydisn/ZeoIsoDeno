@@ -35,6 +35,8 @@ import { NetworkScene } from "./network/network.ts";
 import { deckLift } from "./network/paths.ts";
 import { withRoute } from "./paths.ts";
 import { People } from "./people.ts";
+import { smokeThings } from "./folk.ts";
+import { clockOf } from "../../../../../libs/engine/game/clock.ts";
 import { buildingThings, leftThings } from "./stateThings.ts";
 import { dirOf, Walk } from "./walk.ts";
 
@@ -324,7 +326,8 @@ export class SceneIso implements GameScene {
     });
     const w = rules.weather && s.age >= (rules.settings.weatherFrom ?? Infinity) ? weatherAt(s.seed, s.time, rules, s.clockStart) : { kind: "clear", power: 0 };
     const of = (kind: string) => w.kind === kind ? w.power : 0;
-    this.shown = { ...this.shown, lights, rain: this.storm ? 1 : of("rain"), snow: of("snow"), fog: of("fog") };
+    this.shown = { ...this.shown, lights, rain: this.storm ? 1 : of("rain"), snow: of("snow"), fog: of("fog"), season: clockOf(s.time, rules.settings, s.clockStart).season };
+    this.list.set("smoke", smokeThings(s, rules));
   }
 
   private events(events: GameEvent[], s: GameState, rules: Rules): void {
