@@ -14,7 +14,6 @@ export const WORKS_MOVING: Record<string, Moving> = {
   taillerie_engrenages: { parts: [flat(1, -0.55, 0.45, 0.6), flat(2, 0.5, 0.2, -0.9)] },
   atelier_machines: { parts: [spin(1, 0.55, 0.3, 0.62, 2)] },
   ...FORGED_MACHINE_MOVING,
-  scierie_vapeur: { parts: [spin(1, 0, 0, 0.55, 6)] },
   grande_forge: { parts: [spin(1, 0, 0.24, 1.62, 1.2)] },
   locomotive: { parts: [spin(1, -0.26, 0, 0.11, 5), spin(2, 0.02, 0, 0.11, 5), spin(3, 0.3, 0, 0.08, 7)] },
   wagon: { parts: [spin(1, -0.25, 0, 0.1, 5), spin(2, 0.25, 0, 0.1, 5)] },

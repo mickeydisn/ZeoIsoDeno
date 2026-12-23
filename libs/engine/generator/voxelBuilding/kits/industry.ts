@@ -2,7 +2,7 @@
  * The "industry" kit (age 6, the machine age): red brick, cast iron, riveted
  * boilers, tall chimneys. One big object per workshop; `fill` grows the output heap.
  */
-import { steamFoundry } from "./forgedSteam.ts";
+import { steamFoundry, steamSaw } from "./forgedSteam.ts";
 import { part, box, chimney, crate, cyl, disc, flywheel, gear, hall, heaped, lumps, type Piece, pieceArchetype, pipe, rod, smoke, windows, yard } from "./worksParts.ts";
 import { steamEngine } from "./forgedPlants.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
@@ -80,24 +80,6 @@ const toolroom: Piece = (rng, _hr, fill) => [
   }),
 ];
 
-
-const steamsaw: Piece = (rng, _hr, fill) => {
-  const out: Primitive[] = [...yard(3, "earth"), ...hall(-0.85, -0.95, 1.1, 0.7, 0.55, { windows: 2 }), ...chimney(0.1, -1.1, 1.5, rng, 0.12)];
-  // the giant circular blade, teeth around
-  out.push(box("wood", 2.3, 0.6, 0.3, 0, 0.0, 0), box("dark", 1.3, 0.12, 0.02, 0, 0.0, 0.3));
-  const blade: Primitive[] = [disc("steel", 0, 0, 0.55, 0.55, 0.05, 20), disc("rivet", 0, 0.03, 0.55, 0.3, 0.02), disc("red", 0, 0.05, 0.55, 0.1, 0.04)];
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 18) * Math.PI * 2;
-    blade.push({ shape: "frustum", r0: 0.07, r1: 0.005, h: 0.14, sides: 3, role: "steelB", pos: [Math.cos(a) * 0.53, 0, 0.55 + Math.sin(a) * 0.53], rot: [0, Math.PI / 2 - a, 0] });
-  }
-  out.push(...part(1, blade));
-  out.push(rod([-1.3, 0, 0.47], [-0.45, 0, 0.47], 0.17, 0.17, "log", 9), rod([-1.31, 0, 0.47], [-1.3, 0, 0.47], 0.14, 0.14, "logCut", 9));
-  out.push(...[0, 1, 2].map((i) => rod([-1.35, 0.6 + i * 0.3, 0.14], [-0.35, 0.6 + i * 0.3, 0.14], 0.14, 0.14, "log", 8)));
-  out.push(...[0, 1, 2].map((i) => rod([-0.36, 0.6 + i * 0.3, 0.14], [-0.34, 0.6 + i * 0.3, 0.14], 0.11, 0.11, "logCut", 8)));
-  out.push(...lumps(["logCut", "plankPale"], 0.9, -0.6, 0.35, 0.25, 9, 0.07, rng));
-  out.push(...heaped(20, fill, (i) => [box(i % 2 ? "plankPale" : "plank", 0.9, 0.14, 0.055, 0.75, 0.6 + (i % 5) * 0.17, Math.floor(i / 5) * 0.065)]));
-  return out;
-};
 
 /** A length of rail lying along x (two heads, one web). */
 const railBar = (x: number, y: number, z: number, len: number, role: string): Primitive[] =>
@@ -179,7 +161,7 @@ const drawingoffice: Piece = (_rng, _hr, fill) => [
 
 export const INDUSTRY_PIECES: Record<string, Piece> = {
   taillerie_engrenages: gearworks, tuyauterie: pipeworks, chaudronnerie: boilershop, atelier_machines: toolroom, bureau_dessin: drawingoffice,
-  machine_vapeur: (rng, _hr, fill) => steamEngine(rng, fill), fonderie_vapeur: (rng, _hr, fill) => steamFoundry(rng, fill), scierie_vapeur: steamsaw, laminoir: railmill, maison_brique: brickhouse, grande_forge: greatforge,
+  machine_vapeur: (rng, _hr, fill) => steamEngine(rng, fill), fonderie_vapeur: (rng, _hr, fill) => steamFoundry(rng, fill), scierie_vapeur: (rng, _hr, fill) => steamSaw(rng, fill), laminoir: railmill, maison_brique: brickhouse, grande_forge: greatforge,
 };
 
 export const industry = pieceArchetype("industry", "Industry: the buildings of the machine age (age 6)", INDUSTRY_PIECES);
