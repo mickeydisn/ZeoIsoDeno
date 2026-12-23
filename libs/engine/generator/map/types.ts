@@ -200,6 +200,26 @@ export interface BiomesConf {
   /** 8 rows (temperature / 32) x 8 columns (humidity / 32) of biome ids. */
   matrix: string[][];
   biomes: BiomeDef[];
+  /** Patches, mixed borders, height and river banks (climate.ts). Absent: the two climate noises alone. */
+  climate?: ClimateConf;
+}
+
+export interface ClimateConf {
+  /** Size of the patches (tiles), 0: climate off; and how far they move the climate (bytes). */
+  patch: number;
+  strength: number;
+  /** How far the borders are bent (tiles). */
+  bend: number;
+  /** How much two biomes are mixed at their edge (bytes). */
+  mix: number;
+  /** Temperature lost every 10 levels over the water; humidity gained on a river bank. */
+  cool: number;
+  wet: number;
+  /** Added everywhere to temperature and humidity. */
+  warm: number;
+  damp: number;
+  /** Size of the clearings (tiles), 0: none. */
+  clearing: number;
 }
 
 // ---------- items ----------
