@@ -36,6 +36,7 @@ export const FORGED_HAND_MOVING: Record<string, Moving> = {
 export const FORGED_MACHINE_MOVING: Record<string, Moving> = {
   machine_vapeur: { parts: [{ part: TURN, pivot: FLY, axis: [0, 1, 0], speed: 2 }, { part: ROCK, pivot: CROSS, axis: [0, 1, 0], speed: 2, swing: 0.11 }, glow] },
   centrale: { parts: [{ part: TURN, pivot: TURBINE, axis: [0, 1, 0], speed: 3 }, glow] },
+  fonderie_vapeur: { parts: [{ part: ROCK, pivot: LADLE, axis: [0, 1, 0], speed: 1.3, swing: 0.2 }, glow] },
   // the pump nods: its beam swings to and fro, the crank goes round
   puits_petrole: { parts: [{ part: ROCK, pivot: BEAM, axis: [0, 1, 0], speed: 1.6, swing: 0.16 }, { part: TURN, pivot: CRANK, axis: [0, 1, 0], speed: 1.6 }, glow] },
   raffinerie: { parts: [{ part: TURN, pivot: PUMP, axis: [0, 1, 0], speed: 2.4 }, glow] },

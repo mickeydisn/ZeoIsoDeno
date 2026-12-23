@@ -2,6 +2,7 @@
  * The "industry" kit (age 6, the machine age): red brick, cast iron, riveted
  * boilers, tall chimneys. One big object per workshop; `fill` grows the output heap.
  */
+import { steamFoundry } from "./forgedSteam.ts";
 import { part, box, chimney, crate, cyl, disc, flywheel, gear, hall, heaped, lumps, type Piece, pieceArchetype, pipe, rod, smoke, windows, yard } from "./worksParts.ts";
 import { steamEngine } from "./forgedPlants.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
@@ -79,28 +80,6 @@ const toolroom: Piece = (rng, _hr, fill) => [
   }),
 ];
 
-
-const steamfoundry: Piece = (rng, _hr, fill) => [
-  ...yard(3, "earth"),
-  ...hall(-0.75, -0.9, 1.25, 0.85, 0.75, { windows: 2 }),
-  ...chimney(-1.2, -0.15, 1.6, rng, 0.11),
-  // the cupola: a tall riveted furnace with a glowing top and mouth
-  cyl("ironB", 0.5, 1.15, 0.55, -0.55, 0, 14, 0.42),
-  cyl("rivet", 0.51, 0.05, 0.55, -0.55, 0.25, 14), cyl("rivet", 0.48, 0.05, 0.55, -0.55, 0.65, 14), cyl("rivet", 0.45, 0.05, 0.55, -0.55, 1.05, 14),
-  cyl("brick", 0.34, 0.25, 0.55, -0.55, 1.15, 12), cyl("fire", 0.22, 0.3, 0.55, -0.55, 1.4, 8, 0.02), ...smoke(0.6, -0.55, 1.85, 3, rng, 0.12),
-  box("brickB", 0.34, 0.14, 0.4, 0.55, -0.06, 0), box("fire", 0.2, 0.03, 0.22, 0.55, 0.015, 0.08),
-  // the stream of iron and the moulds
-  box("molten", 0.1, 0.55, 0.05, 0.55, 0.28, 0.07),
-  ...[0, 1, 2].flatMap((i) => [box("stoneDark", 0.34, 0.4, 0.1, 0.17 + i * 0.4, 0.75, 0), box("molten", 0.2, 0.26, 0.012, 0.17 + i * 0.4, 0.75, 0.1)]),
-  // the ladle on its arm
-  cyl("iron", 0.06, 1.0, 1.25, 0.2, 0, 8), rod([1.25, 0.2, 0.95], [0.75, 0.35, 0.95], 0.035, 0.035, "iron", 6), rod([0.75, 0.35, 0.95], [0.75, 0.35, 0.6], 0.012, 0.012, "dark", 4),
-  cyl("ironB", 0.13, 0.24, 0.75, 0.35, 0.36, 10, 0.17), cyl("molten", 0.14, 0.015, 0.75, 0.35, 0.6, 10),
-  // steel ingots, stacked
-  ...heaped(12, fill, (i) => {
-    const z = Math.floor(i / 4) * 0.1;
-    return [box(i % 2 ? "steel" : "steelB", 0.2, 0.42, 0.09, -1.2 + (i % 4) * 0.23, 0.95, z), box("rivet", 0.14, 0.34, 0.012, -1.2 + (i % 4) * 0.23, 0.95, z + 0.09)];
-  }),
-];
 
 const steamsaw: Piece = (rng, _hr, fill) => {
   const out: Primitive[] = [...yard(3, "earth"), ...hall(-0.85, -0.95, 1.1, 0.7, 0.55, { windows: 2 }), ...chimney(0.1, -1.1, 1.5, rng, 0.12)];
@@ -200,7 +179,7 @@ const drawingoffice: Piece = (_rng, _hr, fill) => [
 
 export const INDUSTRY_PIECES: Record<string, Piece> = {
   taillerie_engrenages: gearworks, tuyauterie: pipeworks, chaudronnerie: boilershop, atelier_machines: toolroom, bureau_dessin: drawingoffice,
-  machine_vapeur: (rng, _hr, fill) => steamEngine(rng, fill), fonderie_vapeur: steamfoundry, scierie_vapeur: steamsaw, laminoir: railmill, maison_brique: brickhouse, grande_forge: greatforge,
+  machine_vapeur: (rng, _hr, fill) => steamEngine(rng, fill), fonderie_vapeur: (rng, _hr, fill) => steamFoundry(rng, fill), scierie_vapeur: steamsaw, laminoir: railmill, maison_brique: brickhouse, grande_forge: greatforge,
 };
 
 export const industry = pieceArchetype("industry", "Industry: the buildings of the machine age (age 6)", INDUSTRY_PIECES);
