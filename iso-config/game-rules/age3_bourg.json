@@ -392,7 +392,7 @@
       "age": 3,
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 2 }],
-      "places": 1,
+      "places": 2,
       "workshop": {
         "in": [{ "id": "smoked_fish", "n": 3 }],
         "out": [{ "id": "rope", "n": 2 }],
