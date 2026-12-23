@@ -9,7 +9,7 @@ import { assert, assertEquals } from "@std/assert";
 import { count } from "@iso-engine/game/inventory.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
-import { BOATS } from "@iso-engine/game/sailing.ts";
+import { CRAFTS } from "@iso-engine/game/sailing.ts";
 import { TRAIN_AGE, TRAIN_COSTS } from "@iso-engine/game/trainActions.ts";
 import type { Action, Rules, Stack } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
@@ -88,7 +88,7 @@ Deno.test("real costs: what a build, a path, a boat or a train asks can be had w
   };
   for (const b of rules.builds) check(b.id, b.age, [...b.cost, ...(b.stages ?? []).flatMap((s) => s.cost), ...(b.workshop?.in ?? [])]);
   for (const [kind, d] of Object.entries(rules.settings.pathKinds)) check(kind, d.age ?? 1, [...(d.item ? [{ id: d.item, n: 1 }] : []), ...(d.also ?? [])]);
-  for (const b of BOATS) check(b.id, b.age, b.cost);
+  for (const b of CRAFTS) check(b.id, b.age, b.cost);
   for (const [what, cost] of Object.entries(TRAIN_COSTS)) check(what, TRAIN_AGE, cost);
   assertEquals(lack, []);
   assertEquals(rules.unlocks.filter((u) => !ages.at(-1)!.unlocks.has(u.id)).map((u) => u.id), []);
