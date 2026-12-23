@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_ramp_loads.png",
   "imgType": "default",
-  "imgWidth": 208,
-  "imgHeight": 336,
+  "imgWidth": 272,
+  "imgHeight": 376,
   "anchor": [
-    104,
-    304
+    136,
+    327
   ],
   "footprint": [
     1,

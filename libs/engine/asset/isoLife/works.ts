@@ -96,8 +96,8 @@ export const WORKS: Record<string, () => Poly[]> = {
   belt_end: () => [...both((s) => box([30, s * 25, 6], [14, 6, 12], IRON)), ...bar([30, -26, 9], [30, 26, 9], 8, 8, DARK, 8), ...both((s) => ball([30, s * 29, 9], 3.4, ORANGE, 0))],
   // DIR is the side the rail comes from: its two buffers at the height of the cars'
   rail_buffer: () => [
-    ...both((s) => [...box([-3, s * 26, 20], [9, 8, 40], DARK), ...bar([-3, s * 26, 26], [-22, s * 26, 1], 3.4, 3.4, DARK, 4), ...ball([7, s * 26, 36], [5, 7, 7], IRON, 0)]),
-    ...box([0, 0, 36], [9, 74, 14], 0xd8402f), ...box([4.9, 0, 36], [1, 18, 14], 0xf6efd8),
+    ...both((s) => [...box([-3, s * 26, 30], [9, 8, 60], DARK), ...bar([-3, s * 26, 40], [-26, s * 26, 1], 3.4, 3.4, DARK, 4), ...ball([7, s * 26, 55], [5, 7, 7], IRON, 0)]),
+    ...box([0, 0, 55], [9, 74, 14], 0xd8402f), ...box([4.9, 0, 55], [1, 18, 14], 0xf6efd8),
   ],
   rail_signal_red: () => signal(0xff4a3d, 71),
   rail_signal_green: () => signal(0x54e06a, 61),
@@ -108,8 +108,9 @@ export const WORKS: Record<string, () => Poly[]> = {
     ...box([0, 53, 168], [72, 26, 8], 0xd8402f), ...box([0, 53, 175], [56, 14, 7], 0xb53226),
     ...box([0, 59, 96], [36, 3, 24], 0xf6efd8), ...box([-18, 42, 38], [24, 9, 4], WOOD), ...box([28, 46, 36], [15, 15, 19], 0xc88a45),
   ], (p) => [p[0], p[1] + 9, p[2]]),
-  pole_electric: () => aside([...high(pole(), 2.5), ...bar([0, 0, 200], [0, 40, 232], 2.2, 2.2, IRON, 4)]),
-  pole_wire_end: () => aside([...high(pole(), 2.5), ...bar([0, 0, 245], [-30, 0, 2], 1.2, 1.2, DARK, 4), ...box([-9, 0, 90], [7, 7, 34], STONE_DARK)]),
+  // the arm at the height of the electric engine's pantograph (262 px)
+  pole_electric: () => aside([...high(pole(), 2.9), ...bar([0, 0, 232], [0, 44, 264], 2.2, 2.2, IRON, 4)]),
+  pole_wire_end: () => aside([...high(pole(), 2.9), ...bar([0, 0, 284], [-30, 0, 2], 1.2, 1.2, DARK, 4), ...box([-9, 0, 90], [7, 7, 34], STONE_DARK)]),
 };
 
 /** The bridges drawn 1 to 3 levels higher (`_up1`...): laid on the water or in a hollow, they meet the banks. */

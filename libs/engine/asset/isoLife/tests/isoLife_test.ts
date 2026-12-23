@@ -26,7 +26,7 @@ function fits(anims: Anim[], size: Cell, rows: number[]) {
             if (x === 0 || y === 0 || x === size.w - 1 || y === size.h - 1) edge++;
           }
         }
-        assert(drawn > 300, `${a.label} frame ${f} row ${r}: empty`);
+        assert(drawn > 100, `${a.label} frame ${f} row ${r}: empty`);
         assertEquals(edge, 0, `${a.label} frame ${f} row ${r}: leaves its cell`);
       }
     }

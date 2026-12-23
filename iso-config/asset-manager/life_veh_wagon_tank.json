@@ -5,10 +5,10 @@
   "lazy": true,
   "src": "life/life_veh_wagon_tank.png",
   "imgType": "anim",
-  "imgWidth": 200,
-  "imgHeight": 240,
+  "imgWidth": 272,
+  "imgHeight": 256,
   "anchor": [
-    100,
+    136,
     228
   ],
   "footprint": [

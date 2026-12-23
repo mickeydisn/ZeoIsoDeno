@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_veh_robot_porteur.png",
   "imgType": "anim",
-  "imgWidth": 80,
-  "imgHeight": 104,
+  "imgWidth": 64,
+  "imgHeight": 80,
   "anchor": [
-    40,
-    114
+    32,
+    95
   ],
   "footprint": [
     1,

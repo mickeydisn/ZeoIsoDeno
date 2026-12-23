@@ -1,7 +1,8 @@
 import { assert, assertEquals } from "@std/assert";
 import { createRng } from "../../core/rng.ts";
 import { parse } from "../save.ts";
-import { holds } from "../trains.ts";
+import { holds, lengthOf } from "../trains.ts";
+import { reduce } from "../state.ts";
 import type { GameState, PathTile, Placed, Point } from "../types.ts";
 import { act, game, pass, rules, why } from "./worldFixture.ts";
 
@@ -170,4 +171,24 @@ Deno.test("trains: two towns linked, ten minutes of the game's own loop: deliver
   const end = pass(half, 300).state;
   assert(carried(half) >= 80, `after 5 min: ${carried(half)}`);
   assert(carried(end) > carried(half), `after 10 min: ${carried(end)}`);
+});
+
+Deno.test("trains: a game of longer cars keeps the trains of a save, spreads them on the line, nothing lost", () => {
+  const long = { ...rules, settings: { ...rules.settings, carTiles: 3 } };
+  const tick = (w: GameState, seconds: number) => {
+    for (let t = 0; t < seconds; t += 0.25) w = reduce(w, { type: "tick", dt: 0.25 }, long).state;
+    return w;
+  };
+  let s = world(ring(0, 0, 40, 14)), a: number, b: number;
+  [s, a] = station(s, 12, 0);
+  [s, b] = station(s, 12, 13);
+  s = run(s, { type: "rail", op: "train", station: a, wagons: 2 });
+  s = run(s, { type: "rail", op: "train", station: b, wagons: 2 });
+  assertEquals(s.rail!.trains.map((t) => [t.car, lengthOf(t)]), [[undefined, 8], [undefined, 8]]);
+  for (const t of s.rail!.trains) s = run(s, { type: "rail", op: "schedule", id: t.id, stops: [{ station: a, until: "time", seconds: 2 }, { station: b, until: "time", seconds: 2 }] });
+  const grown = tick(parse(JSON.stringify(s)).state!, 90);
+  assertEquals(grown.rail!.trains.map((t) => [t.car, t.wagons, lengthOf(t), t.at >= lengthOf(t)]), [[3, 2, 12, true], [3, 2, 12, true]]);
+  apart(grown);
+  // back under the rules of 2, the slot goes back
+  assertEquals(pass(grown, 0.25).state.rail!.trains.map((t) => t.car), [undefined, undefined]);
 });

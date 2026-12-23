@@ -390,6 +390,8 @@ export interface AgeDef {
 
 /** The numbers that are not about one item or one build. */
 export interface Settings extends WorldSettings, LifeSettings {
+  /** Tiles of one car of a train (2 by default): a game that draws its trains bigger passes more. */
+  carTiles?: number;
   bagSize: number;
   /** Tiles from the player to a plant, to a depot, to a build site. */
   harvestReach: number;

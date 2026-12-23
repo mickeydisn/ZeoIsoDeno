@@ -70,7 +70,7 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   effects: rows("life_fx", FX_CELL, () => Object.keys(EFFECTS).map((name) => ({ label: `fx_${name}`, animated: true, cells: effectCells(name) }))),
   icons: async () => {
     let bytes = 0;
-    for (const [group, prefix, size] of [["life_icons", "icon_", 64], ["life_goods", "good_", 20]] as const) {
+    for (const [group, prefix, size] of [["life_icons", "icon_", 64], ["life_goods", "good_", 14]] as const) {
       const list = Object.keys(ICONS).map((id) => ({ label: prefix + id, cells: [iconCell(id, size)] }));
       bytes += await writeRows(group, list, { w: size, h: size }, PNG_DIR, CONF_DIR, [size / 2, size / 2 + 32]);
     }

@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_load_wagon_log.png",
   "imgType": "anim",
-  "imgWidth": 200,
-  "imgHeight": 232,
+  "imgWidth": 272,
+  "imgHeight": 256,
   "anchor": [
-    100,
-    220
+    136,
+    231
   ],
   "footprint": [
     1,

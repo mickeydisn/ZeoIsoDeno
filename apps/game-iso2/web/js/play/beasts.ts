@@ -22,7 +22,7 @@ const ROAM = 0.7, RUN = 1.1;
 const PACE = 0.55, STAY = 7, MORE = 8;
 /** Seconds a hunted beast lies in the grass, and between two looks at who is near. */
 const DOWN = 3, LOOK = 0.5;
-const FPS = { walk: 7, eat: 3, stand: 1, lie: 1 };
+const FPS = { walk: 9, eat: 3, stand: 1, lie: 1 };
 /** How tall they stand, in tiles; a kind of the rules with no drawing of its own. */
 const TALL: Record<string, number> = { hen: 0.25, rabbit: 0.25 }, AS: Record<string, string> = { goat: "sheep" };
 

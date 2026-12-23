@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_veh_electric.png",
   "imgType": "anim",
-  "imgWidth": 200,
-  "imgHeight": 312,
+  "imgWidth": 272,
+  "imgHeight": 344,
   "anchor": [
-    100,
-    296
+    136,
+    322
   ],
   "footprint": [
     1,
