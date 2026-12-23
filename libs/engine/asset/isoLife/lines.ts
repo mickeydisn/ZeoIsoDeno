@@ -6,7 +6,7 @@
 export type Point2 = [number, number];
 export type Line = Point2[];
 
-const MIDDLE: Point2[] = [[1, 0.5], [0.5, 1], [0, 0.5], [0.5, 0]];
+export const MIDDLE: Point2[] = [[1, 0.5], [0.5, 1], [0, 0.5], [0.5, 0]];
 const CENTRE: Point2 = [0.5, 0.5];
 
 /** From side `a` to side `b`: straight, or bent at the centre. */

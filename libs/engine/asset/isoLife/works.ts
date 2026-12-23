@@ -11,8 +11,9 @@ const DECK = 7;
 const both = (f: (side: number) => Poly[]): Poly[] => [...f(1), ...f(-1)];
 
 /** A deck along x, its height going from `z0` to `z1`, with its guard on the `guards` sides (1 left, -1 right). */
-function deck(stone: boolean, z0 = DECK, z1 = DECK, guards: number[] = [1, -1], width = 62): Poly[] {
-  const edge = width / 2 + 2;
+function deck(stone: boolean, z0 = DECK, z1 = DECK, guards: number[] = [1, -1], width = 80): Poly[] {
+  // the guards of a one tile deck stay inside the tile
+  const edge = width === 80 ? 39 : width / 2 + 2;
   const x0 = -45.5, x1 = 45.5, step = (x1 - x0) / 8, len = x1 - x0;
   const slabs = Array.from({ length: 8 }, (_, i) =>
     box([x0 + step * (i + 0.5), 0, 0], [step - (stone ? 0.3 : 1.4), width, stone ? 7 : 5], stone ? (i & 1 ? STONE : 0xc6c8ce) : i & 1 ? WOOD : 0xc98d50)).flat();
@@ -34,11 +35,11 @@ const flush = (faces: Poly[]): Poly[] => move(faces, (p) => [p[0], p[1], p[2] - 
 
 const pillar = (stone: boolean): Poly[] =>
   stone
-    ? [...box([0, 0, -7], [24, 70, 20], STONE_DARK), ...both((s) => bar([0, s * 40, -17], [0, s * 40, 2], 13, 9, STONE, 4)), ...box([0, 0, 3], [28, 70, 3], STONE)]
-    : [...both((s) => [...bar([0, s * 26, -18], [0, s * 26, 4], 5, 5, WOOD_DARK, 6), ...bar([0, s * 26, -12], [0, -s * 26, 1], 2.6, 2.6, WOOD_DARK, 4)]), ...box([0, 0, 2], [10, 66, 5], WOOD_DARK)];
+    ? [...box([0, 0, -7], [24, 82, 20], STONE_DARK), ...both((s) => bar([0, s * 46, -17], [0, s * 46, 2], 13, 9, STONE, 4)), ...box([0, 0, 3], [28, 82, 3], STONE)]
+    : [...both((s) => [...bar([0, s * 33, -18], [0, s * 33, 4], 5, 5, WOOD_DARK, 6), ...bar([0, s * 33, -12], [0, -s * 33, 1], 2.6, 2.6, WOOD_DARK, 4)]), ...box([0, 0, 2], [10, 80, 5], WOOD_DARK)];
 
 /** The feet of a stone span: two steps of an arch at each end. */
-const arch = (): Poly[] => both((s) => [...box([s * 39, 0, -8], [14, 60, 16], STONE_DARK), ...box([s * 27, 0, -3], [10, 60, 7], STONE_DARK)]);
+const arch = (): Poly[] => both((s) => [...box([s * 39, 0, -8], [14, 76, 16], STONE_DARK), ...box([s * 27, 0, -3], [10, 76, 7], STONE_DARK)]);
 
 const hood = (x: number, mouth: number): Poly[] => [
   ...both((s) => box([x, s * 27, 13], [40, 9, 26], IRON)),
