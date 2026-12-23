@@ -12,7 +12,7 @@ import { fetchJson } from "../../../libs/web/http.ts";
 import { useBuildModels } from "../../../libs/web/gameUi/buildIcons.ts";
 import { hasWebGL, showProblem, watchCrashes } from "../../../libs/web/gameUi/start/errorScreen.ts";
 import { mountMenus } from "../../../libs/web/gameUi/menus.ts";
-import { actionOf, ARROWS, FIXED_KEYS, liveKeys, PLAYER_CODE } from "../../../libs/web/gameUi/settings.ts";
+import { actionOf, FIXED_KEYS, liveKeys } from "../../../libs/web/gameUi/settings.ts";
 import { checkRenderConf, DEFAULT_RENDER, defaultRenderConf } from "../../../libs/3d/renderConf.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import { setLand } from "../../../libs/web/gameUi/map/land.ts";
@@ -27,7 +27,8 @@ import { loadKit } from "../../../libs/3d/character/people/kit.ts";
 import { modelOf } from "./works.ts";
 import { flockMesh } from "./flocks.ts";
 import { landOf } from "./landOf.ts";
-import { landDrawer } from "./landDraw.ts";
+import { landDrawer } from "../../../libs/web/gameUi/play/landDraw.ts";
+import { listenWalk, typing } from "../../../libs/web/gameUi/play/walkKeys.ts";
 import { games } from "../../../libs/web/gameUi/games.ts";
 import { gameStore } from "../../../libs/web/gameUi/packedStore.ts";
 import { landConf } from "@iso-engine/generator/map/lands.ts";
@@ -55,7 +56,7 @@ const beasts = flockMesh(scene, () => jeu.beasts());
 scene.add(beasts);
 useBuildModels({ has: (def) => modelOf(def) !== null, photo: buildPhoto });
 const jeu = new GameView(scene, host, () => `${MAP}-${seed}`);
-jeu.prey = beasts.userData.prey;
+jeu.view3d.aiming.prey = beasts.userData.prey;
 const menus = mountMenus(stage3d(scene, () => render), jeu, host, enterGame);
 scene.onMode = (mode) => jeu.onMode(mode);
 world.onError = (msg) => console.error(msg);
@@ -75,34 +76,16 @@ button.addEventListener("click", () => (satellite(), button.blur()));
 host.append(button);
 setInterval(() => (button.hidden = scene.mode === "free"), 250);
 
-// ---------- the keys that walk ----------
-
-const typing = (e: KeyboardEvent) => !!(e.target as HTMLElement).closest?.("input[type=text], select, textarea");
-
-/** The code the player walks with, from the key pressed (the arrows always walk). */
-const walkKey = (e: KeyboardEvent): string | undefined => ARROWS.includes(e.code) ? e.code : PLAYER_CODE[actionOf(liveKeys(), e) ?? ""];
-
-window.addEventListener("keyup", (e) => {
-  const code = walkKey(e);
-  if (code) scene.player.key(code, false);
-});
-window.addEventListener("blur", () => scene.player.release());
 window.addEventListener("keydown", (e) => {
   if (scene.mode === "satellite" && e.code === FIXED_KEYS.close) {
     e.preventDefault();
     scene.backToPlayer();
-    return;
-  }
-  if (actionOf(liveKeys(), e) === "ciel" && !e.repeat && !typing(e) && scene.mode !== "free") {
+  } else if (actionOf(liveKeys(), e) === "ciel" && !e.repeat && !typing(e) && scene.mode !== "free") {
     e.preventDefault();
     satellite();
-    return;
   }
-  const code = scene.mode === "player" && !typing(e) ? walkKey(e) : undefined;
-  if (!code) return;
-  e.preventDefault();
-  scene.player.key(code, true);
 });
+listenWalk(scene.player, () => scene.mode === "player");
 
 // ---------- the world ----------
 
@@ -149,7 +132,7 @@ try {
   /** Where the view looks at the start: a new land is seen from there. */
   const home = scene.viewPoint.clone();
   jeu.lands = {
-    draw: landDrawer(base),
+    draw: landDrawer(base, () => new Worker(new URL("./landWorker.ts", import.meta.url), { type: "module" })),
     taken: lands.taken,
     list: lands.list,
     erase: lands.erase,

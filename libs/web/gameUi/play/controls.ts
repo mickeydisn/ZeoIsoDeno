@@ -1,0 +1,126 @@
+/** What a button or a key of the player does to the world. input.ts sends them from the page; a test calls them. */
+import { count } from "@iso-engine/game/inventory.ts";
+import type { Placed } from "@iso-engine/game/types.ts";
+import { hasExtras } from "../build/buildingExtras.ts";
+import { hasWindow } from "../machine.ts";
+import type { GameSession } from "../session.ts";
+import { actionOf, DETAIL_KEYS, FIXED_KEYS, type KeyPress, liveKeys } from "../settings.ts";
+import { boardBoat } from "./boarding.ts";
+import { COMMANDS } from "./commands.ts";
+import { hovered } from "./context.ts";
+import type { PlayController } from "./controller.ts";
+import { boardTrain, type Cab, driveKey } from "./trainDriver.ts";
+
+/** A key pressed, as the browser tells it. */
+export type PlayKey = KeyPress & { shiftKey?: boolean; altKey?: boolean; repeat?: boolean };
+
+export class Controls {
+  /** The detail view is on (Alt held). */
+  details = false;
+  /** What the next click on the ground places (a prefab, a saved plan). */
+  armed: ((x: number, y: number) => void) | null = null;
+
+  constructor(private play: PlayController) {}
+
+  /** The next click on the ground calls `place`; `label` says what it places. */
+  arm(label: string, place: (x: number, y: number) => void): void {
+    this.play.hand.set(null);
+    this.armed = place;
+    this.play.screen.hud.message(`${label} : clique sur le sol (clic droit pour annuler).`, "info");
+  }
+
+  /** A button goes down on the world (0: left, 2: right). */
+  press(button: number, shift = false, ctrl = false): void {
+    const s = this.play.session, { tile } = this.play.aim;
+    if (!s) return;
+    if (this.armed) {
+      const place = this.armed;
+      this.armed = null;
+      if (button === 0 && tile) place(tile.x, tile.y);
+      else this.play.screen.hud.message("");
+      return;
+    }
+    if (this.play.hand.tool) return this.play.hand.press(button, shift);
+    const { top } = this.play.scene.player, p = top ? hovered(this.play) : null, opens = !!p?.built && this.windowOf(p);
+    if (ctrl && p && opens) this.swap(p, button === 2);
+    else if (button === 2 && p) this.play.hand.takeBack(p);
+    else if (button === 0 && p && opens) this.play.screen.hud.openDepot(p.id);
+    else if (button === 0) {
+      // a held click builds the site under the mouse (on foot: the one at hand), else harvests
+      const site = p ?? (top || this.play.aim.plant ? null : this.play.gather.site());
+      if (site) this.play.gather.working = site.id;
+      else this.play.gather.holding = true;
+    }
+  }
+
+  /** The button is let go, or the page is left. */
+  release(): void {
+    this.play.gather.release();
+    this.details = false;
+    if (this.play.route.drawing && this.play.session && this.play.rules) this.play.route.end(this.play.rules, this.play.session, this.play.screen.hud);
+    this.play.hand.release();
+  }
+
+  /** A key goes down in the game. True: it is ours, the browser must not use it. */
+  keyDown(e: PlayKey): boolean {
+    if (e.code === FIXED_KEYS.close) {
+      if (this.play.route.drawing) this.play.route.cancel(); // the tool stays in hand
+      else if (this.play.hand.tool) this.play.hand.set(null);
+      else if (this.play.rules) this.play.screen.hud.closeTop();
+      return false;
+    }
+    if (DETAIL_KEYS.includes(e.code)) return this.details = true;
+    const action = actionOf(liveKeys(), e), shift = !!e.shiftKey;
+    if (action === "annuler" || action === "refaire") {
+      if (!e.repeat) this.play.hand.undo(action === "refaire" || shift);
+      return true;
+    }
+    if (!action || !this.play.rules) return false;
+    if (action === "recolter") this.play.gather.holding = true;
+    if (e.repeat || e.ctrlKey || e.metaKey) return false;
+    if (this.play.session && driveKey(action, this.cab(this.play.session))) return false;
+    COMMANDS[action]?.(this.play, { shift, alt: !!e.altKey });
+    return false;
+  }
+
+  /** A key goes up. True: it is ours. */
+  keyUp(e: PlayKey): boolean {
+    if (actionOf(liveKeys(), e) === "recolter") this.play.gather.holding = false;
+    if (!DETAIL_KEYS.includes(e.code)) return false;
+    this.details = false;
+    return true;
+  }
+
+  /** The boat key: gets in or off a train beside the player, else a boat. */
+  board(): void {
+    const s = this.play.session, tell = (text: string) => this.play.screen.hud.message(text, "info");
+    if (s && !boardTrain(this.cab(s))) boardBoat(this.play.scene, s, tell);
+  }
+
+  private cab(s: GameSession): Cab {
+    return {
+      state: s.state,
+      act: (a) => void s.dispatch(a),
+      heads: this.play.scene.draw.trainHeads(),
+      player: this.play.scene.player,
+      say: (text) => this.play.screen.hud.message(text, "info"),
+    };
+  }
+
+  /** A click on it opens its window. */
+  private windowOf(p: Placed): boolean {
+    return hasWindow(this.play.rules!.builds.find((b) => b.id === p.build)) || hasExtras(this.play.rules!, p.build);
+  }
+
+  /** Ctrl + click: all that the building takes goes in and what it made comes out; with the right button (`out`) a reserve is emptied. */
+  private swap(p: Placed, out: boolean): void {
+    const bag = this.play.session!.state.inventory, def = this.play.rules!.builds.find((b) => b.id === p.build);
+    const has = (item: string) => count(this.play.session!.state.inventory, item);
+    const empty = () => [...p.store].forEach((o) => this.play.act({ type: "take", id: p.id, item: o.id, n: o.n }));
+    if (def?.workshop) {
+      empty();
+      for (const i of def.workshop.in) if (has(i.id) && (p.input.find((x) => x.id === i.id)?.n ?? 0) < def.workshop.inCap) this.play.act({ type: "deposit", id: p.id, item: i.id, n: has(i.id) });
+    } else if (def?.role === "depot" && out) empty();
+    else if (def?.role === "depot") for (const id of new Set(bag.slots.map((x) => x.id))) this.play.act({ type: "deposit", id: p.id, item: id, n: has(id) });
+  }
+}

@@ -123,7 +123,7 @@ Deno.test("menus: the chosen key does the action, Ctrl shortcuts are read by the
 
 Deno.test("menus: no key is written by hand in the game view, the menus and the page", async () => {
   const ui = "../../../libs/web/gameUi/";
-  for (const f of ["../web/gameView.ts", "../web/main.ts", `${ui}menus.ts`, `${ui}hud.ts`, `${ui}tutorialView.ts`]) {
+  for (const f of ["../web/gameView.ts", "../web/main.ts", ...["controller", "controls", "commands", "input", "hand"].map((n) => `${ui}play/${n}.ts`), `${ui}menus.ts`, `${ui}hud.ts`, `${ui}tutorialView.ts`]) {
     const text = await Deno.readTextFile(new URL(f, import.meta.url));
     const found = text.match(/["'](Key[A-Z]|Digit\d|Space|Escape|Shift(Left|Right))["']|e\.key\b[^\n]*===(?![^\n]*"Escape")|Digit\(/g);
     assertEquals(found, null, f);

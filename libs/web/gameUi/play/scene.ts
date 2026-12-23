@@ -103,7 +103,7 @@ export interface SceneDrawing {
   update(dt: number, s: GameState, rules: Rules, me: Point): void;
   /** What just happened in the rules, for what the state does not show (the rocket leaves). */
   events(events: GameEvent[], s: GameState, rules: Rules): void;
-  /** Another world or no game: nothing of the old one stays, and every plant stands again. */
+  /** Another world or no game: nothing that was built or marked stays drawn (the plants: `forgetPlants`). */
   clear(): void;
   /** The ground is another map: every plant stands again. */
   forgetPlants(): void;
@@ -114,8 +114,10 @@ export interface SceneDrawing {
   hide(x: number, y: number, now?: boolean): void;
   /** A plant comes back. */
   grow(x: number, y: number): void;
-  /** The tiles ("x,y") that hide their plants besides the buildings and the paths of the state (the houses of the other towns, a wide pavement). */
+  /** The tiles ("x,y") that hide their plants besides the buildings and the paths of the state (the houses of the other towns). */
   covered(s: GameState): Iterable<string>;
+  /** The tiles ("x,y") drawn as a paved street: the slabs of ore beside them are hidden too. */
+  streets(s: GameState): Iterable<string>;
 
   /** The marks of what is aimed at; `tool`: a tool is in hand, no mark on the bare ground. */
   aim(aim: Aim, tool: boolean): void;

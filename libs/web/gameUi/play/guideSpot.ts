@@ -1,14 +1,11 @@
 /// <reference lib="dom" />
 /** Where the thing the tutorial speaks of is: the place in the world, then on the screen. */
-// @ts-types="npm:@types/three@0.128.0"
-import * as THREE from "three";
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
 import { harvestRuleFor, postRule } from "@iso-engine/game/rules.ts";
 import { supplyAround } from "@iso-engine/game/supply.ts";
 import type { GameState, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
-import type { Scene3D } from "@iso-game/3d/scene.ts";
-import type { Guide } from "../../../libs/web/gameUi/tutorial.ts";
-import type { Aiming } from "./aiming.ts";
+import type { Guide } from "../tutorial.ts";
+import type { GameScene } from "./scene.ts";
 
 /** The tiles on the straight way from `a` to `b`. */
 export function lineTo(a: Point, b: Point): Point[] {
@@ -20,13 +17,10 @@ export function lineTo(a: Point, b: Point): Point[] {
 export const hidden = (s: GameState, x: number, y: number): boolean => s.placed.some((p) => p.cells.some((c) => Math.abs(c.x - x) <= 2 && Math.abs(c.y - y) <= 2));
 
 export class GuideSpot {
-  private world: Scene3D["world"];
   /** The nearest source of what is asked for, looked for once a second. */
   private source: { item: string; at: number; tile: Point | null } | null = null;
 
-  constructor(private scene: Scene3D, private canvas: HTMLCanvasElement, private aiming: Aiming) {
-    this.world = scene.world;
-  }
+  constructor(private scene: GameScene) {}
 
   /** Where the thing the tutorial speaks of is on the screen (above it), or null. */
   of(g: Guide, s: GameState, rules: Rules, view?: WorldView): { x: number; y: number; width: number; height: number } | null {
@@ -41,10 +35,9 @@ export class GuideSpot {
       if (!this.source || this.source.item !== wanted || now - this.source.at > 1000) {
         this.source = { item: wanted, at: now, tile: g.post ? this.postSpot(g.post, s, rules, view) : this.nearestSource(g.item, s, rules, view) };
       }
-      const t = this.source.tile, plant = t && this.world.plantAt(t.x, t.y);
+      const t = this.source.tile, plant = t && this.scene.land.plantAt(t.x, t.y);
       if (plant) {
-        const p = this.aiming.placeOf(plant);
-        at = { x: p.x, y: p.z };
+        at = this.scene.land.placeOf(plant);
         up = Math.min(2.4, plant.height + 0.4);
       // a place for a post is a tile; with no source close by, the arrow still shows the way, from the map itself
       } else at = g.post ? t && { x: t.x + 0.5, y: t.y + 0.5 } : this.spotOf(g.item, s, rules, view);
@@ -54,9 +47,9 @@ export class GuideSpot {
 
   /** A point of the ground on the screen. */
   screen(at: Point, up = 1.4): { x: number; y: number; width: number; height: number } {
-    const cam = this.scene.camera, v = new THREE.Vector3(at.x, (this.world.groundAt(at.x, at.y)?.y ?? 0) + up, at.y).project(cam);
-    const r = this.canvas.getBoundingClientRect(), side = v.z > 1 ? -1 : 1; // behind the camera (on foot): the other way
-    return { x: ((side * v.x + 1) / 2) * r.width, y: ((1 - side * v.y) / 2) * r.height, width: r.width, height: r.height };
+    const { width, height } = this.scene.camera.box(), v = this.scene.camera.screenOf(at, up);
+    // behind the camera (on foot): the other way
+    return { x: v.behind ? width - v.x : v.x, y: v.behind ? height - v.y : v.y, width, height };
   }
 
   /** Where the nearest source of `item` stands, for the camera. */
@@ -67,12 +60,10 @@ export class GuideSpot {
       const me = s.player, far = (view?.near?.(me.x, me.y, 250) ?? []).filter((p) => harvestRuleFor(rules, p.sheet, p.label)?.gives?.id === item && !(tileKey(p.x, p.y) in s.harvested));
       far.sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y));
       t = far[0] ?? null;
-      if (t && !this.world.plantAt(t.x, t.y)) return { x: t.x + 0.5 + this.world.tileShift / 2, y: t.y + 0.5 + this.world.tileShift / 2 };
+      if (t && !this.scene.land.plantAt(t.x, t.y)) return { x: t.x + 0.5 + this.scene.shift, y: t.y + 0.5 + this.scene.shift };
     }
-    const plant = t && this.world.plantAt(t.x, t.y);
-    if (!plant) return null;
-    const p = this.aiming.placeOf(plant);
-    return { x: p.x, y: p.z };
+    const plant = t && this.scene.land.plantAt(t.x, t.y);
+    return plant ? this.scene.land.placeOf(plant) : null;
   }
 
   /** The nearest free tile where the post `id` would find enough around it (counted as the rules count), or null. */
@@ -84,7 +75,7 @@ export class GuideSpot {
     for (const t of sources.sort((a, b) => far(a) - far(b))) {
       for (const [dx, dy] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [-2, -2]]) {
         const x = t.x + dx, y = t.y + dy;
-        if (this.world.plantAt(x, y, true) || hidden(s, x, y) || view.water?.([{ x, y }]).length) continue;
+        if (this.scene.land.plantAt(x, y, true) || hidden(s, x, y) || view.water?.([{ x, y }]).length) continue;
         if (supplyAround(s, rules, view, ex, { x: x + 0.5, y: y + 0.5 })! >= ex.need) return { x, y };
       }
     }
@@ -102,7 +93,7 @@ export class GuideSpot {
         for (const [dx, dy] of [[i, -r], [i, r], [-r, i], [r, i]]) {
           const x = cx + dx, y = cy + dy, d = Math.hypot(x + 0.5 - me.x, y + 0.5 - me.y);
           if (d >= bestD || tileKey(x, y) in s.harvested) continue;
-          const p = this.world.plantAt(x, y);
+          const p = this.scene.land.plantAt(x, y);
           if (!p || harvestRuleFor(rules, p.sheet, p.label)?.gives?.id !== item) continue;
           // a building right beside would hide it: the click would open the building
           if (hidden(s, x, y)) continue;

@@ -5,8 +5,8 @@
  */
 import { buildOf } from "@iso-engine/game/rules.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import { h } from "../../../libs/web/dom.ts";
-import { iconUrl } from "../../../libs/web/gameUi/icons.ts";
+import { h } from "../../dom.ts";
+import { iconUrl } from "../icons.ts";
 
 /** Where the top of a building is on the screen, in pixels of the page; null behind the camera. */
 export type ScreenOf = (p: Placed) => { x: number; y: number } | null;

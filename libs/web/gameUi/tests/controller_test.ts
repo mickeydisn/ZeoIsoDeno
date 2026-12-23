@@ -1,0 +1,171 @@
+/** The play controller without any picture: a whole beginning of game, then the hand, the keys and the messages. */
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import { count } from "@iso-engine/game/inventory.ts";
+import { rules } from "../../../engine/game/tests/helpers.ts";
+import { COMMANDS } from "../play/commands.ts";
+import { saidOf } from "../play/messages.ts";
+import type { PlantSeen } from "../play/scene.ts";
+import { ACTIONS, PLAYER_CODE } from "../settings.ts";
+import { fakePlay, fakeScene, memory } from "./fakeScene.ts";
+
+const plant = (x: number, y: number, sheet: string, label: string): PlantSeen => ({ x, y, sheet, label, height: 2, tree: sheet === "VoxTree" });
+/** A wood in the west, stones in the north, bushes in the south; the middle is bare. */
+const land = () => [
+  ...Array.from({ length: 40 }, (_, i) => plant(10 + i % 5, 20 + Math.floor(i / 5), "VoxTree", "vox_tree_oak")),
+  ...Array.from({ length: 12 }, (_, i) => plant(24 + i, 10, "VoxRock", "vox_stone_small_a")),
+  ...Array.from({ length: 24 }, (_, i) => plant(24 + i % 12, 36 + Math.floor(i / 12), "VoxTree", "vox_tree_bush_a")),
+];
+type Game = ReturnType<typeof fakePlay>;
+const has = (g: Game, item: string) => count(g.state.inventory, item);
+const built = (g: Game, build: string) => g.state.placed.find((p) => p.build === build && p.built);
+
+/** Walks to each plant of a label and holds the click, until the bag has `n` of the item. */
+function gather(g: Game, scene: ReturnType<typeof fakeScene>, sheet: RegExp, item: string, n: number) {
+  for (const p of land().filter((q) => sheet.test(q.label))) {
+    if (has(g, item) >= n) return;
+    if (scene.hidden.has(`${p.x},${p.y}`)) continue;
+    g.walk(p.x + 1, p.y);
+    g.hold(p.x, p.y, 12, () => scene.hidden.has(`${p.x},${p.y}`));
+  }
+  assert(has(g, item) >= n, `${item}: ${has(g, item)} of ${n}`);
+}
+
+/** Takes a building in hand from the list, places it with a click, and holds the click on its site. */
+function build(g: Game, id: string, x: number, y: number) {
+  g.walk(x + 2, y);
+  g.screen.asks!.hud.build(id);
+  g.click(x, y);
+  assert(g.state.placed.some((p) => p.build === id), `${id} not placed: ${JSON.stringify(g.screen.said.at(-1))}`);
+  const site = g.state.placed.find((p) => p.build === id)!;
+  g.hold(site.x, site.y, 20, () => !!built(g, id));
+  assert(built(g, id), `${id} not built`);
+}
+
+Deno.test("a whole beginning of game, played by the controller with no picture", async () => {
+  const store = memory(), scene = fakeScene(land()), g = fakePlay(rules, scene, store);
+  scene.player.spawn(28, 24);
+  await g.enter();
+  assertEquals(g.state.player, { x: 28, y: 24 });
+
+  gather(g, scene, /oak/, "wood", 25);
+  gather(g, scene, /stone/, "stone", 10);
+  gather(g, scene, /bush/, "fiber", 14);
+  assert(g.screen.said.some((s) => s.kind === "gain" && s.item === "wood"), "the gains are told");
+
+  g.screen.asks!.hud.craft("rope", 2);
+  g.wait(10, () => has(g, "rope") >= 2);
+  assertEquals(has(g, "rope"), 2);
+
+  // the hut takes 2 x 2 tiles centred on the mouse; the hand is empty once it is placed
+  build(g, "hut", 28, 24);
+  assertEquals(built(g, "hut")!.cells.length, 4);
+  assertEquals(g.play.hasTool, false);
+  build(g, "campfire", 31, 24);
+  gather(g, scene, /oak/, "wood", 5);
+  build(g, "gatherer", 16, 24);
+
+  // a path from the post to the hut, drawn with the path key and a drag
+  g.walk(20, 24);
+  g.press("KeyC");
+  g.click(17, 24, { x: 27, y: 24 });
+  assertEquals(Object.keys(g.state.paths).length, 11);
+  g.press("Escape");
+  assertEquals(g.play.hasTool, false);
+
+  // a fire burns: somebody comes to live in the hut, and is sent to the post
+  g.wait(200, () => g.state.citizens.length > 0 && g.state.citizens[0].phase !== "arriving");
+  const [z] = g.state.citizens, post = built(g, "gatherer")!;
+  assert(z, "nobody came");
+  g.screen.asks!.hud.act({ type: "assign", citizen: z.id, post: post.id });
+  assertEquals(g.state.citizens[0].job, post.id);
+
+  // out to the title: the game is saved, another page finds it as it was
+  const kept = structuredClone(g.state);
+  scene.mode = "free";
+  g.play.onMode("free");
+  const scene2 = fakeScene(land()), again = fakePlay(rules, scene2, store);
+  scene2.player.spawn(3, 3);
+  await again.enter();
+  assertEquals(again.state.placed.map((p) => [p.id, p.build, p.built]), kept.placed.map((p) => [p.id, p.build, p.built]));
+  assertEquals([again.state.citizens[0].job, again.state.paths, again.state.seed], [post.id, kept.paths, kept.seed]);
+  assertEquals(scene2.player.pos, kept.player!);
+  // the trees cut, and those under what is built, are not drawn
+  for (const k of Object.keys(kept.harvested)) assert(scene2.hidden.has(k), `${k} stands again`);
+});
+
+/** A game with a full bag, standing in the bare middle. */
+async function rich() {
+  const scene = fakeScene(land(), (x) => x >= 60), g = fakePlay(rules, scene, memory());
+  scene.player.spawn(28, 24);
+  await g.enter();
+  const { inventory } = g.state;
+  inventory.slots = [{ id: "wood", n: 20 }, { id: "wood", n: 20 }, { id: "stone", n: 20 }, { id: "fiber", n: 20 }];
+  return { scene, g };
+}
+
+Deno.test("hand: a drag lays a row, Ctrl+Z takes it back at once, Ctrl+Y lays it again", async () => {
+  const { g } = await rich();
+  g.screen.asks!.hud.build("woodpile");
+  g.click(26, 24, { x: 28, y: 24 });
+  assertEquals(g.state.placed.map((p) => p.x), [26, 27, 28]);
+  assertEquals(g.press("KeyW", { key: "z", ctrlKey: true }), true);
+  assertEquals(g.state.placed.length, 0);
+  g.press("KeyY", { key: "y", ctrlKey: true });
+  assertEquals(g.state.placed.length, 3);
+});
+
+Deno.test("hand: Shift keeps it full, R turns, the pipette takes the same turned the same way", async () => {
+  const { g } = await rich();
+  g.screen.asks!.hud.build("hut");
+  g.press("KeyR");
+  g.aim(28, 26);
+  g.play.controls.press(0, true);
+  g.play.controls.release();
+  assertEquals([g.state.placed[0].r, g.play.hand.held()], [1, "hut"]);
+  g.press("Escape");
+  g.play.hand.turn = 0;
+  g.aim(28, 26);
+  g.press("KeyQ");
+  assertEquals([g.play.hand.held(), g.play.hand.turn], ["hut", 1]);
+  // the quick bar has kept it: its key lets it go, then takes it again
+  g.press("Digit1");
+  assertEquals(g.play.hand.held(), null);
+  g.press("Digit1");
+  assertEquals(g.play.hand.held(), "hut");
+});
+
+Deno.test("hand: a refused place shows a red ghost and says why", async () => {
+  const { g, scene } = await rich();
+  g.state.inventory.slots = [];
+  g.screen.asks!.hud.build("woodpile");
+  g.aim(28, 26);
+  const [, model, , , ok] = scene.log.filter(([name]) => name === "ghost").at(-1)!;
+  assertEquals([model, ok], ["tas_de_bois", false]);
+  assert(g.play.hand.why);
+});
+
+Deno.test("the detail view lasts as long as Alt is held", async () => {
+  const { g } = await rich();
+  assertEquals(g.press("AltLeft"), true);
+  g.wait(0.05);
+  assertEquals(g.screen.log.at(-1) !== undefined && g.screen.log.some(([n]) => n === "detail"), true);
+  g.play.controls.keyUp({ code: "AltLeft", key: "Alt" });
+  g.screen.log.length = 0;
+  g.wait(0.2);
+  assertEquals(g.screen.log.some(([n]) => n === "detail"), false);
+});
+
+Deno.test("keys: every action of the settings is done by someone", () => {
+  // held, chords, driving, the sky (the page), the windows and the menus have their own readers
+  const elsewhere = ["recolter", "annuler", "refaire", "ciel", "casque", "recherche", "commandes", "carte", "livre"];
+  const missing = ACTIONS.map((a) => a.id).filter((id) => !(id in COMMANDS) && !(id in PLAYER_CODE) && !elsewhere.includes(id));
+  assertEquals(missing, []);
+  assertEquals(Object.keys(COMMANDS).filter((id) => !ACTIONS.some((a) => a.id === id)), []);
+});
+
+Deno.test("messages: a refusal is bad news, a gesture too fast says nothing", async () => {
+  const { g } = await rich();
+  assertEquals(saidOf({ type: "refused", action: "place", reason: "far", text: "Trop loin" }, g.state, rules), [{ kind: "message", text: "Trop loin", tone: "bad" }]);
+  assertEquals(saidOf({ type: "refused", action: "place", reason: "gesture_busy", text: "x" }, g.state, rules), []);
+  assertEquals(saidOf({ type: "gain", item: "wood", n: 3 }, g.state, rules), [{ kind: "gain", item: "wood", n: 3 }]);
+});
