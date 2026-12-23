@@ -114,7 +114,7 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
     if (suited && piece === "arms") continue;
     const source = part(piece);
     const flat = sex === "female" ? FLAT[piece] : undefined;
-    const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source, wear.brow)
+    const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source, wear.brow * (sex === "female" ? 0.75 : 1))
       : flat !== undefined ? straight(source, rest("spine_03"), rest("pelvis"), flat, piece === "head" ? rest("neck_01").y - 0.02 : Infinity)
       : source;
     // bare upper arms would come through a sleeve: under cloth only the forearms and hands are kept
@@ -146,7 +146,7 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
       }
     }
   }
-  if (wear.beard !== undefined) list.push({ g: beard(part("head"), part("eyes")), tile: "hair", tint: wear.beard, kind: NO_LINE });
+  if (wear.beard !== undefined) list.push({ g: beard(part("head"), part("eyes"), Object.keys(wear.shape).length ? 0.6 : 1), tile: "hair", tint: wear.beard, kind: NO_LINE });
   const chest = rest("spine_03");
   // what is tied, held and carried: only seen from near enough
   if (lod < 2) {

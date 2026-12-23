@@ -61,7 +61,7 @@ export function calm(brows: THREE.BufferGeometry): THREE.BufferGeometry {
   for (let i = 0; i < p.count; i++) {
     // the inner ends a little lower than the rest: raised, they look worried
     const inner = Math.max(0, 1 - Math.abs(p.getX(i)) / 0.04);
-    p.setY(i, mid.y + (p.getY(i) - mid.y) * 0.25 + 0.01 - 0.006 * inner);
+    p.setY(i, mid.y + (p.getY(i) - mid.y) * 0.25 + 0.01 - 0.011 * inner);
   }
   return g;
 }

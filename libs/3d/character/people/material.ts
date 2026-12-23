@@ -11,7 +11,7 @@ import { glassMaterial, glassShader } from "./survivorGlass.ts";
 /** Thickness of the dark line around a person, in metres. */
 const LINE = 0.007;
 /** The touch of light people have more than the buildings: a soft sky fill and a thin rim. */
-const FILL = 0.34, RIM = 0.4;
+const FILL = 0.48, RIM = 0.4;
 
 const SKIN = `
 attribute vec4 aJoint, aWeight, aInst;

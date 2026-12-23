@@ -3,7 +3,7 @@
 import * as THREE from "three";
 
 /** A short full beard cut out of the head: the jaw, chin and upper lip pushed out, the mouth left open. */
-export function beard(head: THREE.BufferGeometry, eyes: THREE.BufferGeometry): THREE.BufferGeometry {
+export function beard(head: THREE.BufferGeometry, eyes: THREE.BufferGeometry, size = 1): THREE.BufferGeometry {
   eyes.computeBoundingBox();
   const eye = eyes.boundingBox!.getCenter(new THREE.Vector3());
   const P = head.getAttribute("position"), N = head.getAttribute("normal"), index = head.index!.array;
@@ -20,8 +20,8 @@ export function beard(head: THREE.BufferGeometry, eyes: THREE.BufferGeometry): T
   }
   const g = head.clone(), p = g.getAttribute("position") as THREE.BufferAttribute;
   for (const i of new Set(kept)) {
-    const down = eye.y - P.getY(i), thick = 0.026 + 0.014 * Math.abs(Math.sin(P.getX(i) * 300 + P.getY(i) * 240));
-    const longer = Math.max(0, down - 0.09) * 1.7;
+    const down = eye.y - P.getY(i), thick = (0.026 + 0.014 * Math.abs(Math.sin(P.getX(i) * 300 + P.getY(i) * 240))) * size;
+    const longer = Math.max(0, down - 0.09) * 1.7 * size * size;
     p.setXYZ(i, P.getX(i) + N.getX(i) * thick, P.getY(i) + N.getY(i) * thick - longer, P.getZ(i) + N.getZ(i) * thick + longer * 0.3);
   }
   g.setIndex(kept);

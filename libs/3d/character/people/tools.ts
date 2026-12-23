@@ -45,7 +45,7 @@ function pick(): Part[] {
 }
 
 function hammer(): Part[] {
-  return [...haft(0.6), { g: new THREE.BoxGeometry(0.1, 0.2, 0.11).translate(0, -0.02, 0.32), tile: "steel" }, ...binding([0.27])];
+  return [...haft(0.6), { g: new THREE.BoxGeometry(0.1, 0.2, 0.11).translate(0, -0.02, 0.32), tile: "plain", tint: 0x9aa2ac }, ...binding([0.27])];
 }
 
 /** A digging stick, its point hardened in the fire, a few turns of rope at the grip. */
@@ -98,7 +98,7 @@ function cane(): Part[] {
 
 /** The smith's great hammer. */
 function maul(): Part[] {
-  return [...haft(0.9), { g: new THREE.BoxGeometry(0.09, 0.19, 0.095).translate(0, 0.02, 0.6), tile: "steel", tint: 0x8c8884 }, { g: new THREE.BoxGeometry(0.105, 0.028, 0.11).translate(0, 0.122, 0.6), tile: "steel", tint: 0x8c8884 }, { g: new THREE.BoxGeometry(0.105, 0.028, 0.11).translate(0, -0.082, 0.6), tile: "steel", tint: 0x8c8884 }];
+  return [...haft(0.9), { g: new THREE.BoxGeometry(0.09, 0.19, 0.095).translate(0, 0.02, 0.6), tile: "plain", tint: 0x9aa2ac }, { g: new THREE.BoxGeometry(0.105, 0.028, 0.11).translate(0, 0.122, 0.6), tile: "plain", tint: 0x9aa2ac }, { g: new THREE.BoxGeometry(0.105, 0.028, 0.11).translate(0, -0.082, 0.6), tile: "plain", tint: 0x9aa2ac }];
 }
 
 function hoe(): Part[] {

@@ -76,7 +76,7 @@ export class Scene3D {
   /** Leaves and snow that fall round the view. */
   private fall = new Fall();
   /** Warm light round the player in the dark. */
-  private lamp = new THREE.PointLight(0xb8ccff, 0, 11, 2);
+  private lamp = new THREE.PointLight(0xffdca8, 0, 9, 2);
   /** The clock of the game (hour, season) once the game gives it; until then the sliders of the page rule the sun. */
   private clock: { hour: number; season: number } | null = null;
   private exposureK = 1;
@@ -220,8 +220,10 @@ export class Scene3D {
     this.player.atHome = d.night > 0.5 && this.homeFires.some((f) => Math.hypot(f.x - x, f.z - z) < 10);
     WATER_SKY.copy(d.mid);
     // the lamp of the one who walks: always a little, more in the dark
-    this.lamp.intensity = this.mode === "player" ? 1.1 * d.night : 0;
-    this.lamp.position.copy(this.player.pos).y += 2.2;
+    this.lamp.intensity = this.mode === "player" ? 1.8 * d.night : 0;
+    // the lamp of his suit: a little before him, so that the ground he walks to is seen
+    const way = this.player.facing;
+    this.lamp.position.set(this.player.pos.x + Math.sin(way) * 1.3, this.player.pos.y + 1.5, this.player.pos.z + Math.cos(way) * 1.3);
     seasonLook(Math.floor(k.season), k.season - Math.floor(k.season));
     this.fall.update(this.controls.target, this.camera.position.distanceTo(this.controls.target), now, this.mode === "player" ? this.player.pos : null);
   }

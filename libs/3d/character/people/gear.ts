@@ -92,8 +92,14 @@ export const GEAR: Record<string, Make> = {
   fish_cap: (r) => [hat(r, cylinder(0.14, 0.182, 0.035, 18), 0.082, "linen", 0x5c5c40), hat(r, cap(0.138).scale(1, 0.85, 1), 0.095, "linen", 0x646444), hat(r, ring(0.136, 0.012), 0.102, "leather", 0x6c5440)],
   /** A knot of hair low on the nape, in the person's own hair colour (merge.ts). */
   low_knot: (r) => [on(r, HEAD, ball(0.07).scale(1.15, 1, 0.9), 0, 0.0, -0.13, "hair"), on(r, HEAD, ring(0.035, 0.012).rotateX(Math.PI / 2), 0, 0.0, -0.195, "leather")],
-  /** The miner: an iron cap, its rim and its band. */
-  helmet: (r) => [hat(r, cap(0.15).scale(1, 0.85, 1.08), 0.045, "leather", 0x6c6460, -0.02), hat(r, ring(0.15, 0.016).scale(1, 1, 1.08), 0.05, "leather", 0x9c7450, -0.02)],
+  /** The miner: a leather helmet, its rim and the brass lamp on the front. */
+  helmet: (r) => [hat(r, cap(0.16).scale(1, 0.9, 1.08), 0.045, "leather", 0xd89860, -0.02), hat(r, ring(0.16, 0.022).scale(1, 1, 1.08), 0.05, "leather", 0x906040, -0.02), hat(r, ball(0.042), 0.11, "plain", 0xffd870, 0.15)],
+  lantern: (r) => [
+    held(r, ring(0.04, 0.008).rotateX(Math.PI / 2), "plain", 0x40403c),
+    held(r, cylinder(0.02, 0.07, 0.04, 8).translate(0, -0.06, 0), "plain", 0x50504c),
+    held(r, cylinder(0.052, 0.052, 0.11, 8).translate(0, -0.135, 0), "plain", 0xffd060),
+    held(r, cylinder(0.065, 0.065, 0.025, 8).translate(0, -0.2, 0), "plain", 0x50504c),
+  ],
   fur_cap: (r) => [hat(r, cap(0.17), 0.02, "fur", 0xa89478), hat(r, ring(0.16, 0.038), 0.035, "fur", 0x6e5c48)],
   headband: (r) => [hat(r, ring(0.148, 0.022), 0.04, "rope", 0xd89040)],
   pelt: (r) => mantle(r, "fur", 0x9c8468, 0.36),

@@ -90,6 +90,10 @@ export class Player {
   /** How much faster the ground underfoot is walked (a path). */
   pace = 1;
   readonly group = new THREE.Group();
+  /** The way he faces, radians round the vertical. */
+  get facing(): number {
+    return this.char?.root.rotation.y ?? 0;
+  }
   opts: PlayerOptions = { ...PLAYER_DEFAULTS };
   view: View = "third";
   /** What stands near a point and cannot be walked through (the page tells). */
