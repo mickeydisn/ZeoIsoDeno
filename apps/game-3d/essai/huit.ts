@@ -22,6 +22,9 @@ try {
   await wait(9000);
   const run = <T>(code: string) => p.evaluate(`(() => { const w = __w3d, C = w.scene.children.find((o) => o.userData.flocks), F = C.userData.flocks, S = C.userData.shown; ${code} })()`) as Promise<T>;
   check("the animals are loaded", await run<boolean>(`return !!S;`));
+  const wild = await run<string[]>(`return [...F.values()].filter(Boolean).map((f) => f.file.herd.where + " " + f.file.height + " m x" + f.list.length);`);
+  console.log("wild flocks at the start", JSON.stringify(wild));
+  check("no animal of a pen lives wild", wild.every((f) => !f.startsWith("pen")));
   // an open grass spot: no trunk round it; the wild flocks leave the stage
   await run(`for (const k of [...F.keys()]) F.set(k, null);
     const p = w.player.pos; let best = [p.x, p.z];
