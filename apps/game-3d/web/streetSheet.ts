@@ -20,18 +20,26 @@ const ON_PAVEMENT = new Set(["kiosk", "postercolumn", "carriage", "cafetables"])
 /** Squares per tile side of the surface. */
 const FINE = 8;
 
+/** The tiles of the things that stand on a pavement, each with its building. Pure. */
+export function pavementThings(s: Pick<GameState, "placed">): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const p of s.placed ?? []) if (ON_PAVEMENT.has(p.build)) for (const c of p.cells) out.set(tileKey(c.x, c.y), p.build);
+  return out;
+}
+
 /** The tiles drawn as streets: stone paths that are part of a 2 x 2 square of stone. Pure. */
 export function streetTiles(s: Pick<GameState, "paths" | "age" | "bridges" | "placed">): Set<string> {
   const out = new Set<string>();
   if (s.age < STREET_AGE) return out;
-  const stone = (x: number, y: number) => s.paths[tileKey(x, y)] === "stone" && !s.bridges?.[tileKey(x, y)];
-  for (const k of Object.keys(s.paths)) {
+  // the things standing on a pavement stand on the street too, and never cut it: a tile between two of them stays paved
+  const things = pavementThings(s);
+  const paved = (k: string) => (s.paths[k] === "stone" || things.has(k)) && !s.bridges?.[k];
+  for (const k of [...Object.keys(s.paths), ...things.keys()]) {
     const [x, y] = k.split(",").map(Number);
-    if (!(stone(x, y) && stone(x + 1, y) && stone(x, y + 1) && stone(x + 1, y + 1))) continue;
-    for (const t of [tileKey(x, y), tileKey(x + 1, y), tileKey(x, y + 1), tileKey(x + 1, y + 1)]) out.add(t);
+    const square = [k, tileKey(x + 1, y), tileKey(x, y + 1), tileKey(x + 1, y + 1)];
+    if (square.every(paved)) for (const t of square) out.add(t);
   }
-  // the things standing on a pavement stand on the street too
-  for (const p of s.placed ?? []) if (ON_PAVEMENT.has(p.build)) for (const c of p.cells) out.add(tileKey(c.x, c.y));
+  for (const k of things.keys()) out.add(k);
   return out;
 }
 
@@ -155,18 +163,6 @@ function shape(id: string, r: number, seed: number): THREE.BufferGeometry {
   return g;
 }
 
-let clipped: THREE.BufferGeometry | undefined;
-/** The street tree with its crown cut square and flat, as along the avenues. */
-function trimmedTree(): THREE.BufferGeometry {
-  if (clipped) return clipped;
-  clipped = shape("arbre_rue", 0, 1).clone();
-  const p = clipped.getAttribute("position") as THREE.BufferAttribute;
-  const cut = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-  for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.68) p.setXYZ(i, cut(p.getX(i), -0.3, 0.3), cut(p.getY(i), 0.74, 1.2), cut(p.getZ(i), -0.3, 0.3));
-  clipped.computeVertexNormals();
-  return clipped;
-}
-
 /** The trees, lamps and benches the pavement grows by itself, on the side of a tile that leaves the street. */
 function furniture(street: Set<string>, x: number, y: number, wide: boolean, ground: number, world: ChunkWorld, material: THREE.Material, shadows: boolean): THREE.Mesh[] {
   const sides = [[0, -1], [1, 0], [0, 1], [-1, 0]].filter(([dx, dy]) => !street.has(tileKey(x + dx, y + dy)));
@@ -178,7 +174,7 @@ function furniture(street: Set<string>, x: number, y: number, wide: boolean, gro
   const r = id === "banc_rue" ? (dy === -1 ? 0 : dy === 1 ? 2 : dx === 1 ? 1 : 3) : 0;
   // a whole stretch of a side is trimmed square, the next one grows free
   const trimmed = Math.floor(along / 12) % 2 === 0;
-  const mesh = new THREE.Mesh(id === "arbre_rue" && trimmed ? trimmedTree() : shape(id, r, 1), material);
+  const mesh = new THREE.Mesh(shape(id === "arbre_rue" && trimmed ? "arbre_taille" : id, r, 1), material);
   if (id === "arbre_rue" && !trimmed) mesh.scale.setScalar(0.92 + 0.16 * hash(x, y));
   const out = wide ? 0.18 : -0.3; // towards the road on a boulevard, against the houses in a narrow street
   mesh.position.set(x + 0.5 - dx * out, ground + 0.085, y + 0.5 - dy * out);
