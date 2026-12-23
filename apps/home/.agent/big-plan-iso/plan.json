@@ -314,8 +314,9 @@
         {
           "id": "depart",
           "title": "Choix du point de départ et du camp",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Nouvelles cartes : 15 pierres à 8 cases en général, 25 au plus."
         }
       ]
     },
@@ -993,7 +994,7 @@
         {
           "id": "saisons",
           "title": "Couleurs des quatre saisons",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         }
       ]
@@ -1285,19 +1286,19 @@
         {
           "id": "marche",
           "title": "Marche fluide entre deux pas des règles",
-          "state": "doing",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "porteurs",
           "title": "Porteurs avec leur charge visible",
-          "state": "doing",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "travail",
           "title": "Ouvriers à leur poste, promeneurs, repas",
-          "state": "doing",
+          "state": "done",
           "effort": "S"
         },
         {
@@ -1361,7 +1362,7 @@
         {
           "id": "meteo",
           "title": "Pluie, neige et orage",
-          "state": "doing",
+          "state": "done",
           "effort": "S"
         },
         {
@@ -1373,7 +1374,7 @@
         {
           "id": "fumee",
           "title": "Fumées, étincelles et poussière",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         }
       ]
@@ -2151,7 +2152,7 @@
         {
           "id": "temps-morts",
           "title": "Remplir le long moment vide de l'âge 5",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "11,6 minutes sans nouveauté à l'âge 5. Outil de mesure prêt (gaps.ts) ; à mesurer quand le PC est plus libre."
         },
@@ -2275,7 +2276,7 @@
         {
           "id": "temps-morts",
           "title": "Remplir les longs moments vides",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "7,9 minutes à l'âge 7 et 18,9 à l'âge 8. Piste : une quête récompensée à chaque étape de l'antenne. À mesurer quand le PC est plus libre."
         },
@@ -2338,7 +2339,7 @@
         {
           "id": "temps-morts",
           "title": "Remplir le long moment vide de l'âge 9",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "12,4 minutes dans la partie du robot."
         },
