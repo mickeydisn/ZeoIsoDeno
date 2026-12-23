@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "group": "life_canal",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_canal.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "anchor": [
+    96,
+    216
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "canal_bank_stone"
+    },
+    {
+      "row": 1,
+      "label": "canal_corner_stone"
+    },
+    {
+      "row": 2,
+      "label": "canal_bank_wood"
+    },
+    {
+      "row": 3,
+      "label": "canal_corner_wood"
+    },
+    {
+      "row": 4,
+      "label": "canal_bank_earth"
+    },
+    {
+      "row": 5,
+      "label": "canal_corner_earth"
+    },
+    {
+      "row": 6,
+      "label": "canal_reeds_0"
+    },
+    {
+      "row": 7,
+      "label": "canal_reeds_1"
+    },
+    {
+      "row": 8,
+      "label": "canal_post"
+    },
+    {
+      "row": 9,
+      "label": "canal_quay"
+    },
+    {
+      "row": 10,
+      "label": "canal_lock"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "group": "life_ways",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_ways.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "anchor": [
+    96,
+    216
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "bank_rail_ramp_0"
+    },
+    {
+      "row": 1,
+      "label": "bank_rail_ramp_1"
+    },
+    {
+      "row": 2,
+      "label": "bank_rail_ramp_2"
+    },
+    {
+      "row": 3,
+      "label": "bank_rail_ramp_3"
+    },
+    {
+      "row": 4,
+      "label": "bank_rail_ramp_4"
+    },
+    {
+      "row": 5,
+      "label": "bank_rail_ramp_5"
+    },
+    {
+      "row": 6,
+      "label": "bank_rail_flat_1"
+    },
+    {
+      "row": 7,
+      "label": "bank_rail_flat_2"
+    },
+    {
+      "row": 8,
+      "label": "bank_rail_flat_3"
+    },
+    {
+      "row": 9,
+      "label": "stairs_wood_1"
+    },
+    {
+      "row": 10,
+      "label": "stairs_wood_2"
+    },
+    {
+      "row": 11,
+      "label": "stairs_wood_3"
+    },
+    {
+      "row": 12,
+      "label": "stairs_stone_1"
+    },
+    {
+      "row": 13,
+      "label": "stairs_stone_2"
+    },
+    {
+      "row": 14,
+      "label": "stairs_stone_3"
+    },
+    {
+      "row": 15,
+      "label": "ramp_cart_0"
+    },
+    {
+      "row": 16,
+      "label": "ramp_cart_1"
+    },
+    {
+      "row": 17,
+      "label": "ramp_cart_2"
+    },
+    {
+      "row": 18,
+      "label": "abutment_1"
+    },
+    {
+      "row": 19,
+      "label": "abutment_2"
+    },
+    {
+      "row": 20,
+      "label": "abutment_3"
+    },
+    {
+      "row": 21,
+      "label": "ladder_1"
+    },
+    {
+      "row": 22,
+      "label": "ladder_2"
+    },
+    {
+      "row": 23,
+      "label": "ladder_3"
+    }
+  ]
+}

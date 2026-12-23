@@ -15,6 +15,8 @@ import { RAMP_CELL, rampImages, SIDE_CELL, sideImages } from "@iso-engine/asset/
 import { rampCars, rampPoles } from "./ramps.ts";
 import { ROCK_CELL, ROCK_GROUP, ROCKS } from "@iso-engine/asset/isoLife/rocks.ts";
 import { ARM_CELL, armAnims, WORKS, RAISED } from "@iso-engine/asset/isoLife/works.ts";
+import { WAYS_UP } from "@iso-engine/asset/isoLife/waysUp.ts";
+import { CANAL, waterAnims } from "@iso-engine/asset/isoLife/canal.ts";
 import { VIADUCTS } from "@iso-engine/asset/isoLife/viaduct.ts";
 import { EFFECTS, effectCells, FX_CELL } from "@iso-engine/asset/isoLife/effects.ts";
 import { SEASONS_OF, SPECIES, type Species, tree, treeLabel } from "@iso-engine/asset/isoLife/trees.ts";
@@ -90,6 +92,9 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   paths: rows("life_paths", GROUND_CELL, pathImages),
   rails: rows("life_rails", GROUND_CELL, railImages),
   belts: rows("life_belts", GROUND_CELL, beltImages),
+  ways: rows("life_ways", STILL, () => stills(WAYS_UP)),
+  canal: rows("life_canal", STILL, () => stills(CANAL)),
+  water: jobs(() => [{ group: "life_water", cell: STILL, anims: waterAnims }]),
   works: rows("life_works", WORK_CELL, () => stills({ ...WORKS, ...RAISED, ...VIADUCTS }, WORK_CELL)),
   arms: jobs(() => [{ group: "life_arm", cell: ARM_CELL, anims: armAnims }]),
   ramps: async () =>
