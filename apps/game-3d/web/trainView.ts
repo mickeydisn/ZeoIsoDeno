@@ -5,8 +5,8 @@ import { CAR } from "@iso-engine/game/trains.ts";
 import { WAGON_CAP } from "@iso-engine/game/trainCargo.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import type { Train } from "@iso-engine/game/trainTypes.ts";
-import { along } from "@iso-engine/game/trainCurve.ts";
-import { type Car, electricCar, fill, locomotiveCar, PIVOT, tender, wagonCar } from "./trainModels.ts";
+import { carPlace } from "@iso-engine/game/trainCurve.ts";
+import { type Car, electricCar, fill, locomotiveCar, tender, wagonCar } from "./trainModels.ts";
 import { stationModel } from "./trainStation.ts";
 import { trackGroup } from "./trainTrack.ts";
 
@@ -123,12 +123,9 @@ export class TrainView {
     else v.way += Math.max(0, v.at - before);
     v.cars.forEach((car, i) => {
       // the two bogies of the car, then the car between them
-      const pivot = i ? PIVOT : 0.7, mid = v!.at - i * CAR - CAR / 2;
-      const front = along(t.tiles, mid + pivot), back = along(t.tiles, mid - pivot);
-      const x = (front.x + back.x) / 2, z = (front.z + back.z) / 2;
+      const { x, z, yaw, front, back, pivot } = carPlace(t.tiles, v!.at, i, CAR);
       const fy = this.y(front.x, front.z), by = this.y(back.x, back.z);
       car.group.position.set(x, (fy + by) / 2 + 0.115, z);
-      const yaw = Math.atan2(front.x - back.x, front.z - back.z);
       car.group.rotation.set(-Math.atan2(fy - by, 2 * pivot), yaw, 0, "YXZ");
       // each bogie turns with its own piece of track
       car.bogies.forEach((b, j) => (b.rotation.y = (j ? back : front).yaw - yaw));
