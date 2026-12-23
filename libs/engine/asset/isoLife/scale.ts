@@ -13,7 +13,7 @@ export const P = 0.8 * TILE_HIGH;
 export const PEOPLE = P / 89;
 
 /** Height of each animal as it stands, to the top of its head, in P (a real one beside a person). */
-export const ANIMAL_IN_P = { horse: 1.25, deer: 1.5, cow: 0.95, sheep: 0.65, wolf: 0.65, boar: 0.6, hen: 0.36, rabbit: 0.38 } as const;
+export const ANIMAL_IN_P = { horse: 1.25, deer: 1.5, cow: 0.95, sheep: 0.65, wolf: 0.65, boar: 0.6, hen: 0.45, rabbit: 0.46 } as const;
 /** Height of each animal as first drawn, px. */
 export const ANIMAL_DRAWN = { horse: 93, deer: 113, cow: 75, sheep: 62, wolf: 67, boar: 54, hen: 41, rabbit: 47 } as const;
 /** The horse cart and the porter. */

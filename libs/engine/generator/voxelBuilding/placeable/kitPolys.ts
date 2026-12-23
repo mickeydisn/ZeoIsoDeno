@@ -1,8 +1,8 @@
 /** The kits of the 3D as figures of the iso sheets: sheet px, a touch more colour. Pure. */
-import { hexColor, modelFaces } from "../voxelEnv/stylize.ts";
-import type { Primitive, Vec3 } from "../voxelEnv/types.ts";
-import { WORKS_PALETTE } from "../../generator/voxelBuilding/kits/worksPalette.ts";
-import { PX_LEVEL, PX_TILE, type Poly } from "./solid.ts";
+import { hexColor, modelFaces } from "../../../asset/voxelEnv/stylize.ts";
+import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
+import { WORKS_PALETTE } from "../kits/worksPalette.ts";
+import { PX_LEVEL, PX_TILE, type Poly } from "../../../asset/isoLife/solid.ts";
 
 /** A little more saturated than the 3D, as the iso sheets are. */
 export function vivid(c: Vec3): number {
