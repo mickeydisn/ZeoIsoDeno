@@ -29,10 +29,10 @@ async function newGame(difficulty = "normal", name = "Zed") {
   await title();
   await clickText("Nouvelle partie");
   await clickText("Partie normale");
-  await clickText("Oui, recommencer");
   await page.waitForSelector(".ng-panel", { visible: true });
   await click(`.ng-card[data-id="${difficulty}"]`);
   await page.$eval(".ng-name", (e: any, n: any) => (e.value = n), name);
+  await page.waitForSelector(".ng-go:not([disabled])", { timeout: 60000 });
   await click(".ng-go");
   await click(".zm-skip");
   await page.waitForFunction("globalThis.__jeu?.session && globalThis.__w3d.mode === 'player' && !globalThis.__w3d.busy", { timeout: 90000 });

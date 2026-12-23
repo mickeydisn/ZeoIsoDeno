@@ -53,6 +53,18 @@ export function dropAuto(store: Store, worldId: string): boolean {
   return true;
 }
 
+/** Frees an autosave of another game, the last way to make room. False: there is none. */
+export function dropOtherAuto(store: Store): boolean {
+  for (let i = 0; i < (store.length ?? 0); i++) {
+    const key = store.key?.(i);
+    if (!key?.includes("zeoiso-auto-") || key.endsWith("-date")) continue;
+    store.removeItem(key);
+    store.removeItem(`${key}-date`);
+    return true;
+  }
+  return false;
+}
+
 /** A save text for this world: its state, or why it is refused (a sentence for the player). */
 export function checkSave(text: string, worldId: string): { state: GameState; error: "" } | { state: null; error: string } {
   const no = (error: string) => ({ state: null, error });

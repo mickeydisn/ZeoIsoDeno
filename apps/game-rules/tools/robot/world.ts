@@ -3,6 +3,7 @@
  * browser. The square around the start is generated once (about 5 s) and answers the questions of the
  * rules the way the page does (gameView.ts, works.ts): plants, ore amounts, water, ground to build on.
  */
+import { landConf } from "../../../../libs/engine/generator/map/lands.ts";
 import { parseMapFiles } from "../../../../libs/engine/generator/map/conf.ts";
 import { compileMap, generateRegion, oreAmountAt } from "../../../../libs/engine/generator/map/generate.ts";
 import { MAP_FILES } from "../../../../libs/engine/generator/map/types.ts";
@@ -32,8 +33,10 @@ const HALF = 288;
 /** Works.ts of the page: a plain rock is in the way of a building, an ore and a tree are not. */
 const inTheWay = (p: Plant) => p.sheet === "VoxRock" && !p.label.startsWith("vox_ore_");
 
-export function realWorld(rules: Rules, half = HALF, name = "bois-vallee"): RobotWorld {
-  const { conf } = parseMapFiles(Object.fromEntries(MAP_FILES.map((k) => [k, Deno.readTextFileSync(`${MAP_CONFIG_DIR}/${name}/${k}.json`)])));
+export function realWorld(rules: Rules, half = HALF, name = "bois-vallee", code = ""): RobotWorld {
+  const { conf: read } = parseMapFiles(Object.fromEntries(MAP_FILES.map((k) => [k, Deno.readTextFileSync(`${MAP_CONFIG_DIR}/${name}/${k}.json`)])));
+  // a drawn land (lands.ts), when its code is given
+  const conf = code ? landConf(read, code) : read;
   const map = compileMap(conf), size = half * 2;
   const land = generateRegion(conf, { x: -half, y: -half, size, step: 1 }, undefined, map);
   const at = (x: number, y: number) => (x < -half || y < -half || x >= half || y >= half ? -1 : (y + half) * size + x + half);

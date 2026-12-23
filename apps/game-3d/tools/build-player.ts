@@ -59,7 +59,8 @@ async function scripts(): Promise<void> {
   const main = await bundle("apps/game-3d/player/entry.ts");
   // a static host does not serve .ts: the worker of the world is built beside the page
   if (!main.includes('"./worker.ts"')) throw new Error("the worker of the world was not found in the bundle");
-  await write("main.js", main.replaceAll('"./worker.ts"', '"./worker.js"').replaceAll('"./soundWorker.ts"', '"./soundWorker.js"'));
+  await write("main.js", main.replaceAll('"./worker.ts"', '"./worker.js"').replaceAll('"./soundWorker.ts"', '"./soundWorker.js"').replaceAll('"./landWorker.ts"', '"./landWorker.js"'));
+  await write("landWorker.js", await bundle(`${WEB}landWorker.ts`));
   await write("worker.js", await bundle(`${WEB}worker.ts`));
   await write("soundWorker.js", await bundle(`${WEB}soundWorker.ts`));
 }

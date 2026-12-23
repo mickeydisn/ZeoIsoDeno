@@ -147,6 +147,8 @@ export class Works {
 
   constructor(private scene: Scene3D) {
     this.world = scene.world;
+    // hidden with the player on the title, they would change the number of lights: every shader made twice
+    scene.keepLights(this.fires.lights);
     this.moving = new MovingParts(scene.realMaterial, () => scene.effects.shadows);
     this.group.matrixAutoUpdate = false; // it never moves (see `still`)
     this.ghostCells.renderOrder = 15;

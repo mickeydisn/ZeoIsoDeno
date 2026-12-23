@@ -17,8 +17,11 @@ import { TROUVAILLES } from "./livreDonnees.ts";
 import { OrdersUi } from "./ordersWindow.ts";
 import { ResearchUi } from "./researchWindow.ts";
 import { saveKey } from "./session.ts";
+import { gameStore, type KeyedStore } from "./packedStore.ts";
 import { freeStore } from "./freePlay.ts";
 import { newGameScreen } from "./start/newGameScreen.ts";
+import { landPicker } from "./start/landPicker.ts";
+import { gamesList } from "./start/gamesList.ts";
 import { readLook, writeLook } from "./start/heroLook.ts";
 import { whereIWas } from "./start/summary.ts";
 import { showProblem } from "./start/errorScreen.ts";
@@ -39,7 +42,7 @@ const STORY_FALLBACK = [
 ];
 
 type View = "loading" | "title" | "story" | "pause" | "none";
-type Modal = "settings" | "livre" | "saves" | null;
+type Modal = "settings" | "livre" | "saves" | "games" | null;
 
 export interface Menus {
   /** À appeler quand le monde est lancé (la page a fini de tout lire). */
@@ -49,7 +52,7 @@ export interface Menus {
   settings(): Settings;
 }
 
-export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, enterGame: () => void, store: Storage = localStorage): Menus {
+export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, enterGame: () => void, store: KeyedStore = gameStore()): Menus {
   const query = new URLSearchParams(location.search);
   const direct = query.has("direct");
 
@@ -199,6 +202,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       titleMeta,
       ...(freeStore(store).getItem(saveKey(worldId())) ? [btn("Continuer « Tout débloqué »", () => (jeu.setFree(true), play()), "big")] : []),
       btn("Nouvelle partie", () => askKind(!!s), "big"),
+      ...(jeu.lands && jeu.lands.list().length ? [btn("Mes parties", () => openModal("games"), "big")] : []),
       btn("Sauvegardes", () => openModal("saves"), "big"),
       btn("Paramètres", () => openModal("settings"), "big"),
       btn("Livre de la civilisation", () => openModal("livre"), "big"),
@@ -225,7 +229,8 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   }
 
   function askNew(exists: boolean): void {
-    if (!exists && (!jeu.session || jeu.free)) return openSetup();
+    // with lands, a new game has its own: the game in progress is kept
+    if (jeu.lands || (!exists && (!jeu.session || jeu.free))) return openSetup();
     titleMenu.replaceChildren(
       h("p", { class: "zm-ask" }, "Effacer la partie en cours et recommencer ?"),
       btn("Oui, recommencer", () => openSetup(), "big danger"),
@@ -243,11 +248,13 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       difficulties: jeu.rules?.difficulties ?? [],
       skills: jeu.rules?.skills,
       look: readLook(store, worldId()),
+      land: jeu.lands && ((chosen) => landPicker({ draw: (w) => jeu.lands!.draw(w), taken: (c) => jeu.lands!.taken(c), chosen })),
       bodies: jeu.bodies,
       portrait: (look) => jeu.portrait(look),
       back: () => (setup.hidden = true, showTitle()),
       done: (choice) => {
         setup.hidden = true;
+        if (choice.land) jeu.setFree(false), jeu.lands!.open(choice.land);
         writeLook(store, worldId(), choice.look);
         jeu.prepare(choice);
         beginStory();
@@ -309,7 +316,8 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   function endStory(): void {
     jeu.setFree(false);
     jeu.forget();
-    store.removeItem(saveKey(worldId()));
+    // with lands, the new one has no save and the older games stay
+    if (!jeu.lands) store.removeItem(saveKey(worldId()));
     play();
   }
 
@@ -366,7 +374,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   function openModal(m: Exclude<Modal, null>): void {
     modal = m;
     listening = null;
-    modalBox.replaceChildren(...(m === "settings" ? settingsBody() : m === "saves" ? savesBody() : livreBody()));
+    modalBox.replaceChildren(...(m === "settings" ? settingsBody() : m === "saves" ? savesBody() : m === "games" ? gamesBody() : livreBody()));
     modalLayer.hidden = false;
     modalBox.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
   }
@@ -572,6 +580,21 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       ...KEY_GROUPS.flatMap((g) => [h("h4", {}, g), ...ACTIONS.filter((a) => a.group === g).map(row)]),
       h("p", { class: "zs-note" }, "Fixes : Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom)."),
     );
+  }
+
+  function gamesBody(): HTMLElement[] {
+    return [head("Mes parties"), gamesList({
+      lands: jeu.lands!,
+      describe,
+      play(code) {
+        closeModal();
+        jeu.setFree(false);
+        jeu.lands!.open(code);
+        showTitle();
+        play();
+      },
+      again: () => openModal("games"),
+    })];
   }
 
   function livreBody(): HTMLElement[] {
