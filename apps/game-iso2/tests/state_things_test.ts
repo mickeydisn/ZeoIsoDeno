@@ -13,7 +13,7 @@ const rules = {
   ] as unknown as BuildDef[],
 } as Rules;
 const placed = (build: string, more: Partial<Placed> = {}) => ({ id: 7, build, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [], ...more }) as unknown as Placed;
-const draw = (p: Placed) => buildingThings({ placed: [p] } as unknown as GameState, rules) as any[];
+const draw = (p: Placed) => buildingThings({ placed: [p], citizens: [] } as unknown as GameState, rules) as any[];
 
 Deno.test("a site grows by steps with its bar, a built fire burns", () => {
   assertEquals(draw(placed("campfire", { built: false, progress: 0 })).map((t) => t.label), ["site_1_0"]);
@@ -51,4 +51,11 @@ Deno.test("the line in hand is drawn with the very pieces that are laid, over wa
   const erased = of(paths);
   assertEquals(withRoute(erased, { ...route!, erase: true }), erased);
   assertEquals(withRoute(erased, { ...route!, bad: [{ x: 2, y: 1 }] }), erased);
+});
+
+Deno.test("state things: a sign over the home that no path joins", () => {
+  const p = { id: 7, build: "hut", built: true, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], store: [] };
+  const citizens = [{ job: null, home: 7, why: { code: "no_path_home" } }, { job: null, home: 7, why: { code: "no_path_home" } }];
+  const signs = (buildingThings({ placed: [p], citizens } as unknown as GameState, rules) as any[]).filter((t) => t.shape === "sign");
+  assertEquals(signs.map((t) => t.id), ["cut-7"]);
 });

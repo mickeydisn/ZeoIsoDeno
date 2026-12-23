@@ -7,7 +7,7 @@ import { OUTING_EVERY, OUTING_FIRST, outingNow } from "../../../libs/engine/game
 import { alertsOf } from "../../../libs/web/gameUi/alerts.ts";
 import { iconUrl } from "../../../libs/web/gameUi/icons.ts";
 import { VISIT_EVERY, VISIT_FIRST, VISIT_STAYS, visitNow } from "../../../libs/engine/game/visits.ts";
-import { reduce } from "../../../libs/engine/game/state.ts";
+import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
@@ -87,4 +87,21 @@ Deno.test("alerts say the repair; big moments; each tool has its own picture", a
   assertEquals(momentsOf([{ type: "ageUp", age: 3, builds: rules!.builds.filter((b) => b.age === 3).map((b) => b.id) }], s, rules!).length, 1);
   assertEquals(momentsOf([{ type: "citizenArrived", id: 1, x: 0, y: 0 }], { ...s, citizens: s.citizens.slice(0, 10) }, rules!)[0].title, "10 habitants !");
   assert(new Set(["pickaxe", "knife", "hammer", "shovel"].map(iconUrl)).size === 4);
+});
+
+Deno.test("to do: at every age, no step of the quests sends the player to what a later age gives", () => {
+  const quests = rules!.objectives.filter((o) => o.line === "minute");
+  for (let age = 1; age <= rules!.ages.length; age++) {
+    for (const q of quests) {
+      const s = newGame(rules!, { seed: 3, start: { x: 0, y: 0 }, arrival: { x: -20, y: 0 }, wreck: false });
+      s.age = age;
+      s.done.push(...quests.slice(0, quests.indexOf(q)).map((o) => o.id));
+      const t = todoOf(s, rules!, tell);
+      for (const mark of t.marks) {
+        const id = /\[data-build=(\w+)\]/.exec(mark)?.[1];
+        if (id) assert(rules!.builds.find((b) => b.id === id)!.age <= age, `age ${age}, ${q.id}: ${t.line}`);
+      }
+      if (t.item === "iron_ore") assert(age >= 2, `age ${age}, ${q.id}: ${t.line}`);
+    }
+  }
 });

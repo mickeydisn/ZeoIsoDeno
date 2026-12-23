@@ -12,7 +12,11 @@ interface Effect {
   end?: () => void;
 }
 
-const still = (id: string, label: string, x: number, y: number): SceneSprite => ({ kind: "sprite", id, label, x, y, w: 1, h: 1, dir: "NE" });
+/** A label may end with the way it is turned (a stone's picture does): that is the direction of the sprite, not a part of its name. */
+const still = (id: string, label: string, x: number, y: number): SceneSprite => {
+  const turned = /^(.+)_(NE|NW|SW|SE)$/.exec(label);
+  return { kind: "sprite", id, label: turned?.[1] ?? label, x, y, w: 1, h: 1, dir: (turned?.[2] ?? "NE") as SceneSprite["dir"] };
+};
 
 export class Effects {
   private all = new Map<string, Effect>();

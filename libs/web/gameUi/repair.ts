@@ -121,7 +121,7 @@ function lend(s: GameState, rules: Rules, to: Placed): Repair | null {
   const [from] = s.placed.filter((p) => p.built && p.id !== to.id && crewOf(p.id))
     .sort((a, b) => Number(crewOf(b.id) > 1) - Number(crewOf(a.id) > 1) || held(b) - held(a));
   if (!from) return null;
-  return { label: `Prendre un habitant (${nameOf(rules, from.build)})`, fix: { do: "set", id: from.id, set: { crew: crewOf(from.id) - 1 } } };
+  return { label: `Prendre un habitant (${rules.builds.find((b) => b.id === from.build)?.name ?? from.build})`, fix: { do: "set", id: from.id, set: { crew: Math.min(crewOf(from.id) - 1, placesOf(rules.builds.find((b) => b.id === from.build)!)) } } };
 }
 
 /** Is a bed of the camp still empty? */

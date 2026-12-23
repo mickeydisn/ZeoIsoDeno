@@ -103,19 +103,29 @@ export class Player {
         const here = await this.pos();
         if (Math.hypot(here.x - x, here.y - y) <= near) return true;
         const way: At[] | null = await this.ask(`(${WAY})(${x}, ${y}, ${near})`);
-        if (!way) return false;
-        let i = 0, since = Date.now();
+        if (!way) return console.log("walk: no way from", JSON.stringify(here), "to", x, y), false;
+        // only the turns: a straight run is walked in one go (on a busy PC a key moves him a whole tile at a time)
+        const turns = way.filter((q, n) => n === way.length - 1 || n > 0 && (q.x - way[n - 1].x !== way[n + 1].x - q.x || q.y - way[n - 1].y !== way[n + 1].y - q.y));
+        way.splice(0, way.length, ...turns);
+        let i = 0, since = Date.now(), last = here, step = 0;
         while (i < way.length) {
           const p = await this.pos(), dx = way[i].x - p.x, dy = way[i].y - p.y;
-          if (Math.hypot(dx, dy) < (i === way.length - 1 ? 0.25 : 0.4)) {
+          step = Math.hypot(p.x - last.x, p.y - last.y), last = p;
+          if (Math.hypot(p.x - x, p.y - y) <= near) return true;
+          if (Math.hypot(dx, dy) < Math.max(i === way.length - 1 ? 0.25 : 0.4, Math.min(0.8, step * 0.6))) {
             i++, since = Date.now();
             continue;
           }
-          if (Date.now() - since > 2500) break; // stuck: another way
+          if (Date.now() - since > 2500) { // stuck: another way
+            console.log("walk: stuck at", JSON.stringify(p), "going to", JSON.stringify(way[i]), await this.ask("JSON.stringify(__iso.scene.solids(__iso.scene.walk.pos.x, __iso.scene.walk.pos.y))"), await this.ask("[...document.querySelectorAll('[data-dialog]')].filter((d) => d.offsetWidth).map((d) => d.dataset.dialog).join()"));
+            break;
+          }
           const up = (dx + dy) * Math.SQRT1_2, side = (dx - dy) * Math.SQRT1_2, keys: string[] = [];
           if (Math.abs(up) > 0.12) keys.push(up > 0 ? "KeyW" : "KeyS");
           if (Math.abs(side) > 0.12) keys.push(side > 0 ? "KeyD" : "KeyA");
           await hold(keys);
+          // close to the mark: a short tap, or a slow page overshoots it for ever
+          if (Math.hypot(dx, dy) < 0.8) await wait(Math.hypot(dx, dy) * 120), await hold([]);
           await wait(16);
         }
         if (i >= way.length) return true;
