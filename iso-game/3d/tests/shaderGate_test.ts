@@ -15,9 +15,12 @@ function falseRenderer(parallel: boolean) {
     ACTIVE_UNIFORMS: UNIFORMS,
     done: false,
     blocked: false,
+    deleted: false,
+    isProgram: () => !card.deleted,
     getExtension: () => parallel ? { COMPLETION_STATUS_KHR: DONE } : null,
     isContextLost: () => false,
     getProgramParameter(_p: unknown, what: number) {
+      if (card.deleted) throw new Error("WebGL: attempt to use a deleted object");
       if (what === DONE) return card.done;
       if (!card.done) card.blocked = true;
       return 3;
@@ -49,6 +52,15 @@ Deno.test("shader gate: a program still linking is not waited for, its draw come
   check(gate.pending() === 0, "linked");
   draw(material);
   check(drawn.length === 1 && !card.blocked, "drawn once linked");
+});
+
+Deno.test("shader gate: a program deleted while it links is forgotten, never asked about again", () => {
+  const { card, renderer, draw } = falseRenderer(true);
+  const gate = gateShaders(renderer);
+  draw(new THREE.MeshPhongMaterial());
+  check(gate.pending() === 1, "on the way");
+  card.deleted = true;
+  check(gate.pending() === 0, "forgotten without a question to the card");
 });
 
 Deno.test("shader gate: a screen pass is never left out, and without the extension nothing changes", () => {
