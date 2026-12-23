@@ -10,7 +10,8 @@ import { onlyNew, renderCell } from "@iso-engine/asset/isoLife/sheet.ts";
 import { RAMP_DEG, LEVEL, RAMP_TILES } from "@iso-engine/asset/isoLife/relief.ts";
 import { WORKS } from "@iso-engine/asset/isoLife/works.ts";
 import { CARS } from "./loads.ts";
-import { fitCell, tall, TRAINS } from "./vehicles.ts";
+import { fitCell } from "./vehicles.ts";
+import { TRAINS } from "./trainFigures.ts";
 import type { Row } from "./rows.ts";
 
 const HEADINGS = [0, 90, 180, 270];
@@ -20,7 +21,7 @@ const lean = (faces: Poly[], deg: number): Poly[] => move(faces, (p) => pitch(p,
 
 /** The cars and the loads of the trains, one cell for them all. */
 export function rampCars() {
-  const cars = Object.entries(TRAINS).map(([name, draw]) => ({ name: `veh_${name}`, faces: tall(draw(0)) }));
+  const cars = Object.entries(TRAINS).map(([name, draw]) => ({ name: `veh_${name}`, faces: draw(0) }));
   const loads = CARS.filter((c) => c.car !== "charrette").flatMap(({ car, families, body, load }) =>
     families.flatMap((family) => [0, 1, 2].map((level) => ({ name: `load_${car}_${family}_${level + 1}`, base: body(), extra: load(family, level) })))
   );

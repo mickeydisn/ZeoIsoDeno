@@ -3,11 +3,11 @@
  * the car's own sprite (same cell, anchor and directions): only what the load
  * changes is kept.
  */
-import { cargoHeap } from "@iso-engine/generator/voxelBuilding/kits/trainWagons.ts";
 import { ball, bar, box, type Poly } from "@iso-engine/asset/isoLife/solid.ts";
 import { HALF_TURN } from "@iso-engine/asset/isoLife/sheet.ts";
 import type { Job } from "./job.ts";
-import { cart, fitCell, kit, tall, TRAINS } from "./vehicles.ts";
+import { cart, fitCell } from "./vehicles.ts";
+import { cargo, heaped, TRAINS } from "./trainFigures.ts";
 
 const HEAP = [2, 4, 7];
 /** Places on a deck: along, across, up (in steps of a piece). */
@@ -23,12 +23,13 @@ function heap(family: string, level: number, x: number, z: number, step: number)
   });
 }
 
+
 const WAGON_ITEM: Record<string, string> = { wood: "wood", stone: "stone", ore: "iron_ore" };
 
 export const CARS: { car: string; families: string[]; body: () => Poly[]; load: (family: string, level: number) => Poly[] }[] = [
   { car: "charrette", families: ["wood", "stone", "ore", "crate"], body: () => cart(0), load: (f, l) => heap(f, l, -35, 44, 12) },
-  { car: "wagon", families: ["stone", "ore", "crate"], body: () => tall(TRAINS.wagon()), load: (f, l) => tall(f === "crate" ? heap(f, l, 0, 32, 20) : kit(cargoHeap(WAGON_ITEM[f], [1, 2, 4][l]))) },
-  { car: "wagon_log", families: ["wood"], body: () => tall(TRAINS.wagon_log()), load: (_f, l) => tall(kit(cargoHeap("wood", [1, 2, 4][l]))) },
+  { car: "wagon", families: ["stone", "ore", "crate"], body: () => TRAINS.wagon(), load: (f, l) => f === "crate" ? heaped(heap(f, l, 0, 32, 20)) : cargo("wagon", WAGON_ITEM[f], [1, 2, 4][l]) },
+  { car: "wagon_log", families: ["wood"], body: () => TRAINS.wagon_log(), load: (_f, l) => cargo("wagon_log", "wood", [1, 2, 4][l]) },
 ];
 
 export function loadJobs(): Job[] {
