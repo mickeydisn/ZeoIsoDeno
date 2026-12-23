@@ -153,7 +153,7 @@ const tree: Piece = (rng) => {
   const clump = (x: number, y: number, z: number, rx: number, rz: number) =>
     out.push({ shape: "blob", detail: 1, role: leaf(), pos: [x, y, z], scale: [rx, rx, rz], jitter: 0.26, seed: Math.floor(rng() * 999) });
   clump(0, 0, 0.98, 0.42, 0.36);
-  for (let i = 0; i < 6; i++) clump(Math.cos(i * 1.05) * 0.27, Math.sin(i * 1.05) * 0.27, 0.82 + rng() * 0.3, 0.23, 0.19);
+  for (let i = 0; i < 6; i++) clump(Math.cos(i * 1.05) * 0.245, Math.sin(i * 1.05) * 0.245, 0.82 + rng() * 0.3, 0.23, 0.19);
   for (let i = 0; i < 9; i++) clump(Math.cos(i * 0.7 + 0.4) * 0.3 * rng(), Math.sin(i * 0.7 + 0.4) * 0.3, 1.02 + rng() * 0.22, 0.14, 0.12);
   clump(0.03, -0.03, 1.27, 0.25, 0.2);
   return out;
