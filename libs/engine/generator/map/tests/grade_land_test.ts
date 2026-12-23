@@ -68,3 +68,19 @@ Deno.test("200 lines on 10 maps keep every rule of the relief", () => {
   console.log(count);
   assert(count.laid > 100 && count.ramps > 0 && count.moved > 0 && count.bridges > 0);
 });
+
+Deno.test("a land in blocks asks for a bridge only over the tiles drawn as water; the 3D land, from the first wet corner", () => {
+  let shore = 0;
+  for (const code of CODES.slice(0, 5)) {
+    const conf = landConf(base, code), blocks = new GameLand(conf, plants, { earthworks: true }), slopes = new GameLand(conf, plants);
+    for (let y = -60; y < 60; y += 3) {
+      for (let x = -60; x < 60; x++) {
+        const wet = blocks.view.water([{ x, y }]).length > 0, corner = slopes.view.water([{ x, y }]).length > 0;
+        assertEquals(wet, blocks.wetTile(x, y), `${code} ${x},${y}`);
+        if (corner && !wet) shore++;
+      }
+    }
+  }
+  assert(shore > 0, "the shores of these maps show the difference");
+  console.log(`${shore} tiles of 24000 were called water and drawn as land`);
+});

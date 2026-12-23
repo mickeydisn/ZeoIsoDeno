@@ -562,8 +562,9 @@
         {
           "id": "niveaux",
           "title": "Niveaux 2 et 3 et changements d'âge",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "97 bâtiments montent de niveau."
         },
         {
           "id": "poids",
@@ -1133,14 +1134,14 @@
         {
           "id": "apercu-terrassement",
           "title": "Voir avant de poser ce qui va changer",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Cases à creuser ou à remblayer en couleur, et la raison d'un refus en clair."
         },
         {
           "id": "ne-rien-casser",
           "title": "Ne jamais bouger le sol sous un bâtiment, l'eau ou une autre voie",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "detail": "Testé : aucun bâtiment, eau ou autre voie déplacé. À voir dans le jeu."
         },
