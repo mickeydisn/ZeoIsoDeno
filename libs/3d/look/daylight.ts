@@ -29,13 +29,13 @@ interface Key {
 }
 
 // golden afternoon (16.5) = the colours the game had before the clock.
-// Dawn is clear, pink and cold; dusk orange gold against violet shade; the night
+// Dawn is clear and pink, cool only in the shade (a game starts there: the grass stays green); dusk orange gold against violet shade; the night
 // a cold blue, where only the fires keep some orange.
 const NIGHT = { sun: 0x4c80ff, sunK: 0.3, sky: 0x3864f8, ground: 0x142878, skyK: 0.85, warm: -1.2, exp: 1.05, horizon: 0x142650, mid: 0x0e1c44, top: 0x07102e };
 const KEYS: Key[] = [
   { h: 0, ...NIGHT },
   { h: 4.8, ...NIGHT },
-  { h: 6.6, sun: 0xffbcd8, sunK: 1.05, sky: 0x8cb8ff, ground: 0x7890d8, skyK: 1.75, warm: -1.4, exp: 1.48, shade: 0x6482c4, lit: 0x8e8290, horizon: 0xf6c4d4, mid: 0xbcbcea, top: 0x6c90cc },
+  { h: 6.6, sun: 0xffc8a0, sunK: 1.1, sky: 0xaac4f0, ground: 0x8a8660, skyK: 1.6, warm: -0.2, exp: 1.46, shade: 0x7c88a0, lit: 0x90867c, horizon: 0xf6c4d4, mid: 0xbcbcea, top: 0x6c90cc },
   { h: 9, sun: 0xffe6c0, sunK: 0.95, sky: 0xb4cef0, ground: 0x8c8450, skyK: 1.6, warm: 0.15, exp: 1.46, shade: 0x8e9086, lit: 0x868878, horizon: 0xe6dccb, mid: 0xa0c2dc, top: 0x4a80b8 },
   { h: 13, sun: 0xfff4e4, sunK: 1.1, sky: 0xb8d4f5, ground: 0x908852, skyK: 1.7, warm: 0.25, exp: 1.44, shade: 0x8e9086, lit: 0x868878, horizon: 0xdfe6e8, mid: 0x8fbbe0, top: 0x3f78b8 },
   { h: 16.5, sun: 0xffdcae, sunK: 1.0, sky: 0xa9c8f2, ground: 0x8a7e4e, skyK: 1.5, warm: 0.15, exp: 1.42, shade: 0x8a8c86, lit: 0x858678, horizon: 0xd9dcd6, mid: 0x9fc0dc, top: 0x4a7fb5 },

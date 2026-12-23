@@ -48,7 +48,9 @@ export function seasonLook(season: number, t: number): void {
   const a = KEYS[i % 4], b = KEYS[(i + 1) % 4];
   SEASON.grass.value.setRGB(lerp(a.grass[0], b.grass[0], f), lerp(a.grass[1], b.grass[1], f), lerp(a.grass[2], b.grass[2], f));
   SEASON.leaf.value.setRGB(lerp(a.leaf[0], b.leaf[0], f), lerp(a.leaf[1], b.leaf[1], f), lerp(a.leaf[2], b.leaf[2], f));
-  SEASON.snow.value = lerp(a.snow, b.snow, f);
+  // the thaw is over when spring opens: a game starts on the 1st of March, and half a winter's snow
+  // turned its grass grey
+  SEASON.snow.value = i % 4 === 3 ? a.snow * Math.max(0, 1 - 2 * f) : lerp(a.snow, b.snow, f);
   // full around the middle of autumn (keyframe 2), gone at the middle of the seasons beside it
   SEASON.autumn.value = Math.min(1, 1.6 * Math.max(0, 1 - Math.abs(p - 2)));
   const fall = lerp(a.fall, b.fall, f);
