@@ -5,6 +5,7 @@ import { h } from "../../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { actionsOf } from "@iso-engine/game/upgrade.ts";
 import type { Action, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
+import { levelCard } from "./levelCard.ts";
 import { extrasLines } from "./extrasInfo.ts";
 
 export function buildingExtras(s: GameState, rules: Rules, p: Placed, act: (a: Action) => void): HTMLElement[] {
@@ -25,11 +26,11 @@ export function buildingExtras(s: GameState, rules: Rules, p: Placed, act: (a: A
   }
   const given = p.gear ? rules.items.find((i) => i.id === p.gear)?.name : undefined;
   if (given) lines.push(h("p", { class: "bx-line" }, `Outil du poste : ${given}`));
-  return [...lines, ...buttons];
+  return [...levelCard(s, rules, p, act), ...lines, ...buttons];
 }
 
 /** A building with something to show here, even without a post or a store. */
 export const hasExtras = (rules: Rules, build: string): boolean => {
   const d = rules.builds.find((b) => b.id === build);
-  return !!d && !!(d.power || d.pole || d.light || d.robots || d.upgrades || d.reconvert || d.extractor);
+  return !!d && !!(d.power || d.pole || d.light || d.robots || d.upgrades || d.reconvert || d.extractor || d.levels);
 };

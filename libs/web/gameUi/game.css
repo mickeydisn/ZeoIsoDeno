@@ -195,6 +195,13 @@
 .jeu-bag .pace { display: flex; align-items: center; gap: 12px; }
 .jeu-bag .pace .fill { flex: 1; }
 .jeu-bag .machine { display: flex; flex-direction: column; gap: 7px; }
+.jeu-bag .bx-stars { font-size: 30px; color: #f2c14e; margin: 0; text-align: center; }
+.jeu-bag .bx-prices { display: flex; justify-content: center; gap: 14px; }
+.jeu-bag .bx-price { display: flex; align-items: center; gap: 4px; font-size: 18px; }
+.jeu-bag .bx-price i { width: 34px; height: 34px; background: center / contain no-repeat; image-rendering: pixelated; }
+.jeu-bag .bx-why { margin: 0; color: #f0a070; text-align: center; }
+.jeu-hud .jeu-bag .bx-change:disabled { opacity: 0.45; }
+.jeu-hud .jeu-bag .bx-small { opacity: 0.7; font-size: 12px; align-self: center; }
 .jeu-bag .crew { display: flex; align-items: center; gap: 8px; }
 .jeu-bag .crew h3 { margin: 0; }
 .jeu-bag .crew .slots { flex: 1; display: flex; gap: 4px; }
