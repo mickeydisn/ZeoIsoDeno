@@ -20,16 +20,25 @@ export interface Stand {
   lod?: number;
 }
 
+export interface Board {
+  shadows?: boolean;
+  tilt?: number;
+  ground?: number;
+  people?: Record<string, unknown>;
+}
+
 /** A board: rows of figures seen a little from above, `pixels` a metre, with a word under each column. */
-(globalThis as any).__board = async (rows: Stand[][], pixels: number, words: string[], shadows = false) => {
-  await loadKit();
+(globalThis as any).__board = async (rows: Stand[][], pixels: number, words: string[], opts: Board = {}) => {
+  const k = await loadKit(), shadows = opts.shadows ?? false;
+  // entries made for this board only (a naked body of each shape)
+  Object.assign(k.people.parts.people, opts.people ?? {});
   const columns = Math.max(...rows.map((r) => r.length)), cell = { w: 1.25, h: 2.3 };
   const width = Math.round(columns * cell.w * pixels), height = Math.round(rows.length * cell.h * pixels);
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
   useFilmLight(renderer);
-  renderer.setClearColor(0x6b6a4e, shadows ? 0 : 1);
+  renderer.setClearColor(opts.ground ?? 0x6b6a4e, shadows ? 0 : 1);
   // shadows: black shapes from the game's high camera (the contact spot is too faint to count)
-  const tilt = shadows ? 0.95 : 0.45;
+  const tilt = opts.tilt ?? (shadows ? 0.95 : 0.5);
   renderer.setSize(width, height);
   const out = document.createElement("canvas"), ctx = out.getContext("2d")!;
   out.width = width;

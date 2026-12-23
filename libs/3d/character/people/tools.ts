@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import type { Tile } from "./atlas.ts";
 
-export type Tool = "axe" | "pick" | "hammer" | "stick" | "sickle" | "ladle" | "spear" | "staff";
+export type Tool = "axe" | "pick" | "hammer" | "stick" | "sickle" | "ladle" | "spear" | "staff" | "cane" | "maul" | "hoe" | "fish" | "mallet";
 export interface Part {
   g: THREE.BufferGeometry;
   tile: Tile;
@@ -80,7 +80,43 @@ function staff(): Part[] {
   ];
 }
 
-export const toolParts = (tool: Tool): Part[] => ({ axe, pick, hammer, stick, sickle, ladle, spear, staff })[tool]();
+/** A walking staff as tall as the chest, held upright, a knob and a ribbon at the top. */
+function cane(): Part[] {
+  return [
+    { g: new THREE.CylinderGeometry(0.026, 0.02, 1.45, 7).rotateX(Math.PI / 2).translate(0, 0, -0.17), tile: "wood" },
+    { g: new THREE.SphereGeometry(0.065, 10, 8).translate(0, 0, 0.6), tile: "rope" },
+    ...binding([0.48, 0.52]),
+  ];
+}
+
+/** The smith's great hammer. */
+function maul(): Part[] {
+  return [...haft(0.9), { g: new THREE.CylinderGeometry(0.105, 0.105, 0.3, 10).translate(0, 0, 0.6), tile: "bark" }, ...binding([0.46])];
+}
+
+function hoe(): Part[] {
+  return [
+    { g: new THREE.CylinderGeometry(0.024, 0.026, 1.25, 7).rotateX(Math.PI / 2).translate(0, 0, -0.1), tile: "wood" },
+    { g: new THREE.BoxGeometry(0.2, 0.17, 0.035).translate(0, -0.08, 0.5), tile: "steel" },
+    ...binding([0.45]),
+  ];
+}
+
+/** A short rod with two fish hanging from it by their line. */
+function fish(): Part[] {
+  const one = (z: number, long: number): Part[] => [
+    { g: new THREE.CylinderGeometry(0.004, 0.004, 0.16, 4).translate(0, -0.08, z), tile: "rope" },
+    { g: new THREE.SphereGeometry(0.07, 10, 8).scale(0.9, 1, 2.2).rotateX(Math.PI / 2).translate(0, -0.16 - long, z), tile: "edge" },
+    { g: new THREE.ConeGeometry(0.065, 0.09, 4).scale(0.3, 1, 1).translate(0, -0.33 - long, z), tile: "edge" },
+  ];
+  return [{ g: new THREE.CylinderGeometry(0.018, 0.024, 0.7, 7).rotateX(Math.PI / 2).translate(0, 0, 0.15), tile: "wood" }, ...one(0.34, 0), ...one(0.48, 0.05)];
+}
+
+function mallet(): Part[] {
+  return [...haft(0.62), { g: new THREE.CylinderGeometry(0.085, 0.085, 0.26, 10).translate(0, 0, 0.34), tile: "bark" }, ...binding([0.24])];
+}
+
+export const toolParts = (tool: Tool): Part[] => ({ axe, pick, hammer, stick, sickle, ladle, spear, staff, cane, maul, hoe, fish, mallet })[tool]();
 
 /** One group of a geometry as a geometry of its own (the side and the cuts of a trunk have their own tiles). */
 function group(source: THREE.BufferGeometry, i: number): THREE.BufferGeometry {

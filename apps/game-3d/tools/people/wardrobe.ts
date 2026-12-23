@@ -18,6 +18,9 @@ export interface Sewing {
   tear(a: number): number;
 }
 
+/** Lower garments fit round the hips, not round the hands hanging beside them. */
+const HIPS = 0.23;
+
 export function wardrobe({ garment, flesh, skeleton, at, tear }: Sewing): void {
   const waist = at("pelvis").y + 0.1, knee = at("calf_l").y, ankle = at("foot_l").y, neck = at("neck_01").y;
   const trunk = (v: Vertex) => /^(spine|pelvis|clavicle)/.test(v.joint);
@@ -38,13 +41,13 @@ export function wardrobe({ garment, flesh, skeleton, at, tear }: Sewing): void {
     (v) => 0.055 + 0.014 * Math.sin(v.x * 90) * Math.sin(v.y * 75 + v.z * 60), 10), 2200);
 
   // lower parts
-  garment("kilt", "cloth", hung([flesh], skeleton, waist + 0.02, knee + 0.1, -Math.PI, Math.PI, 0.05, 0.03), 600);
-  garment("longskirt", "cloth", hung([flesh], skeleton, waist + 0.03, ankle + 0.2, -Math.PI, Math.PI, 0.055, 0.02), 700);
-  garment("robe", "cloth", hung([flesh], skeleton, waist + 0.05, ankle + 0.03, -Math.PI, Math.PI, 0.06, 0), 700);
-  garment("loincloth", "cloth", hung([flesh], skeleton, waist, knee + 0.04, -0.65, 0.65, 0.05, 0.04), 200);
+  garment("kilt", "cloth", hung([flesh], skeleton, waist + 0.02, knee + 0.1, -Math.PI, Math.PI, 0.05, 0.03, HIPS), 600);
+  garment("longskirt", "cloth", hung([flesh], skeleton, waist + 0.03, ankle + 0.2, -Math.PI, Math.PI, 0.055, 0.02, HIPS), 700);
+  garment("robe", "cloth", hung([flesh], skeleton, waist + 0.05, ankle + 0.03, -Math.PI, Math.PI, 0.06, 0, HIPS), 700);
+  garment("loincloth", "cloth", hung([flesh], skeleton, waist, knee + 0.04, -0.65, 0.65, 0.05, 0.04, HIPS), 200);
 
   // overs
-  garment("apron_long", "cloth", hung([flesh], skeleton, waist + 0.02, ankle + 0.17, -0.95, 0.95, 0.085, 0.015), 300);
+  garment("apron_long", "cloth", hung([flesh], skeleton, waist + 0.02, ankle + 0.17, -0.95, 0.95, 0.085, 0.015, HIPS), 300);
   garment("bib", "cloth", cut((v) => trunk(v) && v.z > 0.03 && v.y > waist - 0.03 && v.y < neck - 0.1 && Math.abs(v.x) < 0.16, 0.06, 14), 500);
   garment("cape", "cloth", hung([flesh], skeleton, neck - 0.07, knee - 0.05, Math.PI * 0.55, Math.PI * 1.45, 0.07, 0.06), 600);
   garment("poncho", "cloth", hung([flesh], skeleton, neck - 0.05, waist - 0.02, -Math.PI, Math.PI, 0.055, 0.07), 700);
