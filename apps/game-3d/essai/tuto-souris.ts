@@ -185,14 +185,19 @@ async function placeHere(build: string) {
 /** A trail from below one building to below another: the mouse is held and goes round the trees and buildings. */
 async function trail(a: any, c: any) {
   const end = (q: any) => ({ x: Math.floor(q.cells.reduce((n: number, k: any) => n + k.x, 0) / q.cells.length), y: Math.max(...q.cells.map((k: any) => k.y)) + 1 });
+  // any free tile beside a building will do
+  const beside = (q: any) => q.cells.flatMap((k: any) => [[k.x, k.y + 1], [k.x + 1, k.y], [k.x - 1, k.y], [k.x, k.y - 1]]).filter(([x, y]: number[]) => !q.cells.some((k: any) => k.x === x && k.y === y));
   const s = end(a), t = end(c);
   await walk((s.x + t.x) / 2 + 0.5, (s.y + t.y) / 2 + 2, 3);
   const tiles = await js(`(() => {
     const j = __jeu, taken = new Set(j.session.state.placed.flatMap((p) => p.cells.map((c) => c.x + "," + c.y)));
-    const from = new Map([["${s.x},${s.y}", null]]), todo = [[${s.x}, ${s.y}]];
+    const free = ([x, y]) => !taken.has(x + "," + y) && !j.world.plantAt(x, y, true) && !j.view.water([{ x, y }]).length;
+    const starts = ${JSON.stringify(beside(a))}.filter(free), goals = new Set(${JSON.stringify(beside(c))}.filter(free).map((q) => q.join(",")));
+    const from = new Map(starts.map((q) => [q.join(","), null])), todo = [...starts];
+    let end = "";
     for (let n = 0; n < todo.length && n < 6000; n++) {
       const [cx, cy] = todo[n];
-      if (cx === ${t.x} && cy === ${t.y}) break;
+      if (goals.has(cx + "," + cy)) { end = cx + "," + cy; break; }
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const x = cx + dx, y = cy + dy, k = x + "," + y;
         if (from.has(k) || taken.has(k) || j.world.plantAt(x, y, true) || j.view.water([{ x, y }]).length) continue;
@@ -201,7 +206,7 @@ async function trail(a: any, c: any) {
       }
     }
     const path = [];
-    for (let k = "${t.x},${t.y}"; k && from.has(k); k = from.get(k)) path.unshift(k.split(",").map(Number));
+    for (let k = end; k && from.has(k); k = from.get(k)) path.unshift(k.split(",").map(Number));
     return path;
   })()`) as number[][];
   if (tiles.length < 2) return console.log("no way for the trail", JSON.stringify([s, t]));
@@ -237,19 +242,21 @@ try {
   await p.waitForFunction("globalThis.__jeu?.session && __jeu.tutorial.now", { timeout: 90000, polling: 500 });
   await wait(3000);
   await clickText("×4");
-  let last = "", same = 0;
+  let last = "", step = "", same = 0;
   while (left() > 0) {
     const n = await now(), g = n.g;
     if (!g) break;
     const sig = `${g.id} ${g.text}`;
+    if (g.id !== step) step = g.id, same = 0;
+    else same++;
     if (sig !== last) {
-      last = sig, same = 0;
+      last = sig;
       console.log(Math.round((Date.now() - born) / 1000), "s:", n.card);
       await shot(`tuto-${String(g.at).padStart(2, "0")}-${g.id}-${g.text.replace("tuto_", "")}`);
-    } else if (++same === 12) await shot(`stuck-${g.id}`), console.log("still", sig, JSON.stringify(g.needs));
+    } else if (same === 12) await shot(`stuck-${g.id}`), console.log("still", sig, JSON.stringify(g.needs));
     if (n.unlocks.includes("pont")) break;
     // a step the land does not give: the player passes it
-    if (same > 25 && g.skippable) {
+    if (same > 14 && g.skippable) {
       console.log("PASSED BY", g.id, g.text);
       await shot(`skip-${g.id}`);
       await click(".jeu-tuto [data-skip]");
@@ -306,7 +313,7 @@ try {
       await key("Escape");
       await wait(1000);
     } else await wait(1500);
-    if (same > 60) break;
+    if (same > 90) break;
   }
   const n = await now();
   await wait(1000);
