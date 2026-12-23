@@ -1,0 +1,79 @@
+/// <reference lib="dom" />
+/** The short messages under the tabs, the gains that rise ("+3 Bois"), and what is said beside the pointer. */
+import { h } from "../../../../../../libs/web/dom.ts";
+import { nameOf } from "@iso-engine/game/rules.ts";
+import type { Rules } from "@iso-engine/game/types.ts";
+import type { Tip } from "../../../../../../libs/web/gameUi/hud.ts";
+import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { icon, picture } from "../icons.ts";
+import type { Say } from "../types.ts";
+
+const MESSAGE_SECONDS = 4;
+/** Gains of the same item closer than this add up. */
+const SAME_GAIN_MS = 900;
+const GAIN_MS = 1700;
+
+export class Messages {
+  readonly message = h("div", { class: "i2-msg", hidden: true, attrs: { role: "status" } });
+  readonly gains = h("div", { class: "i2-gains" });
+  private timer = 0;
+  private last: { item: string; n: number; el: HTMLElement; at: number } | null = null;
+
+  constructor(private rules: Rules, private say: Say) {}
+
+  /** One at a time: a new one takes the place of the one shown. `item`: the picture shown before the words. */
+  show(text: string, kind: "info" | "bad" | "good", item?: string): void {
+    if (!text) return;
+    this.message.className = `i2-msg ${kind}`;
+    this.message.replaceChildren(item ? picture(iconUrl(item)) : icon(kind === "good" ? "check" : kind === "bad" ? "warn" : "info"), h("span", {}, text));
+    this.message.hidden = true;
+    void this.message.offsetWidth; // starts the small jump again
+    this.message.hidden = false;
+    clearTimeout(this.timer);
+    this.timer = window.setTimeout(() => (this.message.hidden = true), MESSAGE_SECONDS * 1000);
+  }
+
+  gain(item: string, n: number): void {
+    const now = performance.now(), g = this.last;
+    if (g && g.item === item && now - g.at < SAME_GAIN_MS && g.el.isConnected) {
+      n += g.n;
+      g.el.remove();
+    }
+    const el = h("div", { class: "i2-gain" }, picture(iconUrl(item)), h("span", {}, this.say("ui_gain", { n, item: nameOf(this.rules, item) })));
+    this.gains.append(el);
+    this.last = { item, n, el, at: now };
+    setTimeout(() => el.remove(), GAIN_MS);
+  }
+}
+
+/** What is pointed at: its name, what it gives, the gesture; and the bar that fills while the click is held. */
+export class AimCard {
+  readonly tip = h("div", { class: "i2-aim i2-panel", hidden: true });
+  readonly hold = h("div", { class: "i2-hold", hidden: true }, h("i", {}));
+  private key = "";
+
+  show(t: Tip | null, x: number, y: number): void {
+    this.tip.hidden = !t;
+    if (!t) return;
+    const key = JSON.stringify(t);
+    if (key !== this.key) {
+      this.key = key;
+      this.tip.classList.toggle("far", t.far);
+      this.tip.replaceChildren(...[
+        t.item ? picture(iconUrl(t.item)) : null,
+        h("div", {}, h("b", {}, t.name), t.gives ? h("span", {}, t.gives) : null, ...(t.more ?? []).map((line) => h("small", {}, line)), t.hint ? h("em", {}, t.hint) : null),
+      ].filter((e): e is HTMLElement => !!e));
+    }
+    // never under the pointer, never out of the window
+    const w = this.tip.offsetWidth, hh = this.tip.offsetHeight;
+    this.tip.style.left = `${Math.round(x + 20 + w > innerWidth ? x - 14 - w : x + 20)}px`;
+    this.tip.style.top = `${Math.round(Math.max(4, Math.min(y + 18, innerHeight - hh - 4)))}px`;
+  }
+
+  holding(part: number | null, x: number, y: number): void {
+    this.hold.hidden = part === null;
+    if (part === null) return;
+    Object.assign(this.hold.style, { left: `${Math.round(x - 26)}px`, top: `${Math.round(y + 22)}px` });
+    (this.hold.firstElementChild as HTMLElement).style.width = `${Math.round(part * 100)}%`;
+  }
+}
