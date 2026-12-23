@@ -26,6 +26,13 @@ One inhabitant a second moves into a free bed of a better home: hut, then timber
 | Ville | 32 people, 16 townsmen, 10 glass made | more of both | 30 % | +10 % | 1 |
 | Capitale | 80 people, 48 townsmen, a station | much more | 30 % | +15 % | 2 |
 
+Also from each rank: visitors bring 10 % more for each rank (visits.ts), from Ville the links between towns carry
+25 % more, the Capitale asks an order every 2 minutes instead of 3. The window shows two short lists: "Il manque"
+and "Tu gagnes" (`gains` in cityRules.ts).
+
+Each rank has the first age that has all it asks (Hameau 1, Village 2, Bourg 3, Ville 6, Capitale 7): the window shows
+them from the start and says "Attends l'âge N" when the next rank is not yet possible.
+
 A free lesson goes into the research that runs, without a vial (at most 10 kept).
 Each content townsman adds 1/16 lesson a minute.
 
@@ -38,8 +45,18 @@ Each content townsman adds 1/16 lesson a minute.
 | Jardins (green) | garden, bench, fountain | 0.05 lesson a minute for each home lived in (1 at most) |
 | Artisans (brick) | 3 workshops | these workshops 10 % faster |
 
-The sign shows the name and the effect in one line. The extra bed of a market is counted everywhere by `bedsOf` (walking.ts).
-The outline and the word show while a home is in hand (`apps/game-3d/web/quarterSign.ts`).
+The bubble of the mouse says the name and the effect in one line; the outline and its name (on the far side of
+it) show while a home is in hand (`apps/game-3d/web/quarterSign.ts`). The extra bed of a market is counted
+everywhere by `bedsOf` (walking.ts).
+
+Balance (`apps/game-rules/tests/quarters_balance_test.ts`): none is needed by a rank or an order.
+
+| Quarter | From age | Worth |
+|---|---|---|
+| Marché | 5 | +1 bed: +50 % for a hut, +20 % timbered house, +6 % Paris block |
+| Eau | 1 | a newcomer 81 s instead of 90 (one home by the water is enough) |
+| Jardins | 2 | 10 homes: 0.5 lesson a minute; 20 homes or more: 1, the same as the rank Ville |
+| Artisans | 3 | 3 workshops or more: 10 % faster, half of the bonus of a content craftsman |
 
 ## Orders of the city
 From Bourg, one at a time, 3 minutes after the last answer. `Donner` takes the goods from the bag and gives
