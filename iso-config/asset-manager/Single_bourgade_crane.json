@@ -5,10 +5,10 @@
   "src": "voxel-single/Single_bourgade_crane.png",
   "imgType": "default",
   "imgWidth": 192,
-  "imgHeight": 256,
+  "imgHeight": 288,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_bourgade_crane","footprint":[2,2],"anchor":[96,184]}
+    {"row":0,"label":"bld_bourgade_crane","footprint":[2,2],"anchor":[96,216]}
   ]
 }
