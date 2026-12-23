@@ -25,7 +25,7 @@ const HILL_REACH = 7;
 /** Under this size (device px per px at zoom 1) hills are not painted again: nothing would be seen. */
 const HILL_ZOOM = 0.4;
 /** How many tiles in front of a sprite a plant may still cover it. */
-const PLANT_REACH = 3;
+const PLANT_REACH = 5;
 /** Alpha of a building with the player behind it, and how fast it comes (per second). */
 const FADED = 0.4, FADE_SPEED = 5;
 
@@ -108,13 +108,13 @@ export class SpritePass {
   /** Marks the tiles in front of a footprint whose plants may cover it. */
   private plantsBefore(x: number, y: number, w: number, h: number): void {
     for (let i = -PLANT_REACH; i < w; i++) {
-      for (let j = -PLANT_REACH; j < h; j++) if (i < 0 || j < 0) this.before.add(tileKey(x + i, y + j));
+      for (let j = -PLANT_REACH; j < h; j++) if ((i < 0 || j < 0) && i - j <= w + 1 && j - i <= h + 1) this.before.add(tileKey(x + i, y + j));
     }
   }
 
   private landThing(screen: SceneScreen, t: LandThing): void {
     const q = screen.zoom, x = screen.x(t.x, t.y), y = screen.y(t.x, t.y, t.z) - t.up * q;
-    if (x < -100 * q || x > screen.w + 100 * q || y < -20 || y > screen.h + 140 * q) return;
+    if (x < -100 * q || x > screen.w + 100 * q || y < -20 || y > screen.h + 170 * q) return;
     const cell = this.sheets.named(t.key);
     if (!cell) return;
     this.picture(screen, cell, x, y, 1, 1, t.x + t.y, 1, false);

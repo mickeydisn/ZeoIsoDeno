@@ -6,6 +6,9 @@ import { SceneClient } from "@iso-game/protocol/sceneClient.ts";
 import type { SceneChange, SceneSprite } from "@iso-game/protocol/scene.ts";
 import type { SceneStats } from "@iso-game/protocol/sceneMessages.ts";
 import { isoPointer } from "../../../../libs/web/isoPointer.ts";
+import { defaultMapConf } from "@iso-engine/generator/map/conf.ts";
+import { GeneratorSource } from "@iso-engine/generator/map/source.ts";
+import { MapStore } from "@iso-engine/map/store.ts";
 import { realVillage } from "./village.ts";
 import { LEVEL, moveGoods, town, walkers, walkOn } from "./town.ts";
 
@@ -40,6 +43,21 @@ function flat(from: number, to: number) {
   scene.changeLand({ hide, level });
 }
 
+/** Around the flat land, a slope down or up to the real one. */
+function slopeAround(from: number, to: number, wide = 9) {
+  const source = new GeneratorSource();
+  source.setConf(defaultMapConf());
+  const map = new MapStore(source);
+  const level: { x: number; y: number; level: number }[] = [], out = (v: number) => Math.max(from - v, v - to, 0);
+  for (let x = from - wide; x <= to + wide; x++) {
+    for (let y = from - wide; y <= to + wide; y++) {
+      const part = Math.min(1, Math.hypot(out(x), out(y)) / wide);
+      level.push({ x, y, level: LEVEL + (map.getTile(x, y).lvl - LEVEL) * part });
+    }
+  }
+  scene.changeLand({ level });
+}
+
 function raise(x: number, y: number, level: number) {
   levels.set(`${x},${y}`, level);
   scene.changeLand({ level: [{ x, y, level }] });
@@ -49,6 +67,7 @@ const player: SceneSprite = { kind: "sprite", id: "player", label: "bld_man_red"
 scene.player = "player";
 const LEG = 1000;
 if (q.get("case") === "real") {
+  slopeAround(-9, 9);
   flat(-9, 9);
   scene.change({ put: [player, ...realVillage()] });
 } else if (q.get("case") === "depth") {

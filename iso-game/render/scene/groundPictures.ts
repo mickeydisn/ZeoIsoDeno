@@ -15,12 +15,14 @@ type Ctx = OffscreenCanvasRenderingContext2D;
  * Pictures at this scale or smaller hold the land's plants and stones too, thousands of them: only those just in front of
  * a sprite are drawn again (spritePass.ts).
  */
-export const FAR_SCALE = 0.5;
+export const FAR_SCALE = 0.75;
+/** Room for a plant around its square, px at zoom 1: beside, above. */
+const PLANT_SIDE = 64, PLANT_UP = 170;
 /** Draws a sheet picture with the front corner of its tile at (px, py); false while its sheet is not loaded. */
 export type PaintLabel = (ctx: Ctx, label: string, px: number, py: number) => boolean;
 
 /** The scales the pictures are made at; the nearest above the zoom is shown. */
-const SCALES = [0.25, 0.5, 1, 2];
+const SCALES = [0.25, 0.5, 0.75, 1, 2];
 /** Milliseconds per frame for new pictures, when something can already be shown. */
 const BUDGET = 5;
 /** Megabytes of pictures kept. */
@@ -160,7 +162,7 @@ export class GroundPictures {
     }
     let low = square.low;
     for (let i = 0; i < LAND_SIDE; i++) low = Math.min(low, this.land.level(x0 + i, y0 - 1), this.land.level(x0 - 1, y0 + i));
-    const ox = LAND_SIDE * SX + (scale <= FAR_SCALE ? 40 : 2), oy = LAND_SIDE * 2 * SY + square.high * LEVEL_PX + (scale <= FAR_SCALE ? 130 : 34);
+    const ox = LAND_SIDE * SX + (scale <= FAR_SCALE ? PLANT_SIDE : 2), oy = LAND_SIDE * 2 * SY + square.high * LEVEL_PX + (scale <= FAR_SCALE ? PLANT_UP : 34);
     const w = Math.ceil(2 * ox * scale), h = Math.ceil((oy - low * LEVEL_PX + 2) * scale);
     if (old) this.bytes -= old.canvas.width * old.canvas.height * 4;
     const p: Picture = { canvas: new OffscreenCanvas(w, h), cx, cy, scale, ox, oy, stale: new Set(), incomplete: false, used: this.frame };

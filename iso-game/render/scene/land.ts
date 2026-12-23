@@ -2,6 +2,8 @@
  * The land as the scene draws it: plain arrays per square of LAND_SIDE tiles, made elsewhere (runtime/landRole.ts: making
  * land takes tens of milliseconds, never during a picture), plus the changes of this game only (cut trees, painted tiles).
  */
+import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
+import { plantLabel } from "./landKinds.ts";
 import { terrace } from "@iso-engine/iso/view.ts";
 import type { LandChange } from "@iso-game/protocol/scene.ts";
 
@@ -47,7 +49,7 @@ export class SceneLand {
   private hidden = new Set<number>();
   private paint = new Map<number, number>();
   private raised = new Map<number, number>();
-  /** Levels go by whole steps (the cartoon look). */
+  /** The cartoon look: levels go by whole steps, the trees are the tall drawn ones. */
   terraced = false;
   /** The level answered while a square is not there yet. */
   unknown = 0;
@@ -76,6 +78,7 @@ export class SceneLand {
   }
 
   receive(s: LandSquare): void {
+    if (this.terraced) for (const t of s.things) t.key = plantLabel(t.key, s.kinds[index(Math.round(t.x), Math.round(t.y))], hashName(`${t.x},${t.y}`));
     this.made.set(tileKey(s.cx, s.cy), s);
     this.last = null;
     this.on.changed(s.cx * LAND_SIDE, s.cy * LAND_SIDE, true);

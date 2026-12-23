@@ -4,7 +4,7 @@ import { groundImages, LANDS } from "@iso-engine/asset/isoLife/ground.ts";
 import { terrace } from "@iso-engine/iso/view.ts";
 import { paintCartoonTile } from "../render/scene/cartoonGround.ts";
 import type { SceneLand } from "../render/scene/land.ts";
-import { landKind, WATER } from "../render/scene/landKinds.ts";
+import { landKind, plantLabel, WATER } from "../render/scene/landKinds.ts";
 
 const kind = (name: string) => name === "water" ? WATER : LANDS.indexOf(name as never);
 
@@ -45,6 +45,23 @@ Deno.test("a step of one level is a softer side than a cliff; flat land has no s
   const red = (c: string) => Number(c.match(/\d+/)![0]);
   assert(red(cliff[0]) < red(step[0]) && red(step[0]) < red(step[1]));
   assertEquals([terrace(4.4), terrace(4.6)], [4, 5]);
+});
+
+Deno.test("the trees of the map become the drawn ones, white on snow; the other plants are kept", async () => {
+  const known = new Set<string>();
+  for (const s of ["oak", "birch", "pine", "palm", "dead", "fruit"]) {
+    const sheet = JSON.parse(await Deno.readTextFile(new URL(`../../iso-config/asset-manager/life_tree_${s}.json`, import.meta.url)));
+    for (const i of sheet.images) known.add(i.label);
+  }
+  for (const key of ["tree_fat_SW#hue-rotate(3deg)", "tree_pineRoundC_NE", "tree_palmTall_NE", "tree_thin_NE#x"]) {
+    for (const land of ["grass", "snow"]) {
+      const made = plantLabel(key, kind(land), 1234), label = made.replace(/_(NE|NW|SE|SW)$/, "");
+      assert(known.has(label), made);
+      assertEquals(plantLabel(made, kind(land), 1), made, "said twice: the same");
+    }
+  }
+  assert(plantLabel("tree_pineRoundC_NE", kind("snow"), 1).includes("winter"));
+  assertEquals(plantLabel("mushroom_red_NE#x", kind("grass"), 5), "mushroom_red_NE#x");
 });
 
 Deno.test("every label asked is in the sheet", () => {

@@ -12,12 +12,15 @@ import { WATER } from "./landKinds.ts";
 type Ctx = OffscreenCanvasRenderingContext2D;
 
 const css = ([r, g, b]: Rgb, light: number): string => `rgb(${r * light | 0},${g * light | 0},${b * light | 0})`;
-/** Colours of a kind: its top; its sides for a step of one level (a soft edge); its sides for a cliff. */
+/** Colours of a kind: its top; its sides for a step of one level (a soft edge), of two or three, and for a cliff. */
 const COLORS = [...LANDS.map((l) => TONES[l][0]), TONES.water[0]].map((c) => ({
   top: css(c, 1),
-  step: [css(c, 0.93), css(c, 0.87)],
+  step: [css(c, 0.96), css(c, 0.92)],
+  slope: [css(c, 0.92), css(c, 0.86)],
   cliff: [css(c, 0.84), css(c, 0.72)],
 }));
+
+const sides = (c: typeof COLORS[number], fall: number): string[] => fall > 3 ? c.cliff : fall > 1 ? c.slope : c.step;
 
 /** The neighbours of a tile: the side or corner of it where they lie. The sides first. */
 const AROUND: [string, number, number][] = [
@@ -50,8 +53,8 @@ function side(ctx: Ctx, color: string, px: number, py: number, way: 1 | -1, down
  */
 export function paintCartoonTile(ctx: Ctx, land: SceneLand, paintLabel: PaintLabel, x: number, y: number, z: number, px: number, py: number, detail: boolean): boolean {
   const kind = land.kind(x, y), colors = COLORS[kind], se = z - land.level(x, y - 1), sw = z - land.level(x - 1, y);
-  if (se > 0) side(ctx, (se > 1 ? colors.cliff : colors.step)[0], px, py, 1, se * LEVEL_PX);
-  if (sw > 0) side(ctx, (sw > 1 ? colors.cliff : colors.step)[1], px, py, -1, sw * LEVEL_PX);
+  if (se > 0) side(ctx, sides(colors, se)[0], px, py, 1, se * LEVEL_PX);
+  if (sw > 0) side(ctx, sides(colors, sw)[1], px, py, -1, sw * LEVEL_PX);
   const own = land.painted(x, y);
   ctx.beginPath();
   ctx.moveTo(px, py);
