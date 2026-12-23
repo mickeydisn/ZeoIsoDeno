@@ -53,6 +53,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game",
   },
   {
+    id: "game-iso2",
+    icon: "🕹️",
+    name: "Iso game 2",
+    path: "/game-iso2/",
+    hint: "The full game, in 2D iso",
+    section: "Game",
+  },
+  {
     id: "game-world",
     icon: "🌍",
     name: "World",
