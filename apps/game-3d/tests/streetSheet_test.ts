@@ -1,6 +1,7 @@
 import { assertEquals } from "@std/assert";
 import { clip, streetTiles } from "../web/streetSheet.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
+import { frontOf } from "../web/shopFronts.ts";
 import { boulevards } from "../web/traffic.ts";
 
 const stone = (keys: string[]) => Object.fromEntries(keys.map((k) => [k, "stone" as const]));
@@ -30,4 +31,11 @@ Deno.test("streets: a long straight boulevard is found once, a narrow street has
 Deno.test("streets: a square of the surface is cut on the true line of the kerb", () => {
   const square: [number, number, number][] = [[0, 0, 0], [1, 0, 1], [1, 1, 1], [0, 1, 0]];
   assertEquals(clip(square, 0.5, 1), [[0.5, 0, 0.5], [1, 0, 1], [1, 1, 1], [0.5, 1, 0.5]]);
+});
+
+Deno.test("shop fronts: only a side with pavement all along it", () => {
+  const cells = [0, 1, 2].flatMap((x) => [0, 1, 2].map((y) => ({ x, y })));
+  const block = { id: 1, cells } as unknown as GameState["placed"][number];
+  assertEquals(frontOf(block, new Set(["0,3"])), null);
+  assertEquals(frontOf(block, new Set(["0,3", "1,3", "2,3"]))?.out, [0, 1]);
 });

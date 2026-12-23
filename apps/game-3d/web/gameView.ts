@@ -512,8 +512,8 @@ export class GameView {
     if (at) this.lookAt(at.x, at.y);
   }
 
-  private lookAt(x: number, z: number): void {
-    this.scene.player.top.look(new THREE.Vector3(x, (this.world.groundAt(x, z)?.y ?? 0) + 0.4, z));
+  private lookAt(x: number, z: number, seconds?: number): void {
+    this.scene.player.top.look(new THREE.Vector3(x, (this.world.groundAt(x, z)?.y ?? 0) + 0.4, z), seconds);
   }
 
   /** The action that places the chosen building where the mouse is. */
@@ -726,7 +726,8 @@ export class GameView {
       look: (x, y) => {
         const k = this.world.tileShift / 2;
         this.windows.close();
-        this.lookAt(x + k + 0.5, y + k + 0.5);
+        // asked from a window ("Y aller"): the camera stays there until the player walks
+        this.lookAt(x + k + 0.5, y + k + 0.5, 600);
       },
     };
   }

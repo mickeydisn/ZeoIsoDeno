@@ -15,6 +15,9 @@ import type { BuildDef, GameState, Placed, Rules } from "./types.ts";
 /** The free lessons kept while no research runs. */
 const KNOW_KEPT = 10;
 
+/** Seconds from a new rank to the order it brings. */
+const FIRST_GIFT = 30;
+
 /** How far a line of a rank is: what is there, and what is asked. */
 export function askState(s: GameState, rules: Rules, a: Ask): { have: number; need: number } {
   if ("people" in a) return { have: a.kind ? peopleByKind(s)[a.kind] : s.citizens.length, need: a.people };
@@ -84,7 +87,12 @@ export function stepCity(c: Ctx, step: number) {
   const old = s.city?.rank ?? 0;
   const content = (["villager", "craftsman", "townsman"] as const).filter((k) => !lacks(s, rules, k).length);
   s.city = { know: 0, done: 0, next: s.time, ...s.city, rank, content };
-  if (rank > old) c.events.push({ type: "rankUp", rank });
+  if (rank > old) {
+    c.events.push({ type: "rankUp", rank });
+    // what is won shows within a minute: a newcomer at once, and the first order (or the next) half a minute later
+    if (s.arrivalAt !== null) s.arrivalAt = s.time;
+    s.city.next = Math.min(s.city.next, s.time + FIRST_GIFT);
+  }
   s.city.know = Math.min(KNOW_KEPT, s.city.know + knowledgeRate(s) / 60);
   study(c);
   stepCityOrder(c);
