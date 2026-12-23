@@ -14,8 +14,8 @@
  *
  * Pur : ni DOM, ni Deno.
  */
-import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
-import type { KitConf, LookConf, ParamTree } from "@iso-engine/generator/voxelBuilding/types.ts";
+import type { BuildingConfig } from "../../building/types.ts";
+import type { KitConf, LookConf, ParamTree } from "../types.ts";
 import { LATER, LATER_COLORS } from "./placeables/index.ts";
 
 /** Une construction posable : son emprise en cases (0 = petit objet de décor, sans emprise) et son nom. */

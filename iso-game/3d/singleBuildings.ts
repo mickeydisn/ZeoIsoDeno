@@ -4,9 +4,9 @@
  */
 import { modelsOfBuild } from "@iso-engine/game/eraLook.ts";
 import { BUILDING_ARCHETYPES } from "@iso-engine/generator/voxelBuilding/archetypes.ts";
-import { PLACEABLE_DATA, PLACEABLES } from "./placeableData.ts";
-import { MOVING } from "./placeables/moving.ts";
-import { BOATS } from "./placeables/boats.ts";
+import { PLACEABLE_DATA, PLACEABLES } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
+import { MOVING } from "@iso-engine/generator/voxelBuilding/placeable/placeables/moving.ts";
+import { BOATS } from "@iso-engine/generator/voxelBuilding/placeable/placeables/boats.ts";
 
 export type BuildingGroup = "Buildings" | "Vehicles and boats" | "Decor and landmarks";
 

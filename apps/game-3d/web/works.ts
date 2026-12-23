@@ -28,7 +28,7 @@ import { woodPaths, woodStyle } from "./logPath.ts";
 import { SIGN_SIZE, signMaterial } from "./stuckSign.ts";
 import { lookOf } from "../../../libs/web/gameUi/status.ts";
 import { type Family, levelGeometry, TALLER } from "./levelDress.ts";
-import { BLOCKS, eraModel, HUTS } from "@iso-engine/game/eraLook.ts";
+import { cellsAt, modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
 import { BuildingModels } from "./buildingGeometry.ts";
 import { TownBatch } from "./townBatch.ts";
@@ -46,22 +46,11 @@ import { PEOPLE_WEATHER } from "../../../libs/3d/character/people/matter.ts";
 import { WEATHER } from "../../../iso-game/3d/weather.ts";
 import { citizenTrade, type Trade } from "@iso-engine/game/trades.ts";
 
+export { cellsAt, modelOf };
+
 /** Steepest ground under a building, from its lowest to its highest corner (3D units). */
 const MAX_SLOPE = 0.75;
 /** Points per tile side of the drawn paths. */
-
-/** The model of a building of the rules (number `n` when it is known), or null: it cannot be placed yet. */
-export function modelOf(def: BuildDef, n = 0, age = 1): string | null {
-  // numbers in a row do not give the same front twice
-  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : def.building === "immeuble_a" ? BLOCKS[n % BLOCKS.length] : eraModel(def, age);
-  return PLACEABLES.some((p) => p.id === id) ? id : null;
-}
-
-/** The tiles a building takes when the mouse is at `at` (3D point): centred on it. */
-export function cellsAt(model: string, at: { x: number; z: number }): Point[] {
-  const { w, h } = footprintSize(model);
-  return footprint(model, { x: Math.round(at.x - w / 2), y: Math.round(at.z - h / 2) });
-}
 
 interface Shown {
   key: string;
