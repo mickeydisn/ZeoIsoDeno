@@ -4113,7 +4113,7 @@
       ],
       "nextStep": "Les monuments et la Capitale.",
       "where": [
-        "iso-game/3d/placeables",
+        "libs/engine/generator/voxelBuilding/placeable/placeables",
         "libs/engine/generator/voxelBuilding/kits",
         "apps/game-3d/web/pathSheet.ts"
       ],

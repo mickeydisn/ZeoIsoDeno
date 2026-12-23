@@ -240,3 +240,47 @@ export async function encodePng(image: Raster): Promise<Uint8Array> {
   }
   return out;
 }
+
+/**
+ * Encodes a raster of 256 colours at most (RGBA, alpha included) as a palette PNG: a third to a fifth of the
+ * RGBA weight for flat drawings. Throws above 256 colours. Deterministic.
+ */
+export async function encodePalettePng(image: Raster): Promise<Uint8Array> {
+  const { width, height, data } = image;
+  const colors = new Map<number, number>(), rgba: number[][] = [];
+  const raw = new Uint8Array(height * (width + 1));
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4, a = data[i + 3];
+      const c = a ? [data[i], data[i + 1], data[i + 2], a] : [0, 0, 0, 0];
+      const key = c[0] * 0x1000000 + c[1] * 0x10000 + c[2] * 0x100 + c[3];
+      let at = colors.get(key);
+      if (at === undefined) {
+        if (rgba.length === 256) throw new Error("more than 256 colours");
+        colors.set(key, at = rgba.length), rgba.push(c);
+      }
+      raw[y * (width + 1) + 1 + x] = at;
+    }
+  }
+  const ihdr = new Uint8Array(13);
+  const v = new DataView(ihdr.buffer);
+  v.setUint32(0, width);
+  v.setUint32(4, height);
+  ihdr[8] = 8;
+  ihdr[9] = 3;
+  const parts = [
+    new Uint8Array(PNG_SIGNATURE),
+    chunk("IHDR", ihdr),
+    chunk("PLTE", new Uint8Array(rgba.flatMap((c) => c.slice(0, 3)))),
+    chunk("tRNS", new Uint8Array(rgba.map((c) => c[3]))),
+    chunk("IDAT", await pipe(raw, new CompressionStream("deflate"))),
+    chunk("IEND", new Uint8Array(0)),
+  ];
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) {
+    out.set(p, o);
+    o += p.length;
+  }
+  return out;
+}

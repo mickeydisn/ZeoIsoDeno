@@ -52,6 +52,11 @@ export type TypeAssetImageConfig = {
   file?: string;
   /** "anim": frames of this image (default ASSET_ANIM_FRAMES). */
   frames?: number;
+  /** Whole-footprint pictures (buildings): tiles taken, and where the footprint's middle is in the cell (px). */
+  footprint?: [number, number];
+  anchor?: [number, number];
+  /** A building with moving parts: the picture without them, and the parts' frames to draw over it. */
+  anim?: { base: string; part: string; frames: number; speed: number };
 };
 
 export type TypeAssetGroupConfig = {
@@ -69,6 +74,8 @@ export type TypeAssetGroupConfig = {
   anchor?: [number, number];
   /** Tiles the drawing stands on. */
   footprint?: [number, number];
+  /** Not loaded with the whole asset list: only by who asks for this group. */
+  lazy?: boolean;
 };
 
 /**

@@ -2,10 +2,10 @@
  * The edits of Voxel Building laid over the recipes, for everything that draws a single building through
  * placeable(): the 3D game, the menu photos, the Voxel Building view and its 2D export. Pure.
  */
-import { BUILDING_ARCHETYPES } from "@iso-engine/generator/voxelBuilding/archetypes.ts";
-import { type BuildingEdit, isEmptyEdit } from "@iso-engine/generator/voxelBuilding/edits.ts";
-import { planTiles, planParams, tileSeed } from "@iso-engine/generator/voxelBuilding/generate.ts";
-import { modelFaces } from "@iso-engine/asset/voxelEnv/stylize.ts";
+import { BUILDING_ARCHETYPES } from "../archetypes.ts";
+import { type BuildingEdit, isEmptyEdit } from "../edits.ts";
+import { planTiles, planParams, tileSeed } from "../generate.ts";
+import { modelFaces } from "../../../asset/voxelEnv/stylize.ts";
 import type { PlaceableData } from "./placeableData.ts";
 
 const edits = new Map<string, BuildingEdit>();
