@@ -22,7 +22,7 @@ try {
       premier: [["hutte", -3, 1, 2], ["charpentier", -7, -3, 3], ["forge", -2, -3, 3], ["machine_vapeur", 3, -3, 3], ["centrale", -7, 1, 4]],
       a: [["hutte", -3, 1, 2], ["mine_fer", -7, -3, 3], ["poste_pierres", -3, -3, 2], ["bas_fourneau", 0, -3, 2], ["four_briques", 3, -3, 2], ["mine_cuivre", -7, 1, 3]],
       b: [["hutte", -3, 1, 2], ["mine_charbon", -7, -3, 3], ["puits_petrole", -3, -3, 3], ["raffinerie", 1, -3, 3], ["four_chaux", 5, -3, 2]],
-      c: [["hutte", -1, 1, 2], ["fonderie_vapeur", -8, -4, 3], ["scierie_vapeur", -4, -4, 3], ["tuyauterie", 1, -4, 3], ["taillerie_engrenages", 5, -4, 3], ["atelier_machines", -8, 0, 3], ["trefilerie", -5, 0, 3], ["usine_circuits", 2, 0, 3], ["plasturgie", 6, 0, 3]],
+      c: [["hutte", -1, 1, 2], ["fonderie_vapeur", -8, -4, 3], ["scierie_vapeur", -4, -4, 3], ["tuyauterie", 1, -4, 3], ["taillerie_engrenages", 5, -4, 3], ["atelier_machines", -8, 0, 3], ["trefilerie", -5, 0, 3], ["usine_circuits", 3, 3, 3], ["plasturgie", -6, 4, 3]],
       r: [["hutte", -3, 1, 2], ["puits_petrole", -6, -3, 3], ["raffinerie", -1, -3, 3], ["four_chaux", 4, -3, 2]],
     };
     (sets[which] ?? sets.premier).forEach(([piece, x, y, w], i) => {
@@ -46,7 +46,7 @@ try {
       S.state.time = ((h - 9 + 24) % 24) / 24 * 24 * 60;
       S.dispatch({ type: "tick", dt: 0.1 });
     }, hour);
-    await wait(2500);
+    await wait(14000);
     await p.screenshot({ path: `${out}/${prefix}-${name}.png` as any });
     // movement and stop: how many moving pieces change place in half a second, at work then stopped
     if (name === "jour") {
