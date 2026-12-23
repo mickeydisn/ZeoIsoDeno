@@ -16,6 +16,7 @@ import { saveProblem } from "../../../libs/web/gameUi/start/saveProblem.ts";
 import * as THREE from "three";
 import { fetchJson } from "../../../libs/web/http.ts";
 import { clockOf, clockText, lightHour, sunText } from "@iso-engine/game/clock.ts";
+import { freeSpot, GROUND_REFUSALS, type PlaceAction } from "@iso-engine/game/freeSpot.ts";
 import { gesture } from "@iso-engine/game/tools.ts";
 import { checkRules, harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
@@ -124,6 +125,8 @@ export class GameView {
   private ready: Promise<void>;
   private prev: Mode = "free";
   private holding = false;
+  /** Gestures of the held click so far. */
+  private row = 0;
   private holdT = 0;
   /** Tiles whose plants are shown taken now ("x,y"). */
   private applied = new Set<string>();
@@ -166,6 +169,8 @@ export class GameView {
   private hotbar: Hotbar | null = null;
   private history = new History((a) => this.session?.dispatch(a) ?? []);
   /** Une série de poses en cours (clic tenu ou Maj) : les pièces posées, qui comptent pour un seul geste à annuler. */
+  /** The free place shown when the one under the mouse is taken. */
+  private beside: PlaceAction | null = null;
   private series: { pieces: Piece[]; last: Point; one: boolean; keep: boolean; moved: boolean } | null = null;
   /** The site the held click is building. */
   private working: number | null = null;
@@ -354,6 +359,7 @@ export class GameView {
     this.extending.from = null;
     this.route.cancel();
     this.ghostKey = "";
+    this.beside = null;
     this.works.ghost(null);
     this.quarterSign?.show(null);
     this.hud?.setTool(t ? (t.kind === "path" ? "path" : t.id) : null);
@@ -584,12 +590,14 @@ export class GameView {
       return hud.tip(null);
     }
     // the rules are asked again when the ghost moves, or the bag or the player's place changes
-    const key = JSON.stringify([a, s.state.inventory, s.state.placed.length, Math.round((s.state.player?.x ?? 0) * 2), Math.round((s.state.player?.y ?? 0) * 2)]);
+    const key = JSON.stringify([a, !!sr, s.state.inventory, s.state.placed.length, Math.round((s.state.player?.x ?? 0) * 2), Math.round((s.state.player?.y ?? 0) * 2)]);
     if (key !== this.ghostKey) {
       this.ghostKey = key;
       const no = reduce(s.state, a, rules, this.view).events.find((e) => e.type === "refused");
-      this.ghostWhy = no?.type === "refused" ? no.text : "";
-      this.works.ghost(t.model, a.cells, a.r, !no);
+      // the ground says no: the ghost goes to the nearest free place, and a click builds there (not while a row is dragged)
+      this.beside = !sr && no?.type === "refused" && GROUND_REFUSALS.includes(no.reason) ? freeSpot(s.state, rules, a, this.view) : null;
+      this.ghostWhy = no?.type === "refused" && !this.beside ? no.text : "";
+      this.works.ghost(t.model, this.beside?.cells ?? a.cells, a.r, !this.ghostWhy);
       // a home shows the quarter it would be in
       const at = rules.builds.find((b) => b.id === t.id)?.houses ? a.cells?.[0] : undefined;
       const shore = !!at && !!this.view.water?.(shoreTiles(at)).length;
@@ -598,7 +606,7 @@ export class GameView {
       this.quarterSign.show(this.quarter, at);
     }
     const def = rules.builds.find((b) => b.id === t.id)!;
-    hud.tip({ name: def.name, gives: this.ghostWhy || say(rules, "ui_place_ok"), hint: this.quarter ? `${QUARTERS[this.quarter].name} : ${QUARTERS[this.quarter].gives}` : "", far: !!this.ghostWhy, item: null, more: this.tips.showReach(s.state, rules, def, a.cells ?? []) }, mx, my);
+    hud.tip({ name: def.name, gives: this.ghostWhy || say(rules, this.beside ? "ui_place_near" : "ui_place_ok"), hint: this.quarter ? `${QUARTERS[this.quarter].name} : ${QUARTERS[this.quarter].gives}` : "", far: !!this.ghostWhy, item: null, more: this.tips.showReach(s.state, rules, def, a.cells ?? []) }, mx, my);
   }
 
   /** E held near a site: the work goes on; its bar is the ring at the mouse. */
@@ -660,8 +668,9 @@ export class GameView {
       this.route.start(button, tile);
     } else if (this.tool) {
       if (button === 2) return this.setTool(null);
-      const a = this.placing(), piece = a && this.place(a);
-      if (!a || !piece || this.tool.kind !== "build") return;
+      const beside = this.beside, a = beside ?? this.placing(), piece = a && this.place(a);
+      // set beside the mouse: no row starts from there
+      if (!a || !piece || beside || this.tool.kind !== "build") return;
       // une seule case : tenir le clic et glisser pose une ligne ; Maj garde la main pleine
       const one = (({ w, h }) => w === 1 && h === 1)(footprintSize(this.tool.model));
       this.series = { pieces: [piece], last: a.cells![0], one, keep: shift, moved: false };
@@ -870,6 +879,9 @@ export class GameView {
     }
     for (const e of events) {
       switch (e.type) {
+        case "found":
+          this.hud?.message(say(this.rules!, "ui_found", { item: this.rules!.items.find((i) => i.id === e.item)?.name ?? e.item }), "info");
+          break;
         case "gesture":
           this.fx.shake(e.x, e.y);
           if (e.done) {
@@ -1077,6 +1089,7 @@ export class GameView {
     const every = rules.settings.gestureSeconds + 0.02;
     if (!this.holding) {
       this.holdT = every; // the first gesture comes at once
+      this.row = 0;
       hud.holding(null);
       return;
     }
@@ -1089,12 +1102,24 @@ export class GameView {
     this.holdT += dt;
     if (this.holdT >= every) {
       this.holdT = 0;
-      s.dispatch({ type: "harvest", x: p.x, y: p.y, sheet: p.sheet, label: p.label });
+      // from the second gesture of a held click, the same plants right beside come too
+      const near = this.row++ ? this.plantsRound(p) : undefined;
+      s.dispatch({ type: "harvest", x: p.x, y: p.y, sheet: p.sheet, label: p.label, near });
     }
     // the ring that fills at the mouse (on foot: at the middle of the screen)
     const r = this.canvas.getBoundingClientRect();
     const top = this.scene.player.view === "top";
     hud.holding(Math.min(1, this.holdT / every), top ? this.aiming.mouse.x - r.left : r.width / 2, top ? this.aiming.mouse.y - r.top : r.height / 2);
+  }
+
+  /** The plants of the same kind on the tiles round `p`. */
+  private plantsRound(p: PlantRef): PlantRef[] {
+    const out: PlantRef[] = [];
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+      const o = this.world.plantAt(p.x + dx, p.y + dy);
+      if (o && o.sheet === p.sheet && !(o.x === p.x && o.y === p.y)) out.push(o);
+    }
+    return out;
   }
 
   /** Top view: the leaves open in front of the player, and in front of the building in hand. The trees stand. */
