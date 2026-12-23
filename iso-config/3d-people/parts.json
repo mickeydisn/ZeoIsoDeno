@@ -94,7 +94,7 @@
     "none_man": {"sex": "male", "trade": "none", "face": "young", "shape": "teen", "stance": "empty", "clothes": ["long_tunic", "breeches", "boots", "rope_belt"], "colours": {"long_tunic": "#c8bca0", "breeches": "#8c7c64"}, "gear": []},
     "none_woman": {"sex": "female", "trade": "none", "face": "gatherer", "shape": "teen", "stance": "empty", "clothes": ["long_tunic", "long_skirt", "boots", "rope_belt"], "colours": {"long_tunic": "#d4c8ac", "long_skirt": "#a89c84"}, "gear": []},
     "survivor": {"sex": "male", "shape": "survivor", "stance": "atease", "trade": "survivor", "face": "survivor", "gear": ["spacesuit"], "clothes": ["boots", "soles"]},
-    "survivor_woman": {"sex": "female", "shape": "survivor", "stance": "atease", "trade": "survivor", "face": "survivor_woman", "gear": ["spacesuit"], "clothes": ["boots", "soles"]}
+    "survivor_woman": {"sex": "female", "shape": "survivor", "stance": "atease_woman", "trade": "survivor", "face": "survivor_woman", "gear": ["spacesuit"], "clothes": ["boots", "soles"]}
   },
   "variants": {
     "male": [{}, {"face": "ruddy", "build": [1.13, 0.97]}, {"face": "young", "build": [0.88, 1.02]}, {"face": "elder", "build": [0.94, 0.93]}, {"face": "dark"}],
@@ -121,6 +121,7 @@
     "straps": {"r": [0.1, -0.2, 0.26], "l": [-0.1, -0.2, 0.26], "tool": [0, -1, 0]},
     "plank": {"l": [0.06, 0.0, 0.26], "r": [-0.2, -0.42, 0.0], "tool": [-0.25, -0.5, 0.83]},
     "empty": {},
-    "atease": {"r": [-0.075, -0.52, 0.03], "l": [0.075, -0.52, 0.03], "still": true}
+    "atease": {"r": [-0.075, -0.52, 0.03], "l": [0.075, -0.52, 0.03], "still": true},
+    "atease_woman": {"r": [-0.14, -0.49, 0.05], "l": [0.14, -0.49, 0.05], "still": true}
   }
 }
