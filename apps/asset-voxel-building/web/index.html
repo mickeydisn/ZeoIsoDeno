@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voxel Building</title>
+  <link rel="stylesheet" href="./lib/css/theme.css">
+  <link rel="stylesheet" href="./lib/css/base.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body>
+<!-- Header (view settings, status) over three columns: the buildings (ui/list.ts) | the 3D view (ui/view.ts)
+     | the 2D export, the building, its rules and its edits (ui/details.ts). -->
+<div class="shell">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <h1>Voxel Building</h1>
+        <p>The single buildings of the 3D game. Not the layer kits of the building graph (3D Building Kits).</p>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite">Loading…</div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="vb-find">
+        <input type="search" id="search" placeholder="Search a building" aria-label="Search a building">
+        <label class="field inline">Sort by <select id="groupBy"><option value="age">age</option><option value="family">family</option></select></label>
+      </div>
+      <div id="list"></div>
+    </aside>
+
+    <main class="main stage vb-stage">
+      <div class="stage-h"><h2 id="stageTitle">—</h2><span class="hint">drag to turn, wheel to zoom</span></div>
+      <div class="btn-row" id="viewBar">
+        <button type="button" id="turnLeft" title="A quarter turn">⟲</button>
+        <button type="button" id="turnRight" title="A quarter turn">⟳</button>
+        <button type="button" id="gameCam" title="The camera of the game: 60 degrees down, narrow lens">Game camera</button>
+        <label class="field inline">Stock <input type="range" id="fill" min="0" max="1" step="0.05" value="1"></label>
+        <label class="check"><input type="checkbox" id="working" checked> Working</label>
+        <label class="check"><input type="checkbox" id="night"> Night</label>
+      </div>
+      <div class="vb-view"><canvas id="view3d"></canvas></div>
+    </main>
+
+    <aside class="inspector">
+      <div id="exportPanel"></div>
+      <div id="details"></div>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

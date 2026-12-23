@@ -216,6 +216,10 @@ export interface BuildDef extends WorldBuildDef {
   needWater?: boolean;
   /** Total pieces the depot holds. */
   capacity?: number;
+  /** A shop of the paved street: it takes people without work (street.ts). */
+  shop?: "cafe" | "news" | "theatre";
+  /** A great work that opens only after the feast of the town: its points (street.ts). */
+  fete?: number;
   /** At most this many may be placed. */
   max?: number;
   /** Once built, the age becomes this. */
@@ -399,6 +403,8 @@ export interface Settings extends WorldSettings, LifeSettings {
   /** Pieces of fuel a generator holds; pieces a minute of a belt; the power a belt takes from its grid. */
   fuelCap: number;
   beltPerMin: number;
+  /** An underground belt hides at most this many tiles. */
+  underMax: number;
   beltPower: number;
   /** A tile walked this many times without a path becomes a dirt path (absent: never). */
   trailSteps?: number;
@@ -407,6 +413,8 @@ export interface Settings extends WorldSettings, LifeSettings {
 /** A line of belt, from the first tile drawn to the last; `acc`: the part of a piece not moved yet. */
 export interface Belt {
   tiles: string[];
+  /** The tiles of the line that go under a building, a path or a rail (tunnels.ts). */
+  under?: string[];
   acc: number;
   /** What it carries now, or last carried. */
   item?: string;

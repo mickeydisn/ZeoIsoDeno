@@ -386,6 +386,19 @@ export const BIOME_FIELDS: MapField[] = [
   },
 ];
 
+/** `biomes.climate` (climate.ts): all 0 = off. */
+export const CLIMATE_FIELDS: MapField[] = ([
+  ["patch", "Patch size", 0, 600, "Size of the climate patches, in tiles. 0: everything below is off."],
+  ["strength", "Patch strength", 0, 255, "How far a patch moves temperature and humidity (0 to 255)."],
+  ["bend", "Bent borders", 0, 80, "Tiles the borders are pushed aside, at two scales."],
+  ["mix", "Mixed edges", 0, 64, "Small lumps and single tiles of both biomes along a border."],
+  ["cool", "Cold heights", 0, 64, "Temperature lost every 10 levels over the water."],
+  ["wet", "Wet banks", 0, 128, "Humidity added along the rivers."],
+  ["warm", "Warmer", -128, 128, "Added to the temperature everywhere."],
+  ["damp", "Wetter", -128, 128, "Added to the humidity everywhere."],
+  ["clearing", "Clearing size", 0, 200, "Round clearings of plain, in tiles. 0: none."],
+] as const).map(([key, label, min, max, hint]): MapField => ({ key, label, kind: "int", min, max, hint }));
+
 export const SPECIAL_INFO: Record<string, string> = {
   ocean: "Under the water level",
   mount: "Over the mountain level",

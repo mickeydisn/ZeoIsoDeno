@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { eraModel } from "../../../libs/web/gameUi/build/eraLook.ts";
+import { eraModel } from "@iso-engine/game/eraLook.ts";
 import { PLACEABLES } from "@iso-game/3d/placeableData.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
 import { camp } from "../../../libs/engine/game/tests/helpers.ts";

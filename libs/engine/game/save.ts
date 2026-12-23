@@ -311,5 +311,5 @@ export function parse(text: string): { state: GameState | null; problems: string
 function cleanCity(r: Record<string, unknown>): CityState {
   const n = (v: unknown) => (isNum(v) && v > 0 ? v : 0);
   const content = (["villager", "craftsman", "townsman"] as const).filter((k) => Array.isArray(r.content) && r.content.includes(k));
-  return { ...(Array.isArray(r.content) ? { content } : {}), rank: Math.min(5, Math.floor(n(r.rank))), know: n(r.know), done: Math.floor(n(r.done)), next: n(r.next), ...(isNum(r.order) ? { order: Math.floor(r.order) } : {}) };
+  return { ...(Array.isArray(r.content) ? { content } : {}), rank: Math.min(5, Math.floor(n(r.rank))), know: n(r.know), done: Math.floor(n(r.done)), next: n(r.next), ...(isNum(r.order) ? { order: Math.floor(r.order) } : {}), ...(isNum(r.show) ? { show: r.show } : {}), ...(isNum(r.fete) ? { fete: r.fete } : {}) };
 }

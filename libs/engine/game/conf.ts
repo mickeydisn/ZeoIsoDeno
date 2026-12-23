@@ -16,7 +16,7 @@ const WORKING = ["post", "workshop", "relay", "school"];
 
 /** How many citizens can work at a building at the same time. */
 export const placesOf = (def: BuildDef): number =>
-  def.robots ? 0 : def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.workshop ? 1 : 0);
+  def.robots ? 0 : def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.workshop ? 1 : def.shop ? 2 : 0);
 
 /** The citizens working at the building `p` (a carrier has its relay as its job too). */
 export const crewOf = (s: GameState, p: Placed): Citizen[] => s.citizens.filter((z) => z.job === p.id && !z.stuck);
@@ -59,18 +59,19 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
   const conf: BuildConf = { ...p.conf, ...(p.conf?.only ? { only: [...p.conf.only] } : {}), ...(p.conf?.keep ? { keep: { ...p.conf.keep } } : {}) };
   if ("off" in set && set.off !== undefined) {
     if (typeof set.off !== "boolean") return { code: "unknown", vars: {} };
-    if (!WORKING.includes(def.role)) return notFor(def);
+    if (!WORKING.includes(def.role) && !def.shop) return notFor(def);
     if (set.off) conf.off = true;
     else delete conf.off;
   }
   if ("priority" in set && set.priority !== undefined) {
     if (set.priority !== 0 && set.priority !== 1 && set.priority !== 2) return { code: "unknown", vars: {} };
-    if (!WORKING.includes(def.role)) return notFor(def);
+    if (!WORKING.includes(def.role) && !def.shop) return notFor(def);
     if (set.priority === 1) delete conf.priority;
     else conf.priority = set.priority;
   }
   if ("only" in set && set.only !== undefined) {
-    if (def.role !== "depot") return notFor(def);
+    // a reserve takes these items; a sorting arm takes only these
+    if (def.role !== "depot" && !def.arm) return notFor(def);
     if (set.only === null) delete conf.only;
     else if (!Array.isArray(set.only) || !set.only.every(known)) return { code: "unknown", vars: {} };
     else if (set.only.length === 0) delete conf.only; // nothing listed = no choice made = it takes everything

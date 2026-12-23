@@ -1,7 +1,7 @@
 /** The stable format of a map config's five files. */
 import { isObject } from "../../../core/json.ts";
 import { type BiomesConf, type CurvePoint, type DepositsConf, type ItemsConf, MAP_FILES, type MapConf, type MapFileKey, type MapFiles, NOISE_KEYS, type NoiseConf, type ReliefConf, SPECIAL_BIOMES, type WorldConf } from "../types.ts";
-import { BIOME_FIELDS, CURVE_FIELDS, type MapField, PEAK_FIELDS, RELIEF_FIELDS, WORLD_FIELDS } from "./fields.ts";
+import { BIOME_FIELDS, CLIMATE_FIELDS, CURVE_FIELDS, type MapField, PEAK_FIELDS, RELIEF_FIELDS, WORLD_FIELDS } from "./fields.ts";
 import { type Raw } from "./checker.ts";
 
 // ---------- stable format ----------
@@ -99,6 +99,8 @@ function formatBiomes(b: BiomesConf): string {
       f.key,
       JSON.stringify((b as unknown as Raw)[f.key]),
     ]),
+    // written only when it does something: the files of before stay byte for byte
+    ...(b.climate && Object.values(b.climate).some((v) => v) ? [["climate", inline(Object.fromEntries(CLIMATE_FIELDS.map((f) => [f.key, (b.climate as unknown as Raw)[f.key]])))] as [string, string]] : []),
     [
       "special",
       inline(Object.fromEntries(SPECIAL_BIOMES.map((k) => [k, b.special[k]]))),

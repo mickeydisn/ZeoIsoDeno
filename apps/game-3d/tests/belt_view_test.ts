@@ -49,3 +49,15 @@ Deno.test("belt view: its coloured instances never share the material of the rai
   const meshes = view.group.children as THREE.InstancedMesh[];
   assert(meshes.length > 0 && meshes.every((m) => m.instanceColor && m.material !== trainMaterial()));
 });
+
+Deno.test("belt view: underground, two mouths, nothing drawn between them, the pieces go in and come out", () => {
+  const view = new BeltView(() => 0);
+  const tiles = ["0,0", "1,0", "2,0", "3,0", "4,0"], under = ["2,0"];
+  const at = (pos: number) => state([{ tiles, under, acc: 0, line: [["iron", pos]] }]);
+  const seen = (pos: number) => (view.update(1, at(pos), rules), count(view, "piece-ingots"));
+  view.update(1, at(0.5), rules);
+  assertEquals([count(view, "section-strap"), count(view, "mouth-in-strap"), count(view, "mouth-out-strap")], [16, 1, 1]);
+  assertEquals([1.5, 1.9, 2.5, 3.1, 3.5].map(seen), [1, 0, 0, 0, 1]);
+  view.update(1, state([{ tiles: tiles.slice(0, 2), acc: 0 }]), rules);
+  assertEquals(count(view, "mouth-in-strap"), 0);
+});

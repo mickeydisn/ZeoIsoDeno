@@ -16,9 +16,23 @@ export interface LandShape {
   island?: number;
   /** The land as nature made it (nature.ts): no straight line, uneven massifs, islands that differ. */
   natural?: boolean;
+  /** The level of the sea, 0 to 1 (for the waters of the traits). */
+  sea?: number;
+  /** So many lakes, and so many small ponds. */
+  lakes?: number;
+  ponds?: number;
+  /** A second river, about this many tiles from the start. */
+  second?: number;
+  /** Terraces and cliffs from this distance of the start. */
+  cliffs?: number;
+  /** Places left as they are: the start veins. */
+  keep?: { x: number; y: number }[];
+  /** One great mountain, about this far. */
+  mount?: number;
 }
 
 import { inside, islets, massifs } from "./nature.ts";
+import { features } from "./features.ts";
 
 /** The direction of the river (radians), a phase and a number, all said by the seed. */
 function turn(seed: string): [number, number, number] {
@@ -33,6 +47,7 @@ const ramp = (d: number, over: number) => d <= 0 ? 0 : d >= over ? 1 : d / over;
 export function shaper(shape: LandShape, seed: string): (x: number, y: number, lvl: number, peak: number) => [number, number] {
   const [angle, phase, salt] = turn(seed), cos = Math.cos(angle), sin = Math.sin(angle);
   const others = shape.natural && shape.island !== undefined ? islets(shape.island, salt) : null;
+  const traits = features(shape, salt);
   return (x, y, lvl, peak) => {
     // along the river and across it
     const along = x * cos + y * sin, across = y * cos - x * sin;
@@ -66,6 +81,7 @@ export function shaper(shape: LandShape, seed: string): (x: number, y: number, l
       lvl = lvl * (1 - sea) + Math.min(lvl, 0.3) * sea;
     }
     if (shape.river !== undefined && off < 4) peak = 0;
+    [lvl, peak] = traits(x, y, along, across, off, lvl, peak);
     return [Math.max(0, Math.min(0.999, lvl)), peak];
   };
 }

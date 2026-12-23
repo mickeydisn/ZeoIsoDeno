@@ -30,6 +30,7 @@ import {
 import { ARCHETYPES } from "@iso-engine/asset/voxelEnv/archetypes.ts";
 import { deleteConfig, exportSheets, fetchState, saveConfig } from "./api.ts";
 import { Sidebar } from "./ui/sidebar.ts";
+import { SheetExports } from "./exports.ts";
 import { Stage } from "./ui/stage.ts";
 import { Inspector } from "./ui/inspector.ts";
 import type {
@@ -58,6 +59,7 @@ export class VoxelEnvApp {
 
   private status = byId("status");
   private sidebar!: Sidebar;
+  readonly exports = new SheetExports(this);
   private stage!: Stage;
   private inspector!: Inspector;
 
@@ -179,6 +181,7 @@ export class VoxelEnvApp {
       const sel = this.validSel(this.sel) ?? this.validSel(this.fromHash()) ??
         this.validSel(this.prefs.sel ?? null) ?? this.firstSel();
       this.select(sel, true);
+      void this.exports.refreshMarks().then(() => this.sidebar.render()).catch(() => {});
       if (bad.length) {
         setStatusLine(
           this.status,
@@ -432,7 +435,14 @@ export class VoxelEnvApp {
     this.refreshView();
   }
 
+  /** Draws the list and the view again (after an export). */
+  redraw(): void {
+    this.sidebar.render();
+    this.refreshView();
+  }
+
   private refreshView(): void {
+    void this.exports.show();
     this.history.track(this.models, this.sheets, typingKey());
     this.refreshUndo();
     this.stage.show();
@@ -521,6 +531,7 @@ export class VoxelEnvApp {
         done.push(`sheets/${n}`);
       }
       if (keys.sheets.length) await exportSheets();
+      void this.exports.refreshMarks().then(() => this.sidebar.render()).catch(() => {});
       setStatusLine(this.status, `Saved ${done.join(", ")}.`);
     } catch (e) {
       setStatusLine(

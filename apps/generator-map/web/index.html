@@ -57,6 +57,19 @@
         </div>
       </details>
 
+      <details class="insp-sec disclose" data-open="land" id="secLand" open>
+        <summary><h2>Game land</h2><span class="hint">by its code</span></summary>
+        <div class="inspector-body">
+          <input type="text" id="landCode" placeholder="V-4K7M2XA" aria-label="Game code" maxlength="12">
+          <div class="btn-row">
+            <button type="button" id="btnLand" title="Show the land of this code, made from the open config">Show</button>
+            <button type="button" id="btnLandOther" title="Draw another new land">Try another</button>
+            <button type="button" id="btnLandOff" title="Back to the config alone">Config</button>
+          </div>
+          <p class="help" id="landNote">The land a game with this code gets (made from bois-vallee, the map of the game). Nothing is saved.</p>
+        </div>
+      </details>
+
       <details class="insp-sec disclose" data-open="legend" id="secLegend" open>
         <summary><h2>Legend</h2><span class="hint">shown layer</span></summary>
         <div class="inspector-body">

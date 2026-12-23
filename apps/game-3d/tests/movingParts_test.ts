@@ -2,7 +2,7 @@
 import { assert, assertEquals, assertNotEquals } from "@std/assert";
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { atWork, MovingParts, type PartModel } from "../web/movingParts.ts";
+import { atWork, MovingParts, type PartModel } from "../../../libs/3d/movingParts.ts";
 
 const part = (swing?: number): PartModel => ({ geometry: new THREE.BoxGeometry(1, 1, 1), pivot: [0, 1, 0], axis: [0, 0, 1], speed: 2, swing });
 const matrixOf = (m: MovingParts, kind: number, i: number): number[] => {

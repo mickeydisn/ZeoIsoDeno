@@ -69,3 +69,26 @@ export function shapeOf(item: string): PieceShape {
   if (/wood|plank|beam|log/.test(item)) return "planks";
   return "crate";
 }
+
+/**
+ * One mouth of an underground belt, over the forward half of its tile (+y: into the ground): timber cheeks, a
+ * plank hood with iron straps over a dark hole, a brass chevron that points the way the pieces go. The way out
+ * is the same hood turned round, its chevron the other way.
+ */
+export function mouth(kind: BeltKind, way: "in" | "out"): Primitive[] {
+  const l = LOOK[kind], top = BED + 0.2;
+  const out: Primitive[] = [box("wPit", 0.38, 0.04, 0.22, 0, 0.47, BED - 0.01), box("wSlab", 0.66, 0.5, 0.035, 0, 0.26, 0)];
+  for (const s of [-1, 1]) {
+    out.push(box(l.beam, 0.08, 0.42, top - 0.035, s * 0.26, 0.29, 0.035));
+    // the posts of the doorway, shod with iron, and the rivets of the straps
+    for (const y of [0.08, 0.47]) out.push(box("wTimber", 0.11, 0.08, top, s * 0.265, y, 0.02), box("wIron", 0.13, 0.1, 0.05, s * 0.265, y, 0.02), box("wBrass", 0.022, 0.022, 0.022, s * 0.325, y, top - 0.04));
+  }
+  // the hood: planks that step up toward the back, two iron straps over them
+  for (let i = 0; i < 5; i++) out.push(box(i % 2 ? "wSawn" : "wTimber", 0.68, 0.086, 0.05, 0, 0.09 + i * 0.088, top + i * 0.014));
+  for (const y of [0.14, 0.4]) out.push(box("wIron", 0.7, 0.05, 0.02, 0, y, top + 0.05 + (y - 0.09) * 0.16));
+  out.push(box("wTimberB", 0.6, 0.06, 0.06, 0, 0.07, top - 0.04), box("wRustB", 0.3, 0.012, 0.035, 0, 0.038, top - 0.03));
+  // the chevron: two brass bars that meet on the side the pieces go to
+  const d = way === "in" ? 1 : -1;
+  for (const s of [-1, 1]) out.push(rod([s * 0.13, 0.27 - d * 0.07, top + 0.1], [0, 0.27 + d * 0.07, top + 0.1], 0.022, 0.022, "wBrass", 6));
+  return out;
+}

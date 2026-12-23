@@ -22,3 +22,12 @@ Deno.test("train models: a wagon changes its body with its cargo and back", () =
   for (const id of ["coal", "wood", undefined, "stone"]) fill(w, id, 0.5);
   assertEquals(w.load.children.length, 1);
 });
+
+Deno.test("train view: an electric locomotive, two halves of its own, then a steam one again", () => {
+  const view = new TrainView(() => 0) as unknown as { train(t: unknown, dt: number): void; cars: Map<number, { cars: { group: { children: unknown[] } }[] }> };
+  const t = { id: 1, wagons: 2, at: 20, speed: 6, tiles, coal: 0, why: "no_current", cargo: [{ id: "coal", n: 5 }], electric: true };
+  for (let i = 0; i < 5; i++) view.train(t, 0.1);
+  assertEquals(view.cars.get(1)!.cars.length, 4);
+  view.train({ ...t, electric: undefined }, 0.1);
+  assertEquals(view.cars.get(1)!.cars.length, 4);
+});

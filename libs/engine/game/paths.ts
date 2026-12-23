@@ -5,6 +5,7 @@ import { finite, give, Refusal, spend } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { revealed } from "./fog.ts"; // World systems
 import { tileKey } from "./graph.ts";
+import { hiddenTiles } from "./tunnels.ts";
 import { add, missing, pay } from "./inventory.ts";
 import { improves, isBelt, kindOf, stockOf, tileOf } from "./roads.ts";
 import { nameOf, say, unlockOf } from "./rules.ts";
@@ -52,11 +53,15 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
   };
   let n = 0;
   let water = 0; // tiles of water laid, or erased
+  // a belt goes under what is in its way: the hidden tiles are paid like the others
+  const open = (k: string) => !taken.has(k) && (!s.paths[k] || !!s.belts?.some((b) => b.tiles[b.tiles.length - 1] === k));
+  const hidden = on && isBelt(kind) ? hiddenTiles(tiles, open, (k) => taken.has(k) || !!s.paths[k], rules.settings.underMax) : new Set<string>();
+  paid += hidden.size;
   for (const t of tiles) {
     const k = tileKey(t.x, t.y);
     if (on) {
       const old = s.paths[k];
-      if (taken.has(k) || !improves(old, kind)) continue;
+      if (hidden.has(k) || taken.has(k) || !improves(old, kind)) continue;
       if (old) back(old, k);
       s.paths[k] = tileOf(kind);
       if (!old && wet.has(k)) {
@@ -109,6 +114,10 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
     }
     for (const st of bill) spend(c, st.id, st.n);
   }
+  // the lines are cut before the money comes back: the hidden tiles of a lost mouth are paid back too
+  const gone = isBelt(kind) || s.belts ? beltStroke(c, tiles, on, hidden) : 0;
+  const under = rules.settings.pathKinds.belt; // a strap costs the same
+  if (under?.item && gone) addTo(spent, under.item, gone * (under.n ?? 0));
   for (const st of spent) {
     const half = Math.floor(st.n / 2);
     if (half > 0) {
@@ -116,7 +125,6 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
       unused(c, st.id, half);
     }
   }
-  if (isBelt(kind) || s.belts) beltStroke(c, tiles, on);
   if (water) recheckLinks(c);
   c.events.push({ type: "pathChanged", on, n, ...(water ? { water } : {}) });
 }

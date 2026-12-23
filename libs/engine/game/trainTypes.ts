@@ -19,6 +19,8 @@ export interface Stop {
 export interface Train {
   id: number;
   wagons: number;
+  /** An electric locomotive: no coal, it takes its current from the line. */
+  electric?: true;
   /** Rail tiles from behind the tail to the end of the current way. */
   tiles: string[];
   /** Where the head is, in tiles along `tiles`. */
@@ -44,7 +46,7 @@ export interface Train {
   /** The player drives: 1 forward, 0 brake; absent: the schedule. */
   gas?: number;
   /** Why it does not move. */
-  why?: "no_path" | "blocked" | "deadlock" | "no_fuel" | "no_schedule" | "no_goods" | "stores_full";
+  why?: "no_path" | "blocked" | "deadlock" | "no_fuel" | "no_current" | "no_schedule" | "no_goods" | "stores_full";
 }
 
 export interface Rail {
@@ -55,7 +57,7 @@ export interface Rail {
 export type RailOp =
   | { op: "station"; x: number; y: number; name?: string }
   | { op: "removeStation"; id: number }
-  | { op: "train"; station: number; wagons: number }
+  | { op: "train"; station: number; wagons: number; electric?: boolean }
   | { op: "removeTrain"; id: number }
   | { op: "schedule"; id: number; stops: Stop[] }
   | { op: "drive"; id: number; gas: number | null };

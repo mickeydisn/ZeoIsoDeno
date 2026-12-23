@@ -24,6 +24,7 @@ import { SMOKE_PART } from "@iso-engine/generator/voxelBuilding/kits/worksMoving
 import { movingOf } from "@iso-engine/generator/voxelBuilding/kits/hameau.ts";
 import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
 import type { BuildingMesh } from "./buildings.ts";
+import { editedData } from "./buildingEdits.ts";
 import { AGE2, AGE3, LATER_IDS, PIECE_TILE, PLACEABLE_DATA, PLACEABLES, type PlaceableData, type PlaceableDef } from "./placeableData.ts";
 
 export { PLACEABLES, NINE } from "./placeableData.ts";
@@ -129,6 +130,7 @@ function firesOf(faces: ColoredFace[]): number[] {
 /** Les faces de la construction dans le repère de la carte, tournées et déplacées sur leur emprise. */
 export function placeableFaces(id: string, o: PlaceOpts, data: PlaceableData = PLACEABLE_DATA): ColoredFace[] {
   placeableDef(id);
+  data = editedData(data, id);
   const building = data.buildings[id], base = data.looks[id];
   if (!building || !base) throw new Error(`données manquantes pour "${id}"`);
   const over = overridesFor(id, o);

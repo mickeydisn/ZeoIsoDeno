@@ -14,6 +14,7 @@ import { serveStatic as StaticRouterIso } from "./apps/game-iso/web/serveIso.ts"
 import { serveStatic as serveStaticPallet } from "./apps/other-tools/web/servePallet.ts";
 import { voxelRiggerRouter } from "./apps/asset-voxel-rigger/serve.ts";
 import { voxelEnvRouter } from "./apps/asset-voxel-env/serve.ts";
+import { voxelBuildingRouter } from "./apps/asset-voxel-building/serve.ts";
 import { buildingGraphRouter } from "./apps/generator-building-graph/serve.ts";
 import { voxelBuildingKitRouter } from "./apps/asset-voxel-building-kit/serve.ts";
 import { buildingKitRouter } from "./apps/asset-building-kit/serve.ts";
@@ -24,6 +25,7 @@ import { toolsCityRouter } from "./apps/generator-city/serve.ts";
 import { gameRulesRouter } from "./apps/game-rules/serve.ts";
 import { mapGeneratorRouter } from "./apps/generator-map/serve.ts";
 import { animGeneratorRouter } from "./apps/generator-animation/serve.ts";
+import { soundRouter } from "./apps/generator-sound/serve.ts";
 import { worldRouter } from "./apps/game-world/serve.ts";
 import { assetManagerRouter } from "./apps/asset-manager/serve.ts";
 import { homeRouter } from "./apps/home/serve.ts";
@@ -140,6 +142,8 @@ app.use(assetManagerRouter.allowedMethods());
 // /asset-voxel-rigger/  (Voxel Sprite Rigger)
 app.use(voxelRiggerRouter.routes());
 app.use(voxelRiggerRouter.allowedMethods());
+app.use(voxelBuildingRouter.routes());
+app.use(voxelBuildingRouter.allowedMethods());
 app.use(voxelEnvRouter.routes());
 app.use(voxelEnvRouter.allowedMethods());
 
@@ -166,6 +170,9 @@ app.use(mapGeneratorRouter.allowedMethods());
 // /generator-animation/  (Animation Variants: recolour / resize body parts of the reference animations)
 app.use(animGeneratorRouter.routes());
 app.use(animGeneratorRouter.allowedMethods());
+// /generator-sound/  (Sound Workshop: sound effects made by calculation)
+app.use(soundRouter.routes());
+app.use(soundRouter.allowedMethods());
 // /game-world/  (saved worlds: map config + saved tiles, one db per world)
 app.use(worldRouter.routes());
 app.use(worldRouter.allowedMethods());

@@ -6,6 +6,8 @@
  */
 import { dryAt, dryPoint } from "@iso-engine/generator/map/dryPoint.ts";
 import { byId } from "../../../libs/web/dom.ts";
+import { setEdit } from "@iso-game/3d/buildingEdits.ts";
+import { checkEdit } from "@iso-engine/generator/voxelBuilding/edits.ts";
 import { fetchJson } from "../../../libs/web/http.ts";
 import { useBuildModels } from "../../../libs/web/gameUi/buildIcons.ts";
 import { hasWebGL, showProblem, watchCrashes } from "../../../libs/web/gameUi/start/errorScreen.ts";
@@ -114,6 +116,16 @@ window.addEventListener("keydown", (e) => {
 
 // ---------- the world ----------
 
+/** The colours and materials set in Voxel Building; without them, the buildings as written. */
+async function loadBuildingEdits(): Promise<void> {
+  try {
+    const all = await fetchJson<Record<string, unknown>>("./api/building-edits", { cache: "no-store" });
+    for (const [id, edit] of Object.entries(all)) setEdit(id, checkEdit(edit).conf);
+  } catch (e) {
+    console.warn("Building edits not loaded.", e);
+  }
+}
+
 /** The look of the render; without the file, the default one. */
 async function loadRender(): Promise<void> {
   try {
@@ -129,6 +141,7 @@ try {
     loadModels(world),
     fetchJson<{ configs: Record<string, Partial<MapFiles>> }>("/game-world/api/state", { cache: "no-store" }),
     loadRender(),
+    loadBuildingEdits(),
   ]);
   const base = parseMapFiles(configs[MAP]).conf;
   const lands = games(store, MAP, base.world.seed);
@@ -151,11 +164,14 @@ try {
     list: lands.list,
     erase: lands.erase,
     current: lands.current,
-    open(code) {
+    freeCurrent: lands.freeCurrent,
+    shown: () => seed,
+    open(code, free) {
       // the game shown is saved with its people before its land goes
       keepActors();
       jeu.landChanged();
-      lands.choose(code);
+      if (free) lands.chooseFree(code);
+      else lands.choose(code);
       if (code !== seed) {
         conf = landConf(base, code);
         seed = code;

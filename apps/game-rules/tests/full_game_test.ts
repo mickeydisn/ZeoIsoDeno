@@ -5,6 +5,7 @@
  *
  *   deno test -A apps/game-rules/tests/full_game_test.ts
  */
+import { destinations } from "../../../libs/engine/game/settlers.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
@@ -40,7 +41,9 @@ for (const name of keptGames().filter((n) => n.startsWith("age"))) {
     const { player, result } = playthrough(rules, world, { from, minutes: SLICE });
     const made = (s: typeof before) => Object.values(s.stats.produced).reduce((n, x) => n + x, 0);
     assert(!result.startsWith("stuck"), result);
-    assert(player.s.citizens.length >= before.citizens.length, "people left");
+    // those the robot sent to a village or a town (settlers.ts) are not lost: they are counted there
+    const sent = (s: typeof before) => destinations(s, rules).reduce((n, d) => n + d.people, 0);
+    assert(player.s.citizens.length + sent(player.s) >= before.citizens.length + sent(before), "people left");
     assert(made(player.s) > made(before) + 20, `${made(player.s) - made(before)} pieces made`);
     assert(player.s.age > before.age || player.s.placed.length !== before.placed.length || player.s.unlocks.length > before.unlocks.length || player.s.research, "nothing moved");
   });

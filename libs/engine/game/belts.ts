@@ -6,7 +6,9 @@
  * A line that ends beside another line pours onto it (joining); a line that starts beside another one, with no
  * building there, takes one piece in two from it (splitting).
  *
- *   state.belts: [{ tiles: ["x,y"...], acc, line: [[item, position]...] }]   one per line, in the order it was drawn
+ * Drawn across a building, a path or a rail, a line goes under it (tunnels.ts).
+ *
+ *   state.belts: [{ tiles: ["x,y"...], under?, acc, line: [[item, position]...] }]   one per line, in the order it was drawn
  */
 import { isBelt } from "./roads.ts";
 import { advance, endOf, GAP, insert, type Stop } from "./beltLine.ts";
@@ -18,6 +20,7 @@ import { give, offered, roomFor, wants } from "./beltEnds.ts";
 import { tileKey } from "./graph.ts";
 import { powerAt } from "./power.ts";
 import { buildOf } from "./rules.ts";
+import { cutUnder } from "./tunnels.ts";
 import { addTo, takeFrom } from "./walking.ts";
 import type { Belt, BeltPiece, GameState, Placed, Point, Rules, Why } from "./types.ts";
 
@@ -30,23 +33,35 @@ const next = (a: string, b: string) => {
   return Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y)) === 1;
 };
 
-/** After a `path` action: records the new line of belt, or cuts the lines where tiles were taken off. */
-export function beltStroke(c: Ctx, tiles: Point[], on: boolean) {
+/** A line with its hidden tiles, if it has some. */
+const tunnelled = (tiles: string[], under: Set<string>): { under?: string[] } => {
+  const hidden = tiles.filter((k) => under.has(k));
+  return hidden.length ? { under: hidden } : {};
+};
+
+/**
+ * After a `path` action: records the new line of belt (`hidden`: the tiles of the stroke that go under), or cuts
+ * the lines where tiles were taken off. Gives back the number of hidden tiles that went with a mouth.
+ */
+export function beltStroke(c: Ctx, tiles: Point[], on: boolean, hidden: Set<string> = new Set()): number {
   const { s } = c;
   const laid = (k: string) => isBelt(s.paths[k]);
-  const known = new Set((s.belts ?? []).flatMap((b) => b.tiles));
+  const known = new Set((s.belts ?? []).flatMap((b) => b.tiles.filter((k) => !b.under?.includes(k))));
   const lines: Belt[] = [];
+  let gone = 0;
   const cut = (belt: Belt) => {
     let run: string[] = [], from = 0;
     const kept: BeltPiece[] = [];
+    const under = cutUnder(belt, laid);
+    gone += (belt.under?.length ?? 0) - under.size;
     [...belt.tiles, ""].forEach((k, i) => {
-      if (k && laid(k)) {
+      if (k && (under.has(k) || (!belt.under?.includes(k) && laid(k)))) {
         if (!run.length) from = i;
         run.push(k);
       } else if (run.length) {
         const mine = (belt.line ?? []).filter(([, at]) => at >= from && at < i);
         kept.push(...mine);
-        lines.push({ tiles: run, acc: 0, ...(mine.length ? { line: mine.map(([id, at]): BeltPiece => [id, at - from]) } : {}) });
+        lines.push({ tiles: run, ...tunnelled(run, under), acc: 0, ...(mine.length ? { line: mine.map(([id, at]): BeltPiece => [id, at - from]) } : {}) });
         run = [];
       }
     });
@@ -60,13 +75,16 @@ export function beltStroke(c: Ctx, tiles: Point[], on: boolean) {
     const push = () => {
       if (!run.length) return;
       const before = lines.find((l) => next(l.tiles[l.tiles.length - 1], run[0]));
-      if (before) before.tiles = [...before.tiles, ...run];
-      else lines.push({ tiles: run, acc: 0 });
+      if (before) {
+        const under = new Set([...(before.under ?? []), ...run.filter((k) => hidden.has(k))]);
+        before.tiles = [...before.tiles, ...run];
+        Object.assign(before, tunnelled(before.tiles, under));
+      } else lines.push({ tiles: run, ...tunnelled(run, hidden), acc: 0 });
       run = [];
     };
     for (const t of tiles) {
       const k = tileKey(t.x, t.y);
-      if (!laid(k) || known.has(k) || run.includes(k)) continue;
+      if ((!hidden.has(k) && (!laid(k) || known.has(k))) || run.includes(k)) continue;
       if (run.length && !next(run[run.length - 1], k)) push();
       run.push(k);
     }
@@ -74,6 +92,7 @@ export function beltStroke(c: Ctx, tiles: Point[], on: boolean) {
   }
   if (lines.length) s.belts = lines;
   else delete s.belts;
+  return gone;
 }
 
 /** The buildings (built) that touch the tile. */
@@ -98,6 +117,9 @@ const beside = (a: string, b: string) => {
 
 const BESIDE = new WeakMap<string[], WeakMap<string[], [number, number]>>();
 
+/** Is this tile of the line under something? */
+export const isHidden = (belt: Belt, k: string) => !!belt.under?.includes(k);
+
 /** The first tile of `other` (not its last) beside the tile `k`, or -1. */
 function tileBeside(other: string[], belt: string[], end: 0 | 1): number {
   let of = BESIDE.get(other);
@@ -115,7 +137,7 @@ function lineBeside(s: GameState, belt: Belt, end: 0 | 1): { belt: Belt; i: numb
   for (const other of s.belts ?? []) {
     if (other.tiles === belt.tiles) continue;
     const i = tileBeside(other.tiles, belt.tiles, end);
-    if (i >= 0) return { belt: other, i };
+    if (i >= 0 && !isHidden(other, other.tiles[i])) return { belt: other, i };
   }
   return null;
 }
@@ -129,6 +151,7 @@ function around(s: GameState, rules: Rules, belt: Belt) {
   const passed: { n: number; i: number }[] = [];
   const near = new Map<string, number>();
   for (let i = belt.tiles.length - 2; i > 0; i--) {
+    if (isHidden(belt, belt.tiles[i])) continue;
     const t = point(belt.tiles[i]);
     for (const dx of [-1, 0, 1]) { for (const dy of [-1, 0, 1]) near.set(tileKey(t.x + dx, t.y + dy), i); }
   }
@@ -140,7 +163,7 @@ function around(s: GameState, rules: Rules, belt: Belt) {
   const ends = touching(s, last).filter((p) => isTarget(rules, p)).map(at);
   // an arm the player placed may feed it, or empty it
   const arms = armsOf(s, rules).map(armEnds);
-  const fed = arms.some((a) => belt.tiles.includes(a.front)), drained = arms.some((a) => belt.tiles.includes(a.back));
+  const fed = arms.some((a) => belt.tiles.includes(a.front) && !isHidden(belt, a.front)), drained = arms.some((a) => belt.tiles.includes(a.back) && !isHidden(belt, a.back));
   return { froms, passed, ends, fed, drained };
 }
 
@@ -257,6 +280,7 @@ export function stepBelts(c: Ctx, dt: number) {
   });
   s.belts = next.map((belt) => {
     const out: Belt = { tiles: belt.tiles, acc: belt.acc };
+    if (belt.under) out.under = belt.under;
     if (belt.line!.length) out.line = belt.line;
     if (belt.turn) out.turn = true;
     const item = belt.line![0]?.[0] ?? belt.item;
