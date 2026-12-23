@@ -13,7 +13,7 @@ const PROBES = [[0.05, 0], [0.1, 0], [0.05, 0.05], [0.03, 0.11]];
 const key = (x: number, y: number, z: number) => `${Math.floor(x / CELL)} ${Math.floor(y / CELL)} ${Math.floor(z / CELL)}`;
 
 /** Darkens `g` in place; vertices for which `skip` answers true neither cover nor darken (held and carried things). */
-export function bakeHollows(g: THREE.BufferGeometry, skip: (i: number) => boolean): void {
+export function bakeHollows(g: THREE.BufferGeometry, skip: (i: number) => boolean, soft: (i: number) => number = () => 1): void {
   const p = g.getAttribute("position"), n = g.getAttribute("normal"), c = g.getAttribute("color") as THREE.BufferAttribute;
   const full = new Set<string>();
   for (let i = 0; i < p.count; i++) if (!skip(i)) full.add(key(p.getX(i), p.getY(i), p.getZ(i)));
@@ -25,7 +25,7 @@ export function bakeHollows(g: THREE.BufferGeometry, skip: (i: number) => boolea
       const k = key(x + n.getX(i) * out, y + n.getY(i) * out + up, z + n.getZ(i) * out);
       if (k !== own && full.has(k)) hits++;
     }
-    const light = 1 - DARK * hits;
+    const light = 1 - DARK * hits * soft(i);
     c.setXYZ(i, c.getX(i) * light, c.getY(i) * light, c.getZ(i) * light);
   }
 }
