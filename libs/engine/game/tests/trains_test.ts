@@ -110,7 +110,7 @@ for (let seed = 1; seed <= 6; seed++) {
     s = run(s, { type: "rail", op: "schedule", id: one, stops: [{ station: a, until: "time", seconds: n(1, 8) }, { station: b, until: "time", seconds: 2 }] });
     s = run(s, { type: "rail", op: "schedule", id: two, stops: [{ station: c, until: "time", seconds: n(1, 8) }, { station: d, until: "time", seconds: 2 }] });
     const { state, arrived } = watch(s, 600);
-    for (const id of [one, two]) assert((arrived.get(id) ?? 0) >= 6, `train ${id} arrived ${arrived.get(id)} times; ${JSON.stringify(state.rail!.trains.map((t) => [t.why, t.tiles[Math.round(t.at)]]))}`);
+    for (const id of [one, two]) assert((arrived.get(id) ?? 0) >= 6, `train ${id} arrived ${arrived.get(id)} times; ${JSON.stringify(state.rail!.trains.map((t) => [t.why, t.tiles[Math.round(t.at)], t.waiting, t.aside, t.waited, t.stop, t.at, t.clear, t.tiles.length]))}`);
   });
 }
 
@@ -137,5 +137,5 @@ Deno.test("trains: two face to face pass each other at the loop, again and again
   s = run(s, { type: "rail", op: "schedule", id: one, stops: stops(a, b) });
   s = run(s, { type: "rail", op: "schedule", id: two, stops: stops(b, a) });
   const { state, arrived } = watch(s, 600);
-  for (const id of [one, two]) assert((arrived.get(id) ?? 0) >= 8, `train ${id} arrived ${arrived.get(id)} times; ${JSON.stringify(state.rail!.trains.map((t) => [t.why, t.tiles[Math.round(t.at)]]))}`);
+  for (const id of [one, two]) assert((arrived.get(id) ?? 0) >= 8, `train ${id} arrived ${arrived.get(id)} times; ${JSON.stringify(state.rail!.trains.map((t) => [t.why, t.tiles[Math.round(t.at)], t.waiting, t.aside, t.waited, t.stop, t.at, t.clear, t.tiles.length]))}`);
 });
