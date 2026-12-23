@@ -125,7 +125,7 @@ const column: Piece = (rng) => {
 
 /** A carriage with its horse, standing along x. */
 const carriage: Piece = () => {
-  const out: Primitive[] = [box("shopWood", 0.72, 0.4, 0.26, -0.35, 0, 0.2), box("iron", 0.5, 0.42, 0.2, -0.38, 0, 0.46), box("dark", 0.56, 0.46, 0.04, -0.38, 0, 0.66), box("glass", 0.16, 0.425, 0.12, -0.38, 0, 0.5)];
+  const out: Primitive[] = [box("shopWood", 0.72, 0.4, 0.26, -0.35, 0, 0.2), box("iron", 0.5, 0.42, 0.32, -0.38, 0, 0.46), box("dark", 0.56, 0.46, 0.04, -0.38, 0, 0.78), box("glass", 0.16, 0.425, 0.2, -0.38, 0, 0.53)];
   for (const x of [-0.62, -0.08]) for (const y of [-0.23, 0.23]) out.push(rod([x, y - 0.02, 0.17], [x, y + 0.02, 0.17], 0.17, 0.17, "dark", 9), rod([x, y - 0.03, 0.17], [x, y + 0.03, 0.17], 0.04, 0.04, "brass", 6));
   out.push(box("horse", 0.45, 0.17, 0.2, 0.52, 0, 0.27), rod([0.7, 0, 0.42], [0.84, 0, 0.66], 0.065, 0.05, "horse", 6), box("horse", 0.18, 0.09, 0.09, 0.88, 0, 0.62), rod([0, -0.1, 0.3], [0.4, -0.1, 0.35], 0.012, 0.012, "iron", 4));
   for (const x of [0.36, 0.68]) for (const y of [-0.06, 0.06]) out.push(box("horse", 0.045, 0.045, 0.29, x, y, 0));

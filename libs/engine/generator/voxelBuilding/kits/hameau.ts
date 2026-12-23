@@ -236,11 +236,13 @@ const relais: Piece = (_p, rng) => {
     load.forEach((r, i) => o.push(rock(r, x + (i - 1) * 0.09 + tilt, y + (i % 2) * 0.04 - 0.02, h + 0.04 + 0.03 * (i % 2), 0.12, 0.11, 0.1, rng, 0.2, 0)));
     return o;
   };
-  out.push(...hotte(-0.62, 0.2, 0.56, ["fibre", "fibreB", "fibre"]), ...hotte(-0.2, 0.5, 0.5, ["stone", "stoneTop", "stoneDark"], 0.0), ...hotte(-0.62, 0.58, 0.46, ["hide", "hideB"]));
+  const panniers = [...hotte(-0.62, 0.2, 0.56, ["fibre", "fibreB", "fibre"]), ...hotte(-0.2, 0.5, 0.5, ["stone", "stoneTop", "stoneDark"], 0.0), ...hotte(-0.62, 0.58, 0.46, ["hide", "hideB"])];
+  // drawn large, then shrunk on the spot: a full pannier reaches the hips, not the head
+  out.push(...moved(grown(moved(panniers, 0.48, -0.42), 0.72), -0.48, 0.42));
   // un bâton de portage posé en travers, avec ses deux paniers pendus
   out.push(rod([0.0, 0.2, 0.3], [0.9, 0.02, 0.3], 0.025, 0.025, "polePale", 5), cyl("wicker", 0.1, 0.2, 0.12, 0.2, 0.0, 9, 0.14), cyl("wicker", 0.1, 0.2, 0.8, 0.04, 0.0, 9, 0.14), rock("fibre", 0.12, 0.2, 0.2, 0.12, 0.12, 0.07, rng, 0.2, 0), rock("fibreB", 0.8, 0.04, 0.2, 0.12, 0.12, 0.07, rng, 0.2, 0));
   // la grande brouette chargée de pierres, bien au milieu
-  out.push(...moved(turned(grown(barrow(rng, ["stone", "stoneTop", "stoneDark"], 7), 1.3), -0.5), 0.4, -0.38));
+  out.push(...moved(turned(barrow(rng, ["stone", "stoneTop", "stoneDark"], 7), -0.5), 0.4, -0.38));
   // ballots à dos, sac de cuir et deux caisses cerclées, au sud
   out.push(sack("hide", 0.22, 0.78, 0, 0.24, rng), sack("hideB", 0.5, 0.86, 0, 0.2, rng), sack("hide", 0.75, 0.72, 0, 0.18, rng), box("plank", 0.3, 0.24, 0.2, 0.78, 0.35, 0, 0.15), box("plankB", 0.26, 0.2, 0.16, 0.8, 0.36, 0.2, -0.2), box("rope", 0.32, 0.03, 0.02, 0.78, 0.35, 0.1, 0.15));
   // le mât à fanion au nord-est

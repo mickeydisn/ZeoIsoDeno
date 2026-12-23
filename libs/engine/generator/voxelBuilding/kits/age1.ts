@@ -7,7 +7,8 @@ import { pick, subRng } from "../../../asset/voxelEnv/params.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { log, rock, rod } from "./camp.ts";
-import { clamp01, cyl, mirrored, type Rng } from "./hameauOutils.ts";
+import { dryingRack, logBench, vegetables, woodStack } from "./yardThings.ts";
+import { clamp01, cyl, grown, mirrored, type Rng } from "./hameauOutils.ts";
 import { shadeHollows } from "./rustique.ts";
 import { variantOfSeed } from "./hameau.ts";
 import { POSTS } from "./age1More.ts";
@@ -186,7 +187,8 @@ const woodpile: Piece = (rng, fill) => {
       out.push(skin("awning", a, [a[0] + rng() * 0.08, 0.04 - 0.16 + rng() * 0.12, Math.min(a[2], b[2]) - 0.02 - rng() * rng() * 0.12], b, 0.02));
     }
   }
-  return out;
+  // drawn large, then shrunk: the roasting stick is at a sitting person's hand, not over their head
+  return grown(out, 0.65);
 };
 
 export const AGE1_PIECES: Record<string, Piece> = { hut, campfire, woodpile };

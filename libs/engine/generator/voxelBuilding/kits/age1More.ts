@@ -95,15 +95,15 @@ const mammoth: Piece = (rng) => {
 /** The gatherer's place: a great stump with the axe planted in it, split logs, a basket of fruit. */
 const gatherer: Piece = (rng) => {
   const out: Primitive[] = [cyl("bark", 0.32, 0.38, -0.2, 0.05, 0, 14, 0.28), cyl("cut", 0.27, 0.012, -0.2, 0.05, 0.38, 14), cyl("ring", 0.16, 0.016, -0.2, 0.05, 0.38, 12), cyl("cut", 0.09, 0.02, -0.2, 0.05, 0.38, 10)];
-  out.push(rod([-0.2, 0.05, 0.48], [0.3, 0.22, 1.28], 0.045, 0.038, "polePale", 7), box("flint", 0.36, 0.11, 0.26, -0.22, 0.04, 0.37), box("iron", 0.08, 0.13, 0.28, -0.4, 0.04, 0.36), binding([-0.2, 0.05, 0.48], [0.3, 0.22, 1.28], 0.1, 0.065));
+  out.push(rod([-0.2, 0.05, 0.46], [0.11, 0.16, 0.96], 0.035, 0.03, "polePale", 7), box("flint", 0.27, 0.09, 0.19, -0.22, 0.04, 0.37), box("iron", 0.06, 0.11, 0.21, -0.35, 0.04, 0.36), binding([-0.2, 0.05, 0.46], [0.11, 0.16, 0.96], 0.1, 0.05));
   for (let i = 0; i < 9; i++) {
     const row = i < 4 ? 0 : i < 7 ? 1 : 2, k = i - [0, 4, 7][row], x = 0.3 + k * 0.15 + row * 0.075, z = 0.075 + row * 0.13;
     out.push(rod([x, -0.72, z], [x, -0.14 - row * 0.05, z], 0.075, 0.07, "bark", 8), rod([x, -0.15 - row * 0.05, z], [x, -0.13 - row * 0.05, z], 0.062, 0.062, "cut", 8));
   }
   for (const s of [-1, 1]) out.push(...stake(-0.45 + s * 0.4, -0.65, 0.75));
   out.push(rod([-0.9, -0.65, 0.66], [0, -0.65, 0.66], 0.025, 0.025, "pole", 6), skin("flap", [-0.72, -0.63, 0.66], [-0.32, -0.63, 0.66], [-0.5, -0.56, 0.14], 0.03));
-  out.push(...basket(0.55, 0.5, 0.25, 0.3, "bark"));
-  for (let i = 0; i < 14; i++) out.push(rock(i % 3 ? "fruit" : "leaf", 0.55 + (rng() - 0.5) * 0.3, 0.5 + (rng() - 0.5) * 0.3, 0.31 + rng() * 0.05, 0.055, 0.055, 0.05, rng, 0.08));
+  out.push(...basket(0.55, 0.5, 0.18, 0.21, "bark"));
+  for (let i = 0; i < 14; i++) out.push(rock(i % 3 ? "fruit" : "leaf", 0.55 + (rng() - 0.5) * 0.22, 0.5 + (rng() - 0.5) * 0.22, 0.22 + rng() * 0.04, 0.042, 0.042, 0.038, rng, 0.08));
   out.push(...log([-0.75, 0.6, 0.06], [-0.3, 0.75, 0.06], 0.065, "bark", "cut"));
   return out;
 };
@@ -123,7 +123,7 @@ const stonePicker: Piece = (rng) => {
   for (const [x, y, h] of posts) out.push(...stake(x, y, h));
   for (let k = 0; k < 2; k++) out.push(rod([posts[k][0], posts[k][1], 0.45], [posts[k + 1][0], posts[k + 1][1], 0.45], 0.022, 0.022, "rope", 5));
   out.push(...stake(0.6, -0.55, 0.9, 0.055), rod([0.25, -0.62, 0.95], [0.95, -0.5, 0.72], 0.032, 0.026, "polePale", 6), rod([0.3, -0.61, 0.92], [0.3, -0.6, 0.45], 0.012, 0.012, "rope", 4));
-  out.push(...basket(0.55, 0.55, 0.28, 0.4), ...[0, 1, 2].map((i) => rock("stone", 0.48 + i * 0.09, 0.55 + (i % 2) * 0.08, 0.41, 0.1, 0.09, 0.08, rng, 0.14)));
+  out.push(...basket(0.55, 0.55, 0.19, 0.27), ...[0, 1, 2].map((i) => rock("stone", 0.49 + i * 0.06, 0.55 + (i % 2) * 0.05, 0.28, 0.07, 0.065, 0.055, rng, 0.14)));
   for (let i = 0; i < 8; i++) out.push(rock("stone", -0.75 + rng() * 1.3, 0.72 + rng() * 0.18, 0.02, 0.055, 0.05, 0.035, rng, 0.2, 0));
   return out;
 };
@@ -138,7 +138,7 @@ const fibrePicker: Piece = (rng) => {
   out.push(rod([-0.95, -0.27, 1.08], [0.95, -0.27, 1.08], 0.038, 0.038, "pole", 7));
   for (const [i, x] of [-0.5, -0.12, 0.27, 0.6].entries()) out.push(...sheaf([x, -0.24, 0.98], [0, 0.14, i < 2 ? -0.66 : -0.55], i < 2 ? 0.19 : 0.14, rng));
   out.push(...sheaf([-0.2, 0.55, 0.11], [0.55, 0.14, -0.02], 0.17, rng));
-  out.push(...basket(0.62, 0.42, 0.21, 0.3, "straw"), ...basket(-0.68, 0.45, 0.17, 0.22, "straw"));
+  out.push(...basket(0.62, 0.42, 0.16, 0.22, "straw"), ...basket(-0.68, 0.45, 0.13, 0.17, "straw"));
   return out;
 };
 
