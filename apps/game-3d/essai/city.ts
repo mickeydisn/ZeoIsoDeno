@@ -82,7 +82,12 @@ try {
   };
   const panel = () => p.evaluate(() => (document.querySelector(".dk-panel") as HTMLElement)?.innerText ?? "");
   const shots: string[] = [];
-  const shot = async () => shots.push(await p.screenshot({ encoding: "base64", clip: { x: 300, y: 130, width: 1000, height: 640 } }) as unknown as string);
+  // only the world: the cards and pills of the interface are hidden for the sheet of ranks
+  const shot = async () => {
+    const hide = await p.addStyleTag({ content: "body * { visibility: hidden !important } canvas { visibility: visible !important }" });
+    shots.push(await p.screenshot({ encoding: "base64", clip: { x: 300, y: 130, width: 1000, height: 640 } }) as unknown as string);
+    await hide.evaluate((e: Element) => e.remove());
+  };
 
   await put("campfire", "feu_de_camp", 8, 7);
   await put("hut", "campement_a", 2, 2);
@@ -107,6 +112,10 @@ try {
   await stock({ plank: 20 });
   await refresh();
   await until(2);
+  // the feast of the new rank: the banner, the people in a ring, the lanterns
+  await wait(6000);
+  t.check("new rank seen on screen", await p.evaluate(() => !!document.querySelector(".jeu-rank")), await p.evaluate(() => document.querySelector(".jeu-rank")?.textContent ?? ""));
+  await p.screenshot({ path: `${out}/rang-gagne.png` as any });
   await wait(9000);
   await shot();
 
@@ -114,6 +123,7 @@ try {
   await put("timberhouse", "maison_colombages", 1, 7);
   await put("timberhouse", "maison_colombages", 4, 7);
   await stock({ bread: 20, cloth: 10, wood: 40 });
+  await state((s) => void (s.stats.produced.bread = 20));
   await refresh();
   await until(3);
   await wait(9000);
@@ -124,12 +134,13 @@ try {
   });
   await p.evaluate((X: number, Y: number) => {
     const s = (globalThis as any).__jeu.session.state;
-    for (let x = 0; x < 18; x++) s.paths[`${X + x},${Y + 5}`] = "stone";
+    for (let x = 0; x < 18; x++) s.paths[`${X + x},${Y + 4}`] = "stone";
   }, X, Y);
   await put("townblock", "immeuble_a", 1, 1);
   await put("townblock", "immeuble_a", 5, 1);
   await put("townfountain", "fontaine_paris", 11, 7);
   await put("street_lamp", "torchere", 9, 7);
+  await state((s) => void (s.stats.produced.glass = 10));
   await stock({ glass: 10, bread: 30, cloth: 10, wood: 40, meat: 10, root: 10, fish: 10, plank: 30 });
   await refresh();
   await until(4);
@@ -148,6 +159,25 @@ try {
   const after = await state((s) => ({ order: s.city.order, done: s.city.done, know: s.city.know }));
   t.check("given with the mouse", after.done === order.done + 1, after);
 
+  // a home in hand beside a fountain: the outline of its quarter and its word
+  await button("✕");
+  await state((s, j) => {
+    s.inventory.size = 40;
+    s.unlocks = j.session.rules?.unlocks.map((u: any) => u.id) ?? s.unlocks;
+    j.pickBuild("hut");
+  });
+  const spot = await state((s, j, w) => {
+    const c = document.querySelector("canvas")!.getBoundingClientRect();
+    return { x: c.left + c.width * 0.62, y: c.top + c.height * 0.66 };
+  });
+  // by day, so that the picture can be judged (noon)
+  await state((s) => void (s.time = Math.ceil(s.time / 1440) * 1440 + 300));
+  await dispatch({ type: "tick", dt: 1 });
+  await p.mouse.move(spot.x - 40, spot.y);
+  await p.mouse.move(spot.x, spot.y);
+  await wait(2500);
+  await p.screenshot({ path: `${out}/quartier.png` as any });
+  
   const names = ["Hameau", "Village", "Bourg", "Ville"];
   const sheet = await b.newPage();
   await sheet.setViewport({ width: 1600, height: 1024 });

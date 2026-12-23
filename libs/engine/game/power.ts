@@ -179,6 +179,7 @@ function neededBy(s: GameState, rules: Rules, g: Group): number {
       if (ends.some(([x, y]) => covered(g, { x, y }))) n += rules.settings.beltPower;
     }
   }
+  if (g.grid === "electric") { for (const p of s.placed) if (p.built && buildOf(rules, p.build)?.arm && covered(g, p.cells[0])) n += rules.settings.beltPower; }
   return n;
 }
 
@@ -216,6 +217,7 @@ export function powerAt(s: GameState, rules: Rules, at: Point): number {
 
 /** "no_power" or "power_low" for a building that needs power, or null. */
 export function powerWhy(s: GameState, rules: Rules, p: Placed): Why | null {
+  if (buildOf(rules, p.build)?.arm) return null; // by the crank it works all the same
   const f = powerFactor(s, rules, p);
   if (f >= 1) return null;
   return f <= 0 ? { code: "no_power" } : { code: "power_low", vars: { n: Math.round(f * 100) } };

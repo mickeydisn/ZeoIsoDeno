@@ -1,7 +1,7 @@
 /**
  * The buildings with the worked-iron look beside the age 1 hut, in the real page, all at work:
  * normal zoom and a closer crop, by day and by night.
- *   deno run -A --no-lock usines.ts <port> <folder of the pictures> <prefix> [set: premier | a]
+ *   deno run -A --no-lock usines.ts <port> <folder of the pictures> <prefix> [set: premier | a | b]
  */
 import puppeteer from "npm:puppeteer-core@23";
 const [port, out, prefix = "usines", which = "premier"] = Deno.args, wait = (n: number) => new Promise((r) => setTimeout(r, n));
@@ -13,14 +13,15 @@ try {
   p.on("console", (m: any) => m.type() === "error" && console.log("CONSOLE", m.text().slice(0, 400)));
   await p.goto(`http://127.0.0.1:${port}/game-3d/?direct`, { waitUntil: "domcontentloaded" });
   await p.evaluate(() => localStorage.setItem("zeoiso-tuto", "1"));
-  await p.waitForFunction(() => (globalThis as any).__jeu?.session && document.querySelector(".jeu-hud"), { timeout: 60000 });
+  await p.waitForFunction(() => (globalThis as any).__jeu?.session && document.querySelector(".jeu-hud"), { timeout: 150000 });
   await wait(2500);
   await p.evaluate((which) => {
     const j = (globalThis as any).__jeu, S = j.session, s = S.state, X = Math.floor(s.player.x), Y = Math.floor(s.player.y);
     // [piece, tile from the player (east, south), width]
     const sets: Record<string, [string, number, number, number][]> = {
       premier: [["hutte", -3, 1, 2], ["charpentier", -7, -3, 3], ["forge", -2, -3, 3], ["machine_vapeur", 3, -3, 3], ["centrale", -7, 1, 4]],
-      a: [["hutte", -3, 1, 2], ["mine_fer", -6, -3, 3], ["poste_pierres", -2, -3, 2], ["bas_fourneau", 1, -3, 2], ["four_briques", 4, -3, 2]],
+      a: [["hutte", -3, 1, 2], ["mine_fer", -7, -3, 3], ["poste_pierres", -3, -3, 2], ["bas_fourneau", 0, -3, 2], ["four_briques", 3, -3, 2], ["mine_cuivre", -7, 1, 3]],
+      b: [["hutte", -3, 1, 2], ["mine_charbon", -7, -3, 3], ["puits_petrole", -3, -3, 3], ["raffinerie", 1, -3, 3], ["four_chaux", 5, -3, 2]],
     };
     (sets[which] ?? sets.premier).forEach(([piece, x, y, w], i) => {
       const def = S.rules.builds.find((d: any) => d.id === (piece === "hutte" ? "hut" : null) || d.building === piece);
@@ -45,6 +46,32 @@ try {
     }, hour);
     await wait(2500);
     await p.screenshot({ path: `${out}/${prefix}-${name}.png` as any });
+    // movement and stop: how many moving pieces change place in half a second, at work then stopped
+    if (name === "jour") {
+      const moved = () => p.evaluate(async () => {
+        const g = (globalThis as any).__jeu.works.moving.group, read = () => g.children.map((m: any) => Array.from(m.instanceMatrix.array.slice(0, m.count * 16)).join());
+        const before = read();
+        await new Promise((r) => setTimeout(r, 500));
+        return `${read().filter((v: string, i: number) => v !== before[i]).length}/${before.length}`;
+      });
+      console.log("MOVE at work", await moved());
+      await p.screenshot({ path: `${out}/${prefix}-move.png` as any });
+      await p.evaluate(() => {
+        const m = (globalThis as any).__jeu.works.moving;
+        m.setWorking = m.constructor.prototype.setWorking.bind(m);
+        m.setWorking(() => false);
+        m.setWorking = () => false;
+      });
+      await wait(400);
+      console.log("MOVE stopped", await moved(), "smoke", await p.evaluate(() => (globalThis as any).__jeu.works.moving.smoke().length));
+      await p.screenshot({ path: `${out}/${prefix}-stop.png` as any });
+      await p.evaluate(() => {
+        const m = (globalThis as any).__jeu.works.moving, set = m.constructor.prototype.setWorking.bind(m);
+        set(() => true);
+        m.setWorking = () => set(() => true);
+      });
+      await wait(400);
+    }
     await p.setViewport({ width: 1200, height: 800, deviceScaleFactor: 2.4 });
     await wait(1500);
     await p.screenshot({ path: `${out}/${prefix}-${name}-pres.png` as any, clip: { x: 80, y: 70, width: 1000, height: 560 } });

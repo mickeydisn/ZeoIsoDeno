@@ -234,6 +234,8 @@ export interface BuildDef extends WorldBuildDef {
   power?: { gives?: number; needs?: number; grid: "steam" | "electric"; fuel?: { item: string; perMin: number }; radius?: number; sun?: true };
   /** An electric pole: the buildings within `radius` of it are on its network. */
   pole?: { radius: number };
+  /** An arm the player places: it moves pieces from the tile behind to the tile in front (see arms.ts). */
+  arm?: true;
   /** A relay whose carriers are robots, not citizens (see robots.ts). */
   robots?: true;
   /** The builds this one may become, and those it may become once its vein is empty (see upgrade.ts). */
@@ -402,9 +404,16 @@ export interface Settings extends WorldSettings, LifeSettings {
 export interface Belt {
   tiles: string[];
   acc: number;
-  /** What it carries now: the page draws it. */
+  /** What it carries now, or last carried. */
   item?: string;
+  /** The pieces riding it, the front one first (beltLine.ts). */
+  line?: BeltPiece[];
+  /** A line with a branch: the next piece goes straight on. */
+  turn?: boolean;
 }
+
+/** One piece on a belt: the item, and its position in tiles from the start of the line. */
+export type BeltPiece = [item: string, at: number];
 
 export interface Rules extends WorldRules {
   // life systems
@@ -478,6 +487,8 @@ export interface BuildConfSet {
 
 /** A building put on the map. `built` stays false until the player has held E long enough. */
 export interface Placed extends LifePlaced {
+  /** Built beside water: its quarter is the water side (quarters.ts). */
+  shore?: true;
   /** The tool (item id) the workers of this post were given (see tools.ts). */
   gear?: string;
   id: number;
@@ -518,6 +529,8 @@ export interface Placed extends LifePlaced {
   empty?: string;
   /** Generator: seconds left of the piece of fuel that burns. */
   burn?: number;
+  /** An arm: where its claw is (0 behind, 1 in front) and the piece it holds. */
+  arm?: { k: number; item?: string };
 }
 
 export type CitizenPhase =

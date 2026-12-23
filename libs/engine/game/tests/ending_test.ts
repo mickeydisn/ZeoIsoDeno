@@ -5,7 +5,7 @@ import { checkRules } from "../rules.ts";
 import { parse, serialize } from "../save.ts";
 import { parseWorlds, serializeWorlds } from "../worldSave.ts";
 import type { GameState } from "../types.ts";
-import { act, game, pass, raw, rules, why } from "./worldFixture.ts";
+import { act, game, pass, raw, rules, why, peopled } from "./worldFixture.ts";
 
 function withPad(): GameState {
   const s = game();
@@ -51,10 +51,11 @@ Deno.test("never a dead end: every launch need has a source (camp, village or on
 
 Deno.test("save: the world fields come back the same; a damaged one is repaired", () => {
   let s = withPad();
-  s.unlocks.push("villes");
+  peopled(s).unlocks.push("villes");
   s.placed.push({ id: 2, build: "woodpile", x: 4, y: 4, r: 0, cells: [{ x: 4, y: 4 }], progress: 1, built: true, store: [{ id: "wood", n: 40 }, { id: "rope", n: 20 }], input: [], worker: null, supply: null });
   s.nextId = 3;
   s = act(s, { type: "foundTown", x: 80, y: 0, biome: "coast", name: "Port" }).state;
+  s.citizens = []; // the four who stayed have no home in this hand-written camp
   s = act(s, { type: "link", a: 1, b: 0, kind: "porters", item: "salt" }).state;
   s = pass({ ...s, found: { beacon: 1 }, neighbours: { fishers: { trust: 1, trades: 1, nextAt: 9 } }, film: [{ t: 1, age: 1, builds: [["pad", 1, 0]] }] }, 10).state;
   const back = parse(serialize(s));

@@ -35,13 +35,15 @@ try {
     for (let x = ox - 4; x < ox + 20; x++) for (let y = oy - 5; y < oy + 10; y++) s.harvested[x + "," + y] = null;
     let id = s.nextId;
     const put = (build, x, y, input, store) => s.placed.push({ id: id++, build, x, y, r: 0, built: true, progress: 0, cells: [{ x, y }, { x: x + 1, y }, { x, y: y + 1 }, { x: x + 1, y: y + 1 }], input, store });
-    put("woodpile", ox, oy, [], [{ id: "iron_ore", n: 80 }, { id: "coal", n: 40 }, { id: "iron", n: 60 }]);
-    put("steamfoundry", ox + 7, oy, [{ id: "coal", n: 8 }], []);
+    const mine = j.rules.builds.find((b) => b.extractor?.item === "iron_ore")?.id ?? "woodpile";
+    put(mine, ox, oy, [], [{ id: "iron_ore", n: 300 }, { id: "coal", n: 100 }, { id: "iron", n: 200 }]);
+    put("steamfoundry", ox + 7, oy, [{ id: "coal", n: 8 }], [{ id: "steel", n: 80 }]);
     put("woodpile", ox + 14, oy, [], []);
-    put("steamengine", ox + 7, oy + 2, [{ id: "coal", n: 40 }], []);
+    put("steamengine", ox + 7, oy + 5, [{ id: "coal", n: 40 }], []);
+    put("woodpile", ox, oy + 4, [], [{ id: "iron", n: 60 }]);
     s.nextId = id;
     j.session.state = s;
-    w.player.spawn(ox + k + 7.5, oy + k + 4.5);
+    w.player.spawn(ox + k + 7.5, oy + k + 2.5);
     window.__o = { ox, oy };`);
   await wait(3000);
   /** Moves the mouse on the tile (dx, dy) of the scene, corrected until the game aims at it. */
@@ -73,26 +75,41 @@ try {
   await drag([2, 0], [6, 0]);
   await drag([9, 0], [13, 0]);
   const state = () => run(`const s = j.session.state, at = (b, i) => s.placed.filter((p) => p.build === b)[i];
-    return { belts: (s.belts ?? []).map((b) => [b.tiles.length, b.item]), foundry: [at("steamfoundry", 0).input, at("steamfoundry", 0).store], store: at("woodpile", 1).store };`);
+    return { belts: (s.belts ?? []).map((b) => [b.tiles.length, b.item]), foundry: [at("steamfoundry", 0).input, at("steamfoundry", 0).store], store: at("woodpile", 0).store };`);
   c.check("two straps drawn by dragging", (await state()).belts.length === 2, (await state()).belts);
   await p.keyboard.press("Escape");
   let got = await state();
   for (let i = 0; i < 100 && !got.store.some((x: any) => x.id === "steel"); i++) (await wait(500), got = await state());
   c.check("ore to the foundry, steel to the store, nobody carrying", got.store.some((x: any) => x.id === "steel"), got);
-  await wait(1500);
-  const shot = async (name: string) => {
-    await over(7, 3);
-    const at = await run(`const k = w.world.tileShift / 2, x = window.__o.ox + k + 8, y = window.__o.oy + k + 1;
+  for (let i = 0; i < 4; i++) (await p.mouse.wheel({ deltaY: -300 }), await wait(150));
+  await wait(2500);
+  /** The middle of the line of machines, cut out of the screen. */
+  const shot = async () => {
+    const at = await run(`const k = w.world.tileShift / 2, x = window.__o.ox + k + 8, y = window.__o.oy + k + 0.5;
       const v = w.camera.position.clone().set(x, w.world.groundAt(x, y)?.y ?? 0, y).project(w.camera);
       return { x: (v.x + 1) * 800, y: (1 - v.y) * 450 };`);
-    await p.screenshot({ path: `${out}/${name}` as any, clip: { x: Math.max(0, Math.min(800, at.x - 400)), y: Math.max(0, Math.min(450, at.y - 260)), width: 800, height: 450 } });
+    return await p.screenshot({ encoding: "base64", clip: { x: Math.max(0, Math.min(300, at.x - 650)), y: Math.max(0, Math.min(400, at.y - 250)), width: 1300, height: 500 } }) as unknown as string;
   };
-  await shot("premier.png");
-  const drawn = await run(`const g = w.scene.getObjectByName("belts"); return { meshes: g.children.length, items: g.children[0].count, parts: g.children[1].count };`);
-  c.check("objects and arms drawn", drawn.items > 0 && drawn.parts > 0, drawn);
-  await run(`const s = j.session.state; s.time += (s.clockStart === undefined ? 0 : 0) + (j.rules.settings.dayLength ?? 600) / 2;`);
-  await wait(4000);
-  await shot("nuit.png");
+  const line = () => run(`return (j.session.state.belts ?? []).map((b) => (b.line ?? []).map((x) => x[1]));`);
+  const before = await line(), one = await shot();
+  await wait(3000);
+  const after = await line(), two = await shot();
+  c.check("the pieces move", JSON.stringify(before) !== JSON.stringify(after), [before.map((l: number[]) => l.length), after.map((l: number[]) => l.length)]);
+  const drawn = await run(`const g = w.scene.getObjectByName("belts"); return Object.fromEntries(g.children.map((m) => [m.name, m.count]));`);
+  const held = await run(`return (j.session.state.belts ?? []).reduce((n, b) => n + (b.line?.length ?? 0), 0);`);
+  const pieces = Object.entries(drawn).filter(([k]) => k.startsWith("piece-")).reduce((n, [, v]) => n + (v as number), 0);
+  c.check("one drawing for each piece of the rules", Math.abs(pieces - held) <= 3, { pieces, held, drawn });
+  const both = await b.newPage();
+  await both.setViewport({ width: 1300, height: 1004 });
+  await both.setContent(`<body style="margin:0;background:#000"><img src="data:image/png;base64,${one}"><div style="height:4px"></div><img src="data:image/png;base64,${two}">`);
+  await both.screenshot({ path: `${out}/tapis-2.png` as any });
+  await p.screenshot({ path: `${out}/usine.png` as any });
+  await p.setViewport({ width: 1600, height: 900, deviceScaleFactor: 2 });
+  await wait(2500);
+  await p.screenshot({ path: `${out}/bras.png` as any, clip: { x: 620, y: 150, width: 420, height: 180 } });
+  // a minute of running: what came out at the end
+  await wait(Number(Deno.args[2] ?? 30000));
+  console.log("after the run", JSON.stringify(await state()));
   c.finish();
 } finally {
   await b.close();

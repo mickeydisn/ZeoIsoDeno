@@ -41,3 +41,9 @@ export function pass(st: GameState, seconds: number, step = 0.25): { state: Game
   return { state: st, events };
 }
 export const why = (events: GameEvent[]) => events.flatMap((e) => e.type === "refused" ? [e.reason] : [])[0];
+
+/** Ten inhabitants without work at the camp: a town is founded with people who leave it. */
+export function peopled(s: GameState): GameState {
+  s.citizens = Array.from({ length: 10 }, (_, i) => ({ id: 900 + i, name: `c${i}`, home: 0, job: null, depot: null, phase: "idle", x: 0, y: 0, carry: null, route: [], leg: 0 } as unknown as GameState["citizens"][number]));
+  return s;
+}

@@ -13,18 +13,50 @@ Code: `cityRules.ts` (the table), `cityNeeds.ts`, `city.ts`, `cityOrders.ts`; wi
 A lack punishes nobody: the bonus of the kind sleeps.
 A content craftsman or townsman at a building of age 6 or more: it works 20 % faster.
 
+## Homes rise
+One inhabitant a second moves into a free bed of a better home: hut, then timbered house, then block.
+
 ## Ranks (never lost; goods are looked at, never taken)
 | Rank | To reach it | Gives | Arrivals sooner | Workshops | Lessons/min |
 |---|---|---|---|---|---|
 | Camp | - | - | - | - | - |
 | Hameau | 4 people, a fire, 20 wood | people come sooner | 20 % | - | - |
 | Village | 8 people, a school, 20 planks | faster workshops | 20 % | +5 % | - |
-| Bourg | 16 people, 5 craftsmen, 10 bread | orders, free lessons | 25 % | +5 % | 0.5 |
-| Ville | 32 people, 16 townsmen, 10 glass | more of both | 30 % | +10 % | 1 |
+| Bourg | 16 people, 5 craftsmen, 20 bread baked | orders, free lessons | 25 % | +5 % | 0.5 |
+| Ville | 32 people, 16 townsmen, 10 glass made | more of both | 30 % | +10 % | 1 |
 | Capitale | 80 people, 48 townsmen, a station | much more | 30 % | +15 % | 2 |
+
+Also from each rank: visitors bring 10 % more for each rank (visits.ts), from Ville the links between towns carry
+25 % more, the Capitale asks an order every 2 minutes instead of 3. The window shows two short lists: "Il manque"
+and "Tu gagnes" (`gains` in cityRules.ts).
+
+Each rank has the first age that has all it asks (Hameau 1, Village 2, Bourg 3, Ville 6, Capitale 7): the window shows
+them from the start and says "Attends l'âge N" when the next rank is not yet possible.
 
 A free lesson goes into the research that runs, without a vial (at most 10 kept).
 Each content townsman adds 1/16 lesson a minute.
+
+## Quarters (`quarters.ts`, what stands within 6 tiles; the first that fits)
+| Quarter | Around | Effect |
+|---|---|---|
+| Fumées (grey) | smelter, forge, lime kiln, steel, steam, refinery | nobody moves up into a home there |
+| Marché (orange) | kiosk, cafe, poster column, caravanserai, station | one more bed in each home |
+| Eau (blue) | a home built beside water, jetty, port, fisher, water wheel | newcomers 10 % sooner |
+| Jardins (green) | garden, bench, fountain | 0.05 lesson a minute for each home lived in (1 at most) |
+| Artisans (brick) | 3 workshops | these workshops 10 % faster |
+
+The bubble of the mouse says the name and the effect in one line; the outline and its name (on the far side of
+it) show while a home is in hand (`apps/game-3d/web/quarterSign.ts`). The extra bed of a market is counted
+everywhere by `bedsOf` (walking.ts).
+
+Balance (`apps/game-rules/tests/quarters_balance_test.ts`): none is needed by a rank or an order.
+
+| Quarter | From age | Worth |
+|---|---|---|
+| Marché | 5 | +1 bed: +50 % for a hut, +20 % timbered house, +6 % Paris block |
+| Eau | 1 | a newcomer 81 s instead of 90 (one home by the water is enough) |
+| Jardins | 2 | 10 homes: 0.5 lesson a minute; 20 homes or more: 1, the same as the rank Ville |
+| Artisans | 3 | 3 workshops or more: 10 % faster, half of the bonus of a content craftsman |
 
 ## Orders of the city
 From Bourg, one at a time, 3 minutes after the last answer. `Donner` takes the goods from the bag and gives
@@ -34,4 +66,17 @@ the reward and lessons; `Non` costs nothing. List: `CITY_ORDERS` in `cityRules.t
 `deno run -A --no-lock apps/game-rules/tools/city.ts` plays 30 minutes from the start of each age 1 to 6.
 
 ## Not done yet
-Quarters (market, park, smoke, coloured ground), second towns as true places, monuments, rocket asking for a capital.
+Monuments, rocket asking for a capital.
+
+## Second towns (`townLife.ts`, drawn by `apps/game-3d/web/townView.ts`)
+Founded from the map with the goods of level 1; 6 inhabitants leave the camp (4 at least stay) with a cart (30 planks, 30 bread).
+One newcomer each 15 s while there is bread; a new house (10 planks) when all are full.
+| Rank | People |
+|---|---|
+| Hameau | 8 |
+| Village | 16: its speciality starts (4 a minute more each rank): wood, mine, wheat, fishing, sand |
+| Bourg | 32 |
+| Ville | 64 |
+
+It sends goods with the links of the map (porters, cart, boat, train) and takes planks and bread the same way.
+The window "Ville" lists the places, what each lacks, and `Y aller` moves the view there.

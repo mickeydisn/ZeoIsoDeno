@@ -56,6 +56,11 @@ export function cleanWorld(r: Obj, bad: (why: string) => void): WorldState {
           stock: stacks(e.stock),
           grows: stacks(e.grows),
           acc: isNum(e.acc) ? e.acc : 0,
+          ...(isNum(e.people) ? { people: e.people } : {}),
+          ...(isNum(e.homes) ? { homes: e.homes } : {}),
+          ...(e.larder !== undefined ? { larder: stacks(e.larder) } : {}),
+          ...(isNum(e.next) ? { next: e.next } : {}),
+          ...(isNum(e.made) ? { made: e.made } : {}),
         }
         : null);
   }

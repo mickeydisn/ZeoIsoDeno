@@ -7,6 +7,7 @@ import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { log, rock, rod } from "./camp.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
 import { at, binding, mix, type Piece, quad, skin, pen } from "./age1.ts";
+import { quarry } from "./forgedPits.ts";
 import { dryingRack, logBench, vegetables, woodStack } from "./yardThings.ts";
 
 /** A sheaf of straw hanging (or lying) from its tie towards `dir`. */
@@ -113,26 +114,6 @@ const gatherer: Piece = (rng) => {
   return out;
 };
 
-/** The stone picker: a great heap of blue-grey stones held by stakes and a rope, a basket, a lever. */
-const stonePicker: Piece = (rng) => {
-  const out: Primitive[] = [];
-  const layers: [number, number, number][] = [[13, 0.55, 0.11], [9, 0.38, 0.27], [6, 0.22, 0.43], [2, 0.08, 0.57]];
-  for (const [n, r, z] of layers) {
-    for (let i = 0; i < n; i++) {
-      const [x, y] = at(i * (360 / n) + z * 200, r, 0), s = 0.14 + rng() * 0.04;
-      out.push(rock(i % 3 ? "stone" : "stoneDark", x - 0.18, y - 0.12, z, s, s * 0.95, s * 0.82, rng, 0.14));
-    }
-  }
-  out.push(rock("stone", -0.22, -0.16, 0.3, 0.26, 0.26, 0.2, rng, 0.14));
-  const posts: [number, number, number][] = [[-0.9, 0.2, 0.6], [-0.2, 0.62, 0.62], [0.5, 0.15, 0.55]];
-  for (const [x, y, h] of posts) out.push(...stake(x, y, h));
-  for (let k = 0; k < 2; k++) out.push(rod([posts[k][0], posts[k][1], 0.45], [posts[k + 1][0], posts[k + 1][1], 0.45], 0.022, 0.022, "rope", 5));
-  out.push(...stake(0.6, -0.55, 0.9, 0.055), rod([0.25, -0.62, 0.95], [0.95, -0.5, 0.72], 0.032, 0.026, "polePale", 6), rod([0.3, -0.61, 0.92], [0.3, -0.6, 0.45], 0.012, 0.012, "rope", 4));
-  out.push(...basket(0.55, 0.55, 0.19, 0.27), ...[0, 1, 2].map((i) => rock("stone", 0.49 + i * 0.06, 0.55 + (i % 2) * 0.05, 0.28, 0.07, 0.065, 0.055, rng, 0.14)));
-  for (let i = 0; i < 8; i++) out.push(rock("stone", -0.75 + rng() * 1.3, 0.72 + rng() * 0.18, 0.02, 0.055, 0.05, 0.035, rng, 0.2, 0));
-  return out;
-};
-
 /** The fibre picker: an A-frame rack loaded with golden sheaves, baskets, a sheaf on the ground. */
 const fibrePicker: Piece = (rng) => {
   const out: Primitive[] = [];
@@ -147,5 +128,5 @@ const fibrePicker: Piece = (rng) => {
   return out;
 };
 
-export const POSTS: Record<string, Piece> = { tipi, mammoth, gatherer, stonePicker, fibrePicker };
+export const POSTS: Record<string, Piece> = { tipi, mammoth, gatherer, stonePicker: (rng: Rng, fill = 1) => quarry(rng, fill), fibrePicker };
 export { basket, sheaf, stake };

@@ -4,6 +4,7 @@
  *
  *   deno test -A apps/game-rules/tests/ages_test.ts
  */
+import type { GameState } from "@iso-engine/game/types.ts";
 import { assert, assertEquals } from "@std/assert";
 import { launchNeeds } from "@iso-engine/game/ending.ts";
 import { add } from "@iso-engine/game/inventory.ts";
@@ -193,6 +194,10 @@ Deno.test("ages: each age from 4 to 9 asks for 25 to 60 minutes of work", () => 
   for (const row of balance(ALL)) assert(row.minutes >= 25 && row.minutes <= 60, `age ${row.age}: ${row.minutes} minutes`);
 });
 
+/** Inhabitants without work nor home, at the camp. */
+const settlers = (n: number): GameState["citizens"] =>
+  Array.from({ length: n }, (_, i) => ({ id: 900 + i, name: `c${i}`, home: 0, job: null, depot: null, phase: "idle", x: 0, y: 0, carry: null, route: [], leg: 0 }) as unknown as GameState["citizens"][number]);
+
 Deno.test("ages: a second town is founded in age 5", () => {
   const r = upTo(5);
   const s = newGame(r, { start: { x: 0, y: 0 } });
@@ -203,6 +208,9 @@ Deno.test("ages: a second town is founded in age 5", () => {
   // what a new town costs, in the bag
   s.inventory.size = 40;
   for (const id of ["plank", "cutstone", "rope"]) s.inventory = add(s.inventory, r.items, id, 40).inv;
+  assertEquals(found(s).events.map((e) => (e as { reason?: string }).reason), ["few_settlers"], "people leave the camp to found it");
+  s.citizens = settlers(10);
   const after = found(s);
   assertEquals(after.state.towns?.length, 1, JSON.stringify(after.events));
+  assertEquals(after.state.citizens.length, 4, "six of them left");
 });

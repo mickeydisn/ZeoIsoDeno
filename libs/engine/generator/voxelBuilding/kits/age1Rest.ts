@@ -93,25 +93,37 @@ const clayPit: Piece = (rng, fill) => {
   return out;
 };
 
-/** The porters' relay: a loaded hand cart under its green flag. */
+/** The porters' relay: a loaded hand cart at the size of the one who pulls it, the goods that wait, the rack of carrying poles and baskets. */
 const relay: Piece = (rng, fill) => {
-  const out: Primitive[] = [box("plank", 1.0, 0.74, 0.08, -0.05, -0.1, 0.38)];
-  for (const y of [-0.47, 0.27]) out.push(box("plankB", 1.04, 0.06, 0.26, -0.05, y, 0.44), ...[-0.55, -0.05, 0.45].map((x) => box("pole", 0.07, 0.085, 0.34, x, y, 0.4)));
-  out.push(box("plankB", 0.06, 0.74, 0.26, -0.54, -0.1, 0.44));
-  for (const y of [-0.58, 0.38]) {
-    const c: Vec3 = [-0.1, y, 0.36];
-    const rim = (i: number): Vec3 => [c[0] + Math.cos(i * Math.PI / 7) * 0.34, y, c[2] + Math.sin(i * Math.PI / 7) * 0.34];
-    for (let i = 0; i < 14; i++) out.push(rod(rim(i), rim(i + 1), 0.042, 0.042, "pole", 6), ...(i % 2 ? [] : [rod(c, rim(i), 0.02, 0.02, "polePale", 5)]));
-    out.push(rod([c[0], y - 0.05, c[2]], [c[0], y + 0.05, c[2]], 0.075, 0.075, "iron", 9));
+  const Y = 0.2, R = 0.21, bed = 0.27;
+  const out: Primitive[] = [box("plank", 0.7, 0.44, 0.045, -0.12, Y, bed)];
+  for (const y of [Y - 0.22, Y + 0.22]) out.push(box("plankB", 0.72, 0.035, 0.13, -0.12, y, bed + 0.045), ...[-0.44, -0.12, 0.2].map((x) => box("pole", 0.04, 0.05, 0.2, x, y, bed)));
+  out.push(box("plankB", 0.035, 0.44, 0.13, -0.46, Y, bed + 0.045));
+  for (const y of [Y - 0.3, Y + 0.3]) {
+    const c: Vec3 = [-0.14, y, R + 0.02];
+    const rim = (i: number): Vec3 => [c[0] + Math.cos(i * Math.PI / 7) * R, y, c[2] + Math.sin(i * Math.PI / 7) * R];
+    for (let i = 0; i < 14; i++) out.push(rod(rim(i), rim(i + 1), 0.026, 0.026, "pole", 6), ...(i % 2 ? [] : [rod(c, rim(i), 0.013, 0.013, "polePale", 5)]));
+    out.push(rod([c[0], y - 0.035, c[2]], [c[0], y + 0.035, c[2]], 0.048, 0.048, "iron", 9));
   }
-  for (const y of [-0.34, 0.14]) out.push(rod([0.42, y, 0.42], [0.95, y, 0.2], 0.035, 0.03, "polePale", 6), rod([0.82, y, 0.25], [0.82, y, 0], 0.028, 0.028, "pole", 5));
-  out.push(rod([0.92, -0.38, 0.215], [0.92, 0.18, 0.215], 0.025, 0.025, "pole", 5));
-  const loads: [number, number, number, string][] = [[-0.33, -0.27, 0.46, "sack"], [-0.33, 0.07, 0.46, "sackB"], [0.12, -0.25, 0.46, "sackB"], [0.13, 0.08, 0.46, "sack"], [-0.2, -0.1, 0.7, "sack"], [0.12, -0.1, 0.68, "sackB"]];
-  for (const [x, y, z, role] of loads.slice(0, 2 + Math.round(fill * 4))) {
-    const [dx, dy] = [(rng() - 0.5) * 0.05, (rng() - 0.5) * 0.05];
-    out.push(box(role, 0.4, 0.3, 0.2, x + dx, y + dy, z), box("rope", 0.035, 0.31, 0.215, x + dx - 0.08, y + dy, z), box("rope", 0.41, 0.035, 0.215, x + dx, y + dy, z));
-  }
-  out.push(rod([-0.55, -0.45, 0.4], [-0.55, -0.45, 1.6], 0.026, 0.022, "polePale", 6), skin("paintGreen", [-0.55, -0.45, 1.6], [-0.55, -0.45, 1.22], [-0.06, -0.38, 1.42], 0.025), ...basket(0.55, 0.62, 0.15, 0.2));
+  // the shafts rest on the ground, their bar waits for the hands
+  for (const y of [Y - 0.15, Y + 0.15]) out.push(rod([0.18, y, bed + 0.02], [0.74, y, 0.1], 0.024, 0.02, "polePale", 6));
+  out.push(rod([0.72, Y - 0.19, 0.115], [0.72, Y + 0.19, 0.115], 0.018, 0.018, "pole", 5));
+  const sack = (x: number, y: number, z: number, role: string) => {
+    const dx = (rng() - 0.5) * 0.03, dy = (rng() - 0.5) * 0.03;
+    out.push({ shape: "blob", detail: 1, role, pos: [x + dx, y + dy, z + 0.075], scale: [0.14, 0.1, 0.085], jitter: 0.08, seed: Math.floor(rng() * 999) }, rod([x + dx + 0.1, y + dy, z + 0.1], [x + dx + 0.17, y + dy, z + 0.14], 0.035, 0.02, role, 6), rod([x + dx + 0.1, y + dy, z + 0.1], [x + dx + 0.115, y + dy, z + 0.108], 0.038, 0.038, "rope", 6));
+  };
+  const loads: [number, number, number, string][] = [[-0.32, Y - 0.1, bed + 0.04, "sack"], [-0.32, Y + 0.1, bed + 0.04, "sackB"], [-0.02, Y - 0.1, bed + 0.04, "sackB"], [-0.02, Y + 0.1, bed + 0.04, "sack"], [-0.24, Y, bed + 0.17, "sack"], [0, Y, bed + 0.17, "sackB"]];
+  for (const l of loads.slice(0, 2 + Math.round(fill * 4))) sack(...l);
+  // the rack: two forked posts, a bar, the carrying poles leaning on it and a basket hung by its rope
+  for (const x of [-0.6, 0.45]) out.push(rod([x, -0.52, 0], [x, -0.52, 0.72], 0.035, 0.028, "pole", 7), rod([x, -0.52, 0.66], [x, -0.44, 0.78], 0.02, 0.014, "pole", 5));
+  out.push(rod([-0.7, -0.5, 0.7], [0.55, -0.5, 0.7], 0.024, 0.022, "polePale", 7));
+  for (const [x, lean] of [[-0.42, 0.05], [-0.3, -0.03]]) out.push(rod([x, -0.3, 0], [x + lean, -0.52, 0.86], 0.017, 0.015, "polePale", 6));
+  for (const s of [-1, 1]) out.push(rod([0.12 + s * 0.09, -0.5, 0.68], [0.12 + s * 0.1, -0.5, 0.44], 0.008, 0.008, "rope", 4));
+  out.push(cyl("wicker", 0.1, 0.2, 0.12, -0.5, 0.26, 9, 0.125), cyl("sackB", 0.1, 0.012, 0.12, -0.5, 0.452, 9));
+  // the goods that wait on the ground
+  sack(-0.7, -0.12, 0, "sack");
+  sack(-0.72, 0.12, 0, "sackB");
+  out.push(...basket(0.42, -0.2, 0.12, 0.16, "sack"), ...basket(0.7, -0.32, 0.1, 0.13, "sackB"));
   return out;
 };
 

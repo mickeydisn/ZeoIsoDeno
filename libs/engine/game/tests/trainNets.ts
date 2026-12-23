@@ -12,7 +12,7 @@ export function railWorld(rails: Point[]): GameState {
   const paths: Record<string, PathTile> = {};
   for (const t of rails) paths[`${t.x},${t.y}`] = "rail";
   const depot = rules.builds.find((b) => b.role === "depot")!;
-  const store = [{ id: "iron", n: 500 }, { id: "wood", n: 500 }, { id: "coal", n: 500 }];
+  const store = [{ id: "iron_ingot", n: 500 }, { id: "wood", n: 500 }, { id: "coal", n: 500 }];
   const reserve = { id: 900, build: depot.id, x: 200, y: 200, r: 0, built: true, progress: 0, cells: [{ x: 200, y: 200 }], input: [], store } as unknown as Placed;
   return { ...game(), age: 7, paths, placed: [reserve], nextId: 1000 };
 }

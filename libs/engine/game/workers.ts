@@ -10,6 +10,7 @@
  *   tickCitizens(state, dt, rules)   pure: { state, events }
  *   stepCitizens(ctx, dt)            the same on the private copy of the reducer
  */
+import { quarterOf, WATER_ARRIVAL } from "./quarters.ts";
 import { rankOf } from "./city.ts";
 import type { Ctx } from "./ctx.ts";
 // life systems
@@ -24,6 +25,7 @@ import { centerOf, tileKey } from "./graph.ts";
 import { regrowOf, seedComing, seedsOf } from "./nourriture.ts";
 import { isOff } from "./conf.ts";
 import { powerFactor } from "./power.ts";
+import { beltDrains } from "./belts.ts";
 import { bestDepot, findJob, noDepotWhy, placesOpen } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
 import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rules.ts";
@@ -35,7 +37,7 @@ import {
   MAX_STEP,
   placedOf,
   fedFactor,
-  housesBonus,
+  bedsOf,
   postsFactor,
   release,
   RETRY,
@@ -43,6 +45,7 @@ import {
   routeBetween,
   spanBetween,
   fullWhy,
+  addTo,
   stockTotal,
   walk,
   why,
@@ -51,6 +54,8 @@ import { stepWorkshops, workshopWhy } from "./workshops.ts";
 
 /** The shortest cutting gesture, in game seconds (the walk is taken off the time of a piece, never more than that). */
 const MIN_CUT = 0.8;
+/** Pieces a post keeps on the spot for a belt or an arm. */
+const POST_HOLDS = 8;
 import type { Citizen, ExtractorDef, GameEvent, GameState, HarvestRule, Placed, Point, Rules } from "./types.ts";
 
 // what other files import from here
@@ -78,12 +83,15 @@ export function stepCitizens(c: Ctx, dt: number) {
 
 // ---------- arrivals ----------
 
+/** The beds of a home: the research adds some, a market beside it one more. */
+
+
 function beds(c: Ctx): number {
   let n = 0;
   for (const p of c.s.placed) {
     if (!p.built) continue;
     const def = buildOf(c.rules, p.build);
-    if (def && (def.role === "home" || def.role === "house")) n += (def.houses ?? 0) + housesBonus(c.s, c.rules);
+    if (def && (def.role === "home" || def.role === "house")) n += bedsOf(c.s, c.rules, p);
   }
   return n;
 }
@@ -116,7 +124,7 @@ function freeHomes(c: Ctx): Placed[] {
     const def = buildOf(c.rules, p.build);
     if (!def || (def.role !== "home" && def.role !== "house")) continue;
     const used = c.s.citizens.filter((z) => z.home === p.id).length;
-    if (used < (def.houses ?? 0) + housesBonus(c.s, c.rules)) out.push(p);
+    if (used < bedsOf(c.s, c.rules, p)) out.push(p);
   }
   return out;
 }
@@ -125,7 +133,8 @@ function freeHomes(c: Ctx): Placed[] {
 function arrivalDelay(c: Ctx): number {
   const set = c.rules.settings;
   const appeal = c.s.placed.reduce((n, p) => n + (p.built ? buildOf(c.rules, p.build)?.appeal ?? 0 : 0), 0);
-  return set.arrivalEvery * (1 - rankOf(c.s).arrival) * (1 - Math.min(set.appealCap, appeal / 100));
+  const shore = c.s.placed.some((p) => p.built && buildOf(c.rules, p.build)?.houses && quarterOf(c.s, p) === "water");
+  return set.arrivalEvery * (shore ? 1 - WATER_ARRIVAL : 1) * (1 - rankOf(c.s).arrival) * (1 - Math.min(set.appealCap, appeal / 100));
 }
 
 function arrivals(c: Ctx) {
@@ -341,6 +350,15 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       cit.timer += dt;
       if (cit.timer < RETRY) return;
       cit.timer = 0;
+      // a line or an arm takes from the post: the load is left there, no walk to a reserve
+      if (beltDrains(s, c.rules, post)) {
+        const put = Math.min(carry.n, Math.max(0, POST_HOLDS - stockTotal(post)));
+        if (put > 0) addTo(post.store, carry.id, put);
+        carry.n -= put;
+        cit.why = carry.n > 0 ? why("output_full") : null;
+        if (carry.n <= 0) cit.carry = null;
+        return;
+      }
       const depot = bestDepot(c, post.id, ex.item);
       if (!depot) {
         cit.why = noDepotWhy(c, post.id, ex.item);

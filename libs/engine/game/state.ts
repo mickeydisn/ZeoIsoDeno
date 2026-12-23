@@ -11,6 +11,7 @@
  *
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
+import { shoreTiles } from "./quarters.ts";
 import { kindOf, stockOf } from "./roads.ts";
 import { skillOf, takeSkill } from "./skills.ts";
 // life systems
@@ -43,6 +44,7 @@ import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
 import { amountOf, fedEffect, fedFactor, release } from "./walking.ts";
 // machines
 import { stepBelts } from "./belts.ts";
+import { stepArms } from "./arms.ts";
 import { stepPower } from "./power.ts";
 import { stepRobots } from "./robots.ts";
 import { reconvert, upgrade } from "./upgrade.ts";
@@ -592,6 +594,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
     ...(factor !== 1 ? { costFactor: factor } : {}),
     ...(a.plan && first.some((st) => st.n > 0) ? { due: first } : {}),
   };
+  if (def.houses && c.view?.water?.(shoreTiles(cells[0] ?? a)).length) p.shore = true;
   s.placed.push(p);
   c.events.push({ type: "placed", id: p.id, build: def.id });
   return p;
@@ -877,6 +880,7 @@ function tick(c: Ctx, dt: number) {
     stepCitizens(c, step);
     stepRobots(c, step);
     stepBelts(c, step);
+    stepArms(c, step);
     stepTrains(c, step);
     stepOrder(c, step);
     stepWorld(c, step); // World systems

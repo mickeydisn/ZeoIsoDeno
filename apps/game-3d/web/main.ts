@@ -21,12 +21,16 @@ import { Scene3D } from "@iso-game/3d/scene.ts";
 import { buildPhoto } from "./buildPhoto.ts";
 import { GameView } from "./gameView.ts";
 import { stage3d } from "./stage3d.ts";
+import { loadKit } from "../../../libs/3d/character/people/kit.ts";
 import { modelOf } from "./works.ts";
 import { landOf } from "./landOf.ts";
 import { landDrawer } from "./landDraw.ts";
 import { games } from "../../../libs/web/gameUi/games.ts";
 import { gameStore } from "../../../libs/web/gameUi/packedStore.ts";
 import { landConf } from "@iso-engine/generator/map/lands.ts";
+
+// the people are made ready behind the title screen
+loadKit().catch(() => {});
 
 /** The map the game is played on, and its size in chunks. */
 const MAP = "bois-vallee", CHUNKS = 16;

@@ -82,6 +82,7 @@ export function formatRules(rules: Rules): string {
       power: b.power,
       pole: b.pole,
       robots: b.robots,
+      arm: b.arm,
       upgrades: b.upgrades,
       reconvert: b.reconvert,
       scout: b.scout,

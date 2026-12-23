@@ -81,7 +81,7 @@ Deno.test("power: electric poles, and the sun by day only", () => {
 
 Deno.test("belt: carries from a reserve to a workshop with no citizen, only with power; saved", () => {
   let s = fresh();
-  s.inventory = { ...s.inventory, slots: [{ id: "iron", n: 20 }] };
+  s.inventory = { ...s.inventory, slots: [{ id: "iron_ingot", n: 20 }] };
   const from = put(s, "store", 0, 3, { store: [{ id: "wood", n: 50 }] });
   const to = put(s, "bigstore", 8, 3);
   s.paths = Object.fromEntries(line(1, 7, 3).map((p) => [`${p.x},${p.y}`, "belt"]));
@@ -91,9 +91,9 @@ Deno.test("belt: carries from a reserve to a workshop with no citizen, only with
   assertEquals(flows(s, rules).belts![0].why?.code, "no_power");
   put(s, "pole", 2, 5);
   put(s, "panel", 4, 7);
-  s = pass(s, 2);
-  assert(stock(s, to.id, "store", "wood") >= 14);
-  assertEquals(stock(s, from.id, "store", "wood") + stock(s, to.id, "store", "wood"), 50);
+  s = pass(s, 5); // the pieces ride the line first: a little over 3 seconds
+  assert(stock(s, to.id, "store", "wood") >= 12);
+  assertEquals(stock(s, from.id, "store", "wood") + stock(s, to.id, "store", "wood") + s.belts![0].line!.length, 50);
   assertEquals(parse(serialize(s)).state!.belts, s.belts);
 });
 
@@ -104,9 +104,9 @@ Deno.test("strap: carries like the belt, four times slower, and says what it car
   const tiles = line(1, 7, 3).map((p) => `${p.x},${p.y}`);
   s.paths = Object.fromEntries(tiles.map((k) => [k, "strap"]));
   s.belts = [{ tiles, acc: 0 }];
-  s = pass(s, 2); // no current anywhere: the strap still runs
+  s = pass(s, 16); // no current anywhere: the strap still runs; 13 seconds of ride first
   const got = stock(s, to.id, "store", "wood");
-  assert(got >= 2 && got <= 5, `carried ${got}`);
+  assert(got >= 2 && got <= 8, `carried ${got}`);
   assertEquals(s.belts![0].item, "wood");
   assertEquals(parse(serialize(s)).state!.belts, s.belts);
 });
@@ -233,4 +233,53 @@ Deno.test("flows: the next vein of a mine, out of its reach", () => {
   const ex = rules.builds.find((b) => b.id === "quarry")!.extractor!;
   delete ex.vein;
   assertEquals(nextVein(s, rules, q, ex, view), { x: 7, y: 0, distance: 7 });
+});
+
+const way = (cells: [number, number][]) => cells.map(([x, y]) => `${x},${y}`);
+
+Deno.test("belt: the pieces ride it, fill it when the end is full, and are counted", () => {
+  let s = fresh();
+  put(s, "store", 0, 3, { store: [{ id: "wood", n: 500 }] });
+  const saw = put(s, "saw", 8, 3, { built: true });
+  const tiles = way([[1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3]]);
+  s.paths = Object.fromEntries(tiles.map((k) => [k, "strap"]));
+  s.belts = [{ tiles, acc: 0 }];
+  s = pass(s, 2);
+  assert(s.belts![0].line!.length > 0 && stock(s, saw.id, "input", "wood") === 0, "on the way");
+  s = pass(s, 60);
+  assertEquals(stock(s, saw.id, "input", "wood"), 10);
+  const full = s.belts![0].line!;
+  assertEquals(full.length, 27);
+  assertEquals(pass(s, 5).belts![0].line, full);
+});
+
+Deno.test("belt: a branch takes one piece in two, a line ending beside another pours onto it", () => {
+  let s = fresh();
+  put(s, "store", 0, 3, { store: [{ id: "wood", n: 500 }] });
+  put(s, "store", 0, 8, { store: [{ id: "stone", n: 500 }] });
+  const a = put(s, "bigstore", 9, 3), b = put(s, "bigstore", 6, 9);
+  const main = way([[1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3]]);
+  const branch = way([[4, 4], [4, 5], [4, 6], [4, 7], [4, 8], [5, 8], [6, 8]]);
+  s.paths = Object.fromEntries([...main, ...branch].map((k) => [k, "strap"]));
+  s.belts = [{ tiles: main, acc: 0 }, { tiles: branch, acc: 0 }];
+  s = pass(s, 60);
+  const x = stock(s, a.id, "store", "wood"), y = stock(s, b.id, "store", "wood");
+  assert(x > 20 && y > 20 && Math.abs(x - y) <= 6, `${x} / ${y}`);
+  // a third line from the stones ends beside the main one
+  const join = way([[1, 8], [2, 8], [2, 7], [2, 6], [2, 5], [2, 4]]);
+  for (const k of join) s.paths[k] = "strap";
+  s.belts!.push({ tiles: join, acc: 0 });
+  s = pass(s, 60);
+  assert(stock(s, a.id, "store", "stone") + stock(s, b.id, "store", "stone") > 10, "joined");
+});
+
+Deno.test("belt: two kinds on one line never block each other, full or not", () => {
+  let s = fresh();
+  put(s, "store", 0, 3, { store: [{ id: "wood", n: 500 }, { id: "stone", n: 500 }] });
+  const to = put(s, "bigstore", 8, 3);
+  const tiles = way([[1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3]]);
+  s.paths = Object.fromEntries(tiles.map((k) => [k, "strap"]));
+  s.belts = [{ tiles, acc: 0 }];
+  s = pass(s, 90);
+  assert(stock(s, to.id, "store", "wood") > 20 && stock(s, to.id, "store", "stone") > 20);
 });
