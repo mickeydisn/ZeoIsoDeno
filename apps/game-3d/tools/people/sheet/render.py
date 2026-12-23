@@ -1,4 +1,4 @@
-"""A small orthographic rasterizer, for the measures and the judging sheets (no browser, no GPU)."""
+"""A small orthographic rasterizer, for the measures, the bake and the judging sheets (no browser, no GPU)."""
 import numpy as np
 
 
@@ -38,16 +38,21 @@ def raster(points, faces, values, width, height, scale, axis, floor):
     return depth > -1e8, out
 
 
-def grey(points, faces, normals, around, tilt, pixels, box=(300, 420), ground=(126, 130, 134)):
-    """The mesh in plain grey, soft light from up and left of the camera; `pixels` = height of the man."""
-    big = 2
+def painted(points, faces, normals, uv, atlas, around, tilt, pixels, box=(300, 420), ground=(126, 130, 134)):
+    """The mesh with its paint and a soft light, as the engine shows it; `pixels` = height of the man."""
+    big = 3
     width, height = box[0] * big, box[1] * big
     p, n = turn(points, around, tilt), turn(normals, around, tilt)
     scale = pixels * big / 1.83
     middle = (p[:, 1].max() + p[:, 1].min()) / 2
-    mask, n = raster(p, faces, n, width, height, scale, width / 2, height / 2 + middle * scale)
+    mask, out = raster(p, faces, np.concatenate([n, uv], 1), width, height, scale, width / 2, height / 2 + middle * scale)
+    n = out[..., :3] / np.maximum(np.linalg.norm(out[..., :3], axis=2, keepdims=True), 1e-9)
     light = np.array([-0.45, 0.6, 0.66])
-    n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-9)
-    shade = 52 + 150 * np.clip(n @ (light / np.linalg.norm(light)), 0, 1) + 28 * np.clip(n[..., 1], 0, 1)
-    image = np.where(mask[..., None], shade[..., None] * np.ones(3), np.array(ground, float))
-    return image.reshape(box[1], big, box[0], big, 3).mean((1, 3)).astype(np.uint8)
+    shade = 0.84 + 0.26 * np.clip(n @ (light / np.linalg.norm(light)), 0, 1)
+    u = np.clip(out[..., 3].astype(int), 0, atlas.shape[1] - 1)
+    v = np.clip(out[..., 4].astype(int), 0, atlas.shape[0] - 1)
+    rim = np.clip(1 - np.abs(n[..., 2]), 0, 1) ** 3 * np.clip(n[..., 1] + 0.4, 0, 1)
+    colour = atlas[v, u] * shade[..., None] + rim[..., None] * np.array([20, 28, 45])
+    image = np.where(mask[..., None], colour, np.array(ground, float))
+    image = image.reshape(box[1], big, box[0], big, 3).mean((1, 3))
+    return np.clip(image, 0, 255).astype(np.uint8)

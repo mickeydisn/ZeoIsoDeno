@@ -2,7 +2,7 @@
 
     python -E -P build.py <folder of the pictures> [markup.json] [--sheet <picture.png>]
 
-Writes iso-config/3d-people/heroes/<name>.bin and .json, and prints the overlap of its silhouettes with the pictures.
+Writes iso-config/3d-people/heroes/<name>.bin, .json and .webp, and prints the overlap of its silhouettes with the pictures.
 """
 import json
 import pathlib
@@ -12,28 +12,31 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))
+from atlas import layout
+from export import hands, write
+from paint import Pictures, bake, silhouettes_of
 from pictures import View
-from render import grey, raster, turn
+from render import painted, raster, turn
 from body import Sheet
 from man import man
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE.parents[4] / "iso-config" / "3d-people" / "heroes"
 # the camera turn that shows the man as each picture does
 AROUND = {"front": 0, "left": 90, "back": 180, "right": -90}
 
 
-def assemble(parts, spare=False):
-    points, faces, n, first = [], [], [], 0
-    for part in parts:
-        if part.spare != spare:
+def assemble(parts, uvs, keep=lambda part: not part.spare and part.name != "axe"):
+    points, faces, n, uv, first = [], [], [], [], 0
+    for part, own in zip(parts, uvs):
+        if not keep(part):
             continue
         f = part.faces()
         points.append(part.points)
         faces.append(f + first)
         n.append(part.normals(f))
+        uv.append(own)
         first += len(part.points)
-    return np.concatenate(points), np.concatenate(faces), np.concatenate(n)
+    return np.concatenate(points), np.concatenate(faces), np.concatenate(n), np.concatenate(uv)
 
 
 def overlap(views, points, faces):
@@ -46,7 +49,7 @@ def overlap(views, points, faces):
     return out
 
 
-def sheet_of(folder, markup, views, found, points, faces, n, path):
+def sheet_of(folder, markup, views, found, points, faces, n, uv, atlas, path):
     """Painting | ours at the same size on the four sides, then from the game camera."""
     cell = (300, 420)
     page = Image.new("RGB", (1200, 420 * 3 + 40), (126, 130, 134))
@@ -63,7 +66,7 @@ def sheet_of(folder, markup, views, found, points, faces, n, path):
         left = picture.crop((round(view.axis - reach), rows[0] - 6, round(view.axis + reach), rows[1] + 6))
         left = left.resize((round(left.width * k), round(left.height * k)), Image.LANCZOS)
         page.paste(left, (x + 150 - left.width // 2, y + 20))
-        page.paste(Image.fromarray(grey(points, faces, n, AROUND[name], 0, pixels, cell)), (x + 300, y))
+        page.paste(Image.fromarray(painted(points, faces, n, uv, atlas, AROUND[name], 0, pixels, cell)), (x + 300, y))
         d.text((x + 8, y + 4), f"{name}: painting | 3d  overlap {found[name][0] * 100:.1f} %", fill=(0, 0, 0))
     y = 840
     d.line([(0, y), (1200, y)], fill=(60, 60, 60))
@@ -72,14 +75,14 @@ def sheet_of(folder, markup, views, found, points, faces, n, path):
     crop = game.crop((400, 100, 700, 690)).resize((round(300 * k), round(590 * k)), Image.LANCZOS)
     page.paste(crop, (40, y + 20))
     d.text((8, y + 4), "painted 3/4", fill=(0, 0, 0))
-    page.paste(Image.fromarray(grey(points, faces, n, -30, 8, pixels, cell)), (270, y))
+    page.paste(Image.fromarray(painted(points, faces, n, uv, atlas, -30, 8, pixels, cell)), (270, y))
     d.text((290, y + 4), "3d, same angle", fill=(0, 0, 0))
-    page.paste(Image.fromarray(grey(points, faces, n, -40, 48, 300, cell)), (570, y))
+    page.paste(Image.fromarray(painted(points, faces, n, uv, atlas, -40, 48, 300, cell)), (570, y))
     d.text((590, y + 4), "game camera 48 deg", fill=(0, 0, 0))
-    page.paste(Image.fromarray(grey(points, faces, n, 140, 48, 90, (150, 140))), (880, y + 30))
-    page.paste(Image.fromarray(grey(points, faces, n, 40, 48, 90, (150, 140))), (1030, y + 30))
-    page.paste(Image.fromarray(grey(points, faces, n, 90, 48, 45, (150, 90))), (880, y + 200))
-    page.paste(Image.fromarray(grey(points, faces, n, 0, 48, 45, (150, 90))), (1030, y + 200))
+    page.paste(Image.fromarray(painted(points, faces, n, uv, atlas, 140, 48, 90, (150, 140))), (880, y + 30))
+    page.paste(Image.fromarray(painted(points, faces, n, uv, atlas, 40, 48, 90, (150, 140))), (1030, y + 30))
+    page.paste(Image.fromarray(painted(points, faces, n, uv, atlas, 90, 48, 45, (150, 90))), (880, y + 200))
+    page.paste(Image.fromarray(painted(points, faces, n, uv, atlas, 0, 48, 45, (150, 90))), (1030, y + 200))
     d.text((890, y + 4), "90 px and 45 px high", fill=(0, 0, 0))
     page.save(path)
 
@@ -94,13 +97,18 @@ def main(args):
     markup = json.loads((pathlib.Path(args[1]) if len(args) > 1 else HERE / "heroic.json").read_text())
     rows = markup["views"]["front"]["rows"]
     views = {name: View(folder, entry, rows, markup["metres"]) for name, entry in markup["views"].items()}
-    parts = man(Sheet(views, markup))
-    points, faces, n = assemble(parts)
+    details = View(folder, {"file": markup["details"]["file"], "columns": [0, 100000], "axis": 0}, rows, markup["metres"])
+    parts = man(Sheet(views, markup), details.mask)
+    uvs, density = layout(parts)
+    wrists = hands(markup, views["front"])
+    atlas = bake(Pictures(views, details, markup), parts, uvs, silhouettes_of(parts, views), wrists)
+    points, faces, n, uv = assemble(parts, uvs)
     found = overlap(views, points, faces)
-    print("triangles", len(faces), "points", len(points))
+    size = write(markup, views["front"], parts, uvs, atlas)
+    print("triangles", len(faces), "points", len(points), "texels a metre", round(density), "bytes", size)
     print("overlap", " ".join(f"{k} {v[0] * 100:.1f}" for k, v in found.items()))
     if sheet_path:
-        sheet_of(folder, markup, views, found, points, faces, n, sheet_path)
+        sheet_of(folder, markup, views, found, points, faces, n, uv, atlas, sheet_path)
         # where they differ: red = painting only, blue = 3d only
         h, w = views["front"].mask.shape
         diff = np.full((h, w, 3), 230, np.uint8)

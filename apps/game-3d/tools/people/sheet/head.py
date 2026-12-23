@@ -107,7 +107,7 @@ def beard_part(view, skull, beard):
             return -2.0
         deep = np.interp(share, [0, 0.2, 0.45, 0.72, 0.92, 1], [1.0, 7, 11, 14, 11, 1])
         strands = 0.82 + 0.2 * np.abs(np.sin(angle * 7.5)) ** 0.5
-        return deep * (1 - 0.68 * a ** 2) * strands
+        return deep * (1 - 0.55 * a ** 2) * strands
 
     return Part("beard", shell(view, skull, angles, beard["top"], beard["low"], shares, thick), density=2.0)
 

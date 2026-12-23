@@ -63,8 +63,12 @@ def strap(views, markup, under):
     for p in top:
         found = reach(under, p, 1, 1)
         p[1] = p[1] if found is None else found
+    over = np.array(laid(under, top[::-1], 1, 1, half))
+    # over the sleeve and the trunk, without steps
+    for _ in range(3):
+        over[1:-1, :, 1] = (over[:-2, :, 1] + 2 * over[1:-1, :, 1] + over[2:, :, 1]) / 4
     return [Part("strap", laid(under, fore, 2, 1, half), density=1.3), Part("strap", laid(under, rear, 2, -1, half), density=1.3),
-            Part("strap", laid(under, top[::-1], 1, 1, half), density=1.3)]
+            Part("strap", over, density=1.3)]
 
 
 def buckles(view, markup, under):
