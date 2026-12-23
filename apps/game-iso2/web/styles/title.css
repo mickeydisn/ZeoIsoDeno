@@ -22,7 +22,7 @@
 .zm-btn.on { background: var(--zm-gold); color: #26262b; }
 .zm-btn:disabled { background: #55555a; color: #a9a9ae; box-shadow: none; opacity: 1; cursor: not-allowed; }
 .zm-btn:focus-visible { outline: 3px solid var(--zm-gold); outline-offset: 2px; }
-.zm-btn.small { min-height: 38px; border-radius: 19px; padding: 4px 14px; }
+.zm-btn.small { min-height: 40px; border-radius: 19px; padding: 4px 14px; }
 
 /* title: the land lives behind, the name is big and round */
 .zm-title { gap: 20px; background: linear-gradient(180deg, rgba(20, 24, 18, .5), rgba(20, 24, 18, .1) 45%, rgba(20, 24, 18, .5)); }
@@ -30,7 +30,7 @@
 .zm-brand h1 { margin: 0; font-size: clamp(54px, 12vh, 96px); line-height: 1; font-weight: 900; color: #fff; -webkit-text-stroke: 10px #2b2b2e; paint-order: stroke fill; filter: drop-shadow(0 6px 0 #2b2b2e); }
 .zm-brand p { margin: 12px 0 0; padding: 4px 16px; border-radius: 16px; background: rgba(43, 43, 46, .85); color: #fff; text-shadow: none; }
 .zm-title .zm-menu { box-sizing: border-box; width: min(430px, 92vw); padding: 16px 18px 18px; border-radius: 24px; background: var(--zm-panel); box-shadow: 0 0 0 2px #232325, 0 8px 0 2px rgba(0, 0, 0, .3); }
-.zm-title .zm-meta { max-width: none; margin: 0; text-shadow: none; font-size: .88em; }
+.zm-title .zm-meta { max-width: none; margin: 0; text-shadow: none; font-size: max(13px, .88em); }
 .zm-menu { gap: 9px; }
 .zm-menu .zm-btn.big { width: 100%; box-sizing: border-box; min-height: 46px; border-radius: 23px; }
 .zm-bar { height: 12px; border: 0; border-radius: 6px; background: #1b1b1d; }
@@ -44,7 +44,7 @@
 .zm-head { border: 0; padding: 0 2px 10px; background: none; }
 .zm-root input[type=range] { accent-color: var(--zm-gold); height: 30px; }
 .zm-root input[type=text] { min-height: 42px; box-sizing: border-box; padding: 0 14px; border: 2px solid #6b6b70; border-radius: 14px; background: #2a2a2c; color: #fff; font: inherit; }
-.zs-key { border: 0; border-radius: 12px; background: #4b4b4e; }
+.zs-key { padding: 3px 4px 3px 12px; border: 0; border-radius: 14px; background: #4b4b4e; }
 .zl-page { border: 0; border-radius: 14px; background: #4b4b4e; }
 
 /* new game */
@@ -55,7 +55,7 @@
 .ng-swatch { border-radius: 50%; }
 .ng-game { padding: 10px 14px; }
 .ng-game > :nth-child(2) { flex: 1; }
-.zm-panel:has(.ng-games) { height: auto; }
+.zm-panel:has(.ng-games), .zm-panel:has(.zm-save-file) { height: auto; }
 .zm-panel.zm-small > h2 { margin: 0 0 14px; }
 
 /* researches and orders: their small buttons are in the tabs Savoir and Ville */

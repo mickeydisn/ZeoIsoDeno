@@ -8,7 +8,7 @@
 }
 .iso-skin h2, .iso-skin h3 { margin: 10px 0 6px; font-size: 1.05em; color: var(--i2-gold); }
 .iso-skin p { margin: 5px 0; }
-.iso-skin button, .iso-skin select, .iso-skin input[type=text], .iso-skin input[type=number] { min-height: 38px; padding: 4px 12px; border: 0; border-radius: 12px; background: var(--i2-raised); color: #fff; font: inherit; cursor: pointer; }
+.iso-skin button, .iso-skin select, .iso-skin input[type=text], .iso-skin input[type=number] { min-height: 40px; padding: 4px 12px; border: 0; border-radius: 12px; background: var(--i2-raised); color: #fff; font: inherit; cursor: pointer; }
 .iso-skin input[type=text], .iso-skin input[type=number] { background: var(--i2-well); cursor: text; }
 .iso-skin button:hover:not(:disabled) { background: var(--i2-raised-hover); box-shadow: inset 0 0 0 2px var(--i2-gold); }
 .iso-skin button:disabled { opacity: .5; cursor: not-allowed; }
@@ -28,7 +28,7 @@
 .i2-building .run .pic { width: 74px; height: 74px; }
 .i2-building .cell { position: relative; display: block; width: 58px; height: 62px; min-height: 0; padding: 0; border-radius: 12px; background: var(--i2-raised); }
 .i2-building .cell i { position: absolute; inset: 4px 9px 18px; background: center / contain no-repeat; }
-.i2-building .cell b { position: absolute; left: 0; right: 0; bottom: 1px; text-align: center; font-size: .88em; }
+.i2-building .cell b { position: absolute; left: 0; right: 0; bottom: 1px; text-align: center; font-size: max(13px, .88em); }
 .i2-building .cell.short b { color: var(--i2-red); }
 .i2-building .cell.closed i { filter: grayscale(1); opacity: .35; }
 .i2-building .cell.on { box-shadow: inset 0 0 0 2px var(--i2-gold); }
@@ -57,7 +57,7 @@
 .iso-skin .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 6px; }
 .iso-skin .pick span { width: 92px; color: var(--i2-dim); }
 .iso-skin .pick button { flex: 1; padding: 4px 6px; }
-.iso-skin .help, .iso-skin .keys-hint, .iso-skin .bx-line { color: var(--i2-dim); font-size: .92em; }
+.iso-skin .help, .iso-skin .keys-hint, .iso-skin .bx-line { color: var(--i2-dim); font-size: max(13px, .92em); }
 .iso-skin .bx-level { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px 12px; padding: 8px; border-radius: 12px; background: var(--i2-well); }
 .iso-skin .bx-stars { margin: 0; font-size: 1.4em; color: var(--i2-gold); }
 .iso-skin .bx-prices { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; }
@@ -78,12 +78,17 @@
 .dk-panel .dk-muted { color: var(--i2-dim); }
 .dk-panel .bk-card, .dk-panel .tv-card { border: 0; border-radius: 13px; background: var(--i2-well); padding: 10px; }
 .dk-panel .tv-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 9px; }
-.dk-panel .mp-left canvas.mp-canvas { max-height: none; border-radius: 12px; }
+/* the map: a square as high as the window, the trades beside it */
+.i2-dlg[data-dialog=map] .i2-dlg-body { container-type: size; }
+.dk-panel .mp-left { flex: none; width: min(100cqw - 240px, 400px); }
+.dk-panel .mp-left .mp-tabs { flex-wrap: nowrap; gap: 3px; }
+.dk-panel .mp-left .mp-tabs button { flex: 1; min-width: 0; padding: 0 6px; font-size: 13px; }
+.dk-panel .mp-left canvas.mp-canvas { width: max(220px, min(100%, 100cqh - 76px)) !important; max-height: none; margin: 0 auto; border-radius: 12px; }
 .dk-panel .mp-side { max-height: none; min-width: 230px; }
 
 /* the small map and the cards the controller adds, in the columns */
 .i2-right .mp-mini { order: 1; position: static; display: block; width: 100%; height: auto; aspect-ratio: 1.25; padding: 0; border: 5px solid var(--i2-panel); border-radius: 16px; background: #7fae5f; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); cursor: pointer; overflow: hidden; }
-.i2-right .mp-mini canvas { position: static; width: 100%; height: 100%; object-fit: cover; }
+.i2-right .mp-mini canvas { position: static; width: 100%; height: 100%; object-fit: cover; scale: 1.18; }
 .i2-right .mp-mini:hover { border-color: var(--i2-gold); }
 .i2-right .i2-day { order: 0; }
 .i2-right .i2-alerts { order: 2; }
@@ -104,7 +109,7 @@
 .jeu-tuto .foot:not(:has(button)) { display: none; }
 .jeu-tuto .foot > span { flex: 1; }
 .jeu-tuto kbd { padding: 1px 7px; margin-right: 4px; border-radius: 6px; background: #000; font: 700 .85em var(--i2-font); }
-.jeu-tuto button, .dk-card button, .hp-card button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 17px; background: #000; color: #fff; cursor: pointer; }
+.jeu-tuto button, .dk-card button, .hp-card button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 17px; background: #000; color: #fff; cursor: pointer; }
 .jeu-tuto button:hover { box-shadow: inset 0 0 0 2px var(--i2-gold); }
 .jeu-tuto .hold { display: flex; align-items: center; gap: 6px; color: var(--i2-dim); }
 .jeu-tuto-arrow { position: absolute; z-index: 5; }
@@ -116,12 +121,32 @@
 .i2-hotbar .cell { position: relative; box-sizing: border-box; width: 48px; height: 48px; min-height: 0; padding: 0; border-radius: 12px; background: var(--i2-raised); }
 .i2-hotbar .cell.empty { background: var(--i2-well); }
 .i2-hotbar .cell i { position: absolute; inset: 5px; background: center / contain no-repeat; }
-.i2-hotbar .cell b { position: absolute; z-index: 1; left: 5px; top: 1px; font-size: .8em; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.i2-hotbar .cell b { position: absolute; z-index: 1; left: 5px; top: 1px; font-size: max(13px, .8em); text-shadow: 0 0 3px #000, 0 0 3px #000; }
 .i2-hotbar .cell.on { background: #000; box-shadow: inset 0 0 0 3px var(--i2-gold); }
 .i2-hotbar .cell.poor i { filter: grayscale(.8); opacity: .55; }
 
 /* production, and the goal pinned from it */
-.i2-flows .jeu-flows { pointer-events: auto; position: absolute; right: 10px; top: 76px; box-sizing: border-box; width: 420px; max-height: calc(100% - 270px); overflow: auto; padding: 14px 16px; border-radius: 18px; background: rgba(58, 58, 58, .98); box-shadow: 0 0 0 2px var(--i2-edge), 0 8px 0 2px rgba(0, 0, 0, .3); z-index: 15; }
-.i2-flows .jeu-flows table { width: 100%; border-spacing: 0 3px; }
-.i2-flows .jeu-flows td i { display: inline-block; width: 24px; height: 24px; margin-right: 6px; vertical-align: middle; background: center / contain no-repeat; }
+.i2-dlg .jeu-flows > h2:first-child { display: none; }
+.jeu-flows .link { margin-bottom: 7px; padding: 8px 10px; border-left: 5px solid var(--c); border-radius: 12px; background: var(--i2-well); }
+.jeu-flows .link.stopped { background: #55302a; }
+.jeu-flows .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.jeu-flows .chain em { font-style: normal; font-size: 22px; color: var(--i2-dim); }
+.jeu-flows .chain .pic { position: relative; }
+.jeu-flows .chain .pic i { display: block; width: 46px; height: 46px; background: center / contain no-repeat; }
+.jeu-flows .chain .pic b { position: absolute; right: -2px; bottom: -3px; font-size: 14px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.jeu-flows .fix { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 44px; }
+.jeu-flows .fix:empty { display: none; }
+.jeu-flows table { width: 100%; border-spacing: 0 3px; }
+.jeu-flows th { padding: 2px 5px; font-weight: 600; text-align: right; color: var(--i2-dim); }
+.jeu-flows td { padding: 4px 5px; text-align: right; font-variant-numeric: tabular-nums; }
+.jeu-flows td.who { text-align: left; }
+.jeu-flows td i { display: inline-block; width: 26px; height: 26px; margin-right: 6px; vertical-align: middle; background: center / contain no-repeat; }
+.jeu-flows .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; }
+.jeu-flows .key { display: inline-flex; align-items: center; gap: 6px; }
+.jeu-flows .key u { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
 .i2-flows .jeu-pin { pointer-events: auto; position: absolute; left: 10px; bottom: 12px; padding: 7px 12px; border-radius: 14px; background: var(--i2-panel-glass); }
+
+/* a page of the book not found yet: a soft question mark, not a black square */
+.dk-panel .bk-card.unknown { opacity: 1; border: 0; background: var(--i2-raised); color: var(--i2-dim); }
+.dk-panel .bk-card.unknown .bk-sign { display: none; }
+.dk-panel .bk-card.unknown b { font-size: 26px; }

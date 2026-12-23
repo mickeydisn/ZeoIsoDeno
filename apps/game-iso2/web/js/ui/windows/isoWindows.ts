@@ -4,6 +4,7 @@
  * face as `Windows` of libs/web/gameUi/dock: the play controller takes one or the other. Each window is a `WindowDef`
  * of gameUi, mounted as it is under the iso skin (styles/skin.css); there is no dock, the tabs open them.
  */
+import { MapCanvas } from "../../../../../../libs/web/gameUi/map/mapCanvas.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { WindowDef, WindowHost, Windows } from "../../../../../../libs/web/gameUi/dock/windows.ts";
 import { actionOf, liveKeys } from "../../../../../../libs/web/gameUi/settings.ts";
@@ -14,7 +15,7 @@ import type { Frames } from "./frames.ts";
 export type WindowsFace = Pick<Windows, keyof Windows>;
 
 const LOOK: Record<string, { icon: IconName; w: number; h: number }> = {
-  map: { icon: "map", w: 940, h: 520 },
+  map: { icon: "map", w: 800, h: 540 },
   book: { icon: "book", w: 760, h: 500 },
   city: { icon: "town", w: 640, h: 480 },
   trains: { icon: "train", w: 470, h: 460 },
@@ -29,6 +30,17 @@ interface Shown {
   def: WindowDef;
   stamp: string;
   dirty: boolean;
+}
+
+MapCanvas.snug = true;
+
+/** The shared windows still say some words with an emoji: here the words alone (the 3D page keeps its own). */
+function withoutEmoji(body: HTMLElement): void {
+  const words = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+  while (words.nextNode()) {
+    const node = words.currentNode;
+    if (/\p{Emoji_Presentation}/u.test(node.textContent!)) node.textContent = node.textContent!.replace(/\s*\p{Emoji_Presentation}\uFE0F?\s*/gu, " ").trim();
+  }
 }
 
 export class IsoWindows implements WindowsFace {
@@ -104,6 +116,7 @@ export class IsoWindows implements WindowsFace {
       };
       const top = body.scrollTop;
       body.replaceChildren(...w.def.body(host, again).filter((e): e is HTMLElement => !!e));
+      withoutEmoji(body);
       body.scrollTop = top;
     }
   }

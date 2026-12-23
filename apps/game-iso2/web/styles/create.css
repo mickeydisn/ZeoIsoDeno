@@ -3,7 +3,7 @@
  * their word, grey rounded panels, black round buttons, the gold ring of what is chosen. After stylesIso.css.
  */
 #HeadMenuRoot, #mainDialog, #hudBar, #startPanel, #inspectPanel, #minimapBox, #dayLabel, .hud-card, .hud-banner, .hud-tooltip { font-family: var(--i2-font); }
-#HeadMenuRoot :is(div, span, label, input), #mainDialog :is(div, span, label, button, input, select, textarea, h2, strong), .hud-btn, .hud-card, .hud-card :is(button, p, h1, h2, h3) { font-family: inherit; }
+#HeadMenuRoot :is(#HeadMenuPanel, div, span, label, input, button), #mainDialog :is(div, span, label, button, input, select, textarea, h2, strong), .hud-btn, .hud-card, .hud-card :is(button, p, h1, h2, h3) { font-family: inherit; }
 
 /* the two bars */
 #HeadMenuRoot { --menu-hit: 44px; --menu-active-scale: 1; --bar: 74px; }

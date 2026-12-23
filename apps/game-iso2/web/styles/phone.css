@@ -1,0 +1,81 @@
+/*
+ * Small screens and fingers, after play.css, skin.css and title.css: smaller bars, and never less than 40 px under a
+ * finger. A dialog takes the whole room: what is behind it waits.
+ */
+@media (max-width: 900px), (max-height: 520px) {
+  .i2-hud { font-size: calc(14px * var(--zt, 1)); }
+  .i2-tabs { gap: 1px; padding: 2px 8px 4px; }
+  .i2-tab { width: 48px; height: 48px; }
+  .i2-tab .i2-ico { width: 28px; height: 28px; }
+  .i2-tab small { letter-spacing: -.3px; }
+  .i2-left, .i2-right { top: 6px; gap: 6px; }
+  .i2-left { left: 6px; }
+  .i2-right { right: 6px; width: 196px; }
+  .i2-day { padding: 5px 8px 6px; }
+  .i2-day-needs { margin: 3px 0; }
+  .i2-day-sky, .i2-day-line { display: none; }
+  .i2-strip { height: 104px; padding: 5px 8px 6px; }
+  .i2-card { min-width: 92px; }
+  .i2-card > .i2-pic, .i2-card > .i2-ico { width: 38px; height: 38px; }
+  .i2-params { max-width: 98vw; overflow-x: auto; scrollbar-width: none; }
+  .i2-param small { display: none; }
+  .i2-param { flex: none; padding: 0 9px; }
+  .i2-alert { padding: 5px 8px; }
+  .i2-alert > .i2-pic, .i2-alert small, .i2-more { display: none; }
+  .i2-hotbar { box-sizing: border-box; max-width: 100vw; overflow-x: auto; scrollbar-width: none; }
+  .i2-dlg-head { min-height: 46px; padding-top: 2px; padding-bottom: 2px; }
+  .i2-dlg-body.i2-bag { gap: 9px; padding: 8px; }
+  .dk-panel .mp-left .mp-tabs { overflow-x: auto; scrollbar-width: none; }
+  .dk-panel .mp-left .mp-tabs button { flex: none; padding: 0 10px; }
+  /* the strip open, the quick bar gives its place to the world; a dialog open, all of them do */
+  .i2-hud.has-strip .i2-hotbar, .i2-hud:has(.i2-dlg) :is(.i2-bottom > *, .i2-left, .i2-right) { display: none; }
+  /* the pictures of a workshop leave room for its buttons */
+  .i2-building .make { padding: 6px; }
+}
+
+/* lying: what to do, the hour and one alert; the map has its tab */
+@media (max-height: 520px) {
+  .i2-quest, .i2-right .mp-mini, .i2-left .jeu-tuto p { display: none !important; }
+  .i2-left .jeu-tuto { padding: 6px 10px; }
+  .zm-title { flex-direction: row; justify-content: center; align-items: center; gap: 26px; padding: 10px; }
+  .zm-title .zm-brand h1 { font-size: 58px; }
+  .zm-title .zm-menu { width: min(460px, 56vw); max-height: calc(100vh - 24px); padding: 12px 14px 14px; overflow-y: auto; }
+  .zm-panel { padding-top: 10px; padding-bottom: 10px; }
+}
+
+/* standing: the tabs take the width, the two columns share it */
+@media (max-width: 640px) {
+  .i2-top { left: 0; right: 0; transform: none; align-items: stretch; }
+  .i2-tabs { gap: 0; padding: 2px 2px 4px; border-radius: 0; }
+  .i2-tab { flex: 1; width: auto; min-width: 0; max-width: 62px; }
+  .i2-msg { max-width: 92vw; margin: 0 auto; }
+  .i2-left, .i2-right { top: 62px; }
+  .i2-left { width: calc(100vw - 214px); }
+  .i2-right .mp-mini { display: none !important; }
+  .i2-bottom { max-width: 100vw; }
+  .i2-hotbar { justify-content: flex-start; }
+  .i2-dlg-body.i2-bag { grid-template-columns: 1fr; grid-template-rows: 2fr 3fr; }
+  .i2-keys { columns: 1; }
+  .i2-cat small { display: none; }
+  .i2-cats { grid-template-rows: repeat(2, 1fr); }
+  .dk-panel .mp-split { flex-direction: column; }
+  .dk-panel .mp-left, .dk-panel .mp-side { width: 100%; }
+  .dk-panel .mp-left canvas.mp-canvas { width: min(100%, 60cqh) !important; }
+  .ng-cards { grid-template-columns: 1fr 1fr; }
+  .zs-row { grid-template-columns: 1fr; }
+  .zs-row .zs-note { grid-column: 1; }
+  .zr-body { flex-direction: column; }
+  .zr-side { width: 100%; max-width: none; }
+}
+
+/* a finger */
+@media (pointer: coarse) {
+  .i2-param kbd { display: none; }
+  .i2-day-speed { gap: 4px; }
+  .i2-day-speed button { min-width: 40px; }
+  .iso-skin summary, .i2-dlg summary, .zm-root summary { min-height: 40px; box-sizing: border-box; padding: 9px 0; }
+  .ng-swatch { width: 42px; height: 42px; }
+  .zm-root input[type=range], #HeadMenuRoot .hm-param input[type="range"] { height: 42px; }
+  .zm-root input[type=checkbox] { width: 26px; height: 26px; }
+  .zr-next button { min-width: 44px; min-height: 44px; }
+}

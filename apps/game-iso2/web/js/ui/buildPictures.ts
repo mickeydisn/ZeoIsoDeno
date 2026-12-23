@@ -35,9 +35,10 @@ function bounds(data: Uint8ClampedArray, w: number, h: number): [number, number,
 
 /** The height of a row of each sheet: the building alone is on the first, its loads and its lights on the next ones. */
 let rows: Promise<Map<string, number>> | null = null;
+/** Undefined: the server has no such sheet (nothing is asked in vain, the painted icon stays). */
 const rowOf = async (model: string): Promise<number | undefined> => {
   rows ??= fetch(ASSET_CONFIG_URL).then((r) => r.json()).then((all: { group: string; imgHeight?: number }[]) => new Map(all.map((g) => [g.group, g.imgHeight ?? 0])));
-  return (await rows.catch(() => null))?.get(`Single_${model}`) || undefined;
+  return (await rows.catch(() => null))?.get(`Single_${model}`);
 };
 
 function cut(img: HTMLImageElement, row = img.naturalHeight): string | null {
@@ -51,11 +52,13 @@ function cut(img: HTMLImageElement, row = img.naturalHeight): string | null {
   return out.toDataURL();
 }
 
-function load(model: string): void {
+async function load(model: string): Promise<void> {
   found.set(model, null);
+  const row = await rowOf(model);
+  if (row === undefined) return;
   const img = new Image();
-  img.onload = async () => {
-    found.set(model, cut(img, await rowOf(model)));
+  img.onload = () => {
+    found.set(model, cut(img, row || undefined));
     changes++;
   };
   img.src = `${SHEETS}Single_${model}.png`;

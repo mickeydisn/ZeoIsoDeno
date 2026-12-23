@@ -103,7 +103,7 @@ export class IsoHud implements HudFace {
     this.left.append(this.quest.root, this.queue.root);
     this.right.append(this.day.root, this.alerts.root);
     this.bottom.append(this.messages.gains, this.prompt_, this.params.root, h("div", { class: "i2-hotbar iso-skin" }, this.hotbarView.root), this.strip.root);
-    this.root.append(this.left, this.right, this.top, this.bottom, this.frames.root, h("div", { class: "i2-flows iso-skin" }, this.flows.root, this.pinned.root), this.aim.tip, this.aim.hold);
+    this.root.append(this.left, this.right, this.top, this.bottom, this.frames.root, h("div", { class: "i2-flows iso-skin" }, this.pinned.root), this.aim.tip, this.aim.hold);
     host.append(this.root);
     // the dialogs follow the room the bars leave
     new ResizeObserver(() => this.frames.fit()).observe(this.bottom);
@@ -171,10 +171,14 @@ export class IsoHud implements HudFace {
     this.frames.close("quests");
   }
   toggleFlows(): void {
+    if (this.frames.close("flows")) return;
     this.flows.toggle(this.state);
+    const frame = this.frames.open("flows", { title: "Production", icon: "chart", width: 460, height: 460, fit: true, onClose: () => this.flows.close() });
+    frame.body.classList.add("iso-skin");
+    frame.body.append(this.flows.root);
   }
   closeFlows(): void {
-    this.flows.close();
+    this.frames.close("flows");
   }
   openDepot(id: number): void {
     this.building.open(id);
@@ -187,7 +191,6 @@ export class IsoHud implements HudFace {
   closeTop(): boolean {
     if (this.root.hidden) return this.frames.closeAll(), false;
     if (this.frames.closeTop()) return true;
-    if (!this.flows.root.hidden) return this.flows.close(), true;
     if (!this.tabs.active) return false;
     this.tabs.select(null);
     return true;
