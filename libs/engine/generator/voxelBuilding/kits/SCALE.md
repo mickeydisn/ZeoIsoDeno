@@ -31,7 +31,8 @@ high to see the street, give it fewer storeys (3 and a mansard).
 | gatherer's great axe | 0.7 | 1.6 | 1.0 |
 | log seat / bench | 0.3 to 0.45 | 0.3 to 0.4 | unchanged |
 
-No hand cart, mine wagonnet or sledge is drawn yet. Loads and tools in people's hands belong to the people's drawings.
+Not done: the hand cart of the porters' relay (piece `relay`, kits/age1Rest.ts, the one the game places) keeps its old size; the relay changed
+above (kits/hameau.ts) is not the placed one. No mine wagonnet or sledge is drawn yet. Loads and tools in people's hands belong to the people's drawings.
 
 ## Buildings
 
