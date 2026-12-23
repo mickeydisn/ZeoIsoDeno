@@ -9,7 +9,7 @@ import { nameOf, say } from "@iso-engine/game/rules.ts";
 import type { GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
-import { cardStatus, type CardKind, layoutTree, opensNext, runningProgress, unlockedBy } from "./researchTree.ts";
+import { cardStatus, type CardKind, layoutTree, nextUseful, opensNext, runningProgress, unlockedBy } from "./researchTree.ts";
 
 /** Ce que la fenêtre demande au jeu. */
 export interface ResearchDeps {
@@ -20,12 +20,18 @@ export interface ResearchDeps {
 }
 
 const KIND_NAME: Record<CardKind, string> = { known: "Découverte", running: "En cours", possible: "Possible", blocked: "Bloquée" };
+
+/** The picture of a research: what it opens (its first building, else its first ore), else the research's own. */
+function unlockPicture(rules: Rules, u: UnlockDef): string {
+  const b = rules.builds.find((x) => x.id === u.effects.builds?.[0]), ore = u.effects.ores?.[0];
+  return b ? buildIconUrl(b) : iconUrl(ore ?? u.id);
+}
 /** A tile of the tree and the room between two tiles, in pixels, for a text at 100 %. */
 const TILE_W = 104, TILE_H = 124, GAP_X = 26, GAP_Y = 46;
 
 /**
- * The window of the researches (key T). Left: the research chosen, its cost, what it gives, the button. Right: the
- * tree, from top to bottom, one square tile per research, tied to what it needs.
+ * The window of the researches (key T). It opens on the one research to do next: the picture of what it opens, its
+ * price in pictures, one button. "Tout voir" shows the tree beside it, one square tile per research.
  */
 export class ResearchUi {
   readonly win = h("div", { class: "zm-research zm-modal-layer", hidden: true });
@@ -36,6 +42,9 @@ export class ResearchUi {
   private detail = h("div", { class: "zr-detail" });
   private note = h("div", { class: "zr-note" });
   private selected = "";
+  private all = false;
+  private more = false;
+  private allButton = h("button", { type: "button", class: "zr-all", dataset: { all: "1" } });
   private sign = "";
   private miniSign = "";
   private scale = 1;
@@ -43,7 +52,7 @@ export class ResearchUi {
   constructor(host: HTMLElement, private d: ResearchDeps) {
     const close = h("button", { type: "button", class: "zr-x", dataset: { close: "1" }, attrs: { "aria-label": "Fermer" } }, "✕");
     this.win.append(h("section", { class: "zm-panel zr-panel", attrs: { role: "dialog", "aria-label": "Recherche" } },
-      h("header", { class: "zr-head" }, h("h2", {}, "Recherche"), h("u", {}), close),
+      h("header", { class: "zr-head" }, h("h2", {}, "Recherche"), h("u", {}), this.allButton, close),
       h("div", { class: "zr-body" }, h("div", { class: "zr-side" }, this.now, this.detail, this.note), this.scroll)));
     this.win.addEventListener("click", (e) => this.click(e.target as HTMLElement));
     this.win.addEventListener("dblclick", (e) => {
@@ -70,11 +79,9 @@ export class ResearchUi {
     this.win.hidden = false;
     this.note.textContent = "";
     this.sign = "";
-    // what is running, else the first that can start
-    const kind = (k: CardKind) => rules.unlocks.find((u) => cardStatus(s, rules, u, (c, v) => say(rules, c, v)).kind === k)?.id;
-    this.selected = kind("running") ?? kind("possible") ?? this.selected;
+    this.all = false;
+    this.selected = nextUseful(s, rules, (c, v) => say(rules, c, v))?.id ?? this.selected;
     this.update();
-    this.win.querySelector<HTMLElement>(".zr-card.sel")?.scrollIntoView({ block: "center", inline: "center" });
   }
 
   close(): void {
@@ -105,6 +112,13 @@ export class ResearchUi {
 
   private click(t: HTMLElement): void {
     if (t.closest("[data-close]")) return this.close();
+    if (t.closest("[data-all]")) {
+      this.all = !this.all;
+      this.sign = "";
+      this.update();
+      this.win.querySelector<HTMLElement>(".zr-card.sel")?.scrollIntoView({ block: "center", inline: "center" });
+      return;
+    }
     const b = t.closest<HTMLElement>("[data-start]");
     if (b?.dataset.start) this.launch(b.dataset.start);
     else this.pick(t);
@@ -128,7 +142,7 @@ export class ResearchUi {
       }
     }
     if (!this.isOpen || !rules || !s) return;
-    const sign = JSON.stringify([s.inventory, s.unlocks, s.research?.unlock, s.research?.fed, s.kept, rules.unlocks.map((u) => u.id), this.scale]);
+    const sign = JSON.stringify([s.inventory, s.unlocks, s.research?.unlock, s.research?.fed, s.kept, rules.unlocks.map((u) => u.id), this.scale, this.all]);
     if (sign !== this.sign) {
       this.sign = sign;
       this.draw(rules, s);
@@ -144,6 +158,8 @@ export class ResearchUi {
   }
 
   private draw(rules: Rules, s: GameState): void {
+    this.win.classList.toggle("one", !this.all);
+    this.allButton.textContent = this.all ? "Retour" : "Tout voir";
     const lay = layoutTree(rules.unlocks), k = this.scale;
     const w = TILE_W * k, ht = TILE_H * k, gx = GAP_X * k, gy = GAP_Y * k;
     // the columns of the layout go down the window, its rows across
@@ -173,44 +189,53 @@ export class ResearchUi {
     this.tree.replaceChildren(svg, ...tiles);
     if (!rules.unlocks.some((u) => u.id === this.selected)) this.selected = (rules.unlocks.find((u) => s.research?.unlock === u.id) ?? rules.unlocks[0])?.id ?? "";
     const run = runningProgress(s, rules);
-    this.now.classList.toggle("none", !run);
+    this.now.hidden = !run;
     this.now.dataset.id = run?.id ?? "";
     this.now.replaceChildren(...(run
       ? [this.icon(run.id, "zr-pic"), h("div", {}, h("b", {}, run.name), h("span", { class: "zm-bar" }, h("i", { dataset: { live: "1" } })), h("span", {}, `${run.fed} / ${run.need}`))]
-      : [h("span", {}, "Aucune recherche en cours")]));
+      : []));
     this.drawDetail();
+  }
+
+  private picture(u: UnlockDef, cls: string): HTMLElement {
+    return h("i", { class: cls, style: { "background-image": `url(${unlockPicture(this.d.rules()!, u)})` } });
   }
 
   private tile(u: UnlockDef, kind: CardKind, p: { x: number; y: number }, w: number, ht: number): HTMLElement {
     return h("article", { class: `zr-card ${kind}${u.id === this.selected ? " sel" : ""}`, dataset: { id: u.id }, tabIndex: 0, title: u.auto && kind !== "known" ? `${u.name} · vient toute seule` : `${u.name} · ${KIND_NAME[kind]}`,
       style: { left: `${p.x}px`, top: `${p.y}px`, width: `${w}px`, height: `${ht}px` } },
-      h("div", { class: "zr-face" }, this.icon(u.id, "zr-icon"), kind === "known" ? h("em", {}, "✓") : null, kind === "running" ? h("span", { class: "zm-bar" }, h("i", { dataset: { live: "1" } })) : null),
+      h("div", { class: "zr-face" }, this.picture(u, "zr-icon"), kind === "known" ? h("em", {}, "✓") : null, kind === "running" ? h("span", { class: "zm-bar" }, h("i", { dataset: { live: "1" } })) : null),
       h("div", { class: "zr-pay" }, ...u.cost.map((c) => this.icon(c.id, "zr-in"))));
   }
 
-  /** The left side: all that is known of the research chosen. */
+  /** The research chosen: what it opens, its price in pictures, one button. Its words are behind "Plus". */
   private drawDetail(): void {
     const rules = this.d.rules(), s = this.d.state(), u = rules?.unlocks.find((x) => x.id === this.selected);
     this.win.querySelectorAll<HTMLElement>(".zr-card").forEach((c) => c.classList.toggle("sel", c.dataset.id === this.selected));
     if (!rules || !s || !u) return this.detail.replaceChildren();
     const st = cardStatus(s, rules, u, (c, v) => say(rules, c, v)), fed = (s.research?.unlock === u.id ? s.research.fed : s.kept?.[u.id]) ?? {};
     const builds = (u.effects.builds ?? []).map((id) => rules.builds.find((b) => b.id === id)).filter((b) => !!b);
-    const texts = unlockedBy(rules, u).filter((t) => !builds.some((b) => b.name === t)), next = opensNext(rules, u.id);
-    const line = (pic: string, text: string, n = "", cls = "") => h("div", { class: `zr-line ${cls}` }, h("i", { style: { "background-image": `url(${pic})` } }), h("span", {}, text), n ? h("b", {}, n) : null);
+    const next = opensNext(rules, u.id), pic = (url: string, cls: string, title: string) => h("i", { class: cls, title, style: { "background-image": `url(${url})` } });
+    const price = u.cost.map((c, i) => {
+      const got = Math.min(c.n, st.kind === "known" ? c.n : st.have[i] + (fed[c.id] ?? 0));
+      return h("span", { class: got >= c.n ? "ok" : "no", title: nameOf(rules, c.id) }, pic(iconUrl(c.id), "zr-pic", nameOf(rules, c.id)), h("b", {}, `${got} / ${c.n}`));
+    });
+    const need = rules.unlocks.find((x) => (u.needs ?? []).includes(x.id) && !s.unlocks.includes(x.id));
+    const go = st.kind === "possible" ? [h("button", { type: "button", dataset: { start: u.id } }, "Chercher")]
+      : st.kind === "running" ? [h("p", {}, "Ça prend dans ton sac.")]
+      : st.kind === "known" ? [h("p", {}, "Tu sais déjà.")]
+      : need && !u.auto ? [h("button", { type: "button", dataset: { id: need.id }, title: st.reason }, "Chercher d'abord ça"), this.picture(need, "zr-pic")]
+      : [h("p", { title: st.reason }, u.auto ? "Elle vient toute seule." : "Pas encore possible.")];
+    const more = h("details", { class: "zr-more", open: this.more }, h("summary", {}, "Plus"),
+      h("p", {}, u.text), ...unlockedBy(rules, u).map((t) => h("p", {}, t)), u.auto && st.reason ? h("p", {}, st.reason) : null);
+    more.addEventListener("toggle", () => (this.more = more.open));
     this.detail.replaceChildren(
-      h("h3", { class: st.kind }, u.name, h("span", { class: "zr-kind" }, KIND_NAME[st.kind])),
-      h("div", { class: "zr-top", title: u.text }, this.icon(u.id, `zr-big ${st.kind}`)),
-      h("h4", {}, "Coût"),
-      ...u.cost.map((c, i) => {
-        const got = Math.min(c.n, st.kind === "known" ? c.n : st.have[i] + (fed[c.id] ?? 0));
-        return line(iconUrl(c.id), nameOf(rules, c.id), `${got} / ${c.n}`, got >= c.n ? "ok" : "no");
-      }),
-      line(iconUrl("ui_time"), "Temps", `${u.seconds * u.cost.reduce((n, c) => n + c.n, 0)} s`),
-      h("h4", {}, "Effets"),
-      ...builds.map((b) => line(buildIconUrl(b), b.name)),
-      ...texts.map((t) => line(iconUrl(u.id), t)),
-      ...(next.length ? [h("h4", {}, "Ensuite"), h("div", { class: "zr-next" }, ...next.map((x) => h("button", { type: "button", dataset: { id: x.id }, title: x.name }, this.icon(x.id, "zr-pic"))))] : []),
-      h("div", { class: "zr-go" }, st.kind === "possible" ? h("button", { type: "button", dataset: { start: u.id } }, "Chercher") : h("p", {}, st.kind === "blocked" ? st.reason : st.kind === "running" ? "Prend dans ton sac." : "Connue.")),
+      h("h3", { class: st.kind, title: KIND_NAME[st.kind] }, u.name),
+      h("div", { class: "zr-opens" }, ...(builds.length ? builds.map((b) => pic(buildIconUrl(b), "zr-big", b.name)) : [this.picture(u, "zr-big")])),
+      h("div", { class: "zr-price" }, ...price, h("span", {}, pic(iconUrl("ui_time"), "zr-pic", "Temps"), h("b", {}, `${u.seconds * u.cost.reduce((n, c) => n + c.n, 0)} s`))),
+      h("div", { class: "zr-go" }, ...go),
+      ...(next.length ? [h("div", { class: "zr-next" }, h("em", {}, "\u2192"), ...next.map((x) => h("button", { type: "button", dataset: { id: x.id }, title: x.name }, this.picture(x, "zr-pic"))))] : []),
+      more,
     );
   }
 }
