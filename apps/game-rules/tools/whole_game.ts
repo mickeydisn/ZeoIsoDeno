@@ -5,11 +5,12 @@
  *   deno run -A --no-lock apps/game-rules/tools/whole_game.ts [land code]
  *
  * In pieces: with PIECE=900 it stops after 900 s, keeps its actions in GAME_FILE and goes on at the next run
- * (the game is rebuilt from the actions alone). At the end all the actions are played once again from a new game.
+ * (from the save; a replay at each piece took longer than the piece). At the end all the actions of all the
+ * pieces are played once again from a new game, so a save that lost something is seen.
  * Fails when an age is not reached, when the rocket does not leave (the end screen) or when the replay gives
  * another game (something was given or edited). Also prints the empty moments of the game.
  */
-import { serialize } from "../../../libs/engine/game/save.ts";
+import { parse, serialize } from "../../../libs/engine/game/save.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import type { Action, Point } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
@@ -19,6 +20,7 @@ import { realWorld } from "./robot/world.ts";
 
 interface Piece {
   log: Action[];
+  save: string;
   pos: Point;
   rows: AgeRow[];
 }
@@ -39,14 +41,14 @@ if (limit) {
 const log: Action[] = kept?.log ?? [];
 const run = playthrough(rules, world, {
   log,
-  resume: kept && { s: replay(rules, world, kept.log).state, pos: kept.pos },
+  resume: kept && { s: parse(kept.save).state!, pos: kept.pos },
   stop: () => limit > 0 && performance.now() - t0 > limit * 1000,
   onRow: (row) => console.log(JSON.stringify(row)),
 });
 // an age cut by a pause has its full time in the row of the next piece
 const rows = [...new Map([...kept?.rows ?? [], ...run.rows].map((r) => [r.age, r])).values()];
 if (run.result === "paused") {
-  Deno.writeTextFileSync(file, JSON.stringify({ log, pos: run.player.pos, rows } satisfies Piece));
+  Deno.writeTextFileSync(file, JSON.stringify({ log, save: serialize(run.player.s), pos: run.player.pos, rows } satisfies Piece));
   console.log(`paused at ${(run.player.s.time / 60).toFixed(0)} min of game, age ${run.player.s.age}: run again`);
   Deno.exit(3);
 }
