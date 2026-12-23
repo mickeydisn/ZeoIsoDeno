@@ -61,6 +61,8 @@ export interface Stance {
   grip?: number;
   /** Both hands are busy: the tool is put away while standing and walking. */
   stow?: boolean;
+  /** Back and head as in the bind pose, straight legs at rest (the faceted people). */
+  upright?: boolean;
   /** Chin up and arms close to the body. */
   ease?: boolean;
   /** The hands are held only standing: they swing with the walk. */

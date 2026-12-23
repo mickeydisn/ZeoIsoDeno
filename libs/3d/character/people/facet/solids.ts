@@ -34,7 +34,7 @@ export class Sculpt {
   face(points: Point[], skins: Skin[], colour: number, kind = 0): void {
     // the same small dice every time: a shade lighter or darker, warmer or cooler
     const roll = (n: number) => ((Math.sin((this.faces + 1) * n) * 43758.5453) % 1 + 1) % 1;
-    const value = 0.93 + 0.14 * roll(12.9898), warm = 0.035 * (roll(78.233) - 0.5);
+    const value = 0.84 + 0.3 * roll(12.9898), warm = 0.035 * (roll(78.233) - 0.5);
     this.faces++;
     const rgb = [((colour >> 16) & 255) / 255 * (value + warm), ((colour >> 8) & 255) / 255 * value, (colour & 255) / 255 * (value - warm)];
     for (const i of points.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]) {
@@ -51,19 +51,20 @@ export class Sculpt {
    * Rings joined into planes. `axis`: the way the loft runs (a and b are the half sizes across it: x and z along y,
    * y and z along x, x and y along z). `from`..`to`: the arc in turns (0 = front), for shells open on a side.
    */
-  loft(rings: Ring[], sides: number, colour: number, o: { axis?: "x" | "y" | "z"; from?: number; to?: number; cap?: boolean; kind?: number } = {}): void {
-    const { axis = "y", from = 0, to = 1, cap = true, kind = 0 } = o;
+  loft(rings: Ring[], sides: number, colour: number, o: { axis?: "x" | "y" | "z"; from?: number; to?: number; cap?: boolean; kind?: number; rough?: number; skin?: (p: Point, ring: number) => Skin } = {}): void {
+    const { axis = "y", from = 0, to = 1, cap = true, kind = 0, rough = 0, skin } = o;
     const full = to - from >= 1, n = full ? sides : sides + 1;
-    const points = rings.map((r) => Array.from({ length: n }, (_, i): Point => {
+    const points = rings.map((r, j) => Array.from({ length: n }, (_, i): Point => {
       // half a side of phase: a flat plane faces the front, not an edge
-      const t = (from + (to - from) * (full ? (i + 0.5) / sides : i / sides)) * Math.PI * 2, s = Math.sin(t) * r.a, c = Math.cos(t) * r.b;
+      const t = (from + (to - from) * (full ? (i + 0.5) / sides : i / sides)) * Math.PI * 2, k = 1 + rough * Math.sin(i * 5.3 + j * 2.9), s = Math.sin(t) * r.a * k, c = Math.cos(t) * r.b * k;
       const [x, y, z] = r.at;
       return axis === "y" ? [x + s, y, z + c] : axis === "x" ? [x, y + c, z + s] : [x + s, y + c, z];
     }));
     for (let j = 0; j + 1 < rings.length; j++) {
       for (let i = 0; i < sides; i++) {
         const k = (i + 1) % n;
-        this.face([points[j][i], points[j][k], points[j + 1][k], points[j + 1][i]], [rings[j].skin, rings[j].skin, rings[j + 1].skin, rings[j + 1].skin], rings[j].colour ?? colour, kind);
+        const of = (row: number, at: number) => skin?.(points[row][at], row) ?? rings[row].skin;
+        this.face([points[j][i], points[j][k], points[j + 1][k], points[j + 1][i]], [of(j, i), of(j, k), of(j + 1, k), of(j + 1, i)], rings[j].colour ?? colour, kind);
       }
     }
     if (!cap || !full) return;

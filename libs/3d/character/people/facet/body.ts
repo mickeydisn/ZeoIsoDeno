@@ -18,11 +18,11 @@ export function head(s: Sculpt, c: Palette): void {
     s.face([tip, wing, under], [HEAD, HEAD, HEAD], c.shade);
   }
   for (const side of [-1, 1]) {
-    // the socket in shade under the brow, a small dark eye in it
+    // a quiet face: the socket barely darker, a small eye, a thin level brow
     const at = (x: number, y: number, z: number): Point => [side * x, y, z];
-    s.face([at(0.012, 1.572, 0.096), at(0.06, 1.575, 0.088), at(0.054, 1.547, 0.09), at(0.016, 1.546, 0.096)], [HEAD, HEAD, HEAD, HEAD], c.shade);
-    s.box([side * 0.033, 1.557, 0.095], 0.01, 0.006, 0.003, HEAD, 0x241610);
-    s.box([side * 0.034, 1.576, 0.096], 0.026, 0.007, 0.007, HEAD, c.beard, side * 0.14);
+    s.face([at(0.014, 1.567, 0.0955), at(0.056, 1.568, 0.088), at(0.05, 1.549, 0.09), at(0.018, 1.548, 0.0955)], [HEAD, HEAD, HEAD, HEAD], c.shade);
+    s.box([side * 0.032, 1.557, 0.095], 0.007, 0.005, 0.002, HEAD, 0x2e2018);
+    s.box([side * 0.033, 1.578, 0.093], 0.022, 0.0045, 0.006, HEAD, c.beard, -side * 0.04);
     s.box([side * 0.093, 1.55, -0.008], 0.008, 0.028, 0.017, HEAD, c.skin);
   }
 }
@@ -30,19 +30,24 @@ export function head(s: Sculpt, c: Palette): void {
 export function beard(s: Sculpt, c: Palette): void {
   s.loft([skull(1.4, 0.035, 0.04, 0.05), skull(1.445, 0.075, 0.08, 0.028), skull(1.492, 0.09, 0.095, 0.01), skull(1.542, 0.095, 0.072, -0.004)], 7, c.beard, { from: -0.29, to: 0.29 });
   // the mouth opening and the moustache over it
-  s.box([0, 1.487, 0.1], 0.022, 0.006, 0.004, HEAD, 0x4a2a1e);
-  for (const side of [-1, 1]) s.box([side * 0.019, 1.502, 0.1], 0.022, 0.008, 0.008, HEAD, c.beard, -side * 0.28);
+  s.box([0, 1.486, 0.098], 0.018, 0.004, 0.003, HEAD, c.shade);
+  for (const side of [-1, 1]) s.box([side * 0.019, 1.499, 0.1], 0.024, 0.009, 0.008, HEAD, c.beard, -side * 0.32);
 }
 
 export function hair(s: Sculpt, c: Palette): void {
-  s.loft([skull(1.628, 0.099, 0.103, -0.01), skull(1.675, 0.106, 0.11, -0.012), skull(1.718, 0.078, 0.084, -0.016), skull(1.738, 0.02, 0.028, -0.02)], 9, c.hair);
+  s.loft([skull(1.628, 0.101, 0.106, -0.01), skull(1.682, 0.112, 0.118, -0.008), skull(1.73, 0.08, 0.09, -0.006), skull(1.755, 0.022, 0.03, 0.01)], 7, c.hair, { rough: 0.09 });
   // the back and the temples, open on the face
-  s.loft([skull(1.485, 0.068, 0.078, -0.022), skull(1.55, 0.102, 0.106, -0.008), skull(1.628, 0.099, 0.103, -0.01)], 7, c.hair, { from: 0.23, to: 0.77 });
-  // locks over the forehead, longer on one side
-  const root = (x: number): Point => [x, 1.668 - x * x, 0.094 - x * x * 3];
-  for (const [left, right, tip] of [[-0.085, -0.035, [-0.07, 1.6, 0.082]], [-0.045, 0.02, [-0.03, 1.622, 0.099]], [0.01, 0.065, [0.055, 1.618, 0.094]], [0.05, 0.092, [0.088, 1.578, 0.05]]] as [number, number, Point][]) {
-    s.face([root(left), tip, root(right)], [HEAD, HEAD, HEAD], c.hair);
-  }
+  s.loft([skull(1.48, 0.072, 0.082, -0.022), skull(1.55, 0.106, 0.11, -0.008), skull(1.628, 0.101, 0.106, -0.01)], 6, c.hair, { from: 0.23, to: 0.77, rough: 0.07 });
+  // a side fringe: three large locks swept from one temple across the forehead
+  const lock = (a: Point, b: Point, tip: Point) => {
+    const top: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.012, (a[2] + b[2]) / 2 + 0.022];
+    s.face([a, tip, top], [HEAD, HEAD, HEAD], c.hair);
+    s.face([top, tip, b], [HEAD, HEAD, HEAD], c.hair);
+  };
+  lock([-0.08, 1.655, 0.072], [0.005, 1.708, 0.08], [0.012, 1.63, 0.108]);
+  lock([-0.02, 1.708, 0.08], [0.07, 1.675, 0.074], [0.078, 1.6, 0.082]);
+  lock([0.04, 1.685, 0.072], [0.1, 1.66, 0.02], [0.104, 1.57, 0.042]);
+  lock([-0.1, 1.66, 0.02], [-0.06, 1.685, 0.07], [-0.098, 1.585, 0.046]);
 }
 
 /** Bare arms below the short sleeves, and simple hands with a thumb. */

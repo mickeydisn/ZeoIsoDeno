@@ -5,56 +5,79 @@ import type { Palette } from "./palette.ts";
 const ring = (y: number, a: number, b: number, skin: Skin, z = -0.01, x = 0): Ring => ({ at: [x, y, z], a, b, skin });
 const PELVIS: Skin = [["pelvis", 1]], WAIST: Skin = [["spine_01", 1]], CHEST: Skin = [["spine_03", 1]];
 
+/** The trunk of the tunic from the belt up: height, half width, half depth, middle. */
+const TRUNK = [[0.975, 0.158, 0.116, -0.01], [1.07, 0.17, 0.124, -0.008], [1.19, 0.2, 0.14, -0.006], [1.29, 0.215, 0.122, -0.018], [1.35, 0.17, 0.1, -0.024], [1.385, 0.062, 0.062, -0.022]] as const;
+const SKINS: Skin[] = [WAIST, [["spine_02", 1]], CHEST, CHEST, CHEST, CHEST];
+
+/** Where the cloth is in front (or behind) at (x, y): what straps lie on. */
+function on(x: number, y: number, back = false, proud = 0.012): Point {
+  let i = 0;
+  while (i + 2 < TRUNK.length && y > TRUNK[i + 1][0]) i++;
+  const [low, high] = [TRUNK[i], TRUNK[i + 1]], k = Math.min(1, Math.max(0, (y - low[0]) / (high[0] - low[0])));
+  const a = low[1] + (high[1] - low[1]) * k, b = low[2] + (high[2] - low[2]) * k, z = low[3] + (high[3] - low[3]) * k;
+  // the eight planes: flat across the front, then turning to the side
+  const flat = a * 0.38, turn = Math.min(1, Math.max(0, (Math.abs(x) - flat) / (a * 0.92 - flat)));
+  const depth = b * (0.924 - 0.54 * turn) + proud;
+  return [x, y, z + (back ? -depth : depth)];
+}
+
 export function tunic(s: Sculpt, c: Palette): void {
-  // the skirt of the tunic, a half a leg: each goes with its thigh
-  for (const [side, from] of [["l", 0], ["r", 0.5]] as const) {
-    const hem: Skin = [[`thigh_${side}`, 0.6], ["pelvis", 0.4]];
-    s.loft([ring(0.625, 0.2, 0.152, hem), ring(0.84, 0.18, 0.132, PELVIS), ring(0.975, 0.158, 0.116, WAIST)], 4, c.tunic, { from: from - 0.012, to: from + 0.512, cap: false });
-  }
-  s.loft([ring(0.975, 0.158, 0.116, WAIST), ring(1.07, 0.172, 0.126, [["spine_02", 1]], -0.008), ring(1.19, 0.208, 0.14, CHEST, -0.006), ring(1.29, 0.224, 0.122, CHEST, -0.018), ring(1.358, 0.15, 0.096, CHEST, -0.024), ring(1.375, 0.058, 0.058, CHEST, -0.022)], 8, c.tunic, { cap: false });
+  // the skirt: one closed piece, a little flared, each point going with the thigh of its side
+  const hang = (p: Point, row: number): Skin => {
+    const left = Math.min(1, Math.max(0, 0.5 + p[0] / 0.12)), share = row === 0 ? 0.6 : 0.3;
+    return [["pelvis", 1 - share], ["thigh_l", share * left], ["thigh_r", share * (1 - left)]];
+  };
+  s.loft([ring(0.62, 0.225, 0.17, PELVIS), ring(0.8, 0.192, 0.14, PELVIS), ring(0.975, 0.158, 0.116, WAIST)], 10, c.tunic, { cap: false, skin: (p, row) => row < 2 ? hang(p, row) : WAIST, rough: 0.03 });
+  s.loft(TRUNK.map(([y, a, b, z], i) => ring(y, a, b, SKINS[i], z)), 8, c.tunic, { cap: false });
   // the slit of the collar
-  s.face([[-0.028, 1.362, 0.06], [0.028, 1.362, 0.06], [0, 1.285, 0.115]], [CHEST, CHEST, CHEST], c.shade);
+  s.face([on(-0.028, 1.37, false, 0.004), on(0.028, 1.37, false, 0.004), on(0, 1.29, false, 0.004)], [CHEST, CHEST, CHEST], c.collar);
   for (const [side, x] of [["l", 1], ["r", -1]] as const) {
-    const sleeve = (at: number, r: number, skin: Skin) => ({ at: [x * at, 1.28, -0.058] as Point, a: r, b: r, skin });
-    s.loft([sleeve(0.17, 0.095, [["spine_03", 0.6], [`upperarm_${side}`, 0.4]]), sleeve(0.29, 0.082, [[`upperarm_${side}`, 1]]), sleeve(0.43, 0.07, [[`upperarm_${side}`, 1]])], 6, c.tunic, { axis: "x", cap: false });
+    const up: Skin = [[`upperarm_${side}`, 1]], joint: Skin = [["spine_03", 0.5], [`upperarm_${side}`, 0.5]];
+    const sleeve = (at: number, y: number, a: number, skin: Skin) => ({ at: [x * at, y, -0.05] as Point, a, b: a, skin });
+    // one closed shape from inside the chest, round the shoulder, to the hem of the sleeve
+    s.loft([sleeve(0.15, 1.27, 0.085, CHEST), sleeve(0.265, 1.272, 0.083, joint), sleeve(0.34, 1.28, 0.07, up), sleeve(0.45, 1.28, 0.063, up)], 7, c.tunic, { axis: "x", cap: false });
   }
 }
 
-/** A leather belt knotted in front, its end hanging, and two pouches. */
+/** A leather belt knotted in front, its end hanging, and two pouches flat on the hips. */
 export function belt(s: Sculpt, c: Palette): void {
-  s.loft([ring(0.945, 0.175, 0.132, WAIST), ring(0.998, 0.171, 0.129, WAIST)], 8, c.leather, { cap: false });
-  s.box([0.01, 0.97, 0.127], 0.026, 0.024, 0.014, WAIST, c.leather);
-  s.box([0.022, 0.895, 0.148], 0.014, 0.062, 0.006, PELVIS, c.leather, 0.1);
-  for (const x of [-0.128, 0.122]) {
-    const bag = (y: number, r: number, colour?: number) => ({ at: [x * 1.12, y, 0.128] as Point, a: r, b: r * 0.68, skin: PELVIS, colour });
-    s.loft([bag(0.82, 0.032), bag(0.845, 0.054), bag(0.905, 0.047), bag(0.906, 0.054, c.leather), bag(0.94, 0.035, c.leather)], 6, c.pouch);
+  s.loft([ring(0.945, 0.175, 0.132, WAIST), ring(0.998, 0.171, 0.129, WAIST)], 10, c.leather, { cap: false });
+  s.box([0.01, 0.97, 0.129], 0.026, 0.024, 0.012, WAIST, c.leather);
+  s.box([0.022, 0.895, 0.155], 0.014, 0.062, 0.006, PELVIS, c.leather, 0.1);
+  for (const x of [-0.13, 0.125]) {
+    s.box([x, 0.875, 0.138], 0.044, 0.05, 0.018, PELVIS, c.pouch);
+    s.box([x, 0.915, 0.142], 0.048, 0.02, 0.022, PELVIS, c.leather);
   }
 }
 
-/** The strap across the chest and the two of the basket over the shoulders. */
+/** The straps lie on the tunic: two of the basket over the shoulders, a wide one across the chest. */
 export function straps(s: Sculpt, c: Palette): void {
-  s.strap([[-0.15, 1.345, 0.098], [-0.08, 1.255, 0.158], [0.02, 1.15, 0.162], [0.15, 0.99, 0.14]], [CHEST, CHEST, CHEST, WAIST], 0.031, c.pouch);
-  for (const x of [-0.158, 0.158]) {
-    s.strap([[x, 1.12, 0.138], [x, 1.25, 0.136], [x, 1.36, 0.075], [x * 0.9, 1.37, -0.05], [x * 0.9, 1.3, -0.15]], [CHEST, CHEST, CHEST, CHEST, CHEST], 0.022, c.leather);
+  const band = (line: Point[], half: number, colour: number, side: Point) => s.strap(line, line.map((p) => p[1] < 1.03 ? WAIST : CHEST), half, colour, side);
+  for (const x of [-0.12, 0.12]) {
+    const front = [1.0, 1.07, 1.19, 1.29, 1.35].map((y) => on(x, y));
+    const behind = [1.35, 1.29, 1.19].map((y) => on(x, y, true));
+    band([...front, [x * 0.85, 1.39, -0.024], ...behind, [x * 0.8, 1.05, -0.2]], 0.02, c.leather, [1, 0, 0]);
   }
+  const cross = [1.37, 1.29, 1.19, 1.07, 0.99].map((y, i) => on([-0.11, -0.07, 0, 0.09, 0.145][i], y, false, 0.022));
+  band(cross, 0.034, c.strap, [0.75, 0.66, 0]);
 }
 
 export function legs(s: Sculpt, c: Palette): void {
-  for (const [side, x] of [["l", 0.105], ["r", -0.105]] as const) {
+  for (const [side, x] of [["l", 0.108], ["r", -0.108]] as const) {
     const thigh: Skin = [[`thigh_${side}`, 1]], calf: Skin = [[`calf_${side}`, 1]], foot: Skin = [[`foot_${side}`, 1]];
     const knee: Skin = [[`thigh_${side}`, 0.5], [`calf_${side}`, 0.5]];
-    const leg = (y: number, r: number, skin: Skin, z = -0.02, colour?: number): Ring => ({ at: [x, y, z], a: r, b: r * 1.05, skin, colour });
-    s.loft([leg(0.85, 0.102, thigh), leg(0.66, 0.092, thigh), leg(0.445, 0.07, knee, -0.022), leg(0.34, 0.08, calf, -0.032), leg(0.295, 0.062, calf, -0.035)], 6, c.trousers);
-    // four turns of the cloth round the shin, each standing a little proud
+    const leg = (y: number, r: number, skin: Skin, z = -0.02, colour?: number): Ring => ({ at: [x, y, z], a: r, b: r * 1.06, skin, colour });
+    s.loft([leg(0.85, 0.108, thigh), leg(0.66, 0.1, thigh), leg(0.445, 0.08, knee, -0.022), leg(0.34, 0.09, calf, -0.034), leg(0.295, 0.07, calf, -0.036)], 7, c.trousers);
+    // four turns of the cloth round the shin, each standing proud of the next
     const wound: Ring[] = [];
     for (let i = 0; i < 4; i++) {
-      const y = 0.31 - i * 0.052, r = 0.067 - i * 0.005, colour = i % 2 ? c.wrapShade : c.wrap;
-      wound.push(leg(y, r, calf, -0.035 - i * 0.003, colour), leg(y - 0.045, r - 0.006, calf, -0.038 - i * 0.003, colour));
+      const y = 0.315 - i * 0.054, r = 0.078 - i * 0.006, z = -0.036 - i * 0.003;
+      wound.push(leg(y, r, calf, z, c.wrap), leg(y - 0.038, r - 0.004, calf, z, c.wrapShade), leg(y - 0.054, r - 0.016, calf, z, c.wrapShade));
     }
-    s.loft(wound, 6, c.wrap, { cap: false });
-    s.loft([leg(0.11, 0.056, [[`calf_${side}`, 0.5], [`foot_${side}`, 0.5]], -0.046), leg(0.075, 0.06, foot, -0.044)], 6, c.shoes, { cap: false });
-    const sole = (z: number, a: number, b: number, y: number): Ring => ({ at: [x, y, z], a, b, skin: z > 0.07 ? [[`ball_${side}`, 1]] : foot });
-    s.loft([sole(-0.11, 0.042, 0.035, 0.038), sole(-0.065, 0.065, 0.062, 0.06), sole(0.03, 0.065, 0.05, 0.048), sole(0.11, 0.07, 0.037, 0.036), sole(0.165, 0.046, 0.024, 0.026)], 6, c.shoes, { axis: "z" });
+    s.loft(wound, 7, c.wrap, { cap: false });
+    s.loft([leg(0.11, 0.052, [[`calf_${side}`, 0.5], [`foot_${side}`, 0.5]], -0.046), leg(0.07, 0.054, foot, -0.044)], 6, c.shoes, { cap: false });
+    const sole = (z: number, a: number, b: number, y: number): Ring => ({ at: [x, y, z], a, b, skin: z > 0.06 ? [[`ball_${side}`, 1]] : foot });
+    s.loft([sole(-0.095, 0.036, 0.03, 0.034), sole(-0.056, 0.055, 0.053, 0.052), sole(0.022, 0.055, 0.043, 0.042), sole(0.09, 0.059, 0.031, 0.031), sole(0.138, 0.039, 0.021, 0.023)], 6, c.shoes, { axis: "z" });
   }
 }
 
