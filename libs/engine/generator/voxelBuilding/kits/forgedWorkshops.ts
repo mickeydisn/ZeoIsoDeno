@@ -9,7 +9,7 @@ import { ring } from "./forgedRound.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
 
 /** A food can: tin with a coloured label. */
-const can = (x: number, y: number, z: number, r = 0.085): Primitive[] => [cyl("wPlateHi", r, r * 2, x, y, z, 10), cyl("wRed", r * 1.04, r * 0.8, x, y, z + r * 0.6, 10), cyl("wIns", r * 0.7, 0.012, x, y, z + r * 2, 10)];
+const can = (x: number, y: number, z: number, r = 0.085): Primitive[] => [cyl("wPlateHi", r, r * 2, x, y, z, 7), cyl("wRed", r * 1.04, r * 0.8, x, y, z + r * 0.6, 7), cyl("wIns", r * 0.7, 0.012, x, y, z + r * 2, 7)];
 
 /** The cannery: two fat cooking retorts with round doors, and a great turning table that fills the cans. */
 export function cannery(_rng: Rng, fill: number): Primitive[] {
@@ -17,7 +17,7 @@ export function cannery(_rng: Rng, fill: number): Primitive[] {
   const out: Primitive[] = [...court(3, 311), ...stain("wOil", 0.5, x, y, 0.09, 2)];
   out.push(...boiler(-0.35, -0.98, 0.52, 1.5, 0.38), ...stack(1.05, -1.1, 0.08, 1.35, 0.15, "wBrick", 12, "smoke", 3), ...gauge(-0.35, -0.55, 0.6), ...pipe([[0.45, -0.98, 0.6], [1.05, -1.1, 0.6]], 0.07, "wCopper"));
   out.push(cyl("wIron", 0.2, z - 0.1, x, y, 0.08, 10));
-  const table: Primitive[] = [cyl("wPlate", 0.64, 0.07, x, y, z - 0.07, 20), ...ring("wOchre", x, y, z + 0.02, 0.63, 0.035, 20), cyl("wRed", 0.14, 0.24, x, y, z, 10)];
+  const table: Primitive[] = [cyl("wPlate", 0.64, 0.07, x, y, z - 0.07, 20), ...ring("wOchre", x, y, z + 0.02, 0.63, 0.035, 12), cyl("wRed", 0.14, 0.24, x, y, z, 10)];
   for (let i = 0; i < 9; i++) table.push(...can(x + Math.cos(i * 0.7) * 0.44, y + Math.sin(i * 0.7) * 0.44, z, 0.1));
   out.push(...tagged(TURN, table), ...vat("wCopper", "wRust", -0.98, 0.05, 0.08, 0.34, 0.5), ...pipe([[-0.98, -0.3, 0.75], [-0.98, 0.05, 0.75]], 0.06, "wCopper"), ...pipe([[-0.98, -0.6, 0.6], [-0.98, -0.3, 0.75]], 0.06, "wCopper"));
   out.push(...chest(-1.12, 0.75, 0.08, 0.3), ...bay(0.1, 1.22, 1.7));
@@ -57,10 +57,10 @@ export function radioLab(_rng: Rng, fill: number): Primitive[] {
   }
   out.push(...ring("wBrassHi", vx, vy, 0.95, 0.35, 0.025, 16), ...ring("wBrassHi", vx, vy, 0.32, 0.37, 0.035, 16));
   // the coil on its wooden former
-  out.push(cyl("wTimber", 0.3, 0.75, -0.95, 0.25, 0.08, 12), ...[0, 1, 2, 3, 4, 5].flatMap((i) => ring("wCopper", -0.95, 0.25, 0.2 + i * 0.12, 0.34, 0.035, 14)), cyl("wBrassHi", 0.09, 0.16, -0.95, 0.25, 0.83, 8));
+  out.push(cyl("wTimber", 0.3, 0.75, -0.95, 0.25, 0.08, 12), ...[0, 1, 2, 3, 4, 5].flatMap((i) => ring("wCopper", -0.95, 0.25, 0.2 + i * 0.12, 0.34, 0.035, 11)), cyl("wBrassHi", 0.09, 0.16, -0.95, 0.25, 0.83, 8));
   out.push(...pipe([[-0.95, 0.25, 0.98], [-0.2, -0.3, 0.9], [vx - 0.3, vy + 0.1, 0.5]], 0.028, "wCopper"));
   out.push(...block("wTimber", 1.35, 1.0, z - 0.2, x, y, 0.08, "wTimberHi"));
-  out.push(...tagged(TURN, [...dial(x, y, z - 0.12, 0.42), rod([x, y, z + 0.02], [x + 0.36, y - 0.12, z + 0.02], 0.04, 0.012, "wRed", 4), cyl("wIron", 0.1, 0.14, x, y, z, 10)]));
+  out.push(...dial(x, y, z - 0.12, 0.42), ...tagged(ROCK, [rod([x, y, z + 0.02], [x + 0.36, y - 0.12, z + 0.02], 0.04, 0.012, "wRed", 4), cyl("wIron", 0.1, 0.14, x, y, z, 10)]));
   out.push(...bay(0.2, 1.22, 1.5));
   for (let i = 0; i < count(fill, 5); i++) out.push(...chest(-0.35 + i * 0.29, 1.2, 0.12, 0.24, "wTimber"), cyl("wPane", 0.06, 0.14, -0.35 + i * 0.29, 1.2, 0.3, 8));
   return out;

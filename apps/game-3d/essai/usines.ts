@@ -105,7 +105,6 @@ try {
       };
       S.state.ended = true;
       const pad = put("pas_de_tir", 990, -8, 5);
-      S.state.inventory = [...S.state.inventory, { id: "rocket_fuel", n: 60 }];
       S.dispatch({ type: "travel", planet: "oceane" });
       await new Promise((r) => setTimeout(r, 4000));
       const kiln = put("four_chaux", 991, 2, 3);

@@ -38,10 +38,10 @@ export function bulbHall(_rng: Rng, fill: number): Primitive[] {
   const [x, y, z] = BULBS;
   const out: Primitive[] = [...court(3, 343), ...house(-0.7, -0.95, 1.3, 0.72, 343, "wBrick", ["wSlate", "wSlateB", "wSlateHi"])];
   const gx = 0.7, gy = -0.75;
-  out.push(cyl("wBrass", 0.27, 0.45, gx, gy, 0.08, 12), ...[0.16, 0.29, 0.42].flatMap((h) => ring("wBrassHi", gx, gy, h, 0.28, 0.035, 12)));
+  out.push(cyl("wBrass", 0.27, 0.45, gx, gy, 0.08, 12), ...[0.16, 0.29, 0.42].flatMap((h) => ring("wBrassHi", gx, gy, h, 0.28, 0.035, 8)));
   out.push(...tagged(91, [{ shape: "blob", detail: 2, role: "wLamp", jitter: 0, seed: 1, pos: [gx, gy, 1.05], rot: [0, 0, 0], scale: [0.46, 0.46, 0.55] }]), cyl("wPlateHi", 0.1, 0.1, gx, gy, 1.57, 8, 0.03));
   out.push(cyl("wIron", 0.14, z - 0.1, x, y, 0.08, 10));
-  const wheel: Primitive[] = [cyl("wTeal", 0.55, 0.06, x, y, z - 0.06, 20), ...ring("wBrass", x, y, z + 0.01, 0.54, 0.03, 20), cyl("wRed", 0.11, 0.2, x, y, z, 8)];
+  const wheel: Primitive[] = [cyl("wTeal", 0.55, 0.06, x, y, z - 0.06, 20), ...ring("wBrass", x, y, z + 0.01, 0.54, 0.03, 12), cyl("wRed", 0.11, 0.2, x, y, z, 8)];
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2, bx = x + Math.cos(a) * 0.37, by = y + Math.sin(a) * 0.37;
     wheel.push(cyl("wBrass", 0.06, 0.09, bx, by, z, 8), { shape: "blob", detail: 1, role: "wIns", jitter: 0, seed: i, pos: [bx, by, z + 0.2], rot: [0, 0, 0], scale: [0.12, 0.12, 0.14] });
