@@ -4,6 +4,7 @@
  */
 import { climbAt, type ClimbShape } from "../../../../../../libs/engine/asset/isoLife/climbShape.ts";
 import type { GameState } from "../../../../../../libs/engine/game/types.ts";
+import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import { type Ground, key, levelAt, round3, SIDES } from "./geo.ts";
 import { deckLift, familyOf } from "./paths.ts";
 
@@ -24,6 +25,13 @@ export function climbShape(joins: number, ups: number[]): ClimbShape {
   return ups.length === 1 && !(joins & ~axis) ? "full" : "half";
 }
 
+/** A sprite raised by `lift` where it stands and where it walks to (the beasts: they know nothing of the ways). */
+export function lifted(s: SceneSprite, lift: (x: number, y: number) => number): SceneSprite {
+  const from = lift(s.x, s.y), to = s.move ? lift(s.move.x ?? s.x, s.move.y ?? s.y) : 0;
+  if (!from && !to) return s;
+  return { ...s, lift: from, ...(s.move ? { move: { ...s.move, lift: to } } : {}) };
+}
+
 /**
  * The levels to add to whoever stands at (x, y) over the soft ground: the deck of a bridge, or the flat and the
  * ways up of a road. `land`: the map's own levels.
@@ -35,5 +43,7 @@ export function footLift(s: Pick<GameState, "bridges" | "paths" | "decks" | "ear
   const dug: Ground = { level: (a, b) => s.canals?.[key(a, b)] ?? s.earth?.[key(a, b)] ?? land.level(a, b) }, ups = climbsOf(s.paths, dug, i, j);
   const joins = SIDES.reduce((m, d) => road(s.paths, i + d.dx, j + d.dy) ? m | d.bit : m, 0);
   const rise = ups.map((up) => climbAt([u, v, 1 - u, 1 - v][up], climbShape(joins, ups)));
-  return round3(dug.level(i, j) + Math.max(0, ...rise) - levelAt(dug, x, y));
+  const up = dug.level(i, j) + Math.max(0, ...rise) - levelAt(dug, x, y);
+  // beside a bridge, the deck already rises over this half of the road tile: without it he would jump onto it
+  return round3(SIDES.some((d) => key(i + d.dx, j + d.dy) in (s.bridges ?? {})) ? Math.max(up, deckLift(s, land, x, y)) : up);
 }

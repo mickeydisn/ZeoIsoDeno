@@ -4,7 +4,7 @@ import { CROP_STAGES } from "@iso-engine/game/crops.ts";
 import { type Trade, tradeOf } from "@iso-engine/game/trades.ts";
 import { PATH_KINDS } from "@iso-engine/game/roads.ts";
 import { BELTS, RAILS, ROADS } from "@iso-engine/asset/isoLife/track.ts";
-import { SEASONS, SPECIES, treeLabel, treePicture } from "@iso-engine/asset/isoLife/trees.ts";
+import { plantPicture, SEASONS, SHAPES_OF, SPECIES, treeLabel, treePicture, YOUNG } from "@iso-engine/asset/isoLife/trees.ts";
 import { ICONS } from "@iso-engine/asset/isoLife/icons.ts";
 import { ISO_ITEM_PICTURES } from "../../../libs/web/itemIconsIsoData.ts";
 import { TRADES } from "@iso-engine/asset/isoLife/people.ts";
@@ -50,11 +50,21 @@ Deno.test("every kind of path of the game has its iso pieces", () => {
 
 Deno.test("every tree a harvest rule names has its tall tree, in each season", async () => {
   const known = new Set((await Promise.all(SPECIES.map((s) => labelsOf(`life_tree_${s}`)))).flat());
-  for (const s of SPECIES) for (const season of SEASONS) for (const shape of [0, 1, 2]) assert(known.has(treeLabel(s, shape, season)), `${s} ${season}`);
+  for (const s of SPECIES) for (const season of SEASONS) for (let shape = 0; shape < SHAPES_OF[s]; shape++) assert(known.has(treeLabel(s, shape, season)), `${s} ${season}`);
   for (const label of await labelsOf("VoxTree")) {
     const tall = treePicture(label, 5);
     assert(tall === label || known.has(tall), `${label} -> ${tall}`);
   }
+});
+
+Deno.test("a wood is varied, and the same at each opening", () => {
+  const wood = () => Array.from({ length: 400 }, (_, i) => plantPicture("vox_tree_oak", i % 20, i / 20 | 0, [90, 150, 60]));
+  const seen = wood();
+  assertEquals(wood(), seen);
+  // every shape, turned every way
+  assertEquals(new Set(seen).size, SHAPES_OF.oak * 4);
+  const young = seen.filter((l) => l.startsWith(`tree_oak_${YOUNG}_`)).length;
+  assert(young > 20 && young < 100, `${young} young trees out of 400`);
 });
 
 Deno.test("every item of the ten ages has its iso icon, in the sheet, the small one and the page data", async () => {

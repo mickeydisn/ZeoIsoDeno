@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_tree_pine.png",
   "imgType": "default",
-  "imgWidth": 144,
-  "imgHeight": 312,
+  "imgWidth": 160,
+  "imgHeight": 304,
   "anchor": [
-    72,
-    328
+    80,
+    322
   ],
   "footprint": [
     1,
@@ -30,15 +30,23 @@
     },
     {
       "row": 3,
-      "label": "tree_pine_0_winter"
+      "label": "tree_pine_3"
     },
     {
       "row": 4,
-      "label": "tree_pine_1_winter"
+      "label": "tree_pine_0_winter"
     },
     {
       "row": 5,
+      "label": "tree_pine_1_winter"
+    },
+    {
+      "row": 6,
       "label": "tree_pine_2_winter"
+    },
+    {
+      "row": 7,
+      "label": "tree_pine_3_winter"
     }
   ]
 }

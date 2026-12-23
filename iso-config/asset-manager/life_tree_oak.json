@@ -6,10 +6,10 @@
   "src": "life/life_tree_oak.png",
   "imgType": "default",
   "imgWidth": 216,
-  "imgHeight": 264,
+  "imgHeight": 280,
   "anchor": [
     108,
-    271
+    279
   ],
   "footprint": [
     1,
@@ -30,27 +30,39 @@
     },
     {
       "row": 3,
-      "label": "tree_oak_0_autumn"
+      "label": "tree_oak_3"
     },
     {
       "row": 4,
-      "label": "tree_oak_1_autumn"
+      "label": "tree_oak_0_autumn"
     },
     {
       "row": 5,
-      "label": "tree_oak_2_autumn"
+      "label": "tree_oak_1_autumn"
     },
     {
       "row": 6,
-      "label": "tree_oak_0_winter"
+      "label": "tree_oak_2_autumn"
     },
     {
       "row": 7,
-      "label": "tree_oak_1_winter"
+      "label": "tree_oak_3_autumn"
     },
     {
       "row": 8,
+      "label": "tree_oak_0_winter"
+    },
+    {
+      "row": 9,
+      "label": "tree_oak_1_winter"
+    },
+    {
+      "row": 10,
       "label": "tree_oak_2_winter"
+    },
+    {
+      "row": 11,
+      "label": "tree_oak_3_winter"
     }
   ]
 }

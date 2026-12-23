@@ -26,15 +26,19 @@ export function climbCell(kind: Road, shape: ClimbShape, up: number): Raster {
   const along = up % 2, back = up >= 2, start = shape === "half" ? 0.5 : 0;
   const height = (t: number) => climbAt(t, shape, stepped) * LEVEL;
   const top = (t: number, off: number): Rgb => {
-    if (shape !== "fill" && off > half - RIM) return look.rim;
+    // 0 where the climb leaves the flat, 1 a little further: no hard step of colour there
+    const into = Math.min(1, (t - start) / 0.14);
+    // climbing towards the eye, a level shows as a few px only: broader edges, darker slope, a lit crest
+    if (shape !== "fill" && off > half - RIM * (back ? 1 + into * (1 - t) : 1)) return back ? shade(look.rim, 0.85) : look.rim;
     // the place on the flat path: u NE, v NW
     const q = back ? 1 - t : t, c = 0.5 + off;
     const base = look.paint(along ? c : q, along ? q : c, { d: off, s: t, off: 0, past: false, length: 1 });
-    const k = t * CLIMB_STEPS;
-    // the edge of each step, or the slats across the planks
-    if (stepped) return Math.abs(k - Math.floor(k) - 0.5) < 0.09 ? shade(base, 1.22) : base;
-    if (kind === "planks") return (t * 6) % 1 < 0.2 ? shade(look.rim, 1.05) : (t * 6) % 1 < 0.3 ? shade(base, 1.2) : base;
-    return base;
+    const k = t * CLIMB_STEPS, slat = !stepped && kind !== "asphalt" && t > start + 0.1 && t < 0.86 && (k + 0.5) % 1 < (back ? 0.34 : 0.18);
+    // the edge of each step, or the cleats across a ramp
+    const own = stepped ? (Math.abs(k - Math.floor(k) - 0.5) < (back ? 0.17 : 0.09) ? 1.24 : 1) : slat ? 0.72 : 1;
+    if (!back) return shade(base, 0.96 * own);
+    if (t > 0.88) return shade(base, 1.24);
+    return shade(base, (1 - 0.22 * into) * own);
   };
   const out = new Raster(CELL.w, CELL.h);
   for (let py = 0; py < CELL.h; py++) {
@@ -51,7 +55,7 @@ export function climbCell(kind: Road, shape: ClimbShape, up: number): Raster {
         const h = height(t), z = b - 32 * s;
         if (z <= h) {
           let colour: Rgb | undefined;
-          if (inside) colour = shade(top(t, Math.abs(c - 0.5)), back ? 1.07 : 0.96);
+          if (inside) colour = top(t, Math.abs(c - 0.5));
           // met from outside: a side or the face of a step
           else if (z >= 0 && h > 0.5) {
             const side = shade(SIDE[kind], Math.abs(v) < 0.02 ? 1 : 0.84);

@@ -36,7 +36,7 @@ import { nightAt } from "./night.ts";
 import { OutingIso } from "./outing.ts";
 import { NetworkScene } from "./network/network.ts";
 import { canalThings } from "./network/canals.ts";
-import { footLift } from "./network/climb.ts";
+import { footLift, lifted } from "./network/climb.ts";
 import { withRoute } from "./paths.ts";
 import { People } from "./people.ts";
 import { smokeThings } from "./folk.ts";
@@ -357,7 +357,8 @@ export class SceneIso implements GameScene {
       this.townWait = WALK_STEP;
       this.list.set("towns", this.towns.things(s, rules, [me, middle], now / 1000));
     }
-    this.list.set("beasts", this.beasts.things(beastsOf(s, rules), me, now));
+    // the horses of the carriers and the beasts take the ways up and the bridges as people do
+    this.list.set("beasts", this.beasts.things(beastsOf(s, rules), me, now).map((b) => lifted(b, (x, y) => this.deck(x, y))));
     this.network(s, rules);
     if ((this.slow -= dt) > 0) return;
     this.slow = SLOW;

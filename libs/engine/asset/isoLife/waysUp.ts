@@ -107,6 +107,20 @@ function ladder(n: number): Poly[] {
   ];
 }
 
+/** The head of a way up seen from behind: its landing on the edge and the two posts one goes down between. */
+function head(stone: boolean, wide: number): Poly[] {
+  const post = stone ? STONE_B : WOOD_DARK, cap = stone ? CAP : WOOD_LIGHT;
+  return [
+    ...box([END - 4, 0, 1], [8, wide, 2], stone ? CAP : WOOD),
+    ...both((s) => [...box([END - 4, s * (wide / 2 + 3), 7], [7, 7, 14], post), ...box([END - 4, s * (wide / 2 + 3), 15], [10, 10, 4], cap)]),
+  ];
+}
+
+/** What shows of a way on a far side, where its own pieces over the edge would be loose tips. */
+export const FAR_HEADS: Record<string, () => Poly[]> = {
+  stairs_wood: () => head(false, 46), stairs_stone: () => head(true, 46), ramp_block: () => head(true, 60),
+};
+
 /** A piece on a far side (NE, NW) is hidden below its tile by the tile itself: only what stands over the edge. */
 export function overEdge(faces: Poly[]): Poly[] {
   return faces.flatMap((f) => {
