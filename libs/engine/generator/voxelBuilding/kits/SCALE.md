@@ -19,17 +19,26 @@ high to see the street, give it fewer storeys (3 and a mansard).
 | works | a door and a ladder at true size on each | |
 | boats | a man stands on deck | |
 
-## Today, and who repairs it (measured 23/12, see apps/game-3d/tests/scale_test.ts)
+## Things people push, carry or sit on
 
-| Drawing | Today | Wanted | Who |
+| Thing | wanted (P) | before | now |
 |---|---|---|---|
-| Paris blocks (kits/paris.ts) | storey 0.42 to 0.47 (0.7 to 0.8 P), ground floor 0.62 to 0.67 | 1.35 P, ground 1.6 P, fewer storeys | gp-ville |
-| hut | 2.8 P with its poles | 1.9 P | gp-ville |
-| cabin | 4.9 P in all | about 2.2 P | gp-ville |
-| people, horses, carriages | crowd and player agree (0.6 tile) | keep; check horses and carriages | gp-gens |
-| sawyer 3.2 P, forge 4.8 P, steam engine 4.3 P, power plant 4.5 P | works may be tall | add a true-size door and ladder | gp-modeles2 |
-| engine | 3.5 P long, 2.1 P high | 5.5 P long, 2.3 P | gp-modeles2 |
-| wagon | 3.4 P long, 1.1 P high | 4 P, 1.7 P | gp-modeles2 |
+| wheelbarrow, handles to wheel / wheel | 1.3 / 0.35 | 1.85 (2.4 at the porters' relay) / 0.5 | 1.3 / 0.35 (`barrow` in hameauOutils) |
+| animal cart, horse's head / tray / wheel | 0.9 to 1.05 / 1.0 / 0.75 | 0.8 / 0.4 / 0.5 | 0.9 / 0.8 / 0.7 |
+| basket on the ground, across | 0.4 | 0.6 to 0.9 | about 0.45 |
+| porter's pannier, height | 0.6 | 0.9 | 0.7 |
+| coach, roof | 1.5 | 1.15 | 1.35 |
+| gatherer's great axe | 0.7 | 1.6 | 1.0 |
+| log seat / bench | 0.3 to 0.45 | 0.3 to 0.4 | unchanged |
 
-Open point: a car takes `CAR` = 2 tiles in the rules (libs/engine/game/trains.ts), so a wagon of 2.4 tiles or an
-engine of 3.3 does not fit: either `CAR` grows (gp-trains) or cars stay under 2 tiles (3.3 P).
+No hand cart, mine wagonnet or sledge is drawn yet. Loads and tools in people's hands belong to the people's drawings.
+
+## Buildings
+
+| Drawing | before | now |
+|---|---|---|
+| hut (scale_test) | 2.8 P | 1.8 P, yard things round it |
+| cabin (scale_test, chimney included) | 4.9 P | 2.6 P |
+| Paris blocks: ground floor / storey | 1.05 P / 0.7 P, 4 to 5 storeys | 1.6 P / 1.35 P, 2 or 3 storeys |
+| sawyer 3.2 P, forge 4.8 P, steam engine 4.3 P, power plant 4.5 P | works may be tall | each needs a true-size door and ladder |
+| engine 3.5 P long, wagon 3.4 P long | see the train's own round | |
