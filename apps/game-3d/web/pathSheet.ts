@@ -12,7 +12,7 @@ import type { ChunkWorld } from "../../../iso-game/3d/chunks.ts";
 import { pathStrength } from "../../../libs/web/gameUi/trails.ts";
 import { LAID, LAID_MATERIALS, PATH_MATERIALS } from "./pathLooks.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
-import { streetMeshes, streetTiles } from "./streetSheet.ts";
+import { pavementThings, streetMeshes, streetTiles } from "./streetSheet.ts";
 import { isBelt } from "@iso-engine/game/roads.ts";
 
 const FINE = 5;
@@ -57,7 +57,8 @@ export class PathSheet {
   /** Finds the blocks to build again (cheap: called a few times a second). */
   sync(s: GameState): void {
     this.state = s;
-    this.wanted = blockSignatures(s.paths, s.bridges ?? {});
+    // a thing put on a pavement or taken away draws its street again
+    this.wanted = blockSignatures({ ...s.paths, ...Object.fromEntries(pavementThings(s)) }, s.bridges ?? {});
     const style = lookOf(), epoch = this.world.groundEpoch, now = performance.now();
     for (const [b, block] of this.blocks) if (!this.wanted.has(b)) this.drop(b, block);
     for (const [b, sig] of this.wanted) {

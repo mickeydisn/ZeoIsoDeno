@@ -1,5 +1,6 @@
 import { assertEquals } from "@std/assert";
 import { clip, streetTiles } from "../web/streetSheet.ts";
+import type { GameState } from "@iso-engine/game/types.ts";
 import { boulevards } from "../web/traffic.ts";
 
 const stone = (keys: string[]) => Object.fromEntries(keys.map((k) => [k, "stone" as const]));
@@ -8,6 +9,13 @@ Deno.test("streets: stone paths two tiles wide become a street from age 6, a sin
   const paths = stone(["0,0", "1,0", "0,1", "1,1", "5,5", "6,5", "7,5"]);
   assertEquals([...streetTiles({ paths, age: 6, bridges: {}, placed: [] })].sort(), ["0,0", "0,1", "1,0", "1,1"]);
   assertEquals(streetTiles({ paths, age: 5, bridges: {}, placed: [] }).size, 0);
+});
+
+Deno.test("streets: a tile squeezed between two things of the pavement stays paved", () => {
+  const paths = stone(["0,1", "1,1"]);
+  const thing = (build: string, x: number, y: number) => ({ build, cells: [{ x, y }] });
+  const placed = [thing("cafetables", 0, 0), thing("cafetables", 1, 0), thing("carriage", 0, 2), thing("carriage", 1, 2)] as unknown as GameState["placed"];
+  assertEquals([...streetTiles({ paths, age: 6, bridges: {}, placed })].sort(), ["0,0", "0,1", "0,2", "1,0", "1,1", "1,2"]);
 });
 
 Deno.test("streets: a long straight boulevard is found once, a narrow street has none", () => {
