@@ -1,9 +1,12 @@
-import { assert, assertEquals } from "jsr:@std/assert@1";
+import { assert, assertEquals, assertNotEquals } from "jsr:@std/assert@1";
 import { assetImageCells } from "../../sheetConfig.ts";
 import { BEAST_CELL, beastAnims, BEASTS } from "../animals.ts";
 import { NATURE, orePicture, regrowPicture } from "../nature.ts";
+import { cargoPlane, porter } from "../machines.ts";
+import { beltCell, railCell, roadCell } from "../track.ts";
+import { arm } from "../works.ts";
 import { astronautAnims, PERSON_CELL, tradeAnims, TRADES } from "../people.ts";
-import { type Anim, type Cell, headingOf, lifeGroup, renderCell } from "../sheet.ts";
+import { type Anim, type Cell, headingOf, lifeGroup, onlyNew, renderCell } from "../sheet.ts";
 
 /** Every frame draws something that stays inside its cell. */
 function fits(anims: Anim[], size: Cell, rows: number[]) {
@@ -54,4 +57,27 @@ Deno.test("a cut plant, a mined deposit: each state has a drawing", () => {
   assertEquals(regrowPicture("VoxFlower", "vox_plant_bush", 0.2), "vox_cut");
   for (const label of ["vox_stump", "vox_young_pine", "vox_cut", "vox_young_bush", "vox_field_ripe"]) assert(label in NATURE, label);
   assertEquals([1, 0.4, 0.1].map((s) => orePicture("vox_ore_iron", s)), ["vox_ore_iron", "vox_ore_iron_mid", "vox_ore_iron_low"]);
+});
+
+Deno.test("two pieces of way meet: the same pixels on the sides they share", () => {
+  // the middle of the NE side of a tile, seen from a piece joined NE and from the SW side of the next
+  const lit = (mask: number, x: number, y: number) => roadCell("stone", mask).data[(y * 144 + x) * 4 + 3] > 0;
+  assert(lit(1, 103, 24) && lit(4, 40, 56));
+  assert(!lit(4, 103, 24), "a piece does not reach a side it is not joined by");
+  for (const kind of ["rail", "erail"] as const) assert(railCell(kind, 5).data.some((v) => v > 0));
+});
+
+Deno.test("a belt runs: its four frames differ and come back to the first", () => {
+  const at = (f: number) => beltCell("belt", "left", 1, f).data;
+  assertNotEquals(at(0), at(1));
+  assertEquals(at(0), at(4));
+});
+
+Deno.test("a load keeps only what it changes on its car", () => {
+  const car = renderCell(tradeAnims("none", false)[0].draw(0), 0, PERSON_CELL);
+  assert(onlyNew(car, car).data.every((v) => v === 0));
+});
+
+Deno.test("the arm, the robot and the plane move", () => {
+  for (const draw of [(f: number) => arm(true, f), porter, cargoPlane]) assertNotEquals(draw(0), draw(1));
 });

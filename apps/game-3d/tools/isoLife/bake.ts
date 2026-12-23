@@ -1,26 +1,23 @@
 /**
- * Bakes the iso life sheets (people, animals, vehicles, nature) into
- * img/asset-opti/life/ and their Asset Manager groups.
+ * Bakes the iso sheets of the game (people, animals, vehicles, nature, ground,
+ * ways) into img/asset-opti/life/ and their Asset Manager groups.
  * `deno run -A --no-lock apps/game-3d/tools/isoLife/bake.ts [family...]`
  */
 import { encodePng } from "@iso-engine/raster/png.ts";
-import { lifeGroup, lifeSheet } from "@iso-engine/asset/isoLife/sheet.ts";
-import type { Job } from "./job.ts";
-import { writeNature } from "./natureSheet.ts";
-import { writeGround } from "./groundSheet.ts";
-import { vehicleJobs } from "./vehicles.ts";
 import { BEAST_CELL, beastAnims, BEASTS } from "@iso-engine/asset/isoLife/animals.ts";
+import { GROUND_CELL, GROUND_GROUP, groundImages } from "@iso-engine/asset/isoLife/ground.ts";
+import { NATURE, NATURE_GROUP } from "@iso-engine/asset/isoLife/nature.ts";
 import { ASTRONAUT, astronautAnims, PERSON_CELL, tradeAnims, TRADES } from "@iso-engine/asset/isoLife/people.ts";
+import { type Cell, lifeGroup, lifeSheet, renderCell } from "@iso-engine/asset/isoLife/sheet.ts";
+import { beltImages, pathImages, railImages } from "@iso-engine/asset/isoLife/track.ts";
+import { ARM_CELL, armAnims, WORKS } from "@iso-engine/asset/isoLife/works.ts";
+import type { Job } from "./job.ts";
+import { type Row, writeRows } from "./rows.ts";
+import { vehicleJobs } from "./vehicles.ts";
+import { loadJobs } from "./loads.ts";
 
 const root = new URL("../../../../", import.meta.url);
 const PNG_DIR = new URL("img/asset-opti/life/", root), CONF_DIR = new URL("iso-config/asset-manager/", root);
-
-export const FAMILIES: Record<string, () => Job[]> = {
-  player: () => [{ group: `life_man_${ASTRONAUT.hat === "helmetSpace" ? "astronaut" : "player"}`, cell: PERSON_CELL, anims: astronautAnims }],
-  people: () => TRADES.flatMap((t) => [true, false].map((f) => ({ group: `life_man_${t}_${f ? "f" : "m"}`, cell: PERSON_CELL, anims: () => tradeAnims(t, f) }))),
-  animals: () => BEASTS.map((b) => ({ group: `life_beast_${b}`, cell: BEAST_CELL, anims: () => beastAnims(b) })),
-  vehicles: vehicleJobs,
-};
 
 export async function write(job: Job): Promise<number> {
   const anims = job.anims(), png = await encodePng(lifeSheet(anims, job.cell, job.turn));
@@ -29,13 +26,34 @@ export async function write(job: Job): Promise<number> {
   return png.length;
 }
 
+const jobs = (list: () => Job[]) => async (): Promise<number> => {
+  let bytes = 0;
+  for (const job of list()) bytes += await write(job);
+  return bytes;
+};
+
+const rows = (group: string, size: Cell, list: () => Row[]) => () => writeRows(group, list(), size, PNG_DIR, CONF_DIR);
+
+/** The standing things of one tile, in the game's cell, seen NE NW SW SE. */
+const STILL: Cell = { w: 192, h: 224 };
+const stills = (all: typeof NATURE): Row[] => Object.entries(all).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(draw(), h, STILL)) }));
+
+export const FAMILIES: Record<string, () => Promise<number>> = {
+  player: jobs(() => [{ group: `life_man_${ASTRONAUT.hat === "helmetSpace" ? "astronaut" : "player"}`, cell: PERSON_CELL, anims: astronautAnims }]),
+  people: jobs(() => TRADES.flatMap((t) => [true, false].map((f) => ({ group: `life_man_${t}_${f ? "f" : "m"}`, cell: PERSON_CELL, anims: () => tradeAnims(t, f) })))),
+  animals: jobs(() => BEASTS.map((b) => ({ group: `life_beast_${b}`, cell: BEAST_CELL, anims: () => beastAnims(b) }))),
+  vehicles: jobs(vehicleJobs),
+  loads: jobs(loadJobs),
+  nature: rows(NATURE_GROUP, STILL, () => stills(NATURE)),
+  ground: rows(GROUND_GROUP, GROUND_CELL, groundImages),
+  paths: rows("life_paths", GROUND_CELL, pathImages),
+  rails: rows("life_rails", GROUND_CELL, railImages),
+  belts: rows("life_belts", GROUND_CELL, beltImages),
+  works: rows("life_works", STILL, () => stills(WORKS)),
+  arms: jobs(() => [{ group: "life_arm", cell: ARM_CELL, anims: armAnims }]),
+};
+
 if (import.meta.main) {
   await Deno.mkdir(PNG_DIR, { recursive: true });
-  for (const family of Deno.args.length ? Deno.args : [...Object.keys(FAMILIES), "nature", "ground"]) {
-    let bytes = 0;
-    if (family === "nature") bytes = await writeNature(PNG_DIR, CONF_DIR);
-    else if (family === "ground") bytes = await writeGround(PNG_DIR, CONF_DIR);
-    else for (const job of FAMILIES[family]()) bytes += await write(job);
-    console.log(family, (bytes / 1e6).toFixed(2), "MB");
-  }
+  for (const family of Deno.args.length ? Deno.args : Object.keys(FAMILIES)) console.log(family, ((await FAMILIES[family]()) / 1e6).toFixed(2), "MB");
 }

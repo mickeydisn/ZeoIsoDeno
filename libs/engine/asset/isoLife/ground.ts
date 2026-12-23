@@ -17,8 +17,8 @@ export const LANDS = ["stone", "dirt", "sand", "grass", "snow"] as const;
 export type Land = typeof LANDS[number];
 export const GROUND_DIRS = ["NE", "NW", "SW", "SE", "N", "W", "S", "E"] as const;
 
-type Rgb = [number, number, number];
-const rgb = (c: number): Rgb => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+export type Rgb = [number, number, number];
+export const rgb = (c: number): Rgb => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
 
 /** Base, shade and light of each land. */
 const TONES: Record<Land | "water", [Rgb, Rgb, Rgb]> = {
@@ -32,13 +32,13 @@ const TONES: Record<Land | "water", [Rgb, Rgb, Rgb]> = {
 const FOAM = rgb(0xeefaff);
 
 /** Where a pixel of the cell is on the tile: u towards NE, v towards NW, 0 to 1 inside. */
-function tileAt(x: number, y: number): [number, number] {
+export function tileAt(x: number, y: number): [number, number] {
   const a = (x - 72) / 64, b = (72 - y) / 32;
   return [(a + b) / 2, (b - a) / 2];
 }
 
 /** A cell filled by `paint` (screen point, tile point -> colour, or nothing), cut to the diamond with hard edges. */
-function cell(paint: (x: number, y: number, u: number, v: number) => Rgb | undefined): Raster {
+export function cell(paint: (x: number, y: number, u: number, v: number) => Rgb | undefined): Raster {
   const out = new Raster(GROUND_CELL.w, GROUND_CELL.h), E = 0.009;
   for (let y = 0; y < out.height; y++) {
     for (let x = 0; x < out.width; x++) {
