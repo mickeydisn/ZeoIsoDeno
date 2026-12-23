@@ -16,7 +16,7 @@ import { strollerMeshes } from "./strollers.ts";
 
 const STREET_AGE = 6;
 /** The builds set down on a pavement. */
-const ON_PAVEMENT = new Set(["kiosk", "postercolumn", "carriage", "cafetables"]);
+export const ON_PAVEMENT = new Set(["kiosk", "postercolumn", "carriage", "cafetables"]);
 /** Squares per tile side of the surface. */
 const FINE = 8;
 
