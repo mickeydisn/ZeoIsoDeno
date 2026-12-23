@@ -1,0 +1,71 @@
+/** The values of the effects by hour, sky and strength, and the land sent to the card (render/scene/effects/). */
+import { assert, assertEquals } from "@std/assert";
+import type { SceneMood } from "@iso-game/protocol/scene.ts";
+import { DEEP, LandTexture, packSquare } from "../render/scene/effects/landTexture.ts";
+import { type Look, lookAt, toneAt } from "../render/scene/effects/look.ts";
+import { LAND_SIDE, type LandSquare, type SceneLand } from "../render/scene/land.ts";
+import { WATER } from "../render/scene/landKinds.ts";
+import { SceneScreen } from "../render/scene/screen.ts";
+
+const at = (hour: number, more: Partial<SceneMood> = {}) => lookAt({ kind: "mood", lights: [], hour, night: hour < 5 || hour >= 21 ? 1 : 0, ...more }, "normal");
+const flat = (l: Look): number[] => Object.values(l).flat() as number[];
+
+Deno.test("gold in the morning and the evening, plain at noon, blue at night", () => {
+  const [morning, noon, evening, night] = [7, 13, 19, 0].map((h) => at(h));
+  for (const l of [morning, evening]) assert(l.light[0] > l.light[2] + 0.1 && l.rays > 0);
+  assert(Math.abs(noon.light[0] - noon.light[2]) < 0.06 && noon.rays === 0 && noon.clouds > 0);
+  assert(night.dark[2] > night.dark[0] && night.glow > 0 && night.clouds === 0 && night.rays === 0 && noon.glow === 0);
+});
+
+Deno.test("no jump from one moment to the next, midnight included", () => {
+  for (let h = 0; h < 24; h += 0.05) {
+    const a = toneAt(h), b = toneAt(h + 0.05);
+    for (const k of ["dark", "light", "sky"] as const) for (let i = 0; i < 3; i++) assert(Math.abs(a[k][i] - b[k][i]) < 0.05, `${k} at ${h}`);
+    assert(Math.abs(a.gold - b.gold) < 0.06);
+  }
+});
+
+Deno.test("the picture stays readable: every value is a number, small, at every strength", () => {
+  for (const s of ["light", "normal", "strong"] as const) {
+    for (let hour = 0; hour < 24; hour++) {
+      const l = lookAt({ kind: "mood", lights: [], hour, night: hour < 6 || hour > 20 ? 1 : 0, rain: hour % 2, snow: hour % 3 ? 0 : 1 }, s);
+      assert(flat(l).every((n) => Number.isFinite(n) && n >= 0));
+      assert([...l.dark, ...l.light].every((n) => n > 0.7 && n < 1.3) && l.vignette < 0.3 && l.contrast < 0.4);
+    }
+  }
+  assert(lookAt({ kind: "mood", lights: [], night: 0 }, "strong").relief > lookAt({ kind: "mood", lights: [], night: 0 }, "light").relief);
+});
+
+Deno.test("under the rain the sun does nothing", () => {
+  const wet = at(19, { rain: 1 }), dry = at(19);
+  assertEquals([wet.rays, wet.clouds], [0, 0]);
+  assert(wet.light[0] < dry.light[0]);
+});
+
+function square(cx: number, cy: number, level: number, kind = 3): LandSquare {
+  const n = LAND_SIDE * LAND_SIDE;
+  return { cx, cy, levels: new Float32Array(n).fill(level), colors: new Uint32Array(n), kinds: new Uint8Array(n).fill(kind), things: [], low: level, high: level };
+}
+
+Deno.test("a tile goes to its own place in the texture: x across, y down", () => {
+  const s = square(0, 0, 2);
+  s.levels[3 * LAND_SIDE + 5] = -4, s.kinds[3 * LAND_SIDE + 5] = WATER;
+  const bytes = packSquare(s), at = (5 * LAND_SIDE + 3) * 4;
+  assertEquals([...bytes.slice(at, at + 4)], [DEEP - 4, 255, WATER, 255]);
+  assertEquals([...bytes.slice(0, 4)], [DEEP + 2, 0, 3, 255]);
+});
+
+Deno.test("a square is sent once, then again only when it changed", () => {
+  const made = new Map<string, LandSquare>(), sent: string[] = [];
+  const land = { square: (x: number, y: number) => made.get(`${x},${y}`) ?? made.set(`${x},${y}`, square(x, y, x === 0 ? 3 : 1)).get(`${x},${y}`)! } as unknown as SceneLand;
+  const texture = new LandTexture(land, (x, y) => sent.push(`${x},${y}`)), screen = new SceneScreen({ x: 0, y: 0, z: 0, zoom: 1 }, 800, 600, 1);
+  texture.update(screen);
+  const first = sent.length;
+  assert(first >= 4 && sent.includes("496,496"), "the squares before zero are at the other end");
+  assertEquals([texture.low, texture.high], [1, 3]);
+  texture.update(screen);
+  assertEquals(sent.length, first);
+  made.set("0,0", square(0, 0, 5));
+  texture.update(screen);
+  assertEquals([sent.length, sent.at(-1), texture.high], [first + 1, "0,0", 5]);
+});

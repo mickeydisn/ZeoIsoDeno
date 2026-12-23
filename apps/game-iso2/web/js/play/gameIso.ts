@@ -20,6 +20,7 @@ import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.t
 import { IsoHud } from "../ui/isoHud.ts";
 import type { HandButton, ShellHost } from "../ui/types.ts";
 import { IsoWindows } from "../ui/windows/isoWindows.ts";
+import { EFFECTS_LABEL, type NiceEffects, SWITCH_NAME } from "./niceEffects.ts";
 import type { SceneIso } from "./sceneIso.ts";
 
 export interface GameIsoParts {
@@ -29,6 +30,7 @@ export interface GameIsoParts {
   canvas: HTMLElement;
   store: KeyedStore;
   worldId: () => string;
+  effects: NiceEffects;
 }
 
 /** Why no high bridge can be made yet, or nothing. */
@@ -45,7 +47,7 @@ export class GameIso extends PlayController {
   private trail: WaysTool;
   isoHud: IsoHud | null = null;
 
-  constructor({ scene, client, host, canvas, store, worldId }: GameIsoParts) {
+  constructor({ scene, client, host, canvas, store, worldId, effects }: GameIsoParts) {
     let hud: IsoHud | null = null;
     const screen = new PageScreen(host, store, (host, rules, words, on, defs) => {
       hud = new IsoHud(host, rules, words, on);
@@ -90,12 +92,12 @@ export class GameIso extends PlayController {
     });
     this.ready.then(() => {
       this.isoHud = hud;
-      if (hud) hud.shell = this.shell();
+      if (hud) hud.shell = this.shell(effects);
     });
   }
 
   /** What the interface can ask besides the handlers of the hud. */
-  private shell(): ShellHost {
+  private shell(effects: NiceEffects): ShellHost {
     const { camera } = this.client;
     return {
       hand: () => this.handButtons(),
@@ -106,6 +108,8 @@ export class GameIso extends PlayController {
       look: (x, y) => this.scene.camera.lookAt({ x: x + 0.5, y: y + 0.5 }, 600),
       zoom: (step) => camera.zoomBy(step > 0 ? 1.25 : 0.8),
       menu: () => globalThis.dispatchEvent(new Event("zeoiso-pause")),
+      effects: { on: () => effects.on, toggle: () => effects.toggle() },
+      keys: [[SWITCH_NAME, EFFECTS_LABEL]],
       // the creative tools paint a world of their own, not the land of the rules: they stay in their page
       create: () => {
         this.session?.save();

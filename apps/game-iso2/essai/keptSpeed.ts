@@ -3,6 +3,7 @@
  * and near, walking, sliding and zooming. Pictures a second, and the longest wait between two of them (ms).
  *   deno run -A --no-lock --no-check keptSpeed.ts <port> <shots folder> <kept game .json.gz>...
  * (server of serveur.ts; the files are only read). WORKER=<file.js>: another build of the drawing worker, to compare.
+ * EFFECTS=off|light|normal|strong: the beautiful effects (their cost, ms a picture, in brackets at the end).
  */
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { phaseOf } from "../../../libs/engine/game/clock.ts";
@@ -21,6 +22,7 @@ if (other) {
     return new Response(script, { headers: got.headers });
   });
 }
+const EFFECTS = Deno.env.get("EFFECTS");
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const p = await openGame(other ? mine : port, shots);
 // the figures are said by the drawing worker: listen to every worker of the page
@@ -50,7 +52,7 @@ async function during(name: string, act: () => Promise<unknown> = () => wait(420
   await act();
   await wait(300);
   const s: Record<string, number>[] = await p.ask("__stats"), fps = s.map((x) => x.fps);
-  return `${name} ${Math.round(fps.reduce((a, b) => a + b, 0) / (s.length || 1))} (${Math.round(Math.min(...fps))}, ${Math.round(Math.max(...s.map((x) => x.worst)))} ms)`;
+  return `${name} ${Math.round(fps.reduce((a, b) => a + b, 0) / (s.length || 1))} (${Math.round(Math.min(...fps))}, ${Math.round(Math.max(...s.map((x) => x.worst)))} ms)${EFFECTS ? ` [${(s.reduce((a, x) => a + (x.effects ?? 0), 0) / (s.length || 1)).toFixed(1)}]` : ""}`;
 }
 
 try {
@@ -68,6 +70,7 @@ try {
     await wait(600);
     await p.click("Oui, charger");
     await p.playing();
+    if (EFFECTS) await p.ask(`__iso.effects.set(${JSON.stringify(EFFECTS === "off" ? { on: false } : { on: true, strength: EFFECTS })})`);
     await wait(4000);
     /** The next hour like this. */
     const go = async (phase: string, skies: string[]) => {
@@ -93,7 +96,7 @@ try {
     out.push(await during("slide", slide));
     out.push(await during("zoom", () => wheel(6).then(() => wheel(-9)).then(() => wheel(9)).then(() => wheel(-6))));
     const last = (await p.ask("__stats")).at(-1);
-    console.log(age.padEnd(6), out.join(" | "), "| sheets", last?.sheetMB, "MB, ground", last?.groundMB, "MB");
+    console.log(age.padEnd(6), out.join(" | "), "| sheets", last?.sheetMB, "MB, ground", last?.groundMB, "MB", EFFECTS ? await p.ask("JSON.stringify(__iso.effects.state)") : "");
     await Deno.remove(file);
   }
 } catch (e) {

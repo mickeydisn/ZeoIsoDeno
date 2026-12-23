@@ -49,6 +49,7 @@ export class SceneClient {
       failed: (m) => (reject(new Error(m.message)), o.on?.failed?.(m)),
       outline: (m) => (this.outlines.set(`${m.label} ${m.dir}`, m.outline), o.on?.outline?.(m)),
       stats: (m) => o.on?.stats?.(m),
+      effects: (m) => o.on?.effects?.(m),
       missing: (m) => o.on?.missing?.(m),
     });
     const canvas = o.canvas.transferControlToOffscreen();

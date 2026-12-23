@@ -18,6 +18,8 @@ export interface GameStage {
   readonly mode: StageMode;
   /** The world is drawn in 2D: the options that only change the 3D drawing are not shown. */
   readonly flat?: boolean;
+  /** Settings of this drawing alone, that it keeps itself: rows of "Image", and its own keys ([key, what it does]). */
+  readonly own?: { rows(): HTMLElement[]; reset(): void; keys: [string, string][] };
   /** A change of view is going on. */
   readonly busy: boolean;
   /** The view turns slowly (title screen). */

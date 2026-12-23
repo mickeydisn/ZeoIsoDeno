@@ -184,12 +184,13 @@ export const mapStrip = (open: Openers): StripDef => ({
 
 export const viewStrip = (open: Openers): StripDef => ({
   id: "view",
-  stamp: () => 0,
+  stamp: ({ shell }) => shell.effects?.on(),
   body: ({ shell }) => {
     const one = (id: string, name: IconName, label: string, press?: () => void) => press ? card({ id, name: label, picture: icon(name), press }) : null;
     return [
       one("near", "plus", "Plus près", shell.zoom && (() => shell.zoom!(1))),
       one("far", "minus", "Plus loin", shell.zoom && (() => shell.zoom!(-1))),
+      shell.effects ? card({ id: "effects", name: "Beaux effets", picture: icon("effects"), on: shell.effects.on(), under: shell.effects.on() ? "Allumés" : "Éteints", press: shell.effects.toggle }) : null,
       one("menu", "pause", "Pause", shell.menu),
       one("options", "gear", "Options", shell.options),
       one("help", "help", "Touches", open.help),

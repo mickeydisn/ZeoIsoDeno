@@ -29,7 +29,7 @@ export class StageIso implements GameStage {
   private zoomed = START_ZOOM;
 
   /** `mode`: told of each change. */
-  constructor(private scene: SceneIso, private client: SceneClient, private land: () => LandIso, private changed: (mode: StageMode) => void) {
+  constructor(private scene: SceneIso, private client: SceneClient, private land: () => LandIso, private changed: (mode: StageMode) => void, readonly own?: GameStage["own"]) {
     client.camera.zoomTo(START_ZOOM);
   }
 
