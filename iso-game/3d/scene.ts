@@ -31,6 +31,7 @@ import { daylight } from "../../libs/3d/look/daylight.ts";
 import { seasonLook } from "../../libs/3d/look/season.ts";
 import { Fall } from "./fall.ts";
 import { addWallTexture } from "./wallFx.ts";
+import { paintWhenReady } from "./shaderWarm.ts";
 import { loadTexturePack } from "./texturePack.ts";
 
 /** Wall colours of the buildings, picked by building number. */
@@ -107,7 +108,9 @@ export class Scene3D {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     // asking a shader for its errors waits for the graphics card: seconds of freeze when a town appears
     this.renderer.debug.checkShaderErrors = false;
-    addWallTexture(this.realMaterial);
+    // the two slow shaders: plain at first, painted when their programs are linked (no freeze)
+    paintWhenReady(this.renderer, this.scene, this.camera, this.realMaterial, addWallTexture);
+    paintWhenReady(this.renderer, this.scene, this.camera, this.world.smoothGround, (m) => this.world.paintGround(m));
     // the pictures of the buildings come in behind the title (the drawn patterns stay until then)
     loadTexturePack(this.renderer, "textures"); // beside the page, on the site as in the player build
     host.appendChild(this.renderer.domElement);

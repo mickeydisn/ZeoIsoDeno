@@ -1,15 +1,19 @@
-// Times of a new game: click on "Nouvelle partie" -> first move. Prints steps, freezes and each shader compiled.
+// Times of a new game: click on "Nouvelle partie" -> first move, on a first visit and on the next one. Prints steps, freezes and each shader compiled.
 // deno run -A chargement.ts <port> <shots folder> [prof]
 const { launch, wait } = await import("./lib.ts");
 const port = Deno.args[0], out = Deno.args[1], profile = Deno.args[2] === "prof";
 const b = await launch();
 try {
+  // the same browser twice: the second time the graphics driver already has the programs
+  for (const visit of ["first", "next"]) {
+  console.log(`-- ${visit} visit`);
   const p = await b.newPage();
   p.on("pageerror", (e: any) => console.log("PAGE ERROR", e.message));
   await p.setViewport({ width: 1280, height: 720 });
   await p.evaluateOnNewDocument(() => {
     const g = globalThis as any;
-    g.__long = []; g.__prog = [];
+    localStorage.clear();
+    g.__long = []; g.__prog = []; g.__src = [];
     const G = WebGL2RenderingContext.prototype as any, ask = G.getProgramParameter, seen = new WeakSet();
     G.getProgramParameter = function (pr: any, what: number) {
       if (seen.has(pr)) return ask.call(this, pr, what);
@@ -17,6 +21,7 @@ try {
       const t = performance.now(), r = ask.call(this, pr, what), ms = performance.now() - t;
       const [v, f] = this.getAttachedShaders(pr).map((x: any) => this.getShaderSource(x) as string);
       const n = (k: string) => (f.match(new RegExp("#define " + k + " ?(\\S*)")) ?? [])[1];
+      if (ms > 1000) g.__src.push([v, f]);
       g.__prog.push([Math.round(t), Math.round(ms), n("SHADER_NAME"), ["USE_MAP", "USE_SHADOWMAP", "USE_FOG", "USE_INSTANCING", "USE_COLOR", "USE_INSTANCING_COLOR", "FLAT_SHADED", "DOUBLE_SIDED"].filter((k) => f.includes("#define " + k + "\n") || v.includes("#define " + k + "\n")).join("+"), (f.match(/pointLights\[ (\d+) \]/) ?? [])[1] ?? "", f.length + v.length, this.canvas.width, f.length % 997 + ":" + v.length % 997]);
       return r;
     };
@@ -57,6 +62,9 @@ try {
   await p.keyboard.up("ArrowUp"); await p.keyboard.up("ArrowRight");
   await mark("first move");
   await wait(6000);
+  // the painted ground and walls come later: wait for the two big programs to be in use (two links of each)
+  await p.waitForFunction("globalThis.__prog.filter((x) => x[5] > 80000).length >= 4", { timeout: 30000, polling: 500 }).catch(() => console.log("paint not seen"));
+  await wait(2000);
   clearInterval(watch);
   if (profile) {
     const { profile: prof } = await cdp.send("Profiler.stop");
@@ -69,8 +77,13 @@ try {
   console.log(bar.filter((_, i) => i % 3 === 0).map((s) => { const [t, ...r] = s.split(" "); return `${Math.round(Number(t) - t0)} ${r.join(" ")}`; }).join(" | "));
   const prog: any[] = await p.evaluate("globalThis.__prog");
   console.log("programs", prog.length, "total wait", prog.reduce((a, x) => a + x[1], 0), "ms");
-  for (const x of prog) console.log(Math.round(x[0] - t0), x.slice(1).join(" "));
-  await p.screenshot({ path: out + "/start.png" });
+  for (const x of prog) if (x[1] > 300 || x[5] > 80000) console.log(Math.round(x[0] - t0), x.slice(1).join(" "));
+  // the sources of the slow programs, for `shader.ts`
+  const src: [string, string][] = await p.evaluate("globalThis.__src");
+  if (visit === "first") src.forEach(([v, f], i) => { Deno.writeTextFileSync(`${out}/prog${i}.vert`, v); Deno.writeTextFileSync(`${out}/prog${i}.frag`, f); });
+  await p.screenshot({ path: `${out}/start-${visit}.png` });
+  await p.close();
+  }
 } finally {
   await b.close();
 }

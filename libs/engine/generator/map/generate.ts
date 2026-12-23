@@ -28,6 +28,7 @@ import {
 } from "./types.ts";
 
 import { shaper } from "./shape.ts";
+import { aside } from "./nature.ts";
 import { type CompiledDeposits, compileDeposits, depositAmount, depositAt } from "./deposits.ts";
 
 type ColorFn = (lvl: number, flore: number) => [number, number, number];
@@ -277,6 +278,9 @@ function riverScale(cm: CompiledMap, x: number, y: number): number {
   return Math.max(0.25, w * b);
 }
 
+/** A number from a seed, never 0. */
+const seedNumber = (seed: string): number => [...seed].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) | 0, 17) || 1;
+
 export function noiseGrid(cm: CompiledMap, g: Grid): NoiseGrid {
   const n = g.w * g.h;
   const raw = Object.fromEntries(
@@ -288,19 +292,22 @@ export function noiseGrid(cm: CompiledMap, g: Grid): NoiseGrid {
     fDensity = new Float64Array(n);
   const layers = cm.conf.noise.layers;
   const shape = cm.conf.world.shape && shaper(cm.conf.world.shape, cm.conf.world.seed);
+  const bends = cm.conf.world.shape?.natural ? seedNumber(cm.conf.world.seed) : 0;
   for (let j = 0; j < g.h; j++) {
     const y = g.y0 + j * g.step;
     for (let i = 0; i < g.w; i++) {
       const x = g.x0 + i * g.step;
       const k = j * g.w + i;
+      // a natural land reads every place a little aside
+      const [ax, ay] = bends ? aside(x, y, bends) : [x, y];
       for (const [field, key] of RAW_OF) {
         // only the river's noises are moved by the meander
         if (field === "rPeak" || field === "rErosion") {
-          const [wx, wy] = warped(cm, x, y);
+          const [wx, wy] = warped(cm, ax, ay);
           raw[field][k] = noiseAt(cm, layers[key], wx, wy);
-        } else raw[field][k] = noiseAt(cm, layers[key], x, y);
+        } else raw[field][k] = noiseAt(cm, layers[key], ax, ay);
       }
-      if (shape) [raw.rLvl[k], raw.rPeak[k]] = shape(x, y, raw.rLvl[k], raw.rPeak[k]);
+      if (shape) [raw.rLvl[k], raw.rPeak[k]] = shape(ax, ay, raw.rLvl[k], raw.rPeak[k]);
       // getFunc*: byte of the raw value (the game computes the raw value again: same number).
       fHydro[k] = raw.rHydro[k] * 256 & 0xFF;
       fTemp[k] = raw.rTemp[k] * 256 & 0xFF;
@@ -377,7 +384,8 @@ export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
     const wx = ng.x0 + (k % ng.w) * ng.step, wy = ng.y0 + Math.floor(k / ng.w) * ng.step;
     const riverPeak = pk.riverPeak * riverScale(cm, wx, wy);
     // a ford: a stretch of the river that is shallow gravel instead of water
-    const ford = pk.riverFord > 0 && slow(cm, wx, wy, 60, FORD_SALT) > 1 - 4.5 * pk.riverFord;
+    // a natural land has no ford at the level of the sea: it would be a dam of sand across the estuary
+    const ford = pk.riverFord > 0 && !(cm.conf.world.shape?.natural && fLvl < waterLvl + 6) && slow(cm, wx, wy, 60, FORD_SALT) > 1 - 4.5 * pk.riverFord;
     let sand = false;
     if (peakLocal < riverPeak && eroLvl > pk.riverErosion) {
       const factor = 1 - peakLocal * (1 / riverPeak);

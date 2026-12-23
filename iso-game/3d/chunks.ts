@@ -34,7 +34,7 @@ export type { CityStats, GroundMode, PlantInstance, PlantRef } from "./chunkType
 export class ChunkWorld extends ChunkQueries {
   constructor(camera: THREE.PerspectiveCamera) {
     super(camera);
-    for (const mat of [this.groundMat, this.flatMat, this.smoothMat]) addGrain(mat, this.groundFx);
+    for (const mat of [this.groundMat, this.flatMat]) this.paintGround(mat);
     const n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
     for (let i = 0; i < n; i++) {
       const slot: Slot = { worker: new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }), job: null };
@@ -45,6 +45,16 @@ export class ChunkWorld extends ChunkQueries {
       };
       this.slots.push(slot);
     }
+  }
+
+  /** Puts the painted ground (groundFx.ts) on a ground material. */
+  paintGround(mat: THREE.Material): void {
+    addGrain(mat, this.groundFx);
+  }
+
+  /** The smooth land, the one a game shows: the page paints it itself, its program being slow to link. */
+  get smoothGround(): THREE.MeshPhongMaterial {
+    return this.smoothMat;
   }
 
   /** True once the heights are known (the overview came). */
