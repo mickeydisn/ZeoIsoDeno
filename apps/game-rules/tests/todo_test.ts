@@ -105,3 +105,12 @@ Deno.test("to do: at every age, no step of the quests sends the player to what a
     }
   }
 });
+
+Deno.test("to do: roots are told where a player finds them, not only at a rare mushroom", () => {
+  const only = { ...rules!, objectives: [{ id: "q", line: "minute" as const, text: "", when: { type: "produced" as const, item: "root", n: 4 } }] };
+  const s = newGame(only, { seed: 3, start: { x: 0, y: 0 }, arrival: { x: -20, y: 0 }, wreck: false });
+  s.age = 2;
+  const t = todoOf(s, only, tell);
+  assertEquals(t.item, only.harvest.find((h) => h.find?.id === "root")!.gives!.id);
+  assert(t.line.includes("pour trouver"), t.line);
+});

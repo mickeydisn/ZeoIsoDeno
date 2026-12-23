@@ -52,6 +52,9 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
     .sort((a, b) => Number(!!a.workshop && a.workshop.out[0]?.id !== item) - Number(!!b.workshop && b.workshop.out[0]?.id !== item));
   const open = availableBuilds(s, rules);
   const maker = makers.find((b) => s.placed.some((p) => p.build === b.id && p.built)) ?? makers.find((b) => open.includes(b));
+  // picked here and there while cutting or cueing something common: better told than one rare plant far away (roots)
+  const common = rules.harvest.find((h) => h.find?.id === item)?.gives?.id;
+  if (common && (!maker || n - have <= BY_HAND)) return { ...count, line: `Ramasse : ${nameOf(rules, common)}, pour trouver : ${name}`, item: common, key: "click" };
   if (byHand && (!maker || n - have <= BY_HAND)) return { ...count, line: `Ramasse : ${name} (suis la flèche)`, item, key: "click" };
   const recipe = rules.recipes.find((r) => r.out.id === item && !r.optional && (!r.needs || s.unlocks.includes(r.needs)));
   if (recipe && depth < MAX_DEPTH) {
