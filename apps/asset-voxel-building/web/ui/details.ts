@@ -2,6 +2,7 @@
 /** The building shown: what it is, its recipe's source file and the rules that use it. */
 import { appHref, askServer } from "../../../../libs/web/appNav.ts";
 import { h } from "../../../../libs/web/dom.ts";
+import { renderEditor } from "./editor.ts";
 import type { VoxelBuildingApp } from "../app.ts";
 
 function ruleLink(file: string, id: string, text: string): HTMLAnchorElement {
@@ -21,6 +22,7 @@ export function renderDetails(root: HTMLElement, app: VoxelBuildingApp): void {
       h("p", null, "Recipe (code, not edited here):"),
       h("code", null, source),
     ),
+    renderEditor(app),
     h("div", { class: "vb-sec", id: "rules" },
       h("h2", null, "Game rules"),
       ...b.rules.length
