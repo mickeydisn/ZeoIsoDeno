@@ -66,7 +66,7 @@ export function limeKiln(rng: Rng, fill: number): Primitive[] {
   const out: Primitive[] = [...foot(1.9, 1.9, 95, 0.07), ...stain("wStoneHi", 0.4, 0.3, 0.4, 0.09, 4)];
   const [, dy, dz] = DRUM, r = 0.3;
   // the drum and its bands, rivets and toothed ring: they turn
-  const drum: Primitive[] = [rod([-0.55, dy, dz], [0.5, dy, dz], r, r, "wPlateB", 12)];
+  const drum: Primitive[] = [rod([-0.55, dy, dz], [0.5, dy, dz], r, r, "wPlate", 12)];
   for (const x of [-0.38, 0.02, 0.34]) drum.push(rod([x - 0.04, dy, dz], [x + 0.04, dy, dz], r * 1.1, r * 1.1, x === 0.02 ? "wOchre" : "wIron", 12));
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);

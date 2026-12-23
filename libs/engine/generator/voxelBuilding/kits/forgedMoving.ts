@@ -13,6 +13,7 @@ export const FLY: Vec3 = [0.66, 0.86, 0.86], CROSS: Vec3 = [-0.22, 1.08, 0.52], 
 
 export const HEADGEAR: Vec3 = [0, 0.3, 1.45], PIT_WHEEL: Vec3 = [0.42, -0.3, 1.95], TREAD: Vec3 = [0.5, 0.1, 0.58], KILN_BELLOWS: Vec3 = [0.28, -0.3, 0.4];
 export const DRUM: Vec3 = [-0.02, -0.2, 0.68];
+export const BEAM: Vec3 = [-0.1, 0.14, 1.45], CRANK: Vec3 = [-0.95, 0.32, 0.62], PUMP: Vec3 = [0.55, 0.45, 0.52];
 
 const glow: Mover = { part: GLOW, pivot: [0, 0, 0], axis: [0, 0, 1], speed: 0, lamp: true };
 
@@ -31,4 +32,9 @@ export const FORGED_HAND_MOVING: Record<string, Moving> = {
 export const FORGED_MACHINE_MOVING: Record<string, Moving> = {
   machine_vapeur: { parts: [{ part: TURN, pivot: FLY, axis: [0, 1, 0], speed: 2 }, { part: ROCK, pivot: CROSS, axis: [0, 1, 0], speed: 2, swing: 0.11 }, glow] },
   centrale: { parts: [{ part: TURN, pivot: TURBINE, axis: [0, 1, 0], speed: 3 }, glow] },
+  // the pump nods: its beam swings to and fro, the crank goes round
+  puits_petrole: { parts: [{ part: ROCK, pivot: BEAM, axis: [0, 1, 0], speed: 1.6, swing: 0.16 }, { part: TURN, pivot: CRANK, axis: [0, 1, 0], speed: 1.6 }, glow] },
+  raffinerie: { parts: [{ part: TURN, pivot: PUMP, axis: [0, 1, 0], speed: 2.4 }, glow] },
+  // the drum turns about its own length
+  four_chaux: { parts: [{ part: TURN, pivot: DRUM, axis: [1, 0, 0], speed: 1.2 }, glow] },
 };
