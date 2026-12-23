@@ -153,6 +153,18 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
   }
 }
 
+/**
+ * Whether a quest asks for what a later age gives (the chain of an age goes on into the next one): its building, its
+ * research, or a thing that only a later post brings out. The way to the next age is told instead.
+ */
+export function laterAge(s: GameState, rules: Rules, c: Condition): boolean {
+  const age = c.type === "built" || c.type === "stage" ? buildOf(rules, c.build)?.age
+    : c.type === "unlocked" ? unlockOf(rules, c.unlock)?.age
+    : c.type === "seen" || c.type === "produced" ? Math.min(...rules.builds.filter((b) => b.extractor?.item === c.item || b.workshop?.out.some((o) => o.id === c.item)).map((b) => b.age))
+    : undefined;
+  return age !== undefined && age !== Infinity && age > s.age;
+}
+
 /** The line to show now. `walked` and `tool`: as for the tutorial; `tutorial`: its cards are still on. */
 export function todoOf(s: GameState, rules: Rules, say: (code: string, vars?: Record<string, string | number>) => string, walked = 0, tool: string | null = null, tutorial = false, bridge = false, skipped: readonly string[] = []): Todo & { guide?: Guide } {
   // a later age is past the first steps, even when one of them was never done
@@ -177,7 +189,7 @@ export function todoOf(s: GameState, rules: Rules, say: (code: string, vars?: Re
   // the step-by-step quest, else the next age (the monument, or the launch pad at the end)
   const quest = currentObjective(s, rules, "minute");
   // a quest left behind is passed over: something to go and see that the village has had since
-  const skip = !quest || quest.when.type === "rate" || quest.when.type === "automated" || (quest.when.type === "seen" && (s.stats.produced[quest.when.item] ?? 0) > 0);
+  const skip = !quest || laterAge(s, rules, quest.when) || quest.when.type === "rate" || quest.when.type === "automated" || (quest.when.type === "seen" && (s.stats.produced[quest.when.item] ?? 0) > 0);
   let todo = skip ? null : condition(s, rules, quest!.when);
   if (!todo) {
     const goal = rules.builds.find((b) => b.ageUp === s.age + 1) ?? rules.builds.find((b) => b.role === "launchpad");
