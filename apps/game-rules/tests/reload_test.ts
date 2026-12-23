@@ -67,6 +67,8 @@ Deno.test("reload: in bad weather, with a second town founded", async () => {
   depot.store.push(...level.wants.map((w) => ({ ...w })));
   // the first moment from now when the sky is not clear
   while (weatherAt(s.seed, s.time, rules, s.clockStart).kind === "clear") s.time += 60;
+  // six inhabitants leave to found the town and four stay: the camp of the robot is filled up to ten
+  while (s.citizens.length < 10) s.citizens.push({ ...structuredClone(s.citizens[0]), id: s.nextId++, job: null, phase: "idle", carry: null, route: [], leg: 0 });
   const biome = rules.biomes!.find((b) => !b.home && !b.world)!.id;
   const home = s.home ?? { x: 0, y: 0 };
   const founded = reduce(s, { type: "foundTown", x: home.x + 200, y: home.y, biome, name: "Port-Sel" }, rules, bot.view);

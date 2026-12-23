@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /** What the pointer says of the thing under it: a plant, a building, and on the ground what a building reaches. */
+import { bedsOf } from "@iso-engine/game/walking.ts";
 import { flowsNow } from "../../../libs/web/gameUi/flowsNow.ts";
 import { placesOf, reachOf } from "@iso-engine/game/flows.ts";
 import { centerOf, linked, tileKey } from "@iso-engine/game/graph.ts";
@@ -89,7 +90,7 @@ export class Tips {
     } else if (def.role === "depot") {
       line = say(rules, "ui_store", { n: p.store.reduce((n, x) => n + x.n, 0), need: def.capacity ?? 0 });
       hint = cause || `${say(rules, "ui_open")} · ${hint}`;
-    } else if (def.houses) line = say(rules, "ui_home", { n: s.state.citizens.filter((z) => z.home === p.id).length, need: def.houses });
+    } else if (def.houses) line = say(rules, "ui_home", { n: s.state.citizens.filter((z) => z.home === p.id).length, need: bedsOf(s.state, rules, p) || def.houses });
     const { x, y } = this.aiming.at;
     hud.tip({ name: def.name, gives: line, hint, far: !!cause, item: null, more }, x, y);
   }

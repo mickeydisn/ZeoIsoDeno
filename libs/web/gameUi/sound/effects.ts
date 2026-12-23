@@ -12,7 +12,7 @@ export type SoundName =
   | "workshop" | "forge" | "steam" | "robot" | "bird" | "thunderNear" | "thunderFar" | "countdown" | "whistle" | "rocket" | "orbit"
   | `step${"Grass" | "Earth" | "Wood" | "Stone" | "Water" | "Snow" | "Sand"}`
   | `place${Material}` | `build${Material}`
-  | "rockBreak" | "headFlint" | "headMetal" | "headPower" | "owl" | "crow" | "gull" | "animal";
+  | "rockBreak" | "headFlint" | "headMetal" | "headPower" | "owl" | "crow" | "gull" | "animal" | "bell";
 
 /** One note or one burst of filtered noise. `from`/`to` are in hertz, `dur`/`at` in seconds. */
 export interface Tone {
@@ -89,6 +89,7 @@ export const RECIPES: Record<SoundName, readonly Tone[]> = {
   whistle: [{ wave: "sine", from: 620, to: 600, dur: 0.9, peak: 0.12 }, { wave: "sine", from: 740, to: 715, dur: 0.9, peak: 0.08 }, { wave: "noise", from: 2200, to: 1500, dur: 0.9, peak: 0.05 }],
   rocket: RUMBLE,
   orbit: PING,
+  bell: [{ wave: "sine", from: 880, to: 870, dur: 0.9, peak: 0.2 }, { wave: "sine", from: 880, to: 870, dur: 0.9, peak: 0.2, at: 0.55 }],
   placeWood: KNOCKS.Wood,
   placeStone: KNOCKS.Stone,
   placeMetal: KNOCKS.Metal,
@@ -100,10 +101,10 @@ export const RECIPES: Record<SoundName, readonly Tone[]> = {
 };
 
 /** The sounds of the screen itself: they follow the "interface" volume. */
-export const INTERFACE_SOUNDS: ReadonlySet<SoundName> = new Set<SoundName>(["click", "hover", "confirm", "error", "menu", "notify", "alert", "research"]);
+export const INTERFACE_SOUNDS: ReadonlySet<SoundName> = new Set<SoundName>(["click", "hover", "confirm", "error", "menu", "notify", "alert", "research", "bell"]);
 
 /** Tunes, which keep their pitch every time. */
-export const TUNES: ReadonlySet<SoundName> = new Set<SoundName>(["confirm", "error", "notify", "alert", "research", "countdown", "rocket", "orbit"]);
+export const TUNES: ReadonlySet<SoundName> = new Set<SoundName>(["confirm", "error", "notify", "alert", "research", "countdown", "rocket", "orbit", "bell"]);
 
 /** What the hand is taking: stone is picked, earth is dug, wood is chopped. */
 function gestureSound(item: string): SoundName {

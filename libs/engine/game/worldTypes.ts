@@ -152,6 +152,12 @@ export interface Town {
   grows: Stack[];
   /** Production not yet whole. */
   acc: number;
+  /** Its life (townLife.ts): inhabitants, houses, what is left of the cart, the next newcomer, speciality not yet whole. */
+  people?: number;
+  homes?: number;
+  larder?: Stack[];
+  next?: number;
+  made?: number;
 }
 
 export interface Link {
@@ -227,6 +233,7 @@ export type WorldEvent =
   | { type: "newcomers"; id: string }
   | { type: "townFounded"; id: number }
   | { type: "townGrew"; id: number; level: number }
+  | { type: "townRank"; id: number; rank: number }
   | { type: "linked"; id: number }
   | { type: "linkCut"; id: number }
   | { type: "linkOpen"; id: number }

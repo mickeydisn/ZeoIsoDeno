@@ -81,7 +81,7 @@ Deno.test("power: electric poles, and the sun by day only", () => {
 
 Deno.test("belt: carries from a reserve to a workshop with no citizen, only with power; saved", () => {
   let s = fresh();
-  s.inventory = { ...s.inventory, slots: [{ id: "iron", n: 20 }] };
+  s.inventory = { ...s.inventory, slots: [{ id: "iron_ingot", n: 20 }] };
   const from = put(s, "store", 0, 3, { store: [{ id: "wood", n: 50 }] });
   const to = put(s, "bigstore", 8, 3);
   s.paths = Object.fromEntries(line(1, 7, 3).map((p) => [`${p.x},${p.y}`, "belt"]));

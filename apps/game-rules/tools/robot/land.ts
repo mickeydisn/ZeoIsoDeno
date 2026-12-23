@@ -2,6 +2,8 @@
  * Where the robot builds: lots of 3 x 3 tiles between streets, every 4 tiles, so that every building
  * (with its real footprint) has a path beside it. A big one takes a block of lots.
  */
+import { withFarm } from "../../../../libs/engine/game/nourriture.ts";
+import { harvestRuleFor } from "../../../../libs/engine/game/rules.ts";
 import { footprintOf } from "../../../../libs/engine/game/footprints.ts";
 import { revealed } from "../../../../libs/engine/game/fog.ts";
 import type { BuildDef, Point } from "../../../../libs/engine/game/types.ts";
@@ -55,6 +57,12 @@ export class Land {
   }
 
   /** The nearest free place for `def` around `at`, with the streets it needs. `to`: see `polePlace`. */
+  /** The plants giving `item` around, those the fields have grown included (as the rules count them). */
+  private standing(mid: Point, radius: number, item: string): number {
+    const { p } = this, view = withFarm(p.world.view, p.s)!;
+    return view.near!(mid.x, mid.y, radius).filter((q) => harvestRuleFor(p.rules, q.sheet, q.label)?.gives?.id === item && p.s.harvested[key(q.x, q.y)] !== null).length;
+  }
+
   spot(def: BuildDef, at: Point, outpost = false, to?: Point): Spot | null {
     const { p } = this, { w, h } = this.size(def), taken = new Set<string>();
     for (const q of p.s.placed) for (const c of q.cells) taken.add(key(c.x, c.y));
@@ -81,7 +89,7 @@ export class Land {
           let value = -d;
           if (ex) {
             if (same.some((q) => dist(q, mid) < Math.min(7, ex.radius * 1.4))) continue;
-            const n = ex.item === "meat" || ex.item === "hide" ? 6 : p.world.around(mid.x, mid.y, ex.radius).filter((q) => q.item === ex.item && p.s.harvested[key(q.x, q.y)] !== null).length;
+            const n = ex.item === "meat" || ex.item === "hide" ? 6 : this.standing(mid, ex.radius, ex.item);
             if (n < ex.need) continue;
             value = Math.min(n, 24) * 1.5 - d;
           }

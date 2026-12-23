@@ -5,6 +5,7 @@
  * compiling are left out of the frame figures (they are counted apart: "load s", "worst load", "programs").
  * deno run -A --config <worktree>/deno.json grande-ville.ts <port> [300x300,900x1000] [profile]
  */
+import { unpack } from "../../../libs/web/gameUi/pack.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
 import { reduce } from "@iso-engine/game/state.ts";
@@ -101,7 +102,7 @@ try {
   const first = await open(null);
   const saved = await first.p.evaluate((k: string) => (dispatchEvent(new Event("pagehide")), localStorage.getItem(k)), key);
   if (!saved) throw new Error(`no save under ${key}`);
-  const base = parse(saved).state!;
+  const base = parse(unpack(saved) ?? saved).state!;
   await first.context.close();
 
   for (const [buildings, citizens] of SIZES) {
@@ -124,7 +125,8 @@ try {
     try {
       t = performance.now();
       const { p, context } = await open(serialize(s));
-      const shown = await p.evaluate((k: string) => (dispatchEvent(new Event("pagehide")), JSON.parse(localStorage.getItem(k)!)), key);
+      const stored = await p.evaluate((k: string) => (dispatchEvent(new Event("pagehide")), localStorage.getItem(k)!), key);
+      const shown = JSON.parse(unpack(stored) ?? stored);
       // the warm-up ends when no shader has been made and no long stop has happened for 4 seconds (60 s at most)
       await p.waitForFunction(() => {
         const P = (window as any).__probe, now = performance.now(), last = P.long.at(-1);

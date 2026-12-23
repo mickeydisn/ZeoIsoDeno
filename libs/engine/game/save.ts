@@ -151,6 +151,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       worker: isNum(e.worker) ? e.worker : null,
       ...(typeof e.empty === "string" ? { empty: e.empty } : {}),
       supply: isNum(e.supply) ? e.supply : null,
+      ...(e.shore === true ? { shore: true as const } : {}),
       ...(cleanConf(e.conf) ? { conf: cleanConf(e.conf) } : {}),
       ...(e.enough === true ? { enough: true as const } : {}),
       ...(isNum(e.cycle) && e.cycle >= 0 ? { cycle: e.cycle } : {}),

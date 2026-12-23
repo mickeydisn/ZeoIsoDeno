@@ -10,6 +10,8 @@
  * Its parts: aiming.ts (what is under the mouse), routeTool.ts (drawing paths), tips.ts (tooltips, reach),
  * guideSpot.ts (where the tutorial points), works.ts (what is built, drawn).
  */
+import { gameStore, type KeyedStore } from "../../../libs/web/gameUi/packedStore.ts";
+import { saveProblem } from "../../../libs/web/gameUi/start/saveProblem.ts";
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { fetchJson } from "../../../libs/web/http.ts";
@@ -45,6 +47,7 @@ import { newCauses, sound } from "../../../libs/web/gameUi/sound.ts";
 import { hasWindow } from "../../../libs/web/gameUi/machine.ts";
 import { readLook } from "../../../libs/web/gameUi/start/heroLook.ts";
 import type { NewGameChoice } from "../../../libs/web/gameUi/start/newGameScreen.ts";
+import type { GameLands } from "../../../libs/web/gameUi/stage.ts";
 import { worldLink } from "./worldLink.ts";
 import { travelWindow } from "../../../libs/web/gameUi/travel/travelWindow.ts";
 import { HOME, planetOf, rulesOn } from "@iso-engine/game/planets.ts";
@@ -68,6 +71,14 @@ import { substeps } from "../../../libs/web/gameUi/day/speed.ts";
 import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { OutingView } from "../../../libs/web/gameUi/outingView.ts";
 import { OutingScene } from "./outingScene.ts";
+import { Feast } from "./feast.ts";
+import { speciesOf } from "./folk.ts";
+import { citizenTrade } from "@iso-engine/game/trades.ts";
+import { TownView } from "./townView.ts";
+import { SETTLERS, TOWN_RANKS } from "../../../libs/engine/game/townLife.ts";
+import { QuarterSign } from "./quarterSign.ts";
+import { quarterAt, type QuarterId, QUARTERS, shoreTiles } from "../../../libs/engine/game/quarters.ts";
+import { rankBanner } from "../../../libs/web/gameUi/rankBanner.ts";
 import { startSpot } from "./startSpot.ts";
 import { outingNow } from "@iso-engine/game/outings.ts";
 import { visitNow } from "@iso-engine/game/visits.ts";
@@ -130,6 +141,10 @@ export class GameView {
   tutorial: TutorialView | null = null;
   private outing: OutingView | null = null;
   private outingScene: OutingScene | null = null;
+  private feast: Feast | null = null;
+  private townView: TownView | null = null;
+  private quarterSign: QuarterSign | null = null;
+  private quarter: QuarterId | null = null;
   private turn = 0;
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
   private chosen: NewGameChoice | null = null;
@@ -162,7 +177,7 @@ export class GameView {
   /** Tiles under a building or a path: their small plants are hidden. */
   private covered = new Set<string>();
 
-  constructor(private scene: Scene3D, private host: HTMLElement, readonly worldId: () => string, private store: Storage = localStorage) {
+  constructor(private scene: Scene3D, private host: HTMLElement, readonly worldId: () => string, private store: KeyedStore = gameStore()) {
     this.world = scene.world;
     this.soundScape = new SoundScape(sound, this.world);
     this.canvas = host.querySelector("canvas")!;
@@ -282,6 +297,7 @@ export class GameView {
       const pos = this.scene.player.pos;
       this.session = new GameSession(this.whole ??= structuredClone(this.rules), id, this.free ? freeStore(this.store) : this.store, this.view, { start: startSpot({ x: pos.x, y: pos.z }, this.view), wreck: true });
       this.session.onEvents = (events, action) => this.events(events, action);
+      this.session.onTrouble = (trouble) => saveProblem(trouble, this.session!);
       this.showPlanet();
       if (this.free) unlockAll(this.session);
       else if (this.chosen) this.session.dispatch({ type: "difficulty", id: this.chosen.difficulty });
@@ -317,6 +333,7 @@ export class GameView {
     if (!this.session || this.session.worldId === this.worldId()) return; // the same game goes on in a new drawing
     this.session.save();
     this.session = null;
+    this.shownPlanet = HOME;
     this.applied.clear();
     this.covered.clear();
     this.world.taken.clear();
@@ -334,6 +351,7 @@ export class GameView {
     this.route.cancel();
     this.ghostKey = "";
     this.works.ghost(null);
+    this.quarterSign?.show(null);
     this.hud?.setTool(t ? (t.kind === "path" ? "path" : t.id) : null);
   }
 
@@ -561,9 +579,15 @@ export class GameView {
       const no = reduce(s.state, a, rules, this.view).events.find((e) => e.type === "refused");
       this.ghostWhy = no?.type === "refused" ? no.text : "";
       this.works.ghost(t.model, a.cells, a.r, !no);
+      // a home shows the quarter it would be in
+      const at = rules.builds.find((b) => b.id === t.id)?.houses ? a.cells?.[0] : undefined;
+      const shore = !!at && !!this.view.water?.(shoreTiles(at)).length;
+      this.quarter = at ? quarterAt(s.state, a.cells!, undefined, shore) : null;
+      if (!this.quarterSign) this.works.group.add((this.quarterSign = new QuarterSign((x, z) => this.world.groundAt(x, z)?.y ?? 0)).group);
+      this.quarterSign.show(this.quarter, at);
     }
     const def = rules.builds.find((b) => b.id === t.id)!;
-    hud.tip({ name: def.name, gives: this.ghostWhy || say(rules, "ui_place_ok"), hint: "", far: !!this.ghostWhy, item: null, more: this.tips.showReach(s.state, rules, def, a.cells ?? []) }, mx, my);
+    hud.tip({ name: def.name, gives: this.ghostWhy || say(rules, "ui_place_ok"), hint: this.quarter ? `${QUARTERS[this.quarter].name} : ${QUARTERS[this.quarter].gives}` : "", far: !!this.ghostWhy, item: null, more: this.tips.showReach(s.state, rules, def, a.cells ?? []) }, mx, my);
   }
 
   /** E held near a site: the work goes on; its bar is the ring at the mouse. */
@@ -741,6 +765,16 @@ export class GameView {
     this.hud?.render(s);
   }
 
+  /** The lands of the games (main.ts gives them). */
+  lands?: GameLands;
+
+  /** Another land is drawn under the game: the game shown is put away, and nothing of its world is kept. */
+  landChanged(): void {
+    this.forget();
+    this.hotbar = null;
+    this.shownPlanet = HOME;
+  }
+
   /** For the menus: the choices of the next new game, applied when it starts. */
   prepare(choice: NewGameChoice): void {
     this.chosen = choice;
@@ -869,9 +903,19 @@ export class GameView {
           hud.message(say(this.rules, "byproduct_near", { item: nameOf(this.rules, e.item) }), "bad");
           break;
         case "rankUp":
-          hud.celebrate(RANKS[e.rank].gives, `Bravo ! ${RANKS[e.rank].name}`);
-          sound.play("research");
+          this.cheerRank(e.rank);
           break;
+        case "townFounded": {
+          const town = this.session.state.towns?.find((t) => t.id === e.id);
+          if (town) hud.message(say(this.rules, "town_left", { n: SETTLERS, name: town.name }), "good");
+          break;
+        }
+        case "townRank": {
+          const town = this.session.state.towns?.find((t) => t.id === e.id);
+          if (town) rankBanner(`${town.name} : ${TOWN_RANKS[e.rank][0]}`, e.rank === 2 ? "Sa spécialité commence" : "Elle grandit");
+          sound.play("bell");
+          break;
+        }
         case "ageUp":
           hud.message(this.rules.ages.find((a) => a.id === e.age)?.name ?? "", "good");
           break;
@@ -894,6 +938,18 @@ export class GameView {
   private listenIn = 0;
 
   /** The sounds that come from the village, looked at once a second or so: a new stuck cause, a workshop working near by. */
+  /** A new rank is seen: the banner, the bell, and the people who gather with their lanterns. */
+  private cheerRank(rank: number): void {
+    const state = this.session!.state, me = this.scene.player.pos;
+    // around the fire of the village when it is near, else around the player
+    const fire = state.placed.find((p) => p.built && (p.build === "campfire" || p.build === "hearth") && Math.hypot(p.x - me.x, p.y - me.z) < 14);
+    if (!this.feast) this.works.group.add((this.feast = new Feast((x, z) => this.world.groundAt(x, z)?.y ?? 0, () => this.scene.player.drawnSize)).group);
+    const species = state.citizens.map((z) => speciesOf(citizenTrade(state, this.rules!, z), state.age, z.id));
+    this.feast.start(fire ? fire.x + 0.5 : me.x, fire ? fire.y + 0.5 : me.z, species);
+    rankBanner(RANKS[rank].name, RANKS[rank].gives);
+    sound.play("bell");
+  }
+
   private hearVillage(dt: number, state: GameState, rules: Rules, me: { x: number; y: number }): void {
     sound.ambient(true);
     this.listenIn -= dt;
@@ -942,6 +998,9 @@ export class GameView {
 
     this.syncWorks(dt);
     this.works.update(dt, s.state, rules);
+    this.feast?.update(dt);
+    if (!this.townView) this.works.group.add((this.townView = new TownView((x, z) => this.world.groundAt(x, z)?.y ?? null, this.scene.realMaterial)).group);
+    this.townView.update(s.state, rules);
     (this.network ??= new Network(this.scene, this.works.group)).update(dt, s.state, rules);
     this.ride();
     this.build(dt, s);

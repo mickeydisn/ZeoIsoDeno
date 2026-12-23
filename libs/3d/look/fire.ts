@@ -31,7 +31,7 @@ export class Fires {
   readonly group = new THREE.Group();
   private mesh: THREE.InstancedMesh | null = null;
   // their number never changes: a change would recompile every material
-  private lights = Array.from({ length: HALOS }, () => new THREE.PointLight(0xff8a3a, 0, 7, 2));
+  readonly lights = Array.from({ length: HALOS }, () => new THREE.PointLight(0xff8a3a, 0, 7, 2));
   private fires: Fire[] = [];
   private pools = new GlowPools();
   /** 0 day, 1 night: the fire's light grows and reaches farther in the dark. */
