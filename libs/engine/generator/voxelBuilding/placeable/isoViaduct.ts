@@ -1,12 +1,11 @@
 /**
- * The viaduct as Iso game 2 draws it (the 3D keeps its own): tall stone arches a boat passes under, a river
- * with its banks, and on top the engine and tender of the game (trainFigures.ts) between two portals.
- * Beside them: lamps, a signal, a ladder, the keeper's house and the game's people. `stage` 1 to 3 is the
- * monument being built (Piles, Arches, Voie), 4 the finished one. 5 x 5 tiles. Pure.
+ * The viaduct as Iso game 2 draws it (the 3D keeps its own): three tall stone arches, the deck and its track,
+ * a gate at each end. No engine and no river are in its picture: real trains and boats use it, the water is the
+ * map's. The parts have pictures of their own (`cutViaduct`). `stage` 1 to 3 is the monument being built
+ * (Piles, Arches, Voie), 4 the finished one. 5 x 5 tiles. Pure.
  */
 import { tradeAnims, type Trade } from "../../../asset/isoLife/people.ts";
 import { type Poly, PX_LEVEL, PX_TILE, yaw } from "../../../asset/isoLife/solid.ts";
-import { TRAINS } from "./trainFigures.ts";
 import { hexColor, modelFaces } from "../../../asset/voxelEnv/stylize.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { box, cyl } from "../kits/hameauOutils.ts";
@@ -15,7 +14,7 @@ import type { ColoredFace, Vec3 } from "../types.ts";
 
 /** A person of the iso game, in tiles. */
 const PERSON = ISO_PERSON;
-const DECK = 2.3;
+const DECK = 3.0;
 const DECK_WIDE = 1.4;
 
 const COLOURS: Record<string, string> = {
@@ -58,13 +57,13 @@ const banks = (): Primitive[] => [
   cyl("leaf", 0.2, 0.2, 1.75, 1.95, 0.04, 7, 0.24), cyl("leaf", 0.24, 0.18, 1.75, 1.95, 0.24, 7, 0.08),
 ];
 
-const PIERS = [-2.28, -1.27, 1.27, 2.28];
+const PIERS = [-2.3, -0.8, 0.8, 2.3];
 
 const piers = (top: number): Primitive[] =>
   PIERS.flatMap((x) => [
     box("stoneDark", 0.46, 1.32, 0.28, x, 0, 0.04),
     box("stone", 0.34, 1.14, top - 0.32, x, 0, 0.32),
-    ...(top > 1.4 ? [box("stoneLight", 0.42, 1.22, 0.09, x, 0, 1.3)] : []),
+    ...(top > 1.4 ? [box("stoneLight", 0.42, 1.22, 0.09, x, 0, 1.6)] : []),
   ]);
 
 /** A stone arch between x0 and x1 springing at `z`: voussoirs on a half circle, the wall above them up to `top`. */
@@ -89,10 +88,10 @@ function courses(top: number): Primitive[] {
     });
     if (top >= DECK) {
       // above the arches: the courses of the wall
-      [[-2.3, 2.06], [-1.9, 2.08], [-1.27, 1.7], [-1.27, 1.98], [-0.85, 2.1], [0.9, 2.1], [1.27, 1.72], [1.27, 2.0], [1.9, 2.08], [2.3, 2.04]].forEach(([x, z], k) =>
+      [[-2.3, 2.76], [-2.3, 2.3], [-0.8, 2.4], [-0.8, 2.68], [-0.35, 2.8], [0.4, 2.8], [0.8, 2.42], [0.8, 2.7], [2.3, 2.34], [2.3, 2.74]].forEach(([x, z], k) =>
         out.push(box(at(k), 0.24, 0.04, 0.13, x, s * (DECK_WIDE / 2 - 0.085), z))
       );
-      out.push(box("moss", 0.34, 0.05, 0.09, -1.55, s * (DECK_WIDE / 2 - 0.08), DECK - 0.1), box("moss", 0.24, 0.05, 0.14, 1.3, s * (DECK_WIDE / 2 - 0.08), 1.36));
+      out.push(box("moss", 0.34, 0.05, 0.09, -0.85, s * (DECK_WIDE / 2 - 0.08), DECK - 0.1), box("moss", 0.24, 0.05, 0.14, 0.8, s * (DECK_WIDE / 2 - 0.08), 2.0));
     }
   }
   return out;
@@ -113,7 +112,7 @@ const portal = (x: number): Primitive[] => {
   ];
 };
 
-const arches = (): Primitive[] => [...arch(-1.1, 1.1, 0.82, DECK), ...arch(-2.11, -1.44, 1.46, DECK), ...arch(1.44, 2.11, 1.46, DECK)];
+const arches = (): Primitive[] => [...arch(-2.13, -0.97, 2.0, DECK), ...arch(-0.63, 0.63, 1.96, DECK), ...arch(0.97, 2.13, 2.0, DECK)];
 
 // ---------- on the deck ----------
 
@@ -156,7 +155,7 @@ const person = (trade: Trade, female: boolean, at: Vec3, heading: number): Color
 
 const ladder = (x: number, y: number): Primitive[] => [
   ...[-0.17, 0.17].map((dx) => box("wood", 0.06, 0.06, DECK + 0.5, x + dx, y, 0.04)),
-  ...Array.from({ length: 9 }, (_, i) => box("wood", 0.3, 0.05, 0.05, x, y, 0.3 + i * 0.28)),
+  ...Array.from({ length: 12 }, (_, i) => box("wood", 0.3, 0.05, 0.05, x, y, 0.3 + i * 0.27)),
 ];
 
 /** The keeper's house: a door a person walks through, two windows, a red roof, a chimney. */
@@ -168,23 +167,12 @@ const house = (x: number, y: number): Primitive[] => {
     box("wall", w, d, h, x, y, 0.04),
     box("wall", w - 0.02, d * 0.5, 0.22, x, y, h),
     slope(1), slope(-1),
-    box("woodDark", 0.36, 0.05, PERSON * 1.15, x - 0.22, y + d / 2, 0.04),
-    box("glass", 0.24, 0.05, 0.3, x + 0.27, y + d / 2, 0.66),
-    box("glass", 0.05, 0.26, 0.3, x + w / 2, y, 0.66),
+    box("woodDark", 0.36, 0.05, PERSON * 1.15, x - 0.22, y - d / 2, 0.04),
+    box("glass", 0.24, 0.05, 0.3, x + 0.27, y - d / 2, 0.66),
+    box("glass", 0.05, 0.26, 0.3, x - w / 2, y, 0.66),
     box("rock", 0.18, 0.18, 0.52, x + 0.28, y - 0.18, h + 0.12),
   ];
 };
-
-/** A rowing boat on the river, someone aboard. */
-const boat = (x: number, y: number): Primitive[] => [
-  box("woodDark", 0.5, 1.0, 0.1, x, y, 0.05),
-  ...[-0.29, 0.29].map((dx) => box("wood", 0.09, 1.06, 0.2, x + dx, y, 0.09)),
-  box("wood", 0.5, 0.09, 0.2, x, y - 0.53, 0.09),
-  box("wood", 0.36, 0.16, 0.18, x, y + 0.6, 0.11),
-  box("wood", 0.16, 0.14, 0.16, x, y + 0.73, 0.12),
-  box("sand", 0.48, 0.16, 0.05, x, y - 0.15, 0.2),
-  { shape: "box", size: [1.2, 0.05, 0.04], role: "wood", pos: [x, y + 0.1, 0.34], rot: [0, 0.22, 0] },
-];
 
 /** Scaffolding planks and poles round a pier being built. */
 const scaffold = (x: number, top: number): Primitive[] => [
@@ -195,49 +183,38 @@ const scaffold = (x: number, top: number): Primitive[] => [
 /** The blocks waiting on the bank. */
 const stock = (): Primitive[] => [[1.6, -1.5, 0], [1.98, -1.52, 0], [1.78, -1.5, 0.24], [1.66, -1.92, 0], [-1.65, -1.6, 0]].map(([x, y, z]) => box("stoneLight", 0.34, 0.3, 0.23, x, y, 0.04 + z));
 
-// ---------- the train ----------
-
-/** The livery of the engines stays green: its muted sage would be painted as the greys beside it. */
-const greener = (f: ColoredFace): ColoredFace => {
-  const [r, g, b] = f.color;
-  return g > r * 1.08 && g > b * 1.15 ? { ...f, color: [r * 0.66, g * 0.98, b * 0.72] } : f;
-};
-
-/** The engine and its tender as the game draws them, whole on the deck, the engine towards +x. */
-function train(): ColoredFace[] {
-  const span = (polys: Poly[]) => polys.flatMap((f) => f.pts.map((p) => p[0] / PX_TILE));
-  const engine = TRAINS.locomotive(0), tender = TRAINS.tender(), e = span(engine), t = span(tender);
-  const front = Math.max(...e), back = Math.min(...e), gap = 0.04, length = front - back + gap + Math.max(...t) - Math.min(...t);
-  return [
-    ...figure(engine, [length / 2 - front, 0, RAIL], 0),
-    ...figure(tender, [length / 2 - (front - back) - gap - Math.max(...t), 0, RAIL], 0),
-  ].map(greener);
-}
-
 export type ViaductStage = 1 | 2 | 3 | 4;
 
 /** The monuments whose sheet has a picture per stage being built (`stage_<model>_1..3`). */
 export const STAGED_MODELS = ["viaduc"];
 
+/** The middle of a 5 x 5 footprint is tile (2, 2). */
+const placed = (faces: ColoredFace[]): ColoredFace[] => faces.map((f) => ({ ...f, pts: f.pts.map((p) => [p[0] + 2, p[1] + 2, p[2]] as Vec3) }));
+
+const gates = (): Primitive[] => [...portal(-2.42), ...portal(2.42), ...[-2.42, 2.42].flatMap((x) => lantern(x, -DECK_WIDE / 2 - 0.19))];
+
+/** The parts, each with a picture of its own (`cut_viaduc_<part>`): what a longer bridge is put together from. */
+const PARTS = {
+  arches: (): Primitive[] => [...piers(DECK), ...arches(), ...courses(DECK)],
+  deck: (): Primitive[] => [...deck(), ...track(), ...parapet()],
+  gates,
+  river: (): Primitive[] => [...ground(), ...banks()],
+};
+
+export const cutViaduct = (): [string, ColoredFace[]][] => Object.entries(PARTS).map(([name, shapes]) => [name, placed(paint(shapes(), 3e6))]);
+
 /** The faces of the viaduct at a stage, in the map's frame, its footprint starting on tile (0, 0). */
 export function isoViaduct(stage: ViaductStage): ColoredFace[] {
-  const shapes: Primitive[] = [...ground(), ...banks()], folk: ColoredFace[] = [];
-  const worker = () => folk.push(...person("builder", false, [1.7, -2.2, 0.04], 100));
-  if (stage === 1) shapes.push(...piers(1.3), ...courses(1.3), ...PIERS.flatMap((x) => scaffold(x, 1.3)), ...stock()), worker();
-  if (stage === 2) shapes.push(...piers(DECK), ...arches(), ...courses(DECK), ...scaffold(PIERS[1], DECK - 0.4), ...scaffold(PIERS[2], DECK - 0.4), ...stock()), worker();
-  if (stage >= 3) shapes.push(...piers(DECK), ...arches(), ...courses(DECK), ...deck(), ...track(), ...parapet(), ...portal(-2.42), ...portal(2.42));
+  const shapes: Primitive[] = [], folk: ColoredFace[] = [];
+  const worker = () => folk.push(...person("builder", false, [1.7, -2.2, 0], 100));
+  if (stage === 1) shapes.push(...piers(1.6), ...courses(1.6), ...PIERS.flatMap((x) => scaffold(x, 1.6)), ...stock()), worker();
+  if (stage === 2) shapes.push(...PARTS.arches(), ...scaffold(PIERS[1], DECK - 0.4), ...scaffold(PIERS[2], DECK - 0.4), ...stock()), worker();
+  if (stage >= 3) shapes.push(...PARTS.arches(), ...PARTS.deck(), ...portal(-2.42), ...portal(2.42));
   if (stage === 3) shapes.push(...stock(), ...ladder(2.0, -0.78)), worker();
   if (stage === 4) {
-    shapes.push(
-      ...[-2.42, 2.42].flatMap((x) => lantern(x, -DECK_WIDE / 2 - 0.19)),
-      ...ladder(2.0, -0.78),
-      ...house(-1.82, 1.75),
-      ...boat(0.2, -1.6),
-    );
-    // one at the foot of the ladder, one before the door, one in the boat
-    folk.push(...person("smith", false, [1.85, -1.2, 0.04], 110), ...person("farmer", true, [-1.75, -1.45, 0.04], 60), ...person("fisher", false, [0.2, -1.72, 0.2], 90));
+    shapes.push(...[-2.42, 2.42].flatMap((x) => lantern(x, -DECK_WIDE / 2 - 0.19)), ...ladder(2.0, -0.78), ...house(-1.82, -1.75));
+    // one at the foot of the ladder, one before the keeper's door
+    folk.push(...person("smith", false, [1.85, -1.2, 0], 250), ...person("farmer", true, [-1.0, -2.2, 0], 270));
   }
-  const faces = [...paint(shapes, 3e6), ...folk, ...(stage === 4 ? train() : [])];
-  // the middle of a 5 x 5 footprint is tile (2, 2)
-  return faces.map((f) => ({ ...f, pts: f.pts.map((p) => [p[0] + 2, p[1] + 2, p[2]] as Vec3) }));
+  return placed([...paint(shapes, 3e6), ...folk]);
 }
