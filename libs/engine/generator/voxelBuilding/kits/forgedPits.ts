@@ -28,7 +28,7 @@ export function mine(rng: Rng, fill: number, ore: keyof typeof ORES): Primitive[
   const { lumps, paint } = ORES[ore];
   const out: Primitive[] = [...foot(2.9, 2.9, 61, 0.08), ...stain(lumps[1], 0.5, 0.75, 0.6, 0.1, 3)];
   // the rock: a few big masses at the back, lighter on top
-  for (const [x, y, z, rx, ry, h] of [[-0.88, -0.8, 0.37, 0.5, 0.5, 0.5], [0.0, -0.78, 0.55, 0.68, 0.43, 0.62], [0.82, -0.78, 0.35, 0.48, 0.54, 0.46], [-0.96, -0.2, 0.2, 0.38, 0.38, 0.3], [1.02, -0.18, 0.18, 0.34, 0.38, 0.28], [-0.35, -0.93, 1.02, 0.45, 0.35, 0.22], [0.4, -0.82, 1.0, 0.4, 0.36, 0.25]]) out.push(rock(z > 0.9 ? "wStoneHi" : x < 0.1 && x > -0.1 ? "wStoneB" : "wStone", x, y, z, rx, ry, h, rng, 0.22, 1));
+  for (const [x, y, z, rx, ry, h] of [[-0.88, -0.8, 0.37, 0.5, 0.5, 0.5], [0.0, -0.78, 0.55, 0.68, 0.43, 0.62], [0.82, -0.78, 0.35, 0.48, 0.54, 0.46], [-0.96, -0.2, 0.2, 0.38, 0.38, 0.3], [1.02, -0.18, 0.18, 0.34, 0.38, 0.28], [-0.35, -0.93, 1.02, 0.45, 0.35, 0.22], [0.4, -0.82, 1.0, 0.4, 0.36, 0.25]]) out.push(rock(z > 0.9 ? "wRockHi" : x < 0.1 && x > -0.1 ? "wRockB" : "wRock", x, y, z, rx, ry, h, rng, 0.22, 1));
   // the mouth, as high as a man: black, a lamp deep inside, two thick posts and a strapped lintel
   out.push(box("wPit", 0.84, 0.12, 0.86, 0, -0.5, 0.08), ...tagged(GLOW, [box("wGlow", 0.22, 0.02, 0.18, 0.18, -0.43, 0.5)]));
   for (const x of [-0.5, 0.5]) out.push(...beam([x, -0.4, 0.08], [x * 0.94, -0.4, 1.05], 0.13, "wTimber"));

@@ -17,6 +17,9 @@ export const FORGED_PALETTE: Record<string, string> = {
   wShingle: "#75604a", wShingleB: "#6b5743", wShingleHi: "#806a52", wSlate: "#646764", wSlateB: "#535653", wSlateHi: "#7e817c",
   wStone: "#8a8274", wStoneB: "#6d665a", wStoneHi: "#a89e8a", wBrick: "#96604e", wBrickB: "#7d4f41", wBrickHi: "#ae7f6a",
   wSlab: "#989082", wSlabB: "#857d70", wSlabHi: "#b0a896", wOil: "#453d32", wDust: "#95825f",
+  wRock: "#a1998a", wRockB: "#87806f", wRockHi: "#bbb29e", wRustHi: "#a87452",
+  // painted accents and the matter of ages 8 and 9: sheet, insulators, concrete, glass
+  wBlue: "#587490", wTeal: "#628c80", wGreen: "#66845a", wPaint: "#bd7f48", wIns: "#c6c2b2", wConc: "#a8a498", wConcB: "#8f8c82", wConcHi: "#bfbbae", wPane: "#6c878c",
   wOchre: "#ad8a46", wRed: "#96503f", wSage: "#788668", wGlass: "#4a5452", wWater: "#47585a",
   wGlow: "#ff6f1c", wGlowHi: "#ffab3d", wLamp: "#ffc773",
 };
@@ -24,7 +27,8 @@ export const FORGED_PALETTE: Record<string, string> = {
 const made = (material: Material, roles: string): Record<string, Material> => Object.fromEntries(roles.split(" ").map((r) => [r, material]));
 
 export const FORGED_MATERIALS: Record<string, Material> = {
-  ...made("metal", "wPlate wPlateB wPlateHi wIron wIronHi wBrass wBrassHi wCopper wOchre wRed wSage"),
+  ...made("concrete", "wConc wConcB wConcHi"),
+  ...made("plain", "wPane wIns wRock wRockB wRockHi wRustHi"), ...made("metal", "wBlue wTeal wGreen wPaint wPlate wPlateB wPlateHi wIron wIronHi wBrass wBrassHi wCopper wOchre wRed wSage"),
   ...made("plain", "wDust wSoot wPit wRust wRustB wOil wHide wGlass wWater wStone wStoneB wStoneHi wSlab wSlabB wSlabHi"), ...made("wood", "wTimber wTimberB wTimberHi wTar wEnd wSawn"), ...made("twine", "wRope"),
   ...made("wood", "wShingle wShingleB wShingleHi"), ...made("slate", "wSlate wSlateB wSlateHi"), 
   ...made("brickwork", "wBrick wBrickB wBrickHi"), ...made("lit", "wGlow wGlowHi wLamp"),

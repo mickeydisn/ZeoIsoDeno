@@ -31,7 +31,7 @@ export function bloomery(rng: Rng, fill: number, ore: "wRust" | "wCopper"): Prim
   out.push(...fumes(cx, cy, 1.75, 3, 0.16, "wSoot", rng), ...ladder([0.18, -0.82, 0.08], [-0.14, -0.55, 1.34]));
   const [bx, by] = KILN_BELLOWS;
   out.push(...pipe([[cx + 0.4, by, 0.36], [bx + 0.02, by, 0.36]], 0.055, "wBrass", "wBrassHi"), ...bellows(bx, by, 0.27, 0.95));
-  out.push(...heap([ore, "wRustB", "wIron"], 9, 0.55, -0.7, 0.25, 0.11, rng), ...heap(["wSoot", "wPit", "wSoot"], 9, -0.68, 0.45, 0.2, 0.09, rng));
+  out.push(...heap([ore, "wRustHi", "wRockB"], 9, 0.55, -0.7, 0.25, 0.11, rng), ...heap(["wSoot", "wPit", "wSoot"], 9, -0.68, 0.45, 0.2, 0.09, rng));
   // the bars made, waiting on the bay
   out.push(...bay(0.05, 0.76, 1.05, 0.06));
   for (let i = 0; i < Math.max(2, Math.ceil(fill * 8)); i++) out.push(...block(ore === "wCopper" ? "wCopper" : "wPlateHi", 0.12, 0.3, 0.08, -0.18 + (i % 4) * 0.16, 0.72, 0.11 + Math.floor(i / 4) * 0.09, "", 0.02));
