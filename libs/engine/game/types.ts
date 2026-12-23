@@ -402,9 +402,16 @@ export interface Settings extends WorldSettings, LifeSettings {
 export interface Belt {
   tiles: string[];
   acc: number;
-  /** What it carries now: the page draws it. */
+  /** What it carries now, or last carried. */
   item?: string;
+  /** The pieces riding it, the front one first (beltLine.ts). */
+  line?: BeltPiece[];
+  /** A line with a branch: the next piece goes straight on. */
+  turn?: boolean;
 }
+
+/** One piece on a belt: the item, and its position in tiles from the start of the line. */
+export type BeltPiece = [item: string, at: number];
 
 export interface Rules extends WorldRules {
   // life systems
