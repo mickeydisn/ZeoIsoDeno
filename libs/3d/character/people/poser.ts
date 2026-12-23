@@ -112,6 +112,8 @@ export class Poser {
       neck.quaternion.premultiply(above.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(side, -0.38)).multiply(above));
     }
     if (source === "idle") this.atEase();
+    // the one at rest looks up a little, towards who looks at him
+    if (name === "idle" && this.stance.still) this.bend("Head", -0.2);
     if (this.shape.stoop && name !== "sit") {
       this.bend("spine_02", this.shape.stoop);
       this.bend("neck_01", -this.shape.stoop * 0.8);
@@ -146,10 +148,10 @@ export class Poser {
     this.root.updateMatrixWorld(true);
     for (const [i, side] of ["l", "r"].entries()) {
       const thigh = this.local(`thigh_${side}`);
-      const under = new THREE.Vector3(thigh.x * 1.25, Math.min(ground[0], ground[1]), thigh.z - 0.02);
+      const under = new THREE.Vector3(thigh.x + Math.sign(thigh.x) * 0.07, Math.min(ground[0], ground[1]), thigh.z - 0.02);
       reach(b[`thigh_${side}`], b[`calf_${side}`], b[`foot_${side}`], this.world(under), new THREE.Vector3(0, 0, 1));
       const end = b[`foot_${side}`];
-      end.quaternion.copy(end.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(flat[i]));
+      end.quaternion.copy(end.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), i ? -0.16 : 0.16)).multiply(flat[i]));
       this.root.updateMatrixWorld(true);
     }
   }

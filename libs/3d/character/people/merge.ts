@@ -107,7 +107,7 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
     const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source, wear.brow)
       : flat !== undefined ? straight(source, rest("spine_03"), rest("pelvis"), flat, piece === "head" ? rest("neck_01").y - 0.02 : Infinity)
       : source;
-    const made = !suited ? g : piece === "head" && sex === "male" ? stubble(g, part("eyes")) : piece === "hair_parted" ? tousled(g, part("eyes")) : piece === "eyes" ? open(g)
+    const made = !suited ? g : piece === "head" ? stubble(g, part("eyes")) : piece === "hair_parted" ? tousled(g, part("eyes")) : piece === "eyes" ? open(g)
       : piece === "brows" ? calm(g) : g;
     const pressed = worn && /^(hair|head$)/.test(piece) ? inside(made, worn.centre, worn.r) : made;
     // his boots are of the light brown leather of the drawing

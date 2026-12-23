@@ -14,13 +14,21 @@ export function stubble(head: THREE.BufferGeometry, eyes: THREE.BufferGeometry):
     // a little darker and greyer, in grains
     const k = 1 - grown * (0.06 + 0.06 * Math.abs(Math.sin(p.getX(i) * 610) * Math.sin(p.getY(i) * 530)));
     // lighter and rosier than the villagers
-    c.setXYZ(i, c.getX(i) * k * 1.34, c.getY(i) * k * 1.3, c.getZ(i) * k * 1.3);
+    c.setXYZ(i, c.getX(i) * k * 1.55, c.getY(i) * k * 1.5, c.getZ(i) * k * 1.48);
     // the corners of the mouth a little up: a quiet smile
     const corner = Math.max(0, 1 - Math.hypot(x - 0.024, down - 0.072) / 0.016);
     // a small straight nose
     const nose = Math.max(0, 1 - Math.hypot(x / 1.4, down - 0.038) / 0.026);
     if (p.getZ(i) > eye.z) p.setZ(i, p.getZ(i) - 0.011 * nose);
     if (p.getZ(i) > eye.z - 0.05) p.setY(i, p.getY(i) + 0.005 * corner);
+  }
+  // a rounder, younger face: wider at the cheeks, a shorter chin
+  const at = g.getAttribute("position") as THREE.BufferAttribute;
+  for (let i = 0; i < at.count; i++) {
+    const down = eye.y - at.getY(i);
+    if (down < 0 || down > 0.14 || at.getZ(i) < eye.z - 0.09) continue;
+    at.setX(i, at.getX(i) * (1 + 0.09 * Math.max(0, 1 - Math.abs(down - 0.06) / 0.07)));
+    at.setY(i, at.getY(i) + 0.012 * THREE.MathUtils.smoothstep(down, 0.06, 0.11));
   }
   return g;
 }

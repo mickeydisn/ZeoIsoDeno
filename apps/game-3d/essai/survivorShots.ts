@@ -8,6 +8,7 @@ import { launch } from "./lib.ts";
 const [port = "8121", out = ".", board = "suit", sex = "male"] = Deno.args;
 await Deno.mkdir(out, { recursive: true });
 const me = { sex, trade: "survivor", age: 1, v: 0 };
+const her = { ...me, sex: "female" };
 const jack = { sex: "male", trade: "farmer", age: 1, v: 0 };
 const cell = (look: object, turn: number, tilt: number, word = "", clip = "idle", cycle = 0.2) => ({ look, turn, tilt, word, clip, cycle, lod: 0 });
 const TURNS: [number, string][] = [[0, "face"], [0.7, "trois quarts"], [Math.PI / 2, "profil"], [Math.PI, "dos"]];
@@ -17,9 +18,12 @@ const BOARDS: Record<string, [unknown[][], number, number?, number?, number?]> =
     [...TURNS.map(([t]) => cell(me, t, 0.9, "caméra du jeu")), cell({ ...me, hung: true }, 0.5, 0.9, "casque ôté"), cell(jack, 0.35, 0.9, "bûcheron")],
   ], 300],
   head: [[[0, 0.6, Math.PI / 2, 2.5].map((t) => cell(me, t, 0.1)), [0, 0.6, Math.PI / 2, 2.5].map((t) => cell(me, t, 0.75))], 620, 0.65, 0.65, 1.5],
+  woman: [[
+    [...TURNS.map(([t, w]) => cell(her, t, 0.12, w)), cell({ ...her, hung: true }, 0.4, 0.12, "casque ôté"), cell(me, 0, 0.12, "lui")],
+  ], 300],
   gestures: [[
-    ["walk", "run", "swing", "swing", "swing"].map((c, i) => cell(me, i < 2 ? 0.9 : 0.6, 0.6, c, c, [0.3, 0.2, 0, 0.3, 0.55][i])),
-    ["hammer", "gather", "sit", "carry", "jump"].map((c) => cell(me, 0.7, 0.6, c, c, 0.45)),
+    ["walk", "run", "swing", "swing", "swing"].map((c, i) => cell(i < 2 ? me : { ...me, tool: "axe" }, i < 2 ? 0.9 : 0.6, 0.6, c, c, [0.3, 0.2, 0, 0.3, 0.55][i])),
+    ["hammer", "gather", "sit", "carry", "jump"].map((c) => ({ ...cell(c === "hammer" ? { ...me, tool: "hammer" } : me, 0.7, 0.6, c, c, 0.45), load: c === "carry" ? 1 : 0 })),
   ], 230, 1.5, 2.3],
 };
 const b = await launch();

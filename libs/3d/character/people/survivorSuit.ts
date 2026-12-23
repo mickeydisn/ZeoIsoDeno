@@ -10,7 +10,7 @@ import { grime, type Sewn, Sewing, type Spot, v } from "./suitSew.ts";
 import { survivorKit } from "./survivorKit.ts";
 
 /** The colours of the drawing: warm cream cloth, faded terracotta, light leather, sand gloves. */
-export const CLOTH = 0xdcc89c, FOLD = 0xc9b386, SEAM = 0x9a8260, RUST = 0xb4663e, BROWN = 0xa87c50, DARK = 0x7c5c40, SAND = 0xa88c66, GREY = 0x98948a;
+export const CLOTH = 0xdcc89c, FOLD = 0xc9b386, SEAM = 0x9a8260, RUST = 0xb4663e, BROWN = 0xa87c50, DARK = 0x7c5c40, SAND = 0x93744a, GREY = 0x98948a;
 
 /** Where the joints are, in the rest pose. */
 export type Rest = (name: string) => THREE.Vector3;
@@ -53,9 +53,9 @@ export function survivorSuit(pieces: THREE.BufferGeometry[], names: string[], re
   const ripple = s.p.map((_, i) => hand(i) ? 0 : fold(i));
   inflate(s, (i) => {
     const p = rest0[i], x = Math.abs(p.x);
-    if (hand(i)) return 0.007;
+    if (hand(i)) return 0.012;
     let out = 0.028;
-    if (arm(i)) out = 0.026 + 0.012 * bell(x, wrist - 0.13, 0.09) - 0.02 * bell(x, wrist - 0.01, 0.035);
+    if (arm(i)) out = 0.019 + 0.01 * bell(x, wrist - 0.13, 0.09) - 0.02 * bell(x, wrist - 0.01, 0.035);
     // baggy above the boots, pulled in by the belt
     else out += 0.022 * bell(p.y, ankle + 0.2, 0.07) - 0.018 * bell(p.y, waist, 0.035) - 0.012 * bell(p.y, ankle + 0.06, 0.04)
       + 0.008 * bell(p.y, knee + 0.16, 0.1);
@@ -71,7 +71,7 @@ export function survivorSuit(pieces: THREE.BufferGeometry[], names: string[], re
     // the folds are dark in their hollows; scorched from below, stains here and there
     const scorch = Math.max(0, 1 - (p.y - ankle - 0.08) / (knee - 0.1)) * (0.4 + grime(p.x * 2.3, p.y * 2.3, p.z * 2.3));
     const stain = Math.max(0, grime(p.x * 0.5 + 3, p.y * 0.5, p.z * 0.5) - 0.62);
-    return (1 + 0.16 * Math.min(0, ripple[i]) + 0.06 * Math.max(0, ripple[i])) * (1 - 0.2 * Math.min(1, scorch)) * (1 - 0.3 * stain) * (1 - 0.22 * worn(p));
+    return (arm(i) ? 0.93 : 1) * (1 + 0.16 * Math.min(0, ripple[i]) + 0.06 * Math.max(0, ripple[i])) * (1 - 0.2 * Math.min(1, scorch)) * (1 - 0.3 * stain) * (1 - 0.22 * worn(p));
   };
   const uv = (p: THREE.Vector3, i: number): [number, number] => arm(i) ? [Math.atan2(p.z, p.y - armY) / 2, Math.abs(p.x) * 2] : [Math.atan2(p.x, p.z) / 2, p.y * 1.6];
   sew.cloth((i) => !hand(i) && s.p[i].y < neck + 0.03 && s.p[i].y > ankle + 0.05 && !/^(foot|ball)/.test(s.joint[i]), "plain", CLOTH, light, uv);
