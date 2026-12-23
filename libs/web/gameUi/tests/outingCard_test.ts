@@ -1,10 +1,12 @@
 import { assertEquals } from "@std/assert";
-import { besideCard } from "../outingView.ts";
+import { clearOfCards } from "../outingView.ts";
 
-Deno.test("the label of an outing goes beside the quest card, or under it when the screen is narrow", () => {
-  const card = { left: 10, top: 10, right: 290, bottom: 230 }, label = { left: 0, right: 400, top: 140, bottom: 176 };
-  assertEquals(besideCard(label, card, 1600), { dx: 300, dy: 0 });
-  assertEquals(besideCard(label, card, 600), { dx: 0, dy: 100 });
-  assertEquals(besideCard({ ...label, top: 300, bottom: 340 }, card, 1600), { dx: 0, dy: 0 });
-  assertEquals(besideCard(label, null, 1600), { dx: 0, dy: 0 });
+Deno.test("the label of an outing stays in the screen, beside the quest card and the clock, or under them when the screen is narrow", () => {
+  const quest = { left: 10, top: 10, right: 290, bottom: 230 }, clock = { left: 1350, top: 10, right: 1590, bottom: 130 }, cards = [quest, clock];
+  assertEquals(clearOfCards(160, 400, 100, 136, cards, 1600), { x: 500, dy: 0 });
+  assertEquals(clearOfCards(1440, 400, 100, 136, cards, 1600), { x: 1140, dy: 0 });
+  assertEquals(clearOfCards(1440, 400, 300, 336, cards, 1600), { x: 1390, dy: 0 }); // under the cards: only the edge
+  assertEquals(clearOfCards(800, 400, 100, 136, cards, 1600), { x: 800, dy: 0 });
+  assertEquals(clearOfCards(160, 400, 100, 136, [quest], 600), { x: 210, dy: 140 });
+  assertEquals(clearOfCards(160, 400, 300, 336, [], 1600), { x: 210, dy: 0 });
 });

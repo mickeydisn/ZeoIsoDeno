@@ -116,6 +116,9 @@ export class Player {
     await wait(80);
   }
 
+  /** The mouse is on the ground, not on a button. */
+  onLand = (): Promise<boolean> => this.ask("(({ x, y }) => document.elementFromPoint(x, y)?.id === 'world')(__jeu.mouse)");
+
   /** Cuts the nearest plants that give `item` until the bag has `n`. */
   async gather(item: string, n: number, seconds = 120): Promise<boolean> {
     const end = Date.now() + seconds * 1000, tried: string[] = [];
@@ -168,7 +171,7 @@ export class Player {
       for (let k = 0; k < (ring ? 8 : 1) && !placed; k++) {
         const x = at.x + Math.round(Math.cos(k * Math.PI / 4) * ring), y = at.y + Math.round(Math.sin(k * Math.PI / 4) * ring), before = await this.ask("__jeu.session.state.nextId");
         await this.mouse(x + 0.5, y + 0.5);
-        why = await this.ask("__jeu.hand.why || ''");
+        why = await this.onLand() ? await this.ask("__jeu.hand.why || ''") : "under the menus";
         if (why) continue;
         if (shot) await this.shot(`${shot}-ghost`), shot = "";
         await this.page.mouse.down();
