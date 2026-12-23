@@ -119,7 +119,11 @@ export class PageScreen implements PlayScreen {
     this.trips.line = true;
     let taken: Box[] = [], at = -1e9;
     const now = () => performance.now() - at < 200 ? taken : (at = performance.now(), taken = cards());
-    this.tutorial!.clear = (want) => clearSpot(want, now(), innerWidth, innerHeight);
+    this.tutorial!.clear = (want) => {
+      // the line of the outing comes at any moment: read each time
+      const { x, y, width: w, height: h } = this.trips.root.getBoundingClientRect();
+      return clearSpot(want, w ? [...now(), { x, y, w, h }] : now(), innerWidth, innerHeight);
+    };
   }
 
   get speed(): number {

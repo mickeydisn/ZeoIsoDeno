@@ -189,7 +189,9 @@ try {
     check("age 1: a click on the small map shows the next zoom and says when the big one comes", await zoom() !== before && /âge 2/.test(await p.ask("document.querySelector('.i2-msg')?.textContent ?? ''")));
     await look("start-click");
   } else {
-    await p.importGame(kept);
+    // no kept game has a second town: two are added to the copy, to see them on the maps
+    const towns = [{ id: 1, name: "Sablon", biome: "desert", x: 70, y: -20, people: 40, homes: 10 }, { id: 2, name: "Pinède", biome: "forest", x: -60, y: 40, people: 12, homes: 3 }];
+    await p.importGame(kept, part === "map" ? (g) => (g.towns = towns.map((t) => ({ ...t, level: 1, stock: [], grows: [], acc: 0 }))) : undefined);
     await wait(5000);
     await ({ bars, windows, map, doors } as Record<string, () => Promise<void>>)[part]();
   }
