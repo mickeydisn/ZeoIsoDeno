@@ -11,7 +11,7 @@
  */
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { parse, serialize } from "../../../libs/engine/game/save.ts";
-import type { GameState, Rules } from "../../../libs/engine/game/types.ts";
+import type { Action, GameState, Rules } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { keep, recall } from "./robot/checkpoints.ts";
 import { Brain } from "./robot/brain.ts";
@@ -56,6 +56,8 @@ export interface Options {
   from?: Checkpoint;
   /** Stops after this many minutes of game. */
   minutes?: number;
+  /** Gets every action of the robot (see whole_game.ts). */
+  log?: Action[];
   onAge?: (age: number, at: Checkpoint) => void;
   onRow?: (row: AgeRow) => void;
   /** Every ten minutes of game: a run cut by the clock goes on from there (first age `now`). */
@@ -68,6 +70,7 @@ export const checkpointOf = (p: Player): Checkpoint => ({ save: serialize(p.s), 
 
 export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): Run {
   const p = new Player(rules, world, o.difficulty), brain = new Brain(p), rows: AgeRow[] = [];
+  p.log = o.log;
   if (o.from) {
     const back = parse(o.from.save);
     if (!back.state) throw new Error(`the checkpoint cannot be read: ${back.problems?.join(", ")}`);

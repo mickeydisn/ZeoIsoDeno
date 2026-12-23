@@ -26,6 +26,8 @@ export class Player {
   readonly spent: Record<string, number> = {};
   private doing = "other";
   launched = false;
+  /** Every action sent, when asked for: played again from a new game, they must give the same game (no gift). */
+  log?: Action[];
 
   constructor(readonly rules: Rules, readonly world: RobotWorld, difficulty: GameState["difficulty"] = "normal") {
     this.s = newGame(rules, { seed: 3, start: { x: 0, y: 0 }, arrival: { x: -90, y: 10 }, world: "robot", wreck: true, difficulty });
@@ -35,6 +37,7 @@ export class Player {
   // ---------- time and actions ----------
 
   send(a: Action): GameEvent[] {
+    this.log?.push(a);
     const r = reduce(this.s, a, this.rules, this.world.view);
     this.s = r.state;
     for (const e of r.events) {
