@@ -54,7 +54,7 @@ export function flockMesh(scene: Scene3D): THREE.Mesh {
   };
 
   const populate = (at: THREE.Vector3) => {
-    if (first && ground(at.x, at.z)) {
+    if (first && scene.mode === "player" && ground(at.x, at.z)) {
       const random = chance(1);
       for (let tries = 0; tries < 60 && first; tries++) {
         const a = random() * Math.PI * 2, r = FIRST[0] + random() * (FIRST[1] - FIRST[0]);

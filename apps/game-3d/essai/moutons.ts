@@ -13,7 +13,8 @@ try {
   const p = await b.newPage();
   await p.setViewport({ width: 1280, height: 720 });
   p.on("pageerror", (e: any) => (fail(), console.log("RATE page", e.message)));
-  p.on("console", (m: any) => m.type() !== "log" && /sheep|shader|WebGL/i.test(m.text()) && console.log("console", m.text().slice(0, 300)));
+  let warnings = 0;
+  p.on("console", (m: any) => /deleted object/.test(m.text()) ? warnings++ : m.type() !== "log" && /sheep|shader|WebGL/i.test(m.text()) && console.log("console", m.text().slice(0, 200)));
   p.on("response", (r: any) => r.status() >= 400 && console.log("MISSING", r.status(), r.url()));
   await p.evaluateOnNewDocument(() => (localStorage.clear(), localStorage.setItem("zeoiso-tuto", "1")));
   await p.goto(`http://127.0.0.1:${port}/game-3d/?direct`, { waitUntil: "domcontentloaded" });
@@ -28,8 +29,8 @@ try {
   await run(`w.player.spawn(H.centre[0] + 0.5, H.centre[1] + 4.2);`);
   await wait(4000);
   await shoot("normal");
-  await p.evaluate(() => (globalThis as any).__w3d.backToPlayer());
-  await wait(5000);
+  await p.evaluate(() => (globalThis as any).__w3d.leave());
+  await wait(8000);
   const look = (x: string, z: string, high: number, back: number) =>
     run(`const x = ${x}, z = ${z}, y = w.world.groundAt(x, z).y; w.controls.target.set(x, y + 0.2, z); w.camera.position.set(x, y + ${high}, z + ${back}); w.controls.update();`);
   await look("H.centre[0]", "H.centre[1]", 1.7, 2.9);
@@ -78,6 +79,19 @@ try {
     return { msWith: mid(times.with), msWithout: mid(times.without), callsWith: a.calls, callsWithout: z.calls, trianglesWith: a.triangles, trianglesWithout: z.triangles };
   `);
   console.log("40 sheep", JSON.stringify(cost));
+  // the same entry without the sheep: are the warnings of the graphics card theirs?
+  const withSheep = warnings;
+  const bare = await b.newPage();
+  await bare.setViewport({ width: 1280, height: 720 });
+  let without = 0;
+  bare.on("console", (m: any) => /deleted object/.test(m.text()) && without++);
+  await bare.setRequestInterception(true);
+  bare.on("request", (r: any) => r.url().includes("/game-3d/animals/") ? r.abort() : r.continue());
+  await bare.goto(`http://127.0.0.1:${port}/game-3d/?direct`, { waitUntil: "domcontentloaded" });
+  await bare.waitForFunction(() => (globalThis as any).__jeu?.session && document.querySelector(".jeu-hud"), { timeout: 90000 });
+  await wait(9000);
+  console.log("warnings 'deleted object': with sheep", withSheep, "without", without);
+  await bare.close();
   await wait(500);
   await shoot("forty");
 

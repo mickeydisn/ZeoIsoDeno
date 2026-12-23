@@ -7,8 +7,8 @@ import { Contact } from "../people/contact.ts";
 
 /** Width of the dark line of the drawings, in metres. */
 const LINE = 0.009;
-/** Soft fill of the sky on the wool, as the people have. */
-const FILL = 0.2;
+/** The drawings already hold their light: taken down so that the sun of the world does not burn the wool white. */
+const TONE = 0xb4ab9c;
 
 const SKIN = `
 attribute vec4 aJoint, aWeight;
@@ -29,14 +29,13 @@ mat4 pose() {
 }
 `;
 
-function skinned<M extends THREE.Material>(material: M, poses: THREE.Texture, from: string, edit?: (s: THREE.Shader) => void): M {
+function skinned<M extends THREE.Material>(material: M, poses: THREE.Texture, from: string): M {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uPose = { value: poses };
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\n${SKIN}`)
       .replace("#include <beginnormal_vertex>", "vec3 objectNormal = (vec4(normal, 0.0) * pose()).xyz;")
       .replace("#include <begin_vertex>", `vec3 transformed = (vec4(${from}, 1.0) * pose()).xyz;`);
-    edit?.(shader);
   };
   material.customProgramCacheKey = () => `animal ${material.type} ${from}`;
   return material;
@@ -63,10 +62,7 @@ export function makeKind(file: AnimalFile, bin: ArrayBuffer, paint: THREE.Textur
   geometry.setIndex(new THREE.BufferAttribute(new Uint16Array(bin, ...mesh.index), 1));
   const poses = new THREE.DataTexture(poseTable(file) as any, file.bones.length * 3, FRAMES * CLIPS.length, THREE.RGBAFormat, THREE.FloatType);
   poses.needsUpdate = true;
-  const body = skinned(new THREE.MeshPhongMaterial({ map: paint, shininess: 0, specular: 0x000000, side: THREE.DoubleSide }), poses, "position", (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace("#include <envmap_fragment>", `#include <envmap_fragment>
-      outgoingLight += diffuseColor.rgb * ${FILL};`);
-  });
+  const body = skinned(new THREE.MeshPhongMaterial({ map: paint, color: TONE, shininess: 0, specular: 0x000000, side: THREE.DoubleSide }), poses, "position");
   const line = skinned(new THREE.MeshBasicMaterial({ color: 0x4a3626, side: THREE.BackSide }), poses, `position + normal * ${LINE}`);
   const depth = skinned(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), poses, "position");
   return { file, geometry, body, line, depth };
