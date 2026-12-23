@@ -8,10 +8,13 @@ import { BuildingView } from "./ui/view.ts";
 import { renderDetails } from "./ui/details.ts";
 import { SingleExports } from "./exports.ts";
 import { type BuildingEdit, checkEdit, emptyEdit, formatEdit, isEmptyEdit } from "@iso-engine/generator/voxelBuilding/edits.ts";
+import type { ruleModels } from "@iso-engine/generator/voxelBuilding/placeable/ruleModels.ts";
 import { setEdit } from "@iso-engine/generator/voxelBuilding/placeable/buildingEdits.ts";
 import { SnapshotHistory } from "../../../libs/web/history.ts";
 import { configClient } from "../../../libs/web/configClient.ts";
 import { jsonBody } from "../../../libs/web/http.ts";
+
+type SheetWish = ReturnType<typeof ruleModels>[number];
 
 export class VoxelBuildingApp {
   buildings: SingleBuilding[] = [];
@@ -19,6 +22,8 @@ export class VoxelBuildingApp {
   current = "";
   /** The buildings exported to 2D: their sheet in the Asset Manager. */
   exported = new Map<string, string>();
+  /** What the rules say of each model's 2D sheet. */
+  sheets = new Map<string, SheetWish>();
   private readonly exports = new SingleExports(this);
   private view!: BuildingView;
   private list!: BuildingList;
@@ -30,13 +35,14 @@ export class VoxelBuildingApp {
   async start(): Promise<void> {
     const status = byId("status");
     try {
-      const state = await fetchJson<{ rules: RulesFiles; sources: Record<string, string>; edits: Record<string, unknown>; exported: Record<string, string> }>("./api/state", { cache: "no-store" });
+      const state = await fetchJson<{ rules: RulesFiles; sources: Record<string, string>; edits: Record<string, unknown>; exported: Record<string, string>; sheets: SheetWish[] }>("./api/state", { cache: "no-store" });
       for (const [id, value] of Object.entries(state.edits)) {
         const edit = checkEdit(value).conf;
         this.edits.set(id, edit), this.saved.set(id, formatEdit(edit)), setEdit(id, edit);
       }
       this.buildings = singleBuildings(state.rules), this.sources = state.sources;
       this.exported = new Map(Object.entries(state.exported));
+      this.sheets = new Map(state.sheets.map((s) => [s.model, s]));
       this.view = new BuildingView(byId<HTMLCanvasElement>("view3d"));
       this.list = new BuildingList(this);
       addEventListener("hashchange", () => this.select(location.hash.slice(1)));

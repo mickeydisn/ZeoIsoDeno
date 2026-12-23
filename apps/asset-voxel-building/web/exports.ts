@@ -30,6 +30,11 @@ async function write(id: string, { image, config }: Sheet): Promise<void> {
 }
 
 export class SingleExports {
+  private sheet(id: string): Sheet {
+    const wish = this.app.sheets.get(id);
+    return isoSheet(id, wish && `4xBldAge${wish.age}`, wish?.dress);
+  }
+
   private seq = 0;
   private busy = false;
   private error = "";
@@ -39,7 +44,7 @@ export class SingleExports {
 
   async show(): Promise<void> {
     const root = byId("exportPanel"), seq = ++this.seq, id = this.app.current;
-    const { image, config } = isoSheet(id);
+    const { image, config } = this.sheet(id);
     const view = {
       name: config.images[0].label,
       state: null as ExportState | null,
@@ -77,7 +82,7 @@ export class SingleExports {
       for (const [n, { id }] of all.entries()) {
         this.progress = `${n + 1} / ${all.length}: ${id} (${written} written)`;
         void this.show();
-        const sheet = isoSheet(id);
+        const sheet = this.sheet(id);
         if (await stateOf(id, sheet) !== "exported") {
           await write(id, sheet), written++;
           this.app.exported.set(id, sheet.config.src);
@@ -98,7 +103,7 @@ export class SingleExports {
       // the 3D game reads the saved edit: the sheet must show the same
       if (this.app.dirty(id)) await this.app.save();
       if (this.app.dirty(id)) throw new Error("the edit could not be saved (see the status line)");
-      const sheet = isoSheet(id);
+      const sheet = this.sheet(id);
       await write(id, sheet);
       this.app.exported.set(id, sheet.config.src);
     } catch (e) {

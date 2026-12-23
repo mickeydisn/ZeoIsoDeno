@@ -18,8 +18,8 @@ import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const read = (path: string) => Deno.readFile(path).catch(() => null);
 
-async function bake(model: string, age: number, check: boolean): Promise<{ written: boolean; bytes: number }> {
-  const { image, config } = isoSheet(model, `4xBldAge${age}`), png = `${ASSET_IMG_ABS}/${SINGLE_GEN_DIR}/${singleGroup(model)}.png`;
+async function bake({ model, age, dress }: ReturnType<typeof ruleModels>[number], check: boolean): Promise<{ written: boolean; bytes: number }> {
+  const { image, config } = isoSheet(model, `4xBldAge${age}`, dress), png = `${ASSET_IMG_ABS}/${SINGLE_GEN_DIR}/${singleGroup(model)}.png`;
   const text = await Deno.readTextFile(assetConfPath(config.group)!).catch(() => null), found = await read(png);
   // the whole sheet is compared: its rows are all the pictures of the model
   const state = await exportState({ config, label: `bld_${model}`, row: 0, picture: image }, text, found);
@@ -38,12 +38,12 @@ if (import.meta.main) {
   const ages = arg("age")?.map(Number), ids = arg("ids"), check = Deno.args.includes("--check");
   const { rules } = checkRules(JSON.parse(await readGameText()));
   const [part, parts] = arg("part")?.[0].split("/").map(Number) ?? [1, 1];
-  const wanted = ruleModels(rules!.builds).filter((m) => (!ages || ages.includes(m.age)) && (!ids || ids.includes(m.model)))
+  const wanted = ruleModels(rules!.builds, rules!.items).filter((m) => (!ages || ages.includes(m.age)) && (!ids || ids.includes(m.model)))
     .filter((_, n) => n % parts === part - 1);
   await Deno.mkdir(`${ASSET_IMG_ABS}/${SINGLE_GEN_DIR}`, { recursive: true });
   let written = 0, total = 0;
-  for (const { model, age } of wanted) {
-    const r = await bake(model, age, check);
+  for (const wish of wanted) {
+    const { model, age } = wish, r = await bake(wish, check);
     total += r.bytes;
     if (r.written) written++, console.log(`${check ? "stale" : "baked"} ${model} (age ${age}) ${r.bytes} bytes`);
   }
