@@ -50,11 +50,11 @@ Deno.test("the village sends its goods to the reserves, again and again", () => 
   p.send({ type: "sendPeople", id: village.id });
   const s = p.s, item = village.gives[0].id;
   const held = () => s.placed.reduce((n, q) => n + (q.store.find((x) => x.id === item)?.n ?? 0), 0);
-  const before = held();
+  for (const q of s.placed) q.store = []; // room in every reserve
   s.time = s.neighbours![village.id].gift!;
   const c = { s, rules, events: [] } as unknown as Ctx;
   stepVillages(c, 0.25);
-  assert(held() > before || c.events.length === 0, "the goods arrive when there is room");
+  assertEquals(held(), village.gives[0].n, "a hamlet sends its goods once");
   assert(s.neighbours![village.id].gift! > s.time);
 });
 
