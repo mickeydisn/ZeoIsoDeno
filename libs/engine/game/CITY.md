@@ -13,6 +13,10 @@ Code: `cityRules.ts` (the table), `cityNeeds.ts`, `city.ts`, `cityOrders.ts`; wi
 A lack punishes nobody: the bonus of the kind sleeps.
 A content craftsman or townsman at a building of age 6 or more: it works 20 % faster.
 
+## What a rank is felt by
+The window says in one sentence what the rank is for (`gives`). A new rank brings a newcomer at once (if a bed is
+free) and the first order, or the next one, 30 s later (from Bourg).
+
 ## Homes rise
 One inhabitant a second moves into a free bed of a better home: hut, then timbered house, then block.
 
@@ -63,7 +67,9 @@ From Bourg, one at a time, 3 minutes after the last answer. `Donner` takes the g
 the reward and lessons; `Non` costs nothing. List: `CITY_ORDERS` in `cityRules.ts`.
 
 ## Seen by the robot
-`deno run -A --no-lock apps/game-rules/tools/city.ts` plays 30 minutes from the start of each age 1 to 6.
+`deno run -A --no-lock apps/game-rules/tools/city.ts` plays 30 minutes from the start of each age 1 to 6 (`MINUTES=65` for longer). It does what the next rank asks:
+homes, bread chain, the goods (`robot/city.ts`). Measured (23/12): Bourg 43 min after the start of age 3; from the
+start of age 6, Bourg 23 min and Ville 52 min. Small changes move these times by several minutes.
 
 ## Not done yet
 Monuments, rocket asking for a capital.

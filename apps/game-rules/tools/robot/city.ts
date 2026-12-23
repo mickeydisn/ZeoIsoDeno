@@ -3,7 +3,7 @@
  * the research that opens the homes asked for, then enough of these homes.
  */
 import { RANKS } from "../../../../libs/engine/game/cityRules.ts";
-import type { GameState, Rules } from "../../../../libs/engine/game/types.ts";
+import type { GameState, Rules, Stack } from "../../../../libs/engine/game/types.ts";
 
 const HOME = { craftsman: "timberhouse", townsman: "townblock" } as const;
 
@@ -17,6 +17,21 @@ export function rankHomes(s: GameState, rules: Rules): { id: string; most: numbe
     const def = rules.builds.find((b) => b.id === HOME[a.kind as keyof typeof HOME]);
     return def && def.age <= s.age ? [{ id: def.id, most: Math.ceil(a.people / (def.houses ?? 1)) }] : [];
   });
+}
+
+/** What must be made for the next rank: the goods of its lines and what its missing buildings cost. */
+export function rankGoods(s: GameState, rules: Rules): Stack[] {
+  const out: Stack[] = [], next = RANKS[(s.city?.rank ?? 0) + 1];
+  if (!next || next.age > s.age) return out;
+  for (const a of next.asks) {
+    if ("made" in a) out.push({ id: a.made, n: Math.max(0, a.n - (s.stats.produced[a.made] ?? 0)) });
+    if ("item" in a) out.push({ id: a.item, n: a.n });
+  }
+  for (const h of rankHomes(s, rules)) {
+    const missing = h.most - s.placed.filter((q) => q.build === h.id).length;
+    if (missing > 0) out.push(...rules.builds.find((b) => b.id === h.id)!.cost.map((c) => ({ id: c.id, n: c.n * missing })));
+  }
+  return out;
 }
 
 /** The researches that open those homes. */
