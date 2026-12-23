@@ -4,6 +4,7 @@
  * et pourquoi, compte l'eau (pont de rondins) et les bâtiments reliés. Il ne pose rien : la page envoie l'action `path`.
  */
 import type { Point } from "@iso-engine/game/types.ts";
+import { findAround } from "./routeAround.ts";
 
 const key = (p: Point) => `${p.x},${p.y}`;
 const SIDES: Point[] = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
@@ -168,7 +169,15 @@ export function planRoute(i: RouteInput): Route {
     const other = judge(options[1].list, i, taken);
     if (!other.bad.length) pick = options[1], res = other;
   }
-  const all = pick.list;
+  let all = pick.list;
+  // something is in the way of both bends: the trail goes round by itself (not the straight line the player holds)
+  if (res.bad.length && !i.straight) {
+    const way = findAround(a, b, (t) => i.hasPath(t) ? 1 : taken.has(key(t)) ? null : i.isWater(t) ? (i.bridge.cost === undefined ? null : 5) : i.reasonOf(t) ? null : 1);
+    const round = way && judge(way, i, taken);
+    if (way && !round!.bad.length) all = way, res = round!;
+    // no way although both ends are free: one short sentence, nothing paid
+    else if (!judge([a, b], i, taken).bad.length) res = { ...res, bad: res.bad.map((x) => ({ ...x, reason: /bridge|water/.test(x.reason) ? x.reason : "no_way" })) };
+  }
   const tiles = all.filter((t) => !i.hasPath(t));
   const wood = res.water * (i.bridge.cost ?? 0);
   const short = res.bad.length === 0 && wood > i.bridge.wood;

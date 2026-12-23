@@ -104,7 +104,7 @@
 .jeu-flows .chain .pic { position: relative; }
 .jeu-flows .chain .pic i { display: block; width: 40px; height: 40px; background: center / contain no-repeat; }
 .jeu-flows .chain .pic b { position: absolute; right: -2px; bottom: -2px; font-size: 14px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
-.jeu-flows .fix { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.jeu-flows .fix { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; height: 46px; overflow: hidden; }
 .jeu-flows summary, .jeu-bag summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .jeu-flows table { width: 100%; border-collapse: collapse; }
 .jeu-flows th { color: var(--dim); font-weight: 600; text-align: right; padding: 2px 4px; }
@@ -171,6 +171,11 @@
 .jeu-bag .stat:nth-child(even) { background: #353535; }
 .jeu-bag .stat span { flex: 1; }
 .jeu-bag .stat b { color: var(--title); }
+/* kept places: the buttons below never move */
+.jeu-bag .stat { white-space: nowrap; overflow: hidden; }
+.jeu-bag .keep-fix { flex: none; height: 42px; display: flex; flex-direction: column; }
+.jeu-bag .keep-said { flex: none; height: 24px; margin: 0; overflow: hidden; white-space: nowrap; }
+.jeu-bag .keep-why { flex: none; height: 48px; margin: 0; overflow: hidden; }
 .jeu-bag .fill { height: 6px; background: #111; overflow: hidden; }
 .jeu-bag .fill i { display: block; height: 100%; background: var(--accent); }
 .jeu-bag .help { margin: 0; color: var(--dim); }

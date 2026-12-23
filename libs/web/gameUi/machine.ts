@@ -14,7 +14,7 @@ import { postsFactor } from "@iso-engine/game/walking.ts";
 import { buildIconUrl } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
 import { lookOf, MOOD_COLOR } from "./status.ts";
-import { type Fix, repairOf, shortWhy } from "./repair.ts";
+import { bedFree, type Fix, repairOf, shortWhy } from "./repair.ts";
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
 
@@ -65,9 +65,12 @@ export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed, fix
       arrow(),
       h("div", { class: "side" }, h("div", { class: "cell big" }, h("i", { style: { "background-image": `url(${iconUrl(def.extractor.item)})` } })))));
   }
+  // asked for more people than are here: why nobody came, in five words
+  const missing = people.length < wantedOf(def, p);
   const repair = fix ? repairOf(s, rules, f, p) : null;
-  if (repair) out.push(h("button", { type: "button", class: "bx-change fix", onclick: () => fix!(repair.fix) }, repair.label));
-  const rest: HTMLElement[] = f.why ? [h("p", { class: "bx-line" }, say(f.why.code, f.why.vars))] : [];
+  // nothing may move under the mouse: what comes and goes has its place kept, empty when there is nothing to say
+  out.push(h("div", { class: "keep-fix" }, repair ? h("button", { type: "button", class: "bx-change fix", onclick: () => fix!(repair.fix) }, repair.label) : null));
+  const rest: HTMLElement[] = [h("p", { class: "bx-line keep-why" }, f.why ? say(f.why.code, f.why.vars) : "")];
   // several people go faster: a post adds them up, a workshop a little less
   const wanted = wantedOf(def, p), speed = w ? crewFactor(Math.max(1, wanted)) : Math.max(1, wanted);
   const pace = promised(s, rules, def), most = Math.round((pace[0]?.n ?? 0) * speed * 10) / 10;
@@ -76,17 +79,31 @@ export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed, fix
     rest.push(h("h3", {}, say("ui_pace")), h("div", { class: "pace" }, h("div", { class: "fill" }, h("i", { style: { width: `${Math.round(part * 100)}%` } })), h("b", {}, say("ui_pace_n", { n: now.toLocaleString("fr-FR"), max: most.toLocaleString("fr-FR") }))));
   }
   const places = placesOf(def);
+  const said = h("p", { class: "bx-line short keep-said" }, missing && people.length ? whyNobody(s, rules) : "");
   const slots = Array.from({ length: places }, (_, k) => h("i", { class: k < people.length ? "here" : k < wanted ? "asked" : "" }));
   out.push(h("div", { class: "crew" }, h("h3", {}, say("ui_crew")), h("div", { class: "slots" }, ...slots),
     h("button", { type: "button", dataset: { crew: String(wanted - 1) }, disabled: wanted <= 0, title: say("ui_crew_less") }, "−"), h("b", {}, `${wanted} / ${places}`),
     h("button", { type: "button", dataset: { crew: String(wanted + 1) }, disabled: wanted >= places, title: say("ui_crew_more") }, "+")));
-  rest.push(h("div", { class: "stats" }, ...people.map((z) => row(z.name, z.why ? say(z.why.code, z.why.vars) : z.carry?.n ? say("ui_carries", { n: z.carry.n, item: nameOf(rules, z.carry.id) }) : say(z.phase === "toPost" ? "ui_on_way" : "ui_at_work"))),
-    ...(people.length < wanted ? [row(say(s.citizens.length ? "ui_waiting" : "ui_nobody"), "")] : [])));
+  const lines = [
+    ...people.map((z) => row(z.name, z.why ? say(z.why.code, z.why.vars) : z.carry?.n ? say("ui_carries", { n: z.carry.n, item: nameOf(rules, z.carry.id) }) : say(z.phase === "toPost" ? "ui_on_way" : "ui_at_work"))),
+    ...(people.length < wanted ? [row(say(s.citizens.length ? "ui_waiting" : "ui_nobody"), "")] : []),
+  ];
+  // one line for each place of the building, empty ones included
+  while (lines.length < places) lines.push(row("\u00a0", ""));
+  out.push(said);
+  rest.push(h("div", { class: "stats" }, ...lines));
   rest.push(...settings(s, rules, say, p, def), ...extras);
   const more = h("details", { class: "more", open: moreOpen }, h("summary", {}, "Plus"), ...rest);
   more.addEventListener("toggle", () => (moreOpen = more.open));
   out.push(more);
   return out;
+}
+
+/** Why nobody came for the place asked, in five words. A free citizen who builds finishes first, then comes. */
+export function whyNobody(s: GameState, rules: Rules): string {
+  const free = s.citizens.filter((z) => z.job === null);
+  if (free.some((z) => z.phase === "build" || z.phase === "toSite")) return "Il finit un chantier.";
+  return free.length ? "Il ne peut pas venir." : bedFree(s, rules) ? "Un habitant arrive bientôt." : "Personne n'est libre.";
 }
 
 /** The numbers a workshop can stop at (0: never). */

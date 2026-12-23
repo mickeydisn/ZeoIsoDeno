@@ -12,6 +12,7 @@ import { nameOf } from "@iso-engine/game/rules.ts";
 import { h } from "../../dom.ts";
 import type { WindowDef } from "../dock/windows.ts";
 import { iconUrl } from "../icons.ts";
+import { askRow } from "./askPictures.ts";
 import { bedFree } from "../repair.ts";
 
 const KINDS: [Kind, string][] = [["villager", "Villageois"], ["craftsman", "Artisans"], ["townsman", "Citadins"]];
@@ -23,7 +24,8 @@ export const cityWindow: WindowDef = {
   id: "city",
   label: "Ville",
   icon: "♜",
-  visible: ({ state }) => state.citizens.length > 0 || state.placed.length > 0,
+  // the wreck of the capsule is not a town: no button in the first minutes
+  visible: ({ state, rules }) => state.citizens.length > 0 || state.placed.some((p) => !rules.builds.find((b) => b.id === p.build)?.salvage),
   stamp: ({ state, rules }) => [state.towns?.map((t) => [townPeople(t), townLacks(t)]), state.city?.rank, state.city?.order, state.city?.content, peopleByKind(state), RANKS[(state.city?.rank ?? 0) + 1]?.asks.map((a) => askState(state, rules, a).have)],
   body(host, again) {
     const { state, rules } = host, rank = state.city?.rank ?? 0, next = RANKS[rank + 1];
@@ -43,14 +45,15 @@ export const cityWindow: WindowDef = {
       if (next.age > state.age) out.push(row(h("b", {}, `Attends l'âge ${next.age} (${rules.ages.find((a) => a.id === next.age)?.name ?? ""}).`)));
       for (const a of next.asks) {
         const { have, need } = askState(state, rules, a);
+        // a met condition stays, ticked: the buttons below do not move
+        out.push(askRow(rules, a, have, need));
         if (have >= need) continue;
-        out.push(row(h("span", {}, "☐"), h("span", { class: "grow" }, ` ${a.text}`), h("b", {}, need > 1 ? `${have} / ${need}` : "")));
         const step = "made" in a && a.made === "bread" ? breadStep(state, rules) : null;
         if (step) rest.push(row(h("span", { class: "dk-muted" }, step)));
       }
       // the one button: a hut brings people, and people are what a rank asks most
       const hut = availableBuilds(state, rules).find((b) => b.houses);
-      if (hut && !bedFree(state, rules)) out.push(h("div", { class: "dk-row dk-next" }, button("Poser une hutte", () => host.arm("Hutte : choisis une place", (x, y) => host.ghost(hut.id, x, y)))));
+      if (hut) out.push(h("div", { class: "dk-row dk-next" }, ...(bedFree(state, rules) ? [] : [button("Poser une hutte", () => host.arm("Hutte : choisis une place", (x, y) => host.ghost(hut.id, x, y)))])));
       rest.push(row(h("b", { class: "dk-muted" }, "Tu gagnes :")));
       rest.push(row(h("span", {}, `${next.gives}.`)));
       for (const gain of next.gains) rest.push(row(h("span", {}, "★"), h("span", { class: "grow" }, ` ${gain}`)));
