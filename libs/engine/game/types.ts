@@ -234,6 +234,8 @@ export interface BuildDef extends WorldBuildDef {
   power?: { gives?: number; needs?: number; grid: "steam" | "electric"; fuel?: { item: string; perMin: number }; radius?: number; sun?: true };
   /** An electric pole: the buildings within `radius` of it are on its network. */
   pole?: { radius: number };
+  /** An arm the player places: it moves pieces from the tile behind to the tile in front (see arms.ts). */
+  arm?: true;
   /** A relay whose carriers are robots, not citizens (see robots.ts). */
   robots?: true;
   /** The builds this one may become, and those it may become once its vein is empty (see upgrade.ts). */
@@ -525,6 +527,8 @@ export interface Placed extends LifePlaced {
   empty?: string;
   /** Generator: seconds left of the piece of fuel that burns. */
   burn?: number;
+  /** An arm: where its claw is (0 behind, 1 in front) and the piece it holds. */
+  arm?: { k: number; item?: string };
 }
 
 export type CitizenPhase =
