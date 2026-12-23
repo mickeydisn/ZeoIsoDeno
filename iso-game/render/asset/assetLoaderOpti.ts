@@ -51,7 +51,8 @@ export class AssetLoaderOpti {
   ): Promise<AssetLoaderOpti> {
     const loader = new AssetLoaderOpti();
     await loader.loadAssetFiles(
-      assetList ?? await fetchAssetConfig(),
+      // a `lazy` group is loaded only by who lists it
+      assetList ?? (await fetchAssetConfig()).filter((g) => !g.lazy),
     );
     return loader;
   }

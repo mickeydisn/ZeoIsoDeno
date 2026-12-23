@@ -63,6 +63,8 @@ export type TypeAssetGroupConfig = {
   imgWidth?: number;
   imgType?: TypeAssetImgType;
   scall?: boolean;
+  /** Not loaded with the whole asset list: only by who asks for this group. */
+  lazy?: boolean;
 };
 
 /**
