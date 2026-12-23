@@ -1209,7 +1209,7 @@ export class GameView {
         this.setTool(null);
         this.hud?.toggleBuilds();
       } else if (action === "sentier") this.setTool(this.tool?.kind === "path" ? null : { kind: "path" });
-      else if (action === "tourner" && this.tool?.kind === "path") this.route.flip = !this.route.flip; // l'autre coude
+      else if (action === "tourner" && this.tool?.kind === "path") this.route.turn(); // by hand, a bend, the other bend
       else if (action === "tourner" && this.tool) this.turn = (this.turn + (e.shiftKey ? 3 : 1)) % 4;
       else if (action === "production") this.hud?.toggleFlows();
       else if (action === "journal") this.hud?.toggleJournal();
