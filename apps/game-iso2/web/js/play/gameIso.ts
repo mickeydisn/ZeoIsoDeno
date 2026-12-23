@@ -96,7 +96,9 @@ export class GameIso extends PlayController {
     if (!hand.tool) return [];
     return [
       ...(hand.tool.kind === "build" ? [{ id: "rotate", icon: "rotate" as const, label: "Tourner", key: "R", press: () => hand.rotate(false) }] : []),
-      { id: "undo", icon: "undo", label: "Annuler", key: "Ctrl Z", press: () => hand.undo(false) },
+      { id: "row", icon: "line", label: "En ligne", key: "Maj", on: hand.row, press: () => void (hand.row = !hand.row) },
+      { id: "copy", icon: "copy", label: "Copier", on: hand.copying, press: () => void (hand.copying = !hand.copying) },
+      { id: "undo", icon: "undo", label: "Annuler", key: "Ctrl Z", ...(hand.history.undoable ? {} : { off: "rien à annuler" }), press: () => hand.undo(false) },
       { id: "drop", icon: "close", label: "Ranger", press: () => hand.set(null) },
     ];
   }

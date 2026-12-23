@@ -7,7 +7,7 @@
  *
  * A place of the rules is drawn in the middle of its tile: point = place + 0.5 (`shift`), for the people as for the plants.
  */
-import type { LandChange, SceneLight, SceneMood as MoodShown, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
+import type { LandChange, SceneItems, SceneLight, SceneMood as MoodShown, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { toLand } from "../../../../../libs/engine/iso/view.ts";
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
@@ -30,7 +30,9 @@ import { aimThings, plantUnder, ringOf, TILE_UP } from "./aim.ts";
 import { boxOf, type Earth, ghostThings, routeThings, squareThings, zoneThings } from "./marks.ts";
 import { nightAt } from "./night.ts";
 import { OutingIso } from "./outing.ts";
-import { pathThings, withRoute } from "./paths.ts";
+import { NetworkScene } from "./network/network.ts";
+import { deckLift } from "./network/paths.ts";
+import { withRoute } from "./paths.ts";
 import { People } from "./people.ts";
 import { buildingThings, leftThings } from "./stateThings.ts";
 import { dirOf, Walk } from "./walk.ts";
@@ -86,7 +88,9 @@ export class SceneIso implements GameScene {
   /** The line in hand. */
   private route: RouteShown | null = null;
   private flats = new Map<string, TileLevel[]>();
-  private paths: unknown = null;
+  private net = this.newNetwork();
+  /** The goods of the belts, to send with the next picture. */
+  private goods: SceneItems | null = null;
   private slow = 0;
   private fogKey = "";
   private storm = false;
@@ -102,7 +106,7 @@ export class SceneIso implements GameScene {
     this.now = parts.now ?? (() => performance.now());
     const { land } = parts;
     this.land = landShown(() => this.parts.land);
-    this.walk = new Walk({ level: land.groundAt, wet: land.wetTile, solids: (x, y) => this.solids(x, y) });
+    this.walk = new Walk({ level: land.groundAt, wet: this.wet, solids: (x, y) => this.solids(x, y) });
   }
 
   /** Always the land shown now: the controller keeps this very object when the map changes. */
@@ -128,7 +132,7 @@ export class SceneIso implements GameScene {
     this.hidden.clear();
     this.flats.clear();
     this.changed = { hide: [], show: [], level: [] };
-    this.walk.ground = { level: land.groundAt, wet: land.wetTile, solids: (x, y) => this.solids(x, y) };
+    this.walk.ground = { level: land.groundAt, wet: this.wet, solids: (x, y) => this.solids(x, y) };
   }
 
   /** One picture: the player walks, the controller works, then what changed is sent and the camera moves. */
@@ -141,8 +145,8 @@ export class SceneIso implements GameScene {
     }
     this.list.set("player", this.mode === "free" ? [] : [this.body()]);
     const change = this.list.flush(), mood = JSON.stringify(this.shown);
-    if (change || mood !== this.sentMood) view.change({ ...change, ...(mood !== this.sentMood ? { mood: this.shown } : {}) });
-    this.sentMood = mood;
+    if (change || this.goods || mood !== this.sentMood) view.change({ ...change, ...(mood !== this.sentMood ? { mood: this.shown } : {}), ...(this.goods ? { items: this.goods } : {}) });
+    this.sentMood = mood, this.goods = null;
     const { hide, show, level } = this.changed;
     if (hide.length || show.length || level.length) {
       view.changeLand({ ...(hide.length ? { hide } : {}), ...(show.length ? { show } : {}), ...(level.length ? { level } : {}) });
@@ -150,6 +154,17 @@ export class SceneIso implements GameScene {
     }
     view.player = this.mode === "free" ? undefined : "player";
     view.update(dt);
+  }
+
+  private newNetwork(): NetworkScene {
+    return new NetworkScene({ level: (x, y) => this.parts.land.naturalAt(x, y), water: (x, y) => this.parts.land.wetTile(x, y) });
+  }
+  /** Water under the feet: not on a bridge. */
+  private wet = (x: number, y: number): boolean => this.parts.land.wetTile(x, y) && !this.state()?.bridges?.[tileKey(x, y)];
+  /** The levels a bridge raises who stands at (x, y). */
+  private deck(x: number, y: number): number {
+    const s = this.state();
+    return s && Object.keys(s.bridges ?? {}).length ? deckLift(s, { level: this.parts.land.naturalAt }, x, y) : 0;
   }
 
   // ---------- the player ----------
@@ -174,7 +189,8 @@ export class SceneIso implements GameScene {
   private body(): SceneSprite {
     const { pos, dir, moving, running, boat } = this.walk, gesture = boat !== null ? "stand" : moving ? "walk" : this.doing.left > 0 ? this.doing.name : "stand";
     const round = (v: number) => Math.round(v * 1000) / 1000;
-    return { kind: "sprite", id: "player", label: `man_astronaut_${gesture}`, x: round(pos.x - 0.5), y: round(pos.y - 0.5), w: 1, h: 1, dir, clear: true, outline: OUTLINE, fps: FPS[gesture] * (moving && running ? 1.5 : 1) };
+    const lift = boat === null ? this.deck(pos.x - 0.5, pos.y - 0.5) : 0;
+    return { kind: "sprite", id: "player", ...(lift ? { lift } : {}), label: `man_astronaut_${gesture}`, x: round(pos.x - 0.5), y: round(pos.y - 0.5), w: 1, h: 1, dir, clear: true, outline: OUTLINE, fps: FPS[gesture] * (moving && running ? 1.5 : 1) };
   }
 
   /** What nobody walks through near a point: trunks, buildings, people. */
@@ -230,7 +246,8 @@ export class SceneIso implements GameScene {
       this.effects.clear();
       this.people.clear();
       for (const owner of [...this.flats.keys()]) this.setLevels(owner, []);
-      this.paths = null;
+      this.net = this.newNetwork();
+      this.goods = { labels: [], at: new Float32Array(0) };
       this.slow = 0;
     },
     forgetPlants: () => {
@@ -260,9 +277,7 @@ export class SceneIso implements GameScene {
     squares: (cells, color) => this.list.set("squares", squareThings(cells, color)),
     route: (route) => {
       this.list.set("route", routeThings(route));
-      const before = this.route;
       this.route = route;
-      if (route || before) this.drawPaths();
     },
     outing: (o, me, dt) => {
       const done = this.outing.update(o, me, dt);
@@ -287,16 +302,14 @@ export class SceneIso implements GameScene {
     }
     for (const owner of gone) this.setLevels(owner, []);
     this.list.set("buildings", buildingThings(s, rules));
-    // the pieces of path only change with the paths and the buildings
-    const paths = `${Object.keys(s.paths).length}|${s.placed.length}|${s.placed.at(-1)?.id}|${Object.values(s.paths).join()}`;
-    if (paths !== this.paths || moved) this.paths = paths, this.drawPaths();
   }
 
   private update(dt: number, s: GameState, rules: Rules, me: Point): void {
     const now = this.now(), huts = s.placed.filter((p) => p.built && rules.builds.find((b) => b.id === p.build)?.houses).map((p) => boxOf(p.cells));
     const inside = (z: Citizen) => huts.some((h) => z.x + 0.5 > h.x + 0.3 && z.x + 0.5 < h.x + h.w - 0.3 && z.y + 0.5 > h.y + 0.3 && z.y + 0.5 < h.y + h.h - 0.3);
     this.rules = rules;
-    this.list.set("people", this.people.things(s, rules, now, inside));
+    this.list.set("people", this.people.things(s, rules, now, inside, (x, y) => this.deck(x, y)));
+    this.network(s, rules);
     if ((this.slow -= dt) > 0) return;
     this.slow = SLOW;
     this.list.set("left", leftThings(s, rules, me, LEFT_REACH, (x, y) => this.parts.land.plantAt(x, y, true)));
@@ -346,10 +359,11 @@ export class SceneIso implements GameScene {
     this.effects.sway(x, y, this.pictureOf(p), () => !this.hidden.has(tileKey(x, y)) && this.changed.show.push([x, y]));
   }
 
-  /** The paths laid and, as they will be, those of the line in hand. */
-  private drawPaths(): void {
-    const s = this.state();
-    if (s) this.list.set("paths", pathThings({ paths: withRoute(s.paths, this.route), placed: s.placed }, (x, y) => this.parts.land.levelAt(x, y)));
+  /** The ways, the wires and all that runs on them, with the line in hand as it will be laid. */
+  private network(s: GameState, rules: Rules): void {
+    const { groups, items } = this.net.update(withRoute(s, this.route), rules, this.now());
+    for (const [owner, things] of Object.entries(groups)) this.list.set(owner, things);
+    if (items) this.goods = items;
   }
 
   /** The levels `owner` gives to some tiles, in the place of those it gave before; none: the land as it was. Only what changes is drawn again. */

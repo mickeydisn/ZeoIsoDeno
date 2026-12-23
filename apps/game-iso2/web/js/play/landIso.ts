@@ -34,6 +34,8 @@ export class LandIso implements SceneLand {
 
   /** The level of tile (x, y): the land's own, or the one the game gave it. */
   groundAt = (x: number, y: number): number => this.flat.get(key(x, y)) ?? this.land.lvlAt(x, y);
+  /** The level drawn before any earthwork. */
+  naturalAt = (x: number, y: number): number => terrace(this.land.naturalAt(x, y));
   /** The one drawn: whole steps (the cartoon ground). */
   levelAt = (x: number, y: number): number => terrace(this.groundAt(x, y));
 

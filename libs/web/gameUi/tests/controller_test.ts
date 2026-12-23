@@ -134,6 +134,22 @@ Deno.test("hand: Shift keeps it full, R turns, the pipette takes the same turned
   assertEquals(g.play.hand.held(), "hut");
 });
 
+Deno.test("hand: En ligne lays any building in a row and stays full, Copier takes the next one clicked", async () => {
+  const { g } = await rich(), { hand } = g.play;
+  g.screen.asks!.hud.build("woodpile");
+  hand.row = true;
+  g.click(26, 24);
+  assertEquals([g.state.placed.length, hand.held(), hand.row], [1, "woodpile", true]);
+  g.screen.asks!.hud.build("hut");
+  hand.copying = true;
+  g.click(28, 27); // nothing there: still waiting for one
+  assertEquals([hand.held(), hand.copying, g.state.placed.length], ["hut", true, 1]);
+  g.click(26, 24);
+  assertEquals([hand.held(), hand.copying, g.state.placed.length], ["woodpile", false, 1]);
+  hand.set(null);
+  assertEquals(hand.row, false);
+});
+
 Deno.test("hand: a refused place shows a red ghost and says why", async () => {
   const { g, scene } = await rich();
   g.state.inventory.slots = [];

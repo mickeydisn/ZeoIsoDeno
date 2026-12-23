@@ -137,6 +137,13 @@ Deno.test("the pictures asked before the trains come are all in the sheets", asy
   assertEquals(TRAIN_PICTURES.filter((l) => !known.has(l)), []);
 });
 
+Deno.test("a square of earth is painted whole without pavement; over two levels it keeps its pieces and steps", () => {
+  const square = { "0,0": "earth", "1,0": "earth", "0,1": "earth", "1,1": "earth" } as Record<string, PathTile>;
+  const of = (level: (x: number) => number) => (pathThings(state(square), { level }) as SceneGround[]).map((t) => t.label);
+  assertEquals(of(() => 0), Array(4).fill("path_earth_fill"));
+  assertEquals(of((x) => x).filter((l) => /fill|pavement/.test(l!)), []);
+});
+
 Deno.test("a path saved as `true` is planks", () => {
   assertEquals([kindOf(true), kindOf("stone")], ["planks", "stone"]);
   assertEquals(labels(pathThings(state({ "0,0": true, "1,0": true }), flat))["net:0,0"], "path_planks_1 NE");

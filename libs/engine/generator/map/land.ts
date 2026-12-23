@@ -138,12 +138,17 @@ export class GameLand {
   /** The land as the grading reads it, for this state. */
   gradeLand(s: GameState): GradeLand {
     return gradeLandOf(s, {
-      level: (x, y) => this.natural.get(key(x, y)) ?? this.lvlAt(x, y),
+      level: (x, y) => this.naturalAt(x, y),
       water: (x, y) => this.wetTile(x, y),
     });
   }
 
   // ---------- a tile ----------
+
+  /** The level of the map itself at (x, y), before any earthwork. */
+  naturalAt(x: number, y: number): number {
+    return this.natural.get(key(x, y)) ?? this.lvlAt(x, y);
+  }
 
   /** Level of sample (x, y), in map levels. */
   lvlAt(x: number, y: number): number {

@@ -1,7 +1,8 @@
 /** The state of a game as things to draw: a site goes by steps, a depot shows how full it is, the paths join. */
 import { assert, assertEquals } from "@std/assert";
 import type { BuildDef, GameState, Placed, Rules } from "../../../libs/engine/game/types.ts";
-import { pathThings, withRoute } from "../web/js/play/paths.ts";
+import { pathThings } from "../web/js/play/network/paths.ts";
+import { withRoute } from "../web/js/play/paths.ts";
 import { buildingThings } from "../web/js/play/stateThings.ts";
 import { JOIN } from "../../../iso-game/protocol/scene.ts";
 
@@ -27,27 +28,17 @@ Deno.test("a depot shows its load by quarters", () => {
 });
 
 Deno.test("a path goes on into its neighbours, its end into the building it reaches", () => {
-  const s = { paths: { "1,0": "earth", "2,0": "earth" }, placed: [placed("woodpile")] } as unknown as GameState;
-  assertEquals(pathThings(s).map((t) => [t.id, t.joins]), [["path-1,0", JOIN.NE | JOIN.SW], ["path-2,0", JOIN.SW]]);
+  const s = { bridges: {}, paths: { "1,0": "earth", "2,0": "earth" }, placed: [placed("woodpile")] } as unknown as GameState;
+  assertEquals(pathThings(s, { level: () => 0 }).map((t) => [t.id, t.joins]), [["net:1,0", JOIN.NE | JOIN.SW], ["net:2,0", JOIN.SW]]);
 });
 
-Deno.test("a path joins its own family only, a square of path has no hole, a lower piece gets a step", () => {
-  const paths = { "0,0": "earth", "1,0": "earth", "0,1": "rail", "1,-1": "belt" } as unknown as GameState["paths"], placed: GameState["placed"] = [];
-  const all = pathThings({ paths, placed }, (x) => x); // one level up at each x
-  assertEquals(all.map((t) => [t.label, t.dir]), [["path_earth_1", "NE"], ["path_earth_4", "NE"], ["path_earth_step", "SW"], ["path_rail_0", "NE"]]);
-  const square = { "0,0": "earth", "1,0": "earth", "0,1": "earth", "1,1": "earth" } as unknown as GameState["paths"];
-  assertEquals(new Set(pathThings({ paths: square, placed }).map((t) => t.label)), new Set(["path_earth_fill"]));
-  assert(pathThings({ paths: square, placed }, (x) => x).every((t) => t.label !== "path_earth_fill")); // two levels: its steps
-});
-
-Deno.test("the path of planks (`true` in a save) has its own pieces, as every kind", () => {
-  assertEquals(pathThings({ paths: { "0,0": true, "1,0": true }, placed: [] }).map((t) => t.label), ["path_planks_1", "path_planks_4"]);
-});
-
-Deno.test("the line in hand is drawn with the very pieces that are laid", () => {
-  const paths = { "0,0": "earth" } as unknown as GameState["paths"], good = [{ x: 1, y: 0 }, { x: 1, y: 1 }], placed: GameState["placed"] = [];
-  const route = { good, bad: [], wet: [], links: [], erase: false, kind: "earth", on: () => false } as Parameters<typeof withRoute>[1];
-  const laid = { ...paths, "1,0": "earth", "1,1": "earth" } as unknown as GameState["paths"];
-  assertEquals(pathThings({ paths: withRoute(paths, route), placed }), pathThings({ paths: laid, placed }));
-  assertEquals(withRoute(paths, { ...route!, erase: true }), paths);
+Deno.test("the line in hand is drawn with the very pieces that are laid, over water as a bridge", () => {
+  const flat = { level: () => 0 }, of = (paths: unknown, bridges = {}) => ({ paths, bridges, placed: [] }) as unknown as GameState;
+  const paths = { "0,0": "earth" }, good = [{ x: 1, y: 0 }, { x: 1, y: 1 }];
+  const route = { good, bad: [], wet: [{ x: 1, y: 1 }], links: [], erase: false, kind: "earth", on: () => false } as Parameters<typeof withRoute>[1];
+  const shown = withRoute(of(paths), route), laid = of({ ...paths, "1,0": "earth", "1,1": "earth" }, { "1,1": true });
+  assertEquals(pathThings(shown, flat as never), pathThings(laid, flat as never));
+  const erased = of(paths);
+  assertEquals(withRoute(erased, { ...route!, erase: true }), erased);
+  assertEquals(withRoute(erased, { ...route!, bad: [{ x: 2, y: 1 }] }), erased);
 });

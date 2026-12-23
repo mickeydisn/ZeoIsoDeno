@@ -48,8 +48,8 @@ export class People {
     }
   }
 
-  /** `now` in ms. `inside`: gone into its hut, not drawn. */
-  things(s: GameState, rules: Rules, now: number, inside: (z: Citizen) => boolean): SceneSprite[] {
+  /** `now` in ms. `inside`: gone into its hut, not drawn. `deck`: the levels a bridge raises who is there. */
+  things(s: GameState, rules: Rules, now: number, inside: (z: Citizen) => boolean, deck: (x: number, y: number) => number = () => 0): SceneSprite[] {
     const speed = rules.settings.citizenSpeed, out: SceneSprite[] = [], alive = new Set<number>();
     for (const z of s.citizens) {
       alive.add(z.id);
@@ -58,7 +58,7 @@ export class People {
       if (now - w.tradeAt > TRADE_EVERY * 1000) w.trade = citizenTrade(s, rules, z), w.tradeAt = now + (z.id % 10) * 50;
       if (z.x !== w.to.x || z.y !== w.to.y) this.go(w, z, now, speed);
       if (inside(z)) continue;
-      out.push(this.sprite(w, z, now));
+      out.push(this.sprite(w, z, now, deck));
     }
     for (const id of this.shown.keys()) if (!alive.has(id)) this.shown.delete(id);
     return out;
@@ -72,13 +72,14 @@ export class People {
     if (far > 0.05) w.dir = dirOf(dx, dy);
   }
 
-  private sprite(w: Shown, z: Citizen, now: number): SceneSprite {
+  private sprite(w: Shown, z: Citizen, now: number, deck: (x: number, y: number) => number): SceneSprite {
     const walks = w.ms > 0 && now < w.at + w.ms + REST;
     const gesture = walks ? (z.carry?.n ? "carry" : "walk") : working(z) ? "work" : "stand";
     const base = {
       kind: "sprite" as const, id: `man-${z.id}`, label: `man_${w.trade}_${z.id % 2 ? "f" : "m"}_${gesture}`, w: 1, h: 1, dir: w.dir, fps: FPS[gesture],
     };
     // the same words while it walks: the worker keeps the time it received them
-    return walks ? { ...base, ...w.from, move: { ...w.to, ms: Math.round(w.ms) } } : { ...base, ...w.to };
+    const up = deck(w.to.x, w.to.y), from = walks ? deck(w.from.x, w.from.y) : up, lift = from || up ? { lift: from } : {};
+    return walks ? { ...base, ...lift, ...w.from, move: { ...w.to, ms: Math.round(w.ms), ...(from || up ? { lift: up } : {}) } } : { ...base, ...lift, ...w.to };
   }
 }
