@@ -43,6 +43,10 @@ export class Hand {
   why = "";
   /** The quick bar of the world being played. */
   hotbar: Hotbar | null = null;
+  /** "En ligne" pressed: the hand stays full, and a drag lays any building side by side, a path straight. */
+  row = false;
+  /** "Copier" pressed: the next building or path clicked goes in the hand. */
+  copying = false;
   readonly history = new History((a) => this.play.session?.dispatch(a) ?? []);
   /** "The same one next to it" (extend.ts). */
   private extending: Help = { from: null };
@@ -66,6 +70,8 @@ export class Hand {
   set(t: Tool | null): void {
     const { scene, route, rules } = this.play;
     this.tool = t;
+    this.copying = false;
+    if (!t) this.row = false;
     this.extending.from = null;
     route.cancel();
     this.ghostKey = "";
@@ -173,6 +179,11 @@ export class Hand {
   /** The button goes down with a tool in hand. `keep`: Shift, the hand stays full. */
   press(button: number, keep: boolean): void {
     const { route, aim, scene } = this.play;
+    if (this.copying && button === 0) {
+      const at = aim.tile, there = hovered(this.play) || (at && this.play.session?.state.paths[tileKey(at.x, at.y)]);
+      if (there) this.pipette();
+      return;
+    }
     if (this.tool?.kind === "path") return route.start(button, aim.tile);
     if (!this.tool) return;
     if (button === 2) return this.set(null);
@@ -180,7 +191,7 @@ export class Hand {
     // set beside the mouse: no row starts from there
     if (!a || !piece || beside || this.tool?.kind !== "build") return;
     const { w, h } = scene.models.size(this.tool.model);
-    this.series = { pieces: [piece], last: a.cells![0], one: w === 1 && h === 1, keep, moved: false };
+    this.series = { pieces: [piece], last: a.cells![0], one: w === 1 && h === 1, keep: keep || this.row, moved: false };
   }
 
   /** The button is let go: all that was placed is one gesture to undo; the hand empties unless Shift was held or a row was drawn. */
@@ -235,7 +246,7 @@ export class Hand {
   /** Homes and street things: a held click dragged along sets them side by side. */
   private layRow(rules: Rules, sr: Series, t: { id: string; model: string }): void {
     const role = rules.builds.find((b) => b.id === t.id)?.role, here = this.placing();
-    if (!here || (role !== "house" && role !== "decor")) return;
+    if (!here || (role !== "house" && role !== "decor" && !this.row)) return;
     const { models } = this.play.scene, { w, h } = models.size(t.model), from = sr.pieces[sr.pieces.length - 1];
     for (const c of this.play.laying.rowPlaces(from, here, w, h)) {
       const cells = tilesOf(models, t.model, c);

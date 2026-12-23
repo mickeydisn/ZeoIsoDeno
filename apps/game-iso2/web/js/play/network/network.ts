@@ -51,8 +51,8 @@ export class NetworkScene {
   private line: Land;
   private state?: GameState;
 
-  /** `natural`: the levels of the map itself, before any earthwork. */
-  constructor(private natural: Land) {
+  /** `natural`: the levels of the map itself, before any earthwork. `sides`: false when the page draws the banks of the graded land itself. */
+  constructor(private natural: Land, private sides = true) {
     this.land = this.line = natural;
     this.gliders = new Gliders(() => this.land);
     this.trains = new TrainThings(this.gliders);
@@ -80,7 +80,7 @@ export class NetworkScene {
     if (laid !== this.laid) {
       this.laid = laid;
       this.ramps = rampsOf(s.paths, this.land, s.ramps);
-      groups["net:paths"] = [...pathThings(s, this.land, this.ramps), ...beltThings(s, this.land), ...earthSides(works, this.land)];
+      groups["net:paths"] = [...pathThings(s, this.land, this.ramps), ...beltThings(s, this.land), ...this.sides ? earthSides(works, this.land) : []];
     }
     // stations, signals (red while a train holds them), poles and wires
     const held = s.rail?.trains.map((t) => `${Math.floor(t.at)}:${t.clear}`).join() ?? "";

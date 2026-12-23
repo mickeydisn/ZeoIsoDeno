@@ -91,12 +91,14 @@ export function earthSides(works: Earthworks, land: Land): SceneGround[] {
   return out;
 }
 
-/** A road tile inside a square of 2 x 2 road tiles: a wide street, painted whole. */
-function wide(paths: Paths, x: number, y: number): boolean {
+/** A road tile inside a flat square of 2 x 2 road tiles: a wide street, painted whole. */
+function wide(paths: Paths, land: Ground, x: number, y: number): boolean {
   return [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([i, j]) =>
-    [[0, 0], [1, 0], [0, 1], [1, 1]].every(([a, b]) => family(paths, x + i + a, y + j + b) === "road")
+    [[0, 0], [1, 0], [0, 1], [1, 1]].every(([a, b]) => family(paths, x + i + a, y + j + b) === "road" && land.level(x + i + a, y + j + b) === land.level(x, y))
   );
 }
+/** The kinds that have a pavement: a square of trodden earth has none. */
+const PAVED = /stone|asphalt/;
 /** The sides then the corners of a street that nothing runs into, as `path_pavement` names them. */
 const EDGES: [string, number, number, number, number][] = [
   ["NE", 1, 0, 0, 0], ["NW", 0, 1, 0, 0], ["SW", -1, 0, 0, 0], ["SE", 0, -1, 0, 0], ["N", 1, 0, 0, 1], ["W", -1, 0, 0, 1], ["S", -1, 0, 0, -1], ["E", 1, 0, 0, -1],
@@ -195,9 +197,9 @@ export function pathThings(s: GameState, land: Land, ramps = rampsOf(s.paths, la
       else if (family(s.paths, x + d.dx, y + d.dy) === "rail" && crossing(s.paths, x + d.dx, y + d.dy)) joins |= d.bit;
     });
     if (!(joins & (joins - 1))) joins |= doors;
-    if (wide(s.paths, x, y)) {
+    if (wide(s.paths, land, x, y)) {
       const fill = `path_${kind}_fill`;
-      return [piece(id, x, y, "road", fill), ...pavements(s.paths, x, y), ...steps(s.paths, land, x, y, kind, fill)];
+      return [piece(id, x, y, "road", fill), ...(PAVED.test(kind) ? pavements(s.paths, x, y) : []), ...steps(s.paths, land, x, y, kind, fill)];
     }
     const label = `path_${kind}_${joins}`;
     return [piece(id, x, y, "road", label, "NE", joins), ...steps(s.paths, land, x, y, kind, label)];

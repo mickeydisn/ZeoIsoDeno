@@ -26,6 +26,7 @@ import { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { initTooltips } from "../hud/tooltip.ts";
 import { GameIso } from "./gameIso.ts";
 import { LandIso } from "./landIso.ts";
+import { TRAIN_PICTURES } from "./network/network.ts";
 import { SceneIso } from "./sceneIso.ts";
 import { StageIso } from "./stageIso.ts";
 
@@ -89,6 +90,7 @@ async function start(): Promise<void> {
   addEventListener("resize", size);
   size();
 
+  client.preload(TRAIN_PICTURES);
   const scene = new SceneIso({ land, view: client, box, models: { modelOf: (def, n, age) => modelOf(def, n, age), size: footprintSize } });
   const jeu = new GameIso({ scene, client, host, canvas, store, worldId: () => `${MAP}-${seed}` });
   const stage = new StageIso(scene, client, () => land, (mode) => jeu.onMode(mode));

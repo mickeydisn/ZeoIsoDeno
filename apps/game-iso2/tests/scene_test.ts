@@ -21,6 +21,7 @@ function fakeLand(level = (_x: number, _y: number) => 0) {
   const taken = new Set<string>(), tree = { x: 8, y: 9, z: 0, sheet: "VoxTree", label: "tree_oak", tree: true };
   return new LandIso({
     lvlAt: level,
+    naturalAt: level,
     wetTile: () => false,
     earth: {} as Record<string, number>,
     sync(s: { earth?: Record<string, number> }) {

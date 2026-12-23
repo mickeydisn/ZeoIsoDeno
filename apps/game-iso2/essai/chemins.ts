@@ -8,7 +8,7 @@ let bad = 0;
 const check = (name: string, ok: boolean, info: unknown = "") => (ok || bad++, console.log(ok ? "OK  " : "RATE", name, JSON.stringify(info)));
 const p = await openGame(port, shots);
 const paths = (): Promise<string[]> => p.ask("Object.keys(__jeu.session.state.paths)");
-const drawn = () => p.ask("JSON.stringify([...__iso.scene.list.wanted.values()].filter((t) => /^(path|step)-/.test(t.id)).map((t) => [t.id, t.label]).sort())");
+const drawn = () => p.ask("JSON.stringify([...__iso.scene.list.wanted.values()].filter((t) => /^net:-?\\d/.test(t.id)).map((t) => [t.id, t.label]).sort())");
 /** Draws a line through points; the pieces shown while dragging must be the ones laid. */
 async function line(name: string, ...at: At[]): Promise<void> {
   const before = (await paths()).length;
@@ -21,13 +21,13 @@ async function line(name: string, ...at: At[]): Promise<void> {
     for (let i = 1; i <= n; i++) await p.mouse(at[k - 1].x + (at[k].x - at[k - 1].x) * i / n + 0.5, at[k - 1].y + (at[k].y - at[k - 1].y) * i / n + 0.5);
   }
   await wait(250);
-  const shown = await drawn(), refused = await p.ask("!!__jeu.trail.grade?.refused");
+  const shown = await drawn(), refused = await p.ask("!!__jeu.trail.grade?.refused || !!__iso.scene.route?.bad.length || !!__iso.scene.route?.wet.length");
   await p.shot(`${name}-preview`);
   await p.page.mouse.up();
   await wait(500);
   await p.page.keyboard.press("Escape");
   await wait(700);
-  const laid = await drawn(), tiles = (await paths()).length - before, steps = (s: string) => s.replace(/\["step[^\]]*\],?/g, "").replace(/,\]$/, "]");
+  const laid = await drawn(), tiles = (await paths()).length - before, steps = (s: string) => s.replace(/\["net:[^:"\]]*:[^\]]*\],?/g, "").replace(/,\]$/, "]");
   check(`${name}: ${refused ? "refused by the ground, shown so" : "laid as shown"}`, (refused ? tiles === 0 : tiles > 0) && steps(shown) === steps(laid), { tiles });
   await p.shot(name);
 }

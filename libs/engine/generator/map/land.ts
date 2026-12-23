@@ -215,7 +215,7 @@ export class GameLand {
   gradeLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns">): GradeLand {
     return gradeLandOf(s, {
       // under the state's earth: the terrace of a town, else the map
-      level: (x, y) => this.towns.size ? this.townLevel(s, x, y) : this.natural.get(key(x, y)) ?? this.lvlAt(x, y),
+      level: (x, y) => this.towns.size ? this.townLevel(s, x, y) : this.naturalAt(x, y),
       water: (x, y) => this.wetTile(x, y),
     });
   }
@@ -225,10 +225,15 @@ export class GameLand {
       const v = this.terraces(t)[key(x, y)];
       if (v !== undefined) return v;
     }
-    return this.natural.get(key(x, y)) ?? this.lvlAt(x, y);
+    return this.naturalAt(x, y);
   }
 
   // ---------- a tile ----------
+
+  /** The level of the map itself at (x, y), before any earthwork. */
+  naturalAt(x: number, y: number): number {
+    return this.natural.get(key(x, y)) ?? this.lvlAt(x, y);
+  }
 
   /** Level of sample (x, y), in map levels. */
   lvlAt(x: number, y: number): number {
