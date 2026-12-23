@@ -27,6 +27,22 @@ function arch(y: number, top: number): Poly[] {
   }).flat();
 }
 
+/** The roadway at `z`: the setts of a paved path (track.ts), every other row shifted, on their joints. */
+function paving(z: number): Poly[] {
+  const rows = 6, long = (2 * END) / 6, wide = (2 * SIDE - 4) / rows, tones = [0xb0b3bb, 0x9da1ab, 0xc1c3c9];
+  return [
+    ...box([0, 0, z], [2 * END, 2 * SIDE, 1], 0x7b7e88),
+    ...Array.from({ length: rows }, (_, j) => {
+      const y = -SIDE + 2 + wide * (j + 0.5), shift = j & 1 ? long / 2 : 0;
+      return Array.from({ length: 7 }, (_, i) => {
+        // cut at the ends of the tile, so two pieces meet on a joint
+        const a = Math.max(-END, -END + long * i - shift), b = Math.min(END, -END + long * (i + 1) - shift);
+        return b - a < 2 ? [] : box([(a + b) / 2, y, z + 1], [b - a - 1.6, wide - 1.6, 1], tones[(i * 2 + j) % 3]);
+      }).flat();
+    }).flat(),
+  ];
+}
+
 /** The deck of level `n`: what the rails or the roadway lie on, and its parapet. */
 function span(n: number, rails: boolean): Poly[] {
   // the rails stay at the level of the banks, the roadway a plank's thickness over them
@@ -39,13 +55,15 @@ function span(n: number, rails: boolean): Poly[] {
     ...both((s) => arch(s * (SIDE - 4), top)),
     // the shade under the vault, so that the arch reads as one
     ...box([0, 0, (FOOT + top - 8) / 2], [2 * (END - PIER), 2, Math.max(1, top - 8 - FOOT)], SHADOW),
-    ...box([0, 0, top + 1.5], [2 * END, 2 * SIDE, 3], rails ? 0x9a8e7a : 0xc6c8ce),
+    ...rails ? box([0, 0, top + 1.5], [2 * END, 2 * SIDE, 3], 0x9a8e7a) : paving(top + 1.5),
     ...rails
       ? [
         ...[-33, -11, 11, 33].flatMap((x) => box([x, 0, top + 4], [9, 72, 2], WOOD_DARK)),
         ...both((s) => box([0, s * GAUGE * 90.5, top + 6.5], [2 * END, 5, 3], STEEL)),
       ]
       : [],
+    // a ledge under the parapet: the deck stands apart from the arches
+    ...both((s) => box([0, s * (SIDE + 2), top - 1], [2 * END, 9, 4], CAP)),
     ...both((s) => [
       ...box([0, s * (SIDE + 1), top + high / 2], [2 * END, 6, high], STONE),
       ...box([0, s * (SIDE + 1), top + high + 1.5], [2 * END, 9, 3], CAP),
