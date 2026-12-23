@@ -64,6 +64,11 @@ export class GameIso extends PlayController {
     this.view.plot = (cells, s, r) => scene.gradedLand.view.plot!(cells, s, r);
     this.view.town = (site, s) => scene.gradedLand.view.town!(site, s);
     listenPlay(canvas, this);
+    // a click on a town, with nothing in hand, opens its window: the map, as in the 3D
+    canvas.addEventListener("pointerup", (e) => {
+      const tile = this.aim.tile;
+      if (e.button === 0 && !this.hand.tool && tile && scene.towns.at(tile.x, tile.y) !== null) screen.windows.toggle("map");
+    });
     this.ready.then(() => {
       this.isoHud = hud;
       if (hud) hud.shell = this.shell();

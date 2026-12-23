@@ -36,6 +36,7 @@ import { deckLift } from "./network/paths.ts";
 import { withRoute } from "./paths.ts";
 import { People } from "./people.ts";
 import { buildingThings, leftThings } from "./stateThings.ts";
+import { Towns, WALK_STEP } from "./townThings.ts";
 import { dirOf, Walk } from "./walk.ts";
 
 /** What the scene asks of the drawing: `SceneClient` in the page, a list in a test. */
@@ -78,6 +79,12 @@ export class SceneIso implements GameScene {
   private effects = new Effects();
   private people = new People();
   private outing = new OutingIso();
+  readonly towns = new Towns({
+    wet: (x, y) => this.parts.land.land.wetTile(x, y),
+    level: (x, y) => this.parts.land.levelAt(x, y),
+    dropped: (t) => this.gradedLand.townGrade(t, { paths: {}, placed: [] }).dropped,
+  });
+  private townWait = 0;
   private state: () => GameState | null = () => null;
   private rules: Rules | null = null;
   private shown: MoodShown = { kind: "mood", night: 0, lights: [] };
@@ -246,6 +253,8 @@ export class SceneIso implements GameScene {
       this.list.clear();
       this.effects.clear();
       this.people.clear();
+      this.towns.clear();
+      this.townWait = 0;
       for (const owner of [...this.flats.keys()]) this.setLevels(owner, []);
       this.net = this.newNetwork();
       this.goods = { labels: [], at: new Float32Array(0) };
@@ -266,7 +275,7 @@ export class SceneIso implements GameScene {
       this.slow = 0;
     },
     // no plant leans over what is built: a tile round it is cleared
-    covered: (s) => s.placed.flatMap((p) => ringOf(p.cells)),
+    covered: (s) => [...s.placed.flatMap((p) => ringOf(p.cells)), ...(this.rules ? this.towns.covered(s, this.rules) : [])],
     streets: () => [],
     aim: (aim, tool) => {
       this.tool = tool;
@@ -314,6 +323,11 @@ export class SceneIso implements GameScene {
     const inside = (z: Citizen) => huts.some((h) => z.x + 0.5 > h.x + 0.3 && z.x + 0.5 < h.x + h.w - 0.3 && z.y + 0.5 > h.y + 0.3 && z.y + 0.5 < h.y + h.h - 0.3);
     this.rules = rules;
     this.list.set("people", this.people.things(s, rules, now, inside, (x, y) => this.deck(x, y)));
+    if ((this.townWait -= dt) <= 0) {
+      const { camera, window } = this.parts.view, middle = toLand(camera.view, window, window.w / 2, window.h / 2, this.parts.land.levelAt(Math.floor(me.x), Math.floor(me.y)));
+      this.townWait = WALK_STEP;
+      this.list.set("towns", this.towns.things(s, rules, [me, middle], now / 1000));
+    }
     this.network(s, rules);
     if ((this.slow -= dt) > 0) return;
     this.slow = SLOW;
