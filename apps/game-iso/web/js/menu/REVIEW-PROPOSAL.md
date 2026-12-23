@@ -22,11 +22,6 @@ Proposed path: fix bugs (Phase 1, ~1h) → small API redesign that stays backwar
 
 ---
 
-**Status (2026-12-22): all four phases done.** The menu is split (`headMenu.ts` + `head/`), has one state object and the
-`onSelect` / `onParam` callbacks (`control/toolController.ts`), `toolId` on the tools, `destroy()`, the CSS in
-`web/styles/`, and no more radios. B10: `brushStrength` is an engine setting (smooth colours, random shade). Brush size:
-one per tool, remembered. Tooltips on every button (`hud/tooltip.ts`). The text below is the review as it was written.
-
 ## 1. What works well (keep)
 
 - **Declarative config** (`MenuTab` / `SubTool` / `ParamConfig`) – sections are easy to read and add.
@@ -175,10 +170,3 @@ Developer keyboard shortcuts (tab/sub/brush size) are optional for desktop testi
 **Status (2026-12-16):** Phase 1 done except B10 (`brushStrength` needs a strength setting in the game engine first; `random_shade` has none). Phase 3 done, including the swipe `wrap` option (`initHeadMenu(worker, { tabs, wrap: true })`, off by default). Brush size per tool vs. global (§3.5) is still open.
 
 Phase 1 can be done right away without changing how sections are written. Tell me which phases you want and I'll implement them.
-
-## Decisions (2026-12-22)
-
-- **B10, brush strength: fixed.** `brushStrength` is a setting of the engine now; `control/toolController.ts` sends it.
-- **Brush size (§3.5): per tool.** Each brush tool remembers its own size (`control/brushMemory.ts`). No global size.
-- **Old code:** `js/simplex-noise.js` removed (imported nowhere; the engine has `libs/engine/core/simplexNoise.ts`).
-  The `_archive` folders stay: the owner keeps his old work.

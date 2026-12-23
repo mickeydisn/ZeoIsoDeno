@@ -1,4 +1,5 @@
 /** Collisions, keyboard axes, the day clock, tap to inspect, the minimap. */
+import { GAME2_OPTIONS } from "@iso-game/protocol/gameOptions.ts";
 import { assert, assertEquals } from "@std/assert";
 import { collide, isSolidTile } from "../handlers/game/handler/collision.ts";
 import { settle, tickUpdateKeyboard } from "../handlers/game/handler/tickUpdateKeyboard.ts";
@@ -85,7 +86,7 @@ Deno.test("a tap on a box opens it, even with a citizen on the tile beside", () 
   const sent: string[] = [];
   const ctx = {
     tools: { activeKey: () => null },
-    services: { map: { getTileNoGen: (x: number, y: number) => tiles[`${x},${y}`] } },
+    services: { options: GAME2_OPTIONS, map: { getTileNoGen: (x: number, y: number) => tiles[`${x},${y}`] } },
     emit: (name: string) => sent.push(name),
   };
   inspectFeature.beforeClick!({ x: 4, y: 5 }, ctx as unknown as Parameters<NonNullable<typeof inspectFeature.beforeClick>>[1]);

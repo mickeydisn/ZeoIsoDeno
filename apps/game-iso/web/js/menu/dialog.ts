@@ -12,7 +12,7 @@
  * There is no Close button: changing tab / tool closes it (headMenu.ts),
  * and so does Escape.
  *
- * Shared classes (styles/dialog.css; use them instead of inline styles):
+ * Shared classes (use them instead of inline styles):
  *   .dlg-btn (.is-primary)            big touch button
  *   .dlg-field / .dlg-label / .dlg-input / .dlg-box   form rows
  *   .dlg-grid + .dlg-card (.is-selected) / .dlg-card-title / .dlg-card-text
@@ -28,6 +28,151 @@ export interface DialogPanel {
   foot: HTMLElement;
 }
 
+const STYLE_ID = "DialogStyle";
+
+const DIALOG_CSS = /* css */ `
+  #mainDialog[open] { display: flex; }
+
+  .dlg {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    background: rgba(58, 58, 58, 0.94);
+    border-radius: 1rem;
+    color: #fff;
+    font-family: monospace;
+    text-align: left;
+    overflow: hidden;
+  }
+
+  .dlg-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .dlg-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 1.2rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .dlg-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 1rem;
+  }
+  /* body whose child manages its own scrolling (e.g. two-pane lists) */
+  .dlg-body.is-fill { overflow: hidden; padding: 0; }
+  .dlg-body.is-fill > * { flex: 1; min-height: 0; }
+
+  .dlg-foot {
+    flex: none;
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    padding: .75rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .dlg-foot:empty { display: none; }
+
+  .dlg-btn {
+    min-height: 48px;
+    padding: 0 1.25rem;
+    border: none;
+    border-radius: 24px;
+    background: #000;
+    color: #fff;
+    font-family: monospace;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: scale 0.12s ease, background 0.15s ease;
+  }
+  .dlg-btn:active { scale: 0.95; }
+  .dlg-btn:disabled { opacity: 0.4; cursor: default; }
+  .dlg-btn.is-primary { background: #4a7; }
+
+  .dlg-field { display: flex; flex-direction: column; gap: 4px; }
+  .dlg-label {
+    font-size: .8rem;
+    opacity: .6;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .dlg-input {
+    padding: 10px;
+    border-radius: .5rem;
+    border: 1px solid #555;
+    background: #333;
+    color: #fff;
+    font-family: monospace;
+    font-size: 1rem;
+    resize: vertical;
+  }
+  .dlg-box {
+    padding: 12px;
+    border-radius: .5rem;
+    background: #222;
+    border: 1px solid #444;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.5;
+  }
+
+  .dlg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  .dlg-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: .75rem;
+    background: #333;
+    border: 2px solid #555;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.2s ease, border-color 0.2s ease, scale 0.12s ease;
+  }
+  .dlg-card:active { scale: 0.97; }
+  .dlg-card.is-selected { background: #4a7; border-color: #6c9; }
+  .dlg-card-title { font-weight: bold; font-size: .95rem; }
+  .dlg-card-text { font-size: .75rem; opacity: .7; }
+
+  .dlg-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    background: #333;
+    border-radius: .75rem;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .dlg-empty { opacity: .6; text-align: center; padding: 2rem 0; }
+`;
+
 export class DialogManager {
   private element: HTMLDialogElement | null = null;
   private ready = false;
@@ -41,6 +186,13 @@ export class DialogManager {
     if (!this.element) {
       console.error("Dialog element with ID 'mainDialog' not found.");
       return null;
+    }
+
+    if (!document.getElementById(STYLE_ID)) {
+      const style = document.createElement("style");
+      style.id = STYLE_ID;
+      style.textContent = DIALOG_CSS;
+      document.head.appendChild(style);
     }
 
     // Non-modal dialogs don't close on Escape by themselves

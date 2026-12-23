@@ -20,6 +20,8 @@ export const tickUpdateKeyboard = (
   keyboardAction: TypeKeysActionUpdate,
   tileLvl: TileLvlAt,
   solid?: SolidAt,
+  /** false (version 1): an axis no key pushes keeps where the player left it. */
+  slide = true,
 ) => {
   const speed = playerSpeed(_stt);
 
@@ -44,8 +46,8 @@ export const tickUpdateKeyboard = (
   }
 
   // if move : an axis no key pushes slides back to the middle of its tile.
-  let xf = vecD.x ? _stt.playerState.xf + vecDSpeed.x : settle(_stt.playerState.xf, speed);
-  let yf = vecD.y ? _stt.playerState.yf + vecDSpeed.y : settle(_stt.playerState.yf, speed);
+  let xf = vecD.x || !slide ? _stt.playerState.xf + vecDSpeed.x : settle(_stt.playerState.xf, speed);
+  let yf = vecD.y || !slide ? _stt.playerState.yf + vecDSpeed.y : settle(_stt.playerState.yf, speed);
   xf = Math.abs(xf - Math.round(xf)) < .001 ? Math.round(xf) : xf;
   yf = Math.abs(yf - Math.round(yf)) < .001 ? Math.round(yf) : yf;
 

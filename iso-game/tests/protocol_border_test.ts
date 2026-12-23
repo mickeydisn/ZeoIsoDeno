@@ -1,7 +1,7 @@
 /**
  * The border between the worker and the web app is `iso-game/protocol/`.
  *
- * - iso-game/ never imports the web app (`@game-page` or apps/game-iso/web).
+ * - iso-game/ never imports the web app (`@iso-web` or apps/game-iso/web).
  * - apps/game-iso/web/js/ and apps/game-iso2/web/js/ import the engine only from
  *   `protocol/`; the one exception is the bundler entry `gameWorker.ts`, which
  *   loads the worker.
@@ -48,7 +48,7 @@ Deno.test("iso-game/ imports nothing from the web app", async () => {
   for await (const file of tsFiles(GAME)) {
     for (const spec of await imports(file)) {
       const t = target(file, spec);
-      if (t.startsWith("@game-page/") || t.startsWith(join(ROOT, "apps"))) {
+      if (t.startsWith("@iso-web/") || t.startsWith(join(ROOT, "apps"))) {
         bad.push(`${relative(ROOT, file)}: ${spec}`);
       }
     }

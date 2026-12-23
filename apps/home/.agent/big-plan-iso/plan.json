@@ -1595,8 +1595,8 @@
       ],
       "nextStep": "Faire l'onglet Bâtir avec ses catégories dans la bande du bas.",
       "where": [
-        "apps/game-iso/web/js/menu/headMenu.ts",
-        "apps/game-iso/web/js/menu/head",
+        "apps/game-iso2/web/js/menu/headMenu.ts",
+        "apps/game-iso2/web/js/menu/head",
         "apps/game-iso/web/js/menu/sections"
       ],
       "tasks": [
@@ -1663,7 +1663,7 @@
       "ideas": [],
       "nextStep": "Afficher la quête en cours et le jour avec le style des cartes de game-iso.",
       "where": [
-        "apps/game-iso/web/js/hud",
+        "apps/game-iso2/web/js/hud",
         "apps/game-iso/web/js/menu/infoCard.ts"
       ],
       "tasks": [
@@ -1710,7 +1710,7 @@
           "state": "todo",
           "effort": "S",
           "where": [
-            "apps/game-iso/web/js/hud/minimap.ts"
+            "apps/game-iso2/web/js/hud/minimap.ts"
           ]
         }
       ]
@@ -1800,7 +1800,7 @@
       "nextStep": "Afficher l'écran titre avec Continuer et Nouvelle partie.",
       "where": [
         "libs/web/gameUi/start",
-        "apps/game-iso/web/js/hud/startPanel.ts"
+        "apps/game-iso2/web/js/hud/startPanel.ts"
       ],
       "tasks": [
         {
@@ -2401,7 +2401,7 @@
       "nextStep": "Donner à la page iso la même prise que la 3D et relancer l'essai des sauvegardes.",
       "where": [
         "apps/game-3d/essai",
-        "apps/game-iso/essai"
+        "apps/game-iso2/essai"
       ],
       "tasks": [
         {

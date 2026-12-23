@@ -7,8 +7,8 @@
  *   - openAssetDialog(id)    – Assets used in this config only
  */
 
-import { dialogs } from "@game-page/js/menu/dialog.ts";
-import { fetchFullConfig } from "@game-page/js/menu/dialogs/building/fetch.ts";
+import { dialogs } from "@iso-web/js/menu/dialog.ts";
+import { fetchFullConfig } from "@iso-web/js/menu/dialogs/building/fetch.ts";
 
 // ============================================================================
 // DIALOG 3: ASSETS used in config only

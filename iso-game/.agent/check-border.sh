@@ -8,11 +8,11 @@ check() { # name, grep output that must be empty
   if [ -n "$2" ]; then echo "FAIL: $1"; echo "$2"; fail=1; else echo "ok:   $1"; fi
 }
 
-check "libs/ imports nothing from iso-game/, @game-page or apps/" \
-  "$(grep -rnE "from [\"'].*(iso-game|@iso-game|@game-page|/apps/)" libs --include='*.ts' | grep -v '/tests/')"
+check "libs/ imports nothing from iso-game/, @iso-web or apps/" \
+  "$(grep -rnE "from [\"'].*(iso-game|@iso-game|@iso-web|/apps/)" libs --include='*.ts' | grep -v '/tests/')"
 
-check "iso-game/ (outside 3d/) has no Deno.*, oak, document., three.js or @game-page (code, not comments)" \
-  "$(grep -rnE "Deno\.|oak|document\.|@game-page|from [\"']three|/3d/" iso-game --include='*.ts' \
+check "iso-game/ (outside 3d/) has no Deno.*, oak, document., three.js or @iso-web (code, not comments)" \
+  "$(grep -rnE "Deno\.|oak|document\.|@iso-web|from [\"']three|/3d/" iso-game --include='*.ts' \
       --exclude-dir=tests --exclude-dir=.agent --exclude-dir=3d | grep -vE ':[0-9]+:\s*(//|\*|/\*)')"
 
 check "no module global for the services (getInstance) outside persistence/ and runtime/services.ts" \

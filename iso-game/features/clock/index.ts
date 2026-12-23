@@ -1,4 +1,5 @@
 // The clock feature: moves the game time and announces each new day.
+import { emitNews } from "@iso-game/protocol/toScreen.ts";
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
 import { gameAction } from "@iso-game/tools/gameAction.ts";
 import type { TGameHandlerAction, TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
@@ -16,7 +17,7 @@ export const setClock: TGameHandlerAction<EventSetClock> = gameAction<EventSetCl
     ctx.services.state.clockTime = time;
     const event = dayEvent(time);
     ctx.services.state.clockHour = event.hour;
-    ctx.emit("newDay", event);
+    emitNews(ctx.emit, "newDay", event);
   },
 );
 

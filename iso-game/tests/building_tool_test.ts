@@ -1,4 +1,5 @@
 /** The building tool of the 2D page: a tap grows the chosen building, and the tap with no tool reads it. */
+import { GAME2_OPTIONS } from "@iso-game/protocol/gameOptions.ts";
 import { assert, assertEquals } from "@std/assert";
 import { building } from "@iso-engine/generator/building/tests/buildings.ts";
 import { createMapModel } from "../runtime/mapModel.ts";
@@ -19,7 +20,7 @@ function game() {
   });
   const events: { name: string; payload: Record<string, unknown> }[] = [];
   const ctx = {
-    services: model,
+    services: { ...model, options: GAME2_OPTIONS },
     tools: new ToolService(FEATURES),
     emit: (name: string, payload: Record<string, unknown>) => events.push({ name, payload }),
   } as unknown as TGameHandlerContext;

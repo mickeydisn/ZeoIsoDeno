@@ -22,6 +22,7 @@ import {
 } from "@iso-game/map/persistence/db/mapWebDatabase.ts";
 import { GameState } from "@iso-game/runtime/state/gameState.ts";
 import { World } from "@iso-game/world/world.ts";
+import { GAME1_OPTIONS, type GameOptions } from "@iso-game/protocol/gameOptions.ts";
 import { BuildingActions } from "@iso-game/generators/building/buildingActions.ts";
 
 export type ServicesOptions = {
@@ -68,6 +69,8 @@ export type GameServices = {
   world: World;
   /** Player, mouse and view config. */
   state: GameState;
+  /** What the page asked for (`initWorker`); version 1 until then. */
+  options: GameOptions;
 };
 
 /** Build the services once, when the worker starts. */
@@ -99,5 +102,6 @@ export function createServices(opts: ServicesOptions = {}): GameServices {
     chunkSync,
     db: persistence.db,
     state: new GameState(),
+    options: { ...GAME1_OPTIONS },
   };
 }
