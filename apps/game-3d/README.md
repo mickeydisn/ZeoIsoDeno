@@ -24,5 +24,5 @@ An iso version of the game uses the same controller and screen: give `PlayContro
 - Notes: `.agent/GAME.md`
 
 ## Tools (`tools/`)
-- `writeConfigs.ts`: writes `iso-config/batiments-posables/` from `iso-game/3d/placeableData.ts` (a test checks that both stay the same).
+- `writeConfigs.ts`: writes `iso-config/batiments-posables/` from `libs/engine/generator/voxelBuilding/placeable/placeableData.ts` (a test checks that both stay the same).
 - `cut-icons.py`: cuts a sheet of icons on a magenta background into `libs/web/itemIconsData.ts`.
