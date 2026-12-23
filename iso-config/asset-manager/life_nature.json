@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "group": "life_nature",
+  "mgroup": "life",
+  "src": "life/life_nature.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "anchor": [
+    96,
+    216
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "vox_stump"
+    },
+    {
+      "row": 1,
+      "label": "vox_stump_pine"
+    },
+    {
+      "row": 2,
+      "label": "vox_young_tree"
+    },
+    {
+      "row": 3,
+      "label": "vox_young_pine"
+    },
+    {
+      "row": 4,
+      "label": "vox_young_bush"
+    },
+    {
+      "row": 5,
+      "label": "vox_cut"
+    },
+    {
+      "row": 6,
+      "label": "vox_young_rock"
+    },
+    {
+      "row": 7,
+      "label": "vox_field_bare"
+    },
+    {
+      "row": 8,
+      "label": "vox_field_sprout"
+    },
+    {
+      "row": 9,
+      "label": "vox_field_green"
+    },
+    {
+      "row": 10,
+      "label": "vox_field_ripe"
+    },
+    {
+      "row": 11,
+      "label": "vox_field_stubble"
+    }
+  ]
+}

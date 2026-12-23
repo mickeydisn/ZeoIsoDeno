@@ -50,6 +50,8 @@ export type TypeAssetImageConfig = {
   "8axes"?: boolean;
   /** Folder groups: the image's own PNG, in the folder `src`. */
   file?: string;
+  /** "anim": frames of this image (default ASSET_ANIM_FRAMES). */
+  frames?: number;
 };
 
 export type TypeAssetGroupConfig = {
@@ -63,6 +65,10 @@ export type TypeAssetGroupConfig = {
   imgWidth?: number;
   imgType?: TypeAssetImgType;
   scall?: boolean;
+  /** Cell px of the tile's front vertex, when the cell is not 192 x 224. */
+  anchor?: [number, number];
+  /** Tiles the drawing stands on. */
+  footprint?: [number, number];
 };
 
 /**
@@ -107,7 +113,7 @@ export function assetImageCells(
   const row = assetImageRow(imgType, image, idx);
   if (imgType === "anim") {
     return ASSET_DIRS_ANIM.flatMap((dir, r) =>
-      Array.from({ length: ASSET_ANIM_FRAMES }, (_, frame) => ({ dir, col: frame, row: row + r, frame }))
+      Array.from({ length: image.frames ?? ASSET_ANIM_FRAMES }, (_, frame) => ({ dir, col: frame, row: row + r, frame }))
     );
   }
   if (imgType === "perso") {

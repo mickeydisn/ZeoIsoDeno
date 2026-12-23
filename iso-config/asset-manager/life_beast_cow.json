@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "group": "life_beast_cow",
+  "mgroup": "life",
+  "src": "life/life_beast_cow.png",
+  "imgType": "anim",
+  "imgWidth": 160,
+  "imgHeight": 184,
+  "anchor": [
+    80,
+    176
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "beast_cow_stand",
+      "frames": 1
+    },
+    {
+      "row": 8,
+      "label": "beast_cow_walk",
+      "frames": 6
+    },
+    {
+      "row": 16,
+      "label": "beast_cow_eat",
+      "frames": 4
+    },
+    {
+      "row": 24,
+      "label": "beast_cow_lie",
+      "frames": 1
+    }
+  ]
+}

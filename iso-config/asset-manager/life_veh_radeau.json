@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "group": "life_veh_radeau",
+  "mgroup": "life",
+  "src": "life/life_veh_radeau.png",
+  "imgType": "anim",
+  "imgWidth": 200,
+  "imgHeight": 104,
+  "anchor": [
+    100,
+    89
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "veh_radeau",
+      "frames": 1
+    }
+  ]
+}

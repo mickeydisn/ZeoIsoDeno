@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "group": "life_belts",
+  "mgroup": "life",
+  "src": "life/life_belts.png",
+  "imgType": "default",
+  "imgWidth": 144,
+  "imgHeight": 80,
+  "anchor": [
+    72,
+    72
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "belt_straight_0"
+    },
+    {
+      "row": 1,
+      "label": "belt_straight_1"
+    },
+    {
+      "row": 2,
+      "label": "belt_straight_2"
+    },
+    {
+      "row": 3,
+      "label": "belt_straight_3"
+    },
+    {
+      "row": 4,
+      "label": "belt_left_0"
+    },
+    {
+      "row": 5,
+      "label": "belt_left_1"
+    },
+    {
+      "row": 6,
+      "label": "belt_left_2"
+    },
+    {
+      "row": 7,
+      "label": "belt_left_3"
+    },
+    {
+      "row": 8,
+      "label": "belt_right_0"
+    },
+    {
+      "row": 9,
+      "label": "belt_right_1"
+    },
+    {
+      "row": 10,
+      "label": "belt_right_2"
+    },
+    {
+      "row": 11,
+      "label": "belt_right_3"
+    },
+    {
+      "row": 12,
+      "label": "strap_straight_0"
+    },
+    {
+      "row": 13,
+      "label": "strap_straight_1"
+    },
+    {
+      "row": 14,
+      "label": "strap_straight_2"
+    },
+    {
+      "row": 15,
+      "label": "strap_straight_3"
+    },
+    {
+      "row": 16,
+      "label": "strap_left_0"
+    },
+    {
+      "row": 17,
+      "label": "strap_left_1"
+    },
+    {
+      "row": 18,
+      "label": "strap_left_2"
+    },
+    {
+      "row": 19,
+      "label": "strap_left_3"
+    },
+    {
+      "row": 20,
+      "label": "strap_right_0"
+    },
+    {
+      "row": 21,
+      "label": "strap_right_1"
+    },
+    {
+      "row": 22,
+      "label": "strap_right_2"
+    },
+    {
+      "row": 23,
+      "label": "strap_right_3"
+    }
+  ]
+}

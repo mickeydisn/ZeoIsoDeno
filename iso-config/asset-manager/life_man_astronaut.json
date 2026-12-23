@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "group": "life_man_astronaut",
+  "mgroup": "life",
+  "src": "life/life_man_astronaut.png",
+  "imgType": "anim",
+  "imgWidth": 144,
+  "imgHeight": 176,
+  "anchor": [
+    72,
+    168
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "man_astronaut_stand",
+      "frames": 1
+    },
+    {
+      "row": 8,
+      "label": "man_astronaut_walk",
+      "frames": 6
+    },
+    {
+      "row": 16,
+      "label": "man_astronaut_gather",
+      "frames": 4
+    },
+    {
+      "row": 24,
+      "label": "man_astronaut_chop",
+      "frames": 4
+    },
+    {
+      "row": 32,
+      "label": "man_astronaut_mine",
+      "frames": 4
+    },
+    {
+      "row": 40,
+      "label": "man_astronaut_build",
+      "frames": 4
+    }
+  ]
+}
