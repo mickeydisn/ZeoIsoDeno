@@ -2,7 +2,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { CAR } from "@iso-engine/game/trains.ts";
-import { COAL_TANK, WAGON_CAP } from "@iso-engine/game/trainCargo.ts";
+import { WAGON_CAP } from "@iso-engine/game/trainCargo.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import type { Train } from "@iso-engine/game/trainTypes.ts";
 import { along } from "./trainCurve.ts";
@@ -138,9 +138,8 @@ export class TrainView {
         r.position.y = 0.21 + Math.sin(a) * 0.07;
         r.position.z = -0.05 + Math.cos(a) * 0.07;
       });
-      // the tender shows its coal, the wagons their cargo
-      if (i === 1) fill(car, "coal", t.coal / COAL_TANK);
-      else if (i) fill(car, t.cargo[i - 2]?.id, (t.cargo[i - 2]?.n ?? 0) / WAGON_CAP);
+      // the coal of the tender (car 1) is part of its drawing; the wagons show their cargo
+      if (i > 1) fill(car, t.cargo[i - 2]?.id, (t.cargo[i - 2]?.n ?? 0) / WAGON_CAP);
     });
     const loco = v.cars[0].group;
     loco.updateMatrixWorld();

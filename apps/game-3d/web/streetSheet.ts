@@ -20,18 +20,26 @@ const ON_PAVEMENT = new Set(["kiosk", "postercolumn", "carriage", "cafetables"])
 /** Squares per tile side of the surface. */
 const FINE = 8;
 
+/** The tiles of the things that stand on a pavement, each with its building. Pure. */
+export function pavementThings(s: Pick<GameState, "placed">): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const p of s.placed ?? []) if (ON_PAVEMENT.has(p.build)) for (const c of p.cells) out.set(tileKey(c.x, c.y), p.build);
+  return out;
+}
+
 /** The tiles drawn as streets: stone paths that are part of a 2 x 2 square of stone. Pure. */
 export function streetTiles(s: Pick<GameState, "paths" | "age" | "bridges" | "placed">): Set<string> {
   const out = new Set<string>();
   if (s.age < STREET_AGE) return out;
-  const stone = (x: number, y: number) => s.paths[tileKey(x, y)] === "stone" && !s.bridges?.[tileKey(x, y)];
-  for (const k of Object.keys(s.paths)) {
+  // the things standing on a pavement stand on the street too, and never cut it: a tile between two of them stays paved
+  const things = pavementThings(s);
+  const paved = (k: string) => (s.paths[k] === "stone" || things.has(k)) && !s.bridges?.[k];
+  for (const k of [...Object.keys(s.paths), ...things.keys()]) {
     const [x, y] = k.split(",").map(Number);
-    if (!(stone(x, y) && stone(x + 1, y) && stone(x, y + 1) && stone(x + 1, y + 1))) continue;
-    for (const t of [tileKey(x, y), tileKey(x + 1, y), tileKey(x, y + 1), tileKey(x + 1, y + 1)]) out.add(t);
+    const square = [k, tileKey(x + 1, y), tileKey(x, y + 1), tileKey(x + 1, y + 1)];
+    if (square.every(paved)) for (const t of square) out.add(t);
   }
-  // the things standing on a pavement stand on the street too
-  for (const p of s.placed ?? []) if (ON_PAVEMENT.has(p.build)) for (const c of p.cells) out.add(tileKey(c.x, c.y));
+  for (const k of things.keys()) out.add(k);
   return out;
 }
 

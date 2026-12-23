@@ -50,6 +50,22 @@ scene.add(fires.group);
 const camera = new THREE.OrthographicCamera(-2.5, 2.5, 2.5, -2.5, 0.1, 60);
 await loadTexturePack(renderer, "/textures");
 
+/** An inhabitant for the scale (P = 0.6 tile high, see kits/scaleTable.ts): legs, body, head. */
+function mannequin(): THREE.Group {
+  const g = new THREE.Group();
+  const part = (geo: THREE.BufferGeometry, color: number, x: number, y: number) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color }));
+    m.position.set(x, y, 0);
+    m.castShadow = true;
+    g.add(m);
+  };
+  for (const x of [-0.04, 0.04]) part(new THREE.BoxGeometry(0.055, 0.24, 0.07), 0x2b3550, x, 0.12);
+  part(new THREE.BoxGeometry(0.17, 0.23, 0.1), 0xc8402c, 0, 0.355);
+  part(new THREE.SphereGeometry(0.068, 12, 10), 0xe8b990, 0, 0.532);
+  return g;
+}
+const person = q.get("person") ? mannequin() : null;
+
 const out = document.createElement("canvas");
 out.width = cellW * cols;
 out.height = cellH * Math.ceil(ids.length / cols);
@@ -62,6 +78,8 @@ ids.forEach((shot, n) => {
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.add(groundDecal(w, h, 1));
   scene.add(mesh);
+  // on the front edge of the footprint, to the right
+  if (person) scene.add(person), person.position.set(cx + w / 2 - 0.14, 0, cz + h / 2 + 0.02);
   const flames: Fire[] = [];
   for (let i = 0; i < m.fires.length; i += 4) flames.push({ x: m.fires[i], y: m.fires[i + 1], z: m.fires[i + 2], size: m.fires[i + 3] });
   fires.set(flames);
