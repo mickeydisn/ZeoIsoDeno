@@ -48,6 +48,26 @@ const SCENES: Record<string, Scene> = {
     // deno-lint-ignore no-explicit-any
     await p.evaluate(() => (globalThis as any).trial.hud.togglePanel());
   } },
+  gestes: { size: [1366, 768], query: "", run: async (p) => {
+    await openPlaced(p, "woodpile");
+    // deno-lint-ignore no-explicit-any
+    await p.evaluate(() => (globalThis as any).trial.hud.togglePanel());
+    await wait(400);
+    const shown = () => p.$$eval(".i2-dlg", (all) => all.map((d) => (d as HTMLElement).dataset.dialog));
+    const place = () => p.$eval(".i2-dlg", (d) => ({ x: d.getBoundingClientRect().x, y: d.getBoundingClientRect().y }));
+    const before = await place(), at = { x: before.x + 60, y: before.y + 20 };
+    await p.mouse.move(at.x, at.y);
+    await p.mouse.down();
+    await p.mouse.move(at.x + 90, at.y + 30, { steps: 5 });
+    await p.mouse.up();
+    const after = await place();
+    if (Math.abs(after.x - before.x - 90) > 2) throw new Error(`the dialog did not follow the mouse: ${before.x} to ${after.x}`);
+    if ((await shown()).length !== 2) throw new Error("two dialogs expected");
+    await p.keyboard.press("Escape");
+    if ((await shown()).length !== 1) throw new Error("Escape closes one dialog, the one in front");
+    await p.keyboard.press("Escape");
+    if ((await shown()).length !== 0) throw new Error("Escape closes the last dialog");
+  } },
   maison: { size: [1280, 720], query: "", run: (p) => openPlaced(p, "hut") },
   savoir: { size: [1280, 720], query: "", run: (p) => tab(p, "know") },
   quetes: { size: [1280, 720], query: "", run: async (p) => {
@@ -71,6 +91,22 @@ const SCENES: Record<string, Scene> = {
   } },
   parties: { size: [1366, 768], query: "title=saved", run: (p) => clickText(p, "Mes parties") },
   options: { size: [1280, 720], query: "title", run: (p) => clickText(p, "Paramètres") },
+  pause: { size: [1280, 720], query: "title=saved", run: async (p) => {
+    await clickText(p, "Continuer");
+    await wait(1200);
+    await p.evaluate(() => dispatchEvent(new Event("zeoiso-pause")));
+  } },
+  recherche: { size: [1366, 768], query: "title=saved", run: async (p) => {
+    await clickText(p, "Continuer");
+    await wait(1200);
+    await p.evaluate(() => dispatchEvent(new Event("zeoiso-research")));
+  } },
+  creer: { size: [1280, 720], query: "state=village", run: (p) => p.evaluate(() => (globalThis as unknown as { trial: { create: { set(on: boolean): void } } }).trial.create.set(true)) },
+  retour: { size: [1280, 720], query: "state=village", run: (p) => p.evaluate(() => {
+    const { create } = (globalThis as unknown as { trial: { create: { set(on: boolean): void } } }).trial;
+    create.set(true);
+    create.set(false);
+  }) },
   doigt: { size: [844, 390], query: "", touch: true, run: (p) => tab(p, "build") },
 };
 
@@ -108,6 +144,8 @@ for (const name of wanted) {
     // words wider or higher than their box
     for (const e of document.querySelectorAll(".i2-hud b, .i2-hud small, .i2-hud h2, .i2-hud button, .i2-hud .i2-card-line span")) {
       const el = e as HTMLElement;
+      // shortened on purpose with "..." (the whole text is in the journal)
+      if (getComputedStyle(el).webkitLineClamp !== "none") continue;
       if (seen(el) && (el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0 && getComputedStyle(el).display !== "inline" || el.scrollHeight > el.clientHeight + 6 && el.clientHeight > 0 && getComputedStyle(el).display !== "inline")) out.push(`cut: ${name(el)}`);
     }
     return [...new Set(out)];

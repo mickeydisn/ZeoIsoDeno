@@ -1,9 +1,10 @@
 /// <reference lib="dom" />
 /** The strips of the other tabs: paths, bag, researches, quests, town, map, view. Each shows the essential and opens its dialog. */
+import { offeredPlans, openOrders } from "@iso-engine/game/objectives.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
-import type { PathKind, Rules, UnlockDef } from "@iso-engine/game/types.ts";
+import type { GameState, PathKind, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { KIND_NAME, openKinds } from "../../../../../../libs/web/gameUi/build/pathKinds.ts";
 import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
 import { mapData, MARK_NAME } from "../../../../../../libs/web/gameUi/map/mapData.ts";
@@ -24,6 +25,10 @@ export interface Openers {
   windows(): { id: string; label: string; icon: IconName; on: boolean }[];
   toggle(id: string): void;
   help(): void;
+  /** What the town makes and uses per minute. */
+  flows(): void;
+  /** The orders of the capsule. */
+  orders(): void;
 }
 
 /** The colours of a tile of each path, light side then dark side: drawn, never a photo. */
@@ -113,15 +118,20 @@ export const questStrip = (open: Openers): StripDef => ({
   },
 });
 
+/** The capsule asks for something, or a plan is to be chosen. */
+const hasOrders = (s: GameState, rules: Rules): boolean => !!s.order || openOrders(s, rules).length > 0 || offeredPlans(s, rules).length > 0;
+
 export const townStrip = (open: Openers): StripDef => ({
   id: "town",
-  stamp: ({ s }) => [s.citizens.length, s.citizens.filter((z) => z.job === null).length, open.windows()],
-  body: ({ s }) => {
+  stamp: ({ s, rules }) => [s.citizens.length, s.citizens.filter((z) => z.job === null).length, open.windows(), hasOrders(s, rules)],
+  body: ({ s, rules }) => {
     const free = s.citizens.filter((z) => z.job === null).length;
     return [
       h("div", { class: "i2-card wide still" }, icon("people"), h("span", { class: "i2-wide-text" }, h("b", {}, `${s.citizens.length} habitant${s.citizens.length > 1 ? "s" : ""}`), h("small", {}, free ? `${free} sans travail` : "Tout le monde travaille"))),
       ...open.windows().filter((w) => w.id !== "book" && w.id !== "map").map((w) => card({ id: w.id, name: w.label, picture: icon(w.icon), on: w.on, press: () => open.toggle(w.id) })),
-    ];
+      card({ id: "flows", name: "Production", picture: icon("chart"), press: open.flows }),
+      hasOrders(s, rules) ? card({ id: "orders", name: "Commandes", picture: icon("order"), press: open.orders }) : null,
+    ].filter((x): x is HTMLElement => !!x);
   },
 });
 

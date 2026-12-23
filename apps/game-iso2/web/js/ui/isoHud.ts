@@ -95,6 +95,8 @@ export class IsoHud implements HudFace {
       windows: () => (this.windows?.available() ?? []).map((d) => ({ id: d.id, label: d.label, icon: iconOf(d.id), on: this.windows!.isShown(d.id) })),
       toggle: (id) => this.windows?.toggle(id),
       help: () => this.toggleHelp(),
+      flows: () => this.toggleFlows(),
+      orders: () => globalThis.dispatchEvent(new Event("zeoiso-orders")),
     };
     this.strips = { build: new BuildStrip(), path: pathStrip, bag: bagStrip(open), know: knowStrip(open), quest: questStrip(open), town: townStrip(open), map: mapStrip(open), view: viewStrip(open) };
     this.top.append(this.tabs.root, this.messages.message);

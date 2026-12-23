@@ -246,6 +246,12 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
   /* the strip open, the quick bar gives its place to the world */
   .i2-hud.has-strip .i2-hotbar { display: none; }
 }
+/* back from the creative tools */
+.i2-back { position: fixed; z-index: 2100; top: 10px; left: 10px; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 4px 18px 4px 10px; border: 0; border-radius: 23px; background: #357f47; color: #fff; font: 800 16px var(--i2-font); box-shadow: 0 3px 0 rgba(0, 0, 0, .35); cursor: pointer; }
+.i2-back[hidden] { display: none; }
+.i2-back:hover { background: #3f9354; }
+.i2-back .i2-ico { width: 28px; height: 28px; }
+
 /* a phone held sideways: what to do, the hour and one alert; the map has its tab */
 @media (max-height: 520px) {
   .i2-quest, .i2-right .mp-mini, .i2-left .jeu-tuto p { display: none !important; }

@@ -28,6 +28,12 @@ import { travelWindow } from "../../../../../../libs/web/gameUi/travel/travelWin
 import { TutorialView } from "../../../../../../libs/web/gameUi/tutorialView.ts";
 import { initTooltips } from "../../hud/tooltip.ts";
 import { fetchJson } from "../../../../../../libs/web/http.ts";
+import { initHeadMenu } from "../../menu/headMenu.ts";
+import { colorMenuTab } from "../../menu/sections/colorMenu.ts";
+import { flyMenuTab } from "../../menu/sections/flyMenu.ts";
+import { terrainMenuTab } from "../../menu/sections/terrainMenu.ts";
+import { viewMenuTab } from "../../menu/sections/viewMenu.ts";
+import { CreateMode } from "../createMode.ts";
 import { IsoHud } from "../isoHud.ts";
 import type { HandButton } from "../types.ts";
 import { IsoWindows } from "../windows/isoWindows.ts";
@@ -46,6 +52,7 @@ class TrialGame {
   readonly session: GameSession;
   readonly hud: IsoHud;
   readonly windows: IsoWindows;
+  readonly create: CreateMode;
   private mini: MiniMap;
   private tutorial: TutorialView;
   private hotbar: Hotbar;
@@ -95,10 +102,12 @@ class TrialGame {
       pickPath: (kind) => (this.kind = kind, this.take("path", true)),
       look: (x, y) => (this.land.eye = { x, y }),
       zoom: (step) => (this.land.scale = Math.max(0.5, Math.min(2, this.land.scale * (step > 0 ? 1.25 : 0.8)))),
-      menu: () => this.hud.message("Pause : le menu de la partie"),
-      options: () => this.hud.message("Options"),
-      create: () => this.hud.message("Les outils de création"),
+      menu: () => dispatchEvent(new Event("zeoiso-pause")),
+      create: () => this.create.set(true),
     };
+    // the real creative menu, on a worker that hears nothing
+    const deaf = { postMessage() {}, addEventListener() {}, removeEventListener() {} } as unknown as Worker;
+    this.create = new CreateMode(document.getElementById("game")!, { hud: this.hud, tools: () => initHeadMenu({ tabs: [flyMenuTab(deaf), terrainMenuTab(), colorMenuTab(), viewMenuTab(deaf)], defaultIndex: 1 }), changed: () => this.take(null) });
     this.hud.show(true);
     this.listen();
   }

@@ -26,7 +26,7 @@ export function initTooltips(root: HTMLElement = document.body): void {
     }
   }).observe(root, { childList: true, subtree: true });
 
-  let timer = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   let bubble: HTMLElement | null = null;
   const hide = () => {
     clearTimeout(timer);
