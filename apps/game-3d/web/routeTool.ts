@@ -117,6 +117,8 @@ export class RouteTool {
     const st = s.state;
     this.widths.grow = { on: !st.noGrowth, set: (on) => s.dispatch({ type: "growth", on }) };
     this.widths.show(this.kind === "stone" && st.unlocks.includes(STREET_UNLOCK));
+    // the mouse left the land (a window, the edge of the screen): what is drawn stays
+    if (this.stroke && !tile) return;
     if (!this.stroke || !tile) {
       this.plan = { route: null, erase: [], key: "" };
       this.works.showRoute(null);

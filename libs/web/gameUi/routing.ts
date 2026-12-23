@@ -214,6 +214,7 @@ export function planRoute(i: RouteInput): Route {
     const ends = new Set([bs, be].flatMap((x) => x?.cells.map(key) ?? []));
     all = byHand(i.trail, cost, (t) => ends.has(key(t)));
     res = judge(all, i, taken);
+    if (cost(all[0]) !== null && cost(all[all.length - 1]) !== null) res.bad = res.bad.map((x) => ({ ...x, reason: /bridge|water/.test(x.reason) ? x.reason : "no_way" }));
   }
   // something is in the way of both bends: the trail goes round by itself (not the straight line the player holds)
   if (!i.trail && res.bad.length && !i.straight) {
