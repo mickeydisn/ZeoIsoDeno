@@ -17,8 +17,8 @@
  *   grass, rock), not the bark or the petals.
  *
  * A label with no model (an old key) is drawn as the old green cone.
- * Each model also has a proxy of 8 or 22 triangles (in its crown and trunk
- * colours) for the chunks farther away. Configs and lib are only read.
+ * Each model also has a proxy for the chunks farther away: an egg or a diamond of 8 or 22 triangles (in
+ * its crown and trunk colours), a spiky plant as its own triangles thinned. Configs and lib are only read.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
@@ -32,6 +32,7 @@ import { canvasFilterStrToValue } from "@iso-engine/asset/assetFilter.ts";
 import { oreMaterial } from "./oreFx.ts";
 import { envGeometry } from "../../libs/3d/voxelEnvThree.ts";
 import { LEAF_DEFAULTS, LEAF_UV, leafyTree, PLAIN_UV, sprigDepth, sprigSheet } from "../../libs/3d/look/leaves.ts";
+import { thinned } from "../../libs/3d/look/thinned.ts";
 import { BUMP_GLSL } from "../../libs/3d/look/light.ts";
 
 /** Shapes per label (the model's seed, seed + 1, ...). */
@@ -239,6 +240,8 @@ const LEAF_FRAGMENT = /* glsl */ `
 
 /** The models that are trees (a trunk and a crown), not tufts nor cacti. */
 const TREE_KINDS = new Set(["broadleaf", "pine", "cone"]);
+/** The kinds whose far shape is their own triangles, thinned (spiky.ts). */
+const SPIKY_KINDS = new Set(["tuft", "palm"]);
 
 /** The material of every item: vertex colours, the instance colour as the colour filter, the wind. */
 export function floraMaterial(wind: WindUniforms): THREE.MeshPhongMaterial {
@@ -284,7 +287,13 @@ export function floraMaterial(wind: WindUniforms): THREE.MeshPhongMaterial {
 }
 
 /** A cheap stand-in of a mesh, as wide and tall as it, trunk colour at the foot, crown colour above. */
-function proxyOf(mesh: EnvMesh, tree: boolean, pine: boolean): FloraShape {
+function proxyOf(mesh: EnvMesh, kind: string, big: boolean): FloraShape {
+  // a spiky plant keeps its own triangles, fewer: an egg or a diamond (a green pyramid) would not look like it
+  if (SPIKY_KINDS.has(kind)) {
+    const geo = thinned(envGeometry(mesh), big ? 70 : 24);
+    return { geo, tris: geo.getAttribute("position").count / 3 };
+  }
+  const tree = TREE_KINDS.has(kind), pine = kind === "pine";
   const p = mesh.positions, col = mesh.colors;
   let top = 0, r = 0.05;
   for (let i = 0; i < p.length; i += 3) {
@@ -473,7 +482,7 @@ export class Flora {
           name,
           sheet: row.sheet,
           shapes,
-          proxy: roughShape ?? (small ? null : proxyOf(meshes[0], leafy, pine)),
+          proxy: roughShape ?? (small ? null : proxyOf(meshes[0], model.archetype, row.sheet === "VoxTree")),
           mid: roughShape ? shapes[0] : leafy ? dress(envGeometry(meshes[0]), 1.9) : shapes[0].tris < MID_TRIS ? shapes[0] : null,
           small,
           tree: row.sheet === "VoxTree",

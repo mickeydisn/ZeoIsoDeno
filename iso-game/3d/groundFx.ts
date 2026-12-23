@@ -302,6 +302,22 @@ vec3 gCobbles(vec2 t, float px) {
   return mix(slab, cob, fadeC);
 }
 
+// Rings of rain drops at t: at each fall a cell draws again whether a drop comes, where and how big,
+// each cell at its own pace; most cells stay empty. life: how much of the fall the ring is seen
+float gDrops(vec2 t, float life) {
+  vec2 id = floor(t), f = fract(t) - 0.5;
+  float c = uTime / (0.7 + 0.9 * gHash(id + 0.7)) + gHash(id + 3.7);
+  vec2 k = id + mod(floor(c), 61.0) * vec2(17.3, 5.9);
+  float age = fract(c) / life, size = 0.09 + 0.17 * gHash(k + 9.2);
+  vec2 o = (vec2(gHash(k + 2.1), gHash(k + 8.4)) - 0.5) * (0.9 - 2.0 * size);
+  float ring = 1.0 - smoothstep(0.0, 0.035, abs(length(f - o) - age * size));
+  return ring * max(0.0, 1.0 - age) * step(0.7, gHash(k + 1.3));
+}
+// two sheets of drops, of other sizes and turned, so that no rows show
+float gRain(vec2 t, float life) {
+  return max(gDrops(t * 1.7, life), gDrops(mat2(0.8, 0.6, -0.6, 0.8) * t * 2.9 + 31.7, life));
+}
+
 // Water: depth d, place t in tiles, direction to the camera v
 vec3 gWater(vec2 t, float d, vec3 v) {
   vec3 w = mix(uWShallow, uWDeep, d);
@@ -326,7 +342,11 @@ const FRAGMENT = /* glsl */ `
     vec3 gn = normalize(cross(dFdy(vGroundWorld), dFdx(vGroundWorld)));
     vec3 col = gLand(diffuseColor.rgb, gt, gpx, gn.y < 0.0 ? -gn : gn);
     float landBump = gBump;
-    col *= mix(vec3(1.0), packLand(diffuseColor.rgb, gt, abs(gn.y)), 0.85);
+    // under a group of trees (chunkGround.ts puts how thick it is in aMask.w, negative): dead leaves,
+    // a ragged edge, the colour browner than the meadow's
+    float wood = smoothstep(0.10, 0.34, -vMask.w + (gNoise(gt * 0.9 + 27.0) - 0.5) * 0.16 + (gNoise(gt * 3.3) - 0.5) * 0.08);
+    col = mix(col, dot(col, vec3(0.299, 0.587, 0.114)) * vec3(0.98, 0.86, 0.68), wood * 0.7);
+    col *= mix(vec3(1.0), packLand(diffuseColor.rgb, gt, abs(gn.y), wood), 0.85);
     float roadKeep = 0.0;
     if (vMask.x > 0.25) {
       float road = smoothstep(0.5 - aaR, 0.5 + aaR, rv);
@@ -371,9 +391,7 @@ const FRAGMENT = /* glsl */ `
       float swell = (1.0 - smoothstep(0.0, 0.012 + aaW, abs(wv - mix(0.74, 0.54, roll)))) * sin(roll * 3.14159) * smoothstep(0.45, 0.75, gNoise(gt * 1.3 - uTime * 0.07));
       wc = mix(wc, uWFoam, max(foam * 0.5, swell * 0.35));
       // rain: rings that open on the water
-      vec2 cell = floor(gt * 2.4), at = fract(gt * 2.4) - 0.5;
-      float age = fract(uTime * 1.3 + gHash(cell));
-      wc += uWSky * uWet * (1.0 - age) * (1.0 - smoothstep(0.0, 0.07, abs(length(at) - age * 0.45))) * 0.5 * (1.0 - smoothstep(0.03, 0.12, gpx));
+      if (uWet > 0.001) wc += uWSky * uWet * gRain(gt, 1.0) * 0.55 * (1.0 - smoothstep(0.03, 0.12, gpx));
       col = mix(col, wc * vMask.z, wm);
       float wave = gNoise(gt * 1.6 + vec2(uTime * 0.35, uTime * 0.22)) * 0.05 + gNoise(gt * 5.0 - vec2(uTime * 0.5, uTime * 0.38)) * 0.02;
       landBump = mix(landBump * (1.0 - sandy * 0.7), wave * deep * (1.0 - smoothstep(0.1, 0.5, gpx)), wm);
@@ -391,6 +409,9 @@ const FRAGMENT = /* glsl */ `
   if (uWet + uCover > 0.001) {
     vec2 wp = vGroundWorld.xz * uTiles;
     diffuseColor.rgb *= 1.0 - 0.3 * uWet;
+    // drops that burst on the ground: smaller and shorter than on the water
+    float wpx = fwidth(wp.x) + fwidth(wp.y);
+    diffuseColor.rgb += vec3(0.20, 0.23, 0.27) * uWet * gRain(wp * 2.1 + 5.3, 0.35) * (1.0 - smoothstep(0.02, 0.09, wpx)) * (1.0 - step(0.3, vMask.y));
     float patchy = gNoise(wp * 0.35) * 0.6 + gNoise(wp * 1.7 + 9.0) * 0.4;
     float white = smoothstep(1.0 - uCover * 1.25, 1.25 - uCover * 1.25, patchy) * (1.0 - step(0.3, vMask.y));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.89, 0.94), white * 0.85);
