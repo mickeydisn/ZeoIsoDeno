@@ -9,8 +9,8 @@ import { h } from "../../../../../libs/web/dom.ts";
 
 export const EFFECTS_KEY = "zeoiso-effets";
 /** The key that switches them, as the keyboard says it. It gives way to an action the player put on it. */
-export const SWITCH_KEY = "KeyU";
-export const SWITCH_NAME = "U";
+export const SWITCH_KEY = "KeyI";
+export const SWITCH_NAME = "I";
 export const EFFECTS_LABEL = "Beaux effets";
 export const DEFAULT_EFFECTS: Readonly<SceneEffects> = { on: true, strength: "normal" };
 

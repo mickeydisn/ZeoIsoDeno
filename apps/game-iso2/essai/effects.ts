@@ -71,7 +71,7 @@ try {
       await effects(true), await wait(800);
       const before = await memory();
       await p.page.keyboard.down("KeyD");
-      for (let i = 0; i < 40; i++) await p.page.keyboard.press("KeyU"), await wait(140);
+      for (let i = 0; i < 40; i++) await p.page.keyboard.press("KeyI"), await wait(140);
       await p.page.keyboard.up("KeyD");
       console.log(age, "20 times on and off:", await state(), "memory", before, "->", await memory(), "MB", errors());
       for (const [w, hh] of [[900, 600], [1920, 1080], [1600, 900]]) await p.page.setViewport({ width: w, height: hh }), await wait(500);
@@ -84,8 +84,8 @@ try {
       await go(12, ["snow"]), await shot(`${age}-snow`);
       console.log("night, rain, snow:", await state(), errors());
       await p.click("[data-tab=view]"), await wait(400), await shot(`${age}-menu`);
-      await p.page.keyboard.press("KeyU"), await wait(1300), await shot(`${age}-menu-off`);
-      await p.page.keyboard.press("KeyU"), await p.ask("__iso.stage.sky()"), await wait(6000), await shot(`${age}-sky`);
+      await p.page.keyboard.press("KeyI"), await wait(1300), await shot(`${age}-menu-off`);
+      await p.page.keyboard.press("KeyI"), await p.ask("__iso.stage.sky()"), await wait(6000), await shot(`${age}-sky`);
     }
   }
 } catch (e) {
