@@ -116,6 +116,8 @@ export class Player {
           if (Math.abs(up) > 0.12) keys.push(up > 0 ? "KeyW" : "KeyS");
           if (Math.abs(side) > 0.12) keys.push(side > 0 ? "KeyD" : "KeyA");
           await hold(keys);
+          // close to the mark: a short tap, or a slow page overshoots it for ever
+          if (Math.hypot(dx, dy) < 0.8) await wait(Math.hypot(dx, dy) * 120), await hold([]);
           await wait(16);
         }
         if (i >= way.length) return true;
