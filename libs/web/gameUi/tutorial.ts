@@ -176,5 +176,10 @@ export function guide(s: GameState, rules: Rules, walked: number, tool: string |
   }
   // the trail from the hut to the post, then to the reserve
   const post = standing("gatherer");
+  // a trail is there but someone cannot walk from home to work: say which end is missing
+  if (tool !== "path" && Object.keys(s.paths).length && s.citizens.some((c) => c.why?.code === "no_path_home")) {
+    const home = s.placed.find((p) => p.built && buildOf(rules, p.build)?.houses);
+    return { ...g, text: "tuto_path_home", keys: ["sentier"], place: home?.id };
+  }
   return { ...g, text: !s.citizens.length ? "tuto_arriving" : tool === "path" ? "tuto_path_where" : "tuto_path_do", keys: s.citizens.length ? ["sentier"] : [], hold: tool === "path", place: post?.id };
 }

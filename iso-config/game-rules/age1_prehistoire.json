@@ -1137,6 +1137,7 @@
     "tuto_post_where": "Clique sous la flèche : il y a assez d'arbres. Pas de flèche ? Passe cette étape.",
     "tuto_path": "Relier par des sentiers",
     "tuto_path_do": "Appuie sur {key} pour prendre le sentier. Sans sentier, personne ne va travailler au poste.",
+    "tuto_path_home": "Il manque un bout : la hutte (sous la flèche) n'est pas reliée au poste. Appuie sur {key} et trace jusqu'à elle.",
     "tuto_path_where": "Tiens le clic sur la hutte, glisse jusqu'au poste et lâche. Puis du poste à la réserve.",
     "tuto_arriving": "Un habitant arrive à pied. Attends-le près du feu : il travaillera pour toi.",
     "tuto_gather": "Il te manque : {item}. Va sous la flèche et tiens le clic.",
