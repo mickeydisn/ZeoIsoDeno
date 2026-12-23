@@ -1,0 +1,25 @@
+/** The belt drawing through all its states, without a browser: empty, riding, full, cut, gone. */
+import { assert, assertEquals } from "@std/assert";
+// @ts-types="npm:@types/three@0.128.0"
+import type * as THREE from "three";
+import type { GameState, Rules } from "@iso-engine/game/types.ts";
+import { BeltView } from "../web/beltView.ts";
+
+const rules = { items: [{ id: "iron_ore", color: "#8a5a40" }, { id: "iron", color: "#999999" }], builds: [], settings: { beltPerMin: 480 }, unlocks: [] } as unknown as Rules;
+const state = (belts: GameState["belts"], kind = "strap") => ({ placed: [], belts, paths: Object.fromEntries((belts ?? []).flatMap((b) => b.tiles.map((k) => [k, kind]))) }) as unknown as GameState;
+const count = (v: BeltView, name: string) => (v.group.getObjectByName(name) as THREE.InstancedMesh | undefined)?.count ?? 0;
+
+Deno.test("belt view: draws exactly the pieces of the rules, in every state", () => {
+  const view = new BeltView(() => 0);
+  const tiles = ["0,0", "1,0", "2,0", "2,1"];
+  view.update(0.1, state(undefined), rules);
+  view.update(0.1, state([{ tiles, acc: 0 }]), rules);
+  assertEquals([count(view, "section-strap"), count(view, "legs-strap"), count(view, "pulley-strap"), count(view, "piece-heap")], [16, 4, 2, 0]);
+  const full = state([{ tiles, acc: 0, line: [["iron_ore", 3.5], ["iron", 3.25], ["iron_ore", 1]] }]);
+  for (let i = 0; i < 12; i++) view.update(0.1, full, rules);
+  assertEquals([count(view, "piece-heap"), count(view, "piece-ingots")], [2, 1]);
+  view.update(1, state([{ tiles: tiles.slice(0, 2), acc: 0 }], "belt"), rules);
+  assertEquals([count(view, "section-belt"), count(view, "piece-heap")], [8, 0]);
+  view.update(1, state(undefined), rules);
+  assert(!view.group.getObjectByName("section-belt"));
+});
