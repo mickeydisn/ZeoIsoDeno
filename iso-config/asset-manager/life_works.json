@@ -6,10 +6,10 @@
   "src": "life/life_works.png",
   "imgType": "default",
   "imgWidth": 192,
-  "imgHeight": 224,
+  "imgHeight": 320,
   "anchor": [
     96,
-    216
+    312
   ],
   "footprint": [
     1,
@@ -243,6 +243,38 @@
     {
       "row": 56,
       "label": "bridge_stone_rail_up3"
+    },
+    {
+      "row": 57,
+      "label": "bridge_viaduct_rail"
+    },
+    {
+      "row": 58,
+      "label": "bridge_viaduct_rail_up1"
+    },
+    {
+      "row": 59,
+      "label": "bridge_viaduct_rail_up2"
+    },
+    {
+      "row": 60,
+      "label": "bridge_viaduct_rail_up3"
+    },
+    {
+      "row": 61,
+      "label": "bridge_viaduct_mid"
+    },
+    {
+      "row": 62,
+      "label": "bridge_viaduct_mid_up1"
+    },
+    {
+      "row": 63,
+      "label": "bridge_viaduct_mid_up2"
+    },
+    {
+      "row": 64,
+      "label": "bridge_viaduct_mid_up3"
     }
   ]
 }

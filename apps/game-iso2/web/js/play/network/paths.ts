@@ -65,13 +65,19 @@ export function rampsOf(paths: Paths, land: Ground, stored?: Record<string, stri
 const piece = (id: string, x: number, y: number, look: SceneGround["look"], label: string, dir: SceneGround["dir"] = "NE", joins = 0): SceneGround =>
   ({ kind: "ground", id, x, y, look, joins, label, dir });
 
-/** The step of a path to a path one level lower; its id changes with the piece below, so it stays on top of it. */
+/**
+ * The stairs of a path down to a path one or two levels lower (any ground, a save from before the grading too);
+ * its id changes with the piece below, so it stays on top of it.
+ */
 export function steps(paths: Paths, land: Ground, x: number, y: number, kind: string, under: string): SceneGround[] {
   const z = land.level(x, y);
   return SIDES.flatMap((s) => {
     const near = paths[key(x + s.dx, y + s.dy)];
-    if (near === undefined || familyOf(near) === "rail" || land.level(x + s.dx, y + s.dy) !== z - 1) return [];
-    return [piece(`net:${x},${y}:${s.dir}:${under}`, x, y, "road", `path_${kind}_step`, s.dir)];
+    if (near === undefined || familyOf(near) === "rail") return [];
+    const down = z - land.level(x + s.dx, y + s.dy);
+    if (down !== 1 && down !== 2) return [];
+    const label = `path_${kind}_step${down > 1 ? down : ""}${under.endsWith("_fill") ? "_fill" : ""}`;
+    return [piece(`net:${x},${y}:${s.dir}:${under}`, x, y, "road", label, s.dir)];
   });
 }
 
@@ -83,7 +89,8 @@ export function earthSides(works: Earthworks, land: Land): SceneGround[] {
     const [x, y] = xy(k);
     SIDES.forEach((s, i) => {
       const nx = x + s.dx, ny = y + s.dy;
-      if (to > from && land.level(nx, ny) < to) add(x, y, i, "ground_fill");
+      // under snow the bank is white, as the walls are
+      if (to > from && land.level(nx, ny) < to) add(x, y, i, land.cover?.(x, y) === "snow" ? "ground_cut_snow" : "ground_fill");
       // the wall belongs to the higher neighbour
       else if (to < from && land.level(nx, ny) > to && !works.has(key(nx, ny))) add(nx, ny, (i + 2) % 4, `ground_cut_${land.cover?.(nx, ny) ?? "grass"}`);
     });
@@ -112,6 +119,16 @@ function pavements(paths: Paths, x: number, y: number): SceneGround[] {
   });
 }
 
+/** A bridge this many tiles long, or a rail bridge this many levels up, is a stone viaduct. */
+const LONG = 4, HIGH = 2;
+
+/** How many bridge tiles stand in a row with (x, y) along (dx, dy). */
+function span(bridges: GameState["bridges"], x: number, y: number, dx: number, dy: number): number {
+  let n = 1;
+  for (const way of [1, -1]) for (let i = way; key(x + dx * i, y + dy * i) in bridges && n < LONG; i += way) n++;
+  return n;
+}
+
 /** A bridge tile: its axis, where the banks are, how many bridge tiles stand beside it. */
 function bridge(s: GameState, land: Land, x: number, y: number, tile: PathTile): SceneGround {
   const on = (i: number, j: number) => key(x + i, y + j) in s.bridges, mask = joinsOf(s.paths, x, y, familyOf(tile));
@@ -126,7 +143,9 @@ function bridge(s: GameState, land: Land, x: number, y: number, tile: PathTile):
   else if (banks.length === 1) part = "end", dir = SIDES[sideOf(ax * banks[0], ay * banks[0])].dir;
   // the deck meets banks that stand above the water or the hollow
   const up = Math.min(DECK_MOST, Math.max(0, deckLevel(s, land, x, y) - land.level(x, y)));
-  return piece(`net:${x},${y}`, x, y, familyOf(tile) === "rail" ? "rail" : "road", `bridge_${material}_${part}${up ? `_up${up}` : ""}`, dir);
+  const rail = familyOf(tile) === "rail", viaduct = !beside.length && (span(s.bridges, x, y, ax, ay) >= LONG || (rail && up >= HIGH));
+  if (viaduct && !rail) part = "mid";
+  return piece(`net:${x},${y}`, x, y, rail ? "rail" : "road", `bridge_${viaduct ? "viaduct" : material}_${part}${up ? `_up${up}` : ""}`, dir);
 }
 
 /** Levels a bridge deck can be drawn above the ground under it. */

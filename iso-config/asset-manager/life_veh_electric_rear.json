@@ -6,10 +6,10 @@
   "src": "life/life_veh_electric_rear.png",
   "imgType": "anim",
   "imgWidth": 200,
-  "imgHeight": 216,
+  "imgHeight": 288,
   "anchor": [
     100,
-    203
+    273
   ],
   "footprint": [
     1,
