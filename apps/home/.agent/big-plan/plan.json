@@ -1,7 +1,7 @@
 {
-  "refreshedAt": "2026-12-23T02:05:00Z",
-  "gitHead": "94e3adeb",
-  "summary": "Le jeu va du camp de la préhistoire à la fusée dans les règles et les tests, en 3D, avec 10 âges. Il n'est pas encore prouvé qu'on le finit : le robot qui joue tout seul est à l'âge 9. Gaïlen veut un jeu dans l'esprit de Factorio : bâtiments, trains, machines et personnages. Les suites : vrais trains, grande ville que le joueur construit, personnages, et un jeu plus clair et moins ennuyeux.",
+  "refreshedAt": "2026-12-23T07:30:00Z",
+  "gitHead": "55699dbd",
+  "summary": "Le jeu va du camp de la préhistoire à la fusée dans les règles et les tests, en 3D, avec 10 âges. Le robot qui joue seul atteint l'âge 9 : la fusée et la Capitale ne sont pas prouvées, et personne n'a joué une partie entière. Trains, tapis, ville, nouveaux personnages et textures peintes sont en jeu. Restent surtout la fin, les usines des âges avancés, les personnages, les monuments et l'écoute des sons.",
   "sections": [
     {
       "id": "boucle-de-jeu",
@@ -1208,14 +1208,14 @@
         {
           "id": "jamais-perdue",
           "title": "Une sauvegarde ne se perd jamais, et une carte neuve à chaque partie",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
           "where": [
             "libs/web/gameUi/packedStore.ts",
             "libs/web/gameUi/pack.ts",
             "libs/engine/generator/map/lands.ts"
           ],
-          "detail": "Fait et testé : parties compressées, joueur prévenu (navigateur plein, deux onglets), cartes de 4 sortes. Reste : le chargement trop long du jeu."
+          "detail": "storage_test.ts et lands_test.ts : parties compressées, joueur prévenu, carte neuve."
         },
         {
           "id": "carte",
@@ -3349,9 +3349,9 @@
       "score": 80,
       "scoreWhy": "Tout le reste dépend d'un jeu qu'on peut finir.",
       "effort": "M",
-      "why": "Le jeu se joue, mais il s'arrête à l'entrée de l'âge 5. Il n'a pas de vraie fin.",
+      "why": "Sans une fin prouvée, le joueur peut rester bloqué.",
       "state": "Les âges 1 à 10 sont écrits : préhistoire à aujourd'hui, puis les planètes. La fusée part dans les tests. Personne n'a joué une partie entière.",
-      "nextStep": "Finir la partie du robot, puis régler les durées.",
+      "nextStep": "Faire finir la partie au robot, puis régler les durées.",
       "where": [
         "iso-config/game-rules",
         "libs/engine/game/phases.ts",
@@ -3391,6 +3391,13 @@
           "state": "doing",
           "effort": "M",
           "detail": "Le robot joue les âges. Personne n'a encore joué une partie entière."
+        },
+        {
+          "id": "fusee-dessin",
+          "title": "Fusée et planètes : le dessin, en dernier",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Les règles marchent. Le dessin passe après tout le reste."
         }
       ],
       "ideas": [],
@@ -3412,12 +3419,12 @@
       "scoreWhy": "Prouve que le jeu se finit.",
       "effort": "M",
       "why": "Un jeu qu'on ne peut pas finir ne vaut rien. Le robot le vérifie.",
-      "state": "Les âges 1 à 5 sont finis par le robot. Il bloque à l'âge 6. La lune après la fusée n'est pas prouvée.",
+      "state": "Le robot atteint l'âge 9. La fusée, la Capitale et la lune ne sont pas prouvées.",
       "ideas": [
         "Une étape à la fois, avec un essai à la fin.",
         "Noter la preuve avant de cocher."
       ],
-      "nextStep": "Débloquer le robot à l'âge 6.",
+      "nextStep": "Jouer de l'âge 9 jusqu'à la fusée.",
       "where": [
         "apps/game-rules/tools/playthrough.ts",
         "apps/game-rules/tools/robot",
@@ -3434,16 +3441,16 @@
         {
           "id": "age-6",
           "title": "Passer l'âge 6",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Une équipe y travaille. Le robot bloque."
+          "detail": "Parties gardées jusqu'à l'âge 9 (checkpoints, full_game_test.ts)."
         },
         {
           "id": "ages-7-9",
           "title": "Finir les âges 7 à 9 jusqu'à la fusée",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "Après l'âge 6."
+          "detail": "Le robot atteint l'âge 9. Il n'a pas encore lancé la fusée."
         },
         {
           "id": "lune",
@@ -3451,11 +3458,18 @@
           "state": "todo",
           "effort": "M",
           "detail": "Écrit dans le robot, pas encore prouvé."
+        },
+        {
+          "id": "capitale",
+          "title": "Faire atteindre la Capitale au robot",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Aucune partie du robot n'atteint la Capitale."
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T20:00:00Z",
-        "text": "Demande du 22/12."
+        "at": "2026-12-23T07:30:00Z",
+        "text": "Comparé avec le code et les tests le 23/12 au matin."
       }
     },
     {
@@ -3471,12 +3485,12 @@
       "scoreWhy": "Demande directe de Gaïlen, et c'est ce qu'on voit tout le temps.",
       "effort": "L",
       "why": "Gaïlen veut des personnages comme dans Factorio : réalistes, sombres, usés. Les 6 versions faites par le code sont refusées.",
-      "state": "Bûcheron, mineur et cueilleuse validés par Gaïlen. Une première série de 8 métiers, trop simplifiée, a été refusée et retirée.",
+      "state": "Les nouveaux personnages et l'astronaute sont dans le jeu. Matière, marche et visages restent à finir.",
       "ideas": [
         "Une étape à la fois, avec un essai à la fin.",
         "Noter la preuve avant de cocher."
       ],
-      "nextStep": "Améliorer les matières et la lumière, puis faire tous les métiers à partir des trois modèles validés.",
+      "nextStep": "Réunir le tissu mat et la marche, puis les montrer à Gaïlen.",
       "where": [
         "libs/3d/character",
         "iso-game/3d/actors.ts",
@@ -3495,14 +3509,14 @@
           "title": "Les autres métiers, hommes et femmes, et les tenues par âge",
           "state": "doing",
           "effort": "L",
-          "detail": "Mineur et cueilleuse validés. Les autres sont en cours."
+          "detail": "Tous les métiers sont en jeu, en pièces séparées. Gaïlen ne les a pas encore validés."
         },
         {
           "id": "jeu",
           "title": "Brancher les nouveaux personnages dans le jeu (joueur, foule, villages)",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
-          "detail": "Les anciens restent en jeu en attendant."
+          "detail": "En jeu : folk.ts et herd.ts (joueur, foule, villages) ; folk_test.ts."
         },
         {
           "id": "meme-qualite",
@@ -3516,26 +3530,40 @@
           "title": "Meilleures matières et lumière",
           "state": "doing",
           "effort": "M",
-          "detail": "Peau, cuir, tissu, métal, relief et ombres."
+          "detail": "Tissu mat prêt sur une branche, pas réuni. En jeu, de loin, ils font plastique."
         },
         {
           "id": "habits",
           "title": "Corps et habits séparés, visages en morceaux",
           "state": "doing",
           "effort": "L",
-          "detail": "Chaque habitant garde son visage dans la sauvegarde."
+          "detail": "Corps et habits sont séparés. Les visages en morceaux restent à faire."
         },
         {
           "id": "atelier",
-          "title": "Un atelier des personnages dans le site",
+          "title": "Un atelier des habits et des visages dans le site",
           "state": "todo",
           "effort": "L",
-          "detail": "À côté du Voxel Rigger, qui reste."
+          "detail": "Pas de page : on ne peut pas choisir les habits et les visages."
+        },
+        {
+          "id": "marche",
+          "title": "Une marche et des gestes naturels",
+          "state": "doing",
+          "effort": "M",
+          "detail": "La nouvelle marche est sur une branche, pas encore réunie."
+        },
+        {
+          "id": "visages",
+          "title": "Des visages différents et lisibles",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Peu de visages différents ; à voir de près."
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T23:10:00Z",
-        "text": "Mis à jour dans la nuit du 22 au 23/12."
+        "at": "2026-12-23T07:30:00Z",
+        "text": "Comparé avec le code et les tests le 23/12 au matin."
       }
     },
     {
@@ -3551,12 +3579,12 @@
       "scoreWhy": "Ce sont les premiers bâtiments qu'on voit en commençant.",
       "effort": "L",
       "why": "Gaïlen trouve les bâtiments de l'âge 1 moches : huttes en ballon, trop claires, trop lisses.",
-      "state": "Une équipe prépare le pack de textures, une lumière plus sombre et la nouvelle hutte. Rien à montrer encore.",
+      "state": "L'âge 1 est validé. Les textures peintes sont en jeu. Les usines des âges plus tardifs sont en cours.",
       "ideas": [
         "Une étape à la fois, avec un essai à la fin.",
         "Noter la preuve avant de cocher."
       ],
-      "nextStep": "Montrer la hutte, le feu de camp et le tas de bois à côté de leurs dessins.",
+      "nextStep": "Finir les usines des âges 5 à 9.",
       "where": [
         "iso-game/3d/wallFx.ts",
         "libs/engine/generator/voxelBuilding/kits"
@@ -3565,16 +3593,16 @@
         {
           "id": "systeme",
           "title": "Lire un pack de textures dans le jeu",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "En cours sur une branche."
+          "detail": "Preuve : texture_pack_test.ts."
         },
         {
           "id": "textures",
           "title": "Faire dessiner 24 matières par Gemini",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
-          "detail": "Les 6 demandes sont prêtes, pas encore envoyées."
+          "detail": "32 matières peintes, en jeu (texture_pack_test.ts)."
         },
         {
           "id": "lumiere",
@@ -3586,28 +3614,56 @@
         {
           "id": "premiers",
           "title": "Nouvelle hutte, feu de camp et tas de bois",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "En cours. À valider par Gaïlen avant la suite."
+          "detail": "Âge 1 en jeu et validé par Gaïlen ; scale_test.ts."
         },
         {
           "id": "age1",
           "title": "Les 11 autres modèles de l'âge 1",
-          "state": "todo",
+          "state": "done",
           "effort": "L",
-          "detail": "Après le oui de Gaïlen."
+          "detail": "Âge 1 validé par Gaïlen (journal du 23/12)."
         },
         {
           "id": "echelles",
           "title": "Une seule échelle pour tout le monde",
           "state": "doing",
           "effort": "M",
-          "detail": "Portes, étages, arbres, trains et bateaux mesurés sur la taille d'un habitant. Demandé le 23/12."
+          "detail": "Maisons, train et brouette refaits à l'échelle. Restent les portes des ateliers."
+        },
+        {
+          "id": "usines-5-9",
+          "title": "Dessiner les usines des âges 5 à 9",
+          "state": "doing",
+          "effort": "L",
+          "detail": "Deux lots réunis. Les bâtiments des âges 5, 7, 8 et 9 restent à finir."
+        },
+        {
+          "id": "champs",
+          "title": "Refaire les champs et les puits",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Une équipe est lancée, rien de réuni."
+        },
+        {
+          "id": "lumiere-foret",
+          "title": "Améliorer la lumière dans la forêt",
+          "state": "todo",
+          "effort": "S",
+          "detail": "À regarder à l'écran, de jour et de nuit."
+        },
+        {
+          "id": "petites-choses",
+          "title": "Brouette, paniers et charrettes à la taille des habitants",
+          "state": "done",
+          "effort": "S",
+          "detail": "Tailles refaites (SCALE.md). Le wagonnet de mine n'est pas dessiné."
         }
       ],
       "agentNote": {
-        "at": "2026-12-23T00:25:00Z",
-        "text": "Mis à jour dans la nuit du 22 au 23/12."
+        "at": "2026-12-23T07:30:00Z",
+        "text": "Comparé avec le code et les tests le 23/12 au matin."
       }
     },
     {
@@ -3623,12 +3679,12 @@
       "scoreWhy": "En cours, et le son change le ressenti.",
       "effort": "M",
       "why": "Gaïlen fabrique ses sons dans son Atelier. Le jeu doit les jouer.",
-      "state": "Le jeu sait jouer 56 sons faits avec l'Atelier de Gaïlen. C'est codé sur une branche, pas encore réuni avec le reste, et personne ne les a écoutés en jeu.",
+      "state": "Le jeu joue 73 sons faits avec l'Atelier. Personne ne les a écoutés en jeu.",
       "ideas": [
         "Une étape à la fois, avec un essai à la fin.",
         "Noter la preuve avant de cocher."
       ],
-      "nextStep": "Réunir la branche, puis écouter les sons un par un.",
+      "nextStep": "Écouter les sons un par un sur la page des sons.",
       "where": [
         "libs/web/gameUi/sound",
         "apps/game-3d/web/soundScape.ts"
@@ -3637,35 +3693,35 @@
         {
           "id": "moteur",
           "title": "Jouer les recettes de l'Atelier dans le jeu",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Codé sur une branche, à réunir et à essayer dans le navigateur."
+          "detail": "Preuve : atelier_test.ts ; réuni avec le jeu."
         },
         {
           "id": "recettes",
           "title": "Ranger une recette par son dans iso-config",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "56 recettes rangées sur une branche, à réunir."
+          "detail": "73 sons rangés dans iso-config/game-sounds (atelier_test.ts)."
         },
         {
           "id": "ecoute",
           "title": "Écouter chaque son en jeu",
           "state": "todo",
           "effort": "S",
-          "detail": "À faire par Gaïlen."
+          "detail": "Gaïlen n'a encore jamais écouté les sons en jeu."
         },
         {
           "id": "tour-2",
           "title": "Retravailler la musique, les outils et l'ambiance",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Fait et testé. À écouter par Gaïlen : page des sons, avant et après."
+          "detail": "Fait et testé (sound2_test.ts). L'écoute reste à faire."
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T23:10:00Z",
-        "text": "Mis à jour dans la nuit du 22 au 23/12."
+        "at": "2026-12-23T07:30:00Z",
+        "text": "Comparé avec le code et les tests le 23/12 au matin."
       }
     },
     {
@@ -3677,16 +3733,16 @@
         "interface"
       ],
       "dependsOn": [],
-      "score": 50,
-      "scoreWhy": "85 objets sur 111 n'ont pas leur icône peinte.",
+      "score": 30,
+      "scoreWhy": "69 recherches sur 90 sans icône.",
       "effort": "M",
       "why": "Un joueur reconnaît un objet à son image.",
-      "state": "Il manque 85 icônes d'objets sur 111 et 67 icônes de recherche. Les demandes d'images sont prêtes (icones-manquantes.md).",
+      "state": "Tous les objets ont leur icône. Il manque les icônes de 69 recherches.",
       "ideas": [
         "Une étape à la fois, avec un essai à la fin.",
         "Noter la preuve avant de cocher."
       ],
-      "nextStep": "Générer la première planche avec Gemini et la découper.",
+      "nextStep": "Générer les planches des recherches.",
       "where": [
         "apps/game-3d/tools/cut-icons.py",
         "libs/web/itemIconsData.ts"
@@ -3702,28 +3758,28 @@
         {
           "id": "planches",
           "title": "Générer les planches",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Avec Gemini, dans le style de la planche 2."
+          "detail": "6 planches faites avec Gemini."
         },
         {
           "id": "decoupe",
           "title": "Découper et brancher les objets",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Outil cut-icons.py."
+          "detail": "Les 138 objets ont leur image (itemIconsData.ts)."
         },
         {
           "id": "recherches",
-          "title": "Faire les 67 icônes de recherche",
+          "title": "Faire les icônes de recherche manquantes",
           "state": "todo",
           "effort": "M",
-          "detail": "Même méthode."
+          "detail": "69 recherches sur 90 n'ont pas d'image."
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T20:00:00Z",
-        "text": "Images à générer."
+        "at": "2026-12-23T07:30:00Z",
+        "text": "Comparé avec le code et les tests le 23/12 au matin."
       }
     },
     {
@@ -3738,12 +3794,12 @@
       "scoreWhy": "Un jeu qui rame se ferme vite.",
       "effort": "M",
       "why": "La ville grandit jusqu'à des centaines de bâtiments.",
-      "state": "300 bâtiments et 300 habitants : image en 24 ms, les pires à-coups passent de 242 à 78 ms (une seule mesure). Le chargement bloque encore 11 à 18 s.",
+      "state": "300 bâtiments et 300 habitants : image en 24 ms. Le chargement est bien plus court, à remesurer.",
       "ideas": [
         "Une étape à la fois, avec un essai à la fin.",
         "Noter la preuve avant de cocher."
       ],
-      "nextStep": "Raccourcir le chargement d'une grande ville.",
+      "nextStep": "Remesurer le chargement sur un PC libre.",
       "where": [
         "apps/game-3d/essai/grande-ville.ts",
         "apps/game-3d/essai/foule.ts",
@@ -3781,14 +3837,14 @@
         {
           "id": "chargement",
           "title": "Charger une grande ville sans bloquer",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "11 à 18 s aujourd'hui."
+          "detail": "Passé de 34 s à environ 9 s. Une mesure à 45 s sur un PC occupé : à refaire."
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T23:10:00Z",
-        "text": "Mis à jour dans la nuit du 22 au 23/12."
+        "at": "2026-12-23T07:30:00Z",
+        "text": "Comparé avec le code et les tests le 23/12 au matin."
       }
     },
     {
@@ -3937,7 +3993,7 @@
           "title": "Refaire la locomotive, les wagons et la voie",
           "state": "doing",
           "effort": "L",
-          "detail": "Locomotive, tender, wagons, voie et gare refaits le 23/12 et vus rouler dans le jeu. À montrer à Gaïlen. Restent la locomotive électrique et le wagonnet."
+          "detail": "Locomotive à vapeur, wagons, voie et gare refaits, vus rouler. Pas validés par Gaïlen."
         },
         {
           "id": "gares",
@@ -3958,12 +4014,19 @@
           "title": "Prouver une ligne complète à l'écran",
           "state": "doing",
           "effort": "M",
-          "detail": "Une ligne posée par un essai charge, livre et revient (14 arrivées en 10 minutes). La même chose construite à la souris reste à prouver."
+          "detail": "Train acheté et posé à la souris, il charge. La livraison reste à voir."
+        },
+        {
+          "id": "locomotive-electrique",
+          "title": "Dessiner la locomotive électrique et le wagonnet",
+          "state": "todo",
+          "effort": "M",
+          "detail": "La voie électrique existe dans les règles, sans sa propre locomotive."
         }
       ],
       "agentNote": {
-        "at": "2026-12-23T00:25:00Z",
-        "text": "Mis à jour dans la nuit du 22 au 23/12."
+        "at": "2026-12-23T07:30:00Z",
+        "text": "Comparé avec le code et les tests le 23/12 au matin."
       }
     },
     {
@@ -3978,12 +4041,12 @@
       "scoreWhy": "Suite des trains, même demande.",
       "effort": "L",
       "why": "Une chaîne doit tourner toute seule, et on doit voir les objets passer.",
-      "state": "Les tapis existent seulement à l'âge 9. Les bras et les répartiteurs n'existent pas.",
+      "state": "Tapis à vapeur et électriques avec bras : une chaîne produit seule.",
       "ideas": [
         "Tapis dès l'âge 6, électriques à l'âge 8.",
         "Montrer les proportions en clair : 2 pour 1."
       ],
-      "nextStep": "Commencer après la première version des trains.",
+      "nextStep": "La machine d'assemblage avec sa recette.",
       "where": [
         "libs/engine/game/belts.ts",
         "libs/engine/game/workshops.ts"
@@ -3994,33 +4057,40 @@
           "title": "Deux files, courbes, répartiteurs, passages souterrains",
           "state": "doing",
           "effort": "L",
-          "detail": "Courroie de l'âge 6 traçable à la souris, objets sur deux files dans les règles. À l'écran, rien n'a encore été vu avancer et le dessin est à refaire."
+          "detail": "Deux files, courbes et partage marchent. Les passages souterrains n'existent pas."
         },
         {
           "id": "bras",
           "title": "Bras mécaniques entre machines, réserves et wagons",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
-          "detail": "Vapeur, puis électricité."
+          "detail": "Preuve : arms_test.ts ; arms.ts et beltArm.ts dans le jeu."
         },
         {
           "id": "machines",
           "title": "Machine d'assemblage avec recette choisie par image",
           "state": "todo",
           "effort": "M",
-          "detail": "Entrées et sorties visibles."
+          "detail": "On ne choisit pas encore une recette par image dans une machine."
         },
         {
           "id": "joueur",
           "title": "File de fabrication, copier-coller des réglages, grand sac",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "Le personnage joue comme dans un jeu d'usine."
+          "detail": "La file de fabrication existe. Le copier-coller des réglages manque."
+        },
+        {
+          "id": "chaine-vue",
+          "title": "Une chaîne qui produit seule, vue dans le jeu",
+          "state": "done",
+          "effort": "M",
+          "detail": "Preuve : belt_factory_test.ts et essai usine-joueur.ts."
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T23:10:00Z",
-        "text": "Nouvelle section, demandée par Gaïlen le 22/12."
+        "at": "2026-12-23T07:30:00Z",
+        "text": "Comparé avec le code et les tests le 23/12 au matin."
       }
     },
     {
@@ -4036,12 +4106,12 @@
       "scoreWhy": "Demandé et validé par Gaïlen sur image.",
       "effort": "L",
       "why": "Une ville doit ressembler à une vraie ville : rues, immeubles, places, quartiers.",
-      "state": "Le style est validé sur une ville posée par un essai. Un joueur ne peut pas encore la construire.",
+      "state": "La ville se construit à la souris, les maisons grandissent, les villages sont des lieux.",
       "ideas": [
         "Garder le style validé.",
         "Une rue entière d'un seul geste."
       ],
-      "nextStep": "Écrire les règles de la ville vivante, puis sa fenêtre.",
+      "nextStep": "Les monuments et la Capitale.",
       "where": [
         "iso-game/3d/placeables",
         "libs/engine/generator/voxelBuilding/kits",
@@ -4060,7 +4130,7 @@
           "title": "Trottoirs, arbres, toits et boulevard vivant",
           "state": "doing",
           "effort": "M",
-          "detail": "En cours sur une branche."
+          "detail": "Trottoirs réparés et passants ajoutés. Toits et boulevard à regarder."
         },
         {
           "id": "joueur",
@@ -4072,23 +4142,23 @@
         {
           "id": "evolution",
           "title": "Des maisons qui grandissent : hutte, maison, immeuble",
-          "state": "doing",
+          "state": "done",
           "effort": "L",
-          "detail": "Les maisons grandissent dans les règles et les tests. Pas encore vu à l'écran."
+          "detail": "Preuve : growth_test.ts ; les maisons grandissent avec un échafaudage."
         },
         {
           "id": "monuments",
           "title": "Parc, marché, mairie, église, théâtre, ponts, grande tour",
           "state": "todo",
           "effort": "L",
-          "detail": "La grande tour se construit par étapes."
+          "detail": "Pas encore écrit."
         },
         {
           "id": "quartiers",
           "title": "Quartiers, besoins de ville et 300 à 500 habitants",
-          "state": "todo",
+          "state": "doing",
           "effort": "L",
-          "detail": "Eau, soins, loisirs, école."
+          "detail": "Quartiers faits (quarters_balance_test.ts). Manquent soins, loisirs et 300 habitants."
         },
         {
           "id": "role",
@@ -4102,19 +4172,19 @@
           "title": "Six rangs, du camp à la capitale, avec une fenêtre Ville",
           "state": "doing",
           "effort": "L",
-          "detail": "Fenêtre Ville et rangs prouvés à la souris avec des bâtiments déjà posés. Le robot qui joue seul reste bloqué au rang de Village : le pain manque."
+          "detail": "Fenêtre Ville et rangs faits. Le robot n'atteint pas la Capitale."
         },
         {
           "id": "villages",
           "title": "Les autres villages deviennent de vrais lieux",
-          "state": "doing",
+          "state": "done",
           "effort": "L",
-          "detail": "En cours sur une branche."
+          "detail": "Preuve : town_view_test.ts et town_found_test.ts ; 4 rangs."
         }
       ],
       "agentNote": {
-        "at": "2026-12-23T00:25:00Z",
-        "text": "Mis à jour dans la nuit du 22 au 23/12."
+        "at": "2026-12-23T07:30:00Z",
+        "text": "Comparé avec le code et les tests le 23/12 au matin."
       }
     },
     {
@@ -4168,7 +4238,7 @@
           "title": "Pêche, fumoir, ponton et chantier naval",
           "state": "doing",
           "effort": "M",
-          "detail": "Règles testées. Le bateau du pêcheur n'a pas encore été vu à l'écran."
+          "detail": "Règles testées, bateau branché. Pas encore vu à l'écran."
         },
         {
           "id": "port",
@@ -4195,12 +4265,12 @@
       "scoreWhy": "Gaïlen : on s'ennuie, on ne comprend pas.",
       "effort": "L",
       "why": "Le joueur doit toujours savoir quoi faire et avoir quelque chose qui arrive.",
-      "state": "Une ligne « À faire » guide à tous les âges. Des visites et six sorties sont proposées. Les 15 premières minutes sont en cours de reprise.",
+      "state": "Une ligne « À faire », des visites, des sorties, une carte neuve à chaque partie. Aucun vrai joueur n'a encore essayé.",
       "ideas": [
         "Peu de cartes à la fois.",
         "Une récompense qu'on voit."
       ],
-      "nextStep": "Jouer les 15 premières minutes pour de vrai et réparer.",
+      "nextStep": "Faire jouer les 15 premières minutes par une vraie personne.",
       "where": [
         "libs/web/gameUi/todo.ts",
         "libs/web/gameUi/moments.ts",
@@ -4225,9 +4295,9 @@
         {
           "id": "sorties",
           "title": "Sorties près du village",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Six sorties avec un objet et un petit jeu. Reste à ne pas les lancer pendant le tutoriel."
+          "detail": "Aucune sortie pendant les premiers pas (tutorialView.ts, todo_test.ts)."
         },
         {
           "id": "textes",
@@ -4248,19 +4318,19 @@
           "title": "Les 15 premières minutes jouées au clavier et à la souris",
           "state": "doing",
           "effort": "M",
-          "detail": "Un journal minute par minute, puis les réparations."
+          "detail": "Un message à la fois, réuni. À rejouer par un vrai joueur."
         },
         {
           "id": "nouvelle-carte",
           "title": "Une nouvelle carte à chaque nouvelle partie",
-          "state": "doing",
+          "state": "done",
           "effort": "L",
-          "detail": "Marche sur une branche, avec petite carte, types de terre et code. Pas livré avant que les sauvegardes soient sûres avec plusieurs parties."
+          "detail": "Preuve : lands_test.ts ; réunie avec le jeu."
         }
       ],
       "agentNote": {
-        "at": "2026-12-23T00:25:00Z",
-        "text": "Mis à jour dans la nuit du 22 au 23/12."
+        "at": "2026-12-23T07:30:00Z",
+        "text": "Comparé avec le code et les tests le 23/12 au matin."
       }
     },
     {
@@ -4305,14 +4375,14 @@
           "title": "Gravier, dalles et bitume",
           "state": "doing",
           "effort": "S",
-          "detail": "Vus à l'écran. Le bitume est trop noir, les textures arrivent."
+          "detail": "Vus à l'écran. Le bitume est encore à regarder avec les textures."
         },
         {
           "id": "icones",
           "title": "Icônes des outils et des matériaux",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "À faire avec Gemini."
+          "detail": "Toutes les icônes d'objets sont faites."
         },
         {
           "id": "textures",
