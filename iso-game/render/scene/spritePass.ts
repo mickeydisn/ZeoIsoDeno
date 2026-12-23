@@ -166,8 +166,10 @@ export class SpritePass {
       this.moving = true;
       frame = (frame + Math.floor(now / 1000 * s.fps)) % Math.max(1, this.sheets.frames(s.label));
     }
-    let cell = this.sheets.cell(s.label, s.dir, frame), over = s.over;
+    // its sheet is being opened: as it was drawn last
+    let cell = this.sheets.cell(s.label, s.dir, frame) ?? t.cell, over = s.over;
     if (!cell) return;
+    t.cell = cell;
     // the stock drawn with its building, or the building with its parts apart: in the place of its picture
     const full = over?.find((o) => this.sheets.whole(o.label)), filled = full && this.sheets.cell(full.label, s.dir);
     if (filled) cell = filled, over = over!.filter((o) => o !== full);

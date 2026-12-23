@@ -96,6 +96,9 @@ Deno.test("too many sheets open: those no longer cut from are closed, their cell
     const later = () => new Promise((r) => setTimeout(r, 5));
     sheets.preload(["a", "b"]);
     await later();
+    assertEquals([sheets.count, opened], [0, 0], "brought, not opened");
+    sheets.cell("a", "NE"), sheets.cell("b", "NE");
+    await later();
     assertEquals([sheets.count, Math.round(sheets.bytes / 1e6)], [2, 240]);
     const cell = sheets.cell("a", "NE");
     assert(cell);

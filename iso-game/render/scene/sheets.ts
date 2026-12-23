@@ -28,7 +28,7 @@ const centreOf = (g: GroupConfig, image: ImageConfig): [number, number] | undefi
 
 interface Sheet {
   url: string;
-  state: "known" | "loading" | "ready" | "failed";
+  state: "known" | "waiting" | "loading" | "ready" | "failed";
   /** The file, kept: the picture is opened again from it. */
   file?: Blob;
   /** The whole picture, in memory only while cells are cut from it: all of them open took 1.5 GB, and the drawing stopped. */
@@ -60,7 +60,9 @@ export interface Cell {
 const NEXT: Record<SceneDir, SceneDir> = { N: "NW", W: "SW", S: "SE", E: "NE", NE: "NE", NW: "NW", SW: "SW", SE: "SE" };
 const NAME = /^(.*?)_(NE|NW|SE|SW|N|E|S|W)(?:_(\d+))?$/;
 /** Megabytes of open sheets; above, those no cell was cut from for IDLE_MS are closed. */
-const MAX_MB = 200, IDLE_MS = 3000;
+const MAX_MB = 200, IDLE_MS = 1000;
+/** Sheets opened at the same time: a whole town at once stopped the game for a second. */
+const AT_ONCE = 3;
 /** Side of a square of the outline, sheet px. */
 const STEP = 8;
 
@@ -121,10 +123,11 @@ export class SceneSheets {
     return this.labels.get(label)?.frames ?? 1;
   }
 
+  /** Brings the files only: they are opened when something is drawn from them. */
   preload(labels: string[]): void {
     for (const l of labels) {
       const found = this.labels.get(l);
-      if (found) this.load(found.sheet);
+      if (found) this.fetch(found.sheet).catch(() => {}); // told when it is opened
     }
   }
 
@@ -171,25 +174,49 @@ export class SceneSheets {
     }
   }
 
+  private waiting: Sheet[] = [];
+  private opening = 0;
+
+  /** Opens it in its turn. */
   private load(sheet: Sheet): void {
     if (sheet.state !== "known") return;
-    sheet.state = "loading";
-    (async () => {
-      if (!sheet.file) {
-        const response = await fetch(sheet.url);
-        if (!response.ok) throw new Error(`status ${response.status}`);
-        sheet.file = await response.blob();
-      }
-      sheet.bitmap = await createImageBitmap(sheet.file);
-      sheet.solid ??= await solidOf(sheet.bitmap);
-      this.bytes += weight(sheet.bitmap);
-      sheet.used = performance.now();
-      sheet.state = "ready";
-      this.on.loaded();
-    })().catch((e) => {
-      sheet.state = "failed";
-      log.error(`Sheet not loaded: ${sheet.url}`, e);
-    });
+    sheet.state = "waiting";
+    this.waiting.push(sheet);
+    this.openNext();
+  }
+
+  private openNext(): void {
+    while (this.opening < AT_ONCE && this.waiting.length) {
+      const sheet = this.waiting.shift()!;
+      this.opening++;
+      sheet.state = "loading";
+      this.open(sheet).catch((e) => {
+        sheet.state = "failed";
+        log.error(`Sheet not loaded: ${sheet.url}`, e);
+      }).finally(() => {
+        this.opening--;
+        this.openNext();
+      });
+    }
+  }
+
+  private async open(sheet: Sheet): Promise<void> {
+    const file = await this.fetch(sheet), bitmap = await createImageBitmap(file);
+    sheet.solid ??= await solidOf(file, bitmap);
+    sheet.bitmap = bitmap;
+    this.bytes += weight(bitmap);
+    sheet.used = performance.now();
+    sheet.state = "ready";
+    this.on.loaded();
+  }
+
+  private async fetch(sheet: Sheet): Promise<Blob> {
+    if (!sheet.file) {
+      const response = await fetch(sheet.url);
+      if (!response.ok) throw new Error(`status ${response.status}`);
+      sheet.file = await response.blob();
+    }
+    return sheet.file;
   }
 
   private cut(l: Label, col: number, row: number, filter: string): Cell & { outline: CellOutline } {
@@ -231,13 +258,15 @@ export class SceneSheets {
   }
 }
 
-async function solidOf(sheet: ImageBitmap): Promise<{ w: number; alpha: Uint8Array }> {
+/** Read from the file again: that is done beside the drawing, making an open picture smaller would stop it. */
+async function solidOf(file: Blob, sheet: ImageBitmap): Promise<{ w: number; alpha: Uint8Array }> {
   const w = Math.ceil(sheet.width / STEP), h = Math.ceil(sheet.height / STEP);
-  const tiny = await createImageBitmap(sheet, { resizeWidth: w, resizeHeight: h, resizeQuality: "medium" });
+  const tiny = await createImageBitmap(file, { resizeWidth: w, resizeHeight: h, resizeQuality: "medium" });
   const ctx = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true })!;
   ctx.drawImage(tiny, 0, 0);
   tiny.close();
-  const rgba = ctx.getImageData(0, 0, w, h).data;
-  return { w, alpha: Uint8Array.from({ length: w * h }, (_, i) => rgba[i * 4 + 3]) };
+  const rgba = ctx.getImageData(0, 0, w, h).data, alpha = new Uint8Array(w * h);
+  for (let i = 0; i < alpha.length; i++) alpha[i] = rgba[i * 4 + 3];
+  return { w, alpha };
 }
 const weight = (b?: ImageBitmap): number => b ? b.width * b.height * 4 : 0;
