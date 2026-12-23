@@ -69,6 +69,8 @@ import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { OutingView } from "../../../libs/web/gameUi/outingView.ts";
 import { OutingScene } from "./outingScene.ts";
 import { Feast } from "./feast.ts";
+import { TownView } from "./townView.ts";
+import { TOWN_RANKS } from "../../../libs/engine/game/townLife.ts";
 import { QuarterSign } from "./quarterSign.ts";
 import { quarterAt, type QuarterId, QUARTERS, shoreTiles } from "../../../libs/engine/game/quarters.ts";
 import { rankBanner } from "../../../libs/web/gameUi/rankBanner.ts";
@@ -135,6 +137,7 @@ export class GameView {
   private outing: OutingView | null = null;
   private outingScene: OutingScene | null = null;
   private feast: Feast | null = null;
+  private townView: TownView | null = null;
   private quarterSign: QuarterSign | null = null;
   private quarter: QuarterId | null = null;
   private turn = 0;
@@ -885,6 +888,12 @@ export class GameView {
         case "rankUp":
           this.cheerRank(e.rank);
           break;
+        case "townRank": {
+          const town = this.session.state.towns?.find((t) => t.id === e.id);
+          if (town) rankBanner(`${town.name} : ${TOWN_RANKS[e.rank][0]}`, e.rank === 2 ? "Sa spécialité commence" : "Elle grandit");
+          sound.play("bell");
+          break;
+        }
         case "ageUp":
           hud.message(this.rules.ages.find((a) => a.id === e.age)?.name ?? "", "good");
           break;
@@ -967,6 +976,8 @@ export class GameView {
     this.syncWorks(dt);
     this.works.update(dt, s.state, rules);
     this.feast?.update(dt);
+    if (!this.townView) this.works.group.add((this.townView = new TownView((x, z) => this.world.groundAt(x, z)?.y ?? null, this.scene.realMaterial)).group);
+    this.townView.update(s.state, rules);
     (this.network ??= new Network(this.scene, this.works.group)).update(dt, s.state, rules);
     this.ride();
     this.build(dt, s);

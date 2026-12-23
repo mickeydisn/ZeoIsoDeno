@@ -4,6 +4,8 @@ import { askState, knowledgeRate, rankOf } from "@iso-engine/game/city.ts";
 import { lacks, peopleByKind } from "@iso-engine/game/cityNeeds.ts";
 import { orderNow } from "@iso-engine/game/cityOrders.ts";
 import { KIND_BONUS, type Kind, RANKS } from "@iso-engine/game/cityRules.ts";
+import { homeOf } from "@iso-engine/game/fog.ts";
+import { SPECIALITY, TOWN_RANKS, townLacks, townPeople, townRank } from "@iso-engine/game/townLife.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { h } from "../../dom.ts";
@@ -17,7 +19,7 @@ export const cityWindow: WindowDef = {
   label: "Ville",
   icon: "♜",
   visible: ({ state }) => state.citizens.length > 0 || state.placed.length > 0,
-  stamp: ({ state, rules }) => [state.city?.rank, state.city?.order, state.city?.content, peopleByKind(state), RANKS[(state.city?.rank ?? 0) + 1]?.asks.map((a) => askState(state, rules, a).have)],
+  stamp: ({ state, rules }) => [state.towns?.map((t) => [townPeople(t), townLacks(t)]), state.city?.rank, state.city?.order, state.city?.content, peopleByKind(state), RANKS[(state.city?.rank ?? 0) + 1]?.asks.map((a) => askState(state, rules, a).have)],
   body(host, again) {
     const { state, rules } = host, rank = state.city?.rank ?? 0, next = RANKS[rank + 1];
     const row = (...parts: (Node | string)[]) => h("div", { class: "dk-row" }, ...parts);
@@ -57,6 +59,17 @@ export const cityWindow: WindowDef = {
     }
     if (rank >= 3 || people.craftsman || people.townsman) {
       out.push(row(h("span", { class: "dk-muted" }, `Contents, les artisans et citadins font aller les machines plus vite (+${KIND_BONUS * 100} %).`)));
+    }
+    // every place of the land, one click to go and see it
+    if (state.towns?.length) {
+      const home = homeOf(state);
+      out.push(row(h("b", {}, "Les villes")));
+      out.push(row(h("span", { class: "grow" }, `Le camp : ${rankOf(state).name}, ${state.citizens.length} habitants`), button("Y aller", () => host.look(home.x, home.y))));
+      for (const t of state.towns) {
+        const no = townLacks(t), spec = SPECIALITY[t.biome];
+        out.push(row(h("span", { class: "grow" }, `${t.name} : ${TOWN_RANKS[townRank(t)][0]}, ${townPeople(t)} habitants, ${spec?.name ?? ""}`), button("Y aller", () => host.look(t.x, t.y))));
+        if (no.length) out.push(row(h("span", { class: "dk-muted" }, `Elle demande : ${no.join(", ")} (envoie-les avec une liaison, carte M).`)));
+      }
     }
     const know = knowledgeRate(state);
     if (know) out.push(row(h("span", { class: "dk-muted" }, `Savoir : ${know.toFixed(1).replace(".", ",")} leçon par minute.`)));

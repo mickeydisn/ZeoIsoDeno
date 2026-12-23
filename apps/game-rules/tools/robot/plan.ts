@@ -3,6 +3,7 @@
  * holds: the researches, the monument, the workshops that lack, back to the raw resources; and how
  * many minutes of work that is for each kind of building.
  */
+import { rankStudies } from "./city.ts";
 import { difficultyOf } from "../../../../libs/engine/game/difficulty.ts";
 import { launchMissing } from "../../../../libs/engine/game/ending.ts";
 import { availableBuilds } from "../../../../libs/engine/game/state.ts";
@@ -113,6 +114,7 @@ export function billOf(p: Player, extra: Stack[]): Bill {
   if (s.ended) for (const c of [...KIT, { id: rules.travel!.item, n: rules.travel!.fuel }]) add(c.id, c.n);
   if (monument.role === "launchpad" && !s.ended) for (const c of launchMissing(s, rules)) add(c.id, c.n);
   for (const part of rules.parts ?? []) if (!s.ended && part.age <= s.age && s.found?.[part.id] !== undefined) add(part.fixed, 1);
+  for (const u of rankStudies(s, rules)) study(u);
   if (s.unlocks.includes("graines") && !p.have("seed_tree")) need.set("seed_tree", 1);
   return { monument, need, minutes, missing, unlocks };
 }

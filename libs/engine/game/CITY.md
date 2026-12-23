@@ -49,3 +49,16 @@ the reward and lessons; `Non` costs nothing. List: `CITY_ORDERS` in `cityRules.t
 
 ## Not done yet
 Second towns as true places, monuments, rocket asking for a capital.
+
+## Second towns (`townLife.ts`, drawn by `apps/game-3d/web/townView.ts`)
+Founded from the map with the goods of level 1; the settlers come with a cart (30 planks, 30 bread).
+One newcomer each 15 s while there is bread; a new house (10 planks) when all are full.
+| Rank | People |
+|---|---|
+| Hameau | 8 |
+| Village | 16: its speciality starts (4 a minute more each rank): wood, mine, wheat, fishing, sand |
+| Bourg | 32 |
+| Ville | 64 |
+
+It sends goods with the links of the map (porters, cart, boat, train) and takes planks and bread the same way.
+The window "Ville" lists the places, what each lacks, and `Y aller` moves the view there.

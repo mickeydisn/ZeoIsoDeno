@@ -9,6 +9,7 @@ import { placesOf } from "../../../../libs/engine/game/conf.ts";
 import { availableBuilds } from "../../../../libs/engine/game/state.ts";
 import { housesBonus } from "../../../../libs/engine/game/walking.ts";
 import type { BuildDef, Placed, Point, Stack } from "../../../../libs/engine/game/types.ts";
+import { rankHomes } from "./city.ts";
 import { type Bill, billOf, outs, WILD } from "./plan.ts";
 import { FAR, Outposts } from "./outposts.ts";
 import { CAMP, dist, Player } from "./player.ts";
@@ -91,6 +92,7 @@ export class Brain {
     const relays = p.role("relay").length + p.s.placed.filter((q) => !q.built && p.def(q.build).role === "relay").length;
     if (shops && !relays && this.open("relay")) want("relay");
     const goal = PEOPLE[age - 1];
+    for (const h of rankHomes(p.s, p.rules)) if (n(h.id) < h.most && this.open(h.id)) want(h.id);
     if (this.people() + 2 > this.beds() && this.beds() < goal && this.idle() < 4) want(this.best("houses", ["tower", "brickhouse", "timberhouse", "cabane_b", "hut"]));
     if (p.space() < 60 || p.capacity() < ROOM[age - 1] * Math.min(1, 0.12 + this.people() / goal)) want(this.best("capacity", ["sortinghouse", "coldroom", "warehouse", "granary", "woodpile"]));
     if (relays < Math.ceil(shops / 2.5) && relays * 2 < this.people() / 3) want("relay");
