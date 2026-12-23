@@ -195,3 +195,18 @@ Deno.test("une partie d'avant (pin coupé, résine au sac) s'ouvre et le pin voi
   const r = sim(s, { type: "harvest", x: 41, y: 40, sheet: "VoxTree", label: "vox_tree_pineTallB" });
   assertEquals(r.events.flatMap((e) => e.type === "gain" ? [`${e.item} ${e.n}`] : []), ["resin 3", "wood 1"]);
 });
+
+Deno.test("sous un arbre sur huit : des racines, en plus du bois (les réglages des fichiers sont lus)", () => {
+  assertEquals(harvestRuleFor(R, "VoxTree", "vox_tree_oak")?.find, { id: "root", n: 2, every: 8 });
+  assertEquals(harvestRuleFor(R, "VoxFlower", "vox_flower_yellowA")?.find, { id: "root", n: 1, every: 7 });
+  let roots = 0, trees = 0;
+  for (let x = 40; x < 120; x++, trees++) {
+    let s = sim(give(newGame(R, { seed: 1, start: { x, y: 40 } }), {}), { type: "move", x, y: 40 }).state;
+    for (let i = 0; i < 3; i++) {
+      const r = sim(s = pass(s, 1), { type: "harvest", x, y: 41, sheet: "VoxTree", label: "vox_tree_oak" });
+      s = r.state;
+      roots += r.events.filter((e) => e.type === "found").length;
+    }
+  }
+  assert(roots >= trees / 16 && roots <= trees / 4, `${roots} trouvailles pour ${trees} arbres`);
+});

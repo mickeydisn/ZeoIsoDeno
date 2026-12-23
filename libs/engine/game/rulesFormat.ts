@@ -51,6 +51,7 @@ export function formatRules(rules: Rules): string {
       regrow: h.regrow,
       wild: h.wild,
       bonus: h.bonus,
+      find: h.find,
       tool: h.tool,
     })),
     builds: rules.builds.map((b) => ({
