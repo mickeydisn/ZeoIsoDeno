@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "https://deno.land/std/assert/mod.ts";
 import { climbImages } from "../../../libs/engine/asset/isoLife/climbs.ts";
-import { footLift } from "../web/js/play/network/climb.ts";
+import { footLift, lifted } from "../web/js/play/network/climb.ts";
 import { levelAt } from "../web/js/play/network/geo.ts";
 import { steps } from "../web/js/play/network/paths.ts";
 
@@ -41,4 +41,11 @@ Deno.test("climbs: a road walked onto a high bridge and off it, no jump", () => 
       before = z;
     }
   }
+});
+
+Deno.test("climbs: a beast walking a path is raised where it stands and where it goes", () => {
+  const horse = { kind: "sprite" as const, id: "cart-1", label: "beast_horse_walk", x: 0, y: 0, w: 1, h: 1, dir: "SE" as const, move: { x: 2, y: 0, ms: 1000 } };
+  const up = lifted(horse, (x) => x / 2);
+  assertEquals([up.lift, up.move?.lift], [0, 1]);
+  assertEquals(lifted(horse, () => 0), horse);
 });

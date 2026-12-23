@@ -4,6 +4,7 @@
  */
 import { climbAt, type ClimbShape } from "../../../../../../libs/engine/asset/isoLife/climbShape.ts";
 import type { GameState } from "../../../../../../libs/engine/game/types.ts";
+import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import { type Ground, key, levelAt, round3, SIDES } from "./geo.ts";
 import { deckLift, familyOf } from "./paths.ts";
 
@@ -22,6 +23,13 @@ export function climbsOf(paths: GameState["paths"], ground: Ground, x: number, y
 export function climbShape(joins: number, ups: number[]): ClimbShape {
   const axis = SIDES[ups[0]].bit | SIDES[(ups[0] + 2) % 4].bit;
   return ups.length === 1 && !(joins & ~axis) ? "full" : "half";
+}
+
+/** A sprite raised by `lift` where it stands and where it walks to (the beasts: they know nothing of the ways). */
+export function lifted(s: SceneSprite, lift: (x: number, y: number) => number): SceneSprite {
+  const from = lift(s.x, s.y), to = s.move ? lift(s.move.x ?? s.x, s.move.y ?? s.y) : 0;
+  if (!from && !to) return s;
+  return { ...s, lift: from, ...(s.move ? { move: { ...s.move, lift: to } } : {}) };
 }
 
 /**
