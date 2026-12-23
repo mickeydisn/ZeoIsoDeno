@@ -5,6 +5,7 @@
  * `alertsOf` ne dépend pas de la page : il est testé seul.
  */
 import { h } from "../dom.ts";
+import { beltFeeds } from "@iso-engine/game/belts.ts";
 import { flowsNow } from "./flowsNow.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { iconUrl } from "./icons.ts";
@@ -36,6 +37,13 @@ const REPAIR: Record<string, string> = {
   jam: "trace un 2e chemin",
 };
 
+/** The end of the line. A workshop a strap or an arm feeds wants them looked at, not a path to a reserve. */
+function repair(s: GameState, rules: Rules, id: number, code: string): string {
+  const p = code === "input_empty" ? s.placed.find((q) => q.id === id) : undefined;
+  const how = p && beltFeeds(s, rules, p) ? "attends, ou vérifie le tapis" : REPAIR[code];
+  return how ? ` → ${how}` : "";
+}
+
 /** The causes that all mean "nobody works here": one line for all of them. */
 const NOBODY = new Set(["no_citizen", "crew_short", "switched_off"]);
 
@@ -58,7 +66,7 @@ export function alertsOf(s: GameState, rules: Rules, say: (code: string, vars?: 
       a.ids.push(f.id);
       // switched off posts wait for the player: the whole line does
       if (look.mood === "stuck") a.level = "stuck";
-    } else by.set(cause, { ...(nobody ? { nobody } : {}), code: f.why.code, level: look.mood, ids: [f.id], text: say(f.why.code, f.why.vars) + (REPAIR[f.why.code] ? ` → ${REPAIR[f.why.code]}` : ""), item: look.item });
+    } else by.set(cause, { ...(nobody ? { nobody } : {}), code: f.why.code, level: look.mood, ids: [f.id], text: say(f.why.code, f.why.vars) + repair(s, rules, f.id, f.why.code), item: look.item });
   }
   const rank = (a: Alert) => (a.level === "stuck" ? 0 : 1);
   const posts = by.get("nobody");

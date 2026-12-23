@@ -43,6 +43,10 @@ try {
   const again = await enter();
   c.check("every building found again after a reload", again.placed === want && again.citizens === game.citizens.length && !again.problem, { n: again.n, citizens: again.citizens, problem: again.problem });
   await p.screenshot({ path: Deno.args[1] + "/grosse-partie.png" });
+  // the same view once every chunk has had its time: is a bare patch still there?
+  await wait(25000);
+  console.log("     chunks", await p.evaluate("JSON.stringify(globalThis.__w3d.world.progress())"));
+  await p.screenshot({ path: Deno.args[1] + "/grosse-partie-25s.png" });
   c.check("no page error", !errors.length, errors);
 } finally {
   await b.close();

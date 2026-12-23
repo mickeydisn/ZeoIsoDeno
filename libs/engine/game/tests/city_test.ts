@@ -81,3 +81,12 @@ Deno.test("city: the quarter comes from what is around, and smoke wins", () => {
   s.placed.push(home(5, "forge", 8));
   assertEquals(quarterAt(s, at), "smoke");
 });
+
+Deno.test("city: a new rank brings a newcomer at once and the next order half a minute later", () => {
+  const s = hamlet();
+  s.arrivalAt = 999;
+  s.city = { rank: 0, know: 0, done: 0, next: 999 };
+  s.time = 10;
+  stepCity({ s, rules, events: [] } as unknown as Ctx, 1.1);
+  assertEquals([s.city!.rank, s.arrivalAt, s.city!.next], [1, 10, 40]);
+});

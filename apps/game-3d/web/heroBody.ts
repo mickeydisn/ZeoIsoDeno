@@ -13,7 +13,10 @@ const paint = (suit: string, accent: string): Record<string, string> => {
 
 /** Runs `make` with the species painted, then puts its own palette back. */
 export function withColours<T>(species: string, suit: string, accent: string, make: () => T): T {
-  const def = SPECIES[species], own = def.palette;
+  const def = SPECIES[species];
+  // a body with no voxel species (the woman survivor) has nothing to paint
+  if (!def) return make();
+  const own = def.palette;
   def.palette = { ...own, ...paint(suit, accent) };
   try {
     return make();
@@ -39,9 +42,11 @@ export function heroPortrait(look: HeroLook): string | null {
   try {
     const { renderer, scene, camera } = open();
     const c = withColours(look.species, look.suit, look.accent, () => makeCharacter(look.species));
+    c.animate("Idle", 0);
+    if (!c.root.children.some((o) => o.children.length)) return null; // the people are still loading
     scene.add(c.root);
-    const box = new THREE.Box3().setFromObject(c.root), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
-    const far = Math.max(size.y, size.x) * 0.6 / Math.tan((camera.fov * Math.PI) / 360);
+    // a person stands in metres on the ground: the same framing for all
+    const mid = new THREE.Vector3(0, 0.96, 0), far = 2.15 * 0.6 / Math.tan((camera.fov * Math.PI) / 360);
     camera.position.set(mid.x + far * 0.35, mid.y + far * 0.1, mid.z + far);
     camera.lookAt(mid);
     renderer.render(scene, camera);

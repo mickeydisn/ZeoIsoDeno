@@ -1,7 +1,7 @@
 {
   "id": "drapeau_lune",
-  "name": "Moon flag",
-  "description": "Moon: an orange flag on a cairn, the first footprints, a reflector. 2 x 2.",
+  "name": "Moon beacon",
+  "description": "Moon: an orange sign and a lamp on a cairn, the first footprints, a reflector. 2 x 2.",
   "version": 3,
   "sizes": [
     {

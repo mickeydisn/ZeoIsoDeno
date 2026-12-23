@@ -1,7 +1,7 @@
 {
   "version": 1,
   "building": "drapeau_ocean",
-  "description": "Ocean world: a teal flag on a deck on piles over the water. 2 x 2.",
+  "description": "Ocean world: a teal sign and a lamp on a deck on piles over the water. 2 x 2.",
   "seed": 1,
   "layers": {
     "H": {

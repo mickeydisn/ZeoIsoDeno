@@ -4,6 +4,7 @@
  * How the world looks is set in the 3D Render page (apps/game-world3d) and read here.
  * `?direct` in the address walks in without the title screen (for the browser trials).
  */
+import { dryAt, dryPoint } from "@iso-engine/generator/map/dryPoint.ts";
 import { byId } from "../../../libs/web/dom.ts";
 import { fetchJson } from "../../../libs/web/http.ts";
 import { useBuildModels } from "../../../libs/web/gameUi/buildIcons.ts";
@@ -21,12 +22,16 @@ import { Scene3D } from "@iso-game/3d/scene.ts";
 import { buildPhoto } from "./buildPhoto.ts";
 import { GameView } from "./gameView.ts";
 import { stage3d } from "./stage3d.ts";
+import { loadKit } from "../../../libs/3d/character/people/kit.ts";
 import { modelOf } from "./works.ts";
 import { landOf } from "./landOf.ts";
 import { landDrawer } from "./landDraw.ts";
 import { games } from "../../../libs/web/gameUi/games.ts";
 import { gameStore } from "../../../libs/web/gameUi/packedStore.ts";
 import { landConf } from "@iso-engine/generator/map/lands.ts";
+
+// the people are made ready behind the title screen
+loadKit().catch(() => {});
 
 /** The map the game is played on, and its size in chunks. */
 const MAP = "bois-vallee", CHUNKS = 16;
@@ -129,6 +134,7 @@ try {
   const lands = games(store, MAP, base.world.seed);
   // the land of the game in progress; an older save has none and stays on the first map
   let conf = landConf(base, lands.current());
+  jeu.dry = (at) => dryPoint(at, (x, y) => dryAt(conf, x, y));
   // after the rocket, another world has its own map, drawn with the seed of its save
   jeu.onPlanet = (planet, planetSeed) => {
     const land = landOf(conf, planet ? { map: planet.map, conf: parseMapFiles(configs[planet.map]).conf } : null, planetSeed, towns[MAP] ?? null);

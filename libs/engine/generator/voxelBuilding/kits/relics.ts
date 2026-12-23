@@ -6,7 +6,7 @@ import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { wallBeams } from "./bourg.ts";
 import { rock, rod } from "./camp.ts";
 import { box, cyl, ground, post, trunk } from "./hameauOutils.ts";
-import { type AgePiece, flag, stoneBlock } from "./ageTools.ts";
+import { type AgePiece, hangingLamp, stoneBlock } from "./ageTools.ts";
 
 /** A capsule part half buried in a crater, 1 x 1: white plates, an orange stripe, a broken pipe. */
 const epavePiece: AgePiece = (rng) => {
@@ -78,10 +78,10 @@ const murAge4: AgePiece = () => {
   return out;
 };
 
-/** Age 5 wall: ochre adobe with striped sailcloth pennants. */
+/** Age 5 wall: ochre adobe with lanterns on a rope. */
 const murAge5: AgePiece = () => [
   ...stoneBlock(-0.47, 0.47, -0.14, 0.14, 0.45, 0, "adobe"),
-  ...flag(-0.42, 0, 0.45, 0.5), ...flag(0.1, 0, 0.45, 0.5, "flagOchre"),
+  ...hangingLamp(-0.42, 0, 0.45, 0.5), ...hangingLamp(0.1, 0, 0.45, 0.5, "flagOchre"),
   rod([-0.42, 0, 0.62], [0.42, 0, 0.62], 0.012, 0.012, "rope", 4),
 ];
 

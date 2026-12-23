@@ -165,7 +165,7 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   const lacking = missingInput(p, w);
   if (lacking === null) return null;
   const item = rules.items.find((i) => i.id === lacking)?.name ?? lacking;
-  if (beltFeeds(s, p)) return why("input_empty", { item }); // a belt brings it: no carrier needed
+  if (beltFeeds(s, rules, p)) return why("input_empty", { item }); // a belt or an arm brings it: no carrier needed
   const picker = missingPicker(s, rules, lacking);
   if (picker) return why("no_picker", { item, build: picker });
   const depots = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot");

@@ -1,3 +1,4 @@
+// The minimap feature: sends the page what the small map shows.
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
 import { gameAction } from "@iso-game/tools/gameAction.ts";
 import type { TGameHandlerAction, TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";

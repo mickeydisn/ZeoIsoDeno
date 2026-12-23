@@ -1,3 +1,4 @@
+// Messages of the player's bag: items boxes and potions go into the same inventory.
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
 import { gameAction } from "@iso-game/tools/gameAction.ts";
 import type { TGameHandlerAction, TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";

@@ -325,9 +325,9 @@ const beffroi: Piece = (_p, rng) => {
   out.push({ shape: "lathe", sides: 4, phase: Math.PI / 4, role: "tileB", pos: [0, 0, bz + 0.69], profile: [[1.0, 0.0], [0.6, 0.55], [0.22, 0.99], [0, 1.2]] });
   for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i * Math.PI) / 2; out.push(beam("tileRidge", [0.04 * Math.cos(a), 0.04 * Math.sin(a), bz + 1.84], [1.0 * Math.cos(a), 1.0 * Math.sin(a), bz + 0.7], 0.06)); }
   out.push(rock("copper", 0, 0, bz + 1.92, 0.08, 0.08, 0.08, rng, 0.05, 0), rod([0, 0, bz + 1.95], [0, 0, bz + 2.3], 0.014, 0.01, "iron", 4), box("copper", 0.3, 0.02, 0.1, 0.14, 0, bz + 2.2));
-  // des bancs et des tonneaux sur le parvis, des bannières
+  // des bancs et des tonneaux sur le parvis, une enseigne
   out.push(box("plank", 0.6, 0.18, 0.05, -1.05, 1.1, 0.2), post(-1.25, 1.1, 0.2, 0.03, "pole", 5), post(-0.85, 1.1, 0.2, 0.03, "pole", 5), ...barrel(1.2, 1.15, 0.36, 0.15));
-  out.push(post(-0.55, 1.25, 1.0, 0.03, "pole"), box("paintRed", 0.28, 0.02, 0.5, -0.55, 1.25, 0.5));
+  out.push(post(-0.55, 1.25, 0.75, 0.03, "pole"), box("woodDark", 0.34, 0.05, 0.24, -0.55, 1.25, 0.55), box("paintRed", 0.22, 0.065, 0.12, -0.55, 1.25, 0.61));
   return out;
 };
 

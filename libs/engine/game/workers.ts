@@ -25,6 +25,7 @@ import { centerOf, tileKey } from "./graph.ts";
 import { regrowOf, seedComing, seedsOf } from "./nourriture.ts";
 import { isOff } from "./conf.ts";
 import { powerFactor } from "./power.ts";
+import { beltDrains } from "./belts.ts";
 import { bestDepot, findJob, noDepotWhy, placesOpen } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
 import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rules.ts";
@@ -44,6 +45,7 @@ import {
   routeBetween,
   spanBetween,
   fullWhy,
+  addTo,
   stockTotal,
   walk,
   why,
@@ -52,6 +54,8 @@ import { stepWorkshops, workshopWhy } from "./workshops.ts";
 
 /** The shortest cutting gesture, in game seconds (the walk is taken off the time of a piece, never more than that). */
 const MIN_CUT = 0.8;
+/** Pieces a post keeps on the spot for a belt or an arm. */
+const POST_HOLDS = 8;
 import type { Citizen, ExtractorDef, GameEvent, GameState, HarvestRule, Placed, Point, Rules } from "./types.ts";
 
 // what other files import from here
@@ -335,7 +339,8 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
           cit.why = code === goneCode(ex) ? goneWhy(c.rules, ex) : why(code, { item: nameOf(c.rules, ex.item) });
           if (carry.n === 0) {
             // nothing in hand: a post whose plants will never come back lets its worker go
-            if (code === goneCode(ex)) release(c, cit);
+            // a slow seam keeps its worker: its pockets come back (`restPerMin`)
+            if (code === goneCode(ex) && !ex.restPerMin) release(c, cit);
             return;
           }
           // a partial load is carried to the depot rather than kept
@@ -346,6 +351,15 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       cit.timer += dt;
       if (cit.timer < RETRY) return;
       cit.timer = 0;
+      // a line or an arm takes from the post: the load is left there, no walk to a reserve
+      if (beltDrains(s, c.rules, post)) {
+        const put = Math.min(carry.n, Math.max(0, POST_HOLDS - stockTotal(post)));
+        if (put > 0) addTo(post.store, carry.id, put);
+        carry.n -= put;
+        cit.why = carry.n > 0 ? why("output_full") : null;
+        if (carry.n <= 0) cit.carry = null;
+        return;
+      }
       const depot = bestDepot(c, post.id, ex.item);
       if (!depot) {
         cit.why = noDepotWhy(c, post.id, ex.item);

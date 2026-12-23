@@ -1,5 +1,5 @@
 /** Loading, unloading and coal of a train stopped at a station: it serves the buildings close to it. */
-import { offered, roomFor } from "./belts.ts";
+import { offered, roomFor } from "./beltEnds.ts";
 import { isOff } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { buildOf } from "./rules.ts";

@@ -13,8 +13,13 @@ Code: `cityRules.ts` (the table), `cityNeeds.ts`, `city.ts`, `cityOrders.ts`; wi
 A lack punishes nobody: the bonus of the kind sleeps.
 A content craftsman or townsman at a building of age 6 or more: it works 20 % faster.
 
+## What a rank is felt by
+The window says in one sentence what the rank is for (`gives`). A new rank brings a newcomer at once (if a bed is
+free) and the first order, or the next one, 30 s later (from Bourg).
+
 ## Homes rise
 One inhabitant a second moves into a free bed of a better home: hut, then timbered house, then block.
+A home whose street, food and warmth are right also becomes the next one where it stands (`growth.ts`).
 
 ## Ranks (never lost; goods are looked at, never taken)
 | Rank | To reach it | Gives | Arrivals sooner | Workshops | Lessons/min |
@@ -63,12 +68,14 @@ From Bourg, one at a time, 3 minutes after the last answer. `Donner` takes the g
 the reward and lessons; `Non` costs nothing. List: `CITY_ORDERS` in `cityRules.ts`.
 
 ## Seen by the robot
-`deno run -A --no-lock apps/game-rules/tools/city.ts` plays 30 minutes from the start of each age 1 to 6.
+`deno run -A --no-lock apps/game-rules/tools/city.ts` plays 30 minutes from the start of each age 1 to 6 (`MINUTES=65` for longer). It does what the next rank asks:
+homes, bread chain, the goods (`robot/city.ts`). Measured (23/12): Bourg 43 min after the start of age 3; from the
+start of age 6, Bourg 23 min and Ville 52 min. Small changes move these times by several minutes.
 
 ## Not done yet
 Monuments, rocket asking for a capital.
 
-## Second towns (`townLife.ts`, drawn by `apps/game-3d/web/townView.ts`)
+## Second towns (`townLife.ts`; plan `townPlan.ts`, day `townDay.ts`; drawn by `apps/game-3d/web/townView.ts`)
 Founded from the map with the goods of level 1; 6 inhabitants leave the camp (4 at least stay) with a cart (30 planks, 30 bread).
 One newcomer each 15 s while there is bread; a new house (10 planks) when all are full.
 | Rank | People |
@@ -80,3 +87,18 @@ One newcomer each 15 s while there is bread; a new house (10 planks) when all ar
 
 It sends goods with the links of the map (porters, cart, boat, train) and takes planks and bread the same way.
 The window "Ville" lists the places, what each lacks, and `Y aller` moves the view there.
+
+### The place of a second town (nothing saved: a function of its land, homes and rank)
+| Rank | Look |
+|---|---|
+| Camp, Hameau | huts around a fire and a well, trodden earth |
+| Village | cabins on one earth street, a square with a well and two loaded carts, gardens |
+| Bourg | timbered houses, stone square, belfry, bakery, carpenter |
+| Ville | Paris blocks on a boulevard, square with a great fountain |
+
+The yard of the speciality stands at the east end (fields, stacks, fence). No house on water or up a cliff.
+A new house or a new rank rises under scaffolds. People leave home in the morning, work, gather at the fire in
+the evening and sleep at night; small windows are lit at night. A cart of a land link comes, unloads and leaves.
+
+A home placed near a path at the camp turns to it and slides against it (`townLaying.ts`), said once by a help card.
+

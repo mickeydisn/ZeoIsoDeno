@@ -70,7 +70,7 @@
     },
     {
       "id": "flag_lune",
-      "name": "Deuxième drapeau",
+      "name": "Deuxième balise",
       "building": "drapeau_lune",
       "look": "drapeau_lune",
       "role": "decor",
@@ -122,7 +122,7 @@
     },
     {
       "id": "flag_oceane",
-      "name": "Deuxième drapeau",
+      "name": "Deuxième balise",
       "building": "drapeau_ocean",
       "look": "drapeau_ocean",
       "role": "decor",
@@ -153,7 +153,7 @@
       "id": "p_lune",
       "line": "phase",
       "planet": "lune",
-      "text": "Plante le deuxième drapeau sur la Lune rousse.",
+      "text": "Dresse la deuxième balise sur la Lune rousse.",
       "when": { "type": "built", "build": "flag_lune", "n": 1 }
     },
     {
@@ -174,7 +174,7 @@
       "id": "p_oceane",
       "line": "phase",
       "planet": "oceane",
-      "text": "Plante le deuxième drapeau sur Océane.",
+      "text": "Dresse la deuxième balise sur Océane.",
       "when": { "type": "built", "build": "flag_oceane", "n": 1 }
     }
   ],

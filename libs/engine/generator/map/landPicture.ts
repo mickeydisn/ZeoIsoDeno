@@ -51,7 +51,8 @@ function paint(conf: MapConf, r: MapRegion, start: { x: number; y: number }): Ui
     for (let x = 0; x < n; x++) {
       const i = y * n + x;
       if (wet(i)) {
-        put(x, y, [70, 130, 175], r.peakType[i] === 1 ? 1.1 : 0.9);
+        // a river bed under the sea is the sea
+        put(x, y, [70, 130, 175], r.peakType[i] === 1 && r.fields.fLvl[i] >= conf.world.waterLvl ? 1.1 : 0.9);
         continue;
       }
       // the sun from the north west: a slope facing it is light, the other side dark, and the heights paler

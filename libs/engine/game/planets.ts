@@ -106,7 +106,7 @@ function land(c: Ctx, to: string): GameState {
     home: { x: 0, y: 0 },
   };
   // what belongs to the world left behind
-  for (const k of ["kept", "order", "offer", "planted", "traffic", "trips", "belts", "wear", "robots", "fedUntil", "famine", "needs", "plans", "seen_areas", "neighbours", "towns", "links", "launch", "film", "bestPerMin", "clockStart", "flag"] as const) delete world[k];
+  for (const k of ["kept", "order", "offer", "planted", "traffic", "trips", "belts", "wear", "robots", "fedUntil", "famine", "needs", "plans", "seen_areas", "spots", "neighbours", "towns", "links", "launch", "film", "bestPerMin", "clockStart", "flag"] as const) delete world[k];
   const put = (build: string, x: number, y: number, side: number) => {
     const cells = [];
     for (let i = 0; i < side; i++) for (let j = 0; j < side; j++) cells.push({ x: x + i, y: y + j });

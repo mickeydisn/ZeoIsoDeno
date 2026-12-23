@@ -28,12 +28,17 @@ mounted like the others).
 | `libs/engine/game/` | The rules. `state.ts` (`newGame`, `reduce`: pure, the state given is never changed), `rules.ts` (read and check the rules file), `workers.ts`, `workshops.ts`, `porters.ts`, `jobs.ts` (the citizens at work), `graph.ts` (buildings are nodes, path tiles are links: no path, no work), `flows.ts` (what each item and building makes per minute, and why something stands still), `chain.ts` (the production chain for the editor), `objectives.ts`, `inventory.ts`, `save.ts`; one module each for the machines, the life systems, the world systems and the planets (tables in `RULES.md`). Tests in `tests/`. See `libs/engine/game/RULES.md`. |
 | `iso-config/game-rules/age*.json` | The rules, one file per age (settings and texts in age 1): items, recipes, buildings, researches, settings, all texts (French). |
 | `apps/game-rules/` | The editor of that file (`serve.ts`, `configFiles.ts`, `web/`), and the tests that play a whole game with a robot (`tests/bot.ts`, `tests/game1.ts`). |
-| `libs/web/gameUi/` | The screen, without 3D: `session.ts` (clock, save, new game), `hud.ts` and the windows (`bagWindow.ts`, `researchWindow.ts`, `journal.ts`, `flowsPanel.ts`), `menus.ts` (title, pause, settings), `settings.ts` (the keys and options), `aim.ts` (pure aiming), `tutorial*.ts`, the later windows (`start/`, `day/`, `dock/`, `build/`, `map/`, `travel/`, `launch/`, `book/`, `help/`), `sound/`, `stage.ts` (what a page gives it: the world drawn and the game). |
-| `apps/game-3d/web/` | The page: `main.ts` (start, walking keys), `gameView.ts` (frame loop, mouse, actions), `aiming.ts` (what is under the mouse), `routeTool.ts` (drawing paths), `tips.ts` (tooltips, reach), `guideSpot.ts` (where the tutorial points), `works.ts` (draws buildings, citizens, ghost and paths), `stage3d.ts` (the scene and the player's settings, for the menus), `network.ts` (weather, lights and belts in 3D), `folk.ts` and `heroBody.ts` (how people look), `buildingGeometry.ts`, `buildPhoto.ts`, `flags.ts`, `logPath.ts`, `plantFx.ts`, `soundScape.ts`, `worldLink.ts`. |
+| `libs/web/gameUi/` | The screen, without 3D: `session.ts` (clock, save, new game), `hud.ts` and the windows (`bagWindow.ts`, `researchWindow.ts`, `journal.ts`, `flowsPanel.ts`), `menus.ts` (title, pause, settings), `settings.ts` (the keys and options), `aim.ts` (pure aiming), `tutorial*.ts`, the later windows (`start/`, `day/`, `dock/`, `build/`, `map/`, `travel/`, `launch/`, `book/`, `help/`), small pieces (`autoText.ts`, `buildIcons.ts`, `oneBox.ts` one box at a time, `pinned.ts`, `rankBanner.ts`, `flyReward.ts`, `games.ts` and `outingView.ts` for outings), `sound/`, `stage.ts` (what a page gives it: the world drawn and the game). |
+| `apps/game-3d/web/` | The page: `main.ts` (start, walking keys), `gameView.ts` (frame loop, mouse, actions), `aiming.ts` (what is under the mouse), `routeTool.ts` (drawing paths), `tips.ts` (tooltips, reach), `guideSpot.ts` (where the tutorial points), `works.ts` (draws buildings, citizens, ghost and paths), `stage3d.ts` (the scene and the player's settings, for the menus), `network.ts` (weather, lights and belts in 3D), `folk.ts` and `heroBody.ts` (how people look), `buildingGeometry.ts`, `buildPhoto.ts`, `logPath.ts`, `plantFx.ts`, `soundScape.ts`, `worldLink.ts`, `stuckSign.ts` (sign over a building that needs the player). |
+| Page: start and lands | `startSpot.ts` (where a new game begins), `landOf.ts` (which land is drawn), `landDraw.ts` + `landWorker.ts` (small map of a new game), `outingScene.ts` (the thing of the outing, in the world) |
+| Page: town and city | `townBatch.ts` (one mesh a block), `townView.ts` and `townProps.ts` (second towns), `townLaying.ts` and `streetWidth.ts` (a street in one gesture), `streetSheet.ts`, `pathSheet.ts` and `pathLooks.ts` (paved streets and paths), `shopFronts.ts`, `strollers.ts`, `crowd.ts` (passers-by), `traffic.ts`, `quarterSign.ts`, `scaffolds.ts` (house that just grew), `feast.ts` (new rank) |
+| Page: trains and belts | `trainView.ts`, `trainModels.ts`, `trainMesh.ts`, `trainTrack.ts`, `trainCurve.ts`, `trainStation.ts`, `trainLights.ts`, `trainDriver.ts` (see `libs/engine/game/TRAINS.md`); `beltView.ts`, `beltArm.ts`, `movingParts.ts` (parts that turn or rock) |
 | "To do" line | `libs/web/gameUi/todo.ts` (what to do now, tested alone), `tutorialView.ts` (the card: line, repair hint, visitor), `moments.ts` (banners); the tutorial (`tutorial.ts`) is its first steps |
-| `iso-game/3d/placeable*.ts` | The buildings the player can place: `placeableData.ts` is the source; `tools/writeConfigs.ts` writes it into `iso-config/batiments-posables/` in your formats. |
+| `iso-game/3d/placeable*.ts` | The buildings the player can place: `placeableData.ts` is the source (parts in `placeables/`: `industry`, `railway`, `signal`, `town`, `today`, `moving`, `spec`); `tools/writeConfigs.ts` writes it into `iso-config/batiments-posables/` in your formats. |
 | `apps/game-3d/tools/` | `writeConfigs.ts` (above), `cut-icons.py` (cuts a sheet of icons into `libs/web/itemIconsData.ts`). `apps/generator-map/tools/`: `biome-plants.py` (plants by biome of the `bois-vallee` map), `formatMap.ts` (puts map files back in the stable writing). |
-| `apps/game-3d/tests/`, `apps/game-3d/essai/` | Unit tests of the page's pure parts, and the browser trials. |
+| `iso-game/3d/` (the other files) | The world drawn: `chunk*.ts` (ground, loading, plants, queries, state, types), `fusion.ts`, `lights.ts`, `night.ts`, `fogOfWar.ts`, `splash.ts`, `launchFx.ts`, `groundDecal.ts`, `groundPack.ts`, `texturePack.ts`, `wallFxPack.ts`, `wallFxWorks.ts`, `shaderWarm.ts` (shaders compiled before play), `loadModels.ts`, `actorSave.ts` |
+| Kits of the buildings (`libs/engine/generator/voxelBuilding/kits/`) | By theme: `age1`, `age1More`, `bourg`, `caravans`, `rustique`, `relics`, `outings`, `yardThings`, `paris`, `facade`, `industry`, `today`, `vehicles`, `fishing`, `harbour`; trains `railway`, `signal`, `trainEngine`, `trainLine`, `trainParts`, `trainWagons`; belts `beltParts`, `armParts`; worked-iron works `forged*` (`Pits`, `Kilns`, `Oil`, `Halls`, `Steam`, `Machines`, `Modern`, `Plants`, `Works`, `Parts`, `Moving`). Sizes: `SCALE.md`. |
+| `apps/game-3d/tests/`, `apps/game-3d/essai/` | Unit tests of the page's pure parts, and the browser trials (`essai/README.md`). Recent ones: `train_view_test.ts`, `belt_view_test.ts`, `town_view_test.ts`, `townLaying_test.ts`, `townBatch_test.ts`, `streetSheet_test.ts`, `movingParts_test.ts`, `worked_view_test.ts`, `firstMinutes_test.ts`, `scale_test.ts`, `guide_hidden_test.ts`, `folk_test.ts`, `landOf_test.ts`, `oceanIsles_test.ts`. |
 
 ## How it hooks into your tools
 
@@ -122,6 +127,8 @@ Lines added and removed since your first commit. The new files are not listed he
 
 ## Sounds (the Atelier de sons)
 
+- **Today**: 73 sound files (short gestures and 22 loops), music written in the code. Tested without ears: the author has not listened to them all in the game.
+- **Files**: `sound/` has `catalog` (names), `bank`, `draws`, `render` and `renderWorker` (computing), `player`, `scene`, `ambience`, `wild`, `moods` (what plays where), `conductor`, `arrange`, `compose`, `theme`, `scores`, `voices`, `samples` (music), `effects`, `steps`, `toolHeads`, `engine`. Listening page: `web/sons.ts`, `sonsPlaces.ts`, `sonsShared.ts`; its verdicts are kept by `libs/server/sound/soundRoutes.ts`.
 - **One file per sound** in `iso-config/game-sounds/<name>.json` (config domain `game-sounds`):
   `{ "level": "gesture", "variants": 4, "gain": 0, "rate": 22050, "recipe": { ... } }`. `recipe` is exactly what the
   Atelier page exports. `level` (`menu`, `step`, `gesture`, `machine`, `ambient`, `loud`) sets the loudness, so a new
@@ -141,4 +148,19 @@ Lines added and removed since your first commit. The new files are not listed he
   times), plain values of older versions are read as they are and packed once. A save that cannot be written keeps the one
   before and tells the player (`start/saveProblem.ts`): no room left, or the same game written by another tab.
 - A new game has its own land, said by a code (`libs/engine/generator/map/lands.ts`); `landPicture.ts` draws the small
-  map in `web/landWorker.ts`. The older saves stay on `vallee495`.
+  map in `web/landWorker.ts`. The older saves stay on `vallee495`. `nature.ts` makes a drawn land look natural, `dryPoint.ts` keeps a place of the story
+  out of the water, `landCheck.ts` says if a land is fair to start on; the choice on screen is `start/landPicker.ts`.
+
+## People
+
+Realistic people made from the CC0 Quaternius packs: `apps/game-3d/tools/people/convert.ts` writes
+`iso-config/3d-people/` (both sexes, three details, clips); `libs/3d/character/people/` draws them.
+
+- One person is one mesh (vertex colours, one atlas, what he holds on two extra joints). The poses of every clip are
+  baked once in a texture: any number of citizens costs one draw a look and a detail, and no work per frame.
+- Body and clothes: `garments`, `clothes`, `garb`, `merge`, `woman`, `hair`, `atlas`, `material`, `matter` (cloth, leather, skin), `contact`, `ik`, `hollow`. The survivor (the player): `survivorSuit`, `suitSew`, `suitSurface`, `survivorHead`, `survivorHelmet`, `survivorGlass`, `survivorKit`. Far lights: `libs/3d/look/glowPool.ts`.
+- The converter's parts (`tools/people/`): `gltf`, `mesh`, `simplify`, `clips`, `heights`, `textures`, `wardrobe`, `garments` (see its `README.md`); `tools/playerData.ts` and `player/peopleFiles.ts` put the files in the player build.
+- `outfit.ts` says what a look wears: clothes by age, one colour and a tool by trade, the player's suit.
+- `herd.ts` draws many (the citizens), `character.ts` one (player, portraits, world page). The kit is loaded behind
+  the title screen; until then nobody is drawn.
+- Trials: `essai/peoplePerf.ts` (frame time), `essai/peopleShots.ts` (boards and a village).

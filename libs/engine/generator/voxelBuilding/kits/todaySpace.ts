@@ -44,8 +44,8 @@ const launchpad: Piece = (rng, _hr, fill) => {
   if (stage >= 3) out.push(...moved(rocket(stage >= 4), 0, 0, 0.3));
   if (stage === 4) {
     out.push(...[-0.55, 0.55].flatMap((x, i) => smoke(x, 0.45, 0.3, 2, rng, 0.12 + i * 0.02)));
-    // the flags of the day
-    for (const [x, role] of [[-1.9, "red"], [-1.55, "band"], [1.9, "glass"]] as const) out.push(cyl("frame", 0.02, 1.0, x, 1.9, 0.08, 5), box(role, 0.3, 0.02, 0.2, x + 0.16, 1.9, 0.86));
+    // the lamps of the day (no flags)
+    for (const [x, role] of [[-1.9, "red"], [-1.55, "band"], [1.9, "glass"]] as const) out.push(cyl("frame", 0.02, 1.0, x, 1.9, 0.08, 5), cyl(role, 0.09, 0.14, x, 1.9, 1.08, 8));
   } else {
     // the yard crane of the building site
     out.push(cyl("yellow", 0.07, 2.0, 1.7, 1.2, 0.08, 6), rod([1.7, 1.2, 2.05], [0.4, 0.5, 2.05], 0.04, 0.04, "yellow", 4), rod([0.4, 0.5, 2.05], [0.4, 0.5, 1.6], 0.008, 0.008, "dark", 3), box("iron", 0.22, 0.22, 0.14, 0.4, 0.5, 1.46));

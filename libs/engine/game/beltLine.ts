@@ -21,19 +21,23 @@ export interface Stop {
   take: (item: string, passes: boolean) => boolean;
 }
 
-/** Moves the pieces `step` tiles (the list is replaced, never changed: a tick shares the old one). */
+/**
+ * Moves the pieces `step` tiles (the list is replaced, never changed: a tick shares the old one). When nothing
+ * moves and nothing leaves, the same list comes back: a jammed line sleeps.
+ */
 export function advance(line: readonly BeltPiece[], step: number, end: number, stops: Stop[]): BeltPiece[] {
   const out: BeltPiece[] = [];
-  let limit = end;
+  let limit = end, still = true;
   // the front piece waits at the end: the hand there picks further back what fits
   const jam = !!line.length && line[0][1] >= end;
   for (const [item, at] of line) {
     const to = round(Math.max(at, Math.min(at + step, limit)));
     if (stops.some((s) => at <= s.at && to >= s.at - (jam ? s.reach ?? 0 : 0) && s.take(item, to > s.at))) continue;
+    if (to !== at) still = false;
     out.push([item, to]);
     limit = to - GAP;
   }
-  return out;
+  return still && out.length === line.length ? line as BeltPiece[] : out;
 }
 
 /** Puts a piece at `at` when there is a free place there; says if it did. */

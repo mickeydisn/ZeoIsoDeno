@@ -17,8 +17,12 @@ export const LAND_TYPES: { id: LandType; name: string }[] = [
 
 /** No 0, O, 1, I or L: a code is read aloud and typed by hand. */
 const LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
-const LENGTH = 5;
-const CODE = new RegExp(`^[VBIM]-[${LETTERS}]{${LENGTH}}$`);
+/**
+ * The length of a code says which generator drew its land, so a code already given keeps its map: 5 letters the
+ * first one, 6 the natural one (nature.ts), the only one new codes are drawn with.
+ */
+const FIRST = 5, LENGTH = 6;
+const CODE = new RegExp(`^[VBIM]-[${LETTERS}]{${FIRST},${LENGTH}}$`);
 
 /** How much closer the rivers and hills of a drawn land are than those of the map read. */
 const PEAK_SHRINK = 3.5;
@@ -40,8 +44,17 @@ export function readCode(typed: string): string | null {
   return CODE.test(code) ? code : null;
 }
 
+/** A typed code with a letter short: "V-4K7M2" would open another land of the first generator. */
+export const incomplete = (typed: string): boolean => {
+  const flat = typed.trim().toUpperCase().replace(/[\s-]+/g, "");
+  return /^[VBIM][2-9A-Z]{0,5}$/.test(flat);
+};
+
 /** The sort of a code, or null for a plain seed. */
 export const typeOf = (code: string): LandType | null => (CODE.test(code) ? code[0] as LandType : null);
+
+/** Whether the natural generator draws this code. */
+export const natural = (code: string): boolean => CODE.test(code) && code.length === LENGTH + 2;
 
 /** The map of this code, made from the map read (which is not changed). */
 export function landConf(base: MapConf, code: string): MapConf {
@@ -76,9 +89,14 @@ export function landConf(base: MapConf, code: string): MapConf {
     conf.world.mountLvl = base.world.mountLvl - 20;
     conf.world.shape = { river: 22, ridges: 60 };
     // snow on the heights
-    const mount = base.biomes.special.mount, snow = `lvl > ${conf.world.mountLvl + 24} ? 232 : `;
+    const mount = base.biomes.special.mount, snow = `lvl > ${conf.world.mountLvl + (natural(code) ? 46 : 24)} ? 232 : `;
     conf.biomes = { ...conf.biomes, biomes: conf.biomes.biomes.map((b) => b.id === mount ? { ...b, rgb: b.rgb.map((c) => snow + `(${c})`) as [string, string, string] } : b) };
     conf.relief.peak = { ...conf.relief.peak, hillPeak: base.relief.peak.hillPeak * 1.25, hillHeight: base.relief.peak.hillHeight * 1.3 };
+  }
+  if (natural(code)) {
+    conf.world.shape = { ...conf.world.shape, natural: true };
+    // fewer fords: a river is not a dotted line
+    conf.relief.peak = { ...conf.relief.peak, riverFord: 0.05 };
   }
   return conf;
 }

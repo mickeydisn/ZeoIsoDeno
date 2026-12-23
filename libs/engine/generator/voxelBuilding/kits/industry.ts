@@ -114,8 +114,18 @@ const drawingoffice: Piece = (_rng, _hr, fill) => [
   }),
 ];
 
+/** The base of an arm the player places; its limbs move and are drawn by the page. Front = +y (the arrow). */
+const armPlate: Piece = () => [
+  box("stoneDark", 0.86, 0.86, 0.05, 0, 0, 0), box("iron", 0.74, 0.74, 0.04, 0, 0, 0.05), cyl("ironB", 0.24, 0.08, 0, 0, 0.09, 14), cyl("brass", 0.18, 0.03, 0, 0, 0.17, 14),
+  ...[-1, 1].flatMap((s) => [-1, 1].map((t) => box("rivet", 0.07, 0.07, 0.03, s * 0.31, t * 0.31, 0.09))),
+  // the arrow: from the dark back to the yellow front
+  box("dark", 0.2, 0.07, 0.015, 0, -0.33, 0.09), box("brass", 0.3, 0.07, 0.02, 0, 0.3, 0.09), box("brass", 0.16, 0.07, 0.02, 0, 0.37, 0.09),
+  // the crank wheel
+  cyl("iron", 0.03, 0.3, -0.33, 0, 0.09, 6), disc("red", -0.37, 0, 0.36, 0.13, 0.04), disc("rivet", -0.4, 0, 0.36, 0.035, 0.02), box("wood", 0.1, 0.035, 0.035, -0.44, 0, 0.44),
+];
+
 export const INDUSTRY_PIECES: Record<string, Piece> = {
-  taillerie_engrenages: (rng, _hr, fill) => gearWorks(rng, fill), tuyauterie: (rng, _hr, fill) => pipeWorks(rng, fill), chaudronnerie: boilershop, atelier_machines: (rng, _hr, fill) => toolRoom(rng, fill), bureau_dessin: drawingoffice,
+  bras_mecanique: armPlate, taillerie_engrenages: (rng, _hr, fill) => gearWorks(rng, fill), tuyauterie: (rng, _hr, fill) => pipeWorks(rng, fill), chaudronnerie: boilershop, atelier_machines: (rng, _hr, fill) => toolRoom(rng, fill), bureau_dessin: drawingoffice,
   machine_vapeur: (rng, _hr, fill) => steamEngine(rng, fill), fonderie_vapeur: (rng, _hr, fill) => steamFoundry(rng, fill), scierie_vapeur: (rng, _hr, fill) => steamSaw(rng, fill), laminoir: railmill, maison_brique: brickhouse, grande_forge: greatforge,
 };
 

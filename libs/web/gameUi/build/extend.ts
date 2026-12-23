@@ -33,5 +33,6 @@ export function afterPlace(help: Help, session: Placing, rules: Rules, view: Wor
     return;
   }
   const def = rules.builds.find((b) => b.id === p.build);
-  if (def && noPathNear(s, def, p.cells)) tell(say(rules, "ui_no_path"));
+  // not before the trails are taught: it would be a second order over the first steps
+  if (def && s.done.includes("m_path") && noPathNear(s, def, p.cells)) tell(say(rules, "ui_no_path"));
 }

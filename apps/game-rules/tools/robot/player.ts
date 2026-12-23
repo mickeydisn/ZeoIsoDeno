@@ -226,7 +226,7 @@ export class Player {
       for (let guard = 0; guard < 600; guard++) {
         const p = site();
         if (!p || p.built) return;
-        const due = p.due?.filter((d) => this.held(d.id) < d.n && this.have(d.id) > this.held(d.id));
+        const due = p.due?.filter((d) => this.held(d.id) < d.n && (this.have(d.id) > this.held(d.id) || !!this.recipe(d.id)));
         if (due?.length && dist(p, this.land.camp) <= CAMP + 10) for (const d of due) this.fetch(d.id, Math.min(d.n, 240));
         this.walkTo(p, 2);
         const before = p.progress, owed = p.due?.reduce((n, d) => n + d.n, 0) ?? 0;

@@ -1,3 +1,4 @@
+// The inspect feature: what is under a click (building or citizen), sent to the page.
 import type { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
 import { defineFeature } from "@iso-game/tools/feature.ts";
 import type { GameTile } from "@iso-game/map/gameTile.ts";

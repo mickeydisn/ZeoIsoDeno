@@ -15,6 +15,9 @@ export function lineTo(a: Point, b: Point): Point[] {
   return Array.from({ length: n }, (_, i) => ({ x: Math.floor(a.x + (b.x + 0.5 - a.x) * (i + 1) / (n + 1)), y: Math.floor(a.y + (b.y + 0.5 - a.y) * (i + 1) / (n + 1)) }));
 }
 
+/** Whether a building stands within 2 tiles of (x, y). */
+export const hidden = (s: GameState, x: number, y: number): boolean => s.placed.some((p) => p.cells.some((c) => Math.abs(c.x - x) <= 2 && Math.abs(c.y - y) <= 2));
+
 export class GuideSpot {
   private world: Scene3D["world"];
   /** The nearest source of what is asked for, looked for once a second. */
@@ -80,6 +83,8 @@ export class GuideSpot {
           if (d >= bestD || tileKey(x, y) in s.harvested) continue;
           const p = this.world.plantAt(x, y);
           if (!p || harvestRuleFor(rules, p.sheet, p.label)?.gives?.id !== item) continue;
+          // a building right beside would hide it: the click would open the building
+          if (hidden(s, x, y)) continue;
           // never send the player into the river: what is across water is passed over
           if (view?.water?.(lineTo(me, { x, y })).length) continue;
           best = { x, y };

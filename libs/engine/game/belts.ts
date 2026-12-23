@@ -11,12 +11,15 @@
 import { isBelt } from "./roads.ts";
 import { advance, endOf, GAP, insert, type Stop } from "./beltLine.ts";
 import type { Ctx } from "./ctx.ts";
-import { accepts, isOff, keptOf } from "./conf.ts";
+import { accepts, isOff } from "./conf.ts";
+import { armEnds, armsOf } from "./arms.ts";
+import { layoutSig, remember } from "./beltLayout.ts";
+import { give, offered, roomFor, wants } from "./beltEnds.ts";
 import { tileKey } from "./graph.ts";
 import { powerAt } from "./power.ts";
 import { buildOf } from "./rules.ts";
-import { addTo, amountOf, depotRoom, takeFrom } from "./walking.ts";
-import type { Belt, BeltPiece, GameState, Placed, Point, Rules, Stack, Why } from "./types.ts";
+import { addTo, takeFrom } from "./walking.ts";
+import type { Belt, BeltPiece, GameState, Placed, Point, Rules, Why } from "./types.ts";
 
 const point = (k: string): Point => {
   const [x, y] = k.split(",").map(Number);
@@ -79,31 +82,6 @@ function touching(s: GameState, k: string): Placed[] {
   return s.placed.filter((p) => p.built && !isOff(p) && p.cells.some((c) => Math.max(Math.abs(c.x - t.x), Math.abs(c.y - t.y)) <= 1));
 }
 
-/** How many of `item` the building can still take from a belt. */
-export function roomFor(rules: Rules, p: Placed, item: string): number {
-  const def = buildOf(rules, p.build);
-  if (def?.role === "depot") return accepts(p, item) ? depotRoom(p, def) : 0;
-  if (def?.workshop) return def.workshop.in.some((x) => x.id === item) ? def.workshop.inCap - amountOf(p.input, item) : 0;
-  if (def?.school) return rules.unlocks.some((u) => u.cost.some((x) => x.id === item)) ? def.school.inCap - amountOf(p.input, item) : 0;
-  if (def?.power?.fuel?.item === item) return rules.settings.fuelCap - amountOf(p.input, item);
-  return 0;
-}
-
-/** Could the building ever take this item from a belt (full or not)? */
-function wants(rules: Rules, p: Placed, item: string): boolean {
-  const def = buildOf(rules, p.build);
-  if (def?.role === "depot") return accepts(p, item);
-  return roomFor(rules, { ...p, input: [] }, item) > 0;
-}
-
-/** What can be taken from the building: the output of a workshop, or a reserve above its `keep`. */
-export function offered(rules: Rules, p: Placed): Stack[] {
-  const def = buildOf(rules, p.build);
-  if (def?.workshop || def?.extractor) return p.store;
-  if (def?.role !== "depot") return [];
-  return p.store.map((x) => ({ id: x.id, n: x.n - keptOf(p, x.id) })).filter((x) => x.n > 0);
-}
-
 const isSource = (rules: Rules, p: Placed) => {
   const def = buildOf(rules, p.build);
   return def?.role === "depot" || !!def?.workshop || !!def?.extractor;
@@ -118,33 +96,60 @@ const beside = (a: string, b: string) => {
   return Math.abs(p.x - q.x) + Math.abs(p.y - q.y) === 1;
 };
 
-/** The other line a tile touches, and the tile of it (by its index); never at that line's own end. */
-function lineBeside(s: GameState, belt: Belt, k: string): { belt: Belt; i: number } | null {
+const BESIDE = new WeakMap<string[], WeakMap<string[], [number, number]>>();
+
+/** The first tile of `other` (not its last) beside the tile `k`, or -1. */
+function tileBeside(other: string[], belt: string[], end: 0 | 1): number {
+  let of = BESIDE.get(other);
+  if (!of) BESIDE.set(other, of = new WeakMap());
+  let found = of.get(belt);
+  if (!found) {
+    const at = (k: string) => other.findIndex((t, n) => n < other.length - 1 && beside(t, k));
+    of.set(belt, found = [at(belt[0]), at(belt[belt.length - 1])]);
+  }
+  return found[end];
+}
+
+/** The other line the start (0) or the end (1) of a line touches, and the tile of it (by its index). */
+function lineBeside(s: GameState, belt: Belt, end: 0 | 1): { belt: Belt; i: number } | null {
   for (const other of s.belts ?? []) {
     if (other.tiles === belt.tiles) continue;
-    const i = other.tiles.findIndex((t, n) => n < other.tiles.length - 1 && beside(t, k));
+    const i = tileBeside(other.tiles, belt.tiles, end);
     if (i >= 0) return { belt: other, i };
   }
   return null;
 }
 
-/** Where a belt goes from and to, the power it gets, and why it does not run. */
-export function beltState(s: GameState, rules: Rules, belt: Belt) {
+/** Who stands around a line (places in `s.placed`): worked out once, kept until a building changes. */
+function around(s: GameState, rules: Rules, belt: Belt) {
   const first = belt.tiles[0], last = belt.tiles[belt.tiles.length - 1];
-  const froms = touching(s, first).filter((p) => isSource(rules, p));
+  const at = (p: Placed) => s.placed.indexOf(p);
+  const froms = touching(s, first).filter((p) => isSource(rules, p)).map(at);
   // the workshops it passes beside, with the first tile that touches them
-  const passed: { p: Placed; i: number }[] = [];
-  const around = new Map<string, number>();
+  const passed: { n: number; i: number }[] = [];
+  const near = new Map<string, number>();
   for (let i = belt.tiles.length - 2; i > 0; i--) {
     const t = point(belt.tiles[i]);
-    for (const dx of [-1, 0, 1]) { for (const dy of [-1, 0, 1]) around.set(tileKey(t.x + dx, t.y + dy), i); }
+    for (const dx of [-1, 0, 1]) { for (const dy of [-1, 0, 1]) near.set(tileKey(t.x + dx, t.y + dy), i); }
   }
-  for (const p of s.placed) {
-    if (!p.built || isOff(p) || !buildOf(rules, p.build)?.workshop || froms.includes(p)) continue;
-    const at = p.cells.map((c) => around.get(tileKey(c.x, c.y))).filter((i): i is number => i !== undefined);
-    if (at.length) passed.push({ p, i: Math.min(...at) });
-  }
-  const ends = touching(s, last).filter((p) => isTarget(rules, p));
+  s.placed.forEach((p, n) => {
+    if (!p.built || isOff(p) || !buildOf(rules, p.build)?.workshop || froms.includes(n)) return;
+    const tiles = p.cells.map((c) => near.get(tileKey(c.x, c.y))).filter((i): i is number => i !== undefined);
+    if (tiles.length) passed.push({ n, i: Math.min(...tiles) });
+  });
+  const ends = touching(s, last).filter((p) => isTarget(rules, p)).map(at);
+  // an arm the player placed may feed it, or empty it
+  const arms = armsOf(s, rules).map(armEnds);
+  const fed = arms.some((a) => belt.tiles.includes(a.front)), drained = arms.some((a) => belt.tiles.includes(a.back));
+  return { froms, passed, ends, fed, drained };
+}
+
+/** Where a belt goes from and to, the power it gets, and why it does not run. */
+export function beltState(s: GameState, rules: Rules, belt: Belt, sig = layoutSig(s)) {
+  const first = belt.tiles[0], last = belt.tiles[belt.tiles.length - 1];
+  const here = remember(belt.tiles, sig, () => around(s, rules, belt));
+  const froms = here.froms.map((n) => s.placed[n]), ends = here.ends.map((n) => s.placed[n]);
+  const passed = here.passed.map((x) => ({ p: s.placed[x.n], i: x.i }));
   const tos = [...new Set([...passed.map((x) => x.p), ...ends])];
   // the best pair: something to carry that fits
   let from = froms[0] ?? null, to = tos.find((p) => p !== from) ?? null;
@@ -156,30 +161,28 @@ export function beltState(s: GameState, rules: Rules, belt: Belt) {
       break;
     }
   }
-  const split = from ? null : lineBeside(s, belt, first);
-  const join = ends.some((p) => p !== from) ? null : lineBeside(s, belt, last);
+  const split = from ? null : lineBeside(s, belt, 0);
+  const join = ends.some((p) => p !== from) ? null : lineBeside(s, belt, 1);
   // the strap asks for no current: steam comes at age 6, long before any electric network
   const power = s.paths[first] === "strap" ? 1 : Math.max(powerAt(s, rules, point(first)), powerAt(s, rules, point(last)));
-  const why: Why | null = !from && !split ? { code: "belt_no_source" } : !to && !join ? { code: "belt_no_target" } : power <= 0 ? { code: "no_power" } : null;
-  return { from, to, passed, ends, split, join, power, why };
+  const { fed, drained } = here;
+  const why: Why | null = !from && !split && !fed ? { code: "belt_no_source" } : !to && !join && !drained ? { code: "belt_no_target" } : power <= 0 ? { code: "no_power" } : null;
+  return { from, to, passed, ends, split, join, fed, drained, power, why };
 }
 
-/** Does a belt end at this building (it can be fed with no carrier)? */
-export const beltFeeds = (s: GameState, p: Placed) =>
-  !!s.belts?.some((b) => {
+/** Does a belt end at this building, or an arm put in it (it can then be fed with no carrier)? */
+export const beltFeeds = (s: GameState, rules: Rules, p: Placed) =>
+  armsOf(s, rules).some((a) => p.cells.some((c) => tileKey(c.x, c.y) === armEnds(a).front)) || !!s.belts?.some((b) => {
     const t = point(b.tiles[b.tiles.length - 1]);
     return p.cells.some((c) => Math.max(Math.abs(c.x - t.x), Math.abs(c.y - t.y)) <= 1);
   });
 
+/** Is what this building makes taken by a line that starts beside it, or by an arm? It then needs no reserve. */
+export const beltDrains = (s: GameState, rules: Rules, p: Placed) =>
+  !!s.belts?.some((b) => touching(s, b.tiles[0]).includes(p)) || armsOf(s, rules).some((a) => p.cells.some((c) => tileKey(c.x, c.y) === armEnds(a).back));
+
 /** Pieces a second of a line at full power. */
 export const beltRate = (s: GameState, rules: Rules, belt: Belt) => rules.settings.beltPerMin / (s.paths[belt.tiles[0]] === "strap" ? 240 : 60);
-
-/** Takes the item into the building if it fits. */
-function give(rules: Rules, p: Placed, item: string): boolean {
-  if (roomFor(rules, p, item) <= 0) return false;
-  addTo(buildOf(rules, p.build)!.role === "depot" ? p.store : p.input, item, 1);
-  return true;
-}
 
 /**
  * The item to take from the source: the one the buildings lack the most. When they are full the line goes on
@@ -198,9 +201,15 @@ export function stepBelts(c: Ctx, dt: number) {
   const { s, rules } = c;
   if (!s.belts) return;
   // replaced, never changed in place: a tick shares the old lines (see clone.ts)
-  const next = s.belts.map((b): Belt => ({ ...b, line: [...(b.line ?? [])] }));
+  const next = s.belts.map((b): Belt => ({ ...b, line: b.line ?? [] }));
+  // a list is copied only when a piece is put on it (a line where nothing happens keeps its own)
+  const mine = new Set<BeltPiece[]>();
+  const own = (b: Belt) => {
+    if (!mine.has(b.line!)) mine.add(b.line = [...b.line!]);
+    return b.line!;
+  };
   const work: GameState = { ...s, belts: next };
-  const states = next.map((belt) => beltState(work, rules, belt));
+  const sig = layoutSig(s), states = next.map((belt) => beltState(work, rules, belt, sig));
   next.forEach((belt, n) => {
     const st = states[n], power = st.why?.code === "no_power" ? 0 : st.power > 0 ? st.power : 1;
     const step = beltRate(s, rules, belt) * GAP * power * dt, end = endOf(belt.tiles.length);
@@ -214,21 +223,21 @@ export function stepBelts(c: Ctx, dt: number) {
       stops.push({
         at: split.i + 0.5,
         take: (item, passes) => {
-          if (!belt.turn && insert(branch.line!, item, 0)) return (belt.turn = true);
+          if (!belt.turn && insert(own(branch), item, 0)) return (belt.turn = true);
           if (passes) belt.turn = false;
           return false;
         },
       });
     });
     const join = st.join;
-    if (join) stops.push({ at: end, take: (item) => insert(join.belt.line!, item, join.i + 0.5) });
+    if (join) stops.push({ at: end, take: (item) => insert(own(join.belt), item, join.i + 0.5) });
     belt.line = advance(belt.line!, step, end, stops);
   });
   next.forEach((belt, n) => {
     const st = states[n];
     if (st.why) return void (belt.acc = 0);
     let acc = belt.acc + beltRate(s, rules, belt) * st.power * dt;
-    const line = belt.line!;
+    let line = belt.line!;
     // a line pouring onto this one has pieces waiting: the source leaves room between its own for them
     const space = next.some((b, k) => states[k].join?.belt === belt && b.line!.length) ? GAP * 2.5 : GAP;
     // one piece after the other at the start of the line, as long as there is room
@@ -238,10 +247,10 @@ export function stepBelts(c: Ctx, dt: number) {
       const at = Math.round(Math.max(0, Math.min(tail - space, (acc - 1) * GAP)) * 1000) / 1000;
       if (!st.from) break; // a branch is fed by the line it leaves (above)
       const tos = [...new Set([...st.ends, ...st.passed.map((x) => x.p)])];
-      const id = pick(rules, st.from, tos, line) ?? (st.join ? offered(rules, st.from).find((x) => x.n >= 1)?.id : null);
+      const id = pick(rules, st.from, tos, line) ?? (st.join || st.drained ? offered(rules, st.from).find((x) => x.n >= 1)?.id : null);
       if (!id) break;
       takeFrom(st.from.store, id, 1);
-      line.push([id, at]);
+      (line = own(belt)).push([id, at]);
       acc -= 1;
     }
     belt.acc = Math.min(acc, 1);

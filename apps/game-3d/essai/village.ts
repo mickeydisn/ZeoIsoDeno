@@ -69,30 +69,39 @@ try {
   await button("Ville");
   await p.screenshot({ path: `${out}/fenetre-lieux.png` as any });
   await button("Y aller");
-  await button("✕");
   await p.evaluate(() => ((globalThis as any).__w3d.player.top.px = 30));
   await wait(15000);
   await p.screenshot({ path: `${out}/village.png` as any });
-  // blocks of flats along a paved street of the camp: shops, terraces, passers-by (set already built)
-  await p.evaluate(() => {
-    const j = (globalThis as any).__jeu, w = (globalThis as any).__w3d, s = j.session.state;
-    const x = Math.round(w.player.pos.x), y = Math.round(w.player.pos.z);
-    const home = s.home ?? s.player, X = Math.round(home.x), Y = Math.round(home.y);
-    w.player.pos.x = X, w.player.pos.z = Y, w.player.top.px = 48;
-    w.player.top.look?.(w.player.pos.clone().set(X + 6, j.works.groundOf([{ x: X, y: Y }])?.y ?? x - x + y - y, Y + 4));
-    for (let i = -2; i < 16; i++) for (let k = 4; k < 6; k++) s.paths[`${X + i},${Y + k}`] = "stone";
-    for (const [n, at] of [0, 5, 10].entries()) {
-      const cells = [];
-      for (let a = 0; a < 4; a++) for (let d = 0; d < 4; d++) cells.push({ x: X + at + d, y: Y + a });
-      s.placed.push({ id: 9000 + n, build: "townblock", x: X + at, y: Y, cells, r: 0, progress: 1, built: true, store: [], input: [], worker: null, supply: null, age: 6 });
+  // a link of porters carries bread from the reserves of the camp: the town grows with it
+  const before = await p.evaluate(() => {
+    const j = (globalThis as any).__jeu, s = j.session.state, home = s.home ?? s.player, x = Math.round(home.x) - 6, y = Math.round(home.y) + 6;
+    const cells = [0, 1].flatMap((dx) => [0, 1].map((dy) => ({ x: x + dx, y: y + dy })));
+    s.placed.push({ id: s.nextId++, build: "warehouse", x, y, r: 0, cells, progress: 1, built: true, store: [{ id: "bread", n: 200 }, { id: "plank", n: 100 }], input: [], worker: null, supply: null });
+    const t = s.towns[0], why: string[] = [];
+    for (const item of ["bread", "plank"]) {
+      for (const e of j.session.dispatch({ type: "link", a: 0, b: t.id, kind: j.session.rules.links[0].id, item })) why.push(e.type + " " + (e.text ?? ""));
     }
-    s.city = { know: 0, done: 0, next: 1e9, ...s.city, rank: 4 };
-    // the evening (21 h): the shops are lit
-    s.time = Math.ceil(s.time / 1440) * 1440 + 840;
+    return { people: t.people, links: j.session.state.links?.length ?? 0, why };
+  });
+  t.check("two links made (bread, planks)", before.links === 2, before);
+  const after = await p.evaluate(() => {
+    const j = (globalThis as any).__jeu;
+    for (let i = 0; i < 600; i++) j.session.dispatch({ type: "tick", dt: 1 });
+    const s = j.session.state, town = s.towns[0];
+    const left = s.placed.find((q: any) => q.build === "warehouse")?.store;
+    return { people: town.people, homes: town.homes, stock: town.stock, left };
+  });
+  t.check("10 minutes later: goods left the camp and the town grew", after.people > before.people!, after);
+  await p.evaluate(() => {
+    const j = (globalThis as any).__jeu;
+    j.session.state.time = Math.ceil(j.session.state.time / 1440) * 1440 + 300;
     j.session.dispatch({ type: "tick", dt: 1 });
   });
+  await button("Ville");
+  await p.screenshot({ path: `${out}/fenetre-lieux-apres.png` as any });
+  await button("Y aller");
   await wait(12000);
-  await p.screenshot({ path: `${out}/rues.png` as any });
+  await p.screenshot({ path: `${out}/village-grandi.png` as any });
 } finally {
   await b.close();
   t.finish();
