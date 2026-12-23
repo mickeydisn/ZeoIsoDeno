@@ -43,38 +43,28 @@ try {
   await wait(1200);
   await p.shot("map");
   note("map window", await p.ask("document.querySelector('[data-dialog=map]')?.innerText.slice(0, 500) ?? null"));
-  const plus = await p.page.$("[data-dialog=map] .mp-more summary");
-  if (plus) await plus.click();
+  await p.click("[data-dialog=map] .mp-new-town");
   await wait(600);
-  await p.shot("map-more");
-  note("map more", await p.ask("document.querySelector('[data-dialog=map] .mp-side')?.innerText.slice(0, 900) ?? null"));
-  const tried = new Set<string>();
-  // clicks further and further from the middle of the map, as a player would look for room
-  search: for (const r of [0.42, 0.3, 0.2, 0.12]) {
-    for (let a = 0; a < 8; a++) {
-      const box = await (await p.page.$("[data-dialog=map] canvas"))?.boundingBox();
-      if (!box) break search;
-      await p.page.mouse.click(box.x + box.width * (0.5 + r * Math.cos(a * Math.PI / 4)), box.y + box.height * (0.5 + r * Math.sin(a * Math.PI / 4)));
-      await wait(300);
-      const found = await p.page.$("[data-dialog=map] .mp-found:not([disabled])");
-      if (!found) {
-        if (!tried.has("nobtn")) tried.add("nobtn"), note("no Fonder button after the click", { r, a, card: await p.ask("document.querySelector('[data-dialog=map] .mp-card')?.innerText ?? null") });
-        continue;
-      }
-      await said();
-      if (!tried.has("shot")) tried.add("shot"), await p.shot("picked");
-      await p.click("[data-dialog=map] .mp-found");
-      await wait(200);
-      if (!tried.has("after")) tried.add("after"), await p.shot("founding");
-      await wait(700);
-      const now = await state(), words = await said();
-      if (words.length && !tried.has(words.join())) tried.add(words.join()), note("said", { r, a, words });
-      if (now.towns.length) break search;
-    }
+  await p.shot("form");
+  const side = () => p.ask("document.querySelector('[data-dialog=map] .mp-side')?.innerText.slice(0, 500) ?? null");
+  note("form", await side());
+  await said();
+  const box = await (await p.page.$("[data-dialog=map] canvas")).boundingBox();
+  // towards the bare mountain, where a forest town was founded before
+  await p.page.mouse.click(box.x + box.width * 0.92, box.y + box.height * 0.5);
+  await wait(400);
+  await p.click("[data-dialog=map] .mp-found");
+  await wait(1500);
+  note("first try", { words: await said(), side: await side() });
+  await p.shot("advice");
+  if (!(await state()).towns.length) {
+    await p.click("[data-dialog=map] .mp-found");
+    await wait(900);
+    note("second try", { words: await said() });
+    await p.shot("founding");
   }
   note("after founding", await state());
   await p.shot("founded");
-  note("map text", await p.ask("document.querySelector('[data-dialog=map] .mp-side')?.innerText.slice(0, 1200) ?? null"));
   if ((await state()).towns.length) {
     // the town is looked at first: a run is cut after 5 minutes on a busy PC
     await p.page.keyboard.press("Escape");
@@ -90,6 +80,9 @@ try {
     const link = await p.page.$("[data-dialog=map] .mp-link");
     note("link button", !!link);
     if (link) {
+      note("link proposed", await p.ask("[...document.querySelectorAll('[data-dialog=map] .mp-item, [data-dialog=map] .mp-a, [data-dialog=map] .mp-b')].map((e) => e.selectedOptions[0].textContent)"));
+      await (await p.page.$("[data-dialog=map] .mp-link")).evaluate((e: any) => e.scrollIntoView({ block: "center" }));
+      await p.shot("link-form");
       await said();
       await p.click("[data-dialog=map] .mp-link");
       await wait(700);
@@ -97,6 +90,8 @@ try {
       await p.shot("linked");
     }
   }
+  await wait(4000);
+  note("later", { words: await said() });
   note("errors", p.errors.slice(0, 6));
 } catch (e) {
   note("stopped", String((e as Error).stack ?? e).slice(0, 600));
