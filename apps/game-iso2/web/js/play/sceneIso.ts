@@ -447,11 +447,15 @@ export class SceneIso implements GameScene {
     // the point on the flat top of the tile that was hit
     const p = toLand(view.camera.view, view.window, sx, sy, land.levelAt(tile.x, tile.y));
     const inTile = (v: number, t: number) => Math.min(t + 0.999, Math.max(t, v)), point = { x: inTile(p.x, tile.x), y: inTile(p.y, tile.y) };
+    // the posts and strings of a site let the ground show between them: it answers there too
+    const sites = this.tool ? [] : this.state()?.placed.filter((b) => !b.built) ?? [];
+    const raised = sites.length ? [0, 8, 16, 24].map((up) => view.pick(sx, sy + up * view.camera.view.zoom).tile) : [];
+    const site = sites.find((b) => raised.some((t) => t && b.cells.some((c) => c.x === t.x && c.y === t.y)));
     // a building answers over its whole picture, but to a hand that places another one behind it
     const hit = walls || !this.tool ? this.state()?.placed.find((b) => `bld-${b.id}` === id) : undefined;
-    if (hit) {
+    if (hit ?? site) {
       const near = (c: Point) => Math.hypot(c.x + 0.5 - point.x, c.y + 0.5 - point.y);
-      return { ...none, tile: hit.cells.reduce((a, b) => near(b) < near(a) ? b : a), point };
+      return { ...none, tile: (hit ?? site)!.cells.reduce((a, b) => near(b) < near(a) ? b : a), point };
     }
     const prey = preyUnder(this.beasts.prey, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy);
     const plant = prey ?? plantUnder(land, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy, tile, (p) => Math.hypot(p.x - me.x, p.y - me.y) <= reach);

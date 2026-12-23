@@ -11,11 +11,14 @@ const count = (build: string): Promise<number> => p.ask(`__jeu.session.state.pla
 const has = (kind: "tools" | "unlocks", id: string): Promise<boolean> => p.ask(`__jeu.session.state.${kind}.includes("${id}")`);
 const site = (build: string) => p.ask(`__jeu.session.state.placed.find((p) => p.build === "${build}" && !p.built) ?? null`);
 
+/** Seconds left in this run, but `keep`. */
+const left = (keep: number) => Math.max(1, (END - Date.now()) / 1000 - keep);
+
 /** What to have in the bag; a rope and a vial are made. */
 async function get(cost: Record<string, number>): Promise<void> {
   const rope = Math.max(0, (cost.rope ?? 0) - await p.have("rope")), vial = Math.max(0, (cost.tablet ?? 0) - await p.have("tablet"));
   const raw = { wood: cost.wood ?? 0, stone: (cost.stone ?? 0) + vial, fiber: (cost.fiber ?? 0) + 3 * rope + vial };
-  for (const [item, n] of Object.entries(raw)) if (await p.have(item) < n && !await p.gather(item, n, 200)) throw new Error(`cannot gather ${n} ${item}: ${await p.have(item)}`);
+  for (const [item, n] of Object.entries(raw)) if (await p.have(item) < n && !await p.gather(item, n, Math.min(200, left(20)))) throw new Error(`cannot gather ${n} ${item}: ${await p.have(item)}`);
   if (rope && !await p.craft("rope", "matter", rope)) throw new Error("no rope made");
   if (vial) {
     await near("slab");
@@ -34,7 +37,7 @@ async function make(build: string, category: string, cost: Record<string, number
     if (!placed?.id) throw new Error(`${build} is not placed: ${placed}`);
   }
   const s = await site(build);
-  if (s && !await p.work(s.id, 90, `${build}-site`)) throw new Error(`${build} is not built: ${JSON.stringify(await site(build))}`);
+  if (s && !await p.work(s.id, Math.min(60, left(15)), `${build}-site`)) throw new Error(`${build} is not built: ${JSON.stringify(await site(build))}`);
   await p.shot(`${build}-built`);
 }
 async function tool(id: string, cost: Record<string, number>): Promise<void> {
@@ -78,13 +81,13 @@ try {
   await wait(1500);
   if (await p.ask("[...document.querySelectorAll('button')].some((b) => b.textContent === 'Continuer' && !b.disabled)")) await p.click("Continuer"), await p.playing();
   else {
-    // a player also takes another map when the first has no stone in sight
-    for (let i = 0; i < 6; i++) {
+    // a player also takes another map when the first has no stone or no wood in sight
+    for (let i = 0; i < 8; i++) {
       await p.newGame();
       await wait(1200);
-      const stones = await p.ask("(() => { const l = __iso.land(), p = __iso.scene.walk.pos; let n = 0; for (let x = -20; x <= 20; x++) for (let y = -20; y <= 20; y++) { const q = l.plantAt(Math.floor(p.x) + x, Math.floor(p.y) + y); if (q && /^vox_(stone_small|rockSmall)/.test(q.label)) n++; } return n; })()");
-      log("map", await p.ask("Object.keys(localStorage).filter((k) => /partie/.test(k)).join()"), "loose stones within 20 tiles:", stones);
-      if (stones >= 10 || i === 5) break;
+      const [stones, trees] = await p.ask("(() => { const l = __iso.land(), p = __iso.scene.walk.pos; let n = 0, t = 0; for (let x = -20; x <= 20; x++) for (let y = -20; y <= 20; y++) { const q = l.plantAt(Math.floor(p.x) + x, Math.floor(p.y) + y); if (q && /^vox_(stone_small|rockSmall)/.test(q.label)) n++; if (q && q.tree && !/pine|bush|fern|reed|cactus/.test(q.label)) t++; } return [n, t]; })()");
+      log("map", await p.ask("Object.keys(localStorage).filter((k) => /partie/.test(k)).join()"), "within 20 tiles: loose stones", stones, "trees that give wood", trees);
+      if (stones >= 10 && trees >= 15 || i === 7) break;
       await p.page.keyboard.press("Escape");
       await wait(500);
       await p.click("Sauver et revenir au titre");
