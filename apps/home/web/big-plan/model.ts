@@ -1,10 +1,19 @@
 /**
- * The big plan (big-plan.html): its two files and their checks.
+ * The plans (big-plan.html, big-plan-iso.html): their two files and their checks.
  * Labels here are English (the page UI); the text of plan.json is French.
  * plan.json is written by the refresh-big-plan skill, review.json by the page
  * (the owner's status, comment and order per section, and new ideas).
  * Pure TS: used by the page, the server (bigPlan.ts) and the tests.
  */
+
+/** The plans: the id is the page, the API path and the folder of its two files (apps/home/.agent/<id>/). */
+export const PLANS = {
+  "big-plan": { label: "The big plan" },
+  "big-plan-iso": { label: "The big plan ISO" },
+} as const satisfies Record<string, { label: string }>;
+export type PlanId = keyof typeof PLANS;
+export const PLAN_IDS = Object.keys(PLANS) as PlanId[];
+export const isPlanId = (id: string | undefined): id is PlanId => id !== undefined && Object.hasOwn(PLANS, id);
 
 /**
  * The areas of the plan, bottom to top, as in .agent/cleaner/SKILL-clean-structure.md.
@@ -17,6 +26,7 @@ export const AREAS = {
   "iso-game": { label: "Iso game engine", paths: "iso-game/", rank: 1 },
   apps: { label: "Tools (apps)", paths: "apps/* editors and generators", rank: 2 },
   "game-iso": { label: "Game iso (2D)", paths: "apps/game-iso", rank: 2 },
+  "game-iso2": { label: "Game iso 2 (2D)", paths: "apps/game-iso2", rank: 2 },
   "game-3d": { label: "Game 3D", paths: "apps/game-3d, apps/game-world3d, iso-game/3d, libs/3d", rank: 3 },
   project: { label: "Project", paths: "game design, structure, release", rank: null },
 } as const satisfies Record<string, { label: string; paths: string; rank: number | null }>;
@@ -207,12 +217,14 @@ export function planProblems(plan: Plan): string[] {
   return out;
 }
 
+/** The rank of the 2D apps: areas side by side, never linked to each other. */
+const APP_RANK = AREAS.apps.rank;
+
 /** May a section of area `from` depend on one of area `to`? (same direction as the imports) */
 export function dependencyAllowed(from: AreaId, to: AreaId): boolean {
   const a = AREAS[from]?.rank, b = AREAS[to]?.rank;
   if (a === null || b === null || a === undefined || b === undefined) return true;
-  if (from === "apps" && to === "game-iso") return false; // an app never imports another app
-  if (from === "game-iso" && to === "apps") return false;
+  if (a === APP_RANK && b === APP_RANK) return from === to; // an app never imports another app
   return b <= a;
 }
 

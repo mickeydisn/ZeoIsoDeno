@@ -1,13 +1,13 @@
 /// <reference lib="dom" />
 /**
- * Big plan page (big-plan.html): the backlog dashboard of the project.
+ * Plan page (big-plan.html, big-plan-iso.html): the backlog dashboard of one
+ * plan, the one that `<body data-plan>` names.
  * Top: progress per area and the next tasks ready to start. Below: the
  * sections of plan.json (their text is French, the page itself English like
- * every app) grouped by area (libs, iso-game, apps, game-iso, game-3d,
- * project), closed by default, with their dependencies and their tasks
+ * every app) grouped by area (AREAS), closed by default, with their dependencies and their tasks
  * (sub-sections). The owner orders sections (drag or ↑ ↓ inside an area),
  * comments sections and tasks and marks them VALIDATE / TO REFINE / REJECTED.
- * Every change is saved to review.json (PUT /home/api/big-plan).
+ * Every change is saved to review.json (PUT /home/api/<plan id>).
  * Model: big-plan/model.ts.
  */
 import { mountAppNav } from "../../../libs/web/appNav.ts";
@@ -36,7 +36,7 @@ import {
   unanswered,
 } from "./big-plan/model.ts";
 
-const API = "/home/api/big-plan";
+const API = `/home/api/${document.body.dataset.plan}`;
 const STATUS_ORDER: (Status | "none")[] = ["validate", "refine", "none", "rejected"];
 /** The three buttons (a click again on the pressed one clears the status). */
 const VERDICTS: Record<Status, string> = { validate: "VALIDATE", refine: "TO REFINE", rejected: "REJECTED" };

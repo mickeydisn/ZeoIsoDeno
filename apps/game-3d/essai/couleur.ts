@@ -4,12 +4,13 @@
  * Given by the trial: a new game, a granary put at once beside the player; the edit is written as Voxel Building saves it, then removed.
  */
 import { encodeBase64 } from "jsr:@std/encoding@1/base64";
+import { configStore } from "../../../libs/server/config/index.ts";
 import { checker, launch, wait } from "./lib.ts";
 
 const [port = "8110", out = "."] = Deno.args;
 const { check, finish, fail } = checker("couleur");
-const dir = new URL("../../../iso-config/asset-voxel-building/", import.meta.url), file = new URL("grenier.json", dir);
-if (await Deno.stat(file).then(() => true, () => false)) throw new Error("grenier.json exists: a real edit, not touched");
+const store = "asset-voxel-building", edit = { colors: { thatch: "#2255ff", thatchB: "#2255ff" } };
+if ((await configStore.list(store)).includes("grenier")) throw new Error("grenier has a real edit: not touched");
 const browser = await launch();
 /** Share of blue pixels around the granary, in a new game. */
 async function blue(name: string): Promise<number> {
@@ -56,16 +57,14 @@ async function blue(name: string): Promise<number> {
 }
 try {
   const before = await blue("1-sans");
-  await Deno.mkdir(dir, { recursive: true });
-  await Deno.writeTextFile(file, JSON.stringify({ colors: { thatch: "#2255ff", thatchB: "#2255ff" } }, null, 2) + "\n");
+  await configStore.write(store, "grenier", edit, { create: true });
   const after = await blue("2-avec");
   check("the colour of Voxel Building is on the granary of the game", after > before + 0.01, { before, after });
 } catch (e) {
   console.log("STOPPED", (e as Error).message);
   fail();
 } finally {
-  await Deno.remove(file).catch(() => {});
-  await Deno.remove(dir).catch(() => {}); // only when empty
+  await configStore.remove(store, "grenier").catch(() => {});
   await browser.close();
 }
 finish();
