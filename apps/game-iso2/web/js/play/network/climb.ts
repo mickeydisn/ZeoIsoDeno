@@ -29,10 +29,11 @@ export function climbShape(joins: number, ups: number[]): ClimbShape {
  * ways up of a road. `land`: the map's own levels.
  */
 export function footLift(s: Pick<GameState, "bridges" | "paths" | "earth">, land: Ground, x: number, y: number): number {
-  const i = Math.floor(x), j = Math.floor(y);
+  // as the sprites stand: (i, j) is the middle of tile (i, j)
+  const i = Math.round(x), j = Math.round(y), u = x - i + 0.5, v = y - j + 0.5;
   if (!road(s.paths, i, j) || key(i, j) in (s.bridges ?? {})) return Object.keys(s.bridges ?? {}).length ? deckLift(s, land, x, y) : 0;
   const dug: Ground = { level: (a, b) => s.earth?.[key(a, b)] ?? land.level(a, b) }, ups = climbsOf(s.paths, dug, i, j);
   const joins = SIDES.reduce((m, d) => road(s.paths, i + d.dx, j + d.dy) ? m | d.bit : m, 0);
-  const rise = ups.map((up) => climbAt([x - i, y - j, 1 - (x - i), 1 - (y - j)][up], climbShape(joins, ups)));
+  const rise = ups.map((up) => climbAt([u, v, 1 - u, 1 - v][up], climbShape(joins, ups)));
   return round3(dug.level(i, j) + Math.max(0, ...rise) - levelAt(dug, x, y));
 }

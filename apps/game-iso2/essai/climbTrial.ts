@@ -35,18 +35,18 @@ try {
     console.log(kind, "seen", levels.join(" "));
   }
   // he walks the first one: its height must follow without a jump
-  const first = lines[0];
+  const first = lines[2];
   await p.ask(`__iso.scene.player.spawn(${first.t[0][0] + 0.5}, ${first.t[0][1] + 0.5})`);
   await wait(2000);
   const heights: number[] = [];
   for (const k of ["KeyW", "KeyD"]) await p.page.keyboard.down(k);
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 40; i++) {
     await wait(60);
-    heights.push(await p.ask("(() => { const q = __iso.scene.walk.pos, s = __iso.scene.list.wanted.get('player'); return Math.round(((s?.lift ?? 0)) * 100) / 100; })()"));
+    heights.push(await p.ask("(() => { const q = __iso.scene.walk.pos, s = __iso.scene.list.wanted.get('player'); const x = q.x - 0.5, y = q.y - 0.5, l = __iso.land(), i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, z = (m, n) => l.levelAt(m, n); return Math.round(((z(i, j) * (1 - a) + z(i + 1, j) * a) * (1 - b) + (z(i, j + 1) * (1 - a) + z(i + 1, j + 1) * a) * b + (s?.lift ?? 0)) * 100) / 100; })()"));
     if (i === 8) await p.page.screenshot({ path: `${shots}/walking.png`, clip: { x: 500, y: 200, width: 600, height: 450 } });
   }
   for (const k of ["KeyW", "KeyD"]) await p.page.keyboard.up(k);
-  console.log("lifts", heights.join(" "));
+  console.log("heights", heights.join(" "));
 } catch (e) {
   console.log("STOPPED", String(e));
   await p.shot("stopped").catch(() => {});

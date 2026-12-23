@@ -10,7 +10,7 @@ const ground = { level: (x: number) => x >= 2 ? 1 : 0 };
 
 Deno.test("climbs: whoever walks the path follows the way up, without a jump", () => {
   let before = 0;
-  for (let x = 0.05; x < 2.9; x += 0.05) {
+  for (let x = -0.45; x < 2.4; x += 0.05) {
     const z = levelAt(ground, x, 0.5) + footLift(s, ground, x, 0.5);
     assert(z >= before - 0.001 && z - before < 0.06, `jump at ${x.toFixed(2)}: ${before} -> ${z}`);
     before = z;
