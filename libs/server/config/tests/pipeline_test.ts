@@ -115,7 +115,7 @@ async function quiet(t: { pipeline: { idle(): Promise<void> }; events: unknown[]
   for (let still = 0, seen = -1; still < 3;) {
     assert(Date.now() < end, `the pipeline never rests: ${JSON.stringify(t.events.slice(-4))}`);
     await new Promise((r) => setTimeout(r, 60));
-    let timer = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     await Promise.race([t.pipeline.idle(), new Promise((r) => timer = setTimeout(r, 60_000))]);
     clearTimeout(timer);
     still = t.events.length === seen ? still + 1 : 0;
