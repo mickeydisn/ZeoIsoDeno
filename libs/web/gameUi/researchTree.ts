@@ -116,8 +116,8 @@ export function cardStatus(
     const done = u.cost.reduce((n, c) => n + (run.fed[c.id] ?? 0), 0), need = u.cost.reduce((n, c) => n + c.n, 0);
     return { kind: "running", reason: "", missing, have, canStart: false, progress: need ? Math.min(1, (done + run.acc / Math.max(0.001, u.seconds)) / need) : 1 };
   }
-  const age = ageOf(rules, u);
-  if (age > s.age) return { kind: "blocked", reason: say("ui_opens_age", { n: age }), missing, have, canStart: false, progress: 0 };
+  // the same rule as the engine: a research that says its age waits for it
+  if (u.age !== undefined && u.age > s.age) return { kind: "blocked", reason: say("ui_opens_age", { n: u.age }), missing, have, canStart: false, progress: 0 };
   // a production milestone comes by itself: never a button
   if (u.auto) return { kind: "blocked", reason: autoText(u, s, rules), missing: [], have, canStart: false, progress: 0 };
   const first = (u.needs ?? []).find((n) => !s.unlocks.includes(n) && unlockOf(rules, n));

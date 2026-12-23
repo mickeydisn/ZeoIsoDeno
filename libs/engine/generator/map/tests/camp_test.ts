@@ -1,5 +1,5 @@
 import { assert } from "@std/assert";
-import { hasCamp } from "../landCheck.ts";
+import { hasCamp, hasGrove } from "../landCheck.ts";
 
 /** A land of 20 x 20 samples (2 tiles each); the player wakes up in its middle. */
 const SIZE = 20;
@@ -13,4 +13,10 @@ Deno.test("camp: a narrow beach between water and forest is refused, a clearing 
   assert(!camp((_, y) => y >= 9 && y <= 11, () => false)); // 6 tiles wide
   assert(!camp(() => true, (x, y) => (x + y) % 2 === 0)); // forest everywhere
   assert(camp(() => true, () => false));
+});
+
+Deno.test("grove: scattered trees are not enough for the first wood post, a clump is", () => {
+  const all = new Uint8Array(SIZE * SIZE).fill(1);
+  assert(!hasGrove(SIZE, 2, all, far, (i) => i % 7 === 0));
+  assert(hasGrove(SIZE, 2, all, far, (i) => Math.abs((i % SIZE) - 14) <= 1 && Math.abs(Math.floor(i / SIZE) - 10) <= 1));
 });

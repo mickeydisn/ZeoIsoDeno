@@ -338,7 +338,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     if (!(e.target as HTMLElement).closest(".zm-skip")) endStory();
   });
   story.addEventListener("keydown", (e) => {
-    if (e.repeat || e.key === "Tab" || (e.target as HTMLElement).closest(".zm-skip")) return;
+    if (e.repeat || e.code === "Tab" || (e.target as HTMLElement).closest(".zm-skip")) return;
     e.preventDefault();
     endStory();
   });

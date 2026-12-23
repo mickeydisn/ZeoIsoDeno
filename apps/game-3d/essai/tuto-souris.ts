@@ -64,21 +64,43 @@ const screen = (x: number, y: number, up = 0) => js(`(() => { const q = __jeu.gu
 const onScreen = (q: { x: number; y: number }) => q.x > 20 && q.x < 1260 && q.y > 70 && q.y < 620;
 const me = () => js(`({ x: __jeu.session.state.player.x + __jeu.world.tileShift / 2, y: __jeu.session.state.player.y + __jeu.world.tileShift / 2 })`) as Promise<{ x: number; y: number }>;
 
+/** The way on dry tiles from the player to the point (the trial sees the water; a player goes round by eye). */
+const way = (x: number, y: number) => js(`(() => {
+  const j = __jeu, m = j.session.state.player, k = j.world.tileShift / 2;
+  const sx = Math.floor(m.x), sy = Math.floor(m.y), tx = Math.floor(${x} - k), ty = Math.floor(${y} - k);
+  const from = new Map([[sx + "," + sy, null]]), todo = [[sx, sy]];
+  let best = [sx, sy], bd = 1e9;
+  for (let n = 0; n < todo.length && n < 12000; n++) {
+    const [cx, cy] = todo[n], d = Math.hypot(cx - tx, cy - ty);
+    if (d < bd) bd = d, best = [cx, cy];
+    if (d < 1.5) break;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx, ny = cy + dy, key = nx + "," + ny;
+      if (from.has(key) || j.view?.water?.([{ x: nx, y: ny }]).length) continue;
+      from.set(key, cx + "," + cy);
+      todo.push([nx, ny]);
+    }
+  }
+  const path = [];
+  for (let key = best.join(","); key; key = from.get(key)) path.unshift(key.split(",").map((v) => Number(v) + .5 + k));
+  return path;
+})()`) as Promise<number[][]>;
+
 /** Walks with the four keys until `near` tiles from the point. */
 async function walk(x: number, y: number, near = 2): Promise<boolean> {
-  let best = Infinity, stuck = 0;
-  for (let i = 0; i < 80 && left() > 0; i++) {
-    const at = await me(), dx = x - at.x, dy = y - at.y, d = Math.hypot(dx, dy);
-    if (d <= near) return true;
-    if (d < best - 0.3) best = d, stuck = 0;
-    else stuck++;
-    let keys = [...(Math.abs(dx) > near / 2 ? [dx > 0 ? "KeyD" : "KeyA"] : []), ...(Math.abs(dy) > near / 2 ? [dy > 0 ? "KeyS" : "KeyW"] : [])];
-    // something in the way: a step to the side
+  let stuck = 0, last = { x: 1e9, y: 1e9 };
+  for (let i = 0; i < 90 && left() > 0; i++) {
+    const at = await me();
+    if (Math.hypot(x - at.x, y - at.y) <= near) return true;
+    const path = await way(x, y), [gx, gy] = path[Math.min(4, path.length - 1)] ?? [x, y], dx = gx - at.x, dy = gy - at.y;
+    stuck = Math.hypot(at.x - last.x, at.y - last.y) < 0.2 ? stuck + 1 : 0;
+    last = at;
+    let keys = [...(Math.abs(dx) > 0.4 ? [dx > 0 ? "KeyD" : "KeyA"] : []), ...(Math.abs(dy) > 0.4 ? [dy > 0 ? "KeyS" : "KeyW"] : [])];
     if (stuck > 2) keys = [["KeyW", "KeyD", "KeyS", "KeyA"][(stuck + i) % 4]];
-    for (const k of keys) await p.keyboard.down(k);
-    await wait(Math.min(500, 60 + d * 60));
-    for (const k of keys) await p.keyboard.up(k);
-    await wait(60);
+    for (const k of ["ShiftLeft", ...keys]) await p.keyboard.down(k);
+    await wait(Math.min(450, 60 + Math.hypot(dx, dy) * 70));
+    for (const k of ["ShiftLeft", ...keys]) await p.keyboard.up(k);
+    await wait(40);
   }
   return false;
 }

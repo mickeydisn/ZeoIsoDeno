@@ -31,6 +31,8 @@ const FLAT = { side: 30, far: 100, rise: 14 };
 const ROOM = { near: 90, far: 118, least: 20 };
 /** The camp: a square of this side (tiles) by the start, dry and flat, with few trees and rocks on it. */
 const CAMP = { side: 10, far: 14, busy: 4 };
+/** A grove for the first wood post: that many trees seen within `radius` tiles of one point, not far from the start. */
+const GROVE = { radius: 4, trees: 5, far: 45 };
 /** A boat needs a water this big (tiles). */
 const BOAT = 600;
 /** The most one climbs from a sample to the next (two tiles away). */
@@ -105,6 +107,7 @@ export function checkLand(conf: MapConf, r: MapRegion): LandCheck {
   if (!flat) missing.push("flat");
   if (!boat) missing.push("boat");
   if (!hasCamp(r.size, step, lvl, reached, far, busy)) missing.push("camp");
+  if (!hasGrove(r.size, step, reached, far, (i) => r.item[i] >= 0 && sorts[r.item[i]] === "wood")) missing.push("grove");
   if (room(r.size, step, reached, first) < ROOM.least) missing.push("room");
   return { ok: !missing.length, start, near, flat, boat, missing };
 }
@@ -160,6 +163,21 @@ export function hasCamp(size: number, step: number, lvl: Float32Array, reached: 
         }
       }
       if (free) return true;
+    }
+  }
+  return false;
+}
+
+/** Trees standing together: the first wood post asks for several around it, and the player cuts a few before. */
+export function hasGrove(size: number, step: number, reached: Uint8Array, far: (i: number) => number, tree: (i: number) => boolean): boolean {
+  const r = Math.floor(GROVE.radius / step);
+  for (let y = r; y < size - r; y++) {
+    for (let x = r; x < size - r; x++) {
+      const i = y * size + x;
+      if (!reached[i] || far(i) > GROVE.far) continue;
+      let trees = 0;
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) trees += tree(i + dy * size + dx) ? 1 : 0;
+      if (trees >= GROVE.trees) return true;
     }
   }
   return false;

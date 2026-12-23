@@ -9,7 +9,7 @@ import { nameOf, say } from "@iso-engine/game/rules.ts";
 import type { GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
-import { ageOf, cardStatus, type CardKind, layoutTree, nextUseful, opensNext, runningProgress, unlockedBy } from "./researchTree.ts";
+import { cardStatus, type CardKind, layoutTree, nextUseful, opensNext, runningProgress, unlockedBy } from "./researchTree.ts";
 
 /** Ce que la fenêtre demande au jeu. */
 export interface ResearchDeps {
@@ -220,12 +220,12 @@ export class ResearchUi {
       const got = Math.min(c.n, st.kind === "known" ? c.n : st.have[i] + (fed[c.id] ?? 0));
       return h("span", { class: got >= c.n ? "ok" : "no", title: nameOf(rules, c.id) }, pic(iconUrl(c.id), "zr-pic", nameOf(rules, c.id)), h("b", {}, `${got} / ${c.n}`));
     });
-    const need = ageOf(rules, u) > s.age ? undefined : rules.unlocks.find((x) => (u.needs ?? []).includes(x.id) && !s.unlocks.includes(x.id));
+    const need = (u.age ?? 1) > s.age ? undefined : rules.unlocks.find((x) => (u.needs ?? []).includes(x.id) && !s.unlocks.includes(x.id));
     const go = st.kind === "possible" ? [h("button", { type: "button", dataset: { start: u.id } }, "Chercher")]
       : st.kind === "running" ? [h("p", {}, "Ça prend dans ton sac.")]
       : st.kind === "known" ? [h("p", {}, "Tu sais déjà.")]
       : need && !u.auto ? [h("button", { type: "button", dataset: { id: need.id }, title: st.reason }, "Voir d'abord ça"), this.picture(need, "zr-pic")]
-      : [h("p", { title: st.reason }, ageOf(rules, u) > s.age ? st.reason : u.auto ? "Elle vient toute seule." : "Pas encore possible.")];
+      : [h("p", { title: st.reason }, (u.age ?? 1) > s.age ? st.reason : u.auto ? "Elle vient toute seule." : "Pas encore possible.")];
     const more = h("details", { class: "zr-more", open: this.more }, h("summary", {}, "Plus"),
       h("p", {}, u.text), ...unlockedBy(rules, u).map((t) => h("p", {}, t)), u.auto && st.reason ? h("p", {}, st.reason) : null);
     more.addEventListener("toggle", () => (this.more = more.open));

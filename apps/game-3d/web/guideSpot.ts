@@ -39,7 +39,7 @@ export class GuideSpot {
       const wanted = `${g.item}|${g.group ?? 1}`;
       if (!this.source || this.source.item !== wanted || now - this.source.at > 1000) {
         // a grove first; with none around, the nearest one all the same
-        this.source = { item: wanted, at: now, tile: this.nearestSource(g.item, s, rules, view, g.group) ?? this.nearestSource(g.item, s, rules, view) };
+        this.source = { item: wanted, at: now, tile: this.nearestSource(g.item, s, rules, view, g.group) ?? this.farGrove(g.item, s, rules, view, g.group) ?? this.nearestSource(g.item, s, rules, view) };
       }
       const t = this.source.tile, plant = t && this.world.plantAt(t.x, t.y);
       if (plant) {
@@ -73,6 +73,15 @@ export class GuideSpot {
     if (!plant) return null;
     const p = this.aiming.placeOf(plant);
     return { x: p.x, y: p.z };
+  }
+
+  /** A grove farther than the chunks looked at (the map itself), when none is close. */
+  private farGrove(item: string, s: GameState, rules: Rules, view?: WorldView, group = 1): Point | null {
+    const me = s.player;
+    if (!me || group < 2) return null;
+    const all = (view?.near?.(me.x, me.y, 200) ?? []).filter((p) => harvestRuleFor(rules, p.sheet, p.label)?.gives?.id === item && !(tileKey(p.x, p.y) in s.harvested));
+    all.sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y));
+    return all.find((a) => all.filter((b) => Math.abs(a.x - b.x) <= 4 && Math.abs(a.y - b.y) <= 4).length >= group) ?? null;
   }
 
   /** How many plants giving `item` stand within 4 tiles of (x, y). */
