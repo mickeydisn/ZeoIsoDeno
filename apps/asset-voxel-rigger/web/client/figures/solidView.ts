@@ -27,11 +27,11 @@ export class SolidView {
   private put: ((seconds: number) => void) | null = null;
 
   constructor() {
-    const sun = new THREE.DirectionalLight(0xffe6c4, 1.5), ground = new THREE.Mesh(new THREE.CircleGeometry(1.6, 48), new THREE.MeshPhongMaterial({ color: 0x7d9455 }));
+    const sun = new THREE.DirectionalLight(0xffe6c4, 0.95), ground = new THREE.Mesh(new THREE.CircleGeometry(1.6, 48), new THREE.MeshPhongMaterial({ color: 0x64784a }));
     sun.position.set(-3, 5, 3);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.01;
-    this.scene.add(sun, new THREE.HemisphereLight(0xcfe0ff, 0x6b5638, 0.8), ground, this.herd.group);
+    this.scene.add(sun, new THREE.HemisphereLight(0xcfe0ff, 0x6b5638, 0.6), ground, this.herd.group);
     this.controls.target.set(0, 0.85, 0);
     this.camera.position.set(2.4, 2, 3.8);
     this.el.append(this.renderer.domElement);

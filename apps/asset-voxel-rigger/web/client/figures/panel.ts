@@ -118,6 +118,7 @@ export class FigurePanel {
         return b;
       }),
     ]));
+    byId("figList").querySelector(".is-active")?.scrollIntoView({ block: "nearest" });
     if (!groups.size) byId("figList").append(h("p", { class: "hint" }, "No character matches."));
   }
 
