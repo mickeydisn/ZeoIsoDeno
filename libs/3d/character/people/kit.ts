@@ -7,6 +7,8 @@ import { makeAtlas, makeRelief } from "./atlas.ts";
 import { type ClipName, CLIPS, Poser } from "./poser.ts";
 import { peopleMaterials } from "./material.ts";
 import { buildPerson } from "./merge.ts";
+import { facetMaterials, facetPerson } from "./facet/figure.ts";
+import { wearsFacets } from "./facet/style.ts";
 import { type Look, lookKey, outfit, type Stance } from "./outfit.ts";
 import type { Shape } from "./body.ts";
 
@@ -33,7 +35,7 @@ export class Kit {
     this.relief = makeRelief(people);
   }
 
-  private bake(sex: Sex, shape: Shape, stance: Stance): Baked {
+  private bake(sex: Sex, shape: Shape, stance: Stance, facet: boolean): Baked {
     // the player keeps a dark line round him from far: he is small on the screen
     const bold = !!stance.hero;
     const poser = new Poser(this.people, sex, shape, stance), joints = this.people.file.joints.length + 3;
@@ -53,7 +55,8 @@ export class Kit {
     poses.needsUpdate = true;
     const height = 1.83;
     const stride = { Walk: poser.stride("walk") / height, Run: poser.stride("run") / height };
-    return { clips, materials: peopleMaterials(this.atlas, this.relief, poses, bold), height, stride };
+    const materials = facet ? facetMaterials(poses) as unknown as ReturnType<typeof peopleMaterials> : peopleMaterials(this.atlas, this.relief, poses, bold);
+    return { clips, materials, height, stride };
   }
 
   /** The poses and materials of this person, baked at the first of its sex, shape and stance. */
@@ -62,8 +65,9 @@ export class Kit {
     let made = this.looks.get(key);
     if (made) return made;
     const o = outfit(this.people.parts, look), sex = o.posed.split(" ")[0] as Sex;
-    made = this.baked.get(o.posed);
-    if (!made) this.baked.set(o.posed, made = this.bake(sex, o.shape, o.stance));
+    const facet = wearsFacets(look), posed = `${o.posed}${facet ? " facet" : ""}`;
+    made = this.baked.get(posed);
+    if (!made) this.baked.set(posed, made = this.bake(sex, o.shape, o.stance, facet));
     this.looks.set(key, made);
     return made;
   }
@@ -82,7 +86,7 @@ export class Kit {
   geometry(look: Look, lod: number): THREE.BufferGeometry {
     const key = `${lookKey(look)} ${lod}`;
     let g = this.geometries.get(key);
-    if (!g) this.geometries.set(key, g = buildPerson(this.people, look, lod));
+    if (!g) this.geometries.set(key, g = wearsFacets(look) ? facetPerson(this.people, look) : buildPerson(this.people, look, lod));
     return g;
   }
 }

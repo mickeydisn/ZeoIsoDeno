@@ -163,7 +163,7 @@ export class Poser {
       if (name === "carry") this.shoulderLoad(along);
       const standing = name === "idle" || name === "walk" || name === "run";
       if (standing && (name === "idle" || !this.stance.still)) this.hold(name !== "idle");
-      this.haft(standing ? this.stance.tool : undefined);
+      this.haft(standing || name === "carry" ? this.stance.tool : undefined);
       this.axe.scale.setScalar(standing && this.stance.stow ? 0.001 : 1);
       if (standing && this.stance.grip) this.twoHands(this.stance.grip);
     }

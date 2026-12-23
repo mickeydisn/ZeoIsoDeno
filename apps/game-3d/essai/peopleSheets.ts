@@ -95,6 +95,15 @@ try {
       const row = ten.map(([sex, trade, v]) => ({ ...who(sex, trade, v), clip: "idle", cycle: 0.2 }));
       await board("visages", [row.slice(0, 5), row.slice(5)], 260, [], { tilt: 0.3, ground: 0x39402a, face: 0.15 });
     }
+    // the faceted man beside the model: walking seen as the model is, turned, then at the game's size
+    if (sheet === "facettes") {
+      const him = { look: { sex: "male", trade: "none", age: 1, v: 0 }, clip: "walk", cycle: 0.3 };
+      await board("facet-near", [[him]], 520, [], { tilt: 0.6, ground: 0x2a2119, cast: true, face: -0.45 });
+      await board("facet-turn", [[him, him, him, him].map((s, i) => ({ ...s, clip: i === 3 ? "idle" : "walk" }))], 200, [], { tilt: 0.6, ground: 0x2a2119, cast: true, face: 2.5 });
+      const moves = ["idle", "walk", "carry", "swing", "hammer", "gather"].map((clip) => ({ ...him, clip, cycle: 0.45, load: clip === "carry" ? 1 : 0 }));
+      await board("facet-moves", [moves], 180, [], { tilt: 0.75, ground: 0x2a2119, cast: true, face: 0.6 });
+      await board("facet-small", [[him, { ...him, look: { ...him.look, facet: false } }]], 56, [], { tilt: 0.75, ground: 0x39402a, cast: true, asGame: true });
+    }
     if (sheet === "corps") {
       const people: Record<string, unknown> = {};
       const rows = SEXES.map((sex) => SHAPES.map((shape) => {

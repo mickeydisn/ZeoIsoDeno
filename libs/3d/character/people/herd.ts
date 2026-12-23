@@ -54,7 +54,7 @@ export class Herd {
     body.receiveShadow = lod === 0 && look.trade === "survivor";
     body.onBeforeRender = (renderer: THREE.WebGLRenderer) => void (PEOPLE_VIEW.uHalfH.value = renderer.getSize(SCREEN).y / 2);
     const meshes: THREE.InstancedMesh[] = [body];
-    if (lod < 2) {
+    if (lod < 2 && materials.line) {
       const line = new THREE.InstancedMesh(g, materials.line, room);
       line.instanceMatrix = body.instanceMatrix;
       line.customDepthMaterial = materials.depth; // should a caller give it a shadow

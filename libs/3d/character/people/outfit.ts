@@ -2,6 +2,7 @@
  * Puts a person together from parts (iso-config/3d-people/parts.json): the body, clothes by slot, a face, what is
  * held or carried. The lumberjack the author validated is one entry of that file: he must not change.
  */
+import { wearsFacets } from "./facet/style.ts";
 import type { Trade } from "@iso-engine/game/trades.ts";
 import type { Sex } from "./format.ts";
 import type { Tile } from "./atlas.ts";
@@ -94,11 +95,13 @@ export interface Look {
   v: number;
   /** Instead of the person's own tool (the player at work, the trade). */
   tool?: Tool;
+  /** Faceted or not, whatever the switch says (facet/style.ts). */
+  facet?: boolean;
   /** The survivor's helmet taken off and hung at his pack (worn otherwise). */
   hung?: boolean;
 }
 
-export const lookKey = (l: Look): string => `${l.sex} ${l.trade} ${l.v} ${l.tool ?? "-"} ${l.hung ? "hung" : "-"}`;
+export const lookKey = (l: Look): string => `${l.sex} ${l.trade} ${l.v} ${l.tool ?? "-"} ${l.hung ? "hung" : "-"} ${l.facet ?? "-"}`;
 
 /** What the geometry is made of. */
 export interface Outfit {
@@ -171,6 +174,7 @@ export function assemble(parts: Parts, name: string, variant: Variant = {}): Out
 export const TOOLS: Partial<Record<Trade, Tool>> = { miner: "pick", farmer: "stick", builder: "hammer", smith: "hammer" };
 
 export function outfit(parts: Parts, look: Look): Outfit {
+  if (wearsFacets(look)) return { ...assemble(parts, "facet_man", { build: [1, 1] } as never), tool: look.tool };
   const names = Object.keys(parts.people).filter((n) => parts.people[n].trade === look.trade && parts.people[n].sex === look.sex);
   if (!names.length) return outfit(parts, { ...look, sex: "male" });
   const variants = parts.variants[look.sex];
