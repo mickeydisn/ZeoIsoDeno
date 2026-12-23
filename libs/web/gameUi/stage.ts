@@ -41,8 +41,11 @@ export interface GameStage {
 export interface GameLands {
   draw(wanted: LandWanted): Promise<LandPicture>;
   taken(code: string): boolean;
-  /** Draws this land under the game and keeps it as the current one. */
-  open(code: string): void;
+  /** Draws this land under the game and keeps it as the current one (`free`: of the free game). */
+  open(code: string, free?: boolean): void;
+  /** The land drawn under the game now. */
+  shown(): string;
+  freeCurrent(): string;
   list(): SavedGame[];
   current(): string;
   erase(code: string): void;
