@@ -200,6 +200,8 @@ export interface WorldState {
   home?: Point;
   /** Areas found, "cx,cy" (those of the age around the camp are not listed). */
   seen_areas?: Record<string, true>;
+  /** Places of the story moved out of the water (parts.ts). */
+  spots?: Record<string, { x: number; y: number }>;
   /** Parts and relics picked: id -> game time. */
   found?: Record<string, number>;
   neighbours?: Record<string, { trust: number; trades: number; nextAt: number }>;

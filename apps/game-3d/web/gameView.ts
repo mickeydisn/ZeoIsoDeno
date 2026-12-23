@@ -78,9 +78,10 @@ import { SETTLERS, TOWN_RANKS } from "../../../libs/engine/game/townLife.ts";
 import { QuarterSign } from "./quarterSign.ts";
 import { quarterAt, type QuarterId, QUARTERS, shoreTiles } from "../../../libs/engine/game/quarters.ts";
 import { rankBanner } from "../../../libs/web/gameUi/rankBanner.ts";
+import { oneBox } from "../../../libs/web/gameUi/oneBox.ts";
 import { startSpot } from "./startSpot.ts";
 import { outingNow } from "@iso-engine/game/outings.ts";
-import { visitNow } from "@iso-engine/game/visits.ts";
+import { settle } from "@iso-engine/game/parts.ts";
 import { flyToBag } from "../../../libs/web/gameUi/flyReward.ts";
 import { momentsOf } from "../../../libs/web/gameUi/moments.ts";
 import { buildIconUrl } from "../../../libs/web/gameUi/buildIcons.ts";
@@ -175,6 +176,9 @@ export class GameView {
   private ghostWhy = "";
   /** Tiles under a building or a path: their small plants are hidden. */
   private covered = new Set<string>();
+
+  /** Given by the page: the dry ground nearest to a point of the map of this game. */
+  dry?: (at: { x: number; y: number }) => { x: number; y: number };
 
   constructor(private scene: Scene3D, private host: HTMLElement, readonly worldId: () => string, private store: KeyedStore = gameStore()) {
     this.world = scene.world;
@@ -296,6 +300,7 @@ export class GameView {
       const pos = this.scene.player.pos;
       this.session = new GameSession(this.whole ??= structuredClone(this.rules), id, this.free ? freeStore(this.store) : this.store, this.view, { start: startSpot({ x: pos.x, y: pos.z }, this.view), wreck: true });
       this.session.onEvents = (events, action) => this.events(events, action);
+      if (this.dry) settle(this.session.state, this.session.rules, this.dry);
       this.session.onTrouble = (trouble) => saveProblem(trouble, this.session!);
       this.showPlanet();
       if (this.free) unlockAll(this.session);
@@ -988,9 +993,8 @@ export class GameView {
     this.mini.update(later, dt);
     this.ending.update(s.state, rules);
     setPhotoAge(s.state.age);
-    // a help card waits while something else is on the screen
-    const busy = !!outingNow(s.state, rules, this.view)?.done || !!visitNow(s.state) || alertsOf(s.state, rules, (code) => code).length > 0;
-    this.cards.update(s.state, rules, dt, !this.free && !s.state.planet && (!!this.tutorial?.on || busy));
+    this.cards.update(s.state, rules, dt, !this.free && !s.state.planet && !!this.tutorial?.on);
+    oneBox(!!this.tutorial?.learning);
     worldLink(this.scene).fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     sound.setWeather(info.weather?.kind ?? "clear", info.weather?.power);
     this.soundScape.update(dt, s.state, rules, pl.pos, me, pl.view === "top" ? 0.4 : 0);

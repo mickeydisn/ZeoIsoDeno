@@ -13,6 +13,22 @@ import type { Spot } from "./worldTypes.ts";
 const hash = (text: string) => [...text].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 7);
 
 export function placeOf(s: GameState, rules: Rules, spot: Spot): Point {
+  // moved out of the water at the start of the game (settle)
+  return s.spots?.[spot.id] ?? drawnPlace(s, rules, spot);
+}
+
+/** Once per game: keeps in the state the places drawn under water, moved to dry ground by `dry`. */
+export function settle(s: GameState, rules: Rules, dry: (at: Point) => Point): void {
+  if (s.spots || s.planet) return;
+  const spots: Record<string, Point> = {};
+  for (const spot of [...(rules.parts ?? []), ...(rules.relics ?? []), ...(rules.neighbours ?? [])]) {
+    const at = drawnPlace(s, rules, spot), to = dry(at);
+    if (to.x !== at.x || to.y !== at.y) spots[spot.id] = to;
+  }
+  s.spots = spots;
+}
+
+function drawnPlace(s: GameState, rules: Rules, spot: Spot): Point {
   const rng = createRng(s.seed ^ hash(spot.id)), home = homeOf(s);
   const turn = rng(), far = rng();
   const angle = ((spot.angle ?? turn * 360) * Math.PI) / 180;
