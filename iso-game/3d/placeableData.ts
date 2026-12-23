@@ -205,7 +205,7 @@ const age2 = (id: string, name: string, desc: string): Entry =>
 /** Les teintes de l'âge 3 : tuiles, enduit et poutres (3 teintes par rôle, une par variante). */
 const AGE3_COLORS: LookConf["layers"][string]["palette"] = {
   ...AGE2_COLORS,
-  tile: ["#a4502c", "#9a4a28", "#b05a34"], tileB: ["#8f4427", "#853e23", "#9b4c2d"], tileC: ["#b26038", "#a95a34", "#bd6a40"],
+  tile: ["#82483a", "#7a4235", "#8a503f"], tileB: ["#6e3d31", "#66382d", "#774436"], tileC: ["#8b5843", "#84503d", "#935f49"],
   plaster: ["#dcd2b9", "#e2d9c2", "#d3c8ad"], plasterB: ["#cdc1a4", "#d4c9ad", "#c4b89a"],
   beam: ["#3b2a1f", "#35261c", "#43311f"], beamB: ["#4a3526", "#42301f", "#523b29"],
 };
