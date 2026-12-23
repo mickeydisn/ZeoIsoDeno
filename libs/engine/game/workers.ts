@@ -10,6 +10,7 @@
  *   tickCitizens(state, dt, rules)   pure: { state, events }
  *   stepCitizens(ctx, dt)            the same on the private copy of the reducer
  */
+import { rankOf } from "./city.ts";
 import type { Ctx } from "./ctx.ts";
 // life systems
 import { gearFactor } from "./tools.ts";
@@ -124,7 +125,7 @@ function freeHomes(c: Ctx): Placed[] {
 function arrivalDelay(c: Ctx): number {
   const set = c.rules.settings;
   const appeal = c.s.placed.reduce((n, p) => n + (p.built ? buildOf(c.rules, p.build)?.appeal ?? 0 : 0), 0);
-  return set.arrivalEvery * (1 - Math.min(set.appealCap, appeal / 100));
+  return set.arrivalEvery * (1 - rankOf(c.s).arrival) * (1 - Math.min(set.appealCap, appeal / 100));
 }
 
 function arrivals(c: Ctx) {

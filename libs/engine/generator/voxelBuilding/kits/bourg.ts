@@ -12,6 +12,7 @@ import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bundle, ground, rock, rod } from "./camp.ts";
+import { hearthForge } from "./forgedWorks.ts";
 import { hameau, variantOfSeed } from "./hameau.ts";
 import { barrel, barrow, beam, board, box, clamp01, cyl, heap, ladder, mirrored, moved, post, sack, shed, smoke, stairs, trestle, trunk, turned, type Rng } from "./hameauOutils.ts";
 import { vial, VIALS } from "./hameauLot3.ts";
@@ -140,42 +141,6 @@ const maison: Piece = (_p, rng) => {
   return out;
 };
 
-/** Forge : atelier à colombages ouvert au sud sur son foyer, grande cheminée rougeoyante ; dehors l'enclume sur son billot, l'auge de trempe, le tas de charbon, les barres de fer (le tas de sortie). 3 × 3. */
-const forge: Piece = (_p, rng, hr, fill) => {
-  const out: Primitive[] = [...ground("earthDark", 1.44, 1, 1, 402)];
-  out.push(box("stone", 2.2, 1.3, 0.12, -0.25, -0.8, 0));
-  // trois murs seulement : le nord, l'ouest, l'est ; le sud reste ouvert sur quatre poteaux
-  const x0 = -1.3, x1 = 0.8, y0 = -1.4, y1 = -0.2;
-  out.push(box("plaster", x1 - x0, 0.12, 0.7, (x0 + x1) / 2, y0 + 0.06, 0.12), box("plaster", 0.12, y1 - y0, 0.7, x0 + 0.06, (y0 + y1) / 2, 0.12), box("plaster", 0.12, y1 - y0, 0.7, x1 - 0.06, (y0 + y1) / 2, 0.12));
-  out.push(...wallBeams([x0, y0], [x1, y0], [0, -1], 0.12, 0.7), ...wallBeams([x0, y0], [x0, y1], [-1, 0], 0.12, 0.7), ...wallBeams([x1, y0], [x1, y1], [1, 0], 0.12, 0.7));
-  out.push(...[x0, -0.5, x1 - 0.1].map((x) => post(x + 0.05, y1, 0.82, 0.055, "beam", 6)));
-  out.push(...tileRoof(-0.25, -0.8, 0.84, 2.4, 1.34, 0.58, 5, 2));
-  // le foyer sous le toit et la grande cheminée de pierre, la braise en haut
-  out.push(box("stoneDark", 0.8, 0.5, 0.32, -0.7, -1.05, 0.12), box("ember", 0.5, 0.3, 0.04, -0.7, -1.05, 0.44), box("dark", 0.5, 0.06, 0.2, -0.7, -0.78, 0.12));
-  out.push(box("stone", 0.44, 0.44, 1.5, -0.95, -1.15, 0.9), box("stoneDark", 0.52, 0.52, 0.07, -0.95, -1.15, 2.36), cyl("ember", 0.14, 0.03, -0.95, -1.15, 2.43, 8), cyl("fire", 0.1, 0.3, -0.95, -1.15, 2.44, 6, 0.01), cyl("flame", 0.06, 0.2, -0.93, -1.15, 2.44, 5, 0.005));
-  out.push(...smoke(-0.93, -1.15, 2.7, 3, rng, 0.1));
-  // l'enclume sur son billot, le marteau, les étincelles
-  const ax = 0.0, ay = 0.62;
-  out.push(cyl("log", 0.22, 0.34, ax, ay, 0, 9, 0.2), cyl("logCut", 0.2, 0.012, ax, ay, 0.34, 9));
-  out.push(box("iron", 0.17, 0.12, 0.07, ax, ay, 0.35), box("iron", 0.12, 0.1, 0.07, ax, ay, 0.42), box("ironHi", 0.42, 0.15, 0.07, ax, ay, 0.49), rod([ax + 0.2, ay, 0.525], [ax + 0.42, ay, 0.525], 0.06, 0.012, "iron", 6));
-  out.push(rod([ax - 0.22, ay + 0.14, 0.56], [ax - 0.02, ay + 0.2, 0.58], 0.02, 0.018, "polePale", 5), box("iron", 0.1, 0.07, 0.07, ax - 0.04, ay + 0.2, 0.585));
-  for (let i = 0; i < 4; i++) out.push(box("ember", 0.03, 0.03, 0.02, ax + 0.05 * i - 0.08, ay - 0.2 + 0.06 * (i % 2), 0.01 + 0.0));
-  // l'auge de trempe, pleine d'eau, et le seau
-  out.push(box("plankB", 0.85, 0.42, 0.26, -1.0, 0.72, 0), box("water", 0.74, 0.32, 0.012, -1.0, 0.72, 0.26), box("woodDark", 0.9, 0.05, 0.05, -1.0, 0.5, 0.27), ...barrel(-1.3, 0.1, 0.3, 0.12));
-  // le tas de charbon et l'échelle de bois
-  out.push(...heap(["soot", "sootHi", "coalDark"], 1.0, 0.3, 0.3, 0.28, 8, 0.12, 0.25, rng), box("plank", 0.5, 0.3, 0.05, 1.0, 0.3, 0));
-  // le râtelier d'outils sur l'est : tenailles, marteaux, pinces pendus à une barre
-  for (const y of [0.85, 1.35]) out.push(post(1.38, y, 0.7, 0.035, "pole"));
-  out.push(rod([1.38, 0.82, 0.62], [1.38, 1.38, 0.62], 0.025, 0.025, "polePale", 5));
-  for (let i = 0; i < 5; i++) out.push(rod([1.38, 0.9 + i * 0.1, 0.6], [1.38, 0.9 + i * 0.1, 0.32], 0.012, 0.012, "iron", 4), box("iron", 0.04, 0.06, 0.05, 1.38, 0.9 + i * 0.1, 0.3));
-  // les barres et fers à cheval finis : le tas de sortie, au sud-est
-  const n = Math.ceil(fill * 9);
-  for (let i = 0; i < 9; i++) {
-    const l = Math.floor(i / 3), k = i % 3, j = hr() * 0.02;
-    if (i < n) out.push(box(i % 2 ? "ironBar" : "ironHi", 0.55, 0.075, 0.05, 0.4 + 0.0 + j, 1.05 + k * 0.1, 0.01 + l * 0.055, 0.0));
-  }
-  return out;
-};
 
 /** Charpenterie : auvent de tuiles sur poteaux, une ossature de mur couchée au sol et prête à lever, un tripode de levage avec sa poutre suspendue, tréteaux, piles de planches (le tas de sortie). 3 × 3. */
 const charpenterie: Piece = (_p, rng, hr, fill) => {
@@ -400,7 +365,7 @@ const alchimiste: Piece = (_p, rng, hr, fill) => {
 };
 
 const PIECES: Record<string, Piece> = {
-  maison_colombages: maison, forge, charpenterie, cueilleur_ble: cueilleurBle, four_pain: fourAPain, entrepot, roue_eau: roueAEau, beffroi, alchimiste,
+  maison_colombages: maison, forge: (_p, rng, _hr, fill) => hearthForge(rng, fill), charpenterie, cueilleur_ble: cueilleurBle, four_pain: fourAPain, entrepot, roue_eau: roueAEau, beffroi, alchimiste,
 };
 
 /** Les noms des pièces que le kit sait dessiner. */
@@ -413,7 +378,7 @@ export const bourg: BuildingArchetype = {
   palette: {
     ...hameau.palette,
     plaster: "#dcd2b9", plasterB: "#cdc1a4", beam: "#3b2a1f", beamB: "#4a3526", woodNew: "#b88f5c", woodNewB: "#a37c4a",
-    tile: "#a4502c", tileB: "#8f4427", tileC: "#b26038", tileRidge: "#6c3420", shutter: "#587258", glass: "#323d44",
+    tile: "#82483a", tileB: "#6e3d31", tileC: "#8b5843", tileRidge: "#54301f", shutter: "#587258", glass: "#323d44",
     pave: "#8b867a", cabbage: "#7aa24f", cabbageB: "#628c40", flowerR: "#b4452f", flowerY: "#d4aa38", flowerW: "#e4dfd0",
     iron: "#4c4f53", ironHi: "#6d7176", ironBar: "#5e6266",
     wheat: "#c7a444", wheatB: "#b58f36", wheatEar: "#dcbc5c", stubble: "#a98f50",
@@ -435,7 +400,8 @@ export const bourg: BuildingArchetype = {
     const prims = make(params, subRng(ctx.seed, "bourg"), subRng(1, "bourg-tas"), fill, v);
     // trois variantes : le dessin tel quel, son miroir est-ouest, puis son miroir nord-sud
     if (v === 1) return mirrored(prims, "x");
-    if (v === 2) return mirrored(prims, "y");
+    // the forge keeps its mouth to the south
+    if (v === 2) return params.piece === "forge" ? prims : mirrored(prims, "y");
     return prims;
   },
 };

@@ -1,4 +1,5 @@
 /** What a save keeps of the machines: the fuel burning, the belts, the wear of the grass, the robots. */
+import { isBelt } from "./roads.ts";
 import { isObject, isNum } from "../core/json.ts";
 import { savedCitizen } from "./saveCitizens.ts";
 import type { Belt, GameState } from "./types.ts";
@@ -11,8 +12,8 @@ export function loadMachines(raw: Record<string, unknown>, state: GameState) {
   for (const e of Array.isArray(raw.belts) ? raw.belts : []) {
     if (!isObject(e) || !Array.isArray(e.tiles)) continue;
     // only the tiles that are still belts
-    const tiles = e.tiles.filter((k): k is string => typeof k === "string" && TILE.test(k) && state.paths[k] === "belt");
-    if (tiles.length) belts.push({ tiles, acc: isNum(e.acc) ? Math.min(1, Math.max(0, e.acc)) : 0 });
+    const tiles = e.tiles.filter((k): k is string => typeof k === "string" && TILE.test(k) && isBelt(state.paths[k]));
+    if (tiles.length) belts.push({ tiles, acc: isNum(e.acc) ? Math.min(1, Math.max(0, e.acc)) : 0, ...(typeof e.item === "string" ? { item: e.item } : {}) });
   }
   if (Array.isArray(raw.belts)) state.belts = belts;
   if (isObject(raw.wear)) {

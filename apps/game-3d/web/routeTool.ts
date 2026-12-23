@@ -10,6 +10,8 @@ import { planErase, planRoute, type Route } from "../../../libs/web/gameUi/routi
 import type { GameSession } from "../../../libs/web/gameUi/session.ts";
 import { beltEnds, KIND_NAME, openKinds } from "../../../libs/web/gameUi/build/pathKinds.ts";
 import type { Works } from "./works.ts";
+import { STREET_UNLOCK, widen, WidthPicker } from "./streetWidth.ts";
+import { isBelt } from "@iso-engine/game/roads.ts";
 
 const GOLD = 0xffd36b;
 
@@ -23,6 +25,9 @@ export class RouteTool {
   private kind: PathKind = "earth";
   /** Le dernier tracé calculé (pour le poser au relâchement) et sa clé. */
   private plan: { route: Route | null; erase: Point[]; key: string } = { route: null, erase: [], key: "" };
+
+  /** Ruelle, rue, boulevard: offered with the stone path once the town is open. */
+  readonly widths = new WidthPicker();
 
   constructor(private works: Works) {}
 
@@ -55,6 +60,7 @@ export class RouteTool {
   }
 
   cancel(): void {
+    this.widths.show(false);
     this.stroke = null;
     this.works.showRoute(null);
   }
@@ -82,9 +88,24 @@ export class RouteTool {
     };
   }
 
+  /** The width laid now: a street only in stone, in an open town. */
+  private width(st: GameSession["state"]): number {
+    return this.kind === "stone" && st.unlocks.includes(STREET_UNLOCK) ? this.widths.width : 1;
+  }
+
+  /** The drawn line made as wide as chosen; what is built on or under water is left out of the sides. */
+  private widened(route: Route, width: number, world: ReturnType<RouteTool["routeWorld"]>): Route {
+    if (width === 1 || route.bad.length) return route;
+    const taken = new Set(world.buildings.flatMap((b) => b.cells.map((c) => tileKey(c.x, c.y))));
+    const tiles = widen(route.all, width).filter((t) => !world.hasPath(t) && !taken.has(tileKey(t.x, t.y)) && !world.reasonOf(t) && !world.isWater(t));
+    return { ...route, tiles, water: 0, short: false, ok: tiles.length > 0, dangling: false };
+  }
+
   /** Chaque image avec l'outil sentier : la case visée, ou le tracé entier (fantôme) tant que le bouton est tenu. */
   update(rules: Rules, s: GameSession, hud: Hud, tile: Point | null, mx: number, my: number): void {
     const st = s.state;
+    this.widths.grow = { on: !st.noGrowth, set: (on) => s.dispatch({ type: "growth", on }) };
+    this.widths.show(this.kind === "stone" && st.unlocks.includes(STREET_UNLOCK));
     if (!this.stroke || !tile) {
       this.plan = { route: null, erase: [], key: "" };
       this.works.showRoute(null);
@@ -95,10 +116,10 @@ export class RouteTool {
       return hud.tip(tile ? { name: this.nameOfKind(rules), gives: cost, more: [say(rules, "ui_path_speed", { n: def.speed.toLocaleString("fr-FR") })], hint: say(rules, "ui_path_switch"), far: false, item: null } : null, mx, my);
     }
     const world = this.routeWorld(rules, st), { start, on } = this.stroke;
-    const key = JSON.stringify([this.kind, start, tile, on, this.flip, this.straight, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);
+    const key = JSON.stringify([this.kind, this.width(st), start, tile, on, this.flip, this.straight, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);
     if (key !== this.plan.key) {
       const input = { start, end: tile, flip: this.flip, straight: this.straight, ...world };
-      if (on) this.plan = { route: planRoute(input), erase: [], key };
+      if (on) this.plan = { route: this.widened(planRoute(input), this.width(st), world), erase: [], key };
       else this.plan = { route: null, erase: planErase(input), key };
       const r = this.plan.route;
       this.works.showRoute({
@@ -110,7 +131,7 @@ export class RouteTool {
         on: (x, y) => !!st.paths[tileKey(x, y)],
       });
       // a belt carries from its start (green) to its end
-      if (this.kind === "belt" && on && !r!.bad.length) this.works.squares([start], 0x5ad16a);
+      if (isBelt(this.kind) && on && !r!.bad.length) this.works.squares([start], 0x5ad16a);
     }
     const r = this.plan.route;
     if (!r) {
@@ -122,7 +143,7 @@ export class RouteTool {
     const lines = bill.item ? [{ item: bill.item, need: bill.need, have: bill.have }, ...(bill.also ?? [])] : [];
     const short = lines.find((l) => l.have < l.need), lack = !!short;
     const cost = lines.length ? lines.map((l) => say(rules, "ui_path_bill", { n: l.need, item: nameOf(rules, l.item), have: l.have })).join(" · ") : say(rules, "ui_path_free");
-    const ends = this.kind === "belt" ? [beltEnds(rules, st, start, tile)] : [];
+    const ends = isBelt(this.kind) ? [beltEnds(rules, st, start, tile)] : [];
     const hint = short ? say(rules, "ui_path_missing", { n: short.need - short.have, item: nameOf(rules, short.item) }) : r.bad.length ? say(rules, r.bad[0].reason, { n: rules.settings.bridgeMax }) : r.short ? say(rules, "ui_route_wood", { n: r.wood, have: world.bridge.wood }) : r.water ? say(rules, "ui_route_bridge", { n: r.wood, have: world.bridge.wood }) : r.dangling ? say(rules, "ui_route_dangling") : "";
     hud.tip({ name: `${this.nameOfKind(rules)} · ${say(rules, "ui_route_cells", { n: r.tiles.length })}`, gives: cost, more: [...ends, ...(names.length ? [say(rules, "ui_route_links", { names: names.join(", ") })] : [])], hint, far: lack || !r.ok && (r.bad.length > 0 || r.short), item: null }, mx, my);
   }

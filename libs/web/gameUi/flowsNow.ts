@@ -13,9 +13,9 @@ const CHEAP = 4;
 
 let last: { s: GameState; rules: Rules; n: number; at: number; out: ReturnType<typeof flows>; cost: number } | null = null;
 
-/** `read`: `flows`, replaced in the tests. */
-export function flowsNow(s: GameState, rules: Rules, read = flows): ReturnType<typeof flows> {
-  const at = performance.now();
+/** `read`: `flows`, `clock`: milliseconds; both replaced in the tests. */
+export function flowsNow(s: GameState, rules: Rules, read = flows, clock = () => performance.now()): ReturnType<typeof flows> {
+  const at = clock();
   const now = last;
   if (
     !now || now.rules !== rules || now.n !== s.placed.length || now.s.seed !== s.seed || now.s.planet !== s.planet ||
@@ -23,7 +23,7 @@ export function flowsNow(s: GameState, rules: Rules, read = flows): ReturnType<t
   ) {
     const out = read(s, rules);
     // a big town costs hundreds of milliseconds: it is then kept longer (5 % of the time at most)
-    last = { s, rules, n: s.placed.length, at, out, cost: performance.now() - at };
+    last = { s, rules, n: s.placed.length, at, out, cost: clock() - at };
     return out;
   }
   return now.out;

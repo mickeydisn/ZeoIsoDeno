@@ -8,6 +8,7 @@
  * brush, with a few diagonal steps, stays in one piece. A step through a corner
  * is 1.41 times longer, and never squeezes between two obstacles (buildings, water).
  */
+import { isBelt } from "./roads.ts";
 import { AROUND, type Field, type Grid, grow, newField, newGrid, tileKey } from "./field.ts";
 import { PATH_KINDS } from "./roads.ts";
 import type { GameState, Placed, Point, Rules, WorldView } from "./types.ts";
@@ -31,7 +32,7 @@ function doorsOf(paths: GameState["paths"], p: Placed): string[] {
   for (const c of p.cells) {
     for (const d of AROUND) {
       const k = tileKey(c.x + d.x, c.y + d.y);
-      if (paths[k] && paths[k] !== "belt") out.add(k);
+      if (paths[k] && !isBelt(paths[k])) out.add(k);
     }
   }
   return [...out];

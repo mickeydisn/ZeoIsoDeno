@@ -49,6 +49,7 @@ export function cloneForTick(s: GameState): GameState {
     hits: { ...s.hits },
     citizens: s.citizens.map(citizen),
     queue: s.queue.map((j) => ({ ...j, paid: stack(j.paid), owed: stack(j.owed) })),
+    ...(s.city ? { city: { ...s.city } } : {}),
     research: s.research ? { ...s.research, fed: { ...s.research.fed } } : null,
     studies: [...s.studies],
     stats: {

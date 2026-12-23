@@ -6,7 +6,8 @@ import { WAGON_CAP } from "@iso-engine/game/trainCargo.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import type { Train } from "@iso-engine/game/trainTypes.ts";
 import { along } from "./trainCurve.ts";
-import { box, type Car, fill, locomotiveCar, METAL, wagonCar } from "./trainModels.ts";
+import { type Car, fill, locomotiveCar, PIVOT, tender, wagonCar } from "./trainModels.ts";
+import { stationModel } from "./trainStation.ts";
 import { trackGroup } from "./trainTrack.ts";
 
 const PUFFS = 90, LIFE = 2.4;
@@ -31,6 +32,7 @@ function sign(name: string): THREE.Sprite {
   return s;
 }
 
+
 export class TrainView {
   readonly group = new THREE.Group();
   /** Where the train followed by the camera is. */
@@ -39,6 +41,7 @@ export class TrainView {
   private drawn = "";
   private stations = new THREE.Group();
   private stationsSig = "";
+  private waits = new Map<number, THREE.Sprite>();
   private cars = new Map<number, { cars: Car[]; at: number; key: string; way: number }>();
   private smoke: THREE.InstancedMesh;
   private puffs: { x: number; y: number; z: number; born: number }[] = [];
@@ -66,6 +69,7 @@ export class TrainView {
       this.train(t, dt);
     }
     for (const [id, v] of this.cars) if (!live.has(id)) (this.group.remove(...v.cars.map((c) => c.group)), this.cars.delete(id), this.heads.delete(id));
+    for (const [id, w] of this.waits) if (!live.has(id)) (this.group.remove(w), this.waits.delete(id));
     this.puffs = this.puffs.filter((p) => this.time - p.born < LIFE);
     const m = new THREE.Matrix4();
     this.puffs.forEach((p, i) => {
@@ -93,12 +97,11 @@ export class TrainView {
       // the platform behind the track, so it hides no train
       const flat = s.paths[`${st.x + 1},${st.y}`] || s.paths[`${st.x - 1},${st.y}`];
       g.position.set(x, this.y(x, z), z);
-      g.rotation.y = flat ? Math.PI / 2 : 0;
-      box(g, 0x6d665c, 0.55, 0.14, 2.6, flat ? 0.82 : -0.82, 0.07, 0);
-      box(g, METAL.ochre, 0.08, 0.02, 2.6, flat ? 0.58 : -0.58, 0.15, 0);
-      for (const dz of [-1, 1]) box(g, METAL.dark, 0.07, 1.1, 0.07, flat ? 0.95 : -0.95, 0.55, dz * 0.7);
+      const model = stationModel();
+      model.rotation.y = flat ? Math.PI / 2 : Math.PI;
+      g.add(model);
       const name = sign(st.name);
-      name.position.set(flat ? 0.95 : -0.95, 1.3, 0);
+      name.position.set(flat ? 0 : -0.95, 1.65, flat ? -0.95 : 0);
       g.add(name);
       this.stations.add(g);
     }
@@ -109,7 +112,7 @@ export class TrainView {
     let v = this.cars.get(t.id);
     if (!v || v.key !== key) {
       if (v) this.group.remove(...v.cars.map((c) => c.group));
-      v = { cars: [locomotiveCar(), ...Array.from({ length: t.wagons }, wagonCar)], at: t.at, key, way: 0 };
+      v = { cars: [locomotiveCar(), tender(), ...Array.from({ length: t.wagons }, wagonCar)], at: t.at, key, way: 0 };
       this.cars.set(t.id, v);
       this.group.add(...v.cars.map((c) => c.group));
     }
@@ -120,22 +123,31 @@ export class TrainView {
     else v.way += Math.max(0, v.at - before);
     v.cars.forEach((car, i) => {
       // the two bogies of the car, then the car between them
-      const front = along(t.tiles, v!.at - i * CAR - 0.3), back = along(t.tiles, v!.at - i * CAR - CAR + 0.3);
+      const pivot = i ? PIVOT : 0.7, mid = v!.at - i * CAR - CAR / 2;
+      const front = along(t.tiles, mid + pivot), back = along(t.tiles, mid - pivot);
       const x = (front.x + back.x) / 2, z = (front.z + back.z) / 2;
       const fy = this.y(front.x, front.z), by = this.y(back.x, back.z);
       car.group.position.set(x, (fy + by) / 2 + 0.115, z);
-      car.group.rotation.set(-Math.atan2(fy - by, CAR - 0.6), Math.atan2(front.x - back.x, front.z - back.z), 0, "YXZ");
+      const yaw = Math.atan2(front.x - back.x, front.z - back.z);
+      car.group.rotation.set(-Math.atan2(fy - by, 2 * pivot), yaw, 0, "YXZ");
+      // each bogie turns with its own piece of track
+      car.bogies.forEach((b, j) => (b.rotation.y = (j ? back : front).yaw - yaw));
       for (const w of car.wheels) w.rotation.x = v!.way / (w.position.y || 0.2);
       car.rods.forEach((r, j) => {
         const a = v!.way / 0.21 + (j % 2) * Math.PI / 2;
         r.position.y = 0.21 + Math.sin(a) * 0.07;
         r.position.z = -0.05 + Math.cos(a) * 0.07;
       });
-      if (i) fill(car, t.cargo[i - 1]?.id, (t.cargo[i - 1]?.n ?? 0) / WAGON_CAP);
+      // the coal of the tender (car 1) is part of its drawing; the wagons show their cargo
+      if (i > 1) fill(car, t.cargo[i - 2]?.id, (t.cargo[i - 2]?.n ?? 0) / WAGON_CAP);
     });
     const loco = v.cars[0].group;
     loco.updateMatrixWorld();
     this.heads.set(t.id, loco.position);
+    // it says where it waits for the track
+    let w = this.waits.get(t.id);
+    if (!w && t.why === "blocked") this.group.add((this.waits.set(t.id, w = sign("Voie occupée")), w));
+    if (w) (w.visible = t.why === "blocked", w.position.copy(loco.position).setY(loco.position.y + 1.9));
     // more puffs when it pulls
     if (Math.floor(this.time * (2 + t.speed * 2)) !== Math.floor((this.time - dt) * (2 + t.speed * 2)) && this.puffs.length < PUFFS) {
       const p = loco.localToWorld(new THREE.Vector3(0, 1.3, 0.72));

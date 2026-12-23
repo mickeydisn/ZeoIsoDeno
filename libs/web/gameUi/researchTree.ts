@@ -133,13 +133,13 @@ export function unlockedBy(rules: Rules, u: UnlockDef): string[] {
   if (typeof e.bag === "number") out.push(`Sac : ${e.bag} cases`);
   if (typeof e.walk === "number") out.push(`Marche : +${Math.round(e.walk * 100)} %`);
   if (typeof e.posts === "number") out.push(`Postes : +${Math.round(e.posts * 100)} %`);
-  if (typeof e.bridge === "number") out.push(`Ponts : ${e.bridge} bois par case d'eau`);
-  if (Array.isArray(e.ores)) for (const id of e.ores as string[]) out.push(`On sait récolter : ${rules.items.find((i) => i.id === id)?.name ?? id}`);
+  if (typeof e.bridge === "number") out.push(`Pont : ${e.bridge} bois/case`);
+  if (Array.isArray(e.ores)) for (const id of e.ores as string[]) out.push(`Récolte : ${rules.items.find((i) => i.id === id)?.name ?? id}`);
   if (typeof e.houses === "number") out.push(`Logis : +${e.houses} place`);
-  if (typeof e.bridgeMax === "number") out.push(`Ponts : jusqu'à ${e.bridgeMax} cases d'eau`);
-  if (typeof e.builders === "number") out.push("Bâtisseurs : 2 fois plus vite, et plus loin");
-  if (e.stamp) out.push("Plan de quartier : recopier un bout du village");
-  if (e.fed) out.push(`Village nourri : +${Math.round((e.fed as { bonus: number }).bonus * 100)} % de vitesse`);
+  if (typeof e.bridgeMax === "number") out.push(`Pont : ${e.bridgeMax} cases`);
+  if (typeof e.builders === "number") out.push("Bâtisseurs ×2");
+  if (e.stamp) out.push("Copier un quartier");
+  if (e.fed) out.push(`Nourri : +${Math.round((e.fed as { bonus: number }).bonus * 100)} % de vitesse`);
   // un effet que cette fenêtre ne connaît pas encore : on le montre quand même
   for (const [k, v] of Object.entries(e)) {
     if (!["builds", "carry", "bag", "walk", "posts", "bridge", "ores", "houses", "bridgeMax", "builders", "stamp", "fed"].includes(k)) out.push(`${k} : ${JSON.stringify(v)}`);

@@ -21,6 +21,9 @@ import { stepMilestones } from "./milestones.ts";
 import { rulesOn } from "./planets.ts";
 import { stepMeal } from "./meals.ts";
 import { stepNeeds } from "./needs.ts";
+import { stepGrowth } from "./growth.ts";
+import { stepCity } from "./city.ts";
+import { answerCity } from "./cityOrders.ts";
 import { regrowFactor } from "./clock.ts";
 import { buildOn, stepRites } from "./building.ts";
 import { cloneForTick } from "./clone.ts";
@@ -167,7 +170,7 @@ const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<C
 
 /** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
 const KEEPS_ROUTES = new Set<Action["type"]>([
-  "tick", "work", "harvest", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans",
+  "tick", "work", "harvest", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city",
 ]);
 
 /** `fast: false` makes a tick copy the whole state like the other actions (the test compares the two). */
@@ -271,6 +274,12 @@ function handle(c: Ctx, a: Action) {
       return searchSpot(c, a.n);
     case "upgrade": // machines
       return upgrade(c, a.id, a.build, a.cells, (id) => availableBuilds(c.s, c.rules).some((b) => b.id === id));
+    case "growth":
+      if (a.on) delete c.s.noGrowth;
+      else c.s.noGrowth = true;
+      return;
+    case "city":
+      return answerCity(c, a.give);
     case "reconvert":
       return reconvert(c, a.id, a.into, a.cells, (id) => availableBuilds(c.s, c.rules).some((b) => b.id === id));
     // life systems
@@ -852,10 +861,15 @@ function tick(c: Ctx, dt: number) {
       }
     }
     stepQueue(c, step);
+    stepCity(c, step); // the rank, the city's lessons and orders
     stepResearch(c, step);
     stepMeal(c);
     stepNeeds(c); // life: needs, then production milestones
     stepMilestones(c, learn);
+    stepGrowth(c, step, () => {
+      const open = new Set(availableBuilds(c.s, c.rules).map((b) => b.id));
+      return (id) => open.has(id);
+    });
     stepRites(c, step);
     stepPower(c, step); // machines: fuel, then belts and robots after the people
     stepNurseries(c, step, fedFactor(s, rules));

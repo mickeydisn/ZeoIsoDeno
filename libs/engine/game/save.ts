@@ -12,6 +12,7 @@
  * Older formats: `MIGRATIONS[v]` turns a save of version v into version v + 1. Add one there
  * each time STATE_VERSION grows, and the old saves keep loading.
  */
+import type { CityState } from "./lifeTypes.ts";
 import { savedCitizen } from "./saveCitizens.ts";
 import { savedLife, savedSite } from "./lifeSave.ts"; // life systems
 import { isObject, isNum } from "../core/json.ts";
@@ -155,6 +156,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(isNum(e.cycle) && e.cycle >= 0 ? { cycle: e.cycle } : {}),
       ...(isNum(e.age) && e.age >= 1 ? { age: Math.floor(e.age) } : {}),
       ...(isNum(e.stage) && e.stage >= 0 ? { stage: Math.floor(e.stage) } : {}),
+      ...(isNum(e.scaffoldUntil) ? { scaffoldUntil: e.scaffoldUntil } : {}),
       ...(typeof e.gear === "string" ? { gear: e.gear } : {}),
       ...savedSite(e), // life: ghost pieces, cost factor
     });
@@ -246,7 +248,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     nextId: Math.max(Math.floor(num(r.nextId, "nextId", maxId + 1)), maxId + 1),
     harvested: record(r.harvested, "harvested", (e): e is number | null => e === null || isNum(e), (k) => TILE_KEY.test(k)),
     hits: record(r.hits, "hits", isNum, (k) => TILE_KEY.test(k)),
-    paths: record(r.paths, "paths", (e): e is PathTile => e === true || e === "earth" || e === "gravel" || e === "stone" || e === "flagstone" || e === "asphalt" || e === "rail" || e === "erail" || e === "belt", (k) => TILE_KEY.test(k)),
+    paths: record(r.paths, "paths", (e): e is PathTile => e === true || e === "earth" || e === "gravel" || e === "stone" || e === "flagstone" || e === "asphalt" || e === "rail" || e === "erail" || e === "strap" || e === "belt", (k) => TILE_KEY.test(k)),
     bridges: {},
     citizens,
     arrivalAt: isNum(r.arrivalAt) ? r.arrivalAt : null,
@@ -255,6 +257,8 @@ export function parse(text: string): { state: GameState | null; problems: string
     studies: strings(r.studies, "studies").filter((u, i, all) => all.indexOf(u) === i),
     seen: strings(r.seen, "seen"),
     ...(isNum(r.fedUntil) ? { fedUntil: r.fedUntil } : {}),
+    ...(r.noGrowth === true ? { noGrowth: true } : {}),
+    ...(isObject(r.city) ? { city: cleanCity(r.city) } : {}),
     ...(r.famine === true ? { famine: true as const } : {}),
     ...(typeof r.planet === "string" ? { planet: r.planet } : {}),
     ...(r.flag === true ? { flag: true as const } : {}),
@@ -300,4 +304,11 @@ export function parse(text: string): { state: GameState | null; problems: string
     }
   }
   return { state, problems };
+}
+
+/** The city of a save: anything odd falls back to nothing won yet. */
+function cleanCity(r: Record<string, unknown>): CityState {
+  const n = (v: unknown) => (isNum(v) && v > 0 ? v : 0);
+  const content = (["villager", "craftsman", "townsman"] as const).filter((k) => Array.isArray(r.content) && r.content.includes(k));
+  return { ...(Array.isArray(r.content) ? { content } : {}), rank: Math.min(5, Math.floor(n(r.rank))), know: n(r.know), done: Math.floor(n(r.done)), next: n(r.next), ...(isNum(r.order) ? { order: Math.floor(r.order) } : {}) };
 }

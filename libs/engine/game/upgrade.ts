@@ -36,7 +36,7 @@ function targets(rules: Rules, p: Placed, kind: "upgrade" | "reconvert"): string
 }
 
 /** Puts `into` in the place of `p`: pays the difference, keeps the people, the stock and the settings. */
-function change(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | undefined) {
+export function change(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | undefined) {
   const { s, rules } = c;
   const old = buildOf(rules, p.build)!;
   if (s.player && dist(s.player, centerOf(p)) > rules.settings.placeReach) throw new Refusal("far", { n: rules.settings.placeReach });

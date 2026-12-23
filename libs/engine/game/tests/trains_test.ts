@@ -72,6 +72,17 @@ Deno.test("trains: refused without rail, room or age", () => {
   assertEquals(why(act({ ...s, age: 3 }, { type: "rail", op: "station", x: 3, y: 0 }).events) !== undefined, true);
 });
 
+Deno.test("trains: taking a train or a station away gives back what it cost", () => {
+  let s = world(ring(0, 0, 20, 10)), a: number;
+  const total = (w: GameState, id: string) => (w.placed[0].store.find((x) => x.id === id)?.n ?? 0) + w.inventory.slots.reduce((n, x) => n + (x.id === id ? x.n : 0), 0);
+  const [wood, iron] = [total(s, "wood"), total(s, "iron")];
+  [s, a] = station(s, 10, 0);
+  s = run(s, { type: "rail", op: "train", station: a, wagons: 2 });
+  s = run(s, { type: "rail", op: "removeTrain", id: s.rail!.trains[0].id });
+  s = run(s, { type: "rail", op: "removeStation", id: a });
+  assertEquals([total(s, "wood"), total(s, "iron")], [wood, iron]);
+});
+
 Deno.test("trains: saved, and loaded the same; an older save has none", () => {
   let s = world(ring(0, 0, 20, 10)), a: number;
   [s, a] = station(s, 10, 0);
@@ -99,6 +110,64 @@ for (let seed = 1; seed <= 6; seed++) {
     s = run(s, { type: "rail", op: "schedule", id: one, stops: [{ station: a, until: "time", seconds: n(1, 8) }, { station: b, until: "time", seconds: 2 }] });
     s = run(s, { type: "rail", op: "schedule", id: two, stops: [{ station: c, until: "time", seconds: n(1, 8) }, { station: d, until: "time", seconds: 2 }] });
     const { state, arrived } = watch(s, 600);
-    for (const id of [one, two]) assert((arrived.get(id) ?? 0) >= 6, `train ${id} arrived ${arrived.get(id)} times; ${JSON.stringify(state.rail!.trains.map((t) => [t.why, t.tiles[Math.round(t.at)]]))}`);
+    for (const id of [one, two]) assert((arrived.get(id) ?? 0) >= 6, `train ${id} arrived ${arrived.get(id)} times; ${JSON.stringify(state.rail!.trains.map((t) => [t.why, t.tiles[Math.round(t.at)], t.waiting, t.aside, t.waited, t.stop, t.at, t.clear, t.tiles.length]))}`);
   });
 }
+
+/** A single line along y = 0 (x 0..59), with a passing loop (a side track) in its middle when asked. */
+function single(loop: boolean): [GameState, number, number] {
+  const side = [...Array.from({ length: 17 }, (_, i) => ({ x: 22 + i, y: 2 })), { x: 22, y: 1 }, { x: 38, y: 1 }];
+  let s = world([...Array.from({ length: 60 }, (_, x) => ({ x, y: 0 })), ...(loop ? side : [])]), a: number, b: number;
+  [s, a] = station(s, 8, 0);
+  [s, b] = station(s, 52, 0);
+  s = run(s, { type: "rail", op: "train", station: a, wagons: 2 });
+  return [s, a, b];
+}
+
+Deno.test("trains: a second train is refused on a single track without a loop", () => {
+  const [s, , b] = single(false);
+  assertEquals(why(act(s, { type: "rail", op: "train", station: b, wagons: 2 }).events) !== undefined, true);
+});
+
+Deno.test("trains: two face to face pass each other at the loop, again and again", () => {
+  let [s, a, b] = single(true);
+  s = run(s, { type: "rail", op: "train", station: b, wagons: 2 });
+  const [one, two] = s.rail!.trains.map((t) => t.id);
+  const stops = (from: number, to: number) => [{ station: from, until: "time" as const, seconds: 2 }, { station: to, until: "time" as const, seconds: 2 }];
+  s = run(s, { type: "rail", op: "schedule", id: one, stops: stops(a, b) });
+  s = run(s, { type: "rail", op: "schedule", id: two, stops: stops(b, a) });
+  const { state, arrived } = watch(s, 600);
+  for (const id of [one, two]) assert((arrived.get(id) ?? 0) >= 8, `train ${id} arrived ${arrived.get(id)} times; ${JSON.stringify(state.rail!.trains.map((t) => [t.why, t.tiles[Math.round(t.at)], t.waiting, t.aside, t.waited, t.stop, t.at, t.clear, t.tiles.length]))}`);
+});
+
+Deno.test("trains: a train of an older save, one slot shorter, takes its tender and still runs", () => {
+  let s = world(ring(0, 0, 30, 12)), a: number, b: number;
+  [s, a] = station(s, 10, 0);
+  [s, b] = station(s, 10, 11);
+  s = run(s, { type: "rail", op: "train", station: a, wagons: 2 });
+  const t = s.rail!.trains[0];
+  // as saved before the tender: two tiles less behind it
+  const old = { ...t, tiles: t.tiles.slice(2), at: t.at - 2, clear: t.clear - 2 };
+  s = parse(JSON.stringify({ ...s, rail: { ...s.rail!, trains: [old] } })).state!;
+  s = run(s, { type: "rail", op: "schedule", id: t.id, stops: [{ station: a, until: "time", seconds: 2 }, { station: b, until: "time", seconds: 2 }] });
+  const { state, arrived } = watch(s, 100);
+  assertEquals(state.rail!.trains[0].wagons, 2);
+  assert((arrived.get(t.id) ?? 0) >= 2);
+});
+
+Deno.test("trains: two towns linked, ten minutes of the game's own loop: deliveries never stop", () => {
+  let s = world(ring(0, 0, 60, 20)), a: number, b: number;
+  const depot = s.placed[0];
+  // a quarry town with stone, and a town that receives it
+  for (let i = 0; i < 6; i++) s.placed.push({ ...depot, id: 10 + i, x: 6 + i, y: 1, cells: [{ x: 6 + i, y: 1 }], store: [{ id: "stone", n: 200 }] });
+  for (let i = 0; i < 6; i++) s.placed.push({ ...depot, id: 20 + i, x: 36 + i, y: 18, cells: [{ x: 36 + i, y: 18 }], store: [] });
+  [s, a] = station(s, 10, 0);
+  [s, b] = station(s, 40, 19);
+  s = run(s, { type: "rail", op: "train", station: a, wagons: 2 });
+  s = run(s, { type: "rail", op: "schedule", id: s.rail!.trains[0].id, stops: [{ station: a, until: "full" }, { station: b, until: "empty" }] });
+  const carried = (w: GameState) => w.placed.filter((p) => p.id >= 20 && p.id < 26).reduce((n, p) => n + p.store.reduce((m, x) => m + x.n, 0), 0);
+  const half = pass(s, 300).state;
+  const end = pass(half, 300).state;
+  assert(carried(half) >= 80, `after 5 min: ${carried(half)}`);
+  assert(carried(end) > carried(half), `after 10 min: ${carried(end)}`);
+});

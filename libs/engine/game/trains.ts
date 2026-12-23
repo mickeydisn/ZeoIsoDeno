@@ -1,15 +1,18 @@
 /**
- * Trains: they follow their schedule with inertia. Signals are automatic: a train reserves the tiles
- * ahead of it, and crosses a junction only when the whole train fits beyond it, so two trains never
- * share a tile and none waits on a crossing. Trains move in the order of their number: no luck.
+ * Trains: they follow their schedule with inertia. Signals are automatic: a train leaves only when its
+ * whole way to where it goes is free, so it never stops on the way, on a switch or face to face. A train
+ * that stands in the way of the others goes and waits aside. They move in the order of their number: no luck.
  */
+import { give } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { tileKey } from "./graph.ts";
 import { findRoute, junction, type Net, railNet } from "./railNet.ts";
 import { isFull, loaded, serve } from "./trainCargo.ts";
+import { stepAside } from "./trainAside.ts";
+import { TRAIN_COSTS } from "./trainActions.ts";
 import type { Station, Train } from "./trainTypes.ts";
 
-/** Tiles of a locomotive, and of each wagon. */
+/** Tiles of one slot of a train: the engine, its tender (coal only), then each wagon. */
 export const CAR = 2;
 export const SPEED = 4;
 const PULL = 1, BRAKE = 2;
@@ -17,20 +20,20 @@ const PULL = 1, BRAKE = 2;
 const COAL_TILES = 60;
 /** Seconds blocked before looking for another way. */
 const PATIENCE = 8;
+/** Seconds a train that stepped aside stays there, and seconds stuck before saying a track is missing. */
+const REST = 10, STUCK = 45;
 
-export const lengthOf = (t: { wagons: number }) => CAR * (1 + t.wagons);
+export const lengthOf = (t: { wagons: number }) => CAR * (2 + t.wagons);
 
 /** The tiles a train holds: under it, and reserved ahead. */
 export const holds = (t: Train): string[] => t.tiles.slice(Math.max(0, Math.floor(t.at - lengthOf(t))), Math.max(Math.ceil(t.at), t.clear) + 1);
 
 const heldByOthers = (trains: Train[], me: Train) => new Set(trains.filter((o) => o !== me).flatMap(holds));
 
-/** Steps another train means to take the other way round cost a lot: trains turn the same way on a loop. */
+/** Steps into a tile another train holds cost a lot: the way goes round it when it can. */
 function costFor(trains: Train[], me: Train, busy: boolean) {
-  const ways = new Set<string>();
-  for (const o of trains) if (o !== me) for (let i = Math.max(1, Math.floor(o.at)); i < o.tiles.length; i++) ways.add(`${o.tiles[i]}>${o.tiles[i - 1]}`);
   const held = busy ? heldByOthers(trains, me) : null;
-  return (a: string, b: string) => (ways.has(`${a}>${b}`) ? 1000 : 0) + (held?.has(b) ? 200 : 0);
+  return (_: string, b: string) => (held?.has(b) ? 200 : 0);
 }
 
 /**
@@ -59,20 +62,19 @@ export function route(net: Net, trains: Train[], t: Train, goal: string, busy = 
   return true;
 }
 
-/** Reserves ahead as far as the train needs to stop, a junction block at a time. */
+/** By hand: reserves the tiles just ahead, as far as the train needs to stop. */
 function reserve(net: Net, trains: Train[], t: Train): void {
   const held = heldByOthers(trains, t);
   const want = t.at + (t.speed * t.speed) / (2 * BRAKE) + 1.5;
-  while (t.clear < t.tiles.length - 1 && t.clear < want) {
-    let end = t.clear + 1;
-    if (junction(net, t.tiles[end])) {
-      // through every junction near, until the whole train is out
-      let plain = 0;
-      while (end < t.tiles.length - 1 && plain <= lengthOf(t)) plain = junction(net, t.tiles[++end]) ? 0 : plain + 1;
-    }
-    for (let i = t.clear + 1; i <= end; i++) if (held.has(t.tiles[i]) || !net.has(t.tiles[i])) return;
-    t.clear = end;
-  }
+  while (t.clear < t.tiles.length - 1 && t.clear < want && !held.has(t.tiles[t.clear + 1]) && net.has(t.tiles[t.clear + 1])) t.clear++;
+}
+
+/** Reserves the whole way at once, or nothing. */
+function reserveAll(net: Net, trains: Train[], t: Train): boolean {
+  const held = heldByOthers(trains, t);
+  for (let i = t.clear + 1; i < t.tiles.length; i++) if (held.has(t.tiles[i]) || !net.has(t.tiles[i])) return false;
+  t.clear = t.tiles.length - 1;
+  return true;
 }
 
 /** Moves the head towards the end of what is reserved. */
@@ -118,7 +120,6 @@ export function stepTrain(c: Ctx, net: Net, trains: Train[], stations: Station[]
     t.clear = Math.min(t.clear, Math.ceil(t.at + (t.speed * t.speed) / (2 * BRAKE)));
     return roll(t, dt, electric);
   }
-  const goal = tileKey(station.x, station.y);
   if (t.waiting) {
     t.waited += dt;
     serve(c, t, station, stop.until, dt);
@@ -129,24 +130,64 @@ export function stepTrain(c: Ctx, net: Net, trains: Train[], stations: Station[]
     t.stop = (t.stop + 1) % t.stops.length;
     return;
   }
-  if (t.tiles[t.tiles.length - 1] !== goal && !route(net, trains, t, goal)) {
-    t.why = "no_path";
-    return roll(t, dt, electric);
+  // resting aside
+  if (t.waited < 0) {
+    t.waited = Math.min(0, t.waited + dt);
+    return;
   }
-  reserve(net, trains, t);
+  const goal = t.aside ?? tileKey(station.x, station.y);
+  // under way: the whole way is already its own
+  if (t.clear <= t.at && (t.tiles[t.tiles.length - 1] !== goal || t.clear < t.tiles.length - 1)) {
+    if (!route(net, trains, t, goal, true)) {
+      delete t.aside;
+      t.why = "no_path";
+      return roll(t, dt, electric);
+    }
+    if (!reserveAll(net, trains, t)) {
+      t.why = "blocked";
+      t.waited += dt;
+      t.stuck = (t.stuck ?? 0) + dt;
+      if (t.stuck > STUCK) t.why = "deadlock";
+      if (t.waited < PATIENCE) return;
+      t.waited = 0;
+      stepAside(net, trains, stations, t);
+      return;
+    }
+    t.waited = 0;
+    delete t.stuck;
+  }
   roll(t, dt, electric);
   if (t.at >= t.tiles.length - 1) {
-    t.waiting = true;
-    t.waited = 0;
-  } else if (t.speed === 0) {
-    t.why = "blocked";
-    t.waited += dt;
-    if (t.waited > PATIENCE) {
-      t.waited = 0;
-      route(net, trains, t, goal, true);
-    }
-  } else t.waited = 0;
+    if (t.aside) delete t.aside, t.waited = -REST;
+    else t.waiting = true, t.waited = 0;
+  }
   if (!electric && t.coal <= 0) t.why ??= "no_fuel";
+}
+
+/**
+ * A train of an older save has no track behind it for its tender: it takes some behind, else ahead;
+ * with no room at all, its last wagon goes back to the reserves.
+ */
+function fit(c: Ctx, net: Net, trains: Train[], t: Train): void {
+  while (t.at < lengthOf(t)) {
+    const held = heldByOthers(trains, t);
+    const free = (k: string) => !held.has(k) && !t.tiles.includes(k);
+    const back = (net.get(t.tiles[0]) ?? []).find(free);
+    const end = t.tiles.length - 1, on = (net.get(t.tiles[end]) ?? []).find(free);
+    if (back) {
+      t.tiles.unshift(back);
+      t.at++;
+      t.clear++;
+    } else if (t.at + 1 <= end) {
+      t.at++;
+      t.clear = Math.max(t.clear, Math.ceil(t.at));
+    } else if (on) t.tiles.push(on);
+    else if (t.wagons > 0) {
+      const load = t.cargo.length === t.wagons ? t.cargo.pop() : undefined;
+      for (const st of [...TRAIN_COSTS.wagon, ...(load ? [load] : [])]) give(c, st.id, st.n);
+      t.wagons--;
+    } else return;
+  }
 }
 
 export function stepTrains(c: Ctx, dt: number): void {
@@ -155,6 +196,9 @@ export function stepTrains(c: Ctx, dt: number): void {
   const net = railNet(c.s.paths);
   // replaced, never changed in place: a tick shares the old trains (see clone.ts)
   const trains = rail.trains.map((t) => ({ ...t, tiles: [...t.tiles], cargo: t.cargo.map((x) => ({ ...x })) }));
-  for (const t of trains) stepTrain(c, net, trains, rail.stations, t, dt);
+  for (const t of trains) {
+    fit(c, net, trains, t);
+    if (t.at >= lengthOf(t)) stepTrain(c, net, trains, rail.stations, t, dt);
+  }
   c.s.rail = { stations: rail.stations, trains };
 }

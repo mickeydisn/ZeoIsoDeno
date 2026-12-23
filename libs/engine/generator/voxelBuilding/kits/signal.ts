@@ -2,6 +2,7 @@
  * The "signal" kit (age 8): copper, coils and insulators, poles with wires, bulbs
  * that glow, and a tall lattice antenna. Brick gives way to white walls.
  */
+import { powerPlant } from "./forgedPlants.ts";
 import { box, chimney, crate, cyl, disc, hall, heaped, lattice, lumps, type Piece, pieceArchetype, pipe, rod, yard } from "./worksParts.ts";
 import { wirePole } from "./railway.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
@@ -81,23 +82,6 @@ const dynamoworks: Piece = (_rng, _hr, fill) => [
   ...heaped(5, fill, (i) => dynamo(-0.45 + i * 0.34, 1.05, 0.19, 0.18, 0.11)),
 ];
 
-/** A cooling tower: the narrow waist and its steam. */
-const coolingTower = (x: number, y: number, r: number, h: number): Primitive[] => [
-  { shape: "lathe", sides: 14, role: "concrete", pos: [x, y, 0], profile: [[r, 0], [r * 0.74, h * 0.35], [r * 0.62, h * 0.65], [r * 0.72, h]] },
-  cyl("red", r * 0.735, 0.08, x, y, h - 0.14, 14), cyl("dark", r * 0.64, 0.012, x, y, h, 14),
-  ...[0, 1, 2].map((i): Primitive => ({ shape: "blob", detail: 0, role: "wall", jitter: 0.15, seed: i + 3, pos: [x + i * 0.07, y, h + 0.15 + i * 0.2], scale: [r * (0.4 + i * 0.1), r * (0.4 + i * 0.1), r * 0.3] })),
-];
-
-const powerplant: Piece = (rng, _hr, fill) => [
-  ...yard(4, "paving"),
-  ...coolingTower(-0.95, -0.9, 0.82, 2.0), ...coolingTower(0.85, -1.15, 0.62, 1.55),
-  ...hall(0.55, 0.15, 2.1, 0.95, 0.8, { wall: "wall", roof: "flat", windows: 6 }),
-  ...chimney(1.7, -0.45, 2.2, rng, 0.13),
-  // the transformers and their insulators, the wires out
-  ...[0.0, 0.75, 1.5].flatMap((x) => [box("iron", 0.45, 0.4, 0.4, x, 1.25, 0.03), box("band", 0.47, 0.42, 0.05, x, 1.25, 0.3), ...[-0.12, 0.12].map((d) => cyl("paper", 0.045, 0.2, x + d, 1.25, 0.43, 6, 0.025))]),
-  ...wirePole(-0.65, 1.55, 1.3), rod([-0.65, 1.55, 1.23], [1.5, 1.25, 0.62], 0.008, 0.008, "dark", 3),
-  ...lumps(["coal", "coalHi"], -1.35, 0.75, 0.42, 0.55, 8 + Math.ceil(fill * 16), 0.13, rng),
-];
 
 /** The electric pole (1 x 1). */
 const pole: Piece = () => [
@@ -243,7 +227,7 @@ const antenna: Piece = () => {
 };
 
 export const SIGNAL_PIECES: Record<string, Piece> = {
-  trefilerie: wiremill, aimanterie: magnetworks, atelier_dynamos: dynamoworks, centrale: powerplant, poteau: pole, serre_cristaux: crystalgrower,
+  trefilerie: wiremill, aimanterie: magnetworks, atelier_dynamos: dynamoworks, centrale: (rng, _hr, fill) => powerPlant(rng, fill), poteau: pole, serre_cristaux: crystalgrower,
   lamperie: bulbworks, lampadaire: streetlamp, fabrique_batteries: batteryworks, laboratoire_radio: radiolab, studio: tapeworks, chambre_froide: coldroom, antenne: antenna,
 };
 

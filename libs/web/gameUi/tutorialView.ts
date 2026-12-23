@@ -7,6 +7,7 @@
  */
 import { h } from "../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
+import { outingNow } from "@iso-engine/game/outings.ts";
 import { visitNow, type Visit } from "@iso-engine/game/visits.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { iconUrl } from "./icons.ts";
@@ -63,6 +64,12 @@ export class TutorialView {
     return this.store.getItem(TUTORIAL_KEY) === null;
   }
 
+  /** The first steps are being shown: nothing else calls for the player (no outing, no visitor, no order). */
+  get learning(): boolean {
+    const id = (this.now as { guide?: Guide } | null)?.guide?.id;
+    return this.on && !!id && id !== "crew" && id !== "stonepost";
+  }
+
   /** From the pause menu: shows it again, from where the game is. */
   restart(): void {
     this.store.removeItem(TUTORIAL_KEY);
@@ -90,7 +97,8 @@ export class TutorialView {
     // past the last step: the tutorial is over, the line stays
     if (this.on && !t.guide) this.store.setItem(TUTORIAL_KEY, "1");
     this.now = t;
-    this.visitor = visitNow(s);
+    // one offer at a time: the visitor waits while an outing is being played
+    this.visitor = this.learning || outingNow(s, this.rules)?.done ? null : visitNow(s);
     const key = JSON.stringify([t, this.visitor && [this.visitor.n, Math.ceil(this.visitor.left / 30)], this.detail]);
     if (key !== this.key) {
       this.key = key;
@@ -128,7 +136,8 @@ export class TutorialView {
 
   private draw(t: Todo & { guide?: Guide }): void {
     const g = t.guide, count = t.need ? ` ${Math.min(t.have ?? 0, t.need)}/${t.need}` : "";
-    const keys = g ? g.keys : t.key ? [t.key] : [];
+    // a click is said by the text itself: only real keys are shown as keys
+    const keys = (g ? g.keys : t.key ? [t.key] : []).filter((k) => !g || k !== "click");
     const detail = g && this.open(g.id);
     const [key = ""] = keys.filter((k) => k !== "click" && k !== "move").flatMap((k) => this.keyOf(k));
     const full = g ? this.say(g.text, { item: g.item ? nameOf(this.rules, g.item) : "", key }) : "";

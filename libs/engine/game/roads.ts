@@ -15,15 +15,18 @@ export const PATH_KINDS: Record<PathKind, { speed: number; item?: string; n?: nu
   asphalt: { speed: 2.2, item: "concrete", n: 1, age: 9 },
   rail: { speed: 3, load: 4, item: "iron", n: 1, age: 6 },
   erail: { speed: 4, load: 5, item: "iron", n: 1, age: 8 },
+  strap: { speed: 1, item: "iron", n: 1, age: 6 },
   belt: { speed: 1, item: "iron", n: 1, age: 6 },
 };
-const RANK: Record<PathKind, number> = { earth: 0, planks: 1, gravel: 2, stone: 3, flagstone: 4, asphalt: 5, rail: 6, erail: 7, belt: 8 };
+const RANK: Record<PathKind, number> = { earth: 0, planks: 1, gravel: 2, stone: 3, flagstone: 4, asphalt: 5, rail: 6, erail: 7, belt: 8, strap: 8 };
+/** The steam strap and the electric belt: both carry things. */
+export const isBelt = (v: PathTile | PathKind | undefined): boolean => v === "belt" || v === "strap";
 
 export const kindOf = (v: PathTile): PathKind => v === true ? "planks" : v;
 export const tileOf = (k: PathKind): PathTile => k === "planks" ? true : k;
 /** True when laying `kind` on the tile `old` changes it: an empty tile, or a better kind. */
 /** A belt is not a road: it goes on empty ground only, and no road is laid over it. */
-export const improves = (old: PathTile | undefined, kind: PathKind) => !old || (kind !== "belt" && old !== "belt" && RANK[kindOf(old)] < RANK[kind]);
+export const improves = (old: PathTile | undefined, kind: PathKind) => !old || (!isBelt(kind) && !isBelt(old) && RANK[kindOf(old)] < RANK[kind]);
 
 /** How much faster the tile x,y is walked (1 off the paths). */
 export function paceAt(s: GameState, rules: Rules, x: number, y: number): number {

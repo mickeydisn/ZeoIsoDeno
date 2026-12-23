@@ -268,7 +268,16 @@
 /* the screen comes once the camera has landed */
 .jeu-hud { transition: opacity .6s; }
 .arriving .jeu-hud { opacity: 0; }
-.jeu-outing { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; font: 600 16px "Segoe UI", sans-serif; color: #fff; background: #3a2a14; border: 2px solid #ffd36b; border-radius: 20px; box-shadow: 0 0 14px #ffd36b; pointer-events: auto; cursor: pointer; white-space: nowrap; }
+.jeu-outing { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; font: 600 13px "Segoe UI", sans-serif; color: #eee6d6; background: #2b241bbb; border: 1px solid #c79a45; border-radius: 18px; box-shadow: 0 2px 6px #0008; pointer-events: auto; cursor: pointer; white-space: nowrap; }
 .jeu-outing[hidden] { display: none; }
 .jeu-outing i { width: 30px; height: 30px; background: center / contain no-repeat; }
-.jeu-outing:not(.far)::after { content: ""; position: absolute; left: calc(50% - 14px); top: calc(100% + 4px); width: 28px; height: 12px; border: 3px solid #ffd36b; border-radius: 50%; }
+.jeu-outing:not(.far)::after { content: ""; position: absolute; left: calc(50% - 14px); top: calc(100% + 72px); width: 28px; height: 12px; border: 3px solid #ffd36b; border-radius: 50%; }
+
+/* the reward of an outing, flying to the bag */
+.jeu-fly { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; background: center / contain no-repeat; pointer-events: none; z-index: 30; }
+/* a storm coming: the screen darkens from the edges */
+.storm::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, #0d131d55 20%, #070a10cc 100%); animation: storm-in 2s ease-in; }
+@keyframes storm-in { from { opacity: 0; } }
+.jeu-hud .jeu-alerts .send, .jeu-hud .jeu-alerts .fold { align-self: flex-end; padding: 3px 12px; font-weight: 600; }
+/* one order at a time: the capsule waits for the first steps */
+.jeu-learning .zo-mini { display: none; }

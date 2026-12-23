@@ -21,6 +21,7 @@ import { flowsNow } from "../../../libs/web/gameUi/flowsNow.ts";
 import { colorOf } from "../../../libs/web/gameUi/icons.ts";
 import { CAPSULE_SMOKE } from "@iso-engine/generator/voxelBuilding/kits/camp_capsule.ts";
 import { type Box, type Disc, pushOut, type Solids } from "@iso-game/3d/solids.ts";
+import { Scaffolds } from "./scaffolds.ts";
 import { PathSheet } from "./pathSheet.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
 import { SIGN_SIZE, signMaterial } from "./stuckSign.ts";
@@ -31,6 +32,8 @@ import { BuildingModels } from "./buildingGeometry.ts";
 import { TownBatch } from "./townBatch.ts";
 import { groundDecal } from "../../../iso-game/3d/groundDecal.ts";
 import { atWork, MovingParts } from "./movingParts.ts";
+import { daylight } from "../../../libs/3d/look/daylight.ts";
+import { clockOf, lightHour } from "@iso-engine/game/clock.ts";
 import { reducedMotion } from "../../../libs/web/gameUi/launch/endScreen.ts";
 import { clipOf, lookOfCitizen } from "./folk.ts";
 import { Herd } from "../../../libs/3d/character/people/herd.ts";
@@ -47,9 +50,13 @@ const MAX_SLOPE = 0.75;
 /** The camp's three kinds of huts: building number `n` gets one, always the same. */
 const HUTS = ["hutte", "hutte_tipi", "hutte_mammouth"];
 
+/** The fronts of an apartment block of the town: building number `n` gets one, always the same. */
+const BLOCKS = ["immeuble_a", "immeuble_b", "immeuble_c", "immeuble_d", "immeuble_e"];
+
 /** The model of a building of the rules (number `n` when it is known), or null: it cannot be placed yet. */
 export function modelOf(def: BuildDef, n = 0, age = 1): string | null {
-  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : eraModel(def, age);
+  // numbers in a row do not give the same front twice
+  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : def.building === "immeuble_a" ? BLOCKS[n % BLOCKS.length] : eraModel(def, age);
   return PLACEABLES.some((p) => p.id === id) ? id : null;
 }
 
@@ -134,6 +141,8 @@ export class Works {
   private clock = 0;
   private ticks = 0;
   private world: ChunkWorld;
+
+  private scaffolds?: Scaffolds;
 
   constructor(private scene: Scene3D) {
     this.world = scene.world;
@@ -319,7 +328,8 @@ export class Works {
   sync(s: GameState, rules: Rules): void {
     const before = this.shown.size;
     this.syncBuildings(s, rules);
-    (this.sheet ??= new PathSheet(this.group as never, this.world, this.scene.effects.shadows)).sync(s);
+    (this.scaffolds ??= new Scaffolds(this.group as never)).sync(s, (x, z) => this.world.groundAt(x, z)?.y ?? 0);
+    (this.sheet ??= new PathSheet(this.group as never, this.world, this.scene.effects.shadows, this.scene.realMaterial)).sync(s);
     // the flags read the flows of the whole village: once a second is enough, at once when a building comes or goes
     const now = performance.now();
     if (this.shown.size === before && now - this.flagsAt < 1000) return;
@@ -373,7 +383,7 @@ export class Works {
       }
       if (wreck === "capsule") {
         const [x, y, z] = CAPSULE_SMOKE; // from the centre of its 2 x 2 cells, z up
-        fires.push({ x: mesh.position.x + 0.5 + x, y: mesh.position.y + z, z: mesh.position.z + 0.5 + y, size: 0.5, smoke: true });
+        fires.push({ x: mesh.position.x + 0.5 + x, y: mesh.position.y + z, z: mesh.position.z + 0.5 + y, size: 1.3, smoke: true });
       }
       this.shown.set(p.id, { key, mesh, fires });
       this.moving.add(p.id, mesh.position, m.parts, m.smoke);
@@ -395,11 +405,13 @@ export class Works {
   }
 
   private lightFires(): void {
-    this.fires.set([...[...this.shown.values()].flatMap((o) => o.fires), ...(reducedMotion() ? [] : this.moving.smoke())]);
+    this.fires.set([...[...this.shown.values()].flatMap((o) => o.fires), ...(reducedMotion() ? [] : this.moving.smoke()), ...this.moving.glows()]);
   }
 
   /** Moving parts and chimney smoke: a building works when nothing stops it (and a workshop has a batch going). */
   private move(s: GameState, rules: Rules): void {
+    const k = clockOf(s.time, rules.settings, s.clockStart);
+    this.fires.night = daylight(lightHour(k.hour, k.rise, k.set), k.season + k.seasonT).night;
     const flows = flowsNow(s, rules);
     if (flows !== this.workingFrom) {
       this.workingFrom = flows;
