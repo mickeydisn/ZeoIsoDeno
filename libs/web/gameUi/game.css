@@ -333,3 +333,8 @@ body:has(.jeu-bag:not([hidden]), .zm-modal-layer:not([hidden]), .dk-panel:not([h
 .jeu-bag .ladder .head { display: flex; align-items: center; gap: 6px; }
 .jeu-bag .ladder .pic { width: 30px; height: 30px; background: center / contain no-repeat; image-rendering: pixelated; }
 .jeu-bag .ladder .gain { color: #9fd66b; font-weight: 700; }
+.jeu-choice button span { white-space: normal; line-height: 1.2; font-size: 13px; }
+.jeu-bag .ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.jeu-bag .ladder .bx-prices { flex-wrap: wrap; gap: 6px; }
+.jeu-bag .ladder .bx-price { font-size: 14px; }
+.jeu-bag .ladder .bx-price i { width: 24px; height: 24px; }
