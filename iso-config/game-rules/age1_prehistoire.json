@@ -1223,6 +1223,7 @@
     "few_settlers": "Il faut {n} habitants au camp : 6 partent fonder la ville.",
     "town_left": "{n} habitants quittent le camp pour fonder {name}.",
     "too_many_towns": "Tu as déjà {n} villes au loin.",
+    "town_wet": "Pas de ville dans l'eau : choisis la terre ferme.",
     "town_near": "Trop près d'une autre ville : au moins {n} cases.",
     "link_exists": "Ce transport existe déjà.",
     "no_launchpad": "Il faut un pas de tir terminé.",
