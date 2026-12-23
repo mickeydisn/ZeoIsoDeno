@@ -24,5 +24,5 @@ function picturesOf(rules: Rules, a: Ask): string[] {
 export function askRow(rules: Rules, a: Ask, have: number, need: number): HTMLElement {
   return h("div", { class: "dk-row dk-ask", title: a.text },
     ...picturesOf(rules, a).map((url) => h("img", { attrs: { src: url, alt: a.text, width: "40", height: "40" } })),
-    h("b", {}, need > 1 ? `${have} / ${need}` : "0 / 1"));
+    h("b", {}, have >= need ? "\u2713" : `${have} / ${need}`));
 }

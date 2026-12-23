@@ -28,14 +28,16 @@ export interface ChainRow {
   stopped: boolean;
 }
 
-/** The posts, workshops and relays, grouped by kind and reason; the stopped ones first. */
+/** The posts, workshops and relays, one link for each kind; the stopped ones first. */
 export function chainOf(s: GameState, rules: Rules): ChainRow[] {
   const rows = new Map<string, ChainRow>();
   for (const f of flows(s, rules).buildings) {
     const def = rules.builds.find((b) => b.id === f.build), placed = s.placed.find((p) => p.id === f.id);
     if (!def || !placed || !(def.extractor || def.workshop || def.role === "post" || def.role === "relay")) continue;
-    const key = `${f.build} ${f.status} ${f.why?.code ?? ""}`, had = rows.get(key);
+    const key = f.build, had = rows.get(key);
     if (had) {
+      // the kind shows its stopped building, so the reason and the button are its own
+      if (!had.stopped && f.status === "blocked") Object.assign(had, { flow: f, placed, stopped: true });
       had.n++;
       had.perMin += f.producedPerMin;
     } else rows.set(key, { def, flow: f, placed, n: 1, perMin: f.producedPerMin, stopped: f.status === "blocked" });
@@ -51,6 +53,8 @@ export class FlowsPanel {
   readonly root = h("div", { class: "jeu-flows", hidden: true });
   private t = EVERY;
   private more = false;
+  /** The order of the links, kept while the panel is open: a link that changes state does not jump. */
+  private order: string[] = [];
 
   constructor(private rules: Rules, private say: (code: string, vars?: Record<string, string | number>) => string, private pinned?: (r: ItemFlow) => void, private fixer?: Fixer) {}
 
@@ -61,6 +65,7 @@ export class FlowsPanel {
   toggle(s: GameState | null): void {
     this.root.hidden = !this.root.hidden;
     this.t = EVERY;
+    this.order = [];
     if (!this.root.hidden && s) this.draw(s);
   }
 
@@ -95,10 +100,11 @@ export class FlowsPanel {
         pic(buildIconUrl(def), def.name, row.n > 1 ? `×${row.n}` : ""),
         out.length ? arrow() : null,
         ...out.map((id) => item(id, row.perMin ? `${Math.round(row.perMin * 10) / 10}` : ""))),
-      (row.stopped || flow.why) && !repeat
-        ? h("div", { class: "fix" }, h("span", { title: flow.why ? this.say(flow.why.code, flow.why.vars) : "" }, why),
-          repair ? h("button", { type: "button", onclick: () => runFix(repair.fix, this.fixer!) }, repair.label) : null)
-        : null);
+      // always there, at a fixed height: a reason that comes or goes moves nothing
+      h("div", { class: "fix" }, ...((row.stopped || flow.why) && !repeat
+        ? [h("span", { title: flow.why ? this.say(flow.why.code, flow.why.vars) : "" }, why),
+          repair ? h("button", { type: "button", onclick: () => runFix(repair.fix, this.fixer!) }, repair.label) : null]
+        : [])));
   }
 
   private draw(s: GameState): void {
@@ -113,7 +119,9 @@ export class FlowsPanel {
             h("td", { class: "made" }, String(r.producedPerMin)), h("td", { class: "used" }, String(r.consumedPerMin)), h("td", { class: "stock" }, String(r.stock)))))
       : h("p", {}, say("ui_flows_empty"));
     // drawn from the last one up: a shared reason and its button stand under the last chain they speak of
-    const chain = chainOf(s, this.rules), draw = (list: ChainRow[], said = new Set<string>()) => [...list].reverse().map((row) => this.link(s, row, said)).reverse();
+    const now = chainOf(s, this.rules);
+    this.order.push(...now.map((r) => r.def.id).filter((id) => !this.order.includes(id)));
+    const chain = now.sort((a, b) => this.order.indexOf(a.def.id) - this.order.indexOf(b.def.id)), draw = (list: ChainRow[], said = new Set<string>()) => [...list].reverse().map((row) => this.link(s, row, said)).reverse();
     const links = [...draw(chain.slice(0, SHOWN)), ...draw(chain.slice(SHOWN))];
     const more = h("details", { class: "more", open: this.more },
       h("summary", {}, "Plus"), ...links.slice(SHOWN), table,
