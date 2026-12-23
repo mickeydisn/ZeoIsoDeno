@@ -10,7 +10,7 @@ import { beltState } from "@iso-engine/game/belts.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { BED, type BeltKind, legs, piece, type PieceShape, pulley, seam, SECTION, section, shapeOf } from "@iso-engine/generator/voxelBuilding/kits/beltParts.ts";
 import { armParts, poseArm } from "./beltArm.ts";
-import { kitGeometry, trainMaterial } from "./trainMesh.ts";
+import { kitGeometry, tintedMaterial } from "./trainMesh.ts";
 import { along, type Spot, tileOf } from "./trainCurve.ts";
 
 /** Tiles of line a second the seams run (the pace of the pieces in the rules: beltRate x GAP). */
@@ -99,7 +99,7 @@ export class BeltView {
   }
 
   private instanced(key: string, draw: Parameters<typeof kitGeometry>[1], n: number): THREE.InstancedMesh {
-    const mesh = new THREE.InstancedMesh(kitGeometry(`belt-${key}`, draw), trainMaterial(), n);
+    const mesh = new THREE.InstancedMesh(kitGeometry(`belt-${key}`, draw), tintedMaterial(), n);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     // white everywhere: a colour never set is black, and it tints the whole instance
     for (let i = 0; i < n; i++) mesh.setColorAt(i, tint.setRGB(1, 1, 1));

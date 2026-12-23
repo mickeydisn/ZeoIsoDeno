@@ -36,16 +36,23 @@ export function kitGeometry(key: string, draw: () => Primitive[], drop = 0): THR
   return g;
 }
 
-let shared: THREE.MeshPhongMaterial | null = null;
+let plain: THREE.MeshPhongMaterial | null = null, tinted: THREE.MeshPhongMaterial | null = null;
 
 /** The one material of the trains and the track: the works' textures, kept on the part while it moves. */
-export function trainMaterial(): THREE.MeshPhongMaterial {
-  if (shared) return shared;
-  shared = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 18, specular: 0x222222 });
+export const trainMaterial = () => plain ??= worksMaterial();
+
+/**
+ * The same, for instanced meshes that have a colour for each instance (the belts). It must be another object:
+ * three.js keeps the first program of a material, and one with colours used on the rails stops the page.
+ */
+export const tintedMaterial = () => tinted ??= worksMaterial();
+
+function worksMaterial(): THREE.MeshPhongMaterial {
+  const shared = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 18, specular: 0x222222 });
   addWallTexture(shared);
   const patch = shared.onBeforeCompile;
   shared.onBeforeCompile = (shader, renderer) => {
-    patch.call(shared!, shader, renderer);
+    patch.call(shared, shader, renderer);
     // the patterns are read in the part's own frame: else they would slide over a rolling car
     shader.vertexShader = shader.vertexShader.replace("vWallWorld = (modelMatrix * ww).xyz;", "vWallWorld = ww.xyz;").replace("vWallNormal = mat3(modelMatrix) * wn;", "vWallNormal = wn;");
   };

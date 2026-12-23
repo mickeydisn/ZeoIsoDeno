@@ -14,7 +14,7 @@ const c = checker(), b = await launch();
 try {
   const p = await b.newPage();
   await p.setViewport({ width: 1600, height: 900 });
-  p.on("pageerror", (e: any) => (console.log("ERREUR PAGE", e.message), c.fail()));
+  p.on("pageerror", (e: any) => (console.log("ERREUR PAGE", e.stack?.split("\n").slice(0, 6).join(" / ")), c.fail()));
   p.on("console", (m: any) => m.text().startsWith("DONNÉ") && console.log(m.text()));
   await p.evaluateOnNewDocument(() => (localStorage.clear(), localStorage.setItem("zeoiso-tuto", "1")));
   await p.goto(`http://127.0.0.1:${port}/game-3d/?direct`, { waitUntil: "domcontentloaded" });
@@ -67,6 +67,8 @@ try {
     }
     return false;
   };
+  const all = () => run(`const s = j.session.state, of = (id) => s.placed.filter((p) => p.build === "woodpile").reduce((n, p) => n + p.store.filter((x) => x.id === id).reduce((a, x) => a + x.n, 0), 0);
+    return JSON.stringify({ iron: of("iron_ingot"), rail: of("rail"), wood: of("wood"), coal: of("coal"), stone: of("stone"), bag: s.inventory.slots.filter(Boolean), stations: s.rail?.stations, train: s.rail?.trains.map((t) => ({ at: t.at, speed: t.speed, stop: t.stop, waiting: t.waiting, why: t.why, cargo: t.cargo, coal: t.coal, head: t.tiles[Math.round(t.at)] })) });`);
   const cargo = (t: any) => t.cargo.reduce((n: number, x: any) => n + x.n, 0);
   if (part === "build") {
     const start = await run(`
@@ -93,8 +95,9 @@ try {
       put("woodpile", ox + 9, oy + 4, [{ id: "wood", n: 90 }, { id: "coal", n: 60 }]);
       put("woodpile", ox + 13, oy + 3, []);
       s.nextId = id;
+      s.inventory = { ...s.inventory, slots: [] };
       j.session.state = s;
-      console.log("DONNÉ: âge 7, recherche rail_mine, sol dégagé, un ramasseur de pierres avec 600 pierres, 3 réserves (40 lingots de fer, 30 rails, 90 bois, 60 charbon)");
+      console.log("DONNÉ: âge 7, recherche rail_mine, sol dégagé, un ramasseur de pierres avec 600 pierres, 3 réserves (40 lingots de fer, 30 rails, 90 bois, 60 charbon), sac vide");
       w.player.spawn(ox + k + 9.5, oy + k + 3.5);
       window.__o = { ox, oy };
       return best;`);
@@ -112,6 +115,7 @@ try {
       throw new Error("no rails");
     }
     c.check("rails drawn by dragging", laid.rails >= 22, laid.rails);
+    console.log("après les rails", await all());
     const station = async (name: string, dx: number, dy: number) => {
       await click("Trains");
       await p.click(".dk-panel input");
@@ -126,14 +130,17 @@ try {
     await station("Le Bourg", 16, 3);
     const two = await rail();
     c.check("two named stations placed by a click", two.stations.join() === "La Carrière,Le Bourg", two.stations);
+    console.log("après les gares", await all());
     await click("Trains");
     c.check("+ train", await click("+ train"));
     c.check("its line", await click("Faire la navette"));
     await p.screenshot({ path: `${out}/fenetre-2.png` as any });
     const made = (await rail()).train;
     c.check("a train with a line", !!made && made.stops.length === 2, made && { wagons: made.wagons, stops: made.stops });
+    console.log("train acheté", await all());
     await click("✕");
     c.check("loads stone at the first station", await until((t) => cargo(t) >= 40), (await rail()).train?.why ?? "");
+    console.log("chargé", await all());
     const kept = await run(`return { state: j.session.state, o: window.__o, pos: [w.player.pos.x, w.player.pos.z] };`);
     await Deno.writeTextFile(saveFile, JSON.stringify(kept));
   } else {
@@ -152,6 +159,7 @@ try {
     c.check("unloads at the town", await until((t) => t.stop === 1 && cargo(t) === 0), (await rail()).train);
     const paid = await run(`return j.session.state.placed.filter((p) => p.build === "woodpile").map((p) => p.store.map((x) => x.n + " " + x.id).join(", "));`);
     console.log("réserves après", JSON.stringify(paid));
+    console.log("livré", await all());
     c.check("comes back", await until((t) => t.stop === 0 && t.waiting));
     await p.screenshot({ path: `${out}/gare.png` as any, clip: { x: 280, y: 80, width: 640, height: 320 } });
     // driving by the keys (the player is put beside the locomotive by the script: walking there is not tried)
