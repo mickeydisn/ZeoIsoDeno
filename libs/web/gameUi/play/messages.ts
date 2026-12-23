@@ -29,7 +29,7 @@ export function saidOf(e: GameEvent, s: GameState, rules: Rules): Said[] {
   const town = (id: number) => s.towns?.find((t) => t.id === id);
   switch (e.type) {
     case "linkCut":
-      return [line("Un pont barre la route du bateau : la liaison est arrêtée.", "info")];
+      return [line(rules.settings.highBridge ? "Un pont bas barre la route du bateau. Remplace-le par un pont haut." : "Un pont barre la route du bateau : la liaison est arrêtée.", "info")];
     case "linkOpen":
       return [line("La voie est libre : le bateau repart.", "good")];
     case "found":

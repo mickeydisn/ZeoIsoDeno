@@ -299,6 +299,10 @@ export function parse(text: string): { state: GameState | null; problems: string
   for (const k of Object.keys(bridges)) if (state.paths[k]) state.bridges[k] = true;
   if (r.earth !== undefined) state.earth = record(r.earth, "earth", (e): e is number => Number.isInteger(e), (k) => TILE_KEY.test(k));
   if (r.ramps !== undefined) state.ramps = record(r.ramps, "ramps", (e): e is string => typeof e === "string" && /^[lh](NE|NW|SW|SE)$/.test(e), (k) => TILE_KEY.test(k));
+  const whole = (e: unknown): e is number => Number.isInteger(e), tile = (k: string) => TILE_KEY.test(k);
+  if (r.decks !== undefined) state.decks = record(r.decks, "decks", whole, (k) => tile(k) && !!state.bridges[k]);
+  if (r.canals !== undefined) state.canals = record(r.canals, "canals", whole, tile);
+  if (r.banks !== undefined) state.banks = record(r.banks, "banks", (e): e is number | null => e === null || whole(e), tile);
   loadMachines(r, state); // machines: belts, wear, fuel
   if (isObject(r.worlds)) {
     // the other worlds, frozen: each is read like a save of its own

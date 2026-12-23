@@ -5,7 +5,7 @@
 import { boatOf, BoatWays, DWELL, BOAT_SPEED, sailing } from "../../../../../../libs/engine/game/boatWays.ts";
 import { onRoad } from "../../../../../../libs/engine/game/roadTrips.ts";
 import type { GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
-import { quayReach } from "../../../../../../libs/engine/game/waterway.ts";
+import { lowBridges, quayReach } from "../../../../../../libs/engine/game/waterway.ts";
 import { shuttle, shuttleLeg } from "../../../../../../libs/engine/game/wires.ts";
 import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import { heading8, levelAt } from "./geo.ts";
@@ -60,7 +60,7 @@ export class Movers {
       // the trains of a link are drawn by the rails when laid: not as movers
       if (!a || !b || /train/.test(link.kind)) continue;
       if (def?.water) {
-        const way = this.ways.way(a, b, new Set(Object.keys(s.bridges)), quayReach(s.placed));
+        const way = this.ways.way(a, b, lowBridges(s), quayReach(s.placed));
         if (!way || way.length < 2) continue;
         const count = Math.min(3, Math.max(level(link.a), level(link.b))) + Number(s.placed.some((p) => p.built && p.build === "shipyard"));
         const look = boatOf(s.age, link.item), sail = way.slice(1).reduce((n, p, i) => n + Math.hypot(p.x - way[i].x, p.y - way[i].y), 0) / BOAT_SPEED[look];

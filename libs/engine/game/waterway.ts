@@ -1,8 +1,8 @@
 /**
  * The way of a boat: from the water near one place to the water near another, over water tiles only,
- * away from the coast when there is room, never under a bridge. Pure: the caller says what is water.
+ * away from the coast when there is room, never under a low bridge. Pure: the caller says what is water.
  */
-import type { Point } from "./types.ts";
+import type { GameState, Point } from "./types.ts";
 
 /** How far from a town its quay may be, and how far round the two towns the way may go. */
 export const QUAY_REACH = 20;
@@ -14,6 +14,9 @@ const STEPS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, 
 
 /** The tiles among `tiles` that a boat can sail. */
 export type Navigable = (tiles: Point[]) => Point[];
+
+/** The bridges no boat passes under: all but the high ones. */
+export const lowBridges = (s: Pick<GameState, "bridges" | "decks">): Set<string> => new Set(Object.keys(s.bridges).filter((k) => s.decks?.[k] === undefined));
 
 /** The turning points of a way on water from near `from` to near `to`, or null when there is none. */
 export function findWaterway(from: Point, to: Point, navigable: Navigable, bridges: Set<string> = new Set(), reach = QUAY_REACH): Point[] | null {

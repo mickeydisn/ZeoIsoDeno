@@ -83,7 +83,7 @@ export class GameLand {
     if (opts.townSize) this.townSize = opts.townSize;
     if (opts.earthworks) {
       this.earthworks = true;
-      this.view.grade = (kind, tiles, s) => gradeLine(kind, tiles, this.gradeLand(s));
+      this.view.grade = (kind, tiles, s, o) => gradeLine(kind, tiles, this.gradeLand(s), o);
       this.view.plot = (cells, s, r) => gradePlot(cells, this.gradeLand(s), { r });
       this.view.town = (site, s) => this.siteRefused(site, s);
     }
@@ -212,7 +212,7 @@ export class GameLand {
   }
 
   /** The land as the grading reads it, for this state. */
-  gradeLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns">): GradeLand {
+  gradeLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns" | "decks" | "canals">): GradeLand {
     return gradeLandOf(s, {
       // under the state's earth: the terrace of a town, else the map
       level: (x, y) => this.towns.size ? this.townLevel(s, x, y) : this.naturalAt(x, y),

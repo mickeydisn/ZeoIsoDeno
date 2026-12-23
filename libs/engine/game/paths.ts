@@ -12,7 +12,7 @@ import { improves, isBelt, kindOf, stockOf, tileOf } from "./roads.ts";
 import { nameOf, say, unlockOf } from "./rules.ts";
 import { unused, used } from "./stats.ts";
 import { addTo, bridgeLimit } from "./walking.ts";
-import type { GameState, PathKind, PathTile, Point, Rules } from "./types.ts";
+import type { GameState, PathKind, PathTile, Point, Rules, Stack } from "./types.ts";
 
 // ---------- paths ----------
 
@@ -26,20 +26,35 @@ function bridgeCost(s: GameState, rules: Rules): number | undefined {
   return cost;
 }
 
+/** Pays from the bag then the reserves: everything is checked before anything is taken. */
+export function payAll(c: Ctx, bill: Stack[]): void {
+  for (const st of bill) {
+    const have = stockOf(c.s, c.rules, st.id);
+    if (have < st.n) throw new Refusal("not_enough", { item: nameOf(c.rules, st.id), need: st.n, have });
+  }
+  for (const st of bill) if (st.n > 0) spend(c, st.id, st.n);
+}
+
 /**
  * Draws or erases path tiles. On water (when the page says which tiles are water, `view.water`)
  * a path needs the bridge research and costs wood per tile of water, given back when the tile is
  * erased. Without `view.water` nothing is water and nothing changes.
  * `kind`: planks and cobbles are paid per tile of land, from the bag then the reserves; half of it
  * comes back when the tile is erased or improved.
+ * `high`: the line crosses the water on a high bridge (grade.ts), one already laid low is raised.
  */
-export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "earth", earth?: [number, number, number | null][]) {
+export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "earth", earth?: [number, number, number | null][], high = false) {
   const { s, rules } = c;
   if (!Array.isArray(tiles) || !tiles.every((t) => finite(t?.x, t?.y))) throw new Refusal("unknown");
   const def = rules.settings.pathKinds[kind];
   if (!def) throw new Refusal("unknown");
   if (on && def.needs && !s.unlocks.includes(def.needs)) throw new Refusal("needs_first", { name: def.name ?? kind, need: unlockOf(rules, def.needs)?.name ?? def.needs });
   if (on && !tiles.every((t) => revealed(s, rules, t.x, t.y))) throw new Refusal("in_fog");
+  const tall = rules.settings.highBridge; // what each tile of a high bridge costs besides
+  if (on && high) {
+    if (!tall || !c.view?.grade || isBelt(kind)) throw new Refusal("unknown");
+    if (tall.needs && !s.unlocks.includes(tall.needs)) throw new Refusal("bridge_high_needs", { need: unlockOf(rules, tall.needs)?.name ?? tall.needs });
+  }
   const taken = new Set<string>();
   if (on) for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
   const wet = new Set<string>();
@@ -59,8 +74,9 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
   const hidden = on && isBelt(kind) ? hiddenTiles(tiles, open, (k) => taken.has(k) || !!s.paths[k], rules.settings.underMax) : new Set<string>();
   paid += hidden.size;
   // a page that grades its land: the line is levelled, a deep hollow is bridged like water
-  const grade = on ? c.view?.grade?.(kind, tiles.filter((t) => !taken.has(tileKey(t.x, t.y)) && !hidden.has(tileKey(t.x, t.y))), s) : undefined;
+  const grade = on ? c.view?.grade?.(kind, tiles.filter((t) => !taken.has(tileKey(t.x, t.y)) && !hidden.has(tileKey(t.x, t.y))), s, high ? { high } : undefined) : undefined;
   if (grade?.refused) throw new Refusal(grade.refused);
+  if (on && high && !grade?.decks?.length) throw new Refusal("bridge_high_water");
   for (const b of grade?.bridges ?? []) wet.add(tileKey(b.x, b.y));
   for (const t of tiles) {
     const k = tileKey(t.x, t.y);
@@ -84,6 +100,21 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
       }
     }
     n++;
+  }
+  // the decks raised, or the high ones taken off
+  let lifted = 0;
+  if (on) {
+    for (const d of grade?.decks ?? []) {
+      const k = tileKey(d.x, d.y);
+      if (s.decks?.[k] === d.level || !s.paths[k]) continue;
+      if (s.decks?.[k] === undefined) lifted++;
+      if (!s.bridges[k]) s.bridges[k] = true, water++;
+      n++;
+    }
+  } else if (s.decks) {
+    const gone = tiles.map((t) => tileKey(t.x, t.y)).filter((k) => s.decks![k] !== undefined && !s.paths[k]);
+    lifted = new Set(gone).size;
+    if (lifted) s.decks = Object.fromEntries(Object.entries(s.decks).filter(([k]) => !gone.includes(k)));
   }
   if (n === 0) throw new Refusal("path_nothing");
   if (water > 0) {
@@ -109,15 +140,14 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
       }
     }
   }
+  if (lifted > 0) {
+    const bill = (tall?.cost ?? []).map((st) => ({ id: st.id, n: st.n * lifted }));
+    if (on) payAll(c, bill);
+    else for (const st of bill) give(c, st.id, st.n), unused(c, st.id, st.n);
+  }
   if (paid > 0 && def.item) {
     if (s.age < (def.age ?? 0)) throw new Refusal("age_low", { build: say(rules, `ui_path_${kind}`) });
-    // everything is checked before anything is taken
-    const bill = [{ id: def.item, n: def.n ?? 0 }, ...(def.also ?? [])].map((st) => ({ id: st.id, n: paid * st.n }));
-    for (const st of bill) {
-      const have = stockOf(s, rules, st.id);
-      if (have < st.n) throw new Refusal("not_enough", { item: nameOf(rules, st.id), need: st.n, have });
-    }
-    for (const st of bill) spend(c, st.id, st.n);
+    payAll(c, [{ id: def.item, n: def.n ?? 0 }, ...(def.also ?? [])].map((st) => ({ id: st.id, n: paid * st.n })));
   }
   // the lines are cut before the money comes back: the hidden tiles of a lost mouth are paid back too
   const gone = isBelt(kind) || s.belts ? beltStroke(c, tiles, on, hidden) : 0;
@@ -135,6 +165,6 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
     dropRamps(s, tiles.map((t) => tileKey(t.x, t.y)).filter((k) => !s.paths[k]));
     if (earth?.every(([x, y]) => finite(x, y))) giveBack(s, earth);
   }
-  if (water) recheckLinks(c);
+  if (water || lifted) recheckLinks(c);
   c.events.push({ type: "pathChanged", on, n, ...(water ? { water } : {}) });
 }

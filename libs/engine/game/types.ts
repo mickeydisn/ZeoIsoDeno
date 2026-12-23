@@ -12,7 +12,7 @@
  * in French; the code only knows codes like "bag_full".
  */
 
-import type { Grade } from "./grade.ts";
+import type { Grade, GradeOptions } from "./grade.ts";
 import type { Plot } from "./plot.ts";
 import type { BuildLevel, LevelCost, LevelRules } from "./levels.ts";
 import type { Rail, RailOp } from "./trainTypes.ts";
@@ -419,6 +419,16 @@ export interface Settings extends WorldSettings, LifeSettings {
   windowSeconds: number;
   /** A path laid in one go crosses at most this many tiles of water. */
   bridgeMax: number;
+  /** High bridges and canals, in a game that has them (off when absent): the research or age asked, the price of a tile. */
+  highBridge?: { needs?: string; cost: Stack[] };
+  canal?: {
+    age: number;
+    /** From this age a canal may be 2 or 3 tiles wide. */
+    wideAge: number;
+    cost: Stack[];
+    /** Asked besides for each level dug below the first. */
+    deep: Stack[];
+  };
   /** Ama takes one vial from the bag every this many seconds, even with no school. */
   teachSeconds: number;
   /** A fed village eats once every this many seconds. */
@@ -797,6 +807,12 @@ export interface GameState extends WorldState, LifeState {
   earth?: Record<string, number>;
   /** The rail ramps: "x,y" -> "l" (low half) or "h" and the way up ("lNE"). */
   ramps?: Record<string, string>;
+  /** The bridge tiles that stand high (boats pass under): "x,y" -> level of the deck. A bridge without it is low. */
+  decks?: Record<string, number>;
+  /** The tiles dug into a canal (canal.ts): "x,y" -> level of the water. They are water for every rule. */
+  canals?: Record<string, number>;
+  /** The ground eased along the canals: "x,y" -> its level in `earth` before, or null: the map's. */
+  banks?: Record<string, number | null>;
   /** Times each tile without a path was walked (with `settings.trailSteps`). */
   wear?: Record<string, number>;
   robots?: Citizen[];
@@ -822,7 +838,7 @@ export interface WorldView {
    * The earthwork a line of `kind` needs along `tiles` (grade.ts). Only a page that grades its land gives it:
    * without it a path follows the ground as it is.
    */
-  grade?(kind: PathKind, tiles: Point[], s: GameState): Grade;
+  grade?(kind: PathKind, tiles: Point[], s: GameState, opts?: GradeOptions): Grade;
   /** The flat plot of a building on `cells`, turned `r` (plot.ts). With it, the slope is judged here, not by `blocked`. */
   plot?(cells: Point[], s: GameState, r?: number): Plot;
   /** Why no village can stand at this place, or null (plot.ts `gradeTown`). */
@@ -860,7 +876,7 @@ export type Action =
   | { type: "dismantle"; id: number; earth?: [number, number, number | null][] } // earth: ground given back (undo)
   /** `kind` (when laying): the dirt track by default; a better one improves the tiles that are worse. */
   | ({ type: "rail" } & RailOp)
-  | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind; earth?: [number, number, number | null][] } // earth: ground given back (undo)
+  | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind; high?: boolean; earth?: [number, number, number | null][] } // high: on a high bridge; earth: ground given back (undo)
   /** The quarter plan: copies these buildings (and the path tiles around them) `dx`, `dy` tiles away, as building sites. */
   | { type: "stamp"; ids: number[]; dx: number; dy: number }
   | { type: "research"; unlock: string }

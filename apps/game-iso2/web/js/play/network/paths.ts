@@ -151,8 +151,10 @@ function bridge(s: GameState, land: Land, x: number, y: number, tile: PathTile):
 /** Levels a bridge deck can be drawn above the ground under it. */
 const DECK_MOST = 3;
 
-/** The level of a bridge over (x, y): that of its higher bank, at the ends of the bridge tiles in a row. */
-export function deckLevel(s: Pick<GameState, "bridges" | "paths">, land: Ground, x: number, y: number): number {
+/** The level of a bridge over (x, y): its own when it is high, else that of its higher bank, at the ends of the bridge tiles in a row. */
+export function deckLevel(s: Pick<GameState, "bridges" | "paths" | "decks">, land: Ground, x: number, y: number): number {
+  const high = s.decks?.[key(x, y)];
+  if (high !== undefined) return high;
   let best = -Infinity;
   for (const side of SIDES) {
     for (let n = 1; n <= 32; n++) {
@@ -167,7 +169,7 @@ export function deckLevel(s: Pick<GameState, "bridges" | "paths">, land: Ground,
 }
 
 /** The ground with each bridge tile at the level of its deck. */
-export const deckGround = (s: Pick<GameState, "bridges" | "paths">, land: Ground): Ground => ({
+export const deckGround = (s: Pick<GameState, "bridges" | "paths" | "decks">, land: Ground): Ground => ({
   level: (x, y) => key(x, y) in s.bridges ? deckLevel(s, land, x, y) : land.level(x, y),
 });
 
@@ -179,8 +181,8 @@ const DECK_TOP = 0.4;
  * deck of a bridge instead of the water or the hollow under it; 0 away from the bridges, rising over
  * the half tile before one. `land`: the map's own levels (same base as `state.earth`, applied here).
  */
-export function deckLift(s: Pick<GameState, "bridges" | "paths" | "earth">, land: Ground, x: number, y: number): number {
-  const dug: Ground = { level: (i, j) => s.earth?.[key(i, j)] ?? land.level(i, j) }, decks = deckGround(s, dug);
+export function deckLift(s: Pick<GameState, "bridges" | "paths" | "decks" | "earth" | "canals">, land: Ground, x: number, y: number): number {
+  const dug: Ground = { level: (i, j) => s.canals?.[key(i, j)] ?? s.earth?.[key(i, j)] ?? land.level(i, j) }, decks = deckGround(s, dug);
   const top: Ground = {
     level: (i, j) => {
       const k = key(i, j), rail = s.paths[k] !== undefined && familyOf(s.paths[k]) === "rail";
