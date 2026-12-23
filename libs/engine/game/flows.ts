@@ -16,7 +16,7 @@ import { placesOf, trafficAt, wantedOf } from "./conf.ts";
 import { type BeltFlow, beltFlows, generatorWhy, jamWhy, nextVein } from "./flowsMachines.ts";
 import { powerWhy } from "./power.ts";
 import { robotsOf } from "./robots.ts";
-import { depotRoom, postsFactor, stockTotal } from "./walking.ts";
+import { amountOf, depotRoom, postsFactor, stockTotal } from "./walking.ts";
 import { type RouteFn, workshopWhy } from "./workshops.ts";
 import type { BuildDef, ExtractorDef, GameState, Placed, Point, Rules, Stack, WorldView, Why } from "./types.ts";
 
@@ -205,6 +205,12 @@ function buildingFlowCore(s: GameState, rules: Rules, p: Placed, routeOf: RouteF
     // nobody works here: the first citizen without a job tells why, else nobody lives here yet
     const idle = s.citizens.find((z) => z.job === null && z.why);
     return stopped(idle?.why ?? { code: "no_citizen" });
+  }
+  if (def?.planter) {
+    // a field sows from the reserves: without a first seed it stays bare
+    const seed = def.planter.item;
+    if (s.placed.some((q) => amountOf(q.store, seed) > 0 && buildOf(rules, q.build)?.role === "depot")) return ok;
+    return stopped({ code: "no_seed", vars: { item: rules.items.find((i) => i.id === seed)?.name ?? seed } });
   }
   if (def?.role === "depot") {
     const fill = { majority: majorityOf(p), fill: Math.min(1, stockTotal(p) / Math.max(1, def.capacity ?? 1)) };

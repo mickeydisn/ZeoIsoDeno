@@ -7,9 +7,10 @@ import * as THREE from "three";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import { Crowd } from "./folk.ts";
+import { shopMeshes } from "./shopFronts.ts";
 
-/** One pavement tile in this many starts a passer-by. */
-const EVERY = 4;
+/** One pavement tile in this many starts a passer-by; fewer as the place rises in rank. */
+const EVERY = [4, 4, 4, 3, 2, 1];
 /** Tiles a second, the longest stretch walked. */
 const SPEED = 0.55, REACH = 14;
 const TRADES = ["none", "scholar", "cook", "builder", "none", "farmer"] as const;
@@ -23,14 +24,14 @@ export interface Walk {
 }
 
 /** The walks that start in the block: along the pavement tiles (street on three sides only). Pure. */
-export function walks(street: Set<string>, block: { x: number; y: number; size: number }): Walk[] {
+export function walks(street: Set<string>, block: { x: number; y: number; size: number }, rank = 0): Walk[] {
   const has = (x: number, y: number) => street.has(tileKey(x, y));
   const open = (x: number, y: number) => [[0, -1], [1, 0], [0, 1], [-1, 0]].filter(([dx, dy]) => !has(x + dx, y + dy));
   const out: Walk[] = [];
   for (let y = block.y; y < block.y + block.size; y++) {
     for (let x = block.x; x < block.x + block.size; x++) {
       const id = Math.abs(x * 31 + y * 17);
-      if (!has(x, y) || id % EVERY) continue;
+      if (!has(x, y) || id % (EVERY[rank] ?? 1)) continue;
       const sides = open(x, y);
       if (sides.length !== 1) continue;
       const dir: [number, number] = sides[0][0] ? [0, 1] : [1, 0];
@@ -43,11 +44,12 @@ export function walks(street: Set<string>, block: { x: number; y: number; size: 
 }
 
 export function strollerMeshes(s: GameState, street: Set<string>, block: { x: number; y: number; size: number }, height: (x: number, z: number) => number): THREE.Mesh[] {
-  const paths = walks(street, block);
+  const paths = walks(street, block, s.city?.rank ?? 0);
+  const shops = shopMeshes(s, street, block, height);
   const inside = (x: number, y: number) => x >= block.x && y >= block.y && x < block.x + block.size && y < block.y + block.size;
   const tables = (s.placed ?? []).filter((p) => p.built && p.build === "cafetables" && inside(p.x, p.y));
   const count = paths.length + tables.length * 2;
-  if (!count) return [];
+  if (!count) return shops;
   const crowd = new Crowd(count), at = new THREE.Vector3();
   const move = () => {
     const now = performance.now() / 1000;
@@ -71,5 +73,5 @@ export function strollerMeshes(s: GameState, street: Set<string>, block: { x: nu
   };
   move();
   crowd.meshes[0].onBeforeRender = move;
-  return crowd.meshes;
+  return [...shops, ...crowd.meshes];
 }

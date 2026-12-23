@@ -17,7 +17,9 @@ export const LAMPS = ["street_lamp", "streetlamp"];
 export type Ask =
   | { people: number; kind?: Kind; text: string }
   | { builds: string[]; text: string }
-  | { item: string; n: number; text: string };
+  | { item: string; n: number; text: string }
+  /** So many made since the start (the village eats its bread: a reserve would not be fair). */
+  | { made: string; n: number; text: string };
 
 export interface Rank {
   name: string;
@@ -47,12 +49,12 @@ export const RANKS: Rank[] = [
   { name: "Bourg", gives: "La ville passe des commandes et étudie seule", arrival: 0.25, work: 0.05, know: 0.5, asks: [
     { people: 16, text: "16 habitants" },
     { people: 5, kind: "craftsman", text: "5 artisans (maison à colombages)" },
-    { item: "bread", n: 10, text: "10 pains en réserve" },
+    { made: "bread", n: 20, text: "20 pains cuits" },
   ] },
   { name: "Ville", gives: "Ateliers plus rapides, plus de savoir", arrival: 0.3, work: 0.1, know: 1, asks: [
     { people: 32, text: "32 habitants" },
     { people: 16, kind: "townsman", text: "16 citadins (immeuble)" },
-    { item: "glass", n: 10, text: "10 verres en réserve" },
+    { made: "glass", n: 10, text: "10 verres fondus" },
   ] },
   { name: "Capitale", gives: "Ateliers très rapides, beaucoup de savoir", arrival: 0.3, work: 0.15, know: 2, asks: [
     { people: 80, text: "80 habitants" },

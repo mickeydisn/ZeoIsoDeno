@@ -39,7 +39,7 @@ export function lacks(s: GameState, rules: Rules, kind: Kind): string[] {
     need((s.needs?.warmth ?? 1) >= 1, "du chaud");
     need((s.needs?.sleep ?? 1) >= 1, "une maison près du travail");
   } else if (kind === "craftsman") {
-    need(inReserve(s, rules, "bread") > 0, "du pain");
+    need(inReserve(s, rules, "bread") > 0 || hasBuilt(s, ["bakery"]), "du pain");
     need(inReserve(s, rules, "cloth") > 0, "du tissu");
     need(hasBuilt(s, FOUNTAINS), "une fontaine");
   } else {
