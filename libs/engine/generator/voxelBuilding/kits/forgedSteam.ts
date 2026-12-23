@@ -11,7 +11,7 @@ import { box, cyl, type Rng } from "./hameauOutils.ts";
 
 /** The steam foundry: a tall riveted cupola, its ladle swinging on a jib over the glowing moulds, steel on the bay. */
 export function steamFoundry(rng: Rng, fill: number): Primitive[] {
-  const out: Primitive[] = [...foot(2.9, 2.9, 111, 0.08), ...stain("wSoot", 0.5, -0.4, 0.2, 0.1, 3), ...brickHall(0.55, -0.92, 1.45, 0.75, 0.62, 5)];
+  const out: Primitive[] = [...foot(2.9, 2.9, 111, 0.08), ...stain("wSoot", 0.5, -0.4, 0.2, 0.1, 3), ...brickHall(0.55, -0.92, 1.45, 0.75, 0.62, 5, "wRed")];
   const cx = -0.72, cy = -0.62;
   out.push(...block("wBrickB", 0.98, 0.98, 0.3, cx, cy, 0.06, "wBrickHi"), cyl("wPlateB", 0.45, 1.25, cx, cy, 0.34, 12, 0.4), cyl("wPlateB", 0.4, 0.3, cx, cy, 1.59, 12, 0.5));
   for (const z of [0.5, 0.95, 1.4, 1.84]) out.push(cyl("wRust", z > 1.6 ? 0.53 : 0.47 - (z - 0.34) * 0.04, 0.09, cx, cy, z, 12), ...rivets([cx - 0.2, cy + 0.45, z + 0.04], [cx + 0.2, cy + 0.45, z + 0.04], 4, 0.035));
@@ -65,7 +65,7 @@ export function steamSaw(rng: Rng, fill: number): Primitive[] {
 
 /** The pipe works: a great copper drum that turns and bends the pipe, a standing loop of copper gone green, pipes out. */
 export function pipeWorks(rng: Rng, fill: number): Primitive[] {
-  const out: Primitive[] = [...foot(2.9, 2.9, 115, 0.08), ...stain("wSoot", 0.4, 0.3, -0.1, 0.1, 6), ...brickHall(-0.48, -0.94, 1.55, 0.7, 0.6, 23)];
+  const out: Primitive[] = [...foot(2.9, 2.9, 115, 0.08), ...stain("wSoot", 0.4, 0.3, -0.1, 0.1, 6), ...brickHall(-0.48, -0.94, 1.55, 0.7, 0.6, 23, "wTeal")];
   out.push(...stack(1.14, -1.1, 0.08, 1.5, 0.13, "wBrickB", 37, "smokeB"));
   // the sign of the shop: a great arch of pipe gone green, over the drum
   const arch: Vec3[] = [[-1.2, -0.38, 0.1], [-1.2, -0.38, 1.3], [-0.9, -0.38, 1.62], [0.05, -0.38, 1.62], [0.35, -0.38, 1.3], [0.35, -0.38, 0.1]];

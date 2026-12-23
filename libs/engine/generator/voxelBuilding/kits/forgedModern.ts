@@ -44,7 +44,7 @@ export function wireMill(rng: Rng, fill: number): Primitive[] {
 
 /** The circuit factory: a concrete clean hall with glass on its roof and a fan, a robot arm placing parts on green boards. */
 export function circuitFab(_rng: Rng, fill: number): Primitive[] {
-  const out: Primitive[] = [...foot(2.9, 2.9, 123, 0.08, "wConcB"), ...concreteHall(-0.2, -0.82, 2.2, 1.0, 0.82, "wGreen")];
+  const out: Primitive[] = [...foot(2.9, 2.9, 123, 0.08, "wConcB"), ...concreteHall(-0.2, -0.82, 2.2, 1.0, 0.82, "wTeal")];
   // saw-tooth glass on the roof
   for (const x of [-0.95, -0.45, 0.05]) {
     out.push(box("wPane", 0.3, 0.7, 0.05, x, -0.84, 1.02, 0, 0), box("wConcHi", 0.07, 0.74, 0.2, x - 0.18, -0.84, 0.92));

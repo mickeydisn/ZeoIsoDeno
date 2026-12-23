@@ -9,12 +9,12 @@ import { block, courses, glowWindow, rivets, streaks } from "./forgedParts.ts";
 import { box, cyl } from "./hameauOutils.ts";
 
 /** Brick walls on a stone base, a sloping roof of boards falling to the south, a lit window. */
-export function brickHall(x: number, y: number, w: number, d: number, h: number, seed: number): Primitive[] {
+export function brickHall(x: number, y: number, w: number, d: number, h: number, seed: number, accent: string): Primitive[] {
   const front = y + d / 2;
-  // the brick gables stand above the boards: the age of brick reads from above
-  const gables = [-1, 1].flatMap((s) => [0, 1, 2].flatMap((i) => block("wBrickHi", 0.13, (d / 3) * 1.02, 0.18, x + s * (w / 2 + 0.03), y - d / 2 + (d / 3) * (i + 0.5), h + 0.46 - i * 0.11)));
+  // painted gable copings and ridge above the boards: the accent of the building, read from above
+  const gables = [-1, 1].flatMap((s) => [0, 1, 2].flatMap((i) => block(accent, 0.15, (d / 3) * 1.02, 0.18, x + s * (w / 2 + 0.03), y - d / 2 + (d / 3) * (i + 0.5), h + 0.46 - i * 0.11)));
   return [
-    ...gables,
+    ...gables, box(accent, w + 0.1, 0.11, 0.08, x, y - d / 2, h + 0.6),
     ...block("wStoneB", w + 0.08, d + 0.08, 0.14, x, y, 0.06, "wStoneHi"), ...block("wBrick", w, d, h, x, y, 0.2),
     ...[-1, 1].map((s) => box("wBrickB", 0.12, 0.06, h, x + s * (w / 2 - 0.06), front + 0.02, 0.2)),
     ...glowWindow(x - w * 0.22, front + 0.02, 0.34, w * 0.2, h * 0.45, 2),
@@ -41,7 +41,7 @@ export function sheetHall(x: number, y: number, w: number, d: number, h: number,
 
 /** A concrete hall: pale pillars, a flat rim, a band of glass lit at work, a band of paint in the building's accent. */
 export function concreteHall(x: number, y: number, w: number, d: number, h: number, accent: string): Primitive[] {
-  const front = y + d / 2, n = Math.round(w / 0.45), out: Primitive[] = [...block("wConc", w, d, h, x, y, 0.06, "wConcHi"), ...block("wConcB", w - 0.14, d - 0.14, 0.05, x, y, h + 0.06)];
+  const front = y + d / 2, n = Math.round(w / 0.45), out: Primitive[] = [...block("wConc", w, d, h, x, y, 0.06, "wConcHi"), ...block(accent === "wPaint" ? accent : "wConcB", w - 0.14, d - 0.14, 0.05, x, y, h + 0.06)];
   out.push(box(accent, w + 0.02, 0.04, 0.13, x, front, h - 0.14), box(accent, 0.04, d, 0.13, x - w / 2, y, h - 0.14), box(accent, 0.04, d, 0.13, x + w / 2, y, h - 0.14));
   out.push(...glowWindow(x, front + 0.02, 0.28, w - 0.34, h * 0.36, Math.max(2, n), "wConcHi"));
   for (let i = 0; i <= n; i++) out.push(box("wConcHi", 0.07, 0.07, h, x - w / 2 + 0.03 + ((w - 0.06) * i) / n, front + 0.01, 0.06));

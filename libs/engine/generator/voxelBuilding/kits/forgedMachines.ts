@@ -11,7 +11,7 @@ import { box, cyl, type Rng } from "./hameauOutils.ts";
 
 /** The gear works: two great brass gears meshing upright, steel blanks in, gears out. */
 export function gearWorks(rng: Rng, fill: number): Primitive[] {
-  const out: Primitive[] = [...foot(2.9, 2.9, 117, 0.08), ...stain("wOil", 0.4, 0.1, 0.2, 0.1, 5), ...brickHall(-0.46, -0.96, 1.62, 0.68, 0.62, 41)];
+  const out: Primitive[] = [...foot(2.9, 2.9, 117, 0.08), ...stain("wOil", 0.4, 0.1, 0.2, 0.1, 5), ...brickHall(-0.46, -0.96, 1.62, 0.68, 0.62, 41, "wOchre")];
   out.push(...stack(1.12, -1.1, 0.08, 1.45, 0.13, "wBrickB", 43, "smokeB"));
   const [ax, ay, az] = GEAR_A, [bx, , bz] = GEAR_B;
   // the two frames that carry them
@@ -33,7 +33,7 @@ export function gearWorks(rng: Rng, fill: number): Primitive[] {
 
 /** The machine shop: a hoist swinging an iron part over a turntable where a blue engine is being built. */
 export function toolRoom(rng: Rng, fill: number): Primitive[] {
-  const out: Primitive[] = [...foot(2.9, 2.9, 119, 0.08), ...stain("wOil", 0.45, -0.1, 0.25, 0.1, 7), ...brickHall(0.45, -0.96, 1.65, 0.68, 0.6, 47)];
+  const out: Primitive[] = [...foot(2.9, 2.9, 119, 0.08), ...stain("wOil", 0.45, -0.1, 0.25, 0.1, 7), ...brickHall(0.45, -0.96, 1.65, 0.68, 0.6, 47, "wBlue")];
   out.push(...stack(-1.12, -1.1, 0.08, 1.5, 0.13, "wBrickB", 53, "smokeB"));
   // the gantry: two yellow trestles and the rail across
   const [hx, hy, hz] = HOIST;
