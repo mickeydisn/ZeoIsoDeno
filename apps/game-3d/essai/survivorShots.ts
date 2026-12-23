@@ -17,7 +17,10 @@ const BOARDS: Record<string, [unknown[][], number, number?, number?, number?]> =
     [...TURNS.map(([t, w]) => cell(me, t, 0.12, w)), cell({ ...me, hung: true }, 2.5, 0.12, "casque ôté"), cell(jack, 0.35, 0.12, "bûcheron")],
     [...TURNS.map(([t]) => cell(me, t, 0.9, "caméra du jeu")), cell({ ...me, hung: true }, 0.5, 0.9, "casque ôté"), cell(jack, 0.35, 0.9, "bûcheron")],
   ], 300],
-  head: [[[0, 0.6, Math.PI / 2, 2.5].map((t) => cell(me, t, 0.1)), [0, 0.6, Math.PI / 2, 2.5].map((t) => cell(me, t, 0.75))], 620, 0.65, 0.65, 1.5],
+  head: [[
+    [...[0, 0.6, Math.PI / 2].map((t) => cell(me, t, 0.1)), cell({ ...me, hung: true }, 2.6, 0.1)],
+    [...[0, 0.6, Math.PI / 2].map((t) => cell(me, t, 0.9)), cell({ ...me, hung: true }, 2.6, 0.9)],
+  ], 520, 0.75, 0.75, 1.45],
   woman: [[
     [...TURNS.map(([t, w]) => cell(her, t, 0.12, w)), cell({ ...her, hung: true }, 0.4, 0.12, "casque ôté"), cell(me, 0, 0.12, "lui")],
   ], 300],

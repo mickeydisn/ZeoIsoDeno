@@ -34,6 +34,8 @@ export class Kit {
   }
 
   private bake(sex: Sex, shape: Shape, stance: Stance): Baked {
+    // the player keeps a dark line round him from far: he is small on the screen
+    const bold = !!stance.hero;
     const poser = new Poser(this.people, sex, shape, stance), joints = this.people.file.joints.length + 2;
     const names = Object.keys(CLIPS) as ClipName[], clips = {} as Baked["clips"];
     let rows = 0;
@@ -51,7 +53,7 @@ export class Kit {
     poses.needsUpdate = true;
     const height = 1.83;
     const stride = { Walk: poser.stride("walk") / height, Run: poser.stride("run") / height };
-    return { clips, materials: peopleMaterials(this.atlas, this.relief, poses), height, stride };
+    return { clips, materials: peopleMaterials(this.atlas, this.relief, poses, bold), height, stride };
   }
 
   /** The poses and materials of this person, baked at the first of its sex, shape and stance. */
