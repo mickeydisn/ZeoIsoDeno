@@ -79,7 +79,7 @@ export class Network {
     if (parent && this.trains.group.parent !== parent) parent.add(this.trains.group);
     this.trains.update(dt, s);
     if (parent && this.belts.group.parent !== parent) parent.add(this.belts.group);
-    this.belts.update(dt, s, rules);
+    this.belts.update(dt, s, rules, this.scene.camera);
   }
 
   /** A tile's middle on the water, in 3D. */

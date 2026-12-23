@@ -23,7 +23,14 @@ interface Line {
   kind: BeltKind;
   moving: boolean;
   way: number;
-  last: string;
+  /** The pieces as the rules held them when last looked at: the same list later = nothing moved. */
+  last: unknown;
+  /** The same, at the last reading of the rules (every half second): unchanged = the line is jammed. */
+  read: unknown;
+  /** The way of the line sampled once: x, y, z, yaw every 1/STEPS tile, from half a tile before the first. */
+  path: Float32Array;
+  around: THREE.Sphere;
+  seen: boolean;
 }
 interface Arm {
   foot: THREE.Vector3;
@@ -32,8 +39,36 @@ interface Arm {
   line: Line;
 }
 
+const STEPS = 8;
 const UP = new THREE.Vector3(0, 1, 0);
-const m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), size = new THREE.Vector3(), tint = new THREE.Color();
+const m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+const tint = new THREE.Color(), view = new THREE.Frustum(), spot = new Float32Array(4);
+
+/** The spot `u` tiles from the start of a line, read in its samples (into `spot`). */
+function spotAt(path: Float32Array, u: number): Float32Array {
+  const max = path.length / 4 - 1, f = Math.max(0, Math.min(max, u * STEPS)), i = Math.min(max - 1, f | 0), t = f - i;
+  for (let k = 0; k < 3; k++) spot[k] = path[i * 4 + k] * (1 - t) + path[i * 4 + 4 + k] * t;
+  spot[3] = path[i * 4 + 3];
+  return spot;
+}
+
+/** One instance turned `yaw` round the upright, `big` times as large, written straight into the mesh. */
+function write(mesh: THREE.InstancedMesh, i: number, x: number, y: number, z: number, yaw: number, big: number): void {
+  const a = mesh.instanceMatrix.array as Float32Array, o = i * 16, c = Math.cos(yaw) * big, s = Math.sin(yaw) * big;
+  a[o] = c, a[o + 1] = 0, a[o + 2] = -s, a[o + 3] = 0;
+  a[o + 4] = 0, a[o + 5] = big, a[o + 6] = 0, a[o + 7] = 0;
+  a[o + 8] = s, a[o + 9] = 0, a[o + 10] = c, a[o + 11] = 0;
+  a[o + 12] = x, a[o + 13] = y, a[o + 14] = z, a[o + 15] = 1;
+}
+
+/** Sends to the card only the instances in use. */
+function upload(mesh: THREE.InstancedMesh, colors: boolean): void {
+  for (const [attr, size] of [[mesh.instanceMatrix, 16], [colors ? mesh.instanceColor : null, 3]] as const) {
+    if (!attr) continue;
+    (attr as THREE.InstancedBufferAttribute).updateRange.count = mesh.count * size;
+    attr.needsUpdate = mesh.count > 0;
+  }
+}
 
 export class BeltView {
   readonly group = new THREE.Group();
@@ -46,10 +81,15 @@ export class BeltView {
   /** The arms the player placed, by building id, and where each claw is drawn. */
   private placed: number[] = [];
   private shown = new Map<number, number>();
-  private colors = new Map<string, string>();
+  private colors = new Map<string, Float32Array>();
+  /** Pieces of each sort on the lines: the ones in the claws of the arms are written after them. */
+  private onLines = new Map<PieceShape, number>();
+  private stale = true;
+  private grey = new Float32Array([0.85, 0.85, 0.85]);
   private sig = "";
   private due = 0;
   private time = 0;
+  private seamsDue = true;
 
   constructor(private y: (x: number, z: number) => number) {
     for (const shape of SHAPES) this.pieces.set(shape, this.instanced(`piece-${shape}`, () => piece(shape), MAX_PIECES));
@@ -72,59 +112,85 @@ export class BeltView {
     return mesh;
   }
 
-  update(dt: number, s: GameState, rules: Rules): void {
+  /** Once per frame. With a `camera`, only the lines on screen are drawn. */
+  update(dt: number, s: GameState, rules: Rules, camera?: THREE.Camera): void {
     this.time += dt;
     this.due -= dt;
     if (this.due <= 0 || (s.belts?.length ?? 0) !== this.lines.length) {
       this.due = 0.5;
       this.read(s, rules);
     }
-    this.ride(dt, s);
-    this.arms.forEach((a, i) => poseArm(this.claws, i, a.foot, a.from, a.to, a.line.moving ? (1 - Math.cos(this.time * 3)) / 2 : 0, 1.25));
-    const count = this.arms.length + this.swing(dt, s);
-    for (const mesh of this.claws) (mesh.count = count, mesh.instanceMatrix.needsUpdate = true);
+    if (camera) view.setFromProjectionMatrix(m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    let posed = false;
+    this.lines.forEach((line, i) => {
+      const seen = !camera || view.intersectsSphere(line.around), now = s.belts?.[i]?.line;
+      if (seen !== line.seen || (seen && now !== line.last)) this.stale = true;
+      line.seen = seen;
+      line.last = now;
+    });
+    this.arms.forEach((a, i) => {
+      if (!a.line.moving || !a.line.seen) return;
+      poseArm(this.claws, i, a.foot, a.from, a.to, (1 - Math.cos(this.time * 3)) / 2, 1.25);
+      posed = true;
+    });
+    this.ride(s);
+    this.run(dt);
+    if (this.swing(dt, s) || posed) { for (const mesh of this.claws) upload(mesh, false); }
   }
 
   /** The arms the player placed, as the rules hold them: the claw follows, with its piece in it. */
-  private swing(dt: number, s: GameState): number {
-    let n = 0;
+  private swing(dt: number, s: GameState): boolean {
+    let n = 0, moved = false;
+    for (const [shape, mesh] of this.pieces) mesh.count = this.onLines.get(shape) ?? 0;
     for (const id of this.placed) {
-      const p = s.placed.find((q) => q.id === id);
+      const p = s.placed.find((x) => x.id === id);
       if (!p) continue;
-      const { back, front } = armEnds(p), a = tileOf(back), b = tileOf(front), cell = p.cells[0];
-      const want = p.arm?.k ?? 0, was = this.shown.get(id) ?? want;
+      const { back, front } = armEnds(p), a = tileOf(back), b = tileOf(front), cell = p.cells[0], i = this.arms.length + n++;
+      const want = p.arm?.k ?? 0, was = this.shown.get(id);
       // the rules move by steps: the drawing glides between them
-      const k = was + (want - was) * Math.min(1, dt * 12);
+      const k = was === undefined ? want : Math.abs(want - was) < 0.002 ? want : was + (want - was) * Math.min(1, dt * 12);
+      if (k === was && !p.arm?.item) continue;
       this.shown.set(id, k);
-      const hand = poseArm(this.claws, this.arms.length + n++, this.point(cell.x + 0.5, cell.y + 0.5, 0.1), this.point(a.x, a.z, BED), this.point(b.x, b.z, BED), k);
-      if (p.arm?.item) this.put(p.arm.item, hand, Math.atan2(b.x - a.x, b.z - a.z), 1.5);
+      moved = true;
+      const hand = poseArm(this.claws, i, this.point(cell.x + 0.5, cell.y + 0.5, 0.1), this.point(a.x, a.z, BED), this.point(b.x, b.z, BED), k);
+      if (p.arm?.item) this.put(p.arm.item, hand.x, hand.y, hand.z, Math.atan2(b.x - a.x, b.z - a.z), 1.5);
     }
-    for (const mesh of this.pieces.values()) {
-      mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    }
-    return n;
+    for (const mesh of this.claws) mesh.count = this.arms.length + n;
+    if (moved) { for (const mesh of this.pieces.values()) upload(mesh, true); }
+    return moved;
   }
 
-  /** One piece of `item`, at `where`. */
-  private put(item: string, where: THREE.Vector3, yaw: number, big: number): void {
+  /** One piece of `item`, after the others of its sort. */
+  private put(item: string, x: number, y: number, z: number, yaw: number, big: number): void {
     const mesh = this.pieces.get(shapeOf(item))!;
     if (mesh.count >= MAX_PIECES) return;
-    q.setFromAxisAngle(UP, yaw);
-    mesh.setMatrixAt(mesh.count, m.compose(where, q, size.setScalar(big)));
+    write(mesh, mesh.count, x, y, z, yaw, big);
     // the pale matter of the drawing takes the colour of the item
-    mesh.setColorAt(mesh.count++, tint.set(this.colors.get(item) ?? "#888888").multiplyScalar(1.6));
+    (mesh.instanceColor!.array as Float32Array).set(this.colors.get(item) ?? this.grey, mesh.count++ * 3);
   }
 
   private read(s: GameState, rules: Rules): void {
-    if (!this.colors.size) for (const it of rules.items) this.colors.set(it.id, it.color ?? "#888888");
+    if (!this.colors.size) {
+      for (const it of rules.items) this.colors.set(it.id, new Float32Array(tint.set(it.color ?? "#888888").multiplyScalar(1.6).toArray()));
+    }
     const arms: Arm[] = [];
     this.lines = (s.belts ?? []).map((belt, i) => {
       const state = beltState(s, rules, belt), old = this.lines[i];
       // a full line whose pieces no longer move stands still, band and arms
-      const now = JSON.stringify(belt.line ?? []);
-      const stuck = !!belt.line?.length && old?.last === now;
-      const line: Line = { tiles: belt.tiles, kind: s.paths[belt.tiles[0]] === "strap" ? "strap" : "belt", moving: !state.why && !stuck, way: old?.way ?? 0, last: now };
+      const same = old?.tiles === belt.tiles;
+      const stuck = !!belt.line?.length && same && old.read === belt.line;
+      const path = same ? old.path : this.sample(belt.tiles);
+      const line: Line = {
+        tiles: belt.tiles,
+        kind: s.paths[belt.tiles[0]] === "strap" ? "strap" : "belt",
+        moving: !state.why && !stuck,
+        way: old?.way ?? 0,
+        last: same ? old.last : null,
+        read: belt.line,
+        path,
+        around: same ? old.around : new THREE.Box3().setFromPoints(belt.tiles.map((k) => this.point(tileOf(k).x, tileOf(k).z, 0))).getBoundingSphere(new THREE.Sphere()),
+        seen: same ? old.seen : true,
+      };
       const arm = (p: Placed | null, k: string, takes: boolean) => {
         const one = p && this.arm(p, k, line, takes);
         if (one) arms.push(one);
@@ -136,6 +202,11 @@ export class BeltView {
     });
     this.arms = arms.slice(0, MAX_ARMS);
     this.placed = armsOf(s, rules).slice(0, MAX_ARMS).map((p) => p.id);
+    // the arms may have changed places: all posed again, the standing ones only here
+    this.arms.forEach((a, i) => poseArm(this.claws, i, a.foot, a.from, a.to, 0, 1.25));
+    this.shown.clear();
+    this.stale = true;
+    for (const mesh of this.claws) upload(mesh, false);
     const sig = (s.belts ?? []).map((b) => `${s.paths[b.tiles[0]]}${b.tiles.join(";")}`).join("/");
     if (sig !== this.sig) {
       this.sig = sig;
@@ -163,6 +234,16 @@ export class BeltView {
     mesh.setMatrixAt(i, m.compose(at.set(p.x, this.y(p.x, p.z) + lift, p.z), q, one));
   }
 
+  /** The way of a line, sampled with the height of the ground. */
+  private sample(tiles: string[]): Float32Array {
+    const out = new Float32Array((tiles.length * STEPS + 1) * 4);
+    for (let i = 0; i <= tiles.length * STEPS; i++) {
+      const p = along(tiles, i / STEPS - 0.5);
+      out.set([p.x, this.y(p.x, p.z), p.z, p.yaw], i * 4);
+    }
+    return out;
+  }
+
   /** The parts that do not move: built again when a line changes. */
   private build(): void {
     for (const mesh of this.fixed) (this.group.remove(mesh), mesh.dispose());
@@ -185,21 +266,40 @@ export class BeltView {
     }
   }
 
-  /** The pieces where the rules have them, and the seams of the bands that run. */
-  private ride(dt: number, s: GameState): void {
-    for (const mesh of [...this.pieces.values(), ...this.seams.values()]) mesh.count = 0;
+  /** The pieces where the rules have them: written again only when a line on screen moved. */
+  private ride(s: GameState): void {
+    if (!this.stale) return;
+    this.stale = false;
+    for (const mesh of this.pieces.values()) mesh.count = 0;
     this.lines.forEach((line, i) => {
-      if (line.moving) line.way += dt * PACE[line.kind];
-      const seams = this.seams.get(line.kind)!;
-      for (let k = line.way % 0.5; k < line.tiles.length && seams.count < MAX_PIECES; k += 0.5) this.set(seams, seams.count++, along(line.tiles, k - 0.5), 0.003);
+      if (!line.seen) return;
       for (const [item, pos] of s.belts?.[i]?.line ?? []) {
-        const p = along(line.tiles, pos - 0.5);
-        this.put(item, at.set(p.x, this.y(p.x, p.z) + BED, p.z).clone(), p.yaw, 1.2);
+        const p = spotAt(line.path, pos);
+        this.put(item, p[0], p[1] + BED, p[2], p[3], 1.2);
       }
     });
-    for (const mesh of [...this.pieces.values(), ...this.seams.values()]) {
-      mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    for (const [shape, mesh] of this.pieces) {
+      this.onLines.set(shape, mesh.count);
+      upload(mesh, true);
     }
+    this.shown.clear(); // the pieces in the claws are written again after them
+    this.seamsDue = true;
+  }
+
+  /** The seams of the bands that run. */
+  private run(dt: number): void {
+    if (!this.seamsDue && !this.lines.some((l) => l.moving && l.seen)) return;
+    this.seamsDue = false;
+    for (const mesh of this.seams.values()) mesh.count = 0;
+    for (const line of this.lines) {
+      if (line.moving) line.way += dt * PACE[line.kind];
+      if (!line.seen) continue;
+      const seams = this.seams.get(line.kind)!;
+      for (let k = line.way % 0.5; k < line.tiles.length && seams.count < MAX_PIECES; k += 0.5) {
+        const p = spotAt(line.path, k);
+        write(seams, seams.count++, p[0], p[1] + 0.003, p[2], p[3], 1);
+      }
+    }
+    for (const mesh of this.seams.values()) upload(mesh, false);
   }
 }

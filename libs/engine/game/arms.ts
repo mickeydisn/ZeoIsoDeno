@@ -6,6 +6,7 @@
  *   placed.arm: { k, item? }   k: 0 over the back, 1 over the front; item: the piece in the claw
  */
 import { insert } from "./beltLine.ts";
+import { layoutSig, remember } from "./beltLayout.ts";
 import { give, offered, roomFor } from "./beltEnds.ts";
 import type { Ctx } from "./ctx.ts";
 import { isOff } from "./conf.ts";
@@ -13,7 +14,7 @@ import { tileKey } from "./graph.ts";
 import { powerAt, powerFactor } from "./power.ts";
 import { buildOf } from "./rules.ts";
 import { takeFrom } from "./walking.ts";
-import type { Belt, GameState, Placed, Rules } from "./types.ts";
+import type { Belt, BeltPiece, GameState, Placed, Rules } from "./types.ts";
 
 /** Seconds of one swing there and back: by the crank, and with full power. */
 export const ARM_SECONDS = { hand: 4, power: 1 };
@@ -35,31 +36,43 @@ export const armsOf = (s: GameState, rules: Rules) => s.placed.filter((p) => p.b
 /** How much of the steam or of the current the arm gets (0: the crank alone). */
 export const armPower = (s: GameState, rules: Rules, p: Placed) => Math.max(powerFactor(s, rules, p), powerAt(s, rules, p.cells[0]));
 
-/** The building (not an arm) standing on a tile. */
-const buildingAt = (s: GameState, rules: Rules, k: string) =>
-  s.placed.find((p) => p.built && !isOff(p) && !isArm(rules, p) && p.cells.some((c) => tileKey(c.x, c.y) === k)) ?? null;
+/** The place in `s.placed` of the building (not an arm) on each tile. */
+function tilesOf(s: GameState, rules: Rules): Map<string, number> {
+  const out = new Map<string, number>();
+  s.placed.forEach((p, n) => {
+    if (!p.built || isOff(p) || isArm(rules, p)) return;
+    for (const c of p.cells) if (!out.has(tileKey(c.x, c.y))) out.set(tileKey(c.x, c.y), n);
+  });
+  return out;
+}
 
 export function stepArms(c: Ctx, dt: number) {
   const { s, rules } = c;
   const arms = armsOf(s, rules);
   if (!arms.length) return;
-  // the lines are replaced, never changed in place (see clone.ts)
-  const belts = s.belts?.map((b): Belt => ({ ...b, line: [...(b.line ?? [])] })) ?? [];
-  const beltAt = (k: string) => {
-    for (const belt of belts) {
-      const i = belt.tiles.indexOf(k);
-      if (i >= 0) return { belt, i };
-    }
-    return null;
+  const tiles = remember(rules, layoutSig(s), () => tilesOf(s, rules));
+  const buildingAt = (k: string) => {
+    const n = tiles.get(k);
+    return n === undefined ? null : s.placed[n];
   };
+  // the lines are replaced, never changed in place (see clone.ts): copied only when an arm touches them
+  const belts = s.belts?.map((b): Belt => ({ ...b, line: b.line ?? [] })) ?? [];
+  const mine = new Set<BeltPiece[]>();
+  const own = (b: Belt) => {
+    if (!mine.has(b.line!)) mine.add(b.line = [...b.line!]);
+    return b.line!;
+  };
+  const onTile = new Map<string, { belt: Belt; i: number }>();
+  for (const belt of belts) belt.tiles.forEach((k, i) => onTile.has(k) || onTile.set(k, { belt, i }));
+  const beltAt = (k: string) => onTile.get(k) ?? null;
   for (const p of arms) {
-    const { back, front } = armEnds(p), out = beltAt(front), to = out ? null : buildingAt(s, rules, front);
+    const { back, front } = armEnds(p), out = beltAt(front), to = out ? null : buildingAt(front);
     const power = armPower(s, rules, p);
     const step = dt * 2 * (1 / ARM_SECONDS.hand + (1 / ARM_SECONDS.power - 1 / ARM_SECONDS.hand) * power);
     let { k = 0, item } = p.arm ?? {};
     if (item) {
       k = Math.min(1, k + step);
-      if (k >= 1 && (out ? insert(out.belt.line!, item, out.i + 0.5) : !!to && give(rules, to, item))) item = undefined;
+      if (k >= 1 && (out ? insert(own(out.belt), item, out.i + 0.5) : !!to && give(rules, to, item))) item = undefined;
     } else if (k > 0) {
       k = Math.max(0, k - step);
     } else if (out || to) {
@@ -67,9 +80,9 @@ export function stepArms(c: Ctx, dt: number) {
       const line = beltAt(back);
       if (line) {
         const at = line.belt.line!.findIndex(([id, pos]) => pos >= line.i && pos < line.i + 1 && fits(id));
-        if (at >= 0) item = line.belt.line!.splice(at, 1)[0][0];
+        if (at >= 0) item = own(line.belt).splice(at, 1)[0][0];
       } else {
-        const from = buildingAt(s, rules, back);
+        const from = buildingAt(back);
         const found = from && offered(rules, from).find((x) => x.n >= 1 && fits(x.id));
         if (from && found) {
           takeFrom(from.store, found.id, 1);
