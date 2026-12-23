@@ -2,8 +2,8 @@
  * The engine, its tender and the wagons as three.js objects, drawn by the train kits (trainEngine.ts,
  * trainWagons.ts). Forward is +z, the rail head is y = 0, a car is two tiles long.
  */
-// @ts-types="npm:@types/three@0.128.0"
 import { CAR_PIVOT } from "@iso-engine/game/trainCurve.ts";
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { electricBody } from "@iso-engine/generator/voxelBuilding/kits/trainElectric.ts";
 import type { Primitive } from "@iso-engine/asset/voxelEnv/types.ts";

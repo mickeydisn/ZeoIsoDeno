@@ -20,8 +20,8 @@
  * Each model also has a proxy for the chunks farther away: an egg or a diamond of 8 or 22 triangles (in
  * its crown and trunk colours), a spiky plant as its own triangles thinned. Configs and lib are only read.
  */
-// @ts-types="npm:@types/three@0.128.0"
 import { isOre } from "@iso-engine/generator/map/plants.ts";
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { SEASON } from "../../libs/3d/look/season.ts";
 import { checkModel, checkSheet } from "@iso-engine/asset/voxelEnv/conf.ts";

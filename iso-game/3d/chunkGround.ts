@@ -3,8 +3,8 @@
  * The ground of a chunk: its smooth or faceted surface, its water and road
  * mask, and the mist over the mountains.
  */
-// @ts-types="npm:@types/three@0.128.0"
 import { isWetSample, smoothTop } from "@iso-engine/generator/map/ground.ts";
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { type Cells } from "./cells.ts";
 import { disposeMist, mistGroup } from "./mist.ts";

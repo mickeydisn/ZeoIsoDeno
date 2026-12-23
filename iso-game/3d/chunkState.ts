@@ -3,8 +3,8 @@
  * What every layer of the chunk world shares: its state, and the reading of the
  * loaded samples (heights, occlusion).
  */
-// @ts-types="npm:@types/three@0.128.0"
 import { topOf } from "@iso-engine/generator/map/ground.ts";
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { type Cells } from "./cells.ts";

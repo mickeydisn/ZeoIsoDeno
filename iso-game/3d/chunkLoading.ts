@@ -2,8 +2,8 @@
 /**
  * Which chunks exist, at what detail, and the requests to the pool of workers.
  */
-// @ts-types="npm:@types/three@0.128.0"
 import { unitOf } from "@iso-engine/generator/map/ground.ts";
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { MapRegionRequest } from "@iso-engine/generator/map/types.ts";
 import { type Cells, overlay, resample } from "./cells.ts";
