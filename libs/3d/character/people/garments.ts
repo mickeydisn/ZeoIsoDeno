@@ -169,7 +169,7 @@ function scarf(f: Fitting, tint: number): Garb[] {
         const d = q.p.clone().sub(centre), along = d.dot(way);
         if (along > far && along > 0.9 * d.length()) far = along;
       }
-      point(c, centre.clone().addScaledVector(way, far + 0.012), skin, 1 + 0.06 * Math.sin(a * 5) * (r / rows));
+      point(c, centre.clone().addScaledVector(way, Math.min(far, 0.135) + 0.008), skin, 1 + 0.06 * Math.sin(a * 5) * (r / rows));
     }
   }
   weave(c, rows + 1, around + 1);
@@ -195,7 +195,7 @@ function scarf(f: Fitting, tint: number): Garb[] {
 function vest(f: Fitting, tint: number): Garb[] {
   const pelvis = f.rest("pelvis"), neck = f.rest("neck_01"), sx = Math.abs(f.rest("upperarm_l").x);
   const trunk = f.body.filter((b) => /^(pelvis|spine|clavicle|neck)/.test(b.joint) || (/^upperarm/.test(b.joint) && Math.abs(b.p.x) < sx - 0.02));
-  const rings: Ring[] = [...Array(10)].map((_, i) => ({ centre: v(0, lerp(pelvis.y + 0.06, neck.y - 0.035, i / 9), neck.z), out: 0.012 }));
+  const rings: Ring[] = [...Array(10)].map((_, i) => ({ centre: v(0, lerp(pelvis.y + 0.06, neck.y - 0.035, i / 9), neck.z), out: 0.028 }));
   rings.push({ centre: v(0, neck.y + 0.012, neck.z), out: 0, round: 0.102 });
   return [piece(tube(trunk, "y", rings, 24, 1, 0.045, 0.42), "weave", tint)];
 }

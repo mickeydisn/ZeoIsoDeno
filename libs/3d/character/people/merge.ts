@@ -131,6 +131,8 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   const kind = out.getAttribute("aKind");
   // (lighter on the face: no black hole under the brow)
   const spot = out.getAttribute("position"), neck = rest("neck_01").y;
-  if (lod < 2) bakeHollows(out, (i) => kind.getX(i) % 8 > 1, (i) => spot.getY(i) > neck && spot.getZ(i) > 0.03 ? 0.3 : 1);
+  // (not on lofted cloth: two layers close together would hollow each other into blotches)
+  const sheet = new Set([tileOf("cotton")[0], tileOf("weave")[0]]), tiles = out.getAttribute("aTile");
+  if (lod < 2) bakeHollows(out, (i) => kind.getX(i) % 8 > 1 || sheet.has(tiles.getX(i)), (i) => spot.getY(i) > neck && spot.getZ(i) > 0.03 ? 0.3 : 1);
   return out;
 }

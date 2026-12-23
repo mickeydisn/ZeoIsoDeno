@@ -27,8 +27,10 @@ try {
   p.on("pageerror", (e: any) => console.log("PAGE ERROR", e.message));
   p.on("console", (m: any) => m.type() === "error" && !m.text().includes("404") && console.log("CONSOLE", m.text().slice(0, 900)));
   await p.evaluateOnNewDocument(() => (localStorage.clear(), localStorage.setItem("zeoiso-tuto", "1")));
-  await p.goto(`http://127.0.0.1:${port}/game-3d/?direct`, { waitUntil: "domcontentloaded" });
-  await p.waitForFunction(() => (globalThis as any).__jeu?.session && (globalThis as any).__board && !(globalThis as any).__w3d.world.progress().busy, { timeout: 120000, polling: 500 });
+  // only the village needs a game running: the boards are drawn from the menu page
+  const game = asked.includes("village");
+  await p.goto(`http://127.0.0.1:${port}/game-3d/${game ? "?direct" : ""}`, { waitUntil: "domcontentloaded" });
+  await p.waitForFunction((g: boolean) => (globalThis as any).__board && (!g || ((globalThis as any).__jeu?.session && !(globalThis as any).__w3d.world.progress().busy)), { timeout: 120000, polling: 500 }, game);
 
   const board = async (name: string, rows: unknown[][], pixels: number, words: string[], opts: Record<string, unknown> = {}) => {
     const data = await p.evaluate((r: any, n: number, w: string[], o: any) => (globalThis as any).__board(r, n, w, o), rows, pixels, words, opts) as string;
