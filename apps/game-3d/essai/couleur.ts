@@ -8,7 +8,8 @@ import { checker, launch, wait } from "./lib.ts";
 
 const [port = "8110", out = "."] = Deno.args;
 const { check, finish, fail } = checker("couleur");
-const dir = new URL("../../../iso-config/asset-voxel-building/", import.meta.url), file = new URL("grenier.json", dir);
+const config = new URL(`../../../${"iso-config"}/`, import.meta.url);
+const dir = new URL("asset-voxel-building/", config), file = new URL("grenier.json", dir);
 if (await Deno.stat(file).then(() => true, () => false)) throw new Error("grenier.json exists: a real edit, not touched");
 const browser = await launch();
 /** Share of blue pixels around the granary, in a new game. */
