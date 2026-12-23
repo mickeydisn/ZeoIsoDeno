@@ -14,6 +14,7 @@ import type { WindowDef } from "../dock/windows.ts";
 import { iconUrl } from "../icons.ts";
 import { askRow } from "./askPictures.ts";
 import { bedFree } from "../repair.ts";
+import { sendPeopleRows, sendPeopleStamp } from "./sendPeople.ts";
 
 const KINDS: [Kind, string][] = [["villager", "Villageois"], ["craftsman", "Artisans"], ["townsman", "Citadins"]];
 
@@ -26,7 +27,7 @@ export const cityWindow: WindowDef = {
   icon: "♜",
   // the wreck of the capsule is not a town: no button in the first minutes
   visible: ({ state, rules }) => state.citizens.length > 0 || state.placed.some((p) => !rules.builds.find((b) => b.id === p.build)?.salvage),
-  stamp: ({ state, rules }) => [state.towns?.map((t) => [townPeople(t), townLacks(t)]), state.city?.rank, state.city?.order, state.city?.content, peopleByKind(state), RANKS[(state.city?.rank ?? 0) + 1]?.asks.map((a) => askState(state, rules, a).have)],
+  stamp: ({ state, rules, ...host }) => [sendPeopleStamp({ state, rules, ...host }), state.towns?.map((t) => [townPeople(t), townLacks(t)]), state.city?.rank, state.city?.order, state.city?.content, peopleByKind(state), RANKS[(state.city?.rank ?? 0) + 1]?.asks.map((a) => askState(state, rules, a).have)],
   body(host, again) {
     const { state, rules } = host, rank = state.city?.rank ?? 0, next = RANKS[rank + 1];
     const row = (...parts: (Node | string)[]) => h("div", { class: "dk-row" }, ...parts);
@@ -69,6 +70,7 @@ export const cityWindow: WindowDef = {
         button("Donner", () => host.act({ type: "city", give: true }), have < o.want.n), button("Non", () => host.act({ type: "city", give: false }))));
     }
 
+    out.push(...sendPeopleRows(host, again));
     // who lives here, and what they lack
     const people = peopleByKind(state);
     for (const [kind, label] of KINDS) {

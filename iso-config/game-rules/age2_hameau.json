@@ -12,6 +12,10 @@
   ],
   "settings": {
     "foods": ["meat", "cooked_meat", "root", "smoked_meat", "fish", "cooked_fish", "smoked_fish"],
+    "villageGroup": 5,
+    "villageKeep": 3,
+    "villageSeconds": 300,
+    "villageRest": 240,
     "pathKinds": { "gravel": { "speed": 1.45, "item": "gravel", "n": 1, "age": 2, "name": "Gravier" } }
   },
   "items": [

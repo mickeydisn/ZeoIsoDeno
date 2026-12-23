@@ -6,6 +6,7 @@ import { launch, stepEnding } from "./ending.ts";
 import { fogOn, homeOf, stepFog } from "./fog.ts";
 import { cargoFlight, stepPlanet, travel } from "./planets.ts";
 import { trade } from "./neighbours.ts";
+import { sendPeople, stepVillages } from "./settlers.ts";
 import { findPart } from "./parts.ts";
 import { foundTown, makeLink, stepTowns, unlink } from "./towns.ts";
 import type { Action, Why } from "./types.ts";
@@ -17,6 +18,8 @@ export function worldAction(c: Ctx, a: Action): Why | null | undefined {
       return findPart(c, a.id);
     case "trade":
       return trade(c, a.id);
+    case "sendPeople":
+      return sendPeople(c, a.id);
     case "foundTown":
       return foundTown(c, a);
     case "link":
@@ -36,6 +39,7 @@ export function stepWorld(c: Ctx, dt: number): void {
   if (!c.s.home && fogOn(c.rules)) c.s.home = homeOf(c.s); // an older save
   stepFog(c.s, c.rules);
   stepTowns(c, dt);
+  stepVillages(c, dt);
   stepEnding(c, dt);
   stepPlanet(c);
 }
