@@ -98,7 +98,9 @@ function cane(): Part[] {
 
 /** The smith's great hammer. */
 function maul(): Part[] {
-  return [...haft(0.9), { g: new THREE.BoxGeometry(0.09, 0.19, 0.095).translate(0, 0.02, 0.6), tile: "plain", tint: 0x9aa2ac }, { g: new THREE.BoxGeometry(0.105, 0.028, 0.11).translate(0, 0.122, 0.6), tile: "plain", tint: 0x9aa2ac }, { g: new THREE.BoxGeometry(0.105, 0.028, 0.11).translate(0, -0.082, 0.6), tile: "plain", tint: 0x9aa2ac }];
+  // mid grey steel, its two faces dark: it reads on a light ground as on a dark one
+  const face = (y: number): Part => ({ g: new THREE.BoxGeometry(0.11, 0.035, 0.115).translate(0, y, 0.6), tile: "plain", tint: 0x2c2e34 });
+  return [...haft(0.9), { g: new THREE.BoxGeometry(0.095, 0.18, 0.1).translate(0, 0.02, 0.6), tile: "plain", tint: 0x5c626c }, face(0.122), face(-0.082)];
 }
 
 function hoe(): Part[] {
