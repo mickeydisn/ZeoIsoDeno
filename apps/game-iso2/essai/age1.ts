@@ -19,7 +19,7 @@ async function get(cost: Record<string, number>): Promise<void> {
   if (rope && !await p.craft("rope", "matter", rope)) throw new Error("no rope made");
   if (vial) {
     await near("slab");
-    if (!await p.craft("tablet", "matter", vial)) throw new Error("no vial made");
+    if (!await p.craft("tablet", "know", vial)) throw new Error("no vial made");
   }
 }
 async function near(build: string): Promise<void> {
@@ -47,10 +47,9 @@ async function research(id: string, vials: number): Promise<void> {
     await get({ tablet: vials });
     await p.page.keyboard.press("KeyT");
     await wait(500);
-    await p.click(`.zr-card[data-id="${id}"]`);
-    await wait(400);
     await p.shot(`research-${id}`);
-    await p.click("Rechercher").catch(() => {});
+    await p.click("Chercher"); // the window opens on the next useful one
+    await wait(200);
     await p.page.keyboard.press("Escape");
   }
   for (let i = 0; i < 40 && !await has("unlocks", id); i++) await p.pass(5), await wait(200);
@@ -145,8 +144,7 @@ try {
   await p.shot("stopped").catch(() => {});
 }
 log("state", await p.ask("(({ age, time, tools, unlocks, placed, citizens, inventory }) => JSON.stringify({ age, time: Math.round(time), tools, unlocks, placed: placed.map((p) => p.build + (p.built ? '' : '*')).join(), citizens: citizens.length, bag: inventory.slots.map((s) => s.id + s.n).join() }))(__jeu.session.state)").catch(() => "?"));
-await p.page.keyboard.press("Escape");
-await wait(300);
+for (let i = 0; i < 4 && !await p.ask("[...document.querySelectorAll('button')].some((b) => b.textContent.startsWith('Sauver et revenir') && b.offsetWidth)"); i++) await p.page.keyboard.press("Escape"), await wait(400); // the open windows close first
 await p.click("Sauver et revenir au titre", 4).catch(() => log("not saved by the menu"));
 await wait(500);
 log("missing pictures:", await p.ask("[...__iso.missing].join(' ')").catch(() => "?"), "errors:", [...new Set(p.errors)].slice(0, 8));

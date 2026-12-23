@@ -52,6 +52,35 @@ try {
   check("the game goes on where it was", after.n === before.n && after.t >= before.t && JSON.stringify(after.slots) === JSON.stringify(before.slots), { before, after });
   check("its saves have their own prefix", await p.ask("Object.keys(localStorage).every((k) => k.startsWith('iso2.') || !/zeoiso/.test(k))"), await p.ask("Object.keys(localStorage)"));
   await p.shot("loaded");
+  // a path over a step of the land: the earth moves under it, seen from near
+  const line = await p.ask(`(() => { const l = __iso.land(), { x, y } = __iso.scene.player.pos, X = Math.floor(x), Y = Math.floor(y); let best = null;
+    for (let r = 3; r < 40 && !best; r++) for (let a = -r; a <= r && !best; a++) for (const [i, j] of [[a, r], [a, -r], [r, a], [-r, a]]) {
+      const t = Array.from({ length: 10 }, (_, k) => [X + i + k, Y + j]), v = t.map(([u, w]) => l.levelAt(u, w));
+      if (new Set(v).size === 3 && t.every(([u, w]) => !l.land.wetTile(u, w))) { best = { from: { x: X + i, y: Y + j }, to: { x: X + i + 9, y: Y + j }, levels: v }; break; }
+    } return best; })()`);
+  if (line) {
+    const mid = { x: (line.from.x + line.to.x) / 2, y: line.from.y - 2 };
+    await p.walkTo(mid.x, mid.y, 2);
+    await p.shot("slope-before");
+    await p.page.keyboard.press("KeyC");
+    await wait(200);
+    await p.mouse(line.from.x + 0.5, line.from.y + 0.5);
+    await p.page.mouse.down();
+    for (let i = 1; i <= 9; i++) await p.mouse(line.from.x + i + 0.5, line.from.y + 0.5), await wait(60);
+    await p.shot("slope-preview");
+    await p.page.mouse.up();
+    await wait(400);
+    await p.page.keyboard.press("Escape");
+    await p.mouse(mid.x, mid.y);
+    for (let i = 0; i < 4; i++) await p.page.mouse.wheel({ deltaY: -120 });
+    await wait(1500);
+    await p.shot("slope-path");
+    check("a path is laid over a step and the earth moves", await p.ask("!!Object.keys(__jeu.session.state.paths).length && !!Object.keys(__jeu.session.state.earth ?? {}).length"), { line, earth: await p.ask("__jeu.session.state.earth ?? null") });
+  } else check("a step of land near the camp", false);
+  for (let i = 0; i < 80 && await p.ask("__iso.scene.shown.night") < 0.9; i++) await p.pass(10), await wait(120);
+  await wait(1200);
+  check("the night comes", await p.ask("__iso.scene.shown.night") >= 0.9);
+  await p.shot("night");
 } catch (e) {
   check("the trial ends", false, (e as Error).message);
   await p.shot("stopped");

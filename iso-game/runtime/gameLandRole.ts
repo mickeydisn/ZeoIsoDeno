@@ -5,13 +5,16 @@
  */
 import { CHUNK_SIZE } from "@iso-engine/core/const.ts";
 import { GameLand } from "@iso-engine/generator/map/land.ts";
-import { plantPicture } from "@iso-engine/asset/isoLife/trees.ts";
+import { isSnowy, plantPicture } from "@iso-engine/asset/isoLife/trees.ts";
 import type { GameLandWanted } from "@iso-game/protocol/sceneMessages.ts";
 import { landKind } from "@iso-game/render/scene/landKinds.ts";
 import { LAND_SIDE, type LandSquare } from "@iso-game/render/scene/land.ts";
 
 type Asked = { turn: number; make: GameLandWanted } | { turn: number; at: [number, number] };
 type Answer = { turn: number; square: LandSquare } | { failed: string };
+
+/** Snow is where the map is white: a pale biome is grass. */
+const kindAt = (biome: string, wet: boolean, rgb: number[]): number => wet || !isSnowy(rgb) ? landKind(biome, wet, true) : landKind("Glacier", false);
 
 /** Reads the tiles of a square into plain arrays. */
 export function packGameSquare(land: GameLand, cx: number, cy: number): LandSquare {
@@ -25,7 +28,7 @@ export function packGameSquare(land: GameLand, cx: number, cy: number): LandSqua
   for (let i = 0, k = 0; i < LAND_SIDE; i++) {
     for (let j = 0; j < LAND_SIDE; j++, k++) {
       const x = x0 + i, y = y0 + j, [r, g, b] = land.colorAt(x, y), z = s.levels[k] = land.lvlAt(x, y), plant = land.plantAt(x, y, true);
-      s.kinds[k] = landKind(biome(x, y), land.wetTile(x, y));
+      s.kinds[k] = kindAt(biome(x, y), land.wetTile(x, y), [r, g, b]);
       s.colors[k] = r << 16 | g << 8 | b;
       s.low = Math.min(s.low, z);
       s.high = Math.max(s.high, z);

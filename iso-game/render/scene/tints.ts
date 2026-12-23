@@ -8,15 +8,16 @@ export class Tints {
   private ids = new WeakMap<Cell, number>();
   private last = 0;
 
-  of(cell: Cell, color: string): Cell {
+  /** `strength` 1: the plain shape in this colour. */
+  of(cell: Cell, color: string, strength = 0.5): Cell {
     let id = this.ids.get(cell);
     if (!id) this.ids.set(cell, id = ++this.last);
-    const key = `${id}${color}`, known = this.made.get(key);
+    const key = `${id}${color}${strength}`, known = this.made.get(key);
     if (known) return known;
     const { cw, ch } = cell.shape, canvas = new OffscreenCanvas(cw, ch), ctx = canvas.getContext("2d")!;
     ctx.drawImage(cell.image, cell.sx, cell.sy, cw, ch, 0, 0, cw, ch);
     ctx.globalCompositeOperation = "source-atop";
-    ctx.globalAlpha = 0.5;
+    ctx.globalAlpha = strength;
     ctx.fillStyle = color;
     ctx.fillRect(0, 0, cw, ch);
     const tinted: Cell = { ...cell, image: canvas, half: undefined, sx: 0, sy: 0 };

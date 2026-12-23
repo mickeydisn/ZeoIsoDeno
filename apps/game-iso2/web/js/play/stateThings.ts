@@ -27,7 +27,7 @@ const quarters = (p: Placed, def: BuildDef): number =>
 export function buildingThing(p: Placed, def: BuildDef, animated = false): SceneSprite | null {
   const model = modelShown(p, def);
   if (!model) return null;
-  const { x, y, w, h } = boxOf(p.cells), base = { kind: "sprite" as const, id: `bld-${p.id}`, x, y, w, h };
+  const { x, y, w, h } = boxOf(p.cells), base = { kind: "sprite" as const, id: `bld-${p.id}`, x, y, w, h, clear: true };
   if (!p.built && !def.salvage) {
     const side = Math.max(1, Math.min(SITE_SIDE, Math.max(w, h)));
     return { ...base, label: `site_${side}_${Math.min(SITE_STEPS, Math.floor(p.progress * (SITE_STEPS + 1)))}`, dir: "NE" };
@@ -43,11 +43,15 @@ function siteBar(p: Placed): SceneMark[] {
   return [{ kind: "mark", id: `bar-${p.id}`, shape: "bar", ...boxOf(p.cells), up: 58, value: p.progress, color: "#ffc94a" }];
 }
 
+/** The flames of a fire that burns. */
+const flames = (p: Placed, def: BuildDef): SceneThing[] =>
+  p.built && def.role === "fire" ? [{ kind: "sprite", id: `fire-${p.id}`, label: "fx_fire", ...boxOf(p.cells), dir: "NE", fps: 8 }] : [];
+
 export function buildingThings(s: GameState, rules: Rules): SceneThing[] {
   const defs = new Map(rules.builds.map((b) => [b.id, b]));
   return s.placed.flatMap((p): SceneThing[] => {
     const def = defs.get(p.build), thing = def && buildingThing(p, def);
-    return thing ? [thing, ...(def.salvage ? [] : siteBar(p))] : [];
+    return thing ? [thing, ...flames(p, def), ...(def.salvage ? [] : siteBar(p))] : [];
   });
 }
 

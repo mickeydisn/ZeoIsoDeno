@@ -34,8 +34,11 @@ const KINDS: Record<string, number> = {
   Rivière: SAND,
   Océan: SAND,
 };
-/** The forests, meadows and steppes, and any biome made later: grass. */
-export const landKind = (biome: string, water: boolean): number => water ? WATER : KINDS[biome] ?? GRASS;
+/** The forests, meadows and steppes, and any biome made later: grass. `mild`: no snow there. */
+export function landKind(biome: string, water: boolean, mild = false): number {
+  const kind = water ? WATER : KINDS[biome] ?? GRASS;
+  return mild && kind === SNOW ? GRASS : kind;
+}
 
 /** The picture of a plant of the map in the cartoon look: a tree becomes a tall drawn one (white on snow); the rest is kept. */
 export function plantLabel(key: string, kind: number, seed: number): string {

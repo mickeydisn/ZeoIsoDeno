@@ -29,6 +29,9 @@ const rails = (): Poly[] => [
   ...both((s) => box([0, s * 11.8, DECK + 6.5], [91, 4, 3], 0xdfe4ec)),
 ];
 
+/** A rail bridge sits flush: its rails at the height of the track on the banks. */
+const flush = (faces: Poly[]): Poly[] => move(faces, (p) => [p[0], p[1], p[2] - DECK - 6.5]);
+
 const pillar = (stone: boolean): Poly[] =>
   stone
     ? [...box([0, 0, -7], [24, 70, 20], STONE_DARK), ...both((s) => bar([0, s * 40, -17], [0, s * 40, 2], 13, 9, STONE, 4)), ...box([0, 0, 3], [28, 70, 3], STONE)]
@@ -76,13 +79,13 @@ export const WORKS: Record<string, () => Poly[]> = {
   // a bridge wider than one tile: decks side by side, then one guard on each outer edge
   bridge_wood_deck: () => deck(false, DECK, DECK, [], 91),
   bridge_wood_side: () => deck(false, DECK, DECK, [1], 84),
-  bridge_wood_rail: () => [...deck(false, DECK, DECK, []), ...rails()],
+  bridge_wood_rail: () => flush([...deck(false, DECK, DECK, []), ...rails()]),
   bridge_stone_mid: () => [...arch(), ...deck(true)],
   bridge_stone_end: () => deck(true, DECK, 1),
   bridge_stone_pillar: () => pillar(true),
   bridge_stone_deck: () => deck(true, DECK, DECK, [], 91),
   bridge_stone_side: () => [...arch(), ...deck(true, DECK, DECK, [1], 84)],
-  bridge_stone_rail: () => [...arch(), ...deck(true), ...rails()],
+  bridge_stone_rail: () => flush([...arch(), ...deck(true), ...rails()]),
   // DIR is where the belt runs
   belt_tunnel_in: () => hood(18, -1),
   belt_tunnel_out: () => hood(-18, 1),
