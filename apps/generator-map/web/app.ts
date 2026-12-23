@@ -89,6 +89,9 @@ import { bindActions } from "./actions.ts";
 import { bindGameLand } from "./gameLand.ts";
 import { landConf } from "@iso-engine/generator/map/lands.ts";
 
+/** The config the game plays on. */
+const GAME_MAP = "bois-vallee";
+
 export type Block = MapBlock<null>;
 
 export class MapApp {
@@ -434,7 +437,9 @@ export class MapApp {
       const c = this.current;
       if (!c) return;
       // the land of a game is only shown: the config stays as it is
-      this.map.setConf(structuredClone(this.land ? landConf(c.conf, this.land) : c.conf), false);
+      // (a game's land is made from the map the game plays on, whatever config is open)
+      const of = this.land ? this.configs.get(GAME_MAP) ?? c : c;
+      this.map.setConf(structuredClone(this.land ? landConf(of.conf, this.land) : c.conf), false);
     }, delay);
   }
 
