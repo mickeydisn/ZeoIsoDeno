@@ -35,6 +35,10 @@ export interface LaidLine {
   tiles: Point[];
   kind: PathKind;
   earth: [number, number, number | null][];
+  /** Its bridges are high. */
+  high?: boolean;
+  /** A canal dug along `tiles`, not a path. */
+  canal?: boolean;
 }
 
 /** "made" : le joueur a posé ; "taken" : le joueur a repris. */
@@ -90,7 +94,8 @@ export class History {
   /** A line is taken off with its earth given back, or laid again (the rules grade it anew). */
   private line(kind: Step["kind"], line: LaidLine, from: Step[], to: Step[]): Outcome {
     const off = kind === "made";
-    const events = this.send(off ? { type: "path", tiles: line.tiles, on: false, earth: line.earth } : { type: "path", tiles: line.tiles, on: true, kind: line.kind });
+    const high = line.high ? { high: true } : {};
+    const events = this.send(line.canal ? { type: "canal", tiles: line.tiles, on: !off, ...high } : off ? { type: "path", tiles: line.tiles, on: false, earth: line.earth } : { type: "path", tiles: line.tiles, on: true, kind: line.kind, ...high });
     const no = events.find((e) => e.type === "refused");
     if (no?.type === "refused") {
       from.push({ kind, pieces: [], line });

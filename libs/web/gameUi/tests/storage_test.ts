@@ -63,11 +63,11 @@ Deno.test("a full browser: autosaves give their room, then the player is told an
   for (const [k, v] of raw.data) full.data.set(k, v);
   const again = new GameSession(rules, "w", packedStore(full));
   again.onTrouble = (t) => told.push(t);
-  again.state = { ...again.state, log: [{ t: 0, text: "y".repeat(1000) }] };
+  again.state = { ...again.state, log: [{ t: 0, text: "y".repeat(1000) }] } as GameSession["state"];
   assert(again.save(), "the other game's autosave made room");
   assertEquals(full.data.has(autoKey("other", 1)), false);
   const before = full.data.get(saveKey("w"));
-  again.state = { ...again.state, log: Array.from({ length: 900 }, (_, i) => ({ t: i, text: `n${Math.sin(i)}` })) };
+  again.state = { ...again.state, log: Array.from({ length: 900 }, (_, i) => ({ t: i, text: `n${Math.sin(i)}` })) } as GameSession["state"];
   assertEquals([again.save(), again.save()], [false, false]);
   assertEquals(told, ["full"]);
   assertEquals(full.data.get(saveKey("w")), before);
@@ -76,7 +76,7 @@ Deno.test("a full browser: autosaves give their room, then the player is told an
 Deno.test("a half-written save is put aside, not written over in silence", () => {
   const raw = browser(), store = packedStore(raw);
   const game = new GameSession(rules, "w", store);
-  game.state = { ...game.state, log: Array.from({ length: 300 }, (_, i) => ({ t: i, text: "bois" })) };
+  game.state = { ...game.state, log: Array.from({ length: 300 }, (_, i) => ({ t: i, text: "bois" })) } as GameSession["state"];
   game.save();
   const cut = raw.data.get(saveKey("w"))!.slice(0, 200);
   raw.data.set(saveKey("w"), cut);

@@ -2,7 +2,7 @@
 import { count } from "@iso-engine/game/inventory.ts";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import { nameOf, say } from "@iso-engine/game/rules.ts";
-import { kindOf, pathBill } from "@iso-engine/game/roads.ts";
+import { kindOf, pathBill, stockOf } from "@iso-engine/game/roads.ts";
 import type { PathKind, PathTile, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { HudView } from "./screen.ts";
 import { follow, planErase, planRoute, type Route } from "../routing.ts";
@@ -36,6 +36,8 @@ export class RouteTool implements RouteHand {
    * Unset: paths follow the ground as it is.
    */
   earthworks?: WorldView["grade"];
+  /** The bridges of the line are high: boats pass under (a page that has them, `settings.highBridge`). */
+  high = false;
   /** A line was laid and moved earth: what undoing it takes. */
   onLaid: (line: LaidLine) => void = () => {};
   private grade: Grade | null = null;
@@ -151,19 +153,21 @@ export class RouteTool implements RouteHand {
     this.stroke.trail = follow(this.stroke.trail, tile);
     const world = this.routeWorld(rules, st), { start, on } = this.stroke;
     const trail = this.bend === "hand" && !this.straight ? this.stroke.trail : undefined;
-    const key = JSON.stringify([this.kind, this.width(st), start, tile, on, this.bend, this.straight, trail?.length, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);
+    const key = JSON.stringify([this.kind, this.high, this.width(st), start, tile, on, this.bend, this.straight, trail?.length, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);
     if (key !== this.plan.key) {
       const under = on && isBelt(this.kind) ? rules.settings.underMax : undefined;
       const input = { start, end: tile, flip: this.bend === "other", straight: this.straight, trail, ...world, under, belt: isBelt(this.kind) };
       if (on) this.plan = { route: this.widened(planRoute(input), this.width(st), world), erase: [], key };
       else this.plan = { route: null, erase: planErase(input), key };
       const r = this.plan.route;
-      this.grade = r && !r.bad.length && this.earthworks ? this.earthworks(this.kind, this.line(r, st).filter((t) => !world.buildings.some((b) => b.cells.some((c) => c.x === t.x && c.y === t.y))), st) : null;
+      this.grade = r && !r.bad.length && this.earthworks ? this.earthworks(this.kind, this.line(r, st).filter((t) => !world.buildings.some((b) => b.cells.some((c) => c.x === t.x && c.y === t.y))), st, this.lifts(r, st, world.isWater) ? { high: true } : undefined) : null;
+      const room = this.grade?.room; // no room to climb: the tiles missing, or what stands there
       const refused = !!this.grade?.refused; // the ground cannot be made ready: nothing would be laid
       this.scene.draw.route({
         ...(this.grade && !this.grade.refused ? { earth: { ...earthOf(this.grade), bridges: this.grade.bridges } } : {}),
         good: refused ? [] : on ? r!.tiles.filter((t) => !r!.bad.some((b) => b.tile.x === t.x && b.tile.y === t.y)) : this.plan.erase,
-        bad: refused ? r!.tiles : on ? r!.bad.map((b) => b.tile) : [],
+        ...(this.grade?.decks?.length ? { decks: this.grade.decks } : {}),
+        bad: refused ? room ? room.stuck.length ? room.stuck : room.missing : r!.tiles : on ? r!.bad.map((b) => b.tile) : [],
         wet: on && !refused ? r!.tiles.filter((t) => world.isWater(t)) : [],
         erase: !on,
         ...(on ? { kind: this.kind } : {}),
@@ -186,6 +190,8 @@ export class RouteTool implements RouteHand {
     const short = lines.find((l) => l.have < l.need), lack = !!short;
     const cost = lines.length ? lines.map((l) => say(rules, "ui_path_bill", { n: l.need, item: nameOf(rules, l.item), have: l.have })).join(" · ") : say(rules, "ui_path_free");
     const ends = isBelt(this.kind) ? [beltEnds(rules, st, start, tile)] : [];
+    const raised = (this.grade?.decks ?? []).filter((d) => st.decks?.[tileKey(d.x, d.y)] === undefined).length;
+    if (raised) ends.push(`Pont haut : ${(rules.settings.highBridge?.cost ?? []).map((c) => `${c.n * raised} ${nameOf(rules, c.id)} (tu en as ${stockOf(st, rules, c.id)})`).join(" · ")}`);
     if (r.under.length) ends.push(say(rules, "ui_route_under", { n: r.under.length }));
     const hint = this.grade?.refused ? say(rules, this.grade.refused) : short ? say(rules, "ui_path_missing", { n: short.need - short.have, item: nameOf(rules, short.item) }) : r.bad.length ? whyNot(rules, st, r.bad[0].reason) : r.short ? say(rules, "ui_route_wood", { n: r.wood, have: world.bridge.wood }) : r.water ? say(rules, "ui_route_bridge", { n: r.wood, have: world.bridge.wood }) : r.dangling ? say(rules, "ui_route_dangling") : "";
     hud.tip({ name: `${this.nameOfKind(rules)} · ${say(rules, "ui_route_cells", { n: r.tiles.length })}`, gives: cost, more: [...ends, ...(names.length ? [say(rules, "ui_route_links", { names: names.join(", ") })] : [])], hint, far: lack || !!this.grade?.refused || !r.ok && (r.bad.length > 0 || r.short), item: null }, mx, my);
@@ -203,16 +209,22 @@ export class RouteTool implements RouteHand {
       return;
     }
     const r = p.route;
-    if (!r || !r.tiles.length) return;
+    const high = !!r && this.lifts(r, s.state, (t) => this.scene.land.dryTiles([t]) === false);
+    if (!r || (!r.tiles.length && !high)) return;
     if (r.bad.some((b) => b.reason === "need_bridge")) this.onNeedBridge();
     if (r.bad.length) hud.message(whyNot(rules, s.state, r.bad[0].reason), "bad");
     else if (r.short) hud.message(say(rules, "ui_route_wood", { n: r.wood, have: count(s.state.inventory, "wood") }), "bad");
     // the engine needs the whole stroke to see what a belt goes under, and to grade a line without gaps
     else {
       const tiles = this.earthworks ? this.line(r, s.state) : r.under.length ? r.all : r.tiles, before = s.state;
-      s.dispatch({ type: "path", tiles, on: true, kind: this.kind }); // what is missing is said by the refusal
-      if (this.earthworks) this.laid(before, s.state, tiles);
+      s.dispatch({ type: "path", tiles, on: true, kind: this.kind, ...(high ? { high } : {}) }); // what is missing is said by the refusal
+      if (this.earthworks) this.laid(before, s.state, tiles, high);
     }
+  }
+
+  /** The line crosses water, and its bridge is to be high. */
+  private lifts(r: Route, st: GameSession["state"], wet: (p: Point) => boolean): boolean {
+    return this.high && !isBelt(this.kind) && this.line(r, st).some(wet);
   }
 
   /** The tiles of a route as one line (a belt, or a trail one tile wide), else the band of a wide street. */
@@ -220,9 +232,9 @@ export class RouteTool implements RouteHand {
     return r.under.length || this.width(st) === 1 ? r.all : r.tiles;
   }
 
-  private laid(before: GameSession["state"], after: GameSession["state"], tiles: Point[]): void {
+  private laid(before: GameSession["state"], after: GameSession["state"], tiles: Point[], high = false): void {
     const added = tiles.filter((t) => !before.paths[tileKey(t.x, t.y)] && after.paths[tileKey(t.x, t.y)]);
     if (!added.length) return;
-    this.onLaid({ tiles: added, kind: this.kind, earth: earthBack(before.earth, after.earth) ?? [] });
+    this.onLaid({ tiles: added, kind: this.kind, earth: earthBack(before.earth, after.earth) ?? [], ...(high ? { high } : {}) });
   }
 }

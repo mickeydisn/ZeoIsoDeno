@@ -3,7 +3,7 @@
  * land takes tens of milliseconds, never during a picture), plus the changes of this game only (cut trees, painted tiles).
  */
 import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
-import { plantLabel } from "./landKinds.ts";
+import { plantLabel, WATER } from "./landKinds.ts";
 import { terrace } from "@iso-engine/iso/view.ts";
 import type { LandChange } from "@iso-game/protocol/scene.ts";
 
@@ -49,6 +49,7 @@ export class SceneLand {
   private hidden = new Set<number>();
   private paint = new Map<number, number>();
   private raised = new Map<number, number>();
+  private flooded = new Set<number>();
   /** The cartoon look: levels go by whole steps, the trees are the tall drawn ones. */
   terraced = false;
   /** The level answered while a square is not there yet. */
@@ -79,7 +80,7 @@ export class SceneLand {
 
   /** Another land: nothing of this one is kept, its changes neither. */
   reset(): void {
-    for (const kept of [this.made, this.seen, this.asked, this.hidden, this.paint, this.raised]) kept.clear();
+    for (const kept of [this.made, this.seen, this.asked, this.hidden, this.paint, this.raised, this.flooded]) kept.clear();
     this.last = null;
   }
 
@@ -136,6 +137,12 @@ export class SceneLand {
       else this.raised.set(tileKey(x, y), level);
       this.forget(x, y, true);
     }
+    for (const [x, y, wet] of change.wet ?? []) {
+      if (wet) this.flooded.add(tileKey(x, y));
+      else this.flooded.delete(tileKey(x, y));
+      // the shores of the tiles around are drawn on them
+      for (const [i, j] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]]) this.forget(x + i, y + j, false);
+    }
   }
 
   private forget(x: number, y: number, shape: boolean): void {
@@ -146,20 +153,21 @@ export class SceneLand {
 
   private withChanges(made: LandSquare): LandSquare {
     const { cx, cy } = made, x0 = cx * LAND_SIDE, y0 = cy * LAND_SIDE;
-    const levels = made.levels.slice(), colors = made.colors.slice();
-    if (this.raised.size || this.paint.size) {
+    const levels = made.levels.slice(), colors = made.colors.slice(), kinds = this.flooded.size ? made.kinds.slice() : made.kinds;
+    if (this.raised.size || this.paint.size || this.flooded.size) {
       for (let i = 0, k = 0; i < LAND_SIDE; i++) {
         for (let j = 0; j < LAND_SIDE; j++, k++) {
           const key = tileKey(x0 + i, y0 + j);
           levels[k] = this.raised.get(key) ?? levels[k];
           colors[k] = this.paint.get(key) ?? colors[k];
+          if (this.flooded.has(key)) kinds[k] = WATER;
         }
       }
     }
     if (this.terraced) for (let k = 0; k < levels.length; k++) levels[k] = terrace(levels[k]);
     const things = made.things.filter((t) => !this.hidden.has(tileKey(Math.round(t.x), Math.round(t.y))));
     const at = (t: LandThing) => levels[index(Math.round(t.x), Math.round(t.y))];
-    return { cx, cy, levels, colors, kinds: made.kinds, things: things.map((t) => ({ ...t, z: at(t) })), low: Math.min(...levels), high: Math.max(...levels) };
+    return { cx, cy, levels, colors, kinds, things: things.map((t) => ({ ...t, z: at(t) })), low: Math.min(...levels), high: Math.max(...levels) };
   }
 }
 

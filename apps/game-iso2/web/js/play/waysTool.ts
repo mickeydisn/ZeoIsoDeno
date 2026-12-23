@@ -1,0 +1,102 @@
+/**
+ * The hand that draws the ways of the iso page: the paths and rails of the shared tool, and the canals (left button: dig,
+ * right button: fill). What the rules would answer is asked of them before anything is laid, so the hand never promises more.
+ */
+import { canalPrice, type CanalPlan } from "../../../../../libs/engine/game/canal.ts";
+import { tileKey } from "../../../../../libs/engine/game/graph.ts";
+import { stockOf } from "../../../../../libs/engine/game/roads.ts";
+import { nameOf, say } from "../../../../../libs/engine/game/rules.ts";
+import { reduce } from "../../../../../libs/engine/game/state.ts";
+import { widen } from "../../../../../libs/engine/game/streetWidth.ts";
+import type { Point, Rules, WorldView } from "../../../../../libs/engine/game/types.ts";
+import type { StreetWidths } from "../../../../../libs/web/gameUi/play/route.ts";
+import { RouteTool } from "../../../../../libs/web/gameUi/play/routeTool.ts";
+import type { GameScene } from "../../../../../libs/web/gameUi/play/scene.ts";
+import type { HudView } from "../../../../../libs/web/gameUi/play/screen.ts";
+import { follow, straightLine } from "../../../../../libs/web/gameUi/routing.ts";
+import type { GameSession } from "../../../../../libs/web/gameUi/session.ts";
+
+const BLUE = 0x4aa8d8;
+export const CANAL_WIDTHS = [1, 2, 3];
+
+/** What a canal along `tiles` would do now, the words of its refusal, and its price. */
+export function tryCanal(s: GameSession["state"], rules: Rules, view: WorldView, tiles: Point[], on: boolean, high: boolean) {
+  const plan = view.canal!(tiles, s, on), no = reduce(s, { type: "canal", tiles, on, high }, rules, view).events.find((e) => e.type === "refused");
+  return { plan, refused: no?.type === "refused" ? no.text : "", price: on && !plan.refused ? canalPrice(s, rules, plan, high) : [] };
+}
+
+export class WaysTool extends RouteTool {
+  /** The canal is in hand, not a path. */
+  canal = false;
+  canalWidth = 1;
+  /** Set by the page: what the rules ask of its world. */
+  view: WorldView = {};
+  private dug: { on: boolean; start: Point; trail: Point[] } | null = null;
+  private tried: { key: string; tiles: Point[]; plan: CanalPlan; refused: string; price: { id: string; n: number }[] } | null = null;
+
+  constructor(private shown: GameScene, streets: StreetWidths) {
+    super(shown, streets);
+  }
+
+  override get drawing(): boolean {
+    return this.canal ? !!this.dug : super.drawing;
+  }
+
+  override start(button: number, tile: Point | null): void {
+    if (!this.canal) return super.start(button, tile);
+    if (this.dug?.on && button === 2) return this.cancel();
+    if (tile) this.dug = { on: button === 0, start: tile, trail: [tile] };
+  }
+
+  override cancel(): void {
+    this.dug = this.tried = null;
+    super.cancel();
+  }
+
+  override update(rules: Rules, s: GameSession, hud: HudView, tile: Point | null, mx: number, my: number): void {
+    if (!this.canal) return super.update(rules, s, hud, tile, mx, my);
+    const { draw } = this.shown, st = s.state;
+    if (this.dug && !tile) return;
+    if (!this.dug || !tile) {
+      draw.route(null);
+      draw.squares(tile ? widen([tile], this.canalWidth) : [], BLUE);
+      const def = rules.settings.canal, each = (def?.cost ?? []).map((c) => say(rules, "ui_path_each", { n: c.n, item: nameOf(rules, c.id) })).join(" · ");
+      return hud.tip(tile ? { name: "Canal", gives: each, more: ["Pars de l'eau et tire jusqu'où tu veux. Clic droit : reboucher."], hint: "", far: false, item: null } : null, mx, my);
+    }
+    this.dug.trail = this.straight ? straightLine(this.dug.start, tile) : follow(this.dug.trail, tile);
+    const { on, trail } = this.dug, key = JSON.stringify([on, trail, this.canalWidth, this.high, st.placed.length, Object.keys(st.paths).length, Object.keys(st.canals ?? {}).length, (rules.settings.canal?.cost ?? []).map((c) => stockOf(st, rules, c.id))]);
+    if (key !== this.tried?.key) {
+      const tiles = widen(trail, this.canalWidth), { plan, refused, price } = tryCanal(st, rules, this.view, tiles, on, this.high);
+      this.tried = { key, tiles, plan, refused, price };
+      const at = (l: Point[]) => l.map(({ x, y }) => ({ x, y }));
+      draw.squares([], BLUE);
+      draw.route({
+        good: at(plan.dug),
+        wet: on ? at(plan.dug) : [],
+        // refused for something else than the ground (the price, the age): the whole line says so
+        bad: plan.refused ? plan.bad : refused ? at(plan.dug) : [],
+        erase: !on,
+        links: [],
+        on: (x, y) => st.canals?.[tileKey(x, y)] !== undefined,
+        ...(refused ? {} : { earth: { dig: [], fill: at(plan.banks), bridges: at(plan.crossed) } }),
+      });
+    }
+    const { plan, refused, price } = this.tried!, n = plan.dug.length || this.tried!.tiles.length;
+    const bridges = on && plan.crossed.length ? [`${plan.crossed.length > 1 ? `${plan.crossed.length} ponts se font tout seuls` : "Un pont se fait tout seul"}${this.high || plan.crossed.every((t) => t.high) ? ", assez haut pour les bateaux" : ""}`] : [];
+    const cost = price.length ? `Coût : ${price.map((l) => `${l.n} ${nameOf(rules, l.id)} (tu en as ${stockOf(st, rules, l.id)})`).join(" · ")}` : "";
+    hud.tip({ name: `${on ? "Canal" : "Reboucher"} · ${say(rules, "ui_route_cells", { n })}`, gives: cost, more: bridges, hint: refused, far: !!refused, item: null }, mx, my);
+  }
+
+  override end(rules: Rules, s: GameSession, hud: HudView): void {
+    if (!this.canal) return super.end(rules, s, hud);
+    const { dug, tried } = this;
+    this.dug = this.tried = null;
+    this.shown.draw.route(null);
+    if (!dug || !tried) return;
+    // filling passes over what is no canal; nothing said for a simple click on the land
+    if (!dug.on && tried.plan.refused) return;
+    const made = tried.plan.dug.map(({ x, y }) => ({ x, y })), high = this.high ? { high: true } : {};
+    const events = s.dispatch({ type: "canal", tiles: tried.tiles, on: dug.on, ...high }); // a refusal is said by the page
+    if (dug.on && events.some((e) => e.type === "canalChanged")) this.onLaid({ tiles: made, kind: "earth", earth: [], canal: true, ...high });
+  }
+}

@@ -13,6 +13,8 @@ export interface Pose {
   label: string;
   dir: SceneSprite["dir"];
   over?: ScenePart[];
+  /** Sorted this many tiles farther (decks.ts). */
+  behind?: number;
   fps?: number;
 }
 
@@ -27,7 +29,7 @@ interface Kept {
   to: Pose;
 }
 
-const picture = (p: Pose): string => `${p.label} ${p.dir} ${p.fps ?? ""} ${p.over?.map((o) => `${o.label}${o.dx},${o.dy}`).join() ?? ""}`;
+const picture = (p: Pose): string => `${p.label} ${p.dir} ${p.fps ?? ""} ${p.behind ?? ""} ${p.over?.map((o) => `${o.label}${o.dx},${o.dy}`).join() ?? ""}`;
 const near = (a: Pose, b: Pose): boolean => Math.hypot(a.x - b.x, a.y - b.y) < STRAY && Math.abs(a.z - b.z) < STRAY_Z;
 const between = (a: Pose, b: Pose, k: number): Pose => ({ ...a, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k });
 
@@ -65,6 +67,7 @@ export class Gliders {
       h: 1,
       dir: pose.dir,
       ...(pose.over ? { over: pose.over } : {}),
+      ...(pose.behind ? { behind: pose.behind } : {}),
       ...(pose.fps ? { fps: pose.fps } : {}),
       ...(lift(pose) ? { lift: lift(pose) } : {}),
       ...(moves ? { move: { x: round3(to.x), y: round3(to.y), ms: Math.round(end * 1000), lift: lift(to) } } : {}),

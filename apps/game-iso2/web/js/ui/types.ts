@@ -23,8 +23,11 @@ export interface ShellHost {
   /** The settings of what is in hand: turn, in a row, copy, undo... Asked at each drawing. */
   hand?(): HandButton[];
   /** The kind of path in hand, and another one. */
-  pathKind?(): PathKind | null;
-  pickPath?(kind: PathKind): void;
+  pathKind?(): PathKind | "canal" | null;
+  pickPath?(kind: PathKind | "canal"): void;
+  /** The bridges to come are high (boats pass under), and the other way. */
+  highBridge?(): boolean;
+  raiseBridges?(on: boolean): void;
   /** Camera on a tile. */
   look?(x: number, y: number): void;
   zoom?(step: 1 | -1): void;

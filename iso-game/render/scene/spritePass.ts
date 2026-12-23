@@ -190,7 +190,8 @@ export class SpritePass {
       const line = this.tints.of(cell, s.outline, 1), px = Math.max(1, OUTLINE * screen.zoom);
       for (const [dx, dy] of SIDES) this.picture(screen, line, sx + dx * px, sy + dy * px, s.w, s.h, x + y + 0.02, alpha, true);
     }
-    if (this.picture(screen, cell, sx, sy, s.w, s.h, x + y, alpha, true)) {
+    const far = s.behind ?? 0;
+    if (this.picture(screen, cell, sx, sy, s.w, s.h, x + y + far, alpha, true)) {
       if (this.ground.far) this.plantsBefore(Math.round(x), Math.round(y), s.w, s.h);
       for (let i = 0; i < s.w; i++) this.hillsBefore(screen, Math.round(x) + i, Math.round(y), z);
       for (let j = 1; j < s.h; j++) this.hillsBefore(screen, Math.round(x), Math.round(y) + j, z);
@@ -202,7 +203,7 @@ export class SpritePass {
       const top = this.sheets.cell(part.label, part.dir ?? s.dir, part.frame ?? 0);
       if (!top) continue;
       // a part of the whole building (its stock, its lit windows) is cut in strips like it
-      const whole = !part.dx && !part.dy, depth = (whole ? x + y : stripDepth(x, y, stripAt(s.w, s.h, part.dx / SX))) - 0.02;
+      const whole = !part.dx && !part.dy, depth = (whole ? x + y : stripDepth(x, y, stripAt(s.w, s.h, part.dx / SX))) + far - 0.02;
       if (part.glow) this.glow(screen, top, sx, sy, s.w, s.h, shown);
       this.picture(screen, top, sx + part.dx * screen.zoom, sy + part.dy * screen.zoom, s.w, s.h, depth, shown, whole);
     }

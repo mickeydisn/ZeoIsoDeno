@@ -7,9 +7,9 @@ import { isSnowy } from "../../../../../libs/engine/asset/isoLife/trees.ts";
 import type { LandIso } from "./landIso.ts";
 import { earthSides } from "./network/paths.ts";
 
-/** A stone bank under a raised tile, the wall of earth above a dug one (pictures of libs/engine/asset/isoLife/relief.ts). */
-export const bankThings = (land: LandIso): SceneGround[] =>
-  earthSides(land.land.works(), {
+/** A stone bank under a raised tile, the wall of earth above a dug one (pictures of libs/engine/asset/isoLife/relief.ts). `banks`: the ground of the canals, eased in grass. */
+export const bankThings = (land: LandIso, banks: Record<string, unknown> = {}): SceneGround[] =>
+  earthSides(new Map([...land.land.works()].filter(([k]) => !(k in banks))), {
     level: (x, y) => land.levelAt(x, y),
     cover: (x, y) => isSnowy(land.land.colorAt(x, y)) ? "snow" : "grass",
   });

@@ -46,7 +46,7 @@ export class PlantKeeper {
 
   /** The plants under the buildings and the paths are hidden, and come back when these go. */
   syncCovered(s: GameState): void {
-    const { land, draw } = this.scene, want = new Set(Object.keys(s.paths));
+    const { land, draw } = this.scene, want = new Set([...Object.keys(s.paths), ...Object.keys(s.canals ?? {})]);
     for (const p of s.placed) for (const c of p.cells) want.add(tileKey(c.x, c.y));
     // a shrub stands on the corner of its tile: the ones on the far corners lean over what was built
     for (const k of [...want]) {

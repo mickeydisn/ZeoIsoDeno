@@ -52,6 +52,7 @@ import { stepPower } from "./power.ts";
 import { stepRobots } from "./robots.ts";
 import { levelUp, levelUpAll, reconvert, upgrade } from "./upgrade.ts";
 import { dist, finite, give, placedOf, Refusal, spend } from "./common.ts";
+import { canal } from "./canal.ts";
 import { paths } from "./paths.ts";
 import { embark, land } from "./sailing.ts";
 import { railAction } from "./trainActions.ts";
@@ -250,7 +251,9 @@ function handle(c: Ctx, a: Action) {
     case "dismantle":
       return dismantle(c, a.id, a.earth);
     case "path":
-      return paths(c, a.tiles, a.on, a.kind, a.earth);
+      return paths(c, a.tiles, a.on, a.kind, a.earth, a.high);
+    case "canal":
+      return canal(c, a.tiles, a.on, a.high);
     case "research":
       return research(c, a.unlock);
     case "study":

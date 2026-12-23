@@ -5,9 +5,10 @@
 import { boatOf, BoatWays, DWELL, BOAT_SPEED, sailing } from "../../../../../../libs/engine/game/boatWays.ts";
 import { onRoad } from "../../../../../../libs/engine/game/roadTrips.ts";
 import type { GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
-import { quayReach } from "../../../../../../libs/engine/game/waterway.ts";
+import { lowBridges, quayReach } from "../../../../../../libs/engine/game/waterway.ts";
 import { shuttle, shuttleLeg } from "../../../../../../libs/engine/game/wires.ts";
 import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
+import { underDeck } from "./decks.ts";
 import { heading8, levelAt } from "./geo.ts";
 import type { Gliders, Pose } from "./motion.ts";
 import { wagonFor } from "./trains.ts";
@@ -29,16 +30,23 @@ export function onLine(points: Point[], t: number): { x: number; y: number; dx: 
 
 export class Movers {
   private ways: BoatWays;
+  private canals: GameState["canals"];
   /** By robot: where it was and where it goes by itself since then. */
   private robots = new Map<number, { x: number; y: number; vx: number; vy: number; since: number }>();
   /** The state last seen, and when: the game's time goes on from there. */
   private seen: { time: number; since: number } = { time: -1, since: 0 };
 
   constructor(private gliders: Gliders, private land: () => Land, private deck: (x: number, y: number) => number = () => 0) {
-    this.ways = new BoatWays((tiles) => tiles.filter((t) => this.land().water?.(t.x, t.y)));
+    this.ways = this.waysNow();
+  }
+
+  private waysNow(): BoatWays {
+    return new BoatWays((tiles) => tiles.filter((t) => this.land().water?.(t.x, t.y)));
   }
 
   things(s: GameState, rules: Rules, now: number): SceneSprite[] {
+    // a canal dug or filled changes the ways of the boats
+    if (s.canals !== this.canals) this.canals = s.canals, this.ways = this.waysNow();
     if (this.seen.time !== s.time) this.seen = { time: s.time, since: now };
     const passed = Math.min(1, (now - this.seen.since) / 1000), time = (ahead: number) => s.time + passed + ahead;
     const out: SceneSprite[] = [], land = this.land();
@@ -50,7 +58,7 @@ export class Movers {
       add(id, (ahead) => {
         const at = sailing(time(ahead) + offset, sail), points = at.back ? [...way].reverse() : way;
         const p = onLine(points, at.back ? 1 - at.t : at.t), cargo = typeof item === "string" ? item : item(at.back);
-        return { x: p.x, y: p.y, z: ground(p.x, p.y), label: `veh_${look}`, dir: heading8(p.dx, p.dy), ...(cargo ? { over: [{ label: `good_${cargo}`, dx: 0, dy: -18, dir: "NE" }] } : {}) };
+        return { x: p.x, y: p.y, z: ground(p.x, p.y), label: `veh_${look}`, dir: heading8(p.dx, p.dy), behind: underDeck(s.decks, p.x, p.y), ...(cargo ? { over: [{ label: `good_${cargo}`, dx: 0, dy: -18, dir: "NE" }] } : {}) };
       });
 
     const place = (id: number): Point | undefined => id === 0 ? s.home ?? s.world.arrival : s.towns?.find((t) => t.id === id);
@@ -60,7 +68,7 @@ export class Movers {
       // the trains of a link are drawn by the rails when laid: not as movers
       if (!a || !b || /train/.test(link.kind)) continue;
       if (def?.water) {
-        const way = this.ways.way(a, b, new Set(Object.keys(s.bridges)), quayReach(s.placed));
+        const way = this.ways.way(a, b, lowBridges(s), quayReach(s.placed));
         if (!way || way.length < 2) continue;
         const count = Math.min(3, Math.max(level(link.a), level(link.b))) + Number(s.placed.some((p) => p.built && p.build === "shipyard"));
         const look = boatOf(s.age, link.item), sail = way.slice(1).reduce((n, p, i) => n + Math.hypot(p.x - way[i].x, p.y - way[i].y), 0) / BOAT_SPEED[look];
@@ -78,7 +86,7 @@ export class Movers {
     }
     for (const p of s.placed) {
       if (!p.built || p.build !== "fisher") continue;
-      const way = this.ways.fishingWay(p.id, p.cells[0]);
+      const way = this.ways.fishingWay(p.id, p.cells[0], lowBridges(s));
       if (!way || way.length < 2) continue;
       const length = way.slice(1).reduce((n, q, i) => n + Math.hypot(q.x - way[i].x, q.y - way[i].y), 0);
       boat(`fisher:${p.id}`, "barque_peche", way, length / 0.9, p.id * 7, (back) => back ? "fish" : undefined);

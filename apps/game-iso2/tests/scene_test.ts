@@ -19,17 +19,17 @@ import { SceneIso } from "../web/js/play/sceneIso.ts";
 /** A flat dry land with one tree at (8, 9). */
 function fakeLand(level = (_x: number, _y: number) => 0) {
   const taken = new Set<string>(), tree = { x: 8, y: 9, z: 0, sheet: "VoxTree", label: "tree_oak", tree: true };
+  let earth: Record<string, number> = {};
   return new LandIso({
     lvlAt: level,
     naturalAt: level,
     wetTile: () => false,
-    earth: {} as Record<string, number>,
     sync(s: { earth?: Record<string, number> }) {
-      this.earth = s.earth ?? {};
+      earth = s.earth ?? {};
       return s.earth ? [{ x: 0, y: 0 }] : [];
     },
     works() {
-      return new Map(Object.entries(this.earth).map(([k, to]) => [k, { from: 0, to }]));
+      return new Map(Object.entries(earth).map(([k, to]) => [k, { from: 0, to }]));
     },
     colorAt: () => [90, 120, 60],
     trunksNear: () => [],

@@ -78,6 +78,8 @@ export interface SceneSprite {
   moves?: number;
   /** Levels above the ground (a boat on its lock, a bird). */
   lift?: number;
+  /** Drawn as if it stood this many tiles farther (a deck under its train, a boat under the deck). */
+  behind?: number;
   move?: SceneMove;
   /** Becomes half transparent when the player's sprite (`SceneView.player`) is hidden behind it. Default: w x h > 1. */
   fades?: boolean;
@@ -235,4 +237,6 @@ export interface LandChange {
   paint?: { x: number; y: number; color: [number, number, number] | null }[];
   /** `level`: null for the land's own. */
   level?: { x: number; y: number; level: number | null }[];
+  /** Tiles that became water (a canal dug), and those that are the land's own again: [x, y, water]. */
+  wet?: [number, number, boolean][];
 }

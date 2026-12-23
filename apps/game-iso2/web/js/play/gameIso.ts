@@ -6,15 +6,16 @@
 import { facing, rowPlaces, snap } from "../../../../../libs/engine/game/townLaying.ts";
 import { kindRefused } from "../../../../../libs/engine/generator/map/townKind.ts";
 import { openForTown, townAdvice } from "../../../../../libs/web/gameUi/map/townAdvice.ts";
+import { CANAL_WIDTHS, WaysTool } from "./waysTool.ts";
 import { STREET_UNLOCK, widen } from "../../../../../libs/engine/game/streetWidth.ts";
-import type { PathKind } from "../../../../../libs/engine/game/types.ts";
+import { say, unlockOf } from "../../../../../libs/engine/game/rules.ts";
+import type { GameState, PathKind, Rules } from "../../../../../libs/engine/game/types.ts";
 import type { KeyedStore } from "../../../../../libs/web/gameUi/packedStore.ts";
 import { PlayController } from "../../../../../libs/web/gameUi/play/controller.ts";
 import { listenPlay } from "../../../../../libs/web/gameUi/play/input.ts";
 import { readRules, readSounds } from "../../../../../libs/web/gameUi/play/loadPlay.ts";
 import { isoRules } from "./isoRules.ts";
 import { PageScreen } from "../../../../../libs/web/gameUi/play/pageScreen.ts";
-import { RouteTool } from "../../../../../libs/web/gameUi/play/routeTool.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { IsoHud } from "../ui/isoHud.ts";
 import type { HandButton, ShellHost } from "../ui/types.ts";
@@ -30,12 +31,18 @@ export interface GameIsoParts {
   worldId: () => string;
 }
 
+/** Why no high bridge can be made yet, or nothing. */
+const highRefused = (s: GameState, rules: Rules): string => {
+  const needs = rules.settings.highBridge?.needs;
+  return needs && !s.unlocks.includes(needs) ? say(rules, "bridge_high_needs", { need: unlockOf(rules, needs)?.name ?? needs }) : "";
+};
+
 /** The streets of several tiles come with a later age: one tile until the iso page has their buttons. */
 const ONE_TILE = { width: 1, grow: { on: true, set: () => {} }, show: () => {} };
 
 export class GameIso extends PlayController {
   readonly client: SceneClient;
-  private trail: RouteTool;
+  private trail: WaysTool;
   isoHud: IsoHud | null = null;
 
   constructor({ scene, client, host, canvas, store, worldId }: GameIsoParts) {
@@ -46,7 +53,7 @@ export class GameIso extends PlayController {
       hud.useWindows(windows);
       return { hud, windows, day: hud.day };
     });
-    const route = new RouteTool(scene, { unlock: STREET_UNLOCK, widen, picker: ONE_TILE });
+    const route = new WaysTool(scene, { unlock: STREET_UNLOCK, widen, picker: ONE_TILE });
     super({
       scene,
       screen,
@@ -63,10 +70,16 @@ export class GameIso extends PlayController {
     this.trail = route;
     this.view.cold = (at) => scene.cold(at);
     // a path or a rail moves the earth under it; asked of the land shown, which changes with the game
-    this.view.grade = route.earthworks = (kind, tiles, s) => scene.gradedLand.view.grade!(kind, tiles, s);
+    this.view.grade = route.earthworks = (kind, tiles, s, o) => scene.gradedLand.view.grade!(kind, tiles, s, o);
+    this.view.canal = (tiles, s, on) => scene.gradedLand.view.canal!(tiles, s, on);
+    route.view = this.view;
     this.view.plot = (cells, s, r) => scene.gradedLand.view.plot!(cells, s, r);
     this.view.town = (site, s) => scene.gradedLand.view.town!(site, s);
     listenPlay(canvas, this);
+    // the height of the bridges, with a path or a canal in hand
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "KeyU" && !e.repeat && !e.ctrlKey && !e.altKey && this.hand.tool?.kind === "path" && !(e.target instanceof HTMLInputElement)) this.raiseBridges(!route.high);
+    });
     // a town goes where the land suits its kind (forest among trees...): the Map window shows the good place
     townAdvice.check = (at, kind, s, rules) =>
       kindRefused(scene.gradedLand, at, kind, (p) => openForTown(s, rules, p), (p) => !scene.gradedLand.wetTile(p.x, p.y) && !scene.gradedLand.siteRefused(p, s));
@@ -86,7 +99,9 @@ export class GameIso extends PlayController {
     const { camera } = this.client;
     return {
       hand: () => this.handButtons(),
-      pathKind: () => this.hand.tool?.kind === "path" ? this.trail.kindInHand : null,
+      pathKind: () => this.hand.tool?.kind === "path" ? this.trail.canal ? "canal" : this.trail.kindInHand : null,
+      highBridge: () => this.trail.high,
+      raiseBridges: (on) => this.raiseBridges(on),
       pickPath: (kind) => this.pickPath(kind),
       look: (x, y) => this.scene.camera.lookAt({ x: x + 0.5, y: y + 0.5 }, 600),
       zoom: (step) => camera.zoomBy(step > 0 ? 1.25 : 0.8),
@@ -99,9 +114,18 @@ export class GameIso extends PlayController {
     };
   }
 
-  private pickPath(kind: PathKind): void {
+  private pickPath(kind: PathKind | "canal"): void {
     if (this.hand.tool?.kind !== "path") this.hand.pickPath();
-    this.trail.pickKind(kind);
+    this.trail.cancel();
+    this.trail.canal = kind === "canal";
+    if (kind !== "canal") this.trail.pickKind(kind);
+  }
+
+  /** The bridges to come are high, or low again; says what is missing when they cannot be. */
+  private raiseBridges(on: boolean): void {
+    const no = on ? highRefused(this.session!.state, this.rules!) : "";
+    if (no) this.screen.hud.message(no, "bad");
+    else this.trail.high = on;
   }
 
   private handButtons(): HandButton[] {
@@ -109,10 +133,21 @@ export class GameIso extends PlayController {
     if (!hand.tool) return [];
     return [
       ...(hand.tool.kind === "build" ? [{ id: "rotate", icon: "rotate" as const, label: "Tourner", key: "R", press: () => hand.rotate(false) }] : []),
+      ...(hand.tool.kind === "path" ? this.wayButtons() : []),
       { id: "row", icon: "line", label: "En ligne", key: "Maj", on: hand.row, press: () => void (hand.row = !hand.row) },
       { id: "copy", icon: "copy", label: "Copier", on: hand.copying, press: () => void (hand.copying = !hand.copying) },
       { id: "undo", icon: "undo", label: "Annuler", key: "Ctrl Z", ...(hand.history.undoable ? {} : { off: "rien à annuler" }), press: () => hand.undo(false) },
       { id: "drop", icon: "close", label: "Ranger", press: () => hand.set(null) },
+    ];
+  }
+
+  /** With a path or a canal in hand: how high its bridges are, and how wide the canal. */
+  private wayButtons(): HandButton[] {
+    const { trail } = this, s = this.session?.state, canal = this.rules?.settings.canal, no = s && this.rules ? highRefused(s, this.rules) : "";
+    const next = CANAL_WIDTHS[(CANAL_WIDTHS.indexOf(trail.canalWidth) + 1) % CANAL_WIDTHS.length];
+    return [
+      { id: "high", icon: "bridge", label: trail.high ? "Pont haut" : "Pont bas", key: "U", on: trail.high, ...(no ? { off: no } : {}), press: () => this.raiseBridges(!trail.high) },
+      ...(trail.canal ? [{ id: "width", icon: "canal" as const, label: `Largeur ${trail.canalWidth}`, on: trail.canalWidth > 1, ...(s && canal && s.age < canal.wideAge ? { off: `à partir de l'âge ${canal.wideAge}` } : {}), press: () => void (trail.canalWidth = next) }] : []),
     ];
   }
 

@@ -67,6 +67,8 @@ export interface RouteShown {
   on: (x: number, y: number) => boolean;
   /** A page that grades its land: the tiles to dig, to fill, and those a bridge spans (water or a deep hollow). */
   earth?: { dig: Point[]; fill: Point[]; bridges: Point[] };
+  /** The high decks it raises (grade.ts). */
+  decks?: { x: number; y: number; level: number }[];
 }
 
 /** A page that grades its land: what the plot of the building in hand would dig and fill (as `RouteShown.earth`), and its walls. */

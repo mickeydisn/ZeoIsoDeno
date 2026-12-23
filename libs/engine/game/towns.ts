@@ -6,8 +6,9 @@
 import { CARRY_BONUS, CARRY_RANK } from "./cityRules.ts";
 import { SETTLERS, STAY } from "./townLife.ts";
 import { CART, stepTownLife } from "./townLife.ts";
+import { tileKey } from "./graph.ts";
 import { release } from "./walking.ts";
-import { findWaterway, quayReach } from "./waterway.ts";
+import { findWaterway, lowBridges, type Navigable, quayReach } from "./waterway.ts";
 import type { Ctx } from "./ctx.ts";
 import { areaSize, homeOf, revealed } from "./fog.ts";
 import { nameOf } from "./rules.ts";
@@ -53,19 +54,27 @@ export function foundTown(c: Ctx, a: Extract<Action, { type: "foundTown" }>): Wh
   return null;
 }
 
-/** The path tiles laid on water: no boat passes under them. */
-function bridgesOf(c: Ctx): Set<string> {
-  return new Set(Object.keys(c.s.bridges));
+/** The water a boat sails, with the canals of the state: the page shows a canal dug or filled only after the action. */
+function sailable(c: Ctx, filled?: Set<string>): Navigable | undefined {
+  const { canals } = c.s, asked = c.view?.navigable;
+  if (!asked || (!canals && !filled)) return asked;
+  return (tiles) => {
+    const wet = new Set(asked(tiles).map((t) => tileKey(t.x, t.y)));
+    return tiles.filter((t) => {
+      const k = tileKey(t.x, t.y);
+      return canals?.[k] !== undefined || (wet.has(k) && !filled?.has(k));
+    });
+  };
 }
 
-/** After a path was laid or erased on water: the water links that lost or found their way. */
-export function recheckLinks(c: Ctx): void {
-  const { s, rules } = c, navigable = c.view?.navigable;
+/** After a path was laid or erased on water: the water links that lost or found their way. `filled`: the tiles of a canal just filled. */
+export function recheckLinks(c: Ctx, filled?: Set<string>): void {
+  const { s, rules } = c, navigable = sailable(c, filled);
   if (!navigable) return;
   for (const l of s.links ?? []) {
     const a = townAt(s, l.a), b = townAt(s, l.b);
     if (!a || !b || !rules.links?.find((d) => d.id === l.kind)?.water) continue;
-    const open = !!findWaterway(a, b, navigable, bridgesOf(c), quayReach(s.placed));
+    const open = !!findWaterway(a, b, navigable, lowBridges(c.s), quayReach(s.placed));
     if (open === !l.cut) continue;
     if (open) delete l.cut;
     else l.cut = true;
@@ -78,7 +87,7 @@ export function recheckLinks(c: Ctx): void {
  * some water on the way (every 4 tiles); true when it cannot tell at all.
  */
 function canSail(c: Ctx, a: Point, b: Point): boolean {
-  if (c.view?.navigable) return !!findWaterway(a, b, c.view.navigable, bridgesOf(c), quayReach(c.s.placed));
+  if (c.view?.navigable) return !!findWaterway(a, b, c.view.navigable, lowBridges(c.s), quayReach(c.s.placed));
   if (!c.view?.water) return true;
   const n = Math.max(1, Math.floor(Math.hypot(b.x - a.x, b.y - a.y) / 4));
   const tiles = Array.from({ length: n + 1 }, (_, i) => ({ x: Math.round(a.x + ((b.x - a.x) * i) / n), y: Math.round(a.y + ((b.y - a.y) * i) / n) }));
@@ -95,7 +104,11 @@ export function makeLink(c: Ctx, a: Extract<Action, { type: "link" }>): Why | nu
     return { code: "needs_first", vars: { name: def.name, need: rules.unlocks.find((u) => u.id === def.needs)?.name ?? def.needs } };
   }
   if (s.links?.some((l) => l.kind === a.kind && l.a === a.a && l.b === a.b && l.item === a.item)) return { code: "link_exists" };
-  if (def.water && !canSail(c, from, to)) return { code: "need_water", vars: { build: def.name } };
+  if (def.water && !canSail(c, from, to)) {
+    // where high bridges exist, a low one in the way is named
+    const barred = !!rules.settings.highBridge && !!c.view?.navigable && !!findWaterway(from, to, c.view.navigable, new Set(), quayReach(s.placed));
+    return barred ? { code: "bridge_low" } : { code: "need_water", vars: { build: def.name } };
+  }
   const tens = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 10));
   const cost = def.cost.map((st) => ({ id: st.id, n: st.n * tens }));
   const miss = lacking(c, cost);
