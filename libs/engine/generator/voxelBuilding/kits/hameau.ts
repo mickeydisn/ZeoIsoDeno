@@ -15,7 +15,7 @@ import { dryingRack, HAMLET, logBench, vegetables, woodStack } from "./yardThing
 import { SIZE } from "./scaleTable.ts";
 import { BOATS_MOVING } from "./boatsMoving.ts";
 import { WORKS_MOVING } from "./worksMoving.ts";
-import { FORGED_HAND_MOVING } from "./forgedMoving.ts";
+import { FORGED_HAND_MOVING, FORGED_SHOP_MOVING } from "./forgedMoving.ts";
 import { mine, pitHead } from "./forgedPits.ts";
 import { bloomery } from "./forgedKilns.ts";
 import { sawFrame } from "./forgedWorks.ts";
@@ -131,6 +131,7 @@ export const MOVING: Record<string, Moving> = {
   ...WORKS_MOVING,
   ...BOATS_MOVING,
   ...FORGED_HAND_MOVING,
+  ...FORGED_SHOP_MOVING,
   cordier: { parts: [{ part: 1, pivot: [0, CORDIER_Y, CORDIER_AZ], axis: [1, 0, 0], speed: 2.4 }], stand: [1.62, CORDIER_Y, 0], face: [-1, 0, 0] },
   // the sails of the windmill (kit "ages"), turning about the axle that points south
   moulin_vent: { parts: [{ part: 1, pivot: MILL_HUB, axis: [0, 1, 0], speed: 0.9 }] },

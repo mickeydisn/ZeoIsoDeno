@@ -16,7 +16,7 @@ export const FORGED_PALETTE: Record<string, string> = {
   wTimber: "#86633f", wTimberB: "#6d5034", wTimberHi: "#ad8d69", wTar: "#54412f", wEnd: "#c0a076", wSawn: "#b0916a", wRope: "#a4926d", wHide: "#9f876c", wLeather: "#6e4a32",
   wShingle: "#75604a", wShingleB: "#6b5743", wShingleHi: "#806a52", wSlate: "#646764", wSlateB: "#535653", wSlateHi: "#7e817c",
   wStone: "#8a8274", wStoneB: "#6d665a", wStoneHi: "#a89e8a", wBrick: "#96604e", wBrickB: "#7d4f41", wBrickHi: "#ae7f6a",
-  wSlab: "#989082", wSlabB: "#857d70", wSlabHi: "#b0a896", wOil: "#453d32", wDust: "#95825f",
+  wSlab: "#b2a78f", wSlabB: "#a3987f", wSlabHi: "#c5bba3", wOil: "#453d32", wDust: "#a89370",
   wRock: "#a1998a", wRockB: "#87806f", wRockHi: "#bbb29e", wRustHi: "#a87452",
   // painted accents and the matter of ages 8 and 9: sheet, insulators, concrete, glass
   wBlue: "#587490", wTeal: "#628c80", wGreen: "#66845a", wPaint: "#bd7f48", wIns: "#c6c2b2", wConc: "#a8a498", wConcB: "#8f8c82", wConcHi: "#bfbbae", wPane: "#6c878c",
@@ -27,9 +27,9 @@ export const FORGED_PALETTE: Record<string, string> = {
 const made = (material: Material, roles: string): Record<string, Material> => Object.fromEntries(roles.split(" ").map((r) => [r, material]));
 
 export const FORGED_MATERIALS: Record<string, Material> = {
-  ...made("concrete", "wConc wConcB wConcHi"),
+  ...made("concrete", "wConc wConcB wConcHi wSlab wSlabB wSlabHi wDust"),
   ...made("plain", "wPane wIns wRock wRockB wRockHi wRustHi"), ...made("metal", "wBlue wTeal wGreen wPaint wPlate wPlateB wPlateHi wIron wIronHi wBrass wBrassHi wCopper wOchre wRed wSage"),
-  ...made("plain", "wLeather wDust wSoot wPit wRust wRustB wOil wHide wGlass wWater wStone wStoneB wStoneHi wSlab wSlabB wSlabHi"), ...made("wood", "wTimber wTimberB wTimberHi wTar wEnd wSawn"), ...made("twine", "wRope"),
+  ...made("plain", "wLeather wSoot wPit wRust wRustB wOil wHide wGlass wWater wStone wStoneB wStoneHi"), ...made("wood", "wTimber wTimberB wTimberHi wTar wEnd wSawn"), ...made("twine", "wRope"),
   ...made("wood", "wShingle wShingleB wShingleHi"), ...made("slate", "wSlate wSlateB wSlateHi"), 
   ...made("brickwork", "wBrick wBrickB wBrickHi"), ...made("lit", "wGlow wGlowHi wLamp"),
 };

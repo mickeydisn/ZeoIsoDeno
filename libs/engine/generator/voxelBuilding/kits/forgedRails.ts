@@ -9,7 +9,7 @@ import { DERRICK, LATHE, MILL_STONES, ROCK, TURN, TURNTABLE, WAGON_HOOK } from "
 import { ring } from "./forgedRound.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
 
-const lamps = (): Primitive[] => [...lampPost(-1.32, 1.05, 1.1), ...lampPost(1.32, 1.05, 1.1)];
+const lamps = (): Primitive[] => [...lampPost(-1.32, 1.05, 1.1), ...lampPost(1.32, 1.05, 1.1), ...lampPost(1.33, -0.25, 1.3)];
 const count = (fill: number, n: number) => Math.round((fill / 100) * n);
 
 /** The sleeper yard: a yellow derrick slewing a bundle of sleepers beside the long black tar cylinder. */
