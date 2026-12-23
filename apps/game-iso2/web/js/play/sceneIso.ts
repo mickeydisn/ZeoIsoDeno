@@ -18,13 +18,15 @@ import { gesture } from "../../../../../libs/engine/game/tools.ts";
 import type { Citizen, GameEvent, GameState, Point, Rules } from "../../../../../libs/engine/game/types.ts";
 import { weatherAt } from "../../../../../libs/engine/game/weather.ts";
 import { plantPicture } from "../../../../../libs/engine/asset/isoLife/trees.ts";
+import type { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
 import { hasTrunk } from "../../../../../libs/engine/generator/map/plants.ts";
 import type { Aim, GameScene, PlantSeen, SceneCamera, SceneDrawing, SceneLand, SceneModels, SceneMood, ScenePlayer } from "../../../../../libs/web/gameUi/play/scene.ts";
 import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
 import { DrawList } from "./drawList.ts";
 import { Effects } from "./effects.ts";
 import type { LandIso } from "./landIso.ts";
-import { boxOf, ghostThings, routeThings, squareThings, zoneThings } from "./marks.ts";
+import { aimThings, plantUnder, ringOf, TILE_UP } from "./aim.ts";
+import { boxOf, type Earth, ghostThings, routeThings, squareThings, zoneThings } from "./marks.ts";
 import { nightAt } from "./night.ts";
 import { OutingIso } from "./outing.ts";
 import { People } from "./people.ts";
@@ -44,8 +46,8 @@ export interface SceneIsoParts {
   now?: () => number;
 }
 
-/** Px of a tile's height on the screen at zoom 1 (`screenOf` counts `up` in tiles). */
-const TILE_UP = 64;
+/** The dark line round the player: he is seen on the snow too. */
+const OUTLINE = "#22303a";
 /** Tiles round the player where the stumps are drawn. */
 const LEFT_REACH = 40;
 /** Seconds between two looks at the lamps, the weather and the stumps. */
@@ -78,7 +80,7 @@ export class SceneIso implements GameScene {
   private hidden = new Set<string>();
   /** Changes of the land since the last picture. */
   private changed: Required<Omit<LandChange, "paint">> = { hide: [], show: [], level: [] };
-  /** The tiles whose level the game changed, by who asked (`bld-<id>`, later the paths and the rails). */
+  /** The tiles whose level the game changed, by who asked (`bld-<id>`, `earth`: the paths and the rails). */
   private flats = new Map<string, TileLevel[]>();
   private paths: unknown = null;
   private slow = 0;
@@ -100,6 +102,10 @@ export class SceneIso implements GameScene {
 
   get land(): SceneLand {
     return this.parts.land;
+  }
+  /** The land with the levels its paths and rails gave it. */
+  get gradedLand(): GameLand {
+    return this.parts.land.land;
   }
   get models(): SceneModels {
     return this.parts.models;
@@ -161,7 +167,7 @@ export class SceneIso implements GameScene {
   private body(): SceneSprite {
     const { pos, dir, moving, running, boat } = this.walk, gesture = boat !== null ? "stand" : moving ? "walk" : this.doing.left > 0 ? this.doing.name : "stand";
     const round = (v: number) => Math.round(v * 1000) / 1000;
-    return { kind: "sprite", id: "player", label: `man_astronaut_${gesture}`, x: round(pos.x - 0.5), y: round(pos.y - 0.5), w: 1, h: 1, dir, fps: FPS[gesture] * (moving && running ? 1.5 : 1) };
+    return { kind: "sprite", id: "player", label: `man_astronaut_${gesture}`, x: round(pos.x - 0.5), y: round(pos.y - 0.5), w: 1, h: 1, dir, clear: true, outline: OUTLINE, fps: FPS[gesture] * (moving && running ? 1.5 : 1) };
   }
 
   /** What nobody walks through near a point: trunks, buildings, people. */
@@ -234,13 +240,14 @@ export class SceneIso implements GameScene {
       if (this.hidden.has(tileKey(x, y))) this.show(x, y);
       this.slow = 0;
     },
-    covered: () => [],
+    // no plant leans over what is built: a tile round it is cleared
+    covered: (s) => s.placed.flatMap((p) => ringOf(p.cells)),
     streets: () => [],
     aim: (aim, tool) => {
       this.tool = tool;
       this.list.set("aim", aimThings(aim, tool));
     },
-    ghost: (model, cells = [], r = 0, ok = false) => this.list.set("ghost", model ? ghostThings(`bld_${model}`, cells, r, ok) : []),
+    ghost: (model: string | null, cells: Point[] = [], r = 0, ok = false, earth?: Earth) => this.list.set("ghost", model ? ghostThings(`bld_${model}`, cells, r, ok, earth) : []),
     quarter: (q, at) => this.list.set("quarter", q && at ? [{ kind: "mark", id: "quarter", shape: "text", x: at.x, y: at.y, w: 1, h: 1, up: 90, text: q }] : []),
     zone: (zone) => this.list.set("zone", zoneThings(zone)),
     squares: (cells, color) => this.list.set("squares", squareThings(cells, color)),
@@ -256,6 +263,9 @@ export class SceneIso implements GameScene {
   };
 
   private sync(s: GameState, rules: Rules): void {
+    // the earth moved under the paths, first: a building stands on the land as it is now
+    const moved = this.gradedLand.sync(s).length, earth = Object.entries(s.earth ?? {});
+    if (moved || (earth.length && !this.flats.has("earth"))) this.setLevels("earth", earth.map(([key, level]) => ({ x: xy(key)[0], y: xy(key)[1], level })));
     const gone = new Set([...this.flats.keys()].filter((k) => k.startsWith("bld-")));
     for (const p of s.placed) {
       const owner = `bld-${p.id}`;
@@ -326,14 +336,14 @@ export class SceneIso implements GameScene {
 
   /** The levels `owner` gives to some tiles, in the place of those it gave before; none: the land as it was. Only what changes is drawn again. */
   setLevels(owner: string, tiles: TileLevel[]): void {
-    const { land } = this.parts, now = new Map(tiles.map((t) => [tileKey(t.x, t.y), t])), old = this.flats.get(owner) ?? [];
-    for (const { x, y } of old) {
+    const { land } = this.parts, now = new Set(tiles.map((t) => tileKey(t.x, t.y))), old = new Map(this.flats.get(owner)?.map((t) => [tileKey(t.x, t.y), t]));
+    for (const { x, y } of old.values()) {
       if (now.has(tileKey(x, y))) continue;
       land.setLevel(x, y, null);
       this.changed.level.push({ x, y, level: null });
     }
     for (const t of tiles) {
-      if (old.some((o) => o.x === t.x && o.y === t.y && o.level === t.level)) continue;
+      if (old.get(tileKey(t.x, t.y))?.level === t.level) continue;
       land.setLevel(t.x, t.y, t.level);
       this.changed.level.push({ ...t });
     }
@@ -389,35 +399,9 @@ export class SceneIso implements GameScene {
       const near = (c: Point) => Math.hypot(c.x + 0.5 - point.x, c.y + 0.5 - point.y);
       return { ...none, tile: hit.cells.reduce((a, b) => near(b) < near(a) ? b : a), point };
     }
-    const plant = this.plantUnder(sx, sy, tile);
+    const plant = plantUnder(land, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy, tile);
     return { plant, tile, point, far: !!plant && Math.hypot(plant.x - me.x, plant.y - me.y) > reach };
-  }
-
-  /** The plant whose picture, from its foot to its top, is the nearest to the mouse. */
-  private plantUnder(sx: number, sy: number, tile: Point): PlantSeen | null {
-    const { land } = this.parts, { camera } = this, zoom = this.parts.view.camera.view.zoom;
-    let best: PlantSeen | null = null, bestD = Infinity;
-    // a tall plant shows above its foot: those nearer than the ground under the mouse count too
-    for (let down = -1; down <= 8; down++) {
-      for (let across = -3; across <= 3; across++) {
-        if ((down + across) & 1) continue;
-        const p = land.plantAt(tile.x - (down + across) / 2, tile.y - (down - across) / 2);
-        if (!p) continue;
-        const foot = camera.screenOf(land.placeOf(p)), top = p.height * TILE_UP * zoom;
-        const d = Math.hypot(sx - foot.x, Math.max(0, sy - foot.y, foot.y - top - sy));
-        if (d <= Math.max(12, (p.tree ? 26 : 22) * zoom) && d < bestD) best = p, bestD = d;
-      }
-    }
-    return best;
   }
 }
 
 const xy = (key: string) => key.split(",").map(Number) as [number, number];
-
-/** What is aimed at: a gold ring at the foot of a plant (red: out of reach), else the tile. */
-function aimThings({ plant, tile, far }: Aim, tool: boolean): SceneMarkThing[] {
-  if (plant) return [{ kind: "mark", id: "aim", shape: "radius", x: plant.x + 0.5, y: plant.y + 0.5, r: 0.45, color: far ? "#ff5a48" : "#ffd36b" }];
-  if (!tile || tool) return [];
-  return [{ kind: "mark", id: "aim", shape: "tiles", tiles: [[tile.x, tile.y]], color: "#ffffff", alpha: 0.18, edge: true }];
-}
-type SceneMarkThing = Parameters<DrawList["set"]>[1][number];

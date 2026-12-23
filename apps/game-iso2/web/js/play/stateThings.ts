@@ -27,7 +27,7 @@ const quarters = (p: Placed, def: BuildDef): number =>
 export function buildingThing(p: Placed, def: BuildDef, animated = false): SceneSprite | null {
   const model = modelShown(p, def);
   if (!model) return null;
-  const { x, y, w, h } = boxOf(p.cells), base = { kind: "sprite" as const, id: `bld-${p.id}`, x, y, w, h };
+  const { x, y, w, h } = boxOf(p.cells), base = { kind: "sprite" as const, id: `bld-${p.id}`, x, y, w, h, clear: true };
   if (!p.built && !def.salvage) {
     const side = Math.max(1, Math.min(SITE_SIDE, Math.max(w, h)));
     return { ...base, label: `site_${side}_${Math.min(SITE_STEPS, Math.floor(p.progress * (SITE_STEPS + 1)))}`, dir: "NE" };

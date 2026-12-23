@@ -11,7 +11,7 @@ import { SceneCamera } from "../../../libs/engine/iso/camera.ts";
 import { pickTile } from "../../../libs/engine/iso/pick.ts";
 import { toScreen } from "../../../libs/engine/iso/view.ts";
 import { LandIso } from "../web/js/play/landIso.ts";
-import { turnDir } from "../web/js/play/marks.ts";
+import { ghostThings, routeThings, turnDir } from "../web/js/play/marks.ts";
 import { nightAt } from "../web/js/play/night.ts";
 import { SceneIso } from "../web/js/play/sceneIso.ts";
 
@@ -21,6 +21,7 @@ function fakeLand(level = (_x: number, _y: number) => 0) {
   return new LandIso({
     lvlAt: level,
     wetTile: () => false,
+    sync: (s: { earth?: unknown }) => s.earth ? [{ x: 0, y: 0 }] : [],
     colorAt: () => [90, 120, 60],
     trunksNear: () => [],
     plantAt: (x: number, y: number, all = false) => x === 8 && y === 9 && (all || !taken.has("8,9")) ? tree : null,
@@ -68,6 +69,13 @@ Deno.test("a mark is sent once, then only its change or its removal", () => {
   s.draw.ghost(null);
   s.step(0);
   assertEquals(sent[1].drop, ["ghost"]);
+});
+
+Deno.test("the earth to move is shown under a path and round a building in hand", () => {
+  const earth = { dig: [{ x: 1, y: 0 }], fill: [{ x: 2, y: 0 }], bridges: [{ x: 3, y: 0 }] };
+  assertEquals(ghostThings("bld_hut", [{ x: 0, y: 0 }], 0, true, { dig: earth.dig, fill: [] }).map((t) => t.id), ["ghost-dig", "ghost"]);
+  const route = { good: [], wet: [], bad: [], links: [], erase: false, earth } as unknown as Parameters<typeof routeThings>[0];
+  assertEquals(routeThings(route).map((t) => t.id), ["route-dig", "route-fill", "route-bridges"]);
 });
 
 Deno.test("a building turns as its model does: only half turns when it is not square", () => {
@@ -135,6 +143,18 @@ Deno.test("a path may give levels too: only the tiles that change are sent", () 
   s.step(0);
   assertEquals(lands[1].level, [{ x: 2, y: 1, level: null }, { x: 3, y: 1, level: 4 }]);
   assertEquals([1, 2, 3].map((x) => land.levelAt(x, 1)), [2, 0, 4]);
+});
+
+Deno.test("the earth moved under a path is drawn, and drawn again after a load", () => {
+  const { s, lands, land } = scene();
+  const rules = { builds: [], settings: { citizenSpeed: 1 } } as any, state = { placed: [], paths: {}, harvested: {}, citizens: [], earth: { "4,5": 3 } } as any;
+  s.draw.sync(state, rules);
+  s.step(0);
+  assertEquals([lands.at(-1)!.level, land.levelAt(4, 5)], [[{ x: 4, y: 5, level: 3 }], 3]);
+  s.draw.clear();
+  assertEquals(land.levelAt(4, 5), 0);
+  s.draw.sync(state, rules);
+  assertEquals(land.levelAt(4, 5), 3);
 });
 
 Deno.test("the areas not explored are told once, and again when one is found", () => {

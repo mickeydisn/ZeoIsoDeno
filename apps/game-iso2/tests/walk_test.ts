@@ -1,6 +1,7 @@
 /** The player's walk and the people drawn: the keys follow the screen, nobody walks through a trunk, a thing is sent only when it changes. */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import type { GameState, Rules } from "../../../libs/engine/game/types.ts";
+import { LandIso } from "../web/js/play/landIso.ts";
 import { People } from "../web/js/play/people.ts";
 import { dirOf, Walk, type WalkGround } from "../web/js/play/walk.ts";
 
@@ -48,4 +49,12 @@ Deno.test("a citizen who walks is sent once for each goal, one in its hut is not
   assertEquals(b, a);
   assertEquals(people.things(s, rules, 2000, out)[0].label, "man_none_m_stand");
   assertEquals(people.things(s, rules, 2000, () => true), []);
+});
+
+Deno.test("a game starts on the green: past the snow and the water, and where he was when all is white", () => {
+  const land = (green: (x: number) => boolean) =>
+    ({ wetTile: (x: number) => x > 90, colorAt: (x: number) => green(x) ? [120, 170, 90] : [225, 230, 240] }) as unknown as ConstructorParameters<typeof LandIso>[0];
+  const at = new LandIso(land((x) => x > 30)).greenSpot({ x: 0.5, y: 0.5 });
+  assert(at.x - 12 > 30 && at.x + 12 < 92, `${at.x}`);
+  assertEquals(new LandIso(land(() => false)).greenSpot({ x: 0.5, y: 0.5 }), { x: 0.5, y: 0.5 });
 });
