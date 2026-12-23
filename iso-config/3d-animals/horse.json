@@ -229,8 +229,8 @@
  "height": 2.0,
  "gaits": {
   "graze": {
-   "neck": 1.5,
-   "head": -0.5,
+   "neck": 1.4,
+   "head": -1.0,
    "drop": 0.2,
    "reach": 0.08,
    "chest": 0.16

@@ -72,7 +72,7 @@
   },
   "order": [["hl", "hind", 1], ["fl", "front", 1], ["hr", "hind", -1], ["fr", "front", -1]],
   "gaits": {
-    "graze": { "neck": 1.6, "head": -0.65, "drop": 0.12, "reach": 0.06, "chest": 0.1 },
+    "graze": { "neck": 1.5, "head": -0.75, "drop": 0.12, "reach": 0.06, "chest": 0.1 },
     "walk": { "phase": { "hl": 0, "fl": 0.25, "hr": 0.5, "fr": 0.75 }, "duty": 0.68, "stride": 0.28, "lift": 0.07, "bob": 0.008 },
     "run": { "phase": { "hl": 0, "hr": 0.08, "fl": 0.5, "fr": 0.6 }, "duty": 0.38, "stride": 0.36, "lift": 0.14, "bob": 0.05, "pitch": 0.09 }
   }

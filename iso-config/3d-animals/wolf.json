@@ -231,7 +231,7 @@
   "graze": {
    "neck": 1.0,
    "head": 0.1,
-   "drop": 0.06,
+   "drop": 0.18,
    "reach": 0.05,
    "chest": 0.14
   },

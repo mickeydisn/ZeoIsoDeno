@@ -1,13 +1,16 @@
 /**
- * The animals on the grass of the 3D game (sheep for now): small flocks around the view, grazing, wandering, leaving when the player
- * comes. Only the drawing (libs/3d/character/animals/); nothing is drawn far from the eye or seen from the sky.
+ * The wild animals of the 3D game: small flocks in the meadows and the woods around the view, grazing, wandering,
+ * leaving when the player comes (those of the pens are shown by libs/3d/character/animals/show.ts).
+ * Only the drawing (libs/3d/character/animals/); nothing is drawn far from the eye or seen from the sky.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { Scene3D } from "@iso-game/3d/scene.ts";
 import { depthIn, pushOut } from "@iso-game/3d/solids.ts";
-import { Beasts, loadKind } from "../../../libs/3d/character/animals/beast.ts";
+import { Beasts, loadKinds } from "../../../libs/3d/character/animals/beast.ts";
+import { ShownAnimals } from "../../../libs/3d/character/animals/show.ts";
 import { Flock, METRE } from "../../../libs/3d/character/animals/flock.ts";
+import type { Where } from "../../../libs/3d/character/animals/format.ts";
 
 /** Where the animals' files are served, and their list. */
 const BASE = "/game-3d/animals";
@@ -17,6 +20,15 @@ const SQUARE = 20, ODDS = 0.45;
 const REACH = 30, LOST = 55, SEEN = 60;
 /** Where the first flock is looked for, round the first view. */
 const FIRST = [5, 12];
+
+/**
+ * Which habitats a spot offers: woods where trunks stand round it, meadow on open grass. The kinds of a pen are never
+ * wild.
+ */
+function homeOf(x: number, z: number, wheres: Where[], grass: (x: number, z: number) => boolean, trunks: (x: number, z: number) => number, dry: boolean): Where[] {
+  const wooded = dry && trunks(x, z) > 0, meadow = !wooded && grass(x, z) && grass(x + 1.5, z) && grass(x, z + 1.5);
+  return wheres.filter((w) => (wooded && (w === "wood" || w === "any")) || (meadow && (w === "meadow" || w === "any")));
+}
 
 /** A steady chance for each square of each world. */
 function chance(seed: number): () => number {
@@ -41,6 +53,7 @@ export function flockMesh(scene: Scene3D): THREE.Mesh {
   const obstacles = {
     depth: (x: number, z: number, r: number) => depthIn(scene.player.solids(x, z), x, z, r),
     out: (x: number, z: number, r: number) => pushOut(scene.player.solids(x, z), x, z, r),
+    trunks: (x: number, z: number) => world.trunksNear(x, z, 2).length,
   };
   const grass = (x: number, z: number) => {
     const c = world.colorAt(x, z);
@@ -52,9 +65,14 @@ export function flockMesh(scene: Scene3D): THREE.Mesh {
   const herds: Beasts[] = [];
   const drawn = new Map<Flock, Beasts>();
 
-  fetch(`${BASE}/animals.json`).then((res) => res.json()).then(async (names: string[]) => {
-    for (const name of names) {
-      const herd = new Beasts(await loadKind(BASE, name));
+  // the animals the rules show (pens, carts, the fallen) are drawn here too: `userData.shown` once loaded
+  let shown: ShownAnimals | null = null;
+
+  loadKinds(BASE).then((kinds) => {
+    carrier.userData.shown = shown = new ShownAnimals(kinds, ground);
+    carrier.add(shown.group);
+    for (const kind of Object.values(kinds)) {
+      const herd = new Beasts(kind);
       herds.push(herd);
       carrier.add(herd.group);
     }
@@ -62,8 +80,12 @@ export function flockMesh(scene: Scene3D): THREE.Mesh {
 
   /** A flock on a grass spot of the square (or none), made once. */
   const settle = (key: string, x: number, z: number, random: () => number): boolean => {
-    if (!grass(x, z) || !grass(x + 1.5, z) || !grass(x, z + 1.5)) return false;
-    const herd = herds[Math.floor(random() * herds.length)], [least, most] = herd.kind.file.herd.count;
+    const home = homeOf(x, z, herds.map((h) => h.kind.file.herd.where), grass, obstacles.trunks, !!ground(x, z)?.dry);
+    const fit = herds.filter((h) => home.includes(h.kind.file.herd.where));
+    // the first flock the player meets is of sheep
+    const herd = key === "first" ? fit.find((h) => h.kind.name === "sheep") : fit[Math.floor(random() * fit.length)];
+    if (!herd) return false;
+    const [least, most] = herd.kind.file.herd.count;
     const count = key === "first" ? most : least + Math.floor(random() * (most - least + 1));
     const flock = new Flock(x, z, count, herd.kind.file, ground, random, obstacles);
     flocks.set(key, flock);
@@ -107,7 +129,10 @@ export function flockMesh(scene: Scene3D): THREE.Mesh {
     // the same frame may be drawn twice
     if (dt <= 0 && last) return;
     last = now;
-    if (world.grain !== 1) return done();
+    if (world.grain !== 1) {
+      shown?.draw(0, camera, 0, 0);
+      return done();
+    }
     const player = scene.mode === "player" ? scene.player.pos : null;
     populate(player ?? scene.viewPoint);
     view.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -126,6 +151,7 @@ export function flockMesh(scene: Scene3D): THREE.Mesh {
       }
     }
     done();
+    shown?.draw(dt, camera, size, SEEN);
   };
   return carrier;
 }

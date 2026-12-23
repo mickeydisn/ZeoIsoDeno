@@ -33,6 +33,10 @@ export interface Gait {
   lift: number;
   bob: number;
   pitch?: number;
+  /** Metres the head goes to and fro at each step (a hen). */
+  nod?: number;
+  /** Metres the whole body leaves the ground (a rabbit). */
+  hop?: number;
 }
 
 /** How the head goes down to the grass: turns of the neck and head, and how far the neck moves. */
@@ -42,10 +46,21 @@ export interface Graze {
   drop: number;
   reach: number;
   chest: number;
+  /** How far and how often the head goes for a bite (a hen pecks deep and fast). */
+  bite?: number;
+  bites?: number;
 }
+
+/**
+ * Where a kind lives: "meadow", "wood", "any" (both) or "pen" (never wild: only the rules show it). "wary" keeps its
+ * distance instead of running.
+ */
+export type Where = "meadow" | "wood" | "any" | "pen";
 
 /** How a kind lives: animals in a flock, metres a second, tiles of fear, roaming, room and body, tint in the game. */
 export interface HerdData {
+  where: Where;
+  mind: "flee" | "wary";
   count: [number, number];
   walk: number;
   run: number;

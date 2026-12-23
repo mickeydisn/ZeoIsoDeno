@@ -41,6 +41,7 @@ function skinned<M extends THREE.Material>(material: M, poses: THREE.Texture, fr
 
 /** What one kind of animal is drawn with. */
 export interface Kind {
+  name: string;
   file: AnimalFile;
   geometry: THREE.BufferGeometry;
   body: THREE.Material;
@@ -48,7 +49,7 @@ export interface Kind {
   depth: THREE.Material;
 }
 
-export function makeKind(file: AnimalFile, bin: ArrayBuffer, paint: THREE.Texture): Kind {
+export function makeKind(name: string, file: AnimalFile, bin: ArrayBuffer, paint: THREE.Texture): Kind {
   const { mesh } = file;
   const floats = (a: ArrayLike<number>, one: number) => Float32Array.from(a, (v) => v / one);
   const geometry = new THREE.BufferGeometry();
@@ -63,7 +64,7 @@ export function makeKind(file: AnimalFile, bin: ArrayBuffer, paint: THREE.Textur
   const body = skinned(new THREE.MeshPhongMaterial({ map: paint, color: new THREE.Color(...file.herd.tone), shininess: 0, specular: 0x000000, side: THREE.DoubleSide }), poses, "position");
   const line = skinned(new THREE.MeshBasicMaterial({ color: 0x4a3626, side: THREE.BackSide }), poses, `position + normal * ${LINE}`);
   const depth = skinned(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), poses, "position");
-  return { file, geometry, body, line, depth };
+  return { name, file, geometry, body, line, depth };
 }
 
 /** Reads <name>.json, .bin and .webp under `base` (the address where iso-config/3d-animals is served). */
@@ -78,7 +79,15 @@ export async function loadKind(base: string, name: string): Promise<Kind> {
   const paint = await new THREE.TextureLoader().loadAsync(`${base}/${name}.webp`);
   paint.flipY = false;
   paint.anisotropy = 4;
-  return makeKind(file, bin, paint);
+  return makeKind(name, file, bin, paint);
+}
+
+/** Every animal built (animals.json under `base`), by name. */
+export async function loadKinds(base: string): Promise<Record<string, Kind>> {
+  const res = await fetch(`${base}/animals.json`);
+  if (!res.ok) throw new Error(`animals.json: ${res.status}`);
+  const names: string[] = await res.json();
+  return Object.fromEntries(await Promise.all(names.map(async (name) => [name, await loadKind(base, name)] as const)));
 }
 
 export class Beasts {
@@ -92,6 +101,9 @@ export class Beasts {
   private at = new THREE.Vector3();
   private big = new THREE.Vector3();
   private count = 0;
+  private lean = new THREE.Quaternion();
+  private axis = new THREE.Vector3(0, 0, 1);
+  private middle = new THREE.Matrix4();
 
   constructor(readonly kind: Kind, private room = 96) {
     // its own per animal array on the shared points
@@ -116,14 +128,19 @@ export class Beasts {
    * Adds one animal for this frame: its place, its turn, its size in tiles a metre, its clip; `mix` < 1 while it
    * passes from the clip it leaves.
    */
-  put(x: number, y: number, z: number, heading: number, size: number, clip: Clip, cycle: number, from: Clip = clip, fromCycle = 0, mix = 1): void {
+  put(x: number, y: number, z: number, heading: number, size: number, clip: Clip, cycle: number, from: Clip = clip, fromCycle = 0, mix = 1, roll = 0): void {
     if (this.count >= this.room) return;
     let [a, b, share] = rows(clip, cycle);
     if (mix < 1) [a, b, share] = [rows(from, fromCycle)[0], a, mix];
     this.poses.setXYZ(this.count, a, b, share);
     this.matrix.compose(this.at.set(x, y, z), this.turned.setFromAxisAngle(this.up, heading), this.big.setScalar(size));
+    if (roll) {
+      // rolled onto its side, about the middle of its body
+      const half = this.kind.file.height / 2;
+      this.matrix.multiply(this.middle.makeTranslation(half * Math.sin(roll), 0, 0)).multiply(this.middle.makeRotationFromQuaternion(this.lean.setFromAxisAngle(this.axis, roll)));
+    }
     this.meshes[0].setMatrixAt(this.count++, this.matrix);
-    this.contact.put(this.matrix);
+    if (!roll) this.contact.put(this.matrix);
   }
 
   /** After the `put`s of a frame: draws them, ready for the next. */
