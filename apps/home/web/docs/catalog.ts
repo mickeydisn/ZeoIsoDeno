@@ -583,7 +583,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "World by chunks", what: "The window of chunks that follows the view, generated in workers, detail by distance.", where: ["iso-game/3d/chunks.ts", "iso-game/3d/worker.ts", "iso-game/3d/cells.ts"] },
           { name: "Plants, buildings, characters", what: "Models of the voxel editors on the map; the town; who walks.", where: ["iso-game/3d/flora.ts", "iso-game/3d/buildings.ts", "iso-game/3d/city.ts", "iso-game/3d/actors.ts", "iso-game/3d/loadModels.ts"] },
           { name: "Look", what: "Puts a render config on the scene; painted ground and walls, mist, shadows, colours.", where: ["iso-game/3d/render.ts", "iso-game/3d/groundFx.ts", "iso-game/3d/wallFx.ts", "iso-game/3d/effects.ts"] },
-          { name: "Placeable buildings", what: "The buildings the player can place, and what stops the player.", where: ["iso-game/3d/placeableData.ts", "iso-game/3d/placeable.ts", "iso-game/3d/solids.ts"] },
+          { name: "Placeable buildings", what: "The buildings the player can place, and what stops the player.", where: ["libs/engine/generator/voxelBuilding/placeable/placeableData.ts", "iso-game/3d/placeable.ts", "iso-game/3d/solids.ts"] },
           { name: "Chunk layers", what: "Ground, plants, loading, queries and shared state of a chunk; far blocks fused into a few meshes.", where: ["iso-game/3d/chunkGround.ts", "iso-game/3d/chunkPlants.ts", "iso-game/3d/chunkLoading.ts", "iso-game/3d/chunkQueries.ts", "iso-game/3d/chunkState.ts", "iso-game/3d/chunkTypes.ts", "iso-game/3d/fusion.ts"] },
           { name: "Weather and sky", what: "Rain, fog, snow, falling leaves, mist, night windows, pools of light, fires.", where: ["iso-game/3d/weather.ts", "iso-game/3d/fall.ts", "iso-game/3d/mist.ts", "iso-game/3d/night.ts", "iso-game/3d/lights.ts"] },
           { name: "Ground and materials", what: "Shader patterns of ground, ores and the machine-age walls; the ground palette.", where: ["iso-game/3d/oreFx.ts", "iso-game/3d/wallFxWorks.ts", "iso-game/3d/look/palette.ts"] },
@@ -592,7 +592,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Moving things", what: "Vehicles, belts, rails and wires along lines of points.", where: ["iso-game/3d/movers.ts", "iso-game/3d/belts.ts", "iso-game/3d/path.ts"] },
           { name: "Rocket launch", what: "Countdown smoke, flame, climb and camera.", where: ["iso-game/3d/launch.ts", "iso-game/3d/launchFx.ts"] },
           { name: "Player feel and saves", what: "Splash when wading, top view, where the inhabitants were.", where: ["iso-game/3d/splash.ts", "iso-game/3d/topview.ts", "iso-game/3d/actorSave.ts"] },
-          { name: "Later ages", what: "Buildings of ages 6 to 9 and the things that move (one spec each).", where: ["iso-game/3d/placeables/"] },
+          { name: "Later ages", what: "Buildings of ages 6 to 9 and the things that move (one spec each).", where: ["libs/engine/generator/voxelBuilding/placeable/placeables/"] },
           { name: "First camp", what: "The camp that stands in place of the city in the first age.", where: ["iso-game/3d/camp.ts"] },
         ],
       },
@@ -624,7 +624,7 @@ export const DOC_GROUPS: DocGroup[] = [
         title: "Data folders",
         role: "The JSON the game reads and the editors write (a domain per folder).",
         features: [
-          { name: "Game", what: "One rules file per age; the placeable buildings (written from iso-game/3d/placeableData.ts); the render of the 3D.", where: ["iso-config/game-rules/", "iso-config/batiments-posables/", "iso-config/3d-render/", "iso-config/3d-rig/"] },
+          { name: "Game", what: "One rules file per age; the placeable buildings (written from libs/engine/generator/voxelBuilding/placeable/placeableData.ts); the render of the 3D.", where: ["iso-config/game-rules/", "iso-config/batiments-posables/", "iso-config/3d-render/", "iso-config/3d-rig/"] },
           { name: "Assets", what: "Sheets, rows and labels of the sprites; voxel models and kits.", where: ["iso-config/asset-composer/", "iso-config/asset-manager/", "iso-config/asset-sheet-editor/", "iso-config/asset-voxel-env/", "iso-config/asset-voxel-building-kit/", "iso-config/asset-building-kit/"] },
           { name: "Generators", what: "Maps, cities, buildings (graph, recipes, configs), animations.", where: ["iso-config/generator-map/", "iso-config/generator-city/", "iso-config/generator-building-graph/", "iso-config/generator-building-recipe/", "iso-config/building-config/", "iso-config/generator-animation/"] },
         ],
@@ -647,7 +647,7 @@ export const DOC_GROUPS: DocGroup[] = [
 
 /** Recipes: the edits that add something, from iso-game/.agent/AGENT.md. */
 export const RECIPES: { name: string; steps: string }[] = [
-  { name: "Add a building with its own shape", steps: "A builder (rng, fill) in libs/engine/generator/voxelBuilding/kits/forged*.ts, named in the pieces of the kit of its age (e.g. INDUSTRY_PIECES in industry.ts); its line in iso-game/3d/placeables/ under the same id, then deno run -A apps/game-3d/tools/writeConfigs.ts. fill goes from 0 to 1 (the game gives 0 to 100): show the output with the shared count(fill, n) or heaped() of worksParts.ts. 6000 triangles at most and inside its cells: iso-game/3d/tests/placeable*_test.ts. A moving part: tagged(part, ...) and its speed in forgedMoving.ts." },
+  { name: "Add a building with its own shape", steps: "A builder (rng, fill) in libs/engine/generator/voxelBuilding/kits/forged*.ts, named in the pieces of the kit of its age (e.g. INDUSTRY_PIECES in industry.ts); its line in libs/engine/generator/voxelBuilding/placeable/placeables/ under the same id, then deno run -A apps/game-3d/tools/writeConfigs.ts. fill goes from 0 to 1 (the game gives 0 to 100): show the output with the shared count(fill, n) or heaped() of worksParts.ts. 6000 triangles at most and inside its cells: iso-game/3d/tests/placeable*_test.ts. A moving part: tagged(part, ...) and its speed in forgedMoving.ts." },
   { name: "Add a game rule", steps: "The number in the age file of iso-config/game-rules/, read and checked in libs/engine/game/rules.ts, a test first; see libs/engine/game/RULES.md." },
   { name: "Add a tool", steps: "In features/<feature>/<feature>.tools.ts: brushTool({ key, name, icon, category, action }) and add it to the feature's tool list." },
   { name: "Add a feature", steps: "features/<id>/index.ts with defineFeature({ id, tools, handlers, state }), then add it to FEATURES in features/index.ts." },

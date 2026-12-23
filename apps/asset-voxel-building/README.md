@@ -9,7 +9,7 @@ Not to be mixed up with `asset-voxel-building-kit` (3D Building Kits): those are
 ## Edit
 Colour and material of each part, and the numbers the kit already sets, with undo and "Back to the original".
 Saved in `iso-config/asset-voxel-building/<id>.json` (no file: the recipe as written), read by the 3D game at its
-load and by the 2D export (`iso-game/3d/buildingEdits.ts`). Shapes, and drawings that do not go through
+load and by the 2D export (`libs/engine/generator/voxelBuilding/placeable/buildingEdits.ts`). Shapes, and drawings that do not go through
 `placeable()`, are not editable here.
 
 ## Export as 2D IsoAsset

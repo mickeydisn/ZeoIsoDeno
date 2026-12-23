@@ -6,7 +6,7 @@
  */
 import { dryAt, dryPoint } from "@iso-engine/generator/map/dryPoint.ts";
 import { byId } from "../../../libs/web/dom.ts";
-import { setEdit } from "@iso-game/3d/buildingEdits.ts";
+import { setEdit } from "@iso-engine/generator/voxelBuilding/placeable/buildingEdits.ts";
 import { checkEdit } from "@iso-engine/generator/voxelBuilding/edits.ts";
 import { fetchJson } from "../../../libs/web/http.ts";
 import { useBuildModels } from "../../../libs/web/gameUi/buildIcons.ts";

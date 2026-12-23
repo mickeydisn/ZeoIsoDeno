@@ -1,7 +1,9 @@
 /**
  * Les constructions posables de l'âge 1, prêtes à poser sur la grille du jeu.
  *
- *   placeable(id, { x, y, r, seed, fill? })  ->  BuildingMesh (même format que `buildingMeshes`)
+ * The page's meshes of those buildings (`placeable` gives the format of `buildingMeshes`). The buildings themselves,
+ * their tiles and their faces are pure and shared with the iso sheets: libs/engine/generator/voxelBuilding/placeable/.
+ *
  *
  * - (x, y) : la case en haut à gauche de l'emprise (une case = un pas de 1 sur la carte).
  * - r : quarts de tour (0 à 3). L'emprise est carrée, donc elle ne change pas en tournant.
@@ -15,74 +17,16 @@
  * Pur : ni DOM, ni Deno, ni Math.random. Les données viennent de `placeableData.ts`
  * (les mêmes que les JSON de `iso-config/batiments-posables/`).
  */
-import { planTiles, tileFaces, facesMesh } from "@iso-engine/generator/voxelBuilding/generate.ts";
-import { turnPoint } from "@iso-engine/generator/voxelBuilding/edges.ts";
+import { facesMesh } from "@iso-engine/generator/voxelBuilding/generate.ts";
 import { materialId } from "@iso-engine/generator/voxelBuilding/materials.ts";
-import { fillLevel } from "@iso-engine/generator/voxelBuilding/kits/camp.ts";
-import type { ColoredFace, LookConf, ParamTree, Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
+import type { ColoredFace, Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { SMOKE_PART } from "@iso-engine/generator/voxelBuilding/kits/worksMoving.ts";
 import { movingOf } from "@iso-engine/generator/voxelBuilding/kits/hameau.ts";
-import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
 import type { BuildingMesh } from "./buildings.ts";
-import { editedData } from "./buildingEdits.ts";
-import { AGE2, AGE3, LATER_IDS, PIECE_TILE, PLACEABLE_DATA, PLACEABLES, type PlaceableData, type PlaceableDef } from "./placeableData.ts";
+import { placeableFaces, placement, type PlaceOpts, variantOf } from "@iso-engine/generator/voxelBuilding/placeable/placeable.ts";
+import { PLACEABLE_DATA, type PlaceableData } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
 
-export { PLACEABLES, NINE } from "./placeableData.ts";
-export type { PlaceableDef } from "./placeableData.ts";
-
-export interface PlaceOpts {
-  x: number;
-  y: number;
-  /** Quarts de tour, 0 à 3 (tout entier est accepté, il est ramené à 0..3). */
-  r: number;
-  seed: number;
-  fill?: number;
-  size?: number;
-  lvl?: number;
-  /** Numéro du bâtiment pour la page (0 par défaut). */
-  uid?: number;
-  /** Keep the moving parts (see MOVING in the hameau kit) apart in `moving`, for the page to turn them; else everything is one fixed mesh. */
-  split?: boolean;
-}
-
-/** Nombre de variantes de chaque construction. */
-export const VARIANTS = 3;
-
-/** La définition d'une construction (son emprise, son nom). */
-export function placeableDef(id: string): PlaceableDef {
-  const d = PLACEABLES.find((p) => p.id === id);
-  if (!d) throw new Error(`construction posable inconnue : "${id}"`);
-  return d;
-}
-
-/** Le côté du chantier : 1 à 3 cases (2 par défaut). */
-const siteSize = (size?: number): number => Math.max(1, Math.min(3, Math.round(size ?? 2)));
-
-/** L'emprise d'une pose : largeur et hauteur en cases (le chantier prend son `size`). */
-export function footprintSize(id: string, size?: number): { w: number; h: number } {
-  const d = placeableDef(id);
-  if (id === "chantier") return { w: siteSize(size), h: siteSize(size) };
-  return { w: d.w, h: d.h };
-}
-
-/** Les cases couvertes par la pose (vide pour un petit objet de décor). */
-export function footprint(id: string, o: { x: number; y: number; r?: number; size?: number }): { x: number; y: number }[] {
-  const { w, h } = footprintSize(id, o.size), out: { x: number; y: number }[] = [];
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) out.push({ x: o.x + i, y: o.y + j });
-  return out;
-}
-
-/** Quelle variante (0 à 2) donne cette graine : un hachage, jamais Math.random. */
-export const variantOf = (seed: number, id: string): number => ((Math.imul(seed | 0, 2654435761) ^ hashName(id)) >>> 0) % VARIANTS;
-
-/** Les paramètres du kit que la pose change (remplissage, côté du chantier). */
-function overridesFor(id: string, o: PlaceOpts): ParamTree | undefined {
-  if (id === "tas_de_bois") return { fill: fillLevel(o.fill ?? 100) * 25 };
-  if (id === "chantier") return { fill: Math.max(0, Math.min(100, o.fill ?? 0)), span: siteSize(o.size) };
-  // âge 2 : le remplissage (0 à 100) fait grandir le tas de sortie ; sans `fill`, le kit prend 60
-  if (o.fill !== undefined && (AGE2.includes(id) || AGE3.includes(id) || LATER_IDS.includes(id))) return { fill: Math.max(0, Math.min(100, o.fill)) };
-  return undefined;
-}
+export * from "@iso-engine/generator/voxelBuilding/placeable/placeable.ts";
 
 /**
  * Lisse la lumière : un sommet partagé par plusieurs faces prend la moyenne de leurs
@@ -127,41 +71,6 @@ function firesOf(faces: ColoredFace[]): number[] {
   return heaps.flatMap((h) => [h.x, h.low, h.z, (h.top - h.low) * 1.5]);
 }
 
-/** Les faces de la construction dans le repère de la carte, tournées et déplacées sur leur emprise. */
-export function placeableFaces(id: string, o: PlaceOpts, data: PlaceableData = PLACEABLE_DATA): ColoredFace[] {
-  placeableDef(id);
-  data = editedData(data, id);
-  const building = data.buildings[id], base = data.looks[id];
-  if (!building || !base) throw new Error(`données manquantes pour "${id}"`);
-  const over = overridesFor(id, o);
-  const look: LookConf = over ? { ...base, layers: { ...base.layers, H: { ...base.layers.H, overrides: { ...base.layers.H.overrides, ...over } } } } : base;
-  const { plans } = planTiles(look, building, data.kits);
-  const plan = plans.find((p) => p.tile === PIECE_TILE);
-  if (!plan) throw new Error(`"${id}" : case de départ introuvable`);
-  const v = variantOf(o.seed, id);
-  const faces = tileFaces(look, plan, v, {}, v);
-  const { w, h } = footprintSize(id, o.size);
-  // une emprise qui n'est pas carrée (cabane 2 × 3) ne tourne que par demi-tours : elle ne change jamais de cases
-  const q = (((Math.round(o.r) % 4) + 4) % 4) & (w === h ? 3 : 2);
-  // centre de l'emprise : la case (x, y) a son centre en (x, y)
-  const cx = o.x + (Math.max(w, 1) - 1) / 2, cy = o.y + (Math.max(h, 1) - 1) / 2;
-  return faces.map((f) => ({
-    ...f,
-    pts: f.pts.map((p) => {
-      const t = turnPoint(p, q);
-      return [t[0] + cx, t[1] + cy, t[2]] as Vec3;
-    }),
-  }));
-}
-
-/** The frame change of a placed building: quarter turns about the footprint's middle, then the middle's position. */
-function placement(id: string, o: PlaceOpts): { turn: (p: Vec3) => Vec3; dir: (p: Vec3) => Vec3 } {
-  const { w, h } = footprintSize(id, o.size);
-  const q = (((Math.round(o.r) % 4) + 4) % 4) & (w === h ? 3 : 2);
-  const cx = o.x + (Math.max(w, 1) - 1) / 2, cy = o.y + (Math.max(h, 1) - 1) / 2;
-  return { turn: (p) => { const t = turnPoint(p, q); return [t[0] + cx, t[1] + cy, t[2]]; }, dir: (p) => turnPoint(p, q) };
-}
-
 /** Where the drawn puffs stand: one chimney per column of puffs, at its lowest one. */
 function chimneysOf(faces: ColoredFace[]): number[] {
   const columns: { x: number; z: number; low: number; wide: number }[] = [];
@@ -177,14 +86,6 @@ function chimneysOf(faces: ColoredFace[]): number[] {
     const size = Math.min(0.75, Math.max(0.3, c.wide * 1.7)), one = [c.x, c.low - 0.25, c.z, size];
     return size > 0.45 ? [...one, c.x + 0.08, c.low, c.z, size * 1.2] : one;
   });
-}
-
-/** Where the artisan of a workshop with a moving part stands and looks, in the map's frame (x E, z S in the page's frame), or undefined. */
-export function placeableStand(id: string, o: PlaceOpts): { x: number; y: number; fx: number; fz: number } | undefined {
-  const m = movingOf(id, variantOf(o.seed, id));
-  if (!m?.stand || !m.face) return undefined;
-  const pl = placement(id, o), s = pl.turn(m.stand), f = pl.dir(m.face);
-  return { x: s[0], y: s[1], fx: f[0], fz: f[1] };
 }
 
 /** Baked occlusion where a building meets the ground: darker in the lowest half tile. */
