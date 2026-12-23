@@ -2,7 +2,7 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import type { Citizen, GameState } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { byTheFire, facing, goodsOver, smokeThings, walkFps } from "../web/js/play/folk.ts";
+import { byTheFire, facing, goodsOver, smokeThings, standAt, walkFps } from "../web/js/play/folk.ts";
 import { People } from "../web/js/play/people.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
@@ -40,4 +40,10 @@ Deno.test("the pictures of every trade have their five gestures", async () => {
     if (["stand", "walk", "carry", "work", "sit"].some((g) => !labels.includes(g))) bad.push(f.name);
   }
   assertEquals(bad, []);
+});
+
+Deno.test("on a building's ground, one stands before it, not under its picture", () => {
+  const s = state([], [build(3, fire.id, 2)]);
+  assertEquals(standAt(s, who({ x: 5 })), { x: 5, y: 0 });
+  assertEquals([standAt(s, who({ id: 1, x: 2 })), standAt(s, who({ id: 2, x: 2 }))], [{ x: 2, y: -0.55 }, { x: 1.45, y: 0 }]);
 });
