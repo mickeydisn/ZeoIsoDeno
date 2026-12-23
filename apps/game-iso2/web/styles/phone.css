@@ -13,6 +13,7 @@
   .i2-right { right: 6px; width: 196px; }
   .i2-day { padding: 5px 8px 6px; }
   .i2-day-needs { margin: 3px 0; }
+  .i2-right .mp-follow { height: 128px; aspect-ratio: auto; border-width: 3px; }
   .i2-day-sky, .i2-day-line { display: none; }
   .i2-strip { height: 104px; padding: 5px 8px 6px; }
   .i2-card { min-width: 92px; }
@@ -33,7 +34,7 @@
 
 /* lying: what to do, the hour and one alert; the map has its tab */
 @media (max-height: 520px) {
-  .i2-quest, .i2-right .mp-mini, .i2-left .jeu-tuto p { display: none !important; }
+  .i2-quest, .i2-right .mp-mini:not(.mp-follow), .i2-left .jeu-tuto p { display: none !important; }
   .i2-left .jeu-tuto { padding: 6px 10px; }
   .zm-title { flex-direction: row; justify-content: center; align-items: center; gap: 26px; padding: 10px; }
   .zm-title .zm-brand h1 { font-size: 58px; }
@@ -49,7 +50,7 @@
   .i2-msg { max-width: 92vw; margin: 0 auto; }
   .i2-left, .i2-right { top: 62px; }
   .i2-left { width: calc(100vw - 214px); }
-  .i2-right .mp-mini { display: none !important; }
+  .i2-right .mp-mini:not(.mp-follow) { display: none !important; }
   .i2-bottom { max-width: 100vw; }
   .i2-hotbar { justify-content: flex-start; }
   .i2-hotbar .cell { flex: none; }
@@ -76,6 +77,7 @@
 @media (pointer: coarse) {
   .i2-param kbd { display: none; }
   .i2-day-speed { gap: 4px; }
+  .mp-zoom { width: 40px; height: 40px; }
   .i2-day-speed button { min-width: 40px; }
   .iso-skin summary, .i2-dlg summary, .zm-root summary { min-height: 40px; box-sizing: border-box; padding: 9px 0; }
   .ng-swatch { width: 42px; height: 42px; }

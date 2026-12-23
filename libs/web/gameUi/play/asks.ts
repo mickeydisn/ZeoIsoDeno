@@ -18,6 +18,7 @@ export class Asks {
 
   all(): ScreenAsks {
     return {
+      scene: this.play.scene,
       hud: {
         act: (a) => void this.play.act(a),
         craft: (recipe, n) => void this.play.act({ type: "craft", recipe, n }),

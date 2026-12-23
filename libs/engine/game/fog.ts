@@ -38,13 +38,18 @@ function watchers(s: GameState, rules: Rules): { at: Point; areas: number }[] {
   return out;
 }
 
-export function revealed(s: GameState, rules: Rules, x: number, y: number): boolean {
-  if (!fogOn(rules)) return true;
-  const size = areaSize(rules), at = { x, y };
-  if (apart(homeOf(s), at, size) <= ageRadius(s, rules)) return true;
-  if (s.seen_areas?.[`${cell(x, size)},${cell(y, size)}`]) return true;
-  return watchers(s, rules).some((w) => apart(w.at, at, size) <= w.areas);
+/** The same question for many points at once: what the state says is read a single time. */
+export function sight(s: GameState, rules: Rules): (x: number, y: number) => boolean {
+  if (!fogOn(rules)) return () => true;
+  const size = areaSize(rules), home = homeOf(s), radius = ageRadius(s, rules);
+  let seers: ReturnType<typeof watchers> | null = null;
+  return (x, y) => {
+    const at = { x, y };
+    return apart(home, at, size) <= radius || !!s.seen_areas?.[`${cell(x, size)},${cell(y, size)}`] || (seers ??= watchers(s, rules)).some((w) => apart(w.at, at, size) <= w.areas);
+  };
 }
+
+export const revealed = (s: GameState, rules: Rules, x: number, y: number): boolean => sight(s, rules)(x, y);
 
 /** Keeps the areas the player and the scouts see outside the circle of the age. */
 export function stepFog(s: GameState, rules: Rules): void {

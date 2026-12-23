@@ -19,11 +19,14 @@ export function setLand(c: MapConf): void {
 /** Lit from the north-west: brighter where the ground rises, darker behind. */
 export const shade = (rise: number): number => Math.max(0.6, Math.min(1.35, 1 + rise * 0.09));
 
-/** The square of side 2 * half around `home`, or null when the page gave no map. */
-export function landPicture(home: Point, half: number): HTMLCanvasElement | null {
+/** The colour of a point from its colour on the map, whether it is water, and how high it stands above the ground beside it. */
+type Paint = (map: readonly number[], wet: boolean, rise: number) => readonly number[];
+
+/** The square of side 2 * half around `home`, or null when the page gave no map. `paint`: other colours than those of the big map. */
+export function landPicture(home: Point, half: number, paint?: Paint): HTMLCanvasElement | null {
   if (!conf) return null;
   const step = Math.max(1, Math.ceil(2 * half / SIDE)), size = Math.ceil(2 * half / step);
-  const x = home.x - half, y = home.y - half, key = `${x},${y},${step},${size}`;
+  const x = home.x - half, y = home.y - half, key = `${x},${y},${step},${size}${paint ? ":own" : ""}`;
   const known = cache.get(key);
   if (known) return known;
   compiled ??= compileMap(conf);
@@ -33,8 +36,9 @@ export function landPicture(home: Point, half: number): HTMLCanvasElement | null
   const g = canvas.getContext("2d")!, img = g.createImageData(size, size), lvl = r.fields.lvl;
   for (let i = 0; i < size * size; i++) {
     const k = shade(lvl[i] - lvl[Math.max(0, i - size - 1)]) * (r.item[i] >= 0 ? 0.88 : 1);
+    const wet = Math.floor(r.fields.fLvl[i]) < conf.world.waterLvl || r.peakType[i] === 1;
     // water has no ground colour of its own
-    const [red, green, blue] = Math.floor(r.fields.fLvl[i]) < conf.world.waterLvl || r.peakType[i] === 1 ? [62, 112, 150] : [r.rgb[3 * i] * k, r.rgb[3 * i + 1] * k, r.rgb[3 * i + 2] * k];
+    const [red, green, blue] = paint ? paint([r.rgb[3 * i], r.rgb[3 * i + 1], r.rgb[3 * i + 2]], wet, lvl[i] - lvl[i + size] || 0) : wet ? [62, 112, 150] : [r.rgb[3 * i] * k, r.rgb[3 * i + 1] * k, r.rgb[3 * i + 2] * k];
     img.data.set([red, green, blue, 255], 4 * i);
   }
   g.putImageData(img, 0, 0);

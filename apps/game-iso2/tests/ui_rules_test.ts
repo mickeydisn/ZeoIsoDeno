@@ -4,7 +4,8 @@ import { newGame } from "../../../libs/engine/game/state.ts";
 import { checkRules, say as sayRule } from "../../../libs/engine/game/rules.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { openTabs } from "../web/js/ui/shell/tabs.ts";
-import { CATEGORIES, categoryOf, openBuilds, opener } from "../web/js/ui/strips/buildStrip.ts";
+import { categoryOf } from "../../../libs/web/gameUi/build/category.ts";
+import { CATEGORIES, openBuilds, opener } from "../web/js/ui/strips/buildStrip.ts";
 import { missing } from "../web/js/ui/strips/card.ts";
 import { mainQuest } from "../web/js/ui/hud/questCard.ts";
 

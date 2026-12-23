@@ -4,6 +4,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
 import type { BuildDef, GameState, Rules } from "@iso-engine/game/types.ts";
 import { buildList, type ClosedBuild } from "../../../../../../libs/web/gameUi/build/buildList.ts";
+import { categoryOf } from "../../../../../../libs/web/gameUi/build/category.ts";
 import { canPlace } from "../../../../../../libs/web/gameUi/buildIcons.ts";
 import { buildPicture, picturesStamp } from "../buildPictures.ts";
 import { icon, type IconName, picture } from "../icons.ts";
@@ -24,16 +25,6 @@ export const CATEGORIES: readonly Category[] = [
   { id: "move", label: "Transport", icon: "train" },
   { id: "town", label: "Ville", icon: "people" },
 ];
-
-/** The category of a building: each has one, whatever its role. */
-export function categoryOf(b: BuildDef): string {
-  if (b.houses || b.role === "home" || b.role === "house") return "home";
-  if (b.role === "post" || b.role === "nursery" || b.extractor) return "gather";
-  if (b.workshop || b.power || b.pole) return "make";
-  if (b.role === "relay" || b.arm) return "move";
-  if (b.shop || b.role === "decor" || b.role === "school") return "town";
-  return "camp";
-}
 
 /** What can be placed now: one alone of some kinds. */
 export const openBuilds = (s: GameState, rules: Rules): BuildDef[] =>

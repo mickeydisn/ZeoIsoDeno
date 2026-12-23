@@ -13,6 +13,7 @@ import type { StageMode } from "../stage.ts";
 import type { Guide } from "../tutorial.ts";
 import type { TutorialView } from "../tutorialView.ts";
 import type { Said } from "./messages.ts";
+import type { GameScene } from "./scene.ts";
 
 /** The part of the hud the controller speaks to. */
 export type HudView = Pick<
@@ -31,6 +32,8 @@ export interface Target {
 /** What the player asks from the screen: given once by the controller. */
 export interface ScreenAsks {
   hud: HudHandlers;
+  /** The world, for a map that follows the player: only read. */
+  scene: Pick<GameScene, "land" | "camera" | "player" | "mode" | "shift">;
   /** The game now (null: none), for the parts that look at it when clicked. */
   session(): GameSession | null;
   /** Looks at what a line of the tutorial speaks of. */
@@ -100,4 +103,4 @@ export interface PlayScreen {
 }
 
 /** Where a thing of the tutorial is, in the picture of the world. */
-export type Spot = (g: Guide) => { x: number; y: number; width: number; height: number } | null;
+export type Spot = (g: Guide) => { x: number; y: number; width: number; height: number; /** The same, on the ground. */ land?: Point } | null;

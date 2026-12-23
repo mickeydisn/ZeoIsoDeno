@@ -104,6 +104,8 @@ export interface SceneLand {
   blocked(cells: Point[]): string | null;
   /** The colour of the ground at a point, 0 to 255 (the sound of the steps); null: not loaded. */
   colorAt(x: number, y: number): readonly [number, number, number] | null;
+  /** The level a tile is drawn at, for a map with its relief (a view without it: a flat map). */
+  levelAt?(x: number, y: number): number;
 }
 
 /** The drawing: shows the state and the marks of the hand. It never changes the state. */
