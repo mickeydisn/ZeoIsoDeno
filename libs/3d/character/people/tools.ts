@@ -84,7 +84,7 @@ function staff(): Part[] {
 function cane(): Part[] {
   return [
     { g: new THREE.CylinderGeometry(0.026, 0.02, 1.45, 7).rotateX(Math.PI / 2).translate(0, 0, -0.17), tile: "wood" },
-    { g: new THREE.SphereGeometry(0.065, 10, 8).translate(0, 0, 0.6), tile: "rope" },
+    { g: new THREE.SphereGeometry(0.065, 10, 8).translate(0, 0, 0.6), tile: "leather" },
     ...binding([0.48, 0.52]),
   ];
 }
@@ -143,7 +143,7 @@ export function logParts(): Part[] {
 }
 
 /** A wicker basket on the back, full of stones or of plants (`chest`: the joint in the rest pose). */
-export function basketParts(full: "stones" | "plants", chest: THREE.Vector3): (Part & { tint?: number })[] {
+export function basketParts(full: "stones" | "plants" | "bread", chest: THREE.Vector3): (Part & { tint?: number })[] {
   const move = (g: THREE.BufferGeometry, x: number, y: number, z: number) => g.translate(chest.x + x, chest.y + y, chest.z - 0.33 - z);
   const parts: (Part & { tint?: number })[] = [
     { g: move(new THREE.CylinderGeometry(0.25, 0.16, 0.44, 14, 3, true), 0, 0.08, 0), tile: "straps" },
@@ -155,6 +155,9 @@ export function basketParts(full: "stones" | "plants", chest: THREE.Vector3): (P
     if (full === "stones") {
       const stone = new THREE.DodecahedronGeometry(0.085 + (i % 3) * 0.012, 0).rotateX(a).rotateY(a * 2);
       parts.push({ g: move(stone, x, 0.31 + (i % 2) * 0.03, z), tile: "plain", tint: [0x8a8680, 0x6e6a66, 0x9a8c7c][i % 3] });
+    } else if (full === "bread") {
+      const loaf = new THREE.SphereGeometry(0.085, 10, 8).scale(1.15, 0.7, 0.85).rotateY(a).rotateZ(x * 1.5);
+      parts.push({ g: move(loaf, x * 1.2, 0.32 + (i % 3) * 0.035, z), tile: "plain", tint: [0xd8a050, 0xc08038, 0xe8bc70][i % 3] });
     } else {
       const leaf = new THREE.ConeGeometry(0.06, 0.3, 5).rotateZ(-x * 4).rotateX(z * 4);
       parts.push({ g: move(leaf, x, 0.37 + (i % 2) * 0.04, z), tile: "fur", tint: [0x6c8c48, 0x8c9c58, 0x56743c][i % 3] });

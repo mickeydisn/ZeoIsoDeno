@@ -25,6 +25,8 @@ export interface Board {
   tilt?: number;
   ground?: number;
   people?: Record<string, unknown>;
+  /** A warm sun from the side and the cast shadows on the ground, as the validated sheet. */
+  cast?: boolean;
 }
 
 /** A board: rows of figures seen a little from above, `pixels` a metre, with a word under each column. */
@@ -46,7 +48,19 @@ export interface Board {
   for (const [r, row] of rows.entries()) {
     const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(LIGHT.sun, LIGHT.sunOn), herd = new Herd();
     sun.position.set(-5, 9, 6);
-    scene.add(sun, new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyOn), herd.group);
+    scene.add(sun, new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, opts.cast ? LIGHT.skyOn * 0.75 : LIGHT.skyOn), herd.group);
+    if (opts.cast) {
+      renderer.shadowMap.enabled = true;
+      sun.position.set(-7, 7.5, 3.5);
+      sun.intensity = LIGHT.sunOn * 1.15;
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(4096, 1024);
+      Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 3, bottom: -3, near: 1, far: 30 });
+      sun.shadow.bias = -0.0015;
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.45 }));
+      floor.receiveShadow = true;
+      scene.add(floor);
+    }
     row.forEach((s, i) => {
       const matrix = new THREE.Matrix4().makeRotationY(0.35).setPosition((i + 0.5) * cell.w - (columns * cell.w) / 2, 0, 0);
       herd.put({ look: s.look, lod: s.lod ?? 0, clip: s.clip ?? "idle", cycle: s.cycle ?? 0.2, load: s.load }, matrix);

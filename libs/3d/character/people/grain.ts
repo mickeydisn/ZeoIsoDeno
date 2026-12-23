@@ -112,6 +112,31 @@ const bark: Paint = (ctx, random) => {
   }
 };
 
+/** Cloth falling in folds: long soft shadows with a lit side, patched and frayed, never a repeated dash. */
+const folds = (deep: number, lit: number): Paint => (ctx, random) => {
+  worn("rgba(48,32,18,0.3)", "rgba(255,240,210,0.16)", 14)(ctx, random);
+  for (let x = 4; x < 128; x += 13 + random() * 14) {
+    const w = 3 + random() * 6, from = random() * 30;
+    const fade = ctx.createLinearGradient(x - w, 0, x + w, 0);
+    fade.addColorStop(0, "rgba(0,0,0,0)");
+    fade.addColorStop(0.45, `rgba(30,18,8,${deep})`);
+    fade.addColorStop(0.62, `rgba(255,238,205,${lit})`);
+    fade.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = fade;
+    ctx.fillRect(x - w, from, w * 2, 128 - from);
+  }
+  // a patch sewn on, with its stitches
+  for (const [x, y] of [[18, 70], [86, 24]]) {
+    ctx.fillStyle = "rgba(60,38,20,0.28)";
+    ctx.fillRect(x, y, 20, 17);
+    ctx.setLineDash([3, 2.5]);
+    ctx.strokeStyle = "rgba(30,18,8,0.75)";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(x + 1.5, y + 1.5, 17, 14);
+    ctx.setLineDash([]);
+  }
+};
+
 /** Seams sewn down the cloth, on top of the wear. */
 const sewn = (paint: Paint): Paint => (ctx, random) => {
   paint(ctx, random);
@@ -137,6 +162,8 @@ export function makeGrains() {
     rope: mat(texture("#a58c62", worn(dark, light, 160))),
     red: mat(texture("#784238", worn("rgba(40,16,10,0.35)", "rgba(180,130,105,0.25)", 45))),
     wrap: mat(texture("#a89478", wound)),
+    linen: mat(texture("#c0ae90", sewn(folds(0.34, 0.2)))),
+    weave: mat(texture("#8a7862", folds(0.5, 0.24))),
     straps: mat(texture("#6e5038", wound)),
     fur: mat(texture("#a8947a", worn("rgba(45,30,18,0.5)", "rgba(225,208,180,0.5)", 420))),
     steel: new THREE.MeshPhongMaterial({ color: 0x42454a, shininess: 40, specular: 0x333333 }),

@@ -3,7 +3,7 @@
  * (garments.ts). Every piece follows the skeleton, so it fits every body shape.
  */
 import type { Model, Primitive } from "./gltf.ts";
-import { hung, layer, type Vertex } from "./garments.ts";
+import { hung, layer, trim, type Vertex } from "./garments.ts";
 import type * as THREE from "three";
 
 export interface Sewing {
@@ -51,4 +51,25 @@ export function wardrobe({ garment, flesh, skeleton, at, tear }: Sewing): void {
   garment("bib", "cloth", cut((v) => trunk(v) && v.z > 0.03 && v.y > waist - 0.03 && v.y < neck - 0.1 && Math.abs(v.x) < 0.16, 0.06, 14), 500);
   garment("cape", "cloth", hung([flesh], skeleton, neck - 0.07, knee - 0.05, Math.PI * 0.55, Math.PI * 1.45, 0.07, 0.06), 600);
   garment("poncho", "cloth", hung([flesh], skeleton, neck - 0.05, waist - 0.02, -Math.PI, Math.PI, 0.055, 0.07), 700);
+
+  // shirt sleeves rolled up to under the elbow (a thick roll at the end), and the shaft of a tall boot
+  const elbow = Math.abs(at("lowerarm_l").x), shoulder = Math.abs(at("upperarm_l").x), roll = elbow + 0.05;
+  garment("rolled_sleeves", "cloth", layer(flesh, skeleton, (v) => /^(upperarm|lowerarm|clavicle)_/.test(v.joint) && Math.abs(v.x) > shoulder + 0.03 && Math.abs(v.x) < roll + 0.03 && v.y > 1,
+    (v) => 0.028 + 0.028 * Math.max(0, 1 - Math.abs(Math.abs(v.x) - roll + 0.02) / 0.06), 3), 900);
+  garment("boot_shaft", "cloth", layer(flesh, skeleton, (v) => /^(calf|foot)_/.test(v.joint) && v.y > ankle - 0.01 && v.y < ankle + (knee - ankle) * 0.72,
+    (v) => 0.03 + (v.y > ankle + (knee - ankle) * 0.6 ? 0.018 : 0), 4), 700);
+
+  // skirts in layers, open robe, short apron, shoulder cape and stole, each with its sewn edge
+  const edged = (name: string, mesh: Primitive, budget: number) => {
+    garment(name, "cloth", mesh, budget);
+    garment(`${name}_hem`, "cloth", trim(mesh), 200);
+  };
+  edged("underskirt", hung([flesh], skeleton, waist + 0.02, knee - 0.02, -Math.PI, Math.PI, 0.045, 0.025, HIPS), 600);
+  edged("overskirt", hung([flesh], skeleton, waist + 0.04, (waist + knee) / 2 - 0.03, -Math.PI, Math.PI, 0.062, 0.07, HIPS), 600);
+  edged("open_robe", hung([flesh], skeleton, waist + 0.05, ankle + 0.1, 0.42, Math.PI * 2 - 0.42, 0.064, 0.02, HIPS), 700);
+  edged("apron_knee", hung([flesh], skeleton, waist + 0.03, knee - 0.01, -0.78, 0.78, 0.095, 0.02, HIPS), 300);
+  edged("capelet", hung([flesh], skeleton, neck - 0.035, neck - 0.23, -Math.PI, Math.PI, 0.062, 0.035), 700);
+  for (const [name, side] of [["stole_l", 1], ["stole_r", -1]] as const) {
+    edged(name, hung([flesh], skeleton, neck - 0.1, knee + 0.06, side * 0.24 - 0.13, side * 0.24 + 0.13, 0.105, 0.012, HIPS), 100);
+  }
 }

@@ -108,11 +108,26 @@ export function dress(body: Body, ties: Tie[]): void {
     const a = surface(body, -0.028, y, 1), b = surface(body, 0.028, y - 0.03, 1);
     cord(body, "spine_03", [a, a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, 0, 0.008)), b], 0.005, "rope");
   }
+  if (ties.includes("leather_belt")) {
+    for (const [dy, out, high] of [[0.055, 0.02, 0.062], [0.05, 0.027, 0.012], [0.004, 0.027, 0.012]]) {
+      band(body, "pelvis", point(0, hip + dy), point(0, hip + dy - high), 0.34, high > 0.02 ? "leather" : "wood", out);
+    }
+    const buckle = surface(body, 0, hip + 0.025, 1).add(new THREE.Vector3(0, 0, 0.022));
+    wear(body, "pelvis", new THREE.TorusGeometry(0.034, 0.01, 5, 4).rotateZ(Math.PI / 4).translate(buckle.x, buckle.y, buckle.z), "edge");
+  }
+  // the straps of a bib apron: from its corners up over the shoulders, a button on each
+  for (const x of ties.includes("braces") ? [-0.1, 0.1] : []) {
+    const low = surface(body, x, chest - 0.17, 1), front = [low, surface(body, x, chest - 0.1, 1), surface(body, x * 0.95, chest - 0.02, 1)];
+    cord(body, "spine_03", [...front, new THREE.Vector3(x * 1.05, chest + 0.015, 0.01), surface(body, x, chest - 0.05, -1), surface(body, -x, hip + 0.1, -1)], 0.017, "leather");
+    wear(body, "spine_03", new THREE.SphereGeometry(0.02, 8, 6).translate(low.x, low.y, low.z + 0.012), "edge");
+  }
   for (const s of ["l", "r"]) {
     const knee = body.rest(`calf_${s}`), foot = body.rest(`foot_${s}`), leg = (t: number) => knee.clone().lerp(foot, t);
     // a thick sole under each boot
     const sole = new THREE.CylinderGeometry(0.5, 0.5, 0.035, 12).scale(0.17, 1, 0.3).translate(foot.x, 0.018, foot.z + 0.07);
     if (ties.includes("soles")) wear(body, `foot_${s}`, sole, "leather");
+    // the turned-down top of a tall boot
+    if (ties.includes("boot_cuffs")) band(body, `calf_${s}`, leg(0.25), leg(0.36), 0.13, "leather", 0.016);
     if (!ties.includes("cords")) continue;
     for (const t of [0.3, 0.55, 0.8]) band(body, `calf_${s}`, leg(t), leg(t + 0.05), 0.13, "rope", 0.008);
     const elbow = body.rest(`lowerarm_${s}`), wrist = body.rest(`hand_${s}`), arm = (t: number) => elbow.clone().lerp(wrist, t);

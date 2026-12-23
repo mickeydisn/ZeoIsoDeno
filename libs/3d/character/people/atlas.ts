@@ -1,4 +1,4 @@
-/** Every texture of the people in one picture of 4 x 4 tiles: one material for a whole person, one draw. */
+/** Every texture of the people in one picture of 4 tiles a row: one material for a whole person, one draw. */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { makeGrains } from "./grain.ts";
@@ -6,8 +6,11 @@ import type { People } from "./load.ts";
 
 export const TILES = [
   "tunic", "trousers", "red", "wrap", "straps", "fur", "leather", "rope",
-  "wood", "bark", "cut", "plain", "ranger", "skin", "hair", "eyes", "face", "skin_female", "stub", "steel", "edge",
+  "wood", "bark", "cut", "plain", "ranger", "skin", "hair", "eyes", "face", "skin_female", "stub", "steel", "edge", "linen", "weave",
 ] as const;
+
+/** Rows of the atlas (4 tiles a row). */
+export const ROWS = 6;
 /** `steel` and `edge` are the plain tile tinted; `face` is the painted face, when there is one. */
 export type Tile = typeof TILES[number];
 
@@ -24,7 +27,7 @@ const SIDE = 512;
 export function makeAtlas(people: People): THREE.Texture {
   const canvas = document.createElement("canvas");
   canvas.width = SIDE * 4;
-  canvas.height = SIDE * 5;
+  canvas.height = SIDE * ROWS;
   const ctx = canvas.getContext("2d")!, grains = makeGrains() as unknown as Record<string, THREE.MeshPhongMaterial>;
   const put = (image: CanvasImageSource, i: number, upside = false) => {
     ctx.save();
@@ -56,7 +59,7 @@ export function makeAtlas(people: People): THREE.Texture {
 export function makeRelief(people: People): THREE.Texture {
   const canvas = document.createElement("canvas"), boots = people.texture("ranger_normal")!.image, i = TILES.indexOf("ranger");
   canvas.width = SIDE * 4;
-  canvas.height = SIDE * 5;
+  canvas.height = SIDE * ROWS;
   const ctx = canvas.getContext("2d")!;
   ctx.fillStyle = "#8080ff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);

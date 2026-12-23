@@ -115,6 +115,7 @@ export class Poser {
       this.bend("neck_01", -this.shape.stoop * 0.8);
     }
     this.root.updateMatrixWorld(true);
+    if (name === "idle") this.ease();
     // the log rests on the left shoulder, across it from back to front
     const shoulder = this.local("upperarm_l"), along = new THREE.Vector3(0.45, -0.12, 0.88).normalize();
     this.log.position.set(shoulder.x - 0.03, shoulder.y + 0.2, shoulder.z - 0.09);
@@ -135,6 +136,22 @@ export class Poser {
     const bone = this.bones[joint], above = bone.parent!.getWorldQuaternion(new THREE.Quaternion());
     const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), angle);
     bone.quaternion.premultiply(above.clone().invert().multiply(turn).multiply(above));
+  }
+
+  /** Standing at ease: feet under the hips, the weight on the left leg, the right foot a little forward and free. */
+  private ease(): void {
+    this.root.updateMatrixWorld(true);
+    const b = this.bones, hips = { l: this.local("thigh_l"), r: this.local("thigh_r") };
+    const feet = (["l", "r"] as const).map((s) => {
+      const foot = this.local(`foot_${s}`);
+      return [s, new THREE.Vector3(hips[s].x * (s === "l" ? 0.95 : 1.3), foot.y, s === "l" ? -0.01 : 0.13)] as const;
+    });
+    b.pelvis.position.add(new THREE.Vector3(0.025, 0, 0).applyQuaternion(b.root.quaternion.clone().invert()));
+    this.root.updateMatrixWorld(true);
+    for (const [s, target] of feet) {
+      reach(b[`thigh_${s}`], b[`calf_${s}`], b[`foot_${s}`], this.world(target), new THREE.Vector3(s === "l" ? 0.1 : -0.25, 0, 1));
+      this.root.updateMatrixWorld(true);
+    }
   }
 
   /** The hands of the stance, each from its shoulder. */

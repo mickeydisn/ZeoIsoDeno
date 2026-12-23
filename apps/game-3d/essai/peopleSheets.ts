@@ -37,7 +37,12 @@ try {
   };
 
   for (const sheet of asked) {
-    if (sheet === "valides") await board("valides-3", [validated], 270, ["mineur", "bûcheron", "cueilleuse"], { tilt: 0.62, ground: 0x352820 });
+    if (sheet === "valides") await board("valides-4", [validated], 270, ["mineur", "bûcheron", "cueilleuse"], { tilt: 0.62, ground: 0x352820, cast: true });
+    if (sheet === "trois") {
+      const three = [who("male", "cook"), who("female", "scholar"), validated[1], who("female", "farmer", 1), who("male", "scholar")];
+      const rows = [["walk", 0.3], ["idle", 0.2]].map(([clip, cycle]) => three.map((s, i) => (i === 2 && clip === "walk" ? { ...s, clip: "carry", cycle, load: 1 } : { ...s, clip, cycle, load: 0 })));
+      await board("metiers-4", rows, 270, ["cuisinier", "savante", "bûcheron validé", "fermière", "savant"], { tilt: 0.62, ground: 0x352820, cast: true });
+    }
     if (sheet === "corps") {
       const people: Record<string, unknown> = {};
       const rows = SEXES.map((sex) => SHAPES.map((shape) => {
@@ -79,8 +84,8 @@ try {
       });
       await p.addStyleTag({ content: ".jeu-hud, [class*=tip] { visibility: hidden }" });
       await wait(9000);
-      await p.screenshot({ path: `${out}/village-3.png` as any });
-      console.log("written village-3");
+      await p.screenshot({ path: `${out}/village-4.png` as any });
+      console.log("written village-4");
     }
   }
 } finally {

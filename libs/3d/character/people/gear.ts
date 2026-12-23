@@ -28,6 +28,21 @@ const ring = (radius: number, thick: number) => new THREE.TorusGeometry(radius, 
 const ball = (radius: number) => new THREE.SphereGeometry(radius, 10, 8);
 const dome = (radius: number) => new THREE.SphereGeometry(radius, 14, 7, 0, Math.PI * 2, 0, Math.PI * 0.52);
 
+/** A thing held in the left hand, drawn hanging (`-y` = down): at rest the arm lies along +x, so it is turned. */
+function held(rest: Rest, g: THREE.BufferGeometry, tile: Tile, tint?: number): Gear {
+  return on(rest, "hand_l", g.rotateZ(Math.PI / 2), 0.08, 0, 0.01, tile, tint);
+}
+
+const lathe = (profile: [number, number][], sides = 16) => new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), sides);
+/** A soft bag, its flap and toggle, on the belt at (x, z) from the hips. */
+function bag(rest: Rest, x: number, y: number, z: number, size: number, tint = 0xb89878): Gear[] {
+  return [
+    on(rest, "pelvis", ball(size).scale(1, 1.05, 0.62), x, y, z, "leather", tint),
+    on(rest, "pelvis", ball(size * 1.04).scale(1, 0.45, 0.66), x, y + size * 0.55, z + 0.006, "leather", 0x806048),
+    on(rest, "pelvis", ball(size * 0.16), x, y + size * 0.3, z + size * 0.66, "cut", 0xe0c090),
+  ];
+}
+
 /** Over the shoulders: a half ring of cloth or pelt, down the back by `long`. */
 function mantle(rest: Rest, tile: Tile, tint: number, long: number): Gear[] {
   const cape = new THREE.SphereGeometry(0.31, 16, 6, 0, Math.PI * 2, 0, Math.PI * 0.42).scale(1.12, 0.62, 0.86);
@@ -47,9 +62,12 @@ function hat(rest: Rest, g: THREE.BufferGeometry, y: number, tile: Tile, tint?: 
 const cap = (radius: number, share = 0.5) => new THREE.SphereGeometry(radius, 16, 8, 0, Math.PI * 2, 0, Math.PI * share);
 
 export const GEAR: Record<string, Make> = {
-  straw_hat: (r) => [hat(r, cylinder(0.245, 0.26, 0.018, 20), 0.065, "rope", 0xf0d488), hat(r, cylinder(0.1, 0.14, 0.09, 14), 0.11, "rope", 0xe8c878), hat(r, ring(0.135, 0.016), 0.085, "leather", 0x7c4c30)],
-  /** The cook: a soft linen crown gathered on a band. */
-  cook_cap: (r) => [hat(r, cylinder(0.135, 0.145, 0.06, 14), 0.07, "rope", 0xd8c8a4), hat(r, ball(0.15).scale(1.05, 0.62, 1.05), 0.145, "rope", 0xfff4dc, -0.015)],
+  straw_hat: (r) => [hat(r, lathe([[0.1, 0.05], [0.17, 0.062], [0.235, 0.048], [0.245, 0.062], [0.17, 0.08], [0.11, 0.075]], 24), 0.02, "wrap", 0xffdc90, -0.03), hat(r, cap(0.125).scale(1, 0.8, 1), 0.085, "wrap", 0xf8d488, -0.03), hat(r, ring(0.125, 0.017), 0.092, "leather", 0xa05838, -0.03)],
+  /** The cook: a low linen cap, puffed over its stitched band. */
+  cook_cap: (r) => [
+    hat(r, cylinder(0.15, 0.155, 0.055, 18), 0.055, "leather", 0xa87858),
+    hat(r, lathe([[0.15, 0.08], [0.185, 0.12], [0.165, 0.165], [0.09, 0.19], [0, 0.195]], 18), 0, "linen", 0xfff8e8, -0.01),
+  ],
   skull_cap: (r) => [hat(r, cap(0.158).scale(1, 0.85, 1.06), 0.02, "leather", 0x5c463c), hat(r, ring(0.158, 0.012), 0.025, "rope", 0x8c7858)],
   scholar_cap: (r) => [hat(r, cap(0.162).scale(1, 0.95, 1.08), 0.03, "rope", 0x505878), hat(r, ring(0.16, 0.02), 0.03, "rope", 0xc0a060), hat(r, ball(0.028), 0.19, "rope", 0xc0a060)],
   /** A cloth tied over the hair, its tail down the neck. */
@@ -97,17 +115,50 @@ export const GEAR: Record<string, Make> = {
     on(r, BACK, box(0.34, 0.3, 0.16), 0, -0.08, -0.3, "leather", 0x9a7c60),
     ...[-0.1, 0, 0.1].map((x, i) => on(r, BACK, cylinder(0.042, 0.042, 0.4, 8).rotateZ(x * -2.5), x, 0.16 + (i % 2) * 0.04, -0.3, "wrap", 0xf8ecd0)),
   ],
-  /** The cook: an iron pot hanging at the left hand. */
+  /** The cook: a round iron pot with its lid, carried by the handle in the left hand. */
   hand_pot: (r) => [
-    on(r, "pelvis", ball(0.14).scale(1, 0.9, 1), 0.42, -0.1, 0.14, "plain", 0x4c4844),
-    on(r, "pelvis", ring(0.11, 0.022), 0.42, 0.01, 0.14, "plain", 0x6c645c),
-    on(r, "pelvis", ring(0.1, 0.01).rotateX(Math.PI / 2), 0.42, 0.07, 0.14, "steel"),
+    held(r, new THREE.TorusGeometry(0.105, 0.011, 6, 18, Math.PI).translate(0, -0.14, 0), "steel"),
+    held(r, lathe([[0, -0.34], [0.09, -0.33], [0.14, -0.27], [0.135, -0.19], [0.11, -0.155]]), "steel", 0xd8c8b8),
+    held(r, ring(0.115, 0.018).translate(0, -0.155, 0), "plain", 0x8c8078),
+    held(r, lathe([[0.11, -0.155], [0.07, -0.135], [0, -0.128]]), "steel"),
+    held(r, ball(0.022).translate(0, -0.12, 0), "wood"),
   ],
-  /** The scholar: a case of scrolls slung across the back, and one open in hand. */
+  /** The cook: wooden spoons hanging from the belt, and his bag of herbs. */
+  kitchen: (r) => [
+    ...[-0.25, -0.2].map((x, i) => on(r, "pelvis", cylinder(0.012, 0.012, 0.2, 6).rotateZ(i * 0.15 - 0.07), x, -0.05 - i * 0.02, 0.18, "cut", 0xf0d0a0)),
+    ...[-0.262, -0.19].map((x, i) => on(r, "pelvis", ball(0.033).scale(1, 1.4, 0.5), x, -0.17 - i * 0.03, 0.18, "cut", 0xf0d0a0)),
+    ...bag(r, 0.23, -0.02, 0.19, 0.085),
+  ],
+  /** A cloth thrown over the left shoulder. */
+  towel: (r) => [
+    on(r, BACK, box(0.1, 0.27, 0.022).rotateZ(-0.08), 0.15, 0.02, 0.19, "linen", 0xfff0d8),
+    on(r, BACK, cylinder(0.05, 0.05, 0.1, 10).rotateZ(Math.PI / 2).scale(1, 0.6, 3), 0.155, 0.15, 0.03, "linen", 0xfff0d8),
+    on(r, BACK, box(0.104, 0.03, 0.03), 0.161, -0.1, 0.19, "red"),
+  ],
+  /** The scholar: a bound book under his left hand. */
+  tome: (r) => [
+    held(r, box(0.05, 0.22, 0.17).translate(0, -0.08, 0.02), "leather", 0xc07850),
+    held(r, box(0.036, 0.2, 0.175).translate(0, -0.08, 0.032), "cut", 0xf8ecd0),
+    held(r, box(0.056, 0.03, 0.176).translate(0, -0.08, 0.02), "leather", 0x604030),
+  ],
+  /** A scarf tied over the hair, knotted, its corners down the neck. */
+  kerchief: (r) => [
+    hat(r, cap(0.17, 0.52).scale(1.02, 0.88, 1.08), 0.02, "linen", 0xf0e0b8, -0.02),
+    hat(r, new THREE.ConeGeometry(0.11, 0.24, 6).scale(1, 1, 0.4).rotateX(-2.6), -0.05, "linen", 0xf0e0b8, -0.19),
+    hat(r, ball(0.045), -0.02, "linen", 0xd8c498, -0.18),
+  ],
+  /** The scholar: a rolled scroll in the left hand. */
+  scroll: (r) => [
+    held(r, cylinder(0.04, 0.04, 0.3, 10).rotateX(Math.PI / 2).translate(0, -0.05, 0.02), "cut", 0xfff4dc),
+    held(r, ring(0.042, 0.008).rotateX(Math.PI / 2).translate(0, -0.05, 0.02), "red"),
+  ],
+  satchel: (r) => [...bag(r, -0.27, -0.06, 0.13, 0.12, 0xc0a078), ...bag(r, 0.22, 0.0, 0.2, 0.065)],
+  pouch: (r) => bag(r, 0.23, -0.04, 0.18, 0.09),
+  /** The scholar: two cases of scrolls slung across the back, their ends over the right shoulder. */
   case: (r) => [
-    on(r, BACK, cylinder(0.075, 0.075, 0.66, 10).rotateZ(-0.75), 0, -0.04, -0.24, "leather", 0x8c6448),
-    on(r, BACK, cylinder(0.085, 0.085, 0.07, 10).rotateZ(-0.75), 0.22, 0.2, -0.24, "rope", 0xc0a060),
-    on(r, "pelvis", cylinder(0.045, 0.045, 0.34, 8).rotateZ(Math.PI / 2), 0.13, 0.2, 0.31, "wrap", 0xfff0cc),
+    ...[0, 1].map((i) => on(r, BACK, cylinder(0.07, 0.07, 0.7, 10).rotateZ(-0.7), i * 0.09 - 0.03, 0.06 - i * 0.09, -0.26, "leather", i ? 0xa88060 : 0x906848)),
+    ...[0, 1].map((i) => on(r, BACK, cylinder(0.05, 0.05, 0.12, 10).rotateZ(-0.7), i * 0.09 + 0.22, 0.35 - i * 0.09, -0.26, "cut", 0xf8ecd0)),
+    ...[-0.1, 0.12].map((y) => on(r, BACK, ring(0.085, 0.012).rotateZ(-0.7), y * 0.8, y, -0.26, "rope")),
   ],
   /** The farmer: a wide basket of roots on the left hip. */
   hip_basket: (r) => [

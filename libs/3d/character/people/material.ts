@@ -5,11 +5,12 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { MATTER_COLOUR, MATTER_LIGHT, MATTER_PARS, MATTER_RELIEF, MATTER_SHINE, PEOPLE_WEATHER } from "./matter.ts";
+import { ROWS } from "./atlas.ts";
 
 /** Thickness of the dark line around a person, in metres. */
 const LINE = 0.007;
 /** The touch of light people have more than the buildings: a soft sky fill and a thin rim. */
-const FILL = 0.56, RIM = 0.42;
+const FILL = 0.34, RIM = 0.4;
 
 const SKIN = `
 attribute vec4 aJoint, aWeight, aInst;
@@ -57,13 +58,13 @@ export function peopleMaterials(atlas: THREE.Texture, relief: THREE.Texture, pos
       .replace("#include <common>", `varying float vTile, vLift;\n#include <common>\n${MATTER_PARS}`)
       .replace("#include <map_fragment>", `
         float cell = floor(vTile + 0.5);
-        vec2 st = (vec2(mod(cell, 4.0), floor(cell / 4.0)) + 0.008 + fract(vUv) * 0.984) * vec2(0.25, 0.2);
-        vec4 texel = texture2DGradEXT(map, st, dFdx(vUv) * vec2(0.246, 0.197), dFdy(vUv) * vec2(0.246, 0.197));
+        vec2 st = (vec2(mod(cell, 4.0), floor(cell / 4.0)) + 0.008 + fract(vUv) * 0.984) * vec2(0.25, ${1 / ROWS});
+        vec4 texel = texture2DGradEXT(map, st, dFdx(vUv) * vec2(0.246, ${0.985 / ROWS}), dFdy(vUv) * vec2(0.246, ${0.985 / ROWS}));
         if (abs(cell - 16.0) < 0.5 && texel.a < 0.5) discard;
         diffuseColor.rgb *= texel.rgb;
         ${MATTER_COLOUR}`)
       .replace("#include <normal_fragment_maps>", `
-        vec3 mapN = texture2DGradEXT(normalMap, st, dFdx(vUv) * vec2(0.246, 0.197), dFdy(vUv) * vec2(0.246, 0.197)).xyz * 2.0 - 1.0;
+        vec3 mapN = texture2DGradEXT(normalMap, st, dFdx(vUv) * vec2(0.246, ${0.985 / ROWS}), dFdy(vUv) * vec2(0.246, ${0.985 / ROWS})).xyz * 2.0 - 1.0;
         if (abs(cell - 12.0) < 0.5) normal = perturbNormal2Arb(-vViewPosition, normal, mapN, faceDirection);
         ${MATTER_RELIEF}`)
       // each matter shines its own way, the metal of the tools most

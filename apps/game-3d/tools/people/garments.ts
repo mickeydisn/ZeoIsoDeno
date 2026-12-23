@@ -112,3 +112,21 @@ export function hung(body: Primitive[], skeleton: Model, top: number, bottom: nu
   }
   return p;
 }
+
+/** The sewn edge of a hung cloth: the bottom `share` of its last row, standing out a little, so it catches the light. */
+export function trim(p: Primitive, share = 0.7, out = 0.007, rows = 9): Primitive {
+  const width = p.position.length / 3 / (rows + 1);
+  const made: Primitive = { ...p, position: [], normal: [], uv: [], joints: [], weights: [], index: [] };
+  for (let row = 0; row < 2; row++) {
+    for (let s = 0; s < width; s++) {
+      const a = (rows - 1) * width + s, b = rows * width + s, t = row ? 1 : 1 - share;
+      for (let c = 0; c < 3; c++) made.position.push(p.position[a * 3 + c] * (1 - t) + p.position[b * 3 + c] * t + p.normal[b * 3 + c] * out);
+      made.normal.push(...p.normal.slice(b * 3, b * 3 + 3));
+      made.uv.push(p.uv[b * 2], row * 0.06);
+      made.joints.push(...p.joints.slice(b * 4, b * 4 + 4));
+      made.weights.push(...p.weights.slice(b * 4, b * 4 + 4));
+    }
+  }
+  for (let s = 0; s + 1 < width; s++) made.index.push(s, s + width, s + 1, s + 1, s + width, s + width + 1);
+  return made;
+}

@@ -8,7 +8,7 @@ import type { Tile } from "./atlas.ts";
 import type { Tool } from "./tools.ts";
 import type { Shape } from "./body.ts";
 
-export type Tie = "belt" | "strap" | "lace" | "soles" | "cords";
+export type Tie = "belt" | "strap" | "lace" | "soles" | "cords" | "leather_belt" | "braces" | "boot_cuffs";
 
 /** A garment: a piece of people.bin, or something tied around the body. */
 export interface Garment {
@@ -38,7 +38,7 @@ export interface Person {
   /** Colour of a garment for this person, instead of its own. */
   colours?: Record<string, string>;
   tool?: Tool;
-  basket?: "stones" | "plants";
+  basket?: "stones" | "plants" | "bread";
   /** Who he is in the game: the people of a trade and a sex are taken in turn. */
   trade: Look["trade"];
   /** Hats, shoulders, loads (gear.ts). */
@@ -92,7 +92,7 @@ export interface Outfit {
   ties: Tie[];
   brow: number;
   beard?: number;
-  basket?: "stones" | "plants";
+  basket?: "stones" | "plants" | "bread";
   tool?: Tool;
   gear: string[];
   build: [number, number];
