@@ -77,7 +77,7 @@ def piped(frame: Frame, spec, sign, amplitude):
         for i in range(len(path)):
             grid[i + 1] = middle[i + 1] + (grid[i + 1] - middle[i + 1]) * ripple(i, None)[:, None]
     name = spec["name"] + ("" if not spec.get("mirror") else "_l" if sign > 0 else "_r")
-    return Part(name, grid, density=spec.get("density", 1.0)), {spec["bone"]: np.ones(grid.shape[0] * grid.shape[1])}
+    return Part(name, grid, density=spec.get("density", 1.0)), {spec["bone"].replace("?", "l" if sign > 0 else "r"): np.ones(grid.shape[0] * grid.shape[1])}
 
 
 def leg(frame: Frame, data, name, kind, side):
@@ -90,7 +90,8 @@ def leg(frame: Frame, data, name, kind, side):
     part = Part(f"leg_{name}", grid)
     hip, knee, ankle = (frame.at(u, v)[1] for u, v in spec["joints"])
     down = -part.points[:, 1]
-    steps = [(spec["bone"], -9, 0), (f"{name}1", -hip + 0.04, 0.06), (f"{name}2", -knee, 0.03), (f"{name}3", -ankle, 0.02)]
+    k = data["metres"]
+    steps = [(spec["bone"], -9, 0), (f"{name}1", -hip + 0.04 * k, 0.06 * k), (f"{name}2", -knee, 0.03 * k), (f"{name}3", -ankle, 0.02 * k)]
     return part, chain(down, steps, len(down))
 
 
@@ -106,7 +107,7 @@ def beast(data, coat=True):
                 out.append(piped(frame, spec, sign, amplitude))
     if coat and data.get("locks"):
         for part, _ in out:
-            if any(s.get("group") == "wool" and part.name.split("_")[0] == s["name"] for s in data["parts"]):
+            if any(s.get("group") == "coat" and part.name.split("_")[0] == s["name"] for s in data["parts"]):
                 bumped(part, data["locks"])
     out += [leg(frame, data, *entry) for entry in data["order"]]
     return out

@@ -19,6 +19,7 @@ import { clockOf, clockText, lightHour, sunText } from "@iso-engine/game/clock.t
 import { freeSpot, GROUND_REFUSALS, type PlaceAction } from "@iso-engine/game/freeSpot.ts";
 import { gesture } from "@iso-engine/game/tools.ts";
 import type { BeastGame, Prey } from "./flocks.ts";
+import { haulOf } from "@iso-engine/game/herds.ts";
 import { checkRules, harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
 import { count } from "@iso-engine/game/inventory.ts";
@@ -1135,7 +1136,13 @@ export class GameView {
     // the pack of the evening waits a little way off its pen
     const pack = s.wolves && !s.wolves.done ? s.placed.find((p) => p.id === s.wolves!.pen) : undefined;
     if (pack) pens.push({ id: -pack.id, x: pack.x + 4, y: pack.y + 2, kind: "wolf", heads: 3 });
-    return { seed: s.seed, harvested: s.harvested, pens };
+    // a horse draws each carrier of a relay a stable helps
+    const carts = s.citizens.flatMap((z) => {
+      const relay = z.job === null ? undefined : s.placed.find((p) => p.id === z.job);
+      const hauled = relay && rules.builds.find((b) => b.id === relay.build)?.role === "relay" && haulOf(s, rules, relay.id).load > 1;
+      return hauled ? [{ id: z.id, x: z.x, y: z.y }] : [];
+    });
+    return { seed: s.seed, harvested: s.harvested, pens, carts };
   }
 
   /** The outing of the moment (for the trials too). */

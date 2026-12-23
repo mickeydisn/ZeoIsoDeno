@@ -20,6 +20,7 @@ from export import mesh, write
 from paint import grow
 from render import raster, turn
 from shape import beast, skeleton
+from views import views
 
 LIGHT = np.array([-0.35, 0.75, 0.56])
 LINE = (74, 54, 38)
@@ -68,7 +69,10 @@ def main(args):
         sheet_path = args[at + 1]
         args = args[:at] + args[at + 2:]
     data = json.loads(pathlib.Path(args[1]).read_text())
-    sheet = Sheet(pathlib.Path(args[0]), data)
+    folder = pathlib.Path(args[0])
+    if "views" not in data:
+        data["views"], data["length"] = views(folder, data["picture"])
+    sheet = Sheet(folder, data)
     made = beast(data)
     parts = [part for part, _ in made]
     uvs, density = layout(parts)

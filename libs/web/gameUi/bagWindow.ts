@@ -16,7 +16,7 @@ import { clickAmount, type Tab, TABS, tabOf, useCode } from "./bagLogic.ts";
 import { buildIconUrl, canPlace } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
 import { buildRates, itemRates } from "./build/rates.ts";
-import { buildingExtras } from "./build/buildingExtras.ts";
+import { beastRows, buildingExtras } from "./build/buildingExtras.ts";
 import { cycleOf, machineBody, nextKeep, reserveSettings, statusLine } from "./machine.ts";
 import { runFix } from "./repair.ts";
 
@@ -128,7 +128,7 @@ export class BagWindow {
         runFix(f, this.on);
         // what is now in hand is used on the ground: the window leaves the way
         if (f.do === "build" || f.do === "path") this.close();
-      }, buildingExtras(s, this.rules, depot, (a) => this.on.act(a)))));
+      }, buildingExtras(s, this.rules, depot, (a) => this.on.act(a))), ...beastRows(s, this.rules, depot, (a) => this.on.act(a))));
     else if (this.page === "self") this.drawSelf(s);
     else this.drawCraft(s);
   }

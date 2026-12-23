@@ -32,6 +32,13 @@ export function step(gait: Gait, phase: number, t: number): { z: number; y: numb
   return { z: gait.stride * (eased - 0.5), y: gait.lift * Math.sin(Math.PI * u), flex: 0.7 * Math.sin(Math.PI * u) };
 }
 
+/** How high a hopping body is at `t`: in the air while its hind legs (the first of its phases) are off the ground. */
+export function hopAt(gait: Gait, t: number): number {
+  if (!gait.hop) return 0;
+  const s = (((t - (Object.values(gait.phase)[0] ?? 0)) % 1) + 1) % 1;
+  return s < gait.duty ? 0 : gait.hop * Math.sin(Math.PI * (s - gait.duty) / (1 - gait.duty));
+}
+
 /** The turns of the body in a clip; the legs come after (they follow their hooves). */
 function body(file: AnimalFile, clip: Clip, t: number): Turn[] {
   const turns: Turn[] = file.bones.map(() => ({ pitch: 0, yaw: 0, shift: new THREE.Vector3() }));
@@ -44,12 +51,12 @@ function body(file: AnimalFile, clip: Clip, t: number): Turn[] {
     neck.pitch = 0.05 * wave(t, 2);
     tail.yaw = t < 0.2 ? 0.35 * wave(t, 10) : 0;
   } else if (clip === "graze") {
-    const g = file.gaits.graze, bite = Math.max(0, wave(t, 5));
+    const g = file.gaits.graze, bites = g.bites ?? 5, bite = Math.max(0, wave(t, bites));
     chest.pitch = g.chest;
-    neck.pitch = g.neck + 0.04 * wave(t, 5);
+    neck.pitch = g.neck + 0.04 * wave(t, bites);
     neck.shift.set(0, -g.drop, g.reach);
     neck.yaw = 0.18 * wave(t);
-    head.pitch = g.head + 0.14 * bite;
+    head.pitch = g.head + (g.bite ?? 0.14) * bite;
     tail.yaw = 0.2 * wave(t, 2);
   } else if (clip === "walk") {
     const g = file.gaits.walk;
@@ -58,6 +65,7 @@ function body(file: AnimalFile, clip: Clip, t: number): Turn[] {
     neck.pitch = 0.1 + 0.07 * wave(t, 2);
     head.pitch = -0.04 * wave(t, 2);
     tail.yaw = 0.15 * wave(t);
+    neck.shift.z = (g.nod ?? 0) * wave(t, 2);
   } else {
     const g = file.gaits.run;
     pelvis.shift.y = g.bob * wave(t);
@@ -65,7 +73,10 @@ function body(file: AnimalFile, clip: Clip, t: number): Turn[] {
     neck.pitch = 0.15 - 0.9 * pelvis.pitch;
     head.pitch = -0.1;
     tail.pitch = -0.4;
+    neck.shift.z = (g.nod ?? 0) * wave(t, 2);
   }
+  // a hop takes the whole beast off the ground
+  if (clip === "walk" || clip === "run") turns[0].shift.y += hopAt(file.gaits[clip], t);
   return turns;
 }
 
@@ -108,6 +119,7 @@ export function pose(file: AnimalFile, clip: Clip, t: number): THREE.Matrix4[] {
     const leg = legs.get(i);
     if (leg) {
       const to = gait ? step(gait, gait.phase[leg.name] ?? 0, t) : { z: 0, y: 0, flex: 0 };
+      if (gait) to.y += hopAt(gait, t); // the hooves go up with the body
       reach(file, leg, turns, world[bone.parent], lean[bone.parent], to);
     }
     const turn = turns[i];

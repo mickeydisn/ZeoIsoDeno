@@ -38,12 +38,28 @@ class Sheet:
         """Where the drawing of a view shows that matter, as a polygon mask."""
         shape = self.views[name].mask.shape
         out = np.zeros(shape, bool)
-        for key, points in self.data["lanes"][matter].items():
+        lanes = self.data["lanes"].get(matter, {})
+        if name == "back" and self.data.get("units") == "rulers" and not any(k.rstrip("0123456789") == "back" for k in lanes):
+            lanes = {"back": points for k, points in lanes.items() if k.rstrip("0123456789") == "front"}
+        for key, points in lanes.items():
             if key.rstrip("0123456789") == name:
-                out |= polygon(shape, points)
+                if self.data.get("units") == "rulers" and name != "left":
+                    # both sides at once: x from the axis, then the row (the column of the profile, from above)
+                    for side in (1, -1):
+                        out |= polygon(shape, [self.on_view(name, x * side, v) for x, v in points])
+                else:
+                    out |= polygon(shape, points)
             elif name == "right" and key.rstrip("0123456789") == "left":
                 out |= polygon(shape, [[self.mirror - u, v] for u, v in points])
         return out
+
+    def on_view(self, name, x, v):
+        """The pixel of a view at x pixels of the profile from its axis, on its row v (its column u from above)."""
+        view, left = self.views[name], self.data["views"]["left"]
+        k = view.scale / self.frame.scale
+        if name == "top":
+            return view.axis + x * k, self.data["views"]["top"]["rows"][0] + (v - self.data["length"][0]) * k
+        return view.axis + x * k, view.floor - (left["floor"] - v) * k
 
     def near_leg(self, name, kind):
         """The outline of the nearer leg of a profile, from the same rings as its volume."""
@@ -58,9 +74,12 @@ class Sheet:
         if (name, matter, key) not in self.made:
             view = self.views[name]
             mask, times = view.mask, 2
-            if matter == "wool":
+            if matter == "coat":
                 times = 3
-                mask = mask & ~grow(self.lane(name, "face") | self.lane(name, "ear"), 3) & ~self.lane(name, "cut")
+                for other in self.data["lanes"]:
+                    if other not in ("eye", "cut"):
+                        mask = mask & ~grow(self.lane(name, other), 3)
+                mask = mask & ~self.lane(name, "cut")
             elif matter == "leg":
                 kind, side = key
                 if name in ("left", "right"):
@@ -92,13 +111,13 @@ FACINGS = {"left": (0, 1), "right": (0, -1), "front": (2, 1), "back": (2, -1), "
 
 def weights_of(matter, key):
     """view -> how much that matter trusts it."""
-    if matter == "wool":
+    if matter == "coat":
         return {"left": 1.0, "right": 1.0, "front": 0.9, "back": 0.9, "top": 0.8}
     if matter == "face":
         return {"left": 1.0, "right": 1.0, "front": 1.4, "top": 0.7}
     if matter == "ear":
         return {"front": 1.6, "back": 1.0, "left": 0.5, "right": 0.5, "top": 0.5}
-    return {"left": 1.0, "right": 1.0, ("front" if key[0] == "front" else "back"): 0.9}
+    return {"left": 1.0, "right": 1.0, ("front" if key[0].startswith("f") or key[0] == "leg" else "back"): 0.9}
 
 
 def shade(sheet, matter, key, p, n):
@@ -122,23 +141,26 @@ def shade(sheet, matter, key, p, n):
         image, mask = sheet.paint(name, matter, key)
         u, v = sheet.pixel(name, p, shift)
         seen = mask[np.clip(v.astype(int), 0, mask.shape[0] - 1), np.clip(u.astype(int), 0, mask.shape[1] - 1)]
-        w = w * np.where(seen, 1.0, 0.02) + 1e-12
+        w = w * np.where(seen, 1.0, 0.02) * mask.any() + 1e-12 * mask.any()
         if matter == "face" and name == "front":
             # an eye sits on the side of the head: the front view still has its say there
             eye = sheet.lane(name, "eye")[np.clip(v.astype(int), 0, mask.shape[0] - 1), np.clip(u.astype(int), 0, mask.shape[1] - 1)]
             w = w + np.where(eye & (n[:, 2] > 0.5), 3.0, 0)
         total += sample(image, u, v) * w[:, None]
         weight += w
-    return total / weight[:, None]
+    # a point no drawing has a say on takes the paint of its neighbours
+    return total / np.maximum(weight, 1e-20)[:, None], weight > 0
 
 
 def matter_of(data, part):
-    """(matter, key) of a part: the legs know their kind and side."""
+    """(matter, key) of a part: the legs know their kind and side; a part of one colour says it."""
     if part.name.startswith("leg_"):
         kind, side = next((k, s) for name, k, s in data["order"] if part.name == f"leg_{name}")
-        return "leg", (kind, side)
-    base = part.name.split("_")[0]
-    return next(s["group"] for s in data["parts"] if s["name"] == base), None
+        color = data["legs"][kind].get("color")
+        return ("color", color) if color else ("leg", (kind, side))
+    base = part.name.removesuffix("_l").removesuffix("_r")
+    spec = next(s for s in data["parts"] if s["name"] == base)
+    return ("color", spec["color"]) if spec.get("color") else (spec["group"], None)
 
 
 def bake(sheet, parts, plain, uvs):
@@ -155,13 +177,21 @@ def bake(sheet, parts, plain, uvs):
         p, n = image[mask][:, :3], image[mask][:, 3:]
         n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
         matter, key = matter_of(sheet.data, part)
-        colour = shade(sheet, matter, key, p, n) * sheet.data.get("tones", {}).get(matter, [1, 1, 1])
-        if matter == "wool" and sheet.data.get("locks"):
+        if matter == "color":
+            # one colour, lit from above as the drawings are
+            colour = np.array(key, float) * (0.9 + 0.18 * n[:, 1:2])
+        else:
+            colour, known = shade(sheet, matter, key, p, n)
+            colour = colour * sheet.data.get("tones", {}).get(matter, [1, 1, 1])
+            if known.any():
+                colour[~known] = colour[known].mean(0)
+        if matter == "coat" and sheet.data.get("locks"):
             coat = sheet.data["locks"]
             # the same scatter as the volume: light on each lock, dark in the folds between them
             # only the folds are darkened, the tops stay as painted: no burnt white
             fold = np.minimum(cells(image[mask][:, :3], coat["size"]), 0.25)
-            colour = colour * (1 + coat["shade"] * fold)[:, None]
+            # seen from above the folds would draw a net: they fade on the back
+            colour = colour * (1 + coat["shade"] * fold * (1 - 0.8 * np.clip(n[:, 1], 0, 1)))[:, None]
         out[mask] = colour
         done |= mask
     return np.clip(fill(out, done), 0, 255).astype(np.uint8)

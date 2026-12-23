@@ -27,11 +27,11 @@ export function buildingExtras(s: GameState, rules: Rules, p: Placed, act: (a: A
   }
   const given = p.gear ? rules.items.find((i) => i.id === p.gear)?.name : undefined;
   if (given) lines.push(h("p", { class: "bx-line" }, `Outil du poste : ${given}`));
-  return [...lines, ...beastRows(s, rules, p, act), ...buttons];
+  return [...lines, ...buttons];
 }
 
 /** A pen or a stable: its beasts, what they change, and the two ways to get a pair. A relay: what a stable gives it. */
-function beastRows(s: GameState, rules: Rules, p: Placed, act: (a: Action) => void): HTMLElement[] {
+export function beastRows(s: GameState, rules: Rules, p: Placed, act: (a: Action) => void): HTMLElement[] {
   const def = rules.builds.find((b) => b.id === p.build), line = (t: string) => h("p", { class: "bx-line" }, t);
   const pc = (n: number) => `${Math.round(n * 100)} %`;
   if (def?.role === "relay") {

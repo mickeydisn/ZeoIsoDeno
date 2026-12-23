@@ -91,8 +91,9 @@ try {
   // 4. wolves: the pack of the evening is given
   // the game is younger than the peace of the wolves: the pack given here only waits, to be seen
   await run(`j.session.state.wolves = { day: 9999, pen: 901 };`);
-  await wait(300);
+  await wait(3000);
   await shot("4-loups");
+  check("the pack is drawn", await run<boolean>(`return !!C.userData.shown`));
 } finally {
   await b.close();
 }
