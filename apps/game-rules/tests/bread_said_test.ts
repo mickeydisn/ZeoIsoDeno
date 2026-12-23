@@ -33,7 +33,7 @@ Deno.test("bread: a field with no wheat in a reserve says so", () => {
 
 Deno.test("bread: an oven with no wheat gatherer anywhere names it", () => {
   const s = camp(put(1, "bakery"), put(2, "woodpile", [{ id: "wood", n: 9 }]));
-  s.citizens = [{ id: 1, name: "a", home: 1, job: 1, depot: null, phase: "working", x: 4, y: 0, carry: null, route: [], leg: 0 } as unknown as GameState["citizens"][number]];
+  s.citizens = [{ id: 1, name: "a", home: 1, job: 1, depot: null, phase: "work", x: 4, y: 0, carry: null, route: [], leg: 0 } as unknown as GameState["citizens"][number]];
   const why = flows(s, rules).buildings.find((b) => b.id === 1)?.why;
   assertEquals(why?.code, "no_picker");
   assertEquals(why?.vars?.build, "Cueilleur de blé");

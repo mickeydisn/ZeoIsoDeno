@@ -16,7 +16,7 @@ import { placesOf, trafficAt, wantedOf } from "./conf.ts";
 import { type BeltFlow, beltFlows, generatorWhy, jamWhy, nextVein } from "./flowsMachines.ts";
 import { powerWhy } from "./power.ts";
 import { robotsOf } from "./robots.ts";
-import { depotRoom, postsFactor, stockTotal } from "./walking.ts";
+import { amountOf, depotRoom, postsFactor, stockTotal } from "./walking.ts";
 import { type RouteFn, workshopWhy } from "./workshops.ts";
 import type { BuildDef, ExtractorDef, GameState, Placed, Point, Rules, Stack, WorldView, Why } from "./types.ts";
 
