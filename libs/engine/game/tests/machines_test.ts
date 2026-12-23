@@ -97,6 +97,20 @@ Deno.test("belt: carries from a reserve to a workshop with no citizen, only with
   assertEquals(parse(serialize(s)).state!.belts, s.belts);
 });
 
+Deno.test("strap: carries like the belt, four times slower, and says what it carries", () => {
+  let s = fresh();
+  put(s, "store", 0, 3, { store: [{ id: "wood", n: 50 }] });
+  const to = put(s, "bigstore", 8, 3);
+  const tiles = line(1, 7, 3).map((p) => `${p.x},${p.y}`);
+  s.paths = Object.fromEntries(tiles.map((k) => [k, "strap"]));
+  s.belts = [{ tiles, acc: 0 }];
+  s = pass(s, 2); // no current anywhere: the strap still runs
+  const got = stock(s, to.id, "store", "wood");
+  assert(got >= 2 && got <= 5, `carried ${got}`);
+  assertEquals(s.belts![0].item, "wood");
+  assertEquals(parse(serialize(s)).state!.belts, s.belts);
+});
+
 Deno.test("belt: the stroke keeps its direction and erasing cuts it", () => {
   let s = fresh();
   const free = checkRules({ ...file, settings: { ...file.settings, pathKinds: { ...file.settings.pathKinds, belt: { speed: 1 } } } }).rules;

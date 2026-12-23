@@ -2,11 +2,11 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { CAR } from "@iso-engine/game/trains.ts";
-import { WAGON_CAP } from "@iso-engine/game/trainCargo.ts";
+import { COAL_TANK, WAGON_CAP } from "@iso-engine/game/trainCargo.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import type { Train } from "@iso-engine/game/trainTypes.ts";
 import { along } from "./trainCurve.ts";
-import { type Car, fill, locomotiveCar, PIVOT, wagonCar } from "./trainModels.ts";
+import { type Car, fill, locomotiveCar, PIVOT, tender, wagonCar } from "./trainModels.ts";
 import { stationModel } from "./trainStation.ts";
 import { trackGroup } from "./trainTrack.ts";
 
@@ -31,6 +31,7 @@ function sign(name: string): THREE.Sprite {
   s.scale.set(1.7, 0.42, 1);
   return s;
 }
+
 
 export class TrainView {
   readonly group = new THREE.Group();
@@ -111,7 +112,7 @@ export class TrainView {
     let v = this.cars.get(t.id);
     if (!v || v.key !== key) {
       if (v) this.group.remove(...v.cars.map((c) => c.group));
-      v = { cars: [locomotiveCar(), ...Array.from({ length: t.wagons }, wagonCar)], at: t.at, key, way: 0 };
+      v = { cars: [locomotiveCar(), tender(), ...Array.from({ length: t.wagons }, wagonCar)], at: t.at, key, way: 0 };
       this.cars.set(t.id, v);
       this.group.add(...v.cars.map((c) => c.group));
     }
@@ -137,7 +138,9 @@ export class TrainView {
         r.position.y = 0.21 + Math.sin(a) * 0.07;
         r.position.z = -0.05 + Math.cos(a) * 0.07;
       });
-      if (i) fill(car, t.cargo[i - 1]?.id, (t.cargo[i - 1]?.n ?? 0) / WAGON_CAP);
+      // the tender shows its coal, the wagons their cargo
+      if (i === 1) fill(car, "coal", t.coal / COAL_TANK);
+      else if (i) fill(car, t.cargo[i - 2]?.id, (t.cargo[i - 2]?.n ?? 0) / WAGON_CAP);
     });
     const loco = v.cars[0].group;
     loco.updateMatrixWorld();

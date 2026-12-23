@@ -12,7 +12,7 @@ import { iconUrl } from "../icons.ts";
 /** The train the player drives (the camera follows it). */
 export const cab = { driving: null as number | null };
 
-const WHY = { no_path: "Pas de chemin", blocked: "Voie occupée", no_fuel: "Plus de charbon", no_schedule: "Pas d'horaire" };
+const WHY = { no_path: "Pas de chemin", blocked: "Voie occupée", deadlock: "Ajoute une voie d'évitement", no_fuel: "Plus de charbon", no_schedule: "Pas d'horaire" };
 /** What the player is choosing in the window: name of the next station, wagons, line of each train. */
 const form = { name: "", wagons: 2, lines: new Map<number, [number, number]>() };
 
@@ -27,7 +27,7 @@ export const trainsWindow: WindowDef = {
   body(host, again) {
     const { state } = host, stations = state.rail?.stations ?? [], trains = state.rail?.trains ?? [];
     const name = (id: number) => stations.find((x) => x.id === id)?.name ?? "?";
-    const row = (...parts: (Node | string)[]) => h("div", { class: "dk-row" }, ...parts);
+    const row = (...parts: (Node | string)[]) => h("div", { class: "dk-row dk-tight" }, ...parts);
     const button = (label: string, on: () => void) => h("button", { type: "button", onclick: () => (on(), again()) }, label);
     const icon = (id: string) => h("img", { attrs: { src: iconUrl(id), alt: nameOf(host.rules, id), title: nameOf(host.rules, id), width: "22", height: "22" } });
     const price = (cost: Stack[]) => h("span", { class: "dk-muted" }, ...cost.flatMap((c) => [` ${c.n} `, icon(c.id)]));
@@ -47,7 +47,11 @@ export const trainsWindow: WindowDef = {
     out.push(row(input, button("Poser une gare", station), price(TRAIN_COSTS.station)));
     if (stations.length) {
       const wagons = select(form.wagons, [0, 1, 2, 3, 4].map((n) => [n, `${n} wagon${n > 1 ? "s" : ""}`]), (v) => (form.wagons = v, again()));
-      out.push(row(h("span", { class: "grow" }, "Nouveau train"), wagons, price(TRAIN_COSTS.loco), price(TRAIN_COSTS.wagon.map((c) => ({ id: c.id, n: c.n * form.wagons })))));
+      out.push(row(h("span", { class: "grow" }, "Nouveau train"), wagons));
+      // the whole price on a line of its own
+      const all = TRAIN_COSTS.loco.map((c) => ({ id: c.id, n: c.n + form.wagons * (TRAIN_COSTS.wagon.find((w) => w.id === c.id)?.n ?? 0) }));
+      const more = TRAIN_COSTS.wagon.filter((w) => !TRAIN_COSTS.loco.some((c) => c.id === w.id)).map((c) => ({ id: c.id, n: c.n * form.wagons })).filter((c) => c.n);
+      out.push(row(h("span", { class: "dk-muted" }, "Prix :"), price([...all, ...more])));
     }
     for (const st of stations) {
       out.push(row(h("b", { class: "grow" }, st.name),

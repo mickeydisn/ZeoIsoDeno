@@ -12,12 +12,12 @@ import { SMOKE_PART } from "./worksMoving.ts";
 
 /** The sawyer: a shingled roof over the back, and in front a great log under a frame saw driven by a big wooden wheel. */
 export function sawFrame(rng: Rng, fill: number): Primitive[] {
-  const out: Primitive[] = [...foot(2.9, 2.9, 51, 0.05, "wDust"), ...stain("wSawn", 0.85, 0.35, 0.8, 0.06, 3), ...stain("wSawn", 0.7, -0.55, -0.55, 0.058, 8), ...stain("wOil", 0.4, -0.8, 0.9, 0.062, 5)];
+  const out: Primitive[] = [...foot(2.9, 2.9, 51, 0.05, "wDust"), ...stain("wSawn", 0.85, 0.35, 0.74, 0.06, 3), ...stain("wSawn", 0.7, -0.55, -0.55, 0.058, 8), ...stain("wOil", 0.4, -0.8, 0.9, 0.062, 5)];
   // the foot: heavy sleepers under everything
   for (const y of [-1.3, -0.35, 0.3, 1.0]) out.push(...block("wTimber", 2.5 - Math.abs(y) * 0.25, 0.2, 0.1, 0, y, 0.03, "wTimberHi", 0.04), ...rivets([-0.9, y, 0.15], [0.9, y, 0.15], 3));
   // the roof on six tarred posts, the sawn stock in its shade
   for (const x of [-1.22, 0, 1.22]) out.push(...beam([x, -1.3, 0.1], [x, -1.3, 1.62], 0.1), ...beam([x, -0.76, 0.1], [x, -0.76, 1.24], 0.1));
-  out.push(...courses(0, 2.62, -1.44, 1.76, -0.7, 1.3, 6, ["wShingle", "wShingleB", "wShingleHi"], 11, 11));
+  out.push(...courses(0, 2.62, -1.42, 1.76, -0.7, 1.3, 6, ["wShingle", "wShingleB", "wShingleHi"], 11, 11));
   for (let i = 0; i < 3; i++) out.push(...block(i % 2 ? "wSawn" : "wEnd", 1.0, 0.55, 0.13, -0.6, -0.82, 0.1 + i * 0.17));
   // the great log, pointing at us, squared by the saw on top: pale wood, dark bark, the growth rings at the end
   const lx = 0.3, lz = 0.53, r = 0.42;
@@ -106,7 +106,7 @@ export function hearthForge(rng: Rng, fill: number): Primitive[] {
   out.push(...tagged(ROCK, [
     pear("wHide", 0.33, 0.08, 0.96), pear("wTar", 0.41, 0.07, 0.78), pear("wHide", 0.48, 0.08, 0.9), pear("wTar", 0.56, 0.06, 0.74),
     pear("wTimberHi", 0.62, 0.09, 1.05), pear("wTimber", 0.71, 0.025, 0.72), ...rivets([bx + 0.14, by, 0.75], [bx + 0.52, by, 0.75], 3, 0.055, "wBrassHi"),
-    rod([bx + 0.6, by, 0.72], [bx + 0.82, by, 0.9], 0.05, 0.04, "wIron", 6), rod([bx + 0.82, by - 0.14, 0.9], [bx + 0.82, by + 0.14, 0.9], 0.045, 0.045, "wTimberHi", 6),
+    rod([bx + 0.6, by, 0.72], [bx + 0.7, by, 0.92], 0.05, 0.04, "wIron", 6), rod([bx + 0.7, by - 0.14, 0.92], [bx + 0.7, by + 0.14, 0.92], 0.045, 0.045, "wTimberHi", 6),
   ]));
   // a slate lean-to over the coal at the back right, and the coal
   for (const x of [0.78, 1.36]) out.push(...beam([x, -0.72, 0.1], [x, -0.72, 0.92], 0.075));

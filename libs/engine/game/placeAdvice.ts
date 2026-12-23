@@ -2,6 +2,7 @@
  * Help around placing a building, pure: is a path near (only a warning, placing is never refused for that),
  * and which tiles would link two buildings by a path ("the same one next to it").
  */
+import { isBelt } from "./roads.ts";
 import { tileKey } from "./graph.ts";
 import type { BuildDef, GameState, Point } from "./types.ts";
 
@@ -19,7 +20,7 @@ export function noPathNear(s: GameState, def: BuildDef, cells: readonly Point[],
     for (let dx = -reach; dx <= reach; dx++) {
       for (let dy = -reach; dy <= reach; dy++) {
         const kind = s.paths[tileKey(c.x + dx, c.y + dy)];
-        if (kind && kind !== "belt") return false;
+        if (kind && !isBelt(kind)) return false;
       }
     }
   }

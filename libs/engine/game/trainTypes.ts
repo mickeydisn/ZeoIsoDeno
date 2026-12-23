@@ -33,13 +33,18 @@ export interface Train {
   /** The stop it goes to, or waits at. */
   stop: number;
   waiting: boolean;
+  /** Seconds at the stop or before trying again; below zero: resting aside. */
   waited: number;
+  /** The tile where it goes to let the others pass. */
+  aside?: string;
+  /** Seconds it could not leave. */
+  stuck?: number;
   /** Pieces that can be moved now (loading speed). */
   acc: number;
   /** The player drives: 1 forward, 0 brake; absent: the schedule. */
   gas?: number;
   /** Why it does not move. */
-  why?: "no_path" | "blocked" | "no_fuel" | "no_schedule";
+  why?: "no_path" | "blocked" | "deadlock" | "no_fuel" | "no_schedule";
 }
 
 export interface Rail {

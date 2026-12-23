@@ -1,8 +1,8 @@
 /** The kinds of the path tool: which are open, their French name, and where a belt starts and ends. Pure. */
 import type { GameState, PathKind, Point, Rules } from "@iso-engine/game/types.ts";
 
-const ORDER: PathKind[] = ["earth", "planks", "gravel", "stone", "flagstone", "asphalt", "rail", "erail", "belt"];
-export const KIND_NAME: Record<PathKind, string> = { earth: "Sentier", planks: "Planches", gravel: "Gravier", stone: "Pavés", flagstone: "Dalles", asphalt: "Asphalte", rail: "Rails", erail: "Rails électriques", belt: "Tapis roulant" };
+const ORDER: PathKind[] = ["earth", "planks", "gravel", "stone", "flagstone", "asphalt", "rail", "erail", "strap", "belt"];
+export const KIND_NAME: Record<PathKind, string> = { earth: "Sentier", planks: "Planches", gravel: "Gravier", stone: "Pavés", flagstone: "Dalles", asphalt: "Asphalte", rail: "Rails", erail: "Rails électriques", strap: "Courroie", belt: "Tapis roulant" };
 
 export function openKinds(rules: Rules, age: number, unlocks: readonly string[]): PathKind[] {
   return ORDER.filter((k) => {

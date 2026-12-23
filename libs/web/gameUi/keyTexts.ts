@@ -19,8 +19,8 @@ const TEXTS: Record<string, string> = {
   quest_help_age: "Touche {construire} : bâtis le Totem du clan.",
   quest_help_rate: "Touche {production} : regarde ce que tes postes font par minute.",
   quest_help_automated: "Touche {production} : regarde ce que tes postes font par minute.",
-  tuto_site: "Approche-toi du chantier et tiens le clic dessus jusqu'au bout.",
-  tuto_capsule_do: "Ta capsule est écrasée, tu n'as rien d'autre. Approche-toi et tiens le clic dessus pour la fouiller : métal, corde, torches, rations.",
+  tuto_site: "Va au chantier. Tiens le clic dessus.",
+  tuto_capsule_do: "Va à la capsule qui fume. Tiens le clic dessus.",
 };
 
 /** The same for the two objectives whose sentence names a key. */

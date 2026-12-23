@@ -20,8 +20,8 @@ import type { DifficultyDef, LifeAction, LifeEvent, LifePlaced, LifeSettings, Li
 
 /** A path tile in the state: `true` is planks (every path of an older save). */
 import type { WorldAction, WorldBuildDef, WorldEvent, WorldRules, WorldSettings, WorldState } from "./worldTypes.ts";
-export type PathTile = true | "earth" | "gravel" | "stone" | "flagstone" | "asphalt" | "rail" | "erail" | "belt";
-export type PathKind = "earth" | "planks" | "gravel" | "stone" | "flagstone" | "asphalt" | "rail" | "erail" | "belt";
+export type PathTile = true | "earth" | "gravel" | "stone" | "flagstone" | "asphalt" | "rail" | "erail" | "strap" | "belt";
+export type PathKind = "earth" | "planks" | "gravel" | "stone" | "flagstone" | "asphalt" | "rail" | "erail" | "strap" | "belt";
 
 export interface Point {
   x: number;
@@ -402,6 +402,8 @@ export interface Settings extends WorldSettings, LifeSettings {
 export interface Belt {
   tiles: string[];
   acc: number;
+  /** What it carries now: the page draws it. */
+  item?: string;
 }
 
 export interface Rules extends WorldRules {
