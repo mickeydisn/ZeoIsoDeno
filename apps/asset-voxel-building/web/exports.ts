@@ -67,6 +67,12 @@ export class SingleExports {
     }
   }
 
+  /** What is shown is not a voxel model: nothing to export. */
+  clear(): void {
+    this.seq++;
+    byId("exportPanel").replaceChildren();
+  }
+
   private allButton(): HTMLElement {
     const button = h("button", { type: "button", disabled: this.busy }, "Export all missing or stale");
     button.addEventListener("click", () => void this.runAll());

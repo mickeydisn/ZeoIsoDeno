@@ -13,6 +13,7 @@ import type { Line } from "@iso-game/3d/belts.ts";
 import type { Mover, MoverLook } from "@iso-game/3d/movers.ts";
 import type { LightPool } from "@iso-game/3d/lights.ts";
 import type { Point } from "@iso-game/3d/path.ts";
+import { ROCKET } from "@iso-engine/generator/voxelBuilding/placeable/drawnApart.ts";
 import { placeable } from "@iso-game/3d/placeable.ts";
 import { quayReach } from "@iso-engine/game/waterway.ts";
 import { polesOf, shuttle, shuttleLeg, wiresOf } from "@iso-engine/game/wires.ts";
@@ -197,7 +198,7 @@ export class Network {
     };
     // the pad's mesh is placed by its first cell, as `works` does
     mesh("pas_de_tir", pad.cells[0].x + 0.5, pad.cells[0].y + 0.5, 50);
-    const rocket = mesh("fusee", m.x, m.z);
+    const rocket = mesh(ROCKET, m.x, m.z);
     const hidden = this.works.getObjectByName(pad.build) ?? null;
     if (hidden) hidden.visible = false;
     this.pad = { group, hidden };

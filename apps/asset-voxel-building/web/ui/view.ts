@@ -12,6 +12,7 @@ import { footprintSize, placeable } from "@iso-game/3d/placeable.ts";
 import { addWallTexture } from "@iso-game/3d/wallFx.ts";
 import { WALL_NIGHT } from "@iso-game/3d/night.ts";
 import { TOP_FOV, TOP_PITCH } from "@iso-game/3d/topview.ts";
+import { isoFaces } from "@iso-engine/generator/voxelBuilding/placeable/isoSheet.ts";
 import { MovingParts } from "../../../../libs/3d/movingParts.ts";
 import { byId } from "../../../../libs/web/dom.ts";
 
@@ -25,7 +26,28 @@ function geometry(m: Pick<BuildingMesh, "positions" | "normals" | "colors" | "fx
   return g;
 }
 
+/** The faces of the iso sheet of `id`, flat, with the dark lines where they meet. */
+function cartoon(id: string): THREE.Mesh {
+  const at: number[] = [], colors: number[] = [];
+  for (const f of isoFaces(id)) {
+    for (let i = 2; i < f.pts.length; i++) {
+      // map frame (z up) -> page (y up): a mirror, so the triangle turns the other way
+      for (const p of [f.pts[0], f.pts[i], f.pts[i - 1]]) at.push(p[0], p[2], p[1]), colors.push(...f.color);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, FLAT);
+  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 35), EDGE));
+  return mesh;
+}
+const FLAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), EDGE = new THREE.LineBasicMaterial({ color: 0x3a2c30 });
+
 export class BuildingView {
+  /** Shown with the look of Iso game 2. */
+  private iso = false;
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(35, 1, 0.1, 400);
@@ -84,8 +106,8 @@ export class BuildingView {
   }
 
   /** Shows the building `id`, the camera set back on it. */
-  show(id: string): void {
-    this.id = id;
+  show(id: string, iso = false): void {
+    this.id = id, this.iso = iso;
     this.build();
     this.frame(false);
   }
@@ -93,6 +115,12 @@ export class BuildingView {
   /** The mesh again (another building, another stock level, an edit). */
   build(): void {
     if (this.mesh) this.scene.remove(this.mesh), this.mesh.geometry.dispose();
+    this.moving.add(1, new THREE.Vector3(), [], []);
+    if (this.iso) {
+      this.mesh = cartoon(this.id);
+      this.mesh.castShadow = true;
+      return void this.scene.add(this.mesh);
+    }
     const b = placeable(this.id, { x: 0, y: 0, r: 0, seed: 1, fill: Math.round(+this.fill.value * 100), split: true });
     this.mesh = new THREE.Mesh(geometry(b), this.material);
     this.mesh.castShadow = this.mesh.receiveShadow = true;

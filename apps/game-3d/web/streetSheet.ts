@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import { materialId } from "@iso-engine/generator/voxelBuilding/materials.ts";
+import { STREET } from "@iso-engine/generator/voxelBuilding/placeable/drawnApart.ts";
 import { placeable } from "@iso-game/3d/placeable.ts";
 import { WALL_NIGHT } from "../../../iso-game/3d/night.ts";
 import type { ChunkWorld } from "../../../iso-game/3d/chunks.ts";
@@ -168,19 +169,19 @@ function furniture(street: Set<string>, x: number, y: number, wide: boolean, gro
   const sides = [[0, -1], [1, 0], [0, 1], [-1, 0]].filter(([dx, dy]) => !street.has(tileKey(x + dx, y + dy)));
   if (sides.length !== 1) return []; // not the middle of a crossing, not a corner
   const [dx, dy] = sides[0], along = Math.abs(dx ? y : x);
-  const id = wide ? (along % 2 === 0 ? "arbre_rue" : along % 4 === 1 ? "reverbere" : along % 8 === 3 ? "banc_rue" : "") : (along % 5 === 2 ? "reverbere" : "");
+  const id = wide ? (along % 2 === 0 ? STREET.tree : along % 4 === 1 ? STREET.lamp : along % 8 === 3 ? STREET.bench : "") : (along % 5 === 2 ? STREET.lamp : "");
   if (!id) return [];
   // a bench turns its back to the road
-  const r = id === "banc_rue" ? (dy === -1 ? 0 : dy === 1 ? 2 : dx === 1 ? 1 : 3) : 0;
+  const r = id === STREET.bench ? (dy === -1 ? 0 : dy === 1 ? 2 : dx === 1 ? 1 : 3) : 0;
   // a whole stretch of a side is trimmed square, the next one grows free
   const trimmed = Math.floor(along / 12) % 2 === 0;
-  const mesh = new THREE.Mesh(shape(id === "arbre_rue" && trimmed ? "arbre_taille" : id, r, 1), material);
-  if (id === "arbre_rue" && !trimmed) mesh.scale.setScalar(0.92 + 0.16 * hash(x, y));
+  const mesh = new THREE.Mesh(shape(id === STREET.tree && trimmed ? STREET.trimmed : id, r, 1), material);
+  if (id === STREET.tree && !trimmed) mesh.scale.setScalar(0.92 + 0.16 * hash(x, y));
   const out = wide ? 0.18 : -0.3; // towards the road on a boulevard, against the houses in a narrow street
   mesh.position.set(x + 0.5 - dx * out, ground + 0.085, y + 0.5 - dy * out);
   mesh.castShadow = mesh.receiveShadow = shadows;
   mesh.userData.shared = true;
-  if (id !== "reverbere") return [mesh];
+  if (id !== STREET.lamp) return [mesh];
   const halo = new THREE.Mesh(HALO, HALO_MATERIAL);
   halo.position.set(mesh.position.x, ground + 0.12, mesh.position.z);
   halo.userData.shared = true;

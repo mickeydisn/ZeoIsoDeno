@@ -1,10 +1,22 @@
 # Voxel Building (`/asset-voxel-building/`)
 
-Every single building the 3D game draws: view it, change its colours, export it as a 2D iso sheet.
+The buildings of the three games: view each as its game shows it. The voxel models can be recoloured and exported as a 2D iso sheet.
 Not to be mixed up with `asset-voxel-building-kit` (3D Building Kits): those are the layer kits of the building graph.
 
 ## Open it
 `deno task start`, then `/asset-voxel-building/` (`#<id>` opens a building).
+
+## Which game uses it
+The buttons All / Iso game / Iso game 2 / Game 3D filter the list, with counts; each item carries the marks of the
+games that use it, and the choice is in the address (`?game=game-iso2`). It is worked out from what each game reads
+(`libs/engine/registry/gameUse.ts`, read from disk by `libs/server/asset/gameUse.ts`), never typed by hand.
+
+- Voxel models (Iso game 2 and Game 3D). With Iso game 2 chosen: the model with that game's look, and the real sheet
+  it draws from, in 4 directions.
+- Vehicles, bridges, rails, roads and works of Iso game 2: their real sheet and the file that draws them. Code, not
+  edited here.
+- Buildings of Iso game: made of layers, grown here as its map grows them, with the pictures they are made of. They are
+  edited in Building Config; Iso game itself keeps a frozen copy (`iso-config/v1`).
 
 ## Edit
 Colour and material of each part, and the numbers the kit already sets, with undo and "Back to the original".
@@ -22,5 +34,5 @@ a larger one a larger cell (so it does not go through the Row Composer, whose ce
 - The shapes are code: `libs/engine/generator/voxelBuilding/kits/`. The page shows each recipe's file, it does not edit it.
 - Server: `configFiles.ts`, `sources.ts`. Page: `web/`.
 
-Vehicles, boats and decor the game draws the same way are listed in their own groups. Trains' wagons drawn by
-other code, tools and characters are not here.
+Vehicles, boats and decor the 3D game draws the same way are listed in their own groups. Its wagons are drawn by other
+code and are not here; characters are in Voxel Rigger, trees and rocks in Voxel Environment.

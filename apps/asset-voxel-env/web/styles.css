@@ -39,3 +39,9 @@
 #inspector { display: flex; flex-direction: column; }
 #inspector > * { flex: none; }
 .venv-3d[hidden] { display: none; }
+
+/* What Iso game 2 draws by code (ui/codeSheet.ts): only its sheet is shown, there is nothing to edit. */
+#codeSheet { display: none; }
+.shows-code #codeSheet { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: var(--gap); }
+.shows-code #codeSheet .group-view { flex: 1; min-height: 0; }
+.shows-code .venv-stage > :not(#codeSheet), .shows-code .inspector > * { display: none; }

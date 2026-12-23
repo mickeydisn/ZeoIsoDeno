@@ -457,3 +457,24 @@ dl.stats dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
 .export-state.is-changed { color: #d08a1e; }
 .export-error { color: var(--danger); }
 .export-mark { font-size: 11px; white-space: nowrap; margin-left: 4px; }
+
+/* ---------- which game uses an asset (libs/web/gameFilter.ts) ---------- */
+.game-filter { display: grid; margin-bottom: 6px; grid-template-columns: 1fr 1fr; gap: 4px; }
+.game-choice { min-height: 30px; padding: 4px 8px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.game-choice.on { border-color: var(--accent); background: var(--surface-2); color: var(--accent); }
+.game-choice .count { color: var(--muted); font-size: 11px; }
+.game-badges { display: inline-flex; flex-wrap: wrap; gap: 3px; flex: none; }
+.game-badge { padding: 0 6px; border: 1px solid currentColor; border-radius: 999px; font-size: 10px; line-height: 16px; white-space: nowrap; color: var(--muted); }
+.game-badge[data-game="game-iso"] { color: var(--info); }
+.game-badge[data-game="game-iso2"] { color: var(--accent); }
+.game-badge[data-game="game-3d"] { color: var(--ok); }
+
+/* ---------- a sheet, picture by picture (libs/web/asset/groupView.ts) ---------- */
+.group-view { overflow: auto; background: #6f8a52; border-radius: var(--radius-sm); padding: 8px; }
+.group-row h3 { margin: 6px 0 2px; font-size: 12px; font-weight: 600; color: #fff; display: flex; gap: 8px; align-items: baseline; }
+.group-row h3 .hint { color: #e9efdd; }
+.group-cells { display: flex; flex-wrap: wrap; gap: 6px; }
+.menu-item .game-badges { flex-wrap: nowrap; margin-left: auto; }
+.group-cells figure { flex: 0 1 auto; min-width: 48px; max-width: calc(25% - 6px); margin: 0; text-align: center; }
+.group-cells canvas { display: block; max-width: 100%; height: auto; }
+.group-cells figcaption { font-size: 10px; color: #e9efdd; }

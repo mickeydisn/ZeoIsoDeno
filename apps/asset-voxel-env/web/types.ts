@@ -28,7 +28,9 @@ export type SheetEntry = Edited<SheetConf>;
 /** What the stage and the inspector show: a model alone, or a row of a sheet (its model and seed). */
 export type Selection =
   | { kind: "model"; model: string }
-  | { kind: "row"; sheet: string; row: number };
+  | { kind: "row"; sheet: string; row: number }
+  /** A sheet Iso game 2 draws by code: shown, never edited here. */
+  | { kind: "code"; group: string };
 
 /** The kinds of the side menu, and the archetypes of each. An archetype in none of them goes to "Other". */
 export const ENV_KINDS: readonly [string, readonly string[]][] = [

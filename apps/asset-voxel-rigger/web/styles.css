@@ -269,3 +269,22 @@ button.on {
   margin-top: 4px;
   text-align: center;
 }
+
+/* Characters of the games (client/figures) */
+#figList { display: flex; flex-direction: column; gap: 2px; max-height: 46vh; overflow: auto; }
+#figStage { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+#figStage[hidden], .shows-figure #view, .shows-figure #sheetStage { display: none; }
+#figTitle { margin: 0; font-size: 16px; }
+.fig-bar, .fig-bar .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+#figView { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: var(--radius-sm); overflow: hidden; background: #6f8a52; }
+#figView > * { flex: 1; min-height: 0; }
+.fig-life { display: flex; flex-direction: column; align-items: center; }
+.fig-large { flex: 1; min-height: 0; image-rendering: pixelated; object-fit: contain; }
+.fig-strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; width: 100%; padding: 6px; background: rgba(0, 0, 0, .25); box-sizing: border-box; }
+.fig-strip button { display: flex; flex-direction: column; align-items: center; background: transparent; height: auto; }
+.fig-strip canvas { width: 100%; max-width: 110px; }
+.fig-solid { position: relative; }
+.fig-solid canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+/* the panels of the rigger pose its own character only */
+.shows-figure #secCamera, .shows-figure #secPreview, .shows-figure #secStack, .shows-figure #secSheet, .shows-figure #inspector { display: none; }
+#figList .menu-item { display: flex; align-items: center; gap: 6px; flex: none; }
