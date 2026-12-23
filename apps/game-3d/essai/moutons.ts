@@ -42,6 +42,8 @@ try {
   const high = `w.world.groundAt(H.centre[0], H.centre[1]).y`;
   const middle = await screen("H.centre[0]", high, "H.centre[1]");
   const box = { x: Math.max(0, Math.min(640, middle.x - 320)), y: Math.max(0, Math.min(360, middle.y - 180)), width: 640, height: 360 };
+  await run(`const c = w.renderer.domElement; for (const el of document.body.querySelectorAll("*")) if (el !== c && !el.contains(c)) el.style.visibility = "hidden";`);
+  await wait(200);
   await shoot("normal", box);
   // where the backs of the sheep are on the screen, to read the colour of their wool
   const backs = [];
@@ -59,14 +61,14 @@ try {
   const around = async (name: string, half: number) => {
     await wait(700);
     const c = await screen("H.centre[0]", `${high} + 0.18`, "H.centre[1]"), l = await screen(`H.centre[0] - ${half}`, `${high} + 0.18`, "H.centre[1]");
-    const width = Math.min(1280, (c.x - l.x) * 2), tall = width * 0.36;
+    const width = Math.min(1280, (c.x - l.x) * 2), tall = width * (half > 1 ? 0.4 : 0.55);
     await shoot(name, { x: Math.max(0, c.x - width / 2), y: Math.max(0, c.y - tall / 2), width, height: tall });
   };
   await still(["graze", "walk", "run"], [0.05, 0.1, 0.15]);
-  await around("three", 0.95);
+  await around("three", 1.15);
   for (let i = 0; i < 4; i++) {
     await still(["walk"], [i * 0.25]);
-    await around(`walk${i}`, 0.42);
+    await around(`walk${i}`, 0.62);
   }
 
   // what 40 sheep cost, against none
