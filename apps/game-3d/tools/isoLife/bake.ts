@@ -16,7 +16,7 @@ import { climbImages } from "@iso-engine/asset/isoLife/climbs.ts";
 import { rampCars, rampPoles } from "./ramps.ts";
 import { ROCK_CELL, ROCK_GROUP, ROCKS } from "@iso-engine/asset/isoLife/rocks.ts";
 import { ARM_CELL, armAnims, WORKS, RAISED } from "@iso-engine/asset/isoLife/works.ts";
-import { overEdge, WAYS_UP } from "@iso-engine/asset/isoLife/waysUp.ts";
+import { FAR_HEADS, overEdge, WAYS_UP } from "@iso-engine/asset/isoLife/waysUp.ts";
 import { bridge, type BridgeLook, BRIDGE_PARTS, foot } from "@iso-engine/asset/isoLife/bridges.ts";
 import { CANAL, shade, waterAnims } from "@iso-engine/asset/isoLife/canal.ts";
 import { VIADUCTS } from "@iso-engine/asset/isoLife/viaduct.ts";
@@ -55,7 +55,7 @@ const stills = (all: typeof NATURE, cell = STILL): Row[] => Object.entries(all).
 
 const WAY_CELL: Cell = { w: 192, h: 256, cy: 80 };
 /** NE and NW are the far sides of a tile. */
-const wayRows = (): Row[] => Object.entries(WAYS_UP).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(h < 180 ? overEdge(draw()) : draw(), h, WAY_CELL)) }));
+const wayRows = (): Row[] => Object.entries(WAYS_UP).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(h < 180 ? FAR_HEADS[label]?.() ?? overEdge(draw()) : draw(), h, WAY_CELL)) }));
 /** The canals: their frames are built turned (canal.ts), and the shade of a deck is see-through. */
 const canalRows = (): Row[] => [
   ...Object.entries(CANAL).map(([label, frames]) => ({ label, cells: frames.map((draw) => renderCell(draw(), 0, STILL)) })),
