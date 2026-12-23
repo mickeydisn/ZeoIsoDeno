@@ -219,11 +219,10 @@ export class Scene3D {
     const { x, z } = this.player.pos;
     this.player.atHome = d.night > 0.5 && this.homeFires.some((f) => Math.hypot(f.x - x, f.z - z) < 10);
     WATER_SKY.copy(d.mid);
-    // the lamp of the one who walks: always a little, more in the dark
-    this.lamp.intensity = this.mode === "player" ? 1.8 * d.night : 0;
-    // the lamp of his suit: a little before him, so that the ground he walks to is seen
+    // the lamp of his suit, at night: low and a little before him, so it throws a pool of light where he walks
     const way = this.player.facing;
-    this.lamp.position.set(this.player.pos.x + Math.sin(way) * 1.3, this.player.pos.y + 1.5, this.player.pos.z + Math.cos(way) * 1.3);
+    this.lamp.intensity = this.mode === "player" ? 3.4 * d.night : 0;
+    this.lamp.position.set(this.player.pos.x + Math.sin(way) * 1.7, this.player.pos.y + 1.05, this.player.pos.z + Math.cos(way) * 1.7);
     seasonLook(Math.floor(k.season), k.season - Math.floor(k.season));
     this.fall.update(this.controls.target, this.camera.position.distanceTo(this.controls.target), now, this.mode === "player" ? this.player.pos : null);
   }
