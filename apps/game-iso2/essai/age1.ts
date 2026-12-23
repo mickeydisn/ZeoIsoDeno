@@ -29,7 +29,7 @@ async function near(build: string): Promise<void> {
 async function make(build: string, category: string, cost: Record<string, number>, at: At): Promise<void> {
   if (!await site(build)) {
     await get(cost);
-    await p.walkTo(at.x + 0.5, at.y + 0.5, 4);
+    if (!await p.walkTo(at.x + 0.5, at.y + 0.5, 4)) log("no way to the place of", build, at, await p.pos());
     const placed = await p.build(build, category, at, build);
     if (!placed?.id) throw new Error(`${build} is not placed: ${placed}`);
   }
@@ -77,9 +77,24 @@ try {
   log("opens", await p.open(), "ms");
   await wait(1500);
   if (await p.ask("[...document.querySelectorAll('button')].some((b) => b.textContent === 'Continuer' && !b.disabled)")) await p.click("Continuer"), await p.playing();
-  else await p.newGame();
+  else {
+    // a player also takes another map when the first has no stone in sight
+    for (let i = 0; i < 6; i++) {
+      await p.newGame();
+      await wait(1200);
+      const stones = await p.ask("(() => { const l = __iso.land(), p = __iso.scene.walk.pos; let n = 0; for (let x = -20; x <= 20; x++) for (let y = -20; y <= 20; y++) { const q = l.plantAt(Math.floor(p.x) + x, Math.floor(p.y) + y); if (q && /^vox_(stone_small|rockSmall)/.test(q.label)) n++; } return n; })()");
+      log("map", await p.ask("Object.keys(localStorage).filter((k) => /partie/.test(k)).join()"), "loose stones within 20 tiles:", stones);
+      if (stones >= 10 || i === 5) break;
+      await p.page.keyboard.press("Escape");
+      await wait(500);
+      await p.click("Sauver et revenir au titre");
+      await wait(1200);
+    }
+    await p.shot("start");
+  }
   await wait(1500);
   const camp: At = await p.ask("(({ x, y }) => ({ x: Math.floor(x), y: Math.floor(y) }))(__jeu.session.state.home)"), at = (x: number, y: number) => ({ x: camp.x + x, y: camp.y + y });
+  log("home", camp, "player", await p.pos(), "capsule", await p.ask("__jeu.session.state.placed.find((p) => p.build === 'capsule')?.cells[0] ?? null"));
   const paths = () => p.ask("Object.keys(__jeu.session.state.paths).length"), filled = () => p.ask("__jeu.session.state.placed.some((p) => p.build === 'woodpile' && p.store.length)");
   const steps: [string, () => Promise<boolean>, () => Promise<void>][] = [
     ["the capsule is searched", async () => !await p.ask("__jeu.session.state.placed.some((p) => p.build === 'capsule')"), async () => void await p.work((await p.ask("__jeu.session.state.placed.find((p) => p.build === 'capsule')")).id, 30, "capsule")],
@@ -113,6 +128,34 @@ try {
         if (i === 8) await p.shot("workers");
       }
       await p.shot("woodpile-filled");
+    }],
+    ["En ligne and Copier", async () => await count("woodpile") > 2 || await count("totem") > 0, async () => {
+      await get({ wood: 8 });
+      await p.walkTo(camp.x - 6, camp.y + 9, 3);
+      const before = await p.ask("__jeu.session.state.placed.length");
+      await p.click('[data-tab="build"]');
+      await wait(200);
+      await p.click('[data-cat="camp"]');
+      await wait(150);
+      await p.click('[data-card="woodpile"]');
+      await wait(200);
+      await p.click("En ligne");
+      await p.mouse(camp.x - 6.5, camp.y + 9.5);
+      await p.page.mouse.down();
+      for (let k = 1; k <= 4; k++) await p.mouse(camp.x - 6.5 + k * 0.5, camp.y + 9.5);
+      await p.shot("row");
+      await p.page.mouse.up();
+      await wait(400);
+      log("in line:", await p.ask("__jeu.session.state.placed.length") - before, "placed, in hand", await p.ask("__jeu.hand.held()"));
+      await p.click("Copier");
+      const hut = await p.ask("__jeu.session.state.placed.find((q) => q.build === 'hut')"), on = await p.ask(`__iso.scene.camera.screenOf({ x: ${hut.x} + 0.5, y: ${hut.y} + 0.5 })`);
+      await p.mouse(hut.x + 0.5, hut.y + 0.5);
+      await p.page.mouse.click(on.x, on.y);
+      await wait(400);
+      log("Copier on the hut, in hand:", await p.ask("__jeu.hand.held()"));
+      await p.shot("copied");
+      await p.click("Ranger");
+      for (const q of await p.ask("__jeu.session.state.placed.filter((q) => q.build === 'woodpile' && !q.built)")) await p.work(q.id, 60, "row-site");
     }],
     ["hotte", () => has("unlocks", "hotte"), () => research("hotte", 5)],
     ["school", async () => await count("school") > 0, () => make("school", "town", { wood: 15, stone: 8, rope: 4, tablet: 3 }, at(-12, 2))],
