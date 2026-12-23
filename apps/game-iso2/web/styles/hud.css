@@ -1,0 +1,46 @@
+/* What floats over the map (js/hud/). The bars of the head menu are above and below. */
+#hudBar, #minimapBox, #dayLabel, #touchPad { position: fixed; z-index: 1400; font-family: monospace; color: #fff; }
+#hudBar { top: calc(var(--menu-back-hieght) + 1.2rem); left: .5rem; display: flex; gap: .4rem; }
+body[data-mode="play"] #hudBar { top: .5rem; }
+.hud-btn {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 .75rem;
+  border: none;
+  border-radius: 24px;
+  background: rgba(0, 0, 0, .75);
+  color: #fff;
+  font-family: monospace;
+  font-size: 1rem;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+.hud-btn:active { scale: .92; }
+
+#minimapBox { top: calc(var(--menu-back-hieght) + 1.2rem); right: .5rem; display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+body[data-mode="play"] #minimapBox { top: 2.5rem; }
+#minimap { width: clamp(96px, 22vmin, 164px); height: clamp(96px, 22vmin, 164px); border: 2px solid #3a3a3a; border-radius: .5rem; image-rendering: pixelated; cursor: pointer; }
+#minimapBox .hud-btn { min-width: 40px; min-height: 40px; }
+#dayLabel { top: 2.4rem; right: .6rem; font-size: .75rem; background: rgba(0, 0, 0, .7); padding: 2px 8px; border-radius: .5rem; }
+#fps { z-index: 1400; }
+
+#touchPad { display: none; left: .75rem; bottom: 1rem; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); gap: 2px; }
+#touchPad .hud-btn { border-radius: .75rem; }
+.pad-up { grid-area: 1 / 2; }
+.pad-left { grid-area: 2 / 1; }
+.pad-right { grid-area: 2 / 3; }
+.pad-down { grid-area: 3 / 2; }
+@media (pointer: coarse) {
+  body[data-mode="play"] #touchPad { display: grid; }
+}
+
+.hud-screen { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(0, 0, 0, .6); overflow: auto; }
+.hud-card { max-width: min(32rem, 92vw); max-height: 90vh; overflow: auto; padding: 1rem 1.5rem; border-radius: 1rem; background: #3a3a3a; color: #fff; font-family: monospace; }
+.hud-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.error-message { max-height: 8rem; overflow: auto; background: #222; padding: .5rem; border-radius: .5rem; white-space: pre-wrap; }
+#inspectPanel { position: fixed; z-index: 1600; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; }
+#inspectPanel h3 { margin: 0 0 .5rem; }
+#inspectPanel .hud-row { margin-top: .75rem; }
+.hud-banner { position: fixed; z-index: 1600; left: 50%; top: 30%; transform: translateX(-50%); padding: .6rem 1.2rem; border-radius: 2rem; background: rgba(0, 0, 0, .8); color: #fff; font-family: monospace; pointer-events: none; white-space: nowrap; }
+.hud-tooltip { position: fixed; z-index: 4000; transform: translateX(-50%); padding: .3rem .7rem; border-radius: .5rem; background: #000; color: #fff; font-family: monospace; font-size: .8rem; pointer-events: none; white-space: nowrap; }

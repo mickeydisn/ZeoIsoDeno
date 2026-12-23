@@ -1,0 +1,84 @@
+/**
+ * Every message between the page of game-iso2 and its worker (`runtime/sceneWorker.ts`), with its types.
+ * game-iso has its own lists (toScreen.ts, toWorker.ts): nothing here is shared with them.
+ *
+ *   const send = sceneSender(worker);
+ *   send("scene", { put: [forge], drop: ["tree-3"] });
+ */
+import type { IsoView } from "@iso-engine/iso/view.ts";
+import type { LandChange, SceneChange } from "./scene.ts";
+
+/** Page to worker: message name -> payload. The worker plays them in order. */
+export interface SceneToWorker {
+  /** First message: the canvas (transferred). Answered by `ready` or `failed`. */
+  start: {
+    canvas: OffscreenCanvas;
+    /** Map config when the world is not a saved one (iso-config/generator-map/<map>); absent: "default". */
+    map?: string;
+    /** Sheet groups (Asset Manager) the game may draw; absent: all. A sheet is loaded when it is first drawn. */
+    groups?: string[];
+  };
+  /** The window: size in css px and device pixels per css px. */
+  size: { w: number; h: number; ratio: number };
+  /** What the camera shows. The page owns the camera (`SceneCamera`) and sends it when it moved. */
+  view: IsoView & {
+    /** Id of the player's sprite: the buildings in front of it become half transparent. */
+    player?: string;
+  };
+  /** Things to draw, changes only. */
+  scene: SceneChange;
+  /** Changes of the land, for this game only. */
+  land: LandChange;
+  /** Load these labels' sheets before they are needed (the next age). */
+  preload: { labels: string[] };
+  /** Draw (true) or rest (false: the tab is hidden). */
+  run: { on: boolean };
+  /** `stats` is sent every second while on. */
+  stats: { on: boolean };
+}
+
+/** Time spent on the last second's pictures, milliseconds per picture. */
+export interface SceneStats {
+  fps: number;
+  /** Longest time between two pictures, ms. */
+  worst: number;
+  ground: number;
+  sprites: number;
+  items: number;
+  marks: number;
+  night: number;
+  /** drawImage calls and things kept after leaving out what is off the screen, last picture. */
+  drawn: number;
+  /** Pictures of the ground made again during the second. */
+  baked: number;
+  /** Sheets in memory, and the megabytes of the sheets and of the ground pictures. */
+  sheets: number;
+  sheetMB: number;
+  groundMB: number;
+}
+
+/** Worker to page. */
+export interface SceneToPage {
+  /** The land can be drawn. `world`: the saved world played. */
+  ready: { world: string };
+  failed: { message: string };
+  stats: SceneStats;
+  /** A label no sheet has: said once per label. */
+  missing: { label: string };
+}
+
+export type MsgOf<M, K extends keyof M = keyof M> = { [N in K]: { action: N } & M[N] }[K];
+
+/** Typed `postMessage` to the worker. */
+export const sceneSender = (worker: Worker) =>
+<K extends keyof SceneToWorker>(action: K, payload: SceneToWorker[K], transfer: Transferable[] = []): void =>
+  worker.postMessage({ ...payload, action }, transfer);
+
+/** What the page does on each message of the worker: all of them must be there. */
+export type SceneListeners = { [K in keyof SceneToPage]: (payload: SceneToPage[K]) => void };
+
+export function listenToScene(worker: Worker, on: SceneListeners): void {
+  worker.addEventListener("message", (e: MessageEvent<MsgOf<SceneToPage>>) => {
+    (on[e.data.action] as ((p: unknown) => void) | undefined)?.(e.data);
+  });
+}

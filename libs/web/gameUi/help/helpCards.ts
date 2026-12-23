@@ -6,6 +6,7 @@ import { hasPower } from "@iso-engine/game/power.ts";
 import { townsOpen } from "@iso-engine/game/towns.ts";
 import type { GameState, PathKind, Rules } from "@iso-engine/game/types.ts";
 import { openKinds } from "../build/pathKinds.ts";
+import { gameStore } from "../packedStore.ts";
 
 export const HELP_KEY = "zeoiso-aides-vues";
 
@@ -52,11 +53,11 @@ export class HelpCard {
     this.wait -= dt;
     if (this.wait > 0 || !this.root.hidden) return;
     this.wait = 2;
-    const seen = new Set<string>((localStorage.getItem(HELP_KEY) ?? "").split(",").filter(Boolean));
+    const seen = new Set<string>((gameStore().getItem(HELP_KEY) ?? "").split(",").filter(Boolean));
     const help = nextHelp(s, rules, seen);
     if (!help) return;
     this.root.replaceChildren(h("h3", {}, help.title), h("p", {}, help.text), h("button", { type: "button", onclick: () => {
-      localStorage.setItem(HELP_KEY, [...seen, help.id].join(","));
+      gameStore().setItem(HELP_KEY, [...seen, help.id].join(","));
       this.root.hidden = true;
       this.wait = 0;
     } }, "Compris"));
