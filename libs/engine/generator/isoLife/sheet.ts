@@ -1,0 +1,82 @@
+/**
+ * One life sheet and its Asset Manager group: each image is a gesture, 8 rows
+ * (the directions N NE E SE S SW W NW), one column per frame. A cell keeps the
+ * rule of the 192 x 224 cell of the game: the tile's front vertex at
+ * (w / 2, h - 8), its centre 32 px higher. Pure.
+ */
+import { Raster } from "../../raster/raster.ts";
+import { renderMesh } from "../../asset/voxelEnv/render.ts";
+import { meshOf, PLAIN_LIGHT, type Poly, yaw } from "./solid.ts";
+
+/** A gesture: its label, how many frames, and the faces of one of them, facing +x. */
+export interface Anim {
+  label: string;
+  frames: number;
+  draw: (frame: number) => Poly[];
+}
+
+export interface Cell {
+  w: number;
+  h: number;
+}
+
+/** Turn added to the first direction: 0 the 8 of the game, -22.5 the ones between them. */
+export const HALF_TURN = -22.5;
+
+/** Heading of row `r` of an image (N = up the screen): N NE E SE S SW W NW. */
+export const headingOf = (r: number): number => 45 - 45 * r;
+
+const EDGE = [38, 28, 34];
+
+/** A thin darker rim round the drawn pixels. */
+export function outline(cell: Raster): Raster {
+  const { width: w, height: h, data } = cell;
+  const out = new Raster(w, h, new Uint8ClampedArray(data));
+  const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3] >= 128;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (solid(x, y) || !(solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1))) continue;
+      out.data.set([EDGE[0], EDGE[1], EDGE[2], 190], (y * w + x) * 4);
+    }
+  }
+  return out;
+}
+
+export function renderCell(faces: Poly[], heading: number, size: Cell): Raster {
+  const turned = faces.map((f) => ({ ...f, pts: f.pts.map((p) => yaw(p, heading)) }));
+  return outline(renderMesh(meshOf(turned), { light: PLAIN_LIGHT, supersample: 3 }, {
+    w: size.w,
+    h: size.h,
+    dx: size.w / 2 - 96,
+    dy: size.h - 40 - 184,
+  }));
+}
+
+/** The sheet of the gestures (`turn`: degrees added to every row). */
+export function lifeSheet(anims: Anim[], size: Cell, turn: (label: string) => number = () => 0): Raster {
+  const cols = Math.max(...anims.map((a) => a.frames));
+  const sheet = new Raster(cols * size.w, anims.length * 8 * size.h);
+  anims.forEach((a, i) => {
+    for (let f = 0; f < a.frames; f++) {
+      const faces = a.draw(f);
+      for (let r = 0; r < 8; r++) sheet.put(renderCell(faces, headingOf(r) + turn(a.label), size), f * size.w, (i * 8 + r) * size.h);
+    }
+  });
+  return sheet;
+}
+
+/** The Asset Manager group of a sheet. */
+export function lifeGroup(group: string, anims: Anim[], size: Cell) {
+  return {
+    version: 1,
+    group,
+    mgroup: "life",
+    src: `life/${group}.png`,
+    imgType: "anim" as const,
+    imgWidth: size.w,
+    imgHeight: size.h,
+    anchor: [size.w / 2, size.h - 8],
+    footprint: [1, 1],
+    images: anims.map((a, i) => ({ row: i * 8, label: a.label, frames: a.frames })),
+  };
+}
