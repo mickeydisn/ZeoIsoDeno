@@ -49,3 +49,17 @@ Deno.test("a river passes near the start of nearly every drawn land", () => {
   for (let i = 0; i < 12; i++) if (check(drawCode("?", random)).missing.includes("river")) dry++;
   assert(dry <= 1, `${dry} of 12 lands without a river near`);
 });
+
+Deno.test("a code already given keeps its map: only the longer new codes get the natural generator", () => {
+  assertEquals(drawCode("V", chance(2)).length, 8);
+  assertEquals(landConf(conf, "V-4K7M2").world.shape, { river: 22, valley: 55 });
+  assert(landConf(conf, "V-4K7M2X").world.shape?.natural);
+  const print = (code: string) => {
+    const r = generateRegion(landConf(conf, code), { x: -200, y: -200, size: 100, step: 4 });
+    let h = 2166136261;
+    for (const a of [r.rgb, r.peakType, r.item, new Uint8Array(new Float64Array(r.fields.fLvl).buffer)]) for (let i = 0; i < a.length; i++) h = Math.imul(h ^ a[i], 16777619) >>> 0;
+    return h;
+  };
+  // taken from the generator before the natural one; a change of the map files moves them too
+  assertEquals(["V-4K7M2", "B-7QRST", "I-23456", "M-HJKMN"].map(print), [3366169059, 335530656, 1234678807, 860264488]);
+});
