@@ -536,7 +536,7 @@
       "id": "colombages",
       "name": "Les colombages",
       "text": "Des maisons de poutres pour 5 habitants.",
-      "cost": [{ "id": "scroll", "n": 20 }, { "id": "bark", "n": 20 }],
+      "cost": [{ "id": "scroll", "n": 10 }, { "id": "bark", "n": 10 }],
       "needs": ["forge_clous"],
       "seconds": 3,
       "effects": { "builds": ["timberhouse"] }
@@ -545,7 +545,7 @@
       "id": "pain",
       "name": "Le pain",
       "text": "Un village nourri travaille 25 % plus vite : un cueilleur de blé et un four à pain.",
-      "cost": [{ "id": "scroll", "n": 20 }, { "id": "bark", "n": 20 }],
+      "cost": [{ "id": "scroll", "n": 10 }, { "id": "bark", "n": 10 }],
       "needs": ["forge_clous"],
       "seconds": 3,
       "effects": { "fed": { "item": "bread", "bonus": 0.25 }, "builds": ["grainpicker", "bakery"] }

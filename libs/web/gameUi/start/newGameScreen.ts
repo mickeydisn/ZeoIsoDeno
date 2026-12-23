@@ -8,6 +8,8 @@ export interface NewGameChoice {
   difficulty: DifficultyId;
   skill?: string;
   look: HeroLook;
+  /** The code of the land, when it was chosen. */
+  land?: string;
 }
 
 export interface NewGameOptions {
@@ -18,6 +20,8 @@ export interface NewGameOptions {
   bodies: { id: string; name: string }[];
   /** A picture of the character (image address), or null when the page cannot draw it. */
   portrait(look: HeroLook): string | null;
+  /** The choice of the land (landPicker.ts); it says which can be played. */
+  land?(chosen: (code: string) => void): HTMLElement;
   done(choice: NewGameChoice): void;
   back(): void;
 }
@@ -65,8 +69,13 @@ export function newGameScreen(o: NewGameOptions): HTMLElement {
     } }, b.name));
 
   redraw();
+  let land = "";
+  const go = h("button", { type: "button", class: "zm-btn primary ng-go", onclick: () => o.done({ difficulty, skill, land: land || undefined, look: { ...look, name: cleanName(nameBox.value) } }) }, "Commencer") as HTMLButtonElement;
+  const picker = o.land?.((code) => (land = code, go.disabled = !code));
   return h("section", { class: "zm-panel ng-panel" },
     h("h2", {}, "Nouvelle partie"),
+    picker ? h("h3", {}, "La carte") : null,
+    picker ?? null,
     h("h3", {}, "Difficulté"),
     h("div", { class: "ng-cards" }, ...cards),
     skills.length ? h("h3", {}, "Compétence") : null,
@@ -79,5 +88,5 @@ export function newGameScreen(o: NewGameOptions): HTMLElement {
     h("div", { class: "ng-row" }, h("span", {}, "Détails"), swatches("accent", ACCENT_COLORS)))),
     h("div", { class: "ng-row ng-foot" },
       h("button", { type: "button", class: "zm-btn", onclick: () => o.back() }, "Retour"),
-      h("button", { type: "button", class: "zm-btn primary ng-go", onclick: () => o.done({ difficulty, skill, look: { ...look, name: cleanName(nameBox.value) } }) }, "Commencer")));
+      go));
 }

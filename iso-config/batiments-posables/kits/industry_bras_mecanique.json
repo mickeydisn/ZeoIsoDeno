@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "industry",
+  "style": "lowpoly",
+  "description": "Age 6: the base of an arm: iron plate, turning table, crank wheel; the arrow shows where it puts. 1 x 1.",
+  "palette": {},
+  "params": {
+    "piece": "bras_mecanique"
+  }
+}

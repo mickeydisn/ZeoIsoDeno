@@ -10,6 +10,8 @@
  * Its parts: aiming.ts (what is under the mouse), routeTool.ts (drawing paths), tips.ts (tooltips, reach),
  * guideSpot.ts (where the tutorial points), works.ts (what is built, drawn).
  */
+import { gameStore, type KeyedStore } from "../../../libs/web/gameUi/packedStore.ts";
+import { saveProblem } from "../../../libs/web/gameUi/start/saveProblem.ts";
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { fetchJson } from "../../../libs/web/http.ts";
@@ -45,6 +47,7 @@ import { newCauses, sound } from "../../../libs/web/gameUi/sound.ts";
 import { hasWindow } from "../../../libs/web/gameUi/machine.ts";
 import { readLook } from "../../../libs/web/gameUi/start/heroLook.ts";
 import type { NewGameChoice } from "../../../libs/web/gameUi/start/newGameScreen.ts";
+import type { GameLands } from "../../../libs/web/gameUi/stage.ts";
 import { worldLink } from "./worldLink.ts";
 import { travelWindow } from "../../../libs/web/gameUi/travel/travelWindow.ts";
 import { HOME, planetOf, rulesOn } from "@iso-engine/game/planets.ts";
@@ -173,7 +176,7 @@ export class GameView {
   /** Tiles under a building or a path: their small plants are hidden. */
   private covered = new Set<string>();
 
-  constructor(private scene: Scene3D, private host: HTMLElement, readonly worldId: () => string, private store: Storage = localStorage) {
+  constructor(private scene: Scene3D, private host: HTMLElement, readonly worldId: () => string, private store: KeyedStore = gameStore()) {
     this.world = scene.world;
     this.soundScape = new SoundScape(sound, this.world);
     this.canvas = host.querySelector("canvas")!;
@@ -293,6 +296,7 @@ export class GameView {
       const pos = this.scene.player.pos;
       this.session = new GameSession(this.whole ??= structuredClone(this.rules), id, this.free ? freeStore(this.store) : this.store, this.view, { start: startSpot({ x: pos.x, y: pos.z }, this.view), wreck: true });
       this.session.onEvents = (events, action) => this.events(events, action);
+      this.session.onTrouble = (trouble) => saveProblem(trouble, this.session!);
       this.showPlanet();
       if (this.free) unlockAll(this.session);
       else if (this.chosen) this.session.dispatch({ type: "difficulty", id: this.chosen.difficulty });
@@ -328,6 +332,7 @@ export class GameView {
     if (!this.session || this.session.worldId === this.worldId()) return; // the same game goes on in a new drawing
     this.session.save();
     this.session = null;
+    this.shownPlanet = HOME;
     this.applied.clear();
     this.covered.clear();
     this.world.taken.clear();
@@ -507,8 +512,8 @@ export class GameView {
     if (at) this.lookAt(at.x, at.y);
   }
 
-  private lookAt(x: number, z: number): void {
-    this.scene.player.top.look(new THREE.Vector3(x, (this.world.groundAt(x, z)?.y ?? 0) + 0.4, z));
+  private lookAt(x: number, z: number, seconds?: number): void {
+    this.scene.player.top.look(new THREE.Vector3(x, (this.world.groundAt(x, z)?.y ?? 0) + 0.4, z), seconds);
   }
 
   /** The action that places the chosen building where the mouse is. */
@@ -721,7 +726,8 @@ export class GameView {
       look: (x, y) => {
         const k = this.world.tileShift / 2;
         this.windows.close();
-        this.lookAt(x + k + 0.5, y + k + 0.5);
+        // asked from a window ("Y aller"): the camera stays there until the player walks
+        this.lookAt(x + k + 0.5, y + k + 0.5, 600);
       },
     };
   }
@@ -757,6 +763,16 @@ export class GameView {
     this.syncTaken();
     this.syncWorks(0, true);
     this.hud?.render(s);
+  }
+
+  /** The lands of the games (main.ts gives them). */
+  lands?: GameLands;
+
+  /** Another land is drawn under the game: the game shown is put away, and nothing of its world is kept. */
+  landChanged(): void {
+    this.forget();
+    this.hotbar = null;
+    this.shownPlanet = HOME;
   }
 
   /** For the menus: the choices of the next new game, applied when it starts. */

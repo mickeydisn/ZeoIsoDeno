@@ -3,8 +3,10 @@
  * item (and one back) between two towns (0: the camp). A town grows when the links have brought
  * what its next level wants. All at each tick, in O(links + towns).
  */
+import { CARRY_BONUS, CARRY_RANK } from "./cityRules.ts";
 import { SETTLERS, STAY } from "./townLife.ts";
 import { CART, stepTownLife } from "./townLife.ts";
+import { release } from "./walking.ts";
 import { findWaterway, quayReach } from "./waterway.ts";
 import type { Ctx } from "./ctx.ts";
 import { areaSize, homeOf, revealed } from "./fog.ts";
@@ -33,12 +35,14 @@ export function foundTown(c: Ctx, a: Extract<Action, { type: "foundTown" }>): Wh
   const gap = (rules.settings.townDistance ?? 2) * areaSize(rules);
   const near = [homeOf(s), ...(s.towns ?? [])].some((t) => Math.hypot(t.x - a.x, t.y - a.y) < gap);
   if (near) return { code: "town_near", vars: { n: gap } };
+  if (c.view?.water?.([{ x: Math.round(a.x), y: Math.round(a.y) }]).length) return { code: "town_wet" };
   const miss = lacking(c, first.wants);
   if (miss) return { code: "not_enough", vars: { item: nameOf(rules, miss.id), need: miss.need, have: miss.have } };
   if (s.citizens.length < SETTLERS + STAY) return { code: "few_settlers", vars: { n: SETTLERS + STAY } };
   spend(c, first.wants);
   // the settlers leave the camp: those without work first
   const leaving = new Set([...s.citizens].sort((a, b) => Number(a.job !== null) - Number(b.job !== null)).slice(0, SETTLERS).map((z) => z.id));
+  for (const z of s.citizens) if (leaving.has(z.id)) release(c, z); // their workshops wait for someone else
   s.citizens = s.citizens.filter((z) => !leaving.has(z.id));
   const id = Math.max(0, ...(s.towns ?? []).map((t) => t.id)) + 1;
   const town: Town = { id, name: a.name.trim().slice(0, 24), biome: biome.id, x: Math.round(a.x), y: Math.round(a.y), level: 1, stock: [], grows: [], acc: 0, larder: CART.map((x) => ({ ...x })) };
@@ -113,7 +117,8 @@ export function linkRate(s: GameState, rules: Rules, link: Link): number {
   const def = rules.links?.find((l) => l.id === link.kind), a = townAt(s, link.a), b = townAt(s, link.b);
   if (!def || !a || !b || link.cut) return 0;
   const tens = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y) / 10);
-  return (def.load * 60) / (def.tripSeconds * tens);
+  const load = def.load * ((s.city?.rank ?? 0) >= CARRY_RANK ? 1 + CARRY_BONUS : 1);
+  return (load * 60) / (def.tripSeconds * tens);
 }
 
 /** Room in the town `t` for `item`, up to the cap, or what its next level still wants. */

@@ -11,12 +11,14 @@
 import { isBelt } from "./roads.ts";
 import { advance, endOf, GAP, insert, type Stop } from "./beltLine.ts";
 import type { Ctx } from "./ctx.ts";
-import { accepts, isOff, keptOf } from "./conf.ts";
+import { accepts, isOff } from "./conf.ts";
+import { armEnds, armsOf } from "./arms.ts";
+import { give, offered, roomFor, wants } from "./beltEnds.ts";
 import { tileKey } from "./graph.ts";
 import { powerAt } from "./power.ts";
 import { buildOf } from "./rules.ts";
-import { addTo, amountOf, depotRoom, takeFrom } from "./walking.ts";
-import type { Belt, BeltPiece, GameState, Placed, Point, Rules, Stack, Why } from "./types.ts";
+import { addTo, takeFrom } from "./walking.ts";
+import type { Belt, BeltPiece, GameState, Placed, Point, Rules, Why } from "./types.ts";
 
 const point = (k: string): Point => {
   const [x, y] = k.split(",").map(Number);
@@ -79,31 +81,6 @@ function touching(s: GameState, k: string): Placed[] {
   return s.placed.filter((p) => p.built && !isOff(p) && p.cells.some((c) => Math.max(Math.abs(c.x - t.x), Math.abs(c.y - t.y)) <= 1));
 }
 
-/** How many of `item` the building can still take from a belt. */
-export function roomFor(rules: Rules, p: Placed, item: string): number {
-  const def = buildOf(rules, p.build);
-  if (def?.role === "depot") return accepts(p, item) ? depotRoom(p, def) : 0;
-  if (def?.workshop) return def.workshop.in.some((x) => x.id === item) ? def.workshop.inCap - amountOf(p.input, item) : 0;
-  if (def?.school) return rules.unlocks.some((u) => u.cost.some((x) => x.id === item)) ? def.school.inCap - amountOf(p.input, item) : 0;
-  if (def?.power?.fuel?.item === item) return rules.settings.fuelCap - amountOf(p.input, item);
-  return 0;
-}
-
-/** Could the building ever take this item from a belt (full or not)? */
-function wants(rules: Rules, p: Placed, item: string): boolean {
-  const def = buildOf(rules, p.build);
-  if (def?.role === "depot") return accepts(p, item);
-  return roomFor(rules, { ...p, input: [] }, item) > 0;
-}
-
-/** What can be taken from the building: the output of a workshop, or a reserve above its `keep`. */
-export function offered(rules: Rules, p: Placed): Stack[] {
-  const def = buildOf(rules, p.build);
-  if (def?.workshop || def?.extractor) return p.store;
-  if (def?.role !== "depot") return [];
-  return p.store.map((x) => ({ id: x.id, n: x.n - keptOf(p, x.id) })).filter((x) => x.n > 0);
-}
-
 const isSource = (rules: Rules, p: Placed) => {
   const def = buildOf(rules, p.build);
   return def?.role === "depot" || !!def?.workshop || !!def?.extractor;
@@ -160,8 +137,11 @@ export function beltState(s: GameState, rules: Rules, belt: Belt) {
   const join = ends.some((p) => p !== from) ? null : lineBeside(s, belt, last);
   // the strap asks for no current: steam comes at age 6, long before any electric network
   const power = s.paths[first] === "strap" ? 1 : Math.max(powerAt(s, rules, point(first)), powerAt(s, rules, point(last)));
-  const why: Why | null = !from && !split ? { code: "belt_no_source" } : !to && !join ? { code: "belt_no_target" } : power <= 0 ? { code: "no_power" } : null;
-  return { from, to, passed, ends, split, join, power, why };
+  // an arm the player placed may feed it, or empty it
+  const arms = armsOf(s, rules).map(armEnds);
+  const fed = arms.some((a) => belt.tiles.includes(a.front)), drained = arms.some((a) => belt.tiles.includes(a.back));
+  const why: Why | null = !from && !split && !fed ? { code: "belt_no_source" } : !to && !join && !drained ? { code: "belt_no_target" } : power <= 0 ? { code: "no_power" } : null;
+  return { from, to, passed, ends, split, join, fed, drained, power, why };
 }
 
 /** Does a belt end at this building (it can be fed with no carrier)? */
@@ -171,15 +151,12 @@ export const beltFeeds = (s: GameState, p: Placed) =>
     return p.cells.some((c) => Math.max(Math.abs(c.x - t.x), Math.abs(c.y - t.y)) <= 1);
   });
 
+/** Is what this building makes taken by a line that starts beside it, or by an arm? It then needs no reserve. */
+export const beltDrains = (s: GameState, rules: Rules, p: Placed) =>
+  !!s.belts?.some((b) => touching(s, b.tiles[0]).includes(p)) || armsOf(s, rules).some((a) => p.cells.some((c) => tileKey(c.x, c.y) === armEnds(a).back));
+
 /** Pieces a second of a line at full power. */
 export const beltRate = (s: GameState, rules: Rules, belt: Belt) => rules.settings.beltPerMin / (s.paths[belt.tiles[0]] === "strap" ? 240 : 60);
-
-/** Takes the item into the building if it fits. */
-function give(rules: Rules, p: Placed, item: string): boolean {
-  if (roomFor(rules, p, item) <= 0) return false;
-  addTo(buildOf(rules, p.build)!.role === "depot" ? p.store : p.input, item, 1);
-  return true;
-}
 
 /**
  * The item to take from the source: the one the buildings lack the most. When they are full the line goes on
@@ -238,7 +215,7 @@ export function stepBelts(c: Ctx, dt: number) {
       const at = Math.round(Math.max(0, Math.min(tail - space, (acc - 1) * GAP)) * 1000) / 1000;
       if (!st.from) break; // a branch is fed by the line it leaves (above)
       const tos = [...new Set([...st.ends, ...st.passed.map((x) => x.p)])];
-      const id = pick(rules, st.from, tos, line) ?? (st.join ? offered(rules, st.from).find((x) => x.n >= 1)?.id : null);
+      const id = pick(rules, st.from, tos, line) ?? (st.join || st.drained ? offered(rules, st.from).find((x) => x.n >= 1)?.id : null);
       if (!id) break;
       takeFrom(st.from.store, id, 1);
       line.push([id, at]);

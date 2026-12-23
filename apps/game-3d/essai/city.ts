@@ -170,6 +170,9 @@ try {
     const c = document.querySelector("canvas")!.getBoundingClientRect();
     return { x: c.left + c.width * 0.62, y: c.top + c.height * 0.66 };
   });
+  // by day, so that the picture can be judged (noon)
+  await state((s) => void (s.time = Math.ceil(s.time / 1440) * 1440 + 300));
+  await dispatch({ type: "tick", dt: 1 });
   await p.mouse.move(spot.x - 40, spot.y);
   await p.mouse.move(spot.x, spot.y);
   await wait(2500);

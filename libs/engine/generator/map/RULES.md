@@ -22,3 +22,9 @@ Chaque règle est un réglage dans `iso-config/generator-map/<carte>/items.json`
 Biomes de `bois-vallee` : plaine (`1`) = charbon, prairie (`-2`) = argile et lin, forêt de pins (`-6`) = pins (résine), montagne (`mont1`) = fer, forêt de feuillus (`2`) = cuivre (très loin du camp). La pierre est en plaine, prairie, forêt de feuillus et montagne, jamais en forêt de pins.
 
 La matrice de `biomes.json` a été changée : la grande forêt proche du camp (au sud-ouest) est la forêt de pins `-6`, la forêt de feuillus `2` est passée à l'endroit où était la forêt de pins, à plus de 400 cases.
+
+## Drawn lands
+`lands.ts` turns a code ("V-4K7M2") into a MapConf made from the map read; the config files are never changed.
+`shape.ts` adds what only those lands have (`world.shape`: river near the start, gulf, strait, valley, massifs).
+`landCheck.ts` says if a land is fair to start on; `landPicture.ts` draws one and its small map. Changing any of
+these changes the land of a code already played.

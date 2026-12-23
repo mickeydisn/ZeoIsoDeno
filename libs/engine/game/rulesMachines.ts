@@ -26,6 +26,7 @@ export function checkMachines(r: Reader, e: Record<string, unknown>, w: string, 
     const x = isObject(e.pole) ? e.pole : {};
     b.pole = { radius: r.num(x.radius, `${w}.pole.radius`, 6, 1, 500) };
   }
+  if (e.arm !== undefined) b.arm = e.arm === true ? true : undefined;
   if (e.robots !== undefined) {
     b.robots = e.robots === true ? true : undefined;
     if (b.robots && b.role !== "relay") r.bad(`${w}.robots`, "`robots` belongs to the role \"relay\"");

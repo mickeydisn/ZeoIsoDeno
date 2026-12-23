@@ -104,7 +104,8 @@ try {
     await p.waitForSelector(".zm-title:not([hidden])", { timeout: 15000 });
     await click("Nouvelle partie");
     await click("Partie normale");
-    await click("Oui, recommencer");
+    await p.waitForSelector(".ng-go:not([disabled])", { timeout: 60000 });
+    await p.click(".ng-go");
     for (let i = 0; i < 5; i++) { await p.mouse.click(Number(W) / 2, Number(H) / 2); await wait(150); }
     await inGame();
     await wait(1500);

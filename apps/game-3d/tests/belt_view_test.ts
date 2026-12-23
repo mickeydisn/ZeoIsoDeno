@@ -20,9 +20,24 @@ Deno.test("belt view: draws exactly the pieces of the rules, in every state", ()
   assertEquals([count(view, "piece-heap"), count(view, "piece-ingots")], [2, 1]);
   // the frame keeps its own colours: an instance colour never set would paint it black
   const body = view.group.getObjectByName("section-strap") as THREE.InstancedMesh;
-  assert(body.instanceColor!.array.every((v) => v === 1));
+  assert(Array.from(body.instanceColor!.array as Float32Array).every((v) => v === 1));
   view.update(1, state([{ tiles: tiles.slice(0, 2), acc: 0 }], "belt"), rules);
   assertEquals([count(view, "section-belt"), count(view, "piece-heap")], [8, 0]);
   view.update(1, state(undefined), rules);
   assert(!view.group.getObjectByName("section-belt"));
+});
+
+Deno.test("belt view: an arm the player placed, empty, loaded, swinging, then gone", () => {
+  const view = new BeltView(() => 0);
+  const armed = { ...rules, builds: [{ id: "beltarm", arm: true }] } as unknown as Rules;
+  const at = (arm?: { k: number; item?: string }) =>
+    ({ paths: {}, placed: [{ id: 1, build: "beltarm", built: true, r: 3, cells: [{ x: 4, y: 4 }], arm }] }) as unknown as GameState;
+  view.update(1, at(), armed);
+  assertEquals([count(view, "arm-claw"), count(view, "piece-ingots")], [1, 0]);
+  for (const k of [0, 0.5, 1]) {
+    view.update(1, at({ k, item: "iron" }), armed);
+    assertEquals(count(view, "piece-ingots"), 1);
+  }
+  view.update(1, { paths: {}, placed: [] } as unknown as GameState, armed);
+  assertEquals([count(view, "arm-claw"), count(view, "piece-ingots")], [0, 0]);
 });

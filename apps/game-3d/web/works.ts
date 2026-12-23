@@ -31,6 +31,7 @@ import { touches } from "../../../libs/web/gameUi/routing.ts";
 import { BuildingModels } from "./buildingGeometry.ts";
 import { TownBatch } from "./townBatch.ts";
 import { groundDecal } from "../../../iso-game/3d/groundDecal.ts";
+import { ON_PAVEMENT } from "./streetSheet.ts";
 import { atWork, MovingParts } from "./movingParts.ts";
 import { daylight } from "../../../libs/3d/look/daylight.ts";
 import { clockOf, lightHour } from "@iso-engine/game/clock.ts";
@@ -146,6 +147,8 @@ export class Works {
 
   constructor(private scene: Scene3D) {
     this.world = scene.world;
+    // hidden with the player on the title, they would change the number of lights: every shader made twice
+    scene.keepLights(this.fires.lights);
     this.moving = new MovingParts(scene.realMaterial, () => scene.effects.shadows);
     this.group.matrixAutoUpdate = false; // it never moves (see `still`)
     this.ghostCells.renderOrder = 15;
@@ -372,7 +375,8 @@ export class Works {
       mesh.castShadow = mesh.receiveShadow = this.scene.effects.shadows;
       mesh.name = p.build;
       const size = footprintSize(id, opts.size);
-      mesh.add(groundDecal(size.w, size.h, p.id));
+      // no trampled earth on a pavement
+      if (!ON_PAVEMENT.has(p.build)) mesh.add(groundDecal(size.w, size.h, p.id));
       still(mesh);
       // the pad stays on its own: the launch hides it (network.ts)
       if (def.role === "launchpad") this.group.add(mesh);

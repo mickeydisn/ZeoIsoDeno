@@ -205,3 +205,8 @@
 .zs-keys h4 { grid-column: 1 / -1; margin: 12px 0 2px; font-size: 20px; }
 .zs-keys .zs-alert { grid-column: 1 / -1; margin: 0; padding: 8px 10px; border: 2px solid #ffb347; font-size: 18px; }
 .zs-keys .zs-note { grid-column: 1 / -1; }
+
+/* the land of a new game, and the list of games */
+.ng-map { image-rendering: pixelated; border-radius: 6px; }
+.ng-code { text-transform: uppercase; max-width: 9em; }
+.ng-game { justify-content: space-between; gap: 12px; }

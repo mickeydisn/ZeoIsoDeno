@@ -18,7 +18,7 @@ function world(rails: Point[]): GameState {
   const depot = rules.builds.find((b) => b.role === "depot")!;
   const reserve = (id: number, x: number, y: number, store: Placed["store"]): Placed => ({ id, build: depot.id, x, y, r: 0, built: true, progress: 0, cells: [{ x, y }], input: [], store }) as unknown as Placed;
   // a reserve with iron, wood and coal to build with, far from the stations
-  return { ...s, age: 7, paths, placed: [reserve(900, 200, 200, [{ id: "iron", n: 500 }, { id: "wood", n: 500 }, { id: "coal", n: 500 }])], nextId: 1000 };
+  return { ...s, age: 7, paths, placed: [reserve(900, 200, 200, [{ id: "iron_ingot", n: 500 }, { id: "wood", n: 500 }, { id: "coal", n: 500 }])], nextId: 1000 };
 }
 
 const run = (s: GameState, a: Parameters<typeof act>[1]) => {
@@ -75,12 +75,12 @@ Deno.test("trains: refused without rail, room or age", () => {
 Deno.test("trains: taking a train or a station away gives back what it cost", () => {
   let s = world(ring(0, 0, 20, 10)), a: number;
   const total = (w: GameState, id: string) => (w.placed[0].store.find((x) => x.id === id)?.n ?? 0) + w.inventory.slots.reduce((n, x) => n + (x.id === id ? x.n : 0), 0);
-  const [wood, iron] = [total(s, "wood"), total(s, "iron")];
+  const [wood, iron] = [total(s, "wood"), total(s, "iron_ingot")];
   [s, a] = station(s, 10, 0);
   s = run(s, { type: "rail", op: "train", station: a, wagons: 2 });
   s = run(s, { type: "rail", op: "removeTrain", id: s.rail!.trains[0].id });
   s = run(s, { type: "rail", op: "removeStation", id: a });
-  assertEquals([total(s, "wood"), total(s, "iron")], [wood, iron]);
+  assertEquals([total(s, "wood"), total(s, "iron_ingot")], [wood, iron]);
 });
 
 Deno.test("trains: saved, and loaded the same; an older save has none", () => {

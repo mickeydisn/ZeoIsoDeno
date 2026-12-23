@@ -6,6 +6,7 @@
  */
 import { gunzipSync } from "node:zlib";
 import { launch, wait } from "./lib.ts";
+import { unpack } from "../../../libs/web/gameUi/pack.ts";
 const [port, file, out] = Deno.args, base = `http://127.0.0.1:${port}/game-3d/?direct`;
 const kept = JSON.parse(new TextDecoder().decode(gunzipSync(Deno.readFileSync(file))));
 const save = typeof kept.save === "string" ? JSON.parse(kept.save) : kept.save, state = save.state ?? save;
@@ -20,16 +21,17 @@ try {
   const real = await first.evaluate(() => {
     dispatchEvent(new Event("pagehide"));
     const k = Object.keys(localStorage).find((k) => k.startsWith("zeoiso-partie") && k.endsWith("-1"))!;
-    return { key: k, state: JSON.parse(localStorage.getItem(k)!) };
+    return { key: k, text: localStorage.getItem(k)! };
   });
-  console.log("real map", JSON.stringify(real.state.world), real.state.player, Object.keys(state).join(" "));
-  const dx = Math.round(real.state.player.x) - at.x, dy = Math.round(real.state.player.y) - at.y;
+  const there = JSON.parse(unpack(real.text) ?? real.text);
+  console.log("real map", JSON.stringify(there.world), there.player, Object.keys(state).join(" "));
+  const dx = Math.round(there.player.x) - at.x, dy = Math.round(there.player.y) - at.y;
   const move = <T extends { x: number; y: number }>(p: T): T => ({ ...p, x: p.x + dx, y: p.y + dy });
   Object.assign(state, {
-    world: real.state.world,
-    seed: real.state.seed,
-    player: real.state.player,
-    seen_areas: real.state.seen_areas,
+    world: there.world,
+    seed: there.seed,
+    player: there.player,
+    seen_areas: there.seen_areas,
     placed: state.placed.map((p: any) => ({ ...move(p), cells: p.cells.map(move) })),
     paths: Object.fromEntries(Object.entries(state.paths).map(([k, v]) => [k.split(",").map((n, i) => Number(n) + (i ? dy : dx)).join(","), v])),
     citizens: state.citizens.map((c: any) => ({ ...move(c), route: [], leg: 0, phase: "idle", job: null, depot: null, carry: null, timer: 0 })),
