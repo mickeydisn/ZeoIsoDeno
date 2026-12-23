@@ -13,7 +13,10 @@ const paint = (suit: string, accent: string): Record<string, string> => {
 
 /** Runs `make` with the species painted, then puts its own palette back. */
 export function withColours<T>(species: string, suit: string, accent: string, make: () => T): T {
-  const def = SPECIES[species], own = def.palette;
+  const def = SPECIES[species];
+  // a body with no voxel species (the woman survivor) has nothing to paint
+  if (!def) return make();
+  const own = def.palette;
   def.palette = { ...own, ...paint(suit, accent) };
   try {
     return make();

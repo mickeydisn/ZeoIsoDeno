@@ -15,6 +15,10 @@ import { reshape } from "./body.ts";
 import { GEAR } from "./gear.ts";
 import { type Flesh, flesh } from "./garb.ts";
 import { GARMENTS } from "./garments.ts";
+import { survivorSuit } from "./survivorSuit.ts";
+import { around, helmet, inside } from "./survivorHelmet.ts";
+import { GLASS } from "./survivorGlass.ts";
+import { calm, open, stubble, tousled } from "./survivorHead.ts";
 
 /**
  * Kind of a vertex (shader): 0 body, 2 log, 3 sack; + NO_LINE: no dark outline around it; + PLAIN: tied or held, so
@@ -48,7 +52,9 @@ function join(list: Added[]): THREE.BufferGeometry {
       normal.push(n.getX(i), n.getY(i), n.getZ(i));
       uv.push(t.getX(i), t.getY(i));
       const k = light ? light.getX(i) : 1;
-      color.push(tint.r * k, tint.g * k, tint.b * k);
+      // a suit's shade is warm (three values a vertex), the others' grey
+      const [g, b] = light?.itemSize === 3 ? [light.getY(i), light.getZ(i)] : [k, k];
+      color.push(tint.r * k, tint.g * g, tint.b * b);
       if (a.joint === undefined) {
         joints.push(own.getX(i), own.getY(i), own.getZ(i), own.getW(i));
         // the file's weights are bytes: three r128 reads them raw
@@ -91,7 +97,21 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   const list: Added[] = [], cloud: Float32Array[] = [];
   const rest = (n: string) => new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(file.joints[names.indexOf(n)].inverse).invert());
   const sleeved = wear.sewn.some(([n]) => n === "shirt" || n === "coat");
+  // the survivor's suit is cut from the body and replaces the bare arms
+  const suited = wear.gear.includes("spacesuit");
+  if (suited) list.push(...survivorSuit(["torso", "legs", "arms"].map(part), names, rest, lod, look.hung));
+  // the worn helmet: it follows the head, which is pressed inside it
+  let worn: ReturnType<typeof around> | undefined;
+  if (suited && !look.hung) {
+    const eyes = new THREE.Box3().setFromBufferAttribute(part("eyes").getAttribute("position") as THREE.BufferAttribute);
+    worn = around(eyes.getCenter(new THREE.Vector3()));
+    for (const piece of helmet(worn.r)) {
+      piece.g.translate(worn.centre.x, worn.centre.y, worn.centre.z);
+      list.push({ ...piece, joint: names.indexOf("Head"), kind: 0 });
+    }
+  }
   for (const [piece, tile, tint] of wear.worn) {
+    if (suited && piece === "arms") continue;
     const source = part(piece);
     const flat = sex === "female" ? FLAT[piece] : undefined;
     const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source, wear.brow)
@@ -99,7 +119,12 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
       : source;
     // bare upper arms would come through a sleeve: under cloth only the forearms and hands are kept
     if (sleeved && piece === "arms") below(g, Math.abs(rest("lowerarm_l").x));
-    list.push({ g, tile, tint, kind: /hair|brows|eyes|apron|skirt|torso|legs|shorts|bandeau|bib|kilt|robe|poncho|cape|loincloth|yoke|shirt/.test(piece) ? NO_LINE : 0 });
+    const made = !suited ? g : piece === "head" ? stubble(g, part("eyes"), sex === "female") : piece === "hair_parted" ? tousled(g, part("eyes")) : piece === "eyes" ? open(g)
+      : piece === "brows" ? calm(g) : g;
+    const pressed = worn && /^(hair|head$)/.test(piece) ? inside(made, worn.centre, worn.r) : made;
+    // his boots are of the light brown leather of the drawing
+    const boot = suited && piece === "ranger_boots";
+    list.push({ g: pressed, tile: boot ? "plain" : tile, tint: boot ? 0x98704a : tint, kind: /hair|brows|eyes|apron|skirt|torso|legs|shorts|bandeau|bib|kilt|robe|poncho|cape|loincloth|yoke|shirt/.test(piece) ? NO_LINE : 0 });
     if (/tunic|skirt|trousers|apron|vest|coat|torso|robe|kilt|bib|poncho|cape|shorts|yoke|shirt/.test(piece)) cloud.push(g.getAttribute("position").array as Float32Array);
   }
   if (wear.sewn.length) {
@@ -132,7 +157,7 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   const held = NO_LINE + PLAIN;
   // hats and loads stay at every detail: they tell the trades apart from far
   const hair = wear.worn.find(([, tile]) => tile === "hair")?.[2];
-  for (const name of wear.gear) {
+  for (const name of wear.gear) if (name !== "spacesuit") {
     for (const p of GEAR[name](rest)) list.push({ ...p, tint: p.tile === "hair" ? hair : p.tint, joint: names.indexOf(p.joint), kind: PLAIN });
   }
   if (wear.basket) for (const p of basketParts(wear.basket, chest)) list.push({ ...p, joint: names.indexOf("spine_03"), kind: PLAIN });
@@ -141,13 +166,15 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   // the sack on the back, for the other loads (tinted by what is in it)
   const sack = new THREE.SphereGeometry(0.2, 9, 7).scale(1, 1.15, 0.8).translate(chest.x, chest.y - 0.06, chest.z - 0.24);
   list.push({ g: sack, tile: "trousers", joint: names.indexOf("spine_03"), kind: SACK });
-  const out = join(list);
+  // the glass of the helmet is drawn apart (see-through), only seen from close
+  const out = join(list.filter((a) => a.tint !== GLASS)), glass = list.filter((a) => a.tint === GLASS);
+  if (lod === 0 && glass.length) out.userData.glass = join(glass);
   // the hollows are baked once a look (the far figures are too small to show them)
   const kind = out.getAttribute("aKind");
   // (lighter on the face: no black hole under the brow)
   const spot = out.getAttribute("position"), neck = rest("neck_01").y;
   // (not on lofted cloth: two layers close together would hollow each other into blotches)
   const sheet = new Set([tileOf("cotton")[0], tileOf("weave")[0]]), tiles = out.getAttribute("aTile");
-  if (lod < 2) bakeHollows(out, (i) => kind.getX(i) % 8 > 1 || sheet.has(tiles.getX(i)), (i) => spot.getY(i) > neck && spot.getZ(i) > 0.03 ? 0.3 : 1);
+  if (lod < 2) bakeHollows(out, (i) => kind.getX(i) % 8 > 1 || !suited && sheet.has(tiles.getX(i)), (i) => spot.getY(i) > neck && spot.getZ(i) > (suited ? -0.06 : 0.03) ? (suited ? 0 : 0.3) : 1);
   return out;
 }

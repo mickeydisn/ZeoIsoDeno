@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { MATTER_COLOUR, MATTER_LIGHT, MATTER_PARS, MATTER_RELIEF, MATTER_SHINE, PEOPLE_WEATHER } from "./matter.ts";
 import { ROWS } from "./atlas.ts";
+import { glassMaterial, glassShader } from "./survivorGlass.ts";
 
 /** Thickness of the dark line around a person, in metres. */
 const LINE = 0.007;
@@ -47,7 +48,7 @@ function patch(material: THREE.Material, uniforms: Record<string, THREE.IUniform
 
 const moved = (from: string, hide: string) => `vec3 transformed = (vec4(${from}, 1.0) * pose()).xyz;\n  if (${hide}) transformed = vec3(0.0);`;
 
-export function peopleMaterials(atlas: THREE.Texture, relief: THREE.Texture, poses: THREE.Texture) {
+export function peopleMaterials(atlas: THREE.Texture, relief: THREE.Texture, poses: THREE.Texture, bold = false) {
   const uniforms = { uPose: { value: poses }, uWet: PEOPLE_WEATHER.uWet };
   const body = new THREE.MeshPhongMaterial({ map: atlas, normalMap: relief, vertexColors: true, shininess: 2, specular: 0x020202, side: THREE.DoubleSide });
   patch(body, uniforms, (shader) => {
@@ -79,11 +80,14 @@ export function peopleMaterials(atlas: THREE.Texture, relief: THREE.Texture, pos
   patch(line, uniforms, (shader) => {
     // thinner when the person is small on the screen
     const thin = "float seen = length(instanceMatrix[0].xyz) * projectionMatrix[1][1] / (projectionMatrix * modelViewMatrix * instanceMatrix * vec4(0.0, 1.0, 0.0, 1.0)).w;";
-    shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", `${thin}\n  ${moved(`position + normal * ${LINE} * clamp(seen * 6.0, 0.4, 1.0)`, "hiddenLoad() || aKind > 7.5")}`);
+    shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", `${thin}\n  ${moved(`position + normal * max(${LINE} * clamp(seen * 6.0, 0.4, 1.0), ${bold ? "0.0028" : "0.0"} / seen)`, "hiddenLoad() || aKind > 7.5")}`);
   });
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   patch(depth, uniforms, (shader) => {
     shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", moved("position", "hiddenLoad()"));
   });
-  return { body, line, depth };
+  // the bubble of the survivor's helmet
+  const glass = glassMaterial();
+  patch(glass, uniforms, glassShader);
+  return { body, line, depth, glass };
 }

@@ -2,8 +2,8 @@
 /**
  * The "top" view of the game: the camera high above the player, turned a fixed way (no turning with
  * the mouse), looking down at 60 degrees through a narrow lens, so the ground looks almost flat.
- * It follows the player softly. The zoom is in screen pixels per tile (Fable's chart): 64 at the start
- * (about 11 tiles seen in height at 720 p), 90 at the nearest, 24 at the farthest. Screen up is the world's -z, screen right is +x.
+ * It follows the player softly. The zoom is in screen pixels per tile (Fable's chart): 80 at the start
+ * (about 9 tiles seen in height at 720 p), 90 at the nearest, 24 at the farthest. Screen up is the world's -z, screen right is +x.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
@@ -12,7 +12,7 @@ import * as THREE from "three";
 export const TOP_PITCH = 60;
 export const TOP_FOV = 25;
 /** Pixels per tile at the start, nearest, farthest. */
-export const TOP_PX = 64, TOP_PX_MAX = 90, TOP_PX_MIN = 24;
+export const TOP_PX = 80, TOP_PX_MAX = 90, TOP_PX_MIN = 24;
 /** The arrival: pixels per tile up in the sky, and how long the fall lasts. */
 const SKY_PX = 7, FALL_SECONDS = 2.6;
 /** Wheel pixels to a zoom factor (a 100-pixel notch: x 1.15). */

@@ -142,7 +142,7 @@ export class GameView {
   private quarterSign: QuarterSign | null = null;
   private quarter: QuarterId | null = null;
   private turn = 0;
-  readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
+  readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Astronaute F", name: "Astronaute (femme)" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
   private chosen: NewGameChoice | null = null;
   readonly portrait = heroPortrait;
   readonly day = new DayStrip();

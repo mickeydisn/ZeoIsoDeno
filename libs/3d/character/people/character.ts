@@ -15,14 +15,19 @@ export const HEIGHT = 1.83;
 
 export function person(look: Look) {
   const root = new THREE.Group(), herd = new Herd(), still = new THREE.Matrix4();
+  let hung = false;
   root.add(herd.group);
   root.userData.dispose = () => herd.clear();
   return {
     root,
     /** Poses the rigger's animation `name` at `cycle` (1 = once through). Nothing shows until the files are loaded. */
+    /** The survivor takes his helmet off (it hangs at the pack) or puts it back on. */
+    bare(off: boolean): void {
+      hung = off;
+    },
     animate(name: string, cycle: number): void {
       const clip = CLIP_OF[name] ?? "idle";
-      herd.put({ look: clip === "swing" ? { ...look, tool: name === "Mine" ? "pick" : "axe" } : look, lod: 0, clip, cycle }, still);
+      herd.put({ look: { ...(clip === "swing" || clip === "hammer" ? { ...look, tool: name === "Mine" ? "pick" : clip === "hammer" ? "hammer" : "axe" } : look), hung }, lod: 0, clip, cycle }, still);
       herd.done();
     },
     fit: 1 / HEIGHT,

@@ -26,7 +26,7 @@ bool isCell(float cell, float n) { return abs(cell - n) < 0.5; }
 export const MATTER_COLOUR = `
   bool skin = isCell(cell, 13.0) || isCell(cell, 17.0), hair = isCell(cell, 14.0), fur = isCell(cell, 5.0);
   bool leather = isCell(cell, 0.0) || isCell(cell, 4.0) || isCell(cell, 6.0) || isCell(cell, 12.0);
-  bool cloth = isCell(cell, 1.0) || isCell(cell, 2.0) || isCell(cell, 3.0) || isCell(cell, 7.0) || cell > 20.5;
+  bool cloth = isCell(cell, 1.0) || isCell(cell, 2.0) || isCell(cell, 3.0) || isCell(cell, 7.0) || isCell(cell, 11.0) || cell > 20.5;
   bool wood = isCell(cell, 8.0) || isCell(cell, 9.0) || isCell(cell, 10.0) || isCell(cell, 18.0);
   bool metal = cell > 18.5 && cell < 20.5;
   // fine detail only where the screen can show it
@@ -40,8 +40,8 @@ export const MATTER_COLOUR = `
   } else if (cloth) {
     float weave = sin(vRest.x * 520.0 + vRest.z * 310.0) * sin(vRest.y * 520.0);
     float fine = 1.0 - smoothstep(0.002, 0.006, texel3);
-    diffuseColor.rgb *= 0.9 + 0.2 * big + 0.09 * weave * fine;
-    bumpH = (noise3(vRest * vec3(30.0, 12.0, 30.0)) * 0.003 + weave * 0.0008 * fine) * near;
+    diffuseColor.rgb *= 0.9 + 0.2 * big + 0.09 * weave * fine * (isCell(cell, 11.0) ? 0.0 : 1.0);
+    bumpH = (noise3(vRest * vec3(30.0, 12.0, 30.0)) * 0.003 + weave * 0.0008 * fine * (isCell(cell, 11.0) ? 0.0 : 1.0)) * near;
   } else if (fur || hair) {
     float strand = noise3(vRest * vec3(120.0, 16.0, 120.0) + big * 2.0);
     diffuseColor.rgb *= 0.74 + 0.56 * strand;
