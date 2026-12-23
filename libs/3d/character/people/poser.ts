@@ -10,7 +10,7 @@ import type { Stance } from "./outfit.ts";
 /** The clips of the game: [clip of the pack, seconds of one cycle (0: the pack's own)]. */
 export const CLIPS = {
   idle: ["idle", 0], walk: ["walk", 0], carry: ["walk", 0], run: ["run", 0], swing: ["idle", 1.2],
-  hammer: ["hammer", 0], gather: ["pickup", 1.6], sit: ["sit", 0], jump: ["jump", 0],
+  hammer: ["idle", 0.9], gather: ["pickup", 1.6], sit: ["sit", 0], jump: ["jump", 0],
 } as const;
 export type ClipName = keyof typeof CLIPS;
 
@@ -88,6 +88,19 @@ export class Poser {
     const hidden = name === "gather" || name === "sit";
     put(hidden ? m.makeScale(0, 0, 0) : this.axe.matrixWorld, joints.length);
     put(this.log.matrixWorld, joints.length + 1);
+    put(this.trail(name, share), joints.length + 2);
+  }
+
+  /** The joint of the capes: it goes with the chest, and lifts and sways behind him as he steps. */
+  private trail(name: ClipName, share: number): THREE.Matrix4 {
+    const names = this.people.file.joints, chest = names.indexOf("spine_03");
+    const rest = new THREE.Vector3().setFromMatrixPosition(this.inverses[chest].clone().invert());
+    const moving = name === "walk" || name === "carry" ? 1 : name === "run" ? 2.4 : 0, turn = share * Math.PI * 2;
+    // round a line across the shoulders
+    const swing = new THREE.Matrix4().makeTranslation(rest.x, rest.y + 0.12, rest.z - 0.08)
+      .multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(moving * (0.16 + 0.09 * Math.sin(turn * 2)), 0, moving * 0.09 * Math.sin(turn))))
+      .multiply(new THREE.Matrix4().makeTranslation(-rest.x, -rest.y - 0.12, -rest.z + 0.08));
+    return new THREE.Matrix4().multiplyMatrices(this.bones.spine_03.matrixWorld, this.inverses[chest]).multiply(swing);
   }
 
   /** How far a foot travels in one cycle of `name`, in metres: two steps. */
@@ -143,12 +156,15 @@ export class Poser {
     const shoulder = this.local("upperarm_l"), along = new THREE.Vector3(0.45, -0.12, 0.88).normalize();
     this.log.position.set(shoulder.x - 0.03, shoulder.y + 0.2, shoulder.z - 0.09);
     this.log.lookAt(this.world(this.log.position.clone().add(along)));
+    this.axe.scale.setScalar(1);
     if (name === "swing") this.stroke(share);
+    else if (name === "hammer") this.strike(share);
     else {
       if (name === "carry") this.shoulderLoad(along);
       const standing = name === "idle" || name === "walk" || name === "run";
-      if (standing && (name === "idle" || !this.stance.still)) this.hold();
+      if (standing && (name === "idle" || !this.stance.still)) this.hold(name !== "idle");
       this.haft(standing ? this.stance.tool : undefined);
+      this.axe.scale.setScalar(standing && this.stance.stow ? 0.001 : 1);
       if (standing && this.stance.grip) this.twoHands(this.stance.grip);
     }
     this.root.updateMatrixWorld(true);
@@ -218,11 +234,15 @@ export class Poser {
   }
 
   /** The hands of the stance, each from its shoulder. */
-  private hold(): void {
+  private hold(moving: boolean): void {
     this.root.updateMatrixWorld(true);
+    // which leg is forward now: a hanging hand goes with the other one
+    const lead = moving ? this.local("foot_r").z - this.local("foot_l").z : 0;
     for (const [side, at] of [["r", this.stance.r], ["l", this.stance.l]] as const) {
       if (!at) continue;
       const b = this.bones, target = this.local(`upperarm_${side}`).add(new THREE.Vector3().fromArray(at)), x = side === "r" ? -1 : 1;
+      // (a hand that holds something high stays on it)
+      if (at[1] < -0.33 && !this.stance.stow) target.z -= x * THREE.MathUtils.clamp(lead * 0.4, -0.2, 0.2);
       reach(b[`upperarm_${side}`], b[`lowerarm_${side}`], b[`hand_${side}`], this.world(target), new THREE.Vector3(x, -0.3, -0.6));
       this.root.updateMatrixWorld(true);
     }
@@ -255,6 +275,19 @@ export class Poser {
     reach(b.upperarm_r, b.lowerarm_r, b.hand_r, this.world(grip), new THREE.Vector3(-0.9, -0.2, -0.2));
     reach(b.upperarm_l, b.lowerarm_l, b.hand_l, this.world(grip.clone().addScaledVector(way, 0.2)), new THREE.Vector3(0.9, -0.4, 0));
     this.axe.position.copy(grip.clone().addScaledVector(way, 0.08));
+    this.axe.lookAt(this.world(this.axe.position.clone().add(way)));
+  }
+
+  /** One hand lifts the hammer beside the head and lets it fall fast; the other holds the piece low in front. */
+  private strike(share: number): void {
+    const b = this.bones, up = share < 0.7 ? Math.sin(share / 0.7 * Math.PI / 2) : 1 - ((share - 0.7) / 0.3) ** 2;
+    this.bend("spine_02", 0.3 - 0.3 * up);
+    this.root.updateMatrixWorld(true);
+    const grip = new THREE.Vector3(-0.1, 0.98, 0.34).lerp(new THREE.Vector3(-0.32, 1.62, 0.02), up);
+    const way = new THREE.Vector3(0.1, -0.35, 0.93).lerp(new THREE.Vector3(-0.15, 0.8, -0.58), up).normalize();
+    reach(b.upperarm_r, b.lowerarm_r, b.hand_r, this.world(grip), new THREE.Vector3(-0.9, -0.3, -0.2));
+    reach(b.upperarm_l, b.lowerarm_l, b.hand_l, this.world(new THREE.Vector3(0.1, 0.96, 0.4)), new THREE.Vector3(0.9, -0.5, 0));
+    this.axe.position.copy(grip.clone().addScaledVector(way, 0.07));
     this.axe.lookAt(this.world(this.axe.position.clone().add(way)));
   }
 

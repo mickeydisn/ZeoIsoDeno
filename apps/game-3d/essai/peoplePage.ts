@@ -10,6 +10,8 @@ import { LIGHT, useFilmLight } from "../../../libs/3d/look/light.ts";
 import { loadKit } from "../../../libs/3d/character/people/kit.ts";
 import { Herd } from "../../../libs/3d/character/people/herd.ts";
 import type { Look } from "../../../libs/3d/character/people/outfit.ts";
+import { PEOPLE_VIEW } from "../../../libs/3d/character/people/material.ts";
+import { PEOPLE_WEATHER } from "../../../libs/3d/character/people/matter.ts";
 import type { ClipName } from "../../../libs/3d/character/people/poser.ts";
 
 export interface Stand {
@@ -27,6 +29,11 @@ export interface Board {
   people?: Record<string, unknown>;
   /** A warm sun from the side and the cast shadows on the ground, as the validated sheet. */
   cast?: boolean;
+  /** Drawn as the game draws it at this size (lighter from far), and under how much rain. */
+  asGame?: boolean;
+  wet?: number;
+  /** How the figures face (radians). */
+  face?: number;
 }
 
 /** A board: rows of figures seen a little from above, `pixels` a metre, with a word under each column. */
@@ -42,6 +49,8 @@ export interface Board {
   // shadows: black shapes from the game's high camera (the contact spot is too faint to count)
   const tilt = opts.tilt ?? (shadows ? 0.95 : 0.5);
   renderer.setSize(width, height);
+  PEOPLE_VIEW.uHalfH.value = opts.asGame ? pixels * cell.h / 2 : 360;
+  PEOPLE_WEATHER.uWet.value = opts.wet ?? 0;
   const out = document.createElement("canvas"), ctx = out.getContext("2d")!;
   out.width = width;
   out.height = height;
@@ -62,7 +71,7 @@ export interface Board {
       scene.add(floor);
     }
     row.forEach((s, i) => {
-      const matrix = new THREE.Matrix4().makeRotationY(0.35).setPosition((i + 0.5) * cell.w - (columns * cell.w) / 2, 0, 0);
+      const matrix = new THREE.Matrix4().makeRotationY(opts.face ?? 0.35).setPosition((i + 0.5) * cell.w - (columns * cell.w) / 2, 0, 0);
       herd.put({ look: s.look, lod: s.lod ?? 0, clip: s.clip ?? "idle", cycle: s.cycle ?? 0.2, load: s.load }, matrix);
     });
     herd.done();
