@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "town",
+  "style": "lowpoly",
+  "description": "Town: a wooden quay crane. 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "bourgade_crane"
+  }
+}
