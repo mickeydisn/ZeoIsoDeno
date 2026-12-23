@@ -33,6 +33,9 @@ export class RouteTool {
   /** Ruelle, rue, boulevard: offered with the stone path once the town is open. */
   readonly widths = new WidthPicker();
 
+  /** A trail was drawn over water before the bridge is known. */
+  onNeedBridge: () => void = () => {};
+
   constructor(private works: Works) {}
 
   /** The kind of the path tile picked with the middle button: the tool lays that one. */
@@ -178,6 +181,7 @@ export class RouteTool {
     }
     const r = p.route;
     if (!r || !r.tiles.length) return;
+    if (r.bad.some((b) => b.reason === "need_bridge")) this.onNeedBridge();
     if (r.bad.length) hud.message(whyNot(rules, s.state, r.bad[0].reason), "bad");
     else if (r.short) hud.message(say(rules, "ui_route_wood", { n: r.wood, have: count(s.state.inventory, "wood") }), "bad");
     // the engine needs the whole stroke to see what a belt goes under

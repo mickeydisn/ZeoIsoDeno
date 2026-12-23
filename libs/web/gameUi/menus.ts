@@ -159,6 +159,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
 
   /** Une fenêtre (ou un menu) cache le jeu : les touches du jeu ne passent plus. */
   let leaving = false;
+  globalThis.addEventListener("zeoiso-research", () => view === "none" && !modal && research.open());
   const blocking = () => leaving || view !== "none" || modal !== null || research.isOpen || orders.isOpen;
 
   // ---------- loading ----------

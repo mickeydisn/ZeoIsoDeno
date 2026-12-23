@@ -258,6 +258,7 @@ export class GameView {
         go: (t) => this.goToThing(t),
         visit: (n) => this.session?.dispatch({ type: "visit", n }),
       });
+      this.route.onNeedBridge = () => this.session && this.tutorial?.wantBridge(this.session.state.seed);
       this.outing = new OutingView(() => {
         const o = this.session && this.rules && outingNow(this.session.state, this.rules, this.view), k = this.world.tileShift / 2;
         if (o) this.lookAt(o.at.x + k + 0.5, o.at.y + k + 0.5);
@@ -550,7 +551,9 @@ export class GameView {
   }
 
   /** A click on the "to do" line: the building, or the nearest tree or rock that gives the item. */
-  private goToThing(t: { place?: number; item?: string }): void {
+  private goToThing(t: { place?: number; item?: string; research?: string }): void {
+    // the researches belong to the menus (menus.ts), which listen for this
+    if (t.research && t.place === undefined && !t.item) return void globalThis.dispatchEvent(new Event("zeoiso-research"));
     if (t.place !== undefined) return this.goTo(t.place);
     const at = t.item && this.session && this.rules ? this.guide.spotOf(t.item, this.session.state, this.rules, this.view) : null;
     if (at) this.lookAt(at.x, at.y);

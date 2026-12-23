@@ -29,6 +29,7 @@ export interface TodoHandlers {
 
 /** Where the page remembers that the tutorial was left or finished. */
 export const TUTORIAL_KEY = "zeoiso-tuto";
+const BRIDGE_KEY = "zeoiso-bridge";
 const EDGE = 70;
 
 export class TutorialView {
@@ -77,6 +78,12 @@ export class TutorialView {
     this.key = "";
   }
 
+  /** The player drew a trail over water without the bridge (`seed`: of that game). */
+  wantBridge(seed: number): void {
+    this.store.setItem(BRIDGE_KEY, String(seed));
+    this.key = "";
+  }
+
   leave(): void {
     this.store.setItem(TUTORIAL_KEY, "1");
     this.key = "";
@@ -89,7 +96,7 @@ export class TutorialView {
       if (this.last) this.walked += Math.min(1, Math.hypot(s.player.x - this.last.x, s.player.y - this.last.y));
       this.last = { ...s.player };
     }
-    const t = todoOf(s, this.rules, this.say, this.walked, tool, this.on);
+    const t = todoOf(s, this.rules, this.say, this.walked, tool, this.on, this.store.getItem(BRIDGE_KEY) === String(s.seed));
     // past the last step: the tutorial is over, the line stays
     if (this.on && !t.guide) this.store.setItem(TUTORIAL_KEY, "1");
     this.now = t;
@@ -138,8 +145,9 @@ export class TutorialView {
     const [key = ""] = keys.filter((k) => k !== "click" && k !== "move").flatMap((k) => this.keyOf(k));
     const full = g ? this.say(g.text, { item: g.item ? nameOf(this.rules, g.item) : "", key }) : "";
     this.root.hidden = false;
+    const see = t.place !== undefined || t.item || t.research;
     this.root.replaceChildren(
-      h("div", { class: "head", dataset: { todo: "1" }, title: "Voir" }, t.icon ? this.picture(t.icon) : null, h("b", {}, `À faire : ${t.line}`), h("span", {}, count)),
+      h("div", { class: "head", dataset: { todo: "1" }, title: "Voir" }, t.icon ? this.picture(t.icon) : null, h("b", {}, `À faire : ${t.line}`), h("span", {}, count), see ? h("button", { type: "button", class: "see", dataset: { todo: "1" } }, "Voir") : null),
       ...(g && !folded ? [h("p", {}, full)] : []),
       ...(g?.hold ? [h("div", { class: "hold" }, h("i", { class: "mouse" }), this.say("tuto_hold"))] : []),
       ...(g?.done !== undefined ? [h("div", { class: "progress" }, h("i", { style: { width: `${g.done}%` } }))] : []),

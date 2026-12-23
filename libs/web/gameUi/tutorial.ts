@@ -99,10 +99,12 @@ function passed(st: Step, s: GameState, rules: Rules, walked: number): boolean {
 }
 
 /** The step to show now; null: the tutorial is over. `walked`: tiles walked since the start; `tool`: what is in hand. */
-export function guide(s: GameState, rules: Rules, walked: number, tool: string | null): Guide | null {
-  const i = STEPS.findIndex((st) => !passed(st, s, rules, walked));
+export function guide(s: GameState, rules: Rules, walked: number, tool: string | null, bridge = false): Guide | null {
+  // a player stopped by the river hears of the bridge before the school
+  const steps = bridge ? [...STEPS.filter((x) => x.id !== "school" && x.id !== "bridge"), ...STEPS.filter((x) => x.id === "bridge"), ...STEPS.filter((x) => x.id === "school")] : STEPS;
+  const i = steps.findIndex((st) => !passed(st, s, rules, walked));
   if (i < 0) return null;
-  const st = STEPS[i];
+  const st = steps[i];
   const g: Guide = { id: st.id, at: i + 1, of: STEPS.length, title: `tuto_${st.id}`, text: `tuto_${st.id}_do`, keys: [], needs: [], marks: [] };
   const lacks = (list: readonly Stack[]) => {
     g.needs = list.map((c) => ({ id: c.id, n: c.n, have: count(s.inventory, c.id) }));
