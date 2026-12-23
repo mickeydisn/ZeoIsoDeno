@@ -12,7 +12,7 @@ import { iconUrl } from "../icons.ts";
 /** The train the player drives (the camera follows it). */
 export const cab = { driving: null as number | null };
 
-const WHY = { no_path: "Pas de chemin", blocked: "Voie occupée", deadlock: "Ajoute une voie d'évitement", no_fuel: "Plus de charbon", no_schedule: "Pas d'horaire" };
+const WHY = { no_path: "Pas de chemin", blocked: "Voie occupée", deadlock: "Ajoute une voie d'évitement", no_fuel: "Plus de charbon", no_schedule: "Pas d'horaire", no_goods: "Rien à charger", stores_full: "Réserve pleine, ajoutes-en une" };
 /** What the player is choosing in the window: name of the next station, wagons, line of each train. */
 const form = { name: "", wagons: 2, lines: new Map<number, [number, number]>() };
 

@@ -10,7 +10,8 @@ import { ring } from "./forgedRound.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
 
 const lamps = (): Primitive[] => [...lampPost(-1.32, 1.05, 1.1), ...lampPost(1.32, 1.05, 1.1)];
-const count = (fill: number, n: number) => Math.round((fill / 100) * n);
+/** How many of `n` pieces are stored, `fill` from 0 to 1. */
+const count = (fill: number, n: number) => Math.round(fill * n);
 
 /** The sleeper yard: a yellow derrick slewing a bundle of sleepers beside the long black tar cylinder. */
 export function sleeperYard(rng: Rng, fill: number): Primitive[] {

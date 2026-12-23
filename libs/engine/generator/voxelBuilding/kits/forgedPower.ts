@@ -10,7 +10,8 @@ import { ring } from "./forgedRound.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
 
 const lamps = (): Primitive[] => [...lampPost(-1.32, 1.05, 1.1), ...lampPost(1.32, 1.05, 1.1)];
-const count = (fill: number, n: number) => Math.round((fill / 100) * n);
+/** How many of `n` pieces are stored, `fill` from 0 to 1. */
+const count = (fill: number, n: number) => Math.round(fill * n);
 
 /** A pointed crystal standing on (x, y, z), leaning by (lx, ly). */
 const crystal = (role: string, x: number, y: number, z: number, r: number, h: number, lx = 0, ly = 0): Primitive[] => [
