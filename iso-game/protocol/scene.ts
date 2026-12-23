@@ -145,6 +145,8 @@ export interface MarkWire {
 /** A round alert sign: one or two characters or a sheet label. */
 export interface MarkSign extends MarkAbove {
   shape: "sign";
+  /** A sheet label the sign speaks of: not drawn before that picture is there (no sign over an empty ground). */
+  with?: string;
   text?: string;
   label?: string;
   color: string;

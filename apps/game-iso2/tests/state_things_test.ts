@@ -54,8 +54,8 @@ Deno.test("the line in hand is drawn with the very pieces that are laid, over wa
 });
 
 Deno.test("state things: a sign over the home that no path joins", () => {
-  const p = { id: 7, build: "hut", built: true, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], store: [] };
+  const p = { id: 7, build: "campfire", built: true, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], store: [] };
   const citizens = [{ job: null, home: 7, why: { code: "no_path_home" } }, { job: null, home: 7, why: { code: "no_path_home" } }];
   const signs = (buildingThings({ placed: [p], citizens } as unknown as GameState, rules) as any[]).filter((t) => t.shape === "sign");
-  assertEquals(signs.map((t) => t.id), ["cut-7"]);
+  assertEquals(signs.map((t) => [t.id, t.with?.slice(0, 4)]), [["cut-7", "bld_"]]); // shown with its hut, not before
 });
