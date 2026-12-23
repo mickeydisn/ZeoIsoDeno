@@ -9,6 +9,7 @@
  * generator with `sun` gives by day only. A grid is found again only when the paths or the buildings
  * change; the sum of gives and needs is cheap and made each time it is asked.
  */
+import { isBelt } from "./roads.ts";
 import { clockOf } from "./clock.ts";
 import type { Ctx } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
@@ -59,7 +60,7 @@ function find(parent: number[], a: number): number {
   return a;
 }
 
-const walkable = (s: GameState, k: string) => !!s.paths[k] && s.paths[k] !== "belt";
+const walkable = (s: GameState, k: string) => !!s.paths[k] && !isBelt(s.paths[k]);
 
 function buildGroups(s: GameState, members: Member[]): Group[] {
   const parent = members.map((_, i) => i);

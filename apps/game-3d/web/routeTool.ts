@@ -10,6 +10,7 @@ import { planErase, planRoute, type Route } from "../../../libs/web/gameUi/routi
 import type { GameSession } from "../../../libs/web/gameUi/session.ts";
 import { beltEnds, KIND_NAME, openKinds } from "../../../libs/web/gameUi/build/pathKinds.ts";
 import type { Works } from "./works.ts";
+import { isBelt } from "@iso-engine/game/roads.ts";
 
 const GOLD = 0xffd36b;
 
@@ -110,7 +111,7 @@ export class RouteTool {
         on: (x, y) => !!st.paths[tileKey(x, y)],
       });
       // a belt carries from its start (green) to its end
-      if (this.kind === "belt" && on && !r!.bad.length) this.works.squares([start], 0x5ad16a);
+      if (isBelt(this.kind) && on && !r!.bad.length) this.works.squares([start], 0x5ad16a);
     }
     const r = this.plan.route;
     if (!r) {
@@ -122,7 +123,7 @@ export class RouteTool {
     const lines = bill.item ? [{ item: bill.item, need: bill.need, have: bill.have }, ...(bill.also ?? [])] : [];
     const short = lines.find((l) => l.have < l.need), lack = !!short;
     const cost = lines.length ? lines.map((l) => say(rules, "ui_path_bill", { n: l.need, item: nameOf(rules, l.item), have: l.have })).join(" · ") : say(rules, "ui_path_free");
-    const ends = this.kind === "belt" ? [beltEnds(rules, st, start, tile)] : [];
+    const ends = isBelt(this.kind) ? [beltEnds(rules, st, start, tile)] : [];
     const hint = short ? say(rules, "ui_path_missing", { n: short.need - short.have, item: nameOf(rules, short.item) }) : r.bad.length ? say(rules, r.bad[0].reason, { n: rules.settings.bridgeMax }) : r.short ? say(rules, "ui_route_wood", { n: r.wood, have: world.bridge.wood }) : r.water ? say(rules, "ui_route_bridge", { n: r.wood, have: world.bridge.wood }) : r.dangling ? say(rules, "ui_route_dangling") : "";
     hud.tip({ name: `${this.nameOfKind(rules)} · ${say(rules, "ui_route_cells", { n: r.tiles.length })}`, gives: cost, more: [...ends, ...(names.length ? [say(rules, "ui_route_links", { names: names.join(", ") })] : [])], hint, far: lack || !r.ok && (r.bad.length > 0 || r.short), item: null }, mx, my);
   }
