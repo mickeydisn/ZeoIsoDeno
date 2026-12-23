@@ -74,3 +74,13 @@ for (const difficulty of rules!.difficulties?.map((d) => d.id) ?? ["normal" as c
     assertEquals(seen, STEPS.map((x) => x.id).filter((id) => id !== "walk"));
   });
 }
+
+Deno.test("tutorial: the axe made with the capsule's rope leaves the rope step and its quest behind", () => {
+  const s = newGame(rules!, { seed: 3, start: { x: 0, y: 0 }, arrival: { x: -20, y: 0 }, wreck: false });
+  s.done.push("m_capsule", "m_wood", "m_stone", "m_slab");
+  s.stats.crafted.axe = 1;
+  s.tools.push("axe");
+  const after = reduce(s, { type: "tick", dt: 0.5 } as Action, rules!).state;
+  assert(after.done.includes("m_rope") && after.done.includes("m_axe"), after.done.join());
+  assert(!["rope", "axe"].includes(guide(after, rules!, 99, null)!.id));
+});
