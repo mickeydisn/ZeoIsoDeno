@@ -4,6 +4,7 @@
  *
  *   suggest(state, rules, view?) -> [{ why, prefab | build, x, y }]   (`why` is a text code)
  */
+import { phaseOf } from "./clock.ts";
 import { bedsOf } from "./walking.ts";
 import { prefabSites, prefabsOpen } from "./blueprint.ts";
 import { centerOf, tileKey } from "./graph.ts";
@@ -67,8 +68,8 @@ export function suggest(s: GameState, rules: Rules, view?: WorldView): Suggestio
       if (!s.placed.some((q) => gives(defOf(q)))) one("suggest_supply", open.find(gives), p);
     }
   }
-  // a post or a workshop in the dark at night
-  if (s.age >= (rules.settings.nightFrom ?? Infinity)) {
+  // a post or a workshop in the dark: said during the night only ("il fait noir ici")
+  if (s.age >= (rules.settings.nightFrom ?? Infinity) && phaseOf(s.time, rules.settings, s.clockStart) === "night") {
     const dark = s.placed.find((p) => p.built && (defOf(p)?.extractor || defOf(p)?.workshop) && !isLit(s, rules, p));
     if (dark) one("suggest_light", open.find((b) => b.light), dark);
   }
