@@ -19,7 +19,7 @@ import { cutViaduct, isoViaduct } from "./isoViaduct.ts";
 import { isoBlock } from "./isoBlocks.ts";
 import { isoWork } from "./isoWorks.ts";
 import { heighten, stretched } from "./isoHeights.ts";
-import { shedDress } from "./isoSheds.ts";
+import { finished } from "./isoHomes.ts";
 import { footprintSize, placeableFaces, type PlaceOpts, variantOf } from "./placeable.ts";
 
 const SEED = 1;
@@ -59,7 +59,7 @@ function modelRows(id: string, dress?: Dress): SheetRow[] {
   const row = (label: string, more: Partial<SheetRow> = {}): SheetRow => {
     const made: SheetRow = { label, faces, w, h, ...more };
     const risen = stretched(id, made.faces, tall);
-    return { ...made, faces: [...risen, ...shedDress(id, risen)] };
+    return { ...made, faces: finished(id, risen as ColoredFace[]) };
   };
   const rows = [row(bld)];
   if (fills) FILLS.forEach((fill, k) => rows.push(row(`fill_${id}_${k + 1}`, { faces: at(fill), over: bld })));
@@ -107,7 +107,7 @@ export const drawnFaces = (id: string): CartoonFace[] => facesOf(id, {});
 export function isoFaces(id: string): CartoonFace[] {
   const faces = facesOf(id, {});
   const risen = stretched(id, faces, heighten(id));
-  return [...risen, ...shedDress(id, risen)];
+  return finished(id, risen);
 }
 
 /** The sheet and the Asset Manager group of model `id`. */

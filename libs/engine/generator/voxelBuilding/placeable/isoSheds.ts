@@ -9,10 +9,10 @@ import type { ColoredFace, Vec3 } from "../types.ts";
 
 /** The models whose house is a box with nothing on it. */
 export const PLAIN: readonly string[] = [
-  "cabane_peche", "boussolier", "caisserie", "poulieur", "port", "cartographe", "bureau_depeches", "maison_brique", "laboratoire_radio",
+  "cabane_peche", "bureau_depeches", "maison_brique", "laboratoire_radio",
   "studio", "base_robots", "chambre_froide", "trefilerie", "lamperie", "usine_circuits",
   // the brick and stone sheds of the works
-  "fromagerie", "atelier_machines", "fonderie_vapeur", "machine_vapeur", "taillerie_engrenages", "tuyauterie", "ferblanterie", "centrale",
+  "atelier_machines", "fonderie_vapeur", "machine_vapeur", "taillerie_engrenages", "tuyauterie", "ferblanterie", "centrale",
   "atelier_moteurs",
 ];
 
