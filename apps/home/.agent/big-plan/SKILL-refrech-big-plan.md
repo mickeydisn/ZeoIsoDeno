@@ -19,6 +19,13 @@ sections, `agentNote`) is **French**. Two files feed it:
 | `apps/home/.agent/big-plan/plan.json` | **this skill** | the sections: area, dependencies, tasks, idea, tags, score, state, next step, agent's answer |
 | `apps/home/.agent/big-plan/review.json` | the page (the owner) | per section and per task (`<section>/<task>`): status, comment; the owner's order; new ideas |
 
+There are two plans (`PLANS` in `model.ts`): `big-plan`, the whole project, and
+`big-plan-iso`, the full game in 2D iso (`apps/game-iso2`), in
+`apps/home/.agent/big-plan-iso/`. Same page, same rules: refresh the one the
+owner names ("refresh the big plan ISO"), never both at once, and pass its id to
+`bigPlanReport.ts`. The analysis behind the ISO plan: `ANALYSIS-2D.md` and
+`ANALYSIS-3D.md`, in its folder.
+
 Never edit `review.json` by hand, except to empty `newIdeas` in step 6.
 Types and checks of both: `apps/home/web/big-plan/model.ts`.
 
@@ -37,6 +44,7 @@ whom, the layers, the 3D isolated on top of the 2D). The plan follows it:
 | `iso-game` | `iso-game/`: the 2D game engine (worker, world, map, protocol) | 1 |
 | `apps` | `apps/*` editors and generators (thin entry points) | 2 |
 | `game-iso` | `apps/game-iso`: the 2D game page, what the player sees | 2 |
+| `game-iso2` | `apps/game-iso2`: the full game in 2D (plan ISO) | 2 |
 | `game-3d` | `apps/game-3d`, `apps/game-world3d`, `iso-game/3d/`, `libs/3d/`, `iso-config/3d-*` | 3 |
 | `project` | game design, structure work, tests across apps, release | — |
 

@@ -6,7 +6,8 @@
   by hand (`web/docs/catalog.ts`); the file index is built from the source headers
   (`moduleIndex.ts`, `GET /home/api/modules`), so it follows the code.
 - `big-plan.html`: the master plan and its review (in French).
-  Data: `.agent/big-plan/{plan,review}.json`; API: `bigPlan.ts`.
+- `big-plan-iso.html`: the same page for the plan of the 2D iso game (`game-iso2`).
+  Data: `.agent/<plan id>/{plan,review}.json`; API: `bigPlan.ts`; ids: `PLANS` of `web/big-plan/model.ts`.
 
 ## Keep them up to date
 `.agent/big-plan/SKILL-refrech-big-plan.md` and `.agent/doc/SKILL-refrech-doc.md`

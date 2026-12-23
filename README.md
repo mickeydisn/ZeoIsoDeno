@@ -18,6 +18,7 @@ deno task pages        # opens every page in a browser (the site must run)
 | `/game-iso/indexIso.html` | the creative mode, in 2D |
 | `/home/docs.html` | every module and app, with where its code is |
 | `/home/big-plan.html` | the plan: what is done, what comes next |
+| `/home/big-plan-iso.html` | the plan of the full game in 2D iso (`game-iso2`) |
 
 | Folder | Holds |
 |---|---|

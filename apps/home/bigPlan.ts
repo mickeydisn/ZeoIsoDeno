@@ -1,13 +1,11 @@
 /**
- * Server side of the big plan page: reads plan.json and review.json
- * (apps/home/.agent/big-plan/) and saves review.json from the page.
+ * Server side of the big plan pages: reads plan.json and review.json of a plan
+ * (apps/home/.agent/<plan id>/, see PLANS) and saves review.json from the page.
  * Types and checks: web/big-plan/model.ts.
  */
-import { emptyPlan, emptyReview, type Plan, type Review, reviewProblems } from "./web/big-plan/model.ts";
+import { emptyPlan, emptyReview, type Plan, type PlanId, type Review, reviewProblems } from "./web/big-plan/model.ts";
 
-const DIR = new URL("./.agent/big-plan/", import.meta.url);
-export const PLAN_FILE = new URL("plan.json", DIR);
-export const REVIEW_FILE = new URL("review.json", DIR);
+const fileOf = (id: PlanId, name: "plan.json" | "review.json") => new URL(`./.agent/${id}/${name}`, import.meta.url);
 
 async function readJson<T>(file: URL, fallback: () => T): Promise<T> {
   try {
@@ -18,15 +16,15 @@ async function readJson<T>(file: URL, fallback: () => T): Promise<T> {
   }
 }
 
-export const loadPlan = (): Promise<Plan> => readJson(PLAN_FILE, emptyPlan);
-export const loadReview = (): Promise<Review> => readJson(REVIEW_FILE, emptyReview);
+export const loadPlan = (id: PlanId): Promise<Plan> => readJson(fileOf(id, "plan.json"), emptyPlan);
+export const loadReview = (id: PlanId): Promise<Review> => readJson(fileOf(id, "review.json"), emptyReview);
 
 /** Saves the owner's review; throws the problems when it is not valid. */
-export async function saveReview(value: unknown): Promise<Review> {
+export async function saveReview(id: PlanId, value: unknown): Promise<Review> {
   const review = { ...emptyReview(), ...(value as Partial<Review>) };
   const problems = reviewProblems(review);
   if (problems.length) throw new Error(problems.join("; "));
   const clean: Review = { order: review.order, items: review.items, newIdeas: review.newIdeas };
-  await Deno.writeTextFile(REVIEW_FILE, JSON.stringify(clean, null, 2) + "\n");
+  await Deno.writeTextFile(fileOf(id, "review.json"), JSON.stringify(clean, null, 2) + "\n");
   return clean;
 }

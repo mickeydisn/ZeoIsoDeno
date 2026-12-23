@@ -29,7 +29,7 @@ const executablePath = BROWSERS.find((p) => {
 if (!executablePath) throw new Error("no browser found: set EDGE_PATH");
 
 /** Pages that are not in the menu. */
-const MORE = ["/home/docs.html", "/home/big-plan.html"];
+const MORE = ["/home/docs.html", "/home/big-plan.html", "/home/big-plan-iso.html"];
 /** What a page may say without being broken. */
 const FINE = /favicon|GPU stall|WebGL.*performance/i;
 
