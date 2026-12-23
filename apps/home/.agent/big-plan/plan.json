@@ -1206,6 +1206,18 @@
       ],
       "tasks": [
         {
+          "id": "jamais-perdue",
+          "title": "Une sauvegarde ne se perd jamais, et une carte neuve à chaque partie",
+          "state": "doing",
+          "effort": "M",
+          "where": [
+            "libs/web/gameUi/packedStore.ts",
+            "libs/web/gameUi/pack.ts",
+            "libs/engine/generator/map/lands.ts"
+          ],
+          "detail": "Fait et testé : parties compressées, joueur prévenu (navigateur plein, deux onglets), cartes de 4 sortes. Reste : le chargement trop long du jeu."
+        },
+        {
           "id": "carte",
           "title": "Sauvegarde de la carte (IndexedDB puis serveur)",
           "state": "done",
