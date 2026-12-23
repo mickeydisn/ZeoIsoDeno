@@ -118,6 +118,8 @@ const groups: Record<string, () => Promise<void>> = {
     check("trade done", await js("JSON.stringify(globalThis.__jeu.session.state.inventory)") !== before, await text(".dk-msg"));
     await advance(9);
     await wait(600);
+    // a town takes people from the camp (10 at least): given here
+    await js(`(() => { const s = globalThis.__jeu.session.state; s.citizens = Array.from({ length: 12 }, (_, i) => ({ id: s.nextId++, name: 'H' + i, home: 0, job: null, depot: null, phase: 'idle', x: s.player?.x ?? 0, y: s.player?.y ?? 0, carry: null, route: [], leg: 0, timer: 0, why: null })); })()`);
     // a town far enough, clicked on the map
     const box = await (await page.$(".mp-canvas"))!.boundingBox();
     for (const [fx, fy] of [[0.2, 0.2], [0.8, 0.25], [0.2, 0.8], [0.75, 0.75], [0.5, 0.1]]) {

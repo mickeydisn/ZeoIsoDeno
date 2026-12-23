@@ -1,0 +1,121 @@
+/**
+ * Why a building stands still, in five words at most, and the one button that repairs it. Used by the window of a
+ * building (machine.ts) and by the production panel (flowsPanel.ts). Draws nothing: it only reads.
+ */
+import { placesOf, type BuildingFlow } from "@iso-engine/game/flows.ts";
+import { count } from "@iso-engine/game/inventory.ts";
+import { nameOf } from "@iso-engine/game/rules.ts";
+import { availableBuilds } from "@iso-engine/game/state.ts";
+import { wantedOf } from "@iso-engine/game/conf.ts";
+import { centerOf } from "@iso-engine/game/graph.ts";
+import { dist } from "@iso-engine/game/common.ts";
+import { bedsOf } from "@iso-engine/game/walking.ts";
+import type { BuildConfSet, BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
+
+/** What the button does. */
+export type Fix =
+  | { do: "build"; build: string }
+  | { do: "path" }
+  | { do: "set"; id: number; set: BuildConfSet }
+  | { do: "deposit"; id: number; item: string; n: number };
+
+/** What the page can do for a button (the handlers of the HUD). */
+export interface Fixer {
+  build(id: string): void;
+  path(): void;
+  set(id: number, set: BuildConfSet): void;
+  deposit(id: number, item: string, n: number): void;
+}
+
+export interface Repair {
+  label: string;
+  fix: Fix;
+}
+
+const SHORT: Record<string, string> = {
+  crew_short: "Il manque du monde.",
+  no_citizen: "Personne ne travaille ici.",
+  no_depot_built: "Il faut une réserve.",
+  no_path_reserve: "Pas de sentier.",
+  no_path_depot: "Pas de sentier.",
+  no_path_home: "Pas de sentier.",
+  reserve_not_linked: "Pas de sentier.",
+  no_relay: "Il faut un relais.",
+  no_porter: "Personne ne porte.",
+  no_picker: "Personne ne ramasse.",
+  no_seed: "Il manque des graines.",
+  depot_full: "La réserve est pleine.",
+  reserve_full: "La réserve est pleine.",
+  output_full: "La sortie est pleine.",
+  byproduct_full: "La sortie est pleine.",
+  enough_stock: "Tu en as assez.",
+  switched_off: "Il est en pause.",
+  no_power: "Pas de courant.",
+  power_low: "Pas assez de courant.",
+  under_construction: "En construction.",
+  post_taken: "La place est prise.",
+  research_wait: "Il attend le savoir.",
+  plants_regrow: "Les plantes repoussent.",
+  seam_low: "Le filon s'épuise.",
+  jam: "Le tapis est bouché.",
+};
+
+/** The state in five words at most. */
+export function shortWhy(rules: Rules, def: BuildDef | undefined, f: BuildingFlow): string {
+  if (!f.why) return def?.role === "depot" ? "Tout va bien." : "Ça travaille.";
+  if (f.why.code === "input_empty") {
+    const item = def?.workshop?.in[0]?.id;
+    return item ? `Il manque : ${nameOf(rules, item)}.` : "Il manque quelque chose.";
+  }
+  return SHORT[f.why.code] ?? "Quelque chose coince.";
+}
+
+/** The one button that helps most, or null when there is nothing to do but wait. */
+export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed): Repair | null {
+  const def = rules.builds.find((b) => b.id === p.build);
+  if (!def || f.status === "building") return null;
+  const open = availableBuilds(s, rules);
+  const place = (label: string, test: (b: BuildDef) => boolean): Repair | null => {
+    const b = open.find(test);
+    return b ? { label, fix: { do: "build", build: b.id } } : null;
+  };
+  const wanted = wantedOf(def, p), crew = s.citizens.filter((z) => z.job === p.id).length;
+  const free = s.citizens.some((z) => z.job === null);
+  // said only when the click gives one at once: somebody is free and a place is open
+  const more: Repair = { label: "Ajouter un habitant", fix: { do: "set", id: p.id, set: { crew: wanted + 1 } } };
+  const trail: Repair = { label: "Tracer un sentier", fix: { do: "path" } };
+  const code = f.why?.code;
+  if (!code) return free && crew >= wanted && wanted < placesOf(def) ? more : null;
+  if (code === "switched_off") return { label: "Rallumer", fix: { do: "set", id: p.id, set: { off: false } } };
+  // nobody free: a hut, unless a bed is already empty (then somebody is on the way: nothing to do)
+  const hut = () => bedFree(s, rules) ? null : place("Poser une hutte", (b) => !!b.houses);
+  if (code === "crew_short" || code === "no_citizen") {
+    if (!free) return hut();
+    if (crew >= wanted) return wanted < placesOf(def) ? more : null;
+    return trail; // somebody is free and asked for, yet does not come
+  }
+  if (/^no_path|not_linked/.test(code)) return trail;
+  if (/depot|reserve|output_full|byproduct_full/.test(code)) return place("Poser une réserve", (b) => b.role === "depot");
+  const relay = s.placed.find((q) => q.built && rules.builds.find((b) => b.id === q.build)?.role === "relay");
+  if (code === "no_porter" && relay) {
+    const its = rules.builds.find((b) => b.id === relay.build)!;
+    return free ? { label: "Ajouter un porteur", fix: { do: "set", id: relay.id, set: { crew: wantedOf(its, relay) + 1 } } } : hut();
+  }
+  if (code === "no_relay" || code === "no_porter") return place("Poser un relais", (b) => b.role === "relay");
+  // the bag fills a building only from close by (the rules refuse from further): no button from far
+  if (code === "input_empty" && (!s.player || dist(s.player, centerOf(p)) <= rules.settings.tableReach)) {
+    const i = def.workshop?.in.find((x) => count(s.inventory, x.id) > 0 && (p.input.find((y) => y.id === x.id)?.n ?? 0) < x.n);
+    return i ? { label: "Remplir", fix: { do: "deposit", id: p.id, item: i.id, n: Math.min(count(s.inventory, i.id), def.workshop!.inCap) } } : null;
+  }
+  return null;
+}
+
+/** Is a bed of the camp still empty? */
+export const bedFree = (s: GameState, rules: Rules): boolean => s.placed.reduce((n, p) => n + bedsOf(s, rules, p), 0) > s.citizens.length;
+
+export function runFix(f: Fix, on: Fixer): void {
+  if (f.do === "build") on.build(f.build);
+  else if (f.do === "path") on.path();
+  else if (f.do === "set") on.set(f.id, f.set);
+  else on.deposit(f.id, f.item, f.n);
+}

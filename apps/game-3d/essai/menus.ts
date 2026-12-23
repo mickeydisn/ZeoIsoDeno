@@ -242,6 +242,7 @@ try {
     await p.keyboard.press("KeyT");
     await wait(500);
     check("T ouvre la fenêtre de recherche", await visible(".zm-research"));
+    await p.click(".zr-all"); // the tree is behind "Tout voir"
     const cards = await ev(() => [...document.querySelectorAll(".zr-card")].map((c: any) => [c.dataset.id, c.className.replace("zr-card ", "")]));
     check("une carte par recherche", cards.length === await ev(() => (globalThis as any).__jeu.session.rules.unlocks.length), cards.length);
     await shot("1-arbre");
