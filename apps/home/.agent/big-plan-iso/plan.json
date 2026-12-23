@@ -1315,9 +1315,9 @@
         {
           "id": "animaux",
           "title": "Troupeaux, enclos, loups",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Les règles des animaux arrivent avec la version 3D."
+          "detail": "Troupeaux dessinés et chassés à la souris."
         }
       ]
     },
@@ -1348,13 +1348,13 @@
         {
           "id": "nuit",
           "title": "La nuit et ses couleurs, du soir au matin",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "lumieres",
           "title": "Feux, lampes et fenêtres allumées",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "3 portées de lumière dans les règles."
         },
@@ -2133,7 +2133,8 @@
           "id": "villages",
           "title": "Villages voisins et leurs maisons",
           "state": "doing",
-          "effort": "S"
+          "effort": "S",
+          "detail": "Village, bourg et ville dessinés ; reste à empêcher de traverser les maisons."
         },
         {
           "id": "caravanes",
