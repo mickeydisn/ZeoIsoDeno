@@ -7,7 +7,7 @@ import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
 import { wantedOf } from "@iso-engine/game/conf.ts";
-import { centerOf } from "@iso-engine/game/graph.ts";
+import { centerOf, route } from "@iso-engine/game/graph.ts";
 import { dist } from "@iso-engine/game/common.ts";
 import { bedsOf } from "@iso-engine/game/walking.ts";
 import type { BuildConfSet, BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
@@ -120,8 +120,10 @@ function lend(s: GameState, rules: Rules, to: Placed): Repair | null {
   const held = (p: Placed) => p.store.reduce((n, i) => n + i.n, 0);
   // one who carries something puts it down first (far, or into a full reserve): the click would seem to do nothing
   const atOnce = (p: Placed) => !s.citizens.some((z) => z.job === p.id && (z.carry?.n ?? 0) > 0);
+  // and the one who leaves must have a path from his home to here, or he stays idle
+  const reaches = (p: Placed) => !s.paths || s.citizens.every((z) => z.job !== p.id || z.home == null || route(s, z.home, to.id, rules) !== null);
   const [from] = s.placed.filter((p) => p.built && p.id !== to.id && crewOf(p.id))
-    .sort((a, b) => Number(atOnce(b)) - Number(atOnce(a)) || Number(crewOf(b.id) > 1) - Number(crewOf(a.id) > 1) || held(b) - held(a));
+    .sort((a, b) => Number(reaches(b)) - Number(reaches(a)) || Number(atOnce(b)) - Number(atOnce(a)) || Number(crewOf(b.id) > 1) - Number(crewOf(a.id) > 1) || held(b) - held(a));
   if (!from) return null;
   return { label: `Prendre un habitant (${rules.builds.find((b) => b.id === from.build)?.name ?? from.build})`, fix: { do: "set", id: from.id, set: { crew: Math.min(crewOf(from.id) - 1, placesOf(rules.builds.find((b) => b.id === from.build)!)) } } };
 }
