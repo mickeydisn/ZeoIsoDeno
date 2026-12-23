@@ -90,7 +90,7 @@ export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed)
   // nobody free: a hut, unless a bed is already empty (then somebody is on the way: nothing to do)
   const hut = () => bedFree(s, rules) ? null : place("Poser une hutte", (b) => !!b.houses);
   if (code === "crew_short" || code === "no_citizen") {
-    if (!free) return hut();
+    if (!free) return bedFree(s, rules) ? null : lend(s, rules, p) ?? hut();
     if (crew >= wanted) return wanted < placesOf(def) ? more : null;
     return trail; // somebody is free and asked for, yet does not come
   }
@@ -108,6 +108,20 @@ export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed)
     return i ? { label: "Remplir", fix: { do: "deposit", id: p.id, item: i.id, n: Math.min(count(s.inventory, i.id), def.workshop!.inCap) } } : null;
   }
   return null;
+}
+
+/**
+ * Nobody is free: one click takes a worker from another building (one too many first, then the one whose store holds
+ * the most), and he comes to this one, which has nobody.
+ */
+function lend(s: GameState, rules: Rules, to: Placed): Repair | null {
+  const crewOf = (id: number) => s.citizens.filter((z) => z.job === id).length;
+  if (crewOf(to.id)) return null;
+  const held = (p: Placed) => p.store.reduce((n, i) => n + i.n, 0);
+  const [from] = s.placed.filter((p) => p.built && p.id !== to.id && crewOf(p.id))
+    .sort((a, b) => Number(crewOf(b.id) > 1) - Number(crewOf(a.id) > 1) || held(b) - held(a));
+  if (!from) return null;
+  return { label: `Prendre un habitant (${nameOf(rules, from.build)})`, fix: { do: "set", id: from.id, set: { crew: crewOf(from.id) - 1 } } };
 }
 
 /** Is a bed of the camp still empty? */
