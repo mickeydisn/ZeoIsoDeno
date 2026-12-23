@@ -164,7 +164,7 @@
           "title": "La version 1 reste exactement celle de main",
           "state": "doing",
           "effort": "M",
-          "detail": "Demande de Gaïlen du 23/12 : ni l'interface ni le reste ne changent. Tout le travail va dans Iso game 2. Les deux jeux sont dans le menu."
+          "detail": "Fichiers identiques à main, nouveautés du moteur coupées, comparé à l'écran. Reste l'envoi."
         }
       ]
     },
@@ -518,9 +518,9 @@
         {
           "id": "lot",
           "title": "Un programme qui exporte tout, et seulement ce qui a changé",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
-          "detail": "isoExport.ts sait déjà dire si une image est vieille.",
+          "detail": "145 modèles, 11,6 Mo.",
           "where": [
             "libs/engine/asset/isoExport.ts"
           ]
@@ -528,49 +528,49 @@
         {
           "id": "style-iso",
           "title": "Accorder couleurs, traits et lumière au style du jeu iso",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
           "detail": "Comparer côte à côte avec les bâtiments et arbres actuels de game-iso."
         },
         {
           "id": "chantier",
           "title": "Images de chantier",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Une série commune par taille, plus les 5 étapes de la fusée."
         },
         {
           "id": "remplissage",
           "title": "Remplissage des réserves en images posées par-dessus",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "5 états, sans refaire tout le bâtiment."
         },
         {
           "id": "pieces-mobiles",
           "title": "Pièces qui bougent, en petites images à part",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
-          "detail": "Environ 60 modèles ont des roues, des scies ou des ailes."
+          "detail": "58 bâtiments ont des pièces qui bougent ; à voir bouger dans le jeu."
         },
         {
           "id": "nuit",
           "title": "Images de lumière des fenêtres et des feux",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "niveaux",
           "title": "Niveaux 2 et 3 et changements d'âge",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "poids",
           "title": "Tenir un poids total raisonnable",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Tout combiner ferait environ 8700 images : une seule variante d'abord, le reste par-dessus."
+          "detail": "11,6 Mo, chargées seulement quand il faut."
         }
       ]
     },
@@ -1603,34 +1603,34 @@
         {
           "id": "onglets",
           "title": "Les onglets : Bâtir, Chemins, Sac, Savoir, Quêtes, Ville, Carte, Vue",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
           "detail": "Un onglet arrive quand le joueur en a besoin, pas avant."
         },
         {
           "id": "batir",
           "title": "Bâtir : catégories, images, prix, ce qui manque",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Images prises dans les feuilles iso, recherche par nom."
         },
         {
           "id": "chemins",
           "title": "Chemins : 10 sortes, prix par case, longueur",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "reglages-flottants",
           "title": "Réglages flottants : tourner, en ligne, copier, annuler",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "À la place des réglages de pinceau."
+          "detail": "Faits sur la page d'essai ; à brancher dans le vrai jeu."
         },
         {
           "id": "raccourcis",
           "title": "Barre rapide et touches 1 à 9",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "where": [
             "libs/web/gameUi/hotbar.ts"
@@ -1639,9 +1639,9 @@
         {
           "id": "icones",
           "title": "De vraies icônes à la place des emojis",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Le menu accepte déjà des images."
+          "detail": "Un test refuse les emojis."
         }
       ]
     },
@@ -1707,10 +1707,31 @@
         {
           "id": "mini-carte",
           "title": "La petite carte avec bâtiments et gens",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "where": [
             "apps/game-iso2/web/js/hud/minimap.ts"
+          ]
+        },
+        {
+          "id": "mini-carte-suit",
+          "title": "La petite carte suit le personnage",
+          "state": "doing",
+          "effort": "S",
+          "detail": "Demande du joueur (23/12) : le personnage au milieu, avec une flèche qui montre où il regarde, et la carte qui glisse sous lui.",
+          "where": [
+            "libs/web/gameUi/map/miniMap.ts"
+          ]
+        },
+        {
+          "id": "mini-carte-precise",
+          "title": "Une petite carte plus précise",
+          "state": "doing",
+          "effort": "S",
+          "detail": "Demande du joueur (23/12) : vue de près, au bon niveau de détail (eau, relief, arbres, rochers, chemins, bâtiments à leur vraie taille, gens), zoom à la molette.",
+          "where": [
+            "libs/web/gameUi/map/miniMap.ts",
+            "libs/web/gameUi/map/mapCanvas.ts"
           ]
         }
       ]
@@ -1806,37 +1827,38 @@
         {
           "id": "titre",
           "title": "Titre, Continuer, Nouvelle partie",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "cartes",
           "title": "Choisir sa carte, avec son image et son code",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "difficulte",
           "title": "Difficulté et histoire du début",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "parties",
           "title": "Plusieurs parties, export et import",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Il reste à essayer « Oui, charger »."
         },
         {
           "id": "options",
           "title": "Options, touches et son",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "chargement",
           "title": "Un vrai écran de chargement",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         }
       ]
