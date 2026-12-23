@@ -14,6 +14,15 @@ import { objectiveOf, orderOf, unlockOf } from "./rules.ts";
 import { perMinute } from "./stats.ts";
 import { OBJECTIVE_LINES, type Condition, type GameState, type ObjectiveDef, type OrderDef, type Rules } from "./types.ts";
 
+/**
+ * Whether what a recipe makes was already spent in another one: the capsule gives some (the rope of the axe), so a
+ * player may go on without ever making one, and the chain must not wait for him.
+ */
+function usedUp(id: string, s: GameState, rules: Rules): boolean {
+  const out = rules.recipes.find((r) => r.id === id)?.out.id;
+  return rules.recipes.some((r) => (s.stats.crafted[r.id] ?? 0) > 0 && r.in.some((i) => i.id === out));
+}
+
 /** How far a condition is: `have` out of `need`, in the unit of the condition. */
 export function progressOf(cond: Condition, s: GameState, rules: Rules): { have: number; need: number } {
   const built = (id: string) => s.placed.filter((p) => p.build === id && p.built).length;
@@ -21,7 +30,7 @@ export function progressOf(cond: Condition, s: GameState, rules: Rules): { have:
     case "produced":
       return { have: s.stats.produced[cond.item] ?? 0, need: cond.n };
     case "crafted":
-      return { have: s.stats.crafted[cond.recipe] ?? 0, need: cond.n };
+      return { have: usedUp(cond.recipe, s, rules) ? cond.n : s.stats.crafted[cond.recipe] ?? 0, need: cond.n };
     case "built":
       return { have: built(cond.build), need: cond.n };
     case "stage": {

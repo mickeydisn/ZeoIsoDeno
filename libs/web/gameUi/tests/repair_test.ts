@@ -13,6 +13,10 @@ Deno.test("repair: every reason is told in five words at most", () => {
   }
 });
 
+Deno.test("repair: a path missing on the side of the home says so", () => {
+  assertEquals(shortWhy(rules, undefined, flow("no_path_home")), "Une hutte sans sentier.");
+});
+
 Deno.test("repair: an empty entrance names what is missing", () => {
   assertEquals(shortWhy(rules, { workshop: { in: [{ id: "stone", n: 1 }] } } as never, flow("input_empty")), "Il manque : Pierre.");
 });
@@ -21,7 +25,7 @@ const world = {
   items: [], unlocks: [], ages: [], recipes: [],
   builds: [{ id: "hut", age: 1, houses: 2, role: "home", cost: [] }, { id: "post", role: "post", places: 2, cost: [] }],
 } as unknown as Rules;
-const post = { id: 2, build: "post", built: true, conf: { crew: 1 } } as never;
+const post = { id: 2, build: "post", built: true, x: 0, y: 0, cells: [{ x: 0, y: 0 }], store: [], conf: { crew: 1 } } as never;
 const home = { id: 1, build: "hut", built: true, x: 0, y: 0, cells: [{ x: 0, y: 0 }] };
 const camp = (citizens: unknown[], placed: unknown[]) => ({ citizens, placed, unlocks: [], age: 1 }) as unknown as GameState;
 
@@ -40,4 +44,13 @@ Deno.test("repair: no Remplir button from too far, the rules would refuse", () =
     rules, { why: { code: "input_empty" }, status: "blocked" } as never, cut)?.label ?? null;
   assertEquals(at(1), "Remplir");
   assertEquals(at(30), null);
+});
+
+Deno.test("repair: nobody free, one click lends a worker of another building to the one that has none", () => {
+  const two = { id: 4, build: "post", built: true, x: 0, y: 0, cells: [{ x: 0, y: 0 }], store: [] }, one = { id: 5, build: "post", built: true, x: 0, y: 0, cells: [{ x: 0, y: 0 }], store: [{ id: "wood", n: 8 }] };
+  const fix = (jobs: number[]) => repairOf(camp(jobs.map((job) => ({ job })), [home, two, one, post]), world, { why: { code: "crew_short" }, status: "blocked" } as never, post);
+  // no bed left: the hut holds two
+  assertEquals(fix([4, 4])?.fix, { do: "set", id: 4, set: { crew: 1 } });
+  assertEquals(fix([4, 5])?.fix, { do: "set", id: 5, set: { crew: 0 } }); // the one with the most in store
+  assert(fix([4, 5])!.label.startsWith("Prendre un habitant ("));
 });

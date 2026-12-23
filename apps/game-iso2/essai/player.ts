@@ -10,7 +10,7 @@ export interface At { x: number; y: number }
 /** In the page: the way on foot, tile by tile, to within `near` of a place, or null. */
 const WAY = `(tx, ty, near) => { const s = __iso.scene, l = __iso.land(), st = __jeu.session.state, k = (x, y) => x + "," + y;
   const shut = new Set(st.placed.flatMap((p) => p.cells.map((c) => k(c.x, c.y)))), p = s.walk.pos, from = [Math.floor(p.x), Math.floor(p.y)];
-  const ok = (x, y) => { if (l.land.wetTile(x, y) || shut.has(k(x, y))) return false; const q = l.plantAt(x, y); return !q || !q.tree && q.sheet !== "VoxRock"; };
+  const ok = (x, y) => { if (l.land.wetTile(x, y) && !st.bridges?.[k(x, y)] || shut.has(k(x, y))) return false; const q = l.plantAt(x, y); return !q || !q.tree && q.sheet !== "VoxRock"; };
   const seen = new Map([[k(...from), null]]), todo = [from];
   for (let i = 0; i < todo.length && i < 40000; i++) { const [x, y] = todo[i];
     if (Math.hypot(x + .5 - tx, y + .5 - ty) <= near) { const way = []; for (let a = [x, y]; a; a = seen.get(k(...a))) way.unshift({ x: a[0] + .5, y: a[1] + .5 }); return way; }
@@ -100,6 +100,8 @@ export class Player {
     };
     try {
       for (let again = 0; again < 4; again++) {
+        const here = await this.pos();
+        if (Math.hypot(here.x - x, here.y - y) <= near) return true;
         const way: At[] | null = await this.ask(`(${WAY})(${x}, ${y}, ${near})`);
         if (!way) return false;
         let i = 0, since = Date.now();
