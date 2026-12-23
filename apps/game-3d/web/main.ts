@@ -164,11 +164,14 @@ try {
     list: lands.list,
     erase: lands.erase,
     current: lands.current,
-    open(code) {
+    freeCurrent: lands.freeCurrent,
+    shown: () => seed,
+    open(code, free) {
       // the game shown is saved with its people before its land goes
       keepActors();
       jeu.landChanged();
-      lands.choose(code);
+      if (free) lands.chooseFree(code);
+      else lands.choose(code);
       if (code !== seed) {
         conf = landConf(base, code);
         seed = code;
