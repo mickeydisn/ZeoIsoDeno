@@ -16,6 +16,7 @@ import { rampCars, rampPoles } from "./ramps.ts";
 import { ROCK_CELL, ROCK_GROUP, ROCKS } from "@iso-engine/asset/isoLife/rocks.ts";
 import { ARM_CELL, armAnims, WORKS, RAISED } from "@iso-engine/asset/isoLife/works.ts";
 import { overEdge, WAYS_UP } from "@iso-engine/asset/isoLife/waysUp.ts";
+import { bridge, type BridgeLook, BRIDGE_PARTS, foot } from "@iso-engine/asset/isoLife/bridges.ts";
 import { CANAL, shade, waterAnims } from "@iso-engine/asset/isoLife/canal.ts";
 import { VIADUCTS } from "@iso-engine/asset/isoLife/viaduct.ts";
 import { EFFECTS, effectCells, FX_CELL } from "@iso-engine/asset/isoLife/effects.ts";
@@ -65,6 +66,17 @@ function fade(cell: Raster, k: number): Raster {
 }
 
 const raised = (of: string): typeof RAISED => Object.fromEntries(Object.entries(RAISED).filter(([label]) => label.startsWith(of)));
+
+/** The frames of a bridge: the far side of a piece depends on the way it is turned. */
+const bridgeRows = (look: BridgeLook): Row[] => {
+  const turned = (label: string, draw: (far: number) => ReturnType<typeof foot>): Row =>
+    ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(draw(h === 0 || h === 270 ? 1 : -1), h, WORK_CELL)) });
+  const up = (n: number) => n ? `_up${n}` : "";
+  return [
+    ...[0, 1, 2, 3, 4, 5].flatMap((n) => BRIDGE_PARTS[look].map((part) => turned(`bridge_${look}_${part}${up(n)}`, (far) => bridge(look, part, n, far)))),
+    ...[1, 2, 3, 4, 5].map((n) => turned(`bridge_${look}_foot${up(n)}`, () => foot(look, n))),
+  ];
+};
 
 /** One group a species, its cell fitted to the biggest of its trees. */
 async function trees(): Promise<number> {
@@ -117,6 +129,7 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   bridge_wood: rows("life_bridge_wood", WORK_CELL, () => stills(raised("bridge_wood"), WORK_CELL)),
   bridge_stone: rows("life_bridge_stone", WORK_CELL, () => stills(raised("bridge_stone"), WORK_CELL)),
   bridge_viaduct: rows("life_bridge_viaduct", WORK_CELL, () => stills(VIADUCTS, WORK_CELL)),
+  ...Object.fromEntries((Object.keys(BRIDGE_PARTS) as BridgeLook[]).map((look) => [`bridge_${look}`, rows(`life_bridge_${look}`, WORK_CELL, () => bridgeRows(look))])),
   arms: jobs(() => [{ group: "life_arm", cell: ARM_CELL, anims: armAnims }]),
   ramps: async () =>
     await rows("life_ramps", RAMP_CELL, rampImages, RAMP_CELL.anchor)() + await rows("life_sides", SIDE_CELL, sideImages, SIDE_CELL.anchor)() +
