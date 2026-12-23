@@ -30,9 +30,9 @@ function lay(faces: Poly[], heading: number, px: number, py: number, bare = fals
 const water = (px: number, py: number) => {
   for (let y = -32; y <= 32; y++) for (let x = -64; x <= 64; x++) if (Math.abs(x) / 64 + Math.abs(y) / 32 <= 1) put(px + x, py + y, [72, 160, 205], 1);
 };
-/** The world side of each heading: a bank at heading h lies on the side turned left of it. */
-const SIDES = [[0, 1, 0], [-1, 0, 90], [0, -1, 180], [1, 0, 270]];
-const CORNERS = [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]];
+/** The sides NE NW SW SE and the corners N W S E, in the order of the frames. */
+const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const CORNERS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 
 /** A shape of water tiles drawn with its banks, at (ox, oy). */
 function canal(cells: [number, number][], kind: Bank, ox: number, oy: number, extra: Record<string, [string, number]> = {}) {
@@ -40,24 +40,26 @@ function canal(cells: [number, number][], kind: Bank, ox: number, oy: number, ex
   const screen = ([x, y]: [number, number]): [number, number] => [ox + 64 * (x - y), oy - 32 * (x + y)];
   const order = [...cells].sort((a, b) => b[0] + b[1] - a[0] - a[1]);
   for (const c of order) water(...screen(c));
-  for (const [x, y] of order) lay(flow.draw((x + 2 * y + 12) % 6), 0, ...screen([x, y]), true);
+  for (const [x, y] of order) lay(flow.draw((x + 2 * y + 12) % 4), 0, ...screen([x, y]), true);
   for (const [x, y] of order) {
-    const [px, py] = screen([x, y]);
-    // the far sides first, the near ones over them
-    for (const [dx, dy, h] of SIDES) if (!has(x + dx, y + dy)) lay(CANAL[`canal_bank_${kind}`](), h, px, py);
-    for (const [dx, dy, h] of CORNERS) if (has(x + dx, y) && has(x, y + dy) && !has(x + dx, y + dy)) lay(CANAL[`canal_corner_${kind}`](), h, px, py);
+    const [px, py] = screen([x, y]), piece = (what: string, i: number) => lay(CANAL[`canal_${kind}_${what}`][i](), 0, px, py);
+    SIDES.forEach(([dx, dy], i) => has(x + dx, y + dy) || piece("edge", i));
+    CORNERS.forEach(([dx, dy], i) => {
+      if (!has(x + dx, y) && !has(x, y + dy)) piece("out", 4 + i);
+      else if (has(x + dx, y) && has(x, y + dy) && !has(x + dx, y + dy)) piece("in", 4 + i);
+    });
     const e = extra[`${x},${y}`];
-    if (e) lay(e[0] === "water_foam" ? foam.draw(1) : CANAL[e[0]](), e[1], px, py, e[0] === "water_foam");
+    if (e) lay(e[0] === "water_foam" ? foam.draw(1) : CANAL[e[0]][e[1]](), 0, px, py, e[0] === "water_foam");
   }
 }
 const run = (n: number, x: number, y: number, dx: number, dy: number) => Array.from({ length: n }, (_, i): [number, number] => [x + i * dx, y + i * dy]);
 
 // a bend, a tee and an end in stone, with a lock and a quay
-canal([...run(5, 0, 0, 1, 0), ...run(3, 4, 1, 0, 1), ...run(3, 2, -3, 0, 1)], "stone", 330, 480, { "1,0": ["canal_lock", 0], "3,0": ["canal_quay", 0], "4,3": ["canal_reeds_0", 0] });
+canal([...run(5, 0, 0, 1, 0), ...run(3, 4, 1, 0, 1), ...run(3, 2, -3, 0, 1)], "stone", 330, 480, { "1,0": ["canal_lock", 0], "3,0": ["canal_quay", 1], "4,3": ["canal_reeds", 1] });
 // a cross in wood
-canal([...run(5, -2, 0, 1, 0), ...run(2, 0, -2, 0, 1), ...run(2, 0, 1, 0, 1)], "wood", 900, 330, { "-2,0": ["canal_post", 0], "2,0": ["canal_reeds_1", 0] });
+canal([...run(5, -2, 0, 1, 0), ...run(2, 0, -2, 0, 1), ...run(2, 0, 1, 0, 1)], "wood", 900, 330, { "-2,0": ["canal_post", 1], "2,0": ["canal_reeds", 1] });
 // a wide basin in earth, two arms, a pillar and its foam
-canal([...run(3, 0, 0, 1, 0), ...run(3, 0, 1, 1, 0), ...run(3, 0, 2, 1, 0), ...run(3, 3, 1, 1, 0)], "earth", 1180, 900, { "1,1": ["water_foam", 0], "2,2": ["canal_reeds_0", 0], "5,1": ["canal_post", 90] });
+canal([...run(3, 0, 0, 1, 0), ...run(3, 0, 1, 1, 0), ...run(3, 0, 2, 1, 0), ...run(3, 3, 1, 1, 0)], "earth", 1180, 900, { "1,1": ["water_foam", 0], "2,2": ["canal_reeds", 0], "5,1": ["canal_post", 1] });
 lay(person, -90, 250, 800);
 lay(person, -90, 760, 620);
 await Deno.writeFile(Deno.args[0], await encodePng(out));

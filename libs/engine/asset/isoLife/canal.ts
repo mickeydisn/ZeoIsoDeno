@@ -1,11 +1,11 @@
 /**
- * The edges of a canal and what lives on the water, one tile each, sheet px, the water at z = 0. Pure.
- * A bank lies along one side of a water tile (+y facing +x), a corner in its (+x, +y) angle: a tile takes a side
- * for each neighbour that is land and a corner where only the diagonal is, which makes every join (straight, bend,
+ * The edges of a canal and what lives on the water (BRIDGES.md), one tile each, sheet px, the water at z = 0. Pure.
+ * A water tile takes `canal_<bank>_edge` on each side that is land (DIR that side), `_out` where two of its edges
+ * meet and `_in` where only the diagonal is land (DIR the corner N W S E), which makes every join (straight, bend,
  * tee, cross, end, a natural river met) at any width.
  */
 import type { Vec3 } from "../voxelEnv/types.ts";
-import { ball, bar, box, flat, type Poly } from "./solid.ts";
+import { ball, bar, box, flat, move, type Poly, yaw } from "./solid.ts";
 import type { Anim } from "./sheet.ts";
 
 const END = 45.5, WIDE = 13;
@@ -45,9 +45,18 @@ function edge(kind: Bank, a = -END, b = END): Poly[] {
   ];
 }
 
-const corner = (kind: Bank): Poly[] => edge(kind, END - WIDE, END);
+/** The corner of land in the (+x, +y) angle between two open sides. */
+const inner = (kind: Bank): Poly[] => [...edge(kind, END - WIDE, END)];
 
-/** A clump of reeds with their brown heads. */
+/** What marks the angle where two edges meet: a squat pillar of stone, a tall pile, a tuft on a mound. */
+function outer(kind: Bank): Poly[] {
+  const at = END - 7;
+  if (kind === "stone") return [...box([at, at, 6], [15, 15, 14], STONE_B), ...box([at, at, 14.5], [17, 17, 4], CAP)];
+  if (kind === "wood") return [...bar([at, at, -2], [at, at, 16], 5, 4.4, WOOD_DARK, 7), ...ball([at, at, 16], [4.6, 4.6, 2.4], WOOD_LIGHT, 0)];
+  return [...ball([at, at, 4], [9, 9, 6], GRASS, 0), ...ball([at - 3, at + 2, 8], [4, 4, 4], GRASS_DARK, 0)];
+}
+
+/** A clump of reeds with their brown heads, by the side +y. */
 function reeds(seed: number): Poly[] {
   return Array.from({ length: 9 }, (_, i) => {
     const x = ((i * 37 + seed * 11) % 29) - 14, y = END - 16 + ((i * 17 + seed * 5) % 11) - 5, h = 14 + ((i * 7 + seed) % 14), lean = ((i + seed) % 3) - 1;
@@ -86,7 +95,7 @@ const lock = (): Poly[] =>
 /** Short light strokes drifting along +x: the water of a canal flows slowly. */
 const flow = (frame: number): Poly[] =>
   [[-30, -18, 16], [6, 4, 11], [-12, 22, 9], [28, -6, 13]].flatMap(([x, y, long]) => {
-    const to = ((x + END + (frame * 2 * END) / 6) % (2 * END)) - END;
+    const to = ((x + END + (frame * 2 * END) / 4) % (2 * END)) - END;
     return flat(box([Math.min(to, END - long / 2), y, 0.4], [long, 2.4, 0.6], RIPPLE));
   });
 
@@ -99,15 +108,26 @@ const foam = (frame: number): Poly[] =>
 
 const BANKS: Bank[] = ["stone", "wood", "earth"];
 
-/** `canal_bank_<kind>`, `canal_corner_<kind>`, `canal_reeds_0` and `_1`, `canal_post`, `canal_quay`, `canal_lock`. */
-export const CANAL: Record<string, () => Poly[]> = Object.fromEntries([
-  ...BANKS.flatMap((k) => [[`canal_bank_${k}`, () => edge(k)], [`canal_corner_${k}`, () => corner(k)]]),
-  ["canal_reeds_0", () => reeds(1)], ["canal_reeds_1", () => reeds(4)],
-  ["canal_post", post], ["canal_quay", quay], ["canal_lock", lock],
-] as [string, () => Poly[]][]);
+/** What was built along +y, laid along +x: the side DIR points at. */
+const toDir = (faces: Poly[]): Poly[] => move(faces, (p) => yaw(p, -90));
+const turns = (faces: () => Poly[], angles = [0, 90, 180, 270]): (() => Poly[])[] => angles.map((a) => () => move(faces(), (p) => yaw(p, a)));
 
-/** `water_flow` (6 frames) and `water_foam` (4 frames), laid on water. */
+/** The frames of each label: NE NW SW SE; for a corner, those then N W S E (the same four angles). */
+export const CANAL: Record<string, (() => Poly[])[]> = Object.fromEntries([
+  ...BANKS.flatMap((k) => [
+    [`canal_${k}_edge`, turns(() => toDir(edge(k)))],
+    [`canal_${k}_in`, [...turns(() => inner(k)), ...turns(() => inner(k))]],
+    [`canal_${k}_out`, [...turns(() => outer(k)), ...turns(() => outer(k))]],
+  ]),
+  ["canal_reeds", turns(() => toDir(reeds(1)))], ["canal_post", turns(() => toDir(post()))],
+  ["canal_quay", turns(() => toDir(quay()))], ["canal_lock", turns(lock)],
+] as [string, (() => Poly[])[]][]);
+
+/** The shade of a deck on the water, DIR along the deck: drawn see-through by the bake. */
+export const shade = (): Poly[] => flat(box([0, 0, 0.3], [2 * END, 76, 0.4], 0x10304a));
+
+/** `water_flow` (4 frames, DIR of the flow) and `water_foam`, laid on water. */
 export const waterAnims = (): Anim[] => [
-  { label: "water_flow", frames: 6, draw: flow, bare: true },
+  { label: "water_flow", frames: 4, draw: flow, bare: true },
   { label: "water_foam", frames: 4, draw: foam, bare: true },
 ];

@@ -1,141 +1,130 @@
 /**
- * The ways up to a high bridge, one tile each, climbing towards +x: the earth bank of a rail (its slope and its
- * flat), wooden and stone stairs, the ramp of blocks of a cart, the abutment the bank ends on, and a ladder.
- * Sheet px; a level is 26 of them. Pure.
+ * The ways up to a high bridge (BRIDGES.md), one tile each, DIR (+x) being down or the open side: each hangs from
+ * the edge of its tile, as the step of a path does. Wooden and stone stairs and the ramp of blocks of a cart (one
+ * level), the stone facing of an earth bank, the abutments where a bank meets the deck, a ladder. Sheet px, a level
+ * is 26 of them, z = 0 on the tile the piece is laid on. Pure.
  */
 import type { Vec3 } from "../voxelEnv/types.ts";
 import { bar, box, type Poly } from "./solid.ts";
 
 const LEVEL = 26, END = 45.5;
-const GRASS = 0x76b947, EARTH = 0xa9743f, BALLAST = 0x9a8e7a, COBBLE = 0xc4bba9;
+const COBBLE = 0xc4bba9;
 const STONE = 0xc3b9a6, STONE_B = 0xb3a893, DARK_STONE = 0x8f8575, CAP = 0xdcd4c2;
 const WOOD = 0xb57a42, WOOD_DARK = 0x6b4a30, WOOD_LIGHT = 0xc98d50;
 
 const both = (f: (side: number) => Poly[]): Poly[] => [...f(1), ...f(-1)];
 
-/** A block along x whose section goes from half widths (base, top) and height at `a` to those at `b`. */
-function prism(a: [x: number, base: number, top: number, h: number], b: [number, number, number, number], side: number, top: number, ends = side): Poly[] {
-  const [x0, b0, t0, h0] = a, [x1, b1, t1, h1] = b;
+/** A block along x of half width `w`, from `low` up to a top going from `a` at x0 to `b` at x1. */
+function prism(x0: number, x1: number, y: number, w: number, low: number, a: number, b: number, side: number, top = side): Poly[] {
   const q = (color: number, ...pts: Vec3[]): Poly => ({ pts, color });
   return [
-    q(side, [x1, b1, 0], [x0, b0, 0], [x0, t0, h0], [x1, t1, h1]),
-    q(side, [x0, -b0, 0], [x1, -b1, 0], [x1, -t1, h1], [x0, -t0, h0]),
-    q(top, [x0, -t0, h0], [x1, -t1, h1], [x1, t1, h1], [x0, t0, h0]),
-    q(ends, [x1, -b1, 0], [x1, b1, 0], [x1, t1, h1], [x1, -t1, h1]),
-    q(ends, [x0, b0, 0], [x0, -b0, 0], [x0, -t0, h0], [x0, t0, h0]),
+    q(side, [x1, y + w, low], [x0, y + w, low], [x0, y + w, a], [x1, y + w, b]),
+    q(side, [x0, y - w, low], [x1, y - w, low], [x1, y - w, b], [x0, y - w, a]),
+    q(top, [x0, y - w, a], [x1, y - w, b], [x1, y + w, b], [x0, y + w, a]),
+    q(side, [x1, y - w, low], [x1, y + w, low], [x1, y + w, b], [x1, y - w, b]),
+    q(side, [x0, y + w, low], [x0, y - w, low], [x0, y - w, a], [x0, y + w, a]),
   ];
 }
 
-/** Half the width of the top of the bank, and of its foot under a height. */
-const BED = 31, foot = (h: number) => Math.min(END, BED + h * 0.3);
+/** Where the stairs and the ramp start on their tile and end below the next one. */
+const TOP = END - 16, BOTTOM = END + 24;
 
-/** The earth bank of a track from height `h0` to `h1`: grass sides on a footing of stones, ballast on top. */
-function bank(h0: number, h1: number): Poly[] {
-  const stones = both((s) =>
-    [-30, 0, 30].flatMap((x, i) => {
-      const h = h0 + ((h1 - h0) * (x + END)) / (2 * END);
-      return h < 9 ? [] : box([x + s * 4, s * (foot(h) - 1), 4], [13 + i * 2, 6, 8], i & 1 ? STONE_B : DARK_STONE);
-    })
-  );
-  return [
-    ...prism([-END, foot(h0), BED, h0], [END, foot(h1), BED, h1], GRASS, BALLAST, EARTH),
-    // the shoulder of the ballast, so that the top reads apart from the grass
-    ...both((s) => bar([-END, s * BED, h0 + 0.5], [END, s * BED, h1 + 0.5], 2.6, 2.6, DARK_STONE, 4)),
-    ...stones,
-    // tufts and bare earth, so that the long slope is not one flat colour
-    ...both((s) =>
-      [[-34, 0.55, 0x5f9c39], [-12, 0.3, EARTH], [9, 0.68, 0x5f9c39], [31, 0.42, 0x8bc956]].flatMap(([x, up, color]) => {
-        const h = h0 + ((h1 - h0) * (x + END)) / (2 * END);
-        return h < 16 ? [] : box([x + s * 3, s * (foot(h) + (BED - foot(h)) * up), h * up], [9, 3, 4], color);
-      })
-    ),
-  ];
-}
-
-/** Stairs up `n` levels: of planks on posts, or solid stone between two low walls. */
-function stairs(n: number, stone: boolean): Poly[] {
-  const high = LEVEL * n, steps = 2 + 2 * n, run = 2 * END / steps, rise = high / steps, wide = 52;
-  const tread = Array.from({ length: steps }, (_, i) => {
-    const x = -END + run * (i + 0.5), z = rise * (i + 1);
+/** One level of stairs down towards +x: planks on stringers with a handrail, or stone between two cheeks. */
+function stairs(stone: boolean): Poly[] {
+  const steps = 3, run = (BOTTOM - TOP) / steps, rise = LEVEL / steps, wide = 46;
+  const treads = Array.from({ length: steps }, (_, i) => {
+    const x = TOP + run * (i + 0.5), z = -rise * (i + 1) + 2;
     return stone
-      ? [...box([x, 0, z / 2 - 1], [run, wide, z - 2], i & 1 ? STONE_B : STONE), ...box([x - 1, 0, z - 1], [run + 2, wide + 2, 3], CAP)]
-      : box([x, 0, z - 2], [run + 1, wide, 4], i & 1 ? WOOD_LIGHT : WOOD);
+      ? [...box([x, 0, (z - LEVEL) / 2 - 1], [run, wide, z + LEVEL], i & 1 ? STONE_B : STONE), ...box([x - 1, 0, z], [run + 2, wide + 2, 3], CAP)]
+      : box([x, 0, z - 1], [run + 1.5, wide, 4], i & 1 ? WOOD_LIGHT : WOOD);
   }).flat();
-  const rail = 24;
   const sides = both((s) => {
     const y = s * (wide / 2 + 3);
-    if (stone) return prism3([-END, 4], [END, high + 5], y, 8, STONE_B, CAP);
+    if (stone) return [...prism(TOP - 4, BOTTOM, y, 4, -LEVEL - 2, 5, -LEVEL + 5, STONE_B), ...bar([TOP - 4, y, 6], [BOTTOM, y, -LEVEL + 6], 4, 4, CAP, 4, 1.3)];
     return [
-      ...bar([-END, y, 0], [END - 4, y, high - 3], 3.6, 3.6, WOOD_DARK, 4),
-      ...bar([-END + 5, y, rise + rail], [END - 3, y, high + rail], 2.4, 2.4, WOOD, 4),
-      ...[-END + 5, 0, END - 3].flatMap((x) => {
-        const z = Math.max(rise, (high * (x + END)) / (2 * END));
-        return box([x, y, (z + rail) / 2], [5, 5, z + rail], WOOD_DARK);
-      }),
+      ...bar([TOP - 4, y, -3], [BOTTOM, y, -LEVEL - 3], 3.4, 3.4, WOOD_DARK, 4),
+      ...bar([TOP - 3, y, 22], [BOTTOM - 2, y, -LEVEL + 22], 2.4, 2.4, WOOD, 4),
+      ...box([TOP - 3, y, 10], [5, 5, 26], WOOD_DARK),
+      ...box([BOTTOM - 3, y, -LEVEL + 9], [5, 5, 30], WOOD_DARK),
     ];
   });
-  return [...tread, ...sides];
+  return [...treads, ...sides];
 }
 
-/** A low sloping wall at `y`, from (x0, top z0) to (x1, top z1), its coping on it. */
-function prism3([x0, z0]: [number, number], [x1, z1]: [number, number], y: number, wide: number, color: number, cap: number): Poly[] {
-  const wall = prism([x0, wide / 2, wide / 2, z0], [x1, wide / 2, wide / 2, z1], color, color).map((f) => ({ ...f, pts: f.pts.map((p): Vec3 => [p[0], p[1] + y, p[2]]) }));
-  return [...wall, ...bar([x0, y, z0 + 1], [x1, y, z1 + 1], 4.4, 4.4, cap, 4, 1.3)];
-}
-
-/** The ramp of blocks of a cart, one level up along the tile: from level `k` to `k + 1`. */
-function ramp(k: number): Poly[] {
-  const h0 = LEVEL * k, h1 = LEVEL * (k + 1), wide = 36, at = (x: number) => h0 + ((h1 - h0) * (x + END)) / (2 * END);
+/** The ramp of blocks of a cart, one level down towards +x, ridges across it and a kerb of wood on each side. */
+function ramp(): Poly[] {
+  const wide = 30, at = (x: number) => (-LEVEL * (x - TOP)) / (BOTTOM - TOP);
   return [
-    ...prism([-END, wide, wide, h0], [END, wide, wide, h1], STONE_B, COBBLE, DARK_STONE),
-    // the courses of its stones and the ridges that keep the wheels
-    ...both((s) => [
-      ...[9, 18, 35, 44, 61, 70].flatMap((z) => {
-        const x = Math.max(-END, -END + ((z - h0) / (h1 - h0)) * 2 * END + 6);
-        return z < h1 - 6 ? box([(x + END) / 2, s * (wide + 0.3), z], [END - x, 1, 1.4], DARK_STONE) : [];
-      }),
-      ...bar([-END, s * (wide - 3), h0 + 2], [END, s * (wide - 3), h1 + 2], 3.2, 3.2, WOOD_DARK, 4),
-    ]),
-    ...[-30, -10, 10, 30].flatMap((x) => bar([x, -wide + 6, at(x) + 0.6], [x, wide - 6, at(x) + 0.6], 1.2, 1.2, DARK_STONE, 4)),
+    ...prism(TOP, BOTTOM, 0, wide, -LEVEL - 2, 1, -LEVEL + 1, STONE_B, COBBLE),
+    ...[0.15, 0.4, 0.65, 0.9].flatMap((k) => {
+      const x = TOP + (BOTTOM - TOP) * k;
+      return bar([x, -wide + 5, at(x) + 1.6], [x, wide - 5, at(x) + 1.6], 1.3, 1.3, DARK_STONE, 4);
+    }),
+    ...both((s) => bar([TOP, s * (wide - 3), 3], [BOTTOM, s * (wide - 3), -LEVEL + 3], 3.2, 3.2, WOOD_DARK, 4)),
   ];
 }
 
-/** The stone end of a bank against a bridge of level `n`: a full wall, its coping, and two wings going down. */
-function abutment(n: number): Poly[] {
-  const high = LEVEL * n;
+/** The face of a wall on the edge of the tile, from z = 0 down `n` levels: courses of stone, joints in turns. */
+function wall(n: number): Poly[] {
+  const high = LEVEL * n, courses = 2 * n, tall = high / courses;
+  return Array.from({ length: courses }, (_, i) => {
+    const z = -tall * (i + 0.5), shift = i & 1 ? 0 : 11;
+    return [
+      ...box([END - 2.5, 0, z], [5, 2 * END, tall], DARK_STONE),
+      ...[-34, -11, 12, 35].flatMap((y) => box([END + 0.5, Math.min(34, y + shift), z], [2, 21, tall - 1.6], (y + i) & 1 ? STONE : STONE_B)),
+    ];
+  }).flat();
+}
+
+/** An earth bank faced with stone, one level. */
+const facing = (): Poly[] => [...wall(1), ...box([END - 1, 0, 0], [9, 2 * END, 3], CAP)];
+
+/** Where a bank meets a stone deck `n` levels up: a full wall, two pilasters, a coping and its footing. */
+const stoneAbutment = (n: number): Poly[] => [
+  ...wall(n),
+  ...both((s) => [...box([END + 1, s * 38, -LEVEL * n / 2], [8, 13, LEVEL * n], STONE_B), ...box([END + 1, s * 38, 5], [11, 16, 10], CAP)]),
+  ...box([END - 1, 0, 0], [9, 2 * END, 3.5], CAP),
+  ...box([END + 2, 0, -LEVEL * n + 3], [10, 2 * END, 6], DARK_STONE),
+];
+
+/** The same of wood: planks held by three posts, braced, with a beam under the deck. */
+function woodAbutment(n: number): Poly[] {
+  const high = LEVEL * n, planks = 3 * n, tall = high / planks;
   return [
-    ...box([15, 0, high / 2 - 2], [61, 72, high - 4], STONE_B),
-    ...box([15, 0, high - 2], [63, 78, 4], CAP),
-    ...box([15, 0, high + 0.5], [61, 2 * BED, 2], BALLAST),
-    // the joints of the courses
-    ...Array.from({ length: Math.floor(high / 13) }, (_, i) => box([15, 0, 13 * i + 9], [62, 73, 1.4], DARK_STONE)).flat(),
-    ...box([END - 4, 0, high / 2 - 3], [9, 76, high - 6], STONE),
-    ...both((s) => prism3([-END, 6], [-16, high + 2], s * 38, 10, STONE, CAP)),
+    ...Array.from({ length: planks }, (_, i) => box([END - 2, 0, -tall * (i + 0.5)], [5, 2 * END, tall - 1.2], i & 1 ? WOOD : WOOD_LIGHT)).flat(),
+    ...[-39, 0, 39].flatMap((y) => [...bar([END + 2, y, -high], [END + 2, y, 3], 4.6, 4.6, WOOD_DARK, 6)]),
+    ...both((s) => bar([END + 13, s * 39, -high], [END + 3, s * 39, -high * 0.35], 3, 3, WOOD_DARK, 4)),
+    ...box([END, 0, -1], [10, 2 * END, 5], WOOD_DARK),
   ];
 }
 
-/** A wooden ladder up `n` levels, leaning on whatever stands at +x. */
+/** A wooden ladder from the water up to a deck `n` levels above it, hung on the edge of the tile. */
 function ladder(n: number): Poly[] {
-  const high = LEVEL * n + 16, lean = (z: number) => END - 22 + (18 * z) / high;
+  const low = -LEVEL * n, x = END + 4;
   return [
-    ...both((s) => bar([lean(0), s * 11, 0], [lean(high), s * 11, high], 2.6, 2.4, WOOD_DARK, 4)),
-    ...Array.from({ length: Math.floor(high / 9) }, (_, i) => bar([lean(9 * i + 7), -11, 9 * i + 7], [lean(9 * i + 7), 11, 9 * i + 7], 1.8, 1.8, WOOD_LIGHT, 4)).flat(),
+    ...both((s) => bar([x + 3, s * 10, low - 2], [x, s * 10, 12], 2.6, 2.4, WOOD_DARK, 4)),
+    ...Array.from({ length: Math.floor(-low / 9) + 1 }, (_, i) => bar([x + 1.5, -10, low + 9 * i + 4], [x + 1.5, 10, low + 9 * i + 4], 1.8, 1.8, WOOD_LIGHT, 4)).flat(),
   ];
 }
 
-const LEVELS = [1, 2, 3];
-const named = <T>(list: T[], f: (v: T) => [string, () => Poly[]]): Record<string, () => Poly[]> => Object.fromEntries(list.map(f));
+/** A piece on a far side (NE, NW) is hidden below its tile by the tile itself: only what stands over the edge. */
+export function overEdge(faces: Poly[]): Poly[] {
+  return faces.flatMap((f) => {
+    const pts: Vec3[] = [];
+    f.pts.forEach((a, i) => {
+      const b = f.pts[(i + 1) % f.pts.length], da = a[2] + 1, db = b[2] + 1;
+      if (da >= 0) pts.push(a);
+      if (da * db < 0) pts.push([0, 1, 2].map((k) => a[k] + ((b[k] - a[k]) * da) / (da - db)) as Vec3);
+    });
+    return pts.length < 3 ? [] : [{ ...f, pts }];
+  });
+}
 
-/**
- * `bank_rail_ramp_0` to `_5` (half a level a tile, from the ground up), `bank_rail_flat_1` to `_3`;
- * `stairs_wood_1` to `_3`, `stairs_stone_…`, `abutment_…`, `ladder_…` by the levels climbed; `ramp_cart_0` to `_2`.
- */
-export const WAYS_UP: Record<string, () => Poly[]> = {
-  ...named([0, 1, 2, 3, 4, 5], (k) => [`bank_rail_ramp_${k}`, () => bank((LEVEL / 2) * k, (LEVEL / 2) * (k + 1))]),
-  ...named(LEVELS, (n) => [`bank_rail_flat_${n}`, () => bank(LEVEL * n, LEVEL * n)]),
-  ...named(LEVELS, (n) => [`stairs_wood_${n}`, () => stairs(n, false)]),
-  ...named(LEVELS, (n) => [`stairs_stone_${n}`, () => stairs(n, true)]),
-  ...named([0, 1, 2], (k) => [`ramp_cart_${k}`, () => ramp(k)]),
-  ...named(LEVELS, (n) => [`abutment_${n}`, () => abutment(n)]),
-  ...named(LEVELS, (n) => [`ladder_${n}`, () => ladder(n)]),
-};
+const HIGH = [1, 2, 3, 4, 5];
+
+export const WAYS_UP: Record<string, () => Poly[]> = Object.fromEntries([
+  ["stairs_wood", () => stairs(false)], ["stairs_stone", () => stairs(true)], ["ramp_block", ramp],
+  ["bank_stone", facing], ["ladder_up3", () => ladder(3)],
+  ...HIGH.map((n) => [`abutment_wood_up${n}`, () => woodAbutment(n)]),
+  ...HIGH.map((n) => [`abutment_stone_up${n}`, () => stoneAbutment(n)]),
+] as [string, () => Poly[]][]);

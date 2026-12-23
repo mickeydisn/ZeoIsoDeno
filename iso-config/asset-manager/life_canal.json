@@ -18,47 +18,65 @@
   "images": [
     {
       "row": 0,
-      "label": "canal_bank_stone"
+      "label": "canal_stone_edge"
     },
     {
       "row": 1,
-      "label": "canal_corner_stone"
+      "label": "canal_stone_in",
+      "8axes": true
     },
     {
       "row": 2,
-      "label": "canal_bank_wood"
+      "label": "canal_stone_out",
+      "8axes": true
     },
     {
       "row": 3,
-      "label": "canal_corner_wood"
+      "label": "canal_wood_edge"
     },
     {
       "row": 4,
-      "label": "canal_bank_earth"
+      "label": "canal_wood_in",
+      "8axes": true
     },
     {
       "row": 5,
-      "label": "canal_corner_earth"
+      "label": "canal_wood_out",
+      "8axes": true
     },
     {
       "row": 6,
-      "label": "canal_reeds_0"
+      "label": "canal_earth_edge"
     },
     {
       "row": 7,
-      "label": "canal_reeds_1"
+      "label": "canal_earth_in",
+      "8axes": true
     },
     {
       "row": 8,
-      "label": "canal_post"
+      "label": "canal_earth_out",
+      "8axes": true
     },
     {
       "row": 9,
-      "label": "canal_quay"
+      "label": "canal_reeds"
     },
     {
       "row": 10,
+      "label": "canal_post"
+    },
+    {
+      "row": 11,
+      "label": "canal_quay"
+    },
+    {
+      "row": 12,
       "label": "canal_lock"
+    },
+    {
+      "row": 13,
+      "label": "water_shade"
     }
   ]
 }

@@ -15,14 +15,15 @@ import { RAMP_CELL, rampImages, SIDE_CELL, sideImages } from "@iso-engine/asset/
 import { rampCars, rampPoles } from "./ramps.ts";
 import { ROCK_CELL, ROCK_GROUP, ROCKS } from "@iso-engine/asset/isoLife/rocks.ts";
 import { ARM_CELL, armAnims, WORKS, RAISED } from "@iso-engine/asset/isoLife/works.ts";
-import { WAYS_UP } from "@iso-engine/asset/isoLife/waysUp.ts";
-import { CANAL, waterAnims } from "@iso-engine/asset/isoLife/canal.ts";
+import { overEdge, WAYS_UP } from "@iso-engine/asset/isoLife/waysUp.ts";
+import { CANAL, shade, waterAnims } from "@iso-engine/asset/isoLife/canal.ts";
 import { VIADUCTS } from "@iso-engine/asset/isoLife/viaduct.ts";
 import { EFFECTS, effectCells, FX_CELL } from "@iso-engine/asset/isoLife/effects.ts";
 import { SEASONS_OF, SPECIES, type Species, tree, treeLabel } from "@iso-engine/asset/isoLife/trees.ts";
 import { iconCell, ICONS } from "@iso-engine/asset/isoLife/icons.ts";
 import type { Job } from "./job.ts";
 import { type Row, writeRows } from "./rows.ts";
+import type { Raster } from "@iso-engine/raster/raster.ts";
 import { fitCell, vehicleJobs } from "./vehicles.ts";
 import { loadJobs } from "./loads.ts";
 
@@ -49,6 +50,19 @@ const STILL: Cell = { w: 192, h: 224 };
 /** Taller: the roofs and poles beside the trains. */
 const WORK_CELL: Cell = { w: 192, h: 320 };
 const stills = (all: typeof NATURE, cell = STILL): Row[] => Object.entries(all).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(draw(), h, cell)) }));
+
+const WAY_CELL: Cell = { w: 192, h: 256, cy: 80 };
+/** NE and NW are the far sides of a tile. */
+const wayRows = (): Row[] => Object.entries(WAYS_UP).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(h < 180 ? overEdge(draw()) : draw(), h, WAY_CELL)) }));
+/** The canals: their frames are built turned (canal.ts), and the shade of a deck is see-through. */
+const canalRows = (): Row[] => [
+  ...Object.entries(CANAL).map(([label, frames]) => ({ label, cells: frames.map((draw) => renderCell(draw(), 0, STILL)) })),
+  { label: "water_shade", cells: [0, 90, 180, 270].map((h) => fade(renderCell(shade(), h, STILL, true), 0.4)) },
+];
+function fade(cell: Raster, k: number): Raster {
+  for (let i = 3; i < cell.data.length; i += 4) cell.data[i] = Math.round(cell.data[i] * k);
+  return cell;
+}
 
 /** One group a species, its cell fitted to the biggest of its trees. */
 async function trees(): Promise<number> {
@@ -92,8 +106,9 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   paths: rows("life_paths", GROUND_CELL, pathImages),
   rails: rows("life_rails", GROUND_CELL, railImages),
   belts: rows("life_belts", GROUND_CELL, beltImages),
-  ways: rows("life_ways", STILL, () => stills(WAYS_UP)),
-  canal: rows("life_canal", STILL, () => stills(CANAL)),
+  // hung below their tile: the cell has its room under the centre
+  ways: rows("life_ways", WAY_CELL, () => wayRows(), [WAY_CELL.w / 2, WAY_CELL.cy! + 32]),
+  canal: rows("life_canal", STILL, () => canalRows()),
   water: jobs(() => [{ group: "life_water", cell: STILL, anims: waterAnims }]),
   works: rows("life_works", WORK_CELL, () => stills({ ...WORKS, ...RAISED, ...VIADUCTS }, WORK_CELL)),
   arms: jobs(() => [{ group: "life_arm", cell: ARM_CELL, anims: armAnims }]),
