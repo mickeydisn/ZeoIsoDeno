@@ -20,9 +20,7 @@ export function uuid(): string {
 
 export function sanitizePotionConfig(potion: Potion): Potion {
   // Ensure icon field exists for old potions
-  if (!potion.icon) {
-    potion.icon = "🧪";
-  }
+  potion.icon ??= "";
   for (const action of potion.actions) {
     for (const [key, value] of Object.entries(action.config)) {
       if (typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)) {

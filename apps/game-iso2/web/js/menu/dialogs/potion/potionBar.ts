@@ -1,6 +1,6 @@
 /** The quick bar: the first potions that still have uses, one tap to hold one. */
 import { msgToWorker } from "@iso-game/protocol/index.ts";
-import { el } from "../../head/dom.ts";
+import { el, potionIcon } from "../../head/dom.ts";
 import { loadPotions, syncInventoryToWorker, usesText } from "./potionStore.ts";
 
 export const BAR_SLOTS = 6;
@@ -11,7 +11,7 @@ export async function renderPotionBar(container: HTMLElement, worker: Worker, ma
   for (const potion of shown) {
     const title = `${potion.name} (${usesText(potion.remainingUses)})`;
     const tile = el("button", { class: "potion-slot", title, "aria-label": title, "data-potion-id": potion.id },
-      el("span", { class: "potion-slot-icon" }, potion.icon || "🧪"),
+      el("span", { class: "potion-slot-icon" }, potionIcon(potion)),
       el("span", { class: "potion-slot-badge" }, String(potion.remainingUses)),
     );
     tile.addEventListener("click", () => {

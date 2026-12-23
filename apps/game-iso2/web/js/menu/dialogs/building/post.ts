@@ -19,6 +19,6 @@ export function selectBuilding(configId: string, configName?: string): void {
   ];
   for (const id of ids) {
     const el = document.getElementById(id);
-    if (el) el.textContent = state.selectedBuildingName || "None";
+    if (el) el.textContent = state.selectedBuildingName || "aucun";
   }
 }

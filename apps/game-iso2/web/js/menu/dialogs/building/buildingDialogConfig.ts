@@ -22,7 +22,7 @@ const state = dialogStateBuilding;
 export async function openJsonDialog(configId: string): Promise<void> {
   const dialog = dialogs;
 
-  const { body: container } = dialog.setPanel("📄 Full Configuration JSON");
+  const { body: container } = dialog.setPanel("La fiche complète (JSON)");
 
   // Fetch the full config data
   const fullConfig: Record<any, any> | null = await fetchFullConfig(configId);
@@ -73,7 +73,7 @@ export async function openJsonDialog(configId: string): Promise<void> {
       JSON.stringify(fullConfig, null, 2),
     );
   } else {
-    jsonPreview.textContent = "No config data available.";
+    jsonPreview.textContent = "Pas de fiche.";
   }
   container.appendChild(jsonPreview);
 
@@ -108,7 +108,7 @@ function itemsFace(fullConfig: Record<any, any> | null): HTMLElement {
       ].join("-");
       return {
         ...face,
-        groupTag: groupTag || "Unknown",
+        groupTag: groupTag || "Inconnu",
       };
     });
 
@@ -249,7 +249,7 @@ function itemOneFace(face: BuildingTileConf) {
   const assetObj = face.variants?.[0]?.assets?.[0] ?? null;
   const assetImg = face.empty
     ? `
-     <span style="color:#fc7;">Empty</span>
+     <span style="color:#fc7;">Vide</span>
       `
     : `
       <li class="images-item" data-image-name="${assetObj?.key}">

@@ -1,4 +1,5 @@
 /** "Play" hides the editing menus, "Create" shows them. The choice is remembered. */
+import { icon } from "../ui/icons.ts";
 import { el } from "../menu/head/dom.ts";
 import { load, save } from "./storage.ts";
 
@@ -13,8 +14,8 @@ export function initPlayerMode(initial: Mode, apply: (mode: Mode) => void) {
   let mode = initial;
   const button = el("button", { class: "hud-btn hud-mode", id: "modeSwitch" });
   const draw = () => {
-    const title = mode === "play" ? "Switch to create mode (editing menus)" : "Switch to play mode (hide the editing menus)";
-    button.textContent = mode === "play" ? "🛠️ Create" : "▶️ Play";
+    const title = mode === "play" ? "Créer : montrer les outils" : "Se promener : cacher les outils";
+    button.replaceChildren(...(mode === "play" ? [icon("create"), "Créer"] : [icon("play"), "Se promener"]));
     button.title = title;
     button.setAttribute("aria-label", title);
     document.body.dataset.mode = mode;

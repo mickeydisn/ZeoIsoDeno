@@ -20,18 +20,18 @@ export function showInspected(found: Inspected, actions: InspectActions): void {
     return b;
   };
   const lines = found.kind === "citizen"
-    ? [el("h3", {}, `🧍 ${found.name}`), el("div", {}, `Now: ${found.activity}`), el("div", {}, `Tile (${found.x}, ${found.y})`)]
-    : [el("h3", {}, `🏠 ${found.config}`), el("div", {}, `${found.tiles} tiles`), el("div", {}, `Tile (${found.x}, ${found.y})`)];
+    ? [el("h3", {}, found.name), el("div", {}, `En ce moment : ${found.activity}`), el("div", {}, `Case (${found.x}, ${found.y})`)]
+    : [el("h3", {}, found.config), el("div", {}, `${found.tiles} cases`), el("div", {}, `Case (${found.x}, ${found.y})`)];
   const row = el("div", { class: "hud-row" });
   if (found.kind === "building") {
-    row.appendChild(button("Build the same", "Place another building like this one", () => {
+    row.appendChild(button("Bâtir le même", "Poser un autre bâtiment comme celui-ci", () => {
       closeInspect();
       actions.buildSame(found.config);
     }, "is-primary"));
   }
   row.append(
-    button("Go there", "Move the player to this tile", () => actions.goTo(found.x, found.y)),
-    button("Close", "Close this card", closeInspect),
+    button("Y aller", "Aller sur cette case", () => actions.goTo(found.x, found.y)),
+    button("Fermer", "Fermer cette fiche", closeInspect),
   );
   document.body.appendChild(el("div", { id: "inspectPanel", class: "hud-card" }, ...lines, row));
 }

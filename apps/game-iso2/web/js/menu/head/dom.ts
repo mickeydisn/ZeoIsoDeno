@@ -1,4 +1,5 @@
 /** Small DOM helpers of the head menu. */
+import { icon as drawing } from "../../ui/icons.ts";
 import type { DisplayState, MenuIcon } from "./types.ts";
 
 export const el = <K extends keyof HTMLElementTagNameMap>(
@@ -14,10 +15,14 @@ export const el = <K extends keyof HTMLElementTagNameMap>(
 
 export const renderIcon = (icon: MenuIcon): Node => {
   if (typeof icon === "string") return document.createTextNode(icon);
+  if ("svg" in icon) return drawing(icon.svg);
   const img = el("img", { class: "hm-icon-img", src: icon.src, alt: icon.alt ?? "" });
   img.draggable = false;
   return img;
 };
+
+/** The letter or picture the player gave to a potion; the drawn flask by default (older potions kept its emoji). */
+export const potionIcon = (potion: { icon?: string }): Node => renderIcon(!potion.icon || potion.icon === "\u{1F9EA}" ? { svg: "potion" } : potion.icon);
 
 export const applyDisplay = (node: HTMLElement, state: DisplayState) => {
   node.classList.remove("hm-disabled", "hm-hidden");
@@ -25,10 +30,10 @@ export const applyDisplay = (node: HTMLElement, state: DisplayState) => {
   if (state === "hidden") node.classList.add("hm-hidden");
 };
 
-/** An arrow button (a font-awesome icon). */
+/** An arrow button. */
 export const arrow = (side: "left" | "right", attrs: Record<string, string>, title: string): HTMLElement => {
   const node = el("label", { ...attrs, title, "aria-label": title, role: "button" });
-  node.innerHTML = `<i class="fa fa-arrow-circle-${side}" aria-hidden="true"></i>`;
+  node.append(drawing(side));
   return node;
 };
 

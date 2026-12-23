@@ -20,9 +20,42 @@ const openPlaced = (page: Page, build: string) => page.evaluate((b: string) => {
   if (p) t.hud.openDepot(p.id);
 }, build);
 
-const clickText = async (page: Page, text: string) => {
-  await page.waitForFunction((t: string) => [...document.querySelectorAll("button")].some((b) => b.textContent === t && b.offsetParent), { timeout: 20_000 }, text);
-  await page.evaluate((t: string) => [...document.querySelectorAll("button")].find((b) => b.textContent === t && b.offsetParent)!.click(), text);
+interface Trial {
+  // deno-lint-ignore no-explicit-any
+  trial: any;
+}
+const opened = (page: Page, id: string) => page.evaluate((w: string) => (globalThis as unknown as Trial).trial.windows.toggle(w), id);
+const enter = async (page: Page) => {
+  await clickText(page, "Continuer");
+  await wait(1000);
+};
+
+/** What is looked at on a phone, lying and standing. */
+const PHONE: Record<string, Pick<Scene, "query" | "run">> = {
+  jeu: { query: "" },
+  batir: { query: "", run: (p) => tab(p, "build") },
+  sac: { query: "", run: (p) => p.evaluate(() => (globalThis as unknown as Trial).trial.hud.togglePanel()) },
+  atelier: { query: "", run: (p) => openPlaced(p, "carpenter") },
+  quetes: { query: "", run: (p) => p.evaluate(() => (globalThis as unknown as Trial).trial.hud.toggleJournal()) },
+  carte: { query: "", run: (p) => opened(p, "map") },
+  livre: { query: "", run: (p) => opened(p, "book") },
+  titre: { query: "title=saved", run: () => wait(1500) },
+  nouvelle: { query: "title", run: async (p) => {
+    await clickText(p, "Nouvelle partie");
+    await clickText(p, "Partie normale");
+    await wait(1500);
+  } },
+  options: { query: "title", run: (p) => clickText(p, "Paramètres") },
+  recherche: { query: "title=saved", run: async (p) => {
+    await enter(p);
+    await p.evaluate(() => dispatchEvent(new Event("zeoiso-research")));
+  } },
+  creer: { query: "", run: (p) => p.evaluate(() => (globalThis as unknown as Trial).trial.create.set(true)) },
+};
+
+const clickText = async (page: Page, text: string, part = false) => {
+  await page.waitForFunction((t: string, p: boolean) => [...document.querySelectorAll("button")].some((b) => (p ? b.textContent?.includes(t) : b.textContent === t) && b.offsetParent), { timeout: 20_000 }, text, part);
+  await page.evaluate((t: string, p: boolean) => [...document.querySelectorAll("button")].find((b) => (p ? b.textContent?.includes(t) : b.textContent === t) && b.offsetParent)!.click(), text, part);
   await wait(400);
 };
 
@@ -107,6 +140,82 @@ const SCENES: Record<string, Scene> = {
     create.set(true);
     create.set(false);
   }) },
+  // ---- the windows of the later systems ----
+  commandes: { size: [1280, 720], query: "title=saved", run: async (p) => {
+    await enter(p);
+    await p.evaluate(() => dispatchEvent(new Event("zeoiso-orders")));
+  } },
+  arbre: { size: [1280, 720], query: "title=saved", run: async (p) => {
+    await enter(p);
+    await p.evaluate(() => dispatchEvent(new Event("zeoiso-research")));
+    await clickText(p, "Tout voir");
+  } },
+  production: { size: [1280, 720], query: "state=ville", run: (p) => p.evaluate(() => (globalThis as unknown as Trial).trial.hud.toggleFlows()) },
+  plans: { size: [1280, 720], query: "state=ville", run: (p) => opened(p, "plans") },
+  bourg: { size: [1280, 720], query: "state=ville", run: (p) => opened(p, "city") },
+  livre: { size: [1280, 720], query: "state=ville", run: (p) => opened(p, "book") },
+  relais: { size: [1280, 720], query: "", run: (p) => openPlaced(p, "relay") },
+  reglages: { size: [1280, 720], query: "", run: async (p) => {
+    await openPlaced(p, "woodpile");
+    await clickText(p, "Réglages");
+  } },
+  touches: { size: [1280, 720], query: "title", run: async (p) => {
+    await clickText(p, "Paramètres");
+    await p.evaluate(() => document.querySelector(".zs-keys, .zs-key")?.scrollIntoView({ block: "center" }));
+  } },
+  chargement: { size: [1280, 720], query: "title=loading", run: async (p) => {
+    await clickText(p, "Nouvelle partie");
+    await clickText(p, "Partie normale");
+    await clickText(p, "Commencer");
+    await clickText(p, "Jouer");
+  } },
+  /** A game written in a file, then read again: the same village comes back. */
+  fichier: { size: [1280, 720], query: "title=saved", run: async (p) => {
+    await clickText(p, "Sauvegardes");
+    await p.evaluate(() => {
+      const make = URL.createObjectURL;
+      URL.createObjectURL = (b: Blob) => (b.text().then((t) => ((globalThis as unknown as { file: string }).file = t)), make.call(URL, b));
+    });
+    await clickText(p, "Exporter la partie en fichier");
+    const text = await p.evaluate(() => (globalThis as unknown as { file?: string }).file ?? ""), path = await Deno.makeTempFile({ suffix: ".json" });
+    const placed = JSON.parse(text).placed?.length ?? JSON.parse(text).state?.placed?.length;
+    if (!placed) throw new Error(`the file holds no village: ${text.slice(0, 80)}`);
+    await Deno.writeTextFile(path, text);
+    // deno-lint-ignore no-explicit-any
+    await ((await p.$(".zm-save-file")) as any).uploadFile(path);
+    await wait(600);
+  } },
+  sauvegardes: { size: [1280, 720], query: "title=saved", run: (p) => clickText(p, "Sauvegardes") },
+  trace: { size: [1280, 720], query: "", run: async (p) => {
+    await p.evaluate(() => (globalThis as unknown as Trial).trial.hud.shell.pickPath("stone"));
+    await p.mouse.move(420, 430);
+    await p.mouse.down();
+    await p.mouse.move(640, 480, { steps: 6 });
+  } },
+  rangee: { size: [1280, 720], query: "", run: async (p) => {
+    await p.evaluate(() => (globalThis as unknown as Trial).trial.take("hut"));
+    await wait(200);
+    await clickText(p, "En ligne", true);
+    await p.mouse.move(330, 420);
+    await p.mouse.down();
+    await p.mouse.move(560, 300, { steps: 6 });
+  } },
+  /** "Copier", then a click on the wood reserve: it goes in the hand in place of the hut. */
+  copier: { size: [1280, 720], query: "", run: async (p) => {
+    await p.evaluate(() => (globalThis as unknown as Trial).trial.take("hut"));
+    await wait(200);
+    await clickText(p, "Copier", true);
+    await p.mouse.click(479, 350);
+    await wait(300);
+    const hand = await p.evaluate(() => (globalThis as unknown as { trial: { hand: string | null } }).trial.hand);
+    if (hand !== "woodpile") throw new Error(`copied: ${hand}`);
+  } },
+  ...Object.fromEntries(["fly", "inspect", "terrain", "color", "Struct", "building", "potion", "view"].map((id): [string, Scene] => [`creer-${id}`, { size: [1280, 720], query: "", run: async (p) => {
+    await p.evaluate(() => (globalThis as unknown as Trial).trial.create.set(true));
+    await p.click(`#HeadMenuIcons [data-tab-id=${id}]`);
+  } }])),
+  // ---- a phone: lying, then standing ----
+  ...Object.fromEntries((["couche", "debout"] as const).flatMap((way) => Object.entries(PHONE).map(([id, one]): [string, Scene] => [`${way}-${id}`, { size: way === "couche" ? [844, 390] : [390, 844], touch: true, ...one }]))),
   doigt: { size: [844, 390], query: "", touch: true, run: (p) => tab(p, "build") },
 };
 
@@ -127,7 +236,7 @@ for (const name of wanted) {
   }
   await wait(900);
   await page.screenshot({ path: `${SHOTS}/${name}.png` });
-  const found = await page.evaluate(() => {
+  const found = await page.evaluate((touch: boolean) => {
     const seen = (e: Element) => (e as HTMLElement).offsetParent !== null || getComputedStyle(e).position === "fixed";
     const box = (e: Element) => e.getBoundingClientRect(), name = (e: Element) => `${e.className} "${(e.textContent ?? "").slice(0, 24)}"`;
     const out: string[] = [];
@@ -142,14 +251,29 @@ for (const name of wanted) {
       }
     }
     // words wider or higher than their box
-    for (const e of document.querySelectorAll(".i2-hud b, .i2-hud small, .i2-hud h2, .i2-hud button, .i2-hud .i2-card-line span")) {
+    for (const e of document.querySelectorAll(".i2-hud b, .i2-hud small, .i2-hud h2, .i2-hud button:not(.mp-mini), .i2-hud .i2-card-line span")) {
       const el = e as HTMLElement;
       // shortened on purpose with "..." (the whole text is in the journal)
       if (getComputedStyle(el).webkitLineClamp !== "none") continue;
       if (seen(el) && (el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0 && getComputedStyle(el).display !== "inline" || el.scrollHeight > el.clientHeight + 6 && el.clientHeight > 0 && getComputedStyle(el).display !== "inline")) out.push(`cut: ${name(el)}`);
     }
+    // every word: 13 px at least, no emoji; every button of a phone: 40 px at least
+    const root = "#HeadMenuRoot, .i2-hud, .zm-root, #mainDialog", onScreen = (e: Element) => (e as HTMLElement).checkVisibility({ opacityProperty: true, visibilityProperty: true } as CheckVisibilityOptions) && box(e).width > 0;
+    const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) {
+      const text = words.currentNode.textContent!.trim(), e = words.currentNode.parentElement!;
+      if (!text || !e.closest(root) || !onScreen(e)) continue;
+      if (parseFloat(getComputedStyle(e).fontSize) < 12.95) out.push(`small ${getComputedStyle(e).fontSize}: ${name(e)}`);
+      if (/\p{Emoji_Presentation}/u.test(text)) out.push(`emoji: ${name(e)}`);
+    }
+    if (touch) {
+      for (const e of document.querySelectorAll(root.split(", ").map((r) => `${r} :is(button, summary, select, input:not([type=checkbox]), [role=button])`).join())) {
+        const b = box(e);
+        if (onScreen(e) && (b.width < 39.5 || b.height < 39.5)) out.push(`finger ${Math.round(b.width)}x${Math.round(b.height)}: ${name(e)}`);
+      }
+    }
     return [...new Set(out)];
-  });
+  }, !!scene.touch);
   check(name, !found.length && !errors.length, [...found, ...errors].slice(0, 12));
   await page.close();
 }

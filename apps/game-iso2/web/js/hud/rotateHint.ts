@@ -2,7 +2,7 @@
 import { el } from "../menu/head/dom.ts";
 
 export function initRotateHint(): void {
-  const ok = el("button", { class: "hud-btn", title: "Hide this hint", "aria-label": "Hide this hint" }, "✕");
+  const ok = el("button", { class: "hud-btn", title: "Cacher ce conseil", "aria-label": "Cacher ce conseil" }, "✕");
   const hint = el("div", { class: "rotate-hint" }, el("span", {}, "↻ Turn your device for a wider view"), ok);
   ok.addEventListener("click", () => hint.remove());
   document.body.appendChild(hint);

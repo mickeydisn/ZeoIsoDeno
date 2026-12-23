@@ -10,6 +10,6 @@ export function buildItemsPane(container: HTMLElement, loot: Inventory): void {
   }
   container.replaceChildren(
     el("div", { class: "dlg-label" }, `${loot.slots.length} / ${loot.size} slots used`),
-    loot.slots.length ? grid : el("div", { class: "dlg-empty" }, "Nothing yet. Open a text box of the map and take what is inside."),
+    loot.slots.length ? grid : el("div", { class: "dlg-empty" }, "Rien pour l'instant. Ouvre un panneau de la carte et prends ce qu'il contient."),
   );
 }

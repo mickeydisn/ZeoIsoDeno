@@ -13,7 +13,7 @@ let refreshItems: (() => void) | null = null;
 export const refreshInventoryDialog = () => refreshItems?.();
 
 export async function openInventoryDialog(worker: Worker, tab: InventoryTab = "potions"): Promise<void> {
-  const { head, body } = dialogs.setPanel("🎒 Inventory");
+  const { head, body } = dialogs.setPanel("Sac");
   const pane = el("div", { class: "inventory-pane" });
   body.appendChild(pane);
 
@@ -33,8 +33,8 @@ export async function openInventoryDialog(worker: Worker, tab: InventoryTab = "p
     });
   };
 
-  const buttons = ([["potions", "🧪 Potions"], ["items", "📦 Items"]] as const).map(([id, text]) => {
-    const b = el("button", { class: "dlg-btn", title: `Show the ${id}`, "data-inventory-tab": id }, text);
+  const buttons = ([["potions", "Potions"], ["items", "Objets"]] as const).map(([id, text]) => {
+    const b = el("button", { class: "dlg-btn", title: `Voir : ${text.toLowerCase()}`, "data-inventory-tab": id }, text);
     b.addEventListener("click", () => show(id));
     head.appendChild(b);
     return [id, b] as const;

@@ -8,6 +8,8 @@ import "../../play/saves.ts";
 import { clockOf, clockText } from "@iso-engine/game/clock.ts";
 import { checkRules, nameOf, say as sayRule } from "@iso-engine/game/rules.ts";
 import type { Action, GameEvent, PathKind, Point, Rules } from "@iso-engine/game/types.ts";
+import { pathBill } from "@iso-engine/game/roads.ts";
+import { rowPlaces } from "@iso-engine/game/townLaying.ts";
 import { cellsAt, modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { sortBag } from "../../../../../../libs/web/gameUi/bagLogic.ts";
 import { bookWindow } from "../../../../../../libs/web/gameUi/book/bookWindow.ts";
@@ -16,6 +18,7 @@ import { KIND_NAME, openKinds } from "../../../../../../libs/web/gameUi/build/pa
 import { plansWindow } from "../../../../../../libs/web/gameUi/build/plansWindow.ts";
 import { trainsWindow } from "../../../../../../libs/web/gameUi/build/trainsWindow.ts";
 import { dayInfo } from "../../../../../../libs/web/gameUi/day/dayText.ts";
+import type { Tip } from "../../../../../../libs/web/gameUi/hud.ts";
 import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
 import { Hotbar } from "../../../../../../libs/web/gameUi/hotbar.ts";
 import { keyText } from "../../../../../../libs/web/gameUi/keyTexts.ts";
@@ -29,6 +32,11 @@ import { TutorialView } from "../../../../../../libs/web/gameUi/tutorialView.ts"
 import { initTooltips } from "../../hud/tooltip.ts";
 import { fetchJson } from "../../../../../../libs/web/http.ts";
 import { initHeadMenu } from "../../menu/headMenu.ts";
+import { assetMenuTab } from "../../menu/sections/assetMenu.ts";
+import { buildingMenuTab } from "../../menu/sections/buildingMenu.ts";
+import { inspectMenuTab } from "../../menu/sections/inspectMenu.ts";
+import { potionMenuTab } from "../../menu/sections/potionMenu.ts";
+import type { ScreenMessageHandler } from "../../screen/index.ts";
 import { colorMenuTab } from "../../menu/sections/colorMenu.ts";
 import { flyMenuTab } from "../../menu/sections/flyMenu.ts";
 import { terrainMenuTab } from "../../menu/sections/terrainMenu.ts";
@@ -60,6 +68,10 @@ class TrialGame {
   private kind: PathKind = "earth";
   private turned = 0;
   private row = false;
+  /** "Copier": the next building clicked goes in the hand. */
+  private copying = false;
+  /** Where the drag began: a path or a row goes from there to the pointer. */
+  private from: Point | null = null;
   private mouse: Point = { x: innerWidth / 2, y: innerHeight / 2 };
   private gone: number[] = [];
 
@@ -107,7 +119,7 @@ class TrialGame {
     };
     // the real creative menu, on a worker that hears nothing
     const deaf = { postMessage() {}, addEventListener() {}, removeEventListener() {} } as unknown as Worker;
-    this.create = new CreateMode(document.getElementById("game")!, { hud: this.hud, tools: () => initHeadMenu({ tabs: [flyMenuTab(deaf), terrainMenuTab(), colorMenuTab(), viewMenuTab(deaf)], defaultIndex: 1 }), changed: () => this.take(null) });
+    this.create = new CreateMode(document.getElementById("game")!, { hud: this.hud, tools: () => initHeadMenu({ tabs: [flyMenuTab(deaf), inspectMenuTab(), terrainMenuTab(), colorMenuTab(), assetMenuTab(deaf), buildingMenuTab(deaf, {} as ScreenMessageHandler), potionMenuTab(deaf), viewMenuTab(deaf)], defaultIndex: 2 }), changed: () => this.take(null) });
     this.hud.show(true);
     this.listen();
   }
@@ -137,15 +149,32 @@ class TrialGame {
     return [
       ...(path ? [] : [{ id: "rotate", icon: "rotate" as const, label: "Tourner", key: "R", press: () => void (this.turned = (this.turned + 1) % 4) }]),
       { id: "row", icon: "line", label: "En ligne", on: this.row, press: () => void (this.row = !this.row) },
-      { id: "copy", icon: "copy", label: "Copier", ...(path ? { off: "un chemin se trace" } : {}), press: () => this.hud.message("Clique sur un bâtiment pour le copier") },
+      { id: "copy", icon: "copy", label: "Copier", on: this.copying, ...(path ? { off: "un chemin se trace" } : {}), press: () => void (this.copying = !this.copying) },
       { id: "undo", icon: "undo", label: "Annuler", key: "Ctrl Z", ...(undo ? {} : { off: "rien à annuler" }), press: () => this.act({ type: "dismantle", id: this.gone.pop()! }) },
       { id: "drop", icon: "close", label: "Ranger", press: () => this.take(null) },
     ];
   }
 
+  /** The tiles of the path being drawn: straight, then one bend. */
+  private drawn(): Point[] {
+    const to = this.land.tileAt(this.mouse.x, this.mouse.y), a = this.from ?? to, out: Point[] = [];
+    for (let x = a.x; x !== to.x; x += Math.sign(to.x - a.x)) out.push({ x, y: a.y });
+    for (let y = a.y; y !== to.y; y += Math.sign(to.y - a.y)) out.push({ x: to.x, y });
+    return [...out, to];
+  }
+
+  /** The places of a row, side by side along the drag; one place without "En ligne". */
+  private rowed(): Point[][] {
+    const cells = this.ghostCells(), to = this.land.tileAt(this.mouse.x, this.mouse.y), a = this.from;
+    if (!this.row || !a || !cells.length) return [cells];
+    const w = Math.max(...cells.map((c) => c.x)) - Math.min(...cells.map((c) => c.x)) + 1, d = Math.max(...cells.map((c) => c.y)) - Math.min(...cells.map((c) => c.y)) + 1;
+    return [a, ...rowPlaces(a, to, w, d)].map((p) => cells.map((c) => ({ x: c.x - to.x + p.x, y: c.y - to.y + p.y })));
+  }
+
   private ghostCells(): Point[] {
     const at = this.land.tileAt(this.mouse.x, this.mouse.y);
     if (!this.hand) return [];
+    if (this.hand === "path") return this.drawn();
     const def = this.rules.builds.find((b) => b.id === this.hand), model = def && modelOf(def, 0, this.session.state.age);
     return model ? cellsAt(model, { x: at.x + 0.5, z: at.y + 0.5 }) : [at];
   }
@@ -153,16 +182,26 @@ class TrialGame {
   private listen(): void {
     const canvas = document.getElementById("fakeLand")!;
     addEventListener("pointermove", (e) => (this.mouse = { x: e.clientX, y: e.clientY }));
+    canvas.addEventListener("pointerdown", (e) => {
+      this.mouse = { x: e.clientX, y: e.clientY };
+      this.from = this.land.tileAt(e.clientX, e.clientY);
+    });
+    addEventListener("pointercancel", () => (this.from = null));
     canvas.addEventListener("click", () => {
-      const cells = this.ghostCells(), at = this.land.tileAt(this.mouse.x, this.mouse.y);
-      if (this.hand === "path") return void this.act({ type: "path", on: true, kind: this.kind, tiles: [at] });
-      if (this.hand) {
-        const before = this.session.state.placed.length;
-        this.act({ type: "place", build: this.hand, x: cells[0].x, y: cells[0].y, r: this.turned as 0, cells });
-        if (this.session.state.placed.length > before) this.gone.push(this.session.state.placed.at(-1)!.id);
-        return;
+      const at = this.land.tileAt(this.mouse.x, this.mouse.y), there = this.session.state.placed.find((p) => p.cells.some((c) => c.x === at.x && c.y === at.y));
+      if (this.copying && there) {
+        this.copying = false;
+        return this.take(there.build, true);
       }
-      const there = this.session.state.placed.find((p) => p.cells.some((c) => c.x === at.x && c.y === at.y));
+      const tiles = this.hand === "path" ? this.drawn() : [], places = this.hand && !tiles.length ? this.rowed() : [];
+      this.from = null;
+      if (tiles.length) return void this.act({ type: "path", on: true, kind: this.kind, tiles });
+      for (const cells of places) {
+        const before = this.session.state.placed.length;
+        this.act({ type: "place", build: this.hand!, x: cells[0].x, y: cells[0].y, r: this.turned as 0, cells });
+        if (this.session.state.placed.length > before) this.gone.push(this.session.state.placed.at(-1)!.id);
+      }
+      if (this.hand) return;
       if (there) this.hud.openDepot(there.id);
       else if (treeAt(at.x, at.y)) this.act({ type: "harvest", x: at.x, y: at.y, sheet: "VoxTree", label: "vox_tree_oak" });
     });
@@ -178,9 +217,24 @@ class TrialGame {
     });
   }
 
+  /** The length and the price of the path being drawn, with the words of the game (as play/routeTool.ts does). */
+  private pathTip(): Tip {
+    const { rules, session } = this, tiles = this.drawn(), say = (code: string, vars: Record<string, string | number>) => sayRule(rules, code, vars);
+    const bill = pathBill(session.state, rules, tiles, this.kind);
+    const lines = [...(bill.item && bill.need ? [{ item: bill.item, need: bill.need, have: bill.have }] : []), ...(bill.also ?? [])], short = lines.find((l) => l.have < l.need);
+    return {
+      name: `${KIND_NAME[this.kind]} · ${say("ui_route_cells", { n: tiles.length })}`,
+      gives: lines.length ? lines.map((l) => say("ui_path_bill", { n: l.need, item: nameOf(rules, l.item), have: l.have })).join(" · ") : say("ui_path_free", {}),
+      hint: short ? say("ui_path_missing", { n: short.need - short.have, item: nameOf(rules, short.item) }) : "",
+      far: !!short,
+      item: null,
+    };
+  }
+
   private aimed(): void {
     const at = this.land.tileAt(this.mouse.x, this.mouse.y), over = document.elementFromPoint(this.mouse.x, this.mouse.y)?.id === "fakeLand", s = this.session.state;
     const there = s.placed.find((p) => p.cells.some((c) => c.x === at.x && c.y === at.y)), def = there && this.rules.builds.find((b) => b.id === there.build);
+    if (over && this.hand === "path") return this.hud.tip(this.pathTip(), this.mouse.x, this.mouse.y);
     if (!over || this.hand) return this.hud.tip(null);
     if (def) this.hud.tip({ name: def.name, gives: "", hint: "Clic : ouvrir", far: false, item: null }, this.mouse.x, this.mouse.y);
     else if (treeAt(at.x, at.y)) this.hud.tip({ name: "Arbre", gives: `Donne 3 ${nameOf(this.rules, "wood")}`, hint: "Tenir le clic : couper", far: false, item: "wood" }, this.mouse.x, this.mouse.y);
@@ -199,7 +253,7 @@ class TrialGame {
     hud.day.render(dayInfo(s, rules));
     this.aimed();
     hud.render(s);
-    this.land.draw(s, rules, this.hand ? { cells: this.ghostCells() } : null);
+    this.land.draw(s, rules, this.hand ? { cells: this.rowed().flat() } : null);
   }
 }
 

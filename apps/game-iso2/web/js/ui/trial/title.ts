@@ -14,6 +14,7 @@ import type { GameHost, GameStage, StageMode } from "../../../../../../libs/web/
 import type { LandPicture, LandWanted } from "../../../../../../libs/web/gameUi/start/landPicker.ts";
 import { fetchJson } from "../../../../../../libs/web/http.ts";
 
+const LOADING = new URLSearchParams(location.search).get("title") === "loading";
 const MAP = "bois-vallee", FIRST = "V-1";
 
 class TrialStage implements GameStage {
@@ -26,7 +27,8 @@ class TrialStage implements GameStage {
   constructor(private entered: (on: boolean) => void) {}
   gpuName = () => "";
   loading = () => {
-    const ready = Math.min(20, Math.floor((performance.now() - this.since) / 60));
+    // ?title=loading: stays half way, to look at the screen
+    const ready = Math.min(LOADING ? 9 : 20, Math.floor((performance.now() - this.since) / 60));
     return { ready, total: 20, done: ready === 20 };
   };
   play(): void {
