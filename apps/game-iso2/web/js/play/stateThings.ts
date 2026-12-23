@@ -14,6 +14,7 @@ import { regrowOf } from "../../../../../libs/engine/game/nourriture.ts";
 import { levelOf } from "../../../../../libs/engine/game/levels.ts";
 import { movingOf } from "../../../../../libs/engine/generator/voxelBuilding/kits/hameau.ts";
 import { boxOf, turnDir } from "./marks.ts";
+import { cutHomes } from "../../../../../libs/web/gameUi/cutHomes.ts";
 
 /** The pictures of a site: 5 steps of its progress, for a side of 1 to 3 tiles. */
 const SITE_STEPS = 4, SITE_SIDE = 3;
@@ -61,6 +62,12 @@ function siteBar(p: Placed): SceneMark[] {
   return [{ kind: "mark", id: `bar-${p.id}`, shape: "bar", ...boxOf(p.cells), up: 58, value: p.progress, color: "#ffc94a" }];
 }
 
+/** A sign over each home that no path joins to a post: the one the message speaks of. */
+const cutSigns = (s: GameState): SceneMark[] => cutHomes(s).flatMap((id) => {
+  const p = s.placed.find((q) => q.id === id);
+  return p ? [{ kind: "mark" as const, id: `cut-${id}`, shape: "sign" as const, ...boxOf(p.cells), up: 66, text: "!", color: "#ff5a48", bob: true }] : [];
+});
+
 /** The flames of a fire that burns. */
 const flames = (p: Placed, def: BuildDef): SceneThing[] =>
   p.built && def.role === "fire" ? [{ kind: "sprite", id: `fire-${p.id}`, label: "fx_fire", ...boxOf(p.cells), dir: "NE", fps: 8 }] : [];
@@ -68,10 +75,10 @@ const flames = (p: Placed, def: BuildDef): SceneThing[] =>
 /** `busy`: the buildings at work. */
 export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<number> = new Set()): SceneThing[] {
   const defs = new Map(rules.builds.map((b) => [b.id, b]));
-  return s.placed.flatMap((p): SceneThing[] => {
+  return [...cutSigns(s), ...s.placed.flatMap((p): SceneThing[] => {
     const def = defs.get(p.build), thing = def && buildingThing(p, def, busy.has(p.id));
     return thing ? [thing, ...flames(p, def), ...(def.salvage ? [] : siteBar(p))] : [];
-  });
+  })];
 }
 
 /** What is left where a plant was taken, within `reach` tiles of a point: a stump, then a young tree. */

@@ -7,6 +7,7 @@
 import { h } from "../dom.ts";
 import { beltFeeds } from "@iso-engine/game/belts.ts";
 import { flowsNow } from "./flowsNow.ts";
+import { cutHomes } from "./cutHomes.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { iconUrl } from "./icons.ts";
 import { lookOf, MOOD_COLOR, type Mood } from "./status.ts";
@@ -69,6 +70,9 @@ export function alertsOf(s: GameState, rules: Rules, say: (code: string, vars?: 
     } else by.set(cause, { ...(nobody ? { nobody } : {}), code: f.why.code, level: look.mood, ids: [f.id], text: say(f.why.code, f.why.vars) + repair(s, rules, f.id, f.why.code), item: look.item });
   }
   const rank = (a: Alert) => (a.level === "stuck" ? 0 : 1);
+  // "Voir" shows the home to join, not the post that waits
+  const path = by.get("no_path_home"), homes = cutHomes(s);
+  if (path && homes.length) path.ids = homes;
   const posts = by.get("nobody");
   if (posts && posts.ids.length > 1) posts.text = `Personne au travail : ${posts.ids.length} postes`;
   return [...by.values()].sort((a, b) => rank(a) - rank(b) || b.ids.length - a.ids.length).slice(0, MAX_ALERTS);
