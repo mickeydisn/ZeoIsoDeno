@@ -20,6 +20,7 @@ import { isoColumn, svgEl } from "./iso.ts";
 
 /** Apps the hero buttons open, by id (not by their order in APP_LINKS). */
 const PLAY_ID = "game-iso";
+const PLAY_ISO2_ID = "game-iso2";
 const PLAY_3D_ID = "game-3d";
 /** Number keys 1..MAX_KEYS open a card. */
 const MAX_KEYS = 9;
@@ -212,12 +213,14 @@ function renderSections(links: readonly AppLink[]): HTMLAnchorElement[] {
 
 function heroButtons(links: readonly AppLink[]): void {
   const play = links.find((a) => a.id === PLAY_ID);
+  const playIso2 = links.find((a) => a.id === PLAY_ISO2_ID);
   const play3d = links.find((a) => a.id === PLAY_3D_ID);
   const hero = byId("heroActions");
   if (play) {
     hero.append(h("a", { class: "btn primary big", href: appHref(play.path) }, "Play the map"));
     byId("topActions").append(h("a", { class: "btn primary", href: appHref(play.path) }, "Play"));
   }
+  if (playIso2) hero.append(h("a", { class: "btn big", href: appHref(playIso2.path) }, "Play Iso game 2 (in progress)"));
   if (play3d) hero.append(h("a", { class: "btn big", href: appHref(play3d.path) }, "Play in 3D"));
   hero.append(
     h("a", { class: "btn big", href: "/home/docs.html" }, "Read the module docs"),
