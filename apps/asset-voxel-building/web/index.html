@@ -35,7 +35,7 @@
     </aside>
 
     <main class="main stage vb-stage">
-      <div class="stage-h"><h2 id="stageTitle">—</h2><span class="hint">drag to turn, wheel to zoom</span></div>
+      <div class="stage-h"><h2 id="stageTitle">—</h2><span class="hint" id="turnHint">drag to turn, wheel to zoom</span></div>
       <div class="btn-row" id="viewBar">
         <button type="button" id="turnLeft" title="A quarter turn">⟲</button>
         <button type="button" id="turnRight" title="A quarter turn">⟳</button>
@@ -44,7 +44,7 @@
         <label class="check"><input type="checkbox" id="working" checked> Working</label>
         <label class="check"><input type="checkbox" id="night"> Night</label>
       </div>
-      <p class="help" id="stageNote" hidden></p>
+      <p class="hint" id="stageNote" hidden></p>
       <div class="vb-view" id="solid"><canvas id="view3d"></canvas></div>
       <div class="vb-view" id="layers" hidden></div>
       <div id="sheet" hidden></div>

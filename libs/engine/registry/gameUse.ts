@@ -8,7 +8,7 @@
  * The page's side (selector, badges) is libs/web/gameFilter.ts. Pure.
  */
 import { type GameId, GAMES } from "./games.ts";
-import { isLifeSheet, lifeBuildings } from "./lifeSheets.ts";
+import { isLifeSheet, lifeBuildings, lifeNature } from "./lifeSheets.ts";
 import type { TypeAssetGroupConfig } from "../asset/sheetConfig.ts";
 import { plantPicture } from "../asset/isoLife/trees.ts";
 import { modelsOfBuild } from "../game/eraLook.ts";
@@ -70,6 +70,8 @@ export interface GameUse {
   figures: Figure[];
   /** The things of Iso game 2 that are code and whole sheets: vehicles, bridges, works (Voxel Building shows them). */
   life: string[];
+  /** The same for its trees, stones, ground and water. */
+  nature: string[];
 }
 
 class Uses {
@@ -145,5 +147,6 @@ export function gameUse(r: GameReads): GameUse {
     plants: plants.all,
     figures: figures(r),
     life: lifeBuildings(r.sheets),
+    nature: lifeNature(r.sheets),
   };
 }

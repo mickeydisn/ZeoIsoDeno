@@ -1,4 +1,4 @@
-.vb-find { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+.vb-find { position: sticky; top: 0; z-index: 1; background: var(--surface); display: flex; flex-direction: column; gap: 6px; padding: 8px; }
 .vb-stage { display: flex; flex-direction: column; gap: 8px; }
 .vb-view { flex: 1; min-height: 320px; }
 .vb-view canvas { width: 100%; height: 100%; display: block; touch-action: none; }
@@ -11,4 +11,6 @@
 #layers { position: relative; background: #6f8a52; }
 #sheet { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 #sheet .group-view { flex: 1; min-height: 0; }
-.menu-item .game-badges { max-width: 45%; justify-content: flex-end; }
+#turnHint[hidden] { display: none; }
+.sidebar .menu-item { display: flex; align-items: center; gap: 6px; }
+.sidebar .menu-item .name { min-width: 0; }

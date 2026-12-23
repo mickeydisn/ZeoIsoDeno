@@ -39,7 +39,7 @@ export class BuildingList {
   }
 
   private item(b: Item): HTMLElement {
-    const item = h("div", { class: `menu-item${b.id === this.app.current ? " is-active" : ""}`, dataset: { id: b.id }, attrs: { title: b.id } }, h("span", { class: "name" }, b.label), gameBadges(b.games), ...(this.app.exported.has(b.id) ? [exportLink(this.app.exported.get(b.id)!)] : []));
+    const item = h("div", { class: `menu-item${b.id === this.app.current ? " is-active" : ""}`, dataset: { id: b.id }, attrs: { title: b.id } }, h("span", { class: "name" }, b.label), gameBadges(b.games, true), ...(this.app.exported.has(b.id) ? [exportLink(this.app.exported.get(b.id)!)] : []));
     item.addEventListener("click", () => this.app.select(b.id));
     return item;
   }

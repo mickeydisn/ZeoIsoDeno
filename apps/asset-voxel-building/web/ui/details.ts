@@ -34,8 +34,8 @@ export function renderDetails(root: HTMLElement, app: VoxelBuildingApp): void {
     ...iso2 ? [h("div", { class: "vb-sec" },
       h("h2", null, "In Iso game 2"),
       app.sheets.has(b.id)
-        ? h("p", { class: "help" }, "The game shows the sheet under the view, not the model. A colour or a number changed below reaches it once exported again. Not edited here, because it is code: the cartoon look (isoDress.ts) and the height beside a person (isoHeights.ts), in")
-        : h("p", { class: "help" }, "The game draws this one again, bigger, from its own code: what is edited below changes the 3D game only. The code is in"),
+        ? h("p", { class: "hint" }, "The game shows the sheet under the view, not the model. A colour or a number changed below reaches it once exported again. Not edited here, because it is code: the cartoon look (isoDress.ts) and the height beside a person (isoHeights.ts), in")
+        : h("p", { class: "hint" }, "The game draws this one again, bigger, from its own code: what is edited below changes the 3D game only. The code is in"),
       h("code", null, app.sheets.has(b.id) ? "libs/engine/generator/voxelBuilding/placeable/" : lifeSheet(`life_veh_${b.id}`)?.source ?? ""),
     )] : [],
     renderEditor(app),
@@ -53,7 +53,7 @@ function otherSection(item: Exclude<Item, { kind: "model" }>): HTMLElement {
   const text = item.kind === "layers"
     ? [
       h("p", null, "Not a voxel model: a building that grows by layers, drawn with pictures (walls, corners, roofs). It cannot be edited here."),
-      h("p", { class: "help" }, "Iso game keeps its own frozen copy (iso-config/v1): a change made in Building Config is for the new worlds, it does not reach Iso game."),
+      h("p", { class: "hint" }, "Iso game keeps its own frozen copy (iso-config/v1): a change made in Building Config is for the new worlds, it does not reach Iso game."),
       appLink(`/building-config/#${item.config}`, "Open in Building Config ↗"),
     ]
     : [

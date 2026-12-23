@@ -43,7 +43,7 @@ export class Stage {
     // Iso game 2 draws its vehicles bigger, by code: the model is not what one sees there
     const solid = item.kind === "model" && (!iso2 || baked);
     this.grown.replaceChildren();
-    byId("viewBar").hidden = byId("solid").hidden = !solid;
+    byId("viewBar").hidden = byId("solid").hidden = byId("turnHint").hidden = !solid;
     byId("layers").hidden = item.kind !== "layers";
     byId("sheet").hidden = item.kind === "model" && !iso2;
     for (const id of ["fill", "working"]) (byId(id).parentElement as HTMLElement).hidden = iso2;

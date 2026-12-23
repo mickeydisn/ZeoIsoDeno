@@ -75,7 +75,8 @@ export class GameFilter {
   }
 }
 
-/** One mark for each game that uses the asset; "no game" when none does. */
-export function gameBadges(games: readonly GameId[] = []): HTMLElement {
-  return h("span", { class: "game-badges" }, ...games.length ? games.map((g) => h("span", { class: "game-badge", dataset: { game: g }, title: `Used in ${gameName(g)}` }, gameName(g))) : [h("span", { class: "game-badge none" }, "no game")]);
+/** One mark for each game that uses the asset; "no game" when none does. `short`: for a list, the name without the word "game". */
+export function gameBadges(games: readonly GameId[] = [], short = false): HTMLElement {
+  const text = (g: GameId) => short ? gameName(g).replace(/\s*game\s*/i, " ").trim() : gameName(g);
+  return h("span", { class: "game-badges" }, ...games.length ? games.map((g) => h("span", { class: "game-badge", dataset: { game: g }, title: `Used in ${gameName(g)}` }, text(g))) : [h("span", { class: "game-badge none" }, "no game")]);
 }

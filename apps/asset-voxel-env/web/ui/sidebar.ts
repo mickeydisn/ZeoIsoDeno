@@ -6,6 +6,8 @@
  */
 import { exportLink } from "../../../../libs/web/exportPanel.ts";
 import { h, rememberFolders } from "../../../../libs/web/dom.ts";
+import { gameBadges } from "../../../../libs/web/gameFilter.ts";
+import type { CodeSheet } from "../games.ts";
 import type { Selection } from "../types.ts";
 import type { VoxelEnvApp } from "../app.ts";
 
@@ -43,7 +45,8 @@ export class Sidebar {
   render(): void {
     const app = this.hooks.app, shown = app.modelName();
     this.refreshHint();
-    this.root.replaceChildren(...app.tree().map(({ kind, archetypes }) => {
+    app.countGames();
+    const kinds = app.tree().map(({ kind, archetypes }) => {
       const models = archetypes.flatMap((a) => a.models);
       const current = !!shown && models.includes(shown);
       // Coming to another kind (arrow keys, a link) opens its folder.
@@ -74,7 +77,28 @@ export class Sidebar {
       );
       details.open = this.open.get(kind) ?? false;
       return details;
-    }));
+    });
+    this.root.replaceChildren(...kinds, ...app.codeKinds().map((k) => this.codeFolder(k.kind, k.sheets)));
+  }
+
+  /** What Iso game 2 draws by code: a folder per kind, its sheets inside. */
+  private codeFolder(kind: string, sheets: CodeSheet[]): HTMLElement {
+    const sel = this.hooks.app.sel, group = sel?.kind === "code" ? sel.group : "";
+    const current = sheets.some((s) => s.group === group);
+    if (current && this.shownKind !== kind) this.shownKind = kind, this.open.set(kind, true);
+    const details = h(
+      "details",
+      { class: `folder${current ? " is-current" : ""}`, dataset: { folder: kind } },
+      h("summary", null, h("span", { class: "name" }, kind), h("span", { class: "count" }, String(sheets.length))),
+      h("div", { class: "folder-items" }, ...sheets.map((s) => {
+        const item = h("div", { class: `menu-item${s.group === group ? " is-active" : ""}`, attrs: { title: `${s.group}, drawn by ${s.source}` } }, h("span", { class: "name" }, s.label), gameBadges(["game-iso2"], true));
+        item.addEventListener("click", () => this.hooks.select({ kind: "code", group: s.group }));
+        if (s.group === group) this.reveal(item);
+        return item;
+      })),
+    );
+    details.open = this.open.get(kind) ?? false;
+    return details;
   }
 
   /** A model, and its sheets when it is the one shown. */
@@ -94,7 +118,7 @@ export class Sidebar {
     );
     item.addEventListener("click", () => this.hooks.select({ kind: "model", model: name }));
     if (active) this.reveal(item);
-    return shown ? [item, ...rows.map((r) => this.sheet(r))] : [item];
+    return shown ? [item, ...app.shownRows(name).map((r) => this.sheet(r))] : [item];
   }
 
   private sheet({ sheet, index, row }: ReturnType<VoxelEnvApp["rowsOf"]>[number]): HTMLElement {
@@ -115,6 +139,7 @@ export class Sidebar {
       },
       box,
       h("span", { class: "name" }, row.label.replace(/^vox_/, "")),
+      gameBadges(app.games(row), true),
       ...(app.exports.exported.has(row.label) ? [exportLink(app.exports.exported.get(row.label)!)] : []),
     );
     item.addEventListener("click", () => this.hooks.select({ kind: "row", sheet, row: index }));

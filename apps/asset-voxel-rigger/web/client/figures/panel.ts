@@ -63,7 +63,7 @@ export class FigurePanel {
     try {
       use = await fetchJson<GameUse>("./api/games", { cache: "no-store" });
     } catch (e) {
-      byId("figList").before(h("p", { class: "help" }, `The characters of the games cannot be read: ${(e as Error).message}`));
+      byId("figList").before(h("p", { class: "hint" }, `The characters of the games cannot be read: ${(e as Error).message}`));
     }
     await askServer();
     this.items = figureItems(this.rigger.species, this.rigger.rendered, use.figures, gameName);
@@ -113,12 +113,12 @@ export class FigurePanel {
     byId("figList").replaceChildren(...[...groups].flatMap(([heading, list]) => [
       h("div", { class: "grp" }, h("span", null, `${heading} (${list.length})`)),
       ...list.map((i) => {
-        const b = h("button", { type: "button", class: `menu-item${i.id === this.current ? " is-active" : ""}`, dataset: { id: i.id } }, h("span", { class: "name" }, i.label), gameBadges(i.games));
+        const b = h("button", { type: "button", class: `menu-item${i.id === this.current ? " is-active" : ""}`, dataset: { id: i.id } }, h("span", { class: "name" }, i.label), gameBadges(i.games, true));
         b.addEventListener("click", () => this.select(i.id));
         return b;
       }),
     ]));
-    if (!groups.size) byId("figList").append(h("p", { class: "help" }, "No character matches."));
+    if (!groups.size) byId("figList").append(h("p", { class: "hint" }, "No character matches."));
   }
 
   private play(on: boolean): void {
