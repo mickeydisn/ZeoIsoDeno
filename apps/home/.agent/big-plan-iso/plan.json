@@ -26,16 +26,16 @@
         {
           "id": "ne-pas-toucher-game-iso",
           "title": "game-iso ne change pas",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Proposé : game-iso2 est une copie à part. Tout ajout dans iso-game/ est éteint par défaut, donc game-iso garde la même image et les mêmes menus."
+          "detail": "Décidé le 23/12 : game-iso2 est une copie à part. Tout ajout dans iso-game/ est éteint par défaut."
         },
         {
           "id": "meme-regles",
           "title": "Les mêmes règles que la 3D, dans les mêmes fichiers",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Proposé : iso-config/game-rules sert aux deux jeux. Un bâtiment changé dans Game Rules change dans les deux.",
+          "detail": "Décidé le 23/12 : iso-config/game-rules sert aux deux jeux.",
           "where": [
             "iso-config/game-rules"
           ]
@@ -43,23 +43,23 @@
         {
           "id": "un-seul-maitre",
           "title": "Un seul maître de la partie",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Proposé : l'état du moteur (GameState) possède les bâtiments, les gens et les objets. La carte iso ne garde que le terrain."
+          "detail": "Décidé le 23/12 : GameState possède bâtiments, gens et objets ; la carte iso ne garde que le terrain."
         },
         {
           "id": "partie-dans-la-page",
           "title": "Les règles tournent dans la page, le dessin dans le worker",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Proposé : les règles et les menus lisent le terrain tout de suite. Le worker reçoit une liste de choses à dessiner."
+          "detail": "Décidé le 23/12 : Les règles et les menus lisent le terrain dans la page. Le worker reçoit une liste à dessiner."
         },
         {
           "id": "menus-de-game-iso",
           "title": "Les menus de game-iso, le contenu du jeu 3D",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Proposé : onglets en haut, bande d'outils en bas, réglages flottants, dialogues gris arrondis. Le calcul derrière chaque écran vient de libs/web/gameUi.",
+          "detail": "Décidé le 23/12 : Onglets en haut, bande d'outils en bas, réglages flottants, dialogues. Le calcul vient de gameUi.",
           "where": [
             "apps/game-iso/web/js/menu/REVIEW-PROPOSAL.md"
           ]
@@ -67,9 +67,9 @@
         {
           "id": "images-fabriquees",
           "title": "Les images 2D fabriquées depuis les modèles voxel",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Proposé : un programme rend chaque bâtiment en feuille iso, comme Voxel Building. Pas de dessin à la main, pas de 3D dans la page.",
+          "detail": "Décidé le 23/12 : Images rendues depuis les modèles voxel, style low poly, façon cartoon.",
           "where": [
             "libs/engine/generator/voxelBuilding/singleSheet.ts"
           ]
@@ -77,9 +77,9 @@
         {
           "id": "parties-separees",
           "title": "Des parties séparées de la 3D, avec le même format",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Proposé : chaque jeu garde ses parties. Un export de fichier permet de passer une partie de l'un à l'autre."
+          "detail": "Décidé le 23/12 : Chaque jeu garde ses parties ; un fichier permet de passer de l'un à l'autre."
         }
       ]
     },

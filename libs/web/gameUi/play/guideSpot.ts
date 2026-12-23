@@ -37,7 +37,8 @@ export class GuideSpot {
       if (!this.source || this.source.item !== wanted || now - this.source.at > 1000) {
         this.source = { item: wanted, at: now, tile: g.post ? this.postSpot(g.post, s, rules, view) : this.nearestSource(g.item, s, rules, view) };
       }
-      const t = this.source.tile, plant = t && this.scene.land.plantAt(t.x, t.y);
+      // the place of a post is a place, not the bush that grows there
+      const t = this.source.tile, plant = !g.post && t && this.scene.land.plantAt(t.x, t.y);
       if (plant) {
         at = this.scene.land.placeOf(plant);
         up = Math.min(2.4, plant.height + 0.4);

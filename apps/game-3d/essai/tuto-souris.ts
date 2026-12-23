@@ -161,6 +161,7 @@ async function placeHere(build: string) {
     const q = await screen(arrow.x, arrow.y);
     await p.mouse.move(q.x, q.y);
     await wait(250);
+    console.log("ghost at the arrow", JSON.stringify(await js(`(() => ({ why: __jeu.ghostWhy, aim: __jeu.aiming.now.point, a: __jeu.placing(), beside: __jeu.beside?.cells, arrow: __jeu.guide.source?.tile }))()`)), JSON.stringify(q));
     if (await js(`!__jeu.ghostWhy`)) await p.mouse.click(q.x, q.y), await wait(500);
     if ((await now()).placed.length > before) return;
   }
@@ -186,7 +187,7 @@ async function placeHere(build: string) {
 async function trail(a: any, c: any) {
   const mid = (q: any) => ({ x: q.cells.reduce((n: number, k: any) => n + k.x, 0) / q.cells.length + 0.5, y: q.cells.reduce((n: number, k: any) => n + k.y, 0) / q.cells.length + 0.5 });
   const s = mid(a), t = mid(c);
-  await walk((s.x + t.x) / 2, (s.y + t.y) / 2 + 3, 3);
+  await walk((s.x + t.x) / 2, (s.y + t.y) / 2, 1.5);
   const q = await screen(s.x, s.y, 0.9), r = await screen(t.x, t.y, 0.9);
   await p.mouse.move(q.x, q.y);
   await wait(200);
