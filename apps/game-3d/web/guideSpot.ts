@@ -29,11 +29,11 @@ export class GuideSpot {
 
   /** Where the thing the tutorial speaks of is on the screen (above it), or null. */
   of(g: Guide, s: GameState, rules: Rules, view?: WorldView): { x: number; y: number; width: number; height: number } | null {
-    const k = this.world.tileShift / 2;
     let at: Point | null = null, up = 1.4;
     if (g.place !== undefined) {
       const p = s.placed.find((q) => q.id === g.place), c = p && centerOf(p);
-      at = c ? { x: c.x + 0.5 + k, y: c.y + 0.5 + k } : null;
+      // the middle of the site, where its drawing stands (tile (x, y) covers [x, x + 1])
+      at = c ? { x: c.x + 0.5, y: c.y + 0.5 } : null;
     } else if (g.item) {
       const now = performance.now();
       if (!this.source || this.source.item !== g.item || now - this.source.at > 1000) this.source = { item: g.item, at: now, tile: this.nearestSource(g.item, s, rules, view) };
@@ -42,7 +42,8 @@ export class GuideSpot {
         const p = this.aiming.placeOf(plant);
         at = { x: p.x, y: p.z };
         up = Math.min(2.4, plant.height + 0.4);
-      }
+      // none close by: the arrow still shows the way, from the map itself
+      } else at = this.spotOf(g.item, s, rules, view);
     }
     return at ? this.screen(at, up) : null;
   }
