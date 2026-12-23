@@ -90,11 +90,159 @@
     },
     {
       "row": 18,
-      "label": "pole_electric"
+      "label": "station"
     },
     {
       "row": 19,
+      "label": "pole_electric"
+    },
+    {
+      "row": 20,
       "label": "pole_wire_end"
+    },
+    {
+      "row": 21,
+      "label": "bridge_wood_mid_up1"
+    },
+    {
+      "row": 22,
+      "label": "bridge_wood_mid_up2"
+    },
+    {
+      "row": 23,
+      "label": "bridge_wood_mid_up3"
+    },
+    {
+      "row": 24,
+      "label": "bridge_wood_end_up1"
+    },
+    {
+      "row": 25,
+      "label": "bridge_wood_end_up2"
+    },
+    {
+      "row": 26,
+      "label": "bridge_wood_end_up3"
+    },
+    {
+      "row": 27,
+      "label": "bridge_wood_pillar_up1"
+    },
+    {
+      "row": 28,
+      "label": "bridge_wood_pillar_up2"
+    },
+    {
+      "row": 29,
+      "label": "bridge_wood_pillar_up3"
+    },
+    {
+      "row": 30,
+      "label": "bridge_wood_deck_up1"
+    },
+    {
+      "row": 31,
+      "label": "bridge_wood_deck_up2"
+    },
+    {
+      "row": 32,
+      "label": "bridge_wood_deck_up3"
+    },
+    {
+      "row": 33,
+      "label": "bridge_wood_side_up1"
+    },
+    {
+      "row": 34,
+      "label": "bridge_wood_side_up2"
+    },
+    {
+      "row": 35,
+      "label": "bridge_wood_side_up3"
+    },
+    {
+      "row": 36,
+      "label": "bridge_wood_rail_up1"
+    },
+    {
+      "row": 37,
+      "label": "bridge_wood_rail_up2"
+    },
+    {
+      "row": 38,
+      "label": "bridge_wood_rail_up3"
+    },
+    {
+      "row": 39,
+      "label": "bridge_stone_mid_up1"
+    },
+    {
+      "row": 40,
+      "label": "bridge_stone_mid_up2"
+    },
+    {
+      "row": 41,
+      "label": "bridge_stone_mid_up3"
+    },
+    {
+      "row": 42,
+      "label": "bridge_stone_end_up1"
+    },
+    {
+      "row": 43,
+      "label": "bridge_stone_end_up2"
+    },
+    {
+      "row": 44,
+      "label": "bridge_stone_end_up3"
+    },
+    {
+      "row": 45,
+      "label": "bridge_stone_pillar_up1"
+    },
+    {
+      "row": 46,
+      "label": "bridge_stone_pillar_up2"
+    },
+    {
+      "row": 47,
+      "label": "bridge_stone_pillar_up3"
+    },
+    {
+      "row": 48,
+      "label": "bridge_stone_deck_up1"
+    },
+    {
+      "row": 49,
+      "label": "bridge_stone_deck_up2"
+    },
+    {
+      "row": 50,
+      "label": "bridge_stone_deck_up3"
+    },
+    {
+      "row": 51,
+      "label": "bridge_stone_side_up1"
+    },
+    {
+      "row": 52,
+      "label": "bridge_stone_side_up2"
+    },
+    {
+      "row": 53,
+      "label": "bridge_stone_side_up3"
+    },
+    {
+      "row": 54,
+      "label": "bridge_stone_rail_up1"
+    },
+    {
+      "row": 55,
+      "label": "bridge_stone_rail_up2"
+    },
+    {
+      "row": 56,
+      "label": "bridge_stone_rail_up3"
     }
   ]
 }

@@ -70,6 +70,20 @@ Deno.test("two pieces of way meet: the same pixels on the sides they share", () 
   for (const kind of ["rail", "erail"] as const) assert(railCell(kind, 5).data.some((v) => v > 0));
 });
 
+Deno.test("every join of a path covers the same 88 % of the sides it is joined by, for every kind", () => {
+  // along each side of the diamond, just inside it: u towards NE, v towards NW
+  const at: ((t: number) => [number, number])[] = [(t) => [0.985, t], (t) => [t, 0.985], (t) => [0.015, t], (t) => [t, 0.015]];
+  for (const kind of ROADS) {
+    for (let mask = 1; mask < 16; mask++) {
+      const cell = roadCell(kind, mask);
+      const lit = (u: number, v: number) => cell.data[(Math.floor(72 - 32 * (u + v)) * 144 + Math.floor(72 + 64 * (u - v))) * 4 + 3] > 0;
+      at.forEach((side, i) => {
+        if (mask & (1 << i)) assert([0.1, 0.3, 0.5, 0.7, 0.9].every((t) => lit(...side(t))), `${kind} ${mask} side ${i}`);
+      });
+    }
+  }
+});
+
 Deno.test("a belt runs: its four frames differ and come back to the first", () => {
   const at = (f: number) => beltCell("belt", "left", 1, f).data;
   assertNotEquals(at(0), at(1));

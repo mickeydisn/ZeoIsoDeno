@@ -50,6 +50,8 @@ export interface SceneMove {
   x: number;
   y: number;
   ms: number;
+  /** `lift` at the end of the move, reached in a straight line too. Absent: the sprite's own all along. */
+  lift?: number;
 }
 
 /** A building, a person, an animal, a wagon, a boat: one picture of a sheet standing on its footprint. */
@@ -129,6 +131,13 @@ interface MarkAbove {
   h: number;
   up: number;
 }
+/** A wire hanging from the middle of one point to another, `up` px at zoom 1 above their ground. */
+export interface MarkWire {
+  shape: "wire";
+  from: [number, number];
+  to: [number, number];
+  up: number;
+}
 /** A round alert sign: one or two characters or a sheet label. */
 export interface MarkSign extends MarkAbove {
   shape: "sign";
@@ -150,7 +159,7 @@ export interface MarkText extends MarkAbove {
   color?: string;
 }
 
-export type MarkShape = MarkGhost | MarkTiles | MarkRadius | MarkRoute | MarkSign | MarkBar | MarkText;
+export type MarkShape = MarkGhost | MarkTiles | MarkRadius | MarkRoute | MarkWire | MarkSign | MarkBar | MarkText;
 
 /** What helps the player and is not in the world: drawn over the ground or over everything, never in the way. */
 export type SceneMark = { kind: "mark"; id: string } & MarkShape;

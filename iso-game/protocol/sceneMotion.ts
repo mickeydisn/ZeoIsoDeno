@@ -13,4 +13,10 @@ export function placeAt(m: Moving, now: number): { x: number; y: number } {
   const k = to.ms > 0 ? Math.min(1, Math.max(0, (now - m.since) / to.ms)) : 1;
   return { x: m.s.x + (to.x - m.s.x) * k, y: m.s.y + (to.y - m.s.y) * k };
 }
+export function liftAt(m: Moving, now: number): number {
+  const to = m.s.move, lift = m.s.lift ?? 0;
+  if (to?.lift === undefined) return lift;
+  const k = to.ms > 0 ? Math.min(1, Math.max(0, (now - m.since) / to.ms)) : 1;
+  return lift + (to.lift - lift) * k;
+}
 export const isMoving = (m: Moving, now: number): boolean => !!m.s.move && now - m.since < m.s.move.ms;

@@ -4,7 +4,7 @@
  */
 import { Raster } from "../../raster/raster.ts";
 import { cell, rgb, type Rgb } from "./ground.ts";
-import { between, type Line, linesOf, type Near, near } from "./lines.ts";
+import { between, type Line, linesOf, MIDDLE, type Near, near, sidesOf } from "./lines.ts";
 
 /** The kinds of roads.ts laid flat (a test compares them). */
 export const ROADS = ["earth", "planks", "gravel", "stone", "flagstone", "asphalt"] as const;
@@ -40,22 +40,26 @@ export interface Look {
   paint: (u: number, v: number, at: Near) => Rgb;
 }
 
+/** Half the width of every path, in tiles: 88 % of the tile, the same for all kinds so that any two meet to the pixel. */
+export const ROAD_HALF = 0.44;
+const RIM = 0.06;
+
 export const LOOKS: Record<Road, Look> = {
-  earth: { half: 0.22, rim: rgb(0x8a6440), paint: (u, v, at) => noise(Math.floor(u * 22), Math.floor(v * 22)) > 0.93 ? rgb(0x97714b) : Math.abs(at.d - 0.1) < 0.03 ? rgb(0xb0865a) : rgb(0xc29a6a) },
+  earth: { half: ROAD_HALF, rim: rgb(0x7a5432), paint: (u, v, at) => noise(Math.floor(u * 22), Math.floor(v * 22)) > 0.93 ? rgb(0x97714b) : Math.abs(at.d - 0.19) < 0.035 ? rgb(0xb0865a) : rgb(0xc29a6a) },
   planks: {
-    half: 0.27,
+    half: ROAD_HALF,
     rim: rgb(0x6d4426),
     paint: (_u, _v, at) => {
       const k = at.s * 8;
       return frac(k) < 0.14 ? rgb(0x7d5130) : (Math.floor(k) & 1 ? rgb(0xc99255) : rgb(0xb98146));
     },
   },
-  gravel: { half: 0.3, rim: rgb(0x8f8570), paint: (u, v) => stones(u, v, 12, [rgb(0xc9bfa8), rgb(0xb3a992), rgb(0xd9d0bb)], rgb(0xa2967c), 0.16) },
-  stone: { half: 0.35, rim: rgb(0x6c6f78), paint: (u, v) => stones(u, v, 6, [rgb(0xb0b3bb), rgb(0x9da1ab), rgb(0xc1c3c9)], rgb(0x7b7e88), 0.13) },
-  flagstone: { half: 0.39, rim: rgb(0x9c8a68), paint: (u, v) => stones(u, v, 4, [rgb(0xe6d9ba), rgb(0xd9caa6), rgb(0xede2c8)], rgb(0xb7a582), 0.07) },
+  gravel: { half: ROAD_HALF, rim: rgb(0x766c58), paint: (u, v) => stones(u, v, 12, [rgb(0xc9bfa8), rgb(0xb3a992), rgb(0xd9d0bb)], rgb(0xa2967c), 0.16) },
+  stone: { half: ROAD_HALF, rim: rgb(0x6c6f78), paint: (u, v) => stones(u, v, 6, [rgb(0xb0b3bb), rgb(0x9da1ab), rgb(0xc1c3c9)], rgb(0x7b7e88), 0.13) },
+  flagstone: { half: ROAD_HALF, rim: rgb(0x85724f), paint: (u, v) => stones(u, v, 4, [rgb(0xe6d9ba), rgb(0xd9caa6), rgb(0xede2c8)], rgb(0xb7a582), 0.07) },
   asphalt: {
-    half: 0.4,
-    rim: rgb(0xc9ccd2),
+    half: ROAD_HALF,
+    rim: rgb(0xdfe2e8),
     paint: (u, v, at) => at.d < 0.025 && frac(at.s * 3) < 0.55 ? rgb(0xf2c84a) : noise(Math.floor(u * 30), Math.floor(v * 30)) > 0.85 ? rgb(0x5d616b) : rgb(0x53575f),
   },
 };
@@ -63,15 +67,46 @@ export const LOOKS: Record<Road, Look> = {
 /** The nearest of the lines. */
 const closest = (u: number, v: number, lines: Line[]): Near => lines.map((l) => near(u, v, l)).reduce((a, b) => (b.d < a.d ? b : a));
 
-/** A soft wavy border, still at the sides of the tile so two pieces meet. */
-const wave = (u: number, v: number): number => 0.016 * Math.sin((u * 3 + v * 2) * 11) * Math.min(1, 8 * Math.max(0, Math.min(u, v, 1 - u, 1 - v)));
+const CENTRE: [number, number] = [0.5, 0.5];
+
+/**
+ * The shape of a path tile: how far a point is outside it (negative inside, in tiles
+ * along a side) and the lines it follows. A bend goes straight from side to side, so
+ * that a zigzag of tiles reads as one diagonal band with clean edges.
+ */
+function roadShape(mask: number): { outside: (u: number, v: number) => number; lines: Line[] } {
+  const sides = sidesOf(mask);
+  const stubs = sides.map((s): Line => [MIDDLE[s], CENTRE]);
+  if (sides.length < 2) {
+    const line: Line = stubs[0] ?? [CENTRE, CENTRE];
+    return { lines: [line], outside: (u, v) => near(u, v, line).d - ROAD_HALF };
+  }
+  const pairs = sides.flatMap((a, i) => sides.slice(i + 1).map((b) => [a, b]));
+  const distances = pairs.map(([a, b]): ((u: number, v: number) => number) => {
+    if (b - a === 2) return a === 0 ? (_u, v) => Math.abs(v - 0.5) : (u) => Math.abs(u - 0.5);
+    // a bend: the distance to the whole diagonal through the two side middles, measured along a side
+    const [[px, py], [qx, qy]] = [MIDDLE[a], MIDDLE[b]];
+    return (u, v) => Math.abs((qx - px) * (v - py) - (qy - py) * (u - px)) * 2;
+  });
+  // the marks on a junction run to its centre; a bend's follow its diagonal
+  return { lines: sides.length > 2 ? stubs : [[MIDDLE[sides[0]], MIDDLE[sides[1]]]], outside: (u, v) => Math.min(...distances.map((d) => d(u, v))) - ROAD_HALF };
+}
+
+/** Where a point is by the nearest line, `s` counted on past its ends so the boards go on to the edge. */
+function along(u: number, v: number, lines: Line[]): Near {
+  const found = lines.map((line) => ({ line, at: near(u, v, line) })).reduce((a, b) => (b.at.d < a.at.d ? b : a));
+  const [[ax, ay], [bx, by]] = found.line, dx = bx - ax, dy = by - ay, square = dx * dx + dy * dy;
+  // whole boards on each line, so two pieces meet on a joint
+  const s = square ? ((u - ax) * dx + (v - ay) * dy) / square * Math.round(Math.sqrt(square) * 8) / 8 : u;
+  return { ...found.at, s };
+}
 
 export function roadCell(kind: Road, mask: number): Raster {
-  const look = LOOKS[kind], lines = linesOf(mask);
+  const look = LOOKS[kind], { outside, lines } = roadShape(mask);
   return cell((_x, _y, u, v) => {
-    const at = closest(u, v, lines), half = look.half + wave(u, v);
-    if (at.d > half) return undefined;
-    return at.d > half - 0.04 ? look.rim : look.paint(u, v, at);
+    const out = outside(u, v);
+    if (out > 0) return undefined;
+    return out > -RIM ? look.rim : look.paint(u, v, along(u, v, lines));
   });
 }
 
@@ -110,8 +145,8 @@ export function crossingCell(axis: number): Raster {
   return cell((_x, _y, u, v) => {
     const at = closest(u, v, road), on = track("rail", rails, u, v);
     if (on === STEEL || on === STEEL_SIDE) return on;
-    if (at.d < 0.27) return LOOKS.planks.paint(u, v, at);
-    return at.d < 0.3 ? LOOKS.planks.rim : on;
+    if (at.d < ROAD_HALF - RIM) return LOOKS.planks.paint(u, v, at);
+    return at.d < ROAD_HALF ? LOOKS.planks.rim : on;
   });
 }
 

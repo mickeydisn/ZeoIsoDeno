@@ -1,0 +1,181 @@
+/**
+ * The ways laid on the ground: roads and rails by their joins, wide streets and their pavements, the ramps of the
+ * rails, the steps of the paths, the level crossings and the bridges; the sides of the land that was graded. Pure.
+ */
+import type { SceneGround } from "../../../../../../iso-game/protocol/scene.ts";
+import type { GameState, PathTile, Point } from "../../../../../../libs/engine/game/types.ts";
+import { type Ground, key, sideOf, SIDES, xy } from "./geo.ts";
+
+/** A half of a ramp: `up` the side the rail climbs to (0 NE, 1 NW, 2 SW, 3 SE), `half` 0 the low one. */
+export interface Ramp {
+  up: number;
+  half: 0 | 1;
+}
+export interface Land extends Ground {
+  /** Water under a path: a bridge stands there. */
+  water?(x: number, y: number): boolean;
+  /** The land whose cover hangs over a cutting. */
+  cover?(x: number, y: number): "stone" | "dirt" | "sand" | "grass" | "snow";
+}
+/** The tiles whose level was changed to lay a line (grade.ts): "x,y" -> from, to. */
+export type Earthworks = Map<string, { from: number; to: number }>;
+
+type Family = "road" | "rail" | "belt";
+export const kindOf = (tile: PathTile): string => tile === true ? "earth" : tile;
+export const familyOf = (tile: PathTile): Family => tile === "rail" || tile === "erail" ? "rail" : tile === "belt" || tile === "strap" ? "belt" : "road";
+
+type Paths = GameState["paths"];
+const family = (paths: Paths, x: number, y: number): Family | undefined => {
+  const t = paths[key(x, y)];
+  return t === undefined ? undefined : familyOf(t);
+};
+/** The sides of (x, y) where the same family goes on. */
+export function joinsOf(paths: Paths, x: number, y: number, of: Family): number {
+  return SIDES.reduce((m, s) => family(paths, x + s.dx, y + s.dy) === of ? m | s.bit : m, 0);
+}
+const straight = (mask: number): boolean => mask === 5 || mask === 10;
+
+const WAYS = ["NE", "NW", "SW", "SE"];
+
+/**
+ * The ramps of the rails: those of the state (`ramps`, laid by grade.ts: "lNE", "hNE"...); without them, read from
+ * the levels: where a line goes up one level, the two straight tiles before the step are its low and high halves.
+ * Both halves stand on the lower level.
+ */
+export function rampsOf(paths: Paths, land: Ground, stored?: Record<string, string>): Map<string, Ramp> {
+  const out = new Map<string, Ramp>();
+  if (stored) {
+    for (const [k, v] of Object.entries(stored)) if (k in paths) out.set(k, { up: WAYS.indexOf(v.slice(1)), half: v[0] === "l" ? 0 : 1 });
+    return out;
+  }
+  for (const [k, tile] of Object.entries(paths)) {
+    if (familyOf(tile) !== "rail") continue;
+    const [x, y] = xy(k), z = land.level(x, y);
+    SIDES.forEach((s, up) => {
+      const next = key(x + s.dx, y + s.dy), back = key(x - s.dx, y - s.dy);
+      // this tile is the high half: the line goes on one level up, and comes flat from behind
+      if (!(next in paths) || land.level(x + s.dx, y + s.dy) !== z + 1 || !(back in paths) || land.level(x - s.dx, y - s.dy) !== z) return;
+      if (!straight(joinsOf(paths, x, y, "rail")) || !straight(joinsOf(paths, x - s.dx, y - s.dy, "rail"))) return;
+      out.set(k, { up, half: 1 }), out.set(back, { up, half: 0 });
+    });
+  }
+  return out;
+}
+
+const piece = (id: string, x: number, y: number, look: SceneGround["look"], label: string, dir: SceneGround["dir"] = "NE", joins = 0): SceneGround =>
+  ({ kind: "ground", id, x, y, look, joins, label, dir });
+
+/** The step of a path to a path one level lower; its id changes with the piece below, so it stays on top of it. */
+export function steps(paths: Paths, land: Ground, x: number, y: number, kind: string, under: string): SceneGround[] {
+  const z = land.level(x, y);
+  return SIDES.flatMap((s) => {
+    const near = paths[key(x + s.dx, y + s.dy)];
+    if (near === undefined || familyOf(near) === "rail" || land.level(x + s.dx, y + s.dy) !== z - 1) return [];
+    return [piece(`net:${x},${y}:${s.dir}:${under}`, x, y, "road", `path_${kind}_step`, s.dir)];
+  });
+}
+
+/** The sides of the graded land: the bank of a raised tile, the wall above a dug one. */
+export function earthSides(works: Earthworks, land: Land): SceneGround[] {
+  const out: SceneGround[] = [], add = (x: number, y: number, side: number, label: string) =>
+    out.push(piece(`net:side:${x},${y}:${side}`, x, y, "cover", label, SIDES[side].dir));
+  for (const [k, { from, to }] of works) {
+    const [x, y] = xy(k);
+    SIDES.forEach((s, i) => {
+      const nx = x + s.dx, ny = y + s.dy;
+      if (to > from && land.level(nx, ny) < to) add(x, y, i, "ground_fill");
+      // the wall belongs to the higher neighbour
+      else if (to < from && land.level(nx, ny) > to && !works.has(key(nx, ny))) add(nx, ny, (i + 2) % 4, `ground_cut_${land.cover?.(nx, ny) ?? "grass"}`);
+    });
+  }
+  return out;
+}
+
+/** A road tile inside a square of 2 x 2 road tiles: a wide street, painted whole. */
+function wide(paths: Paths, x: number, y: number): boolean {
+  return [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([i, j]) =>
+    [[0, 0], [1, 0], [0, 1], [1, 1]].every(([a, b]) => family(paths, x + i + a, y + j + b) === "road")
+  );
+}
+/** The sides then the corners of a street that nothing runs into, as `path_pavement` names them. */
+const EDGES: [string, number, number, number, number][] = [
+  ["NE", 1, 0, 0, 0], ["NW", 0, 1, 0, 0], ["SW", -1, 0, 0, 0], ["SE", 0, -1, 0, 0], ["N", 1, 0, 0, 1], ["W", -1, 0, 0, 1], ["S", -1, 0, 0, -1], ["E", 1, 0, 0, -1],
+];
+function pavements(paths: Paths, x: number, y: number): SceneGround[] {
+  const road = (i: number, j: number) => family(paths, x + i, y + j) === "road";
+  return EDGES.flatMap(([dir, a, b, c, d]) => {
+    const corner = c !== 0 || d !== 0;
+    const bare = corner ? road(a, b) && road(c, d) && !road(a + c, b + d) : !road(a, b);
+    return bare ? [piece(`net:${x},${y}:pave${dir}`, x, y, "road", "path_pavement", dir as SceneGround["dir"])] : [];
+  });
+}
+
+/** A bridge tile: its axis, where the banks are, how many bridge tiles stand beside it. */
+function bridge(s: GameState, land: Land, x: number, y: number, tile: PathTile): SceneGround {
+  const on = (i: number, j: number) => key(x + i, y + j) in s.bridges, mask = joinsOf(s.paths, x, y, familyOf(tile));
+  const alongX = (mask & 5) !== 0 || (mask & 10) === 0, [ax, ay] = alongX ? [1, 0] : [0, 1];
+  const banks = [1, -1].filter((way) => !on(ax * way, ay * way) && key(x + ax * way, y + ay * way) in s.paths);
+  const beside = [1, -1].filter((way) => on(ay * way, ax * way));
+  const material = /stone|flagstone|asphalt/.test(kindOf(tile)) ? "stone" : "wood";
+  let part = "mid", dir = SIDES[sideOf(ax, ay)].dir;
+  if (familyOf(tile) === "rail") part = "rail";
+  else if (beside.length === 2) part = "deck";
+  else if (beside.length === 1) part = "side", dir = SIDES[sideOf(beside[0] > 0 ? -ax : ax, beside[0] > 0 ? -ay : ay)].dir;
+  else if (banks.length === 1) part = "end", dir = SIDES[sideOf(ax * banks[0], ay * banks[0])].dir;
+  // the deck meets banks that stand above the water or the hollow
+  const up = Math.min(DECK_MOST, Math.max(0, deckLevel(s, land, x, y) - land.level(x, y)));
+  return piece(`net:${x},${y}`, x, y, familyOf(tile) === "rail" ? "rail" : "road", `bridge_${material}_${part}${up ? `_up${up}` : ""}`, dir);
+}
+
+/** Levels a bridge deck can be drawn above the ground under it. */
+const DECK_MOST = 3;
+
+/** The level of a bridge over (x, y): that of its higher bank, at the ends of the bridge tiles in a row. */
+export function deckLevel(s: Pick<GameState, "bridges" | "paths">, land: Ground, x: number, y: number): number {
+  let best = -Infinity;
+  for (const side of SIDES) {
+    for (let n = 1; n <= 32; n++) {
+      const k = key(x + side.dx * n, y + side.dy * n);
+      if (!(k in s.paths)) break;
+      if (k in s.bridges) continue;
+      best = Math.max(best, land.level(x + side.dx * n, y + side.dy * n));
+      break;
+    }
+  }
+  return best === -Infinity ? land.level(x, y) : best;
+}
+
+/** A rail tile that roads run into from both its other sides. */
+const crossing = (paths: Paths, x: number, y: number): boolean => {
+  const mask = joinsOf(paths, x, y, "rail");
+  return straight(mask) && SIDES.every((s) => (mask & s.bit) !== 0 || family(paths, x + s.dx, y + s.dy) === "road");
+};
+
+/** All the roads and rails of the state (the belts: belts.ts). */
+export function pathThings(s: GameState, land: Land, ramps = rampsOf(s.paths, land)): SceneGround[] {
+  const built = new Set(s.placed.flatMap((p) => p.cells.map((c: Point) => key(c.x, c.y))));
+  return Object.entries(s.paths).flatMap(([k, tile]): SceneGround[] => {
+    const of = familyOf(tile), [x, y] = xy(k), kind = kindOf(tile), id = `net:${k}`;
+    if (of === "belt") return [];
+    if (k in s.bridges) return [bridge(s, land, x, y, tile)];
+    if (of === "rail") {
+      const ramp = ramps.get(k), mask = joinsOf(s.paths, x, y, "rail");
+      if (ramp) return [piece(id, x, y, "rail", `path_${kind}_ramp_${ramp.half ? "high" : "low"}`, SIDES[ramp.up].dir, mask)];
+      if (crossing(s.paths, x, y)) return [piece(id, x, y, "rail", "rail_crossing", mask === 5 ? "NE" : "NW", mask)];
+      return [piece(id, x, y, "rail", `path_${kind}_${mask}`, "NE", mask)];
+    }
+    let joins = joinsOf(s.paths, x, y, "road"), doors = 0;
+    SIDES.forEach((d) => {
+      const near = key(x + d.dx, y + d.dy);
+      if (built.has(near)) doors |= d.bit;
+      else if (family(s.paths, x + d.dx, y + d.dy) === "rail" && crossing(s.paths, x + d.dx, y + d.dy)) joins |= d.bit;
+    });
+    if (!(joins & (joins - 1))) joins |= doors;
+    if (wide(s.paths, x, y)) {
+      const fill = `path_${kind}_fill`;
+      return [piece(id, x, y, "road", fill), ...pavements(s.paths, x, y), ...steps(s.paths, land, x, y, kind, fill)];
+    }
+    const label = `path_${kind}_${joins}`;
+    return [piece(id, x, y, "road", label, "NE", joins), ...steps(s.paths, land, x, y, kind, label)];
+  });
+}
