@@ -105,7 +105,10 @@ export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed, fix
   while (lines.length < places) lines.push(row("\u00a0", ""));
   out.push(said);
   rest.push(h("div", { class: "stats" }, ...lines));
-  rest.push(...settings(s, rules, say, p, def), ...extras);
+  // the levels stay in sight; the rest of the extras goes behind "Plus"
+  const level = extras.filter((e) => e.classList.contains("bx-level"));
+  out.push(...level);
+  rest.push(...settings(s, rules, say, p, def), ...extras.filter((e) => !level.includes(e)));
   const more = h("details", { class: "more", open: moreOpen }, h("summary", {}, "Plus"), ...rest);
   more.addEventListener("toggle", () => (moreOpen = more.open));
   out.push(more);

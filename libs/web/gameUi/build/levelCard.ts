@@ -17,14 +17,14 @@ export function levelCard(s: GameState, rules: Rules, p: Placed, act: (a: Action
   if (!def?.levels || !p.built) return [];
   const offer = levelOffer(s, rules, p);
   const stars = h("p", { class: "bx-stars" }, levelStars(levelOf(p), def.levels.length + 1));
-  if (!offer) return [stars, h("p", { class: "bx-line" }, levelOf(p) >= TOP_LEVEL ? "Au plus haut !" : "")];
+  const card = (...body: (HTMLElement | null)[]) => [h("div", { class: "bx-level" }, stars, ...body)];
+  if (!offer) return card(h("p", { class: "bx-line" }, levelOf(p) >= TOP_LEVEL ? "Au plus haut !" : ""));
   const price = offer.next.cost.map((c) => h("span", { class: "bx-price", title: nameOf(rules, c.id) },
     h("i", { style: { "background-image": `url(${iconUrl(c.id)})` } }), h("b", {}, String(c.n))));
   const button = h("button", { type: "button", class: "bx-change fix", dataset: { change: "level" }, onclick: () => act({ type: "levelUp", id: p.id }) }, "Améliorer ⬆");
   button.disabled = !!offer.why;
   const others = s.placed.filter((q) => q.build === p.build && q.built && levelOffer(s, rules, q) && !levelOffer(s, rules, q)!.why).length;
   const out: HTMLElement[] = [
-    stars,
     h("p", { class: "bx-line" }, gainText(offer.next)),
     h("div", { class: "bx-prices" }, ...price),
     button,
@@ -36,5 +36,5 @@ export function levelCard(s: GameState, rules: Rules, p: Placed, act: (a: Action
     toggle.textContent = `Flèches ⬆ : ${arrowsOn() ? "oui" : "non"}`;
   } }, `Flèches ⬆ : ${arrowsOn() ? "oui" : "non"}`);
   out.push(toggle);
-  return out;
+  return card(...out);
 }

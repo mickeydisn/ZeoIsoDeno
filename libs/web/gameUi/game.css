@@ -196,6 +196,7 @@
 .jeu-bag .pace .fill { flex: 1; }
 .jeu-bag .machine { display: flex; flex-direction: column; gap: 7px; }
 .jeu-bag .crew .slots i { font-style: normal; font-size: 11px; line-height: 60px; color: #ffd45a; text-shadow: 0 0 2px #000; text-align: center; white-space: nowrap; overflow: visible; }
+.jeu-bag .bx-level { display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .jeu-bag .bx-stars { font-size: 30px; color: #f2c14e; margin: 0; text-align: center; }
 .jeu-bag .bx-prices { display: flex; justify-content: center; gap: 14px; }
 .jeu-bag .bx-price { display: flex; align-items: center; gap: 4px; font-size: 18px; }
