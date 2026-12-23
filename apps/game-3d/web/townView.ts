@@ -19,7 +19,7 @@ import { type Block, blocksGeometry, scaffoldBlocks } from "./townProps.ts";
 import { cropStage } from "@iso-engine/game/crops.ts";
 import { cropGeometry, cropMaterial, type CropRect } from "./crops.ts";
 import { groundGeometry } from "./townGround.ts";
-import { TownPort } from "./townPort.ts";
+import { incoming, TownPort } from "./townPort.ts";
 import { glowGeometry, windowsOf } from "./townLights.ts";
 import { geometryOf, modelOf } from "./works.ts";
 
@@ -238,8 +238,8 @@ export class TownView {
       this.sow(s, rules, d);
       if (d.plan.port && this.world) {
         let port = this.ports.get(t.id);
-        if (!port) this.group.add((port = new TownPort(this.height, this.material, this.shadows, (id) => shape(rules, id, 0, 1, s.age))).group), this.ports.set(t.id, port);
-        port.update(d.plan.port, townRank(t), now);
+        if (!port) this.group.add((port = new TownPort(this.height, this.material, this.shadows, (id) => shape(rules, id, 0, 1, s.age), (x, y) => !!this.world?.wetTile(x, y))).group), this.ports.set(t.id, port);
+        port.update(d.plan.port, townRank(t), now, incoming(s, rules, t.id));
       }
     }
     if (recover) {

@@ -181,6 +181,8 @@ export interface SchoolDef {
 export interface BoostDef {
   radius: number;
   bonus: number;
+  /** Only these builds are made faster (a fence helps the animal pen); absent: every workshop. */
+  only?: string[];
 }
 
 export interface BuildDef extends WorldBuildDef {

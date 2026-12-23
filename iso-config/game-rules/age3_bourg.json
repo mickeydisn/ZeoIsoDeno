@@ -382,6 +382,24 @@
       "near": { "of": "hall", "radius": 16 },
       "aura": { "radius": 22, "bonus": 0.25 },
       "rite": { "every": 150 }
+    },
+    {
+      "id": "market_stall",
+      "name": "Étal du marché",
+      "building": "bourgade_stall",
+      "look": "bourgade_stall",
+      "role": "workshop",
+      "age": 3,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 2 }],
+      "places": 1,
+      "workshop": {
+        "in": [{ "id": "smoked_fish", "n": 3 }],
+        "out": [{ "id": "rope", "n": 2 }],
+        "seconds": 20,
+        "inCap": 12,
+        "outCap": 8
+      }
     }
   ],
   "objectives": [

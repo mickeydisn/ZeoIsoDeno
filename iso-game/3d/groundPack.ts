@@ -57,15 +57,16 @@ vec3 packAt(float layer, vec2 t, float scale) {
 }
 `;
 
-/** The land: grass, dry grass, forest floor, sand and rock, blended from the map's colour `c` and the slope. */
+/** The land: grass, dry grass, sand and rock, blended from the map's colour `c` and the slope; the forest floor where `forest` says trees stand. */
 export const LAND_PACK = /* glsl */ `
-vec3 packLand(vec3 c, vec2 t, float up) {
+vec3 packLand(vec3 c, vec2 t, float up, float forest) {
   float l = dot(c, vec3(0.299, 0.587, 0.114));
   float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
   float rock = max(1.0 - smoothstep(0.05, 0.13, mx - mn), 1.0 - smoothstep(0.5, 0.68, up));
   float sand = smoothstep(0.5, 0.62, l) * smoothstep(0.02, 0.1, c.r - c.b) * (1.0 - rock);
   float dry = smoothstep(0.0, 0.14, c.r - c.g * 0.82) * (1.0 - sand) * (1.0 - rock);
-  float forest = (1.0 - smoothstep(0.22, 0.34, l)) * (1.0 - dry) * (1.0 - rock);
+  forest *= (1.0 - sand) * (1.0 - rock);
+  dry *= 1.0 - forest;
   float grass = max(0.0, 1.0 - rock - sand - dry - forest);
   vec3 sum = packAt(${at("grass")}, t, 0.55) * grass + packAt(${at("dry_grass")}, t, 0.55) * dry
     + packAt(${at("forest_floor")}, t, 0.5) * forest + packAt(${at("sand")}, t, 0.6) * sand + packAt(${at("rock")}, t, 0.35) * rock;
