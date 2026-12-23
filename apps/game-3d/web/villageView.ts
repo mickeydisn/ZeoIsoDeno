@@ -12,11 +12,14 @@ import type { Town } from "@iso-engine/game/worldTypes.ts";
 import type { ChunkWorld } from "../../../iso-game/3d/chunks.ts";
 import { Crowd } from "./crowd.ts";
 import { TownView } from "./townView.ts";
-import { onRoad } from "./villageTrips.ts";
+import { onRoad } from "@iso-engine/game/roadTrips.ts";
+import { type Block, blocksGeometry } from "./townProps.ts";
 import { geometryOf, modelOf } from "./works.ts";
 import { placeable } from "@iso-game/3d/placeable.ts";
 
 const MOST = 64;
+/** The bundles on the cart that leaves. */
+const BUNDLES: Block[] = [[-0.45, 0.45, -0.2, 0.55, 0.45, 0.55, "#b9a06a"], [0.05, 0.45, 0.15, 0.5, 0.55, 0.5, "#a8553c"], [-0.2, 0.9, -0.05, 0.4, 0.3, 0.4, "#e0cfa0"]];
 
 /** A village as a town of the same rank, for the drawing: ids from 1000, apart from the towns of the player. */
 export function villagesAsTowns(s: GameState, rules: Rules): Town[] {
@@ -34,6 +37,7 @@ export class VillageView {
   private walkers = new Crowd(MOST);
   private carts = new THREE.Group();
   private cart: THREE.BufferGeometry | null = null;
+  private bundles = blocksGeometry(BUNDLES);
   private at = new THREE.Vector3();
 
   constructor(private height: (x: number, z: number) => number | null, private material: THREE.Material, world?: ChunkWorld, shadows = false) {
@@ -53,13 +57,14 @@ export class VillageView {
     for (const p of onRoad(s, rules)) {
       const y = this.height(p.x, p.y);
       if (y === null) continue; // that ground is not loaded
-      if (p.kind === "walker") this.walkers.put(n++, this.at.set(p.x, y, p.y), p.turn, 0.85, "none", n, true);
+      if (p.kind === "walker") this.walkers.put(n++, this.at.set(p.x, y, p.y), p.turn, 1.05, n % 2 ? "farmer" : "builder", n, true);
       else {
         const def = rules.builds.find((b) => b.id === "carriage"), model = def && modelOf(def, 0, Math.max(s.age, def.age));
         if (!model) continue;
         this.cart ??= geometryOf(placeable(model, { x: 0, y: 0, r: 0, seed: 0 }));
         let mesh = this.carts.children[c] as THREE.Mesh | undefined;
-        if (!mesh) this.carts.add(mesh = new THREE.Mesh(this.cart, this.material));
+        if (!mesh) this.carts.add(mesh = new THREE.Mesh(this.cart, this.material).add(new THREE.Mesh(this.bundles, this.material)) as THREE.Mesh);
+        mesh.children[0].visible = !!p.loaded;
         mesh.position.set(p.x, y + 0.03, p.y);
         mesh.rotation.y = p.turn;
         mesh.visible = true;

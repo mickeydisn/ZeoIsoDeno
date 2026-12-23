@@ -43,6 +43,7 @@ export function checkMachineSettings(r: Reader, s: Record<string, unknown>, out:
   out.upgradeBack = opt(s.upgradeBack, "upgradeBack", d.upgradeBack, 0, 1);
   out.fuelCap = Math.floor(opt(s.fuelCap, "fuelCap", d.fuelCap, 1, 10000));
   out.beltPerMin = opt(s.beltPerMin, "beltPerMin", d.beltPerMin, 1, 100000);
+  out.underMax = opt(s.underMax, "underMax", d.underMax, 1, 20);
   out.beltPower = opt(s.beltPower, "beltPower", d.beltPower, 0, 1000);
   if (s.trailSteps !== undefined) out.trailSteps = Math.floor(r.num(s.trailSteps, "settings.trailSteps", 20, 1, 100000));
 }

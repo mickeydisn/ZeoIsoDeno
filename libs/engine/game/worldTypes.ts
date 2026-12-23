@@ -164,6 +164,8 @@ export interface Town {
   larder?: Stack[];
   next?: number;
   made?: number;
+  /** When the last group from the camp left for it (settlers.ts). */
+  sentAt?: number;
 }
 
 export interface Link {
@@ -252,6 +254,9 @@ export type WorldEvent =
   | { type: "traded"; id: string; trust: number }
   | { type: "newcomers"; id: string }
   | { type: "peopleSent"; id: string; n: number }
+  /** The shops of the street (street.ts): an evening at the theatre, and the feast the town asks. */
+  | { type: "show"; n: number }
+  | { type: "feteAsked"; build: string }
   | { type: "villageGrew"; id: string; rank: number }
   | { type: "villageGift"; id: string; item: string; n: number }
   | { type: "townFounded"; id: number }

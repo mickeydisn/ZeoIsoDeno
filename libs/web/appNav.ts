@@ -77,6 +77,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Asset",
   },
   {
+    id: "generator-sound",
+    icon: "🔊",
+    name: "Sound Workshop",
+    path: "/generator-sound/",
+    hint: "Sound effects made by calculation: layers, frequencies, a scene, WAV export",
+    section: "Asset",
+  },
+  {
     id: "asset-sheet-editor",
     icon: "✏️",
     name: "Sheet Editor",
@@ -106,6 +114,14 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "Voxel Environment",
     path: "/asset-voxel-env/",
     hint: "Procedural trees, rocks and plants: models, variants, sheets",
+    section: "3D Asset Creator",
+  },
+  {
+    id: "asset-voxel-building",
+    icon: "🛖",
+    name: "Voxel Building",
+    path: "/asset-voxel-building/",
+    hint: "Every single building of the 3D game: view, colours, 2D iso sheet",
     section: "3D Asset Creator",
   },
   {

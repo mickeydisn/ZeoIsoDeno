@@ -12,6 +12,10 @@ import type { GameState, Rules, Stack, Why } from "./types.ts";
 /** The age of the first locomotive (steam). */
 export const TRAIN_AGE = 7;
 export const MAX_WAGONS = 4;
+/** The age of the electric locomotive. */
+export const ELECTRIC_AGE = 9;
+/** What the electric locomotive costs (the steam one: `TRAIN_COSTS.loco`). */
+export const ELECTRIC_COST: Stack[] = [{ id: "steel", n: 14 }, { id: "wire", n: 10 }];
 export const TRAIN_COSTS: Record<"station" | "loco" | "wagon", Stack[]> = {
   station: [{ id: "wood", n: 10 }, { id: "iron_ingot", n: 2 }],
   loco: [{ id: "iron_ingot", n: 12 }],
@@ -46,7 +50,7 @@ function pay(c: Ctx, cost: Stack[]): Why | null {
   return null;
 }
 
-const priceOf = (wagons: number): Stack[] => [...TRAIN_COSTS.loco, ...TRAIN_COSTS.wagon.map((x) => ({ id: x.id, n: x.n * wagons }))].reduce<Stack[]>((all, x) => {
+const priceOf = (wagons: number, electric = false): Stack[] => [...(electric ? ELECTRIC_COST : TRAIN_COSTS.loco), ...TRAIN_COSTS.wagon.map((x) => ({ id: x.id, n: x.n * wagons }))].reduce<Stack[]>((all, x) => {
   const same = all.find((y) => y.id === x.id);
   if (same) same.n += x.n;
   else all.push({ ...x });
@@ -104,14 +108,16 @@ export function railAction(c: Ctx, a: RailOp): Why | null {
     const line = connected(net, head);
     const used = rail.trains.filter((t) => t.tiles.some((k) => line.has(k))).reduce((n, t) => n + lengthOf(t), 0);
     if (rail.trains.length && used + lengthOf({ wagons }) > line.size / 2) return { code: "line_full" };
-    const no = pay(c, priceOf(wagons));
+    const electric = a.electric === true;
+    if (electric && s.age < ELECTRIC_AGE) return { code: "age_low", vars: { build: "Locomotive électrique" } };
+    const no = pay(c, priceOf(wagons, electric));
     if (no) return no;
     const at = tiles.length - 1;
-    rail.trains.push({ id: nextId, wagons, tiles, at, clear: at, speed: 0, cargo: [], coal: 0, stops: [], stop: 0, waiting: false, waited: 0, acc: 0 });
+    rail.trains.push({ id: nextId, wagons, tiles, at, clear: at, speed: 0, cargo: [], coal: 0, stops: [], stop: 0, waiting: false, waited: 0, acc: 0, ...(electric ? { electric } : {}) });
   } else if (!train) {
     return unknown;
   } else if (a.op === "removeTrain") {
-    const no = refund(c, [...priceOf(train.wagons), { id: "coal", n: Math.floor(train.coal) }, ...train.cargo]);
+    const no = refund(c, [...priceOf(train.wagons, train.electric), { id: "coal", n: Math.floor(train.coal) }, ...train.cargo]);
     if (no) return no;
     rail.trains = rail.trains.filter((t) => t !== train);
   } else if (a.op === "schedule") {

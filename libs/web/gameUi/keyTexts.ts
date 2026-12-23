@@ -7,7 +7,7 @@ import { defaultKeys, keyName } from "./settings.ts";
 const TEXTS: Record<string, string> = {
   ui_controls: "{avancer}{gauche}{reculer}{droite} : marcher · Clic maintenu : récolter, bâtir · {construire} : bâtiments · {sentier} : sentier · {sac} : sac · Molette : zoom",
   ui_build_help: "Clic : poser · {tourner} : tourner · Échap ou clic droit : annuler",
-  ui_path_help2: "Glisser : tracer · {tourner} : autre coude · Maj : ligne droite · Clic droit glissé : effacer · Échap : annuler",
+  ui_path_help2: "Glisser : la route suit ta souris · Reviens en arrière : elle se raccourcit · Maj : ligne droite · {tourner} : tracé automatique · Clic droit glissé : effacer · Échap : annuler",
   ui_site: "Tiens le clic sur le chantier pour bâtir ({n} %)",
   ui_wreck: "Tiens le clic sur la capsule pour la fouiller ({n} %)",
   ui_slot_empty: "Case {n} vide : Maj + son chiffre y range ce que tu tiens.",

@@ -66,7 +66,7 @@ function unload(c: Ctx, t: Train, st: Station, n: number): number {
 
 /** One step at a stop. */
 export function serve(c: Ctx, t: Train, st: Station, until: string, dt: number): void {
-  const need = Math.floor(COAL_TANK - t.coal);
+  const need = t.electric ? 0 : Math.floor(COAL_TANK - t.coal);
   if (need > 0) t.coal += fromReserves(c, "coal", need);
   if (until === "time") return;
   t.acc = Math.min(t.acc + LOAD_PER_SEC * dt, LOAD_PER_SEC);

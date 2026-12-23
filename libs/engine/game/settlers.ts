@@ -9,7 +9,8 @@ import { placeOf } from "./parts.ts";
 import { inReserve } from "./cityNeeds.ts";
 import { spend, toReserves } from "./stock.ts";
 import { release } from "./walking.ts";
-import type { Citizen, GameState, Rules, Stack, Why } from "./types.ts";
+import { TOWN_RANKS, townPeople, townRank } from "./townLife.ts";
+import type { Citizen, GameState, Point, Rules, Stack, Why } from "./types.ts";
 import type { NeighbourDef } from "./worldTypes.ts";
 
 /** People sent to a village for it to be a Hameau, a Village, a Bourg, a Ville (the ranks 1 to 4 of `TOWN_RANKS`). */
@@ -43,13 +44,40 @@ function foodFor(s: GameState, rules: Rules, n: number): { food: Stack[]; have: 
   return { food, have };
 }
 
-/** Why no group can leave for this village now, or null. */
-export function cannotSend(s: GameState, rules: Rules, def: NeighbourDef): Why | null {
-  if (def.age > s.age || s.planet) return { code: "unknown" };
-  const at = placeOf(s, rules, def);
-  if (!revealed(s, rules, at.x, at.y)) return { code: "in_fog" };
-  if (villagePeople(s, def.id) >= VILLAGE_MOST) return { code: "village_full" };
-  const sent = s.neighbours?.[def.id]?.sentAt, left = sent === undefined ? 0 : sent + restSeconds(rules) - s.time;
+/** Where a group can go: a neighbour village, or a town of the player ("town:1"). */
+export interface Destination {
+  id: string;
+  name: string;
+  people: number;
+  /** The people needed for each rank it can still take: the last one is full. */
+  steps: number[];
+  at: Point;
+  sentAt?: number;
+}
+
+/** A town takes people up to a Ville of `TOWN_RANKS`. */
+export const TOWN_STEPS = TOWN_RANKS.slice(1).map(([, n]) => n);
+export const townKey = (id: number) => `town:${id}`;
+
+export function destination(s: GameState, rules: Rules, id: string): Destination | null {
+  const town = s.towns?.find((t) => townKey(t.id) === id);
+  if (town) return { id, name: town.name, people: townPeople(town), steps: TOWN_STEPS, at: town, sentAt: town.sentAt };
+  const def = rules.neighbours?.find((v) => v.id === id);
+  if (!def || def.age > s.age) return null;
+  return { id, name: def.name, people: villagePeople(s, id), steps: VILLAGE_STEPS, at: placeOf(s, rules, def), sentAt: s.neighbours?.[id]?.sentAt };
+}
+
+/** Every place a group may go: the towns of the player first, then the villages of the age. */
+export const destinations = (s: GameState, rules: Rules): Destination[] =>
+  [...(s.towns ?? []).map((t) => townKey(t.id)), ...(rules.neighbours ?? []).map((v) => v.id)].flatMap((id) => destination(s, rules, id) ?? []);
+
+/** Why no group can leave for this place now, or null. */
+export function cannotSend(s: GameState, rules: Rules, id: string): Why | null {
+  const d = destination(s, rules, id);
+  if (!d || s.planet) return { code: "unknown" };
+  if (!revealed(s, rules, d.at.x, d.at.y)) return { code: "in_fog" };
+  if (d.people >= d.steps[d.steps.length - 1]) return { code: "village_full" };
+  const left = d.sentAt === undefined ? 0 : d.sentAt + restSeconds(rules) - s.time;
   if (left > 0) return { code: "village_rest", vars: { n: Math.ceil(left) } };
   const group = groupSize(rules), need = group + keptAtHome(rules);
   if (jobless(s).length < need) return { code: "village_few", vars: { n: need } };
@@ -58,19 +86,26 @@ export function cannotSend(s: GameState, rules: Rules, def: NeighbourDef): Why |
 }
 
 export function sendPeople(c: Ctx, id: string): Why | null {
-  const { s, rules } = c, def = rules.neighbours?.find((v) => v.id === id);
-  if (!def) return { code: "unknown" };
-  const no = cannotSend(s, rules, def);
+  const { s, rules } = c;
+  const no = cannotSend(s, rules, id);
   if (no) return no;
   const group = groupSize(rules);
   spend(c, foodFor(s, rules, group).food);
   const leaving = new Set(jobless(s).slice(0, group));
   for (const z of leaving) release(c, z);
   s.citizens = s.citizens.filter((z) => !leaving.has(z));
+  const town = s.towns?.find((t) => townKey(t.id) === id);
+  c.events.push({ type: "peopleSent", id, n: group });
+  if (town) {
+    // they move in; the town asks planks for their houses by itself (townLife.ts)
+    const before = townRank(town);
+    s.towns = s.towns!.map((t) => t === town ? { ...t, people: townPeople(t) + group, sentAt: s.time } : t);
+    if (townRank({ ...town, people: townPeople(town) + group }) > before) c.events.push({ type: "townRank", id: town.id, rank: townRank({ ...town, people: townPeople(town) + group }) });
+    return null;
+  }
   const old = s.neighbours?.[id] ?? { trust: 0, trades: 0, nextAt: 0 };
   const before = villagePeople(s, id), people = before + group;
   s.neighbours = { ...s.neighbours, [id]: { ...old, people, sentAt: s.time, gift: old.gift ?? s.time + giftSeconds(rules) } };
-  c.events.push({ type: "peopleSent", id, n: group });
   if (villageRank(people) > villageRank(before)) c.events.push({ type: "villageGrew", id, rank: villageRank(people) });
   return null;
 }

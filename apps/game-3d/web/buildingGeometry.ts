@@ -7,7 +7,7 @@
 import type * as THREE from "three";
 import { placeable, type PlaceOpts, variantOf, VARIANTS } from "@iso-game/3d/placeable.ts";
 import type { BuildingMesh } from "@iso-game/3d/buildings.ts";
-import type { PartModel } from "./movingParts.ts";
+import type { PartModel } from "../../../libs/3d/movingParts.ts";
 
 export interface SharedModel {
   geometry: THREE.BufferGeometry;

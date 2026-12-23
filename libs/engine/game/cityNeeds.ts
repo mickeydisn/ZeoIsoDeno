@@ -24,7 +24,7 @@ export function peopleByKind(s: GameState): Record<Kind, number> {
 }
 
 /** A paved path runs along one side of the home. */
-const paved = (s: GameState, p: Placed) =>
+export const paved = (s: GameState, p: Placed) =>
   p.cells.some((k) => [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([dx, dy]) => {
     const t = s.paths[tileKey(k.x + dx, k.y + dy)];
     return t === "stone" || t === "flagstone" || t === "asphalt";
