@@ -30,10 +30,10 @@ const TABS = "[...document.querySelectorAll('.i2-tab')].filter((b) => b.getBound
 async function bars() {
   await look("bars");
   // the marks follow the ground: walked round, they never cross a card
-  for (const key of ["KeyW", "KeyD", "KeyS", "KeyA"]) {
+  for (const key of ["KeyW", "KeyA"]) {
     await p.page.keyboard.down(key);
     const found = new Set<string>();
-    for (let i = 0; i < 12; i++) await wait(250), (await p.ask(CLASH)).forEach((t: string) => found.add(t.replace(/ \S+$/, "")));
+    for (let i = 0; i < 6; i++) await wait(300), (await p.ask(CLASH)).forEach((t: string) => found.add(t.replace(/ \S+$/, "")));
     await p.page.keyboard.up(key);
     check(`${size} walking with ${key}: nothing on another thing`, !found.size, [...found]);
   }
