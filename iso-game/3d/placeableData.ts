@@ -122,6 +122,9 @@ export const PLACEABLES: PlaceableDef[] = [
   { id: "bourgade_quay", label: "Quai de bois", w: 2, h: 2 },
   { id: "bourgade_nets", label: "Filets", w: 2, h: 1 },
   { id: "bourgade_crane", label: "Grue de quai", w: 2, h: 2 },
+  { id: "bourgade_load_crate", label: "Caisses", w: 1, h: 1 },
+  { id: "bourgade_load_sacks", label: "Sacs", w: 1, h: 1 },
+  { id: "bourgade_load_cask", label: "Tonneaux", w: 1, h: 1 },
 ];
 
 /** Les constructions de l'âge 2 : leur `fill` (0 à 100) fait grandir le tas de sortie. */
@@ -332,6 +335,9 @@ const ENTRIES: Entry[] = [
   settlement("quay", "Quay", "Town: a wooden quay on piles. 2 x 2."),
   settlement("nets", "Nets", "Town: a drying net and baskets of fish. 2 x 1."),
   settlement("crane", "Crane", "Town: a wooden quay crane. 2 x 2."),
+  settlement("load_crate", "Crates", "Town: two plank crates, a load of a ship. 1 x 1."),
+  settlement("load_sacks", "Sacks", "Town: a small pile of sacks, a load of a ship. 1 x 1."),
+  settlement("load_cask", "Barrels", "Town: two barrels, a load of a ship. 1 x 1."),
 ];
 
 /** Tout ce que `placeable` lit : les configs, les looks et les kits (les mêmes formes que les fichiers de papa). */

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "town",
+  "style": "lowpoly",
+  "description": "Town: two barrels, a load of a ship. 1 x 1.",
+  "palette": {},
+  "params": {
+    "piece": "bourgade_load_cask"
+  }
+}

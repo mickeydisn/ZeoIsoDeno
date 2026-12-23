@@ -24,7 +24,11 @@
     "rock": { "scale": 1.6, "relief": 1.5 },
     "soil": { "scale": 1.0 },
     "concrete": { "contrast": 0.7 },
-    "paint": { "color": 0.3 }
+    "paint": { "color": 0.3 },
+    "grass": { "color": 0.35 },
+    "dry_grass": { "color": 0.45 },
+    "forest_floor": { "color": 0.5, "contrast": 0.85 },
+    "sand": { "color": 0.35, "contrast": 0.8 }
   },
   "kinds": {
     "bark": "bark", "stripped": "stripped", "wood": "planks", "hide": "hide", "skin": "hide", "bone": "bone", "rock": "rock",

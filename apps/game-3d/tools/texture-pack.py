@@ -78,9 +78,9 @@ def prepare(quarter, conf):
 def build(src, out):
     layers, albedos, datas = [], [], []
     for n, ids in enumerate(CONF["grids"], 1):
-        path = src / f"textures-{n}.png"
-        if not path.exists():
-            print(f"missing {path.name}: {', '.join(ids)} keep the drawn pattern")
+        path = next((q for q in (src / f"textures-{n}.png", src / f"textures-{n}.jpg") if q.exists()), None)
+        if not path:
+            print(f"missing textures-{n}: {', '.join(ids)} keep the drawn pattern")
             continue
         for name, quarter in zip(ids, quarters(Image.open(path))):
             conf = {**CONF["defaults"], **CONF["layers"].get(name, {})}
