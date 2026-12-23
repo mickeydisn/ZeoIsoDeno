@@ -22,7 +22,7 @@ export function shownOver(rules: Rules, p: Placed): string | null {
 }
 
 export class DetailView {
-  readonly root = h("div", { style: { position: "fixed", inset: "0", pointerEvents: "none", zIndex: "3" } });
+  readonly root = h("div", { style: { position: "fixed", inset: "0", "pointer-events": "none", "z-index": "3" } });
   private icons: HTMLElement[] = [];
   private rings: { id: number; el: HTMLElement; left: number }[] = [];
   on = false;
@@ -32,9 +32,9 @@ export class DetailView {
   }
 
   blink(id: number): void {
-    const el = h("div", { class: "jeu-pasted", style: { position: "absolute", width: "56px", height: "56px", margin: "-28px 0 0 -28px", border: "4px solid #ffd36b", borderRadius: "50%", boxShadow: "0 0 14px #ffd36b" } });
+    const el = h("div", { class: "jeu-pasted", style: { position: "absolute", width: "56px", height: "56px", margin: "-28px 0 0 -28px", border: "4px solid #ffd36b", "border-radius": "50%", "box-shadow": "0 0 14px #ffd36b" } });
     this.root.append(el);
-    el.animate([{ opacity: 1 }, { opacity: 0.1 }, { opacity: 1 }], { duration: 400, iterations: 4 });
+    el.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 400, iterations: 4 });
     this.rings.push({ id, el, left: 1.6 });
   }
 
@@ -44,7 +44,7 @@ export class DetailView {
       for (const p of s.placed) {
         const item = shownOver(rules, p), at = item && n < MAX ? screen(p) : null;
         if (!at || at.x < 0 || at.y < 0 || at.x > innerWidth || at.y > innerHeight) continue;
-        const el = this.icons[n] ??= this.root.appendChild(h("i", { style: { position: "absolute", width: "34px", height: "34px", margin: "-17px 0 0 -17px", background: "center / 28px no-repeat rgba(20, 20, 20, 0.75)", borderRadius: "6px" } }));
+        const el = this.icons[n] ??= this.root.appendChild(h("i", { style: { position: "absolute", width: "34px", height: "34px", margin: "-17px 0 0 -17px", background: "center / 28px no-repeat rgba(20, 20, 20, 0.75)", "border-radius": "6px" } }));
         if (el.dataset.item !== item) (el.dataset.item = item!, el.style.backgroundImage = `url(${iconUrl(item!)})`);
         el.style.left = `${at.x}px`, el.style.top = `${at.y}px`, el.style.display = "block";
         n++;

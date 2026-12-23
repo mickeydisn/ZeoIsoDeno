@@ -110,14 +110,14 @@ export function sorterBody(s: GameState, rules: Rules, p: Placed): HTMLElement[]
   const picked = p.conf?.only?.[0] ?? "";
   return [
     h("h3", {}, "Le bras prend"),
+    keysHint(), // above the grid, which takes the height that is left
     h("div", { class: "pick" }, h("button", { type: "button", class: picked ? "" : "on", dataset: { filter: "" } }, "Tout")),
     h("div", { class: "grid" }, ...seen(s, rules, p).map((i) => h("button", { type: "button", class: `cell ${i.id === picked ? "on" : picked ? "closed" : ""}`, title: nameOf(rules, i.id), dataset: { item: i.id, filter: i.id } }, h("i", { style: { "background-image": `url(${iconUrl(i.id)})` } })))),
-    keysHint(),
   ];
 }
 
 /** How to copy these settings to another building. */
-export const keysHint = () => h("p", { class: "help" }, `${keyName("copier")} : copier les réglages · ${keyName("coller")} : les coller · Alt : les voir`);
+export const keysHint = () => h("p", { class: "keys-hint" }, `${keyName("copier")} : copier les réglages · ${keyName("coller")} : les coller · Alt : les voir`);
 
 /** Why nobody came for the place asked, in five words. A free citizen who builds finishes first, then comes. */
 export function whyNobody(s: GameState, rules: Rules): string {
