@@ -109,6 +109,9 @@ const crouch = (k: number): Pose => ({
   armR: [[52, 12, -4], [40, 30, -6], [62, 4, -8], [46, 45, -4]][k] as Arm,
 });
 
+/** Down on the ground, legs out, the hands on the knees. */
+const sit: Pose = { legL: [86, 92], legR: [78, 84], lean: 6, armL: [44, 34, 0], armR: [44, 34, 0] };
+
 const loop = (label: string, frames: number, look: Look, pose: (f: number) => Pose): Anim => ({ label, frames, draw: (f) => person(look, pose(f)) });
 
 export function astronautAnims(): Anim[] {
@@ -146,5 +149,6 @@ export function tradeAnims(trade: Trade, female: boolean): Anim[] {
     loop(p + "walk", WALK, L, (f) => held(stride(f))),
     loop(p + "carry", WALK, L, (f) => ({ ...stride(f), armL: [48, 42, -4], armR: [48, 42, -4], lean: -3, crate: true })),
     loop(p + "work", 4, L, (k) => work(trade, k)),
+    loop(p + "sit", 1, L, () => sit),
   ];
 }

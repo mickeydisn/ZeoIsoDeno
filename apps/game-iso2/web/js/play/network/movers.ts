@@ -50,7 +50,7 @@ export class Movers {
       add(id, (ahead) => {
         const at = sailing(time(ahead) + offset, sail), points = at.back ? [...way].reverse() : way;
         const p = onLine(points, at.back ? 1 - at.t : at.t), cargo = typeof item === "string" ? item : item(at.back);
-        return { x: p.x, y: p.y, z: ground(p.x, p.y), label: `veh_${look}`, dir: heading8(p.dx, p.dy), ...(cargo ? { over: [{ label: `good_${cargo}`, dx: 0, dy: -18 }] } : {}) };
+        return { x: p.x, y: p.y, z: ground(p.x, p.y), label: `veh_${look}`, dir: heading8(p.dx, p.dy), ...(cargo ? { over: [{ label: `good_${cargo}`, dx: 0, dy: -18, dir: "NE" }] } : {}) };
       });
 
     const place = (id: number): Point | undefined => id === 0 ? s.home ?? s.world.arrival : s.towns?.find((t) => t.id === id);
@@ -93,7 +93,7 @@ export class Movers {
       add(`robot:${r.id}`, (ahead) => {
         const t = Math.min(0.6, (now - k.since) / 1000 + ahead), x = k.x + k.vx * t, y = k.y + k.vy * t;
         const dir = heading8(k.vx || (next ? next.x - x : 1), k.vy || (next ? next.y - y : 0));
-        return { x, y, z: road(x, y), label: "veh_robot_porteur", dir, fps: k.vx || k.vy ? 8 : 0, ...(r.carry?.n ? { over: [{ label: `good_${r.carry.id}`, dx: 0, dy: -30 }] } : {}) };
+        return { x, y, z: road(x, y), label: "veh_robot_porteur", dir, fps: k.vx || k.vy ? 8 : 0, ...(r.carry?.n ? { over: [{ label: `good_${r.carry.id}`, dx: 0, dy: -30, dir: "NE" }] } : {}) };
       });
     }
     onRoad(s, rules).forEach((g, i) => {

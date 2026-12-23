@@ -6,6 +6,7 @@ import type { Citizen, GameState, Rules } from "../../../../../libs/engine/game/
 import { citizenTrade, type Trade } from "../../../../../libs/engine/game/trades.ts";
 import type { SceneDir, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
 import { dirOf } from "./walk.ts";
+import { byTheFire, facing, goodsOver, walkFps, working } from "./folk.ts";
 
 /** Farther than this from where it is drawn, it is put there at once (tiles). */
 const JUMP = 4;
@@ -13,7 +14,7 @@ const JUMP = 4;
 const TRADE_EVERY = 2;
 /** A walker stops this long after its last way ends (ms): between two ticks it does not mark time. */
 const REST = 120;
-const FPS = { stand: 2, walk: 9, carry: 8, work: 6 };
+const FPS = { stand: 2, work: 6, sit: 1 };
 
 interface Shown {
   trade: Trade;
@@ -30,8 +31,6 @@ const placeOf = (w: Shown, now: number) => {
   const k = w.ms > 0 ? Math.min(1, (now - w.at) / w.ms) : 1;
   return { x: w.from.x + (w.to.x - w.from.x) * k, y: w.from.y + (w.to.y - w.from.y) * k };
 };
-
-const working = (z: Citizen): boolean => z.phase === "build" || ((z.phase === "gather" || z.phase === "cut") && !z.why);
 
 export class People {
   private shown = new Map<number, Shown>();
@@ -58,7 +57,7 @@ export class People {
       if (now - w.tradeAt > TRADE_EVERY * 1000) w.trade = citizenTrade(s, rules, z), w.tradeAt = now + (z.id % 10) * 50;
       if (z.x !== w.to.x || z.y !== w.to.y) this.go(w, z, now, speed);
       if (inside(z)) continue;
-      out.push(this.sprite(w, z, now, deck));
+      out.push(this.sprite(w, z, s, rules, now, deck));
     }
     for (const id of this.shown.keys()) if (!alive.has(id)) this.shown.delete(id);
     return out;
@@ -72,11 +71,16 @@ export class People {
     if (far > 0.05) w.dir = dirOf(dx, dy);
   }
 
-  private sprite(w: Shown, z: Citizen, now: number, deck: (x: number, y: number) => number): SceneSprite {
+  private sprite(w: Shown, z: Citizen, s: GameState, rules: Rules, now: number, deck: (x: number, y: number) => number): SceneSprite {
     const walks = w.ms > 0 && now < w.at + w.ms + REST;
-    const gesture = walks ? (z.carry?.n ? "carry" : "walk") : working(z) ? "work" : "stand";
+    const fire = walks ? undefined : byTheFire(s, rules, z);
+    const gesture = walks ? (z.carry?.n ? "carry" : "walk") : fire ? "sit" : working(z) ? "work" : "stand";
+    const dir = fire ?? (gesture === "work" ? facing(s, z) : undefined) ?? w.dir;
+    // the legs go at the pace of the ground covered
+    const way = Math.hypot(w.to.x - w.from.x, w.to.y - w.from.y), fps = gesture === "walk" || gesture === "carry" ? walkFps(w.ms > 0 ? way / w.ms * 1000 : 0) : FPS[gesture];
+    const over = goodsOver(z);
     const base = {
-      kind: "sprite" as const, id: `man-${z.id}`, label: `man_${w.trade}_${z.id % 2 ? "f" : "m"}_${gesture}`, w: 1, h: 1, dir: w.dir, fps: FPS[gesture],
+      kind: "sprite" as const, id: `man-${z.id}`, label: `man_${w.trade}_${z.id % 2 ? "f" : "m"}_${gesture}`, w: 1, h: 1, dir, fps, ...(over ? { over } : {}),
     };
     // the same words while it walks: the worker keeps the time it received them
     const up = deck(w.to.x, w.to.y), from = walks ? deck(w.from.x, w.from.y) : up, lift = from || up ? { lift: from } : {};

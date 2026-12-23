@@ -35,6 +35,11 @@
       "row": 24,
       "label": "man_smith_f_work",
       "frames": 4
+    },
+    {
+      "row": 32,
+      "label": "man_smith_f_sit",
+      "frames": 1
     }
   ]
 }
