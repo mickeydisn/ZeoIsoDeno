@@ -14,7 +14,7 @@ import { beast, beastScale } from "@iso-engine/asset/isoLife/animals.ts";
 import { cargoPlane, porter } from "@iso-engine/asset/isoLife/machines.ts";
 import { vivid } from "@iso-engine/generator/voxelBuilding/placeable/kitPolys.ts";
 import { TRAINS } from "@iso-engine/generator/voxelBuilding/placeable/trainFigures.ts";
-import { CART, PORTER } from "@iso-engine/asset/isoLife/scale.ts";
+import { CARGO_SHIP, CART, PLANE, PORTER, STEAMER } from "@iso-engine/asset/isoLife/scale.ts";
 
 export { TRAINS } from "@iso-engine/generator/voxelBuilding/placeable/trainFigures.ts";
 
@@ -56,7 +56,11 @@ export function cart(frame: number): Poly[] {
 const smaller = (faces: Poly[], k: number): Poly[] => faces.map((f) => ({ ...f, pts: f.pts.map((p): Vec3 => [p[0] * k, p[1] * k, p[2] * k]) }));
 
 /** Drawn by the iso game itself, frame by frame. */
-const OWN: Record<string, [number, (frame: number) => Poly[]]> = { charrette: [6, cart], robot_porteur: [4, (f: number) => smaller(porter(f), PORTER)], avion: [3, cargoPlane], vapeur: [4, paddles] };
+const OWN: Record<string, [number, (frame: number) => Poly[]]> = {
+  charrette: [6, cart], robot_porteur: [4, (f: number) => smaller(porter(f), PORTER)],
+  avion: [3, (f: number) => smaller(cargoPlane(f), PLANE)], vapeur: [4, (f: number) => smaller(paddles(f), STEAMER)],
+  cargo: [1, () => smaller(placedPolys("cargo"), CARGO_SHIP)],
+};
 
 /** The smallest cell that holds the faces in every direction. */
 export function fitCell(faces: Poly[], turns: number[]): Cell {

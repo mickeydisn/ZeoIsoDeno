@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_veh_avion.png",
   "imgType": "anim",
-  "imgWidth": 480,
-  "imgHeight": 352,
+  "imgWidth": 616,
+  "imgHeight": 448,
   "anchor": [
-    240,
-    290
+    308,
+    365
   ],
   "footprint": [
     1,
