@@ -23,21 +23,25 @@ const SAID: Record<string, string> = {
   village_food: "Il manque des repas pour eux.",
 };
 
-export function sendPeopleRows(host: WindowHost, again: () => void): HTMLElement[] {
+/** What shows at once (the village nearest to its next rank) and what waits behind "Plus" (the others). */
+export function sendPeopleRows(host: WindowHost, again: () => void): { shown: HTMLElement[]; rest: HTMLElement[] } {
   const { state, rules } = host;
   const near = (rules.neighbours ?? []).filter((v) => v.age <= state.age);
-  if (!near.length || state.planet) return [];
+  if (!near.length || state.planet) return { shown: [], rest: [] };
   // only the villages already found: the others are one short line
   const villages = near.filter((v) => cannotSend(state, rules, v)?.code !== "in_fog");
-  if (!villages.length) return [h("div", { class: "dk-row" }, h("span", { class: "dk-muted" }, "Trouve un village voisin (carte M)."))];
+  if (!villages.length) return { shown: [h("div", { class: "dk-row" }, h("span", { class: "dk-muted" }, "Trouve un village voisin (carte M)."))], rest: [] };
+  const left = (id: string) => VILLAGE_STEPS.find((n) => n > villagePeople(state, id)) ?? 1e9;
+  villages.sort((a, b) => left(a.id) - villagePeople(state, a.id) - (left(b.id) - villagePeople(state, b.id)));
   const row = (...parts: (Node | string)[]) => h("div", { class: "dk-row" }, ...parts);
   const icon = (id: string) => h("img", { attrs: { src: iconUrl(id), alt: nameOf(rules, id), title: nameOf(rules, id), width: "22", height: "22" } });
   const group = groupSize(rules), food = (rules.settings.foods ?? []).reduce((n, id) => n + inReserve(state, rules, id), 0);
-  const out = [
+  const shown = [
     row(h("b", {}, "Envoyer du monde"), h("span", { class: "grow" }, ""), h("b", {}, `👤 ${jobless(state).length} sans travail`)),
-    row(h("span", { class: "dk-muted" }, `${group} partent avec ${group} repas (tu as ${food}).`)),
   ];
+  const rest = [row(h("span", { class: "dk-muted" }, `${group} partent avec ${group} repas (tu as ${food}).`))];
   for (const v of villages) {
+    const out = v === villages[0] ? shown : rest;
     const people = villagePeople(state, v.id), rank = villageRank(people), no = cannotSend(state, rules, v);
     const step = VILLAGE_STEPS[rank] ?? VILLAGE_STEPS[rank - 1];
     const send = h("button", { type: "button", disabled: !!no, title: no ? SAID[no.code] ?? "" : "", onclick: () => (host.act({ type: "sendPeople", id: v.id }), again()) }, `Envoyer ${group} 🚶`);
@@ -53,5 +57,5 @@ export function sendPeopleRows(host: WindowHost, again: () => void): HTMLElement
     ));
     if (no?.code === "village_rest") out.push(row(h("span", { class: "dk-muted" }, `Il s'installe : encore ${no.vars!.n} s.`)));
   }
-  return out;
+  return { shown, rest };
 }

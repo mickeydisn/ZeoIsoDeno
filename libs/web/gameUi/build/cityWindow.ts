@@ -70,7 +70,9 @@ export const cityWindow: WindowDef = {
         button("Donner", () => host.act({ type: "city", give: true }), have < o.want.n), button("Non", () => host.act({ type: "city", give: false }))));
     }
 
-    out.push(...sendPeopleRows(host, again));
+    const send = sendPeopleRows(host, again);
+    out.push(...send.shown);
+    rest.push(...send.rest);
     // who lives here, and what they lack
     const people = peopleByKind(state);
     for (const [kind, label] of KINDS) {
