@@ -73,6 +73,6 @@ export function tent(x: number, y: number, r: number, h: number, role = "sail", 
 
 /** A lantern hung at the arm of its post (the owner refuses flags). */
 export const hangingLamp = (x: number, y: number, z: number, h: number, role = "flagRed"): Primitive[] => [
-  cyl("pole", 0.025, h, x, y, z, 5), box("pole", 0.2, 0.03, 0.03, x + 0.08, y, z + h - 0.04),
-  cyl("iron", 0.07, 0.025, x + 0.16, y, z + h - 0.1, 6), cyl(role, 0.055, 0.12, x + 0.16, y, z + h - 0.22, 6),
+  cyl("pole", 0.025, h, x, y, z, 4), box("pole", 0.2, 0.03, 0.03, x + 0.08, y, z + h - 0.04),
+  cyl("iron", 0.07, 0.025, x + 0.16, y, z + h - 0.1, 4), cyl(role, 0.055, 0.12, x + 0.16, y, z + h - 0.22, 4),
 ];
