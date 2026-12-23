@@ -32,3 +32,12 @@ Deno.test("repair: the label says what the click does", () => {
   assertEquals(label(camp([], []), "no_citizen"), "Poser une hutte");
   assertEquals(label(camp([], [home]), "no_citizen"), null); // a bed is empty: somebody is coming
 });
+
+Deno.test("repair: no Remplir button from too far, the rules would refuse", () => {
+  const rules = { ...world, settings: { tableReach: 4 }, builds: [{ id: "cut", age: 1, workshop: { in: [{ id: "stone", n: 1 }], out: [], inCap: 12 }, cost: [] }] } as unknown as Rules;
+  const cut = { id: 3, build: "cut", built: true, x: 0, y: 0, cells: [{ x: 0, y: 0 }], input: [] } as never;
+  const at = (x: number) => repairOf({ citizens: [], placed: [], unlocks: [], age: 1, player: { x, y: 0 }, inventory: { size: 1, slots: [{ id: "stone", n: 5 }] } } as unknown as GameState,
+    rules, { why: { code: "input_empty" }, status: "blocked" } as never, cut)?.label ?? null;
+  assertEquals(at(1), "Remplir");
+  assertEquals(at(30), null);
+});

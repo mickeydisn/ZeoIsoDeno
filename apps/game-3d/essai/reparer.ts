@@ -29,10 +29,31 @@ try {
     await wait(900);
     return !!at;
   }
+  const said = () => js("document.querySelector('.jeu-msg')?.textContent ?? ''");
+  const crew = () => js("globalThis.__jeu.session.state.citizens.filter((z) => z.job === globalThis.__cut).length");
+  /** Where a tile is on the screen. */
+  const screen = (t: { x: number; y: number }) => js(`(() => { const w = globalThis.__w3d, k = w.world.tileShift / 2, x = ${t.x} + k, z = ${t.y} + k,
+    V = w.camera.position.constructor, v = new V(x, w.world.groundAt(x, z)?.y ?? 0, z).project(w.camera), r = document.querySelector('canvas').getBoundingClientRect();
+    return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; })()`);
+  /** Holds the left button from a tile to another, slowly: the game reads the mouse once per frame. */
+  async function drag(from: { x: number; y: number }, to: { x: number; y: number }) {
+    const a = await screen(from);
+    await page.mouse.move(a.x, a.y);
+    await wait(900);
+    check("the drag starts on the ground", await js(`document.elementFromPoint(${a.x}, ${a.y})?.tagName`) === "CANVAS");
+    await page.mouse.down();
+    await wait(600);
+    const b = await screen(to);
+    await page.mouse.move(b.x, b.y, { steps: 12 });
+    await wait(1200);
+    await page.mouse.up();
+    await wait(900);
+  }
   const tick = (seconds: number) => js(`(() => { for (let i = 0; i < ${seconds * 4}; i++) globalThis.__jeu.session.dispatch({ type: 'tick', dt: 0.25 }); })()`);
   const why = (id: number) => js(`globalThis.__why(${id})`);
   const sheet = async (id: number) => (await js(`globalThis.__jeu.hud.openDepot(${id})`), await wait(1200));
-  const shut = async () => (await page.keyboard.press("Escape"), await wait(600));
+  // never Escape blindly: with nothing open it opens the pause menu, which covers every later click
+  const shut = async () => (await js("(() => { globalThis.__jeu.setTool(null); globalThis.__jeu.hud.closePanel(); })()"), await wait(600));
   const mini = () => js("(() => { const e = document.querySelector('.mp-mini'); return !!e && e.getClientRects().length > 0; })()");
 
   await page.goto(`http://localhost:${port}/game-3d/`, { waitUntil: "load" });
@@ -69,52 +90,84 @@ try {
   }
   const huts = () => js("globalThis.__jeu.session.state.placed.filter((p) => globalThis.__jeu.rules.builds.find((b) => b.id === p.build)?.houses).length");
   await js("globalThis.__jeu.pickBuild(globalThis.__jeu.tool?.id ?? 'hut')");
-  for (const [x, y] of [[420, 430], [380, 300], [850, 520], [300, 560]]) {
+  // the hut is put by the mouse in a straight, free line with the workshop (above, below or right), on the ground of the screen
+  const spots = await js(`(() => { const j = globalThis.__jeu, s = j.session.state, w = globalThis.__w3d, c = s.placed.find((p) => p.id === globalThis.__cut);
+    const taken = new Set(s.placed.flatMap((p) => p.cells.map((t) => t.x + ',' + t.y)));
+    const free = (x, y) => !taken.has(x + ',' + y) && !j.works.blocked([{ x, y }]);
+    const seen = (x, y) => { const k = w.world.tileShift / 2, V = w.camera.position.constructor, v = new V(x + k, w.world.groundAt(x + k, y + k)?.y ?? 0, y + k).project(w.camera), r = document.querySelector('canvas').getBoundingClientRect();
+      return document.elementFromPoint(r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height)?.tagName === 'CANVAS'; };
+    const out = [];
+    for (let d = 5; d < 13; d++) for (const [ux, uy] of [[0, -1], [0, 1], [1, 0], [-1, 0]]) for (const side of [0, 1]) {
+      const at = { x: c.x + ux * d + (uy ? side : 0), y: c.y + uy * d + (ux ? side : 0) };
+      let ok = seen(at.x, at.y);
+      for (let a = 0; a < 2 && ok; a++) for (let b = 0; b < 2; b++) ok = ok && free(at.x + a, at.y + b);
+      for (let n = 1; n <= d + 1 && ok; n++) { const x = c.x + ux * n + (uy ? side : 0), y = c.y + uy * n + (ux ? side : 0); ok = seen(x, y) && (n < 2 || n >= d || free(x, y)); }
+      if (ok) out.push(at);
+    }
+    return out.slice(0, 5); })()`);
+  check("free places for the hut", spots.length > 0, spots);
+  for (const spot of spots) {
     if (await huts()) break;
-    await page.mouse.move(x, y);
-    await wait(600);
+    const q = await screen(spot);
+    await page.mouse.move(q.x, q.y);
+    await wait(900);
     await page.mouse.down();
     await wait(2500);
     await page.mouse.up();
     await wait(600);
   }
   check("hut placed by the mouse", await huts() > 0, await js("globalThis.__jeu.session.state.placed.map((p) => p.build + ' ' + p.built)"));
-  await page.keyboard.press("Escape");
+  await shut();
   // given: the site finished at once if the held click did not finish it, then time
   await js("globalThis.__jeu.session.state.placed.forEach((p) => { p.built = true; p.progress = 1; delete p.due; })");
   for (let i = 0; i < 20 && !(await js("globalThis.__jeu.session.state.citizens.some((z) => z.job === globalThis.__cut)")); i++) await tick(15);
-  check("a worker arrives and takes the post", await js("globalThis.__jeu.session.state.citizens.some((z) => z.job === globalThis.__cut)"), await js("globalThis.__jeu.session.state.citizens"));
+  check("somebody comes to live in the hut", await js("globalThis.__jeu.session.state.citizens.length > 0"), await js("globalThis.__jeu.session.state.citizens"));
   await sheet(await js("globalThis.__cut"));
   console.log("state after the worker:", await why(0));
   check("the red reason changed: nobody is no longer said", !(await why(0)).includes("Personne ne travaille"));
   await page.screenshot({ path: `${out}/1-habitant.png` as `${string}.png` });
 
-  // 1b. somebody free: "Ajouter un habitant" must send one at once
-  for (let i = 0; i < 20 && !(await js("globalThis.__jeu.session.state.citizens.some((z) => z.job === null)")); i++) await tick(15);
-  await shut();
-  await sheet(await js("globalThis.__cut"));
-  const crew = () => js("globalThis.__jeu.session.state.citizens.filter((z) => z.job === globalThis.__cut).length");
-  if (await press(".jeu-bag", "Ajouter un habitant")) {
-    await tick(2);
-    check("a second worker has the job", await crew() === 2, await js("globalThis.__jeu.session.state.citizens.map((z) => [z.job, z.why?.code])"));
+  // 2. no trail: the button takes the path tool; a drag with the mouse lays the trail, the worker comes, the red goes
+  const paths = () => js("Object.keys(globalThis.__jeu.session.state.paths).length");
+  const trail = await js("[...document.querySelectorAll('.jeu-bag .bx-change.fix')].map((b) => b.textContent).join()");
+  check("the button says to lay a trail", trail === "Tracer un sentier", trail);
+  if (await press(".jeu-bag", "Tracer un sentier")) {
+    check("the sheet closes, the path tool is in hand", await js("globalThis.__jeu.tool?.kind === 'path' && !document.querySelector('.jeu-bag').getClientRects().length"));
+    // the straight line between the two walls that face each other
+    const [from, to] = await js(`(() => { const s = globalThis.__jeu.session.state, R = globalThis.__jeu.rules;
+      const hut = s.placed.find((p) => R.builds.find((b) => b.id === p.build)?.houses), c = s.placed.find((p) => p.id === globalThis.__cut);
+      const near = hut.cells.flatMap((a) => c.cells.map((b) => [a, b])).filter(([a, b]) => a.x === b.x || a.y === b.y)
+        .sort((p, q) => Math.abs(p[0].x - p[1].x) + Math.abs(p[0].y - p[1].y) - Math.abs(q[0].x - q[1].x) - Math.abs(q[0].y - q[1].y))[0];
+      if (!near) return [null, null];
+      const [a, b] = near, step = { x: Math.sign(b.x - a.x), y: Math.sign(b.y - a.y) };
+      return [{ x: a.x + step.x, y: a.y + step.y }, { x: b.x - step.x, y: b.y - step.y }]; })()`);
+    check("the two buildings face each other", !!from);
+    const n = await paths();
+    await drag(from ?? { x: 0, y: 0 }, to ?? { x: 0, y: 0 });
+    check("a trail is laid by the drag", await paths() > n, { from, to, said: await said() });
+    await page.screenshot({ path: `${out}/2-sentier.png` as `${string}.png` });
+    await shut();
+    for (let i = 0; i < 20 && !(await crew()); i++) await tick(15);
+    check("the worker comes by the trail", await crew() === 1, await js("globalThis.__jeu.session.state.citizens.map((z) => [z.job, z.why?.code])"));
+    await sheet(await js("globalThis.__cut"));
+    const now = await why(0);
+    console.log("state after the trail:", now);
+    check("the red about the people and the trail is gone", !/Personne ne travaille|Pas de sentier/.test(now), now);
+    await page.screenshot({ path: `${out}/3-ouvrier.png` as `${string}.png` });
+    await shut();
   }
 
-  // 2. no trail: the button takes the path tool; a drag lays the trail
-  const trailText = await js("[...document.querySelectorAll('.jeu-bag .bx-change.fix')].map((b) => b.textContent).join()");
-  console.log("button now:", trailText);
-  if (trailText === "Tracer un sentier" && await press(".jeu-bag", "Tracer un sentier")) {
-    check("the path tool is in hand", await js("globalThis.__jeu.tool?.kind") === "path");
-    await shut();
-    const n = await js("Object.keys(globalThis.__jeu.session.state.paths).length");
-    await js("globalThis.__jeu.setTool({ kind: 'path' })");
-    await page.mouse.move(520, 420);
-    await page.mouse.down();
-    await page.mouse.move(760, 420, { steps: 12 });
-    await page.mouse.up();
-    await wait(900);
-    check("a trail is laid", await js("Object.keys(globalThis.__jeu.session.state.paths).length") > n);
-    await page.keyboard.press("Escape");
-  } else check("a trail button shows when there is no trail", false, trailText);
+  // 2b. somebody free (given: stone in the workshop and a second citizen): "Ajouter un habitant" sends him at once
+  await js(`(() => { const s = globalThis.__jeu.session.state, c = s.placed.find((p) => p.id === globalThis.__cut); c.input = [{ id: 'stone', n: 12 }]; c.conf = { ...c.conf, crew: 1 };
+    s.citizens = [...s.citizens.filter((z) => z.job === c.id).slice(0, 1), { ...s.citizens[0], id: 900, name: 'Bis', job: null, phase: 'idle', why: null, carry: null }]; })()`);
+  await tick(1);
+  console.log("state free:", await js("JSON.stringify(globalThis.__jeu.session.state.citizens.map((z) => [z.job, z.phase, z.why?.code]))"));
+  await sheet(await js("globalThis.__cut"));
+  if (await press(".jeu-bag", "Ajouter un habitant")) {
+    await tick(10);
+    check("a second worker has the job", await crew() === 2, await js("globalThis.__jeu.session.state.citizens.map((z) => [z.job, z.why?.code])"));
+  }
+  await shut();
 
   // 3. switched off: "Rallumer"
   await js("globalThis.__jeu.session.dispatch({ type: 'configure', id: globalThis.__cut, set: { off: true } })");
@@ -123,17 +176,24 @@ try {
   if (await press(".jeu-bag", "Rallumer")) check("switched on again", await js("!globalThis.__jeu.session.state.placed.find((p) => p.id === globalThis.__cut).conf?.off"));
   await shut();
 
-  // 4. empty entrance: "Remplir" from the bag (given: trails all around, a reserve)
+  // 4. empty entrance: "Remplir" from the bag (given: trails all around, a reserve, a relay with its porter)
   await js(`(() => { const j = globalThis.__jeu, s = j.session.state, c = s.placed.find((p) => p.id === globalThis.__cut);
     globalThis.__put(j.rules.builds.find((b) => b.role === 'depot').id, 0, 4);
     for (let i = -8; i < 8; i++) for (const dy of [2, 3]) s.paths[(c.x + i) + ',' + (c.y + dy)] = true;
+    const relay = globalThis.__put(j.rules.builds.find((b) => b.role === 'relay').id, 3, 4);
+    s.citizens.push({ ...s.citizens[0], id: 901, name: 'Porteur', job: relay, phase: 'work', why: null, carry: null });
     c.input = []; j.session.dispatch({ type: 'tick', dt: 1 }); })()`);
   await tick(20);
   await js("globalThis.__jeu.session.state.placed.find((p) => p.id === globalThis.__cut).input = []");
   await tick(1);
+  // given: the player stands beside the workshop (the bag fills from close by only)
+  await js("(() => { const w = globalThis.__w3d, c = globalThis.__jeu.session.state.placed.find((p) => p.id === globalThis.__cut), k = w.world.tileShift / 2; w.player.pos.x = c.x + k, w.player.pos.z = c.y - 1 + k; })()");
+  await wait(1500);
   await sheet(await js("globalThis.__cut"));
   console.log("state:", await why(0));
-  if (await press(".jeu-bag", "Remplir")) check("the entrance holds stone", await js("globalThis.__jeu.session.state.placed.find((p) => p.id === globalThis.__cut).input.some((x) => x.id === 'stone' && x.n > 0) || globalThis.__jeu.session.state.placed.find((p) => p.id === globalThis.__cut).cycle !== undefined"));
+  console.log("state fill:", await js("JSON.stringify([globalThis.__jeu.session.state.player, globalThis.__jeu.session.state.placed.filter((p) => p.id === globalThis.__cut).map((c) => [c.x, c.y, c.input, c.cycle]), [...document.querySelectorAll('.jeu-bag .bx-change, .jeu-bag .health')].map((e) => e.textContent), globalThis.__jeu.session.state.inventory.slots.find((x) => x.id === 'stone'), globalThis.__jeu.session.state.citizens.map((z) => [z.job, z.why?.code])])"));
+  await press(".jeu-bag", "Remplir");
+  check("the entrance holds stone", await js("globalThis.__jeu.session.state.placed.find((p) => p.id === globalThis.__cut).input.some((x) => x.id === 'stone' && x.n > 0) || globalThis.__jeu.session.state.placed.find((p) => p.id === globalThis.__cut).cycle !== undefined"));
   await shut();
 
   // 5. town: "Poser une hutte" arms a ghost site (the order's "Donner" is clicked by city.ts)
@@ -145,16 +205,27 @@ try {
   const placed = await js("globalThis.__jeu.session.state.placed.length");
   if (await press(".dk-root", "Poser une hutte")) {
     check("the town window leaves the way", await js("!document.querySelector('.dk-panel')?.getClientRects().length"));
-    for (const [x, y] of [[420, 430], [380, 300], [850, 520], [300, 560]]) {
-      await page.mouse.move(x, y);
-      await wait(600);
-      await page.mouse.down();
-      await wait(200);
-      await page.mouse.up();
-      await wait(900);
-      console.log("state said:", await js("document.querySelector('.jeu-msg')?.textContent"));
-      if (await js("globalThis.__jeu.session.state.placed.length") > placed) break;
-    }
+    // a free tile (the first run clicked on taken ground: that was the "sol déjà pris")
+    const free = await js(`(() => { const j = globalThis.__jeu, s = j.session.state, taken = new Set(s.placed.flatMap((p) => p.cells.map((c) => c.x + ',' + c.y)));
+      const around = [];
+      for (let dx = -16; dx <= 16; dx++) for (let dy = -16; dy <= 16; dy++) if (Math.abs(dx) + Math.abs(dy) > 3) around.push([dx, dy]);
+      for (const [dx, dy] of around.sort((a, b) => Math.hypot(...a) - Math.hypot(...b))) {
+        const x = Math.round(s.player.x) + dx, y = Math.round(s.player.y) + dy, cells = [];
+        for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) cells.push({ x: x + a, y: y + b });
+        const w = globalThis.__w3d, k = w.world.tileShift / 2, V = w.camera.position.constructor, v = new V(x + k, w.world.groundAt(x + k, y + k)?.y ?? 0, y + k).project(w.camera), r = document.querySelector('canvas').getBoundingClientRect();
+        if (document.elementFromPoint(r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height)?.tagName !== 'CANVAS') continue;
+        if (cells.every((c) => !taken.has(c.x + ',' + c.y) && !s.paths[c.x + ',' + c.y]) && !j.works.blocked(cells)) return { x, y };
+      } return null; })()`);
+    check("a free tile is found", !!free);
+    const q = await screen(free ?? { x: 0, y: 0 });
+    await page.mouse.move(q.x, q.y);
+    await wait(900);
+    await page.mouse.down();
+    await wait(200);
+    await page.mouse.up();
+    await wait(900);
+    console.log("state hut click:", await js(`JSON.stringify([document.elementFromPoint(${q.x}, ${q.y})?.tagName, !!globalThis.__jeu.armed, globalThis.__jeu.session.state.placed.map((p) => p.build)])`));
+    console.log("free tile", JSON.stringify(free), "said:", await said());
     check("a hut site is laid", await js("globalThis.__jeu.session.state.placed.length") > placed);
   }
   check("small map back after the town", await mini());
