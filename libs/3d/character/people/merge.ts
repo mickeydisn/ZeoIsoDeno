@@ -15,6 +15,7 @@ import { reshape } from "./body.ts";
 import { GEAR } from "./gear.ts";
 import { survivorSuit } from "./survivorSuit.ts";
 import { around, helmet, inside } from "./survivorHelmet.ts";
+import { GLASS } from "./survivorGlass.ts";
 import { calm, open, stubble, tousled } from "./survivorHead.ts";
 
 /**
@@ -107,7 +108,7 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
     const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source, wear.brow)
       : flat !== undefined ? straight(source, rest("spine_03"), rest("pelvis"), flat, piece === "head" ? rest("neck_01").y - 0.02 : Infinity)
       : source;
-    const made = !suited ? g : piece === "head" ? stubble(g, part("eyes")) : piece === "hair_parted" ? tousled(g, part("eyes")) : piece === "eyes" ? open(g)
+    const made = !suited ? g : piece === "head" ? stubble(g, part("eyes"), sex === "female") : piece === "hair_parted" ? tousled(g, part("eyes")) : piece === "eyes" ? open(g)
       : piece === "brows" ? calm(g) : g;
     const pressed = worn && /^(hair|head$)/.test(piece) ? inside(made, worn.centre, worn.r) : made;
     // his boots are of the light brown leather of the drawing
@@ -132,7 +133,9 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   // the sack on the back, for the other loads (tinted by what is in it)
   const sack = new THREE.SphereGeometry(0.2, 9, 7).scale(1, 1.15, 0.8).translate(chest.x, chest.y - 0.06, chest.z - 0.24);
   list.push({ g: sack, tile: "trousers", joint: names.indexOf("spine_03"), kind: SACK });
-  const out = join(list);
+  // the glass of the helmet is drawn apart (see-through), only seen from close
+  const out = join(list.filter((a) => a.tint !== GLASS)), glass = list.filter((a) => a.tint === GLASS);
+  if (lod === 0 && glass.length) out.userData.glass = join(glass);
   // the hollows are baked once a look (the far figures are too small to show them)
   const kind = out.getAttribute("aKind");
   // (lighter on the face: no black hole under the brow)

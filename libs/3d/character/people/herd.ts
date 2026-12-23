@@ -55,6 +55,16 @@ export class Herd {
       line.customDepthMaterial = materials.depth; // should a caller give it a shadow
       meshes.push(line);
     }
+    // the see-through glass of the survivor's helmet: its own triangles, the same figures
+    if (shared.userData.glass) {
+      const bubble = new THREE.BufferGeometry(), own = shared.userData.glass as THREE.BufferGeometry;
+      for (const [name, attribute] of Object.entries(own.attributes)) bubble.setAttribute(name, attribute);
+      bubble.setIndex(own.index);
+      bubble.setAttribute("aInst", inst);
+      const glass = new THREE.InstancedMesh(bubble, materials.glass, room);
+      glass.instanceMatrix = body.instanceMatrix;
+      meshes.push(glass);
+    }
     for (const m of meshes) {
       m.frustumCulled = false;
       this.group.add(m);
@@ -85,6 +95,8 @@ export class Herd {
     const [wide, high] = k.build(f.look);
     g.meshes[0].setMatrixAt(i, this.shaped.copy(matrix).scale(this.size.set(wide, high, wide)));
     this.contact.put(matrix);
+    // the player's shadow at the feet is darker: he stands out from the ground
+    if (f.look.trade === "survivor") this.contact.put(this.shaped.copy(matrix).scale(this.size.set(1.25, 1, 1.25)));
   }
 
   /** After the `put`s of a frame: draws them, ready for the next. */
@@ -103,7 +115,7 @@ export class Herd {
   private drop(g: Group): void {
     for (const m of g.meshes) this.group.remove(m);
     // the vertices stay in the kit: only this geometry's own buffers go
-    g.meshes[0].geometry.dispose();
+    for (const geometry of new Set(g.meshes.map((m) => m.geometry))) geometry.dispose();
   }
 
   clear(): void {
