@@ -12,7 +12,7 @@ import { SMOKE_PART } from "../kits/worksMoving.ts";
 import { movingOf } from "../kits/hameau.ts";
 import { type SheetRow, singleGroup, singleSheet } from "../singleSheet.ts";
 import type { ColoredFace, Vec3 } from "../types.ts";
-import { isoDress } from "./isoDress.ts";
+import { hutSign, isoDress } from "./isoDress.ts";
 import { type Dress, levelFaces } from "./levelFaces.ts";
 import { footprintSize, placeableFaces, type PlaceOpts, variantOf } from "./placeable.ts";
 
@@ -77,7 +77,7 @@ function modelRows(id: string, dress?: Dress): SheetRow[] {
     rows.push(row(`lit_${id}`, { faces: lit, keep: (f) => !!f.glow }));
   }
   if (dress) {
-    for (const level of [2, 3] as const) rows.push(row(`lvl_${id}_${level}`, { faces: levelFaces(faces as ColoredFace[], level, w, h, dress), over: bld }));
+    for (const level of [2, 3] as const) rows.push(row(`lvl_${id}_${level}`, { faces: [...levelFaces(faces as ColoredFace[], level, w, h, dress), ...hutSign(id, level, w, h)], over: bld }));
   }
   return id === "chantier" ? [...rows, ...siteRows()] : rows;
 }

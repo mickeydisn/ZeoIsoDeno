@@ -162,9 +162,9 @@
         {
           "id": "version-1-comme-main",
           "title": "La version 1 reste exactement celle de main",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Fichiers identiques à main, nouveautés du moteur coupées, comparé à l'écran. Reste l'envoi."
+          "detail": "Envoyé sur gailen le 23/12."
         }
       ]
     },
@@ -197,7 +197,7 @@
         {
           "id": "interface-scene",
           "title": "Écrire l'interface GameScene",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Quatre groupes : terrain, dessin, ambiance (heure, météo, brouillard), joueur.",
           "where": [
@@ -207,20 +207,20 @@
         {
           "id": "pilote",
           "title": "Déplacer le pilote dans libs/web/gameUi/play/",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
           "detail": "Par petits commits ; la 3D se comporte pareil après chacun."
         },
         {
           "id": "messages",
           "title": "Partager le lien entre évènements et messages au joueur",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "touches",
           "title": "Partager les touches et les gestes",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Une seule liste, lue aussi par l'écran des touches.",
           "where": [
@@ -231,7 +231,7 @@
         {
           "id": "trace-routes",
           "title": "Partager le tracé des routes, tapis et rails",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
           "detail": "routeTool garde le calcul, chaque jeu dessine son aperçu.",
           "where": [
@@ -241,19 +241,19 @@
         {
           "id": "conduite",
           "title": "Partager la conduite des trains et bateaux",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "conseils",
           "title": "Partager les conseils et la vue détaillée (touche Alt)",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "tests",
           "title": "Tester le pilote avec une fausse scène",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Un jeu entier piloté sans aucune image."
         }
@@ -562,8 +562,9 @@
         {
           "id": "niveaux",
           "title": "Niveaux 2 et 3 et changements d'âge",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "97 bâtiments montent de niveau."
         },
         {
           "id": "poids",
@@ -1025,14 +1026,14 @@
         {
           "id": "raccords",
           "title": "Les raccords d'un chemin avec ses voisins",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "detail": "16 raccords dessinés pour chaque chemin ; à poser dans le jeu."
         },
         {
           "id": "dix-chemins",
           "title": "Les 10 sortes de chemins",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
           "detail": "Sentier, terre, pierre, rue, courroie, tapis, rail et les autres."
         },
@@ -1133,14 +1134,14 @@
         {
           "id": "apercu-terrassement",
           "title": "Voir avant de poser ce qui va changer",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Cases à creuser ou à remblayer en couleur, et la raison d'un refus en clair."
         },
         {
           "id": "ne-rien-casser",
           "title": "Ne jamais bouger le sol sous un bâtiment, l'eau ou une autre voie",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "detail": "Testé : aucun bâtiment, eau ou autre voie déplacé. À voir dans le jeu."
         },
@@ -1188,21 +1189,21 @@
         {
           "id": "aplatir-dessous",
           "title": "Le sol devient plat sous le bâtiment",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
           "detail": "Avec l'action Flatten du jeu, à la hauteur qui bouge le moins de terre."
         },
         {
           "id": "lisser-autour",
           "title": "Le terrain autour rejoint le bâtiment en douceur",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Avec les actions Smooth et Level by steps : une marche au plus par case."
         },
         {
           "id": "limite-hauteur",
           "title": "Trop de différence de hauteur : on ne peut pas construire",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Limite selon la taille du bâtiment. Le jeu dit pourquoi et montre la bonne place la plus proche."
         },
@@ -1223,21 +1224,21 @@
         {
           "id": "bord-de-l-eau",
           "title": "Quais, ports et moulins gardent leur règle au bord de l'eau",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Le côté eau n'est pas remblayé."
+          "detail": "Seules les cases dessinées en eau comptent comme eau."
         },
         {
           "id": "villes-en-terrasses",
           "title": "Les villes et les villages préparent leur terrain",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
           "detail": "Chaque parcelle est plate, les rues montent d'une marche au plus. Un site trop pentu est refusé et la ville va ailleurs."
         },
         {
           "id": "apercu-batiment",
           "title": "Voir le terrain changé avant de poser",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "detail": "Cases à creuser et à remblayer en couleur, bâtiment rouge et raison en clair si c'est refusé."
         },
@@ -1284,19 +1285,19 @@
         {
           "id": "marche",
           "title": "Marche fluide entre deux pas des règles",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "porteurs",
           "title": "Porteurs avec leur charge visible",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "travail",
           "title": "Ouvriers à leur poste, promeneurs, repas",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
@@ -1360,13 +1361,13 @@
         {
           "id": "meteo",
           "title": "Pluie, neige et orage",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "brouillard",
           "title": "Le brouillard des terres pas encore vues",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
@@ -1480,13 +1481,13 @@
         {
           "id": "brancher",
           "title": "Brancher la page 3D sur le pilote partagé",
-          "state": "todo",
+          "state": "done",
           "effort": "M"
         },
         {
           "id": "essais",
           "title": "Rejouer tous les essais du jeu 3D",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "where": [
             "apps/game-3d/essai"
@@ -1707,7 +1708,7 @@
         {
           "id": "mini-carte",
           "title": "La petite carte avec bâtiments et gens",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "where": [
             "apps/game-iso2/web/js/hud/minimap.ts"
@@ -1716,9 +1717,9 @@
         {
           "id": "mini-carte-suit",
           "title": "La petite carte suit le personnage",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Demande du joueur (23/12) : le personnage au milieu, avec une flèche qui montre où il regarde, et la carte qui glisse sous lui.",
+          "detail": "Le personnage reste au milieu, la carte tourne comme l'écran.",
           "where": [
             "libs/web/gameUi/map/miniMap.ts"
           ]
@@ -1726,9 +1727,9 @@
         {
           "id": "mini-carte-precise",
           "title": "Une petite carte plus précise",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Demande du joueur (23/12) : vue de près, au bon niveau de détail (eau, relief, arbres, rochers, chemins, bâtiments à leur vraie taille, gens), zoom à la molette.",
+          "detail": "3 zooms ; bâtiments à leur vraie taille, arbres, rochers, gens.",
           "where": [
             "libs/web/gameUi/map/miniMap.ts",
             "libs/web/gameUi/map/mapCanvas.ts"
@@ -1979,7 +1980,7 @@
         {
           "id": "carte",
           "title": "La grande carte : zoom, gisements, repères",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
@@ -2131,7 +2132,7 @@
         {
           "id": "villages",
           "title": "Villages voisins et leurs maisons",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {

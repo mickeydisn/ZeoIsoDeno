@@ -249,9 +249,13 @@ export class GameLand {
     return { y: h, dry: !isWetSample(c.region.fields.fLvl[i], c.region.peakType[i], this.conf.world.waterLvl) };
   }
 
-  /** Height, slope (3D units) and dryness of these tiles. */
+  /**
+   * Height, slope (3D units) and dryness of these tiles. The 3D land slopes from corner to corner: a tile with one corner
+   * in the water is wet. A land in blocks (`earthworks`) is drawn tile by tile: the tile itself says it.
+   */
   groundOf(cells: Point[]): { y: number; slope: number; dry: boolean } {
-    return groundOfCells(cells, (x, y) => this.corner(x, y))!;
+    const ground = groundOfCells(cells, (x, y) => this.corner(x, y))!;
+    return this.earthworks ? { ...ground, dry: cells.every((c) => !this.wetTile(c.x, c.y)) } : ground;
   }
 
   /** Map colour (0-255) of sample (x, y). */

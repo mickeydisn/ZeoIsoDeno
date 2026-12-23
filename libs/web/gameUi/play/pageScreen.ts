@@ -26,6 +26,7 @@ import { keyText } from "../keyTexts.ts";
 import { EndScreen } from "../launch/endScreen.ts";
 import { launchWindow } from "../launch/launchWindow.ts";
 import { mapWindow } from "../map/mapWindow.ts";
+import { FollowMap } from "../map/followMap.ts";
 import { MiniMap } from "../map/miniMap.ts";
 import { oneBox } from "../oneBox.ts";
 import { OutingView } from "../outingView.ts";
@@ -68,6 +69,8 @@ export class PageScreen implements PlayScreen {
   private ending = new EndScreen(() => this.windows.toggle("travel"));
   private cards = new HelpCard();
   private mini = new MiniMap(() => this.windows.toggle("map"));
+  /** The small map of a page with its own look: it follows the player. The 3D page keeps its whole map. */
+  private follow: FollowMap | null = null;
   private playing = false;
   private flewAt = 0;
 
@@ -78,6 +81,7 @@ export class PageScreen implements PlayScreen {
     this.asks = asks;
     // the first photos of the build menu compile their own shaders: done while the world loads, not when it first opens
     for (const d of rules.builds) if ((d.age ?? 1) === 1) buildIconUrl(d);
+    if (this.look) this.follow = new FollowMap(asks.scene, () => this.windows.toggle("map"));
     const words = (code: string, vars?: Record<string, string | number>) => keyText(code, say(rules, code, vars), vars);
     this.panel = freePanel(this.host, asks.session, () => {
       const s = asks.session();
@@ -92,7 +96,7 @@ export class PageScreen implements PlayScreen {
       return r?.width ? r : null;
     });
     this.advice = new AdviceCard((s) => asks.plan(s));
-    this.hud.root.append(this.trips.root, this.tutorial.root, this.tutorial.arrow, ...(own ? [] : [this.day.root]), this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.cards.root);
+    this.hud.root.append(this.trips.root, this.tutorial.root, this.tutorial.arrow, ...(own ? [] : [this.day.root]), this.windows.root, this.advice.root, (this.follow ?? this.mini).root, this.ending.root, this.cards.root);
     this.rules = rules;
     window.addEventListener("keydown", (e) => {
       if (!this.playing || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
@@ -118,6 +122,8 @@ export class PageScreen implements PlayScreen {
   entered(mode: StageMode, free: boolean): void {
     this.host.classList.add("jeu");
     this.hud.show(mode === "player");
+    // from the sky only the map stays
+    if (this.follow) (mode === "satellite" ? this.host : this.hud.root).append(this.follow.root);
     this.panel?.show(free);
   }
 
@@ -134,6 +140,7 @@ export class PageScreen implements PlayScreen {
     if (!this.details.root.isConnected) this.host.append(this.details.root);
     this.details.on = on;
     this.details.update(dt, s, rules, at);
+    this.follow?.frame(dt, s, rules);
   }
 
   blink(id: number): void {
@@ -147,7 +154,7 @@ export class PageScreen implements PlayScreen {
     const later = this.asks.windowHost();
     this.windows.update(later);
     this.advice.update(later, dt, (code) => say(rules, code));
-    this.mini.update(later, dt);
+    if (!this.follow) this.mini.update(later, dt);
     this.ending.update(state, rules);
     this.cards.update(state, rules, dt, !free && !state.planet && !!this.tutorial?.on);
     oneBox(this.learning);
@@ -160,7 +167,13 @@ export class PageScreen implements PlayScreen {
   }
 
   teach(s: GameState, tool: string | null, spot: Spot): void {
-    this.tutorial?.update(s, tool, spot);
+    let target: Point | null = null;
+    this.tutorial?.update(s, tool, (g) => {
+      const at = spot(g);
+      target = at?.land ?? null;
+      return at;
+    });
+    if (this.follow) this.follow.target = target;
   }
 
   wantBridge(seed: number): void {
