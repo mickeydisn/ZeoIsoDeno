@@ -2,6 +2,7 @@
  * The beautiful effects in the real page.
  *   deno run -A --no-lock --no-check effects.ts <port> <shots folder> shots|stress|same <age...>
  * shots: the same places and hours, off then on. stress: the switch 20 times, a resize, a hidden page, rain, snow.
+ *   HOURS, ZOOMS (notches of the wheel), STRENGTH, AT=x,y or AT=river, BARE=1 (no interface), ON=1 (no picture off).
  * same: the picture off, and on with a pass that changes nothing (only right for a neutral pass).
  */
 import { clockOf, lightHour } from "../../../libs/engine/game/clock.ts";
@@ -34,13 +35,21 @@ async function go(hour: number, skies = ["clear"]): Promise<void> {
   await p.ask(`__jeu.session.state.time = ${t}`);
   await wait(1500);
 }
+const RIVER = `(() => { const l = __iso.land().land, p = __iso.scene.walk.pos;
+  for (let r = 4; r < 140; r++) for (let a = 0; a < 6.28; a += 1 / r) { const x = Math.floor(p.x + Math.cos(a) * r), y = Math.floor(p.y + Math.sin(a) * r);
+    if (!l.wetTile(x, y) && [[2,2],[3,3],[4,4],[3,1],[1,3],[4,2],[2,4]].every(([i, j]) => l.wetTile(x + i, y + j))) return x + "," + y; }
+  return ""; })()`;
+/** The memory of the page and its workers, MB. */
+const memory = async () => Math.round((await p.ask("performance.measureUserAgentSpecificMemory().then((m) => m.bytes)")) / 1e6);
 try {
   for (const age of ages) {
     await p.open();
     await wait(800);
     await p.importGame(`apps/game-rules/tests/checkpoints/${age}.json.gz`);
     await wait(3500);
-    const at = Deno.env.get("AT");
+    // a dry tile with open water behind it, the nearest of the player
+    const at = Deno.env.get("AT") === "river" ? await p.ask(RIVER) : Deno.env.get("AT");
+    if (Deno.env.get("BARE")) await p.page.addStyleTag({ content: ".i2-hud, .sky-button, .zm-root { visibility: hidden !important }" });
     if (at) await p.ask(`(() => { const [x, y] = [${at}]; __iso.scene.walk.place(x, y); __iso.client.camera.lookAt(x, y, __iso.land().levelAt(Math.floor(x), Math.floor(y))); })()`), await wait(2500);
     if (what === "same") {
       await go(12);
@@ -58,14 +67,13 @@ try {
       }
       console.log(age, await state());
     } else {
-      const heap = async () => (await p.page.metrics()).JSHeapUsedSize / 1e6;
       const errors = () => JSON.stringify([...new Set(p.errors)].slice(0, 5));
       await effects(true), await wait(800);
-      const before = await heap();
+      const before = await memory();
       await p.page.keyboard.down("KeyD");
       for (let i = 0; i < 40; i++) await p.page.keyboard.press("KeyU"), await wait(140);
       await p.page.keyboard.up("KeyD");
-      console.log(age, "20 times on and off:", await state(), "heap", Math.round(before), "->", Math.round(await heap()), "MB", errors());
+      console.log(age, "20 times on and off:", await state(), "memory", before, "->", await memory(), "MB", errors());
       for (const [w, hh] of [[900, 600], [1920, 1080], [1600, 900]]) await p.page.setViewport({ width: w, height: hh }), await wait(500);
       console.log("sizes:", await state(), errors());
       const other = await p.browser.newPage();
@@ -75,8 +83,9 @@ try {
       await go(12, ["rain"]), await shot(`${age}-rain`);
       await go(12, ["snow"]), await shot(`${age}-snow`);
       console.log("night, rain, snow:", await state(), errors());
-      await p.click("Vue"), await wait(400), await shot(`${age}-menu`);
+      await p.click("[data-tab=view]"), await wait(400), await shot(`${age}-menu`);
       await p.page.keyboard.press("KeyU"), await wait(1300), await shot(`${age}-menu-off`);
+      await p.page.keyboard.press("KeyU"), await p.ask("__iso.stage.sky()"), await wait(6000), await shot(`${age}-sky`);
     }
   }
 } catch (e) {

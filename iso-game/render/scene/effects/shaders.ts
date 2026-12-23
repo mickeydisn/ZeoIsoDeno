@@ -170,6 +170,9 @@ void main() {
   float thing = texture(things, uv).a, ground = 1. - thing;
   vec2 a = across(uv * size), p = vec2(a.y + a.x, a.y - a.x) * .5;
 
+  // seen from far, the small things would only be noise
+  float fine = clamp((view.z - .15) / .75, .2, 1.);
+
   // ---- the water: only where its own blue is seen, not on a bridge nor a boat
   vec3 day = c / ambient;
   float wet = step(.05, g.r) * ground * smoothstep(.12, .24, (day.b - day.r) / max(.05, max(day.b, day.g)));
@@ -178,8 +181,8 @@ void main() {
     // deeper far from the banks, the sky in it
     c *= mix(vec3(1.), vec3(.8, .9, .97), g.a * min(1., water) * wet);
     float swell = noise(vec2(a.x * .55 + time * .1, a.y * 1.3 - time * .16)) + .5 * noise(vec2(a.x * 1.3 - time * .17, a.y * 2.9));
-    c += sky * lum * wet * water * (.025 + .085 * smoothstep(.72, .8, swell));
-    c *= 1. - wet * water * .1 * smoothstep(.62, .54, swell);
+    c += sky * lum * wet * water * (.025 + .06 * smoothstep(.72, .8, swell) * fine);
+    c *= 1. - wet * water * fine * .07 * smoothstep(.62, .54, swell);
     // the foam lies at the bank and breathes; a thin line comes to it
     float breath = .5 + .5 * sin(time * .9 + noise(p * .8) * 9.);
     float lip = noise(p * 5.) * .06, foam = step(bank, .05 + .06 * breath + lip);
@@ -187,15 +190,15 @@ void main() {
     foam = max(foam, .55 * step(abs(bank - way - lip), .016) * sin(line * 3.1416));
     c = mix(c, vec3(.93, .98, 1.) * lum, wet * min(1., water) * foam * .72);
     float spark = glints(vec2(a.x * 1.5, a.y * 3.4), 1.1, .86) + glints(vec2(a.x * 2.3 + 7.3, a.y * 4.6 + 2.1), .8, .92) * .7;
-    c += wet * water * spark * step(.2, bank) * mix(sky, vec3(1.), .5) * lum * lum * .5;
+    c += wet * water * fine * spark * step(.2, bank) * mix(sky, vec3(1.), .5) * lum * lum * .5;
   }
 
   // ---- the relief
   float foot = ground * (1. - wet * .6);
   float close = texture(soft, uv + vec2(5., 2.) * view.z / size).a;
-  float dim = clamp(g.g * foot + close * .65 * foot, 0., .85) * relief;
+  float dim = clamp(g.g * foot + close * .65 * foot, 0., .85) * relief * mix(.5, 1., fine);
   c *= mix(vec3(1.), shade, min(.8, dim));
-  c *= 1. + (g.b - .5) * foot * relief;
+  c *= 1. + (g.b - .5) * foot * relief * mix(.35, 1., fine);
   // the things take a little light on their upper right side
   c *= 1. + .1 * relief * thing * (1. - s.a);
 

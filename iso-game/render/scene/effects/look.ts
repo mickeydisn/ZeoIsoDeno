@@ -37,7 +37,7 @@ export const STRENGTH: Record<EffectsStrength, number> = { light: 0.55, normal: 
 type Tone = Pick<Look, "dark" | "light" | "colour" | "sky" | "ray"> & { gold: number };
 const NIGHT: Tone = { dark: [0.95, 0.99, 1.08], light: [1, 1.02, 1.05], colour: 0.98, sky: [0.24, 0.34, 0.62], ray: [0, 0, 0], gold: 0 };
 const DAWN: Tone = { dark: [0.98, 0.95, 1.08], light: [1.08, 1.01, 0.94], colour: 1.04, sky: [1, 0.76, 0.66], ray: [1, 0.82, 0.62], gold: 0.9 };
-const DAY: Tone = { dark: [0.97, 0.99, 1.04], light: [1.05, 1.045, 1.01], colour: 1.05, sky: [0.66, 0.88, 1], ray: [1, 0.95, 0.8], gold: 0 };
+const DAY: Tone = { dark: [0.97, 0.99, 1.04], light: [1.04, 1.03, 1.015], colour: 1.03, sky: [0.66, 0.88, 1], ray: [1, 0.95, 0.8], gold: 0 };
 const DUSK: Tone = { dark: [1, 0.93, 1.07], light: [1.12, 0.99, 0.88], colour: 1.05, sky: [1, 0.66, 0.46], ray: [1, 0.7, 0.42], gold: 1 };
 
 /** The day, hour after hour: between two of them the tones melt. */
