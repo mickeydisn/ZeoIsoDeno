@@ -48,11 +48,17 @@ export class LandIso implements SceneLand {
     else this.flat.set(key(x, y), level);
   }
 
+  /** Snow within a camp's width of a point. */
+  cold(at: Point): boolean {
+    for (let dx = -CAMP; dx <= CAMP; dx += 4) for (let dy = -CAMP; dy <= CAMP; dy += 4) if (isSnowy(this.land.colorAt(Math.floor(at.x) + dx, Math.floor(at.y) + dy))) return true;
+    return false;
+  }
+
   /** The nearest green place to start a game: dry, no snow over a camp's width. The given one when the land has none near. */
   greenSpot(at: Point): Point {
     const { land } = this, green = (x: number, y: number) => {
-      for (let dx = -CAMP; dx <= CAMP; dx += 4) for (let dy = -CAMP; dy <= CAMP; dy += 4) if (land.wetTile(x + dx, y + dy) || isSnowy(land.colorAt(x + dx, y + dy))) return false;
-      return true;
+      for (let dx = -CAMP; dx <= CAMP; dx += 4) for (let dy = -CAMP; dy <= CAMP; dy += 4) if (land.wetTile(x + dx, y + dy)) return false;
+      return !this.cold({ x, y });
     };
     for (let r = 0; r <= FAR; r += 6) {
       for (let i = 0, n = Math.max(1, r); i < n; i++) {

@@ -13,7 +13,7 @@ const CAMP = { side: 6, radius: 5, plants: 8 };
 /** The grove: the post asks for 6 trees within 5 tiles, and the player cuts some before building it. */
 const GROVE = { radius: 5, trees: 14, at: [10, 17, 24] };
 
-export function startSpot(at: Point, view: Pick<WorldView, "water" | "near">): Point {
+export function startSpot(at: Point, view: Pick<WorldView, "water" | "near" | "cold">): Point {
   const { water, near } = view;
   if (!water || !near) return at;
   /** Every other tile is enough to see a river or a shore. */
@@ -35,7 +35,7 @@ export function startSpot(at: Point, view: Pick<WorldView, "water" | "near">): P
       const a = i / tries * Math.PI * 2;
       const p = { x: at.x + Math.round(Math.cos(a) * r), y: at.y + Math.round(Math.sin(a) * r) };
       // dry under the feet and around
-      if (wet(p, 2)) continue;
+      if (wet(p, 2) || view.cold?.(p)) continue;
       const room = !wet(p, CAMP.side) && near(p.x, p.y, CAMP.radius).length <= CAMP.plants;
       // left, right and above first: the screen is wider than high, and the bottom is hidden by the bar
       const sight = RING.flatMap((d) => [{ x: -d, y: 0 }, { x: d, y: 0 }, { x: 0, y: -Math.min(d, 7) }]).map((o) => ({ x: Math.floor(p.x) + o.x, y: Math.floor(p.y) + o.y }));

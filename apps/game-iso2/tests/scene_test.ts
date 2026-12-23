@@ -124,12 +124,25 @@ Deno.test("a point of the ground goes to the screen and back, and a tree answers
   assertEquals([at(8.5, 9.5).far, s.camera.pick({ x: 0, y: 0, inside: false }, s.player.pos, 3, false).tile], [false, null]);
 });
 
+/** What the mouse at `up` px over (0, 0) of the screen aims at; a foot is 16 px higher a step farther. */
+function under(plants: { x: number; y: number; height: number; tree: boolean; label: string }[], up: number, inReach: (p: { x: number }) => boolean = () => true) {
+  const land = { plantAt: (x: number, y: number) => plants.find((t) => t.x === x && t.y === y) ?? null, placeOf: (p: unknown) => p } as unknown as Parameters<typeof plantUnder>[0];
+  return (plantUnder(land, (p) => ({ x: 0, y: -(p.x + p.y) * 16 }) as any, 1, 0, -up, { x: 5, y: 5 }, inReach) as { label: string } | null)?.label;
+}
+
+Deno.test("what is drawn on top is aimed at: a tree and a rock side by side, in the two orders, near or far", () => {
+  const tree = { height: 1.9, tree: true, label: "tree" }, rock = { height: 0.55, tree: false, label: "rock" };
+  const rockFront = [{ ...tree, x: 5, y: 5 }, { ...rock, x: 4, y: 4 }], treeFront = [{ ...tree, x: 4, y: 4 }, { ...rock, x: 5, y: 5 }];
+  for (const near of [() => true, () => false, (p: { x: number }) => p.x === 4, (p: { x: number }) => p.x === 5]) {
+    // the rock hides the foot of the tree; over the rock it is the tree
+    assertEquals([under(rockFront, 140, near), under(rockFront, 220, near)], ["rock", "tree"]);
+    assertEquals([under(treeFront, 170, near), under(treeFront, 220, near)], ["tree", "tree"]);
+  }
+});
+
 Deno.test("in a thick wood the tree in reach is aimed at, though another one covers it", () => {
-  const trees = [{ x: 4, y: 4, height: 3, tree: true }, { x: 3, y: 3, height: 3, tree: true }];
-  const land = { plantAt: (x: number, y: number) => trees.find((t) => t.x === x && t.y === y) ?? null, placeOf: (p: unknown) => p } as unknown as Parameters<typeof plantUnder>[0];
-  const under = (inReach: (p: { x: number }) => boolean) => plantUnder(land, (p) => ({ x: 0, y: -(p.x + p.y) * 16 }) as any, 1, 0, -150, { x: 5, y: 5 }, inReach);
-  assertEquals([under((p) => p.x === 4)?.x, under((p) => p.x === 3)?.x], [4, 3]);
-  assert(under(() => false)); // both too far: still told to the player
+  const wood = [{ x: 5, y: 5, height: 1.9, tree: true, label: "far" }, { x: 4, y: 4, height: 1.9, tree: true, label: "near" }];
+  assertEquals([under(wood, 200), under(wood, 200, (p) => p.x === 5), under(wood, 200, () => false)], ["near", "far", "near"]);
 });
 
 Deno.test("the ground under a building is made flat, and its own again when it goes", () => {

@@ -224,7 +224,7 @@ export class GameLand {
     });
   }
 
-  readonly view: Required<Omit<WorldView, "grade">> & Pick<WorldView, "grade"> = {
+  readonly view: Required<Omit<WorldView, "grade" | "cold">> & Pick<WorldView, "grade" | "cold"> = {
     near: (x, y, radius) => {
       const out: ReturnType<NonNullable<WorldView["near"]>> = [];
       for (let ty = Math.floor(y - radius); ty <= Math.ceil(y + radius); ty++) {

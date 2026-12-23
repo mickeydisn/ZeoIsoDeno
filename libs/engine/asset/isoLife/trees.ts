@@ -22,9 +22,9 @@ export function treeLabel(species: Species, shape: number, season: Season = "sum
   return `tree_${species}_${((shape % 3) + 3) % 3}${own ? `_${season}` : ""}`;
 }
 
-/** The tree drawn for a VoxTree label (ferns, reeds and cactus keep their own). */
+/** The tree drawn for a label of a tree (`vox_tree_oak`, `tree_oak`). Ferns, reeds, cactus and all that is no tree, a rock, a flower, keep their own picture. */
 export function treePicture(label: string, seed: number, season: Season = "summer"): string {
-  if (/fern|reed|cactus/.test(label)) return label;
+  if (!/^(vox_)?tree_/.test(label) || /fern|reed/.test(label)) return label;
   const species: Species = label.includes("pine") || label.includes("cone")
     ? "pine"
     : label.includes("palm") ? "palm" : label.includes("birch") || label.includes("thin") ? "birch" : label.includes("bush") ? "fruit" : "oak";

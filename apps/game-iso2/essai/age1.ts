@@ -15,7 +15,7 @@ const site = (build: string) => p.ask(`__jeu.session.state.placed.find((p) => p.
 async function get(cost: Record<string, number>): Promise<void> {
   const rope = Math.max(0, (cost.rope ?? 0) - await p.have("rope")), vial = Math.max(0, (cost.tablet ?? 0) - await p.have("tablet"));
   const raw = { wood: cost.wood ?? 0, stone: (cost.stone ?? 0) + vial, fiber: (cost.fiber ?? 0) + 3 * rope + vial };
-  for (const [item, n] of Object.entries(raw)) if (await p.have(item) < n && !await p.gather(item, n, 90)) throw new Error(`cannot gather ${n} ${item}: ${await p.have(item)}`);
+  for (const [item, n] of Object.entries(raw)) if (await p.have(item) < n && !await p.gather(item, n, 200)) throw new Error(`cannot gather ${n} ${item}: ${await p.have(item)}`);
   if (rope && !await p.craft("rope", "matter", rope)) throw new Error("no rope made");
   if (vial) {
     await near("slab");

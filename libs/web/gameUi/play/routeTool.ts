@@ -164,6 +164,7 @@ export class RouteTool implements RouteHand {
         bad: on ? r!.bad.map((b) => b.tile) : [],
         wet: on ? r!.tiles.filter((t) => world.isWater(t)) : [],
         erase: !on,
+        ...(on ? { kind: this.kind } : {}),
         links: (r?.linked ?? []).map((id) => st.placed.find((p) => p.id === id)?.cells ?? []).filter((c) => c.length),
         on: (x, y) => !!st.paths[tileKey(x, y)],
       });
