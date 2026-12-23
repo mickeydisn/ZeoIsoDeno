@@ -29,5 +29,6 @@ export async function exportState(wanted: ExportWanted, configText: string | nul
   const sheet = await decodePng(png), { picture } = wanted;
   const from = wanted.row * picture.height * sheet.width * 4;
   if (sheet.width !== picture.width || from + picture.data.length > sheet.data.length) return "changed";
-  return picture.data.every((v, i) => v === sheet.data[from + i]) ? "exported" : "changed";
+  // the Row Composer redraws through a canvas: a channel may move by a step or two
+  return picture.data.every((v, i) => Math.abs(v - sheet.data[from + i]) <= 3) ? "exported" : "changed";
 }
