@@ -5,8 +5,8 @@
  */
 import { subRng } from "../../../asset/voxelEnv/params.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
-import { rod } from "./camp.ts";
-import { box, cyl, type Rng } from "./hameauOutils.ts";
+import { rock, rod } from "./camp.ts";
+import { box, cyl, smoke, type Rng } from "./hameauOutils.ts";
 import { GLOW } from "./forgedMoving.ts";
 import { SMOKE_PART } from "./worksMoving.ts";
 
@@ -199,5 +199,31 @@ export function lampPost(x: number, y: number, h = 1.3): Primitive[] {
     ...block("wStoneB", 0.2, 0.2, 0.1, x, y, 0), rod([x, y, 0.08], [x, y, h], 0.05, 0.04, "wTar", 6),
     box("wIron", 0.2, 0.2, 0.04, x, y, h + 0.19), box("wPit", 0.11, 0.11, 0.15, x, y, h + 0.02),
     ...tagged(GLOW, [box("wLamp", 0.15, 0.15, 0.17, x, y, h + 0.025)]),
+  ];
+}
+
+/** A heap of `n` rough lumps around (x, y): coal, ore or stone. */
+export function heap(roles: string[], n: number, x: number, y: number, spread: number, k: number, rng: Rng): Primitive[] {
+  return Array.from({ length: n }, (_, i) => {
+    const r = spread * Math.sqrt((i + 0.3) / n), a = i * 2.4;
+    return rock(roles[i % roles.length], x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, 0.14 + (1 - r / spread) * k * 1.5, k, k * 0.9, k * 0.8, rng, 0.3, 0);
+  });
+}
+
+/** Living smoke of a chimney, its colour (`role`) telling the product. */
+export const fumes = (x: number, y: number, z: number, n: number, r: number, role: string, rng: Rng): Primitive[] => smoke(x, y, z, n, rng, r).map((p) => ({ ...p, role, part: SMOKE_PART }));
+
+/** A ladder from its foot a to its top b, at the true size of an inhabitant. */
+export function ladder(a: Vec3, b: Vec3, role = "wTimberHi"): Primitive[] {
+  const at = (t: number, dx: number): Vec3 => [a[0] + (b[0] - a[0]) * t + dx, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const n = Math.max(3, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 0.14));
+  return [...[-0.1, 0.1].map((d) => rod(at(0, d), at(1, d), 0.022, 0.022, role, 4)), ...Array.from({ length: n }, (_, i) => rod(at((i + 0.6) / n, -0.1), at((i + 0.6) / n, 0.1), 0.016, 0.016, role, 4))];
+}
+
+/** The bay where belts and arms bring or take the goods: a clear iron apron with pale edges, on the south side. */
+export function bay(x: number, y: number, w: number, z = 0.09): Primitive[] {
+  return [
+    ...block("wIron", w, 0.3, 0.045, x, y, z, "", 0.015), ...[-1, 1].map((s) => box("wOchre", 0.06, 0.3, 0.012, x + s * (w / 2 - 0.05), y, z + 0.045)),
+    ...rivets([x - w / 2 + 0.18, y + 0.09, z + 0.05], [x + w / 2 - 0.18, y + 0.09, z + 0.05], 4, 0.028),
   ];
 }
