@@ -25,7 +25,7 @@ function heap(family: string, level: number, x: number, z: number, step: number)
 
 const WAGON_ITEM: Record<string, string> = { wood: "wood", stone: "stone", ore: "iron_ore" };
 
-const CARS: { car: string; families: string[]; body: () => Poly[]; load: (family: string, level: number) => Poly[] }[] = [
+export const CARS: { car: string; families: string[]; body: () => Poly[]; load: (family: string, level: number) => Poly[] }[] = [
   { car: "charrette", families: ["wood", "stone", "ore", "crate"], body: () => cart(0), load: (f, l) => heap(f, l, -35, 44, 12) },
   { car: "wagon", families: ["stone", "ore", "crate"], body: () => tall(TRAINS.wagon()), load: (f, l) => tall(f === "crate" ? heap(f, l, 0, 32, 20) : kit(cargoHeap(WAGON_ITEM[f], [1, 2, 4][l]))) },
   { car: "wagon_log", families: ["wood"], body: () => tall(TRAINS.wagon_log()), load: (_f, l) => tall(kit(cargoHeap("wood", [1, 2, 4][l]))) },
