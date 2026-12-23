@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_veh_tender.png",
   "imgType": "anim",
-  "imgWidth": 160,
-  "imgHeight": 176,
+  "imgWidth": 192,
+  "imgHeight": 256,
   "anchor": [
-    80,
-    170
+    96,
+    239
   ],
   "footprint": [
     1,

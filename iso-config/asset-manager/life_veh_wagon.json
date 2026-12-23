@@ -6,10 +6,10 @@
   "src": "life/life_veh_wagon.png",
   "imgType": "anim",
   "imgWidth": 200,
-  "imgHeight": 168,
+  "imgHeight": 240,
   "anchor": [
     100,
-    159
+    226
   ],
   "footprint": [
     1,

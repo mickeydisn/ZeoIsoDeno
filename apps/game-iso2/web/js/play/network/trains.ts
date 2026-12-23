@@ -82,8 +82,9 @@ export class TrainThings {
       if (t.electric || t.speed < 0.2) continue;
       // the smoke rides above the chimney, at the front of the engine
       out.push(this.gliders.sprite(`net:train:${t.id}:smoke`, now, (ahead) => {
-        const head = this.head(t, now, ahead), p = along(t.tiles, head - 0.45);
-        return { x: p.x - 0.5, y: p.z - 0.5, z: railLevel(t.tiles, head - 0.45, ramps, land) + 2.6, label: "fx_smoke", dir: "NE", fps: 8 };
+        // the chimney: 0.72 tile ahead of the engine's middle, 2.8 persons above the rails
+        const head = this.head(t, now, ahead), p = along(t.tiles, head - 0.28);
+        return { x: p.x - 0.5, y: p.z - 0.5, z: railLevel(t.tiles, head - 0.28, ramps, land) + 8.6, label: "fx_smoke", dir: "NE", fps: 8 };
       }));
     }
     return out;

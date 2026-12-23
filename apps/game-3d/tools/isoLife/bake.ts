@@ -15,6 +15,7 @@ import { RAMP_CELL, rampImages, SIDE_CELL, sideImages } from "@iso-engine/asset/
 import { rampCars, rampPoles } from "./ramps.ts";
 import { ROCK_CELL, ROCK_GROUP, ROCKS } from "@iso-engine/asset/isoLife/rocks.ts";
 import { ARM_CELL, armAnims, WORKS, RAISED } from "@iso-engine/asset/isoLife/works.ts";
+import { VIADUCTS } from "@iso-engine/asset/isoLife/viaduct.ts";
 import { EFFECTS, effectCells, FX_CELL } from "@iso-engine/asset/isoLife/effects.ts";
 import { SEASONS_OF, SPECIES, type Species, tree, treeLabel } from "@iso-engine/asset/isoLife/trees.ts";
 import { iconCell, ICONS } from "@iso-engine/asset/isoLife/icons.ts";
@@ -43,7 +44,9 @@ const rows = (group: string, size: Cell, list: () => Row[], anchor?: [number, nu
 
 /** The standing things of one tile, in the game's cell, seen NE NW SW SE. */
 const STILL: Cell = { w: 192, h: 224 };
-const stills = (all: typeof NATURE): Row[] => Object.entries(all).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(draw(), h, STILL)) }));
+/** Taller: the roofs and poles beside the trains. */
+const WORK_CELL: Cell = { w: 192, h: 320 };
+const stills = (all: typeof NATURE, cell = STILL): Row[] => Object.entries(all).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(draw(), h, cell)) }));
 
 /** One group a species, its cell fitted to the biggest of its trees. */
 async function trees(): Promise<number> {
@@ -87,11 +90,11 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   paths: rows("life_paths", GROUND_CELL, pathImages),
   rails: rows("life_rails", GROUND_CELL, railImages),
   belts: rows("life_belts", GROUND_CELL, beltImages),
-  works: rows("life_works", STILL, () => stills({ ...WORKS, ...RAISED })),
+  works: rows("life_works", WORK_CELL, () => stills({ ...WORKS, ...RAISED, ...VIADUCTS }, WORK_CELL)),
   arms: jobs(() => [{ group: "life_arm", cell: ARM_CELL, anims: armAnims }]),
   ramps: async () =>
     await rows("life_ramps", RAMP_CELL, rampImages, RAMP_CELL.anchor)() + await rows("life_sides", SIDE_CELL, sideImages, SIDE_CELL.anchor)() +
-    await rows("life_ramp_poles", STILL, () => stills(rampPoles()))(),
+    await rows("life_ramp_poles", WORK_CELL, () => stills(rampPoles(), WORK_CELL))(),
   rampCars: async () => {
     const { cell, anchor, bodies, cargo } = rampCars();
     return await writeRows("life_ramp_cars", bodies(), cell, PNG_DIR, CONF_DIR, anchor) + await writeRows("life_ramp_loads", cargo(), cell, PNG_DIR, CONF_DIR, anchor);

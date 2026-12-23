@@ -6,10 +6,10 @@
   "src": "life/life_veh_wagon_coach.png",
   "imgType": "anim",
   "imgWidth": 200,
-  "imgHeight": 192,
+  "imgHeight": 272,
   "anchor": [
     100,
-    181
+    260
   ],
   "footprint": [
     1,

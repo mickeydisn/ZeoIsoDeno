@@ -44,6 +44,17 @@ Deno.test("streets, crossings, steps, bridges and the sides of the graded land",
   const hill: Land = { level: (x) => x >= 2 ? 1 : 0 };
   const stepped = pathThings(state(line("earth", 4)), hill) as SceneGround[];
   assertEquals(stepped.filter((t) => t.label === "path_earth_step").map((t) => [t.x, t.dir]), [[2, "SW"]]);
+  // a save laid before the grading: two levels at once still have their stairs, three are a cliff
+  const drop = (levels: number): string[] => (pathThings(state(line("earth", 4)), { level: (x) => x >= 2 ? levels : 0 }) as SceneGround[]).flatMap((t) => t.label?.includes("_step") ? [t.label] : []);
+  assertEquals([drop(2), drop(3)], [["path_earth_step2"], []]);
+
+  // a long bridge or a high rail bridge is a stone viaduct, a short one a beam bridge
+  const over = (kind: PathTile, tiles: number, depth: number): string => {
+    const water = Object.fromEntries(Array.from({ length: tiles }, (_, i) => [`${i + 1},0`, true as const]));
+    return labels(pathThings(state(line(kind, tiles + 2), { bridges: water }), { level: (x) => x >= 1 && x <= tiles ? -depth : 0 }))["net:2,0"];
+  };
+  assertEquals([over("rail", 3, 1), over("rail", 4, 1), over("rail", 3, 2)], ["bridge_wood_rail_up1 NE", "bridge_viaduct_rail_up1 NE", "bridge_viaduct_rail_up2 NE"]);
+  assertEquals([over(true, 3, 0), over(true, 5, 0)], ["bridge_wood_mid NE", "bridge_viaduct_mid NE"]);
 
   const river: Land = { level: (x) => x === 1 ? -1 : 0 };
   assertEquals(labels(pathThings(state(line("rail", 3), { bridges: { "1,0": true } }), river))["net:1,0"], "bridge_wood_rail_up1 NE");
@@ -116,7 +127,7 @@ Deno.test("the ramps and the earth of the state are followed; a bridge deck meet
   const hollow: Land = { level: (x) => x === 2 || x === 3 ? -2 : 0 };
   const s = state(paths, { bridges: { "2,0": true, "3,0": true } });
   assertEquals([deckLevel(s, hollow, 2, 0), deckLevel(s, hollow, 3, 0)], [0, 0]);
-  assertEquals(labels(pathThings(s, hollow))["net:2,0"], "bridge_wood_rail_up2 NE");
+  assertEquals(labels(pathThings(s, hollow))["net:2,0"], "bridge_viaduct_rail_up2 NE"); // two levels up: a viaduct
   const net = new NetworkScene(flat), frame = net.update(state(paths, { earth: { "0,1": 1 } }), rules, 0);
   assert((frame.groups["net:paths"] as SceneGround[]).some((t) => t.label === "ground_fill"));
 });
