@@ -11,6 +11,7 @@ import { faceShell } from "./face.ts";
 import { straight } from "./woman.ts";
 import { bakeHollows } from "./hollow.ts";
 import { GEAR } from "./gear.ts";
+import { survivorSuit } from "./survivorSuit.ts";
 
 /**
  * Kind of a vertex (shader): 0 body, 2 log, 3 sack; + NO_LINE: no dark outline around it; + PLAIN: tied or held, so
@@ -76,7 +77,11 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   const part = (piece: string) => people.geometry(sex, piece, lod);
   const list: Added[] = [], cloud: Float32Array[] = [];
   const rest = (n: string) => new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(file.joints[names.indexOf(n)].inverse).invert());
+  // the survivor's suit is cut from the body and replaces the bare arms
+  const suited = wear.gear.includes("spacesuit");
+  if (suited) list.push(...survivorSuit(["torso", "legs", "arms"].map(part), names, rest, lod));
   for (const [piece, tile, tint] of wear.worn) {
+    if (suited && piece === "arms") continue;
     const source = part(piece);
     const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source, wear.brow)
       : sex === "female" && piece === "tunic" ? straight(source, rest("spine_03"), rest("pelvis"))
@@ -95,7 +100,7 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   }
   const held = NO_LINE + PLAIN;
   // hats and loads stay at every detail: they tell the trades apart from far
-  for (const name of wear.gear) for (const p of GEAR[name](rest)) list.push({ ...p, joint: names.indexOf(p.joint), kind: held });
+  for (const name of wear.gear) if (name !== "spacesuit") for (const p of GEAR[name](rest)) list.push({ ...p, joint: names.indexOf(p.joint), kind: held });
   if (wear.basket) for (const p of basketParts(wear.basket, chest)) list.push({ ...p, joint: names.indexOf("spine_03"), kind: PLAIN });
   if (wear.tool) for (const p of toolParts(wear.tool)) list.push({ ...p, joint: names.length, kind: held });
   for (const p of logParts()) list.push({ ...p, joint: names.length + 1, kind: held + LOG });

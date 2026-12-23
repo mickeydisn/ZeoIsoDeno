@@ -30,6 +30,7 @@
     "leather_front": {"slot": "apron", "piece": "apron", "tile": "leather", "colour": "#c0a890"}
   },
   "faces": {
+    "survivor": { "skin": "#f2ccb2", "arms": "#f2ccb2", "eyes": "#9a8a80", "hair": "hair_parted", "hairColour": "#8a6236", "browColour": "#4a321e", "brow": 1.1 },
     "woodsman": {
       "skin": "#dcac8e",
       "arms": "#d6b6a2",
@@ -292,10 +293,10 @@
     "survivor": {
       "sex": "male",
       "trade": "survivor",
-      "face": "young",
+      "face": "survivor",
       "tool": "axe",
-      "gear": ["suit"],
-      "clothes": ["tunic_grey", "skirt_grey", "trousers", "leg_wraps", "bracers", "boots", "rope_belt", "soles", "cords"]
+      "gear": ["spacesuit"],
+      "clothes": ["boots", "soles"]
     }
   },
   "variants": {

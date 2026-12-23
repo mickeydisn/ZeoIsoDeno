@@ -1,0 +1,113 @@
+/**
+ * The survivor's suit (the astronaut the author chose): one piece of thick off-white cloth cut from the body itself,
+ * folds at elbows, waist, knees and above the boots, rust pads sewn on, gloves with grey cuffs, mended and scorched.
+ * What is strapped on it is in survivorKit.ts.
+ */
+// @ts-types="npm:@types/three@0.128.0"
+import type * as THREE from "three";
+import { inflate, smooth, subdivide, weld } from "./suitSurface.ts";
+import { grime, Sewing, type Spot, v } from "./suitSew.ts";
+import { survivorKit } from "./survivorKit.ts";
+
+export const CLOTH = 0xd9d0b8, RUST = 0xa84c2c, BROWN = 0x8a5c38, DARK = 0x57402e, GREY = 0x8d8f8c;
+
+/** Where the joints are, in the rest pose. */
+export type Rest = (name: string) => THREE.Vector3;
+
+const HAND = /^(hand|index|middle|ring|pinky|thumb)/;
+const bell = (x: number, at: number, wide: number) => Math.exp(-(((x - at) / wide) ** 2));
+
+export interface SuitBody {
+  sew: Sewing;
+  rest: Rest;
+  /** Height of the belt. */
+  waist: number;
+}
+
+/** A spot around the trunk: height `y`, angle 0 in front, a quarter turn = the left side (+x). */
+export const trunk = (y: number, a: number): Spot => [v(0, y, -0.012), v(Math.sin(a), 0, Math.cos(a))];
+
+export function survivorSuit(pieces: THREE.BufferGeometry[], names: string[], rest: Rest, lod: number) {
+  let s = weld(pieces, names);
+  const neck = rest("neck_01").y, waist = rest("pelvis").y + 0.1, knee = rest("calf_l").y, ankle = rest("foot_l").y;
+  const elbow = rest("lowerarm_l").x, wrist = rest("hand_l").x, shoulder = rest("upperarm_l").x, armY = rest("upperarm_l").y;
+  const hand = (i: number) => HAND.test(s.joint[i]);
+  if (lod === 0) s = subdivide(s);
+  smooth(s, lod === 0 ? 14 : 4, hand);
+  const arm = (i: number) => /^(upperarm|lowerarm)/.test(s.joint[i]);
+  const rest0 = s.p.map((p) => p.clone());
+  // where the cloth gathers: [0..1 how strong, its ripple -1..1]
+  const fold = (i: number): number => {
+    const p = rest0[i], x = Math.abs(p.x);
+    if (arm(i)) {
+      const at = bell(x, elbow, 0.07) + 0.7 * bell(x, wrist - 0.09, 0.045) + 0.5 * bell(x, shoulder + 0.05, 0.05);
+      return at * Math.sin(x * 190 + p.z * 40 + Math.sin(p.y * 55) * 1.6);
+    }
+    const at = 0.8 * bell(p.y, waist + 0.07, 0.07) + bell(p.y, knee - 0.01, 0.07) * (p.z < 0 ? 1.1 : 0.55)
+      + 1.2 * bell(p.y, ankle + 0.17, 0.05) + 0.8 * bell(p.y, waist - 0.17, 0.07) * (p.z > 0 ? 1 : 0.4);
+    return at * Math.sin(p.y * 165 + p.x * 45 + Math.sin(p.x * 60 + p.z * 45) * 1.8);
+  };
+  const ripple = s.p.map((_, i) => hand(i) ? 0 : fold(i));
+  inflate(s, (i) => {
+    const p = rest0[i], x = Math.abs(p.x);
+    if (hand(i)) return 0.007;
+    let out = 0.028;
+    if (arm(i)) out = 0.026 + 0.012 * bell(x, wrist - 0.13, 0.09) - 0.02 * bell(x, wrist - 0.01, 0.035);
+    // baggy above the boots, pulled in by the belt
+    else out += 0.022 * bell(p.y, ankle + 0.2, 0.07) - 0.018 * bell(p.y, waist, 0.035) - 0.012 * bell(p.y, ankle + 0.06, 0.04)
+      + 0.008 * bell(p.y, knee + 0.16, 0.1);
+    return out + 0.0085 * ripple[i];
+  });
+  const sew = new Sewing(s);
+  const light = (i: number) => {
+    const p = s.p[i];
+    // the folds are dark in their hollows; scorched from below, stains here and there
+    const scorch = Math.max(0, 1 - (p.y - ankle - 0.08) / (knee - 0.1)) * (0.4 + grime(p.x * 2.3, p.y * 2.3, p.z * 2.3));
+    const stain = Math.max(0, grime(p.x * 0.5 + 3, p.y * 0.5, p.z * 0.5) - 0.62);
+    return (1 + 0.2 * Math.min(0, ripple[i]) + 0.06 * Math.max(0, ripple[i])) * (1 - 0.42 * Math.min(1, scorch)) * (1 - 0.9 * stain);
+  };
+  const uv = (p: THREE.Vector3, i: number): [number, number] => arm(i) ? [Math.atan2(p.z, p.y - armY) / 2, Math.abs(p.x) * 2] : [Math.atan2(p.x, p.z) / 2, p.y * 1.6];
+  sew.cloth((i) => !hand(i) && s.p[i].y < neck + 0.03 && s.p[i].y > ankle + 0.05 && !/^(foot|ball)/.test(s.joint[i]), "wrap", CLOTH, light, uv);
+  sew.cloth((i) => hand(i) || Math.abs(s.p[i].x) > wrist - 0.02, "leather", BROWN, () => 1, uv);
+  const body: SuitBody = { sew, rest, waist };
+  if (lod < 2) {
+    sewn(body);
+    survivorKit(body, lod);
+  }
+  return sew.list;
+}
+
+/** The pads, the cuffs and the mends. */
+function sewn({ sew, rest }: SuitBody): void {
+  for (const [side, k] of [["l", 1], ["r", -1]] as const) {
+    const shoulder = rest(`upperarm_${side}`), elbow = rest(`lowerarm_${side}`), wrist = rest(`hand_${side}`), knee = rest(`calf_${side}`);
+    // around an arm held out: angle 0 = on top, a quarter turn = in front
+    const onArm = (from: THREE.Vector3, to: THREE.Vector3, t: number, a: number): Spot => [from.clone().lerp(to, t), v(0, Math.cos(a), Math.sin(a))];
+    const onLeg = (y: number, a: number): Spot => [v(knee.x, y, knee.z), v(Math.sin(a) * k, 0, Math.cos(a))];
+    // shoulders: a broad pad over the top, with a pale tab
+    sew.pad((u, w) => onArm(shoulder, elbow, -0.12 + 0.56 * u, (w - 0.5) * 2.5 + 0.25), 0.024, "leather", RUST);
+    sew.pad((u, w) => onArm(shoulder, elbow, 0.07 + 0.2 * u, (w - 0.5) * 0.55 + 0.5), 0.006, "wrap", CLOTH, 0, 0.027);
+    sew.pad((u, w) => onArm(elbow, wrist, -0.08 + 0.36 * u, (w - 0.5) * 2.2 - 1.35), 0.022, "leather", RUST, 1);
+    // knees: thick, ridged
+    sew.pad((u, w) => onLeg(knee.y - 0.085 + 0.17 * w, (u - 0.5) * 2.1 + 0.1), 0.03, "leather", RUST, 1);
+    // a rust seam above each cuff, then the grey ring
+    const ring = (t: number, wide: number, high: number, tile: "steel" | "leather", tint: number) =>
+      sew.laid(20, 2, (u, w) => onArm(elbow, wrist, t + (w - 0.5) * wide, u * Math.PI * 2), (_, w) => w === 0.5 ? high : 0.003, tile, tint, 8);
+    ring(0.72, 0.07, 0.01, "leather", RUST);
+    ring(0.93, 0.15, 0.026, "steel", GREY);
+  }
+  const thigh = rest("thigh_l"), knee = rest("calf_l");
+  const leg = (x: number) => (y: number, a: number): Spot => [v(x, y, 0), v(Math.sin(a), 0, Math.cos(a))];
+  // a leather mend on the right thigh, and a tear on the left one sewn with string
+  sew.pad((u, w) => leg(-thigh.x)(knee.y + 0.13 + 0.13 * w, -0.75 + 0.9 * u + 0.15 * w), 0.006, "leather", 0x6c4a34);
+  const tear = leg(thigh.x), from = knee.y + 0.27;
+  const at = (t: number, off: number) => {
+    const spot = tear(from - 0.13 * t, 0.25 + 0.7 * t + off);
+    return sew.hit(...spot).p.addScaledVector(spot[1], 0.004);
+  };
+  sew.hose([0, 0.25, 0.5, 0.75, 1].map((t) => at(t, 0)), 0.0055, "leather", 0x33241a);
+  for (let i = 0; i < 6; i++) {
+    const t = 0.06 + i * 0.176;
+    sew.hose([at(t - 0.04, -0.13), at(t, 0).addScaledVector(v(0, 0, 1), 0.006), at(t + 0.04, 0.13)], 0.004, "rope", 0x9a7440);
+  }
+}
