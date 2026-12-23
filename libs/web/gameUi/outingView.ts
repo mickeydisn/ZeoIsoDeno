@@ -36,11 +36,14 @@ export interface Box {
 /** Updates between two measures of what the label must not cover, and the space left between them (px). */
 const MEASURE = 30, GAP = 10;
 
-/** How far to move a label right (or down, when there is no room) so it does not cover `card`. */
-export function besideCard(label: Box, card: Box | null, width: number): { dx: number; dy: number } {
-  if (!card || label.left >= card.right + GAP || label.right <= card.left || label.top >= card.bottom + GAP || label.bottom <= card.top) return { dx: 0, dy: 0 };
-  const dx = card.right + GAP - label.left;
-  return label.right + dx <= width ? { dx, dy: 0 } : { dx: 0, dy: card.bottom + GAP - label.top };
+/** The middle (x) of a label `w` px wide between `top` and `bottom` so it stays in the screen and covers no card, and how far down it goes when there is no room between them. */
+export function clearOfCards(x: number, w: number, top: number, bottom: number, cards: Box[], width: number): { x: number; dy: number } {
+  const beside = cards.filter((c) => top < c.bottom + GAP && bottom > c.top - GAP), left = (c: Box) => c.left + c.right < width;
+  const lo = Math.max(GAP, ...beside.filter(left).map((c) => c.right + GAP)) + w / 2;
+  const hi = Math.min(width - GAP, ...beside.filter((c) => !left(c)).map((c) => c.left - GAP)) - w / 2;
+  if (lo <= hi) return { x: Math.max(lo, Math.min(hi, x)), dy: 0 };
+  const inside = Math.max(GAP + w / 2, Math.min(width - GAP - w / 2, x));
+  return { x: inside, dy: Math.max(0, ...beside.map((c) => c.bottom + GAP - top)) };
 }
 
 export class OutingView {
@@ -50,11 +53,11 @@ export class OutingView {
   private last: { x: number; y: number } | null = null;
 
   private size = { w: 0, h: 0 };
-  private under: Box | null = null;
+  private cards: Box[] = [];
   private wait = 0;
 
-  /** `card`: what the label never covers (the quest card), in px of the screen. */
-  constructor(go: () => void, private card: () => Box | null = () => null) {
+  /** `boxes`: what the label never covers (the quest card, the clock...), in px of the screen. */
+  constructor(go: () => void, private boxes: () => Box[] = () => []) {
     this.root.addEventListener("click", go);
   }
 
@@ -79,9 +82,9 @@ export class OutingView {
       label.textContent = text;
       this.wait = 0;
     }
-    if (--this.wait <= 0) this.wait = MEASURE, this.size = { w: this.root.offsetWidth, h: this.root.offsetHeight }, this.under = this.card();
-    const { w, h: high } = this.size, off = besideCard({ left: x - w / 2, right: x + w / 2, top: y - LIFT - high, bottom: y - LIFT }, this.under, spot.width);
-    this.last = { x: x + off.dx, y: y + off.dy };
+    if (--this.wait <= 0) this.wait = MEASURE, this.size = { w: this.root.offsetWidth, h: this.root.offsetHeight }, this.cards = this.boxes();
+    const { w, h: high } = this.size, at = clearOfCards(x, w, y - LIFT - high, y - LIFT, this.cards, spot.width);
+    this.last = { x: at.x, y: y + at.dy };
     this.root.classList.toggle("far", far);
     this.root.style.transform = `translate(${Math.round(this.last.x)}px, ${Math.round(this.last.y)}px) translate(-50%, calc(-100% - ${LIFT}px))`;
   }

@@ -132,6 +132,18 @@ Deno.test("a point of the ground goes to the screen and back, and a tree answers
   assertEquals([at(8.5, 9.5).far, s.camera.pick({ x: 0, y: 0, inside: false }, s.player.pos, 3, false).tile], [false, null]);
 });
 
+Deno.test("a site answers over its posts, where the ground shows between them; the tile behind one that is built does not", () => {
+  const { s } = scene(), site = { id: 1, build: "x", built: false, x: 3, y: 4, cells: [{ x: 3, y: 4 }] };
+  s.watch(() => ({ placed: [site] }) as any);
+  const aim = () => {
+    const p = s.camera.screenOf({ x: 3.5, y: 4.5 }, 0.35);
+    return s.camera.pick({ x: p.x + 10, y: p.y + 20, inside: true }, { x: 3, y: 3 }, 3, false).tile;
+  };
+  assertEquals(aim(), { x: 3, y: 4 });
+  site.built = true;
+  assert(aim()!.x + aim()!.y > 7);
+});
+
 /** What the mouse at `up` px over (0, 0) of the screen aims at; a foot is 16 px higher a step farther. */
 function under(plants: { x: number; y: number; height: number; tree: boolean; label: string }[], up: number, inReach: (p: { x: number }) => boolean = () => true) {
   const land = { plantAt: (x: number, y: number) => plants.find((t) => t.x === x && t.y === y) ?? null, placeOf: (p: unknown) => p } as unknown as Parameters<typeof plantUnder>[0];
