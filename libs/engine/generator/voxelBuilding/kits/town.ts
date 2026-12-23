@@ -115,7 +115,6 @@ const load_sacks: Piece = (rng) => [sack("flourB", -0.09, 0, 0, 0.14, rng), sack
 const load_cask: Piece = () => [...barrel(-0.09, 0, 0.32, 0.11), ...barrel(0.11, 0.05, 0.26, 0.09)];
 
 const PIECES: Record<string, Piece> = { well, stall, fence, gate, scarecrow, quay, nets, crane, load_crate, load_sacks, load_cask };
-export const TOWN_PIECES = Object.keys(PIECES);
 
 export const town: BuildingArchetype = {
   id: "town",
