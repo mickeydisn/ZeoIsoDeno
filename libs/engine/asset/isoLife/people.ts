@@ -84,6 +84,16 @@ function stride(f: number): { legL: Leg; legR: Leg; armL: Arm; armR: Arm; lift: 
   };
 }
 
+/** The player's own way of going: he covers four tiles a second, so he trots, long legs, heels up, arms pumping;
+ *  one turn of it is about a tile and a half, which the page plays at the speed of the ground. */
+function jog(f: number): Pose {
+  const t = ((f + 0.5) / WALK) * Math.PI * 2, s = Math.sin(t), c = Math.cos(t);
+  return {
+    legL: [50 * s, 14 + 78 * Math.max(0, c)], legR: [-50 * s, 14 + 78 * Math.max(0, -c)],
+    armL: [-52 * s, 62, 9], armR: [52 * s, 62, 9], lean: 11, lift: 8 * Math.abs(s),
+  };
+}
+
 /** Frame `k` of 4 of a blow: rise, top, fall, hit. `two`: both hands on the handle. */
 function blow(k: number, tool: ToolKind, two: boolean, high = 1, deep = 1): Pose {
   const swing = [75, 75 + 80 * high, 75 + 35 * high, 50][k], elbow = [45, 45, 25, 8][k];
@@ -123,7 +133,7 @@ export function astronautAnims(): Anim[] {
   const L = ASTRONAUT, p = "man_astronaut_";
   return [
     loop(p + "stand", 1, L, () => still),
-    loop(p + "walk", WALK, L, stride),
+    loop(p + "walk", WALK, L, jog),
     loop(p + "gather", 4, L, crouch),
     loop(p + "chop", 4, L, chop),
     loop(p + "mine", 4, L, (k) => blow(k, "pick", true, 1.1, 1)),

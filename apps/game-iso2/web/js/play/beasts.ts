@@ -24,7 +24,8 @@ const PACE = 0.55, STAY = 7, MORE = 8;
 const DOWN = 3, LOOK = 0.5;
 const FPS = { walk: 9, eat: 3, stand: 1, lie: 1 };
 /** How tall they stand, in tiles; a kind of the rules with no drawing of its own. */
-const TALL: Record<string, number> = { hen: 0.25, rabbit: 0.25 }, AS: Record<string, string> = { goat: "sheep" };
+/** The height aimed at, in tiles: the chest of the beast at its drawn size (scale.ts). */
+const TALL: Record<string, number> = { horse: 0.6, deer: 0.7, cow: 0.46, sheep: 0.32, wolf: 0.32, boar: 0.29, hen: 0.22, rabbit: 0.22 }, AS: Record<string, string> = { goat: "sheep" };
 
 /** A steady chance, 0 to 1, for a beast and one of its places. */
 function chance(a: number, b: number, k: number): number {
@@ -100,7 +101,7 @@ export class BeastsIso {
         // one just taken stays known until it is laid down
         if (tile in g.harvested ? !this.wild.has(tile) : !this.open(b.x, b.y)) continue;
         wanted.add(tile);
-        if (!this.wild.has(tile)) this.wild.set(tile, { kind, prey: { x: b.x, y: b.y, sheet: b.sheet, label: b.label, height: TALL[kind] ?? 0.55, tree: false, at: { x: b.x + 0.5, y: b.y + 0.5 } } });
+        if (!this.wild.has(tile)) this.wild.set(tile, { kind, prey: { x: b.x, y: b.y, sheet: b.sheet, label: b.label, height: TALL[kind] ?? 0.45, tree: false, at: { x: b.x + 0.5, y: b.y + 0.5 } } });
       }
     }
     for (const tile of this.wild.keys()) if (!wanted.has(tile)) this.wild.delete(tile);

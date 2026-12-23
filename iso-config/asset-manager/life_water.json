@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "group": "life_water",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_water.png",
+  "imgType": "anim",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "anchor": [
+    96,
+    216
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "water_flow",
+      "frames": 4
+    },
+    {
+      "row": 8,
+      "label": "water_foam",
+      "frames": 4
+    }
+  ]
+}
