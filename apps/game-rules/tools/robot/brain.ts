@@ -9,7 +9,7 @@ import { placesOf } from "../../../../libs/engine/game/conf.ts";
 import { availableBuilds } from "../../../../libs/engine/game/state.ts";
 import { housesBonus } from "../../../../libs/engine/game/walking.ts";
 import type { BuildDef, Placed, Point, Stack } from "../../../../libs/engine/game/types.ts";
-import { rankHomes } from "./city.ts";
+import { rankHomes, rankStudies } from "./city.ts";
 import { type Bill, billOf, outs, WILD } from "./plan.ts";
 import { FAR, Outposts } from "./outposts.ts";
 import { CAMP, dist, Player } from "./player.ts";
@@ -61,11 +61,22 @@ export class Brain {
       if (now.built || `${now.progress} ${JSON.stringify(now.due)}` !== before) return "";
     }
     if (this.out.haul()) return "";
+    if (this.sow()) return "";
     if (this.build()) return "";
     if (this.out.links()) return "";
     if (this.world()) return "";
     this.hands();
     return this.lack;
+  }
+
+  /** A field sows from the reserves: the first wheat is picked by hand and put there. */
+  private sow(): boolean {
+    const { p } = this;
+    if (!p.all("field").some((f) => f.built) || p.stored("grain") > 3 || !p.depots().length || !p.land.source("grain")) return false;
+    p.pick("grain", 10, p.pos);
+    if (!p.held("grain")) return false;
+    p.empty([]);
+    return p.stored("grain") > 0;
   }
 
   /** A post with nothing left to cut and no nursery beside it is taken back: its pieces serve elsewhere. */
@@ -186,7 +197,9 @@ export class Brain {
     for (const [id, list] of byKind) {
       const def = p.def(id), item = def.extractor?.item ?? def.workshop!.out[0].id, stock = p.have(item);
       const minutes = this.bill.minutes.get(id) ?? 0, base = ["wood", "stone", "fiber", "meat", "plank"].includes(item) && stock < 60 + 15 * this.age;
-      let rest = Math.max(minutes / T, minutes > 0 || base ? 0.5 : 0);
+      // the rank asks for bread: its wheat post and its oven keep one person
+      const baking = (item === "bread" || item === "grain") && rankHomes(p.s, p.rules).some((h) => h.id === "bakery");
+      let rest = Math.max(baking ? 1 : 0, minutes / T, minutes > 0 || base ? 0.5 : 0);
       const priority = (stock < 12 && minutes > 0) || item === "wood" ? 2 : 1;
       for (const q of list) {
         const far = dist(q, p.land.camp) > CAMP;
@@ -207,7 +220,10 @@ export class Brain {
     const { p } = this;
     if (!p.s.research) {
       const ready = this.bill.unlocks.filter((u) => !p.s.unlocks.includes(u.id) && (u.needs ?? []).every((n) => p.s.unlocks.includes(n)) && !u.cost.some((c) => p.have(c.id) < Math.min(3, c.n) && !p.recipe(c.id)));
-      const next = ready.sort((a, b) => a.cost.reduce((n, c) => n + c.n, 0) - b.cost.reduce((n, c) => n + c.n, 0))[0];
+      // what the next rank asks is studied first
+      const first = new Set(rankStudies(p.s, p.rules).map((u) => u.id));
+      for (const id of first) for (const need of p.rules.unlocks.find((u) => u.id === id)?.needs ?? []) first.add(need);
+      const next = ready.sort((a, b) => Number(first.has(b.id)) - Number(first.has(a.id)) || a.cost.reduce((n, c) => n + c.n, 0) - b.cost.reduce((n, c) => n + c.n, 0))[0];
       if (next) {
         p.send({ type: "research", unlock: next.id });
         this.billed = -1e9;

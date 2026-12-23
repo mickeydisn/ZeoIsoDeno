@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** The window "Ville": the rank of the place, what the next one asks, the inhabitants, the city's order. */
-import { askState, knowledgeRate, rankOf } from "@iso-engine/game/city.ts";
+import { askState, breadStep, knowledgeRate, rankOf } from "@iso-engine/game/city.ts";
 import { lacks, peopleByKind } from "@iso-engine/game/cityNeeds.ts";
 import { orderNow } from "@iso-engine/game/cityOrders.ts";
 import { KIND_BONUS, type Kind, RANKS } from "@iso-engine/game/cityRules.ts";
@@ -35,6 +35,8 @@ export const cityWindow: WindowDef = {
       for (const a of next.asks) {
         const { have, need } = askState(state, rules, a), ok = have >= need;
         out.push(row(h("span", {}, ok ? "✔" : "☐"), h("span", { class: "grow" }, ` ${a.text}`), h("b", {}, need > 1 ? `${Math.min(have, need)} / ${need}` : "")));
+        const step = !ok && "made" in a && a.made === "bread" ? breadStep(state, rules) : null;
+        if (step) out.push(row(h("span", { class: "dk-muted" }, step)));
       }
       out.push(row(h("span", { class: "dk-muted" }, `Tu gagneras : ${next.gives.toLowerCase()}.`)));
     } else out.push(row("Ta ville est une capitale !"));

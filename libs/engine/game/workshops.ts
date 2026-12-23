@@ -166,6 +166,8 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   if (lacking === null) return null;
   const item = rules.items.find((i) => i.id === lacking)?.name ?? lacking;
   if (beltFeeds(s, p)) return why("input_empty", { item }); // a belt brings it: no carrier needed
+  const picker = missingPicker(s, rules, lacking);
+  if (picker) return why("no_picker", { item, build: picker });
   const depots = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot");
   if (!depots.length) return why("no_depot_built");
   if (!linkedDepots(s, rules, p.id, routeOf).length) return why("no_path_reserve");
@@ -177,4 +179,15 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   const apart = depots.find((d) => amountOf(d.store, lacking) > 0 && !routeOf(s, p.id, d.id));
   if (apart) return why("reserve_not_linked", { item, build: buildOf(rules, apart.build)?.name ?? "" });
   return why("input_empty", { item });
+}
+
+/** Nothing brings this item at all (no stock, no post, no workshop): the name of the post to place, or null. */
+function missingPicker(s: GameState, rules: Rules, item: string): string | null {
+  if (s.placed.some((q) => amountOf(q.store, item) > 0)) return null;
+  const makes = (b?: BuildDef) => b?.extractor?.item === item || !!b?.workshop?.out.some((o) => o.id === item);
+  if (s.placed.some((q) => makes(buildOf(rules, q.build)))) return null;
+  // the post of the latest research wins (the better one)
+  const opened = rules.unlocks.filter((u) => s.unlocks.includes(u.id)).flatMap((u) => u.effects.builds ?? []).reverse();
+  const post = opened.map((id) => buildOf(rules, id)).find((b) => b?.extractor?.item === item);
+  return post?.name ?? null;
 }

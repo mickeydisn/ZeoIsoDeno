@@ -9,7 +9,7 @@ import { type Ask, KIND_BONUS, RANKS, TOWNSMAN_KNOW } from "./cityRules.ts";
 import { CRAFT_BONUS, GARDEN_KNOW, GARDEN_MOST, quarterOf } from "./quarters.ts";
 import { lessonColour } from "./research.ts";
 import { unlockOf } from "./rules.ts";
-import type { GameState, Placed, Rules } from "./types.ts";
+import type { BuildDef, GameState, Placed, Rules } from "./types.ts";
 
 /** The free lessons kept while no research runs. */
 const KNOW_KEPT = 10;
@@ -87,4 +87,15 @@ export function stepCity(c: Ctx, step: number) {
   s.city.know = Math.min(KNOW_KEPT, s.city.know + knowledgeRate(s) / 60);
   study(c);
   stepCityOrder(c);
+}
+
+/** What a player should do next to bake bread, in a few words; null when bread is being baked. */
+export function breadStep(s: GameState, rules: Rules): string | null {
+  const built = (keep: (b: BuildDef) => boolean) => s.placed.some((p) => p.built && rules.builds.some((b) => b.id === p.build && keep(b)));
+  const stocked = s.placed.some((p) => (p.store ?? []).some((x) => x.id === "grain" && x.n > 0));
+  if (!built((b) => !!b.workshop?.out.some((o) => o.id === "bread"))) return "Pose un Four à pain (recherche « Le pain »).";
+  if (built((b) => b.extractor?.item === "grain")) return null;
+  if (!built((b) => b.planter?.item === "grain")) return "Il faut du blé : pose un Champ de blé.";
+  if (!stocked) return "Pose du blé dans une réserve : le champ le sème.";
+  return "Quand le champ a poussé, pose un Cueilleur de blé à côté.";
 }

@@ -206,6 +206,12 @@ function buildingFlowCore(s: GameState, rules: Rules, p: Placed, routeOf: RouteF
     const idle = s.citizens.find((z) => z.job === null && z.why);
     return stopped(idle?.why ?? { code: "no_citizen" });
   }
+  if (def?.planter) {
+    // a field sows from the reserves: without a first seed it stays bare
+    const seed = def.planter.item;
+    if (s.placed.some((q) => amountOf(q.store, seed) > 0 && buildOf(rules, q.build)?.role === "depot")) return ok;
+    return stopped({ code: "no_seed", vars: { item: rules.items.find((i) => i.id === seed)?.name ?? seed } });
+  }
   if (def?.role === "depot") {
     const fill = { majority: majorityOf(p), fill: Math.min(1, stockTotal(p) / Math.max(1, def.capacity ?? 1)) };
     if (depotRoom(p, def) <= 0) return { ...stopped({ code: "depot_full", vars: { build: def.name } }), ...fill };
