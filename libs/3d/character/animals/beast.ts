@@ -72,7 +72,7 @@ export function makeKind(file: AnimalFile, bin: ArrayBuffer, paint: THREE.Textur
   return { file, geometry, body, line, depth };
 }
 
-/** Reads <name>.json, .bin and .webp under `base` (the address of iso-config/3d-animals). */
+/** Reads <name>.json, .bin and .webp under `base` (the address where iso-config/3d-animals is served). */
 export async function loadKind(base: string, name: string): Promise<Kind> {
   const get = async (file: string) => {
     const res = await fetch(`${base}/${file}`);

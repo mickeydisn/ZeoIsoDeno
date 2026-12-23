@@ -41,7 +41,7 @@ export function flockMesh(scene: Scene3D): THREE.Mesh {
   const view = new THREE.Frustum(), lens = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), 0.5);
   let beasts: Beasts | null = null, last = 0, first = true;
 
-  loadKind("/iso-config/3d-animals", "sheep").then((kind) => {
+  loadKind("/game-3d/animals", "sheep").then((kind) => {
     beasts = new Beasts(kind);
     carrier.add(beasts.group);
   }).catch((e) => console.warn("Game: no sheep", e));
