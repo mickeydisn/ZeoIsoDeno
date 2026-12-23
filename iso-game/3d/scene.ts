@@ -535,6 +535,11 @@ export class Scene3D {
     if (this.mode !== "free") this.player.spawn(this.player.pos.x, this.player.pos.z);
   }
 
+  /** The point the view looks at. */
+  get viewPoint(): THREE.Vector3 {
+    return this.controls.target;
+  }
+
   /** Moves the camera and its target by (dx, dz) tiles, and dy up. */
   pan(dx: number, dz: number, dy = 0): void {
     const d = new THREE.Vector3(dx, dy, dz);

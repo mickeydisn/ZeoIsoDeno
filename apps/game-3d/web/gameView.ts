@@ -45,6 +45,7 @@ import { newCauses, sound } from "../../../libs/web/gameUi/sound.ts";
 import { hasWindow } from "../../../libs/web/gameUi/machine.ts";
 import { readLook } from "../../../libs/web/gameUi/start/heroLook.ts";
 import type { NewGameChoice } from "../../../libs/web/gameUi/start/newGameScreen.ts";
+import type { GameLands } from "../../../libs/web/gameUi/stage.ts";
 import { worldLink } from "./worldLink.ts";
 import { travelWindow } from "../../../libs/web/gameUi/travel/travelWindow.ts";
 import { HOME, planetOf, rulesOn } from "@iso-engine/game/planets.ts";
@@ -315,6 +316,7 @@ export class GameView {
     if (!this.session || this.session.worldId === this.worldId()) return; // the same game goes on in a new drawing
     this.session.save();
     this.session = null;
+    this.shownPlanet = HOME;
     this.applied.clear();
     this.covered.clear();
     this.world.taken.clear();
@@ -737,6 +739,16 @@ export class GameView {
     this.syncTaken();
     this.syncWorks(0, true);
     this.hud?.render(s);
+  }
+
+  /** The lands of the games (main.ts gives them). */
+  lands?: GameLands;
+
+  /** Another land is drawn under the game: the game shown is put away, and nothing of its world is kept. */
+  landChanged(): void {
+    this.forget();
+    this.hotbar = null;
+    this.shownPlanet = HOME;
   }
 
   /** For the menus: the choices of the next new game, applied when it starts. */

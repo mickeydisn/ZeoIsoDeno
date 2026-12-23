@@ -23,6 +23,9 @@ import { GameView } from "./gameView.ts";
 import { stage3d } from "./stage3d.ts";
 import { modelOf } from "./works.ts";
 import { landOf } from "./landOf.ts";
+import { landDrawer } from "./landDraw.ts";
+import { games } from "../../../libs/web/gameUi/games.ts";
+import { landConf } from "@iso-engine/generator/map/lands.ts";
 
 /** The map the game is played on, and its size in chunks. */
 const MAP = "bois-vallee", CHUNKS = 16;
@@ -113,7 +116,10 @@ try {
     fetchJson<{ configs: Record<string, Partial<MapFiles>> }>("/game-world/api/state", { cache: "no-store" }),
     loadRender(),
   ]);
-  const { conf } = parseMapFiles(configs[MAP]);
+  const base = parseMapFiles(configs[MAP]).conf;
+  const lands = games(localStorage, MAP, base.world.seed);
+  // the land of the game in progress; an older save has none and stays on the first map
+  let conf = landConf(base, lands.current());
   // after the rocket, another world has its own map, drawn with the seed of its save
   jeu.onPlanet = (planet, planetSeed) => {
     const land = landOf(conf, planet ? { map: planet.map, conf: parseMapFiles(configs[planet.map]).conf } : null, planetSeed, towns[MAP] ?? null);
@@ -122,7 +128,34 @@ try {
     scene.start(land.conf, CHUNKS, land.city);
     applyGround(scene, render);
   };
+  /** Where the view looks at the start: a new land is seen from there. */
+  const home = scene.viewPoint.clone();
+  jeu.lands = {
+    draw: landDrawer(base),
+    taken: lands.taken,
+    list: lands.list,
+    erase: lands.erase,
+    current: lands.current,
+    open(code) {
+      // the game shown is saved with its people before its land goes
+      keepActors();
+      jeu.landChanged();
+      lands.choose(code);
+      if (code !== seed) {
+        conf = landConf(base, code);
+        seed = code;
+        setLand(conf);
+        if (world.voxel) world.voxel.town = towns[MAP] ?? null;
+        scene.start(conf, CHUNKS, true);
+        scene.actors.restore(readActors(localStorage.getItem(actorsKey())));
+        applyGround(scene, render);
+      }
+      scene.pan(home.x - scene.viewPoint.x, home.z - scene.viewPoint.z);
+    },
+  };
   seed = conf.world.seed;
+  // the games saved before the lands had a list
+  if (lands.taken(seed)) lands.choose(seed);
   setLand(conf);
   if (world.voxel) world.voxel.town = towns[MAP] ?? null;
   scene.actors.size = ANIMALS.size;

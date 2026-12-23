@@ -5,6 +5,8 @@
 import type { Rules } from "@iso-engine/game/types.ts";
 import type { GameSession } from "./session.ts";
 import type { NewGameChoice } from "./start/newGameScreen.ts";
+import type { SavedGame } from "./games.ts";
+import type { LandPicture, LandWanted } from "./start/landPicker.ts";
 import type { Settings } from "./settings.ts";
 import type { TutorialView } from "./tutorialView.ts";
 
@@ -35,6 +37,17 @@ export interface GameStage {
   apply(settings: Settings): void;
 }
 
+/** The lands of the games: one game on each, "Continuer" goes back to the current one. */
+export interface GameLands {
+  draw(wanted: LandWanted): Promise<LandPicture>;
+  taken(code: string): boolean;
+  /** Draws this land under the game and keeps it as the current one. */
+  open(code: string): void;
+  list(): SavedGame[];
+  current(): string;
+  erase(code: string): void;
+}
+
 /** The game that runs in the world. */
 export interface GameHost {
   readonly rules: Rules | null;
@@ -45,6 +58,7 @@ export interface GameHost {
   /** A tool (build, path) is in hand. */
   readonly hasTool: boolean;
   worldId(): string;
+  readonly lands?: GameLands;
   /** The bodies the player can choose, and what was chosen for the next new game. */
   readonly bodies: { id: string; name: string }[];
   prepare(choice: NewGameChoice): void;
