@@ -6,6 +6,7 @@ import { townPlan } from "../../../libs/engine/game/townPlan.ts";
 import { modelOf } from "../../../libs/engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { PLACEABLES } from "../../../libs/engine/generator/voxelBuilding/placeable/placeableData.ts";
 import { ruleModels, TOWN_KIT } from "../../../libs/engine/generator/voxelBuilding/placeable/ruleModels.ts";
+import { STAGED_MODELS } from "../../../libs/engine/generator/voxelBuilding/placeable/isoViaduct.ts";
 import { SINGLE_GEN_DIR, singleGroup } from "../../../libs/engine/generator/voxelBuilding/singleSheet.ts";
 import { ASSET_IMG_ABS, assetConfPath } from "../../../libs/server/asset/assetConfigFiles.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
@@ -71,4 +72,11 @@ Deno.test("every building of the towns is one of the rules", () => {
 
 Deno.test("every building of the rules shows a model", () => {
   assertEquals(rules!.builds.filter((b) => !modelOf(b, 0, b.age)).map((b) => b.id), []);
+});
+
+Deno.test("a staged monument has a picture for each stage being built", async () => {
+  for (const model of STAGED_MODELS) {
+    const def = rules!.builds.find((b) => modelOf(b, 0, b.age) === model)!, known = await labels(model);
+    assertEquals(def.stages!.map((_, i) => `stage_${model}_${i + 1}`).filter((l) => !known.includes(l)), []);
+  }
 });

@@ -41,6 +41,10 @@ export function opener(s: GameState, rules: Rules, say: Say, b: BuildDef): strin
 /** The closed ones shown at the end of a category: the next ones only, the list stays short. */
 const LATER = 4;
 
+/** What a monument is for, in a line: the age it opens and what it gives the buildings around it. */
+const monumentNote = (b: BuildDef): string | null =>
+  b.ageUp !== undefined && b.aura ? `Ouvre l'âge ${b.ageUp} et accélère les voisins de ${Math.round(b.aura.bonus * 100)} %` : null;
+
 export class BuildStrip implements StripDef {
   readonly id = "build";
   private category = "";
@@ -85,7 +89,9 @@ export class BuildStrip implements StripDef {
     const { s, rules, on, tool } = v, { now, later } = this.lists(v), here = (b: BuildDef) => !!this.search || categoryOf(b) === this.category;
     const cards = now.filter(here).map((b) => {
       const lacks = missing(s, rules, b.cost);
-      return card({ id: b.id, name: b.name, picture: picture(buildPicture(b, s.age)), under: price(s, rules, b.cost), poor: !!lacks, on: tool === b.id, title: lacks ? `${b.name}. ${lacks}` : b.name, press: () => on.build(b.id) });
+      // a monument says what it is for, above its price
+      const note = monumentNote(b), under = note ? h("span", {}, h("span", { class: "i2-card-line" }, note), price(s, rules, b.cost)) : price(s, rules, b.cost);
+      return card({ id: b.id, name: b.name, picture: picture(buildPicture(b, s.age)), under, poor: !!lacks, on: tool === b.id, title: [b.name, note, lacks].filter(Boolean).join(". "), press: () => on.build(b.id) });
     });
     const shut = later.filter((c) => here(c.def)).slice(0, LATER).map((c) => card({ id: c.def.id, name: c.def.name, picture: picture(buildPicture(c.def, c.def.age)), closed: c.why }));
     if (!cards.length && !shut.length) return [h("p", { class: "i2-empty" }, this.search ? "Aucun bâtiment avec ce nom." : "Rien à bâtir ici pour l'instant.")];
