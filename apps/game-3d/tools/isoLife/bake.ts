@@ -74,7 +74,8 @@ const bridgeRows = (look: BridgeLook): Row[] => {
   const up = (n: number) => n ? `_up${n}` : "";
   return [
     ...[0, 1, 2, 3, 4, 5].flatMap((n) => BRIDGE_PARTS[look].map((part) => turned(`bridge_${look}_${part}${up(n)}`, (far) => bridge(look, part, n, far)))),
-    ...[1, 2, 3, 4, 5].map((n) => turned(`bridge_${look}_foot${up(n)}`, () => foot(look, n))),
+    // a rope bridge hangs: no foot (BRIDGES.md: the page lays nothing)
+    ...(look === "rope" ? [] : [1, 2, 3, 4, 5]).map((n) => turned(`bridge_${look}_foot${up(n)}`, () => foot(look, n))),
   ];
 };
 
