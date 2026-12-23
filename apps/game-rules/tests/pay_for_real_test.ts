@@ -46,7 +46,7 @@ Deno.test("real purchases: a camp pays research, rails, stations, loco, wagon, s
   s.age = TRAIN_AGE;
   const store = { id: s.nextId++, build: "warehouse", x: -4, y: 0, r: 0, built: true, progress: 1, cells: [{ x: -4, y: 0 }], input: [], store: structuredClone(shopping), worker: null, supply: 0 };
   s.placed.push(store);
-  s.inventory = { ...s.inventory, slots: s.inventory.slots.map(() => null) };
+  s.inventory = { ...s.inventory, slots: [] };
   const view = { near: () => [], blocked: () => null };
   const send = (a: Action) => {
     const r = reduce(s, a, rules, view);

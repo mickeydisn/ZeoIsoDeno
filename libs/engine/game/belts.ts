@@ -151,6 +151,10 @@ export const beltFeeds = (s: GameState, p: Placed) =>
     return p.cells.some((c) => Math.max(Math.abs(c.x - t.x), Math.abs(c.y - t.y)) <= 1);
   });
 
+/** Is what this building makes taken by a line that starts beside it, or by an arm? It then needs no reserve. */
+export const beltDrains = (s: GameState, rules: Rules, p: Placed) =>
+  !!s.belts?.some((b) => touching(s, b.tiles[0]).includes(p)) || armsOf(s, rules).some((a) => p.cells.some((c) => tileKey(c.x, c.y) === armEnds(a).back));
+
 /** Pieces a second of a line at full power. */
 export const beltRate = (s: GameState, rules: Rules, belt: Belt) => rules.settings.beltPerMin / (s.paths[belt.tiles[0]] === "strap" ? 240 : 60);
 
@@ -211,7 +215,7 @@ export function stepBelts(c: Ctx, dt: number) {
       const at = Math.round(Math.max(0, Math.min(tail - space, (acc - 1) * GAP)) * 1000) / 1000;
       if (!st.from) break; // a branch is fed by the line it leaves (above)
       const tos = [...new Set([...st.ends, ...st.passed.map((x) => x.p)])];
-      const id = pick(rules, st.from, tos, line) ?? (st.join ? offered(rules, st.from).find((x) => x.n >= 1)?.id : null);
+      const id = pick(rules, st.from, tos, line) ?? (st.join || st.drained ? offered(rules, st.from).find((x) => x.n >= 1)?.id : null);
       if (!id) break;
       takeFrom(st.from.store, id, 1);
       line.push([id, at]);
