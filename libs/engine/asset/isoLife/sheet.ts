@@ -16,6 +16,8 @@ export interface Anim {
   draw: (frame: number) => Poly[];
   /** The image is a load: only what it changes over this drawing is kept, to be laid on top of it. */
   under?: () => Poly[];
+  /** Drawn without the dark rim (ripples, foam: light marks on water). */
+  bare?: boolean;
 }
 
 /** A cell size; `cy`: where the tile's centre is from its top (h - 40 as in the game's cell). */
@@ -58,14 +60,15 @@ function calm(cell: Raster): Raster {
   return cell;
 }
 
-export function renderCell(faces: Poly[], heading: number, size: Cell): Raster {
+export function renderCell(faces: Poly[], heading: number, size: Cell, bare = false): Raster {
   const turned = faces.map((f) => ({ ...f, pts: f.pts.map((p) => yaw(p, heading)) }));
-  return calm(outline(renderMesh(meshOf(turned), { light: PLAIN_LIGHT, supersample: 3 }, {
+  const drawn = renderMesh(meshOf(turned), { light: PLAIN_LIGHT, supersample: 3 }, {
     w: size.w,
     h: size.h,
     dx: size.w / 2 - 96,
     dy: centreOf(size) - 184,
-  })));
+  });
+  return calm(bare ? drawn : outline(drawn));
 }
 
 /** What `over` changes in `base`. */
@@ -86,7 +89,7 @@ export function lifeSheet(anims: Anim[], size: Cell, turn: (label: string) => nu
       const faces = a.draw(f);
       const under = a.under?.();
       for (let r = 0; r < 8; r++) {
-        const heading = headingOf(r) + turn(a.label), drawn = renderCell(faces, heading, size);
+        const heading = headingOf(r) + turn(a.label), drawn = renderCell(faces, heading, size, a.bare);
         sheet.put(under ? onlyNew(renderCell(under, heading, size), drawn) : drawn, f * size.w, (i * 8 + r) * size.h);
       }
     }

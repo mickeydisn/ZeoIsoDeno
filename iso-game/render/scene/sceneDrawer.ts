@@ -6,6 +6,7 @@ import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import type { IsoView } from "@iso-engine/iso/view.ts";
 import type { LandChange, SceneChange } from "@iso-game/protocol/scene.ts";
 import type { SceneStats } from "@iso-game/protocol/sceneMessages.ts";
+import { Atlas } from "./atlas.ts";
 import { GroundPictures } from "./groundPictures.ts";
 import { ItemPass } from "./itemPass.ts";
 import { SceneLand } from "./land.ts";
@@ -27,6 +28,8 @@ export class SceneDrawer {
   private ctx: OffscreenCanvasRenderingContext2D;
   private ground: GroundPictures;
   private sprites: SpritePass;
+  /** The pieces of the ground pictures, side by side. */
+  private pieces = new Atlas(Infinity);
   private items: ItemPass;
   private marks: Marks;
   private mood: MoodPass;
@@ -50,6 +53,7 @@ export class SceneDrawer {
     });
     this.land.terraced = cartoon;
     this.ground = new GroundPictures(this.land, (ctx, label, px, py) => this.paintLabel(ctx, label, px, py), cartoon);
+    this.ground.onScale = (q) => this.pieces.begin(q, performance.now());
     this.sprites = new SpritePass(this.land, this.ground, sheets);
     this.items = new ItemPass(this.land, sheets);
     this.marks = new Marks(this.land, sheets);
@@ -132,7 +136,7 @@ export class SceneDrawer {
       drawn: this.sprites.drawn + this.items.drawn,
       baked: this.ground.baked,
       sheets: this.sheets.count,
-      sheetMB: Math.round((this.sheets.bytes + this.sprites.atlas.bytes) / 1e6),
+      sheetMB: Math.round((this.sheets.bytes + this.sprites.atlas.bytes + this.pieces.bytes) / 1e6),
       groundMB: Math.round(this.ground.bytes / 1e6),
     };
     this.pictures = this.ground.baked = 0;
@@ -143,8 +147,10 @@ export class SceneDrawer {
   private paintLabel(ctx: OffscreenCanvasRenderingContext2D, name: string, px: number, py: number): boolean {
     const cell = this.sheets.named(name);
     if (!cell) return false;
-    const [ax, ay] = cellAnchor(cell.shape, 1, 1), { cw, ch } = cell.shape;
-    ctx.drawImage(cell.image, cell.sx, cell.sy, cw, ch, px - ax / SHEET_SCALE, py - ay / SHEET_SCALE, cw / SHEET_SCALE, ch / SHEET_SCALE);
+    const [ax, ay] = cellAnchor(cell.shape, 1, 1), { x0, y0, x1, y1 } = cell.box, w = x1 - x0, h = y1 - y0;
+    const slot = this.pieces.slot(cell), k = this.pieces.level, x = px + (x0 - ax) / SHEET_SCALE, y = py + (y0 - ay) / SHEET_SCALE;
+    if (slot) ctx.drawImage(slot.canvas, slot.x, slot.y, w * k, h * k, x, y, w / SHEET_SCALE, h / SHEET_SCALE);
+    else ctx.drawImage(cell.image, cell.sx + x0, cell.sy + y0, w, h, x, y, w / SHEET_SCALE, h / SHEET_SCALE);
     return true;
   }
 }

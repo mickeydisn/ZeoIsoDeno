@@ -1320,6 +1320,81 @@
       ]
     },
     {
+      "id": "ponts-et-canaux",
+      "title": "Étape 2 · L'eau sous les ponts, les canaux et les montées",
+      "area": "iso-game",
+      "tags": [
+        "content",
+        "gameplay"
+      ],
+      "dependsOn": [
+        "relief-chemins-rails"
+      ],
+      "score": 72,
+      "scoreWhy": "Demandé par l'auteur, visible tout de suite.",
+      "effort": "M",
+      "why": "Demande de Gaïlen le 23/12 : l'eau passe sous le pont, il faut de quoi monter dessus et plus de ponts.",
+      "state": "Un pont bloque les bateaux, et la rivière du viaduc s'arrête au bord de son terrain.",
+      "ideas": [],
+      "nextStep": "Le pont haut et le canal dans les règles, puis leurs images.",
+      "where": [
+        "libs/engine/game/paths.ts",
+        "libs/engine/game/waterway.ts",
+        "libs/engine/asset/isoLife/works.ts"
+      ],
+      "tasks": [
+        {
+          "id": "pont-haut",
+          "title": "Un pont haut où les bateaux passent dessous",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Le joueur choisit pont bas ou pont haut ; le prix et la place se voient avant."
+        },
+        {
+          "id": "montees",
+          "title": "De quoi monter sur le pont",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Talus en pente pour les rails, escaliers et rampes pour les chemins, posés tout seuls."
+        },
+        {
+          "id": "canal",
+          "title": "Creuser un canal",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Un outil qui amène l'eau où on veut, sous les chemins et les rails croisés."
+        },
+        {
+          "id": "viaduc-relie",
+          "title": "Le viaduc relié au monde",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Sa rivière rejoint les canaux, ses rails rejoignent ceux du joueur."
+        },
+        {
+          "id": "images-ponts",
+          "title": "Une famille de ponts par âge",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Rondins, planches, pierre, bois couvert, fer, acier, béton, corde."
+        },
+        {
+          "id": "eau-vivante",
+          "title": "L'eau qui coule sous l'arche",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Ombre du pont, écume autour des piles, roseaux, quais."
+        },
+        {
+          "id": "quetes-ponts",
+          "title": "Des quêtes de canal et de pont",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Un premier canal, puis un bateau qui passe sous un train."
+        }
+      ]
+    },
+    {
       "id": "gens-et-vehicules",
       "title": "Étape 2 · Habitants, porteurs, trains et bateaux en mouvement",
       "area": "iso-game",

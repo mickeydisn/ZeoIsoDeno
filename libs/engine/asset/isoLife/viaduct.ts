@@ -1,7 +1,7 @@
 /**
  * The stone viaduct of a long or high bridge: on each tile one arch between two
  * half piers (two tiles make a whole one), a parapet with its little pillars, and
- * the rails or the roadway on top; 0 to 3 levels above the water. Facing +x, sheet px. Pure.
+ * the rails or the roadway on top; 0 to 5 levels above the water. Facing +x, sheet px. Pure.
  */
 import { bar, box, type Poly } from "./solid.ts";
 import { GAUGE } from "./track.ts";
@@ -54,7 +54,7 @@ function span(n: number, rails: boolean): Poly[] {
   ];
 }
 
-/** `bridge_viaduct_rail` and `bridge_viaduct_mid` (a roadway), then `..._up1` to `_up3`. */
+/** `bridge_viaduct_rail` and `bridge_viaduct_mid` (a roadway), then `..._up1` to `_up5`. */
 export const VIADUCTS: Record<string, () => Poly[]> = Object.fromEntries(
-  ["rail", "mid"].flatMap((part) => [0, 1, 2, 3].map((n) => [`bridge_viaduct_${part}${n ? `_up${n}` : ""}`, () => span(n, part === "rail")])),
+  ["rail", "mid"].flatMap((part) => [0, 1, 2, 3, 4, 5].map((n) => [`bridge_viaduct_${part}${n ? `_up${n}` : ""}`, () => span(n, part === "rail")])),
 );

@@ -19,6 +19,7 @@
  *   .dlg-row                          full-width tappable row (e.g. checkbox)
  *   .dlg-empty                        "nothing here" message
  */
+import { icon } from "../ui/icons.ts";
 
 export interface DialogPanel {
   root: HTMLElement;
@@ -64,7 +65,15 @@ export class DialogManager {
     const titleEl = document.createElement("h2");
     titleEl.className = "dlg-title";
     titleEl.textContent = title;
-    head.appendChild(titleEl);
+    // a finger has no Escape key
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "dlg-close";
+    close.title = "Fermer";
+    close.setAttribute("aria-label", "Fermer");
+    close.append(icon("close"));
+    close.addEventListener("click", () => this.close());
+    head.append(titleEl, close);
 
     const body = document.createElement("div");
     body.className = opts.fill ? "dlg-body is-fill" : "dlg-body";

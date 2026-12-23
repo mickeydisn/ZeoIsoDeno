@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "group": "life_canal",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_canal.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "anchor": [
+    96,
+    216
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "canal_stone_edge"
+    },
+    {
+      "row": 1,
+      "label": "canal_stone_in",
+      "8axes": true
+    },
+    {
+      "row": 2,
+      "label": "canal_stone_out",
+      "8axes": true
+    },
+    {
+      "row": 3,
+      "label": "canal_wood_edge"
+    },
+    {
+      "row": 4,
+      "label": "canal_wood_in",
+      "8axes": true
+    },
+    {
+      "row": 5,
+      "label": "canal_wood_out",
+      "8axes": true
+    },
+    {
+      "row": 6,
+      "label": "canal_earth_edge"
+    },
+    {
+      "row": 7,
+      "label": "canal_earth_in",
+      "8axes": true
+    },
+    {
+      "row": 8,
+      "label": "canal_earth_out",
+      "8axes": true
+    },
+    {
+      "row": 9,
+      "label": "canal_reeds"
+    },
+    {
+      "row": 10,
+      "label": "canal_post"
+    },
+    {
+      "row": 11,
+      "label": "canal_quay"
+    },
+    {
+      "row": 12,
+      "label": "canal_lock"
+    },
+    {
+      "row": 13,
+      "label": "water_shade"
+    }
+  ]
+}

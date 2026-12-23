@@ -67,3 +67,16 @@ Deno.test("second town: its settlers leave the camp, and a camp too small cannot
   few.citizens = few.citizens.slice(0, 9);
   assertEquals(why(found(few).events), "few_settlers");
 });
+
+Deno.test("delivery: the clock pushed, the goods arrive (said once), the town grows", () => {
+  const linked = act(found(rich()).state, { type: "link", a: 0, b: 1, kind: "porters", item: "wood" }).state;
+  assertEquals(amount(linked.towns![0].grows, "wood"), 0);
+  const first = pass(linked, 10);
+  const town = first.state.towns![0];
+  assert(amount(town.grows, "wood") + amount(town.stock, "wood") > 0);
+  assert(amount(first.state.placed[0].store, "wood") < amount(linked.placed[0].store, "wood"));
+  assertEquals(first.events.filter((e) => e.type === "linkArrived").map((e) => e.type === "linkArrived" && [e.item, e.to]), [["wood", 1]]);
+  const later = pass(first.state, 120);
+  assertEquals(later.events.filter((e) => e.type === "linkArrived"), []);
+  assertEquals(later.state.towns![0].level, 2);
+});
