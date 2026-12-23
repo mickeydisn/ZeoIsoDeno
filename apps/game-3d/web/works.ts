@@ -523,8 +523,8 @@ export class Works {
     w.seen = true;
     const look = lookOfCitizen(w.trade, this.age, z.id), clip = clipOf(z, w.trade, w.moved > 0);
     // walking, the cadence follows the ground covered, so the feet do not slide
-    const stride = kit()?.of(look.sex).stride.Walk ?? 0.8;
-    w.clock += w.moved > 0 ? Math.min(w.moved, dt * speed * 1.5) / (stride * size) : dt / (kit()?.of(look.sex).clips[clip].seconds ?? 1);
+    const stride = kit()?.of(look).stride.Walk ?? 0.8;
+    w.clock += w.moved > 0 ? Math.min(w.moved, dt * speed * 1.5) / (stride * size) : dt / (kit()?.of(look).clips[clip].seconds ?? 1);
     this.stand.compose(w.pos, this.turned.setFromAxisAngle(UP, w.turn), this.big.setScalar(size / HEIGHT));
     const load = clip === "carry" ? z.carry!.id === "wood" ? 1 : 2 : 0;
     this.herd.put({ look, lod, clip, cycle: w.clock, load, color: load === 2 ? this.tint.set(colorOf(z.carry!.id)).getHex() : 0 }, this.stand);

@@ -4,6 +4,8 @@ import * as THREE from "three";
 import type { Sex } from "./format.ts";
 import type { People } from "./load.ts";
 import { reach } from "./ik.ts";
+import { LENGTHS, type Shape } from "./body.ts";
+import type { Stance } from "./outfit.ts";
 
 /** The clips of the game: [clip of the pack, seconds of one cycle (0: the pack's own)]. */
 export const CLIPS = {
@@ -27,7 +29,10 @@ export class Poser {
   private log = new THREE.Object3D();
   private mixer: THREE.AnimationMixer;
 
-  constructor(private people: People, private sex: Sex) {
+  /** Metres the body comes down (or up) with shorter (or longer) legs. */
+  private drop = 0;
+
+  constructor(private people: People, private sex: Sex, private shape: Shape = {}, private stance: Stance = {}) {
     const file = people.file.sexes[sex]!, names = people.file.joints;
     this.body.scale.set(sex === "male" ? 1.13 : 1.07, 0.98, sex === "male" ? 1.14 : 1.08);
     this.root.add(this.body);
@@ -43,6 +48,18 @@ export class Poser {
     this.body.add(this.axe, this.log);
     this.bones.Head.scale.setScalar(sex === "male" ? 1.2 : 1.18);
     this.mixer = new THREE.AnimationMixer(this.body);
+    const foot = () => {
+      this.root.updateMatrixWorld(true);
+      return this.bones.foot_l.matrixWorld.elements[13];
+    };
+    const before = foot();
+    for (const [name, bone] of Object.entries(this.bones)) {
+      const key = LENGTHS.find(([r]) => r.test(name))?.[1];
+      if (key) bone.position.multiplyScalar(shape[key] ?? 1);
+    }
+    this.bones.Head.scale.multiplyScalar(shape.head ?? 1);
+    this.drop = before - foot();
+    this.body.position.y = this.drop;
   }
 
   duration(clip: ClipName): number {
@@ -93,6 +110,10 @@ export class Poser {
       const above = neck.parent!.getWorldQuaternion(new THREE.Quaternion());
       neck.quaternion.premultiply(above.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(side, -0.38)).multiply(above));
     }
+    if (this.shape.stoop && name !== "sit") {
+      this.bend("spine_02", this.shape.stoop);
+      this.bend("neck_01", -this.shape.stoop * 0.8);
+    }
     this.root.updateMatrixWorld(true);
     // the log rests on the left shoulder, across it from back to front
     const shoulder = this.local("upperarm_l"), along = new THREE.Vector3(0.45, -0.12, 0.88).normalize();
@@ -101,9 +122,30 @@ export class Poser {
     if (name === "swing") this.stroke(share);
     else {
       if (name === "carry") this.shoulderLoad(along);
-      this.haft();
+      const standing = name === "idle" || name === "walk" || name === "run";
+      if (standing) this.hold();
+      this.haft(standing ? this.stance.tool : undefined);
     }
     this.root.updateMatrixWorld(true);
+  }
+
+  /** Turns a bone around the sideways axis of the body: forwards when positive. */
+  private bend(joint: string, angle: number): void {
+    this.root.updateMatrixWorld(true);
+    const bone = this.bones[joint], above = bone.parent!.getWorldQuaternion(new THREE.Quaternion());
+    const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), angle);
+    bone.quaternion.premultiply(above.clone().invert().multiply(turn).multiply(above));
+  }
+
+  /** The hands of the stance, each from its shoulder. */
+  private hold(): void {
+    this.root.updateMatrixWorld(true);
+    for (const [side, at] of [["r", this.stance.r], ["l", this.stance.l]] as const) {
+      if (!at) continue;
+      const b = this.bones, target = this.local(`upperarm_${side}`).add(new THREE.Vector3().fromArray(at)), x = side === "r" ? -1 : 1;
+      reach(b[`upperarm_${side}`], b[`lowerarm_${side}`], b[`hand_${side}`], this.world(target), new THREE.Vector3(x, -0.3, -0.6));
+      this.root.updateMatrixWorld(true);
+    }
   }
 
   private local(joint: string): THREE.Vector3 {
@@ -135,12 +177,12 @@ export class Poser {
   }
 
   /** The haft goes through the palm of the right hand (beyond the wrist, along the forearm). */
-  private haft(): void {
+  private haft(way = [0.45, -0.38, 0.8]): void {
     this.root.updateMatrixWorld(true);
     const wrist = this.local("hand_r"), palm = wrist.clone().addScaledVector(wrist.clone().sub(this.local("lowerarm_r")).normalize(), 0.085);
     this.axe.position.copy(palm);
     this.axe.quaternion.identity();
-    this.axe.lookAt(this.world(palm.clone().add(new THREE.Vector3(0.45, -0.38, 0.8))));
+    this.axe.lookAt(this.world(palm.clone().add(new THREE.Vector3().fromArray(way))));
     this.axe.rotateZ(-0.3); // the flat of the blade towards the eye
   }
 }

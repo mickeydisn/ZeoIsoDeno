@@ -8,6 +8,7 @@ import { PEOPLE_DIR } from "@iso-engine/config/paths.ts";
 import { loadModel, type Primitive } from "./gltf.ts";
 import { cut, join, rebind } from "./mesh.ts";
 import { hung, layer, places } from "./garments.ts";
+import { wardrobe } from "./wardrobe.ts";
 import { simplify } from "./simplify.ts";
 import { occlusion, thicken, widen } from "./shape.ts";
 import { bake, FPS } from "./clips.ts";
@@ -103,6 +104,8 @@ for (const sex of ["male", "female"] as Sex[]) {
     (v) => 0.062 + 0.018 * Math.sin(v.x * 190) * Math.sin(v.z * 170)), 500);
   garment("bracers", "straps", layer(flesh, skeleton, (v) => /^(lowerarm|hand)/.test(v.joint) && along(v.x, elbow, wrist) > 0.2 && along(v.x, elbow, wrist) < 0.92,
     (v) => 0.014 + 0.007 * Math.abs(Math.sin(v.x * 85 + v.z * 40))), 800);
+
+  wardrobe({ garment, flesh, skin, skeleton, at, tear });
 
   for (const [source, [name, budget]] of Object.entries(HAIR[sex])) {
     const model = loadModel(`${BASE}/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/${source}.gltf`);

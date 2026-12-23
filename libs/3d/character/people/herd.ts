@@ -35,7 +35,7 @@ export class Herd {
   private contact = new Contact(this.group);
 
   private make(look: Look, lod: number, room: number): Group {
-    const k = kit()!, { materials } = k.of(look.sex), shared = k.geometry(look, lod);
+    const k = kit()!, { materials } = k.of(look), shared = k.geometry(look, lod);
     // the same vertices, its own per figure arrays
     const g = new THREE.BufferGeometry();
     for (const [name, attribute] of Object.entries(shared.attributes)) g.setAttribute(name, attribute);
@@ -78,7 +78,7 @@ export class Herd {
       this.drop(g);
       this.groups.set(key, g = more);
     }
-    const i = g.count++, clip = k.of(f.look.sex).clips[f.clip];
+    const i = g.count++, clip = k.of(f.look).clips[f.clip];
     const at = (((f.cycle % 1) + 1) % 1) * clip.count, a = Math.floor(at);
     g.inst.setXYZW(i, clip.first + a, clip.first + (a + 1) % clip.count, at - a, f.load ?? 0);
     if (f.load === 2) this.color.setHex(f.color ?? 0xb09a70).toArray(g.tint.array as number[], i * 3);

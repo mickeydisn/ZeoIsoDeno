@@ -29,7 +29,7 @@ export function person(look: Look) {
     feet: 0,
     /** Heights walked in one cycle (measured once the files are loaded). */
     get stride() {
-      return kit()?.of(look.sex).stride ?? { Walk: 0.8, Run: 1.6 };
+      return kit()?.of(look).stride ?? { Walk: 0.8, Run: 1.6 };
     },
   };
 }

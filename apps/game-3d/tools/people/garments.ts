@@ -21,7 +21,7 @@ export interface Vertex {
 }
 
 /** The triangles of the skin whose vertices are all `inside`, pushed out by `out` metres. */
-export function layer(skin: Primitive, skeleton: Model, inside: (v: Vertex) => boolean, out: (v: Vertex) => number, smooth = 0): Primitive {
+export function layer(skin: Primitive, skeleton: Model, inside: (v: Vertex) => boolean, out: (v: Vertex) => number, smooth = 0, ownUv = false): Primitive {
   const vertex = [...Array(skin.position.length / 3).keys()].map((i): Vertex => {
     let best = 0;
     for (let k = 1; k < 4; k++) if (skin.weights[i * 4 + k] > skin.weights[i * 4 + best]) best = k;
@@ -52,7 +52,9 @@ export function layer(skin: Primitive, skeleton: Model, inside: (v: Vertex) => b
     const n = push.get(key(i))!, length = Math.hypot(...n) || 1, far = out(v);
     position.push(v.x + n[0] / length * far, v.y + n[1] / length * far, v.z + n[2] / length * far);
     const arm = Math.abs(v.x) > 0.24 && v.y > 1;
-    uv.push(arm ? Math.atan2(v.z, v.y - 1.4) / 2 : Math.atan2(v.x, v.z) / 2, arm ? Math.abs(v.x) * 2 : v.y * 1.6);
+    // bare skin keeps its place in the skin texture
+    if (ownUv) uv.push(skin.uv[i * 2], skin.uv[i * 2 + 1]);
+    else uv.push(arm ? Math.atan2(v.z, v.y - 1.4) / 2 : Math.atan2(v.x, v.z) / 2, arm ? Math.abs(v.x) * 2 : v.y * 1.6);
   });
   const index: number[] = [];
   for (let t = 0; t < skin.index.length; t += 3) {
@@ -79,7 +81,7 @@ export function hung(body: Primitive[], skeleton: Model, top: number, bottom: nu
     }
     return far;
   };
-  const joint = (n: string) => skeleton.joints.indexOf(n);
+  const joint = (n: string) => skeleton.joints.indexOf(n), at = places(skeleton);
   const p: Primitive = { ...body[0], position: [], normal: [], uv: [], joints: [], weights: [], index: [] };
   const widest = new Array(around + 1).fill(0);
   for (let r = 0; r <= rows; r++) {
@@ -94,9 +96,12 @@ export function hung(body: Primitive[], skeleton: Model, top: number, bottom: nu
       p.position.push(x, y, z);
       p.normal.push(Math.sin(a), 0, Math.cos(a));
       p.uv.push(a / 2, y * 1.6);
-      const side = THREE.MathUtils.smoothstep(x, -0.12, 0.12), legs = Math.min(0.85, down * 1.1);
-      p.joints.push(joint("pelvis"), joint("thigh_l"), joint("thigh_r"), 0);
-      p.weights.push(1 - legs, legs * side, legs * (1 - side), 0);
+      // below the hips each side follows its thigh; above the waist (cape, poncho) it follows the chest
+      const waist = at("pelvis").y + 0.1, side = THREE.MathUtils.smoothstep(x, -0.12, 0.12);
+      const legs = y > waist + 0.03 ? 0 : Math.min(0.85, (top > waist + 0.1 ? Math.max(0, waist - y) * 1.6 : down * 1.1));
+      const chest = THREE.MathUtils.smoothstep(y, waist, waist + 0.3) * (top > waist + 0.1 ? 1 : 0);
+      p.joints.push(joint("pelvis"), joint("thigh_l"), joint("thigh_r"), joint("spine_03"));
+      p.weights.push((1 - legs) * (1 - chest), legs * side, legs * (1 - side), (1 - legs) * chest);
     }
   }
   for (let r = 0; r < rows; r++) {

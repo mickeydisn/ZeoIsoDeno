@@ -7,7 +7,8 @@ import { makeAtlas, makeRelief } from "./atlas.ts";
 import { type ClipName, CLIPS, Poser } from "./poser.ts";
 import { peopleMaterials } from "./material.ts";
 import { buildPerson } from "./merge.ts";
-import { type Look, lookKey, outfit } from "./outfit.ts";
+import { type Look, lookKey, outfit, type Stance } from "./outfit.ts";
+import type { Shape } from "./body.ts";
 
 /** Poses baked a second. */
 const RATE = 16;
@@ -22,7 +23,7 @@ export interface Baked {
 }
 
 export class Kit {
-  private baked = new Map<Sex, Baked>();
+  private baked = new Map<string, Baked>();
   private geometries = new Map<string, THREE.BufferGeometry>();
   private atlas: THREE.Texture;
   private relief: THREE.Texture;
@@ -30,11 +31,10 @@ export class Kit {
   constructor(readonly people: People) {
     this.atlas = makeAtlas(people);
     this.relief = makeRelief(people);
-    for (const sex of Object.keys(people.file.sexes) as Sex[]) this.baked.set(sex, this.bake(sex));
   }
 
-  private bake(sex: Sex): Baked {
-    const poser = new Poser(this.people, sex), joints = this.people.file.joints.length + 2;
+  private bake(sex: Sex, shape: Shape, stance: Stance): Baked {
+    const poser = new Poser(this.people, sex, shape, stance), joints = this.people.file.joints.length + 2;
     const names = Object.keys(CLIPS) as ClipName[], clips = {} as Baked["clips"];
     let rows = 0;
     for (const name of names) {
@@ -54,10 +54,19 @@ export class Kit {
     return { clips, materials: peopleMaterials(this.atlas, this.relief, poses), height, stride };
   }
 
-  of(sex: Sex): Baked {
-    return this.baked.get(sex) ?? this.baked.get("male")!;
+  /** The poses and materials of this person, baked at the first of its sex, shape and stance. */
+  of(look: Look): Baked {
+    const key = lookKey(look);
+    let made = this.looks.get(key);
+    if (made) return made;
+    const o = outfit(this.people.parts, look), sex = o.posed.split(" ")[0] as Sex;
+    made = this.baked.get(o.posed);
+    if (!made) this.baked.set(o.posed, made = this.bake(sex, o.shape, o.stance));
+    this.looks.set(key, made);
+    return made;
   }
 
+  private looks = new Map<string, Baked>();
   private builds = new Map<string, [number, number]>();
 
   /** Width and height of this person: thin, stout, old. */
