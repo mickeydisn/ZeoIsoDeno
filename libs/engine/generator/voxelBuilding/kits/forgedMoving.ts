@@ -19,6 +19,9 @@ export const LADLE: Vec3 = [-0.36, 0.06, 1.42], SAW: Vec3 = [0.3, 0.2, 0.52], CO
 export const GEAR_A: Vec3 = [-0.42, 0.32, 0.82], GEAR_B: Vec3 = [0.56, 0.32, 0.62], HOIST: Vec3 = [0.3, 0.05, 1.45], TABLE: Vec3 = [-0.5, 0.3, 0];
 export const REEL: Vec3 = [0.58, 0.28, 0.72], FAN: Vec3 = [0.62, -0.82, 1.17], ARM: Vec3 = [0.88, -0.02, 0.62], MIXER: Vec3 = [-0.62, 0.14, 0];
 
+export const CRUCIBLE: Vec3 = [-0.05, 0.1, 0.92], HULL: Vec3 = [0.02, -0.2, 0.94], TROLLEY: Vec3 = [0.35, -0.2, 2.12];
+export const TRACKER: Vec3 = [0, -0.35, 1.25], FUEL_FAN: Vec3 = [0.72, -0.2, 1.3];
+
 const glow: Mover = { part: GLOW, pivot: [0, 0, 0], axis: [0, 0, 1], speed: 0, lamp: true };
 
 export const FORGED_HAND_MOVING: Record<string, Moving> = {
@@ -50,4 +53,9 @@ export const FORGED_MACHINE_MOVING: Record<string, Moving> = {
   raffinerie: { parts: [{ part: TURN, pivot: PUMP, axis: [0, 1, 0], speed: 2.4 }, glow] },
   // the drum turns about its own length
   four_chaux: { parts: [{ part: TURN, pivot: DRUM, axis: [1, 0, 0], speed: 1.2 }, glow] },
+  // age 9
+  four_alliages: { parts: [{ part: ROCK, pivot: CRUCIBLE, axis: [1, 0, 0], speed: 1.1, swing: 0.16 }, glow] },
+  atelier_coques: { parts: [{ part: TURN, pivot: HULL, axis: [1, 0, 0], speed: 0.6 }, { part: ROCK, pivot: TROLLEY, axis: [0, 1, 0], speed: 1.7, swing: 0.5 }, glow] },
+  champ_solaire: { parts: [{ part: TURN, pivot: TRACKER, axis: [0, 0, 1], speed: 0.35 }, glow] },
+  usine_carburant: { parts: [{ part: TURN, pivot: FUEL_FAN, axis: [0, 0, 1], speed: 5 }, glow] },
 };
