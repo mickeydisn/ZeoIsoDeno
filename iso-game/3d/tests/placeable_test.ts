@@ -2,7 +2,7 @@
 import { assert, assertEquals, assertNotEquals } from "@std/assert";
 import { generateWithRetries } from "@iso-engine/generator/building/place.ts";
 import { footprint, footprintSize, placeable, PLACEABLES, variantOf } from "../placeable.ts";
-import { AGE2, AGE3, PLACEABLE_DATA } from "../placeableData.ts";
+import { AGE2, AGE3, PLACEABLE_DATA } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
 import { LOOKS, type MoverLook } from "../moverLooks.ts";
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];

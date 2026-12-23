@@ -23,11 +23,13 @@ iso-game/
   features/    gameplay, one folder per feature (tools + handlers + state): among them clock/, inspect/ (click a building or citizen), inventory/ (bag), minimap/
   handlers/    the core message handlers (init, render, interaction, tools)
   tools/       ToolService, defineTool / brushTool, defineFeature, click pipeline
-  runtime/     gameWorker.ts (entry), loop.ts (frame loop), services.ts, state/
+  runtime/     sceneWorker.ts + landRole.ts: the workers of game-iso2 (drawing only; the land in a second one)
+               gameWorker.ts (entry), loop.ts (frame loop), services.ts, state/
   render/      canvas drawing (canvasMapDrawer, tiles, sprites, iso maths)
   world/       world.ts (World), entity/ (city entities, NPCs)
   generators/  city/ (draws the plan of engine city/plan.ts) and building/: draw on the map through the actions
   map/         the game's tile, its actions, the items box, persistence (the model is in libs/engine/map/)
+  render/scene/  the layers of game-iso2: ground pictures, sprites in strips, goods, marks, night (list: protocol/scene.ts)
   3d/          the 3D version only: scene, chunks, plants, buildings, characters, player (runs in the page, not the worker)
   protocol/    message TYPES shared with the page (no code that runs)
   core/        bus/ (typed message bus), constants.ts; no game knowledge
