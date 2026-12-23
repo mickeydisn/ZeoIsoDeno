@@ -535,6 +535,11 @@ export class Scene3D {
     if (this.mode !== "free") this.player.spawn(this.player.pos.x, this.player.pos.z);
   }
 
+  /** Lights that stay in the scene whatever group is hidden: when their number changes, every material is compiled again. */
+  keepLights(lights: THREE.Light[]): void {
+    this.scene.add(...lights);
+  }
+
   /** The point the view looks at. */
   get viewPoint(): THREE.Vector3 {
     return this.controls.target;
