@@ -1,8 +1,9 @@
 /**
  * One life sheet and its Asset Manager group: each image is a gesture, 8 rows
- * (the directions N NE E SE S SW W NW), one column per frame. A cell keeps the
- * rule of the 192 x 224 cell of the game: the tile's front vertex at
- * (w / 2, h - 8), its centre 32 px higher. Pure.
+ * (the directions N NE E SE S SW W NW), one column per frame. The group says
+ * where the front vertex of the tile is in a cell (`anchor`), its centre 32 px
+ * higher; a person or an animal keeps the rule of the game's 192 x 224 cell,
+ * (w / 2, h - 8). Pure.
  */
 import { Raster } from "../../raster/raster.ts";
 import { renderMesh } from "../../asset/voxelEnv/render.ts";
@@ -15,10 +16,14 @@ export interface Anim {
   draw: (frame: number) => Poly[];
 }
 
+/** A cell size; `cy`: where the tile's centre is from its top (h - 40 as in the game's cell). */
 export interface Cell {
   w: number;
   h: number;
+  cy?: number;
 }
+
+const centreOf = (size: Cell): number => size.cy ?? size.h - 40;
 
 /** Turn added to the first direction: 0 the 8 of the game, -22.5 the ones between them. */
 export const HALF_TURN = -22.5;
@@ -48,7 +53,7 @@ export function renderCell(faces: Poly[], heading: number, size: Cell): Raster {
     w: size.w,
     h: size.h,
     dx: size.w / 2 - 96,
-    dy: size.h - 40 - 184,
+    dy: centreOf(size) - 184,
   }));
 }
 
@@ -75,7 +80,7 @@ export function lifeGroup(group: string, anims: Anim[], size: Cell) {
     imgType: "anim" as const,
     imgWidth: size.w,
     imgHeight: size.h,
-    anchor: [size.w / 2, size.h - 8],
+    anchor: [size.w / 2, centreOf(size) + 32],
     footprint: [1, 1],
     images: anims.map((a, i) => ({ row: i * 8, label: a.label, frames: a.frames })),
   };

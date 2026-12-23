@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "group": "life_veh_voilier",
+  "mgroup": "life",
+  "src": "life/life_veh_voilier.png",
+  "imgType": "anim",
+  "imgWidth": 392,
+  "imgHeight": 320,
+  "anchor": [
+    196,
+    262
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "veh_voilier",
+      "frames": 1
+    }
+  ]
+}

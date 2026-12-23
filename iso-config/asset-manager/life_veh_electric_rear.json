@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "group": "life_veh_electric_rear",
+  "mgroup": "life",
+  "src": "life/life_veh_electric_rear.png",
+  "imgType": "anim",
+  "imgWidth": 200,
+  "imgHeight": 184,
+  "anchor": [
+    100,
+    169
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "veh_electric_rear",
+      "frames": 1
+    },
+    {
+      "row": 8,
+      "label": "veh_electric_rear_half",
+      "frames": 1
+    }
+  ]
+}

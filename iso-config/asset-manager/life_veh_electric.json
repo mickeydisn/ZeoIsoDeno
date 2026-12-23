@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "group": "life_veh_electric",
+  "mgroup": "life",
+  "src": "life/life_veh_electric.png",
+  "imgType": "anim",
+  "imgWidth": 200,
+  "imgHeight": 200,
+  "anchor": [
+    100,
+    190
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "veh_electric",
+      "frames": 1
+    },
+    {
+      "row": 8,
+      "label": "veh_electric_half",
+      "frames": 1
+    }
+  ]
+}

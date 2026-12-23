@@ -17,6 +17,8 @@ interface Item {
   x: number;
   y: number;
   k: number;
+  /** The tile's centre from the cell's top (default ch - 40). */
+  cy?: number;
 }
 
 const layout: { w: number; h: number; items: Item[] } = JSON.parse(await Deno.readTextFile(Deno.args[0]));
@@ -33,7 +35,7 @@ const sheets = new Map<string, Raster>();
 for (const it of layout.items) {
   if (!sheets.has(it.png)) sheets.set(it.png, await decodePng(await Deno.readFile(it.png)));
   const src = sheets.get(it.png)!, k = it.k / 2, w = Math.round(it.cw * k), h = Math.round(it.ch * k);
-  const left = Math.round(it.x - (it.cw / 2) * k), top = Math.round(it.y - (it.ch - 40) * k);
+  const left = Math.round(it.x - (it.cw / 2) * k), top = Math.round(it.y - (it.cy ?? it.ch - 40) * k);
   const S = 3;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
