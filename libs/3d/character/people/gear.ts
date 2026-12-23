@@ -37,13 +37,27 @@ function mantle(rest: Rest, tile: Tile, tint: number, long: number): Gear[] {
 
 const HEAD = "Head", BACK = "spine_03";
 
+/**
+ * A hat piece: built around the middle of the skull (`y` above it), then tipped back, so it sits on the head and the
+ * face stays visible from the game's high camera.
+ */
+function hat(rest: Rest, g: THREE.BufferGeometry, y: number, tile: Tile, tint?: number, z = 0): Gear {
+  return on(rest, HEAD, g.translate(0, y, z).rotateX(-0.32), 0, 0.085, -0.012, tile, tint);
+}
+const cap = (radius: number, share = 0.5) => new THREE.SphereGeometry(radius, 16, 8, 0, Math.PI * 2, 0, Math.PI * share);
+
 export const GEAR: Record<string, Make> = {
-  straw_hat: (r) => [on(r, HEAD, cylinder(0.34, 0.36, 0.025, 18), 0, 0.19, 0, "rope", 0xf0d488), on(r, HEAD, cylinder(0.11, 0.16, 0.12), 0, 0.25, 0, "rope", 0xe8c878), on(r, HEAD, ring(0.14, 0.018), 0, 0.21, 0, "leather")],
-  linen_cap: (r) => [on(r, HEAD, ball(0.17).scale(1.05, 0.75, 1.05), 0, 0.22, -0.02, "rope", 0xfffaec), on(r, HEAD, ring(0.135, 0.028), 0, 0.17, 0, "rope", 0xd8c8a8)],
-  leather_cap: (r) => [on(r, HEAD, dome(0.165), 0, 0.09, -0.01, "leather", 0x9a8478), on(r, HEAD, ring(0.165, 0.022), 0, 0.11, -0.01, "straps", 0xb0a090), on(r, HEAD, ball(0.03), 0, 0.26, -0.01, "steel")],
-  fur_cap: (r) => [on(r, HEAD, dome(0.185), 0, 0.08, -0.02, "fur", 0xa89478), on(r, HEAD, ring(0.17, 0.045), 0, 0.11, -0.02, "fur", 0x6e5c48)],
-  headband: (r) => [on(r, HEAD, ring(0.14, 0.028), 0, 0.15, 0, "rope", 0xd89040)],
-  kerchief: (r) => [on(r, HEAD, dome(0.17), 0, 0.09, -0.02, "rope", 0x7c94a0), on(r, HEAD, new THREE.ConeGeometry(0.09, 0.26, 5).rotateX(-2.5), 0, 0.07, -0.2, "rope", 0x7c94a0)],
+  straw_hat: (r) => [hat(r, cylinder(0.245, 0.26, 0.018, 20), 0.065, "rope", 0xf0d488), hat(r, cylinder(0.1, 0.14, 0.09, 14), 0.11, "rope", 0xe8c878), hat(r, ring(0.135, 0.016), 0.085, "leather", 0x7c4c30)],
+  /** The cook: a soft linen crown gathered on a band. */
+  cook_cap: (r) => [hat(r, cylinder(0.135, 0.145, 0.06, 14), 0.07, "rope", 0xd8c8a4), hat(r, ball(0.15).scale(1.05, 0.62, 1.05), 0.145, "rope", 0xfff4dc, -0.015)],
+  skull_cap: (r) => [hat(r, cap(0.158).scale(1, 0.85, 1.06), 0.02, "leather", 0x5c463c), hat(r, ring(0.158, 0.012), 0.025, "rope", 0x8c7858)],
+  scholar_cap: (r) => [hat(r, cap(0.162).scale(1, 0.95, 1.08), 0.03, "rope", 0x505878), hat(r, ring(0.16, 0.02), 0.03, "rope", 0xc0a060), hat(r, ball(0.028), 0.19, "rope", 0xc0a060)],
+  /** A cloth tied over the hair, its tail down the neck. */
+  headscarf: (r) => [hat(r, cap(0.168, 0.52).scale(1.02, 0.9, 1.08), 0.015, "rope", 0x8c6450), hat(r, new THREE.ConeGeometry(0.1, 0.24, 6).scale(1, 1, 0.4).rotateX(-2.7), -0.03, "rope", 0x8c6450, -0.19)],
+  /** The fisher: a wide low cap of waxed hide. */
+  fish_cap: (r) => [hat(r, cylinder(0.13, 0.23, 0.07, 18), 0.085, "rope", 0x90a8a0), hat(r, cap(0.13).scale(1, 0.7, 1), 0.11, "rope", 0x90a8a0)],
+  fur_cap: (r) => [hat(r, cap(0.17), 0.02, "fur", 0xa89478), hat(r, ring(0.16, 0.038), 0.035, "fur", 0x6e5c48)],
+  headband: (r) => [hat(r, ring(0.148, 0.022), 0.04, "rope", 0xd89040)],
   pelt: (r) => mantle(r, "fur", 0x9c8468, 0.36),
   shawl: (r) => mantle(r, "rope", 0x66789c, 0.55),
   pad: (r) => [on(r, "upperarm_r", dome(0.14).scale(1, 0.8, 1), 0, 0, 0, "leather", 0x8a7060), on(r, "upperarm_r", ring(0.13, 0.015), 0, 0.02, 0, "steel")],
@@ -82,6 +96,35 @@ export const GEAR: Record<string, Make> = {
   scrolls: (r) => [
     on(r, BACK, box(0.34, 0.3, 0.16), 0, -0.08, -0.3, "leather", 0x9a7c60),
     ...[-0.1, 0, 0.1].map((x, i) => on(r, BACK, cylinder(0.042, 0.042, 0.4, 8).rotateZ(x * -2.5), x, 0.16 + (i % 2) * 0.04, -0.3, "wrap", 0xf8ecd0)),
+  ],
+  /** The cook: an iron pot hanging at the left hand. */
+  hand_pot: (r) => [
+    on(r, "pelvis", ball(0.14).scale(1, 0.9, 1), 0.42, -0.1, 0.14, "plain", 0x4c4844),
+    on(r, "pelvis", ring(0.11, 0.022), 0.42, 0.01, 0.14, "plain", 0x6c645c),
+    on(r, "pelvis", ring(0.1, 0.01).rotateX(Math.PI / 2), 0.42, 0.07, 0.14, "steel"),
+  ],
+  /** The scholar: a case of scrolls slung across the back, and one open in hand. */
+  case: (r) => [
+    on(r, BACK, cylinder(0.075, 0.075, 0.66, 10).rotateZ(-0.75), 0, -0.04, -0.24, "leather", 0x8c6448),
+    on(r, BACK, cylinder(0.085, 0.085, 0.07, 10).rotateZ(-0.75), 0.22, 0.2, -0.24, "rope", 0xc0a060),
+    on(r, "pelvis", cylinder(0.045, 0.045, 0.34, 8).rotateZ(Math.PI / 2), 0.13, 0.2, 0.31, "wrap", 0xfff0cc),
+  ],
+  /** The farmer: a wide basket of roots on the left hip. */
+  hip_basket: (r) => [
+    on(r, "pelvis", new THREE.CylinderGeometry(0.19, 0.13, 0.2, 14, 1, true), 0.4, 0.07, 0.04, "straps", 0xe0c090),
+    on(r, "pelvis", ring(0.19, 0.022), 0.4, 0.17, 0.04, "rope"),
+    on(r, "pelvis", cylinder(0.13, 0.13, 0.02), 0.4, -0.02, 0.04, "straps"),
+    ...Array.from({ length: 7 }, (_, i) => on(r, "pelvis", ball(0.062).scale(1, 0.85, 1), 0.4 + Math.cos(i * 2.4) * (i % 3) * 0.05, 0.16 + (i % 2) * 0.025, 0.04 + Math.sin(i * 2.4) * (i % 3) * 0.05, "plain", [0xc87838, 0x9cac54, 0xd8a848][i % 3])),
+  ],
+  /** The fisher: a net bundled on the left shoulder, its floats. */
+  net: (r) => [
+    on(r, BACK, new THREE.TorusGeometry(0.2, 0.075, 7, 18).rotateY(Math.PI / 2 - 0.3), 0.24, 0.1, -0.03, "straps", 0x8c9c8c),
+    ...[0.3, 1.2, 2.1, 3].map((a) => on(r, BACK, ball(0.038), 0.3, 0.1 + Math.sin(a) * 0.2, -0.03 + Math.cos(a) * 0.2, "plain", 0xc89058)),
+  ],
+  /** The builder: two planks on the left shoulder and a coil of rope at the hip. */
+  shoulder_planks: (r) => [
+    ...[0, 1].map((i) => on(r, BACK, box(0.14, 0.04, 1.2).rotateX(-0.12), 0.28 + i * 0.03, 0.2 + i * 0.055, 0, "wood", [0xf0d8b0, 0xc8a880][i])),
+    on(r, "pelvis", new THREE.TorusGeometry(0.11, 0.035, 7, 16).rotateY(Math.PI / 2), -0.29, -0.03, 0, "rope"),
   ],
   gourd: (r) => [on(r, "pelvis", ball(0.09), -0.26, -0.02, 0.02, "plain", 0xc09458), on(r, "pelvis", ball(0.055), -0.26, 0.09, 0.02, "plain", 0xc09458)],
   /** The survivor: what is left of the suit of the capsule, pale plates and orange patches over the leather. */

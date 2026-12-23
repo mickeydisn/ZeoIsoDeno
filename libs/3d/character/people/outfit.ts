@@ -6,6 +6,7 @@ import type { Trade } from "@iso-engine/game/trades.ts";
 import type { Sex } from "./format.ts";
 import type { Tile } from "./atlas.ts";
 import type { Tool } from "./tools.ts";
+import type { Shape } from "./body.ts";
 
 export type Tie = "belt" | "strap" | "lace" | "soles" | "cords";
 
@@ -42,6 +43,16 @@ export interface Person {
   trade: Look["trade"];
   /** Hats, shoulders, loads (gear.ts). */
   gear?: string[];
+  /** Body shape and way of standing (parts.json); none: the validated build, arms low. */
+  shape?: string;
+  stance?: string;
+}
+
+/** Where the hands are (from each shoulder) and where the tool points, at rest and walking. */
+export interface Stance {
+  r?: number[];
+  l?: number[];
+  tool?: number[];
 }
 
 /** What makes two people of the same entry differ: another face, another build [width, height]. */
@@ -56,6 +67,10 @@ export interface Parts {
   clothes: Record<string, Garment>;
   faces: Record<string, Face>;
   people: Record<string, Person>;
+  shapes: Record<string, Shape>;
+  /** What a woman of a named shape adds to it (factors multiplied). */
+  womanShape: Shape;
+  stances: Record<string, Stance>;
 }
 
 export interface Look {
@@ -81,6 +96,22 @@ export interface Outfit {
   tool?: Tool;
   gear: string[];
   build: [number, number];
+  /** Name of the baked poses: sex, shape and stance. */
+  posed: string;
+  shape: Shape;
+  stance: Stance;
+}
+
+/** The shape `name` of a person of that sex. */
+export function shapeOf(parts: Parts, sex: Sex, name?: string): Shape {
+  if (!name) return {};
+  const shape: Record<string, number> = { ...parts.shapes[name] } as Record<string, number>;
+  if (sex === "female") {
+    for (const [key, value] of Object.entries(parts.womanShape)) {
+      shape[key] = key === "belly" || key === "stoop" ? (shape[key] ?? 0) + value : (shape[key] ?? 1) * value;
+    }
+  }
+  return shape;
 }
 
 const colour = (hex: string): number => parseInt(hex.slice(1), 16);
@@ -90,8 +121,18 @@ export function assemble(parts: Parts, name: string, variant: Variant = {}): Out
   const person = parts.people[name], face = parts.faces[variant.face ?? person.face];
   const skin: Tile = person.sex === "female" ? "skin_female" : "skin";
   const own: Record<string, [Tile, string]> = { head: [skin, face.skin], arms: [skin, face.arms], eyes: ["eyes", face.eyes] };
-  const clothes = person.clothes.map((id) => ({ id, ...parts.clothes[id] }));
-  const worn: Outfit["worn"] = clothes.filter((g) => g.piece).map((g) => [g.piece!, g.tile!, colour(person.colours?.[g.id] ?? g.colour!)]);
+  const ids = [...person.clothes];
+  // no hole under the clothes: skin below what leaves a gap (bare feet, under a skirt, in the armholes of a vest)
+  const has = (...some: string[]) => some.some((id) => ids.includes(id));
+  if (!has("legs") && (!has("boots") || has("kilt", "long_skirt", "robe"))) ids.push("legs");
+  if (!has("torso") && has("vest")) ids.push("torso");
+  // nobody is shown undressed: bare skin always comes with its underwear
+  if (ids.includes("legs")) ids.push("shorts");
+  if (ids.includes("torso") && person.sex === "female") ids.push("bandeau");
+  const clothes = ids.map((id) => ({ id, ...parts.clothes[id] }));
+  const worn: Outfit["worn"] = clothes.filter((g) => g.piece).map((g) =>
+    g.tile === "skin" ? [g.piece!, skin, colour(face.arms)] : [g.piece!, g.tile!, colour(person.colours?.[g.id] ?? g.colour!)]
+  );
   for (const piece of parts.body) worn.push([piece, own[piece][0], colour(own[piece][1])]);
   worn.push([face.hair, "hair", colour(face.hairColour)], ["brows", "hair", colour(face.browColour)]);
   return {
@@ -103,6 +144,9 @@ export function assemble(parts: Parts, name: string, variant: Variant = {}): Out
     tool: person.tool,
     gear: person.gear ?? [],
     build: variant.build ?? [1, 1],
+    posed: `${person.sex} ${person.shape ?? "-"} ${person.stance ?? "-"}`,
+    shape: shapeOf(parts, person.sex, person.shape),
+    stance: parts.stances[person.stance ?? ""] ?? {},
   };
 }
 

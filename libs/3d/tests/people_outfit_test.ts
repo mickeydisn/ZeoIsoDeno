@@ -3,7 +3,6 @@ import { assert, assertEquals } from "@std/assert";
 import { assemble, outfit, type Parts } from "../character/people/outfit.ts";
 import { GEAR } from "../character/people/gear.ts";
 import { PEOPLE_DIR } from "../../engine/config/paths.ts";
-import { lookOfCitizen } from "../../../apps/game-3d/web/folk.ts";
 
 const parts: Parts = JSON.parse(await Deno.readTextFile(new URL(`../../../${PEOPLE_DIR}/parts.json`, import.meta.url)));
 
@@ -30,15 +29,23 @@ Deno.test("the miner and the woman wear the same clothes and carry their own thi
   assertEquals(assemble(parts, "gatherer").beard, undefined);
 });
 
-Deno.test("the same citizen is always the same person", () => {
-  assertEquals(lookOfCitizen("miner", 3, 41), lookOfCitizen("miner", 3, 41));
+Deno.test("nobody is shown undressed, and each trade has its own body or stance", () => {
+  const seen = new Set<string>();
+  for (const [name, person] of Object.entries(parts.people)) {
+    const worn = assemble(parts, name).worn.map(([piece]) => piece);
+    if (worn.includes("legs")) assert(worn.includes("shorts"), `${name}: shorts`);
+    if (worn.includes("torso") && person.sex === "female") assert(worn.includes("bandeau"), `${name}: bandeau`);
+    if (person.shape) seen.add(`${person.sex} ${person.shape} ${person.stance}`);
+  }
+  assert(seen.size >= 16);
 });
 
 Deno.test("every trade has its man and its woman, with gear that exists", () => {
   for (const trade of ["none", "miner", "carrier", "builder", "farmer", "cook", "smith", "scholar", "fisher"] as const) {
     for (const sex of ["male", "female"] as const) {
       const made = outfit(parts, { sex, trade, age: 1, v: 0 });
-      assert(made.tool, `${trade} ${sex}: a tool in hand`);
+      // the porter holds his straps and who has no trade has empty hands
+      if (trade !== "carrier" && trade !== "none") assert(made.tool, `${trade} ${sex}: a tool in hand`);
       for (const name of made.gear) assert(GEAR[name], `${trade} ${sex}: ${name}`);
     }
   }

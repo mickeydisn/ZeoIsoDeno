@@ -2,6 +2,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { People } from "./load.ts";
+import type { Sex } from "./format.ts";
 import { tileOf, type Tile } from "./atlas.ts";
 import { type Body, dress } from "./clothes.ts";
 import { basketParts, logParts, toolParts } from "./tools.ts";
@@ -10,6 +11,7 @@ import { beard, heavy, offFace } from "./hair.ts";
 import { faceShell } from "./face.ts";
 import { straight } from "./woman.ts";
 import { bakeHollows } from "./hollow.ts";
+import { reshape } from "./body.ts";
 import { GEAR } from "./gear.ts";
 import { survivorSuit } from "./survivorSuit.ts";
 
@@ -18,6 +20,9 @@ import { survivorSuit } from "./survivorSuit.ts";
  * without the soft fill and rim the body has.
  */
 export const LOG = 2, SACK = 3, NO_LINE = 8, PLAIN = 16;
+
+/** How far the front of her chest comes, piece by piece: the clothes fall straight and no skin shows through them. */
+const FLAT: Record<string, number> = { tunic: 0.115, head: 0.09, torso: 0.08, bandeau: 0.105, vest: 0.115, bib: 0.14 };
 
 interface Added {
   g: THREE.BufferGeometry;
@@ -73,8 +78,9 @@ function join(list: Added[]): THREE.BufferGeometry {
 
 /** The geometry of `look` at detail `lod` (0 close, 1 near, 2 far), in the rest pose. */
 export function buildPerson(people: People, look: Look, lod: number): THREE.BufferGeometry {
-  const { sex } = look, wear = outfit(people.parts, look), names = people.file.joints, file = people.file.sexes[sex]!;
-  const part = (piece: string) => people.geometry(sex, piece, lod);
+  const wear = outfit(people.parts, look), sex = wear.posed.split(" ")[0] as Sex, names = people.file.joints, file = people.file.sexes[sex]!;
+  const at = names.map((_, j) => new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(file.joints[j].inverse).invert()));
+  const part = (piece: string) => reshape(people.geometry(sex, piece, lod), names, at, wear.shape);
   const list: Added[] = [], cloud: Float32Array[] = [];
   const rest = (n: string) => new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(file.joints[names.indexOf(n)].inverse).invert());
   // the survivor's suit is cut from the body and replaces the bare arms
@@ -83,12 +89,12 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   for (const [piece, tile, tint] of wear.worn) {
     if (suited && piece === "arms") continue;
     const source = part(piece);
+    const flat = sex === "female" ? FLAT[piece] : undefined;
     const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source, wear.brow)
-      : sex === "female" && piece === "tunic" ? straight(source, rest("spine_03"), rest("pelvis"))
-      : sex === "female" && piece === "head" ? straight(source, rest("spine_03"), rest("pelvis"), 0.09, rest("neck_01").y - 0.02)
+      : flat !== undefined ? straight(source, rest("spine_03"), rest("pelvis"), flat, piece === "head" ? rest("neck_01").y - 0.02 : Infinity)
       : source;
-    list.push({ g, tile, tint, kind: /hair|brows|eyes|apron|skirt/.test(piece) ? NO_LINE : 0 });
-    if (/tunic|skirt|trousers|apron/.test(piece)) cloud.push(g.getAttribute("position").array as Float32Array);
+    list.push({ g, tile, tint, kind: /hair|brows|eyes|apron|skirt|torso|legs|shorts|bandeau|bib|kilt|robe|poncho|cape|loincloth/.test(piece) ? NO_LINE : 0 });
+    if (/tunic|skirt|trousers|apron|vest|coat|torso|robe|kilt|bib|poncho|cape|shorts/.test(piece)) cloud.push(g.getAttribute("position").array as Float32Array);
   }
   if (wear.beard !== undefined) list.push({ g: beard(part("head"), part("eyes")), tile: "hair", tint: wear.beard, kind: NO_LINE });
   const chest = rest("spine_03");
@@ -110,6 +116,8 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   const out = join(list);
   // the hollows are baked once a look (the far figures are too small to show them)
   const kind = out.getAttribute("aKind");
-  if (lod < 2) bakeHollows(out, (i) => kind.getX(i) % 8 > 1);
+  // (lighter on the face: no black hole under the brow)
+  const spot = out.getAttribute("position"), neck = rest("neck_01").y;
+  if (lod < 2) bakeHollows(out, (i) => kind.getX(i) % 8 > 1, (i) => spot.getY(i) > neck && spot.getZ(i) > 0.03 ? 0.3 : 1);
   return out;
 }

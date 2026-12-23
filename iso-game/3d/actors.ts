@@ -429,7 +429,9 @@ function soles(rig: CharacterRig, base: Record<string, number[]>): number {
 const isPerson = (name: string) => name === PLAYER_SPECIES || CITY_FOLK.includes(name) || SPECIES[name].kind === "human";
 const WOMEN = ["Cueilleuse", "Tanneuse", "Maid"];
 /** What the person of species `name` looks like (all made from the validated lumberjack for now). */
-const lookOf = (name: string): Look => ({ sex: WOMEN.includes(name) ? "female" : "male", trade: "none", age: 1, v: 0 });
+const lookOf = (name: string): Look =>
+  // the player is the survivor of the capsule
+  ({ sex: WOMEN.includes(name) ? "female" : "male", trade: name === PLAYER_SPECIES ? "survivor" : "none", age: 1, v: 0 });
 
 /** A character of species `name` (an inhabitant of the town if none). */
 export function makeCharacter(name = randomResident()): Character {
