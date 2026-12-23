@@ -9,7 +9,7 @@ import type { Action, GameState, Point, Rules, WorldView } from "./types.ts";
 export type PlaceAction = Extract<Action, { type: "place" }>;
 
 /** The refusals that another place can lift. */
-export const GROUND_REFUSALS: string[] = ["ground_taken", "plant_in_way", "water_here", "too_steep"];
+export const GROUND_REFUSALS: string[] = ["ground_taken", "plant_in_way", "water_here", "too_steep", "grade_gap", "grade_edge"];
 
 /** How far (in tiles) the place beside is looked for. */
 const REACH = 8;
@@ -26,7 +26,7 @@ export function freeSpot(s: GameState, rules: Rules, a: PlaceAction, view?: Worl
   for (const d of SHIFTS) {
     const cells = from.map((c) => ({ x: c.x + d.x, y: c.y + d.y }));
     // the cheap checks first: the rules copy the whole game to answer
-    if (cells.some((c) => taken.has(tileKey(c.x, c.y))) || view?.blocked?.(cells)) continue;
+    if (cells.some((c) => taken.has(tileKey(c.x, c.y))) || view?.blocked?.(cells) || view?.plot?.(cells, s, a.r).refused) continue;
     const moved = { ...a, x: a.x + d.x, y: a.y + d.y, cells };
     const no = reduce(s, moved, rules, view).events.find((e) => e.type === "refused");
     if (!no) return moved;

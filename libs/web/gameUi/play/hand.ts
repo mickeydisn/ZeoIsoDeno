@@ -3,6 +3,8 @@
  * quick bar and the pipette that fill the hand; copied settings; undo and redo.
  * The rules decide what can be placed; here only what is asked, where, and what is shown meanwhile.
  */
+import { plotEarth } from "@iso-engine/game/plot.ts";
+import { earthBack } from "../undo.ts";
 import { freeSpot, GROUND_REFUSALS, type PlaceAction } from "@iso-engine/game/freeSpot.ts";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import { quarterAt, type QuarterId, QUARTERS, shoreTiles } from "@iso-engine/game/quarters.ts";
@@ -46,6 +48,7 @@ export class Hand {
   private extending: Help = { from: null };
   /** The free place shown when the one under the mouse is taken. */
   private beside: PlaceAction | null = null;
+  private note = "";
   private series: Series | null = null;
   private ghostKey = "";
   private quarter: QuarterId | null = null;
@@ -197,10 +200,11 @@ export class Hand {
 
   /** The player places: the rules answer, and the piece placed is given back (null: refused). */
   private place(a: PlaceAction): Piece | null {
-    const { session, rules, view } = this.play, e = session?.dispatch(a).find((x) => x.type === "placed");
+    const { session, rules, view } = this.play, before = session?.state.earth, e = session?.dispatch(a).find((x) => x.type === "placed");
     if (e?.type !== "placed") return null;
     afterPlace(this.extending, session!, rules!, view, e.id, (text) => this.hud.message(text, "info"));
-    return { id: e.id, build: a.build, x: a.x, y: a.y, r: a.r ?? this.turn, cells: a.cells ?? [] };
+    const earth = earthBack(before, session!.state.earth);
+    return { id: e.id, build: a.build, x: a.x, y: a.y, r: a.r ?? this.turn, cells: a.cells ?? [], ...(earth ? { earth } : {}) };
   }
 
   /** The action that places the building in hand where the mouse is. */
@@ -276,7 +280,7 @@ export class Hand {
       this.ask(rules, s, a, t);
     }
     const def = rules.builds.find((b) => b.id === t.id)!, q = this.quarter && QUARTERS[this.quarter];
-    hud.tip({ name: def.name, gives: this.why || say(rules, this.beside ? "ui_place_near" : "ui_place_ok"), hint: q ? `${q.name} : ${q.gives}` : "", far: !!this.why, item: null, more: this.tips.showReach(s.state, rules, def, a.cells ?? []) }, mx, my);
+    hud.tip({ name: def.name, gives: this.why || this.note || say(rules, this.beside ? "ui_place_near" : "ui_place_ok"), hint: q ? `${q.name} : ${q.gives}` : "", far: !!this.why, item: null, more: this.tips.showReach(s.state, rules, def, a.cells ?? []) }, mx, my);
   }
 
   /** Asks the rules whether `a` would be accepted, and shows the ghost with the answer. */
@@ -285,8 +289,13 @@ export class Hand {
     const no = reduce(s.state, a, rules, view).events.find((e) => e.type === "refused");
     // the ground says no: the ghost goes to the nearest free place, and a click builds there (not while a row is dragged)
     this.beside = !this.series && no?.type === "refused" && GROUND_REFUSALS.includes(no.reason) ? freeSpot(s.state, rules, a, view) : null;
+    // the relief said no and there is a good place beside: say why, and how far it is
+    const far = this.beside && no?.type === "refused" && no.reason.startsWith("grade_") ? Math.max(Math.abs(this.beside.x - a.x), Math.abs(this.beside.y - a.y)) : 0;
     this.why = no?.type === "refused" && !this.beside ? no.text : "";
-    scene.draw.ghost(t.model, this.beside?.cells ?? a.cells, a.r, !this.why);
+    this.note = far && no?.type === "refused" ? `${no.text} Bonne place à ${far} case${far > 1 ? "s" : ""}.` : "";
+    // a page that grades its land: the earth to move under the ghost
+    const cells = this.beside?.cells ?? a.cells, plot = !this.why && cells ? view?.plot?.(cells, s.state, a.r) : undefined;
+    scene.draw.ghost(t.model, cells, a.r, !this.why, plot && { ...plotEarth(plot), bridges: [], walls: plot.walls });
     // a home shows the quarter it would be in
     const at = rules.builds.find((b) => b.id === t.id)?.houses ? a.cells?.[0] : undefined;
     const shore = !!at && !!view.water?.(shoreTiles(at)).length;

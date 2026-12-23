@@ -9,6 +9,7 @@
  * - a PLACE of the rules (`state.player`, a citizen) is a point too, `shift` before the ground: point = place + shift;
  * - the SCREEN is in pixels, from the top left corner of the picture of the world (`camera.box()`).
  */
+import type { Wall } from "@iso-engine/game/plot.ts";
 import type { Outing } from "@iso-engine/game/outings.ts";
 import type { QuarterId } from "@iso-engine/game/quarters.ts";
 import type { Trade } from "@iso-engine/game/trades.ts";
@@ -64,6 +65,14 @@ export interface RouteShown {
   on: (x: number, y: number) => boolean;
   /** A page that grades its land: the tiles to dig, to fill, and those a bridge spans (water or a deep hollow). */
   earth?: { dig: Point[]; fill: Point[]; bridges: Point[] };
+}
+
+/** A page that grades its land: what the plot of the building in hand would dig and fill (as `RouteShown.earth`), and its walls. */
+export interface GhostEarth {
+  dig: Point[];
+  fill: Point[];
+  bridges: Point[];
+  walls: Wall[];
 }
 
 /** What a building reaches, as tiles. */
@@ -124,7 +133,7 @@ export interface SceneDrawing {
   /** The marks of what is aimed at; `tool`: a tool is in hand, no mark on the bare ground. */
   aim(aim: Aim, tool: boolean): void;
   /** The building in hand on its tiles, turned `r` quarters; `ok`: the rules accept it (green), else red. `model` null: nothing. */
-  ghost(model: string | null, cells?: Point[], r?: number, ok?: boolean): void;
+  ghost(model: string | null, cells?: Point[], r?: number, ok?: boolean, earth?: GhostEarth): void;
   /** The quarter of the town a home in hand would be in; null: no sign. */
   quarter(q: QuarterId | null, at?: Point): void;
   /** What a building reaches; null: nothing. */

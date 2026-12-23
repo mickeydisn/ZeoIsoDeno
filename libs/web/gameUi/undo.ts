@@ -16,6 +16,18 @@ export interface Piece {
   y: number;
   r: number;
   cells: Point[];
+  /** The ground the placing moved, as it was (a page that grades its land): undoing gives it back. */
+  earth?: [number, number, number | null][];
+}
+
+/** The levels tiles had before an action changed the state's earth. */
+export function earthBack(before: Record<string, number> | undefined, after: Record<string, number> | undefined): [number, number, number | null][] | undefined {
+  if (after === before) return undefined;
+  const out = Object.keys(after ?? {}).filter((k) => after![k] !== before?.[k]).map((k): [number, number, number | null] => {
+    const [x, y] = k.split(",").map(Number);
+    return [x, y, before?.[k] ?? null];
+  });
+  return out.length ? out : undefined;
 }
 
 /** A path or rail line that moved earth: its new tiles, and the level each moved tile had (null: the map's). */
@@ -98,7 +110,7 @@ export class History {
     let refused = "";
     for (const piece of [...step.pieces].reverse()) {
       const events = step.kind === "made"
-        ? this.send({ type: "dismantle", id: piece.id })
+        ? this.send({ type: "dismantle", id: piece.id, ...(piece.earth ? { earth: piece.earth } : {}) })
         : this.send({ type: "place", build: piece.build, x: piece.x, y: piece.y, r: piece.r, cells: piece.cells });
       const placed = events.find((e) => e.type === "placed");
       if (events.some((e) => e.type === "dismantled" || e.type === "placed")) back.unshift({ ...piece, id: placed?.type === "placed" ? placed.id : piece.id });

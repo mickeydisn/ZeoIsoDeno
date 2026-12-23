@@ -13,6 +13,7 @@
  */
 
 import type { Grade } from "./grade.ts";
+import type { Plot } from "./plot.ts";
 import type { BuildLevel, LevelCost, LevelRules } from "./levels.ts";
 import type { Rail, RailOp } from "./trainTypes.ts";
 import type { Sailing } from "./sailing.ts";
@@ -810,6 +811,10 @@ export interface WorldView {
    * without it a path follows the ground as it is.
    */
   grade?(kind: PathKind, tiles: Point[], s: GameState): Grade;
+  /** The flat plot of a building on `cells`, turned `r` (plot.ts). With it, the slope is judged here, not by `blocked`. */
+  plot?(cells: Point[], s: GameState, r?: number): Plot;
+  /** Why no village can stand at this place, or null (plot.ts `gradeTown`). */
+  town?(site: Point, s: GameState): string | null;
 }
 
 // ---------- actions and events ----------
@@ -840,7 +845,7 @@ export type Action =
   /** Takes the citizen off its job; it goes home and the automatic choice may give it another. */
   | { type: "free"; citizen: number }
   /** Takes a building back: its cost and what it holds return to the bag. */
-  | { type: "dismantle"; id: number }
+  | { type: "dismantle"; id: number; earth?: [number, number, number | null][] } // earth: ground given back (undo)
   /** `kind` (when laying): the dirt track by default; a better one improves the tiles that are worse. */
   | ({ type: "rail" } & RailOp)
   | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind; earth?: [number, number, number | null][] } // earth: ground given back (undo)

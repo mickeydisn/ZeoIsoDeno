@@ -2,6 +2,7 @@
  * The actions on a building that stands: `upgrade` (extend, improve) and `reconvert` (a mine whose
  * vein is empty), and `actionsOf`: what the player may do with a building now.
  */
+import { keepGrade } from "./grade.ts";
 import { type BuildLevel, capacityOf, levelOf, nextLevel } from "./levels.ts";
 import { dist, give, placedOf, Refusal, spend } from "./common.ts";
 import { stockOf } from "./roads.ts";
@@ -49,6 +50,10 @@ export function change(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | undef
     const blocked = c.view?.blocked?.(cells);
     if (blocked) throw new Refusal(blocked);
   }
+  // a wider footprint is graded again, with the same limits
+  const wider = cells?.some((k) => !p.cells.some((o) => o.x === k.x && o.y === k.y));
+  const plot = wider ? c.view?.plot?.(cells!, { ...s, placed: s.placed.filter((q) => q !== p) }, p.r) : undefined;
+  if (plot?.refused) throw new Refusal(plot.refused, { gap: plot.gap, allowed: plot.allowed });
   const bill = upgradeBill(rules, old, into);
   const miss = missing(s.inventory, bill.pay);
   if (miss) throw new Refusal("not_enough", { item: nameOf(rules, miss.id), need: miss.need, have: miss.have });
@@ -70,6 +75,7 @@ export function change(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | undef
     for (const st of p.store) give(c, st.id, st.n);
     p.store = [];
   }
+  if (plot) keepGrade(s, plot);
   p.build = into.id;
   p.supply = null;
   if (cells?.length) {

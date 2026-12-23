@@ -11,6 +11,7 @@
  *
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
+import { giveBack, keepGrade } from "./grade.ts";
 import { shoreTiles } from "./quarters.ts";
 import { kindOf, stockOf } from "./roads.ts";
 import { skillOf, takeSkill } from "./skills.ts";
@@ -247,7 +248,7 @@ function handle(c: Ctx, a: Action) {
     case "work":
       return work(c, a.id, a.dt);
     case "dismantle":
-      return dismantle(c, a.id);
+      return dismantle(c, a.id, a.earth);
     case "path":
       return paths(c, a.tiles, a.on, a.kind, a.earth);
     case "research":
@@ -579,6 +580,9 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
   if (cells.some((p) => taken.has(tileKey(p.x, p.y)) || s.paths[tileKey(p.x, p.y)])) throw new Refusal("ground_taken");
   const blocked = c.view?.blocked?.(cells);
   if (blocked) throw new Refusal(blocked);
+  // a page that grades its land: the building gets a flat plot, or the place is refused
+  const plot = c.view?.plot?.(cells, s, a.r);
+  if (plot?.refused) throw new Refusal(plot.refused, { gap: plot.gap, allowed: plot.allowed });
   if (def.needWater && c.view?.water) {
     // beside the water: one of the tiles around the cells is water
     const own = new Set(cells.map((p) => tileKey(p.x, p.y)));
@@ -635,6 +639,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
     ...(a.plan && first.some((st) => st.n > 0) ? { due: first } : {}),
   };
   if (def.houses && c.view?.water?.(shoreTiles(cells[0] ?? a)).length) p.shore = true;
+  if (plot) keepGrade(s, plot);
   s.placed.push(p);
   c.events.push({ type: "placed", id: p.id, build: def.id });
   return p;
@@ -802,7 +807,7 @@ function free(c: Ctx, id: number) {
 }
 
 /** Takes a building back, whole or not: what it cost and what it holds go to the bag, or nothing changes. */
-function dismantle(c: Ctx, id: number) {
+function dismantle(c: Ctx, id: number, earth?: [number, number, number | null][]) {
   const { s, rules } = c;
   const p = placedOf(s, id);
   const def = p && buildOf(rules, p.build);
@@ -819,6 +824,8 @@ function dismantle(c: Ctx, id: number) {
   });
   for (const st of [...back, ...p.store, ...p.input]) if (st.n > 0) give(c, st.id, st.n);
   s.placed = s.placed.filter((q) => q !== p); // its worker sees that the post is gone and walks home
+  // the ground stays flat, unless the placing is being undone
+  if (earth?.every(([x, y]) => finite(x, y))) giveBack(s, earth);
   c.events.push({ type: "dismantled", id, build: p.build });
 }
 

@@ -23,7 +23,7 @@ export interface Change extends Point {
   from: number;
   to: number;
 }
-export type Refused = "grade_steep" | "grade_curve" | "grade_fixed" | "grade_line";
+export type Refused = "grade_steep" | "grade_curve" | "grade_fixed" | "grade_line" | "grade_gap" | "grade_edge" | "grade_town";
 
 /** The words of the player for a refusal (a text of the rules with the same code wins). */
 export const GRADE_TEXTS: Record<Refused, string> = {
@@ -31,6 +31,9 @@ export const GRADE_TEXTS: Record<Refused, string> = {
   grade_curve: "La pente des rails va tout droit : allongez la ligne avant la montée.",
   grade_fixed: "On ne peut pas creuser ici.",
   grade_line: "L'autre ligne n'est pas à la même hauteur : rejoignez-la ailleurs.",
+  grade_gap: "Trop de dénivelé : {gap} niveaux ({allowed} au plus).",
+  grade_edge: "Le bord serait trop haut à côté d'un bâtiment ou d'un chemin.",
+  grade_town: "Le terrain est trop accidenté pour un village ici.",
 };
 
 export interface Grade {
@@ -226,7 +229,7 @@ function why(rail: boolean, cells: Point[], land: GradeLand, read: Cell[]): Refu
 }
 
 /** Eases the ground around the tiles moved, by steps of one level, until it meets the land (MAX_CUT tiles away at most). */
-function shoulders(moved: { x: number; y: number; lo: number; hi: number }[], kept: Set<string>, land: GradeLand): Change[] {
+export function shoulders(moved: { x: number; y: number; lo: number; hi: number }[], kept: Set<string>, land: GradeLand): Change[] {
   const out: Change[] = [], done = new Set(kept), far = moved.map(() => 0);
   for (let i = 0; i < moved.length; i++) {
     const m = moved[i];
@@ -299,13 +302,13 @@ export function earthOf(g: Grade): { dig: Point[]; fill: Point[] } {
 }
 
 /** Writes a grade in the state (copies: what is shared with older states is not touched). */
-export function keepGrade(s: GameState, g: Grade): void {
+export function keepGrade(s: GameState, g: { change: Change[]; ramps?: Ramp[] }): void {
   if (g.change.length) {
     const earth = { ...s.earth };
     for (const c of g.change) earth[tileKey(c.x, c.y)] = c.to;
     s.earth = earth;
   }
-  if (g.ramps.length) {
+  if (g.ramps?.length) {
     const ramps = { ...s.ramps };
     for (const r of g.ramps) ramps[tileKey(r.x, r.y)] = r.half[0] + r.up;
     s.ramps = ramps;
