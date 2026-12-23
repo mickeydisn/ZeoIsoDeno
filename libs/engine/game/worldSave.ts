@@ -41,7 +41,16 @@ export function cleanWorld(r: Obj, bad: (why: string) => void): WorldState {
   if (r.ageAt !== undefined) out.ageAt = keep("ageAt", r.ageAt, (e) => isNum(e) ? e : null);
   if (r.neighbours !== undefined) {
     out.neighbours = keep("neighbours", r.neighbours, (e) =>
-      isObject(e) && isNum(e.trust) && isNum(e.trades) && isNum(e.nextAt) ? { trust: e.trust, trades: e.trades, nextAt: e.nextAt } : null);
+      isObject(e) && isNum(e.trust) && isNum(e.trades) && isNum(e.nextAt)
+        ? {
+          trust: e.trust,
+          trades: e.trades,
+          nextAt: e.nextAt,
+          ...(isNum(e.people) ? { people: e.people } : {}),
+          ...(isNum(e.sentAt) ? { sentAt: e.sentAt } : {}),
+          ...(isNum(e.gift) ? { gift: e.gift } : {}),
+        }
+        : null);
   }
   if (r.towns !== undefined) {
     out.towns = list("towns", r.towns, (e): Town | null =>
