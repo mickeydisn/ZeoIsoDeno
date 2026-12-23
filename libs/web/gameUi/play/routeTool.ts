@@ -6,7 +6,7 @@ import { kindOf, pathBill } from "@iso-engine/game/roads.ts";
 import type { PathKind, PathTile, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { HudView } from "./screen.ts";
 import { follow, planErase, planRoute, type Route } from "../routing.ts";
-import type { LaidLine } from "../undo.ts";
+import { earthBack, type LaidLine } from "../undo.ts";
 import { earthOf, type Grade } from "@iso-engine/game/grade.ts";
 import type { GameSession } from "../session.ts";
 import { beltEnds, KIND_NAME, openKinds } from "../build/pathKinds.ts";
@@ -108,7 +108,8 @@ export class RouteTool implements RouteHand {
       hasPath: (p: Point) => !!st.paths[tileKey(p.x, p.y)],
       reasonOf: (p: Point) => {
         const r = this.scene.land.blocked([p]);
-        return r === "water_here" ? null : r; // l'eau se compte à part : pont de rondins
+        // water is counted apart (log bridge); where lines are graded, the slope is the grading's matter
+        return r === "water_here" || (r === "too_steep" && this.earthworks) ? null : r;
       },
       isWater: water,
       bridge,
@@ -222,10 +223,6 @@ export class RouteTool implements RouteHand {
   private laid(before: GameSession["state"], after: GameSession["state"], tiles: Point[]): void {
     const added = tiles.filter((t) => !before.paths[tileKey(t.x, t.y)] && after.paths[tileKey(t.x, t.y)]);
     if (!added.length) return;
-    const earth: [number, number, number | null][] = Object.keys(after.earth ?? {}).filter((k) => after.earth![k] !== before.earth?.[k]).map((k) => {
-      const [x, y] = k.split(",").map(Number);
-      return [x, y, before.earth?.[k] ?? null];
-    });
-    this.onLaid({ tiles: added, kind: this.kind, earth });
+    this.onLaid({ tiles: added, kind: this.kind, earth: earthBack(before.earth, after.earth) ?? [] });
   }
 }

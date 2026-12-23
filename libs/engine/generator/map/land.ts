@@ -6,6 +6,10 @@
  */
 import { CHUNK_SIZE } from "../../core/const.ts";
 import { type GradeLand, gradeLandOf, gradeLine } from "../../game/grade.ts";
+import { gradePlot, gradeTown, type TownGrade } from "../../game/plot.ts";
+import { townHomes, townPeople, townRank } from "../../game/townLife.ts";
+import { type SizeOf, townPlan } from "../../game/townPlan.ts";
+import type { Town } from "../../game/worldTypes.ts";
 import type { GameState, Point, WorldView } from "../../game/types.ts";
 import { campPatch, type PatchedTile } from "../city/campPatch.ts";
 import type { CityConf } from "../city/conf.ts";
@@ -30,9 +34,18 @@ export interface LandOptions {
   mountains?: number;
   /** Paths and rails level the ground (game version 2, game/grade.ts). Off: they follow it as it is. */
   earthworks?: boolean;
+  /** Tiles of each building of a town plan, by build id (from the rules' looks); unset: 2 x 2. */
+  townSize?: SizeOf;
 }
 
 const key = (x: number, y: number) => `${x},${y}`;
+/** What a town's plan depends on. */
+const townKey = (t: Town) => `${t.x},${t.y}:${t.biome}:${townRank(t)}:${townHomes(t)}:${Math.max(townHomes(t), Math.ceil(townPeople(t) / 2))}`;
+
+/** People and houses of a village at each of its looks. */
+const STAGES = [[4, 5], [20, 10], [40, 14], [80, 20]];
+/** A village as it is founded, to try a site with. */
+const SITE: Town = { id: 0, name: "", biome: "forest", x: 0, y: 0, level: 1, stock: [], grows: [], acc: 0 };
 /** One number for chunk (cx, cy), quicker to look up than a text. */
 const chunkKey = (cx: number, cy: number) => (cx + 32768) * 65536 + cy + 32768;
 
@@ -53,6 +66,12 @@ export class GameLand {
   /** The levels moved (the state's `earth`) and, by moved tile, the level of the map. */
   private earth: Record<string, number> = {};
   private natural = new Map<string, number>();
+  /** The state's earth as last applied, apart from the towns' terraces. */
+  private moved: Record<string, number> | undefined;
+  private towns = new Map<string, Record<string, number>>();
+  private townKeys = "";
+  private townSize: SizeOf = () => ({ w: 2, h: 2 });
+  private earthworks = false;
 
   constructor(readonly conf: MapConf, files: PlantFiles, opts: LandOptions = {}) {
     this.cm = compileMap(conf);
@@ -61,7 +80,13 @@ export class GameLand {
     const { lvl } = generateRegion(conf, { x: -WINDOW / 2, y: -WINDOW / 2, size: SAMPLES, step: WINDOW / SAMPLES }, undefined, this.cm).fields;
     let min = Infinity, max = -Infinity;
     for (const v of lvl) min = Math.min(min, v), max = Math.max(max, v);
-    if (opts.earthworks) this.view.grade = (kind, tiles, s) => gradeLine(kind, tiles, this.gradeLand(s));
+    if (opts.townSize) this.townSize = opts.townSize;
+    if (opts.earthworks) {
+      this.earthworks = true;
+      this.view.grade = (kind, tiles, s) => gradeLine(kind, tiles, this.gradeLand(s));
+      this.view.plot = (cells, s, r) => gradePlot(cells, this.gradeLand(s), { r });
+      this.view.town = (site, s) => this.siteRefused(site, s);
+    }
     this.relief = { min, unit: unitOf(min, max), mountLvl: conf.world.mountLvl, mountains: opts.mountains ?? 5, grain: 1 };
   }
 
@@ -119,11 +144,17 @@ export class GameLand {
 
   /**
    * Makes the land that of this state (after an action, a save loaded, an undo): `earth` of the state is
-   * applied, what it no longer holds goes back to the map. Returns the tiles that changed, to draw again.
+   * applied, with the terraces of its towns; what it no longer holds goes back to the map. Returns the
+   * tiles that changed, to draw again.
    */
-  sync(s: { earth?: Record<string, number> }): Point[] {
-    const next = s.earth ?? {};
-    if (next === this.earth) return [];
+  sync(s: { earth?: Record<string, number>; towns?: Town[] }): Point[] {
+    const towns = this.earthworks ? s.towns ?? [] : [];
+    const keys = towns.map(townKey).join(";");
+    if (s.earth === this.moved && keys === this.townKeys) return [];
+    this.moved = s.earth, this.townKeys = keys;
+    const next: Record<string, number> = {};
+    for (const t of towns) Object.assign(next, this.terraces(t));
+    Object.assign(next, s.earth);
     const before = this.earth, out: Point[] = [];
     this.earth = next;
     for (const k of new Set([...Object.keys(before), ...Object.keys(next)])) {
@@ -135,12 +166,57 @@ export class GameLand {
     return out;
   }
 
+  /** The terraces of a town as it is now: worked out from its plan and the map alone, so nothing is saved. */
+  private terraces(t: Town): Record<string, number> {
+    const k = townKey(t);
+    let earth = this.towns.get(k);
+    if (!earth) this.towns.set(k, earth = Object.fromEntries(this.townGrade(t, { paths: {}, placed: [] }).change.map((c) => [key(c.x, c.y), c.to])));
+    return earth;
+  }
+
+  /** The plots and terraces of a town on this land (plot.ts). */
+  townGrade(t: Town, s: Pick<GameState, "paths" | "placed" | "earth" | "ramps">): TownGrade {
+    const ground = gradeLandOf(s, { level: (x, y) => this.natural.get(key(x, y)) ?? this.lvlAt(x, y), water: (x, y) => this.wetTile(x, y) });
+    return gradeTown(townPlan(t, this.townSize, (x, y) => this.wetTile(x, y)), ground);
+  }
+
+  /** A village is founded only where it can stand at every size it will grow to. */
+  siteRefused(site: Point, s: Pick<GameState, "paths" | "placed" | "earth" | "ramps">): string | null {
+    for (const [people, homes] of STAGES) {
+      const refused = this.townGrade({ ...SITE, x: site.x, y: site.y, people, homes }, s).refused;
+      if (refused) return refused;
+    }
+    return null;
+  }
+
+  /** The nearest place to `at` where a village can stand, looked for in the same order every time, or null. */
+  townSite(at: Point, s: Pick<GameState, "paths" | "placed" | "earth" | "ramps">, reach = 64): Point | null {
+    for (let r = 0; r <= reach; r += 8) {
+      for (let dy = -r; dy <= r; dy += 8) {
+        for (let dx = -r; dx <= r; dx += 8) {
+          const site = { x: at.x + dx, y: at.y + dy };
+          if (Math.max(Math.abs(dx), Math.abs(dy)) === r && !this.wetTile(site.x, site.y) && !this.siteRefused(site, s)) return site;
+        }
+      }
+    }
+    return null;
+  }
+
   /** The land as the grading reads it, for this state. */
-  gradeLand(s: GameState): GradeLand {
+  gradeLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns">): GradeLand {
     return gradeLandOf(s, {
-      level: (x, y) => this.natural.get(key(x, y)) ?? this.lvlAt(x, y),
+      // under the state's earth: the terrace of a town, else the map
+      level: (x, y) => this.towns.size ? this.townLevel(s, x, y) : this.natural.get(key(x, y)) ?? this.lvlAt(x, y),
       water: (x, y) => this.wetTile(x, y),
     });
+  }
+
+  private townLevel(s: { towns?: Town[] }, x: number, y: number): number {
+    for (const t of s.towns ?? []) {
+      const v = this.terraces(t)[key(x, y)];
+      if (v !== undefined) return v;
+    }
+    return this.natural.get(key(x, y)) ?? this.lvlAt(x, y);
   }
 
   // ---------- a tile ----------
@@ -218,13 +294,15 @@ export class GameLand {
 
   /** Why the ground refuses a building, as a text code of the rules, or null. */
   blocked(cells: Point[]): string | null {
-    return refusal(this.groundOf(cells), cells, (x, y) => {
+    const ground = this.groundOf(cells);
+    // a page that grades its land judges the slope by the plot (view.plot)
+    return refusal(this.earthworks ? { ...ground, slope: 0 } : ground, cells, (x, y) => {
       const p = this.plantAt(x, y);
       return !!p && p.sheet === "VoxRock" && !isOre(p.label);
     });
   }
 
-  readonly view: Required<Omit<WorldView, "grade" | "cold">> & Pick<WorldView, "grade" | "cold"> = {
+  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "cold">> & Pick<WorldView, "grade" | "plot" | "town" | "cold"> = {
     near: (x, y, radius) => {
       const out: ReturnType<NonNullable<WorldView["near"]>> = [];
       for (let ty = Math.floor(y - radius); ty <= Math.ceil(y + radius); ty++) {

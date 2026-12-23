@@ -1,6 +1,6 @@
 /**
  * The relief under paths and rails (game version 2). A line is laid on whole levels: a path tile is flat and its
- * neighbours differ by one level at most; a rail changes level only by one ramp, one level over two tiles, on a
+ * neighbours differ by one level (two where nothing can be graded); a rail changes level only by one ramp, one level over two tiles, on a
  * straight run. The levels chosen move the least ground, and the shoulders are eased by steps of one level.
  * Nothing under a building, on water or under another line is ever moved. Pure.
  */
@@ -12,6 +12,9 @@ export const RAMP_TILES = 2;
 export const MAX_CUT = 6;
 /** A hollow this deep under the line is crossed by a bridge instead of being filled. */
 export const BRIDGE_DEPTH = 3;
+/** A path takes a step this high where it cannot be graded; higher is a cliff. */
+export const PATH_STEP = 2;
+const HARD = 100;
 
 /** The way UP of a ramp: NE is +x, NW is +y, SW is -x, SE is -y. */
 export type Way = "NE" | "NW" | "SW" | "SE";
@@ -23,7 +26,7 @@ export interface Change extends Point {
   from: number;
   to: number;
 }
-export type Refused = "grade_steep" | "grade_curve" | "grade_fixed" | "grade_line";
+export type Refused = "grade_steep" | "grade_curve" | "grade_fixed" | "grade_line" | "grade_gap" | "grade_edge" | "grade_town";
 
 /** The words of the player for a refusal (a text of the rules with the same code wins). */
 export const GRADE_TEXTS: Record<Refused, string> = {
@@ -31,6 +34,9 @@ export const GRADE_TEXTS: Record<Refused, string> = {
   grade_curve: "La pente des rails va tout droit : allongez la ligne avant la montée.",
   grade_fixed: "On ne peut pas creuser ici.",
   grade_line: "L'autre ligne n'est pas à la même hauteur : rejoignez-la ailleurs.",
+  grade_gap: "Trop de dénivelé : {gap} niveaux ({allowed} au plus).",
+  grade_edge: "Le bord serait trop haut à côté d'un bâtiment ou d'un chemin.",
+  grade_town: "Le terrain est trop accidenté pour un village ici.",
 };
 
 export interface Grade {
@@ -117,6 +123,8 @@ function readCells(rail: boolean, cells: Point[], land: GradeLand, joins: boolea
         else if (along && STEP[along][0] === -STEP[here.ramp.up][0] && STEP[along][1] === -STEP[here.ramp.up][1]) phase = low ? DOWN_LOW : DOWN_HIGH;
         else phase = -1;
       }
+      // a path only goes over what is there: the ramp of a rail is level ground to it
+      if (!rail) phase = FLAT;
       cell.held = { level: cell.ground, phase };
     }
     for (const [dx, dy] of SIDES) {
@@ -134,14 +142,17 @@ function readCells(rail: boolean, cells: Point[], land: GradeLand, joins: boolea
 }
 
 /** What it costs to lay the cell at this level and phase; Infinity: not possible. */
-function cost(c: Cell, phase: number, level: number, end: boolean): number {
+function cost(c: Cell, phase: number, level: number, end: boolean, rail: boolean): number {
   if (c.held) return phase === c.held.phase && level === c.held.level ? 0 : Infinity;
   if (c.built) return Infinity;
-  if (c.join !== undefined && (phase !== FLAT || level !== c.join)) return Infinity;
+  // a rail meets the line beside at its level; a path would rather, and takes a step where it cannot
+  const off = c.join === undefined ? 0 : Math.abs(level - c.join);
+  if (off && (rail || off > PATH_STEP)) return Infinity;
+  if (c.join !== undefined && phase !== FLAT) return Infinity;
   if (phase !== FLAT && (c.level || c.water)) return Infinity;
-  if (c.water) return 0;
-  if (isBridge(c, level, end)) return phase === FLAT ? BRIDGE_DEPTH : Infinity;
-  return Math.abs(level - c.ground) > MAX_CUT ? Infinity : Math.abs(level - c.ground);
+  if (c.water) return off * HARD;
+  if (isBridge(c, level, end)) return phase === FLAT ? BRIDGE_DEPTH + off * HARD : Infinity;
+  return Math.abs(level - c.ground) > MAX_CUT ? Infinity : Math.abs(level - c.ground) + off * HARD;
 }
 
 const isBridge = (c: Cell, level: number, end: boolean): boolean => !c.held && (c.water || (!end && level - c.ground >= BRIDGE_DEPTH));
@@ -166,14 +177,14 @@ function solve(rail: boolean, cells: Cell[]): { level: number; phase: number }[]
   for (let level = min; level <= max; level++) {
     for (let phase = 0; phase < PHASES; phase++) {
       if (phase !== FLAT && cells[0].held?.phase !== phase) continue;
-      best[index(phase, level)] = cost(cells[0], phase, level, true);
+      best[index(phase, level)] = cost(cells[0], phase, level, true, rail);
     }
   }
   for (let i = 1; i < n; i++) {
     const next = new Float64Array(size).fill(Infinity), back = new Int32Array(size).fill(-1), c = cells[i], start = straight(i);
     for (let level = min; level <= max; level++) {
       for (let phase = 0; phase < (rail ? PHASES : 1); phase++) {
-        const own = cost(c, phase, level, end(i));
+        const own = cost(c, phase, level, end(i), rail);
         if (own === Infinity) continue;
         const to = index(phase, level);
         const take = (p: number, l: number, extra = 0) => {
@@ -195,7 +206,9 @@ function solve(rail: boolean, cells: Cell[]): { level: number; phase: number }[]
           } else {
             const flat = c.water || isBridge(c, level, end(i)) || isBridge(cells[i - 1], level, end(i - 1));
             take(FLAT, level);
-            if (!flat) take(FLAT, level - 1, 0.001), take(FLAT, level + 1, 0.001);
+            take(FLAT, level - 1, flat ? HARD : 0.001), take(FLAT, level + 1, flat ? HARD : 0.001);
+            // where nothing can be graded (held, beside a building), a higher step: the path follows the blocks
+            take(FLAT, level - PATH_STEP, HARD), take(FLAT, level + PATH_STEP, HARD);
           }
         }
       }
@@ -226,7 +239,7 @@ function why(rail: boolean, cells: Point[], land: GradeLand, read: Cell[]): Refu
 }
 
 /** Eases the ground around the tiles moved, by steps of one level, until it meets the land (MAX_CUT tiles away at most). */
-function shoulders(moved: { x: number; y: number; lo: number; hi: number }[], kept: Set<string>, land: GradeLand): Change[] {
+export function shoulders(moved: { x: number; y: number; lo: number; hi: number }[], kept: Set<string>, land: GradeLand): Change[] {
   const out: Change[] = [], done = new Set(kept), far = moved.map(() => 0);
   for (let i = 0; i < moved.length; i++) {
     const m = moved[i];
@@ -299,13 +312,13 @@ export function earthOf(g: Grade): { dig: Point[]; fill: Point[] } {
 }
 
 /** Writes a grade in the state (copies: what is shared with older states is not touched). */
-export function keepGrade(s: GameState, g: Grade): void {
+export function keepGrade(s: GameState, g: { change: Change[]; ramps?: Ramp[] }): void {
   if (g.change.length) {
     const earth = { ...s.earth };
     for (const c of g.change) earth[tileKey(c.x, c.y)] = c.to;
     s.earth = earth;
   }
-  if (g.ramps.length) {
+  if (g.ramps?.length) {
     const ramps = { ...s.ramps };
     for (const r of g.ramps) ramps[tileKey(r.x, r.y)] = r.half[0] + r.up;
     s.ramps = ramps;

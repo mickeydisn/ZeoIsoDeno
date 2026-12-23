@@ -1,6 +1,6 @@
 /** The invariants of the relief contract, checked on a graded line. */
 import { assert, assertEquals } from "@std/assert";
-import { type Grade, type GradeLand, isRail, MAX_CUT, type Ramp } from "../grade.ts";
+import { type Grade, type GradeLand, isRail, MAX_CUT, PATH_STEP, type Ramp } from "../grade.ts";
 import type { PathKind, Point } from "../types.ts";
 
 const STEP = { NE: [1, 0], NW: [0, 1], SW: [-1, 0], SE: [0, -1] } as const;
@@ -33,7 +33,12 @@ export function checkGrade(kind: PathKind, cells: Point[], land: GradeLand, g: G
     if (i) {
       const before = ends(cells, g.levels[i - 1], i - 1, laid(i - 1))[1], here = ends(cells, g.levels[i], i, laid(i))[0];
       if (isRail(kind)) assertEquals(here, before, `rail broken at ${c.x},${c.y}`);
-      else assert(Math.abs(g.levels[i] - g.levels[i - 1]) <= 1, `step of ${g.levels[i] - g.levels[i - 1]} at ${c.x},${c.y}`);
+      else {
+        // a step of two only where something cannot be graded: a line, water, a bridge, or beside a building or a line
+        const stuck = [cells[i - 1], c].some((t) => land.water(t.x, t.y) || g.bridges.some((b) => b.x === t.x && b.y === t.y) || [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]].some(([dx, dy]) => land.built(t.x + dx, t.y + dy) || !!land.line(t.x + dx, t.y + dy)));
+        const step = Math.abs(g.levels[i] - g.levels[i - 1]);
+        assert(step <= (stuck ? PATH_STEP : 1), `step of ${step} at ${c.x},${c.y}`);
+      }
     }
     if (!rampAt.has(`${c.x},${c.y}`) || land.line(c.x, c.y)) return;
     // a ramp: on a straight run, never on water, never beside another rail
