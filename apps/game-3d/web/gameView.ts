@@ -202,6 +202,8 @@ export class GameView {
       if (r.problems.length) console.warn("Game rules:", r.problems);
       this.rules = r.rules;
       this.baseRules = structuredClone(r.rules);
+      // the first photos of the build menu compile their own shaders: done while the world loads, not at the first B
+      for (const d of r.rules.builds) if ((d.age ?? 1) === 1) buildIconUrl(d);
       this.panel = freePanel(this.host, () => this.session, () => this.session && this.hud?.render(this.session.state));
       this.hud = new Hud(this.host, r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), {
         craft: (id, n) => this.act({ type: "craft", recipe: id, n }),

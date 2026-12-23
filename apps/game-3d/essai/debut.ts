@@ -118,10 +118,21 @@ try {
     } else if (build) {
       if (!await p.$(`.jeu-bag:not([hidden]) [data-build=${build}]`)) await p.keyboard.press("KeyB"), await wait(300);
       await click(`.jeu-bag:not([hidden]) [data-build=${build}]`);
-      for (let i = 0; i < 6; i++) {
-        const [x, y] = [[760, 300], [520, 420], [760, 500], [520, 260], [860, 400], [420, 340]][spot++ % 6];
+      let placed = false;
+      for (let i = 0; i < 8 && !placed; i++) {
+        const [x, y] = [[760, 300], [520, 420], [760, 500], [520, 260], [860, 400], [420, 340], [640, 250], [640, 520], [960, 300], [360, 480], [900, 520], [380, 220]][spot++ % 12];
         await p.mouse.move(x, y), await wait(200), await p.mouse.click(x, y), await wait(300);
-        if ((await look()).placed > l.placed) break;
+        placed = (await look()).placed > l.placed;
+      }
+      // no room here (trees, water): a few steps back toward the wreck
+      if (!placed) {
+        await p.mouse.click(640, 200, { button: "right" });
+        const home = await p.evaluate(() => {
+          const j = (globalThis as any).__jeu, q = j.session.state.placed[0], k = j.world.tileShift / 2;
+          return { x: q.x + k + spotShift(), y: q.y + k + spotShift() };
+          function spotShift() { return Math.random() * 8 - 4; }
+        });
+        await walk(home, 1.5);
       }
       await p.mouse.click(640, 200, { button: "right" });
     } else if (marks.some((m) => m.startsWith("[data-craft"))) {
