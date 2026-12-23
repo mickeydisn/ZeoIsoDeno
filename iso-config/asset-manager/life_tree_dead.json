@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "group": "life_tree_dead",
+  "mgroup": "life",
+  "src": "life/life_tree_dead.png",
+  "imgType": "default",
+  "imgWidth": 136,
+  "imgHeight": 280,
+  "anchor": [
+    68,
+    286
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "tree_dead_0"
+    },
+    {
+      "row": 1,
+      "label": "tree_dead_1"
+    },
+    {
+      "row": 2,
+      "label": "tree_dead_2"
+    },
+    {
+      "row": 3,
+      "label": "tree_dead_0_winter"
+    },
+    {
+      "row": 4,
+      "label": "tree_dead_1_winter"
+    },
+    {
+      "row": 5,
+      "label": "tree_dead_2_winter"
+    }
+  ]
+}

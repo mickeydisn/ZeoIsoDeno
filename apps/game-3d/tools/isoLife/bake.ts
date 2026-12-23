@@ -11,9 +11,11 @@ import { ASTRONAUT, astronautAnims, PERSON_CELL, tradeAnims, TRADES } from "@iso
 import { type Cell, lifeGroup, lifeSheet, renderCell } from "@iso-engine/asset/isoLife/sheet.ts";
 import { beltImages, pathImages, railImages } from "@iso-engine/asset/isoLife/track.ts";
 import { ARM_CELL, armAnims, WORKS } from "@iso-engine/asset/isoLife/works.ts";
+import { EFFECTS, effectCells, FX_CELL } from "@iso-engine/asset/isoLife/effects.ts";
+import { SEASONS_OF, SPECIES, type Species, tree, treeLabel } from "@iso-engine/asset/isoLife/trees.ts";
 import type { Job } from "./job.ts";
 import { type Row, writeRows } from "./rows.ts";
-import { vehicleJobs } from "./vehicles.ts";
+import { fitCell, vehicleJobs } from "./vehicles.ts";
 import { loadJobs } from "./loads.ts";
 
 const root = new URL("../../../../", import.meta.url);
@@ -38,6 +40,18 @@ const rows = (group: string, size: Cell, list: () => Row[]) => () => writeRows(g
 const STILL: Cell = { w: 192, h: 224 };
 const stills = (all: typeof NATURE): Row[] => Object.entries(all).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(draw(), h, STILL)) }));
 
+/** One group a species, its cell fitted to the biggest of its trees. */
+async function trees(): Promise<number> {
+  let bytes = 0;
+  for (const species of SPECIES) {
+    const all = SEASONS_OF[species as Species].flatMap((season) => [0, 1, 2].map((shape) => ({ label: treeLabel(species, shape, season), faces: tree(species, shape, season) })));
+    const size = fitCell(all.flatMap((t) => t.faces), [0, 90, 180, 270]);
+    const list = all.map(({ label, faces }) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(faces, h, size)) }));
+    bytes += await writeRows(`life_tree_${species}`, list, size, PNG_DIR, CONF_DIR, [size.w / 2, size.cy! + 32]);
+  }
+  return bytes;
+}
+
 export const FAMILIES: Record<string, () => Promise<number>> = {
   player: jobs(() => [{ group: `life_man_${ASTRONAUT.hat === "helmetSpace" ? "astronaut" : "player"}`, cell: PERSON_CELL, anims: astronautAnims }]),
   people: jobs(() => TRADES.flatMap((t) => [true, false].map((f) => ({ group: `life_man_${t}_${f ? "f" : "m"}`, cell: PERSON_CELL, anims: () => tradeAnims(t, f) })))),
@@ -45,6 +59,8 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   vehicles: jobs(vehicleJobs),
   loads: jobs(loadJobs),
   nature: rows(NATURE_GROUP, STILL, () => stills(NATURE)),
+  trees,
+  effects: rows("life_fx", FX_CELL, () => Object.keys(EFFECTS).map((name) => ({ label: `fx_${name}`, animated: true, cells: effectCells(name) }))),
   ground: rows(GROUND_GROUP, GROUND_CELL, groundImages),
   paths: rows("life_paths", GROUND_CELL, pathImages),
   rails: rows("life_rails", GROUND_CELL, railImages),
