@@ -21,7 +21,7 @@ import { bridge, type BridgeLook, BRIDGE_PARTS, foot } from "@iso-engine/asset/i
 import { CANAL, shade, waterAnims } from "@iso-engine/asset/isoLife/canal.ts";
 import { VIADUCTS } from "@iso-engine/asset/isoLife/viaduct.ts";
 import { EFFECTS, effectCells, FX_CELL } from "@iso-engine/asset/isoLife/effects.ts";
-import { SEASONS_OF, SPECIES, type Species, tree, treeLabel } from "@iso-engine/asset/isoLife/trees.ts";
+import { SEASONS_OF, SHAPES_OF, SPECIES, type Species, tree, treeLabel } from "@iso-engine/asset/isoLife/trees.ts";
 import { iconCell, ICONS } from "@iso-engine/asset/isoLife/icons.ts";
 import type { Job } from "./job.ts";
 import { type Row, writeRows } from "./rows.ts";
@@ -84,7 +84,7 @@ const bridgeRows = (look: BridgeLook): Row[] => {
 async function trees(): Promise<number> {
   let bytes = 0;
   for (const species of SPECIES) {
-    const all = SEASONS_OF[species as Species].flatMap((season) => [0, 1, 2].map((shape) => ({ label: treeLabel(species, shape, season), faces: tree(species, shape, season) })));
+    const all = SEASONS_OF[species as Species].flatMap((season) => Array.from({ length: SHAPES_OF[species] }, (_, shape) => ({ label: treeLabel(species, shape, season), faces: tree(species, shape, season) })));
     const size = fitCell(all.flatMap((t) => t.faces), [0, 90, 180, 270]);
     const list = all.map(({ label, faces }) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(faces, h, size)) }));
     bytes += await writeRows(`life_tree_${species}`, list, size, PNG_DIR, CONF_DIR, [size.w / 2, size.cy! + 32]);

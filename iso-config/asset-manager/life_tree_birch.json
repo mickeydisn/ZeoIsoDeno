@@ -5,11 +5,11 @@
   "lazy": true,
   "src": "life/life_tree_birch.png",
   "imgType": "default",
-  "imgWidth": 128,
-  "imgHeight": 304,
+  "imgWidth": 152,
+  "imgHeight": 288,
   "anchor": [
-    64,
-    317
+    76,
+    304
   ],
   "footprint": [
     1,
@@ -30,27 +30,39 @@
     },
     {
       "row": 3,
-      "label": "tree_birch_0_autumn"
+      "label": "tree_birch_3"
     },
     {
       "row": 4,
-      "label": "tree_birch_1_autumn"
+      "label": "tree_birch_0_autumn"
     },
     {
       "row": 5,
-      "label": "tree_birch_2_autumn"
+      "label": "tree_birch_1_autumn"
     },
     {
       "row": 6,
-      "label": "tree_birch_0_winter"
+      "label": "tree_birch_2_autumn"
     },
     {
       "row": 7,
-      "label": "tree_birch_1_winter"
+      "label": "tree_birch_3_autumn"
     },
     {
       "row": 8,
+      "label": "tree_birch_0_winter"
+    },
+    {
+      "row": 9,
+      "label": "tree_birch_1_winter"
+    },
+    {
+      "row": 10,
       "label": "tree_birch_2_winter"
+    },
+    {
+      "row": 11,
+      "label": "tree_birch_3_winter"
     }
   ]
 }
