@@ -20,7 +20,7 @@ export interface LookSpec {
 }
 
 export const LOOKS: Record<MoverLook, LookSpec> = {
-  charrette: { slots: [[-0.18, 0.3, 0, 0.7]] },
+  charrette: { slots: [[-0.25, 0.45, 0, 0.8]] },
   locomotive: { slots: [[0, 0.6, 0, 0.6]] },
   wagon: { slots: [[0, 0.42, 0, 0.9]] },
   robot_porteur: { slots: [[-0.1, 0.4, 0, 0.45]] },

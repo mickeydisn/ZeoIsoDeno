@@ -5,6 +5,7 @@
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import type { BuildingArchetype } from "./kit.ts";
 import { dormer, facade } from "./facade.ts";
+import { SIZE } from "./scaleTable.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
 import { pieceArchetype, type Piece, rod } from "./worksParts.ts";
 import { WORKS_MATERIALS, WORKS_PALETTE } from "./worksPalette.ts";
@@ -48,16 +49,19 @@ const FRONT = 1.24, BACK = -1.22;
 
 /** One apartment block; `kind` sets its height and bays, the chance its colours and shops. */
 const block = (kind: number): Piece => (rng) => {
-  const floors = [4, 5, 4, 3, 5][kind] + (rng() < 0.3 ? -1 : 0), bays = [6, 5, 5, 6, 6][kind], ground = 0.62 + (kind % 2) * 0.05, step = 0.42 + (kind === 3 ? 0.05 : 0);
+  // storeys at a person's size (kits/scaleTable.ts): few of them, tall, so the block keeps its height
+  const floors = [2, 3, 2, 2, 3][kind], bays = [5, 4, 4, 5, 5][kind], ground = SIZE.shopStorey, step = SIZE.storey;
   const stone = kind === 3 ? "stoneBrick" : STONES[(kind + Math.floor(rng() * 2)) % 5], shutter = pick(rng, SHUTTERS), z = ground + floors * step;
   const shops = [pick(rng, CLOTHS), rng() < 0.35 ? "" : pick(rng, CLOTHS), ...(kind % 2 ? [] : [rng() < 0.5 ? "" : pick(rng, CLOTHS)])];
   // the paved plot: no grass between a house and its pavement or its courtyard
   const out: Primitive[] = [box("yardStone", 3, 3, 0.04, 0, 0, 0), box(stone, 3, FRONT - BACK, z, 0, (FRONT + BACK) / 2, 0)];
-  out.push(...facade({ a: [-1.48, FRONT], b: [1.48, FRONT], ground, step, floors, bays, shutter, balconies: floors > 3 ? [2, floors] : [2], shops }));
+  out.push(...facade({ a: [-1.48, FRONT], b: [1.48, FRONT], ground, step, floors, bays, shutter, balconies: floors > 2 ? [2, floors] : [2], shops }));
+  // the street door, in the middle of the front, in its stone frame
+  out.push(box("sill", 0.46, 0.05, SIZE.door + 0.09, 0, FRONT + 0.035, 0.02), box("shopWood", 0.36, 0.05, SIZE.door, 0, FRONT + 0.055, 0.02), box("iron", 0.012, 0.012, SIZE.door - 0.04, 0, FRONT + 0.085, 0.02));
   out.push(...facade({ a: [1.45, BACK], b: [-1.45, BACK], ground, step, floors, bays: 5, shutter }));
   // the end walls have their few windows too: they show at the end of a row
   for (let k = 0; k < floors; k++) {
-    for (const x of [-1.487, 1.487]) for (const y of [-0.55, 0.45]) out.push(box("sill", 0.014, 0.23, 0.29, x, y, ground + k * step + 0.05), box("glass", 0.022, 0.17, 0.24, x, y, ground + k * step + 0.08));
+    for (const x of [-1.487, 1.487]) for (const y of [-0.55, 0.45]) out.push(box("sill", 0.014, 0.25, 0.56, x, y, ground + k * step + 0.08), box("glass", 0.022, 0.19, 0.5, x, y, ground + k * step + 0.11));
   }
   const terrace = rng() < 0.18;
   out.push(...roof([[0, 1, FRONT, true], [0, -1, -BACK, true], [1, 0, 1.5, false], [-1, 0, 1.5, false]], z, rng, terrace));
@@ -76,15 +80,15 @@ const block = (kind: number): Piece => (rng) => {
 
 /** The corner block: two street fronts (south and east) and the cut corner between them. */
 const corner: Piece = (rng) => {
-  const floors = 5, ground = 0.68, step = 0.42, z = ground + floors * step, stone = pick(rng, STONES), shutter = pick(rng, SHUTTERS), cloth = pick(rng, CLOTHS);
+  const floors = 3, ground = SIZE.shopStorey, step = SIZE.storey, z = ground + floors * step, stone = pick(rng, STONES), shutter = pick(rng, SHUTTERS), cloth = pick(rng, CLOTHS);
   const F = 1.24, C = 0.6, k = Math.SQRT1_2;
   const walls: [number, number, number, boolean][] = [[0, 1, F, true], [1, 0, F, true], [k, k, (F + C) * k, true], [-1, 0, 1.5, false], [0, -1, 1.5, false]];
   const out: Primitive[] = [box("yardStone", 3, 3, 0.04, 0, 0, 0), solid(stone, walls, 0, z), ...roof(walls, z, rng)];
-  const sides: [[number, number], [number, number], number][] = [[[-1.48, F], [C, F], 4], [[C, F], [F, C], 2], [[F, C], [F, -1.48], 4]];
+  const sides: [[number, number], [number, number], number][] = [[[-1.48, F], [C, F], 3], [[C, F], [F, C], 1], [[F, C], [F, -1.48], 3]];
   for (const [a, b, bays] of sides) {
-    out.push(...facade({ a, b, ground, step, floors, bays, shutter, balconies: [2, 5], shops: bays > 2 ? [cloth, pick(rng, CLOTHS)] : [cloth] }));
+    out.push(...facade({ a, b, ground, step, floors, bays, shutter, balconies: [2, 3], shops: bays > 2 ? [cloth, pick(rng, CLOTHS)] : [cloth] }));
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    for (let i = 0; i < bays; i += 2) out.push(...dormer(a, b, (i + 1) * len / bays, 0.12, z + 0.08));
+    for (let i = 0; i < bays; i += 2) out.push(...dormer(a, b, (i + 0.5) * len / bays, 0.12, z + 0.08));
   }
   // the little dome of the corner
   out.push(cyl("zinc", 0.3, 0.22, 0.72, 0.72, z + 0.42, 10), { shape: "lathe", sides: 10, role: "zinc", pos: [0.72, 0.72, z + 0.64], profile: [[0.34, 0], [0.27, 0.18], [0.12, 0.3], [0.03, 0.36], [0, 0.55]] });
@@ -125,7 +129,7 @@ const column: Piece = (rng) => {
 
 /** A carriage with its horse, standing along x. */
 const carriage: Piece = () => {
-  const out: Primitive[] = [box("shopWood", 0.72, 0.4, 0.26, -0.35, 0, 0.2), box("iron", 0.5, 0.42, 0.2, -0.38, 0, 0.46), box("dark", 0.56, 0.46, 0.04, -0.38, 0, 0.66), box("glass", 0.16, 0.425, 0.12, -0.38, 0, 0.5)];
+  const out: Primitive[] = [box("shopWood", 0.72, 0.4, 0.26, -0.35, 0, 0.2), box("iron", 0.5, 0.42, 0.32, -0.38, 0, 0.46), box("dark", 0.56, 0.46, 0.04, -0.38, 0, 0.78), box("glass", 0.16, 0.425, 0.2, -0.38, 0, 0.53)];
   for (const x of [-0.62, -0.08]) for (const y of [-0.23, 0.23]) out.push(rod([x, y - 0.02, 0.17], [x, y + 0.02, 0.17], 0.17, 0.17, "dark", 9), rod([x, y - 0.03, 0.17], [x, y + 0.03, 0.17], 0.04, 0.04, "brass", 6));
   out.push(box("horse", 0.45, 0.17, 0.2, 0.52, 0, 0.27), rod([0.7, 0, 0.42], [0.84, 0, 0.66], 0.065, 0.05, "horse", 6), box("horse", 0.18, 0.09, 0.09, 0.88, 0, 0.62), rod([0, -0.1, 0.3], [0.4, -0.1, 0.35], 0.012, 0.012, "iron", 4));
   for (const x of [0.36, 0.68]) for (const y of [-0.06, 0.06]) out.push(box("horse", 0.045, 0.045, 0.29, x, y, 0));

@@ -12,6 +12,7 @@
  * Older formats: `MIGRATIONS[v]` turns a save of version v into version v + 1. Add one there
  * each time STATE_VERSION grows, and the old saves keep loading.
  */
+import type { CityState } from "./lifeTypes.ts";
 import { savedCitizen } from "./saveCitizens.ts";
 import { savedLife, savedSite } from "./lifeSave.ts"; // life systems
 import { isObject, isNum } from "../core/json.ts";
@@ -257,6 +258,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     seen: strings(r.seen, "seen"),
     ...(isNum(r.fedUntil) ? { fedUntil: r.fedUntil } : {}),
     ...(r.noGrowth === true ? { noGrowth: true } : {}),
+    ...(isObject(r.city) ? { city: cleanCity(r.city) } : {}),
     ...(r.famine === true ? { famine: true as const } : {}),
     ...(typeof r.planet === "string" ? { planet: r.planet } : {}),
     ...(r.flag === true ? { flag: true as const } : {}),
@@ -302,4 +304,11 @@ export function parse(text: string): { state: GameState | null; problems: string
     }
   }
   return { state, problems };
+}
+
+/** The city of a save: anything odd falls back to nothing won yet. */
+function cleanCity(r: Record<string, unknown>): CityState {
+  const n = (v: unknown) => (isNum(v) && v > 0 ? v : 0);
+  const content = (["villager", "craftsman", "townsman"] as const).filter((k) => Array.isArray(r.content) && r.content.includes(k));
+  return { ...(Array.isArray(r.content) ? { content } : {}), rank: Math.min(5, Math.floor(n(r.rank))), know: n(r.know), done: Math.floor(n(r.done)), next: n(r.next), ...(isNum(r.order) ? { order: Math.floor(r.order) } : {}) };
 }

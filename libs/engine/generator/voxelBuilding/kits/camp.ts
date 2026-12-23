@@ -21,6 +21,7 @@ import { pick, pickInt, subRng } from "../../../asset/voxelEnv/params.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
+import { grown } from "./hameauOutils.ts";
 import { bentStick } from "./hut.ts";
 import { earthHull } from "./dessinOutils.ts";
 import { capsule } from "./camp_capsule.ts";
@@ -374,7 +375,8 @@ function basket(p: ParamTree, rng: Rng): Primitive[] {
     out.push(rock("berry", d * Math.cos(t), d * Math.sin(t), 0.22, 0.045, 0.045, 0.045, rng, 0.05, 0));
   }
   out.push(...bentStick([-0.17, 0, 0.2], [0, 0, 0.5], [0.17, 0, 0.2], 0.014, 0.014, "wickerDark", 5));
-  return out;
+  // drawn large, then shrunk: a basket is carried in one arm
+  return grown(out, 0.7);
 }
 
 /** Meule : pierre plate ronde, pierre ronde dessus, grains. */

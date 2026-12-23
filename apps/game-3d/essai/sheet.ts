@@ -1,13 +1,14 @@
 /**
  * Contact sheet of buildings, without the game: one picture with every asked building at `px` pixels a tile.
- *   deno run -A --no-lock sheet.ts <port> <out.png> <id[@fill],...|all> [px] [columns]
+ *   deno run -A --no-lock sheet.ts <port> <out.png> <id[@fill],...|all> [px] [columns] [fit or ""] [person]
+ * `person`: any word puts an inhabitant beside every drawing, for the scale.
  * The page (sheetPage.ts) is bundled from THIS copy of the repository and served on the port for the shot.
  */
 import { launch } from "./lib.ts";
 import { bundleTs, pathFrom } from "../../../libs/server/webApp.ts";
 import { PLACEABLES } from "../../../iso-game/3d/placeable.ts";
 
-const [port, out, list, px = "64", cols = "4", fit = ""] = Deno.args;
+const [port, out, list, px = "64", cols = "4", fit = "", person = ""] = Deno.args;
 const ids = list === "all" ? PLACEABLES.map((p) => p.id).join(",") : list;
 const js = await bundleTs(pathFrom(import.meta.url, "./sheetPage.ts"));
 // the texture pack of the page (ZEO_PACK: another one, to try it)
@@ -24,7 +25,7 @@ try {
   page.on("pageerror", (e: any) => console.log("PAGE ERROR", e.message));
   // a shader that does not compile only shows on the console
   page.on("console", (m: any) => m.type() === "error" && console.log("PAGE CONSOLE", m.text().slice(0, 600)));
-  await page.goto(`http://127.0.0.1:${port}/?ids=${ids}&px=${px}&cols=${cols}&fit=${fit}`);
+  await page.goto(`http://127.0.0.1:${port}/?ids=${ids}&px=${px}&cols=${cols}&fit=${fit}&person=${person}`);
   await page.waitForFunction(() => (globalThis as any).__done, { timeout: 90000 });
   const canvas = await page.$("canvas");
   await canvas!.screenshot({ path: out as any });

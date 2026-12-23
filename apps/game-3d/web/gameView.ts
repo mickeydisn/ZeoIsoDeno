@@ -91,6 +91,8 @@ import { paceAt } from "@iso-engine/game/roads.ts";
 import { Network } from "./network.ts";
 import { boardTrain, type Cab, driveKey } from "./trainDriver.ts";
 import { tileOf } from "@iso-engine/game/roads.ts";
+import { cityWindow } from "../../../libs/web/gameUi/build/cityWindow.ts";
+import { RANKS } from "../../../libs/engine/game/cityRules.ts";
 import { cab, trainsWindow } from "../../../libs/web/gameUi/build/trainsWindow.ts";
 
 const RULES_API = "/game-rules/api/state";
@@ -136,7 +138,7 @@ export class GameView {
   private chosen: NewGameChoice | null = null;
   readonly portrait = heroPortrait;
   readonly day = new DayStrip();
-  readonly windows = new Windows([plansWindow, mapWindow, bookWindow, launchWindow, travelWindow, trainsWindow]);
+  readonly windows = new Windows([plansWindow, mapWindow, bookWindow, launchWindow, travelWindow, trainsWindow, cityWindow]);
   private ending = new EndScreen(() => this.windows.toggle("travel"));
   /** The page draws the land of a world (null: the first one). */
   onPlanet: (planet: PlanetDef | null, seed: number) => void = () => {};
@@ -880,6 +882,10 @@ export class GameView {
         }
         case "byproductNear":
           hud.message(say(this.rules, "byproduct_near", { item: nameOf(this.rules, e.item) }), "bad");
+          break;
+        case "rankUp":
+          hud.celebrate(RANKS[e.rank].gives, `Bravo ! ${RANKS[e.rank].name}`);
+          sound.play("research");
           break;
         case "ageUp":
           hud.message(this.rules.ages.find((a) => a.id === e.age)?.name ?? "", "good");
