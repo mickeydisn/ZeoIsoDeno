@@ -80,7 +80,9 @@ import { setPhotoAge } from "./buildPhoto.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
 import { paceAt } from "@iso-engine/game/roads.ts";
 import { Network } from "./network.ts";
-import { TrainPanel } from "./trainPanel.ts";
+import { boardTrain, type Cab, driveKey } from "./trainDriver.ts";
+import { tileOf } from "@iso-engine/game/roads.ts";
+import { cab, trainsWindow } from "../../../libs/web/gameUi/build/trainsWindow.ts";
 
 const RULES_API = "/game-rules/api/state";
 
@@ -90,7 +92,6 @@ type Tool = { kind: "build"; id: string; model: string } | { kind: "path" };
 export class GameView {
   /** The life of the world in 3D (weather, lights, lines, vehicles, launch). */
   private network: Network | null = null;
-  private trains: TrainPanel | null = null;
   session: GameSession | null = null;
   /** The "Tout débloqué" mode (freePlay.ts), and the rules as read from the file. */
   free = false;
@@ -125,7 +126,7 @@ export class GameView {
   private chosen: NewGameChoice | null = null;
   readonly portrait = heroPortrait;
   readonly day = new DayStrip();
-  readonly windows = new Windows([plansWindow, mapWindow, bookWindow, launchWindow, travelWindow]);
+  readonly windows = new Windows([plansWindow, mapWindow, bookWindow, launchWindow, travelWindow, trainsWindow]);
   private ending = new EndScreen(() => this.windows.toggle("travel"));
   /** The page draws the land of a world (null: the first one). */
   onPlanet: (planet: PlanetDef | null, seed: number) => void = () => {};
@@ -521,10 +522,19 @@ export class GameView {
   }
 
   /** E held near a site: the work goes on; its bar is the ring at the mouse. */
-  /** The train window; a driven train carries the player, and the camera with him. */
+  private trainCab(): Cab {
+    return {
+      state: this.session!.state,
+      act: (a) => void this.act(a),
+      heads: this.network?.trains.heads ?? new Map(),
+      player: this.scene.player,
+      say: (text) => this.hud?.message(text, "info"),
+    };
+  }
+
+  /** A driven train carries the player, and the camera with him. */
   private ride(): void {
-    (this.trains ??= new TrainPanel(this.host, () => this.session)).update();
-    const head = this.trains.driving === null ? undefined : this.network?.trains.heads.get(this.trains.driving);
+    const head = cab.driving === null ? undefined : this.network?.trains.heads.get(cab.driving);
     if (head) this.scene.player.spawn(head.x, head.z);
   }
 
@@ -623,6 +633,11 @@ export class GameView {
   /** What the windows of the later systems see and may ask. */
   private windowHost(): WindowHost {
     return {
+      tool: (kind) => {
+        this.windows.close();
+        this.route.pick(tileOf(kind));
+        this.setTool({ kind: "path" });
+      },
       ghost: (build, x, y) => void this.plan({ why: "suggest_beds", build, x, y }),
       rules: this.rules!,
       state: this.session!.state,
@@ -988,13 +1003,14 @@ export class GameView {
       if (!action) return;
       if (action === "recolter") this.holding = true;
       if (e.repeat || mod) return;
+      if (this.session && driveKey(action, this.trainCab())) return;
       const slot = /^case([1-9])$/.exec(action);
       if (slot) {
         if (!e.altKey) this.useSlot(Number(slot[1]) - 1, e.shiftKey);
       } else if (action === "pipette") this.pipette();
       else if (action === "etendre") this.extend();
       else if (action === "sac") this.hud?.togglePanel();
-      else if (action === "bateau" && this.session) this.sailor.toggle(() => this.session!.state, (a) => this.act(a), (text) => this.hud?.message(text, "info"));
+      else if (action === "bateau" && this.session) boardTrain(this.trainCab()) || this.sailor.toggle(() => this.session!.state, (a) => this.act(a), (text) => this.hud?.message(text, "info"));
       else if (action === "construire") {
         this.setTool(null);
         this.hud?.toggleBuilds();
