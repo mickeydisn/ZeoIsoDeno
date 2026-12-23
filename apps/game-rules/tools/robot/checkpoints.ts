@@ -17,7 +17,7 @@ interface Kept extends Checkpoint {
 
 export function keep(rules: Rules, name: string, at: Checkpoint) {
   Deno.mkdirSync(FOLDER, { recursive: true });
-  Deno.writeFileSync(new URL(`${name}.json.gz`, FOLDER), gzipSync(JSON.stringify({ names: names(rules), ...at }), { level: 9 }));
+  Deno.writeFileSync(new URL(`${name}.json.gz`, FOLDER), new Uint8Array(gzipSync(JSON.stringify({ names: names(rules), ...at }), { level: 9 })));
 }
 
 /** The names kept, "age2", "age3"... in order; none when the folder is not there. */
