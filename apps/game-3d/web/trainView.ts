@@ -6,8 +6,7 @@ import { COAL_TANK, WAGON_CAP } from "@iso-engine/game/trainCargo.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import type { Train } from "@iso-engine/game/trainTypes.ts";
 import { along } from "./trainCurve.ts";
-import { type Car, fill, locomotiveCar, PIVOT, wagonCar } from "./trainModels.ts";
-import * as models from "./trainModels.ts";
+import { type Car, fill, locomotiveCar, PIVOT, tender, wagonCar } from "./trainModels.ts";
 import { stationModel } from "./trainStation.ts";
 import { trackGroup } from "./trainTrack.ts";
 
@@ -33,8 +32,6 @@ function sign(name: string): THREE.Sprite {
   return s;
 }
 
-export /** The tender of the drawings once they have one; until then, a plain wagon. */
-const tenderCar = (): Car => (models as { tender?: () => Car }).tender?.() ?? wagonCar();
 
 export class TrainView {
   readonly group = new THREE.Group();
@@ -115,7 +112,7 @@ export class TrainView {
     let v = this.cars.get(t.id);
     if (!v || v.key !== key) {
       if (v) this.group.remove(...v.cars.map((c) => c.group));
-      v = { cars: [locomotiveCar(), tenderCar(), ...Array.from({ length: t.wagons }, wagonCar)], at: t.at, key, way: 0 };
+      v = { cars: [locomotiveCar(), tender(), ...Array.from({ length: t.wagons }, wagonCar)], at: t.at, key, way: 0 };
       this.cars.set(t.id, v);
       this.group.add(...v.cars.map((c) => c.group));
     }
