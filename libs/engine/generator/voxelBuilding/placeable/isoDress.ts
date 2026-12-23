@@ -23,8 +23,8 @@ const BIGGER: Record<string, [number, number]> = {
   mur_age1: [1, 1.4], mur_age2: [1, 1.4], mur_age3: [1, 1.4], mur_age4: [1, 1.4], mur_age5: [1, 1.4],
   bourgade_fence: [1, 1.4], lampadaire: [1.3, 1.15], poteau: [1.3, 1.1],
 };
-/** How far their colours go towards a warm white. */
-const LIGHTEN = 0.22;
+/** How much brighter they are painted. The three channels grow together, so the saturation stays. */
+const BRIGHTEN = 1.25;
 
 /** The apartment blocks: storeys, and their blank walls as [from, to] (the wall's front is on the left); "door": it
  * has its windows, only the door is missing. */
@@ -116,7 +116,7 @@ export function isoDress(id: string, faces: ColoredFace[], w: number, h: number)
     const [wide, tall] = big;
     out = out.map((f) => ({
       ...f,
-      color: f.color.map((v, k) => v + ([1, 0.96, 0.86][k] - v) * LIGHTEN) as Vec3,
+      color: f.color.map((v) => v * Math.min(BRIGHTEN, 1 / Math.max(...f.color))) as Vec3,
       pts: f.pts.map((p) => [cx + (p[0] - cx) * wide, cy + (p[1] - cy) * wide, p[2] * tall] as Vec3),
     }));
   }
