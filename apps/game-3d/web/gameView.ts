@@ -201,6 +201,7 @@ export class GameView {
     this.works = new Works(scene);
     this.sailor = new Sailor(scene);
     this.aiming = new Aiming(scene, this.canvas);
+    this.aiming.blocks = () => this.tool?.kind === "path" && this.session ? this.works.boxes(this.session.state.placed) : [];
     this.route = new RouteTool(this.works);
     this.guide = new GuideSpot(scene, this.canvas, this.aiming);
     scene.player.group.add(this.works.group);
@@ -566,6 +567,16 @@ export class GameView {
 
   private lookAt(x: number, z: number, seconds?: number): void {
     this.scene.player.top.look(new THREE.Vector3(x, (this.world.groundAt(x, z)?.y ?? 0) + 0.4, z), seconds);
+  }
+
+  /** What the mouse or the look points at, asked now. */
+  private aimNow(me: Point, rules: Rules, state: GameState): void {
+    this.aiming.find(me, rules.settings.harvestReach + Math.max(0, ...rules.items.map((i) => state.tools.includes(i.id) && i.use?.family !== "hammer" ? i.use?.reach ?? 0 : 0)));
+  }
+
+  private aimAgain(): void {
+    const pl = this.scene.player, k = this.world.tileShift / 2;
+    if (this.session && this.rules) this.aimNow({ x: pl.pos.x - k, y: pl.pos.z - k }, this.rules, this.session.state);
   }
 
   /** The action that places the chosen building where the mouse is. */
@@ -1115,7 +1126,7 @@ export class GameView {
     (this.network ??= new Network(this.scene, this.works.group)).update(dt, s.state, rules);
     this.ride();
     this.build(dt, s);
-    this.aiming.find(me, rules.settings.harvestReach + Math.max(0, ...rules.items.map((i) => s.state.tools.includes(i.id) && i.use?.family !== "hammer" ? i.use?.reach ?? 0 : 0)));
+    this.aimNow(me, rules, s.state);
     const over = this.tool || pl.view !== "top" ? null : this.hovered();
     if (this.tool || over) this.aim.plant = null; // the mouse is busy with something else
     this.aiming.show(!!this.tool);
@@ -1257,10 +1268,18 @@ export class GameView {
     c.addEventListener("pointerdown", (e) => {
       if ((e.button === 0 || e.button === 2) && this.scene.mode === "player") {
         this.aiming.mouse = { x: e.clientX, y: e.clientY, inside: true };
+        // the press is on what is under the mouse now, not on what the last frame saw
+        this.aimAgain();
         this.down(e.button, e.shiftKey, e.ctrlKey);
       }
     });
-    const stop = () => {
+    const stop = (e: Event) => {
+      // the trail ends where the button is let go, even between two frames
+      if (this.route.drawing && this.session && this.rules && this.hud && e instanceof PointerEvent) {
+        this.aiming.mouse = { x: e.clientX, y: e.clientY, inside: this.aiming.mouse.inside };
+        this.aimAgain();
+        this.route.update(this.rules, this.session, this.hud, this.aim.tile, e.clientX, e.clientY);
+      }
       this.holding = false;
       this.detail.on = false;
       this.working = null;

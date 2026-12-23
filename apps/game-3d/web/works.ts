@@ -168,6 +168,18 @@ export class Works {
     return this.world.groundOf(cells);
   }
 
+  /** The buildings as the mouse sees them: their tiles, from the ground to the top of their drawing. */
+  boxes(placed: GameState["placed"]): { id: number; cells: Point[]; floor: number; top: number }[] {
+    return placed.flatMap((p) => {
+      const mesh = this.shown.get(p.id)?.mesh, g = mesh && this.groundOf(p.cells);
+      if (!mesh || !g) return [];
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      // a tall flag or a mast must not take the whole screen behind it
+      const high = Math.min(2.2, Math.max(0.4, mesh.geometry.boundingBox!.max.y));
+      return [{ id: p.id, cells: p.cells, floor: g.y, top: g.y + high }];
+    });
+  }
+
   /** Why the ground refuses a building, as a text code of the rules, or null. */
   blocked(cells: Point[]): string | null {
     return this.world.blocked(cells);
