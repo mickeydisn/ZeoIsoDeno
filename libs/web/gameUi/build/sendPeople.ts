@@ -12,6 +12,7 @@ import { feteAsked, SHOPS } from "@iso-engine/game/street.ts";
 import { h } from "../../dom.ts";
 import type { WindowHost } from "../dock/windows.ts";
 import { iconUrl } from "../icons.ts";
+import { buildIconUrl } from "../buildIcons.ts";
 
 /** What makes this part drawn again. */
 export const sendPeopleStamp = ({ state, rules }: WindowHost) => [
@@ -33,7 +34,7 @@ function feteRows({ state, rules }: WindowHost): HTMLElement[] {
   const names = { cafetables: "cafe", kiosk: "news", postercolumn: "theatre" } as const;
   const pictures = SHOPS.map((shop) => {
     const id = Object.keys(names).find((k) => names[k as keyof typeof names] === shop)!;
-    return h("img", { attrs: { src: iconUrl(id), alt: nameOf(rules, id), width: "22", height: "22" } });
+    return h("img", { attrs: { src: buildIconUrl(rules.builds.find((b) => b.id === id)!), alt: nameOf(rules, id), title: rules.builds.find((b) => b.id === id)!.name, width: "28", height: "28" } });
   });
   const row = (...parts: (Node | string)[]) => h("div", { class: "dk-row" }, ...parts);
   return [

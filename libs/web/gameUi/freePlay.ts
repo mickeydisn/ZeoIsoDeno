@@ -27,6 +27,7 @@ export function freeRules(base: Rules): Rules {
   for (const b of rules.builds) {
     b.cost = [];
     b.seconds = 0.001;
+    delete b.fete; // no feast to wait for
     delete b.max;
     delete b.near;
     for (const stage of b.stages ?? []) stage.cost = [];

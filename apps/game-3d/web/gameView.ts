@@ -959,7 +959,7 @@ export class GameView {
           hud.message(`Théâtre : ${e.n} pains offerts !`, "good");
           break;
         case "feteAsked":
-          rankBanner("La ville veut une fête !", "Ouvre café, kiosque, théâtre");
+          rankBanner("La ville veut une fête", "Ouvre café, kiosque, théâtre");
           sound.play("bell");
           break;
         case "villageGift":
