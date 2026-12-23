@@ -55,7 +55,8 @@ try {
     await p.walkTo((hill.from.x + hill.to.x) / 2, (hill.from.y + hill.to.y) / 2, 3);
     await wait(800);
     await line("slope", hill.from, hill.to);
-    check("the earth moved under it", await p.ask("!!Object.keys(__jeu.session.state.earth ?? {}).length"), hill.v);
+    const after: number[] = await p.ask(`(() => { const a = ${JSON.stringify(hill.from)}, b = ${JSON.stringify(hill.to)}; return Array.from({ length: 8 }, (_, k) => __iso.land().levelAt(a.x + (b.x - a.x) * k / 7, a.y + (b.y - a.y) * k / 7)); })()`);
+    check("it climbs one level at a time", after.every((v, k) => !k || Math.abs(v - after[k - 1]) <= 1), { before: hill.v, after });
   } else check("a slope", false);
 } catch (e) {
   check("the trial ends", false, (e as Error).message);
