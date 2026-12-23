@@ -6,8 +6,9 @@
 import { ball, bar, box, type Poly } from "@iso-engine/asset/isoLife/solid.ts";
 import { HALF_TURN } from "@iso-engine/asset/isoLife/sheet.ts";
 import type { Job } from "./job.ts";
+import { cargo, grown, TRAINS } from "@iso-engine/asset/isoLife/trainFigures.ts";
+import { CART } from "@iso-engine/asset/isoLife/scale.ts";
 import { cart, fitCell } from "./vehicles.ts";
-import { cargo, heaped, TRAINS } from "./trainFigures.ts";
 
 const HEAP = [2, 4, 7];
 /** Places on a deck: along, across, up (in steps of a piece). */
@@ -27,8 +28,8 @@ function heap(family: string, level: number, x: number, z: number, step: number)
 const WAGON_ITEM: Record<string, string> = { wood: "wood", stone: "stone", ore: "iron_ore" };
 
 export const CARS: { car: string; families: string[]; body: () => Poly[]; load: (family: string, level: number) => Poly[] }[] = [
-  { car: "charrette", families: ["wood", "stone", "ore", "crate"], body: () => cart(0), load: (f, l) => heap(f, l, -35, 44, 12) },
-  { car: "wagon", families: ["stone", "ore", "crate"], body: () => TRAINS.wagon(), load: (f, l) => f === "crate" ? heaped(heap(f, l, 0, 32, 20)) : cargo("wagon", WAGON_ITEM[f], [1, 2, 4][l]) },
+  { car: "charrette", families: ["wood", "stone", "ore", "crate"], body: () => cart(0), load: (f, l) => heap(f, l, -35 * CART, 44 * CART, 12 * CART) },
+  { car: "wagon", families: ["stone", "ore", "crate"], body: () => TRAINS.wagon(), load: (f, l) => f === "crate" ? grown("wagon", heap(f, l, 0, 32, 20)) : cargo("wagon", WAGON_ITEM[f], [1, 2, 4][l]) },
   { car: "wagon_log", families: ["wood"], body: () => TRAINS.wagon_log(), load: (_f, l) => cargo("wagon_log", "wood", [1, 2, 4][l]) },
 ];
 

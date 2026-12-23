@@ -3,7 +3,8 @@
  * stand, walk, eat, lie down. Facing +x, in sheet px. Pure.
  */
 import type { Vec3 } from "../voxelEnv/types.ts";
-import { add, ball, bar, box, flat, type Poly } from "./solid.ts";
+import { add, ball, bar, box, flat, move, type Poly, scale } from "./solid.ts";
+import { ANIMAL_DRAWN, ANIMAL_IN_P, P } from "./scale.ts";
 import type { Anim, Cell } from "./sheet.ts";
 import { hen, rabbit } from "./smallAnimals.ts";
 
@@ -123,11 +124,19 @@ function quad(q: Quad, gesture: BeastGesture, f: number): Poly[] {
   return out;
 }
 
-export function beast(kind: Beast, gesture: BeastGesture, f: number): Poly[] {
+/** What takes an animal as first drawn to its size beside a person (scale.ts). */
+export const beastScale = (kind: Beast): number => ANIMAL_IN_P[kind] * P / ANIMAL_DRAWN[kind];
+
+function drawn(kind: Beast, gesture: BeastGesture, f: number): Poly[] {
   if (kind === "hen") return hen(gesture, f);
   if (kind === "rabbit") return rabbit(gesture, f);
   return quad(QUADS[kind], gesture, f);
 }
+
+export const beast = (kind: Beast, gesture: BeastGesture, f: number): Poly[] => {
+  const k = beastScale(kind);
+  return move(drawn(kind, gesture, f), (p) => scale(p, k));
+};
 
 export const beastAnims = (kind: Beast): Anim[] =>
   ([["stand", 1], ["walk", 6], ["eat", 4], ["lie", 1]] as const).map(([g, frames]) => ({ label: `beast_${kind}_${g}`, frames, draw: (f) => beast(kind, g, f) }));

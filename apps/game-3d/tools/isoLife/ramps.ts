@@ -11,7 +11,7 @@ import { RAMP_DEG, LEVEL, RAMP_TILES } from "@iso-engine/asset/isoLife/relief.ts
 import { WORKS } from "@iso-engine/asset/isoLife/works.ts";
 import { CARS } from "./loads.ts";
 import { fitCell } from "./vehicles.ts";
-import { TRAINS } from "./trainFigures.ts";
+import { TRAINS } from "@iso-engine/asset/isoLife/trainFigures.ts";
 import type { Row } from "./rows.ts";
 
 const HEADINGS = [0, 90, 180, 270];

@@ -10,13 +10,17 @@ import type { Vec3 } from "@iso-engine/asset/voxelEnv/types.ts";
 import { PX_LEVEL, PX_TILE, type Poly, yaw } from "@iso-engine/asset/isoLife/solid.ts";
 import { type Cell, HALF_TURN, headingOf } from "@iso-engine/asset/isoLife/sheet.ts";
 import type { Job } from "./job.ts";
-import { beast } from "@iso-engine/asset/isoLife/animals.ts";
+import { beast, beastScale } from "@iso-engine/asset/isoLife/animals.ts";
 import { cargoPlane, porter } from "@iso-engine/asset/isoLife/machines.ts";
-import { toPolys } from "./kitPolys.ts";
-import { TRAINS } from "./trainFigures.ts";
+import { vivid } from "@iso-engine/asset/isoLife/kitPolys.ts";
+import { TRAINS } from "@iso-engine/asset/isoLife/trainFigures.ts";
+import { CART, PORTER } from "@iso-engine/asset/isoLife/scale.ts";
 
-export { kit, toPolys, vivid } from "./kitPolys.ts";
-export { TRAINS } from "./trainFigures.ts";
+export { TRAINS } from "@iso-engine/asset/isoLife/trainFigures.ts";
+
+export function toPolys(faces: ReturnType<typeof placeableFaces>, k = 1): Poly[] {
+  return faces.map((f) => ({ pts: f.pts.map((p): Vec3 => [p[0] * PX_TILE * k, -p[1] * PX_TILE * k, p[2] * PX_LEVEL * k]).reverse(), color: vivid(f.color) }));
+}
 
 /** A placed model of the map (x east, y south, in tiles) facing +x, in sheet px. */
 export function placedPolys(id: string, k = 1, o: { seed?: number; fill?: number } = {}): Poly[] {
@@ -43,12 +47,16 @@ function paddles(frame: number): Poly[] {
 export function cart(frame: number): Poly[] {
   const faces = placeableFaces("charrette", { x: 0, y: 0, r: 0, seed: 1 }), last = Math.max(...faces.map((f) => f.solid ?? 0));
   const bed = faces.filter((f) => (f.solid ?? 0) <= last - 9 && f.material !== "fire");
-  const horse = beast("horse", "walk", frame).map((f) => ({ ...f, pts: f.pts.map((p): Vec3 => [p[0] * 0.92 + 44, p[1] * 0.92, p[2] * 0.92]) }));
-  return [...toPolys(bed, 1.6), ...horse];
+  // drawn at the size of the first cart, then the whole of it shrinks
+  const k = 0.92 / beastScale("horse"), horse = beast("horse", "walk", frame).map((f) => ({ ...f, pts: f.pts.map((p): Vec3 => [p[0] * k + 44, p[1] * k, p[2] * k]) }));
+  return smaller([...toPolys(bed, 1.6), ...horse], CART);
 }
 
+/** `k` times the size, from the ground under its middle. */
+const smaller = (faces: Poly[], k: number): Poly[] => faces.map((f) => ({ ...f, pts: f.pts.map((p): Vec3 => [p[0] * k, p[1] * k, p[2] * k]) }));
+
 /** Drawn by the iso game itself, frame by frame. */
-const OWN: Record<string, [number, (frame: number) => Poly[]]> = { charrette: [6, cart], robot_porteur: [4, porter], avion: [3, cargoPlane], vapeur: [4, paddles] };
+const OWN: Record<string, [number, (frame: number) => Poly[]]> = { charrette: [6, cart], robot_porteur: [4, (f: number) => smaller(porter(f), PORTER)], avion: [3, cargoPlane], vapeur: [4, paddles] };
 
 /** The smallest cell that holds the faces in every direction. */
 export function fitCell(faces: Poly[], turns: number[]): Cell {
