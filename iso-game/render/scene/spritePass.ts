@@ -21,7 +21,8 @@ import { Tints } from "./tints.ts";
 type Ctx = OffscreenCanvasRenderingContext2D;
 
 /** A tile must hide this much of a sprite behind it to be painted again (px), and rise at least so many levels. */
-const HILL_PX = 6, HILL = 0.3;
+// steps of one level are not painted again: the lone tile bit the crowns of the trees behind it, and no wall showed why
+const HILL_PX = 6, HILL = 1.5;
 /** How many tiles in front a hill is looked for. */
 const HILL_REACH = 7;
 /** Under this size (device px per px at zoom 1) hills are not painted again: nothing would be seen. */
