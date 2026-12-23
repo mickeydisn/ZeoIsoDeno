@@ -13,6 +13,7 @@ import { pathStrength } from "../../../libs/web/gameUi/trails.ts";
 import { LAID, LAID_MATERIALS, PATH_MATERIALS } from "./pathLooks.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
 import { streetMeshes, streetTiles } from "./streetSheet.ts";
+import { isBelt } from "@iso-engine/game/roads.ts";
 
 const FINE = 5;
 export const BLOCK = 16;
@@ -174,7 +175,7 @@ export class PathSheet {
     for (const stone of ["", "stone", "flagstone"] as const) {
       const laid = (x: number, y: number) => {
         const v = s.paths[tileKey(x, y)];
-        return !!v && (stone ? v === stone : v === true || (v !== "stone" && v !== "flagstone" && v !== "rail" && v !== "erail" && v !== "belt" && over(x, y)));
+        return !!v && (stone ? v === stone : v === true || (v !== "stone" && v !== "flagstone" && v !== "rail" && v !== "erail" && !isBelt(v) && over(x, y)));
       };
       const part = woodPaths(tiles.filter((t) => laid(t.x, t.y)), laid, (x, z) => this.world.groundAt(x, z)?.y ?? 0, over, this.shadows, stone ? "paves" : undefined);
       if (!part) continue;

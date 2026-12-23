@@ -1,6 +1,6 @@
 {
-  "refreshedAt": "2026-12-23T00:25:00Z",
-  "gitHead": "f093410a",
+  "refreshedAt": "2026-12-23T02:05:00Z",
+  "gitHead": "94e3adeb",
   "summary": "Le jeu va du camp de la préhistoire à la fusée dans les règles et les tests, en 3D, avec 10 âges. Il n'est pas encore prouvé qu'on le finit : le robot qui joue tout seul est à l'âge 9. Gaïlen veut un jeu dans l'esprit de Factorio : bâtiments, trains, machines et personnages. Les suites : vrais trains, grande ville que le joueur construit, personnages, et un jeu plus clair et moins ennuyeux.",
   "sections": [
     {
@@ -3916,16 +3916,16 @@
         {
           "id": "moteur",
           "title": "Réseau de rails, trains, sections et signaux dans les règles",
-          "state": "doing",
+          "state": "done",
           "effort": "L",
-          "detail": "En ligne. Reste le cas de deux trains bloqués sur un réseau à aiguillages."
+          "detail": "Un train ne part que si tout son trajet est libre et se gare pour laisser passer. Preuve : trainNets*.ts, 60 réseaux au hasard sans blocage muet."
         },
         {
           "id": "dessin",
           "title": "Refaire la locomotive, les wagons et la voie",
           "state": "doing",
           "effort": "L",
-          "detail": "Première version jugée laide par Gaïlen le 23/12. Refaits au niveau de la machine à vapeur."
+          "detail": "Locomotive, tender, wagons, voie et gare refaits le 23/12 et vus rouler dans le jeu. À montrer à Gaïlen. Restent la locomotive électrique et le wagonnet."
         },
         {
           "id": "gares",
@@ -3946,7 +3946,7 @@
           "title": "Prouver une ligne complète à l'écran",
           "state": "doing",
           "effort": "M",
-          "detail": "Ligne posée à la souris et départ prouvés. La livraison à la souris reste à prouver."
+          "detail": "Une ligne posée par un essai charge, livre et revient (14 arrivées en 10 minutes). La même chose construite à la souris reste à prouver."
         }
       ],
       "agentNote": {
@@ -3980,9 +3980,9 @@
         {
           "id": "tapis",
           "title": "Deux files, courbes, répartiteurs, passages souterrains",
-          "state": "todo",
+          "state": "doing",
           "effort": "L",
-          "detail": "Les objets se voient sur le tapis."
+          "detail": "Courroie de l'âge 6 traçable à la souris, objets sur deux files dans les règles. À l'écran, rien n'a encore été vu avancer et le dessin est à refaire."
         },
         {
           "id": "bras",
@@ -4060,9 +4060,9 @@
         {
           "id": "evolution",
           "title": "Des maisons qui grandissent : hutte, maison, immeuble",
-          "state": "todo",
+          "state": "doing",
           "effort": "L",
-          "detail": "Les vieilles huttes ne restent plus à côté des usines."
+          "detail": "Les maisons grandissent dans les règles et les tests. Pas encore vu à l'écran."
         },
         {
           "id": "monuments",
@@ -4083,21 +4083,21 @@
           "title": "Donner un vrai rôle à la ville",
           "state": "doing",
           "effort": "L",
-          "detail": "Trois sortes d'habitants, savoir, commandes et monuments. Demandé par Gaïlen le 23/12."
+          "detail": "Trois sortes d'habitants avec leurs besoins, commandes de la ville, machines plus rapides quand ils sont contents. Reste les monuments et la fusée qui demande une capitale."
         },
         {
           "id": "rangs",
           "title": "Six rangs, du camp à la capitale, avec une fenêtre Ville",
           "state": "doing",
           "effort": "L",
-          "detail": "Elle dit ce qui manque et ce qu'on gagne."
+          "detail": "Fenêtre Ville et rangs prouvés à la souris avec des bâtiments déjà posés. Le robot qui joue seul reste bloqué au rang de Village : le pain manque."
         },
         {
           "id": "villages",
           "title": "Les autres villages deviennent de vrais lieux",
-          "state": "todo",
+          "state": "doing",
           "effort": "L",
-          "detail": "Avec leur spécialité, à pied, en train ou en bateau."
+          "detail": "En cours sur une branche."
         }
       ],
       "agentNote": {
@@ -4237,6 +4237,13 @@
           "state": "doing",
           "effort": "M",
           "detail": "Un journal minute par minute, puis les réparations."
+        },
+        {
+          "id": "nouvelle-carte",
+          "title": "Une nouvelle carte à chaque nouvelle partie",
+          "state": "doing",
+          "effort": "L",
+          "detail": "Marche sur une branche, avec petite carte, types de terre et code. Pas livré avant que les sauvegardes soient sûres avec plusieurs parties."
         }
       ],
       "agentNote": {
@@ -4294,6 +4301,13 @@
           "state": "todo",
           "effort": "S",
           "detail": "À faire avec Gemini."
+        },
+        {
+          "id": "textures",
+          "title": "Vraies textures peintes sur les bâtiments",
+          "state": "done",
+          "effort": "M",
+          "detail": "32 matières faites avec Gemini. Preuve : texture_pack_test.ts et la planche de tous les bâtiments. Le chaume garde son dessin."
         }
       ],
       "agentNote": {

@@ -378,7 +378,7 @@ export const bourg: BuildingArchetype = {
   palette: {
     ...hameau.palette,
     plaster: "#dcd2b9", plasterB: "#cdc1a4", beam: "#3b2a1f", beamB: "#4a3526", woodNew: "#b88f5c", woodNewB: "#a37c4a",
-    tile: "#a4502c", tileB: "#8f4427", tileC: "#b26038", tileRidge: "#6c3420", shutter: "#587258", glass: "#323d44",
+    tile: "#82483a", tileB: "#6e3d31", tileC: "#8b5843", tileRidge: "#54301f", shutter: "#587258", glass: "#323d44",
     pave: "#8b867a", cabbage: "#7aa24f", cabbageB: "#628c40", flowerR: "#b4452f", flowerY: "#d4aa38", flowerW: "#e4dfd0",
     iron: "#4c4f53", ironHi: "#6d7176", ironBar: "#5e6266",
     wheat: "#c7a444", wheatB: "#b58f36", wheatEar: "#dcbc5c", stubble: "#a98f50",

@@ -27,7 +27,7 @@ export function facade(f: Facade): Primitive[] {
   /** A box at `u` along the wall, `out` in front of it, its base at z. */
   const at = (role: string, w: number, d: number, h: number, u: number, out: number, z: number) =>
     box(role, w, d, h, f.a[0] + ux * u - uy * out, f.a[1] + uy * u + ux * out, z, turn);
-  const out: Primitive[] = [], bay = len / f.bays, win = Math.min(0.17, bay * 0.42);
+  const out: Primitive[] = [], bay = len / f.bays, win = Math.min(0.23, bay * 0.42);
   for (let k = 0; k < f.floors; k++) {
     const z = f.ground + k * f.step, tall = f.step * (k === f.floors - 1 ? 0.6 : 0.7);
     for (let i = 0; i < f.bays; i++) {
@@ -37,8 +37,8 @@ export function facade(f: Facade): Primitive[] {
       if (f.shutter) for (const s of [-1, 1]) out.push(at(f.shutter, win * 0.42, 0.018, tall, u + s * (win * 0.5 + win * 0.24), 0.02, z + 0.08));
     }
     if (f.balconies?.includes(k + 1)) {
-      out.push(at("cut", len, 0.13, 0.045, len / 2, 0.065, z + 0.02), at("iron", len, 0.018, 0.022, len / 2, 0.12, z + 0.19));
-      for (let u = 0.04; u < len; u += 0.11) out.push(at("iron", 0.014, 0.014, 0.13, u, 0.12, z + 0.065));
+      out.push(at("cut", len, 0.13, 0.045, len / 2, 0.065, z + 0.02), at("iron", len, 0.018, 0.022, len / 2, 0.12, z + 0.29));
+      for (let u = 0.04; u < len; u += 0.11) out.push(at("iron", 0.014, 0.014, 0.23, u, 0.12, z + 0.065));
     } else out.push(at("sill", len, 0.03, 0.025, len / 2, 0.012, z - 0.012));
   }
   // the cornices: over the shops and under the roof
@@ -51,8 +51,8 @@ export function facade(f: Facade): Primitive[] {
   const n = f.shops.length, wide = len / n;
   f.shops.forEach((awning, i) => {
     const u = (i + 0.5) * wide;
-    out.push(at("shopWood", wide - 0.1, 0.03, f.ground - 0.12, u, 0.012, 0.02), at("shopGlass", wide - 0.24, 0.02, f.ground * 0.5, u, 0.035, 0.1));
-    out.push(at("iron", 0.02, 0.022, f.ground * 0.5, u, 0.038, 0.1), at("sill", wide - 0.18, 0.025, 0.07, u, 0.04, f.ground - 0.19));
+    out.push(at("shopWood", wide - 0.1, 0.03, f.ground - 0.12, u, 0.012, 0.02), at("shopGlass", wide - 0.24, 0.02, f.ground * 0.62, u, 0.035, 0.08));
+    out.push(at("iron", 0.02, 0.022, f.ground * 0.62, u, 0.038, 0.08), at("sill", wide - 0.18, 0.025, 0.07, u, 0.04, f.ground - 0.19));
     // the awning: two steps of cloth, its hem
     if (awning) out.push(at(awning, wide - 0.14, 0.12, 0.03, u, 0.09, f.ground - 0.22), at(awning, wide - 0.14, 0.11, 0.03, u, 0.19, f.ground - 0.27), at(awning, wide - 0.14, 0.012, 0.05, u, 0.245, f.ground - 0.31));
   });

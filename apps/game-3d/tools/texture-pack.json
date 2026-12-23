@@ -15,8 +15,8 @@
   "layers": {
     "bark": { "scale": 1.5, "relief": 1.6 },
     "stripped": { "scale": 1.3 },
-    "brick": { "scale": 1.6 },
-    "tiles": { "scale": 1.5 },
+    "brick": { "scale": 1.7, "color": 0.25 },
+    "tiles": { "scale": 1.5, "color": 0.3 },
     "slate": { "scale": 1.5 },
     "hide": { "scale": 0.7, "relief": 0.7 },
     "rope": { "scale": 3.0 },
@@ -28,8 +28,8 @@
   },
   "kinds": {
     "bark": "bark", "stripped": "stripped", "wood": "planks", "hide": "hide", "skin": "hide", "bone": "bone", "rock": "rock",
-    "dryrock": "masonry", "boulder": "rock", "thatch": "thatch", "straw": "thatch", "twine": "rope", "wicker": "wicker",
+    "dryrock": "masonry", "boulder": "rock", "thatch": null, "straw": null, "twine": "rope", "wicker": "wicker",
     "plaster": "plaster", "masonry": "masonry", "tiles": "tiles", "soil": "soil", "paint": "paint", "brickwork": "brick",
-    "slate": "slate", "metal": "rust", "zinc": "zinc", "concrete": "concrete", "asphalt": "asphalt", "paving": "cobbles", "ballast": "cobbles", "plain": "concrete"
+    "slate": "slate", "metal": "steel", "zinc": "zinc", "concrete": "concrete", "asphalt": "asphalt", "paving": "cobbles", "ballast": "cobbles", "plain": "concrete"
   }
 }

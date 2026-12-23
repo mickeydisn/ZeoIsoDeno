@@ -20,8 +20,8 @@ import type { DifficultyDef, LifeAction, LifeEvent, LifePlaced, LifeSettings, Li
 
 /** A path tile in the state: `true` is planks (every path of an older save). */
 import type { WorldAction, WorldBuildDef, WorldEvent, WorldRules, WorldSettings, WorldState } from "./worldTypes.ts";
-export type PathTile = true | "earth" | "gravel" | "stone" | "flagstone" | "asphalt" | "rail" | "erail" | "belt";
-export type PathKind = "earth" | "planks" | "gravel" | "stone" | "flagstone" | "asphalt" | "rail" | "erail" | "belt";
+export type PathTile = true | "earth" | "gravel" | "stone" | "flagstone" | "asphalt" | "rail" | "erail" | "strap" | "belt";
+export type PathKind = "earth" | "planks" | "gravel" | "stone" | "flagstone" | "asphalt" | "rail" | "erail" | "strap" | "belt";
 
 export interface Point {
   x: number;
@@ -402,6 +402,8 @@ export interface Settings extends WorldSettings, LifeSettings {
 export interface Belt {
   tiles: string[];
   acc: number;
+  /** What it carries now: the page draws it. */
+  item?: string;
 }
 
 export interface Rules extends WorldRules {
@@ -789,6 +791,7 @@ export type Action =
   | { type: "refusePlans" }
   // machines (`cells`: the new footprint, when the building needs another one)
   | { type: "growth"; on: boolean }
+  | { type: "city"; give: boolean }
   | { type: "upgrade"; id: number; build: string; cells?: Point[] }
   | { type: "reconvert"; id: number; into: string; cells?: Point[] };
 
@@ -807,6 +810,8 @@ export type GameEvent =
   /** A post took one piece from a plant (the plant is `done`: gone until `regrow`). */
   | { type: "plantTaken"; post: number; x: number; y: number; item: string; done: boolean; regrow: number | null }
   | { type: "gain"; item: string; n: number }
+  /** The place rose to a new rank (city.ts). */
+  | { type: "rankUp"; rank: number }
   | { type: "queued"; recipe: string; n: number }
   | { type: "crafted"; recipe: string; item: string; n: number }
   | { type: "cancelled"; recipe: string }

@@ -10,12 +10,15 @@ Modules: `railNet.ts` (network, routes), `trains.ts` (movement, signals), `train
   coal, schedule. It never turns back on a tile; at the end of a line the tail becomes the head.
 - **Station**: a name on a rail tile. It serves the buildings within 4 tiles. A schedule is a list of stations, each
   left when the train is `full`, `empty`, or after some seconds.
-- **Sections and signals** are automatic: a train reserves single tiles just ahead (braking distance), and a junction
-  only together with enough free track beyond it for the whole train. Collisions are impossible (claimed tiles never
-  overlap). A single line that another train will take the other way is reserved in one block, as far as
-  the next place to pass (a loop), so two face to face wait there. A second train is refused on a track
-  with two ends and no switch or loop. A line refuses trains longer in all than half its tiles. A waiting
-  train is shown in the world and on the map. There are no hand-placed signals.
+- **Signals** are automatic: a train leaves only when its whole way to where it goes is free, so it never stops
+  on the way, on a switch or face to face. A blocked train that stands on the way of another goes and waits in a
+  free place (`trainAside.ts`), one train at a time. When it stays stuck (45 s), the window says "Ajoute une voie
+  d'évitement" near a station. By hand, only the tiles just ahead are reserved. A second train is refused on a
+  track with two ends and no switch or loop, and a line refuses trains longer in all than half its tiles.
+- **Length**: `CAR` = 2 tiles a slot: engine, tender (coal, never cargo), wagons. A train of an older save takes
+  its new slot behind it, else ahead; with no room at all its last wagon is refunded.
+- **Read from the drawings**: `trainView.ts` takes `locomotiveCar`, `wagonCar`, `tender` (when there) and `PIVOT`
+  from `trainModels.ts`.
 - **Determinism**: no random number and no clock; trains move in the order of their number.
 - **Save**: `state.rail = { stations, trains }`, checked on load. An older save has none; its "train" links between
   towns are untouched.
