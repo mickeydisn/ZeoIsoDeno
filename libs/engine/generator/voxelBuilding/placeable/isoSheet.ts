@@ -15,6 +15,8 @@ import type { ColoredFace, Vec3 } from "../types.ts";
 import { hutSign, isoDress } from "./isoDress.ts";
 import { type Dress, levelFaces } from "./levelFaces.ts";
 import { isoViaduct } from "./isoViaduct.ts";
+import { isoBlock } from "./isoBlocks.ts";
+import { isoWork } from "./isoWorks.ts";
 import { heighten, stretched } from "./isoHeights.ts";
 import { shedDress } from "./isoSheds.ts";
 import { footprintSize, placeableFaces, type PlaceOpts, variantOf } from "./placeable.ts";
@@ -35,7 +37,8 @@ function rotate(v: Vec3, axis: Vec3, angle: number): Vec3 {
 /** The faces of a model as the iso sheets draw it (isoDress.ts), without the drawn puffs of smoke. */
 function facesOf(id: string, o: Partial<PlaceOpts>): ColoredFace[] {
   const { w, h } = footprintSize(id, o.size);
-  return isoDress(id, placeableFaces(id, { x: 0, y: 0, r: 0, seed: SEED, ...o }).filter((f) => f.part !== SMOKE_PART), w, h);
+  // some are drawn anew for the iso game, at the size of its trains, its plane and its persons
+  return isoWork(id, o.fill) ?? isoBlock(id) ?? isoDress(id, placeableFaces(id, { x: 0, y: 0, r: 0, seed: SEED, ...o }).filter((f) => f.part !== SMOKE_PART), w, h);
 }
 
 function siteRows(): SheetRow[] {

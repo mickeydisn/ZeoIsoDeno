@@ -4,14 +4,13 @@
  */
 import { modelFaces } from "../../../asset/voxelEnv/stylize.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
-import { rod } from "../kits/camp.ts";
 import { box } from "../kits/hameauOutils.ts";
 import type { ColoredFace, Vec3 } from "../types.ts";
 
 /** The models whose house is a box with nothing on it. */
 export const PLAIN: readonly string[] = [
   "cabane_peche", "boussolier", "caisserie", "poulieur", "port", "cartographe", "bureau_depeches", "maison_brique", "laboratoire_radio",
-  "studio", "base_robots", "chambre_froide", "trefilerie", "lamperie", "usine_circuits", "gare",
+  "studio", "base_robots", "chambre_froide", "trefilerie", "lamperie", "usine_circuits",
   // the brick and stone sheds of the works
   "fromagerie", "atelier_machines", "fonderie_vapeur", "machine_vapeur", "taillerie_engrenages", "tuyauterie", "ferblanterie", "centrale",
   "atelier_moteurs",
@@ -21,22 +20,8 @@ export const PLAIN: readonly string[] = [
 export const DOOR = 0.95;
 
 const COLOURS: Record<string, string> = {
-  frame: "#4a2f1c", door: "#6b4026", step: "#a8a096", pane: "#9fd4ea", knob: "#e0b04a", skin: "#e6ebee", red: "#c8362a", dark: "#2b2b30",
+  frame: "#4a2f1c", door: "#6b4026", step: "#a8a096", pane: "#9fd4ea", knob: "#e0b04a",
 };
-
-/** A plane at its true size is wider than the airfield: its nose, out of the mouth of the hangar (kit: forgedSky.ts). */
-function nose(): Primitive[] {
-  // the kit is mirrored on the map: the hangar stands on the side of the growing x
-  const x = 3.25, mouth = 1.17, z = 0.68, along = (role: string, from: number, to: number, a: number, b: number): Primitive =>
-    rod([x, mouth + from, z], [x, mouth + to, z], a, b, role, 14);
-  return [
-    along("skin", -0.2, 0.42, 0.42, 0.4), along("red", 0.42, 0.52, 0.41, 0.36), along("skin", 0.52, 0.7, 0.36, 0.2),
-    along("red", 0.7, 0.9, 0.15, 0.02),
-    ...[0.5, 0.5 + 2 * Math.PI / 3, 0.5 - 2 * Math.PI / 3].map((a) => rod([x, mouth + 0.76, z], [x + Math.sin(a) * 0.55, mouth + 0.76, z + Math.cos(a) * 0.55], 0.05, 0.035, "dark", 4)),
-    box("pane", 0.4, 0.3, 0.14, x, mouth + 0.12, z + 0.33),
-    box("dark", 0.08, 0.08, z - 0.45, x, mouth + 0.2, 0.2), box("dark", 0.12, 0.28, 0.28, x, mouth + 0.2, 0.09),
-  ];
-}
 
 /** Faces of the map from the little volumes of `shapes`, painted by their names. */
 const painted = (shapes: Primitive[]): ColoredFace[] =>
@@ -65,7 +50,6 @@ export function house(faces: readonly ColoredFace[]): { min: number[]; max: numb
 
 /** The door, windows and timbers to put on the house of `faces` (tiles of the map), or nothing. */
 export function shedDress(id: string, faces: readonly ColoredFace[]): ColoredFace[] {
-  if (id === "aeroport") return painted(nose());
   const b = PLAIN.includes(id) ? house(faces) : undefined;
   if (!b) return [];
   const [x0, y0, z0] = b.min, [x1, y1, z1] = b.max, high = z1 - z0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;

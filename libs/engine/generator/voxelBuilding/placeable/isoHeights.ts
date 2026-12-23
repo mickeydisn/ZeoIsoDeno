@@ -28,10 +28,10 @@ export const RISING: readonly string[] = [
   "boussolier", "caisserie", "caravanserail", "cartographe", "conserverie_gres", "entrepot_tri", "fromagerie", "phare", "port", "poulieur", "tour_guet",
   "atelier_machines", "bureau_dessin", "chaudronnerie", "fonderie_vapeur", "grande_forge", "laminoir", "machine_vapeur", "maison_brique",
   "scierie_vapeur", "taillerie_engrenages", "tuyauterie",
-  "immeuble_a", "immeuble_b", "immeuble_c", "immeuble_d", "immeuble_e", "immeuble_coin",
-  "atelier_locomotives", "bureau_depeches", "chantier_traverses", "conserverie", "fabrique_encre", "ferblanterie", "gare", "moulin_vapeur", "wagonnerie",
+  "immeuble_coin",
+  "bureau_depeches", "chantier_traverses", "conserverie", "fabrique_encre", "ferblanterie", "moulin_vapeur", "wagonnerie",
   "antenne", "atelier_dynamos", "centrale", "chambre_froide", "fabrique_batteries", "laboratoire_radio", "lamperie", "studio", "trefilerie",
-  "aeroport", "atelier_coques", "atelier_moteurs", "base_robots", "centre_calcul", "four_chaux", "immeuble", "pas_de_tir", "plasturgie",
+  "atelier_coques", "atelier_moteurs", "base_robots", "centre_calcul", "four_chaux", "immeuble", "plasturgie",
   "raffinerie", "usine_circuits", "usine_rations",
 ];
 
