@@ -10,6 +10,8 @@ import { destinations, jobless } from "../../../libs/engine/game/settlers.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { playthrough } from "./playthrough.ts";
 import { recall } from "./robot/checkpoints.ts";
+import { shopClosed } from "../../../libs/engine/game/street.ts";
+import { SHOP_BUILDS } from "./robot/street.ts";
 import { realWorld } from "./robot/world.ts";
 
 const age = Number(Deno.args[0] ?? 5), alone = Deno.args[1] === "alone";
@@ -28,5 +30,6 @@ console.log(JSON.stringify({
   crew: row?.crew,
   brakes: row?.brakes,
   fete: s.city?.fete,
+  shops: s.placed.filter((p) => SHOP_BUILDS.includes(p.build)).map((p) => `${p.build} ${p.built ? shopClosed(s, p) ?? "open" : "site"}`),
   sent: destinations(s, rules).map((d) => `${d.id} ${d.people}`),
 }));

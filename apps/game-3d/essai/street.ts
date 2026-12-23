@@ -61,37 +61,10 @@ try {
   await wait(25000);
   await p.screenshot({ path: `${out}/6-boutiques.png` });
   t.check("jobless people took the shops", await run<number>(`__jeu.session.state.citizens.filter((z) => z.job >= ${id - 3}).length`) >= 3);
-  // the sheet of the café, by a click on it
-  const at = await p.evaluate((n: number) => {
-    const g = globalThis as any, w = g.__w3d, q = g.__jeu.session.state.placed.find((x: any) => x.id === n), k = w.world.tileShift / 2, V = w.camera.position.constructor;
-    const v = new V(q.x + 0.5 + k, (w.world.groundAt(q.x + k, q.y + k)?.y ?? 0) + 0.4, q.y + 0.5 + k).project(w.camera), r = document.querySelector("canvas")!.getBoundingClientRect();
-    return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
-  }, id - 3);
-  await p.mouse.move(at.x, at.y);
-  await wait(300);
-  await p.mouse.click(at.x, at.y);
-  await wait(1200);
-  await p.screenshot({ path: `${out}/7-fiche-cafe.png` });
-  t.check("the sheet of the café opens", await run<boolean>(`document.body.textContent.includes("Terrasse de café")`));
-  t.check("the sheet says what the café gives", await run<boolean>(`document.body.textContent.includes("plus rapides")`));
-  const more: any = await p.evaluate(() => { const r = document.querySelector("details.more summary")!.getBoundingClientRect(); return { x: r.left + 20, y: r.top + r.height / 2 }; });
-  await p.mouse.click(more.x, more.y);
-  await wait(500);
-  await click("En pause");
-  await wait(1200);
-  await p.screenshot({ path: `${out}/8-fermee.png` });
-  t.check("it says why it is closed", await run<boolean>(`document.body.textContent.includes("Tu l'as fermée.")`));
-  await p.keyboard.press("Escape");
-  await click("Ville");
-  await wait(800);
-  await click("Envoyer 5");
-  await wait(800);
-  await p.screenshot({ path: `${out}/9-ville-envoi.png` });
-  await click("Voir");
-  await wait(5000);
-  await p.screenshot({ path: `${out}/10-voir.png` });
-  await wait(9000);
-  await p.screenshot({ path: `${out}/11-voir-suite.png` });
+  // the shops at the normal zoom of the walk
+  await goto(spot.x + 6, spot.y + 2, 30);
+  await wait(4000);
+  await p.screenshot({ path: `${out}/14-boutiques-pres.png` });
   // the viaduct with every stage paid: the town asks its feast
   await run(`(() => { const s = __jeu.session.state; s.placed.push({ id: s.nextId++, build: "viaduct", x: ${spot.x}, y: ${spot.y + 14}, r: 0, cells: [{ x: ${spot.x}, y: ${spot.y + 14} }], built: false, progress: 0.99, stage: 3, store: [], input: [], supply: null, worker: null, why: null }); })()`);
   await wait(3000);

@@ -17,6 +17,8 @@ export const SHOP_MOST = 3;
 export const CAFE_WORK = 0.04, NEWS_KNOW = 0.25, SHOW_SECONDS = 180, SHOW_BREAD = 5;
 /** Seconds of one trade open for one point of the feast. */
 export const FETE_SECONDS = 60;
+/** The feast also gets ready by itself, at this share of one trade: nobody can be stuck (84 min with no shop). */
+export const FETE_ALONE = 0.5;
 
 export const shopOf = (rules: Rules, p: Placed): Shop | undefined => rules.builds.find((b) => b.id === p.build)?.shop;
 
@@ -65,7 +67,7 @@ export function stepShops(c: Ctx, finish: (c: Ctx, p: Placed, def: BuildDef) => 
   const fete = feteAsked(s, rules);
   if (!fete) return;
   if (city.fete === undefined) c.events.push({ type: "feteAsked", build: fete.def.id });
-  city.fete = Math.min(fete.need, (city.fete ?? 0) + SHOPS.filter((k) => open[k]).length / FETE_SECONDS);
+  city.fete = Math.min(fete.need, (city.fete ?? 0) + Math.max(FETE_ALONE, SHOPS.filter((k) => open[k]).length) / FETE_SECONDS);
   if (city.fete >= fete.need - 1e-6) {
     city.fete = fete.need;
     finish(c, fete.p, fete.def);

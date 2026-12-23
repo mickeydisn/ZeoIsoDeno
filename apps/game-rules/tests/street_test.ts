@@ -42,3 +42,15 @@ Deno.test("the viaduct waits for the feast: 14 minutes with the three shops", ()
   assert(seconds >= 14 * 60 && seconds <= 14 * 60 + 2, `${seconds}`);
   assertEquals(feteAsked(s, rules)!.have, viaduct.fete);
 });
+
+Deno.test("nobody is stuck: with no shop at all the feast still ends, much later", () => {
+  const s = street(), viaduct = rules.builds.find((b) => b.id === "viaduct")!;
+  s.placed = [{ id: 9, build: "viaduct", stage: viaduct.stages!.length, progress: 0.99, built: false, store: [], input: [], cells: [] } as unknown as Placed];
+  const c = { s, rules, events: [] } as unknown as Ctx;
+  let finished = 0, seconds = 0;
+  while (!finished && seconds < 6000) {
+    s.time = ++seconds;
+    stepShops(c, () => finished++);
+  }
+  assert(seconds >= 84 * 60 && seconds <= 84 * 60 + 2, `${seconds}`);
+});

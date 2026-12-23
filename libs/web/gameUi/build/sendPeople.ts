@@ -8,7 +8,7 @@ import { nameOf } from "@iso-engine/game/rules.ts";
 import { groupAt } from "@iso-engine/game/roadTrips.ts";
 import { cannotSend, type Destination, destinations, giftSeconds, groupSize, jobless, villageGoods, villageRank } from "@iso-engine/game/settlers.ts";
 import { SPECIALITY, TOWN_RANKS, townRank } from "@iso-engine/game/townLife.ts";
-import { feteAsked, SHOPS } from "@iso-engine/game/street.ts";
+import { feteAsked, shopClosed, SHOPS } from "@iso-engine/game/street.ts";
 import { h } from "../../dom.ts";
 import type { WindowHost } from "../dock/windows.ts";
 import { iconUrl } from "../icons.ts";
@@ -18,6 +18,7 @@ import { buildIconUrl } from "../buildIcons.ts";
 export const sendPeopleStamp = ({ state, rules }: WindowHost) => [
   jobless(state).length,
   state.city?.fete && Math.floor(state.city.fete),
+  state.placed.filter((p) => rules.builds.some((b) => b.id === p.build && b.shop)).map((p) => shopClosed(state, p)),
   destinations(state, rules).map((d) => [d.people, cannotSend(state, rules, d.id)?.code, cannotSend(state, rules, d.id)?.vars?.n, !!groupAt(state, d.at, d.sentAt)]),
 ];
 
@@ -31,16 +32,20 @@ const SAID: Record<string, string> = {
 function feteRows({ state, rules }: WindowHost): HTMLElement[] {
   const fete = feteAsked(state, rules);
   if (!fete) return [];
-  const names = { cafetables: "cafe", kiosk: "news", postercolumn: "theatre" } as const;
-  const pictures = SHOPS.map((shop) => {
-    const id = Object.keys(names).find((k) => names[k as keyof typeof names] === shop)!;
-    return h("img", { attrs: { src: buildIconUrl(rules.builds.find((b) => b.id === id)!), alt: nameOf(rules, id), title: rules.builds.find((b) => b.id === id)!.name, width: "28", height: "28" } });
-  });
   const row = (...parts: (Node | string)[]) => h("div", { class: "dk-row" }, ...parts);
+  // one line a shop: its picture, and exactly what is still to do
+  const shops = SHOPS.map((shop) => {
+    const def = rules.builds.find((b) => b.shop === shop)!;
+    const mine = state.placed.filter((p) => p.build === def.id);
+    const no = mine.map((p) => shopClosed(state, p));
+    const todo = !mine.length ? "À poser (menu Plans)." : no.includes(null) ? "✔ ouverte" : no[0]!;
+    return row(h("img", { attrs: { src: buildIconUrl(def), alt: def.name, width: "28", height: "28" } }), h("b", {}, ` ${def.name}`), h("span", { class: "grow" }, ""), h("span", {}, todo));
+  });
   return [
     row(h("b", {}, "La ville veut une fête !")),
-    row(h("progress", { attrs: { max: String(fete.need), value: String(fete.have) } }), h("span", {}, ` ${fete.have}/${fete.need} `), h("span", { class: "grow" }, ""), ...pictures),
-    row(h("span", { class: "dk-muted" }, "Ouvre café, kiosque et théâtre.")),
+    row(h("progress", { attrs: { max: String(fete.need), value: String(fete.have) } }), h("span", {}, ` ${fete.have}/${fete.need}`)),
+    ...shops,
+    row(h("span", { class: "dk-muted" }, "Plus de boutiques ouvertes, fête plus vite.")),
   ];
 }
 

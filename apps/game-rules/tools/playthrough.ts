@@ -92,7 +92,7 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
     let mark = "", since = p.s.time, all = 0;
     while (p.s.age === age && !p.launched && !result) {
       o.onStep?.(p);
-      if (!o.alone) idlePeople(p);
+      idlePeople(p, o.alone);
       if (o.stop?.()) {
         result = "paused";
         break;
