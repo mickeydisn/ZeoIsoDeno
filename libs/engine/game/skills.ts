@@ -39,7 +39,7 @@ export function takeSkill(c: Ctx, id: string): void {
 export const GRADE_SECONDS = [600, 1800];
 export const GRADE_NAMES = ["apprenti", "compagnon", "maître"] as const;
 /** How much faster each grade works (1 = as before). */
-export const GRADE_SPEED = [1, 1.08, 1.15];
+export const GRADE_SPEED = [1, 1.05, 1.1];
 /** A school with someone in it: the trades are learnt this much faster. */
 export const SCHOOL_LEARNS = 1.5;
 
@@ -56,14 +56,14 @@ export function crewSkill(s: GameState, p: Placed): number {
   return n ? sum / n : 1;
 }
 
-/** Each inhabitant who works at a post or a workshop learns its trade; nothing to do for the player. */
+/** Each inhabitant who holds a post or a workshop learns its trade (seen near or far alike); nothing to do. */
 export function stepTrades(c: Ctx, dt: number): void {
   const { s, rules } = c;
   const jobs = new Map(s.placed.map((p) => [p.id, p]));
   let school: boolean | undefined;
   for (const z of s.citizens) {
     const p = z.job === null ? undefined : jobs.get(z.job);
-    if (!p || z.why) continue;
+    if (!p) continue;
     const role = buildOf(rules, p.build)?.role;
     if (role !== "post" && role !== "workshop") continue;
     school ??= s.placed.some((q) => q.built && buildOf(rules, q.build)?.school && s.citizens.some((o) => o.job === q.id));
