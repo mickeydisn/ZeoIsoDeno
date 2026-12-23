@@ -31,7 +31,8 @@ Deno.test("free play: every build is placed and built at once, apart from the no
   const failed: string[] = [];
   let i = 0;
   for (const b of s.rules.builds.filter((b) => !b.salvage && !b.planet)) {
-    const x = 8 * i++, y = 0;
+    // in rows: one long line would end beyond the reach of the start
+    const x = 8 * (i % 20), y = 8 * Math.floor(i++ / 20);
     const events = s.dispatch({ type: "place", build: b.id, x, y, r: 0, cells: [{ x, y }] });
     const no = events.find((e) => e.type === "refused");
     if (no?.type === "refused") failed.push(`${b.id}: ${no.reason}`);

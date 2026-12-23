@@ -9,7 +9,7 @@ export type Material = "Wood" | "Stone" | "Metal" | "Soft";
 export type SoundName =
   | "pickup" | "chop" | "pick" | "dig" | "flint" | "treeFall" | "place" | "demolish" | "sort"
   | "click" | "hover" | "confirm" | "error" | "menu" | "notify" | "research" | "alert"
-  | "workshop" | "forge" | "steam" | "robot" | "bird" | "thunderNear" | "thunderFar" | "countdown" | "rocket" | "orbit"
+  | "workshop" | "forge" | "steam" | "robot" | "bird" | "thunderNear" | "thunderFar" | "countdown" | "whistle" | "rocket" | "orbit"
   | `step${"Grass" | "Earth" | "Wood" | "Stone" | "Water" | "Snow" | "Sand"}`
   | `place${Material}` | `build${Material}`
   | "rockBreak" | "headFlint" | "headMetal" | "headPower" | "owl" | "crow" | "gull" | "animal";
@@ -86,6 +86,7 @@ export const RECIPES: Record<SoundName, readonly Tone[]> = {
   gull: NONE,
   animal: NONE,
   countdown: PING,
+  whistle: [{ wave: "sine", from: 620, to: 600, dur: 0.9, peak: 0.12 }, { wave: "sine", from: 740, to: 715, dur: 0.9, peak: 0.08 }, { wave: "noise", from: 2200, to: 1500, dur: 0.9, peak: 0.05 }],
   rocket: RUMBLE,
   orbit: PING,
   placeWood: KNOCKS.Wood,

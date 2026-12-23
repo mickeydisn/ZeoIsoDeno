@@ -25,7 +25,7 @@ Deno.test("later ages: 6 000 triangles at most (12 000 for the launch pad)", () 
 });
 
 Deno.test("later ages: the fill grows the output heap of every workshop", () => {
-  for (const s of LATER.filter((s) => s.size > 0 && !NO_HEAP.has(s.id))) {
+  for (const s of LATER.filter((s) => s.size > 0 && !NO_HEAP.has(s.id) && s.kit !== "paris")) { // the town of stone makes nothing: no heap
     assert(triangles(s.id, 1, 100) > triangles(s.id, 1, 0), `${s.id}: fill changes nothing`);
   }
 });

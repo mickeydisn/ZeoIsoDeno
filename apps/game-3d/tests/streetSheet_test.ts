@@ -1,0 +1,25 @@
+import { assertEquals } from "@std/assert";
+import { clip, streetTiles } from "../web/streetSheet.ts";
+import { boulevards } from "../web/traffic.ts";
+
+const stone = (keys: string[]) => Object.fromEntries(keys.map((k) => [k, "stone" as const]));
+
+Deno.test("streets: stone paths two tiles wide become a street from age 6, a single line stays a path", () => {
+  const paths = stone(["0,0", "1,0", "0,1", "1,1", "5,5", "6,5", "7,5"]);
+  assertEquals([...streetTiles({ paths, age: 6, bridges: {}, placed: [] })].sort(), ["0,0", "0,1", "1,0", "1,1"]);
+  assertEquals(streetTiles({ paths, age: 5, bridges: {}, placed: [] }).size, 0);
+});
+
+Deno.test("streets: a long straight boulevard is found once, a narrow street has none", () => {
+  const street = new Set<string>(), wide = new Set<string>();
+  for (let x = 0; x < 20; x++) for (let y = 0; y < 6; y++) wide.add(`${x},${y}`), y < 2 && street.add(`${x},${y}`);
+  const block = { x: 0, y: 0, size: 16 };
+  assertEquals(boulevards(wide, block), [{ turn: false, from: 0, to: 20, middle: 3 }]);
+  assertEquals(boulevards(wide, { x: 16, y: 0, size: 16 }), []);
+  assertEquals(boulevards(street, block), []);
+});
+
+Deno.test("streets: a square of the surface is cut on the true line of the kerb", () => {
+  const square: [number, number, number][] = [[0, 0, 0], [1, 0, 1], [1, 1, 1], [0, 1, 0]];
+  assertEquals(clip(square, 0.5, 1), [[0.5, 0, 0.5], [1, 0, 1], [1, 1, 1], [0.5, 1, 0.5]]);
+});

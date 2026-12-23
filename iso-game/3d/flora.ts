@@ -434,6 +434,12 @@ export class Flora {
     });
   }
 
+  /** The shape of a tree of the forest and its size in the world, for a street; null when it has no model. */
+  treeOf(name: string, seed: number): { geo: THREE.BufferGeometry; scale: number } | null {
+    const label = this.labels[this.label(name)];
+    return label?.tree && label.sheet ? { geo: label.shapes[seed % label.shapes.length].geo, scale: label.scale } : null;
+  }
+
   /** Index of a label in `labels`, made now if needed; 0 (the cone) when it has no model, -1 (nothing drawn) when it is switched off. */
   private label(name: string): number {
     const known = this.made.get(name);

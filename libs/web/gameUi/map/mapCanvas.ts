@@ -17,6 +17,7 @@ export interface Thing {
 
 export function thingsOf(d: MapData): Thing[] {
   return [
+    ...d.trains.map((t) => ({ id: `train:${t.id}`, name: `Train ${t.id}`, what: t.waits ? "Voie occupée" : "Train", x: t.x, y: t.y, sign: t.waits ? "⚠" : "▬", color: t.waits ? "#ee5a4a" : "#e8dfc8" })),
     { id: "camp", name: "Le camp", what: "Ton village", x: d.home.x, y: d.home.y, sign: "★", color: "#ffd36b" },
     ...d.towns.map((t) => ({ id: `town:${t.id}`, name: t.name, what: `Ville de niveau ${t.level}`, x: t.x, y: t.y, sign: "⬟", color: "#f1efea" })),
     ...d.marks.map((m) => ({ id: m.id, name: m.name, what: `${MARK_NAME[m.kind]}${m.found ? " (trouvé)" : ""}`, x: m.x, y: m.y, sign: MARK_SIGN[m.kind], color: m.found ? "#bfe79a" : "#ffad94" })),

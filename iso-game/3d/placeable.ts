@@ -210,7 +210,7 @@ function grainOf(pts: Vec3[]): number {
 }
 
 /** One mesh of the page from flat faces (map frame, taken from `at`), in the page's frame (y up). */
-function meshOfFaces(all: ColoredFace[], seed: number, at: Vec3 = [0, 0, 0]): Omit<BuildingMesh, "id" | "look" | "lvl" | "fires"> {
+export function meshOfFaces(all: ColoredFace[], seed: number, at: Vec3 = [0, 0, 0]): Omit<BuildingMesh, "id" | "look" | "lvl" | "fires"> {
   const faces = all.map((f, i) => ({ ...f, i }));
   const m = facesMesh(faces.map((f) => ({ ...f, pts: f.pts.map((p) => [p[0] - at[0], p[1] - at[1], p[2] - at[2]] as Vec3) })));
   const fx = new Float32Array((m.positions.length / 3) * 4);

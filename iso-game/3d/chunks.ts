@@ -161,6 +161,21 @@ export class ChunkWorld extends ChunkQueries {
   }
 
   /** The models of the items (Voxel Environment): every chunk's items are drawn again. */
+  /** One of the forest's own trees as a single mesh (a street lines itself with them); null when it has no model. */
+  treeMesh(name: string, seed: number): THREE.InstancedMesh | null {
+    const tree = this.flora.treeOf(name, seed);
+    if (!tree) return null;
+    const mesh = new THREE.InstancedMesh(tree.geo, this.flora.material, 1);
+    // dulled as the forest is (hue, saturation, brightness): the raw leaves look like plastic
+    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array([0, 0.6, 0.55]), 3);
+    mesh.setMatrixAt(0, new THREE.Matrix4().makeRotationY(seed * 2.4).scale(new THREE.Vector3().setScalar(tree.scale * 0.55)));
+    mesh.customDepthMaterial = this.flora.depth;
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    mesh.userData.shared = true; // the shape is the flora's: never freed with the street
+    return mesh;
+  }
+
   setFlora(flora: Flora): void {
     flora.wind.uWind.value = this.flora.wind.uWind.value;
     this.flora = flora;
