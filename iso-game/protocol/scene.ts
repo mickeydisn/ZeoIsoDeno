@@ -74,6 +74,8 @@ export interface SceneSprite {
   /** `#rrggbb` mixed over the picture (half strength): selected, refused, burnt. */
   tint?: string;
   over?: ScenePart[];
+  /** Its parts move, in pictures a second: `base_<id>` and the frames of `part_<id>` in the place of `bld_<id>`. */
+  moves?: number;
   /** Levels above the ground (a boat on its lock, a bird). */
   lift?: number;
   move?: SceneMove;
