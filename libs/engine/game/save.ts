@@ -297,6 +297,8 @@ export function parse(text: string): { state: GameState | null; problems: string
   // the bridges are tiles of the paths (version 1 saves have none)
   const bridges = record(r.bridges, "bridges", (e): e is true => e === true, (k) => TILE_KEY.test(k));
   for (const k of Object.keys(bridges)) if (state.paths[k]) state.bridges[k] = true;
+  if (r.earth !== undefined) state.earth = record(r.earth, "earth", (e): e is number => Number.isInteger(e), (k) => TILE_KEY.test(k));
+  if (r.ramps !== undefined) state.ramps = record(r.ramps, "ramps", (e): e is string => typeof e === "string" && /^[lh](NE|NW|SW|SE)$/.test(e), (k) => TILE_KEY.test(k));
   loadMachines(r, state); // machines: belts, wear, fuel
   if (isObject(r.worlds)) {
     // the other worlds, frozen: each is read like a save of its own
