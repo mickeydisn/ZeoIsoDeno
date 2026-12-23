@@ -1,0 +1,3 @@
+# The Atelier files are kept byte for byte: no line-ending conversion.
+*.js -text
+style.css -text

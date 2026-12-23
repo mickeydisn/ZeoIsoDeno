@@ -22,7 +22,7 @@ import { checkRules, harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { reduce } from "@iso-engine/game/state.ts";
-import type { Action, GameEvent, GameState, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
+import type { BuildConf, Action, GameEvent, GameState, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { ChunkWorld, PlantRef } from "@iso-game/3d/chunks.ts";
 import { footprint, footprintSize } from "@iso-game/3d/placeable.ts";
 import { isOre } from "@iso-game/3d/flora.ts";
@@ -32,7 +32,7 @@ import { streetTiles } from "./streetSheet.ts";
 import { facing, rowPlaces, snap } from "./townLaying.ts";
 import { sortBag } from "../../../libs/web/gameUi/bagLogic.ts";
 import { Hotbar, PATH } from "../../../libs/web/gameUi/hotbar.ts";
-import { actionOf, FIXED_KEYS, keyName, liveKeys } from "../../../libs/web/gameUi/settings.ts";
+import { actionOf, DETAIL_KEYS, FIXED_KEYS, keyName, liveKeys } from "../../../libs/web/gameUi/settings.ts";
 import { flowsNow } from "../../../libs/web/gameUi/flowsNow.ts";
 import { keyText } from "../../../libs/web/gameUi/keyTexts.ts";
 import { Hud } from "../../../libs/web/gameUi/hud.ts";
@@ -46,6 +46,8 @@ import { History, type Piece } from "../../../libs/web/gameUi/undo.ts";
 import { alertsOf } from "../../../libs/web/gameUi/alerts.ts";
 import { newCauses, sound } from "../../../libs/web/gameUi/sound.ts";
 import { hasWindow } from "../../../libs/web/gameUi/machine.ts";
+import { hasSettings, pasteSet } from "../../../libs/web/gameUi/build/copyConf.ts";
+import { DetailView } from "./detailView.ts";
 import { readLook } from "../../../libs/web/gameUi/start/heroLook.ts";
 import type { NewGameChoice } from "../../../libs/web/gameUi/start/newGameScreen.ts";
 import type { GameLands } from "../../../libs/web/gameUi/stage.ts";
@@ -410,6 +412,32 @@ export class GameView {
       this.setTool({ kind: "path" });
     }
     else this.setTool(null);
+  }
+
+  /** The settings copied from a building, to be pasted on others. */
+  private copied: BuildConf | null = null;
+  private readonly detail = new DetailView();
+
+  private copyConf(paste: boolean): void {
+    const rules = this.rules, p = this.hovered(), def = p && rules?.builds.find((b) => b.id === p.build);
+    if (!rules) return;
+    if (!p || !def || !hasSettings(def)) return this.hud?.message("Vise un bâtiment avec des réglages.", "info");
+    if (!paste) {
+      this.copied = structuredClone(p.conf ?? {});
+      return this.hud?.message(`Réglages copiés : ${def.name}`, "info");
+    }
+    const set = this.copied && pasteSet(this.copied, def);
+    if (!set) return this.hud?.message("Rien à coller : copie d'abord.", "info");
+    this.act({ type: "configure", id: p.id, set });
+    this.detail.blink(p.id);
+  }
+
+  /** Where a building is on the screen (the detail view). */
+  private screenOf(p: Placed): { x: number; y: number } | null {
+    const k = this.world.tileShift / 2, mid = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length + 0.5 + k;
+    const x = mid(p.cells.map((c) => c.x)), z = mid(p.cells.map((c) => c.y)), camera = this.scene.camera, box = document.querySelector("canvas")!.getBoundingClientRect();
+    const v = camera.position.clone().set(x, (this.world.groundAt(x, z)?.y ?? 0) + 1.2, z).project(camera);
+    return v.z > 1 ? null : { x: box.left + (v.x + 1) / 2 * box.width, y: box.top + (1 - v.y) / 2 * box.height };
   }
 
   /** "The same one next to it": takes the building under the mouse in hand; the path to it is drawn once placed. */
@@ -1020,6 +1048,10 @@ export class GameView {
       hud.setClock(clockText(k, rules.settings), k.hour / 24, k.season, sunText(k));
     }
     this.fx.update(dt);
+    if (s && rules) {
+      if (!this.detail.root.isConnected) this.host.append(this.detail.root);
+      this.detail.update(dt, s.state, rules, (p) => this.screenOf(p));
+    }
     this.sailor.update(s && this.prev === "player" ? s.state : null);
     this.scene.player.top.viewHeight = this.canvas.clientHeight || 720;
     if (!s || !hud || !rules || this.prev !== "player") return;
@@ -1176,6 +1208,7 @@ export class GameView {
     });
     const stop = () => {
       this.holding = false;
+      this.detail.on = false;
       this.working = null;
       if (this.route.drawing && this.session && this.rules && this.hud) this.route.end(this.rules, this.session, this.hud);
       this.endSeries();
@@ -1195,6 +1228,12 @@ export class GameView {
         }
         return;
       }
+      // Alt held: the detail view (the browser must not open its menu)
+      if (DETAIL_KEYS.includes(e.code)) {
+        e.preventDefault();
+        this.detail.on = true;
+        return;
+      }
       const action = actionOf(liveKeys(), e), mod = e.ctrlKey || e.metaKey;
       if (action === "annuler" || action === "refaire") {
         e.preventDefault();
@@ -1210,6 +1249,7 @@ export class GameView {
         if (!e.altKey) this.useSlot(Number(slot[1]) - 1, e.shiftKey);
       } else if (action === "pipette") this.pipette();
       else if (action === "etendre") this.extend();
+      else if (action === "copier" || action === "coller") this.copyConf(action === "coller");
       else if (action === "sac") this.hud?.togglePanel();
       else if (action === "bateau" && this.session) boardTrain(this.trainCab()) || this.sailor.toggle(() => this.session!.state, (a) => this.act(a), (text) => this.hud?.message(text, "info"));
       else if (action === "construire") {
@@ -1224,6 +1264,7 @@ export class GameView {
     });
     window.addEventListener("keyup", (e) => {
       this.route.straight = e.shiftKey;
+      if (DETAIL_KEYS.includes(e.code)) (e.preventDefault(), this.detail.on = false);
       if (actionOf(liveKeys(), e) === "recolter") this.holding = false;
     });
   }

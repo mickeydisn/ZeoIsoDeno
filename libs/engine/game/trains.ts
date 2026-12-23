@@ -6,6 +6,7 @@
 import { give } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { tileKey } from "./graph.ts";
+import { powerAt } from "./power.ts";
 import { findRoute, junction, type Net, railNet } from "./railNet.ts";
 import { isFull, loaded, serve } from "./trainCargo.ts";
 import { stepAside } from "./trainAside.ts";
@@ -16,6 +17,8 @@ import type { Station, Train } from "./trainTypes.ts";
 export const CAR = 2;
 export const SPEED = 4;
 const PULL = 1, BRAKE = 2;
+/** An electric locomotive with current is this much quicker; without, it only creeps (its battery). */
+export const ELECTRIC_SPEED = 1.5, CREEP = 0.2;
 /** Tiles for one piece of coal. */
 const COAL_TILES = 60;
 /** Seconds blocked before looking for another way. */
@@ -79,14 +82,15 @@ function reserveAll(net: Net, trains: Train[], t: Train): boolean {
 
 /** Moves the head towards the end of what is reserved. */
 function roll(t: Train, dt: number, electric: boolean): void {
-  const fuelled = electric || t.coal > 0;
-  const top = (fuelled ? SPEED : SPEED / 3) * (t.gas ?? 1);
+  // `electric`: it runs without coal (on electric rail; an electric locomotive also needs current)
+  const fuelled = electric || (!t.electric && t.coal > 0);
+  const top = (t.electric ? SPEED * (fuelled ? ELECTRIC_SPEED : CREEP) : fuelled ? SPEED : SPEED / 3) * (t.gas ?? 1);
   const room = Math.max(0, t.clear - t.at);
   t.speed = Math.max(0, Math.min(t.speed + PULL * dt, Math.max(top, t.speed - BRAKE * dt), Math.sqrt(2 * BRAKE * room)));
   const step = Math.min(room, t.speed * dt + (room < 0.05 ? room : 0));
   t.at = room - step < 0.02 ? t.clear : t.at + step;
   if (t.at === t.clear) t.speed = 0;
-  if (!electric) t.coal = Math.max(0, t.coal - step / COAL_TILES);
+  if (!electric && !t.electric) t.coal = Math.max(0, t.coal - step / COAL_TILES);
 }
 
 function drive(net: Net, trains: Train[], t: Train, dt: number, electric: boolean): void {
@@ -104,7 +108,9 @@ function drive(net: Net, trains: Train[], t: Train, dt: number, electric: boolea
 }
 
 export function stepTrain(c: Ctx, net: Net, trains: Train[], stations: Station[], t: Train, dt: number): void {
-  const electric = holds(t).every((k) => c.s.paths[k] === "erail");
+  const wire = holds(t).every((k) => c.s.paths[k] === "erail");
+  // the current of an electric locomotive: the line along the rail, fed at one of the stations at least
+  const electric = wire && (!t.electric || stations.some((s) => powerAt(c.s, c.rules, s) > 0));
   delete t.why;
   // the rail under it was taken off: it stays there
   if (holds(t).some((k) => !net.has(k))) {
@@ -161,7 +167,8 @@ export function stepTrain(c: Ctx, net: Net, trains: Train[], stations: Station[]
     if (t.aside) delete t.aside, t.waited = -REST;
     else t.waiting = true, t.waited = 0;
   }
-  if (!electric && t.coal <= 0) t.why ??= "no_fuel";
+  if (!electric && !t.electric && t.coal <= 0) t.why ??= "no_fuel";
+  if (!electric && t.electric) t.why ??= "no_current";
 }
 
 /**

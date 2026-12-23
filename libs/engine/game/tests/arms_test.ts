@@ -64,3 +64,13 @@ Deno.test("arms: with steam by the path they are much faster", () => {
   s = pass(s, 30);
   assert(n(s, saw.id, "input", "wood") >= 20, `${n(s, saw.id, "input", "wood")}`);
 });
+
+Deno.test("arms: a sorting arm takes only the picked item", () => {
+  let s = newGame(rules, { seed: 1 });
+  const from = put(s, "store", 0, 0, { store: [{ id: "wood", n: 20 }, { id: "stone", n: 20 }] });
+  const arm = put(s, "arm", 1, 0), to = put(s, "store", 2, 0);
+  s = reduce(s, { type: "configure", id: arm.id, set: { only: ["stone"] } }, rules).state;
+  s = pass(s, 60);
+  assertEquals([n(s, from.id, "store", "wood"), n(s, to.id, "store", "wood")], [20, 0]);
+  assert(n(s, to.id, "store", "stone") > 0);
+});

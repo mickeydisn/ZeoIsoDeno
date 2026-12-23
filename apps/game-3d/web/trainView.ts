@@ -6,7 +6,7 @@ import { WAGON_CAP } from "@iso-engine/game/trainCargo.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import type { Train } from "@iso-engine/game/trainTypes.ts";
 import { along } from "./trainCurve.ts";
-import { type Car, fill, locomotiveCar, PIVOT, tender, wagonCar } from "./trainModels.ts";
+import { type Car, electricCar, fill, locomotiveCar, PIVOT, tender, wagonCar } from "./trainModels.ts";
 import { stationModel } from "./trainStation.ts";
 import { trackGroup } from "./trainTrack.ts";
 
@@ -108,11 +108,11 @@ export class TrainView {
   }
 
   private train(t: Train, dt: number): void {
-    const key = `${t.wagons}`;
+    const key = `${t.wagons}:${!!t.electric}`;
     let v = this.cars.get(t.id);
     if (!v || v.key !== key) {
       if (v) this.group.remove(...v.cars.map((c) => c.group));
-      v = { cars: [locomotiveCar(), tender(), ...Array.from({ length: t.wagons }, wagonCar)], at: t.at, key, way: 0 };
+      v = { cars: [...(t.electric ? [electricCar(false), electricCar(true)] : [locomotiveCar(), tender()]), ...Array.from({ length: t.wagons }, wagonCar)], at: t.at, key, way: 0 };
       this.cars.set(t.id, v);
       this.group.add(...v.cars.map((c) => c.group));
     }
@@ -148,8 +148,8 @@ export class TrainView {
     let w = this.waits.get(t.id);
     if (!w && t.why === "blocked") this.group.add((this.waits.set(t.id, w = sign("Voie occupée")), w));
     if (w) (w.visible = t.why === "blocked", w.position.copy(loco.position).setY(loco.position.y + 1.9));
-    // more puffs when it pulls
-    if (Math.floor(this.time * (2 + t.speed * 2)) !== Math.floor((this.time - dt) * (2 + t.speed * 2)) && this.puffs.length < PUFFS) {
+    // more puffs when it pulls (no smoke from an electric one)
+    if (!t.electric && Math.floor(this.time * (2 + t.speed * 2)) !== Math.floor((this.time - dt) * (2 + t.speed * 2)) && this.puffs.length < PUFFS) {
       const p = loco.localToWorld(new THREE.Vector3(0, 1.3, 0.72));
       this.puffs.push({ x: p.x, y: p.y, z: p.z, born: this.time });
     }

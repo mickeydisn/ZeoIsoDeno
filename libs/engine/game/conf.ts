@@ -70,7 +70,8 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
     else conf.priority = set.priority;
   }
   if ("only" in set && set.only !== undefined) {
-    if (def.role !== "depot") return notFor(def);
+    // a reserve takes these items; a sorting arm takes only these
+    if (def.role !== "depot" && !def.arm) return notFor(def);
     if (set.only === null) delete conf.only;
     else if (!Array.isArray(set.only) || !set.only.every(known)) return { code: "unknown", vars: {} };
     else if (set.only.length === 0) delete conf.only; // nothing listed = no choice made = it takes everything
