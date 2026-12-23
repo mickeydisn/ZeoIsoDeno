@@ -5,10 +5,10 @@
   "src": "voxel-single/Single_totem_clan.png",
   "imgType": "default",
   "imgWidth": 192,
-  "imgHeight": 320,
+  "imgHeight": 256,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_totem_clan","footprint":[2,2],"anchor":[96,248]}
+    {"row":0,"label":"bld_totem_clan","footprint":[2,2],"anchor":[96,184]}
   ]
 }

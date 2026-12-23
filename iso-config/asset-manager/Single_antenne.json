@@ -5,11 +5,11 @@
   "src": "voxel-single/Single_antenne.png",
   "imgType": "default",
   "imgWidth": 576,
-  "imgHeight": 608,
+  "imgHeight": 704,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_antenne","footprint":[4,4],"anchor":[288,472]},
-    {"row":1,"label":"lit_antenne","footprint":[4,4],"anchor":[288,472]}
+    {"row":0,"label":"bld_antenne","footprint":[4,4],"anchor":[288,568]},
+    {"row":1,"label":"lit_antenne","footprint":[4,4],"anchor":[288,568]}
   ]
 }

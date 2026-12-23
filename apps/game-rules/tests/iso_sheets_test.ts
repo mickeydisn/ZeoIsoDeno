@@ -1,5 +1,5 @@
 /** Every model a game of the real rules can show has its iso sheet (apps/asset-voxel-building/tools/bakeSheets.ts). */
-import { assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { SPECIALITY } from "../../../libs/engine/game/townLife.ts";
 import { townPlan } from "../../../libs/engine/game/townPlan.ts";
@@ -7,8 +7,9 @@ import { modelOf } from "../../../libs/engine/generator/voxelBuilding/placeable/
 import { PLACEABLES } from "../../../libs/engine/generator/voxelBuilding/placeable/placeableData.ts";
 import { ruleModels, TOWN_KIT } from "../../../libs/engine/generator/voxelBuilding/placeable/ruleModels.ts";
 import { STAGED_MODELS } from "../../../libs/engine/generator/voxelBuilding/placeable/isoViaduct.ts";
-import { isoFaces } from "../../../libs/engine/generator/voxelBuilding/placeable/isoSheet.ts";
-import { LEAST, leastHeight, mainHeight } from "../../../libs/engine/generator/voxelBuilding/placeable/isoHeights.ts";
+import { drawnFaces, isoFaces } from "../../../libs/engine/generator/voxelBuilding/placeable/isoSheet.ts";
+import { RISE, RISING } from "../../../libs/engine/generator/voxelBuilding/placeable/isoHeights.ts";
+import { PLAIN, shedDress } from "../../../libs/engine/generator/voxelBuilding/placeable/isoSheds.ts";
 import { SINGLE_GEN_DIR, singleGroup } from "../../../libs/engine/generator/voxelBuilding/singleSheet.ts";
 import { ASSET_IMG_ABS, assetConfPath } from "../../../libs/server/asset/assetConfigFiles.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
@@ -83,12 +84,34 @@ Deno.test("a staged monument has a picture for each stage being built", async ()
   }
 });
 
-Deno.test("beside a person of 0.8 tile: a hut over 1.5 tile, a building one walks into over 1.75", () => {
-  const low: string[] = [];
+// The rule changed on 23/12: a person of 0.8 tile already mends half of the fault, so only what one enters or
+// climbs rises, by 1.35 at most, and nothing with a wheel or a known shape is stretched (it was: a least height
+// for every building of 2 x 2 and more).
+Deno.test("beside a person of 0.8 tile: what one enters rises by 1.35 at most, the rest keeps its shape", () => {
+  const span = (faces: { pts: number[][]; part?: number }[]) => {
+    const z = faces.flatMap((f) => f.pts.map((p) => p[2]));
+    return Math.max(...z) - Math.min(...z);
+  };
+  const wrong: string[] = [];
   for (const { model } of ruleModels(rules!.builds)) {
-    const least = leastHeight(model), main = least && mainHeight(isoFaces(model));
-    // a yard of posts and frames may stop short: never under the hut's height
-    if (least && main < Math.min(least, LEAST.hut) - 0.02) low.push(`${model} ${main.toFixed(2)} < ${least.toFixed(2)}`);
+    if (model === "viaduc") continue;
+    const drawn = drawnFaces(model), risen = isoFaces(model);
+    if (!RISING.includes(model)) {
+      if (JSON.stringify(drawn) !== JSON.stringify(risen)) wrong.push(`${model} changed`);
+      continue;
+    }
+    const k = span(risen) / span(drawn);
+    if (!(k > 1.05 && k < RISE + 0.01)) wrong.push(`${model} rises ${k.toFixed(2)}`);
+    // a moving part is carried up whole
+    for (const part of new Set(drawn.map((f) => f.part ?? 0))) {
+      if (!part) continue;
+      const own = (faces: typeof drawn) => span(faces.filter((f) => f.part === part));
+      if (Math.abs(own(risen) - own(drawn)) > 0.01) wrong.push(`${model} part ${part} stretched`);
+    }
   }
-  assertEquals(low, []);
+  assertEquals(wrong, []);
+});
+
+Deno.test("every plain box has a door a person of 0.8 tile walks through", () => {
+  for (const model of PLAIN) assert(shedDress(model, isoFaces(model)).length > 0 || shedDress(model, drawnFaces(model)).length > 0, model);
 });
