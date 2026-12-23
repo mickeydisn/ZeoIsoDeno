@@ -107,7 +107,33 @@ export class Land {
         }
       }
     }
-    return best;
+    // water or rocks may fill the strip and the lots of this land: the monument then goes wherever it fits
+    return best ?? (monument ? this.anyPlace(def, from, reach, taken, outpost) : null);
+  }
+
+  /** The nearest free ground, tile by tile, as a player finds it: no lot, a street joined to one side. */
+  private anyPlace(def: BuildDef, from: Point, reach: number, taken: Set<string>, outpost: boolean): Spot | null {
+    const { p } = this, { w, h } = this.size(def), found: { x: number; y: number; d: number }[] = [];
+    for (let x = Math.floor(from.x - reach - w); x <= from.x + reach; x++) {
+      for (let y = Math.floor(from.y - reach - h); y <= from.y + reach; y++) {
+        const d = dist({ x: x + (w - 1) / 2, y: y + (h - 1) / 2 }, from);
+        if (d <= reach && !this.bad.has(`${def.id} ${x},${y}`)) found.push({ x, y, d });
+      }
+    }
+    for (const { x, y } of found.sort((a, b) => a.d - b.d)) {
+      const cells: Point[] = [], around: Point[] = [];
+      for (let a = -1; a <= w; a++) {
+        for (let b = -1; b <= h; b++) {
+          const inside = a >= 0 && b >= 0 && a < w && b < h, side = (a >= 0 && a < w) !== (b >= 0 && b < h);
+          if (inside) cells.push({ x: x + a, y: y + b });
+          else if (side && !p.world.water(x + a, y + b)) around.push({ x: x + a, y: y + b });
+        }
+      }
+      if (cells.some((c) => taken.has(key(c.x, c.y)) || p.s.paths[key(c.x, c.y)] || !revealed(p.s, p.rules, c.x, c.y)) || p.world.view.blocked!(cells)) continue;
+      const road = this.join(around, taken, !outpost && Object.keys(p.s.paths).length > 0);
+      if (road) return { x, y, cells, road };
+    }
+    return null;
   }
 
   /** A pole needs no street: any free tile, in reach of the pole at `at` and the nearest to `to`. */
