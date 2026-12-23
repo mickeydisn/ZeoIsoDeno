@@ -2,6 +2,7 @@
  * The living city: the rank of the place (never lost), who is content, and what the city gives back.
  * Looked at once a game second. Pure.
  */
+import { bedsOf } from "./walking.ts";
 import type { Ctx } from "./ctx.ts";
 import { hasBuilt, inReserve, kindOfHome, lacks, peopleByKind } from "./cityNeeds.ts";
 import { stepCityOrder } from "./cityOrders.ts";
@@ -61,8 +62,8 @@ function study(c: Ctx) {
 function rise(c: Ctx) {
   const { s, rules } = c, level = { villager: 0, craftsman: 1, townsman: 2 };
   const homes = s.placed.flatMap((p) => {
-    const houses = p.built ? rules.builds.find((b) => b.id === p.build)?.houses ?? 0 : 0;
-    return houses ? [{ p, houses: houses + (quarterOf(s, p) === "market" ? 1 : 0), level: level[kindOfHome(p.build)] }] : [];
+    const houses = bedsOf(s, rules, p);
+    return houses ? [{ p, houses, level: level[kindOfHome(p.build)] }] : [];
   });
   const lodged = (id: number) => s.citizens.filter((z) => z.home === id).length;
   const free = homes.filter((h) => h.level && lodged(h.p.id) < h.houses && quarterOf(s, h.p) !== "smoke").sort((a, b) => b.level - a.level)[0];

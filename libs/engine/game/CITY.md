@@ -38,6 +38,7 @@ Each content townsman adds 1/16 lesson a minute.
 | Jardins (green) | garden, bench, fountain | 0.05 lesson a minute for each home lived in (1 at most) |
 | Artisans (brick) | 3 workshops | these workshops 10 % faster |
 
+The sign shows the name and the effect in one line. The extra bed of a market is counted everywhere by `bedsOf` (walking.ts).
 The outline and the word show while a home is in hand (`apps/game-3d/web/quarterSign.ts`).
 
 ## Orders of the city

@@ -12,7 +12,7 @@ export class QuarterSign {
   private tiles: THREE.Mesh[] = [];
 
   constructor(private height: (x: number, z: number) => number) {
-    this.word.scale.set(7, 1.3, 1);
+    this.word.scale.set(7, 1.95, 1);
     this.group.add(this.word);
     // one flat square a tile, so that it follows the ground
     const flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), strip = new THREE.PlaneGeometry(1, 0.2).rotateX(-Math.PI / 2);
@@ -43,7 +43,7 @@ export class QuarterSign {
     const key = `${q} ${at.x} ${at.y}`;
     if (key === this.shown) return;
     this.shown = key;
-    const { color, name } = QUARTERS[q];
+    const { color, name, gives } = QUARTERS[q];
     this.edge.color.set(color);
     this.fill.color.set(color);
     for (const t of this.tiles) {
@@ -51,23 +51,25 @@ export class QuarterSign {
       t.position.set(x, this.height(x, z) + 0.09, z);
     }
     this.word.position.set(at.x + 0.5, this.height(at.x, at.y) + 4, at.y + 0.5);
-    this.label(name, color);
+    this.label(name, gives, color);
   }
 
-  private label(text: string, color: string): void {
+  private label(text: string, gives: string, color: string): void {
     const canvas = document.createElement("canvas");
-    canvas.width = 540, canvas.height = 100;
+    canvas.width = 540, canvas.height = 150;
     const c = canvas.getContext("2d")!;
     c.fillStyle = "rgba(28,24,20,.88)";
-    c.fillRect(0, 0, 540, 100);
+    c.fillRect(0, 0, 540, 150);
     c.strokeStyle = color;
     c.lineWidth = 10;
-    c.strokeRect(5, 5, 530, 90);
+    c.strokeRect(5, 5, 530, 140);
     c.fillStyle = "#fff";
     c.font = "bold 44px sans-serif";
     c.textAlign = "center";
     c.textBaseline = "middle";
-    c.fillText(text, 270, 52, 500);
+    c.fillText(text, 270, 50, 500);
+    c.font = "32px sans-serif";
+    c.fillText(gives, 270, 108, 500);
     const material = this.word.material;
     material.map?.dispose();
     material.map = new THREE.CanvasTexture(canvas);

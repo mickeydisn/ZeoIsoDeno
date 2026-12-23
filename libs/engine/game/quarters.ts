@@ -10,11 +10,11 @@ export type QuarterId = "smoke" | "market" | "water" | "gardens" | "craft";
 export const QUARTER_RADIUS = 6;
 
 export const QUARTERS: Record<QuarterId, { name: string; gives: string; color: string }> = {
-  smoke: { name: "Fumées", gives: "personne ne monte s'y loger", color: "#8d8d8d" },
-  market: { name: "Quartier du marché", gives: "un lit de plus", color: "#e8913a" },
-  water: { name: "Bord de l'eau", gives: "les nouveaux arrivent plus vite", color: "#3aa7e8" },
-  gardens: { name: "Quartier des jardins", gives: "plus de savoir", color: "#62c34f" },
-  craft: { name: "Quartier des artisans", gives: "ateliers plus rapides", color: "#c9674a" },
+  smoke: { name: "Fumées", gives: "Les maisons ne s'agrandissent pas", color: "#8d8d8d" },
+  market: { name: "Quartier du marché", gives: "Un lit de plus par maison", color: "#e8913a" },
+  water: { name: "Bord de l'eau", gives: "Les gens arrivent 10 % plus vite", color: "#3aa7e8" },
+  gardens: { name: "Quartier des jardins", gives: "+0,05 leçon par minute et maison", color: "#62c34f" },
+  craft: { name: "Quartier des artisans", gives: "Ateliers 10 % plus rapides", color: "#c9674a" },
 };
 
 const SMOKE = ["smelter_iron", "smelter_copper", "forge", "lime_kiln", "tarpit", "steelworks", "steamfoundry", "boilershop", "railmill", "steamengine", "powerplant", "refinery", "plasticworks", "alloyfurnace", "fuelplant"];

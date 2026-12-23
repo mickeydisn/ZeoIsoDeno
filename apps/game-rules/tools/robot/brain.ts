@@ -7,7 +7,7 @@ import { launchMissing } from "../../../../libs/engine/game/ending.ts";
 import { placeOf } from "../../../../libs/engine/game/parts.ts";
 import { placesOf } from "../../../../libs/engine/game/conf.ts";
 import { availableBuilds } from "../../../../libs/engine/game/state.ts";
-import { housesBonus } from "../../../../libs/engine/game/walking.ts";
+import { bedsOf } from "../../../../libs/engine/game/walking.ts";
 import type { BuildDef, Placed, Point, Stack } from "../../../../libs/engine/game/types.ts";
 import { rankHomes, rankStudies } from "./city.ts";
 import { type Bill, billOf, outs, WILD } from "./plan.ts";
@@ -39,7 +39,7 @@ export class Brain {
   }
 
   people = () => this.p.s.citizens.length;
-  private beds = (at?: Point) => this.p.s.placed.reduce((n, q) => n + (!at || dist(q, at) < CAMP ? (this.p.def(q.build).houses ?? -9) + housesBonus(this.p.s, this.p.rules) : 0) * Number(!!this.p.def(q.build).houses), 0);
+  private beds = (at?: Point) => this.p.s.placed.reduce((n, q) => n + (!at || dist(q, at) < CAMP ? bedsOf(this.p.s, this.p.rules, q) || this.p.def(q.build).houses || 0 : 0), 0);
   private idle = () => this.p.s.citizens.filter((z) => z.job === null && z.phase !== "arriving" && dist(z, this.p.land.camp) < CAMP).length;
   open = (id: string) => availableBuilds(this.p.s, this.p.rules).some((b) => b.id === id);
 

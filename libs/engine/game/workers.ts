@@ -36,7 +36,7 @@ import {
   MAX_STEP,
   placedOf,
   fedFactor,
-  housesBonus,
+  bedsOf,
   postsFactor,
   release,
   RETRY,
@@ -80,14 +80,14 @@ export function stepCitizens(c: Ctx, dt: number) {
 // ---------- arrivals ----------
 
 /** The beds of a home: the research adds some, a market beside it one more. */
-const bedsOf = (c: Ctx, p: Placed, houses: number) => houses + housesBonus(c.s, c.rules) + (quarterOf(c.s, p) === "market" ? 1 : 0);
+
 
 function beds(c: Ctx): number {
   let n = 0;
   for (const p of c.s.placed) {
     if (!p.built) continue;
     const def = buildOf(c.rules, p.build);
-    if (def && (def.role === "home" || def.role === "house")) n += bedsOf(c, p, def.houses ?? 0);
+    if (def && (def.role === "home" || def.role === "house")) n += bedsOf(c.s, c.rules, p);
   }
   return n;
 }
@@ -120,7 +120,7 @@ function freeHomes(c: Ctx): Placed[] {
     const def = buildOf(c.rules, p.build);
     if (!def || (def.role !== "home" && def.role !== "house")) continue;
     const used = c.s.citizens.filter((z) => z.home === p.id).length;
-    if (used < bedsOf(c, p, def.houses ?? 0)) out.push(p);
+    if (used < bedsOf(c.s, c.rules, p)) out.push(p);
   }
   return out;
 }
