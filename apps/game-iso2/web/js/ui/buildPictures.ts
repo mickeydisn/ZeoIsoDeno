@@ -51,11 +51,13 @@ function cut(img: HTMLImageElement, row = img.naturalHeight): string | null {
   return out.toDataURL();
 }
 
-function load(model: string): void {
+async function load(model: string): Promise<void> {
   found.set(model, null);
+  const row = await rowOf(model);
+  if (!row) return; // no sheet yet: the painted icon stays
   const img = new Image();
-  img.onload = async () => {
-    found.set(model, cut(img, await rowOf(model)));
+  img.onload = () => {
+    found.set(model, cut(img, row));
     changes++;
   };
   img.src = `${SHEETS}Single_${model}.png`;

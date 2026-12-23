@@ -13,6 +13,7 @@ import type { GroundPictures } from "./groundPictures.ts";
 import { LAND_SIDE, type LandThing, type SceneLand, tileKey } from "./land.ts";
 import type { SceneList, SceneThingState } from "./sceneList.ts";
 import type { SceneScreen } from "./screen.ts";
+import { Veil } from "./veil.ts";
 import type { Cell, SceneSheets } from "./sheets.ts";
 import { Tints } from "./tints.ts";
 
@@ -28,6 +29,14 @@ const HILL_ZOOM = 0.4;
 const PLANT_REACH = 5;
 /** Alpha of a building with the player behind it, and how fast it comes (per second). */
 const FADED = 0.4, FADE_SPEED = 5;
+
+/** Px of the line round a sprite at zoom 1, and where its shape is drawn. */
+const OUTLINE = 1.1, SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+
+/** The things that stand still and must stay in sight. */
+function* clearOf(list: SceneList) {
+  for (const t of list.sprites.values()) if (t.s.clear && !t.s.move) yield t.s;
+}
 
 /** One drawImage, or one tile of hill. Kept from frame to frame: nothing is allocated while drawing. */
 interface Job {
@@ -57,6 +66,7 @@ export class SpritePass {
   /** The least rise that counts at this zoom, by steps: the known hills are searched again when it changes. */
   private rise = HILL;
   private tints = new Tints();
+  private veil = new Veil();
   readonly atlas = new Atlas();
   /** Far away: the tiles whose plants are drawn again, being in front of a sprite. */
   private before = new Set<number>();
@@ -79,9 +89,12 @@ export class SpritePass {
     this.atlas.begin(screen.zoom / SHEET_SCALE, now);
     const rise = Math.max(HILL, Math.ceil(HILL_PX / (LEVEL_PX * screen.zoom) * 4) / 4);
     if (rise !== this.rise) this.rise = rise, this.hills.clear();
-    if (!this.ground.far) this.landThings(screen);
     const who = player ? list.sprites.get(player) : undefined;
     const spot = who && { ...placeAt(who, now) };
+    const inSight = spot && who.s.clear ? [{ ...spot, w: 1, h: 1 }] : [];
+    for (const m of list.marks.values()) if (m.shape === "ghost") inSight.push(m);
+    this.veil.begin(clearOf(list), inSight);
+    if (!this.ground.far) this.landThings(screen);
     for (const t of list.sprites.values()) this.sprite(screen, t, spot, list.mood.night, now, dt);
     for (const m of list.marks.values()) if (m.shape === "ghost") this.ghost(screen, m);
     for (const key of this.before) this.thingsOf(screen, Math.floor(key / 0x100000) - 0x80000, key % 0x100000 - 0x80000);
@@ -117,7 +130,7 @@ export class SpritePass {
     if (x < -100 * q || x > screen.w + 100 * q || y < -20 || y > screen.h + 170 * q) return;
     const cell = this.sheets.named(t.key);
     if (!cell) return;
-    this.picture(screen, cell, x, y, 1, 1, t.x + t.y, 1, false);
+    this.picture(screen, cell, x, y, 1, 1, t.x + t.y, this.veil.alpha(Math.round(t.x), Math.round(t.y)), false);
     this.hillsBefore(screen, Math.round(t.x), Math.round(t.y), t.z);
   }
 
@@ -137,6 +150,10 @@ export class SpritePass {
     const z = this.groundLevel(x, y, s.w, s.h) + (s.lift ?? 0);
     const sx = screen.x(x, y), sy = screen.y(x, y, z);
     const alpha = (s.alpha ?? 1) * this.fade(t, cell, x, y, z, player, dt);
+    if (s.outline) {
+      const line = this.tints.of(cell, s.outline, 1), px = Math.max(1, OUTLINE * screen.zoom);
+      for (const [dx, dy] of SIDES) this.picture(screen, line, sx + dx * px, sy + dy * px, s.w, s.h, x + y + 0.02, alpha, true);
+    }
     if (this.picture(screen, cell, sx, sy, s.w, s.h, x + y, alpha, true)) {
       if (this.ground.far) this.plantsBefore(Math.round(x), Math.round(y), s.w, s.h);
       for (let i = 0; i < s.w; i++) this.hillsBefore(screen, Math.round(x) + i, Math.round(y), z);

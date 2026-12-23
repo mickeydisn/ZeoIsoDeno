@@ -47,10 +47,9 @@ async function research(id: string, vials: number): Promise<void> {
     await get({ tablet: vials });
     await p.page.keyboard.press("KeyT");
     await wait(500);
-    await p.click(`.zr-card[data-id="${id}"]`);
-    await wait(400);
     await p.shot(`research-${id}`);
-    await p.click("Rechercher").catch(() => {});
+    await p.click("Chercher"); // the window opens on the next useful one
+    await wait(200);
     await p.page.keyboard.press("Escape");
   }
   for (let i = 0; i < 40 && !await has("unlocks", id); i++) await p.pass(5), await wait(200);

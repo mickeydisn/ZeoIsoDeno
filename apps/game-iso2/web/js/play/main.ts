@@ -74,7 +74,7 @@ async function start(): Promise<void> {
 
   /** The land of the game in progress; an older save has none and stays on the first map. */
   let conf = landConf(base, lands.current()), seed = conf.world.seed;
-  const makeLand = (conf: MapConf, town: CityConf | null) => new LandIso(new GameLand(conf, files, { town, mountains: MOUNTAINS }));
+  const makeLand = (conf: MapConf, town: CityConf | null) => new LandIso(new GameLand(conf, files, { town, mountains: MOUNTAINS, earthworks: true }));
   let land = makeLand(conf, camp);
   const box = () => canvas.getBoundingClientRect();
   const client = new SceneClient({
@@ -128,7 +128,9 @@ async function start(): Promise<void> {
         seed = code;
         show(conf, camp);
       }
-      scene.walk.place(0.5, 0.5);
+      // a new game starts there (startSpot looks round it); a saved one puts the player back where he was
+      const start = land.greenSpot({ x: 0.5, y: 0.5 });
+      scene.walk.place(start.x, start.y);
     },
   };
   // the games saved before the lands had a list

@@ -77,6 +77,10 @@ export interface SceneSprite {
   move?: SceneMove;
   /** Becomes half transparent when the player's sprite (`SceneView.player`) is hidden behind it. Default: w x h > 1. */
   fades?: boolean;
+  /** The plants in front of it become half transparent, so it stays in sight. */
+  clear?: boolean;
+  /** `#rrggbb` of a thin line round the picture (the player, on any ground). */
+  outline?: string;
 }
 
 /** A picture not placed yet: `ok` false tints it red. `cells`: the tiles it takes, painted under it. */

@@ -2,12 +2,16 @@
  * The land of the game as the iso scene reads it: `GameLand` (the one of the rules), the plants taken away, and the
  * ground made flat under what is built. The worker draws the same land (iso-game/runtime/gameLandRole.ts). Pure.
  */
+import { isSnowy } from "../../../../../libs/engine/asset/isoLife/trees.ts";
 import { isOre } from "../../../../../libs/engine/generator/map/plants.ts";
 import { GameLand, type LandPlant } from "../../../../../libs/engine/generator/map/land.ts";
 import { CHUNK_SIZE } from "../../../../../libs/engine/core/const.ts";
 import { terrace } from "../../../../../libs/engine/iso/view.ts";
 import type { Point } from "../../../../../libs/engine/game/types.ts";
 import type { PlantSeen, SceneLand } from "../../../../../libs/web/gameUi/play/scene.ts";
+
+/** Half the width of a camp, and how far a green place is looked for (tiles). */
+const CAMP = 12, FAR = 180;
 
 const key = (x: number, y: number) => `${x},${y}`;
 
@@ -42,6 +46,21 @@ export class LandIso implements SceneLand {
   setLevel(x: number, y: number, level: number | null): void {
     if (level === null) this.flat.delete(key(x, y));
     else this.flat.set(key(x, y), level);
+  }
+
+  /** The nearest green place to start a game: dry, no snow over a camp's width. The given one when the land has none near. */
+  greenSpot(at: Point): Point {
+    const { land } = this, green = (x: number, y: number) => {
+      for (let dx = -CAMP; dx <= CAMP; dx += 4) for (let dy = -CAMP; dy <= CAMP; dy += 4) if (land.wetTile(x + dx, y + dy) || isSnowy(land.colorAt(x + dx, y + dy))) return false;
+      return true;
+    };
+    for (let r = 0; r <= FAR; r += 6) {
+      for (let i = 0, n = Math.max(1, r); i < n; i++) {
+        const x = Math.floor(at.x + Math.cos(i / n * 2 * Math.PI) * r), y = Math.floor(at.y + Math.sin(i / n * 2 * Math.PI) * r);
+        if (green(x, y)) return { x: x + 0.5, y: y + 0.5 };
+      }
+    }
+    return at;
   }
 
   // ---------- the chunks ----------
