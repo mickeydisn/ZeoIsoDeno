@@ -1,7 +1,7 @@
 /** Driving a train with the keys: V gets in beside it (and off), the walking keys drive, jump whistles. */
-import type { Action, GameState } from "@iso-engine/game/types.ts";
-import { cab } from "../../../libs/web/gameUi/build/trainsWindow.ts";
-import { sound } from "../../../libs/web/gameUi/sound.ts";
+import type { Action, GameState, Point } from "@iso-engine/game/types.ts";
+import { cab } from "../build/trainsWindow.ts";
+import { sound } from "../sound.ts";
 
 /** How close to the locomotive one gets in, in tiles. */
 const REACH = 3;
@@ -9,9 +9,9 @@ const REACH = 3;
 export interface Cab {
   state: GameState;
   act(a: Action): void;
-  /** Where the locomotives are, in the world. */
-  heads: ReadonlyMap<number, { x: number; z: number }>;
-  player: { pos: { x: number; z: number }; spawn(x: number, z: number): void };
+  /** Where the locomotives are, as points of the ground. */
+  heads: ReadonlyMap<number, Point>;
+  player: { readonly pos: Point; spawn(x: number, y: number): void };
   say(text: string): void;
 }
 
@@ -21,10 +21,10 @@ export function boardTrain(c: Cab): boolean {
   if (trains.some((t) => t.id === cab.driving)) {
     c.act({ type: "rail", op: "drive", id: cab.driving!, gas: null });
     cab.driving = null;
-    c.player.spawn(c.player.pos.x + 1.5, c.player.pos.z + 1.5);
+    c.player.spawn(c.player.pos.x + 1.5, c.player.pos.y + 1.5);
     return true;
   }
-  const { x, z } = c.player.pos, far = (id: number) => Math.hypot((c.heads.get(id)?.x ?? 1e9) - x, (c.heads.get(id)?.z ?? 1e9) - z);
+  const { x, y } = c.player.pos, far = (id: number) => Math.hypot((c.heads.get(id)?.x ?? 1e9) - x, (c.heads.get(id)?.y ?? 1e9) - y);
   const near = [...trains].sort((a, b) => far(a.id) - far(b.id))[0];
   if (!near || far(near.id) > REACH) return false;
   cab.driving = near.id;

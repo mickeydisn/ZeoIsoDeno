@@ -11,6 +11,7 @@ import { depthIn, pushOut } from "@iso-game/3d/solids.ts";
 import { herdsNear } from "@iso-engine/game/nourriture.ts";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import { Beasts, loadKinds } from "../../../libs/3d/character/animals/beast.ts";
+import type { BeastGame } from "../../../libs/web/gameUi/play/beasts.ts";
 import { ShownAnimals } from "../../../libs/3d/character/animals/show.ts";
 import { Flock, METRE } from "../../../libs/3d/character/animals/flock.ts";
 
@@ -22,14 +23,6 @@ const REACH = 30, LOST = 55, SEEN = 60;
 const DOWN = 3;
 /** A kind of the rules with no drawing of its own. */
 const AS: Record<string, string> = { goat: "sheep" };
-
-/** What the page knows of the game: its seed, the beasts taken, the pens (and the pack), the horses at work. */
-export interface BeastGame {
-  seed: number;
-  harvested: Record<string, number | null>;
-  pens: { id: number; x: number; y: number; kind: string; heads: number }[];
-  carts: { id: number; x: number; y: number }[];
-}
 
 /** A wild beast as the player aims at it: the tile it lives on, and where it stands now. */
 export type Prey = PlantRef & { where: () => THREE.Vector3 };

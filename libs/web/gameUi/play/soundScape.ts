@@ -1,15 +1,16 @@
 /**
- * Tells the sound what the 3D world is like: the player's and the near citizens' footsteps, the place looked at
- * (forest, water, village), the night and the age. The sounds themselves are in libs/web/gameUi/sound/.
+ * Tells the sound what the world is like: the player's and the near citizens' footsteps, the place looked at
+ * (forest, water, village), the night and the age. The sounds themselves are in ../sound/.
  */
 import { clockOf } from "@iso-engine/game/clock.ts";
-import type { GameState, Rules } from "@iso-engine/game/types.ts";
-import type { ChunkWorld } from "@iso-game/3d/chunks.ts";
+import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import { bestTool } from "@iso-engine/game/tools.ts";
-import { GESTURE_TOOLS, type ToolTiers } from "../../../libs/web/gameUi/sound/toolHeads.ts";
-import type { Life } from "../../../libs/web/gameUi/sound/wild.ts";
-import { daylight } from "../../../libs/3d/look/daylight.ts";
-import { groundKind, type MachineKind, machineKind, type Sound, StepMeter, workshopLoudness } from "../../../libs/web/gameUi/sound.ts";
+import { alertsOf } from "../alerts.ts";
+import { flowsNow } from "../flowsNow.ts";
+import { GESTURE_TOOLS, type ToolTiers } from "../sound/toolHeads.ts";
+import type { Life } from "../sound/wild.ts";
+import type { GameScene } from "./scene.ts";
+import { groundKind, type MachineKind, machineKind, newCauses, type Sound, StepMeter, workshopLoudness } from "../sound.ts";
 
 /** Citizens are heard from this far, in tiles, and softly. */
 const HEAR = 6, SOFT = 0.35;
@@ -20,16 +21,19 @@ const PLAYER = -1;
 export class SoundScape {
   private steps = new StepMeter();
   private wait = 0;
+  /** The causes already shouted, and the time to the next look at the village. */
+  private heard: Set<string> | null = null;
+  private listenIn = 0;
 
-  constructor(private sound: Sound, private world: ChunkWorld) {}
+  constructor(private sound: Sound, private scene: GameScene) {}
 
-  /** `feet`: the player's feet in the scene; `me`: its place in the rules. */
-  update(dt: number, state: GameState, rules: Rules, feet: { x: number; y: number; z: number }, me: { x: number; y: number }, height = 0): void {
+  /** `me`: the player's place in the rules; `height`: how far above the ground it is heard from. */
+  update(dt: number, state: GameState, rules: Rules, me: Point, height = 0): void {
+    const feet = this.scene.player.pos;
     const winter = clockOf(state.time, rules.settings).season === 3;
-    const under = this.world.groundAt(feet.x, feet.z);
     // in the air (a jump, a fall): no foot on the ground
-    if (this.steps.moved(PLAYER, feet.x, feet.z) && under && feet.y - under.y < 0.15) {
-      this.sound.step(this.groundUnder(state, feet.x, feet.z, winter));
+    if (this.steps.moved(PLAYER, feet.x, feet.y) && this.scene.player.grounded) {
+      this.sound.step(this.groundUnder(state, feet.x, feet.y, winter));
     }
     for (const z of state.citizens) {
       const far = Math.hypot(z.x - me.x, z.y - me.y);
@@ -39,16 +43,33 @@ export class SoundScape {
     if (this.wait > 0) return;
     this.wait = LOOK;
     const k = clockOf(state.time, rules.settings);
-    this.sound.setNight(daylight(k.hour, k.season + k.seasonT).night);
+    this.sound.setNight(this.scene.mood.night(k.hour, k.season + k.seasonT));
     this.sound.setAge(state.age);
-    const place = { ...this.around(state, feet.x, feet.z, me), height };
+    const place = { ...this.around(state, feet.x, feet.y, me), height };
     this.sound.setPlace(place);
     this.sound.setLife(this.life(state, place, me));
     this.sound.setTools(this.tools(state, rules));
   }
 
+  /** What comes from the village, looked at now and then: a new stuck cause, a workshop at work near by. */
+  village(dt: number, state: GameState, rules: Rules, me: Point): void {
+    this.listenIn -= dt;
+    if (this.listenIn > 0) return;
+    this.listenIn = LOOK;
+    const stuck = alertsOf(state, rules, (code) => code).filter((a) => a.level === "stuck").map((a) => a.code);
+    if (newCauses(this.heard, stuck).length) this.sound.play("alert");
+    this.heard = new Set(stuck);
+    const working = flowsNow(state, rules).buildings.filter((f) => f.status === "ok" && rules.builds.find((b) => b.id === f.build)?.workshop);
+    this.machines(state, rules, new Set(working.map((f) => f.id)), me);
+  }
+
+  /** Another game: its alerts were not heard yet. */
+  forget(): void {
+    this.heard = null;
+  }
+
   /** What works near the player: the buildings at work (`working`), the fires, the belts and the rails. */
-  machines(state: GameState, rules: Rules, working: ReadonlySet<number>, me: { x: number; y: number }): void {
+  private machines(state: GameState, rules: Rules, working: ReadonlySet<number>, me: { x: number; y: number }): void {
     const places: Partial<Record<MachineKind, { x: number; y: number }[]>> = {};
     const add = (kind: MachineKind, at: { x: number; y: number } | undefined) => at && (places[kind] ??= []).push(at);
     for (const b of state.placed) {
@@ -97,20 +118,20 @@ export class SoundScape {
     return Object.fromEntries(Object.entries(GESTURE_TOOLS).map(([gesture, family]) => [gesture, bestTool(state, rules, family)?.use?.tier]));
   }
 
-  private groundUnder(state: GameState, x: number, z: number, snow: boolean) {
-    const at = this.world.groundAt(x, z);
-    const path = !!state.paths[`${Math.floor(x)},${Math.floor(z)}`];
-    return groundKind({ dry: at?.dry ?? true, path, snow, color: this.world.colorAt(x, z) });
+  private groundUnder(state: GameState, x: number, y: number, snow: boolean) {
+    const path = !!state.paths[`${Math.floor(x)},${Math.floor(y)}`], { land } = this.scene;
+    return groundKind({ dry: land.dryAt(x, y) ?? true, path, snow, color: land.colorAt(x, y) });
   }
 
   /** Trees, water and buildings around the player, looked at on a coarse grid. */
-  private around(state: GameState, x: number, z: number, me: { x: number; y: number }) {
+  private around(state: GameState, x: number, y: number, me: Point) {
+    const { land } = this.scene;
     let trees = 0, water = 0, n = 0;
     for (let dy = -9; dy <= 9; dy += 3) {
       for (let dx = -9; dx <= 9; dx += 3) {
         n++;
-        if (this.world.groundAt(x + dx, z + dy)?.dry === false) water++;
-        if (this.world.plantAt(Math.round(x) + dx, Math.round(z) + dy, true)?.sheet === "VoxTree") trees++;
+        if (land.dryAt(x + dx, y + dy) === false) water++;
+        if (land.plantAt(Math.round(x) + dx, Math.round(y) + dy, true)?.sheet === "VoxTree") trees++;
       }
     }
     const houses = state.placed.filter((p) => p.built && Math.hypot((p.cells[0]?.x ?? 0) - me.x, (p.cells[0]?.y ?? 0) - me.y) < 14).length;

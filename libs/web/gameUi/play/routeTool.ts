@@ -1,16 +1,15 @@
-/// <reference lib="dom" />
 /** The path tool: the route drawn while the button is held (left: lay, right: erase), then asked of the rules in one go. */
 import { count } from "@iso-engine/game/inventory.ts";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import { nameOf, say } from "@iso-engine/game/rules.ts";
 import { kindOf, pathBill } from "@iso-engine/game/roads.ts";
 import type { PathKind, PathTile, Point, Rules } from "@iso-engine/game/types.ts";
-import type { Hud } from "../../../libs/web/gameUi/hud.ts";
-import { follow, planErase, planRoute, type Route } from "../../../libs/web/gameUi/routing.ts";
-import type { GameSession } from "../../../libs/web/gameUi/session.ts";
-import { beltEnds, KIND_NAME, openKinds } from "../../../libs/web/gameUi/build/pathKinds.ts";
-import type { Works } from "./works.ts";
-import { STREET_UNLOCK, widen, WidthPicker } from "./streetWidth.ts";
+import type { HudView } from "./screen.ts";
+import { follow, planErase, planRoute, type Route } from "../routing.ts";
+import type { GameSession } from "../session.ts";
+import { beltEnds, KIND_NAME, openKinds } from "../build/pathKinds.ts";
+import type { RouteHand, StreetWidths } from "./route.ts";
+import type { GameScene } from "./scene.ts";
 import { isBelt } from "@iso-engine/game/roads.ts";
 import { bridgeLimit } from "@iso-engine/game/walking.ts";
 
@@ -19,7 +18,7 @@ const GOLD = 0xffd36b;
 /** Why the trail cannot be laid, in words; "no_way" is ours, not a text of the rules. */
 const whyNot = (rules: Rules, st: GameSession["state"], reason: string): string => reason === "no_way" ? "Pas de chemin possible." : say(rules, reason, { n: bridgeLimit(st, rules) });
 
-export class RouteTool {
+export class RouteTool implements RouteHand {
   /** Un tracé en cours (bouton gauche : poser, bouton droit : effacer), parti de cette case. */
   private stroke: { on: boolean; start: Point; trail: Point[] } | null = null;
   /** By default the trail follows the mouse. R: the game draws a bend, R again: the other bend. Shift held: a straight line. */
@@ -30,13 +29,11 @@ export class RouteTool {
   /** Le dernier tracé calculé (pour le poser au relâchement) et sa clé. */
   private plan: { route: Route | null; erase: Point[]; key: string } = { route: null, erase: [], key: "" };
 
-  /** Ruelle, rue, boulevard: offered with the stone path once the town is open. */
-  readonly widths = new WidthPicker();
-
   /** A trail was drawn over water before the bridge is known. */
   onNeedBridge: () => void = () => {};
 
-  constructor(private works: Works) {}
+  /** `streets`: ruelle, rue, boulevard, offered with the stone path once the town is open. */
+  constructor(private scene: GameScene, private streets: StreetWidths) {}
 
   /** The kind of the path tile picked with the middle button: the tool lays that one. */
   pick(tile: PathTile): void {
@@ -71,14 +68,14 @@ export class RouteTool {
   }
 
   cancel(): void {
-    this.widths.show(false);
+    this.streets.picker.show(false);
     this.stroke = null;
-    this.works.showRoute(null);
+    this.scene.draw.route(null);
   }
 
   /** Le monde vu par le calcul du tracé : bâtiments, chemins, sol, eau, pont. */
   private routeWorld(rules: Rules, st: GameSession["state"]) {
-    const water = (p: Point) => this.works.groundOf([p])?.dry === false;
+    const water = (p: Point) => this.scene.land.dryTiles([p]) === false;
     const bridge = (() => {
       let cost: number | undefined;
       for (const id of st.unlocks) {
@@ -91,7 +88,7 @@ export class RouteTool {
       buildings: st.placed.map((p) => ({ id: p.id, cells: p.cells })),
       hasPath: (p: Point) => !!st.paths[tileKey(p.x, p.y)],
       reasonOf: (p: Point) => {
-        const r = this.works.blocked([p]);
+        const r = this.scene.land.blocked([p]);
         return r === "water_here" ? null : r; // l'eau se compte à part : pont de rondins
       },
       isWater: water,
@@ -101,14 +98,14 @@ export class RouteTool {
 
   /** The width laid now: a street only in stone, in an open town. */
   private width(st: GameSession["state"]): number {
-    return this.kind === "stone" && st.unlocks.includes(STREET_UNLOCK) ? this.widths.width : 1;
+    return this.kind === "stone" && st.unlocks.includes(this.streets.unlock) ? this.streets.picker.width : 1;
   }
 
   /** The drawn line made as wide as chosen; what is built on or under water is left out of the sides. */
   private widened(route: Route, width: number, world: ReturnType<RouteTool["routeWorld"]>): Route {
     if (width === 1 || route.bad.length) return route;
     const taken = new Set(world.buildings.flatMap((b) => b.cells.map((c) => tileKey(c.x, c.y))));
-    const tiles = widen(route.all, width).filter((t) => !world.hasPath(t) && !taken.has(tileKey(t.x, t.y)) && !world.reasonOf(t));
+    const tiles = this.streets.widen(route.all, width).filter((t) => !world.hasPath(t) && !taken.has(tileKey(t.x, t.y)) && !world.reasonOf(t));
     // a wide street crosses the water on a bridge as wide as itself
     const wet = tiles.filter((t) => world.isWater(t)), wood = wet.length * (world.bridge.cost ?? 0), short = wood > world.bridge.wood;
     const bad = wet.length > world.bridge.max ? wet.map((tile) => ({ tile, reason: "too_much_water" })) : [];
@@ -116,16 +113,16 @@ export class RouteTool {
   }
 
   /** Chaque image avec l'outil sentier : la case visée, ou le tracé entier (fantôme) tant que le bouton est tenu. */
-  update(rules: Rules, s: GameSession, hud: Hud, tile: Point | null, mx: number, my: number): void {
+  update(rules: Rules, s: GameSession, hud: HudView, tile: Point | null, mx: number, my: number): void {
     const st = s.state;
-    this.widths.grow = { on: !st.noGrowth, set: (on) => s.dispatch({ type: "growth", on }) };
-    this.widths.show(this.kind === "stone" && st.unlocks.includes(STREET_UNLOCK));
+    this.streets.picker.grow = { on: !st.noGrowth, set: (on) => s.dispatch({ type: "growth", on }) };
+    this.streets.picker.show(this.kind === "stone" && st.unlocks.includes(this.streets.unlock));
     // the mouse left the land (a window, the edge of the screen): what is drawn stays
     if (this.stroke && !tile) return;
     if (!this.stroke || !tile) {
       this.plan = { route: null, erase: [], key: "" };
-      this.works.showRoute(null);
-      this.works.squares(tile ? [tile] : [], GOLD);
+      this.scene.draw.route(null);
+      this.scene.draw.squares(tile ? [tile] : [], GOLD);
       const def = rules.settings.pathKinds[this.kind]!;
       const each = def.item ? [{ id: def.item, n: def.n ?? 0 }, ...(def.also ?? [])] : [];
       const cost = each.length ? each.map((e) => say(rules, "ui_path_each", { n: e.n, item: nameOf(rules, e.id) })).join(" · ") : say(rules, "ui_path_free");
@@ -141,7 +138,7 @@ export class RouteTool {
       if (on) this.plan = { route: this.widened(planRoute(input), this.width(st), world), erase: [], key };
       else this.plan = { route: null, erase: planErase(input), key };
       const r = this.plan.route;
-      this.works.showRoute({
+      this.scene.draw.route({
         good: on ? r!.tiles.filter((t) => !r!.bad.some((b) => b.tile.x === t.x && b.tile.y === t.y)) : this.plan.erase,
         bad: on ? r!.bad.map((b) => b.tile) : [],
         wet: on ? r!.tiles.filter((t) => world.isWater(t)) : [],
@@ -150,7 +147,7 @@ export class RouteTool {
         on: (x, y) => !!st.paths[tileKey(x, y)],
       });
       // a belt carries from its start (green) to its end
-      if (isBelt(this.kind) && on && !r!.bad.length) this.works.squares([start], 0x5ad16a);
+      if (isBelt(this.kind) && on && !r!.bad.length) this.scene.draw.squares([start], 0x5ad16a);
     }
     const r = this.plan.route;
     if (!r) {
@@ -169,10 +166,10 @@ export class RouteTool {
   }
 
   /** Le bouton est relâché : le tracé est posé d'un coup, ou refusé en disant pourquoi. */
-  end(rules: Rules, s: GameSession, hud: Hud): void {
+  end(rules: Rules, s: GameSession, hud: HudView): void {
     const st = this.stroke, p = this.plan;
     this.stroke = null;
-    this.works.showRoute(null);
+    this.scene.draw.route(null);
     this.plan = { route: null, erase: [], key: "" };
     if (!st) return;
     if (!st.on) {

@@ -1,5 +1,5 @@
 import { assert } from "jsr:@std/assert@1";
-import { hidden } from "../web/guideSpot.ts";
+import { hidden } from "../play/guideSpot.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 
 Deno.test("arrow: a tree right beside a building is passed over", () => {

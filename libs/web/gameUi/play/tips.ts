@@ -1,21 +1,19 @@
 /// <reference lib="dom" />
 /** What the pointer says of the thing under it: a plant, a building, and on the ground what a building reaches. */
 import { bedsOf } from "@iso-engine/game/walking.ts";
-import { flowsNow } from "../../../libs/web/gameUi/flowsNow.ts";
+import { flowsNow } from "../flowsNow.ts";
 import { placesOf, reachOf } from "@iso-engine/game/flows.ts";
 import { centerOf, linked, tileKey } from "@iso-engine/game/graph.ts";
 import { gesture } from "@iso-engine/game/tools.ts";
 import { harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
-import type { BuildDef, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
-import type { ChunkWorld } from "@iso-game/3d/chunks.ts";
-import { isOre } from "@iso-game/3d/flora.ts";
-import type { Hud, Tip } from "../../../libs/web/gameUi/hud.ts";
-import { keyText } from "../../../libs/web/gameUi/keyTexts.ts";
-import { plantName } from "../../../libs/web/gameUi/names.ts";
-import { touches } from "../../../libs/web/gameUi/routing.ts";
-import type { GameSession } from "../../../libs/web/gameUi/session.ts";
-import type { Aiming } from "./aiming.ts";
-import type { Works } from "./works.ts";
+import type { BuildDef, Placed, Point, Rules } from "@iso-engine/game/types.ts";
+import type { Tip } from "../hud.ts";
+import { keyText } from "../keyTexts.ts";
+import { plantName } from "../names.ts";
+import { touches } from "../routing.ts";
+import type { GameSession } from "../session.ts";
+import type { HudView, PlayContext } from "./context.ts";
+import { isOre } from "./plants.ts";
 
 /** What to do on a site not built yet: build it, or search it (a wreck). */
 export function siteText(rules: Rules, p: Placed): string {
@@ -32,7 +30,7 @@ export class Tips {
   /** What `showReach` shows now. */
   private reach: { key: string; lines: string[] } = { key: "", lines: [] };
 
-  constructor(private world: ChunkWorld, private works: Works, private aiming: Aiming, private view: WorldView) {}
+  constructor(private play: PlayContext) {}
 
   /**
    * Shows on the ground what a building reaches (`p`: it stands; else it is in hand over `cells`), and says it: the
@@ -40,7 +38,7 @@ export class Tips {
    */
   showReach(s: GameSession["state"], rules: Rules, def: BuildDef | null, cells: Point[], p: Placed | null = null): string[] {
     if (!def || !cells.length) {
-      if (this.reach.key) this.works.zone(null);
+      if (this.reach.key) this.play.scene.draw.zone(null);
       this.reach = { key: "", lines: [] };
       return [];
     }
@@ -49,7 +47,7 @@ export class Tips {
     const ex = def.extractor, lines: string[] = [], area: Point[] = [], links: Point[][] = [];
     let marks: Point[] = [];
     if (ex) {
-      const mid = centerOf({ x: cells[0].x, y: cells[0].y, cells } as Placed), found = reachOf(s, rules, mid, ex, this.view), r = ex.radius;
+      const mid = centerOf({ x: cells[0].x, y: cells[0].y, cells } as Placed), found = reachOf(s, rules, mid, ex, this.play.view), r = ex.radius;
       for (let y = Math.floor(mid.y - r); y <= Math.ceil(mid.y + r); y++) for (let x = Math.floor(mid.x - r); x <= Math.ceil(mid.x + r); x++) if (Math.hypot(x - mid.x, y - mid.y) <= r) area.push({ x, y });
       marks = found.tiles;
       lines.push(say(rules, "ui_reach", { n: r }), say(rules, "ui_reach_has", { n: found.tiles.length, pieces: found.pieces.toLocaleString("fr-FR"), item: nameOf(rules, ex.item) }));
@@ -60,13 +58,13 @@ export class Tips {
     }
     const places = placesOf(def);
     if (places) lines.push(say(rules, "ui_places", { n: p ? s.citizens.filter((z) => z.job === p.id).length : 0, max: places }));
-    this.works.zone(area.length || links.length ? { area, marks, links } : null);
+    this.play.scene.draw.zone(area.length || links.length ? { area, marks, links } : null);
     this.reach = { key, lines };
     return lines;
   }
 
   /** The building under the mouse: its name, what it makes per minute, and why it is stopped. */
-  building(p: Placed, rules: Rules, s: GameSession, hud: Hud, dt: number): void {
+  building(p: Placed, rules: Rules, s: GameSession, hud: HudView, dt: number): void {
     const key = `b${p.id}`;
     if (key !== this.dwellKey) {
       this.dwellKey = key;
@@ -91,13 +89,13 @@ export class Tips {
       line = say(rules, "ui_store", { n: p.store.reduce((n, x) => n + x.n, 0), need: def.capacity ?? 0 });
       hint = cause || `${say(rules, "ui_open")} · ${hint}`;
     } else if (def.houses) line = say(rules, "ui_home", { n: s.state.citizens.filter((z) => z.home === p.id).length, need: bedsOf(s.state, rules, p) || def.houses });
-    const { x, y } = this.aiming.at;
+    const { x, y } = this.play.pointer;
     hud.tip({ name: def.name, gives: line, hint, far: !!cause, item: null, more }, x, y);
   }
 
   /** The tooltip of the aimed plant, after the pointer rested on it. */
-  plant(dt: number, rules: Rules, s: GameSession, hud: Hud, top: boolean): void {
-    const p = this.aiming.now.plant;
+  plant(dt: number, rules: Rules, s: GameSession, hud: HudView, top: boolean): void {
+    const p = this.play.aim.plant;
     const key = p ? `${p.x},${p.y}` : "";
     if (key !== this.dwellKey) {
       this.dwellKey = key;
@@ -110,16 +108,16 @@ export class Tips {
       name: plantName(rules, p.sheet, p.label),
       gives: gives
         ? isOre(p.label)
-          ? say(rules, "ui_left", { n: Math.max(0, (this.world.oreAt(p.x, p.y) ?? gives.n) - (s.state.hits[key] ?? 0)).toLocaleString("fr-FR") })
+          ? say(rules, "ui_left", { n: Math.max(0, (this.play.scene.land.oreAt(p.x, p.y) ?? gives.n) - (s.state.hits[key] ?? 0)).toLocaleString("fr-FR") })
           : say(rules, "ui_gives", { n: gives.n, item: nameOf(rules, gives.id) }) : say(rules, "ui_nothing"),
-      hint: this.aiming.now.far ? say(rules, "ui_too_far") : gives ? say(rules, `act_${gives.id}`) : "",
-      far: this.aiming.now.far,
+      hint: this.play.aim.far ? say(rules, "ui_too_far") : gives ? say(rules, `act_${gives.id}`) : "",
+      far: this.play.aim.far,
       item: gives?.id ?? null,
     };
     const held = rule && gesture(rule, s.state, rules).item;
     if (held) tip.gives += ` · ${say(rules, "ui_with_tool", { name: nameOf(rules, held) })}`;
     if (tip.hint.startsWith("act_")) tip.hint = say(rules, "act_default");
-    const { x, y } = this.aiming.at;
+    const { x, y } = this.play.pointer;
     hud.tip(tip, x, y);
   }
 }

@@ -2,7 +2,7 @@
  * Where a new game begins: near the middle of the world, with room to build the camp, a grove near enough for the
  * first wood post, and water in sight. Pure: what stands where is asked to the caller.
  */
-import type { Point, WorldView } from "@iso-engine/game/types.ts";
+import type { Point, WorldView } from "./types.ts";
 
 /** How far from the asked spot, in tiles, and the step between two tries. */
 const FAR = 60, STEP = 6;

@@ -1,0 +1,98 @@
+/**
+ * What the game says when something happens: from the events of the rules to the words, banners and sounds of the
+ * player. Pure: `saidOf` only answers what to say, the screen says it.
+ */
+import { nameOf, say } from "@iso-engine/game/rules.ts";
+import { GRADE_NAMES } from "@iso-engine/game/skills.ts";
+import { SETTLERS, TOWN_RANKS } from "@iso-engine/game/townLife.ts";
+import type { GameEvent, GameState, Rules } from "@iso-engine/game/types.ts";
+import type { SoundName } from "../sound.ts";
+import { momentsOf } from "../moments.ts";
+
+export type Said =
+  /** One line at the top; `bad`: a refusal. */
+  | { kind: "message"; text: string; tone: "info" | "good" | "bad" }
+  /** A wide banner: a new rank, a wish of the town. */
+  | { kind: "banner"; name: string; gives: string }
+  /** A card with pictures: a goal done, a big moment. */
+  | { kind: "cheer"; text: string; title: string; items?: string[]; builds?: string[] }
+  /** "+3 Bois" beside the bag. */
+  | { kind: "gain"; item: string; n: number }
+  | { kind: "sound"; name: SoundName };
+
+const line = (text: string, tone: "info" | "good" | "bad"): Said => ({ kind: "message", text, tone });
+const banner = (name: string, gives: string): Said => ({ kind: "banner", name, gives });
+const bell: Said = { kind: "sound", name: "bell" };
+
+/** What one event says, in order. Most events say nothing. `s`: the state after it. */
+export function saidOf(e: GameEvent, s: GameState, rules: Rules): Said[] {
+  const town = (id: number) => s.towns?.find((t) => t.id === id);
+  switch (e.type) {
+    case "linkCut":
+      return [line("Un pont barre la route du bateau : la liaison est arrêtée.", "info")];
+    case "linkOpen":
+      return [line("La voie est libre : le bateau repart.", "good")];
+    case "found":
+      return [line(say(rules, "ui_found", { item: rules.items.find((i) => i.id === e.item)?.name ?? e.item }), "info")];
+    case "built":
+      return [line(say(rules, "ui_built", { build: rules.builds.find((b) => b.id === e.build)?.name ?? "" }), "good")];
+    case "wolvesNear":
+      return [line(say(rules, "ui_wolves_near"), "bad")];
+    case "wolvesCame":
+      return [line(say(rules, e.lost ? "ui_wolves_took" : "ui_wolves_away"), e.lost ? "bad" : "good")];
+    case "beastBorn":
+      return [line(say(rules, "ui_beast_born"), "good")];
+    case "citizenArrived":
+      return [line(say(rules, "ui_new_citizen", { name: s.citizens.find((z) => z.id === e.id)?.name ?? "" }), "good")];
+    case "gain":
+      return [{ kind: "gain", item: e.item, n: e.n }];
+    case "refused":
+      return e.reason === "gesture_busy" ? [] : [line(e.text, "bad")];
+    case "crafted":
+      return [line(say(rules, "ui_crafted", { item: nameOf(rules, e.item) }), "good")];
+    case "objectiveDone": {
+      const o = rules.objectives.find((x) => x.id === e.id);
+      if (!o) return [];
+      // what was done, not how to do it: the first steps have a short title, the others are cut before how to do them
+      const short = say(rules, `tuto_${o.id.replace(/^m_/, "")}`);
+      return [{ kind: "cheer", text: short.startsWith("tuto_") ? o.text.split(" : ")[0] : short, title: "Fait !" }];
+    }
+    case "byproductNear":
+      return [line(say(rules, "byproduct_near", { item: nameOf(rules, e.item) }), "bad")];
+    case "townFounded": {
+      const t = town(e.id);
+      return t ? [line(say(rules, "town_left", { n: SETTLERS, name: t.name }), "good")] : [];
+    }
+    case "townRank": {
+      const t = town(e.id);
+      return [...t ? [banner(`${t.name} : ${TOWN_RANKS[e.rank][0]}`, e.rank === 2 ? "Sa spécialité commence" : "Elle grandit")] : [], bell];
+    }
+    case "peopleSent":
+      return [line(`${e.n} habitants partent à pied !`, "good")];
+    case "villageGrew": {
+      const v = rules.neighbours?.find((x) => x.id === e.id);
+      return [...v ? [banner(`${v.name} : ${TOWN_RANKS[e.rank][0]}`, "Il t'envoie plus de choses")] : [], bell];
+    }
+    case "show":
+      return [line(`Théâtre : ${e.n} pains offerts !`, "good")];
+    case "feteAsked":
+      return [banner("La ville veut une fête", "Ouvre café, kiosque, théâtre"), bell];
+    case "chosen":
+    case "leveled":
+      return [bell];
+    case "graded": {
+      const who = s.citizens.find((z) => z.id === e.id);
+      return who ? [line(`${who.name} est ${GRADE_NAMES[e.grade]} ! ${"★".repeat(e.grade + 1)}`, "good")] : [];
+    }
+    case "villageGift":
+      return [line(`Charrette : ${e.n} × ${nameOf(rules, e.item)}`, "good")];
+    case "ageUp":
+      return [line(rules.ages.find((a) => a.id === e.age)?.name ?? "", "good")];
+    default:
+      return [];
+  }
+}
+
+/** The big moments of these events (moments.ts), each with its sound. */
+export const momentsSaid = (events: readonly GameEvent[], s: GameState, rules: Rules): Said[] =>
+  momentsOf(events, s, rules).flatMap((m): Said[] => [{ kind: "cheer", text: m.text, title: m.title, items: m.items, builds: m.builds }, { kind: "sound", name: "research" }]);

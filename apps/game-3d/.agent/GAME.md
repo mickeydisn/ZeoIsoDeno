@@ -29,12 +29,13 @@ mounted like the others).
 | `iso-config/game-rules/age*.json` | The rules, one file per age (settings and texts in age 1): items, recipes, buildings, researches, settings, all texts (French). |
 | `apps/game-rules/` | The editor of that file (`serve.ts`, `configFiles.ts`, `web/`), and the tests that play a whole game with a robot (`tests/bot.ts`, `tests/game1.ts`). |
 | `libs/web/gameUi/` | The screen, without 3D: `session.ts` (clock, save, new game), `hud.ts` and the windows (`bagWindow.ts`, `researchWindow.ts`, `journal.ts`, `flowsPanel.ts`), `menus.ts` (title, pause, settings), `settings.ts` (the keys and options), `aim.ts` (pure aiming), `tutorial*.ts`, the later windows (`start/`, `day/`, `dock/`, `build/`, `map/`, `travel/`, `launch/`, `book/`, `help/`), small pieces (`autoText.ts`, `buildIcons.ts`, `oneBox.ts` one box at a time, `pinned.ts`, `rankBanner.ts`, `flyReward.ts`, `games.ts` and `outingView.ts` for outings), `sound/`, `stage.ts` (what a page gives it: the world drawn and the game). |
-| `apps/game-3d/web/` | The page: `main.ts` (start, walking keys), `gameView.ts` (frame loop, mouse, actions), `aiming.ts` (what is under the mouse), `routeTool.ts` (drawing paths), `tips.ts` (tooltips, reach), `guideSpot.ts` (where the tutorial points), `works.ts` (draws buildings, citizens, ghost and paths), `stage3d.ts` (the scene and the player's settings, for the menus), `network.ts` (weather, lights and belts in 3D), `folk.ts` and `heroBody.ts` (how people look), `buildingGeometry.ts`, `buildPhoto.ts`, `logPath.ts`, `plantFx.ts`, `soundScape.ts`, `worldLink.ts`, `stuckSign.ts` (sign over a building that needs the player). |
-| Page: start and lands | `startSpot.ts` (where a new game begins), `landOf.ts` (which land is drawn), `landDraw.ts` + `landWorker.ts` (small map of a new game), `outingScene.ts` (the thing of the outing, in the world) |
+| `libs/web/gameUi/play/` | The game played, shared by the 3D and the 2D: `scene.ts` (what it asks to a world), `controller.ts` (frame, start and end of a game), `controls.ts` + `commands.ts` (buttons and keys), `hand.ts` (the tool in hand), `routeTool.ts` (drawing paths), `gather.ts` (the held click), `plants.ts` (plants hidden), `messages.ts` (events to words), `asks.ts` (what the windows ask), `tips.ts` (tooltips, reach), `guideSpot.ts` (where the tutorial points), `detailView.ts` (Alt), `trainDriver.ts`, `boarding.ts` (boats), `soundScape.ts`; in the page: `input.ts`, `walkKeys.ts`, `pageScreen.ts` (hud and windows), `loadPlay.ts`, `landDraw.ts` + `landWorker.ts` (small map of a new game). Tested without a picture: `tests/fakeScene.ts`. |
+| `apps/game-3d/web/` | The page: `main.ts` (start), `gameView.ts` (the shared controller with this page's parts), `playScene.ts` (`GameScene` in 3D), `aiming.ts` (what is under the mouse), `works.ts` (draws buildings, citizens, ghost and paths), `stage3d.ts` (the scene and the player's settings, for the menus), `network.ts` (weather, lights and belts in 3D), `folk.ts` and `heroBody.ts` (how people look), `buildingGeometry.ts`, `buildPhoto.ts`, `logPath.ts`, `plantFx.ts`, `worldLink.ts`, `stuckSign.ts` (sign over a building that needs the player). |
+| Page: start and lands | `libs/engine/game/startSpot.ts` (where a new game begins), `landOf.ts` (which land is drawn), `outingScene.ts` (the thing of the outing, in the world) |
 | Page: town and city | `townBatch.ts` (one mesh a block), `townView.ts` and `townProps.ts` (second towns), `townLaying.ts` and `streetWidth.ts` (a street in one gesture), `streetSheet.ts`, `pathSheet.ts` and `pathLooks.ts` (paved streets and paths), `shopFronts.ts`, `strollers.ts`, `crowd.ts` (passers-by), `traffic.ts`, `quarterSign.ts`, `scaffolds.ts` (house that just grew), `feast.ts` (new rank) |
-| Page: trains and belts | `trainView.ts`, `trainModels.ts`, `trainMesh.ts`, `trainTrack.ts`, `trainCurve.ts`, `trainStation.ts`, `trainLights.ts`, `trainDriver.ts` (see `libs/engine/game/TRAINS.md`); `beltView.ts`, `beltArm.ts`, `movingParts.ts` (parts that turn or rock) |
+| Page: trains and belts | `trainView.ts`, `trainModels.ts`, `trainMesh.ts`, `trainTrack.ts`, `trainCurve.ts`, `trainStation.ts`, `trainLights.ts` (see `libs/engine/game/TRAINS.md`); `beltView.ts`, `beltArm.ts`, `movingParts.ts` (parts that turn or rock) |
 | "To do" line | `libs/web/gameUi/todo.ts` (what to do now, tested alone), `tutorialView.ts` (the card: line, repair hint, visitor), `moments.ts` (banners); the tutorial (`tutorial.ts`) is its first steps |
-| `libs/engine/game/freeSpot.ts` | The free place beside a refused click (`gameView.ts`). |
+| `libs/engine/game/freeSpot.ts` | The free place beside a refused click (`play/hand.ts`). |
 | `iso-game/3d/placeable*.ts` | The buildings the player can place: `placeableData.ts` is the source (parts in `placeables/`: `industry`, `railway`, `signal`, `town`, `today`, `moving`, `spec`); `tools/writeConfigs.ts` writes it into `iso-config/batiments-posables/` in your formats. |
 | `apps/game-3d/web/{townView,crops,townGround,townLights,townPort}.ts` | The towns drawn: fields (stage from `libs/engine/game/crops.ts`), ground, night windows, fishing port and the ship that calls. |
 | `apps/game-3d/tools/` | `writeConfigs.ts` (above), `cut-icons.py` (cuts a sheet of icons into `libs/web/itemIconsData.ts`). `apps/generator-map/tools/`: `biome-plants.py` (plants by biome of the `bois-vallee` map), `formatMap.ts` (puts map files back in the stable writing). |
@@ -76,7 +77,7 @@ deno run -A apps/game-3d/essai/all.ts [port] [folder for the shots]       # ever
 
 1. The page shows and asks; `libs/engine/game` decides; the state changes only through `reduce`.
 2. One list per thing: keys in `settings.ts`, texts in the rules file, numbers in the rules file. A second list is a bug.
-3. `libs/web/gameUi/` never imports three.js nor a `3d/` folder, and the 3D views never dispatch an action. A file over 400 lines or with two jobs is split before a feature is added (`gameView.ts`, `works.ts`, `menus.ts` and `logPath.ts` are the next ones).
+3. `libs/web/gameUi/` never imports three.js nor a `3d/` folder, and the 3D views never dispatch an action. A file over 400 lines or with two jobs is split before a feature is added (`works.ts`, `menus.ts` and `logPath.ts` are the next ones).
 4. A change is proved by `deno test -A` (replay included) and the browser trials. Never change a save key (`zeoiso-partie-*`, `zeoiso-reglages`) or an id of the rules file: a player would lose a game.
 5. New comments and names are in English.
 
@@ -140,7 +141,7 @@ Lines added and removed since your first commit. The new files are not listed he
   `deno test -A --no-lock libs/web/gameUi/tests/atelier_test.ts` and listen on `/game-3d/sons.html`.
 - **Add a sound**: the JSON file, its name in `sound/catalog.ts` (`RENDER_ORDER`, and `LOOP_NAMES` for a loop), for a
   short one its name and fallback bip in `sound/effects.ts`, then who plays it (`sound/player.ts`, `sound/scene.ts`,
-  `web/soundScape.ts`). A module of his own (`mes-modules.js`): see `sound/atelier/README.md`.
+  `play/soundScape.ts`). A module of his own (`mes-modules.js`): see `sound/atelier/README.md`.
 - **How it plays**: `web/soundWorker.ts` computes all sounds once the world is entered; until one is ready the old bip
   plays. At most 24 sounds at once, 3 of the same, pitch within 4 % (tunes keep theirs).
 
@@ -150,7 +151,7 @@ Lines added and removed since your first commit. The new files are not listed he
   times), plain values of older versions are read as they are and packed once. A save that cannot be written keeps the one
   before and tells the player (`start/saveProblem.ts`): no room left, or the same game written by another tab.
 - A new game has its own land, said by a code (`libs/engine/generator/map/lands.ts`); `landPicture.ts` draws the small
-  map in `web/landWorker.ts`. The older saves stay on `vallee495`. `nature.ts` makes a drawn land look natural, `dryPoint.ts` keeps a place of the story
+  map in `play/landWorker.ts`. The older saves stay on `vallee495`. `nature.ts` makes a drawn land look natural, `dryPoint.ts` keeps a place of the story
   out of the water, `landCheck.ts` says if a land is fair to start on; the choice on screen is `start/landPicker.ts`.
 
 ## People
