@@ -15,6 +15,10 @@ export const HEADGEAR: Vec3 = [0, 0.3, 1.45], PIT_WHEEL: Vec3 = [0.42, -0.3, 1.9
 export const DRUM: Vec3 = [-0.02, -0.2, 0.68];
 export const BEAM: Vec3 = [-0.1, 0.14, 1.45], CRANK: Vec3 = [-0.95, 0.32, 0.62], PUMP: Vec3 = [0.55, 0.45, 0.52];
 
+export const LADLE: Vec3 = [-0.36, 0.06, 1.42], SAW: Vec3 = [0.3, 0.2, 0.52], COIL: Vec3 = [0.25, 0.3, 0];
+export const GEAR_A: Vec3 = [-0.42, 0.32, 0.82], GEAR_B: Vec3 = [0.56, 0.32, 0.62], HOIST: Vec3 = [0.3, 0.05, 1.45], TABLE: Vec3 = [-0.5, 0.3, 0];
+export const REEL: Vec3 = [0.58, 0.28, 0.72], FAN: Vec3 = [0.62, -0.82, 1.17], ARM: Vec3 = [0.88, -0.02, 0.62], MIXER: Vec3 = [-0.62, 0.14, 0];
+
 const glow: Mover = { part: GLOW, pivot: [0, 0, 0], axis: [0, 0, 1], speed: 0, lamp: true };
 
 export const FORGED_HAND_MOVING: Record<string, Moving> = {
