@@ -1544,28 +1544,28 @@
         {
           "id": "partie",
           "title": "Démarrer une partie avec les règles du jeu",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "detail": "Une session, une carte, une horloge."
         },
         {
           "id": "scene-iso",
           "title": "Écrire la scène iso du pilote partagé",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
           "detail": "Elle répond aux mêmes demandes que la scène 3D."
         },
         {
           "id": "marcher",
           "title": "Marcher sur la même carte que la 3D",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "detail": "Eau, pentes et arbres bloquent pareil."
         },
         {
           "id": "enregistrer",
           "title": "Enregistrer et reprendre",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
@@ -1893,46 +1893,46 @@
         {
           "id": "epave",
           "title": "L'épave, sa fumée et sa fouille",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "cueillette",
           "title": "Cueillir en tenant le clic, avec l'outil qu'il faut",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "batir",
           "title": "Poser, tourner, construire, démonter, annuler",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "habitants",
           "title": "Habitants, maisons, repas et postes",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "sentiers",
           "title": "Sentiers et porteurs",
-          "state": "todo",
+          "state": "done",
           "effort": "S"
         },
         {
           "id": "tuto",
           "title": "Le tuto entier, avec ses flèches",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "detail": "Le même que la 3D ; il lui faut seulement la place à l'écran."
         },
         {
           "id": "preuve",
           "title": "Jouer l'âge 1 à la souris, du début à la fin",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Images de chaque étape et liste de ce qui bloque."
+          "detail": "Jouée à la souris de l'épave au totem, âge 2 atteint le 23/12 (carte I-KHHJJM5)."
         }
       ]
     },
