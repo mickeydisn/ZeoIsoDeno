@@ -190,8 +190,10 @@ export class GroundPictures {
       for (let i = 0; i < LAND_SIDE; i++) {
         for (let j = 0; j < LAND_SIDE; j++) {
           if (!only.has(tileKey(x0 + i, y0 + j))) continue;
-          const py = -(i + j) * SY - this.land.level(x0 + i, y0 + j) * LEVEL_PX;
-          clips.push([(i - j) * SX - SX - 1, py - 2 * SY - 34, 2 * SX + 2, 2 * SY + 36]);
+          const x = x0 + i, y = y0 + j, z = this.land.level(x, y), py = -(i + j) * SY - z * LEVEL_PX;
+          // down to the foot of its walls: the step of a path is on them
+          const wall = Math.max(0, z - Math.min(this.land.level(x - 1, y), this.land.level(x, y - 1))) * LEVEL_PX;
+          clips.push([(i - j) * SX - SX - 1, py - 2 * SY - 34, 2 * SX + 2, 2 * SY + 36 + wall]);
         }
       }
       ctx.save();

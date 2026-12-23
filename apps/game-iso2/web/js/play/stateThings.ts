@@ -7,7 +7,7 @@ import type { BuildDef, GameState, Placed, Rules } from "../../../../../libs/eng
 import { regrowPicture } from "../../../../../libs/engine/asset/isoLife/nature.ts";
 import { modelOf } from "../../../../../libs/engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { PLACEABLES } from "../../../../../libs/engine/generator/voxelBuilding/placeable/placeableData.ts";
-import { JOIN, type SceneGround, type SceneMark, type ScenePart, type SceneSprite, type SceneThing } from "../../../../../iso-game/protocol/scene.ts";
+import type { SceneMark, ScenePart, SceneSprite, SceneThing } from "../../../../../iso-game/protocol/scene.ts";
 import { harvestRuleFor } from "../../../../../libs/engine/game/rules.ts";
 import { regrowOf } from "../../../../../libs/engine/game/nourriture.ts";
 import { boxOf, turnDir } from "./marks.ts";
@@ -52,25 +52,6 @@ export function buildingThings(s: GameState, rules: Rules): SceneThing[] {
   return s.placed.flatMap((p): SceneThing[] => {
     const def = defs.get(p.build), thing = def && buildingThing(p, def);
     return thing ? [thing, ...flames(p, def), ...(def.salvage ? [] : siteBar(p))] : [];
-  });
-}
-
-const AROUND = [[1, 0, JOIN.NE], [0, 1, JOIN.NW], [-1, 0, JOIN.SW], [0, -1, JOIN.SE]] as const;
-
-/** The paths: each piece goes on into its neighbours, and the end of a path into the building it reaches. */
-export function pathThings(s: GameState): SceneGround[] {
-  const built = new Set(s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y))));
-  return Object.entries(s.paths).flatMap(([key, kind]): SceneGround[] => {
-    if ((kind as string) === "belt" || (kind as string) === "strap") return []; // the belts have their own drawing
-    const [x, y] = key.split(",").map(Number);
-    let joins = 0, doors = 0, n = 0;
-    for (const [dx, dy, bit] of AROUND) {
-      const near = tileKey(x + dx, y + dy);
-      if (near in s.paths) joins |= bit, n++;
-      else if (built.has(near)) doors |= bit;
-    }
-    if (n <= 1) joins |= doors;
-    return [{ kind: "ground", id: `path-${key}`, x, y, look: kind === "rail" || kind === "erail" ? "rail" : "road", joins, label: `path_${kind}_${joins}`, dir: "NE" }];
   });
 }
 

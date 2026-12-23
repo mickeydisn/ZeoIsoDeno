@@ -12,7 +12,7 @@
 import type { Outing } from "@iso-engine/game/outings.ts";
 import type { QuarterId } from "@iso-engine/game/quarters.ts";
 import type { Trade } from "@iso-engine/game/trades.ts";
-import type { BuildDef, GameEvent, GameState, Point, Rules } from "@iso-engine/game/types.ts";
+import type { BuildDef, GameEvent, GameState, PathKind, Point, Rules } from "@iso-engine/game/types.ts";
 import type { StageMode } from "../stage.ts";
 
 /** A plant, a rock or a beast of the land. */
@@ -56,6 +56,8 @@ export interface RouteShown {
   bad: Point[];
   /** Those of `good` over water: a bridge. */
   wet: Point[];
+  /** What is laid, when it is not erased: a page may draw the very pieces. */
+  kind?: PathKind;
   /** It erases: `good` is shown as going away. */
   erase: boolean;
   /** The tiles of each building it will join. */

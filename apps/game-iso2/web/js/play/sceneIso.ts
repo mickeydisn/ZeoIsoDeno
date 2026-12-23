@@ -20,7 +20,7 @@ import { weatherAt } from "../../../../../libs/engine/game/weather.ts";
 import { plantPicture } from "../../../../../libs/engine/asset/isoLife/trees.ts";
 import type { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
 import { hasTrunk } from "../../../../../libs/engine/generator/map/plants.ts";
-import type { Aim, GameScene, PlantSeen, SceneCamera, SceneDrawing, SceneLand, SceneModels, SceneMood, ScenePlayer } from "../../../../../libs/web/gameUi/play/scene.ts";
+import type { Aim, GameScene, PlantSeen, RouteShown, SceneCamera, SceneDrawing, SceneLand, SceneModels, SceneMood, ScenePlayer } from "../../../../../libs/web/gameUi/play/scene.ts";
 import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
 import { DrawList } from "./drawList.ts";
 import { Effects } from "./effects.ts";
@@ -29,8 +29,9 @@ import { aimThings, plantUnder, ringOf, TILE_UP } from "./aim.ts";
 import { boxOf, type Earth, ghostThings, routeThings, squareThings, zoneThings } from "./marks.ts";
 import { nightAt } from "./night.ts";
 import { OutingIso } from "./outing.ts";
+import { pathThings, withRoute } from "./paths.ts";
 import { People } from "./people.ts";
-import { buildingThings, leftThings, pathThings } from "./stateThings.ts";
+import { buildingThings, leftThings } from "./stateThings.ts";
 import { dirOf, Walk } from "./walk.ts";
 
 /** What the scene asks of the drawing: `SceneClient` in the page, a list in a test. */
@@ -81,6 +82,8 @@ export class SceneIso implements GameScene {
   /** Changes of the land since the last picture. */
   private changed: Required<Omit<LandChange, "paint">> = { hide: [], show: [], level: [] };
   /** The tiles whose level the game changed, by who asked (`bld-<id>`, `earth`: the paths and the rails). */
+  /** The line in hand. */
+  private route: RouteShown | null = null;
   private flats = new Map<string, TileLevel[]>();
   private paths: unknown = null;
   private slow = 0;
@@ -106,6 +109,9 @@ export class SceneIso implements GameScene {
   /** The land with the levels its paths and rails gave it. */
   get gradedLand(): GameLand {
     return this.parts.land.land;
+  }
+  cold(at: Point): boolean {
+    return this.parts.land.cold(at);
   }
   get models(): SceneModels {
     return this.parts.models;
@@ -251,7 +257,12 @@ export class SceneIso implements GameScene {
     quarter: (q, at) => this.list.set("quarter", q && at ? [{ kind: "mark", id: "quarter", shape: "text", x: at.x, y: at.y, w: 1, h: 1, up: 90, text: q }] : []),
     zone: (zone) => this.list.set("zone", zoneThings(zone)),
     squares: (cells, color) => this.list.set("squares", squareThings(cells, color)),
-    route: (route) => this.list.set("route", routeThings(route)),
+    route: (route) => {
+      this.list.set("route", routeThings(route));
+      const before = this.route;
+      this.route = route;
+      if (route || before) this.drawPaths();
+    },
     outing: (o, me, dt) => {
       const done = this.outing.update(o, me, dt);
       this.list.set("outing", this.outing.things);
@@ -277,7 +288,7 @@ export class SceneIso implements GameScene {
     this.list.set("buildings", buildingThings(s, rules));
     // the pieces of path only change with the paths and the buildings
     const paths = `${Object.keys(s.paths).length}|${s.placed.length}|${s.placed.at(-1)?.id}|${Object.values(s.paths).join()}`;
-    if (paths !== this.paths) this.paths = paths, this.list.set("paths", pathThings(s));
+    if (paths !== this.paths || moved) this.paths = paths, this.drawPaths();
   }
 
   private update(dt: number, s: GameState, rules: Rules, me: Point): void {
@@ -332,6 +343,12 @@ export class SceneIso implements GameScene {
     if (!p) return;
     this.changed.hide.push([x, y]);
     this.effects.sway(x, y, this.pictureOf(p), () => !this.hidden.has(tileKey(x, y)) && this.changed.show.push([x, y]));
+  }
+
+  /** The paths laid and, as they will be, those of the line in hand. */
+  private drawPaths(): void {
+    const s = this.state();
+    if (s) this.list.set("paths", pathThings({ paths: withRoute(s.paths, this.route), placed: s.placed }, (x, y) => this.parts.land.levelAt(x, y)));
   }
 
   /** The levels `owner` gives to some tiles, in the place of those it gave before; none: the land as it was. Only what changes is drawn again. */

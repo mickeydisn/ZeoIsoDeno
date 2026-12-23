@@ -8,26 +8,38 @@ import { boxOf } from "./marks.ts";
 
 /** Px of a tile's height on the screen at zoom 1 (`screenOf` counts `up` in tiles). */
 export const TILE_UP = 64;
-/** Added to the distance of a plant out of reach: any in reach is before it. */
-const FAR = 1000;
+/** Half the width of a picture (px at zoom 1): the crown and the trunk of a tree, the rest. And how far beside it the mouse may be. */
+const CROWN = 26, TRUNK = 9, SMALL = 20, BESIDE = 12;
+/** The crown starts at this part of the height. */
+const LEAVES = 0.35;
 
-/** The plant whose picture, from its foot to its top, is the nearest to the mouse. In a wood they cover each other: those in reach of the hand come first. */
+/** How far (px) the mouse is from the picture of a plant whose foot is at (0, 0): 0 when it is on it. */
+function off(p: PlantSeen, dx: number, up: number, zoom: number): number {
+  const top = p.height * TILE_UP * zoom, trunk = p.tree && p.height > 1 && up < top * LEAVES;
+  return Math.hypot(Math.max(0, Math.abs(dx) - (p.tree && p.height > 1 ? trunk ? TRUNK : CROWN : SMALL) * zoom), Math.max(0, up - top, -up - 6 * zoom));
+}
+
+/**
+ * The plant under the mouse: of the pictures it is on, the one drawn on top, in reach of the hand or not; beside them
+ * all, the nearest. Only between trees that cover each other, the one in reach comes first (a thick wood).
+ */
 export function plantUnder(land: LandIso, screenOf: SceneCamera["screenOf"], zoom: number, sx: number, sy: number, tile: Point, inReach: (p: Point) => boolean): PlantSeen | null {
-  let best: PlantSeen | null = null, bestD = Infinity;
+  let top: PlantSeen | null = null, tree: PlantSeen | null = null, near: PlantSeen | null = null, nearest = BESIDE * zoom;
+  const front = (p: PlantSeen, q: PlantSeen | null) => !q || p.x + p.y < q.x + q.y;
   // a tall plant shows above its foot: those nearer than the ground under the mouse count too
-  for (let down = -1; down <= 8; down++) {
+  for (let down = -2; down <= 8; down++) {
     for (let across = -3; across <= 3; across++) {
       if ((down + across) & 1) continue;
       const p = land.plantAt(tile.x - (down + across) / 2, tile.y - (down - across) / 2);
       if (!p) continue;
-      const foot = screenOf(land.placeOf(p)), top = p.height * TILE_UP * zoom;
-      const d = Math.hypot(sx - foot.x, Math.max(0, sy - foot.y, foot.y - top - sy));
-      if (d > Math.max(12, (p.tree ? 26 : 22) * zoom)) continue;
-      const rank = d + (inReach(p) ? 0 : FAR);
-      if (rank < bestD) best = p, bestD = rank;
+      const foot = screenOf(land.placeOf(p)), d = off(p, sx - foot.x, foot.y - sy, zoom);
+      if (d === 0) {
+        if (front(p, top)) top = p;
+        if (p.tree && inReach(p) && front(p, tree)) tree = p;
+      } else if (d <= nearest) near = p, nearest = d;
     }
   }
-  return best;
+  return top?.tree && !inReach(top) && tree ? tree : top ?? near;
 }
 
 /** What is aimed at: a gold ring at the foot of a plant (red: out of reach), else the tile. */

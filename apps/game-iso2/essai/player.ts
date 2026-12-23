@@ -19,7 +19,7 @@ const WAY = `(tx, ty, near) => { const s = __iso.scene, l = __iso.land(), st = _
 
 /** `profile`: a folder that keeps the saves from one run to the next (a trial may only last 5 minutes). */
 export async function openGame(port: string, shots: string, profile?: string) {
-  const browser = await puppeteer.launch({ executablePath: EDGE, headless: true, ...(profile ? { userDataDir: profile } : {}), args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
+  const browser = await puppeteer.launch({ timeout: 120_000,  executablePath: EDGE, headless: true, ...(profile ? { userDataDir: profile } : {}), args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
   const page = await browser.newPage(), errors: string[] = [];
   await page.setViewport({ width: 1600, height: 900 });
   page.on("pageerror", (e: any) => errors.push(String(e.stack ?? e.message).slice(0, 400)));

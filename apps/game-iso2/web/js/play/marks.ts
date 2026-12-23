@@ -14,8 +14,11 @@ export interface Earth {
 
 const pairs = (cells: Point[]): [number, number][] => cells.map((c) => [c.x, c.y]);
 
-const tiles = (id: string, cells: Point[], color: string, edge = false): SceneThing[] =>
-  cells.length ? [{ kind: "mark", id, shape: "tiles", tiles: pairs(cells), color, edge }] : [];
+/** The pieces of the path are drawn already: only a tint over them. The belts are not. */
+const OVER = 0.16, BELT = /belt|strap/;
+
+const tiles = (id: string, cells: Point[], color: string, edge = false, alpha?: number): SceneThing[] =>
+  cells.length ? [{ kind: "mark", id, shape: "tiles", tiles: pairs(cells), color, edge, ...(alpha === undefined ? {} : { alpha }) }] : [];
 
 /**
  * Where the front of a building looks after `r` quarter turns: the first column of its sheet (NE) is the model as made,
@@ -55,7 +58,7 @@ export function routeThings(route: RouteShown | null): SceneThing[] {
   const wet = new Set(route.wet.map((c) => `${c.x},${c.y}`));
   return [
     ...(route.earth ? earthThings("route", route.earth) : []),
-    ...tiles("route-good", route.good.filter((c) => !wet.has(`${c.x},${c.y}`)), route.erase ? BAD : GOOD),
+    ...tiles("route-good", route.good.filter((c) => !wet.has(`${c.x},${c.y}`)), route.erase ? BAD : GOOD, false, route.kind && !BELT.test(route.kind) ? OVER : undefined),
     ...tiles("route-wet", route.wet, WATER),
     ...tiles("route-bad", route.bad, BAD),
     ...tiles("route-links", route.links.flat(), LINK, true),
