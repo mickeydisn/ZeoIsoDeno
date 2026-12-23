@@ -3,6 +3,7 @@ import { assetCellName, assetImageCells } from "../../sheetConfig.ts";
 import { effectCells, EFFECTS, FX_FRAMES } from "../effects.ts";
 import { BEAST_CELL, beastAnims, BEASTS } from "../animals.ts";
 import { NATURE, orePicture, regrowPicture } from "../nature.ts";
+import { ROCK_CELL, rockLook, rockPicture, ROCKS } from "../rocks.ts";
 import { cargoPlane, porter } from "../machines.ts";
 import { beltCell, BELTS, railCell, roadCell, ROADS } from "../track.ts";
 import { LEVEL, RAMP_CELL, rampCell, SIDE_CELL, sideImages } from "../relief.ts";
@@ -52,6 +53,28 @@ Deno.test("the group of a sheet cuts as many frames as each gesture has", () => 
 Deno.test("a sheet is the same from one bake to the next", () => {
   const draw = () => renderCell(astronautAnims()[1].draw(2), 45, PERSON_CELL).data;
   assertEquals(draw(), draw());
+});
+
+Deno.test("a rock of the map: stones of five shapes a size, dressed for the ground; ores of their own", () => {
+  const grounds = [[206, 188, 132], [90, 150, 60], [236, 242, 248], [128, 124, 120]];
+  assertEquals(grounds.map(rockLook), ["sand", "moss", "snow", "grey"]);
+  for (const size of ["stone_smallC", "stone_largeD", "stone_tallA", "rockSmall", "rockLarge", "rocksTall", "rocks"]) {
+    const drawn = new Set(Array.from({ length: 40 }, (_, seed) => rockPicture(`vox_${size}`, "moss", seed)!));
+    assert(drawn.size >= 5, size);
+    drawn.forEach((label) => assert(label in ROCKS, label));
+  }
+  for (const ore of ["stone", "coal", "iron", "copper", "clay", "oil"]) {
+    for (const state of ["", "_mid", "_low"]) {
+      for (const ground of grounds) assert(rockPicture(`vox_ore_${ore}${state}`, rockLook(ground), 3)! in ROCKS, ore + state);
+    }
+  }
+  assertEquals(rockPicture("vox_young_rock", "grey", 1), null);
+  assertEquals(rockPicture("vox_tree_oak", "grey", 1), null);
+  // nothing is cut by the sides of its cell
+  for (const [label, draw] of Object.entries(ROCKS)) {
+    const { data, width, height } = renderCell(draw(), 90, ROCK_CELL), solid = (x: number, y: number) => data[(y * width + x) * 4 + 3] > 0;
+    for (let i = 0; i < width; i++) assert(!solid(i, 0) && !solid(i, height - 1) && !solid(0, i) && !solid(width - 1, i), label);
+  }
 });
 
 Deno.test("a cut plant, a mined deposit: each state has a drawing", () => {

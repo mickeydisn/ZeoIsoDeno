@@ -77,6 +77,6 @@ export const NATURE: Record<string, () => Poly[]> = {
   vox_young_pine: () => grown(tree("pine", 0), 0.44),
   vox_young_bush: () => [[0, 0], [11, 6], [-8, 9], [4, -11]].flatMap(([x, y], i) => tuft([x, y, 0], 15 - i * 1.5, i & 1 ? LEAF : GREEN, 3.4)),
   vox_cut: () => [[0, 0], [12, 4], [-10, 8], [3, -12], [-9, -8]].flatMap(([x, y]) => tuft([x, y, 0], 6, DARK_LEAF, 2.4)),
-  vox_young_rock: () => [...ball([0, 0, 3], [11, 10, 7], 0x9aa3b4, 0), ...ball([10, -8, 1], [6, 6, 4], 0x7d8698, 0)],
+  vox_young_rock: () => [...ball([0, 0, 3], [11, 10, 7], 0x97897a, 0), ...ball([10, -8, 1], [6, 6, 4], 0x827a6b, 0)],
   ...Object.fromEntries(FIELD_STAGES.map((s) => [`vox_field_${s}`, () => field(s)])),
 };

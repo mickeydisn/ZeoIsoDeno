@@ -13,6 +13,7 @@ import { type Cell, lifeGroup, lifeSheet, renderCell } from "@iso-engine/asset/i
 import { beltImages, pathImages, railImages } from "@iso-engine/asset/isoLife/track.ts";
 import { RAMP_CELL, rampImages, SIDE_CELL, sideImages } from "@iso-engine/asset/isoLife/relief.ts";
 import { rampCars, rampPoles } from "./ramps.ts";
+import { ROCK_CELL, ROCK_GROUP, ROCKS } from "@iso-engine/asset/isoLife/rocks.ts";
 import { ARM_CELL, armAnims, WORKS, RAISED } from "@iso-engine/asset/isoLife/works.ts";
 import { EFFECTS, effectCells, FX_CELL } from "@iso-engine/asset/isoLife/effects.ts";
 import { SEASONS_OF, SPECIES, type Species, tree, treeLabel } from "@iso-engine/asset/isoLife/trees.ts";
@@ -63,6 +64,7 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   vehicles: jobs(vehicleJobs),
   loads: jobs(loadJobs),
   nature: rows(NATURE_GROUP, STILL, () => stills(NATURE)),
+  rocks: rows(ROCK_GROUP, ROCK_CELL, () => Object.entries(ROCKS).map(([label, draw]) => ({ label, cells: [0, 90, 180, 270].map((h) => renderCell(draw(), h, ROCK_CELL)) }))),
   trees,
   effects: rows("life_fx", FX_CELL, () => Object.keys(EFFECTS).map((name) => ({ label: `fx_${name}`, animated: true, cells: effectCells(name) }))),
   icons: async () => {

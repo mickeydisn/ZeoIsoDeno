@@ -7,7 +7,7 @@ import { dirOf } from "./walk.ts";
 /** Seconds the deer runs to its next place, and the star falls: nothing can be touched before. */
 const RUN = 2.5, FALL = 2.2;
 /** What shows each kind of outing. No drawing of its own yet for the wreck, the seam and the stock: a thing of the land that looks like it. */
-const LOOK: Record<string, string> = { hunt: "beast_deer_stand", lost: "man_none_f_stand", star: "vox_ore_iron", seam: "vox_ore_coal", wreck: "good_crate", storm: "good_crate" };
+const LOOK: Record<string, string> = { hunt: "beast_deer_stand", lost: "man_none_f_stand", star: "rock_ore_iron", seam: "rock_ore_coal", wreck: "good_crate", storm: "good_crate" };
 
 export class OutingIso {
   held = 0;
