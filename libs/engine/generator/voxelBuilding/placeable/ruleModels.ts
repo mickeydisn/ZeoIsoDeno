@@ -1,0 +1,26 @@
+/**
+ * Every placeable model a game of these rules can show, with the first age that shows it: what needs an iso
+ * sheet. Pure.
+ */
+import type { BuildDef } from "../../../game/types.ts";
+import { BLOCKS, HUTS } from "../../../game/eraLook.ts";
+import { modelOf } from "./buildingModel.ts";
+import { PLACEABLES } from "./placeableData.ts";
+
+export function ruleModels(builds: BuildDef[]): { model: string; age: number }[] {
+  // age 99: never built by the player (the wreck of the start)
+  const last = Math.max(1, ...builds.map((b) => b.age).filter((a) => a < 99)), found = new Map<string, number>();
+  const take = (model: string | null, age: number) => {
+    if (model && age < (found.get(model) ?? Infinity)) found.set(model, age);
+  };
+  for (const def of builds) {
+    for (let age = def.age; age <= last; age++) {
+      const many = def.building === "campement_a" ? HUTS.length : def.building === "immeuble_a" ? BLOCKS.length : 1;
+      for (let n = 0; n < many; n++) take(modelOf(def, n, age), age);
+    }
+    // a wreck draws the model of its own name (as the 3D game does)
+    if (def.salvage && PLACEABLES.some((p) => p.id === def.id)) take(def.id, 1);
+  }
+  take("chantier", 1);
+  return [...found].map(([model, age]) => ({ model, age })).sort((a, b) => a.age - b.age || a.model.localeCompare(b.model));
+}

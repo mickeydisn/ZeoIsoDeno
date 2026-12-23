@@ -50,6 +50,9 @@ export type TypeAssetImageConfig = {
   "8axes"?: boolean;
   /** Folder groups: the image's own PNG, in the folder `src`. */
   file?: string;
+  /** Whole-footprint pictures (buildings): tiles taken, and where the footprint's middle is in the cell (px). */
+  footprint?: [number, number];
+  anchor?: [number, number];
 };
 
 export type TypeAssetGroupConfig = {
