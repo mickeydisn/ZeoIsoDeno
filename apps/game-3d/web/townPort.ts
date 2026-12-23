@@ -1,19 +1,23 @@
 /**
  * The fishing port of a town by the water: a wooden quay on piles and its pier, a crane, drying nets and
  * baskets on the bank, small boats moored and rocking. While a link by water brings goods to the town,
- * a sailing ship calls: it comes alongside, the crane sets its crates on the quay, and it leaves.
+ * a sailing ship calls: it comes alongside, the crane sets its loads on the quay, and it leaves.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { Port } from "@iso-engine/game/townPlan.ts";
 import { linkRate } from "@iso-engine/game/towns.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
-import { cargoOf } from "@iso-game/3d/cargo.ts";
 
 /** Seconds of one call of the ship: coming, unloading at the quay, leaving, away. */
 export const CALL = { come: 14, lie: 12, go: 14, away: 8 };
-/** Crates of one call. */
-export const CRATES = 3;
+/** Loads of one call: crates, sacks, barrels. */
+const LOADS = ["bourgade_load_crate", "bourgade_load_sacks", "bourgade_load_cask"];
+export const CRATES = LOADS.length;
+/** Where each one stands on the ship (the drawing's x to the bow, y across), and on the quay (out, side). */
+const DECK: [number, number][] = [[0.66, 0], [-0.2, -0.08], [1.05, 0]], QUAY: [number, number][] = [[0.8, -0.55], [0.8, -1.15], [0.35, -0.35]];
+/** Height of the ship's deck above its keel, and of the quay's boards above the water. */
+const DECK_HEIGHT = 0.36, QUAY_HEIGHT = 0.25;
 
 /** How far the ship comes from, at most (tiles). */
 const FROM = 9;
@@ -68,12 +72,11 @@ export class TownPort {
   readonly group = new THREE.Group();
   private boats: THREE.Mesh[] = [];
   private caller?: THREE.Mesh;
-  private crates: THREE.Mesh[] = [];
+  private loads: THREE.Object3D[] = [];
   private crane?: THREE.Object3D;
   private way = { out: 1, side: 0, far: FROM };
-  private crate = new THREE.BoxGeometry(0.36, 0.3, 0.36);
-  private load = new THREE.MeshLambertMaterial();
   private built = "";
+  private at = new THREE.Vector3();
 
   constructor(private height: (x: number, z: number) => number | null, private material: THREE.Material, private shadows: boolean, private shape: (id: string) => THREE.BufferGeometry | null, private wet: (x: number, y: number) => boolean = () => true) {}
 
@@ -115,8 +118,7 @@ export class TownPort {
         if (boat) this.boats.push(boat);
       }
       this.caller = this.set(p, "voilier", 4, -0.5, water, face + Math.PI / 2);
-      this.crates = Array.from({ length: CRATES }, () => new THREE.Mesh(this.crate, this.load));
-      this.group.add(...this.crates);
+      this.loads = LOADS.flatMap((id) => this.set(p, id, 0, 0, water) ?? []);
     }
     this.boats.forEach((b, i) => {
       b.position.y = water + Math.sin(now * 1.3 + i * 2) * 0.025;
@@ -131,18 +133,18 @@ export class TownPort {
       this.caller.position.set(x, water + Math.sin(now) * 0.02, z);
       this.caller.visible = comes && call.seen;
     }
-    // lighter than the goods' own colour: a crate of wood must show on a wooden deck
-    if (goods !== null) this.load.color.setHex(cargoOf(goods).colour).offsetHSL(0, 0.1, 0.2);
     let lifted = 0;
-    this.crates.forEach((c, i) => {
+    this.loads.forEach((load, i) => {
       // on the deck while the ship comes, then over to the quay one by one, carried away while it is gone
       const k = crateWay(i, call.done);
       if (k > 0 && k < 1) lifted = Math.sin(Math.PI * k);
-      // still aboard, a crate moves with the ship
-      const aboard = k > 0 ? 0 : call.out / FROM * this.way.far;
-      const [x, z] = place(3 - 2.4 * k + this.way.out * aboard, (-1.1 + 0.6 * i) * (1 - k) + (-0.9 + 0.55 * (i - 1)) * k + this.way.side * aboard);
-      c.position.set(x, water + 0.4 + Math.sin(Math.PI * k) * 1.1, z);
-      c.visible = comes && call.seen;
+      load.visible = comes && call.seen && !!this.caller;
+      if (!this.caller) return;
+      // its place on the deck, in the ship's own frame: it goes where the ship goes
+      const [dx, dz] = DECK[i], deck = this.at.set(dx, DECK_HEIGHT, dz).add(this.caller.children[0].position)
+        .applyEuler(this.caller.rotation).add(this.caller.position);
+      const [x, z] = place(...QUAY[i]), y = water + QUAY_HEIGHT;
+      load.position.set(deck.x + (x - deck.x) * k, deck.y + (y - deck.y) * k + Math.sin(Math.PI * k) * 0.9, deck.z + (z - deck.z) * k);
     });
     // a small port has no crane until goods come by water
     if (this.crane) this.crane.visible = rank >= 2 || comes;

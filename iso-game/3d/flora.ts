@@ -17,8 +17,8 @@
  *   grass, rock), not the bark or the petals.
  *
  * A label with no model (an old key) is drawn as the old green cone.
- * Each model also has a proxy for the chunks farther away: a crown as crossed
- * cards of leaves, a spiky plant as its own triangles thinned (farLeaves.ts), 8 triangles for a stone. Configs and lib are only read.
+ * Each model also has a proxy for the chunks farther away: an egg or a diamond of 8 or 22 triangles (in
+ * its crown and trunk colours), a spiky plant as its own triangles thinned. Configs and lib are only read.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
@@ -31,8 +31,8 @@ import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { canvasFilterStrToValue } from "@iso-engine/asset/assetFilter.ts";
 import { oreMaterial } from "./oreFx.ts";
 import { envGeometry } from "../../libs/3d/voxelEnvThree.ts";
-import { LEAF_DEFAULTS, leafyTree, sprigDepth, sprigSheet } from "../../libs/3d/look/leaves.ts";
-import { farLeaves, thinned } from "../../libs/3d/look/farLeaves.ts";
+import { LEAF_DEFAULTS, LEAF_UV, leafyTree, PLAIN_UV, sprigDepth, sprigSheet } from "../../libs/3d/look/leaves.ts";
+import { thinned } from "../../libs/3d/look/thinned.ts";
 import { BUMP_GLSL } from "../../libs/3d/look/light.ts";
 
 /** Shapes per label (the model's seed, seed + 1, ...). */
@@ -59,6 +59,8 @@ export const isOre = (label: string): boolean => label.startsWith("vox_ore_");
 export const FLORA_SHRINK = 1 / 6;
 /** Under this height in the world (before `FLORA_SHRINK`) an item is small (pebbles): no proxy, drawn only near. */
 const SMALL = 0.3;
+/** The far trees' crowns are this much lighter: they have no sprigs to catch the sun. */
+const FAR_LIGHT = 1.5;
 /** Lighter than this (triangles), a plant keeps its own shape at a middling distance. */
 const MID_TRIS = 120;
 /** Quarter turns of each direction (the Voxel Environment's DIR_TURNS). */
@@ -238,8 +240,7 @@ const LEAF_FRAGMENT = /* glsl */ `
 
 /** The models that are trees (a trunk and a crown), not tufts nor cacti. */
 const TREE_KINDS = new Set(["broadleaf", "pine", "cone"]);
-/** Far shapes: round crowns in leaf cards, spiky plants in their own triangles thinned (the others: a diamond). */
-const CROWN_KINDS = new Set([...TREE_KINDS, "blocks"]);
+/** The kinds whose far shape is their own triangles, thinned (spiky.ts). */
 const SPIKY_KINDS = new Set(["tuft", "palm"]);
 
 /** The material of every item: vertex colours, the instance colour as the colour filter, the wind. */
@@ -285,25 +286,73 @@ export function floraMaterial(wind: WindUniforms): THREE.MeshPhongMaterial {
   return mat;
 }
 
-/** A cheap stand-in of a mesh: its own leaves in crossed cards, else a diamond as wide and tall as it. */
+/** A cheap stand-in of a mesh, as wide and tall as it, trunk colour at the foot, crown colour above. */
 function proxyOf(mesh: EnvMesh, kind: string, big: boolean): FloraShape {
-  const leaves = CROWN_KINDS.has(kind) ? farLeaves(envGeometry(mesh)) : SPIKY_KINDS.has(kind) ? thinned(envGeometry(mesh), big ? 70 : 24) : null;
-  if (leaves) return { geo: leaves, tris: leaves.getAttribute("position").count / 3 };
+  // a spiky plant keeps its own triangles, fewer: an egg or a diamond (a green pyramid) would not look like it
+  if (SPIKY_KINDS.has(kind)) {
+    const geo = thinned(envGeometry(mesh), big ? 70 : 24);
+    return { geo, tris: geo.getAttribute("position").count / 3 };
+  }
+  const tree = TREE_KINDS.has(kind), pine = kind === "pine";
   const p = mesh.positions, col = mesh.colors;
   let top = 0, r = 0.05;
-  const color = [0, 0, 0];
   for (let i = 0; i < p.length; i += 3) {
     top = Math.max(top, p[i + 2]);
     r = Math.max(r, Math.hypot(p[i], p[i + 1]));
-    for (let k = 0; k < 3; k++) color[k] += col[i + k] / (p.length / 3);
   }
-  // y-up: a diamond of 8 triangles
-  const ring = [0, 1, 2, 3].map((i) => [r * 0.8 * Math.cos(i * Math.PI / 2), top * 0.55, -r * 0.8 * Math.sin(i * Math.PI / 2)]);
-  const pos = ring.flatMap((a, i) => [[0, 0, 0], ring[(i + 1) % 4], a, [0, top, 0], a, ring[(i + 1) % 4]]).flat();
+  // mean colour of the vertices under and over a third of the height
+  const low = [0, 0, 0, 0], high = [0, 0, 0, 0];
+  for (let i = 0; i < p.length / 3; i++) {
+    const a = p[i * 3 + 2] < top / 3 ? low : high;
+    for (let k = 0; k < 3; k++) a[k] += col[i * 3 + k];
+    a[3]++;
+  }
+  const mean = (a: number[]) => [a[0] / a[3], a[1] / a[3], a[2] / a[3]];
+  const crown = (high[3] ? mean(high) : mean(low)).map((x) => Math.min(1, x * (tree ? FAR_LIGHT : 1))), foot = low[3] ? mean(low) : crown;
+  // y-up: an egg of 16 triangles on a trunk of 6 for a tree (its light rounded: a crown, not a crystal),
+  // a diamond of 8 for the rest
+  const pos: number[] = [], cols: number[] = [], nor: number[] = [], marks: number[] = [], uvs: number[] = [];
+  const low3 = pine ? 0.14 : 0.3;
+  const levels = tree ? (pine ? [[0, 0.1], [0.95, 0.2], [0.55, 0.55], [0, 1]] : [[0, 0.26], [0.86, 0.46], [0.8, 0.8], [0, 1]]) : [[0, 0], [0.8, 0.55], [0, 1]];
+  const at = (k: number, i: number): number[] => {
+    const a = ((i % 4) + (k % 2) * 0.5) * (Math.PI / 2), w = levels[k][0] * r;
+    return [w * Math.cos(a), levels[k][1] * top, -w * Math.sin(a)];
+  };
+  const put = (k: number, i: number) => {
+    const p = at(k, i), y = (levels[k][1] - 0.55) / 0.45, c = levels[k][1] < 0.2 ? foot : crown;
+    const n = [p[0] / r, y * 0.8, p[2] / r], l = Math.hypot(...n) || 1;
+    pos.push(...p), cols.push(...(tree ? crown : c)), nor.push(n[0] / l, n[1] / l, n[2] / l), marks.push(1);
+    // the sprig sheet wrapped round the egg: a leafy skin, holes along its edge
+    const turn = (uvs.length / 2 % 3) * (Math.PI * 2 / 3) + Math.floor(uvs.length / 6);
+    uvs.push(LEAF_UV.u + LEAF_UV.du * 0.93 * Math.cos(turn), LEAF_UV.v + LEAF_UV.dv * 0.93 * Math.sin(turn));
+  };
+  // a trunk of three sides
+  if (tree) {
+    for (let i = 0; i < 3; i++) {
+      const q = (j: number, y: number) => {
+        const a = (j % 3) * (Math.PI * 2 / 3), w = r * 0.13;
+        pos.push(w * Math.cos(a), y * top, -w * Math.sin(a)), cols.push(...foot), nor.push(Math.cos(a), 0, -Math.sin(a)), marks.push(0.5), uvs.push(...PLAIN_UV);
+      };
+      q(i, 0), q(i + 1, 0), q(i, low3 + 0.12), q(i + 1, 0), q(i + 1, low3 + 0.12), q(i, low3 + 0.12);
+    }
+  }
+  const last = levels.length - 1;
+  for (let i = 0; i < 4; i++) {
+    put(1, i), put(0, i), put(1, i + 1);
+    put(last - 1, i), put(last - 1, i + 1), put(last, i);
+    for (let k = 1; k < last - 1; k++) {
+      put(k, i), put(k, i + 1), put(k + 1, i);
+      put(k, i + 1), put(k + 1, i + 1), put(k + 1, i);
+    }
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: pos.length / 3 }, () => color).flat(), 3));
-  g.computeVertexNormals();
+  g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+  if (tree) {
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute("aCrown", new THREE.Float32BufferAttribute(marks, 1));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  } else g.computeVertexNormals();
   g.computeBoundingSphere();
   return { geo: g, tris: pos.length / 9 };
 }

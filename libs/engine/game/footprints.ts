@@ -17,7 +17,7 @@ const SIZES = new Map<string, { w: number; h: number }>([
   ...by(2, 3, "cabane_a roue_eau"),
   ...by(3, 3, "hutte_chef four_lentilles cordier charpentier tailleur graveur grenier mine_fer mine_charbon cabane_b metier_tisser glaisiere ecole alchimiste forge charpenterie maison_colombages four_pain beffroi mine_cuivre papeterie relieur lavoir_sable saunerie verrerie acierie moulin_vent observatoire poulieur boussolier caisserie cartographe fromagerie verger conserverie_gres phare taillerie_engrenages tuyauterie chaudronnerie atelier_machines bureau_dessin machine_vapeur fonderie_vapeur scierie_vapeur laminoir chantier_traverses wagonnerie atelier_locomotives ferblanterie conserverie moulin_vapeur trefilerie aimanterie atelier_dynamos serre_cristaux lamperie fabrique_batteries laboratoire_radio studio chambre_froide puits_petrole raffinerie plasturgie four_alliages usine_circuits centre_calcul atelier_coques atelier_moteurs usine_rations usine_carburant champ_solaire base_robots"),
   ...by(4, 4, "grande_halle entrepot entrepot_tri port caravanserail grande_forge gare centrale antenne"),
-  ...by(1, 1, "bourgade_well bourgade_fence bourgade_gate bourgade_scarecrow"),
+  ...by(1, 1, "bourgade_well bourgade_fence bourgade_gate bourgade_scarecrow bourgade_load_crate bourgade_load_sacks bourgade_load_cask"),
   ...by(2, 1, "bourgade_stall bourgade_nets"),
   ...by(2, 2, "bourgade_quay bourgade_crane"),
   ...by(5, 5, "viaduc aeroport pas_de_tir"),

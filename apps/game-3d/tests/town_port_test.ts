@@ -30,7 +30,7 @@ Deno.test("port: it arrives, unloads crate after crate, and leaves", () => {
   // while the ship comes its crates are aboard, not waiting over the berth
   const crates = view.group.children.slice(-CRATES), ship = view.group.children.at(-CRATES - 1)!;
   view.update(port, 2, whole + 2, "wood");
-  for (const c of crates) assert(c.position.distanceTo(ship.position) < 1.5);
+  for (const c of crates) assert(c.position.distanceTo(ship.position) < 2);
   view.update(port, 2, CALL.come + 2, null);
   view.group.traverse((o) => assert(!(o as THREE.Mesh).isMesh || o.parent !== view.group || !o.visible));
 });
