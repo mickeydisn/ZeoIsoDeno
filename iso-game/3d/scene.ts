@@ -32,6 +32,7 @@ import { seasonLook } from "../../libs/3d/look/season.ts";
 import { Fall } from "./fall.ts";
 import { addWallTexture } from "./wallFx.ts";
 import { paintWhenReady } from "./shaderWarm.ts";
+import { gateShaders } from "./shaderGate.ts";
 import { loadTexturePack } from "./texturePack.ts";
 
 /** Wall colours of the buildings, picked by building number. */
@@ -55,6 +56,8 @@ export type Mode = "free" | "player" | "satellite";
 export class Scene3D {
   readonly actors = new Actors();
   private renderer = new THREE.WebGLRenderer({ antialias: true });
+  /** No frame waits for a shader: what is not linked yet is drawn a little later. */
+  readonly shaders = gateShaders(this.renderer);
   private scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(FOV, 1, 1, 8000);
   private controls: OrbitControls;

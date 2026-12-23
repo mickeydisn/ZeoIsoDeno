@@ -1,8 +1,9 @@
 /** Factories of ages 7 and 8: cannery, tin works, radio laboratory, tape studio (3 x 3). */
+import { count } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { rod } from "./camp.ts";
 import { bay, beam, block, boiler, gauge, glowWindow, pipe, rivets, stack, stain, tagged, wheel } from "./forgedParts.ts";
-import { chest, count, court, dial, house, keg, vat } from "./forgedCraftParts.ts";
+import { chest, court, dial, house, keg, vat } from "./forgedCraftParts.ts";
 import { CAN_TABLE, ROLLER, ROCK, STAMP, STUDIO_A, STUDIO_B, TUNER, TURN } from "./forgedMoving.ts";
 import { ring } from "./forgedRound.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";

@@ -5,9 +5,6 @@ import { beam, block, courses, foot, glowWindow, ladder, lampPost } from "./forg
 import { ring } from "./forgedRound.ts";
 import { box, cyl } from "./hameauOutils.ts";
 
-/** How many of `n` goods a fill (0..1) shows. */
-export const count = (fill: number, n: number): number => Math.ceil(fill * n);
-
 /** The floor of a `n` x `n` building: worn light paving, a lamp on each front corner and one at the back. */
 export function court(n: number, seed: number): Primitive[] {
   const a = n / 2 - 0.14;

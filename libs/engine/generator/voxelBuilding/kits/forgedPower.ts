@@ -2,6 +2,7 @@
  * The worked works of the electric age (3 x 3): crystal greenhouse, magnet works, dynamo
  * works and battery works. An open dome, a great horseshoe, a bare copper rotor, open vats.
  */
+import { count } from "./worksParts.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { rod } from "./camp.ts";
 import { bay, beam, block, foot, gauge, glowWindow, lampPost, pipe, rivets, stain, tagged, wheel } from "./forgedParts.ts";
@@ -10,8 +11,6 @@ import { ring } from "./forgedRound.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
 
 const lamps = (): Primitive[] => [...lampPost(-1.32, 1.05, 1.1), ...lampPost(1.32, 1.05, 1.1)];
-const count = (fill: number, n: number) => Math.round((fill / 100) * n);
-
 /** A pointed crystal standing on (x, y, z), leaning by (lx, ly). */
 const crystal = (role: string, x: number, y: number, z: number, r: number, h: number, lx = 0, ly = 0): Primitive[] => [
   rod([x, y, z], [x + lx, y + ly, z + h], r, r, role, 6), rod([x + lx, y + ly, z + h], [x + lx * 1.3, y + ly * 1.3, z + h * 1.35], r, 0.01, role, 6),

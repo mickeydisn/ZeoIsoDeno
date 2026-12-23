@@ -357,9 +357,29 @@ function harvest(c: Ctx, a: Extract<Action, { type: "harvest" }>) {
   const n = Math.min(step, total - taken);
   const r = add(s.inventory, rules.items, rule.gives.id, n);
   if (r.left > 0) throw new Refusal("bag_full");
-  s.inventory = r.inv;
   s.lastGesture = s.time;
-  made(c, rule.gives.id, n);
+  takePlant(c, a, rule, total, n, r.inv);
+  // a held click: the same gesture takes the neighbours that give the same thing, as long as the bag has room
+  for (const near of (a.near ?? []).slice(0, NEAR_MOST)) {
+    if (!finite(near.x, near.y) || Math.hypot(near.x - a.x, near.y - a.y) > 1.5 || tileKey(near.x, near.y) in s.harvested) continue;
+    const other = harvestRuleFor(rules, near.sheet, near.label);
+    if (other?.gives?.id !== rule.gives.id) continue;
+    const all = c.view?.amount?.(near.x, near.y) ?? other.gives.n;
+    const m = Math.min(Math.ceil(other.gives.n / hitsNeeded(other, s, rules)), all - (s.hits[tileKey(near.x, near.y)] ?? 0));
+    const got = add(s.inventory, rules.items, rule.gives.id, m);
+    if (got.left === 0 && m > 0) takePlant(c, near, other, all, m, got.inv);
+  }
+}
+
+/** Neighbours taken by one gesture of a held click, at most. */
+const NEAR_MOST = 2;
+
+/** `n` pieces of one plant go into the bag (`bag`: the bag with them); the plant falls when it has given all. */
+function takePlant(c: Ctx, a: { x: number; y: number }, rule: HarvestRule, total: number, n: number, bag: GameState["inventory"]) {
+  const { s, rules } = c;
+  const item = rule.gives!.id, key = tileKey(a.x, a.y), taken = s.hits[key] ?? 0;
+  s.inventory = bag;
+  made(c, item, n);
   const done = taken + n >= total;
   if (done) {
     const back = regrowOf(s, rule, key); // a wild tree cut does not come back; a planted one does
@@ -371,9 +391,16 @@ function harvest(c: Ctx, a: Extract<Action, { type: "harvest" }>) {
       s.inventory = g.inv;
       if (g.left < more.n) c.events.push({ type: "gain", item: more.id, n: more.n - g.left });
     }
+    // now and then a plant hides something more (the same plant of the same world always does)
+    const find = rule.find;
+    if (find && (((s.seed ?? 1) ^ Math.imul(a.x, 73856093) ^ Math.imul(a.y, 19349663)) >>> 0) % find.every === 0) {
+      const g = add(s.inventory, rules.items, find.id, find.n);
+      s.inventory = g.inv;
+      if (g.left < find.n) c.events.push({ type: "gain", item: find.id, n: find.n - g.left }, { type: "found", item: find.id });
+    }
   } else s.hits[key] = taken + n;
-  c.events.push({ type: "gesture", x: a.x, y: a.y, item: rule.gives.id, n, done, regrow: regrowOf(s, rule, key) });
-  c.events.push({ type: "gain", item: rule.gives.id, n });
+  c.events.push({ type: "gesture", x: a.x, y: a.y, item, n, done, regrow: regrowOf(s, rule, key) });
+  c.events.push({ type: "gain", item, n });
 }
 
 // ---------- tools of the posts ----------

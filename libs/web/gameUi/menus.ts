@@ -173,10 +173,12 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     // the title shows at once: the world is drawn behind it
     if (started && !wanted && !direct) return showTitle();
     const target = ready ? 1 : Math.min(0.92, (started ? 0.12 : 0.04) + 0.8 * (p.total ? p.ready / p.total : 0));
+    const before = shown;
     shown = Math.min(1, shown + Math.max(0.004, (target - shown) * 0.12));
-    shown = Math.min(shown, target < 1 ? target : 1);
+    // never back: the total grows as new shaders are asked for
+    shown = Math.max(before, Math.min(shown, target < 1 ? target : 1));
     loadBar.style.width = `${Math.round(shown * 100)}%`;
-    loadText.textContent = !started ? "Lecture des données…" : ready ? "Presque prêt…" : p.total ? `Terrain : ${p.ready} sur ${p.total} morceaux` : "Le terrain se dessine…";
+    loadText.textContent = !started ? "Lecture des données…" : ready ? "Presque prêt…" : p.total ? `Préparation : ${p.ready} sur ${p.total}` : "Le terrain se dessine…";
     if (ready && shown >= 0.995) {
       if (wanted) {
         wanted = false;

@@ -1,8 +1,9 @@
 /** The warm craft houses of the caravans, part 1 (3 x 3): cheese, orchard, maps, compasses. Each tool giant, outside. */
+import { count } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { rock, rod } from "./camp.ts";
 import { bay, beam, block, heap, pipe, rivets, stain, tagged, wheel } from "./forgedParts.ts";
-import { bag, chest, count, court, dial, house, keg, vat } from "./forgedCraftParts.ts";
+import { bag, chest, court, dial, house, keg, vat } from "./forgedCraftParts.ts";
 import { CHEESE, COMPASS, GLOBE, PRESS, ROCK, TURN } from "./forgedMoving.ts";
 import { ring } from "./forgedRound.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";

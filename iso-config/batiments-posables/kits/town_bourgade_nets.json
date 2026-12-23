@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "town",
+  "style": "lowpoly",
+  "description": "Town: a drying net and baskets of fish. 2 x 1.",
+  "palette": {},
+  "params": {
+    "piece": "bourgade_nets"
+  }
+}

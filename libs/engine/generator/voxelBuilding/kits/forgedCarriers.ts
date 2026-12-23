@@ -1,8 +1,9 @@
 /** The warm craft houses of the caravans, part 2 (3 x 3): pulleys, crates, stoneware preserves. */
+import { count } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { rod } from "./camp.ts";
 import { bay, beam, block, glowWindow, heap, stack, stain, tagged, wheel } from "./forgedParts.ts";
-import { bag, chest, count, court, house, keg } from "./forgedCraftParts.ts";
+import { bag, chest, court, house, keg } from "./forgedCraftParts.ts";
 import { CRATE_SAW, PULLEY, ROCK, SEALER, TURN } from "./forgedMoving.ts";
 import { ring } from "./forgedRound.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";

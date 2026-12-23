@@ -44,7 +44,7 @@ export interface Train {
   /** The player drives: 1 forward, 0 brake; absent: the schedule. */
   gas?: number;
   /** Why it does not move. */
-  why?: "no_path" | "blocked" | "deadlock" | "no_fuel" | "no_schedule";
+  why?: "no_path" | "blocked" | "deadlock" | "no_fuel" | "no_schedule" | "no_goods" | "stores_full";
 }
 
 export interface Rail {

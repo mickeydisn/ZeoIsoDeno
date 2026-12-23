@@ -91,6 +91,8 @@ export interface HarvestRule {
   wild?: number | null;
   /** Something more the last gesture gives once the research `needs` is done (the seeds of a cut tree), while the village holds fewer than `most`. */
   bonus?: { id: string; n: number; needs: string; most?: number };
+  /** A small surprise: one plant in `every` also gives this. */
+  find?: { id: string; n: number; every: number };
   /**
    * The family of tools (named by one of its items) that makes it faster. With `tier`, only tools
    * of that tier or more count. An item without `use`: own it, gestures divided by `speed`.
@@ -763,7 +765,7 @@ export type Action =
   | WorldAction // fog, parts, villages, towns, launch (worldTypes.ts)
   | LifeAction
   | { type: "move"; x: number; y: number }
-  | { type: "harvest"; x: number; y: number; sheet: string; label: string }
+  | { type: "harvest"; x: number; y: number; sheet: string; label: string; near?: { x: number; y: number; sheet: string; label: string }[] }
   | { type: "equip"; id: number }
   | { type: "craft"; recipe: string; n?: number }
   | { type: "cancel"; index: number }
@@ -815,6 +817,7 @@ export type GameEvent =
   | LifeEvent
   | { type: "refused"; action: Action["type"]; reason: string; text: string }
   /** One gesture on a plant: what it gave, and whether the plant is now gone. */
+  | { type: "found"; item: string }
   | { type: "gesture"; x: number; y: number; item: string; n: number; done: boolean; regrow: number | null }
   /** Plants that came back. */
   | { type: "regrown"; tiles: Point[] }

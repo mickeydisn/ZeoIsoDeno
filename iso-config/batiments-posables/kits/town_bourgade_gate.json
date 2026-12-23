@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "town",
+  "style": "lowpoly",
+  "description": "Town: a field gate half open. 1 x 1.",
+  "palette": {},
+  "params": {
+    "piece": "bourgade_gate"
+  }
+}

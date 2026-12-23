@@ -1,8 +1,9 @@
 /** Words and light: the dispatch office and the ink works (2 x 2), the bulb works (3 x 3), the electric pole. */
+import { count } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { rod } from "./camp.ts";
 import { beam, block, foot, lampPost, pipe, stain, tagged } from "./forgedParts.ts";
-import { chest, count, court, house, keg, vat } from "./forgedCraftParts.ts";
+import { chest, court, house, keg, vat } from "./forgedCraftParts.ts";
 import { BULBS, INK, KEY, ROCK, TURN } from "./forgedMoving.ts";
 import { ring } from "./forgedRound.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";

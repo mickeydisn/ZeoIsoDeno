@@ -1,8 +1,9 @@
 /** The great places of the roads (4 x 4): the station, the harbour, the caravanserai. */
+import { count } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { rod } from "./camp.ts";
 import { bay, beam, block, courses, foot, lampPost, pipe, rivets, stain, tagged, wheel } from "./forgedParts.ts";
-import { bag, chest, count, dial, house, keg } from "./forgedCraftParts.ts";
+import { bag, chest, dial, house, keg } from "./forgedCraftParts.ts";
 import { HARBOR_WHEEL, ROCK, TURN, WATER_ARM, WELL } from "./forgedMoving.ts";
 import { ring } from "./forgedRound.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
@@ -56,7 +57,7 @@ export function caravanCourt(_rng: Rng, fill: number): Primitive[] {
   const out: Primitive[] = [...foot(3.92, 3.92, 325, 0.08)];
   out.push(...block("wStone", 3.6, 0.24, 0.85, 0, -1.7, 0.08, "wStoneHi"), ...[-1.72, 1.72].flatMap((sx) => block("wStone", 0.24, 2.5, 0.65, sx, -0.45, 0.08, "wStoneHi")));
   out.push(...courses(0, 3.2, -1.62, 1.15, -0.95, 0.8, 3, ["wRed", "wRustB", "wRust"], 325, 12), ...[-1.45, -0.72, 0, 0.72, 1.45].flatMap((px) => beam([px, -1.0, 0.08], [px, -1.0, 0.8], 0.055)));
-  for (const sx of [-1.72, 1.72]) out.push(...block("wStoneB", 0.45, 0.45, 1.25, sx, 0.9, 0.08, "wStoneHi"), cyl("wRed", 0.32, 0.28, sx, 0.9, 1.33, 4, 0.02));
+  for (const sx of [-1.72, 1.72]) out.push(...block("wStoneB", 0.45, 0.45, 1.25, sx, 0.9, 0.08, "wStoneHi"), cyl("wRed", 0.26, 0.28, sx, 0.9, 1.33, 4, 0.02));
   // the well and its wind wheel
   out.push(cyl("wStoneB", 0.52, 0.3, x, y, 0.08, 16), ...ring("wStoneHi", x, y, 0.4, 0.47, 0.08, 14), cyl("wWater", 0.4, 0.015, x, y, 0.38, 16), ...[-0.52, 0.52].flatMap((d) => beam([x + d, y, 0.08], [x + d * 0.7, y, z], 0.065)), ...beam([x - 0.42, y, z], [x + 0.42, y, z], 0.07));
   out.push(...tagged(TURN, [...wheel(x, y + 0.12, z, 0.42, "wOchre", "wTimberHi"), ...[0, 1, 2, 3].map((i) => rod([x, y + 0.16, z], [x + Math.cos(i * Math.PI / 2 + 0.6) * 0.58, y + 0.16, z + Math.sin(i * Math.PI / 2 + 0.6) * 0.58], 0.02, 0.11, "wIns", 4))]));

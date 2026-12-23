@@ -1,8 +1,9 @@
 /** Factories of the newest ages (3 x 3): robot base, computing centre, engine works, ration plant. */
+import { count } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { rod } from "./camp.ts";
 import { bay, beam, block, glowWindow, pipe, rivets, stack, stain, tagged, wheel } from "./forgedParts.ts";
-import { chest, count, court, house, keg, vat } from "./forgedCraftParts.ts";
+import { chest, court, house, keg, vat } from "./forgedCraftParts.ts";
 import { COOLER, PACKER, PROP, ROBOT_ARM, ROCK, TURN } from "./forgedMoving.ts";
 import { blades, ring, sphereTank } from "./forgedRound.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
