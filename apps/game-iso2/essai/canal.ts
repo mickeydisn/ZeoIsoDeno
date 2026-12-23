@@ -22,7 +22,7 @@ async function drag(a: At, b: At, shot = "", button: "left" | "right" = "left") 
   for (let i = 1; i <= n; i++) await p.mouse(a.x + (b.x - a.x) * i / n + 0.5, a.y + (b.y - a.y) * i / n + 0.5);
   await wait(500);
   if (shot) await p.shot(shot);
-  const tip = await p.ask("[...document.querySelectorAll('[class*=tip]')].filter((e) => e.offsetWidth).map((e) => e.innerText).join(' / ').slice(0, 300)");
+  const tip = await p.ask("[...document.querySelectorAll('[class*=tip], .i2-aim, [class*=Tip]')].filter((e) => e.offsetWidth).map((e) => e.innerText).join(' / ').slice(0, 300)");
   await p.page.mouse.up({ button });
   await wait(500);
   return tip;
@@ -34,6 +34,7 @@ try {
   await p.open();
   await p.importGame(kept, (g) => {
     const town = (id: number, name: string, at: At) => ({ id, name, biome: "forest", x: at.x, y: at.y, level: 1, stock: [], grows: [], acc: 0 });
+    (g.unlocks as string[]).push("pont_pierre");
     Object.assign(g, {
       placed: [], paths: {}, bridges: {}, earth: {}, ramps: {}, belts: undefined, rail: undefined, citizens: [], robots: undefined, trips: undefined,
       towns: [town(1, "Amont", ports[0]), town(2, "Aval", ports[1])], links: [{ id: 1, a: 1, b: 2, kind: "boat", item: "wood", acc: 0 }],
@@ -80,7 +81,14 @@ try {
   check("drawn over again as high: raised, and the boat goes again", Object.keys(high.decks ?? {}).length >= 3 && !high.cut, { ...high, said: await said() });
   await p.click('[data-hand="drop"]').catch(() => {});
   const send = (a: unknown) => p.ask(`__jeu.session.dispatch(${JSON.stringify(a)}).filter((e) => e.type === "refused").map((e) => e.text).join()`);
-  console.log("stations:", await send({ type: "rail", op: "station", x: rail[0].x + 5, y: rail[0].y }), await send({ type: "rail", op: "station", x: rail[1].x - 1, y: rail[1].y }));
+  // a station stands on a flat rail, the train behind it
+  for (const xs of [[4, 5, 6, 3, 7, 8, 2], [-1, -2, -3, -4, 0]]) {
+    for (const dx of xs) {
+      const no = await send({ type: "rail", op: "station", x: (dx > 1 ? rail[0].x : rail[1].x) + dx, y: rail[0].y });
+      if (!no) break;
+      console.log("station", dx, no);
+    }
+  }
   const st = await state("s.rail?.stations.map((x) => x.id)");
   if (st?.length === 2) {
     console.log("train:", await send({ type: "rail", op: "train", station: st[0], wagons: 1 }));
@@ -91,19 +99,19 @@ try {
   await wait(1500);
   await p.shot("bridge");
   // the boat, as drawn, under the deck, and the train over it
-  const boat = () => p.ask("(() => { const b = [...__iso.scene.list.wanted.values()].find((t) => /^net:mover:/.test(t.id) && /veh_(boat|sail|barge|ship|steam)/.test(t.label ?? '')); return b && { x: b.x, y: b.y, z: b.z, label: b.label, walk: b.walk ?? b.to }; })()");
+  const boat = () => p.ask("(() => { const b = [...__iso.scene.list.wanted.values()].find((t) => /^net:mover:1:/.test(t.id)); return b && { x: b.x, y: b.y, label: b.label, dir: b.dir }; })()");
   console.log("boat", JSON.stringify(await boat()), "movers", JSON.stringify(await p.ask("[...__iso.scene.list.wanted.keys()].filter((k) => /mover|train|car/.test(k)).slice(0, 12)")));
   const decks = Object.keys(high.decks ?? {}).map((k) => k.split(",").map(Number));
   let under = 0, both = 0;
-  for (let i = 0; i < 1200 && both < 3 && under < 14; i++) {
+  for (let i = 0; i < 900 && both < 3 && under < 16; i++) {
     const b = await boat();
     if (b && decks.some(([x, y]) => Math.hypot(b.x - x, b.y - y) < 1.6)) {
-      const cars = await p.ask(`[...__iso.scene.list.wanted.values()].filter((t) => /train|loco|wagon/.test(t.id + (t.label ?? "")) && Math.abs(t.x - ${decks[0][0]}) < 5 && Math.abs(t.y - ${decks[0][1]}) < 2).length`);
+      const cars = await p.ask(`[...__iso.scene.list.wanted.values()].filter((t) => /^net:train/.test(t.id) && Math.abs(t.x - ${decks[0][0]}) < 5 && Math.abs(t.y - ${decks[0][1]}) < 2).length`);
       if (cars) both++;
       under++;
       await p.shot(cars ? "boat-and-train" : "boat-under");
     }
-    await wait(100);
+    await wait(150);
   }
   check("a boat passes under the high rail bridge", under > 0, { under, both });
 } catch (e) {

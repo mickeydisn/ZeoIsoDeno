@@ -325,7 +325,7 @@ export class SceneIso implements GameScene {
     const moved = this.gradedLand.sync(s).length, works = [...this.gradedLand.works()];
     if (moved || (works.length && !this.flats.has("earth"))) {
       this.setLevels("earth", works.map(([key, w]) => ({ x: xy(key)[0], y: xy(key)[1], level: w.to })));
-      this.list.set("banks", bankThings(this.parts.land));
+      this.list.set("banks", bankThings(this.parts.land, { ...s.banks, ...s.canals }));
     }
     const canals = s.canals ?? {};
     if (canals !== this.canals) {

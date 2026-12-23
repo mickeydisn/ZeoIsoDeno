@@ -83,7 +83,7 @@ export class WaysTool extends RouteTool {
     }
     const { plan, refused, price } = this.tried!, n = plan.dug.length || this.tried!.tiles.length;
     const bridges = on && plan.crossed.length ? [`${plan.crossed.length > 1 ? `${plan.crossed.length} ponts se font tout seuls` : "Un pont se fait tout seul"}${this.high || plan.crossed.every((t) => t.high) ? ", assez haut pour les bateaux" : ""}`] : [];
-    const cost = price.map((l) => say(rules, "ui_path_bill", { n: l.n, item: nameOf(rules, l.id), have: stockOf(st, rules, l.id) })).join(" · ");
+    const cost = price.length ? `Coût : ${price.map((l) => `${l.n} ${nameOf(rules, l.id)} (tu en as ${stockOf(st, rules, l.id)})`).join(" · ")}` : "";
     hud.tip({ name: `${on ? "Canal" : "Reboucher"} · ${say(rules, "ui_route_cells", { n })}`, gives: cost, more: bridges, hint: refused, far: !!refused, item: null }, mx, my);
   }
 
