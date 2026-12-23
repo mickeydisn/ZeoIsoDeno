@@ -1,12 +1,12 @@
 /** The switch of the beautiful effects (render/scene/effects/): off costs nothing, a card that fails is left alone. */
 import { assert, assertEquals } from "@std/assert";
-import { type Pass, SceneEffects } from "../render/scene/effects/effects.ts";
+import { type Drawn, type Pass, SceneEffects } from "../render/scene/effects/effects.ts";
 import { COST, Governor } from "../render/scene/effects/governor.ts";
 import { isSoftware } from "../render/scene/effects/pass.ts";
 import type { SceneScreen } from "../render/scene/screen.ts";
 
 const wide = globalThis as unknown as { OffscreenCanvas: unknown };
-const screen = {} as SceneScreen;
+const screen = {} as SceneScreen, DRAWN = { screen, land: {}, lamps: {}, mood: { kind: "mood", night: 0, lights: [] } } as unknown as Drawn;
 
 /** Runs `test` with canvases that only count themselves; `drawn`: what was put on the page's canvas. */
 function pretend(test: (made: () => number, page: never, drawn: unknown[]) => void): void {
@@ -17,7 +17,7 @@ function pretend(test: (made: () => number, page: never, drawn: unknown[]) => vo
       made++;
     }
     getContext() {
-      return { canvas: this };
+      return { canvas: this, clearRect() {}, drawImage() {} };
     }
   };
   try {
@@ -27,7 +27,7 @@ function pretend(test: (made: () => number, page: never, drawn: unknown[]) => vo
   }
 }
 function fakePass(): Pass & { draws: number; freed: number; lost: boolean } {
-  return { canvas: "card" as never, lost: false, draws: 0, freed: 0, draw() { this.draws++; }, free() { this.freed++; } };
+  return { canvas: "card" as never, cost: null, lost: false, draws: 0, freed: 0, draw() { this.draws++; }, free() { this.freed++; } };
 }
 
 Deno.test("off: nothing is made, the scene goes straight on the page's canvas", () =>
@@ -42,8 +42,8 @@ Deno.test("on: drawn apart, then copied; at rest only the effects are drawn, 30 
     const pass = fakePass(), fx = new SceneEffects(() => {}, () => pass);
     fx.set({ on: true, strength: "normal" });
     const ctx = fx.begin(800, 600)!;
-    assertEquals([ctx.canvas.width, made()], [800, 1]);
-    fx.end(page, screen, 1000);
+    fx.things(), fx.join(), fx.end(page, DRAWN, 1000);
+    assertEquals([ctx.canvas.width, made()], [800, 3], "the scene, what stands, its shape");
     assertEquals([drawn, pass.draws], [["card"], 1]);
     assertEquals([fx.again(page, 1010), fx.again(page, 1040), pass.draws], [null, screen, 2]);
     assert(fx.begin(400, 300) === ctx && fx.again(page, 2000) === null, "a new size waits for the scene");
@@ -66,7 +66,7 @@ Deno.test("no card, or a card taken back: off by itself, said once, the picture 
     fx.set({ on: true, strength: "normal" });
     const ctx = fx.begin(800, 600)!;
     pass.draw = () => void (pass.lost = true);
-    fx.end(page, screen, 1000);
+    fx.things(), fx.join(), fx.end(page, DRAWN, 1000);
     assertEquals([fx.on, drawn, said.length], [false, [ctx.canvas], 2]);
     assertEquals(fx.begin(800, 600), null);
   }));

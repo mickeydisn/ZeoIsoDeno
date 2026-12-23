@@ -35,10 +35,10 @@ export interface Look {
 export const STRENGTH: Record<EffectsStrength, number> = { light: 0.55, normal: 1, strong: 1.5 };
 
 type Tone = Pick<Look, "dark" | "light" | "colour" | "sky" | "ray"> & { gold: number };
-const NIGHT: Tone = { dark: [0.84, 0.92, 1.14], light: [0.95, 0.99, 1.08], colour: 1.06, sky: [0.24, 0.34, 0.62], ray: [0, 0, 0], gold: 0 };
-const DAWN: Tone = { dark: [0.98, 0.95, 1.08], light: [1.09, 1.01, 0.92], colour: 1.07, sky: [1, 0.76, 0.66], ray: [1, 0.82, 0.62], gold: 0.9 };
-const DAY: Tone = { dark: [0.97, 0.99, 1.04], light: [1.02, 1.015, 0.985], colour: 1.08, sky: [0.66, 0.88, 1], ray: [1, 0.95, 0.8], gold: 0 };
-const DUSK: Tone = { dark: [1, 0.93, 1.07], light: [1.12, 0.99, 0.86], colour: 1.08, sky: [1, 0.66, 0.46], ray: [1, 0.7, 0.42], gold: 1 };
+const NIGHT: Tone = { dark: [0.95, 0.99, 1.08], light: [1, 1.02, 1.05], colour: 0.98, sky: [0.24, 0.34, 0.62], ray: [0, 0, 0], gold: 0 };
+const DAWN: Tone = { dark: [0.98, 0.95, 1.08], light: [1.08, 1.01, 0.94], colour: 1.04, sky: [1, 0.76, 0.66], ray: [1, 0.82, 0.62], gold: 0.9 };
+const DAY: Tone = { dark: [0.97, 0.99, 1.04], light: [1.05, 1.045, 1.01], colour: 1.05, sky: [0.66, 0.88, 1], ray: [1, 0.95, 0.8], gold: 0 };
+const DUSK: Tone = { dark: [1, 0.93, 1.07], light: [1.12, 0.99, 0.88], colour: 1.05, sky: [1, 0.66, 0.46], ray: [1, 0.7, 0.42], gold: 1 };
 
 /** The day, hour after hour: between two of them the tones melt. */
 const DAYS: [number, Tone][] = [[0, NIGHT], [4.8, NIGHT], [6.6, DAWN], [8, DAWN], [10.5, DAY], [15.5, DAY], [18, DUSK], [19.6, DUSK], [22, NIGHT], [24, NIGHT]];
@@ -70,13 +70,13 @@ export function lookAt(mood: SceneMood, strength: EffectsStrength): Look {
     dark: toward(tone.dark, warm),
     light: toward(tone.light, warm),
     colour: 1 + (tone.colour - 1) * k * (1 - covered * 0.6),
-    contrast: 0.2 * k * (1 - night * 0.3) * (1 - covered * 0.5),
+    contrast: 0.15 * k * (1 - night * 0.6) * (1 - covered * 0.5),
     vignette: 0.15 * k,
     relief: k * (1 - night * 0.35) * (1 - covered * 0.35),
     shade: mixed([0.5, 0.56, 0.74], [0.5, 0.56, 0.78], night),
     water: k * (1 - covered * 0.4),
     sky: mixed(tone.sky, [0.7, 0.76, 0.82], covered * (1 - night)),
-    glow: 0.85 * k * night,
+    glow: 0.6 * k * night,
     clouds: 0.16 * k * sun * (1 - night) * (1 - tone.gold * 0.4),
     rays: 0.1 * k * sun * tone.gold * (1 - night),
     ray: tone.ray,

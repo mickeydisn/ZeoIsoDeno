@@ -118,14 +118,16 @@ export class SceneDrawer {
     const more = this.ground.draw(ctx, screen);
     lap("ground");
     this.marks.under(ctx, screen, list.marks.values());
+    if (fx) this.effects!.keep(screen, this.ratio, list.marks, (ctx, screen) => this.marks.under(ctx, screen, list.marks.values()));
     lap("marks");
     this.items.draw(ctx, screen, list, now);
     lap("items");
-    this.sprites.draw(ctx, screen, list, this.player, now, dt);
+    this.sprites.draw(fx ? this.effects!.things() : ctx, screen, list, this.player, now, dt);
+    if (fx) this.effects!.join();
     lap("sprites");
     this.mood.draw(ctx, screen, list.mood, now, this.sprites.glows);
     lap("night");
-    if (fx) this.effects!.end(page, screen, now);
+    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light }, now);
     this.marks.over(page, screen, list.marks.values(), now);
     lap("marks");
     this.pictures++;

@@ -6,14 +6,22 @@
  * No WebGL2, a card taken back, a drawing without a card, an error: OFF by itself, and the page is told.
  */
 import type { SceneEffects as Wanted, SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
-import type { SceneScreen } from "../screen.ts";
+import type { SceneMark, SceneMood } from "@iso-game/protocol/scene.ts";
+import type { SceneLand } from "../land.ts";
+import { darkOf } from "../mood.ts";
+import { SceneScreen } from "../screen.ts";
 import { type Detail, Governor } from "./governor.ts";
-import { EffectsPass, type PassInput } from "./pass.ts";
+import { type Look, lookAt } from "./look.ts";
+import { EffectsPass, KEEP, type PassInput, THINGS } from "./pass.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 type Told = (state: SceneToPage["effects"]) => void;
 /** What is used of EffectsPass: a test gives its own. */
-export type Pass = Pick<EffectsPass, "canvas" | "lost" | "draw" | "free">;
+export type Pass = Pick<EffectsPass, "canvas" | "lost" | "draw" | "free" | "cost">;
+/** What the drawer knows of the picture just drawn. */
+export type Drawn = Pick<PassInput, "screen" | "land" | "lamps"> & { mood: SceneMood };
+/** The marks that lie on the ground, under what stands (marks.ts, `under`). */
+const FLAT = new Set(["tiles", "radius", "route"]);
 
 /** Milliseconds between two pictures when only the effects move. */
 const REST = 1000 / 31;
@@ -21,11 +29,18 @@ const REST = 1000 / 31;
 export class SceneEffects {
   private pass: Pass | null = null;
   private scene: Ctx | null = null;
+  /** What stands on the ground, drawn alone: its shape gives the shades. Then the same, smaller. */
+  private stand: Ctx | null = null;
+  private small: Ctx | null = null;
+  private kept: Ctx | null = null;
+  private keeps = false;
   private governor = new Governor();
   private last = 0;
   private wanted: Wanted = { on: false, strength: "normal" };
-  /** The view of the last picture. */
-  private screen: SceneScreen | null = null;
+  /** The last picture. */
+  private drawn: Drawn | null = null;
+  private look: Look | null = null;
+  private size = { w: 0, h: 0 };
   spent = 0;
   pictures = 0;
 
@@ -55,31 +70,60 @@ export class SceneEffects {
   begin(w: number, h: number): Ctx | null {
     if (!this.pass) return null;
     if (this.pass.lost) return this.fail(), null;
-    this.scene ??= new OffscreenCanvas(w, h).getContext("2d", { alpha: false })! as Ctx;
-    const { canvas } = this.scene;
-    if (canvas.width !== w || canvas.height !== h) canvas.width = w, canvas.height = h, this.screen = null;
+    this.scene = sized(this.scene, w, h, false);
+    if (w !== this.size.w || h !== this.size.h) this.drawn = null;
+    this.size = { w, h };
     return this.scene;
   }
 
+  /** The marks lying on the ground, drawn once more apart, small: the effects leave their colours alone. */
+  keep(screen: SceneScreen, ratio: number, marks: ReadonlyMap<string, SceneMark>, draw: (ctx: Ctx, screen: SceneScreen) => void): void {
+    this.keeps = [...marks.values()].some((m) => FLAT.has(m.shape));
+    if (!this.keeps) return;
+    const w = Math.ceil(screen.w / KEEP), h = Math.ceil(screen.h / KEEP), kept = this.kept = sized(this.kept, w, h, true);
+    kept.clearRect(0, 0, w, h);
+    draw(kept, new SceneScreen(screen.view, screen.w / KEEP, screen.h / KEEP, ratio / KEEP));
+  }
+
+  /** Where to draw what stands on the ground, alone. */
+  things(): Ctx {
+    const { w, h } = this.size;
+    this.stand = sized(this.stand, w, h, true);
+    this.stand.globalAlpha = 1;
+    this.stand.globalCompositeOperation = "source-over";
+    this.stand.clearRect(0, 0, w, h);
+    return this.stand;
+  }
+  /** What stands is drawn: it goes on the scene, and in small for its shape. */
+  join(): void {
+    const { stand, size: { w, h } } = this, sw = Math.ceil(w / THINGS), sh = Math.ceil(h / THINGS);
+    this.scene!.globalAlpha = 1;
+    this.scene!.drawImage(stand!.canvas, 0, 0);
+    this.small = sized(this.small, sw, sh, true);
+    this.small.globalCompositeOperation = "copy";
+    this.small.drawImage(stand!.canvas, 0, 0, w / THINGS, h / THINGS);
+  }
+
   /** The scene is drawn: makes the picture and puts it on the page's canvas. */
-  end(to: Ctx, screen: SceneScreen, now: number): void {
-    this.screen = screen;
+  end(to: Ctx, drawn: Drawn, now: number): void {
+    this.drawn = drawn;
+    this.look = lookAt(drawn.mood, this.wanted.strength);
     this.present(to, now, true);
   }
 
   /** Nothing of the scene changed: only the effects move. The view of the picture made, or null when it is not time. */
   again(to: Ctx, now: number): SceneScreen | null {
-    const { screen } = this;
-    if (!this.pass || !screen || now - this.last < REST) return null;
-    return this.present(to, now, false) ? screen : null;
+    const { drawn } = this;
+    if (!this.pass || !drawn || now - this.last < REST) return null;
+    return this.present(to, now, false) ? drawn.screen : null;
   }
 
   private present(to: Ctx, now: number, whole: boolean): boolean {
-    const { pass, scene } = this;
-    if (!pass || !scene) return false;
-    const start = performance.now();
+    const { pass, scene, small, drawn, look } = this;
+    if (!pass || !scene || !small || !drawn || !look) return false;
+    const start = performance.now(), dark = darkOf(drawn.mood.night).map((c) => c / 255) as [number, number, number];
     try {
-      pass.draw({ scene: scene.canvas } as PassInput);
+      pass.draw({ ...drawn, scene: scene.canvas, things: small.canvas, keep: this.keeps ? this.kept!.canvas : null, ambient: dark, look, detail: this.governor.detail, now, whole });
       if (pass.lost) throw new Error("the card was taken back");
       to.drawImage(pass.canvas, 0, 0);
     } catch (e) {
@@ -88,7 +132,7 @@ export class SceneEffects {
       this.fail(e);
       return true;
     }
-    const cost = performance.now() - start;
+    const cost = performance.now() - start + (pass.cost ?? 0);
     this.spent += cost, this.pictures++;
     if (this.governor.picture(cost, whole ? now - this.last : undefined)) this.say();
     this.last = now;
@@ -105,8 +149,16 @@ export class SceneEffects {
   }
   private stop(): void {
     this.pass?.free();
-    if (this.scene) this.scene.canvas.width = this.scene.canvas.height = 1;
-    this.pass = this.scene = this.screen = null;
+    for (const c of [this.scene, this.stand, this.small, this.kept]) if (c) c.canvas.width = c.canvas.height = 1;
+    this.pass = this.scene = this.stand = this.small = this.kept = this.drawn = this.look = null;
+    this.keeps = false;
     this.last = this.spent = this.pictures = 0;
   }
+}
+
+/** This canvas at this size, or a new one. */
+function sized(ctx: Ctx | null, w: number, h: number, alpha: boolean): Ctx {
+  if (!ctx) return new OffscreenCanvas(w, h).getContext("2d", { alpha })! as Ctx;
+  if (ctx.canvas.width !== w || ctx.canvas.height !== h) ctx.canvas.width = w, ctx.canvas.height = h;
+  return ctx;
 }

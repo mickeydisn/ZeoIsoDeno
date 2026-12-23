@@ -94,6 +94,8 @@ async function start(): Promise<void> {
 
   client.preload(TRAIN_PICTURES);
   const scene = new SceneIso({ land, view: client, box, models: { modelOf: (def, n, age) => modelOf(def, n, age), size: footprintSize } });
+  effects.onChange = () => (scene.tellHour = effects.on);
+  effects.onChange();
   const jeu = new GameIso({ scene, client, host, canvas, store, worldId: () => `${MAP}-${seed}`, effects });
   const stage = new StageIso(scene, client, () => land, (mode) => jeu.onMode(mode), { rows: () => effects.rows(), reset: () => effects.reset(), keys: [[SWITCH_NAME, EFFECTS_LABEL]] });
 

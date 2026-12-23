@@ -183,6 +183,8 @@ export interface SceneMood {
   kind: "mood";
   /** 0 full day, 1 full night. */
   night: number;
+  /** The hour of the light, 0..24 (clock.ts, `lightHour`): only for the beautiful effects. */
+  hour?: number;
   /** `#rrggbb` of the dusk laid over the picture, with its strength 0..1. */
   dusk?: { color: string; strength: number };
   lights: SceneLight[];

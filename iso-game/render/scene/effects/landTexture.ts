@@ -10,7 +10,7 @@ import type { SceneScreen } from "../screen.ts";
 /** Tiles on a side: more than the widest view shows. */
 export const SIDE = 512;
 /** Added to a level: a byte holds none under zero. */
-export const DEEP = 100;
+export const DEEP = 60;
 const ROW = SIDE / LAND_SIDE;
 
 /** 4 bytes per tile, as WebGL reads them: line after line of y. */

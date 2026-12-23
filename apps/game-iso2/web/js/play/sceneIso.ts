@@ -77,6 +77,8 @@ export type TileLevel = { x: number; y: number; level: number };
 export class SceneIso implements GameScene {
   mode: StageMode = "free";
   readonly shift = 0.5;
+  /** The beautiful effects follow the hour; without them it is not sent. */
+  tellHour = false;
   onFrame: (dt: number) => void = () => {};
 
   readonly walk: Walk;
@@ -426,7 +428,7 @@ export class SceneIso implements GameScene {
   // ---------- the hours ----------
 
   readonly mood: SceneMood = {
-    clock: (hour) => void (this.shown = { ...this.shown, night: Math.round(nightAt(hour) * 50) / 50 }),
+    clock: (hour) => void (this.shown = { ...this.shown, night: Math.round(nightAt(hour) * 50) / 50, ...(this.tellHour ? { hour: Math.round(hour * 20) / 20 } : { hour: undefined }) }),
     night: (hour) => nightAt(hour),
     storm: (on) => void (this.storm = on),
     fog: (key, seen) => this.explore(key, seen),

@@ -11,7 +11,8 @@ import type { SceneScreen } from "./screen.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
-const LOW = 6;
+/** Px of the canvas for one of the picture of the light. */
+export const LOW = 6;
 /** The same for the clouds over the unknown map (px at zoom 1), the px kept around them, and their colour. */
 const HAZE = 24, EDGE = 8, CLOUD = "rgba(38, 50, 62, .93)";
 /** Colour the scene is multiplied by at full night */
@@ -19,7 +20,8 @@ const NIGHT = [132, 152, 208];
 const LAMP = "#ffc27a";
 
 export class MoodPass {
-  private light = new OffscreenCanvas(1, 1);
+  /** The light of the last night drawn: its dark is `darkOf(night)`, a lamp is brighter. */
+  light = new OffscreenCanvas(1, 1);
   private spots = new Map<string, OffscreenCanvas>();
   private clouds = new OffscreenCanvas(1, 1);
   private cloudsOf = "";
@@ -85,7 +87,7 @@ export class MoodPass {
   private night(ctx: Ctx, screen: SceneScreen, mood: SceneMood, glows: readonly Glow[]): void {
     const w = Math.ceil(screen.w / LOW), h = Math.ceil(screen.h / LOW);
     if (this.light.width !== w || this.light.height !== h) this.light = new OffscreenCanvas(w, h);
-    const l = this.light.getContext("2d")!, [r, g, b] = NIGHT.map((c) => Math.round(255 + (c - 255) * Math.min(1, mood.night)));
+    const l = this.light.getContext("2d")!, [r, g, b] = darkOf(mood.night);
     l.globalCompositeOperation = "source-over";
     l.globalAlpha = 1;
     l.fillStyle = `rgb(${r},${g},${b})`;
@@ -122,6 +124,9 @@ export class MoodPass {
     return s;
   }
 }
+
+/** What the scene is multiplied by, 0..255 each. */
+export const darkOf = (night: number): number[] => NIGHT.map((c) => Math.round(255 + (c - 255) * Math.min(1, night)));
 
 function cover(ctx: Ctx, screen: SceneScreen, color: string, alpha: number): void {
   ctx.globalAlpha = Math.min(1, alpha);

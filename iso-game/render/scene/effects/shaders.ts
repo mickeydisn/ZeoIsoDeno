@@ -1,9 +1,228 @@
-/** The programs of the effects (GLSL ES 3.00; the head and `precision` come from glKit.ts). */
+/**
+ * The programs of the effects (GLSL ES 3.00; the head and `precision` come from glKit.ts).
+ *
+ * GUIDE finds the tile under each pixel and writes what the land says there. BLUR softens a small picture. FINAL makes
+ * the picture. All count in px of the canvas from its top left corner, and in tiles as render/scene/screen.ts does.
+ */
+import { DEEP, SIDE } from "./landTexture.ts";
 
-export const FINAL = `
-uniform sampler2D scene;
+/** From px to the land: `view` is (origin x, origin y, zoom, width of the texture over the canvas). */
+const LAND = `
+uniform sampler2D land;
+uniform vec4 view;
+const float SX = 32., SY = 16., LEVEL = float(LEVEL_PX);
+vec2 across(vec2 px) { return vec2((px.x - view.x) / (SX * view.z), (view.y - px.y) / (SY * view.z)); }
+vec4 tile(vec2 p) { return texelFetch(land, ivec2(floor(p)) & ${SIDE - 1}, 0); }
+float level(vec2 p) { return floor(tile(p).r * 255. + .5) - ${DEEP}.; }
+`;
+
+/**
+ * r: on water, how far the bank is (0: no water, .1 at the bank, 1 a tile away). g: shade. b: light, .5 is none.
+ * a: grass, or on water how open it is.
+ */
+export const GUIDE = (levelPx: number): string => `${LAND.replace("LEVEL_PX", String(levelPx))}
+uniform sampler2D wide;
+uniform vec2 size;
+uniform vec2 range;
+uniform float middle;
+in vec2 uv;
+out vec4 color;
+vec4 smoothTile(vec2 p) { return texture(wide, p / ${SIDE}.); }
+void main() {
+  vec2 a = across(uv * size);
+  // the eye goes down along the picture's line, from tile to tile behind it, until it meets a top or a side
+  float sum = a.y - range.y * LEVEL / SY, l = 0.;
+  vec2 c = floor(vec2(sum + a.x, sum - a.x) * .5);
+  bool side = false;
+  for (int i = 0; i < 120; i++) {
+    vec2 ends = 2. * (c + 1.) + vec2(-a.x, a.x);
+    float end = min(ends.x, ends.y);
+    l = level(c);
+    if (l > (a.y - sum) * SY / LEVEL + .02) { side = true; break; }
+    if (l >= (a.y - end) * SY / LEVEL) break;
+    sum = end;
+    c += ends.x < ends.y ? vec2(1., 0.) : vec2(0., 1.);
+  }
+  if (side) {
+    color = vec4(0., .06, .5, 0.);
+    return;
+  }
+  sum = a.y - l * LEVEL / SY;
+  vec2 f = clamp(vec2(sum + a.x, sum - a.x) * .5 - c, 0., .999), p = c + f;
+  vec4 t = tile(p);
+  float ne = level(p + vec2(1., 0.)) - l, nw = level(p + vec2(0., 1.)) - l;
+  float sw = l - level(p - vec2(1., 0.)), se = l - level(p - vec2(0., 1.));
+  // the foot of the steps behind
+  float shade = .55 * smoothstep(.5, 0., 1. - f.x) * step(.5, ne) * (.4 + .15 * min(ne, 4.))
+    + .75 * smoothstep(.6, 0., 1. - f.y) * step(.5, nw) * (.4 + .15 * min(nw, 4.));
+  // the sun is in front, on the right: what stands there throws its shade over the tile
+  for (float k = 1.; k <= 3.; k++) {
+    float up = level(p - vec2(0., k)) - l, far = f.y + k - 1.;
+    shade = max(shade, .5 * smoothstep(.0, .35, up * .8 - far));
+  }
+  // hollows and heights, over a few tiles
+  float around = 0.;
+  for (int i = 0; i < 8; i++) {
+    float an = float(i) * .7854;
+    around += smoothTile(p + vec2(cos(an), sin(an)) * (i % 2 == 0 ? 1.6 : 3.2)).r;
+  }
+  float hollow = around / 8. * 255. - ${DEEP}. - l;
+  shade += clamp(hollow * .12, 0., .3);
+  float light = clamp(-hollow * .05, 0., .08) + clamp((l - middle) * .01, -.08, .07);
+  // the edge the sun catches
+  light += .2 * step(.5, se) * smoothstep(.13, .05, f.y) + .1 * step(.5, sw) * smoothstep(.11, .04, f.x);
+  float water = 0., open = step(2.5, t.b * 255.) * step(t.b * 255., 3.5);
+  if (t.g > .5) {
+    float d = 1.;
+    #define DRY(o) (tile(p + o).g < .5)
+    if (DRY(vec2(-1., 0.))) d = min(d, f.x);
+    if (DRY(vec2(1., 0.))) d = min(d, 1. - f.x);
+    if (DRY(vec2(0., -1.))) d = min(d, f.y);
+    if (DRY(vec2(0., 1.))) d = min(d, 1. - f.y);
+    if (DRY(vec2(-1., -1.))) d = min(d, length(f));
+    if (DRY(vec2(1., 1.))) d = min(d, length(1. - f));
+    if (DRY(vec2(-1., 1.))) d = min(d, length(vec2(f.x, 1. - f.y)));
+    if (DRY(vec2(1., -1.))) d = min(d, length(vec2(1. - f.x, f.y)));
+    water = .1 + .9 * d;
+    open = 0.;
+    for (int i = 0; i < 8; i++) {
+      float an = float(i) * .7854 + .4;
+      open += smoothTile(p + vec2(cos(an), sin(an)) * (i % 2 == 0 ? 1.5 : 3.5)).g;
+    }
+    open /= 8.;
+    shade *= .5;
+    light = 0.;
+  }
+  color = vec4(water, clamp(shade, 0., 1.), clamp(.5 + light, 0., 1.), open);
+}`;
+
+/** A small picture softened along \`way\` (px of it): the halo in rgb, the things that stand in a. */
+export const BLUR = `
+uniform sampler2D from;
+uniform vec2 way;
 in vec2 uv;
 out vec4 color;
 void main() {
-  color = vec4(texelFetch(scene, ivec2(uv * vec2(textureSize(scene, 0))), 0).rgb, 1.);
+  vec2 s = way / vec2(textureSize(from, 0));
+  color = texture(from, uv) * .204;
+  color += (texture(from, uv + s) + texture(from, uv - s)) * .18;
+  color += (texture(from, uv + s * 2.) + texture(from, uv - s * 2.)) * .123;
+  color += (texture(from, uv + s * 3.) + texture(from, uv - s * 3.)) * .066;
+  color += (texture(from, uv + s * 4.) + texture(from, uv - s * 4.)) * .029;
+}`;
+
+/** What shines more than the night around it, and the things that stand. \`ambient\`: the colour of the night. */
+export const SHINE = `
+uniform sampler2D scene;
+uniform sampler2D things;
+uniform sampler2D lamps;
+uniform vec3 ambient;
+uniform vec2 lampScale;
+uniform float lit;
+in vec2 uv;
+out vec4 color;
+void main() {
+  vec3 c = vec3(0.);
+  if (lit > 0.) {
+    vec3 l = max(texture(lamps, uv * lampScale).rgb - ambient, 0.);
+    float more = max(l.r, max(l.g, l.b)) / max(.05, 1. - min(ambient.r, min(ambient.g, ambient.b)));
+    vec3 s = texture(scene, uv).rgb;
+    // the windows and the flames, not the grass they light
+    float y = dot(s, vec3(.5, .42, .08));
+    c = vec3(1., .74, .42) * y * smoothstep(.62, .95, y) * smoothstep(.3, .9, more) + vec3(.16, .1, .035) * smoothstep(.1, .8, more);
+  }
+  color = vec4(c, texture(things, uv).a);
+}`;
+
+export const FINAL = (levelPx: number): string => `${LAND.replace("LEVEL_PX", String(levelPx))}
+uniform sampler2D scene;
+uniform sampler2D guide;
+uniform sampler2D things;
+uniform sampler2D soft;
+uniform sampler2D keep;
+uniform float time, colour, contrast, vignette, relief, water, glow, clouds, rays, wind;
+uniform vec3 dark, light, shade, sky, ray, ambient;
+in vec2 uv;
+out vec4 color;
+
+float luma(vec3 c) { return dot(c, vec3(.3, .59, .11)); }
+float hash(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y);
+}
+/** Short dashes of light that come and go, one at most in a cell. */
+float glints(vec2 q, float speed, float few) {
+  vec2 i = floor(q), f = fract(q) - .5;
+  float h = hash(i), on = smoothstep(few, 1., sin(time * speed + h * 40.));
+  f.x += (fract(h * 17.) - .5) * .4;
+  f.y += (fract(h * 31.) - .5) * .5;
+  return step(abs(f.x), .34 * on) * step(abs(f.y), .09 * on);
+}
+
+void main() {
+  vec2 size = vec2(textureSize(scene, 0));
+  ivec2 at = ivec2(uv * size);
+  vec3 plain = texelFetch(scene, at, 0).rgb, c = plain;
+  vec4 g = texelFetch(guide, ivec2(uv * vec2(textureSize(guide, 0))), 0);
+  vec4 s = texture(soft, uv);
+  float thing = texture(things, uv).a, ground = 1. - thing;
+  vec2 a = across(uv * size), p = vec2(a.y + a.x, a.y - a.x) * .5;
+
+  // ---- the water: only where its own blue is seen, not on a bridge nor a boat
+  vec3 day = c / ambient;
+  float wet = step(.05, g.r) * ground * smoothstep(.12, .24, (day.b - day.r) / max(.05, max(day.b, day.g)));
+  if (wet * water > .01) {
+    float bank = (g.r - .1) / .9, lum = luma(ambient);
+    // deeper far from the banks, the sky in it
+    c *= mix(vec3(1.), vec3(.8, .9, .97), g.a * min(1., water) * wet);
+    float swell = noise(vec2(a.x * .55 + time * .1, a.y * 1.3 - time * .16)) + .5 * noise(vec2(a.x * 1.3 - time * .17, a.y * 2.9));
+    c += sky * lum * wet * water * (.025 + .085 * smoothstep(.72, .8, swell));
+    c *= 1. - wet * water * .1 * smoothstep(.62, .54, swell);
+    // the foam lies at the bank and breathes; a thin line comes to it
+    float breath = .5 + .5 * sin(time * .9 + noise(p * .8) * 9.);
+    float lip = noise(p * 5.) * .06, foam = step(bank, .05 + .06 * breath + lip);
+    float line = fract(.1 * time + noise(p * .35) * 2.), way = mix(.5, .12, line);
+    foam = max(foam, .55 * step(abs(bank - way - lip), .016) * sin(line * 3.1416));
+    c = mix(c, vec3(.93, .98, 1.) * lum, wet * min(1., water) * foam * .72);
+    float spark = glints(vec2(a.x * 1.5, a.y * 3.4), 1.1, .86) + glints(vec2(a.x * 2.3 + 7.3, a.y * 4.6 + 2.1), .8, .92) * .7;
+    c += wet * water * spark * step(.2, bank) * mix(sky, vec3(1.), .5) * lum * lum * .5;
+  }
+
+  // ---- the relief
+  float foot = ground * (1. - wet * .6);
+  float close = texture(soft, uv + vec2(5., 2.) * view.z / size).a;
+  float dim = clamp(g.g * foot + close * .65 * foot, 0., .85) * relief;
+  c *= mix(vec3(1.), shade, min(.8, dim));
+  c *= 1. + (g.b - .5) * foot * relief;
+  // the things take a little light on their upper right side
+  c *= 1. + .1 * relief * thing * (1. - s.a);
+
+  // ---- the wind: gusts that run over the grass
+  float grass = g.a * ground * step(g.r, .01);
+  if (wind > 0.) c *= 1. + wind * grass * smoothstep(.55, .85, noise(vec2(p.x * .5 - time * .7, p.y * .12 + p.x * .06)));
+
+  // ---- the light
+  if (clouds > 0.) {
+    vec2 q = p / 15. + time * vec2(.018, -.009);
+    c *= mix(vec3(1.), vec3(.72, .8, .95), clouds * 3. * smoothstep(.5, .64, noise(q) * .68 + noise(q * 2.3 + 5.) * .32));
+  }
+  float y = luma(c);
+  c = mix(vec3(y), c, colour);
+  c = mix(c, c * c * (3. - 2. * c), contrast);
+  c *= mix(dark, light, smoothstep(.1, .75, y));
+  // the light of a lamp is warm: what it falls on too
+  c *= mix(vec3(1.), vec3(1.12, .98, .8), min(1., glow * s.r * 4.));
+  c += s.rgb * glow;
+  if (rays > 0.) {
+    float w = uv.x * size.x / size.y * .75 + uv.y * .55;
+    float beam = noise(vec2(w * 5. + time * .012, 3.)) * noise(vec2(w * 11. - time * .02, 8.));
+    c += ray * rays * 2.2 * smoothstep(.2, .6, beam) * smoothstep(1.05, .0, uv.y) * smoothstep(.1, 1., uv.x);
+  }
+  vec2 edge = (uv - .5) * vec2(1., .9);
+  c *= 1. - vignette * smoothstep(.12, .5, dot(edge, edge) * 1.25);
+
+  // the marks of the hand on the ground stay as they are
+  color = vec4(mix(c, plain, texture(keep, uv).a), 1.);
 }`;
