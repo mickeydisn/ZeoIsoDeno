@@ -184,9 +184,9 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   // the sack on the back, for the other loads (tinted by what is in it)
   const sack = new THREE.SphereGeometry(0.2, 9, 7).scale(1, 1.15, 0.8).translate(chest.x, chest.y - 0.06, chest.z - 0.24);
   list.push({ g: sack, tile: "trousers", joint: names.indexOf("spine_03"), kind: SACK });
-  // the glass of the helmet is drawn apart (see-through), only seen from close
+  // the glass of the helmet is drawn apart (polished black), from near and from far: the face never shows
   const out = join(list.filter((a) => a.tint !== GLASS)), glass = list.filter((a) => a.tint === GLASS);
-  if (lod === 0 && glass.length) out.userData.glass = join(glass);
+  if (glass.length) out.userData.glass = join(glass);
   // the hollows are baked once a look (the far figures are too small to show them)
   const kind = out.getAttribute("aKind");
   // (lighter on the face: no black hole under the brow)

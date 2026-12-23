@@ -60,7 +60,7 @@ export class Herd {
       line.customDepthMaterial = materials.depth; // should a caller give it a shadow
       meshes.push(line);
     }
-    // the see-through glass of the survivor's helmet: its own triangles, the same figures
+    // the black visor of the survivor's helmet: its own triangles, the same figures
     if (shared.userData.glass) {
       const bubble = new THREE.BufferGeometry(), own = shared.userData.glass as THREE.BufferGeometry;
       for (const [name, attribute] of Object.entries(own.attributes)) bubble.setAttribute(name, attribute);

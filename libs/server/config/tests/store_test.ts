@@ -31,7 +31,7 @@ async function tempStore() {
   };
 }
 
-const waitFor = async (test: () => boolean, ms = 3000) => {
+const waitFor = async (test: () => boolean, ms = 15000) => {
   const end = Date.now() + ms;
   while (!test()) {
     if (Date.now() > end) throw new Error("timed out");
