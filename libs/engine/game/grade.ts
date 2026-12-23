@@ -1,6 +1,6 @@
 /**
  * The relief under paths and rails (game version 2). A line is laid on whole levels: a path tile is flat and its
- * neighbours differ by one level at most; a rail changes level only by one ramp, one level over two tiles, on a
+ * neighbours differ by one level (two where nothing can be graded); a rail changes level only by one ramp, one level over two tiles, on a
  * straight run. The levels chosen move the least ground, and the shoulders are eased by steps of one level.
  * Nothing under a building, on water or under another line is ever moved. Pure.
  */
@@ -12,6 +12,9 @@ export const RAMP_TILES = 2;
 export const MAX_CUT = 6;
 /** A hollow this deep under the line is crossed by a bridge instead of being filled. */
 export const BRIDGE_DEPTH = 3;
+/** A path takes a step this high where it cannot be graded; higher is a cliff. */
+export const PATH_STEP = 2;
+const HARD = 100;
 
 /** The way UP of a ramp: NE is +x, NW is +y, SW is -x, SE is -y. */
 export type Way = "NE" | "NW" | "SW" | "SE";
@@ -120,6 +123,8 @@ function readCells(rail: boolean, cells: Point[], land: GradeLand, joins: boolea
         else if (along && STEP[along][0] === -STEP[here.ramp.up][0] && STEP[along][1] === -STEP[here.ramp.up][1]) phase = low ? DOWN_LOW : DOWN_HIGH;
         else phase = -1;
       }
+      // a path only goes over what is there: the ramp of a rail is level ground to it
+      if (!rail) phase = FLAT;
       cell.held = { level: cell.ground, phase };
     }
     for (const [dx, dy] of SIDES) {
@@ -137,14 +142,17 @@ function readCells(rail: boolean, cells: Point[], land: GradeLand, joins: boolea
 }
 
 /** What it costs to lay the cell at this level and phase; Infinity: not possible. */
-function cost(c: Cell, phase: number, level: number, end: boolean): number {
+function cost(c: Cell, phase: number, level: number, end: boolean, rail: boolean): number {
   if (c.held) return phase === c.held.phase && level === c.held.level ? 0 : Infinity;
   if (c.built) return Infinity;
-  if (c.join !== undefined && (phase !== FLAT || level !== c.join)) return Infinity;
+  // a rail meets the line beside at its level; a path would rather, and takes a step where it cannot
+  const off = c.join === undefined ? 0 : Math.abs(level - c.join);
+  if (off && (rail || off > PATH_STEP)) return Infinity;
+  if (c.join !== undefined && phase !== FLAT) return Infinity;
   if (phase !== FLAT && (c.level || c.water)) return Infinity;
-  if (c.water) return 0;
-  if (isBridge(c, level, end)) return phase === FLAT ? BRIDGE_DEPTH : Infinity;
-  return Math.abs(level - c.ground) > MAX_CUT ? Infinity : Math.abs(level - c.ground);
+  if (c.water) return off * HARD;
+  if (isBridge(c, level, end)) return phase === FLAT ? BRIDGE_DEPTH + off * HARD : Infinity;
+  return Math.abs(level - c.ground) > MAX_CUT ? Infinity : Math.abs(level - c.ground) + off * HARD;
 }
 
 const isBridge = (c: Cell, level: number, end: boolean): boolean => !c.held && (c.water || (!end && level - c.ground >= BRIDGE_DEPTH));
@@ -169,14 +177,14 @@ function solve(rail: boolean, cells: Cell[]): { level: number; phase: number }[]
   for (let level = min; level <= max; level++) {
     for (let phase = 0; phase < PHASES; phase++) {
       if (phase !== FLAT && cells[0].held?.phase !== phase) continue;
-      best[index(phase, level)] = cost(cells[0], phase, level, true);
+      best[index(phase, level)] = cost(cells[0], phase, level, true, rail);
     }
   }
   for (let i = 1; i < n; i++) {
     const next = new Float64Array(size).fill(Infinity), back = new Int32Array(size).fill(-1), c = cells[i], start = straight(i);
     for (let level = min; level <= max; level++) {
       for (let phase = 0; phase < (rail ? PHASES : 1); phase++) {
-        const own = cost(c, phase, level, end(i));
+        const own = cost(c, phase, level, end(i), rail);
         if (own === Infinity) continue;
         const to = index(phase, level);
         const take = (p: number, l: number, extra = 0) => {
@@ -198,7 +206,9 @@ function solve(rail: boolean, cells: Cell[]): { level: number; phase: number }[]
           } else {
             const flat = c.water || isBridge(c, level, end(i)) || isBridge(cells[i - 1], level, end(i - 1));
             take(FLAT, level);
-            if (!flat) take(FLAT, level - 1, 0.001), take(FLAT, level + 1, 0.001);
+            take(FLAT, level - 1, flat ? HARD : 0.001), take(FLAT, level + 1, flat ? HARD : 0.001);
+            // where nothing can be graded (held, beside a building), a higher step: the path follows the blocks
+            take(FLAT, level - PATH_STEP, HARD), take(FLAT, level + PATH_STEP, HARD);
           }
         }
       }

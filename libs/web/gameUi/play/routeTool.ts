@@ -108,7 +108,8 @@ export class RouteTool implements RouteHand {
       hasPath: (p: Point) => !!st.paths[tileKey(p.x, p.y)],
       reasonOf: (p: Point) => {
         const r = this.scene.land.blocked([p]);
-        return r === "water_here" ? null : r; // l'eau se compte à part : pont de rondins
+        // water is counted apart (log bridge); where lines are graded, the slope is the grading's matter
+        return r === "water_here" || (r === "too_steep" && this.earthworks) ? null : r;
       },
       isWater: water,
       bridge,
