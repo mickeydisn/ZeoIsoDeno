@@ -559,6 +559,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
           slider("Luminosité", "brightness", (v) => `${Math.round(v * 100)} %`),
           h("div", { class: "zs-row" }, h("label", {}, "Bois des chemins"), woods),
         ]),
+        ...(stage.own?.rows() ?? []),
         h("h3", {}, "Confort"),
         slider("Taille des textes et des boutons", "textScale", (v) => `${Math.round(v * 100)} %`),
         slider("Vitesse de la caméra", "cameraSpeed", (v) => `× ${v.toFixed(1).replace(".", ",")}`),
@@ -577,6 +578,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
         keysBox,
         h("div", { class: "zs-foot" }, btn("Remettre par défaut", () => {
           settings = defaultSettings();
+          stage.own?.reset();
           commit();
           openModal("settings");
           modalBox.querySelector(".zs-note.ok")!.textContent = "Réglages remis par défaut.";
@@ -600,6 +602,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       ...(refused ? [h("p", { class: "zs-alert" }, refused)] : []),
       ...(clashes ? [h("p", { class: "zs-alert" }, `${clashes} touches en conflit : elles sont marquées en dessous.`)] : []),
       ...KEY_GROUPS.flatMap((g) => [h("h4", {}, g), ...ACTIONS.filter((a) => a.group === g).map(row)]),
+      ...(stage.own?.keys ?? []).map(([key, what]) => h("div", { class: "zs-key" }, h("span", {}, what), h("kbd", {}, key))),
       h("p", { class: "zs-note" }, "Fixes : Alt tenu (voir les réglages des bâtiments), Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom)."),
     );
   }

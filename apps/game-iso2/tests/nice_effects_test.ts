@@ -1,0 +1,37 @@
+/** The player's choice of the beautiful effects: kept, repaired, said in French; its key is free. */
+import { assert, assertEquals } from "@std/assert";
+import { ACTIONS } from "../../../libs/web/gameUi/settings.ts";
+import { DEFAULT_EFFECTS, EFFECTS_KEY, effectsNote, NiceEffects, readEffects, SWITCH_KEY } from "../web/js/play/niceEffects.ts";
+
+const storeOf = (text: string | null) => ({ kept: text, getItem: () => storeOf.last!.kept, setItem(_k: string, v: string) { this.kept = v; } });
+storeOf.last = null as null | { kept: string | null };
+const store = (text: string | null) => storeOf.last = storeOf(text);
+
+Deno.test("a choice never made or broken takes its first values", () => {
+  for (const bad of [null, "{", "null", "[]", '{"on":"yes","strength":"huge"}']) assertEquals(readEffects(store(bad)), { ...DEFAULT_EFFECTS }, String(bad));
+  assertEquals(readEffects(store('{"on":false,"strength":"strong"}')), { on: false, strength: "strong" });
+});
+
+Deno.test("kept off, the drawing is not even told; the switch keeps the strength", () => {
+  const s = store('{"on":false,"strength":"light"}'), sent: unknown[] = [], fx = new NiceEffects(s, (w) => sent.push(w));
+  assertEquals([fx.on, sent], [false, []]);
+  fx.toggle();
+  assertEquals([fx.on, sent, JSON.parse(s.kept!)], [true, [{ on: true, strength: "light" }], { on: true, strength: "light" }]);
+  fx.toggle();
+  assertEquals([fx.on, sent.length], [false, 2]);
+});
+
+Deno.test("a card that cannot: shown as off, said in a sentence, and one may try again", () => {
+  const sent: unknown[] = [], fx = new NiceEffects(store('{"on":true}'), (w) => sent.push(w));
+  fx.told({ on: false, detail: 0, refused: true });
+  assertEquals(fx.on, false);
+  assert(effectsNote({ on: true, strength: "normal" }, { on: false, detail: 0, refused: true }).includes("carte graphique"));
+  assert(effectsNote({ on: true, strength: "normal" }, { on: true, detail: 1 }).includes("allégés"));
+  fx.toggle();
+  assertEquals([fx.on, sent.length], [true, 2]);
+});
+
+Deno.test("its key serves nothing else, and its name in the store is its own", () => {
+  assertEquals(ACTIONS.filter((a) => a.code === SWITCH_KEY), []);
+  assert(EFFECTS_KEY !== "zeoiso-reglages");
+});

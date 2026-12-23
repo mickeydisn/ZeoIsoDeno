@@ -20,6 +20,13 @@ export interface GameLandWanted {
   town: CityConf | null;
 }
 
+/** The beautiful effects (render/scene/effects/). Never sent by a page that has none. */
+export interface SceneEffects {
+  on: boolean;
+  strength: EffectsStrength;
+}
+export type EffectsStrength = "light" | "normal" | "strong";
+
 /** Page to worker: message name -> payload. The worker plays them in order. */
 export interface SceneToWorker {
   /** First message: the canvas (transferred). Answered by `ready` or `failed`. */
@@ -49,6 +56,7 @@ export interface SceneToWorker {
   land: LandChange;
   /** Load these labels' sheets before they are needed (the next age). */
   preload: { labels: string[] };
+  effects: SceneEffects;
   /** Draw (true) or rest (false: the tab is hidden). */
   run: { on: boolean };
   /** `stats` is sent every second while on. */
@@ -73,6 +81,8 @@ export interface SceneStats {
   sheets: number;
   sheetMB: number;
   groundMB: number;
+  /** The effects, milliseconds per picture (0: off). */
+  effects: number;
 }
 
 /** Worker to page. */
@@ -85,6 +95,11 @@ export interface SceneToPage {
   stats: SceneStats;
   /** The outline of a picture, sent once when its sheet is loaded: the page picks buildings with it (sceneClient.ts). */
   outline: { label: string; dir: SceneDir; outline: CellOutline };
+  /**
+   * The effects as they are now. `refused`: the card cannot do them, they went off by themselves. `detail`: 2 all of
+   * them, less when they were made lighter to keep the game fluid.
+   */
+  effects: { on: boolean; detail: 0 | 1 | 2; refused?: boolean };
   /** A label no sheet has: said once per label. */
   missing: { label: string };
 }

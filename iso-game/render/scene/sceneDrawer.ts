@@ -5,8 +5,9 @@
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import type { IsoView } from "@iso-engine/iso/view.ts";
 import type { LandChange, SceneChange } from "@iso-game/protocol/scene.ts";
-import type { SceneStats } from "@iso-game/protocol/sceneMessages.ts";
+import type { SceneEffects as EffectsWanted, SceneStats, SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
 import { Atlas } from "./atlas.ts";
+import { SceneEffects } from "./effects/effects.ts";
 import { GroundPictures } from "./groundPictures.ts";
 import { ItemPass } from "./itemPass.ts";
 import { SceneLand } from "./land.ts";
@@ -33,6 +34,8 @@ export class SceneDrawer {
   private items: ItemPass;
   private marks: Marks;
   private mood: MoodPass;
+  /** Null until the player first asks for them. */
+  private effects: SceneEffects | null = null;
   private view: IsoView = { x: 0, y: 0, z: 0, zoom: 1 };
   private player: string | undefined;
   private ratio = 1;
@@ -41,7 +44,7 @@ export class SceneDrawer {
   private spent: Record<Layer, number> = { ground: 0, sprites: 0, items: 0, marks: 0, night: 0 };
   private pictures = 0;
 
-  constructor(private canvas: OffscreenCanvas, askLand: (cx: number, cy: number) => void, private sheets: SceneSheets, cartoon = false) {
+  constructor(private canvas: OffscreenCanvas, askLand: (cx: number, cy: number) => void, private sheets: SceneSheets, cartoon = false, private tellEffects: (state: SceneToPage["effects"]) => void = () => {}) {
     this.ctx = canvas.getContext("2d", { alpha: false })! as OffscreenCanvasRenderingContext2D;
     this.land = new SceneLand({
       ask: askLand,
@@ -77,6 +80,11 @@ export class SceneDrawer {
     this.list.apply(change, now);
     this.dirty = true;
   }
+  useEffects(wanted: EffectsWanted): void {
+    this.effects ??= new SceneEffects(this.tellEffects);
+    this.effects.set(wanted);
+    this.dirty = true;
+  }
   /** Another land: its squares are asked again, from the new one. */
   newLand(): void {
     this.land.reset();
@@ -95,8 +103,8 @@ export class SceneDrawer {
 
   /** Draws when needed; false when the last picture is still right. */
   frame(now: number): boolean {
-    if (!this.dirty) return false;
-    const { ctx, list, spent } = this, dt = Math.min(0.1, (now - this.last) / 1000);
+    if (!this.dirty) return this.effectsOnly(now);
+    const { list, spent } = this, page = this.ctx, fx = this.effects?.begin(this.canvas.width, this.canvas.height), ctx = fx ?? page, dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     const screen = new SceneScreen(this.view, this.canvas.width, this.canvas.height, this.ratio);
     let t = performance.now();
@@ -117,10 +125,20 @@ export class SceneDrawer {
     lap("sprites");
     this.mood.draw(ctx, screen, list.mood, now, this.sprites.glows);
     lap("night");
-    this.marks.over(ctx, screen, list.marks.values(), now);
+    if (fx) this.effects!.end(page, screen, now);
+    this.marks.over(page, screen, list.marks.values(), now);
     lap("marks");
     this.pictures++;
     this.dirty = more || this.sprites.moving || this.items.moving || this.marks.moving || this.mood.moving;
+    return true;
+  }
+
+  /** The scene did not change: only the effects move over it, and the marks are drawn again on top. */
+  private effectsOnly(now: number): boolean {
+    const screen = this.effects?.again(this.ctx, now);
+    if (!screen) return false;
+    this.marks.over(this.ctx, screen, this.list.marks.values(), now);
+    this.pictures++;
     return true;
   }
 
@@ -137,8 +155,10 @@ export class SceneDrawer {
       baked: this.ground.baked,
       sheets: this.sheets.count,
       sheetMB: Math.round((this.sheets.bytes + this.sprites.atlas.bytes + this.pieces.bytes) / 1e6),
+      effects: this.effects?.pictures ? Math.round(this.effects.spent / this.effects.pictures * 100) / 100 : 0,
       groundMB: Math.round(this.ground.bytes / 1e6),
     };
+    if (this.effects) this.effects.spent = this.effects.pictures = 0;
     this.pictures = this.ground.baked = 0;
     for (const l of Object.keys(this.spent) as Layer[]) this.spent[l] = 0;
     return s;

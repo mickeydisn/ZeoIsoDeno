@@ -25,6 +25,7 @@ import { fetchJson } from "../../../../../libs/web/http.ts";
 import { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { initTooltips } from "../hud/tooltip.ts";
 import { GameIso } from "./gameIso.ts";
+import { EFFECTS_LABEL, NiceEffects, SWITCH_KEY, SWITCH_NAME } from "./niceEffects.ts";
 import { LandIso } from "./landIso.ts";
 import { TRAIN_PICTURES } from "./network/network.ts";
 import { SceneIso } from "./sceneIso.ts";
@@ -83,17 +84,18 @@ async function start(): Promise<void> {
     canvas,
     levelAt: (x, y) => land.levelAt(x, y),
     start: { cartoon: true, game: { conf, files, town: camp } },
-    on: { landed: () => stage.landed(), failed: (m) => showError(new Error(m.message)), missing: (m) => missing.add(m.label) },
+    on: { landed: () => stage.landed(), failed: (m) => showError(new Error(m.message)), missing: (m) => missing.add(m.label), effects: (m) => effects.told(m) },
   });
   const missing = new Set<string>();
+  const effects = new NiceEffects(store, (wanted) => client.send("effects", wanted));
   const size = () => client.resize(innerWidth, innerHeight, devicePixelRatio);
   addEventListener("resize", size);
   size();
 
   client.preload(TRAIN_PICTURES);
   const scene = new SceneIso({ land, view: client, box, models: { modelOf: (def, n, age) => modelOf(def, n, age), size: footprintSize } });
-  const jeu = new GameIso({ scene, client, host, canvas, store, worldId: () => `${MAP}-${seed}` });
-  const stage = new StageIso(scene, client, () => land, (mode) => jeu.onMode(mode));
+  const jeu = new GameIso({ scene, client, host, canvas, store, worldId: () => `${MAP}-${seed}`, effects });
+  const stage = new StageIso(scene, client, () => land, (mode) => jeu.onMode(mode), { rows: () => effects.rows(), reset: () => effects.reset(), keys: [[SWITCH_NAME, EFFECTS_LABEL]] });
 
   /** Another land under the game, in the page and in the worker. */
   const show = (next: MapConf, town: CityConf | null): void => {
@@ -158,6 +160,10 @@ async function start(): Promise<void> {
     e.preventDefault();
     stage.sky();
   });
+  document.addEventListener("keydown", (e) => {
+    if (e.code !== SWITCH_KEY || e.repeat || e.ctrlKey || e.metaKey || e.altKey || typing(e) || actionOf(liveKeys(), e)) return;
+    effects.toggle();
+  });
   initTooltips();
 
   const frame = scene.onFrame;
@@ -165,7 +171,7 @@ async function start(): Promise<void> {
   requestAnimationFrame(stage.frame);
   menus.start();
   // for the browser trials
-  Object.assign(globalThis, { __jeu: jeu, __iso: { scene, client, stage, missing, land: () => land } });
+  Object.assign(globalThis, { __jeu: jeu, __iso: { scene, client, effects, stage, missing, land: () => land } });
   document.body.dataset.ready = "1";
 }
 

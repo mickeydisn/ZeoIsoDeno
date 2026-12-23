@@ -243,7 +243,8 @@ export class IsoHud implements HudFace {
     frame.body.append(
       row("Clic tenu", "Récolter, bâtir, poser"), row("Clic droit", "Retirer"), row("Molette", "Zoom"), row("Échap", "Fermer, pause"),
       row(`${keyName("case1")} à ${keyName("case9")}`, "Barre rapide"),
-      ...ACTIONS.filter((a) => !/^case/.test(a.id)).map((a) => row(keyName(a.id), a.label)));
+      ...ACTIONS.filter((a) => !/^case/.test(a.id)).map((a) => row(keyName(a.id), a.label)),
+      ...(this.shell.keys ?? []).map(([key, what]) => row(key, what)));
   }
 
   /** A quest done is said two seconds in the middle of the screen. */
