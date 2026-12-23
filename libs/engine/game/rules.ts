@@ -288,6 +288,27 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         inCap: Math.floor(r.num(x.inCap, `${w}.school.inCap`, 10, 1, 10000)),
       };
     }
+    if (e.herd !== undefined) {
+      const x = isObject(e.herd) ? e.herd : {};
+      if (!isObject(e.herd)) r.bad(`${w}.herd`, "expected an object");
+      b.herd = {
+        kind: r.str(x.kind, `${w}.herd.kind`),
+        name: r.str(x.name, `${w}.herd.name`),
+        max: Math.floor(r.num(x.max, `${w}.herd.max`, 6, 2, 40)),
+        every: Math.floor(r.num(x.every, `${w}.herd.every`, 0, 0, 1000)),
+        buy: r.stacks(x.buy, `${w}.herd.buy`, itemIds),
+        radius: r.num(x.radius, `${w}.herd.radius`, 30, 1, 200),
+      };
+    }
+    if (e.haul !== undefined) {
+      const x = isObject(e.haul) ? e.haul : {};
+      if (!isObject(e.haul)) r.bad(`${w}.haul`, "expected an object");
+      b.haul = {
+        radius: r.num(x.radius, `${w}.haul.radius`, 12, 1, 100),
+        load: r.num(x.load, `${w}.haul.load`, 0.5, 0, 10),
+        speed: r.num(x.speed, `${w}.haul.speed`, 0.25, 0, 10),
+      };
+    }
     if (e.boost !== undefined) {
       const x = isObject(e.boost) ? e.boost : {};
       if (!isObject(e.boost)) r.bad(`${w}.boost`, "expected an object");

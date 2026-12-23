@@ -73,6 +73,8 @@ export function formatRules(rules: Rules): string {
       workshop: b.workshop,
       school: b.school,
       boost: b.boost,
+      herd: b.herd,
+      haul: b.haul,
       stages: b.stages,
       near: b.near,
       aura: b.aura,

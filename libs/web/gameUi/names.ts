@@ -9,6 +9,7 @@ import type { Rules } from "@iso-engine/game/types.ts";
 /** The kind of a plant from its sheet and label. */
 export function kindOf(sheet: string, label: string): string {
   const l = label.toLowerCase();
+  if (sheet === "Faune") return l.includes("peau") ? "fur" : "game";
   if (l.includes("ore_")) return l.slice(l.indexOf("ore_")).split("_").slice(0, 2).join("_"); // ore_iron, ore_copper, ore_coal
   if (l.includes("cactus")) return "cactus";
   if (l.includes("mushroom")) return "mushroom";

@@ -17,7 +17,7 @@ import { clickAmount, type Tab, TABS, tabOf, useCode } from "./bagLogic.ts";
 import { buildIconUrl, canPlace } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
 import { buildRates, itemRates } from "./build/rates.ts";
-import { buildingExtras } from "./build/buildingExtras.ts";
+import { beastRows, buildingExtras } from "./build/buildingExtras.ts";
 import { cycleOf, machineBody, nextKeep, reserveSettings, statusLine } from "./machine.ts";
 import { runFix } from "./repair.ts";
 
@@ -118,19 +118,18 @@ export class BagWindow {
     if (!this.isOpen) return;
     const depot = this.depotId === null ? null : s.placed.find((p) => p.id === this.depotId) ?? null;
     if (this.depotId !== null && !depot) return this.close(); // the reserve was taken back
-    const key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks, depot?.store, depot?.level, depot && this.beat(s, depot), this.group, this.page, s.placed.length, this.page === "self" ? Math.floor(s.time / 5) : 0]);
+    const key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks, depot?.store, depot?.level, depot?.heads, depot && this.beat(s, depot), this.group, this.page, s.placed.length, this.page === "self" ? Math.floor(s.time / 5) : 0]);
     if (depot) this.right.querySelectorAll<HTMLElement>("[data-cycle]").forEach((el) => (el.style.width = `${cycleOf(this.rules, depot) * 100}%`));
     if (key === this.key || this.held) return;
     this.key = key;
     const role = depot && this.rules.builds.find((b) => b.id === depot.build)?.role;
     this.drawBag(s, !!depot);
     if (depot && role === "depot") this.drawDepot(s, depot);
-    else if (depot && !this.works(depot.build)) this.right.replaceChildren(h("div", { class: "bar" }, h("h2", {}, this.rules.builds.find((b) => b.id === depot.build)?.name ?? ""), this.cross()), h("div", { class: "col machine" }, ...buildingExtras(s, this.rules, depot, (a) => this.on.act(a))));
-    else if (depot) this.right.replaceChildren(h("div", { class: "bar" }, h("h2", {}, this.rules.builds.find((b) => b.id === depot.build)?.name ?? ""), this.cross()), h("div", { class: "col machine" }, ...machineBody(s, this.rules, this.say, depot, (f) => {
+    else if (depot) this.right.replaceChildren(h("div", { class: "bar" }, h("h2", {}, this.rules.builds.find((b) => b.id === depot.build)?.name ?? ""), this.cross()), h("div", { class: "col machine" }, ...(!this.works(depot.build) ? buildingExtras(s, this.rules, depot, (a) => this.on.act(a)) : machineBody(s, this.rules, this.say, depot, (f) => {
         runFix(f, this.on);
         // what is now in hand is used on the ground: the window leaves the way
         if (f.do === "build" || f.do === "path") this.close();
-      }, buildingExtras(s, this.rules, depot, (a) => this.on.act(a)))));
+      }, buildingExtras(s, this.rules, depot, (a) => this.on.act(a)))), ...beastRows(s, this.rules, depot, (a) => this.on.act(a))));
     else if (this.page === "self") this.drawSelf(s);
     else if (this.page === "tools") this.right.replaceChildren(this.pages(), toolLadder(s, this.rules, (a) => this.on.act(a)));
     else this.drawCraft(s);

@@ -252,6 +252,11 @@ export class Bot {
       this.send({ type: "tick", dt: STEP });
     }
     if (!this.s.placed.find((p) => p.id === placed.id)?.built) throw new Error(`${build} not built: ${this.refusals.at(-1)}`);
+    // a pen is empty until it has its pair
+    if (def.herd) {
+      for (const c of def.herd.buy) this.ensure(c.id, c.n);
+      this.send({ type: "stock", id: placed.id, how: "buy" });
+    }
     return placed.id;
   }
 

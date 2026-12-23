@@ -7,6 +7,8 @@ import { ACCENT_COLORS, cleanName, type HeroLook, NAME_MAX, SUIT_COLORS } from "
 export interface NewGameChoice {
   difficulty: DifficultyId;
   skill?: string;
+  /** No wolves at night. */
+  calm?: boolean;
   look: HeroLook;
   /** The code of the land, when it was chosen. */
   land?: string;
@@ -70,12 +72,14 @@ export function newGameScreen(o: NewGameOptions): HTMLElement {
 
   redraw();
   let land = "";
-  const go = h("button", { type: "button", class: "zm-btn primary ng-go", onclick: () => o.done({ difficulty, skill, land: land || undefined, look: { ...look, name: cleanName(nameBox.value) } }) }, "Commencer") as HTMLButtonElement;
+  const wolves = h("input", { type: "checkbox", checked: true }) as HTMLInputElement;
+  const go = h("button", { type: "button", class: "zm-btn primary ng-go", onclick: () => o.done({ difficulty, skill, calm: !wolves.checked, land: land || undefined, look: { ...look, name: cleanName(nameBox.value) } }) }, "Commencer") as HTMLButtonElement;
   const picker = o.land?.((code) => (land = code, go.disabled = !code));
   return h("section", { class: "zm-panel ng-panel" },
     h("h2", {}, "Nouvelle partie"),
     picker ? h("h3", {}, "La carte") : null,
     picker ?? null,
+    h("label", { class: "ng-wolves" }, wolves, " Des loups rôdent parfois la nuit près des enclos"),
     h("h3", {}, "Difficulté"),
     h("div", { class: "ng-cards" }, ...cards),
     skills.length ? h("h3", {}, "Compétence") : null,

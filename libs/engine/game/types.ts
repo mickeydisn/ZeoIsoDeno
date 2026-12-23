@@ -188,6 +188,26 @@ export interface BoostDef {
   only?: string[];
 }
 
+/** A pen or a stable: what beasts live in it, how many, and how they come (herds.ts). */
+export interface HerdDef {
+  /** The kind, as the wild herds and the drawing call it. */
+  kind: string;
+  name: string;
+  max: number;
+  /** Batches of its workshop before a beast is born (0: they do not multiply). */
+  every: number;
+  /** The price of a pair, and how far around a wild one can be caught. */
+  buy: Stack[];
+  radius: number;
+}
+
+/** A stable: the carriers of the relays within `radius` tiles carry `load` more and go `speed` faster (0.5 = 50 %). */
+export interface HaulDef {
+  radius: number;
+  load: number;
+  speed: number;
+}
+
 export interface BuildDef extends WorldBuildDef {
   id: string;
   name: string;
@@ -209,6 +229,8 @@ export interface BuildDef extends WorldBuildDef {
   planter?: PlanterDef;
   workshop?: WorkshopDef;
   school?: SchoolDef;
+  herd?: HerdDef;
+  haul?: HaulDef;
   /** Makes the workshops near it faster. */
   boost?: BoostDef;
   /** Once built, the camp is this many % more attractive: the next citizens arrive that much sooner. */
@@ -550,6 +572,9 @@ export interface Placed extends LifePlaced {
   burn?: number;
   /** An arm: where its claw is (0 behind, 1 in front) and the piece it holds. */
   arm?: { k: number; item?: string };
+  /** A pen or a stable: its beasts, and the batches eaten towards the next birth. */
+  heads?: number;
+  fed?: number;
 }
 
 export type CitizenPhase =
@@ -666,6 +691,10 @@ export interface ResearchRun {
 }
 
 export interface GameState extends WorldState, LifeState {
+  /** A game without wolves (chosen at its start). */
+  calm?: boolean;
+  /** The pack of the evening (wolves.ts): the day, the pen it is heard near, `done` once the night has fallen. */
+  wolves?: { day: number; pen: number; done?: boolean };
   /** Number of the last visit answered (visits.ts). */
   visited?: number;
   /** Progress of the current outing, and the last age a plan was found in one (outings.ts). */
@@ -776,6 +805,8 @@ export interface WorldView {
 // ---------- actions and events ----------
 
 export type Action =
+  | { type: "calm"; on: boolean }
+  | { type: "stock"; id: number; how: "catch" | "buy" }
   | { type: "search"; n: number } // on the spot of an outing (outings.ts)
   | { type: "visit"; n: number } // says yes to a visitor (visits.ts)
   /** Take a boat at the shore, leave it (sailing.ts). */
@@ -832,6 +863,9 @@ export type Action =
   | { type: "reconvert"; id: number; into: string; cells?: Point[] };
 
 export type GameEvent =
+  | { type: "wolvesNear"; id: number }
+  | { type: "wolvesCame"; id: number; lost: boolean }
+  | { type: "beastsIn" | "beastBorn"; id: number; heads: number }
   | { type: "outingDone"; kind: "wreck" | "hunt" | "lost" | "storm" | "seam" | "star"; item: string; n: number; plan?: string }
   | { type: "visitDone"; kind: "wish" | "trade" | "gift"; item: string; n: number }
   | WorldEvent // worldTypes.ts

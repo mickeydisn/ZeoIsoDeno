@@ -337,14 +337,16 @@
       "label": "faune_gibier",
       "gives": { "id": "meat", "n": 3 },
       "hits": 3,
-      "regrow": 150
+      "regrow": 150,
+      "tool": { "item": "knife", "speed": 2 }
     },
     {
       "sheet": "Faune",
       "label": "faune_peau",
       "gives": { "id": "hide", "n": 2 },
       "hits": 2,
-      "regrow": 150
+      "regrow": 150,
+      "tool": { "item": "knife", "speed": 2 }
     },
     {
       "sheet": "VoxTree",
@@ -893,6 +895,8 @@
     "line_full": "Trop de trains pour cette voie. Ajoute des rails.",
     "too_much_water": "Trop d'eau d'un coup : un pont fait {n} cases d'eau au plus.",
     "needs_first": "{name} demande d'abord : {need}.",
+    "plant_game": "Gibier",
+    "plant_fur": "Bête à fourrure",
     "plant_tree": "Arbre",
     "plant_pine": "Pin",
     "plant_palm": "Palmier",

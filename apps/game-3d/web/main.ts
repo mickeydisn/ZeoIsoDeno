@@ -50,10 +50,12 @@ const world = scene.world;
 let render = defaultRenderConf();
 let seed = "";
 
-// the sheep of the land (the drawing only: the rules know nothing of them)
-scene.add(flockMesh(scene));
+// the wild herds and the beasts of the pens
+const beasts = flockMesh(scene, () => jeu.beasts());
+scene.add(beasts);
 useBuildModels({ has: (def) => modelOf(def) !== null, photo: buildPhoto });
 const jeu = new GameView(scene, host, () => `${MAP}-${seed}`);
+jeu.prey = beasts.userData.prey;
 const menus = mountMenus(stage3d(scene, () => render), jeu, host, enterGame);
 scene.onMode = (mode) => jeu.onMode(mode);
 world.onError = (msg) => console.error(msg);

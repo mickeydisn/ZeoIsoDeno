@@ -18,6 +18,8 @@ import { fetchJson } from "../../../libs/web/http.ts";
 import { clockOf, clockText, lightHour, sunText } from "@iso-engine/game/clock.ts";
 import { freeSpot, GROUND_REFUSALS, type PlaceAction } from "@iso-engine/game/freeSpot.ts";
 import { gesture } from "@iso-engine/game/tools.ts";
+import type { BeastGame, Prey } from "./flocks.ts";
+import { haulOf } from "@iso-engine/game/herds.ts";
 import { checkRules, harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
 import { count } from "@iso-engine/game/inventory.ts";
@@ -316,6 +318,7 @@ export class GameView {
       this.showPlanet();
       if (this.free) unlockAll(this.session);
       else if (this.chosen) this.session.dispatch({ type: "difficulty", id: this.chosen.difficulty });
+      if (this.chosen?.calm) this.session.dispatch({ type: "calm", on: true });
       if (!this.free && this.chosen?.skill) this.session.dispatch({ type: "skill", id: this.chosen.skill });
       this.chosen = null;
     }
@@ -937,6 +940,15 @@ export class GameView {
         case "built":
           hud.message(say(this.rules, "ui_built", { build: this.rules.builds.find((b) => b.id === e.build)?.name ?? "" }), "good");
           break;
+        case "wolvesNear":
+          hud.message(say(this.rules, "ui_wolves_near"), "bad");
+          break;
+        case "wolvesCame":
+          hud.message(say(this.rules, e.lost ? "ui_wolves_took" : "ui_wolves_away"), e.lost ? "bad" : "good");
+          break;
+        case "beastBorn":
+          hud.message(say(this.rules, "ui_beast_born"), "good");
+          break;
         case "citizenArrived":
           hud.message(say(this.rules, "ui_new_citizen", { name: this.session.state.citizens.find((z) => z.id === e.id)?.name ?? "" }), "good");
           break;
@@ -1120,6 +1132,31 @@ export class GameView {
     this.clearTheWay();
     if (!this.free) this.goOut(s, rules, me, dt);
     if (!this.free) this.tutorial?.update(s.state, this.inHand(), (g) => this.guide.of(g, s.state, rules, this.view));
+  }
+
+  /** The wild beasts drawn now, given by the page (flocks.ts). */
+  set prey(list: () => Prey[]) {
+    this.aiming.prey = list;
+  }
+
+  /** What the drawing of the animals reads of the game. */
+  beasts(): BeastGame | null {
+    const s = this.session?.state, rules = this.rules;
+    if (!s || !rules) return null;
+    const pens = s.placed.flatMap((p) => {
+      const herd = p.built ? rules.builds.find((b) => b.id === p.build)?.herd : undefined;
+      return herd && (p.heads ?? 0) > 0 ? [{ id: p.id, x: p.x, y: p.y, kind: herd.kind, heads: p.heads! }] : [];
+    });
+    // the pack of the evening waits a little way off its pen
+    const pack = s.wolves && !s.wolves.done ? s.placed.find((p) => p.id === s.wolves!.pen) : undefined;
+    if (pack) pens.push({ id: -pack.id, x: pack.x - 4, y: pack.y + 2, kind: "wolf", heads: 3 });
+    // a horse draws each carrier of a relay a stable helps
+    const carts = s.citizens.flatMap((z) => {
+      const relay = z.job === null ? undefined : s.placed.find((p) => p.id === z.job);
+      const hauled = relay && rules.builds.find((b) => b.id === relay.build)?.role === "relay" && haulOf(s, rules, relay.id).load > 1;
+      return hauled ? [{ id: z.id, x: z.x, y: z.y }] : [];
+    });
+    return { seed: s.seed, harvested: s.harvested, pens, carts };
   }
 
   /** The outing of the moment (for the trials too). */

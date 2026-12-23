@@ -11,6 +11,8 @@ export type Ground = (x: number, z: number) => { y: number; dry: boolean } | nul
 export interface Obstacles {
   depth(x: number, z: number, r: number): number;
   out(x: number, z: number, r: number): { x: number; z: number };
+  /** Trunks standing close round (x, z): 0 in the open. */
+  trunks?(x: number, z: number): number;
 }
 
 /** Tiles of one metre of an animal (a man of 1.83 m is drawn 0.6 tile high). */
@@ -87,6 +89,19 @@ export class Flock {
     b.cycle = clip === "walk" || clip === "run" ? b.cycle : this.random();
   }
 
+  /** A place of the flock: near its middle; the wary ones pick where the woods begin. */
+  private spot(): [number, number] {
+    const [cx, cz] = this.centre, { roam, mind } = this.file.herd;
+    let at = this.near(cx, cz, roam);
+    if (mind !== "wary" || !this.solids?.trunks) return at;
+    for (let tries = 0; tries < 8; tries++) {
+      const trunks = this.solids.trunks(at[0], at[1]);
+      if (trunks > 0 && trunks < 5) break;
+      at = this.near(cx, cz, roam);
+    }
+    return at;
+  }
+
   /** The next thing it does, once the last one is over. */
   private choose(b: Beast): void {
     const draw = this.random();
@@ -94,10 +109,10 @@ export class Flock {
     if (draw < 0.3) {
       // now and then the whole flock drifts a little
       if (draw < 0.05) {
-        const [x, z] = this.near(this.centre[0], this.centre[1], this.file.herd.roam);
+        const [x, z] = this.spot();
         if (this.free(x, z)) this.centre = [x, z];
       }
-      b.goal = this.near(this.centre[0], this.centre[1], this.file.herd.roam);
+      b.goal = this.spot();
       return this.turnTo(b, "walk", 6);
     }
     if (draw < 0.5) return this.turnTo(b, "calm", 2 + this.random() * 4);
@@ -106,8 +121,23 @@ export class Flock {
 
   private flee(b: Beast, player: { x: number; z: number }): void {
     const dx = b.x - player.x, dz = b.z - player.z, far = Math.hypot(dx, dz);
-    if (far > this.file.herd.fear) return;
-    const d = far || 1;
+    const { fear, mind } = this.file.herd, d = far || 1;
+    if (mind === "wary") {
+      // it walks off to keep its distance, and a little further it stops to watch: never an attack
+      if (far > fear * 1.6) return;
+      if (far > fear) {
+        if (b.clip !== "walk") {
+          b.heading = Math.atan2(-dx, -dz);
+          this.turnTo(b, "calm", 1.5);
+        }
+        return;
+      }
+      b.goal = [b.x + (dx / d) * 2.5, b.z + (dz / d) * 2.5];
+      this.turnTo(b, "walk", 2);
+      this.centre = [b.goal[0], b.goal[1]];
+      return;
+    }
+    if (far > fear) return;
     b.goal = [b.x + (dx / d) * 3.5, b.z + (dz / d) * 3.5];
     this.turnTo(b, "run", 1.4);
     this.centre = [b.goal[0], b.goal[1]];

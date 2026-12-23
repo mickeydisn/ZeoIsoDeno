@@ -9,6 +9,7 @@ import type { Point } from "@iso-engine/game/types.ts";
 import type { PlantRef } from "@iso-game/3d/chunks.ts";
 import type { Scene3D } from "@iso-game/3d/scene.ts";
 import { groundPoint, inReach, segmentDistance } from "../../../libs/web/gameUi/aim.ts";
+import type { Prey } from "./flocks.ts";
 
 const GOLD = 0xffd36b, RED = 0xff7a6b, WHITE = 0xffffff;
 
@@ -23,6 +24,8 @@ export interface Aim {
 }
 
 export class Aiming {
+  /** The wild beasts drawn now: aimed at like a plant (flocks.ts). */
+  prey: () => Prey[] = () => [];
   now: Aim = { plant: null, tile: null, point: null, far: false };
   /** The pointer in the window, and whether it is over the world. */
   mouse = { x: 0, y: 0, inside: false };
@@ -79,6 +82,8 @@ export class Aiming {
 
   /** Where a plant stands in the 3D world: a tree on its tile's vertex, the others in the middle of the cell. */
   placeOf(p: PlantRef): THREE.Vector3 {
+    const moving = (p as Partial<Prey>).where;
+    if (moving) return moving();
     const k = p.tree ? 0 : this.world.tileShift;
     const x = p.x + k, z = p.y + k;
     return new THREE.Vector3(x, this.world.groundAt(x, z)?.y ?? 0, z);
@@ -108,6 +113,15 @@ export class Aiming {
         }
       }
     }
+    // a beast is where it walks, not on its tile
+    for (const p of this.prey()) {
+      const foot = p.where(), a = sc(foot), b = sc(foot.clone().setY(foot.y + p.height));
+      const dist = segmentDistance(this.mouse.x, this.mouse.y, a.x, a.y, b.x, b.y);
+      if (dist <= 24 && dist < bestD) {
+        best = p;
+        bestD = dist;
+      }
+    }
     return best;
   }
 
@@ -128,6 +142,13 @@ export class Aiming {
           best = p;
           bestD = d;
         }
+      }
+    }
+    for (const p of this.prey()) {
+      const at = p.where(), vx = at.x - this.scene.player.pos.x, vz = at.z - this.scene.player.pos.z, d = Math.hypot(vx, vz);
+      if (d <= reach + 0.5 && d < bestD && (vx * fx + vz * fz) / (d || 1) > Math.cos(THREE.MathUtils.degToRad(35))) {
+        best = p;
+        bestD = d;
       }
     }
     return best;

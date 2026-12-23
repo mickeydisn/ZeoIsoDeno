@@ -155,6 +155,8 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(cleanConf(e.conf) ? { conf: cleanConf(e.conf) } : {}),
       ...(e.enough === true ? { enough: true as const } : {}),
       ...(isNum(e.cycle) && e.cycle >= 0 ? { cycle: e.cycle } : {}),
+      ...(isNum(e.heads) && e.heads >= 0 ? { heads: Math.floor(e.heads) } : {}),
+      ...(isNum(e.fed) && e.fed > 0 ? { fed: Math.floor(e.fed) } : {}),
       ...(isNum(e.age) && e.age >= 1 ? { age: Math.floor(e.age) } : {}),
       ...(isNum(e.stage) && e.stage >= 0 ? { stage: Math.floor(e.stage) } : {}),
       ...(isNum(e.scaffoldUntil) ? { scaffoldUntil: e.scaffoldUntil } : {}),

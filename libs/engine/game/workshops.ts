@@ -10,6 +10,7 @@
  */
 import { crewSkill } from "./skills.ts";
 import { levelSpeed } from "./levels.ts";
+import { bred, headsOf, herdFactor, PAIR } from "./herds.ts";
 import { cityBoost } from "./city.ts";
 import { beltFeeds } from "./belts.ts";
 import type { Ctx } from "./ctx.ts";
@@ -89,7 +90,8 @@ export function stepWorkshops(c: Ctx, dt: number) {
     // a fed village and a water wheel near make the batch go faster
     const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p) + cityBoost(c.s, c.rules, p)) * crewFactor(workingCount(c.s, p)) * powerFactor(c.s, c.rules, p) * nightFactor(c, p) * needsFactor(c.s, c.rules) * levelSpeed(buildOf(c.rules, p.build), p) * crewSkill(c.s, p);
     const power = powerFactor(c.s, c.rules, p); // machines: no power, no work
-    let left = power > 0 ? dt : 0;
+    const def = buildOf(c.rules, p.build)!, herd = herdFactor(def, p);
+    let left = power > 0 && herd > 0 ? dt : 0;
     for (let guard = 0; guard < 50 && left > 1e-9; guard++) {
       if (p.cycle === undefined) {
         if (p.enough) break; // enough in the reserves: no new batch (the one that runs is finished)
@@ -101,11 +103,12 @@ export function stepWorkshops(c: Ctx, dt: number) {
         }
         p.cycle = 0;
       }
-      const use = Math.min(left * k, w.seconds - p.cycle);
+      const use = Math.min(left * k * herd, w.seconds - p.cycle);
       p.cycle += use;
-      left -= use / k;
+      left -= use / (k * herd);
       if (p.cycle < w.seconds - 1e-9) break;
       delete p.cycle;
+      bred(c, p, def);
       for (const out of w.out) {
         if (byProducts(w).includes(out)) heap(c, p, w, out);
         else addTo(p.store, out.id, out.n);
@@ -154,6 +157,7 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   if (dark?.code === "no_power") return dark;
   if (p.cycle !== undefined) return null; // a batch is running
   if (p.enough) return why("enough_stock");
+  if (def.herd && headsOf(p, def.herd) < PAIR) return why("no_beasts");
   if (!outputRoom(p, w)) {
     // full: because no linked reserve takes what it makes, or only because the carriers are late
     const linked = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot" && routeOf(s, p.id, d.id));
