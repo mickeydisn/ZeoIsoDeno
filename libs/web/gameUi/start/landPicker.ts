@@ -5,6 +5,8 @@ import { LAND_TYPES, type LandType, readCode } from "@iso-engine/generator/map/l
 
 export interface LandPicture {
   code: string;
+  /** A typed code whose land lacks something near the start. */
+  rough?: boolean;
   /** The small map (image address). */
   picture: string;
 }
@@ -21,7 +23,7 @@ export interface LandPickerOptions {
 export function landPicker(o: LandPickerOptions): HTMLElement {
   let type: LandType | "?" = "V";
   let asked = 0;
-  const map = h("img", { class: "ng-map", attrs: { alt: "La carte", width: "192", height: "192" } }) as HTMLImageElement;
+  const map = h("img", { class: "ng-map", attrs: { alt: "La carte", width: "256", height: "256" } }) as HTMLImageElement;
   const note = h("p", { class: "ng-note", attrs: { role: "status" } });
   const code = h("input", { type: "text", class: "ng-name ng-code", attrs: { maxlength: "12", "aria-label": "Code de la carte" } }) as HTMLInputElement;
 
@@ -34,7 +36,7 @@ export function landPicker(o: LandPickerOptions): HTMLElement {
     map.src = land.picture;
     code.value = land.code;
     const taken = o.taken(land.code);
-    note.textContent = taken ? "Tu as déjà une partie sur cette carte." : "";
+    note.textContent = taken ? "Tu as déjà une partie sur cette carte." : land.rough ? "Cette carte est rude. Autre carte ?" : "";
     o.chosen(taken ? "" : land.code);
   }
 

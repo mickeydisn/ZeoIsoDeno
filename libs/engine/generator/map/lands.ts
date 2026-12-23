@@ -49,7 +49,7 @@ export function landConf(base: MapConf, code: string): MapConf {
   const type = typeOf(code);
   if (!type) return conf;
   // the first map keeps its rivers to the eroded ground, and another seed may have none: rivers run everywhere
-  conf.relief = { ...base.relief, peak: { ...base.relief.peak, riverErosion: 0, riverPeak: base.relief.peak.riverPeak * 1.6 } };
+  conf.relief = { ...base.relief, peak: { ...base.relief.peak, riverErosion: 0, riverPeak: base.relief.peak.riverPeak * 1.6, riverFord: 0.14 } };
   const shrink = (layer: "peak" | "lvl", times: number) => {
     const l = conf.noise.layers[layer];
     const octaves = l.octaves.map((o) => ({ ...o, f: o.f * times }));
@@ -62,14 +62,21 @@ export function landConf(base: MapConf, code: string): MapConf {
     const twins = deposits.start.filter((v) => !v.ore.endsWith("oil")).map((v) => ({ ...v, x: -v.x, y: -v.y }));
     conf.items = { ...base.items, deposits: { ...deposits, start: [...deposits.start, ...twins] } };
   }
-  if (type === "B") conf.world.waterLvl = base.world.waterLvl + 5;
+  const water = base.world.waterLvl;
+  if (type === "V") conf.world.shape = { river: 22, valley: 55 };
+  if (type === "B") conf.world.shape = { river: 24, coast: 85 };
   if (type === "I") {
     // the shapes of the ground alone are smaller, and the sea is high: the land breaks into islands
-    conf.world.waterLvl = base.world.waterLvl + 8;
+    conf.world.waterLvl = water + 14;
     shrink("lvl", 4);
+    conf.world.shape = { river: 24, island: 225 };
   }
   if (type === "M") {
-    conf.world.mountLvl = base.world.mountLvl - 16;
+    conf.world.mountLvl = base.world.mountLvl - 20;
+    conf.world.shape = { river: 22, ridges: 60 };
+    // snow on the heights
+    const mount = base.biomes.special.mount, snow = `lvl > ${conf.world.mountLvl + 24} ? 232 : `;
+    conf.biomes = { ...conf.biomes, biomes: conf.biomes.biomes.map((b) => b.id === mount ? { ...b, rgb: b.rgb.map((c) => snow + `(${c})`) as [string, string, string] } : b) };
     conf.relief.peak = { ...conf.relief.peak, hillPeak: base.relief.peak.hillPeak * 1.25, hillHeight: base.relief.peak.hillHeight * 1.3 };
   }
   return conf;
