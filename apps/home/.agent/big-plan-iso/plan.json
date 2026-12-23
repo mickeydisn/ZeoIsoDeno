@@ -1260,6 +1260,66 @@
       ]
     },
     {
+      "id": "echelle-iso2",
+      "title": "Étape 2 · Tout à la bonne échelle",
+      "area": "iso-game",
+      "tags": [
+        "content",
+        "gameplay"
+      ],
+      "dependsOn": [
+        "feuilles-de-batiments"
+      ],
+      "score": 72,
+      "scoreWhy": "Demandé par l'auteur, visible tout de suite.",
+      "effort": "M",
+      "why": "Demande de Gaïlen le 23/12 : le train du viaduc et beaucoup d'autres choses sont trop petits.",
+      "state": "Les images de bâtiments ne suivent pas la table d'échelle du jeu 3D (SCALE.md).",
+      "ideas": [],
+      "nextStep": "Le viaduc et les trains d'abord, puis les bâtiments âge par âge.",
+      "where": [
+        "libs/engine/asset/isoLife",
+        "libs/engine/generator/voxelBuilding"
+      ],
+      "tasks": [
+        {
+          "id": "viaduc",
+          "title": "Le viaduc et son train à la vraie taille",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Un vrai train du jeu dessus, des arches, une rivière, de la vie autour, et une fiche qui dit à quoi il sert."
+        },
+        {
+          "id": "ponts",
+          "title": "Des ponts de chemin de fer à arches",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Un pont de rails long ou haut devient un viaduc à arches, posé par le joueur."
+        },
+        {
+          "id": "train",
+          "title": "Les trains plus grands",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Locomotive, wagons et tram nettement plus hauts qu'une personne, sans sortir des rails."
+        },
+        {
+          "id": "batiments",
+          "title": "Les bâtiments à l'échelle d'une personne",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Une porte et un étage à la bonne taille sur chaque bâtiment ; les emprises au sol ne changent pas."
+        },
+        {
+          "id": "controle",
+          "title": "Une planche et un test d'échelle",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Chaque image à côté d'une personne, avec un test qui refuse une image trop petite."
+        }
+      ]
+    },
+    {
       "id": "gens-et-vehicules",
       "title": "Étape 2 · Habitants, porteurs, trains et bateaux en mouvement",
       "area": "iso-game",
