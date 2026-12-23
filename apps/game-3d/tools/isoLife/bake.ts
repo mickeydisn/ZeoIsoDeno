@@ -64,6 +64,8 @@ function fade(cell: Raster, k: number): Raster {
   return cell;
 }
 
+const raised = (of: string): typeof RAISED => Object.fromEntries(Object.entries(RAISED).filter(([label]) => label.startsWith(of)));
+
 /** One group a species, its cell fitted to the biggest of its trees. */
 async function trees(): Promise<number> {
   let bytes = 0;
@@ -110,7 +112,11 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   ways: rows("life_ways", WAY_CELL, () => wayRows(), [WAY_CELL.w / 2, WAY_CELL.cy! + 32]),
   canal: rows("life_canal", STILL, () => canalRows()),
   water: jobs(() => [{ group: "life_water", cell: STILL, anims: waterAnims }]),
-  works: rows("life_works", WORK_CELL, () => stills({ ...WORKS, ...RAISED, ...VIADUCTS }, WORK_CELL)),
+  works: rows("life_works", WORK_CELL, () => stills(WORKS, WORK_CELL)),
+  // the high bridges apart, a sheet a material, so that none is taller than a browser draws
+  bridge_wood: rows("life_bridge_wood", WORK_CELL, () => stills(raised("bridge_wood"), WORK_CELL)),
+  bridge_stone: rows("life_bridge_stone", WORK_CELL, () => stills(raised("bridge_stone"), WORK_CELL)),
+  bridge_viaduct: rows("life_bridge_viaduct", WORK_CELL, () => stills(VIADUCTS, WORK_CELL)),
   arms: jobs(() => [{ group: "life_arm", cell: ARM_CELL, anims: armAnims }]),
   ramps: async () =>
     await rows("life_ramps", RAMP_CELL, rampImages, RAMP_CELL.anchor)() + await rows("life_sides", SIDE_CELL, sideImages, SIDE_CELL.anchor)() +

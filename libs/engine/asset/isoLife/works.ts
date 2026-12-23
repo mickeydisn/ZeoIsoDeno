@@ -113,9 +113,10 @@ export const WORKS: Record<string, () => Poly[]> = {
   pole_wire_end: () => aside([...high(pole(), 2.9), ...bar([0, 0, 284], [-30, 0, 2], 1.2, 1.2, DARK, 4), ...box([-9, 0, 90], [7, 7, 34], STONE_DARK)]),
 };
 
-/** The bridges drawn 1 to 3 levels higher (`_up1`...): laid on the water or in a hollow, they meet the banks. */
+/** The bridges drawn 1 to 5 levels higher (`_up1`...): laid on the water or in a hollow, they meet the banks.
+ *  A pillar keeps its foot in the water and grows up to its deck. */
 export const RAISED: Record<string, () => Poly[]> = Object.fromEntries(
   Object.entries(WORKS).filter(([id]) => id.startsWith("bridge_")).flatMap(([id, draw]) =>
-    [1, 2, 3].map((n) => [`${id}_up${n}`, () => move(draw(), (p) => [p[0], p[1], p[2] + 26 * n])])
+    [1, 2, 3, 4, 5].map((n) => [`${id}_up${n}`, () => move(draw(), (p) => [p[0], p[1], id.endsWith("pillar") && p[2] < -10 ? p[2] : p[2] + 26 * n])])
   ),
 );
