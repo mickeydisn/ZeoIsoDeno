@@ -25,6 +25,15 @@
 
       <div class="workspace">
         <aside class="sidebar">
+          <!-- Every character, with the games that use it (client/figures/panel.ts). -->
+          <details class="insp-sec disclose" id="secFigures" open>
+            <summary><h2>Characters</h2><span class="hint">by game</span></summary>
+            <div class="inspector-body">
+              <div id="figGames"></div>
+              <input type="search" id="figSearch" placeholder="Search a character" aria-label="Search a character">
+              <div id="figList"></div>
+            </div>
+          </details>
           <!-- Left: how you look at the character. Right: the character itself. -->
           <details class="insp-sec disclose" id="secCamera" open>
             <summary><h2>Camera</h2><span class="hint" id="camSum">-35°</span></summary>
@@ -83,6 +92,12 @@
         </aside>
 
         <section class="main">
+          <div id="figStage" hidden>
+            <h2 id="figTitle"></h2>
+            <div class="fig-bar" id="figBar"></div>
+            <div id="figView"></div>
+            <p class="help" id="figNote"></p>
+          </div>
           <div id="view">
             <div
               id="hint">Drag empty space to orbit · click a yellow dot (or pick a joint in Joint) and drag a ring · keys: 1–4 frame, Space play, R/T rotate/move, Esc no joint.</div>

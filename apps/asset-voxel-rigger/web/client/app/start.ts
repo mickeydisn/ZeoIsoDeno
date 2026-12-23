@@ -26,8 +26,10 @@ import {
   markPreset,
   syncOverlays,
 } from "./animation.ts";
+import { FigurePanel } from "../figures/panel.ts";
+import { speciesId } from "../figures/items.ts";
 import { bindView, setAng } from "./view.ts";
-import { bindParts, fillParts, speciesSel } from "./parts.ts";
+import { bindParts, fillParts, setSpecies, speciesGroup, speciesSel } from "./parts.ts";
 import { bindConfigPanel, dumpToPanel } from "./configPanel.ts";
 import { autoRender, bindSheet } from "./sheet.ts";
 import { bindLoop, resize, tick } from "./loop.ts";
@@ -79,3 +81,11 @@ bindSheet();
 bindLoop();
 bindUndo();
 await boot();
+
+const figures = new FigurePanel({
+  species: species.names.map((name) => ({ name, group: speciesGroup(name) })),
+  rendered: S.cfg.species,
+  setSpecies,
+});
+speciesSel.addEventListener("change", () => figures.mark(speciesId(speciesSel.value)));
+await figures.start();
