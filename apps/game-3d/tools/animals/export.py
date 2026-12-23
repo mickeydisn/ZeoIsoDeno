@@ -52,7 +52,10 @@ def write(data, bones, legs, arrays, atlas):
         "bones": [{"name": b, "parent": names.index(parent) if parent else -1, "at": rounded(p)} for b, parent, p in bones],
         "legs": [{"name": l["name"], "bend": l["bend"], "bones": [names.index(b) for b in l["bones"]], "foot": rounded(l["foot"])} for l in legs],
         "nose": rounded([0, (data["views"]["left"]["floor"] - nose[1]) / scale, (data["views"]["left"]["axis"] - nose[0]) / scale]),
-        "height": data["metres"], "gaits": data["gaits"], "mesh": entry,
+        "height": data["metres"], "gaits": data["gaits"], "herd": data["herd"], "mesh": entry,
     }
     (OUT / f"{name}.json").write_text(json.dumps(header, indent=1) + "\n", newline="\n")
+    # the kinds the game has: every animal built in this folder
+    kinds = sorted(p.stem for p in OUT.glob("*.bin"))
+    (OUT / "animals.json").write_text(json.dumps(kinds) + "\n", newline="\n")
     return at + (OUT / f"{name}.webp").stat().st_size

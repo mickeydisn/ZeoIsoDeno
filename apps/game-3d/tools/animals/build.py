@@ -72,7 +72,7 @@ def main(args):
     made = beast(data)
     parts = [part for part, _ in made]
     uvs, density = layout(parts)
-    plain = [part for part, _ in beast({**data, "bumps": 0})]
+    plain = [part for part, _ in beast(data, coat=False)]
     atlas = bake(sheet, parts, plain, uvs)
     bones, legs = skeleton(data)
     arrays = mesh(made, uvs, [b[0] for b in bones], SIZE)

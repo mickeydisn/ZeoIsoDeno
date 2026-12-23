@@ -1,13 +1,16 @@
 /**
- * The sheep on the grass of the 3D game: small flocks around the view, grazing, wandering, leaving when the player
+ * The animals on the grass of the 3D game (sheep for now): small flocks around the view, grazing, wandering, leaving when the player
  * comes. Only the drawing (libs/3d/character/animals/); nothing is drawn far from the eye or seen from the sky.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { Scene3D } from "@iso-game/3d/scene.ts";
+import { depthIn, pushOut } from "@iso-game/3d/solids.ts";
 import { Beasts, loadKind } from "../../../libs/3d/character/animals/beast.ts";
 import { Flock, METRE } from "../../../libs/3d/character/animals/flock.ts";
 
+/** Where the animals' files are served, and their list. */
+const BASE = "/game-3d/animals";
 /** A flock may live on each square of this side, one in ODDS of them. */
 const SQUARE = 20, ODDS = 0.45;
 /** Tiles: flocks are made within REACH of the view, forgotten past LOST, and no sheep is drawn past SEEN of the eye. */
@@ -34,22 +37,37 @@ export function flockMesh(scene: Scene3D): THREE.Mesh {
   const flocks = new Map<string, Flock | null>();
   carrier.userData.flocks = flocks; // (read by essai/moutons.ts)
   const ground = (x: number, z: number) => world.groundAt(x, z);
+  // the same trunks, rocks and buildings as the player
+  const obstacles = {
+    depth: (x: number, z: number, r: number) => depthIn(scene.player.solids(x, z), x, z, r),
+    out: (x: number, z: number, r: number) => pushOut(scene.player.solids(x, z), x, z, r),
+  };
   const grass = (x: number, z: number) => {
     const c = world.colorAt(x, z);
     return !!ground(x, z)?.dry && !!c && c[1] >= c[0] * 0.98 && c[1] > c[2] * 1.15;
   };
   const view = new THREE.Frustum(), lens = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), 0.5);
-  let beasts: Beasts | null = null, last = 0, first = true;
+  let last = 0, first = true;
+  // one drawing a kind; a flock is of the kind its place draws
+  const herds: Beasts[] = [];
+  const drawn = new Map<Flock, Beasts>();
 
-  loadKind("/game-3d/animals", "sheep").then((kind) => {
-    beasts = new Beasts(kind);
-    carrier.add(beasts.group);
-  }).catch((e) => console.warn("Game: no sheep", e));
+  fetch(`${BASE}/animals.json`).then((res) => res.json()).then(async (names: string[]) => {
+    for (const name of names) {
+      const herd = new Beasts(await loadKind(BASE, name));
+      herds.push(herd);
+      carrier.add(herd.group);
+    }
+  }).catch((e) => console.warn("Game: no animals", e));
 
   /** A flock on a grass spot of the square (or none), made once. */
-  const settle = (key: string, x: number, z: number, count: number, random: () => number): boolean => {
+  const settle = (key: string, x: number, z: number, random: () => number): boolean => {
     if (!grass(x, z) || !grass(x + 1.5, z) || !grass(x, z + 1.5)) return false;
-    flocks.set(key, new Flock(x, z, count, beasts!.kind.file, ground, random));
+    const herd = herds[Math.floor(random() * herds.length)], [least, most] = herd.kind.file.herd.count;
+    const count = key === "first" ? most : least + Math.floor(random() * (most - least + 1));
+    const flock = new Flock(x, z, count, herd.kind.file, ground, random, obstacles);
+    flocks.set(key, flock);
+    drawn.set(flock, herd);
     return true;
   };
 
@@ -58,7 +76,7 @@ export function flockMesh(scene: Scene3D): THREE.Mesh {
       const random = chance(1);
       for (let tries = 0; tries < 60 && first; tries++) {
         const a = random() * Math.PI * 2, r = FIRST[0] + random() * (FIRST[1] - FIRST[0]);
-        first = !settle("first", at.x + Math.cos(a) * r, at.z + Math.sin(a) * r, 8, random);
+        first = !settle("first", at.x + Math.cos(a) * r, at.z + Math.sin(a) * r, random);
       }
     }
     const reach = Math.ceil(REACH / SQUARE), cx = Math.floor(at.x / SQUARE), cz = Math.floor(at.z / SQUARE);
@@ -71,7 +89,7 @@ export function flockMesh(scene: Scene3D): THREE.Mesh {
         else {
           // a square whose ground is not loaded yet is asked again later
           const x = (i + 0.2 + random() * 0.6) * SQUARE, z = (j + 0.2 + random() * 0.6) * SQUARE;
-          if (ground(x, z) && !settle(key, x, z, 4 + Math.floor(random() * 5), random)) flocks.set(key, null);
+          if (ground(x, z) && !settle(key, x, z, random)) flocks.set(key, null);
         }
       }
     }
@@ -83,12 +101,13 @@ export function flockMesh(scene: Scene3D): THREE.Mesh {
   };
 
   carrier.onBeforeRender = (_renderer, _scene, camera) => {
-    if (!beasts || !world.ready) return;
+    if (!herds.length || !world.ready) return;
+    const done = () => herds.forEach((h) => h.done());
     const now = performance.now() / 1000, dt = Math.min(0.1, last ? now - last : 0);
     // the same frame may be drawn twice
     if (dt <= 0 && last) return;
     last = now;
-    if (world.grain !== 1) return beasts.done();
+    if (world.grain !== 1) return done();
     const player = scene.mode === "player" ? scene.player.pos : null;
     populate(player ?? scene.viewPoint);
     view.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -97,15 +116,16 @@ export function flockMesh(scene: Scene3D): THREE.Mesh {
     for (const flock of flocks.values()) {
       if (!flock || camera.position.distanceTo(ball.center.set(flock.centre[0], camera.position.y, flock.centre[1])) > SEEN + 8) continue;
       flock.update(dt, player);
+      const herd = drawn.get(flock)!;
       for (const b of flock.list) {
         const under = ground(b.x, b.z);
         if (!under) continue;
         ball.center.set(b.x, under.y + 0.2, b.z);
         if (camera.position.distanceTo(ball.center) > SEEN || !view.intersectsSphere(ball)) continue;
-        beasts.put(b.x, under.y, b.z, b.heading, size, b.clip, b.cycle, b.from, b.fromCycle, b.mix);
+        herd.put(b.x, under.y, b.z, b.heading, size, b.clip, b.cycle, b.from, b.fromCycle, b.mix);
       }
     }
-    beasts.done();
+    done();
   };
   return carrier;
 }

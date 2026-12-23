@@ -24,9 +24,10 @@ class Frame:
         """Metres of the pixel (u, v) of the left profile, `x` pixels to the beast's left."""
         return np.array([x / self.scale, (self.floor - v) / self.scale, (self.axis - u) / self.scale])
 
-    def stance(self, v, shift):
-        """The share of a leg's stance shift at row v: none where it hides in the body."""
-        return shift * np.clip((np.asarray(v, float) - 245) / 70, 0, 1) if shift else 0.0
+    def stance(self, v, shift, belly):
+        """The share of a leg's stance shift at row v: none where it hides in the body, all of it under `belly`."""
+        top, low = belly
+        return shift * np.clip((np.asarray(v, float) - top) / (low - top), 0, 1) if shift else 0.0
 
     def size(self, pixels):
         return np.asarray(pixels, float) / self.scale

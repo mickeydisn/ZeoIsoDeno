@@ -60,7 +60,8 @@ export function gateShaders(renderer: THREE.WebGLRenderer): ShaderGate {
   };
   return {
     pending() {
-      for (const p of waiting) if (linked(p)) waiting.delete(p);
+      // a program deleted while it linked is never linked: it is forgotten, not asked about
+      for (const p of waiting) if (!gl.isProgram(p) || linked(p)) waiting.delete(p);
       return waiting.size;
     },
     asked: () => asked,

@@ -4,6 +4,7 @@ import numpy as np
 
 from frame import Frame
 from grid import X, Z, Part, loft, tube
+from locks import bumped
 from skin import chain
 
 # rows made between two rings of the data file
@@ -83,7 +84,7 @@ def leg(frame: Frame, data, name, kind, side):
     spec = data["legs"][kind]
     table = np.array(spec["rings"], float)
     shift = spec["shift"] * side
-    centre = np.array([frame.at((r[0] + r[2]) / 2 - frame.stance(r[1], shift), (r[1] + r[3]) / 2, spec["x"] * side) for r in table])
+    centre = np.array([frame.at((r[0] + r[2]) / 2 - frame.stance(r[1], shift, spec["belly"]), (r[1] + r[3]) / 2, spec["x"] * side) for r in table])
     half = frame.size((table[:, 2] - table[:, 0]) / 2)
     grid = loft(centre, [X] * len(table), [Z] * len(table), frame.size(table[:, 4]), half, LEG_SIDES)
     part = Part(f"leg_{name}", grid)
@@ -93,9 +94,9 @@ def leg(frame: Frame, data, name, kind, side):
     return part, chain(down, steps, len(down))
 
 
-def beast(data):
-    """[(part, shares)] of the whole animal."""
-    frame, amplitude = Frame(data), data.get("bumps", 0)
+def beast(data, coat=True):
+    """[(part, shares)] of the whole animal; `coat` False leaves out the locks."""
+    frame, amplitude = Frame(data), 0
     out = []
     for spec in data["parts"]:
         if "rings" in spec:
@@ -103,6 +104,10 @@ def beast(data):
         else:
             for sign in (1, -1) if spec.get("mirror") else (1,):
                 out.append(piped(frame, spec, sign, amplitude))
+    if coat and data.get("locks"):
+        for part, _ in out:
+            if any(s.get("group") == "wool" and part.name.split("_")[0] == s["name"] for s in data["parts"]):
+                bumped(part, data["locks"])
     out += [leg(frame, data, *entry) for entry in data["order"]]
     return out
 
@@ -118,7 +123,7 @@ def skeleton(data):
     legs = []
     for name, kind, side in data["order"]:
         spec = data["legs"][kind]
-        place = lambda u, v: frame.at(u - frame.stance(v, spec["shift"] * side), v, spec["x"] * side)
+        place = lambda u, v: frame.at(u - frame.stance(v, spec["shift"] * side, spec["belly"]), v, spec["x"] * side)
         parent = spec["bone"]
         for i, (u, v) in enumerate(spec["joints"]):
             bones.append((f"{name}{i + 1}", parent, place(u, v)))

@@ -6,6 +6,7 @@ from the dark line round a drawing: a texel falling elsewhere takes the nearest 
 import numpy as np
 
 from frame import Frame
+from locks import cells
 import atlas
 from paint import fill, grow, sample, shrink
 from pictures import View, polygon
@@ -67,8 +68,9 @@ class Sheet:
                 else:
                     x = self.data["legs"][kind]["x"] / self.frame.scale
                     columns = (np.arange(mask.shape[1])[None, :] - view.axis) / view.scale * (1 if name == "front" else -1)
-                    low = np.arange(mask.shape[0])[:, None] > view.floor - 0.34 * view.scale
-                    mask = mask & low & (np.abs(columns - side * x) < 0.065)
+                    window = self.data["legs"][kind]["paint"]
+                    low = np.arange(mask.shape[0])[:, None] > view.floor - window["below"] * view.scale
+                    mask = mask & low & (np.abs(columns - side * x) < window["half"])
             else:
                 mask = mask & self.lane(name, matter)
             mask = shrink(mask, times)
@@ -112,7 +114,8 @@ def shade(sheet, matter, key, p, n):
                     continue
                 facing = np.abs(n[:, 0])
                 v = sheet.views[name].floor - p[:, 1] * sheet.views[name].scale
-                shift = -sheet.frame.stance(v, sheet.data["legs"][key[0]]["shift"] * key[1]) / sheet.frame.scale
+                spec = sheet.data["legs"][key[0]]
+                shift = -sheet.frame.stance(v, spec["shift"] * key[1], spec["belly"]) / sheet.frame.scale
             else:
                 facing = np.where((p[:, 0] >= 0) == (name == "left"), np.maximum(np.abs(facing), 0.02), 0)
         w = np.clip(facing, 0, 1) ** (7 if matter == "wool" else 4) * trust
@@ -151,6 +154,14 @@ def bake(sheet, parts, plain, uvs):
             continue
         p, n = image[mask][:, :3], image[mask][:, 3:]
         n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-        out[mask] = shade(sheet, *matter_of(sheet.data, part), p, n)
+        matter, key = matter_of(sheet.data, part)
+        colour = shade(sheet, matter, key, p, n) * sheet.data.get("tones", {}).get(matter, [1, 1, 1])
+        if matter == "wool" and sheet.data.get("locks"):
+            coat = sheet.data["locks"]
+            # the same scatter as the volume: light on each lock, dark in the folds between them
+            # only the folds are darkened, the tops stay as painted: no burnt white
+            fold = np.minimum(cells(image[mask][:, :3], coat["size"]), 0.25)
+            colour = colour * (1 + coat["shade"] * fold)[:, None]
+        out[mask] = colour
         done |= mask
     return np.clip(fill(out, done), 0, 255).astype(np.uint8)

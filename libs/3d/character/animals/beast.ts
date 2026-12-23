@@ -7,8 +7,6 @@ import { Contact } from "../people/contact.ts";
 
 /** Width of the dark line of the drawings, in metres. */
 const LINE = 0.009;
-/** The drawings already hold their light: taken down so that the sun of the world does not burn the wool white. */
-const TONE = 0xb4ab9c;
 
 const SKIN = `
 attribute vec4 aJoint, aWeight;
@@ -62,7 +60,7 @@ export function makeKind(file: AnimalFile, bin: ArrayBuffer, paint: THREE.Textur
   geometry.setIndex(new THREE.BufferAttribute(new Uint16Array(bin, ...mesh.index), 1));
   const poses = new THREE.DataTexture(poseTable(file) as any, file.bones.length * 3, FRAMES * CLIPS.length, THREE.RGBAFormat, THREE.FloatType);
   poses.needsUpdate = true;
-  const body = skinned(new THREE.MeshPhongMaterial({ map: paint, color: TONE, shininess: 0, specular: 0x000000, side: THREE.DoubleSide }), poses, "position");
+  const body = skinned(new THREE.MeshPhongMaterial({ map: paint, color: new THREE.Color(...file.herd.tone), shininess: 0, specular: 0x000000, side: THREE.DoubleSide }), poses, "position");
   const line = skinned(new THREE.MeshBasicMaterial({ color: 0x4a3626, side: THREE.BackSide }), poses, `position + normal * ${LINE}`);
   const depth = skinned(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), poses, "position");
   return { file, geometry, body, line, depth };

@@ -44,7 +44,20 @@ export interface Graze {
   chest: number;
 }
 
+/** How a kind lives: animals in a flock, metres a second, tiles of fear, roaming, room and body, tint in the game. */
+export interface HerdData {
+  count: [number, number];
+  walk: number;
+  run: number;
+  fear: number;
+  roam: number;
+  room: number;
+  body: number;
+  tone: Triple;
+}
+
 export interface AnimalFile {
+  herd: HerdData;
   bones: Bone[];
   legs: Leg[];
   nose: Triple;

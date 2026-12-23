@@ -5,6 +5,7 @@ import * as THREE from "three";
 import type { AnimalFile } from "../../../libs/3d/character/animals/format.ts";
 import { CLIPS, cycleMetres, pose, poseTable, step } from "../../../libs/3d/character/animals/motion.ts";
 import { Flock } from "../../../libs/3d/character/animals/flock.ts";
+import { depthIn, pushOut } from "../../../iso-game/3d/solids.ts";
 
 const sheep: AnimalFile = JSON.parse(Deno.readTextFileSync(new URL("../../../iso-config/3d-animals/sheep.json", import.meta.url)));
 
@@ -72,4 +73,17 @@ Deno.test("the sheep run from the player and calm down", () => {
   assert(Math.hypot(one.x - player.x, one.z - player.z) > before + 0.5);
   for (let t = 0; t < 200; t++) flock.update(0.05, null);
   assert(flock.list.every((b) => b.clip !== "run"));
+});
+
+Deno.test("the sheep never walk into a trunk, a rock or a house", () => {
+  const solids = { discs: [{ x: 0, z: 0, r: 0.16 }, { x: 1.2, z: 0.4, r: 0.16 }, { x: -1, z: -0.8, r: 0.4 }], boxes: [{ x0: -2, z0: 0.6, x1: -0.6, z1: 2 }] };
+  const flock = new Flock(0, 0, 8, sheep, ground, dice(), {
+    depth: (x, z, r) => depthIn(solids, x, z, r),
+    out: (x, z, r) => pushOut(solids, x, z, r),
+  });
+  const player = { x: 0.3, z: -0.3 };
+  for (let t = 0; t < 4000; t++) {
+    flock.update(0.05, t % 500 < 40 ? player : null);
+    for (const b of flock.list) assert(depthIn(solids, b.x, b.z, sheep.herd.body) < 0.03, `a sheep ${depthIn(solids, b.x, b.z, sheep.herd.body)} inside`);
+  }
 });

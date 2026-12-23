@@ -24,35 +24,54 @@ try {
   const sheep = await run<{ n: number; far: number }>(`return { n: H ? H.list.length : 0, far: H ? Math.hypot(H.centre[0] - w.player.pos.x, H.centre[1] - w.player.pos.z) : -1 };`);
   check("a flock near the start", sheep.n >= 5, sheep);
   const shots: Record<string, string> = {};
-  const shoot = async (name: string) => (shots[name] = `data:image/png;base64,${await p.screenshot({ encoding: "base64" })}`);
-  // the normal view: the player a few steps from the flock, too far to frighten it
-  await run(`w.player.spawn(H.centre[0] + 0.5, H.centre[1] + 4.2);`);
-  await wait(4000);
-  await shoot("normal");
+  const shoot = async (name: string, clip?: { x: number; y: number; width: number; height: number }) =>
+    (shots[name] = `data:image/png;base64,${await p.screenshot({ encoding: "base64", ...(clip ? { clip } : {}) })}`);
+  // an open grass spot near the flock: no trunk, no rock round it
+  await run(`let best = H.centre;
+    search: for (let d = 0; d < 14; d += 0.5) for (let a = 0; a < 6.3; a += 0.3) {
+      const x = H.centre[0] + Math.cos(a) * d, z = H.centre[1] + Math.sin(a) * d, g = w.world.groundAt(x, z), c = w.world.colorAt(x, z);
+      if (g && g.dry && c && c[1] >= c[0] && !w.world.trunksNear(x, z, 3).length && !w.world.trunksNear(x, z + 3, 2.5).length) { best = [x, z]; break search; }
+    }
+    H.centre = best; const [x, z] = best;
+    H.list.forEach((s, i) => { s.x = x + (i % 4 - 1.5) * 0.6; s.z = z + (Math.floor(i / 4) - 0.5) * 0.7; s.heading = 1.2 + i * 0.9; s.clip = i % 3 ? "graze" : "calm"; s.mix = 1; s.left = 999; s.goal = [s.x, s.z]; });
+    H.update = () => {};
+    w.player.spawn(x + 0.3, z + 3.2);`);
+  await wait(6000);
+  const screen = (x: string, y: string, z: string) =>
+    run<{ x: number; y: number }>(`const v = new (w.camera.position.constructor)(${x}, ${y}, ${z}); w.camera.updateMatrixWorld(); v.project(w.camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };`);
+  const high = `w.world.groundAt(H.centre[0], H.centre[1]).y`;
+  const middle = await screen("H.centre[0]", high, "H.centre[1]");
+  const box = { x: Math.max(0, Math.min(640, middle.x - 320)), y: Math.max(0, Math.min(360, middle.y - 180)), width: 640, height: 360 };
+  await shoot("normal", box);
+  // where the backs of the sheep are on the screen, to read the colour of their wool
+  const backs = [];
+  for (let i = 0; i < 8; i++) backs.push(await screen(`H.list[${i}].x`, `w.world.groundAt(H.list[${i}].x, H.list[${i}].z).y + 0.27`, `H.list[${i}].z`));
+  const full = `data:image/png;base64,${await p.screenshot({ encoding: "base64" })}`;
   await p.evaluate(() => (globalThis as any).__w3d.leave());
   await wait(8000);
-  const look = (x: string, z: string, high: number, back: number) =>
-    run(`const x = ${x}, z = ${z}, y = w.world.groundAt(x, z).y; w.controls.target.set(x, y + 0.2, z); w.camera.position.set(x, y + ${high}, z + ${back}); w.controls.update();`);
-  await look("H.centre[0]", "H.centre[1]", 1.7, 2.9);
-  await wait(3000);
-  await shoot("near");
-  // one of each gesture, side by side, seen from their flank
-  const pose = `const [cx, cz] = H.centre;
-    H.list.forEach((s, i) => { s.left = 999; s.mix = 1; s.heading = Math.PI / 2; s.goal = [s.x, s.z]; if (i > 2) { s.x = cx - 8; s.z = cz - 8; s.clip = "calm"; } });
-    const [g, m, r] = H.list;
-    g.x = cx - 0.75; m.x = cx; r.x = cx + 0.8; g.z = m.z = r.z = cz;
-    g.clip = "graze"; m.clip = "walk"; r.clip = "run"; m.goal = [cx + 9, cz]; r.goal = [cx + 9, cz];`;
-  await run(pose);
-  await look("H.centre[0]", "H.centre[1]", 0.75, 2.05);
-  for (const [i, ms] of [60, 260, 180].entries()) {
-    await run(pose.replace("g.x = cx - 0.75", "g.x = cx - 0.75").replace("s.mix = 1;", `s.mix = 1; s.cycle = ${[0.02, 0.31, 0.6][i]};`));
-    await wait(ms);
-    await shoot(`gesture${i}`);
+  // close, from the flank: the free view may then come as near as it likes
+  const near = (dist: number) =>
+    run(`w.controls.minDistance = 0.3; const [x, z] = H.centre, y = w.world.groundAt(x, z).y; w.controls.target.set(x, y + 0.18, z); w.camera.position.set(x, y + 0.18 + ${dist} * 0.28, z + ${dist}); w.controls.update();`);
+  const still = (clips: string[], cycles: number[]) =>
+    run(`const [x, z] = H.centre, clips = ${JSON.stringify(clips)}, cycles = ${JSON.stringify(cycles)};
+      H.list.forEach((s, i) => { s.mix = 1; s.heading = Math.PI / 2; if (i >= clips.length) { s.x = x - 30; return; } s.x = x + (i - (clips.length - 1) / 2) * 0.62; s.z = z; s.clip = clips[i]; s.cycle = cycles[i]; });`);
+  await near(1.9);
+  const around = async (name: string, half: number) => {
+    await wait(700);
+    const c = await screen("H.centre[0]", `${high} + 0.18`, "H.centre[1]"), l = await screen(`H.centre[0] - ${half}`, `${high} + 0.18`, "H.centre[1]");
+    const width = Math.min(1280, (c.x - l.x) * 2), tall = width * 0.36;
+    await shoot(name, { x: Math.max(0, c.x - width / 2), y: Math.max(0, c.y - tall / 2), width, height: tall });
+  };
+  await still(["graze", "walk", "run"], [0.05, 0.1, 0.15]);
+  await around("three", 0.95);
+  for (let i = 0; i < 4; i++) {
+    await still(["walk"], [i * 0.25]);
+    await around(`walk${i}`, 0.42);
   }
 
   // what 40 sheep cost, against none
   const cost = await run<Record<string, number>>(`
-    const [cx, cz] = H.centre, list = H.list, first = list[0];
+    delete H.update; const [cx, cz] = H.centre, list = H.list, first = list[0];
     while (list.length < 40) list.push({ ...first, goal: [0, 0] });
     list.forEach((s, i) => { s.x = cx + (i % 8 - 3.5) * 0.55; s.z = cz + (Math.floor(i / 8) - 2) * 0.55; s.heading = i; s.left = 999; s.clip = i % 2 ? "graze" : "calm"; s.mix = 1; s.goal = [s.x, s.z]; });
     for (const k of [...F.keys()]) if (k !== "first") F.set(k, null);
@@ -101,11 +120,30 @@ try {
     await sheet.setContent(`<body style="margin:0;background:#222;font:20px sans-serif;color:#fff">${html}</body>`);
     await sheet.screenshot({ path: `${out}/${file}` as any, fullPage: true });
   };
-  const half = (name: string, label: string, crop: string) =>
-    `<div style="position:relative;width:640px;height:560px;overflow:hidden"><img src="${shots[name]}" style="position:absolute;${crop}"><b style="position:absolute;left:8px;top:6px;text-shadow:0 0 4px #000">${label}</b></div>`;
-  await board("mouton-jeu.png", 1282, `<div style="display:flex;gap:2px">${half("normal", "vue normale", "width:1280px;left:-320px;top:-80px")}${half("near", "de près", "width:1280px;left:-320px;top:-80px")}</div>`);
-  await board("mouton-gestes.png", 1200, ["gesture0", "gesture1", "gesture2"].map((n) => `<div style="width:1200px;height:420px;overflow:hidden;position:relative;margin-bottom:2px"><img src="${shots[n]}" style="position:absolute;width:1600px;left:-200px;top:-220px"><b style="position:absolute;left:8px;top:6px;text-shadow:0 0 4px #000">broute | marche | court</b></div>`).join(""));
+  const label = (text: string) => `<b style="position:absolute;left:8px;top:6px;text-shadow:0 0 4px #000">${text}</b>`;
+  const img = (name: string, width: number, text: string) => `<div style="position:relative;width:${width}px"><img src="${shots[name]}" style="display:block;width:${width}px">${label(text)}</div>`;
+  await board("mouton-jeu.png", 1922, `<div style="display:flex;gap:2px;align-items:flex-start">${img("normal", 640, "vue normale, taille réelle")}${img("normal", 1280, "la même, agrandie x2")}</div>`);
+  await board("mouton-gestes.png", 1200, `${img("three", 1200, "de près : broute | marche | court")}<div style="display:flex;flex-wrap:wrap;gap:2px;margin-top:2px">${[0, 1, 2, 3].map((i) => img(`walk${i}`, 599, `la marche, instant ${i + 1}/4`)).join("")}</div>`);
   await board("mouton-quarante.png", 960, `<img src="${shots.forty}" style="width:960px">`);
+  // the wool in the game: the middle colour of the light pixels round each back
+  await sheet.setViewport({ width: 1280, height: 720 });
+  await sheet.setContent(`<canvas id="c" width="1280" height="720"></canvas>`);
+  const colour = await sheet.evaluate(async (src: string, spots: { x: number; y: number }[]) => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    const ctx = (document.getElementById("c") as HTMLCanvasElement).getContext("2d")!;
+    ctx.drawImage(image, 0, 0);
+    const seen: number[][] = [];
+    for (const s of spots) {
+      if (s.x < 4 || s.y < 4 || s.x > 1275 || s.y > 715) continue;
+      const d = ctx.getImageData(s.x - 3, s.y - 3, 7, 7).data;
+      // only wool: the grass is green
+      for (let i = 0; i < d.length; i += 4) if (d[i] >= d[i + 1] && d[i] > 90) seen.push([d[i], d[i + 1], d[i + 2]]);
+    }
+    return [0, 1, 2].map((k) => seen.map((c) => c[k]).sort((a, b) => a - b)[seen.length >> 1]);
+  }, full, backs);
+  console.log("wool in the game (rgb)", colour.join(" "), "drawing 210 188 154");
 } finally {
   await b.close();
 }
