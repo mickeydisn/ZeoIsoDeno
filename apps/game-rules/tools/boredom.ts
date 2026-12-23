@@ -73,3 +73,8 @@ for (const { t } of [...times.filter((x) => x.t <= end), { t: end }]) {
   last = t;
 }
 console.log(`age ${age}: longest empty moment ${Math.round(worst)} s (from minute ${((at - begin) / 60).toFixed(1)}), ${played} outings played, ${times.length} news in ${minutes} min`);
+// what is new in each minute ("-": nothing)
+for (let m = 0; m < Number(minutes); m++) {
+  const found = times.filter((x) => x.t >= begin + m * 60 && x.t < begin + (m + 1) * 60).map((x) => x.what.replace(/Done|Arrived/, ""));
+  console.log(String(m + 1).padStart(2), [...new Set(found)].map((w) => `${w}×${found.filter((f) => f === w).length}`).join(" ") || "-");
+}

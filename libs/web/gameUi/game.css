@@ -287,3 +287,7 @@
 .jeu-rank small, .jeu-rank span { display: block; font-size: 16px; }
 .jeu-rank b { display: block; font-size: 30px; color: #ffd873; line-height: 1.15; }
 @keyframes jeu-rank { 0% { opacity: 0; transform: translate(-50%, -20px) scale(.9); } 6% { opacity: 1; transform: translate(-50%, 0) scale(1.06); } 10% { transform: translate(-50%, 0) scale(1); } 90% { opacity: 1; } 100% { opacity: 0; } }
+
+/* one message at a time (oneBox.ts); a rank never covers a window */
+.waiting { display: none !important; }
+body:has(.jeu-bag:not([hidden]), .zm-modal-layer:not([hidden]), .dk-panel:not([hidden]), .jeu-journal:not([hidden]), .jeu-flows:not([hidden])) .jeu-rank { display: none; }

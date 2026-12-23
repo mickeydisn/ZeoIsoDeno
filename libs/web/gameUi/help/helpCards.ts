@@ -21,7 +21,7 @@ const kind = (k: PathKind) => (s: GameState, rules: Rules) => openKinds(rules, s
 export const HELPS: Help[] = [
   { id: "tools", title: "De meilleurs outils", text: "Chaque âge a ses outils, à fabriquer à la dalle : plus rapides, ils donnent plus ou atteignent plus loin. Un poste peut en recevoir un jeu : ouvre-le.", open: (s) => s.tools.length > 3 },
   { id: "visit", title: "De la visite", text: "Parfois quelqu'un passe (en haut à gauche). Tu peux dire oui, ou le laisser repartir : tu ne perds rien.", open: (s) => !!visitNow(s) },
-  { id: "gravel", title: "Le gravier", text: "Casse de la pierre en gravier, puis reprends l'outil sentier : un chemin un peu plus rapide. Repasse sur un sentier pour l'améliorer.", open: kind("gravel") },
+  { id: "gravel", title: "Le gravier", text: "Casse de la pierre en gravier, puis reprends l'outil sentier : un chemin un peu plus rapide. Repasse sur un sentier pour l'améliorer.", open: (s, r) => s.age <= 3 && kind("gravel")(s, r) },
   { id: "needs", title: "Le village a des besoins", text: "Manger, dormir près du travail, avoir chaud. S'il en manque, chacun travaille moins vite : le bandeau du haut le dira.", open: (s, r) => s.age >= (r.settings.needsFrom ?? Infinity) },
   { id: "night", title: "La nuit tombe aussi sur le travail", text: "Loin de toute lumière, on travaille lentement la nuit. Pose des lampes près des postes et des ateliers.", open: (s, r) => s.age >= (r.settings.nightFrom ?? Infinity) },
   { id: "rail", title: "Les rails", text: "Reprends l'outil sentier et change de sorte : sur des rails, les porteurs vont plus vite et portent plus.", open: kind("rail") },

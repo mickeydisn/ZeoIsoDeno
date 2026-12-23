@@ -37,7 +37,7 @@ const KNOWN = new Set([
   "paths", "bridges", "citizens", "arrivalAt", "queue", "research", "studies", "kept", "stats", "done", "unlocks", "lastGesture",
   "seen", "fedUntil", "famine", "planet", "worlds", "flag", "traffic", "trips", "planted", "order", "offer", "ordersDone", "plansRefused",
   "belts", "wear", "robots",
-  "home", "seen_areas", "found", "neighbours", "ageAt", "bestPerMin", "ended", "launch", "film",
+  "home", "spots", "seen_areas", "found", "neighbours", "ageAt", "bestPerMin", "ended", "launch", "film",
 ]);
 
 export function cloneForTick(s: GameState): GameState {

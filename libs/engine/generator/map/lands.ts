@@ -44,6 +44,12 @@ export function readCode(typed: string): string | null {
   return CODE.test(code) ? code : null;
 }
 
+/** A typed code with a letter short: "V-4K7M2" would open another land of the first generator. */
+export const incomplete = (typed: string): boolean => {
+  const flat = typed.trim().toUpperCase().replace(/[\s-]+/g, "");
+  return /^[VBIM][2-9A-Z]{0,5}$/.test(flat);
+};
+
 /** The sort of a code, or null for a plain seed. */
 export const typeOf = (code: string): LandType | null => (CODE.test(code) ? code[0] as LandType : null);
 

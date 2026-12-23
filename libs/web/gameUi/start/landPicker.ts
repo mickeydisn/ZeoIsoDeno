@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The land of a new game: its small map, its sort, another one, and its code to share or to type. */
 import { h } from "../../dom.ts";
-import { LAND_TYPES, type LandType, readCode } from "@iso-engine/generator/map/lands.ts";
+import { LAND_TYPES, type LandType, incomplete, readCode } from "@iso-engine/generator/map/lands.ts";
 
 export interface LandPicture {
   code: string;
@@ -48,8 +48,10 @@ export function landPicker(o: LandPickerOptions): HTMLElement {
     } }, t.name));
   code.addEventListener("change", () => {
     const typed = readCode(code.value);
-    if (typed) return void show({ code: typed });
-    note.textContent = "Ce code n'existe pas.";
+    // a short code is taken only for a game already there (the codes of the older saves)
+    const short = incomplete(code.value) && !(typed && o.taken(typed));
+    if (typed && !short) return void show({ code: typed });
+    note.textContent = short ? "Code incomplet : il faut 6 lettres après la première." : "Ce code n'existe pas.";
     o.chosen("");
   });
   void show({ type });
