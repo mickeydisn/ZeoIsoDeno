@@ -90,6 +90,15 @@
 /* the small map and the cards the controller adds, in the columns */
 .i2-right .mp-mini { order: 1; position: static; display: block; width: 100%; height: auto; aspect-ratio: 1.25; padding: 0; border: 5px solid var(--i2-panel); border-radius: 16px; background: #7fae5f; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); cursor: pointer; overflow: hidden; }
 .i2-right .mp-mini canvas { position: static; width: 100%; height: 100%; object-fit: cover; scale: 1.18; }
+/* the one that follows the player: sharp, its two buttons in the corner; alone over the world, from the sky */
+.mp-mini.mp-follow { position: relative; right: auto; bottom: auto; background: #1c1f22; }
+.i2-right .mp-follow { aspect-ratio: 1.12; }
+.mp-follow canvas { position: absolute; inset: 0; width: 100%; height: 100%; scale: 1 !important; border-radius: 11px; }
+.mp-zooms { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 3px; }
+.mp-zoom { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 9px; background: rgba(38, 38, 40, .82); color: #fff; font: 700 19px/1 var(--i2-font); cursor: pointer; }
+.mp-zoom:hover:not(:disabled) { background: #000; box-shadow: inset 0 0 0 2px var(--i2-gold); }
+.mp-zoom:disabled { opacity: .38; cursor: default; }
+#game > .mp-mini.mp-follow { position: absolute; z-index: 20; right: 10px; top: 10px; width: 260px; height: 232px; box-sizing: border-box; border: 5px solid var(--i2-panel); border-radius: 16px; overflow: hidden; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); cursor: pointer; }
 .i2-right .mp-mini:hover { border-color: var(--i2-gold); }
 .i2-right .i2-day { order: 0; }
 .i2-right .i2-alerts { order: 2; }

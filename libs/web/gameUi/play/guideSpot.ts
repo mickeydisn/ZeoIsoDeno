@@ -7,6 +7,7 @@ import { reduce } from "@iso-engine/game/state.ts";
 import type { GameState, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { Guide } from "../tutorial.ts";
 import type { GameScene } from "./scene.ts";
+import type { Spot } from "./screen.ts";
 import { tilesOf } from "./tiles.ts";
 
 /** The tiles on the straight way from `a` to `b`. */
@@ -25,7 +26,7 @@ export class GuideSpot {
   constructor(private scene: GameScene) {}
 
   /** Where the thing the tutorial speaks of is on the screen (above it), or null. */
-  of(g: Guide, s: GameState, rules: Rules, view?: WorldView): { x: number; y: number; width: number; height: number } | null {
+  of(g: Guide, s: GameState, rules: Rules, view?: WorldView): ReturnType<Spot> {
     let at: Point | null = null, up = 1.4;
     if (g.place !== undefined) {
       const p = s.placed.find((q) => q.id === g.place), c = p && centerOf(p);
@@ -45,7 +46,7 @@ export class GuideSpot {
       // a place for a post is a tile; with no source close by, the arrow still shows the way, from the map itself
       } else at = g.post ? t : this.spotOf(g.item, s, rules, view);
     }
-    return at ? this.screen(at, up) : null;
+    return at ? { ...this.screen(at, up), land: at } : null;
   }
 
   /** A point of the ground on the screen. */
