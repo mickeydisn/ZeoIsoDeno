@@ -19,6 +19,7 @@ free) and the first order, or the next one, 30 s later (from Bourg).
 
 ## Homes rise
 One inhabitant a second moves into a free bed of a better home: hut, then timbered house, then block.
+A home whose street, food and warmth are right also becomes the next one where it stands (`growth.ts`).
 
 ## Ranks (never lost; goods are looked at, never taken)
 | Rank | To reach it | Gives | Arrivals sooner | Workshops | Lessons/min |

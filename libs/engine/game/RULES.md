@@ -36,6 +36,20 @@ The step of the reducer is measured by `tests/bench_test.ts` (it prints the mill
 3. Write the test first in `tests/`, on a small state (`tests/helpers.ts`).
 4. Run the replay test. If the fingerprint moves and it should, renew it in the same commit (see `apps/game-3d/.agent/GAME.md`).
 
+## Other modules
+
+One job each; the file says more at its top.
+
+| Job | Modules |
+|---|---|
+| Reading the rules file | `rulesReader.ts` (entries), `rulesDefaults.ts`, `rulesChecks.ts`, `rulesMachines.ts`, `rulesFormat.ts` (stable writing) |
+| Shared pieces | `common.ts`, `footprints.ts` (tiles a building takes), `stock.ts` (what is in the reserves), `supply.ts` (what feeds what) |
+| Actions and save, split off | `orderActions.ts`, `research.ts`, `saveCitizens.ts`, `saveMachines.ts` |
+| Progress | `biomeTiers.ts` (crafting level by biomes), `book.ts` (book of the civilisation), `skills.ts` (starting talent) |
+| Near the village | `outings.ts` (one thing to go and do at a time) |
+| Belts and arms | `belts.ts`, `beltLine.ts` (pieces on a line), `beltLayout.ts` (what stands where), `beltEnds.ts` (what a building gives and takes), `arms.ts` (one-tile arms, turned with R); tests `tests/belt_line_test.ts`, `tests/arms_test.ts` |
+| City | `growth.ts` (homes rise where they stand); the rest in `CITY.md`, trains in `TRAINS.md` |
+
 ## Tools, materials, paths
 
 - `items[].use = { family, tier, speed, more?, reach? }` (tools only; families: axe, pickaxe, knife, hammer, shovel). `tools.ts` takes the best owned tool of the family a harvest rule names (`harvest[].tool.item` names the family through any of its items). `speed` divides the gestures, `more` adds pieces a gesture, `reach` adds tiles. `tool.tier` (iron, coal, copper veins: 2) keeps weaker tools out. An item without `use` keeps the old rule (own the named item).

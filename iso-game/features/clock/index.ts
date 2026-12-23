@@ -1,3 +1,4 @@
+// The clock feature: moves the game time and announces each new day.
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
 import { gameAction } from "@iso-game/tools/gameAction.ts";
 import type { TGameHandlerAction, TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";

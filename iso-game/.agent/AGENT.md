@@ -20,7 +20,7 @@ rail tests: [/AGENT.md](../../AGENT.md).
 
 ```
 iso-game/
-  features/    gameplay, one folder per feature (tools + handlers + state)
+  features/    gameplay, one folder per feature (tools + handlers + state): among them clock/, inspect/ (click a building or citizen), inventory/ (bag), minimap/
   handlers/    the core message handlers (init, render, interaction, tools)
   tools/       ToolService, defineTool / brushTool, defineFeature, click pipeline
   runtime/     gameWorker.ts (entry), loop.ts (frame loop), services.ts, state/
