@@ -123,5 +123,5 @@ def skeleton(data):
         for i, (u, v) in enumerate(spec["joints"]):
             bones.append((f"{name}{i + 1}", parent, place(u, v)))
             parent = f"{name}{i + 1}"
-        legs.append({"name": name, "bones": [f"{name}{i}" for i in (1, 2, 3)], "foot": place(*spec["foot"])})
+        legs.append({"name": name, "bend": spec["bend"], "bones": [f"{name}{i}" for i in (1, 2, 3)], "foot": place(*spec["foot"])})
     return bones, legs

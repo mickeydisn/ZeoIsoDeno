@@ -166,6 +166,7 @@
  "legs": [
   {
    "name": "hl",
+   "bend": -1,
    "bones": [
     6,
     7,
@@ -179,6 +180,7 @@
   },
   {
    "name": "fl",
+   "bend": 1,
    "bones": [
     9,
     10,
@@ -192,6 +194,7 @@
   },
   {
    "name": "hr",
+   "bend": -1,
    "bones": [
     12,
     13,
@@ -205,6 +208,7 @@
   },
   {
    "name": "fr",
+   "bend": 1,
    "bones": [
     15,
     16,
@@ -224,6 +228,13 @@
  ],
  "height": 1.07,
  "gaits": {
+  "graze": {
+   "neck": 1.6,
+   "head": -0.65,
+   "drop": 0.12,
+   "reach": 0.06,
+   "chest": 0.1
+  },
   "walk": {
    "phase": {
     "hl": 0,

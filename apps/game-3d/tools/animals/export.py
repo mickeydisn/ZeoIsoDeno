@@ -50,7 +50,7 @@ def write(data, bones, legs, arrays, atlas):
     scale = (data["views"]["left"]["floor"] - data["views"]["left"]["top"]) / data["metres"]
     header = {
         "bones": [{"name": b, "parent": names.index(parent) if parent else -1, "at": rounded(p)} for b, parent, p in bones],
-        "legs": [{"name": l["name"], "bones": [names.index(b) for b in l["bones"]], "foot": rounded(l["foot"])} for l in legs],
+        "legs": [{"name": l["name"], "bend": l["bend"], "bones": [names.index(b) for b in l["bones"]], "foot": rounded(l["foot"])} for l in legs],
         "nose": rounded([0, (data["views"]["left"]["floor"] - nose[1]) / scale, (data["views"]["left"]["axis"] - nose[0]) / scale]),
         "height": data["metres"], "gaits": data["gaits"], "mesh": entry,
     }
