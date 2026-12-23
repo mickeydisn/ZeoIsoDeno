@@ -52,5 +52,5 @@ Deno.test("repair: nobody free, one click lends a worker of another building to 
   // no bed left: the hut holds two
   assertEquals(fix([4, 4])?.fix, { do: "set", id: 4, set: { crew: 1 } });
   assertEquals(fix([4, 5])?.fix, { do: "set", id: 5, set: { crew: 0 } }); // the one with the most in store
-  assert(fix([4, 5])!.label.startsWith("Prendre un habitant ("));
+  assertEquals(fix([4, 5])!.label, "Prendre un habitant (post)"); // the name of the rules, when it has one
 });
