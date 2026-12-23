@@ -167,6 +167,7 @@ const SCENES: Record<string, Scene> = {
     await clickText(p, "Nouvelle partie");
     await clickText(p, "Partie normale");
     await clickText(p, "Commencer");
+    await clickText(p, "Jouer");
   } },
   /** A game written in a file, then read again: the same village comes back. */
   fichier: { size: [1280, 720], query: "title=saved", run: async (p) => {
@@ -198,6 +199,16 @@ const SCENES: Record<string, Scene> = {
     await p.mouse.move(330, 420);
     await p.mouse.down();
     await p.mouse.move(560, 300, { steps: 6 });
+  } },
+  /** "Copier", then a click on the wood reserve: it goes in the hand in place of the hut. */
+  copier: { size: [1280, 720], query: "", run: async (p) => {
+    await p.evaluate(() => (globalThis as unknown as Trial).trial.take("hut"));
+    await wait(200);
+    await clickText(p, "Copier", true);
+    await p.mouse.click(479, 350);
+    await wait(300);
+    const hand = await p.evaluate(() => (globalThis as unknown as { trial: { hand: string | null } }).trial.hand);
+    if (hand !== "woodpile") throw new Error(`copied: ${hand}`);
   } },
   ...Object.fromEntries(["fly", "inspect", "terrain", "color", "Struct", "building", "potion", "view"].map((id): [string, Scene] => [`creer-${id}`, { size: [1280, 720], query: "", run: async (p) => {
     await p.evaluate(() => (globalThis as unknown as Trial).trial.create.set(true));

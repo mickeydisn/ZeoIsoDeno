@@ -55,7 +55,7 @@
 .ng-swatch { border-radius: 50%; }
 .ng-game { padding: 10px 14px; }
 .ng-game > :nth-child(2) { flex: 1; }
-.zm-panel:has(.ng-games), .zm-panel:has(.zm-save-file) { height: auto; }
+.zm-panel:has(.ng-games), .zm-panel:has(.zm-save-file), .zm-panel:has(.zm-ask) { height: auto; }
 .zm-panel.zm-small > h2 { margin: 0 0 14px; }
 
 /* researches and orders: their small buttons are in the tabs Savoir and Ville */
