@@ -173,7 +173,7 @@ const MAMMOTH = { hide: ["#80603f", "#75583c", "#8c6b48"], hideB: ["#6b4e33", "#
 const HUT_COLORS = { hide: "#a37a52", hideB: "#8a6240", hideC: "#b8926a", dark: "#1d1510", bone: "#e6dcc3", stone: "#8a857a", pole: "#5e4630", paint: "#9c3f26" };
 
 const CHIEF_PARAMS: ParamTree = {
-  kind: "dome", radius: [1.24, 1.3], height: [1.5, 1.64], hides: [17, 19], sag: 0.07, doorW: 0.7, doorH: 1.05,
+  kind: "dome", radius: [1.12, 1.18], height: [1.12, 1.2], hides: [17, 19], sag: 0.07, doorW: 0.55, doorH: 0.76,
   stones: [24, 28], tusks: 14, poles: [8, 10], stitches: 5,
 };
 

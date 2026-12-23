@@ -63,9 +63,30 @@ const fromDoor = (deg: number) => Math.abs(((deg - 90 + 540) % 360) - 180);
 export const stitches = (pts: Vec3[]): Primitive[] =>
   pts.slice(1).flatMap((b, i) => [0.2, 0.62].map((t) => rod(mix(pts[i], b, t), mix(pts[i], b, t + 0.2), 0.006, 0.006, "seam", 3)));
 
+/**
+ * The pen of a dwelling: the strokes of a drawing made narrower (`k`) and, above the door, lower (`squeeze`),
+ * so the door keeps a person's size under a smaller roof (kits/scaleTable.ts).
+ */
+export function pen(k: number, squeeze: number) {
+  const Z = (z: number) => z <= 0.66 ? z : 0.66 + (z - 0.66) * squeeze;
+  const M = (p: Vec3): Vec3 => [p[0] * k, p[1] * k, Z(p[2])];
+  return {
+    Z,
+    skin: (role: string, a: Vec3, b: Vec3, c: Vec3, t?: number) => skin(role, M(a), M(b), M(c), t),
+    quad: (role: string, a: Vec3, b: Vec3, c: Vec3, d: Vec3, t?: number) => quad(role, M(a), M(b), M(c), M(d), t),
+    rod: (a: Vec3, b: Vec3, r0: number, r1: number, role: string, sides?: number) => rod(M(a), M(b), r0, r1, role, sides),
+    stitches: (pts: Vec3[]) => stitches(pts.map(M)),
+    binding: (a: Vec3, b: Vec3, t: number, r: number) => binding(M(a), M(b), t, r),
+    rock: (role: string, x: number, y: number, z: number, sx: number, sy: number, sz: number, rng: Rng, jitter?: number, detail?: number) =>
+      rock(role, x * k, y * k, Z(z), sx, sy, sz, rng, jitter, detail),
+    cyl: (role: string, r: number, h: number, x: number, y: number, z: number, sides?: number, r1 = r) => cyl(role, r * k, h, x * k, y * k, Z(z), sides, r1 * k),
+  };
+}
+
 /** A wide low bell of sewn hides: a lower row with its red band, a torn cape over it, poles on the seams, an open top and door. */
 const hut: Piece = (rng) => {
   const out: Primitive[] = [];
+  const { Z, skin, quad, rod, stitches, binding, rock, cyl } = pen(0.76, 0.4);
   const N = 24, STEP = 360 / N, angle = (i: number) => 90 + i * STEP;
   const wrap = (i: number, n: number) => ((i % n) + n) % n;
   // the sag of the cloth, the same for the two skins that share a point
@@ -95,7 +116,7 @@ const hut: Piece = (rng) => {
     if (i % 8 === 1) out.push(...stitches([edge(i * 2), up(i, 5, 0.05), up(i, 6, 0.045), up(i, 7, 0.03)]));
   }
   // the open top: its dark hole and its ring of rope
-  out.push({ shape: "frustum", r0: 0.2, r1: 0.2, h: 0.012, sides: 16, role: "dark", pos: [0, 0, 1.14] });
+  out.push({ shape: "frustum", r0: 0.2, r1: 0.2, h: 0.012, sides: 16, role: "dark", pos: [0, 0, Z(1.14)] });
   for (let i = 0; i < 12; i++) out.push(rod(at(i * 30, 0.215, 1.165), at((i + 1) * 30, 0.215, 1.165), 0.028, 0.028, "rope", 5));
   // eight poles from the ground to under the hem, lying on the skins, tied, a small stone at each foot
   for (let i = 0; i < 8; i++) {
@@ -130,6 +151,8 @@ const hut: Piece = (rng) => {
   }
   const a: Vec3 = [-0.4, 0.85, 0.71], b: Vec3 = [0.4, 0.85, 0.71];
   out.push(rod(a, b, 0.055, 0.055, "roll", 12), ...[0.14, 0.5, 0.86].map((t) => binding(a, b, t, 0.062)));
+  // the yard in the corners the smaller hut leaves free
+  out.push(...woodStack(-0.72, -0.66), ...dryingRack(0.62, -0.78), ...logBench(-0.64, 0.72), ...vegetables(0.7, 0.68, rng));
   return out;
 };
 
@@ -152,7 +175,8 @@ const campfire: Piece = (rng) => {
   out.push(rod([-0.48, -0.08, 0.52], [0.48, -0.08, 0.52], 0.01, 0.01, "pole", 5));
   // the flame: the page draws living flames where this stands, as tall as this shape
   out.push({ shape: "frustum", r0: 0.03, r1: 0.004, h: 0.9, sides: 7, role: "fire", pos: [0, 0, 0.04] });
-  return out;
+  // drawn large, then shrunk: the roasting stick is at a sitting person's hand, not over their head
+  return grown(out, 0.65);
 };
 
 /** Logs stacked cut ends to the front, a red hide over the back half between four posts; `fill` gives 0 to 5 rows. */
@@ -187,8 +211,7 @@ const woodpile: Piece = (rng, fill) => {
       out.push(skin("awning", a, [a[0] + rng() * 0.08, 0.04 - 0.16 + rng() * 0.12, Math.min(a[2], b[2]) - 0.02 - rng() * rng() * 0.12], b, 0.02));
     }
   }
-  // drawn large, then shrunk: the roasting stick is at a sitting person's hand, not over their head
-  return grown(out, 0.65);
+  return out;
 };
 
 export const AGE1_PIECES: Record<string, Piece> = { hut, campfire, woodpile };

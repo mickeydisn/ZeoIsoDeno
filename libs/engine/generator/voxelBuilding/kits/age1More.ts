@@ -6,7 +6,8 @@
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { log, rock, rod } from "./camp.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
-import { at, binding, mix, type Piece, quad, skin } from "./age1.ts";
+import { at, binding, mix, type Piece, quad, skin, pen } from "./age1.ts";
+import { dryingRack, logBench, vegetables, woodStack } from "./yardThings.ts";
 
 /** A sheaf of straw hanging (or lying) from its tie towards `dir`. */
 function sheaf(tie: Vec3, dir: Vec3, spread: number, rng: Rng, flowers = false): Primitive[] {
@@ -34,6 +35,7 @@ const stake = (x: number, y: number, h: number, r = 0.045): Primitive[] => [rod(
 
 /** A tall narrow cone of hides, painted, its long poles crossing high above. */
 const tipi: Piece = (rng) => {
+  const { Z, skin, quad, rod } = pen(0.78, 0.44);
   const out: Primitive[] = [], N = 16, STEP = 360 / N, H = 1.5, r = (z: number) => 0.84 * (1 - z / 1.75);
   const sag = Array.from({ length: N }, () => (rng() - 0.5) * 0.05);
   const P = (i: number, z: number, lift = 0) => at(90 + i * STEP, r(z) + lift + (z > 0 && z < H ? sag[(i + N) % N] * (1 - z / H) : 0), z);
@@ -55,18 +57,20 @@ const tipi: Piece = (rng) => {
     const t = 10 + i * 40;
     out.push(rod(at(t, 0.88, 0), at(t + 180, 0.17 + rng() * 0.08, 2.02 + rng() * 0.14), 0.028, 0.015, "polePale", 6));
   }
-  out.push(cyl("rope", 0.13, 0.1, 0, 0, H - 0.02, 12, 0.1));
+  out.push(cyl("rope", 0.1, 0.08, 0, 0, Z(H) - 0.02, 12, 0.08));
+  out.push(...dryingRack(0.66, -0.72), ...woodStack(-0.72, -0.66), ...logBench(-0.66, 0.74), ...vegetables(0.7, 0.68, rng));
   return out;
 };
 
 /** A curved tusk from its foot, bending in over the dome. */
-function tusk(t: number, r: number, top: number, thick: number): Primitive[] {
+function tusk(t: number, r: number, top: number, thick: number, { rod } = pen(0.8, 0.8)): Primitive[] {
   const pts = [at(t, r, 0), at(t, r * 0.99, top * 0.45), at(t, r * 0.8, top * 0.78), at(t + 4, r * 0.52, top * 0.97), at(t + 9, r * 0.3, top * 0.96)];
   return pts.slice(1).map((p, k) => rod(pts[k], p, thick * (1 - k * 0.2), thick * (0.8 - k * 0.2), k % 2 ? "ivory" : "ivoryB", 7));
 }
 
 /** A low dark dome of furred hides under mammoth tusks, a skull over its door. */
 const mammoth: Piece = (rng) => {
+  const { quad, rod, rock } = pen(0.8, 0.8);
   const out: Primitive[] = [], N = 18, STEP = 360 / N;
   const BELL: [number, number][] = [[0.88, 0], [0.82, 0.35], [0.66, 0.65], [0.4, 0.88], [0.1, 1.0]];
   for (let i = 0; i < N; i++) {
@@ -89,6 +93,7 @@ const mammoth: Piece = (rng) => {
     const t = i * (360 / 14);
     if (Math.abs(((t - 90 + 540) % 360) - 180) > 30) out.push(rock("stone", at(t, 0.91, 0)[0], at(t, 0.91, 0)[1], 0.03, 0.07, 0.065, 0.05, rng, 0.12));
   }
+  out.push(...dryingRack(0.66, -0.74), ...woodStack(-0.72, -0.68), ...logBench(-0.68, 0.76), ...vegetables(0.7, 0.72, rng));
   return out;
 };
 
