@@ -27,7 +27,7 @@ high to see the street, give it fewer storeys (3 and a mansard).
 | hut | 2.8 P with its poles | 1.9 P | gp-ville |
 | cabin | 4.9 P in all | about 2.2 P | gp-ville |
 | people, horses, carriages | crowd and player agree (0.6 tile) | keep; check horses and carriages | gp-gens |
-| sawyer 3.2 P, forge 6.3 P, steam engine 5.8 P, power plant 6.4 P | works may be tall | add a true-size door and ladder | gp-modeles2 |
+| sawyer 3.2 P, forge 4.8 P, steam engine 4.3 P, power plant 4.5 P | works may be tall | add a true-size door and ladder | gp-modeles2 |
 | engine | 3.5 P long, 2.1 P high | 5.5 P long, 2.3 P | gp-modeles2 |
 | wagon | 3.4 P long, 1.1 P high | 4 P, 1.7 P | gp-modeles2 |
 
