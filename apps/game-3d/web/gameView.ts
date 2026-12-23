@@ -68,6 +68,8 @@ import { substeps } from "../../../libs/web/gameUi/day/speed.ts";
 import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { OutingView } from "../../../libs/web/gameUi/outingView.ts";
 import { OutingScene } from "./outingScene.ts";
+import { Feast } from "./feast.ts";
+import { rankBanner } from "../../../libs/web/gameUi/rankBanner.ts";
 import { startSpot } from "./startSpot.ts";
 import { outingNow } from "@iso-engine/game/outings.ts";
 import { visitNow } from "@iso-engine/game/visits.ts";
@@ -130,6 +132,7 @@ export class GameView {
   tutorial: TutorialView | null = null;
   private outing: OutingView | null = null;
   private outingScene: OutingScene | null = null;
+  private feast: Feast | null = null;
   private turn = 0;
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
   private chosen: NewGameChoice | null = null;
@@ -869,8 +872,7 @@ export class GameView {
           hud.message(say(this.rules, "byproduct_near", { item: nameOf(this.rules, e.item) }), "bad");
           break;
         case "rankUp":
-          hud.celebrate(RANKS[e.rank].gives, `Bravo ! ${RANKS[e.rank].name}`);
-          sound.play("research");
+          this.cheerRank(e.rank);
           break;
         case "ageUp":
           hud.message(this.rules.ages.find((a) => a.id === e.age)?.name ?? "", "good");
@@ -894,6 +896,17 @@ export class GameView {
   private listenIn = 0;
 
   /** The sounds that come from the village, looked at once a second or so: a new stuck cause, a workshop working near by. */
+  /** A new rank is seen: the banner, the bell, and the people who gather with their lanterns. */
+  private cheerRank(rank: number): void {
+    const state = this.session!.state, me = this.scene.player.pos;
+    // around the fire of the village when it is near, else around the player
+    const fire = state.placed.find((p) => p.built && (p.build === "campfire" || p.build === "hearth") && Math.hypot(p.x - me.x, p.y - me.z) < 14);
+    if (!this.feast) this.works.group.add((this.feast = new Feast((x, z) => this.world.groundAt(x, z)?.y ?? 0)).group);
+    this.feast.start(fire ? fire.x + 0.5 : me.x, fire ? fire.y + 0.5 : me.z);
+    rankBanner(RANKS[rank].name, RANKS[rank].gives);
+    sound.play("bell");
+  }
+
   private hearVillage(dt: number, state: GameState, rules: Rules, me: { x: number; y: number }): void {
     sound.ambient(true);
     this.listenIn -= dt;
@@ -942,6 +955,7 @@ export class GameView {
 
     this.syncWorks(dt);
     this.works.update(dt, s.state, rules);
+    this.feast?.update(dt);
     (this.network ??= new Network(this.scene, this.works.group)).update(dt, s.state, rules);
     this.ride();
     this.build(dt, s);

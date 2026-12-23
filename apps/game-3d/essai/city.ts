@@ -107,6 +107,10 @@ try {
   await stock({ plank: 20 });
   await refresh();
   await until(2);
+  // the feast of the new rank: the banner, the people in a ring, the lanterns
+  await wait(6000);
+  t.check("new rank seen on screen", await p.evaluate(() => !!document.querySelector(".jeu-rank")), await p.evaluate(() => document.querySelector(".jeu-rank")?.textContent ?? ""));
+  await p.screenshot({ path: `${out}/rang-gagne.png` as any });
   await wait(9000);
   await shot();
 
