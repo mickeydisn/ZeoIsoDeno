@@ -1,6 +1,6 @@
 /** What helps the player: tiles, circles and lines on the ground (under the sprites), then signs, bars and texts over everything. */
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
-import type { MarkBar, MarkRadius, MarkRoute, MarkSign, MarkText, MarkTiles, MarkWire, SceneMark } from "@iso-game/protocol/scene.ts";
+import type { MarkBar, MarkRadius, MarkRoute, MarkSign, MarkText, MarkTiles, SceneMark } from "@iso-game/protocol/scene.ts";
 import { type SceneLand, tileKey } from "./land.ts";
 import type { SceneScreen } from "./screen.ts";
 import type { SceneSheets } from "./sheets.ts";
@@ -32,7 +32,6 @@ export class Marks {
   over(ctx: Ctx, screen: SceneScreen, marks: Iterable<SceneMark>, now: number): void {
     this.moving = false;
     for (const m of marks) {
-      if (m.shape === "wire") this.wire(ctx, screen, m);
       if (m.shape !== "sign" && m.shape !== "bar" && m.shape !== "text") continue;
       const z = this.land.level(Math.floor(m.x + m.w / 2), Math.floor(m.y + m.h / 2));
       const [x, ground] = screen.at(m.x + m.w / 2, m.y + m.h / 2, z), y = ground - m.up * screen.zoom, k = signScale(screen.zoom);
@@ -45,22 +44,6 @@ export class Marks {
       else text(ctx, m);
       ctx.restore();
     }
-  }
-
-  /** A dark cable that sags a little between two poles. */
-  private wire(ctx: Ctx, screen: SceneScreen, m: MarkWire): void {
-    const end = ([x, y]: [number, number]) => {
-      const [sx, sy] = screen.at(x, y, this.land.level(Math.floor(x), Math.floor(y)));
-      return [sx, sy - m.up * screen.zoom] as const;
-    };
-    const [ax, ay] = end(m.from), [bx, by] = end(m.to);
-    if (Math.max(ax, bx) < 0 || Math.min(ax, bx) > screen.w || Math.max(ay, by) < 0 || Math.min(ay, by) > screen.h) return;
-    ctx.beginPath();
-    ctx.moveTo(ax, ay);
-    ctx.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + 12 * screen.zoom, bx, by);
-    ctx.strokeStyle = "rgba(34,28,34,0.75)";
-    ctx.lineWidth = Math.max(1, 1.2 * screen.zoom);
-    ctx.stroke();
   }
 
   private corner(screen: SceneScreen, x: number, y: number, z: number): [number, number] {

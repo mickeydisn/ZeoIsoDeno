@@ -1,11 +1,11 @@
-/** The page of the trial: the state of /state.json played by the rules, and the network drawn from it. `?x=&y=&zoom=&hill` */
+/** The page of the trial: the state of /state.json played by the rules, and the network drawn from it. `?x=&y=&zoom=&hill&freeze` */
 import { SceneClient } from "@iso-game/protocol/sceneClient.ts";
 import type { SceneStats } from "@iso-game/protocol/sceneMessages.ts";
 import { checkRules } from "../../../../libs/engine/game/rules.ts";
 import { reduce } from "../../../../libs/engine/game/state.ts";
 import type { GameState } from "../../../../libs/engine/game/types.ts";
 import { DrawList } from "../../web/js/play/drawList.ts";
-import { NetworkScene } from "../../web/js/play/network/network.ts";
+import { NetworkScene, TRAIN_PICTURES } from "../../web/js/play/network/network.ts";
 import { buildingThings } from "../../web/js/play/stateThings.ts";
 import { BASE, natural, water } from "./land.ts";
 
@@ -29,6 +29,7 @@ const scene = new SceneClient({
 const size = () => scene.resize(innerWidth, innerHeight, devicePixelRatio);
 addEventListener("resize", size);
 size();
+scene.preload(TRAIN_PICTURES);
 
 // the land of the trial over the real one: flat grass, the river, the earth the rules have moved
 const hide: [number, number][] = [], levels: { x: number; y: number; level: number }[] = [], paint: { x: number; y: number; color: [number, number, number] }[] = [];
@@ -56,10 +57,11 @@ if (q.has("hill")) {
 }
 
 let drawn = shifted(state), last = performance.now(), due = 0, sends = 0, sent = 0, spent = 0, frames = 0;
+list.set("buildings", buildingThings(drawn, rules));
 const frame = (now: number) => {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  if ((due += dt) >= 0.1) {
+  if (!q.has("freeze") && (due += dt) >= 0.1) {
     state = reduce(state, { type: "tick", dt: due }, rules).state;
     drawn = shifted(state), due = 0;
     list.set("buildings", buildingThings(drawn, rules));
