@@ -13,6 +13,10 @@ Deno.test("repair: every reason is told in five words at most", () => {
   }
 });
 
+Deno.test("repair: a path missing on the side of the home says so", () => {
+  assertEquals(shortWhy(rules, undefined, flow("no_path_home")), "Une hutte sans sentier.");
+});
+
 Deno.test("repair: an empty entrance names what is missing", () => {
   assertEquals(shortWhy(rules, { workshop: { in: [{ id: "stone", n: 1 }] } } as never, flow("input_empty")), "Il manque : Pierre.");
 });

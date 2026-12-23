@@ -38,7 +38,7 @@ const SHORT: Record<string, string> = {
   no_depot_built: "Il faut une réserve.",
   no_path_reserve: "Pas de sentier.",
   no_path_depot: "Pas de sentier.",
-  no_path_home: "Pas de sentier.",
+  no_path_home: "Une hutte sans sentier.",
   reserve_not_linked: "Pas de sentier.",
   no_relay: "Il faut un relais.",
   no_porter: "Personne ne porte.",

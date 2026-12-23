@@ -91,6 +91,22 @@ export class Chores {
     throw new Error(`the window of ${q.build} does not open`);
   }
 
+  /** A path dragged from the nearest home, then from the nearest reserve, to a building. */
+  async link(q: any): Promise<void> {
+    const to = this.middle(q), far = (p: any) => Math.hypot(this.middle(p).x - to.x, this.middle(p).y - to.y);
+    const idle: number[] = await this.p.ask("__jeu.session.state.citizens.filter((z) => z.job === null).map((z) => z.home)");
+    for (const kind of [["hut", "cabane_a"], ["woodpile", "stonepile"]]) {
+      let list = [...await this.all(kind[0]), ...await this.all(kind[1])].sort((a, b) => far(a) - far(b));
+      if (idle.some((id) => list.some((p) => p.id === id))) list = list.filter((p) => idle.includes(p.id)); // where somebody waits
+      const [near] = list;
+      if (!near) continue;
+      const from = this.middle(near);
+      await this.p.walkTo((from.x + to.x) / 2, (from.y + to.y) / 2, 2);
+      this.log("path from", near.build, "to", q.build, "tiles:", await this.path(from, to, `path-${near.build}-${q.build}`));
+      await wait(400);
+    }
+  }
+
   /** A workshop makes `n` of a thing: what it needs is poured by hand, what it made is taken out. */
   async produce(build: string, item: string, n: number): Promise<void> {
     const q = await this.near(build), needs: Stack[] = await this.p.ask(`__jeu.rules.builds.find((b) => b.id === "${build}").workshop?.in ?? []`);
@@ -100,6 +116,15 @@ export class Chores {
       for (const i of needs) if ((input.find((x) => x.id === i.id)?.n ?? 0) < i.n * 3) await this.get([{ id: i.id, n: i.n * 4 }]), pour.push(i.id);
       await this.near(build);
       await this.window(q);
+      // no path, or nobody here: the repair button of the window, as a player would
+      let fix = await this.p.ask("document.querySelector('[data-dialog=building] button.fix')?.textContent ?? ''");
+      if (fix === "Tracer un sentier") {
+        await this.p.page.keyboard.press("Escape");
+        await this.link(q);
+        await this.window(q);
+      }
+      fix = await this.p.ask("document.querySelector('[data-dialog=building] button.fix')?.textContent ?? ''");
+      if (fix.startsWith("Prendre un habitant")) await this.p.shot(`lend-${build}`), await this.p.click("[data-dialog=building] button.fix", 3), await wait(300), this.log("button:", fix), await this.p.shot(`lent-${build}`);
       for (const id of pour) await this.p.click(`[data-dialog=building] [data-pour="${id}"]`, 3);
       if (!turn) await this.p.shot(`window-${build}`);
       const made = () => this.p.ask(`(__jeu.session.state.placed.find((q) => q.id === ${q.id}).store.find((x) => x.id === "${item}")?.n ?? 0)`);
