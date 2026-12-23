@@ -6,7 +6,7 @@ import type { Citizen, GameState, Rules } from "../../../../../libs/engine/game/
 import { citizenTrade, type Trade } from "../../../../../libs/engine/game/trades.ts";
 import type { SceneDir, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
 import { dirOf } from "./walk.ts";
-import { byTheFire, facing, goodsOver, walkFps, working } from "./folk.ts";
+import { byTheFire, facing, goodsOver, standAt, walkFps, working } from "./folk.ts";
 
 /** Farther than this from where it is drawn, it is put there at once (tiles). */
 const JUMP = 4;
@@ -53,9 +53,10 @@ export class People {
     for (const z of s.citizens) {
       alive.add(z.id);
       let w = this.shown.get(z.id);
-      if (!w) this.shown.set(z.id, w = { trade: "none", tradeAt: -Infinity, from: { x: z.x, y: z.y }, to: { x: z.x, y: z.y }, at: now, ms: 0, dir: "S" });
+      const goal = standAt(s, z);
+      if (!w) this.shown.set(z.id, w = { trade: "none", tradeAt: -Infinity, from: goal, to: goal, at: now, ms: 0, dir: "S" });
       if (now - w.tradeAt > TRADE_EVERY * 1000) w.trade = citizenTrade(s, rules, z), w.tradeAt = now + (z.id % 10) * 50;
-      if (z.x !== w.to.x || z.y !== w.to.y) this.go(w, z, now, speed);
+      if (goal.x !== w.to.x || goal.y !== w.to.y) this.go(w, goal, now, speed);
       if (inside(z)) continue;
       out.push(this.sprite(w, z, s, rules, now, deck));
     }
@@ -63,7 +64,7 @@ export class People {
     return out;
   }
 
-  private go(w: Shown, z: Citizen, now: number, speed: number): void {
+  private go(w: Shown, z: { x: number; y: number }, now: number, speed: number): void {
     const from = placeOf(w, now), dx = z.x - from.x, dy = z.y - from.y, far = Math.hypot(dx, dy);
     const jump = far > JUMP;
     // a little faster when it is late, so it never lags far behind
@@ -75,7 +76,7 @@ export class People {
     const walks = w.ms > 0 && now < w.at + w.ms + REST;
     const fire = walks ? undefined : byTheFire(s, rules, z);
     const gesture = walks ? (z.carry?.n ? "carry" : "walk") : fire ? "sit" : working(z) ? "work" : "stand";
-    const dir = fire ?? (gesture === "work" ? facing(s, z) : undefined) ?? w.dir;
+    const dir = fire ?? (gesture === "work" ? facing(s, { ...z, ...w.to }) : undefined) ?? w.dir;
     // the legs go at the pace of the ground covered
     const way = Math.hypot(w.to.x - w.from.x, w.to.y - w.from.y), fps = gesture === "walk" || gesture === "carry" ? walkFps(w.ms > 0 ? way / w.ms * 1000 : 0) : FPS[gesture];
     const over = goodsOver(z);

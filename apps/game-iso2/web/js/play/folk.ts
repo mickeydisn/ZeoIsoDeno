@@ -58,3 +58,23 @@ export function smokeThings(s: GameState, rules: Rules): SceneSprite[] {
     return [{ kind: "sprite", id: `smoke-${p.id}`, label: "fx_smoke", x: at.x + 0.25, y: at.y + 0.25, w: 1, h: 1, dir: "NE", fps: 4, frame: p.id % 3, alpha: 0.75, lift: 1.6 + deep * 0.5 }];
   });
 }
+
+/** The building of each tile, found once for a list of buildings (the state makes a new one when it changes). */
+const footprints = new WeakMap<Placed[], Map<string, Placed>>();
+function builtOn(placed: Placed[]): Map<string, Placed> {
+  let found = footprints.get(placed);
+  if (!found) footprints.set(placed, found = new Map(placed.flatMap((p) => p.built ? p.cells.map((c): [string, Placed] => [`${c.x},${c.y}`, p]) : [])));
+  return found;
+}
+
+/**
+ * Where a citizen is drawn: on a building's ground its picture would hide them, so they stand before one of
+ * its two front sides, each at their own place.
+ */
+export function standAt(s: GameState, z: Citizen): { x: number; y: number } {
+  const p = builtOn(s.placed).get(`${Math.round(z.x)},${Math.round(z.y)}`);
+  if (!p) return { x: z.x, y: z.y };
+  const xs = p.cells.map((c) => c.x), ys = p.cells.map((c) => c.y), x = Math.min(...xs), y = Math.min(...ys);
+  const along = (z.id * 0.618) % 1;
+  return z.id % 2 ? { x: x + along * (Math.max(...xs) - x), y: y - 0.55 } : { x: x - 0.55, y: y + along * (Math.max(...ys) - y) };
+}
