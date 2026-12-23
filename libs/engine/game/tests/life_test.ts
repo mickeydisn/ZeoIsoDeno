@@ -164,6 +164,19 @@ Deno.test("l'assistant propose des huttes quand il n'y a plus de lit", () => {
   assertEquals(first.prefab, "row");
 });
 
+Deno.test("l'assistant dit qu'il fait noir la nuit seulement", () => {
+  const rules: Rules = { ...R, builds: R.builds.map((b) => b.id === "campfire" ? { ...b, light: { radius: 6 } } : b) };
+  let s = bag(game(rules));
+  s = run(s, rules, place("gatherer", 3, 0)).s;
+  s.placed[0].built = true;
+  const at = (h: number) => (h - rules.settings.startHour + 24) * rules.settings.dayMinutes * 60 / 24;
+  const dark = () => suggest(s, rules).some((x) => x.why === "suggest_light");
+  s.time = at(2);
+  assert(dark());
+  s.time = at(7.2);
+  assert(!dark(), "broad daylight at 7 h 10");
+});
+
 Deno.test("sauvegarde : les nouveaux champs reviennent, une ancienne partie se charge", () => {
   let s = run(game(), R, { type: "difficulty", id: "expert" }, { type: "prefab", id: "row", x: 1, y: 1 }).s;
   s.needs = { food: 0.5, sleep: 1, warmth: 1, at: 3 };

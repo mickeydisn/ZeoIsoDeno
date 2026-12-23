@@ -15,6 +15,7 @@ try {
   const p = await b.newPage();
   await p.setViewport({ width: 1600, height: 900 });
   p.on("pageerror", (e: any) => (console.log("ERREUR PAGE", e.message), c.fail()));
+  p.on("console", (m: any) => m.text().startsWith("DONNÉ") && console.log(m.text()));
   await p.evaluateOnNewDocument(() => (localStorage.clear(), localStorage.setItem("zeoiso-tuto", "1")));
   await p.goto(`http://127.0.0.1:${port}/game-3d/?direct`, { waitUntil: "domcontentloaded" });
   await p.waitForFunction(() => (globalThis as any).__jeu?.session && !(globalThis as any).__w3d.world.progress().busy, { timeout: 90000 });
@@ -88,11 +89,12 @@ try {
       let id = s.nextId;
       const put = (build, x, y, store) => s.placed.push({ id: id++, build, x, y, r: 0, built: true, progress: 0, cells: [{ x, y }, { x: x + 1, y }, { x, y: y + 1 }, { x: x + 1, y: y + 1 }], input: [], store });
       put("stonepicker", ox + 1, oy - 4, [{ id: "stone", n: 600 }]);
-      put("woodpile", ox + 6, oy + 4, [{ id: "iron", n: 90 }, { id: "rail", n: 120 }]);
+      put("woodpile", ox + 6, oy + 4, [{ id: "iron_ingot", n: 40 }, { id: "rail", n: 30 }]);
       put("woodpile", ox + 9, oy + 4, [{ id: "wood", n: 90 }, { id: "coal", n: 60 }]);
       put("woodpile", ox + 13, oy + 3, []);
       s.nextId = id;
       j.session.state = s;
+      console.log("DONNÉ: âge 7, recherche rail_mine, sol dégagé, un ramasseur de pierres avec 600 pierres, 3 réserves (40 lingots de fer, 30 rails, 90 bois, 60 charbon)");
       w.player.spawn(ox + k + 9.5, oy + k + 3.5);
       window.__o = { ox, oy };
       return best;`);
@@ -146,8 +148,10 @@ try {
     c.check("the save brings back the train and its line", (await rail()).train?.stops.length === 2);
     c.check("runs to the town", await until((t) => t.speed > 2));
     await wait(1200);
-    await p.screenshot({ path: `${out}/joueur.png` as any });
+    await p.screenshot({ path: `${out}/ligne-joueur.png` as any });
     c.check("unloads at the town", await until((t) => t.stop === 1 && cargo(t) === 0), (await rail()).train);
+    const paid = await run(`return j.session.state.placed.filter((p) => p.build === "woodpile").map((p) => p.store.map((x) => x.n + " " + x.id).join(", "));`);
+    console.log("réserves après", JSON.stringify(paid));
     c.check("comes back", await until((t) => t.stop === 0 && t.waiting));
     await p.screenshot({ path: `${out}/gare.png` as any, clip: { x: 280, y: 80, width: 640, height: 320 } });
     // driving by the keys (the player is put beside the locomotive by the script: walking there is not tried)

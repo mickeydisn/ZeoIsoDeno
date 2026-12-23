@@ -5,6 +5,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { armEnds, armsOf } from "@iso-engine/game/arms.ts";
 import { beltState } from "@iso-engine/game/belts.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { BED, type BeltKind, legs, piece, type PieceShape, pulley, seam, SECTION, section, shapeOf } from "@iso-engine/generator/voxelBuilding/kits/beltParts.ts";
@@ -32,7 +33,7 @@ interface Arm {
 }
 
 const UP = new THREE.Vector3(0, 1, 0);
-const m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), tint = new THREE.Color();
+const m = new THREE.Matrix4(), q = new THREE.Quaternion(), at = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), size = new THREE.Vector3(), tint = new THREE.Color();
 
 export class BeltView {
   readonly group = new THREE.Group();
@@ -42,6 +43,9 @@ export class BeltView {
   private claws: THREE.InstancedMesh[];
   private lines: Line[] = [];
   private arms: Arm[] = [];
+  /** The arms the player placed, by building id, and where each claw is drawn. */
+  private placed: number[] = [];
+  private shown = new Map<number, number>();
   private colors = new Map<string, string>();
   private sig = "";
   private due = 0;
@@ -50,7 +54,7 @@ export class BeltView {
   constructor(private y: (x: number, z: number) => number) {
     for (const shape of SHAPES) this.pieces.set(shape, this.instanced(`piece-${shape}`, () => piece(shape), MAX_PIECES));
     for (const kind of ["strap", "belt"] as const) this.seams.set(kind, this.instanced(`seam-${kind}`, () => seam(kind), MAX_PIECES));
-    this.claws = armParts().map(([key, draw]) => this.instanced(key, draw, MAX_ARMS));
+    this.claws = armParts().map(([key, draw]) => this.instanced(key, draw, MAX_ARMS * 2));
     this.group.name = "belts";
   }
 
@@ -76,8 +80,40 @@ export class BeltView {
       this.read(s, rules);
     }
     this.ride(dt, s);
-    this.arms.forEach((a, i) => poseArm(this.claws, i, a.foot, a.from, a.to, a.line.moving ? (1 - Math.cos(this.time * 3)) / 2 : 0));
-    for (const mesh of this.claws) (mesh.count = this.arms.length, mesh.instanceMatrix.needsUpdate = true);
+    this.arms.forEach((a, i) => poseArm(this.claws, i, a.foot, a.from, a.to, a.line.moving ? (1 - Math.cos(this.time * 3)) / 2 : 0, 1.25));
+    const count = this.arms.length + this.swing(dt, s);
+    for (const mesh of this.claws) (mesh.count = count, mesh.instanceMatrix.needsUpdate = true);
+  }
+
+  /** The arms the player placed, as the rules hold them: the claw follows, with its piece in it. */
+  private swing(dt: number, s: GameState): number {
+    let n = 0;
+    for (const id of this.placed) {
+      const p = s.placed.find((q) => q.id === id);
+      if (!p) continue;
+      const { back, front } = armEnds(p), a = tileOf(back), b = tileOf(front), cell = p.cells[0];
+      const want = p.arm?.k ?? 0, was = this.shown.get(id) ?? want;
+      // the rules move by steps: the drawing glides between them
+      const k = was + (want - was) * Math.min(1, dt * 12);
+      this.shown.set(id, k);
+      const hand = poseArm(this.claws, this.arms.length + n++, this.point(cell.x + 0.5, cell.y + 0.5, 0.1), this.point(a.x, a.z, BED), this.point(b.x, b.z, BED), k);
+      if (p.arm?.item) this.put(p.arm.item, hand, Math.atan2(b.x - a.x, b.z - a.z), 1.5);
+    }
+    for (const mesh of this.pieces.values()) {
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
+    return n;
+  }
+
+  /** One piece of `item`, at `where`. */
+  private put(item: string, where: THREE.Vector3, yaw: number, big: number): void {
+    const mesh = this.pieces.get(shapeOf(item))!;
+    if (mesh.count >= MAX_PIECES) return;
+    q.setFromAxisAngle(UP, yaw);
+    mesh.setMatrixAt(mesh.count, m.compose(where, q, size.setScalar(big)));
+    // the pale matter of the drawing takes the colour of the item
+    mesh.setColorAt(mesh.count++, tint.set(this.colors.get(item) ?? "#888888").multiplyScalar(1.6));
   }
 
   private read(s: GameState, rules: Rules): void {
@@ -99,6 +135,7 @@ export class BeltView {
       return line;
     });
     this.arms = arms.slice(0, MAX_ARMS);
+    this.placed = armsOf(s, rules).slice(0, MAX_ARMS).map((p) => p.id);
     const sig = (s.belts ?? []).map((b) => `${s.paths[b.tiles[0]]}${b.tiles.join(";")}`).join("/");
     if (sig !== this.sig) {
       this.sig = sig;
@@ -116,7 +153,7 @@ export class BeltView {
     if (!near) return null;
     const dx = near.x - t.x, dz = near.z - t.z, d = Math.hypot(dx, dz) || 1;
     const on = this.point(t.x, t.z, BED + 0.1), house = this.point(t.x + (dx / d) * 0.8, t.z + (dz / d) * 0.8, BED + 0.2);
-    const foot = this.point(t.x + (dx / d) * 0.42, t.z + (dz / d) * 0.42, 0);
+    const foot = this.point(t.x + (dx / d) * 0.34, t.z + (dz / d) * 0.34, 0.06);
     return { foot, from: takes ? house : on, to: takes ? on : house, line };
   }
 
@@ -156,11 +193,8 @@ export class BeltView {
       const seams = this.seams.get(line.kind)!;
       for (let k = line.way % 0.5; k < line.tiles.length && seams.count < MAX_PIECES; k += 0.5) this.set(seams, seams.count++, along(line.tiles, k - 0.5), 0.003);
       for (const [item, pos] of s.belts?.[i]?.line ?? []) {
-        const mesh = this.pieces.get(shapeOf(item))!;
-        if (mesh.count >= MAX_PIECES) continue;
-        this.set(mesh, mesh.count, along(line.tiles, pos - 0.5), BED);
-        // the pale matter of the drawing takes the colour of the item
-        mesh.setColorAt(mesh.count++, tint.set(this.colors.get(item) ?? "#888888").multiplyScalar(1.6));
+        const p = along(line.tiles, pos - 0.5);
+        this.put(item, at.set(p.x, this.y(p.x, p.z) + BED, p.z).clone(), p.yaw, 1.2);
       }
     });
     for (const mesh of [...this.pieces.values(), ...this.seams.values()]) {

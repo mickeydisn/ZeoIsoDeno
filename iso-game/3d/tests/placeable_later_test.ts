@@ -7,11 +7,11 @@ import { WORKS_MOVING } from "@iso-engine/generator/voxelBuilding/kits/worksMovi
 const at = { x: 0, y: 0, r: 0 };
 const triangles = (id: string, seed: number, fill?: number): number => placeable(id, { ...at, seed, fill }).index.length / 3;
 /** No output heap: houses, monuments, poles, lamps, places and moving things. */
-const NO_HEAP = new Set(["maison_brique", "grande_forge", "viaduc", "poteau", "lampadaire", "antenne", "champ_solaire", "base_robots", "aeroport", "immeuble", "drapeau_lune", "drapeau_ocean"]);
+const NO_HEAP = new Set(["maison_brique", "grande_forge", "viaduc", "poteau", "lampadaire", "antenne", "champ_solaire", "base_robots", "aeroport", "immeuble", "drapeau_lune", "drapeau_ocean", "bras_mecanique"]);
 
 Deno.test("later ages: every id of the content plan is there", () => {
   const count = (kit: string) => LATER.filter((s) => s.kit === kit).length;
-  assertEquals([count("industry"), count("railway"), count("signal"), count("today"), count("vehicle"), count("boats"), count("planets")], [11, 10, 13, 16, 5, 11, 6]);
+  assertEquals([count("industry"), count("railway"), count("signal"), count("today"), count("vehicle"), count("boats"), count("planets")], [12, 10, 13, 16, 5, 11, 6]);
   assertEquals(new Set(LATER.map((s) => s.id)).size, LATER.length);
 });
 

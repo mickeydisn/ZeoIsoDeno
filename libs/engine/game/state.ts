@@ -44,6 +44,7 @@ import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
 import { amountOf, fedEffect, fedFactor, release } from "./walking.ts";
 // machines
 import { stepBelts } from "./belts.ts";
+import { stepArms } from "./arms.ts";
 import { stepPower } from "./power.ts";
 import { stepRobots } from "./robots.ts";
 import { reconvert, upgrade } from "./upgrade.ts";
@@ -879,6 +880,7 @@ function tick(c: Ctx, dt: number) {
     stepCitizens(c, step);
     stepRobots(c, step);
     stepBelts(c, step);
+    stepArms(c, step);
     stepTrains(c, step);
     stepOrder(c, step);
     stepWorld(c, step); // World systems

@@ -12,5 +12,6 @@ export const INDUSTRY = specs("industry", [
   ["scierie_vapeur", "Scierie à vapeur", 3, "Steam sawmill", "Age 6: a giant circular blade, logs, planks stacked (fill). 3 x 3."],
   ["laminoir", "Laminoir", 3, "Rail mill", "Age 6: rolling stands and a red hot bar, rails stacked (fill). 3 x 3."],
   ["maison_brique", "Maison de brique", 2, "Brick house", "Age 6: a two storey red brick house with a slate roof. 2 x 2."],
+  ["bras_mecanique", "Bras mécanique", 1, "Mechanical arm", "Age 6: the base of an arm: iron plate, turning table, crank wheel; the arrow shows where it puts. 1 x 1."],
   ["grande_forge", "Grande forge", 4, "Great forge", "Age 6 monument: a brick hall with a glowing arch, four chimneys, a giant anvil. 4 x 4."],
 ]);
