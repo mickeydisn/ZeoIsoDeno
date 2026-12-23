@@ -28,6 +28,8 @@ export const FRAMES = 4;
 /** What shines at night, and in which colour. */
 const LIGHTS: Record<string, [number, number, number]> = { fire: [1, 0.66, 0.18], lit: [1, 0.86, 0.45], glass: [1, 0.86, 0.45] };
 
+const shine = (f: CartoonFace): CartoonFace => (LIGHTS[f.material ?? ""] ? { ...f, color: LIGHTS[f.material ?? ""], glow: true } : f);
+
 /** `v` turned by `angle` about the unit of `axis` (Rodrigues). */
 function rotate(v: Vec3, axis: Vec3, angle: number): Vec3 {
   const l = Math.hypot(...axis) || 1, [x, y, z] = [axis[0] / l, axis[1] / l, axis[2] / l];
@@ -59,7 +61,9 @@ function modelRows(id: string, dress?: Dress): SheetRow[] {
   const row = (label: string, more: Partial<SheetRow> = {}): SheetRow => {
     const made: SheetRow = { label, faces, w, h, ...more };
     const risen = stretched(id, made.faces, tall);
-    return { ...made, faces: finished(id, risen as ColoredFace[]) };
+    const done = finished(id, risen as ColoredFace[]);
+    // at night, the windows the last dressing has added shine too
+    return { ...made, faces: label === `lit_${id}` ? done.map(shine) : done };
   };
   const rows = [row(bld)];
   if (fills) FILLS.forEach((fill, k) => rows.push(row(`fill_${id}_${k + 1}`, { faces: at(fill), over: bld })));
@@ -88,11 +92,12 @@ function modelRows(id: string, dress?: Dress): SheetRow[] {
   }
 
   if (faces.some((f) => LIGHTS[f.material ?? ""])) {
-    const lit = faces.map((f): CartoonFace => (LIGHTS[f.material ?? ""] ? { ...f, color: LIGHTS[f.material ?? ""], glow: true } : f));
+    const lit = faces.map(shine);
     rows.push(row(`lit_${id}`, { faces: lit, keep: (f) => !!f.glow }));
   }
   if (dress) {
-    for (const level of [2, 3] as const) rows.push(row(`lvl_${id}_${level}`, { faces: [...levelFaces(faces as ColoredFace[], level, w, h, dress), ...hutSign(id, level, w, h).map((f) => ({ ...f, pts: f.pts.map((p) => [p[0], p[1], p[2] * 1.2 / tall] as Vec3) }))], over: bld }));
+    // the awnings of a level would bar the mouth of the engine shed: its levels add nothing
+    for (const level of [2, 3] as const) rows.push(row(`lvl_${id}_${level}`, { faces: [...(id === "atelier_locomotives" ? faces as ColoredFace[] : levelFaces(faces as ColoredFace[], level, w, h, dress)), ...hutSign(id, level, w, h).map((f) => ({ ...f, pts: f.pts.map((p) => [p[0], p[1], p[2] * 1.2 / tall] as Vec3) }))], over: bld }));
   }
   // a monument with pictures of its stages (Piles, Arches, Voie)
   if (id === "viaduc") for (const stage of [1, 2, 3] as const) rows.push(row(`stage_${id}_${stage}`, { faces: isoViaduct(stage) }));
