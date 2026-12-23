@@ -4,6 +4,7 @@ import type { Point } from "../../../../../libs/engine/game/types.ts";
 import type { SceneThing } from "../../../../../iso-game/protocol/scene.ts";
 import type { Aim, PlantSeen, SceneCamera } from "../../../../../libs/web/gameUi/play/scene.ts";
 import type { LandIso } from "./landIso.ts";
+import type { Prey } from "./beasts.ts";
 import { boxOf } from "./marks.ts";
 
 /** Px of a tile's height on the screen at zoom 1 (`screenOf` counts `up` in tiles). */
@@ -42,9 +43,21 @@ export function plantUnder(land: LandIso, screenOf: SceneCamera["screenOf"], zoo
   return top?.tree && !inReach(top) && tree ? tree : top ?? near;
 }
 
+/** The beast whose body is under the mouse, or nearest within a few pixels. */
+export function preyUnder(prey: Prey[], screenOf: SceneCamera["screenOf"], zoom: number, sx: number, sy: number): Prey | null {
+  let best: Prey | null = null, least = BESIDE * zoom;
+  for (const p of prey) {
+    const foot = screenOf(p.at), d = off(p, sx - foot.x, foot.y - sy, zoom);
+    if (d <= least && (d < least || !best)) best = p, least = d;
+  }
+  return best;
+}
+
 /** What is aimed at: a gold ring at the foot of a plant (red: out of reach), else the tile. */
 export function aimThings({ plant, tile, far }: Aim, tool: boolean): SceneThing[] {
-  if (plant) return [{ kind: "mark", id: "aim", shape: "radius", x: plant.x + 0.5, y: plant.y + 0.5, r: 0.45, color: far ? "#ff5a48" : "#ffd36b" }];
+  // a beast is where it walks, not on its tile
+  const foot = plant && ("at" in plant ? (plant as Prey).at : { x: plant.x + 0.5, y: plant.y + 0.5 });
+  if (plant && foot) return [{ kind: "mark", id: "aim", shape: "radius", ...foot, r: 0.45, color: far ? "#ff5a48" : "#ffd36b" }];
   if (!tile || tool) return [];
   return [{ kind: "mark", id: "aim", shape: "tiles", tiles: [[tile.x, tile.y]], color: "#ffffff", alpha: 0.18, edge: true }];
 }

@@ -111,7 +111,7 @@ export class SceneDrawer {
     lap("items");
     this.sprites.draw(ctx, screen, list, this.player, now, dt);
     lap("sprites");
-    this.mood.draw(ctx, screen, list.mood, now);
+    this.mood.draw(ctx, screen, list.mood, now, this.sprites.glows);
     lap("night");
     this.marks.over(ctx, screen, list.marks.values(), now);
     lap("marks");

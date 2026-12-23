@@ -4,6 +4,7 @@
  */
 import type { Explored, SceneMood } from "@iso-game/protocol/scene.ts";
 import type { SceneLand } from "./land.ts";
+import type { Glow } from "./spritePass.ts";
 import type { SceneScreen } from "./screen.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
@@ -11,8 +12,8 @@ type Ctx = OffscreenCanvasRenderingContext2D;
 const LOW = 6;
 /** The same for the clouds over the unknown map, and their colour. */
 const HAZE = 12, CLOUD = "rgba(38, 50, 62, .93)";
-/** Colour the scene is multiplied by at full night. */
-const NIGHT = [74, 92, 150];
+/** Colour the scene is multiplied by at full night */
+const NIGHT = [132, 152, 208];
 const LAMP = "#ffc27a";
 
 export class MoodPass {
@@ -23,10 +24,11 @@ export class MoodPass {
 
   constructor(private land: SceneLand) {}
 
-  draw(ctx: Ctx, screen: SceneScreen, mood: SceneMood, now: number): void {
+  /** `glows`: what shines by itself keeps its colours. */
+  draw(ctx: Ctx, screen: SceneScreen, mood: SceneMood, now: number, glows: readonly Glow[] = []): void {
     this.moving = false;
     if (mood.explored) this.unknown(ctx, screen, mood.explored);
-    if (mood.night > 0.01) this.night(ctx, screen, mood);
+    if (mood.night > 0.01) this.night(ctx, screen, mood, glows);
     if (mood.dusk && mood.dusk.strength > 0.01) {
       ctx.globalCompositeOperation = "soft-light";
       cover(ctx, screen, mood.dusk.color, mood.dusk.strength);
@@ -63,7 +65,7 @@ export class MoodPass {
     ctx.drawImage(this.clouds, 0, 0, w * HAZE, h * HAZE);
   }
 
-  private night(ctx: Ctx, screen: SceneScreen, mood: SceneMood): void {
+  private night(ctx: Ctx, screen: SceneScreen, mood: SceneMood, glows: readonly Glow[]): void {
     const w = Math.ceil(screen.w / LOW), h = Math.ceil(screen.h / LOW);
     if (this.light.width !== w || this.light.height !== h) this.light = new OffscreenCanvas(w, h);
     const l = this.light.getContext("2d")!, [r, g, b] = NIGHT.map((c) => Math.round(255 + (c - 255) * Math.min(1, mood.night)));
@@ -78,6 +80,11 @@ export class MoodPass {
       const rx = lamp.r * 45 * screen.zoom / LOW, ry = rx * 0.7, px = x / LOW, py = (y - (lamp.up ?? 0) * screen.zoom) / LOW;
       if (px + rx < 0 || px - rx > w || py + ry < 0 || py - ry > h) continue;
       l.drawImage(this.spot(lamp.color ?? LAMP), px - rx, py - ry, 2 * rx, 2 * ry);
+    }
+    for (const { cell: { image, sx, sy, box }, x, y, q, alpha } of glows) {
+      const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
+      l.globalAlpha = Math.min(1, mood.night * alpha);
+      l.drawImage(image, sx + box.x0, sy + box.y0, bw, bh, x / LOW, y / LOW, bw * q / LOW, bh * q / LOW);
     }
     ctx.globalCompositeOperation = "multiply";
     ctx.drawImage(this.light, 0, 0, w * LOW, h * LOW);

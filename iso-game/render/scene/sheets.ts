@@ -40,6 +40,8 @@ interface Label {
   /** "NE" or "NE_2" -> column, row. */
   cells: Map<string, { col: number; row: number }>;
   frames: number;
+  anim: ImageConfig["anim"];
+  whole?: boolean;
 }
 
 /** A cell ready to be drawn: `image` from (sx, sy), `k` px of `image` for one px of the sheet. */
@@ -94,9 +96,21 @@ export class SceneSheets {
           frames = Math.max(frames, (c.frame ?? 0) + 1);
         }
         const centre = centreOf(g, image);
-        this.labels.set(image.label, { sheet, shape: centre ? { cw: w, ch: h, centre } : { cw: w, ch: h }, cells, frames });
+        this.labels.set(image.label, { sheet, shape: centre ? { cw: w, ch: h, centre } : { cw: w, ch: h }, cells, frames, anim: image.anim, whole: image.whole });
       });
     }
+  }
+
+  /** The moving parts of a building's picture, if it has some. */
+  anim(label: string): ImageConfig["anim"] {
+    return this.labels.get(label)?.anim;
+  }
+  /** Is it a whole picture, to draw in the place of the one under it? */
+  whole(label: string): boolean {
+    return this.labels.get(label)?.whole ?? false;
+  }
+  has(label: string): boolean {
+    return this.labels.has(label);
   }
 
   frames(label: string): number {

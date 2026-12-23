@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import type { BuildDef, GameState, Placed, Rules } from "../../../libs/engine/game/types.ts";
 import { pathThings } from "../web/js/play/network/paths.ts";
 import { withRoute } from "../web/js/play/paths.ts";
-import { buildingThings } from "../web/js/play/stateThings.ts";
+import { buildingThing, buildingThings } from "../web/js/play/stateThings.ts";
 import { JOIN } from "../../../iso-game/protocol/scene.ts";
 
 const rules = {
@@ -25,6 +25,16 @@ Deno.test("a site grows by steps with its bar, a built fire burns", () => {
 Deno.test("a depot shows its load by quarters", () => {
   const loads = (n: number) => draw(placed("woodpile", { store: [{ id: "wood", n }] }))[0].over.map((o: { label: string }) => o.label);
   assertEquals([loads(0), loads(30)], [["lit_tas_de_bois"], ["fill_tas_de_bois_2", "lit_tas_de_bois"]]);
+});
+
+Deno.test("a building shows its stock, then its level, then its lights; its parts move while it works", () => {
+  const mill = { id: "mill", building: "moulin_vent", role: "workshop", age: 4 } as unknown as BuildDef, forge = { ...mill, id: "forge", building: "forge" } as BuildDef;
+  const [p] = [placed("woodpile", { level: 2, store: [{ id: "wood", n: 60 }] })];
+  assertEquals(draw(p)[0].over.map((o: { label: string }) => o.label), ["fill_tas_de_bois_4", "lvl_tas_de_bois_2", "lit_tas_de_bois"]);
+  const still = buildingThing(placed("mill"), mill)!, turns = buildingThing(placed("mill"), mill, true)!;
+  assertEquals([still.label, still.moves, turns.label, turns.moves], ["bld_moulin_vent", undefined, "bld_moulin_vent", 2.3]);
+  assert(buildingThing(placed("forge"), forge, true)!.moves! < 2); // a hammer swings slower than its angle turns
+  assertEquals(buildingThing(placed("woodpile"), rules.builds[1], true)!.moves, undefined); // nothing moves on it
 });
 
 Deno.test("a path goes on into its neighbours, its end into the building it reaches", () => {
