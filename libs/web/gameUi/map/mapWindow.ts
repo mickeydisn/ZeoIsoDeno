@@ -1,12 +1,13 @@
 /// <reference lib="dom" />
 /** The window "Carte" (M): the map, trade with villages, second towns and their links. */
-import { SPECIALITY } from "@iso-engine/game/townLife.ts";
 import { linkBlocked } from "./linkState.ts";
 import { h } from "../../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { iconUrl } from "../icons.ts";
 import { townsOpen } from "@iso-engine/game/towns.ts";
+import { townAdvice } from "./townAdvice.ts";
+import { linkOffer } from "./linkState.ts";
 import type { GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import type { WindowDef, WindowHost } from "../dock/windows.ts";
 import { mapData } from "./mapData.ts";
@@ -32,6 +33,8 @@ function select(label: string, cls: string, options: [string, string][]): HTMLSe
 
 /** "Plus" stays open while the window is drawn again. */
 let moreOpen = false;
+/** The founding form: shown, the land chosen in it, and what the page said against the last place. */
+let founding = false, chosen = "", advice = "";
 
 /** Items as their pictures with a number; the name stays under the mouse. */
 const goods = (rules: Rules, stacks: Stack[]) =>
@@ -53,31 +56,68 @@ function villages({ state, rules, act }: WindowHost): HTMLElement[] {
 /** The side of the map: the place chosen, else the best trade; everything else behind "Plus". */
 function side(host: WindowHost, again: () => void): (HTMLElement | null)[] {
   const trades = villages(host), rest = [...trades.slice(1), ...towns(host, again)];
-  const more = h("details", { class: "mp-more", open: moreOpen || !!picked }, h("summary", {}, "Plus"), ...rest,
+  const more = h("details", { class: "mp-more", open: moreOpen }, h("summary", {}, "Plus"), ...rest,
     h("p", { class: "dk-muted" }, "★ camp  ■ pièce  ▲ ruine  ◆ grotte  ● village  ⬟ ville"),
     h("button", { type: "button", class: "mp-mini-toggle", onclick: () => (gameStore().setItem(MINI_KEY, miniOn() ? "0" : "1"), again()) }, miniOn() ? "Cacher la mini-carte" : "Montrer la mini-carte"));
   more.addEventListener("toggle", () => (moreOpen = more.open));
-  return [card(host), trades[0] ? h("h3", {}, "Échanger") : null, trades[0] ?? null, more];
+  return [card(host), ...foundForm(host, again), trades[0] ? h("h3", {}, "Échanger") : null, trades[0] ?? null, more];
+}
+
+/** Its own button as soon as the research is known; a place clicked on the map opens the form too. */
+function foundForm({ state, rules, act }: WindowHost, again: () => void): (HTMLElement | null)[] {
+  if (!townsOpen(state, rules)) return [];
+  const open = founding || !!picked;
+  const start = h("button", { type: "button", class: "mp-new-town", onclick: () => ((founding = !open), (picked = null), (advice = ""), again()) }, open ? "Fermer" : "Fonder une ville");
+  if (!open) return [start];
+  const biomes = (rules.biomes ?? []).filter((b) => !b.home && (b.world ?? state.world.id) === state.world.id);
+  if (!biomes.some((b) => b.id === chosen)) chosen = biomes[0]?.id ?? "";
+  const kind = select("Terre de la ville", "mp-biome", biomes.map((b) => [b.id, b.name]));
+  kind.value = chosen;
+  // what it gives is written under the list: in an option the text was cut
+  const gives = h("p", { class: "dk-muted" });
+  const tell = () => (gives.textContent = `Elle donne par minute : ${list(rules, biomes.find((b) => b.id === kind.value)?.gives ?? [])}.`);
+  kind.addEventListener("change", () => ((chosen = kind.value), (advice = ""), tell()));
+  tell();
+  const name = h("input", { type: "text", class: "mp-name", value: `Ville ${(state.towns?.length ?? 0) + 1}`, attrs: { maxlength: "20", "aria-label": "Nom de la ville" } }) as HTMLInputElement;
+  const found = h("button", { type: "button", class: "mp-found", disabled: !picked, onclick: () => {
+    const no = townAdvice.check?.(picked!, kind.value, state, rules);
+    if (no) picked = no.at, advice = `${no.why} Le repère montre la bonne place la plus proche.`;
+    else {
+      advice = "";
+      // act gives the words of a refusal: nothing when the town is founded
+      if (!act({ type: "foundTown", x: picked!.x, y: picked!.y, biome: kind.value, name: name.value })) founding = false, picked = null;
+    }
+    name.blur();
+    again();
+  } }, "Fonder la ville");
+  return [start, h("p", { class: "dk-muted" }, picked ? "Lieu choisi." : "Clique un lieu sur la carte."),
+    advice ? h("p", { class: "mp-advice mp-blocked" }, advice) : null, h("div", { class: "dk-row" }, kind, name, found), gives];
 }
 
 function towns(host: WindowHost, again: () => void): (HTMLElement | null)[] {
   const { state, rules, act } = host;
   if (!townsOpen(state, rules)) return [];
   const all: [string, string][] = [["0", "Le camp"], ...(state.towns ?? []).map((t): [string, string] => [String(t.id), t.name])];
-  const biomes = (rules.biomes ?? []).filter((b) => !b.home && (b.world ?? state.world.id) === state.world.id);
-  const biome = select("Terre de la ville", "mp-biome", biomes.map((b) => [b.id, `${b.name} : ${list(rules, b.gives)} par minute`]));
-  const name = h("input", { type: "text", class: "mp-name", value: `Ville ${(state.towns?.length ?? 0) + 1}`, attrs: { maxlength: "20", "aria-label": "Nom de la ville" } }) as HTMLInputElement;
   const items: [string, string][] = rules.items.map((i) => [i.id, i.name]);
   const from = select("De", "mp-a", all), to = select("Vers", "mp-b", [...all].reverse());
   const kinds = (rules.links ?? []).filter((l) => !l.needs || state.unlocks.includes(l.needs));
-  const kind = select("Moyen", "mp-kind", kinds.map((l) => [l.id, `${l.name} (${list(rules, l.cost)} pour 10 cases, ${l.load} par voyage)`]));
+  const kind = select("Moyen", "mp-kind", kinds.map((l) => [l.id, l.name]));
+  // its price is written under the list: in an option the text was cut
+  const price = h("p", { class: "dk-muted" });
+  const ask = () => {
+    const l = kinds.find((l) => l.id === kind.value);
+    price.textContent = l ? `${l.name} : ${list(rules, l.cost)} pour 10 cases, ${l.load} par voyage.` : "";
+  };
+  kind.addEventListener("change", ask);
+  ask();
   const item = select("Aller", "mp-item", items), back = select("Retour", "mp-back", [["", "rien au retour"], ...items]);
-  // the first offer is what the place of departure is good at
+  // the first offer is what the other end asks for and this end has
   const offer = () => {
-    const spec = SPECIALITY[state.towns?.find((t) => String(t.id) === from.value)?.biome ?? ""];
-    if (spec && items.some(([id]) => id === spec.item)) item.value = spec.item;
+    const id = linkOffer(state, rules, Number(from.value), Number(to.value));
+    if (id && items.some(([i]) => i === id)) item.value = id;
   };
   from.addEventListener("change", offer);
+  to.addEventListener("change", offer);
   offer();
   const townName = (id: number) => all.find(([v]) => v === String(id))?.[1] ?? "?";
   return [
@@ -87,12 +127,6 @@ function towns(host: WindowHost, again: () => void): (HTMLElement | null)[] {
       const next = rules.townLevels?.find((l) => l.id === t.level + 1);
       return h("div", { class: "dk-row" }, h("span", { class: "grow" }, h("b", {}, `⬟ ${t.name}`), ` niv. ${t.level}. Stock : ${list(rules, t.stock)}.${next ? ` Veut : ${list(rules, next.wants)}.` : " Au maximum."}`));
     }),
-    h("div", { class: "dk-row" }, h("span", {}, picked ? "Lieu choisi." : "Clique un lieu."), biome, name,
-      h("button", { type: "button", class: "mp-found", disabled: !picked, onclick: () => {
-        if (!act({ type: "foundTown", x: picked!.x, y: picked!.y, biome: biome.value, name: name.value })) picked = null;
-        name.blur();
-        again();
-      } }, "Fonder la ville")),
     state.towns?.length ? h("h3", {}, "Liaisons") : null,
     ...(state.links ?? []).map((l) => h("div", { class: "dk-row" },
       h("span", { class: "grow" }, `${townName(l.a)} → ${townName(l.b)} : ${nameOf(rules, l.item)}${l.back ? `, retour ${nameOf(rules, l.back)}` : ""}`,
@@ -103,7 +137,7 @@ function towns(host: WindowHost, again: () => void): (HTMLElement | null)[] {
         h("button", { type: "button", class: "mp-link", onclick: () => {
           act({ type: "link", a: Number(from.value), b: Number(to.value), kind: kind.value, item: item.value, ...(back.value ? { back: back.value } : {}) });
           again();
-        } }, "Créer la liaison"))
+        } }, "Créer la liaison"), price)
       : null,
   ];
 }
