@@ -110,7 +110,7 @@ export interface Hit {
 export function finder(s: Surface): (axis: THREE.Vector3, dir: THREE.Vector3, reach?: number) => Hit {
   const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), h = new THREE.Vector3(), t0 = new THREE.Vector3(), q = new THREE.Vector3();
   return (axis, dir, reach = 0.34) => {
-    let far = -Infinity, i = -1;
+    let far = Infinity, i = -1;
     for (let t = 0; t < s.index.length; t += 3) {
       const a = s.p[s.index[t]];
       if (Math.abs(a.x - axis.x) > reach || Math.abs(a.y - axis.y) > reach) continue;
@@ -121,7 +121,7 @@ export function finder(s: Surface): (axis: THREE.Vector3, dir: THREE.Vector3, re
       const u = t0.dot(h) / det, v = dir.dot(q.crossVectors(t0, e1)) / det;
       if (u < -0.001 || v < -0.001 || u + v > 1.002) continue;
       const d = e2.dot(q) / det;
-      if (d > 0 && d > far && d < reach) far = d, i = s.index[t + (u > 0.5 ? 1 : v > 0.5 ? 2 : 0)];
+      if (d > 0 && d < far && d < reach) far = d, i = s.index[t + (u > 0.5 ? 1 : v > 0.5 ? 2 : 0)];
     }
     if (i >= 0) return { p: axis.clone().addScaledVector(dir, far), i };
     // a gap: the closest vertex to a point a hand away

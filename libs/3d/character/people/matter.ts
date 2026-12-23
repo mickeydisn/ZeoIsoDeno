@@ -26,7 +26,7 @@ bool isCell(float cell, float n) { return abs(cell - n) < 0.5; }
 export const MATTER_COLOUR = `
   bool skin = isCell(cell, 13.0) || isCell(cell, 17.0), hair = isCell(cell, 14.0), fur = isCell(cell, 5.0);
   bool leather = isCell(cell, 0.0) || isCell(cell, 4.0) || isCell(cell, 6.0) || isCell(cell, 12.0);
-  bool cloth = isCell(cell, 1.0) || isCell(cell, 2.0) || isCell(cell, 3.0) || isCell(cell, 7.0);
+  bool cloth = isCell(cell, 1.0) || isCell(cell, 2.0) || isCell(cell, 3.0) || isCell(cell, 7.0) || isCell(cell, 11.0);
   bool wood = isCell(cell, 8.0) || isCell(cell, 9.0) || isCell(cell, 10.0) || isCell(cell, 18.0);
   bool metal = cell > 18.5;
   // fine detail only where the screen can show it

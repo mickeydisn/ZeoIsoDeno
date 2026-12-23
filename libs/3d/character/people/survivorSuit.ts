@@ -9,7 +9,7 @@ import { inflate, smooth, subdivide, weld } from "./suitSurface.ts";
 import { grime, Sewing, type Spot, v } from "./suitSew.ts";
 import { survivorKit } from "./survivorKit.ts";
 
-export const CLOTH = 0xc4b99e, CANVAS = 0x9d8d6a, SEAM = 0x4a3c2c, RUST = 0xa84c2c, BROWN = 0x8a5c38, DARK = 0x57402e, GREY = 0x8d8f8c;
+export const CLOTH = 0xe6dfcc, CANVAS = 0xb4a27c, SEAM = 0x7a6a50, RUST = 0xcc6438, BROWN = 0xa87248, DARK = 0x57402e, GREY = 0x8d8f8c;
 
 /** Where the joints are, in the rest pose. */
 export type Rest = (name: string) => THREE.Vector3;
@@ -67,7 +67,7 @@ export function survivorSuit(pieces: THREE.BufferGeometry[], names: string[], re
     return (1 + 0.2 * Math.min(0, ripple[i]) + 0.06 * Math.max(0, ripple[i])) * (1 - 0.42 * Math.min(1, scorch)) * (1 - 0.9 * stain);
   };
   const uv = (p: THREE.Vector3, i: number): [number, number] => arm(i) ? [Math.atan2(p.z, p.y - armY) / 2, Math.abs(p.x) * 2] : [Math.atan2(p.x, p.z) / 2, p.y * 1.6];
-  sew.cloth((i) => !hand(i) && s.p[i].y < neck + 0.03 && s.p[i].y > ankle + 0.05 && !/^(foot|ball)/.test(s.joint[i]), "wrap", CLOTH, light, uv);
+  sew.cloth((i) => !hand(i) && s.p[i].y < neck + 0.03 && s.p[i].y > ankle + 0.05 && !/^(foot|ball)/.test(s.joint[i]), "plain", CLOTH, light, uv);
   sew.cloth((i) => hand(i) || Math.abs(s.p[i].x) > wrist - 0.02, "leather", BROWN, () => 1, uv);
   const body: SuitBody = { sew, rest, waist };
   if (lod < 2) {
@@ -86,7 +86,7 @@ function sewn({ sew, rest }: SuitBody): void {
     const onLeg = (y: number, a: number): Spot => [v(knee.x, y, knee.z), v(Math.sin(a) * k, 0, Math.cos(a))];
     // shoulders: a broad pad over the top, with a pale tab
     sew.pad((u, w) => onArm(shoulder, elbow, -0.12 + 0.56 * u, (w - 0.5) * 2.5 + 0.25), 0.024, "leather", RUST);
-    sew.pad((u, w) => onArm(shoulder, elbow, 0.07 + 0.2 * u, (w - 0.5) * 0.55 + 0.5), 0.006, "wrap", CLOTH, 0, 0.027);
+    sew.pad((u, w) => onArm(shoulder, elbow, 0.07 + 0.2 * u, (w - 0.5) * 0.55 + 0.5), 0.006, "plain", CLOTH, 0, 0.027);
     sew.pad((u, w) => onArm(elbow, wrist, -0.08 + 0.36 * u, (w - 0.5) * 2.2 - 1.35), 0.022, "leather", RUST, 1);
     // knees: thick, ridged
     sew.pad((u, w) => onLeg(knee.y - 0.085 + 0.17 * w, (u - 0.5) * 2.1 + 0.1), 0.03, "leather", RUST, 1);
@@ -118,7 +118,7 @@ function seams(sew: Sewing, rest: Rest): void {
   const waist = rest("pelvis").y + 0.1, neck = rest("neck_01").y, knee = rest("calf_l").y, ankle = rest("foot_l").y, thigh = rest("thigh_l").x;
   const line = (spots: Spot[], wide = 0.011, tint = SEAM) => sew.strap(spots, wide, "leather", tint, 0.0045, 30);
   // a second layer over the upper chest and back, hemmed
-  sew.laid(36, 6, (u, w) => trunk(neck - 0.13 + 0.1 * w, u * Math.PI * 2), (_, w) => w > 0.99 ? 0.002 : 0.009, "wrap", CANVAS, 8);
+  sew.laid(36, 6, (u, w) => trunk(neck - 0.13 + 0.1 * w, u * Math.PI * 2), (_, w) => w > 0.99 ? 0.002 : 0.009, "plain", CANVAS, 8);
   line(Array.from({ length: 13 }, (_, i) => trunk(neck - 0.132, i / 12 * Math.PI * 2)), 0.014);
   // the closing down the front, a flap with its stitches
   line([trunk(neck - 0.04, 0), trunk(waist + 0.02, 0)], 0.03, 0x8c7e62);
@@ -130,11 +130,11 @@ function seams(sew: Sewing, rest: Rest): void {
     line([[v(x, knee + 0.26, 0), v(0, 0, -1)], [v(x, knee + 0.1, 0), v(0, 0, -1)]]);
     // the hem, turned twice, where the leg is pulled into the boot
     for (const [y, tint] of [[ankle + 0.245, CANVAS], [ankle + 0.222, SEAM]]) {
-      sew.laid(20, 2, (u, w) => [v(x, y + (w - 0.5) * 0.02, -0.02), v(Math.sin(u * Math.PI * 2), 0, Math.cos(u * Math.PI * 2))], (_, w) => w === 0.5 ? 0.012 : 0.004, "wrap", tint, 8);
+      sew.laid(20, 2, (u, w) => [v(x, y + (w - 0.5) * 0.02, -0.02), v(Math.sin(u * Math.PI * 2), 0, Math.cos(u * Math.PI * 2))], (_, w) => w === 0.5 ? 0.012 : 0.004, "plain", tint, 8);
     }
     if (k < 0) continue;
     const pocket = (dy: number, high: number, up: number, tint: number) =>
-      sew.pad((u, w) => [v(x, knee + dy + high * w, 0), v(Math.sin(u * 1.1 - 0.55 + Math.atan2(out.x, out.z)), 0, Math.cos(u * 1.1 - 0.55 + Math.atan2(out.x, out.z)))], up, "wrap", tint);
+      sew.pad((u, w) => [v(x, knee + dy + high * w, 0), v(Math.sin(u * 1.1 - 0.55 + Math.atan2(out.x, out.z)), 0, Math.cos(u * 1.1 - 0.55 + Math.atan2(out.x, out.z)))], up, "plain", tint);
     pocket(0.12, 0.13, 0.022, CANVAS);
     pocket(0.215, 0.05, 0.03, 0x86744f);
   }

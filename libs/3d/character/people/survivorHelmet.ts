@@ -27,7 +27,9 @@ export function helmet(r: number): HelmetPiece[] {
   const seam = new THREE.TorusGeometry(r * 1.005, r * 0.045, 6, 20, Math.PI).rotateY(Math.PI / 2).rotateX(0);
   const neck = new THREE.TorusGeometry(r * 0.58, r * 0.11, 8, 28).rotateX(Math.PI / 2).translate(0, -r * 0.83, 0);
   const ears = [-1, 1].map((k) => new THREE.CylinderGeometry(r * 0.27, r * 0.3, r * 0.18, 16).rotateZ(Math.PI / 2).translate(k * r * 0.98, -r * 0.05, 0));
+  const visor = new THREE.SphereGeometry(r * 0.97, 20, 10, 0, Math.PI * 2, 0, OPEN).rotateX(Math.PI / 2);
   return [
+    { g: visor, tile: "steel", tint: 0x7090a0 },
     { g: shell, tile: "plain", tint: 0xd6ccb2 },
     { g: rim, tile: "steel", tint: 0xb4ac98 },
     { g: seam, tile: "leather", tint: 0xa84c2c },
