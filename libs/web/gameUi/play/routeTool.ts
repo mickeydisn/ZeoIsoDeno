@@ -3,9 +3,11 @@ import { count } from "@iso-engine/game/inventory.ts";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import { nameOf, say } from "@iso-engine/game/rules.ts";
 import { kindOf, pathBill } from "@iso-engine/game/roads.ts";
-import type { PathKind, PathTile, Point, Rules } from "@iso-engine/game/types.ts";
+import type { PathKind, PathTile, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { HudView } from "./screen.ts";
 import { follow, planErase, planRoute, type Route } from "../routing.ts";
+import type { LaidLine } from "../undo.ts";
+import { earthOf, type Grade } from "@iso-engine/game/grade.ts";
 import type { GameSession } from "../session.ts";
 import { beltEnds, KIND_NAME, openKinds } from "../build/pathKinds.ts";
 import type { RouteHand, StreetWidths } from "./route.ts";
@@ -28,6 +30,15 @@ export class RouteTool implements RouteHand {
   private kind: PathKind = "earth";
   /** Le dernier tracé calculé (pour le poser au relâchement) et sa clé. */
   private plan: { route: Route | null; erase: Point[]; key: string } = { route: null, erase: [], key: "" };
+
+  /**
+   * Set by a page that grades its land (the land's `view.grade`): the preview then shows the earth to move.
+   * Unset: paths follow the ground as it is.
+   */
+  earthworks?: WorldView["grade"];
+  /** A line was laid and moved earth: what undoing it takes. */
+  onLaid: (line: LaidLine) => void = () => {};
+  private grade: Grade | null = null;
 
   /** A trail was drawn over water before the bridge is known. */
   onNeedBridge: () => void = () => {};
@@ -146,7 +157,9 @@ export class RouteTool implements RouteHand {
       if (on) this.plan = { route: this.widened(planRoute(input), this.width(st), world), erase: [], key };
       else this.plan = { route: null, erase: planErase(input), key };
       const r = this.plan.route;
+      this.grade = r && !r.bad.length && this.earthworks ? this.earthworks(this.kind, this.line(r, st).filter((t) => !world.buildings.some((b) => b.cells.some((c) => c.x === t.x && c.y === t.y))), st) : null;
       this.scene.draw.route({
+        ...(this.grade && !this.grade.refused ? { earth: { ...earthOf(this.grade), bridges: this.grade.bridges } } : {}),
         good: on ? r!.tiles.filter((t) => !r!.bad.some((b) => b.tile.x === t.x && b.tile.y === t.y)) : this.plan.erase,
         bad: on ? r!.bad.map((b) => b.tile) : [],
         wet: on ? r!.tiles.filter((t) => world.isWater(t)) : [],
@@ -163,14 +176,16 @@ export class RouteTool implements RouteHand {
       return;
     }
     const names = r.linked.map((id) => rules.builds.find((b) => b.id === st.placed.find((p) => p.id === id)?.build)?.name ?? "").filter(Boolean);
-    const bill = pathBill(st, rules, r.tiles, this.kind, world.isWater, r.under.length);
+    // a deep hollow is bridged like water
+    const hollow = new Set((this.grade?.bridges ?? []).map((b) => tileKey(b.x, b.y)));
+    const bill = pathBill(st, rules, r.tiles, this.kind, (p) => world.isWater(p) || hollow.has(tileKey(p.x, p.y)), r.under.length);
     const lines = bill.item ? [{ item: bill.item, need: bill.need, have: bill.have }, ...(bill.also ?? [])] : [];
     const short = lines.find((l) => l.have < l.need), lack = !!short;
     const cost = lines.length ? lines.map((l) => say(rules, "ui_path_bill", { n: l.need, item: nameOf(rules, l.item), have: l.have })).join(" · ") : say(rules, "ui_path_free");
     const ends = isBelt(this.kind) ? [beltEnds(rules, st, start, tile)] : [];
     if (r.under.length) ends.push(say(rules, "ui_route_under", { n: r.under.length }));
-    const hint = short ? say(rules, "ui_path_missing", { n: short.need - short.have, item: nameOf(rules, short.item) }) : r.bad.length ? whyNot(rules, st, r.bad[0].reason) : r.short ? say(rules, "ui_route_wood", { n: r.wood, have: world.bridge.wood }) : r.water ? say(rules, "ui_route_bridge", { n: r.wood, have: world.bridge.wood }) : r.dangling ? say(rules, "ui_route_dangling") : "";
-    hud.tip({ name: `${this.nameOfKind(rules)} · ${say(rules, "ui_route_cells", { n: r.tiles.length })}`, gives: cost, more: [...ends, ...(names.length ? [say(rules, "ui_route_links", { names: names.join(", ") })] : [])], hint, far: lack || !r.ok && (r.bad.length > 0 || r.short), item: null }, mx, my);
+    const hint = this.grade?.refused ? say(rules, this.grade.refused) : short ? say(rules, "ui_path_missing", { n: short.need - short.have, item: nameOf(rules, short.item) }) : r.bad.length ? whyNot(rules, st, r.bad[0].reason) : r.short ? say(rules, "ui_route_wood", { n: r.wood, have: world.bridge.wood }) : r.water ? say(rules, "ui_route_bridge", { n: r.wood, have: world.bridge.wood }) : r.dangling ? say(rules, "ui_route_dangling") : "";
+    hud.tip({ name: `${this.nameOfKind(rules)} · ${say(rules, "ui_route_cells", { n: r.tiles.length })}`, gives: cost, more: [...ends, ...(names.length ? [say(rules, "ui_route_links", { names: names.join(", ") })] : [])], hint, far: lack || !!this.grade?.refused || !r.ok && (r.bad.length > 0 || r.short), item: null }, mx, my);
   }
 
   /** Le bouton est relâché : le tracé est posé d'un coup, ou refusé en disant pourquoi. */
@@ -189,7 +204,26 @@ export class RouteTool implements RouteHand {
     if (r.bad.some((b) => b.reason === "need_bridge")) this.onNeedBridge();
     if (r.bad.length) hud.message(whyNot(rules, s.state, r.bad[0].reason), "bad");
     else if (r.short) hud.message(say(rules, "ui_route_wood", { n: r.wood, have: count(s.state.inventory, "wood") }), "bad");
-    // the engine needs the whole stroke to see what a belt goes under
-    else s.dispatch({ type: "path", tiles: r.under.length ? r.all : r.tiles, on: true, kind: this.kind }); // what is missing is said by the refusal
+    // the engine needs the whole stroke to see what a belt goes under, and to grade a line without gaps
+    else {
+      const tiles = this.earthworks ? this.line(r, s.state) : r.under.length ? r.all : r.tiles, before = s.state;
+      s.dispatch({ type: "path", tiles, on: true, kind: this.kind }); // what is missing is said by the refusal
+      if (this.earthworks) this.laid(before, s.state, tiles);
+    }
+  }
+
+  /** The tiles of a route as one line (a belt, or a trail one tile wide), else the band of a wide street. */
+  private line(r: Route, st: GameSession["state"]): Point[] {
+    return r.under.length || this.width(st) === 1 ? r.all : r.tiles;
+  }
+
+  private laid(before: GameSession["state"], after: GameSession["state"], tiles: Point[]): void {
+    const added = tiles.filter((t) => !before.paths[tileKey(t.x, t.y)] && after.paths[tileKey(t.x, t.y)]);
+    if (!added.length) return;
+    const earth: [number, number, number | null][] = Object.keys(after.earth ?? {}).filter((k) => after.earth![k] !== before.earth?.[k]).map((k) => {
+      const [x, y] = k.split(",").map(Number);
+      return [x, y, before.earth?.[k] ?? null];
+    });
+    this.onLaid({ tiles: added, kind: this.kind, earth });
   }
 }
