@@ -1,0 +1,719 @@
+{
+  "version": 1,
+  "group": "life_icons",
+  "mgroup": "life",
+  "src": "life/life_icons.png",
+  "imgType": "default",
+  "imgWidth": 64,
+  "imgHeight": 64,
+  "anchor": [
+    32,
+    64
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "icon_wood",
+      "frames": 1
+    },
+    {
+      "row": 1,
+      "label": "icon_plank",
+      "frames": 1
+    },
+    {
+      "row": 2,
+      "label": "icon_beam",
+      "frames": 1
+    },
+    {
+      "row": 3,
+      "label": "icon_peg",
+      "frames": 1
+    },
+    {
+      "row": 4,
+      "label": "icon_sleeper",
+      "frames": 1
+    },
+    {
+      "row": 5,
+      "label": "icon_stone",
+      "frames": 1
+    },
+    {
+      "row": 6,
+      "label": "icon_cutstone",
+      "frames": 1
+    },
+    {
+      "row": 7,
+      "label": "icon_brick",
+      "frames": 1
+    },
+    {
+      "row": 8,
+      "label": "icon_concrete",
+      "frames": 1
+    },
+    {
+      "row": 9,
+      "label": "icon_gravel",
+      "frames": 1
+    },
+    {
+      "row": 10,
+      "label": "icon_sand",
+      "frames": 1
+    },
+    {
+      "row": 11,
+      "label": "icon_lime",
+      "frames": 1
+    },
+    {
+      "row": 12,
+      "label": "icon_salt",
+      "frames": 1
+    },
+    {
+      "row": 13,
+      "label": "icon_ash",
+      "frames": 1
+    },
+    {
+      "row": 14,
+      "label": "icon_sawdust",
+      "frames": 1
+    },
+    {
+      "row": 15,
+      "label": "icon_clay",
+      "frames": 1
+    },
+    {
+      "row": 16,
+      "label": "icon_coal",
+      "frames": 1
+    },
+    {
+      "row": 17,
+      "label": "icon_charcoal",
+      "frames": 1
+    },
+    {
+      "row": 18,
+      "label": "icon_iron_ore",
+      "frames": 1
+    },
+    {
+      "row": 19,
+      "label": "icon_copper_ore",
+      "frames": 1
+    },
+    {
+      "row": 20,
+      "label": "icon_selenite",
+      "frames": 1
+    },
+    {
+      "row": 21,
+      "label": "icon_crystal",
+      "frames": 1
+    },
+    {
+      "row": 22,
+      "label": "icon_coral",
+      "frames": 1
+    },
+    {
+      "row": 23,
+      "label": "icon_iron_ingot",
+      "frames": 1
+    },
+    {
+      "row": 24,
+      "label": "icon_copper_ingot",
+      "frames": 1
+    },
+    {
+      "row": 25,
+      "label": "icon_bronze_ingot",
+      "frames": 1
+    },
+    {
+      "row": 26,
+      "label": "icon_steel",
+      "frames": 1
+    },
+    {
+      "row": 27,
+      "label": "icon_alloy",
+      "frames": 1
+    },
+    {
+      "row": 28,
+      "label": "icon_glass",
+      "frames": 1
+    },
+    {
+      "row": 29,
+      "label": "icon_sea_glass",
+      "frames": 1
+    },
+    {
+      "row": 30,
+      "label": "icon_plastic",
+      "frames": 1
+    },
+    {
+      "row": 31,
+      "label": "icon_crude_oil",
+      "frames": 1
+    },
+    {
+      "row": 32,
+      "label": "icon_fuel",
+      "frames": 1
+    },
+    {
+      "row": 33,
+      "label": "icon_rocket_fuel",
+      "frames": 1
+    },
+    {
+      "row": 34,
+      "label": "icon_tar",
+      "frames": 1
+    },
+    {
+      "row": 35,
+      "label": "icon_resin",
+      "frames": 1
+    },
+    {
+      "row": 36,
+      "label": "icon_tablet",
+      "frames": 1
+    },
+    {
+      "row": 37,
+      "label": "icon_bark",
+      "frames": 1
+    },
+    {
+      "row": 38,
+      "label": "icon_soot",
+      "frames": 1
+    },
+    {
+      "row": 39,
+      "label": "icon_scroll",
+      "frames": 1
+    },
+    {
+      "row": 40,
+      "label": "icon_ink",
+      "frames": 1
+    },
+    {
+      "row": 41,
+      "label": "icon_fiber",
+      "frames": 1
+    },
+    {
+      "row": 42,
+      "label": "icon_grain",
+      "frames": 1
+    },
+    {
+      "row": 43,
+      "label": "icon_flax",
+      "frames": 1
+    },
+    {
+      "row": 44,
+      "label": "icon_thatch",
+      "frames": 1
+    },
+    {
+      "row": 45,
+      "label": "icon_rope",
+      "frames": 1
+    },
+    {
+      "row": 46,
+      "label": "icon_wool",
+      "frames": 1
+    },
+    {
+      "row": 47,
+      "label": "icon_cloth",
+      "frames": 1
+    },
+    {
+      "row": 48,
+      "label": "icon_leather",
+      "frames": 1
+    },
+    {
+      "row": 49,
+      "label": "icon_hide",
+      "frames": 1
+    },
+    {
+      "row": 50,
+      "label": "icon_seed_tree",
+      "frames": 1
+    },
+    {
+      "row": 51,
+      "label": "icon_root",
+      "frames": 1
+    },
+    {
+      "row": 52,
+      "label": "icon_fruit",
+      "frames": 1
+    },
+    {
+      "row": 53,
+      "label": "icon_meat",
+      "frames": 1
+    },
+    {
+      "row": 54,
+      "label": "icon_cooked_meat",
+      "frames": 1
+    },
+    {
+      "row": 55,
+      "label": "icon_smoked_meat",
+      "frames": 1
+    },
+    {
+      "row": 56,
+      "label": "icon_fish",
+      "frames": 1
+    },
+    {
+      "row": 57,
+      "label": "icon_cooked_fish",
+      "frames": 1
+    },
+    {
+      "row": 58,
+      "label": "icon_smoked_fish",
+      "frames": 1
+    },
+    {
+      "row": 59,
+      "label": "icon_bread",
+      "frames": 1
+    },
+    {
+      "row": 60,
+      "label": "icon_cheese",
+      "frames": 1
+    },
+    {
+      "row": 61,
+      "label": "icon_egg",
+      "frames": 1
+    },
+    {
+      "row": 62,
+      "label": "icon_milk",
+      "frames": 1
+    },
+    {
+      "row": 63,
+      "label": "icon_preserves",
+      "frames": 1
+    },
+    {
+      "row": 64,
+      "label": "icon_canned_food",
+      "frames": 1
+    },
+    {
+      "row": 65,
+      "label": "icon_can",
+      "frames": 1
+    },
+    {
+      "row": 66,
+      "label": "icon_ration",
+      "frames": 1
+    },
+    {
+      "row": 67,
+      "label": "icon_torch",
+      "frames": 1
+    },
+    {
+      "row": 68,
+      "label": "icon_basket",
+      "frames": 1
+    },
+    {
+      "row": 69,
+      "label": "icon_bucket",
+      "frames": 1
+    },
+    {
+      "row": 70,
+      "label": "icon_pot",
+      "frames": 1
+    },
+    {
+      "row": 71,
+      "label": "icon_crate",
+      "frames": 1
+    },
+    {
+      "row": 72,
+      "label": "icon_nail",
+      "frames": 1
+    },
+    {
+      "row": 73,
+      "label": "icon_hinge",
+      "frames": 1
+    },
+    {
+      "row": 74,
+      "label": "icon_lamp",
+      "frames": 1
+    },
+    {
+      "row": 75,
+      "label": "icon_wheel",
+      "frames": 1
+    },
+    {
+      "row": 76,
+      "label": "icon_paper",
+      "frames": 1
+    },
+    {
+      "row": 77,
+      "label": "icon_book",
+      "frames": 1
+    },
+    {
+      "row": 78,
+      "label": "icon_chart",
+      "frames": 1
+    },
+    {
+      "row": 79,
+      "label": "icon_blueprint",
+      "frames": 1
+    },
+    {
+      "row": 80,
+      "label": "icon_dispatch",
+      "frames": 1
+    },
+    {
+      "row": 81,
+      "label": "icon_pulley",
+      "frames": 1
+    },
+    {
+      "row": 82,
+      "label": "icon_compass",
+      "frames": 1
+    },
+    {
+      "row": 83,
+      "label": "icon_gear",
+      "frames": 1
+    },
+    {
+      "row": 84,
+      "label": "icon_pipe",
+      "frames": 1
+    },
+    {
+      "row": 85,
+      "label": "icon_boiler_part",
+      "frames": 1
+    },
+    {
+      "row": 86,
+      "label": "icon_piston",
+      "frames": 1
+    },
+    {
+      "row": 87,
+      "label": "icon_machine_part",
+      "frames": 1
+    },
+    {
+      "row": 88,
+      "label": "icon_rail",
+      "frames": 1
+    },
+    {
+      "row": 89,
+      "label": "icon_wagon",
+      "frames": 1
+    },
+    {
+      "row": 90,
+      "label": "icon_locomotive",
+      "frames": 1
+    },
+    {
+      "row": 91,
+      "label": "icon_wire",
+      "frames": 1
+    },
+    {
+      "row": 92,
+      "label": "icon_magnet",
+      "frames": 1
+    },
+    {
+      "row": 93,
+      "label": "icon_dynamo",
+      "frames": 1
+    },
+    {
+      "row": 94,
+      "label": "icon_bulb",
+      "frames": 1
+    },
+    {
+      "row": 95,
+      "label": "icon_battery",
+      "frames": 1
+    },
+    {
+      "row": 96,
+      "label": "icon_moon_cell",
+      "frames": 1
+    },
+    {
+      "row": 97,
+      "label": "icon_moon_lens",
+      "frames": 1
+    },
+    {
+      "row": 98,
+      "label": "icon_radio",
+      "frames": 1
+    },
+    {
+      "row": 99,
+      "label": "icon_tape",
+      "frames": 1
+    },
+    {
+      "row": 100,
+      "label": "icon_circuit",
+      "frames": 1
+    },
+    {
+      "row": 101,
+      "label": "icon_chip",
+      "frames": 1
+    },
+    {
+      "row": 102,
+      "label": "icon_hull",
+      "frames": 1
+    },
+    {
+      "row": 103,
+      "label": "icon_engine",
+      "frames": 1
+    },
+    {
+      "row": 104,
+      "label": "icon_axe",
+      "frames": 1
+    },
+    {
+      "row": 105,
+      "label": "icon_pickaxe",
+      "frames": 1
+    },
+    {
+      "row": 106,
+      "label": "icon_knife",
+      "frames": 1
+    },
+    {
+      "row": 107,
+      "label": "icon_shovel",
+      "frames": 1
+    },
+    {
+      "row": 108,
+      "label": "icon_hammer",
+      "frames": 1
+    },
+    {
+      "row": 109,
+      "label": "icon_iron_axe",
+      "frames": 1
+    },
+    {
+      "row": 110,
+      "label": "icon_iron_pickaxe",
+      "frames": 1
+    },
+    {
+      "row": 111,
+      "label": "icon_iron_sickle",
+      "frames": 1
+    },
+    {
+      "row": 112,
+      "label": "icon_iron_shovel",
+      "frames": 1
+    },
+    {
+      "row": 113,
+      "label": "icon_bronze_axe",
+      "frames": 1
+    },
+    {
+      "row": 114,
+      "label": "icon_bronze_pickaxe",
+      "frames": 1
+    },
+    {
+      "row": 115,
+      "label": "icon_bronze_sickle",
+      "frames": 1
+    },
+    {
+      "row": 116,
+      "label": "icon_bronze_hammer",
+      "frames": 1
+    },
+    {
+      "row": 117,
+      "label": "icon_steel_axe",
+      "frames": 1
+    },
+    {
+      "row": 118,
+      "label": "icon_steel_pickaxe",
+      "frames": 1
+    },
+    {
+      "row": 119,
+      "label": "icon_steel_sickle",
+      "frames": 1
+    },
+    {
+      "row": 120,
+      "label": "icon_steel_hammer",
+      "frames": 1
+    },
+    {
+      "row": 121,
+      "label": "icon_steel_shovel",
+      "frames": 1
+    },
+    {
+      "row": 122,
+      "label": "icon_drill",
+      "frames": 1
+    },
+    {
+      "row": 123,
+      "label": "icon_chainsaw",
+      "frames": 1
+    },
+    {
+      "row": 124,
+      "label": "icon_jackhammer",
+      "frames": 1
+    },
+    {
+      "row": 125,
+      "label": "icon_brushcutter",
+      "frames": 1
+    },
+    {
+      "row": 126,
+      "label": "icon_beacon_broken",
+      "frames": 1
+    },
+    {
+      "row": 127,
+      "label": "icon_beacon_fixed",
+      "frames": 1
+    },
+    {
+      "row": 128,
+      "label": "icon_porthole_broken",
+      "frames": 1
+    },
+    {
+      "row": 129,
+      "label": "icon_porthole_fixed",
+      "frames": 1
+    },
+    {
+      "row": 130,
+      "label": "icon_tank_broken",
+      "frames": 1
+    },
+    {
+      "row": 131,
+      "label": "icon_tank_fixed",
+      "frames": 1
+    },
+    {
+      "row": 132,
+      "label": "icon_nozzle_broken",
+      "frames": 1
+    },
+    {
+      "row": 133,
+      "label": "icon_nozzle_fixed",
+      "frames": 1
+    },
+    {
+      "row": 134,
+      "label": "icon_solar_broken",
+      "frames": 1
+    },
+    {
+      "row": 135,
+      "label": "icon_solar_fixed",
+      "frames": 1
+    },
+    {
+      "row": 136,
+      "label": "icon_flightcomputer_broken",
+      "frames": 1
+    },
+    {
+      "row": 137,
+      "label": "icon_flightcomputer_fixed",
+      "frames": 1
+    },
+    {
+      "row": 138,
+      "label": "icon_navcore_broken",
+      "frames": 1
+    },
+    {
+      "row": 139,
+      "label": "icon_navcore_fixed",
+      "frames": 1
+    }
+  ]
+}
