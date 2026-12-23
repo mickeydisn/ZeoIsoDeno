@@ -11,6 +11,8 @@ import { NATURE, NATURE_GROUP } from "@iso-engine/asset/isoLife/nature.ts";
 import { ASTRONAUT, astronautAnims, PERSON_CELL, tradeAnims, TRADES } from "@iso-engine/asset/isoLife/people.ts";
 import { type Cell, lifeGroup, lifeSheet, renderCell } from "@iso-engine/asset/isoLife/sheet.ts";
 import { beltImages, pathImages, railImages } from "@iso-engine/asset/isoLife/track.ts";
+import { RAMP_CELL, rampImages, SIDE_CELL, sideImages } from "@iso-engine/asset/isoLife/relief.ts";
+import { rampCars, rampPoles } from "./ramps.ts";
 import { ARM_CELL, armAnims, WORKS } from "@iso-engine/asset/isoLife/works.ts";
 import { EFFECTS, effectCells, FX_CELL } from "@iso-engine/asset/isoLife/effects.ts";
 import { SEASONS_OF, SPECIES, type Species, tree, treeLabel } from "@iso-engine/asset/isoLife/trees.ts";
@@ -36,7 +38,7 @@ const jobs = (list: () => Job[]) => async (): Promise<number> => {
   return bytes;
 };
 
-const rows = (group: string, size: Cell, list: () => Row[]) => () => writeRows(group, list(), size, PNG_DIR, CONF_DIR);
+const rows = (group: string, size: Cell, list: () => Row[], anchor?: [number, number]) => () => writeRows(group, list(), size, PNG_DIR, CONF_DIR, anchor);
 
 /** The standing things of one tile, in the game's cell, seen NE NW SW SE. */
 const STILL: Cell = { w: 192, h: 224 };
@@ -85,6 +87,13 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   belts: rows("life_belts", GROUND_CELL, beltImages),
   works: rows("life_works", STILL, () => stills(WORKS)),
   arms: jobs(() => [{ group: "life_arm", cell: ARM_CELL, anims: armAnims }]),
+  ramps: async () =>
+    await rows("life_ramps", RAMP_CELL, rampImages, RAMP_CELL.anchor)() + await rows("life_sides", SIDE_CELL, sideImages, SIDE_CELL.anchor)() +
+    await rows("life_ramp_poles", STILL, () => stills(rampPoles()))(),
+  rampCars: async () => {
+    const { cell, anchor, bodies, cargo } = rampCars();
+    return await writeRows("life_ramp_cars", bodies(), cell, PNG_DIR, CONF_DIR, anchor) + await writeRows("life_ramp_loads", cargo(), cell, PNG_DIR, CONF_DIR, anchor);
+  },
 };
 
 if (import.meta.main) {

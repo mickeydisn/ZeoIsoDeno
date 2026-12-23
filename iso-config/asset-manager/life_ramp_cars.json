@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "group": "life_ramp_cars",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_ramp_cars.png",
+  "imgType": "default",
+  "imgWidth": 200,
+  "imgHeight": 272,
+  "anchor": [
+    100,
+    240
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "veh_locomotive_up"
+    },
+    {
+      "row": 1,
+      "label": "veh_locomotive_down"
+    },
+    {
+      "row": 2,
+      "label": "veh_tender_up"
+    },
+    {
+      "row": 3,
+      "label": "veh_tender_down"
+    },
+    {
+      "row": 4,
+      "label": "veh_wagon_up"
+    },
+    {
+      "row": 5,
+      "label": "veh_wagon_down"
+    },
+    {
+      "row": 6,
+      "label": "veh_wagon_log_up"
+    },
+    {
+      "row": 7,
+      "label": "veh_wagon_log_down"
+    },
+    {
+      "row": 8,
+      "label": "veh_wagon_tank_up"
+    },
+    {
+      "row": 9,
+      "label": "veh_wagon_tank_down"
+    },
+    {
+      "row": 10,
+      "label": "veh_wagon_van_up"
+    },
+    {
+      "row": 11,
+      "label": "veh_wagon_van_down"
+    },
+    {
+      "row": 12,
+      "label": "veh_wagon_coach_up"
+    },
+    {
+      "row": 13,
+      "label": "veh_wagon_coach_down"
+    },
+    {
+      "row": 14,
+      "label": "veh_electric_up"
+    },
+    {
+      "row": 15,
+      "label": "veh_electric_down"
+    },
+    {
+      "row": 16,
+      "label": "veh_electric_rear_up"
+    },
+    {
+      "row": 17,
+      "label": "veh_electric_rear_down"
+    }
+  ]
+}

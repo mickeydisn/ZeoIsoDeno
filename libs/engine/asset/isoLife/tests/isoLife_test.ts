@@ -4,7 +4,9 @@ import { effectCells, EFFECTS, FX_FRAMES } from "../effects.ts";
 import { BEAST_CELL, beastAnims, BEASTS } from "../animals.ts";
 import { NATURE, orePicture, regrowPicture } from "../nature.ts";
 import { cargoPlane, porter } from "../machines.ts";
-import { beltCell, railCell, roadCell } from "../track.ts";
+import { beltCell, BELTS, railCell, roadCell, ROADS } from "../track.ts";
+import { LEVEL, RAMP_CELL, rampCell, SIDE_CELL, sideImages } from "../relief.ts";
+import { Raster } from "../../../raster/raster.ts";
 import { arm } from "../works.ts";
 import { astronautAnims, PERSON_CELL, tradeAnims, TRADES } from "../people.ts";
 import { type Anim, type Cell, headingOf, lifeGroup, onlyNew, renderCell } from "../sheet.ts";
@@ -93,5 +95,48 @@ Deno.test("every effect draws and moves", () => {
     const [first, , third] = effectCells(name);
     assert(first.data.some((v) => v > 0), name);
     assertNotEquals(first.data, third.data, name);
+  }
+});
+
+Deno.test("a rail climbs from one level to the next without a break, the 4 ways", () => {
+  for (let up = 0; up < 4; up++) {
+    const [dx, dy] = [[1, 0], [0, 1], [-1, 0], [0, -1]][up];
+    const out = new Raster(640, 480), x0 = 320, y0 = 300;
+    // flat, low half, high half, flat one level up: tile n along the way up
+    const pieces = [-1, 0, 1, 2].map((n) => ({
+      cell: n === 0 || n === 1 ? rampCell("rail", n, up) : railCell("rail", up % 2 ? 10 : 5),
+      front: n === 0 || n === 1 ? RAMP_CELL.anchor : [72, 72],
+      x: x0 + 64 * (dx - dy) * n,
+      y: y0 - 32 * (dx + dy) * n - (n === 2 ? LEVEL : 0),
+    })).sort((a, b) => a.y - b.y);
+    for (const p of pieces) {
+      for (let y = 0; y < p.cell.height; y++) {
+        for (let x = 0; x < p.cell.width; x++) {
+          const k = (y * p.cell.width + x) * 4;
+          if (p.cell.data[k + 3]) out.data.set(p.cell.data.subarray(k, k + 4), ((y + p.y - p.front[1]) * out.width + x + p.x - p.front[0]) * 4);
+        }
+      }
+    }
+    for (let t = -0.8; t < 2.8; t += 0.03) {
+      for (const side of [-0.13, 0.13]) {
+        const x = 0.5 + dx * (t - 0.5) - dy * side, y = 0.5 + dy * (t - 0.5) + dx * side;
+        const sx = Math.round(x0 + 64 * (x - y)), sy = Math.round(y0 - 32 * (x + y) - Math.max(0, Math.min(2, t)) * LEVEL / 2);
+        const steel = [-2, -1, 0, 1, 2].some((e) => [0xe4, 0x6a].includes(out.data[((sy + e) * out.width + sx) * 4]));
+        assert(steel, `way ${up}: the rail breaks at ${t.toFixed(2)}`);
+      }
+    }
+  }
+});
+
+Deno.test("the sides and steps of the relief: a face under the near edges, a lip on the far ones", () => {
+  const labels = sideImages().map((i) => i.label);
+  for (const kind of [...ROADS, ...BELTS]) assert(labels.includes(`path_${kind}_step`), kind);
+  assert(labels.includes("ground_fill") && labels.includes("ground_cut_grass"));
+  const rows = (c: Raster) => Array.from({ length: c.height }, (_, y) => y).filter((y) => Array.from({ length: c.width }, (_, x) => c.data[(y * c.width + x) * 4 + 3]).some((a) => a));
+  for (const image of sideImages()) {
+    const [ne, , sw] = image.cells;
+    // the lip stays on the top of the tile, the face hangs one level under its front vertex at most
+    assert(Math.max(...rows(ne)) < SIDE_CELL.anchor[1], image.label);
+    assert(Math.max(...rows(sw)) >= SIDE_CELL.anchor[1] && Math.max(...rows(sw)) < SIDE_CELL.anchor[1] + LEVEL, image.label);
   }
 });
