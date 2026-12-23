@@ -121,6 +121,12 @@ export interface WorldSettings {
   findReach?: number;
   /** Seconds between two trades with a village (240). */
   tradeSeconds?: number;
+  /** People who leave together for a village (5), jobless who stay at the camp (3), seconds between two gifts (300). */
+  villageGroup?: number;
+  villageKeep?: number;
+  villageSeconds?: number;
+  /** Seconds before a village takes another group (240). */
+  villageRest?: number;
   maxTowns?: number;
   /** A new town is at least this many areas from the camp and from the other towns (2). */
   townDistance?: number;
@@ -195,6 +201,16 @@ export interface Snapshot {
   builds: [string, number, number][];
 }
 
+export interface NeighbourState {
+  trust: number;
+  trades: number;
+  nextAt: number;
+  /** People sent there (settlers.ts), when the last group left, and when the village next sends its goods. */
+  people?: number;
+  sentAt?: number;
+  gift?: number;
+}
+
 export interface WorldState {
   /** The camp: centre of the fog and of the distances. */
   home?: Point;
@@ -204,7 +220,7 @@ export interface WorldState {
   spots?: Record<string, { x: number; y: number }>;
   /** Parts and relics picked: id -> game time. */
   found?: Record<string, number>;
-  neighbours?: Record<string, { trust: number; trades: number; nextAt: number }>;
+  neighbours?: Record<string, NeighbourState>;
   towns?: Town[];
   links?: Link[];
   launch?: { t: number };
@@ -220,6 +236,8 @@ export interface WorldState {
 export type WorldAction =
   | { type: "findPart"; id: string }
   | { type: "trade"; id: string }
+  /** A group without work leaves for the neighbour village `id` (settlers.ts). */
+  | { type: "sendPeople"; id: string }
   | { type: "foundTown"; x: number; y: number; biome: string; name: string }
   /** `a`, `b`: town ids, 0 is the camp. `item` goes from a to b, `back` from b to a. */
   | { type: "link"; a: number; b: number; kind: string; item: string; back?: string }
@@ -233,6 +251,9 @@ export type WorldEvent =
   | { type: "partFound"; id: string; item?: string }
   | { type: "traded"; id: string; trust: number }
   | { type: "newcomers"; id: string }
+  | { type: "peopleSent"; id: string; n: number }
+  | { type: "villageGrew"; id: string; rank: number }
+  | { type: "villageGift"; id: string; item: string; n: number }
   | { type: "townFounded"; id: number }
   | { type: "townGrew"; id: number; level: number }
   | { type: "townRank"; id: number; rank: number }

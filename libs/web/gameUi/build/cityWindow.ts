@@ -11,6 +11,7 @@ import { nameOf } from "@iso-engine/game/rules.ts";
 import { h } from "../../dom.ts";
 import type { WindowDef } from "../dock/windows.ts";
 import { iconUrl } from "../icons.ts";
+import { sendPeopleRows, sendPeopleStamp } from "./sendPeople.ts";
 
 const KINDS: [Kind, string][] = [["villager", "Villageois"], ["craftsman", "Artisans"], ["townsman", "Citadins"]];
 
@@ -19,7 +20,7 @@ export const cityWindow: WindowDef = {
   label: "Ville",
   icon: "♜",
   visible: ({ state }) => state.citizens.length > 0 || state.placed.length > 0,
-  stamp: ({ state, rules }) => [state.towns?.map((t) => [townPeople(t), townLacks(t)]), state.city?.rank, state.city?.order, state.city?.content, peopleByKind(state), RANKS[(state.city?.rank ?? 0) + 1]?.asks.map((a) => askState(state, rules, a).have)],
+  stamp: ({ state, rules, ...host }) => [sendPeopleStamp({ state, rules, ...host }), state.towns?.map((t) => [townPeople(t), townLacks(t)]), state.city?.rank, state.city?.order, state.city?.content, peopleByKind(state), RANKS[(state.city?.rank ?? 0) + 1]?.asks.map((a) => askState(state, rules, a).have)],
   body(host, again) {
     const { state, rules } = host, rank = state.city?.rank ?? 0, next = RANKS[rank + 1];
     const row = (...parts: (Node | string)[]) => h("div", { class: "dk-row" }, ...parts);
@@ -59,6 +60,7 @@ export const cityWindow: WindowDef = {
       out.push(row(h("span", { class: "dk-muted" }, "Cadeau : "), icon(o.give.id), h("span", { class: "dk-muted" }, ` ${o.give.n} et du savoir`)));
     }
 
+    out.push(...sendPeopleRows(host, again));
     // who lives here, and what they lack
     const people = peopleByKind(state);
     out.push(row(h("b", {}, "Les habitants")));

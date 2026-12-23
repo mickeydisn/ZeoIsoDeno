@@ -75,6 +75,23 @@ start of age 6, Bourg 23 min and Ville 52 min. Small changes move these times by
 ## Not done yet
 Monuments, rocket asking for a capital.
 
+## Envoyer du monde (`settlers.ts`; window part `libs/web/gameUi/build/sendPeople.ts`; drawn by `apps/game-3d/web/villageView.ts`)
+The use of the people without work. In the window "Ville", one button for each neighbour village of the age:
+5 jobless (not on a building site) leave with 5 meals (any food, bag and reserves). At least 3 jobless stay.
+The village must be found on the map; it takes one group every 4 min.
+
+| People sent | Village | Sends every 5 min |
+|---|---|---|
+| 5 | Hameau | its goods once (what a trade gives) |
+| 10 | Village | twice |
+| 20 | Bourg | 3 times |
+| 40 | Ville (full) | 4 times |
+
+The goods go to the reserves; what finds no room is lost. Settings: `villageGroup`, `villageKeep`, `villageSeconds`,
+`villageRest` (age 2 file). On screen (`villageTrips.ts`, from the game time alone): the group and its cart walk out
+of the camp and into the village, the village is built like a second town of the same rank, a cart comes to the camp
+before each delivery. An older save opens unchanged. Measure: `apps/game-rules/tools/villages.ts <age> [send]`.
+
 ## Second towns (`townLife.ts`; plan `townPlan.ts`, day `townDay.ts`; drawn by `apps/game-3d/web/townView.ts`)
 Founded from the map with the goods of level 1; 6 inhabitants leave the camp (4 at least stay) with a cart (30 planks, 30 bread).
 One newcomer each 15 s while there is bread; a new house (10 planks) when all are full.

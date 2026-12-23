@@ -53,7 +53,7 @@ export function checkWorldRules(r: Reader, src: Obj, rules: Rules, itemIds: Set<
     if (isObject(fx) && fx.towns === true) u.effects.towns = true;
   }
   const s = isObject(src.settings) ? src.settings : {};
-  for (const [key, min, max] of [["areaSize", 4, 256], ["findReach", 1, 100], ["tradeSeconds", 1, 36000], ["maxTowns", 0, 20], ["townDistance", 1, 50]] as const) {
+  for (const [key, min, max] of [["areaSize", 4, 256], ["findReach", 1, 100], ["tradeSeconds", 1, 36000], ["villageGroup", 1, 50], ["villageKeep", 0, 50], ["villageSeconds", 1, 36000], ["villageRest", 0, 36000], ["maxTowns", 0, 20], ["townDistance", 1, 50]] as const) {
     if (s[key] !== undefined) rules.settings[key] = r.num(s[key], `settings.${key}`, min, min, max);
   }
 
