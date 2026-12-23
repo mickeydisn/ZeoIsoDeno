@@ -118,8 +118,10 @@ function lend(s: GameState, rules: Rules, to: Placed): Repair | null {
   const crewOf = (id: number) => s.citizens.filter((z) => z.job === id).length;
   if (crewOf(to.id)) return null;
   const held = (p: Placed) => p.store.reduce((n, i) => n + i.n, 0);
+  // one who carries something puts it down first (far, or into a full reserve): the click would seem to do nothing
+  const atOnce = (p: Placed) => !s.citizens.some((z) => z.job === p.id && (z.carry?.n ?? 0) > 0);
   const [from] = s.placed.filter((p) => p.built && p.id !== to.id && crewOf(p.id))
-    .sort((a, b) => Number(crewOf(b.id) > 1) - Number(crewOf(a.id) > 1) || held(b) - held(a));
+    .sort((a, b) => Number(atOnce(b)) - Number(atOnce(a)) || Number(crewOf(b.id) > 1) - Number(crewOf(a.id) > 1) || held(b) - held(a));
   if (!from) return null;
   return { label: `Prendre un habitant (${rules.builds.find((b) => b.id === from.build)?.name ?? from.build})`, fix: { do: "set", id: from.id, set: { crew: Math.min(crewOf(from.id) - 1, placesOf(rules.builds.find((b) => b.id === from.build)!)) } } };
 }

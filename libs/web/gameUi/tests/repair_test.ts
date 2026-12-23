@@ -54,3 +54,9 @@ Deno.test("repair: nobody free, one click lends a worker of another building to 
   assertEquals(fix([4, 5])?.fix, { do: "set", id: 5, set: { crew: 0 } }); // the one with the most in store
   assertEquals(fix([4, 5])!.label, "Prendre un habitant (post)"); // the name of the rules, when it has one
 });
+
+Deno.test("repair: the worker is taken where hands are empty, so he comes at once", () => {
+  const carrier = { id: 4, build: "post", built: true, x: 0, y: 0, cells: [{ x: 0, y: 0 }], store: [] }, idle = { id: 5, build: "post", built: true, x: 0, y: 0, cells: [{ x: 0, y: 0 }], store: [] };
+  const s = camp([{ job: 4, carry: { id: "wood", n: 2 } }, { job: 4 }, { job: 5 }], [home, carrier, idle, post]);
+  assertEquals(repairOf(s, world, { why: { code: "crew_short" }, status: "blocked" } as never, post)?.fix, { do: "set", id: 5, set: { crew: 0 } });
+});
