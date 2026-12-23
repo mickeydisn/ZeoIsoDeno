@@ -18,6 +18,9 @@ Deno.test("belt view: draws exactly the pieces of the rules, in every state", ()
   const full = state([{ tiles, acc: 0, line: [["iron_ore", 3.5], ["iron", 3.25], ["iron_ore", 1]] }]);
   for (let i = 0; i < 12; i++) view.update(0.1, full, rules);
   assertEquals([count(view, "piece-heap"), count(view, "piece-ingots")], [2, 1]);
+  // the frame keeps its own colours: an instance colour never set would paint it black
+  const body = view.group.getObjectByName("section-strap") as THREE.InstancedMesh;
+  assert(body.instanceColor!.array.every((v) => v === 1));
   view.update(1, state([{ tiles: tiles.slice(0, 2), acc: 0 }], "belt"), rules);
   assertEquals([count(view, "section-belt"), count(view, "piece-heap")], [8, 0]);
   view.update(1, state(undefined), rules);

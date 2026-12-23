@@ -57,11 +57,13 @@ export class BeltView {
   private instanced(key: string, draw: Parameters<typeof kitGeometry>[1], n: number): THREE.InstancedMesh {
     const mesh = new THREE.InstancedMesh(kitGeometry(`belt-${key}`, draw), trainMaterial(), n);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    mesh.setColorAt(0, tint.setRGB(1, 1, 1));
+    // white everywhere: a colour never set is black, and it tints the whole instance
+    for (let i = 0; i < n; i++) mesh.setColorAt(i, tint.setRGB(1, 1, 1));
     mesh.count = 0;
     mesh.name = key;
     mesh.frustumCulled = false;
-    mesh.castShadow = mesh.receiveShadow = true;
+    // thin parts: their own shadow would turn them black
+    mesh.castShadow = true;
     this.group.add(mesh);
     return mesh;
   }

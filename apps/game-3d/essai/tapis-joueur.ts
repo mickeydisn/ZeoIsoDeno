@@ -39,11 +39,11 @@ try {
     put(mine, ox, oy, [], [{ id: "iron_ore", n: 300 }, { id: "coal", n: 100 }, { id: "iron", n: 200 }]);
     put("steamfoundry", ox + 7, oy, [{ id: "coal", n: 8 }], [{ id: "steel", n: 80 }]);
     put("woodpile", ox + 14, oy, [], []);
-    put("steamengine", ox + 7, oy + 2, [{ id: "coal", n: 40 }], []);
+    put("steamengine", ox + 7, oy + 5, [{ id: "coal", n: 40 }], []);
     put("woodpile", ox, oy + 4, [], [{ id: "iron", n: 60 }]);
     s.nextId = id;
     j.session.state = s;
-    w.player.spawn(ox + k + 7.5, oy + k + 4.5);
+    w.player.spawn(ox + k + 7.5, oy + k + 2.5);
     window.__o = { ox, oy };`);
   await wait(3000);
   /** Moves the mouse on the tile (dx, dy) of the scene, corrected until the game aims at it. */
@@ -103,6 +103,10 @@ try {
   await both.setViewport({ width: 1300, height: 1004 });
   await both.setContent(`<body style="margin:0;background:#000"><img src="data:image/png;base64,${one}"><div style="height:4px"></div><img src="data:image/png;base64,${two}">`);
   await both.screenshot({ path: `${out}/tapis-2.png` as any });
+  await p.screenshot({ path: `${out}/usine.png` as any });
+  await p.setViewport({ width: 1600, height: 900, deviceScaleFactor: 2 });
+  await wait(2500);
+  await p.screenshot({ path: `${out}/bras.png` as any, clip: { x: 620, y: 150, width: 420, height: 180 } });
   // a minute of running: what came out at the end
   await wait(Number(Deno.args[2] ?? 30000));
   console.log("after the run", JSON.stringify(await state()));
