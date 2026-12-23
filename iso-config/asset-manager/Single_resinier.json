@@ -14,6 +14,8 @@
     {"row":2,"label":"fill_resinier_2","footprint":[2,2],"anchor":[192,184]},
     {"row":3,"label":"fill_resinier_3","footprint":[2,2],"anchor":[192,184]},
     {"row":4,"label":"fill_resinier_4","footprint":[2,2],"anchor":[192,184]},
-    {"row":5,"label":"lit_resinier","footprint":[2,2],"anchor":[192,184]}
+    {"row":5,"label":"lit_resinier","footprint":[2,2],"anchor":[192,184]},
+    {"row":6,"label":"lvl_resinier_2","footprint":[2,2],"anchor":[192,184]},
+    {"row":7,"label":"lvl_resinier_3","footprint":[2,2],"anchor":[192,184]}
   ]
 }

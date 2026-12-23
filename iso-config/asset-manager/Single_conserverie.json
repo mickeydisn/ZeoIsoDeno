@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "group": "Single_conserverie",
+  "mgroup": "4xBldAge7",
+  "src": "voxel-single/Single_conserverie.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 384,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_conserverie","footprint":[3,3],"anchor":[192,280],"anim":{"base":"base_conserverie","part":"part_conserverie","frames":4,"speed":0.9}},
+    {"row":1,"label":"fill_conserverie_1","footprint":[3,3],"anchor":[192,280]},
+    {"row":2,"label":"fill_conserverie_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":3,"label":"fill_conserverie_3","footprint":[3,3],"anchor":[192,280]},
+    {"row":4,"label":"fill_conserverie_4","footprint":[3,3],"anchor":[192,280]},
+    {"row":5,"label":"base_conserverie","footprint":[3,3],"anchor":[192,280]},
+    {"row":6,"label":"part_conserverie_0","footprint":[3,3],"anchor":[192,280]},
+    {"row":7,"label":"part_conserverie_1","footprint":[3,3],"anchor":[192,280]},
+    {"row":8,"label":"part_conserverie_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":9,"label":"part_conserverie_3","footprint":[3,3],"anchor":[192,280]},
+    {"row":10,"label":"lit_conserverie","footprint":[3,3],"anchor":[192,280]},
+    {"row":11,"label":"lvl_conserverie_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":12,"label":"lvl_conserverie_3","footprint":[3,3],"anchor":[192,280]}
+  ]
+}

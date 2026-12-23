@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "group": "Single_usine_circuits",
+  "mgroup": "4xBldAge9",
+  "src": "voxel-single/Single_usine_circuits.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 384,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_usine_circuits","footprint":[3,3],"anchor":[192,280],"anim":{"base":"base_usine_circuits","part":"part_usine_circuits","frames":4,"speed":5}},
+    {"row":1,"label":"fill_usine_circuits_1","footprint":[3,3],"anchor":[192,280]},
+    {"row":2,"label":"fill_usine_circuits_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":3,"label":"fill_usine_circuits_3","footprint":[3,3],"anchor":[192,280]},
+    {"row":4,"label":"fill_usine_circuits_4","footprint":[3,3],"anchor":[192,280]},
+    {"row":5,"label":"base_usine_circuits","footprint":[3,3],"anchor":[192,280]},
+    {"row":6,"label":"part_usine_circuits_0","footprint":[3,3],"anchor":[192,280]},
+    {"row":7,"label":"part_usine_circuits_1","footprint":[3,3],"anchor":[192,280]},
+    {"row":8,"label":"part_usine_circuits_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":9,"label":"part_usine_circuits_3","footprint":[3,3],"anchor":[192,280]},
+    {"row":10,"label":"lit_usine_circuits","footprint":[3,3],"anchor":[192,280]},
+    {"row":11,"label":"lvl_usine_circuits_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":12,"label":"lvl_usine_circuits_3","footprint":[3,3],"anchor":[192,280]}
+  ]
+}

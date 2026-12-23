@@ -16,6 +16,9 @@ import { readBuildingEdits } from "../../libs/server/voxel/buildingEdits.ts";
 import { fail } from "../../libs/server/files.ts";
 import { addIsoExportRoutes } from "../../libs/server/asset/isoExportRoutes.ts";
 import { writeSingle } from "./exportFiles.ts";
+import { checkRules } from "../../libs/engine/game/rules.ts";
+import { ruleModels } from "../../libs/engine/generator/voxelBuilding/placeable/ruleModels.ts";
+import { readGameText } from "../../libs/server/rules/gameRules.ts";
 import { recipeSources } from "./sources.ts";
 
 export const VOXEL_BUILDING_API = "/asset-voxel-building/api";
@@ -29,7 +32,10 @@ async function readExported(): Promise<Record<string, string>> {
 
 export async function readState() {
   const { entries } = await configStore.readAll("game-rules");
-  return { rules: Object.fromEntries(entries.map((e) => [e.name, e.value])), sources: await recipeSources(), exported: await readExported(), edits: await readBuildingEdits() };
+  // what the 2D sheet of each model holds depends on the rules (its age, its levels): as the bake tool says it
+  const { rules } = checkRules(JSON.parse(await readGameText()));
+  const sheets = rules ? ruleModels(rules.builds, rules.items) : [];
+  return { rules: Object.fromEntries(entries.map((e) => [e.name, e.value])), sources: await recipeSources(), exported: await readExported(), edits: await readBuildingEdits(), sheets };
 }
 
 /** Adds the API routes. Register before mountWebApp's static route. */

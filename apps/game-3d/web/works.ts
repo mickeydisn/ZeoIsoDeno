@@ -27,7 +27,8 @@ import { PathSheet } from "./pathSheet.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
 import { SIGN_SIZE, signMaterial } from "./stuckSign.ts";
 import { lookOf } from "../../../libs/web/gameUi/status.ts";
-import { type Family, levelGeometry, TALLER } from "./levelDress.ts";
+import { levelGeometry, TALLER } from "./levelDress.ts";
+import { familyOf } from "@iso-engine/generator/voxelBuilding/placeable/levelPlace.ts";
 import { cellsAt, modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
 import { BuildingModels } from "./buildingGeometry.ts";
@@ -83,7 +84,6 @@ function flat(color: number, opacity: number): THREE.Mesh {
 }
 
 /** The family of a building's look at levels 2 and 3, and the colour of what it makes. */
-const familyOf = (def: BuildDef): Family => def.role === "post" ? "post" : def.role === "depot" ? "depot" : def.role === "workshop" ? "workshop" : "house";
 const goodsColor = (rules: Rules, def: BuildDef): string | undefined =>
   rules.items.find((i) => i.id === (def.workshop?.out[0]?.id ?? def.extractor?.item))?.color;
 

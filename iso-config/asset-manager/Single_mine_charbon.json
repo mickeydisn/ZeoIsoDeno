@@ -19,6 +19,8 @@
     {"row":7,"label":"part_mine_charbon_1","footprint":[3,3],"anchor":[192,248]},
     {"row":8,"label":"part_mine_charbon_2","footprint":[3,3],"anchor":[192,248]},
     {"row":9,"label":"part_mine_charbon_3","footprint":[3,3],"anchor":[192,248]},
-    {"row":10,"label":"lit_mine_charbon","footprint":[3,3],"anchor":[192,248]}
+    {"row":10,"label":"lit_mine_charbon","footprint":[3,3],"anchor":[192,248]},
+    {"row":11,"label":"lvl_mine_charbon_2","footprint":[3,3],"anchor":[192,248]},
+    {"row":12,"label":"lvl_mine_charbon_3","footprint":[3,3],"anchor":[192,248]}
   ]
 }

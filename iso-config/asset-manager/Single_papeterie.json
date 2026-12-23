@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "group": "Single_papeterie",
+  "mgroup": "4xBldAge4",
+  "src": "voxel-single/Single_papeterie.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 352,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_papeterie","footprint":[3,3],"anchor":[192,248]},
+    {"row":1,"label":"fill_papeterie_1","footprint":[3,3],"anchor":[192,248]},
+    {"row":2,"label":"fill_papeterie_2","footprint":[3,3],"anchor":[192,248]},
+    {"row":3,"label":"fill_papeterie_3","footprint":[3,3],"anchor":[192,248]},
+    {"row":4,"label":"fill_papeterie_4","footprint":[3,3],"anchor":[192,248]},
+    {"row":5,"label":"lvl_papeterie_2","footprint":[3,3],"anchor":[192,248]},
+    {"row":6,"label":"lvl_papeterie_3","footprint":[3,3],"anchor":[192,248]}
+  ]
+}

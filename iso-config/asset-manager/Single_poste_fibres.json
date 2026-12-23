@@ -4,11 +4,13 @@
   "mgroup": "4xBldAge1",
   "src": "voxel-single/Single_poste_fibres.png",
   "imgType": "default",
-  "imgWidth": 192,
+  "imgWidth": 384,
   "imgHeight": 224,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_poste_fibres","footprint":[2,2],"anchor":[96,152]}
+    {"row":0,"label":"bld_poste_fibres","footprint":[2,2],"anchor":[192,152]},
+    {"row":1,"label":"lvl_poste_fibres_2","footprint":[2,2],"anchor":[192,152]},
+    {"row":2,"label":"lvl_poste_fibres_3","footprint":[2,2],"anchor":[192,152]}
   ]
 }

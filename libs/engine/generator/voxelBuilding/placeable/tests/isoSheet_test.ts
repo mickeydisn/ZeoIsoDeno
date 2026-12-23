@@ -18,7 +18,9 @@ Deno.test("a model that moves and stocks has its base, its part frames, its stoc
 
 Deno.test("the stock shows over the empty building, the fire shines alone", () => {
   const pile = isoSheet("tas_de_bois"), fire = isoSheet("feu_de_camp");
-  assert(drawn(pile, "fill_tas_de_bois_4") > drawn(pile, "fill_tas_de_bois_1"));
+  // a level that rubs something out of the empty building is stored whole, the others as what they add
+  const stock = (k: number) => drawn(pile, `fill_tas_de_bois_${k}`) + (pile.config.images[k].whole ? 0 : drawn(pile, "bld_tas_de_bois"));
+  assert(stock(4) > stock(1));
   assert(drawn(fire, "lit_feu_de_camp") > 0 && drawn(fire, "lit_feu_de_camp") < drawn(fire, "bld_feu_de_camp"));
 });
 

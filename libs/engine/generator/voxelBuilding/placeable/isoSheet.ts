@@ -4,6 +4,7 @@
  *   fill_<id>_1..4  over it: its stock at 25, 50, 75, 100 %
  *   base_<id>       the building without its moving parts, and part_<id>_0..3 the frames of those parts
  *   lit_<id>        over it at night: its windows and fires
+ *   lvl_<id>_2, _3  over it: the roof and the pieces of levels 2 and 3 (buildings that rise)
  * and, for the building site, site_<size>_0..4: the progress of a site of 1, 2 or 3 tiles a side. Pure.
  */
 import type { CartoonFace } from "../../../asset/cartoon/render.ts";
@@ -11,6 +12,8 @@ import { SMOKE_PART } from "../kits/worksMoving.ts";
 import { movingOf } from "../kits/hameau.ts";
 import { type SheetRow, singleGroup, singleSheet } from "../singleSheet.ts";
 import type { ColoredFace, Vec3 } from "../types.ts";
+import { isoDress } from "./isoDress.ts";
+import { type Dress, levelFaces } from "./levelFaces.ts";
 import { footprintSize, placeableFaces, type PlaceOpts, variantOf } from "./placeable.ts";
 
 const SEED = 1;
@@ -26,9 +29,11 @@ function rotate(v: Vec3, axis: Vec3, angle: number): Vec3 {
   return [v[0] * c + (y * v[2] - z * v[1]) * s + x * d, v[1] * c + (z * v[0] - x * v[2]) * s + y * d, v[2] * c + (x * v[1] - y * v[0]) * s + z * d];
 }
 
-/** The faces of a model, without the drawn puffs of smoke. */
-const facesOf = (id: string, o: Partial<PlaceOpts>): ColoredFace[] =>
-  placeableFaces(id, { x: 0, y: 0, r: 0, seed: SEED, ...o }).filter((f) => f.part !== SMOKE_PART);
+/** The faces of a model as the iso sheets draw it (isoDress.ts), without the drawn puffs of smoke. */
+function facesOf(id: string, o: Partial<PlaceOpts>): ColoredFace[] {
+  const { w, h } = footprintSize(id, o.size);
+  return isoDress(id, placeableFaces(id, { x: 0, y: 0, r: 0, seed: SEED, ...o }).filter((f) => f.part !== SMOKE_PART), w, h);
+}
 
 function siteRows(): SheetRow[] {
   return [1, 2, 3].flatMap((size) =>
@@ -36,7 +41,7 @@ function siteRows(): SheetRow[] {
   );
 }
 
-function modelRows(id: string): SheetRow[] {
+function modelRows(id: string, dress?: Dress): SheetRow[] {
   const { w, h } = footprintSize(id), at = (fill?: number) => facesOf(id, { fill });
   const fills = id !== "chantier" && JSON.stringify(at(0)) !== JSON.stringify(at(100));
   const faces = at(fills ? 0 : undefined), bld = `bld_${id}`;
@@ -71,8 +76,11 @@ function modelRows(id: string): SheetRow[] {
     const lit = faces.map((f): CartoonFace => (LIGHTS[f.material ?? ""] ? { ...f, color: LIGHTS[f.material ?? ""], glow: true } : f));
     rows.push(row(`lit_${id}`, { faces: lit, keep: (f) => !!f.glow }));
   }
+  if (dress) {
+    for (const level of [2, 3] as const) rows.push(row(`lvl_${id}_${level}`, { faces: levelFaces(faces as ColoredFace[], level, w, h, dress), over: bld }));
+  }
   return id === "chantier" ? [...rows, ...siteRows()] : rows;
 }
 
 /** The sheet and the Asset Manager group of model `id`. */
-export const isoSheet = (id: string, mgroup?: string) => singleSheet(singleGroup(id), modelRows(id), mgroup);
+export const isoSheet = (id: string, mgroup?: string, dress?: Dress) => singleSheet(singleGroup(id), modelRows(id, dress), mgroup);

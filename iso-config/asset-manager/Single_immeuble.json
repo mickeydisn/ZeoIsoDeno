@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "group": "Single_immeuble",
+  "mgroup": "4xBldAge9",
+  "src": "voxel-single/Single_immeuble.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 352,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_immeuble","footprint":[2,2],"anchor":[192,280]},
+    {"row":1,"label":"lvl_immeuble_2","footprint":[2,2],"anchor":[192,280]},
+    {"row":2,"label":"lvl_immeuble_3","footprint":[2,2],"anchor":[192,280]}
+  ]
+}

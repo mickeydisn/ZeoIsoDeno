@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "group": "Single_maison_colombages",
+  "mgroup": "4xBldAge3",
+  "src": "voxel-single/Single_maison_colombages.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 384,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_maison_colombages","footprint":[3,3],"anchor":[192,280]},
+    {"row":1,"label":"lit_maison_colombages","footprint":[3,3],"anchor":[192,280]},
+    {"row":2,"label":"lvl_maison_colombages_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":3,"label":"lvl_maison_colombages_3","footprint":[3,3],"anchor":[192,280]}
+  ]
+}

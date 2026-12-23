@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "group": "Single_bas_fourneau_cuivre",
+  "mgroup": "4xBldAge3",
+  "src": "voxel-single/Single_bas_fourneau_cuivre.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 320,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_bas_fourneau_cuivre","footprint":[2,2],"anchor":[192,248],"anim":{"base":"base_bas_fourneau_cuivre","part":"part_bas_fourneau_cuivre","frames":4,"speed":2.4}},
+    {"row":1,"label":"fill_bas_fourneau_cuivre_1","footprint":[2,2],"anchor":[192,248]},
+    {"row":2,"label":"fill_bas_fourneau_cuivre_2","footprint":[2,2],"anchor":[192,248]},
+    {"row":3,"label":"fill_bas_fourneau_cuivre_3","footprint":[2,2],"anchor":[192,248]},
+    {"row":4,"label":"fill_bas_fourneau_cuivre_4","footprint":[2,2],"anchor":[192,248]},
+    {"row":5,"label":"base_bas_fourneau_cuivre","footprint":[2,2],"anchor":[192,248]},
+    {"row":6,"label":"part_bas_fourneau_cuivre_0","footprint":[2,2],"anchor":[192,248]},
+    {"row":7,"label":"part_bas_fourneau_cuivre_1","footprint":[2,2],"anchor":[192,248]},
+    {"row":8,"label":"part_bas_fourneau_cuivre_2","footprint":[2,2],"anchor":[192,248]},
+    {"row":9,"label":"part_bas_fourneau_cuivre_3","footprint":[2,2],"anchor":[192,248]},
+    {"row":10,"label":"lit_bas_fourneau_cuivre","footprint":[2,2],"anchor":[192,248]},
+    {"row":11,"label":"lvl_bas_fourneau_cuivre_2","footprint":[2,2],"anchor":[192,248]},
+    {"row":12,"label":"lvl_bas_fourneau_cuivre_3","footprint":[2,2],"anchor":[192,248]}
+  ]
+}

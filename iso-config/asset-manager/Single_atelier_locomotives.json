@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "group": "Single_atelier_locomotives",
+  "mgroup": "4xBldAge7",
+  "src": "voxel-single/Single_atelier_locomotives.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 384,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_atelier_locomotives","footprint":[3,3],"anchor":[192,280],"anim":{"base":"base_atelier_locomotives","part":"part_atelier_locomotives","frames":4,"speed":0.45}},
+    {"row":1,"label":"fill_atelier_locomotives_1","footprint":[3,3],"anchor":[192,280]},
+    {"row":2,"label":"fill_atelier_locomotives_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":3,"label":"fill_atelier_locomotives_3","footprint":[3,3],"anchor":[192,280]},
+    {"row":4,"label":"fill_atelier_locomotives_4","footprint":[3,3],"anchor":[192,280]},
+    {"row":5,"label":"base_atelier_locomotives","footprint":[3,3],"anchor":[192,280]},
+    {"row":6,"label":"part_atelier_locomotives_0","footprint":[3,3],"anchor":[192,280]},
+    {"row":7,"label":"part_atelier_locomotives_1","footprint":[3,3],"anchor":[192,280]},
+    {"row":8,"label":"part_atelier_locomotives_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":9,"label":"part_atelier_locomotives_3","footprint":[3,3],"anchor":[192,280]},
+    {"row":10,"label":"lit_atelier_locomotives","footprint":[3,3],"anchor":[192,280]},
+    {"row":11,"label":"lvl_atelier_locomotives_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":12,"label":"lvl_atelier_locomotives_3","footprint":[3,3],"anchor":[192,280]}
+  ]
+}

@@ -34,19 +34,31 @@ export function cartoonColor(c: Rgb): Rgb {
 const distance = (a: Rgb, b: Rgb): number =>
   Math.sqrt((2 * (a[0] - b[0]) ** 2 + 4 * (a[1] - b[1]) ** 2 + 3 * (a[2] - b[2]) ** 2) / 9);
 
+/** What has been painted so far: shared by the pictures of one thing, so a colour is the same in all of them. */
+export interface Palette {
+  known: Map<string, Rgb>;
+  leaders: Rgb[];
+}
+export const newPalette = (): Palette => ({ known: new Map(), leaders: [] });
+
 /**
  * The clean palette of a model: for each of its colours (with the area it covers), the colour it is painted
  * with. The widest colours lead; a colour close to a leader takes its place. Returned in the order given.
  */
-export function cleanPalette(colors: { color: Rgb; area: number }[]): Rgb[] {
+export function cleanPalette(colors: { color: Rgb; area: number }[], { known, leaders }: Palette = newPalette()): Rgb[] {
   const order = colors.map((_, i) => i).sort((a, b) => colors[b].area - colors[a].area || a - b);
-  const leaders: Rgb[] = [], out: Rgb[] = [];
+  const out: Rgb[] = [];
   for (const i of order) {
+    const key = colors[i].color.join(), before = known.get(key);
+    if (before) {
+      out[i] = before;
+      continue;
+    }
     const c = cartoonColor(colors[i].color);
     let best: Rgb | undefined, near = MERGE;
     for (const l of leaders) if (distance(l, c) < near) best = l, near = distance(l, c);
     if (!best) leaders.push(best = c);
-    out[i] = best;
+    known.set(key, out[i] = best);
   }
   return out;
 }

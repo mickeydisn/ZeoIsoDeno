@@ -5,10 +5,12 @@
   "src": "voxel-single/Single_bourgade_quay.png",
   "imgType": "default",
   "imgWidth": 384,
-  "imgHeight": 224,
+  "imgHeight": 320,
   "scall": true,
   "lazy": true,
   "images": [
-    {"row":0,"label":"bld_bourgade_quay","footprint":[2,2],"anchor":[192,152]}
+    {"row":0,"label":"bld_bourgade_quay","footprint":[2,2],"anchor":[192,248]},
+    {"row":1,"label":"lvl_bourgade_quay_2","footprint":[2,2],"anchor":[192,248]},
+    {"row":2,"label":"lvl_bourgade_quay_3","footprint":[2,2],"anchor":[192,248]}
   ]
 }
