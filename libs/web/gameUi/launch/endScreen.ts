@@ -4,6 +4,7 @@ import { h } from "../../dom.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { Snapshot } from "@iso-engine/game/worldTypes.ts";
 import { duration, figureLines } from "./launchData.ts";
+import { gameStore } from "../packedStore.ts";
 
 export const END_KEY = "zeoiso-fin-vue";
 
@@ -38,8 +39,8 @@ export class EndScreen {
     if (this.root.parentElement !== document.body) document.body.append(this.root);
     if (!s.ended || !this.root.hidden) return;
     const seen = `${s.ended.time}:${s.ended.figures.made}`; // the same on every world
-    if (localStorage.getItem(END_KEY) === seen) return;
-    this.show(s, rules, () => localStorage.setItem(END_KEY, seen));
+    if (gameStore().getItem(END_KEY) === seen) return;
+    this.show(s, rules, () => gameStore().setItem(END_KEY, seen));
   }
 
   private show(s: GameState, rules: Rules, done: () => void): void {

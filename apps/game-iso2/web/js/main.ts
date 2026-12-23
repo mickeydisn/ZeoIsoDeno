@@ -1,3 +1,5 @@
+// first: the saves and settings of this game have their own prefix
+import "./play/saves.ts";
 import { initCanvas, initKeyBoard, pressMove } from "./main/keyboard.ts";
 import { initHeadMenu, type MenuTab } from "./menu/headMenu.ts";
 import { dialogs } from "./menu/dialog.ts";

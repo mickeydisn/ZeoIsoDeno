@@ -12,9 +12,10 @@ import type { WindowDef, WindowHost } from "../dock/windows.ts";
 import { mapData } from "./mapData.ts";
 import { MapCanvas, type Thing, thingsOf } from "./mapCanvas.ts";
 import { blockages, type LayerId, LAYERS } from "./layers.ts";
+import { gameStore } from "../packedStore.ts";
 
 export const MINI_KEY = "zeoiso-minicarte";
-export const miniOn = (): boolean => globalThis.localStorage?.getItem(MINI_KEY) !== "0";
+export const miniOn = (): boolean => !globalThis.localStorage || gameStore().getItem(MINI_KEY) !== "0";
 
 export const mapOpen = (s: GameState, rules: Rules): boolean => townsOpen(s, rules) || (s.age >= 2 && (mapData(s, rules).marks.length > 0 || !!mapData(s, rules).hint));
 
@@ -54,7 +55,7 @@ function side(host: WindowHost, again: () => void): (HTMLElement | null)[] {
   const trades = villages(host), rest = [...trades.slice(1), ...towns(host, again)];
   const more = h("details", { class: "mp-more", open: moreOpen || !!picked }, h("summary", {}, "Plus"), ...rest,
     h("p", { class: "dk-muted" }, "★ camp  ■ pièce  ▲ ruine  ◆ grotte  ● village  ⬟ ville"),
-    h("button", { type: "button", class: "mp-mini-toggle", onclick: () => (localStorage.setItem(MINI_KEY, miniOn() ? "0" : "1"), again()) }, miniOn() ? "Cacher la mini-carte" : "Montrer la mini-carte"));
+    h("button", { type: "button", class: "mp-mini-toggle", onclick: () => (gameStore().setItem(MINI_KEY, miniOn() ? "0" : "1"), again()) }, miniOn() ? "Cacher la mini-carte" : "Montrer la mini-carte"));
   more.addEventListener("toggle", () => (moreOpen = more.open));
   return [card(host), trades[0] ? h("h3", {}, "Échanger") : null, trades[0] ?? null, more];
 }
