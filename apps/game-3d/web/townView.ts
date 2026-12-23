@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { SPECIALITY, townHomes, townPeople, townRank } from "@iso-engine/game/townLife.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { placeable } from "@iso-game/3d/placeable.ts";
-import { Crowd } from "./folk.ts";
+import { Crowd } from "./crowd.ts";
 import { geometryOf, modelOf } from "./works.ts";
 
 const MOST_WALKERS = 40, TRADES = ["none", "farmer", "builder", "cook"] as const;

@@ -10,6 +10,7 @@ import * as esbuild from "npm:esbuild@0.20.2";
 import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
 import { playerData } from "./playerData.ts";
 import { zip } from "./zip.ts";
+import { PEOPLE_DIR } from "@iso-engine/config/paths.ts";
 
 const ROOT = new URL("../../../", import.meta.url);
 const OUT = new URL("dist-player/", ROOT);
@@ -55,6 +56,13 @@ async function textures(): Promise<void> {
   for (const f of files) await Deno.copyFile(new URL(f.name, from), new URL(f.name, to));
 }
 
+/** The people: meshes, clips and textures, served as they are (../player/peopleFiles.ts). */
+async function people(): Promise<void> {
+  const from = new URL(`${PEOPLE_DIR}/`, ROOT), to = new URL("people/", OUT);
+  await Deno.mkdir(to, { recursive: true });
+  for await (const f of Deno.readDir(from)) await Deno.copyFile(new URL(f.name, from), new URL(f.name, to));
+}
+
 async function scripts(): Promise<void> {
   const main = await bundle("apps/game-3d/player/entry.ts");
   // a static host does not serve .ts: the worker of the world is built beside the page
@@ -81,6 +89,7 @@ if (import.meta.main) {
   await page();
   await scripts();
   await textures();
+  await people();
   for (const [file, text] of Object.entries(await playerData(MAP))) await write(`data/${file}`, text);
   esbuild.stop();
 

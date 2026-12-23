@@ -5,8 +5,8 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { type Character, disposeCharacter, makeCharacter } from "@iso-game/3d/actors.ts";
-import { blend } from "../../../libs/3d/character/pose.ts";
+import type { Trade } from "@iso-engine/game/trades.ts";
+import { Crowd } from "./crowd.ts";
 
 export const FEAST_SECONDS = 14;
 const MOST = 12, LANTERNS = 40, SPARKS = 48;
@@ -14,7 +14,8 @@ const COLOURS = [0xffd36a, 0xff8a5c, 0x9be07a, 0x8fd0ff];
 
 export class Feast {
   readonly group = new THREE.Group();
-  private people: { char: Character; frames: Record<string, ReturnType<Character["decorate"]>> }[] = [];
+  private people: { trade: Trade; id: number }[] = [];
+  private crowd = new Crowd(MOST);
   private left = 0;
   private at = { x: 0, z: 0 };
   private lanterns: THREE.InstancedMesh;
@@ -30,20 +31,14 @@ export class Feast {
     const colour = new THREE.Color();
     for (let i = 0; i < LANTERNS; i++) this.lanterns.setColorAt(i, colour.setHex(COLOURS[i % COLOURS.length]));
     for (let i = 0; i < SPARKS; i++) this.sparks.setColorAt(i, colour.setHex(COLOURS[(i >> 2) % COLOURS.length]));
-    this.group.add(this.lanterns, this.sparks);
+    this.group.add(this.lanterns, this.sparks, ...this.crowd.meshes);
     this.group.traverse((o) => (o.frustumCulled = false));
     this.group.visible = false;
   }
 
-  /** `species`: the models of the villagers who come, one each (never more than there are). */
-  start(x: number, z: number, species: string[]): void {
-    this.leave();
-    this.people = species.slice(0, MOST).map((name) => {
-      const char = makeCharacter(name);
-      char.root.traverse((o) => (o.castShadow = true));
-      this.group.add(char.root);
-      return { char, frames: { Walk: char.decorate(char.presets.Walk()), Idle: char.decorate(char.presets.Idle()) } };
-    });
+  /** `villagers`: those who come, one figure each (never more than there are). */
+  start(x: number, z: number, villagers: { trade: Trade; id: number }[]): void {
+    this.people = villagers.slice(0, MOST);
     this.at = { x, z };
     this.left = FEAST_SECONDS;
     this.group.visible = true;
@@ -57,16 +52,14 @@ export class Feast {
     // the people: from far to near during the first seconds, then they jump with joy
     const come = Math.min(1, t / 5);
     const size = this.size(), n = this.people.length;
-    this.people.forEach(({ char, frames }, i) => {
+    this.people.forEach(({ trade, id }, i) => {
       const a = (i / n) * Math.PI * 2 + (i % 3) * 0.05, r = 1.7 + (i % 2) * 0.6 + (1 - come) * (4 + (i % 4));
       const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
       const jump = come < 1 ? 0 : Math.max(0, Math.sin(t * 6 + i * 1.7)) * 0.14;
-      char.root.scale.setScalar(char.fit * size);
-      char.root.position.set(px, this.height(px, pz) - char.feet * size + jump, pz);
-      char.root.rotation.y = Math.atan2(x - px, z - pz);
-      const loop = frames[come < 1 ? "Walk" : "Idle"], clock = t * (come < 1 ? 8 : 3) + i, k = Math.floor(clock) % loop.length;
-      blend(char.rig.joints, char.rig.jointNames, loop[k], loop[(k + 1) % loop.length], clock % 1);
+      this.v.set(px, this.height(px, pz) + jump, pz);
+      this.crowd.put(i, this.v, Math.atan2(x - px, z - pz), size, trade, id, come < 1, "idle");
     });
+    this.crowd.done(n, t);
     // the lanterns: two sagging strings crossing above the ring, lit one after the other
     for (let i = 0; i < LANTERNS; i++) {
       const half = LANTERNS / 2, k = (i % half) / (half - 1) * 2 - 1, turn = i < half ? Math.PI / 4 : -Math.PI / 4;
@@ -87,7 +80,6 @@ export class Feast {
   }
 
   private leave(): void {
-    for (const { char } of this.people) this.group.remove(char.root), disposeCharacter(char.root);
     this.people = [];
     this.group.visible = false;
   }

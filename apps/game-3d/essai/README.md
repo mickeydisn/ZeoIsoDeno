@@ -20,3 +20,5 @@ One by one: start `serveur.ts "<repository>" <port>`, then
 `serveur.ts` adds `globalThis.__w3d` and `globalThis.__jeu` to the page so a
 trial can look inside; the game code is not changed. The boards folder is set by
 the `ZEO_PLANCHES` environment variable.
+
+People: `peoplePerf.ts <port> <folder>` (frame time with 0, 300, 1000 citizens); `peopleShots.ts <port> <folder>` (boards and a village; the server with `ZEO_ENTRY=apps/game-3d/essai/peoplePage.ts`).

@@ -72,7 +72,6 @@ import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { OutingView } from "../../../libs/web/gameUi/outingView.ts";
 import { OutingScene } from "./outingScene.ts";
 import { Feast } from "./feast.ts";
-import { speciesOf } from "./folk.ts";
 import { citizenTrade } from "@iso-engine/game/trades.ts";
 import { TownView } from "./townView.ts";
 import { SETTLERS, TOWN_RANKS } from "../../../libs/engine/game/townLife.ts";
@@ -146,7 +145,7 @@ export class GameView {
   private quarterSign: QuarterSign | null = null;
   private quarter: QuarterId | null = null;
   private turn = 0;
-  readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
+  readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Astronaute F", name: "Astronaute (femme)" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
   private chosen: NewGameChoice | null = null;
   readonly portrait = heroPortrait;
   readonly day = new DayStrip();
@@ -944,8 +943,8 @@ export class GameView {
     // around the fire of the village when it is near, else around the player
     const fire = state.placed.find((p) => p.built && (p.build === "campfire" || p.build === "hearth") && Math.hypot(p.x - me.x, p.y - me.z) < 14);
     if (!this.feast) this.works.group.add((this.feast = new Feast((x, z) => this.world.groundAt(x, z)?.y ?? 0, () => this.scene.player.drawnSize)).group);
-    const species = state.citizens.map((z) => speciesOf(citizenTrade(state, this.rules!, z), state.age, z.id));
-    this.feast.start(fire ? fire.x + 0.5 : me.x, fire ? fire.y + 0.5 : me.z, species);
+    const villagers = state.citizens.map((z) => ({ trade: citizenTrade(state, this.rules!, z), id: z.id }));
+    this.feast.start(fire ? fire.x + 0.5 : me.x, fire ? fire.y + 0.5 : me.z, villagers);
     rankBanner(RANKS[rank].name, RANKS[rank].gives);
     sound.play("bell");
   }
