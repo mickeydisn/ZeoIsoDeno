@@ -4,14 +4,14 @@
  * bridge. Filling a canal gives the ground back. The tiles are in the state (`canals`), with what the banks were
  * (`banks`). The plans are pure; the action is `canal`.
  */
-import { finite, give, Refusal, spend } from "./common.ts";
+import type { CanalRefused } from "./canalTexts.ts";
+import { finite, give, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { revealed } from "./fog.ts";
 import { type Change, type GradeLand, HIGH_DECK, MAX_CUT, shoulders } from "./grade.ts";
 import { tileKey } from "./graph.ts";
 import { bridgeCost, payAll, paths } from "./paths.ts";
-import { isBelt, kindOf, stockOf } from "./roads.ts";
-import { unlockOf } from "./rules.ts";
+import { isBelt, kindOf } from "./roads.ts";
 import { unused } from "./stats.ts";
 import { recheckLinks } from "./towns.ts";
 import type { GameState, PathTile, Point, Stack } from "./types.ts";
@@ -24,10 +24,6 @@ const WALL = 3;
 /** How far from a filled tile the banks are looked at again. */
 const NEAR = MAX_CUT + 1;
 
-export type CanalRefused =
-  | "canal_nothing" | "canal_dry" | "canal_apart" | "canal_built" | "canal_town" | "canal_rock" | "canal_deep" | "canal_low"
-  | "canal_fall" | "canal_line" | "canal_edge";
-
 export interface CanalPlan {
   /** The level of the water. */
   level: number;
@@ -35,7 +31,7 @@ export interface CanalPlan {
   dug: Change[];
   /** The banks eased; `to` null (when filling): the ground of the map again. */
   banks: { x: number; y: number; from: number; to: number | null }[];
-  /** The tiles dug where a path or a rail passes: a bridge each, `high` when boats already have room under it. */
+  /** The tiles dug where a path or a rail passes: a bridge each, `high` when boats already have room under it. When filling: the bridges that become ground at `level`. */
   crossed: { x: number; y: number; level: number; high: boolean }[];
   refused?: CanalRefused;
   /** The tiles that stop it. */
@@ -118,8 +114,20 @@ function bankOf(cells: Point[], level: (p: Point) => number, land: GradeLand & {
   return shoulders(cells.map((c) => ({ x: c.x, y: c.y, lo: level(c) + 1, hi: level(c) })), new Set(cells.map(keyOf)), fixed);
 }
 
+/** The level of the line that a bridge without a deck of its own carries: that of its higher bank. */
+function lineLevel(s: Pick<GameState, "paths" | "bridges">, at: Point, land: GradeLand): number | undefined {
+  const found: number[] = [];
+  for (const [dx, dy] of SIDES) {
+    let n = 1;
+    while (n < 32 && s.bridges[tileKey(at.x + dx * n, at.y + dy * n)]) n++;
+    const x = at.x + dx * n, y = at.y + dy * n;
+    if (s.paths[tileKey(x, y)] !== undefined) found.push(land.level(x, y));
+  }
+  return found.length ? Math.max(...found) : undefined;
+}
+
 /** Filling `tiles`: each goes back to its ground, and so do the banks that no other canal needs. `landOf`: the land of a state. */
-export function planFill<S extends Pick<GameState, "paths" | "placed" | "earth" | "canals" | "banks">>(tiles: Point[], s: S, landOf: (s: S) => CanalLand): CanalPlan {
+export function planFill<S extends Pick<GameState, "paths" | "placed" | "earth" | "canals" | "banks" | "bridges" | "decks">>(tiles: Point[], s: S, landOf: (s: S) => CanalLand): CanalPlan {
   const plan: CanalPlan = { level: 0, dug: [], banks: [], crossed: [], bad: [] };
   const gone = new Map(tiles.filter((t) => s.canals?.[keyOf(t)] !== undefined).map((t) => [keyOf(t), t]));
   if (!gone.size) return { ...plan, refused: "canal_nothing" };
@@ -139,11 +147,16 @@ export function planFill<S extends Pick<GameState, "paths" | "placed" | "earth" 
   const land = landOf({ ...s, canals, earth }), now = landOf(s);
   const stay = Object.keys(canals).filter((k) => near(k, 2 * NEAR)).map((k) => ({ x: Number(k.split(",")[0]), y: Number(k.split(",")[1]) }));
   const eased = new Map(bankOf(stay, (p) => canals[keyOf(p)], land).map((c) => [keyOf(c), c]));
-  for (const k of new Set([...freed, ...[...eased.keys()].filter((k) => !gone.has(k))])) {
+  for (const k of new Set([...freed, ...eased.keys()])) {
     const [x, y] = k.split(",").map(Number);
     plan.banks.push({ x, y, from: now.level(x, y), to: eased.get(k)?.to ?? null });
   }
-  for (const [k, t] of gone) plan.dug.push({ x: t.x, y: t.y, from: s.canals![k], to: eased.get(k)?.to ?? land.level(t.x, t.y) });
+  for (const [k, t] of gone) {
+    const to = eased.get(k)?.to ?? land.level(t.x, t.y), deck = s.decks?.[k];
+    plan.dug.push({ x: t.x, y: t.y, from: s.canals![k], to });
+    // a bridge that has no more water nor hollow under it is a path again: the ground comes up to the line
+    if (s.bridges[k] && (deck === undefined || deck - to < HIGH_DECK)) plan.crossed.push({ x: t.x, y: t.y, level: deck ?? lineLevel(s, t, now) ?? to, high: false });
+  }
   return plan;
 }
 
@@ -155,6 +168,14 @@ export function canalBill(rules: Ctx["rules"], plan: CanalPlan): Stack[] {
   count(def.cost, plan.dug.length);
   count(def.deep, plan.dug.reduce((n, c) => n + Math.max(0, c.from - c.to - 1), 0));
   return [...bill].map(([id, n]) => ({ id, n })).filter((st) => st.n > 0);
+}
+
+/** All that digging this plan takes: its tiles, and the bridges of the lines crossed (`high`: raised when they are not yet). */
+export function canalPrice(s: GameState, rules: Ctx["rules"], plan: CanalPlan, high = false): Stack[] {
+  const bill = new Map(canalBill(rules, plan).map((st) => [st.id, st.n])), more = (id: string, n: number) => n && bill.set(id, (bill.get(id) ?? 0) + n);
+  more("wood", plan.crossed.filter((t) => !s.bridges[keyOf(t)]).length * (bridgeCost(s, rules) ?? 0));
+  if (high) for (const st of rules.settings.highBridge?.cost ?? []) more(st.id, st.n * plan.crossed.filter((t) => !t.high && s.decks?.[keyOf(t)] === undefined).length);
+  return [...bill].map(([id, n]) => ({ id, n }));
 }
 
 /** A square of 2 x 2 tiles of canal, with those of the plan: it is wider than one tile. */
@@ -173,7 +194,7 @@ export function canal(c: Ctx, tiles: Point[], on: boolean, high = false): void {
   if (plan.refused) throw new Refusal(plan.refused, { n: MAX_CUT });
   if (on) dig(c, plan, high);
   else fill(c, plan);
-  recheckLinks(c, on ? undefined : new Set(plan.dug.map(keyOf)));
+  recheckLinks(c, on ? undefined : new Set(plan.dug.filter((t) => s.canals?.[keyOf(t)] === undefined).map(keyOf)));
   c.events.push({ type: "canalChanged", on, n: plan.dug.length });
 }
 
@@ -197,15 +218,12 @@ function keepBanks(s: GameState, banks: CanalPlan["banks"]): void {
 function dig(c: Ctx, plan: CanalPlan, high: boolean): void {
   const { s, rules } = c, def = rules.settings.canal!;
   if (s.age < def.wideAge && isWide(s, plan)) throw new Refusal("canal_wide", { age: def.wideAge });
-  const fresh = plan.crossed.filter((t) => !s.bridges[keyOf(t)]), wood = bridgeCost(s, rules);
+  const fresh = plan.crossed.filter((t) => !s.bridges[keyOf(t)]);
   if (fresh.length) {
-    if (wood === undefined) throw new Refusal("need_bridge");
+    if (bridgeCost(s, rules) === undefined) throw new Refusal("need_bridge");
     if (fresh.length > bridgeLimit(s, rules)) throw new Refusal("too_much_water", { n: bridgeLimit(s, rules) });
   }
-  const bill = canalBill(rules, plan), planks = fresh.length * (wood ?? 0), same = bill.find((st) => st.id === "wood");
-  if (same) same.n += planks;
-  else bill.push({ id: "wood", n: planks });
-  payAll(c, bill.filter((st) => st.n > 0));
+  payAll(c, canalPrice(s, rules, plan)); // the stone of a deck raised is paid by the line itself
   s.canals = { ...s.canals, ...Object.fromEntries(plan.dug.map((t) => [keyOf(t), t.to])) };
   keepBanks(s, plan.banks);
   for (const t of fresh) s.bridges[keyOf(t)] = true;
@@ -232,30 +250,21 @@ function raise(c: Ctx, t: Point): void {
 }
 
 function fill(c: Ctx, plan: CanalPlan): void {
-  const { s, rules } = c;
-  const gone = new Set(plan.dug.map(keyOf));
+  const { s, rules } = c, gone = new Set(plan.dug.map(keyOf));
   s.canals = Object.fromEntries(Object.entries(s.canals!).filter(([k]) => !gone.has(k)));
   keepBanks(s, plan.banks);
-  // a bridge that has no more water nor hollow under it is a path again; the ground meets its deck
-  let wood = 0;
-  const decks = { ...s.decks }, earth = { ...s.earth };
-  for (const t of plan.dug) {
-    const k = keyOf(t), deck = decks[k];
-    if (!s.bridges[k]) {
-      // beside a canal that stays, the ground is a bank like the others
-      continue;
+  if (plan.crossed.length) {
+    const earth = { ...s.earth }, decks = { ...s.decks };
+    for (const t of plan.crossed) {
+      const k = keyOf(t);
+      earth[k] = t.level;
+      delete decks[k];
+      delete s.bridges[k];
     }
-    if (deck !== undefined && deck - t.to >= HIGH_DECK) continue;
-    if (deck !== undefined && deck !== t.to) earth[k] = deck;
-    delete decks[k];
-    delete s.bridges[k];
-    wood += bridgeCost(s, rules) ?? 0;
+    s.earth = earth;
+    if (s.decks) s.decks = decks;
   }
-  if (s.decks) s.decks = decks;
-  s.earth = earth;
-  const eased = plan.dug.filter((t) => !s.paths[keyOf(t)] && t.to !== c.view!.canal!([], s, false).level);
-  void eased;
-  const back = [...(rules.settings.canal?.cost ?? []).map((st) => ({ id: st.id, n: Math.floor((st.n * plan.dug.length) / 2) })), { id: "wood", n: wood }];
+  const back = (rules.settings.canal?.cost ?? []).map((st) => ({ id: st.id, n: Math.floor((st.n * plan.dug.length) / 2) }));
+  back.push({ id: "wood", n: plan.crossed.length * (bridgeCost(s, rules) ?? 0) });
   for (const st of back) if (st.n > 0) give(c, st.id, st.n), unused(c, st.id, st.n);
 }
-void spend, stockOf, unlockOf;

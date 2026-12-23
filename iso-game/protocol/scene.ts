@@ -235,4 +235,6 @@ export interface LandChange {
   paint?: { x: number; y: number; color: [number, number, number] | null }[];
   /** `level`: null for the land's own. */
   level?: { x: number; y: number; level: number | null }[];
+  /** Tiles that became water (a canal dug), and those that are the land's own again: [x, y, water]. */
+  wet?: [number, number, boolean][];
 }

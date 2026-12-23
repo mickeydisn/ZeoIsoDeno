@@ -7,4 +7,7 @@ export const CAR_TILES = 3;
 /** A high bridge: the wood of any bridge, and the stone of its piers for each tile. */
 export const HIGH_BRIDGE = { needs: "pont_pierre", cost: [{ id: "stone", n: 2 }] };
 
-export const isoRules = (rules: Rules): Rules => ({ ...rules, settings: { ...rules.settings, carTiles: CAR_TILES, highBridge: HIGH_BRIDGE } });
+/** A canal: the stone of its banks, more for each level dug below the first; 2 or 3 tiles wide from the age of the big boats. */
+export const CANAL = { age: 3, wideAge: 6, cost: [{ id: "stone", n: 2 }], deep: [{ id: "stone", n: 1 }] };
+
+export const isoRules = (rules: Rules): Rules => ({ ...rules, settings: { ...rules.settings, carTiles: CAR_TILES, highBridge: HIGH_BRIDGE, canal: CANAL } });

@@ -149,7 +149,7 @@ function bridge(s: GameState, land: Land, x: number, y: number, tile: PathTile):
 }
 
 /** Levels a bridge deck can be drawn above the ground under it. */
-const DECK_MOST = 3;
+const DECK_MOST = 5;
 
 /** The level of a bridge over (x, y): its own when it is high, else that of its higher bank, at the ends of the bridge tiles in a row. */
 export function deckLevel(s: Pick<GameState, "bridges" | "paths" | "decks">, land: Ground, x: number, y: number): number {

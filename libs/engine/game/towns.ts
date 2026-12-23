@@ -6,8 +6,9 @@
 import { CARRY_BONUS, CARRY_RANK } from "./cityRules.ts";
 import { SETTLERS, STAY } from "./townLife.ts";
 import { CART, stepTownLife } from "./townLife.ts";
+import { tileKey } from "./graph.ts";
 import { release } from "./walking.ts";
-import { findWaterway, lowBridges, quayReach } from "./waterway.ts";
+import { findWaterway, lowBridges, type Navigable, quayReach } from "./waterway.ts";
 import type { Ctx } from "./ctx.ts";
 import { areaSize, homeOf, revealed } from "./fog.ts";
 import { nameOf } from "./rules.ts";
@@ -53,9 +54,22 @@ export function foundTown(c: Ctx, a: Extract<Action, { type: "foundTown" }>): Wh
   return null;
 }
 
-/** After a path was laid or erased on water: the water links that lost or found their way. */
-export function recheckLinks(c: Ctx): void {
-  const { s, rules } = c, navigable = c.view?.navigable;
+/** The water a boat sails, with the canals of the state: the page shows a canal dug or filled only after the action. */
+function sailable(c: Ctx, filled?: Set<string>): Navigable | undefined {
+  const { canals } = c.s, asked = c.view?.navigable;
+  if (!asked || (!canals && !filled)) return asked;
+  return (tiles) => {
+    const wet = new Set(asked(tiles).map((t) => tileKey(t.x, t.y)));
+    return tiles.filter((t) => {
+      const k = tileKey(t.x, t.y);
+      return canals?.[k] !== undefined || (wet.has(k) && !filled?.has(k));
+    });
+  };
+}
+
+/** After a path was laid or erased on water: the water links that lost or found their way. `filled`: the tiles of a canal just filled. */
+export function recheckLinks(c: Ctx, filled?: Set<string>): void {
+  const { s, rules } = c, navigable = sailable(c, filled);
   if (!navigable) return;
   for (const l of s.links ?? []) {
     const a = townAt(s, l.a), b = townAt(s, l.b);

@@ -17,7 +17,7 @@ import type { GameState, PathKind, PathTile, Point, Rules, Stack } from "./types
 // ---------- paths ----------
 
 /** Wood per tile of water, from the best bridge research; undefined: paths cannot cross water yet. */
-function bridgeCost(s: GameState, rules: Rules): number | undefined {
+export function bridgeCost(s: GameState, rules: Rules): number | undefined {
   let cost: number | undefined;
   for (const id of s.unlocks) {
     const b = unlockOf(rules, id)?.effects.bridge;

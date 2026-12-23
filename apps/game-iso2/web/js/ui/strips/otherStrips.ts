@@ -13,6 +13,7 @@ import { ageOf, cardStatus, nextUseful, runningProgress } from "../../../../../.
 import { sortBag } from "../../../../../../libs/web/gameUi/bagLogic.ts";
 import { buildPicture, picturesStamp } from "../buildPictures.ts";
 import { icon, type IconName, picture } from "../icons.ts";
+import type { ShellHost } from "../types.ts";
 import type { StripDef } from "../shell/strip.ts";
 import { bar, bigButton, card, missing, price } from "./card.ts";
 
@@ -51,11 +52,42 @@ function pathPicture(kind: PathKind): HTMLElement {
   return box;
 }
 
+/** The canal, and the height of the bridges to come. */
+function waterCards(s: GameState, rules: Rules, shell: ShellHost, tool: string | null): HTMLElement[] {
+  const { canal, highBridge: tall } = rules.settings, out: HTMLElement[] = [];
+  if (canal && shell.pickPath && s.age >= canal.age) {
+    const lacks = missing(s, rules, canal.cost);
+    out.push(card({
+      id: "canal",
+      name: "Canal",
+      picture: icon("canal"),
+      under: h("span", { class: "i2-each" }, price(s, rules, canal.cost), h("small", {}, "la case")),
+      poor: !!lacks,
+      title: lacks ? `Canal. ${lacks}` : "Canal : pars de l'eau et tire. Les chemins croisés passent sur un pont",
+      on: tool === "path" && shell.pathKind?.() === "canal",
+      press: () => shell.pickPath!("canal"),
+    }));
+  }
+  if (tall && shell.raiseBridges && (!tall.needs || s.unlocks.includes(tall.needs))) {
+    const high = !!shell.highBridge?.();
+    out.push(card({
+      id: "bridge",
+      name: high ? "Pont haut" : "Pont bas",
+      picture: icon("bridge"),
+      under: high ? h("span", { class: "i2-each" }, price(s, rules, tall.cost), h("small", {}, "la case en plus")) : h("small", {}, "les bateaux ne passent pas"),
+      title: high ? "Pont haut : les bateaux passent dessous. Clique pour un pont bas" : "Pont bas : il arrête les bateaux. Clique pour un pont haut",
+      on: high,
+      press: () => shell.raiseBridges!(!high),
+    }));
+  }
+  return out;
+}
+
 export const pathStrip: StripDef = {
   id: "path",
-  stamp: ({ s, shell }) => [s.age, s.unlocks.length, s.inventory.slots, shell.pathKind?.()],
-  body: ({ s, rules, on, shell, tool }) =>
-    openKinds(rules, s.age, s.unlocks).map((kind) => {
+  stamp: ({ s, shell }) => [s.age, s.unlocks.length, s.inventory.slots, shell.pathKind?.(), shell.highBridge?.()],
+  body: ({ s, rules, on, shell, tool }) => [
+    ...openKinds(rules, s.age, s.unlocks).map((kind) => {
       const def = rules.settings.pathKinds[kind], cost = [...(def.item ? [{ id: def.item, n: def.n ?? 1 }] : []), ...(def.also ?? [])], lacks = missing(s, rules, cost);
       return card({
         id: kind,
@@ -68,6 +100,8 @@ export const pathStrip: StripDef = {
         press: () => (shell.pickPath ? shell.pickPath(kind) : on.path()),
       });
     }),
+    ...waterCards(s, rules, shell, tool),
+  ],
 };
 
 export const bagStrip = (open: Openers): StripDef => ({

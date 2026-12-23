@@ -12,6 +12,7 @@
  * in French; the code only knows codes like "bag_full".
  */
 
+import type { CanalPlan } from "./canal.ts";
 import type { Grade, GradeOptions } from "./grade.ts";
 import type { Plot } from "./plot.ts";
 import type { BuildLevel, LevelCost, LevelRules } from "./levels.ts";
@@ -843,6 +844,8 @@ export interface WorldView {
   plot?(cells: Point[], s: GameState, r?: number): Plot;
   /** Why no village can stand at this place, or null (plot.ts `gradeTown`). */
   town?(site: Point, s: GameState): string | null;
+  /** The canal dug (`on`) or filled along `tiles` (canal.ts). Only a page that grades its land gives it. */
+  canal?(tiles: Point[], s: GameState, on: boolean): CanalPlan;
 }
 
 // ---------- actions and events ----------
@@ -877,6 +880,7 @@ export type Action =
   /** `kind` (when laying): the dirt track by default; a better one improves the tiles that are worse. */
   | ({ type: "rail" } & RailOp)
   | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind; high?: boolean; earth?: [number, number, number | null][] } // high: on a high bridge; earth: ground given back (undo)
+  | { type: "canal"; tiles: Point[]; on: boolean; high?: boolean } // digs or fills; high: the lines crossed rise on high bridges
   /** The quarter plan: copies these buildings (and the path tiles around them) `dx`, `dy` tiles away, as building sites. */
   | { type: "stamp"; ids: number[]; dx: number; dy: number }
   | { type: "research"; unlock: string }
@@ -933,6 +937,7 @@ export type GameEvent =
   | { type: "built"; id: number; build: string }
   | { type: "dismantled"; id: number; build: string }
   | { type: "pathChanged"; on: boolean; n: number; water?: number }
+  | { type: "canalChanged"; on: boolean; n: number }
   | { type: "deposited"; id: number; item: string; n: number }
   | { type: "taken"; id: number; item: string; n: number }
   | { type: "citizenArrived"; id: number; x: number; y: number }

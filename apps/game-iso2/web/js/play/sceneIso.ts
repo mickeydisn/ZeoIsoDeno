@@ -36,6 +36,7 @@ import { nightAt } from "./night.ts";
 import { OutingIso } from "./outing.ts";
 import { NetworkScene } from "./network/network.ts";
 import { deckLift } from "./network/paths.ts";
+import { canalThings } from "./network/canals.ts";
 import { withRoute } from "./paths.ts";
 import { People } from "./people.ts";
 import { smokeThings } from "./folk.ts";
@@ -97,7 +98,9 @@ export class SceneIso implements GameScene {
   private sentMood = "";
   private hidden = new Set<string>();
   /** Changes of the land since the last picture. */
-  private changed: Required<Omit<LandChange, "paint">> = { hide: [], show: [], level: [] };
+  private changed: Required<Omit<LandChange, "paint">> = { hide: [], show: [], level: [], wet: [] };
+  /** The canals as last sent. */
+  private canals: Record<string, number> = {};
   /** The tiles whose level the game changed, by who asked (`bld-<id>`, `earth`: the paths and the rails). */
   /** The line in hand. */
   private route: RouteShown | null = null;
@@ -147,7 +150,8 @@ export class SceneIso implements GameScene {
     this.parts.land = land;
     this.hidden.clear();
     this.flats.clear();
-    this.changed = { hide: [], show: [], level: [] };
+    this.canals = {};
+    this.changed = { hide: [], show: [], level: [], wet: [] };
     this.walk.ground = { level: land.groundAt, wet: this.wet, solids: (x, y) => this.solids(x, y) };
   }
 
@@ -163,10 +167,10 @@ export class SceneIso implements GameScene {
     const change = this.list.flush(), mood = JSON.stringify(this.shown);
     if (change || this.goods || mood !== this.sentMood) view.change({ ...change, ...(mood !== this.sentMood ? { mood: this.shown } : {}), ...(this.goods ? { items: this.goods } : {}) });
     this.sentMood = mood, this.goods = null;
-    const { hide, show, level } = this.changed;
-    if (hide.length || show.length || level.length) {
-      view.changeLand({ ...(hide.length ? { hide } : {}), ...(show.length ? { show } : {}), ...(level.length ? { level } : {}) });
-      this.changed = { hide: [], show: [], level: [] };
+    const { hide, show, level, wet } = this.changed;
+    if (hide.length || show.length || level.length || wet.length) {
+      view.changeLand({ ...(hide.length ? { hide } : {}), ...(show.length ? { show } : {}), ...(level.length ? { level } : {}), ...(wet.length ? { wet } : {}) });
+      this.changed = { hide: [], show: [], level: [], wet: [] };
     }
     view.player = this.mode === "free" ? undefined : "player";
     view.update(dt);
@@ -322,6 +326,13 @@ export class SceneIso implements GameScene {
     if (moved || (works.length && !this.flats.has("earth"))) {
       this.setLevels("earth", works.map(([key, w]) => ({ x: xy(key)[0], y: xy(key)[1], level: w.to })));
       this.list.set("banks", bankThings(this.parts.land));
+    }
+    const canals = s.canals ?? {};
+    if (canals !== this.canals) {
+      for (const k of Object.keys(this.canals)) if (!(k in canals)) this.changed.wet.push([...xy(k), false]);
+      for (const k of Object.keys(canals)) if (!(k in this.canals)) this.changed.wet.push([...xy(k), true]);
+      this.canals = canals;
+      this.list.set("canals", canalThings(canals, (x, y) => this.parts.land.wetTile(x, y)));
     }
     const gone = new Set([...this.flats.keys()].filter((k) => k.startsWith("bld-")));
     for (const p of s.placed) {

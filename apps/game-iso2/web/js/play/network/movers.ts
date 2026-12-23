@@ -29,16 +29,23 @@ export function onLine(points: Point[], t: number): { x: number; y: number; dx: 
 
 export class Movers {
   private ways: BoatWays;
+  private canals: GameState["canals"];
   /** By robot: where it was and where it goes by itself since then. */
   private robots = new Map<number, { x: number; y: number; vx: number; vy: number; since: number }>();
   /** The state last seen, and when: the game's time goes on from there. */
   private seen: { time: number; since: number } = { time: -1, since: 0 };
 
   constructor(private gliders: Gliders, private land: () => Land, private deck: (x: number, y: number) => number = () => 0) {
-    this.ways = new BoatWays((tiles) => tiles.filter((t) => this.land().water?.(t.x, t.y)));
+    this.ways = this.waysNow();
+  }
+
+  private waysNow(): BoatWays {
+    return new BoatWays((tiles) => tiles.filter((t) => this.land().water?.(t.x, t.y)));
   }
 
   things(s: GameState, rules: Rules, now: number): SceneSprite[] {
+    // a canal dug or filled changes the ways of the boats
+    if (s.canals !== this.canals) this.canals = s.canals, this.ways = this.waysNow();
     if (this.seen.time !== s.time) this.seen = { time: s.time, since: now };
     const passed = Math.min(1, (now - this.seen.since) / 1000), time = (ahead: number) => s.time + passed + ahead;
     const out: SceneSprite[] = [], land = this.land();
