@@ -2,7 +2,7 @@
  * The "industry" kit (age 6, the machine age): red brick, cast iron, riveted
  * boilers, tall chimneys. One big object per workshop; `fill` grows the output heap.
  */
-import { gearWorks } from "./forgedMachines.ts";
+import { gearWorks, toolRoom } from "./forgedMachines.ts";
 import { pipeWorks, steamFoundry, steamSaw } from "./forgedSteam.ts";
 import { part, box, chimney, crate, cyl, disc, flywheel, gear, hall, heaped, lumps, type Piece, pieceArchetype, rod, smoke, windows, yard } from "./worksParts.ts";
 import { steamEngine } from "./forgedPlants.ts";
@@ -33,23 +33,6 @@ const boilershop: Piece = (rng, _hr, fill) => [
   box("iron", 0.3, 0.14, 0.14, 1.1, 0.45, 0.14), box("ironB", 0.14, 0.14, 0.14, 1.1, 0.45, 0),
   // finished boiler drums
   ...heaped(4, fill, (i) => boiler(-0.9 + (i % 2) * 0.75, 1.0 + Math.floor(i / 2) * 0.3, 0.2, 0.6, 0.16, "steelB")),
-];
-
-const toolroom: Piece = (rng, _hr, fill) => [
-  ...yard(3, "earth"),
-  ...hall(-0.55, -0.9, 1.7, 0.8, 0.66),
-  ...chimney(0.85, -1.05, 1.35, rng, 0.11),
-  // a great steam hammer: two iron legs, a head, the red flywheel that drives it
-  box("ironB", 0.9, 0.55, 0.16, -0.55, 0.35, 0), box("iron", 0.16, 0.3, 1.0, -0.9, 0.35, 0.16), box("iron", 0.16, 0.3, 1.0, -0.2, 0.35, 0.16),
-  box("iron", 0.95, 0.36, 0.22, -0.55, 0.35, 1.1), cyl("brass", 0.13, 0.25, -0.55, 0.35, 1.32, 10),
-  cyl("steel", 0.06, 0.45, -0.55, 0.35, 0.65, 8), box("steelB", 0.34, 0.26, 0.2, -0.55, 0.35, 0.5), box("molten", 0.3, 0.2, 0.08, -0.55, 0.35, 0.16),
-  ...part(1, flywheel(0.55, 0.3, 0.62, 0.48)),
-  box("ironB", 0.16, 0.3, 0.62, 0.55, 0.16, 0), rod([-0.2, 0.3, 1.0], [0.55, 0.3, 1.1], 0.015, 0.015, "dark", 4), rod([-0.2, 0.3, 0.2], [0.55, 0.3, 0.14], 0.015, 0.015, "dark", 4),
-  box("plank", 0.9, 0.55, 0.07, 0.75, 1.0, 0),
-  ...heaped(6, fill, (i) => {
-    const x = 0.5 + (i % 3) * 0.26, y = 0.87 + Math.floor(i / 3) * 0.28;
-    return [box("steelB", 0.2, 0.2, 0.16, x, y, 0.07), ...gear(x, y, 0.23, 0.1, 7, "brass", 0.05)];
-  }),
 ];
 
 
@@ -132,7 +115,7 @@ const drawingoffice: Piece = (_rng, _hr, fill) => [
 ];
 
 export const INDUSTRY_PIECES: Record<string, Piece> = {
-  taillerie_engrenages: (rng, _hr, fill) => gearWorks(rng, fill), tuyauterie: (rng, _hr, fill) => pipeWorks(rng, fill), chaudronnerie: boilershop, atelier_machines: toolroom, bureau_dessin: drawingoffice,
+  taillerie_engrenages: (rng, _hr, fill) => gearWorks(rng, fill), tuyauterie: (rng, _hr, fill) => pipeWorks(rng, fill), chaudronnerie: boilershop, atelier_machines: (rng, _hr, fill) => toolRoom(rng, fill), bureau_dessin: drawingoffice,
   machine_vapeur: (rng, _hr, fill) => steamEngine(rng, fill), fonderie_vapeur: (rng, _hr, fill) => steamFoundry(rng, fill), scierie_vapeur: (rng, _hr, fill) => steamSaw(rng, fill), laminoir: railmill, maison_brique: brickhouse, grande_forge: greatforge,
 };
 

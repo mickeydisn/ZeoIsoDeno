@@ -41,6 +41,7 @@ export const FORGED_MACHINE_MOVING: Record<string, Moving> = {
   tuyauterie: { parts: [{ part: TURN, pivot: COIL, axis: [0, 0, 1], speed: 1.4 }, glow] },
   // two gears in mesh turn against each other, the small one faster
   taillerie_engrenages: { parts: [{ part: TURN, pivot: GEAR_A, axis: [0, 1, 0], speed: 0.9 }, { part: ROCK, pivot: GEAR_B, axis: [0, 1, 0], speed: -1.4 }, glow] },
+  atelier_machines: { parts: [{ part: TURN, pivot: TABLE, axis: [0, 0, 1], speed: 0.7 }, { part: ROCK, pivot: HOIST, axis: [0, 1, 0], speed: 1.8, swing: 0.16 }, glow] },
   // the pump nods: its beam swings to and fro, the crank goes round
   puits_petrole: { parts: [{ part: ROCK, pivot: BEAM, axis: [0, 1, 0], speed: 1.6, swing: 0.16 }, { part: TURN, pivot: CRANK, axis: [0, 1, 0], speed: 1.6 }, glow] },
   raffinerie: { parts: [{ part: TURN, pivot: PUMP, axis: [0, 1, 0], speed: 2.4 }, glow] },
