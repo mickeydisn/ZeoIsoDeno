@@ -75,7 +75,7 @@ export function shadeFace(c: Vec3, n: Vec3, light: EnvLight): Vec3 {
 export function renderMesh(
   mesh: EnvMesh,
   view: Partial<EnvView> = {},
-  size: { w: number; h: number } = { w: ASSET_CELL_W, h: ASSET_CELL_H },
+  size: { w: number; h: number; dx?: number; dy?: number } = { w: ASSET_CELL_W, h: ASSET_CELL_H },
 ): Raster {
   const v = { ...DEFAULT_VIEW, ...view };
   const S = Math.max(1, Math.round(v.supersample));
@@ -86,11 +86,16 @@ export function renderMesh(
 
   const { positions: P, normals: N, colors: C, index } = mesh;
   const vert = (i: number): Vec3 => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
+  // `dx`, `dy`: where the cell's origin moves, for a cell larger than the game's
+  const place = (i: number): Vec3 => {
+    const p = projectModel(vert(i), v.turns);
+    return [p[0] + (size.dx ?? 0), p[1] + (size.dy ?? 0), p[2]];
+  };
   for (let t = 0; t < index.length; t += 3) {
     const i0 = index[t], i1 = index[t + 1], i2 = index[t + 2];
     const n = turn([N[i0 * 3], N[i0 * 3 + 1], N[i0 * 3 + 2]], v.turns);
     if (dot(n, toCam) <= 1e-9) continue; // back face
-    const a = projectModel(vert(i0), v.turns), b = projectModel(vert(i1), v.turns), c = projectModel(vert(i2), v.turns);
+    const a = place(i0), b = place(i1), c = place(i2);
     const ax = a[0] * S, ay = a[1] * S, bx = b[0] * S, by = b[1] * S, cx = c[0] * S, cy = c[1] * S;
     const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
     if (Math.abs(area) < 1e-12) continue;

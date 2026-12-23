@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /** The buildings, by age or by family, with search. Vehicles and decor have their own groups at the end. */
 import type { SingleBuilding } from "@iso-game/3d/singleBuildings.ts";
+import { exportLink } from "../../../../libs/web/exportPanel.ts";
 import { byId, h } from "../../../../libs/web/dom.ts";
 import type { VoxelBuildingApp } from "../app.ts";
 
@@ -34,7 +35,7 @@ export class BuildingList {
   }
 
   private item(b: SingleBuilding): HTMLElement {
-    const item = h("div", { class: `menu-item${b.id === this.app.current ? " is-active" : ""}`, dataset: { id: b.id }, attrs: { title: b.id } }, h("span", { class: "name" }, b.label));
+    const item = h("div", { class: `menu-item${b.id === this.app.current ? " is-active" : ""}`, dataset: { id: b.id }, attrs: { title: b.id } }, h("span", { class: "name" }, b.label), ...(this.app.exported.has(b.id) ? [exportLink(this.app.exported.get(b.id)!)] : []));
     item.addEventListener("click", () => this.app.select(b.id));
     return item;
   }

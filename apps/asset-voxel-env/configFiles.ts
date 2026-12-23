@@ -15,12 +15,11 @@
  * The reading (state) is in libs/server/voxel/voxelFiles.ts, shared with the other apps.
  */
 import type { Router } from "https://deno.land/x/oak/mod.ts";
-import { exists, fail } from "../../libs/server/files.ts";
-import { cleanRel } from "@iso-engine/core/path.ts";
-import { addStoreRoutes, nameParam } from "../../libs/server/config/http.ts";
+import { fail } from "../../libs/server/files.ts";
+import { addIsoExportRoutes } from "../../libs/server/asset/isoExportRoutes.ts";
+import { addStoreRoutes } from "../../libs/server/config/http.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { writeExports } from "./exportConfigs.ts";
-import { ASSET_IMG_ABS } from "../../libs/server/asset/assetConfigFiles.ts";
 // The state read and its route are shared (also used by the Voxel Building app and the 3D world).
 import {
   addVoxelEnvStateRoute,
@@ -35,26 +34,7 @@ export { VOXEL_ENV_API, readFolder, readOldAssets };
 /** Adds the API routes. Register before mountWebApp's static route. */
 export function addConfigRoutes(router: Router): void {
   addVoxelEnvStateRoute(router);
-
-  router.get(`${VOXEL_ENV_API}/image`, async (ctx) => {
-    const rel = cleanRel(ctx.request.url.searchParams.get("path"));
-    const path = `${ASSET_IMG_ABS}/${rel}`;
-    if (!rel.toLowerCase().endsWith(".png") || !(await exists(path))) return fail(ctx, 404, "image not found");
-    ctx.response.type = "image/png";
-    ctx.response.headers.set("Cache-Control", "no-cache");
-    ctx.response.body = await Deno.readFile(path);
-  });
-
-  // What the last export wrote for a group, to tell whether the sheet changed since.
-  router.get(`${VOXEL_ENV_API}/export-config/:name`, async (ctx) => {
-    const name = nameParam(ctx);
-    if (!name) return;
-    const read = await configStore.read("asset-manager", name).catch(() => null);
-    if (!read) return fail(ctx, 404, "not exported");
-    ctx.response.type = "application/json";
-    ctx.response.headers.set("Cache-Control", "no-cache");
-    ctx.response.body = JSON.stringify(read.value);
-  });
+  addIsoExportRoutes(router, VOXEL_ENV_API);
 
   // After a sheet is saved: what the game reads follows it.
   router.post(`${VOXEL_ENV_API}/exports`, async (ctx) => {

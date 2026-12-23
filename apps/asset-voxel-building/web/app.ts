@@ -6,6 +6,7 @@ import { byId, setStatusLine } from "../../../libs/web/dom.ts";
 import { BuildingList } from "./ui/list.ts";
 import { BuildingView } from "./ui/view.ts";
 import { renderDetails } from "./ui/details.ts";
+import { SingleExports } from "./exports.ts";
 import { type BuildingEdit, checkEdit, emptyEdit, formatEdit, isEmptyEdit } from "@iso-engine/generator/voxelBuilding/edits.ts";
 import { setEdit } from "@iso-game/3d/buildingEdits.ts";
 import { SnapshotHistory } from "../../../libs/web/history.ts";
@@ -16,6 +17,9 @@ export class VoxelBuildingApp {
   buildings: SingleBuilding[] = [];
   sources: Record<string, string> = {};
   current = "";
+  /** The buildings exported to 2D: their sheet in the Asset Manager. */
+  exported = new Map<string, string>();
+  private readonly exports = new SingleExports(this);
   private view!: BuildingView;
   private list!: BuildingList;
   /** The edits on disk (stable text) and as shown, by building; the history of each. */
@@ -26,12 +30,13 @@ export class VoxelBuildingApp {
   async start(): Promise<void> {
     const status = byId("status");
     try {
-      const state = await fetchJson<{ rules: RulesFiles; sources: Record<string, string>; edits: Record<string, unknown> }>("./api/state", { cache: "no-store" });
+      const state = await fetchJson<{ rules: RulesFiles; sources: Record<string, string>; edits: Record<string, unknown>; exported: Record<string, string> }>("./api/state", { cache: "no-store" });
       for (const [id, value] of Object.entries(state.edits)) {
         const edit = checkEdit(value).conf;
         this.edits.set(id, edit), this.saved.set(id, formatEdit(edit)), setEdit(id, edit);
       }
       this.buildings = singleBuildings(state.rules), this.sources = state.sources;
+      this.exported = new Map(Object.entries(state.exported));
       this.view = new BuildingView(byId<HTMLCanvasElement>("view3d"));
       this.list = new BuildingList(this);
       addEventListener("hashchange", () => this.select(location.hash.slice(1)));
@@ -114,5 +119,12 @@ export class VoxelBuildingApp {
   /** The panel on the right, again. */
   refresh(): void {
     renderDetails(byId("details"), this);
+    void this.exports.show();
+  }
+
+  /** The list and the panel again (after an export). */
+  redraw(): void {
+    this.list.render();
+    this.refresh();
   }
 }

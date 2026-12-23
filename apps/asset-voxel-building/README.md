@@ -12,6 +12,11 @@ Saved in `iso-config/asset-voxel-building/<id>.json` (no file: the recipe as wri
 load and by the 2D export (`iso-game/3d/buildingEdits.ts`). Shapes, and drawings that do not go through
 `placeable()`, are not editable here.
 
+## Export as 2D IsoAsset
+On demand only: one row, 4 columns NE NW SW SE, the game's tile (128 x 64). A 1 x 1 building takes the 192 x 224 cell,
+a larger one a larger cell (so it does not go through the Row Composer, whose cells are fixed). Writes
+`img/asset-opti/voxel-single/Single_<id>.png` and `iso-config/asset-manager/Single_<id>.json` (label `bld_<id>`).
+
 ## Where things live
 - The list: `iso-game/3d/singleBuildings.ts`, made from what the game reads (`PLACEABLES`, the kits, the rules).
 - The shapes are code: `libs/engine/generator/voxelBuilding/kits/`. The page shows each recipe's file, it does not edit it.
