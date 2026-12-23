@@ -1,94 +1,170 @@
 /**
- * How a building of level 2 or 3 looks, one way for every kit: taller, a roof of a later time (tiles, then
- * slate), a stone base round it, crates and barrels at the front, and a chimney at level 3. Only the drawing.
+ * How a building of level 2 or 3 looks, one way for every kit: the same building a little bigger, a real roof
+ * (thatch or tiles) redone in tiles then slate, and pieces of its family on the free ground of its cells
+ * (levelPieces.ts). Rocks, wood, bones, hides and cloth keep their colours. Only the drawing.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { modelFaces } from "@iso-engine/asset/voxelEnv/stylize.ts";
+import { materialId } from "@iso-engine/generator/voxelBuilding/materials.ts";
+import type { ColoredFace, Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
+import { meshOfFaces } from "@iso-game/3d/placeable.ts";
+import { type Family, MATERIALS, PALETTE, canopy, CANOPIES, type Piece, PIECE_SCALE, piecesOf, shelter } from "./levelPieces.ts";
+import type { Primitive } from "@iso-engine/asset/voxelEnv/types.ts";
 
-/** How much taller the walls and roof stand, level 2 then 3. */
-export const TALLER = [1.18, 1.38];
-/** The roof colours: terracotta tiles, then blue slate. */
-const ROOF = ["#c4552f", "#47658a"].map((c) => new THREE.Color(c));
-const STONE = "#8d877b", WOOD = "#a9733f", IRON = "#44464a", BRICK = "#a4503a";
+export type { Family } from "./levelPieces.ts";
 
-/** A box added round the building: size, place of its middle, colour. */
-type Block = [number, number, number, number, number, number, string];
+/** How much taller, level 2 then 3, and wider when the cells have the room. */
+export const TALLER = [1.08, 1.16];
+const WIDER = [1.05, 1.1];
+/** Tiles then slate: the worn colours of the kits of the town. */
+const ROOF = [["tiles", "#82483a"], ["slate", "#56606b"]] as const;
+const THATCH = materialId("thatch"), TILES = materialId("tiles");
+const STEP = 0.06, EDGE = 0.03;
 
-/** The stone base, the crates and, at level 3, the chimney: `w` x `h` cells centred on the building, ground at y = 0. */
-export function levelBlocks(level: number, w: number, h: number): Block[] {
-  const x = w / 2 - 0.04, z = h / 2 - 0.04, tall = level > 2 ? 0.16 : 0.1;
-  // a low wall on the back and the sides, two pieces at the front (the door stays free)
-  const out: Block[] = [[2 * x, tall, 0.1, 0, tall / 2, -z, STONE]];
-  for (const side of [-1, 1]) {
-    out.push([0.09, tall, 2 * z, side * x, tall / 2, 0, STONE]);
-    out.push([0.55 * x, tall, 0.1, side * 0.72 * x, tall / 2, z, STONE]);
-    out.push([0.18, tall * 2.2, 0.18, side * x, tall * 1.1, z, STONE]);
+const made = new Map<string, THREE.BufferGeometry>();
+
+/** The ground of the footprint (cells centred on 0 .. w-1, 0 .. h-1), and what already stands on it. */
+function occupancy(g: THREE.BufferGeometry, w: number, h: number) {
+  const nx = Math.ceil(w / STEP), nz = Math.ceil(h / STEP), used = new Uint8Array(nx * nz);
+  const pos = g.getAttribute("position"), index = g.index!;
+  const cell = (v: number, n: number) => Math.max(0, Math.min(n - 1, Math.floor((v + 0.5) / STEP)));
+  for (let t = 0; t < index.count; t += 3) {
+    const v = [0, 1, 2].map((k) => index.getX(t + k));
+    // what lies flat on the ground may be covered
+    if (Math.max(...v.map((i) => pos.getY(i))) < 0.07) continue;
+    const xs = v.map((i) => pos.getX(i)), zs = v.map((i) => pos.getZ(i));
+    for (let j = cell(Math.min(...zs), nz); j <= cell(Math.max(...zs), nz); j++) {
+      for (let i = cell(Math.min(...xs), nx); i <= cell(Math.max(...xs), nx); i++) used[j * nx + i] = 1;
+    }
   }
-  out.push([0.26, 0.26, 0.26, x - 0.16, tall + 0.13, z - 0.16, WOOD]);
-  out.push([0.22, 0.34, 0.22, -x + 0.16, tall + 0.17, z - 0.16, WOOD]);
-  if (level > 2) {
-    out.push([0.2, 0.2, 0.2, x - 0.16, tall + 0.36, z - 0.16, WOOD]);
-    out.push([0.22, 1.4, 0.22, x - 0.2, 0.7, -z + 0.2, BRICK]);
-    out.push([0.3, 0.08, 0.3, x - 0.2, 1.44, -z + 0.2, IRON]);
+  return { nx, nz, used, cell };
+}
+
+/** Where each piece stands: on free ground inside the cells; a piece with no room is left out. */
+export function placePieces(source: THREE.BufferGeometry, pieces: Piece[], w: number, h: number): { piece: Piece; x: number; z: number }[] {
+  const { nx, nz, used, cell } = occupancy(source, w, h), out: { piece: Piece; x: number; z: number }[] = [];
+  const cx = (w - 1) / 2;
+  for (const piece of pieces) {
+    const hx = piece.hx * PIECE_SCALE, hy = piece.hy * PIECE_SCALE;
+    let best: { x: number; z: number; score: number } | null = null;
+    for (let z = -0.5 + EDGE + hy; z <= h - 0.5 - EDGE - hy; z += STEP) {
+      for (let x = -0.5 + EDGE + hx; x <= w - 0.5 - EDGE - hx; x += STEP) {
+        const side = Math.abs(x - cx);
+        const score = piece.wants === "front" ? z * 2 - side : piece.wants === "back" ? -z * 2 + side : side * 2 + z;
+        if (best && score <= best.score) continue;
+        let free = true;
+        for (let j = cell(z - hy, nz); free && j <= cell(z + hy, nz); j++) {
+          for (let i = cell(x - hx, nx); free && i <= cell(x + hx, nx); i++) free = !used[j * nx + i];
+        }
+        if (free) best = { x, z, score };
+      }
+    }
+    // the strong piece of a level 3 is never left out: a front corner of the cells
+    if (!best && piece.must) best = { x: w - 0.5 - EDGE - hx, z: h - 0.5 - EDGE - hy, score: 0 };
+    if (!best) continue;
+    for (let j = cell(best.z - hy, nz); j <= cell(best.z + hy, nz); j++) {
+      for (let i = cell(best.x - hx, nx); i <= cell(best.x + hx, nx); i++) used[j * nx + i] = 1;
+    }
+    out.push({ piece, x: best.x, z: best.z });
   }
   return out;
 }
 
-const made = new Map<string, THREE.BufferGeometry>();
+/** A shape of a piece standing at (x, y), PIECE_SCALE times larger. */
+function larger(p: Primitive, x: number, y: number): Primitive {
+  const [px, py, pz] = p.pos ?? [0, 0, 0], [sx, sy, sz] = p.scale ?? [1, 1, 1], k = PIECE_SCALE;
+  return { ...p, pos: [x + (px - x) * k, y + (py - y) * k, pz * k], scale: [sx * k, sy * k, sz * k] };
+}
 
-/** The geometry `g` with the boxes of `levelBlocks` in it (same attributes: one mesh, merged by the town like the others). */
-function withBlocks(g: THREE.BufferGeometry, blocks: Block[]): THREE.BufferGeometry {
-  const names = Object.keys(g.attributes), verts = g.getAttribute("position").count;
-  const boxes = blocks.map(([sx, sy, sz, x, y, z, color]) => {
-    const box = new THREE.BoxGeometry(sx, sy, sz);
-    box.translate(x, y, z);
-    return { box, color: new THREE.Color(color) };
+/** The pieces as one mesh of the page, with the materials of the kits. */
+function piecesMesh(shapes: Primitive[], goods: string) {
+  const hex = (c: string): Vec3 => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as Vec3;
+  const faces: ColoredFace[] = modelFaces(shapes).map((f) => {
+    const face: ColoredFace = { pts: f.pts, color: hex(f.role === "goods" ? goods : PALETTE[f.role] ?? PALETTE.plank), solid: f.solid };
+    if (MATERIALS[f.role]) face.material = MATERIALS[f.role] as never;
+    return face;
   });
-  const per = boxes[0].box.getAttribute("position").count, total = verts + per * boxes.length;
-  const out = new THREE.BufferGeometry();
-  for (const name of names) {
-    const old = g.getAttribute(name) as THREE.BufferAttribute, size = old.itemSize, data = new Float32Array(total * size);
+  return meshOfFaces(faces, 11);
+}
+
+/** `g` and the mesh `add` in one geometry: the town merges it like any other building. */
+function joined(g: THREE.BufferGeometry, add: ReturnType<typeof piecesMesh>): THREE.BufferGeometry {
+  const extra: Record<string, Float32Array> = { position: add.positions, normal: add.normals, color: add.colors, aFx: add.fx };
+  const verts = g.getAttribute("position").count, more = add.positions.length / 3, out = new THREE.BufferGeometry();
+  for (const name of Object.keys(g.attributes)) {
+    const old = g.getAttribute(name) as THREE.BufferAttribute, size = old.itemSize, data = new Float32Array((verts + more) * size);
     data.set(old.array as Float32Array);
-    boxes.forEach(({ box, color }, k) => {
-      const at = (verts + k * per) * size;
-      if (name === "position" || name === "normal") data.set(box.getAttribute(name).array as Float32Array, at);
-      else if (name === "color") { for (let i = 0; i < per; i++) data.set([color.r, color.g, color.b], at + i * size); }
-    });
+    if (extra[name]) data.set(extra[name], verts * size);
     out.setAttribute(name, new THREE.BufferAttribute(data, size));
   }
-  const index = Array.from(g.index!.array);
-  boxes.forEach(({ box }, k) => {
-    for (const i of box.index!.array as unknown as number[]) index.push(verts + k * per + i);
-    box.dispose();
-  });
-  out.setIndex(new THREE.BufferAttribute(new Uint32Array(index), 1));
+  const index = new Uint32Array(g.index!.count + add.index.length);
+  index.set(g.index!.array as unknown as Uint32Array);
+  add.index.forEach((i, k) => index[g.index!.count + k] = i + verts);
+  out.setIndex(new THREE.BufferAttribute(index, 1));
   out.computeBoundingSphere();
   return out;
 }
 
-/**
- * A copy of the model's geometry at this level: taller, the roof (the sloped faces of the upper half) in the
- * colour of the level, and the blocks round it. Shared by every building of the same drawing and level.
- */
-export function levelGeometry(source: THREE.BufferGeometry, level: number, w: number, h: number): THREE.BufferGeometry {
-  const key = `${source.uuid}|${level}|${w}x${h}`;
+/** The roof only: sloped faces of thatch or tiles, well above the ground. Their light and shade stay. */
+function reroof(g: THREE.BufferGeometry, level: number): void {
+  const nor = g.getAttribute("normal"), col = g.getAttribute("color"), pos = g.getAttribute("position"), fx = g.getAttribute("aFx");
+  const roof: number[] = [];
+  for (let i = 0; i < pos.count; i++) {
+    const m = Math.round(fx.getX(i)), up = nor.getY(i);
+    if ((m === THATCH || m === TILES) && up > 0.25 && up < 0.97 && pos.getY(i) > 0.5) roof.push(i);
+  }
+  const lum = (i: number) => col.getX(i) + col.getY(i) + col.getZ(i);
+  const mean = roof.reduce((n, i) => n + lum(i), 0) / Math.max(1, roof.length);
+  const [material, color] = ROOF[level - 2], paint = new THREE.Color(color), id = materialId(material);
+  for (const i of roof) {
+    const k = Math.max(0.75, Math.min(1.2, lum(i) / mean));
+    col.setXYZ(i, paint.r * k, paint.g * k, paint.b * k);
+    fx.setX(i, id);
+  }
+}
+
+/** The model a little bigger, never past the edge of its cells. */
+function grow(g: THREE.BufferGeometry, level: number, w: number, h: number): void {
+  const pos = g.getAttribute("position"), cx = (w - 1) / 2, cz = (h - 1) / 2;
+  let rx = 0, rz = 0;
+  for (let i = 0; i < pos.count; i++) rx = Math.max(rx, Math.abs(pos.getX(i) - cx)), rz = Math.max(rz, Math.abs(pos.getZ(i) - cz));
+  const wide = Math.max(1, Math.min(WIDER[level - 2], (w / 2 - 0.01) / rx, (h / 2 - 0.01) / rz));
+  for (let i = 0; i < pos.count; i++) {
+    pos.setXYZ(i, cx + (pos.getX(i) - cx) * wide, pos.getY(i) * TALLER[level - 2], cz + (pos.getZ(i) - cz) * wide);
+  }
+}
+
+/** The lean-tos: over the corners of the cells where the drawing is lowest, so nothing tall goes through. */
+function canopies(g: THREE.BufferGeometry, count: number, w: number, h: number): Primitive[] {
+  const pos = g.getAttribute("position"), wide = Math.min(1.1, w * 0.42), deep = Math.min(0.85, h * 0.34);
+  const corners = [-1, 1].flatMap((i) => [-1, 1].map((j) => {
+    const x = (w - 1) / 2 + i * (w / 2 - wide / 2 - EDGE), y = (h - 1) / 2 + j * (h / 2 - deep / 2 - EDGE);
+    let top = 0;
+    for (let k = 0; k < pos.count; k++) if (Math.abs(pos.getX(k) - x) < wide / 2 && Math.abs(pos.getZ(k) - y) < deep / 2) top = Math.max(top, pos.getY(k));
+    return { x, y, top };
+  }));
+  return corners.sort((a, b) => a.top - b.top).slice(0, count).flatMap((c) => canopy(c.x, c.y, wide, deep, Math.max(0.62, Math.min(1.3, c.top + 0.2))));
+}
+
+/** The model at this level, shared by every building of the same drawing, level and goods. */
+export function levelGeometry(source: THREE.BufferGeometry, level: number, w: number, h: number, family: Family, goods = "#8a6842"): THREE.BufferGeometry {
+  const key = `${source.uuid}|${level}|${w}x${h}|${family}|${goods}`;
   let g = made.get(key);
   if (g) return g;
   const base = source.clone();
-  const pos = base.getAttribute("position"), nor = base.getAttribute("normal"), col = base.getAttribute("color");
-  let top = 0;
-  for (let i = 0; i < pos.count; i++) top = Math.max(top, pos.getY(i));
-  const paint = ROOF[level - 2];
-  for (let i = 0; i < pos.count; i++) {
-    const up = nor.getY(i), high = pos.getY(i);
-    pos.setY(i, high * TALLER[level - 2]);
-    if (up < 0.3 || up > 0.97 || high < top * 0.45) continue;
-    // a little light and shade stays, from the old colour
-    const k = 0.8 + 0.4 * ((col.getX(i) + col.getY(i) + col.getZ(i)) / 3);
-    col.setXYZ(i, paint.r * k, paint.g * k, paint.b * k);
+  reroof(base, level);
+  grow(base, level, w, h);
+  const spots = placePieces(base, piecesOf(family, level), w, h);
+  const shapes = spots.flatMap(({ piece, x, z }) => piece.shapes(x, z).map((q) => larger(q, x, z)));
+  shapes.push(...canopies(base, CANOPIES[family][level - 2], w, h));
+  if (family === "depot") {
+    const pos = base.getAttribute("position");
+    let top = 0;
+    for (let i = 0; i < pos.count; i++) top = Math.max(top, pos.getY(i));
+    shapes.push(...shelter(level, w, h, top));
   }
-  g = withBlocks(base, levelBlocks(level, w, h));
-  base.dispose();
+  g = shapes.length ? joined(base, piecesMesh(shapes, goods)) : base;
   made.set(key, g);
   return g;
 }

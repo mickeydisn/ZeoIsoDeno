@@ -27,7 +27,7 @@ import { PathSheet } from "./pathSheet.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
 import { SIGN_SIZE, signMaterial } from "./stuckSign.ts";
 import { lookOf } from "../../../libs/web/gameUi/status.ts";
-import { levelGeometry, TALLER } from "./levelDress.ts";
+import { type Family, levelGeometry, TALLER } from "./levelDress.ts";
 import { BLOCKS, eraModel, HUTS } from "@iso-engine/game/eraLook.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
 import { BuildingModels } from "./buildingGeometry.ts";
@@ -94,6 +94,11 @@ function flat(color: number, opacity: number): THREE.Mesh {
   m.visible = false;
   return m;
 }
+
+/** The family of a building's look at levels 2 and 3, and the colour of what it makes. */
+const familyOf = (def: BuildDef): Family => def.role === "post" ? "post" : def.role === "depot" ? "depot" : def.role === "workshop" ? "workshop" : "house";
+const goodsColor = (rules: Rules, def: BuildDef): string | undefined =>
+  rules.items.find((i) => i.id === (def.workshop?.out[0]?.id ?? def.extractor?.item))?.color;
 
 export class Works {
   private eye = new THREE.Matrix4();
@@ -371,7 +376,7 @@ export class Works {
       const m = this.models.get(id, opts);
       const size = footprintSize(id, opts.size), tall = level > 1 ? TALLER[level - 2] : 1;
       // levels 2 and 3 (levelDress.ts): taller, a new roof, a base and props round it
-      const mesh = new THREE.Mesh(level > 1 ? levelGeometry(m.geometry as never, level, size.w, size.h) as never : m.geometry, this.scene.realMaterial);
+      const mesh = new THREE.Mesh(level > 1 ? levelGeometry(m.geometry as never, level, size.w, size.h, familyOf(def), goodsColor(rules, def)) as never : m.geometry, this.scene.realMaterial);
       mesh.position.set(p.cells[0].x + 0.5, g.y + 0.03 + g.slope * 0.35, p.cells[0].y + 0.5);
       mesh.castShadow = mesh.receiveShadow = this.scene.effects.shadows;
       mesh.name = p.build;

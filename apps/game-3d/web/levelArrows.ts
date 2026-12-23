@@ -29,14 +29,15 @@ export class LevelArrows {
   sync(s: GameState, rules: Rules, height: (x: number, z: number) => number, now = performance.now()): void {
     if (now - this.at < 1000) return;
     this.at = now;
-    const want = new Set<number>(), on = arrowsOn();
+    // none over an open window
+    const want = new Set<number>(), on = arrowsOn() && !document.querySelector(".jeu-bag:not([hidden])");
     for (const p of on ? s.placed : []) {
       const offer = levelOffer(s, rules, p);
       if (!offer || offer.why) continue;
       want.add(p.id);
       if (this.shown.has(p.id)) continue;
       const m = new THREE.Sprite(arrow());
-      m.scale.setScalar(0.45);
+      m.scale.setScalar(0.27);
       m.renderOrder = 17;
       const x = Math.min(...p.cells.map((c) => c.x)) + 0.15, z = Math.min(...p.cells.map((c) => c.y)) + 0.15;
       m.position.set(x, height(x, z) + 1.6, z);
