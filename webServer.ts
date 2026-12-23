@@ -14,6 +14,7 @@ import { serveStatic as StaticRouterIso } from "./apps/game-iso/web/serveIso.ts"
 import { serveStatic as serveStaticPallet } from "./apps/other-tools/web/servePallet.ts";
 import { voxelRiggerRouter } from "./apps/asset-voxel-rigger/serve.ts";
 import { voxelEnvRouter } from "./apps/asset-voxel-env/serve.ts";
+import { voxelBuildingRouter } from "./apps/asset-voxel-building/serve.ts";
 import { buildingGraphRouter } from "./apps/generator-building-graph/serve.ts";
 import { voxelBuildingKitRouter } from "./apps/asset-voxel-building-kit/serve.ts";
 import { buildingKitRouter } from "./apps/asset-building-kit/serve.ts";
@@ -140,6 +141,8 @@ app.use(assetManagerRouter.allowedMethods());
 // /asset-voxel-rigger/  (Voxel Sprite Rigger)
 app.use(voxelRiggerRouter.routes());
 app.use(voxelRiggerRouter.allowedMethods());
+app.use(voxelBuildingRouter.routes());
+app.use(voxelBuildingRouter.allowedMethods());
 app.use(voxelEnvRouter.routes());
 app.use(voxelEnvRouter.allowedMethods());
 

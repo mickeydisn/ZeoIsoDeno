@@ -613,7 +613,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Creative mode (2D)", what: "The page of iso-game: menus, HUD, controls.", where: ["apps/game-iso/web/"] },
           { name: "World editors", what: "Top view of saved worlds; settings of the 3D render; game rules.", where: ["apps/game-world/", "apps/game-world3d/", "apps/game-rules/"] },
           { name: "Generators", what: "Map, city, building graph and animation generators.", where: ["apps/generator-map/", "apps/generator-city/", "apps/generator-building-graph/", "apps/generator-animation/"] },
-          { name: "Asset tools", what: "Row composer, manager, sheet editor, voxel environment, voxel rigger.", where: ["apps/asset-composer/", "apps/asset-manager/", "apps/asset-sheet-editor/", "apps/asset-voxel-env/", "apps/asset-voxel-rigger/"] },
+          { name: "Asset tools", what: "Row composer, manager, sheet editor, voxel environment, voxel building (single buildings of the 3D), voxel rigger.", where: ["apps/asset-composer/", "apps/asset-manager/", "apps/asset-sheet-editor/", "apps/asset-voxel-env/", "apps/asset-voxel-building/", "apps/asset-voxel-rigger/"] },
           { name: "Building tools", what: "2D and 3D kits and the buildings that join them.", where: ["apps/asset-building-kit/", "apps/asset-voxel-building-kit/", "apps/building-config/"] },
           { name: "Home and others", what: "Home, docs and big plan pages; old tools kept as they are.", where: ["apps/home/", "apps/other-tools/"] },
         ],
