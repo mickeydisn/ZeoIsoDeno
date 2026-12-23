@@ -65,11 +65,11 @@ export const GEAR: Record<string, Make> = {
   straw_hat: (r) => [hat(r, lathe([[0.1, 0.05], [0.17, 0.062], [0.235, 0.048], [0.245, 0.062], [0.17, 0.08], [0.11, 0.075]], 24), 0.02, "wrap", 0xffdc90, -0.03), hat(r, cap(0.125).scale(1, 0.8, 1), 0.085, "wrap", 0xf8d488, -0.03), hat(r, ring(0.125, 0.017), 0.092, "leather", 0xa05838, -0.03)],
   /** The cook: a low linen cap, puffed over its stitched band. */
   cook_cap: (r) => [
-    hat(r, cylinder(0.15, 0.155, 0.055, 18), 0.055, "leather", 0xa87858),
-    hat(r, lathe([[0.15, 0.08], [0.185, 0.12], [0.165, 0.165], [0.09, 0.19], [0, 0.195]], 18), 0, "linen", 0xfff8e8, -0.01),
+    hat(r, cylinder(0.133, 0.138, 0.05, 18), 0.085, "linen", 0xc8b898, -0.035),
+    hat(r, lathe([[0.133, 0.108], [0.155, 0.14], [0.135, 0.175], [0.07, 0.195], [0, 0.198]], 18), 0, "linen", 0xfff8e8, -0.045),
   ],
   skull_cap: (r) => [hat(r, cap(0.158).scale(1, 0.85, 1.06), 0.02, "leather", 0x5c463c), hat(r, ring(0.158, 0.012), 0.025, "rope", 0x8c7858)],
-  scholar_cap: (r) => [hat(r, cap(0.162).scale(1, 0.95, 1.08), 0.03, "rope", 0x505878), hat(r, ring(0.16, 0.02), 0.03, "rope", 0xc0a060), hat(r, ball(0.028), 0.19, "rope", 0xc0a060)],
+  scholar_cap: (r) => [hat(r, cap(0.162).scale(1, 0.95, 1.08), 0.03, "linen", 0x94705c), hat(r, ring(0.16, 0.02), 0.03, "leather", 0xc0a060), hat(r, ball(0.028), 0.19, "leather", 0xc0a060)],
   /** A cloth tied over the hair, its tail down the neck. */
   headscarf: (r) => [hat(r, cap(0.168, 0.52).scale(1.02, 0.9, 1.08), 0.015, "rope", 0x8c6450), hat(r, new THREE.ConeGeometry(0.1, 0.24, 6).scale(1, 1, 0.4).rotateX(-2.7), -0.03, "rope", 0x8c6450, -0.19)],
   /** The fisher: a wide low cap of waxed hide. */
@@ -143,7 +143,8 @@ export const GEAR: Record<string, Make> = {
   ],
   /** A scarf tied over the hair, knotted, its corners down the neck. */
   kerchief: (r) => [
-    hat(r, cap(0.17, 0.52).scale(1.02, 0.88, 1.08), 0.02, "linen", 0xf0e0b8, -0.02),
+    hat(r, cap(0.152, 0.45).scale(1.04, 0.85, 1.08), 0.045, "linen", 0xf0e0b8, -0.055),
+    hat(r, ring(0.143, 0.014), 0.065, "linen", 0xd8c498, -0.05),
     hat(r, new THREE.ConeGeometry(0.11, 0.24, 6).scale(1, 1, 0.4).rotateX(-2.6), -0.05, "linen", 0xf0e0b8, -0.19),
     hat(r, ball(0.045), -0.02, "linen", 0xd8c498, -0.18),
   ],

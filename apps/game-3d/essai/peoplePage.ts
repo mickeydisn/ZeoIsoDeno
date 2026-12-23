@@ -48,11 +48,11 @@ export interface Board {
   for (const [r, row] of rows.entries()) {
     const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(LIGHT.sun, LIGHT.sunOn), herd = new Herd();
     sun.position.set(-5, 9, 6);
-    scene.add(sun, new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, opts.cast ? LIGHT.skyOn * 0.75 : LIGHT.skyOn), herd.group);
+    scene.add(sun, new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, opts.cast ? LIGHT.skyOn * 1.05 : LIGHT.skyOn), herd.group);
     if (opts.cast) {
       renderer.shadowMap.enabled = true;
-      sun.position.set(-7, 7.5, 3.5);
-      sun.intensity = LIGHT.sunOn * 1.15;
+      sun.position.set(-6, 7.5, 6);
+      sun.intensity = LIGHT.sunOn * 1.45;
       sun.castShadow = true;
       sun.shadow.mapSize.set(4096, 1024);
       Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 3, bottom: -3, near: 1, far: 30 });

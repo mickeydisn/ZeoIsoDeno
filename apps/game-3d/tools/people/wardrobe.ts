@@ -54,8 +54,8 @@ export function wardrobe({ garment, flesh, skeleton, at, tear }: Sewing): void {
 
   // shirt sleeves rolled up to under the elbow (a thick roll at the end), and the shaft of a tall boot
   const elbow = Math.abs(at("lowerarm_l").x), shoulder = Math.abs(at("upperarm_l").x), roll = elbow + 0.05;
-  garment("rolled_sleeves", "cloth", layer(flesh, skeleton, (v) => /^(upperarm|lowerarm|clavicle)_/.test(v.joint) && Math.abs(v.x) > shoulder + 0.03 && Math.abs(v.x) < roll + 0.03 && v.y > 1,
-    (v) => 0.028 + 0.028 * Math.max(0, 1 - Math.abs(Math.abs(v.x) - roll + 0.02) / 0.06), 3), 900);
+  garment("rolled_sleeves", "cloth", layer(flesh, skeleton, (v) => /^(upperarm|lowerarm|clavicle)_/.test(v.joint) && Math.abs(v.x) > shoulder - 0.07 && Math.abs(v.x) < roll + 0.03 && v.y > 1,
+    (v) => 0.042 + 0.022 * Math.max(0, 1 - Math.abs(Math.abs(v.x) - roll + 0.02) / 0.06), 3), 900);
   garment("boot_shaft", "cloth", layer(flesh, skeleton, (v) => /^(calf|foot)_/.test(v.joint) && v.y > ankle - 0.01 && v.y < ankle + (knee - ankle) * 0.72,
     (v) => 0.03 + (v.y > ankle + (knee - ankle) * 0.6 ? 0.018 : 0), 4), 700);
 

@@ -113,13 +113,13 @@ export function dress(body: Body, ties: Tie[]): void {
       band(body, "pelvis", point(0, hip + dy), point(0, hip + dy - high), 0.34, high > 0.02 ? "leather" : "wood", out);
     }
     const buckle = surface(body, 0, hip + 0.025, 1).add(new THREE.Vector3(0, 0, 0.022));
-    wear(body, "pelvis", new THREE.TorusGeometry(0.034, 0.01, 5, 4).rotateZ(Math.PI / 4).translate(buckle.x, buckle.y, buckle.z), "edge");
+    wear(body, "pelvis", new THREE.TorusGeometry(0.034, 0.01, 5, 4).rotateZ(Math.PI / 4).translate(buckle.x, buckle.y, buckle.z), "cut");
   }
   // the straps of a bib apron: from its corners up over the shoulders, a button on each
   for (const x of ties.includes("braces") ? [-0.1, 0.1] : []) {
     const low = surface(body, x, chest - 0.17, 1), front = [low, surface(body, x, chest - 0.1, 1), surface(body, x * 0.95, chest - 0.02, 1)];
-    cord(body, "spine_03", [...front, new THREE.Vector3(x * 1.05, chest + 0.015, 0.01), surface(body, x, chest - 0.05, -1), surface(body, -x, hip + 0.1, -1)], 0.017, "leather");
-    wear(body, "spine_03", new THREE.SphereGeometry(0.02, 8, 6).translate(low.x, low.y, low.z + 0.012), "edge");
+    cord(body, "spine_03", [...front, new THREE.Vector3(x * 1.05, chest + 0.015, 0.01), surface(body, x, chest - 0.05, -1), surface(body, -x, hip + 0.1, -1)], 0.012, "leather");
+    wear(body, "spine_03", new THREE.SphereGeometry(0.017, 8, 6).translate(low.x, low.y, low.z + 0.01), "cut");
   }
   for (const s of ["l", "r"]) {
     const knee = body.rest(`calf_${s}`), foot = body.rest(`foot_${s}`), leg = (t: number) => knee.clone().lerp(foot, t);

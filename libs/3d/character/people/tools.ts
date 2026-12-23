@@ -97,7 +97,7 @@ function maul(): Part[] {
 function hoe(): Part[] {
   return [
     { g: new THREE.CylinderGeometry(0.024, 0.026, 1.25, 7).rotateX(Math.PI / 2).translate(0, 0, -0.1), tile: "wood" },
-    { g: new THREE.BoxGeometry(0.2, 0.17, 0.035).translate(0, -0.08, 0.5), tile: "steel" },
+    { g: new THREE.BoxGeometry(0.2, 0.17, 0.035).translate(0, -0.08, 0.5), tile: "trousers" },
     ...binding([0.45]),
   ];
 }
