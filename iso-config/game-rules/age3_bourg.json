@@ -266,6 +266,7 @@
     },
     {
       "id": "timberhouse",
+      "upgrades": ["townblock"],
       "name": "Maison à colombages",
       "building": "maison_colombages",
       "look": "maison_colombages",

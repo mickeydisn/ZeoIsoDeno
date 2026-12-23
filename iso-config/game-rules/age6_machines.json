@@ -250,6 +250,7 @@
     },
     {
       "id": "brickhouse",
+      "upgrades": ["townblock"],
       "name": "Maison de brique",
       "building": "maison_brique",
       "look": "maison_brique",

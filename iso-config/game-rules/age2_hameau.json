@@ -335,6 +335,7 @@
     },
     {
       "id": "cabane_a",
+      "upgrades": ["timberhouse"],
       "name": "Cabane de bois",
       "building": "cabane_a",
       "look": "cabane_a",
@@ -352,6 +353,7 @@
     },
     {
       "id": "cabane_b",
+      "upgrades": ["timberhouse"],
       "name": "Grande cabane de bois",
       "building": "cabane_b",
       "look": "cabane_b",

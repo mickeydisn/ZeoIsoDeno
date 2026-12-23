@@ -393,6 +393,7 @@
     },
     {
       "id": "hut",
+      "upgrades": ["timberhouse"],
       "name": "Hutte",
       "building": "campement_a",
       "look": "hutte_a",
