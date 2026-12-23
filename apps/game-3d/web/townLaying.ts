@@ -24,6 +24,20 @@ export function facing(cells: Point[], isPath: (x: number, y: number) => boolean
 }
 
 /**
+ * How far to move a building of the town so it stands against the street: [dx, dy] of two tiles at most that
+ * brings its cells off the paths and beside one; [0, 0] when it already is, or nothing is near. Pure.
+ */
+export function snap(cells: Point[], isPath: (x: number, y: number) => boolean): [number, number] {
+  const fits = (dx: number, dy: number) => {
+    const moved = cells.map((c) => ({ x: c.x + dx, y: c.y + dy }));
+    return moved.every((c) => !isPath(c.x, c.y)) && facing(moved, isPath) !== null;
+  };
+  if (fits(0, 0)) return [0, 0];
+  for (const d of [1, 2]) for (const [x, y] of SIDES) if (fits(x * d, y * d)) return [x * d, y * d];
+  return [0, 0];
+}
+
+/**
  * The places (north-west corners) of the buildings of size w x h that a drag from the last one at `last` to
  * the one under the mouse at `at` adds, side by side along the longer way.
  */
