@@ -14,6 +14,7 @@ import { bakeHollows } from "./hollow.ts";
 import { reshape } from "./body.ts";
 import { GEAR } from "./gear.ts";
 import { survivorSuit } from "./survivorSuit.ts";
+import { stubble, tousled } from "./survivorHead.ts";
 
 /**
  * Kind of a vertex (shader): 0 body, 2 log, 3 sack; + NO_LINE: no dark outline around it; + PLAIN: tied or held, so
@@ -93,7 +94,8 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
     const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source, wear.brow)
       : flat !== undefined ? straight(source, rest("spine_03"), rest("pelvis"), flat, piece === "head" ? rest("neck_01").y - 0.02 : Infinity)
       : source;
-    list.push({ g, tile, tint, kind: /hair|brows|eyes|apron|skirt|torso|legs|shorts|bandeau|bib|kilt|robe|poncho|cape|loincloth/.test(piece) ? NO_LINE : 0 });
+    const made = !suited ? g : piece === "head" && sex === "male" ? stubble(g, part("eyes")) : piece === "hair_parted" ? tousled(g, part("eyes")) : g;
+    list.push({ g: made, tile, tint, kind: /hair|brows|eyes|apron|skirt|torso|legs|shorts|bandeau|bib|kilt|robe|poncho|cape|loincloth/.test(piece) ? NO_LINE : 0 });
     if (/tunic|skirt|trousers|apron|vest|coat|torso|robe|kilt|bib|poncho|cape|shorts/.test(piece)) cloud.push(g.getAttribute("position").array as Float32Array);
   }
   if (wear.beard !== undefined) list.push({ g: beard(part("head"), part("eyes")), tile: "hair", tint: wear.beard, kind: NO_LINE });

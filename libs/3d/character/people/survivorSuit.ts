@@ -9,7 +9,7 @@ import { inflate, smooth, subdivide, weld } from "./suitSurface.ts";
 import { grime, Sewing, type Spot, v } from "./suitSew.ts";
 import { survivorKit } from "./survivorKit.ts";
 
-export const CLOTH = 0xd9d0b8, RUST = 0xa84c2c, BROWN = 0x8a5c38, DARK = 0x57402e, GREY = 0x8d8f8c;
+export const CLOTH = 0xc4b99e, CANVAS = 0x9d8d6a, SEAM = 0x4a3c2c, RUST = 0xa84c2c, BROWN = 0x8a5c38, DARK = 0x57402e, GREY = 0x8d8f8c;
 
 /** Where the joints are, in the rest pose. */
 export type Rest = (name: string) => THREE.Vector3;
@@ -96,6 +96,7 @@ function sewn({ sew, rest }: SuitBody): void {
     ring(0.72, 0.07, 0.01, "leather", RUST);
     ring(0.93, 0.15, 0.026, "steel", GREY);
   }
+  seams(sew, rest);
   const thigh = rest("thigh_l"), knee = rest("calf_l");
   const leg = (x: number) => (y: number, a: number): Spot => [v(x, y, 0), v(Math.sin(a), 0, Math.cos(a))];
   // a leather mend on the right thigh, and a tear on the left one sewn with string
@@ -109,5 +110,37 @@ function sewn({ sew, rest }: SuitBody): void {
   for (let i = 0; i < 6; i++) {
     const t = 0.06 + i * 0.176;
     sew.hose([at(t - 0.04, -0.13), at(t, 0).addScaledVector(v(0, 0, 1), 0.006), at(t + 0.04, 0.13)], 0.004, "rope", 0x9a7440);
+  }
+}
+
+/** The stitched seams, the front closing, the yoke of canvas, the hems above the boots and the thigh pocket. */
+function seams(sew: Sewing, rest: Rest): void {
+  const waist = rest("pelvis").y + 0.1, neck = rest("neck_01").y, knee = rest("calf_l").y, ankle = rest("foot_l").y, thigh = rest("thigh_l").x;
+  const line = (spots: Spot[], wide = 0.011, tint = SEAM) => sew.strap(spots, wide, "leather", tint, 0.0045, 30);
+  // a second layer over the upper chest and back, hemmed
+  sew.laid(36, 6, (u, w) => trunk(neck - 0.13 + 0.1 * w, u * Math.PI * 2), (_, w) => w > 0.99 ? 0.002 : 0.009, "wrap", CANVAS, 8);
+  line(Array.from({ length: 13 }, (_, i) => trunk(neck - 0.132, i / 12 * Math.PI * 2)), 0.014);
+  // the closing down the front, a flap with its stitches
+  line([trunk(neck - 0.04, 0), trunk(waist + 0.02, 0)], 0.03, 0x8c7e62);
+  for (const x of [-0.016, 0.016]) line([[v(x, neck - 0.05, 0), v(0, 0, 1)], [v(x, waist + 0.03, 0), v(0, 0, 1)]], 0.005);
+  for (const a of [1.55, -1.55]) line([trunk(neck - 0.16, a), trunk(waist, a)]);
+  for (const k of [1, -1]) {
+    const x = thigh * k, side = v(k, 0, 0), out = v(0.75 * k, 0, 0.66).normalize();
+    line([[v(x, waist - 0.08, 0), side], [v(x, knee + 0.1, 0), side], [v(x, knee - 0.12, 0), side], [v(x, ankle + 0.24, 0), side]]);
+    line([[v(x, knee + 0.26, 0), v(0, 0, -1)], [v(x, knee + 0.1, 0), v(0, 0, -1)]]);
+    // the hem, turned twice, where the leg is pulled into the boot
+    for (const [y, tint] of [[ankle + 0.245, CANVAS], [ankle + 0.222, SEAM]]) {
+      sew.laid(20, 2, (u, w) => [v(x, y + (w - 0.5) * 0.02, -0.02), v(Math.sin(u * Math.PI * 2), 0, Math.cos(u * Math.PI * 2))], (_, w) => w === 0.5 ? 0.012 : 0.004, "wrap", tint, 8);
+    }
+    if (k < 0) continue;
+    const pocket = (dy: number, high: number, up: number, tint: number) =>
+      sew.pad((u, w) => [v(x, knee + dy + high * w, 0), v(Math.sin(u * 1.1 - 0.55 + Math.atan2(out.x, out.z)), 0, Math.cos(u * 1.1 - 0.55 + Math.atan2(out.x, out.z)))], up, "wrap", tint);
+    pocket(0.12, 0.13, 0.022, CANVAS);
+    pocket(0.215, 0.05, 0.03, 0x86744f);
+  }
+  for (const side of ["l", "r"]) {
+    const a = rest(`upperarm_${side}`), b = rest(`hand_${side}`);
+    const under = (t: number): Spot => [a.clone().lerp(b, t), v(0, -0.7, -0.7).normalize()];
+    line([under(0.12), under(0.4), under(0.65), under(0.82)]);
   }
 }

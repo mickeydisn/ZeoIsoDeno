@@ -21,6 +21,8 @@ export interface Cell extends Figure {
   const w = Math.round(wide * pixels), h = Math.round(high * pixels);
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   useFilmLight(renderer);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setClearColor(0x6b6a4e, 1);
   renderer.setSize(w, h);
   const out = document.createElement("canvas"), ctx = out.getContext("2d")!;
@@ -31,9 +33,16 @@ export interface Cell extends Figure {
   const herd = new Herd();
   for (const [r, row] of rows.entries()) {
     for (const [i, cell] of row.entries()) {
-      const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(LIGHT.sun, LIGHT.sunOn);
-      sun.position.set(-5, 9, 6);
-      scene.add(sun, new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyOn), herd.group);
+      // one warm light from the side, the same for everyone, with its cast shadow on the ground
+      const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(0xffdcae, LIGHT.sunOn);
+      sun.position.set(-6, 6.5, 4);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 });
+      sun.shadow.normalBias = 0.015;
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20).rotateX(-Math.PI / 2), new THREE.MeshPhongMaterial({ color: 0x6b6a4e, shininess: 0 }));
+      floor.receiveShadow = true;
+      scene.add(sun, floor, new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyOn), herd.group);
       herd.put(cell, new THREE.Matrix4().makeRotationY(cell.turn));
       herd.done();
       const camera = new THREE.OrthographicCamera(-wide / 2, wide / 2, high / 2, -high / 2, 0.1, 80);

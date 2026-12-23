@@ -323,6 +323,8 @@ export class Player {
       this.actLeft -= dt;
       if (name === "Idle") name = this.acting;
     }
+    // aboard he sits down on the deck
+    if (name === "Idle" && this.boat) name = "Sit";
     if (name === "Idle") {
       // standing: calm Idle, and now and then a short gesture
       this.idleTime += dt;
