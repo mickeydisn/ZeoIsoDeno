@@ -283,7 +283,7 @@
 .jeu-learning .zo-mini { display: none; }
 
 /* a new rank of the place: a dark panel with a gold edge, high up so the feast stays in sight */
-.jeu-rank { position: fixed; z-index: 40; left: 50%; top: 150px; transform: translateX(-50%); min-width: min(360px, 90%); padding: 6px 28px 10px; text-align: center; background: rgba(24, 22, 20, .92); border: 2px solid #d9ad4a; border-radius: 8px; color: #f1e8d4; box-shadow: 0 6px 18px rgba(0, 0, 0, .4); pointer-events: none; animation: jeu-rank 9s ease-out forwards; }
+.jeu-rank { position: fixed; z-index: 40; left: 50%; bottom: 110px; transform: translateX(-50%); min-width: min(360px, 90%); padding: 6px 28px 10px; text-align: center; background: rgba(24, 22, 20, .92); border: 2px solid #d9ad4a; border-radius: 8px; color: #f1e8d4; box-shadow: 0 6px 18px rgba(0, 0, 0, .4); pointer-events: none; animation: jeu-rank 9s ease-out forwards; }
 .jeu-rank small, .jeu-rank span { display: block; font-size: 16px; }
 .jeu-rank b { display: block; font-size: 30px; color: #ffd873; line-height: 1.15; }
 @keyframes jeu-rank { 0% { opacity: 0; transform: translate(-50%, -20px) scale(.9); } 6% { opacity: 1; transform: translate(-50%, 0) scale(1.06); } 10% { transform: translate(-50%, 0) scale(1); } 90% { opacity: 1; } 100% { opacity: 0; } }
