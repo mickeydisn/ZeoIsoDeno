@@ -7,7 +7,8 @@ import { fieldStage } from "../../../../../libs/engine/game/crops.ts";
 import { TOWN_KIT } from "../../../../../libs/engine/generator/voxelBuilding/placeable/ruleModels.ts";
 import { modelOf } from "../../../../../libs/engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { fieldPicture } from "../../../../../libs/engine/asset/isoLife/nature.ts";
-import { walkerAt } from "../../../../../libs/engine/game/townDay.ts";
+import type { Box } from "../../../../../libs/engine/game/solids.ts";
+import { cartAt, walkerAt } from "../../../../../libs/engine/game/townDay.ts";
 import { townPeople, townRank } from "../../../../../libs/engine/game/townLife.ts";
 import { planCover, type PlanThing, type TownPlan, townPlan } from "../../../../../libs/engine/game/townPlan.ts";
 import type { Trade } from "../../../../../libs/engine/game/trades.ts";
@@ -26,6 +27,8 @@ const WALKERS = 30;
 /** Seconds between two places sent for a walker; the worker moves it in between. */
 export const WALK_STEP = 0.25;
 const TRADES: Trade[] = ["none", "farmer", "builder", "cook"];
+/** Seconds a new house stays a site (as the 3D scaffolds), and between two houses of a town that rises a rank. */
+const SCAFFOLD = 10, EACH = 0.7;
 /** The way a front looks at turn 0 to 3: south, west, north, east (townLaying.ts). */
 const FRONTS = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 
@@ -43,10 +46,17 @@ interface Drawn {
   cover: string[];
   /** The tiles a click opens the town on. */
   tiles: Set<string>;
+  /** What stops a walker: the buildings and the fences; streets and gates stay open. */
+  boxes: Box[];
+  /** The houses, by id of their sprite: when each is finished (seconds of the page). */
+  ready: Map<string, number>;
+  homes: number;
+  rank: number;
 }
 
 export class Towns {
   private drawn = new Map<number, Drawn>();
+  private now = 0;
 
   constructor(private ground: TownGround) {}
 
@@ -57,16 +67,26 @@ export class Towns {
     if (old?.key === key) return old;
     const plan = townPlan(t, townSizes(rules), this.ground.wet, this.ground.wet);
     const gone = new Set(this.ground.dropped(t).map((a) => `${a.x},${a.y}`));
-    const things: SceneThing[] = [], tiles = new Set<string>();
-    let n = 0;
+    const things: SceneThing[] = [], tiles = new Set<string>(), boxes: Box[] = [], ready = new Map<string, number>();
+    const stop = (x: number, y: number, w: number, h: number) => boxes.push({ x0: x, z0: y, x1: x + w, z1: y + h });
+    let n = 0, house = 0;
+    const grown = old && townRank(t) > old.rank, before = old ? [...old.ready.values()] : [];
     const draw = (build: string, x: number, y: number, r = 0, w = 1, h = 1) => {
       const def = rules.builds.find((b) => b.id === build);
       const model = TOWN_KIT.includes(build) ? build : def && modelOf(def, Math.abs(Math.round(x * 7 + y)), Math.max(s.age, def.age));
-      if (model) things.push({ kind: "sprite", id: `town-${t.id}-${n++}`, label: `bld_${model}`, x, y, w, h, dir: turnDir(r, w, h), clear: true });
+      if (!model) return;
+      const lit = def && !TOWN_KIT.includes(build) ? { over: [{ label: `lit_${model}`, dx: 0, dy: 0, glow: true }] } : {};
+      things.push({ kind: "sprite", id: `town-${t.id}-${n++}`, label: `bld_${model}`, x, y, w, h, dir: turnDir(r, w, h), clear: true, ...lit });
     };
     for (const a of plan.things) {
       if (gone.has(`${a.x},${a.y}`)) continue;
+      // a new home rises alone, a new rank the whole street; nothing rises when the game loads
+      if (a.house) {
+        const i = house++;
+        ready.set(`town-${t.id}-${n}`, !old ? 0 : grown ? this.now + SCAFFOLD + i * EACH : i >= old.homes ? this.now + SCAFFOLD : before[i] ?? 0);
+      }
       draw(a.build, a.x, a.y, a.r, a.w, a.h);
+      stop(a.x + 0.15, a.y + 0.15, a.w - 0.3, a.h - 0.3);
       for (let j = 0; j < a.h; j++) for (let i = 0; i < a.w; i++) tiles.add(`${a.x + i},${a.y + j}`);
     }
     for (const p of plan.props) {
@@ -74,12 +94,16 @@ export class Towns {
         const label = fieldPicture(fieldStage({ ...p, garden: p.type === "garden" }, s.time, rules.settings.dayMinutes));
         for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) things.push({ kind: "sprite", id: `town-${t.id}-${n++}`, label, x: p.x + i, y: p.y + j, w: 1, h: 1, dir: "NE" });
         if (p.type === "field") draw("bourgade_scarecrow", p.x + (p.w >> 1), p.y + 1);
-      } else if (p.type === "stall") draw("bourgade_stall", p.x, p.y, 0, 2, 1);
-      else if (p.type === "well") draw("bourgade_well", p.x, p.y);
-      else if (p.type === "logs") { for (let i = 0; i < p.w; i++) draw("tas_de_bois", p.x + i, p.y); } else {
+      } else if (p.type === "stall") draw("bourgade_stall", p.x, p.y, 0, 2, 1), stop(p.x + 0.1, p.y + 0.2, 1.8, 0.6);
+      else if (p.type === "well") draw("bourgade_well", p.x, p.y), stop(p.x + 0.2, p.y + 0.2, 0.6, 0.6);
+      else if (p.type === "logs") for (let i = 0; i < p.w; i++) draw("tas_de_bois", p.x + i, p.y), stop(p.x + i + 0.15, p.y + 0.15, 0.7, 0.7);
+      else {
         // rails north, south and east of the yard, a gate on its south side
         for (let i = 0; i < p.w; i++) draw("bourgade_fence", p.x + i, p.y - 0.5), draw(i === 1 ? "bourgade_gate" : "bourgade_fence", p.x + i, p.y + p.h - 0.5);
         for (let j = 0; j < p.h; j++) draw("bourgade_fence", p.x + p.w - 0.5, p.y + j, 1);
+        // the gate (second tile of the south side) is left open
+        stop(p.x, p.y - 0.1, p.w, 0.2), stop(p.x + p.w - 0.1, p.y, 0.2, p.h);
+        stop(p.x, p.y + p.h - 0.1, 1, 0.2), stop(p.x + 2, p.y + p.h - 0.1, p.w - 2, 0.2);
       }
     }
     const paving = Object.fromEntries(Object.entries(plan.paving).filter(([k]) => !s.paths[k]));
@@ -87,7 +111,9 @@ export class Towns {
     things.push(...streets.map((p) => ({ ...p, id: `town-${t.id}-${p.id}` })));
     for (const k of Object.keys(paving)) tiles.add(k);
     if (plan.port) this.harbour(plan.port, townRank(t), draw);
-    const d = { key, plan, things, cover: planCover(plan), tiles };
+    // the crane stands on the bank
+    for (const a of things) if (a.kind === "sprite" && a.label === "bld_bourgade_crane") stop(a.x + 0.3, a.y + 0.3, a.w - 0.6, a.h - 0.6);
+    const d = { key, plan, things, cover: planCover(plan), tiles, boxes, ready, homes: house, rank: townRank(t) };
     this.drawn.set(t.id, d);
     return d;
   }
@@ -111,16 +137,42 @@ export class Towns {
   /** The things of the towns near `near`; `now` in seconds. */
   things(s: GameState, rules: Rules, near: Point[], now: number): SceneThing[] {
     const clock = clockOf(s.time, rules.settings, s.clockStart), out: SceneThing[] = [];
+    this.now = now;
     for (const t of s.towns ?? []) {
       if (!near.some((p) => Math.max(Math.abs(t.x - p.x), Math.abs(t.y - p.y)) < TOWN_FAR)) continue;
       const d = this.lay(s, rules, t);
-      out.push(...d.things);
+      out.push(...d.things.map((a) => {
+        const left = (d.ready.get(a.id) ?? 0) - now;
+        if (left <= 0 || a.kind !== "sprite") return a;
+        const side = Math.max(1, Math.min(3, Math.max(a.w, a.h))), step = Math.max(0, Math.min(4, Math.floor((1 - left / SCAFFOLD) * 5)));
+        return { ...a, label: `site_${side}_${step}`, dir: "NE" as const, over: [] };
+      }));
+      out.push(...this.carts(s, rules, t, now));
       for (let i = 0; i < Math.min(townPeople(t), WALKERS); i++) {
         const walker = this.walker(d.plan, t.id, i, clock, now);
         if (walker) out.push(walker);
       }
     }
     return out;
+  }
+
+  /** The cart of each link by land, coming to the edge of the square and leaving (as the 3D). */
+  private carts(s: GameState, rules: Rules, t: Town, now: number): SceneSprite[] {
+    const def = rules.builds.find((b) => b.id === "carriage"), model = def && modelOf(def, 1, Math.max(s.age, def.age));
+    if (!model) return [];
+    return (s.links ?? []).flatMap((l): SceneSprite[] => {
+      // boats are drawn apart
+      if (l.cut || (l.a !== t.id && l.b !== t.id) || rules.links?.find((d) => d.id === l.kind)?.water) return [];
+      const other = s.towns?.find((o) => o.id === (l.a === t.id ? l.b : l.a)), side = (other?.x ?? t.x - 1) > t.x ? 1 : -1, c = cartAt(now, l.id);
+      if (c.away >= 30) return [];
+      const x = Math.round((t.x + side * (3 + c.away)) * 10) / 10;
+      return [{ kind: "sprite", id: `town-${t.id}-cart-${l.id}`, label: `bld_${model}`, x, y: t.y, w: 1, h: 1, dir: side * (c.coming ? -1 : 1) > 0 ? "NE" : "SW" }];
+    });
+  }
+
+  /** What stops a walker near a point. */
+  solids(x: number, y: number): Box[] {
+    return [...this.drawn.values()].flatMap((d) => d.boxes.filter((b) => x > b.x0 - 2 && x < b.x1 + 2 && y > b.z0 - 2 && y < b.z1 + 2));
   }
 
   private walker(plan: TownPlan, town: number, i: number, k: { hour: number; rise: number; set: number }, now: number): SceneSprite | null {
