@@ -153,7 +153,7 @@ export class Player {
       if (Date.now() > end) return false;
       const plant = await this.ask(`(() => { const p = __iso.scene.walk.pos, l = __iso.land(), tried = ${JSON.stringify(tried)}; let best = null, d = 1e9;
         const gives = (q) => { let best = null, top = -1; for (const h of __jeu.rules.harvest) { if (h.sheet !== q.sheet) continue; const n = h.label === undefined ? 0 : h.label === q.label ? 1e4 : h.label.endsWith("*") && q.label.startsWith(h.label.slice(0, -1)) ? h.label.length : -1; if (n > top) top = n, best = h; } return best?.gives?.id ?? ""; };
-        for (let x = -40; x <= 40; x++) for (let y = -40; y <= 40; y++) { const q = l.plantAt(Math.floor(p.x) + x, Math.floor(p.y) + y); if (q && Math.hypot(x, y) < d && gives(q) === "${item}" && !tried.includes(q.x + "," + q.y)) d = Math.hypot(x, y), best = q; } return best; })()`);
+        for (let x = -40; x <= 40; x++) for (let y = -40; y <= 40; y++) { const q = l.plantAt(Math.floor(p.x) + x, Math.floor(p.y) + y); if (q && Math.hypot(x, y) < d && (gives(q) === "${item}" || __jeu.rules.harvest.some((h) => h.find?.id === "${item}" && h.gives?.id === gives(q))) && !tried.includes(q.x + "," + q.y)) d = Math.hypot(x, y), best = q; } return best; })()`);
       if (!plant) return false;
       tried.push(`${plant.x},${plant.y}`);
       if (!await this.walkTo(plant.x + 0.5, plant.y + 0.5, 1.5)) continue;
