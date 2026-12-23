@@ -135,3 +135,10 @@ Lines added and removed since your first commit. The new files are not listed he
 - **How it plays**: `web/soundWorker.ts` computes all sounds once the world is entered; until one is ready the old bip
   plays. At most 24 sounds at once, 3 of the same, pitch within 4 % (tunes keep theirs).
 
+
+## Saves and lands of a new game
+- `libs/web/gameUi/packedStore.ts` is the one store of the game page: big values are compressed (`pack.ts`, about 6 to 8
+  times), plain values of older versions are read as they are and packed once. A save that cannot be written keeps the one
+  before and tells the player (`start/saveProblem.ts`): no room left, or the same game written by another tab.
+- A new game has its own land, said by a code (`libs/engine/generator/map/lands.ts`); `landPicture.ts` draws the small
+  map in `web/landWorker.ts`. The older saves stay on `vallee495`.

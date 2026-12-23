@@ -1,3 +1,5 @@
+import type { LandShape } from "./shape.ts";
+
 /**
  * Map generator config: the values of iso-game/map/factory, one object per
  * step of the terrain, saved as one JSON file per step in
@@ -44,6 +46,8 @@ export interface WorldConf {
   chunkBorder: number;
   /** Passes of the 8-neighbour level average (the old chunk smoothing). */
   smoothPasses: number;
+  /** Only on a drawn land, never in a config file (lands.ts). */
+  shape?: LandShape;
 }
 
 // ---------- noise ----------

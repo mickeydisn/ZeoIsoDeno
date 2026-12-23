@@ -6,7 +6,7 @@
  */
 import { reduce, newGame, type NewGameOptions } from "@iso-engine/game/state.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
-import { AUTO_EVERY, dropAuto, writeAuto } from "./saves.ts";
+import { AUTO_EVERY, dropAuto, dropOtherAuto, writeAuto } from "./saves.ts";
 import type { Action, GameEvent, GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
 
 /** The part of `localStorage` the session uses (tests give their own). */
@@ -14,7 +14,13 @@ export interface Store {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem(key: string): void;
+  /** The list of the keys, when the store has one (to make room). */
+  readonly length?: number;
+  key?(index: number): string | null;
 }
+
+/** Why the game could not be written: no room left, or another tab plays the same game. */
+export type SaveTrouble = "full" | "tabs";
 
 /** The clock sends a tick this often (game seconds), and a move at most this often. */
 export const TICK_EVERY = 0.25;
@@ -32,6 +38,11 @@ export class GameSession {
   onEvents: (events: GameEvent[], action: Action) => void = () => {};
   /** Why the save found was not used (an old or broken file), or "". */
   loadProblem = "";
+  /** Told when a save cannot be written (once, until one is written again). */
+  onTrouble: (trouble: SaveTrouble) => void = () => {};
+  /** The text this tab last read or wrote: anything else there comes from another tab. */
+  private written: string | null = null;
+  private troubled = false;
   private clock = 0;
   private moveClock = 0;
   private dirty = false;
@@ -57,6 +68,7 @@ export class GameSession {
   private read(): GameState | null {
     const text = this.store.getItem(saveKey(this.worldId));
     if (!text) return null;
+    this.written = text;
     const { state, problems } = parse(text);
     if (!state || problems.length) {
       this.loadProblem = problems[0] ?? "save";
@@ -131,31 +143,55 @@ export class GameSession {
     }
   }
 
-  /** Writes the game to the browser now. */
-  save(): void {
+  /** Writes the game to the browser now. False: it was not written, the save before stays as it was. */
+  save(): boolean {
     try {
+      const key = saveKey(this.worldId);
+      const there = this.store.getItem(key);
+      if (there !== null && there !== this.written) return this.trouble("tabs");
       const text = serialize(this.state);
       // a full browser: the autosaves give their room to the game in progress
       for (;;) {
         try {
-          this.store.setItem(saveKey(this.worldId), text);
+          this.store.setItem(key, text);
           break;
         } catch (e) {
-          if (!dropAuto(this.store, this.worldId)) throw e;
+          if (!dropAuto(this.store, this.worldId) && !dropOtherAuto(this.store)) throw e;
         }
       }
+      this.written = text;
+      this.troubled = false;
       this.dirty = false;
       this.ticked = false;
       this.sinceSave = 0;
+      return true;
     } catch (e) {
       console.warn("Game: save failed", e);
+      return this.trouble("full");
     }
   }
 
-  /** A new game in this world: the old save is erased. */
+  private trouble(kind: SaveTrouble): false {
+    this.sinceSave = 0; // tried again later, not at every frame
+    this.sinceChange = 0;
+    if (!this.troubled) {
+      this.troubled = true;
+      this.onTrouble(kind);
+    }
+    return false;
+  }
+
+  /** The player keeps this tab's game: it is written over the other tab's one. */
+  takeOver(): boolean {
+    this.written = this.store.getItem(saveKey(this.worldId));
+    this.troubled = false;
+    return this.save();
+  }
+
+  /** A new game in this world: it is written over the old save. */
   restart(options: NewGameOptions = {}): void {
     this.state = newGame(this.rules, { ...options, world: this.worldId });
-    this.store.removeItem(saveKey(this.worldId));
+    this.written = this.store.getItem(saveKey(this.worldId));
     this.dirty = true;
     this.save();
   }

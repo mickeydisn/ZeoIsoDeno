@@ -27,6 +27,7 @@ import {
   type SpecialBiome,
 } from "./types.ts";
 
+import { shaper } from "./shape.ts";
 import { type CompiledDeposits, compileDeposits, depositAmount, depositAt } from "./deposits.ts";
 
 type ColorFn = (lvl: number, flore: number) => [number, number, number];
@@ -286,6 +287,7 @@ export function noiseGrid(cm: CompiledMap, g: Grid): NoiseGrid {
     fHydro = new Float64Array(n),
     fDensity = new Float64Array(n);
   const layers = cm.conf.noise.layers;
+  const shape = cm.conf.world.shape && shaper(cm.conf.world.shape, cm.conf.world.seed);
   for (let j = 0; j < g.h; j++) {
     const y = g.y0 + j * g.step;
     for (let i = 0; i < g.w; i++) {
@@ -298,6 +300,7 @@ export function noiseGrid(cm: CompiledMap, g: Grid): NoiseGrid {
           raw[field][k] = noiseAt(cm, layers[key], wx, wy);
         } else raw[field][k] = noiseAt(cm, layers[key], x, y);
       }
+      if (shape) [raw.rLvl[k], raw.rPeak[k]] = shape(x, y, raw.rLvl[k], raw.rPeak[k]);
       // getFunc*: byte of the raw value (the game computes the raw value again: same number).
       fHydro[k] = raw.rHydro[k] * 256 & 0xFF;
       fTemp[k] = raw.rTemp[k] * 256 & 0xFF;
