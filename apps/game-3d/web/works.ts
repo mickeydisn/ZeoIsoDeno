@@ -28,7 +28,7 @@ import { woodPaths, woodStyle } from "./logPath.ts";
 import { SIGN_SIZE, signMaterial } from "./stuckSign.ts";
 import { lookOf } from "../../../libs/web/gameUi/status.ts";
 import { type Family, levelGeometry, TALLER } from "./levelDress.ts";
-import { BLOCKS, eraModel, HUTS } from "@iso-engine/game/eraLook.ts";
+import { cellsAt, modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
 import { BuildingModels } from "./buildingGeometry.ts";
 import { TownBatch } from "./townBatch.ts";
@@ -46,22 +46,9 @@ import { PEOPLE_WEATHER } from "../../../libs/3d/character/people/matter.ts";
 import { WEATHER } from "../../../iso-game/3d/weather.ts";
 import { citizenTrade, type Trade } from "@iso-engine/game/trades.ts";
 
-/** Steepest ground under a building, from its lowest to its highest corner (3D units). */
-const MAX_SLOPE = 0.75;
+export { cellsAt, modelOf };
+
 /** Points per tile side of the drawn paths. */
-
-/** The model of a building of the rules (number `n` when it is known), or null: it cannot be placed yet. */
-export function modelOf(def: BuildDef, n = 0, age = 1): string | null {
-  // numbers in a row do not give the same front twice
-  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : def.building === "immeuble_a" ? BLOCKS[n % BLOCKS.length] : eraModel(def, age);
-  return PLACEABLES.some((p) => p.id === id) ? id : null;
-}
-
-/** The tiles a building takes when the mouse is at `at` (3D point): centred on it. */
-export function cellsAt(model: string, at: { x: number; z: number }): Point[] {
-  const { w, h } = footprintSize(model);
-  return footprint(model, { x: Math.round(at.x - w / 2), y: Math.round(at.z - h / 2) });
-}
 
 interface Shown {
   key: string;
@@ -167,19 +154,7 @@ export class Works {
 
   /** Lowest, highest and mean ground of a set of tiles, and whether water or a building of the world is there. Null: not loaded. */
   groundOf(cells: Point[]): { y: number; slope: number; dry: boolean } | null {
-    let lo = Infinity, hi = -Infinity, sum = 0, n = 0, dry = true;
-    for (const c of cells) {
-      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
-        const g = this.world.groundAt(c.x + dx, c.y + dy);
-        if (!g) return null;
-        lo = Math.min(lo, g.y);
-        hi = Math.max(hi, g.y);
-        sum += g.y;
-        n++;
-        dry &&= g.dry;
-      }
-    }
-    return n ? { y: sum / n, slope: hi - lo, dry } : null;
+    return this.world.groundOf(cells);
   }
 
   /** The buildings as the mouse sees them: their tiles, from the ground to the top of their drawing. */
@@ -196,14 +171,7 @@ export class Works {
 
   /** Why the ground refuses a building, as a text code of the rules, or null. */
   blocked(cells: Point[]): string | null {
-    const g = this.groundOf(cells);
-    if (!g || !g.dry) return "water_here";
-    if (g.slope > MAX_SLOPE) return "too_steep";
-    for (const c of cells) {
-      const p = this.world.plantAt(c.x, c.y);
-      if (p && p.sheet === "VoxRock" && !isOre(p.label)) return "plant_in_way"; // a tree is felled by the building, a rock is not
-    }
-    return null;
+    return this.world.blocked(cells);
   }
 
   // ---------- the ghost ----------

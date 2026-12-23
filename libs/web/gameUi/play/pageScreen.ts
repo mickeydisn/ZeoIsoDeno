@@ -1,0 +1,206 @@
+/// <reference lib="dom" />
+/**
+ * The screen of the game in a page: the hud, the tutorial, the day, the windows and the cards, put together in `host`.
+ * It shows what the controller tells and sends back what the player asks; it never changes the game itself.
+ */
+import type { Outing } from "@iso-engine/game/outings.ts";
+import { type Clock, clockText, sunText } from "@iso-engine/game/clock.ts";
+import { say } from "@iso-engine/game/rules.ts";
+import type { GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
+import { bookWindow } from "../book/bookWindow.ts";
+import { AdviceCard } from "../build/adviceCard.ts";
+import { cityWindow } from "../build/cityWindow.ts";
+import { plansWindow } from "../build/plansWindow.ts";
+import { trainsWindow } from "../build/trainsWindow.ts";
+import { buildIconUrl } from "../buildIcons.ts";
+import { showChoice } from "../choiceCard.ts";
+import { DayStrip } from "../day/dayStrip.ts";
+import { dayInfo } from "../day/dayText.ts";
+import { type WindowDef, Windows } from "../dock/windows.ts";
+import { flyToBag } from "../flyReward.ts";
+import { freePanel } from "../freePanel.ts";
+import { HelpCard } from "../help/helpCards.ts";
+import { Hud, type HudHandlers, type Say } from "../hud.ts";
+import { iconUrl } from "../icons.ts";
+import { keyText } from "../keyTexts.ts";
+import { EndScreen } from "../launch/endScreen.ts";
+import { launchWindow } from "../launch/launchWindow.ts";
+import { mapWindow } from "../map/mapWindow.ts";
+import { MiniMap } from "../map/miniMap.ts";
+import { oneBox } from "../oneBox.ts";
+import { OutingView } from "../outingView.ts";
+import { rankBanner } from "../rankBanner.ts";
+import type { GameSession, SaveTrouble, Store } from "../session.ts";
+import { sound } from "../sound.ts";
+import type { StageMode } from "../stage.ts";
+import { saveProblem } from "../start/saveProblem.ts";
+import { travelWindow } from "../travel/travelWindow.ts";
+import { TutorialView } from "../tutorialView.ts";
+import { DetailView } from "./detailView.ts";
+import type { Said } from "./messages.ts";
+import type { PlayScreen, ScreenAsks, ScreenFrame, Spot } from "./screen.ts";
+
+/** The pictures of what was picked fly at most this often (ms). */
+const FLY_EVERY = 450;
+
+type Face<T> = Pick<T, keyof T>;
+/** The hud of a page that has its own look, with the windows and the strip of the day it places itself. */
+export interface ScreenLook {
+  hud: Face<Hud>;
+  windows: Face<Windows>;
+  day: Face<DayStrip>;
+}
+export type MakeLook = (host: HTMLElement, rules: Rules, words: Say, on: HudHandlers, windows: WindowDef[]) => ScreenLook;
+
+const WINDOWS = [plansWindow, mapWindow, bookWindow, launchWindow, travelWindow, trainsWindow, cityWindow];
+
+export class PageScreen implements PlayScreen {
+  hud!: Face<Hud>;
+  tutorial: TutorialView | null = null;
+  day: Face<DayStrip> = new DayStrip();
+  windows: Face<Windows> = new Windows(WINDOWS);
+  private rules: Rules | null = null;
+  private asks!: ScreenAsks;
+  private panel: ReturnType<typeof freePanel> | null = null;
+  private trips!: OutingView;
+  private advice!: AdviceCard;
+  private details = new DetailView();
+  private ending = new EndScreen(() => this.windows.toggle("travel"));
+  private cards = new HelpCard();
+  private mini = new MiniMap(() => this.windows.toggle("map"));
+  private playing = false;
+  private flewAt = 0;
+
+  /** `host`: the element that holds the world. `store`: where the tutorial keeps how far it went. `look`: another hud than the one of the 3D page. */
+  constructor(private host: HTMLElement, private store: Store, private look?: MakeLook) {}
+
+  build(rules: Rules, asks: ScreenAsks): void {
+    this.asks = asks;
+    // the first photos of the build menu compile their own shaders: done while the world loads, not when it first opens
+    for (const d of rules.builds) if ((d.age ?? 1) === 1) buildIconUrl(d);
+    const words = (code: string, vars?: Record<string, string | number>) => keyText(code, say(rules, code, vars), vars);
+    this.panel = freePanel(this.host, asks.session, () => {
+      const s = asks.session();
+      if (s) this.hud.render(s.state);
+    });
+    const own = this.look?.(this.host, rules, words, asks.hud, WINDOWS);
+    if (own) ({ hud: this.hud, windows: this.windows, day: this.day } = own);
+    else this.hud = new Hud(this.host, rules, words, asks.hud);
+    this.tutorial = new TutorialView(rules, words, this.store, { go: (t) => asks.goToThing(t), visit: (n) => asks.visited(n) });
+    this.trips = new OutingView(() => asks.goToOuting());
+    this.advice = new AdviceCard((s) => asks.plan(s));
+    this.hud.root.append(this.trips.root, this.tutorial.root, this.tutorial.arrow, ...(own ? [] : [this.day.root]), this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.cards.root);
+    this.rules = rules;
+    window.addEventListener("keydown", (e) => {
+      if (!this.playing || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
+      if (this.windows.key(e)) e.preventDefault(), sound.play("menu");
+    });
+  }
+
+  get speed(): number {
+    return this.day.speed;
+  }
+
+  get learning(): boolean {
+    return !!this.tutorial?.learning;
+  }
+
+  mode(mode: StageMode, free: boolean): void {
+    this.playing = mode === "player";
+    this.host.classList.toggle("jeu", mode !== "free" && !!this.rules);
+    this.panel?.show(free && mode !== "free");
+    if (this.rules && mode === "free") this.hud.show(false);
+  }
+
+  entered(mode: StageMode, free: boolean): void {
+    this.host.classList.add("jeu");
+    this.hud.show(mode === "player");
+    this.panel?.show(free);
+  }
+
+  setFree(free: boolean): void {
+    if (this.tutorial) this.tutorial.root.hidden = this.tutorial.arrow.hidden = free;
+    this.panel?.show(false);
+  }
+
+  clock(k: Clock, rules: Rules): void {
+    this.hud.setClock(clockText(k, rules.settings), k.hour / 24, k.season, sunText(k));
+  }
+
+  detail(dt: number, on: boolean, s: GameState, rules: Rules, at: (p: Placed) => Point | null): void {
+    if (!this.details.root.isConnected) this.host.append(this.details.root);
+    this.details.on = on;
+    this.details.update(dt, s, rules, at);
+  }
+
+  blink(id: number): void {
+    this.details.blink(id);
+  }
+
+  frame({ dt, state, rules, free }: ScreenFrame): void {
+    this.hud.render(state);
+    showChoice(state, rules, this.asks.hud.act);
+    this.day.render(dayInfo(state, rules));
+    const later = this.asks.windowHost();
+    this.windows.update(later);
+    this.advice.update(later, dt, (code) => say(rules, code));
+    this.mini.update(later, dt);
+    this.ending.update(state, rules);
+    this.cards.update(state, rules, dt, !free && !state.planet && !!this.tutorial?.on);
+    oneBox(this.learning);
+  }
+
+  outing(o: Outing | null, spot: ReturnType<Spot>, held: number, reward: string): void {
+    this.host.classList.toggle("jeu-learning", this.learning);
+    this.hud.root.classList.toggle("storm", o?.kind === "storm");
+    this.trips.update(o, spot, held, reward);
+  }
+
+  teach(s: GameState, tool: string | null, spot: Spot): void {
+    this.tutorial?.update(s, tool, spot);
+  }
+
+  wantBridge(seed: number): void {
+    this.tutorial?.wantBridge(seed);
+  }
+
+  tell(said: Said): void {
+    switch (said.kind) {
+      case "message":
+        return this.hud.message(said.text, said.tone);
+      case "banner":
+        return rankBanner(said.name, said.gives);
+      case "gain":
+        return this.hud.gain(said.item, said.n);
+      case "sound":
+        return void sound.play(said.name);
+      case "cheer": {
+        const builds = (said.builds ?? []).map((id) => this.rules!.builds.find((b) => b.id === id)!).map(buildIconUrl);
+        return this.hud.celebrate(said.text, said.title, [...(said.items ?? []).map(iconUrl), ...builds]);
+      }
+    }
+  }
+
+  fly(item: string, from: Point): void {
+    const now = performance.now();
+    if (now - this.flewAt < FLY_EVERY) return;
+    this.flewAt = now;
+    flyToBag(this.hud.root, from, item);
+  }
+
+  flyOuting(item: string): void {
+    this.trips.fly(item);
+  }
+
+  closeWindow(): boolean {
+    return this.windows.close();
+  }
+
+  windowSays(text: string): void {
+    this.windows.say(text);
+  }
+
+  trouble(trouble: SaveTrouble, session: GameSession): void {
+    saveProblem(trouble, session);
+  }
+}

@@ -3,6 +3,7 @@
  * The ground of a chunk: its smooth or faceted surface, its water and road
  * mask, and the mist over the mountains.
  */
+import { isWetSample, smoothTop } from "@iso-engine/generator/map/ground.ts";
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { type Cells } from "./cells.ts";
@@ -16,21 +17,12 @@ export abstract class ChunkGround extends ChunkState {
   /** Height of the surface at tile (tx, ty): the column top, softened over its neighbours in "natural". */
   protected surfaceY(tx: number, ty: number, own: Chunk, mod: number): number {
     const at = (x: number, y: number) => this.heightAt(x, y, own);
-    if (this.mode !== "natural") return at(tx, ty);
-    // 3 × 3 average, the middle counted twice: terraces become slopes
-    let sum = at(tx, ty), n = 1;
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        sum += at(tx + dx * mod, ty + dy * mod);
-        n++;
-      }
-    }
-    return sum / n;
+    return this.mode !== "natural" ? at(tx, ty) : smoothTop(at, tx, ty, mod);
   }
 
   /** Is sample `i` of `d` water (sea or river)? The same test as `groundAt`. */
   protected isWater(d: Cells, i: number): boolean {
-    return d.peakType[i] === 1 || Math.floor(d.fLvl[i]) < (this.conf?.world.waterLvl ?? 0);
+    return isWetSample(d.fLvl[i], d.peakType[i], this.conf?.world.waterLvl ?? 0);
   }
 
   /** Colour (0-255) of the land around tile (tx, ty): mean of the samples that are neither road nor water, 1 to 3 steps away. */

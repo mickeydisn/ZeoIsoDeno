@@ -1,0 +1,89 @@
+/*
+ * The screens round the game (libs/web/gameUi/menus.ts: loading, title, new game, saves, options, story, pause) and its
+ * two large windows (researches, orders), in the look of the iso game: grey rounded panels, thick buttons, no wood.
+ */
+.zm-root {
+  --zm-ink: #fff; --zm-dim: #d2d2d6; --zm-line: #232325; --zm-panel: rgba(58, 58, 58, .98); --zm-gold: #ffc94a; --zm-ok: #8fe08a; --zm-bad: #ff9d88;
+  position: fixed; z-index: 2500; font-family: var(--i2-font); font-weight: 600; text-align: left;
+}
+.zm-root h1, .zm-root h2, .zm-root h3, .zm-root h4 { font-family: var(--i2-font); font-weight: 800; letter-spacing: 0; text-transform: none; text-shadow: none; }
+.zm-dim { background: rgba(24, 24, 26, .6); }
+.zm-rope { display: none; }
+.zm-panel, .zm-load-card { border: 0; border-radius: 22px; background: var(--zm-panel); box-shadow: 0 0 0 2px #232325, 0 8px 0 2px rgba(0, 0, 0, .3); outline: none; }
+.zm-panel::before, .zm-panel::after, .zm-btn::before, .zm-btn::after { content: none; }
+.zm-panel h2 { color: #fff; }
+.zm-panel h3 { color: var(--zm-gold); }
+.zm-btn { min-height: 42px; padding: 6px 18px; border: 0; border-radius: 21px; background: #000; color: #fff; font-weight: 700; text-shadow: none; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); transition: scale .12s ease, background .15s ease; }
+.zm-btn:hover:not(:disabled) { background: #1d1d1f; box-shadow: inset 0 0 0 2px var(--zm-gold), 0 3px 0 rgba(0, 0, 0, .35); }
+.zm-btn:active:not(:disabled) { scale: .96; }
+.zm-btn.primary { background: #357f47; }
+.zm-btn.primary:hover:not(:disabled) { background: #3f9354; }
+.zm-btn.danger { background: #a63d2a; }
+.zm-btn.on { background: var(--zm-gold); color: #26262b; }
+.zm-btn:disabled { background: #55555a; color: #a9a9ae; box-shadow: none; opacity: 1; cursor: not-allowed; }
+.zm-btn:focus-visible { outline: 3px solid var(--zm-gold); outline-offset: 2px; }
+.zm-btn.small { min-height: 38px; border-radius: 19px; padding: 4px 14px; }
+
+/* title: the land lives behind, the name is big and round */
+.zm-title { gap: 20px; background: linear-gradient(180deg, rgba(20, 24, 18, .5), rgba(20, 24, 18, .1) 45%, rgba(20, 24, 18, .5)); }
+.zm-brand { text-align: center; }
+.zm-brand h1 { margin: 0; font-size: clamp(54px, 12vh, 96px); line-height: 1; font-weight: 900; color: #fff; -webkit-text-stroke: 10px #2b2b2e; paint-order: stroke fill; filter: drop-shadow(0 6px 0 #2b2b2e); }
+.zm-brand p { margin: 12px 0 0; padding: 4px 16px; border-radius: 16px; background: rgba(43, 43, 46, .85); color: #fff; text-shadow: none; }
+.zm-title .zm-menu { box-sizing: border-box; width: min(430px, 92vw); padding: 16px 18px 18px; border-radius: 24px; background: var(--zm-panel); box-shadow: 0 0 0 2px #232325, 0 8px 0 2px rgba(0, 0, 0, .3); }
+.zm-title .zm-meta { max-width: none; margin: 0; text-shadow: none; font-size: .88em; }
+.zm-menu { gap: 9px; }
+.zm-menu .zm-btn.big { width: 100%; box-sizing: border-box; min-height: 46px; border-radius: 23px; }
+.zm-bar { height: 12px; border: 0; border-radius: 6px; background: #1b1b1d; }
+.zm-bar.big { height: 20px; border-radius: 10px; }
+.zm-bar i { border-radius: inherit; background: var(--zm-ok); }
+.zm-loading { background: linear-gradient(#6fb7dd, #8fc56f 62%, #6fa551); }
+.zm-story { background: #2b2b2e; }
+.zm-toast { border: 0; border-radius: 22px; background: rgba(0, 0, 0, .88); color: #fff; }
+
+/* options, saves, games */
+.zm-head { border: 0; padding: 0 2px 10px; background: none; }
+.zm-root input[type=range] { accent-color: var(--zm-gold); height: 30px; }
+.zm-root input[type=text] { min-height: 42px; box-sizing: border-box; padding: 0 14px; border: 2px solid #6b6b70; border-radius: 14px; background: #2a2a2c; color: #fff; font: inherit; }
+.zs-key { border: 0; border-radius: 12px; background: #4b4b4e; }
+.zl-page { border: 0; border-radius: 14px; background: #4b4b4e; }
+
+/* new game */
+.ng-map { border: 5px solid #2a2a2c; border-radius: 16px; }
+.ng-card, .ng-hero, .ng-game { border: 0; border-radius: 14px; background: #4b4b4e; color: #fff; }
+.ng-card:hover { background: #5a5a5e; }
+.ng-card.on, .ng-card[aria-checked=true], .ng-card[aria-pressed=true] { background: #1f1f21; box-shadow: 0 0 0 3px var(--zm-gold); }
+.ng-swatch { border-radius: 50%; }
+.ng-game { padding: 10px 14px; }
+.ng-game > :nth-child(2) { flex: 1; }
+.zm-panel:has(.ng-games) { height: auto; }
+.zm-panel.zm-small > h2 { margin: 0 0 14px; }
+
+/* researches and orders: their small buttons are in the tabs Savoir and Ville */
+.zm-root .zm-mini, .zm-root .zo-mini { display: none; }
+.zr-panel, .zo-panel { padding: 14px; gap: 12px; }
+.zr-head h2 { flex: 1; }
+.zr-head u { display: none; }
+.zr-x { width: 42px; height: 42px; border: 0; border-radius: 50%; background: #000; font-weight: 800; }
+.zr-all { height: 42px; padding: 0 16px; border: 0; border-radius: 21px; background: #000; font-weight: 700; }
+.zr-now, .zr-detail, .zr-scroll, .zo-row, .zo-card { border-radius: 14px; background: #2a2a2c; box-shadow: none; }
+.zr-detail h3 { border-radius: 14px 14px 0 0; background: var(--zm-gold); color: #26262b; font-weight: 800; }
+.zr-detail h3.known { background: #8fe08a; }
+.zr-detail h3.running { background: #8fd0ee; }
+.zr-detail h3.blocked { background: #e79a86; }
+.zr-big { border-radius: 14px; background-color: #4b4b4e; box-shadow: none; }
+.zr-next button { border: 0; border-radius: 10px; background: #4b4b4e; }
+.zr-go button { border: 0; border-radius: 22px; background: #357f47; color: #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); font-family: var(--i2-font); font-weight: 800; }
+.zr-go button:hover { background: #3f9354; }
+.zr-go button:disabled { background: #55555a; color: #a9a9ae; box-shadow: none; }
+.zr-note.bad { border-radius: 14px; background: #7a3527; color: #fff; }
+.zr-card { overflow: hidden; border: 0; border-radius: 14px; background: #4b4b4e; box-shadow: 0 0 0 2px #1b1b1d, 0 4px 0 1px rgba(0, 0, 0, .35); }
+.zr-card.sel { box-shadow: 0 0 0 4px var(--zm-gold); }
+.zr-face { background: #6b6250; box-shadow: none; }
+.zr-card.known .zr-face { background: #357f47; }
+.zr-card.running .zr-face { background: #33708f; }
+.zr-card.blocked .zr-face { background: #55555a; }
+.zr-pay { border: 0; background: #1f1f21; }
+.zr-price .ok b { color: var(--zm-ok); }
+.zr-price .no b { color: var(--zm-bad); }
+.zr-link { stroke: #7b7b80; stroke-width: 4; }
+.zr-link.on { stroke: var(--zm-ok); }

@@ -1,0 +1,97 @@
+/**
+ * The plants shown or hidden: those the player took (`state.harvested`), and those under what is built.
+ * It keeps what is hidden now, so that only the differences are asked of the scene.
+ */
+import { tileKey } from "@iso-engine/game/graph.ts";
+import type { GameEvent, GameState } from "@iso-engine/game/types.ts";
+import type { GameScene, PlantSeen } from "./scene.ts";
+
+/** An ore deposit: counted in pieces, it never grows back. */
+export const isOre = (label: string): boolean => label.startsWith("vox_ore_");
+
+/** A plant with no trunk, drawn like the trees: a building or a trail clears it. */
+const isShrub = (p: PlantSeen | null): boolean => !!p?.tree && /bush|fern|reed/.test(p.label);
+
+const xy = (key: string) => key.split(",").map(Number) as [number, number];
+
+export class PlantKeeper {
+  /** Tiles whose plants are shown taken now ("x,y"). */
+  private applied = new Set<string>();
+  /** Tiles under a building or a path. */
+  private covered = new Set<string>();
+
+  constructor(private scene: GameScene) {}
+
+  /** Another ground: every plant stands again. */
+  clear(): void {
+    this.applied.clear();
+    this.covered.clear();
+    this.scene.draw.forgetPlants();
+  }
+
+  /** The plants shown taken are the state's `harvested`; the ones that differ are hidden or grown. */
+  syncTaken(s: GameState): void {
+    const want = new Set(Object.keys(s.harvested)), { draw } = this.scene;
+    for (const k of [...this.applied]) {
+      if (want.has(k)) continue;
+      this.applied.delete(k);
+      draw.grow(...xy(k));
+    }
+    for (const k of want) {
+      if (this.applied.has(k)) continue;
+      this.applied.add(k);
+      draw.hide(...xy(k), true);
+    }
+  }
+
+  /** The plants under the buildings and the paths are hidden, and come back when these go. */
+  syncCovered(s: GameState): void {
+    const { land, draw } = this.scene, want = new Set(Object.keys(s.paths));
+    for (const p of s.placed) for (const c of p.cells) want.add(tileKey(c.x, c.y));
+    // a shrub stands on the corner of its tile: the ones on the far corners lean over what was built
+    for (const k of [...want]) {
+      const [x, y] = xy(k);
+      for (const [ax, ay] of [[x + 1, y], [x, y + 1], [x + 1, y + 1]]) if (isShrub(land.plantAt(ax, ay))) want.add(tileKey(ax, ay));
+    }
+    // the slabs of ore beside a paved street spread over its pavement
+    for (const k of draw.streets(s)) {
+      const [x, y] = xy(k);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (isOre(land.plantAt(x + dx, y + dy)?.label ?? "")) want.add(tileKey(x + dx, y + dy));
+    }
+    // nor any tree inside the houses of the other towns
+    for (const k of draw.covered(s)) want.add(k);
+    for (const k of [...this.covered]) {
+      if (want.has(k)) continue;
+      this.covered.delete(k);
+      if (!(k in s.harvested)) draw.grow(...xy(k));
+    }
+    for (const k of want) {
+      if (this.covered.has(k)) continue;
+      this.covered.add(k);
+      draw.hide(...xy(k), true);
+    }
+  }
+
+  /** A gesture, a harvest or a regrowth is seen at once. */
+  event(e: GameEvent): void {
+    const { draw } = this.scene;
+    if (e.type === "gesture") {
+      draw.shake(e.x, e.y);
+      if (e.done) this.take(e.x, e.y);
+    } else if (e.type === "plantTaken") {
+      if (e.done) this.take(e.x, e.y);
+      else draw.shake(e.x, e.y);
+    } else if (e.type === "regrown") {
+      for (const t of e.tiles) {
+        const k = tileKey(t.x, t.y);
+        this.applied.delete(k);
+        if (!this.covered.has(k)) draw.grow(t.x, t.y);
+      }
+    }
+  }
+
+  private take(x: number, y: number): void {
+    this.applied.add(tileKey(x, y));
+    this.scene.draw.hide(x, y);
+  }
+}

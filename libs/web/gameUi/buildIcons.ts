@@ -12,6 +12,8 @@ export interface BuildModels {
   has(def: BuildDef): boolean;
   /** Its picture, as an image address, or null. */
   photo(def: BuildDef): string | null;
+  /** Its pictures come before the painted icons: the menu shows what will stand on the map. */
+  readonly first?: boolean;
 }
 
 let models: BuildModels = { has: () => true, photo: () => null };
@@ -26,6 +28,8 @@ export const canPlace = (def: BuildDef): boolean => models.has(def);
 /** The icon of a building of the rules, or of the trail tool, as an image address. */
 export function buildIconUrl(def: BuildDef | "path"): string {
   if (def === "path") return iconUrl("ui_path");
+  const seen = models.first ? models.photo(def) : null;
+  if (seen) return seen;
   if (hasPicture(`build_${def.id}`)) return iconUrl(`build_${def.id}`);
   return models.photo(def) ?? iconUrl("ui_build");
 }

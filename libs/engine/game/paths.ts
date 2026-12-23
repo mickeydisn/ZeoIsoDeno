@@ -5,6 +5,7 @@ import { finite, give, Refusal, spend } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { revealed } from "./fog.ts"; // World systems
 import { tileKey } from "./graph.ts";
+import { dropRamps, giveBack, keepGrade } from "./grade.ts";
 import { hiddenTiles } from "./tunnels.ts";
 import { add, missing, pay } from "./inventory.ts";
 import { improves, isBelt, kindOf, stockOf, tileOf } from "./roads.ts";
@@ -32,7 +33,7 @@ function bridgeCost(s: GameState, rules: Rules): number | undefined {
  * `kind`: planks and cobbles are paid per tile of land, from the bag then the reserves; half of it
  * comes back when the tile is erased or improved.
  */
-export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "earth") {
+export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "earth", earth?: [number, number, number | null][]) {
   const { s, rules } = c;
   if (!Array.isArray(tiles) || !tiles.every((t) => finite(t?.x, t?.y))) throw new Refusal("unknown");
   const def = rules.settings.pathKinds[kind];
@@ -57,6 +58,10 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
   const open = (k: string) => !taken.has(k) && (!s.paths[k] || !!s.belts?.some((b) => b.tiles[b.tiles.length - 1] === k));
   const hidden = on && isBelt(kind) ? hiddenTiles(tiles, open, (k) => taken.has(k) || !!s.paths[k], rules.settings.underMax) : new Set<string>();
   paid += hidden.size;
+  // a page that grades its land: the line is levelled, a deep hollow is bridged like water
+  const grade = on ? c.view?.grade?.(kind, tiles.filter((t) => !taken.has(tileKey(t.x, t.y)) && !hidden.has(tileKey(t.x, t.y))), s) : undefined;
+  if (grade?.refused) throw new Refusal(grade.refused);
+  for (const b of grade?.bridges ?? []) wet.add(tileKey(b.x, b.y));
   for (const t of tiles) {
     const k = tileKey(t.x, t.y);
     if (on) {
@@ -124,6 +129,11 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
       give(c, st.id, half);
       unused(c, st.id, half);
     }
+  }
+  if (grade) keepGrade(s, grade);
+  if (!on) {
+    dropRamps(s, tiles.map((t) => tileKey(t.x, t.y)).filter((k) => !s.paths[k]));
+    if (earth?.every(([x, y]) => finite(x, y))) giveBack(s, earth);
   }
   if (water) recheckLinks(c);
   c.events.push({ type: "pathChanged", on, n, ...(water ? { water } : {}) });

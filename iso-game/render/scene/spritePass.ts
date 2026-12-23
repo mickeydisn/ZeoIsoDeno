@@ -1,0 +1,294 @@
+/**
+ * Everything that stands on the land, far to near: the land's plants, the sprites of the scene (cut in strips,
+ * @iso-engine/iso/depth.ts), and the hills in front of them, painted again over what they hide.
+ */
+import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
+import { firstStrip, isBehind, lastStrip, stripAt, stripDepth } from "@iso-engine/iso/depth.ts";
+import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
+import { LEVEL_PX } from "@iso-engine/iso/view.ts";
+import type { SceneMark } from "@iso-game/protocol/scene.ts";
+import { isMoving, placeAt } from "@iso-game/protocol/sceneMotion.ts";
+import { Atlas } from "./atlas.ts";
+import type { GroundPictures } from "./groundPictures.ts";
+import { LAND_SIDE, type LandThing, type SceneLand, tileKey } from "./land.ts";
+import type { SceneList, SceneThingState } from "./sceneList.ts";
+import type { SceneScreen } from "./screen.ts";
+import type { Cell, SceneSheets } from "./sheets.ts";
+import { Tints } from "./tints.ts";
+
+type Ctx = OffscreenCanvasRenderingContext2D;
+
+/** A tile must hide this much of a sprite behind it to be painted again (px), and rise at least so many levels. */
+const HILL_PX = 6, HILL = 0.3;
+/** How many tiles in front a hill is looked for. */
+const HILL_REACH = 7;
+/** Under this size (device px per px at zoom 1) hills are not painted again: nothing would be seen. */
+const HILL_ZOOM = 0.4;
+/** How many tiles in front of a sprite a plant may still cover it. */
+const PLANT_REACH = 5;
+/** Alpha of a building with the player behind it, and how fast it comes (per second). */
+const FADED = 0.4, FADE_SPEED = 5;
+
+/** One drawImage, or one tile of hill. Kept from frame to frame: nothing is allocated while drawing. */
+interface Job {
+  image: CanvasImageSource | null;
+  sx: number;
+  sy: number;
+  sw: number;
+  sh: number;
+  dx: number;
+  dy: number;
+  dw: number;
+  dh: number;
+  alpha: number;
+}
+
+export interface PlayerSpot {
+  x: number;
+  y: number;
+}
+
+export class SpritePass {
+  private jobs: Job[] = [];
+  private order = new Float64Array(4096);
+  private count = 0;
+  private hills = new Map<number, number[] | null>();
+  private hillsNow = new Set<number>();
+  /** The least rise that counts at this zoom, by steps: the known hills are searched again when it changes. */
+  private rise = HILL;
+  private tints = new Tints();
+  readonly atlas = new Atlas();
+  /** Far away: the tiles whose plants are drawn again, being in front of a sprite. */
+  private before = new Set<number>();
+  /** Something moves by itself: the next frame is not the same. */
+  moving = false;
+  drawn = 0;
+
+  constructor(private land: SceneLand, private ground: GroundPictures, private sheets: SceneSheets) {}
+
+  /** The level of a tile changed. */
+  shapeChanged(): void {
+    this.hills.clear();
+  }
+
+  draw(ctx: Ctx, screen: SceneScreen, list: SceneList, player: string | undefined, now: number, dt: number): void {
+    this.count = 0;
+    this.moving = false;
+    this.hillsNow.clear();
+    this.before.clear();
+    this.atlas.begin(screen.zoom / SHEET_SCALE, now);
+    const rise = Math.max(HILL, Math.ceil(HILL_PX / (LEVEL_PX * screen.zoom) * 4) / 4);
+    if (rise !== this.rise) this.rise = rise, this.hills.clear();
+    if (!this.ground.far) this.landThings(screen);
+    const who = player ? list.sprites.get(player) : undefined;
+    const spot = who && { ...placeAt(who, now) };
+    for (const t of list.sprites.values()) this.sprite(screen, t, spot, list.mood.night, now, dt);
+    for (const m of list.marks.values()) if (m.shape === "ghost") this.ghost(screen, m);
+    for (const key of this.before) this.thingsOf(screen, Math.floor(key / 0x100000) - 0x80000, key % 0x100000 - 0x80000);
+    this.paint(ctx, screen);
+  }
+
+  // ---------- what to draw ----------
+
+  private landThings(screen: SceneScreen): void {
+    const { from, to } = screen.squares(LAND_SIDE);
+    for (let cx = from.cx; cx <= to.cx; cx++) {
+      for (let cy = Math.max(from.cy, from.sum - cx); cy <= Math.min(to.cy, to.sum - cx); cy++) {
+        if (!screen.sees(cx * LAND_SIDE, cy * LAND_SIDE, LAND_SIDE, LAND_SIDE, 40, 40)) continue;
+        for (const t of this.land.square(cx, cy)?.things ?? []) this.landThing(screen, t);
+      }
+    }
+  }
+
+  private thingsOf(screen: SceneScreen, x: number, y: number): void {
+    const things = this.land.square(Math.floor(x / LAND_SIDE), Math.floor(y / LAND_SIDE))?.things ?? [];
+    for (const t of things) if (Math.round(t.x) === x && Math.round(t.y) === y) this.landThing(screen, t);
+  }
+
+  /** Marks the tiles in front of a footprint whose plants may cover it. */
+  private plantsBefore(x: number, y: number, w: number, h: number): void {
+    for (let i = -PLANT_REACH; i < w; i++) {
+      for (let j = -PLANT_REACH; j < h; j++) if ((i < 0 || j < 0) && i - j <= w + 1 && j - i <= h + 1) this.before.add(tileKey(x + i, y + j));
+    }
+  }
+
+  private landThing(screen: SceneScreen, t: LandThing): void {
+    const q = screen.zoom, x = screen.x(t.x, t.y), y = screen.y(t.x, t.y, t.z) - t.up * q;
+    if (x < -100 * q || x > screen.w + 100 * q || y < -20 || y > screen.h + 170 * q) return;
+    const cell = this.sheets.named(t.key);
+    if (!cell) return;
+    this.picture(screen, cell, x, y, 1, 1, t.x + t.y, 1, false);
+    this.hillsBefore(screen, Math.round(t.x), Math.round(t.y), t.z);
+  }
+
+  private sprite(screen: SceneScreen, t: SceneThingState, player: PlayerSpot | undefined, night: number, now: number, dt: number): void {
+    const s = t.s;
+    if (isMoving(t, now)) this.moving = true;
+    const { x, y } = placeAt(t, now);
+    if (!screen.sees(x, y, s.w, s.h, 80, 40)) return;
+    let frame = s.frame ?? 0;
+    if (s.fps) {
+      this.moving = true;
+      frame = (frame + Math.floor(now / 1000 * s.fps)) % Math.max(1, this.sheets.frames(s.label));
+    }
+    let cell = this.sheets.cell(s.label, s.dir, frame);
+    if (!cell) return;
+    if (s.tint) cell = this.tints.of(cell, s.tint);
+    const z = this.groundLevel(x, y, s.w, s.h) + (s.lift ?? 0);
+    const sx = screen.x(x, y), sy = screen.y(x, y, z);
+    const alpha = (s.alpha ?? 1) * this.fade(t, cell, x, y, z, player, dt);
+    if (this.picture(screen, cell, sx, sy, s.w, s.h, x + y, alpha, true)) {
+      if (this.ground.far) this.plantsBefore(Math.round(x), Math.round(y), s.w, s.h);
+      for (let i = 0; i < s.w; i++) this.hillsBefore(screen, Math.round(x) + i, Math.round(y), z);
+      for (let j = 1; j < s.h; j++) this.hillsBefore(screen, Math.round(x), Math.round(y) + j, z);
+    }
+    for (const part of s.over ?? []) {
+      const shown = part.glow ? alpha * night : alpha;
+      if (shown < 0.02) continue;
+      const over = this.sheets.cell(part.label, part.dir ?? s.dir, part.frame ?? 0);
+      if (!over) continue;
+      // a part of the whole building (its stock, its lit windows) is cut in strips like it
+      const whole = !part.dx && !part.dy, depth = (whole ? x + y : stripDepth(x, y, stripAt(s.w, s.h, part.dx / SX))) - 0.02;
+      this.picture(screen, over, sx + part.dx * screen.zoom, sy + part.dy * screen.zoom, s.w, s.h, depth, shown, whole);
+    }
+  }
+
+  private ghost(screen: SceneScreen, g: Extract<SceneMark, { shape: "ghost" }>): void {
+    let cell = this.sheets.cell(g.label, g.dir, g.frame ?? 0);
+    if (!cell) return;
+    if (!g.ok) cell = this.tints.of(cell, "#ff3020");
+    const z = this.groundLevel(g.x, g.y, g.w, g.h);
+    this.picture(screen, cell, screen.x(g.x, g.y), screen.y(g.x, g.y, z), g.w, g.h, g.x + g.y, 0.75, true);
+  }
+
+  /** A single tile follows the slope; a large footprint stands on the level of its middle. */
+  groundLevel(x: number, y: number, w: number, h: number): number {
+    return w <= 1 && h <= 1 ? this.land.levelAt(x, y) : this.land.level(Math.floor(x + w / 2), Math.floor(y + h / 2));
+  }
+
+  /** Alpha of a building in front of the player: its picture covers his body. */
+  private fade(t: SceneThingState, cell: Cell, x: number, y: number, z: number, player: PlayerSpot | undefined, dt: number): number {
+    const s = t.s;
+    let hides = false;
+    if (player && (s.fades ?? s.w * s.h > 1) && isBehind({ ...player, w: 1, h: 1 }, { x, y, w: s.w, h: s.h })) {
+      const [ax, ay] = cellAnchor(cell.shape, s.w, s.h), pz = this.land.levelAt(player.x, player.y);
+      // the middle of the player's body, in sheet px of the building's cell
+      const px = ax + ((player.x - player.y) - (x - y)) * SX * SHEET_SCALE;
+      const py = ay - (((player.x + player.y) - (x + y)) * SY + (pz - z) * LEVEL_PX + 30) * SHEET_SCALE;
+      hides = px > cell.box.x0 && px < cell.box.x1 && py > cell.box.y0 && py < cell.box.y1;
+    }
+    const goal = hides ? FADED : 1, step = FADE_SPEED * dt * (1 - FADED);
+    if (t.fade !== goal) {
+      t.fade = Math.abs(goal - t.fade) <= step ? goal : t.fade + Math.sign(goal - t.fade) * step;
+      this.moving = true;
+    }
+    return t.fade;
+  }
+
+  /** Queues a picture, in strips when `cut` and its footprint is larger than a tile. False when off the screen. */
+  private picture(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, depth: number, alpha: number, cut: boolean): boolean {
+    const q = screen.zoom / SHEET_SCALE, { box } = cell;
+    const [ax, ay] = cellAnchor(cell.shape, w, h);
+    const left = x + (box.x0 - ax) * q, top = y + (box.y0 - ay) * q, right = x + (box.x1 - ax) * q, bottom = y + (box.y1 - ay) * q;
+    if (right <= 0 || left >= screen.w || bottom <= 0 || top >= screen.h) return false;
+    this.sheets.touch(cell);
+    if (!cut || (w <= 1 && h <= 1)) {
+      this.job(cell, box.x0, box.x1, left, right, top, bottom, depth, alpha);
+      return true;
+    }
+    const first = firstStrip(h), last = lastStrip(w), half = SX * screen.zoom;
+    let from = left;
+    for (let i = first; i <= last; i++) {
+      // whole px between two strips, or a light line would show
+      const to = i === last ? right : Math.min(right, Math.round(x + (i + 1) * half));
+      if (to <= from) continue;
+      const a = ax + (from - x) / q, b = ax + (to - x) / q;
+      if (to > 0 && from < screen.w) this.job(cell, a, b, from, to, top, bottom, depth + stripDepth(0, 0, i), alpha);
+      from = to;
+    }
+    return true;
+  }
+
+  private job(cell: Cell, a: number, b: number, left: number, right: number, top: number, bottom: number, depth: number, alpha: number): void {
+    const j = this.next(depth, 1), slot = this.atlas.slot(cell), k = slot ? this.atlas.level : 1;
+    j.image = slot ? slot.canvas : cell.image;
+    j.sx = slot ? slot.x + (a - cell.box.x0) * k : cell.sx + a;
+    j.sy = slot ? slot.y : cell.sy + cell.box.y0;
+    j.sw = (b - a) * k;
+    j.sh = (cell.box.y1 - cell.box.y0) * k;
+    j.dx = left;
+    j.dy = top;
+    j.dw = right - left;
+    j.dh = bottom - top;
+    j.alpha = alpha;
+  }
+
+  /** The hills in front of a thing standing on tile (x, y) at level z. */
+  private hillsBefore(screen: SceneScreen, x: number, y: number, z: number): void {
+    if (screen.zoom < HILL_ZOOM) return;
+    for (const key of this.hillsOf(x, y, z) ?? []) {
+      if (this.hillsNow.has(key)) continue;
+      this.hillsNow.add(key);
+      const hx = Math.floor(key / 0x100000) - 0x80000, hy = key % 0x100000 - 0x80000;
+      const j = this.next(hx + hy, 0);
+      j.image = null;
+      j.dx = hx;
+      j.dy = hy;
+    }
+  }
+
+  /** Tiles nearer than (x, y) that rise over its ground enough to hide something, and those that hide them in turn. */
+  private hillsOf(x: number, y: number, z: number): number[] | null {
+    const own = tileKey(x, y), known = this.hills.get(own);
+    if (known !== undefined) return known;
+    const found = new Set<number>(), todo: [number, number, number][] = [[x, y, z]];
+    for (let next = todo.pop(); next; next = todo.pop()) {
+      const [tx, ty, tz] = next;
+      for (let a = 0; a <= HILL_REACH; a++) {
+        for (let b = Math.max(0, a - 1); b <= a + 1; b++) {
+          if (a + b === 0) continue;
+          const key = tileKey(tx - a, ty - b), hz = this.land.level(tx - a, ty - b), rise = hz - tz;
+          if (rise < this.rise || rise * LEVEL_PX <= (a + b - 2) * SY || found.has(key)) continue;
+          found.add(key);
+          todo.push([tx - a, ty - b, hz]);
+        }
+      }
+    }
+    const tiles = found.size ? [...found] : null;
+    this.hills.set(own, tiles);
+    return tiles;
+  }
+
+  // ---------- drawing ----------
+
+  /** The next free job, sorted by depth (large first); in one tile the ground (rank 0) comes before what stands on it. */
+  private next(depth: number, rank: number): Job {
+    const i = this.count++;
+    if (i >= this.order.length) {
+      const more = new Float64Array(this.order.length * 2);
+      more.set(this.order);
+      this.order = more;
+    }
+    // an integer: the depth in 1/64 tile, the rank, the number of the job
+    this.order[i] = ((0x400000 - Math.round(depth * 64)) * 2 + rank) * 0x100000 + i;
+    return this.jobs[i] ??= { image: null, sx: 0, sy: 0, sw: 0, sh: 0, dx: 0, dy: 0, dw: 0, dh: 0, alpha: 1 };
+  }
+
+  private paint(ctx: Ctx, screen: SceneScreen): void {
+    const order = this.order.subarray(0, this.count).sort();
+    let alpha = 1;
+    for (let i = 0; i < order.length; i++) {
+      const j = this.jobs[order[i] % 0x100000];
+      if (!j.image) {
+        if (alpha !== 1) ctx.globalAlpha = alpha = 1;
+        this.ground.paintOver(ctx, screen, j.dx, j.dy);
+        continue;
+      }
+      if (j.alpha !== alpha) ctx.globalAlpha = alpha = j.alpha;
+      ctx.drawImage(j.image, j.sx, j.sy, j.sw, j.sh, j.dx, j.dy, j.dw, j.dh);
+    }
+    ctx.globalAlpha = 1;
+    this.drawn = this.count;
+  }
+}
+

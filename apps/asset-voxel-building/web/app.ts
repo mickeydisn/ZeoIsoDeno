@@ -8,7 +8,7 @@ import { BuildingView } from "./ui/view.ts";
 import { renderDetails } from "./ui/details.ts";
 import { SingleExports } from "./exports.ts";
 import { type BuildingEdit, checkEdit, emptyEdit, formatEdit, isEmptyEdit } from "@iso-engine/generator/voxelBuilding/edits.ts";
-import { setEdit } from "@iso-game/3d/buildingEdits.ts";
+import { setEdit } from "@iso-engine/generator/voxelBuilding/placeable/buildingEdits.ts";
 import { SnapshotHistory } from "../../../libs/web/history.ts";
 import { configClient } from "../../../libs/web/configClient.ts";
 import { jsonBody } from "../../../libs/web/http.ts";

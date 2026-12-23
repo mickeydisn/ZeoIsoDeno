@@ -15,6 +15,7 @@ import type { LightPool } from "@iso-game/3d/lights.ts";
 import type { Point } from "@iso-game/3d/path.ts";
 import { placeable } from "@iso-game/3d/placeable.ts";
 import { quayReach } from "@iso-engine/game/waterway.ts";
+import { polesOf, shuttle, shuttleLeg, wiresOf } from "@iso-engine/game/wires.ts";
 import { BoatLinks } from "./boatLinks.ts";
 import { TrainView } from "./trainView.ts";
 import { BeltView } from "./beltView.ts";
@@ -33,11 +34,7 @@ export function looksOf(kind: string): MoverLook[] {
   return ["charrette"];
 }
 
-/** Where on its way a vehicle is at `time`: there and back. */
-export const shuttle = (time: number, trip: number): number => {
-  const k = (time / Math.max(1, trip)) % 2;
-  return k <= 1 ? k : 2 - k;
-};
+export { shuttle };
 
 const middle = (p: Placed) => ({
   x: p.cells.reduce((n, c) => n + c.x, 0) / p.cells.length + 0.5,
@@ -133,19 +130,12 @@ export class Network {
 
   /** Wires between poles that touch (the belts: beltView.ts). */
   private lines(s: GameState, rules: Rules): void {
-    const poles = s.placed.flatMap((p) => {
-      const pole = p.built && rules.builds.find((b) => b.id === p.build)?.pole;
-      return pole ? [{ ...middle(p), radius: pole.radius }] : [];
-    });
-    const sig = `${poles.map((p) => `${p.x},${p.z}`).join(";")}`;
+    const poles = polesOf(s.placed, rules);
+    const sig = `${poles.map((p) => `${p.x},${p.y}`).join(";")}`;
     if (sig === this.drawn) return;
     this.drawn = sig;
     const out: Line[] = [];
-    poles.forEach((a, i) => {
-      for (const b of poles.slice(i + 1)) {
-        if (Math.hypot(a.x - b.x, a.z - b.z) <= a.radius + b.radius) out.push({ kind: "wire", points: [this.at(a.x, a.z), this.at(b.x, b.z)] });
-      }
-    });
+    for (const [a, b] of wiresOf(poles)) out.push({ kind: "wire", points: [this.at(a.x, a.y), this.at(b.x, b.y)] });
     this.scene.belts.set(out);
   }
 
@@ -169,8 +159,8 @@ export class Network {
       const n = Math.max(2, Math.ceil(length / 4));
       const points = Array.from({ length: n + 1 }, (_, i) => this.at(a.x + (b.x - a.x) * i / n + 0.5, a.y + (b.y - a.y) * i / n + 0.5));
       this.roads.push(points);
-      const t = shuttle(s.time + link.id * 7, trip), back = ((s.time + link.id * 7) / trip) % 2 > 1;
-      const way = back ? [...points].reverse() : points, done = back ? 1 - t : t;
+      const { back, done } = shuttleLeg(s.time + link.id * 7, trip);
+      const way = back ? [...points].reverse() : points;
       looksOf(link.kind).forEach((look, i) => movers.push({ id: link.id * 10 + i, look, points: way, t: Math.max(0, done - i * 1.3 / Math.max(1, length)), load: 0xbfa24a }));
     }
     for (const p of s.placed) if (p.built && p.build === "fisher") movers.push(...this.boats.fisher(p.id, p.cells[0], s.time, this.at2));

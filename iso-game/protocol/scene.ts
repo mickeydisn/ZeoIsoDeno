@@ -1,0 +1,221 @@
+/**
+ * The draw list of game-iso2: what the page asks the worker to draw over the land. Plain data, no game rule.
+ *
+ * Places are in tiles, fractions allowed: +x goes up-right on the screen, +y up-left. (x, y) is the corner of a
+ * footprint nearest to the player (its smallest x and y): a person alone on tile (5, 3) is x 5, y 3, w 1, h 1; halfway
+ * to the next tile, x 5.5. `w` and `h` are the footprint AS IT LIES on the map (already turned), never the drawing's.
+ *
+ * Everything has an `id`, unique over all kinds. The list is sent as changes only (`SceneChange`): `put` adds a thing or
+ * replaces the whole thing of the same id, `drop` removes. Nothing is sent for what did not change.
+ */
+
+/** Where the front of a drawing looks. The buildings have the 4 two-letter ones, the living things all 8. */
+export type SceneDir = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
+
+/** The four sides of a tile as bits (`SceneGround.joins`): NE is x + 1, NW is y + 1, SW is x - 1, SE is y - 1. */
+export const JOIN = { NE: 1, NW: 2, SW: 4, SE: 8 } as const;
+
+/** A piece lying on one tile, under every sprite. Kept in the picture of the ground, so cheap when it does not change. */
+export interface SceneGround {
+  kind: "ground";
+  id: string;
+  x: number;
+  y: number;
+  /** `cover` paints the whole tile (field, plaza); the others are bands that follow `joins`. */
+  look: "road" | "belt" | "rail" | "cover";
+  /** The sides where the piece goes on into its neighbour (`JOIN` bits). 0: a piece alone. */
+  joins?: number;
+  /** Belts: where the pieces go. */
+  dir?: SceneDir;
+  /** `#rrggbb`; absent: the colour of the look. */
+  color?: string;
+  /** A sheet label drawn instead of the vector piece (`fill_*`, `part_*`). */
+  label?: string;
+}
+
+/** A part drawn on top of a sprite, moved by (dx, dy) screen px at zoom 1 (+dy goes down). */
+export interface ScenePart {
+  label: string;
+  dx: number;
+  dy: number;
+  frame?: number;
+  /** Absent: the sprite's. */
+  dir?: SceneDir;
+  /** Seen at night only (`lit_*`): it comes with the dark. */
+  glow?: boolean;
+}
+
+/** A straight move the worker plays alone: from where the sprite is now to (x, y), in `ms`. */
+export interface SceneMove {
+  x: number;
+  y: number;
+  ms: number;
+}
+
+/** A building, a person, an animal, a wagon, a boat: one picture of a sheet standing on its footprint. */
+export interface SceneSprite {
+  kind: "sprite";
+  id: string;
+  /** Sheet label without direction nor frame (`bld_forge`, `man_smith_hammer`). */
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  dir: SceneDir;
+  /** Shown frame of an animated label. */
+  frame?: number;
+  /** Frames per second: the worker turns the frames alone (then `frame` is the first one). */
+  fps?: number;
+  /** 0..1, 1 when absent. */
+  alpha?: number;
+  /** `#rrggbb` mixed over the picture (half strength): selected, refused, burnt. */
+  tint?: string;
+  over?: ScenePart[];
+  /** Levels above the ground (a boat on its lock, a bird). */
+  lift?: number;
+  move?: SceneMove;
+  /** Becomes half transparent when the player's sprite (`SceneView.player`) is hidden behind it. Default: w x h > 1. */
+  fades?: boolean;
+}
+
+/** A picture not placed yet: `ok` false tints it red. `cells`: the tiles it takes, painted under it. */
+export interface MarkGhost {
+  shape: "ghost";
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  dir: SceneDir;
+  ok: boolean;
+  frame?: number;
+}
+/** Tiles painted over the ground (footprint, zone, squares): [x, y] each. */
+export interface MarkTiles {
+  shape: "tiles";
+  tiles: [number, number][];
+  color: string;
+  /** 0..1, 0.35 when absent. */
+  alpha?: number;
+  /** Also a line around the group of tiles. */
+  edge?: boolean;
+}
+/** A circle on the ground, `r` tiles around the point (x, y). */
+export interface MarkRadius {
+  shape: "radius";
+  x: number;
+  y: number;
+  r: number;
+  color: string;
+}
+/** A line through the middle of the tiles; `arrow` ends it with a head. */
+export interface MarkRoute {
+  shape: "route";
+  tiles: [number, number][];
+  color: string;
+  arrow?: boolean;
+  dashed?: boolean;
+}
+/** Something floating above a footprint, at a constant size on the screen. `up`: px at zoom 1 above its ground. */
+interface MarkAbove {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  up: number;
+}
+/** A round alert sign: one or two characters or a sheet label. */
+export interface MarkSign extends MarkAbove {
+  shape: "sign";
+  text?: string;
+  label?: string;
+  color: string;
+  /** Goes slowly up and down. */
+  bob?: boolean;
+}
+/** A progress bar, `value` 0..1. */
+export interface MarkBar extends MarkAbove {
+  shape: "bar";
+  value: number;
+  color: string;
+}
+export interface MarkText extends MarkAbove {
+  shape: "text";
+  text: string;
+  color?: string;
+}
+
+export type MarkShape = MarkGhost | MarkTiles | MarkRadius | MarkRoute | MarkSign | MarkBar | MarkText;
+
+/** What helps the player and is not in the world: drawn over the ground or over everything, never in the way. */
+export type SceneMark = { kind: "mark"; id: string } & MarkShape;
+
+export interface SceneLight {
+  /** The lit point, in tiles (the middle of a tile is + 0.5). */
+  x: number;
+  y: number;
+  /** Radius in tiles. */
+  r: number;
+  /** `#rrggbb`; absent: a warm lamp. */
+  color?: string;
+  /** Px at zoom 1 above the ground. */
+  up?: number;
+}
+
+/** The hour and the weather. One only; the last sent stands. */
+export interface SceneMood {
+  kind: "mood";
+  /** 0 full day, 1 full night. */
+  night: number;
+  /** `#rrggbb` of the dusk laid over the picture, with its strength 0..1. */
+  dusk?: { color: string; strength: number };
+  lights: SceneLight[];
+  /** 0..1 each. */
+  rain?: number;
+  snow?: number;
+  fog?: number;
+  /** The map not explored yet lies under dark clouds. Absent: all of it is known. */
+  explored?: Explored;
+}
+
+/** A square of n x n areas of `size` tiles, its first one at (cx, cy); outside it nothing is known. */
+export interface Explored {
+  size: number;
+  cx: number;
+  cy: number;
+  n: number;
+  /** One letter for each area, column after column of x: "1" is known. */
+  areas: string;
+}
+
+export type SceneThing = SceneGround | SceneSprite | SceneMark;
+
+/**
+ * The pieces lying on the belts, all in one array (thousands of them, sent again when their list changes).
+ * `at` holds ITEM_STRIDE numbers per piece: x, y (the middle of the piece, in tiles), index in `labels`,
+ * vx, vy (tiles per second). The worker moves them alone between two sends.
+ */
+export interface SceneItems {
+  labels: string[];
+  at: Float32Array;
+}
+export const ITEM_STRIDE = 5;
+
+export interface SceneChange {
+  put?: SceneThing[];
+  drop?: string[];
+  mood?: SceneMood;
+  items?: SceneItems;
+}
+
+/** Edits of the land seen by this game only (cut trees, painted tiles). The land saved on the server stays as it is. */
+export interface LandChange {
+  /** Tiles whose own plants and stones are no longer drawn, and those drawn again: [x, y] each. */
+  hide?: [number, number][];
+  show?: [number, number][];
+  /** `color`: [r, g, b] or null for the land's own. */
+  paint?: { x: number; y: number; color: [number, number, number] | null }[];
+  /** `level`: null for the land's own. */
+  level?: { x: number; y: number; level: number | null }[];
+}

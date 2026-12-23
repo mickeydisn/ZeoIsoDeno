@@ -13,13 +13,14 @@ import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
 import type { Action, BuildConfSet, BuildDef, GameState, Placed, Recipe, Rules } from "@iso-engine/game/types.ts";
-import { clickAmount, type Tab, TABS, tabOf, useCode } from "./bagLogic.ts";
+import { type Tab, TABS, tabOf, useCode } from "./bagLogic.ts";
 import { buildIconUrl, canPlace } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
 import { buildCards, buildList } from "./build/buildList.ts";
 import { buildRates, itemRates } from "./build/rates.ts";
 import { beastRows, buildingExtras } from "./build/buildingExtras.ts";
-import { cycleOf, machineBody, nextKeep, reserveSettings, statusLine } from "./machine.ts";
+import { buildingClick } from "./build/buildingClicks.ts";
+import { cycleOf, machineBody, reserveSettings, statusLine } from "./machine.ts";
 import { runFix } from "./repair.ts";
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
@@ -300,23 +301,10 @@ export class BagWindow {
       this.later = !this.later;
       this.render(s);
     }
-    else if (this.depotId !== null && d.crew) this.on.set(this.depotId, { crew: Number(d.crew) });
-    else if (this.depotId !== null && d.filter !== undefined) this.on.set(this.depotId, { only: d.filter ? [d.filter] : null });
-    else if (this.depotId !== null && d.set) {
-      const [what, n] = d.set.split(":");
-      this.on.set(this.depotId, what === "off" ? { off: n === "1" } : what === "priority" ? { priority: Number(n) as 0 | 1 | 2 } : { stopAt: Number(n) || null });
-    } else if (d.sets) {
+    else if (this.depotId !== null && buildingClick(s, this.rules, this.depotId, d, times > 1, e.type === "contextmenu", this.on)) { /* done */ }
+    else if (d.sets) {
       this.sets = !this.sets;
       this.render(s);
-    } else if (this.depotId !== null && d.all) this.on.set(this.depotId, { only: null, keep: null });
-    else if (this.depotId !== null && d.accept) {
-      const p = s.placed.find((q) => q.id === this.depotId)!, keep = { ...p.conf?.keep, [d.accept]: nextKeep(Number(d.keep)) };
-      if (e.type === "contextmenu") this.on.set(this.depotId, { keep: Object.fromEntries(Object.entries(keep).filter(([, n]) => n > 0)) });
-      else {
-        // the first click on "everything" keeps this item alone; the next ones add and take away
-        const only = p.conf?.only, next = !only ? [d.accept] : only.includes(d.accept) ? only.filter((x) => x !== d.accept) : [...only, d.accept];
-        this.on.set(this.depotId, { only: next.length ? next : null });
-      }
     }
     else if (d.tab) {
       this.group = d.tab as Group;
@@ -332,12 +320,6 @@ export class BagWindow {
       this.close();
       this.on.path();
     } else if (d.sort) this.on.sort();
-    else if (this.depotId !== null && d.pour) this.on.deposit(this.depotId, d.pour, count(s.inventory, d.pour));
-    else if (this.depotId !== null && d.empty) this.on.take(this.depotId, d.empty, s.placed.find((p) => p.id === this.depotId)?.store.find((x) => x.id === d.empty)?.n ?? 0);
-    else if (this.depotId !== null && d.take) {
-      const have = s.placed.find((p) => p.id === this.depotId)?.store.find((x) => x.id === d.take)?.n ?? 0;
-      this.on.take(this.depotId, d.take, clickAmount(this.rules, d.take, have, times > 1));
-    } else if (this.depotId !== null && d.deposit) this.on.deposit(this.depotId, d.deposit, clickAmount(this.rules, d.deposit, count(s.inventory, d.deposit), times > 1));
     b.blur(); // the keys stay the game's
   }
 }

@@ -18,7 +18,8 @@ Reference apps, best one to copy first:
 | Map Generator | `/generator-map/` | `apps/generator-map/` | A config **folder** of several files (one per step), a game generator ported with a golden test against the game, every intermediate layer shown on the endless map (`lib/web/worldView.ts`, `lib/web/map/mapGenPool.ts`), a worker that caches its first step (`@iso-engine/generator/map/`) |
 | World | `/game-world/` | `apps/game-world/` | **The model for an app on the game's db, and the one that runs the game engine.** Saved worlds, one SQLite file each (`iso-game/map/persistence`); the Map Generator's endless map, plus the `iso-game` worker run headless per world as a top-down editor (place city / building, reset to original, cell panel, manual "Sync to server"). Notes: `apps/game-world/.agent/AGENT.md` (`@iso-engine/world/`) |
 
-`apps/game-iso/` (the game page) and `apps/other-tools/` (older tools)
+`apps/game-iso/` (the creative page in 2D), `apps/game-iso2/` (the full game in 2D iso, port 8099,
+relative imports only) and `apps/other-tools/` (older tools)
 are older and don't follow this pattern. Don't use them as models.
 
 **Naming.** An app's folder, its mount and its app-menu id are the same name,

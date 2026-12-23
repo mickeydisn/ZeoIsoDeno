@@ -1,9 +1,9 @@
 /**
- * The player's boat in 3D: the key that takes it or leaves it, the hook that keeps the player on the
- * water, and the boat drawn under him, turned the way it goes.
+ * The player's boat in 3D: the hook that keeps the player on the water, and the boat drawn under him, turned
+ * the way it goes. Taking it and leaving it: libs/web/gameUi/play/boarding.ts.
  */
-import { craftOf, SHORE_REACH } from "@iso-engine/game/sailing.ts";
-import type { Action, GameEvent, GameState } from "@iso-engine/game/types.ts";
+import { craftOf } from "@iso-engine/game/sailing.ts";
+import type { GameState } from "@iso-engine/game/types.ts";
 import { Movers } from "@iso-game/3d/movers.ts";
 import type { Scene3D } from "@iso-game/3d/scene.ts";
 
@@ -20,38 +20,6 @@ export class Sailor {
   constructor(private scene: Scene3D) {
     this.movers = new Movers(scene.realMaterial);
     this.movers.group.name = "player-boat";
-  }
-
-  /** The key: take a boat, or step ashore. */
-  toggle(state: () => GameState, act: (a: Action) => GameEvent[], say: (text: string) => void): void {
-    const player = this.scene.player;
-    if (!state().sail?.aboard) {
-      const events = act({ type: "embark" });
-      if (events.some((e) => e.type === "refused")) return;
-      // the hook first: without it the player, put on the water, would be sent ashore
-      this.update(state());
-      const spot = this.nearest((x, z) => this.scene.world.wetTile(x, z));
-      if (spot) player.spawn(spot.x, spot.z);
-      return;
-    }
-    const shore = this.nearest((x, z) => !!this.scene.world.groundAt(x, z)?.dry);
-    if (!shore) return say("Approche-toi d'une rive pour débarquer.");
-    if (act({ type: "land" }).some((e) => e.type === "refused")) return;
-    player.boat = null;
-    player.spawn(shore.x, shore.z);
-  }
-
-  /** The nearest tile round the player that fits, within reach of a step. */
-  private nearest(fits: (x: number, z: number) => boolean): { x: number; z: number } | null {
-    const { x, z } = this.scene.player.pos, reach = SHORE_REACH + 1;
-    let best: { x: number; z: number; d: number } | null = null;
-    for (let tx = Math.round(x) - reach; tx <= Math.round(x) + reach; tx++) {
-      for (let tz = Math.round(z) - reach; tz <= Math.round(z) + reach; tz++) {
-        const d = Math.hypot(tx - x, tz - z);
-        if (d <= reach && (!best || d < best.d) && fits(tx, tz)) best = { x: tx, z: tz, d };
-      }
-    }
-    return best;
   }
 
   /** Each frame: the player's hook and the boat under him, from the state (so a saved game loads aboard). */

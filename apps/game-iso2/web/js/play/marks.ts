@@ -1,0 +1,54 @@
+/** The marks of the hand (what is aimed at, the building in hand, the zone, the path), as things of the draw list. Pure. */
+import type { SceneDir, SceneThing } from "../../../../../iso-game/protocol/scene.ts";
+import type { Point } from "../../../../../libs/engine/game/types.ts";
+import type { RouteShown, ZoneShown } from "../../../../../libs/web/gameUi/play/scene.ts";
+
+const GOOD = "#6cc94a", BAD = "#d8503a", WATER = "#4aa8d8", ZONE = "#f2d15a", LINK = "#ffffff";
+
+const pairs = (cells: Point[]): [number, number][] => cells.map((c) => [c.x, c.y]);
+
+const tiles = (id: string, cells: Point[], color: string, edge = false): SceneThing[] =>
+  cells.length ? [{ kind: "mark", id, shape: "tiles", tiles: pairs(cells), color, edge }] : [];
+
+/**
+ * Where the front of a building looks after `r` quarter turns: the first column of its sheet (NE) is the model as made,
+ * and a footprint that is not square only makes half turns (placeable.ts).
+ */
+const TURNS: SceneDir[] = ["NE", "NW", "SW", "SE"];
+export const turnDir = (r: number, w: number, h: number): SceneDir => TURNS[(((r % 4) + 4) % 4) & (w === h ? 3 : 2)];
+
+/** The box of a group of tiles. */
+export function boxOf(cells: Point[]): { x: number; y: number; w: number; h: number } {
+  const xs = cells.map((c) => c.x), ys = cells.map((c) => c.y), x = Math.min(...xs), y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1 };
+}
+
+export function ghostThings(label: string, cells: Point[], r: number, ok: boolean): SceneThing[] {
+  if (!cells.length) return [];
+  const { x, y, w, h } = boxOf(cells);
+  return [{ kind: "mark", id: "ghost", shape: "ghost", label, x, y, w, h, dir: turnDir(r, w, h), ok }];
+}
+
+export function zoneThings(zone: ZoneShown | null): SceneThing[] {
+  if (!zone) return [];
+  return [
+    ...tiles("zone-area", zone.area, ZONE, true),
+    ...tiles("zone-marks", zone.marks, GOOD),
+    ...tiles("zone-links", zone.links.flat(), LINK, true),
+  ];
+}
+
+export function routeThings(route: RouteShown | null): SceneThing[] {
+  if (!route) return [];
+  const wet = new Set(route.wet.map((c) => `${c.x},${c.y}`));
+  return [
+    ...tiles("route-good", route.good.filter((c) => !wet.has(`${c.x},${c.y}`)), route.erase ? BAD : GOOD),
+    ...tiles("route-wet", route.wet, WATER),
+    ...tiles("route-bad", route.bad, BAD),
+    ...tiles("route-links", route.links.flat(), LINK, true),
+  ];
+}
+
+export function squareThings(cells: Point[], color: number): SceneThing[] {
+  return tiles("squares", cells, `#${color.toString(16).padStart(6, "0")}`);
+}

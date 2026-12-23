@@ -2,6 +2,7 @@
  * The engine, its tender and the wagons as three.js objects, drawn by the train kits (trainEngine.ts,
  * trainWagons.ts). Forward is +z, the rail head is y = 0, a car is two tiles long.
  */
+import { CAR_PIVOT } from "@iso-engine/game/trainCurve.ts";
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { electricBody } from "@iso-engine/generator/voxelBuilding/kits/trainElectric.ts";
@@ -24,7 +25,7 @@ export interface Car {
 const CYLINDER_AT: [number, number, number] = [CYLINDER[0], CYLINDER[2], CYLINDER[1]];
 
 /** Distance from the middle of a wagon to each of its bogies. */
-export const PIVOT = 0.55;
+export const PIVOT = CAR_PIVOT;
 
 const empty = (): Car => {
   const car: Car = { group: new THREE.Group(), wheels: [], rods: [], load: new THREE.Group(), bogies: [] };
