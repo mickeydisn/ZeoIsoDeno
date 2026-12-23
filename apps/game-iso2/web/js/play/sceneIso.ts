@@ -21,6 +21,7 @@ import { plantPicture } from "../../../../../libs/engine/asset/isoLife/trees.ts"
 import type { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
 import { hasTrunk } from "../../../../../libs/engine/generator/map/plants.ts";
 import type { Aim, GameScene, PlantSeen, RouteShown, SceneCamera, SceneDrawing, SceneLand, SceneModels, SceneMood, ScenePlayer } from "../../../../../libs/web/gameUi/play/scene.ts";
+import { flowsNow } from "../../../../../libs/web/gameUi/flowsNow.ts";
 import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
 import { DrawList } from "./drawList.ts";
 import { bankThings, townSizes } from "./earthThings.ts";
@@ -90,6 +91,8 @@ export class SceneIso implements GameScene {
   private route: RouteShown | null = null;
   private flats = new Map<string, TileLevel[]>();
   private net = this.newNetwork();
+  /** The buildings at work now. */
+  private busy = new Set<number>();
   /** The goods of the belts, to send with the next picture. */
   private goods: SceneItems | null = null;
   private slow = 0;
@@ -306,7 +309,7 @@ export class SceneIso implements GameScene {
       this.setLevels(owner, p.cells.map(({ x, y }) => ({ x, y, level })));
     }
     for (const owner of gone) this.setLevels(owner, []);
-    this.list.set("buildings", buildingThings(s, rules));
+    this.list.set("buildings", buildingThings(s, rules, this.busy));
   }
 
   private update(dt: number, s: GameState, rules: Rules, me: Point): void {
@@ -317,6 +320,9 @@ export class SceneIso implements GameScene {
     this.network(s, rules);
     if ((this.slow -= dt) > 0) return;
     this.slow = SLOW;
+    // at work: nothing stops it, and a workshop has a batch going (as the 3D)
+    this.busy = new Set(flowsNow(s, rules).buildings.filter((b) => b.status === "ok" && (!b.workshop || b.workshop.progress > 0)).map((b) => b.id));
+    this.list.set("buildings", buildingThings(s, rules, this.busy));
     this.list.set("left", leftThings(s, rules, me, LEFT_REACH, (x, y) => this.parts.land.plantAt(x, y, true)));
     const lights: SceneLight[] = s.placed.flatMap((p) => {
       const light = p.built && rules.builds.find((b) => b.id === p.build)?.light, b = boxOf(p.cells);

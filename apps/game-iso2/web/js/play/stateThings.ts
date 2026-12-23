@@ -10,6 +10,8 @@ import { PLACEABLES } from "../../../../../libs/engine/generator/voxelBuilding/p
 import type { SceneMark, ScenePart, SceneSprite, SceneThing } from "../../../../../iso-game/protocol/scene.ts";
 import { harvestRuleFor } from "../../../../../libs/engine/game/rules.ts";
 import { regrowOf } from "../../../../../libs/engine/game/nourriture.ts";
+import { levelOf } from "../../../../../libs/engine/game/levels.ts";
+import { movingOf } from "../../../../../libs/engine/generator/voxelBuilding/kits/hameau.ts";
 import { boxOf, turnDir } from "./marks.ts";
 
 /** The pictures of a site: 5 steps of its progress, for a side of 1 to 3 tiles. */
@@ -24,7 +26,20 @@ export function modelShown(p: Placed, def: BuildDef): string | null {
 const quarters = (p: Placed, def: BuildDef): number =>
   def.role === "depot" || def.workshop ? Math.min(4, Math.round(4 * p.store.reduce((n, x) => n + x.n, 0) / Math.max(1, def.capacity ?? def.workshop?.outCap ?? 20))) : 0;
 
-export function buildingThing(p: Placed, def: BuildDef, animated = false): SceneSprite | null {
+/** The pictures a second of a model's parts at work: 4 pictures for a quarter turn, or for a whole swing. */
+const paces = new Map<string, number>();
+function paceOf(model: string): number {
+  let v = paces.get(model);
+  if (v === undefined) {
+    const part = movingOf(model, 0)?.parts.find((q) => !q.lamp);
+    v = part ? Math.round(Math.min(12, part.speed * (part.swing ? 4 / (2 * Math.PI) : 8 / Math.PI)) * 10) / 10 : 0;
+    paces.set(model, v);
+  }
+  return v;
+}
+
+/** `busy`: it is at work, its parts move. */
+export function buildingThing(p: Placed, def: BuildDef, busy = false): SceneSprite | null {
   const model = modelShown(p, def);
   if (!model) return null;
   const { x, y, w, h } = boxOf(p.cells), base = { kind: "sprite" as const, id: `bld-${p.id}`, x, y, w, h, clear: true };
@@ -32,9 +47,9 @@ export function buildingThing(p: Placed, def: BuildDef, animated = false): Scene
     const side = Math.max(1, Math.min(SITE_SIDE, Math.max(w, h)));
     return { ...base, label: `site_${side}_${Math.min(SITE_STEPS, Math.floor(p.progress * (SITE_STEPS + 1)))}`, dir: "NE" };
   }
-  const fill = quarters(p, def), over: ScenePart[] = [{ label: `lit_${model}`, dx: 0, dy: 0, glow: true }];
-  if (fill) over.unshift({ label: `fill_${model}_${fill}`, dx: 0, dy: 0 });
-  return { ...base, label: `${animated ? "base" : "bld"}_${model}`, dir: turnDir(p.r, w, h), over };
+  const fill = quarters(p, def), level = levelOf(p), pace = busy ? paceOf(model) : 0, part = (label: string): ScenePart => ({ label, dx: 0, dy: 0 });
+  const over = [...(fill ? [part(`fill_${model}_${fill}`)] : []), ...(level > 1 ? [part(`lvl_${model}_${level}`)] : []), { ...part(`lit_${model}`), glow: true }];
+  return { ...base, label: `bld_${model}`, dir: turnDir(p.r, w, h), over, ...(pace ? { moves: pace } : {}) };
 }
 
 /** The bar over a site, while it is being made. */
@@ -47,10 +62,11 @@ function siteBar(p: Placed): SceneMark[] {
 const flames = (p: Placed, def: BuildDef): SceneThing[] =>
   p.built && def.role === "fire" ? [{ kind: "sprite", id: `fire-${p.id}`, label: "fx_fire", ...boxOf(p.cells), dir: "NE", fps: 8 }] : [];
 
-export function buildingThings(s: GameState, rules: Rules): SceneThing[] {
+/** `busy`: the buildings at work. */
+export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<number> = new Set()): SceneThing[] {
   const defs = new Map(rules.builds.map((b) => [b.id, b]));
   return s.placed.flatMap((p): SceneThing[] => {
-    const def = defs.get(p.build), thing = def && buildingThing(p, def);
+    const def = defs.get(p.build), thing = def && buildingThing(p, def, busy.has(p.id));
     return thing ? [thing, ...flames(p, def), ...(def.salvage ? [] : siteBar(p))] : [];
   });
 }
