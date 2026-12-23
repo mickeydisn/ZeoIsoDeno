@@ -98,7 +98,7 @@ function cane(): Part[] {
 
 /** The smith's great hammer. */
 function maul(): Part[] {
-  return [...haft(0.9), { g: new THREE.BoxGeometry(0.09, 0.19, 0.095).translate(0, 0.02, 0.6), tile: "steel" }, { g: new THREE.BoxGeometry(0.105, 0.028, 0.11).translate(0, 0.122, 0.6), tile: "steel" }, { g: new THREE.BoxGeometry(0.105, 0.028, 0.11).translate(0, -0.082, 0.6), tile: "steel" }];
+  return [...haft(0.9), { g: new THREE.BoxGeometry(0.09, 0.19, 0.095).translate(0, 0.02, 0.6), tile: "steel", tint: 0x8c8884 }, { g: new THREE.BoxGeometry(0.105, 0.028, 0.11).translate(0, 0.122, 0.6), tile: "steel", tint: 0x8c8884 }, { g: new THREE.BoxGeometry(0.105, 0.028, 0.11).translate(0, -0.082, 0.6), tile: "steel", tint: 0x8c8884 }];
 }
 
 function hoe(): Part[] {
@@ -111,8 +111,8 @@ function hoe(): Part[] {
   return [
     { g: new THREE.CylinderGeometry(0.022, 0.026, 1.25, 7).rotateX(Math.PI / 2).translate(0, 0, -0.1), tile: "wood" },
     // the eye round the end of the haft and the flat iron hanging from it, bent back towards the hands
-    { g: new THREE.BoxGeometry(0.075, 0.07, 0.07).translate(0, 0, 0.52), tile: "steel" },
-    { g: new THREE.ExtrudeGeometry(blade, { depth: 0.016, bevelEnabled: false }).scale(1.25, 1.15, 1).rotateX(0.3).translate(0, -0.02, 0.53), tile: "steel" },
+    { g: new THREE.BoxGeometry(0.06, 0.055, 0.06).translate(0, 0, 0.52), tile: "leather" },
+    { g: new THREE.ExtrudeGeometry(blade, { depth: 0.016, bevelEnabled: false }).scale(1.5, 1.3, 1).rotateX(0.8).translate(0, -0.02, 0.53), tile: "steel" },
   ];
 }
 

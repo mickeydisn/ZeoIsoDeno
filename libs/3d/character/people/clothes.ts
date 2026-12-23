@@ -110,7 +110,7 @@ export function dress(body: Body, ties: Tie[]): void {
   }
   if (ties.includes("leather_belt")) {
     for (const [dy, out, high] of [[0.055, 0.02, 0.062], [0.05, 0.027, 0.012], [0.004, 0.027, 0.012]]) {
-      band(body, "pelvis", point(0, hip + dy), point(0, hip + dy - high), 0.34, high > 0.02 ? "leather" : "wood", out);
+      band(body, "pelvis", point(0, hip + dy), point(0, hip + dy - high), 0.34, high > 0.02 ? "leather" : "trousers", out);
     }
     const buckle = surface(body, 0, hip + 0.025, 1).add(new THREE.Vector3(0, 0, 0.022));
     wear(body, "pelvis", new THREE.TorusGeometry(0.034, 0.01, 5, 4).rotateZ(Math.PI / 4).translate(buckle.x, buckle.y, buckle.z), "cut");

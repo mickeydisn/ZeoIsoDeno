@@ -20,10 +20,12 @@ Deno.test("the validated lumberjack is put together unchanged", () => {
   assertEquals([him.beard, him.tool, him.brow], [0x7a5436, "axe", 1.6]);
 });
 
-Deno.test("the miner and the woman wear the same clothes and carry their own things", () => {
+Deno.test("the gatherer wears the clothes of the lumberjack; the miner and she carry their own things", () => {
   for (const look of [{ sex: "male", trade: "miner" }, { sex: "female", trade: "farmer" }] as const) {
     const other = outfit(parts, { ...look, age: 1, v: 0 });
-    assertEquals(other.ties, assemble(parts, "lumberjack").ties);
+    // the miner now wears the lofted pieces of the other trades; the gatherer keeps the validated ties
+    if (look.trade === "farmer") assertEquals(other.ties, assemble(parts, "lumberjack").ties);
+    else assert(other.sewn.length >= 4);
     assert(other.basket && other.tool !== "axe");
   }
   assertEquals(assemble(parts, "gatherer").beard, undefined);

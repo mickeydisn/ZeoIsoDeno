@@ -88,8 +88,12 @@ export const GEAR: Record<string, Make> = {
   scholar_cap: (r) => [hat(r, cap(0.162).scale(1, 0.95, 1.08), 0.03, "linen", 0x94705c), hat(r, ring(0.16, 0.02), 0.03, "leather", 0xc0a060), hat(r, ball(0.028), 0.19, "leather", 0xc0a060)],
   /** A cloth tied over the hair, its tail down the neck. */
   headscarf: (r) => [hat(r, cap(0.168, 0.52).scale(1.02, 0.9, 1.08), 0.015, "rope", 0x8c6450), hat(r, new THREE.ConeGeometry(0.1, 0.24, 6).scale(1, 1, 0.4).rotateX(-2.7), -0.03, "rope", 0x8c6450, -0.19)],
-  /** The fisher: a wide low cap of waxed hide. */
-  fish_cap: (r) => [hat(r, cylinder(0.13, 0.23, 0.07, 18), 0.085, "rope", 0x90a8a0), hat(r, cap(0.13).scale(1, 0.7, 1), 0.11, "rope", 0x90a8a0)],
+  /** The fisher: a small felt hat, a short brim turned down. */
+  fish_cap: (r) => [hat(r, cylinder(0.14, 0.182, 0.035, 18), 0.082, "linen", 0x5c5c40), hat(r, cap(0.138).scale(1, 0.85, 1), 0.095, "linen", 0x646444), hat(r, ring(0.136, 0.012), 0.102, "leather", 0x6c5440)],
+  /** A knot of hair low on the nape, in the person's own hair colour (merge.ts). */
+  low_knot: (r) => [on(r, HEAD, ball(0.07).scale(1.15, 1, 0.9), 0, 0.0, -0.13, "hair"), on(r, HEAD, ring(0.035, 0.012).rotateX(Math.PI / 2), 0, 0.0, -0.195, "leather")],
+  /** The miner: an iron cap, its rim and its band. */
+  helmet: (r) => [hat(r, cap(0.15).scale(1, 0.85, 1.08), 0.045, "leather", 0x6c6460, -0.02), hat(r, ring(0.15, 0.016).scale(1, 1, 1.08), 0.05, "leather", 0x9c7450, -0.02)],
   fur_cap: (r) => [hat(r, cap(0.17), 0.02, "fur", 0xa89478), hat(r, ring(0.16, 0.038), 0.035, "fur", 0x6e5c48)],
   headband: (r) => [hat(r, ring(0.148, 0.022), 0.04, "rope", 0xd89040)],
   pelt: (r) => mantle(r, "fur", 0x9c8468, 0.36),
@@ -194,8 +198,12 @@ export const GEAR: Record<string, Make> = {
   smith_belt: (r) => [
     ...bag(r, 0.21, -0.05, 0.14, 0.072, 0xa87c58),
     ...[[-0.19, 0.17], [-0.15, 0.2]].flatMap(([x, z]) => [on(r, "pelvis", cylinder(0.016, 0.016, 0.2, 6), x, -0.05, z, "wood"), on(r, "pelvis", box(0.045, 0.07, 0.035), x, -0.01, z + 0.004, "leather", 0x806048)]),
-    ...[-1, 1].map((s) => on(r, "pelvis", box(0.016, 0.25, 0.014).rotateZ(s * 0.13), 0.06, -0.14, 0.245, "steel")),
-    on(r, "pelvis", ring(0.022, 0.008).rotateX(Math.PI / 2), 0.06, -0.09, 0.25, "steel"),
+    // the tongs
+    ...[-1, 1].map((s) => on(r, "pelvis", box(0.024, 0.28, 0.02).rotateZ(s * 0.15), 0.07, -0.16, 0.255, "plain", 0x3c3c40)),
+    on(r, "pelvis", ring(0.03, 0.01).rotateX(Math.PI / 2), 0.07, -0.09, 0.262, "plain", 0x3c3c40),
+    // a small hammer through its loop
+    on(r, "pelvis", cylinder(0.016, 0.016, 0.24, 6), -0.09, -0.13, 0.25, "wood", 0xf0d0a0),
+    on(r, "pelvis", box(0.11, 0.05, 0.05), -0.09, -0.02, 0.255, "plain", 0x505054),
   ],
   /** The scholar: two cases of scrolls slung across the back, their ends over the right shoulder. */
   case: (r) => [
