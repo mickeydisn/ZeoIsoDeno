@@ -1,4 +1,4 @@
-{"name": "rabbit", "picture": "lapin.png", "metres": 0.55, "units": "rulers", "lanes": {"face": {"left": [[230, 196],
+{"name": "rabbit", "picture": "lapin.png", "metres": 0.68, "units": "rulers", "lanes": {"face": {"left": [[230, 196],
   [264, 140],
   [308, 120],
   [346, 140],
@@ -60,4 +60,4 @@
   [440, 361, 536, 361, 13]]}}, "order": [["hl", "hind", 1],
   ["fl", "front", 1],
   ["hr", "hind", -1],
-  ["fr", "front", -1]], "gaits": {"graze": {"neck": 0.85, "head": 0.35, "drop": 0.06, "reach": 0.01, "chest": 0.2}, "walk": {"phase": {"hl": 0, "hr": 0, "fl": 0.45, "fr": 0.45}, "duty": 0.55, "stride": 0.14, "lift": 0.03, "bob": 0.004, "hop": 0.07}, "run": {"phase": {"hl": 0, "hr": 0, "fl": 0.4, "fr": 0.4}, "duty": 0.36, "stride": 0.26, "lift": 0.06, "bob": 0.01, "hop": 0.14, "pitch": 0.12}}, "herd": {"where": "any", "mind": "flee", "count": [2, 4], "walk": 0.5, "run": 2.6, "fear": 2.6, "roam": 2.4, "room": 0.25, "body": 0.08, "tone": [0.8, 0.76, 0.66]}}
+  ["fr", "front", -1]], "gaits": {"graze": {"neck": 0.85, "head": 0.35, "drop": 0.075, "reach": 0.01, "chest": 0.2}, "walk": {"phase": {"hl": 0, "hr": 0, "fl": 0.45, "fr": 0.45}, "duty": 0.55, "stride": 0.17, "lift": 0.037, "bob": 0.004, "hop": 0.085}, "run": {"phase": {"hl": 0, "hr": 0, "fl": 0.4, "fr": 0.4}, "duty": 0.36, "stride": 0.32, "lift": 0.075, "bob": 0.01, "hop": 0.17, "pitch": 0.12}}, "herd": {"where": "any", "mind": "flee", "count": [2, 4], "walk": 0.5, "run": 2.6, "fear": 2.6, "roam": 2.4, "room": 0.25, "body": 0.08, "tone": [0.8, 0.76, 0.66]}}
