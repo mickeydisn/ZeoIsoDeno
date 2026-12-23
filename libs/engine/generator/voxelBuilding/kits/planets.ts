@@ -3,6 +3,7 @@
  * glass and metal; on the ocean world pale coral stone, and wood on piles.
  */
 import { box, cyl, disc, heaped, lumps, type Piece, pieceArchetype, pipe, rod, type Rng, smoke, yard } from "./worksParts.ts";
+import { limeKiln } from "./forgedKilns.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 
 /** A glass dome on its metal ring. */
@@ -48,10 +49,10 @@ const lensOven: Piece = (rng, _hr, fill) => [
   }),
 ];
 
-/** A flag planted on a new world: its mast on a cairn, the cloth, a round sign. */
+/** A beacon set on a new world: its mast on a cairn, a round painted sign and its lamp (no flag). */
 const flagOn = (cloth: string, sign: string): Primitive[] => [
   cyl("steel", 0.035, 1.75, 0, 0, 0, 7), cyl("brass", 0.06, 0.07, 0, 0, 1.75, 7),
-  box(cloth, 0.66, 0.035, 0.42, 0.36, 0, 1.28), disc(sign, 0.36, 0.025, 1.49, 0.11, 0.02, 12),
+  disc(cloth, 0, 0.04, 1.42, 0.27, 0.05, 14), disc(sign, 0, 0.07, 1.42, 0.11, 0.03, 12), cyl("glassB", 0.08, 0.14, 0, 0, 1.82, 8),
 ];
 
 const moonFlag: Piece = (rng) => [
@@ -91,20 +92,6 @@ const coralPost: Piece = (rng, _hr, fill) => [
   ...heaped(8, fill, (i) => coral(0.12 + (i % 4) * 0.17, 0.04 + Math.floor(i / 4) * 0.25, 0.27, 0.17, i % 2 ? "coral" : "coralPale")),
 ];
 
-const limeKiln: Piece = (rng, _hr, fill) => [
-  ...yard(2, "shore"),
-  // the kiln of pale stone, its mouth and its white smoke
-  cyl("shell", 0.52, 0.75, -0.3, -0.3, 0, 12, 0.36), cyl("cut", 0.39, 0.1, -0.3, -0.3, 0.75, 12), cyl("dark", 0.24, 0.012, -0.3, -0.3, 0.85, 12),
-  box("dark", 0.24, 0.12, 0.26, -0.3, 0.15, 0.02), box("ember", 0.16, 0.02, 0.1, -0.3, 0.22, 0.04),
-  ...smoke(-0.3, -0.3, 1.0, 3, rng, 0.11),
-  ...deck(0.5, -0.45, 0.55, 0.55, 0.14), ...lumps(["coralPale", "shell"], 0.5, -0.45, 0.16, 0.16, 6, 0.08, rng).map((p) => ({ ...p, pos: [p.pos![0], p.pos![1], p.pos![2] * 0.5 + 0.2] as Vec3 })),
-  box("wood", 0.95, 0.45, 0.05, 0.3, 0.6, 0.02),
-  ...heaped(8, fill, (i) => {
-    const x = -0.04 + (i % 4) * 0.23, y = 0.5 + Math.floor(i / 4) * 0.2;
-    return [cyl("paper", 0.085, 0.14, x, y, 0.07, 7, 0.055), cyl("rope", 0.035, 0.03, x, y, 0.21, 6)];
-  }),
-];
-
 const oceanFlag: Piece = (rng) => [
   ...yard(2, "shore"),
   { shape: "frustum", r0: 0.6, r1: 0.6, h: 0.012, sides: 13, role: "water", pos: [-0.2, -0.2, 0.025] },
@@ -114,7 +101,7 @@ const oceanFlag: Piece = (rng) => [
 
 export const PLANET_PIECES: Record<string, Piece> = {
   carriere_selenite: seleniteQuarry, four_lentilles: lensOven, drapeau_lune: moonFlag,
-  poste_corail: coralPost, four_chaux: limeKiln, drapeau_ocean: oceanFlag,
+  poste_corail: coralPost, four_chaux: (rng, _hr, fill) => limeKiln(rng, fill), drapeau_ocean: oceanFlag,
 };
 
 export const planets = pieceArchetype("planets", "Planets: the buildings of the moon and of the ocean world (after the rocket)", PLANET_PIECES);

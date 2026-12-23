@@ -16,6 +16,8 @@ import { SIZE } from "./scaleTable.ts";
 import { BOATS_MOVING } from "./boatsMoving.ts";
 import { WORKS_MOVING } from "./worksMoving.ts";
 import { FORGED_HAND_MOVING } from "./forgedMoving.ts";
+import { mine, pitHead } from "./forgedPits.ts";
+import { bloomery } from "./forgedKilns.ts";
 import { sawFrame } from "./forgedWorks.ts";
 import { FORGED_MATERIALS, FORGED_PALETTE } from "./worksPalette.ts";
 import { hashName, pick, subRng } from "../../../asset/voxelEnv/params.ts";
@@ -221,7 +223,7 @@ const graveur: Piece = (_p, rng, hr, fill) => {
 };
 
 /** Relais de porteurs : trois hottes d'osier chargées (fibres, pierres, sacs) sur leur bâti, bretelles de corde, une grande brouette pleine de pierres,
- *  ballots et caisses, un petit auvent de chaume seulement au-dessus du banc, le mât à fanion. 2 × 2. */
+ *  ballots et caisses, un petit auvent de chaume seulement au-dessus du banc, le poteau à enseigne peinte. 2 × 2. */
 const relais: Piece = (_p, rng) => {
   const out: Primitive[] = [...ground("earth", 0.97, 1, 1, 105)];
   // le petit auvent : un seul pan de chaume au nord-ouest, sur quatre poteaux, avec le banc de repos dessous
@@ -247,8 +249,8 @@ const relais: Piece = (_p, rng) => {
   out.push(...moved(turned(barrow(rng, ["stone", "stoneTop", "stoneDark"], 7), -0.5), 0.4, -0.38));
   // ballots à dos, sac de cuir et deux caisses cerclées, au sud
   out.push(sack("hide", 0.22, 0.78, 0, 0.24, rng), sack("hideB", 0.5, 0.86, 0, 0.2, rng), sack("hide", 0.75, 0.72, 0, 0.18, rng), box("plank", 0.3, 0.24, 0.2, 0.78, 0.35, 0, 0.15), box("plankB", 0.26, 0.2, 0.16, 0.8, 0.36, 0.2, -0.2), box("rope", 0.32, 0.03, 0.02, 0.78, 0.35, 0.1, 0.15));
-  // le mât à fanion au nord-est
-  out.push(post(0.78, -0.75, 1.25, 0.035, "log"), box("hideB", 0.26, 0.02, 0.2, 0.86, -0.75, 1.0), box("paintRed", 0.18, 0.025, 0.06, 0.84, -0.75, 1.07));
+  // le poteau à enseigne (une planche peinte) au nord-est
+  out.push(post(0.62, -0.75, 0.95, 0.035, "log"), post(0.92, -0.75, 0.95, 0.035, "log"), box("plank", 0.4, 0.05, 0.22, 0.77, -0.75, 0.68), box("paintRed", 0.2, 0.065, 0.05, 0.77, -0.75, 0.77));
   return out;
 };
 
@@ -272,134 +274,6 @@ const grenier: Piece = (_p, rng, hr, fill) => {
   out.push(...barrel(1.12, 1.2), ...barrel(1.25, 0.85, 0.3, 0.12));
   return out;
 };
-
-// ---------- les mines et le fourneau ----------
-
-/**
- * Mine: a gallery mouth in a mass of boulders (south face), framed by two thick posts, a log lintel with two round logs
- * on top and diagonal braces, all lashed; rails and sleepers running into the dark; the ore heap (iron blue-grey, coal
- * black, copper orange) at the front east, a pick and a basket. 3 x 3. The ore shows around: no big earth disc.
- */
-function mine(rng: Rng, hr: Rng, fill: number, ore: "iron" | "coal" | "copper"): Primitive[] {
-  const out: Primitive[] = [], mx = -0.12;
-  const hole = ore === "iron" ? "oreIron" : ore === "copper" ? "oreCu" : "coal", hi = ore === "iron" ? "oreIronHi" : ore === "copper" ? "oreCuHi" : "coalHi", lo = ore === "iron" ? "oreIronDark" : ore === "copper" ? "oreCuDark" : "coalDark";
-  out.push(...ground("spoil", 1.2, 1, 1, 110, 0.9));
-  // the rock mass: boulders in rings round the mouth (open between x = -0.5 and 0.5 on the south face y = -0.15)
-  const rocks = ["rockM", "rockMC", "rockMB", "rockM", "rockMC", "rockMD"];
-  const place: [number, number, number, number, number, number][] = [
-    // x, y, z, rx, ry, h
-    [-1.05, -0.3, 0, 0.42, 0.5, 0.72], [-0.95, -0.95, 0, 0.5, 0.45, 0.9], [-0.45, -1.1, 0, 0.5, 0.4, 0.95], [0.1, -1.15, 0, 0.55, 0.4, 1.0], [0.65, -1.05, 0, 0.5, 0.45, 0.95], [1.05, -0.8, 0, 0.45, 0.55, 0.85], [1.0, -0.2, 0, 0.42, 0.45, 0.7],
-    [-0.85, -0.45, 0.55, 0.4, 0.4, 0.55], [-0.4, -0.55, 0.85, 0.5, 0.4, 0.45], [0.25, -0.6, 0.9, 0.5, 0.42, 0.45], [0.8, -0.45, 0.55, 0.38, 0.4, 0.55], [-0.15, -0.9, 0.75, 0.55, 0.45, 0.5],
-    [-0.75, 0.0, 0, 0.22, 0.2, 0.3], [0.78, 0.02, 0, 0.2, 0.2, 0.26], [-1.2, 0.2, 0, 0.18, 0.16, 0.2],
-  ];
-  place.forEach(([x, y, z, rx, ry, h], i) => out.push(crag(rocks[i % rocks.length], x * 0.85, y * 0.87, z, rx * 0.9, ry * 0.9, h, 30 + i * 7, 12)));
-  // the dark of the gallery, and the floor running in
-  out.push(box("dark", 0.9, 0.9, 0.78, mx, -0.62, 0.02), box("pitDark", 0.7, 0.4, 0.6, mx, -0.9, 0.04));
-  // the timber frame: two thick posts, a log lintel with two round logs on it, two diagonal braces, ties at every joint
-  const px = 0.5;
-  for (const s of [-1, 1]) {
-    out.push(rod([mx + s * px, -0.12, 0], [mx + s * px, -0.12, 0.88], 0.11, 0.1, "log", 8), ...lash(mx + s * px, -0.12, 0.74, 0.1), ...lash(mx + s * px, -0.12, 0.12, 0.11));
-    out.push(rod([mx + s * (px - 0.03), -0.14, 0.7], [mx + s * 0.18, -0.16, 0.9], 0.05, 0.05, "pole", 6), ...lash(mx + s * 0.2, -0.15, 0.88, 0.05, "x"));
-  }
-  out.push(...trunk([mx - 0.72, -0.12, 0.98], [mx + 0.72, -0.12, 0.98], 0.11, "logB", "logCut", 8, 2));
-  for (const s of [-1, 1]) out.push(...lash(mx + s * px, -0.12, 0.98, 0.11, "x", 0.07), ...trunk([mx + s * 0.3, -0.12, 1.14], [mx + s * 0.3, -0.4, 1.14], 0.07, "log", "logCut", 7, 2));
-  // rails, sleepers and a few ore lumps on the track
-  for (const s of [-1, 1]) out.push(rod([mx + s * 0.17, 0.5, 0.03], [mx + s * 0.17, -0.5, 0.03], 0.02, 0.02, "steel", 4));
-  for (let i = 0; i < 6; i++) out.push(box("woodDark", 0.56, 0.07, 0.04, mx, 0.4 - i * 0.2, 0.0));
-  // the ore heap in front, east: it grows with the fill
-  out.push(...heap([hole, hole, hi, lo, hi], 0.68, 0.78, 0.48, 0.45, 12 + 10, 0.2, 0.55, rng, 10 + Math.round(fill * 12), 0.2, 1));
-  out.push(...heap([hole, hi, lo], 0.2, 1.2, 0.35, 0.14, 6, 0.1, 0.12, rng));
-  // the tools: a pick with a stone head against the rocks, a basket of ore
-  out.push(rod([-1.0, 0.55, 0], [-0.8, 0.3, 0.75], 0.025, 0.02, "polePale", 5), box("steel", 0.22, 0.04, 0.05, -0.8, 0.3, 0.74, 0.4), ...lash(-0.84, 0.35, 0.68, 0.025));
-  out.push(cyl("wicker", 0.2, 0.28, -0.75, 1.0, 0, 9, 0.25), cyl("wickerDark", 0.23, 0.035, -0.75, 1.0, 0.26, 9, 0.22), cyl(hole, 0.17, 0.05, -0.75, 1.0, 0.24, 8, 0.12), rock(hi, -0.78, 1.0, 0.27, 0.1, 0.1, 0.06, rng, 0.2, 0));
-  out.push(...[[-0.1, 1.1], [0.15, 1.3], [-0.4, 1.3]].map(([x, y]) => rock(lo, x, y, 0.0, 0.08, 0.07, 0.05, rng, 0.2, 0)));
-  if (ore === "coal") out.push(box("steel", 0.22, 0.12, 0.08, 1.15, 1.2, 0), box("steel", 0.22, 0.12, 0.08, 1.15, 1.2, 0.09));
-  else if (ore === "copper") out.push(...heap(["malachite", "oreCuHi"], 0.25, 1.15, 0.3, 0.14, 6, 0.1, 0.12, rng), box("ingotCu", 0.24, 0.12, 0.08, 1.15, 1.2, 0), box("ingotCuB", 0.24, 0.12, 0.08, 1.15, 1.2, 0.09));
-  void hr;
-  return out;
-}
-
-/**
- * Iron mine: a tall gallery mouth on the south face framed by two very thick posts, a log lintel with two round logs across
- * it and slanted braces, all lashed; boards lining the first metres inside, rails and sleepers running into the dark; the
- * whole set in a mass of big rounded beige and brown boulders (no moss) that also rises over the lintel; in front, east, a
- * heap of grey-blue ore in big sharp-faceted blocks of unequal sizes (more of them with `fill`), a pick and a basket. 3 x 3.
- */
-function mineFer(rng: Rng, hr: Rng, fill: number, v: number): Primitive[] {
-  const out: Primitive[] = [], mx = -0.15, yF = -0.1, ph = 1.38, fl = v === 2 ? -1 : 1; // variant 3: the ore heap on the west, the tools on the east
-  out.push(...ground("spoil", 1.2, 1, 1, 110, 0.9));
-  // rounded boulders in three rings: the foot of the flanks and the back, a middle ring, and a crown above the lintel
-  const rocks = ["boulderB", "boulderC", "boulder", "boulderD", "boulder", "boulderC", "boulderB"];
-  const place: [number, number, number, number, number, number][] = [
-    // x, y, z, rx, ry, h
-    [-1.12, -0.05, 0, 0.36, 0.42, 0.7], [-1.1, -0.65, 0, 0.46, 0.44, 0.95], [-0.75, -1.1, 0, 0.5, 0.4, 1.0], [-0.15, -1.18, 0, 0.55, 0.4, 1.1], [0.5, -1.12, 0, 0.5, 0.42, 1.0], [1.0, -0.95, 0, 0.45, 0.48, 0.95], [1.1, -0.4, 0, 0.4, 0.42, 0.8], [1.02, 0.1, 0, 0.3, 0.3, 0.45],
-    [-0.95, -0.42, 0.55, 0.4, 0.4, 0.65], [-0.7, -0.92, 0.8, 0.45, 0.4, 0.65], [-0.1, -1.0, 0.85, 0.5, 0.42, 0.65], [0.5, -0.92, 0.8, 0.45, 0.4, 0.65], [0.88, -0.45, 0.6, 0.38, 0.4, 0.6],
-    [-0.5, -0.5, 1.4, 0.5, 0.36, 0.55], [0.1, -0.55, 1.5, 0.5, 0.38, 0.5], [0.58, -0.5, 1.28, 0.34, 0.34, 0.5], [-0.15, -0.95, 1.4, 0.55, 0.4, 0.55],
-    [-1.18, 0.3, 0, 0.18, 0.16, 0.22], [0.95, 0.4, 0, 0.16, 0.15, 0.2],
-  ];
-  place.forEach(([x, y, z, rx, ry, h], i) => out.push(boulder(rocks[i % rocks.length], x * 0.86, y * 0.87, z, rx * 0.9, ry * 0.9, h, 40 + i * 7, i < 8 ? 2 : 1)));
-  // the dark of the gallery, the boards lining its sides, the floor running in
-  out.push(box("dark", 0.86, 1.1, ph - 0.04, mx, -0.65, 0.02), box("pitDark", 0.7, 0.5, 0.9, mx, -0.9, 0.04));
-  for (const s of [-1, 1]) for (let k = 0; k < 5; k++) out.push(box(k % 2 ? "plankB^0" : "plank^-1", 0.07, 0.75, 0.2, mx + s * 0.46, yF - 0.4, 0.03 + k * 0.215, 0.0));
-  for (let i = 0; i < 6; i++) out.push(box("woodDark^-1", 0.62, 0.08, 0.04, mx, 0.45 - i * 0.2, 0.0));
-  for (const s of [-1, 1]) out.push(rod([mx + s * 0.18, 0.65, 0.04], [mx + s * 0.18, -0.8, 0.04], 0.022, 0.022, "steel", 4));
-  // the frame: two very thick posts, a log lintel with two round logs across it, two slanted braces, ties at every joint
-  for (const s of [-1, 1]) {
-    out.push(rod([mx + s * 0.56, yF, 0], [mx + s * 0.56, yF, ph], 0.15, 0.14, "log^0", 8), ...lash(mx + s * 0.56, yF, ph - 0.14, 0.14, "z", 0.07, "cord"), ...lash(mx + s * 0.56, yF, 0.14, 0.15, "z", 0.07, "cord"));
-    out.push(rod([mx + s * 0.54, yF + 0.02, ph - 0.62], [mx + s * 0.14, yF + 0.0, ph - 0.1], 0.095, 0.09, "logC^0", 8), ...lash(mx + s * 0.16, yF + 0.0, ph - 0.13, 0.095, "x", 0.06, "cord"), ...lash(mx + s * 0.5, yF + 0.02, ph - 0.57, 0.095, "x", 0.06, "cord"));
-    out.push(...trunk([mx + s * 0.4, yF + 0.02, ph + 0.27], [mx + s * 0.4, yF - 0.48, ph + 0.27], 0.085, "log^0", "logCut^0", 8, 2));
-  }
-  out.push(...trunk([mx - 0.88, yF, ph + 0.08], [mx + 0.88, yF, ph + 0.08], 0.15, "logB^0", "logCut^0", 9, 2));
-  for (const s of [-1, 1]) out.push(...lash(mx + s * 0.56, yF, ph + 0.08, 0.15, "x", 0.08, "cord"));
-  // the ore heap in front, east: big blocks with sharp facets, of unequal sizes; the small ones come with the fill
-  const blocks: [number, number, number, number, number, number][] = [
-    [0.78, 0.72, 0, 0.42, 0.38, 0.58], [0.3, 0.88, 0, 0.3, 0.28, 0.42], [1.15, 0.5, 0, 0.28, 0.26, 0.44], [0.8, 0.74, 0.42, 0.26, 0.24, 0.32],
-    [0.62, 1.16, 0, 0.26, 0.24, 0.34], [0.12, 1.16, 0, 0.18, 0.16, 0.22], [1.2, 1.0, 0, 0.16, 0.15, 0.2], [0.42, 0.5, 0, 0.14, 0.13, 0.18], [-0.12, 0.9, 0, 0.09, 0.08, 0.1], [0.95, 1.3, 0, 0.1, 0.09, 0.11],
-  ];
-  const shown = 4 + Math.round(fill * 6);
-  blocks.forEach(([x, y, z, rx, ry, h], i) => { if (i < shown) out.push(oreBlock(["oreFe", "oreFeHi", "oreFeDark", "oreFe", "oreFeHi"][i % 5], x * 0.95 * fl, y * 0.95, z, rx, ry, h, 70 + i * 11)); });
-  // the tools: a pick with a stone head against the rocks, a basket of ore
-  out.push(rod([-1.05 * fl, 0.55, 0], [-0.85 * fl, 0.28, 0.75], 0.03, 0.025, "polePale", 5), box("steel", 0.24, 0.05, 0.06, -0.85 * fl, 0.28, 0.74, 0.4 * fl), ...lash(-0.9 * fl, 0.34, 0.66, 0.03, "z", 0.04, "cord"));
-  out.push(cyl("wicker", 0.2, 0.28, -0.7 * fl, 1.0, 0, 9, 0.25), cyl("wickerDark", 0.23, 0.035, -0.7 * fl, 1.0, 0.26, 9, 0.22), cyl("oreFeDark", 0.17, 0.05, -0.7 * fl, 1.0, 0.24, 8, 0.12), oreBlock("oreFeHi", -0.72 * fl, 1.0, 0.27, 0.1, 0.09, 0.08, 99));
-  out.push(...[[-0.2, 1.15], [0.05, 1.3], [-0.42, 1.32]].map(([x, y], i) => oreBlock("oreFeDark", x * fl, y, 0, 0.07, 0.06, 0.05, 120 + i)));
-  void hr; void rng;
-  return out;
-}
-
-/** Bas fourneau : tour d'argile à bandes, bouche noire à braises, soufflet de peau, tas de minerai et de charbon, lingots, fumée. 2 × 2. */
-function basFourneauMetal(rng: Rng, hr: Rng, fill: number, copper: boolean): Primitive[] {
-  const out: Primitive[] = [...ground("earthDark", 0.95, 1, 1, copper ? 111 : 107)];
-  const clayR = copper ? "clayCu" : "clay", clayD = copper ? "clayCuDark" : "clayDark";
-  const cx = 0, cy = -0.12;
-  for (let i = 0; i < 9; i++) {
-    const t = (i / 9) * Math.PI * 2, k = 0.1 + 0.03 * rng();
-    out.push(rock(i % 2 ? "stone" : "stoneDark", cx + 0.55 * Math.cos(t), cy + 0.55 * Math.sin(t), k * 0.55, k * 1.15, k, k * 0.85, rng, 0.14));
-  }
-  out.push({ shape: "lathe", sides: 12, role: clayR, pos: [cx, cy, 0.04], profile: [[0.52, 0], [0.44, 0.35], [0.35, 0.78], [0.28, 1.1], [0.34, 1.16], [0.34, 1.22], [0.22, 1.22]] });
-  for (const [z, r] of [[0.28, 0.47], [0.58, 0.4], [0.88, 0.32]]) out.push(cyl(clayD, r, 0.06, cx, cy, z, 12));
-  // la bouche : l'arc noir et la braise devant
-  out.push(box("dark", 0.28, 0.14, 0.32, cx, cy - 0.44, 0.08), box("ember", 0.2, 0.03, 0.12, cx, cy - 0.52, 0.1), box("clayPale", 0.4, 0.06, 0.06, cx, cy - 0.45, 0.4));
-  out.push(cyl("ash", 0.18, 0.02, cx, cy - 0.68, 0.0, 10), cyl("ember", 0.1, 0.03, cx, cy - 0.68, 0.02, 8));
-  out.push(cyl("fire", 0.07, 0.2, cx, cy - 0.68, 0.04, 6, 0.005), cyl("flame", 0.04, 0.14, cx + 0.03, cy - 0.68, 0.04, 5, 0.003));
-  // la braise et la flamme du gueulard
-  out.push(cyl("ember", 0.18, 0.025, cx, cy, 1.225, 10), cyl("fire", 0.13, 0.4, cx, cy, 1.23, 7, 0.008), cyl("flame", 0.08, 0.28, cx + 0.04, cy + 0.02, 1.23, 6, 0.005));
-  out.push(...smoke(cx + 0.05, cy, 1.55, 4, rng, 0.13));
-  // le soufflet de peau à l'ouest, relié par une tuyère d'argile
-  out.push(box("plankB", 0.46, 0.24, 0.04, -0.64, 0.3, 0.12, 0.3), box("plankB", 0.46, 0.24, 0.04, -0.64, 0.3, 0.29, 0.3), rock("hide", -0.64, 0.3, 0.18, 0.28, 0.19, 0.09, rng, 0.1, 1));
-  out.push(rod([-0.8, 0.4, 0.33], [-0.55, 0.55, 0.4], 0.02, 0.02, "pole", 5), rod([-0.46, 0.2, 0.2], [-0.3, -0.02, 0.2], 0.04, 0.05, "clay", 6));
-  // tas de minerai (gris-bleu) et de charbon (noir), au sud
-  out.push(...heap(copper ? ["oreCu", "oreCuHi", "malachite"] : ["oreIron", "oreIronHi", "oreIronDark"], 0.45, 0.58, 0.28, 0.18, 8, 0.11, 0.2, rng));
-  out.push(...heap(["coal", "coalHi", "coalDark"], -0.3, 0.75, 0.28, 0.18, 8, 0.1, 0.2, rng));
-  // les lingots de fer (le tas de sortie) et deux éclats de scorie
-  const n = Math.ceil(fill * 5);
-  for (let i = 0; i < 5; i++) {
-    const rz = (hr() - 0.5) * 0.3;
-    if (i < n) out.push(box(copper ? (i % 2 ? "ingotCu" : "ingotCuB") : i % 2 ? "ingot" : "ingotB", 0.3, 0.1, 0.07, 0.62 + (i > 2 ? 0.0 : 0), -0.62 + 0.1 * (i % 3) - 0.0, 0 + 0.07 * Math.floor(i / 3), rz));
-  }
-  out.push(rock(copper ? "slagGreen" : "slag", 0.35, -0.75, 0.03, 0.1, 0.08, 0.05, rng, 0.2, 0), rock(copper ? "slagGreen" : "slag", 0.82, -0.2, 0.03, 0.12, 0.09, 0.05, rng, 0.2, 0));
-  return out;
-}
-const basFourneau: Piece = (_p, rng, hr, fill) => basFourneauMetal(rng, hr, fill, false);
 
 // ---------- les maisons de rondins ----------
 
@@ -472,15 +346,15 @@ const cabaneB: Piece = (_p, rng, _hr, _f, v) => {
 };
 
 /** Pieces with a front (door, gallery mouth, crank and coil) that must stay on the south, facing the camera, in every variant: their third variant swaps the yard instead. */
-const KEEP_FRONT = new Set(["cabane_a", "charpentier", "cordier", "mine_fer"]);
+const KEEP_FRONT = new Set(["cabane_a", "charpentier", "cordier", "mine_fer", "mine_charbon", "mine_cuivre", "bas_fourneau", "bas_fourneau_cuivre", "four_briques"]);
 
 const PIECES: Record<string, Piece> = {
   cordier, charpentier: (_p, rng, _hr, fill) => sawFrame(rng, fill), tailleur, graveur, relais, grenier,
-  mine_fer: (_p, rng, hr, fill, v) => mineFer(rng, hr, fill, v),
-  mine_charbon: (_p, rng, hr, fill) => mine(rng, hr, fill, "coal"),
-  mine_cuivre: (_p, rng, hr, fill) => mine(rng, hr, fill, "copper"),
-  bas_fourneau_cuivre: (_p, rng, hr, fill) => basFourneauMetal(rng, hr, fill, true),
-  bas_fourneau: basFourneau, cabane_a: cabaneA, cabane_b: cabaneB,
+  mine_fer: (_p, rng, _hr, fill) => mine(rng, fill, "iron"),
+  mine_charbon: (_p, rng, _hr, fill) => pitHead(rng, fill),
+  mine_cuivre: (_p, rng, _hr, fill) => mine(rng, fill, "copper"),
+  bas_fourneau_cuivre: (_p, rng, _hr, fill) => bloomery(rng, fill, "wCopper"),
+  bas_fourneau: (_p, rng, _hr, fill) => bloomery(rng, fill, "wRust"), cabane_a: cabaneA, cabane_b: cabaneB,
   ...LOT2,
   ...LOT3,
 };

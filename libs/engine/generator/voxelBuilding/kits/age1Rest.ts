@@ -36,7 +36,7 @@ const totem: Piece = (rng) => {
   return out;
 };
 
-/** Ama's circle: log benches round a small fire, a carved standing stone under a hide awning with four pennants. 3 x 3. */
+/** Ama's circle: log benches round a small fire, a carved standing stone under a hide awning with four painted gourds. 3 x 3. */
 const school: Piece = (rng, fill) => {
   const out: Primitive[] = [];
   for (const t of [25, 90, 155, 215, 325]) out.push(...log(at(t - 17, 0.95, 0.11), at(t + 17, 0.95, 0.11), 0.11, "bark", "cut"));
@@ -50,7 +50,7 @@ const school: Piece = (rng, fill) => {
     const P = (k: number, v: number): Vec3 => [-0.82 + k * 0.41, -1.34 + v * 0.56, 1.45 - v * 0.32 - (k % 4 ? 0.06 : 0)];
     out.push(...quad(["hideC", "hide", "hideB", "hide"][i], P(i, 0), P(i + 1, 0), P(i + 1, 1), P(i, 1)));
   }
-  for (const [i, role] of ["paintRed", "paintBlue", "paintOchre", "paintGreen"].entries()) out.push(skin(role, [-0.62 + i * 0.36, -0.75, 1.13], [-0.36 + i * 0.36, -0.75, 1.13], [-0.49 + i * 0.36, -0.68, 0.82], 0.02));
+  for (const [i, role] of ["paintRed", "paintBlue", "paintOchre", "paintGreen"].entries()) out.push(rod([-0.49 + i * 0.36, -0.75, 1.13], [-0.49 + i * 0.36, -0.7, 0.98], 0.012, 0.012, "rope", 4), cyl(role, 0.075, 0.13, -0.49 + i * 0.36, -0.7, 0.85, 8, 0.045));
   // the shelf of vials, and the crate that fills
   out.push(box("plank", 0.5, 0.2, 0.05, -1.1, -0.45, 0.42), box("pole", 0.05, 0.18, 0.42, -1.32, -0.45, 0), box("pole", 0.05, 0.18, 0.42, -0.88, -0.45, 0));
   for (const [i, role] of ["paintRed", "paintBlue", "paintOchre", "paintGreen"].entries()) out.push(cyl(role, 0.04, 0.13, -1.25 + i * 0.1, -0.45, 0.47, 8), cyl("cut", 0.022, 0.035, -1.25 + i * 0.1, -0.45, 0.6, 6));

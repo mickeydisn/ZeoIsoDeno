@@ -111,9 +111,13 @@ const summary = (events: ConfigChange[]) =>
 
 /** Waits until the pipeline has nothing left to do and says nothing more (a fixed wait is too short on a busy computer). */
 async function quiet(t: { pipeline: { idle(): Promise<void> }; events: unknown[] }): Promise<void> {
+  const end = Date.now() + 60_000; // a pipeline that never rests fails here with its last events, it does not hang the suite
   for (let still = 0, seen = -1; still < 3;) {
+    assert(Date.now() < end, `the pipeline never rests: ${JSON.stringify(t.events.slice(-4))}`);
     await new Promise((r) => setTimeout(r, 60));
-    await t.pipeline.idle();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([t.pipeline.idle(), new Promise((r) => timer = setTimeout(r, 60_000))]);
+    clearTimeout(timer);
     still = t.events.length === seen ? still + 1 : 0;
     seen = t.events.length;
   }

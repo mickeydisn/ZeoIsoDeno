@@ -5,7 +5,7 @@
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { rock, rod } from "./camp.ts";
 import { barrel, box, cyl, ground, heap, post, sack, smoke } from "./hameauOutils.ts";
-import { type AgePiece, flag, stock, stoneBlock } from "./ageTools.ts";
+import { type AgePiece, hangingLamp, stock, stoneBlock } from "./ageTools.ts";
 
 /** Glassworks: a round dome furnace with a glowing mouth, a blower's pipe, shelves of blue-green glass. */
 const verrerie: AgePiece = (rng, _hr, fill) => {
@@ -79,7 +79,7 @@ const moulinVent: AgePiece = (rng, _hr, fill) => {
   out.push(...sails.map((p) => ({ ...p, part: 1 })));
   // sacks of flour: the output
   out.push(...stock(fill, 0.55, 0.55, 3, 3, 0.3, 0.3, 2, 0.17, (x, y, z) => [sack("flour", x, y, z + 0.09, 0.15, rng), box("rope", 0.07, 0.07, 0.04, x, y, z + 0.2)]));
-  out.push(cyl("cut", 0.34, 0.1, -1.0, 0.9, 0, 12), cyl("dark", 0.07, 0.02, -1.0, 0.9, 0.1, 8), post(1.25, -1.1, 0.3), ...flag(1.0, -1.0, 0, 0.9, "flagOchre"));
+  out.push(cyl("cut", 0.34, 0.1, -1.0, 0.9, 0, 12), cyl("dark", 0.07, 0.02, -1.0, 0.9, 0.1, 8), post(1.25, -1.1, 0.3), ...hangingLamp(1.0, -1.0, 0, 0.9, "flagOchre"));
   return out;
 };
 

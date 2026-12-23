@@ -142,3 +142,15 @@ Lines added and removed since your first commit. The new files are not listed he
   before and tells the player (`start/saveProblem.ts`): no room left, or the same game written by another tab.
 - A new game has its own land, said by a code (`libs/engine/generator/map/lands.ts`); `landPicture.ts` draws the small
   map in `web/landWorker.ts`. The older saves stay on `vallee495`.
+
+## People
+
+Realistic people made from the CC0 Quaternius packs: `apps/game-3d/tools/people/convert.ts` writes
+`iso-config/3d-people/` (both sexes, three details, clips); `libs/3d/character/people/` draws them.
+
+- One person is one mesh (vertex colours, one atlas, what he holds on two extra joints). The poses of every clip are
+  baked once in a texture: any number of citizens costs one draw a look and a detail, and no work per frame.
+- `outfit.ts` says what a look wears: clothes by age, one colour and a tool by trade, the player's suit.
+- `herd.ts` draws many (the citizens), `character.ts` one (player, portraits, world page). The kit is loaded behind
+  the title screen; until then nobody is drawn.
+- Trials: `essai/peoplePerf.ts` (frame time), `essai/peopleShots.ts` (boards and a village).

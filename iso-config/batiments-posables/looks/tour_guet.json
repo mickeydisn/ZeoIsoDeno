@@ -1,7 +1,7 @@
 {
   "version": 1,
   "building": "tour_guet",
-  "description": "Age 5: a timber tower with a ladder, a platform, a brazier and a flag.",
+  "description": "Age 5: a timber tower with a ladder, a platform, a brazier and a lamp.",
   "seed": 1,
   "layers": {
     "H": {

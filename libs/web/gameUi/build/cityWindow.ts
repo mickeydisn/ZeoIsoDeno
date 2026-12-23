@@ -30,16 +30,24 @@ export const cityWindow: WindowDef = {
     const out: HTMLElement[] = [
       h("h3", {}, `${rankOf(state).name}  `, h("span", { class: "dk-muted" }, RANKS.slice(1).map((_, i) => (i < rank ? "●" : "○")).join(" "))),
     ];
+    if (rank) out.push(row(`${RANKS[rank].gives}.`));
     if (next) {
       out.push(row(h("b", {}, `Pour devenir ${next.name} :`)));
+      if (next.age > state.age) out.push(row(h("b", {}, `Attends l'âge ${next.age} (${rules.ages.find((a) => a.id === next.age)?.name ?? ""}).`)));
+      // two short lists: what is still missing, and what the rank brings
+      out.push(row(h("b", { class: "dk-muted" }, "Il manque :")));
       for (const a of next.asks) {
-        const { have, need } = askState(state, rules, a), ok = have >= need;
-        out.push(row(h("span", {}, ok ? "✔" : "☐"), h("span", { class: "grow" }, ` ${a.text}`), h("b", {}, need > 1 ? `${Math.min(have, need)} / ${need}` : "")));
-        const step = !ok && "made" in a && a.made === "bread" ? breadStep(state, rules) : null;
+        const { have, need } = askState(state, rules, a);
+        if (have >= need) continue;
+        out.push(row(h("span", {}, "☐"), h("span", { class: "grow" }, ` ${a.text}`), h("b", {}, need > 1 ? `${have} / ${need}` : "")));
+        const step = "made" in a && a.made === "bread" ? breadStep(state, rules) : null;
         if (step) out.push(row(h("span", { class: "dk-muted" }, step)));
       }
-      out.push(row(h("span", { class: "dk-muted" }, `Tu gagneras : ${next.gives.toLowerCase()}.`)));
+      out.push(row(h("b", { class: "dk-muted" }, "Tu gagnes :")));
+      out.push(row(h("span", {}, `${next.gives}.`)));
+      for (const gain of next.gains) out.push(row(h("span", {}, "★"), h("span", { class: "grow" }, ` ${gain}`)));
     } else out.push(row("Ta ville est une capitale !"));
+    out.push(row(h("span", { class: "dk-muted" }, RANKS.slice(1).map((r) => `${r.name} : âge ${r.age}`).join(" · "))));
 
     // the order of the city: one thing, never a must
     const o = orderNow(state.city?.order);

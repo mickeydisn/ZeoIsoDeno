@@ -16,8 +16,6 @@ export const WORKS_MOVING: Record<string, Moving> = {
   ...FORGED_MACHINE_MOVING,
   scierie_vapeur: { parts: [spin(1, 0, 0, 0.55, 6)] },
   grande_forge: { parts: [spin(1, 0, 0.24, 1.62, 1.2)] },
-  // the pump nods: its beam swings to and fro, the counterweight goes round
-  puits_petrole: { parts: [{ ...spin(1, -0.15, -0.2, 1.35, 1.6), swing: 0.18 }, spin(2, -0.95, -0.2, 0.62, 1.6)] },
   locomotive: { parts: [spin(1, -0.26, 0, 0.11, 5), spin(2, 0.02, 0, 0.11, 5), spin(3, 0.3, 0, 0.08, 7)] },
   wagon: { parts: [spin(1, -0.25, 0, 0.1, 5), spin(2, 0.25, 0, 0.1, 5)] },
 };

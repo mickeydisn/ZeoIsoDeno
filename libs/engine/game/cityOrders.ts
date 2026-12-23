@@ -2,7 +2,7 @@
 import { Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, count, remove } from "./inventory.ts";
-import { CITY_ORDERS, ORDER_EVERY, ORDER_RANK } from "./cityRules.ts";
+import { CITY_ORDERS, ORDER_EVERY, ORDER_EVERY_CAPITAL, ORDER_RANK, RANKS } from "./cityRules.ts";
 
 /** The order the city asks now, or nothing. */
 export const orderNow = (order: number | undefined) => order === undefined ? undefined : CITY_ORDERS[order];
@@ -29,5 +29,5 @@ export function answerCity(c: Ctx, give: boolean) {
     c.events.push({ type: "gain", item: o.give.id, n: o.give.n });
   }
   const { order: _, ...city } = s.city;
-  s.city = { ...city, done: city.done + 1, know: city.know + (give ? o.know : 0), next: s.time + ORDER_EVERY };
+  s.city = { ...city, done: city.done + 1, know: city.know + (give ? o.know : 0), next: s.time + (city.rank >= RANKS.length - 1 ? ORDER_EVERY_CAPITAL : ORDER_EVERY) };
 }

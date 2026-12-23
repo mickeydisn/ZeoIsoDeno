@@ -2,7 +2,7 @@
   "version": 1,
   "archetype": "planets",
   "style": "lowpoly",
-  "description": "Ocean world: a teal flag on a deck on piles over the water. 2 x 2.",
+  "description": "Ocean world: a teal sign and a lamp on a deck on piles over the water. 2 x 2.",
   "palette": {},
   "params": {
     "piece": "drapeau_ocean"

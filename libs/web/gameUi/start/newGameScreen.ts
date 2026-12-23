@@ -37,10 +37,13 @@ export function newGameScreen(o: NewGameOptions): HTMLElement {
     } }, h("b", {}, s.name), h("span", {}, s.text)));
 
   const picture = h("img", { class: "ng-portrait", attrs: { alt: "Ton personnage" } }) as HTMLImageElement;
+  let waits = 60;
   const redraw = () => {
     const url = o.portrait(look);
     picture.hidden = !url;
     if (url) picture.src = url;
+    // the people may still be loading behind the title
+    else if (waits-- > 0) setTimeout(redraw, 500);
   };
   const cards = o.difficulties.map((d) =>
     h("button", { type: "button", class: `ng-card${d.id === difficulty ? " on" : ""}`, dataset: { id: d.id }, onclick: () => {

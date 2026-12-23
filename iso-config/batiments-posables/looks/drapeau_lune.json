@@ -1,7 +1,7 @@
 {
   "version": 1,
   "building": "drapeau_lune",
-  "description": "Moon: an orange flag on a cairn, the first footprints, a reflector. 2 x 2.",
+  "description": "Moon: an orange sign and a lamp on a cairn, the first footprints, a reflector. 2 x 2.",
   "seed": 1,
   "layers": {
     "H": {
