@@ -6,7 +6,7 @@ import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { box, cyl } from "../kits/hameauOutils.ts";
 import type { ColoredFace } from "../types.ts";
 import { ISO_PERSON } from "./isoHeights.ts";
-import { door, facing, onWall, painted, pane, type Side } from "./isoShapes.ts";
+import { door, facing, onWall, painted, pane, shift, type Side } from "./isoShapes.ts";
 
 export const STOREY = ISO_PERSON * 1.4;
 const GROUND = 1.34;
@@ -23,6 +23,13 @@ const BLOCKS: Record<string, { floors: number; wall: string; roof: string; top?:
 
 /** The body, centred on the footprint (tile (1, 1)). */
 const W = 2.84, D = 2.6;
+const MANSARD = 0.62;
+
+/** The slates from `z`: a box whose top is drawn in towards the middle. */
+const mansard = (z: number, color: string): ColoredFace[] =>
+  shift(painted([box("roof", W - 0.04, D - 0.04, MANSARD, 1, 1, z)], { roof: color }), ([px, py, pz]) =>
+    pz > z + MANSARD / 2 ? [1 + (px - 1) * 0.78, 1 + (py - 1) * 0.76, pz] : [px, py, pz]
+  ).map((f) => ({ ...f, solid: 7e6 }));
 
 export function isoBlock(id: string): ColoredFace[] | undefined {
   const b = BLOCKS[id];
@@ -45,7 +52,16 @@ export function isoBlock(id: string): ColoredFace[] | undefined {
     ]),
     ...(b.top === "flat"
       ? [box("roof", W - 0.1, D - 0.1, 0.16, 1, 1, top + 0.06), box("steel", 0.6, 0.4, 0.2, 1.5, 0.6, top + 0.2)]
-      : [box("roof", W - 0.12, D - 0.12, 0.3, 1, 1, top + 0.06), box("roof", W - 0.5, D - 0.5, 0.28, 1, 1, top + 0.34), box("stone", W - 0.8, D - 0.8, 0.05, 1, 1, top + 0.62)]),
+      : [
+        box("stone", W - 0.62, D - 0.62, 0.05, 1, 1, top + 0.06 + MANSARD),
+        // the dormers of the two fronts
+        ...walls.flatMap(([side, face, long]) =>
+          [-0.3, 0, 0.3].flatMap((k) => [
+            onWall(side, "stoneLight", 0.34, 0.42, 1 + long * k, face, top + 0.14, -0.13),
+            onWall(side, "glass", 0.2, 0.28, 1 + long * k, face, top + 0.2, -0.105),
+          ])
+        ),
+      ]),
     ...[[0.2, 0.55], [1.7, 1.35]].flatMap(([cx, cy]) => [
       box("brickDark", 0.5, 0.2, 0.42, cx, cy, top + 0.5),
       ...[-0.15, 0, 0.15].map((dx) => cyl("brick", 0.05, 0.14, cx + dx, cy, top + 0.92, 6)),
@@ -54,5 +70,7 @@ export function isoBlock(id: string): ColoredFace[] | undefined {
       ? [cyl("wall", 0.42, 0.55, x - 0.45, y - 0.45, top, 8), cyl("roof", 0.48, 0.3, x - 0.45, y - 0.45, top + 0.55, 8, 0.36), cyl("roof", 0.36, 0.24, x - 0.45, y - 0.45, top + 0.85, 8, 0.1), cyl("yellow", 0.04, 0.25, x - 0.45, y - 0.45, top + 1.09, 5)]
       : []),
   ];
-  return facing(painted(shapes, { wall: b.wall, base: "#8f877b", roof: b.roof }), 1);
+  const colours = { wall: b.wall, base: "#8f877b", roof: b.roof };
+  const roof = b.top === "flat" ? [] : mansard(top + 0.06, b.roof);
+  return facing([...painted(shapes, colours), ...roof], 1);
 }
