@@ -26,20 +26,25 @@ export interface Car {
   wheels: THREE.Object3D[];
   rods: THREE.Object3D[];
   load: THREE.Group;
+  /** The front and rear bogies of a wagon. */
+  bogies: THREE.Object3D[];
 }
 
-function wheel(car: Car, r: number, x: number, z: number): void {
+/** Distance from the middle of a wagon to each of its bogies. */
+export const PIVOT = 0.55;
+
+function wheel(car: Car, r: number, x: number, z: number, on: THREE.Object3D = car.group): void {
   const w = new THREE.Group();
   w.position.set(x, r, z);
   add(w, new THREE.CylinderGeometry(r, r, 0.07, 14).rotateZ(Math.PI / 2), METAL.soot, 0, 0, 0);
   box(w, METAL.rust, 0.09, r * 1.7, 0.04, 0, 0, 0);
   box(w, METAL.rust, 0.09, 0.04, r * 1.7, 0, 0, 0);
-  car.group.add(w);
+  on.add(w);
   car.wheels.push(w);
 }
 
 const empty = (): Car => {
-  const car: Car = { group: new THREE.Group(), wheels: [], rods: [], load: new THREE.Group() };
+  const car: Car = { group: new THREE.Group(), wheels: [], rods: [], load: new THREE.Group(), bogies: [] };
   car.group.add(car.load);
   return car;
 };
@@ -80,9 +85,16 @@ export function wagonCar(): Car {
   box(g, METAL.dark, 0.64, 0.1, 1.76, 0, 0.3, 0);
   box(g, METAL.wood, 0.64, 0.04, 1.66, 0, 0.36, 0);
   for (const x of [-0.33, 0.33]) {
-    box(g, METAL.rust, 0.06, 0.3, 1.72, x, 0.52, 0);
-    for (const z of [-0.8, -0.28, 0.28, 0.8]) box(g, METAL.dark, 0.085, 0.34, 0.08, x, 0.52, z);
-    for (const z of [-0.6, -0.34, 0.34, 0.6]) wheel(car, 0.13, x * 0.88, z);
+    box(g, METAL.rust, 0.06, 0.3, 1.64, x, 0.52, 0);
+    for (const z of [-0.76, -0.27, 0.27, 0.76]) box(g, METAL.dark, 0.085, 0.34, 0.08, x, 0.52, z);
+  }
+  for (const end of [1, -1]) {
+    const bogie = new THREE.Group();
+    bogie.position.z = end * PIVOT;
+    box(bogie, METAL.soot, 0.42, 0.07, 0.5, 0, 0.18, 0);
+    for (const x of [-0.29, 0.29]) for (const z of [-0.14, 0.14]) wheel(car, 0.13, x, z, bogie);
+    g.add(bogie);
+    car.bogies.push(bogie);
   }
   for (const z of [-0.84, 0.84]) box(g, METAL.rust, 0.66, 0.28, 0.06, 0, 0.51, z);
   for (const z of [-0.95, 0.95]) box(g, METAL.steel, 0.06, 0.05, 0.16, 0, 0.3, z);

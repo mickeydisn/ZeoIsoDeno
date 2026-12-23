@@ -1,4 +1,5 @@
 /** The moving parts of ages 6 to 9 and of the vehicles (see MOVING in hameau.ts for the frame and the meaning). */
+import { FORGED_MACHINE_MOVING } from "./forgedMoving.ts";
 import type { Moving, Mover } from "./hameau.ts";
 
 /** The tag of the drawn puffs of chimney smoke: the page draws living smoke there instead. */
@@ -12,7 +13,7 @@ const flat = (part: number, x: number, y: number, speed: number): Mover => ({ pa
 export const WORKS_MOVING: Record<string, Moving> = {
   taillerie_engrenages: { parts: [flat(1, -0.55, 0.45, 0.6), flat(2, 0.5, 0.2, -0.9)] },
   atelier_machines: { parts: [spin(1, 0.55, 0.3, 0.62, 2)] },
-  machine_vapeur: { parts: [spin(1, 0.65, 0.68, 0.9, 1.8)] },
+  ...FORGED_MACHINE_MOVING,
   scierie_vapeur: { parts: [spin(1, 0, 0, 0.55, 6)] },
   grande_forge: { parts: [spin(1, 0, 0.24, 1.62, 1.2)] },
   // the pump nods: its beam swings to and fro, the counterweight goes round

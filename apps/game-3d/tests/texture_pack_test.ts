@@ -5,7 +5,7 @@ import { placeableFaces, PLACEABLES } from "../../../iso-game/3d/placeable.ts";
 import { GROUND_LAYERS } from "../../../iso-game/3d/groundPack.ts";
 
 /** Drawn by the shader alone: glass and lights, flames, leaves, and faces with no material. */
-const DRAWN = new Set(["none", "glass", "lit", "fire", "leaf"]);
+const DRAWN = new Set(["none", "glass", "shopglass", "lit", "fire", "leaf"]);
 
 Deno.test("texture pack: every pattern used by a building has a layer", async () => {
   const conf = JSON.parse(await Deno.readTextFile(new URL("../tools/texture-pack.json", import.meta.url)));

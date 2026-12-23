@@ -19,7 +19,7 @@ export const RENDER_ORDER: readonly ClipName[] = [
   "place", "placeWood", "placeStone", "confirm", "error", "menu", "notify", "research", "alert", "dig", "flint", "treeFall", "bird",
   "river", "crickets", "placeSoft", "placeMetal", "buildWood", "buildStone", "buildSoft", "buildMetal", "demolish", "sort",
   "campfire", "workshop", "saw", "rain", "downpour", "thunderFar", "thunderNear", "storm", "stepSnow",
-  "forge", "furnace", "belt", "drill", "press", "steam", "train", "generator", "robot", "countdown", "rocket", "orbit",
+  "forge", "furnace", "belt", "drill", "press", "steam", "train", "whistle", "generator", "robot", "countdown", "rocket", "orbit",
   "headFlint", "headMetal", "headPower", "rockBreak", "leaves", "insects", "village", "owl", "crow", "gull", "animal",
   "hull", "sail", "paddle", "boatEngine",
 ];

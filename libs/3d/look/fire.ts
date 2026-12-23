@@ -7,6 +7,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { GlowPools } from "./glowPool.ts";
 
 /** Cards of a fire: 3 flames, 5 puffs of smoke, 1 card of sparks. */
 const CARDS = [0, 0, 0, 1, 1, 1, 1, 1, 2];
@@ -22,6 +23,8 @@ export interface Fire {
   size: number;
   /** Only its thread of smoke: no flame, spark nor light. */
   smoke?: boolean;
+  /** A lit window or lamp: a pool of light on the ground in the dark, a real light when it is among the nearest. */
+  glow?: boolean;
 }
 
 export class Fires {
@@ -30,6 +33,7 @@ export class Fires {
   // their number never changes: a change would recompile every material
   private lights = Array.from({ length: HALOS }, () => new THREE.PointLight(0xff8a3a, 0, 7, 2));
   private fires: Fire[] = [];
+  private pools = new GlowPools();
   /** 0 day, 1 night: the fire's light grows and reaches farther in the dark. */
   night = 0;
   private u = { uTime: { value: 0 } };
@@ -100,9 +104,10 @@ export class Fires {
         } else if (vCard.x < 1.5) {
           vec2 c2 = vUv * 2.0 - 1.0;
           float r = length(c2) + (fbm(c2 * 1.7 + own + uTime * 0.15) - 0.5) * 0.9;
-          float a = (1.0 - smoothstep(0.25, 0.95, r)) * smoothstep(0.0, 0.15, vAge) * pow(1.0 - vAge, 1.4) * 0.34;
+          float a = (1.0 - smoothstep(0.25, 0.95, r)) * smoothstep(0.0, 0.15, vAge) * pow(1.0 - vAge, 1.4) * (vCard.x > 1.1 ? 0.85 : 0.34);
           if (a < 0.004) discard;
-          gl_FragColor = vec4(mix(vec3(0.42, 0.38, 0.34), vec3(0.78, 0.78, 0.78), vAge), a);
+          vec3 grey = mix(vec3(0.42, 0.38, 0.34), vec3(0.78, 0.78, 0.78), vAge);
+          gl_FragColor = vec4(vCard.x > 1.1 ? grey * 0.6 : grey, a);
         } else {
           // sparks: a few points carried up, each one going out
           float a = 0.0;
@@ -118,7 +123,7 @@ export class Fires {
   });
 
   constructor() {
-    this.group.add(...this.lights);
+    this.group.add(...this.lights, this.pools.group);
   }
 
   /** The fires of the world, instead of the ones before. */
@@ -130,6 +135,8 @@ export class Fires {
       this.mesh = null;
     }
     this.fires = fires;
+    this.pools.set(fires.filter((f) => f.glow));
+    fires = fires.filter((f) => !f.glow);
     if (!fires.length) return;
     const g = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), n = fires.length * CARDS.length;
     const card = new Float32Array(n * 3), mesh = new THREE.InstancedMesh(g, this.material, n), m = new THREE.Matrix4();
@@ -138,7 +145,8 @@ export class Fires {
       CARDS.forEach((kind, k) => {
         rank = k && CARDS[k - 1] === kind ? rank + 1 : 0;
         const j = i * CARDS.length + k;
-        card.set([kind, (i * 0.618) % 1, rank], j * 3);
+        // a fat chimney: a darker, denser thread, seen from the sky (same puff, another kind)
+        card.set([kind === 1 && f.smoke && f.size > 0.55 ? 1.25 : kind, (i * 0.618) % 1, rank], j * 3);
         const size = f.smoke && kind !== 1 ? 0 : f.size;
         mesh.setMatrixAt(j, m.makeScale(size, size, size).setPosition(f.x, f.y, f.z));
       });
@@ -153,13 +161,14 @@ export class Fires {
   /** Each frame: the flames' clock, and the lights at the fires nearest `target`. */
   update(target: THREE.Vector3, seconds: number): void {
     this.u.uTime.value = seconds;
+    this.pools.update(this.night);
     const far = (f: Fire) => Math.hypot(f.x - target.x, f.z - target.z);
-    const near = this.fires.filter((f) => !f.smoke && far(f) < 30).sort((a, b) => far(a) - far(b));
+    const near = this.fires.filter((f) => !f.smoke && (!f.glow || this.night > 0.05) && far(f) < 30).sort((a, b) => far(a) - far(b));
     this.lights.forEach((light, i) => {
       const f = near[i];
       // by day only the nearest one counts
-      const k = !f ? 0 : i === 0 ? 1 + 1.4 * this.night : 2.0 * this.night;
-      if (f) light.position.set(f.x, f.y + f.size * 0.7, f.z);
+      const k = !f ? 0 : f.glow ? 1.1 * this.night : i === 0 ? 1 + 1.4 * this.night : 2.0 * this.night;
+      if (f) light.position.set(f.x, f.y + (f.glow ? 0.9 : f.size * 0.7), f.z);
       light.distance = 6 + this.night;
       light.intensity = k * (1.7 + 0.35 * Math.sin(seconds * 11 + i * 2) + 0.25 * Math.sin(seconds * 17.3 + 1 + i));
     });

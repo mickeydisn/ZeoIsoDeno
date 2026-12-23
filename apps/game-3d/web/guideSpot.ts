@@ -9,6 +9,12 @@ import type { Scene3D } from "@iso-game/3d/scene.ts";
 import type { Guide } from "../../../libs/web/gameUi/tutorial.ts";
 import type { Aiming } from "./aiming.ts";
 
+/** The tiles on the straight way from `a` to `b`. */
+export function lineTo(a: Point, b: Point): Point[] {
+  const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
+  return Array.from({ length: n }, (_, i) => ({ x: Math.floor(a.x + (b.x + 0.5 - a.x) * (i + 1) / (n + 1)), y: Math.floor(a.y + (b.y + 0.5 - a.y) * (i + 1) / (n + 1)) }));
+}
+
 export class GuideSpot {
   private world: Scene3D["world"];
   /** The nearest source of what is asked for, looked for once a second. */
@@ -19,7 +25,7 @@ export class GuideSpot {
   }
 
   /** Where the thing the tutorial speaks of is on the screen (above it), or null. */
-  of(g: Guide, s: GameState, rules: Rules): { x: number; y: number; width: number; height: number } | null {
+  of(g: Guide, s: GameState, rules: Rules, view?: WorldView): { x: number; y: number; width: number; height: number } | null {
     const k = this.world.tileShift / 2;
     let at: Point | null = null, up = 1.4;
     if (g.place !== undefined) {
@@ -27,7 +33,7 @@ export class GuideSpot {
       at = c ? { x: c.x + 0.5 + k, y: c.y + 0.5 + k } : null;
     } else if (g.item) {
       const now = performance.now();
-      if (!this.source || this.source.item !== g.item || now - this.source.at > 1000) this.source = { item: g.item, at: now, tile: this.nearestSource(g.item, s, rules) };
+      if (!this.source || this.source.item !== g.item || now - this.source.at > 1000) this.source = { item: g.item, at: now, tile: this.nearestSource(g.item, s, rules, view) };
       const t = this.source.tile, plant = t && this.world.plantAt(t.x, t.y);
       if (plant) {
         const p = this.aiming.placeOf(plant);
@@ -47,7 +53,7 @@ export class GuideSpot {
 
   /** Where the nearest source of `item` stands, for the camera. */
   spotOf(item: string, s: GameState, rules: Rules, view?: WorldView): Point | null {
-    let t = this.nearestSource(item, s, rules);
+    let t = this.nearestSource(item, s, rules, view);
     if (!t && s.player) {
       // farther than the chunks looked at: the map itself
       const me = s.player, far = (view?.near?.(me.x, me.y, 250) ?? []).filter((p) => harvestRuleFor(rules, p.sheet, p.label)?.gives?.id === item && !(tileKey(p.x, p.y) in s.harvested));
@@ -62,7 +68,7 @@ export class GuideSpot {
   }
 
   /** The tile of the nearest plant or rock that gives `item`, within 40 tiles of the player. */
-  private nearestSource(item: string, s: GameState, rules: Rules): Point | null {
+  private nearestSource(item: string, s: GameState, rules: Rules, view?: WorldView): Point | null {
     const me = s.player;
     if (!me) return null;
     const cx = Math.floor(me.x), cy = Math.floor(me.y);
@@ -74,6 +80,8 @@ export class GuideSpot {
           if (d >= bestD || tileKey(x, y) in s.harvested) continue;
           const p = this.world.plantAt(x, y);
           if (!p || harvestRuleFor(rules, p.sheet, p.label)?.gives?.id !== item) continue;
+          // never send the player into the river: what is across water is passed over
+          if (view?.water?.(lineTo(me, { x, y })).length) continue;
           best = { x, y };
           bestD = d;
         }

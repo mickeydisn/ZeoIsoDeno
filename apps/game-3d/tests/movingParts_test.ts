@@ -49,3 +49,13 @@ Deno.test("moving parts: at work means not stopped, and a batch going for a work
   const list = [{ id: 1, status: "ok" }, { id: 2, status: "blocked" }, { id: 3, status: "ok", workshop: { progress: 0 } }, { id: 4, status: "ok", workshop: { progress: 0.4 } }, { id: 5, status: "building" }];
   assertEquals([...atWork(list)], [1, 4]);
 });
+
+Deno.test("moving parts: the windows of a building at work light the ground, one spot a tile", () => {
+  const moving = new MovingParts(new THREE.MeshBasicMaterial());
+  const windows = new THREE.BoxGeometry(0.2, 0.2, 0.2).translate(1.1, 0.5, 0.1);
+  moving.add(1, new THREE.Vector3(10, 0, 0), [{ ...part(), geometry: windows, lamp: true }], []);
+  assertEquals(moving.glows(), []);
+  assert(moving.setWorking(() => true), "a place starts to glow");
+  const [spot, ...more] = moving.glows();
+  assertEquals([more.length, spot.glow, Math.round(spot.x * 10), Math.round(spot.z * 10)], [0, true, 111, 1]);
+});

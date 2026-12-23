@@ -147,6 +147,8 @@ export interface MovingMesh {
   pivot: [number, number, number];
   axis: [number, number, number];
   speed: number;
+  /** A glow: not turned, only hidden while the building stops. */
+  lamp?: boolean;
   /** Given: the part rocks by this angle (radians) instead of going round. */
   swing?: number;
   positions: Float32Array;

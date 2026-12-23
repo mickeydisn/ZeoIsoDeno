@@ -13,6 +13,8 @@ export const MATERIALS = [
   "straw", "twine", "boulder",
   // ages 6 to 9 (wallFxWorks.ts): bricks, slates, riveted paint, seamed sheets, concrete slabs, asphalt, setts, crushed stone
   "brickwork", "slate", "metal", "zinc", "concrete", "asphalt", "paving", "ballast",
+  // a shop front: a window that is always lit at night
+  "shopglass",
 ] as const;
 export type Material = typeof MATERIALS[number];
 

@@ -155,6 +155,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(isNum(e.cycle) && e.cycle >= 0 ? { cycle: e.cycle } : {}),
       ...(isNum(e.age) && e.age >= 1 ? { age: Math.floor(e.age) } : {}),
       ...(isNum(e.stage) && e.stage >= 0 ? { stage: Math.floor(e.stage) } : {}),
+      ...(isNum(e.scaffoldUntil) ? { scaffoldUntil: e.scaffoldUntil } : {}),
       ...(typeof e.gear === "string" ? { gear: e.gear } : {}),
       ...savedSite(e), // life: ghost pieces, cost factor
     });
@@ -255,6 +256,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     studies: strings(r.studies, "studies").filter((u, i, all) => all.indexOf(u) === i),
     seen: strings(r.seen, "seen"),
     ...(isNum(r.fedUntil) ? { fedUntil: r.fedUntil } : {}),
+    ...(r.noGrowth === true ? { noGrowth: true } : {}),
     ...(r.famine === true ? { famine: true as const } : {}),
     ...(typeof r.planet === "string" ? { planet: r.planet } : {}),
     ...(r.flag === true ? { flag: true as const } : {}),

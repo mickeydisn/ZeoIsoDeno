@@ -6,6 +6,7 @@ import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 
 export interface MapData {
   home: Point;
+  trains: { id: number; x: number; y: number; waits: boolean }[];
   /** Half of the side of the square drawn, in tiles. */
   half: number;
   area: number;
@@ -41,5 +42,10 @@ export function mapData(s: GameState, rules: Rules): MapData {
     }
   }
   const at = (id: number) => id === 0 ? home : towns.find((t) => t.id === id) ?? home;
-  return { home, half, area, seen, marks, hint, towns, links: (s.links ?? []).map((l) => ({ id: l.id, from: at(l.a), to: at(l.b), blocked: !!linkBlocked(s, rules, l) })) };
+  // where each train is, and whether it waits for the track
+  const trains = (s.rail?.trains ?? []).map((t) => {
+    const [x, y] = t.tiles[Math.round(t.at)].split(",").map(Number);
+    return { id: t.id, x, y, waits: t.why === "blocked" };
+  });
+  return { home, half, area, seen, marks, hint, towns, trains, links: (s.links ?? []).map((l) => ({ id: l.id, from: at(l.a), to: at(l.b), blocked: !!linkBlocked(s, rules, l) })) };
 }

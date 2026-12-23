@@ -5,7 +5,7 @@
  */
 import { h } from "../../dom.ts";
 import { actionOf, keyName, liveKeys } from "../settings.ts";
-import type { Action, GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
+import type { Action, GameState, PathKind, Rules, WorldView } from "@iso-engine/game/types.ts";
 
 /** What a window may ask of the page. */
 export interface WindowHost {
@@ -16,6 +16,8 @@ export interface WindowHost {
   act(a: Action): string;
   /** The next click on the ground calls `place` with the tile (right click gives up). */
   arm(label: string, place: (x: number, y: number) => void): void;
+  /** Takes the path tool in hand, on this kind of path. */
+  tool(kind: PathKind): void;
   /** Lays the ghost site of one building. */
   ghost(build: string, x: number, y: number): void;
   /** Camera on a tile. */

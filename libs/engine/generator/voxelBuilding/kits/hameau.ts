@@ -13,6 +13,9 @@
  */
 import { BOATS_MOVING } from "./boatsMoving.ts";
 import { WORKS_MOVING } from "./worksMoving.ts";
+import { FORGED_HAND_MOVING } from "./forgedMoving.ts";
+import { sawFrame } from "./forgedWorks.ts";
+import { FORGED_MATERIALS, FORGED_PALETTE } from "./worksPalette.ts";
 import { hashName, pick, subRng } from "../../../asset/voxelEnv/params.ts";
 import { alignZ } from "../../../asset/voxelEnv/primitives.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
@@ -117,12 +120,13 @@ const CORDIER_AZ = 1.22;
  * through `pivot`, `speed` radians per second, while the building works. `stand` is where the artisan stands (feet on the ground)
  * and `face` the direction he looks at. `movingOf` gives them for a variant (variant 1 is mirrored east-west).
  */
-/** `swing` (radians): the part rocks to and fro by this angle instead of going round (a nodding pump). */
-export interface Mover { part: number; pivot: Vec3; axis: Vec3; speed: number; swing?: number }
+/** `swing` (radians): the part rocks to and fro instead of going round (a nodding pump). `lamp`: a glow, hidden while the building stops. */
+export interface Mover { part: number; pivot: Vec3; axis: Vec3; speed: number; swing?: number; lamp?: boolean }
 export interface Moving { parts: Mover[]; stand?: Vec3; face?: Vec3 }
 export const MOVING: Record<string, Moving> = {
   ...WORKS_MOVING,
   ...BOATS_MOVING,
+  ...FORGED_HAND_MOVING,
   cordier: { parts: [{ part: 1, pivot: [0, CORDIER_Y, CORDIER_AZ], axis: [1, 0, 0], speed: 2.4 }], stand: [1.62, CORDIER_Y, 0], face: [-1, 0, 0] },
   // the sails of the windmill (kit "ages"), turning about the axle that points south
   moulin_vent: { parts: [{ part: 1, pivot: MILL_HUB, axis: [0, 1, 0], speed: 0.9 }] },
@@ -135,39 +139,6 @@ export function movingOf(piece: string, v: number): Moving | undefined {
   return { parts: m.parts.map((q) => ({ ...q, pivot: mir(q.pivot), axis: [Math.abs(q.axis[0]), q.axis[1], q.axis[2]] })), stand: m.stand && mir(m.stand), face: m.face && mir(m.face) };
 }
 
-/** Carpenter: one huge log on two sturdy sawhorses with a big saw stuck in the cut, a neat stack of planks, a pile of round logs, an axe in a stump. 3 x 3. */
-const charpentier: Piece = (_p, rng, hr, fill) => {
-  const out: Primitive[] = [...ground("earth", 1.44, 1, 1, 102)];
-  const yl = -0.28, hz = 0.6, rl = 0.27, zt = hz + rl - 0.06;
-  // two sawhorses: splayed legs, a thick top beam, a cross brace
-  for (const x of [-0.9, 0.9]) {
-    for (const s of [-1, 1]) out.push(rod([x, yl + s * 0.5, 0], [x, yl + s * 0.1, hz], 0.065, 0.055, "pole", 6));
-    out.push(box("woodB", 0.16, 1.0, 0.11, x, yl, hz - 0.02), rod([x - 0.0, yl - 0.4, 0.2], [x, yl + 0.4, 0.2], 0.035, 0.035, "polePale", 5));
-  }
-  // the huge log, bark on, the pale cut ends, a peeled patch and two wedge pegs
-  out.push(...trunk([-1.42, yl, zt], [1.38, yl, zt], rl, "log", "logCut", 10, 2));
-  out.push(box("woodCut", 1.0, 0.3, 0.03, -0.45, yl, zt + rl - 0.03, 0.0), rock("woodCut", 0.7, yl - 0.02, zt + rl - 0.04, 0.26, 0.14, 0.03, rng, 0.2, 0));
-  out.push(rod([-1.05, yl + 0.05, zt + 0.22], [-1.0, yl + 0.0, zt + 0.52], 0.04, 0.03, "woodCut", 5), rod([0.85, yl - 0.08, zt + 0.24], [0.9, yl - 0.1, zt + 0.5], 0.04, 0.03, "woodCut", 5));
-  // the cleft: a dark crack along the top, three wooden wedges driven in, a wooden mallet and a stone-bladed adze lying on the log
-  out.push(box("dark", 1.3, 0.035, 0.02, 0.15, yl, zt + rl - 0.02));
-  for (const x of [-0.25, 0.25, 0.75]) out.push({ shape: "frustum", r0: 0.07, r1: 0.025, h: 0.2, sides: 5, role: "woodCut", pos: [x, yl, zt + rl - 0.06], rot: [0, 0.0, 0] });
-  out.push(rod([0.3, yl + 0.12, zt + rl + 0.0], [0.62, yl + 0.18, zt + rl + 0.03], 0.025, 0.022, "polePale", 5), cyl("woodB", 0.07, 0.16, 0.66, yl + 0.18, zt + rl - 0.04, 7, 0.07));
-  out.push(rod([-0.7, yl + 0.1, zt + rl + 0.0], [-0.35, yl + 0.16, zt + rl + 0.03], 0.022, 0.02, "polePale", 5), box("stoneTop", 0.16, 0.05, 0.04, -0.32, yl + 0.16, zt + rl + 0.0, 0.35));
-  for (let i = 0; i < 7; i++) out.push(rock("sawdust", -0.2 + (rng() - 0.5) * 0.9, yl + (rng() - 0.5) * 0.6, 0.01, 0.09, 0.06, 0.012, rng, 0.2, 0));
-  // the stack of planks, crossed layers on stickers: the output heap
-  out.push(box("woodDark", 1.2, 0.08, 0.06, 0.55, 0.78, 0), box("woodDark", 1.2, 0.08, 0.06, 0.55, 1.2, 0), box("woodDark", 1.2, 0.08, 0.06, 0.55, 1.0, 0));
-  const layers = Math.max(2, Math.ceil(fill * 8));
-  for (let k = 0; k < layers; k++) for (let j = 0; j < 3; j++) {
-    const off = (hr() - 0.5) * 0.04, role = (j + k) % 2 ? "plankPale" : "plank";
-    out.push(board(role, 0.55 + off, 0.74 + j * 0.24 + (k % 2) * 0.05, 0.06 + k * 0.05, 1.1 + hr() * 0.2, 0.2 + hr() * 0.08, (hr() - 0.5) * 0.06, 0.04 + hr() * 0.035));
-  }
-  // a pile of round logs at the south-west and an axe in a stump at the north-east
-  [[-0.95, 0.95, 0.1, 3], [-0.95, 0.95, 0.27, 2]].forEach(([x, y, z, n], k) => {
-    for (let i = 0; i < n; i++) out.push(...trunk([x - 0.45, y + (i - (n - 1) / 2) * 0.2 + k * 0.1, z], [x + 0.45, y + (i - (n - 1) / 2) * 0.2 + k * 0.1 + (rng() - 0.5) * 0.03, z], 0.1, i % 2 ? "log" : "logB", "logCut", 8, 2));
-  });
-  out.push(cyl("log", 0.21, 0.3, 1.0, -1.0, 0, 11, 0.19), cyl("woodCut", 0.18, 0.012, 1.0, -1.0, 0.3, 11), rod([1.0, -1.0, 0.3], [1.22, -1.05, 0.68], 0.024, 0.02, "polePale", 5), box("stoneTop", 0.05, 0.13, 0.1, 1.22, -1.05, 0.62));
-  return out;
-};
 
 /** Tailleur de pierre : gros bloc dégrossi au ciseau et au maillet, blocs taillés empilés, traîneau et rouleaux, éclats. 3 × 3. */
 const tailleur: Piece = (_p, rng, hr, fill) => {
@@ -498,10 +469,10 @@ const cabaneB: Piece = (_p, rng, _hr, _f, v) => {
 };
 
 /** Pieces with a front (door, gallery mouth, crank and coil) that must stay on the south, facing the camera, in every variant: their third variant swaps the yard instead. */
-const KEEP_FRONT = new Set(["cabane_a", "cordier", "mine_fer"]);
+const KEEP_FRONT = new Set(["cabane_a", "charpentier", "cordier", "mine_fer"]);
 
 const PIECES: Record<string, Piece> = {
-  cordier, charpentier, tailleur, graveur, relais, grenier,
+  cordier, charpentier: (_p, rng, _hr, fill) => sawFrame(rng, fill), tailleur, graveur, relais, grenier,
   mine_fer: (_p, rng, hr, fill, v) => mineFer(rng, hr, fill, v),
   mine_charbon: (_p, rng, hr, fill) => mine(rng, hr, fill, "coal"),
   mine_cuivre: (_p, rng, hr, fill) => mine(rng, hr, fill, "copper"),
@@ -543,6 +514,7 @@ export const hameau: BuildingArchetype = {
     wool: "#cbbf9f", woolDark: "#7a6a52", needle: "#4e5b3b", tarHi: "#3a332d",
     flaxBlue: "#5b82d8", flaxBlueB: "#7ba2ee", flaxLeaf: "#6f9048", flaxLeafB: "#5c7c3c", rope2: "#b89868",
     oreCu: "#b86a3a", oreCuHi: "#dd8f55", oreCuDark: "#7d4a2a", malachite: "#4f9d80", ingotCu: "#d5793a", ingotCuB: "#bd6a30", slagGreen: "#4a6e60", clayCu: "#b0694a", clayCuDark: "#8e523a",
+    ...FORGED_PALETTE,
     vialO: "#bf5a30", vialV: "#5aa05a", vialN: "#34343a", vialC: "#dc9650", vialCork: "#b08a55", engrave: "#2a2623",
     soot: "#2a292b", sootHi: "#46444a", gourd: "#c0a463", gourdB: "#a38848", gourdG: "#86924f", mortarStone: "#77746d",
   },
@@ -560,6 +532,7 @@ export const hameau: BuildingArchetype = {
     flax: "thatch", flaxB: "thatch", resin: "plain", resinDark: "plain", pine: "bark", clayWet: "plain", clayWetB: "plain", wool: "hide", woolDark: "hide", needle: "leaf", tarHi: "plain",
     flaxBlue: "plain", flaxBlueB: "plain", flaxLeaf: "leaf", flaxLeafB: "leaf", rope2: "plain",
     oreCu: "plain", oreCuHi: "plain", oreCuDark: "plain", malachite: "plain", ingotCu: "plain", ingotCuB: "plain", slagGreen: "rock", clayCu: "plaster", clayCuDark: "plaster",
+    ...FORGED_MATERIALS,
     vialO: "plain", vialV: "plain", vialN: "plain", vialC: "plain", vialCork: "wood", engrave: "plain", soot: "plain", sootHi: "plain", gourd: "thatch", gourdB: "thatch", gourdG: "thatch", mortarStone: "rock",
   },
   generate(params: ParamTree, _shape: TileShape, ctx: KitContext): Primitive[] {

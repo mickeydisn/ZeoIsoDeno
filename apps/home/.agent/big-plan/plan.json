@@ -1,5 +1,5 @@
 {
-  "refreshedAt": "2026-12-22T23:10:00Z",
+  "refreshedAt": "2026-12-23T00:25:00Z",
   "gitHead": "f093410a",
   "summary": "Le jeu va du camp de la préhistoire à la fusée dans les règles et les tests, en 3D, avec 10 âges. Il n'est pas encore prouvé qu'on le finit : le robot qui joue tout seul est à l'âge 9. Gaïlen veut un jeu dans l'esprit de Factorio : bâtiments, trains, machines et personnages. Les suites : vrais trains, grande ville que le joueur construit, personnages, et un jeu plus clair et moins ennuyeux.",
   "sections": [
@@ -3584,11 +3584,18 @@
           "state": "todo",
           "effort": "L",
           "detail": "Après le oui de Gaïlen."
+        },
+        {
+          "id": "echelles",
+          "title": "Une seule échelle pour tout le monde",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Portes, étages, arbres, trains et bateaux mesurés sur la taille d'un habitant. Demandé le 23/12."
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T19:30:00Z",
-        "text": "Demande de Gaïlen du 22/12 au soir."
+        "at": "2026-12-23T00:25:00Z",
+        "text": "Mis à jour dans la nuit du 22 au 23/12."
       }
     },
     {
@@ -3894,12 +3901,12 @@
       "scoreWhy": "Demandé par Gaïlen : jouer comme Factorio.",
       "effort": "L",
       "why": "Un train doit être posé, rempli, programmé et conduit par le joueur, pas seulement un débit entre deux villes.",
-      "state": "Commande écrite. Le moteur des rails et des trains est en cours.",
+      "state": "Une ligne se pose à la souris, le train charge et part. On peut le conduire.",
       "ideas": [
         "Reprendre le principe des jeux d'usine, sans rien copier.",
         "Des signaux qui se posent tout seuls."
       ],
-      "nextStep": "Un train qui charge à la mine et décharge en ville, tout seul, pendant 10 minutes.",
+      "nextStep": "Prouver la livraison à la souris et supprimer les blocages.",
       "where": [
         "libs/engine/game/paths.ts",
         "libs/engine/game/towns.ts",
@@ -3911,40 +3918,40 @@
           "title": "Réseau de rails, trains, sections et signaux dans les règles",
           "state": "doing",
           "effort": "L",
-          "detail": "En cours sur une branche."
+          "detail": "En ligne. Reste le cas de deux trains bloqués sur un réseau à aiguillages."
         },
         {
           "id": "dessin",
-          "title": "Voies courbes, locomotive et wagons",
-          "state": "todo",
-          "effort": "M",
-          "detail": "Après le moteur."
+          "title": "Refaire la locomotive, les wagons et la voie",
+          "state": "doing",
+          "effort": "L",
+          "detail": "Première version jugée laide par Gaïlen le 23/12. Refaits au niveau de la machine à vapeur."
         },
         {
           "id": "gares",
           "title": "Gares et horaires avec des boutons simples",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "Attendre plein, attendre vide, attendre N secondes."
+          "detail": "Gare, nom, ligne et fenêtre des trains sont là. Horaires à compléter."
         },
         {
           "id": "conduire",
           "title": "Monter dans le train et le conduire",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Avec les mêmes touches que la marche."
+          "detail": "Prouvé dans le navigateur : V pour monter, puis les touches de marche."
         },
         {
           "id": "preuve",
           "title": "Prouver une ligne complète à l'écran",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "Mine, gare, ville, sans aide."
+          "detail": "Ligne posée à la souris et départ prouvés. La livraison à la souris reste à prouver."
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T23:10:00Z",
-        "text": "Nouvelle section, demandée par Gaïlen le 22/12."
+        "at": "2026-12-23T00:25:00Z",
+        "text": "Mis à jour dans la nuit du 22 au 23/12."
       }
     },
     {
@@ -4022,7 +4029,7 @@
         "Garder le style validé.",
         "Une rue entière d'un seul geste."
       ],
-      "nextStep": "Corriger les trottoirs et prouver qu'un joueur la construit.",
+      "nextStep": "Écrire les règles de la ville vivante, puis sa fenêtre.",
       "where": [
         "iso-game/3d/placeables",
         "libs/engine/generator/voxelBuilding/kits",
@@ -4048,7 +4055,7 @@
           "title": "La débloquer, la payer et la poser soi-même",
           "state": "doing",
           "effort": "M",
-          "detail": "À prouver dans le navigateur."
+          "detail": "Rue et immeubles posés à la souris et habités. Il reste à le faire dans une vraie partie, sans aide."
         },
         {
           "id": "evolution",
@@ -4070,11 +4077,32 @@
           "state": "todo",
           "effort": "L",
           "detail": "Eau, soins, loisirs, école."
+        },
+        {
+          "id": "role",
+          "title": "Donner un vrai rôle à la ville",
+          "state": "doing",
+          "effort": "L",
+          "detail": "Trois sortes d'habitants, savoir, commandes et monuments. Demandé par Gaïlen le 23/12."
+        },
+        {
+          "id": "rangs",
+          "title": "Six rangs, du camp à la capitale, avec une fenêtre Ville",
+          "state": "doing",
+          "effort": "L",
+          "detail": "Elle dit ce qui manque et ce qu'on gagne."
+        },
+        {
+          "id": "villages",
+          "title": "Les autres villages deviennent de vrais lieux",
+          "state": "todo",
+          "effort": "L",
+          "detail": "Avec leur spécialité, à pied, en train ou en bateau."
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T23:10:00Z",
-        "text": "Nouvelle section, demandée par Gaïlen le 22/12."
+        "at": "2026-12-23T00:25:00Z",
+        "text": "Mis à jour dans la nuit du 22 au 23/12."
       }
     },
     {
@@ -4155,12 +4183,12 @@
       "scoreWhy": "Gaïlen : on s'ennuie, on ne comprend pas.",
       "effort": "L",
       "why": "Le joueur doit toujours savoir quoi faire et avoir quelque chose qui arrive.",
-      "state": "Une ligne « À faire » guide à tous les âges. Des visites et des sorties sont proposées. Les sorties n'ont pas encore de vrai modèle dans le monde.",
+      "state": "Une ligne « À faire » guide à tous les âges. Des visites et six sorties sont proposées. Les 15 premières minutes sont en cours de reprise.",
       "ideas": [
         "Peu de cartes à la fois.",
         "Une récompense qu'on voit."
       ],
-      "nextStep": "Donner un vrai objet et un petit jeu à chaque sortie.",
+      "nextStep": "Jouer les 15 premières minutes pour de vrai et réparer.",
       "where": [
         "libs/web/gameUi/todo.ts",
         "libs/web/gameUi/moments.ts",
@@ -4187,7 +4215,7 @@
           "title": "Sorties près du village",
           "state": "doing",
           "effort": "M",
-          "detail": "Proposées toutes les 80 s. Il manque l'objet dans le monde et le petit jeu."
+          "detail": "Six sorties avec un objet et un petit jeu. Reste à ne pas les lancer pendant le tutoriel."
         },
         {
           "id": "textes",
@@ -4199,14 +4227,21 @@
         {
           "id": "mesure",
           "title": "Mesurer le plus long moment vide avec un joueur d'essai",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "Le but est moins de 90 secondes."
+          "detail": "Un robot trouve 84, 72, 63 et 87 s aux âges 1 à 4. Pas encore mesuré avec un vrai joueur."
+        },
+        {
+          "id": "debut",
+          "title": "Les 15 premières minutes jouées au clavier et à la souris",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Un journal minute par minute, puis les réparations."
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T23:10:00Z",
-        "text": "Nouvelle section, demandée par Gaïlen le 22/12."
+        "at": "2026-12-23T00:25:00Z",
+        "text": "Mis à jour dans la nuit du 22 au 23/12."
       }
     },
     {

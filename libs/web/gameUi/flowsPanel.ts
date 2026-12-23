@@ -54,7 +54,7 @@ export class FlowsPanel {
         ? h("table", {},
           h("tr", {}, h("th", {}, ""), h("th", {}, say("ui_flows_made")), h("th", {}, say("ui_flows_used")), h("th", {}, say("ui_flows_stock"))),
           ...rows.flatMap((r) => [
-            h("tr", { dataset: { item: r.item }, title: "Clic : épingler à l’écran", onclick: () => this.pinned?.(r) },
+            h("tr", { dataset: { item: r.item }, title: "Épingler", onclick: () => this.pinned?.(r) },
               h("td", { class: "who", style: { "--c": colorOf(r.item) } }, h("i", { style: { "background-image": `url(${iconUrl(r.item)})` } }), r.name),
               h("td", { class: "made" }, String(r.producedPerMin)), h("td", { class: "used" }, String(r.consumedPerMin)), h("td", { class: "stock" }, String(r.stock))),
             r.blocker ? h("tr", { class: "why" }, h("td", { colSpan: 4 }, say(r.blocker.code, r.blocker.vars))) : null,
