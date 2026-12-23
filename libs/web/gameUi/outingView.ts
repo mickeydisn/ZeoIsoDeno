@@ -48,6 +48,8 @@ export function clearOfCards(x: number, w: number, top: number, bottom: number, 
 
 export class OutingView {
   readonly root = h("button", { type: "button", class: "jeu-outing", hidden: true }, h("i", {}), h("span", {}));
+  /** A line of the page, that stays where the page puts it: short, the picture says what is won. */
+  line = false;
   private key = "";
   /** Where the mark was last drawn. */
   private last: { x: number; y: number } | null = null;
@@ -63,7 +65,7 @@ export class OutingView {
 
   /** The reward flies from the mark to the bag, at the bottom of the screen. */
   fly(item: string): void {
-    const host = this.root.parentElement;
+    const host = this.root.closest<HTMLElement>(".i2-hud") ?? this.root.parentElement;
     if (this.last && host) flyToBag(host, this.last, item, 6);
   }
 
@@ -74,13 +76,18 @@ export class OutingView {
     const work = held > 0 && o.hold ? ` ${Math.min(100, Math.round(held / o.hold * 100))} %` : "";
     const x = Math.max(160, Math.min(spot.width - 160, spot.x)), y = Math.max(135 + LIFT, Math.min(spot.height - 110, spot.y));
     const far = x !== spot.x || y !== spot.y;
-    const text = `${OUTING_TEXT[o.kind]}${far ? " (clique pour voir)" : ""} : ${VERB_TEXT[o.verb]}${work}. Tu gagnes : ${o.reward.n} ${reward}`;
+    const text = this.line ? `${OUTING_TEXT[o.kind]} : ${VERB_TEXT[o.verb]}${work}. +${o.reward.n}` : `${OUTING_TEXT[o.kind]}${far ? " (clique pour voir)" : ""} : ${VERB_TEXT[o.verb]}${work}. Tu gagnes : ${o.reward.n} ${reward}`;
     if (text !== this.key) {
       this.key = text;
       const [picture, label] = this.root.children as unknown as HTMLElement[];
       picture.style.backgroundImage = `url(${iconUrl(o.reward.id)})`;
       label.textContent = text;
+      if (this.line) this.root.title = `Clique pour voir. Tu gagnes : ${o.reward.n} ${reward}`;
       this.wait = 0;
+    }
+    if (this.line) {
+      const box = this.root.getBoundingClientRect();
+      return void (this.last = { x: box.x + box.width / 2, y: box.y + box.height / 2 });
     }
     if (--this.wait <= 0) this.wait = MEASURE, this.size = { w: this.root.offsetWidth, h: this.root.offsetHeight }, this.cards = this.boxes();
     const { w, h: high } = this.size, at = clearOfCards(x, w, y - LIFT - high, y - LIFT, this.cards, spot.width);

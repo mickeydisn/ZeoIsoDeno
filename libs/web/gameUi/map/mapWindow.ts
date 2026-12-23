@@ -10,7 +10,9 @@ import { townsOpen } from "@iso-engine/game/towns.ts";
 import type { GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import type { WindowDef, WindowHost } from "../dock/windows.ts";
 import { mapData } from "./mapData.ts";
+import { signPicture } from "./followMarks.ts";
 import { MapCanvas, type Thing, thingsOf } from "./mapCanvas.ts";
+import { TurnedMap } from "./turnedMap.ts";
 import { blockages, type LayerId, LAYERS } from "./layers.ts";
 import { gameStore } from "../packedStore.ts";
 
@@ -23,7 +25,7 @@ const list = (rules: Rules, stacks: Stack[]) => stacks.map((x) => `${x.n} ${name
 let picked: { x: number; y: number } | null = null;
 let selected: Thing | null = null;
 let layer: LayerId = "none";
-let canvas: MapCanvas | null = null;
+let canvas: MapCanvas | TurnedMap | null = null;
 let redraw = () => {};
 
 function select(label: string, cls: string, options: [string, string][]): HTMLSelectElement {
@@ -54,11 +56,16 @@ function villages({ state, rules, act }: WindowHost): HTMLElement[] {
 function side(host: WindowHost, again: () => void): (HTMLElement | null)[] {
   const trades = villages(host), rest = [...trades.slice(1), ...towns(host, again)];
   const more = h("details", { class: "mp-more", open: moreOpen || !!picked }, h("summary", {}, "Plus"), ...rest,
-    h("p", { class: "dk-muted" }, "★ camp  ■ pièce  ▲ ruine  ◆ grotte  ● village  ⬟ ville"),
+    host.land ? legend() : h("p", { class: "dk-muted" }, "★ camp  ■ pièce  ▲ ruine  ◆ grotte  ● village  ⬟ ville"),
     h("button", { type: "button", class: "mp-mini-toggle", onclick: () => (gameStore().setItem(MINI_KEY, miniOn() ? "0" : "1"), again()) }, miniOn() ? "Cacher la mini-carte" : "Montrer la mini-carte"));
   more.addEventListener("toggle", () => (moreOpen = more.open));
   return [card(host), trades[0] ? h("h3", {}, "Échanger") : null, trades[0] ?? null, more];
 }
+
+/** The signs of the map as they are drawn. */
+const legend = () =>
+  h("p", { class: "dk-muted mp-legend" }, ...([["camp", "camp", "#ffffff"], ["part", "pièce", "#ffad94"], ["ruin", "ruine", "#ffad94"], ["cave", "grotte", "#ffad94"], ["village", "village", "#ffad94"], ["town", "ville", "#f1efea"]] as const)
+    .map(([kind, word, color]) => h("span", {}, signPicture(kind, color), word)));
 
 function towns(host: WindowHost, again: () => void): (HTMLElement | null)[] {
   const { state, rules, act } = host;
@@ -112,7 +119,7 @@ function card(host: WindowHost): HTMLElement | null {
   if (!selected) return null;
   const home = mapData(host.state, host.rules).home;
   const far = Math.round(Math.hypot(selected.x - home.x, selected.y - home.y));
-  return h("div", { class: "mp-card" }, h("h3", {}, `${selected.sign} ${selected.name}`), h("p", {}, `${selected.what} · ${far} cases`),
+  return h("div", { class: "mp-card" }, h("h3", {}, ...(host.land ? [signPicture(selected.kind, selected.color), selected.name] : [`${selected.sign} ${selected.name}`])), h("p", {}, `${selected.what} · ${far} cases`),
     h("button", { type: "button", onclick: () => host.look(selected!.x, selected!.y) }, "Aller voir"));
 }
 
@@ -137,11 +144,15 @@ export const mapWindow: WindowDef = {
   },
   body(host, again) {
     redraw = again;
-    canvas ??= new MapCanvas((thing, x, y) => {
-      selected = thing;
-      picked = thing ? null : { x, y };
-      redraw();
-    });
+    if (!canvas || !!host.land !== canvas instanceof TurnedMap) {
+      const pick = (thing: Thing | null, x: number, y: number) => {
+        selected = thing;
+        picked = thing ? null : { x, y };
+        redraw();
+      };
+      canvas = host.land ? new TurnedMap(pick) : new MapCanvas(pick);
+    }
+    if (canvas instanceof TurnedMap) canvas.land = host.land!;
     const d = mapData(host.state, host.rules);
     if (selected) selected = thingsOf(d).find((t) => t.id === selected!.id) ?? null;
     canvas.show(d, host.state, host.rules, layer, townsOpen(host.state, host.rules) ? picked : null);

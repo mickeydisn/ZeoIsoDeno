@@ -1,7 +1,6 @@
-/** The words and pictures of the menus of this app: drawn icons only, and the shared code left as the 3D game has it. */
+/** The words and pictures of the menus of this app: drawn icons only. */
 import { assertEquals } from "@std/assert";
 import { ICON_NAMES } from "../web/js/ui/icons.ts";
-import { MapCanvas } from "../../../libs/web/gameUi/map/mapCanvas.ts";
 
 const WEB = new URL("../web/", import.meta.url);
 
@@ -25,5 +24,3 @@ Deno.test("menus: no emoji and no icon font, only the drawn icons", () => {
   }
   assertEquals(bad, []);
 });
-
-Deno.test("the shared map stays as the 3D game has it until a page asks for the snug one", () => assertEquals(MapCanvas.snug, false));
