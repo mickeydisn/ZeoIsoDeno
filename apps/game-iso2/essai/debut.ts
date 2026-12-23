@@ -52,16 +52,23 @@ try {
   check("the game goes on where it was", after.n === before.n && after.t >= before.t && JSON.stringify(after.slots) === JSON.stringify(before.slots), { before, after });
   check("its saves have their own prefix", await p.ask("Object.keys(localStorage).every((k) => k.startsWith('iso2.') || !/zeoiso/.test(k))"), await p.ask("Object.keys(localStorage)"));
   await p.shot("loaded");
-  // a path over a step of the land, seen from near: a jump of 2 levels if there is one near (the earth must move), else steps of 1 (it need not)
-  const near = (steep: boolean) => p.ask(`(() => { const l = __iso.land(), { x, y } = __iso.scene.player.pos, X = Math.floor(x), Y = Math.floor(y); let best = null;
-    for (let r = 3; r < 40 && !best; r++) for (let a = -r; a <= r && !best; a++) for (const [i, j] of [[a, r], [a, -r], [r, a], [-r, a]]) {
-      const t = Array.from({ length: 10 }, (_, k) => [X + i + k, Y + j]), v = t.map(([u, w]) => l.levelAt(u, w));
-      if ((${steep} ? Math.max(...v) - Math.min(...v) < 4 && v.some((n, k) => k && Math.abs(n - v[k - 1]) > 1) : new Set(v).size === 3) && t.every(([u, w]) => !l.land.wetTile(u, w))) { best = { from: { x: X + i, y: Y + j }, to: { x: X + i + 9, y: Y + j }, levels: v }; break; }
-    } return best; })()`);
-  const steep = await near(true), line = steep ?? await near(false);
-  if (line) {
+  // a path over a step of the land, seen from near: a jump of 2 levels if there is one near (the earth must move), else
+  // steps of 1 (it need not). The land is drawn by chance: a rock or the water may stop a line, so several are tried.
+  type Line = { from: { x: number; y: number }; to: { x: number; y: number }; levels: number[]; steep: boolean };
+  const lines: Line[] = await p.ask(`(() => { const l = __iso.land(), { x, y } = __iso.scene.player.pos, X = Math.floor(x), Y = Math.floor(y), all = [];
+    for (let r = 3; r < 26; r++) for (let a = -r; a <= r; a += 2) for (const [i, j] of [[a, r], [a, -r], [r, a], [-r, a]]) {
+      const t = Array.from({ length: 10 }, (_, k) => [X + i + k, Y + j]), v = t.map(([u, w]) => l.levelAt(u, w)), gap = Math.max(...v) - Math.min(...v);
+      const steep = gap < 4 && v.some((n, k) => k && Math.abs(n - v[k - 1]) > 1);
+      if ((steep || gap === 2) && t.every(([u, w]) => !l.land.wetTile(u, w))) all.push({ from: { x: X + i, y: Y + j }, to: { x: X + i + 9, y: Y + j }, levels: v, steep });
+    }
+    const picked = []; for (const c of [...all.filter((c) => c.steep), ...all.filter((c) => !c.steep)]) if (picked.every((o) => Math.hypot(o.from.x - c.from.x, o.from.y - c.from.y) > 4)) picked.push(c);
+    return picked.slice(0, 6); })()`);
+  let laid = { paths: 0, earth: 0 }, line: Line | undefined;
+  for (line of lines) {
     const mid = { x: (line.from.x + line.to.x) / 2, y: line.from.y - 2 };
     await p.walkTo(mid.x, mid.y, 2);
+    const at = await p.pos();
+    if (Math.hypot(at.x - mid.x, at.y - mid.y) > 4) continue;
     await p.shot("slope-before");
     await p.page.keyboard.press("KeyC");
     await wait(200);
@@ -72,15 +79,16 @@ try {
     await p.page.mouse.up();
     await wait(400);
     await p.page.keyboard.press("Escape");
+    laid = await p.ask("({ paths: Object.keys(__jeu.session.state.paths).length, earth: Object.keys(__jeu.session.state.earth ?? {}).length })");
+    if (laid.paths < 10) { console.log("this line is refused by the land, another is tried", JSON.stringify(line.from)); continue; }
     await p.mouse(mid.x, mid.y);
     for (let i = 0; i < 4; i++) await p.page.mouse.wheel({ deltaY: -120 });
     await wait(1500);
     await p.shot("slope-path");
-    const laid = await p.ask("({ paths: Object.keys(__jeu.session.state.paths).length, earth: Object.keys(__jeu.session.state.earth ?? {}).length })");
-    check("a path is laid over a step", laid.paths >= 10, { line, laid });
-    if (steep) check("the earth moves under it", laid.earth > 0, laid);
-    else console.log("no jump of 2 levels near the camp: the earth has nothing to move");
-  } else check("a step of land near the camp", false);
+    break;
+  }
+  check("a path is laid over a step", laid.paths >= 10, { line, laid, tried: lines.length });
+  if (line?.steep && laid.paths >= 10) check("the earth moves under it", laid.earth > 0, laid);
   for (let i = 0; i < 80 && await p.ask("__iso.scene.shown.night") < 0.9; i++) await p.pass(10), await wait(120);
   await wait(1200);
   check("the night comes", await p.ask("__iso.scene.shown.night") >= 0.9);
