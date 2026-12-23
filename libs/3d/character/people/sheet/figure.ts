@@ -84,14 +84,14 @@ export function sheetMaterials(poses: THREE.Texture, sheet: Sheet) {
     shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", moved("position", "hiddenLoad()"));
     shader.fragmentShader = shader.fragmentShader
       // the borrowed parts have no paint: their plain colour alone
-      // (the paint is as seen: back to light before the lamps, the game's gamma comes after)
-      .replace("#include <map_fragment>", "if (vUv.x >= 0.0) diffuseColor.rgb *= pow(texture2D(map, vUv).rgb, vec3(1.9));")
+      // (screen colours, warmed and lifted: the game's film curve and grade give them back as painted)
+      .replace("#include <map_fragment>", "if (vUv.x >= 0.0) diffuseColor.rgb *= pow(texture2D(map, vUv).rgb, vec3(0.8, 0.87, 0.94)) * vec3(0.92, 0.87, 0.82);")
       // the paint already has its shapes: the scene's light turns less round them
       .replace("#include <normal_fragment_maps>", "normal = normalize(mix(normal, normalize(vViewPosition), 0.35));")
       .replace("#include <envmap_fragment>", `#include <envmap_fragment>
         vec3 up = inverseTransformDirection(normal, viewMatrix);
         float rim = pow(1.0 - clamp(dot(normalize(vNormal), normalize(vViewPosition)), 0.0, 1.0), 3.0);
-        outgoingLight += diffuseColor.rgb * (vec3(0.05, 0.045, 0.04) + 0.03 * max(up.y, 0.0)) + vec3(0.06, 0.09, 0.14) * rim * max(up.y + 0.4, 0.0);`);
+        outgoingLight += diffuseColor.rgb * (vec3(0.11, 0.1, 0.09) + 0.05 * max(up.y, 0.0)) + vec3(0.06, 0.09, 0.14) * rim * max(up.y + 0.4, 0.0);`);
   });
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   patch(depth, uniforms, (shader) => {
