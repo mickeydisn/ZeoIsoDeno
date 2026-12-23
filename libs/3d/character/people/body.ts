@@ -16,6 +16,7 @@ export interface Shape {
   thigh?: number;
   calf?: number;
   neck?: number;
+  foot?: number;
   /** Metres the stomach comes forward. */
   belly?: number;
   /** Lengths, as factors. */
@@ -25,13 +26,16 @@ export interface Shape {
   torso?: number;
   arms?: number;
   head?: number;
+  /** Metres the shoulders come down, and metres the neck gets longer. */
+  slope?: number;
+  throat?: number;
   /** How far the back is bent, radians. */
   stoop?: number;
 }
 
 const REGIONS: [RegExp, keyof Shape][] = [
   [/^upperarm/, "arm"], [/^lowerarm/, "forearm"], [/^(hand|index|middle|ring|pinky|thumb)/, "hand"], [/^(spine_03|clavicle)/, "chest"],
-  [/^spine_0[12]/, "waist"], [/^pelvis/, "hips"], [/^thigh/, "thigh"], [/^calf/, "calf"], [/^neck/, "neck"],
+  [/^spine_0[12]/, "waist"], [/^pelvis/, "hips"], [/^thigh/, "thigh"], [/^calf/, "calf"], [/^neck/, "neck"], [/^(foot|ball)/, "foot"],
 ];
 /** Which bones change length with each factor of a shape. */
 export const LENGTHS: [RegExp, keyof Shape][] = [

@@ -43,6 +43,22 @@ function bag(rest: Rest, x: number, y: number, z: number, size: number, tint = 0
   ];
 }
 
+/** A fishing net thrown over the left shoulder: two bundles of crossed cords, down the chest and the back, and floats. */
+function netted(r: Rest): Gear[] {
+  const cords: Gear[] = [];
+  for (const side of [1, -1]) {
+    const at = (u: number, t: number) => new THREE.Vector3(u * (0.035 + 0.06 * t), 0.2 - 0.52 * t, side * (0.05 + 0.17 * Math.min(1, t * 2.2)) + 0.012 * Math.sin(u * 5 + t * 9));
+    for (let k = -3; k <= 3; k++) {
+      for (const slant of [-1, 1]) {
+        const line = new THREE.CatmullRomCurve3([0, 0.25, 0.5, 0.75, 1].map((t) => at(THREE.MathUtils.clamp(k / 2 + slant * (t - 0.5) * 1.6, -1.2, 1.2), t)));
+        cords.push(on(r, BACK, new THREE.TubeGeometry(line, 8, 0.0065, 3), 0.15, 0, 0, "rope", 0x9c9480));
+      }
+    }
+    for (const u of [-0.8, 0.7]) cords.push(on(r, BACK, ball(0.03), 0.15 + at(u, 0.8).x, at(u, 0.8).y, at(u, 0.8).z, "plain", 0xa87c50));
+  }
+  return [...cords, on(r, BACK, ball(0.085).scale(1.3, 0.6, 1.2), 0.15, 0.2, 0, "rope", 0x8c8470)];
+}
+
 /** Over the shoulders: a half ring of cloth or pelt, down the back by `long`. */
 function mantle(rest: Rest, tile: Tile, tint: number, long: number): Gear[] {
   const cape = new THREE.SphereGeometry(0.31, 16, 6, 0, Math.PI * 2, 0, Math.PI * 0.42).scale(1.12, 0.62, 0.86);
@@ -174,6 +190,13 @@ export const GEAR: Record<string, Make> = {
   ],
   satchel: (r) => [...bag(r, -0.27, -0.06, 0.13, 0.12, 0xc0a078), ...bag(r, 0.22, 0.0, 0.2, 0.065)],
   pouch: (r) => bag(r, 0.23, -0.04, 0.18, 0.09),
+  /** The smith: a pouch on one hip, tool loops and tongs hanging from the belt. */
+  smith_belt: (r) => [
+    ...bag(r, 0.21, -0.05, 0.14, 0.072, 0xa87c58),
+    ...[[-0.19, 0.17], [-0.15, 0.2]].flatMap(([x, z]) => [on(r, "pelvis", cylinder(0.016, 0.016, 0.2, 6), x, -0.05, z, "wood"), on(r, "pelvis", box(0.045, 0.07, 0.035), x, -0.01, z + 0.004, "leather", 0x806048)]),
+    ...[-1, 1].map((s) => on(r, "pelvis", box(0.016, 0.25, 0.014).rotateZ(s * 0.13), 0.06, -0.14, 0.245, "steel")),
+    on(r, "pelvis", ring(0.022, 0.008).rotateX(Math.PI / 2), 0.06, -0.09, 0.25, "steel"),
+  ],
   /** The scholar: two cases of scrolls slung across the back, their ends over the right shoulder. */
   case: (r) => [
     ...[0, 1].map((i) => on(r, BACK, cylinder(0.07, 0.07, 0.7, 10).rotateZ(-0.7), i * 0.09 - 0.03, 0.06 - i * 0.09, -0.26, "leather", i ? 0xa88060 : 0x906848)),
@@ -188,10 +211,7 @@ export const GEAR: Record<string, Make> = {
     ...Array.from({ length: 7 }, (_, i) => on(r, "pelvis", ball(0.062).scale(1, 0.85, 1), 0.4 + Math.cos(i * 2.4) * (i % 3) * 0.05, 0.16 + (i % 2) * 0.025, 0.04 + Math.sin(i * 2.4) * (i % 3) * 0.05, "plain", [0xc87838, 0x9cac54, 0xd8a848][i % 3])),
   ],
   /** The fisher: a net bundled on the left shoulder, its floats. */
-  net: (r) => [
-    on(r, BACK, new THREE.TorusGeometry(0.2, 0.075, 7, 18).rotateY(Math.PI / 2 - 0.3), 0.24, 0.1, -0.03, "straps", 0x8c9c8c),
-    ...[0.3, 1.2, 2.1, 3].map((a) => on(r, BACK, ball(0.038), 0.3, 0.1 + Math.sin(a) * 0.2, -0.03 + Math.cos(a) * 0.2, "plain", 0xc89058)),
-  ],
+  net: (r) => netted(r),
   /** The builder: two planks on the left shoulder and a coil of rope at the hip. */
   shoulder_planks: (r) => [
     ...[0, 1].map((i) => on(r, BACK, box(0.14, 0.04, 1.2).rotateX(-0.12), 0.28 + i * 0.03, 0.2 + i * 0.055, 0, "wood", [0xf0d8b0, 0xc8a880][i])),

@@ -7,6 +7,7 @@ import type { Sex } from "./format.ts";
 import type { Tile } from "./atlas.ts";
 import type { Tool } from "./tools.ts";
 import type { Shape } from "./body.ts";
+import type { Garment as Sewn } from "./garments.ts";
 
 export type Tie = "belt" | "strap" | "lace" | "soles" | "cords" | "leather_belt" | "braces" | "boot_cuffs";
 
@@ -17,6 +18,8 @@ export interface Garment {
   tile?: Tile;
   colour?: string;
   tie?: Tie;
+  /** A lofted garment (garments.ts), in `colour`. */
+  sewn?: Sewn;
 }
 
 export interface Face {
@@ -94,6 +97,7 @@ export interface Outfit {
   /** [piece of people.bin, tile of the atlas, colour that multiplies it]. */
   worn: [string, Tile, number][];
   ties: Tie[];
+  sewn: [Sewn, number][];
   brow: number;
   beard?: number;
   basket?: "stones" | "plants" | "bread";
@@ -141,6 +145,7 @@ export function assemble(parts: Parts, name: string, variant: Variant = {}): Out
   worn.push([face.hair, "hair", colour(face.hairColour)], ["brows", "hair", colour(face.browColour)]);
   return {
     worn,
+    sewn: clothes.flatMap((g): [Sewn, number][] => g.sewn ? [[g.sewn, colour(person.colours?.[g.id] ?? g.colour!)]] : []),
     ties: clothes.flatMap((g) => g.tie ? [g.tie] : []),
     brow: face.brow,
     beard: face.beard ? colour(face.beard) : undefined,

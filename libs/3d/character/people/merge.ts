@@ -13,6 +13,8 @@ import { straight } from "./woman.ts";
 import { bakeHollows } from "./hollow.ts";
 import { reshape } from "./body.ts";
 import { GEAR } from "./gear.ts";
+import { type Flesh, flesh } from "./garb.ts";
+import { GARMENTS } from "./garments.ts";
 
 /**
  * Kind of a vertex (shader): 0 body, 2 log, 3 sack; + NO_LINE: no dark outline around it; + PLAIN: tied or held, so
@@ -90,6 +92,22 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
       : source;
     list.push({ g, tile, tint, kind: /hair|brows|eyes|apron|skirt|torso|legs|shorts|bandeau|bib|kilt|robe|poncho|cape|loincloth|yoke|shirt/.test(piece) ? NO_LINE : 0 });
     if (/tunic|skirt|trousers|apron|vest|coat|torso|robe|kilt|bib|poncho|cape|shorts|yoke|shirt/.test(piece)) cloud.push(g.getAttribute("position").array as Float32Array);
+  }
+  if (wear.sewn.length) {
+    // cloth is lofted round the whole body, whatever of it is shown
+    const body: Flesh[] = ["torso", "legs", "arms"].flatMap((piece) => {
+      const source = part(piece), flat = sex === "female" ? FLAT[piece] : undefined;
+      return flesh(flat === undefined ? source : straight(source, rest("spine_03"), rest("pelvis"), flat, Infinity), names);
+    });
+    for (const [name, tint] of wear.sewn) {
+      const skull = [part("head"), part(file.meshes.hair_buns ? "hair_buns" : "hair_long")].flatMap((g) => flesh(g, names));
+      for (const made of GARMENTS[name]({ body, skull, rest, joint: (n) => names.indexOf(n) }, tint)) {
+        list.push({ ...made, kind: NO_LINE });
+        // what is put on after lies on top of what is already worn
+        body.push(...flesh(made.g, names));
+        cloud.push(made.g.getAttribute("position").array as Float32Array);
+      }
+    }
   }
   if (wear.beard !== undefined) list.push({ g: beard(part("head"), part("eyes")), tile: "hair", tint: wear.beard, kind: NO_LINE });
   const chest = rest("spine_03");

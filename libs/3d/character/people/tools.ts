@@ -7,6 +7,7 @@ export type Tool = "axe" | "pick" | "hammer" | "stick" | "sickle" | "ladle" | "s
 export interface Part {
   g: THREE.BufferGeometry;
   tile: Tile;
+  tint?: number;
 }
 
 const haft = (long: number): Part[] => [
@@ -64,9 +65,9 @@ function sickle(): Part[] {
 function ladle(): Part[] {
   const bowl = new THREE.SphereGeometry(0.095, 14, 7, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).translate(0, 0, 0.4);
   return [
-    { g: new THREE.CylinderGeometry(0.018, 0.022, 0.52, 8).rotateX(Math.PI / 2).translate(0, 0, 0.1), tile: "steel" },
-    { g: bowl, tile: "steel" },
-    { g: new THREE.TorusGeometry(0.095, 0.011, 6, 18).rotateX(Math.PI / 2).translate(0, 0, 0.4), tile: "steel" },
+    { g: new THREE.CylinderGeometry(0.018, 0.022, 0.52, 8).rotateX(Math.PI / 2).translate(0, 0, 0.1), tile: "plain", tint: 0x6c6a64 },
+    { g: bowl, tile: "plain", tint: 0x6c6a64 },
+    { g: new THREE.TorusGeometry(0.095, 0.011, 6, 18).rotateX(Math.PI / 2).translate(0, 0, 0.4), tile: "plain", tint: 0x6c6a64 },
     { g: new THREE.CylinderGeometry(0.028, 0.028, 0.18, 8).rotateX(Math.PI / 2).translate(0, 0, -0.1), tile: "wood" },
   ];
 }
@@ -97,20 +98,21 @@ function cane(): Part[] {
 
 /** The smith's great hammer. */
 function maul(): Part[] {
-  return [...haft(0.9), { g: new THREE.CylinderGeometry(0.105, 0.105, 0.3, 10).translate(0, 0, 0.6), tile: "bark" }, ...binding([0.46])];
+  return [...haft(0.9), { g: new THREE.BoxGeometry(0.09, 0.19, 0.095).translate(0, 0.02, 0.6), tile: "steel" }, { g: new THREE.BoxGeometry(0.105, 0.028, 0.11).translate(0, 0.122, 0.6), tile: "steel" }, { g: new THREE.BoxGeometry(0.105, 0.028, 0.11).translate(0, -0.082, 0.6), tile: "steel" }];
 }
 
 function hoe(): Part[] {
   const blade = new THREE.Shape();
-  blade.moveTo(-0.05, 0);
-  blade.lineTo(0.05, 0);
-  blade.lineTo(0.105, -0.23);
-  blade.lineTo(-0.105, -0.23);
+  blade.moveTo(-0.055, 0);
+  blade.lineTo(0.055, 0);
+  blade.lineTo(0.095, -0.21);
+  blade.quadraticCurveTo(0, -0.245, -0.095, -0.21);
   blade.closePath();
   return [
-    { g: new THREE.CylinderGeometry(0.024, 0.026, 1.25, 7).rotateX(Math.PI / 2).translate(0, 0, -0.1), tile: "wood" },
-    { g: new THREE.CylinderGeometry(0.045, 0.045, 0.09, 8).translate(0, 0, 0.5), tile: "steel" },
-    { g: new THREE.ExtrudeGeometry(blade, { depth: 0.022, bevelEnabled: false }).rotateX(0.35).translate(0, -0.02, 0.5), tile: "steel" },
+    { g: new THREE.CylinderGeometry(0.022, 0.026, 1.25, 7).rotateX(Math.PI / 2).translate(0, 0, -0.1), tile: "wood" },
+    // the eye round the end of the haft and the flat iron hanging from it, bent back towards the hands
+    { g: new THREE.BoxGeometry(0.075, 0.07, 0.07).translate(0, 0, 0.52), tile: "steel" },
+    { g: new THREE.ExtrudeGeometry(blade, { depth: 0.014, bevelEnabled: false }).rotateX(0.3).translate(0, -0.02, 0.53), tile: "steel" },
   ];
 }
 
@@ -118,8 +120,8 @@ function hoe(): Part[] {
 function fish(): Part[] {
   const one = (z: number, long: number): Part[] => [
     { g: new THREE.CylinderGeometry(0.004, 0.004, 0.16, 4).translate(0, -0.08, z), tile: "rope" },
-    { g: new THREE.SphereGeometry(0.07, 10, 8).scale(0.9, 1, 2.2).rotateX(Math.PI / 2).translate(0, -0.16 - long, z), tile: "edge" },
-    { g: new THREE.ConeGeometry(0.065, 0.09, 4).scale(0.3, 1, 1).translate(0, -0.33 - long, z), tile: "edge" },
+    { g: new THREE.SphereGeometry(0.048, 10, 8).scale(0.9, 1, 2.2).rotateX(Math.PI / 2).translate(0, -0.14 - long, z), tile: "plain", tint: 0x7a7060 },
+    { g: new THREE.ConeGeometry(0.045, 0.065, 4).scale(0.3, 1, 1).translate(0, -0.27 - long, z), tile: "plain", tint: 0x7a7060 },
   ];
   return [{ g: new THREE.CylinderGeometry(0.018, 0.024, 0.7, 7).rotateX(Math.PI / 2).translate(0, 0, 0.15), tile: "wood" }, ...one(0.34, 0), ...one(0.48, 0.05)];
 }

@@ -48,6 +48,11 @@ try {
       const rows = [["walk", 0.3], ["idle", 0.2]].map(([clip, cycle]) => four.map((s, i) => (i === 2 && clip === "walk" ? { ...s, clip: "carry", cycle, load: 1 } : { ...s, clip, cycle, load: 0 })));
       await board("metiers-4b", rows, 270, ["forgeronne", "bâtisseur", "bûcheron validé", "porteuse", "pêcheur"], { tilt: 0.62, ground: 0x352820, cast: true });
     }
+    if (sheet === "forge") {
+      const her = who("female", "smith"), turned = [["idle", 0.2], ["walk", 0.3]].map(([clip, cycle]) => ({ ...her, clip, cycle }));
+      await board("forge-face", [[turned[0]]], 420, ["de face"], { tilt: 0.12, ground: 0x3c332a, cast: true });
+      await board("forge-jeu", [[...turned, validated[1]]], 270, ["au repos", "en marche", "le bûcheron validé"], { tilt: 0.62, ground: 0x3c332a, cast: true });
+    }
     if (sheet === "corps") {
       const people: Record<string, unknown> = {};
       const rows = SEXES.map((sex) => SHAPES.map((shape) => {

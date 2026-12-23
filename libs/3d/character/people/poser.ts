@@ -58,6 +58,14 @@ export class Poser {
       if (key) bone.position.multiplyScalar(shape[key] ?? 1);
     }
     this.bones.Head.scale.multiplyScalar(shape.head ?? 1);
+    if (shape.slope || shape.throat) {
+      this.root.updateMatrixWorld(true);
+      for (const [name, up] of [["clavicle_l", -(shape.slope ?? 0)], ["clavicle_r", -(shape.slope ?? 0)], ["Head", shape.throat ?? 0]] as const) {
+        const bone = this.bones[name], at = new THREE.Vector3().setFromMatrixPosition(bone.matrixWorld);
+        at.y += up;
+        bone.position.copy(bone.parent!.worldToLocal(at));
+      }
+    }
     this.drop = before - foot();
     this.body.position.y = this.drop;
   }

@@ -87,6 +87,8 @@ export const MATTER_LIGHT = `
   outgoingLight += diffuseColor.rgb * vLift * (vec3(0.12, 0.13, 0.17) * max(up.y, 0.0) + vec3(0.26, 0.15, 0.07) * max(-up.y, 0.0));
   float edge = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
   outgoingLight += vLift * edge * (hair || fur ? 0.15 : 0.7) * vec3(0.1, 0.085, 0.07);
+  // a soft fill all round, so a face in the shade can still be read
+  outgoingLight += diffuseColor.rgb * vLift * 0.16;
   // the face lighter and warmer than the rest
   if (skin) outgoingLight += diffuseColor.rgb * (vRest.y > 1.3 ? vec3(0.62, 0.36, 0.22) : vec3(0.3, 0.13, 0.06));
   if (isCell(cell, 15.0)) outgoingLight += diffuseColor.rgb * 0.35;

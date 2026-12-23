@@ -52,7 +52,7 @@ export interface Board {
     if (opts.cast) {
       renderer.shadowMap.enabled = true;
       sun.position.set(-6, 7.5, 6);
-      sun.intensity = LIGHT.sunOn * 1.45;
+      sun.intensity = LIGHT.sunOn * 1.6;
       sun.castShadow = true;
       sun.shadow.mapSize.set(4096, 1024);
       Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 3, bottom: -3, near: 1, far: 30 });
