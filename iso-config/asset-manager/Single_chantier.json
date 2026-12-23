@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "group": "Single_chantier",
+  "mgroup": "4xBldAge1",
+  "src": "voxel-single/Single_chantier.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 256,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_chantier","footprint":[2,2],"anchor":[192,184]},
+    {"row":1,"label":"site_1_0","footprint":[1,1],"anchor":[192,216]},
+    {"row":2,"label":"site_1_1","footprint":[1,1],"anchor":[192,216]},
+    {"row":3,"label":"site_1_2","footprint":[1,1],"anchor":[192,216]},
+    {"row":4,"label":"site_1_3","footprint":[1,1],"anchor":[192,216]},
+    {"row":5,"label":"site_1_4","footprint":[1,1],"anchor":[192,216]},
+    {"row":6,"label":"site_2_0","footprint":[2,2],"anchor":[192,184]},
+    {"row":7,"label":"site_2_1","footprint":[2,2],"anchor":[192,184]},
+    {"row":8,"label":"site_2_2","footprint":[2,2],"anchor":[192,184]},
+    {"row":9,"label":"site_2_3","footprint":[2,2],"anchor":[192,184]},
+    {"row":10,"label":"site_2_4","footprint":[2,2],"anchor":[192,184]},
+    {"row":11,"label":"site_3_0","footprint":[3,3],"anchor":[192,152]},
+    {"row":12,"label":"site_3_1","footprint":[3,3],"anchor":[192,152]},
+    {"row":13,"label":"site_3_2","footprint":[3,3],"anchor":[192,152]},
+    {"row":14,"label":"site_3_3","footprint":[3,3],"anchor":[192,152]},
+    {"row":15,"label":"site_3_4","footprint":[3,3],"anchor":[192,152]}
+  ]
+}

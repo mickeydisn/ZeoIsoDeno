@@ -4,7 +4,7 @@
  */
 import { SceneCamera } from "@iso-engine/iso/camera.ts";
 import { type CellOutline, type LevelAt, type Pickable, pickSprite, pickTile } from "@iso-engine/iso/pick.ts";
-import { toScreen, type Window2D } from "@iso-engine/iso/view.ts";
+import { terrace, toScreen, type Window2D } from "@iso-engine/iso/view.ts";
 import type { LandChange, SceneChange } from "./scene.ts";
 import { listenToScene, type SceneListeners, sceneSender, type SceneToWorker } from "./sceneMessages.ts";
 import { type Moving, placeAt } from "./sceneMotion.ts";
@@ -39,7 +39,7 @@ export class SceneClient {
   private viewSent = "";
 
   constructor(o: SceneClientOptions) {
-    this.levelAt = o.levelAt;
+    this.levelAt = o.start?.cartoon ? (x, y) => terrace(o.levelAt(x, y)) : o.levelAt;
     this.send = sceneSender(o.worker);
     const { promise, resolve, reject } = Promise.withResolvers<void>();
     this.ready = promise;

@@ -2,6 +2,9 @@
  * The land as the scene draws it: plain arrays per square of LAND_SIDE tiles, made elsewhere (runtime/landRole.ts: making
  * land takes tens of milliseconds, never during a picture), plus the changes of this game only (cut trees, painted tiles).
  */
+import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
+import { plantLabel } from "./landKinds.ts";
+import { terrace } from "@iso-engine/iso/view.ts";
 import type { LandChange } from "@iso-game/protocol/scene.ts";
 
 /** Tiles on a side of one square of land (a divisor of the map's CHUNK_SIZE). */
@@ -25,6 +28,8 @@ export interface LandSquare {
   levels: Float32Array;
   /** 0xRRGGBB. */
   colors: Uint32Array;
+  /** Which land each tile is (landKinds.ts). */
+  kinds: Uint8Array;
   things: LandThing[];
   low: number;
   high: number;
@@ -44,6 +49,8 @@ export class SceneLand {
   private hidden = new Set<number>();
   private paint = new Map<number, number>();
   private raised = new Map<number, number>();
+  /** The cartoon look: levels go by whole steps, the trees are the tall drawn ones. */
+  terraced = false;
   /** The level answered while a square is not there yet. */
   unknown = 0;
 
@@ -71,6 +78,7 @@ export class SceneLand {
   }
 
   receive(s: LandSquare): void {
+    if (this.terraced) for (const t of s.things) t.key = plantLabel(t.key, s.kinds[index(Math.round(t.x), Math.round(t.y))], hashName(`${t.x},${t.y}`));
     this.made.set(tileKey(s.cx, s.cy), s);
     this.last = null;
     this.on.changed(s.cx * LAND_SIDE, s.cy * LAND_SIDE, true);
@@ -83,6 +91,15 @@ export class SceneLand {
   }
   color(x: number, y: number): number {
     return this.square(squareOf(x), squareOf(y))?.colors[index(x, y)] ?? 0;
+  }
+
+  kind(x: number, y: number): number {
+    return this.square(squareOf(x), squareOf(y))?.kinds[index(x, y)] ?? 0;
+  }
+  /** The colour the game gave this tile, or null: the land's own. */
+  painted(x: number, y: number): string | null {
+    const rgb = this.paint.size ? this.paint.get(tileKey(x, y)) : undefined;
+    return rgb === undefined ? null : `#${rgb.toString(16).padStart(6, "0")}`;
   }
 
   /** The level under a point between tiles: it goes softly from one tile to the next. */
@@ -128,9 +145,10 @@ export class SceneLand {
         }
       }
     }
+    if (this.terraced) for (let k = 0; k < levels.length; k++) levels[k] = terrace(levels[k]);
     const things = made.things.filter((t) => !this.hidden.has(tileKey(Math.round(t.x), Math.round(t.y))));
     const at = (t: LandThing) => levels[index(Math.round(t.x), Math.round(t.y))];
-    return { cx, cy, levels, colors, things: things.map((t) => ({ ...t, z: at(t) })), low: Math.min(...levels), high: Math.max(...levels) };
+    return { cx, cy, levels, colors, kinds: made.kinds, things: things.map((t) => ({ ...t, z: at(t) })), low: Math.min(...levels), high: Math.max(...levels) };
   }
 }
 

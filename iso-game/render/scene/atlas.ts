@@ -1,18 +1,24 @@
 /**
- * The cells drawn these days, side by side on ONE canvas, at the size of the zoom. Drawing thousands of pictures from a
- * dozen sheets in turn costs three to five times more than from a single one (measured: 13 pictures a second against 70).
+ * The cells drawn these days, side by side on a few canvases, at the size of the zoom. Drawing thousands of pictures from
+ * a dozen sheets in turn costs two or three times more. Measured with 3000 drawImage per picture (1920 x 1080): twelve
+ * sheets 30 pictures a second, one canvas of 2048 px 57, two of them 63, but one of 4096 px only 4: never make it larger.
  */
 import type { Cell } from "./sheets.ts";
 
-const SIDE = 4096;
+const SIDE = 2048;
+/** Canvases of one size, at most: 16 MB each. */
+const PAGES = 8;
 /** A free px around each cell: smoothing reads the neighbour. */
 const GAP = 1;
 /** The sizes kept, part of the sheet's. */
 const LEVELS = [0.25, 0.5, 1];
 /** Seconds after which the canvas of a size no longer used is let go. */
 const IDLE = 15;
+/** Milliseconds before a full set may be made again. */
+const RENEW = 4000;
 
 export interface Slot {
+  canvas: OffscreenCanvas;
   x: number;
   y: number;
 }
@@ -20,9 +26,6 @@ export interface Slot {
 class Page {
   readonly canvas = new OffscreenCanvas(SIDE, SIDE);
   readonly ctx = this.canvas.getContext("2d")!;
-  slots = new Map<Cell, Slot>();
-  used = 0;
-  full = false;
   private x = 0;
   private y = 0;
   private row = 0;
@@ -31,61 +34,65 @@ class Page {
     this.ctx.imageSmoothingQuality = "medium";
   }
 
-  clear(): void {
-    this.ctx.clearRect(0, 0, SIDE, SIDE);
-    this.slots.clear();
-    this.x = this.y = this.row = 0;
-    this.full = false;
-  }
-
-  /** Cells come in rows as high as their highest. */
+  /** Cells come in rows as high as their highest. Null: no room left. */
   add(cell: Cell): Slot | null {
     const { x0, y0, x1, y1 } = cell.box, w = Math.ceil((x1 - x0) * this.level) + 2 * GAP, h = Math.ceil((y1 - y0) * this.level) + 2 * GAP;
     if (this.x + w > SIDE) this.x = 0, this.y += this.row, this.row = 0;
-    if (w > SIDE || this.y + h > SIDE) {
-      this.full = true;
-      return null;
-    }
-    const slot = { x: this.x + GAP, y: this.y + GAP };
+    if (w > SIDE || this.y + h > SIDE) return null;
+    const slot = { canvas: this.canvas, x: this.x + GAP, y: this.y + GAP };
     const small = cell.half && this.level <= 0.5, k = small ? 0.5 : 1;
     this.ctx.drawImage(small ? cell.half! : cell.image, (cell.sx + x0) * k, (cell.sy + y0) * k, (x1 - x0) * k, (y1 - y0) * k, slot.x, slot.y, (x1 - x0) * this.level, (y1 - y0) * this.level);
     this.x += w;
     this.row = Math.max(this.row, h);
-    this.slots.set(cell, slot);
+    return slot;
+  }
+}
+
+/** Every cell kept at one size. */
+class Shelf {
+  slots = new Map<Cell, Slot>();
+  pages: Page[] = [];
+  used = 0;
+  full = false;
+  constructor(readonly level: number, readonly made = 0) {}
+
+  add(cell: Cell): Slot | null {
+    let slot = this.pages.at(-1)?.add(cell) ?? null;
+    if (!slot && this.pages.length < PAGES) {
+      const page = new Page(this.level);
+      this.pages.push(page);
+      slot = page.add(cell);
+    }
+    if (slot) this.slots.set(cell, slot);
+    else this.full = true;
     return slot;
   }
 }
 
 export class Atlas {
-  private pages = new Map<number, Page>();
-  private page: Page | null = null;
-  private clearedAt = -Infinity;
+  private shelves = new Map<number, Shelf>();
+  private shelf = new Shelf(1);
 
   /** Before the pictures of a frame are chosen. `q`: device px for one px of a sheet. */
   begin(q: number, now: number): void {
     const level = LEVELS.find((l) => l >= q * 0.95) ?? 1;
-    let page = this.pages.get(level);
-    if (!page) this.pages.set(level, page = new Page(level));
-    // full: start again with what is seen now, unless what is seen is already too much for it
-    if (page.full && now - this.clearedAt > 3000) page.clear(), this.clearedAt = now;
-    page.used = now;
-    for (const [l, p] of this.pages) if (now - p.used > IDLE * 1000) this.pages.delete(l);
-    this.page = page;
+    let shelf = this.shelves.get(level);
+    // full: start again with what is seen now, not at each picture (what is seen may be too much for it)
+    if (!shelf || (shelf.full && now - shelf.made > RENEW)) this.shelves.set(level, shelf = new Shelf(level, now));
+    shelf.used = now;
+    for (const [l, s] of this.shelves) if (now - s.used > IDLE * 1000) this.shelves.delete(l);
+    this.shelf = shelf;
   }
 
   get level(): number {
-    return this.page!.level;
-  }
-  get canvas(): OffscreenCanvas {
-    return this.page!.canvas;
+    return this.shelf.level;
   }
   get bytes(): number {
-    return this.pages.size * SIDE * SIDE * 4;
+    return [...this.shelves.values()].reduce((sum, s) => sum + s.pages.length * SIDE * SIDE * 4, 0);
   }
 
   /** Where the box of the cell is; null: no room, draw it from its sheet. */
   slot(cell: Cell): Slot | null {
-    const page = this.page!;
-    return page.slots.get(cell) ?? (page.full ? null : page.add(cell));
+    return this.shelf.slots.get(cell) ?? (this.shelf.full ? null : this.shelf.add(cell));
   }
 }

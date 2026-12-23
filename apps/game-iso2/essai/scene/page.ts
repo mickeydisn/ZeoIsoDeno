@@ -6,6 +6,10 @@ import { SceneClient } from "@iso-game/protocol/sceneClient.ts";
 import type { SceneChange, SceneSprite } from "@iso-game/protocol/scene.ts";
 import type { SceneStats } from "@iso-game/protocol/sceneMessages.ts";
 import { isoPointer } from "../../../../libs/web/isoPointer.ts";
+import { defaultMapConf } from "@iso-engine/generator/map/conf.ts";
+import { GeneratorSource } from "@iso-engine/generator/map/source.ts";
+import { MapStore } from "@iso-engine/map/store.ts";
+import { realVillage } from "./village.ts";
 import { LEVEL, moveGoods, town, walkers, walkOn } from "./town.ts";
 
 const q = new URLSearchParams(location.search), canvas = document.querySelector("canvas")!, info = document.querySelector("#info")!;
@@ -17,6 +21,7 @@ const stats: SceneStats[] = [], missing: string[] = [], failures: string[] = [];
 const scene = new SceneClient({
   worker: new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }),
   canvas,
+  start: { cartoon: q.get("cartoon") !== "0" },
   levelAt: (x, y) => levels.get(`${x},${y}`) ?? LEVEL,
   on: {
     stats: (s) => {
@@ -38,6 +43,21 @@ function flat(from: number, to: number) {
   scene.changeLand({ hide, level });
 }
 
+/** Around the flat land, a slope down or up to the real one. */
+function slopeAround(from: number, to: number, wide = 9) {
+  const source = new GeneratorSource();
+  source.setConf(defaultMapConf());
+  const map = new MapStore(source);
+  const level: { x: number; y: number; level: number }[] = [], out = (v: number) => Math.max(from - v, v - to, 0);
+  for (let x = from - wide; x <= to + wide; x++) {
+    for (let y = from - wide; y <= to + wide; y++) {
+      const part = Math.min(1, Math.hypot(out(x), out(y)) / wide);
+      level.push({ x, y, level: LEVEL + (map.getTile(x, y).lvl - LEVEL) * part });
+    }
+  }
+  scene.changeLand({ level });
+}
+
 function raise(x: number, y: number, level: number) {
   levels.set(`${x},${y}`, level);
   scene.changeLand({ level: [{ x, y, level }] });
@@ -46,7 +66,11 @@ function raise(x: number, y: number, level: number) {
 const player: SceneSprite = { kind: "sprite", id: "player", label: "bld_man_red", x: 0, y: 0, w: 1, h: 1, dir: "NE" };
 scene.player = "player";
 const LEG = 1000;
-if (q.get("case") === "depth") {
+if (q.get("case") === "real") {
+  slopeAround(-9, 9);
+  flat(-9, 9);
+  scene.change({ put: [player, ...realVillage()] });
+} else if (q.get("case") === "depth") {
   flat(-14, 14);
   scene.change({ put: [player] });
 } else if (q.has("town")) {

@@ -15,7 +15,7 @@ const change = (page: Page, c: SceneChange) => page.evaluate((c) => (globalThis 
 const camera = (page: Page, x: number, y: number, zoom: number) =>
   page.evaluate((x, y, zoom) => {
     const { camera } = (globalThis as unknown as Trial).trial.scene;
-    camera.lookAt(x, y, 136);
+    camera.lookAt(x, y, 150);
     camera.zoomTo(zoom);
   }, x, y, zoom);
 const shot = (page: Page, name: string) => page.screenshot({ path: `${FOLDER}/${name}.png` });
@@ -62,7 +62,7 @@ await withPage({ width: 1200, height: 750 }, async (open) => {
   // marks, a hill in front of things, roads, belts, rails
   await page.evaluate(() => {
     const { raise } = (globalThis as unknown as Trial).trial;
-    for (const [x, y, l] of [[-12, 3, 139], [-11, 3, 141], [-10, 3, 139], [-11, 2, 138]]) raise(x, y, l);
+    for (const [x, y, l] of [[-12, 3, 153], [-11, 3, 155], [-10, 3, 153], [-11, 2, 152]]) raise(x, y, l);
   });
   const lying: SceneThing[] = [];
   const put = (look: "road" | "belt" | "rail" | "cover", x: number, y: number, joins: number, dir?: "NE" | "NW") => lying.push({ kind: "ground", id: `${look}${x},${y}`, look, x, y, joins, dir });
@@ -136,7 +136,20 @@ await withPage({ width: 1200, height: 750 }, async (open) => {
   await line.mouse.up();
   const drawn = await events(line);
   check("a tool that draws lines gets the two ends", drawn[0] === 'line done [{"x":-4,"y":-4},{"x":4,"y":-4}]', drawn);
-  const out = await line.evaluate(() => (globalThis as unknown as Trial).trial.failures) as string[];
+  // the real sheets: near, far, and the plain colours of the map
+  const real = await open("case=real");
+  await camera(real, 0, 0.5, 1);
+  await wait(6000);
+  await shot(real, "real");
+  await camera(real, 0, 0.5, 0.45);
+  await wait(4000);
+  await shot(real, "real-far");
+  await camera(real, 0, 0.5, 2);
+  await wait(2000);
+  await shot(real, "real-near");
+  const lost = await real.evaluate(() => (globalThis as unknown as Trial).trial.missing) as string[];
+  check("every label of the village has a sheet", lost.length === 0, lost);
+  const out = await real.evaluate(() => (globalThis as unknown as Trial).trial.failures) as string[];
   check("no failure in the worker", out.length === 0, out);
 });
 console.log(bad ? `${bad} FAILED` : "ALL GOOD");

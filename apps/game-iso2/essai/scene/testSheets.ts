@@ -40,13 +40,16 @@ export const HOUSE_SIZES = HOUSES.map(([id, w, h]) => ({ id: `bld_${id}`, w, h }
 const PEOPLE: [string, Vec3][] = [["red", [0.9, 0.2, 0.2]], ["blue", [0.2, 0.35, 0.9]]];
 const GOODS: [string, Vec3][] = [["wood", [0.6, 0.4, 0.2]], ["iron", [0.75, 0.78, 0.85]], ["copper", [0.95, 0.5, 0.25]]];
 
+/** One sheet of one row. */
+const sheet = (id: string, faces: ColoredFace[], w: number, h: number) => singleSheet(id, [{ label: `bld_${id}`, faces, w, h }]);
+
 export function testSheets() {
   return [
-    ...HOUSES.map(([id, w, h, tall, color]) => singleSheet(id, house(w, h, tall, color), w, h)),
+    ...HOUSES.map(([id, w, h, tall, color]) => sheet(id, house(w, h, tall, color), w, h)),
     ...PEOPLE.map(([id, color]) =>
-      singleSheet(`man_${id}`, [...box(-0.13, -0.13, 0, 0.13, 0.13, 0.55, color), ...box(-0.1, -0.1, 0.55, 0.1, 0.1, 0.78, [1, 0.8, 0.65])], 1, 1)
+      sheet(`man_${id}`, [...box(-0.13, -0.13, 0, 0.13, 0.13, 0.55, color), ...box(-0.1, -0.1, 0.55, 0.1, 0.1, 0.78, [1, 0.8, 0.65])], 1, 1)
     ),
-    singleSheet("wagon", [...box(-0.45, -0.25, 0.1, 1.45, 0.25, 0.6, [0.55, 0.3, 0.2])], 2, 1),
-    ...GOODS.map(([id, color]) => singleSheet(`good_${id}`, box(-0.1, -0.1, 0, 0.1, 0.1, 0.18, color), 1, 1)),
+    sheet("wagon", [...box(-0.45, -0.25, 0.1, 1.45, 0.25, 0.6, [0.55, 0.3, 0.2])], 2, 1),
+    ...GOODS.map(([id, color]) => sheet(`good_${id}`, box(-0.1, -0.1, 0, 0.1, 0.1, 0.18, color), 1, 1)),
   ];
 }

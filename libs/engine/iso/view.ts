@@ -8,6 +8,9 @@ import { ISO_LVL_SCALE, ISO_TILE_STEP_X, ISO_TILE_STEP_Y } from "./placement.ts"
 /** Px of one level of the land at zoom 1. */
 export const LEVEL_PX = ISO_LVL_SCALE / 3;
 
+/** The level a tile is drawn at in the cartoon look: whole steps. The page and the worker both use it. */
+export const terrace = (level: number): number => Math.round(level);
+
 export interface IsoView {
   /** The point of the land (tiles) in the middle of the window, and its level. */
   x: number;

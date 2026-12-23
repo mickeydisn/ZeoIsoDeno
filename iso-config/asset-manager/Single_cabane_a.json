@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "group": "Single_cabane_a",
+  "mgroup": "4xBldAge2",
+  "src": "voxel-single/Single_cabane_a.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 288,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_cabane_a","footprint":[2,3],"anchor":[192,200]}
+  ]
+}

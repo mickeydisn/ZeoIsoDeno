@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "group": "Single_mur_age2",
+  "mgroup": "4xBldAge2",
+  "src": "voxel-single/Single_mur_age2.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_mur_age2","footprint":[1,1],"anchor":[96,184]}
+  ]
+}

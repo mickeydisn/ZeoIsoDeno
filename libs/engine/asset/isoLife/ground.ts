@@ -21,7 +21,7 @@ export type Rgb = [number, number, number];
 export const rgb = (c: number): Rgb => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
 
 /** Base, shade and light of each land. */
-const TONES: Record<Land | "water", [Rgb, Rgb, Rgb]> = {
+export const TONES: Record<Land | "water", [Rgb, Rgb, Rgb]> = {
   grass: [rgb(0x7eae4b), rgb(0x66963a), rgb(0x99c75b)],
   sand: [rgb(0xe8cd8a), rgb(0xd2b16c), rgb(0xf6e3ab)],
   dirt: [rgb(0xb1855a), rgb(0x936a44), rgb(0xcaa275)],

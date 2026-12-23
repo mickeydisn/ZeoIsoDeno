@@ -8,6 +8,8 @@ import { GeneratorSource } from "@iso-engine/generator/map/source.ts";
 import { GameTile } from "@iso-game/map/gameTile.ts";
 import { loadMapConf, loadWorldMapConf } from "@iso-game/map/persistence/mapConf.ts";
 import { serverSync } from "@iso-game/map/persistence/map/serverSync.ts";
+import { isWaterTile } from "@iso-engine/world/view.ts";
+import { landKind } from "@iso-game/render/scene/landKinds.ts";
 import { LAND_SIDE, type LandSquare } from "@iso-game/render/scene/land.ts";
 
 type RawItem = { key?: string | string[]; off?: { x: number; y: number }; lvl?: number };
@@ -18,10 +20,11 @@ const ITEM_LEVEL_PX = 39;
 /** Reads the tiles of a square into plain arrays. */
 export function packSquare(map: MapStore, cx: number, cy: number): LandSquare {
   const n = LAND_SIDE * LAND_SIDE, x0 = cx * LAND_SIDE, y0 = cy * LAND_SIDE;
-  const s: LandSquare = { cx, cy, levels: new Float32Array(n), colors: new Uint32Array(n), things: [], low: Infinity, high: -Infinity };
+  const s: LandSquare = { cx, cy, levels: new Float32Array(n), colors: new Uint32Array(n), kinds: new Uint8Array(n), things: [], low: Infinity, high: -Infinity };
   for (let i = 0, k = 0; i < LAND_SIDE; i++) {
     for (let j = 0; j < LAND_SIDE; j++, k++) {
       const tile = map.getTile(x0 + i, y0 + j), [r, g, b] = tile.color, z = s.levels[k] = tile.lvl;
+      s.kinds[k] = landKind(tile.rawBiome.name, isWaterTile(tile));
       s.colors[k] = r << 16 | g << 8 | b;
       s.low = Math.min(s.low, z);
       s.high = Math.max(s.high, z);
@@ -55,7 +58,7 @@ export function landRole(): void {
       // its saved tiles are still being read
       while (!chunk.isLoaded) await new Promise((r) => setTimeout(r, 15));
       const square = packSquare(map, at[0], at[1]);
-      scope.postMessage({ square }, [square.levels.buffer, square.colors.buffer]);
+      scope.postMessage({ square }, [square.levels.buffer, square.colors.buffer, square.kinds.buffer]);
       todo.shift();
     }
   };
