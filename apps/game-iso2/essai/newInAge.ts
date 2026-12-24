@@ -251,7 +251,7 @@ try {
         }
         await p.click(`[data-craft="${rec.id}"]`, 3);
         const has = () => p.ask(`(() => { const s = __jeu.session.state; return s.tools.includes("${tool.id}") || s.inventory.slots.some((x) => x.id === "${tool.id}"); })()`);
-        for (let i = 0; i < 80 && !await has(); i++) await wait(100);
+        for (let i = 0; i < 40 && !await has(); i++) await pass(3), await wait(40); // the time it takes to make
         await p.page.keyboard.press("Escape");
         say(await has(), tool.id, "made in the bag window at", rec.at);
       });
