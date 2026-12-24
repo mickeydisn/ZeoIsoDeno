@@ -141,7 +141,7 @@ Deno.test("place: pays the cost, refuses what cannot be paid with the missing th
   assertEquals(wood(s), 3); // the old state is untouched
   assertEquals(s.placed.length, 0);
   const poor = act(give(game(), { wood: 1 }), { type: "place", build: "campfire", x: 1, y: 1, r: 0, cells: [] });
-  assertEquals(refused(poor.events)?.text, "Pas assez de Bois : il en faut 3, tu en as 1.");
+  assertEquals(refused(poor.events)?.text, "Pas assez de bois : il en faut 3, tu en as 1.");
 });
 
 Deno.test("place: taken ground, a far site, an age not reached, a second totem are refused", () => {

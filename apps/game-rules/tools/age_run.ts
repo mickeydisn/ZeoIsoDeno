@@ -5,11 +5,12 @@
  *   deno run -A --no-lock apps/game-rules/tools/age_run.ts <age 1 to 9> [seconds of one piece] [keep] [iso]
  *
  * Run it again until it says "reached", "launched" or "stuck" (exit code 3: a piece is left; 1: stuck, its game is kept beside the pieces). `keep` writes the
- * game of the next age in tests/checkpoints/. `iso` plays with the life of the town of Iso game 2 (lively.ts). It also prints the moments over 2 minutes without an action of the hands
+ * game of the next age in tests/checkpoints/. `iso` plays with the life of the town and the lighter costs of Iso game 2 (lively.ts, pace.ts). It also prints the moments over 2 minutes without an action of the hands
  * ("idle": the player only waits) and without anything new ("dull"), with what was waited for.
  */
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { livelyRules } from "../../../libs/engine/game/lively.ts";
+import { shorterGame } from "../../../libs/engine/game/pace.ts";
 import { parse } from "../../../libs/engine/game/save.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { type AgeRow, type Checkpoint, checkpointOf, playthrough } from "./playthrough.ts";
@@ -37,7 +38,7 @@ interface Piece {
 const NEWS = new Set(["built", "objectiveDone", "unlocked", "citizenArrived", "ageUp", "outingDone", "visitDone"]);
 const LONG = 120;
 const [age, seconds, kept] = [Number(Deno.args[0] ?? 1), Number(Deno.args[1] ?? 60), Deno.args.includes("keep")];
-const { rules: plain } = checkRules(JSON.parse(await readGameText())), rules = Deno.args.includes("iso") ? livelyRules(plain) : plain;
+const { rules: plain } = checkRules(JSON.parse(await readGameText())), rules = Deno.args.includes("iso") ? shorterGame(livelyRules(plain)) : plain;
 const dir = Deno.env.get("ROBOT_SAVES") ?? `${Deno.env.get("TEMP") ?? "/tmp"}/zeoiso-robot`;
 const file = `${dir}/piece-age${age}.json`;
 Deno.mkdirSync(dir, { recursive: true });

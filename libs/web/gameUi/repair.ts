@@ -9,6 +9,7 @@ import { availableBuilds } from "@iso-engine/game/state.ts";
 import { askedOf, wantedOf } from "@iso-engine/game/conf.ts";
 import { centerOf, route } from "@iso-engine/game/graph.ts";
 import { dist } from "@iso-engine/game/common.ts";
+import { homeAway } from "@iso-engine/game/placeAdvice.ts";
 import { bedsOf } from "@iso-engine/game/walking.ts";
 import type { BuildConfSet, BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 
@@ -70,6 +71,9 @@ export function shortWhy(rules: Rules, def: BuildDef | undefined, f: BuildingFlo
   return SHORT[f.why.code] ?? "Quelque chose coince.";
 }
 
+/** From this far of the homes (tiles), a post gets its own hut and not a trail. */
+const FAR_POST = 25;
+
 /** The one button that helps most, or null when there is nothing to do but wait. */
 export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed): Repair | null {
   const def = rules.builds.find((b) => b.id === p.build);
@@ -94,6 +98,15 @@ export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed)
     if (crew >= wanted) return wanted < placesOf(def) ? more : null;
     return trail; // somebody is free and asked for, yet does not come
   }
+  // a far post, over a river maybe: a hut then a reserve next to it, and it works alone there
+  const homes = s.placed.filter((q) => q.built && rules.builds.find((b) => b.id === q.build)?.houses && route(s, q.id, p.id, rules));
+  const lodged = code === "no_path_home" ? s.citizens.filter((z) => homes.some((q) => q.id === z.home)) : [];
+  if (code === "no_path_depot" || lodged.some((z) => z.why?.code === "no_path_depot")) {
+    const near = s.placed.some((q) => rules.builds.find((b) => b.id === q.build)?.role === "depot" && dist(q, p) <= FAR_POST);
+    return near ? trail : place("Poser une réserve à côté", (b) => b.role === "depot") ?? trail;
+  }
+  if (code === "no_path_home" && homes.length) return hut(); // its people are on their way, or it needs one more home
+  if (code === "no_path_home" && homeAway(s, rules, p) > FAR_POST) return place("Poser une hutte à côté", (b) => !!b.houses) ?? trail;
   if (/^no_path|not_linked/.test(code)) return trail;
   if (/depot|reserve|output_full|byproduct_full/.test(code)) return place("Poser une réserve", (b) => b.role === "depot");
   const relay = s.placed.find((q) => q.built && rules.builds.find((b) => b.id === q.build)?.role === "relay");

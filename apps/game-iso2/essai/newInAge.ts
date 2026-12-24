@@ -158,6 +158,7 @@ async function building(def: BuildDef): Promise<void> {
       if (fix) {
         await p.click("[data-dialog=building] button.fix", 2).catch(() => {});
         for (let i = 0; i < 4; i++) await pass(4), await wait(60);
+        if (/à côté/.test(fix)) crew += await outpost(q);
         crew += `, button « ${fix} » -> ${(await state()).citizens.filter((z) => z.job === q.id).length}`;
       } else crew += ", no button to repair";
     }
@@ -172,6 +173,35 @@ async function building(def: BuildDef): Promise<void> {
   await p.page.keyboard.press("Escape");
   const ok = !/-> 0|no button/.test(crew) && !text.startsWith("NO WINDOW") && !CODE.test(text) && !told.some((t) => t.startsWith("RAW"));
   say(ok, def.id, `placed${why ? ` (beside: ${why})` : ""}, built, path ${laid}/${spot.road.length}${crew}`, read(text), told.join("; "));
+}
+
+/** A post far from the village: the button of its window gives a hut, then a reserve, each put next to it. */
+async function outpost(q: Placed): Promise<string> {
+  let told = "";
+  for (let turn = 0; turn < 4; turn++) {
+    const tool = await p.ask("__jeu.hand.tool?.kind === 'build' ? __jeu.hand.tool.id : ''");
+    if (!tool) break;
+    const def = rules.builds.find((b) => b.id === tool)!, before = (await state()).nextId;
+    await give(def.cost);
+    let made: Placed | undefined;
+    for (const at of await around({ x: q.x, y: q.y }, false)) {
+      if (Math.hypot(at.x - q.x, at.y - q.y) < 4) continue;
+      await p.mouse(at.x, at.y), await wait(150);
+      if (await p.ask("__jeu.hand.why || ''")) continue;
+      await p.page.mouse.down(), await wait(60), await p.page.mouse.up(), await wait(350);
+      made = (await state()).placed.find((x) => x.id >= before && x.build === tool);
+      if (made) break;
+    }
+    await p.page.keyboard.press("Escape");
+    if (!made) return `${told}, ${tool} NOT PLACED`;
+    told += `, ${tool} built ${await holdOn(made, () => 0)}`;
+    for (let i = 0; i < 75 && !(await state()).citizens.some((z) => z.job === q.id); i++) await pass(4), await wait(60);
+    if ((await state()).citizens.some((z) => z.job === q.id)) break;
+    await openWindow(q);
+    told += ` (new home: ${JSON.stringify((await state()).citizens.filter((z) => z.home === made!.id).map((z) => [z.phase, z.why?.code, Math.round(Math.hypot(z.x - q.x, z.y - q.y))]))}) then « ${await p.ask("document.querySelector('[data-dialog=building] button.fix')?.textContent ?? document.querySelector('[data-dialog=building]')?.innerText.slice(0, 160).replace(/\\s+/g, ' ')")} »`;
+    await p.click("[data-dialog=building] button.fix", 2).catch(() => {}), await wait(200);
+  }
+  return told;
 }
 
 /** The great work waits for the feast of the town: what the player reads on the card, on the site and in the window of the town, then the wait itself (its time is given). */
@@ -217,8 +247,10 @@ async function holdOn(q: Placed, stage: () => number): Promise<boolean> {
 
 async function openWindow(q: Placed): Promise<void> {
   const m = middle(q.cells);
-  for (const up of [0.2, 0.8, 1.4, 0]) {
-    await p.mouse(m.x, m.y, up);
+  // an Escape too many opened the pause: closed first
+  for (let i = 0; i < 3 && await p.ask("document.body.innerText.includes('Le temps du jeu est arr')"); i++) await p.page.keyboard.press("Escape"), await wait(200);
+  for (const [up, side] of [[0.2, 0], [0.8, 0], [1.4, 0], [0, 0], [0.4, 0.8], [0.4, -0.8], [1, 0.8], [1, -0.8]]) {
+    await p.mouse(m.x + side, m.y - side, up); // beside too: a tree in front takes the click
     await wait(100);
     await p.page.mouse.down(), await wait(60), await p.page.mouse.up(), await wait(300);
     if (await p.ask("!!document.querySelector('[data-dialog=building]')")) return;

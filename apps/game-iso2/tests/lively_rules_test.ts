@@ -26,10 +26,10 @@ Deno.test("lively: the town of age 8 with its buildings on gives work to most of
   assert(busy < 0.12, `with it ${busy}`);
 });
 
-Deno.test("lively: the feast of the viaduct is 9 points, and its minutes are said", async () => {
+Deno.test("lively: the feast of the viaduct is 2 points, and its minutes are said", async () => {
   assertEquals([base.settings.lively, base.builds.find((b) => b.fete)!.fete], [undefined, 42]);
   const s = await kept(7), def = rules.builds.find((b) => b.fete)!;
   s.placed = [{ id: 9999, build: def.id, stage: def.stages!.length, progress: 0.99, built: false, store: [], input: [], cells: [], x: 0, y: 0, r: 0 } as unknown as Placed];
-  assertEquals(feteAsked(s, rules)!.need, 9);
-  assertEquals(feteMinutes(s, rules), 18);
+  assertEquals(feteAsked(s, rules)!.need, 2);
+  assertEquals(feteMinutes(s, rules), 4);
 });

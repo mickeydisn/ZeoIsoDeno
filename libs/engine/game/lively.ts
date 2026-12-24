@@ -5,21 +5,23 @@
  *   2. what waits on a building site: up to `sites` people at one of them, from farther;
  *   3. a free place beside somebody at work, the nearest first. These helpers leave it (`Citizen.helps`) as soon as a
  *      building has nobody, or a site waits;
- *   4. else a walk in the village by day, from one door to another.
+ *   4. a post far away that has a home beside it with an empty bed: somebody without work moves there;
+ *   5. else a walk in the village by day, from one door to another.
  */
 import { crewOf, isOff, placesOf } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { phaseOf } from "./clock.ts";
+import { centerOf } from "./graph.ts";
 import { cannotTake, jobsOf, placesOpen, takeJob } from "./jobs.ts";
 import { buildOf } from "./rules.ts";
 import type { Citizen, Placed, Rules } from "./types.ts";
-import { goTo, release, routeBetween, spanBetween } from "./walking.ts";
+import { bedsOf, goTo, release, routeBetween, spanBetween } from "./walking.ts";
 
 /** People at one site, tiles they come from without a path, seconds between two walks of one person. */
 export const LIVELY = { sites: 4, reach: 40, walk: 9 };
 
-/** The points of the feast asked before a great work opens (42 in the 3D game: 14 minutes with three shops, 84 with none). Here 3, 9 or 18. */
-const FETE = 9;
+/** The points of the feast asked before a great work opens (42 in the 3D game: 14 minutes with three shops, 84 with none). Here 1, 2 or 4: it is asked when all the rest is done, nothing else goes on meanwhile. */
+const FETE = 2;
 
 export const livelyRules = (rules: Rules): Rules => ({ ...rules, builds: rules.builds.map((b) => b.fete ? { ...b, fete: Math.min(FETE, b.fete) } : b), settings: { ...rules.settings, lively: LIVELY } });
 
@@ -75,6 +77,24 @@ export function freeHelper(c: Ctx, findSite: (c: Ctx, cit: Citizen) => void): vo
   const post = c.s.placed.find((p) => p.id === job)!;
   takeJob(c, z, post, c.s.placed.find((p) => p.id === depot) ?? null);
   z.helps = true;
+}
+
+/** Once a second: for a building that has nobody, a person without work moves to an empty bed of a home joined to it, when no path leads there from its own home. */
+export function moveNear(c: Ctx): void {
+  const { s, rules } = c, lodged = new Map<number, number>(), manned = new Set<number | null>();
+  for (const z of s.citizens) lodged.set(z.home, (lodged.get(z.home) ?? 0) + 1), manned.add(z.job);
+  const beds = s.placed.filter((p) => bedsOf(s, rules, p) > (lodged.get(p.id) ?? 0));
+  if (!beds.length) return;
+  for (const post of jobsOf(c)) {
+    if (manned.has(post.id)) continue;
+    const home = beds.find((p) => spanBetween(c, p.id, post.id) !== null);
+    if (!home || s.citizens.some((z) => z.home === home.id && z.job === null)) continue; // its people are there, or on the way
+    const z = s.citizens.find((z) => (z.job === null ? z.phase === "idle" || z.phase === "home" : z.helps) && !z.pinned && !z.quit && !z.carry?.n && spanBetween(c, z.home, post.id) === null);
+    if (!z) continue;
+    if (z.job !== null) release(c, z);
+    z.home = home.id;
+    return goTo(z, "arriving", [{ x: z.x, y: z.y }, centerOf(home)]);
+  }
 }
 
 /** By day, now and then, a person without work goes to the door of another building of the village and looks for a job there. */

@@ -60,3 +60,16 @@ Deno.test("repair: the worker is taken where hands are empty, so he comes at onc
   const s = camp([{ job: 4, carry: { id: "wood", n: 2 } }, { job: 4 }, { job: 5 }], [home, carrier, idle, post]);
   assertEquals(repairOf(s, world, { why: { code: "crew_short" }, status: "blocked" } as never, post)?.fix, { do: "set", id: 5, set: { crew: 0 } });
 });
+
+Deno.test("repair: a post far from the village gets a hut, then a reserve beside it; one near the homes a trail", () => {
+  const rules = { ...world, builds: [...world.builds, { id: "pile", age: 1, role: "depot", cost: [] }] } as unknown as Rules;
+  const at = (id: number, build: string, x: number) => ({ id, build, built: true, x, y: 0, cells: [{ x, y: 0 }], store: [], input: [] });
+  const far = at(2, "post", 100), village = at(1, "hut", 0);
+  const label = (placed: unknown[], paths: Record<string, string>, citizens: unknown[], post: unknown) =>
+    repairOf({ ...camp(citizens, placed), paths } as GameState, rules, { why: { code: "no_path_home" }, status: "blocked" } as never, post as never)?.label ?? null;
+  const out = { home: 1, job: null, why: { code: "no_path_home" } };
+  assertEquals(label([village, far], {}, [out], far), "Poser une hutte à côté");
+  assertEquals(label([village, far, at(3, "hut", 102)], { "101,0": "earth" }, [out, { home: 3, job: null, why: { code: "no_path_depot" } }], far), "Poser une réserve à côté");
+  const close = at(2, "post", 10);
+  assertEquals(label([village, close], {}, [out], close), "Tracer un sentier");
+});

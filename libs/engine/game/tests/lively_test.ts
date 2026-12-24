@@ -47,3 +47,20 @@ Deno.test("a helper goes to the building that has nobody, and the save keeps who
   assert(crew(s, h.id.charpentier) >= 1, "nobody left the forest post for the carpenter");
   assert(crew(s, h.id.poste) >= 1);
 });
+
+Deno.test("a home beside a far post: somebody without work moves there and works at it", () => {
+  const h = camp(L);
+  let s = structuredClone(L.pass(h.s, 60, FOREST));
+  // the paths are cut in two: the forest post keeps only a new hut of its own
+  const hut = s.placed.find((p) => p.build === "hut")!, post = s.placed.find((p) => p.id === h.id.poste)!;
+  for (const z of s.citizens) Object.assign(z, { job: null, phase: "idle", carry: null, route: [], leg: 0 }), delete z.helps;
+  post.worker = null;
+  const id = s.nextId++, X = 400;
+  const move = (p: typeof post, x: number, y: number) => Object.assign(p, { cells: p.cells.map((c) => ({ x: c.x - Math.floor(p.x) + x, y: c.y - Math.floor(p.y) + y })), x: x + p.x % 1, y: y + p.y % 1 });
+  move(post, X, 0);
+  s.placed.push(move({ ...structuredClone(hut), id }, X, 8));
+  for (let y = -6; y <= 14; y++) for (const x of [X - 4, X - 3, X + 3, X + 4]) s.paths[`${x},${y}`] = "earth" as never;
+  for (let x = X - 4; x <= X + 4; x++) for (const y of [4, 5]) s.paths[`${x},${y}`] = "earth" as never;
+  s = L.pass(s, 5, FOREST);
+  assert(s.citizens.some((z) => z.home === id && z.phase === "arriving"), "nobody moved to the new hut");
+});

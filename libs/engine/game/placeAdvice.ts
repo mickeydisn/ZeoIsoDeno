@@ -12,7 +12,9 @@ export const PATH_NEAR = 2;
 /** The longest path `linkTiles` draws by itself. */
 export const LINK_MAX = 24;
 /** The longest one laid by itself from a new building to the village: a mine or a well stands far away. */
-export const JOIN_MAX = 80;
+export const JOIN_MAX = 200;
+/** The most tiles over the water such a path has (a wider river stops it), and how far two posts away from the village join each other. */
+export const BRIDGE_MAX = 12, POST_MAX = 20;
 
 const SIDES: readonly Point[] = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
 
@@ -84,3 +86,15 @@ export function joinTiles(s: GameState, rules: Rules, id: number, free: (p: Poin
   if (around(me.cells).some((t) => served.has(tileKey(t.x, t.y)))) return [];
   return served.size ? linkTiles(me.cells, [...served.values()], free, max) : null;
 }
+
+/** Away from the village (nothing joins it there): the path to the nearest building, so that a hut next to a far mine serves it. */
+export function postTiles(s: GameState, rules: Rules, id: number, free: (p: Point) => boolean): Point[] | null {
+  const me = s.placed.find((p) => p.id === id);
+  const decor = new Set(rules.builds.filter((b) => b.role === "decor").map((b) => b.id));
+  const near = me ? s.placed.filter((p) => p.id !== id && !decor.has(p.build) && Math.hypot(p.x - me.x, p.y - me.y) <= POST_MAX) : [];
+  return near.length ? linkTiles(me!.cells, near.flatMap((p) => p.cells), free, POST_MAX) : null;
+}
+
+/** Tiles from the building `p` to the nearest home. */
+export const homeAway = (s: GameState, rules: Rules, p: Point): number =>
+  Math.min(...s.placed.filter((q) => rules.builds.find((b) => b.id === q.build)?.houses).map((q) => Math.hypot(q.x - p.x, q.y - p.y)), Infinity);

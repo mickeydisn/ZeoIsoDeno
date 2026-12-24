@@ -1,5 +1,6 @@
 /** What this game changes in the rules of the land, where it is drawn another size. Pure. */
 import { livelyRules } from "../../../../../libs/engine/game/lively.ts";
+import { shorterGame } from "../../../../../libs/engine/game/pace.ts";
 import type { ObjectiveDef, Rules } from "../../../../../libs/engine/game/types.ts";
 
 /** Its trains are big beside a person (libs/engine/asset/isoLife/scale.ts): each car takes 3 tiles of track. */
@@ -27,4 +28,4 @@ function insert(objectives: ObjectiveDef[], [after, quest]: (typeof QUESTS)[numb
   return objectives.flatMap((o) => o.id !== after ? [o] : [{ ...o, next: quest.id }, { ...quest, ...(o.next ? { next: o.next } : {}) }]);
 }
 
-export const isoRules = (rules: Rules): Rules => ({ ...livelyRules(rules), objectives: QUESTS.reduce(insert, rules.objectives), settings: { ...livelyRules(rules).settings, carTiles: CAR_TILES, highBridge: HIGH_BRIDGE, canal: CANAL, viaduct: VIADUCT } });
+export const isoRules = (rules: Rules): Rules => ({ ...shorterGame(livelyRules(rules)), objectives: QUESTS.reduce(insert, rules.objectives), settings: { ...livelyRules(rules).settings, carTiles: CAR_TILES, highBridge: HIGH_BRIDGE, canal: CANAL, viaduct: VIADUCT } });

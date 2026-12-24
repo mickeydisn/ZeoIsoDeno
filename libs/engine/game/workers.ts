@@ -14,7 +14,7 @@ import { quarterOf, WATER_ARRIVAL } from "./quarters.ts";
 import { rankOf } from "./city.ts";
 import type { Ctx } from "./ctx.ts";
 // life systems
-import { freeHelper, helpAtWork, stroll } from "./lively.ts";
+import { freeHelper, helpAtWork, moveNear, stroll } from "./lively.ts";
 import { gearFactor } from "./tools.ts";
 import { crewSkill, stepTrades } from "./skills.ts";
 import { levelSpeed } from "./levels.ts";
@@ -81,7 +81,7 @@ export function stepCitizens(c: Ctx, dt: number) {
   // life: the post workers far from a crowd are computed by rate
   const far = { piece: pieceSeconds, take: takeFromGround };
   const before = c.s.time - dt, lively = c.rules.settings.lively;
-  if (lively && Math.floor(c.s.time) !== Math.floor(before)) freeHelper(c, findSite);
+  if (lively && Math.floor(c.s.time) !== Math.floor(before)) freeHelper(c, findSite), moveNear(c);
   for (const cit of c.s.citizens) if (!stepFar(c, cit, dt, far)) stepCitizen(c, cit, dt);
   stepTrades(c, dt);
   stepWorkshops(c, dt);
