@@ -200,7 +200,7 @@ export class Hud {
       ...row("Clic tenu", "Récolter, bâtir, poser"),
       ...row("Clic droit", "Retirer"),
       ...row("Ctrl + clic", "Remplir ou vider un bâtiment"),
-      ...row(detailMode.stays ? "Alt" : "Alt tenu", `Voir ce que trie et fabrique chaque bâtiment${detailMode.stays ? " (un appui : montrer, un autre : cacher)" : ""}`),
+      ...row(detailMode.stays ? "Alt" : "Alt tenu", `Voir ce que trie${detailMode.stays ? ", fabrique ou garde" : " et fabrique"} chaque bâtiment${detailMode.stays ? " (un appui : montrer, un autre : cacher)" : ""}`),
       ...row("Molette", "Zoom"),
       ...row("Échap", "Fermer, pause"),
     );

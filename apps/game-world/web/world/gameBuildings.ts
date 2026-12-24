@@ -5,6 +5,7 @@ import { buildPicture } from "../../../../libs/web/gameUi/buildPictures.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { shownOrHeld } from "@iso-engine/game/shownResources.ts";
 import { modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
+import { contentsOf } from "./contents.ts";
 import { ruleLink, type RuleFiles } from "./links.ts";
 import type { Entity } from "./model.ts";
 import type { GameState, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
@@ -26,9 +27,6 @@ export function buildingEntity(p: Placed, s: GameState, rules: Rules, files: Rul
     ["Level", String(p.level ?? 1)],
     ["Workers", who((c) => c.job === p.id)],
     ["Residents", who((c) => c.home === p.id)],
-    ["Stock", stacks(rules, p.store)],
-    ["Input", stacks(rules, p.input)],
-    ["By-products", stacks(rules, p.by)],
     ["Beasts", p.heads ? String(p.heads) : ""],
     ["Why it waits", p.empty ? rules.texts[p.empty] ?? p.empty : ""],
     ["Setting", p.conf?.off ? "Switched off" : ""],
@@ -45,6 +43,7 @@ export function buildingEntity(p: Placed, s: GameState, rules: Rules, files: Rul
     icon: def ? () => buildPicture(def, p.age ?? def.age) : undefined,
     ghost: !p.built,
     goods: shownOrHeld(rules, p),
+    contents: contentsOf(rules, p),
     facts: facts.filter((f) => f[1]),
     links: [...ruleLink(files, "builds", p.build, "Definition in Game Rules"), ...(model ? [{ label: `3D model ${model}`, href: `/asset-voxel-building/#${model}` }] : [])],
   };

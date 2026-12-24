@@ -1,12 +1,13 @@
 /// <reference lib="dom" />
 /**
  * The detail view (Alt held; Iso game 2: Alt shows it, Alt again hides it): over each building, the picture of what it is set to (the sorting arm, the
- * reserve) or what it makes. It also makes a building blink (settings pasted).
+ * reserve) or what it makes; Iso game 2 also shows the two biggest stocks of the others. It also makes a building blink (settings pasted).
  */
-import { shownOver } from "@iso-engine/game/shownResources.ts";
+import { shownOrHeld, shownOver } from "@iso-engine/game/shownResources.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { iconUrl } from "../icons.ts";
+import { detailMode } from "../settings.ts";
 
 /** Where a building's picture goes on the screen, in pixels of the page; null behind the camera. `size`: side of the icon, for a page that fits it to the building. */
 export type ScreenOf = (p: Placed) => { x: number; y: number; size?: number } | null;
@@ -34,14 +35,18 @@ export class DetailView {
     let n = 0;
     if (this.on) {
       for (const p of s.placed) {
-        const item = shownOver(rules, p), at = item && n < MAX ? screen(p) : null;
+        const set = detailMode.stays ? null : shownOver(rules, p), items = detailMode.stays ? shownOrHeld(rules, p) : set ? [set] : [];
+        const at = items.length && n + items.length <= MAX ? screen(p) : null;
         if (!at || at.x < 0 || at.y < 0 || at.x > innerWidth || at.y > innerHeight) continue;
-        const el = this.icons[n] ??= this.root.appendChild(h("i", { style: { position: "absolute", width: "34px", height: "34px", margin: "-17px 0 0 -17px", background: "center / 28px no-repeat rgba(20, 20, 20, 0.75)", "border-radius": "6px" } }));
-        if (el.dataset.item !== item) (el.dataset.item = item!, el.style.backgroundImage = `url(${iconUrl(item!)})`);
-        const size = at.size ?? 34;
-        el.style.width = el.style.height = `${size}px`, el.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`, el.style.backgroundSize = `${size - 6}px`;
-        el.style.left = `${at.x}px`, el.style.top = `${at.y}px`, el.style.display = "block";
-        n++;
+        // two side by side are smaller, to stay inside the building
+        const whole = at.size ?? 34, size = items.length > 1 ? Math.max(14, Math.round(whole * 0.7)) : whole;
+        items.forEach((item, i) => {
+          const el = this.icons[n] ??= this.root.appendChild(h("i", { style: { position: "absolute", background: "center no-repeat rgba(20, 20, 20, 0.75)", "border-radius": "6px" } }));
+          if (el.dataset.item !== item) (el.dataset.item = item, el.style.backgroundImage = `url(${iconUrl(item)})`);
+          el.style.width = el.style.height = `${size}px`, el.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`, el.style.backgroundSize = `${size - (size < 24 ? 3 : 6)}px`;
+          el.style.left = `${at.x + (i - (items.length - 1) / 2) * (size + 1)}px`, el.style.top = `${at.y}px`, el.style.display = "block";
+          n++;
+        });
       }
     }
     for (let i = n; i < this.icons.length; i++) this.icons[i].style.display = "none";

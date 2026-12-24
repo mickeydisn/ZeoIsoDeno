@@ -1,5 +1,6 @@
 /** A saved world as the viewer shows it, whatever the game: things on a flat map. Pure. */
 import type { Point } from "@iso-engine/game/types.ts";
+import type { Holding } from "./contents.ts";
 import type { Terrain } from "./terrain.ts";
 
 export const LAYERS = ["buildings", "ways", "citizens", "animals", "vehicles", "plants", "places", "notes", "player"] as const;
@@ -41,6 +42,8 @@ export interface Entity {
   icon?: () => string;
   /** The resources shown in it (items' ids): what it is set to or makes, else what it holds. */
   goods?: string[];
+  /** A building of the player: all it holds (empty: nothing), for its card. */
+  contents?: Holding[];
   /** Not built yet. */
   ghost?: boolean;
   facts: [string, string][];
