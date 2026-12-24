@@ -24,6 +24,7 @@ import type { Aim, GameScene, PlantSeen, RouteShown, SceneCamera, SceneDrawing, 
 import { beastsOf } from "../../../../../libs/web/gameUi/play/beasts.ts";
 import { flowsNow } from "../../../../../libs/web/gameUi/flowsNow.ts";
 import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
+import { Banks } from "./banks.ts";
 import { DrawList } from "./drawList.ts";
 import { bankThings, townSizes } from "./earthThings.ts";
 import { Effects } from "./effects.ts";
@@ -95,6 +96,10 @@ export class SceneIso implements GameScene {
     dropped: (t) => this.gradedLand.townGrade(t, { paths: {}, placed: [] }).dropped,
   });
   private townWait = 0;
+  /** Reeds and foam, and what they were last sent for. */
+  private banks = new Banks((x, y) => this.parts.land.wetTile(x, y));
+  private banksFor = "";
+  private middle: Point = { x: 0, y: 0 };
   private state: () => GameState | null = () => null;
   private rules: Rules | null = null;
   private shown: MoodShown = { kind: "mood", night: 0, lights: [] };
@@ -154,6 +159,8 @@ export class SceneIso implements GameScene {
     this.hidden.clear();
     this.flats.clear();
     this.canals = {};
+    this.banks = new Banks((x, y) => this.parts.land.wetTile(x, y));
+    this.banksFor = "";
     this.changed = { hide: [], show: [], level: [], wet: [] };
     this.walk.ground = { level: land.groundAt, wet: this.wet, solids: (x, y) => this.solids(x, y) };
   }
@@ -358,6 +365,7 @@ export class SceneIso implements GameScene {
     if ((this.townWait -= dt) <= 0) {
       const { camera, window } = this.parts.view, middle = toLand(camera.view, window, window.w / 2, window.h / 2, this.parts.land.levelAt(Math.floor(me.x), Math.floor(me.y)));
       this.townWait = WALK_STEP;
+      this.middle = middle;
       this.list.set("towns", this.towns.things(s, rules, [me, middle], now / 1000));
     }
     // the horses of the carriers and the beasts take the ways up and the bridges as people do
@@ -365,6 +373,7 @@ export class SceneIso implements GameScene {
     this.network(s, rules);
     if ((this.slow -= dt) > 0) return;
     this.slow = SLOW;
+    this.waterside(s);
     // at work: nothing stops it, and a workshop has a batch going (as the 3D)
     this.busy = new Set(flowsNow(s, rules).buildings.filter((b) => b.status === "ok" && (!b.workshop || b.workshop.progress > 0)).map((b) => b.id));
     this.list.set("buildings", buildingThings(s, rules, this.busy));
@@ -377,6 +386,20 @@ export class SceneIso implements GameScene {
     const of = (kind: string) => w.kind === kind ? w.power : 0;
     this.shown = { ...this.shown, lights, rain: this.storm ? 1 : of("rain"), snow: of("snow"), fog: of("fog"), season: clockOf(s.time, rules.settings, s.clockStart).season };
     this.list.set("smoke", smokeThings(s, rules));
+  }
+
+  /** The reeds and foam, again when the view went far or something was built. */
+  private waterside(s: GameState): void {
+    const canals = s.canals ?? {}, cells = new Set(s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y))));
+    const sizes = [s.paths, s.bridges ?? {}, canals].map((o) => Object.keys(o).length);
+    const at = `${Math.round(this.middle.x / 16)},${Math.round(this.middle.y / 16)}:${sizes}:${cells.size}:${s.towns?.length ?? 0}`;
+    if (at === this.banksFor) return;
+    this.banksFor = at;
+    const built = (x: number, y: number) => {
+      const k = tileKey(x, y);
+      return k in s.paths || !!s.bridges?.[k] || cells.has(k) || this.towns.at(x, y) !== null;
+    };
+    this.list.set("waterside", this.banks.things(this.middle, canals, built));
   }
 
   private events(events: GameEvent[], s: GameState, rules: Rules): void {

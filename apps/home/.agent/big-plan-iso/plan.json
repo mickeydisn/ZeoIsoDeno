@@ -1612,7 +1612,7 @@
           "title": "L'eau qui coule sous l'arche",
           "state": "doing",
           "effort": "M",
-          "detail": "Ombre du pont, écume autour des piles, roseaux, quais. Reste : berges posées, eau animée avec les effets ; roseaux et écume sont dessinés (canal.ts des images) mais jamais posés, pas d'ombre sous l'arche.",
+          "detail": "Ombre du pont, écume autour des piles, roseaux, quais. Fait : roseaux et écume posés sur les berges naturelles et les canaux (play/banks.ts, banks_test.ts, vus avec essai/banks.ts). Reste : pas d'ombre sous l'arche, pas d'écume au pied des piles.",
           "where": [
             "libs/engine/asset/isoLife/canal.ts",
             "apps/game-iso2/web/js/play/network/canals.ts"
