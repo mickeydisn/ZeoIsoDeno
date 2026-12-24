@@ -135,6 +135,8 @@ export const ICONS: Record<string, () => Poly[]> = {
   ...tools("", FLINT, ["axe", "pickaxe", "knife"]),
   ...tools("", WOOD, ["shovel"]),
   hammer: () => T.toolIcon("hammer", 0x9da1ab),
+  rake: () => T.toolIcon("rake", WOOD),
+  paintbrush: () => T.toolIcon("paintbrush", 0xcf4a3c),
   ...tools("iron_", IRON, ["axe", "pickaxe", "sickle", "shovel"]),
   ...tools("bronze_", BRONZE, ["axe", "pickaxe", "sickle", "hammer"]),
   ...tools("steel_", STEEL, ["axe", "pickaxe", "sickle", "hammer", "shovel"]),

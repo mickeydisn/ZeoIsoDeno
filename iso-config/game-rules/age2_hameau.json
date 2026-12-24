@@ -72,8 +72,11 @@
       "name": "Pelle de fer",
       "stack": 1,
       "tool": true,
-      "use": { "family": "shovel", "tier": 2, "speed": 3, "more": 1 }
+      "use": { "family": "shovel", "tier": 2, "speed": 3, "more": 1 },
+      "ground": ["raise", "lower"]
     },
+    { "id": "rake", "name": "Râteau", "stack": 1, "tool": true, "ground": ["flatten", "smooth"] },
+    { "id": "paintbrush", "name": "Pinceau", "stack": 1, "tool": true, "ground": ["paint"] },
     { "id": "charcoal", "name": "Charbon de bois", "stack": 20, "color": "#4B443E" },
     { "id": "leather", "name": "Cuir", "stack": 20, "color": "#8A6240" },
     { "id": "gravel", "name": "Gravier", "stack": 40, "color": "#8C877C" },
@@ -172,6 +175,24 @@
       "out": { "id": "iron_shovel", "n": 1 },
       "seconds": 5,
       "needs": "outils_fer"
+    },
+    {
+      "id": "rake",
+      "name": "Râteau",
+      "at": "slab",
+      "in": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 2 }],
+      "out": { "id": "rake", "n": 1 },
+      "seconds": 4,
+      "needs": "jardins"
+    },
+    {
+      "id": "paintbrush",
+      "name": "Pinceau",
+      "at": "slab",
+      "in": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 6 }],
+      "out": { "id": "paintbrush", "n": 1 },
+      "seconds": 4,
+      "needs": "jardins"
     },
     {
       "id": "charcoal",
@@ -1299,6 +1320,16 @@
       "effects": { "carry": 15 }
     },
     {
+      "id": "jardins",
+      "name": "Les jardins",
+      "text": "Le râteau et le pinceau : aplanir, lisser et peindre le sol. La brosse passe à 5 cases.",
+      "cost": [{ "id": "bark", "n": 10 }],
+      "needs": ["grands_gestes"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "brush": 5 }
+    },
+    {
       "id": "mines",
       "name": "Les mines",
       "text": "Mine de fer et bas fourneau : on creuse le métal.",
@@ -1397,7 +1428,9 @@
     "item_use_iron_axe": "Coupe les arbres 3 fois plus vite, 1 de plus à chaque geste.",
     "item_use_iron_pickaxe": "Casse la pierre et les minerais 3 fois plus vite, 1 de plus à chaque geste.",
     "item_use_iron_sickle": "Coupe les plantes 3 fois plus vite, 1 de plus à chaque geste.",
-    "item_use_iron_shovel": "Creuse l’argile 3 fois plus vite, 1 de plus à chaque geste.",
+    "item_use_iron_shovel": "Creuse l’argile 3 fois plus vite, 1 de plus à chaque geste. Élève et abaisse le terrain.",
+    "item_use_rake": "Aplanit et lisse le terrain.",
+    "item_use_paintbrush": "Peint le sol : herbe, fleurs, terre, sable, pierre, neige. Pour les yeux seulement.",
     "item_use_charcoal": "Briquettes à la place du charbon, et fonte du bronze.",
     "item_use_leather": "Poignées des bons outils.",
     "item_use_gravel": "Chemins de gravier, et béton plus tard.",
@@ -1481,10 +1514,17 @@
       "trust": 3,
       "text": "Ils vivent sur l'eau et manquent de planches.",
       "buildings": [
-        { "config": "village_trade_reed", "seed": 7, "size": "small", "dx": 7, "dy": 7, "role": "trade" },
-        { "config": "cabane_b", "seed": 1, "size": "small", "dx": -5, "dy": 4, "role": "house" },
-        { "config": "cabane_a", "seed": 2, "size": "small", "dx": 4, "dy": -5, "role": "house" },
-        { "config": "cabane_a", "seed": 3, "size": "small", "dx": -5, "dy": -5, "role": "house" }
+        {
+          "config": "village_trade_reed",
+          "seed": 7,
+          "size": "small",
+          "dx": 7,
+          "dy": 7,
+          "role": "trade"
+        },
+        { "config": "cabane_b", "seed": 1, "size": "small", "dx": -4, "dy": 3, "role": "house" },
+        { "config": "cabane_a", "seed": 2, "size": "small", "dx": 3, "dy": -4, "role": "house" },
+        { "config": "cabane_a", "seed": 3, "size": "small", "dx": -4, "dy": -4, "role": "house" }
       ]
     },
     {
@@ -1498,10 +1538,24 @@
       "trust": 3,
       "text": "Ils connaissent chaque arbre, mais la pierre leur manque.",
       "buildings": [
-        { "config": "village_trade_wood", "seed": 7, "size": "small", "dx": 7, "dy": 7, "role": "trade" },
-        { "config": "village_house_timber", "seed": 1, "size": "small", "dx": -5, "dy": 4, "role": "house" },
-        { "config": "hutte_a", "seed": 2, "size": "small", "dx": 4, "dy": -5, "role": "house" },
-        { "config": "cabane_a", "seed": 4, "size": "small", "dx": -5, "dy": -5, "role": "house" }
+        {
+          "config": "village_trade_wood",
+          "seed": 7,
+          "size": "small",
+          "dx": 7,
+          "dy": 7,
+          "role": "trade"
+        },
+        {
+          "config": "village_house_timber",
+          "seed": 1,
+          "size": "small",
+          "dx": -4,
+          "dy": 3,
+          "role": "house"
+        },
+        { "config": "hutte_a", "seed": 2, "size": "small", "dx": 3, "dy": -4, "role": "house" },
+        { "config": "cabane_a", "seed": 4, "size": "small", "dx": -4, "dy": -4, "role": "house" }
       ]
     }
   ],

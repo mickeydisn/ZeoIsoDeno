@@ -6,7 +6,7 @@ import { BRASS, both, CREAM, DARK, IRON, many, RED, WOOD, WOOD_DARK } from "./ic
 /** A drawing made in the y-z plane, turned to face the eye: y to the screen's right, x towards us, z up. */
 const facing = (faces: Poly[]): Poly[] => move(faces, (p) => [(p[1] - p[0]) * 0.707, (-p[1] - p[0]) * 0.707, p[2]]);
 
-export type Tool = "axe" | "pickaxe" | "sickle" | "shovel" | "hammer" | "knife";
+export type Tool = "axe" | "pickaxe" | "sickle" | "shovel" | "hammer" | "knife" | "rake" | "paintbrush";
 
 export function toolIcon(kind: Tool, head: number): Poly[] {
   // leaning: the grip low on the left, the head high on the right
@@ -17,6 +17,8 @@ export function toolIcon(kind: Tool, head: number): Poly[] {
     case "pickaxe": return facing([...grip(), ...bar(at(0.95), at(0.8, 22), 5.4, 0.8, head, 4), ...bar(at(0.95), at(0.8, -22), 5.4, 0.8, head, 4), ...ball(at(0.95), 5.5, head, 0)]);
     case "sickle": return facing([...grip(0.45), ...bar(at(0.45), at(0.75, -5), 3, 5, head, 4, 0.4), ...bar(at(0.75, -5), at(1.02, 5), 5, 5, head, 4, 0.4), ...bar(at(1.02, 5), at(0.9, 24), 5, 0.5, head, 4, 0.4)]);
     case "shovel": return facing([...grip(0.68), ...bar(at(0.66), at(0.82), 3, 11, head, 4, 0.35), ...bar(at(0.82), at(1.12), 11, 8, head, 4, 0.35), ...bar(at(0, -8), at(0, 8), 2.8, 2.8, WOOD_DARK)]);
+    case "rake": return facing([...grip(0.9), ...bar(at(0.92, -15), at(0.92, 15), 3.6, 3.6, WOOD_DARK, 6), ...[-13, -6.5, 0, 6.5, 13].flatMap((s) => bar(at(0.92, s), at(1.14, s), 2.4, 1.2, head, 4))]);
+    case "paintbrush": return facing([...grip(0.62), ...bar(at(0.62), at(0.76), 5.6, 6.4, BRASS, 8), ...bar(at(0.76), at(0.96), 7.5, 8.5, CREAM, 8), ...bar(at(0.96), at(1.14, 3), 8.5, 1, head, 8)]);
     case "hammer": return facing([...grip(), ...bar(at(0.95, -14), at(0.95, 14), 9.5, 9.5, head, 6)]);
     case "knife": return facing([...bar(at(0.05), at(0.4), 4.6, 4.6, WOOD_DARK, 6), ...bar(at(0.4), at(0.45), 7, 7, BRASS, 4, 0.6), ...bar(at(0.45), at(0.8), 6, 5.5, head, 4, 0.3), ...bar(at(0.8), at(1.05, 3), 5.5, 0.5, head, 4, 0.3)]);
   }

@@ -55,7 +55,8 @@
       "name": "Pelle d’acier",
       "stack": 1,
       "tool": true,
-      "use": { "family": "shovel", "tier": 4, "speed": 6, "more": 2, "reach": 1 }
+      "use": { "family": "shovel", "tier": 4, "speed": 6, "more": 2, "reach": 1 },
+      "ground": ["raise", "lower"]
     }
   ],
   "recipes": [
@@ -549,10 +550,38 @@
       "trust": 3,
       "text": "Ils ont le sel de la mer et rien pour se vêtir.",
       "buildings": [
-        { "config": "village_trade_salt", "seed": 1, "size": "small", "dx": 7, "dy": 7, "role": "trade" },
-        { "config": "village_house_colombage", "seed": 1, "size": "small", "dx": -5, "dy": 4, "role": "house" },
-        { "config": "village_hut_colombage", "seed": 2, "size": "small", "dx": 4, "dy": -5, "role": "house" },
-        { "config": "village_house_timber", "seed": 3, "size": "small", "dx": -5, "dy": -5, "role": "house" }
+        {
+          "config": "village_trade_salt",
+          "seed": 14,
+          "size": "small",
+          "dx": 7,
+          "dy": 7,
+          "role": "trade"
+        },
+        {
+          "config": "village_house_colombage",
+          "seed": 1,
+          "size": "small",
+          "dx": -4,
+          "dy": 3,
+          "role": "house"
+        },
+        {
+          "config": "village_hut_colombage",
+          "seed": 2,
+          "size": "small",
+          "dx": 3,
+          "dy": -4,
+          "role": "house"
+        },
+        {
+          "config": "village_house_timber",
+          "seed": 3,
+          "size": "small",
+          "dx": -4,
+          "dy": -4,
+          "role": "house"
+        }
       ]
     },
     {
@@ -566,10 +595,24 @@
       "trust": 3,
       "text": "Ils passent, repartent, et reviennent toujours.",
       "buildings": [
-        { "config": "village_trade_caravan", "seed": 1, "size": "small", "dx": 7, "dy": 7, "role": "trade" },
-        { "config": "hutte_b", "seed": 1, "size": "small", "dx": -5, "dy": 4, "role": "house" },
-        { "config": "village_house_adobe", "seed": 2, "size": "small", "dx": 4, "dy": -5, "role": "house" },
-        { "config": "hutte_b", "seed": 3, "size": "small", "dx": -5, "dy": -5, "role": "house" }
+        {
+          "config": "village_trade_caravan",
+          "seed": 1,
+          "size": "small",
+          "dx": 7,
+          "dy": 7,
+          "role": "trade"
+        },
+        { "config": "hutte_b", "seed": 1, "size": "small", "dx": -4, "dy": 3, "role": "house" },
+        {
+          "config": "village_house_adobe",
+          "seed": 2,
+          "size": "small",
+          "dx": 3,
+          "dy": -4,
+          "role": "house"
+        },
+        { "config": "hutte_b", "seed": 3, "size": "small", "dx": -4, "dy": -4, "role": "house" }
       ]
     }
   ],

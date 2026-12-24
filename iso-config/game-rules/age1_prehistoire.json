@@ -119,7 +119,8 @@
       "name": "Pelle de bois",
       "stack": 1,
       "tool": true,
-      "use": { "family": "shovel", "tier": 1, "speed": 2 }
+      "use": { "family": "shovel", "tier": 1, "speed": 2 },
+      "ground": ["raise", "lower"]
     }
   ],
   "recipes": [
@@ -816,6 +817,15 @@
       "effects": { "bridge": 2 }
     },
     {
+      "id": "grands_gestes",
+      "name": "Les grands gestes",
+      "text": "La pelle, le râteau et le pinceau travaillent sur 3 cases de large.",
+      "cost": [{ "id": "tablet", "n": 4 }],
+      "needs": ["hotte"],
+      "seconds": 3,
+      "effects": { "brush": 3 }
+    },
+    {
       "id": "cuisson",
       "name": "La cuisson",
       "text": "La viande cuite nourrit le village : à chaque repas, il travaille 15 % plus vite ; affamé, il ralentit de 10 %.",
@@ -1267,7 +1277,7 @@
     "item_use_beacon_broken": "À réparer à la dalle.",
     "item_use_beacon_fixed": "Une pièce de la capsule, pour le pas de tir.",
     "item_use_hammer": "Monte les chantiers 1,3 fois plus vite.",
-    "item_use_shovel": "Creuse l’argile 2 fois plus vite.",
+    "item_use_shovel": "Creuse l’argile 2 fois plus vite. Élève et abaisse le terrain.",
     "no_gear": "Aucun meilleur outil à donner à ce poste.",
     "ui_tool_in_hand": "Outil : {name}",
     "ui_with_tool": "Avec : {name}"

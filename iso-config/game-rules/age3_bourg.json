@@ -524,6 +524,16 @@
       "effects": { "ores": ["copper_ore"], "builds": ["coppermine", "smelter_copper"] }
     },
     {
+      "id": "paysagistes",
+      "name": "Les paysagistes",
+      "text": "Les outils du terrain travaillent sur 7 cases de large.",
+      "cost": [{ "id": "bark", "n": 30 }],
+      "needs": ["jardins"],
+      "age": 3,
+      "seconds": 3,
+      "effects": { "brush": 7 }
+    },
+    {
       "id": "ecritoire",
       "name": "L'alchimiste",
       "text": "Le métal se verse dans une fiole : les grands savoirs en ont besoin.",
@@ -737,10 +747,38 @@
       "trust": 3,
       "text": "Ils creusent haut, et le pain ne monte pas jusque-là.",
       "buildings": [
-        { "config": "village_trade_stone", "seed": 1, "size": "small", "dx": 7, "dy": 7, "role": "trade" },
-        { "config": "village_house_stone", "seed": 1, "size": "small", "dx": -5, "dy": 4, "role": "house" },
-        { "config": "village_hut_stone", "seed": 2, "size": "small", "dx": 4, "dy": -5, "role": "house" },
-        { "config": "village_hut_stone", "seed": 3, "size": "small", "dx": -5, "dy": -5, "role": "house" }
+        {
+          "config": "village_trade_stone",
+          "seed": 11,
+          "size": "small",
+          "dx": 7,
+          "dy": 7,
+          "role": "trade"
+        },
+        {
+          "config": "village_house_stone",
+          "seed": 1,
+          "size": "small",
+          "dx": -4,
+          "dy": 3,
+          "role": "house"
+        },
+        {
+          "config": "village_hut_stone",
+          "seed": 2,
+          "size": "small",
+          "dx": 3,
+          "dy": -4,
+          "role": "house"
+        },
+        {
+          "config": "village_hut_stone",
+          "seed": 3,
+          "size": "small",
+          "dx": -4,
+          "dy": -4,
+          "role": "house"
+        }
       ]
     }
   ],

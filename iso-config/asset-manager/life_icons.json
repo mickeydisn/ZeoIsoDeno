@@ -563,156 +563,166 @@
     },
     {
       "row": 109,
-      "label": "icon_iron_axe",
+      "label": "icon_rake",
       "frames": 1
     },
     {
       "row": 110,
-      "label": "icon_iron_pickaxe",
+      "label": "icon_paintbrush",
       "frames": 1
     },
     {
       "row": 111,
-      "label": "icon_iron_sickle",
+      "label": "icon_iron_axe",
       "frames": 1
     },
     {
       "row": 112,
-      "label": "icon_iron_shovel",
+      "label": "icon_iron_pickaxe",
       "frames": 1
     },
     {
       "row": 113,
-      "label": "icon_bronze_axe",
+      "label": "icon_iron_sickle",
       "frames": 1
     },
     {
       "row": 114,
-      "label": "icon_bronze_pickaxe",
+      "label": "icon_iron_shovel",
       "frames": 1
     },
     {
       "row": 115,
-      "label": "icon_bronze_sickle",
+      "label": "icon_bronze_axe",
       "frames": 1
     },
     {
       "row": 116,
-      "label": "icon_bronze_hammer",
+      "label": "icon_bronze_pickaxe",
       "frames": 1
     },
     {
       "row": 117,
-      "label": "icon_steel_axe",
+      "label": "icon_bronze_sickle",
       "frames": 1
     },
     {
       "row": 118,
-      "label": "icon_steel_pickaxe",
+      "label": "icon_bronze_hammer",
       "frames": 1
     },
     {
       "row": 119,
-      "label": "icon_steel_sickle",
+      "label": "icon_steel_axe",
       "frames": 1
     },
     {
       "row": 120,
-      "label": "icon_steel_hammer",
+      "label": "icon_steel_pickaxe",
       "frames": 1
     },
     {
       "row": 121,
-      "label": "icon_steel_shovel",
+      "label": "icon_steel_sickle",
       "frames": 1
     },
     {
       "row": 122,
-      "label": "icon_drill",
+      "label": "icon_steel_hammer",
       "frames": 1
     },
     {
       "row": 123,
-      "label": "icon_chainsaw",
+      "label": "icon_steel_shovel",
       "frames": 1
     },
     {
       "row": 124,
-      "label": "icon_jackhammer",
+      "label": "icon_drill",
       "frames": 1
     },
     {
       "row": 125,
-      "label": "icon_brushcutter",
+      "label": "icon_chainsaw",
       "frames": 1
     },
     {
       "row": 126,
-      "label": "icon_beacon_broken",
+      "label": "icon_jackhammer",
       "frames": 1
     },
     {
       "row": 127,
-      "label": "icon_beacon_fixed",
+      "label": "icon_brushcutter",
       "frames": 1
     },
     {
       "row": 128,
-      "label": "icon_porthole_broken",
+      "label": "icon_beacon_broken",
       "frames": 1
     },
     {
       "row": 129,
-      "label": "icon_porthole_fixed",
+      "label": "icon_beacon_fixed",
       "frames": 1
     },
     {
       "row": 130,
-      "label": "icon_tank_broken",
+      "label": "icon_porthole_broken",
       "frames": 1
     },
     {
       "row": 131,
-      "label": "icon_tank_fixed",
+      "label": "icon_porthole_fixed",
       "frames": 1
     },
     {
       "row": 132,
-      "label": "icon_nozzle_broken",
+      "label": "icon_tank_broken",
       "frames": 1
     },
     {
       "row": 133,
-      "label": "icon_nozzle_fixed",
+      "label": "icon_tank_fixed",
       "frames": 1
     },
     {
       "row": 134,
-      "label": "icon_solar_broken",
+      "label": "icon_nozzle_broken",
       "frames": 1
     },
     {
       "row": 135,
-      "label": "icon_solar_fixed",
+      "label": "icon_nozzle_fixed",
       "frames": 1
     },
     {
       "row": 136,
-      "label": "icon_flightcomputer_broken",
+      "label": "icon_solar_broken",
       "frames": 1
     },
     {
       "row": 137,
-      "label": "icon_flightcomputer_fixed",
+      "label": "icon_solar_fixed",
       "frames": 1
     },
     {
       "row": 138,
-      "label": "icon_navcore_broken",
+      "label": "icon_flightcomputer_broken",
       "frames": 1
     },
     {
       "row": 139,
+      "label": "icon_flightcomputer_fixed",
+      "frames": 1
+    },
+    {
+      "row": 140,
+      "label": "icon_navcore_broken",
+      "frames": 1
+    },
+    {
+      "row": 141,
       "label": "icon_navcore_fixed",
       "frames": 1
     }
