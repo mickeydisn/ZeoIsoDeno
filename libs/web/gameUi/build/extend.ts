@@ -4,7 +4,7 @@
  * (@iso-engine/game/placeAdvice.ts); here only what to send and what to say.
  */
 import { tileKey } from "@iso-engine/game/graph.ts";
-import { joinTiles, linkTiles, noPathNear } from "@iso-engine/game/placeAdvice.ts";
+import { JOIN_MAX, joinTiles, linkTiles, noPathNear } from "@iso-engine/game/placeAdvice.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import { earthBack, type LaidLine } from "../undo.ts";
 import type { Action, GameState, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
@@ -41,9 +41,14 @@ export function afterPlace(help: Help, session: Placing, rules: Rules, view: Wor
   const def = rules.builds.find((b) => b.id === p.build);
   // not before the trails are taught: it would be a second order over the first steps
   if (def && help.join && def.role !== "decor" && s.done.includes("m_path")) {
-    const tiles = joinTiles(s, rules, id, free);
-    if (tiles && !tiles.length) return;
-    if (tiles) {
+    // by dry land, else over the water: the rules ask the wood of a bridge, or refuse a wide river
+    const wet = (t: Point): boolean => !taken!.has(tileKey(t.x, t.y)) && (!!view.water?.([t]).length || !view.blocked?.([t]));
+    for (const way of [free, wet]) {
+      // the first building of another world: straight to the reserve of the landing
+      const landing = s.planet && !Object.keys(s.paths).length ? s.placed.find((q) => rules.builds.find((b) => b.id === q.build)?.role === "depot") : undefined;
+      const tiles = landing ? linkTiles(p.cells, landing.cells, way, JOIN_MAX) : joinTiles(s, rules, id, way);
+      if (tiles && !tiles.length) return;
+      if (!tiles) continue;
       session.dispatch({ type: "path", tiles, on: true });
       const now = session.state, laid = tiles.filter((t) => now.paths[tileKey(t.x, t.y)] && !s.paths[tileKey(t.x, t.y)]);
       if (laid.length) return tell(say(rules, "ui_path_joined")), { tiles: laid, kind: "earth", earth: earthBack(s.earth, now.earth) ?? [] };

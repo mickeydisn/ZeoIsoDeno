@@ -78,6 +78,12 @@
 .dk-panel .dk-muted { color: var(--i2-dim); }
 .dk-panel .bk-card, .dk-panel .tv-card { border: 0; border-radius: 13px; background: var(--i2-well); padding: 10px; }
 .dk-panel .tv-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 9px; }
+.dk-panel .tv-card { display: flex; flex-direction: column; gap: 5px; }
+/* the hold: three goods a line, the button to leave always in sight */
+[data-window="travel"] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 9px; align-content: start; }
+[data-window="travel"] > :not(.dk-row), [data-window="travel"] > .dk-row:last-child { grid-column: 1 / -1; margin: 0; }
+[data-window="travel"] > .dk-row { flex-wrap: nowrap; padding: 6px 10px; margin: 0; min-width: 0; }
+[data-window="travel"] > .dk-row:last-child { position: sticky; bottom: 0; }
 /* the map: a square as high as the window, the trades beside it */
 .i2-dlg[data-dialog=map] .i2-dlg-body { container-type: size; }
 /* the layers in a column beside the map: the map takes the whole height */

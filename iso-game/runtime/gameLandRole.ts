@@ -16,10 +16,17 @@ type Answer = { turn: number; square: LandSquare } | { failed: string };
 /** Snow is where the map is white: a pale biome is grass. */
 const kindAt = (biome: string, wet: boolean, rgb: number[]): number => wet || !isSnowy(rgb) ? landKind(biome, wet, true) : landKind("Glacier", false);
 
+/** A dry red world (the moon after the launch): its meadows are written red in its biomes, they are drawn as earth. */
+export function redLand(land: Pick<GameLand, "conf">): boolean {
+  const [r, g] = (land.conf.biomes.biomes.find((b) => b.name === "Alpage")?.rgb ?? []).map((x) => parseFloat(String(x)));
+  return r > g + 30;
+}
+
 /** Reads the tiles of a square into plain arrays. */
 export function packGameSquare(land: GameLand, cx: number, cy: number): LandSquare {
   const n = LAND_SIDE * LAND_SIDE, x0 = cx * LAND_SIDE, y0 = cy * LAND_SIDE;
   const s: LandSquare = { cx, cy, levels: new Float32Array(n), colors: new Uint32Array(n), kinds: new Uint8Array(n), things: [], low: Infinity, high: -Infinity };
+  const red = redLand(land);
   const names = land.conf.biomes.biomes.map((b) => b.name);
   const biome = (x: number, y: number): string => {
     const cx = Math.floor(x / CHUNK_SIZE), cy = Math.floor(y / CHUNK_SIZE);
@@ -28,7 +35,7 @@ export function packGameSquare(land: GameLand, cx: number, cy: number): LandSqua
   for (let i = 0, k = 0; i < LAND_SIDE; i++) {
     for (let j = 0; j < LAND_SIDE; j++, k++) {
       const x = x0 + i, y = y0 + j, [r, g, b] = land.colorAt(x, y), z = s.levels[k] = land.lvlAt(x, y), plant = land.plantAt(x, y, true);
-      s.kinds[k] = kindAt(biome(x, y), land.wetTile(x, y), [r, g, b]);
+      s.kinds[k] = kindAt(red ? "Savane" : biome(x, y), land.wetTile(x, y), [r, g, b]);
       s.colors[k] = r << 16 | g << 8 | b;
       s.low = Math.min(s.low, z);
       s.high = Math.max(s.high, z);

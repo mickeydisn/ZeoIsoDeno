@@ -14,7 +14,7 @@ import { clockOf, lightHour } from "@iso-engine/game/clock.ts";
 import { revealed } from "@iso-engine/game/fog.ts";
 import { type Outing, outingNow } from "@iso-engine/game/outings.ts";
 import { settle } from "@iso-engine/game/parts.ts";
-import { HOME, planetOf, rulesOn } from "@iso-engine/game/planets.ts";
+import { copiedFrom, HOME, planetOf, rulesOn } from "@iso-engine/game/planets.ts";
 import { paceAt } from "@iso-engine/game/roads.ts";
 import { harvestRuleFor, nameOf } from "@iso-engine/game/rules.ts";
 import { startSpot } from "@iso-engine/game/startSpot.ts";
@@ -301,6 +301,7 @@ export class PlayController implements PlayContext, GameHost {
     if (!s || !this.whole || !this.rules) return;
     const planet = planetOf(s);
     Object.assign(this.rules, rulesOn(this.whole, planet));
+    copiedFrom(this.rules, this.whole);
     if (planet === this.shownPlanet) return;
     this.shownPlanet = planet;
     this.emptyWorld();

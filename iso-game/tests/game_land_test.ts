@@ -23,3 +23,9 @@ Deno.test("a square has the level, the colour and the plants of its tiles, taken
   assertEquals(s.things, [{ key: plantPicture("tree_oak", LAND_SIDE + 2, -1, [1, 2, 3]), x: LAND_SIDE + 2, y: -1, z: LAND_SIDE + 2 - 0.01, up: 0 }]);
   assert(CHUNK_SIZE % LAND_SIDE === 0 || LAND_SIDE % CHUNK_SIZE === 0);
 });
+
+Deno.test("the red moon is drawn as earth, the land of home as before", async () => {
+  const { redLand } = await import("../runtime/gameLandRole.ts");
+  const land = (name: string) => ({ conf: { biomes: JSON.parse(Deno.readTextFileSync(new URL(`../../iso-config/generator-map/${name}/biomes.json`, import.meta.url))) } }) as never;
+  assertEquals(["lune-rousse", "bois-vallee", "oceane"].map((n) => redLand(land(n))), [true, false, false]);
+});

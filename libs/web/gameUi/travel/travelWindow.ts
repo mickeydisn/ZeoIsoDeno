@@ -4,7 +4,7 @@ import { h } from "../../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { HOME, planetOf } from "@iso-engine/game/planets.ts";
 import type { WindowDef } from "../dock/windows.ts";
-import { cargoSize, reserves, worldCards } from "./travelData.ts";
+import { cargoSize, firstCargo, reserves, worldCards } from "./travelData.ts";
 
 let chosen = "";
 const load = new Map<string, number>();
@@ -33,6 +33,7 @@ export const travelWindow: WindowDef = {
         h("button", { type: "button", class: `tv-card${c.id === chosen ? " on" : ""}`, disabled: c.here, dataset: { world: c.id }, onclick: () => (chosen = c.id, again()) },
           h("b", {}, c.name), h("span", {}, c.text), ...c.notes.map((n) => h("em", {}, n)), c.here ? h("em", {}, "Tu es ici") : null))),
       h("h3", {}, `La soute (${cargoSize(cargo)} / ${t.cargo} pièces)`),
+      rules.settings.lively && to && to.id !== HOME && !to.visited ? h("button", { type: "button", class: "tv-go tv-kit", onclick: () => (load.clear(), firstCargo(state, rules, to.id).forEach((x) => load.set(x.id, x.n)), again()) }, "Charger un premier camp") : null,
       h("p", { class: "dk-muted" }, "Prises dans tes réserves et le pas de tir."),
       ...reserves(state, rules).map((st) => {
         const box = h("input", { type: "number", class: "tv-n", value: String(load.get(st.id) ?? 0), attrs: { min: "0", max: String(st.n), "aria-label": nameOf(rules, st.id) }, dataset: { item: st.id } }) as HTMLInputElement;

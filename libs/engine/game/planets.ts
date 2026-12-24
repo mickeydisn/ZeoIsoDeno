@@ -22,6 +22,9 @@ const BY_PLANET = new WeakMap<Rules, Map<string, Rules>>();
 /** A filtered set of rules -> the whole one it was made from. */
 const WHOLE = new WeakMap<Rules, Rules>();
 
+/** `copy` holds the rules of one planet, taken from `whole`: the other planets are found again from it. */
+export const copiedFrom = (copy: Rules, whole: Rules): void => void WHOLE.set(copy, whole);
+
 /**
  * The rules on one world: its own builds and goals only, its own harvest rules first, no rain where
  * there is none. Rules without planets come back as they are. The page uses it too (objectives, menus).
