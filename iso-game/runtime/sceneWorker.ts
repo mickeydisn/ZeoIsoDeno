@@ -28,6 +28,8 @@ class SceneWorker {
   private asked = false;
   /** The land of a game just asked for is not on the screen yet. */
   private landing = false;
+  /** The pictures still on their way, as last told. */
+  private left = 0;
   private gameLand: GameLandAsk | null = null;
   private second = { start: 0, pictures: 0, last: 0, worst: 0 };
 
@@ -107,6 +109,8 @@ class SceneWorker {
       if (s.last) s.worst = Math.max(s.worst, now - s.last);
       s.last = now;
       // the first picture asks for its squares; the one that lacks none is the land
+      const left = this.sheets?.left ?? 0;
+      if (left !== this.left) send("sheets", { left: this.left = left });
       if (this.landing && drawer.land.whole) this.landing = false, send("landed", {});
     }
     if (now - s.start < 1000) return;

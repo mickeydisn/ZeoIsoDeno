@@ -91,6 +91,8 @@ export interface SceneToPage {
   ready: { world: string };
   /** The land of a game (`start.game`, `newLand`) is whole on the screen, but for its plants still loading. */
   landed: Record<never, never>;
+  /** How many pictures are still on their way, told when it changes: a village is empty until they are there. */
+  sheets: { left: number };
   failed: { message: string };
   stats: SceneStats;
   /** The outline of a picture, sent once when its sheet is loaded: the page picks buildings with it (sceneClient.ts). */

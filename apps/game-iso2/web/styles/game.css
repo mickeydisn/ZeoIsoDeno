@@ -22,3 +22,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #22303a; }
 /* a new rank: big, under the lines of the top */
 .jeu-rank { display: flex; flex-direction: column; align-items: center; padding: 8px 28px 11px; border-radius: 22px; background: var(--i2-panel); color: var(--i2-ink); box-shadow: inset 0 0 0 3px var(--i2-gold), 0 3px 0 #232325; font: 600 15px var(--i2-font); text-align: center; }
 .jeu-rank b { color: var(--i2-gold); font-size: 27px; line-height: 1.15; }
+
+/* The village has no picture yet (js/play/curtain.ts). */
+.i2-curtain { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #2f3b2a; color: #fff; font: 600 22px "Segoe UI", sans-serif; }
+.i2-curtain[hidden] { display: none; }
+.i2-curtain div { width: 260px; height: 10px; border-radius: 5px; overflow: hidden; background: #0006; }
+.i2-curtain i { display: block; height: 100%; border-radius: 5px; background: #ffc94a; transition: width .15s; }

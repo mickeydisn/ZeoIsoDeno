@@ -46,6 +46,7 @@ export class SceneClient {
     listenToScene(o.worker, {
       ready: (m) => (resolve(), o.on?.ready?.(m)),
       landed: (m) => o.on?.landed?.(m),
+      sheets: (m) => o.on?.sheets?.(m),
       failed: (m) => (reject(new Error(m.message)), o.on?.failed?.(m)),
       outline: (m) => (this.outlines.set(`${m.label} ${m.dir}`, m.outline), o.on?.outline?.(m)),
       stats: (m) => o.on?.stats?.(m),
