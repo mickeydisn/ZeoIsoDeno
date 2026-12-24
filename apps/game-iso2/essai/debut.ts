@@ -88,7 +88,8 @@ try {
     break;
   }
   check("a path is laid over a step", laid.paths >= 10, { line, laid, tried: lines.length });
-  if (line?.steep && laid.paths >= 10) check("the earth moves under it", laid.earth > 0, laid);
+  // more than the 10 tiles of the line: the path went round the step, no earth to move
+  if (line?.steep && laid.paths === 10) check("the earth moves under it", laid.earth > 0, laid);
   for (let i = 0; i < 80 && await p.ask("__iso.scene.shown.night") < 0.9; i++) await p.pass(10), await wait(120);
   await wait(1200);
   check("the night comes", await p.ask("__iso.scene.shown.night") >= 0.9);
