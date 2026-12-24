@@ -1,10 +1,10 @@
 /** The time shown on a research card is the time it takes. */
-import { assert } from "@std/assert";
-import { lessonSeconds, stepResearch } from "../research.ts";
-import type { Ctx } from "../ctx.ts";
-import { newGame } from "../state.ts";
-import { checkRules } from "../rules.ts";
-import { readGameText } from "../../../server/rules/gameRules.ts";
+import { assert } from "jsr:@std/assert@1";
+import { lessonSeconds, stepResearch } from "../../../libs/engine/game/research.ts";
+import type { Ctx } from "../../../libs/engine/game/ctx.ts";
+import { newGame } from "../../../libs/engine/game/state.ts";
+import { checkRules } from "../../../libs/engine/game/rules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 
