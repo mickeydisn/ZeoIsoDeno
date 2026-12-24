@@ -1,4 +1,4 @@
-# World viewer (`/game-world/`)
+# World Save (`/game-world/`)
 
 Looks at the saved worlds from above, and manages their saves. The map is read only: looking writes nothing
 in a game. The saves panel (`libs/web/saves/`) has three tables: Iso game 2 and Iso game (this browser: games

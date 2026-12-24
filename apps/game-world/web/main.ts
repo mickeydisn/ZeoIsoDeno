@@ -118,7 +118,7 @@ async function open(source: SaveSource): Promise<void> {
     opened = next;
     byId("planetField").hidden = next.planets.length < 2;
     planetSelect.replaceChildren(...next.planets.map((p) => h("option", { value: p.id }, p.name)));
-    document.title = `${source.name} · World`;
+    document.title = `${source.name} · World Save`;
     history.replaceState(null, "", `#${encodeURIComponent(source.id)}`);
     await showWorld(next.planets[0].id);
   } catch (e) {

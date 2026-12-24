@@ -15,13 +15,12 @@ import { h } from "./dom.ts";
 /** Menu sections, in order: what you do there, not the folder prefix. */
 export const APP_SECTIONS = [
   "Game",
-  "Asset",
-  "2D Asset Creator",
-  "3D Asset Creator",
   "Game Engine Config",
+  "Asset",
+  "Asset Creator",
   "Building",
+  "City",
   "Other",
-  "3D",
 ] as const;
 export type AppSection = typeof APP_SECTIONS[number];
 
@@ -33,6 +32,8 @@ export interface AppLink {
   path: string;
   hint: string;
   section: AppSection;
+  /** A thin line before this link, inside its section. */
+  separator?: true;
 }
 
 /** The home page (apps/home), first in the menu, outside the sections. */
@@ -64,18 +65,34 @@ export const APP_LINKS: readonly AppLink[] = [
   {
     id: "game-world",
     icon: "🌍",
-    name: "World",
+    name: "World Save",
     path: "/game-world/",
     hint: "Look at your saved games from above (read only)",
     section: "Game",
   },
   {
-    id: "add-asset",
-    icon: "🧭",
-    name: "Add an asset",
-    path: "/home/add-asset.html",
-    hint: "Step by step, from a picture to the game",
-    section: "Asset",
+    id: "game-rules-graph",
+    icon: "🕸️",
+    name: "Tech Tree Graph",
+    path: "/game-rules-graph/",
+    hint: "The technology tree of the game as a graph: see and check it, with a card of every entry",
+    section: "Game Engine Config",
+  },
+  {
+    id: "generator-map",
+    icon: "🗺️",
+    name: "Map Generator",
+    path: "/generator-map/",
+    hint: "Terrain of the world: noise, relief, biomes, items",
+    section: "Game Engine Config",
+  },
+  {
+    id: "game-rules",
+    icon: "📜",
+    name: "Game Rules",
+    path: "/game-rules/",
+    hint: "Items, recipes, buildings, research and objectives of the game, with the production chain",
+    section: "Game Engine Config",
   },
   {
     id: "asset-manager",
@@ -99,7 +116,7 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "Sheet Editor",
     path: "/asset-sheet-editor/",
     hint: "Move, scale, flip, colour cells; writes _fixed.png",
-    section: "2D Asset Creator",
+    section: "Asset Creator",
   },
   {
     id: "asset-composer",
@@ -107,7 +124,7 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "Row Composer",
     path: "/asset-composer/",
     hint: "Cut images into 224px rows",
-    section: "2D Asset Creator",
+    section: "Asset Creator",
   },
   {
     id: "asset-voxel-rigger",
@@ -115,7 +132,8 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "Voxel Rigger",
     path: "/asset-voxel-rigger/",
     hint: "Pose a voxel character, export 8-direction animation sheets",
-    section: "3D Asset Creator",
+    section: "Asset Creator",
+    separator: true,
   },
   {
     id: "asset-voxel-env",
@@ -123,7 +141,7 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "Voxel Environment",
     path: "/asset-voxel-env/",
     hint: "Procedural trees, rocks and plants: models, variants, sheets",
-    section: "3D Asset Creator",
+    section: "Asset Creator",
   },
   {
     id: "asset-voxel-building",
@@ -131,54 +149,22 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "Voxel Building",
     path: "/asset-voxel-building/",
     hint: "Every single building of the 3D game: view, colours, 2D iso sheet",
-    section: "3D Asset Creator",
+    section: "Asset Creator",
   },
   {
-    id: "game-rules",
-    icon: "📜",
-    name: "Game Rules",
-    path: "/game-rules/",
-    hint: "Items, recipes, buildings, research and objectives of the game, with the production chain",
-    section: "Game Engine Config",
-  },
-  {
-    id: "game-rules-graph",
-    icon: "🕸️",
-    name: "Tech Tree Graph",
-    path: "/game-rules-graph/",
-    hint: "The technology tree of the game as a graph: see and check it, with a card of every entry",
-    section: "Game Engine Config",
-  },
-  {
-    id: "generator-map",
-    icon: "🗺️",
-    name: "Map Generator",
-    path: "/generator-map/",
-    hint: "Terrain of the world: noise, relief, biomes, items",
-    section: "Game Engine Config",
-  },
-  {
-    id: "generator-city",
-    icon: "🏙️",
-    name: "City Config Editor",
-    path: "/generator-city/",
-    hint: "Roads and buildings of a city, on a preview map",
-    section: "Game Engine Config",
+    id: "building-config",
+    icon: "🏠",
+    name: "Building Config",
+    path: "/building-config/",
+    hint: "A graph + kits + colours + growth: a building of the game",
+    section: "Building",
   },
   {
     id: "generator-building-graph",
     icon: "🏗️",
     name: "Building Graph",
     path: "/generator-building-graph/",
-    hint: "1. Where the walls, fences and paths of a building may grow",
-    section: "Building",
-  },
-  {
-    id: "asset-voxel-building-kit",
-    icon: "🏢",
-    name: "3D Building Kits",
-    path: "/asset-voxel-building-kit/",
-    hint: "2. The shape of one layer, in several colours, and its 2D version",
+    hint: "Where the walls, fences and paths of a building may grow",
     section: "Building",
   },
   {
@@ -186,16 +172,24 @@ export const APP_LINKS: readonly AppLink[] = [
     icon: "🧱",
     name: "2D Building Kits",
     path: "/asset-building-kit/",
-    hint: "3. The pictures of one layer: walls, corners, doors",
+    hint: "The pictures of one layer: walls, corners, doors",
     section: "Building",
   },
   {
-    id: "building-config",
-    icon: "🏠",
-    name: "Building Config",
-    path: "/building-config/",
-    hint: "4. A graph + kits + colours + growth: a building of the game",
+    id: "asset-voxel-building-kit",
+    icon: "🏢",
+    name: "3D Building Kits",
+    path: "/asset-voxel-building-kit/",
+    hint: "The shape of one layer, in several colours, and its 2D version",
     section: "Building",
+  },
+  {
+    id: "generator-city",
+    icon: "🏙️",
+    name: "City Config Editor",
+    path: "/generator-city/",
+    hint: "Roads and buildings of a city, on a preview map",
+    section: "City",
   },
   {
     id: "generator-animation",
@@ -219,14 +213,14 @@ export const APP_LINKS: readonly AppLink[] = [
 /** The 3D links, served only when the 3D is there (serve3d.ts). */
 export const MENU_3D_PATH = "/apps/menu-3d.json";
 
-/** APP_LINKS, with the links of the 3D last when the server has it. */
+/** APP_LINKS, with the links of the 3D first in their section when the server has it. */
 export async function allAppLinks(): Promise<readonly AppLink[]> {
   // Asked to the server of this page; an app alone on its own port asks the main server.
   const read = (url: string): Promise<AppLink[] | null> => fetch(url).then((r) => r.status === 200 ? r.json() : null).catch(() => null);
   await askServer();
   const main = appHref(MENU_3D_PATH);
   const extra = await read(MENU_3D_PATH) ?? (main === MENU_3D_PATH ? null : await read(main)) ?? [];
-  return [...APP_LINKS, ...extra];
+  return [...extra, ...APP_LINKS];
 }
 
 let servedHere = false;
@@ -317,10 +311,11 @@ export function mountAppNav(current: string): void {
     if (!atHome) menu.querySelector("a")!.href = appHref(HOME_LINK.path);
     for (const section of APP_SECTIONS) {
       const apps = links.filter((a) => a.section === section);
-      if (!apps.length) continue; // "3D", when the server has none
+      if (!apps.length) continue;
       menu.append(h("div", { class: "app-nav-sec" }, section));
       for (const app of apps) {
         const isCurrent = app.id === current;
+        if (app.separator) menu.append(h("div", { class: "app-nav-sep", attrs: { role: "separator" } }));
         menu.append(h(
           "a",
           {

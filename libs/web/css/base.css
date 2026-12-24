@@ -189,6 +189,7 @@ body:not(.show-help) .help { display: none; }
 .app-link-name { font-weight: 600; }
 .app-link.is-current .app-link-name { color: var(--accent); }
 .app-link-home { margin-bottom: 2px; }
+.app-nav-sep { margin: 4px 10px; border-top: 1px solid var(--line); }
 
 /* ---------- 4. panels ---------- */
 .panel-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 12px 0; }

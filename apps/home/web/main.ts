@@ -38,40 +38,35 @@ const SECTION_INFO: Record<AppSection, SectionInfo> = {
     glyph: "game",
     lead: "The map itself: the 2D games and the saved worlds.",
   },
-  Asset: {
-    id: "asset",
-    glyph: "asset",
-    lead: "Every sheet of the game and its config, in one place.",
-  },
-  "2D Asset Creator": {
-    id: "asset-2d",
-    glyph: "asset",
-    lead: "From images to game sprites: fix the cells, cut them into rows.",
-  },
-  "3D Asset Creator": {
-    id: "asset-3d",
-    glyph: "asset",
-    lead: "Voxel models turned into game sprites: characters, trees, rocks and plants.",
-  },
   "Game Engine Config": {
     id: "engine",
     glyph: "generator",
     lead: "The rules of the game and of its world, tried on a preview before the game uses them.",
+  },
+  Asset: {
+    id: "asset",
+    glyph: "asset",
+    lead: "Every sheet and sound of the game, with its config.",
+  },
+  "Asset Creator": {
+    id: "asset-creator",
+    glyph: "asset",
+    lead: "From images and voxel models to game sprites.",
   },
   Building: {
     id: "building",
     glyph: "generator",
     lead: "A building from its config to its assets and its voxel model.",
   },
+  City: {
+    id: "city",
+    glyph: "generator",
+    lead: "Cities of the world: their roads and buildings.",
+  },
   Other: {
     id: "other",
     glyph: "tools",
-    lead: "Animation variants and earlier sprite sheet tools.",
-  },
-  "3D": {
-    id: "three-d",
-    glyph: "game",
-    lead: "The game in 3D, and how its world is drawn.",
+    lead: "Other views, animation variants and earlier sprite sheet tools.",
   },
 };
 
@@ -194,6 +189,7 @@ function renderSections(links: readonly AppLink[]): HTMLAnchorElement[] {
     for (const app of apps) {
       const c = card(app, cards.length, section);
       cards.push(c);
+      if (app.separator) grid.append(h("div", { class: "cards-sep", attrs: { role: "separator" } }));
       grid.append(c);
     }
     root.append(

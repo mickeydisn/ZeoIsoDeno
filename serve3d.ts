@@ -6,8 +6,8 @@ import { Router } from "https://deno.land/x/oak/mod.ts";
 import { type AppLink, MENU_3D_PATH } from "./libs/web/appNav.ts";
 
 export const MENU_3D: readonly AppLink[] = [
-  { id: "game-3d", icon: "🎮", name: "Game 3D", path: "/game-3d/", hint: "The game in 3D", section: "3D" },
-  { id: "game-world3d", icon: "🏔️", name: "3D Render", path: "/game-world3d/", hint: "How the 3D world is drawn: ground, light, effects, with a free camera", section: "3D" },
+  { id: "game-world3d", icon: "🏔️", name: "3D Render", path: "/game-world3d/", hint: "How the 3D world is drawn: ground, light, effects, with a free camera", section: "Other" },
+  { id: "game-3d", icon: "🎮", name: "Game 3D", path: "/game-3d/", hint: "The game in 3D", section: "Other" },
 ];
 
 export const menu3dRouter = new Router().get(MENU_3D_PATH, (ctx) => {

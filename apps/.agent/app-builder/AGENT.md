@@ -405,8 +405,8 @@ looks and works the same way, so a user who knows one app knows them all:
   HTML needs nothing extra. The menu needs a `header.top .brand` in the page.
 - **Adding an app to the menu.** Add an entry to `APP_LINKS` in `appNav.ts`,
   with `id`, `name`, `path`, `hint` and `section` (one of `APP_SECTIONS`:
-  "Game", "Asset", "2D Asset Creator", "3D Asset Creator", "Game Engine Config",
-  "Building", "Other", "3D", the links of serve3d.ts). The `id`
+  "Game", "Game Engine Config", "Asset", "Asset Creator", "Building", "City",
+  "Other"). The `id`
   is the app's folder name, the value passed to `mountAppNav`. When an app
   runs standalone on another port, `appHref()` points the other links to the
   main server.
