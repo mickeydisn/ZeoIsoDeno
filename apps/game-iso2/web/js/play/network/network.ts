@@ -81,7 +81,7 @@ export class NetworkScene {
   update(s: GameState, rules: Rules, now: number): NetworkFrame {
     const groups: Record<string, SceneThing[]> = {};
     const paths = Object.entries(s.paths).join(";"), works = this.graded(s);
-    const laid = `${paths}|${Object.keys(s.bridges).join()}|${s.placed.length}|${s.belts?.map((b) => `${b.tiles.length}/${b.under?.join() ?? ""}`).join()}|${Object.entries(s.earth ?? {}).join()}|${Object.entries(s.decks ?? {}).join()}|${Object.keys(s.canals ?? {}).join()}`;
+    const laid = `${paths}|${s.age}|${Object.keys(s.bridges).join()}|${s.placed.length}|${s.belts?.map((b) => `${b.tiles.length}/${b.under?.join() ?? ""}`).join()}|${Object.entries(s.earth ?? {}).join()}|${Object.entries(s.decks ?? {}).join()}|${Object.keys(s.canals ?? {}).join()}`;
     if (laid !== this.laid) {
       this.laid = laid;
       this.ramps = rampsOf(s.paths, this.land, s.ramps);

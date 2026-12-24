@@ -6,6 +6,7 @@ import type { SceneGround } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, PathTile, Point } from "../../../../../../libs/engine/game/types.ts";
 import { viaductParts } from "../../../../../../libs/engine/game/viaduct.ts";
 import { archLabel, archTiles } from "../viaductThings.ts";
+import { bridgeLook } from "./bridgeLook.ts";
 import { climbShape, climbsOf } from "./climb.ts";
 import { type Ground, key, sideOf, SIDES, xy, levelAt, round3 } from "./geo.ts";
 
@@ -123,7 +124,7 @@ function pavements(paths: Paths, x: number, y: number): SceneGround[] {
   });
 }
 
-/** A bridge this many tiles long, or a rail bridge this many levels up, is a stone viaduct. */
+/** A bridge this many tiles long, or a rail bridge this many levels up, is long: stone arches, for the old materials. */
 const LONG = 4, HIGH = 2;
 
 /** How many bridge tiles stand in a row with (x, y) along (dx, dy). */
@@ -133,13 +134,12 @@ function span(bridges: GameState["bridges"], x: number, y: number, dx: number, d
   return n;
 }
 
-/** A bridge tile: its axis, where the banks are, how many bridge tiles stand beside it. */
-function bridge(s: GameState, land: Land, x: number, y: number, tile: PathTile): SceneGround {
+/** A bridge tile: its axis, where the banks are, how many bridge tiles stand beside it; its pillars under it, when apart. */
+function bridge(s: GameState, land: Land, x: number, y: number, tile: PathTile): SceneGround[] {
   const on = (i: number, j: number) => key(x + i, y + j) in s.bridges, mask = joinsOf(s.paths, x, y, familyOf(tile));
   const alongX = (mask & 5) !== 0 || (mask & 10) === 0, [ax, ay] = alongX ? [1, 0] : [0, 1];
   const banks = [1, -1].filter((way) => !on(ax * way, ay * way) && key(x + ax * way, y + ay * way) in s.paths);
   const beside = [1, -1].filter((way) => on(ay * way, ax * way));
-  const material = /stone|flagstone|asphalt/.test(kindOf(tile)) ? "stone" : "wood";
   let part = "mid", dir = SIDES[sideOf(ax, ay)].dir;
   if (familyOf(tile) === "rail") part = "rail";
   else if (beside.length === 2) part = "deck";
@@ -147,9 +147,14 @@ function bridge(s: GameState, land: Land, x: number, y: number, tile: PathTile):
   else if (banks.length === 1) part = "end", dir = SIDES[sideOf(ax * banks[0], ay * banks[0])].dir;
   // the deck meets banks that stand above the water or the hollow
   const up = Math.min(DECK_MOST, Math.max(0, deckLevel(s, land, x, y) - land.level(x, y)));
-  const rail = familyOf(tile) === "rail", viaduct = !beside.length && (span(s.bridges, x, y, ax, ay) >= LONG || (rail && up >= HIGH));
-  if (viaduct && !rail) part = "mid";
-  return piece(`net:${x},${y}`, x, y, rail ? "rail" : "road", `bridge_${viaduct ? "viaduct" : material}_${part}${up ? `_up${up}` : ""}`, dir);
+  const rail = familyOf(tile) === "rail", long = !beside.length && (span(s.bridges, x, y, ax, ay) >= LONG || (rail && up >= HIGH));
+  const look = bridgeLook({ kind: kindOf(tile), rail, age: s.age, hollow: s.canals?.[key(x, y)] === undefined && !(land.water?.(x, y) ?? true), wide: beside.length > 0, long });
+  // the arches and the ropes have one piece for the whole way
+  if (!rail && (look === "viaduct" || (look === "rope" && part !== "end"))) part = "mid";
+  const of = (id: string, what: string) => piece(id, x, y, rail ? "rail" : "road", `bridge_${look}_${what}${up ? `_up${up}` : ""}`, dir);
+  // the newer families keep their pillars apart, so that a boat goes between them and the deck
+  const apart = up > 0 && !["wood", "stone", "viaduct", "rope"].includes(look);
+  return [...(apart ? [of(`net:${x},${y}:foot`, "foot")] : []), of(`net:${x},${y}`, part)];
 }
 
 /** Levels a bridge deck can be drawn above the ground under it. */
@@ -212,7 +217,7 @@ export function pathThings(s: GameState, land: Land, ramps = rampsOf(s.paths, la
     const of = familyOf(tile), [x, y] = xy(k), kind = kindOf(tile), id = `net:${k}`;
     if (of === "belt") return [];
     if (arches.has(k)) return [piece(id, x, y, "rail", archLabel(arches.get(k)!, s.decks![k] - land.level(x, y)), joinsOf(s.paths, x, y, "rail") & 5 ? "NE" : "NW")];
-    if (k in s.bridges) return [bridge(s, land, x, y, tile)];
+    if (k in s.bridges) return bridge(s, land, x, y, tile);
     if (of === "rail") {
       const ramp = ramps.get(k), mask = joinsOf(s.paths, x, y, "rail");
       if (ramp) return [piece(id, x, y, "rail", `path_${kind}_ramp_${ramp.half ? "high" : "low"}`, SIDES[ramp.up].dir, mask)];
