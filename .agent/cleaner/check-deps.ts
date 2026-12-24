@@ -111,6 +111,7 @@ const ENGINE_LAYER: Record<string, number> = {
   map: 3,
   game: 3,
   generator: 4,
+  saves: 4,
   world: 5,
   registry: 6,
 };

@@ -22,6 +22,7 @@ import { landDrawer } from "../../../../../libs/web/gameUi/play/landDraw.ts";
 import { listenWalk, typing } from "../../../../../libs/web/gameUi/play/walkKeys.ts";
 import { actionOf, FIXED_KEYS, liveKeys } from "../../../../../libs/web/gameUi/settings.ts";
 import { fetchJson } from "../../../../../libs/web/http.ts";
+import { mountIso2Backup } from "../../../../../libs/web/saves/autoBackup.ts";
 import { sound } from "../../../../../libs/web/gameUi/sound.ts";
 import { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { initTooltips } from "../hud/tooltip.ts";
@@ -179,6 +180,7 @@ async function start(): Promise<void> {
   const watch = (): void => (jeu.watchLaunch(), void requestAnimationFrame(watch));
   requestAnimationFrame(watch);
   menus.start();
+  mountIso2Backup(store); // the auto save of each game goes to the project (iso-saves/)
   // for the browser trials
   Object.assign(globalThis, { __jeu: jeu, __iso: { scene, client, effects, stage, missing, sound, land: () => land } });
   document.body.dataset.ready = "1";

@@ -351,6 +351,15 @@ export const DOC_GROUPS: DocGroup[] = [
         ],
       },
       {
+        path: "libs/engine/saves",
+        title: "Save files",
+        role: "A saved game as a file of the project (iso-saves/): its shape, checks, fingerprint and text.",
+        imports: "L4: engine core, game.",
+        features: [
+          { name: "Format and checks", what: "Auto and named saves, the check of a content by the game's parse, the text written for Git.", where: ["libs/engine/saves/format.ts", "libs/engine/saves/check.ts", "libs/engine/saves/text.ts"] },
+        ],
+      },
+      {
         path: "libs/engine/world",
         title: "Saved worlds",
         role: "A world = a map config + the tiles the game changed. Names, metadata and the map API shapes.",
@@ -389,6 +398,16 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Item icons", what: "One colour and picture per game item, for the game and the rules editor.", where: ["libs/web/itemIcons.ts"] },
           { name: "Undo buttons, item pictures", what: "The undo / redo buttons of the tools; the painted item icons.", where: ["libs/web/undoButtons.ts", "libs/web/itemIconsData.ts"] },
           { name: "Game selector of the asset tools", what: "The choice of the game (kept in the address), its badges, and a sheet shown as its game cuts it.", where: ["libs/web/gameFilter.ts", "libs/web/asset/groupView.ts", "libs/server/asset/gameUse.ts"] },
+        ],
+      },
+      {
+        path: "libs/web/saves",
+        title: "Saved games",
+        role: "The saves of the browser and their files in the project: the API of the save menus, the automatic copy.",
+        imports: "Engine saves, game, world; libs/web/gameUi.",
+        features: [
+          { name: "Save API", what: "gameSaves(game): list, save as a name, load (the game held is kept first).", where: ["libs/web/saves/gameSaves.ts", "libs/web/saves/flow.ts", "libs/web/saves/client.ts"] },
+          { name: "Auto save and browser stores", what: "The copy of a running game; the saves in localStorage and IndexedDB.", where: ["libs/web/saves/autoBackup.ts", "libs/web/saves/browserIso2.ts", "libs/web/saves/browserIso1.ts"] },
         ],
       },
       {
@@ -433,6 +452,15 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Game rules files", what: "Reads the phase files of iso-config/game-rules and puts them together as the text the game reads.", where: ["libs/server/rules/gameRules.ts"] },
           { name: "Domains", what: "registry.ts lists what the generic config code does for each domain; one configHandler.ts (and builders.ts) per <domain>/.", where: ["libs/server/registry.ts", "libs/server/config/handler.ts", "libs/server/config/builder.ts", "libs/server/anim/configHandler.ts", "libs/server/city/configHandler.ts"] },
           { name: "Asset writes", what: "The one writer of the asset configs; the file helpers the apps' configFiles.ts share.", where: ["libs/server/assetWrites.ts", "libs/server/files.ts"] },
+        ],
+      },
+      {
+        path: "libs/server/saves",
+        title: "Save files server",
+        role: "/api/saves: the files of iso-saves/, written atomically, never over a save not seen.",
+        imports: "Engine saves; oak.",
+        features: [
+          { name: "Store and routes", what: "List, create, update, rename, duplicate, delete.", where: ["libs/server/saves/store.ts", "libs/server/saves/routes.ts"] },
         ],
       },
       {

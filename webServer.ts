@@ -33,6 +33,7 @@ import { assetManagerRouter } from "./apps/asset-manager/serve.ts";
 import { homeRouter } from "./apps/home/serve.ts";
 import { assetConfigRouter } from "./libs/server/asset/assetConfigFiles.ts";
 import { configStoreRouter } from "./libs/server/config/index.ts";
+import { savesRouter } from "./libs/server/saves/routes.ts";
 import { appsAnswers } from "./libs/server/webApp.ts";
 import { SERVER_PORT } from "@iso-engine/config/paths.ts";
 import { mapRouter } from "./libs/server/world/mapRouter.ts";
@@ -113,6 +114,11 @@ app.use(configRouter.allowedMethods());
 // Asset configs (iso-config/asset-manager), for the game's asset loader
 app.use(assetConfigRouter.routes());
 app.use(assetConfigRouter.allowedMethods());
+
+// The saved games kept in the project: /api/saves (iso-saves/)
+const saves = savesRouter();
+app.use(saves.routes());
+app.use(saves.allowedMethods());
 
 // Persistance
 app.use(mapRouter.routes());
