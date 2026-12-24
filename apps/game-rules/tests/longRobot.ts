@@ -13,6 +13,7 @@ import { checkRules } from "@iso-engine/game/rules.ts";
 import { flows } from "@iso-engine/game/flows.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { Bot, type Plant } from "./bot.ts";
+import { reachAt } from "./reach.ts";
 import { playFirstGame } from "./game1.ts";
 import { buildWhenReady, playAge2 } from "./game2.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
@@ -63,10 +64,26 @@ function fetch(bot: Bot, pile: number, item: string, n: number, why: string, max
   const inReserve = (id: number) => bot.s.placed.find((p) => p.id === id)?.store.find((x) => x.id === item)?.n ?? 0;
   const total = () => ids.reduce((s, id) => s + inReserve(id), 0);
   const t0 = bot.time;
+  // a big order (100 planks) is more than the reserves keep: taken as it comes, and wood brought by hand when the groves are cut
+  for (const end = t0 + max; n >= 40 && held() + total() < n && bot.time < end;) {
+    const before = held() + total();
+    waitFor(bot, `${item} x${n} pour ${why}`, () => total() >= 20 || held() + total() >= n, 60);
+    takeAll(bot, ids, item, n);
+    if (item === "plank" && held() + total() <= before && reserveIds.length) {
+      bot.ensure("wood", 60);
+      bot.walkTo(bot.s.placed.find((p) => p.id === reserveIds[0])!, 2);
+      bot.send({ type: "deposit", id: reserveIds[0], item: "wood", n: 60 });
+    }
+  }
   waitFor(bot, `${item} x${n} pour ${why}`, () => held() + total() >= n, max);
   if (bot.time - t0 > 45) waits.push(`${mins(t0)} min : ${Math.round(bot.time - t0)} s pour ${item} x${n} (${why})`);
+  takeAll(bot, ids, item, n);
+}
+
+/** Takes `item` out of these reserves until the bag holds `n`. */
+function takeAll(bot: Bot, ids: number[], item: string, n: number) {
   for (const id of ids) {
-    const take = Math.min(inReserve(id), n - held());
+    const take = Math.min(bot.s.placed.find((p) => p.id === id)?.store.find((x) => x.id === item)?.n ?? 0, n - count(bot.s.inventory, item));
     if (take <= 0) continue;
     bot.walkTo(bot.s.placed.find((x) => x.id === id)!, 2);
     bot.send({ type: "take", id, item, n: take });
@@ -105,6 +122,9 @@ function handMade(bot: Bot, pile: number, rec: Bot["rules"]["recipes"][number], 
   bot.waitUntil(() => count(bot.s.inventory, rec.out.id) >= n, 120);
 }
 
+/** What can be had at each age (reach.ts), worked out once. */
+const reached: Record<number, Set<string>> = {};
+
 /** Builds `build` once the camp has made what it costs: raw things by hand, made things from the reserve. */
 function make(bot: Bot, pile: number, build: string, near: { x: number; y: number }, link = true): number {
   const def = bot.rules.builds.find((b) => b.id === build)!;
@@ -113,7 +133,9 @@ function make(bot: Bot, pile: number, build: string, near: { x: number; y: numbe
   emptyBag(bot, pile, ["tablet"]);
   for (const c of def.cost) {
     if (raw.includes(c.id) || c.id === "rope" || c.id === "tablet") continue;
-    const hand = bot.rules.recipes.find((r) => r.out.id === c.id && (r.at === "hand" || r.at === "slab"));
+    // a recipe of a later age (cut stone out of concrete, age 9) is no way to make it now
+    const reach = (reached[bot.s.age] ??= reachAt(bot.rules, bot.s.age).items);
+    const hand = bot.rules.recipes.find((r) => r.out.id === c.id && !r.optional && (r.at === "hand" || r.at === "slab") && r.in.every((i) => reach.has(i.id)));
     if (hand && !bot.sources(c.id).length) handMade(bot, pile, hand, c.n, build);
     else fetch(bot, pile, c.id, c.n, build);
   }

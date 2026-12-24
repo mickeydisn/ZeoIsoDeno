@@ -66,7 +66,7 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
       const first = obtain(s, rules, c.id, c.n * Math.min(batches, 5), depth + 1);
       if (first) return first;
     }
-    const where = table ? ` près de : ${nameOf(rules, table.build)}` : " dans ton sac";
+    const where = table ? ` près de : ${rules.builds.find((b) => b.id === table.build)?.name}` : " dans ton sac";
     return { ...count, line: `Fabrique : ${name}${where}`, key: "sac", place: table?.id, marks: [`[data-craft=${recipe.id}]`] };
   }
   if (maker && depth < MAX_DEPTH) {

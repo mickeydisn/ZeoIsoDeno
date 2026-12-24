@@ -31,3 +31,14 @@ Deno.test("tutorial: a step the land cannot give can be passed, the next ones fo
   assertEquals(guide(s, rules!, 99, null, false, ["post"])?.id, "stonepost");
   assertEquals(guide(s, rules!, 99, null, false, ["post", "stonepost"])?.id, "vials");
 });
+
+Deno.test("to do: a table is told by its name, never by its id", () => {
+  const s = start();
+  s.placed = [{ id: 1, build: "slab", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], built: true, progress: 1, store: [] } as never];
+  const steps = rules!.objectives.filter((o) => o.line === "minute").map((o) => o.id);
+  s.done = steps.slice(0, steps.indexOf("m_torch"));
+  s.age = 3;
+  for (const r of rules!.recipes.find((x) => x.out.id === "torch")!.in) s.inventory.slots.push({ id: r.id, n: 20 });
+  s.unlocks = ["pont"];
+  assertEquals(todoOf(s, rules!, tell, 99, null, false).line, "Fabrique : Torche près de : Pierre plate");
+});

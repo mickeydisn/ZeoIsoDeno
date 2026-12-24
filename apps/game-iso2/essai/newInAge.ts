@@ -35,6 +35,8 @@ const state = async (): Promise<GameState> => JSON.parse(await p.ask("JSON.strin
 /** The bag holds just this (given). */
 const give = (cost: Stack[]) => p.ask(`(() => { const s = __jeu.session.state; s.inventory = { ...s.inventory, slots: ${JSON.stringify(cost.map((x) => ({ id: x.id, n: x.n })))} }; })()`);
 const put = (at: At) => p.ask(`__iso.scene.walk.place(${at.x}, ${at.y})`).then(() => wait(700));
+/** Researches given. */
+const know = (ids: string[]) => p.ask(`(() => { const s = __jeu.session.state; for (const u of ${JSON.stringify(ids)}) if (!s.unlocks.includes(u)) s.unlocks.push(u); })()`);
 const missing = (): Promise<string[]> => p.ask("[...__iso.missing]");
 const find = async (id: number): Promise<Placed | undefined> => (await state()).placed.find((q) => q.id === id);
 const middle = (cells: At[]) => ({ x: cells.reduce((n, q) => n + q.x, 0) / cells.length + 0.5, y: cells.reduce((n, q) => n + q.y, 0) / cells.length + 0.5 });
@@ -139,8 +141,10 @@ async function building(def: BuildDef): Promise<void> {
     text = await words("[data-dialog=building]");
     if (def.ageUp || crew.includes("NOBODY")) await p.shot(`${def.id}-window`);
   } catch (e) {
-    text = `NO WINDOW ${(e as Error).message}`;
-    await p.shot(`${def.id}-nowindow`);
+    // an ornament, a mill or a store of light has no window: the bubble under the mouse says what it is
+    const bubble: string = await p.ask(`[...document.querySelectorAll("div, section")].filter((x) => x.offsetWidth && x.innerText?.startsWith(${JSON.stringify(def.name)})).map((x) => x.innerText.replace(/\\s+/g, " ")).sort((a, b) => a.length - b.length)[0] ?? ""`);
+    if (!def.workshop && !def.extractor && bubble) text = `(no window, its bubble) ${bubble}`;
+    else text = `NO WINDOW ${(e as Error).message}`, await p.shot(`${def.id}-nowindow`);
   }
   await p.page.keyboard.press("Escape");
   const ok = !/-> 0|no button/.test(crew) && !text.startsWith("NO WINDOW") && !CODE.test(text) && !told.some((t) => t.startsWith("RAW"));
@@ -202,6 +206,8 @@ try {
   say(true, "loaded", { age: (await state()).age, people: (await state()).citizens.length }, "quests:", read(await words(".jeu-quests, .jeu-todo, [class*=quest]")));
   const news = rules.unlocks.filter((u) => (u.age ?? 1) === age);
   if (part === 1) {
+    // a try of a few things only: the other researches are given
+    if (only.length) await know(news.filter((u) => !only.includes(u.id)).map((u) => u.id));
     const todo = [...news], had = new Set((await state()).unlocks);
     for (let turn = 0; todo.length && turn < 40; turn++) {
       const i = todo.findIndex((u) => (u.needs ?? []).every((n) => had.has(n)));
@@ -232,7 +238,7 @@ try {
         say(await has(), tool.id, "made in the bag window at", rec.at);
       });
     }
-  } else await p.ask(`(() => { const s = __jeu.session.state; for (const u of ${JSON.stringify(news.map((u) => u.id))}) if (!s.unlocks.includes(u)) s.unlocks.push(u); })()`);
+  } else await know(news.map((u) => u.id));
   const builds = rules.builds.filter((b) => b.age === age && !b.salvage).sort((a, b) => Number(!!a.ageUp) - Number(!!b.ageUp)), size = Math.ceil(builds.length / parts);
   const mine = only.length ? builds.filter((b) => only.includes(b.id)) : builds.slice((part - 1) * size, part * size);
   for (const def of mine) await step(def.id, () => building(def));
