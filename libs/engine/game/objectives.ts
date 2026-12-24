@@ -45,7 +45,8 @@ export function progressOf(cond: Condition, s: GameState, rules: Rules): { have:
     case "unlocked":
       return { have: s.unlocks.includes(cond.unlock) ? 1 : 0, need: 1 };
     case "seen":
-      return { have: (s.seen ?? []).includes(cond.item) ? 1 : 0, need: 1 };
+      // a village that already digs it never makes the player go and touch it: the chain waited there for ages
+      return { have: (s.seen ?? []).includes(cond.item) || (s.stats.produced[cond.item] ?? 0) > 0 ? 1 : 0, need: 1 };
     case "salvaged":
       // the wreck is a site that has not been worked to its end yet
       return { have: s.placed.some((p) => p.build === cond.build && !p.built) ? 0 : 1, need: 1 };
@@ -105,15 +106,39 @@ export function visibleObjectives(s: GameState, rules: Rules): VisibleObjective[
   return out;
 }
 
+/** The age each small step belongs to: the one of what it asks for, never less than the step before. */
+const stepAges = new WeakMap<Rules, Map<string, number>>();
+function ageOfStep(rules: Rules, id: string): number {
+  let ages = stepAges.get(rules);
+  if (!ages) {
+    stepAges.set(rules, ages = new Map());
+    // another planet has its own steps, of no age
+    const steps = rules.objectives.filter((o) => o.line === "minute" && !o.planet), next = new Set(steps.map((o) => o.next));
+    let age = 1;
+    for (let o = steps.find((x) => !next.has(x.id)); o && !ages.has(o.id); o = o.next ? objectiveOf(rules, o.next) : undefined) {
+      const w = o.when;
+      const own = w.type === "built" || w.type === "stage" ? rules.builds.find((b) => b.id === w.build)?.age : w.type === "unlocked" ? unlockOf(rules, w.unlock)?.age : undefined;
+      ages.set(o.id, age = Math.max(age, own ?? 1));
+    }
+  }
+  return ages.get(id) ?? Infinity;
+}
+
 /**
  * Marks as done every current objective that holds, and goes on to the next of the line
  * (a player who is ahead sees several chain steps done at once). Called after every action.
  */
 export function updateObjectives(c: Ctx) {
   for (const line of OBJECTIVE_LINES) {
-    for (let guard = 0; guard < 100; guard++) {
+    for (let guard = 0; guard < 300; guard++) {
       const o = currentObjective(c.s, c.rules, line);
-      if (!o || !holds(o.when, c.s, c.rules)) break;
+      if (!o) break;
+      // a small step two ages behind is passed without a word: one never done hid all the steps of the new ages
+      if (line === "minute" && ageOfStep(c.rules, o.id) < c.s.age - 1) {
+        c.s.done.push(o.id);
+        continue;
+      }
+      if (!holds(o.when, c.s, c.rules)) break;
       c.s.done.push(o.id);
       c.events.push({ type: "objectiveDone", id: o.id, line, next: o.next ?? null });
     }
