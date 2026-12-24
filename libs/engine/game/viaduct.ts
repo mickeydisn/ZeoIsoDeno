@@ -7,7 +7,7 @@
 import type { Ctx } from "./ctx.ts";
 import { tileKey } from "./graph.ts";
 import { recheckLinks } from "./towns.ts";
-import type { GameState, Placed, Point } from "./types.ts";
+import type { GameState, Placed, Point, Rules, WorldView } from "./types.ts";
 
 /** The side of its plot, and the row in the middle. */
 const SIDE = 5, MID = 2;
@@ -48,12 +48,34 @@ export function viaductParts(s: Laid): Map<string, "deck" | "channel" | "plot"> 
   return out;
 }
 
+/** The tiles of a building that need dry ground: all of them, but a viaduct with a foot on a bank spans a river. */
+export function standing(rules: Rules, build: string, cells: Point[], view: WorldView): Point[] {
+  if (rules.settings.viaduct?.build !== build || cells.length !== SIDE * SIDE || !view.water) return cells;
+  const wet = new Set(view.water(cells).map(keyOf)), dry = cells.filter((c) => !wet.has(keyOf(c)));
+  return dry.length >= SIDE ? dry : cells;
+}
+
+/** The river tiles under a viaduct that is placed, with the level of each. */
+export function spanned(rules: Rules, build: string, cells: Point[], s: GameState, view: WorldView): Record<string, number> | undefined {
+  const dry = new Set(standing(rules, build, cells, view)), wet = cells.filter((c) => !dry.has(c));
+  return wet.length && view.plot ? Object.fromEntries(wet.map((c) => [keyOf(c), view.plot!([c], s).level])) : undefined;
+}
+
 export interface ViaductState {
   /** For each end of the deck, by growing x or y: a rail goes on from it. */
   joined: [boolean, boolean];
   /** Rails lie at that end but not at the height of the deck: they were there before. */
   low: [boolean, boolean];
   water: boolean;
+}
+
+/** Does a line of tiles come straight up to an end of a viaduct? */
+export function meetsViaduct(s: Laid, line: Point[]): boolean {
+  const on = new Set(line.map((t) => keyOf(t)));
+  return openViaducts(s).some((p) => {
+    const mid = deckTiles(p)[MID];
+    return deckEnds(p).some((e) => on.has(keyOf(e)) && on.has(keyOf({ x: e.x + Math.sign(e.x - mid.x), y: e.y + Math.sign(e.y - mid.y) })));
+  });
 }
 
 /** Does the way of a train go over a viaduct? `now`: is the train on it? */
@@ -69,7 +91,7 @@ export function viaductState(s: Laid & Pick<GameState, "canals">, p: Placed): Vi
   return {
     joined: [rail(ends[0]) && laid[0], rail(ends[1]) && laid[1]],
     low: [rail(ends[0]) && !laid[0], rail(ends[1]) && !laid[1]],
-    water: channelTiles(p).every((t) => s.canals?.[keyOf(t)] !== undefined),
+    water: channelTiles(p).every((t) => (s.canals?.[keyOf(t)] ?? p.over?.[keyOf(t)]) !== undefined),
   };
 }
 
@@ -83,7 +105,7 @@ export function stepViaducts(c: Ctx): void {
   for (const p of s.placed) {
     if (!p.built || p.build !== rule.build || p.cells.length !== SIDE * SIDE) continue;
     const tiles = deckTiles(p), ends = deckEnds(p), middle = s.decks?.[keyOf(tiles[MID])];
-    const deck = middle ?? c.view.plot([tiles[0]], s).level + rule.deck;
+    const deck = middle ?? c.view.plot([p.cells.find((t) => p.over?.[keyOf(t)] === undefined) ?? tiles[0]], s).level + rule.deck;
     const open = tiles.filter((t, i) => {
       if (s.paths[keyOf(t)] !== undefined) return false;
       const out = i === 0 ? ends[0] : i === SIDE - 1 ? ends[1] : undefined;
@@ -103,9 +125,9 @@ function flood(c: Ctx): void {
   const { s } = c, view = c.view!, start = s.canals;
   if (!view.canal || !view.water || !c.rules.settings.canal) return;
   for (const p of openViaducts(s)) {
-    const tiles = channelTiles(p), dry = tiles.filter((t) => s.canals?.[keyOf(t)] === undefined);
+    const tiles = channelTiles(p), own = tiles.filter((t) => s.canals?.[keyOf(t)] !== undefined), dry = tiles.filter((t) => !own.includes(t) && p.over?.[keyOf(t)] === undefined && !view.water!([t]).length);
     const wet = channelEnds(p).filter((t) => s.canals?.[keyOf(t)] !== undefined || view.water!([t]).length).length;
-    if (wet === 0 && dry.length < tiles.length) s.canals = Object.fromEntries(Object.entries(s.canals!).filter(([k]) => !tiles.some((t) => keyOf(t) === k)));
+    if (wet === 0 && own.length) s.canals = Object.fromEntries(Object.entries(s.canals!).filter(([k]) => !tiles.some((t) => keyOf(t) === k)));
     if (wet < 2 || !dry.length) continue;
     const plan = view.canal(dry, s, true);
     if (!plan.refused) s.canals = { ...s.canals, ...Object.fromEntries(plan.dug.map((t) => [keyOf(t), t.to])) };

@@ -8,7 +8,7 @@ import { gradePlot } from "../plot.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Placed, Point, Rules, WorldView } from "../types.ts";
-import { crosses, viaductState } from "../viaduct.ts";
+import { crosses, meetsViaduct, spanned, standing, viaductState } from "../viaduct.ts";
 import { findWaterway, lowBridges } from "../waterway.ts";
 import { R } from "./hameau.ts";
 
@@ -151,4 +151,22 @@ Deno.test("a train whose way goes over it runs faster, and asks nothing where th
   assertEquals(progressOf({ type: "viaductTrain", age: 9 }, s, rules).have, 0);
   assertEquals(progressOf({ type: "viaductTrain", age: 9 }, { ...s, age: 9 }, rules).have, 1);
   assertEquals(progressOf({ type: "viaductTrain", age: 9, past: "later" }, { ...s, done: ["later"] }, rules).have, 1);
+});
+
+Deno.test("it is placed over a river with a foot on a bank; nothing else is, and boats pass", () => {
+  // the lake shore is at y 45: the plot (30..34, 42..46) stands on three rows of land
+  const base = newGame(R), view = { ...pageOf(() => base) };
+  const cells = (y: number) => col(y, y + 4, 0).flatMap((c) => row(30, 34, c.y));
+  assertEquals([standing(rules, "viaduct", cells(42), view).length, standing(rules, "hut", cells(42), view).length], [15, 25]);
+  assertEquals(standing(rules, "viaduct", cells(46), view).length, 25); // all on the water: refused like any other
+  const over = spanned(rules, "viaduct", cells(42), base, view)!;
+  assertEquals([Object.keys(over).length, over["30,45"]], [10, 1]);
+  assertEquals(gradePlot(cells(42), gradeLandOf(base, ground), { r: 1 }).level, 2);
+  const s = start(), p = { ...s.placed[0], r: 1, cells: cells(42), over }, t = play({ ...s, placed: [p], paths: {}, bridges: {}, decks: undefined }, { type: "tick", dt: 0.1 }).s;
+  assertEquals(col(42, 46).map((c) => t.decks?.[`${c.x},${c.y}`]), [8, 8, 8, 8, 8]);
+});
+
+Deno.test("a line comes to a viaduct by its ends only, straight", () => {
+  const s = start();
+  assertEquals([meetsViaduct(s, WEST), meetsViaduct(s, [WEST.at(-1)!]), meetsViaduct(s, col(0, 60, WEST.at(-1)!.x))], [true, false, false]);
 });

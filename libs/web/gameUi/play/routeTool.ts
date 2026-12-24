@@ -13,6 +13,7 @@ import { beltEnds, KIND_NAME, openKinds } from "../build/pathKinds.ts";
 import type { RouteHand, StreetWidths } from "./route.ts";
 import type { GameScene } from "./scene.ts";
 import { isBelt } from "@iso-engine/game/roads.ts";
+import { meetsViaduct } from "@iso-engine/game/viaduct.ts";
 import { bridgeLimit } from "@iso-engine/game/walking.ts";
 
 const GOLD = 0xffd36b;
@@ -160,7 +161,7 @@ export class RouteTool implements RouteHand {
       if (on) this.plan = { route: this.widened(planRoute(input), this.width(st), world), erase: [], key };
       else this.plan = { route: null, erase: planErase(input), key };
       const r = this.plan.route;
-      this.grade = r && !r.bad.length && this.earthworks ? this.earthworks(this.kind, this.line(r, st).filter((t) => !world.buildings.some((b) => b.cells.some((c) => c.x === t.x && c.y === t.y))), st, this.lifts(r, st, world.isWater) ? { high: true } : undefined) : null;
+      this.grade = r && !r.bad.length && this.earthworks ? this.earthworks(this.kind, this.line(r, st).filter((t) => !world.buildings.some((b) => b.cells.some((c) => c.x === t.x && c.y === t.y))), st, this.lifts(rules, r, st, world.isWater) ? { high: true } : undefined) : null;
       const room = this.grade?.room; // no room to climb: the tiles missing, or what stands there
       const refused = !!this.grade?.refused; // the ground cannot be made ready: nothing would be laid
       this.scene.draw.route({
@@ -209,7 +210,7 @@ export class RouteTool implements RouteHand {
       return;
     }
     const r = p.route;
-    const high = !!r && this.lifts(r, s.state, (t) => this.scene.land.dryTiles([t]) === false);
+    const high = !!r && this.lifts(rules, r, s.state, (t) => this.scene.land.dryTiles([t]) === false);
     if (!r || (!r.tiles.length && !high)) return;
     if (r.bad.some((b) => b.reason === "need_bridge")) this.onNeedBridge();
     if (r.bad.length) hud.message(whyNot(rules, s.state, r.bad[0].reason), "bad");
@@ -222,9 +223,17 @@ export class RouteTool implements RouteHand {
     }
   }
 
-  /** The line crosses water, and its bridge is to be high. */
-  private lifts(r: Route, st: GameSession["state"], wet: (p: Point) => boolean): boolean {
-    return this.high && !isBelt(this.kind) && this.line(r, st).some(wet);
+  /**
+   * The line crosses water, and its bridge is to be high. Rails that come to a viaduct go on from it on the same arches,
+   * asked for or not, as soon as the player knows the high bridge and has its stone; else an earth bank carries them.
+   */
+  private lifts(rules: Rules, r: Route, st: GameSession["state"], wet: (p: Point) => boolean): boolean {
+    if (isBelt(this.kind)) return false;
+    const line = this.line(r, st), tall = rules.settings.highBridge;
+    if (tall && /rail$/.test(this.kind) && meetsViaduct(st, line)) {
+      return this.high || ((!tall.needs || st.unlocks.includes(tall.needs)) && tall.cost.every((c) => stockOf(st, rules, c.id) >= c.n * line.length));
+    }
+    return this.high && line.some(wet);
   }
 
   /** The tiles of a route as one line (a belt, or a trail one tile wide), else the band of a wide street. */

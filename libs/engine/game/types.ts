@@ -556,6 +556,8 @@ export interface BuildConfSet {
 
 /** A building put on the map. `built` stays false until the player has held E long enough. */
 export interface Placed extends LifePlaced {
+  /** The river tiles under a viaduct, with their level: nothing stands on them. */
+  over?: Record<string, number>;
   /** Built beside water: its quarter is the water side (quarters.ts). */
   shore?: true;
   /** The tool (item id) the workers of this post were given (see tools.ts). */

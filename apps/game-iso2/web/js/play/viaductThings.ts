@@ -19,7 +19,7 @@ export function viaductThings(s: GameState, p: Placed): SceneSprite[] {
   const alongX = deckAlongX(p), dir = alongX ? "NE" : "NW", tiles = deckTiles(p), { joined } = viaductState(s, p), id = `bld-${p.id}`, box = boxOf(p.cells);
   const deck = s.decks?.[key(tiles[2].x, tiles[2].y)];
   // over the water the ground is lower: the span stays where it is
-  const lift = (x: number, y: number) => deck === undefined ? 0 : deck - VIADUCT_UP - (s.canals?.[key(x, y)] ?? deck - VIADUCT_UP);
+  const lift = (x: number, y: number) => deck === undefined ? 0 : deck - VIADUCT_UP - (s.canals?.[key(x, y)] ?? p.over?.[key(x, y)] ?? deck - VIADUCT_UP);
   const one = (name: string, label: string, x: number, y: number, to: SceneSprite["dir"], behind: number): SceneSprite =>
     ({ kind: "sprite", id: `${id}:${name}`, label, x, y, w: 1, h: 1, dir: to, clear: true, ...(behind ? { behind } : {}), ...(lift(x, y) ? { lift: lift(x, y) } : {}) });
   const quarter = ((p.r % 4) + 4) % 4, middle = (SIDE - 1) / 2;
@@ -32,7 +32,8 @@ export function viaductThings(s: GameState, p: Placed): SceneSprite[] {
     ...tiles.map((t, k) => one(`span${k}`, archLabel(k, VIADUCT_UP), t.x, t.y, dir, DECK_BACK)),
     ...(joined[1] ? [] : [one("stop1", "bridge_arches_stop", tiles[4].x, tiles[4].y, dir, DECK_BACK - 0.1)]),
     ...(joined[0] ? [] : [one("stop0", "bridge_arches_stop", tiles[0].x, tiles[0].y, alongX ? "SW" : "SE", DECK_BACK - 0.1)]),
-    ...Object.entries(VIADUCT_FEET).map(([name, at]) => one(name, `viaduct_${name}`, ...turned(at.x, at.y), turnDir(p.r, SIDE, SIDE), 0)),
+    // nobody lives on the river
+    ...Object.entries(VIADUCT_FEET).filter(([, at]) => p.over?.[key(...turned(at.x, at.y))] === undefined).map(([name, at]) => one(name, `viaduct_${name}`, ...turned(at.x, at.y), turnDir(p.r, SIDE, SIDE), 0)),
   ];
 }
 

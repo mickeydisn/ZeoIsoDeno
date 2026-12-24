@@ -1,7 +1,7 @@
 /**
- * Browser trial of the great viaduct with the real mouse. SET BY SCRIPT: a kept game of age 8, a full bag, two villages that
- * trade by boat, the viaduct finished on flat land, the stations and the train (asked of the rules). Drawn by the hand of a
- * player: the rails up to both ends, the canal through the middle arch.
+ * Browser trial of the great viaduct with the real mouse. SET BY SCRIPT: a kept game of age 8 without its viaduct, a full bag,
+ * two villages that trade by boat on the river, the end of the building site, the stations and the train (asked of the rules).
+ * Done by the hand of a player: the viaduct in hand over dry land then over the river, its window, the rails up to both ends.
  *   deno run -A --no-lock --no-check viaduct.ts <port> <shots folder> <kept age8 .json.gz>
  */
 import { type At, openGame, wait } from "./player.ts";
@@ -10,7 +10,7 @@ import { findViaductSite } from "./viaductSite.ts";
 const [port = "8124", shots = ".", kept = "apps/game-rules/tests/checkpoints/age8.json.gz"] = Deno.args;
 let bad = 0;
 const check = (name: string, ok: boolean, info: unknown = "") => (ok || bad++, console.log(ok ? "OK  " : "FAIL", name, JSON.stringify(info)));
-const site = findViaductSite()!, { at, south, north, canal, ports } = site, p = await openGame(port, shots);
+const site = findViaductSite()!, { at, west, east, ports } = site, p = await openGame(port, shots);
 const state = (what: string) => p.ask(`(() => { const s = __jeu.session.state; return ${what}; })()`);
 const said = () => p.ask("[...document.querySelectorAll('[class*=toast],[class*=msg],[class*=message]')].filter((e) => e.offsetWidth).map((e) => e.innerText).join(' / ').slice(0, 300)");
 async function drag(a: At, b: At, shot = "") {
@@ -33,38 +33,69 @@ try {
   await p.importGame(kept, (g) => {
     const town = (id: number, name: string, to: At) => ({ id, name, biome: "forest", x: to.x, y: to.y, level: 1, stock: [], grows: [], acc: 0 });
     (g.unlocks as string[]).push("pont_pierre");
-    const cells = Array.from({ length: 25 }, (_, i) => ({ x: at.x - 2 + i % 5, y: at.y - 2 + Math.floor(i / 5) }));
     Object.assign(g, {
-      placed: [{ id: 900, build: "viaduct", x: cells[0].x, y: cells[0].y, r: 1, cells, progress: 1, built: true, stage: 3, store: [], input: [], worker: null, supply: null }], nextId: 901,
+      placed: [], nextId: 901,
       paths: {}, bridges: {}, earth: {}, ramps: {}, belts: undefined, rail: undefined, citizens: [], robots: undefined, trips: undefined,
       towns: [town(1, "Amont", ports[0]), town(2, "Aval", ports[1])], links: [{ id: 1, a: 1, b: 2, kind: "boat", item: "wood", acc: 0 }],
-      inventory: { size: 60, slots: ["wood", "stone", "gravel", "rail", "sleeper", "steel", "iron_ingot", "plank", "locomotive", "wagon", "coal"].map((id) => ({ id, n: 600 })) },
+      inventory: { size: 60, slots: ["wood", "stone", "gravel", "rail", "sleeper", "steel", "iron_ingot", "plank", "locomotive", "wagon", "coal", "brick", "glass", "copper_ingot", "rope", "cutstone", "tool", "lime", "cement", "beam", "charcoal"].map((id) => ({ id, n: 600 })) },
       player: { ...(g.player as object), x: at.x - 6, y: at.y - 6 }, noFog: true,
     });
   });
   await wait(3500);
-  await stand({ x: at.x - 5, y: at.y - 4 });
+  await stand({ x: at.x - 5, y: at.y - 6 });
+  // in hand: dry land, then the river
+  await p.click('[data-tab="build"]');
+  await wait(300);
+  for (const cat of await p.ask("[...document.querySelectorAll('.i2-cat[data-cat]')].map((e) => e.dataset.cat).filter((c) => c !== 'search')")) {
+    await p.click(`[data-cat="${cat}"]`);
+    await wait(150);
+    if (await p.ask("!!document.querySelector('[data-card=\"viaduct\"]')")) break;
+  }
+  console.log("card:", await p.ask("[...document.querySelectorAll('[data-card=\"viaduct\"]')].map((e) => [e.title, e.innerText].join(' | ')).join()"));
+  await p.click('[data-card="viaduct"]');
+  const hand = () => p.ask("({ why: __jeu.hand.why, note: __jeu.hand.note, turn: __jeu.hand.turn })");
+  await p.mouse(at.x - 13.5, at.y - 9.5);
+  await wait(500);
+  await p.shot("in-hand-dry");
+  console.log("dry:", await hand());
+  await p.mouse(at.x + 0.5, at.y + 0.5);
+  await wait(500);
+  await p.shot("in-hand-river");
+  const there = await hand();
+  check("in hand over the river it says a good place", /Bonne place/.test(there.note) && !there.why, there);
+  await p.page.mouse.down();
+  await wait(60);
+  await p.page.mouse.up();
+  await wait(600);
+  const laid = await state(`(() => { const p = s.placed.find((p) => p.build === "viaduct"); return p && { id: p.id, r: p.r, over: Object.keys(p.over ?? {}).length, x: Math.min(...p.cells.map((c) => c.x)), y: Math.min(...p.cells.map((c) => c.y)) }; })()`);
+  check("it is placed over the river", laid?.over > 0 && laid.x === at.x - 2 && laid.y === at.y - 2, laid ?? await said());
+  await p.page.keyboard.press("Escape");
+  await state("(Object.assign(s.placed.find((p) => p.build === 'viaduct'), { built: true, progress: 1, stage: 3 }), 1)");
+  await wait(1500);
   await away();
   await p.shot("alone");
-  check("an old save opens with its deck laid", (await state("Object.keys(s.decks ?? {}).length")) === 5);
+  check("its deck is laid", (await state("Object.keys(s.decks ?? {}).length")) === 5);
+  // its window
+  await p.mouse(at.x + 0.5, at.y + 0.5, 1.5);
+  await p.page.keyboard.press("KeyF");
+  await wait(700);
+  if (!await p.ask("/plus vite/.test(document.body.innerText)")) await p.page.mouse.click(...Object.values(await p.ask("({ x: __jeu.pointer.x, y: __jeu.pointer.y })")) as [number, number]), await wait(700);
+  await p.shot("window");
+  const words = await p.ask("[...document.querySelectorAll('.z-extras, [class*=extra], .i2-house')].map((e) => e.innerText).join(' / ')");
+  check("its window says what it gives and what is missing", /relie des rails aux deux bouts/i.test(words) && /24 cases/.test(words), words);
+  await p.page.keyboard.press("Escape");
+  await wait(300);
   for (let i = 0; i < 2; i++) await p.page.mouse.wheel({ deltaY: 120 }), await wait(200);
-  await p.click("Chemins");
+  await p.click('[data-tab="paths"]').catch(() => p.click("Chemins"));
   await wait(300);
   await p.click("Rails");
-  // too short first: refused, the missing tiles lit
-  await stand({ x: at.x - 4, y: at.y - 8 });
-  console.log("short tip:", await drag({ x: at.x, y: at.y - 9 }, south[1], "too-short"));
-  check("too short is refused", !(await state(`s.paths["${at.x},${at.y - 3}"]`)), await said());
-  await p.click("Pont bas");
-  await stand({ x: at.x - 5, y: at.y - 14 });
-  console.log("south tip:", await drag(south[0], south[1], "rails-drawn"), await said());
-  await stand({ x: at.x - 5, y: at.y + 14 });
-  console.log("north tip:", await drag(north[0], north[1]), await said());
-  await p.click("Canal");
-  await stand({ x: at.x, y: at.y - 5 });
-  console.log("canal tip:", await drag(canal[0], canal[1], "canal-drawn"), await said());
-  const made = await state(`({ rails: Object.values(s.paths).filter((t) => t === "rail").length, decks: Object.keys(s.decks).length, water: s.canals?.["${at.x},${at.y}"], cut: s.links[0].cut })`);
-  check("rails joined at both ends, water under the middle arch", made.rails >= 50 && made.decks > 10 && made.water !== undefined, made);
+  // the line asks for no option: the high arches go on by themselves
+  await stand({ x: at.x - 14, y: at.y - 5 });
+  console.log("west tip:", await drag(west[0], west[1], "rails-drawn"), await said());
+  await stand({ x: at.x + 14, y: at.y - 5 });
+  console.log("east tip:", await drag(east[0], east[1]), await said());
+  const made = await state(`({ rails: Object.values(s.paths).filter((t) => t === "rail").length, decks: Object.keys(s.decks).length, cut: s.links[0].cut })`);
+  check("rails joined at both ends, the arches go on", made.rails >= 50 && made.decks > 10, made);
   await p.click('[data-hand="drop"]').catch(() => {});
   await away();
   await wait(1200);
@@ -72,7 +103,7 @@ try {
   const send = (a: unknown) => p.ask(`__jeu.session.dispatch(${JSON.stringify(a)}).filter((e) => e.type === "refused").map((e) => e.text).join()`);
   for (const ys of [[1, 2, 0, 3], [-1, -2, 0, -3]]) {
     for (const dy of ys) {
-      const no = await send({ type: "rail", op: "station", x: at.x, y: (dy > 0 || ys[0] > 0 ? south[0].y : north[0].y) + dy });
+      const no = await send({ type: "rail", op: "station", x: (ys[0] > 0 ? west[0].x : east[0].x) + dy, y: at.y });
       if (!no) break;
       console.log("station", dy, no);
     }
@@ -82,12 +113,12 @@ try {
   console.log("train:", await send({ type: "rail", op: "train", station: st[0], wagons: 1 }));
   const id = await state("s.rail.trains[0]?.id");
   console.log("schedule:", await send({ type: "rail", op: "schedule", id, stops: st.map((station: number) => ({ station, until: "time", seconds: 2 })) }));
-  await stand({ x: at.x - 6, y: at.y - 4 });
+  await stand({ x: at.x - 5, y: at.y - 6 });
   await away();
   const seen = () => p.ask(`(() => { const all = [...__iso.scene.list.wanted.values()]; const near = (t, r) => Math.abs(t.x - ${at.x}) < r && Math.abs(t.y - ${at.y}) < r;
     return { train: all.filter((t) => /^net:train:.*:[0-9]+$/.test(t.id) && near(t, 3)).length, boat: all.filter((t) => /^net:mover:1:/.test(t.id) && near(t, 2.6)).length }; })()`);
   let over = 0, under = 0, both = 0;
-  const end = Date.now() + 130_000;
+  const end = Date.now() + 110_000;
   while (Date.now() < end && both < 4) {
     const n = await seen();
     if (n.train >= 2 && n.boat) both++, await p.shot("train-and-boat");
