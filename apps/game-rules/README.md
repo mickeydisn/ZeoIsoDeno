@@ -6,9 +6,15 @@ shows the production chain and its problems. The rules are data, never code.
 ## Open it
 `deno task start`, then `/game-rules/`.
 
+Every section of a file has a form: the hand-written ones (items, recipes, buildings, researches, settings)
+and a generic one for the rest, which reads the shape of the data from all the ages (`web/ui/schema.ts`,
+`web/ui/valueEditor.ts`). No raw JSON to type; a new top-level key gets its own section. The editor is in
+English, the game content stays in French.
+
 ## Where things live
 - Rules (data): `iso-config/game-rules/<name>.json`
 - Rule engine (pure): `libs/engine/game/` (format and checks: `rules.ts`, notes: `RULES.md`)
+- Page: `web/`; checks said in plain words: `problems.ts`
 - API: `configFiles.ts` (`/game-rules/api/...`, saves are refused when the file changed meanwhile)
 - Tests and the robot player: `tests/` (`longRobot.ts` plays the real rules, step by step)
 

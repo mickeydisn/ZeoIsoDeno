@@ -1,70 +1,88 @@
-/** Les mots de la page, en français simple. */
+/** The words of the page. */
 import type { SectionId } from "../types.ts";
+import { labelOf } from "./schema.ts";
 
 export interface SectionInfo {
   id: SectionId;
   label: string;
   icon: string;
-  /** Une phrase pour dire à quoi ça sert. */
+  /** One sentence saying what it is for. */
   hint: string;
-  /** La clé du tableau dans le JSON, s'il y en a un. */
+  /** The top-level key of the JSON, if there is one. */
   key?: string;
-  /** "form" : tableau + fiche ; "json" : une zone de texte JSON ; "special" : une vue à part. */
-  mode: "form" | "json" | "special";
+  /** "form": table + form; "list": the same, built from the data; "object": one form in the middle; "special": its own view. */
+  mode: "form" | "list" | "object" | "special";
 }
 
+const s = (id: string, label: string, icon: string, mode: SectionInfo["mode"], hint: string): SectionInfo => ({ id, label, icon, mode, hint, key: id });
+
 export const SECTIONS: SectionInfo[] = [
-  { id: "items", label: "Objets", icon: "🪵", hint: "Tout ce que le joueur peut porter : bois, pierre, corde...", key: "items", mode: "form" },
-  { id: "recipes", label: "Recettes", icon: "🧪", hint: "Ce qu'on fabrique, avec quoi, et en combien de temps.", key: "recipes", mode: "form" },
-  { id: "builds", label: "Bâtiments", icon: "🏠", hint: "Ce qu'on peut poser : coût, rôle, débit.", key: "builds", mode: "form" },
-  { id: "unlocks", label: "Recherches", icon: "💡", hint: "Les idées à chercher pendant qu'on construit.", key: "unlocks", mode: "form" },
-  { id: "settings", label: "Réglages", icon: "⚙️", hint: "Les chiffres du jeu : sac, portée, vitesse...", mode: "form" },
-  { id: "chain", label: "Chaîne de production", icon: "🔗", hint: "Qui fabrique quoi, et combien il en faut.", mode: "special" },
-  { id: "harvest", label: "Cueillette", icon: "🌳", hint: "Ce que donne chaque arbre, rocher ou plante.", key: "harvest", mode: "json" },
-  { id: "objectives", label: "Objectifs", icon: "🎯", hint: "Les 3 lignes d'objectifs du joueur.", key: "objectives", mode: "json" },
-  { id: "ages", label: "Âges", icon: "⏳", hint: "Les grandes étapes du jeu.", key: "ages", mode: "json" },
-  { id: "texts", label: "Textes", icon: "💬", hint: "Les phrases que le joueur lit.", key: "texts", mode: "json" },
-  { id: "all", label: "Tout le fichier (JSON)", icon: "📄", hint: "Le fichier entier, pour les experts.", mode: "json" },
+  s("items", "Items", "🪵", "form", "Everything the player can carry: wood, stone, rope..."),
+  s("recipes", "Recipes", "🧪", "form", "What is made, from what, and how long it takes."),
+  s("builds", "Buildings", "🏠", "form", "What can be placed: cost, role, rate."),
+  s("unlocks", "Researches", "💡", "form", "The ideas to research while building."),
+  s("settings", "Settings", "⚙️", "object", "The numbers of the game: bag, reach, speed..."),
+  { id: "chain", label: "Production chain", icon: "🔗", hint: "Who makes what, and how many are needed.", mode: "special" },
+  s("harvest", "Harvest", "🌳", "list", "What each tree, rock or plant gives."),
+  s("objectives", "Objectives", "🎯", "list", "The player's lines of objectives."),
+  s("ages", "Ages", "⏳", "list", "The big steps of the game."),
+  s("orders", "Orders", "📦", "list", "What the capsule asks for."),
+  s("links", "Links", "🔀", "list", "Routes that carry goods between buildings."),
+  s("neighbours", "Neighbours", "🤝", "list", "The villages to trade with."),
+  s("biomes", "Biomes", "🗺️", "list", "The lands and what they give."),
+  s("parts", "Capsule parts", "🧩", "list", "The parts of the capsule to find and repair."),
+  s("relics", "Relics", "🏺", "list", "Places to discover."),
+  s("prefabs", "Prefabs", "🏘️", "list", "Ready-made groups of buildings."),
+  s("skills", "Skills", "🎓", "list", "The starting skills."),
+  s("difficulties", "Difficulties", "🔥", "list", "The difficulty levels."),
+  s("townLevels", "Town levels", "🏙️", "list", "What second towns ask at each level."),
+  s("levelCosts", "Level costs", "⬆️", "list", "The cost of each building level."),
+  s("planets", "Planets", "🪐", "list", "The other worlds."),
+  s("travel", "Travel", "🛸", "object", "Flights to the other worlds."),
+  s("launch", "Launch", "🚀", "object", "What the rocket needs."),
+  s("levels", "Building levels", "📈", "object", "What a building gains with each level."),
+  s("weather", "Weather", "🌧️", "object", "Rain, fog and snow."),
+  s("start", "Start", "🏁", "object", "How a game starts."),
+  s("texts", "Texts", "💬", "object", "The sentences the player reads (in French)."),
+  { id: "file", label: "File info", icon: "📄", hint: "Version and description of this file.", mode: "object" },
 ];
 
-export const sectionOf = (id: SectionId) => SECTIONS.find((s) => s.id === id)!;
+/** Keys of the file shown in "File info" ("needs" is in the File panel). */
+export const FILE_KEYS = ["version", "description", "age"];
 
-export const ROLES: [string, string][] = [
-  ["table", "Établi (on y fabrique)"],
-  ["fire", "Feu (attire les habitants)"],
-  ["home", "Hutte (loge des habitants)"],
-  ["depot", "Réserve (on y dépose)"],
-  ["post", "Poste (un habitant y travaille)"],
-  ["totem", "Totem (change d'âge)"],
-  ["decor", "Décor (attrait)"],
-  ["house", "Maison (âge 2)"],
-  ["other", "Autre"],
-];
-export const roleLabel = (r: string) => ROLES.find((x) => x[0] === r)?.[1].split(" (")[0] ?? r;
+/** Every section, plus one for any top-level key of the data that is not listed above. */
+export function sectionsFor(game: Record<string, unknown>): SectionInfo[] {
+  const known = new Set([...SECTIONS.map((x) => x.id), ...FILE_KEYS, "needs"]);
+  const extra = Object.entries(game).filter(([k]) => !known.has(k))
+    .map(([k, v]) => s(k, labelOf(k), "🧩", Array.isArray(v) && v.every((x) => x && typeof x === "object") ? "list" : "object", ""));
+  return [...SECTIONS, ...extra];
+}
 
-/** Un nombre avec une virgule : 3,0 */
-export const fr = (n: number, digits = 1) => n.toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
-/** Un nombre simple : 12 ou 12,5 */
-export const num = (n: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+export const sectionOf = (id: SectionId): SectionInfo => SECTIONS.find((x) => x.id === id) ?? s(id, labelOf(id), "🧩", "list", "");
+
+/** A number with a fixed number of decimals: 3.0 */
+export const fixed = (n: number, digits = 1) => n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
+/** A plain number: 12 or 12.5 */
+export const num = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2, useGrouping: false });
 
 export const SETTINGS: { key: string; label: string; unit: string; help: string; min: number; max: number; step: number }[] = [
-  { key: "bagSize", label: "Cases du sac", unit: "cases", help: "Combien de piles le joueur porte.", min: 1, max: 100, step: 1 },
-  { key: "harvestReach", label: "Portée de cueillette", unit: "cases", help: "À quelle distance on prend une plante.", min: 0.5, max: 20, step: 0.1 },
-  { key: "placeReach", label: "Portée de pose", unit: "cases", help: "À quelle distance on pose un bâtiment.", min: 1, max: 40, step: 0.5 },
-  { key: "tableReach", label: "Portée de l'établi", unit: "cases", help: "À quelle distance on fabrique.", min: 0.5, max: 20, step: 0.5 },
-  { key: "workReach", label: "Portée de travail", unit: "cases", help: "À quelle distance on construit.", min: 0.5, max: 20, step: 0.5 },
-  { key: "gestureSeconds", label: "Durée d'un geste", unit: "secondes", help: "Un coup de hache, un coup de main.", min: 0.1, max: 10, step: 0.1 },
-  { key: "citizenSpeed", label: "Vitesse des habitants", unit: "cases par seconde", help: "Plus c'est grand, plus ils marchent vite.", min: 0.1, max: 20, step: 0.1 },
-  { key: "carry", label: "Charge d'un porteur", unit: "pièces", help: "Ce qu'un habitant porte en un voyage.", min: 1, max: 100, step: 1 },
-  { key: "dropSeconds", label: "Temps pour déposer", unit: "secondes", help: "Le temps passé à la réserve.", min: 0, max: 30, step: 0.5 },
-  { key: "arrivalFirst", label: "Premier habitant", unit: "secondes", help: "Il arrive après ce temps, quand un feu et un lit existent.", min: 0, max: 3600, step: 1 },
-  { key: "appealCap", label: "Effet maximal de l'attrait", unit: "part", help: "Ce que le décor peut retirer au plus au temps entre deux arrivées (0,3 = 30 %).", min: 0, max: 0.3, step: 0.05 },
-  { key: "arrivalEvery", label: "Habitants suivants", unit: "secondes", help: "Le temps entre deux arrivées.", min: 1, max: 3600, step: 1 },
-  { key: "arrivalDistance", label: "Distance d'arrivée", unit: "cases", help: "D'où ils arrivent, au plus loin.", min: 1, max: 200, step: 1 },
-  { key: "windowSeconds", label: "Fenêtre des statistiques", unit: "secondes", help: "La « dernière minute » des chiffres.", min: 5, max: 3600, step: 5 },
-  { key: "upgradeBack", label: "Rendu à l'amélioration", unit: "part", help: "Part de l'ancien coût rendue.", min: 0, max: 1, step: 0.05 },
-  { key: "fuelCap", label: "Réserve de combustible", unit: "pièces", help: "Ce qu'un générateur garde.", min: 1, max: 1000, step: 1 },
-  { key: "beltPerMin", label: "Débit d'un tapis", unit: "par minute", help: "Pièces transportées par minute.", min: 1, max: 10000, step: 10 },
-  { key: "beltPower", label: "Courant d'un tapis", unit: "unités", help: "Ce qu'un tapis demande au réseau.", min: 0, max: 100, step: 1 },
-  { key: "trailSteps", label: "Passages pour un sentier", unit: "passages", help: "Vide : l'herbe ne s'use pas.", min: 1, max: 100000, step: 1 },
+  { key: "bagSize", label: "Bag slots", unit: "slots", help: "How many stacks the player carries.", min: 1, max: 100, step: 1 },
+  { key: "harvestReach", label: "Harvest reach", unit: "tiles", help: "How far away a plant can be taken.", min: 0.5, max: 20, step: 0.1 },
+  { key: "placeReach", label: "Placing reach", unit: "tiles", help: "How far away a building can be placed.", min: 1, max: 40, step: 0.5 },
+  { key: "tableReach", label: "Workbench reach", unit: "tiles", help: "How far away one can craft.", min: 0.5, max: 20, step: 0.5 },
+  { key: "workReach", label: "Work reach", unit: "tiles", help: "How far away one can build.", min: 0.5, max: 20, step: 0.5 },
+  { key: "gestureSeconds", label: "Gesture time", unit: "seconds", help: "One axe blow, one hand gesture.", min: 0.1, max: 10, step: 0.1 },
+  { key: "citizenSpeed", label: "Citizen speed", unit: "tiles per second", help: "The higher, the faster they walk.", min: 0.1, max: 20, step: 0.1 },
+  { key: "carry", label: "Carrier load", unit: "pieces", help: "What a citizen carries in one trip.", min: 1, max: 100, step: 1 },
+  { key: "dropSeconds", label: "Drop time", unit: "seconds", help: "Time spent at the depot.", min: 0, max: 30, step: 0.5 },
+  { key: "arrivalFirst", label: "First citizen", unit: "seconds", help: "Arrives after this time, once a fire and a bed exist.", min: 0, max: 3600, step: 1 },
+  { key: "appealCap", label: "Maximum appeal effect", unit: "share", help: "The most that decor can take off the time between two arrivals (0.3 = 30 %).", min: 0, max: 0.3, step: 0.05 },
+  { key: "arrivalEvery", label: "Next citizens", unit: "seconds", help: "Time between two arrivals.", min: 1, max: 3600, step: 1 },
+  { key: "arrivalDistance", label: "Arrival distance", unit: "tiles", help: "How far away they come from, at most.", min: 1, max: 200, step: 1 },
+  { key: "windowSeconds", label: "Statistics window", unit: "seconds", help: "The \"last minute\" of the numbers.", min: 5, max: 3600, step: 5 },
+  { key: "upgradeBack", label: "Refund on upgrade", unit: "share", help: "Share of the old cost given back.", min: 0, max: 1, step: 0.05 },
+  { key: "fuelCap", label: "Fuel reserve", unit: "pieces", help: "What a generator holds.", min: 1, max: 1000, step: 1 },
+  { key: "beltPerMin", label: "Belt rate", unit: "per minute", help: "Pieces carried per minute.", min: 1, max: 10000, step: 10 },
+  { key: "beltPower", label: "Belt power", unit: "units", help: "What a belt asks from the grid.", min: 0, max: 100, step: 1 },
+  { key: "trailSteps", label: "Steps to make a trail", unit: "steps", help: "Empty: grass does not wear.", min: 1, max: 100000, step: 1 },
 ];

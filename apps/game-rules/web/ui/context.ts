@@ -1,32 +1,36 @@
-/** Ce que les morceaux de la page se partagent : le document en cours et les calculs qui en viennent. */
+/** What the parts of the page share: the open document and what is computed from it. */
 import type { ChainResult } from "../../../../libs/engine/game/chain.ts";
 import type { Rules } from "../../../../libs/engine/game/types.ts";
 import type { Doc, SectionId, ServerState } from "../types.ts";
 
 export interface Ctx {
-  /** Le JSON du fichier. Les morceaux le modifient en place, champ par champ : un champ inconnu reste. */
+  /** The JSON of the file. The parts change it in place, field by field: an unknown field stays. */
   doc: Doc;
-  /** Ce que cet âge a le droit d'utiliser : lui et les âges dont il dépend, mis ensemble. */
+  /** What this age may use: itself and the ages it depends on, merged. */
   usable: Doc;
-  /** Tout le jeu lu par checkRules (avec les valeurs par défaut) : sert aux noms et aux calculs. */
+  /** Every age merged (raw, no defaults): the generic editor reads the shape of the data from it. */
+  game: Doc;
+  /** The names of the rules files. */
+  phases: string[];
+  /** The whole game read by checkRules (with defaults): for names and computations. */
   rules: Rules;
   chain: ChainResult;
   server: ServerState;
-  /** Le document vient de changer : tout est recontrôlé et les listes sont redessinées (pas la fiche ouverte). */
+  /** The document changed: everything is checked again and the lists redrawn (not the open form). */
   changed(): void;
-  /** Idem, et la fiche est aussi redessinée (une ligne ajoutée ou retirée, un rôle changé). */
+  /** Same, and the form is redrawn too (a row added or removed, a role changed). */
   rerender(): void;
   go(section: SectionId, index?: number): void;
 }
 
-/** Le nom d'un objet, pour les phrases. */
+/** The name of an item, for sentences. */
 export const itemName = (ctx: Ctx, id: string): string => ctx.rules.items.find((i) => i.id === id)?.name ?? id;
 
-/** Les sources d'un objet, pour l'affichage : toutes les cueillettes à la main en une seule ligne (la meilleure). */
+/** The sources of an item, for display: every hand harvest as one line (the best one). */
 export function shownSources(sources: import("../../../../libs/engine/game/chain.ts").Source[]) {
   const hands = sources.filter((s) => s.kind === "hand");
   const rest = sources.filter((s) => s.kind !== "hand");
   if (!hands.length) return rest;
   const best = hands.reduce((a, s) => (s.perMin > a.perMin ? s : a));
-  return [{ ...best, label: "À la main" }, ...rest];
+  return [{ ...best, label: "By hand" }, ...rest];
 }

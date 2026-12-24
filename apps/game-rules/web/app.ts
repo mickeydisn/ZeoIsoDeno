@@ -18,11 +18,12 @@ import { renderChain } from "./ui/chainView.ts";
 import { type Form, rowForm, settingsForm } from "./ui/forms.ts";
 import { iconImg } from "./ui/itemIcons.ts";
 import { renderIssues, type Where } from "./ui/issues.ts";
-import { jsonSection } from "./ui/jsonSection.ts";
-import { SECTIONS, sectionOf } from "./ui/labels.ts";
+import { FILE_KEYS, sectionOf, type SectionInfo, sectionsFor } from "./ui/labels.ts";
+import { englishLabel } from "./ui/english.ts";
+import { blankFor, examplesAt, labelOf, nextNumberId, type Obj } from "./ui/schema.ts";
+import { dictFields, objectFields, valueControl } from "./ui/valueEditor.ts";
+import { field, numberField, textField } from "./ui/fields.ts";
 import { renderTable } from "./ui/table.ts";
-
-const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
 export class RulesApp {
   private server: ServerState = { rules: {}, buildings: [], looks: [] };
@@ -39,7 +40,6 @@ export class RulesApp {
   private problemDoc: Doc = {};
   /** Tous les âges ensemble. */
   private game: Doc = {};
-  private jsonError = "";
   private form: Form | null = null;
   private ctx!: Ctx;
   private statusTimer: ReturnType<typeof setTimeout> | undefined;
@@ -48,11 +48,17 @@ export class RulesApp {
     this.ctx = {
       doc: this.doc,
       usable: {},
+      game: {},
+      phases: [],
       rules: checkRules({}).rules,
       chain: chain(checkRules({}).rules),
       server: this.server,
       changed: () => this.changed(),
-      rerender: () => (this.changed(), this.renderForm()),
+      rerender: () => {
+        this.changed();
+        if (this.sectionInfo().mode === "object") this.renderStage(true);
+        else this.redrawForm();
+      },
       go: (s, i) => this.go(s, i),
     };
     this.bindButtons();
@@ -60,14 +66,14 @@ export class RulesApp {
       this.server = await fetchState();
       this.ctx.server = this.server;
       const names = phaseOrder(this.files()).order;
-      if (!names.length) return this.status("Aucun fichier de règles trouvé.", "error");
+      if (!names.length) return this.status("No rules file found.", "error");
       this.renderFiles();
       const at = ruleAddress(location.hash);
       await this.load(at && names.includes(at.file) ? at.file : names[0]);
       this.openAddress();
       addEventListener("hashchange", () => void this.openAddress());
     } catch (e) {
-      this.status(`Impossible de lire les règles : ${(e as Error).message}`, "error");
+      this.status(`Cannot read the rules: ${(e as Error).message}`, "error");
     }
   }
 
@@ -79,10 +85,10 @@ export class RulesApp {
     this.rev = r.rev;
     this.setDoc(r.value);
     this.saved = JSON.stringify(this.doc);
-    this.jsonError = "";
-    if (this.section === "all" || ((this.section === "settings" || this.section === "texts") && !this.doc[this.section])) this.section = "items";
+    this.recompute();
+    if (!this.visibleSections().some((s) => s.id === this.section)) this.section = "items";
     this.refreshAll();
-    this.status(`« ${name} » est ouvert.`);
+    this.status(`"${name}" is open.`);
   }
 
   /** "#<file>/<build id>" (a link from Voxel Building): that building's row. */
@@ -90,7 +96,7 @@ export class RulesApp {
     const at = ruleAddress(location.hash);
     if (!at || !this.server.rules[at.file]) return;
     if (at.file !== this.name) {
-      if (this.dirty) return this.status("Enregistre d'abord tes changements.", "error");
+      if (this.dirty) return this.status("Save your changes first.", "error");
       await this.load(at.file);
     }
     const index = this.rows_("builds").findIndex((r) => r.id === at.id);
@@ -107,7 +113,6 @@ export class RulesApp {
   }
 
   private async save(): Promise<void> {
-    if (this.jsonError) return this.status(`Pas enregistré : le JSON n'est pas valide (${this.jsonError}).`, "error");
     try {
       const out = await saveRules(this.name, this.doc, this.rev);
       this.rev = out.rev;
@@ -115,7 +120,7 @@ export class RulesApp {
       this.saved = JSON.stringify(this.doc);
       this.server.rules[this.name] = JSON.stringify(out.value);
       this.refreshAll();
-      this.status(out.changed ? `Enregistré. Recharge le jeu pour voir le changement.` : "Rien n'a changé dans le fichier.", "ok");
+      this.status(out.changed ? `Saved. Reload the game to see the change.` : "Nothing changed in the file.", "ok");
     } catch (e) {
       this.status((e as Error).message, "error", true);
     }
@@ -127,9 +132,8 @@ export class RulesApp {
 
   private revert(): void {
     this.setDoc(JSON.parse(this.saved));
-    this.jsonError = "";
     this.refreshAll();
-    this.status("Les changements sont annulés.");
+    this.status("Changes reverted.");
   }
 
   // ---------- recalcul ----------
@@ -142,8 +146,8 @@ export class RulesApp {
     this.renderIssuesBox();
     this.updateConfig();
     this.form?.calc();
-    // le tableau et la chaîne suivent les frappes ; les réglages et les zones JSON gardent leur place (le curseur y est)
-    if (["items", "recipes", "builds", "unlocks", "chain"].includes(this.section)) this.renderStage(true);
+    // the tables and the chain follow the typing; the forms in the middle stay (the cursor is there)
+    if (this.sectionInfo().mode !== "object") this.renderStage(true);
   }
 
   /** Tous les âges, avec celui qui est ouvert tel qu'il est à l'écran. */
@@ -161,10 +165,14 @@ export class RulesApp {
     this.problemDoc = found.value;
     this.game = mergePhases(files).value;
     this.ctx.usable = mergePhases(phaseClosure(files, this.name)).value;
+    this.ctx.game = this.game;
+    this.ctx.phases = Object.keys(files);
     const { rules } = checkRules(this.game);
     this.ctx.rules = rules;
     try {
-      this.ctx.chain = chain(rules);
+      const c = chain(rules);
+      for (const it of c.items) for (const x of [...it.sources, ...it.uses]) x.label = englishLabel(x.label);
+      this.ctx.chain = c;
     } catch (e) {
       console.warn("chain:", e);
     }
@@ -182,6 +190,22 @@ export class RulesApp {
 
   private sectionInfo() {
     return sectionOf(this.section);
+  }
+
+  private visibleSections(): SectionInfo[] {
+    return sectionsFor(this.game).filter((s) => {
+      if (s.id === "file" || s.id === "chain" || s.mode === "form") return true;
+      // a single object shows in the age that writes it, a list in every age (to add to it)
+      return s.mode === "object" ? this.doc[s.id] !== undefined : this.game[s.id] !== undefined;
+    });
+  }
+
+  /** Redraws the open form, keeping where it was scrolled to. */
+  private redrawForm(): void {
+    const box = byId("inspector");
+    const top = box.scrollTop;
+    this.renderForm();
+    box.scrollTop = top;
   }
 
   private rows(): Row[] {
@@ -222,14 +246,14 @@ export class RulesApp {
       const n = this.problems.length && (this.problemPhase || this.name) === name ? this.problems.length : 0;
       const needs = needsOf(files[name]);
       box.append(h("button", {
-        type: "button", class: `menu-item${current ? " is-active" : ""}`, title: needs.length ? `Dépend de ${needs.join(", ")}` : "Le premier âge : il ne dépend de rien", onclick: () => !current && void this.switchFile(name),
-      }, h("span", { class: "name" }, name), current && this.dirty ? h("span", { class: "dirty-dot", title: "Pas enregistré" }) : null,
-      h("span", { class: `badge ${n ? "err" : "used"}`, title: n ? `${n} à corriger` : "Aucun problème" }, n ? `${n} à corriger` : "bon")));
+        type: "button", class: `menu-item${current ? " is-active" : ""}`, title: needs.length ? `Depends on ${needs.join(", ")}` : "The first age: it depends on nothing", onclick: () => !current && void this.switchFile(name),
+      }, h("span", { class: "name" }, name), current && this.dirty ? h("span", { class: "dirty-dot", title: "Not saved" }) : null,
+      h("span", { class: `badge ${n ? "err" : "used"}`, title: n ? `${n} to fix` : "No problem" }, n ? `${n} to fix` : "ok")));
     }
   }
 
   private async switchFile(name: string): Promise<void> {
-    if (this.dirty && !confirmTwice(byId("fileList"), `Tu as des changements pas enregistrés. Clique encore pour les perdre.`, this.status.bind(this))) return;
+    if (this.dirty && !confirmTwice(byId("fileList"), `You have unsaved changes. Click again to lose them.`, this.status.bind(this))) return;
     await this.load(name);
     this.renderFiles();
   }
@@ -237,10 +261,8 @@ export class RulesApp {
   private renderSections(): void {
     const box = byId("sectionList");
     box.replaceChildren();
-    for (const s of SECTIONS) {
-      // les réglages et les textes sont dans l'âge qui les écrit (le premier)
-      if ((s.id === "settings" || s.id === "texts") && !this.doc[s.id]) continue;
-      const count = s.key && Array.isArray(this.doc[s.key]) ? this.doc[s.key].length : s.id === "texts" ? Object.keys(this.doc.texts ?? {}).length : null;
+    for (const s of this.visibleSections()) {
+      const count = s.id === "texts" ? Object.keys(this.doc.texts ?? {}).length : s.mode === "form" || s.mode === "list" ? this.doc[s.id]?.length ?? 0 : null;
       box.append(h("button", {
         type: "button", class: `menu-item section-btn${s.id === this.section ? " is-active" : ""}`, title: s.hint, dataset: { section: s.id },
         onclick: () => this.go(s.id),
@@ -255,30 +277,10 @@ export class RulesApp {
     byId("stageHint").textContent = info.hint;
     const scroll = stage.scrollTop;
     const bar = byId("addBar");
-    bar.hidden = !(info.mode === "form" && info.key);
-    if (!bar.hidden && !bar.dataset.ready) this.buildAddBar(bar);
-    // les zones de texte JSON ne sont pas redessinées pendant la frappe
-    if (info.mode === "json") {
-      if (keepScroll && stage.querySelector(".json-area")) return;
-      const key = info.key;
-      stage.replaceChildren(jsonSection({
-        title: info.label,
-        hint: info.id === "all"
-          ? "Le fichier entier. Les champs inconnus de la page sont ici aussi."
-          : `${info.hint} Modifie le texte : il est contrôlé à chaque frappe, et rien n'est enregistré avant « Enregistrer ».`,
-        get: () => (key ? this.doc[key] : this.doc),
-        set: (v) => {
-          if (key) this.doc[key] = v;
-          else if (v && typeof v === "object" && !Array.isArray(v)) this.setDoc(v as Doc);
-          else return this.setJsonError("il faut un objet { ... }");
-          this.changed();
-        },
-        onError: (m) => this.setJsonError(m),
-      }));
-      return;
-    }
-    if (info.id === "settings") {
-      stage.replaceChildren(settingsForm(this.ctx));
+    bar.hidden = !(info.mode === "form" || info.mode === "list");
+    if (!bar.hidden && bar.dataset.ready !== info.id) this.buildAddBar(bar);
+    if (info.mode === "object") {
+      stage.replaceChildren(this.objectForm(info));
     } else if (info.id === "chain") {
       stage.replaceChildren(renderChain(this.ctx, (id) => this.go("items", this.rows_("items").findIndex((r) => r.id === id))));
     } else {
@@ -297,10 +299,23 @@ export class RulesApp {
     return this.doc[sectionOf(section).key!] ?? [];
   }
 
-  private setJsonError(m: string): void {
-    this.jsonError = m;
-    this.renderIssuesBox();
-    this.updateConfig();
+  /** A section that is one object, edited in the middle of the page. */
+  private objectForm(info: SectionInfo): HTMLElement {
+    if (info.id === "settings") return settingsForm(this.ctx);
+    const box = h("div", { class: "form object-form" });
+    if (info.id === "file") {
+      for (const key of FILE_KEYS) {
+        if (this.doc[key] === undefined) continue;
+        const control = typeof this.doc[key] === "number" ? numberField(this.ctx, this.doc, key) : textField(this.ctx, this.doc, key, { area: true });
+        box.append(field(labelOf(key), control, key === "version" ? "The format of the file: leave it as it is." : ""));
+      }
+      return box;
+    }
+    const value = this.doc[info.id];
+    if (info.id === "texts") return dictFields(this.ctx, value as Obj, ["texts"]);
+    if (info.id === "weather") return dictFields(this.ctx, value as Obj, ["weather"]);
+    box.append(value && typeof value === "object" && !Array.isArray(value) ? objectFields(this.ctx, value as Obj, [info.id]) : valueControl(this.ctx, this.doc, info.id, [info.id]));
+    return box;
   }
 
   /** Fiche de la ligne choisie (colonne de droite). */
@@ -310,21 +325,23 @@ export class RulesApp {
     const info = this.sectionInfo();
     this.form = null;
     body.replaceChildren();
-    if (info.mode !== "form" || !info.key) {
-      title.textContent = "Fiche";
-      body.append(h("p", { class: "hint" }, info.id === "settings" ? "Les réglages se modifient au milieu de la page." : "Choisis une partie avec des lignes (Objets, Recettes, Bâtiments, Recherches) pour voir sa fiche."));
+    if ((info.mode !== "form" && info.mode !== "list") || !info.key) {
+      title.textContent = "Details";
+      body.append(h("p", { class: "hint" }, info.mode === "object" ? "This section is edited in the middle of the page." : "Pick a section with rows to see the details of a row."));
       return;
     }
     const rows = this.rows();
     const i = Math.max(0, Math.min(this.selected[info.id] ?? 0, rows.length - 1));
     const r = rows[i];
     if (!r) {
-      title.textContent = "Fiche";
-      body.append(h("p", { class: "hint" }, "Rien n'est choisi."));
+      title.textContent = "Details";
+      body.append(h("p", { class: "hint" }, "Nothing is selected."));
       return;
     }
-    title.replaceChildren(info.id === "items" ? iconImg(String(r.id), 24) : "", String(r.name ?? r.id));
-    this.form = rowForm(info.id, this.ctx, r);
+    title.replaceChildren(info.id === "items" ? iconImg(String(r.id), 24) : "", String(r.name ?? r.id ?? [r.sheet, r.label].filter(Boolean).join(" · ")));
+    this.form = info.mode === "list"
+      ? { el: objectFields(this.ctx, r as Obj, [info.id, "[]"], { readonly: ["id"] }), calc: () => {} }
+      : rowForm(info.id, this.ctx, r);
     if (!this.form) return;
     if (info.id === "builds") body.append(voxelLinks(r as { id: string; building: string }));
     body.append(this.form.el, this.deleteButton(info.id, i));
@@ -332,13 +349,13 @@ export class RulesApp {
   }
 
   private deleteButton(section: SectionId, index: number): HTMLElement {
-    const btn = h("button", { type: "button", class: "danger", id: "btnDelete" }, "Supprimer cette ligne");
+    const btn = h("button", { type: "button", class: "danger", id: "btnDelete" }, "Delete this row");
     let armed = false;
     btn.addEventListener("click", () => {
       if (!armed) {
         armed = true;
-        btn.textContent = "Sûr ? Clique encore pour supprimer";
-        setTimeout(() => ((armed = false), (btn.textContent = "Supprimer cette ligne")), 4000);
+        btn.textContent = "Sure? Click again to delete";
+        setTimeout(() => ((armed = false), (btn.textContent = "Delete this row")), 4000);
         return;
       }
       this.rows_(section).splice(index, 1);
@@ -349,31 +366,44 @@ export class RulesApp {
     return btn;
   }
 
+  /** The "add a row" bar. A list whose ids are words asks for one; numbers follow on; some have no id. */
   private buildAddBar(bar: HTMLElement): void {
-    bar.dataset.ready = "1";
-    const input = h("input", { type: "text", id: "newId", placeholder: "nom court, sans espace (ex. corde_fine)", autocomplete: "off", spellcheck: false }) as HTMLInputElement;
+    const section = this.section;
+    bar.dataset.ready = section;
+    const ids = examplesAt(this.game, [section, "[]", "id"]);
+    const kind = this.sectionInfo().mode === "form" || ids.some((x) => typeof x === "string") ? "word" : ids.length ? "number" : "none";
+    const input = h("input", { type: "text", id: "newId", placeholder: "short name, no spaces (e.g. fine_rope)", autocomplete: "off", spellcheck: false }) as HTMLInputElement;
     const add = () => {
       const id = input.value.trim();
-      const info = this.sectionInfo();
-      if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) return this.status("Pour le nom court : lettres, chiffres, _ et - seulement.", "error");
-      if ((this.game[info.key!] as Row[] ?? []).some((r) => r.id === id)) return this.status(`« ${id} » existe déjà.`, "error");
+      if (kind === "word") {
+        if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) return this.status("For the short name: letters, digits, _ and - only.", "error");
+        if ((this.game[section] as Row[] ?? []).some((r) => String(r.id) === id)) return this.status(`"${id}" already exists.`, "error");
+      }
       const first = this.ctx.usable.items?.[0]?.id ?? "";
-      const make: Partial<Record<SectionId, Row>> = {
-        items: { id, name: id, stack: 20 },
-        recipes: { id, name: id, at: "hand", in: [{ id: first, n: 1 }], out: { id: first, n: 1 }, seconds: 3 },
-        builds: { id, name: id, building: this.server.buildings[0] ?? "", look: this.server.looks[0] ?? "", cost: [], role: "other", age: this.doc.ages?.[0]?.id ?? 1, seconds: 3 },
-        unlocks: { id, name: id, text: "", cost: [{ id: first, n: 1 }], seconds: 6, effects: {} },
+      const make: Partial<Record<SectionId, () => Row>> = {
+        items: () => ({ id, name: id, stack: 20 }),
+        recipes: () => ({ id, name: id, at: "hand", in: [{ id: first, n: 1 }], out: { id: first, n: 1 }, seconds: 3 }),
+        builds: () => ({ id, name: id, building: this.server.buildings[0] ?? "", look: this.server.looks[0] ?? "", cost: [], role: "other", age: this.doc.ages?.[0]?.id ?? 1, seconds: 3 }),
+        unlocks: () => ({ id, name: id, text: "", cost: [{ id: first, n: 1 }], seconds: 6, effects: {} }),
       };
-      const rows: Row[] = (this.doc[info.key!] ??= []);
-      rows.push(make[info.id]!);
-      this.selected[info.id] = rows.length - 1;
+      const row = make[section]?.() ?? blankFor(this.game, [section, "[]"]) as Row;
+      if (!make[section]) {
+        if (kind === "word") {
+          row.id = id;
+          if ("name" in row) row.name = id;
+        } else if (kind === "number") row.id = nextNumberId(this.game[section] as Row[]);
+      }
+      const rows: Row[] = (this.doc[section] ??= []);
+      rows.push(row);
+      this.selected[section] = rows.length - 1;
       input.value = "";
       this.changed();
       this.renderForm();
-      this.status(`« ${id} » est ajouté en bas de la liste.`, "ok");
+      this.status("A row was added at the bottom of the list.", "ok");
     };
     input.addEventListener("keydown", (e) => e.key === "Enter" && add());
-    bar.append(h("label", { for: "newId" }, "Ajouter :"), input, h("button", { type: "button", id: "btnAdd", onclick: add }, "＋ Ajouter"));
+    const button = h("button", { type: "button", id: "btnAdd", onclick: add }, "＋ Add");
+    bar.replaceChildren(...(kind === "word" ? [h("label", { htmlFor: "newId" }, "Add:"), input, button] : [button]));
   }
 
   private renderIssuesBox(): void {
@@ -383,7 +413,7 @@ export class RulesApp {
     } catch (e) {
       console.warn("balance:", e);
     }
-    renderIssues(byId("issuesBox"), { problems: this.problems, warnings, jsonError: this.jsonError, doc: this.game, problemDoc: this.problemDoc, go: (w: Where, doc: Doc) => void this.goTo(w, doc) });
+    renderIssues(byId("issuesBox"), { problems: this.problems, warnings, doc: this.game, problemDoc: this.problemDoc, go: (w: Where, doc: Doc) => void this.goTo(w, doc) });
   }
 
   // ---------- boutons, état ----------
@@ -394,7 +424,7 @@ export class RulesApp {
     byId("configDirty").hidden = !dirty;
     (byId("btnSave") as HTMLButtonElement).disabled = !dirty;
     (byId("btnRevert") as HTMLButtonElement).disabled = !dirty;
-    byId("dirtyText").textContent = dirty ? "Pas enregistré" : "Enregistré";
+    byId("dirtyText").textContent = dirty ? "Not saved" : "Saved";
     byId("dirtyText").classList.toggle("is-dirty", dirty);
     const needs = needsOf(this.doc);
     byId("needsList").replaceChildren(...Object.keys(this.server.rules).filter((n) => n !== this.name).map((n) => {
@@ -413,7 +443,7 @@ export class RulesApp {
     byId("btnSave").addEventListener("click", () => void this.save());
     byId("btnRevert").addEventListener("click", () => this.revert());
     byId("btnReload").addEventListener("click", () => {
-      if (this.dirty && !confirmTwice(byId("btnReload"), "Tu as des changements pas enregistrés. Clique encore sur Recharger pour les perdre.", this.status.bind(this))) return;
+      if (this.dirty && !confirmTwice(byId("btnReload"), "You have unsaved changes. Click Reload again to lose them.", this.status.bind(this))) return;
       void this.reload();
     });
     addEventListener("keydown", (e) => {

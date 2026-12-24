@@ -9,7 +9,7 @@ import type { Ctx } from "./context.ts";
 import { itemName, shownSources } from "./context.ts";
 import { stackLine } from "./forms.ts";
 import { iconImg } from "./itemIcons.ts";
-import { fr, num } from "./labels.ts";
+import { fixed, num } from "./labels.ts";
 
 /** Les objets d'amont et d'aval de `id`, en suivant les recettes et les ateliers. */
 function related(ctx: Ctx, id: string): Set<string> {
@@ -35,15 +35,15 @@ export function renderChain(ctx: Ctx, onItem: (id: string) => void): HTMLElement
   const root = h("div", { class: "chain" });
   const cards = new Map<string, HTMLElement>();
   const cols = h("div", { class: "chain-cols" });
-  const titles = { raw: ["Matières brutes", "On les prend dans le monde"], made: ["Transformés", "Fabriqués avec autre chose"], final: ["Produits finis", "Rien ne s'en sert"] } as const;
+  const titles = { raw: ["Raw materials", "Taken from the world"], made: ["Processed", "Made from something else"], final: ["Final products", "Nothing uses them"] } as const;
   for (const level of ["raw", "made", "final"] as const) {
     const col = h("div", { class: "chain-col" }, h("h3", {}, titles[level][0]), h("p", { class: "hint" }, titles[level][1]));
     for (const it of ctx.chain.items.filter((i) => i.level === level)) {
       const card = h("div", { class: "chain-card", tabIndex: 0, dataset: { item: it.id } },
         h("div", { class: "card-head" }, iconImg(it.id, 32), h("b", {}, it.name)),
-        ...shownSources(it.sources).slice(0, 4).map((s) => h("div", { class: "src" }, `↑ ${s.label} : ${num(s.perMin)}/min`)),
-        ...it.uses.slice(0, 4).map((u) => h("div", { class: "use" }, `↓ ${u.label}${u.perMin ? ` : ${num(u.perMin)}/min` : u.n ? ` : ${u.n}` : ""}`)),
-        !it.sources.length ? h("div", { class: "warn-line" }, "Personne ne le produit") : null,
+        ...shownSources(it.sources).slice(0, 4).map((s) => h("div", { class: "src" }, `↑ ${s.label}: ${num(s.perMin)}/min`)),
+        ...it.uses.slice(0, 4).map((u) => h("div", { class: "use" }, `↓ ${u.label}${u.perMin ? `: ${num(u.perMin)}/min` : u.n ? `: ${u.n}` : ""}`)),
+        !it.sources.length ? h("div", { class: "warn-line" }, "Nobody produces it") : null,
       );
       const light = (on: boolean) => {
         const set = on ? related(ctx, it.id) : null;
@@ -62,30 +62,30 @@ export function renderChain(ctx: Ctx, onItem: (id: string) => void): HTMLElement
   root.append(cols);
 
   // rapports
-  const rep = h("section", { class: "chain-block" }, h("h3", {}, "Combien de producteurs il faut"));
-  if (!ctx.chain.ratios.length) rep.append(h("p", { class: "hint" }, "Aucun atelier dans les règles : rien à comparer."));
+  const rep = h("section", { class: "chain-block" }, h("h3", {}, "How many producers are needed"));
+  if (!ctx.chain.ratios.length) rep.append(h("p", { class: "hint" }, "No workshop in the rules: nothing to compare."));
   for (const q of ctx.chain.ratios) {
     rep.append(h("p", { class: "ratio" },
-      h("b", {}, q.workshopName), " : ", iconImg(q.item, 22), `${num(q.needPerMin)} ${itemName(ctx, q.item)}/min = `,
-      h("b", {}, `${fr(q.exact)} × ${q.supplier}`), ` (${num(q.supplierPerMin)}/min chacun) → il en faut `, h("b", { class: q.fromPost && q.count > 4 ? "bad" : "" }, String(q.count))));
+      h("b", {}, q.workshopName), ": ", iconImg(q.item, 22), `${num(q.needPerMin)} ${itemName(ctx, q.item)}/min = `,
+      h("b", {}, `${fixed(q.exact)} × ${q.supplier}`), ` (${num(q.supplierPerMin)}/min each) → needed: `, h("b", { class: q.fromPost && q.count > 4 ? "bad" : "" }, String(q.count))));
   }
   root.append(rep);
 
   // porteur
-  const car = h("section", { class: "chain-block" }, h("h3", {}, "Un porteur"),
-    h("p", { class: "hint" }, `Il porte ${ctx.rules.settings.carry} pièces et marche ${ctx.rules.settings.citizenSpeed} case par seconde. Plus la réserve est loin, moins il en rapporte.`));
-  const t = h("table", { class: "rows small" }, h("thead", {}, h("tr", {}, h("th", {}, "Distance"), h("th", {}, "Pièces par minute"))));
+  const car = h("section", { class: "chain-block" }, h("h3", {}, "A carrier"),
+    h("p", { class: "hint" }, `Carries ${ctx.rules.settings.carry} pieces and walks ${ctx.rules.settings.citizenSpeed} tiles per second. The farther the depot, the less it brings back.`));
+  const t = h("table", { class: "rows small" }, h("thead", {}, h("tr", {}, h("th", {}, "Distance"), h("th", {}, "Pieces per minute"))));
   const tb = h("tbody", {});
-  for (const r of ctx.chain.carrier) tb.append(h("tr", {}, h("td", {}, `${r.distance} cases`), h("td", {}, String(r.perMin))));
+  for (const r of ctx.chain.carrier) tb.append(h("tr", {}, h("td", {}, `${r.distance} tiles`), h("td", {}, String(r.perMin))));
   t.append(tb);
   car.append(t);
   root.append(car);
 
   // coût complet
-  const cost = h("section", { class: "chain-block" }, h("h3", {}, "Coût complet en matières brutes"));
-  const ct = h("table", { class: "rows small" }, h("thead", {}, h("tr", {}, h("th", {}, "Quoi"), h("th", {}, "Coût écrit"), h("th", {}, "En matières brutes"))));
+  const cost = h("section", { class: "chain-block" }, h("h3", {}, "Full cost in raw materials"));
+  const ct = h("table", { class: "rows small" }, h("thead", {}, h("tr", {}, h("th", {}, "What"), h("th", {}, "Written cost"), h("th", {}, "In raw materials"))));
   const cb = h("tbody", {});
-  for (const [kind, list] of [["Bâtiment", ctx.chain.builds], ["Recherche", ctx.chain.unlocks]] as const) {
+  for (const [kind, list] of [["Building", ctx.chain.builds], ["Research", ctx.chain.unlocks]] as const) {
     for (const c of list) cb.append(h("tr", {}, h("td", {}, h("small", {}, `${kind} `), h("b", {}, c.name)), h("td", {}, stackLine(ctx, c.cost)), h("td", {}, stackLine(ctx, c.raw))));
   }
   ct.append(cb);

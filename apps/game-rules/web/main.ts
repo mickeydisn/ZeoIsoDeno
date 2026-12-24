@@ -9,5 +9,5 @@ import { RulesApp } from "./app.ts";
 
 void new RulesApp().start();
 mountAppNav("game-rules");
-mountHelpToggle("game-rules", undefined, "Aide");
+mountHelpToggle("game-rules", undefined, "Help");
 rememberSections("game-rules");

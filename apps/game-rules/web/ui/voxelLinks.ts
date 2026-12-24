@@ -14,7 +14,7 @@ export function ruleAddress(hash: string): { file: string; id: string } | null {
 export function voxelLinks(build: { id: string; building: string }): HTMLElement {
   const links = modelsOfBuild(build).map((model) => {
     const href = () => appHref(`/asset-voxel-building/#${model}`);
-    const a = h("a", { class: "btn", href: href(), target: "_blank", title: `Voir ${model} en 3D` }, `Voxel Building : ${model} ↗`);
+    const a = h("a", { class: "btn", href: href(), target: "_blank", title: `See ${model} in 3D` }, `Voxel Building : ${model} ↗`);
     askServer().then(() => a.href = href());
     return a;
   });

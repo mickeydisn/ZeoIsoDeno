@@ -50,7 +50,7 @@ export function selectField(ctx: Ctx, obj: Row, key: string, options: [string, s
   const cur = obj[key] === undefined ? "" : String(obj[key]);
   if (o.blank !== undefined) sel.append(h("option", { value: "" }, o.blank));
   const known = options.some(([v]) => v === cur);
-  if (!known && cur !== "") sel.append(h("option", { value: cur }, `${cur} (inconnu)`));
+  if (!known && cur !== "") sel.append(h("option", { value: cur }, `${cur} (unknown)`));
   for (const [v, label] of options) sel.append(h("option", { value: v }, label));
   sel.value = cur;
   sel.addEventListener("change", () => {
@@ -69,33 +69,4 @@ export function checkField(ctx: Ctx, label: string, checked: boolean, onSet: (on
     ctx.changed();
   });
   return h("label", { class: "check" }, box, label);
-}
-
-/**
- * Le pli « Autres champs (JSON) » : tout ce que la ligne a en plus des champs connus de la page.
- * Rien n'est effacé ; on peut les modifier ici.
- */
-export function extrasFold(ctx: Ctx, row: Row, known: string[]): HTMLElement {
-  const pick = () => Object.fromEntries(Object.entries(row).filter(([k]) => !known.includes(k)));
-  const extras = pick();
-  const area = h("textarea", { rows: 4, spellcheck: false, class: "mono" }) as HTMLTextAreaElement;
-  area.value = JSON.stringify(extras, null, 2);
-  const msg = h("p", { class: "hint" }, Object.keys(extras).length ? "Des champs que cette page ne connaît pas : ils sont gardés." : "Rien en plus pour l'instant.");
-  area.addEventListener("input", () => {
-    try {
-      const v = JSON.parse(area.value || "{}");
-      if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("il faut un objet { ... }");
-      for (const k of Object.keys(pick())) delete row[k];
-      for (const [k, val] of Object.entries(v)) if (!known.includes(k)) row[k] = val;
-      msg.textContent = "Champs en plus enregistrés dans la fiche.";
-      msg.classList.remove("bad");
-      ctx.changed();
-    } catch (e) {
-      msg.textContent = `JSON pas valide : ${(e as Error).message}`;
-      msg.classList.add("bad");
-    }
-  });
-  const fold = h("details", { class: "fold" }, h("summary", {}, "Autres champs (JSON)", Object.keys(extras).length ? h("span", { class: "count" }, String(Object.keys(extras).length)) : null), area, msg);
-  if (Object.keys(extras).length) fold.open = true;
-  return fold;
 }

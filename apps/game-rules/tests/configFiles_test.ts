@@ -1,6 +1,6 @@
 /**
  * Le magasin des règles, sur un dossier temporaire (jamais le vrai iso-config) :
- * lecture, enregistrement, refus en français, champ inconnu protégé, 409, création, suppression.
+ * lecture, enregistrement, refus en clair, champ inconnu protégé, 409, création, suppression.
  *
  *   deno test -A apps/game-rules/tests/configFiles_test.ts
  */
@@ -10,7 +10,7 @@ import { CONFIG_HANDLERS } from "../../../libs/server/registry.ts";
 import { ConfigStore } from "../../../libs/server/config/store.ts";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { addGameRulesRoutes } from "../configFiles.ts";
-import { frenchProblem, lostFields } from "../problemsFr.ts";
+import { lostFields, plainProblem } from "../problems.ts";
 
 const fixture = new URL("../../../libs/engine/game/tests/fixtures/rules.json", import.meta.url);
 const rulesText = formatRules(checkRules(JSON.parse(Deno.readTextFileSync(fixture))).rules);
@@ -71,16 +71,16 @@ Deno.test("enregistrer : changer un débit ne change que cette ligne du fichier"
   assertStringIncludes(diff[0][1], '"perMin": 13');
 });
 
-Deno.test("refus : un objet inconnu dans un coût, dit en français", async () => {
+Deno.test("refus : un objet inconnu dans un coût, dit en clair", async () => {
   await using t = await sandbox();
   const got = await t.call("/configs/essai");
   const v = structuredClone(got.body.value);
   v.builds[2].cost = [{ id: "fantome", n: 3 }];
   const res = await t.put("essai", v, got.body.rev);
   assertEquals(res.status, 400);
-  assertStringIncludes(res.body.error, "« fantome »");
-  assertStringIncludes(res.body.error, "n'existe pas");
-  assertStringIncludes(res.body.error, "coût");
+  assertStringIncludes(res.body.error, '"fantome"');
+  assertStringIncludes(res.body.error, "does not exist");
+  assertStringIncludes(res.body.error, "cost");
   // le fichier n'a pas bougé
   assertEquals(await Deno.readTextFile(`${t.root}/iso-config/game-rules/essai.json`), rulesText);
 });
@@ -122,15 +122,15 @@ Deno.test("un âge qui dépend d'un autre : accepté, mais l'inverse et la suppr
   assertEquals(early.status, 400);
   assertStringIncludes(early.body.error, "(essai)");
   // une boucle, un âge absent, et effacer un âge dont un autre dépend
-  assertStringIncludes((await t.put("essai", { ...got.body.value, needs: ["suite"] }, got.body.rev)).body.error, "boucle");
-  assertStringIncludes((await t.put("suite", { ...next, needs: ["rien"] })).body.error, "« rien »");
+  assertStringIncludes((await t.put("essai", { ...got.body.value, needs: ["suite"] }, got.body.rev)).body.error, "loop");
+  assertStringIncludes((await t.put("suite", { ...next, needs: ["rien"] })).body.error, '"rien"');
   assertEquals((await t.call("/configs/essai", { method: "DELETE" })).status, 400);
 });
 
-Deno.test("frenchProblem et lostFields", () => {
+Deno.test("plainProblem et lostFields", () => {
   const doc = { builds: [{ id: "a", name: "Un poste" }] };
-  assertEquals(frenchProblem('builds[0].cost[1]: unknown item "x"', doc), "Bâtiment « Un poste » (n° 1), coût ligne 2 : l'objet « x » n'existe pas (regarde la liste des objets).");
-  assertEquals(frenchProblem("texts.far: missing", doc), "Texte « far » : il manque.");
+  assertEquals(plainProblem('builds[0].cost[1]: unknown item "x"', doc), 'Building "Un poste" (#1), cost line 2: the item "x" does not exist (see the list of items).');
+  assertEquals(plainProblem("texts.far: missing", doc), 'Text "far": it is missing.');
   assertEquals(lostFields({ a: 1, b: [{ c: 2, d: 3 }] }, { a: 1, b: [{ c: 2 }] }), ["b[0].d"]);
   assert(lostFields({ a: 1 }, { a: 1, z: 2 }).length === 0);
 });

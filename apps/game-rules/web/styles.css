@@ -81,10 +81,6 @@ table.rows.small td { padding: 5px 10px; }
 .btn.play { background: var(--ok); border-color: var(--ok); color: #10200a; font-weight: 700; font-size: 20px; min-height: 56px; text-decoration: none; justify-content: center; }
 .btn.play:hover { filter: brightness(1.1); }
 .config-sec .file-actions button { min-height: 44px; }
-.json-section { display: flex; flex-direction: column; gap: 8px; height: 100%; }
-.json-area { flex: 1; min-height: 320px; width: 100%; font-size: 14px; font-weight: 400; line-height: 1.4; resize: none; white-space: pre; }
-.json-msg.bad { color: var(--danger); font-weight: 600; }
-
 /* ---------- 5. chaîne ---------- */
 .chain-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .chain-col h3, .chain-block h3 { margin: 0; font-size: 16px; }
@@ -115,3 +111,15 @@ table.rows.small td { padding: 5px 10px; }
 #issueList li.warn .tag { color: var(--warn); }
 #issueList li.err { color: var(--text); }
 .form .field-row { align-items: flex-start; }
+
+/* ---------- 7. generic forms ---------- */
+.sub-card { display: flex; flex-direction: column; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); min-width: 0; }
+.sub-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+.card-list { display: flex; flex-direction: column; gap: 8px; }
+.field-removable { display: flex; align-items: flex-start; gap: 6px; }
+.field-removable > .field { flex: 1; min-width: 0; }
+.nullable { display: flex; flex-direction: column; gap: 6px; }
+.stack-row > input[type="text"] { flex: 1; width: auto; }
+.form input[type="text"], .form select, .form input[type="search"] { width: 100%; min-width: 0; }
+.object-form { max-width: 720px; }
+.form [hidden] { display: none; }

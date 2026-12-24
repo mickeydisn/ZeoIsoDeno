@@ -10,7 +10,7 @@
  * `game` (tous les âges mis ensemble, dans l'ordre de `needs`) est lu par le jeu au démarrage : ne pas changer ce champ.
  * Un âge est toujours contrôlé avec les autres : ce qui manquerait à un âge qui en dépend est refusé.
  * Écrire passe par le magasin de configs (domaine « game-rules ») : un fichier faux est refusé.
- * Avant lui, la route refuse en français (objet inconnu...) et refuse un champ que le code ne connaît
+ * Avant lui, la route refuse avec une phrase en anglais (objet inconnu...) et refuse un champ que le code ne connaît
  * pas (le magasin l'effacerait sans rien dire).
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
@@ -23,7 +23,7 @@ import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, nameParam, writerOf } from "../../libs/server/config/http.ts";
 import { ConfigError, type ConfigStore } from "../../libs/server/config/store.ts";
 import { readBuildings } from "../../libs/server/building/buildings.ts";
-import { frenchProblem, lostFields } from "./problemsFr.ts";
+import { lostFields, plainProblem } from "./problems.ts";
 
 export const GAME_RULES_API = "/game-rules/api";
 /** Les bâtiments posables du jeu (plans et aspects), qui ne sont pas encore un domaine du magasin. */
@@ -44,15 +44,15 @@ export async function jsonNames(dir: string): Promise<string[]> {
 export function checkBeforeWrite(files: PhaseFiles): void {
   const { problems, phase, value } = checkPhases(files);
   if (problems.length) {
-    const lines = problems.slice(0, 6).map((p) => frenchProblem(p, value));
-    const more = problems.length > 6 ? ` (et ${problems.length - 6} autres)` : "";
-    throw new ConfigError(400, `Enregistrement refusé${phase ? ` (${phase})` : ""}. ${lines.join(" ")}${more}`);
+    const lines = problems.slice(0, 6).map((p) => plainProblem(p, value));
+    const more = problems.length > 6 ? ` (and ${problems.length - 6} more)` : "";
+    throw new ConfigError(400, `Save refused${phase ? ` (${phase})` : ""}. ${lines.join(" ")}${more}`);
   }
   const lost = lostFields(value, JSON.parse(formatRules(checkRules(value).rules)));
   if (lost.length) {
     throw new ConfigError(
       400,
-      `Enregistrement refusé : le jeu ne connaît pas encore ces champs et les effacerait : ${lost.slice(0, 6).join(", ")}${lost.length > 6 ? "…" : ""}.`,
+      `Save refused: the game does not know these fields yet and would erase them: ${lost.slice(0, 6).join(", ")}${lost.length > 6 ? "…" : ""}.`,
     );
   }
 }
@@ -88,10 +88,10 @@ export function addGameRulesRoutes(router: Router, store: ConfigStore = configSt
     const name = nameParam(ctx);
     if (!name) return;
     const entry = await store.read("game-rules", name);
-    if (!entry) return fail(ctx, 404, `${name}.json introuvable`);
+    if (!entry) return fail(ctx, 404, `${name}.json not found`);
     ctx.response.headers.set("ETag", `"${entry.rev}"`);
     const { problems, value } = checkPhases(await readPhases(store));
-    ctx.response.body = { name, rev: entry.rev, value: entry.value, problems: problems.map((p) => frenchProblem(p, value)) };
+    ctx.response.body = { name, rev: entry.rev, value: entry.value, problems: problems.map((p) => plainProblem(p, value)) };
   });
 
   router.put(`${GAME_RULES_API}/configs/:name`, async (ctx) => {
@@ -102,7 +102,7 @@ export function addGameRulesRoutes(router: Router, store: ConfigStore = configSt
       try {
         body = JSON.parse(await ctx.request.body.text());
       } catch (e) {
-        throw new ConfigError(400, `JSON illisible : ${(e as Error).message}`);
+        throw new ConfigError(400, `Unreadable JSON: ${(e as Error).message}`);
       }
       checkBeforeWrite({ ...await readPhases(store), [name]: body });
       const create = ctx.request.url.searchParams.has("new");

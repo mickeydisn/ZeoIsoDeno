@@ -2,7 +2,9 @@
 /** La boîte « À corriger » (erreurs qui bloquent) et « À regarder » (avertissements). */
 import { h } from "../../../../libs/web/dom.ts";
 import type { BalanceIssue } from "../../../../libs/engine/game/chain.ts";
-import { frenchProblem } from "../../problemsFr.ts";
+import { plainProblem } from "../../problems.ts";
+import { englishWarning } from "./english.ts";
+import { sectionsFor } from "./labels.ts";
 import type { Doc, SectionId } from "../types.ts";
 
 export interface Where {
@@ -12,8 +14,8 @@ export interface Where {
 
 /** De quelle fiche parle un problème de checkRules ? (`builds[3].cost` -> Bâtiments, ligne 3) */
 export function locate(problem: string, doc: Doc): Where {
-  const m = problem.match(/^(items|recipes|builds|unlocks|harvest|objectives|ages)\[(\d+)\]/);
-  if (m) return { section: m[1] as SectionId, index: Number(m[2]) };
+  const m = problem.match(/^(\w+)\[(\d+)\]/);
+  if (m && sectionsFor(doc).some((s) => s.id === m[1])) return { section: m[1], index: Number(m[2]) };
   if (problem.startsWith("settings")) return { section: "settings" };
   if (problem.startsWith("texts")) return { section: "texts" };
   const o = problem.match(/^(item|build|recipe|unlock) (\S+?)[:\s]/);
@@ -24,7 +26,8 @@ export function locate(problem: string, doc: Doc): Where {
   }
   if (problem.startsWith("objective")) return { section: "objectives" };
   if (problem.startsWith("age")) return { section: "ages" };
-  return { section: "all" };
+  const top = problem.match(/^\w+/)?.[0] ?? "";
+  return { section: sectionsFor(doc).some((s) => s.id === top) ? top : "file" };
 }
 
 /** Où ouvrir un avertissement de balanceIssues. */
@@ -33,20 +36,19 @@ export function locateIssue(i: BalanceIssue, doc: Doc): Where {
   return { section: i.section, index: idx >= 0 ? idx : undefined };
 }
 
-export function renderIssues(box: HTMLElement, o: { problems: string[]; warnings: BalanceIssue[]; jsonError: string; doc: Doc; problemDoc: Doc; go: (w: Where, doc: Doc) => void }): void {
-  const count = o.problems.length + (o.jsonError ? 1 : 0);
-  box.querySelector("#issueCount")!.textContent = `${count} à corriger · ${o.warnings.length} à regarder`;
+export function renderIssues(box: HTMLElement, o: { problems: string[]; warnings: BalanceIssue[]; doc: Doc; problemDoc: Doc; go: (w: Where, doc: Doc) => void }): void {
+  const count = o.problems.length;
+  box.querySelector("#issueCount")!.textContent = `${count} to fix · ${o.warnings.length} to check`;
   box.querySelector("#issueCount")!.classList.toggle("has-errors", count > 0);
   const list = box.querySelector("#issueList")!;
   list.replaceChildren();
-  if (o.jsonError) list.append(h("li", { class: "err" }, h("span", { class: "tag" }, "À corriger"), `JSON pas valide : ${o.jsonError}`));
   for (const p of o.problems) {
     list.append(h("li", { class: "err" },
-      h("button", { type: "button", class: "link", onclick: () => o.go(locate(p, o.problemDoc), o.problemDoc) }, h("span", { class: "tag" }, "À corriger"), frenchProblem(p, o.problemDoc))));
+      h("button", { type: "button", class: "link", onclick: () => o.go(locate(p, o.problemDoc), o.problemDoc) }, h("span", { class: "tag" }, "To fix"), plainProblem(p, o.problemDoc))));
   }
   for (const w of o.warnings) {
     list.append(h("li", { class: "warn" },
-      h("button", { type: "button", class: "link", onclick: () => o.go(locateIssue(w, o.doc), o.doc) }, h("span", { class: "tag" }, "À regarder"), w.text)));
+      h("button", { type: "button", class: "link", onclick: () => o.go(locateIssue(w, o.doc), o.doc) }, h("span", { class: "tag" }, "To check"), englishWarning(w.text))));
   }
-  if (!list.children.length) list.append(h("li", { class: "ok" }, "Tout est bon : rien à corriger."));
+  if (!list.children.length) list.append(h("li", { class: "ok" }, "All good: nothing to fix."));
 }

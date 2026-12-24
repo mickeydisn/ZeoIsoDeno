@@ -20,5 +20,5 @@ export interface LoadedRules {
   problems: string[];
 }
 
-export type SectionId =
-  | "items" | "recipes" | "harvest" | "builds" | "unlocks" | "objectives" | "ages" | "settings" | "texts" | "chain" | "all";
+/** A section of the page: a top-level key of the file, or "chain" / "file". */
+export type SectionId = string;
