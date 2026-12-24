@@ -136,7 +136,9 @@ function make(bot: Bot, pile: number, build: string, near: { x: number; y: numbe
     // a recipe of a later age (cut stone out of concrete, age 9) is no way to make it now
     const reach = (reached[bot.s.age] ??= reachAt(bot.rules, bot.s.age).items);
     const hand = bot.rules.recipes.find((r) => r.out.id === c.id && !r.optional && (r.at === "hand" || r.at === "slab") && r.in.every((i) => reach.has(i.id)));
-    if (hand && !bot.sources(c.id).length) handMade(bot, pile, hand, c.n, build);
+    // what a workshop of the camp makes already (cloth at the loom) is not made by hand out of wool
+    const shop = bot.s.placed.some((p) => p.built && bot.rules.builds.find((b) => b.id === p.build)!.workshop?.out.some((o) => o.id === c.id));
+    if (hand && !shop && !bot.sources(c.id).length) handMade(bot, pile, hand, c.n, build);
     else fetch(bot, pile, c.id, c.n, build);
   }
   const tf = bot.time;

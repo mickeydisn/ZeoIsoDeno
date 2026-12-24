@@ -20,6 +20,7 @@ function game() {
   const size = 400, seen: Record<string, true> = { ...p.s.seen_areas };
   for (let x = -size / 32; x <= size / 32; x++) for (let y = -size / 32; y <= size / 32; y++) seen[`${x},${y}`] = true;
   p.s.seen_areas = seen;
+  p.s.neighbours = undefined; // the robot may have sent some already
   return p;
 }
 
@@ -51,7 +52,7 @@ Deno.test("the village sends its goods to the reserves, again and again", () => 
   const s = p.s, item = village.gives[0].id;
   const held = () => s.placed.reduce((n, q) => n + (q.store.find((x) => x.id === item)?.n ?? 0), 0);
   for (const q of s.placed) q.store = []; // room in every reserve
-  s.time = s.neighbours![village.id].gift!;
+  s.time = Math.ceil(s.neighbours![village.id].gift!); // the villages are looked at on a whole second
   const c = { s, rules, events: [] } as unknown as Ctx;
   stepVillages(c, 0.25);
   assertEquals(held(), village.gives[0].n, "a hamlet sends its goods once");

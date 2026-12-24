@@ -79,6 +79,11 @@ async function research(id: string): Promise<void> {
   say(known, id, known ? `found out in ${time} s of game` : `NOT found out after ${time} s: ${JSON.stringify(await p.ask("__jeu.session.state.research ?? null"))}`, read(card));
 }
 
+/** Other places to try: along the water, or round about. */
+const around = (mid: At, shore: boolean): Promise<At[]> => p.ask(`(() => { const l = __iso.land(), wet = (x, y) => l.land.wetTile(x, y), out = [], X = Math.floor(${mid.x}), Y = Math.floor(${mid.y}), R = ${shore ? 45 : 14};
+  for (let x = -R; x <= R; x++) for (let y = -R; y <= R; y++) { const a = X + x, b = Y + y; if (wet(a, b) || ${shore} && !(wet(a + 2, b) || wet(a - 2, b) || wet(a, b + 2) || wet(a, b - 2))) continue; if ((x + 99) % 3 || (y + 99) % 3) continue; out.push({ x: a + 0.5, y: b + 0.5, d: Math.hypot(x, y) }); }
+  return out.sort((p, q) => p.d - q.d).slice(0, 40); })()`);
+
 /** The path tool dragged over these tiles. */
 async function drag(road: At[]): Promise<number> {
   const tiles = () => p.ask("Object.keys(__jeu.session.state.paths).length"), before = await tiles();
@@ -107,7 +112,18 @@ async function building(def: BuildDef): Promise<void> {
   await wait(150);
   const why = await p.ask("__jeu.hand.why || ''");
   await p.page.mouse.down(), await wait(60), await p.page.mouse.up(), await wait(350);
-  const q = (await state()).placed.find((x) => x.id >= before && x.build === def.id);
+  let q = (await state()).placed.find((x) => x.id >= before && x.build === def.id);
+  for (const at of q ? [] : await around(mid, !!def.needWater)) {
+    // refused there: he tries other places, like a player who moves the mouse until it is green
+    if (left() < 20) break;
+    await put({ x: at.x, y: at.y - (def.needWater ? 0 : 2) });
+    await p.mouse(at.x, at.y);
+    await wait(120);
+    if (!await p.ask("!!__jeu.hand.tool") || await p.ask("__jeu.hand.why || ''")) continue;
+    await p.page.mouse.down(), await wait(60), await p.page.mouse.up(), await wait(350);
+    q = (await state()).placed.find((x) => x.id >= before && x.build === def.id);
+    if (q) break;
+  }
   await p.page.keyboard.press("Escape");
   if (!q) return await p.shot(`${def.id}-refused`), say(false, def.id, `not placed: ${why || await p.ask("[...document.querySelectorAll('.jeu-message, .jeu-messages, [class*=toast]')].map((x) => x.innerText).join(' | ')")}`);
   let done = false;
@@ -120,7 +136,8 @@ async function building(def: BuildDef): Promise<void> {
     }
   }
   if (!done) return await p.shot(`${def.id}-notbuilt`), say(false, def.id, "placed, not built:", (await find(q.id))?.progress ?? "", read(await words("[data-dialog=building]")), told.join("; "));
-  const laid = spot.road.length ? await drag(spot.road) : 0;
+  const moved = !q.cells.some((x) => spot.cells.some((y) => x.x === y.x && x.y === y.y));
+  const laid = spot.road.length && !moved ? await drag(spot.road) : 0;
   let crew = "";
   if (placesOf(def) || def.porters) {
     const at = async () => (await state()).citizens.filter((z) => z.job === q.id || z.depot === q.id && z.job !== null).length;
@@ -205,6 +222,7 @@ try {
   await p.shot(`age${age}`);
   say(true, "loaded", { age: (await state()).age, people: (await state()).citizens.length }, "quests:", read(await words(".jeu-quests, .jeu-todo, [class*=quest]")));
   const news = rules.unlocks.filter((u) => (u.age ?? 1) === age);
+  await know(rules.unlocks.filter((u) => (u.age ?? 1) < age).map((u) => u.id)); // what the robot left behind it
   if (part === 1) {
     // a try of a few things only: the other researches are given
     if (only.length) await know(news.filter((u) => !only.includes(u.id)).map((u) => u.id));

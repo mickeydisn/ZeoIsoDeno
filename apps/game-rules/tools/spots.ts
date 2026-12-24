@@ -15,6 +15,8 @@ for await (const line of Deno.stdin.readable.pipeThrough(new TextDecoderStream()
   if (!line) continue;
   const { state, build } = JSON.parse(line), def = robot.def(build);
   robot.s = state;
-  const spot = robot.land.spot(def, robot.land.camp);
+  // a vein far from the camp is an outpost, as for the robot
+  const vein = def.extractor && robot.land.source(def.extractor.item);
+  const spot = robot.land.spot(def, robot.land.camp) ?? (vein ? robot.land.spot(def, vein, true) : null);
   console.log(JSON.stringify(spot && { ...spot, cost: robot.cost(def) }));
 }
