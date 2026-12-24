@@ -2,6 +2,7 @@ import { DrawContext } from "../type.ts";
 import { Point } from "@iso-engine/iso/point.ts";
 
 import {
+  ASSET_CELL_W,
   ASSET_DRAW_H,
   ASSET_DRAW_OFFSET_X,
   ASSET_DRAW_OFFSET_Y,
@@ -65,13 +66,21 @@ export const drawAsset = (
       // Use named constants for offsets
       _ctx.canvasCtx.save();
       // this.canvasCtx.globalAlpha = 0.5;
-      _ctx.canvasCtx.drawImage(
-        cimage,
-        p2.x + ASSET_OFFSET_X * scale,
-        p2.y + ASSET_OFFSET_Y * scale,
-        ASSET_WIDTH * scale,
-        ASSET_HEIGHT * scale,
-      );
+      const whole = _ctx.assetLoader.placeOf(keySelect);
+      if (whole) {
+        // the middle of its footprint, at the same px per tile as the cells
+        const [w, h] = whole.footprint, k = (ASSET_WIDTH / ASSET_CELL_W) * scale;
+        const mid = _ctx.isoProject.translatePoint(new Point(x + w / 2, y + h / 2, lvl));
+        _ctx.canvasCtx.drawImage(cimage, mid.x - whole.anchor[0] * k, mid.y - whole.anchor[1] * k, cimage.width * k, cimage.height * k);
+      } else {
+        _ctx.canvasCtx.drawImage(
+          cimage,
+          p2.x + ASSET_OFFSET_X * scale,
+          p2.y + ASSET_OFFSET_Y * scale,
+          ASSET_WIDTH * scale,
+          ASSET_HEIGHT * scale,
+        );
+      }
       _ctx.canvasCtx.restore();
     }
   } catch (e) {

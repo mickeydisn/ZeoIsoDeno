@@ -13,6 +13,7 @@ import { clockFeature } from "@iso-game/features/clock/index.ts";
 import { inspectFeature } from "@iso-game/features/inspect/index.ts";
 import { potionFeature } from "@iso-game/features/potion/index.ts";
 import { buildingFeature } from "@iso-game/features/building/index.ts";
+import { iso2BuildingFeature } from "@iso-game/features/iso2Building/index.ts";
 import { viewFeature } from "@iso-game/features/view/index.ts";
 import { queryFeature } from "@iso-game/features/query/index.ts";
 import { worldViewFeature } from "@iso-game/features/worldView/index.ts";
@@ -25,6 +26,7 @@ export const FEATURES = [
   itemsBoxFeature,
   inventoryFeature,
   buildingFeature,
+  iso2BuildingFeature,
   potionFeature,
   viewFeature,
   queryFeature,

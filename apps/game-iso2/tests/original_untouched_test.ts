@@ -16,9 +16,10 @@ const ORIGINAL = `${ROOT}/apps/game-iso`;
  * plus the one addition the owner asked for, the "Worlds" menu (save and load worlds by name):
  * js/menu/sections/worldsMenu.ts, js/menu/dialogs/worlds/, and in js/main.ts its tab, the message after
  * a load. The saves themselves are kept in the browser (libs/web/saves). Later asked for too: the same worlds
- * as the creation mode of Iso game 2 (js/main.ts opens ?world=<name>; the menu lists them, libs/web/saves/worlds.ts).
+ * as the creation mode of Iso game 2 (js/main.ts opens ?world=<name>; the menu lists them, libs/web/saves/worlds.ts);
+ * and in the building menu, the buildings of Iso game 2 as decor (js/menu/dialogs/building/iso2Buildings.ts).
  */
-const FILES = "72eedadc732b7053d5c7023eb33efe83169a08205333529b2e57d92de295d5c2";
+const FILES = "afa7279ab477359fcc201243210873f56d3a149c19ae23fe077e48121f7362f8";
 
 async function files(dir: string, under = ""): Promise<string[]> {
   const found: string[] = [];

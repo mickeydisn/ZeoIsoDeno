@@ -10,6 +10,8 @@ export type ItemKeyConfig = BaseTileActionConfig & {
   assetKey?: string;
   h?: number;
   off?: { x: number; y: number };
+  /** The item stands on b[0] x b[1] tiles from this one (itemAddKey). */
+  b?: [number, number];
 };
 
 // ---------------------
@@ -26,6 +28,7 @@ export const itemAddKey = defineAction<"itemAddKey", ItemKeyConfig>(
       key: conf.assetKey,
       lvl: conf.h ?? 0,
       off: conf.off,
+      ...(conf.b ? { b: conf.b } : {}),
     });
   },
   {

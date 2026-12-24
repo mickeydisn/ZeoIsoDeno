@@ -20,6 +20,8 @@ export type TypeAsset = {
   group: string;
   label: string;
   cimage: OffscreenCanvas;
+  /** A whole-footprint picture (a building of Iso game 2): where its footprint's middle is in the cell. */
+  place?: { anchor: [number, number]; footprint: [number, number] };
 };
 
 /** Absolute origin, so URLs resolve the same in the web worker. */
@@ -73,7 +75,7 @@ export class AssetLoaderOpti {
       wanted.add(base).add(base.replace(/_(NE|NW|SW|SE|N|S|E|W)(_\d+)?$/, ""));
     }
     const has = new Set(this.assetList.flatMap((g) => g.images.map((i) => i.label)));
-    for (const label of has) wanted.delete(label);
+    for (const label of wanted) if (has.has(label) || this.assetTree[`${label}_NE`]) wanted.delete(label);
     if (!wanted.size) return;
     const groups = (all ?? await fetchAssetConfig()).filter((g) => g.images?.some((i) => wanted.has(i.label)));
     await this.loadSheets(groups, true);
@@ -131,8 +133,8 @@ export class AssetLoaderOpti {
   ): void {
     const { w, h } = assetCellSize(assetInfo);
 
-    const cutImage = (col: number, row: number) => {
-      const destCanvas = new OffscreenCanvas(ASSET_CELL_W, ASSET_CELL_H);
+    const cutImage = (col: number, row: number, whole: boolean) => {
+      const destCanvas = new OffscreenCanvas(whole ? w : ASSET_CELL_W, whole ? h : ASSET_CELL_H);
       const ctx = destCanvas.getContext("2d", { willReadFrequently: true });
       if (ctx == null) return destCanvas;
       ctx.drawImage(sourceImg, w * col, h * row, w, h, 0, 0, w, h);
@@ -141,8 +143,11 @@ export class AssetLoaderOpti {
 
     assetInfo.images.forEach((info: TypeAssetImageConfig, idx: number) => {
       if (assetImageSrc(assetInfo, info) !== src) return;
+      const place = info.anchor && info.footprint ? { anchor: info.anchor, footprint: info.footprint } : undefined;
+      // of a building's sheet only the building itself is drawn here (not its loads and lights)
+      if (place && !info.label.startsWith("bld_")) return;
       for (const cell of assetImageCells(assetInfo.imgType, info, idx)) {
-        const cimage = cutImage(cell.col, cell.row);
+        const cimage = cutImage(cell.col, cell.row, !!place);
         const names = [assetCellName(info.label, cell)];
         if (cell.frame === 0) names.push(`${info.label}_${cell.dir}`);
         for (const label of names) {
@@ -151,10 +156,16 @@ export class AssetLoaderOpti {
             "group": assetInfo.group,
             "label": label,
             "cimage": cimage,
+            place,
           };
         }
       }
     });
+  }
+
+  /** Set for a whole-footprint picture, which is drawn by its anchor. */
+  placeOf(key: string) {
+    return this.assetTree[key]?.place;
   }
 
   getAsset(key: string) {

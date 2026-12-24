@@ -68,13 +68,12 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   log.debug("== Init Persistence");
   await persistence.init();
   map.getChunk(0, 0); // loads its saved tiles now
-  // Version 1 also draws what its world holds from the current sheets (placed in the creation mode).
-  if (options.content === "v1") {
-    try {
-      await _ctx.gameloop.assetLoader.loadMissing(await savedStrings(persistence.db));
-    } catch (e) {
-      log.warn("[Assets] what this world holds beyond version 1 is not drawn:", e);
-    }
+  // What the world holds beyond the sheets loaded at start: version 1 lacks the newer ones, and no page loads
+  // the lazy ones (the buildings of Iso game 2).
+  try {
+    await _ctx.gameloop.assetLoader.loadMissing(await savedStrings(persistence.db));
+  } catch (e) {
+    log.warn("[Assets] part of what this world holds is not drawn:", e);
   }
 
   // Send asset groups to main thread for asset browser

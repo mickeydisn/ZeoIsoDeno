@@ -1,13 +1,17 @@
 /**
  * Building Menu Tab definition.
  *
- * Four sub-tools:
+ * Six sub-tools:
  *   - Place          — place tool + "Selected: name" (read-only) + grow-size
  *                      slider. Never opens a dialog.
  *   - Select Config  — no settings: opens the building picker when the tool
  *                      is selected (or tapped again)
  *   - Asset Preview  — same: opens the assets dialog directly
  *   - JSON Config    — same: opens the Full Configuration JSON dialog directly
+ *
+ *   - Iso game 2     — the list of its buildings (dialogs/building/iso2Buildings.ts),
+ *                      then a click places one; "Turn" turns it
+ *   - Remove Iso 2   — a click takes a whole Iso game 2 building away
  *
  * Asset / JSON open the picker instead when no building is selected yet.
  * The "Selected" name is refreshed by selectBuilding() (dialogs/building/post.ts).
@@ -27,6 +31,13 @@ import {
 } from "@iso-web/js/menu/dialogs/building/states.ts";
 import { openBuildingDialog } from "@iso-web/js/menu/dialogs/building/buildingDialogSelect.ts";
 import { msgToWorker } from "@iso-game/protocol/index.ts";
+import {
+  initIso2Buildings,
+  iso2ChosenText,
+  openIso2Buildings,
+  sendIso2Building,
+  turnIso2Building,
+} from "../dialogs/building/iso2Buildings.ts";
 
 // ============================================================================
 // MODULE STATE
@@ -57,6 +68,18 @@ const withSelectedBuilding = (open: (id: string) => Promise<void>) => () => {
   else openBuildingDialog();
 };
 
+function mountIso2Card(container: HTMLElement): void {
+  container.innerHTML = `
+    <div style="display:flex;gap:6px;align-items:center">
+      <button type="button" class="hm-chip" data-pick><span class="hm-chip-label">Iso 2:</span><span class="hm-chip-name" id="iso2-building-name"></span></button>
+      <button type="button" class="hm-chip" data-turn title="Turn the building" aria-label="Turn the building">⟳</button>
+    </div>
+  `;
+  container.querySelector("#iso2-building-name")!.textContent = iso2ChosenText();
+  container.querySelector("[data-pick]")!.addEventListener("click", () => void openIso2Buildings());
+  container.querySelector("[data-turn]")!.addEventListener("click", turnIso2Building);
+}
+
 // ============================================================================
 // MENU TAB FACTORY
 // ============================================================================
@@ -69,6 +92,7 @@ export const buildingMenuTab = (
 
   // Init the dialog module with worker + handler
   initBuildingDialog(gw, h);
+  initIso2Buildings(h);
 
   // callback_select runs on every selection, including a tap on the
   // already-active icon, so these reopen their dialog each time.
@@ -118,6 +142,21 @@ export const buildingMenuTab = (
       id: "json_config",
       icon: "📄",
       callback_select: withSelectedBuilding(openJsonDialog),
+    },
+    {
+      id: "iso2",
+      icon: "🏘️",
+      callback_select: () => {
+        gameWorker.postMessage(msgToWorker.setActiveTool({ toolId: "place_iso2" }));
+        void sendIso2Building();
+        void openIso2Buildings();
+      },
+      params: [{ id: "iso2_card", type: "div" as const, mount: mountIso2Card }],
+    },
+    {
+      id: "iso2_remove",
+      icon: "🧹",
+      callback_select: () => gameWorker.postMessage(msgToWorker.setActiveTool({ toolId: "remove_iso2" })),
     },
   ];
 
