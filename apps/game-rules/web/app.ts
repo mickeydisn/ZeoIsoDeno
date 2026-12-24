@@ -91,7 +91,7 @@ export class RulesApp {
     this.status(`"${name}" is open.`);
   }
 
-  /** "#<file>/<build id>" (a link from Voxel Building): that building's row. */
+  /** "#<file>/<section>/<key>" (links from Voxel Building and the Tech tree graph): that row (ui/voxelLinks.ts). */
   private async openAddress(): Promise<void> {
     const at = ruleAddress(location.hash);
     if (!at || !this.server.rules[at.file]) return;
@@ -99,8 +99,10 @@ export class RulesApp {
       if (this.dirty) return this.status("Save your changes first.", "error");
       await this.load(at.file);
     }
-    const index = this.rows_("builds").findIndex((r) => r.id === at.id);
-    if (index >= 0) this.go("builds", index);
+    const key = sectionOf(at.section).key;
+    const index = key ? this.rows_(at.section).findIndex((r) => entryKey(key, r) === at.id) : -1;
+    if (index >= 0) this.go(at.section, index);
+    else this.status(`"${at.id}" is not in ${at.section} of "${this.name}".`, "error");
   }
 
   private setDoc(value: Doc): void {

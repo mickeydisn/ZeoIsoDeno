@@ -68,8 +68,9 @@ const ifMatch = (ctx: Context): string | undefined => ctx.request.headers.get("I
 /**
  * Adds the API routes. Register before a static route that could match the path.
  * `store` : celui du serveur, un magasin sur dossier temporaire dans les tests.
+ * `readOnly` : only the GET routes (a viewer of the rules).
  */
-export function addGameRulesRoutes(router: Router, store: ConfigStore = configStore, posablesDir = POSABLES_DIR): void {
+export function addGameRulesRoutes(router: Router, store: ConfigStore = configStore, posablesDir = POSABLES_DIR, { readOnly = false } = {}): void {
   router.get(`${GAME_RULES_API}/state`, async (ctx) => {
     // les plans et les aspects : ceux des éditeurs (magasin) et les bâtiments posables du jeu
     const [lib, b2, l2] = await Promise.all([
@@ -93,6 +94,8 @@ export function addGameRulesRoutes(router: Router, store: ConfigStore = configSt
     const { problems, value } = checkPhases(await readPhases(store));
     ctx.response.body = { name, rev: entry.rev, value: entry.value, problems: problems.map((p) => plainProblem(p, value)) };
   });
+
+  if (readOnly) return;
 
   router.put(`${GAME_RULES_API}/configs/:name`, async (ctx) => {
     const name = nameParam(ctx);

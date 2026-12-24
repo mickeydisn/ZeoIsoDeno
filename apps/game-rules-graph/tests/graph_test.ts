@@ -1,16 +1,16 @@
 /**
  * The tech tree graph, built from the real rules (iso-config/game-rules, read only) and from
- * small hand-made files; the edits of edit.ts; the layout.
+ * small hand-made files; the layout.
  *
  *   deno test -A apps/game-rules-graph/tests/graph_test.ts
  */
-import { assert, assertEquals, assertThrows } from "@std/assert";
-import { formatPhase, type PhaseFiles } from "@iso-engine/game/phases.ts";
+import { assert, assertEquals } from "@std/assert";
+import type { PhaseFiles } from "@iso-engine/game/phases.ts";
+import { assetsOf, type SheetConf } from "../web/model/assets.ts";
+import { buildCard, type Card } from "../web/model/card.ts";
 import { readRules } from "../../../libs/server/rules/gameRules.ts";
 import { buildGraph, countBy, reach } from "../web/model/graph.ts";
-import { addEntry, addLink, linkCandidates, newEntry, removeLink, setField, setLinkAmount } from "../web/model/edit.ts";
 import { layout, NODE_H, NODE_W } from "../web/model/layout.ts";
-import { LINK_FIELDS } from "../web/model/links.ts";
 import { drawLinks } from "../web/model/derived.ts";
 import { defaultFilters, neighbourhood, visibleIds } from "../web/model/filters.ts";
 import { Simulation } from "../web/model/sim.ts";
@@ -20,8 +20,6 @@ import { frenchMessage } from "../web/model/names.ts";
 
 const realFiles = async (): Promise<PhaseFiles> =>
   Object.fromEntries(Object.entries(await readRules()).map(([n, t]) => [n, JSON.parse(t)]));
-
-const fieldOf = (owner: string, path: string) => LINK_FIELDS.findIndex((f) => f.owner === owner && f.path === path);
 
 /** Two tiny ages: an item made from another at a table, a technology that opens the table. */
 const tiny = (): PhaseFiles => ({
@@ -83,66 +81,6 @@ Deno.test("real rules: every age, plausible counts, no dangling link", async () 
   assertEquals(g.dangling, []);
   // every edge joins two nodes
   for (const e of g.edges) assert(g.byId.has(e.from) && g.byId.has(e.to), e.id);
-});
-
-Deno.test("real rules: no edit gives the same text, file by file", async () => {
-  const files = await realFiles();
-  buildGraph(files);
-  const texts = await readRules();
-  for (const [name, t] of Object.entries(texts)) assertEquals(formatPhase(files[name]), t, name);
-});
-
-Deno.test("edits: fields go to the file that gives the value", () => {
-  const f = tiny();
-  const g = buildGraph(f);
-  const o1 = g.byId.get("objective:o1")!;
-  setField(f, o1, "next", "o3");
-  assertEquals((f.a2 as { objectives: { next: string }[] }).objectives[0].next, "o3");
-  setField(f, o1, "text", "Autre");
-  assertEquals((f.a1 as { objectives: { text: string }[] }).objectives[0].text, "Autre");
-  assertThrows(() => setField(f, o1, "id", "x"));
-});
-
-Deno.test("edits: add, change and remove links of every shape", () => {
-  const f = tiny();
-  let g = buildGraph(f);
-  const recipe = g.byId.get("recipe:plank")!;
-  addLink(f, recipe, fieldOf("recipe", "in"), "plank", 3);
-  setLinkAmount(f, recipe, fieldOf("recipe", "in"), "wood", 5);
-  const r = (f.a1 as { recipes: Record<string, unknown>[] }).recipes[0];
-  assertEquals(r.in, [{ id: "wood", n: 5 }, { id: "plank", n: 3 }]);
-  removeLink(f, recipe, fieldOf("recipe", "in"), "plank");
-  assertEquals(r.in, [{ id: "wood", n: 5 }]);
-  removeLink(f, recipe, fieldOf("recipe", "at"), "slab");
-  assertEquals("at" in r, false);
-  addLink(f, recipe, fieldOf("recipe", "at"), "slab");
-  assertEquals(r.at, "slab");
-  addLink(f, recipe, fieldOf("recipe", "out"), "wood");
-  assertEquals(r.out, { id: "wood", n: 1 });
-
-  g = buildGraph(f);
-  const tech = g.byId.get("unlock:atelier")!;
-  addLink(f, tech, fieldOf("unlock", "needs"), "other");
-  addLink(f, tech, fieldOf("unlock", "needs"), "other");
-  const u = (f.a2 as { unlocks: Record<string, unknown>[] }).unlocks[0];
-  assertEquals(u.needs, ["other"]);
-  removeLink(f, tech, fieldOf("unlock", "effects.builds"), "slab");
-  assertEquals(u.effects, { builds: [] });
-  // key order kept: a new field goes last, old ones stay in place
-  assertEquals(Object.keys(u), ["id", "name", "cost", "effects", "needs"]);
-});
-
-Deno.test("edits: link candidates between two nodes, new entries", () => {
-  const f = tiny();
-  const g = buildGraph(f);
-  const c = linkCandidates(g.byId.get("item:wood")!, g.byId.get("recipe:plank")!);
-  assertEquals(c.map((x) => LINK_FIELDS[x.field].path), ["in"]);
-  const back = linkCandidates(g.byId.get("unlock:atelier")!, g.byId.get("build:slab")!);
-  assertEquals(back.map((x) => LINK_FIELDS[x.field].path), ["effects.builds"]);
-  const id = addEntry(f, "a2", "item", newEntry("item", "nail", "Clou"));
-  assertEquals(id, "item:nail");
-  assertThrows(() => addEntry(f, "a2", "item", newEntry("item", "nail", "Clou")));
-  assertEquals(buildGraph(f).byId.get("item:nail")!.age, 2);
 });
 
 Deno.test("layout: ages left to right, inputs left of what they make, no overlap", async () => {
@@ -377,4 +315,111 @@ Deno.test("map names: whole, apart from each other and from the dots, all writte
       }
     }
   }
+});
+
+// ---------- the read-only card ----------
+
+const cardSource = async () => {
+  const files = await realFiles();
+  const root = new URL("../../../iso-config/", import.meta.url);
+  const confs: SheetConf[] = [];
+  for await (const f of Deno.readDir(new URL("asset-manager/", root))) {
+    if (f.name.endsWith(".json")) confs.push(JSON.parse(await Deno.readTextFile(new URL(`asset-manager/${f.name}`, root))));
+  }
+  return { graph: buildGraph(files), files, assets: assetsOf(confs.filter((c) => Array.isArray(c.images))) };
+};
+const section = (c: Card, title: string) => c.sections.find((s) => s.title === title);
+const ids = (rows: { id?: string }[] = []) => rows.map((r) => r.id);
+const fact = (c: Card, label: string) => c.facts.find((f) => f.label === label)?.value;
+const hrefs = (c: Card) => c.links.map((l) => l.href);
+
+Deno.test("card of an item: where it comes from, what uses it, its links", async () => {
+  const c = buildCard(await cardSource(), "item:plank")!;
+  // made in workshops, drawn like recipes
+  assert(section(c, "Produced by buildings")!.flows!.every((f) => f.outputs.some((o) => o.id === "item:plank") && f.inputs.length));
+  assertEquals([c.title, c.typeLabel, c.picture.kind], ["Planche", "Item", "item"]);
+  assert(fact(c, "Stack")!.endsWith("per bag slot"));
+  const rope = buildCard(await cardSource(), "item:rope")!;
+  assert(section(rope, "Made by recipes")!.flows!.some((f) => f.outputs.some((o) => o.id === "item:rope") && f.inputs.length && f.at));
+  assert(section(c, "Needed to build")!.rows!.length > 0);
+  assert(section(c, "Used in recipes")!.flows!.length > 0);
+  assert(hrefs(c)[0].match(/^\/game-rules\/#age\d\w+\/items\/plank$/), hrefs(c)[0]);
+  assert(hrefs(c).includes("/asset-manager/#life/life_icons.png@icon_plank"), hrefs(c).join());
+});
+
+Deno.test("card of a recipe: inputs, output, where and after which research", async () => {
+  const src = await cardSource();
+  const c = buildCard(src, "recipe:rope")!;
+  assertEquals(c.flow!.inputs.map((r) => [r.id, r.amount]), [["item:fiber", "×3"]]);
+  assertEquals(ids(c.flow!.outputs), ["item:rope"]);
+  assertEquals([c.flow!.at!.name, c.flow!.seconds], ["By hand", 3]);
+  assertEquals(section(c, "Inputs"), undefined);
+  const locked = src.graph.nodes.find((n) => n.type === "recipe" && n.entry.needs)!;
+  assertEquals(buildCard(src, locked.id)!.flow!.needs!.id, `unlock:${locked.entry.needs}`);
+});
+
+Deno.test("card of a building: cost, what it gathers or makes, its models", async () => {
+  const src = await cardSource();
+  const c = buildCard(src, "build:gatherer")!;
+  assertEquals(c.picture.kind, "build");
+  assert(section(c, "Gathers")!.rows!.some((r) => r.id === "item:wood" && r.amount === undefined && r.note!.endsWith("/min")));
+  assert(section(c, "Building cost")!.rows!.length > 0);
+  assert(fact(c, "Needs nearby")!.includes("tiles"));
+  assert(hrefs(c).includes("/asset-voxel-building/#poste_cueilleur"));
+  assert(hrefs(c).includes("/asset-manager/#voxel-single/Single_poste_cueilleur.png"), hrefs(c).join());
+  const table = buildCard(src, "build:slab")!;
+  assert(section(table, "Recipes made here")!.flows!.length > 0);
+  const monument = src.graph.nodes.find((n) => n.type === "build" && n.entry.stages)!;
+  assert(buildCard(src, monument.id)!.sections.some((s) => s.title.startsWith("Stage 1: ")));
+});
+
+Deno.test("card of a technology and of an objective", async () => {
+  const src = await cardSource();
+  const next = src.graph.nodes.find((n) => n.type === "unlock" && Array.isArray(n.entry.needs) && (n.entry.effects as { builds?: string[] }).builds?.length)!;
+  const c = buildCard(src, next.id)!;
+  assert(c.description);
+  assert(section(c, "Research cost")!.rows!.length && section(c, "Prerequisites")!.rows!.length && section(c, "Unlocks buildings")!.rows!.length);
+  const before = (next.entry.needs as string[])[0];
+  assert(ids(section(buildCard(src, `unlock:${before}`)!, "Leads to")!.rows).includes(next.id));
+
+  const o = buildCard(src, "objective:m_wood")!;
+  assertEquals(o.title, "Objective m_wood");
+  assert(o.description && /^[A-Z][a-z]+ /.test(fact(o, "Condition")!), fact(o, "Condition"));
+  assert(section(o, "Previous objective")!.rows!.length && section(o, "Next objective")!.rows!.length);
+});
+
+Deno.test("card of every node: no error, no raw value, related ids exist, links resolve", async () => {
+  const src = await cardSource();
+  const json = async (path: string) => JSON.parse(await Deno.readTextFile(new URL(`../../../iso-config/${path}`, import.meta.url)));
+  const rows = new Map<string, string[]>();
+  for (const s of ["VoxTree", "VoxRock", "VoxFlower"]) rows.set(s, (await json(`asset-voxel-env/sheets/${s}.json`)).rows.map((r: { label: string }) => r.label));
+  const seen = new Set<string>();
+  for (const n of src.graph.nodes) {
+    const c = buildCard(src, n.id)!;
+    const text = JSON.stringify(c);
+    assert(!/undefined|NaN|\[object|":null|\{\\"/.test(text), `${n.id}: ${text}`);
+    const flows = [c.flow, ...c.sections.flatMap((s) => s.flows ?? [])].filter((f) => !!f);
+    const rels = [...c.sections.flatMap((s) => s.rows ?? []), ...flows.flatMap((f) => [...f.inputs, ...f.outputs, f.at, f.needs].filter((r) => !!r))];
+    for (const r of rels) assert((!r.id || src.graph.byId.has(r.id)) && r.note !== "missing", `${n.id} -> ${r.name}`);
+    assert(c.links.length && c.links[0].app === "Game Rules", n.id);
+    for (const f of c.facts) assert(!f.value.includes("no words"), `${n.id}: ${f.label}`);
+    for (const l of c.links) {
+      const env = l.href.match(/^\/asset-voxel-env\/#sheet\/(\w+)\/(.+)$/);
+      if (env) assert(rows.get(env[1])!.includes(decodeURIComponent(env[2])), `${n.id}: ${l.href}`);
+      const map = l.href.match(/^\/generator-map\/#(.+)$/);
+      if (map) await Deno.stat(new URL(`../../../iso-config/generator-map/${map[1]}`, import.meta.url));
+    }
+    seen.add(n.type);
+  }
+  assertEquals(seen.size, 14);
+  assertEquals(buildCard(src, "item:nothing"), null);
+});
+
+Deno.test("columns, the default view: first of the selector, one hidden link per box at rest, nothing to edit", async () => {
+  const page = await Deno.readTextFile(new URL("../web/index.html", import.meta.url));
+  assert(page.includes('<select id="mode" title="View"><option value="columns">'));
+  assertEquals([...page.matchAll(/<(textarea|input type="(text|number)")/g)], []);
+  const g = buildGraph(await realFiles());
+  const rest = drawLinks(g, visibleIds(g, defaultFilters()), "backbone").filter((l) => l.derived && !l.common);
+  assertEquals(new Set(rest.map((l) => l.to)).size, rest.length);
 });

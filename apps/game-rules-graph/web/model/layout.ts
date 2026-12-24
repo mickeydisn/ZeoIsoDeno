@@ -13,7 +13,7 @@
 import type { GraphEdge, GraphNode } from "./graph.ts";
 import { NODE_TYPES } from "./links.ts";
 
-export const NODE_W = 170, NODE_H = 26, COL_W = 230, ROW_H = 34, LANE_PAD = 40, HEAD_H = 56;
+export const NODE_W = 170, NODE_H = 34, COL_W = 230, ROW_H = 42, LANE_PAD = 40, HEAD_H = 56;
 
 export type LayoutMode = "lanes" | "depth";
 
@@ -128,26 +128,41 @@ export function layout(nodes: GraphNode[], edges: GraphEdge[], mode: LayoutMode 
 const WRAP = 5;
 
 function wrapped(nodes: GraphNode[], columns: { k: string; list: GraphNode[] }[], lanes: Layout["lanes"], ages: number[], aspect: number): Layout {
-  // each band alone: at most WRAP columns, a column deeper than that starts a new line under
-  const bands = ages.map((age, lane) => {
-    const cols = columns.filter((c) => Number(c.k.split(":")[0]) === lane).sort((a, b) => Number(a.k.split(":")[1]) - Number(b.k.split(":")[1]));
-    const count = cols.reduce((n, c) => n + c.list.length, 0);
-    // a column too tall for its band is cut in several
-    const tall = Math.max(8, Math.ceil(Math.sqrt(count * COL_W / ROW_H)));
-    const cut = cols.flatMap((c) => Array.from({ length: Math.ceil(c.list.length / tall) }, (_, i) => c.list.slice(i * tall, (i + 1) * tall)));
-    const at: { id: string; x: number; y: number }[] = [];
-    let top = 0, used = 1;
-    for (let i = 0; i < cut.length; i += WRAP) {
-      const line = cut.slice(i, i + WRAP);
-      used = Math.max(used, line.length);
-      line.forEach((list, j) => list.forEach((n, r) => at.push({ id: n.id, x: j * COL_W, y: top + r * ROW_H })));
-      top += Math.max(...line.map((l) => l.length)) * ROW_H + ROW_H / 2;
+  const own = ages.map((_, lane) => columns.filter((c) => Number(c.k.split(":")[0]) === lane).sort((a, b) => Number(a.k.split(":")[1]) - Number(b.k.split(":")[1])));
+  // each band alone: at most WRAP columns, a column deeper than `tall` going on beside, a line too long going on under
+  const bandsAt = (tall: number) =>
+    ages.map((age, lane) => {
+      const cut = own[lane].flatMap((c) => Array.from({ length: Math.ceil(c.list.length / tall) }, (_, i) => c.list.slice(i * tall, (i + 1) * tall)));
+      const at: { id: string; x: number; y: number }[] = [];
+      let top = 0, used = 1;
+      for (let i = 0; i < cut.length; i += WRAP) {
+        const line = cut.slice(i, i + WRAP);
+        used = Math.max(used, line.length);
+        line.forEach((list, j) => list.forEach((n, r) => at.push({ id: n.id, x: j * COL_W, y: top + r * ROW_H })));
+        top += Math.max(...line.map((l) => l.length)) * ROW_H + ROW_H / 2;
+      }
+      return { age, at, w: used * COL_W - (COL_W - NODE_W), h: Math.max(top, ROW_H) };
+    });
+  // the column height and the row width that draw the whole the largest on a screen of this shape
+  let bands = bandsAt(8), rowWidth = 0, best = 0;
+  for (let tall = 6; tall <= 30; tall++) {
+    const tried = bandsAt(tall);
+    for (let i = 0; i < tried.length; i++) {
+      let limit = 0;
+      for (let j = i; j < tried.length; j++) {
+        limit += tried[j].w + LANE_PAD * 2;
+        let x = 0, y = 0, high = 0, width = 0;
+        for (const b of tried) {
+          if (x && x + b.w + LANE_PAD > limit) (x = 0, y += high + LANE_PAD, high = 0);
+          high = Math.max(high, b.h + HEAD_H);
+          x += b.w + LANE_PAD * 2;
+          width = Math.max(width, x);
+        }
+        const scale = Math.min(aspect / width, 1 / (y + high));
+        if (scale > best) (best = scale, bands = tried, rowWidth = limit);
+      }
     }
-    return { age, at, w: used * COL_W - (COL_W - NODE_W), h: Math.max(top, ROW_H) };
-  });
-  // then the bands on rows, as wide as the shape of the screen asks
-  const area = bands.reduce((n, b) => n + (b.w + LANE_PAD * 2) * (b.h + HEAD_H), 0);
-  const rowWidth = Math.max(Math.sqrt(area * aspect), ...bands.map((b) => b.w + LANE_PAD));
+  }
   const pos: Layout["pos"] = new Map();
   const out: Layout["lanes"] = [];
   let x = 0, y = 0, high = 0, width = 0;

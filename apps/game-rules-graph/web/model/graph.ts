@@ -10,6 +10,7 @@
  * and age -> every node of that age ("age" kind, membership).
  */
 import { entryKey, needsOf, phaseOrder, type PhaseFiles } from "@iso-engine/game/phases.ts";
+import { kindOf } from "../../../../libs/web/gameUi/names.ts";
 import { LINK_FIELDS, LIST_OF, NODE_TYPES, type NodeType, readLinkField } from "./links.ts";
 
 type Obj = Record<string, unknown>;
@@ -104,8 +105,11 @@ export function buildGraph(files: PhaseFiles): Graph {
       }
     }
   }
+  // a harvest rule has no name: what its plants are called in the game (the texts `plant_<kind>`)
+  const texts: Record<string, string> = Object.assign({}, ...order.map((name) => (files[name] as Obj).texts ?? {}));
   for (const n of nodes) {
     n.label = labelOf(n.type, n.key, n.entry);
+    if (n.type === "harvest") n.label = texts[`plant_${kindOf(String(n.entry.sheet), String(n.entry.label ?? ""))}`] ?? n.label;
     if (n.type === "age") n.age = Number(n.key);
     else if (typeof n.entry.age === "number") n.age = n.entry.age;
   }

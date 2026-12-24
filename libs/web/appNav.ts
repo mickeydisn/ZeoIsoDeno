@@ -145,7 +145,7 @@ export const APP_LINKS: readonly AppLink[] = [
     icon: "🕸️",
     name: "Tech Tree Graph",
     path: "/game-rules-graph/",
-    hint: "The technology tree of the game as a graph: check it, edit its links",
+    hint: "The technology tree of the game as a graph: see and check it, with a card of every entry",
     section: "Game Engine Config",
   },
   {

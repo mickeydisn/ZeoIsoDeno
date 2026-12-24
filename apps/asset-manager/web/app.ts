@@ -71,6 +71,8 @@ export class AssetManagerApp implements AppContext {
   private readonly renames = new Map<ConfEntry, Map<string, string>>();
   private readonly histories = new EntryHistories(this.renames);
   private refreshUndo = () => {};
+  /** The label a deep link asked for, shown once its sheet is loaded. */
+  private asked = "";
   readonly ticker = new AnimTicker(this.state.anim);
 
   private readonly list = new SheetListView(this);
@@ -80,9 +82,10 @@ export class AssetManagerApp implements AppContext {
 
   start(): void {
     this.restoreUi();
-    // Deep link: /asset-manager/#environement/NatureTree.png selects that sheet.
-    const hash = decodeURIComponent(location.hash.slice(1));
+    // Deep link: /asset-manager/#environement/NatureTree.png selects that sheet; "@<label>" after it, that row.
+    const [hash, label] = decodeURIComponent(location.hash.slice(1)).split("@");
     if (hash) this.state.selected = hash;
+    this.asked = label ?? "";
     this.bindHeader();
     this.bindUndo();
     warnBeforeUnload(() => this.state.entries.some(isDirty));
@@ -140,6 +143,9 @@ export class AssetManagerApp implements AppContext {
         `Sheets of ${server.imageDir}/, one config per sheet in ${server.confDir}/.`;
       byId("confDirHint").textContent = `${server.confDir}/`;
       this.render({ rows: true });
+      const row = this.currentEntry()?.config.images.find((x) => x.label === this.asked)?.row;
+      if (this.asked && row !== undefined) this.view.reveal(row);
+      this.asked = "";
       this.setStatus(
         `${server.images.length} sheets, ${server.configs.length} configs.`,
       );

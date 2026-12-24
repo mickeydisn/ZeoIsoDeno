@@ -1,9 +1,9 @@
 /**
  * Which fields of a rules entry point at another entry: one table, read to build the graph
- * (graph.ts) and to edit its links (edit.ts). Pure, no DOM.
+ * (graph.ts) and name its relations (card.ts). Pure, no DOM.
  *
  * `path`: dotted field path in the entry ("workshop.in"); a `*` walks every element of a list
- * ("stages.*.cost") and makes the link read only. `shape`:
+ * ("stages.*.cost"). `shape`:
  *   stacks: [{ id, n }]   stack: { id, n }   ids: ["a", "b"]   id: "a"
  * `dir`: "in" means the other node points at the owner (item -> recipe), "out" the reverse.
  */
@@ -41,7 +41,6 @@ export interface LinkField {
   only?: (entry: Record<string, unknown>) => boolean;
   /** Values that are not links ("hand" for recipe.at). */
   skip?: string[];
-  readonly?: boolean;
 }
 
 const whenType = (t: string) => (e: Record<string, unknown>) => (e.when as { type?: string } | undefined)?.type === t;
@@ -61,7 +60,7 @@ export const LINK_FIELDS: LinkField[] = [
   { owner: "build", path: "planter.item", shape: "id", other: "item", dir: "in", kind: "input" },
   { owner: "build", path: "herd.buy", shape: "stacks", other: "item", dir: "in", kind: "cost" },
   { owner: "build", path: "salvage", shape: "stacks", other: "item", dir: "out", kind: "gives" },
-  { owner: "build", path: "stages.*.cost", shape: "stacks", other: "item", dir: "in", kind: "cost", readonly: true },
+  { owner: "build", path: "stages.*.cost", shape: "stacks", other: "item", dir: "in", kind: "cost" },
   { owner: "build", path: "near.of", shape: "id", other: "build", dir: "in", kind: "near" },
   { owner: "build", path: "planet", shape: "id", other: "planet", dir: "in", kind: "on" },
   // technologies (research)
@@ -77,7 +76,7 @@ export const LINK_FIELDS: LinkField[] = [
   { owner: "objective", path: "when.items", shape: "ids", other: "item", dir: "in", kind: "goal" },
   { owner: "objective", path: "when.recipe", shape: "id", other: "recipe", dir: "in", kind: "goal" },
   { owner: "objective", path: "when.unlock", shape: "id", other: "unlock", dir: "in", kind: "goal" },
-  { owner: "objective", path: "when.n", shape: "id", other: "age", dir: "in", kind: "goal", only: whenType("age"), readonly: true },
+  { owner: "objective", path: "when.n", shape: "id", other: "age", dir: "in", kind: "goal", only: whenType("age") },
   { owner: "objective", path: "planet", shape: "id", other: "planet", dir: "in", kind: "on" },
   // harvest sources
   { owner: "harvest", path: "gives", shape: "stack", other: "item", dir: "out", kind: "gives" },
@@ -95,13 +94,10 @@ export const LINK_FIELDS: LinkField[] = [
   { owner: "biome", path: "gives", shape: "stacks", other: "item", dir: "out", kind: "gives" },
   { owner: "order", path: "item", shape: "id", other: "item", dir: "in", kind: "wants" },
   { owner: "order", path: "plans", shape: "ids", other: "unlock", dir: "out", kind: "suggests" },
-  { owner: "planet", path: "harvest.*.gives", shape: "stack", other: "item", dir: "out", kind: "gives", readonly: true },
+  { owner: "planet", path: "harvest.*.gives", shape: "stack", other: "item", dir: "out", kind: "gives" },
   { owner: "link", path: "cost", shape: "stacks", other: "item", dir: "in", kind: "cost" },
   { owner: "link", path: "needs", shape: "id", other: "unlock", dir: "in", kind: "requires" },
 ];
-
-/** Index of a field in LINK_FIELDS: what an edge keeps to be edited. */
-export const fieldIndex = (f: LinkField): number => LINK_FIELDS.indexOf(f);
 
 /** The ids a field holds in an entry, with their amount for stacks. `*` walks lists. */
 export function readLinkField(entry: unknown, f: LinkField): { id: string; n?: number }[] {
@@ -133,5 +129,3 @@ export function readLinkField(entry: unknown, f: LinkField): { id: string; n?: n
   }
   return out.filter((v) => !f.skip?.includes(v.id));
 }
-
-export const nodeTypeLabel = (t: NodeType): string => TYPE_LABEL[t];

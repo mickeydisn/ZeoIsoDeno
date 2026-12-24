@@ -9,30 +9,42 @@ Alone: `deno run -A apps/game-rules-graph/serve.ts` (port 8100, `PORT` overrides
 
 ## Use it
 - On load: the buildings of age 1. Tick ages and types at the left (`All` / `None`).
-- Three views, the last one chosen is remembered:
-  - **Map** (default): one titled region per age, in age order. Inside it, dots sit on a grid: a
-    column per production step (what is needed first on the left), related dots on neighbouring rows;
-    dots with no drawn link are in a `No link` block. `Order by` (production step, type, name, most
-    linked) reorders them inside the same regions. Links between ages are fainter; those through hidden
-    nodes are dashed. Drag a dot to put it elsewhere in its region; `Reset layout` or another order puts
-    all back. Names are whole, on one or two lines: all of them from zoom 0.7, further out those that find
-    room, the most linked first. The legend is folded, bottom right. An age with at most 90 links of its own shows them all; in a bigger picture, those through
-    materials used more than 12 times show on hover.
-  - **Live graph**: a force simulation, with the same age regions (`Group by age`, on by default); neighbours follow a dragged dot, double-click pins,
-    `Settings` for forces and sizes. Both kinds of links attract: `Data links` (weight 1) and `Hidden links`
-    (0.25, divided by how many entries use the material; 0: none). At rest each node keeps one derived link only, through its most
-    particular material.
-  - **Columns**: the same nodes in layers.
+- Three views; `Columns` is the default, then the one last chosen is remembered:
+  - **Columns**: one band per age, boxes in layers, left to right. At rest each box keeps one link through hidden
+    nodes, through its most particular material; hover or select for all of them.
+  - **Map**: one titled region per age. Inside it, dots sit on a grid: a column per production step, related dots on
+    neighbouring rows. `Order by` reorders them. Drag a dot to move it in its region (`Reset layout` puts all back);
+    that is only the drawing, nothing is saved.
+  - **Live graph**: a force simulation with the same age regions; neighbours follow a dragged dot, double-click
+    pins, `Settings` for forces and sizes.
 - Hover or click a node: its links come in (blue) and go out (amber), the rest fades.
-- **Local graph**: select a node, then `Focus` or key `F`: only it and its neighbours, depth 1-3,
-  whatever the filters. `Back` or `Esc` returns. `Focus` beside the search does the same.
-- Red or orange halo: a root error or warning. Dashed ring: only a consequence. `Problems only`
-  keeps the problem nodes and their neighbours. Clicking an issue flies to its node.
-- Edit fields and links in the right panel; Shift-click a second node to link the two.
-  `New…` adds an item, recipe or technology. `Save` writes only the changed files.
-- `Check tree` runs the analyzer (`libs/engine/game/rulesAnalysis`, tutorial steps included)
-  through `web/analyzer.ts`; it also runs on load and after every edit.
+- **Local graph**: select a node, then `Focus` or key `F`: only it and its neighbours, depth 1-3, whatever the
+  filters. `Back` or `Esc` returns.
+- Red or orange halo: a root error or warning. Dashed: only a consequence. `Problems only` keeps the problem nodes
+  and their neighbours. Clicking an issue flies to its node.
+- `Check tree` runs the analyzer (`libs/engine/game/rulesAnalysis`, tutorial steps included); it also runs on load.
+
+## The card (right panel)
+Picture, French name, type, age, the data's description, key facts with units, the issues of the node, then the related
+entries as chips and drawn recipes (`inputs → output`, where, after which research). A click selects that entry (shown
+even if the filters hide it, which they do not change); hovering highlights it. Long lists show 8, then `Show all (N)`.
+With nothing selected: counts of the shown ages and how to read the graph.
+
+`Open in` (new tab), only when what it points at exists:
+
+| Link | Target |
+| --- | --- |
+| Edit in Game rules | `/game-rules/#<file>/<section>/<key>` |
+| Item icon, goods sprite | Asset Manager, `life_icons` / `life_goods` at the item's row (`#<sheet>@<label>`) |
+| Building | Voxel Building `#<model>`, Asset Manager `Single_<model>.png` |
+| Harvest source, planet plants | Voxel Environment `#sheet/<sheet>/<label>`, Asset Manager; animals: their sheet |
+| Planet | Map Generator `#<map>` |
+
+The painted item icons of the cards (`libs/web/itemIconsData.ts`) have no editor, so they have no link.
 
 ## Where things live
-- `web/model/`: graph, links table, derived links, the map (`regions.ts`, `labels.ts`), the simulation (`sim.ts`), the column layout, edits (pure, tested in `tests/graph_test.ts`)
-- Loading and saving: the API of `apps/game-rules` (same checks, same file format)
+- `web/model/`: graph, links table, derived links, the card (`card.ts`) and the asset links (`assets.ts`), the map
+  (`regions.ts`, `labels.ts`), the simulation (`sim.ts`), the column layout. Pure, tested in `tests/graph_test.ts`.
+- `web/details.ts` draws the card.
+- Loading: the reading routes of `apps/game-rules` and the asset configs. Run alone, it serves only those
+  (no write route).

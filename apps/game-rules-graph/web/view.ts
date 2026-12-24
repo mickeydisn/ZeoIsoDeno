@@ -70,7 +70,7 @@ export class GraphView {
   readonly placed = new Map<string, { x: number; y: number }>();
   private linkEls: { link: DrawLink; el: SVGElement }[] = [];
 
-  constructor(private svg: SVGSVGElement, onPick: (id: string | null, shift: boolean) => void) {
+  constructor(private svg: SVGSVGElement, onPick: (id: string | null) => void) {
     this.world = el("g", { id: "world" }, svg);
     this.over = el("g", { id: "over" }, svg);
     this.screen = el("g", { id: "screen" }, svg);
@@ -93,7 +93,7 @@ export class GraphView {
       this.apply();
     });
     svg.addEventListener("pointerup", (e) => {
-      if (drag && !drag.moved) onPick(idOf(drag.target), e.shiftKey);
+      if (drag && !drag.moved) onPick(idOf(drag.target));
       drag = null;
     });
     svg.addEventListener("pointerover", (e) => {
@@ -220,7 +220,7 @@ export class GraphView {
     const age = new Map(scene.nodes.map((n) => [n.id, n.age]));
     for (const l of shown) {
       const p = this.path(l);
-      const far = map && age.get(l.from) !== age.get(l.to) ? " far" : "";
+      const far = age.get(l.from) !== age.get(l.to) ? " far" : "";
       if (p) this.linkEls.push({ link: l, el: el("path", { class: `edge${l.derived ? " derived" : ""}${far}`, d: p.d }, rest) });
     }
     for (const n of scene.nodes) {
@@ -234,7 +234,9 @@ export class GraphView {
       } else {
         el("rect", { class: "box", x: -NODE_W / 2, y: -NODE_H / 2, width: NODE_W, height: NODE_H, rx: 6 }, g);
         el("rect", { class: "bar", x: -NODE_W / 2, y: -NODE_H / 2, width: 5, height: NODE_H, rx: 2 }, g);
-        el("text", { x: -NODE_W / 2 + 11, y: 4 }, g).textContent = n.label.length > 24 ? n.label.slice(0, 23) + "…" : n.label;
+        // whole names: a long one on two lines
+        const lines = n.label.length > 24 ? labelLines(n.label) : [n.label];
+        lines.forEach((line, i) => el("text", { x: -NODE_W / 2 + 11, y: 4 + (i - (lines.length - 1) / 2) * LINE_H }, g).textContent = line);
       }
       el("title", {}, g).textContent = `${n.label} (${n.id})`;
       this.nodeEls.set(n.id, g);
@@ -246,6 +248,12 @@ export class GraphView {
 
   mark(marks: Marks): void {
     this.marks = marks;
+    this.light();
+  }
+
+  /** Lights a node as under the pointer (a chip of the panel); null, or a node not drawn: no more. */
+  peek(id: string | null): void {
+    this.hover = id && this.nodeEls.has(id) ? id : null;
     this.light();
   }
 
@@ -336,8 +344,11 @@ export class GraphView {
       if (!p || !this.nodeEls.has(id)) continue;
       const c = at(p), r = Math.max(size(id) + 5, 11);
       const cx = map ? c.x : c.x - NODE_W / 2 * this.k;
-      el("circle", { class: `halo ${severity}`, cx, cy: c.y, r }, this.screen);
-      const bx = cx + r * 0.72, by = c.y - r * 0.72;
+      // around the dot on the map, around the whole box in the columns
+      const hw = NODE_W / 2 * this.k + 3, hh = NODE_H / 2 * this.k + 3;
+      if (map) el("circle", { class: `halo ${severity}`, cx, cy: c.y, r }, this.screen);
+      else el("rect", { class: `halo boxed ${severity}`, x: c.x - hw, y: c.y - hh, width: hw * 2, height: hh * 2, rx: 6 }, this.screen);
+      const bx = map ? cx + r * 0.72 : c.x + hw, by = map ? c.y - r * 0.72 : c.y - hh;
       el("circle", { class: `badge ${severity}`, cx: bx, cy: by, r: 7 }, this.screen);
       el("text", { class: "badge-text", x: bx, y: by + 4 }, this.screen).textContent = severity === "error" ? "✕" : "!";
       taken.push([bx - 7, by - 7, bx + 7, by + 7]);

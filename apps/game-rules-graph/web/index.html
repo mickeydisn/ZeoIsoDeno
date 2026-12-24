@@ -17,13 +17,10 @@
     <div class="top-row">
       <div class="brand">
         <h1>Tech tree graph</h1>
-        <p>The rules of the game, to read, check and edit.</p>
+        <p>The rules of the game, to read and check. Edit them in Game Rules.</p>
       </div>
       <div class="actions">
-        <button id="btnNew">New…</button>
-        <button id="btnUndo" disabled>Undo</button>
         <button id="btnReload">Reload</button>
-        <button id="btnSave" class="primary" disabled>Save</button>
       </div>
     </div>
     <div class="top-row">
@@ -31,7 +28,7 @@
         <input type="search" id="search" list="searchList" placeholder="Search name or id, then Enter">
         <datalist id="searchList"></datalist>
         <button id="btnSearchFocus" title="Show only what is around the node searched for">Focus</button>
-        <select id="mode" title="View"><option value="map">Map</option><option value="live">Live graph</option><option value="columns">Columns</option></select>
+        <select id="mode" title="View"><option value="columns">Columns</option><option value="map">Map</option><option value="live">Live graph</option></select>
         <select id="order" title="Order by (inside each age)"><option value="step">Order by: production step</option><option value="type">Order by: type</option><option value="name">Order by: name</option><option value="linked">Order by: most linked</option></select>
         <select id="depth" title="Highlight depth"><option value="1">1 step</option><option value="2">2 steps</option><option value="99">All links</option></select>
         <label class="check" title="Only the nodes with a problem and their neighbours"><input type="checkbox" id="problemsOnly">Problems only</label>
@@ -68,7 +65,7 @@
       <label class="check"><input type="checkbox" data-setting="icons">Icons</label>
       <button id="btnResetSettings" type="button" class="mini">Reset</button>
     </details>
-    <details id="legend" open>
+    <details id="legend">
     <summary>Legend</summary>
     <ul class="legend">
       <li class="map-only">Left to right: what you need first, then what depends on it</li>
@@ -82,11 +79,11 @@
       <li><i class="key line up"></i>Comes in (arrow)</li>
       <li><i class="key line down"></i>Goes out (arrow)</li>
     </ul>
-    <p class="note">Hover or click a node. Shift-click a second one to link them.</p>
+    <p class="note">Hover or click a node.</p>
     </details>
 <p id="counts" class="g-counts"></p></main>
   <aside class="g-side">
-    <section id="details"><p class="note">No node selected.</p></section>
+    <section id="details"></section>
     <section id="checks"></section>
   </aside>
 </div>

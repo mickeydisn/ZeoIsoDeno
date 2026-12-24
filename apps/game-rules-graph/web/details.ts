@@ -1,124 +1,158 @@
 /// <reference lib="dom" />
-/** The panel of the selected node: its fields, its links, delete. Every change goes through `edit`. */
+/** The panel of the selected node: its card (model/card.ts) drawn. Read only: nothing here changes the rules. */
+import { appHref, askServer } from "../../../libs/web/appNav.ts";
 import { h } from "../../../libs/web/dom.ts";
-import type { PhaseFiles } from "../../../libs/engine/game/phases.ts";
-import type { Graph, GraphNode } from "./model/graph.ts";
-import { addLink, deleteEntry, editableFields, removeLink, setField, setLinkAmount, usersOf } from "./model/edit.ts";
-import { LINK_FIELDS, nodeTypeLabel, readLinkField } from "./model/links.ts";
+import { colorOf, hasPicture, iconUrl } from "../../../libs/web/itemIcons.ts";
+import type { BuildDef } from "../../../libs/engine/game/types.ts";
+import { buildPicture } from "../../game-iso2/web/js/ui/buildPictures.ts";
+import type { Assets } from "./model/assets.ts";
+import type { Card, Flow, Picture, Rel, Section } from "./model/card.ts";
+import { TYPE_COLOR } from "./view.ts";
 
-export interface DetailsCtx {
-  graph: Graph;
-  files: PhaseFiles;
-  /** Runs a change of the files, then redraws and checks. */
-  edit: (change: () => void) => void;
+export interface PanelCtx {
+  assets: Assets;
+  /** Selects a node in the graph, shown if the filters hide it. */
   go: (id: string) => void;
+  /** Highlights a node in the graph while hovered; null: no more. */
+  peek: (id: string | null) => void;
+  focus: (id: string) => void;
 }
 
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
+/** How many rows of a list show before "Show all". */
+const FIRST = 8;
 
-/** One editable value: text, number, checkbox, or JSON for lists and objects. */
-function fieldRow(ctx: DetailsCtx, node: GraphNode, path: string, value: unknown): HTMLElement {
-  const set = (v: unknown) => ctx.edit(() => setField(ctx.files, node, path, v));
-  let input: HTMLElement;
-  if (typeof value === "number") {
-    input = h("input", { type: "number", step: "any", class: "grow", value: String(value), onchange: (e: Event) => {
-      const v = (e.target as HTMLInputElement).valueAsNumber;
-      if (Number.isFinite(v)) set(v);
-    } });
-  } else if (typeof value === "boolean") {
-    input = h("input", { type: "checkbox", checked: value, onchange: (e: Event) => set((e.target as HTMLInputElement).checked) });
-  } else if (typeof value === "string") {
-    input = value.length > 40
-      ? h("textarea", { class: "grow", rows: 3, value, onchange: (e: Event) => set((e.target as HTMLTextAreaElement).value) })
-      : h("input", { type: "text", class: "grow", value, onchange: (e: Event) => set((e.target as HTMLInputElement).value) });
-  } else {
-    input = h("textarea", { class: "grow", rows: 2, value: JSON.stringify(value), onchange: (e: Event) => {
-      const t = e.target as HTMLTextAreaElement;
-      try {
-        set(JSON.parse(t.value));
-      } catch {
-        t.setCustomValidity("Invalid JSON");
-        t.reportValidity();
+const sheets = new Map<string, Promise<HTMLImageElement>>();
+const load = (src: string) =>
+  sheets.get(src) ?? sheets.set(src, new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => ok(img);
+    img.onerror = no;
+    img.src = src;
+  })).get(src)!;
+
+/** One cell of a plant sheet (its first direction), cut to what is drawn. */
+function plant(ctx: PanelCtx, sheet: string, label: string, size: number): HTMLElement {
+  const canvas = h("canvas", { class: "pic", width: size * 2, height: size * 2, style: { width: `${size}px`, height: `${size}px` } });
+  const conf = ctx.assets.get(sheet);
+  const row = conf?.images.find((i) => i.label === label)?.row;
+  if (conf && row !== undefined) {
+    const w = conf.imgWidth ?? 192, hh = conf.imgHeight ?? 224;
+    void load(`/img/asset-opti/${conf.src}`).then((img) => {
+      const cell = h("canvas", { width: w, height: hh }), g = cell.getContext("2d", { willReadFrequently: true })!;
+      g.drawImage(img, 0, row * hh, w, hh, 0, 0, w, hh);
+      const data = g.getImageData(0, 0, w, hh).data;
+      let x0 = w, y0 = hh, x1 = 0, y1 = 0;
+      for (let y = 0; y < hh; y++) {
+        for (let x = 0; x < w; x++) {
+          if (data[(y * w + x) * 4 + 3] > 20) (x0 = Math.min(x0, x), x1 = Math.max(x1, x), y0 = Math.min(y0, y), y1 = Math.max(y1, y));
+        }
       }
-    } });
+      if (x1 <= x0) return;
+      const side = Math.max(x1 - x0, y1 - y0) + 1, k = canvas.width / side;
+      canvas.getContext("2d")!.drawImage(cell, x0, y0, x1 - x0 + 1, y1 - y0 + 1, (side - (x1 - x0 + 1)) / 2 * k, (side - (y1 - y0 + 1)) * k, (x1 - x0 + 1) * k, (y1 - y0 + 1) * k);
+    }, () => {});
   }
-  return h("div", { class: "row" }, h("label", null, path), input);
+  return canvas;
 }
 
-const nameOf = (ctx: DetailsCtx, id: string) =>
-  h("button", { class: "linkbtn grow", type: "button", title: id, onclick: () => ctx.go(id) }, ctx.graph.byId.get(id)?.label ?? `${id} (missing)`);
+/** A building's picture comes late (cut from its sheet): the image is set again until it is there. */
+function building(p: Extract<Picture, { kind: "build" }>, size: number): HTMLImageElement {
+  const def = { id: p.id, building: p.building, age: p.age } as BuildDef;
+  const img = h("img", { class: "pic", width: size, height: size, alt: "" });
+  img.src = buildPicture(def);
+  let tries = 0;
+  const again = () => {
+    const src = buildPicture(def);
+    if (src !== img.src) img.src = src;
+    else if (tries++ < 8) setTimeout(again, 250);
+  };
+  setTimeout(again, 150);
+  return img;
+}
 
-export function renderDetails(box: HTMLElement, ctx: DetailsCtx, node: GraphNode): void {
-  const editable = editableFields(node.type);
-  const linkPaths = new Set(editable.map((i) => LINK_FIELDS[i].path));
+function picture(ctx: PanelCtx, p: Picture | undefined, size: number): HTMLElement {
+  if (p?.kind === "item") {
+    if (hasPicture(p.id)) return h("img", { class: "pic", width: size, height: size, alt: "", src: iconUrl(p.id) });
+    return h("span", { class: "pic dot", style: { width: `${size}px`, height: `${size}px`, "--c": colorOf(p.id) } });
+  }
+  if (p?.kind === "build") return building(p, size);
+  if (p?.kind === "plant") return plant(ctx, p.sheet, p.label, size);
+  return h("span", { class: "pic dot", style: { width: `${size}px`, height: `${size}px`, "--c": p ? TYPE_COLOR[p.type] : "var(--line)" } });
+}
+
+/** A related thing: clickable when it is a node of the graph. */
+function chip(ctx: PanelCtx, r: Rel, size = 24, extra = ""): HTMLElement {
+  const body = [
+    picture(ctx, r.picture, size),
+    h("span", { class: "chip-name" }, r.name),
+    r.amount ? h("b", { class: "chip-amount" }, r.amount) : null,
+    r.note ? h("small", { class: "chip-note" }, r.note) : null,
+  ];
+  if (!r.id) return h("span", { class: `chip plain ${extra}` }, ...body);
+  const id = r.id;
+  return h("button", {
+    type: "button", class: `chip ${extra}`, title: r.name, dataset: { node: id },
+    onclick: () => ctx.go(id),
+    onpointerenter: () => ctx.peek(id),
+    onpointerleave: () => ctx.peek(null),
+  }, ...body);
+}
+
+function flow(ctx: PanelCtx, f: Flow, title: boolean): HTMLElement {
+  const side = (list: Rel[]) => h("div", { class: "flow-side" }, ...list.length ? list.map((r) => chip(ctx, r)) : [h("span", { class: "chip plain" }, "nothing")]);
+  return h("div", { class: "flow-box" },
+    title && f.id ? chip(ctx, { id: f.id, name: f.name ?? f.id }, 0, "flow-name") : null,
+    h("div", { class: "flow-line" }, side(f.inputs), h("span", { class: "flow-arrow" }, "→"), side(f.outputs)),
+    h("div", { class: "flow-where" },
+      title && f.seconds !== undefined ? h("span", null, `${f.seconds} s`) : null,
+      f.at ? h("span", null, f.at.id ? "at " : "", f.at.id ? chip(ctx, f.at, 20) : f.at.name.toLowerCase()) : null,
+      f.needs ? h("span", null, "after ", chip(ctx, f.needs, 14)) : null));
+}
+
+/** The first ones, then "Show all (N)". */
+function folded(list: HTMLElement[], cls: string): HTMLElement {
+  const box = h("div", { class: cls }, ...list.slice(0, FIRST));
+  if (list.length > FIRST) {
+    const more = h("button", { type: "button", class: "mini more", onclick: () => (more.remove(), box.append(...list.slice(FIRST))) }, `Show all (${list.length})`);
+    box.append(more);
+  }
+  return box;
+}
+
+const section = (ctx: PanelCtx, s: Section) =>
+  h("div", { class: "card-sec" },
+    h("h3", null, s.title),
+    s.flows ? folded(s.flows.map((f) => flow(ctx, f, true)), "flows") : folded(s.rows!.map((r) => chip(ctx, r)), "chips"));
+
+function openIn(card: Card): HTMLElement {
+  const apps = [...new Set(card.links.map((l) => l.app))];
+  return h("div", { class: "card-sec open-in" },
+    h("h3", null, "Open in"),
+    ...apps.map((app) =>
+      h("div", { class: "open-app" },
+        h("span", { class: "open-name" }, app),
+        h("div", null, ...card.links.filter((l) => l.app === app).map((l) => {
+          const a = h("a", { href: appHref(l.href), target: "_blank", rel: "noopener" }, `${l.text} ↗`);
+          void askServer().then(() => (a.href = appHref(l.href)));
+          return a;
+        })))));
+}
+
+export function renderCard(box: HTMLElement, ctx: PanelCtx, card: Card, issues: HTMLElement[]): void {
   box.replaceChildren(
-    h("h2", null, `${nodeTypeLabel(node.type)} · age ${node.age}`),
-    h("p", null, h("b", null, node.label)),
-    h("p", { class: "note" }, `id: ${node.key} — file(s): ${node.files.join(", ")}`),
+    ...(issues.length ? [h("div", { class: "card-issues" }, ...issues)] : []),
+    h("div", { class: "card-head" },
+      h("div", { class: "card-pic" }, picture(ctx, card.picture, 76)),
+      h("div", null,
+        h("div", { class: "card-tags" }, h("span", { class: "tag", style: { "--c": TYPE_COLOR[card.type] } }, card.typeLabel), h("span", { class: "tag" }, `Age ${card.age}`)),
+        h("h2", null, card.title),
+        h("p", { class: "note" }, card.key))),
+    ...(card.description ? [h("p", { class: "card-text" }, card.description)] : []),
+    h("button", { class: "mini", type: "button", title: "Only this node and its neighbours (F)", onclick: () => ctx.focus(card.id) }, "Focus"),
+    ...(card.facts.length ? [h("dl", { class: "facts" }, ...card.facts.flatMap((f) => [h("dt", null, f.label), h("dd", null, f.value)]))] : []),
+    ...(card.flow ? [h("div", { class: "card-sec" }, h("h3", null, card.type === "build" ? "Production" : "Recipe"), flow(ctx, card.flow, false))] : []),
+    ...card.sections.map((s) => section(ctx, s)),
+    openIn(card),
+    h("p", { class: "note" }, `Defined in ${card.files.join(", ")}`),
   );
-  for (const [key, value] of Object.entries(node.entry)) {
-    if (key === "id" || linkPaths.has(key)) continue;
-    if (isObj(value)) {
-      // one level of an object, link paths left to the link editors
-      for (const [k, v] of Object.entries(value)) if (!linkPaths.has(`${key}.${k}`)) box.append(fieldRow(ctx, node, `${key}.${k}`, v));
-    } else box.append(fieldRow(ctx, node, key, value));
-  }
-  const newKey = h("input", { type: "text", placeholder: "field", class: "grow" });
-  const newValue = h("input", { type: "text", placeholder: "JSON value", class: "grow" });
-  box.append(h("div", { class: "row" }, newKey, newValue, h("button", { class: "mini", type: "button", onclick: () => {
-    const path = newKey.value.trim();
-    if (!path || path === "id") return;
-    let v: unknown = newValue.value;
-    try {
-      v = JSON.parse(newValue.value);
-    } catch { /* plain text */ }
-    ctx.edit(() => setField(ctx.files, node, path, v));
-  } }, "Set field")));
-
-  box.append(h("h2", null, "Links of this entry"));
-  for (const i of editable) {
-    const f = LINK_FIELDS[i];
-    const values = readLinkField(node.entry, f);
-    const root = node.entry[f.path.split(".")[0]];
-    // a field of a part the entry does not have (no workshop, no extractor...) is not offered
-    if (f.path.includes(".") && root === undefined) continue;
-    box.append(h("div", { class: "note" }, `${f.kind} (${f.path})`));
-    for (const v of values) {
-      const n = f.shape === "stacks" || f.shape === "stack"
-        ? h("input", { type: "number", min: "0", value: String(v.n ?? ""), onchange: (e: Event) => {
-          const x = (e.target as HTMLInputElement).valueAsNumber;
-          if (Number.isFinite(x)) ctx.edit(() => setLinkAmount(ctx.files, node, i, v.id, x));
-        } })
-        : null;
-      box.append(h("div", { class: "row" }, nameOf(ctx, `${f.other}:${v.id}`), n,
-        h("button", { class: "mini danger", type: "button", title: "Remove link", onclick: () => ctx.edit(() => removeLink(ctx.files, node, i, v.id)) }, "×")));
-    }
-    const others = ctx.graph.nodes.filter((o) => o.type === f.other && o.id !== node.id && !values.some((v) => v.id === o.key))
-      .sort((a, b) => a.label.localeCompare(b.label));
-    box.append(h("div", { class: "row" }, h("select", { class: "grow", onchange: (e: Event) => {
-      const key = (e.target as HTMLSelectElement).value;
-      if (key) ctx.edit(() => addLink(ctx.files, node, i, key));
-    } }, h("option", { value: "" }, f.shape === "id" || f.shape === "stack" ? "Set…" : "Add…"), ...others.map((o) => h("option", { value: o.key }, `${o.label} (${o.key})`)))));
-  }
-
-  box.append(h("h2", null, "Other links"));
-  const others = ctx.graph.edges.filter((e) => e.kind !== "age" && (e.from === node.id || e.to === node.id) && !(e.owner === node.id && editable.includes(e.field)));
-  for (const e of others) {
-    const other = e.from === node.id ? e.to : e.from;
-    const f = e.field >= 0 ? LINK_FIELDS[e.field] : undefined;
-    const owner = ctx.graph.byId.get(e.owner);
-    box.append(h("div", { class: "row" }, h("span", { class: "note" }, `${e.from === node.id ? "→" : "←"} ${e.kind}${e.n !== undefined ? ` ×${e.n}` : ""}`), nameOf(ctx, other),
-      f && !f.readonly && owner
-        ? h("button", { class: "mini danger", type: "button", title: "Remove link", onclick: () => ctx.edit(() => removeLink(ctx.files, owner, e.field, ctx.graph.byId.get(e.owner === e.from ? e.to : e.from)!.key)) }, "×")
-        : null));
-  }
-
-  if (["item", "recipe", "unlock"].includes(node.type)) {
-    box.append(h("button", { class: "danger", type: "button", onclick: () => {
-      const users = usersOf(ctx.graph, node);
-      const warn = users.length ? `\nUsed by: ${users.slice(0, 12).join(", ")}. The server refuses to save broken links.` : "";
-      if (confirm(`Delete ${node.id} from ${node.files.join(", ")}?${warn}`)) ctx.edit(() => deleteEntry(ctx.files, node));
-    } }, "Delete entry"));
-  }
 }

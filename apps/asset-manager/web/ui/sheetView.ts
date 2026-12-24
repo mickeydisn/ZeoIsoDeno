@@ -153,6 +153,13 @@ export class SheetView {
     });
   }
 
+  /** Scrolls to the slot of `row` and marks it (a deep link to one label). */
+  reveal(row: number): void {
+    const node = this.slots.get(row)?.node;
+    node?.classList.add("is-asked");
+    node?.scrollIntoView({ block: "center" });
+  }
+
   render(force = false): void {
     const item = this.ctx.selectedItem();
     const entry = this.ctx.currentEntry();

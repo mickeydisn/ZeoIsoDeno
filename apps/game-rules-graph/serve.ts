@@ -2,15 +2,17 @@
  * The tech tree graph of the game rules: /game-rules-graph/* -> apps/game-rules-graph/web/*
  * (TS bundled on request, shared css under /game-rules-graph/lib/: see libs/server/webApp.ts).
  *
- * It has no API of its own: it reads and writes the rules with the API of the Game Rules editor
- * (apps/game-rules/configFiles.ts, /game-rules/api/...), the same checks and the same files.
+ * A viewer: it has no API of its own and only reads the rules, with the reading routes of the Game Rules editor
+ * (apps/game-rules/configFiles.ts, GET /game-rules/api/...) and the asset configs.
  *
  * In webServer.ts:  app.use(gameRulesGraphRouter.routes());  (the main server already mounts /game-rules/api)
- * Alone:            deno run -A apps/game-rules-graph/serve.ts   (port 8100, with the rules API)
+ * Alone:            deno run -A apps/game-rules-graph/serve.ts   (port 8100, with the reading API)
  */
 import { Router } from "https://deno.land/x/oak/mod.ts";
-import { defineWebApp, serveStandalone } from "../../libs/server/webApp.ts";
-import { addGameRulesRoutes } from "../game-rules/configFiles.ts";
+import { defineWebApp, pathFrom, serveStandalone } from "../../libs/server/webApp.ts";
+import { configStore } from "../../libs/server/config/index.ts";
+import { assetConfigRouter } from "../../libs/server/asset/assetConfigFiles.ts";
+import { addGameRulesRoutes, POSABLES_DIR } from "../game-rules/configFiles.ts";
 
 export const GAME_RULES_GRAPH_MOUNT = "/game-rules-graph";
 export const GAME_RULES_GRAPH_PORT = 8100;
@@ -19,9 +21,11 @@ const app = defineWebApp(import.meta.url, { mount: GAME_RULES_GRAPH_MOUNT, port:
 export const gameRulesGraphRouter = app.router;
 
 if (import.meta.main) {
-  // alone, the page still needs the rules API
+  // alone, the page still needs the rules (read only here), the asset configs and the pictures
   const router = new Router();
-  addGameRulesRoutes(router);
+  addGameRulesRoutes(router, configStore, POSABLES_DIR, { readOnly: true });
+  router.use(assetConfigRouter.routes());
+  router.get("/img/(.*)", async (ctx) => void await ctx.send({ root: pathFrom(import.meta.url, "../..") }));
   router.use(app.router.routes(), app.router.allowedMethods());
   await serveStandalone(router, Number(Deno.env.get("PORT") ?? GAME_RULES_GRAPH_PORT), GAME_RULES_GRAPH_MOUNT);
 }

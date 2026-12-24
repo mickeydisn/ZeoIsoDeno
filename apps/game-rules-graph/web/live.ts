@@ -57,7 +57,7 @@ export class LiveView {
   private last = 0;
   private reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-  constructor(private canvas: HTMLCanvasElement, onPick: (id: string | null, shift: boolean) => void) {
+  constructor(private canvas: HTMLCanvasElement, onPick: (id: string | null) => void) {
     this.ctx = canvas.getContext("2d")!;
     // for the browser checks: a canvas has no element per dot
     Reflect.set(canvas, "liveView", this);
@@ -109,7 +109,7 @@ export class LiveView {
     canvas.addEventListener("pointerup", (e) => {
       const click = drag && !drag.moved ? drag : null;
       release();
-      if (click) onPick(click.node?.id ?? null, e.shiftKey);
+      if (click) onPick(click.node?.id ?? null);
     });
     canvas.addEventListener("pointercancel", release);
     canvas.addEventListener("pointerleave", () => !drag && this.setHover(null));
@@ -231,6 +231,11 @@ export class LiveView {
     if (id === this.hover) return;
     this.hover = id;
     this.light();
+  }
+
+  /** Lights a node as under the pointer (a chip of the panel); null, or a node not drawn: no more. */
+  peek(id: string | null): void {
+    this.setHover(id && this.sim.node(id) ? id : null);
   }
 
   /** What stands out: the hovered node, else the selected one, with its links; else the issue's nodes. */

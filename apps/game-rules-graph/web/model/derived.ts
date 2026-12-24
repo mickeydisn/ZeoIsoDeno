@@ -33,9 +33,9 @@ export const MAX_HIDDEN = 3;
 
 /**
  * Which derived links are put aside for hover:
- *   "common"   (map, columns) those through a material used more than COMMON_USES times, and only
+ *   "common"   (map) those through a material used more than COMMON_USES times, and only
  *              when there are more than SHOW_ALL links
- *   "backbone" (live graph) all but one per node, the one through its most particular material
+ *   "backbone" (columns, live graph) all but one per node, the one through its most particular material
  */
 export type Rest = "common" | "backbone";
 

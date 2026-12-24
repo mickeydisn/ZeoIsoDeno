@@ -11,6 +11,10 @@ and a generic one for the rest, which reads the shape of the data from all the a
 `web/ui/valueEditor.ts`). No raw JSON to type; a new top-level key gets its own section. The editor is in
 English, the game content stays in French.
 
+## Links to a row
+`/game-rules/#<file>/<section>/<key>` opens that file, section and row (`#age2_hameau/items/plank`; the key is the id,
+or `sheet/label` URL-encoded for a harvest rule). `#<file>/<build id>` is the short form for a building.
+
 ## Where things live
 - Rules (data): `iso-config/game-rules/<name>.json`
 - Rule engine (pure): `libs/engine/game/` (format and checks: `rules.ts`, notes: `RULES.md`)
