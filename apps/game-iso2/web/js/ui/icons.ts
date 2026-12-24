@@ -19,6 +19,12 @@ const WOOD = "#b9773f", WOOD_D = "#8d5529", STEEL = "#dfe5ea", STEEL_D = "#9aa6b
 
 const SHAPES = {
   // ---- tabs ----
+  terrain: p(GREEN, "M3 36 L14 22 L24 28 L33 14 L45 36 L24 46 Z") + f("#8fd17c", "M14 22 L24 28 L19 33 L9 29 Z M33 14 L38 23 L31 27 L27 23 Z") + l(INK, "M14 22 L24 28 L33 14", 2.6),
+  ground_raise: p(GREEN, "M3 34 L24 25 L45 34 L24 44 Z") + arrow("M24 30 L24 7 M15 15 L24 6 L33 15"),
+  ground_lower: p(WOOD, "M3 30 L24 21 L45 30 L24 40 Z") + arrow("M24 9 L24 38 M15 30 L24 39 L33 30"),
+  ground_flatten: p(GREEN, "M3 29 L24 19 L45 29 L24 39 Z") + p("#4c8f3d", "M3 29 L24 39 L45 29 L45 35 L24 45 L3 35 Z") + arrow("M11 10 L37 10"),
+  ground_smooth: p(GREEN, "M3 36 Q14 14 24 26 T45 22 L45 36 L24 45 Z") + arrow("M8 17 Q18 3 28 12 T42 8"),
+  ground_paint: p(WOOD, "M28 24 L40 6 L45 10 L34 28 Z") + p(STEEL, "M22 22 L35 30 L31 35 L18 28 Z") + p(RED, "M18 28 L31 35 Q27 45 7 43 Q17 38 18 28 Z"),
   canal: p(GREEN, "M4 24 L24 12 L44 24 L44 32 L24 45 L4 32 Z") + p(BLUE, "M13 18.600 L23 12.600 L43 25 L33 38.500 L26 42 L6 30 Z") + l("#fff", "M15 23 L23 28 M24 24 L33 30", 2.4),
   bridge: p(BLUE, "M3 34 L45 34 L45 43 L3 43 Z") + p(STEEL, "M3 34 L3 22 Q24 6 45 22 L45 34 L37 34 Q36 22 24 21 Q12 22 11 34 Z") + l(STEEL_D, "M9 24 Q24 12 39 24", 2.6),
   build: p(WOOD, "M20 20 L27 27 L13 42 L6 35 Z") + f(WOOD_D, "M24 24 L27 27 L13 42 L10 38 Z") + p(STEEL, "M17 13 L27 5 L43 21 L35 31 Z") + f(STEEL_D, "M35 13 L43 21 L35 31 L28 24 Z") + l(INK, "M17 13 L27 5 L43 21 L35 31 Z", 2.6),

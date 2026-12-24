@@ -20,6 +20,45 @@ const COLORS = [...LANDS.map((l) => TONES[l][0]), TONES.water[0]].map((c) => ({
   cliff: [css(c, 0.84), css(c, 0.72)],
 }));
 
+/**
+ * The paints of the game (engine/game/terraform.ts, COATS, by number): the land each one looks like, so it takes its
+ * tufts, stones and soft joins. 2 is grass with flowers, 4 bare earth tinted ochre.
+ */
+export const COAT_KINDS = [0, 3, 3, 1, 1, 2, 0, 4];
+const FLOWERS = ["#fff4a8", "#ffffff", "#f29ac0", "#c9a6f5"];
+const OCHRE = "#cc8438";
+
+/** What a paint adds over its land: flowers here and there, the warm tone of ochre. */
+function coatMarks(ctx: Ctx, coat: number, x: number, y: number, px: number, py: number, detail: boolean): void {
+  if ((coat !== 2 && coat !== 4) || !detail) return;
+  let seed = (x * 73856093 ^ y * 19349663) >>> 0;
+  const next = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 0x100000000;
+  if (coat === 4) {
+    // pebbles of the earth, darker and lighter
+    for (let i = 0; i < 5; i++) {
+      const u = 0.1 + next() * 0.8, v = 0.1 + next() * 0.8;
+      ctx.fillStyle = i & 1 ? "#e3a457" : "#a9652a";
+      ctx.beginPath();
+      ctx.ellipse(px + (u - v) * SX, py - (u + v) * SY, 2 + next() * 2.5, 1.2 + next(), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return;
+  }
+  for (let i = 0; i < 5; i++) {
+    const u = 0.12 + next() * 0.76, v = 0.12 + next() * 0.76, fx = px + (u - v) * SX, fy = py - (u + v) * SY;
+    ctx.fillStyle = FLOWERS[(next() * FLOWERS.length) | 0];
+    for (const [dx, dy] of [[-2.2, 0], [2.2, 0], [0, -1.6], [0, 1.6]]) {
+      ctx.beginPath();
+      ctx.ellipse(fx + dx, fy + dy, 2, 1.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#e8a020";
+    ctx.beginPath();
+    ctx.ellipse(fx, fy, 1.4, 1.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 /** The top of a kind of land, without its details. */
 export const cartoonColor = (kind: number): string => COLORS[kind].top;
 const sides = (c: typeof COLORS[number], fall: number): string[] => fall > 3 ? c.cliff : fall > 1 ? c.slope : c.step;
@@ -57,7 +96,8 @@ export function paintCartoonTile(ctx: Ctx, land: SceneLand, paintLabel: PaintLab
   const kind = land.kind(x, y), colors = COLORS[kind], se = z - land.level(x, y - 1), sw = z - land.level(x - 1, y);
   if (se > 0) side(ctx, sides(colors, se)[0], px, py, 1, se * LEVEL_PX);
   if (sw > 0) side(ctx, sides(colors, sw)[1], px, py, -1, sw * LEVEL_PX);
-  const own = land.painted(x, y);
+  const coat = kind === WATER ? 0 : land.coat?.(x, y) ?? 0;
+  const own = land.painted(x, y) ?? (coat === 4 ? OCHRE : null);
   ctx.beginPath();
   ctx.moveTo(px, py);
   ctx.lineTo(px + SX, py - SY);
@@ -67,13 +107,14 @@ export function paintCartoonTile(ctx: Ctx, land: SceneLand, paintLabel: PaintLab
   ctx.fillStyle = ctx.strokeStyle = own ?? colors.top;
   ctx.fill();
   ctx.stroke();
-  if (!detail || own) return true;
+  if (!detail) return coatMarks(ctx, coat, x, y, px, py, false), true;
+  if (own && coat !== 4) return true;
 
   const n = pick(x, y);
   let whole = true;
   if (kind === WATER) whole = paintLabel(ctx, `ground_water_${n & 3}_${TURNS[n >> 2]}`, px, py);
   // one tile in three has its tufts or stones: more would be noise
-  else if (n % 3 === 0) whole = paintLabel(ctx, `ground_${LANDS[kind]}_${n % 5 % 3}_${TURNS[n >> 2]}`, px, py);
+  else if (n % 3 === 0 && coat !== 4) whole = paintLabel(ctx, `ground_${LANDS[kind]}_${n % 5 % 3}_${TURNS[n >> 2]}`, px, py);
 
   const near = AROUND.map(([, dx, dy]) => Math.abs(land.level(x + dx, y + dy) - z) <= JOIN_STEP ? land.kind(x + dx, y + dy) : kind);
   const join = (name: string, isOver: (other: number) => boolean) => {
@@ -84,5 +125,6 @@ export function paintCartoonTile(ctx: Ctx, land: SceneLand, paintLabel: PaintLab
   };
   if (kind === WATER) join("shore", (other) => other !== WATER);
   else for (let k = kind + 1; k < LANDS.length; k++) join(LANDS[k], (other) => other === k);
+  coatMarks(ctx, coat, x, y, px, py, true);
   return whole;
 }

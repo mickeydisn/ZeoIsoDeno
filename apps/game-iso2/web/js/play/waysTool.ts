@@ -15,6 +15,8 @@ import type { GameScene } from "../../../../../libs/web/gameUi/play/scene.ts";
 import type { HudView } from "../../../../../libs/web/gameUi/play/screen.ts";
 import { follow, straightLine } from "../../../../../libs/web/gameUi/routing.ts";
 import type { GameSession } from "../../../../../libs/web/gameUi/session.ts";
+import type { PathKind, PathTile } from "../../../../../libs/engine/game/types.ts";
+import { GroundHand } from "./groundHand.ts";
 
 const BLUE = 0x4aa8d8;
 export const CANAL_WIDTHS = [1, 2, 3];
@@ -29,6 +31,8 @@ export class WaysTool extends RouteTool {
   /** The canal is in hand, not a path. */
   canal = false;
   canalWidth = 1;
+  /** The ground tools: in hand when `ground.tool` is set. */
+  readonly ground = new GroundHand();
   /** Set by the page: what the rules ask of its world. */
   view: WorldView = {};
   private dug: { on: boolean; start: Point; trail: Point[] } | null = null;
@@ -38,11 +42,26 @@ export class WaysTool extends RouteTool {
     super(shown, streets);
   }
 
+  override pick(tile: PathTile): void {
+    this.ground.tool = null;
+    super.pick(tile);
+  }
+  override pickKind(kind: PathKind): void {
+    this.ground.tool = null;
+    super.pickKind(kind);
+  }
+  override nextKind(rules: Rules, age: number, unlocks: readonly string[] = []): void {
+    if (this.ground.tool) this.ground.tool = null;
+    else super.nextKind(rules, age, unlocks);
+  }
+
   override get drawing(): boolean {
+    if (this.ground.tool) return this.ground.drawing;
     return this.canal ? !!this.dug : super.drawing;
   }
 
   override start(button: number, tile: Point | null): void {
+    if (this.ground.tool) return this.ground.start(button, tile);
     if (!this.canal) return super.start(button, tile);
     if (this.dug?.on && button === 2) return this.cancel();
     if (tile) this.dug = { on: button === 0, start: tile, trail: [tile] };
@@ -50,10 +69,16 @@ export class WaysTool extends RouteTool {
 
   override cancel(): void {
     this.dug = this.tried = null;
+    this.ground.cancel();
     super.cancel();
   }
 
   override update(rules: Rules, s: GameSession, hud: HudView, tile: Point | null, mx: number, my: number): void {
+    if (this.ground.tool) {
+      this.ground.view = this.view;
+      this.shown.draw.squares([], BLUE);
+      return this.ground.update(rules, s, hud, tile, mx, my);
+    }
     if (!this.canal) return super.update(rules, s, hud, tile, mx, my);
     const { draw } = this.shown, st = s.state;
     if (this.dug && !tile) return;
@@ -88,6 +113,7 @@ export class WaysTool extends RouteTool {
   }
 
   override end(rules: Rules, s: GameSession, hud: HudView): void {
+    if (this.ground.tool) return this.ground.end();
     if (!this.canal) return super.end(rules, s, hud);
     const { dug, tried } = this;
     this.dug = this.tried = null;

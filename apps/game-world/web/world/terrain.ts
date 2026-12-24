@@ -4,6 +4,7 @@
  */
 import { compileMap, generateRegion } from "@iso-engine/generator/map/generate.ts";
 import type { GameLand } from "@iso-engine/generator/map/land.ts";
+import { COATS } from "../../../../libs/engine/game/terraform.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { groundColor } from "../../../../libs/web/gameUi/map/followMath.ts";
 
@@ -56,7 +57,10 @@ export function mapGround(conf: MapConf): (x0: number, y0: number, step: number)
 }
 
 /** The land of a game of Iso game 2; `planted` are the plants of its nurseries. */
-export function gameTerrain(conf: MapConf, land: GameLand, planted: Record<string, Plant>): Terrain {
+/** The colour of each paint of the ground (engine/game/terraform.ts). */
+const PAINTED = new Map<number, number[]>(COATS.map((c) => [c.id, [1, 3, 5].map((i) => parseInt(c.color.slice(i, i + 2), 16))]));
+
+export function gameTerrain(conf: MapConf, land: GameLand, planted: Record<string, Plant>, paint: Record<string, number> = {}): Terrain {
   const far = mapGround(conf);
   return {
     ground(x0, y0, step) {
@@ -66,7 +70,8 @@ export function gameTerrain(conf: MapConf, land: GameLand, planted: Record<strin
         for (let k = 0; k < BLOCK; k++, i++) {
           const x = x0 + k, y = y0 + j, water = land.wetTile(x, y), level = land.lvlAt(x, y);
           const rise = j ? level - out.level[i - BLOCK] : 0;
-          out.rgb.set(groundColor(land.colorAt(x, y), water, rise), i * 3);
+          const own = water ? undefined : PAINTED.get(paint[`${x},${y}`]);
+          out.rgb.set(groundColor((own ?? land.colorAt(x, y)) as [number, number, number], water, rise), i * 3);
           out.level[i] = level;
           out.water[i] = water ? 1 : 0;
         }

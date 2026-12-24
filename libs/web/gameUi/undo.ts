@@ -30,6 +30,9 @@ export function earthBack(before: Record<string, number> | undefined, after: Rec
   return out.length ? out : undefined;
 }
 
+/** [x, y, value], null: none (the `groundBack` action). */
+export type GroundSteps = [number, number, number | null][];
+
 /** A path or rail line that moved earth: its new tiles, and the level each moved tile had (null: the map's). */
 export interface LaidLine {
   tiles: Point[];
@@ -41,6 +44,8 @@ export interface LaidLine {
   canal?: boolean;
   /** That canal was filled again: the gesture is to undo by digging. */
   filled?: boolean;
+  /** A stroke of a ground tool, not a line: the levels and paints before it and after it. */
+  ground?: Record<"before" | "after", { earth: GroundSteps; paint: GroundSteps }>;
 }
 
 /** "made" : le joueur a posé ; "taken" : le joueur a repris. */
@@ -97,7 +102,7 @@ export class History {
   private line(kind: Step["kind"], line: LaidLine, from: Step[], to: Step[]): Outcome {
     const off = kind === "made";
     const high = line.high ? { high: true } : {};
-    const events = this.send(line.canal ? { type: "canal", tiles: line.tiles, on: !off, ...high } : off ? { type: "path", tiles: line.tiles, on: false, earth: line.earth } : { type: "path", tiles: line.tiles, on: true, kind: line.kind, ...high });
+    const events = this.send(line.ground ? { type: "groundBack", ...line.ground[off ? "before" : "after"] } : line.canal ? { type: "canal", tiles: line.tiles, on: !off, ...high } : off ? { type: "path", tiles: line.tiles, on: false, earth: line.earth } : { type: "path", tiles: line.tiles, on: true, kind: line.kind, ...high });
     const no = events.find((e) => e.type === "refused");
     if (no?.type === "refused") {
       from.push({ kind, pieces: [], line });

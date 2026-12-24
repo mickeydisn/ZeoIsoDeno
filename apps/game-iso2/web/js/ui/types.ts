@@ -6,6 +6,8 @@ import type { IconName } from "./icons.ts";
 export type { Say };
 
 /** One floating setting of the tool in hand. */
+import type { GroundTool } from "../../../../../libs/engine/game/terraform.ts";
+
 export interface HandButton {
   id: string;
   icon: IconName;
@@ -23,7 +25,12 @@ export interface ShellHost {
   /** The settings of what is in hand: turn, in a row, copy, undo... Asked at each drawing. */
   hand?(): HandButton[];
   /** The kind of path in hand, and another one. */
-  pathKind?(): PathKind | "canal" | null;
+  pathKind?(): PathKind | "canal" | "ground" | null;
+  /** The ground tools: the one in hand, the paint, the brush and the widest known. */
+  ground?(): { tool: GroundTool | null; coat: number; size: number; max: number };
+  pickGround?(tool: GroundTool): void;
+  pickCoat?(coat: number): void;
+  resizeBrush?(step: 1 | -1): void;
   pickPath?(kind: PathKind | "canal"): void;
   /** The bridges to come are high (boats pass under), and the other way. */
   highBridge?(): boolean;

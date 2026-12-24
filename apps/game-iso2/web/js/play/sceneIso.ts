@@ -46,6 +46,8 @@ import { clockOf } from "../../../../../libs/engine/game/clock.ts";
 import { buildingThings, leftThings } from "./stateThings.ts";
 import { Towns, WALK_STEP } from "./townThings.ts";
 import { dirOf, Walk } from "./walk.ts";
+import type { BrushShown } from "./groundHand.ts";
+import { brushThings } from "./marks.ts";
 
 /** What the scene asks of the drawing: `SceneClient` in the page, a list in a test. */
 export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "screenOf"> & Partial<Pick<SceneClient, "centreOf">> & { player: string | undefined };
@@ -106,7 +108,10 @@ export class SceneIso implements GameScene {
   private sentMood = "";
   private hidden = new Set<string>();
   /** Changes of the land since the last picture. */
-  private changed: Required<Omit<LandChange, "paint">> = { hide: [], show: [], level: [], wet: [] };
+  private changed: Required<Omit<LandChange, "paint" | "coat">> = { hide: [], show: [], level: [], wet: [] };
+  /** The paint of the ground as last sent. */
+  private coats: Record<string, number> = {};
+  private coatChanges: [number, number, number][] = [];
   /** The canals as last sent. */
   private canals: Record<string, number> = {};
   /** The tiles whose level the game changed, by who asked (`bld-<id>`, `earth`: the paths and the rails). */
@@ -159,6 +164,8 @@ export class SceneIso implements GameScene {
     this.hidden.clear();
     this.flats.clear();
     this.canals = {};
+    this.coats = {};
+    this.coatChanges = [];
     this.banks = new Banks((x, y) => this.parts.land.wetTile(x, y));
     this.banksFor = "";
     this.changed = { hide: [], show: [], level: [], wet: [] };
@@ -177,6 +184,10 @@ export class SceneIso implements GameScene {
     const change = this.list.flush(), mood = JSON.stringify(this.shown);
     if (change || this.goods || mood !== this.sentMood) view.change({ ...change, ...(mood !== this.sentMood ? { mood: this.shown } : {}), ...(this.goods ? { items: this.goods } : {}) });
     this.sentMood = mood, this.goods = null;
+    if (this.coatChanges.length) {
+      view.changeLand({ coat: this.coatChanges });
+      this.coatChanges = [];
+    }
     const { hide, show, level, wet } = this.changed;
     if (hide.length || show.length || level.length || wet.length) {
       view.changeLand({ ...(hide.length ? { hide } : {}), ...(show.length ? { show } : {}), ...(level.length ? { level } : {}), ...(wet.length ? { wet } : {}) });
@@ -331,6 +342,11 @@ export class SceneIso implements GameScene {
     }, climb: CLIMB }))(() => this.rules?.launch?.seconds ?? 0),
   };
 
+  /** The brush of a ground tool under the mouse. */
+  brush(b: BrushShown | null): void {
+    this.list.set("brush", brushThings(b));
+  }
+
   private sync(s: GameState, rules: Rules): void {
     // the earth moved under the paths, first: a building stands on the land as it is now
     this.gradedLand.townSize = townSizes(rules);
@@ -338,6 +354,11 @@ export class SceneIso implements GameScene {
     if (moved || (works.length && !this.flats.has("earth"))) {
       this.setLevels("earth", works.map(([key, w]) => ({ x: xy(key)[0], y: xy(key)[1], level: w.to })));
       this.list.set("banks", bankThings(this.parts.land, { ...s.banks, ...s.canals }));
+    }
+    const coats = s.paint ?? {};
+    if (coats !== this.coats) {
+      for (const k of new Set([...Object.keys(this.coats), ...Object.keys(coats)])) if (coats[k] !== this.coats[k]) this.coatChanges.push([...xy(k), coats[k] ?? 0]);
+      this.coats = coats;
     }
     const canals = s.canals ?? {};
     if (canals !== this.canals) {

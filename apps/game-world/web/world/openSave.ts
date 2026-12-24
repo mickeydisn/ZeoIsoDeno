@@ -67,7 +67,7 @@ function openGame(text: string, config: Config): Opened {
       let world = made.get(id);
       if (world) return world;
       const s = states[id] ?? state, land = landOfGame(s, homeId, config);
-      const terrain = gameTerrain(land.conf, land, s.planted ?? {});
+      const terrain = gameTerrain(land.conf, land, s.planted ?? {}, s.paint);
       made.set(id, world = gameWorld(s, config.rules, config.files, terrain, (x, y) => land.wetTile(x, y)));
       return world;
     },

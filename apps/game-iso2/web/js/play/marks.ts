@@ -1,6 +1,7 @@
 /** The marks of the hand (what is aimed at, the building in hand, the zone, the path), as things of the draw list. Pure. */
 import type { SceneDir, SceneThing } from "../../../../../iso-game/protocol/scene.ts";
 import type { Point } from "../../../../../libs/engine/game/types.ts";
+import type { BrushShown } from "./groundHand.ts";
 import type { RouteShown, ZoneShown } from "../../../../../libs/web/gameUi/play/scene.ts";
 
 const GOOD = "#6cc94a", BAD = "#d8503a", WATER = "#4aa8d8", ZONE = "#f2d15a", LINK = "#ffffff", DIG = "#5b8fd0", FILL = "#b07a3c", WALL = "#5e5a55", BRIDGE = "#f0a040";
@@ -69,4 +70,17 @@ export function routeThings(route: RouteShown | null): SceneThing[] {
 
 export function squareThings(cells: Point[], color: number): SceneThing[] {
   return tiles("squares", cells, `#${color.toString(16).padStart(6, "0")}`);
+}
+
+/** The brush of a ground tool: up, down, painted, refused (red), and the rest of its shape, with its size. */
+export function brushThings(b: BrushShown | null): SceneThing[] {
+  if (!b) return [];
+  return [
+    ...tiles("brush-same", b.same, "#ffffff", true, 0.08),
+    ...tiles("brush-up", b.up, FILL, true, 0.6),
+    ...tiles("brush-down", b.down, DIG, true, 0.6),
+    ...tiles("brush-paint", b.painted, b.color, true, 0.55),
+    ...tiles("brush-bad", b.refused, BAD, false, 0.4),
+    { kind: "mark", id: "brush-size", shape: "text", x: b.at.x, y: b.at.y, w: 1, h: 1, up: 55, text: b.label },
+  ];
 }

@@ -53,6 +53,7 @@ export class Tabs {
 export const TAB_DEFS: TabDef[] = [
   { id: "build", label: "Bâtir", icon: "build" },
   { id: "path", label: "Chemins", icon: "path" },
+  { id: "ground", label: "Terrain", icon: "terrain" },
   { id: "bag", label: "Sac", icon: "bag" },
   { id: "know", label: "Savoir", icon: "know" },
   { id: "quest", label: "Quêtes", icon: "quest" },
@@ -68,6 +69,7 @@ export function openTabs(s: GameState, rules: Rules, map: boolean): string[] {
     path: later || works || Object.keys(s.paths).length > 0,
     know: later || s.unlocks.length > 0 || !!s.research,
     town: later || s.citizens.length > 0,
+    ground: rules.items.some((i) => i.ground && s.tools.includes(i.id)),
     map,
   };
   return TAB_DEFS.map((t) => t.id).filter((id) => open[id] ?? true);

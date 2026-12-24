@@ -132,10 +132,7 @@ export class GameLand {
       }
     }
     this.chunks.set(chunkKey(cx, cy), held = { region, corners: new Float32Array(CHUNK_SIZE * CHUNK_SIZE).fill(NaN) });
-    for (const k of Object.keys(this.earth)) {
-      const [tx, ty] = k.split(",").map(Number);
-      if (Math.floor(tx / CHUNK_SIZE) === cx && Math.floor(ty / CHUNK_SIZE) === cy) this.level(tx, ty, this.earth[k]);
-    }
+    for (const [tx, ty, to] of this.earthOf(cx, cy)) this.level(tx, ty, to);
     return held;
   }
 
@@ -248,11 +245,34 @@ export class GameLand {
   }
 
   /** The tiles of the houses and streets of the towns. */
+  private chunked: { earth?: Record<string, number>; map: Map<number, [number, number, number][]> } = { map: new Map() };
+  /** The moved tiles of one chunk: sorted out once per change of the earth, not at every chunk made. */
+  private earthOf(cx: number, cy: number): [number, number, number][] {
+    if (this.chunked.earth !== this.earth) {
+      const map = new Map<number, [number, number, number][]>();
+      for (const [k, to] of Object.entries(this.earth)) {
+        const [x, y] = k.split(",").map(Number), at = chunkKey(Math.floor(x / CHUNK_SIZE), Math.floor(y / CHUNK_SIZE));
+        let list = map.get(at);
+        if (!list) map.set(at, list = []);
+        list.push([x, y, to]);
+      }
+      this.chunked = { earth: this.earth, map };
+    }
+    return this.chunked.map.get(chunkKey(cx, cy)) ?? [];
+  }
+
+  private townSet: { for: string; tiles: Set<string> } = { for: "", tiles: new Set() };
+  /** The tiles of the towns' streets and houses. Kept: the brush of a ground tool asks at every move. */
   private townTiles(s: { towns?: Town[] }): Set<string> {
-    return new Set((s.towns ?? []).flatMap((t) => {
+    if (!s.towns?.length) return new Set();
+    const now = `${s.towns.map(townKey).join(";")} ${JSON.stringify(this.townSize)} ${Object.keys(this.dug ?? {}).length}`;
+    if (now === this.townSet.for) return this.townSet.tiles;
+    const tiles = new Set(s.towns.flatMap((t) => {
       const plan = townPlan(t, this.townSize, (x, y) => this.wetTile(x, y));
       return [...Object.keys(plan.paving), ...plan.things.flatMap((h) => Array.from({ length: h.w * h.h }, (_, i) => key(h.x + i % h.w, h.y + Math.floor(i / h.w))))];
     }));
+    this.townSet = { for: now, tiles };
+    return tiles;
   }
 
   /** What a canal asks of the land besides (game/canal.ts). */

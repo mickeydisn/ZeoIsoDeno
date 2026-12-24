@@ -69,19 +69,36 @@ export class NetworkScene {
     return this.state ? footLift(this.state, this.natural, x, y) : 0;
   }
 
+  private madeFor: unknown[] = [];
+  private madeWorks: Earthworks = new Map();
+  private ids = new WeakMap<object, number>();
+  /** A number for this very object: the earth is replaced when it changes, never changed in place (clone.ts). */
+  private idOf(o: object | undefined): number {
+    if (!o) return 0;
+    let id = this.ids.get(o);
+    if (id === undefined) this.ids.set(o, id = ++this.lastId);
+    return id;
+  }
+  private lastId = 0;
+
   private graded(s: GameState): Earthworks {
     this.state = s;
+    if (s.earth === this.madeFor[0] && s.canals === this.madeFor[1]) {
+      this.line = deckGround(s, this.land);
+      return this.madeWorks;
+    }
+    this.madeFor = [s.earth, s.canals];
     const earth = { ...s.earth, ...s.canals }, natural = this.natural;
     this.land = { ...natural, level: (x, y) => earth[key(x, y)] ?? natural.level(x, y) };
     const land = this.land;
     this.line = deckGround(s, land);
-    return new Map(Object.entries(earth).map(([k, to]) => [k, { from: natural.level(...xy(k)), to }]));
+    return this.madeWorks = new Map(Object.entries(earth).map(([k, to]) => [k, { from: natural.level(...xy(k)), to }]));
   }
 
   update(s: GameState, rules: Rules, now: number): NetworkFrame {
     const groups: Record<string, SceneThing[]> = {};
     const paths = Object.entries(s.paths).join(";"), works = this.graded(s);
-    const laid = `${paths}|${s.age}|${Object.keys(s.bridges).join()}|${s.placed.length}|${s.belts?.map((b) => `${b.tiles.length}/${b.under?.join() ?? ""}`).join()}|${Object.entries(s.earth ?? {}).join()}|${Object.entries(s.decks ?? {}).join()}|${Object.keys(s.canals ?? {}).join()}`;
+    const laid = `${paths}|${s.age}|${Object.keys(s.bridges).join()}|${s.placed.length}|${s.belts?.map((b) => `${b.tiles.length}/${b.under?.join() ?? ""}`).join()}|${this.idOf(s.earth)}|${Object.entries(s.decks ?? {}).join()}|${Object.keys(s.canals ?? {}).join()}`;
     if (laid !== this.laid) {
       this.laid = laid;
       this.ramps = rampsOf(s.paths, this.land, s.ramps);

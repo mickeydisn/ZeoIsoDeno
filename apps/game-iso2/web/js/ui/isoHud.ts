@@ -29,7 +29,7 @@ import { HandParams } from "./shell/params.ts";
 import { Strip, type StripDef } from "./shell/strip.ts";
 import { openTabs, TAB_DEFS, Tabs } from "./shell/tabs.ts";
 import { BuildStrip } from "./strips/buildStrip.ts";
-import { bagStrip, knowStrip, mapStrip, type Openers, pathStrip, questStrip, townStrip, viewStrip } from "./strips/otherStrips.ts";
+import { bagStrip, knowStrip, groundStrip, mapStrip, type Openers, pathStrip, questStrip, townStrip, viewStrip } from "./strips/otherStrips.ts";
 import type { Say, ShellHost, StripView } from "./types.ts";
 import { Frames } from "./windows/frames.ts";
 import { iconOf, type IsoWindows } from "./windows/isoWindows.ts";
@@ -111,7 +111,7 @@ export class IsoHud implements HudFace {
       flows: () => this.toggleFlows(),
       orders: () => globalThis.dispatchEvent(new Event("zeoiso-orders")),
     };
-    this.strips = { build: new BuildStrip(), path: pathStrip, bag: bagStrip(open), know: knowStrip(open), quest: questStrip(open), town: townStrip(open), map: mapStrip(open), view: viewStrip(open) };
+    this.strips = { build: new BuildStrip(), path: pathStrip, ground: groundStrip, bag: bagStrip(open), know: knowStrip(open), quest: questStrip(open), town: townStrip(open), map: mapStrip(open), view: viewStrip(open) };
     this.top.append(this.tabs.root, this.messages.message);
     this.left.append(this.quest.root);
     this.right.append(this.day.root, this.alerts.root);

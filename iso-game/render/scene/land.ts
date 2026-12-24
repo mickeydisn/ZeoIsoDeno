@@ -3,6 +3,7 @@
  * land takes tens of milliseconds, never during a picture), plus the changes of this game only (cut trees, painted tiles).
  */
 import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
+import { COAT_KINDS } from "./cartoonGround.ts";
 import { plantLabel, WATER } from "./landKinds.ts";
 import { terrace } from "@iso-engine/iso/view.ts";
 import type { LandChange } from "@iso-game/protocol/scene.ts";
@@ -50,6 +51,7 @@ export class SceneLand {
   private paint = new Map<number, number>();
   private raised = new Map<number, number>();
   private flooded = new Set<number>();
+  private coats = new Map<number, number>();
   /** The cartoon look: levels go by whole steps, the trees are the tall drawn ones. */
   terraced = false;
   /** The level answered while a square is not there yet. */
@@ -80,7 +82,7 @@ export class SceneLand {
 
   /** Another land: nothing of this one is kept, its changes neither. */
   reset(): void {
-    for (const kept of [this.made, this.seen, this.asked, this.hidden, this.paint, this.raised, this.flooded]) kept.clear();
+    for (const kept of [this.made, this.seen, this.asked, this.hidden, this.paint, this.raised, this.flooded, this.coats]) kept.clear();
     this.last = null;
   }
 
@@ -108,6 +110,11 @@ export class SceneLand {
   kind(x: number, y: number): number {
     return this.square(squareOf(x), squareOf(y))?.kinds[index(x, y)] ?? 0;
   }
+  /** What the player painted this tile with, 0: nothing. */
+  coat(x: number, y: number): number {
+    return this.coats.size ? this.coats.get(tileKey(x, y)) ?? 0 : 0;
+  }
+
   /** The colour the game gave this tile, or null: the land's own. */
   painted(x: number, y: number): string | null {
     const rgb = this.paint.size ? this.paint.get(tileKey(x, y)) : undefined;
@@ -137,6 +144,12 @@ export class SceneLand {
       else this.raised.set(tileKey(x, y), level);
       this.forget(x, y, true);
     }
+    for (const [x, y, coat] of change.coat ?? []) {
+      if (coat) this.coats.set(tileKey(x, y), coat);
+      else this.coats.delete(tileKey(x, y));
+      // the soft joins of a tile are drawn on its neighbours
+      for (const [i, j] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]]) this.forget(x + i, y + j, false);
+    }
     for (const [x, y, wet] of change.wet ?? []) {
       if (wet) this.flooded.add(tileKey(x, y));
       else this.flooded.delete(tileKey(x, y));
@@ -153,13 +166,15 @@ export class SceneLand {
 
   private withChanges(made: LandSquare): LandSquare {
     const { cx, cy } = made, x0 = cx * LAND_SIDE, y0 = cy * LAND_SIDE;
-    const levels = made.levels.slice(), colors = made.colors.slice(), kinds = this.flooded.size ? made.kinds.slice() : made.kinds;
-    if (this.raised.size || this.paint.size || this.flooded.size) {
+    const levels = made.levels.slice(), colors = made.colors.slice(), kinds = this.flooded.size || this.coats.size ? made.kinds.slice() : made.kinds;
+    if (this.raised.size || this.paint.size || this.flooded.size || this.coats.size) {
       for (let i = 0, k = 0; i < LAND_SIDE; i++) {
         for (let j = 0; j < LAND_SIDE; j++, k++) {
           const key = tileKey(x0 + i, y0 + j);
           levels[k] = this.raised.get(key) ?? levels[k];
           colors[k] = this.paint.get(key) ?? colors[k];
+          const coat = this.coats.get(key);
+          if (coat) kinds[k] = COAT_KINDS[coat] ?? kinds[k];
           if (this.flooded.has(key)) kinds[k] = WATER;
         }
       }

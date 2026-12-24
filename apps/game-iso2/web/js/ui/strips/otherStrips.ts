@@ -4,6 +4,7 @@ import { offeredPlans, openOrders } from "@iso-engine/game/objectives.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
+import { COATS, groundItem, type GroundTool, needsTool } from "@iso-engine/game/terraform.ts";
 import type { GameState, PathKind, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { KIND_NAME, openKinds } from "../../../../../../libs/web/gameUi/build/pathKinds.ts";
 import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
@@ -102,6 +103,48 @@ export const pathStrip: StripDef = {
     }),
     ...waterCards(s, rules, shell, tool),
   ],
+};
+
+const GROUND_CARDS: [GroundTool, string, IconName, string][] = [
+  ["raise", "Élever", "ground_raise", "Monte le sol d'une marche"],
+  ["lower", "Creuser", "ground_lower", "Descend le sol d'une marche"],
+  ["flatten", "Aplanir", "ground_flatten", "Met à la hauteur de la case où le geste commence"],
+  ["smooth", "Lisser", "ground_smooth", "Adoucit les marches"],
+  ["paint", "Peindre", "ground_paint", "Change l'allure du sol, sans rien changer d'autre"],
+];
+
+/** The ground tools, the paints with the brush for painting, and its size. */
+export const groundStrip: StripDef = {
+  id: "ground",
+  stamp: ({ s, shell }) => [s.tools, s.unlocks.length, shell.ground?.()],
+  body: ({ s, rules, shell }, again) => {
+    const now = shell.ground?.();
+    if (!now) return [];
+    const cards = GROUND_CARDS.map(([tool, name, pic, what]) => {
+      const has = !!groundItem(s, rules, tool);
+      return card({ id: tool, name, picture: icon(pic), title: `${name} : ${what}`, on: now.tool === tool, ...(has ? {} : { closed: `Fabrique : ${needsTool(rules, tool)}` }), press: () => (shell.pickGround?.(tool), again()) });
+    });
+    const paints = now.tool !== "paint" ? [] : [...COATS.map((c) => ({ id: c.id as number, name: c.name as string, color: c.color as string })), { id: 0, name: "Gomme", color: "" }].map((c) => {
+      const swatch = h("span", { class: "i2-ico" });
+      swatch.innerHTML = c.id ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 27 L24 15 L44 27 L24 39 Z" fill="${c.color}" stroke="#26262b" stroke-width="2.6" stroke-linejoin="round"/>${c.id === 2 ? '<path d="M17 27h.1M24 22h.1M31 28h.1M23 32h.1" stroke="#fff2a8" stroke-width="4.5" stroke-linecap="round"/>' : ""}</svg>` : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 32 L26 10 L40 22 L24 40 L16 40 Z" fill="#f2a5a0" stroke="#26262b" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 22 L31 34" stroke="#26262b" stroke-width="2.6"/></svg>`;
+      return card({ id: `coat${c.id}`, name: c.name, picture: swatch, on: now.coat === c.id, press: () => (shell.pickCoat?.(c.id), again()) });
+    });
+    const wider = rules.unlocks.filter((u) => u.effects.brush && !s.unlocks.includes(u.id) && u.effects.brush > now.max)[0];
+    const size = card({
+      id: "size",
+      name: `Brosse ${now.size} × ${now.size}`,
+      picture: icon("plus"),
+      under: now.max > 1 ? "Clique : autre taille" : wider ? `Recherche : ${wider.name}` : "",
+      title: "Taille de la brosse : Maj + molette, ou + et -",
+      press: () => {
+        // round the sizes: up, then back to one
+        if (now.size < now.max) shell.resizeBrush?.(1);
+        else for (let n = now.max; n > 1; n -= 2) shell.resizeBrush?.(-1);
+        again();
+      },
+    });
+    return [...cards, ...paints, size];
+  },
 };
 
 export const bagStrip = (open: Openers): StripDef => ({
