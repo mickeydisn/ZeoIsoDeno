@@ -67,7 +67,8 @@ const run = playthrough(rules, realWorld(rules), {
   onRow: (r) => row = r,
   onAge: (_, at) => next = at,
   onStep: (player, brain) => {
-    lack = brain.lack;
+    const site = player.s.placed.find((q) => !q.built);
+    lack = brain.lack + (site ? `, ${site.build} at ${Math.round(site.progress * 100)} % stage ${site.stage ?? 0}` : "");
     p.people += player.s.citizens.length;
     p.free += player.s.citizens.filter((z) => z.job === null && (z.phase === "idle" || z.phase === "home")).length;
     if (watched) return;

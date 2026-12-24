@@ -2714,7 +2714,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "Le jeu s'ouvre : autres villages, bateaux et longues routes.",
-      "state": "Au 24/12 : 1 faites, 3 en cours, 1 à faire (preuve ou reste dans chaque tâche).",
+      "state": "Au 24/12 : 2 faites, 2 en cours, 1 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Envoyer des gens dans un premier village voisin.",
       "where": [
@@ -2756,9 +2756,9 @@
         {
           "id": "temps-morts",
           "title": "Remplir le long moment vide de l'âge 5",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "11,6 minutes sans nouveauté à l'âge 5. Outil de mesure prêt (gaps.ts) ; à mesurer quand le PC est plus libre."
+          "detail": "Preuve : plus aucun moment de 2 minutes sans nouveauté à l'âge 5 dans la partie du robot (age_run.ts 5 iso) ; l'âge dure 34 minutes au lieu de 55."
         },
         {
           "id": "preuve",
@@ -2882,7 +2882,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "Les trains relient tout le pays, puis l'électricité arrive.",
-      "state": "Au 24/12 : 0 faites, 4 en cours, 1 à faire (preuve ou reste dans chaque tâche).",
+      "state": "Au 24/12 : 0 faites, 5 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Faire rouler un train entre deux gares.",
       "where": [
@@ -2925,14 +2925,14 @@
           "title": "Remplir les longs moments vides",
           "state": "doing",
           "effort": "S",
-          "detail": "7,9 minutes à l'âge 7 et 18,9 à l'âge 8. Piste : une quête récompensée à chaque étape de l'antenne. À mesurer quand le PC est plus libre."
+          "detail": "Au robot, le plus long moment vide passe de 4,1 à moins de 2 minutes à l'âge 7, de 19,7 à 7,4 à l'âge 8 (pace.ts, BALANCE.md). Reste à l'âge 8 : l'acier de la centrale (7,4) et la dernière étape de l'antenne (6,8)."
         },
         {
           "id": "preuve",
           "title": "Jouer les âges 7 et 8 à la souris",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "Reste : jamais joué à la souris (l'âge 8 du robot se charge seulement).",
+          "detail": "Fait à la souris : le viaduc jusqu'au bout, matériaux donnés, fête de 4 minutes dite sur le chantier, passage à l'âge 8 (essai/newInAge.ts, captures/iso2/pace/1-viaduc-attend-la-fete.png). Reste : l'âge 8 joué jusqu'à l'antenne.",
           "where": [
             "apps/game-iso2/essai/kept.ts"
           ]
@@ -2954,7 +2954,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "C'est le but du jeu : réparer, décoller, finir.",
-      "state": "Au 24/12 : 1 faites, 4 en cours, 1 à faire (preuve ou reste dans chaque tâche).",
+      "state": "Au 24/12 : 1 faites, 5 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Afficher le pas de tir et ses 5 étapes.",
       "where": [
@@ -2998,7 +2998,7 @@
           "title": "Partir sur une autre planète",
           "state": "doing",
           "effort": "M",
-          "detail": "Reste : changement de terre codé (onPlanet) ; jamais essayé.",
+          "detail": "Fait à la souris, cargaison donnée : vol vers la Lune rousse, feu, hutte, carrière, four, 3 habitants au travail (essai/colony.ts, captures/iso2/pace/3-colonie-lune.png) ; par les règles, deuxième balise en 5,4 minutes. Reste : Océane jamais essayée ; rien à faire après la deuxième balise.",
           "where": [
             "apps/game-iso2/web/js/play/main.ts"
           ]
@@ -3008,14 +3008,14 @@
           "title": "Remplir le long moment vide de l'âge 9",
           "state": "doing",
           "effort": "S",
-          "detail": "12,4 minutes dans la partie du robot."
+          "detail": "Le plus long moment vide du robot est de 5,7 minutes (6,4 avant). Reste : acier, plastique et pas de tir, encore plus de 4 minutes."
         },
         {
           "id": "preuve",
           "title": "Jouer les âges 9 et 10 à la souris",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "Reste : jamais joué à la souris (l'âge 8 du robot se charge seulement).",
+          "detail": "Fait à la souris : le puits de pétrole et ses gens (âge 9), les premiers pas sur la lune (âge 10). Reste : l'âge 9 entier.",
           "where": [
             "apps/game-iso2/essai/kept.ts"
           ]
@@ -3082,7 +3082,7 @@
           "title": "Des textes simples et complets, au même endroit",
           "state": "doing",
           "effort": "S",
-          "detail": "Reste : test de couverture des mots français ; les textes ne sont pas au même endroit.",
+          "detail": "Fait : « Pas assez d'acier » et les autres noms dans les phrases (de ou d', petites lettres), partout où le joueur lit (french.ts, french_test.ts). Reste : test de couverture des mots français ; les textes ne sont pas au même endroit.",
           "where": [
             "apps/game-iso2/tests/ui_texts_test.ts"
           ]
@@ -3202,7 +3202,7 @@
           "title": "Le robot joue d'un trait, sans changer les règles",
           "state": "doing",
           "effort": "S",
-          "detail": "Reste : chaque âge rejoue 3 minutes (full_game_test) ; pas de partie d'un trait sur les règles actuelles.",
+          "detail": "Partie complète jusqu'au décollage : 7 h 42 avec les règles communes. Avec celles de la version 2, les âges joués à part font 5 h 35 (BALANCE.md). Reste : une seule partie d'un trait avec les règles de la version 2.",
           "where": [
             "apps/game-rules/tests/full_game_test.ts"
           ]
@@ -3290,7 +3290,7 @@
           "where": [
             "apps/home/web/docs/catalog.ts"
           ],
-          "detail": "Preuve : modules de la version 2 ajoutés le 24/12."
+          "detail": "Preuve : modules de la version 2 ajoutés le 24/12, dont lively.ts, pace.ts, french.ts, curtain.ts, colony.ts, newInAge.ts, age_run.ts et spots.ts."
         },
         {
           "id": "structure",

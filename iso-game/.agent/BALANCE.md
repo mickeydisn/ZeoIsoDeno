@@ -81,7 +81,7 @@ Only the robot's clumsiness (the robot was fixed): steam machines built out of r
 
 ## Still weak
 
-- The colony with a real cargo: never played (the launch was reached on 24 December, see below). The colony alone works from a
+- The colony with a cargo sent by a robot that made it all itself: never played. With its cargo given it is played by the rules and by mouse (24 December, below). The colony alone works from a
   village given its cargo (not a proof): the quarry 0.4 minute after the landing, the second flag after 7.7 minutes.
 - The slow yield is proved by its own test (`libs/engine/game/tests/filons_test.ts`), not seen in a long run: with less coal
   burnt, no seam was worked out by minute 390.
@@ -96,3 +96,27 @@ end of the one before): ages 2 to 9 at 12, 60, 124, 168, 223, 277, 336 and 384 m
 It is the first launch ever reached, and longer than the 4 to 6 hours wanted. Nothing to do for more than 2 minutes: once (age 1,
 2.3 min). Nothing new to place or find for more than 4 minutes: age 7 (cut stone for the row houses), age 8 (7.7), age 9 (9.3, alloy).
 From age 6 on, about 65 to 70 % of the people have no work.
+
+## 24 December, Iso game 2 only: a town that works, a shorter game
+
+Rules of `lively.ts` and `pace.ts`, set by `isoRules.ts`; the 3D keeps the table above. Same robot, same kept games, one run of each age
+(another run of the same age differs by a few minutes). Minutes, and share of the people with nothing to do:
+
+| Age | Before | After | Idle before | Idle after |
+|---|---|---|---|---|
+| 1 | 12 | 12 | - | - |
+| 2 | 48 | 47 | - | 4 % |
+| 3 | 64 | 48 | - | 4 % |
+| 4 | 44 | 29 | - | 3 % |
+| 5 | 55 | 34 | 22 % | 3 % |
+| 6 | 54 | 40 | 64 % | 17 % |
+| 7 | 59 | 29 | 62 % | 23 % |
+| 8 | 60 | 35 | 53 % | 32 % |
+| 9 | 65 | 61 | 52 % | 27 % |
+
+Together 5 h 35 instead of 7 h 41 (sum of the ages played apart, not one single game). "Before" of ages 1 to 4 is the single game above.
+Ages 2 to 6 were measured with workshops at 0.7 of their time, ages 7 to 9 at 0.5, the value kept. Most of the idle people of the robot came from
+the robot: it switches off what it does not need (59 buildings of 73 at age 7).
+Still over 4 minutes without anything new: age 8 (steel of the power plant 7.4, last stage of the antenna 6.8) and age 9 (steel, plastic, launch pad: 4.8 to 5.7).
+The colony on the moon, cargo given: quarry after 0.4 minute, second flag after 5.4; nothing is left to do there afterwards.
+The early run stuck 40 minutes in age 5 was not found again: seven other starts all went through age 5 in 25 to 55 minutes.
