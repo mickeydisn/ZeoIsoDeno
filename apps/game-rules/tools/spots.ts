@@ -1,0 +1,20 @@
+/**
+ * The place the robot would take for a building, for a trial of another app (its page has the same land): one line of
+ * JSON in, { state, build }, one line out, { cells, road, cost } or null. Goes on until its input closes.
+ *
+ *   deno run -A --no-lock apps/game-rules/tools/spots.ts
+ */
+import { TextLineStream } from "jsr:@std/streams@1/text-line-stream";
+import { checkRules } from "../../../libs/engine/game/rules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { Player } from "./robot/player.ts";
+import { realWorld } from "./robot/world.ts";
+
+const { rules } = checkRules(JSON.parse(await readGameText())), robot = new Player(rules, realWorld(rules));
+for await (const line of Deno.stdin.readable.pipeThrough(new TextDecoderStream()).pipeThrough(new TextLineStream())) {
+  if (!line) continue;
+  const { state, build } = JSON.parse(line), def = robot.def(build);
+  robot.s = state;
+  const spot = robot.land.spot(def, robot.land.camp);
+  console.log(JSON.stringify(spot && { ...spot, cost: robot.cost(def) }));
+}

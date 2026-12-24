@@ -1,0 +1,250 @@
+/**
+ * What an age brings, done once with the real mouse from the kept game of the robot (apps/game-rules/tests/checkpoints/):
+ * each research, tool and building of the age, then its great work. GIVEN by the trial, never by the player: the
+ * materials in the bag, the walk to the place (the player is put beside it) and the time of the research.
+ *   deno run -A --no-lock --no-check newInAge.ts <port> <shots folder> <age> [part, as 1/2] [only these, ids by commas]
+ * One line per action: `ok` or `BAD`, what it did, what the player read. Under 4 minutes; from part 2 on, the researches are given.
+ */
+import { checkRules } from "../../../libs/engine/game/rules.ts";
+import { placesOf } from "../../../libs/engine/game/conf.ts";
+import type { BuildDef, GameState, Placed, Stack } from "../../../libs/engine/game/types.ts";
+import { readGameText, readRules } from "../../../libs/server/rules/gameRules.ts";
+import { TextLineStream } from "jsr:@std/streams@1/text-line-stream";
+import { type At, openGame, wait } from "./player.ts";
+import { Chores } from "./chores.ts";
+
+const [port = "8131", shots = ".", ageText = "2", partText = "1/1", onlyText = ""] = Deno.args, T0 = Date.now(), LIMIT = 245;
+const age = Number(ageText), [part, parts] = partText.split("/").map(Number), only = onlyText.split(",").filter(Boolean);
+const { rules } = checkRules(JSON.parse(await readGameText()));
+/** Where a building fits, asked of the robot of the rules (its own program). */
+const robot = new Deno.Command("deno", { args: ["run", "-A", "--no-lock", "--no-check", "apps/game-rules/tools/spots.ts"], stdin: "piped", stdout: "piped" }).spawn();
+const asks = robot.stdin.getWriter(), answers = robot.stdout.pipeThrough(new TextDecoderStream()).pipeThrough(new TextLineStream()).getReader();
+async function spotOf(state: GameState, build: string): Promise<{ cells: At[]; road: At[]; cost: Stack[] } | null> {
+  await asks.write(new TextEncoder().encode(JSON.stringify({ state, build }) + "\n"));
+  return JSON.parse((await answers.read()).value ?? "null");
+}
+/** The rules file of this age alone: its tools. */
+const own = JSON.parse(Object.entries(await readRules()).find(([n]) => parseInt(n.slice(3)) === age)![1]);
+const p = await openGame(port, shots), left = () => LIMIT - (Date.now() - T0) / 1000;
+const c = new Chores(p, T0 + LIMIT * 1000, () => Promise.reject(new Error("no place asked")), () => {});
+const CODE = /\b[a-z0-9]+_[a-z0-9_]+\b|undefined|NaN|\[object|\{\w+\}/;
+const say = (ok: boolean, what: string, ...a: unknown[]) => console.log(ok ? "ok " : "BAD", `${Math.round(LIMIT - left())}s`, what, ...a.map((x) => typeof x === "string" ? x : JSON.stringify(x)));
+const words = (sel: string): Promise<string> => p.ask(`(document.querySelector(${JSON.stringify(sel)})?.innerText ?? "").replace(/\\s+/g, " ")`);
+const read = (text: string) => CODE.test(text) ? `RAW WORD ${text.match(CODE)![0]} in: ${text.slice(0, 200)}` : `« ${text.slice(0, 170)} »`;
+const state = async (): Promise<GameState> => JSON.parse(await p.ask("JSON.stringify(__jeu.session.state)"));
+/** The bag holds just this (given). */
+const give = (cost: Stack[]) => p.ask(`(() => { const s = __jeu.session.state; s.inventory = { ...s.inventory, slots: ${JSON.stringify(cost.map((x) => ({ id: x.id, n: x.n })))} }; })()`);
+const put = (at: At) => p.ask(`__iso.scene.walk.place(${at.x}, ${at.y})`).then(() => wait(700));
+const missing = (): Promise<string[]> => p.ask("[...__iso.missing]");
+const find = async (id: number): Promise<Placed | undefined> => (await state()).placed.find((q) => q.id === id);
+const middle = (cells: At[]) => ({ x: cells.reduce((n, q) => n + q.x, 0) / cells.length + 0.5, y: cells.reduce((n, q) => n + q.y, 0) / cells.length + 0.5 });
+
+/** Every page of "Bâtir" until the card is there. */
+async function takeCard(id: string): Promise<string> {
+  if (!await p.ask("!!document.querySelector('.i2-tab.on[data-tab=\"build\"]')")) await p.click('[data-tab="build"]'), await wait(200);
+  for (const cat of await p.ask("[...document.querySelectorAll('[data-cat]')].map((b) => b.dataset.cat)")) {
+    if (cat === "search") continue; // it hides the others
+    await p.click(`[data-cat="${cat}"]`, 2);
+    await wait(120);
+    if (!await p.ask(`!!document.querySelector('[data-card="${id}"]')`)) continue;
+    const card = await p.ask(`document.querySelector('[data-card="${id}"]').innerText.replace(/\\s+/g, " ")`);
+    await p.click(`[data-card="${id}"]`, 2);
+    await wait(150);
+    return card || "(no word)";
+  }
+  throw new Error("no card in Bâtir");
+}
+
+/** The rules' clock runs `seconds` at once, by half seconds (given). */
+const pass = (seconds: number) => p.ask(`(() => { for (let t = 0; t < ${seconds}; t += 0.5) __jeu.session.update(0.5); })()`);
+
+/** The window of the researches, the card, "Chercher"; then the time of the school. */
+async function research(id: string): Promise<void> {
+  await p.page.keyboard.press("KeyT");
+  await wait(300);
+  if (!await p.ask(`!!document.querySelector('[data-start="${id}"]')`)) await p.click("[data-all]", 1).catch(() => {}), await wait(200);
+  await p.click(`[data-id="${id}"]`, 1).catch(() => {});
+  await wait(150);
+  const card = await words("[data-dialog=research], .jeu-research, [class*=research]");
+  await p.click(`[data-start="${id}"]`, 3);
+  await wait(150);
+  await p.page.keyboard.press("Escape");
+  const from = await p.ask("__jeu.session.state.time");
+  let known = false;
+  for (let i = 0; i < 40 && !known; i++) await pass(15), await wait(40), known = await c.has(id);
+  const time = Math.round(await p.ask("__jeu.session.state.time") - from);
+  if (!known) await p.shot(`${id}-notfound`);
+  say(known, id, known ? `found out in ${time} s of game` : `NOT found out after ${time} s: ${JSON.stringify(await p.ask("__jeu.session.state.research ?? null"))}`, read(card));
+}
+
+/** The path tool dragged over these tiles. */
+async function drag(road: At[]): Promise<number> {
+  const tiles = () => p.ask("Object.keys(__jeu.session.state.paths).length"), before = await tiles();
+  await p.page.keyboard.press("KeyC");
+  await wait(150);
+  await p.mouse(road[0].x + 0.5, road[0].y + 0.5);
+  await p.page.mouse.down();
+  for (const t of road) await p.mouse(t.x + 0.5, t.y + 0.5);
+  await p.page.mouse.up();
+  await wait(200);
+  await p.page.keyboard.press("Escape");
+  return await tiles() - before;
+}
+
+async function building(def: BuildDef): Promise<void> {
+  const told: string[] = [], s = await state();
+  const spot = await spotOf(s, def.id);
+  if (!spot) return say(false, def.id, "the robot finds no place on this land (not the page)");
+  const mid = middle(spot.cells);
+  await put({ x: mid.x, y: mid.y - Math.max(1.5, spot.cells.length ** 0.5 / 2 + 1.2) });
+  await give(def.stages?.length ? def.stages[0].cost : spot.cost);
+  const card = await takeCard(def.id);
+  if (CODE.test(card)) told.push(read(card));
+  const before = s.nextId;
+  await p.mouse(mid.x, mid.y);
+  await wait(150);
+  const why = await p.ask("__jeu.hand.why || ''");
+  await p.page.mouse.down(), await wait(60), await p.page.mouse.up(), await wait(350);
+  const q = (await state()).placed.find((x) => x.id >= before && x.build === def.id);
+  await p.page.keyboard.press("Escape");
+  if (!q) return await p.shot(`${def.id}-refused`), say(false, def.id, `not placed: ${why || await p.ask("[...document.querySelectorAll('.jeu-message, .jeu-messages, [class*=toast]')].map((x) => x.innerText).join(' | ')")}`);
+  let done = false;
+  for (let stage = 1; stage <= Math.max(1, def.stages?.length ?? 1); stage++) {
+    if (stage > 1) await give(def.stages![stage - 1].cost);
+    done = await holdOn(q, () => def.stages?.length ? stage : 0);
+    if (def.stages?.length && !done) {
+      const now = await find(q.id);
+      told.push(`stage ${now?.stage}/${def.stages.length} ${Math.round((now?.progress ?? 0) * 100)} %`);
+    }
+  }
+  if (!done) return await p.shot(`${def.id}-notbuilt`), say(false, def.id, "placed, not built:", (await find(q.id))?.progress ?? "", read(await words("[data-dialog=building]")), told.join("; "));
+  const laid = spot.road.length ? await drag(spot.road) : 0;
+  let crew = "";
+  if (placesOf(def) || def.porters) {
+    const at = async () => (await state()).citizens.filter((z) => z.job === q.id || z.depot === q.id && z.job !== null).length;
+    for (let i = 0; i < 6 && !await at(); i++) await pass(4), await wait(60);
+    crew = await at() ? `, ${await at()} at work` : ", NOBODY comes";
+  }
+  let text = "";
+  try {
+    await openWindow(q);
+    if (crew.includes("NOBODY")) {
+      const fix = await p.ask("document.querySelector('[data-dialog=building] button.fix')?.textContent ?? ''");
+      if (fix) {
+        await p.click("[data-dialog=building] button.fix", 2).catch(() => {});
+        for (let i = 0; i < 4; i++) await pass(4), await wait(60);
+        crew += `, button « ${fix} » -> ${(await state()).citizens.filter((z) => z.job === q.id).length}`;
+      } else crew += ", no button to repair";
+    }
+    text = await words("[data-dialog=building]");
+    if (def.ageUp || crew.includes("NOBODY")) await p.shot(`${def.id}-window`);
+  } catch (e) {
+    text = `NO WINDOW ${(e as Error).message}`;
+    await p.shot(`${def.id}-nowindow`);
+  }
+  await p.page.keyboard.press("Escape");
+  const ok = !/-> 0|no button/.test(crew) && !text.startsWith("NO WINDOW") && !CODE.test(text) && !told.some((t) => t.startsWith("RAW"));
+  say(ok, def.id, `placed${why ? ` (beside: ${why})` : ""}, built, path ${laid}/${spot.road.length}${crew}`, read(text), told.join("; "));
+}
+
+/** The button held on a site until it stands, or until its stage is over. */
+async function holdOn(q: Placed, stage: () => number): Promise<boolean> {
+  const m = middle(q.cells);
+  for (const up of [0.2, 0.7, 0]) {
+    await p.mouse(m.x, m.y, up);
+    await p.page.mouse.down();
+    let last = -1, still = 0;
+    for (let i = 0; i < 400 && still < 25; i++) {
+      await wait(100);
+      const now = await p.ask(`(() => { const x = __jeu.session.state.placed.find((x) => x.id === ${q.id}); return x ? [x.progress, x.built, x.stage ?? 0] : [1, true, 0]; })()`);
+      if (now[1]) return await p.page.mouse.up(), await wait(150), true;
+      still = now[0] === last ? still + 1 : 0, last = now[0];
+      const n = rules.builds.find((b) => b.id === q.build)!.stages?.length;
+      if (n && stage() && now[0] >= stage() / n - 1e-6) return await p.page.mouse.up(), false;
+    }
+    await p.page.mouse.up();
+  }
+  return false;
+}
+
+async function openWindow(q: Placed): Promise<void> {
+  const m = middle(q.cells);
+  for (const up of [0.2, 0.8, 1.4, 0]) {
+    await p.mouse(m.x, m.y, up);
+    await wait(100);
+    await p.page.mouse.down(), await wait(60), await p.page.mouse.up(), await wait(300);
+    if (await p.ask("!!document.querySelector('[data-dialog=building]')")) return;
+  }
+  throw new Error("a click does not open it");
+}
+
+/** A step that fails is told; the next one is tried. */
+async function step(what: string, run: () => Promise<void>): Promise<void> {
+  if (left() < 14) return say(false, what, "NOT TRIED: time is over");
+  try {
+    // an Escape too many opened the pause
+    if (await p.ask("[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Reprendre' && b.offsetWidth)")) await p.click("Reprendre", 2), await wait(200);
+    await run();
+  } catch (e) {
+    say(false, what, String(e).slice(0, 220));
+    await p.shot(`${what}-stopped`).catch(() => {});
+    await p.page.mouse.up().catch(() => {});
+    for (let i = 0; i < 2; i++) await p.page.keyboard.press("Escape");
+  }
+}
+
+try {
+  await p.open();
+  await wait(800);
+  await p.importGame(`apps/game-rules/tests/checkpoints/age${age}.json.gz`);
+  await wait(2500);
+  await p.shot(`age${age}`);
+  say(true, "loaded", { age: (await state()).age, people: (await state()).citizens.length }, "quests:", read(await words(".jeu-quests, .jeu-todo, [class*=quest]")));
+  const news = rules.unlocks.filter((u) => (u.age ?? 1) === age);
+  if (part === 1) {
+    const todo = [...news], had = new Set((await state()).unlocks);
+    for (let turn = 0; todo.length && turn < 40; turn++) {
+      const i = todo.findIndex((u) => (u.needs ?? []).every((n) => had.has(n)));
+      if (i < 0) break;
+      const [u] = todo.splice(i, 1);
+      if (!had.has(u.id) && (!only.length || only.includes(u.id))) await step(u.id, async () => {
+        await give(u.cost);
+        await research(u.id);
+      });
+      had.add(u.id);
+    }
+    for (const tool of own.items.filter((t: { id: string; tool?: unknown }) => t.tool)) {
+      if (only.length && !only.includes(tool.id)) continue;
+      await step(tool.id, async () => {
+        const rec = rules.recipes.find((r) => r.out.id === tool.id)!, table = (await state()).placed.find((q) => q.build === rec.at && q.built);
+        if (table) await put({ x: middle(table.cells).x, y: middle(table.cells).y - 2 });
+        await give(rec.in);
+        await p.page.keyboard.press("KeyE");
+        await wait(300);
+        for (const page of await p.ask("[...document.querySelectorAll('[data-page]')].map((b) => b.dataset.page)")) {
+          if (await p.ask(`!!document.querySelector('[data-craft="${rec.id}"]')`)) break;
+          await p.click(`[data-page="${page}"]`, 1).catch(() => {}), await wait(150);
+        }
+        await p.click(`[data-craft="${rec.id}"]`, 3);
+        const has = () => p.ask(`(() => { const s = __jeu.session.state; return s.tools.includes("${tool.id}") || s.inventory.slots.some((x) => x.id === "${tool.id}"); })()`);
+        for (let i = 0; i < 80 && !await has(); i++) await wait(100);
+        await p.page.keyboard.press("Escape");
+        say(await has(), tool.id, "made in the bag window at", rec.at);
+      });
+    }
+  } else await p.ask(`(() => { const s = __jeu.session.state; for (const u of ${JSON.stringify(news.map((u) => u.id))}) if (!s.unlocks.includes(u)) s.unlocks.push(u); })()`);
+  const builds = rules.builds.filter((b) => b.age === age && !b.salvage).sort((a, b) => Number(!!a.ageUp) - Number(!!b.ageUp)), size = Math.ceil(builds.length / parts);
+  const mine = only.length ? builds.filter((b) => only.includes(b.id)) : builds.slice((part - 1) * size, part * size);
+  for (const def of mine) await step(def.id, () => building(def));
+  await p.shot("end");
+  const s = await state();
+  say(true, "end", { age: s.age, done: s.done.filter((d) => rules.objectives.some((o) => o.id === d)).length }, "quests:", read(await words(".jeu-quests, .jeu-todo, [class*=quest]")), "pictures missing:", await missing());
+} catch (e) {
+  console.log("STOPPED", String(e));
+  await p.shot("stopped").catch(() => {});
+} finally {
+  console.log("errors:", JSON.stringify([...new Set(p.errors)].slice(0, 8)));
+  robot.kill();
+  await p.browser.close().catch(() => {});
+  Deno.exit(0);
+}
