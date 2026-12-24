@@ -9,6 +9,7 @@ import { colorMenuTab } from "@iso-web/js/menu/sections/colorMenu.ts";
 import { buildingMenuTab } from "@iso-web/js/menu/sections/buildingMenu.ts";
 import { potionMenuTab } from "@iso-web/js/menu/sections/potionMenu.ts";
 import { viewMenuTab } from "@iso-web/js/menu/sections/viewMenu.ts";
+import { showWorldsNotice, worldsMenuTab } from "@iso-web/js/menu/sections/worldsMenu.ts";
 import {
   indexScreenHandler,
   ScreenMessageHandler,
@@ -124,6 +125,7 @@ const config_tag: MenuTab[] = [
   buildingMenuTab(gameWorker, handler),
   potionMenuTab(gameWorker),
   viewMenuTab(gameWorker),
+  worldsMenuTab({ worker: gameWorker, handler }),
 ];
 
 const menu = initHeadMenu(gameWorker, { tabs: config_tag, defaultIndex: 1 });
@@ -212,3 +214,6 @@ await callback_initWorker("");
 handler.send({ action: "startRender" });
 
 startLoop();
+
+// What a load of a world has to say, once the page is back.
+showWorldsNotice({ worker: gameWorker, handler });
