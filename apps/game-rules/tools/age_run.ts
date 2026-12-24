@@ -4,7 +4,7 @@
  *
  *   deno run -A --no-lock apps/game-rules/tools/age_run.ts <age 1 to 9> [seconds of one piece] [keep]
  *
- * Run it again until it says "reached", "launched" or "stuck" (exit code 3: a piece is left). `keep` writes the
+ * Run it again until it says "reached", "launched" or "stuck" (exit code 3: a piece is left; 1: stuck, its game is kept beside the pieces). `keep` writes the
  * game of the next age in tests/checkpoints/. It also prints the moments over 2 minutes without an action of the hands
  * ("idle": the player only waits) and without anything new ("dull"), with what was waited for.
  */
@@ -86,4 +86,8 @@ console.log(`  idle over 2 min: ${p.idle.length} ${said(p.idle)}`);
 console.log(`  dull over 2 min: ${p.dull.length} ${said(p.dull)}`);
 console.log(`  refused: ${[...run.player.refusals].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `${k} x${n}`).join(", ")}`);
 if (next && kept) keep(rules, `age${age + 1}`, next);
-if (!next && run.result !== "launched") Deno.exit(1);
+if (!next && run.result !== "launched") {
+  // the game as it stands, to look at what it waits for
+  Deno.writeTextFileSync(`${dir}/stuck-age${age}.json`, JSON.stringify(checkpointOf(run.player)));
+  Deno.exit(1);
+}

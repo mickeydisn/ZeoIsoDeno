@@ -14,7 +14,7 @@ export class Curtain {
   private waiting = 0;
   private most = 0;
 
-  constructor(host: HTMLElement, private now: () => number = () => performance.now(), private later: (run: () => void, ms: number) => void = setTimeout) {
+  constructor(host: HTMLElement, private now: () => number = () => performance.now(), private later: (run: () => void, ms: number) => void = (run, ms) => setTimeout(run, ms)) {
     this.root.className = "i2-curtain";
     this.root.hidden = true;
     const text = document.createElement("p"), box = document.createElement("div");
