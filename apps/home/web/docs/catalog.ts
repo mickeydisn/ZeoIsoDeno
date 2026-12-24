@@ -102,6 +102,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Projector", what: "IsometricProjector: world (x, y, lvl) ↔ screen points, level grid.", where: ["libs/engine/iso/projector.ts"] },
           { name: "Tile outline", what: "The game's tile diamond, the form of an asset row seen in a cell, its outline and masks.", where: ["libs/engine/iso/tileOutline.ts"] },
           { name: "Isomer shapes", what: "Point, Vector, Path, Shape, Color and the Isomer drawer (3D-looking iso primitives).", where: ["libs/engine/iso/isomer.ts", "libs/engine/iso/shape.ts"] },
+          { name: "Free camera", what: "The 2D game's camera: follows the player, zooms at the mouse, is dragged, comes back.", where: ["libs/engine/iso/camera.ts"] },
         ],
       },
       {
@@ -133,6 +134,7 @@ export const DOC_GROUPS: DocGroup[] = [
         imports: "Engine core, config, asset, asset/composer, asset/voxelBuilding, generator/building.",
         features: [
           { name: "Project config graph", what: "configGraph(entries): the graph of iso-config/ (sheet editor → composer → manager → map and building → city), for the pipeline and the UIs.", where: ["libs/engine/registry/configGraph.ts"] },
+          { name: "Which game uses what", what: "The three games and, read from their rules, sheets, maps and figures, which of them uses each asset; the code sheets of Iso game 2.", where: ["libs/engine/registry/games.ts", "libs/engine/registry/gameUse.ts", "libs/engine/registry/lifeSheets.ts"] },
         ],
       },
       {
@@ -145,6 +147,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Colour suffix", what: "Parse / format / apply the colour modifier of an asset key (wallBlock_NE#H4_S20…).", where: ["libs/engine/asset/sufix.ts"] },
           { name: "Placement", what: "Where the game draws an asset cell over its tile (offsets, steps).", where: ["libs/engine/iso/placement.ts"] },
           { name: "_fixed sheets and anim folders", what: "Naming rules between the Sheet Editor, the Row Composer and the anim exports.", where: ["libs/engine/asset/fixedSheet.ts", "libs/engine/asset/animFolder.ts"] },
+          { name: "Iso game 2 pictures drawn by code", what: "Ground, plants, people, beasts, vehicles, tracks, bridges, canals, slopes, viaduct and their scale beside a person.", where: ["libs/engine/asset/isoLife/"] },
         ],
       },
       {
@@ -220,6 +223,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Worked kits", what: "One building, one silhouette, one giant tool: forged*.ts hold the builders (rng, fill), the kit of the age (hameau, bourg, caravans, industry, railway, signal, today...) names them in its pieces. Craft houses (Carriers, Makers), works (Workshops, ModernShops, Rails, Power, Space, Roads, Words, Sky) and shared solids (Parts, CraftParts, Round).", where: ["libs/engine/generator/voxelBuilding/kits/forgedParts.ts", "libs/engine/generator/voxelBuilding/kits/forgedCraftParts.ts", "libs/engine/generator/voxelBuilding/kits/forgedRound.ts", "libs/engine/generator/voxelBuilding/kits/forgedCarriers.ts", "libs/engine/generator/voxelBuilding/kits/forgedMakers.ts", "libs/engine/generator/voxelBuilding/kits/forgedWorkshops.ts", "libs/engine/generator/voxelBuilding/kits/forgedModernShops.ts", "libs/engine/generator/voxelBuilding/kits/forgedRails.ts", "libs/engine/generator/voxelBuilding/kits/forgedPower.ts", "libs/engine/generator/voxelBuilding/kits/forgedSpace.ts", "libs/engine/generator/voxelBuilding/kits/forgedRoads.ts", "libs/engine/generator/voxelBuilding/kits/forgedWords.ts", "libs/engine/generator/voxelBuilding/kits/forgedSky.ts"] },
           { name: "Town kit", what: "Small things of a settlement (well, stall, fence, gate, scarecrow, quay, net, crane, port loads); drawn by the towns of apps/game-3d. A new one is a function added to PIECES in town.ts.", where: ["libs/engine/generator/voxelBuilding/kits/town.ts"] },
           { name: "Moving things and rocket", what: "Vehicles of one cell, moving parts of machines, the rocket and its launch pad.", where: ["libs/engine/generator/voxelBuilding/kits/vehicles.ts", "libs/engine/generator/voxelBuilding/kits/worksMoving.ts", "libs/engine/generator/voxelBuilding/kits/todaySpace.ts"] },
+          { name: "Models the rules do not name", what: "Street furniture and the rocket on its pad, which the 3D game draws by itself.", where: ["libs/engine/generator/voxelBuilding/placeable/drawnApart.ts"] },
         ],
       },
       {
@@ -272,6 +276,8 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Planets", what: "After the launch: travel, cargo flights, one world played and the others frozen.", where: ["libs/engine/game/planets.ts", "libs/engine/game/planetRules.ts"] },
           { name: "Life systems: rules and save", what: "Types, checks and save fields of the life systems.", where: ["libs/engine/game/lifeTypes.ts", "libs/engine/game/lifeRules.ts", "libs/engine/game/lifeSave.ts"] },
           { name: "Reducer internals", what: "The private copy of the state a step works on, shared checks, citizens read back from a save.", where: ["libs/engine/game/ctx.ts", "libs/engine/game/clone.ts", "libs/engine/game/common.ts", "libs/engine/game/saveCitizens.ts"] },
+          { name: "Graded land", what: "Game version 2: paths on whole steps, rails on one ramp, flat plots under buildings and towns, with the reasons of a refusal.", where: ["libs/engine/game/grade.ts", "libs/engine/game/plot.ts"] },
+          { name: "Canals, high bridges and boat ways", what: "A canal dug from water; the way of a boat, stopped by a low bridge and passing under a high one.", where: ["libs/engine/game/canal.ts", "libs/engine/game/waterway.ts"] },
         ],
       },
       {
@@ -381,6 +387,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Shared CSS", what: "Theme tokens and the base shell / controls every app uses.", where: ["libs/web/css/theme.css", "libs/web/css/base.css"] },
           { name: "Item icons", what: "One colour and picture per game item, for the game and the rules editor.", where: ["libs/web/itemIcons.ts"] },
           { name: "Undo buttons, item pictures", what: "The undo / redo buttons of the tools; the painted item icons.", where: ["libs/web/undoButtons.ts", "libs/web/itemIconsData.ts"] },
+          { name: "Game selector of the asset tools", what: "The choice of the game (kept in the address), its badges, and a sheet shown as its game cuts it.", where: ["libs/web/gameFilter.ts", "libs/web/asset/groupView.ts", "libs/server/asset/gameUse.ts"] },
         ],
       },
       {
@@ -405,6 +412,9 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Music and ambience", what: "All sounds made with WebAudio: theme by age, ambience by place and weather, effects, steps.", where: ["libs/web/gameUi/sound/"] },
           { name: "Sounds from the Atelier", what: "One recipe per sound (iso-config/game-sounds), rendered in a worker by the unchanged engine of the Atelier de sons; listening page /game-3d/sons.html.", where: ["libs/web/gameUi/sound/atelier/", "libs/web/gameUi/sound/render.ts", "apps/game-3d/web/sons.ts"] },
           { name: "Bar and objects", what: "The 9 slots of the quick bar, item icons and names, the window of a building and its mood.", where: ["libs/web/gameUi/hotbarView.ts", "libs/web/gameUi/icons.ts", "libs/web/gameUi/names.ts", "libs/web/gameUi/machine.ts", "libs/web/gameUi/status.ts"] },
+          { name: "One game for each land", what: "The games kept side by side in the browser, by the code of their land.", where: ["libs/web/gameUi/games.ts"] },
+          { name: "Big and turned map", what: "The land as a sheet, far blocks and the map turned as the iso view.", where: ["libs/web/gameUi/map/landSheet.ts", "libs/web/gameUi/map/farBlocks.ts", "libs/web/gameUi/map/turnedMap.ts"] },
+          { name: "Spots and cut homes", what: "A free spot near a place; the homes where somebody waits for want of a path.", where: ["libs/web/gameUi/play/clearSpot.ts", "libs/web/gameUi/cutHomes.ts"] },
         ],
       },
       {
@@ -540,6 +550,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Assets", what: "Optimised asset loader, canvas filters, draw an asset over its tile.", where: ["iso-game/render/asset/assetLoaderOpti.ts", "iso-game/render/utils/drawAsset.ts"] },
           { name: "Sprite animation", what: "Animation state machine and smooth direction turns (player, later entities).", where: ["iso-game/render/anim/spriteAnimator.ts", "iso-game/world/entity/directionTurner.ts"] },
           { name: "Iso config", what: "Draw settings: level scale, view options.", where: ["iso-game/render/type.ts"] },
+          { name: "Scene of Iso game 2", what: "The draw list on a 2D canvas: land, sprites, marks, night and weather, veils; beautiful effects on a second canvas, on or off.", where: ["iso-game/render/scene/", "iso-game/render/scene/effects/"] },
         ],
       },
       {
@@ -613,12 +624,14 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Game", what: "The game in 3D: page, mouse, paths, buildings drawn, sounds of the place.", where: ["apps/game-3d/web/", "apps/game-3d/README.md"] },
           { name: "Town drawing", what: "Fields, ground, night windows and fishing port of the towns, all assembled by townView.ts. Drawing only: a new element is a builder in one of these files, called by townView.ts, with a test in apps/game-3d/tests.", where: ["apps/game-3d/web/crops.ts", "apps/game-3d/web/townGround.ts", "apps/game-3d/web/townLights.ts", "apps/game-3d/web/townPort.ts"] },
           { name: "Creative mode (2D)", what: "The page of iso-game: menus, HUD, controls.", where: ["apps/game-iso/web/"] },
-          { name: "Iso game 2", what: "The full game in 2D iso: a copy of game-iso with its own saves (prefix iso2.) and saved world; its scene for the shared play controller is a skeleton.", where: ["apps/game-iso2/serve.ts", "apps/game-iso2/web/", "apps/game-iso2/web/js/play/"] },
+          { name: "Iso game 2", what: "The full game in 2D iso: a copy of game-iso with its own saves (prefix iso2.) and saved world; its scene answers the play controller shared with the 3D, so the game is played with the same rules and menus.", where: ["apps/game-iso2/serve.ts", "apps/game-iso2/web/", "apps/game-iso2/web/js/play/"] },
           { name: "World editors", what: "Top view of saved worlds; settings of the 3D render; game rules.", where: ["apps/game-world/", "apps/game-world3d/", "apps/game-rules/"] },
           { name: "Generators", what: "Map, city, building graph and animation generators.", where: ["apps/generator-map/", "apps/generator-city/", "apps/generator-building-graph/", "apps/generator-animation/"] },
           { name: "Asset tools", what: "Row composer, manager, sheet editor, voxel environment, voxel building (single buildings of the 3D), voxel rigger.", where: ["apps/asset-composer/", "apps/asset-manager/", "apps/asset-sheet-editor/", "apps/asset-voxel-env/", "apps/asset-voxel-building/", "apps/asset-voxel-rigger/"] },
           { name: "Building tools", what: "2D and 3D kits and the buildings that join them.", where: ["apps/asset-building-kit/", "apps/asset-voxel-building-kit/", "apps/building-config/"] },
           { name: "Home and others", what: "Home, docs and big plan pages; old tools kept as they are.", where: ["apps/home/", "apps/other-tools/"] },
+          { name: "Iso game 2: network, effects and cards", what: "What runs on paths, rails and water; the switch of the effects (key I); the cards at the left.", where: ["apps/game-iso2/web/js/play/network/", "apps/game-iso2/web/js/play/niceEffects.ts", "apps/game-iso2/web/js/ui/hud/cardStack.ts", "apps/game-iso2/web/js/menu/dialogs/potion/effectWords.ts"] },
+          { name: "Voxel apps by game", what: "Game choice and code figures or sheets in Voxel Environment, Building and Rigger.", where: ["apps/asset-voxel-env/web/ui/codeSheet.ts", "apps/asset-voxel-building/web/items.ts", "apps/asset-voxel-building/web/ui/stage.ts", "apps/asset-voxel-rigger/web/client/figures/"] },
         ],
       },
       {

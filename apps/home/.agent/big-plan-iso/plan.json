@@ -1,7 +1,7 @@
 {
-  "refreshedAt": "2026-12-23T13:14:20Z",
-  "gitHead": "adc4a63c",
-  "summary": "Ce plan amène tout le jeu 3D dans une nouvelle page 2D iso, game-iso2, copiée de game-iso qui ne change pas. Les règles, les cartes et les écrans sont déjà séparés de la 3D : on les réutilise au lieu de les réécrire. Il manque trois choses : le pilote de partie, enfermé dans la page 3D ; les images iso des 149 bâtiments ; un dessin iso plus rapide. Le travail suit 7 étapes, de 0 à 6, et chacune, dès l'étape 2, finit par une partie jouée à l'écran. Pour commencer : valider les 7 décisions, sortir le pilote de partie, puis fabriquer les images de l'âge 1.",
+  "refreshedAt": "2026-12-24T00:15:03Z",
+  "gitHead": "686fee98",
+  "summary": "Ce plan amène tout le jeu 3D dans la page 2D iso, game-iso2 ; game-iso ne change pas. Au 24/12 : le pilote de partie, les images des bâtiments et du vivant, le dessin rapide, les menus, le relief, les ponts et les canaux sont là. L'âge 1 et l'âge 2 se jouent à la souris ; les âges 3 à 10 n'ont jamais été joués à l'écran (les parties du robot s'y chargent). C'est le plus gros reste.",
   "sections": [
     {
       "id": "decisions-iso2",
@@ -15,7 +15,7 @@
       "scoreWhy": "Tout le reste en dépend.",
       "effort": "S",
       "why": "Le jeu 3D et le jeu iso ont chacun leur monde, leur horloge, leurs menus et leurs sauvegardes. Il faut un seul choix pour chaque, sinon tout est à refaire.",
-      "state": "Sept choix sont proposés ici, après l'analyse des deux jeux (ANALYSIS-2D.md et ANALYSIS-3D.md). Ils attendent un avis : VALIDATE, TO REFINE ou REJECTED sur chacun.",
+      "state": "Au 24/12 : 7 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Donner un avis sur chaque choix ; sans avis contraire, le plan les suit.",
       "where": [
@@ -98,7 +98,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "S",
       "why": "Le projet vérifie qui a le droit d'importer quoi. Une nouvelle page de jeu doit être connue de ces contrôles, sinon ils la refusent ou ne la voient pas.",
-      "state": "Les contrôles ne connaissent que apps/game-iso et apps/game-world. L'adresse courte @game-page/ mène à game-iso : une copie telle quelle ferait tourner les fichiers de l'original.",
+      "state": "Au 24/12 : 6 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Ajouter game-iso2 à check-deps.ts et écrire le test qui refuse @game-page/ dans game-iso2.",
       "where": [
@@ -183,7 +183,7 @@
       "scoreWhy": "Bloque tous les écrans du nouveau jeu.",
       "effort": "M",
       "why": "C'est la pièce qui relie la souris, les règles, les menus et le dessin. Elle est enfermée dans la page 3D : la partager évite d'écrire le jeu deux fois.",
-      "state": "apps/game-3d/web/gameView.ts fait 1275 lignes et mélange pilotage et 3D. Il ne touche vraiment la caméra 3D qu'à deux endroits. 14 des 61 fichiers de la page 3D ne touchent pas du tout la 3D.",
+      "state": "Au 24/12 : 8 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [
         "La même interface servirait plus tard à une version téléphone."
       ],
@@ -273,7 +273,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "Des calculs utiles aux deux jeux (rues, courbes de train, fils, cultures) sont rangés avec la 3D. La 2D n'a pas le droit d'y toucher.",
-      "state": "Environ 1300 à 2000 lignes de la page 3D sont des calculs partageables (estimation de l'analyse).",
+      "state": "Au 24/12 : 6 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Déplacer la pose des quartiers et la largeur des rues dans libs/engine/game, avec leurs tests.",
       "where": [
@@ -335,7 +335,7 @@
       "scoreWhy": "Bloque toutes les images de bâtiments.",
       "effort": "M",
       "why": "Toutes les images de bâtiments en dépendent. Ces modèles sont du calcul pur, mais rangés dans un dossier 3D interdit à la 2D.",
-      "state": "176 modèles posables, dont environ 145 servent aux 149 bâtiments des règles. Le code est dans iso-game/3d/placeables et placeableData.ts.",
+      "state": "Au 24/12 : 4 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Déplacer les données et les modèles dans libs/engine/generator/voxelBuilding/placeable/ sans changer une forme.",
       "where": [
@@ -345,28 +345,44 @@
         {
           "id": "donnees",
           "title": "Déplacer les données des modèles",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : placeableData.ts est dans libs/engine ; vérifié le 24/12 : les faces des 176 modèles, 4 sens, ont la même empreinte avant et après le commit 1313631e.",
+          "where": [
+            "libs/engine/generator/voxelBuilding/placeable/placeableData.ts"
+          ]
         },
         {
           "id": "formes",
           "title": "Déplacer les formes et la partie pure de placeable.ts",
-          "state": "todo",
-          "effort": "M"
+          "state": "done",
+          "effort": "M",
+          "detail": "Preuve : placeable.ts (pur) est dans libs/engine, les maillages restent dans iso-game/3d ; vérifié le 24/12 : les faces des 176 modèles, 4 sens, ont la même empreinte avant et après le commit 1313631e.",
+          "where": [
+            "libs/engine/generator/voxelBuilding/placeable/placeable.ts",
+            "iso-game/3d/placeable.ts"
+          ]
         },
         {
           "id": "modele-du-batiment",
           "title": "Partager le choix du modèle selon l'âge et le niveau",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "C'est là qu'arriveront les niveaux 2 et 3."
+          "detail": "C'est là qu'arriveront les niveaux 2 et 3. Preuve : buildingModel.ts répond pour la 3D, l'iso et les images (âge compris).",
+          "where": [
+            "libs/engine/generator/voxelBuilding/placeable/buildingModel.ts",
+            "libs/engine/game/eraLook.ts"
+          ]
         },
         {
           "id": "preuve",
           "title": "Prouver que chaque modèle est resté identique",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Comparer le résultat de chaque modèle avant et après."
+          "detail": "Comparer le résultat de chaque modèle avant et après. Preuve : vérifié le 24/12 : les faces des 176 modèles, 4 sens, ont la même empreinte avant et après le commit 1313631e.",
+          "where": [
+            "libs/engine/generator/voxelBuilding/placeable/placeable.ts"
+          ]
         }
       ]
     },
@@ -385,7 +401,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "Avec le même code de carte, les deux jeux doivent donner la même île et dire oui ou non aux mêmes endroits.",
-      "state": "Les deux jeux lisent déjà le même générateur, avec des morceaux de 32 cases. Mais le jeu iso charge la carte default et la 3D joue bois-vallee. La quantité de minerai manque dans la case 2D.",
+      "state": "Au 24/12 : 6 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Partager landOf et écrire un terrain en mémoire, sans image, qui répond aux cinq questions du moteur.",
       "where": [
@@ -453,7 +469,7 @@
       "scoreWhy": "Protège les parties des joueurs.",
       "effort": "S",
       "why": "Aujourd'hui les deux jeux auraient les mêmes clés : ouvrir game-iso2 pourrait écraser une partie 3D.",
-      "state": "La session accepte déjà un rangement différent. Trois fichiers écrivent encore directement dans le navigateur.",
+      "state": "Au 24/12 : 4 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Écrire un rangement avec préfixe et le donner à la session, aux parties et aux réglages.",
       "where": [
@@ -505,7 +521,7 @@
       "scoreWhy": "Donne son allure à tout le jeu.",
       "effort": "M",
       "why": "Aucun bâtiment du jeu 3D n'existe en image 2D aujourd'hui.",
-      "state": "singleSheet.ts rend déjà un modèle en 4 directions, une image par bâtiment entier. L'export se fait un par un, à la main, et aucune feuille n'est dans le dépôt.",
+      "state": "Au 24/12 : 8 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [
         "Une planche de contrôle par âge, avec le dessin validé à côté."
       ],
@@ -591,7 +607,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "Un monde sans habitants, sans trains et sans animaux n'est pas le même jeu.",
-      "state": "Le joueur et quelques habitants existent en 2D (120 images animées, 16 fixes). Il n'y a ni animal, ni bateau, ni image des trains du nouveau jeu.",
+      "state": "Au 24/12 : 6 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Rendre les 12 véhicules du jeu en 8 directions et regarder la planche.",
       "where": [
@@ -660,7 +676,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "S",
       "why": "Les sons et la musique existent. Il ne faut pas les copier.",
-      "state": "Les adresses des sons sont écrites en dur pour /game-3d/.",
+      "state": "Au 24/12 : 1 faites, 2 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Passer l'adresse du jeu en paramètre dans soundRoutes.ts.",
       "where": [
@@ -671,24 +687,34 @@
         {
           "id": "adresse",
           "title": "Donner l'adresse du jeu en paramètre",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
           "where": [
-            "libs/server/sound/soundRoutes.ts"
-          ]
+            "libs/server/sound/soundRoutes.ts",
+            "libs/web/gameUi/play/loadPlay.ts"
+          ],
+          "detail": "Reste : la page donne l'adresse (readSounds(mount)), mais elle reste /game-3d, écrite en dur dans soundRoutes.ts ; game-iso2 lancé seul n'a pas de sons."
         },
         {
           "id": "ambiance",
           "title": "Sortir l'ambiance sonore de la page 3D",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Selon ce qui est à l'écran : forêt, eau, ville, machines."
+          "detail": "Selon ce qui est à l'écran : forêt, eau, ville, machines. Preuve : soundScape.ts, partagé, lit la forêt, l'eau, le village et les machines par GameScene ; game-iso2 le branche (gameIso.ts).",
+          "where": [
+            "libs/web/gameUi/play/soundScape.ts",
+            "apps/game-iso2/web/js/play/gameIso.ts"
+          ]
         },
         {
           "id": "distance",
           "title": "Volume selon la distance et le zoom en 2D",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : le volume suit la distance, pas encore le zoom de la vue 2D.",
+          "where": [
+            "libs/web/gameUi/play/soundScape.ts"
+          ]
         }
       ]
     },
@@ -706,7 +732,7 @@
       "scoreWhy": "La base du dessin du nouveau jeu.",
       "effort": "S",
       "why": "Si game-iso2 utilise les mêmes messages que game-iso, chaque ajout oblige à changer game-iso.",
-      "state": "Le worker de game-iso fait naître 21 habitants à lui et a sa propre horloge. Les messages vers la page sont une seule liste partagée.",
+      "state": "Au 24/12 : 4 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Écrire l'entrée du worker et la liste de messages de game-iso2, sans habitants ni horloge.",
       "where": [
@@ -717,29 +743,46 @@
         {
           "id": "worker",
           "title": "Une entrée de worker pour game-iso2",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Terrain, caméra et dessin seulement."
+          "detail": "Terrain, caméra et dessin seulement. Preuve : sceneWorker.ts est l'entrée du dessin ; test no_server_code.",
+          "where": [
+            "apps/game-iso2/web/sceneWorker.ts",
+            "iso-game/tests/no_server_code_test.ts"
+          ]
         },
         {
           "id": "messages",
           "title": "Ses propres messages, avec leurs types",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : messages typés et testés des deux côtés.",
+          "where": [
+            "iso-game/protocol/sceneMessages.ts",
+            "iso-game/tests/scene_messages_test.ts"
+          ]
         },
         {
           "id": "monde",
           "title": "Son propre monde sur le serveur",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Sinon il écrit par-dessus la carte de game-iso."
+          "detail": "Sinon il écrit par-dessus la carte de game-iso. Preuve : monde iso2 fait par serve.ts ; sauvegardes au préfixe iso2. (essai debut, reunion16).",
+          "where": [
+            "apps/game-iso2/serve.ts",
+            "apps/game-iso2/tests/saves_test.ts"
+          ]
         },
         {
           "id": "liste-a-dessiner",
           "title": "Recevoir la liste des choses à dessiner",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Envois courts, seulement ce qui a changé."
+          "detail": "Envois courts, seulement ce qui a changé. Preuve : la liste n'envoie que put et drop.",
+          "where": [
+            "iso-game/protocol/scene.ts",
+            "apps/game-iso2/tests/scene_test.ts"
+          ]
         }
       ]
     },
@@ -758,7 +801,7 @@
       "scoreWhy": "Rien ne se voit sans elles.",
       "effort": "M",
       "why": "Le dessin iso sait poser des images de 1 case. Le jeu a des bâtiments de 1 à 5 cases, des routes, des gens et des aperçus.",
-      "state": "Aujourd'hui un bâtiment iso est un tas d'images d'une case. Les cellules plus grandes que 192 × 224 sont coupées.",
+      "state": "Au 24/12 : 6 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Ajouter la liste de couches à drawIso, vide par défaut, puis dessiner un bâtiment 3 × 3.",
       "where": [
@@ -770,48 +813,68 @@
         {
           "id": "couches",
           "title": "Quatre couches : sol, objets, aperçu, nuit",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Vides par défaut : game-iso ne change pas.",
+          "detail": "Vides par défaut : game-iso ne change pas. Preuve : sol, objets, aperçu, nuit ; game-iso ne reçoit rien.",
           "where": [
-            "iso-game/render/canvasMapDrawer.ts"
+            "iso-game/render/canvasMapDrawer.ts",
+            "iso-game/render/scene/sceneDrawer.ts",
+            "apps/game-iso2/tests/original_untouched_test.ts"
           ]
         },
         {
           "id": "grandes-images",
           "title": "Images de toute taille, posées au bon point",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Au moins 384 × 288."
+          "detail": "Au moins 384 × 288. Preuve : les monuments sont posés au bon point dans le jeu (captures/iso2/reunion16/kept/age8-day.png).",
+          "where": [
+            "iso-game/render/scene/spritePass.ts"
+          ]
         },
         {
           "id": "profondeur",
           "title": "Bon ordre devant et derrière",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "3 × 3, 5 × 5, gens et trains qui passent à côté. Avec des images de test.",
+          "detail": "3 × 3, 5 × 5, gens et trains qui passent à côté. Avec des images de test. Preuve : tests de visée et de bateau sous un pont ; images captures/iso2/render/depth.png.",
           "where": [
-            "iso-game/render/spriteQueue.ts"
+            "iso-game/render/spriteQueue.ts",
+            "apps/game-iso2/tests/canal_test.ts",
+            "apps/game-iso2/tests/scene_test.ts"
           ]
         },
         {
           "id": "derriere",
           "title": "Voir le joueur derrière un grand bâtiment",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Le bâtiment devient un peu transparent."
+          "detail": "Le bâtiment devient un peu transparent. Preuve : voile testé ; captures/iso2/render/behind.png.",
+          "where": [
+            "iso-game/render/scene/veil.ts",
+            "iso-game/tests/scene_veil_test.ts"
+          ]
         },
         {
           "id": "apercu",
           "title": "Aperçu de pose, cases, rayon et tracé",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : fantôme, cases, rayon et tracé vus dans le jeu (captures/iso2/reunion3/planche.png).",
+          "where": [
+            "iso-game/render/scene/marks.ts"
+          ]
         },
         {
           "id": "signes",
           "title": "Signes d'alerte, barres de chantier, étiquettes",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : captures/iso2/render/marks.png et tests des marques.",
+          "where": [
+            "iso-game/render/scene/marks.ts",
+            "apps/game-iso2/tests/scene_test.ts"
+          ]
         }
       ]
     },
@@ -830,7 +893,7 @@
       "scoreWhy": "À prouver avant de porter le reste.",
       "effort": "M",
       "why": "Des centaines de bâtiments et des milliers d'objets sur les tapis doivent rester fluides.",
-      "state": "L'image est refaite en entier environ 15 fois par seconde, sans cache et sans oublier ce qui est hors écran. Charger toutes les feuilles d'images prendrait environ 5 Go (calcul, pas mesuré).",
+      "state": "Au 24/12 : 6 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Mesurer avec 300 bâtiments et 3000 objets, puis garder le sol en image toute prête.",
       "where": [
@@ -841,41 +904,65 @@
         {
           "id": "mesure",
           "title": "Une mesure en une minute, relançable",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Images par seconde, mémoire, temps par couche."
+          "detail": "Images par seconde, mémoire, temps par couche. Preuve : essai keptSpeed.ts (images par seconde, temps, mémoire).",
+          "where": [
+            "apps/game-iso2/essai/keptSpeed.ts"
+          ]
         },
         {
           "id": "hors-ecran",
           "title": "Ne dessiner que ce qui est à l'écran",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : seul l'écran est dessiné (âge 8 : 821 choses, 117 images/s, reunion16/kept.log).",
+          "where": [
+            "iso-game/render/scene/sceneDrawer.ts"
+          ]
         },
         {
           "id": "sol-en-cache",
           "title": "Garder le sol en image toute prête",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Refait seulement si une case change."
+          "detail": "Refait seulement si une case change. Preuve : carrés de sol gardés, refaits au changement ; test.",
+          "where": [
+            "iso-game/render/scene/land.ts",
+            "iso-game/tests/scene_speed_test.ts"
+          ]
         },
         {
           "id": "deux-rythmes",
           "title": "Séparer le rythme du dessin et celui des règles",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "But : 60 images par seconde, 30 au minimum dans une grande ville."
+          "detail": "But : 60 images par seconde, 30 au minimum dans une grande ville. Preuve : 117 images/s à l'âge 8 (reunion16/kept.log) ; quelques à-coups restent aux âges 4 et 6.",
+          "where": [
+            "iso-game/runtime/sceneWorker.ts"
+          ]
         },
         {
           "id": "feuilles-utiles",
           "title": "Ne charger que les feuilles utiles à l'âge",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : les feuilles inutiles sont fermées ; test.",
+          "where": [
+            "iso-game/render/scene/sheets.ts",
+            "iso-game/tests/scene_speed_test.ts"
+          ]
         },
         {
           "id": "petits-objets",
           "title": "Dessiner les objets des tapis en un seul lot",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : les objets des tapis passent en un lot.",
+          "where": [
+            "iso-game/render/scene/itemPass.ts",
+            "apps/game-iso2/web/js/play/network/belts.ts"
+          ]
         }
       ]
     },
@@ -893,7 +980,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "S",
       "why": "Pour bâtir, il faut regarder ailleurs que sous ses pieds, zoomer à la molette et tirer une route.",
-      "state": "La caméra est collée au joueur. Pas de molette, de glisser ni de clic droit. Chaque mouvement de souris trie toutes les cases.",
+      "state": "Au 24/12 : 4 faites, 0 en cours, 1 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Ajouter la molette et le glisser, puis pointer la case par calcul direct.",
       "where": [
@@ -904,34 +991,55 @@
         {
           "id": "molette",
           "title": "Zoomer à la molette, vers la souris",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : zoom vers la souris ; essais debut et chemins.",
+          "where": [
+            "apps/game-iso2/web/js/play/main.ts"
+          ]
         },
         {
           "id": "deplacer",
           "title": "Déplacer la vue et revenir au joueur",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : bouton du milieu tire la carte, la vue suit le joueur.",
+          "where": [
+            "apps/game-iso2/web/js/play/main.ts",
+            "iso-game/protocol/sceneClient.ts"
+          ]
         },
         {
           "id": "glisser",
           "title": "Tirer une ligne et clic droit",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Clic droit pour annuler ou effacer, comme en 3D."
+          "detail": "Clic droit pour annuler ou effacer, comme en 3D. Preuve : lignes tirées à la souris, clic droit annule (essais chemins, canal).",
+          "where": [
+            "libs/web/gameUi/play/routeTool.ts",
+            "apps/game-iso2/web/js/play/waysTool.ts"
+          ]
         },
         {
           "id": "pointer",
           "title": "Pointer vite la bonne case et le bon bâtiment",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Même sur une pente ou derrière un toit."
+          "detail": "Même sur une pente ou derrière un toit. Preuve : tests de visée (arbre couvert, case en hauteur) et essai viser (reunion5).",
+          "where": [
+            "apps/game-iso2/web/js/play/aim.ts",
+            "apps/game-iso2/tests/scene_test.ts"
+          ]
         },
         {
           "id": "doigts",
           "title": "Deux doigts pour zoomer, un doigt pour bouger",
-          "state": "doing",
-          "effort": "S"
+          "state": "todo",
+          "effort": "S",
+          "detail": "Reste : aucun zoom à deux doigts ni glissé d'un doigt sur la carte ; seul un pavé de marche existe.",
+          "where": [
+            "apps/game-iso2/web/js/hud/touchPad.ts"
+          ]
         }
       ]
     },
@@ -950,7 +1058,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "La cueillette et la carte doivent se lire d'un coup d'œil dans le style iso.",
-      "state": "Le sol est en couleurs plates. 92 images d'arbres, 90 de rochers et 65 de fleurs existent déjà.",
+      "state": "Au 24/12 : 7 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Relier chaque ressource des règles à une image iso déjà faite et lister ce qui manque.",
       "where": [
@@ -974,16 +1082,24 @@
         {
           "id": "sol",
           "title": "Un sol plus riche, dans le style iso",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Pièces dessinées (herbe, sable, terre, neige, pierre, raccords). Pas encore posées dans le jeu."
+          "detail": "Pièces dessinées (herbe, sable, terre, neige, pierre, raccords). Preuve : sol dessiné et raccords posés dans le jeu (captures reunion16).",
+          "where": [
+            "iso-game/render/scene/cartoonGround.ts",
+            "iso-game/tests/scene_cartoon_test.ts"
+          ]
         },
         {
           "id": "eau",
           "title": "Une eau animée et des rives propres",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Pièces dessinées (4 images d'eau, rives). Pas encore posées dans le jeu."
+          "detail": "Pièces dessinées (4 images d'eau, rives). Preuve : eau et rives dessinées ; elle s'anime avec les beaux effets (touche I), sinon elle est fixe.",
+          "where": [
+            "iso-game/render/scene/cartoonGround.ts",
+            "iso-game/render/scene/effects/effects.ts"
+          ]
         },
         {
           "id": "minerais",
@@ -996,6 +1112,17 @@
           "title": "Couleurs des quatre saisons",
           "state": "done",
           "effort": "S"
+        },
+        {
+          "id": "arbres-varies",
+          "title": "Des arbres variés",
+          "state": "done",
+          "effort": "S",
+          "detail": "Demande du 23/12 : les arbres se ressemblent trop. Preuve : captures/iso2/nature/trees-before.png et trees-after.png (248a53f9) ; au propriétaire de juger.",
+          "where": [
+            "libs/engine/asset/isoLife/nature.ts",
+            "libs/engine/asset/isoLife/trees.ts"
+          ]
         }
       ]
     },
@@ -1015,7 +1142,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "C'est le cœur du jeu : on relie tout avec des chemins.",
-      "state": "10 sortes de chemins dans les règles. Le jeu iso n'en dessine aucune qui suive ses voisines.",
+      "state": "Au 24/12 : 6 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Dessiner le sentier et ses 16 raccords, puis réutiliser la même méthode pour les autres.",
       "where": [
@@ -1041,27 +1168,46 @@
         {
           "id": "ponts",
           "title": "Les ponts, au-dessus de l'eau",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : ponts posés, franchis, bateau dessous (reunion16/extra.log).",
+          "where": [
+            "apps/game-iso2/web/js/play/network/paths.ts",
+            "apps/game-iso2/essai/canal.ts"
+          ]
         },
         {
           "id": "tapis",
           "title": "Les tapis avec leurs objets qui avancent",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Virages, bras, passages sous terre."
+          "detail": "Virages, bras, passages sous terre. Preuve : tapis, objets qui avancent, bras, sous-terre ; tests (pas encore joués à la souris, voir âge 6).",
+          "where": [
+            "apps/game-iso2/web/js/play/network/belts.ts",
+            "apps/game-iso2/tests/network_test.ts"
+          ]
         },
         {
           "id": "rails",
           "title": "Rails, courbes, aiguillages, butoirs, passages à niveau",
-          "state": "doing",
-          "effort": "M"
+          "state": "done",
+          "effort": "M",
+          "detail": "Preuve : courbes et aiguillages par les raccords, butoirs, passages à niveau ; tests.",
+          "where": [
+            "apps/game-iso2/web/js/play/network/paths.ts",
+            "apps/game-iso2/tests/network_test.ts"
+          ]
         },
         {
           "id": "fils",
           "title": "Poteaux et fils électriques",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : poteaux et fils ; test du réseau.",
+          "where": [
+            "apps/game-iso2/web/js/play/network/network.ts",
+            "apps/game-iso2/tests/network_test.ts"
+          ]
         }
       ]
     },
@@ -1081,7 +1227,7 @@
       "scoreWhy": "Demande de Gaïlen du 23/12 : le relief ne doit jamais casser l'image.",
       "effort": "M",
       "why": "Une voie posée sur un terrain irrégulier casse la perspective. Il faut un relief propre et une pente toujours pareille.",
-      "state": "Pas géré : poser un chemin ou un rail ne change pas le terrain, et aucune image de rail en pente n'existe. Les outils Smooth, Level by steps et Flatten existent dans le moteur.",
+      "state": "Au 24/12 : 8 faites, 3 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Écrire la règle de terrassement, puis dessiner la pente unique des rails.",
       "where": [
@@ -1107,16 +1253,24 @@
         {
           "id": "pente-unique-rail",
           "title": "Une seule pente pour les rails",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Règle et images faites ; à voir dans le jeu."
+          "detail": "Règle et images faites. Preuve : règle testée, rampes posées à la souris (reunion16/extra, 12 rampes).",
+          "where": [
+            "libs/engine/game/grade.ts",
+            "libs/engine/game/tests/grade_test.ts"
+          ]
         },
         {
           "id": "terrasser-sous-rail",
           "title": "Poser un rail règle le terrain à cette pente",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Remblai, tranchée ou pont : 200 tracés testés sur 10 cartes."
+          "detail": "Remblai, tranchée ou pont : 200 tracés testés sur 10 cartes. Preuve : tests de tracés et rail tiré à la souris dans le jeu (essai canal).",
+          "where": [
+            "libs/engine/game/grade.ts",
+            "libs/engine/game/tests/grade_test.ts"
+          ]
         },
         {
           "id": "images-de-pente",
@@ -1130,7 +1284,10 @@
           "title": "Les trains montent et descendent penchés",
           "state": "doing",
           "effort": "M",
-          "detail": "Images des wagons penchés faites ; reste à les faire rouler dans le jeu."
+          "detail": "Images des wagons penchés faites. Reste : wagons penchés testés ; aucune image regardée d'un train qui monte une rampe en jeu.",
+          "where": [
+            "apps/game-iso2/web/js/play/network/trains.ts"
+          ]
         },
         {
           "id": "apercu-terrassement",
@@ -1149,16 +1306,33 @@
         {
           "id": "terrain-garde",
           "title": "Le terrain changé est gardé dans la partie",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Enregistré et relu dans les tests."
+          "detail": "Enregistré et relu dans les tests. Preuve : enregistré et relu (test ; essai debut : chemin sur une marche, partie rechargée).",
+          "where": [
+            "libs/engine/game/tests/grade_test.ts"
+          ]
         },
         {
           "id": "planche-relief",
           "title": "Contrôle à l'image : colline, vallée, rivière",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "Un chemin et une voie ferrée traversent les trois, dans les 4 directions, sans trou ni image coupée."
+          "detail": "Un chemin et une voie ferrée traversent les trois, dans les 4 directions, sans trou ni image coupée. Reste : planches des chemins en pente faites (captures/iso2/life/climb) ; il manque colline + vallée + rivière avec une voie ferrée, 4 sens.",
+          "where": [
+            "apps/game-iso2/essai/stepBoard.ts"
+          ]
+        },
+        {
+          "id": "pentes-chemins",
+          "title": "De vraies pentes pour les chemins",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Demande du 23/12 au soir : les chemins dans les montées ne doivent plus être des blocs, dans tous les sens. Reste : pentes faites et vues (captures/iso2/nature/climbs-before-after.png, climbs-T-before-after.png) ; pentes de face fines, charrettes et bêtes sur la pente à juger en jeu.",
+          "where": [
+            "libs/engine/asset/isoLife/climbs.ts",
+            "apps/game-iso2/web/js/play/network/climb.ts"
+          ]
         }
       ]
     },
@@ -1178,7 +1352,7 @@
       "scoreWhy": "Demande de Gaïlen du 23/12 : un bâtiment est toujours posé à plat.",
       "effort": "M",
       "why": "Un bâtiment posé sur une pente flotte ou s'enfonce. Le sol doit être plat dessous et doux autour.",
-      "state": "Le jeu refuse déjà un terrain trop pentu, mais il n'aplatit rien. Les villes ne préparent pas leur terrain.",
+      "state": "Au 24/12 : 9 faites, 1 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Écrire la règle d'aplatissement et ses limites, avec la même méthode que pour les chemins.",
       "where": [
@@ -1211,16 +1385,24 @@
         {
           "id": "sol-protege",
           "title": "Ne jamais toucher au sol des voisins, de l'eau ou des voies",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Si le bord ne peut pas être adouci, un petit mur propre, ou un refus."
+          "detail": "Si le bord ne peut pas être adouci, un petit mur propre, ou un refus. Preuve : test : bâtiment, chemin et rail voisins ne bougent pas, mur de 2 au plus ou refus, eau jamais remplie.",
+          "where": [
+            "libs/engine/game/plot.ts",
+            "libs/engine/game/tests/plot_test.ts"
+          ]
         },
         {
           "id": "entree-accessible",
           "title": "L'entrée reste accessible",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Le chemin arrive à la porte à la même hauteur, ou une marche plus haut ou plus bas."
+          "detail": "Le chemin arrive à la porte à la même hauteur, ou une marche plus haut ou plus bas. Preuve : devant la porte, une marche au plus (test).",
+          "where": [
+            "libs/engine/game/plot.ts",
+            "libs/engine/game/tests/plot_test.ts"
+          ]
         },
         {
           "id": "bord-de-l-eau",
@@ -1232,9 +1414,13 @@
         {
           "id": "villes-en-terrasses",
           "title": "Les villes et les villages préparent leur terrain",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Chaque parcelle est plate, les rues montent d'une marche au plus. Un site trop pentu est refusé et la ville va ailleurs."
+          "detail": "Chaque parcelle est plate, les rues montent d'une marche au plus. Un site trop pentu est refusé et la ville va ailleurs. Preuve : parcelles plates, rues d'une marche, site trop raide refusé (test).",
+          "where": [
+            "libs/engine/game/plot.ts",
+            "libs/engine/game/tests/plot_test.ts"
+          ]
         },
         {
           "id": "apercu-batiment",
@@ -1246,16 +1432,24 @@
         {
           "id": "ameliorer-deplacer",
           "title": "Améliorer, agrandir, démolir ou annuler sans abîmer le sol",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Annuler rend le terrain ; démolir le laisse plat."
+          "detail": "Annuler rend le terrain ; démolir le laisse plat. Preuve : test : démolir laisse plat, annuler rend le sol ; l'agrandissement repasse par la même règle (upgrade.ts).",
+          "where": [
+            "libs/engine/game/upgrade.ts",
+            "libs/engine/game/tests/plot_test.ts",
+            "libs/web/gameUi/tests/undoPlot_test.ts"
+          ]
         },
         {
           "id": "planche-batiments",
           "title": "Contrôle à l'image : pente, falaise, bord de l'eau, village",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "Rien qui flotte, rien d'enfoncé, dans les 4 directions."
+          "detail": "Rien qui flotte, rien d'enfoncé, dans les 4 directions. Reste : images partielles (refus, village) ; pas de planche pente, falaise, bord de l'eau, village dans les 4 sens.",
+          "where": [
+            "apps/game-iso2/essai/relief.ts"
+          ]
         }
       ]
     },
@@ -1274,7 +1468,7 @@
       "scoreWhy": "Demandé par l'auteur, visible tout de suite.",
       "effort": "M",
       "why": "Demande de Gaïlen le 23/12 : le train du viaduc et beaucoup d'autres choses sont trop petits.",
-      "state": "Les images de bâtiments ne suivent pas la table d'échelle du jeu 3D (SCALE.md).",
+      "state": "Au 24/12 : 4 faites, 1 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Le viaduc et les trains d'abord, puis les bâtiments âge par âge.",
       "where": [
@@ -1287,35 +1481,51 @@
           "title": "Le viaduc et son train à la vraie taille",
           "state": "doing",
           "effort": "M",
-          "detail": "Un vrai train du jeu dessus, des arches, une rivière, de la vie autour, et une fiche qui dit à quoi il sert."
+          "detail": "Un vrai train du jeu dessus, des arches, une rivière, de la vie autour, et une fiche qui dit à quoi il sert. Reste : le viaduc relié, son train et ses mots sont sur la branche lot-gp-bateaux (6f13681a, cf592f4a), pas encore réunis.",
+          "where": [
+            "libs/engine/generator/voxelBuilding/placeable/isoViaduct.ts"
+          ]
         },
         {
           "id": "ponts",
           "title": "Des ponts de chemin de fer à arches",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Un pont de rails long ou haut devient un viaduc à arches, posé par le joueur."
+          "detail": "Un pont de rails long ou haut devient un viaduc à arches, posé par le joueur. Preuve : un pont de 4 cases ou un rail haut devient un viaduc à arches (paths.ts ; captures/iso2/ponts/07-bridge.png).",
+          "where": [
+            "apps/game-iso2/web/js/play/network/paths.ts"
+          ]
         },
         {
           "id": "train",
           "title": "Les trains plus grands",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Locomotive, wagons et tram nettement plus hauts qu'une personne, sans sortir des rails."
+          "detail": "Locomotive, wagons et tram nettement plus hauts qu'une personne, sans sortir des rails. Preuve : captures/iso2/sheets/round2-real-vehicles.png ; portes du viaduc et du dépôt à la taille de la locomotive.",
+          "where": [
+            "libs/engine/generator/voxelBuilding/placeable/trainFigures.ts"
+          ]
         },
         {
           "id": "batiments",
           "title": "Les bâtiments à l'échelle d'une personne",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Une porte et un étage à la bonne taille sur chaque bâtiment ; les emprises au sol ne changent pas."
+          "detail": "Une porte et un étage à la bonne taille sur chaque bâtiment ; les emprises au sol ne changent pas. Preuve : tests de porte et de hauteur ; captures/iso2/sheets/round2-before-after-big.png. Retouches possibles : aéroport court, maisons trop pareilles.",
+          "where": [
+            "libs/engine/generator/voxelBuilding/placeable/isoHeights.ts",
+            "apps/game-rules/tests/iso_sheets_test.ts"
+          ]
         },
         {
           "id": "controle",
           "title": "Une planche et un test d'échelle",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Chaque image à côté d'une personne, avec un test qui refuse une image trop petite."
+          "detail": "Chaque image à côté d'une personne, avec un test qui refuse une image trop petite. Preuve : test d'échelle à côté d'une personne de 0,8 case et planches captures/iso2/sheets/.",
+          "where": [
+            "apps/game-rules/tests/iso_sheets_test.ts"
+          ]
         }
       ]
     },
@@ -1334,7 +1544,7 @@
       "scoreWhy": "Demandé par l'auteur, visible tout de suite.",
       "effort": "M",
       "why": "Demande de Gaïlen le 23/12 : l'eau passe sous le pont, il faut de quoi monter dessus et plus de ponts.",
-      "state": "Un pont bloque les bateaux, et la rivière du viaduc s'arrête au bord de son terrain.",
+      "state": "Au 24/12 : 4 faites, 4 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Le pont haut et le canal dans les règles, puis leurs images.",
       "where": [
@@ -1346,51 +1556,88 @@
         {
           "id": "pont-haut",
           "title": "Un pont haut où les bateaux passent dessous",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Le joueur choisit pont bas ou pont haut ; le prix et la place se voient avant."
+          "detail": "Le joueur choisit pont bas ou pont haut ; le prix et la place se voient avant. Preuve : posé à la souris, prix visible, bateau dessous (reunion16/extra.log).",
+          "where": [
+            "libs/engine/game/tests/high_bridge_test.ts",
+            "apps/game-iso2/essai/canal.ts"
+          ]
         },
         {
           "id": "montees",
           "title": "De quoi monter sur le pont",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Talus en pente pour les rails, escaliers et rampes pour les chemins, posés tout seuls."
+          "detail": "Talus en pente pour les rails, escaliers et rampes pour les chemins, posés tout seuls. Preuve : rampes et escaliers posés seuls ; captures/iso2/life/ways_up.png.",
+          "where": [
+            "libs/engine/asset/isoLife/waysUp.ts",
+            "libs/engine/asset/isoLife/tests/climbs_test.ts"
+          ]
         },
         {
           "id": "canal",
           "title": "Creuser un canal",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Un outil qui amène l'eau où on veut, sous les chemins et les rails croisés."
+          "detail": "Un outil qui amène l'eau où on veut, sous les chemins et les rails croisés. Preuve : creusé à la souris, pont fait tout seul (extra.log). Canaux larges, remplir et Ctrl Z jamais essayés à la souris.",
+          "where": [
+            "libs/engine/game/canal.ts",
+            "libs/engine/game/tests/canal_test.ts"
+          ]
         },
         {
           "id": "viaduc-relie",
           "title": "Le viaduc relié au monde",
           "state": "doing",
           "effort": "M",
-          "detail": "Sa rivière rejoint les canaux, ses rails rejoignent ceux du joueur."
+          "detail": "Sa rivière rejoint les canaux, ses rails rejoignent ceux du joueur. Reste : fait sur lot-gp-bateaux (c605b939, cf592f4a ; images captures/iso2/viaduc/2), à réunir.",
+          "where": [
+            "libs/engine/game/waterway.ts"
+          ]
         },
         {
           "id": "images-ponts",
           "title": "Une famille de ponts par âge",
           "state": "doing",
           "effort": "M",
-          "detail": "Rondins, planches, pierre, bois couvert, fer, acier, béton, corde."
+          "detail": "Rondins, planches, pierre, bois couvert, fer, acier, béton, corde. Reste : les 8 familles sont dessinées, mais le jeu ne pose que bois, pierre et viaduc (paths.ts choisit selon le chemin, pas selon l'âge).",
+          "where": [
+            "apps/game-iso2/web/js/play/network/paths.ts",
+            "libs/engine/asset/isoLife/bridges.ts"
+          ]
         },
         {
           "id": "eau-vivante",
           "title": "L'eau qui coule sous l'arche",
           "state": "doing",
           "effort": "M",
-          "detail": "Ombre du pont, écume autour des piles, roseaux, quais."
+          "detail": "Ombre du pont, écume autour des piles, roseaux, quais. Reste : berges posées, eau animée avec les effets ; roseaux et écume sont dessinés (canal.ts des images) mais jamais posés, pas d'ombre sous l'arche.",
+          "where": [
+            "libs/engine/asset/isoLife/canal.ts",
+            "apps/game-iso2/web/js/play/network/canals.ts"
+          ]
         },
         {
           "id": "quetes-ponts",
           "title": "Des quêtes de canal et de pont",
+          "state": "done",
+          "effort": "M",
+          "detail": "Un premier canal, puis un bateau qui passe sous un train. Preuve : quêtes m_canal et m_high_bridge, testées.",
+          "where": [
+            "apps/game-iso2/web/js/play/isoRules.ts",
+            "apps/game-iso2/tests/water_quests_test.ts"
+          ]
+        },
+        {
+          "id": "viaduc-utile",
+          "title": "Un viaduc qui sert",
           "state": "doing",
           "effort": "M",
-          "detail": "Un premier canal, puis un bateau qui passe sous un train."
+          "detail": "Demande du 24/12 (« le viaduc est inutile ») : un vrai train dessus, des bateaux dessous, un gain quand un train passe, un texte clair. Reste : train, mots et quête sur lot-gp-bateaux (6f13681a, cf592f4a), à réunir et essayer.",
+          "where": [
+            "libs/engine/generator/voxelBuilding/placeable/isoViaduct.ts"
+          ]
         }
       ]
     },
@@ -1410,7 +1657,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "Voir les gens porter et travailler montre que la ville marche.",
-      "state": "Seul le joueur est animé en iso. Le moteur sait déjà où sont les gens et les convois.",
+      "state": "Au 24/12 : 6 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Afficher les porteurs de l'âge 1 qui marchent sur les sentiers.",
       "where": [
@@ -1439,14 +1686,24 @@
         {
           "id": "convois",
           "title": "Trains : locomotive et wagons dans les courbes",
-          "state": "todo",
-          "effort": "M"
+          "state": "done",
+          "effort": "M",
+          "detail": "Preuve : locomotive et wagons en courbe ; tests du réseau.",
+          "where": [
+            "apps/game-iso2/web/js/play/network/trains.ts",
+            "apps/game-iso2/tests/network_test.ts"
+          ]
         },
         {
           "id": "bateaux",
           "title": "Bateaux, dirigeable et robots",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : bateaux, barques, avion et robots porteurs dessinés (aucun dirigeable dans les règles).",
+          "where": [
+            "apps/game-iso2/web/js/play/network/movers.ts",
+            "apps/game-iso2/tests/canal_test.ts"
+          ]
         },
         {
           "id": "animaux",
@@ -1471,7 +1728,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "La nuit et les lumières donnent son ambiance au jeu, et le brouillard donne envie d'explorer.",
-      "state": "L'horloge iso existe, mais rien ne change à l'image la nuit.",
+      "state": "Au 24/12 : 6 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Poser un voile de nuit avec un trou de lumière autour du feu de camp.",
       "where": [
@@ -1503,14 +1760,30 @@
         {
           "id": "brouillard",
           "title": "Le brouillard des terres pas encore vues",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : nuages sur les terres non vues ; test.",
+          "where": [
+            "iso-game/render/scene/mood.ts",
+            "apps/game-iso2/tests/scene_test.ts"
+          ]
         },
         {
           "id": "fumee",
           "title": "Fumées, étincelles et poussière",
           "state": "done",
           "effort": "S"
+        },
+        {
+          "id": "effets-reglables",
+          "title": "De beaux effets qu'on allume ou éteint",
+          "state": "done",
+          "effort": "M",
+          "detail": "Demande du 23/12 : des effets jolis, coupés ou mis quand le joueur veut. Preuve : touche I, force réglable, gardée ; captures/iso2/effects/board.png.",
+          "where": [
+            "apps/game-iso2/web/js/play/niceEffects.ts",
+            "apps/game-iso2/tests/nice_effects_test.ts"
+          ]
         }
       ]
     },
@@ -1528,7 +1801,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "S",
       "why": "Les images doivent se refaire avec les outils du projet, sans programme caché.",
-      "state": "Voxel Building exporte un bâtiment à la fois. Game Rules a déjà un lien vers chaque bâtiment.",
+      "state": "Au 24/12 : 5 faites, 0 en cours, 1 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Ajouter le bouton « tout exporter » et l'état de chaque image dans Voxel Building.",
       "where": [
@@ -1540,21 +1813,25 @@
         {
           "id": "tout-exporter",
           "title": "Tout exporter depuis Voxel Building",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Avec la liste des images manquantes ou vieilles.",
+          "detail": "Avec la liste des images manquantes ou vieilles. Preuve : bouton « Export all missing or stale » et bakeSheets --check.",
           "where": [
-            "apps/asset-voxel-building"
+            "apps/asset-voxel-building",
+            "apps/asset-voxel-building/web/exports.ts",
+            "apps/asset-voxel-building/tools/bakeSheets.ts"
           ]
         },
         {
           "id": "asset-manager",
           "title": "Un groupe par âge dans Asset Manager",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "where": [
-            "apps/asset-manager"
-          ]
+            "apps/asset-manager",
+            "apps/asset-voxel-building/tools/bakeSheets.ts"
+          ],
+          "detail": "Preuve : un groupe par âge ; captures/iso2/library/am-iso2.png."
         },
         {
           "id": "game-rules",
@@ -1563,21 +1840,40 @@
           "effort": "S",
           "where": [
             "apps/game-rules"
-          ]
+          ],
+          "detail": "Reste : Game Rules ne montre pas l'image iso des bâtiments."
         },
         {
           "id": "couverture",
           "title": "Un test : aucun bâtiment des règles sans image",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : test « no model the game can ask for without its iso sheet ».",
+          "where": [
+            "apps/game-rules/tests/iso_sheets_test.ts"
+          ]
         },
         {
           "id": "gens-et-betes",
           "title": "Voir et exporter les gens, animaux et véhicules",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "where": [
-            "apps/asset-voxel-rigger"
+            "apps/asset-voxel-rigger",
+            "apps/asset-voxel-rigger/serve.ts",
+            "apps/asset-voxel-rigger/web/client/figures"
+          ],
+          "detail": "Preuve : Voxel Rigger les montre et les exporte ; captures/iso2/library/vr-iso2.png."
+        },
+        {
+          "id": "assets-par-jeu",
+          "title": "Choisir le jeu dans les applis Voxel",
+          "state": "done",
+          "effort": "M",
+          "detail": "Demande du 23/12 : retrouver les personnages, bâtiments et décors d'Iso game 2 dans Voxel Rigger, Building et Environment, avec le choix Iso, Iso 2 ou 3D. Preuve : captures/iso2/library/vb-iso2.png, vr-iso2.png, ve-iso2.png ; test.",
+          "where": [
+            "libs/web/gameUi/games.ts",
+            "apps/asset-voxel-building/tests/games_test.ts"
           ]
         }
       ]
@@ -1598,7 +1894,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "On sort du code du jeu 3D : il doit rester exactement le même pour le joueur.",
-      "state": "Des équipes finissent en ce moment les niveaux de bâtiments, les animaux et le tuto dans la 3D.",
+      "state": "Au 24/12 : 3 faites, 1 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Réunir ces travaux d'abord, puis brancher la page 3D sur le pilote partagé.",
       "where": [
@@ -1610,9 +1906,12 @@
         {
           "id": "finir-avant",
           "title": "Réunir les travaux en cours avant de déplacer",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Sinon les mêmes fichiers changent de deux côtés."
+          "detail": "Sinon les mêmes fichiers changent de deux côtés. Preuve : les modèles sont passés dans libs/engine en un seul exemplaire (1313631e, dd2ce64f).",
+          "where": [
+            "libs/engine/generator/voxelBuilding/placeable"
+          ]
         },
         {
           "id": "brancher",
@@ -1627,16 +1926,19 @@
           "effort": "S",
           "where": [
             "apps/game-3d/essai"
-          ]
+          ],
+          "detail": "Reste : seuls fenetres, betes et libre sont rejoués à chaque envoi ; pas tous les essais 3D."
         },
         {
           "id": "nouveautes-partagees",
           "title": "Ranger animaux et niveaux dans les règles, pas dans la 3D",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Sinon la version iso ne les aurait pas.",
+          "detail": "Sinon la version iso ne les aurait pas. Preuve : animaux et niveaux sont dans libs/engine/game.",
           "where": [
-            "libs/engine/game"
+            "libs/engine/game",
+            "libs/engine/game/herds.ts",
+            "libs/engine/game/levels.ts"
           ]
         }
       ]
@@ -1660,7 +1962,7 @@
       "scoreWhy": "Première partie visible en iso.",
       "effort": "M",
       "why": "C'est le point de départ : une page à part, avec une vraie partie du jeu dedans.",
-      "state": "game-iso est un bac à sable pour créer : pas de but ni de règles branchées. Elle fait environ 6500 lignes.",
+      "state": "Au 24/12 : 5 faites, 1 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Copier apps/game-iso vers apps/game-iso2 avec ses propres chemins et vérifier qu'elle s'ouvre.",
       "where": [
@@ -1706,9 +2008,13 @@
         {
           "id": "bac-a-sable-iso",
           "title": "Garder les outils de création dans un mode à part",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "Terrain, couleurs et objets de game-iso restent là pour créer."
+          "detail": "Terrain, couleurs et objets de game-iso restent là pour créer. Reste : createMode.ts et create.html existent, mais le jeu ne propose pas « Créer » (seule la page d'essai) et la carte de create.html était grise.",
+          "where": [
+            "apps/game-iso2/web/js/ui/createMode.ts",
+            "apps/game-iso2/web/create.html"
+          ]
         }
       ]
     },
@@ -1726,7 +2032,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "L'interface doit ressembler à celle de game-iso, avec tout ce que le jeu 3D sait faire.",
-      "state": "game-iso a 8 onglets de création : Zoom, Inspect, Terrain, Colour, Objects, Buildings, Potions, View. Le jeu a besoin d'onglets de partie.",
+      "state": "Au 24/12 : 6 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [
         "Un seul menu qui passe de Jouer à Créer, comme dans game-iso."
       ],
@@ -1740,38 +2046,55 @@
         {
           "id": "onglets",
           "title": "Les onglets : Bâtir, Chemins, Sac, Savoir, Quêtes, Ville, Carte, Vue",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Un onglet arrive quand le joueur en a besoin, pas avant."
+          "detail": "Un onglet arrive quand le joueur en a besoin, pas avant. Preuve : onglets montrés quand on en a besoin (test) ; vu dans le jeu (captures/iso2/menu/planche-fenetres.png).",
+          "where": [
+            "apps/game-iso2/web/js/ui/shell/tabs.ts",
+            "apps/game-iso2/tests/ui_rules_test.ts"
+          ]
         },
         {
           "id": "batir",
           "title": "Bâtir : catégories, images, prix, ce qui manque",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Images prises dans les feuilles iso, recherche par nom."
+          "detail": "Images prises dans les feuilles iso, recherche par nom. Preuve : catégories, images, prix, manques, recherche.",
+          "where": [
+            "apps/game-iso2/web/js/ui/strips/buildStrip.ts",
+            "apps/game-iso2/tests/ui_rules_test.ts"
+          ]
         },
         {
           "id": "chemins",
           "title": "Chemins : 10 sortes, prix par case, longueur",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : bande des chemins avec prix, longueur au tracé (captures/iso2/ponts/07-bridge.png).",
+          "where": [
+            "apps/game-iso2/web/js/ui/strips/otherStrips.ts"
+          ]
         },
         {
           "id": "reglages-flottants",
           "title": "Réglages flottants : tourner, en ligne, copier, annuler",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Faits sur la page d'essai ; à brancher dans le vrai jeu."
+          "detail": "Preuve : Tourner, En ligne, Copier, Annuler vus dans le vrai jeu (reunion3/planche.png).",
+          "where": [
+            "apps/game-iso2/web/js/ui/shell/params.ts"
+          ]
         },
         {
           "id": "raccourcis",
           "title": "Barre rapide et touches 1 à 9",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
           "where": [
-            "libs/web/gameUi/hotbar.ts"
-          ]
+            "libs/web/gameUi/hotbar.ts",
+            "apps/game-iso2/web/js/ui/isoHud.ts"
+          ],
+          "detail": "Preuve : barre 1 à 9 à l'écran et au clavier."
         },
         {
           "id": "icones",
@@ -1796,7 +2119,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "S",
       "why": "Le joueur doit savoir quoi faire, ce qui bloque et quelle heure il est.",
-      "state": "game-iso a une petite carte, un jour, un panneau d'inspection et une barre. Il n'a ni quête, ni alerte, ni faim.",
+      "state": "Au 24/12 : 8 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Afficher la quête en cours et le jour avec le style des cartes de game-iso.",
       "where": [
@@ -1807,39 +2130,54 @@
         {
           "id": "quete",
           "title": "La quête en cours et « À faire »",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "where": [
-            "libs/web/gameUi/todo.ts"
-          ]
+            "libs/web/gameUi/todo.ts",
+            "apps/game-iso2/web/js/ui/hud/questCard.ts"
+          ],
+          "detail": "Preuve : carte « À faire » et quête ; vu dans le jeu (captures/iso2/menu/planche-fenetres.png)."
         },
         {
           "id": "jour",
           "title": "Jour, saison et météo",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "where": [
-            "libs/web/gameUi/day"
-          ]
+            "libs/web/gameUi/day",
+            "apps/game-iso2/web/js/ui/hud/dayCard.ts"
+          ],
+          "detail": "Preuve : carte du jour, saison, météo ; vu dans le jeu (captures/iso2/menu/planche-fenetres.png)."
         },
         {
           "id": "alertes",
           "title": "Alertes, avec un bouton pour aller voir",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : cartes d'alerte avec « Voir » ; vu dans le jeu (captures/iso2/menu/planche-fenetres.png).",
+          "where": [
+            "apps/game-iso2/web/js/ui/hud/alertCards.ts"
+          ]
         },
         {
           "id": "visee",
           "title": "Info de ce que l'on pointe",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Nom, reste, outil qu'il faut."
+          "detail": "Nom, reste, outil qu'il faut. Preuve : carte de visée (reunion3/planche.png : « Arbre, donne 3 bois »).",
+          "where": [
+            "apps/game-iso2/web/js/ui/hud/messages.ts"
+          ]
         },
         {
           "id": "messages",
           "title": "Messages courts avec image",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : messages courts avec image ; vu dans le jeu (captures/iso2/menu/planche-fenetres.png).",
+          "where": [
+            "apps/game-iso2/web/js/ui/hud/messages.ts"
+          ]
         },
         {
           "id": "mini-carte",
@@ -1887,7 +2225,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "Sac, fabrication et bâtiments : ce que l'on ouvre tout le temps.",
-      "state": "game-iso a un seul dialogue partagé et un inventaire de potions. Tous les calculs de ces écrans existent dans gameUi, sans aucune 3D.",
+      "state": "Au 24/12 : 5 faites, 1 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Faire le dialogue Sac et fabrication avec la forme du dialogue de game-iso.",
       "where": [
@@ -1898,43 +2236,68 @@
         {
           "id": "forme",
           "title": "Une forme commune : entête, contenu, boutons",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "Les écrans de gameUi se glissent dans le dialogue de game-iso.",
+          "detail": "Les écrans de gameUi se glissent dans le dialogue de game-iso. Preuve : dialogues iso et fenêtres gameUi dans la même forme.",
           "where": [
-            "apps/game-iso/web/js/menu/dialog.ts"
+            "apps/game-iso/web/js/menu/dialog.ts",
+            "apps/game-iso2/web/js/ui/windows/frames.ts",
+            "apps/game-iso2/web/js/ui/windows/isoWindows.ts"
           ]
         },
         {
           "id": "sac",
           "title": "Sac et fabrication",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : sac et fabrication.",
+          "where": [
+            "apps/game-iso2/web/js/ui/dialogs/bagDialog.ts",
+            "apps/game-iso2/tests/ui_rules_test.ts"
+          ]
         },
         {
           "id": "batiment",
           "title": "Bâtiment : ouvriers, recette, réglages, copier",
-          "state": "todo",
-          "effort": "M"
+          "state": "done",
+          "effort": "M",
+          "detail": "Preuve : ouvriers, recette, réglages, améliorations.",
+          "where": [
+            "apps/game-iso2/web/js/ui/dialogs/buildingDialog.ts",
+            "apps/game-iso2/tests/ui_rules_test.ts"
+          ]
         },
         {
           "id": "reserve",
           "title": "Réserve, relais, limites et niveaux",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : réserve, relais, limites, niveaux.",
+          "where": [
+            "apps/game-iso2/web/js/ui/dialogs/buildingDialog.ts",
+            "libs/web/gameUi/machine.ts"
+          ]
         },
         {
           "id": "plusieurs",
           "title": "Garder deux dialogues ouverts, les déplacer",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
-          "detail": "game-iso n'en ouvre qu'un."
+          "detail": "game-iso n'en ouvre qu'un. Preuve : deux dialogues, déplaçables ; tests de placement.",
+          "where": [
+            "apps/game-iso2/web/js/ui/windows/place.ts",
+            "apps/game-iso2/tests/ui_dialogs_test.ts"
+          ]
         },
         {
           "id": "tactile",
           "title": "Utilisable au doigt et sur petit écran",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : captures en 390×844 faites ; jamais essayé au doigt.",
+          "where": [
+            "apps/game-iso2/web/styles/touch.css"
+          ]
         }
       ]
     },
@@ -1953,7 +2316,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "S",
       "why": "Une nouvelle partie doit donner une nouvelle carte, choisie par le joueur.",
-      "state": "Le jeu 3D a déjà tous ces écrans dans gameUi. game-iso a un simple panneau de départ.",
+      "state": "Au 24/12 : 6 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Afficher l'écran titre avec Continuer et Nouvelle partie.",
       "where": [
@@ -1964,39 +2327,66 @@
         {
           "id": "titre",
           "title": "Titre, Continuer, Nouvelle partie",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : captures/iso2/reunion16/debut/01-title.png.",
+          "where": [
+            "libs/web/gameUi/menus.ts"
+          ]
         },
         {
           "id": "cartes",
           "title": "Choisir sa carte, avec son image et son code",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : nouvelle partie avec le choix de la terre, son image et son code.",
+          "where": [
+            "libs/web/gameUi/start/landPicker.ts",
+            "apps/game-iso2/web/js/play/main.ts"
+          ]
         },
         {
           "id": "difficulte",
           "title": "Difficulté et histoire du début",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : quatre difficultés et le personnage.",
+          "where": [
+            "libs/web/gameUi/start/newGameScreen.ts"
+          ]
         },
         {
           "id": "parties",
           "title": "Plusieurs parties, export et import",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Il reste à essayer « Oui, charger »."
+          "detail": "Preuve : « Sauvegardes » puis « Oui, charger » essayé : âge 8 relu identique (reunion16/kept.log).",
+          "where": [
+            "libs/web/gameUi/menus.ts",
+            "apps/game-iso2/essai/kept.ts"
+          ]
         },
         {
           "id": "options",
           "title": "Options, touches et son",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : Paramètres : options, touches, son.",
+          "where": [
+            "libs/web/gameUi/settings.ts",
+            "libs/web/gameUi/menus.ts"
+          ]
         },
         {
           "id": "chargement",
           "title": "Un vrai écran de chargement",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : écran de chargement avec avancement.",
+          "where": [
+            "apps/game-iso2/web/js/play/stageIso.ts",
+            "libs/web/gameUi/menus.ts"
+          ]
         }
       ]
     },
@@ -2017,7 +2407,7 @@
       "scoreWhy": "Première version à faire essayer.",
       "effort": "M",
       "why": "La première vraie preuve : jouer de l'épave au premier village en 2D.",
-      "state": "21 bâtiments, 23 objets et 22 quêtes dans les règles. Tout marche déjà dans le moteur.",
+      "state": "Au 24/12 : 6 faites, 1 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Fouiller l'épave, cueillir, fabriquer un outil et poser le premier bâtiment.",
       "where": [
@@ -2060,7 +2450,10 @@
           "title": "Le tuto entier, avec ses flèches",
           "state": "doing",
           "effort": "S",
-          "detail": "Le même que la 3D ; il lui faut seulement la place à l'écran."
+          "detail": "Le même que la 3D ; il lui faut seulement la place à l'écran. Reste : âge 1 joué à la souris (essai age1), mais le tuto entier avec ses flèches n'a pas été suivi du début à la fin ; blocage vu sur « Faire une corde ».",
+          "where": [
+            "apps/game-iso2/essai/age1.ts"
+          ]
         },
         {
           "id": "preuve",
@@ -2085,7 +2478,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "C'est ce qui fait avancer le joueur d'un âge à l'autre.",
-      "state": "L'arbre de recherche, le livre, les quêtes et la carte existent dans gameUi, avec l'allure de la 3D.",
+      "state": "Au 24/12 : 5 faites, 0 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Faire l'écran Savoir avec les cases et les liens de l'arbre, aux couleurs de game-iso.",
       "where": [
@@ -2097,33 +2490,52 @@
         {
           "id": "recherche",
           "title": "L'arbre de recherche",
-          "state": "todo",
+          "state": "done",
           "effort": "M",
-          "detail": "Une image par recherche, ce qu'elle ouvre, son prix."
+          "detail": "Une image par recherche, ce qu'elle ouvre, son prix. Preuve : bande Savoir et « Tout voir », utilisés à la souris (wire/b2).",
+          "where": [
+            "libs/web/gameUi/researchWindow.ts"
+          ]
         },
         {
           "id": "quetes",
           "title": "Quêtes, journal et sorties",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : quêtes et journal ouverts à la souris (wire/b2-11).",
+          "where": [
+            "apps/game-iso2/web/js/ui/dialogs/questDialog.ts"
+          ]
         },
         {
           "id": "livre",
           "title": "Le livre : objets, recettes, bâtiments",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : Livre ouvert (menu/fenetres).",
+          "where": [
+            "libs/web/gameUi/book/bookWindow.ts"
+          ]
         },
         {
           "id": "carte",
           "title": "La grande carte : zoom, gisements, repères",
-          "state": "doing",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : grande carte : zoom, gisements, repères ; vu dans le jeu (captures/iso2/menu/planche-fenetres.png).",
+          "where": [
+            "libs/web/gameUi/map/mapWindow.ts"
+          ]
         },
         {
           "id": "production",
           "title": "Production, manques et chaînes",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : Production ouverte (envoi-686f/fenetres/production.png).",
+          "where": [
+            "libs/web/gameUi/flowsPanel.ts"
+          ]
         }
       ]
     },
@@ -2142,7 +2554,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "Les ateliers et les réserves font naître les premières chaînes.",
-      "state": "45 bâtiments, 46 objets et 59 quêtes dans les règles.",
+      "state": "Au 24/12 : 1 faites, 5 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Jouer la première recherche et poser le premier atelier.",
       "where": [
@@ -2153,39 +2565,63 @@
         {
           "id": "ateliers",
           "title": "Ateliers, réserves et relais",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : ateliers et réserves joués à la souris (âge 2) ; relais jamais joués.",
+          "where": [
+            "apps/game-iso2/essai/age2.ts"
+          ]
         },
         {
           "id": "ponts",
           "title": "Ponts et routes meilleures",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : pont posé et traversé à la souris (WIRE) ; essai canal.",
+          "where": [
+            "apps/game-iso2/essai/canal.ts"
+          ]
         },
         {
           "id": "champs",
           "title": "Champs, saisons et repas",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : champ posé à la souris ; saisons et repas non vérifiés à l'image.",
+          "where": [
+            "apps/game-iso2/essai/age2.ts"
+          ]
         },
         {
           "id": "animaux",
           "title": "Chasse, élevage et écurie",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "Quand les règles des animaux seront réunies."
+          "detail": "Quand les règles des animaux seront réunies. Reste : bêtes et chasse dessinées ; élevage et écurie jamais réussis à la souris (wire/b2-10 : enclos refusé).",
+          "where": [
+            "apps/game-iso2/tests/beasts_test.ts",
+            "apps/game-iso2/web/js/play/beasts.ts"
+          ]
         },
         {
           "id": "niveaux",
           "title": "Améliorer les bâtiments",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : images et bouton faits ; aucune amélioration réussie à la souris.",
+          "where": [
+            "libs/engine/generator/voxelBuilding/placeable/levelPlace.ts"
+          ]
         },
         {
           "id": "preuve",
           "title": "Jouer les âges 2 et 3 à la souris",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : âge 2 atteint à la souris ; âge 3 pas atteint (wire/b2-11).",
+          "where": [
+            "apps/game-iso2/essai/age2.ts"
+          ]
         }
       ]
     },
@@ -2203,7 +2639,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "Le milieu du jeu demande de gérer plusieurs lieux.",
-      "state": "Ces écrans existent dans gameUi : ville, commandes, envoi de gens, trains et leurs ordres.",
+      "state": "Au 24/12 : 3 faites, 2 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Faire l'écran d'un voisin avec ses commandes et l'envoi d'habitants.",
       "where": [
@@ -2213,32 +2649,53 @@
         {
           "id": "voisins",
           "title": "Voisins, commandes et envoi d'habitants",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : voisins et « Envoyer du monde » dans la fenêtre Ville ; vu dans le jeu (captures/iso2/menu/planche-fenetres.png).",
+          "where": [
+            "libs/web/gameUi/build/cityWindow.ts",
+            "libs/web/gameUi/build/sendPeople.ts"
+          ]
         },
         {
           "id": "ville",
           "title": "Ville : quartiers, boutiques, besoins, fêtes",
-          "state": "todo",
-          "effort": "M"
+          "state": "done",
+          "effort": "M",
+          "detail": "Preuve : fenêtre Ville vue dans le jeu ; vu dans le jeu (captures/iso2/menu/planche-fenetres.png).",
+          "where": [
+            "libs/web/gameUi/build/cityWindow.ts"
+          ]
         },
         {
           "id": "trains",
           "title": "Trains : ordres en images et horaires",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : fenêtre branchée et ouverte ; ordres et horaires jamais réglés à la souris sur une vraie ligne.",
+          "where": [
+            "libs/web/gameUi/build/trainsWindow.ts"
+          ]
         },
         {
           "id": "flux",
           "title": "Débits, énergie et manques",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : panneau Production : débits, manques.",
+          "where": [
+            "libs/web/gameUi/flowsPanel.ts"
+          ]
         },
         {
           "id": "plans",
           "title": "Plans enregistrés et collés",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : fenêtre branchée ; jamais un plan enregistré puis collé dans le jeu 2D.",
+          "where": [
+            "libs/web/gameUi/build/plansWindow.ts"
+          ]
         }
       ]
     },
@@ -2257,7 +2714,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "Le jeu s'ouvre : autres villages, bateaux et longues routes.",
-      "state": "20 bâtiments, 20 objets et 45 quêtes dans les règles.",
+      "state": "Au 24/12 : 1 faites, 3 en cours, 1 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Envoyer des gens dans un premier village voisin.",
       "where": [
@@ -2268,21 +2725,33 @@
         {
           "id": "villages",
           "title": "Villages voisins et leurs maisons",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Village, bourg et ville dessinés ; reste à empêcher de traverser les maisons."
+          "detail": "Village, bourg et ville dessinés. Preuve : villages dessinés, maisons solides (27c127a6, villes/01-village.png).",
+          "where": [
+            "apps/game-iso2/web/js/play/townThings.ts",
+            "apps/game-iso2/tests/town_things_test.ts"
+          ]
         },
         {
           "id": "caravanes",
           "title": "Caravanes et longues routes",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : charrettes des liaisons dessinées ; jamais envoyées à la souris.",
+          "where": [
+            "apps/game-iso2/web/js/play/network/movers.ts"
+          ]
         },
         {
           "id": "bateaux",
           "title": "Ports, bateaux et voies d'eau",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : bateaux et voies d'eau dessinés ; aucun port ouvert à la souris.",
+          "where": [
+            "apps/game-iso2/web/js/play/network/movers.ts"
+          ]
         },
         {
           "id": "temps-morts",
@@ -2295,7 +2764,11 @@
           "id": "preuve",
           "title": "Jouer les âges 4 et 5 à la souris",
           "state": "todo",
-          "effort": "S"
+          "effort": "S",
+          "detail": "Reste : personne n'a joué les âges 4 et 5 à la souris (les parties du robot se chargent seulement).",
+          "where": [
+            "apps/game-iso2/essai/kept.ts"
+          ]
         }
       ]
     },
@@ -2314,7 +2787,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "Tapis, vapeur et grande ville : le moment le plus proche de Factorio.",
-      "state": "19 bâtiments et 25 quêtes. Les 5 quartiers, les boutiques et la rue de Paris existent en 3D.",
+      "state": "Au 24/12 : 0 faites, 5 en cours, 2 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Faire marcher un premier tapis entre deux ateliers.",
       "where": [
@@ -2326,45 +2799,72 @@
         {
           "id": "tapis",
           "title": "Tapis, bras, tri et passages sous terre",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : dessinés et testés, pas joués à la souris.",
+          "where": [
+            "apps/game-iso2/web/js/play/network/belts.ts"
+          ]
         },
         {
           "id": "vapeur",
           "title": "Vapeur et énergie",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : machines et pièces mobiles dessinées (posées par script), pas jouées.",
+          "where": [
+            "apps/game-iso2/essai/batiments.ts"
+          ]
         },
         {
           "id": "quartiers",
           "title": "Les 5 quartiers et leurs immeubles",
-          "state": "todo",
-          "effort": "M"
+          "state": "doing",
+          "effort": "M",
+          "detail": "Reste : immeubles et ville dessinés ; quartiers pas joués.",
+          "where": [
+            "apps/game-iso2/essai/city.ts"
+          ]
         },
         {
           "id": "rues",
           "title": "Rues larges, trottoirs, boutiques et passants",
-          "state": "todo",
-          "effort": "M"
+          "state": "doing",
+          "effort": "M",
+          "detail": "Reste : pavés, trottoirs et passants dessinés ; boutiques pas vérifiées.",
+          "where": [
+            "apps/game-iso2/web/js/play/network/paths.ts"
+          ]
         },
         {
           "id": "fetes",
           "title": "Fêtes et utilité de la grande ville",
           "state": "todo",
-          "effort": "S"
+          "effort": "S",
+          "detail": "Reste : rien vu ni essayé dans le jeu 2D.",
+          "where": [
+            "apps/game-iso2/web/js/play/sceneIso.ts"
+          ]
         },
         {
           "id": "fluide",
           "title": "Une grande ville fluide",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "Mesurée avec une vieille partie bien remplie."
+          "detail": "Mesurée avec une vieille partie bien remplie. Reste : âge 6 à 83-95 images/s mais à-coups non remesurés.",
+          "where": [
+            "apps/game-iso2/essai/keptSpeed.ts"
+          ]
         },
         {
           "id": "preuve",
           "title": "Jouer l'âge 6 à la souris",
           "state": "todo",
-          "effort": "S"
+          "effort": "S",
+          "detail": "Reste : jamais joué à la souris (l'âge 8 du robot se charge seulement).",
+          "where": [
+            "apps/game-iso2/essai/kept.ts"
+          ]
         }
       ]
     },
@@ -2382,7 +2882,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "Les trains relient tout le pays, puis l'électricité arrive.",
-      "state": "23 bâtiments, 20 objets et 45 quêtes dans les règles.",
+      "state": "Au 24/12 : 0 faites, 4 en cours, 1 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Faire rouler un train entre deux gares.",
       "where": [
@@ -2393,20 +2893,32 @@
         {
           "id": "trains",
           "title": "Rails, gares, ordres et chargement",
-          "state": "todo",
-          "effort": "M"
+          "state": "doing",
+          "effort": "M",
+          "detail": "Reste : rails, gares et trains dessinés ; ordres et chargement jamais joués à la souris.",
+          "where": [
+            "apps/game-iso2/essai/trainTrial.ts"
+          ]
         },
         {
           "id": "electricite",
           "title": "Centrales, poteaux et lampes",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : poteaux, fils et lampes dessinés ; centrales pas jouées.",
+          "where": [
+            "apps/game-iso2/web/js/play/network/network.ts"
+          ]
         },
         {
           "id": "signal",
           "title": "Le signal et la radio",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : signaux de voie dessinés ; signal et radio pas vérifiés en jeu.",
+          "where": [
+            "apps/game-iso2/web/js/play/network/network.ts"
+          ]
         },
         {
           "id": "temps-morts",
@@ -2419,7 +2931,11 @@
           "id": "preuve",
           "title": "Jouer les âges 7 et 8 à la souris",
           "state": "todo",
-          "effort": "S"
+          "effort": "S",
+          "detail": "Reste : jamais joué à la souris (l'âge 8 du robot se charge seulement).",
+          "where": [
+            "apps/game-iso2/essai/kept.ts"
+          ]
         }
       ]
     },
@@ -2438,7 +2954,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "C'est le but du jeu : réparer, décoller, finir.",
-      "state": "21 bâtiments. La fusée se construit en 5 étapes. La fin et deux planètes existent dans les règles.",
+      "state": "Au 24/12 : 0 faites, 5 en cours, 1 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Afficher le pas de tir et ses 5 étapes.",
       "where": [
@@ -2450,26 +2966,42 @@
         {
           "id": "robots",
           "title": "Robots, avions et locomotive électrique",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : robots et avion dessinés ; pas joués.",
+          "where": [
+            "apps/game-iso2/web/js/play/network/movers.ts"
+          ]
         },
         {
           "id": "fusee",
           "title": "Le pas de tir et ses 5 étapes",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : images des étapes du pas de tir (test) ; pas joué.",
+          "where": [
+            "apps/game-rules/tests/iso_sheets_test.ts"
+          ]
         },
         {
           "id": "decollage",
           "title": "Le décollage et l'écran de fin, en 2D",
-          "state": "todo",
-          "effort": "M"
+          "state": "doing",
+          "effort": "M",
+          "detail": "Reste : écran de fin partagé branché ; le décollage en 2D n'est pas animé (countdown et climb à 0).",
+          "where": [
+            "apps/game-iso2/web/js/play/sceneIso.ts"
+          ]
         },
         {
           "id": "planetes",
           "title": "Partir sur une autre planète",
-          "state": "todo",
-          "effort": "M"
+          "state": "doing",
+          "effort": "M",
+          "detail": "Reste : changement de terre codé (onPlanet) ; jamais essayé.",
+          "where": [
+            "apps/game-iso2/web/js/play/main.ts"
+          ]
         },
         {
           "id": "temps-morts",
@@ -2482,7 +3014,11 @@
           "id": "preuve",
           "title": "Jouer les âges 9 et 10 à la souris",
           "state": "todo",
-          "effort": "S"
+          "effort": "S",
+          "detail": "Reste : jamais joué à la souris (l'âge 8 du robot se charge seulement).",
+          "where": [
+            "apps/game-iso2/essai/kept.ts"
+          ]
         }
       ]
     },
@@ -2502,7 +3038,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "S",
       "why": "Ce sont les détails qui donnent envie de rester.",
-      "state": "Le mode Tout débloqué, les sons et la musique existent déjà pour la 3D.",
+      "state": "Au 24/12 : 1 faites, 4 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Brancher les sons d'outils et la musique sur game-iso2.",
       "where": [
@@ -2513,32 +3049,53 @@
         {
           "id": "son",
           "title": "Musique, outils et ambiance",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : sons et musique branchés, jamais écoutés ni essayés dans le jeu 2D.",
+          "where": [
+            "apps/game-iso2/web/js/play/gameIso.ts"
+          ]
         },
         {
           "id": "mode-libre",
           "title": "Le mode Tout débloqué",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : Nouvelle partie propose « Tout débloqué », avec sa terre à part.",
+          "where": [
+            "libs/web/gameUi/menus.ts",
+            "libs/web/gameUi/freePlay.ts"
+          ]
         },
         {
           "id": "tactile",
           "title": "Jouer sur tablette",
-          "state": "todo",
-          "effort": "M"
+          "state": "doing",
+          "effort": "M",
+          "detail": "Reste : styles pour doigt et pavé de marche ; pas de zoom ni glissé, jamais essayé sur tablette.",
+          "where": [
+            "apps/game-iso2/web/js/hud/touchPad.ts"
+          ]
         },
         {
           "id": "textes",
           "title": "Des textes simples et complets, au même endroit",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : test de couverture des mots français ; les textes ne sont pas au même endroit.",
+          "where": [
+            "apps/game-iso2/tests/ui_texts_test.ts"
+          ]
         },
         {
           "id": "petits-ecrans",
           "title": "Bon à 1280 × 720 et 1366 × 768",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : barres et fenêtres vues en 1280×720 ; portes en 1280 et 1366×768 pas faites.",
+          "where": [
+            "apps/game-iso2/essai/fenetres.ts"
+          ]
         }
       ]
     },
@@ -2556,7 +3113,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "S",
       "why": "Une étape est finie quand elle marche à l'écran, pas seulement dans les tests.",
-      "state": "Le jeu 3D a ses essais automatiques à la souris. Ils lisent la page 3D : il faut la même prise sur la page iso.",
+      "state": "Au 24/12 : 1 faites, 2 en cours, 1 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Donner à la page iso la même prise que la 3D et relancer l'essai des sauvegardes.",
       "where": [
@@ -2567,28 +3124,42 @@
         {
           "id": "prise",
           "title": "Une prise pour les essais, dès l'étape 1",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : player.ts : souris et clavier vrais, lit l'état.",
+          "where": [
+            "apps/game-iso2/essai/player.ts"
+          ]
         },
         {
           "id": "memes-essais",
           "title": "Les mêmes essais pour les deux jeux",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "Sauvegardes, fenêtres, routes, villages, trains."
+          "detail": "Sauvegardes, fenêtres, routes, villages, trains. Reste : essais iso pour sauvegardes, fenêtres, routes, villages, trains ; ce ne sont pas les mêmes scripts que la 3D.",
+          "where": [
+            "apps/game-iso2/essai"
+          ]
         },
         {
           "id": "cote-a-cote",
           "title": "Images 3D et iso côte à côte, à chaque âge",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : une seule image côte à côte (page/side_by_side.png), pas à chaque âge.",
+          "where": [
+            "apps/game-iso2/essai"
+          ]
         },
         {
           "id": "meme-partie",
           "title": "La même suite d'actions donne la même partie",
           "state": "todo",
           "effort": "S",
-          "detail": "Rejouée dans les deux jeux, sans écran."
+          "detail": "Rejouée dans les deux jeux, sans écran. Reste : aucun test ne rejoue la même suite d'actions dans les deux jeux.",
+          "where": [
+            "apps/game-rules/tests/replay_test.ts"
+          ]
         }
       ]
     },
@@ -2608,7 +3179,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "« Le jeu est fini » veut dire : quelqu'un l'a joué du début à la fin.",
-      "state": "Pas commencé. Même la 3D n'a pas encore été jouée en entier à l'écran.",
+      "state": "Au 24/12 : 1 faites, 3 en cours, 2 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Préparer une partie enregistrée au début de chaque âge.",
       "where": [
@@ -2619,28 +3190,39 @@
         {
           "id": "departs",
           "title": "Une partie enregistrée au début de chaque âge",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Preuve : age2 à age9 gardés dans tests/checkpoints (l'âge 1 est la partie neuve).",
+          "where": [
+            "apps/game-rules/tests/checkpoints"
+          ]
         },
         {
           "id": "robot",
           "title": "Le robot joue d'un trait, sans changer les règles",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : chaque âge rejoue 3 minutes (full_game_test) ; pas de partie d'un trait sur les règles actuelles.",
+          "where": [
+            "apps/game-rules/tests/full_game_test.ts"
+          ]
         },
         {
           "id": "dix-ages",
           "title": "Les 10 âges joués à l'écran, un par un",
-          "state": "todo",
+          "state": "doing",
           "effort": "M",
-          "detail": "Pour chacun : ce qui marche, ce qui bloque, ce qui ennuie."
+          "detail": "Pour chacun : ce qui marche, ce qui bloque, ce qui ennuie. Reste : seuls les âges 1 et 2 ont été joués à l'écran.",
+          "where": [
+            "apps/game-iso2/essai"
+          ]
         },
         {
           "id": "liste-complete",
           "title": "Comparer la liste des fonctions 3D et iso",
           "state": "todo",
           "effort": "S",
-          "detail": "La liste est au début de ANALYSIS-3D.md : aucune ligne ne doit manquer.",
+          "detail": "La liste est au début de ANALYSIS-3D.md : aucune ligne ne doit manquer. Reste : comparaison pas faite.",
           "where": [
             "apps/home/.agent/big-plan-iso/ANALYSIS-3D.md"
           ]
@@ -2649,14 +3231,21 @@
           "id": "corriger",
           "title": "Corriger et rejouer",
           "state": "todo",
-          "effort": "M"
+          "effort": "M",
+          "detail": "Reste : à faire après les dix âges.",
+          "where": [
+            "apps/game-iso2/essai"
+          ]
         },
         {
           "id": "joueurs",
           "title": "Faire essayer à de vrais joueurs",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "Il faut d'autres personnes."
+          "detail": "Il faut d'autres personnes. Reste : le propriétaire a joué et donné des retours (23/12) ; pas d'autres joueurs.",
+          "where": [
+            "apps/game-iso2"
+          ]
         }
       ]
     },
@@ -2674,7 +3263,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "S",
       "why": "Le projet doit rester lisible pour la suite.",
-      "state": "La page des docs et les notes ne connaissent pas encore game-iso2.",
+      "state": "Au 24/12 : 1 faites, 2 en cours, 2 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Écrire le README de game-iso2 dès sa création.",
       "where": [
@@ -2687,16 +3276,21 @@
           "id": "readme",
           "title": "Le README et la note du jeu iso",
           "state": "todo",
-          "effort": "S"
+          "effort": "S",
+          "detail": "Reste : pas de README dans apps/game-iso2.",
+          "where": [
+            "apps/game-iso2"
+          ]
         },
         {
           "id": "catalogue",
           "title": "Les nouveaux modules dans la page des docs",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "where": [
             "apps/home/web/docs/catalog.ts"
-          ]
+          ],
+          "detail": "Preuve : modules de la version 2 ajoutés le 24/12."
         },
         {
           "id": "structure",
@@ -2705,20 +3299,28 @@
           "effort": "S",
           "where": [
             ".agent/cleaner/STRUCTURE-GOAL.md"
-          ]
+          ],
+          "detail": "Reste : STRUCTURE-GOAL.md ne parle pas de game-iso2."
         },
         {
           "id": "menage",
           "title": "Pas de gros fichier ni de code en double",
-          "state": "todo",
+          "state": "doing",
           "effort": "S",
-          "detail": "La copie de game-iso perd ce qui ne sert plus."
+          "detail": "La copie de game-iso perd ce qui ne sert plus. Reste : sceneIso.ts dépasse 400 lignes ; restes de la copie de game-iso pas retirés.",
+          "where": [
+            "apps/game-iso2/web/js/play/sceneIso.ts"
+          ]
         },
         {
           "id": "plan",
           "title": "Mettre à jour ce plan à la fin de chaque étape",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "Reste : mis à jour le 24/12 ; à refaire à chaque étape.",
+          "where": [
+            "apps/home/.agent/big-plan-iso/plan.json"
+          ]
         }
       ]
     }
