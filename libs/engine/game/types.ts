@@ -304,6 +304,8 @@ export type Condition =
   /** `n` tiles of canal are dug; a high bridge stands, with this many tiles over the water (canal.ts, grade.ts). */
   | { type: "canal"; n: number }
   | { type: "highBridge"; n: number }
+  /** A beacon stands on `n` other worlds (planets.ts). */
+  | { type: "flags"; n: number }
   /** A train passes over the great viaduct. Nobody waits for it: true too from `age` on, or once the objective `past` is done (an older save). */
   | { type: "viaductTrain"; age: number; past?: string }
   | { type: "rate"; item: string; perMin: number }
@@ -402,6 +404,8 @@ export interface Settings extends WorldSettings, LifeSettings {
   carTiles?: number;
   /** People without work help by themselves, in a game that has it (off when absent, see lively.ts). */
   lively?: { sites: number; reach: number; walk: number };
+  /** The button held on a workshop makes it go faster (off when absent, see handHelp.ts). */
+  handHelp?: { times: number; hold: number };
   bagSize: number;
   /** Tiles from the player to a plant, to a depot, to a build site. */
   harvestReach: number;
@@ -591,6 +595,8 @@ export interface Placed extends LifePlaced {
   enough?: true;
   /** Workshop: seconds done of the batch being made (0: none running). */
   cycle?: number;
+  /** Workshop: the player's hands are at it until this game time (handHelp.ts). */
+  helped?: number;
   /** A monument in stages: how many stages are paid (absent: an old save or a building without stages, all paid). */
   stage?: number;
   /** A house that just grew wears its scaffold until this game time. */

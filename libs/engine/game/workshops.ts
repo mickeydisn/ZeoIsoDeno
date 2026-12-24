@@ -9,6 +9,7 @@
  * no carrier, nothing to work on, output full), or null when it works.
  */
 import { crewSkill } from "./skills.ts";
+import { handsAt } from "./handHelp.ts";
 import { levelSpeed } from "./levels.ts";
 import { bred, headsOf, herdFactor, PAIR } from "./herds.ts";
 import { cityBoost } from "./city.ts";
@@ -77,7 +78,9 @@ export function stepWorkshops(c: Ctx, dt: number) {
   for (const p of c.s.placed) {
     if (!p.built) continue;
     const w = buildOf(c.rules, p.build)?.workshop;
-    if (!w || isOff(p) || !isWorking(c.s, p)) continue;
+    const hands = handsAt(c.s, p), crew = workingCount(c.s, p);
+    if (p.helped !== undefined && !hands) delete p.helped;
+    if (!w || isOff(p) || (!crew && !hands)) continue;
     // "stop at": it stops when the linked reserves hold enough of its product, and starts again 10 % lower
     const stopAt = p.conf?.stopAt;
     if (stopAt !== undefined) {
@@ -88,7 +91,7 @@ export function stepWorkshops(c: Ctx, dt: number) {
       }
     } else if (p.enough) delete p.enough;
     // a fed village and a water wheel near make the batch go faster
-    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p) + cityBoost(c.s, c.rules, p)) * crewFactor(workingCount(c.s, p)) * powerFactor(c.s, c.rules, p) * nightFactor(c, p) * needsFactor(c.s, c.rules) * levelSpeed(buildOf(c.rules, p.build), p) * crewSkill(c.s, p);
+    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p) + cityBoost(c.s, c.rules, p)) * crewFactor(Math.max(1, crew)) * (hands && crew ? c.rules.settings.handHelp?.times ?? 1 : 1) * powerFactor(c.s, c.rules, p) * nightFactor(c, p) * needsFactor(c.s, c.rules) * levelSpeed(buildOf(c.rules, p.build), p) * crewSkill(c.s, p);
     const power = powerFactor(c.s, c.rules, p); // machines: no power, no work
     const def = buildOf(c.rules, p.build)!, herd = herdFactor(def, p);
     let left = power > 0 && herd > 0 ? dt : 0;

@@ -32,11 +32,11 @@ export function reserves(s: GameState, rules: Rules): Stack[] {
   return [...total].filter(([, n]) => n > 0).map(([id, n]) => ({ id, n }));
 }
 
-/** What a first camp on `planet` needs: a fire, two huts, carriers, its own workshops, what its beacon asks that is not made there, and meals; no more than the reserves hold. */
-export function firstCargo(s: GameState, rules: Rules, planet: string): Stack[] {
+/** What a first camp on `planet` needs: a fire, three huts, carriers, its own workshops, what its beacon asks that is not made there, and meals. */
+export function campNeeds(s: GameState, rules: Rules, planet: string): Stack[] {
   const there = rulesOn(rules, planet), own = there.builds.filter((b) => b.planet === planet), made = new Set(own.flatMap((b) => [b.extractor?.item, ...(b.workshop?.out ?? []).map((o) => o.id)]));
   const need = new Map<string, number>(), add = (id: string, n: number) => void need.set(id, (need.get(id) ?? 0) + n);
-  for (const id of ["campfire", "hut", "hut", "relay"]) for (const c of buildOf(there, id)?.cost ?? []) add(c.id, c.n);
+  for (const id of ["campfire", "hut", "hut", "hut", "relay"]) for (const c of buildOf(there, id)?.cost ?? []) add(c.id, c.n);
   for (const b of own) {
     for (const c of b.cost) {
       const recipe = b.flag ? rules.recipes.find((r) => r.out.id === c.id) : undefined;
@@ -47,7 +47,20 @@ export function firstCargo(s: GameState, rules: Rules, planet: string): Stack[] 
   }
   const held = new Map(reserves(s, rules).map((x) => [x.id, x.n])), food = (rules.settings.foods ?? []).find((id) => (held.get(id) ?? 0) >= 20) ?? "ration";
   add(food, 20);
-  return [...need].map(([id, n]) => ({ id, n: Math.min(n, held.get(id) ?? 0) })).filter((x) => x.n > 0);
+  return [...need].map(([id, n]) => ({ id, n }));
+}
+
+/** The hold of a first camp: no more than the reserves have. */
+export function firstCargo(s: GameState, rules: Rules, planet: string): Stack[] {
+  const held = new Map(reserves(s, rules).map((x) => [x.id, x.n]));
+  return campNeeds(s, rules, planet).map(({ id, n }) => ({ id, n: Math.min(n, held.get(id) ?? 0) })).filter((x) => x.n > 0);
+}
+
+/** What the reserves still lack for a first camp on `planet`, the fuel of the way included: without it one is stopped there. */
+export function campLacks(s: GameState, rules: Rules, planet: string): Stack[] {
+  const held = new Map(reserves(s, rules).map((x) => [x.id, x.n])), t = rules.travel;
+  const all = [...campNeeds(s, rules, planet), ...(t ? [{ id: t.item, n: t.fuel }] : [])];
+  return all.map(({ id, n }) => ({ id, n: n - (held.get(id) ?? 0) })).filter((x) => x.n > 0);
 }
 
 export const cargoSize = (cargo: Stack[]): number => cargo.reduce((n, x) => n + x.n, 0);

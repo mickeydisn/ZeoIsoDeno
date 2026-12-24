@@ -1,132 +1,134 @@
 /**
- * The colony after the launch, with the real mouse: the kept game of age 9 with the rocket gone and the hold's goods in a
- * reserve (GIVEN), then what a player does: the window "Partir", the cargo typed in, the flight, and on the moon the fire,
- * the hut, the quarry on its vein, the oven. The time of the rules is given too (`pass`), and the walk to the vein.
- *   deno run -A --no-lock --no-check colony.ts <port> <shots folder>
+ * A colony after the launch, with the real mouse and the real keys: a kept game with its hold full (colony_run.ts writes
+ * it before each flight), then what a player does: "Partir", the button of the first camp, the flight, the camp, the post on
+ * its vein, the oven, its goods, the parts made by hand, the beacon, and the goals after it. Given: only time (`pass`).
+ *   deno run -A --no-lock --no-check colony.ts <port> <shots folder> <kept game .json.gz> [lune|oceane]
  */
-import { figuresOf } from "../../../libs/engine/game/ending.ts";
-import { checkRules } from "../../../libs/engine/game/rules.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
-import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { Chores } from "./chores.ts";
 import { type At, openGame, wait } from "./player.ts";
 
-const [port = "8131", shots = "."] = Deno.args;
-const KIT: [string, number][] = [["wood", 80], ["stone", 30], ["fiber", 16], ["brick", 20], ["iron_ingot", 20], ["hull", 5], ["ration", 20]];
-const { rules } = checkRules(JSON.parse(await readGameText()));
-const p = await openGame(port, shots);
-const say = (ok: boolean, ...a: unknown[]) => console.log(ok ? "ok " : "BAD", ...a.map((x) => typeof x === "string" ? x : JSON.stringify(x)));
+const [port = "8131", shots = ".", kept = "", planet = "lune"] = Deno.args;
+const OWN = {
+  lune: { ore: "selenite", post: "selenite_quarry", oven: "lens_oven", made: "moon_lens", part: "moon_cell" },
+  oceane: { ore: "coral", post: "coral_post", oven: "lime_kiln", made: "lime", part: "sea_glass" },
+}[planet as "lune" | "oceane"];
+const T0 = Date.now(), p = await openGame(port, shots);
+const log = (...a: unknown[]) => console.log(Math.round((Date.now() - T0) / 1000), ...a.map((x) => typeof x === "string" ? x : JSON.stringify(x)));
+const say = (ok: boolean, ...a: unknown[]) => log(ok ? "ok " : "BAD", ...a);
 const state = async (): Promise<GameState> => JSON.parse(await p.ask("JSON.stringify(__jeu.session.state)"));
-const pass = (seconds: number) => p.ask(`(() => { for (let t = 0; t < ${seconds}; t += 0.5) __jeu.session.update(0.5); })()`);
-const said = () => p.ask("[...document.querySelectorAll('.jeu-message, .jeu-messages, [class*=toast], [class*=message]')].map((x) => x.innerText).join(' | ').slice(0, 200)");
 const seen = (sel: string) => p.ask(`[...document.querySelectorAll(${JSON.stringify(sel)})].some((b) => b.offsetWidth)`);
+/** The card of the planet, as the player reads it. */
+const card = () => p.ask("(document.querySelector('.goal')?.parentElement?.innerText ?? '').replace(/\\s+/g, ' ')");
+let spot: At = { x: 0, y: 0 };
+const chores = new Chores(p, T0 + 285000, () => Promise.resolve(spot), log);
 
-async function takeCard(id: string): Promise<void> {
-  if (!await seen('.i2-tab.on[data-tab="build"]')) await p.click('[data-tab="build"]'), await wait(200);
-  for (const cat of await p.ask("[...document.querySelectorAll('[data-cat]')].map((b) => b.dataset.cat)")) {
-    if (cat === "search") continue;
-    await p.click(`[data-cat="${cat}"]`, 2), await wait(120);
-    if (await p.ask(`!!document.querySelector('[data-card="${id}"]')`)) {
-      await p.click(`[data-card="${id}"]`, 2), await wait(150);
-      return;
+const SPOTS = Array.from({ length: 225 }, (_, i) => ({ x: (i % 15) - 7, y: Math.floor(i / 15) - 7 })).sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
+/** Out of a reserve or a workshop with its window: what the bag lacks of `cost`. */
+async function takeOut(cost: { id: string; n: number }[]): Promise<void> {
+  for (const c of cost) {
+    for (let i = 0; i < 4 && await p.have(c.id) < c.n; i++) {
+      const q = (await state()).placed.find((x) => x.built && x.store.some((y) => y.id === c.id && y.n > 0));
+      if (!q) break;
+      await chores.window(q);
+      const k = q.store.filter((y) => y.n > 0).findIndex((y) => y.id === c.id) + 1;
+      await p.click(`[data-dialog=building] [data-empty="${c.id}"], [data-dialog=building] .i2-grid > :nth-child(${k})`, 2), await wait(150);
+      await p.page.keyboard.press("Escape"), await wait(100);
     }
+    if (await p.have(c.id) < c.n) throw new Error(`${await p.have(c.id)} of ${c.n} ${c.id}`);
   }
-  throw new Error(`no card ${id} in Bâtir`);
 }
 
-/** Places it at the first spot the page accepts, from `at` outwards, and holds the button until it stands. */
-async function build(id: string, at: At): Promise<boolean> {
-  await takeCard(id);
+/** Its goods out of the reserve, its card, the first free place from `at` outwards, the button held. */
+async function build(id: string, at: At): Promise<GameState["placed"][number]> {
+  await takeOut(await p.ask(`__jeu.rules.builds.find((b) => b.id === "${id}").cost`));
+  await p.walkTo(at.x + 0.5, at.y + 0.5, 3.5);
   const before = (await state()).nextId;
-  let q: GameState["placed"][number] | undefined, why = "";
-  const spots = Array.from({ length: 121 }, (_, i) => ({ x: (i % 11) - 5, y: Math.floor(i / 11) - 5 })).sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
-  for (const d of spots) {
-    await p.mouse(at.x + d.x + 0.5, at.y + d.y + 0.5), await wait(60);
-    if (!await p.ask("!!__jeu.hand.tool")) break;
-    if ((why = await p.ask("__jeu.hand.why || ''"))) continue;
+  if (!await seen('.i2-tab.on[data-tab="build"]')) await p.click('[data-tab="build"]'), await wait(200);
+  for (const cat of await p.ask("[...document.querySelectorAll('[data-cat]')].map((b) => b.dataset.cat)")) {
+    if (cat === "search" || await p.ask(`!!document.querySelector('[data-card="${id}"]')`)) continue;
+    await p.click(`[data-cat="${cat}"]`, 2), await wait(120);
+  }
+  await p.click(`[data-card="${id}"]`, 2), await wait(150);
+  let why = "";
+  for (const d of SPOTS) {
+    await p.mouse(at.x + d.x + 0.5, at.y + d.y + 0.5);
+    if ((why = await p.onLand() ? await p.ask("__jeu.hand.why || ''") : "under the menus")) continue;
     await p.page.mouse.down(), await wait(60), await p.page.mouse.up(), await wait(300);
-    q = (await state()).placed.find((x) => x.id >= before && x.build === id);
-    if (q) break;
+    const q = (await state()).placed.find((x) => x.id >= before && x.build === id);
+    if (!q) continue;
+    await p.page.keyboard.press("Escape");
+    say(await p.work(q.id, 40), id, "at", { x: q.x, y: q.y }, "|", await card());
+    return q;
   }
   await p.page.keyboard.press("Escape");
-  if (!q) return say(false, id, "not placed:", why, await said()), false;
-  const m = { x: q.cells.reduce((n, c) => n + c.x, 0) / q.cells.length + 0.5, y: q.cells.reduce((n, c) => n + c.y, 0) / q.cells.length + 0.5 };
-  for (const up of [0.2, 0.7, 0]) {
-    await p.mouse(m.x, m.y, up), await p.page.mouse.down();
-    for (let i = 0; i < 160 && !(await state()).placed.find((x) => x.id === q!.id)?.built; i++) await wait(100);
-    await p.page.mouse.up();
-    if ((await state()).placed.find((x) => x.id === q!.id)?.built) return say(true, id, "built by hand at", m), true;
-  }
-  return say(false, id, "placed, not built", await said()), false;
+  await p.shot(`no-${id}`);
+  throw new Error(`${id} is not placed: ${why}`);
 }
 
 try {
   await p.open(), await wait(800);
-  await p.importGame("apps/game-rules/tests/checkpoints/age9.json.gz", (game) => {
-    const g = game as unknown as GameState, depot = g.placed.find((q) => ["woodpile", "warehouse", "sortinghouse", "granary"].includes(q.build) && q.built)!;
-    // the pad of the launch, beside the player
-    const pad = rules.builds.find((b) => b.role === "launchpad")!, cells = Array.from({ length: 25 }, (_, i) => ({ x: Math.round(g.player!.x) + 40 + i % 5, y: Math.round(g.player!.y) + 40 + Math.floor(i / 5) }));
-    g.placed.push({ id: g.nextId++, build: pad.id, ...cells[0], r: 0, cells, progress: 1, built: true, store: [], input: [], worker: null, supply: null } as never);
-    g.ended = { time: g.time, figures: figuresOf(g, rules) };
-    depot.store = [...KIT, ["rocket_fuel", 20] as [string, number]].map(([id, n]) => ({ id, n }));
-  });
-  await wait(2500), await p.shot("home");
-  // the end screen of the launch, and its button; later on, the menu "Ville"
+  await p.importGame(kept), await wait(2500);
   if (await seen(".ln-travel")) await p.click(".ln-travel", 3), say(true, "the end screen leads to the planets");
   else {
-    for (const tab of await p.ask("[...document.querySelectorAll('[data-tab]')].map((b) => b.dataset.tab)")) {
-      if (!await seen("[data-card=travel]")) await p.click(`[data-tab="${tab}"]`, 1).catch(() => {}), await wait(250);
-    }
-    await p.click("[data-card=travel]", 2).catch((e) => say(false, String(e)));
+    log("at home it says:", await p.ask("(document.querySelector('.jeu-todo, [class*=todo]')?.innerText ?? '').replace(/\\s+/g, ' ')"));
+    for (const tab of await p.ask("[...document.querySelectorAll('[data-tab]')].map((b) => b.dataset.tab)")) if (!await seen("[data-card=travel]")) await p.click(`[data-tab="${tab}"]`, 1).catch(() => {}), await wait(250);
+    await p.click("[data-card=travel]", 3);
   }
-  await wait(400), await p.shot("travel");
-  await p.click('.tv-card[data-world="lune"]', 3), await wait(200);
-  if (await seen(".tv-kit")) await p.click(".tv-kit", 2), await wait(300);
-  else for (const [id, n] of KIT) {
-    await p.click(`.tv-n[data-item="${id}"]`, 2);
-    await p.page.keyboard.down("Control"), await p.page.keyboard.press("KeyA"), await p.page.keyboard.up("Control");
-    await p.page.keyboard.type(String(n)), await p.page.keyboard.press("Enter"), await wait(120);
-  }
-  await p.shot("cargo");
-  await p.click(".dk-row .tv-go", 3), await wait(4000);
-  say(true, "the window says:", await p.ask("(document.querySelector('[data-window=travel]')?.parentElement?.innerText ?? 'closed').slice(-160)"));
-  let s = await state();
-  say(s.planet === "lune", "flight:", { planet: s.planet, store: s.placed.slice(0, 2).map((q) => [q.build, q.store]) }, await said());
+  await wait(400), await p.click(`.tv-card[data-world="${planet}"]`, 3), await wait(200), await p.click(".tv-kit", 3), await wait(300);
+  await p.shot("cargo"), await p.click(".dk-row .tv-go", 3), await wait(4000);
+  const s = await state();
+  say(s.planet === planet, "flight:", s.placed.map((q) => [q.build, q.store]));
   if (await seen("[data-window=travel]")) await p.page.keyboard.press("Escape");
-  await wait(2500), await p.shot("moon");
-  say(true, "what the player reads:", await p.ask("(document.querySelector('.jeu-quests, .jeu-todo, [class*=quest]')?.innerText ?? '').replace(/\\s+/g, ' ')"));
-  if (await seen(".i2-end, .ln-end")) say(false, "the end screen is still open");
-  // the goods of the landing are in its reserve: the player takes them in the bag with its window
-  const depot = s.placed.find((q) => q.store.length)!;
-  await p.walkTo(depot.x - 0.5, depot.y + 1.5, 1.2);
-  await p.mouse(depot.x + 0.5, depot.y + 0.5, 0.3), await p.page.mouse.down(), await wait(60), await p.page.mouse.up(), await wait(400), await p.shot("reserve");
-  say(true, "its window:", await p.ask("[...document.querySelectorAll('[data-dialog=building] [data-item], [data-dialog=building] button')].map((b) => [b.tagName, JSON.stringify(b.dataset), b.innerText.slice(0, 20)].join(' ')).slice(0, 14)"));
-  for (const [id] of [...KIT, KIT[0]]) {
-    // a right click, or a click, on its picture: as the window says
-    for (const sel of [`[data-take="${id}"]`, `[data-empty="${id}"]`, `[data-out="${id}"]`, `[data-item="${id}"]`]) if (await seen(`[data-dialog=building] ${sel}`)) { await p.click(`[data-dialog=building] ${sel}`, 1).catch(() => {}), await wait(150); break; }
+  await wait(1500), await p.shot("landing"), log("it says:", await card());
+
+  const depot = s.placed.find((q) => q.store.length)!, near = (x: number, y: number): At => ({ x: depot.x + x, y: depot.y + y });
+  await build("campfire", near(3, 0));
+  await build("hut", near(2, 3));
+  await build("hut", near(5, 3));
+  await build("relay", near(5, -2));
+  await build(OWN.oven, near(1, -4));
+  const me = await p.pos(), veins: At[] = await p.ask(`(() => { const l = __iso.land(), out = []; for (let x = -60; x <= 60; x++) for (let y = -60; y <= 60; y++) { const q = l.plantAt(${Math.floor(me.x)} + x, ${Math.floor(me.y)} + y); if (/ore_copper/.test(q?.label ?? "")) out.push({ x: q.x, y: q.y }); } return out.sort((a, b) => Math.hypot(a.x - ${me.x}, a.y - ${me.y}) - Math.hypot(b.x - ${me.x}, b.y - ${me.y})); })()`);
+  say(veins.length > 0, "nearest vein:", veins[0], "of", veins.length);
+  const post = await build(OWN.post, veins[0]);
+  await p.shot("post");
+  await chores.window(post), log("the post's window:", await p.ask("document.querySelector('[data-dialog=building]')?.innerText.replace(/\\s+/g, ' ').slice(0, 200)")), await p.shot("post-window"), await p.page.keyboard.press("Escape");
+  // its crew is far and small: the player digs too, pours in the oven, and keeps the button on it
+  const made = async () => (await state()).stats.produced[OWN.made] ?? 0, oven = (await state()).placed.find((q) => q.build === OWN.oven)!, m = chores.middle(oven);
+  for (let round = 0; round < 6 && await made() < 30 && chores.left(90) > 0; round++) {
+    await p.gather(OWN.ore, 40, 40);
+    for (let i = 0; i < 4 && await p.have(OWN.ore) > 0 && await made() < 30; i++) {
+      await chores.window(oven), await p.click(`[data-dialog=building] [data-pour="${OWN.ore}"]`, 3), await wait(200);
+      if (!round && !i) await p.shot("poured");
+      await p.click(`[data-dialog=building] [data-empty="${OWN.made}"]`, 1).catch(() => {});
+      await p.page.keyboard.press("Escape"), await wait(150);
+      const before = await made(), t0 = (await state()).time;
+      await p.mouse(m.x, m.y, 0.4), await p.page.mouse.down(), await wait(900);
+      if (!round && !i) await p.shot("help"), log("held:", await p.ask("__jeu.session.state.placed.find((q) => q.id === " + oven.id + ").helped > __jeu.session.state.time"), await card());
+      await wait(7000), await p.page.mouse.up();
+      const now = await state(), rate = ((now.stats.produced[OWN.made] ?? 0) - before) / (now.time - t0);
+      log("in", Math.round(now.time - t0), "s:", (now.stats.produced[OWN.made] ?? 0) - before, "made,", rate.toFixed(3), "a second; crew", now.citizens.filter((z) => z.job === oven.id && z.phase === "work").length, "window:", await seen("[data-dialog=building]"));
+      await p.pass(50);
+    }
+    const now = await state();
+    log("post:", { store: now.placed.find((x) => x.id === post.id)!.store, crew: now.citizens.filter((z) => z.job === post.id).length }, "people", now.citizens.length, "made", await made(), "|", await card());
   }
-  if (await seen("[data-dialog=building]")) await p.page.keyboard.press("Escape");
-  const bag = (await state()).inventory.slots.filter(Boolean).map((x) => [x.id, x.n]);
-  say(bag.some(([id]) => id === "brick"), "in the bag:", bag);
-  const me = await p.pos(), here = { x: Math.floor(me.x), y: Math.floor(me.y) };
-  await build("campfire", { x: here.x + 2, y: here.y + 2 });
-  await build("hut", { x: here.x + 4, y: here.y + 1 });
-  const ores: { x: number; y: number; label: string; d: number }[] = await p.ask(`(() => { const l = __iso.land(), out = []; for (let x = -140; x <= 140; x++) for (let y = -140; y <= 140; y++) { const q = l.plantAt(${here.x} + x, ${here.y} + y); if (/ore_/.test(q?.label ?? "")) out.push({ x: ${here.x} + x, y: ${here.y} + y, label: q.label, d: Math.round(Math.hypot(x, y)) }); } return out.sort((a, b) => a.d - b.d); })()`);
-  const vein = ores.find((o) => /copper/.test(o.label));
-  say(!!vein, "nearest vein of selenite:", vein, "ores within 140 tiles:", ores.length, [...new Set(ores.map((o) => o.label))]);
-  if (vein) {
-    await p.ask(`__iso.scene.walk.place(${vein.x - 3}, ${vein.y - 3})`), await wait(2500), await p.shot("vein");
-    await build("selenite_quarry", vein);
-  }
-  await p.ask(`__iso.scene.walk.place(${here.x}, ${here.y})`), await wait(800);
-  await build("lens_oven", { x: here.x - 3, y: here.y + 2 });
-  await pass(240), await wait(600);
-  s = await state();
-  say(s.citizens.length > 0, "after 4 min:", { people: s.citizens.length, jobs: s.citizens.map((z) => z.why?.code ?? z.phase), paths: Object.keys(s.paths).length, selenite: s.placed.flatMap((q) => q.store).filter((x) => x.id === "selenite"), done: s.done.filter((d) => /lune/.test(d)) });
+  await takeOut([{ id: OWN.made, n: 30 }]);
+  if (planet === "lune") await takeOut([{ id: "iron_ingot", n: 10 }]);
+  else await takeOut([{ id: "sand", n: 10 }]);
+  await chores.get([{ id: OWN.part, n: 10 }]), say(true, "ten parts made by hand |", await card());
+  await build(`flag_${planet}`, near(0, 4)), await wait(800), await p.shot("beacon");
+  await build("hut", near(8, 3)), await wait(500);
+  for (let i = 0; i < 12 && !(await state()).done.includes(`c_${planet}`); i++) await p.pass(20), await wait(200);
+  await wait(500);
   await p.shot("colony");
+  const end = await state();
+  log("done:", end.done.filter((d) => d.endsWith(planet)), "produced", end.stats.produced, "|", await card());
 } catch (e) {
-  console.log("STOPPED", String(e)), await p.shot("stopped").catch(() => {});
+  log("STOPPED", String(e)), await p.shot("stopped").catch(() => {});
 } finally {
-  console.log("errors:", JSON.stringify([...new Set(p.errors)].slice(0, 6)));
+  await Deno.writeTextFile(`${shots}/state.json`, JSON.stringify({ save: await p.ask("JSON.stringify(__jeu.session.state)").catch(() => "") })).catch(() => {});
+  log("errors:", [...new Set(p.errors)].slice(0, 6));
   await p.browser.close().catch(() => {});
   Deno.exit(0);
 }

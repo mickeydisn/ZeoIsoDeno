@@ -54,6 +54,7 @@ export function checkCondition(r: Reader, v: unknown, where: string, c: CondCtx)
     case "age":
     case "canal":
     case "highBridge":
+    case "flags":
       return { type: v.type, n: n() };
     case "rate": {
       const item = known(v.item, c.itemIds, "item");

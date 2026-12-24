@@ -49,6 +49,7 @@ One job each; the file says more at its top.
 | Shared pieces | `common.ts`, `footprints.ts` (tiles a building takes), `stock.ts` (what is in the reserves), `supply.ts` (what feeds what) |
 | Actions and save, split off | `orderActions.ts`, `research.ts`, `saveCitizens.ts`, `saveMachines.ts` |
 | Progress | `biomeTiers.ts` (crafting level by biomes), `book.ts` (book of the civilisation), `skills.ts` (starting talent) |
+| Optional, set by Iso game 2 only | `lively.ts` (people help by themselves), `pace.ts` (a shorter game), `handHelp.ts` (`settings.handHelp`: `work` on a built workshop makes it go faster), `landings.ts` (`PlanetDef.landing`: where the rocket lands), condition `flags` (beacons on `n` worlds) |
 | Near the village | `outings.ts` (one thing to go and do at a time) |
 | Belts and arms | `belts.ts`, `beltLine.ts` (pieces on a line), `beltLayout.ts` (what stands where), `beltEnds.ts` (what a building gives and takes), `arms.ts` (one-tile arms, turned with R); tests `tests/belt_line_test.ts`, `tests/arms_test.ts` |
 | City | `growth.ts` (homes rise where they stand); the rest in `CITY.md`, trains in `TRAINS.md` |

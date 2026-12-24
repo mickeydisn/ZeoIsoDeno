@@ -46,7 +46,7 @@ export class Controls {
     const { top } = this.play.scene.player, p = top ? hovered(this.play) : null, opens = !!p?.built && this.windowOf(p);
     if (ctrl && p && opens) this.swap(p, button === 2);
     else if (button === 2 && p) this.play.hand.takeBack(p);
-    else if (button === 0 && p && opens) this.play.screen.hud.openDepot(p.id);
+    else if (button === 0 && p && opens) this.play.gather.lend(p) || this.play.screen.hud.openDepot(p.id);
     else if (button === 0) {
       // a held click builds the site under the mouse (on foot: the one at hand), else harvests
       const site = p ?? (top || this.play.aim.plant ? null : this.play.gather.site());
@@ -64,6 +64,8 @@ export class Controls {
       this.play.aimNow();
       route.update(rules, session, screen.hud, this.play.aim.tile, at.x, at.y);
     }
+    const clicked = this.play.gather.clicked();
+    if (clicked !== null && at) screen.hud.openDepot(clicked);
     this.play.gather.release();
     this.details = false;
     if (route.drawing && session && rules) route.end(rules, session, screen.hud);

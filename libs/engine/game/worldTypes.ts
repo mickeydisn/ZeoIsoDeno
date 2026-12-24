@@ -103,6 +103,8 @@ export interface PlanetDef {
   harvest?: HarvestRule[];
   /** Builds of the home world that make no sense there. */
   without?: string[];
+  /** Where the rocket lands, the middle of its pad: (0, 0) when absent. */
+  landing?: { x: number; y: number };
 }
 
 /** The rocket between the worlds: the fuel item, what a trip and a cargo flight burn and carry. */

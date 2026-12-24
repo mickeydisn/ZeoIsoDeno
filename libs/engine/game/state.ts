@@ -43,6 +43,7 @@ import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from
 import { supplyAround } from "./supply.ts";
 import { made, prune, unused, used } from "./stats.ts";
 import { applyConf, crewOf, isOff, placesOf, pruneFlow, wantedOf } from "./conf.ts";
+import { takesHands } from "./handHelp.ts";
 import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
 import { amountOf, fedEffect, fedFactor, release } from "./walking.ts";
 // machines
@@ -712,10 +713,11 @@ function work(c: Ctx, id: number, dt: number) {
   const { s, rules } = c;
   const p = placedOf(s, id);
   if (!p || !finite(dt) || dt < 0) throw new Refusal("unknown");
-  if (p.built) throw new Refusal("already_built");
+  const def = buildOf(rules, p.build)!, hands = takesHands(rules, def, p);
+  if (p.built && !hands) throw new Refusal("already_built");
   const hammer = hammerFactor(s, rules);
   if (s.player && dist(s.player, centerOf(p)) > rules.settings.workReach + hammer.reach + 1) throw new Refusal("far", { n: rules.settings.workReach });
-  const def = buildOf(rules, p.build)!;
+  if (hands) return void (p.helped = s.time + rules.settings.handHelp!.hold);
   if (def.salvage) return searchWreck(c, p, def, dt);
   if (p.due) {
     payFromBag(c, p);

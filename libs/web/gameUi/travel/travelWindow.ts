@@ -4,7 +4,7 @@ import { h } from "../../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { HOME, planetOf } from "@iso-engine/game/planets.ts";
 import type { WindowDef } from "../dock/windows.ts";
-import { cargoSize, firstCargo, reserves, worldCards } from "./travelData.ts";
+import { campLacks, cargoSize, firstCargo, reserves, worldCards } from "./travelData.ts";
 
 let chosen = "";
 const load = new Map<string, number>();
@@ -20,6 +20,7 @@ export const travelWindow: WindowDef = {
     const to = cards.find((c) => c.id === chosen && !c.here);
     const cargo = [...load].filter(([, n]) => n > 0).map(([id, n]) => ({ id, n }));
     const fuel = nameOf(rules, t.item);
+    const first = !!rules.settings.lively && !!to && to.id !== HOME && !to.visited, lacks = first ? campLacks(state, rules, to!.id) : [];
     const leave = (type: "travel" | "cargoFlight") => {
       if (!act({ type, planet: to!.id, cargo })) {
         load.clear();
@@ -33,7 +34,8 @@ export const travelWindow: WindowDef = {
         h("button", { type: "button", class: `tv-card${c.id === chosen ? " on" : ""}`, disabled: c.here, dataset: { world: c.id }, onclick: () => (chosen = c.id, again()) },
           h("b", {}, c.name), h("span", {}, c.text), ...c.notes.map((n) => h("em", {}, n)), c.here ? h("em", {}, "Tu es ici") : null))),
       h("h3", {}, `La soute (${cargoSize(cargo)} / ${t.cargo} pièces)`),
-      rules.settings.lively && to && to.id !== HOME && !to.visited ? h("button", { type: "button", class: "tv-go tv-kit", onclick: () => (load.clear(), firstCargo(state, rules, to.id).forEach((x) => load.set(x.id, x.n)), again()) }, "Charger un premier camp") : null,
+      first && to ? h("button", { type: "button", class: "tv-go tv-kit", onclick: () => (load.clear(), firstCargo(state, rules, to.id).forEach((x) => load.set(x.id, x.n)), again()) }, "Charger un premier camp") : null,
+      lacks.length ? h("p", { class: "tv-lack" }, `Pour un premier camp, il manque : ${lacks.map((x) => `${x.n} ${nameOf(rules, x.id)}`).join(", ")}.`) : null,
       h("p", { class: "dk-muted" }, "Prises dans tes réserves et le pas de tir."),
       ...reserves(state, rules).map((st) => {
         const box = h("input", { type: "number", class: "tv-n", value: String(load.get(st.id) ?? 0), attrs: { min: "0", max: String(st.n), "aria-label": nameOf(rules, st.id) }, dataset: { item: st.id } }) as HTMLInputElement;

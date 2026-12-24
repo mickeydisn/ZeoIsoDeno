@@ -1,14 +1,14 @@
 /// <reference lib="dom" />
 /**
  * The page's side of landWorker.ts: asks for a small map and makes its picture. `start` opens the worker: each page
- * serves its own entry, one line that imports landWorker.ts.
+ * serves its own entry, one line that imports landWorker.ts. `letters`: the length of the codes it draws (lands.ts).
  */
 import { SIDE } from "@iso-engine/generator/map/landPicture.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import type { LandPicture, LandWanted } from "../start/landPicker.ts";
 import type { LandIn, LandOut } from "./landWorker.ts";
 
-export function landDrawer(base: MapConf, start: () => Worker): (wanted: LandWanted) => Promise<LandPicture> {
+export function landDrawer(base: MapConf, start: () => Worker, letters?: number): (wanted: LandWanted) => Promise<LandPicture> {
   let worker: Worker | null = null;
   let last = 0;
   const waiting = new Map<number, (land: LandPicture) => void>();
@@ -24,7 +24,7 @@ export function landDrawer(base: MapConf, start: () => Worker): (wanted: LandWan
     const id = ++last;
     return new Promise((done) => {
       waiting.set(id, done);
-      worker!.postMessage({ id, base, wanted } satisfies LandIn);
+      worker!.postMessage({ id, base, wanted: letters && "type" in wanted ? { ...wanted, letters } : wanted } satisfies LandIn);
     });
   };
 }

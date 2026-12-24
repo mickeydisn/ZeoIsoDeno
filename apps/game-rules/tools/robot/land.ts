@@ -19,7 +19,8 @@ export interface Spot extends Point {
 }
 
 export class Land {
-  readonly camp: Point = { x: 2, y: 2 };
+  /** Two tiles from the middle of the first street; a planet may have its own landing (colony.ts). */
+  camp: Point = { x: 2, y: 2 };
   /** Places the rules refused. */
   readonly bad = new Set<string>();
   private sizes = new Map<string, { w: number; h: number }>();

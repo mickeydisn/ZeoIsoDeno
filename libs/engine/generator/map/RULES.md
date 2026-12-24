@@ -25,6 +25,9 @@ Biomes de `bois-vallee` : plaine (`1`) = charbon, prairie (`-2`) = argile et lin
 La matrice de `biomes.json` a été changée : la grande forêt proche du camp (au sud-ouest) est la forêt de pins `-6`, la forêt de feuillus `2` est passée à l'endroit où était la forêt de pins, à plus de 400 cases.
 
 ## Drawn lands
+The length of a code says which generator drew it (5 letters first, 9 last: `meadows.ts` adds wild wheat and flax less than
+80 tiles from the start; only Iso game 2 asks for it). A shorter code keeps its land for ever.
+
 `lands.ts` turns a code ("V-4K7M2") into a MapConf made from the map read; the config files are never changed.
 `shape.ts` adds what only those lands have (`world.shape`: river near the start, gulf, strait, valley, massifs).
 `landCheck.ts` says if a land is fair to start on (among them: a dry flat square of 10 x 10 tiles with few trees and

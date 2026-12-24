@@ -439,6 +439,7 @@ export class PlayController implements PlayContext, GameHost {
     if (tool || over) this.aim.plant = null; // the mouse is busy with something else
     scene.draw.aim(this.aim, !!tool);
     gather.harvest(dt, rules, s);
+    gather.help(dt, s, rules);
     if (!over && tool?.kind !== "build") tips.showReach(s.state, rules, null, []);
     const { plant } = this.aim, rule = plant && harvestRuleFor(rules, plant.sheet, plant.label);
     hud.aimTool(rule ? gesture(rule, s.state, rules).item : undefined);

@@ -5,16 +5,21 @@
  * A thing that stands still gives a second line: why, and how to repair.
  */
 import { bedsOf } from "@iso-engine/game/walking.ts";
+import { count as inBag } from "@iso-engine/game/inventory.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
+import { takesHands } from "@iso-engine/game/handHelp.ts";
+import { HOME, planetOf } from "@iso-engine/game/planets.ts";
 import { currentObjective } from "@iso-engine/game/objectives.ts";
 import { waitingStage } from "@iso-engine/game/building.ts";
 import { difficultyOf } from "@iso-engine/game/difficulty.ts";
 import { lessonColour } from "@iso-engine/game/research.ts";
 import { feteAsked, feteMinutes, shopClosed } from "@iso-engine/game/street.ts";
 import { stockOf } from "@iso-engine/game/roads.ts";
+import { missingInput } from "@iso-engine/game/workshops.ts";
 import { buildOf, givesItem, nameOf, unlockOf, wordOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, Condition, GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import { depotsFull } from "./alerts.ts";
+import { campLacks, worldCards } from "./travel/travelData.ts";
 import { guide, type Guide } from "./tutorial.ts";
 
 export interface Todo {
@@ -77,6 +82,13 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
       const first = obtain(s, rules, c.id, c.n * 2, depth + 1);
       if (first) return first;
     }
+    // a game where the hands help a workshop: something to do rather than to wait
+    const helped = s.placed.find((p) => p.build === maker.id && takesHands(rules, maker, p) && (p.cycle !== undefined || !missingInput(p, maker.workshop!)));
+    if (helped) return { ...count, line: `Aide : ${maker.name}, garde appuyé dessus (${name})`, key: "click", place: helped.id };
+    // on another world few people carry: the player feeds the workshop, and says so
+    const lack = s.planet && rules.settings.lively && maker.workshop ? missingInput(placed, maker.workshop) : null;
+    if (lack && inBag(s.inventory, lack)) return { ...count, line: `Verse : ${nameOf(rules, lack)}, dans : ${maker.name}`, place: placed.id };
+    if (lack && !stockOf(s, rules, lack)) return obtain(s, rules, lack, maker.workshop!.inCap, depth + 1);
     return { ...count, line: `Attends : ${name}, fait à : ${maker.name}`, place: placed.id };
   }
   // closed by a research
@@ -152,7 +164,9 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
     case "unlocked": return research(s, rules, c.unlock, depth);
     case "population": {
       const beds = s.placed.reduce((n, p) => n + bedsOf(s, rules, p), 0);
-      const home = availableBuilds(s, rules).filter((b) => b.houses).at(-1);
+      const homes = availableBuilds(s, rules).filter((b) => b.houses);
+      // on another world, one that its reserves can pay: the last one asks for what is not there
+      const home = s.planet ? homes.find((b) => b.cost.every((c) => stockOf(s, rules, c.id) >= c.n)) ?? homes[0] : homes.at(-1);
       if (beds <= s.citizens.length && home) return build(s, rules, home.id, depth);
       const fire = s.placed.find((p) => p.built && buildOf(rules, p.build)?.role === "fire");
       return { line: "Attends : un habitant arrive au feu du camp", have: s.citizens.length, need: c.n, place: fire?.id, marks: [] };
@@ -162,6 +176,7 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
       return { line: "Trace : un sentier de ta hutte à un poste", have: s.citizens.filter((z) => z.job !== null).length, need: c.n, key: "sentier", place: post?.id, marks: [] };
     }
     case "seen": return { line: `Marche jusqu'à : ${wordOf(rules, c.item)} (suis la flèche)`, icon: c.item, item: c.item, marks: [] };
+    case "flags": return { line: "Repars avec la fusée : Ville, puis Partir", marks: [] };
     case "canal": return { line: "Chemins, puis Canal : pars de l'eau et tire", marks: [] };
     case "viaductTrain": return { line: "Relie des rails aux deux bouts du viaduc, puis fais partir un train", marks: [] };
     case "highBridge": return { line: "Chemins, puis Pont haut : trace d'une rive à l'autre", marks: [] };
@@ -179,6 +194,33 @@ export function laterAge(s: GameState, rules: Rules, c: Condition): boolean {
     : c.type === "seen" || c.type === "produced" ? Math.min(...rules.builds.filter((b) => b.extractor?.item === c.item || b.workshop?.out.some((o) => o.id === c.item)).map((b) => b.age))
     : undefined;
   return age !== undefined && age !== Infinity && age > s.age;
+}
+
+/** After the launch, at home: what the hold of a first camp still lacks, then the way there; null once every world has its beacon. */
+function voyage(s: GameState, rules: Rules): Todo | null {
+  if (planetOf(s) !== HOME) return null;
+  const to = worldCards(s, rules).find((w) => w.id !== HOME && !s.worlds?.[w.id]?.flag);
+  if (!to) return null;
+  if (!to.visited) for (const c of campLacks(s, rules, to.id)) {
+    const first = obtain(s, rules, c.id, stockOf(s, rules, c.id) + c.n);
+    if (first) return { ...first, line: `Pour la soute. ${first.line}` };
+  }
+  return { line: `La soute est prête : Ville, puis Partir (${to.name})`, marks: ["[data-card=travel]"] };
+}
+
+/** On another world: the first thing to do for its goals that are not done, in their order. */
+export function planetTodo(s: GameState, rules: Rules): Todo | null {
+  // nobody lives there yet: a post would have no one to work at it
+  if (!s.flag) for (const role of ["fire", "house"]) {
+    const there = (b?: BuildDef) => role === "house" ? !!b?.houses : b?.role === role;
+    const def = s.placed.some((p) => there(buildOf(rules, p.build))) ? undefined : availableBuilds(s, rules).find(there);
+    if (def) return build(s, rules, def.id, 0);
+  }
+  for (const line of ["minute", "long", "phase"] as const) {
+    const o = currentObjective(s, rules, line);
+    if (o?.planet && o.planet === s.planet) return condition(s, rules, o.when);
+  }
+  return null;
 }
 
 /** The line to show now. `walked` and `tool`: as for the tutorial; `tutorial`: its cards are still on. */
@@ -201,7 +243,7 @@ export function todoOf(s: GameState, rules: Rules, say: (code: string, vars?: Re
     const store = availableBuilds(s, rules).filter((b) => b.role === "depot").at(-1);
     if (store) return build(s, rules, store.id);
   }
-  if (s.ended) return { line: "Ta ville vit : bâtis ce que tu veux", marks: [] };
+  if (s.ended) return (rules.settings.lively ? voyage(s, rules) : null) ?? { line: "Ta ville vit : bâtis ce que tu veux", marks: [] };
   // the step-by-step quest, else the next age (the monument, or the launch pad at the end)
   const quest = currentObjective(s, rules, "minute");
   // a quest left behind is passed over: something to go and see that the village has had since

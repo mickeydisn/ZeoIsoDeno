@@ -9,7 +9,7 @@ import { checkCityConf, type CityConf } from "../../../../../libs/engine/generat
 import { parseMapFiles } from "../../../../../libs/engine/generator/map/conf.ts";
 import { dryAt, dryPoint } from "../../../../../libs/engine/generator/map/dryPoint.ts";
 import { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
-import { landConf } from "../../../../../libs/engine/generator/map/lands.ts";
+import { landConf, MEADOW_LETTERS } from "../../../../../libs/engine/generator/map/lands.ts";
 import { landOf } from "../../../../../libs/engine/generator/map/landOf.ts";
 import type { PlantFiles } from "../../../../../libs/engine/generator/map/plants.ts";
 import type { MapConf, MapFiles } from "../../../../../libs/engine/generator/map/types.ts";
@@ -120,8 +120,10 @@ async function start(): Promise<void> {
     const next = landOf(conf, planet ? { map: planet.map, conf: parseMapFiles(maps.configs[planet.map]).conf } : null, planetSeed, camp);
     show(next.conf, next.town);
   };
+  // a new land of this game always has wheat and flax: without them there is neither cloth nor bread
+  const drawn = landDrawer(base, () => new Worker(new URL("./landWorker.ts", import.meta.url), { type: "module" }), MEADOW_LETTERS);
   jeu.lands = {
-    draw: landDrawer(base, () => new Worker(new URL("./landWorker.ts", import.meta.url), { type: "module" })),
+    draw: drawn,
     taken: lands.taken,
     list: lands.list,
     erase: lands.erase,

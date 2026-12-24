@@ -4,7 +4,8 @@
  */
 import { generateRegion } from "./generate.ts";
 import { CHECK, checkLand } from "./landCheck.ts";
-import { drawCode, landConf, type LandType } from "./lands.ts";
+import { drawCode, landConf, type LandType, MEADOW_LETTERS } from "./lands.ts";
+import { meadowsNear } from "./meadows.ts";
 import type { MapConf, MapRegion } from "./types.ts";
 
 /** Pixels per side of the picture: one for each sample of the check. */
@@ -12,7 +13,8 @@ export const SIDE = CHECK.size;
 /** Seven lands in ten are fair: this is far more than needed. */
 const TRIES = 30;
 
-export type LandAsked = { type: LandType | "?" } | { code: string };
+/** `letters`: the length of the code drawn (lands.ts), the usual one when absent. */
+export type LandAsked = { type: LandType | "?"; letters?: number } | { code: string };
 
 export interface DrawnLand {
   code: string;
@@ -30,11 +32,11 @@ function light(conf: MapConf): MapConf {
 
 export function drawLand(base: MapConf, wanted: LandAsked, random: () => number): DrawnLand {
   for (let i = 1;; i++) {
-    const code = "code" in wanted ? wanted.code : drawCode(wanted.type, random);
+    const code = "code" in wanted ? wanted.code : drawCode(wanted.type, random, wanted.letters);
     const conf = light(landConf(base, code));
     const region = generateRegion(conf, CHECK);
     const check = checkLand(conf, region);
-    if (check.ok || "code" in wanted || i === TRIES) return { code, rough: !check.ok, pixels: paint(conf, region, check.start) };
+    if ((check.ok && (code.length !== MEADOW_LETTERS + 2 || meadowsNear(conf, region, check.start))) || "code" in wanted || i === TRIES) return { code, rough: !check.ok, pixels: paint(conf, region, check.start) };
   }
 }
 

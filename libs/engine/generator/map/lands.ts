@@ -5,6 +5,7 @@
  */
 import type { MapConf } from "./types.ts";
 import { NO_CLIMATE } from "./climate.ts";
+import { meadows } from "./meadows.ts";
 import { stocked } from "./stocked.ts";
 import { traitsOf } from "./traits.ts";
 
@@ -23,10 +24,12 @@ const LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 /**
  * The length of a code says which generator drew its land, so a code already given keeps its map: 5 letters the
  * first one, 6 the natural one (nature.ts), 7 the rich one (climate.ts, traits.ts), 8 the rich one with stone, fibre
- * and mountain pines at hand (stocked.ts), the only one new codes are drawn with.
+ * and mountain pines at hand (stocked.ts), what new codes are drawn with; 9 the same with wild wheat and flax in the
+ * meadows of every land (meadows.ts), for a game that asks for it (`letters` of drawCode).
  */
 const FIRST = 5, NATURAL = 6, RICH = 7, LENGTH = 8;
-const CODE = new RegExp(`^[VBIM]-[${LETTERS}]{${FIRST},${LENGTH}}$`);
+export const MEADOW_LETTERS = 9;
+const CODE = new RegExp(`^[VBIM]-[${LETTERS}]{${FIRST},${MEADOW_LETTERS}}$`);
 
 /** The climate of the new lands, on a map that has none. */
 const RICH_CLIMATE = { ...NO_CLIMATE, patch: 150, strength: 92, bend: 22, mix: 17, cool: 9, wet: 34 };
@@ -34,11 +37,11 @@ const RICH_CLIMATE = { ...NO_CLIMATE, patch: 150, strength: 92, bend: 22, mix: 1
 /** How much closer the rivers and hills of a drawn land are than those of the map read. */
 const PEAK_SHRINK = 3.5;
 
-/** A new code of this sort; "?" (surprise) draws the sort too. `random` gives numbers in [0, 1). */
-export function drawCode(type: LandType | "?", random: () => number): string {
+/** A new code of this sort; "?" (surprise) draws the sort too. `random` gives numbers in [0, 1). `letters`: which generator. */
+export function drawCode(type: LandType | "?", random: () => number, letters = LENGTH): string {
   const sort = type === "?" ? LAND_TYPES[Math.floor(random() * LAND_TYPES.length)].id : type;
   let text = "";
-  for (let i = 0; i < LENGTH; i++) text += LETTERS[Math.floor(random() * LETTERS.length)];
+  for (let i = 0; i < letters; i++) text += LETTERS[Math.floor(random() * LETTERS.length)];
   return `${sort}-${text}`;
 }
 
@@ -120,6 +123,7 @@ export function landConf(base: MapConf, code: string): MapConf {
     conf.relief.peak = { ...conf.relief.peak, riverFord: 0.1 };
     conf.biomes = { ...conf.biomes, climate };
   }
-  if (code.length === LENGTH + 2) conf.items = stocked(conf);
+  if (code.length >= LENGTH + 2) conf.items = stocked(conf);
+  if (code.length === MEADOW_LETTERS + 2) conf.items = meadows(conf);
   return conf;
 }

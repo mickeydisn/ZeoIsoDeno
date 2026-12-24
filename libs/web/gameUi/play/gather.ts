@@ -1,4 +1,6 @@
 /** The held click: gestures on the aimed plant, one after the other, or the work on a site. */
+import { takesHands } from "@iso-engine/game/handHelp.ts";
+import { buildOf } from "@iso-engine/game/rules.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
 import type { Placed, Rules } from "@iso-engine/game/types.ts";
 import type { GameSession } from "../session.ts";
@@ -7,12 +9,16 @@ import type { PlantSeen } from "./scene.ts";
 
 /** Work on a site is sent this often (seconds). */
 const WORK_EVERY = 0.1;
+/** Held longer than this (seconds) on a workshop the hands can help, a click is no more a click: its window stays shut. */
+const HOLD = 0.3;
 
 export class Gather {
   /** The click (or its key) is held on something to harvest. */
   holding = false;
   /** The site the held click is building. */
   working: number | null = null;
+  /** The workshop under the held button, and for how long; its window opens if the button is let go before HOLD. */
+  private lent: { id: number; t: number; sent: number } | null = null;
   /** Gestures of the held click so far. */
   private row = 0;
   private held = 0;
@@ -23,6 +29,39 @@ export class Gather {
   release(): void {
     this.holding = false;
     this.working = null;
+  }
+
+  /** The button goes down on a building that has a window. True: the hands may help it, what it does is known when it is let go. */
+  lend(p: Placed): boolean {
+    const { rules } = this.play;
+    if (!rules || !takesHands(rules, buildOf(rules, p.build), p)) return false;
+    this.lent = { id: p.id, t: 0, sent: 0 };
+    return true;
+  }
+
+  /** The button is let go: the building whose window it opens, when it was a mere click. */
+  clicked(): number | null {
+    const l = this.lent;
+    this.lent = null;
+    if (l && l.t >= HOLD) this.play.screen.hud.holding(null);
+    return l && l.t < HOLD ? l.id : null;
+  }
+
+  /** Each frame: the hands at the held workshop. The ring at the mouse is its batch. */
+  help(dt: number, s: GameSession, rules: Rules): void {
+    const l = this.lent, p = l && s.state.placed.find((x) => x.id === l.id);
+    if (!l || !p) return;
+    l.t += dt;
+    if (l.t < HOLD) return;
+    const { hud } = this.play.screen, me = s.state.player, c = centerOf(p), far = !me || Math.hypot(c.x - me.x, c.y - me.y) > rules.settings.workReach + 1;
+    if (far) {
+      if (!l.sent) hud.message("Approche-toi pour aider.", "info");
+      l.sent = Infinity;
+      return;
+    }
+    if (l.t - l.sent >= WORK_EVERY) s.dispatch({ type: "work", id: p.id, dt: 0 }), l.sent = l.t;
+    const { x, y } = this.play.pointer;
+    hud.holding((p.cycle ?? 0) / buildOf(rules, p.build)!.workshop!.seconds, x, y);
   }
 
   /** The nearest site the player can work on from here. */

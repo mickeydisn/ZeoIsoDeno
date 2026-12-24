@@ -167,7 +167,8 @@ async function building(def: BuildDef): Promise<void> {
   } catch (e) {
     // an ornament, a mill or a store of light has no window: the bubble under the mouse says what it is
     const bubble: string = await p.ask(`[...document.querySelectorAll("div, section")].filter((x) => x.offsetWidth && x.innerText?.startsWith(${JSON.stringify(def.name)})).map((x) => x.innerText.replace(/\\s+/g, " ")).sort((a, b) => a.length - b.length)[0] ?? ""`);
-    if (!def.workshop && !def.extractor && bubble) text = `(no window, its bubble) ${bubble}`;
+    if (def.role === "decor") text = `(an ornament: no window) ${bubble}`;
+    else if (!def.workshop && !def.extractor && bubble) text = `(no window, its bubble) ${bubble}`;
     else text = `NO WINDOW ${(e as Error).message}`, await p.shot(`${def.id}-nowindow`);
   }
   await p.page.keyboard.press("Escape");
@@ -192,8 +193,11 @@ async function outpost(q: Placed): Promise<string> {
       made = (await state()).placed.find((x) => x.id >= before && x.build === tool);
       if (made) break;
     }
-    await p.page.keyboard.press("Escape");
+    // an Escape with an empty hand opens the pause, and the clicks went to its menu
+    if (await p.ask("!!__jeu.hand.tool")) await p.page.keyboard.press("Escape"), await wait(150);
     if (!made) return `${told}, ${tool} NOT PLACED`;
+    // placed from afar: he comes near it to build, like at any other site
+    await put({ x: middle(made.cells).x, y: middle(made.cells).y - 2 });
     told += `, ${tool} built ${await holdOn(made, () => 0)}`;
     for (let i = 0; i < 75 && !(await state()).citizens.some((z) => z.job === q.id); i++) await pass(4), await wait(60);
     if ((await state()).citizens.some((z) => z.job === q.id)) break;
@@ -334,6 +338,8 @@ try {
       });
     }
   } else await know(news.map((u) => u.id));
+  // those that come by themselves in this age wait for something this kept game has not done: given, or their cards stay shut
+  await know(rules.unlocks.filter((u) => (u.age ?? 1) === age && u.auto).map((u) => u.id));
   const builds = rules.builds.filter((b) => b.age === age && !b.salvage && !b.planet).sort((a, b) => Number(!!a.ageUp) - Number(!!b.ageUp)), size = Math.ceil(builds.length / parts);
   const mine = only.length ? builds.filter((b) => only.includes(b.id)) : builds.slice((part - 1) * size, part * size);
   for (const def of mine) await step(def.id, () => building(def));

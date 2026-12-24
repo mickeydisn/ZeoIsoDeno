@@ -98,15 +98,15 @@ function grounded(c: Ctx, to: string): Why | null {
 
 /** The first landing: an empty world with a pad and a reserve for the cargo. */
 function land(c: Ctx, to: string): GameState {
-  const rules = rulesOn(c.rules, to), s = c.s;
+  const rules = rulesOn(c.rules, to), s = c.s, at = rules.planets?.find((p) => p.id === to)?.landing ?? { x: 0, y: 0 };
   let seed = s.seed | 0;
   for (const ch of to) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619);
   const world: GameState = {
     ...structuredClone(s),
-    world: { id: to, arrival: { x: -90, y: 10 } },
+    world: { id: to, arrival: { x: at.x - 90, y: at.y + 10 } },
     seed, draws: 0, time: 0, placed: [], nextId: 1, harvested: {}, hits: {}, paths: {}, bridges: {}, citizens: [], arrivalAt: null,
     research: null, stats: { produced: {}, consumed: {}, crafted: {}, recent: [] },
-    home: { x: 0, y: 0 },
+    home: { ...at },
   };
   // what belongs to the world left behind
   for (const k of ["kept", "order", "offer", "planted", "traffic", "trips", "belts", "wear", "robots", "fedUntil", "famine", "needs", "plans", "seen_areas", "spots", "neighbours", "towns", "links", "launch", "film", "bestPerMin", "clockStart", "flag"] as const) delete world[k];
@@ -117,8 +117,8 @@ function land(c: Ctx, to: string): GameState {
   };
   const pad = rules.builds.find((b) => b.role === "launchpad");
   const depot = rules.builds.filter((b) => b.role === "depot").sort((a, b) => (b.capacity ?? 0) - (a.capacity ?? 0))[0];
-  if (pad) put(pad.id, -1, -1, 3);
-  if (depot) put(depot.id, 4, 0, 1);
+  if (pad) put(pad.id, at.x - 1, at.y - 1, 3);
+  if (depot) put(depot.id, at.x + 4, at.y, 1);
   return world;
 }
 
@@ -147,7 +147,7 @@ export function travel(c: Ctx, to: string, cargo: Stack[] = []): Why | null {
   const dest = structuredClone(worlds[to] ?? land(c, to)) as GameState;
   // what the player takes along: the bag, the knowledge, the book, the relics
   const { age, inventory, tools, unlocks, studies, seen, done, found, ended, ageAt, difficulty, queue } = left;
-  Object.assign(dest, { age, inventory, tools, unlocks, studies, seen, done, ended, queue, player: { x: 0, y: 1 } });
+  Object.assign(dest, { age, inventory, tools, unlocks, studies, seen, done, ended, queue, player: to === HOME || !dest.home ? { x: 0, y: 1 } : { x: dest.home.x, y: dest.home.y + 1 } });
   dest.lastGesture = -1e9; // each world has its own clock: the hour of a gesture made elsewhere means nothing here
   if (found) dest.found = found;
   if (ageAt) dest.ageAt = ageAt;

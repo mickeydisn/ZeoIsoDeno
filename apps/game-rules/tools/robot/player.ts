@@ -3,6 +3,8 @@
  * player's actions, on the real map (world.ts). Nothing is given and no state is edited.
  */
 import { difficultyOf } from "../../../../libs/engine/game/difficulty.ts";
+import { takesHands } from "../../../../libs/engine/game/handHelp.ts";
+import { centerOf } from "../../../../libs/engine/game/graph.ts";
 import { count, room } from "../../../../libs/engine/game/inventory.ts";
 import { newGame, reduce } from "../../../../libs/engine/game/state.ts";
 import type { Action, BuildDef, GameEvent, GameState, Placed, Point, Rules, Stack } from "../../../../libs/engine/game/types.ts";
@@ -63,7 +65,9 @@ export class Player {
     for (let left = seconds; left > 1e-9; left -= 1) this.send({ type: "tick", dt: Math.min(1, left) });
   }
 
-  walkTo(to: Point, reach = 1.5) {
+  walkTo(target: Point | Placed, reach = 1.5) {
+    // the rules measure from the middle: from the corner of a warehouse everything was "too far", again and again
+    const to = "cells" in target ? centerOf(target) : target;
     while (dist(this.pos, to) > reach + 0.02) {
       const d = dist(this.pos, to), speed = d > 25 ? RUN : WALK, step = Math.min(speed, d - reach);
       this.pos = { x: this.pos.x + (to.x - this.pos.x) * step / d, y: this.pos.y + (to.y - this.pos.y) * step / d };
@@ -225,6 +229,19 @@ export class Player {
       this.send({ type: "stock", id: placed.id, how: "buy" });
     }
     return true;
+  }
+
+  /** The hands at a workshop for `seconds`, in a game that has it (handHelp.ts). False: it cannot be helped now. */
+  help(q: Placed, seconds: number): boolean {
+    if (!takesHands(this.rules, this.def(q.build), q)) return false;
+    this.walkTo(q, 2);
+    return this.as("help", () => {
+      for (let t = 0; t < seconds; t += 0.5) {
+        if (this.send({ type: "work", id: q.id, dt: 0 }).some((e) => e.type === "refused")) return false;
+        this.wait(0.5);
+      }
+      return true;
+    });
   }
 
   /** Works on a site until it stands, or until it waits for pieces nobody has. */

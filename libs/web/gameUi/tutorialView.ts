@@ -16,7 +16,7 @@ import { iconUrl } from "./icons.ts";
 import { keyName } from "./settings.ts";
 import type { Guide } from "./tutorial.ts";
 import { type Todo, todoOf } from "./todo.ts";
-import { planetCard, planetGoals } from "./travel/planetGoals.ts";
+import { nextLine, planetCard, planetGoals } from "./travel/planetGoals.ts";
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
 type Spot = { x: number; y: number; width: number; height: number } | null;
@@ -151,7 +151,7 @@ export class TutorialView {
 
   /** On a planet: its goals in the place of the line; drawn again only when one moves. */
   private goals(s: GameState): void {
-    const key = JSON.stringify([s.planet, planetGoals(s, this.rules)]);
+    const key = JSON.stringify([s.planet, nextLine(s, this.rules), planetGoals(s, this.rules)]);
     this.arrow.hidden = true;
     this.root.hidden = false;
     if (key === this.key) return;

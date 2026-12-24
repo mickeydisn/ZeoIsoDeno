@@ -9,6 +9,8 @@ import { placeOf } from "../../../../libs/engine/game/parts.ts";
 import { placesOf } from "../../../../libs/engine/game/conf.ts";
 import { availableBuilds } from "../../../../libs/engine/game/state.ts";
 import { bedsOf } from "../../../../libs/engine/game/walking.ts";
+import { takesHands } from "../../../../libs/engine/game/handHelp.ts";
+import { missingInput } from "../../../../libs/engine/game/workshops.ts";
 import type { BuildDef, Placed, Point, Stack } from "../../../../libs/engine/game/types.ts";
 import { rankHomes, rankStudies } from "./city.ts";
 import { type Bill, billOf, outs, WILD } from "./plan.ts";
@@ -74,10 +76,12 @@ export class Brain {
   private sow(): boolean {
     const { p } = this;
     if (!p.all("field").some((f) => f.built) || p.stored("grain") > 3 || !p.depots().length || !p.land.source("grain")) return false;
+    const before = p.stored("grain");
     p.pick("grain", 10, p.pos);
     if (!p.held("grain")) return false;
     p.empty([]);
-    return p.stored("grain") > 0;
+    // the reserves are full: nothing was put down, and to try again for ever kept it from building the next one
+    return p.stored("grain") > before;
   }
 
   /** A post with nothing left to cut and no nursery beside it is taken back: its pieces serve elsewhere. */
@@ -259,6 +263,7 @@ export class Brain {
   private hands() {
     const { p } = this;
     if (!p.role("relay").length && this.feed()) return;
+    if (this.lend()) return;
     // what no building makes (pots, wheels) but a workshop asks: made by hand, put in the reserves
     for (const q of p.s.placed.filter((x) => x.built && !x.conf?.off)) {
       for (const c of p.def(q.build).workshop?.in ?? []) {
@@ -299,6 +304,28 @@ export class Brain {
     p.empty([]);
     p.pick(top.item, Math.max(20, Math.min(top.need, 60)), p.pos);
     p.empty([]);
+  }
+
+  /** What is waited for comes out of a workshop: the hands go there (handHelp.ts), or to the one that makes what it lacks. */
+  private lend(): boolean {
+    const { p } = this;
+    if (!p.rules.settings.handHelp) return false;
+    const site = p.s.placed.find((q) => !q.built), stage = site && p.def(site.build).stages?.[site.stage ?? 99];
+    const wanted = [...(stage?.cost ?? []).filter((c) => p.have(c.id) < Math.round(c.n * (site!.costFactor ?? 1))).map((c) => c.id), this.lack.split(": ")[1], ...(p.role("launchpad").length ? launchMissing(p.s, p.rules).map((c) => c.id) : [])];
+    const maker = (item: string, depth: number): Placed | null => {
+      for (const q of p.s.placed.filter((x) => outs(p.def(x.build), item) > 0 && takesHands(p.rules, p.def(x.build), x) && dist(x, p.land.camp) < CAMP)) {
+        const no = q.cycle !== undefined ? null : missingInput(q, p.def(q.build).workshop!);
+        if (!no) return q;
+        const before = depth < 3 ? maker(no, depth + 1) : null;
+        if (before) return before;
+      }
+      return null;
+    };
+    for (const item of wanted) {
+      const q = item && maker(item, 0);
+      if (q && p.help(q, 6)) return true;
+    }
+    return false;
   }
 
   /** Without a carrier the player feeds the workshops and empties them. */
