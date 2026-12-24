@@ -3090,9 +3090,9 @@
         {
           "id": "petits-ecrans",
           "title": "Bon à 1280 × 720 et 1366 × 768",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Reste : barres et fenêtres vues en 1280×720 ; portes en 1280 et 1366×768 pas faites.",
+          "detail": "Preuve : essai/fenetres.ts (barres, onglets, fenêtres, menu Vue, portes) en 1280x720 et 1366x768 : tout tient ; seul défaut réparé : la pastille du moment sous une fenêtre ouverte (cachée) ; écran de fin réparé et vérifié (essai/endScreen.ts).",
           "where": [
             "apps/game-iso2/essai/fenetres.ts"
           ]

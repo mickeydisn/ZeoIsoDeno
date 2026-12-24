@@ -25,3 +25,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #22303a; }
 /* the take-off (play/launch/): over the world, under the interface; the end screen waits for the rocket */
 .i2-film { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
 body.i2-liftoff .ln-end { visibility: hidden; }
+/* with a window open, the thing of the moment waits under it: hidden, not half seen round the window */
+body:has(.i2-dlg) .jeu-outing { visibility: hidden; }
+/* the end screen fits a 720 high window: the little film takes what is left (launch.css gives it 340 px) */
+body .ln-box .ln-film canvas { width: clamp(150px, calc(100vh - 570px), 340px); height: clamp(150px, calc(100vh - 570px), 340px); }
