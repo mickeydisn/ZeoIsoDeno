@@ -4,6 +4,7 @@
  */
 import { contentHash, type Land, type SaveContent, type SaveGame, type SaveMeta } from "../../engine/saves/format.ts";
 import { ApiError, type SavesClient } from "./client.ts";
+import type { LocalSaves } from "./localSaves.ts";
 import type { Link, Links } from "./links.ts";
 
 export interface BrowserSave {
@@ -70,10 +71,9 @@ export async function backup(client: SavesClient, links: Links, save: BrowserSav
 const sameLand = (a: Land, b: Land) => a.id === b.id && !!a.free === !!b.free;
 
 /**
- * Before a file replaces what the browser holds: that game is kept in a file that will not change by itself
- * (the auto file goes on with what is loaded). Gives the named save that holds it. Throws when it cannot.
+ * Before a save replaces the game the browser holds: that game is kept as a named save. Gives the named save that holds it. Throws when it cannot.
  */
-export async function keepCurrent(client: SavesClient, save: BrowserSave, loading: string, now = new Date()): Promise<SaveMeta> {
+export async function keepCurrent(client: Pick<LocalSaves, "list" | "create">, save: BrowserSave, loading: string, now = new Date()): Promise<SaveMeta> {
   const { saves } = await client.list(), hash = contentHash(save.content);
   const already = saves.find((s) => s.game === save.game && s.kind === "named" && s.hash === hash && sameLand(s.land, save.land));
   if (already) return already;

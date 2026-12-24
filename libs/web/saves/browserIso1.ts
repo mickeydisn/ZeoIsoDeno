@@ -4,7 +4,7 @@
  */
 import type { MapChunksReply, MapDeltasReply } from "../../engine/world/api.ts";
 import { contentHash, type Iso1Content } from "../../engine/saves/format.ts";
-import { SavesClient } from "./client.ts";
+import { SavesClient, SavesUnavailable } from "./client.ts";
 import type { BrowserSave } from "./flow.ts";
 import { type Iso1Rows, readRows, writeRows } from "./idbIso1.ts";
 
@@ -106,6 +106,8 @@ export async function writeIso1(src: Iso1Source, world: string, content: Iso1Con
   try {
     await src.replaceServer(world, all, at);
   } catch (e) {
+    // a site without the server (a published game) has no server map to change
+    if (e instanceof SavesUnavailable && (e.status === 404 || e.status === 405)) return;
     await src.write(world, before);
     throw e;
   }

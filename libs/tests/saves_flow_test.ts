@@ -1,19 +1,16 @@
-/** From the browser to the files and back, over the real routes, with a browser store in memory. */
+/** The browser's named saves and the games, with stores in memory: no saves server is asked. */
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert";
-import { Application } from "https://deno.land/x/oak/mod.ts";
 import { WEB_DB_VERSION } from "../engine/world/const.ts";
-import { savesRouter } from "../server/saves/routes.ts";
-import { SaveStore } from "../server/saves/store.ts";
 import { game, land } from "../server/saves/tests/fixtures.ts";
 import type { KeyedStore } from "../web/gameUi/packedStore.ts";
-import { BACKUP_EVERY, makeBackup } from "../web/saves/autoBackup.ts";
 import { type Iso1Source, readIso1, writeIso1 } from "../web/saves/browserIso1.ts";
 import { ISO2_MAP, ISO2_PREFIX, iso2BrowserStore, readIso2, writeIso2 } from "../web/saves/browserIso2.ts";
-import { SavesClient, SavesUnavailable } from "../web/saves/client.ts";
-import { otherGame } from "../web/saves/flow.ts";
+import { ApiError, SavesUnavailable } from "../web/saves/client.ts";
 import { gameSaves, iso1Land, type SavesContext } from "../web/saves/gameSaves.ts";
 import { ISO1_STORES, type Iso1Rows } from "../web/saves/idbIso1.ts";
-import { links } from "../web/saves/links.ts";
+import type { Records } from "../web/saves/localRecords.ts";
+import { LocalSaves } from "../web/saves/localSaves.ts";
+import type { SaveContent, SaveMeta } from "../engine/saves/format.ts";
 
 function memory(): KeyedStore {
   const map = new Map<string, string>();
@@ -28,15 +25,26 @@ function memory(): KeyedStore {
   };
 }
 
-async function world() {
-  const app = new Application(), dir = await Deno.makeTempDir();
-  app.use(savesRouter(new SaveStore(dir)).routes());
-  let requests = 0;
-  const send: typeof fetch = async (url, init) => {
-    requests++;
-    return (await app.handle(new Request(`http://game.test${url}`, init)))!;
+function records() {
+  const metas = new Map<string, SaveMeta>(), contents = new Map<string, SaveContent>();
+  let full = false;
+  const api: Records = {
+    metas: () => Promise.resolve(structuredClone([...metas.values()])),
+    content: (id) => Promise.resolve(structuredClone(contents.get(id))),
+    put(meta, content) {
+      if (full) return Promise.reject(new DOMException("x", "QuotaExceededError"));
+      metas.set(meta.id, structuredClone(meta));
+      if (content) contents.set(meta.id, structuredClone(content));
+      return Promise.resolve();
+    },
+    remove: (id) => Promise.resolve(void (metas.delete(id), contents.delete(id))),
   };
-  const raw = memory(), client = new SavesClient("", send), store = iso2BrowserStore(raw);
+  return { api, fill: () => full = true };
+}
+
+function world() {
+  const kept = records(), local = new LocalSaves(kept.api);
+  const raw = memory(), store = iso2BrowserStore(raw);
   let rows: Iso1Rows = { chunks: [], deltas: [], potions: [] };
   const server = new Map<string, { updated: number; deltas: object[] }>(), posted: string[] = [];
   let broken = false;
@@ -62,130 +70,76 @@ async function world() {
       return Promise.resolve(Response.json({ deltas }));
     },
   };
-  const context: SavesContext = { client, links: links(raw), iso2: store, iso1 };
-  return { dir, raw, store, client, context, server, posted, breakServer: () => broken = true, setRows: (r: Iso1Rows) => rows = r, rows: () => rows, requests: () => requests };
+  const context: SavesContext = { saves: local, iso2: store, iso1 };
+  return { raw, store, local, fill: kept.fill, context, server, posted, breakServer: () => broken = true, setRows: (r: Iso1Rows) => rows = r, rows: () => rows };
 }
 
 const play = (store: KeyedStore, time: number) => writeIso2(store, land, { save: game(time) as unknown as Record<string, unknown> });
 const timeIn = (store: KeyedStore) => (readIso2(store, land)!.content as { save: { time: number } }).save.time;
 
-Deno.test("the auto save follows the game, at most every 2 minutes, and on leaving", async () => {
-  const w = await world();
-  let now = 1_000_000;
-  const hook = makeBackup(w.store, w.raw, w.client, () => now);
-  const autos = async () => (await w.client.list()).saves.map((s) => [s.kind, s.facts.minutes]);
-  play(w.store, 60);
-  await hook.look();
-  assertEquals(await autos(), [["auto", 1]]);
-  play(w.store, 120);
-  now += BACKUP_EVERY - 1;
-  await hook.look();
-  assertEquals(await autos(), [["auto", 1]]); // too soon
-  await hook.look(true); // the page is left
-  assertEquals(await autos(), [["auto", 2]]);
-  play(w.store, 180);
-  now += BACKUP_EVERY;
-  await hook.look();
-  assertEquals(await autos(), [["auto", 3]]);
-  const asked = w.requests();
-  now += BACKUP_EVERY;
-  await hook.look();
-  assertEquals(w.requests(), asked); // nothing changed, nothing asked
-});
-
-Deno.test("a game not touched since the page opened is not put on file by itself", async () => {
-  const w = await world();
-  play(w.store, 60);
-  await makeBackup(w.store, w.raw, w.client).look(true);
-  assertEquals((await w.client.list()).saves, []);
-});
-
-Deno.test("with no server the game keeps its save, and the menu is told", async () => {
-  const raw = memory(), store = iso2BrowserStore(raw);
-  let asked = 0;
-  const client = new SavesClient("", () => (asked++, Promise.resolve(new Response("<html>", { status: 404 }))));
-  const hook = makeBackup(store, raw, client);
-  play(store, 60);
-  await hook.look();
-  await hook.look(true);
-  assertEquals(asked, 1); // asked once, then left alone
-  assertEquals(timeIn(store), 60);
-  const saves = gameSaves("iso2", { client, links: links(raw), iso2: store, iso1: undefined as unknown as Iso1Source });
-  assertEquals(await saves.available(), false);
-  await assertRejects(() => saves.saveAs("x", land), SavesUnavailable);
-});
-
-Deno.test("a deleted auto save does not come back by itself", async () => {
-  const w = await world(), saves = gameSaves("iso2", w.context);
-  let now = 0;
-  const hook = makeBackup(w.store, w.raw, w.client, () => now += BACKUP_EVERY);
-  play(w.store, 60);
-  await hook.look();
-  const [auto] = await saves.list();
-  await w.client.remove("iso2", auto.id); // as with `git rm`: the browser is not told
-  play(w.store, 120);
-  await hook.look();
-  play(w.store, 180);
-  await hook.look();
-  assertEquals(await saves.list(), []);
-});
-
-Deno.test("an older game on the same land gets its own file", async () => {
-  assert(!otherGame(100, 130) && !otherGame(2000, 1900));
-  assert(otherGame(10, 900) && otherGame(3000, 9000));
-  const w = await world(), saves = gameSaves("iso2", w.context);
-  let now = 0;
-  const hook = makeBackup(w.store, w.raw, w.client, () => now += BACKUP_EVERY);
-  play(w.store, 5000);
-  await hook.look();
-  play(w.store, 30); // a new game there
-  await hook.look();
-  assertEquals((await saves.list()).map((s) => s.facts.minutes).sort((a, b) => a - b), [1, 83]);
-});
-
-Deno.test("a file changed elsewhere is not written over", async () => {
-  const w = await world(), saves = gameSaves("iso2", w.context);
-  let now = 0;
-  const hook = makeBackup(w.store, w.raw, w.client, () => now += BACKUP_EVERY);
-  play(w.store, 600);
-  await hook.look();
-  const [auto] = await saves.list();
-  await w.client.update("iso2", auto.id, { land, content: { save: game(700) as unknown as Record<string, unknown> }, base: auto.hash }); // another browser
-  play(w.store, 660);
-  await hook.look();
-  assertEquals((await saves.list()).map((s) => s.facts.minutes).sort(), [11, 12]);
-});
-
-Deno.test("save as, overwrite after a yes, load keeps the game held and never changes the named file", async () => {
-  const w = await world(), saves = gameSaves("iso2", w.context);
-  let now = 0;
-  const hook = makeBackup(w.store, w.raw, w.client, () => now += BACKUP_EVERY);
+Deno.test("save as, overwrite after a yes, load keeps the game held and never changes the named save", async () => {
+  const w = world(), saves = gameSaves("iso2", w.context);
+  assertEquals(await saves.available(), true);
   assertEquals((await saves.saveAs("x", land)).status, "empty");
   play(w.store, 600);
-  await hook.look();
   const made = await saves.saveAs("Town", land);
   assert(made.status === "saved");
   play(w.store, 900);
-  await hook.look();
   assertEquals((await saves.saveAs("town", land)).status, "exists");
-  const copy = await w.client.duplicate("iso2", made.meta.id);
+  const copy = await w.local.duplicate("iso2", made.meta.id);
 
   const loaded = await saves.load(copy.id);
   assertEquals(timeIn(w.store), 600);
-  assert(loaded.keptAs?.kind === "named" && loaded.keptAs.name.startsWith("Before loading"));
-  assertEquals((await w.client.read("iso2", loaded.keptAs!.id)).facts.minutes, 15);
-  play(w.store, 660); // play goes on: in the auto file
-  await hook.look();
-  const list = await saves.list();
-  assertEquals(list.filter((s) => s.kind === "auto").map((s) => s.facts.minutes), [11]);
-  assertEquals(list.filter((s) => s.kind === "named").map((s) => [s.name, s.facts.minutes]).sort(), [[loaded.keptAs!.name, 15], ["Town", 10], ["Town (copy)", 10]].sort());
+  assert(loaded.keptAs?.name.startsWith("Before loading"));
+  assertEquals(loaded.copies, 1);
+  assertEquals((await w.local.read("iso2", loaded.keptAs!.id)).facts.minutes, 15);
+  assertEquals((await saves.list()).map((s) => [s.name, s.facts.minutes]).sort(), [[loaded.keptAs!.name, 15], ["Town", 10], ["Town (copy)", 10]].sort());
 
+  play(w.store, 660);
   assertEquals((await saves.saveAs("Town", land, { overwrite: true })).status, "saved");
-  assertEquals((await w.client.read("iso2", made.meta.id)).facts.minutes, 11);
+  assertEquals((await w.local.read("iso2", made.meta.id)).facts.minutes, 11);
+});
+
+Deno.test("rename and delete touch one save; a taken name is refused", async () => {
+  const w = world(), saves = gameSaves("iso2", w.context);
+  play(w.store, 600);
+  const a = await saves.saveAs("A", land), b = await saves.saveAs("B", land);
+  assert(a.status === "saved" && b.status === "saved");
+  await assertRejects(() => w.local.rename("iso2", a.meta.id, "b"), ApiError, "already named");
+  assertEquals((await w.local.rename("iso2", a.meta.id, "C")).id, a.meta.id);
+  await w.local.remove("iso2", b.meta.id);
+  assertEquals((await saves.list()).map((s) => s.name), ["C"]);
+  assertEquals((await w.local.read("iso2", a.meta.id)).facts.minutes, 10);
+  await assertRejects(() => w.local.remove("iso2", b.meta.id), ApiError);
+});
+
+Deno.test("a full browser is said, and nothing changes", async () => {
+  const w = world(), saves = gameSaves("iso2", w.context);
+  play(w.store, 600);
+  const made = await saves.saveAs("Town", land);
+  assert(made.status === "saved");
+  play(w.store, 900);
+  w.fill();
+  await assertRejects(() => saves.saveAs("More", land), DOMException, "storage is full");
+  await assertRejects(() => saves.load(made.meta.id), DOMException, "storage is full");
+  assertEquals(timeIn(w.store), 900);
+  assertEquals((await saves.list()).map((s) => s.name), ["Town"]);
+});
+
+Deno.test("a published site has no server map: a world still loads", async () => {
+  const w = world(), saves = gameSaves("iso1", w.context);
+  w.setRows({ chunks: [{ id: "0_0", cx: 0, cy: 0, timestamp: 1 }], deltas: [{ chunkId: "0_0", cx: 0, cy: 0, x: 1, y: 0, data: { x: 1, y: 0 }, timestamp: 1 }], potions: [] });
+  w.context.iso1.send = () => Promise.resolve(new Response("<html>", { status: 404 }));
+  w.context.iso1.replaceServer = () => Promise.reject(new SavesUnavailable(404));
+  const made = await saves.saveAs("Start", iso1Land());
+  assert(made.status === "saved");
+  w.setRows({ chunks: [], deltas: [], potions: [] });
+  await saves.load(made.meta.id);
+  assertEquals(w.rows().deltas.length, 1);
 });
 
 Deno.test("when the game held cannot be kept, nothing is loaded", async () => {
-  const w = await world(), saves = gameSaves("iso2", w.context);
+  const w = world(), saves = gameSaves("iso2", w.context);
   play(w.store, 600);
   const made = await saves.saveAs("Town", land);
   assert(made.status === "saved");
@@ -193,13 +147,13 @@ Deno.test("when the game held cannot be kept, nothing is loaded", async () => {
   await assertRejects(() => saves.load(made.meta.id), Error, "cannot be read");
   assertEquals(w.store.getItem(`zeoiso-partie-${land.id}-1`), "{broken");
   play(w.store, 900);
-  w.context.client.create = () => Promise.reject(new Error("disk full"));
+  w.local.create = () => Promise.reject(new Error("disk full"));
   await assertRejects(() => saves.load(made.meta.id), Error, "disk full");
   assertEquals(timeIn(w.store), 900);
 });
 
 Deno.test("Iso game: the world is the browser's and the server's newest; loading it replaces both", async () => {
-  const w = await world(), saves = gameSaves("iso1", w.context);
+  const w = world(), saves = gameSaves("iso1", w.context);
   const row = (cx: number, x: number, timestamp: number) => ({ chunkId: `${cx}_0`, cx, cy: 0, x, y: 0, data: { x, y: 0, t: "old" }, timestamp });
   const chunk = (cx: number, timestamp: number) => ({ id: `${cx}_0`, cx, cy: 0, timestamp });
   w.setRows({ chunks: [chunk(0, 100)], deltas: [row(0, 1, 100)], potions: [{ id: "p1", username: "u" }] });
@@ -220,7 +174,7 @@ Deno.test("Iso game: the world is the browser's and the server's newest; loading
 });
 
 Deno.test("Iso game: a server that fails leaves both worlds as they were", async () => {
-  const w = await world();
+  const w = world();
   w.setRows({ chunks: [{ id: "0_0", cx: 0, cy: 0, timestamp: 1 }], deltas: [{ chunkId: "0_0", cx: 0, cy: 0, x: 1, y: 0, data: { x: 1, y: 0 }, timestamp: 1 }], potions: [] });
   w.server.set("4_0", { updated: 5, deltas: [{ x: 4, y: 0 }] });
   const before = structuredClone(w.rows());
@@ -231,7 +185,7 @@ Deno.test("Iso game: a server that fails leaves both worlds as they were", async
 });
 
 Deno.test("Iso game: tiles only the server holds are kept before a load", async () => {
-  const w = await world(), saves = gameSaves("iso1", w.context);
+  const w = world(), saves = gameSaves("iso1", w.context);
   w.setRows({ chunks: [{ id: "0_0", cx: 0, cy: 0, timestamp: 1 }], deltas: [{ chunkId: "0_0", cx: 0, cy: 0, x: 1, y: 0, data: { x: 1, y: 0 }, timestamp: 1 }], potions: [] });
   const made = await saves.saveAs("Start", iso1Land());
   assert(made.status === "saved");
@@ -243,7 +197,7 @@ Deno.test("Iso game: tiles only the server holds are kept before a load", async 
 });
 
 Deno.test("loading what the browser holds already makes no copy; a world only on the server is kept", async () => {
-  const w = await world(), saves = gameSaves("iso2", w.context), iso = gameSaves("iso1", w.context);
+  const w = world(), saves = gameSaves("iso2", w.context), iso = gameSaves("iso1", w.context);
   play(w.store, 600);
   const made = await saves.saveAs("Town", land);
   assert(made.status === "saved");

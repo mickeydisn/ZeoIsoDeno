@@ -5,6 +5,7 @@
  */
 import { checkLand, saveFacts } from "../../engine/saves/check.ts";
 import { contentHash, type Land, SAVE_FORMAT, SAVE_GAMES, type SaveContent, type SaveFile, type SaveGame, type SaveKind, type SaveMeta } from "../../engine/saves/format.ts";
+import { cleanName, freeName, sameName } from "../../engine/saves/names.ts";
 import { prettyJson } from "../../engine/saves/text.ts";
 
 export class SaveError extends Error {
@@ -29,11 +30,8 @@ export interface SaveInput {
 }
 
 const ID = /^[a-zA-Z0-9-]{8,64}$/;
-const NAME_MAX = 80;
-
-function cleanName(name: unknown): string {
-  // deno-lint-ignore no-control-regex
-  const text = typeof name === "string" ? name.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, NAME_MAX) : "";
+function named(name: unknown): string {
+  const text = cleanName(name);
   if (!text) throw new SaveError(400, "a save needs a name");
   return text;
 }
@@ -49,6 +47,9 @@ interface Found {
   save: SaveFile;
   path: string;
 }
+
+/** The names the named saves hold. */
+const namesOf = (found: Found[]) => found.filter((f) => f.save.kind === "named").map((f) => f.save.name);
 
 export class SaveStore {
   private queue: Promise<unknown> = Promise.resolve();
@@ -143,14 +144,6 @@ export class SaveStore {
     }
   }
 
-  /** The name, free among the named saves: as it is, or with a number. */
-  private freeName(found: Found[], name: string): string {
-    const taken = new Set(found.filter((f) => f.save.kind === "named").map((f) => f.save.name.toLowerCase()));
-    let free = name;
-    for (let n = 2; taken.has(free.toLowerCase()); n++) free = `${name.slice(0, NAME_MAX - 5)} ${n}`;
-    return free;
-  }
-
   /**
    * A new save. Sent again with the same `id` (a page closed before it heard the answer) it is not made twice,
    * nor is an auto save whose content an auto file holds already. A named save with a taken name is refused
@@ -170,14 +163,14 @@ export class SaveStore {
         }
         id = crypto.randomUUID(); // that file went on its own way: it stays
       }
-      let name = cleanName(input.name);
+      let name = named(input.name);
       if (kind === "auto") {
         const same = found.find((f) => f.save.kind === "auto" && f.meta.hash === hash && sameLand(f));
         if (same) return same.meta;
       } else {
-        const other = found.find((f) => f.save.kind === "named" && f.save.name.toLowerCase() === name.toLowerCase());
+        const other = found.find((f) => f.save.kind === "named" && sameName(f.save.name, name));
         if (other && !input.unique) throw new SaveError(409, `a save is already named "${other.save.name}"`, other.meta.hash, other.save.id);
-        name = this.freeName(found, name);
+        name = freeName(namesOf(found), name);
       }
       const at = this.now().toISOString();
       return await this.put({ format: SAVE_FORMAT, id, game: g, kind, name, created: at, updated: at, land, facts, content });
@@ -203,9 +196,9 @@ export class SaveStore {
 
   rename(game: string, id: string, name: unknown): Promise<SaveMeta> {
     return this.alone(async () => {
-      const one = await this.find(game, id), wanted = cleanName(name);
+      const one = await this.find(game, id), wanted = named(name);
       const others = (await this.scan(one.save.game)).found.filter((f) => f.save.id !== id);
-      const taken = one.save.kind === "named" && others.find((f) => f.save.kind === "named" && f.save.name.toLowerCase() === wanted.toLowerCase());
+      const taken = one.save.kind === "named" && others.find((f) => f.save.kind === "named" && sameName(f.save.name, wanted));
       if (taken) throw new SaveError(409, `a save is already named "${taken.save.name}"`, taken.meta.hash, taken.save.id);
       const save = { ...one.save, name: wanted };
       const current = one.path.slice(one.path.lastIndexOf("/") + 1);
@@ -219,7 +212,7 @@ export class SaveStore {
   duplicate(game: string, id: string, name?: unknown): Promise<SaveMeta> {
     return this.alone(async () => {
       const { save } = await this.find(game, id), at = this.now().toISOString();
-      const copy = this.freeName((await this.scan(save.game)).found, cleanName(name ?? `${save.name} (copy)`));
+      const copy = freeName(namesOf((await this.scan(save.game)).found), named(name ?? `${save.name} (copy)`));
       return await this.put({ ...save, id: crypto.randomUUID(), kind: "named", name: copy, created: at, updated: at });
     });
   }

@@ -32,9 +32,9 @@ export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = 
     status.classList.toggle("bad", bad);
   };
 
-  async function draw(copy = false): Promise<void> {
+  async function draw(): Promise<void> {
     try {
-      shown = await listing(c, copy);
+      shown = await listing(c);
     } catch (e) {
       console.warn("Saves:", e);
       body.replaceChildren(h("p", { class: "sp-empty" }, "The games of this browser are untouched."));
@@ -53,7 +53,7 @@ export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = 
   }
 
   /** One action at a time; the list is drawn again after it, whatever happened. */
-  async function act(work: () => Promise<string | void>, copy = false): Promise<void> {
+  async function act(work: () => Promise<string | void>): Promise<void> {
     if (busy) return;
     busy = true;
     root.classList.add("busy");
@@ -65,7 +65,7 @@ export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = 
       console.warn("Saves:", e);
       message = (e as Error).message, bad = true;
     }
-    await draw(copy);
+    await draw();
     if (message) say(message, bad);
     busy = false;
     root.classList.remove("busy");
@@ -77,6 +77,7 @@ export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = 
     if (!row.browser || row.where !== "same") lines.push(`If this browser holds another game for this ${thing}, it is first kept as a named save.`);
     if (file.game === "iso1") lines.push("The map of this world, here and on the server, becomes the one of this save.");
     if (!await confirmBox(`Load "${file.name}"`, lines, "Load and play")) return;
+    await c.saves.put(await c.client.read(file.game, file.id));
     await gameSaves(file.game, c).load(file.id);
     location.assign(GAMES[file.game].url);
   }
@@ -149,6 +150,6 @@ export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = 
   );
   host.append(root);
   body.append(h("p", { class: "sp-empty" }, "Reading the saves…"));
-  void act(() => Promise.resolve(), true);
+  void act(() => Promise.resolve());
   return { refresh: () => draw(), select: (id) => (selected = id, mark()) };
 }

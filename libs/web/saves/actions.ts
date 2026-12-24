@@ -2,19 +2,24 @@
 import { homeId } from "../../engine/saves/check.ts";
 import type { SaveFile, SaveMeta } from "../../engine/saves/format.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
+import { SavesClient } from "./client.ts";
 import { readIso1 } from "./browserIso1.ts";
 import { iso2Lands, landOfId, readIso2 } from "./browserIso2.ts";
 import { backup, type BrowserSave } from "./flow.ts";
 import { browserContext, type SavesContext } from "./gameSaves.ts";
 import { iso1Worlds } from "./idbIso1.ts";
+import { type Links, links } from "./links.ts";
 import { type Row, rowsOf } from "./rows.ts";
 
 export interface PanelContext extends SavesContext {
+  /** The project's files. */
+  client: SavesClient;
+  links: Links;
   /** The worlds of Iso game this browser holds. */
   worlds(): Promise<string[]>;
 }
 
-export const panelContext = (): PanelContext => ({ ...browserContext(), worlds: () => iso1Worlds() });
+export const panelContext = (): PanelContext => ({ ...browserContext(), client: new SavesClient(), links: links(localStorage), worlds: () => iso1Worlds() });
 
 export interface Listing {
   rows: Row[];
@@ -35,23 +40,10 @@ async function browserSaves(c: PanelContext, problems: string[]): Promise<Browse
   return out;
 }
 
-/**
- * The list. When the panel is opened (`copy`), the worlds of Iso game go to their auto files, and so do the
- * games of Iso game 2 that have one and changed since. A deleted file stays deleted.
- */
-export async function listing(c: PanelContext, copy = false): Promise<Listing> {
+/** The list: the project's files and what this browser holds. Nothing is written. */
+export async function listing(c: PanelContext): Promise<Listing> {
   await c.client.list(); // with no server, nothing else is read
   const problems: string[] = [], browser = await browserSaves(c, problems);
-  if (copy) {
-    for (const save of browser) {
-      if (save.game === "iso2" && !c.links.get(save.key)) continue;
-      try {
-        await backup(c.client, c.links, save);
-      } catch (e) {
-        problems.push(`"${save.name}" was not copied: ${(e as Error).message}`);
-      }
-    }
-  }
   const { saves, broken } = await c.client.list();
   return { rows: rowsOf(saves, browser, c.links.all()), broken, problems };
 }

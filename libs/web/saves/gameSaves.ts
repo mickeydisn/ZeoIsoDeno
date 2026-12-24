@@ -1,34 +1,33 @@
 /**
- * The saves of one game, for a menu (in the game or in a tool): list, save under a name, load.
+ * The named saves of one game, kept in this browser (localSaves.ts), for a menu: list, save under a name, load.
  *
  *   const saves = gameSaves("iso2");                 // or "iso1"
- *   if (!await saves.available()) …                  // no server: say the files are not there
+ *   if (!await saves.available()) …                  // the browser refuses storage
  *   const land = iso2Land(worldId, free);            // Iso game: iso1Land() (the main world)
- *   const all = await saves.list();                  // SaveMeta[], newest first; kind "named" or "auto"
+ *   const all = await saves.list();                  // SaveMeta[], newest first
  *   const done = await saves.saveAs("Before the rocket", land);
  *   if (done.status === "exists" && yes) await saves.saveAs("Before the rocket", land, { overwrite: true });
  *   const { land, keptAs } = await saves.load(all[0].id);   // then reload the page, or open that land again
  *
- * It works on what the browser holds (localStorage, IndexedDB): write the running game there first
+ * No server is needed; Game World copies a save to the project. It works on what the games hold (localStorage, IndexedDB): write the running game there first
  * (Iso 2: `jeu.session?.save()`), and before `load` put the running game away (Iso 2: `jeu.forget()`).
  */
 import { checkLand, saveFacts } from "../../engine/saves/check.ts";
 import { contentHash, type Iso1Content, type Iso2Content, type Land, type SaveGame, type SaveMeta } from "../../engine/saves/format.ts";
 import type { KeyedStore } from "../gameUi/packedStore.ts";
 import { type Iso1Source, iso1Source, readIso1, serverOnly, writeIso1 } from "./browserIso1.ts";
-import { hasIso2, iso2BrowserStore, iso2Key, landOfId, readIso2, writeIso2 } from "./browserIso2.ts";
-import { ApiError, SavesClient, SavesUnavailable } from "./client.ts";
+import { hasIso2, iso2BrowserStore, landOfId, readIso2, writeIso2 } from "./browserIso2.ts";
+import { ApiError } from "./client.ts";
 import { type BrowserSave, keepCurrent } from "./flow.ts";
-import { type Links, links } from "./links.ts";
+import { LocalSaves } from "./localSaves.ts";
 
 export interface SavesContext {
-  client: SavesClient;
-  links: Links;
+  saves: LocalSaves;
   iso2: KeyedStore;
   iso1: Iso1Source;
 }
 
-export const browserContext = (): SavesContext => ({ client: new SavesClient(), links: links(localStorage), iso2: iso2BrowserStore(), iso1: iso1Source() });
+export const browserContext = (): SavesContext => ({ saves: new LocalSaves(), iso2: iso2BrowserStore(), iso1: iso1Source() });
 
 /** The land of an Iso game 2 game, from its world id (`jeu.worldId()`) and whether it is the free game. */
 export const iso2Land = (worldId: string, free = false): Land => landOfId(worldId, free);
@@ -46,6 +45,8 @@ export interface Loaded {
   land: Land;
   /** The named save that keeps the game the browser held before; absent: nothing differed. */
   keptAs?: SaveMeta;
+  /** How many "Before loading" copies this browser holds: they are only removed by the player. */
+  copies?: number;
   /** A sentence when something could not be put back, else "". */
   warning: string;
 }
@@ -54,22 +55,20 @@ export function gameSaves(game: SaveGame, context: SavesContext = browserContext
   const c = context;
   const current = (land: Land): Promise<BrowserSave | null> =>
     game === "iso2" ? Promise.resolve(readIso2(c.iso2, land)) : readIso1(c.iso1, land.id);
-  const keyOf = (land: Land) => (game === "iso2" ? iso2Key(land) : `iso1:${land.id}`);
 
   async function list(): Promise<SaveMeta[]> {
-    const { saves } = await c.client.list();
+    const { saves } = await c.saves.list();
     return saves.filter((s) => s.game === game).sort((a, b) => b.updated.localeCompare(a.updated));
   }
 
   return {
-    /** False: there is no saves server (published game, server stopped). */
+    /** False: the browser refuses storage. */
     async available(): Promise<boolean> {
       try {
-        await c.client.list();
+        await c.saves.list();
         return true;
-      } catch (e) {
-        if (e instanceof SavesUnavailable) return false;
-        throw e;
+      } catch {
+        return false;
       }
     },
     list,
@@ -80,38 +79,34 @@ export function gameSaves(game: SaveGame, context: SavesContext = browserContext
       if (!save) return { status: "empty" };
       const fresh = { kind: "named" as const, name, land: save.land, content: save.content };
       try {
-        return { status: "saved", meta: await c.client.create(game, fresh) };
+        return { status: "saved", meta: await c.saves.create(game, fresh) };
       } catch (e) {
         if (!(e instanceof ApiError) || e.status !== 409 || !e.id) throw e;
         if (!overwrite) return { status: "exists", meta: (await list()).find((s) => s.id === e.id)! };
-        return { status: "saved", meta: await c.client.update(game, e.id, { land: save.land, content: save.content, base: e.hash!, overwrite: true }) };
+        return { status: "saved", meta: await c.saves.update(game, e.id, { land: save.land, content: save.content, base: e.hash!, overwrite: true }) };
       }
     },
     /**
-     * Puts a file in the browser. The game there is kept in a file first; when that fails, this throws and the
-     * browser is left as it is. The loaded file itself is never changed: play goes on in the auto save.
+     * Puts a save in the game. The game there is kept as a save first; when that fails, this throws and the
+     * game is left as it is. The loaded save itself is never changed.
      */
     async load(id: string): Promise<Loaded> {
-      const file = await c.client.read(game, id), land = checkLand(file.land);
+      const file = await c.saves.read(game, id), land = checkLand(file.land);
       saveFacts(game, land, file.content); // a file edited by hand is checked before it is used
-      const key = keyOf(land), present = await current(land);
+      const present = await current(land);
       if (game === "iso2" && !present && hasIso2(c.iso2, land)) {
         throw new Error("This browser holds a game for this land that cannot be read: it was not replaced.");
       }
       // nothing to keep when the browser holds just what is loaded
       const replaced = present && contentHash(present.content) !== contentHash(file.content);
-      const held = replaced ? await keepCurrent(c.client, present, file.name) : undefined;
-      // the auto file may take what is loaded only if it holds nothing but this browser's own game
-      const link = c.links.get(key), auto = link && !link.off ? (await list()).find((s) => s.id === link.id) : undefined;
+      const held = replaced ? await keepCurrent(c.saves, present, file.name) : undefined;
       // Iso game: tiles the server holds and the world shown does not are kept too
       const server = game === "iso1" && present ? await serverOnly(c.iso1, land.id, present.content as Iso1Content) : null;
-      if (server) await keepCurrent(c.client, { ...present!, content: server }, `${file.name}, server map`);
+      if (server) await keepCurrent(c.saves, { ...present!, content: server }, `${file.name}, server map`);
       if (game === "iso2") writeIso2(c.iso2, land, file.content as Iso2Content);
       else await writeIso1(c.iso1, land.id, file.content as Iso1Content);
-      if (auto && auto.hash === link!.sent) {
-        c.links.set(key, { id: auto.id, sent: auto.hash, time: game === "iso2" ? readIso2(c.iso2, land)?.time : undefined });
-      } else if (link) c.links.drop(key);
-      return { land, keptAs: held, warning: "" };
+      const copies = (await list()).filter((x) => x.name.startsWith("Before loading ")).length;
+      return { land, keptAs: held, copies, warning: "" };
     },
   };
 }

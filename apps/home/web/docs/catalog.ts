@@ -407,8 +407,8 @@ export const DOC_GROUPS: DocGroup[] = [
         imports: "Engine saves, game, world; libs/web/gameUi.",
         features: [
           { name: "Saves panel", what: "Every save of both games: load, rename, duplicate, import, export, delete. Shown in /game-world/.", where: ["libs/web/saves/panel.ts", "libs/web/saves/actions.ts", "libs/web/saves/rowView.ts"] },
-          { name: "Save API", what: "gameSaves(game): list, save as a name, load (the game held is kept first).", where: ["libs/web/saves/gameSaves.ts", "libs/web/saves/flow.ts", "libs/web/saves/client.ts"] },
-          { name: "Auto save and browser stores", what: "The copy of a running game; the saves in localStorage and IndexedDB.", where: ["libs/web/saves/autoBackup.ts", "libs/web/saves/browserIso2.ts", "libs/web/saves/browserIso1.ts"] },
+          { name: "Save API", what: "gameSaves(game): list, save as a name, load (the game held is kept first). In the browser only.", where: ["libs/web/saves/gameSaves.ts", "libs/web/saves/localSaves.ts", "libs/web/saves/localRecords.ts"] },
+          { name: "Game stores", what: "The games in localStorage and IndexedDB; the client of the project's files.", where: ["libs/web/saves/client.ts", "libs/web/saves/browserIso2.ts", "libs/web/saves/browserIso1.ts"] },
         ],
       },
       {
