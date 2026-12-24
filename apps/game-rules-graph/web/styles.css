@@ -25,8 +25,9 @@ body { overflow: hidden; }
 .node .bar { fill: var(--c); stroke: none; }
 .node text { fill: var(--text); font-size: 12px; pointer-events: none; }
 .node.isolated rect:not(.bar) { stroke: var(--muted); stroke-dasharray: 4 3; }
-.node.unreachable rect:not(.bar), .node.error rect:not(.bar) { stroke: var(--danger); stroke-width: 2.5; }
-.node.warning rect:not(.bar) { stroke: var(--warn); stroke-width: 2; }
+.node.unreachable rect:not(.bar), .node.consequence rect:not(.bar) { stroke: var(--danger); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.node.error rect:not(.bar) { stroke: var(--danger); stroke-width: 2.5; stroke-dasharray: none; }
+.node.warning rect:not(.bar) { stroke: var(--warn); stroke-width: 2; stroke-dasharray: none; }
 .node.up rect:not(.bar) { fill: #27344d; }
 .node.down rect:not(.bar) { fill: #4a3a18; }
 .node.selected rect:not(.bar), .node.focus rect:not(.bar) { stroke: var(--text); stroke-width: 3; }
@@ -43,3 +44,5 @@ body { overflow: hidden; }
 .issue.error { border-left-color: var(--danger); }
 .issue.warning { border-left-color: var(--warn); }
 .unavailable { border: 1px solid var(--danger); border-radius: var(--radius-sm); padding: 8px; color: var(--danger); }
+.follows { margin: 0 0 6px 12px; font-size: 12px; }
+.follows summary { cursor: pointer; color: var(--muted); }

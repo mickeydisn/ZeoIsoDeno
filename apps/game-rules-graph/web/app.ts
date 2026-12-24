@@ -25,6 +25,7 @@ export class GraphPage {
   private graph!: Graph;
   private analysis: Analysis | null = null;
   private selected: string | null = null;
+  private byKey = new Map<string, string[]>();
   private focus: string[] = [];
   private hiddenAges = new Set<number>();
   private hiddenTypes = new Set<NodeType>(["harvest", "order", "biome", "neighbour", "relic"]);
@@ -111,12 +112,14 @@ export class GraphPage {
 
   /** Rules ids of the analyzer -> node ids ("plank" or "item:plank"). */
   private resolve(ref: string): string[] {
-    return this.graph.byId.has(ref) ? [ref] : this.graph.nodes.filter((n) => n.key === ref).map((n) => n.id);
+    return this.graph.byId.has(ref) ? [ref] : this.byKey.get(ref) ?? [];
   }
 
   /** Graph, filters, drawing, checks, panels: everything after the files changed. */
   private refresh(): void {
     this.graph = buildGraph(this.files);
+    this.byKey.clear();
+    for (const n of this.graph.nodes) (this.byKey.get(n.key) ?? this.byKey.set(n.key, []).get(n.key)!).push(n.id);
     if (this.selected && !this.graph.byId.has(this.selected)) this.selected = null;
     this.check();
     this.renderFilters();
@@ -144,10 +147,17 @@ export class GraphPage {
     const up = sel ? reach(this.graph, sel, "up", MEMBER, depth) : new Set<string>();
     const down = sel ? reach(this.graph, sel, "down", MEMBER, depth) : new Set<string>();
     const linked = new Set(this.graph.edges.filter((e) => e.kind !== "age").flatMap((e) => [e.from, e.to]));
+    // a harvest rule with `gives: null` is scenery: having no link is what it says
+    const givesNothing = new Set(this.graph.nodes.filter((n) => n.type === "harvest" && n.entry.gives === null).map((n) => n.id));
+    // roots are marked strongly; what only follows from them, lightly
     const marks = new Map<string, "error" | "warning">();
+    const follows = new Set<string>();
     for (const i of this.analysis?.issues ?? []) {
       if (i.severity === "info") continue;
-      for (const id of i.refs.flatMap((r) => this.resolve(r))) if (marks.get(id) !== "error") marks.set(id, i.severity);
+      for (const id of i.refs.flatMap((r) => this.resolve(r))) {
+        if (i.causedBy) follows.add(id);
+        else if (marks.get(id) !== "error") marks.set(id, i.severity);
+      }
     }
     const unreachable = new Set(Object.entries(this.analysis?.reachability ?? {}).filter(([, r]) => !r.reachable).map(([r]) => r).filter((r) => this.graph.byId.has(r)));
     for (const [id, g] of this.view.nodeEls) {
@@ -156,10 +166,11 @@ export class GraphPage {
       c.toggle("focus", this.focus.includes(id));
       c.toggle("up", up.has(id));
       c.toggle("down", down.has(id));
-      c.toggle("isolated", !linked.has(id));
+      c.toggle("isolated", !linked.has(id) && !givesNothing.has(id));
       c.toggle("unreachable", unreachable.has(id));
       c.toggle("error", marks.get(id) === "error");
       c.toggle("warning", marks.get(id) === "warning");
+      c.toggle("consequence", !marks.has(id) && follows.has(id));
     }
     const upSide = new Set([...up, sel ?? ""]), downSide = new Set([...down, sel ?? ""]);
     for (const e of this.graph.edges) {
@@ -181,14 +192,38 @@ export class GraphPage {
       return;
     }
     const a = this.analysis;
-    const counts = countBy(a.issues, (i) => i.severity);
-    const rank = { error: 0, warning: 1, info: 2 };
+    // roots listed, each with what follows from it folded under it (its lines are made when opened)
+    const roots = a.issues.filter((i) => !i.causedBy);
+    const under = new Map<Issue, Issue[]>();
+    const rootOf = new Map<string, Issue>();
+    for (const r of roots) for (const ref of r.refs) if (!rootOf.has(ref)) rootOf.set(ref, r);
+    const orphans: Issue[] = [];
+    for (const i of a.issues) {
+      if (!i.causedBy) continue;
+      const r = i.causedBy.map((c) => rootOf.get(c)).find((x) => x);
+      if (r) (under.get(r) ?? under.set(r, []).get(r)!).push(i);
+      else orphans.push(i);
+    }
+    const line = (i: Issue) =>
+      h("button", { class: `issue ${i.severity}`, type: "button", title: i.refs.length ? i.code : `${i.code}: names no node`, disabled: !i.refs.length, onclick: () => this.showIssue(i) },
+        `${i.severity.toUpperCase()}${i.age !== undefined ? ` (age ${i.age})` : ""}: ${i.message}`);
+    const fold = (title: string, list: Issue[]) => {
+      const d = h("details", { class: "follows" }, h("summary", null, title));
+      d.ontoggle = () => {
+        if (d.open && d.children.length === 1) d.append(...list.map(line));
+      };
+      return d;
+    };
+    const warnings = roots.filter((i) => i.severity === "warning").length;
     box.replaceChildren(
       h("h2", null, "Tree check"),
-      h("p", null, `${a.ok ? "OK" : "Problems found"}: ${counts.error ?? 0} error(s), ${counts.warning ?? 0} warning(s), ${counts.info ?? 0} info`),
-      ...[...a.issues].sort((x, y) => rank[x.severity] - rank[y.severity]).map((i) =>
-        h("button", { class: `issue ${i.severity}`, type: "button", title: i.code, onclick: () => this.showIssue(i) },
-          `${i.severity.toUpperCase()}${i.age !== undefined ? ` (age ${i.age})` : ""}: ${i.message}`)),
+      h("p", null, `${a.ok ? "OK" : "Problems found"}: ${a.stats.rootErrors} root error(s), ${warnings} warning(s), ${a.stats.consequences} consequence(s)`),
+      h("p", { class: "note" }, a.stats.tutorialSteps ? `Tutorial checked: ${a.stats.tutorialSteps} steps. Objectives: ${a.stats.objectives}, orders: ${a.stats.orders}.` : "Tutorial NOT checked."),
+      ...roots.flatMap((r) => {
+        const list = under.get(r);
+        return list ? [line(r), fold(`${list.length} consequence(s)`, list)] : [line(r)];
+      }),
+      ...(orphans.length ? [fold(`${orphans.length} consequence(s) of no listed root`, orphans)] : []),
     );
   }
 

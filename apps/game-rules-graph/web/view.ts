@@ -99,14 +99,17 @@ export class GraphView {
     this.apply();
   }
 
-  /** Centres the nodes, zooming so that they all show (never closer than 1:1). */
+  /** Centres the nodes, zooming so that they all show (never closer than 1:1); the first only when too spread. */
   show(ids: string[]): void {
     const pts = ids.map((id) => this.layout?.pos.get(id)).filter((p): p is { x: number; y: number } => !!p);
     if (!pts.length) return;
     const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
     const x0 = Math.min(...xs), x1 = Math.max(...xs) + NODE_W, y0 = Math.min(...ys), y1 = Math.max(...ys) + NODE_H;
     const r = this.svg.getBoundingClientRect();
-    this.k = Math.max(0.1, Math.min(1, r.width / (x1 - x0 + 200), r.height / (y1 - y0 + 200)));
+    const k = Math.min(1, r.width / (x1 - x0 + 200), r.height / (y1 - y0 + 200));
+    // too far apart to be read together: show the first one (the others are highlighted)
+    if (k < 0.4 && ids.length > 1) return this.show([ids[0]]);
+    this.k = Math.max(0.1, k);
     this.x = r.width / 2 - (x0 + x1) / 2 * this.k;
     this.y = r.height / 2 - (y0 + y1) / 2 * this.k;
     this.apply();
