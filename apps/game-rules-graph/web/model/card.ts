@@ -3,6 +3,7 @@
  * The relations come from the edges of the graph (links.ts, one title per side of each field), the key
  * facts from the entry itself. Nothing raw: a value the card has no words for is not shown.
  */
+import { FAUNA } from "@iso-engine/asset/isoLife/nature.ts";
 import { mergePhases, type PhaseFiles } from "@iso-engine/game/phases.ts";
 import { type BiomeBlock, harvestBlock, type PlanetRule, planetLines, type Places, shortList, spreadView } from "./biomes.ts";
 import { type Assets, buildLinks, harvestLabels, harvestLinks, itemLinks, type Link, sheetLink } from "./assets.ts";
@@ -39,6 +40,8 @@ export interface Flow {
 
 export interface Section {
   title: string;
+  /** What its numbers mean. */
+  note?: string;
   rows?: Rel[];
   /** The recipes of a section, drawn. */
   flows?: Flow[];
@@ -70,6 +73,8 @@ export interface CardSource {
   assets: Assets;
   /** Absent (maps not read): no biome is said. */
   places?: Places;
+  /** The tiles are still being counted. */
+  counting?: boolean;
 }
 
 /** Per field of LINK_FIELDS: the title on the card of the entry that holds it, and on the card of the other one. */
@@ -113,7 +118,7 @@ const TITLES: Record<string, [string, string]> = {
   "relic.gives": ["Found there", "Found in relics"],
   "part.item": ["Found broken", "Capsule part"],
   "part.fixed": ["Once repaired", "Capsule part, repaired"],
-  "biome.gives": ["The land gives", "Found in biomes"],
+  "biome.gives": ["A town there gets", "Town yield by biome"],
   "order.item": ["Asks for", "Asked by orders"],
   "order.plans": ["Suggested research", "Suggested by orders"],
   "planet.harvest.*.gives": ["Found on this planet", "Found on planets"],
@@ -151,6 +156,8 @@ export function pictureOf(src: CardSource, n: GraphNode): Picture {
   if (n.type === "harvest") {
     const [label] = harvestLabels(src.assets, String(e.sheet), e.label);
     if (label) return { kind: "plant", sheet: String(e.sheet), label };
+    const beast = FAUNA[String(e.label)];
+    if (beast && src.assets.has(`life_${beast}`)) return { kind: "plant", sheet: `life_${beast}`, label: `${beast}_stand` };
   }
   return { kind: "type", type: n.type };
 }
@@ -434,6 +441,35 @@ function extras(src: CardSource, n: GraphNode, game: Obj): Section[] {
   return out;
 }
 
+const TOWN = ["A town there gets", "Town yield by biome"];
+
+/**
+ * `biomes[].gives` (towns.ts): pieces a minute a town founded in the biome makes at level 1, times the
+ * level's `mult`. On a harvest card: the yields of what it gives.
+ */
+function townYields(src: CardSource, n: GraphNode, game: Obj, sections: Section[]): Section[] {
+  const levels = ((game.townLevels ?? []) as { id: number; mult: number }[]).filter((l) => l.mult !== 1);
+  const note = "Pieces a minute a town founded in that biome makes by itself at level 1" +
+    (levels.length ? ` (${levels.map((l) => `×${l.mult} at level ${l.id}`).join(", ")})` : "") +
+    ", until its stock is full. These are the lands towns are founded in, not the map's biomes, and not the harvest.";
+  const perMinute = (s: Section): Section => ({
+    ...s,
+    note,
+    rows: s.rows!.map((r) => ({ ...r, amount: `${(r.amount ?? "×0").slice(1)}/min` })).sort((a, b) => parseFloat(b.amount) - parseFloat(a.amount)),
+  });
+  const out = sections.map((s) => (TOWN.includes(s.title) ? perMinute(s) : s));
+  if (n.type !== "harvest") return out;
+  const ids = [n.entry.gives, n.entry.also].flatMap((g) => (obj(g)?.id ? [String(obj(g)!.id)] : []));
+  for (const id of ids) {
+    const rows = ((game.biomes ?? []) as { id: string; name: string; gives: { id: string; n: number }[] }[])
+      .flatMap((b) => b.gives.filter((g) => g.id === id).map((g) => ({ ...rel(src, `biome:${b.id}`), amount: `×${g.n}` })));
+    if (!rows.length) continue;
+    const item = src.graph.byId.get(`item:${id}`);
+    out.push(perMinute({ title: ids.length > 1 ? `Town yield by biome: ${item ? nameOf(item) : id}` : TOWN[1], rows }));
+  }
+  return out;
+}
+
 /** A recipe in a section is drawn: what goes in, what comes out, where. */
 const DRAWN = new Set(["Made by recipes", "Used in recipes", "Recipes made here"]);
 
@@ -473,7 +509,10 @@ const merged = new WeakMap<PhaseFiles, Obj>();
 /** Where the harvest of this card is found: the whole story of a rule, short lines for an item and a planet. */
 function biomesOf(src: CardSource, n: GraphNode, game: Obj): BiomeBlock | undefined {
   const places = src.places;
-  if (!places) return;
+  if (!places) {
+    const wants = n.type === "harvest" && src.counting;
+    return wants ? { title: "Biomes", rows: [], elsewhere: [], notes: ["Counting the tiles of the maps…"], warnings: [] } : undefined;
+  }
   const itemName = (id: string) => {
     const t = src.graph.byId.get(`item:${id}`);
     return t ? nameOf(t) : id;
@@ -492,7 +531,8 @@ function biomesOf(src: CardSource, n: GraphNode, game: Obj): BiomeBlock | undefi
   const lines = ((game.harvest ?? []) as PlanetRule["rule"][]).flatMap((r) => {
     const rule = places.rule(r.sheet, r.label);
     if (!rule || (rule.gives?.id !== n.key && rule.also?.id !== n.key)) return [];
-    const node = src.graph.byId.get(`harvest:${r.sheet}/${r.label ?? ""}`), p = places.of(rule), all = spreadView(p.total);
+    const node = src.graph.byId.get(`harvest:${r.sheet}/${r.label ?? ""}`), p = places.of(rule);
+    const all = spreadView(p.total, places.worlds.find((w) => w.id === "home")?.spread.lands ?? 1);
     const head = p.placed ? "placed by the game" : shortList(p.total);
     return [{ name: node ? nameOf(node) : r.label ?? r.sheet, spread: { ...all, head, none: !p.placed && all.none } }];
   });
@@ -507,7 +547,7 @@ export function buildCard(src: CardSource, id: string): Card | null {
   const game = merged.get(src.files) ?? merged.set(src.files, mergePhases(src.files).value as Obj).get(src.files)!;
   const title = n.type === "objective" || n.type === "order" ? `${TYPE_LABEL[n.type]} ${n.key}` : nameOf(n);
   const description = typeof n.entry.text === "string" ? n.entry.text : n.type === "item" ? obj(game.texts)?.[`item_use_${n.key}`] as string | undefined : undefined;
-  const sections = [...relations(src, n), ...extras(src, n, game)];
+  const sections = townYields(src, n, game, [...relations(src, n), ...extras(src, n, game)]);
   for (const s of sections) {
     if (!DRAWN.has(s.title) && !(s.title === "Produced by buildings" && n.type === "item")) continue;
     s.flows = s.rows!.map((r) => flowOf(src, src.graph.byId.get(r.id!)!));

@@ -4,10 +4,9 @@
  * each planet its own map. The animals are not placed by biomes (nourriture.ts). Pure.
  */
 import { checkModel, checkSheet } from "../asset/voxelEnv/conf.ts";
-import { meadows } from "../generator/map/meadows.ts";
+import { landConf } from "../generator/map/lands.ts";
 import type { PlantFiles } from "../generator/map/plants.ts";
-import { type MapSpread, mapSpread, type SpreadBiome } from "../generator/map/spread.ts";
-import { stocked } from "../generator/map/stocked.ts";
+import { type MapSpread, mapSpread, type Sampling, type SpreadBiome } from "../generator/map/spread.ts";
 import type { MapConf } from "../generator/map/types.ts";
 import { HOME, rulesOn } from "./planets.ts";
 import { harvestRuleFor } from "./rules.ts";
@@ -24,17 +23,30 @@ export interface World {
   spread: MapSpread;
 }
 
+/**
+ * The new games counted for the home world: every one draws its own land (lands.ts), so two of each sort
+ * (valley, coast, islands, mountains), with the codes of a new game.
+ */
+export const HOME_LANDS = ["V", "B", "I", "M"].flatMap((t) => [`${t}-K7M2QX4PD`, `${t}-H3N8RT6WA`]);
+/** A planet's land is drawn with the seed of the save: these stand for it. The sea planet keeps its own (landOf.ts). */
+const PLANET_SEEDS = ["1234567", "88412", "505050", "31"];
+
+export interface Samplings {
+  home: Sampling;
+  planet: Sampling;
+}
+/** About a million tiles in all: some seconds, in a worker. The planets' noises are wider and they have no patches. */
+export const SAMPLINGS: Samplings = { home: { size: 384, step: 16 }, planet: { size: 384, step: 48 } };
+
 /** The home world and the planets of the rules; a world whose map is not there is left out. */
-export function worldsOf(rules: Pick<Rules, "planets">, maps: Record<string, MapConf>): World[] {
+export function worldsOf(rules: Pick<Rules, "planets">, maps: Record<string, MapConf>, at: Samplings = SAMPLINGS): World[] {
   const out: World[] = [], home = maps[HOME_MAP];
-  if (home) {
-    // a new game's land has a few rows more (lands.ts): loose stones, bushes, mountain pines, wheat and flax
-    const stock = { ...home, items: stocked(home) };
-    out.push({ id: HOME, name: "Home", map: HOME_MAP, spread: mapSpread({ ...home, items: meadows(stock) }) });
-  }
+  if (home) out.push({ id: HOME, name: "Home", map: HOME_MAP, spread: mapSpread(HOME_LANDS.map((code) => landConf(home, code)), at.home) });
   for (const p of rules.planets ?? []) {
     const conf = maps[p.map];
-    if (conf) out.push({ id: p.id, name: p.name, map: p.map, spread: mapSpread(conf) });
+    if (!conf) continue;
+    const lands = p.map === "oceane" ? [conf] : PLANET_SEEDS.map((seed) => ({ ...conf, world: { ...conf.world, seed } }));
+    out.push({ id: p.id, name: p.name, map: p.map, spread: mapSpread(lands, at.planet) });
   }
   return out;
 }
@@ -48,15 +60,15 @@ export function sheetLabels(files: PlantFiles): Map<string, string[]> {
 }
 
 export interface BiomeShare extends SpreadBiome {
-  /** Share of the tiles (plant) or of the deposit squares (ore), 0 to 1; null: only at the water's edge, no number. */
-  share: number | null;
+  /** Share of the biome's tiles (plant) or of its deposit squares (ore), 0 to 1. */
+  share: number;
 }
 
 export interface Spread {
   kind: "plant" | "ore";
   /** From the most to the least. Empty: not on this map. */
   biomes: BiomeShare[];
-  /** Every land biome of the map has it. */
+  /** Every land biome met on the map has it (the river apart). */
   all: boolean;
 }
 
@@ -71,10 +83,9 @@ export function spreadOf(world: World, labels: string[]): Spread {
     const share = ore ? Math.max(0, ...values) : values.reduce((n, v) => n + v, 0);
     if (share > 0) biomes.push({ ...b, share });
   }
-  biomes.sort((a, b) => b.share! - a.share! || a.name.localeCompare(b.name));
-  const all = biomes.length > 0 && biomes.length === s.land.length;
-  const shore = labels.flatMap((l) => s.shore.get(l) ?? [])[0];
-  if (shore && !biomes.some((b) => b.id === shore.id)) biomes.push({ ...shore, share: null });
+  biomes.sort((a, b) => b.share - a.share || a.name.localeCompare(b.name));
+  const dry = s.land.filter((b) => !b.water);
+  const all = dry.length > 0 && dry.every((b) => biomes.some((x) => x.id === b.id));
   return { kind: ore ? "ore" : "plant", biomes, all };
 }
 

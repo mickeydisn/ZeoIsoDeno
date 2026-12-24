@@ -1,8 +1,9 @@
 /**
- * How often each item of a map config shows, biome by biome. Plants: the share of a biome's open ground
- * (away from water) that takes the asset, worked out as `genItems` does (generate.ts): the first row of the
- * biome, last added first, whose hash, flore and level rules hold. Ores: the share of the deposit squares
- * centred in the biome that get a patch of it (deposits.ts). Pure.
+ * How often each plant shows, biome by biome, counted on real generated tiles: one tile every `step` of a
+ * square round the start, on one or several lands (a tile is the same whatever the step; only its smoothed
+ * level differs). Nothing is assumed about the noises, which are very wide: hence the wide squares and the
+ * several lands. Ores are too scattered to count: theirs is the share of the deposit squares centred in a
+ * biome that get a patch of them (deposits.ts). Pure.
  */
 import { itemAsset } from "../../asset/assetLabel.ts";
 import { hslToRgb, rgbToHsl } from "../../core/color.ts";
@@ -14,17 +15,25 @@ export interface SpreadBiome {
   name: string;
   /** Colour of the biome on the map, at its middle level. */
   color: string;
+  /** Its share of the land sampled (the sea left out), 0 to 1. */
+  cover: number;
+  /** On how many of the lands it is found near the start. */
+  near: number;
+  /** The river: water, not one of the biomes "all biomes" speaks of. */
+  water?: true;
 }
 
 export interface MapSpread {
-  /** The biomes the map can draw, without the sea (nothing grows in it) and the river (only its edge plants). */
+  /** The biomes found on the tiles, without the sea (nothing grows in it). */
   land: SpreadBiome[];
-  /** Plants: asset label -> biome id -> share of the tiles (0 to 1). */
+  /** Names of the biomes the map's table can draw that were (almost) never met. */
+  never: string[];
+  /** Lands sampled. */
+  lands: number;
+  /** Plants: asset label -> biome id -> share of the biome's tiles (0 to 1). */
   plants: Map<string, Map<string, number>>;
   /** Ores: asset label (`_mid`, `_low` too) -> biome id -> share of the squares. */
   ores: Map<string, Map<string, number>>;
-  /** Plants of the river biome that grow at the water's edge (`banks.keep`): label -> that biome. No share. */
-  shore: Map<string, SpreadBiome>;
   /** Ore label -> a patch of it is always put near the start. */
   startOres: Set<string>;
   /** Ore label -> no scattered patch nearer the start than this (tiles). */
@@ -33,85 +42,72 @@ export interface MapSpread {
   cell: number;
 }
 
-/** Residues of the hash: every `mod` of items.json (a power of 2) divides it. */
-const HASH = 1024;
-/** The samples the flore and level shares are read on: SIDE x SIDE, one tile every STEP. */
-const SIDE = 128, STEP = 16;
+/** The square sampled on each land: `size` x `size` tiles, one every `step`, the start in its middle. */
+export interface Sampling {
+  size: number;
+  step: number;
+}
+
+/** "Near the start": within this many tiles each way. */
+export const NEAR = 512;
+/** Fewer tiles than this of a biome, all lands together, and no share is said of it. */
+const ENOUGH = 100;
+/** Near the start: at least this many sampled tiles (not one stray). */
+const SEEN = 3;
 
 const add = (m: Map<string, Map<string, number>>, label: string, biome: string, v: number) => {
   const by = m.get(label) ?? m.set(label, new Map()).get(label)!;
   by.set(biome, (by.get(biome) ?? 0) + v);
 };
 
-/** [from, to) pieces between the cuts, with the share of `sorted` values in each. */
-function pieces(cuts: number[], sorted: number[]): { at: number; share: number }[] {
-  const edges = [...new Set([0, 256, ...cuts.filter((c) => c > 0 && c < 256)])].sort((a, b) => a - b);
-  const below = (v: number) => {
-    let lo = 0, hi = sorted.length;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if (sorted[mid] < v) lo = mid + 1;
-      else hi = mid;
-    }
-    return lo;
-  };
-  return edges.slice(0, -1).map((at, i) => ({ at, share: (below(edges[i + 1]) - below(at)) / sorted.length })).filter((p) => p.share > 0);
-}
-
-export function mapSpread(conf: MapConf): MapSpread {
-  const cm = compileMap(conf), { biomes, special, matrix, saturation } = conf.biomes, items = conf.items.items, banks = conf.items.banks;
-  const r = generateRegion(conf, { x: -SIDE * STEP / 2, y: -SIDE * STEP / 2, size: SIDE, step: STEP }, undefined, cm);
-  const flore = Array.from(r.fields.rFlore, (v) => v * 255).sort((a, b) => a - b);
+/** `lands`: the configs of the lands to count, all of one map (the same biomes, items and deposits). */
+export function mapSpread(lands: MapConf[], { size, step }: Sampling): MapSpread {
+  const { biomes, special, matrix, saturation } = lands[0].biomes;
+  const tiles = biomes.map(() => 0), near = biomes.map(() => 0);
   const levels = biomes.map(() => [] as number[]);
-  r.biome.forEach((b, k) => levels[b].push(r.fields.fLvl[k]));
-  for (const l of levels) l.sort((a, b) => a - b);
+  const counts = biomes.map(() => new Map<string, number>());
+  const from = -Math.floor(size / 2) * step;
+  for (const conf of lands) {
+    const items = conf.items.items.map((it) => itemAsset(it.key));
+    const r = generateRegion(conf, { x: from, y: from, size, step });
+    const close = biomes.map(() => 0);
+    for (let k = 0; k < r.biome.length; k++) {
+      const b = r.biome[k], item = r.item[k];
+      tiles[b]++;
+      if (tiles[b] % 16 === 1) levels[b].push(r.fields.fLvl[k]);
+      if (Math.abs(from + (k % size) * step) <= NEAR && Math.abs(from + Math.floor(k / size) * step) <= NEAR) close[b]++;
+      if (item >= 0) counts[b].set(items[item], (counts[b].get(items[item]) ?? 0) + 1);
+    }
+    close.forEach((n, b) => n >= SEEN && near[b]++);
+  }
 
+  const out: MapSpread = { land: [], never: [], lands: lands.length, plants: new Map(), ores: new Map(), startOres: new Set(), oreFrom: new Map(), cell: 0 };
   const drawn = new Set<string>([...matrix.flat(), ...Object.values(special)]);
-  const water = new Set<string>(banks ? [special.ocean, special.river] : []);
-  const out: MapSpread = { land: [], plants: new Map(), ores: new Map(), shore: new Map(), startOres: new Set(), oreFrom: new Map(), cell: 0 };
-
-  const shown = (bi: number): SpreadBiome => {
-    const lvls = levels[bi], hsl = rgbToHsl(...cm.colors[bi](lvls[lvls.length >> 1] ?? 128, 0));
-    return { id: biomes[bi].id, name: biomes[bi].name, color: `rgb(${hslToRgb(hsl[0], hsl[1] * saturation, hsl[2]).join(",")})` };
-  };
-
+  const dry = biomes.reduce((n, b, i) => n + (b.id === special.ocean ? 0 : tiles[i]), 0);
+  const cm = compileMap(lands[0]);
   biomes.forEach((biome, bi) => {
-    if (!drawn.has(biome.id)) return;
-    if (water.has(biome.id)) {
-      // nothing in the sea; on a river only the plants of the edge, on a strip too thin to give a share
-      if (biome.id !== special.river) return;
-      for (const i of cm.itemsByBiome[bi]) if (cm.edgeItem[i]) out.shore.set(itemAsset(items[i].key), shown(bi));
-      return;
-    }
-    const lvls = levels[bi];
-    out.land.push(shown(bi));
-    const rows = cm.itemsByBiome[bi].map((i) => items[i]);
-    // a biome the samples missed: every level alike
-    const byLevel = pieces(rows.flatMap((it) => it.l), lvls.length ? lvls : Array.from({ length: 256 }, (_, i) => i));
-    const byFlore = pieces(rows.flatMap((it) => [it.flore.min, it.flore.max]), flore);
-    for (const lv of byLevel) {
-      for (const fl of byFlore) {
-        const winner = new Array<string | undefined>(HASH);
-        // lowest priority first: a row asked earlier writes over it
-        for (let n = rows.length - 1; n >= 0; n--) {
-          const { l, flore: f, key } = rows[n];
-          if (lv.at < l[0] || lv.at >= l[1] || fl.at < f.min || fl.at >= f.max || f.mod < 1) continue;
-          const label = itemAsset(key);
-          for (let h = f.eq; h < HASH; h += f.mod) winner[h] = label;
-        }
-        for (const label of winner) if (label) add(out.plants, label, biome.id, lv.share * fl.share / HASH);
-      }
-    }
+    if (biome.id === special.ocean || (!drawn.has(biome.id) && !tiles[bi])) return;
+    if (tiles[bi] < ENOUGH) return void out.never.push(biome.name);
+    const lvls = levels[bi].sort((a, b) => a - b), hsl = rgbToHsl(...cm.colors[bi](lvls[lvls.length >> 1], 0));
+    out.land.push({
+      id: biome.id,
+      name: biome.name,
+      color: `rgb(${hslToRgb(hsl[0], hsl[1] * saturation, hsl[2]).join(",")})`,
+      cover: tiles[bi] / dry,
+      near: near[bi],
+      ...(biome.id === special.river ? { water: true as const } : {}),
+    });
+    for (const [label, n] of counts[bi]) add(out.plants, label, biome.id, n / tiles[bi]);
   });
 
-  const deposits = conf.items.deposits;
+  const { items, deposits } = lands[0].items;
   if (!deposits) return out;
   out.cell = deposits.cell;
   const has = new Set(items.map((it) => itemAsset(it.key)));
   const kinds = deposits.kinds.filter((k) => has.has(k.ore) && k.weight > 0);
   const labelsOf = (ore: string) => ["", "_mid", "_low"].map((s) => ore + s).filter((l) => has.has(l));
   for (const b of out.land) {
-    const able = kinds.filter((k) => k.b.includes(b.id)), total = able.reduce((n, k) => n + k.weight, 0);
+    const able = b.water ? [] : kinds.filter((k) => k.b.includes(b.id)), total = able.reduce((n, k) => n + k.weight, 0);
     for (const k of able) {
       for (const label of labelsOf(k.ore)) add(out.ores, label, b.id, deposits.chance * (k.weight / total) * (k.chance ?? 1));
     }

@@ -36,6 +36,7 @@ export class GraphPage {
   private analysis: Analysis | null = null;
   /** Where the harvest is found; absent until the maps are read. */
   private places: Places | undefined;
+  private counting = false;
   /** Warnings are hidden until asked for; errors always show. */
   private warnings = localStorage.getItem(WARNINGS_KEY) === "on";
   private selected: string | null = null;
@@ -90,10 +91,13 @@ export class GraphPage {
       this.view.fit();
       this.status(`${names.length} rules files loaded`);
       // after the graph: the maps take a moment, and only the cards need them
-      void loadPlaces(this.files).then((places) => {
-        this.places = places;
-        this.renderDetails();
-      }).catch((e) => this.status(`Cannot read the maps, no biome is shown: ${(e as Error).message}`, "warn"));
+      this.counting = true;
+      void loadPlaces(this.files).then((places) => this.places = places)
+        .catch((e) => this.status(`Cannot count the maps, no biome is shown: ${(e as Error).message}`, "warn"))
+        .finally(() => {
+          this.counting = false;
+          this.renderDetails();
+        });
     } catch (e) {
       this.status(`Cannot read the rules: ${(e as Error).message}`, "error");
     }
@@ -412,7 +416,7 @@ export class GraphPage {
 
   private renderDetails(id = this.selected): void {
     const box = byId("details");
-    const card = id ? buildCard({ graph: this.graph, files: this.files, assets: this.assets, places: this.places }, id) : null;
+    const card = id ? buildCard({ graph: this.graph, files: this.files, assets: this.assets, places: this.places, counting: this.counting }, id) : null;
     if (!card) return this.overview(box);
     const issues = this.issues().filter((i) => i.refs.some((r) => this.resolve(r).includes(card.id))).map((i) => this.issueLine(i));
     renderCard(box, { assets: this.assets, go: (x) => this.go(x), peek: (x) => this.view.peek(x), focus: (x) => this.enterLocal(x) }, card, issues);

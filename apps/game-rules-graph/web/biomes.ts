@@ -14,7 +14,9 @@ export interface BiomePictures {
 }
 
 const tag = (t: Tag) =>
-  h("span", { class: "biome-tag" }, h("i", { style: { background: t.color } }), t.name, " ", h("b", null, t.value));
+  h("span", { class: t.mark ? "biome-tag rare" : "biome-tag", title: t.title },
+    h("i", { style: { background: t.color } }), t.name, " ", h("b", null, t.value),
+    h("small", null, `${t.cover} of land${t.mark ? ` · ${t.mark}` : ""}`));
 
 function folded(list: HTMLElement[], first: number, cls: string, label: (rest: number) => string): HTMLElement {
   const box = h("div", { class: cls }, ...list.slice(0, first));

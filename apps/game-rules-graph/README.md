@@ -50,11 +50,16 @@ A card of a harvest source says where it is found: the biomes (colour, how often
 when every land biome has it, and for `name*` or a whole sheet one row an asset with its picture. Assets a more
 precise rule takes are named apart; an asset no biome holds is warned about. Items and planets get short lines.
 
-- Home is the map Iso game 2 plays on (`bois-vallee`), with the rows a new game adds; planets use their own map.
-- Plants: share of a biome's open ground (away from water) that grows it, computed as the generator does
-  (`items.json`: the biome's last added row that takes the tile's flore and level wins).
+- Home is the map Iso game 2 plays on (`bois-vallee`); planets use their own map.
+- Plants: **real tiles are counted** (a worker; some seconds after the page opens, then kept in the browser):
+  one tile in 16 over ±3072 tiles round the start of 8 lands drawn as new games draw them (`lands.ts`);
+  planets one in 48. The share is of that biome's tiles. Each biome also says its share of the land and is
+  marked `rare` (under 1 %) or `far` (never near the start); one never met is named apart, not listed.
 - Ores: share of the deposit squares centred in the biome that get a patch (`deposits` weight and chance).
-- How much one gives does not depend on the biome. Animals are placed by the game, not by biomes.
+- What one harvest gives does not depend on the biome. **Towns** do have a yield by biome
+  (`biomes[].gives`, `towns.ts`): pieces a minute at level 1, times the level's `mult`. It has its own part
+  on the item and harvest cards; those town biomes are not the map's biomes.
+- Animals are placed by the game, not by biomes.
 - Computation: `libs/engine/generator/map/spread.ts` and `libs/engine/game/harvestBiomes.ts`.
 
 ## Where things live

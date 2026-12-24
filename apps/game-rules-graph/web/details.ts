@@ -123,6 +123,7 @@ function folded(list: HTMLElement[], cls: string): HTMLElement {
 const section = (ctx: PanelCtx, s: Section) =>
   h("div", { class: "card-sec" },
     h("h3", null, s.title),
+    s.note ? h("p", { class: "note" }, s.note) : null,
     s.flows ? folded(s.flows.map((f) => flow(ctx, f, true)), "flows") : folded(s.rows!.map((r) => chip(ctx, r)), "chips"));
 
 function openIn(card: Card): HTMLElement {

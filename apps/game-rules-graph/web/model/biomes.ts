@@ -2,6 +2,7 @@
  * The "Biomes" part of a card, as data: what `harvestPlaces` (libs/engine/game/harvestBiomes.ts) found,
  * put into words. Pure.
  */
+import { NEAR } from "@iso-engine/generator/map/spread.ts";
 import { type BiomeShare, type HarvestPlaces, type Spread, spreadOf, type World } from "@iso-engine/game/harvestBiomes.ts";
 import type { HarvestRule } from "@iso-engine/game/types.ts";
 import { HOME } from "@iso-engine/game/planets.ts";
@@ -17,8 +18,13 @@ export interface Places {
 export interface Tag {
   name: string;
   color: string;
-  /** "12 %", or "water's edge". */
+  /** "12 %" of the biome's tiles. */
   value: string;
+  /** How much of the land the biome is. */
+  cover: string;
+  /** Said of a biome one may well not meet. */
+  mark?: "rare" | "far" | "rare, far";
+  title: string;
 }
 
 export interface SpreadView {
@@ -55,21 +61,36 @@ export function percent(share: number): string {
   return `${p >= 9.95 ? Math.round(p) : Math.round(p * 10) / 10} %`;
 }
 
-const tag = (b: BiomeShare): Tag => ({ name: b.name, color: b.color, value: b.share === null ? "water's edge" : percent(b.share) });
+/** A biome under this share of the land is rare. */
+const RARE = 0.01;
 
-export function spreadView(s: Spread): SpreadView {
-  const n = s.biomes.length;
-  const head = !n ? "Does not appear on this map" : s.all ? "All biomes" : `${n} biome${n > 1 ? "s" : ""}`;
-  return { head, tags: s.biomes.map(tag), none: !n };
+function tag(b: BiomeShare, lands: number): Tag {
+  const mark = [b.cover < RARE ? "rare" : "", b.near === 0 ? "far" : ""].filter(Boolean).join(", ") as Tag["mark"] | "";
+  const near = b.near === 0 ? "never met near the start" : lands > 1 ? `near the start on ${b.near} of ${lands} lands sampled` : "found near the start";
+  return {
+    name: b.name,
+    color: b.color,
+    value: percent(b.share),
+    cover: percent(b.cover),
+    ...(mark ? { mark } : {}),
+    title: `${b.name}: ${percent(b.cover)} of the land; ${near} (within ${NEAR} tiles).`,
+  };
 }
 
-const same = (a: Spread, b: Spread) => JSON.stringify(spreadView(a)) === JSON.stringify(spreadView(b));
+/** `lands`: how many the world was counted on. */
+export function spreadView(s: Spread, lands: number): SpreadView {
+  const n = s.biomes.length;
+  const head = !n ? "Does not appear on this map" : s.all ? "All biomes" : `${n} biome${n > 1 ? "s" : ""}`;
+  return { head, tags: s.biomes.map((b) => tag(b, lands)), none: !n };
+}
+
+const same = (a: Spread, b: Spread) => JSON.stringify(spreadView(a, 1)) === JSON.stringify(spreadView(b, 1));
 
 function unitOf(kind: Spread["kind"], world: World | undefined): string {
-  const on = world ? ` At home: map ${world.map}, as a new game draws it.` : "";
+  const on = world ? ` At home: map ${world.map}, tiles counted on ${world.spread.lands} lands as new games draw them.` : "";
   return (kind === "ore"
     ? `How often, not how much: of the ${world?.spread.cell} × ${world?.spread.cell} tile squares centred in a biome, the share that gets a patch (before patches too close to another are dropped).`
-    : "How often, not how much: the share of a biome's open ground (away from water) that grows it.") + on;
+    : "How often, not how much: the share of a biome's tiles that grow it.") + " Small: how much of the land (sea apart) the biome is." + on;
 }
 
 /** The notes of an ore: its start patch, how near the start it may be. */
@@ -92,16 +113,19 @@ export function harvestBlock(places: Places, rule: HarvestRule, itemName: (id: s
   const shared = p.assets.every((a) => same(a.home, p.assets[0].home));
   block.unit = unitOf(p.total.kind, home);
   // one asset, or all alike: its list once on top
-  block.total = spreadView(shared ? p.assets[0].home : p.total);
+  const lands = home?.spread.lands ?? 1;
+  block.total = spreadView(shared ? p.assets[0].home : p.total, lands);
   if (star || p.assets.length > 1) {
-    block.rows = p.assets.map((a) => ({ name: a.label, sheet: rule.sheet, label: a.label, ...(shared ? {} : { spread: spreadView(a.home) }) }));
+    block.rows = p.assets.map((a) => ({ name: a.label, sheet: rule.sheet, label: a.label, ...(shared ? {} : { spread: spreadView(a.home, lands) }) }));
     if (p.assets.length > 1) block.notes.push(shared ? "Each of these has the list above, with those shares." : "The list on top adds them all up.");
   } else block.rows = [{ name: p.assets[0].label, sheet: rule.sheet, label: p.assets[0].label }];
   const dead = p.assets.filter((a) => !a.home.biomes.length).map((a) => a.label);
   if (dead.length && dead.length === p.assets.length) block.warnings.push("Nothing of this rule grows at home.");
   else if (dead.length) block.warnings.push(`Grows nowhere at home: ${dead.join(", ")}.`);
   if (home && p.total.kind === "ore") block.notes.push(...oreNotes(home, p.assets.map((a) => a.label)));
-  block.elsewhere = p.elsewhere.map((e) => ({ name: `${e.name} (map ${e.map})`, spread: spreadView(e.spread) }));
+  if (home?.spread.never.length) block.notes.push(`Never seen on this map: ${home.spread.never.join(", ")}.`);
+  const landsOf = (id: string) => places.worlds.find((w) => w.id === id)?.spread.lands ?? 1;
+  block.elsewhere = p.elsewhere.map((e) => ({ name: `${e.name} (map ${e.map})`, spread: spreadView(e.spread, landsOf(e.id)) }));
   for (const r of p.replaced) block.notes.push(r.gives ? `On ${r.name} it gives ${itemName(r.gives)} instead.` : `On ${r.name} it gives nothing.`);
   if (p.taken.length) block.notes.push(`${p.taken.length} more of ${rule.label ?? rule.sheet} go to a more precise rule: ${p.taken.join(", ")}.`);
   return block;
@@ -111,7 +135,7 @@ export function harvestBlock(places: Places, rule: HarvestRule, itemName: (id: s
 export function shortList(s: Spread): string {
   if (!s.biomes.length) return "not on this map";
   if (s.all) return "All biomes";
-  const names = s.biomes.slice(0, 3).map((b) => `${b.name} ${tag(b).value}`), more = s.biomes.length - names.length;
+  const names = s.biomes.slice(0, 3).map((b) => `${b.name} ${percent(b.share)}${b.cover < RARE ? " (rare biome)" : ""}`), more = s.biomes.length - names.length;
   return names.join(", ") + (more > 0 ? `, +${more} more` : "");
 }
 
@@ -129,6 +153,6 @@ export function planetLines(places: Places, rules: PlanetRule[], name: (r: Plane
   }
   return [...groups.values()].flatMap((list) => {
     const world = places.worlds.find((w) => w.id === list[0].planet.id);
-    return world ? [{ name: name(list[0]), spread: spreadView(spreadOf(world, list.flatMap((r) => r.rule.label ?? []))) }] : [];
+    return world ? [{ name: name(list[0]), spread: spreadView(spreadOf(world, list.flatMap((r) => r.rule.label ?? [])), world.spread.lands) }] : [];
   });
 }
