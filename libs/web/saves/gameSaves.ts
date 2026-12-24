@@ -17,7 +17,7 @@ import { checkLand, saveFacts } from "../../engine/saves/check.ts";
 import { contentHash, type Iso1Content, type Iso2Content, type Land, type SaveContent, type SaveGame, type SaveMeta } from "../../engine/saves/format.ts";
 import type { KeyedStore } from "../gameUi/packedStore.ts";
 import { type Iso1Source, iso1Source, readIso1, writeIso1 } from "./browserIso1.ts";
-import { hasIso2, iso2BrowserStore, landOfId, readIso2, writeIso2 } from "./browserIso2.ts";
+import { hasIso2, iso2BrowserStore, landOfId, noteIso2SaveId, readIso2, writeIso2 } from "./browserIso2.ts";
 import { ApiError } from "./client.ts";
 import { type BrowserSave, KEPT_STARTS, keepCurrent, keptCopyName } from "./flow.ts";
 
@@ -80,6 +80,12 @@ export function gameSaves(game: SaveGame, context: SavesContext = browserContext
     return { land, keptAs: held, copies, warning: "" };
   }
 
+  /** The game of this land goes by this save from now on (its name on the title screen). */
+  const goesBy = (land: Land, meta: SaveMeta): SaveMeta => {
+    if (game === "iso2") noteIso2SaveId(c.iso2, land, meta.id);
+    return meta;
+  };
+
   return {
     /** False: the browser refuses storage. */
     async available(): Promise<boolean> {
@@ -98,11 +104,11 @@ export function gameSaves(game: SaveGame, context: SavesContext = browserContext
       if (!save) return { status: "empty" };
       const fresh = { kind: "named" as const, name, land: save.land, content: save.content };
       try {
-        return { status: "saved", meta: await c.saves.create(game, fresh) };
+        return { status: "saved", meta: goesBy(land, await c.saves.create(game, fresh)) };
       } catch (e) {
         if (!(e instanceof ApiError) || e.status !== 409 || !e.id) throw e;
         if (!overwrite) return { status: "exists", meta: (await list()).find((s) => s.id === e.id)! };
-        return { status: "saved", meta: await c.saves.update(game, e.id, { land: save.land, content: save.content, base: e.hash!, overwrite: true }) };
+        return { status: "saved", meta: goesBy(land, await c.saves.update(game, e.id, { land: save.land, content: save.content, base: e.hash!, overwrite: true })) };
       }
     },
     /**
@@ -111,7 +117,9 @@ export function gameSaves(game: SaveGame, context: SavesContext = browserContext
      */
     async load(id: string, { keptName }: { keptName?: string } = {}): Promise<Loaded> {
       const file = await c.saves.read(game, id);
-      return await put(file.land, file.content, keptName ?? keptCopyName(file.name));
+      const loaded = await put(file.land, file.content, keptName ?? keptCopyName(file.name));
+      if (game === "iso2") noteIso2SaveId(c.iso2, loaded.land, id);
+      return loaded;
     },
     /** The same for a content that is no named save (an autosave). `kept`: the name of the copy. */
     put,

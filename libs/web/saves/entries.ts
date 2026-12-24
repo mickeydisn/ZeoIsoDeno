@@ -8,7 +8,7 @@ import type { GameState } from "@iso-engine/game/types.ts";
 import { freeStore } from "../gameUi/freePlay.ts";
 import { autoKey } from "../gameUi/saves.ts";
 import { readIso1 } from "./browserIso1.ts";
-import { iso2Lands, landName, landOfId, readIso2 } from "./browserIso2.ts";
+import { iso2Key, iso2Lands, iso2SaveId, landName, landOfId, readIso2 } from "./browserIso2.ts";
 import { SavesClient } from "./client.ts";
 import { sameLand } from "./flow.ts";
 import { browserContext, type SavesContext } from "./gameSaves.ts";
@@ -170,6 +170,16 @@ export async function iso2Rows(c: SavesContext): Promise<{ entries: Entry[]; pro
   const problems: string[] = [], { named, notes, refused } = await namedAndNotes(c);
   const entries = browserEntries(c, iso2Games(c, problems), named.filter((s) => s.game === "iso2"), notes);
   return { entries: entries.sort(newest), problems, refused };
+}
+
+/**
+ * The name of the game in progress of a land: the named save it was loaded from or last saved as, else the
+ * name of its row.
+ */
+export async function iso2Name(c: SavesContext, land: Land): Promise<string | undefined> {
+  const { entries } = await iso2Rows(c), id = iso2SaveId(c.iso2, land);
+  const row = entries.find((e) => e.kind === "named" && e.local!.id === id) ?? entries.find((e) => e.key === `play:${iso2Key(land)}`);
+  return row?.name;
 }
 
 export async function collect(c: PanelContext): Promise<Saves> {

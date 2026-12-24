@@ -17,12 +17,11 @@ import { foundIds, markFound } from "./livre.ts";
 import { TROUVAILLES } from "./livreDonnees.ts";
 import { OrdersUi } from "./ordersWindow.ts";
 import { ResearchUi } from "./researchWindow.ts";
-import { saveKey } from "./session.ts";
+import { saveIdKey, saveKey } from "./session.ts";
 import { gameStore, type KeyedStore } from "./packedStore.ts";
 import { freeStore } from "./freePlay.ts";
 import { newGameScreen } from "./start/newGameScreen.ts";
 import { landPicker } from "./start/landPicker.ts";
-import { landName } from "./start/gamesList.ts";
 import { gamesList } from "./start/gamesList.ts";
 import { readLook, writeLook } from "./start/heroLook.ts";
 import { whereIWas } from "./start/summary.ts";
@@ -226,11 +225,11 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     const where = s && jeu.rules ? whereIWas(s, jeu.rules, readLook(store, worldId()).name) : [];
     const short = s ? `${minutes} min de jeu, âge ${s.age}, ${s.citizens.length} habitant${s.citizens.length > 1 ? "s" : ""}.` : "";
     const line = (text: string, cls = "") => h("span", { class: `ng-where ${cls}` }, text);
+    const name = line("", "ng-name");
     titleMeta.replaceChildren(...(s
-      ? [h("b", {}, "Partie en cours"), ...(where.length ? where : [short]).map((text) => line(text)),
-        // the land behind the menu is the one of the game in progress
-        ...(jeu.lands ? [line(`Carte : ${landName(jeu.lands.current())}`, "ng-land")] : [])]
+      ? [h("b", {}, "Partie en cours"), name, ...(where.length ? where : [short]).map((text) => line(text))]
       : [line("Aucune partie en cours.")]));
+    if (s) void page.gameName?.(worldId()).then((text) => (name.textContent = text ?? "")).catch((e) => console.warn("Game: no name", e));
     if (!s && store.getItem(saveKey(worldId()))) showProblem("save", "", document.body, store);
     titleMenu.replaceChildren(
       titleMeta,
@@ -266,11 +265,13 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       jeu.setFree(true);
       jeu.forget();
       freeStore(store).removeItem(saveKey(old));
+      freeStore(store).removeItem(saveIdKey(old));
       jeu.lands.open(code, true);
     } else {
       jeu.setFree(true);
       jeu.forget();
       freeStore(store).removeItem(saveKey(worldId()));
+      freeStore(store).removeItem(saveIdKey(worldId()));
     }
     play();
   }
@@ -343,6 +344,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   function endStory(): void {
     jeu.setFree(false);
     jeu.forget();
+    store.removeItem(saveIdKey(worldId()));
     // with lands, the new one has no save and the older games stay
     if (!jeu.lands) store.removeItem(saveKey(worldId()));
     play();
@@ -521,18 +523,20 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
         ? [
           h("p", { class: "zm-ask" }, `Charger ${what} (${describe(state)}) ?`),
           h("p", { class: "zm-dimtext" }, currentSave() ? "La partie en cours sera remplacée. Exporte-la avant si tu veux la garder." : ""),
-          h("nav", { class: "zm-menu" }, btn("Oui, charger", () => load(text), "big danger"), btn("Non", back, "big primary")),
+          h("nav", { class: "zm-menu" }, btn("Oui, charger", () => load(text, what.startsWith("le fichier")), "big danger"), btn("Non", back, "big primary")),
         ]
         : [h("p", { class: "zm-ask zm-save-error" }, error), h("nav", { class: "zm-menu" }, btn("Retour", back, "big primary"))]),
     );
     modalBox.querySelector<HTMLElement>(".primary")?.focus({ preventScroll: true });
   }
 
-  function load(text: string): void {
+  /** `other`: a file, which may be another game than the one that had a name. */
+  function load(text: string, other = false): void {
     const apply = () => {
       jeu.forget(); // saves the old game one last time, then drops it
       try {
         keep().setItem(saveKey(worldId()), text);
+        if (other) keep().removeItem(saveIdKey(worldId()));
       } catch (e) {
         console.warn("Game: load failed", e);
         showTitle();

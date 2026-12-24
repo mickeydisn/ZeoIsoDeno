@@ -32,6 +32,9 @@ export const SAVE_EVERY = 10;
 /** The key a world's game is saved under. */
 export const saveKey = (worldId: string, slot = 1) => `zeoiso-partie-${worldId}-${slot}`;
 
+/** Which named save a world's game was loaded from or last saved as (its id): kept beside the game. */
+export const saveIdKey = (worldId: string) => `zeoiso-nom-${worldId}`;
+
 export class GameSession {
   state: GameState;
   /** Called with the events of each action (the page draws from them). */

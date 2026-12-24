@@ -4,7 +4,8 @@ import type { PageMenus } from "../../../../../../libs/web/gameUi/pageEntries.ts
 import { freeStore } from "../../../../../../libs/web/gameUi/freePlay.ts";
 import type { KeyedStore } from "../../../../../../libs/web/gameUi/packedStore.ts";
 import type { Menus } from "../../../../../../libs/web/gameUi/menus.ts";
-import { gameSaves, iso2Land } from "../../../../../../libs/web/saves/gameSaves.ts";
+import { browserContext, gameSaves, iso2Land } from "../../../../../../libs/web/saves/gameSaves.ts";
+import { iso2Name } from "../../../../../../libs/web/saves/entries.ts";
 import type { GameIso } from "../gameIso.ts";
 import { loadInto, NotWritten } from "./loadFlow.ts";
 import { listWindow } from "./listWindow.ts";
@@ -32,6 +33,7 @@ export function saveMenu(jeu: GameIso, store: KeyedStore): PageMenus {
 
   return {
     ownGames: true,
+    gameName: (worldId) => iso2Name(browserContext(), iso2Land(worldId)),
     entries: [{
       label: "Sauvegarder sous…",
       title: "Sauvegarder sous…",

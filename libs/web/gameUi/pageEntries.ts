@@ -35,4 +35,6 @@ export interface PageMenus {
   entries?: PageEntry[];
   /** The page has its own "Mes parties" among its entries: the one of the menus is not shown. */
   ownGames?: boolean;
+  /** The name of the game "Continuer" takes up (its world), said on the title screen. */
+  gameName?(worldId: string): Promise<string | undefined>;
 }

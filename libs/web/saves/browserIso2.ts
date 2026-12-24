@@ -9,7 +9,7 @@ import type { Iso2Content, Land } from "../../engine/saves/format.ts";
 import { freeStore } from "../gameUi/freePlay.ts";
 import { games } from "../gameUi/games.ts";
 import { type KeyedStore, packedStore, prefixedStore } from "../gameUi/packedStore.ts";
-import { saveKey, type Store } from "../gameUi/session.ts";
+import { saveIdKey, saveKey, type Store } from "../gameUi/session.ts";
 import type { BrowserSave } from "./flow.ts";
 
 /** The same values as apps/game-iso2/web/js/play (a test compares them). */
@@ -73,6 +73,17 @@ export function readIso2(store: KeyedStore, land: Land): BrowserSave | null {
   return { key: iso2Key(land), game: "iso2", land, content, name, time: playedTime(save) };
 }
 
+/** The id of the named save this game was loaded from or last saved as. */
+export const iso2SaveId = (store: KeyedStore, land: Land): string | null => storeOf(store, land).getItem(saveIdKey(land.id));
+
+export function noteIso2SaveId(store: KeyedStore, land: Land, id: string): void {
+  try {
+    storeOf(store, land).setItem(saveIdKey(land.id), id);
+  } catch (e) {
+    console.warn("Saves: the name of the game could not be noted", e); // full: the game itself is there
+  }
+}
+
 /** Writes these values, or none: when one cannot be written (browser full), the old ones are put back and this throws. */
 function writeAll(values: { to: Store; key: string; text: string | null }[]): void {
   const put = (to: Store, key: string, text: string | null) => (text === null ? to.removeItem(key) : to.setItem(key, text));
@@ -92,7 +103,9 @@ export function writeIso2(store: KeyedStore, land: Land, content: Iso2Content): 
     const kept = content[extra]; // absent: the one of the game replaced must not stay with this game
     return { to: storeOf(store, land, extra), key: EXTRAS[extra] + land.id, text: kept === undefined ? null : typeof kept === "string" ? kept : JSON.stringify(kept) };
   });
-  writeAll([{ to: storeOf(store, land), key: saveKey(land.id), text: JSON.stringify(content.save) }, ...extras]);
+  // another game takes the place: its name is noted again by whoever knows it
+  const name = { to: storeOf(store, land), key: saveIdKey(land.id), text: null };
+  writeAll([{ to: storeOf(store, land), key: saveKey(land.id), text: JSON.stringify(content.save) }, name, ...extras]);
   if (land.map && land.code) {
     const lands = games(store, land.map, land.code);
     if (land.free) lands.chooseFree(land.code);

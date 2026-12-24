@@ -9,7 +9,7 @@
 import { parse } from "@iso-engine/game/save.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import { AUTO_SLOTS, autoKey } from "./saves.ts";
-import { saveKey, type Store } from "./session.ts";
+import { saveIdKey, saveKey, type Store } from "./session.ts";
 
 export interface SavedGame {
   code: string;
@@ -60,6 +60,7 @@ export function games(store: Store, map: string, first: string) {
     /** Only when the player says so: the game and its autosaves of this land. */
     erase(code: string): void {
       store.removeItem(saveKey(id(code)));
+      store.removeItem(saveIdKey(id(code)));
       for (let slot = 1; slot <= AUTO_SLOTS; slot++) {
         store.removeItem(autoKey(id(code), slot));
         store.removeItem(`${autoKey(id(code), slot)}-date`);

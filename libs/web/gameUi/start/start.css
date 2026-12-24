@@ -12,7 +12,8 @@
 .ng-foot { justify-content: space-between; position: sticky; bottom: -18px; z-index: 2; margin: 8px -26px -18px; padding: 10px 26px 14px; background: #3a3939; border-top: 2px solid #0d0d0d; flex: none; }
 .ng-where { display: block; text-align: center; margin: 0 0 2px; color: var(--zm-dim); }
 .zm-title .zm-meta > b { display: block; margin-bottom: 4px; color: var(--zm-gold); }
-.ng-where.ng-land { margin-top: 6px; }
+.zm-title .ng-where.ng-name { color: var(--zm-ink, #fff); font-size: 1.15em; overflow-wrap: anywhere; }
+.ng-where:empty { display: none; }
 .er-layer { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgba(14, 13, 11, .85); color: #f1efea; font: calc(18px * var(--zt, 1))/1.5 "Segoe UI", system-ui, sans-serif; }
 .er-box { max-width: 620px; background: #313031; border: 3px solid #161616; border-radius: 10px; padding: 22px 28px; }
 .er-box pre { white-space: pre-wrap; font-size: calc(18px * var(--zt, 1)); color: #ee8f77; }
