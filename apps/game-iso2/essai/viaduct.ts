@@ -70,6 +70,13 @@ try {
   const laid = await state(`(() => { const p = s.placed.find((p) => p.build === "viaduct"); return p && { id: p.id, r: p.r, over: Object.keys(p.over ?? {}).length, x: Math.min(...p.cells.map((c) => c.x)), y: Math.min(...p.cells.map((c) => c.y)) }; })()`);
   check("it is placed over the river", laid?.over > 0 && laid.x === at.x - 2 && laid.y === at.y - 2, laid ?? await said());
   await p.page.keyboard.press("Escape");
+  // its site over the river, stage by stage
+  for (const stage of [1, 2, 3]) {
+    await state(`(Object.assign(s.placed.find((p) => p.build === 'viaduct'), { built: false, progress: ${stage} / 4, stage: ${stage} }), 1)`);
+    await wait(1500);
+    await away();
+    await p.shot(`site-${stage}`);
+  }
   await state("(Object.assign(s.placed.find((p) => p.build === 'viaduct'), { built: true, progress: 1, stage: 3 }), 1)");
   await wait(1500);
   await away();
