@@ -33,6 +33,8 @@ export class Marks {
     this.moving = false;
     for (const m of marks) {
       if (m.shape !== "sign" && m.shape !== "bar" && m.shape !== "text") continue;
+      // its sheet is asked for by this look, and the scene is drawn again when it is there
+      if (m.shape === "sign" && m.with && !this.sheets.cell(m.with, "NE")) continue;
       const z = this.land.level(Math.floor(m.x + m.w / 2), Math.floor(m.y + m.h / 2));
       const [x, ground] = screen.at(m.x + m.w / 2, m.y + m.h / 2, z), y = ground - m.up * screen.zoom, k = signScale(screen.zoom);
       if (x < -80 || y < -40 || x > screen.w + 80 || y > screen.h + 40) continue;

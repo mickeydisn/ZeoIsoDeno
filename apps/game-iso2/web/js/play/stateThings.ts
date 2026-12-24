@@ -63,9 +63,9 @@ function siteBar(p: Placed): SceneMark[] {
 }
 
 /** A sign over each home that no path joins to a post: the one the message speaks of. */
-const cutSigns = (s: GameState): SceneMark[] => cutHomes(s).flatMap((id) => {
-  const p = s.placed.find((q) => q.id === id);
-  return p ? [{ kind: "mark" as const, id: `cut-${id}`, shape: "sign" as const, ...boxOf(p.cells), up: 66, text: "!", color: "#ff5a48", bob: true }] : [];
+const cutSigns = (s: GameState, defs: ReadonlyMap<string, BuildDef>): SceneMark[] => cutHomes(s).flatMap((id) => {
+  const p = s.placed.find((q) => q.id === id), def = p && defs.get(p.build), shown = def && buildingThing(p, def);
+  return p ? [{ kind: "mark" as const, id: `cut-${id}`, shape: "sign" as const, ...boxOf(p.cells), up: 66, text: "!", color: "#ff5a48", bob: true, ...(shown ? { with: shown.label } : {}) }] : [];
 });
 
 /** The flames of a fire that burns. */
@@ -75,7 +75,7 @@ const flames = (p: Placed, def: BuildDef): SceneThing[] =>
 /** `busy`: the buildings at work. */
 export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<number> = new Set()): SceneThing[] {
   const defs = new Map(rules.builds.map((b) => [b.id, b]));
-  return [...cutSigns(s), ...s.placed.flatMap((p): SceneThing[] => {
+  return [...cutSigns(s, defs), ...s.placed.flatMap((p): SceneThing[] => {
     const def = defs.get(p.build), thing = def && buildingThing(p, def, busy.has(p.id));
     return thing ? [thing, ...flames(p, def), ...(def.salvage ? [] : siteBar(p))] : [];
   })];
