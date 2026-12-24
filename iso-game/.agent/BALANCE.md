@@ -119,7 +119,7 @@ Ages 2 to 6 were measured with workshops at 0.7 of their time, ages 7 to 9 at 0.
 the robot: it switches off what it does not need (59 buildings of 73 at age 7).
 Still over 4 minutes without anything new: age 8 (steel of the power plant 7.4, last stage of the antenna 6.8) and age 9 (steel of the launch pad 7.3, against 6.4 at worst before; one of 5.8).
 The colony on the moon, cargo given: quarry after 0.4 minute, second flag after 5.4; nothing is left to do there afterwards.
-The early run stuck 40 minutes in age 5 was not found again: seven other starts all went through age 5 in 25 to 55 minutes. (See the next part: found.)
+The early run stuck 40 minutes in age 5 was not found again: seven other starts all went through age 5 in 25 to 55 minutes. (See the next part: a very probable cause.)
 
 ## 24 December, Iso game 2: one unbroken game with its final rules
 
@@ -141,12 +141,13 @@ a workshop (`handHelp.ts`), "final" with them and with the robot repaired. Two g
 | Launch | 5 h 10 | **5 h 23** | | | first: 7.2, 11.8, 8.0, 6.7 |
 
 The player always had something to do: never more than 1.5 minutes without an action. The waits "without anything new" are still there for the
-robot, that lends its hands little; one that holds the button on the workshop waited for halves that part of the wait.
+robot, that lends its hands little. How much a player shortens them by hand was not measured: these waits come from the steel and its raw
+materials as much as from the speed of a workshop. By mouse, on a stone cutter filled for the trial: 5 pieces in 14 s beside it, 12 with the button held.
 The replay of its 48 302 actions from a new game gives the same game: nothing was given.
 
 Other starts, ages 1 to 5, minutes of game: M-Z5D9CEJ4 164, V-MVGN6MPTH 175, I-DYYQNQPKF 144, M-P7QH69GR3 128, B-65JSARQXA 137,
 V-7KQ2M4XA 403 (a land of 8 letters without any wild wheat or flax: found while looking).
-**The 40 stuck minutes**: found on B-65JSARQXA (age 3). The reserves were full, the bag too, and the robot went on "sowing" without putting
+**The 40 stuck minutes**: the old run was not kept, so this is the very probable cause, seen on B-65JSARQXA (age 3). The reserves were full, the bag too, and the robot went on "sowing" without putting
 anything down. Its own fault, not the game's: from the same save it goes on once repaired. A second fault of the robot: it stood at
 the corner of the large buildings and asked again and again "too far"; the last part of the capsule waited 8 minutes that way.
 **Wheat and flax**: half of 16 lands drawn with 8 letters had no wild wheat, half no flax. Lands of 9 letters (new games of Iso 2) all have both
