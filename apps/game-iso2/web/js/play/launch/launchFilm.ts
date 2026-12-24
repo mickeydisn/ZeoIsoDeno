@@ -7,7 +7,9 @@
 import type { GameState, Point, Rules } from "../../../../../../libs/engine/game/types.ts";
 import { padOf } from "../../../../../../libs/engine/game/ending.ts";
 import { boxOf } from "../marks.ts";
-import { duskAt, type FilmTime, filmTime, flameAt, heightAt, IGNITION, puffsAt } from "./timeline.ts";
+import { duskAt, type FilmTime, filmTime, flameAt, heightAt, puffsAt, SHOT_AT, TOWN_UNTIL } from "./timeline.ts";
+import { turnDir } from "../marks.ts";
+import { SmokeCloud } from "./smoke.ts";
 import { type RocketPicture, rocketPicture } from "./rocketPicture.ts";
 
 /** Set on the body while the film runs: the end screen waits (styles/game.css). */
@@ -20,8 +22,13 @@ export interface FilmView {
   /** Window px of a point of the land, `up` px at zoom 1 above its ground. */
   screenOf(x: number, y: number, up: number): { sx: number; sy: number };
   zoom(): number;
-  /** It begins: the windows close, the eye goes to the pad. */
-  begin(at: Point): void;
+  /** It begins: the windows close. */
+  begin(): void;
+  /** The eye on the whole town, or on a point of it. */
+  town(): void;
+  pad(at: Point): void;
+  /** The world as it is drawn now, without the interface, in a picture of its own. */
+  shot(): HTMLCanvasElement;
   end(): void;
 }
 
@@ -29,6 +36,13 @@ export class LaunchFilm {
   private canvas: HTMLCanvasElement | null = null;
   private rocket: RocketPicture | null = null;
   private stand: Point | null = null;
+  /** The middle of the pad, its tile's and the way it is turned. */
+  private at: Point = { x: 0, y: 0 };
+  private dir = "NE";
+  private eye: "town" | "pad" | null = null;
+  private smoke = new SmokeCloud();
+  /** The town as it was just before the launch, for the end screen. */
+  picture: HTMLCanvasElement | null = null;
   private time: FilmTime | null = null;
 
   constructor(private host: HTMLElement, private view: FilmView, private now: () => number = () => performance.now()) {}
@@ -39,7 +53,19 @@ export class LaunchFilm {
     if (!time) return this.stop();
     if (!this.stand) this.start(s!, rules!);
     this.time = time;
+    this.look(time.u + rules!.launch!.seconds, rules!.launch!.seconds);
     this.draw(time.u);
+  }
+
+  /** `t` seconds in the countdown: first the town, whose picture is kept, then the pad. */
+  private look(t: number, seconds: number): void {
+    const town = seconds >= TOWN_UNTIL * 2 && t < TOWN_UNTIL && this.time!.lifted === null;
+    if (town && t >= SHOT_AT) this.picture ??= this.view.shot();
+    const eye = town ? "town" : "pad";
+    if (eye === this.eye) return;
+    this.eye = eye;
+    if (town) this.view.town();
+    else this.view.pad(this.at);
   }
 
   private start(s: GameState, rules: Rules): void {
@@ -47,11 +73,15 @@ export class LaunchFilm {
     if (!pad) return;
     const b = boxOf(pad.cells), [dx, dy] = [[1, 0], [0, 1], [-1, 0], [0, -1]][pad.r & 3];
     this.stand = { x: b.x + b.w / 2 + dx * STAND, y: b.y + b.h / 2 + dy * STAND };
-    this.rocket ??= rocketPicture();
+    this.at = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+    const dir = turnDir(pad.r, b.w, b.h);
+    if (dir !== this.dir || !this.rocket) this.rocket = rocketPicture(this.dir = dir);
+    this.eye = null;
+    this.picture = null;
     this.canvas = Object.assign(document.createElement("canvas"), { className: "i2-film" });
     this.host.append(this.canvas);
     document.body.classList.add(FILM_CLASS);
-    this.view.begin({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+    this.view.begin();
   }
 
   private stop(): void {
@@ -70,19 +100,17 @@ export class LaunchFilm {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (canvas.width !== w || canvas.height !== h) canvas.width = w, canvas.height = h;
     g.clearRect(0, 0, w, h);
-    const zoom = this.view.zoom(), foot = this.view.screenOf(this.stand.x, this.stand.y, STAND_UP);
+    const zoom = this.view.zoom(), foot = this.view.screenOf(this.stand.x, this.stand.y, STAND_UP), middle = this.view.screenOf(this.at.x, this.at.y, 0);
     // high enough to leave the window whatever the zoom
-    const reach = (foot.sy + pic.ay * zoom / pic.scale) / zoom + 60, up = heightAt(u, reach), flame = flameAt(u);
-    const x = foot.sx + (u > -IGNITION && u < 1.5 ? Math.sin(u * 61) * 0.8 * zoom : 0), y = foot.sy - up * zoom;
+    const q = zoom / pic.scale, reach = (middle.sy + (pic.image.height - pic.ay) * q) / zoom + 120, up = heightAt(u, reach), flame = flameAt(u);
+    const x = foot.sx, y = foot.sy - up * zoom;
     this.dusk(g, w, h, duskAt(u), x, y, flame, zoom);
-    const smoke = puffsAt(u, reach);
-    // behind the rocket what rose, before it what spreads at its feet
-    for (const p of smoke) if (p.y < -up - 6) this.puff(g, foot.sx + p.x * zoom, foot.sy + p.y * zoom, p.r * zoom, p.alpha, p.warm);
-    if (flame > 0) this.flame(g, x, y, zoom * flame, u);
-    // a little larger than in a sheet: it is the one thing to look at
-    const q = zoom * 1.3 / pic.scale;
-    g.drawImage(pic.image, x - pic.ax * q, y - pic.ay * q, pic.image.width * q, pic.image.height * q);
-    for (const p of smoke) if (p.y >= -up - 6) this.puff(g, foot.sx + p.x * zoom, foot.sy + p.y * zoom, p.r * zoom, p.alpha, p.warm);
+    const smoke = puffsAt(u, reach), view = { footX: foot.sx, footY: foot.sy, fireX: x, fireY: y + 34 * zoom, zoom, flame };
+    this.smoke.draw(g, smoke.filter((p) => !p.ahead), view);
+    if (flame > 0) this.flame(g, x, y, zoom * flame * 1.3, u);
+    // during the countdown the rocket of the pad is drawn with the world: this one takes over as it leaves
+    if (u >= 0) g.drawImage(pic.image, middle.sx - pic.ax * q, middle.sy - up * zoom - pic.ay * q, pic.image.width * q, pic.image.height * q);
+    this.smoke.draw(g, smoke.filter((p) => p.ahead), view);
     this.words(g, w, h, u);
   }
 
@@ -118,21 +146,6 @@ export class LaunchFilm {
       g.quadraticCurveTo(x + wide * k, y + long * len * 0.5 * k, x + wide * k, y - 6 * k);
       g.fill();
     }
-  }
-
-  /** A round of smoke as the iso pictures: a darker edge below, the light above. */
-  private puff(g: CanvasRenderingContext2D, x: number, y: number, r: number, alpha: number, warm: number): void {
-    const mix = (a: number[], b: number[]) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * warm)).join(",")})`;
-    g.globalAlpha = alpha;
-    g.fillStyle = mix([172, 170, 176], [214, 112, 52]);
-    g.beginPath();
-    g.arc(x, y, r, 0, 7);
-    g.fill();
-    g.fillStyle = mix([232, 230, 226], [255, 186, 92]);
-    g.beginPath();
-    g.arc(x - r * 0.14, y - r * 0.2, r * 0.74, 0, 7);
-    g.fill();
-    g.globalAlpha = 1;
   }
 
   private words(g: CanvasRenderingContext2D, w: number, h: number, u: number): void {

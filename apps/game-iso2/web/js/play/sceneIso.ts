@@ -406,6 +406,8 @@ export class SceneIso implements GameScene {
 
   private events(events: GameEvent[], s: GameState, rules: Rules): void {
     for (const e of events) {
+      // the rocket left: the pad is drawn without it at once
+      if (e.type === "launched") this.slow = 0;
       if (e.type !== "gesture") continue;
       const p = this.parts.land.plantAt(e.x, e.y, true), rule = p && harvestRuleFor(rules, p.sheet, p.label);
       const tool = rule && rules.items.find((i) => i.id === gesture(rule, s, rules).item), rock = p?.sheet === "VoxRock";

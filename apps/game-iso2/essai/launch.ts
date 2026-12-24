@@ -2,12 +2,14 @@
  * Browser trial of the take-off. The kept game of age 9 has no launch pad yet: the script writes a built pad, loaded
  * with all the rules ask, on free ground beside the player, then the launch is ordered to the rules. From there on
  * nothing is touched: countdown, climb and end screen are what a player sees. Pictures and figures are printed.
- *   deno run -A --no-lock --no-check launch.ts <port> <shots folder> <age9.json.gz>
+ *   deno run -A --no-lock --no-check launch.ts <port> <shots folder> <age9.json.gz> [WxH]
  */
 import { openGame, wait } from "./player.ts";
 
 const [port = "8126", shots = ".", kept = ""] = Deno.args;
 const p = await openGame(port, shots);
+const [vw, vh] = (Deno.args[3] ?? "1600x900").split("x").map(Number);
+await p.page.setViewport({ width: vw, height: vh });
 
 /** In the page: a built, loaded pad on 5 x 5 free dry tiles near the player. */
 const PAD = `(() => {
@@ -27,19 +29,34 @@ try {
   await wait(1500);
   await p.importGame(kept);
   await wait(5000);
-  console.log("pad at", JSON.stringify(await p.ask(PAD)));
+  const spot = await p.ask(PAD);
+  console.log("pad at", JSON.stringify(spot));
+  // the pad is shown before the launch: the rocket stands on it
+  await p.ask(`__jeu.syncBuilt?.(0, true), __iso.scene.camera.lookAt({ x: ${spot.x} + 2.5, y: ${spot.y} + 2.5 }, 3)`);
+  await wait(2500);
   await p.page.mouse.click(800, 450, { button: "middle" });
   await p.ask("(() => { const s = __iso.sound, log = globalThis.__heard = {}, play = s.play.bind(s); s.play = (n, ...a) => { const ok = play(n, ...a); if (ok) log[n] = (log[n] ?? 0) + 1; return ok; }; })()");
+  await p.shot("standing");
   console.log("launch:", JSON.stringify((await p.ask("__jeu.act({ type: 'launch' })")).map((e: any) => e.type)));
-  const t0 = Date.now(), at = (s: number) => wait(Math.max(0, t0 + s * 1000 - Date.now()));
-  for (const [seconds, name] of [[3, "countdown"], [24, "smoke"], [29, "ignition"], [32.5, "lift"], [35.5, "climb"], [37.8, "leaving"]] as const) {
-    await at(seconds);
+  /** The countdown goes by the game's time, the climb by the wall's. */
+  const until = async (t: number) => {
+    while ((await p.ask("__jeu.session.state.launch?.t ?? 99")) < t) await wait(100);
+  };
+  const shot = async (name: string) => {
     await p.shot(name);
     console.log(name, JSON.stringify(await p.ask("({ t: __jeu.session.state.launch?.t, ended: !!__jeu.session.state.ended, film: !!document.querySelector('.i2-film'), end: getComputedStyle(document.querySelector('.ln-end') ?? document.body).visibility })")));
+  };
+  for (const [t, name] of [[0.3, "ready"], [5, "town"], [12, "pad"], [24, "smoke"], [27.6, "ignition"]] as const) {
+    await until(t);
+    await shot(name);
   }
-  await at(42);
-  await p.shot("end");
-  console.log("after", JSON.stringify(await p.ask("({ film: !!document.querySelector('.i2-film'), cls: document.body.classList.contains('i2-liftoff'), end: !document.querySelector('.ln-end')?.hidden })")));
+  await until(98);
+  const t0 = Date.now(), at = (s: number) => wait(Math.max(0, t0 + s * 1000 - Date.now()));
+  for (const [seconds, name] of [[2.2, "lift"], [4.6, "climb"], [6.8, "leaving"], [11, "end"]] as const) {
+    await at(seconds);
+    await shot(name);
+  }
+  console.log("after", JSON.stringify(await p.ask("({ fits: document.querySelector('.ln-end').scrollHeight <= innerHeight, film: !!document.querySelector('.i2-film'), cls: document.body.classList.contains('i2-liftoff'), end: !document.querySelector('.ln-end')?.hidden })")));
   console.log("heard", JSON.stringify(await p.ask("__heard")));
   await p.click("Continuer la partie");
   await wait(2500);

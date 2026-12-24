@@ -97,6 +97,6 @@ export class WaysTool extends RouteTool {
     if (!dug.on && tried.plan.refused) return;
     const made = tried.plan.dug.map(({ x, y }) => ({ x, y })), high = this.high ? { high: true } : {};
     const events = s.dispatch({ type: "canal", tiles: tried.tiles, on: dug.on, ...high }); // a refusal is said by the page
-    if (dug.on && events.some((e) => e.type === "canalChanged")) this.onLaid({ tiles: made, kind: "earth", earth: [], canal: true, ...high });
+    if (events.some((e) => e.type === "canalChanged")) this.onLaid({ tiles: made, kind: "earth", earth: [], canal: true, ...(dug.on ? high : { filled: true }) });
   }
 }

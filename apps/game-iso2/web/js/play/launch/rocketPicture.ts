@@ -1,23 +1,26 @@
 /// <reference lib="dom" />
-/** The picture of the rocket alone, drawn by the code of the iso sheets (it has no sheet on disk). */
+/** The picture of the rocket that leaves: the same as on its pad, drawn by the code of the iso sheets. */
 import { ROCKET } from "../../../../../../libs/engine/generator/voxelBuilding/placeable/drawnApart.ts";
 import { isoSheet } from "../../../../../../libs/engine/generator/voxelBuilding/placeable/isoSheet.ts";
+import { ASSET_DIRS_4 } from "../../../../../../libs/engine/config/paths.ts";
 import { SHEET_SCALE } from "../../../../../../libs/engine/iso/cell.ts";
 
 export interface RocketPicture {
   image: HTMLCanvasElement;
-  /** The point of the picture that stands on the ground, and its px for one px at zoom 1. */
+  /** The point of the picture that stands on the middle of the pad, and its px for one px at zoom 1. */
   ax: number;
   ay: number;
   scale: number;
 }
 
-export function rocketPicture(): RocketPicture {
+/** `dir`: the way the pad is turned. */
+export function rocketPicture(dir: string): RocketPicture {
   const { image, config } = isoSheet(ROCKET);
   const w = image.width / 4, h = image.height / config.images.length;
-  const cell = image.crop(0, 0, w, h), canvas = document.createElement("canvas");
+  const cell = image.crop(Math.max(0, ASSET_DIRS_4.indexOf(dir as typeof ASSET_DIRS_4[number])) * w, 0, w, h), canvas = document.createElement("canvas");
   canvas.width = w, canvas.height = h;
   canvas.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(cell.data), w, h), 0, 0);
-  // under its origin: half the diamond of its one tile, and the margin of the sheet (singleSheet.ts)
-  return { image: canvas, ax: w / 2, ay: h - 40, scale: SHEET_SCALE };
+  // the sheet's own anchor: the middle of the pad's footprint, over which the rocket is drawn
+  const [ax, ay] = config.images[0].anchor!;
+  return { image: canvas, ax, ay, scale: SHEET_SCALE };
 }

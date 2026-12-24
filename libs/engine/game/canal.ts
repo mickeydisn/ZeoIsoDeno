@@ -33,7 +33,7 @@ export interface CanalPlan {
   /** The banks eased; `to` null (when filling): the ground of the map again. */
   banks: { x: number; y: number; from: number; to: number | null }[];
   /** The tiles dug where a path or a rail passes: a bridge each, `high` when boats already have room under it. When filling: the bridges that become ground at `level`. */
-  crossed: { x: number; y: number; level: number; high: boolean }[];
+  crossed: { x: number; y: number; level: number; high: boolean; map?: boolean }[];
   refused?: CanalRefused;
   /** The tiles that stop it. */
   bad: Point[];
@@ -150,7 +150,7 @@ export function planFill<S extends Pick<GameState, "paths" | "placed" | "earth" 
     if (was === null) delete earth[k];
     else earth[k] = was;
   }
-  const land = landOf({ ...s, canals, earth }), now = landOf(s);
+  const land = landOf({ ...s, canals, earth }), now = landOf(s), map = landOf({ ...s, canals: {}, earth: {} });
   const stay = Object.keys(canals).filter((k) => near(k, 2 * NEAR)).map((k) => ({ x: Number(k.split(",")[0]), y: Number(k.split(",")[1]) }));
   const eased = new Map(bankOf(stay, (p) => canals[keyOf(p)], land).map((c) => [keyOf(c), c]));
   for (const k of new Set([...freed, ...eased.keys()])) {
@@ -161,7 +161,10 @@ export function planFill<S extends Pick<GameState, "paths" | "placed" | "earth" 
     const to = eased.get(k)?.to ?? land.level(t.x, t.y), deck = s.decks?.[k];
     plan.dug.push({ x: t.x, y: t.y, from: s.canals![k], to });
     // a bridge that has no more water nor hollow under it is a path again: the ground comes up to the line
-    if (s.bridges[k] && (deck === undefined || deck - to < HIGH_DECK)) plan.crossed.push({ x: t.x, y: t.y, level: deck ?? lineLevel(s, t, now) ?? to, high: false });
+    if (s.bridges[k] && (deck === undefined || deck - to < HIGH_DECK)) {
+      const level = deck ?? lineLevel(s, t, now) ?? to;
+      plan.crossed.push({ x: t.x, y: t.y, level, high: false, ...(level === map.level(t.x, t.y) ? { map: true } : {}) });
+    }
   }
   return plan;
 }
@@ -263,7 +266,9 @@ function fill(c: Ctx, plan: CanalPlan): void {
     const earth = { ...s.earth }, decks = { ...s.decks };
     for (const t of plan.crossed) {
       const k = keyOf(t);
-      earth[k] = t.level;
+      // the ground of the map is written nowhere
+      if (t.map) delete earth[k];
+      else earth[k] = t.level;
       delete decks[k];
       delete s.bridges[k];
     }

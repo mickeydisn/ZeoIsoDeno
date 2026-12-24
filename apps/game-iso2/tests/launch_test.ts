@@ -1,4 +1,5 @@
 /** The take-off of the iso page: when the film runs, how long it lasts, and what it draws. */
+import { townView } from "../web/js/play/launch/townShot.ts";
 import { assert, assertEquals } from "@std/assert";
 import { CLIMB, type FilmTime, filmTime, flameAt, heightAt, puffsAt } from "../web/js/play/launch/timeline.ts";
 
@@ -30,8 +31,20 @@ Deno.test("launch film: the rocket stands, then leaves; smoke grows and stays bo
   assertEquals(puffsAt(-20, 500), []);
   for (let u = -8; u < CLIMB; u += 0.37) {
     const puffs = puffsAt(u, 500);
-    assert(puffs.length <= 80, `${puffs.length} puffs`);
-    for (const p of puffs) assert(p.r > 0 && p.alpha >= 0 && p.alpha <= 1 && Number.isFinite(p.x + p.y), JSON.stringify(p));
+    assert(puffs.length <= 250, `${puffs.length} puffs`);
+    for (const p of puffs) assert(p.r >= 0 && Number.isFinite(p.x + p.y + p.r), JSON.stringify(p));
   }
-  assert(puffsAt(3, 500).some((p) => p.y < -20), "a trail rises with the rocket");
+  // one cloud: low over the ground before the lift, then a column without a gap behind the rocket
+  assert(puffsAt(-1, 500).every((p) => p.y > -90 && p.y < 90));
+  const column = puffsAt(6, 500).filter((p) => !p.ahead && p.y < -30).sort((a, b) => a.y - b.y);
+  assert(column.length > 8);
+  for (let i = 1; i < column.length; i++) assert(column[i].y - column[i - 1].y < column[i].r + column[i - 1].r, `gap at ${column[i].y}`);
+});
+
+Deno.test("the picture of the town looks at its middle, and a lone mine far away does not shrink it", () => {
+  const at = (x: number, y: number) => ({ x, y, built: true }) as never;
+  const town = [at(0, 0), at(10, 0), at(0, 10), at(10, 10)];
+  const near = townView({ placed: town }, { w: 1600, h: 900 }), far = townView({ placed: [...town, at(400, 400)] }, { w: 1600, h: 900 });
+  assert(near.zoom >= 0.4 && near.zoom <= 1.1 && Math.abs(near.x - 6) < 3, JSON.stringify(near));
+  assert(Math.abs(far.zoom - near.zoom) < 0.05, `${far.zoom} against ${near.zoom}`);
 });

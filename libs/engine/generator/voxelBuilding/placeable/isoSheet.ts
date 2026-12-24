@@ -7,6 +7,7 @@
  *   lvl_<id>_2, _3  over it: the roof and the pieces of levels 2 and 3 (buildings that rise)
  * and, for the building site, site_<size>_0..4: the progress of a site of 1, 2 or 3 tiles a side. Pure.
  */
+import { ROCKET } from "./drawnApart.ts";
 import type { CartoonFace } from "../../../asset/cartoon/render.ts";
 import { SMOKE_PART } from "../kits/worksMoving.ts";
 import { movingOf } from "../kits/hameau.ts";
@@ -22,6 +23,8 @@ import { finished } from "./isoHomes.ts";
 import { footprintSize, placeableFaces, type PlaceOpts, variantOf } from "./placeable.ts";
 
 const SEED = 1;
+/** The rocket is a picture of its pad's footprint, laid over it: its size, and where its stand is in that footprint. */
+const ROCKET_SIZE = 1.55, ROCKET_STAND = [2.4, 2, 0.36], PAD = "pas_de_tir";
 export const FILLS = [25, 50, 75, 100];
 export const FRAMES = 4;
 /** What shines at night, and in which colour. */
@@ -40,8 +43,13 @@ function rotate(v: Vec3, axis: Vec3, angle: number): Vec3 {
 function facesOf(id: string, o: Partial<PlaceOpts>): ColoredFace[] {
   const { w, h } = footprintSize(id, o.size);
   // some are drawn anew for the iso game, at the size of its trains, its plane and its persons
-  return isoWork(id, o.fill) ?? isoBlock(id) ?? isoDress(id, placeableFaces(id, { x: 0, y: 0, r: 0, seed: SEED, ...o }).filter((f) => f.part !== SMOKE_PART), w, h);
+  const faces = isoWork(id, o.fill) ?? isoBlock(id) ?? isoDress(id, placeableFaces(id, { x: 0, y: 0, r: 0, seed: SEED, ...o }).filter((f) => f.part !== SMOKE_PART), w, h);
+  return id === ROCKET ? onStand(faces) : faces;
 }
+
+/** The rocket of the iso game: as tall as the tower of its pad, where the stand of the pad is (isoWorks.ts). */
+const onStand = <F extends CartoonFace>(faces: F[]): F[] =>
+  faces.map((f) => ({ ...f, pts: f.pts.map((p): Vec3 => [p[0] * ROCKET_SIZE + ROCKET_STAND[0], p[1] * ROCKET_SIZE + ROCKET_STAND[1], p[2] * ROCKET_SIZE + ROCKET_STAND[2]]) }));
 
 function siteRows(): SheetRow[] {
   // one stretch for the whole site, so that it rises evenly
@@ -52,11 +60,11 @@ function siteRows(): SheetRow[] {
 }
 
 function modelRows(id: string, dress?: Dress): SheetRow[] {
-  const { w, h } = footprintSize(id), at = (fill?: number) => facesOf(id, { fill });
+  const { w, h } = footprintSize(id === ROCKET ? PAD : id), at = (fill?: number) => facesOf(id, { fill });
   const fills = id !== "chantier" && JSON.stringify(at(0)) !== JSON.stringify(at(100));
   const faces = at(fills ? 0 : undefined), bld = `bld_${id}`;
   // as tall as the persons of the iso game want it: one stretch for all the pictures of the model
-  const tall = heighten(id);
+  const tall = heighten(id === ROCKET ? PAD : id);
   const row = (label: string, more: Partial<SheetRow> = {}): SheetRow => {
     const made: SheetRow = { label, faces, w, h, ...more };
     const risen = stretched(id, made.faces, tall);

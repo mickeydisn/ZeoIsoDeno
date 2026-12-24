@@ -29,6 +29,8 @@ export function filmOf(s: GameState): Snapshot[] {
 export class EndScreen {
   readonly root = h("div", { class: "ln-end", hidden: true });
   private timer = 0;
+  /** A real picture of the town, shown in the place of the little map and its timelapse (Iso game 2). */
+  picture: (() => HTMLCanvasElement) | null = null;
 
   constructor(private travel: () => void = () => {}) {
     for (const type of ["pointerdown", "wheel", "keydown"]) this.root.addEventListener(type, (e) => e.stopPropagation());
@@ -44,8 +46,10 @@ export class EndScreen {
   }
 
   private show(s: GameState, rules: Rules, done: () => void): void {
-    const film = filmOf(s);
+    const shot = this.picture?.();
+    const film = shot ? [] : filmOf(s);
     const canvas = h("canvas", { width: 520, height: 520 }) as HTMLCanvasElement;
+    shot?.classList.add("ln-shot");
     const when = h("p", {});
     let at = 0;
     const step = () => {
@@ -65,14 +69,14 @@ export class EndScreen {
     };
     this.root.replaceChildren(h("section", { class: "ln-box" },
       h("h1", {}, "La capsule est partie !"),
-      film.length ? h("div", { class: "ln-film" }, canvas, when) : null,
+      shot ?? (film.length ? h("div", { class: "ln-film" }, canvas, when) : null),
       h("div", { class: "ln-big" }, ...big.map(([k, v]) => h("div", {}, h("b", {}, v), h("span", {}, k)))),
       h("table", {}, ...small.map(([k, v]) => h("tr", {}, h("th", {}, k), h("td", {}, v)))),
       h("p", { class: "ln-ages" }, line.map(([k, v]) => `${k} : ${v}`).join("  →  ")),
       h("div", { class: "ln-buttons" },
         h("button", { type: "button", class: "ln-continue", onclick: close }, "Continuer la partie"),
         rules.planets?.length ? h("button", { type: "button", class: "ln-travel", onclick: () => (close(), this.travel()) }, "Partir vers...") : null,
-        film.length ? h("button", { type: "button", class: "ln-keep", onclick: () => keepPicture(canvas, film) }, "Garder une image") : null)));
+        shot || film.length ? h("button", { type: "button", class: "ln-keep", onclick: () => shot ? save(shot) : keepPicture(canvas, film) }, "Garder une image") : null)));
     this.root.hidden = false;
     step();
     // reduced motion: the last image only
@@ -90,5 +94,9 @@ function keepPicture(shown: HTMLCanvasElement, film: Snapshot[]): void {
   const picture = document.createElement("canvas");
   picture.width = picture.height = shown.width;
   drawSnapshot(picture.getContext("2d")!, picture.width, film, film.length - 1);
+  save(picture);
+}
+
+function save(picture: HTMLCanvasElement): void {
   h("a", { href: picture.toDataURL("image/png"), attrs: { download: "zeoiso-village.png" } }).click();
 }
