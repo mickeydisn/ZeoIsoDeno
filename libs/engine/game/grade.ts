@@ -2,7 +2,8 @@
  * The relief under paths and rails (game version 2). A line is laid on whole levels: a path tile is flat and its
  * neighbours differ by one level (two where nothing can be graded); a rail changes level only by one ramp, one level over two tiles, on a
  * straight run. The levels chosen move the least ground, and the shoulders are eased by steps of one level.
- * Nothing under a building, on water or under another line is ever moved. Pure.
+ * Nothing under a building, on water, under another line or under a town (`kept`) is ever moved. A path climbing
+ * beside another one puts its steps on the same row, and its sides follow. Pure.
  */
 import { tileKey } from "./graph.ts";
 import type { GameState, PathKind, Point } from "./types.ts";
@@ -22,6 +23,12 @@ const CLIMB = 8;
 /** A high line is lengthened by this many tiles at most on each bank, to climb. */
 const ROOM = 16;
 const HARD = 100;
+/** What a path out of step with the one beside costs, per level: over 1, so a step moves for one level of earth a tile. */
+const ALIGN = 1.5;
+/** The path beside is followed when it climbs within this many tiles: far enough not to stop halfway, a dip and a step. */
+const ALIGN_ALONG = 32;
+/** The sides follow this many tiles out, all along the path beside and this far before and after a step. */
+const ALIGN_OUT = 3;
 
 /** The way UP of a ramp: NE is +x, NW is +y, SW is -x, SE is -y. */
 export type Way = "NE" | "NW" | "SW" | "SE";
@@ -87,6 +94,8 @@ export interface GradeLand {
   water(x: number, y: number): boolean;
   /** A building stands there (or the ground cannot be moved). */
   built(x: number, y: number): boolean;
+  /** Ground that never moves but that a line may run over, at its level: a town's houses and streets. */
+  kept?(x: number, y: number): boolean;
   /** The line already laid there, or null. */
   line(x: number, y: number): { rail: boolean; ramp?: { half: "low" | "high"; up: Way } } | null;
   /** The level of the high deck laid there. */
@@ -138,6 +147,8 @@ interface Cell {
   level: boolean;
   /** Under a high bridge: the lowest deck over this water (-Infinity on the land). */
   floor?: number;
+  /** A path: the levels of the paths running and climbing beside it, to fall in step with. */
+  beside?: number[];
   /** The line comes up to a viaduct: on arches as far as it can (`arches`), else on an earth bank. */
   climb?: "arches" | "bank";
 }
@@ -174,7 +185,9 @@ function readCells(rail: boolean, cells: Point[], land: GradeLand, joins: boolea
       // a path only goes over what is there: the ramp of a rail is level ground to it
       if (!rail) phase = FLAT;
       cell.held = { level: land.deck?.(at.x, at.y) ?? cell.ground, phase };
-    }
+    } else if (!here && !cell.water && land.kept?.(at.x, at.y)) cell.held = { level: cell.ground, phase: FLAT };
+    const from = cells[i - 1] ?? at, to = cells[i - 1] ? at : cells[i + 1] ?? at;
+    if (!rail && !cell.held) cell.beside = besides(at, to.x - from.x, to.y - from.y, own, land, cell.ground);
     for (const [dx, dy] of SIDES) {
       const x = at.x + dx, y = at.y + dy, other = own.has(tileKey(x, y)) ? null : land.line(x, y);
       if (!other || other.rail !== rail) continue;
@@ -187,6 +200,29 @@ function readCells(rail: boolean, cells: Point[], land: GradeLand, joins: boolea
     }
     return cell;
   });
+}
+
+/**
+ * The levels of the paths that run beside `at`, along (dx, dy), and climb near there: at most one level off the
+ * ground, so falling in step never moves more than one level of earth a tile.
+ */
+function besides(at: Point, dx: number, dy: number, own: Set<string>, land: GradeLand, ground: number): number[] {
+  const out: number[] = [];
+  const path = (x: number, y: number) => !own.has(tileKey(x, y)) && land.line(x, y)?.rail === false;
+  for (const [x, y] of [[at.x - dy, at.y + dx], [at.x + dy, at.y - dx]]) {
+    if (!path(x, y)) continue;
+    const level = land.level(x, y);
+    const climbs = (way: number) => {
+      for (let k = 1; k <= ALIGN_ALONG; k++) {
+        const a = x + dx * k * way, b = y + dy * k * way;
+        if (!path(a, b)) return false;
+        if (land.level(a, b) !== level) return true;
+      }
+      return false;
+    };
+    if (Math.abs(level - ground) <= 1 && (climbs(1) || climbs(-1))) out.push(level);
+  }
+  return out;
 }
 
 /** What it costs to lay the cell at this level and phase; Infinity: not possible. */
@@ -209,7 +245,8 @@ function cost(c: Cell, phase: number, level: number, end: boolean, rail: boolean
     return Math.abs(level - c.ground) > CLIMB ? Infinity : Math.abs(level - c.ground) + (c.climb === "arches" ? CLIMB : 0);
   }
   if (isBridge(c, level, end)) return phase === FLAT ? BRIDGE_DEPTH + off * HARD : Infinity;
-  return Math.abs(level - c.ground) > MAX_CUT ? Infinity : Math.abs(level - c.ground) + off * HARD;
+  const step = c.floor === undefined ? (c.beside?.reduce((n, v) => n + Math.abs(level - v), 0) ?? 0) * ALIGN : 0;
+  return Math.abs(level - c.ground) > MAX_CUT ? Infinity : Math.abs(level - c.ground) + off * HARD + step;
 }
 
 // the way up to a high bridge is an earth bank as high as can be, then arches
@@ -350,8 +387,8 @@ function nearSide(line: Point[]): Set<string> {
 }
 
 /** Eases the ground around the tiles moved, by steps of one level, until it meets the land (`reach` tiles away at most). No earth is added on the `open` tiles. */
-export function shoulders(moved: { x: number; y: number; lo: number; hi: number }[], kept: Set<string>, land: GradeLand, reach = MAX_CUT, open?: Set<string>): Change[] {
-  const out: Change[] = [], done = new Set(kept), far = moved.map(() => 0);
+export function shoulders(moved: { x: number; y: number; lo: number; hi: number; far?: number }[], kept: Set<string>, land: GradeLand, reach = MAX_CUT, open?: Set<string>): Change[] {
+  const out: Change[] = [], done = new Set(kept), far = moved.map((m) => m.far ?? 0);
   for (let i = 0; i < moved.length; i++) {
     const m = moved[i];
     // on a long slope the step would never meet the land: it stops
@@ -364,12 +401,44 @@ export function shoulders(moved: { x: number; y: number; lo: number; hi: number 
       if (to === from || (to > from && open?.has(k))) continue;
       done.add(k);
       // never under a building, water or another line: the step stays, as a wall
-      if (land.built(x, y) || land.water(x, y) || land.line(x, y) || Math.abs(to - from) > MAX_CUT) continue;
+      if (land.built(x, y) || land.kept?.(x, y) || land.water(x, y) || land.line(x, y) || Math.abs(to - from) > MAX_CUT) continue;
       out.push({ x, y, from, to });
       moved.push({ x, y, lo: to, hi: to });
       far.push(far[i] + 1);
     }
   }
+  return out;
+}
+
+/**
+ * Where a path climbs beside another, the ground at its sides steps on the same row: the tiles one level off,
+ * straight out of each side, take the level of the path. Never one that would stand two levels from what stays.
+ */
+function inStep(line: Point[], levels: number[], read: Cell[], own: Set<string>, land: GradeLand): { x: number; y: number; from: number; to: number; far: number }[] {
+  if (!read.some((c) => c.beside?.length)) return [];
+  const steps = line.flatMap((_, i) => i && levels[i] !== levels[i - 1] ? [i] : []);
+  const out: { x: number; y: number; from: number; to: number; far: number }[] = [], done = new Set(own);
+  const stays = (x: number, y: number) => land.built(x, y) || !!land.kept?.(x, y) || !!land.line(x, y);
+  line.forEach((at, i) => {
+    if (!read[i].beside?.length && !steps.some((s) => i >= s - ALIGN_OUT && i < s + ALIGN_OUT)) return;
+    const o = line[i - 1] ?? line[i + 1], level = levels[i];
+    const [dx, dy] = o.y === at.y ? [0, 1] : [1, 0];
+    for (const way of [1, -1]) {
+      for (let k = 1, far = 0; far < ALIGN_OUT; k++) {
+        const x = at.x + dx * k * way, y = at.y + dy * k * way, key = tileKey(x, y);
+        if (own.has(key)) continue;
+        const from = land.level(x, y);
+        // over the path beside, to its other side
+        if (k <= ALIGN_OUT && from === level && land.line(x, y)?.rail === false) continue;
+        far++;
+        if (stays(x, y) || land.water(x, y) || Math.abs(from - level) > 1) break;
+        if (from === level || done.has(key)) continue;
+        if (SIDES.some(([a, b]) => stays(x + a, y + b) && Math.abs(land.level(x + a, y + b) - level) > 1)) break;
+        done.add(key);
+        out.push({ x, y, from, to: level, far });
+      }
+    }
+  });
   return out;
 }
 
@@ -388,7 +457,7 @@ export function gradeLine(kind: PathKind, cells: Point[], land: GradeLand, { hig
     return { levels: [], ramps: [], change: [], bridges: [], refused, ...(room ? { room } : {}) };
   }
   if (!found) return { levels: [], ramps: [], change: [], bridges: [], refused: why(rail, line, land, read) };
-  return finish(cells, line, read, found, land, high);
+  return finish(cells, line, read, found, land, high, false, rail);
 }
 
 /** A line of rails that comes up to the deck of a viaduct: like a high bridge, it starts on the ground and has its ramps. */
@@ -398,7 +467,7 @@ function gradeClimb(line: Point[], land: GradeLand, high: boolean): Grade {
   const before = deck(line[0]) ? [] : deckBeside(line.slice(0, 1), deck), after = line.length === 1 && before.length || deck(line[line.length - 1]) ? [] : deckBeside(line.slice(-1), deck);
   const all = [...before, ...line, ...after], read = readCells(true, all, land, true, high, climb), found = solve(true, read);
   if (found) {
-    const made = finish(all, all, read, found, land, high, true);
+    const made = finish(all, all, read, found, land, high, true, true);
     return { ...made, levels: made.levels.slice(before.length, before.length + line.length), viaduct: true };
   }
   const room = roomFor(true, all, land, high, climb), missing = room?.missing.filter((c) => !deck(c)) ?? [];
@@ -410,10 +479,10 @@ const deckBeside = (cells: Point[], deck: (c: Point) => boolean): Point[] =>
   cells.flatMap((c) => SIDES.map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy }))).filter(deck).slice(0, 1);
 
 /** The levels found, as what is to be laid and moved. */
-function finish(cells: Point[], line: Point[], read: Cell[], found: { level: number; phase: number }[], land: GradeLand, high: boolean, climbs = false): Grade {
+function finish(cells: Point[], line: Point[], read: Cell[], found: { level: number; phase: number }[], land: GradeLand, high: boolean, climbs = false, rail = false): Grade {
   const n = line.length;
   const levels = found.map((f) => f.level), ramps: Ramp[] = [], bridges: Point[] = [], change: Change[] = [];
-  const moved: { x: number; y: number; lo: number; hi: number }[] = [], kept = new Set(cells.map((c) => tileKey(c.x, c.y)));
+  const moved: { x: number; y: number; lo: number; hi: number; far?: number }[] = [], kept = new Set(cells.map((c) => tileKey(c.x, c.y)));
   const put = (at: Point, level: number, hi: number, ground: number) => {
     if (level === ground) return;
     change.push({ x: at.x, y: at.y, from: ground, to: level });
@@ -437,13 +506,20 @@ function finish(cells: Point[], line: Point[], read: Cell[], found: { level: num
     const near = (from: Map<string, number>) => SIDES.map(([dx, dy]) => from.get(tileKey(c.x + dx, c.y + dy))).find((v) => v !== undefined);
     const beside = near(middle) ?? near(laid);
     const ground = land.level(c.x, c.y);
-    const level = land.line(c.x, c.y) || land.built(c.x, c.y) || land.water(c.x, c.y) || beside === undefined ? ground : beside;
+    const level = land.line(c.x, c.y) || land.built(c.x, c.y) || land.kept?.(c.x, c.y) || land.water(c.x, c.y) || beside === undefined ? ground : beside;
     laid.set(tileKey(c.x, c.y), level);
     levels.push(level);
     const over = land.water(c.x, c.y);
     if (over) bridges.push(c);
     if (high && over && beside !== undefined) levels[levels.length - 1] = beside, laid.set(tileKey(c.x, c.y), beside);
     else put(c, level, level, ground);
+  }
+  if (!rail && !high) {
+    for (const { x, y, from, to, far } of inStep(line, levels, read, kept, land)) {
+      kept.add(tileKey(x, y));
+      change.push({ x, y, from, to });
+      moved.push({ x, y, lo: to, hi: to, far });
+    }
   }
   // the arches of a high line are looked at from the near side: no earth is heaped up there
   const open = high || climbs ? nearSide(line) : undefined;

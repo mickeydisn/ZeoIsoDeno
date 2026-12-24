@@ -86,7 +86,11 @@ export class GameLand {
     if (opts.townSize) this.townSize = opts.townSize;
     if (opts.earthworks) {
       this.earthworks = true;
-      this.view.grade = (kind, tiles, s, o) => gradeLine(kind, tiles, this.gradeLand(s), o);
+      // a line runs over a town's streets and houses at their level, and moves none of them
+      this.view.grade = (kind, tiles, s, o) => {
+        const town = this.townTiles(s);
+        return gradeLine(kind, tiles, { ...this.gradeLand(s), kept: (x, y) => town.has(key(x, y)) }, o);
+      };
       this.view.plot = (cells, s, r) => gradePlot(cells, this.gradeLand(s), { r });
       this.view.canal = (tiles, s, on) => on ? planCanal(tiles, s, this.canalLand(s)) : planFill(tiles, s, (at) => this.canalLand(at));
       this.view.town = (site, s) => this.siteRefused(site, s);
@@ -237,12 +241,17 @@ export class GameLand {
     });
   }
 
-  /** What a canal asks of the land besides (game/canal.ts). */
-  private canalLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns" | "decks" | "canals">): CanalLand {
-    const homes = new Set((s.towns ?? []).flatMap((t) => {
+  /** The tiles of the houses and streets of the towns. */
+  private townTiles(s: { towns?: Town[] }): Set<string> {
+    return new Set((s.towns ?? []).flatMap((t) => {
       const plan = townPlan(t, this.townSize, (x, y) => this.wetTile(x, y));
       return [...Object.keys(plan.paving), ...plan.things.flatMap((h) => Array.from({ length: h.w * h.h }, (_, i) => key(h.x + i % h.w, h.y + Math.floor(i / h.w))))];
     }));
+  }
+
+  /** What a canal asks of the land besides (game/canal.ts). */
+  private canalLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns" | "decks" | "canals">): CanalLand {
+    const homes = this.townTiles(s);
     return {
       ...this.gradeLand(s),
       town: (x, y) => homes.has(key(x, y)),
