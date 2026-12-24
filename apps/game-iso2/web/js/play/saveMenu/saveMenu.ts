@@ -55,6 +55,7 @@ export function saveMenu(jeu: GameIso, store: KeyedStore): PageMenus {
       label: "Mode création",
       note: "Un monde à part, pour bâtir librement, sans les règles. Ta partie n'est pas touchée.",
       where: ["title"],
+      last: true,
       go() {
         jeu.session?.save();
         location.href = "./create.html";

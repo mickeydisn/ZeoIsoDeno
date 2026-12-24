@@ -24,7 +24,7 @@ export interface PageWindow {
 }
 
 export type PageEntry =
-  & { label: string; where: ("title" | "pause")[]; /** A short line under the button. */ note?: string }
+  & { label: string; where: ("title" | "pause")[]; /** A short line under the button. */ note?: string; /** Below every button of the screen. */ last?: boolean }
   & (
     /** Opens a window of the menus, under `title`. */
     | { title: string; open(window: PageWindow): void; go?: undefined }

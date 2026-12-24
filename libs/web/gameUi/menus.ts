@@ -174,8 +174,8 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   const blocking = () => leaving || view !== "none" || modal !== null || research.isOpen || orders.isOpen;
 
   /** The page's own buttons of this screen. */
-  const own = (where: "title" | "pause") =>
-    (page.entries ?? []).filter((e) => e.where.includes(where)).flatMap((e) => [
+  const own = (where: "title" | "pause", last = false) =>
+    (page.entries ?? []).filter((e) => e.where.includes(where) && !!e.last === last).flatMap((e) => [
       btn(e.label, () => e.go ? e.go() : openPage(e), "big"),
       ...(e.note ? [h("span", { class: "ng-where ng-note" }, e.note)] : []),
     ]);
@@ -250,6 +250,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       btn("Sauvegardes", () => openModal("saves"), "big"),
       btn("Paramètres", () => openModal("settings"), "big"),
       btn("Livre de la civilisation", () => openModal("livre"), "big"),
+      ...own("title", true),
     );
     (titleMenu.querySelector("button") as HTMLButtonElement).disabled = !s && !(jeu.session && !jeu.free);
     setView("title");
@@ -386,6 +387,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       }, "big")] : []),
       btn("Livre de la civilisation", () => openModal("livre"), "big"),
       btn("Sauver et revenir au titre", () => backToTitle(), "big"),
+      ...own("pause", true),
     );
     setView("pause");
   }
