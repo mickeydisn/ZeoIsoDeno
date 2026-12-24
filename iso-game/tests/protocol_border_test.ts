@@ -6,12 +6,15 @@
  *   `protocol/`; the one exception is the bundler entry `gameWorker.ts`, which
  *   loads the worker.
  *
+ * - every message a page builds with `msgToWorker` has a handler in the worker
+ *   (else a page that waits for the answer waits for ever).
+ *
  * Only `import … from` / `import(…)` specifiers are checked, so comments that
  * name a path do not count.
  *
  *   deno test -A iso-game/tests
  */
-import { assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { dirname, fromFileUrl, join, relative, resolve, SEPARATOR } from "jsr:@std/path@1";
 
 const GAME = resolve(dirname(fromFileUrl(import.meta.url)), "..");
@@ -69,6 +72,23 @@ Deno.test("web app imports the engine only from iso-game/protocol/", async () =>
         if (t.startsWith(GAME + SEPARATOR) && !t.startsWith(protocol + SEPARATOR)) {
           bad.push(`${relative(ROOT, file)}: ${spec}`);
         }
+      }
+    }
+  }
+  assertEquals(bad, []);
+});
+
+Deno.test("every message of the pages has a handler in the worker", async () => {
+  const handled = new Set<string>();
+  for await (const file of tsFiles(GAME)) {
+    for (const m of (await Deno.readTextFile(file)).matchAll(/gameAction\s*(?:<[^()]*>)?\s*\(\s*"(\w+)"/g)) handled.add(m[1]);
+  }
+  assert(handled.size > 20, "the handlers were not found");
+  const bad: string[] = [];
+  for (const web of PAGES) {
+    for await (const file of tsFiles(web)) {
+      for (const m of (await Deno.readTextFile(file)).matchAll(/\bmsgToWorker\.(\w+)\(/g)) {
+        if (!handled.has(m[1])) bad.push(`${relative(ROOT, file)}: ${m[1]}`);
       }
     }
   }

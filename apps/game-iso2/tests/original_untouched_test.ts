@@ -17,7 +17,7 @@ const ORIGINAL = `${ROOT}/apps/game-iso`;
  * js/menu/sections/worldsMenu.ts, js/menu/dialogs/worlds/, and in js/main.ts its tab, the message after
  * a load. The saves themselves are kept in the browser (libs/web/saves).
  */
-const FILES = "0f0b49a2fcc0bb28edffed285a9df6b3df25ca78f3ed529b416302cadfe2b0cc";
+const FILES = "d31fb7fb5f2a1d028f69046f10e04c5de772133c99df0bd8e9ae4df4fcafb2f0";
 
 async function files(dir: string, under = ""): Promise<string[]> {
   const found: string[] = [];

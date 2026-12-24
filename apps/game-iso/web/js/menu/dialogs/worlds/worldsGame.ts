@@ -31,11 +31,10 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /** The game writes a change about 1 s later: have it write now. */
 export async function flushWorld(game: Game): Promise<void> {
   const done = await Promise.race([
-    game.handler.sendMessageWithResponse(msgToWorker.syncNow({})).then(() => true),
+    game.handler.sendMessageWithResponse(msgToWorker.saveNow({})).then(() => true),
     wait(FLUSH_MAX).then(() => false),
   ]);
   if (!done) throw new Error("The game did not finish writing the world. Try again in a moment.");
-  await wait(300); // a write that was already running ends
 }
 
 /**

@@ -4,7 +4,7 @@
  * tick and the same tile actions as the iso game.
  *
  *   page -> worker: viewInit, viewStop, viewRegion, viewSelect, editTile,
- *                   resetTiles, placeCity
+ *                   resetTiles, placeCity, saveNow
  *   worker -> page: worldReady, regionTiles, cellDetail, entities
  */
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
@@ -444,6 +444,19 @@ const placeCity: TGameHandlerAction<EventPlaceCity> = gameAction<
 
 // -------------------------------------
 
+export interface EventSaveNow extends TBaseMessage<"saveNow"> {}
+
+/** Writes the waiting changes to the browser database now; answers once they are written. */
+const saveNow: TGameHandlerAction<EventSaveNow> = gameAction<EventSaveNow>(
+  "saveNow",
+  async (_data: EventSaveNow, ctx: Ctx) => {
+    await ctx.services.persistence.flushSaveQueue();
+    return true;
+  },
+);
+
+// -------------------------------------
+
 export const worldViewHandlers = [
   viewInit,
   viewStop,
@@ -452,4 +465,5 @@ export const worldViewHandlers = [
   editTile,
   resetTiles,
   placeCity,
+  saveNow,
 ] as const;

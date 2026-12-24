@@ -10,7 +10,7 @@ export class MapWebPersistence {
   private initialized = false;
   private saveQueue: Map<string, { deltas: any[]; at: number }> = new Map();
   private saveTimeout: number | null = null;
-  private flushing = false;
+  private flushing: Promise<void> | null = null;
   private readonly SAVE_DEBOUNCE_MS = 1000; // Debounce saves by 1 second
 
   /** `db`: the world's IndexedDB (default: the default world's). */
@@ -56,13 +56,16 @@ export class MapWebPersistence {
 
   /**
    * Force immediate save of all queued deltas.
-   * Safe to call concurrently: only one flush loop runs at a time.
+   * Safe to call concurrently: only one flush loop runs at a time, and every
+   * caller waits for its end.
    */
-  async flushSaveQueue(): Promise<void> {
-    // Prevent concurrent flushes
-    if (this.flushing) return;
-    this.flushing = true;
+  flushSaveQueue(): Promise<void> {
+    this.flushing ??= this.drainSaveQueue();
+    return this.flushing;
+  }
 
+  private async drainSaveQueue(): Promise<void> {
+    await Promise.resolve(); // `flushing` is set before the drain can end
     try {
       // Keep draining until the queue stays empty after a pass
       while (this.saveQueue.size > 0) {
@@ -85,7 +88,7 @@ export class MapWebPersistence {
         }
       }
     } finally {
-      this.flushing = false;
+      this.flushing = null;
       // Re-arm the timeout if new entries were added while we were flushing
       if (this.saveQueue.size > 0) {
         this.saveTimeout = setTimeout(async () => {
