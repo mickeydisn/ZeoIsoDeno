@@ -31,9 +31,11 @@
         <input type="search" id="search" list="searchList" placeholder="Search name or id, then Enter">
         <datalist id="searchList"></datalist>
         <button id="btnSearchFocus" title="Show only what is around the node searched for">Focus</button>
-        <select id="mode" title="View"><option value="live">Live graph</option><option value="columns">Columns</option></select>
+        <select id="mode" title="View"><option value="map">Map</option><option value="live">Live graph</option><option value="columns">Columns</option></select>
+        <select id="order" title="Order by (inside each age)"><option value="step">Order by: production step</option><option value="type">Order by: type</option><option value="name">Order by: name</option><option value="linked">Order by: most linked</option></select>
         <select id="depth" title="Highlight depth"><option value="1">1 step</option><option value="2">2 steps</option><option value="99">All links</option></select>
         <label class="check" title="Only the nodes with a problem and their neighbours"><input type="checkbox" id="problemsOnly">Problems only</label>
+        <button id="btnResetLayout" title="Put the dots moved by hand back">Reset layout</button>
         <button id="btnFit">Fit</button>
         <button id="btnCheck">Check tree</button>
       </div>
@@ -44,8 +46,8 @@
     <h2>Ages</h2><div id="ageFilter"></div>
     <h2>Types</h2><div id="typeFilter"></div>
   </aside>
-  <main class="g-stage"><svg id="svg" hidden></svg>
-    <canvas id="live"></canvas>
+  <main class="g-stage"><svg id="svg"></svg>
+    <canvas id="live" hidden></canvas>
     <div id="localBar" hidden>
       <button id="btnBack" type="button">← Back</button>
       <b id="localName"></b>
@@ -58,27 +60,29 @@
       <label>Link thickness<input type="range" data-setting="linkWidth" min="0.3" max="4" step="0.1"></label>
       <label>Centre force<input type="range" data-setting="centre" min="0" max="0.3" step="0.01"></label>
       <label>Repel force<input type="range" data-setting="repel" min="40" max="900" step="10"></label>
-      <label>Link force<input type="range" data-setting="link" min="0" max="1.5" step="0.05"></label>
+      <label>Data links<input type="range" data-setting="dataLinks" min="0" max="2" step="0.05"></label>
+      <label>Hidden links<input type="range" data-setting="hiddenLinks" min="0" max="1" step="0.05"></label>
       <label>Link distance<input type="range" data-setting="distance" min="20" max="250" step="5"></label>
       <label class="check"><input type="checkbox" data-setting="animate">Animate (off: freeze)</label>
       <label class="check"><input type="checkbox" data-setting="groupByAge">Group by age</label>
       <label class="check"><input type="checkbox" data-setting="icons">Icons</label>
       <button id="btnResetSettings" type="button" class="mini">Reset</button>
     </details>
-    <details id="legend">
+    <details id="legend" open>
     <summary>Legend</summary>
     <ul class="legend">
+      <li class="map-only">Left to right: what you need first, then what depends on it</li>
       <li><i class="key dot"></i>Colour: the type</li>
       <li><i class="key dot big"></i>Bigger: more links</li>
       <li><i class="key halo error">✕</i>Error</li>
       <li><i class="key halo warning">!</i>Warning</li>
       <li><i class="key halo consequence"></i>Only a consequence</li>
-      <li><i class="key line"></i>Link</li>
-      <li><i class="key line derived"></i>Columns: through hidden nodes</li>
+      <li><i class="key line"></i>Link in the data</li>
+      <li><i class="key line derived"></i>Through hidden nodes</li>
       <li><i class="key line up"></i>Comes in (arrow)</li>
       <li><i class="key line down"></i>Goes out (arrow)</li>
     </ul>
-    <p class="note">Drag dots. Double-click pins. F: local graph. Shift-click links two.</p>
+    <p class="note">Hover or click a node. Shift-click a second one to link them.</p>
     </details>
 <p id="counts" class="g-counts"></p></main>
   <aside class="g-side">

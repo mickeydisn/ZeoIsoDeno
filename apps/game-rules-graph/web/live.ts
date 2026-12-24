@@ -13,7 +13,8 @@ export interface Settings {
   linkWidth: number;
   centre: number;
   repel: number;
-  link: number;
+  dataLinks: number;
+  hiddenLinks: number;
   distance: number;
   animate: boolean;
   groupByAge: boolean;
@@ -22,7 +23,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   textFade: 0.9, nodeSize: 1, linkWidth: 1, centre: DEFAULT_FORCES.centre, repel: DEFAULT_FORCES.repel,
-  link: DEFAULT_FORCES.link, distance: DEFAULT_FORCES.distance, animate: true, groupByAge: false, icons: false,
+  dataLinks: DEFAULT_FORCES.data, hiddenLinks: DEFAULT_FORCES.hidden, distance: DEFAULT_FORCES.distance, animate: true, groupByAge: true, icons: false,
 };
 
 /** Up to this many dots, every name shows. */
@@ -81,6 +82,7 @@ export class LiveView {
       this.flight = null;
       if (drag.node) {
         const n = drag.node;
+        n.held = true;
         n.fx = (px - this.x) / this.k + drag.dx;
         n.fy = (py - this.y) / this.k + drag.dy;
         if (this.moving) {
@@ -98,6 +100,7 @@ export class LiveView {
     });
     const release = () => {
       const n = drag?.node;
+      if (n) n.held = false;
       if (n && drag!.moved && !n.pinned) n.fx = n.fy = undefined;
       this.sim.alphaTarget = 0;
       drag = null;
@@ -168,6 +171,8 @@ export class LiveView {
   }
 
   draw(scene: Scene): void {
+    // the canvas may just have been shown: its size is needed now
+    this.resize();
     const first = !this.scene;
     this.scene = scene;
     this.hover = null;
@@ -177,8 +182,9 @@ export class LiveView {
     for (const l of pull) for (const id of [l.from, l.to]) degree.set(id, (degree.get(id) ?? 0) + 1);
     this.hubs = new Set([...degree].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([id]) => id));
     if (this.settings.icons) for (const n of scene.nodes) this.load(scene.icon(n));
-    this.sim.set(scene.nodes.map((n) => ({ id: n.id, age: n.age, r: scene.radius(n.id) })), pull);
+    // the forces first: new dots start in the box of their age
     this.applyForces(few);
+    this.sim.set(scene.nodes.map((n) => ({ id: n.id, age: n.age, r: scene.radius(n.id) })), scene.links);
     this.sim.alpha = first ? 1 : Math.max(this.sim.alpha, 0.6);
     this.follow = true;
     this.flight = null;
@@ -191,9 +197,10 @@ export class LiveView {
     const s = this.settings;
     // few dots: more room, their names must not cover each other
     this.sim.forces = {
-      centre: s.centre, repel: s.repel * (few ? 3 : 1), link: s.link, distance: s.distance * (few ? 1.6 : 1),
-      groupByAge: s.groupByAge, pad: few ? 34 : 4,
+      centre: s.centre, repel: s.repel * (few ? 3 : 1), link: DEFAULT_FORCES.link, data: s.dataLinks, hidden: s.hiddenLinks, distance: s.distance * (few ? 1.6 : 1),
+      groupByAge: s.groupByAge, pad: few ? 34 : 4, aspect: this.w / Math.max(1, this.h),
     };
+    this.sim.group();
   }
 
   /** The sliders moved. */
@@ -264,9 +271,22 @@ export class LiveView {
     if (!nodes.length) return null;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const n of nodes) (x0 = Math.min(x0, n.x - n.r), x1 = Math.max(x1, n.x + n.r), y0 = Math.min(y0, n.y - n.r), y1 = Math.max(y1, n.y + n.r));
+    // the age regions and their titles count too
+    for (const r of this.regions()) (x0 = Math.min(x0, r.x), x1 = Math.max(x1, r.x + r.w), y0 = Math.min(y0, r.y - 20), y1 = Math.max(y1, r.y + r.h));
     // room for the names under the dots, and the panels in the corners
     const k = Math.min(1.6, (this.w - 140) / (x1 - x0), (this.h - 100) / (y1 - y0));
     return { x: this.w / 2 - (x0 + x1) / 2 * k, y: this.h / 2 - (y0 + y1) / 2 * k, k };
+  }
+
+  /** The titled box around the dots of each age, where they are now. */
+  regions(): { age: number; x: number; y: number; w: number; h: number }[] {
+    return [...this.sim.cells.keys()].flatMap((age) => {
+      const own = this.sim.nodes.filter((n) => n.age === age);
+      if (!own.length) return [];
+      const x0 = Math.min(...own.map((n) => n.x)) - 40, x1 = Math.max(...own.map((n) => n.x)) + 40;
+      const y0 = Math.min(...own.map((n) => n.y)) - 40, y1 = Math.max(...own.map((n) => n.y)) + 40;
+      return [{ age, x: x0, y: y0, w: x1 - x0, h: y1 - y0 }];
+    });
   }
 
   fit(): void {
@@ -341,17 +361,33 @@ export class LiveView {
     const size = (n: SimNode) => Math.max(1.5, this.radius(n) * this.k);
     const dim = this.dim, lit = this.lit;
 
-    // links at rest: one path, thin and faint
-    c.beginPath();
-    for (const l of scene.links) {
-      if (l.common) continue;
-      const a = sim.node(l.from), b = sim.node(l.to);
-      if (a && b) (c.moveTo(sx(a), sy(a)), c.lineTo(sx(b), sy(b)));
+    // the age regions behind
+    const regions = this.regions();
+    for (const r of regions) {
+      c.globalAlpha = 1;
+      c.fillStyle = "rgba(226,165,58,.05)";
+      c.strokeStyle = "rgba(226,165,58,.25)";
+      c.lineWidth = 1;
+      c.beginPath();
+      c.roundRect(this.x + r.x * this.k, this.y + r.y * this.k, r.w * this.k, r.h * this.k, 90 * this.k);
+      c.fill();
+      c.stroke();
     }
-    c.strokeStyle = "#a8b097";
-    c.lineWidth = s.linkWidth;
-    c.globalAlpha = Math.max(0.12, Math.min(0.45, 60 / (scene.links.length || 1))) * (1 - 0.9 * dim);
-    c.stroke();
+
+    // links at rest: thin and faint, fainter still between two ages
+    const alpha = Math.max(0.12, Math.min(0.45, 60 / (scene.links.length || 1))) * (1 - 0.9 * dim);
+    for (const across of [false, true]) {
+      c.beginPath();
+      for (const l of scene.links) {
+        if (l.common) continue;
+        const a = sim.node(l.from), b = sim.node(l.to);
+        if (a && b && (sim.cells.size > 0 && a.age !== b.age) === across) (c.moveTo(sx(a), sy(a)), c.lineTo(sx(b), sy(b)));
+      }
+      c.strokeStyle = "#a8b097";
+      c.lineWidth = s.linkWidth;
+      c.globalAlpha = across ? alpha * 0.3 : alpha;
+      c.stroke();
+    }
 
     // the highlighted links, with arrows and, through hidden nodes, what they carry
     const names: [string, number, number][] = [];
@@ -465,6 +501,11 @@ export class LiveView {
       text(label.length > 30 ? label.slice(0, 29) + "…" : label, x, y, alpha, n.id === centre || m.focus.includes(n.id) || (small && !dim), n.id === centre);
     }
     for (const [value, x, y] of names) text(value, x, y, dim, false, false, "#cfc7ae");
+    for (const r of regions) {
+      const label = scene.regions.find((g) => g.age === r.age)?.label ?? `Age ${r.age}`;
+      const short = label.length * 7 < r.w * this.k ? label : label.split(" :")[0];
+      text(short, this.x + (r.x + r.w / 2) * this.k, this.y + r.y * this.k - 5, 1, true, true, "#e2a53a");
+    }
     c.globalAlpha = 1;
   }
 }

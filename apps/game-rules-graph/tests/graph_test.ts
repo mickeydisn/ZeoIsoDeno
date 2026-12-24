@@ -14,6 +14,7 @@ import { LINK_FIELDS } from "../web/model/links.ts";
 import { drawLinks } from "../web/model/derived.ts";
 import { defaultFilters, neighbourhood, visibleIds } from "../web/model/filters.ts";
 import { Simulation } from "../web/model/sim.ts";
+import { crossings, type Order, regionLayout } from "../web/model/regions.ts";
 import { frenchMessage } from "../web/model/names.ts";
 
 const realFiles = async (): Promise<PhaseFiles> =>
@@ -171,7 +172,7 @@ Deno.test("derived links: through hidden nodes only, to the first visible one", 
   const a1 = f.a1 as { builds: Record<string, unknown>[] };
   a1.builds.push({ id: "shed", name: "Remise", cost: [{ id: "plank", n: 2 }] });
   const g = buildGraph(f);
-  assertEquals(drawLinks(g, new Set(["build:slab", "build:shed"])), [{ from: "build:slab", to: "build:shed", derived: true, via: ["Planche"], common: false }]);
+  assertEquals(drawLinks(g, new Set(["build:slab", "build:shed"])), [{ from: "build:slab", to: "build:shed", derived: true, via: ["Planche"], common: false, users: 2 }]);
   // with the item shown, the path stops there
   const more = drawLinks(g, new Set(["build:slab", "item:plank", "build:shed"]));
   assertEquals(more.map((l) => `${l.from}>${l.to}:${l.derived}`).sort(), ["build:slab>item:plank:true", "item:plank>build:shed:false"]);
@@ -182,7 +183,7 @@ Deno.test("derived links on the real rules: merged, no hairball, the data untouc
   const before = JSON.stringify(g.edges);
   const links = drawLinks(g, visibleIds(g, defaultFilters()));
   assert(links.some((l) => l.derived && !l.common));
-  assert(links.filter((l) => !l.common).length < 30, String(links.filter((l) => !l.common).length));
+  assert(links.filter((l) => !l.common).length < 120, String(links.filter((l) => !l.common).length));
   assertEquals(new Set(links.map((l) => `${l.from}>${l.to}`)).size, links.length);
   assertEquals(JSON.stringify(g.edges), before);
 });
@@ -241,14 +242,69 @@ Deno.test("simulation: new content keeps the nodes in place; dots on one spot pa
   assert(Math.hypot(sim.node("a")!.x - sim.node("b")!.x, sim.node("a")!.y - sim.node("b")!.y) > 10);
 });
 
-Deno.test("links at rest: one derived link per node, the others on hover; local graph by depth", async () => {
+Deno.test("live graph links at rest: one derived link per node, the others on hover; local graph by depth", async () => {
   const g = buildGraph(await realFiles());
-  const links = drawLinks(g, visibleIds(g, defaultFilters()));
+  const links = drawLinks(g, visibleIds(g, defaultFilters()), "backbone");
   const rest = links.filter((l) => l.derived && !l.common);
   assertEquals(new Set(rest.map((l) => l.to)).size, rest.length);
   assert(rest.length > 8 && rest.length < 25, String(rest.length));
   const one = neighbourhood(g, "item:rope", 1), two = neighbourhood(g, "item:rope", 2);
   assert(one.size > 5 && two.size > one.size && [...one].every((id) => two.has(id)));
+});
+
+Deno.test("map order: left to right by production step, no overlap, stable, no more crossings than by name", async () => {
+  const g = buildGraph(await realFiles());
+  const every = [...new Set(g.nodes.map((n) => n.age))];
+  for (const [ages, types] of [[[1], ["build"]], [[1, 2, 3], ["build"]], [[1, 2, 3], ["build", "item"]], [every, ["build"]]] as const) {
+    const ids = visibleIds(g, { ages: new Set(ages), types: new Set(types) });
+    const dots = [...ids].map((id) => {
+      const n = g.byId.get(id)!;
+      return { id, age: n.age, r: 20, type: n.type, name: n.label };
+    });
+    const links = drawLinks(g, ids).filter((l) => !l.common);
+    const { pos, regions } = regionLayout(dots, links, 1.4);
+    assertEquals(regionLayout([...dots].reverse(), [...links].reverse(), 1.4).pos, pos);
+    const inner = links.filter((l) => g.byId.get(l.from)!.age === g.byId.get(l.to)!.age);
+    const next = new Map<string, string[]>();
+    for (const l of inner) (next.get(l.from) ?? next.set(l.from, []).get(l.from)!).push(l.to);
+    const reaches = (from: string, to: string) => {
+      const seen = new Set([from]);
+      for (const id of seen) for (const n of next.get(id) ?? []) seen.add(n);
+      return seen.has(to);
+    };
+    let cyclic = 0;
+    for (const l of inner) {
+      if (reaches(l.to, l.from)) cyclic++;
+      else assert(pos.get(l.from)!.x < pos.get(l.to)!.x, `${l.from} > ${l.to}`);
+    }
+    const orders: Order[] = ["step", "type", "name", "linked"];
+    for (const order of orders) {
+      const other = regionLayout(dots, links, 1.4, order);
+      const at = [...other.pos.values()];
+      assertEquals(at.length, dots.length);
+      for (let i = 0; i < at.length; i++) {
+        for (let j = i + 1; j < at.length; j++) assert(Math.hypot(at[i].x - at[j].x, at[i].y - at[j].y) >= 60, order);
+      }
+      assertEquals(other.regions.map((r) => [r.x, r.y, r.w, r.h]), regions.map((r) => [r.x, r.y, r.w, r.h]));
+    }
+    const plain = regionLayout(dots, links, 1.4, "step", false).pos;
+    assert(crossings(pos, inner) <= crossings(plain, inner));
+    console.log(`ages ${ages.join()} ${types.join()}: ${dots.length} dots, ${inner.length} links inside ages (${cyclic} in cycles), crossings ${crossings(pos, inner)}, by name ${crossings(plain, inner)}`);
+  }
+});
+
+Deno.test("forces: a data link ends shorter than a hidden one; hidden weight 0 changes nothing", () => {
+  const run = (links: { from: string; to: string; derived?: boolean }[], hidden = 0.25) => {
+    const sim = new Simulation();
+    sim.forces.hidden = hidden;
+    sim.set(["a", "b"].map((id) => ({ id, age: 1, r: 8 })), links);
+    sim.alpha = 1;
+    sim.settle(1000);
+    return where(sim);
+  };
+  const length = ([a, b]: number[][]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  assert(length(run([{ from: "a", to: "b" }])) < length(run([{ from: "a", to: "b", derived: true }])));
+  assertEquals(run([{ from: "a", to: "b", derived: true }], 0), run([]));
 });
 
 Deno.test("columns wrapped to the screen: everything fits its shape, nothing overlaps", async () => {
@@ -262,4 +318,38 @@ Deno.test("columns wrapped to the screen: everything fits its shape, nothing ove
 Deno.test("issue messages use the names of the data", () => {
   const g = buildGraph(tiny());
   assertEquals(frenchMessage(g, 'item "plank" waits for recipe:plank and "ghost"'), 'item « Planche » waits for recipe « Planche » and "ghost"');
+});
+
+/** No two boxes on each other. */
+const apart = (boxes: { x: number; y: number; w: number; h: number }[]) =>
+  boxes.every((a, i) => boxes.slice(i + 1).every((b) => a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y));
+
+Deno.test("age sections: in order, apart, every dot in its own (map and live graph)", async () => {
+  const g = buildGraph(await realFiles());
+  const ids = visibleIds(g, { ages: new Set(g.nodes.map((n) => n.age)), types: new Set(["build", "item"]) });
+  const dots = [...ids].map((id) => ({ id, age: g.byId.get(id)!.age, r: 8, type: g.byId.get(id)!.type, name: id }));
+  const links = drawLinks(g, ids).filter((l) => !l.common);
+  const map = regionLayout(dots, links, 1.4);
+  const ages = map.regions.map((r) => r.age);
+  assertEquals(ages, [...ages].sort((a, b) => a - b));
+  // reading order: to the right on a row, else on a lower row
+  for (let i = 1; i < map.regions.length; i++) {
+    const a = map.regions[i - 1], b = map.regions[i];
+    assert(b.y >= a.y + a.h || (b.y === a.y && b.x >= a.x + a.w), `age ${b.age}`);
+  }
+  assert(apart(map.regions));
+  const within = (b: { x: number; y: number; w: number; h: number }, p: { x: number; y: number }) =>
+    p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+  for (const d of dots) assert(within(map.regions.find((r) => r.age === d.age)!, map.pos.get(d.id)!), d.id);
+
+  const sim = new Simulation();
+  sim.forces.groupByAge = true;
+  sim.set(dots, links);
+  sim.alpha = 1;
+  const held = sim.nodes[0];
+  held.fx = 1e6;
+  held.fy = 1e6;
+  sim.settle(1000);
+  assert(apart([...sim.cells.values()]));
+  for (const n of sim.nodes) assert(within(sim.cells.get(n.age)!, n), n.id);
 });

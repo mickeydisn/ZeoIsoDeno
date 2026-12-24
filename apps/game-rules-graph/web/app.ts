@@ -11,14 +11,17 @@ import type { Doc } from "../../game-rules/web/types.ts";
 import { type Analysis, analyze, type Issue } from "./analyzer.ts";
 import { renderDetails } from "./details.ts";
 import { buildGraph, countBy, type Graph, type GraphNode } from "./model/graph.ts";
-import { type DrawLink, drawLinks } from "./model/derived.ts";
+import { type DrawLink, drawLinks, SHOW_ALL } from "./model/derived.ts";
 import { allAges, allTypes, defaultFilters, neighbourhood, visibleIds, withNeighbours } from "./model/filters.ts";
 import { frenchMessage } from "./model/names.ts";
 import { addEntry, addLink, linkCandidates, newEntry } from "./model/edit.ts";
 import { layout, NODE_H, NODE_W } from "./model/layout.ts";
 import { type NodeType, TYPE_LABEL } from "./model/links.ts";
 import { DEFAULT_SETTINGS, LiveView, type Settings } from "./live.ts";
+import { CELL, type Order, regionLayout } from "./model/regions.ts";
 import { GraphView, type Marks, type Scene, TYPE_COLOR } from "./view.ts";
+
+const VIEW_KEY = "game-rules-graph.view.v2";
 
 export class GraphPage {
   private files: PhaseFiles = {};
@@ -37,15 +40,23 @@ export class GraphPage {
   private follows = new Set<string>();
   private degree = new Map<string, number>();
   private live = new LiveView(document.querySelector("#live")!, (id, shift) => this.pick(id, shift));
-  private columns = new GraphView(document.querySelector("#svg")!, (id, shift) => this.pick(id, shift));
+  private svgView = new GraphView(document.querySelector("#svg")!, (id, shift) => this.pick(id, shift));
   /** The local graph: only this node and what is around it, whatever the filters. */
   private local: { id: string; depth: number } | null = null;
 
+  /** The map is only computed again when what it shows changed. */
+  private mapCache: { key: string } & ReturnType<typeof regionLayout> = { key: "", pos: new Map(), regions: [] };
+
+  private get mode(): Scene["mode"] {
+    return byId<HTMLSelectElement>("mode").value as Scene["mode"];
+  }
+
   private get view(): LiveView | GraphView {
-    return byId<HTMLSelectElement>("mode").value === "columns" ? this.columns : this.live;
+    return this.mode === "live" ? this.live : this.svgView;
   }
 
   async start(): Promise<void> {
+    this.restoreMode();
     this.bind();
     this.bindSettings();
     await this.load();
@@ -158,7 +169,8 @@ export class GraphPage {
   }
 
   private radius(id: string): number {
-    return Math.min(18, 4.5 + 1.6 * Math.sqrt(this.degree.get(id) ?? 0));
+    const degree = Math.sqrt(this.degree.get(id) ?? 0);
+    return this.mode === "live" ? Math.min(18, 4.5 + 1.6 * degree) : Math.min(30, 11 + 2.4 * degree);
   }
 
   private icon(n: GraphNode): string | undefined {
@@ -169,24 +181,47 @@ export class GraphPage {
   private scene(): Scene {
     const ids = new Set([...this.filtered(), ...this.revealed]);
     const nodes = this.graph.nodes.filter((n) => ids.has(n.id));
-    const links = drawLinks(this.graph, ids);
-    const mode = byId<HTMLSelectElement>("mode").value as Scene["mode"];
-    const base = { mode, nodes, links, icon: (n: GraphNode) => this.icon(n) };
-    if (mode !== "columns") return { ...base, radius: (id) => this.radius(id), pos: new Map(), regions: [] };
-    const box = document.querySelector("#svg")!.getBoundingClientRect();
-    const edges = links.filter((l) => !l.common).map((l: DrawLink, i) => ({ id: String(i), from: l.from, to: l.to, kind: "link", field: -1, owner: l.to }));
-    const l = layout(nodes, edges, "lanes", box.width / Math.max(1, box.height));
-    const pos = new Map([...l.pos].map(([id, p]) => [id, { x: p.x + NODE_W / 2, y: p.y + NODE_H / 2 }]));
+    const mode = this.mode;
+    const links = drawLinks(this.graph, ids, mode === "live" ? "backbone" : "common");
     const ageName = (age: number) => this.graph.byId.get(`age:${age}`)?.label ?? `Age ${age}`;
-    return { ...base, radius: (id) => this.radius(id), pos, regions: l.lanes.map((b) => ({ label: ageName(b.age), x: b.x, y: b.y ?? 0, w: b.w, h: b.h ?? l.height })) };
+    const base = { mode, nodes, links, radius: (id: string) => this.radius(id), icon: (n: GraphNode) => this.icon(n) };
+    if (mode === "live") {
+      // only the names: the live view draws the regions around its dots as they move
+      return { ...base, pos: new Map(), regions: allAges(this.graph).map((age) => ({ age, label: ageName(age), x: 0, y: 0, w: 0, h: 0 })) };
+    }
+    const box = document.querySelector("#svg")!.getBoundingClientRect();
+    // the map leaves room for the legend: lay it out for what is left
+    const side = mode === "map" && byId<HTMLDetailsElement>("legend").open ? 200 : 0;
+    const aspect = Math.max(0.3, (box.width - side - 80) / Math.max(1, box.height - 60));
+    if (mode === "columns") {
+      const edges = links.filter((l) => !l.common).map((l: DrawLink, i) => ({ id: String(i), from: l.from, to: l.to, kind: "link", field: -1, owner: l.to }));
+      const l = layout(nodes, edges, "lanes", aspect);
+      const pos = new Map([...l.pos].map(([id, p]) => [id, { x: p.x + NODE_W / 2, y: p.y + NODE_H / 2 }]));
+      return { ...base, pos, regions: l.lanes.map((b) => ({ age: b.age, label: ageName(b.age), x: b.x, y: b.y ?? 0, w: b.w, h: b.h ?? l.height })) };
+    }
+    // an age with few links of its own shows them all, common materials too: its chain stays readable
+    const ageOf = new Map(nodes.map((n) => [n.id, n.age]));
+    const inside = (age: number) => links.filter((l) => ageOf.get(l.from) === age && ageOf.get(l.to) === age);
+    for (const age of new Set(ageOf.values())) {
+      const own = inside(age);
+      if (own.length <= SHOW_ALL) for (const l of own) l.common = false;
+    }
+    const order = byId<HTMLSelectElement>("order").value as Order;
+    const dots = nodes.map((n) => ({ id: n.id, age: n.age, r: this.radius(n.id), type: n.type, name: n.label }));
+    const pull = links.filter((l) => !l.common);
+    const key = JSON.stringify([dots, pull.map((l) => [l.from, l.to]), aspect.toFixed(1), order]);
+    if (key !== this.mapCache.key) this.mapCache = { key, ...regionLayout(dots, pull, aspect, order) };
+    return { ...base, order, cell: CELL.w, pos: this.mapCache.pos, regions: this.mapCache.regions.map((r) => ({ ...r, label: ageName(r.age) })) };
   }
 
   private redraw(): void {
-    const columns = this.view === this.columns;
-    document.querySelector("#svg")!.toggleAttribute("hidden", !columns);
-    byId("live").hidden = !columns ? false : true;
-    byId("settings").hidden = columns;
-    if (columns) this.live.stop();
+    const mode = this.mode, live = mode === "live";
+    document.querySelector("#svg")!.toggleAttribute("hidden", live);
+    byId("live").hidden = !live;
+    byId("settings").hidden = !live;
+    byId("btnResetLayout").hidden = byId("order").hidden = mode !== "map";
+    byId("legend").classList.toggle("in-map", mode === "map");
+    if (!live) this.live.stop();
     byId("localBar").hidden = !this.local;
     if (this.local) byId("localName").textContent = this.graph.byId.get(this.local.id)?.label ?? "";
     const scene = this.scene();
@@ -194,10 +229,17 @@ export class GraphPage {
     const derived = scene.links.filter((l) => l.derived && !l.common).length;
     const common = scene.links.filter((l) => l.common).length;
     byId("counts").textContent = `${scene.nodes.length} / ${this.graph.nodes.length} nodes, ${scene.links.length - common} links (${derived} through hidden nodes)` +
-      (common ? `, ${common} more on hover` : "") +
+      (common ? `, ${common} more ${live ? "" : "through common materials "}on hover` : "") +
       (this.graph.dangling.length ? `, ${this.graph.dangling.length} link(s) to a missing entry` : "") +
       (scene.nodes.length ? "" : ". Nothing to show: tick an age and a type.");
     this.highlight();
+  }
+
+  /** The view last chosen; the map on a first visit (a new key: nothing older forces another). */
+  private restoreMode(): void {
+    const saved = localStorage.getItem(VIEW_KEY);
+    byId<HTMLSelectElement>("mode").value = saved === "live" || saved === "columns" ? saved : "map";
+    byId<HTMLDetailsElement>("legend").open = byId<HTMLSelectElement>("mode").value !== "live";
   }
 
   private highlight(): void {
@@ -331,7 +373,10 @@ export class GraphPage {
     const KEY = "game-rules-graph.settings";
     let settings: Settings = { ...DEFAULT_SETTINGS };
     try {
-      settings = { ...settings, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+      const stored = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+      // stored before the age sections existed: its "group by age: off" was not a choice
+      if (stored.v !== 2) delete stored.groupByAge;
+      settings = { ...settings, ...stored };
     } catch { /* a broken entry: the defaults */ }
     const inputs = [...document.querySelectorAll<HTMLInputElement>("#settings input[data-setting]")];
     const show = () => {
@@ -342,7 +387,7 @@ export class GraphPage {
       }
     };
     const apply = () => {
-      localStorage.setItem(KEY, JSON.stringify(settings));
+      localStorage.setItem(KEY, JSON.stringify({ ...settings, v: 2 }));
       this.live.set({ ...settings });
     };
     for (const i of inputs) {
@@ -494,9 +539,22 @@ export class GraphPage {
     addEventListener("resize", () => {
       clearTimeout(resize);
       // the live view follows its canvas by itself
-      resize = setTimeout(() => this.view === this.columns && (this.redraw(), this.view.fit()), 200);
+      resize = setTimeout(() => this.view === this.svgView && (this.redraw(), this.view.fit()), 200);
     });
+    byId("order").onchange = () => {
+      // another order: the dots put by hand go back in it
+      this.svgView.placed.clear();
+      this.redraw();
+      this.view.fit();
+    };
+    byId("btnResetLayout").onclick = () => {
+      this.svgView.placed.clear();
+      this.redraw();
+      this.view.fit();
+    };
     byId("mode").onchange = () => {
+      localStorage.setItem(VIEW_KEY, this.mode);
+      byId<HTMLDetailsElement>("legend").open = this.mode !== "live";
       this.redraw();
       this.view.fit();
     };

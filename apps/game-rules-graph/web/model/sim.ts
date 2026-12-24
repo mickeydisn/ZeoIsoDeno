@@ -4,6 +4,9 @@
  * each other. It cools down and sleeps; heating it wakes it. No random number: the same start gives
  * the same run. Pure, no DOM.
  */
+import { linkWeight } from "./derived.ts";
+import { type Box, inside, shelve } from "./regions.ts";
+
 export interface SimNode {
   id: string;
   r: number;
@@ -16,20 +19,27 @@ export interface SimNode {
   fx?: number;
   fy?: number;
   pinned?: boolean;
+  /** Under the hand right now: it goes wherever the pointer goes. */
+  held?: boolean;
 }
 
 export interface Forces {
   centre: number;
   repel: number;
   link: number;
+  /** Weights of the two kinds of links (see linkWeight); 0: no attraction. */
+  data: number;
+  hidden: number;
   distance: number;
-  /** Soft pull of each age to its own side. */
+  /** Each age in its own box, in age order; the boxes never touch. */
   groupByAge: boolean;
+  /** Width / height of the screen, for the boxes. */
+  aspect: number;
   /** Free room around a dot (more when names must be readable). */
   pad: number;
 }
 
-export const DEFAULT_FORCES: Forces = { centre: 0.06, repel: 260, link: 0.7, distance: 60, groupByAge: false, pad: 4 };
+export const DEFAULT_FORCES: Forces = { centre: 0.06, repel: 260, link: 0.7, data: 1, hidden: 0.25, distance: 60, groupByAge: false, aspect: 1.4, pad: 4 };
 
 const MIN_ALPHA = 0.001, DECAY = 0.0228, FRICTION = 0.6, THETA2 = 0.81, FAR = 700;
 
@@ -48,10 +58,46 @@ export class Simulation {
   nodes: SimNode[] = [];
   private byId = new Map<string, SimNode>();
   private links: { a: SimNode; b: SimNode; strength: number; bias: number }[] = [];
+  private raw: { a: SimNode; b: SimNode; derived?: boolean; users?: number }[] = [];
   alpha = 0;
   /** Kept above 0 while a node is dragged. */
   alphaTarget = 0;
   forces: Forces = { ...DEFAULT_FORCES };
+  /** The box of each age while grouped by age (else empty). */
+  cells = new Map<number, Box>();
+
+  /** The springs, from the weights: shared out by the weight each end carries, hubs do not swallow. */
+  private weigh(): void {
+    const f = this.forces;
+    const pulls = this.raw.map((l) => ({ ...l, w: linkWeight(l, f.data, f.hidden) })).filter((l) => l.w > 0);
+    const load = new Map<SimNode, number>();
+    for (const l of pulls) for (const n of [l.a, l.b]) load.set(n, (load.get(n) ?? 0) + l.w);
+    this.links = pulls.map(({ a, b, w }) => ({
+      a,
+      b,
+      strength: w / Math.max(1, Math.min(load.get(a)!, load.get(b)!)),
+      bias: load.get(a)! / (load.get(a)! + load.get(b)!),
+    }));
+  }
+
+  /** The boxes, from how many dots each age has. */
+  group(): void {
+    this.weigh();
+    const count = new Map<number, number>();
+    for (const n of this.nodes) count.set(n.age, (count.get(n.age) ?? 0) + 1);
+    this.cells.clear();
+    if (!this.forces.groupByAge || !count.size) return;
+    const ages = [...count.keys()].sort((a, b) => a - b);
+    const shape = ages.length > 1 ? 1.2 : this.forces.aspect;
+    const sizes = ages.map((age) => {
+      const area = count.get(age)! * (22 + this.forces.pad) ** 2 * 2.2;
+      return { age, w: Math.max(260, Math.sqrt(area * shape)), h: Math.max(200, Math.sqrt(area / shape)) };
+    });
+    const boxes = shelve(sizes, this.forces.aspect, 110);
+    // around the middle
+    const dx = Math.max(...boxes.map((b) => b.x + b.w)) / 2, dy = Math.max(...boxes.map((b) => b.y + b.h)) / 2;
+    for (const b of boxes) this.cells.set(b.age, { ...b, x: b.x - dx, y: b.y - dy });
+  }
 
   get awake(): boolean {
     return this.alpha >= MIN_ALPHA || this.alphaTarget >= MIN_ALPHA;
@@ -66,7 +112,7 @@ export class Simulation {
   }
 
   /** New content: the nodes already there stay where they are; a new one starts beside a neighbour. */
-  set(nodes: { id: string; r: number; age: number }[], links: { from: string; to: string }[]): void {
+  set(nodes: { id: string; r: number; age: number }[], links: { from: string; to: string; derived?: boolean; users?: number }[]): void {
     const old = this.byId;
     this.byId = new Map();
     const fresh: SimNode[] = [];
@@ -77,20 +123,13 @@ export class Simulation {
       this.byId.set(n.id, node);
       return node;
     });
-    const degree = new Map<SimNode, number>(), pairs: [SimNode, SimNode][] = [];
+    this.raw = [];
     for (const l of links) {
       const a = this.byId.get(l.from), b = this.byId.get(l.to);
-      if (!a || !b || a === b) continue;
-      pairs.push([a, b]);
-      degree.set(a, (degree.get(a) ?? 0) + 1);
-      degree.set(b, (degree.get(b) ?? 0) + 1);
+      if (a && b && a !== b) this.raw.push({ a, b, derived: l.derived, users: l.users });
     }
-    this.links = pairs.map(([a, b]) => ({
-      a,
-      b,
-      strength: 1 / Math.min(degree.get(a)!, degree.get(b)!),
-      bias: degree.get(a)! / (degree.get(a)! + degree.get(b)!),
-    }));
+    this.weigh();
+    const pairs = this.links.map((l) => [l.a, l.b] as const);
     const waiting = new Set(fresh);
     let k = 0;
     for (const n of fresh) {
@@ -106,6 +145,15 @@ export class Simulation {
         n.y = 22 * Math.sqrt(k) * Math.sin(angle);
       }
     }
+    this.group();
+    k = 0;
+    for (const n of fresh) {
+      const c = this.cells.get(n.age);
+      if (!c) continue;
+      const angle = ++k * 2.399963, far = 14 * Math.sqrt(k);
+      const p = inside(c, { x: c.x + c.w / 2 + far * Math.cos(angle), y: c.y + c.h / 2 + far * Math.sin(angle) }, n.r);
+      (n.x = p.x, n.y = p.y);
+    }
   }
 
   /** Runs until asleep, at once (frozen view, reduced motion). */
@@ -119,7 +167,9 @@ export class Simulation {
     for (const l of this.links) {
       let x = l.b.x + l.b.vx - l.a.x - l.a.vx, y = l.b.y + l.b.vy - l.a.y - l.a.vy;
       const d = Math.hypot(x, y) || 1;
-      const k = (d - f.distance - l.a.r - l.b.r) / d * a * f.link * l.strength;
+      // between two ages the spring barely pulls: the sections stay apart
+      const across = this.cells.size && l.a.age !== l.b.age ? 0.05 : 1;
+      const k = (d - f.distance - l.a.r - l.b.r) / d * a * f.link * l.strength * across;
       x *= k;
       y *= k;
       l.b.vx -= x * l.bias;
@@ -127,26 +177,29 @@ export class Simulation {
       l.a.vx += x * (1 - l.bias);
       l.a.vy += y * (1 - l.bias);
     }
-    if (nodes.length) {
-      const tree = build(nodes);
-      for (let i = 0; i < nodes.length; i++) repel(tree, nodes[i], f.repel * a, i);
+    // grouped, the dots of an age only push each other
+    const groups = this.cells.size ? [...this.cells.keys()].map((age) => nodes.filter((n) => n.age === age)) : [nodes];
+    for (const group of groups) {
+      if (!group.length) continue;
+      const tree = build(group);
+      // in a box, pushing as hard as in the open would pile the dots on its sides
+      const push = this.cells.size ? f.repel * 0.3 : f.repel;
+      for (let i = 0; i < group.length; i++) repel(tree, group[i], push * a, i);
     }
-    const ages = f.groupByAge ? [...new Set(nodes.map((n) => n.age))].sort((x, y) => x - y) : [];
-    const ring = 45 * Math.sqrt(nodes.length) + 100;
     for (const n of nodes) {
-      let tx = 0, ty = 0, pull = f.centre;
-      if (ages.length > 1) {
-        const t = ages.indexOf(n.age) / ages.length * Math.PI * 2 - Math.PI / 2;
-        tx = ring * Math.cos(t);
-        ty = ring * Math.sin(t);
-        pull = f.centre + 0.08;
-      }
-      n.vx += (tx - n.x) * pull * a;
-      n.vy += (ty - n.y) * pull * a;
+      const c = this.cells.get(n.age);
+      const tx = c ? c.x + c.w / 2 : 0, ty = c ? c.y + c.h / 2 : 0;
+      // flatter or taller boxes: the pull follows their shape
+      const pull = c ? f.centre * 2 : f.centre, shape = c ? c.w / c.h : 1;
+      n.vx += (tx - n.x) * pull / shape * a;
+      n.vy += (ty - n.y) * pull * shape * a;
     }
     this.collide();
     for (const n of nodes) {
+      const cell = this.cells.get(n.age);
       if (n.fx !== undefined) {
+        // pinned: never out of its age (while dragged it follows the pointer, the region growing)
+        if (cell && !n.held) ({ x: n.fx, y: n.fy } = inside(cell, { x: n.fx, y: n.fy! }, n.r));
         n.x = n.fx;
         n.y = n.fy!;
         n.vx = n.vy = 0;
@@ -159,6 +212,14 @@ export class Simulation {
       if (v > 40) (n.vx *= 40 / v, n.vy *= 40 / v);
       n.x += n.vx;
       n.y += n.vy;
+      // brought back into its box, smoothly (the boxes change with the filters)
+      if (cell) {
+        const p = inside(cell, n, n.r);
+        n.x += (p.x - n.x) * 0.3;
+        n.y += (p.y - n.y) * 0.3;
+        // nearly there when about to sleep: put it in
+        if (this.alpha < 0.05) (n.x = p.x, n.y = p.y);
+      }
     }
     if (this.alpha < MIN_ALPHA && this.alphaTarget === 0) this.alpha = 0;
   }
