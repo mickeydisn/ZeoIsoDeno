@@ -170,3 +170,16 @@ Deno.test("a line comes to a viaduct by its ends only, straight", () => {
   const s = start();
   assertEquals([meetsViaduct(s, WEST), meetsViaduct(s, [WEST.at(-1)!]), meetsViaduct(s, col(0, 60, WEST.at(-1)!.x))], [true, false, false]);
 });
+
+Deno.test("no earth is heaped on the side of the way up that the player sees: the arches stay in sight", () => {
+  for (const high of [false, true]) {
+    const { s, no } = rails(start(), WEST, high);
+    assertEquals(no, undefined);
+    const raised = (near: boolean) => Object.entries(s.earth ?? {}).filter(([k, v]) => {
+      const [x, y] = k.split(",").map(Number);
+      return x >= 12 && x <= 29 && (near ? y < 32 : y > 32) && v > 2;
+    }).length;
+    assertEquals(raised(true), 0);
+    assert(raised(false) > 0);
+  }
+});

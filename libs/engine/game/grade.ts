@@ -336,8 +336,21 @@ function roomFor(rail: boolean, line: Point[], land: GradeLand, high = true, cli
   return { line: found, missing, stuck: missing.filter(inWay) };
 }
 
-/** Eases the ground around the tiles moved, by steps of one level, until it meets the land (`reach` tiles away at most). */
-export function shoulders(moved: { x: number; y: number; lo: number; hi: number }[], kept: Set<string>, land: GradeLand, reach = MAX_CUT): Change[] {
+/** The tiles between a line and the one who looks at it: toward smaller x + y, straight out of each of its sides. */
+function nearSide(line: Point[]): Set<string> {
+  const out = new Set<string>();
+  line.forEach((c, i) => {
+    for (const o of [line[i - 1], line[i + 1]]) {
+      if (!o) continue;
+      const [dx, dy] = o.y === c.y ? [0, 1] : [1, 0];
+      for (let k = 1; k <= MAX_CUT + 1; k++) out.add(tileKey(c.x - dx * k, c.y - dy * k));
+    }
+  });
+  return out;
+}
+
+/** Eases the ground around the tiles moved, by steps of one level, until it meets the land (`reach` tiles away at most). No earth is added on the `open` tiles. */
+export function shoulders(moved: { x: number; y: number; lo: number; hi: number }[], kept: Set<string>, land: GradeLand, reach = MAX_CUT, open?: Set<string>): Change[] {
   const out: Change[] = [], done = new Set(kept), far = moved.map(() => 0);
   for (let i = 0; i < moved.length; i++) {
     const m = moved[i];
@@ -348,7 +361,7 @@ export function shoulders(moved: { x: number; y: number; lo: number; hi: number 
       if (done.has(k)) continue;
       const from = land.level(x, y), to = Math.max(m.lo - 1, Math.min(m.hi + 1, from));
       // a neighbour already met may still be the meeting point of another tile
-      if (to === from) continue;
+      if (to === from || (to > from && open?.has(k))) continue;
       done.add(k);
       // never under a building, water or another line: the step stays, as a wall
       if (land.built(x, y) || land.water(x, y) || land.line(x, y) || Math.abs(to - from) > MAX_CUT) continue;
@@ -432,7 +445,9 @@ function finish(cells: Point[], line: Point[], read: Cell[], found: { level: num
     if (high && over && beside !== undefined) levels[levels.length - 1] = beside, laid.set(tileKey(c.x, c.y), beside);
     else put(c, level, level, ground);
   }
-  const out: Grade = { levels, ramps, bridges, change: [...change, ...shoulders(moved, kept, land)] };
+  // the arches of a high line are looked at from the near side: no earth is heaped up there
+  const open = high || climbs ? nearSide(line) : undefined;
+  const out: Grade = { levels, ramps, bridges, change: [...change, ...shoulders(moved, kept, land, MAX_CUT, open)] };
   if (!high && !climbs) return out;
   const at = new Map(cells.map((c, i) => [tileKey(c.x, c.y), levels[i]]));
   return { ...out, decks: bridges.map((b) => ({ ...b, level: at.get(tileKey(b.x, b.y))! })).filter((b) => high || b.level - land.level(b.x, b.y) >= HIGH_DECK), freed: line.filter((c, i) => !read[i].held && land.line(c.x, c.y)) };
