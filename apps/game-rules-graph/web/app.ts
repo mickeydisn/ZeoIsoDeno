@@ -4,18 +4,21 @@
  * IN PLACE (model/edit.ts) and writes back only the files that changed.
  */
 import { byId, h } from "../../../libs/web/dom.ts";
+import { hasPicture, iconUrl } from "../../../libs/web/itemIcons.ts";
 import { formatPhase, type PhaseFiles, phaseOrder } from "../../../libs/engine/game/phases.ts";
 import { fetchRules, fetchState, saveRules } from "../../game-rules/web/api.ts";
 import type { Doc } from "../../game-rules/web/types.ts";
 import { type Analysis, analyze, type Issue } from "./analyzer.ts";
 import { renderDetails } from "./details.ts";
-import { buildGraph, countBy, type Graph, reach } from "./model/graph.ts";
+import { buildGraph, countBy, type Graph, type GraphNode } from "./model/graph.ts";
+import { type DrawLink, drawLinks } from "./model/derived.ts";
+import { allAges, allTypes, defaultFilters, visibleIds, withNeighbours } from "./model/filters.ts";
+import { forceLayout } from "./model/force.ts";
+import { frenchMessage } from "./model/names.ts";
 import { addEntry, addLink, linkCandidates, newEntry } from "./model/edit.ts";
-import { layout, type LayoutMode } from "./model/layout.ts";
-import { NODE_TYPES, type NodeType, TYPE_LABEL } from "./model/links.ts";
-import { GraphView, TYPE_COLOR } from "./view.ts";
-
-const MEMBER = (kind: string) => kind !== "age" && kind !== "next age";
+import { layout, NODE_H, NODE_W } from "./model/layout.ts";
+import { type NodeType, TYPE_LABEL } from "./model/links.ts";
+import { GraphView, type Scene, TYPE_COLOR } from "./view.ts";
 
 export class GraphPage {
   private files: PhaseFiles = {};
@@ -27,9 +30,15 @@ export class GraphPage {
   private selected: string | null = null;
   private byKey = new Map<string, string[]>();
   private focus: string[] = [];
-  private hiddenAges = new Set<number>();
-  private hiddenTypes = new Set<NodeType>(["harvest", "order", "biome", "neighbour", "relic"]);
-  private view = new GraphView(document.querySelector("#svg")!, document.querySelector("#world")!, (id, shift) => this.pick(id, shift));
+  private filters = defaultFilters();
+  /** Hidden nodes shown for a moment (clicked issue, search): the filters do not change. */
+  private revealed = new Set<string>();
+  private problems = new Map<string, "error" | "warning">();
+  private follows = new Set<string>();
+  private degree = new Map<string, number>();
+  private view = new GraphView(document.querySelector("#svg")!, (id, shift) => this.pick(id, shift));
+  /** The map is only computed again when what it shows changed. */
+  private mapCache = { key: "", pos: new Map<string, { x: number; y: number }>() };
 
   async start(): Promise<void> {
     this.bind();
@@ -121,6 +130,12 @@ export class GraphPage {
     this.byKey.clear();
     for (const n of this.graph.nodes) (this.byKey.get(n.key) ?? this.byKey.set(n.key, []).get(n.key)!).push(n.id);
     if (this.selected && !this.graph.byId.has(this.selected)) this.selected = null;
+    this.degree.clear();
+    for (const e of this.graph.edges) {
+      if (e.kind === "age" || e.kind === "next age") continue;
+      for (const id of [e.from, e.to]) this.degree.set(id, (this.degree.get(id) ?? 0) + 1);
+    }
+    for (const id of this.revealed) if (!this.graph.byId.has(id)) this.revealed.delete(id);
     this.check();
     this.renderFilters();
     byId("searchList").replaceChildren(...this.graph.nodes.map((n) => h("option", { value: n.id }, `${n.label} — ${TYPE_LABEL[n.type]}`)));
@@ -129,57 +144,88 @@ export class GraphPage {
     this.updateButtons();
   }
 
+  /** The nodes the filters (or "Problems only") let through, without the revealed ones. */
+  private filtered(): Set<string> {
+    if (!byId<HTMLInputElement>("problemsOnly").checked) return visibleIds(this.graph, this.filters);
+    return withNeighbours(this.graph, new Set(this.problems.keys()));
+  }
+
+  private radius(id: string): number {
+    return Math.min(30, 11 + 2.4 * Math.sqrt(this.degree.get(id) ?? 0));
+  }
+
+  private icon(n: GraphNode): string | undefined {
+    const id = n.type === "item" ? n.key : n.type === "recipe" ? String((n.entry.out as { id?: unknown } | undefined)?.id) : "";
+    return hasPicture(id) ? iconUrl(id) : undefined;
+  }
+
+  private scene(): Scene {
+    const ids = new Set([...this.filtered(), ...this.revealed]);
+    const nodes = this.graph.nodes.filter((n) => ids.has(n.id));
+    const links = drawLinks(this.graph, ids);
+    const mode = byId<HTMLSelectElement>("mode").value as Scene["mode"];
+    const ageName = (age: number) => this.graph.byId.get(`age:${age}`)?.label ?? `Age ${age}`;
+    const base = { mode, nodes, links, radius: (id: string) => this.radius(id), icon: (n: GraphNode) => this.icon(n) };
+    const box = document.querySelector("#svg")!.getBoundingClientRect();
+    const aspect = box.width / Math.max(1, box.height);
+    if (mode === "columns") {
+      const edges = links.filter((l) => !l.common).map((l: DrawLink, i) => ({ id: String(i), from: l.from, to: l.to, kind: "link", field: -1, owner: l.to }));
+      const l = layout(nodes, edges, "lanes", aspect);
+      const pos = new Map([...l.pos].map(([id, p]) => [id, { x: p.x + NODE_W / 2, y: p.y + NODE_H / 2 }]));
+      return { ...base, pos, regions: l.lanes.map((b) => ({ label: ageName(b.age), x: b.x, y: b.y ?? 0, w: b.w, h: b.h ?? l.height })) };
+    }
+    const dots = nodes.map((n) => ({ id: n.id, age: n.age, r: this.radius(n.id) }));
+    const pull = links.filter((l) => !l.common);
+    const key = JSON.stringify([dots, pull.map((l) => [l.from, l.to]), aspect.toFixed(1)]);
+    if (key !== this.mapCache.key) this.mapCache = { key, pos: forceLayout(dots, pull, aspect) };
+    const pos = this.mapCache.pos;
+    const ages = [...new Set(nodes.map((n) => n.age))].sort((a, b) => a - b);
+    const regions = ages.length < 2 ? [] : ages.map((age) => {
+      const pts = nodes.filter((n) => n.age === age).map((n) => pos.get(n.id)!);
+      const x0 = Math.min(...pts.map((p) => p.x)) - 45, y0 = Math.min(...pts.map((p) => p.y)) - 45;
+      return { label: ageName(age), x: x0, y: y0, w: Math.max(...pts.map((p) => p.x)) + 45 - x0, h: Math.max(...pts.map((p) => p.y)) + 45 - y0 };
+    });
+    return { ...base, pos, regions };
+  }
+
   private redraw(): void {
-    const nodes = this.graph.nodes.filter((n) => !this.hiddenAges.has(n.age) && !this.hiddenTypes.has(n.type));
-    const ids = new Set(nodes.map((n) => n.id));
-    const edges = this.graph.edges.filter((e) => ids.has(e.from) && ids.has(e.to));
-    const l = layout(nodes, edges, byId<HTMLSelectElement>("mode").value as LayoutMode);
-    const drawn = edges.filter((e) => e.kind !== "age");
-    this.view.draw(nodes, drawn, l, (age) => this.graph.byId.get(`age:${age}`)?.label ?? `Age ${age}`);
-    byId("counts").textContent = `${nodes.length} / ${this.graph.nodes.length} nodes, ${drawn.length} links drawn` +
-      (this.graph.dangling.length ? `, ${this.graph.dangling.length} link(s) to a missing entry` : "");
+    const scene = this.scene();
+    this.view.draw(scene);
+    const derived = scene.links.filter((l) => l.derived && !l.common).length;
+    const common = scene.links.filter((l) => l.common).length;
+    byId("counts").textContent = `${scene.nodes.length} / ${this.graph.nodes.length} nodes, ${scene.links.length - common} links (${derived} through hidden nodes)` +
+      (common ? `, ${common} more through common materials on hover` : "") +
+      (this.graph.dangling.length ? `, ${this.graph.dangling.length} link(s) to a missing entry` : "") +
+      (scene.nodes.length ? "" : ". Nothing to show: tick an age and a type.");
     this.highlight();
   }
 
   private highlight(): void {
-    const depth = Number(byId<HTMLSelectElement>("depth").value);
-    const sel = this.selected;
-    const up = sel ? reach(this.graph, sel, "up", MEMBER, depth) : new Set<string>();
-    const down = sel ? reach(this.graph, sel, "down", MEMBER, depth) : new Set<string>();
     const linked = new Set(this.graph.edges.filter((e) => e.kind !== "age").flatMap((e) => [e.from, e.to]));
     // a harvest rule with `gives: null` is scenery: having no link is what it says
-    const givesNothing = new Set(this.graph.nodes.filter((n) => n.type === "harvest" && n.entry.gives === null).map((n) => n.id));
-    // roots are marked strongly; what only follows from them, lightly
-    const marks = new Map<string, "error" | "warning">();
-    const follows = new Set<string>();
+    const isolated = new Set(this.graph.nodes.filter((n) => !linked.has(n.id) && !(n.type === "harvest" && n.entry.gives === null)).map((n) => n.id));
+    this.view.mark({
+      problems: this.problems,
+      follows: this.follows,
+      isolated,
+      selected: this.selected,
+      focus: this.focus,
+      depth: Number(byId<HTMLSelectElement>("depth").value),
+    });
+  }
+
+  /** Which nodes are wrong themselves (roots), and which only follow from them. */
+  private findProblems(): void {
+    this.problems.clear();
+    this.follows.clear();
     for (const i of this.analysis?.issues ?? []) {
       if (i.severity === "info") continue;
       for (const id of i.refs.flatMap((r) => this.resolve(r))) {
-        if (i.causedBy) follows.add(id);
-        else if (marks.get(id) !== "error") marks.set(id, i.severity);
+        if (i.causedBy) this.follows.add(id);
+        else if (this.problems.get(id) !== "error") this.problems.set(id, i.severity);
       }
     }
-    const unreachable = new Set(Object.entries(this.analysis?.reachability ?? {}).filter(([, r]) => !r.reachable).map(([r]) => r).filter((r) => this.graph.byId.has(r)));
-    for (const [id, g] of this.view.nodeEls) {
-      const c = g.classList;
-      c.toggle("selected", id === sel);
-      c.toggle("focus", this.focus.includes(id));
-      c.toggle("up", up.has(id));
-      c.toggle("down", down.has(id));
-      c.toggle("isolated", !linked.has(id) && !givesNothing.has(id));
-      c.toggle("unreachable", unreachable.has(id));
-      c.toggle("error", marks.get(id) === "error");
-      c.toggle("warning", marks.get(id) === "warning");
-      c.toggle("consequence", !marks.has(id) && follows.has(id));
-    }
-    const upSide = new Set([...up, sel ?? ""]), downSide = new Set([...down, sel ?? ""]);
-    for (const e of this.graph.edges) {
-      const p = this.view.edgeEls.get(e.id);
-      if (!p) continue;
-      p.classList.toggle("up", !!sel && MEMBER(e.kind) && up.has(e.from) && upSide.has(e.to));
-      p.classList.toggle("down", !!sel && MEMBER(e.kind) && down.has(e.to) && downSide.has(e.from));
-    }
-    byId("svg").classList.toggle("has-focus", !!sel || this.focus.length > 0);
+    for (const [ref, r] of Object.entries(this.analysis?.reachability ?? {})) if (!r.reachable && this.graph.byId.has(ref)) this.follows.add(ref);
   }
 
   private check(): void {
@@ -188,10 +234,12 @@ export class GraphPage {
       this.analysis = analyze(this.files);
     } catch (e) {
       this.analysis = null;
+      this.findProblems();
       box.replaceChildren(h("h2", null, "Tree check"), h("p", { class: "unavailable" }, `The analyzer failed: ${(e as Error).message}. Nothing was checked.`));
       return;
     }
     const a = this.analysis;
+    this.findProblems();
     // roots listed, each with what follows from it folded under it (its lines are made when opened)
     const roots = a.issues.filter((i) => !i.causedBy);
     const under = new Map<Issue, Issue[]>();
@@ -204,9 +252,17 @@ export class GraphPage {
       if (r) (under.get(r) ?? under.set(r, []).get(r)!).push(i);
       else orphans.push(i);
     }
+    const shown = this.filtered();
+    const hidden = (i: Issue) => {
+      const ids = i.refs.flatMap((r) => this.resolve(r));
+      return ids.length > 0 && !ids.some((id) => shown.has(id));
+    };
     const line = (i: Issue) =>
-      h("button", { class: `issue ${i.severity}`, type: "button", title: i.refs.length ? i.code : `${i.code}: names no node`, disabled: !i.refs.length, onclick: () => this.showIssue(i) },
-        `${i.severity.toUpperCase()}${i.age !== undefined ? ` (age ${i.age})` : ""}: ${i.message}`);
+      h("button", { class: `issue ${i.severity}`, type: "button", title: i.refs.length ? `${i.code}: ${i.message}` : `${i.code}: names no node`, disabled: !i.refs.length, onclick: () => this.showIssue(i) },
+        h("b", null, `${i.severity === "error" ? "✕" : i.severity === "warning" ? "!" : "i"} ${i.severity.toUpperCase()}${i.age !== undefined ? ` · age ${i.age}` : ""} — `),
+        frenchMessage(this.graph, i.message),
+        hidden(i) ? h("em", null, " (hidden: click to show)") : null);
+    const onHidden = roots.filter(hidden).length;
     const fold = (title: string, list: Issue[]) => {
       const d = h("details", { class: "follows" }, h("summary", null, title));
       d.ontoggle = () => {
@@ -218,6 +274,7 @@ export class GraphPage {
     box.replaceChildren(
       h("h2", null, "Tree check"),
       h("p", null, `${a.ok ? "OK" : "Problems found"}: ${a.stats.rootErrors} root error(s), ${warnings} warning(s), ${a.stats.consequences} consequence(s)`),
+      ...(onHidden ? [h("p", { class: "hidden-count" }, `${onHidden} on hidden nodes (click an issue to show it)`)] : []),
       h("p", { class: "note" }, a.stats.tutorialSteps ? `Tutorial checked: ${a.stats.tutorialSteps} steps. Objectives: ${a.stats.objectives}, orders: ${a.stats.orders}.` : "Tutorial NOT checked."),
       ...roots.flatMap((r) => {
         const list = under.get(r);
@@ -236,17 +293,16 @@ export class GraphPage {
     this.highlight();
     this.renderDetails(ids[0]);
     this.view.show(ids);
+    byId("details").scrollIntoView();
   }
 
-  /** Lifts the filters that hide one of these nodes. */
+  /** Shows these nodes for a moment, whatever the filters (which stay as they are). */
   private reveal(ids: string[]): void {
-    let changed = false;
-    for (const id of ids) {
-      const n = this.graph.byId.get(id)!;
-      changed = this.hiddenAges.delete(n.age) || changed;
-      changed = this.hiddenTypes.delete(n.type) || changed;
-    }
-    if (changed) (this.renderFilters(), this.redraw());
+    const shown = this.filtered();
+    const extra = ids.filter((id) => !shown.has(id));
+    if (!extra.length && !this.revealed.size) return;
+    this.revealed = new Set(extra);
+    this.redraw();
   }
 
   private go(id: string): void {
@@ -273,6 +329,8 @@ export class GraphPage {
     }
     this.selected = id;
     this.focus = [];
+    // a click on the background drops what was only shown for a moment
+    if (!id && this.revealed.size) (this.revealed.clear(), this.redraw());
     this.highlight();
     this.renderDetails();
   }
@@ -284,21 +342,38 @@ export class GraphPage {
     renderDetails(box, { graph: this.graph, files: this.files, edit: (c) => this.edit(c), go: (x) => this.go(x) }, node);
   }
 
+  private filtersChanged(): void {
+    this.revealed.clear();
+    this.focus = [];
+    this.renderFilters();
+    this.check();
+    this.redraw();
+    this.view.fit();
+  }
+
   private renderFilters(): void {
     const box = <T>(set: Set<T>, value: T, label: string, color?: string) =>
       h("label", null,
-        h("input", { type: "checkbox", checked: !set.has(value), onchange: () => {
+        h("input", { type: "checkbox", checked: set.has(value), onchange: () => {
           if (!set.delete(value)) set.add(value);
-          this.redraw();
-          this.view.fit();
+          this.filtersChanged();
         } }),
         h("span", color ? { style: { color } } : null, label));
-    const ages = [...new Set(this.graph.nodes.map((n) => n.age))].sort((a, b) => a - b);
-    byId("ageFilter").replaceChildren(...ages.map((a) =>
-      box(this.hiddenAges, a, `${a}. ${this.graph.byId.get(`age:${a}`)?.label ?? "(no age entry)"}`)));
+    const quick = <T>(set: Set<T>, all: T[]) =>
+      h("div", { class: "quick" },
+        ...([["All", all], ["None", []]] as [string, T[]][]).map(([name, list]) =>
+          h("button", { class: "mini", type: "button", onclick: () => {
+            set.clear();
+            for (const v of list) set.add(v);
+            this.filtersChanged();
+          } }, name)));
+    const ages = allAges(this.graph);
+    byId("ageFilter").replaceChildren(quick(this.filters.ages, ages), ...ages.map((a) =>
+      box(this.filters.ages, a, this.graph.byId.get(`age:${a}`)?.label ?? `Age ${a} (no age entry)`)));
     const counts = countBy(this.graph.nodes, (n) => n.type);
-    byId("typeFilter").replaceChildren(...NODE_TYPES.filter((t) => counts[t]).map((t) =>
-      box(this.hiddenTypes, t, `${TYPE_LABEL[t]} (${counts[t]})`, TYPE_COLOR[t])));
+    const types = allTypes(this.graph);
+    byId("typeFilter").replaceChildren(quick(this.filters.types, types), ...types.map((t) =>
+      box(this.filters.types, t, `${TYPE_LABEL[t]} (${counts[t]})`, TYPE_COLOR[t])));
   }
 
   private newNode(): void {
@@ -334,6 +409,12 @@ export class GraphPage {
       this.refresh();
       this.status(`Undone. Not saved: ${this.dirty().join(", ") || "nothing"}`);
     };
+    byId("problemsOnly").onchange = () => this.filtersChanged();
+    let resize: ReturnType<typeof setTimeout> | undefined;
+    addEventListener("resize", () => {
+      clearTimeout(resize);
+      resize = setTimeout(() => (this.redraw(), this.view.fit()), 200);
+    });
     byId("mode").onchange = () => {
       this.redraw();
       this.view.fit();

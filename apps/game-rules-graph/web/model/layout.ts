@@ -20,7 +20,7 @@ export type LayoutMode = "lanes" | "depth";
 export interface Layout {
   pos: Map<string, { x: number; y: number }>;
   /** The age bands ("lanes" mode). */
-  lanes: { age: number; x: number; w: number }[];
+  lanes: { age: number; x: number; w: number; y?: number; h?: number }[];
   width: number;
   height: number;
 }
@@ -48,7 +48,11 @@ export function depths(ids: string[], edges: { from: string; to: string }[]): Ma
 
 const typeRank = new Map<string, number>(NODE_TYPES.map((t, i) => [t, i]));
 
-export function layout(nodes: GraphNode[], edges: GraphEdge[], mode: LayoutMode = "lanes"): Layout {
+/**
+ * `aspect` (width / height of the screen): the bands are wrapped to fit it, a long chain of one age
+ * going on under itself, the ages on several rows.
+ */
+export function layout(nodes: GraphNode[], edges: GraphEdge[], mode: LayoutMode = "lanes", aspect?: number): Layout {
   const ids = nodes.map((n) => n.id);
   const node = new Map(nodes.map((n) => [n.id, n]));
   const flow = edges.filter((e) => e.kind !== "age" && node.has(e.from) && node.has(e.to));
@@ -103,6 +107,8 @@ export function layout(nodes: GraphNode[], edges: GraphEdge[], mode: LayoutMode 
     }
   }
 
+  if (aspect && mode === "lanes") return wrapped(nodes, columns, lanes, ages, aspect);
+
   const pos = new Map<string, { x: number; y: number }>();
   let height = 0;
   for (const c of columns) {
@@ -116,4 +122,46 @@ export function layout(nodes: GraphNode[], edges: GraphEdge[], mode: LayoutMode 
     pos.set(n.id, { x: lane ? lane.x + LANE_PAD / 2 : LANE_PAD + (n.age - 1) * (NODE_W + 20), y: 12 });
   }
   return { pos, lanes, width: x, height: height + 40 };
+}
+
+/** Most columns side by side in one wrapped band. */
+const WRAP = 5;
+
+function wrapped(nodes: GraphNode[], columns: { k: string; list: GraphNode[] }[], lanes: Layout["lanes"], ages: number[], aspect: number): Layout {
+  // each band alone: at most WRAP columns, a column deeper than that starts a new line under
+  const bands = ages.map((age, lane) => {
+    const cols = columns.filter((c) => Number(c.k.split(":")[0]) === lane).sort((a, b) => Number(a.k.split(":")[1]) - Number(b.k.split(":")[1]));
+    const count = cols.reduce((n, c) => n + c.list.length, 0);
+    // a column too tall for its band is cut in several
+    const tall = Math.max(8, Math.ceil(Math.sqrt(count * COL_W / ROW_H)));
+    const cut = cols.flatMap((c) => Array.from({ length: Math.ceil(c.list.length / tall) }, (_, i) => c.list.slice(i * tall, (i + 1) * tall)));
+    const at: { id: string; x: number; y: number }[] = [];
+    let top = 0, used = 1;
+    for (let i = 0; i < cut.length; i += WRAP) {
+      const line = cut.slice(i, i + WRAP);
+      used = Math.max(used, line.length);
+      line.forEach((list, j) => list.forEach((n, r) => at.push({ id: n.id, x: j * COL_W, y: top + r * ROW_H })));
+      top += Math.max(...line.map((l) => l.length)) * ROW_H + ROW_H / 2;
+    }
+    return { age, at, w: used * COL_W - (COL_W - NODE_W), h: Math.max(top, ROW_H) };
+  });
+  // then the bands on rows, as wide as the shape of the screen asks
+  const area = bands.reduce((n, b) => n + (b.w + LANE_PAD * 2) * (b.h + HEAD_H), 0);
+  const rowWidth = Math.max(Math.sqrt(area * aspect), ...bands.map((b) => b.w + LANE_PAD));
+  const pos: Layout["pos"] = new Map();
+  const out: Layout["lanes"] = [];
+  let x = 0, y = 0, high = 0, width = 0;
+  for (const b of bands) {
+    if (x && x + b.w + LANE_PAD > rowWidth) (x = 0, y += high + LANE_PAD, high = 0);
+    out.push({ age: b.age, x, y, w: b.w + LANE_PAD, h: b.h + HEAD_H });
+    for (const p of b.at) pos.set(p.id, { x: x + LANE_PAD / 2 + p.x, y: y + HEAD_H - 10 + p.y });
+    high = Math.max(high, b.h + HEAD_H);
+    x += b.w + LANE_PAD * 2;
+    width = Math.max(width, x);
+  }
+  for (const n of nodes) {
+    const b = out.find((l) => l.age === n.age)!;
+    if (n.type === "age") pos.set(n.id, { x: b.x + LANE_PAD / 2, y: b.y! + 8 });
+  }
+  return { pos, lanes: out, width, height: y + high };
 }

@@ -11,6 +11,10 @@ import { buildGraph, countBy, reach } from "../web/model/graph.ts";
 import { addEntry, addLink, linkCandidates, newEntry, removeLink, setField, setLinkAmount } from "../web/model/edit.ts";
 import { layout, NODE_H, NODE_W } from "../web/model/layout.ts";
 import { LINK_FIELDS } from "../web/model/links.ts";
+import { drawLinks } from "../web/model/derived.ts";
+import { defaultFilters, visibleIds } from "../web/model/filters.ts";
+import { forceLayout } from "../web/model/force.ts";
+import { frenchMessage } from "../web/model/names.ts";
 
 const realFiles = async (): Promise<PhaseFiles> =>
   Object.fromEntries(Object.entries(await readRules()).map(([n, t]) => [n, JSON.parse(t)]));
@@ -160,4 +164,58 @@ Deno.test("layout: ages left to right, inputs left of what they make, no overlap
   }
   const d = layout(nodes, g.edges, "depth");
   assertEquals(d.lanes.length, 0);
+});
+
+Deno.test("derived links: through hidden nodes only, to the first visible one", () => {
+  const f = tiny();
+  const a1 = f.a1 as { builds: Record<string, unknown>[] };
+  a1.builds.push({ id: "shed", name: "Remise", cost: [{ id: "plank", n: 2 }] });
+  const g = buildGraph(f);
+  assertEquals(drawLinks(g, new Set(["build:slab", "build:shed"])), [{ from: "build:slab", to: "build:shed", derived: true, via: ["Planche"], common: false }]);
+  // with the item shown, the path stops there
+  const more = drawLinks(g, new Set(["build:slab", "item:plank", "build:shed"]));
+  assertEquals(more.map((l) => `${l.from}>${l.to}:${l.derived}`).sort(), ["build:slab>item:plank:true", "item:plank>build:shed:false"]);
+});
+
+Deno.test("derived links on the real rules: merged, no hairball, the data untouched", async () => {
+  const g = buildGraph(await realFiles());
+  const before = JSON.stringify(g.edges);
+  const links = drawLinks(g, visibleIds(g, defaultFilters()));
+  assert(links.some((l) => l.derived && !l.common));
+  assert(links.filter((l) => !l.common).length < 120, String(links.filter((l) => !l.common).length));
+  assertEquals(new Set(links.map((l) => `${l.from}>${l.to}`)).size, links.length);
+  assertEquals(JSON.stringify(g.edges), before);
+});
+
+Deno.test("default filters: the buildings of age 1 only", async () => {
+  const g = buildGraph(await realFiles());
+  const shown = [...visibleIds(g, defaultFilters())].map((id) => g.byId.get(id)!);
+  assert(shown.length > 5);
+  assert(shown.every((n) => n.type === "build" && n.age === 1));
+});
+
+Deno.test("map layout: same data, same picture; no two dots touch", async () => {
+  const g = buildGraph(await realFiles());
+  const ids = visibleIds(g, { ages: new Set([1, 2]), types: new Set(["build", "item"]) });
+  const dots = [...ids].map((id) => ({ id, age: g.byId.get(id)!.age, r: 16 }));
+  const links = drawLinks(g, ids).filter((l) => !l.common);
+  const a = forceLayout(dots, links);
+  assertEquals(a, forceLayout([...dots].reverse(), links));
+  const pts = [...a.values()];
+  for (let i = 0; i < pts.length; i++) {
+    for (let j = i + 1; j < pts.length; j++) assert(Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) >= 32, `${i} ${j}`);
+  }
+});
+
+Deno.test("columns wrapped to the screen: everything fits its shape, nothing overlaps", async () => {
+  const g = buildGraph(await realFiles());
+  const l = layout(g.nodes, g.edges, "lanes", 1.5);
+  assert(l.width / l.height < 4 && l.width / l.height > 0.5, `${l.width} x ${l.height}`);
+  const spots = [...l.pos.entries()].filter(([id]) => !id.startsWith("age:")).map(([, p]) => `${Math.round(p.x)}:${Math.round(p.y)}`);
+  assertEquals(new Set(spots).size, spots.length);
+});
+
+Deno.test("issue messages use the names of the data", () => {
+  const g = buildGraph(tiny());
+  assertEquals(frenchMessage(g, 'item "plank" waits for recipe:plank and "ghost"'), 'item « Planche » waits for recipe « Planche » and "ghost"');
 });

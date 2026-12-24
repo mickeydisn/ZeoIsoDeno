@@ -30,8 +30,9 @@
       <div class="params">
         <input type="search" id="search" list="searchList" placeholder="Search name or id, then Enter">
         <datalist id="searchList"></datalist>
-        <select id="mode" title="Layout"><option value="lanes">By age</option><option value="depth">By dependency depth</option></select>
-        <select id="depth" title="Highlight depth"><option value="99">All links</option><option value="1">1 step</option><option value="2">2 steps</option></select>
+        <select id="mode" title="View"><option value="map">Map</option><option value="columns">Columns</option></select>
+        <select id="depth" title="Highlight depth"><option value="1">1 step</option><option value="2">2 steps</option><option value="99">All links</option></select>
+        <label class="check" title="Only the nodes with a problem and their neighbours"><input type="checkbox" id="problemsOnly">Problems only</label>
         <button id="btnFit">Fit</button>
         <button id="btnCheck">Check tree</button>
       </div>
@@ -41,10 +42,24 @@
   <aside class="g-filters">
     <h2>Ages</h2><div id="ageFilter"></div>
     <h2>Types</h2><div id="typeFilter"></div>
-    <p class="note">Click a node: details, upstream (blue) and downstream (amber). Shift-click a second node to link them.</p>
-    <p class="note">Dashed grey: no link. Solid red or orange outline: root error or warning. Dashed red: unreachable, or only a consequence.</p>
   </aside>
-  <main class="g-stage"><svg id="svg"><g id="world"></g></svg><p id="counts" class="g-counts"></p></main>
+  <main class="g-stage"><svg id="svg"></svg>
+    <details id="legend" open>
+    <summary>Legend</summary>
+    <ul class="legend">
+      <li><i class="key dot"></i>Colour: the type</li>
+      <li><i class="key dot big"></i>Bigger: more links</li>
+      <li><i class="key halo error">✕</i>Error</li>
+      <li><i class="key halo warning">!</i>Warning</li>
+      <li><i class="key halo consequence"></i>Only a consequence</li>
+      <li><i class="key line"></i>Link in the data</li>
+      <li><i class="key line derived"></i>Through hidden nodes</li>
+      <li><i class="key line up"></i>Comes in (arrow)</li>
+      <li><i class="key line down"></i>Goes out (arrow)</li>
+    </ul>
+    <p class="note">Hover or click a node. Shift-click a second one to link them.</p>
+    </details>
+<p id="counts" class="g-counts"></p></main>
   <aside class="g-side">
     <section id="details"><p class="note">No node selected.</p></section>
     <section id="checks"></section>
