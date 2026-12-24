@@ -3051,7 +3051,7 @@
           "title": "Musique, outils et ambiance",
           "state": "doing",
           "effort": "S",
-          "detail": "Reste : sons et musique branchés, jamais écoutés ni essayés dans le jeu 2D.",
+          "detail": "Musique, outils et ambiance. Fait : vu dans la page que chaque son est demandé (pas, outil, arbre, chemin, démontage, train, bateau, pluie, orage, nuit, décollage), 73 sons sur 73 rendus, musique jouée, coupure et volumes suivis (essai/sounds.ts). Reste : jamais écoutés par une personne.",
           "where": [
             "apps/game-iso2/web/js/play/gameIso.ts"
           ]

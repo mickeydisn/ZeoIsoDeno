@@ -28,6 +28,8 @@ try {
   await p.importGame(kept);
   await wait(5000);
   console.log("pad at", JSON.stringify(await p.ask(PAD)));
+  await p.page.mouse.click(800, 450, { button: "middle" });
+  await p.ask("(() => { const s = __iso.sound, log = globalThis.__heard = {}, play = s.play.bind(s); s.play = (n, ...a) => { const ok = play(n, ...a); if (ok) log[n] = (log[n] ?? 0) + 1; return ok; }; })()");
   console.log("launch:", JSON.stringify((await p.ask("__jeu.act({ type: 'launch' })")).map((e: any) => e.type)));
   const t0 = Date.now(), at = (s: number) => wait(Math.max(0, t0 + s * 1000 - Date.now()));
   for (const [seconds, name] of [[3, "countdown"], [24, "smoke"], [29, "ignition"], [32.5, "lift"], [35.5, "climb"], [37.8, "leaving"]] as const) {
@@ -38,6 +40,7 @@ try {
   await at(42);
   await p.shot("end");
   console.log("after", JSON.stringify(await p.ask("({ film: !!document.querySelector('.i2-film'), cls: document.body.classList.contains('i2-liftoff'), end: !document.querySelector('.ln-end')?.hidden })")));
+  console.log("heard", JSON.stringify(await p.ask("__heard")));
   await p.click("Continuer la partie");
   await wait(2500);
   await p.shot("going-on");
