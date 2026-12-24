@@ -287,7 +287,7 @@
     },
     {
       "sheet": "VoxFlower",
-      "label": "vox_flower_purple*",
+      "label": "vox_flower_*",
       "gives": { "id": "flax", "n": 2 },
       "hits": 2,
       "regrow": 60

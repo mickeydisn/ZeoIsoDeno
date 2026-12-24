@@ -1,5 +1,95 @@
 {
   "order": [],
-  "items": {},
+  "items": {
+    "decisions-iso2/ne-pas-toucher-game-iso": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:44:22.682Z"
+    },
+    "decisions-iso2/meme-regles": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:44:27.097Z"
+    },
+    "decisions-iso2/un-seul-maitre": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:44:54.250Z"
+    },
+    "decisions-iso2/partie-dans-la-page": {
+      "updatedAt": "2026-12-23T13:45:15.334Z",
+      "status": "validate"
+    },
+    "decisions-iso2/menus-de-game-iso": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:45:31.561Z"
+    },
+    "decisions-iso2/images-fabriquees": {
+      "comment": "Ok Mais graphiquement update le model si besoin , low poly , etc .. ",
+      "updatedAt": "2026-12-23T13:46:13.022Z",
+      "status": "validate"
+    },
+    "decisions-iso2/parties-separees": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:46:21.974Z"
+    },
+    "regles-du-projet-iso2/check-deps": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:46:34.528Z"
+    },
+    "regles-du-projet-iso2/sans-alias": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:47:06.585Z"
+    },
+    "regles-du-projet-iso2/border": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:47:11.864Z"
+    },
+    "regles-du-projet-iso2/menu-des-apps": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:47:14.448Z"
+    },
+    "regles-du-projet-iso2/garde-game-iso": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:47:20.030Z"
+    },
+    "essais-de-game-iso2/prise": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:47:37.526Z"
+    },
+    "essais-de-game-iso2/memes-essais": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:47:39.818Z"
+    },
+    "essais-de-game-iso2/cote-a-cote": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:47:40.618Z"
+    },
+    "essais-de-game-iso2/meme-partie": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:47:41.301Z"
+    },
+    "page-game-iso2/copie": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:47:49.612Z"
+    },
+    "page-game-iso2/partie": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:47:50.469Z"
+    },
+    "page-game-iso2/scene-iso": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:47:51.055Z"
+    },
+    "page-game-iso2/marcher": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:47:58.313Z"
+    },
+    "page-game-iso2/enregistrer": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:48:00.322Z"
+    },
+    "page-game-iso2/bac-a-sable-iso": {
+      "status": "validate",
+      "updatedAt": "2026-12-23T13:48:01.014Z"
+    }
+  },
   "newIdeas": []
 }
