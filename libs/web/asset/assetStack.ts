@@ -229,7 +229,10 @@ export class AssetImages {
       out.width = ASSET_CELL_W;
       out.height = ASSET_CELL_H;
       const ctx = out.getContext("2d", { willReadFrequently: true })!;
-      ctx.drawImage(sheet, info.w * cell.col, info.h * cell.row, info.w, info.h, 0, 0, info.w, info.h);
+      // A cell bigger than the tools' one is shrunk into it whole, standing on its bottom; the others are as cut.
+      const k = Math.min(1, ASSET_CELL_W / info.w, ASSET_CELL_H / info.h);
+      const big = k < 1, w = info.w * k, h = info.h * k;
+      ctx.drawImage(sheet, info.w * cell.col, info.h * cell.row, info.w, info.h, big ? (ASSET_CELL_W - w) / 2 : 0, big ? ASSET_CELL_H - h : 0, w, h);
       if (sufix) {
         const data = ctx.getImageData(0, 0, out.width, out.height);
         if (applySufix(data.data, sufix)) ctx.putImageData(data, 0, 0);

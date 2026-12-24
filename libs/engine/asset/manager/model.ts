@@ -231,20 +231,27 @@ function pinRows(c: TypeAssetGroupConfig): void {
   c.images.forEach((im, i) => (im.row = rows[i]));
 }
 
-/** Adds (with `label`, or the default one) or removes the asset of `row`. */
+/** The images taken out of a config being edited: put back with all their fields (frames, footprint, anchor...). */
+const leftOut = new WeakMap<TypeAssetGroupConfig, Map<string, TypeAssetImageConfig>>();
+
+/** Adds (with `label`, else the one it had, else the default one) or removes the asset of `row`. */
 export function setRowUsed(c: TypeAssetGroupConfig, row: number, used: boolean, label?: string): boolean {
   pinRows(c);
   const i = imageAtRow(c, row);
   if (used === i >= 0) return false;
+  const slot = `${c.imgType ?? "default"}:${row}`;
   if (!used) {
+    const kept = leftOut.get(c) ?? new Map<string, TypeAssetImageConfig>();
+    leftOut.set(c, kept.set(slot, c.images[i]));
     c.images.splice(i, 1);
     return true;
   }
-  const name = label?.trim() || slotLabel(c, row);
-  const image: TypeAssetImageConfig = isFolderConf(c)
+  const before = leftOut.get(c)?.get(slot);
+  const name = label?.trim() || before?.label || slotLabel(c, row);
+  const image: TypeAssetImageConfig = before ? { ...before, label: name } : isFolderConf(c)
     ? { file: animFileName(slotFileIndex(c, row)), label: name }
     : { row, label: name };
-  if (c.imgType === "8axes") image["8axes"] = true;
+  if (!before && c.imgType === "8axes") image["8axes"] = true;
   // Before the first image of a later row (keeps a custom order otherwise).
   const later = c.images.findIndex((im, n) => imageRow(c, im, n) > row);
   c.images.splice(later < 0 ? c.images.length : later, 0, image);
