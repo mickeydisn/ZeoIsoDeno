@@ -242,7 +242,7 @@ try {
   await wait(2500);
   await p.shot(`age${age}`);
   say(true, "loaded", { age: (await state()).age, people: (await state()).citizens.length }, "quests:", read(await words(".jeu-quests, .jeu-todo, [class*=quest]")));
-  const news = rules.unlocks.filter((u) => (u.age ?? 1) === age);
+  const news = rules.unlocks.filter((u) => (u.age ?? 1) === age && !u.auto); // the others come by themselves
   await know(rules.unlocks.filter((u) => (u.age ?? 1) < age).map((u) => u.id)); // what the robot left behind it
   if (part === 1) {
     // a try of a few things only: the other researches are given
