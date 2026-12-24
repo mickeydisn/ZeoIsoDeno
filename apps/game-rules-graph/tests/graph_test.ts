@@ -12,8 +12,8 @@ import { addEntry, addLink, linkCandidates, newEntry, removeLink, setField, setL
 import { layout, NODE_H, NODE_W } from "../web/model/layout.ts";
 import { LINK_FIELDS } from "../web/model/links.ts";
 import { drawLinks } from "../web/model/derived.ts";
-import { defaultFilters, visibleIds } from "../web/model/filters.ts";
-import { forceLayout } from "../web/model/force.ts";
+import { defaultFilters, neighbourhood, visibleIds } from "../web/model/filters.ts";
+import { Simulation } from "../web/model/sim.ts";
 import { frenchMessage } from "../web/model/names.ts";
 
 const realFiles = async (): Promise<PhaseFiles> =>
@@ -182,7 +182,7 @@ Deno.test("derived links on the real rules: merged, no hairball, the data untouc
   const before = JSON.stringify(g.edges);
   const links = drawLinks(g, visibleIds(g, defaultFilters()));
   assert(links.some((l) => l.derived && !l.common));
-  assert(links.filter((l) => !l.common).length < 120, String(links.filter((l) => !l.common).length));
+  assert(links.filter((l) => !l.common).length < 30, String(links.filter((l) => !l.common).length));
   assertEquals(new Set(links.map((l) => `${l.from}>${l.to}`)).size, links.length);
   assertEquals(JSON.stringify(g.edges), before);
 });
@@ -194,17 +194,61 @@ Deno.test("default filters: the buildings of age 1 only", async () => {
   assert(shown.every((n) => n.type === "build" && n.age === 1));
 });
 
-Deno.test("map layout: same data, same picture; no two dots touch", async () => {
+const sample = async () => {
   const g = buildGraph(await realFiles());
   const ids = visibleIds(g, { ages: new Set([1, 2]), types: new Set(["build", "item"]) });
-  const dots = [...ids].map((id) => ({ id, age: g.byId.get(id)!.age, r: 16 }));
-  const links = drawLinks(g, ids).filter((l) => !l.common);
-  const a = forceLayout(dots, links);
-  assertEquals(a, forceLayout([...dots].reverse(), links));
-  const pts = [...a.values()];
-  for (let i = 0; i < pts.length; i++) {
-    for (let j = i + 1; j < pts.length; j++) assert(Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) >= 32, `${i} ${j}`);
+  const sim = new Simulation();
+  sim.set([...ids].map((id) => ({ id, age: g.byId.get(id)!.age, r: 8 })), drawLinks(g, ids).filter((l) => !l.common));
+  sim.alpha = 1;
+  return sim;
+};
+const where = (s: Simulation) => s.nodes.map((n) => [n.x, n.y]);
+
+Deno.test("simulation: settles and sleeps, no NaN, repeatable, pinned nodes stay", async () => {
+  const a = await sample(), b = await sample();
+  const pinned = a.nodes[0];
+  pinned.fx = 123;
+  pinned.fy = -45;
+  Object.assign(b.nodes[0], { fx: 123, fy: -45 });
+  a.settle(1000);
+  b.settle(1000);
+  assert(!a.awake);
+  assert(a.nodes.every((n) => Number.isFinite(n.x) && Number.isFinite(n.y)));
+  assertEquals(where(a), where(b));
+  assertEquals([pinned.x, pinned.y], [123, -45]);
+  // almost no two dots on each other
+  let touching = 0;
+  for (let i = 0; i < a.nodes.length; i++) {
+    for (let j = i + 1; j < a.nodes.length; j++) if (Math.hypot(a.nodes[i].x - a.nodes[j].x, a.nodes[i].y - a.nodes[j].y) < 14) touching++;
   }
+  assert(touching < 3, String(touching));
+});
+
+Deno.test("simulation: new content keeps the nodes in place; dots on one spot part", () => {
+  const sim = new Simulation();
+  const node = (id: string) => ({ id, age: 1, r: 6 });
+  sim.set([node("a"), node("b")], [{ from: "a", to: "b" }]);
+  sim.alpha = 1;
+  sim.settle();
+  const before = [sim.node("a")!.x, sim.node("a")!.y];
+  sim.set([node("a"), node("b"), node("c")], [{ from: "a", to: "c" }]);
+  assertEquals([sim.node("a")!.x, sim.node("a")!.y], before);
+  assert(Math.hypot(sim.node("c")!.x - before[0], sim.node("c")!.y - before[1]) < 40);
+  for (const n of sim.nodes) (n.x = 0, n.y = 0);
+  sim.heat(1);
+  sim.settle();
+  assert(sim.nodes.every((n) => Number.isFinite(n.x)));
+  assert(Math.hypot(sim.node("a")!.x - sim.node("b")!.x, sim.node("a")!.y - sim.node("b")!.y) > 10);
+});
+
+Deno.test("links at rest: one derived link per node, the others on hover; local graph by depth", async () => {
+  const g = buildGraph(await realFiles());
+  const links = drawLinks(g, visibleIds(g, defaultFilters()));
+  const rest = links.filter((l) => l.derived && !l.common);
+  assertEquals(new Set(rest.map((l) => l.to)).size, rest.length);
+  assert(rest.length > 8 && rest.length < 25, String(rest.length));
+  const one = neighbourhood(g, "item:rope", 1), two = neighbourhood(g, "item:rope", 2);
+  assert(one.size > 5 && two.size > one.size && [...one].every((id) => two.has(id)));
 });
 
 Deno.test("columns wrapped to the screen: everything fits its shape, nothing overlaps", async () => {

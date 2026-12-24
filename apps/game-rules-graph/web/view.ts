@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 /**
- * The SVG drawing, in two views: "map" (dots) and "columns" (boxes in layers). Three layers:
- * the world (panned and zoomed), an overlay for the highlighted links, and marks in screen pixels
- * (problem halos and badges, labels) that stay readable at any zoom.
+ * The columns view in SVG (the live view is live.ts), and what both share. Three layers: the world
+ * (panned and zoomed), an overlay for the highlighted links, and marks in screen pixels (problem
+ * halos and badges) that stay readable at any zoom.
  */
 import type { DrawLink } from "./model/derived.ts";
 import type { GraphNode } from "./model/graph.ts";
@@ -16,14 +16,14 @@ export const TYPE_COLOR: Record<string, string> = {
 };
 
 export interface Scene {
-  mode: "map" | "columns";
+  mode: "live" | "columns";
   nodes: GraphNode[];
   links: DrawLink[];
-  /** Centre of each node. */
+  /** Centre of each node (columns; the live view moves them itself). */
   pos: Map<string, { x: number; y: number }>;
   radius: (id: string) => number;
   icon: (n: GraphNode) => string | undefined;
-  /** Soft regions (map) or bands (columns), in world units. */
+  /** The age bands, in world units (columns). */
   regions: { label: string; x: number; y: number; w: number; h: number }[];
 }
 
@@ -35,6 +35,8 @@ export interface Marks {
   /** The nodes of the clicked issue. */
   focus: string[];
   depth: number;
+  /** In the local graph the selection fades nothing: all that shows is around it already. */
+  local: boolean;
 }
 
 function el(tag: string, attrs: Record<string, string | number>, parent: Element): SVGElement {
@@ -50,7 +52,7 @@ export class GraphView {
   private y = 0;
   private k = 1;
   private scene: Scene | null = null;
-  private marks: Marks = { problems: new Map(), follows: new Set(), isolated: new Set(), selected: null, focus: [], depth: 1 };
+  private marks: Marks = { problems: new Map(), follows: new Set(), isolated: new Set(), selected: null, focus: [], depth: 1, local: false };
   private hover: string | null = null;
   private out = new Map<string, DrawLink[]>();
   private in = new Map<string, DrawLink[]>();
@@ -121,18 +123,8 @@ export class GraphView {
   private path(l: DrawLink): { d: string; end: { x: number; y: number }; angle: number } | null {
     const a = this.scene!.pos.get(l.from), b = this.scene!.pos.get(l.to);
     if (!a || !b) return null;
-    if (this.scene!.mode === "columns") {
-      const x1 = a.x + NODE_W / 2, x2 = b.x - NODE_W / 2, c = Math.max(40, Math.abs(x2 - x1) / 2);
-      return { d: `M${x1},${a.y} C${x1 + c},${a.y} ${x2 - c},${b.y} ${x2},${b.y}`, end: { x: x2, y: b.y }, angle: 0 };
-    }
-    const vx = b.x - a.x, vy = b.y - a.y, len = Math.hypot(vx, vy) || 1;
-    // a slight bend: the two directions between a pair do not hide each other
-    const mx = (a.x + b.x) / 2 - vy * 0.08, my = (a.y + b.y) / 2 + vx * 0.08;
-    const angle = Math.atan2(b.y - my, b.x - mx);
-    const ra = this.scene!.radius(l.from), rb = this.scene!.radius(l.to) + 1;
-    const start = { x: a.x + (mx - a.x) / (len / 2) * ra, y: a.y + (my - a.y) / (len / 2) * ra };
-    const end = { x: b.x - Math.cos(angle) * rb, y: b.y - Math.sin(angle) * rb };
-    return { d: `M${start.x},${start.y} Q${mx},${my} ${end.x},${end.y}`, end, angle };
+    const x1 = a.x + NODE_W / 2, x2 = b.x - NODE_W / 2, c = Math.max(40, Math.abs(x2 - x1) / 2);
+    return { d: `M${x1},${a.y} C${x1 + c},${a.y} ${x2 - c},${b.y} ${x2},${b.y}`, end: { x: x2, y: b.y }, angle: 0 };
   }
 
   draw(scene: Scene): void {
@@ -142,10 +134,7 @@ export class GraphView {
     this.nodeEls.clear();
     this.out.clear();
     this.in.clear();
-    const map = scene.mode === "map";
-    for (const r of scene.regions) {
-      el("rect", { class: map ? "region" : "lane", x: r.x, y: r.y, width: r.w, height: r.h, rx: map ? 90 : 0 }, this.world);
-    }
+    for (const r of scene.regions) el("rect", { class: "lane", x: r.x, y: r.y, width: r.w, height: r.h }, this.world);
     const rest = el("g", { class: "links" }, this.world);
     const shown = scene.links.filter((l) => !l.common);
     this.svg.style.setProperty("--edge-op", String(Math.min(0.55, Math.max(0.07, 20 / (shown.length || 1)))));
@@ -161,15 +150,9 @@ export class GraphView {
       const p = scene.pos.get(n.id);
       if (!p) continue;
       const g = el("g", { class: "node", "data-id": n.id, transform: `translate(${p.x},${p.y})`, style: `--c:${TYPE_COLOR[n.type]}` }, this.world);
-      if (map) {
-        const r = scene.radius(n.id), icon = scene.icon(n);
-        el("circle", { class: icon ? "dot pictured" : "dot", r }, g);
-        if (icon) el("image", { href: icon, x: -r * 0.75, y: -r * 0.75, width: r * 1.5, height: r * 1.5 }, g);
-      } else {
-        el("rect", { class: "box", x: -NODE_W / 2, y: -NODE_H / 2, width: NODE_W, height: NODE_H, rx: 6 }, g);
-        el("rect", { class: "bar", x: -NODE_W / 2, y: -NODE_H / 2, width: 5, height: NODE_H, rx: 2 }, g);
-        el("text", { x: -NODE_W / 2 + 11, y: 4 }, g).textContent = n.label.length > 24 ? n.label.slice(0, 23) + "…" : n.label;
-      }
+      el("rect", { class: "box", x: -NODE_W / 2, y: -NODE_H / 2, width: NODE_W, height: NODE_H, rx: 6 }, g);
+      el("rect", { class: "bar", x: -NODE_W / 2, y: -NODE_H / 2, width: 5, height: NODE_H, rx: 2 }, g);
+      el("text", { x: -NODE_W / 2 + 11, y: 4 }, g).textContent = n.label.length > 24 ? n.label.slice(0, 23) + "…" : n.label;
       el("title", {}, g).textContent = `${n.label} (${n.id})`;
       this.nodeEls.set(n.id, g);
     }
@@ -244,66 +227,26 @@ export class GraphView {
     }
   }
 
-  /** Halos, badges and labels, in screen pixels. */
+  /** Halos, badges and age names, in screen pixels. */
   private drawScreen(): void {
     const scene = this.scene;
     this.screen.replaceChildren();
     if (!scene) return;
-    const map = scene.mode === "map", m = this.marks;
-    const { width, height } = this.svg.getBoundingClientRect();
     const at = (p: { x: number; y: number }) => ({ x: this.x + p.x * this.k, y: this.y + p.y * this.k });
-    const taken: number[][] = [];
-    const free = (b: number[]) => !taken.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-    const text = (x: number, y: number, value: string, cls: string, force: boolean) => {
-      const w = value.length * 6.6 + 6, cx = force ? x : Math.min(Math.max(x, w / 2), width - w / 2);
-      const box = [cx - w / 2, y - 11, cx + w / 2, y + 4];
-      if (!force && (!free(box) || Math.abs(cx - x) > w / 3)) return false;
-      taken.push(box);
-      el("text", { class: cls, x: cx, y }, this.screen).textContent = value;
-      return true;
-    };
-    const size = (id: string) => (map ? scene.radius(id) * this.k : NODE_H * this.k / 2);
-    // the badges first: nothing is written over them
-    for (const [id, severity] of m.problems) {
+    for (const [id, severity] of this.marks.problems) {
       const p = scene.pos.get(id);
       if (!p || !this.nodeEls.has(id)) continue;
-      const c = at(p), r = Math.max(size(id) + 5, 11);
-      const cx = map ? c.x : c.x - NODE_W / 2 * this.k;
+      const c = at(p), r = Math.max(NODE_H * this.k / 2 + 5, 11), cx = c.x - NODE_W / 2 * this.k;
       el("circle", { class: `halo ${severity}`, cx, cy: c.y, r }, this.screen);
       const bx = cx + r * 0.72, by = c.y - r * 0.72;
       el("circle", { class: `badge ${severity}`, cx: bx, cy: by, r: 7 }, this.screen);
       el("text", { class: "badge-text", x: bx, y: by + 4 }, this.screen).textContent = severity === "error" ? "✕" : "!";
-      taken.push([bx - 7, by - 7, bx + 7, by + 7]);
     }
-    // the age names
     for (const r of scene.regions) {
       const c = at({ x: r.x + r.w / 2, y: r.y });
-      // as short as its region allows: "Âge 3 : le bourg", else "Âge 3"
+      // as short as its band allows: "Âge 3 : le bourg", else "Âge 3"
       const fits = r.label.length * 6.6 < r.w * this.k;
-      text(c.x, map ? c.y - 4 : c.y + 14, fits ? r.label : r.label.split(" :")[0], "region-label", true);
-    }
-    if (!map) return;
-    // the dots on screen are obstacles too, when they are big enough to matter
-    const shown = scene.nodes.map((n) => ({ n, c: at(scene.pos.get(n.id)!) }))
-      .filter(({ c }) => c.x > -20 && c.y > -20 && c.x < width + 20 && c.y < height + 20);
-    for (const { n, c } of shown) {
-      const r = size(n.id) * 0.8;
-      if (r > 3) taken.push([c.x - r, c.y - r, c.x + r, c.y + r]);
-    }
-    const centre = this.hover ?? m.selected;
-    const rank = (id: string) => id === centre ? 4 : this.lit.has(id) ? 3 : m.problems.has(id) ? 2 : 1;
-    shown.sort((a, b) => rank(b.n.id) - rank(a.n.id) || scene.radius(b.n.id) - scene.radius(a.n.id) || (a.n.id < b.n.id ? -1 : 1));
-    let written = 0;
-    for (const { n, c } of shown) {
-      if (this.lit.size && !this.lit.has(n.id)) continue;
-      const force = n.id === centre;
-      // zoomed far out, names would only cover the picture
-      if (!force && (written > 120 || (this.k < 0.28 && !this.lit.size))) continue;
-      const label = n.label.length > 30 ? n.label.slice(0, 29) + "…" : n.label;
-      const r = size(n.id);
-      const cls = `label${force ? " strong" : ""}`;
-      if (force) text(c.x, c.y + r + 14, label, cls, true);
-      else if (text(c.x, c.y + r + 13, label, cls, false) || text(c.x, c.y - r - 5, label, cls, false)) written++;
+      el("text", { class: "region-label", x: c.x, y: c.y + 14 }, this.screen).textContent = fits ? r.label : r.label.split(" :")[0];
     }
   }
 
@@ -312,12 +255,11 @@ export class GraphView {
     const pts = [...this.scene.pos.values()];
     const r = this.svg.getBoundingClientRect();
     if (!pts.length) return this.apply();
-    const map = this.scene.mode === "map";
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const p of pts) (x0 = Math.min(x0, p.x), x1 = Math.max(x1, p.x), y0 = Math.min(y0, p.y), y1 = Math.max(y1, p.y));
     for (const g of this.scene.regions) (x0 = Math.min(x0, g.x), x1 = Math.max(x1, g.x + g.w), y0 = Math.min(y0, g.y), y1 = Math.max(y1, g.y + g.h));
     // room for the dots, their names (in pixels) and the counts line
-    const mx = map ? 30 : NODE_W / 2 + 10, my = map ? 30 : 20;
+    const mx = NODE_W / 2 + 10, my = 20;
     x0 -= mx;
     x1 += mx;
     y0 -= my;
@@ -325,8 +267,8 @@ export class GraphView {
     // the legend lies on the right of the drawing: leave it free
     const legend = this.svg.parentElement?.querySelector<HTMLDetailsElement>("#legend");
     const side = legend?.open ? legend.offsetWidth + 8 : 0;
-    const w = r.width - side - (map ? 80 : 10), h = r.height - 60;
-    this.k = Math.min(map ? 2.2 : 1.3, w / (x1 - x0), h / (y1 - y0));
+    const w = r.width - side - 10, h = r.height - 60;
+    this.k = Math.min(1.3, w / (x1 - x0), h / (y1 - y0));
     this.x = (r.width - side) / 2 - (x0 + x1) / 2 * this.k;
     this.y = (r.height - 20) / 2 - (y0 + y1) / 2 * this.k;
     this.apply();

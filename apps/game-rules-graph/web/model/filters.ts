@@ -26,3 +26,10 @@ export function withNeighbours(g: Graph, ids: ReadonlySet<string>): Set<string> 
   }
   return out;
 }
+
+/** The local graph: what is at most `depth` links away from a node, either way. */
+export function neighbourhood(g: Graph, id: string, depth: number): Set<string> {
+  let out = new Set(g.byId.has(id) ? [id] : []);
+  for (let d = 0; d < depth; d++) out = withNeighbours(g, out);
+  return out;
+}

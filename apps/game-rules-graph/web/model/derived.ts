@@ -12,16 +12,15 @@ export interface DrawLink {
   derived: boolean;
   /** Edge kinds (real link), or the names of the items it goes through (derived). */
   via: string[];
-  /** Only goes through something nearly everything uses (wood, stone): drawn on hover only. */
+  /**
+   * Not drawn at rest and pulls on nothing: shown on hover. A node hanging on many materials keeps at
+   * rest only the link through its most particular one (the fewest users); wood and stone give way.
+   */
   common: boolean;
 }
 
 /** What may be walked through: making, using, paying, unlocking. Not goals, ages, orders, "near". */
 export const FLOW_KINDS = new Set(["input", "output", "made at", "cost", "fuel", "gives", "requires", "unlocks"]);
-/** An item used by more than this many entries is a common material. */
-export const COMMON_USES = 12;
-/** Up to this many links, common materials are drawn too. */
-export const SHOW_ALL = 90;
 /** The most hidden nodes a derived link goes through (building -> recipe -> item -> building: 2). */
 export const MAX_HIDDEN = 3;
 
@@ -41,33 +40,38 @@ export function drawLinks(g: Graph, visible: ReadonlySet<string>): DrawLink[] {
     (next.get(e.from) ?? next.set(e.from, []).get(e.from)!).push(e.to);
     if (e.from.startsWith("item:")) uses.set(e.from, (uses.get(e.from) ?? 0) + 1);
   }
+  /** Per derived link: how widely used the material it ends on is, and how long the way is. */
+  const score = new Map<DrawLink, number>();
   const age = (id: string) => g.byId.get(id)!.age;
   for (const start of visible) {
     // breadth first through hidden nodes only; the first visible node ends the path
     const seen = new Set<string>([start]);
-    let front = [{ id: start, via: [] as string[], common: false, newest: 0 }];
+    let front = [{ id: start, via: [] as string[], users: Infinity, newest: 0 }];
     for (let hop = 0; hop <= MAX_HIDDEN && front.length; hop++) {
       const then: typeof front = [];
-      // paths through rare things first, so a pair is "common" only when every short path is
-      front.sort((a, b) => Number(a.common) - Number(b.common));
       for (const p of front) {
         for (const id of next.get(p.id) ?? []) {
           if (visible.has(id)) {
             // never through something of a later age than both ends
             if (hop === 0 || id === start || p.newest > Math.max(age(start), age(id))) continue;
             const k = `${start}>${id}`, old = out.get(k);
-            if (!old) out.set(k, { from: start, to: id, derived: true, via: [...p.via], common: p.common });
-            else if (old.derived) {
-              if (old.common && !p.common) (old.common = false, old.via = [...p.via]);
-              else if (old.common === p.common) for (const v of p.via) if (!old.via.includes(v)) old.via.push(v);
+            const rank = (p.users === Infinity ? 0 : p.users) * 10 + hop;
+            if (!old) {
+              const l: DrawLink = { from: start, to: id, derived: true, via: [...p.via], common: false };
+              out.set(k, l);
+              score.set(l, rank);
+            } else if (old.derived) {
+              for (const v of p.via) if (!old.via.includes(v)) old.via.push(v);
+              score.set(old, Math.min(score.get(old)!, rank));
             }
           } else if (!seen.has(id)) {
             seen.add(id);
             const n = g.byId.get(id)!;
+            const item = n.type === "item";
             then.push({
               id,
-              via: n.type === "item" ? [...p.via, n.label] : p.via,
-              common: p.common || (uses.get(id) ?? 0) > COMMON_USES,
+              via: item ? [...p.via, n.label] : p.via,
+              users: item ? uses.get(id) ?? 0 : p.users,
               newest: Math.max(p.newest, n.age),
             });
           }
@@ -77,7 +81,13 @@ export function drawLinks(g: Graph, visible: ReadonlySet<string>): DrawLink[] {
     }
   }
   const links = [...out.values()];
-  // a small picture can show them all: they are only put aside when they would cover it
-  if (links.length <= SHOW_ALL) for (const l of links) l.common = false;
+  const fed = new Set(links.filter((l) => !l.derived).map((l) => l.to));
+  const best = new Map<string, DrawLink>();
+  for (const l of links) {
+    if (!l.derived) continue;
+    const b = best.get(l.to);
+    if (!b || score.get(l)! < score.get(b)! || (score.get(l) === score.get(b) && l.from < b.from)) best.set(l.to, l);
+  }
+  for (const l of links) l.common = l.derived && (fed.has(l.to) || best.get(l.to) !== l);
   return links;
 }

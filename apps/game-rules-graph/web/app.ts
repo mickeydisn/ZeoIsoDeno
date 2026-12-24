@@ -12,13 +12,13 @@ import { type Analysis, analyze, type Issue } from "./analyzer.ts";
 import { renderDetails } from "./details.ts";
 import { buildGraph, countBy, type Graph, type GraphNode } from "./model/graph.ts";
 import { type DrawLink, drawLinks } from "./model/derived.ts";
-import { allAges, allTypes, defaultFilters, visibleIds, withNeighbours } from "./model/filters.ts";
-import { forceLayout } from "./model/force.ts";
+import { allAges, allTypes, defaultFilters, neighbourhood, visibleIds, withNeighbours } from "./model/filters.ts";
 import { frenchMessage } from "./model/names.ts";
 import { addEntry, addLink, linkCandidates, newEntry } from "./model/edit.ts";
 import { layout, NODE_H, NODE_W } from "./model/layout.ts";
 import { type NodeType, TYPE_LABEL } from "./model/links.ts";
-import { GraphView, type Scene, TYPE_COLOR } from "./view.ts";
+import { DEFAULT_SETTINGS, LiveView, type Settings } from "./live.ts";
+import { GraphView, type Marks, type Scene, TYPE_COLOR } from "./view.ts";
 
 export class GraphPage {
   private files: PhaseFiles = {};
@@ -36,12 +36,18 @@ export class GraphPage {
   private problems = new Map<string, "error" | "warning">();
   private follows = new Set<string>();
   private degree = new Map<string, number>();
-  private view = new GraphView(document.querySelector("#svg")!, (id, shift) => this.pick(id, shift));
-  /** The map is only computed again when what it shows changed. */
-  private mapCache = { key: "", pos: new Map<string, { x: number; y: number }>() };
+  private live = new LiveView(document.querySelector("#live")!, (id, shift) => this.pick(id, shift));
+  private columns = new GraphView(document.querySelector("#svg")!, (id, shift) => this.pick(id, shift));
+  /** The local graph: only this node and what is around it, whatever the filters. */
+  private local: { id: string; depth: number } | null = null;
+
+  private get view(): LiveView | GraphView {
+    return byId<HTMLSelectElement>("mode").value === "columns" ? this.columns : this.live;
+  }
 
   async start(): Promise<void> {
     this.bind();
+    this.bindSettings();
     await this.load();
   }
 
@@ -146,12 +152,13 @@ export class GraphPage {
 
   /** The nodes the filters (or "Problems only") let through, without the revealed ones. */
   private filtered(): Set<string> {
+    if (this.local) return neighbourhood(this.graph, this.local.id, this.local.depth);
     if (!byId<HTMLInputElement>("problemsOnly").checked) return visibleIds(this.graph, this.filters);
     return withNeighbours(this.graph, new Set(this.problems.keys()));
   }
 
   private radius(id: string): number {
-    return Math.min(30, 11 + 2.4 * Math.sqrt(this.degree.get(id) ?? 0));
+    return Math.min(18, 4.5 + 1.6 * Math.sqrt(this.degree.get(id) ?? 0));
   }
 
   private icon(n: GraphNode): string | undefined {
@@ -164,37 +171,30 @@ export class GraphPage {
     const nodes = this.graph.nodes.filter((n) => ids.has(n.id));
     const links = drawLinks(this.graph, ids);
     const mode = byId<HTMLSelectElement>("mode").value as Scene["mode"];
-    const ageName = (age: number) => this.graph.byId.get(`age:${age}`)?.label ?? `Age ${age}`;
-    const base = { mode, nodes, links, radius: (id: string) => this.radius(id), icon: (n: GraphNode) => this.icon(n) };
+    const base = { mode, nodes, links, icon: (n: GraphNode) => this.icon(n) };
+    if (mode !== "columns") return { ...base, radius: (id) => this.radius(id), pos: new Map(), regions: [] };
     const box = document.querySelector("#svg")!.getBoundingClientRect();
-    const aspect = box.width / Math.max(1, box.height);
-    if (mode === "columns") {
-      const edges = links.filter((l) => !l.common).map((l: DrawLink, i) => ({ id: String(i), from: l.from, to: l.to, kind: "link", field: -1, owner: l.to }));
-      const l = layout(nodes, edges, "lanes", aspect);
-      const pos = new Map([...l.pos].map(([id, p]) => [id, { x: p.x + NODE_W / 2, y: p.y + NODE_H / 2 }]));
-      return { ...base, pos, regions: l.lanes.map((b) => ({ label: ageName(b.age), x: b.x, y: b.y ?? 0, w: b.w, h: b.h ?? l.height })) };
-    }
-    const dots = nodes.map((n) => ({ id: n.id, age: n.age, r: this.radius(n.id) }));
-    const pull = links.filter((l) => !l.common);
-    const key = JSON.stringify([dots, pull.map((l) => [l.from, l.to]), aspect.toFixed(1)]);
-    if (key !== this.mapCache.key) this.mapCache = { key, pos: forceLayout(dots, pull, aspect) };
-    const pos = this.mapCache.pos;
-    const ages = [...new Set(nodes.map((n) => n.age))].sort((a, b) => a - b);
-    const regions = ages.length < 2 ? [] : ages.map((age) => {
-      const pts = nodes.filter((n) => n.age === age).map((n) => pos.get(n.id)!);
-      const x0 = Math.min(...pts.map((p) => p.x)) - 45, y0 = Math.min(...pts.map((p) => p.y)) - 45;
-      return { label: ageName(age), x: x0, y: y0, w: Math.max(...pts.map((p) => p.x)) + 45 - x0, h: Math.max(...pts.map((p) => p.y)) + 45 - y0 };
-    });
-    return { ...base, pos, regions };
+    const edges = links.filter((l) => !l.common).map((l: DrawLink, i) => ({ id: String(i), from: l.from, to: l.to, kind: "link", field: -1, owner: l.to }));
+    const l = layout(nodes, edges, "lanes", box.width / Math.max(1, box.height));
+    const pos = new Map([...l.pos].map(([id, p]) => [id, { x: p.x + NODE_W / 2, y: p.y + NODE_H / 2 }]));
+    const ageName = (age: number) => this.graph.byId.get(`age:${age}`)?.label ?? `Age ${age}`;
+    return { ...base, radius: (id) => this.radius(id), pos, regions: l.lanes.map((b) => ({ label: ageName(b.age), x: b.x, y: b.y ?? 0, w: b.w, h: b.h ?? l.height })) };
   }
 
   private redraw(): void {
+    const columns = this.view === this.columns;
+    document.querySelector("#svg")!.toggleAttribute("hidden", !columns);
+    byId("live").hidden = !columns ? false : true;
+    byId("settings").hidden = columns;
+    if (columns) this.live.stop();
+    byId("localBar").hidden = !this.local;
+    if (this.local) byId("localName").textContent = this.graph.byId.get(this.local.id)?.label ?? "";
     const scene = this.scene();
     this.view.draw(scene);
     const derived = scene.links.filter((l) => l.derived && !l.common).length;
     const common = scene.links.filter((l) => l.common).length;
     byId("counts").textContent = `${scene.nodes.length} / ${this.graph.nodes.length} nodes, ${scene.links.length - common} links (${derived} through hidden nodes)` +
-      (common ? `, ${common} more through common materials on hover` : "") +
+      (common ? `, ${common} more on hover` : "") +
       (this.graph.dangling.length ? `, ${this.graph.dangling.length} link(s) to a missing entry` : "") +
       (scene.nodes.length ? "" : ". Nothing to show: tick an age and a type.");
     this.highlight();
@@ -204,14 +204,16 @@ export class GraphPage {
     const linked = new Set(this.graph.edges.filter((e) => e.kind !== "age").flatMap((e) => [e.from, e.to]));
     // a harvest rule with `gives: null` is scenery: having no link is what it says
     const isolated = new Set(this.graph.nodes.filter((n) => !linked.has(n.id) && !(n.type === "harvest" && n.entry.gives === null)).map((n) => n.id));
-    this.view.mark({
+    const marks: Marks = {
       problems: this.problems,
       follows: this.follows,
       isolated,
       selected: this.selected,
       focus: this.focus,
       depth: Number(byId<HTMLSelectElement>("depth").value),
-    });
+      local: !!this.local,
+    };
+    this.view.mark(marks);
   }
 
   /** Which nodes are wrong themselves (roots), and which only follow from them. */
@@ -305,7 +307,61 @@ export class GraphPage {
     this.redraw();
   }
 
+  /** The local graph of a node (button, key F, search). */
+  private enterLocal(id: string): void {
+    this.local = { id, depth: Number(byId<HTMLInputElement>("localDepth").value) };
+    this.selected = id;
+    this.focus = [];
+    this.revealed.clear();
+    this.check();
+    this.redraw();
+    this.view.fit();
+    this.renderDetails();
+  }
+
+  private leaveLocal(): void {
+    if (!this.local) return;
+    this.local = null;
+    this.check();
+    this.redraw();
+    this.view.fit();
+  }
+
+  private bindSettings(): void {
+    const KEY = "game-rules-graph.settings";
+    let settings: Settings = { ...DEFAULT_SETTINGS };
+    try {
+      settings = { ...settings, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    } catch { /* a broken entry: the defaults */ }
+    const inputs = [...document.querySelectorAll<HTMLInputElement>("#settings input[data-setting]")];
+    const show = () => {
+      for (const i of inputs) {
+        const v = settings[i.dataset.setting as keyof Settings];
+        if (i.type === "checkbox") i.checked = !!v;
+        else i.value = String(v);
+      }
+    };
+    const apply = () => {
+      localStorage.setItem(KEY, JSON.stringify(settings));
+      this.live.set({ ...settings });
+    };
+    for (const i of inputs) {
+      i.oninput = () => {
+        Object.assign(settings, { [i.dataset.setting!]: i.type === "checkbox" ? i.checked : Number(i.value) });
+        apply();
+      };
+    }
+    byId("btnResetSettings").onclick = () => {
+      settings = { ...DEFAULT_SETTINGS };
+      show();
+      apply();
+    };
+    show();
+    this.live.settings = { ...settings };
+  }
+
   private go(id: string): void {
+    if (this.local && !this.filtered().has(id)) return this.enterLocal(id);
     if (!this.graph.byId.has(id)) return this.status(`${id} not found`, "warn");
     this.reveal([id]);
     this.selected = id;
@@ -340,9 +396,11 @@ export class GraphPage {
     const node = id ? this.graph.byId.get(id) : undefined;
     if (!node) return void box.replaceChildren(h("p", { class: "note" }, "No node selected."));
     renderDetails(box, { graph: this.graph, files: this.files, edit: (c) => this.edit(c), go: (x) => this.go(x) }, node);
+    box.querySelector("p")?.after(h("button", { class: "mini", type: "button", title: "Only this node and its neighbours (F)", onclick: () => this.enterLocal(node.id) }, "Focus"));
   }
 
   private filtersChanged(): void {
+    this.local = null;
     this.revealed.clear();
     this.focus = [];
     this.renderFilters();
@@ -409,11 +467,34 @@ export class GraphPage {
       this.refresh();
       this.status(`Undone. Not saved: ${this.dirty().join(", ") || "nothing"}`);
     };
+    const find = () => {
+      const q = byId<HTMLInputElement>("search").value.trim().toLowerCase();
+      return q
+        ? this.graph.byId.get(q) ?? this.graph.nodes.find((n) => n.key.toLowerCase() === q || n.label.toLowerCase() === q) ??
+          this.graph.nodes.find((n) => `${n.label} ${n.key}`.toLowerCase().includes(q))
+        : undefined;
+    };
+    byId("btnSearchFocus").onclick = () => {
+      const id = find()?.id ?? this.selected;
+      if (id) this.enterLocal(id);
+      else this.status("Search or select a node first", "warn");
+    };
+    byId("btnBack").onclick = () => this.leaveLocal();
+    byId<HTMLInputElement>("localDepth").oninput = () => {
+      byId("localDepthValue").textContent = byId<HTMLInputElement>("localDepth").value;
+      if (this.local) this.enterLocal(this.local.id);
+    };
+    addEventListener("keydown", (e) => {
+      const typing = (e.target as Element).closest?.("input, textarea, select");
+      if (e.key.toLowerCase() === "f" && !typing && !e.ctrlKey && !e.metaKey && this.selected) this.enterLocal(this.selected);
+      if (e.key === "Escape" && !typing) this.leaveLocal();
+    });
     byId("problemsOnly").onchange = () => this.filtersChanged();
     let resize: ReturnType<typeof setTimeout> | undefined;
     addEventListener("resize", () => {
       clearTimeout(resize);
-      resize = setTimeout(() => (this.redraw(), this.view.fit()), 200);
+      // the live view follows its canvas by itself
+      resize = setTimeout(() => this.view === this.columns && (this.redraw(), this.view.fit()), 200);
     });
     byId("mode").onchange = () => {
       this.redraw();
@@ -422,10 +503,7 @@ export class GraphPage {
     byId("depth").onchange = () => this.highlight();
     byId<HTMLInputElement>("search").onkeydown = (e) => {
       if (e.key !== "Enter") return;
-      const q = (e.target as HTMLInputElement).value.trim().toLowerCase();
-      if (!q) return;
-      const n = this.graph.byId.get(q) ?? this.graph.nodes.find((n) => n.key.toLowerCase() === q || n.label.toLowerCase() === q) ??
-        this.graph.nodes.find((n) => `${n.label} ${n.key}`.toLowerCase().includes(q));
+      const n = find();
       if (n) this.go(n.id);
       else this.status("Not found", "warn");
     };
