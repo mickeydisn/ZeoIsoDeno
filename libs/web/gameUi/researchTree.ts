@@ -114,7 +114,7 @@ export function cardStatus(
   if (s.unlocks.includes(u.id)) return { kind: "known", reason: "", missing: [], have, canStart: false, progress: 1 };
   if (run) {
     const done = u.cost.reduce((n, c) => n + (run.fed[c.id] ?? 0), 0), need = u.cost.reduce((n, c) => n + c.n, 0);
-    return { kind: "running", reason: "", missing, have, canStart: false, progress: need ? Math.min(1, (done + run.acc / Math.max(0.001, u.seconds)) / need) : 1 };
+    return { kind: "running", reason: "", missing, have, canStart: false, progress: need ? Math.min(1, (done + Math.min(1, run.acc)) / need) : 1 };
   }
   // the same rule as the engine: a research that says its age waits for it
   if (u.age !== undefined && u.age > s.age) return { kind: "blocked", reason: say("ui_opens_age", { n: u.age }), missing, have, canStart: false, progress: 0 };
@@ -184,7 +184,7 @@ export function runningProgress(s: GameState, rules: Rules): { id: string; name:
   const run = s.research, u = run && unlockOf(rules, run.unlock);
   if (!run || !u) return null;
   const fed = u.cost.reduce((n, c) => n + (run.fed[c.id] ?? 0), 0), need = u.cost.reduce((n, c) => n + c.n, 0);
-  return { id: u.id, name: u.name, progress: need ? Math.min(1, (fed + run.acc / Math.max(0.001, u.seconds)) / need) : 1, fed, need };
+  return { id: u.id, name: u.name, progress: need ? Math.min(1, (fed + Math.min(1, run.acc)) / need) : 1, fed, need };
 }
 
 export { nameOf };

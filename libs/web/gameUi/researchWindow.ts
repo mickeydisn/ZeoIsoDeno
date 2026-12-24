@@ -232,7 +232,7 @@ export class ResearchUi {
     this.detail.replaceChildren(
       h("h3", { class: st.kind, title: KIND_NAME[st.kind] }, u.name),
       h("div", { class: "zr-opens" }, ...(builds.length ? builds.map((b) => pic(buildIconUrl(b), "zr-big", b.name)) : [this.picture(u, "zr-big")])),
-      h("div", { class: "zr-price" }, ...price, h("span", {}, pic(iconUrl("ui_time"), "zr-pic", "Temps"), h("b", {}, `${u.seconds * u.cost.reduce((n, c) => n + c.n, 0)} s`))),
+      h("div", { class: "zr-price" }, ...price, h("span", {}, pic(iconUrl("ui_time"), "zr-pic", "Temps"), h("b", {}, `${rules.settings.teachSeconds * u.cost.reduce((n, c) => n + c.n, 0)} s`))),
       h("div", { class: "zr-go" }, ...go),
       ...(next.length ? [h("div", { class: "zr-next" }, h("em", {}, "\u2192"), ...next.map((x) => h("button", { type: "button", dataset: { id: x.id }, title: x.name }, this.picture(x, "zr-pic"))))] : []),
       more,
