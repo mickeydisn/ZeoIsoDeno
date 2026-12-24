@@ -7,6 +7,7 @@ import type { Dress } from "./levelFaces.ts";
 import { familyOf } from "./levelPlace.ts";
 import { BLOCKS, HUTS } from "../../../game/eraLook.ts";
 import { modelOf } from "./buildingModel.ts";
+import { ROCKET } from "./drawnApart.ts";
 import { PLACEABLES } from "./placeableData.ts";
 
 /**
@@ -35,6 +36,8 @@ export function ruleModels(builds: BuildDef[], items: ItemDef[] = []): { model: 
       const many = def.building === "campement_a" ? HUTS.length : def.building === "immeuble_a" ? BLOCKS.length : 1;
       for (let n = 0; n < many; n++) take(modelOf(def, n, age), age, def);
     }
+    // the rocket stands on it, drawn apart (Iso game 2)
+    if (def.role === "launchpad") take(ROCKET, def.age);
     // a wreck draws the model of its own name (as the 3D game does)
     if (def.salvage && PLACEABLES.some((p) => p.id === def.id)) take(def.id, 1);
   }

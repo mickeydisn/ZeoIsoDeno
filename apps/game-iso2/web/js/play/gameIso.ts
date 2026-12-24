@@ -16,6 +16,7 @@ import { listenPlay } from "../../../../../libs/web/gameUi/play/input.ts";
 import { readRules, readSounds } from "../../../../../libs/web/gameUi/play/loadPlay.ts";
 import { isoRules } from "./isoRules.ts";
 import { LaunchFilm } from "./launch/launchFilm.ts";
+import { townView, worldShot } from "./launch/townShot.ts";
 import { PageScreen } from "../../../../../libs/web/gameUi/play/pageScreen.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { IsoHud } from "../ui/isoHud.ts";
@@ -71,17 +72,28 @@ export class GameIso extends PlayController {
       bodies: [{ id: "Astronaute", name: "Astronaute" }],
     });
     this.client = client;
+    let zoom = 1;
     this.film = new LaunchFilm(host, {
       screenOf: (x, y, up) => {
         const p = client.screenOf(x, y, up), box = canvas.getBoundingClientRect();
         return { sx: p.sx + box.left, sy: p.sy + box.top };
       },
       zoom: () => client.camera.view.zoom,
-      begin: (at) => {
+      begin: () => {
+        zoom = client.camera.view.zoom;
         screen.closeWindow();
-        scene.camera.lookAt(at, 600);
       },
-      end: () => client.camera.back(),
+      town: () => {
+        const at = townView(this.session!.state, client.window);
+        scene.camera.lookAt(at, 600);
+        client.camera.zoomTo(at.zoom);
+      },
+      pad: (at) => {
+        scene.camera.lookAt(at, 600);
+        client.camera.zoomTo(Math.max(1.7, zoom));
+      },
+      shot: () => worldShot(canvas as HTMLCanvasElement),
+      end: () => (client.camera.zoomTo(zoom), client.camera.back()),
     });
     this.trail = route;
     this.view.cold = (at) => scene.cold(at);

@@ -11,6 +11,8 @@ import { STAGED_MODELS } from "../../../../../libs/engine/generator/voxelBuildin
 import type { SceneMark, ScenePart, SceneSprite, SceneThing } from "../../../../../iso-game/protocol/scene.ts";
 import { harvestRuleFor } from "../../../../../libs/engine/game/rules.ts";
 import { regrowOf } from "../../../../../libs/engine/game/nourriture.ts";
+import { launchMissing } from "../../../../../libs/engine/game/ending.ts";
+import { ROCKET } from "../../../../../libs/engine/generator/voxelBuilding/placeable/drawnApart.ts";
 import { levelOf } from "../../../../../libs/engine/game/levels.ts";
 import { movingOf } from "../../../../../libs/engine/generator/voxelBuilding/kits/hameau.ts";
 import { viaductThings } from "./viaductThings.ts";
@@ -73,13 +75,19 @@ const cutSigns = (s: GameState, defs: ReadonlyMap<string, BuildDef>): SceneMark[
 const flames = (p: Placed, def: BuildDef): SceneThing[] =>
   p.built && def.role === "fire" ? [{ kind: "sprite", id: `fire-${p.id}`, label: "fx_fire", ...boxOf(p.cells), dir: "NE", fps: 8 }] : [];
 
+/** The rocket on its pad, once the capsule is ready, until it has left: a picture laid over the pad's, as its parts. */
+function withRocket(thing: SceneSprite, s: GameState, rules: Rules, p: Placed, def: BuildDef): SceneSprite {
+  if (def.role !== "launchpad" || !p.built || !rules.launch || s.ended || (!s.launch && launchMissing(s, rules).length)) return thing;
+  return { ...thing, over: [...thing.over ?? [], { label: `bld_${ROCKET}`, dx: 0, dy: 0 }] };
+}
+
 /** `busy`: the buildings at work. */
 export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<number> = new Set()): SceneThing[] {
   const defs = new Map(rules.builds.map((b) => [b.id, b]));
   return [...cutSigns(s, defs), ...s.placed.flatMap((p): SceneThing[] => {
     if (p.built && p.build === rules.settings?.viaduct?.build && p.cells.length === 25) return viaductThings(s, p);
     const def = defs.get(p.build), thing = def && buildingThing(p, def, busy.has(p.id));
-    return thing ? [thing, ...flames(p, def), ...(def.salvage ? [] : siteBar(p))] : [];
+    return thing ? [withRocket(thing, s, rules, p, def), ...flames(p, def), ...(def.salvage ? [] : siteBar(p))] : [];
   })];
 }
 

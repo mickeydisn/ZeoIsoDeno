@@ -29,3 +29,5 @@ body.i2-liftoff .ln-end { visibility: hidden; }
 body:has(.i2-dlg) .jeu-outing { visibility: hidden; }
 /* the end screen fits a 720 high window: the little film takes what is left (launch.css gives it 340 px) */
 body .ln-box .ln-film canvas { width: clamp(150px, calc(100vh - 570px), 340px); height: clamp(150px, calc(100vh - 570px), 340px); }
+/* while the rocket leaves, only the film and the world */
+body.i2-liftoff .i2-hud > :not(.ln-end), body.i2-liftoff .jeu-tip { visibility: hidden; }
