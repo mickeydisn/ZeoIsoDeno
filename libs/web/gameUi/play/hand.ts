@@ -11,6 +11,7 @@ import { quarterAt, type QuarterId, QUARTERS, shoreTiles } from "@iso-engine/gam
 import { say } from "@iso-engine/game/rules.ts";
 import { reduce } from "@iso-engine/game/state.ts";
 import type { BuildConf, Placed, Point, Rules } from "@iso-engine/game/types.ts";
+import { isViaduct, viaductPlace, viaductTurn } from "../build/viaductText.ts";
 import { hasSettings, pasteSet } from "../build/copyConf.ts";
 import { afterPlace, type Help } from "../build/extend.ts";
 import { type Hotbar, PATH } from "../hotbar.ts";
@@ -20,6 +21,8 @@ import { History, type Piece } from "../undo.ts";
 import { hovered, type HudView, type PlayContext } from "./context.ts";
 import { tilesAround, tilesOf } from "./tiles.ts";
 import type { Tips } from "./tips.ts";
+
+const GOLD = 0xffd36b;
 
 /** What the mouse does, when it does not harvest: place a building, or draw paths. */
 export type Tool = { kind: "build"; id: string; model: string } | { kind: "path" };
@@ -77,6 +80,7 @@ export class Hand {
     this.ghostKey = "";
     this.beside = null;
     scene.draw.ghost(null);
+    scene.draw.squares([], GOLD);
     scene.draw.quarter(null);
     if (rules) this.hud.setTool(this.held());
   }
@@ -238,6 +242,8 @@ export class Hand {
 
   /** A home turns its front to the path beside it by itself, as long as the player has not turned it. */
   private turnFor(model: string, cells: Point[], home: boolean): number {
+    const { rules, view } = this.play;
+    if (!this.turn && rules && this.tool?.kind === "build" && isViaduct(rules, this.tool.id)) return viaductTurn(cells, view);
     const paths = this.play.session?.state.paths;
     if (this.turn || !home || !paths) return this.turn;
     return this.play.laying.facing(cells, (x, y) => !!paths[tileKey(x, y)], model === "immeuble_coin") ?? this.turn;
@@ -309,6 +315,11 @@ export class Hand {
     scene.draw.ghost(t.model, cells, a.r, !this.why, plot && { ...plotEarth(plot), bridges: [], walls: plot.walls });
     // a home shows the quarter it would be in
     const at = rules.builds.find((b) => b.id === t.id)?.houses ? a.cells?.[0] : undefined;
+    if (isViaduct(rules, t.id) && cells) {
+      const { ends, text } = viaductPlace(s.state, rules, view, cells, a.r);
+      this.note = `${this.note} ${text}`.trim();
+      scene.draw.squares(ends, GOLD);
+    }
     const shore = !!at && !!view.water?.(shoreTiles(at)).length;
     this.quarter = at ? quarterAt(s.state, a.cells!, undefined, shore) : null;
     scene.draw.quarter(this.quarter, at);

@@ -8,7 +8,8 @@ import type { GameState } from "../../../../../../libs/engine/game/types.ts";
 import { key } from "./geo.ts";
 
 /** Tiles: half a car on the deck, half a boat under it. */
-const DECK_BACK = 2, HULL = 1.7;
+export const DECK_BACK = 2;
+const HULL = 1.7;
 
 /** The ways, with the high decks as sprites. */
 export const liftDecks = (ways: SceneGround[], decks: GameState["decks"]): (SceneGround | SceneSprite)[] =>

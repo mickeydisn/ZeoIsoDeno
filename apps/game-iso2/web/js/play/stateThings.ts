@@ -13,6 +13,7 @@ import { harvestRuleFor } from "../../../../../libs/engine/game/rules.ts";
 import { regrowOf } from "../../../../../libs/engine/game/nourriture.ts";
 import { levelOf } from "../../../../../libs/engine/game/levels.ts";
 import { movingOf } from "../../../../../libs/engine/generator/voxelBuilding/kits/hameau.ts";
+import { viaductThings } from "./viaductThings.ts";
 import { boxOf, turnDir } from "./marks.ts";
 import { cutHomes } from "../../../../../libs/web/gameUi/cutHomes.ts";
 
@@ -76,6 +77,7 @@ const flames = (p: Placed, def: BuildDef): SceneThing[] =>
 export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<number> = new Set()): SceneThing[] {
   const defs = new Map(rules.builds.map((b) => [b.id, b]));
   return [...cutSigns(s, defs), ...s.placed.flatMap((p): SceneThing[] => {
+    if (p.built && p.build === rules.settings?.viaduct?.build && p.cells.length === 25) return viaductThings(s, p);
     const def = defs.get(p.build), thing = def && buildingThing(p, def, busy.has(p.id));
     return thing ? [thing, ...flames(p, def), ...(def.salvage ? [] : siteBar(p))] : [];
   })];

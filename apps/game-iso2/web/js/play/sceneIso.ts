@@ -340,8 +340,10 @@ export class SceneIso implements GameScene {
     for (const p of s.placed) {
       const owner = `bld-${p.id}`;
       if (gone.delete(owner) || !p.cells.length) continue;
-      const level = this.parts.land.middle(p.cells);
-      this.setLevels(owner, p.cells.map(({ x, y }) => ({ x, y, level })));
+      // the water under a viaduct keeps its own level
+      const dry = p.cells.filter((c) => canals[tileKey(c.x, c.y)] === undefined);
+      const level = dry.length < p.cells.length ? this.parts.land.groundAt(dry[0].x, dry[0].y) : this.parts.land.middle(p.cells);
+      this.setLevels(owner, dry.map(({ x, y }) => ({ x, y, level })));
     }
     for (const owner of gone) this.setLevels(owner, []);
     this.list.set("buildings", buildingThings(s, rules, this.busy));
@@ -484,7 +486,7 @@ export class SceneIso implements GameScene {
     const raised = sites.length ? [0, 8, 16, 24].map((up) => view.pick(sx, sy + up * view.camera.view.zoom).tile) : [];
     const site = sites.find((b) => raised.some((t) => t && b.cells.some((c) => c.x === t.x && c.y === t.y)));
     // a building answers over its whole picture, but to a hand that places another one behind it
-    const hit = walls || !this.tool ? this.state()?.placed.find((b) => `bld-${b.id}` === id) : undefined;
+    const hit = walls || !this.tool ? this.state()?.placed.find((b) => `bld-${b.id}` === id?.split(":")[0]) : undefined;
     if (hit ?? site) {
       const near = (c: Point) => Math.hypot(c.x + 0.5 - point.x, c.y + 0.5 - point.y);
       return { ...none, tile: (hit ?? site)!.cells.reduce((a, b) => near(b) < near(a) ? b : a), point };

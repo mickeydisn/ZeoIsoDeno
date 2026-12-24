@@ -57,6 +57,7 @@ import { paths } from "./paths.ts";
 import { embark, land } from "./sailing.ts";
 import { railAction } from "./trainActions.ts";
 import { stepTrains } from "./trains.ts";
+import { closeViaduct, spanned, standing, stepViaducts } from "./viaduct.ts";
 import { learn, research, restudy, stepResearch, stopResearch, study, unstudy } from "./research.ts";
 import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts";
 
@@ -590,7 +591,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
   for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
   if (!cells.every((p) => revealed(s, rules, p.x, p.y))) throw new Refusal("in_fog");
   if (cells.some((p) => taken.has(tileKey(p.x, p.y)) || s.paths[tileKey(p.x, p.y)])) throw new Refusal("ground_taken");
-  const blocked = c.view?.blocked?.(cells);
+  const blocked = c.view?.blocked?.(c.view ? standing(rules, def.id, cells, c.view) : cells);
   if (blocked) throw new Refusal(blocked);
   // a page that grades its land: the building gets a flat plot, or the place is refused
   const plot = c.view?.plot?.(cells, s, a.r);
@@ -651,6 +652,8 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
     ...(a.plan && first.some((st) => st.n > 0) ? { due: first } : {}),
   };
   if (def.houses && c.view?.water?.(shoreTiles(cells[0] ?? a)).length) p.shore = true;
+  const over = c.view && spanned(rules, def.id, cells, s, c.view);
+  if (over) p.over = over;
   if (plot) keepGrade(s, plot);
   s.placed.push(p);
   c.events.push({ type: "placed", id: p.id, build: def.id });
@@ -835,6 +838,7 @@ function dismantle(c: Ctx, id: number, earth?: [number, number, number | null][]
     return { id: st.id, n: st.n - owed };
   });
   for (const st of [...back, ...p.store, ...p.input]) if (st.n > 0) give(c, st.id, st.n);
+  closeViaduct(s, p);
   s.placed = s.placed.filter((q) => q !== p); // its worker sees that the post is gone and walks home
   // the ground stays flat, unless the placing is being undone
   if (earth?.every(([x, y]) => finite(x, y))) giveBack(s, earth);
@@ -940,6 +944,7 @@ function tick(c: Ctx, dt: number) {
     stepCitizens(c, step);
     stepRobots(c, step);
     stepBelts(c, step);
+    stepViaducts(c);
     stepArms(c, step);
     stepTrains(c, step);
     stepOrder(c, step);

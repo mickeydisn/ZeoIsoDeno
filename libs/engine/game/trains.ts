@@ -3,6 +3,7 @@
  * whole way to where it goes is free, so it never stops on the way, on a switch or face to face. A train
  * that stands in the way of the others goes and waits aside. They move in the order of their number: no luck.
  */
+import { crosses } from "./viaduct.ts";
 import { give } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { tileKey } from "./graph.ts";
@@ -84,10 +85,10 @@ function reserveAll(net: Net, trains: Train[], t: Train): boolean {
 }
 
 /** Moves the head towards the end of what is reserved. */
-function roll(t: Train, dt: number, electric: boolean): void {
+function roll(t: Train, dt: number, electric: boolean, swift = 1): void {
   // `electric`: it runs without coal (on electric rail; an electric locomotive also needs current)
   const fuelled = electric || (!t.electric && t.coal > 0);
-  const top = (t.electric ? SPEED * (fuelled ? ELECTRIC_SPEED : CREEP) : fuelled ? SPEED : SPEED / 3) * (t.gas ?? 1);
+  const top = (t.electric ? SPEED * (fuelled ? ELECTRIC_SPEED : CREEP) : fuelled ? SPEED : SPEED / 3) * (t.gas ?? 1) * swift;
   const room = Math.max(0, t.clear - t.at);
   t.speed = Math.max(0, Math.min(t.speed + PULL * dt, Math.max(top, t.speed - BRAKE * dt), Math.sqrt(2 * BRAKE * room)));
   const step = Math.min(room, t.speed * dt + (room < 0.05 ? room : 0));
@@ -96,7 +97,7 @@ function roll(t: Train, dt: number, electric: boolean): void {
   if (!electric && !t.electric) t.coal = Math.max(0, t.coal - step / COAL_TILES);
 }
 
-function drive(net: Net, trains: Train[], t: Train, dt: number, electric: boolean): void {
+function drive(net: Net, trains: Train[], t: Train, dt: number, electric: boolean, swift: number): void {
   // by hand: the way goes on, straight first
   while (t.tiles.length - 1 < t.at + 12) {
     const head = t.tiles[t.tiles.length - 1], prev = t.tiles[t.tiles.length - 2];
@@ -107,13 +108,15 @@ function drive(net: Net, trains: Train[], t: Train, dt: number, electric: boolea
     t.tiles.push(next);
   }
   reserve(net, trains, t);
-  roll(t, dt, electric);
+  roll(t, dt, electric, swift);
 }
 
 export function stepTrain(c: Ctx, net: Net, trains: Train[], stations: Station[], t: Train, dt: number): void {
   const wire = holds(t).every((k) => c.s.paths[k] === "erail");
   // the current of an electric locomotive: the line along the rail, fed at one of the stations at least
   const electric = wire && (!t.electric || stations.some((s) => powerAt(c.s, c.rules, s) > 0));
+  // its way goes over the great viaduct
+  const swift = 1 + (crosses(c.s, t) ? c.rules.settings.viaduct?.trains ?? 0 : 0);
   delete t.why;
   // the rail under it was taken off: it stays there
   if (holds(t).some((k) => !net.has(k))) {
@@ -121,13 +124,13 @@ export function stepTrain(c: Ctx, net: Net, trains: Train[], stations: Station[]
     t.why = "no_path";
     return;
   }
-  if (t.gas !== undefined) return drive(net, trains, t, dt, electric);
+  if (t.gas !== undefined) return drive(net, trains, t, dt, electric, swift);
   const stop = t.stops[t.stop], station = stations.find((s) => s.id === stop?.station);
   if (!stop || !station) {
     t.why = "no_schedule";
     t.stop = 0;
     t.clear = Math.min(t.clear, Math.ceil(t.at + (t.speed * t.speed) / (2 * BRAKE)));
-    return roll(t, dt, electric);
+    return roll(t, dt, electric, swift);
   }
   if (t.waiting) {
     t.waited += dt;
@@ -150,7 +153,7 @@ export function stepTrain(c: Ctx, net: Net, trains: Train[], stations: Station[]
     if (!route(net, trains, t, goal, true)) {
       delete t.aside;
       t.why = "no_path";
-      return roll(t, dt, electric);
+      return roll(t, dt, electric, swift);
     }
     if (!reserveAll(net, trains, t)) {
       t.why = "blocked";
@@ -165,7 +168,7 @@ export function stepTrain(c: Ctx, net: Net, trains: Train[], stations: Station[]
     t.waited = 0;
     delete t.stuck;
   }
-  roll(t, dt, electric);
+  roll(t, dt, electric, swift);
   if (t.at >= t.tiles.length - 1) {
     if (t.aside) delete t.aside, t.waited = -REST;
     else t.waiting = true, t.waited = 0;

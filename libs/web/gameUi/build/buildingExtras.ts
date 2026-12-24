@@ -8,6 +8,7 @@ import { centerOf } from "@iso-engine/game/graph.ts";
 import { actionsOf } from "@iso-engine/game/upgrade.ts";
 import type { Action, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { levelCard } from "./levelCard.ts";
+import { isViaduct } from "./viaductText.ts";
 import { extrasLines } from "./extrasInfo.ts";
 
 export function buildingExtras(s: GameState, rules: Rules, p: Placed, act: (a: Action) => void): HTMLElement[] {
@@ -58,5 +59,5 @@ export function beastRows(s: GameState, rules: Rules, p: Placed, act: (a: Action
 /** A building with something to show here, even without a post or a store. */
 export const hasExtras = (rules: Rules, build: string): boolean => {
   const d = rules.builds.find((b) => b.id === build);
-  return !!d && !!(d.power || d.pole || d.light || d.robots || d.upgrades || d.reconvert || d.extractor || d.levels || d.herd || d.role === "relay");
+  return !!d && !!(isViaduct(rules, build) || d.power || d.pole || d.light || d.robots || d.upgrades || d.reconvert || d.extractor || d.levels || d.herd || d.role === "relay");
 };

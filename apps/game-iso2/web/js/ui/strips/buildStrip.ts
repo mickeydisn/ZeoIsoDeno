@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /** "Bâtir": the buildings by category, with their picture, their price and what is missing; a search looks everywhere. */
+import { isViaduct, viaductGives } from "../../../../../../libs/web/gameUi/build/viaductText.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
 import type { BuildDef, GameState, Rules } from "@iso-engine/game/types.ts";
@@ -90,8 +91,8 @@ export class BuildStrip implements StripDef {
     const cards = now.filter(here).map((b) => {
       const lacks = missing(s, rules, b.cost);
       // a monument says what it is for, above its price
-      const note = monumentNote(b), under = note ? h("span", {}, h("span", { class: "i2-card-line" }, note), price(s, rules, b.cost)) : price(s, rules, b.cost);
-      return card({ id: b.id, name: b.name, picture: picture(buildPicture(b, s.age)), under, poor: !!lacks, on: tool === b.id, title: [b.name, note, lacks].filter(Boolean).join(". "), press: () => on.build(b.id) });
+      const more = isViaduct(rules, b.id) ? viaductGives(rules) : [], note = monumentNote(b), under = note ? h("span", {}, h("span", { class: "i2-card-line" }, note), price(s, rules, b.cost)) : price(s, rules, b.cost);
+      return card({ id: b.id, name: b.name, picture: picture(buildPicture(b, s.age)), under, poor: !!lacks, on: tool === b.id, title: [b.name, note, ...more.map((t) => t.replace(/\.$/, "")), lacks].filter(Boolean).join(". "), press: () => on.build(b.id) });
     });
     const shut = later.filter((c) => here(c.def)).slice(0, LATER).map((c) => card({ id: c.def.id, name: c.def.name, picture: picture(buildPicture(c.def, c.def.age)), closed: c.why }));
     if (!cards.length && !shut.length) return [h("p", { class: "i2-empty" }, this.search ? "Aucun bâtiment avec ce nom." : "Rien à bâtir ici pour l'instant.")];

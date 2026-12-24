@@ -304,6 +304,8 @@ export type Condition =
   /** `n` tiles of canal are dug; a high bridge stands, with this many tiles over the water (canal.ts, grade.ts). */
   | { type: "canal"; n: number }
   | { type: "highBridge"; n: number }
+  /** A train passes over the great viaduct. Nobody waits for it: true too from `age` on, or once the objective `past` is done (an older save). */
+  | { type: "viaductTrain"; age: number; past?: string }
   | { type: "rate"; item: string; perMin: number }
   /** Every item of `items` is brought in by a building at `perMin` or more (the camp works alone). */
   | { type: "automated"; items: string[]; perMin: number };
@@ -425,6 +427,8 @@ export interface Settings extends WorldSettings, LifeSettings {
   bridgeMax: number;
   /** High bridges and canals, in a game that has them (off when absent): the research or age asked, the price of a tile. */
   highBridge?: { needs?: string; cost: Stack[] };
+  /** The building whose middle row is a rail bridge, this many levels over its plot; a train whose way goes over it runs faster by the share `trains` (viaduct.ts). */
+  viaduct?: { build: string; deck: number; trains?: number };
   canal?: {
     age: number;
     /** From this age a canal may be 2 or 3 tiles wide. */
@@ -552,6 +556,8 @@ export interface BuildConfSet {
 
 /** A building put on the map. `built` stays false until the player has held E long enough. */
 export interface Placed extends LifePlaced {
+  /** The river tiles under a viaduct, with their level: nothing stands on them. */
+  over?: Record<string, number>;
   /** Built beside water: its quarter is the water side (quarters.ts). */
   shore?: true;
   /** The tool (item id) the workers of this post were given (see tools.ts). */
