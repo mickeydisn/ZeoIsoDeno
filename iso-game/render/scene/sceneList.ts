@@ -26,8 +26,10 @@ export class SceneList {
   apply(change: SceneChange, now: number): void {
     for (const id of change.drop ?? []) this.drop(id);
     for (const t of change.put ?? []) {
+      const old = this.sprites.get(t.id);
+      // a thing may come back as another kind (the deck of a bridge turns sprite, then ground again): the first one goes
+      if ((old && t.kind !== "sprite") || (this.grounds.has(t.id) && t.kind !== "ground")) this.drop(t.id);
       if (t.kind === "sprite") {
-        const old = this.sprites.get(t.id);
         this.sprites.set(t.id, { s: t, since: now, fade: old?.fade ?? 1, cell: old?.cell });
       } else if (t.kind === "mark") this.marks.set(t.id, t);
       else {

@@ -1544,7 +1544,7 @@
       "scoreWhy": "Demandé par l'auteur, visible tout de suite.",
       "effort": "M",
       "why": "Demande de Gaïlen le 23/12 : l'eau passe sous le pont, il faut de quoi monter dessus et plus de ponts.",
-      "state": "Au 24/12 : 4 faites, 4 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
+      "state": "Au 24/12 : 7 faites, 1 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Le pont haut et le canal dans les règles, puis leurs images.",
       "where": [
@@ -1580,7 +1580,7 @@
           "title": "Creuser un canal",
           "state": "done",
           "effort": "M",
-          "detail": "Un outil qui amène l'eau où on veut, sous les chemins et les rails croisés. Preuve : creusé à la souris, pont fait tout seul (extra.log). Canaux larges, remplir et Ctrl Z jamais essayés à la souris.",
+          "detail": "Un outil qui amène l'eau où on veut, sous les chemins et les rails croisés. Preuve : à la souris, canal large de 3, Ctrl Z, Ctrl Y et remplir (essai/ouvrages.ts canal) ; le pont fantôme après remplissage est corrigé.",
           "where": [
             "libs/engine/game/canal.ts",
             "libs/engine/game/tests/canal_test.ts"
@@ -1589,9 +1589,9 @@
         {
           "id": "viaduc-relie",
           "title": "Le viaduc relié au monde",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Sa rivière rejoint les canaux, ses rails rejoignent ceux du joueur. Reste : fait sur lot-gp-bateaux (c605b939, cf592f4a ; images captures/iso2/viaduc/2), à réunir.",
+          "detail": "Sa rivière rejoint les canaux, ses rails rejoignent ceux du joueur. Preuve : essai/viaduct.ts à la souris (c080e7fe), arches dégagées (cc06397b), captures/iso2/viaduc/arches-apres.png.",
           "where": [
             "libs/engine/game/waterway.ts"
           ]
@@ -1599,9 +1599,9 @@
         {
           "id": "images-ponts",
           "title": "Une famille de ponts par âge",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Rondins, planches, pierre, bois couvert, fer, acier, béton, corde. Reste : les 8 familles sont dessinées, mais le jeu ne pose que bois, pierre et viaduc (paths.ts choisit selon le chemin, pas selon l'âge).",
+          "detail": "Rondins, corde, planches, pierre, bois couvert, dos d'âne, fer, acier, béton. Le jeu les choisit selon le chemin puis l'âge (bridgeLook.ts). Preuve : bridge_look_test.ts, captures/iso2/viaduc/ponts-familles-age8.png.",
           "where": [
             "apps/game-iso2/web/js/play/network/paths.ts",
             "libs/engine/asset/isoLife/bridges.ts"
@@ -1632,9 +1632,9 @@
         {
           "id": "viaduc-utile",
           "title": "Un viaduc qui sert",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Demande du 24/12 (« le viaduc est inutile ») : un vrai train dessus, des bateaux dessous, un gain quand un train passe, un texte clair. Reste : train, mots et quête sur lot-gp-bateaux (6f13681a, cf592f4a), à réunir et essayer.",
+          "detail": "Demande du 24/12 : un vrai train dessus, des bateaux dessous, un gain quand un train passe, un texte clair. Preuve : essai/viaduct.ts, les trois étapes du chantier vues ; le bonus ne change pas les âges 7 et 8 (viaduct_pace_test.ts).",
           "where": [
             "libs/engine/generator/voxelBuilding/placeable/isoViaduct.ts"
           ]
