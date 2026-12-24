@@ -24,7 +24,10 @@ import { initMinimap } from "./hud/minimap.ts";
 import { initPlayerMode, type Mode, savedMode } from "./hud/playerMode.ts";
 import { initRotateHint } from "./hud/rotateHint.ts";
 import { showStartPanel } from "./hud/startPanel.ts";
-import { load } from "./hud/storage.ts";
+import { load, playerKey, setPlayerKey } from "./hud/storage.ts";
+import { worldsMenuTab } from "./menu/sections/worldsMenu.ts";
+import { openPageWorld } from "../../../../libs/web/saves/worlds.ts";
+import { showWorldTaken } from "../../../../libs/web/saves/worldList.ts";
 import { initTooltips } from "./hud/tooltip.ts";
 import { initTouchPad } from "./hud/touchPad.ts";
 import { indexScreenHandler, ScreenMessageHandler } from "./screen/index.ts";
@@ -36,11 +39,14 @@ import { GAME2_OPTIONS } from "@iso-game/protocol/gameOptions.ts";
 // CREATE WORKER
 // ============================================================================
 
-const gameWorker = new Worker(
-  // ?world=iso2: its own saved world in the browser, never the one of apps/game-iso.
-  new URL("./gameWorker.ts?world=iso2", import.meta.url).href,
-  { type: "module" },
-);
+// The world (?world=<name>, else the last one, else "iso2"), held so that no other page writes over it.
+const world = await openPageWorld("creation");
+if (!world.held) await showWorldTaken("fr", world.id);
+const workerUrl = new URL("./gameWorker.ts?world=iso2", import.meta.url);
+workerUrl.searchParams.set("world", world.id);
+const gameWorker = new Worker(workerUrl.href, { type: "module" });
+// where the player stands is remembered for each world
+setPlayerKey(world.id);
 installErrorScreen(gameWorker);
 const handler = new ScreenMessageHandler({
   tag: "screen",
@@ -64,6 +70,7 @@ const tabs: MenuTab[] = [
   buildingMenuTab(gameWorker, handler),
   potionMenuTab(gameWorker),
   viewMenuTab(gameWorker),
+  worldsMenuTab(world.id, handler),
 ];
 
 const post = (message: { action: string }) => gameWorker.postMessage(message);
@@ -125,7 +132,7 @@ clearTimeout(startTimer);
 // no answer to wait for: the worker reads the messages in order
 handler.send({ action: "initCanvasMap", mapConf: { mapGridSize: 30, mapGridTileScale: 1.5, mapGridMod: 1 } });
 // back where the player left (the worker starts at 0, 0)
-const left = load<{ x: number; y: number } | null>("player", null);
+const left = load<{ x: number; y: number } | null>(playerKey(), null);
 if (left && Number.isFinite(left.x) && Number.isFinite(left.y)) post(msgToWorker.setCenter(left));
 handler.send({ action: "setBag", bag: load("bag", null) });
 handler.send({ action: "setClock", time: savedTime() });

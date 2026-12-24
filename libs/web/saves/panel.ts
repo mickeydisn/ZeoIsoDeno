@@ -16,6 +16,7 @@ import { GAMES, TABLES } from "./labels.ts";
 import { asFile, deleteWords, duplicate, fileNameOf, importSave, remove, rename } from "./manage.ts";
 import { toBrowser, toServer } from "./sync.ts";
 import { entryRow, iconButton, type RowActions } from "./table.ts";
+import { validWorld, worldOpen } from "./worlds.ts";
 
 export interface SavesPanelOptions {
   /** A row is clicked. */
@@ -41,13 +42,17 @@ export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = 
     status.classList.toggle("bad", bad);
   };
 
-  /** Iso game has a page only for its main world, and Iso game 2 one for its creation world. */
-  const playable = (e: Entry) => (e.kind === "named" || e.kind === "file") && !e.problem && (e.game === "iso2" || ["default", "iso2"].includes(e.land!.id));
+  const playable = (e: Entry) => (e.kind === "named" || e.kind === "file") && !e.problem && (e.game === "iso2" || validWorld(e.land!.id));
+  /** A world of Iso game (its row in this browser) opens as it is: the main one in Iso game, another in the creation page. */
+  const openable = (e: Entry) => e.kind === "play" && e.game === "iso1" && validWorld(e.land!.id);
+  const worldPage = (id: string) => `${id === "default" ? GAMES.iso1.url : "/game-iso2/create.html"}?world=${id}`;
 
   function mark(): void {
     body.querySelectorAll<HTMLElement>(".sp-row").forEach((r) => r.toggleAttribute("aria-current", r.dataset.key === selected));
     const e = shown.entries.find((x) => x.key === selected) ?? null;
-    if (options.detail) renderDetail(options.detail, e, e && playable(e) ? () => void act(() => play(e)) : undefined);
+    if (!options.detail) return;
+    if (e && openable(e)) renderDetail(options.detail, e, () => location.assign(worldPage(e.land!.id)), e.land!.id === "default" ? "Open in Iso game" : "Open in the creation mode");
+    else renderDetail(options.detail, e, e && playable(e) ? () => void act(() => play(e)) : undefined);
   }
 
   async function draw(): Promise<void> {
@@ -91,8 +96,9 @@ export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = 
     if (!await confirmBox(`Load "${e.name}"`, lines, "Load and play")) return;
     const local = e.kind === "named" ? e.local! : await toBrowser(c, e, choiceBox);
     if (!local) return;
+    if (e.game === "iso1" && await worldOpen(e.land!.id)) throw new Error("This world is open in a tab: close it first. Nothing was changed.");
     await gameSaves(e.game, c).load(local.id);
-    location.assign(e.game === "iso1" && e.land!.id === "iso2" ? "/game-iso2/create.html" : GAMES[e.game].url);
+    location.assign(e.game === "iso1" ? worldPage(e.land!.id) : GAMES[e.game].url);
   }
 
   const actions: RowActions = {

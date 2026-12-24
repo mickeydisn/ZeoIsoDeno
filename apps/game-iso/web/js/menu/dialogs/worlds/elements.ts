@@ -22,10 +22,10 @@ export const dateText = (iso: string) => new Date(iso).toLocaleString("en-GB", {
 export const factsText = (save: SaveMeta) => `${dateText(save.updated)} · ${save.facts.tiles ?? 0} saved tiles`;
 
 /** One world of a list: a row to press. */
-export function worldRow(save: SaveMeta, onClick: () => void): HTMLButtonElement {
+export function worldRow(save: SaveMeta, onClick: () => void, world: string): HTMLButtonElement {
   const row = el("button", "worlds-row");
   row.type = "button";
-  row.append(el("span", "worlds-name", save.name), el("span", "worlds-facts", factsText(save)));
+  row.append(el("span", "worlds-name", save.name), el("span", "worlds-facts", `${world} · ${factsText(save)}`));
   row.addEventListener("click", onClick);
   return row;
 }

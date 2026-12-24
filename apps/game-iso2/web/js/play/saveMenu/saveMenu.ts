@@ -7,6 +7,8 @@ import type { Menus } from "../../../../../../libs/web/gameUi/menus.ts";
 import { browserContext, gameSaves, iso2Land } from "../../../../../../libs/web/saves/gameSaves.ts";
 import { iso2Name } from "../../../../../../libs/web/saves/entries.ts";
 import type { GameIso } from "../gameIso.ts";
+import { h } from "../../../../../../libs/web/dom.ts";
+import { worldList } from "../../../../../../libs/web/saves/worldList.ts";
 import { loadInto, NotWritten } from "./loadFlow.ts";
 import { listWindow } from "./listWindow.ts";
 import { leaveNote, takeNote } from "./note.ts";
@@ -53,12 +55,21 @@ export function saveMenu(jeu: GameIso, store: KeyedStore): PageMenus {
       }),
     }, {
       label: "Mode création",
+      title: "Mode création",
       note: "Un monde à part, pour bâtir librement, sans les règles. Ta partie n'est pas touchée.",
       where: ["title"],
       last: true,
-      go() {
-        jeu.session?.save();
-        location.href = "./create.html";
+      open: (win) => {
+        win.fill(
+          h("p", { class: "zm-dimtext" }, "Choisis le monde à ouvrir. Ces mondes sont à part de ta partie, qui n'est pas touchée."),
+          worldList({
+            lang: "fr",
+            open(id) {
+              jeu.session?.save();
+              location.href = `./create.html?world=${id}`;
+            },
+          }),
+        );
       },
     }],
   };

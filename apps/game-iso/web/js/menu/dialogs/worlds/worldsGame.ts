@@ -4,16 +4,17 @@
  */
 import { msgToWorker } from "@iso-game/protocol/index.ts";
 import type { ScreenMessageHandler } from "@iso-web/js/screen/index.ts";
+import { holdWorld, validWorld, worldUrl } from "../../../../../../../libs/web/saves/worlds.ts";
 import type { SaveMeta } from "../../../../../../../libs/engine/saves/format.ts";
-import { gameSaves, iso1Land } from "../../../../../../../libs/web/saves/gameSaves.ts";
-
-export const WORLD = iso1Land("default");
+import { gameSaves } from "../../../../../../../libs/web/saves/gameSaves.ts";
 
 export const saves = () => gameSaves("iso1");
 
 export interface Game {
   worker: Worker;
   handler: ScreenMessageHandler;
+  /** The world open (?world=). */
+  world: string;
 }
 
 /** What to say once the page is back. */
@@ -37,12 +38,21 @@ export async function flushWorld(game: Game): Promise<void> {
   if (!done) throw new Error("The game did not finish writing the world. Try again in a moment.");
 }
 
+/** Leaves for another world, the open one written down first. */
+export async function openWorld(game: Game, id: string): Promise<void> {
+  await flushWorld(game);
+  location.assign(worldUrl(id));
+}
+
 /**
- * The world becomes the file's one. The worker holds the old world in memory and writes it on timers:
+ * The save's own world becomes the file's one. The worker holds the old world in memory and writes it on timers:
  * it is stopped first, and the page is reloaded whatever happens.
  */
 export async function loadWorld(game: Game, save: SaveMeta): Promise<void> {
   await flushWorld(game);
+  const target = save.land.id;
+  if (!validWorld(target)) throw new Error("This save names a world that cannot be opened.");
+  if (target !== game.world && !await holdWorld(target)) throw new Error("Its world is open in another tab: close it first.");
   game.worker.terminate();
   let notice: Notice;
   try {
@@ -54,7 +64,7 @@ export async function loadWorld(game: Game, save: SaveMeta): Promise<void> {
     notice = { ok: false, text: `“${save.name}” could not be loaded: ${(e as Error).message}` };
   }
   sessionStorage.setItem(NOTICE_KEY, JSON.stringify(notice));
-  location.reload();
+  location.assign(worldUrl(target));
 }
 
 /** The message left by the last load, once. */

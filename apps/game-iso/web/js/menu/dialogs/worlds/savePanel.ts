@@ -1,11 +1,12 @@
 /** Save the world under a name; a taken name is written over only after a yes. */
 import type { SaveMeta } from "../../../../../../../libs/engine/saves/format.ts";
 import { button, dateText, el, factsText, message, worldRow } from "./elements.ts";
-import { flushWorld, type Game, saves, WORLD } from "./worldsGame.ts";
+import { flushWorld, type Game, saves } from "./worldsGame.ts";
 
 const proposal = () => `World ${new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
 
-export function savePanel(body: HTMLElement, game: Game, list: SaveMeta[]): void {
+export function savePanel(body: HTMLElement, game: Game, list: SaveMeta[], names: Map<string, string>): void {
+  const land = { id: game.world };
   const input = el("input", "dlg-input");
   input.value = proposal();
   input.maxLength = 80;
@@ -19,7 +20,7 @@ export function savePanel(body: HTMLElement, game: Game, list: SaveMeta[]): void
       worldRow(s, () => {
         input.value = s.name;
         askOverwrite(s);
-      })
+      }, names.get(s.land.id) ?? s.land.id)
     );
     named.replaceChildren(...rows.length ? [el("div", "dlg-label", "Saved worlds (press one to replace it)"), ...rows] : []);
   };
@@ -40,7 +41,7 @@ export function savePanel(body: HTMLElement, game: Game, list: SaveMeta[]): void
     status.replaceChildren(message("Saving…"));
     try {
       await flushWorld(game);
-      const done = await saves().saveAs(name, WORLD, { overwrite });
+      const done = await saves().saveAs(name, land, { overwrite });
       if (done.status === "exists") askOverwrite(done.meta);
       else if (done.status === "empty") status.replaceChildren(message("Nothing to save yet: the world has not been changed.", false));
       else {

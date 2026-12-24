@@ -15,9 +15,10 @@ const ORIGINAL = `${ROOT}/apps/game-iso`;
  * SHA-256 of every file of game-iso/web (name and text, whatever the line ends): main, commit ffdf02e95,
  * plus the one addition the owner asked for, the "Worlds" menu (save and load worlds by name):
  * js/menu/sections/worldsMenu.ts, js/menu/dialogs/worlds/, and in js/main.ts its tab, the message after
- * a load. The saves themselves are kept in the browser (libs/web/saves).
+ * a load. The saves themselves are kept in the browser (libs/web/saves). Later asked for too: the same worlds
+ * as the creation mode of Iso game 2 (js/main.ts opens ?world=<name>; the menu lists them, libs/web/saves/worlds.ts).
  */
-const FILES = "d31fb7fb5f2a1d028f69046f10e04c5de772133c99df0bd8e9ae4df4fcafb2f0";
+const FILES = "72eedadc732b7053d5c7023eb33efe83169a08205333529b2e57d92de295d5c2";
 
 async function files(dir: string, under = ""): Promise<string[]> {
   const found: string[] = [];

@@ -14,15 +14,19 @@ import {
   indexScreenHandler,
   ScreenMessageHandler,
 } from "@iso-web/js/screen/index.ts";
+import { openPageWorld } from "../../../../libs/web/saves/worlds.ts";
+import { showWorldTaken } from "../../../../libs/web/saves/worldList.ts";
 
 // ============================================================================
 // CREATE WORKER
 // ============================================================================
 
-const gameWorker = new Worker(
-  new URL("./gameWorker.ts", import.meta.url).href,
-  { type: "module" },
-);
+// The world (?world=<name>, else the last one, else the main one), held so that no other page writes over it.
+const world = await openPageWorld("iso1");
+if (!world.held) await showWorldTaken("en", world.id);
+const workerUrl = new URL("./gameWorker.ts", import.meta.url);
+workerUrl.searchParams.set("world", world.id);
+const gameWorker = new Worker(workerUrl.href, { type: "module" });
 const handler = new ScreenMessageHandler({
   tag: "screen",
   worker: gameWorker,
@@ -125,7 +129,7 @@ const config_tag: MenuTab[] = [
   buildingMenuTab(gameWorker, handler),
   potionMenuTab(gameWorker),
   viewMenuTab(gameWorker),
-  worldsMenuTab({ worker: gameWorker, handler }),
+  worldsMenuTab({ worker: gameWorker, handler, world: world.id }),
 ];
 
 const menu = initHeadMenu(gameWorker, { tabs: config_tag, defaultIndex: 1 });
@@ -216,4 +220,4 @@ handler.send({ action: "startRender" });
 startLoop();
 
 // What a load of a world has to say, once the page is back.
-showWorldsNotice({ worker: gameWorker, handler });
+showWorldsNotice({ worker: gameWorker, handler, world: world.id });

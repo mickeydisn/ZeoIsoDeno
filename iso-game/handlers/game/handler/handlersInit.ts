@@ -16,6 +16,21 @@ import type { GameOptions } from "@iso-game/protocol/gameOptions.ts";
 import { loadBuildingConfs } from "@iso-game/generators/building/buildingConfs.ts";
 import { IsoConfig } from "@iso-game/render/type.ts";
 import { log } from "@iso-engine/core/log.ts";
+import type { MapWebDatabase } from "../../../map/persistence/db/mapWebDatabase.ts";
+
+/** Every text of the saved tiles: the asset keys are among them. */
+async function savedStrings(db: MapWebDatabase): Promise<Set<string>> {
+  const found = new Set<string>();
+  const walk = (value: unknown): void => {
+    if (typeof value === "string") found.add(value);
+    else if (value && typeof value === "object") Object.values(value).forEach(walk);
+  };
+  for (const id of await db.getAllChunkIds()) {
+    const [cx, cy] = id.split("_").map(Number);
+    walk(await db.loadDeltas(cx, cy));
+  }
+  return found;
+}
 
 // -------------------------------------
 
@@ -53,6 +68,14 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   log.debug("== Init Persistence");
   await persistence.init();
   map.getChunk(0, 0); // loads its saved tiles now
+  // Version 1 also draws what its world holds from the current sheets (placed in the creation mode).
+  if (options.content === "v1") {
+    try {
+      await _ctx.gameloop.assetLoader.loadMissing(await savedStrings(persistence.db));
+    } catch (e) {
+      log.warn("[Assets] what this world holds beyond version 1 is not drawn:", e);
+    }
+  }
 
   // Send asset groups to main thread for asset browser
   // deno-lint-ignore no-explicit-any

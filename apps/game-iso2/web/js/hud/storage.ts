@@ -15,3 +15,8 @@ export function save(key: string, value: unknown): void {
     localStorage.setItem(PREFIX + key, JSON.stringify(value));
   } catch { /* full or closed storage: not remembered */ }
 }
+
+let player = "player";
+/** The creation world "iso2" keeps the historical key. */
+export const setPlayerKey = (world: string) => void (player = world === "iso2" ? "player" : `player.${world}`);
+export const playerKey = () => player;

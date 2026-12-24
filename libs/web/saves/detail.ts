@@ -11,7 +11,7 @@ function copies(e: Entry): string {
 }
 
 /** `play`: given when the save can be put in its game safely. */
-export function renderDetail(root: HTMLElement, e: Entry | null, play?: () => void): void {
+export function renderDetail(root: HTMLElement, e: Entry | null, play?: () => void, label = "Load and play"): void {
   if (!e) return root.replaceChildren();
   const rows: [string, string][] = [
     ["Game", GAMES[e.game].name],
@@ -29,6 +29,6 @@ export function renderDetail(root: HTMLElement, e: Entry | null, play?: () => vo
       h("h3", null, e.name),
       h("dl", null, ...rows.filter(([, v]) => v).flatMap(([k, v]) => [h("dt", null, k), h("dd", null, v)])),
       e.problem ? h("p", { class: "bad" }, `Cannot be read: ${e.problem}`) : null,
-      play ? h("button", { type: "button", class: "primary", onclick: play }, "Load and play") : null),
+      play ? h("button", { type: "button", class: "primary", onclick: play }, label) : null),
   );
 }

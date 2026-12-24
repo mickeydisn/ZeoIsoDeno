@@ -10,7 +10,7 @@ export const GAMES: Record<SaveGame, { name: string; short: string; url: string 
 
 export const TABLES: { id: Table; title: string; empty: string }[] = [
   { id: "iso2", title: "Iso game 2", empty: "No game in this browser." },
-  { id: "iso1", title: "Iso game", empty: "No world in this browser." },
+  { id: "iso1", title: "Worlds of Iso game and the creation mode", empty: "No world in this browser." },
   { id: "server", title: "Saved on server", empty: "Nothing on the server." },
 ];
 

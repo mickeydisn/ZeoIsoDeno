@@ -1,5 +1,5 @@
 /**
- * Worlds Menu Tab: save and load worlds by name.
+ * Worlds Menu Tab: the worlds of this browser, and their saved games.
  * Picking the tab opens the dialog (../dialogs/worlds/); the chip opens it again.
  */
 import type { MenuTab } from "../headMenu.ts";
@@ -21,7 +21,7 @@ export const worldsMenuTab = (game: Game): MenuTab => {
             id: "worlds_open",
             type: "div",
             mount: (container) => {
-              container.innerHTML = `<button type="button" class="hm-chip"><span class="hm-chip-label">Worlds:</span><span class="hm-chip-name">Save / Load</span></button>`;
+              container.innerHTML = `<button type="button" class="hm-chip"><span class="hm-chip-label">Worlds:</span><span class="hm-chip-name">Open / Save / Load</span></button>`;
               container.querySelector("button")!.addEventListener("click", open);
             },
           },

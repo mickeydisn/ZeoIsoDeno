@@ -59,6 +59,27 @@ export class AssetLoaderOpti {
 
   async loadAssetFiles(assetList: TypeAssetGroupConfig[]) {
     this.assetList = assetList;
+    await this.loadSheets(assetList);
+  }
+
+  /**
+   * Loads, of the current configs, what draws `keys` and this loader lacks (a world changed by a page with more
+   * assets). `assetList` (the palettes) and the assets already there stay as they are.
+   */
+  async loadMissing(keys: Set<string>, all?: TypeAssetGroupConfig[]) {
+    const wanted = new Set<string>();
+    for (const key of keys) {
+      const base = key.split("#")[0];
+      wanted.add(base).add(base.replace(/_(NE|NW|SW|SE|N|S|E|W)(_\d+)?$/, ""));
+    }
+    const has = new Set(this.assetList.flatMap((g) => g.images.map((i) => i.label)));
+    for (const label of has) wanted.delete(label);
+    if (!wanted.size) return;
+    const groups = (all ?? await fetchAssetConfig()).filter((g) => g.images?.some((i) => wanted.has(i.label)));
+    await this.loadSheets(groups, true);
+  }
+
+  private async loadSheets(assetList: TypeAssetGroupConfig[], keep = false) {
 
     async function loadImage(url: string): Promise<ImageBitmap> {
       const response = await fetch(url);
@@ -73,7 +94,7 @@ export class AssetLoaderOpti {
     const baseUrl = originUrl();
 
     // One fetch per PNG: the sheet, or each file of a folder group.
-    const promises = this.assetList.flatMap(
+    const promises = assetList.flatMap(
       (assetInfo: TypeAssetGroupConfig): Promise<void>[] => {
         const srcs = [
           ...new Set(
@@ -86,7 +107,7 @@ export class AssetLoaderOpti {
             const url = `${baseUrl}/${assetSrcPath(src)}`;
             log.debug(`Loading asset: ${url}`);
             const image: ImageBitmap = await loadImage(url);
-            this.loadAssetImage(assetInfo, image, src);
+            this.loadAssetImage(assetInfo, image, src, keep);
           } catch (e) {
             log.error(`Failed to load asset ${src}:`, e);
           }
@@ -105,6 +126,8 @@ export class AssetLoaderOpti {
     assetInfo: TypeAssetGroupConfig,
     sourceImg: ImageBitmap,
     src: string,
+    /** An asset already there is not replaced. */
+    keep: boolean,
   ): void {
     const { w, h } = assetCellSize(assetInfo);
 
@@ -123,6 +146,7 @@ export class AssetLoaderOpti {
         const names = [assetCellName(info.label, cell)];
         if (cell.frame === 0) names.push(`${info.label}_${cell.dir}`);
         for (const label of names) {
+          if (keep && this.assetTree[label]) continue;
           this.assetTree[label] = {
             "group": assetInfo.group,
             "label": label,
