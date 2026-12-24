@@ -173,10 +173,10 @@ Deno.test("cartes : découverte, en cours, possible, bloquée, avec la raison et
   assertEquals(st.kind, "blocked");
   assert(st.reason.includes("La hotte"), st.reason);
   // une recherche en cours : une autre peut prendre sa place, et ce qui a été donné est gardé
-  const run = { ...s, research: { unlock: "hotte", fed: { tablet: 2 }, acc: 1.5 } };
+  const run = { ...s, research: { unlock: "hotte", fed: { tablet: 2 }, acc: 0.25 } };
   st = cardStatus(run, rules, hotte, say_);
   assertEquals(st.kind, "running");
-  assert(st.progress > 0.4 && st.progress < 0.5, String(st.progress)); // (2 + 1,5/6) / 5
+  assert(st.progress > 0.4 && st.progress < 0.5, String(st.progress)); // (2 + 0,25) / 5 : acc est la part de la leçon en cours
   const grenier = rules.unlocks.find((u) => u.id === "grenier")!;
   const other = cardStatus(run, rules, grenier, say_);
   assertEquals([other.kind, other.canStart], ["possible", true]);
