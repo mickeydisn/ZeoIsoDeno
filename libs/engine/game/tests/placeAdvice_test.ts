@@ -36,3 +36,11 @@ Deno.test("a new building joins the paths that serve another one, not a piece of
   assertEquals(joinTiles(joined, rules, 1, () => true), [], "nothing more to lay");
   assertEquals(joinTiles({ ...s, paths: {} }, rules, 1, () => true), null, "no path in the village yet");
 });
+
+Deno.test("a far mine is joined to the paths of the homes, not to those of another far post", () => {
+  const at = (id: number, build: string, x: number) => ({ id, build, built: true, x, y: 0, cells: [{ x, y: 0 }] });
+  const rules = { builds: [{ id: "hut", houses: 2 }, { id: "mine" }] } as never;
+  const s = { placed: [at(1, "hut", 0), at(2, "mine", 60), at(3, "mine", 70)], paths: { "1,0": "earth", "61,0": "earth" } } as never;
+  const tiles = joinTiles(s, rules, 3, () => true)!;
+  assert(tiles.length > 50 && tiles.length < 80 && tiles.some((t) => t.x === 2), `${tiles?.length}`);
+});

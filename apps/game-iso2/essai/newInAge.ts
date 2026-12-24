@@ -145,6 +145,10 @@ async function building(def: BuildDef): Promise<void> {
     const at = async () => (await state()).citizens.filter((z) => z.job === q.id || z.depot === q.id && z.job !== null).length;
     for (let i = 0; i < 6 && !await at(); i++) await pass(4), await wait(60);
     crew = await at() ? `, ${await at()} at work` : ", NOBODY comes";
+    if (crew.includes("NOBODY")) {
+      const now = await state(), own = now.placed.find((x) => x.id === q!.id);
+      crew += ` (${JSON.stringify({ why: [...new Set(now.citizens.filter((z) => z.job === null).map((z) => `${z.phase} ${z.why?.code}`))], supply: own?.supply, empty: own?.empty })})`;
+    }
   }
   let text = "";
   try {

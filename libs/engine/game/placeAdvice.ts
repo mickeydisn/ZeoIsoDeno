@@ -11,6 +11,8 @@ import type { BuildDef, GameState, Point, Rules } from "./types.ts";
 export const PATH_NEAR = 2;
 /** The longest path `linkTiles` draws by itself. */
 export const LINK_MAX = 24;
+/** The longest one laid by itself from a new building to the village: a mine or a well stands far away. */
+export const JOIN_MAX = 80;
 
 const SIDES: readonly Point[] = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
 
@@ -63,15 +65,16 @@ export function linkTiles(from: readonly Point[], to: readonly Point[], free: (p
  * The short path a building just placed needs to join the paths of the village: [] when one touches it already
  * (sides or corners, as the graph of the rules says), null when no path that serves a building is near enough.
  */
-export function joinTiles(s: GameState, rules: Rules, id: number, free: (p: Point) => boolean, max = LINK_MAX): Point[] | null {
+export function joinTiles(s: GameState, rules: Rules, id: number, free: (p: Point) => boolean, max = JOIN_MAX): Point[] | null {
   const me = s.placed.find((p) => p.id === id);
   if (!me) return null;
   const road = (k: string) => !!s.paths[k] && !isBelt(s.paths[k]);
   const around = (cells: readonly Point[]) => cells.flatMap((c) => AROUND.map((d) => ({ x: c.x + d.x, y: c.y + d.y }))).filter((p) => road(tileKey(p.x, p.y)));
   const decor = new Set(rules.builds.filter((b) => b.role === "decor").map((b) => b.id));
-  // the paths that serve another building: a piece of path left alone joins nothing
+  // the paths that serve the homes (else any other building): a piece of path left alone, or the one of another far post, joins nothing
   const served = new Map<string, Point>();
-  const todo = s.placed.filter((p) => p.id !== id && !decor.has(p.build)).flatMap((p) => around(p.cells));
+  const others = s.placed.filter((p) => p.id !== id && !decor.has(p.build)), homes = new Set(rules.builds.filter((b) => b.houses).map((b) => b.id));
+  const lived = others.filter((p) => homes.has(p.build)).flatMap((p) => around(p.cells)), todo = lived.length ? lived : others.flatMap((p) => around(p.cells));
   while (todo.length) {
     const t = todo.pop()!, k = tileKey(t.x, t.y);
     if (served.has(k)) continue;
