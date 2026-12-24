@@ -183,7 +183,7 @@ Deno.test("sauvegarde : une partie de l'âge 1 (version 1) se rouvre et continue
   const r = parse(text);
   assertEquals(r.problems, []);
   assert(r.state !== null);
-  assertEquals(r.state!.version, 4);
+  assertEquals(r.state!.version, 5);
   assert(r.state!.citizens.length > 0 && r.state!.placed.length > 0);
   // elle continue de tourner : le poste apporte du bois, et on peut la resauver et la relire
   const before = r.state!.stats.produced.wood ?? 0;

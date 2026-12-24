@@ -1246,6 +1246,8 @@
     "seam_slow": "Filon épuisé : la mine ne remonte plus que {n} {item} par minute. Un filon plus loin donnera bien plus.",
     "vein_empty": "Filon vide : plus de {item} sous la carrière. Pose-la sur un autre filon.",
     "in_fog": "Cet endroit est encore dans le brouillard : va voir d'abord.",
+    "ground_tool": "Il te faut l'outil : {item}.",
+    "ground_nothing": "Rien à changer ici : bâtiments, chemins, villages, eau et marches trop hautes restent comme ils sont.",
     "already_found": "Tu l'as déjà trouvé.",
     "village_full": "Ce village est assez grand.",
     "village_rest": "Le village s'installe : reviens dans {n} s.",

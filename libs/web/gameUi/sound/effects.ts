@@ -152,6 +152,8 @@ export function soundFor(e: GameEvent, rules?: Rules): SoundName | null {
     case "pathChanged":
     case "canalChanged":
       return e.on ? "place" : "demolish";
+    case "groundChanged":
+      return "place";
     case "unlocked":
       return "research";
     case "researchStarted":

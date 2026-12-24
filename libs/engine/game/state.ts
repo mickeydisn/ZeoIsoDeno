@@ -12,6 +12,7 @@
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
 import { giveBack, keepGrade } from "./grade.ts";
+import { ground, groundBack } from "./terraform.ts";
 import { shoreTiles } from "./quarters.ts";
 import { kindOf, stockOf } from "./roads.ts";
 import { skillOf, takeSkill } from "./skills.ts";
@@ -84,7 +85,7 @@ import type {
 } from "./types.ts";
 
 /** The save format. `save.ts` migrates older ones. */
-export const STATE_VERSION = 4;
+export const STATE_VERSION = 5;
 
 export interface NewGameOptions {
   seed?: number;
@@ -254,6 +255,10 @@ function handle(c: Ctx, a: Action) {
       return dismantle(c, a.id, a.earth);
     case "path":
       return paths(c, a.tiles, a.on, a.kind, a.earth, a.high);
+    case "ground":
+      return ground(c, a.tool, a.tiles, a.level, a.coat);
+    case "groundBack":
+      return groundBack(c, a);
     case "canal":
       return canal(c, a.tiles, a.on, a.high);
     case "research":

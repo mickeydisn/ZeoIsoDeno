@@ -12,6 +12,7 @@
  * in French; the code only knows codes like "bag_full".
  */
 
+import type { GroundBack, GroundPlan, GroundTool } from "./terraform.ts";
 import type { CanalPlan } from "./canal.ts";
 import type { Grade, GradeOptions } from "./grade.ts";
 import type { Plot } from "./plot.ts";
@@ -42,6 +43,8 @@ export interface Stack {
 
 /** A thing the player can carry. A tool is owned, not stacked: it takes no slot of the bag. */
 export interface ItemDef {
+  /** The work this tool does on the ground (terraform.ts). */
+  ground?: GroundTool[];
   id: string;
   /** Shown to the player. */
   name: string;
@@ -340,6 +343,8 @@ export interface UnlockDef {
   age?: number;
   /** What it changes: the carrier's load, the player's bag, builds that become available. */
   effects: {
+    /** The brush of the ground tools reaches this many tiles across. */
+    brush?: number;
     /** Second towns may be founded (towns.ts). */
     towns?: boolean;
     carry?: number;
@@ -823,6 +828,8 @@ export interface GameState extends WorldState, LifeState {
   belts?: Belt[];
   /** Stations and trains. */
   rail?: Rail;
+  /** Tiles "x,y" painted by the player: a number of COATS (terraform.ts). Looks only. */
+  paint?: Record<string, number>;
   /** Ground moved under paths and rails (game version 2, grade.ts): "x,y" -> whole level. Absent: the map as it is. */
   earth?: Record<string, number>;
   /** The rail ramps: "x,y" -> "l" (low half) or "h" and the way up ("lNE"). */
@@ -859,6 +866,8 @@ export interface WorldView {
    * without it a path follows the ground as it is.
    */
   grade?(kind: PathKind, tiles: Point[], s: GameState, opts?: GradeOptions): Grade;
+  /** What a ground tool does on `tiles` (terraform.ts). `level`: a flattening's aim. `keep`: more tiles that never move. */
+  ground?(tool: GroundTool, tiles: Point[], s: GameState, level?: number, keep?: (x: number, y: number) => boolean): GroundPlan;
   /** The flat plot of a building on `cells`, turned `r` (plot.ts). With it, the slope is judged here, not by `blocked`. */
   plot?(cells: Point[], s: GameState, r?: number): Plot;
   /** Why no village can stand at this place, or null (plot.ts `gradeTown`). */
@@ -880,6 +889,9 @@ export type Action =
   | WorldAction // fog, parts, villages, towns, launch (worldTypes.ts)
   | LifeAction
   | { type: "move"; x: number; y: number }
+  /** One gesture of a ground tool (terraform.ts), and its undo. */
+  | { type: "ground"; tool: GroundTool; tiles: Point[]; level?: number; coat?: number }
+  | ({ type: "groundBack" } & GroundBack)
   | { type: "harvest"; x: number; y: number; sheet: string; label: string; near?: { x: number; y: number; sheet: string; label: string }[] }
   | { type: "equip"; id: number }
   | { type: "levelUp"; id: number }
@@ -955,6 +967,7 @@ export type GameEvent =
   | { type: "placed"; id: number; build: string }
   | { type: "built"; id: number; build: string }
   | { type: "dismantled"; id: number; build: string }
+  | { type: "groundChanged"; n: number }
   | { type: "pathChanged"; on: boolean; n: number; water?: number }
   | { type: "canalChanged"; on: boolean; n: number }
   | { type: "deposited"; id: number; item: string; n: number }

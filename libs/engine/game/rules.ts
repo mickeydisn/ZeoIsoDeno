@@ -14,6 +14,7 @@ import { fillFrench, small } from "./french.ts";
 import { CANAL_TEXTS } from "./canalTexts.ts";
 import { BRIDGE_TEXTS, GRADE_TEXTS } from "./grade.ts";
 import { TOOL_FAMILIES } from "./tools.ts";
+import { GROUND_TOOLS, type GroundTool } from "./terraform.ts";
 import { isObject } from "../core/json.ts";
 import { PATH_KINDS } from "./roads.ts";
 import { checkMachineLinks, checkMachines, checkMachineSettings } from "./rulesMachines.ts";
@@ -196,6 +197,11 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         if (u.more !== undefined) item.use.more = Math.floor(r.num(u.more, `${w}.use.more`, 1, 0, 100));
         if (u.reach !== undefined) item.use.reach = r.num(u.reach, `${w}.use.reach`, 1, 0, 20);
       }
+    }
+    if (e.ground !== undefined) {
+      const does = r.list(e.ground, `${w}.ground`).filter((t): t is GroundTool => GROUND_TOOLS.includes(t as GroundTool));
+      if (!tool || !does.length) r.bad(`${w}.ground`, `a ground tool is a tool that does some of ${GROUND_TOOLS.join(", ")}`);
+      else item.ground = does;
     }
     if (e.color !== undefined) {
       if (typeof e.color === "string" && /^#[0-9A-Fa-f]{6}$/.test(e.color)) item.color = e.color;
@@ -444,6 +450,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     const fx = isObject(e.effects) ? e.effects : {};
     if (!isObject(e.effects)) r.bad(`${w}.effects`, "expected an object");
     const effects: UnlockDef["effects"] = {};
+    if (fx.brush !== undefined) effects.brush = Math.floor(r.num(fx.brush, `${w}.effects.brush`, 3, 1, 9));
     if (fx.carry !== undefined) effects.carry = Math.floor(r.num(fx.carry, `${w}.effects.carry`, 4, 1, 1000));
     if (fx.bag !== undefined) effects.bag = Math.floor(r.num(fx.bag, `${w}.effects.bag`, 12, 1, 200));
     if (fx.bridge !== undefined) effects.bridge = Math.floor(r.num(fx.bridge, `${w}.effects.bridge`, 2, 0, 100));

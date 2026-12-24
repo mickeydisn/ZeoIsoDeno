@@ -7,6 +7,7 @@
 import { CHUNK_SIZE } from "../../core/const.ts";
 import { type GradeLand, gradeLandOf, gradeLine } from "../../game/grade.ts";
 import { type CanalLand, planCanal, planFill } from "../../game/canal.ts";
+import { planGround } from "../../game/terraform.ts";
 import { gradePlot, gradeTown, type TownGrade } from "../../game/plot.ts";
 import { townHomes, townPeople, townRank } from "../../game/townLife.ts";
 import { type SizeOf, townPlan } from "../../game/townPlan.ts";
@@ -90,6 +91,11 @@ export class GameLand {
       this.view.grade = (kind, tiles, s, o) => {
         const town = this.townTiles(s);
         return gradeLine(kind, tiles, { ...this.gradeLand(s), kept: (x, y) => town.has(key(x, y)) }, o);
+      };
+      // a ground tool moves neither a town, a canal bank, nor what the rules keep besides
+      this.view.ground = (tool, tiles, s, level, keep) => {
+        const town = this.townTiles(s);
+        return planGround(tool, tiles, { ...this.gradeLand(s), water: (x, y) => this.wetOnMap(x, y) || s.canals?.[key(x, y)] !== undefined, kept: (x, y) => town.has(key(x, y)) || s.banks?.[key(x, y)] !== undefined || !!keep?.(x, y) }, level);
       };
       this.view.plot = (cells, s, r) => gradePlot(cells, this.gradeLand(s), { r });
       this.view.canal = (tiles, s, on) => on ? planCanal(tiles, s, this.canalLand(s)) : planFill(tiles, s, (at) => this.canalLand(at));
@@ -369,7 +375,7 @@ export class GameLand {
     });
   }
 
-  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "canal" | "cold">> & Pick<WorldView, "grade" | "plot" | "town" | "canal" | "cold"> = {
+  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground">> & Pick<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground"> = {
     near: (x, y, radius) => {
       const out: ReturnType<NonNullable<WorldView["near"]>> = [];
       for (let ty = Math.floor(y - radius); ty <= Math.ceil(y + radius); ty++) {

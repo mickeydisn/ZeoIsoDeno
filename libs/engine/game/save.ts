@@ -48,6 +48,7 @@ export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
   2: (raw) => raw, // version 3 adds `seen`, `studies` and `fedUntil`: all read as empty when absent
   // 3 -> 4 (calendar): a day went from 12 to 24 minutes and started at 16 h; keep the hour of the save
   3: (raw) => ({ ...raw, clockStart: (typeof raw.time === "number" ? Math.max(0, raw.time) : 0) / 1440 + 16 / 24 }),
+  4: (raw) => raw, // version 5 adds `paint`: none when absent
 };
 
 export const serialize = (state: GameState): string => JSON.stringify(state);
@@ -299,6 +300,7 @@ export function parse(text: string): { state: GameState | null; problems: string
   const bridges = record(r.bridges, "bridges", (e): e is true => e === true, (k) => TILE_KEY.test(k));
   for (const k of Object.keys(bridges)) if (state.paths[k]) state.bridges[k] = true;
   if (r.earth !== undefined) state.earth = record(r.earth, "earth", (e): e is number => Number.isInteger(e), (k) => TILE_KEY.test(k));
+  if (r.paint !== undefined) state.paint = record(r.paint, "paint", (e): e is number => Number.isInteger(e) && (e as number) > 0 && (e as number) < 100, (k) => TILE_KEY.test(k));
   if (r.ramps !== undefined) state.ramps = record(r.ramps, "ramps", (e): e is string => typeof e === "string" && /^[lh](NE|NW|SW|SE)$/.test(e), (k) => TILE_KEY.test(k));
   const whole = (e: unknown): e is number => Number.isInteger(e), tile = (k: string) => TILE_KEY.test(k);
   if (r.decks !== undefined) state.decks = record(r.decks, "decks", whole, (k) => tile(k) && !!state.bridges[k]);
