@@ -4,7 +4,6 @@
  * The rules decide what can be placed; here only what is asked, where, and what is shown meanwhile.
  */
 import { plotEarth } from "@iso-engine/game/plot.ts";
-import { earthBack } from "../undo.ts";
 import { freeSpot, GROUND_REFUSALS, type PlaceAction } from "@iso-engine/game/freeSpot.ts";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import { quarterAt, type QuarterId, QUARTERS, shoreTiles } from "@iso-engine/game/quarters.ts";
@@ -17,7 +16,7 @@ import { afterPlace, type Help } from "../build/extend.ts";
 import { type Hotbar, PATH } from "../hotbar.ts";
 import type { GameSession } from "../session.ts";
 import { lineTiles } from "../trails.ts";
-import { History, type Piece } from "../undo.ts";
+import { earthBack, History, type LaidLine, type Piece } from "../undo.ts";
 import { hovered, type HudView, type PlayContext } from "./context.ts";
 import { tilesAround, tilesOf } from "./tiles.ts";
 import type { Tips } from "./tips.ts";
@@ -52,7 +51,9 @@ export class Hand {
   copying = false;
   readonly history = new History((a) => this.play.session?.dispatch(a) ?? []);
   /** "The same one next to it" (extend.ts). */
-  private extending: Help = { from: null };
+  readonly extending: Help = { from: null };
+  /** The paths that joined the pieces of the gesture to the village, undone after it (extend.ts). */
+  private joined: LaidLine[] = [];
   /** The free place shown when the one under the mouse is taken. */
   private beside: PlaceAction | null = null;
   private note = "";
@@ -204,6 +205,7 @@ export class Hand {
     if (!s) return;
     this.series = null;
     this.history.record({ kind: "made", pieces: s.pieces });
+    for (const line of this.joined.splice(0)) this.history.record({ kind: "made", pieces: [], line });
     if (!s.keep && !s.moved) this.set(null);
   }
 
@@ -217,8 +219,9 @@ export class Hand {
   private place(a: PlaceAction): Piece | null {
     const { session, rules, view } = this.play, before = session?.state.earth, e = session?.dispatch(a).find((x) => x.type === "placed");
     if (e?.type !== "placed") return null;
-    afterPlace(this.extending, session!, rules!, view, e.id, (text) => this.hud.message(text, "info"));
     const earth = earthBack(before, session!.state.earth);
+    const line = afterPlace(this.extending, session!, rules!, view, e.id, (text) => this.hud.message(text, "info"));
+    if (line) this.joined.push(line);
     return { id: e.id, build: a.build, x: a.x, y: a.y, r: a.r ?? this.turn, cells: a.cells ?? [], ...(earth ? { earth } : {}) };
   }
 

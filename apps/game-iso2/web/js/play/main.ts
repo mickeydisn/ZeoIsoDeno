@@ -27,6 +27,7 @@ import { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { initTooltips } from "../hud/tooltip.ts";
 import { GameIso } from "./gameIso.ts";
 import { EFFECTS_LABEL, NiceEffects, SWITCH_KEY, SWITCH_NAME } from "./niceEffects.ts";
+import { Curtain } from "./curtain.ts";
 import { LandIso } from "./landIso.ts";
 import { TRAIN_PICTURES } from "./network/network.ts";
 import { SceneIso } from "./sceneIso.ts";
@@ -85,9 +86,10 @@ async function start(): Promise<void> {
     canvas,
     levelAt: (x, y) => land.levelAt(x, y),
     start: { cartoon: true, game: { conf, files, town: camp } },
-    on: { landed: () => stage.landed(), failed: (m) => showError(new Error(m.message)), missing: (m) => missing.add(m.label), effects: (m) => effects.told(m) },
+    on: { landed: () => stage.landed(), sheets: (m) => curtain.left(m.left), failed: (m) => showError(new Error(m.message)), missing: (m) => missing.add(m.label), effects: (m) => effects.told(m) },
   });
   const missing = new Set<string>();
+  const curtain = new Curtain(host);
   const effects = new NiceEffects(store, (wanted) => client.send("effects", wanted));
   const size = () => client.resize(innerWidth, innerHeight, devicePixelRatio);
   addEventListener("resize", size);
@@ -98,7 +100,7 @@ async function start(): Promise<void> {
   effects.onChange = () => (scene.tellHour = effects.on);
   effects.onChange();
   const jeu = new GameIso({ scene, client, host, canvas, store, worldId: () => `${MAP}-${seed}`, effects });
-  const stage = new StageIso(scene, client, () => land, (mode) => jeu.onMode(mode), { rows: () => effects.rows(), reset: () => effects.reset(), keys: [[SWITCH_NAME, EFFECTS_LABEL]] });
+  const stage = new StageIso(scene, client, () => land, (mode, from) => (from === "free" && curtain.down(), jeu.onMode(mode)), { rows: () => effects.rows(), reset: () => effects.reset(), keys: [[SWITCH_NAME, EFFECTS_LABEL]] });
 
   /** Another land under the game, in the page and in the worker. */
   const show = (next: MapConf, town: CityConf | null): void => {

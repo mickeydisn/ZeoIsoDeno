@@ -6,7 +6,9 @@ import { nameOf, say } from "@iso-engine/game/rules.ts";
 import { catchable, haulOf, headsOf, herdFactor, PAIR } from "@iso-engine/game/herds.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
 import { actionsOf } from "@iso-engine/game/upgrade.ts";
-import type { Action, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
+import { launchMissing, launchNeeds, padRoom } from "@iso-engine/game/ending.ts";
+import { count } from "@iso-engine/game/inventory.ts";
+import type { Action, GameState, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { levelCard } from "./levelCard.ts";
 import { isViaduct } from "./viaductText.ts";
 import { extrasLines } from "./extrasInfo.ts";
@@ -29,7 +31,29 @@ export function buildingExtras(s: GameState, rules: Rules, p: Placed, act: (a: A
   }
   const given = p.gear ? rules.items.find((i) => i.id === p.gear)?.name : undefined;
   if (given) lines.push(h("p", { class: "bx-line" }, `Outil du poste : ${given}`));
-  return [...levelCard(s, rules, p, act), ...lines, ...buttons];
+  return [...padRows(s, rules, p, act), ...levelCard(s, rules, p, act), ...lines, ...buttons];
+}
+
+/** What the bag holds that the launch pad still waits for. */
+export const padGoods = (s: GameState, rules: Rules, p: Placed): Stack[] =>
+  launchNeeds(rules).map((c) => ({ id: c.id, n: Math.min(count(s.inventory, c.id), padRoom(rules, p, c.id)) })).filter((c) => c.n > 0);
+
+/** The launch pad: what it holds of its cargo, the buttons that load it from the bag, and the start. */
+function padRows(s: GameState, rules: Rules, p: Placed, act: (a: Action) => void): HTMLElement[] {
+  if (!p.built || rules.builds.find((b) => b.id === p.build)?.role !== "launchpad") return [];
+  if (s.ended) return [h("p", { class: "bx-line" }, "La capsule est partie. La vie du village continue.")];
+  if (s.launch) return [h("p", { class: "bx-line" }, "Décollage !")];
+  const goods = padGoods(s, rules, p), ready = !launchMissing(s, rules).length;
+  const button = (text: string, data: Record<string, string>, on: () => void, off = false) => h("button", { type: "button", class: "bx-change", dataset: data, disabled: off, onclick: on }, text);
+  return [
+    ...launchNeeds(rules).map((c) => {
+      const have = Math.min(c.n, p.store.find((x) => x.id === c.id)?.n ?? 0), bag = goods.find((g) => g.id === c.id);
+      return h("p", { class: "bx-line" }, `${have >= c.n ? "✔" : "■"} ${nameOf(rules, c.id)} : ${have} / ${c.n} `,
+        ...(bag ? [button(`Déposer ${bag.n}`, { load: c.id }, () => act({ type: "deposit", id: p.id, item: c.id, n: bag.n }))] : []));
+    }),
+    ...(goods.length > 1 ? [button("Tout déposer", { load: "all" }, () => goods.forEach((g) => act({ type: "deposit", id: p.id, item: g.id, n: g.n })))] : []),
+    button("Lancer la capsule", { launch: "1" }, () => act({ type: "launch" }), !ready),
+  ];
 }
 
 /** A pen or a stable: its beasts, what they change, and the two ways to get a pair. A relay: what a stable gives it. */
@@ -59,5 +83,5 @@ export function beastRows(s: GameState, rules: Rules, p: Placed, act: (a: Action
 /** A building with something to show here, even without a post or a store. */
 export const hasExtras = (rules: Rules, build: string): boolean => {
   const d = rules.builds.find((b) => b.id === build);
-  return !!d && !!(isViaduct(rules, build) || d.power || d.pole || d.light || d.robots || d.upgrades || d.reconvert || d.extractor || d.levels || d.herd || d.role === "relay");
+  return !!d && !!(isViaduct(rules, build) || d.power || d.pole || d.light || d.robots || d.upgrades || d.reconvert || d.extractor || d.levels || d.herd || d.role === "relay" || d.role === "launchpad");
 };

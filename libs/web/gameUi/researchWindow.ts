@@ -5,6 +5,7 @@
  * Elle montre l'état du jeu et demande l'action `research` ; elle ne change rien elle-même.
  */
 import { h } from "../dom.ts";
+import { lessonSeconds } from "@iso-engine/game/research.ts";
 import { nameOf, say } from "@iso-engine/game/rules.ts";
 import type { GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl } from "./buildIcons.ts";
@@ -232,7 +233,7 @@ export class ResearchUi {
     this.detail.replaceChildren(
       h("h3", { class: st.kind, title: KIND_NAME[st.kind] }, u.name),
       h("div", { class: "zr-opens" }, ...(builds.length ? builds.map((b) => pic(buildIconUrl(b), "zr-big", b.name)) : [this.picture(u, "zr-big")])),
-      h("div", { class: "zr-price" }, ...price, h("span", {}, pic(iconUrl("ui_time"), "zr-pic", "Temps"), h("b", {}, `${u.seconds * u.cost.reduce((n, c) => n + c.n, 0)} s`))),
+      h("div", { class: "zr-price" }, ...price, h("span", {}, pic(iconUrl("ui_time"), "zr-pic", "Temps"), h("b", {}, `${Math.ceil(lessonSeconds(s, rules, u))} s`))),
       h("div", { class: "zr-go" }, ...go),
       ...(next.length ? [h("div", { class: "zr-next" }, h("em", {}, "\u2192"), ...next.map((x) => h("button", { type: "button", dataset: { id: x.id }, title: x.name }, this.picture(x, "zr-pic"))))] : []),
       more,

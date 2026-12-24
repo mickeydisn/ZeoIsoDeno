@@ -166,6 +166,17 @@ export function startNext(c: Ctx) {
   }
 }
 
+/** Seconds the whole research takes as things stand: the player with vials in the bag, and every school at work that holds some. */
+export function lessonSeconds(s: GameState, rules: Rules, u: UnlockDef): number {
+  const schools = teachingSchools(s, rules);
+  return u.cost.reduce((sum, c) => {
+    const taught = schools.filter((p) => amountOf(p.input, c.id) >= 1).reduce((n, p) => n + crewFactor(workingCount(s, p)) / buildOf(rules, p.build)!.school!.seconds, 0);
+    // nobody holds the colour yet: the player will teach it
+    const bag = !taught || count(s.inventory, c.id) >= 1;
+    return sum + c.n / ((bag ? 1 / rules.settings.teachSeconds : 0) + taught);
+  }, 0);
+}
+
 /**
  * The research learns for `dt` seconds. A lesson takes one vial of the colour that is the most behind
  * (so the colours go together, in the proportion of the cost). The teachers add up: Ama, who takes

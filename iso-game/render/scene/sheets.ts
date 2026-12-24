@@ -135,6 +135,11 @@ export class SceneSheets {
     return [...this.sheets.values()].filter((s) => s.state === "ready").length;
   }
 
+  /** The sheets asked for that are not there yet. */
+  get left(): number {
+    return this.waiting.length + this.opening;
+  }
+
   /** The cell of a label, or null when it is not loaded yet (asked for now) or unknown. */
   cell(label: string, dir: SceneDir, frame = 0): Cell | null {
     // a frame of a sheet being opened again: the still picture meanwhile

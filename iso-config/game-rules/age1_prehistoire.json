@@ -987,6 +987,7 @@
     "ui_alert_go": "Clic : aller voir",
     "ui_keys_more": "1 à 9 : barre rapide · A : pipette · P : production · J : quêtes · Ctrl+Z : annuler",
     "ui_no_path": "Pas de chemin tout près : pense à le relier.",
+    "ui_path_joined": "Un petit chemin le relie au village.",
     "ui_no_way": "Pas de place pour le chemin : trace-le toi-même.",
     "ui_extend": "Pose-le à côté : le chemin se trace tout seul.",
     "ui_extend_none": "Vise un bâtiment pour poser le même à côté.",

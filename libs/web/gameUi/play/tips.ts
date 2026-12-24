@@ -6,7 +6,8 @@ import { placesOf, reachOf } from "@iso-engine/game/flows.ts";
 import { centerOf, linked, tileKey } from "@iso-engine/game/graph.ts";
 import { gesture } from "@iso-engine/game/tools.ts";
 import { harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
-import type { BuildDef, Placed, Point, Rules } from "@iso-engine/game/types.ts";
+import { feteAsked } from "@iso-engine/game/street.ts";
+import type { BuildDef, GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
 import type { Tip } from "../hud.ts";
 import { keyText } from "../keyTexts.ts";
 import { plantName } from "../names.ts";
@@ -16,7 +17,9 @@ import type { HudView, PlayContext } from "./context.ts";
 import { isOre } from "./plants.ts";
 
 /** What to do on a site not built yet: build it, or search it (a wreck). */
-export function siteText(rules: Rules, p: Placed): string {
+export function siteText(rules: Rules, p: Placed, s?: GameState): string {
+  const fete = s && feteAsked(s, rules);
+  if (fete?.p.id === p.id && fete.have < fete.need) return `Il attend la fête de la ville : ${fete.have} / ${fete.need} (menu Ville)`;
   const code = rules.builds.find((b) => b.id === p.build)?.salvage ? "ui_wreck" : "ui_site", n = Math.round(p.progress * 100);
   return keyText(code, say(rules, code, { n }), { n });
 }
@@ -78,7 +81,7 @@ export class Tips {
     const cause = f?.why && p.built ? say(rules, f.why.code, f.why.vars) : noRoad ? say(rules, "ui_no_road") : "";
     let line = "", hint = say(rules, "ui_take_back");
     if (!p.built) {
-      line = siteText(rules, p);
+      line = siteText(rules, p, s.state);
       if (def.salvage) hint = ""; // a wreck is not taken back
     }
     else if (def.role === "post" || def.workshop) {

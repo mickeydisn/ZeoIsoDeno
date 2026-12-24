@@ -29,7 +29,7 @@ export class StageIso implements GameStage {
   private zoomed = START_ZOOM;
 
   /** `mode`: told of each change. */
-  constructor(private scene: SceneIso, private client: SceneClient, private land: () => LandIso, private changed: (mode: StageMode) => void, readonly own?: GameStage["own"]) {
+  constructor(private scene: SceneIso, private client: SceneClient, private land: () => LandIso, private changed: (mode: StageMode, from: StageMode) => void, readonly own?: GameStage["own"]) {
     client.camera.zoomTo(START_ZOOM);
   }
 
@@ -38,8 +38,9 @@ export class StageIso implements GameStage {
   }
   private set(mode: StageMode): void {
     if (mode === this.scene.mode) return;
+    const from = this.scene.mode;
     this.scene.mode = mode;
-    this.changed(mode);
+    this.changed(mode, from);
   }
 
   gpuName = (): string => "";

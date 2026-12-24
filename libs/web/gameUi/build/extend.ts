@@ -4,8 +4,9 @@
  * (@iso-engine/game/placeAdvice.ts); here only what to send and what to say.
  */
 import { tileKey } from "@iso-engine/game/graph.ts";
-import { linkTiles, noPathNear } from "@iso-engine/game/placeAdvice.ts";
+import { joinTiles, linkTiles, noPathNear } from "@iso-engine/game/placeAdvice.ts";
 import { say } from "@iso-engine/game/rules.ts";
+import { earthBack, type LaidLine } from "../undo.ts";
 import type { Action, GameState, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 
 export interface Placing {
@@ -16,17 +17,22 @@ export interface Placing {
 export interface Help {
   /** The building the next one is linked to (null: none). */
   from: number | null;
+  /** A page that joins each new building to the paths of the village by itself. Absent: only the warning. */
+  join?: boolean;
 }
 
-/** After the player placed the building `id`: links it to `help.from`, or warns that no path is near. */
-export function afterPlace(help: Help, session: Placing, rules: Rules, view: WorldView, id: number, tell: (text: string) => void): void {
+/**
+ * After the player placed the building `id`: links it to `help.from`, joins it to the village, or warns that no
+ * path is near. Gives the path it joined it with, to be undone.
+ */
+export function afterPlace(help: Help, session: Placing, rules: Rules, view: WorldView, id: number, tell: (text: string) => void): LaidLine | void {
   const s = session.state, p = s.placed.find((x) => x.id === id);
   if (!p) return;
   const from = s.placed.find((x) => x.id === help.from);
   help.from = null;
+  const taken = from || help.join ? new Set(s.placed.flatMap((q) => q.cells.map((c) => tileKey(c.x, c.y)))) : null;
+  const free = (t: Point) => !taken!.has(tileKey(t.x, t.y)) && !view.blocked?.([t]) && !view.water?.([t]).length;
   if (from) {
-    const taken = new Set(s.placed.flatMap((q) => q.cells.map((c) => tileKey(c.x, c.y))));
-    const free = (t: Point) => !taken.has(tileKey(t.x, t.y)) && !view.blocked?.([t]) && !view.water?.([t]).length;
     const tiles = linkTiles(from.cells, p.cells, free);
     if (!tiles) return tell(say(rules, "ui_no_way"));
     session.dispatch({ type: "path", tiles, on: true });
@@ -34,5 +40,15 @@ export function afterPlace(help: Help, session: Placing, rules: Rules, view: Wor
   }
   const def = rules.builds.find((b) => b.id === p.build);
   // not before the trails are taught: it would be a second order over the first steps
+  if (def && help.join && def.role !== "decor" && s.done.includes("m_path")) {
+    const tiles = joinTiles(s, rules, id, free);
+    if (tiles && !tiles.length) return;
+    if (tiles) {
+      session.dispatch({ type: "path", tiles, on: true });
+      const now = session.state, laid = tiles.filter((t) => now.paths[tileKey(t.x, t.y)] && !s.paths[tileKey(t.x, t.y)]);
+      if (laid.length) return tell(say(rules, "ui_path_joined")), { tiles: laid, kind: "earth", earth: earthBack(s.earth, now.earth) ?? [] };
+    }
+    return tell(say(rules, "ui_no_path"));
+  }
   if (def && s.done.includes("m_path") && noPathNear(s, def, p.cells)) tell(say(rules, "ui_no_path"));
 }

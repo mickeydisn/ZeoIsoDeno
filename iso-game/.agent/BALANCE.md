@@ -81,10 +81,18 @@ Only the robot's clumsiness (the robot was fixed): steam machines built out of r
 
 ## Still weak
 
-- Age 9 from its first quarter to the launch, and the colony with a real cargo: never played. The colony alone works from a
+- The colony with a real cargo: never played (the launch was reached on 24 December, see below). The colony alone works from a
   village given its cargo (not a proof): the quarry 0.4 minute after the landing, the second flag after 7.7 minutes.
 - The slow yield is proved by its own test (`libs/engine/game/tests/filons_test.ts`), not seen in a long run: with less coal
   burnt, no seam was worked out by minute 390.
 - Ages 6 and 8 are still over the 35 to 45 minutes wanted; half of age 6 is the robot's wait above.
 - 40 to 70 % of the people have no job from age 2 on.
 - Easy was never played. Hard and expert stop at the end of age 3, before these changes.
+
+## 24 December: one game from age 1 to the launch
+
+One single game of the real robot (`apps/game-rules/tools/age_run.ts`, pieces of a minute, each age starts from the game kept at the
+end of the one before): ages 2 to 9 at 12, 60, 124, 168, 223, 277, 336 and 384 minutes, **launch at 462 minutes** (7 h 42).
+It is the first launch ever reached, and longer than the 4 to 6 hours wanted. Nothing to do for more than 2 minutes: once (age 1,
+2.3 min). Nothing new to place or find for more than 4 minutes: age 7 (cut stone for the row houses), age 8 (7.7), age 9 (9.3, alloy).
+From age 6 on, about 65 to 70 % of the people have no work.
