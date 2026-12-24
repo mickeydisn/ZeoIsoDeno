@@ -3008,7 +3008,7 @@
           "title": "Remplir le long moment vide de l'âge 9",
           "state": "doing",
           "effort": "S",
-          "detail": "Le plus long moment vide du robot est de 5,7 minutes (6,4 avant). Reste : acier, plastique et pas de tir, encore plus de 4 minutes."
+          "detail": "L'âge dure 54 minutes au lieu de 65, mais le robot a encore deux moments vides de 7,3 et 5,8 minutes (6,4 au pire avant). Reste : l'acier du pas de tir et les circuits."
         },
         {
           "id": "preuve",
@@ -3202,7 +3202,7 @@
           "title": "Le robot joue d'un trait, sans changer les règles",
           "state": "doing",
           "effort": "S",
-          "detail": "Partie complète jusqu'au décollage : 7 h 42 avec les règles communes. Avec celles de la version 2, les âges joués à part font 5 h 35 (BALANCE.md). Reste : une seule partie d'un trait avec les règles de la version 2.",
+          "detail": "Partie complète jusqu'au décollage : 7 h 42 avec les règles communes. Avec celles de la version 2, les âges joués à part font 5 h 28 (BALANCE.md). Reste : une seule partie d'un trait avec les règles de la version 2.",
           "where": [
             "apps/game-rules/tests/full_game_test.ts"
           ]

@@ -112,11 +112,11 @@ Rules of `lively.ts` and `pace.ts`, set by `isoRules.ts`; the 3D keeps the table
 | 6 | 54 | 40 | 64 % | 17 % |
 | 7 | 59 | 29 | 62 % | 23 % |
 | 8 | 60 | 35 | 53 % | 32 % |
-| 9 | 65 | 61 | 52 % | 27 % |
+| 9 | 65 | 54 | 52 % | 21 % |
 
-Together 5 h 35 instead of 7 h 41 (sum of the ages played apart, not one single game). "Before" of ages 1 to 4 is the single game above.
+Together 5 h 28 instead of 7 h 41 (sum of the ages played apart, not one single game). "Before" of ages 1 to 4 is the single game above.
 Ages 2 to 6 were measured with workshops at 0.7 of their time, ages 7 to 9 at 0.5, the value kept. Most of the idle people of the robot came from
 the robot: it switches off what it does not need (59 buildings of 73 at age 7).
-Still over 4 minutes without anything new: age 8 (steel of the power plant 7.4, last stage of the antenna 6.8) and age 9 (steel, plastic, launch pad: 4.8 to 5.7).
+Still over 4 minutes without anything new: age 8 (steel of the power plant 7.4, last stage of the antenna 6.8) and age 9 (steel of the launch pad 7.3, against 6.4 at worst before; one of 5.8).
 The colony on the moon, cargo given: quarry after 0.4 minute, second flag after 5.4; nothing is left to do there afterwards.
 The early run stuck 40 minutes in age 5 was not found again: seven other starts all went through age 5 in 25 to 55 minutes.
