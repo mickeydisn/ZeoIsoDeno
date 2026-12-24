@@ -1,7 +1,7 @@
 {
   "refreshedAt": "2026-12-24T00:15:03Z",
   "gitHead": "686fee98",
-  "summary": "Ce plan amène tout le jeu 3D dans la page 2D iso, game-iso2 ; game-iso ne change pas. Au 24/12 : le pilote de partie, les images des bâtiments et du vivant, le dessin rapide, les menus, le relief, les ponts et les canaux sont là. L'âge 1 et l'âge 2 se jouent à la souris ; les âges 3 à 10 n'ont jamais été joués à l'écran (les parties du robot s'y chargent). C'est le plus gros reste.",
+  "summary": "Ce plan amène tout le jeu 3D dans la page 2D iso, game-iso2 ; game-iso ne change pas. Au 24/12 : le pilote de partie, les images des bâtiments et du vivant, le dessin rapide, les menus, le relief, les ponts et les canaux sont là. L'âge 1 et l'âge 2 se jouent à la souris ; les âges 3 à 10 n'ont jamais été joués à l'écran (les parties du robot s'y chargent). C'est le plus gros reste. Sur 246 tâches : 189 faites, 45 en cours, 12 à faire.",
   "sections": [
     {
       "id": "decisions-iso2",
@@ -2954,7 +2954,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "M",
       "why": "C'est le but du jeu : réparer, décoller, finir.",
-      "state": "Au 24/12 : 0 faites, 5 en cours, 1 à faire (preuve ou reste dans chaque tâche).",
+      "state": "Au 24/12 : 1 faites, 4 en cours, 1 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Afficher le pas de tir et ses 5 étapes.",
       "where": [
@@ -3038,7 +3038,7 @@
       "scoreWhy": "Suit l'ordre des étapes.",
       "effort": "S",
       "why": "Ce sont les détails qui donnent envie de rester.",
-      "state": "Au 24/12 : 1 faites, 4 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
+      "state": "Au 24/12 : 2 faites, 3 en cours, 0 à faire (preuve ou reste dans chaque tâche).",
       "ideas": [],
       "nextStep": "Brancher les sons d'outils et la musique sur game-iso2.",
       "where": [
