@@ -4,6 +4,7 @@
  * facts from the entry itself. Nothing raw: a value the card has no words for is not shown.
  */
 import { mergePhases, type PhaseFiles } from "@iso-engine/game/phases.ts";
+import { type BiomeBlock, harvestBlock, type PlanetRule, planetLines, type Places, shortList, spreadView } from "./biomes.ts";
 import { type Assets, buildLinks, harvestLabels, harvestLinks, itemLinks, type Link, sheetLink } from "./assets.ts";
 import type { Graph, GraphEdge, GraphNode } from "./graph.ts";
 import { LINK_FIELDS, TYPE_LABEL } from "./links.ts";
@@ -56,6 +57,8 @@ export interface Card {
   facts: { label: string; value: string }[];
   flow?: Flow;
   sections: Section[];
+  /** Where what is harvested is found, biome by biome. */
+  biomes?: BiomeBlock;
   /** Where it is edited or drawn: first the Game Rules, then the asset apps. */
   links: Link[];
   files: string[];
@@ -65,6 +68,8 @@ export interface CardSource {
   graph: Graph;
   files: PhaseFiles;
   assets: Assets;
+  /** Absent (maps not read): no biome is said. */
+  places?: Places;
 }
 
 /** Per field of LINK_FIELDS: the title on the card of the entry that holds it, and on the card of the other one. */
@@ -444,7 +449,12 @@ function links(src: CardSource, n: GraphNode): Link[] {
   if (n.type === "item") out.push(...itemLinks(src.assets, n.key));
   if (n.type === "recipe" && obj(e.out)?.id) out.push(...itemLinks(src.assets, String(obj(e.out)!.id)));
   if (n.type === "build") out.push(...buildLinks(src.assets, { id: n.key, building: String(e.building ?? "") }));
-  if (n.type === "harvest") out.push(...harvestLinks(src.assets, String(e.sheet), e.label));
+  if (n.type === "harvest") {
+    out.push(...harvestLinks(src.assets, String(e.sheet), e.label));
+    for (const w of e.sheet === "Faune" ? [] : src.places?.worlds ?? []) {
+      out.push({ app: "Map Generator", text: `Biomes of ${w.map} (${w.name})`, href: `/generator-map/#${encodeURIComponent(w.map)}` });
+    }
+  }
   if (n.type === "planet") {
     if (typeof e.map === "string") out.push({ app: "Map Generator", text: `Map ${e.map}`, href: `/generator-map/#${encodeURIComponent(e.map)}` });
     const seen = new Set<string>();
@@ -459,6 +469,36 @@ function links(src: CardSource, n: GraphNode): Link[] {
 }
 
 const merged = new WeakMap<PhaseFiles, Obj>();
+
+/** Where the harvest of this card is found: the whole story of a rule, short lines for an item and a planet. */
+function biomesOf(src: CardSource, n: GraphNode, game: Obj): BiomeBlock | undefined {
+  const places = src.places;
+  if (!places) return;
+  const itemName = (id: string) => {
+    const t = src.graph.byId.get(`item:${id}`);
+    return t ? nameOf(t) : id;
+  };
+  const block = (title: string, elsewhere: BiomeBlock["elsewhere"]): BiomeBlock | undefined =>
+    elsewhere.length ? { title, rows: [], elsewhere, notes: [], warnings: [] } : undefined;
+  const planets = (game.planets ?? []) as { id: string; name: string; harvest?: PlanetRule["rule"][] }[];
+  const own = planets.flatMap((planet) => (planet.harvest ?? []).map((rule) => ({ planet, rule })));
+  if (n.type === "harvest") {
+    const rule = places.rule(String(n.entry.sheet), n.entry.label);
+    return rule && harvestBlock(places, rule, itemName);
+  }
+  if (n.type === "planet") return block("Biomes of its own harvest", planetLines(places, own.filter((r) => r.planet.id === n.key), (r) => itemName(r.rule.gives?.id ?? "")));
+  if (n.type !== "item") return;
+  // the home rules that give it, as `places` holds them (a rule is known by itself, not by its text)
+  const lines = ((game.harvest ?? []) as PlanetRule["rule"][]).flatMap((r) => {
+    const rule = places.rule(r.sheet, r.label);
+    if (!rule || (rule.gives?.id !== n.key && rule.also?.id !== n.key)) return [];
+    const node = src.graph.byId.get(`harvest:${r.sheet}/${r.label ?? ""}`), p = places.of(rule), all = spreadView(p.total);
+    const head = p.placed ? "placed by the game" : shortList(p.total);
+    return [{ name: node ? nameOf(node) : r.label ?? r.sheet, spread: { ...all, head, none: !p.placed && all.none } }];
+  });
+  const there = planetLines(places, own.filter((r) => r.rule.gives?.id === n.key), (r) => r.planet.name);
+  return block("Where it is found", [...lines, ...there]);
+}
 
 /** The card of the node `id`, or null when there is no such node. */
 export function buildCard(src: CardSource, id: string): Card | null {
@@ -476,6 +516,7 @@ export function buildCard(src: CardSource, id: string): Card | null {
   // a workshop is a recipe of its own: drawn like one, on its card and on the cards of what it makes
   const flow = n.type === "recipe" || (n.type === "build" && (obj(n.entry.workshop)?.out as unknown[] | undefined)?.length) ? flowOf(src, n) : undefined;
   const inFlow = n.type === "recipe" ? ["Inputs", "Output", "Made at"] : ["Consumes", "Produces"];
+  const biomes = biomesOf(src, n, game);
   return {
     id,
     type: n.type,
@@ -491,6 +532,7 @@ export function buildCard(src: CardSource, id: string): Card | null {
     // the flow already draws what goes in and out
     sections: flow ? sections.filter((s) => !inFlow.includes(s.title)) : sections,
     links: links(src, n),
+    ...(biomes ? { biomes } : {}),
     files: n.files,
   };
 }

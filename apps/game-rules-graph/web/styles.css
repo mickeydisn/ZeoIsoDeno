@@ -140,3 +140,19 @@ button.chip:hover { border-color: var(--accent); }
 body.no-warnings .legend .warn-only { display: none; }
 #emptyMsg { position: absolute; top: 45%; left: 0; right: 0; margin: 0; text-align: center; color: var(--muted); pointer-events: none; }
 .tree-ok { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* where a harvest source is found */
+.biomes p { margin: 4px 0; font-size: 12px; line-height: 1.4; }
+.biome-head { font-size: 12px; font-weight: 700; }
+.biome-head.warn, .biome-warn { color: var(--warn, #c77700); }
+.biome-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0 6px; }
+.biome-tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; font-size: 11px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.biome-tag i { width: 9px; height: 9px; border-radius: 2px; border: 1px solid var(--line); }
+.biome-tag b { font-weight: 600; color: var(--accent); }
+.biome-rows { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.biome-row { display: flex; gap: 8px; align-items: flex-start; border-top: 1px solid var(--line); padding-top: 4px; }
+.biome-row > div { min-width: 0; font-size: 12px; overflow-wrap: anywhere; }
+.biome-row .biome-head { display: block; font-weight: 400; color: var(--muted); }
+.biome-row .biome-head.warn { color: var(--warn, #c77700); }
+.biomes details { font-size: 12px; margin: 3px 0; }
+.biomes summary { cursor: pointer; }

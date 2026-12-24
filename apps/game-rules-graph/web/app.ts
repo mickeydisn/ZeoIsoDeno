@@ -12,6 +12,8 @@ import { type Analysis, analyze, type Issue } from "./analyzer.ts";
 import { renderCard } from "./details.ts";
 import { type Assets, assetsOf } from "./model/assets.ts";
 import { buildCard } from "./model/card.ts";
+import { loadPlaces } from "./places.ts";
+import type { Places } from "./model/biomes.ts";
 import { buildGraph, countBy, type Graph, type GraphNode } from "./model/graph.ts";
 import { type DrawLink, drawLinks, SHOW_ALL } from "./model/derived.ts";
 import { allAges, allTypes, defaultFilters, neighbourhood, visibleIds, withNeighbours } from "./model/filters.ts";
@@ -32,6 +34,8 @@ export class GraphPage {
   private graph!: Graph;
   private assets: Assets = new Map();
   private analysis: Analysis | null = null;
+  /** Where the harvest is found; absent until the maps are read. */
+  private places: Places | undefined;
   /** Warnings are hidden until asked for; errors always show. */
   private warnings = localStorage.getItem(WARNINGS_KEY) === "on";
   private selected: string | null = null;
@@ -85,6 +89,11 @@ export class GraphPage {
       this.refresh();
       this.view.fit();
       this.status(`${names.length} rules files loaded`);
+      // after the graph: the maps take a moment, and only the cards need them
+      void loadPlaces(this.files).then((places) => {
+        this.places = places;
+        this.renderDetails();
+      }).catch((e) => this.status(`Cannot read the maps, no biome is shown: ${(e as Error).message}`, "warn"));
     } catch (e) {
       this.status(`Cannot read the rules: ${(e as Error).message}`, "error");
     }
@@ -403,7 +412,7 @@ export class GraphPage {
 
   private renderDetails(id = this.selected): void {
     const box = byId("details");
-    const card = id ? buildCard({ graph: this.graph, files: this.files, assets: this.assets }, id) : null;
+    const card = id ? buildCard({ graph: this.graph, files: this.files, assets: this.assets, places: this.places }, id) : null;
     if (!card) return this.overview(box);
     const issues = this.issues().filter((i) => i.refs.some((r) => this.resolve(r).includes(card.id))).map((i) => this.issueLine(i));
     renderCard(box, { assets: this.assets, go: (x) => this.go(x), peek: (x) => this.view.peek(x), focus: (x) => this.enterLocal(x) }, card, issues);

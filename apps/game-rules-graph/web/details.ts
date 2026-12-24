@@ -3,9 +3,10 @@
 import { appHref, askServer } from "../../../libs/web/appNav.ts";
 import { h } from "../../../libs/web/dom.ts";
 import { colorOf, hasPicture, iconUrl } from "../../../libs/web/itemIcons.ts";
+import { biomeSection } from "./biomes.ts";
 import type { BuildDef } from "../../../libs/engine/game/types.ts";
 import { buildPicture } from "../../../libs/web/gameUi/buildPictures.ts";
-import type { Assets } from "./model/assets.ts";
+import { type Assets, sheetLink } from "./model/assets.ts";
 import type { Card, Flow, Picture, Rel, Section } from "./model/card.ts";
 import { TYPE_COLOR } from "./view.ts";
 
@@ -151,6 +152,9 @@ export function renderCard(box: HTMLElement, ctx: PanelCtx, card: Card, issues: 
     h("button", { class: "mini", type: "button", title: "Only this node and its neighbours (F)", onclick: () => ctx.focus(card.id) }, "Focus"),
     ...(card.facts.length ? [h("dl", { class: "facts" }, ...card.facts.flatMap((f) => [h("dt", null, f.label), h("dd", null, f.value)]))] : []),
     ...(card.flow ? [h("div", { class: "card-sec" }, h("h3", null, card.type === "build" ? "Production" : "Recipe"), flow(ctx, card.flow, false))] : []),
+    ...(card.biomes
+      ? [biomeSection(card.biomes, { picture: (sheet, label) => plant(ctx, sheet, label, 34), href: (sheet, label) => sheetLink(ctx.assets, sheet, label, label)[0]?.href })]
+      : []),
     ...card.sections.map((s) => section(ctx, s)),
     openIn(card),
     h("p", { class: "note" }, `Defined in ${card.files.join(", ")}`),

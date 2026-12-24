@@ -45,6 +45,18 @@ With nothing selected: counts of the shown ages and how to read the graph.
 
 The painted item icons of the cards (`libs/web/itemIconsData.ts`) have no editor, so they have no link.
 
+## Biomes
+A card of a harvest source says where it is found: the biomes (colour, how often, highest first), "All biomes"
+when every land biome has it, and for `name*` or a whole sheet one row an asset with its picture. Assets a more
+precise rule takes are named apart; an asset no biome holds is warned about. Items and planets get short lines.
+
+- Home is the map Iso game 2 plays on (`bois-vallee`), with the rows a new game adds; planets use their own map.
+- Plants: share of a biome's open ground (away from water) that grows it, computed as the generator does
+  (`items.json`: the biome's last added row that takes the tile's flore and level wins).
+- Ores: share of the deposit squares centred in the biome that get a patch (`deposits` weight and chance).
+- How much one gives does not depend on the biome. Animals are placed by the game, not by biomes.
+- Computation: `libs/engine/generator/map/spread.ts` and `libs/engine/game/harvestBiomes.ts`.
+
 ## Where things live
 - `web/model/`: graph, links table, derived links, the card (`card.ts`) and the asset links (`assets.ts`), the map
   (`regions.ts`, `labels.ts`), the simulation (`sim.ts`), the column layout. Pure, tested in `tests/graph_test.ts`.
