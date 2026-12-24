@@ -234,7 +234,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       titleMeta,
       ...(freeSaved() ? [btn("Continuer « Tout débloqué »", () => (jeu.setFree(true), jeu.lands && onLand(jeu.lands.freeCurrent(), true), play()), "big")] : []),
       btn("Nouvelle partie", () => askKind(!!s), "big"),
-      ...(jeu.lands && jeu.lands.list().length ? [btn("Mes parties", () => openModal("games"), "big")] : []),
+      ...(!page.ownGames && jeu.lands && jeu.lands.list().length ? [btn("Mes parties", () => openModal("games"), "big")] : []),
       ...own("title"),
       btn("Sauvegardes", () => openModal("saves"), "big"),
       btn("Paramètres", () => openModal("settings"), "big"),
@@ -428,12 +428,35 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
         close.querySelector("button")!.disabled = on;
       },
       openSaves: () => (behind(false), openModal("saves")),
+      playGame,
+      loadAuto(slot, back) {
+        askLoad(keep().getItem(autoKey(worldId(), slot)) ?? "", "cette sauvegarde", () => {
+          openPage(entry);
+          back();
+        });
+      },
     };
     behind(true);
     modalBox.replaceChildren(close);
     modalLayer.hidden = false;
     close.querySelector<HTMLElement>("button")!.focus({ preventScroll: true });
     entry.open(win);
+  }
+
+  /** The land and mode under the screens now. */
+  const playing = (code: string, free: boolean) => jeu.lands?.shown() === code && jeu.free === free;
+
+  function playGame(code: string, free: boolean): void {
+    closeModal();
+    if (playing(code, free)) return view === "pause" ? resume() : play();
+    const apply = () => {
+      showTitle();
+      jeu.setFree(free);
+      jeu.lands!.open(code, free);
+      play();
+    };
+    if (view !== "pause") return apply();
+    backToTitle(apply);
   }
 
   function openModal(m: Exclude<Modal, null>): void {
@@ -475,7 +498,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   }
 
   /** Nothing of the game in progress changes until the text is checked and the player says yes. */
-  function askLoad(text: string, what: string): void {
+  function askLoad(text: string, what: string, back = () => openModal("saves")): void {
     const { state, error } = checkSave(text, worldId());
     modalBox.replaceChildren(
       head("Sauvegardes"),
@@ -483,9 +506,9 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
         ? [
           h("p", { class: "zm-ask" }, `Charger ${what} (${describe(state)}) ?`),
           h("p", { class: "zm-dimtext" }, currentSave() ? "La partie en cours sera remplacée. Exporte-la avant si tu veux la garder." : ""),
-          h("nav", { class: "zm-menu" }, btn("Oui, charger", () => load(text), "big danger"), btn("Non", () => openModal("saves"), "big primary")),
+          h("nav", { class: "zm-menu" }, btn("Oui, charger", () => load(text), "big danger"), btn("Non", back, "big primary")),
         ]
-        : [h("p", { class: "zm-ask zm-save-error" }, error), h("nav", { class: "zm-menu" }, btn("Retour", () => openModal("saves"), "big primary"))]),
+        : [h("p", { class: "zm-ask zm-save-error" }, error), h("nav", { class: "zm-menu" }, btn("Retour", back, "big primary"))]),
     );
     modalBox.querySelector<HTMLElement>(".primary")?.focus({ preventScroll: true });
   }

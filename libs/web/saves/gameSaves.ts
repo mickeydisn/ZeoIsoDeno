@@ -14,7 +14,7 @@
  * (Iso 2: `jeu.session?.save()`), and before `load` put the running game away (Iso 2: `jeu.forget()`).
  */
 import { checkLand, saveFacts } from "../../engine/saves/check.ts";
-import { contentHash, type Iso1Content, type Iso2Content, type Land, type SaveGame, type SaveMeta } from "../../engine/saves/format.ts";
+import { contentHash, type Iso1Content, type Iso2Content, type Land, type SaveContent, type SaveGame, type SaveMeta } from "../../engine/saves/format.ts";
 import type { KeyedStore } from "../gameUi/packedStore.ts";
 import { type Iso1Source, iso1Source, readIso1, writeIso1 } from "./browserIso1.ts";
 import { hasIso2, iso2BrowserStore, landOfId, readIso2, writeIso2 } from "./browserIso2.ts";
@@ -64,6 +64,22 @@ export function gameSaves(game: SaveGame, context: SavesContext = browserContext
     return saves.filter((s) => s.game === game).sort((a, b) => b.updated.localeCompare(a.updated));
   }
 
+  async function put(at: Land, content: SaveContent, kept: string): Promise<Loaded> {
+    const land = checkLand(at);
+    saveFacts(game, land, content); // a file edited by hand is checked before it is used
+    const present = await current(land);
+    if (game === "iso2" && !present && hasIso2(c.iso2, land)) {
+      throw new Error("This browser holds a game for this land that cannot be read: it was not replaced.");
+    }
+    // nothing to keep when the browser holds just what is loaded
+    const replaced = present && contentHash(present.content) !== contentHash(content);
+    const held = replaced ? await keepCurrent(c.saves, present, kept) : undefined;
+    if (game === "iso2") writeIso2(c.iso2, land, content as Iso2Content);
+    else await writeIso1(c.iso1, land.id, content as Iso1Content);
+    const copies = (await list()).filter((x) => KEPT_STARTS.some((start) => x.name.startsWith(start))).length;
+    return { land, keptAs: held, copies, warning: "" };
+  }
+
   return {
     /** False: the browser refuses storage. */
     async available(): Promise<boolean> {
@@ -94,21 +110,11 @@ export function gameSaves(game: SaveGame, context: SavesContext = browserContext
      * game is left as it is. The loaded save itself is never changed.
      */
     async load(id: string, { keptName }: { keptName?: string } = {}): Promise<Loaded> {
-      const file = await c.saves.read(game, id), land = checkLand(file.land);
-      saveFacts(game, land, file.content); // a file edited by hand is checked before it is used
-      const present = await current(land);
-      if (game === "iso2" && !present && hasIso2(c.iso2, land)) {
-        throw new Error("This browser holds a game for this land that cannot be read: it was not replaced.");
-      }
-      // nothing to keep when the browser holds just what is loaded
-      const kept = keptName ?? keptCopyName(file.name);
-      const replaced = present && contentHash(present.content) !== contentHash(file.content);
-      const held = replaced ? await keepCurrent(c.saves, present, kept) : undefined;
-      if (game === "iso2") writeIso2(c.iso2, land, file.content as Iso2Content);
-      else await writeIso1(c.iso1, land.id, file.content as Iso1Content);
-      const copies = (await list()).filter((x) => KEPT_STARTS.some((start) => x.name.startsWith(start))).length;
-      return { land, keptAs: held, copies, warning: "" };
+      const file = await c.saves.read(game, id);
+      return await put(file.land, file.content, keptName ?? keptCopyName(file.name));
     },
+    /** The same for a content that is no named save (an autosave). `kept`: the name of the copy. */
+    put,
   };
 }
 

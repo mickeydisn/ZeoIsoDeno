@@ -1,4 +1,4 @@
-/* "Sauvegarder sous…" and "Charger une partie" (js/play/saveMenu/), after menus.css and title.css */
+/* "Sauvegarder sous…" and "Mes parties" (js/play/saveMenu/), after menus.css and title.css */
 .zm-panel:has(.sv-list), .zm-panel:has(.sv-text) { width: min(720px, 96%); height: auto; max-height: 94%; }
 .sv-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 4px; }
 .sv-form label { flex-basis: 100%; }
@@ -13,6 +13,11 @@
 .zm-root .zm-btn.sv-row:hover { background: #5a5a5e; }
 .sv-row b { max-width: 100%; }
 .sv-row span { color: var(--zm-dim); font-weight: 400; font-size: max(13px, .85em); }
+.sv-item { flex: none; display: flex; align-items: center; gap: 10px; }
+.sv-item .ng-map { flex: none; width: 48px; height: 48px; }
+.zm-root .sv-item .zm-btn.sv-row { flex: 1; min-width: 0; }
+.zm-root .sv-item .zm-btn.sv-row.sv-now { box-shadow: inset 0 0 0 2px var(--zm-gold); }
+.sv-row .sv-kind { color: var(--zm-gold); }
 .sv-where { margin-top: 8px; font-size: max(13px, .8em); }
 .sv-where a { color: var(--zm-gold); }
 .sv-text + .zm-menu { margin-top: 14px; }

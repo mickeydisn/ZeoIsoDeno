@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** Pieces shared by the two save windows. */
+/** Pieces shared by the save window and "Mes parties". */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { PageWindow } from "../../../../../../libs/web/gameUi/pageEntries.ts";
 import type { SaveMeta } from "../../../../../../libs/engine/saves/format.ts";
@@ -30,4 +30,4 @@ export function confirm(win: PageWindow, lines: string[], yes: [string, () => vo
 }
 
 /** One quiet line: where the saves are, and the app that manages them (in another tab, the game stays). */
-export const whereLine = () => h("p", { class: "zm-dimtext sv-where" }, `${WHERE} `, h("a", { href: MANAGE.href, target: "_blank", rel: "noopener" }, MANAGE.label));
+export const whereLine = (words = WHERE) => h("p", { class: "zm-dimtext sv-where" }, `${words} `, h("a", { href: MANAGE.href, target: "_blank", rel: "noopener" }, MANAGE.label));

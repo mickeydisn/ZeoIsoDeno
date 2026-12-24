@@ -12,6 +12,10 @@ export interface PageWindow {
   lock(on: boolean): void;
   /** Opens the "Sauvegardes" window of the menus (autosaves, export, import). */
   openSaves(): void;
+  /** Goes into the game of this land of this browser, as "Mes parties" does; the game now played: back to it. */
+  playGame(code: string, free: boolean): void;
+  /** Takes up an autosave of the game now played, as "Sauvegardes" does. `back`: the player said no. */
+  loadAuto(slot: number, back: () => void): void;
 }
 
 export interface PageEntry {
@@ -24,4 +28,6 @@ export interface PageEntry {
 
 export interface PageMenus {
   entries?: PageEntry[];
+  /** The page has its own "Mes parties" among its entries: the one of the menus is not shown. */
+  ownGames?: boolean;
 }

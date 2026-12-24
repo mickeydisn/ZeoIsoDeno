@@ -75,8 +75,8 @@ function described(game: SaveGame, land: Land, content: SaveContent): Pick<Entry
   }
 }
 
-/** The games in progress and the autosaves: they have no name of their own, only a label. */
-async function games(c: PanelContext, problems: string[]): Promise<Entry[]> {
+/** The games in progress and the autosaves of Iso game 2 (no name of their own, only a label). */
+function iso2Games(c: Pick<SavesContext, "iso2">, problems: string[]): Entry[] {
   const out: Entry[] = [];
   for (const land of iso2Lands(c.iso2)) {
     const save = readIso2(c.iso2, land);
@@ -111,6 +111,12 @@ async function games(c: PanelContext, problems: string[]): Promise<Entry[]> {
       content: kept(land, content),
     });
   }
+  return out;
+}
+
+/** The games of Iso game, of each world this browser holds. */
+async function iso1Games(c: PanelContext, problems: string[]): Promise<Entry[]> {
+  const out: Entry[] = [];
   for (const world of await c.worlds()) {
     try {
       const save = await readIso1(c.iso1, world);
@@ -136,6 +142,36 @@ export function copyOf(e: Entry, files: SaveMeta[], linked: string | undefined):
 
 const newest = (a: Entry, b: Entry) => Number(b.kind === "play") - Number(a.kind === "play") || (b.date ?? 0) - (a.date ?? 0) || a.name.localeCompare(b.name);
 
+/** The named saves of the browser and the names given in Game World. */
+async function namedAndNotes(c: SavesContext) {
+  let named: SaveMeta[] = [];
+  let notes: Awaited<ReturnType<typeof c.saves.notes>> = {};
+  try {
+    named = (await c.saves.list()).saves;
+    notes = await c.saves.notes();
+  } catch (e) {
+    return { named, notes, refused: e as Error };
+  }
+  return { named, notes };
+}
+
+/** The browser's rows, with the names they are shown under. */
+function browserEntries(c: SavesContext, games: Entry[], named: SaveMeta[], notes: Awaited<ReturnType<typeof c.saves.notes>>): Entry[] {
+  // an autosave's label goes with its content
+  const out = games.map((e) => ({ ...e, name: notes[labelKey(e)]?.label ?? e.name }));
+  return [...out, ...named.map((s): Entry => ({ ...fromMeta(s), key: `save:${s.id}`, table: s.game, kind: "named", local: s, sync: "", content: async () => await c.saves.read(s.game, s.id) }))];
+}
+
+/**
+ * The rows of the "Iso game 2" table, without asking the server: the list of the game itself. `refused`: the
+ * browser gives no named saves (the games in progress and the autosaves are still there).
+ */
+export async function iso2Rows(c: SavesContext): Promise<{ entries: Entry[]; problems: string[]; refused?: Error }> {
+  const problems: string[] = [], { named, notes, refused } = await namedAndNotes(c);
+  const entries = browserEntries(c, iso2Games(c, problems), named.filter((s) => s.game === "iso2"), notes);
+  return { entries: entries.sort(newest), problems, refused };
+}
+
 export async function collect(c: PanelContext): Promise<Saves> {
   const problems: string[] = [];
   let files: SaveMeta[] = [], broken: string[] = [], noServer: string | undefined;
@@ -144,24 +180,10 @@ export async function collect(c: PanelContext): Promise<Saves> {
   } catch (e) {
     noServer = (e as Error).message;
   }
-  let named: SaveMeta[] = [];
-  let notes: Awaited<ReturnType<typeof c.saves.notes>> = {};
-  try {
-    named = (await c.saves.list()).saves;
-    notes = await c.saves.notes();
-  } catch (e) {
-    problems.push(`The browser refuses storage: ${(e as Error).message}`);
-  }
-  const browser = await games(c, problems);
-  for (const e of browser) {
-    // an autosave's label goes with its content
-    e.name = notes[labelKey(e)]?.label ?? e.name;
-    Object.assign(e, copyOf(e, files, e.kind === "play" ? notes[e.key]?.id : undefined));
-  }
-  for (const s of named) {
-    const e: Entry = { ...fromMeta(s), key: `save:${s.id}`, table: s.game, kind: "named", local: s, sync: "", content: async () => await c.saves.read(s.game, s.id) };
-    browser.push(Object.assign(e, copyOf(e, files, s.id)));
-  }
+  const { named, notes, refused } = await namedAndNotes(c);
+  if (refused) problems.push(`The browser refuses storage: ${refused.message}`);
+  const browser = browserEntries(c, [...iso2Games(c, problems), ...await iso1Games(c, problems)], named, notes);
+  for (const e of browser) Object.assign(e, copyOf(e, files, e.local ? e.local.id : e.kind === "play" ? notes[e.key]?.id : undefined));
   const server = files.map((s): Entry => {
     const local = named.find((n) => n.game === s.game && n.id === s.id);
     const holder = local ? undefined : browser.find((b) => b.file?.id === s.id);

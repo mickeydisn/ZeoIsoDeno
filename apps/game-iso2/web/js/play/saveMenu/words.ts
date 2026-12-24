@@ -11,6 +11,8 @@ export const NO_STORAGE =
   "Ce navigateur ne permet pas d'enregistrer des parties par leur nom (stockage refusé). «\u00a0Continuer\u00a0», les sauvegardes automatiques et l'export/import restent dans «\u00a0Sauvegardes\u00a0».";
 
 export const WHERE = "Les parties nommées sont enregistrées dans ce navigateur.";
+/** Under "Mes parties". */
+export const WHERE_LIST = "Ces parties sont dans ce navigateur ; celles du serveur y sont apportées depuis Game World.";
 /** The app where saves are managed and synchronized (apps/game-world). */
 export const MANAGE = { label: "Les gérer et les synchroniser", href: "/game-world/" };
 
@@ -21,7 +23,7 @@ export const landWords = (land: Land): string => `${land.code ? landName(land.co
 export const factWords = (facts: Record<string, number>): string =>
   `âge ${facts.age}, jour ${facts.day} · ${many(facts.buildings, "bâtiment")} · ${many(facts.people, "habitant")}`;
 
-export const dateWords = (iso: string): string => new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+export const dateWords = (iso: string | number): string => new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
 
 /** The copies a load keeps pile up: said from this many on. */
 export const MANY_COPIES = 6;
@@ -46,7 +48,7 @@ const sameLand = (a: Land, b: Land) => a.id === b.id && !!a.free === !!b.free;
  * (`held`: its content, absent when there is none; `playing`: the land of the game in progress;
  * `copy`: the name it would be kept under).
  */
-export function keptWords(target: SaveMeta, held: SaveContent | undefined, saves: SaveMeta[], playing: Land | null, copy: string): string {
+export function keptWords(target: Pick<SaveMeta, "land" | "hash">, held: SaveContent | undefined, saves: SaveMeta[], playing: Land | null, copy: string): string {
   const elsewhere = playing && !sameLand(playing, target.land);
   const stays = elsewhere ? " Ta partie en cours est sur une autre carte : elle reste dans «\u00a0Mes parties\u00a0»." : "";
   if (!held) return `Ce navigateur n'a pas de partie sur cette carte : rien n'est remplacé.${stays}`;
