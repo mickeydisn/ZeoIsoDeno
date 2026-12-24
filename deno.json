@@ -4,6 +4,7 @@
   },
   "tasks": {
     "game:play": "deno run -A --no-lock apps/game-rules/tools/playthrough.ts",
+    "rules:analyze": "deno run --no-lock --allow-read libs/engine/game/rulesAnalysis/cli.ts",
     "start": "deno run  --allow-ffi  --unstable-ffi  --watch --allow-net --allow-read --allow-write --allow-env --allow-sys --allow-run ./webServer.ts",
     "test": "deno test -A --no-check --parallel",
     "check": "deno run --allow-read --allow-run --allow-env ./apps/home/tools/checkApps.ts",
