@@ -12,6 +12,7 @@
  * updated in place (inputs keep focus). Cells are drawn when scrolled into view.
  */
 import { byId, h } from "../../../../libs/web/dom.ts";
+import { lineIcon } from "../../../../libs/web/icons.ts";
 import {
   assetCellName,
   assetCellSize,
@@ -53,6 +54,8 @@ interface SlotRefs {
   used: HTMLAnchorElement;
   /** Times the chosen save uses the asset. */
   times: HTMLElement;
+  /** The map's biomes can place the asset. */
+  nature: HTMLElement;
   tags: HTMLElement[];
 }
 
@@ -184,7 +187,10 @@ export class SheetView {
 
     // With a save chosen: only the rows of the assets it uses.
     const save = this.ctx.state.save;
-    const rows = slotRows(item.sheet, config).filter((r) => !save || save.counts.has(config.images[imageAtRow(config, r)]?.label));
+    const rows = slotRows(item.sheet, config).filter((r) => {
+      const label = config.images[imageAtRow(config, r)]?.label;
+      return !save || save.counts.has(label) || !!save.nature?.has(label);
+    });
     const cols = this.colCount(item, config, rows);
     const { w, h: ch } = assetCellSize(config);
     const { anim } = this.ctx.state;
@@ -197,7 +203,7 @@ export class SheetView {
       cols,
       this.ctx.state.scale,
       rows.join(","),
-      save?.key ?? "",
+      `${save?.key ?? ""}${save?.nature ? "+nature" : ""}`,
       rows.map((r) => `${slotFrames(config, r) ?? ""}${this.playing(config, r) ? "p" : ""}`).join(","),
       anim.play ? `anim:${anim.axis}` : "",
     ].join("|");
@@ -304,6 +310,7 @@ export class SheetView {
         note: h("span"),
         used: h("a", { class: "used-by", hidden: true }),
         times: h("span", { class: "times" }),
+        nature: h("span", { class: "nature", hidden: true }, lineIcon("leaf", 14)),
         tags,
       };
       refs.axesBox.append(refs.axes, " 8 dir");
@@ -332,6 +339,7 @@ export class SheetView {
           refs.note,
           refs.used,
           refs.times,
+          refs.nature,
         ),
         playing ? this.animNode(item, config, row) : h(
           "div",
@@ -490,6 +498,10 @@ export class SheetView {
       const times = image && this.ctx.state.save?.counts.get(image.label);
       s.times.textContent = times ? `×${times}` : "";
       s.times.title = times ? `Used ${times} time${times > 1 ? "s" : ""} in ${this.ctx.state.save!.name}` : "";
+
+      const biomes = image && this.ctx.state.save?.nature?.get(image.label);
+      s.nature.hidden = !biomes;
+      s.nature.title = biomes ? `Nature of the map: ${[...biomes].sort().join(", ")}` : "";
 
       // Drawn by buildings: a mark, its tiles in the title, a link to the first one.
       const uses = image ? this.ctx.state.usage[image.label] ?? [] : [];

@@ -11,6 +11,8 @@ export interface SaveUse {
   counts: Map<string, number>;
   /** Labels it asks for that no sheet has. */
   missing: [string, number][];
+  /** What the biomes of the save's map can place: label -> their names; null: not asked for. */
+  nature: Map<string, Set<string>> | null;
   /** What is and is not counted. */
   note: string;
 }

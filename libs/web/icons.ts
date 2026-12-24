@@ -58,6 +58,7 @@ const LINES = {
   eye: "M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5",
   refresh: "M20 5v5h-5M19 10a7.5 7.5 0 1 0 .5 4",
   panel: "M4 5h16v14H4zM10 5v14",
+  leaf: "M5 19c0-9 6-14 15-14 0 9-5 15-12 14M5 20c2-5 5-8 9-10",
 } as const;
 
 export type IconName = keyof typeof LINES;

@@ -59,7 +59,8 @@ export class SheetListView {
   private inSave(item: SheetItem): { used: number; total: number; times: number } {
     const labels = [...new Set(item.entries.flatMap((e) => e.config.images.map((i) => i.label)))];
     const times = labels.map((l) => this.ctx.state.save?.counts.get(l) ?? 0);
-    return { used: times.filter((n) => n > 0).length, total: labels.length, times: times.reduce((a, b) => a + b, 0) };
+    const nature = this.ctx.state.save?.nature;
+    return { used: labels.filter((l, i) => times[i] > 0 || nature?.has(l)).length, total: labels.length, times: times.reduce((a, b) => a + b, 0) };
   }
 
   render(): void {
@@ -136,7 +137,7 @@ export class SheetListView {
           (item.path === this.ctx.state.selected ? " is-active" : ""),
         title: `${item.path}${files ? "/" : ""}${
           group ? ` -> ${group}` : ""
-        }${kind}\n${STATUS_TEXT[status]}${inSave ? `\nThe save uses ${inSave.used} of its ${inSave.total} assets, ${inSave.times} times` : ""}${
+        }${kind}\n${STATUS_TEXT[status]}${inSave ? `\n${this.ctx.state.save!.nature ? "The save and its map use" : "The save uses"} ${inSave.used} of its ${inSave.total} assets; ${inSave.times} times in the save` : ""}${
           outside
             ? `\n${outside} assets ${
               files
