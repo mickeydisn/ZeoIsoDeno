@@ -22,13 +22,40 @@ export function countTypes(world: World): TypeCount[] {
   return [...out.values()].sort((a, b) => LAYERS.indexOf(a.layer) - LAYERS.indexOf(b.layer) || b.count - a.count || a.name.localeCompare(b.name));
 }
 
-/** The smallest shown thing covering the point (tiles), or one within `reach` of it. */
-export function entityAt(entities: Entity[], x: number, y: number, shown: (e: Entity) => boolean, reach = 0): Entity | null {
+/** Radius (px) of what marks a thing that is not a block, at this zoom (map/drawThings.ts draws it so). */
+export function markRadius(layer: Layer, ppt: number): number {
+  const clamp = (min: number, v: number, max: number) => Math.max(min, Math.min(max, v));
+  if (layer === "citizens") return clamp(1.6, ppt * 0.26, 12);
+  if (layer === "animals") return clamp(1.6, ppt * 0.3, 12);
+  if (layer === "vehicles") return 8 * clamp(0.7, ppt / 10, 3);
+  if (layer === "places" || layer === "notes") return 8 * clamp(0.8, ppt / 10, 1.8);
+  return 10; // the player
+}
+
+/** A near miss counts, this far from a thing (px), when nothing is right under the pointer. */
+const NEAR = 5;
+
+/**
+ * The shown thing under a point (tiles) at this zoom. A mark (citizen, animal, train...) wins when the pointer
+ * is on it; else the building; else a plant; else whatever is just beside. Among equals, the smallest.
+ */
+export function entityAt(entities: Entity[], x: number, y: number, shown: (e: Entity) => boolean, ppt = 8): Entity | null {
+  const reach = Math.min(2, NEAR / ppt);
   let best: Entity | null = null, score = Infinity;
   for (const e of entities) {
-    if (x < e.x - reach || y < e.y - reach || x > e.x + e.w + reach || y > e.y + e.h + reach || !shown(e)) continue;
-    if (e.cells && !e.cells.some((c) => Math.abs(c.x + 0.5 - x) <= 0.5 + reach && Math.abs(c.y + 0.5 - y) <= 0.5 + reach)) continue;
-    const s = e.w * e.h + Math.hypot(e.x + e.w / 2 - x, e.y + e.h / 2 - y) / 100;
+    const mark = e.layer !== "buildings" && e.layer !== "plants";
+    const away = Math.hypot(e.x + e.w / 2 - x, e.y + e.h / 2 - y);
+    const covers = (by: number) => e.cells
+      ? e.cells.some((c) => Math.abs(c.x + 0.5 - x) <= 0.5 + by && Math.abs(c.y + 0.5 - y) <= 0.5 + by)
+      : x >= e.x - by && y >= e.y - by && x <= e.x + e.w + by && y <= e.y + e.h + by;
+    let tier: number;
+    if (mark && away * ppt <= markRadius(e.layer, ppt) + 1) tier = 0;
+    else if (e.layer === "buildings" && covers(0)) tier = 1;
+    else if (e.layer === "plants" && covers(0)) tier = 2;
+    else if (mark ? away * ppt <= markRadius(e.layer, ppt) + NEAR : covers(reach)) tier = 3;
+    else continue;
+    if (!shown(e)) continue;
+    const s = tier * 1e9 + (mark ? 0 : e.w * e.h) + away / 100;
     if (s < score) best = e, score = s;
   }
   return best;

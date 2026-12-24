@@ -49,7 +49,7 @@ const visible = (e: Entity) => !map.look.hidden.has(e.layer) && !map.look.hidden
 /** The thing under a point; a plant of the land too, even outside the area counted. */
 function under(x: number, y: number): Entity | null {
   if (!world) return null;
-  const found = entityAt(world.entities, x, y, visible, Math.min(2, 5 / map.camera.ppt));
+  const found = entityAt(world.entities, x, y, visible, map.camera.ppt);
   if (found || map.camera.ppt < 4 || map.look.hidden.has("plants")) return found;
   const tx = Math.floor(x), ty = Math.floor(y), p = world.terrain.plantAt(tx, ty);
   return p && plantEntity(config, p, tx, ty);
@@ -58,7 +58,18 @@ function under(x: number, y: number): Entity | null {
 function select(e: Entity | null): void {
   map.look.selected = e;
   renderCard(byId("card"), e, () => select(null));
+  if (e) keepInSight(e);
   map.redraw();
+}
+
+/** Moves the map when the card just opened lies over the thing it tells about. */
+function keepInSight(e: Entity): void {
+  const card = byId("card"), p = map.screenOf(e.x + e.w / 2, e.y + e.h / 2), room = 24;
+  const left = card.offsetLeft, top = card.offsetTop;
+  if (p.x < left - room || p.x > left + card.offsetWidth + room || p.y < top - room || p.y > top + card.offsetHeight + room) return;
+  // a card as wide as the map is docked at its foot, a narrow one is on its right
+  if (card.offsetWidth > byId("map").clientWidth * 0.7) map.pan(0, p.y - top / 2);
+  else map.pan(p.x - left / 2, 0);
 }
 
 function legend(counting = false): void {

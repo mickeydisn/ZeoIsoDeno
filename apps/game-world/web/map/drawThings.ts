@@ -1,6 +1,7 @@
 /** The ways and the things of a world over the land, with more detail the nearer the view is. */
 import { drawName, drawPlayer, drawSign, type SignKind } from "../../../../libs/web/gameUi/map/followMarks.ts";
 import { type Entity, LAYERS, type World } from "../world/model.ts";
+import { markRadius } from "../world/query.ts";
 import { type Camera, type Size, toScreen, toWorld } from "./camera.ts";
 
 export interface Look {
@@ -116,7 +117,7 @@ function mark(g: Ctx, camera: Camera, size: Size, e: Entity): void {
   }
   if (e.layer === "places" || e.layer === "notes") return drawSign(g, SIGNS[e.type] ?? "cross", c, e.color, Math.max(0.8, Math.min(1.8, k / 10)));
   if (e.layer === "vehicles") return drawSign(g, "train", c, e.color, Math.max(0.7, Math.min(3, k / 10)));
-  const r = Math.max(1.6, Math.min(12, k * (e.layer === "animals" ? 0.3 : 0.26)));
+  const r = markRadius(e.layer, k);
   g.beginPath();
   g.arc(c.x, c.y, r, 0, 2 * Math.PI);
   g.fillStyle = e.color;

@@ -11,6 +11,7 @@ import { countTypes, entityAt, search } from "../web/world/query.ts";
 import { tileWorld } from "../web/world/tileWorld.ts";
 import type { Terrain } from "../web/world/terrain.ts";
 import type { Placed } from "@iso-engine/game/types.ts";
+import type { Entity, Layer } from "../web/world/model.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;
 const flat = { ground: () => ({ rgb: new Uint8ClampedArray(), level: new Float32Array(), water: new Uint8Array() }), plantAt: () => null } as Terrain;
@@ -54,4 +55,17 @@ Deno.test("zoom keeps the tile under the pointer; fit shows the whole box", () =
   const before = toWorld(camera, size, 100, 50), after = toWorld(zoomAt(camera, size, 100, 50, 3), size, 100, 50);
   assert(Math.abs(before.x - after.x) < 1e-9 && Math.abs(before.y - after.y) < 1e-9);
   assertEquals(fit({ x0: 0, y0: 0, x1: 100, y1: 300 }, size), { x: 50, y: 150, ppt: 2 });
+});
+
+Deno.test("under the pointer: a mark only on its dot, else the building; a plant never over a building", () => {
+  const thing = (id: string, layer: Layer, x: number, y: number, w = 1, h = 1): Entity => ({ id, layer, type: id, typeName: id, name: id, x, y, w, h, color: "#000", facts: [], links: [] });
+  const list = [thing("house", "buildings", 0, 0, 4, 4), thing("man", "citizens", 1.5, 1.5), thing("sheep", "animals", 6, 0), thing("oak", "plants", 2, 2)];
+  const at = (x: number, y: number, ppt = 20) => entityAt(list, x, y, () => true, ppt)?.id;
+  assertEquals(at(2, 2), "man"); // on his dot
+  assertEquals(at(2.5, 2.3), "house"); // beside it, though inside his tile
+  assertEquals(at(2.5, 2.5), "house"); // the oak's tile
+  assertEquals(at(2.9, 2, 4), "house"); // small dots far out: still only the dot
+  assertEquals(at(6.5, 0.5), "sheep");
+  assertEquals(at(6.5, 0.95), "sheep"); // a near miss on open ground
+  assertEquals(at(9, 9), undefined);
 });
