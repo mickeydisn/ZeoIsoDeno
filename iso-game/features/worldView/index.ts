@@ -1,3 +1,4 @@
+/** The headless top-down view as a feature: its handlers and state (no tools). */
 import { defineFeature } from "@iso-game/tools/feature.ts";
 import { worldViewHandlers } from "@iso-game/features/worldView/worldView.handlers.ts";
 import { WorldViewState } from "@iso-game/features/worldView/worldView.state.ts";

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Used by homestead",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "Wall-B_004", "keyR": 2, "h": 0 }, { "key": "Roof-B_000", "keyR": 0, "h": 1 }], "name": "window" },
+        { "weight": 1, "assets": [{ "key": "Wall-B_000", "keyR": 2, "h": 0 }, { "key": "Roof-B_000", "keyR": 0, "h": 1 }], "name": "panel" }
+      ]
+    },
+    "door": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "Walk-Door_000", "keyR": 0, "h": 0 }, { "key": "Roof-B_000", "keyR": 2, "h": 1 }], "name": "window" },
+        { "weight": 1, "assets": [{ "key": "Walk-Door_002", "keyR": 0, "h": 0 }, { "key": "Roof-B_000", "keyR": 2, "h": 1 }], "name": "panel" }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Wall-B_005", "keyR": 1, "h": 0 }, { "key": "Roof-B_002", "keyR": 3, "h": 1 }], "name": "window" }
+      ]
+    },
+    "inner-corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Roof-B_001", "keyR": 1, "h": 1 }], "name": "dome" }] },
+    "inside": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }], "name": "cube" }] },
+    "single": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }], "name": "cube" }] }
+  }
+}

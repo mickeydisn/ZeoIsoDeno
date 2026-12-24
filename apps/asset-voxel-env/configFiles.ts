@@ -9,15 +9,17 @@
  *   DELETE /asset-voxel-env/api/models/:name
  *   PUT    /asset-voxel-env/api/sheets/:name    -> through the config store (domain asset-voxel-env)
  *   DELETE /asset-voxel-env/api/sheets/:name
+ *   POST   /asset-voxel-env/api/exports         -> the composer and asset manager configs, made again from the sheets
  *   GET    /asset-voxel-env/api/image?path=     -> a PNG of img/asset-opti (also when the app runs alone)
  *
  * The reading (state) is in libs/server/voxel/voxelFiles.ts, shared with the other apps.
  */
 import type { Router } from "https://deno.land/x/oak/mod.ts";
-import { exists, fail } from "../../libs/server/files.ts";
-import { cleanRel } from "@iso-engine/core/path.ts";
+import { fail } from "../../libs/server/files.ts";
+import { addIsoExportRoutes } from "../../libs/server/asset/isoExportRoutes.ts";
 import { addStoreRoutes } from "../../libs/server/config/http.ts";
-import { ASSET_IMG_ABS } from "../../libs/server/assetConfigFiles.ts";
+import { configStore } from "../../libs/server/config/index.ts";
+import { writeExports } from "./exportConfigs.ts";
 // The state read and its route are shared (also used by the Voxel Building app and the 3D world).
 import {
   addVoxelEnvStateRoute,
@@ -32,14 +34,15 @@ export { VOXEL_ENV_API, readFolder, readOldAssets };
 /** Adds the API routes. Register before mountWebApp's static route. */
 export function addConfigRoutes(router: Router): void {
   addVoxelEnvStateRoute(router);
+  addIsoExportRoutes(router, VOXEL_ENV_API);
 
-  router.get(`${VOXEL_ENV_API}/image`, async (ctx) => {
-    const rel = cleanRel(ctx.request.url.searchParams.get("path"));
-    const path = `${ASSET_IMG_ABS}/${rel}`;
-    if (!rel.toLowerCase().endsWith(".png") || !(await exists(path))) return fail(ctx, 404, "image not found");
-    ctx.response.type = "image/png";
-    ctx.response.headers.set("Cache-Control", "no-cache");
-    ctx.response.body = await Deno.readFile(path);
+  // After a sheet is saved: what the game reads follows it.
+  router.post(`${VOXEL_ENV_API}/exports`, async (ctx) => {
+    try {
+      ctx.response.body = { log: await writeExports(configStore) };
+    } catch (e) {
+      fail(ctx, 500, (e as Error).message);
+    }
   });
 
   // Saves and deletes go through the config store: checked and formatted there, and every app hears the change.

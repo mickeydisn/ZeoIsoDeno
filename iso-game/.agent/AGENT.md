@@ -5,8 +5,11 @@ message handlers, the render code, the world and its entities. It has no DOM,
 no `Deno.*`, no oak and imports nothing from `apps/`. The page
 (`apps/game-iso/web/js/`) talks to it only through `protocol/`.
 
-Plan and reasons: [builder/PLAN.md](builder/PLAN.md), [builder/Review.md](builder/Review.md).
-The map model has its own notes: [../map/.agent/app-builder/AGENT.md](../map/.agent/app-builder/AGENT.md).
+Reviews and reasons: [builder/Review_01.md](builder/Review_01.md), [Review_02](builder/Review_02.md), [Review_03](builder/Review_03.md).
+
+**2D and 3D.** Everything here serves both versions of the game, except `3d/`:
+what only the 3D version needs (three.js, the page) is in that folder, and
+nothing outside it imports it (`libs/tests/no_3d_test.ts`).
 
 **Contract with `@iso-engine/`:** this folder is the *running game*: state,
 side effects, rendering, the worker. It calls the generators of `@iso-engine/`
@@ -17,35 +20,32 @@ rail tests: [/AGENT.md](../../AGENT.md).
 
 ```
 iso-game/
-  features/    gameplay, one folder per feature (tools + handlers + state)
+  features/    gameplay, one folder per feature (tools + handlers + state): among them clock/, inspect/ (click a building or citizen), inventory/ (bag), minimap/
   handlers/    the core message handlers (init, render, interaction, tools)
   tools/       ToolService, defineTool / brushTool, defineFeature, click pipeline
-  runtime/     gameWorker.ts (entry), loop.ts (frame loop), services.ts, state/
+  runtime/     sceneWorker.ts + landRole.ts: the workers of game-iso2 (drawing only; the land in a second one)
+               gameWorker.ts (entry), loop.ts (frame loop), services.ts, state/
   render/      canvas drawing (canvasMapDrawer, tiles, sprites, iso maths)
   world/       world.ts (World), entity/ (city entities, NPCs)
-  generators/  city/ and building/: draw on the map through the actions
-  map/         the model: tiles, chunks, actions, structures, persistence
+  generators/  city/ (draws the plan of engine city/plan.ts) and building/: draw on the map through the actions
+  map/         the game's tile, its actions, the items box, persistence (the model is in libs/engine/map/)
+  render/scene/  the layers of game-iso2: ground pictures, sprites in strips, goods, marks, night (list: protocol/scene.ts)
+  3d/          the 3D version only: scene, chunks, plants, buildings, characters, player (runs in the page, not the worker)
   protocol/    message TYPES shared with the page (no code that runs)
-  core/        bus/ (typed message bus); no game knowledge
+  core/        bus/ (typed message bus), constants.ts; no game knowledge
   tests/       border and layer tests
 ```
 
-The rule: **a layer imports only from layers below it** (`features` →
-`handlers`/`tools`/`runtime` → `render`/`world`/`generators` → `map` →
-`core`). `tests/layers_test.ts` checks the rules the tree meets today
-(`core` imports nothing; `generators` only `map`/`world`/`core`; `map`,
-`world`, `render`, `tools` never import `features`; and so on). Add a rule
-there when a layer becomes clean. Rules the tree does not meet yet (`map` must
-not import `world`/`generators`, `protocol` only `map`/`core`) and the import
-cycles are listed in the test (`PHASE_13`, `KNOWN_CYCLE_FILES`): those lists
-may only shrink (Review_02 Phase 13).
+The rule: **a runtime import only goes down the layers**
+(`core` < `map` < `world` < `generators` < `render` < `tools` < `features` <
+`handlers` < `runtime`). A type-only import (`import type`) is erased, so it may
+look up (`handlers/game/contexts.ts` is named by `render/`, `tools/` and
+`features/`; `gameAction()` itself is in `tools/`). `tests/layers_test.ts`
+checks this order, the older `never` rules, and that there is no import cycle:
+its lists of known breaks are empty, keep them so.
 
-**Where the tree differs from the plan (§5.2):** `tools/` and `handlers/` are
-still top folders (not `runtime/tools/`, `runtime/input/`); there is no
-`core/utils/` (the iso maths live in `render/utils/iso/`); `world/entity/`
-holds v1 and v3 of the entities (v3 is not wired, see PLAN.md Phase 10);
-`runtime/context.ts` does not exist, the context type is
-`handlers/game/contexts.ts`.
+There is no `core/utils/` (the iso maths are in `libs/engine/iso/`), and the
+context type is `handlers/game/contexts.ts`.
 
 ## 2. Invariants (keep them in any refactor)
 
@@ -63,7 +63,7 @@ holds v1 and v3 of the entities (v3 is not wired, see PLAN.md Phase 10);
 6. **The worker owns the game state.** The page sends intents and draws what
    it receives.
 7. **One terrain generator**: `@iso-engine/generator/map/`, reached through
-   `map/factory/mapGenerator.ts`. Its golden test is
+   `libs/engine/map/`. Its golden test is
    `map/tests/generatorParity_test.ts`.
 8. **Services come from `ctx.services`** (built by `createServices()` in
    `runtime/services.ts`). No `getInstance()` for the map model; the only
@@ -107,11 +107,11 @@ export const myFeature = defineFeature({
 then add `myFeature` to `FEATURES` in `features/index.ts`. Removing a feature is
 the same two edits.
 
-**Add a tile action.** A `*.action.ts` in `map/action/actions/<family>/`
-with `defineAction`, one line in `map/action/actions/registry.ts`, and a
+**Add a tile action.** A `*.action.ts` in `libs/engine/map/actions/actions/<family>/`
+with `defineAction`, one line in its `registry.ts`, and a
 `cmd.<name>` is generated.
 
-**Add a structure.** A `*.structure.ts` in `map/action/structures/` and
+**Add a structure.** A `*.structure.ts` in `libs/engine/map/actions/structures/` and
 one `defineStructure` line in its `registry.ts`.
 
 **Add a message from the worker to the page.** Type it in
@@ -121,8 +121,8 @@ one `defineStructure` line in its `registry.ts`.
 
 `sh iso-game/.agent/check-border.sh` (exit 0 = clean) runs:
 
-- `libs/` imports nothing from `iso-game/`, `@iso-game`, `@iso-web`, `apps/`;
-- `iso-game/` has no `Deno.*`, oak, `document.`, `@iso-web`;
+- `libs/` imports nothing from `iso-game/`, `@iso-game`, `@game-page`, `apps/`;
+- `iso-game/` has no `Deno.*`, oak, `document.`, `@game-page`;
 - no `getInstance()` outside `map/persistence/` and `runtime/services.ts`;
 - no `../../iso-game/` path from the apps (use `@iso-game/`);
 - `deno test -A iso-game/tests @iso-engine/tests`: the protocol border

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "cueilleur_lin",
+  "description": "Age 2: a slatted shed where flax in blue flower dries, bundles (fill). 2 x 2.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "age1_flax",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

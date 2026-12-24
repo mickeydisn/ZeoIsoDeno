@@ -1,9 +1,8 @@
 /**
- * The building configs the game can place: the JSON files of
- * iso-config/generator-building/ flagged `"game": true` (the format and the
- * editor are @iso-engine/generator/building). The game worker has no disk, so
- * it fetches them from the server once at start (`loadBuildingConfs`); tests
- * and the server call `setBuildingConfs`.
+ * The building configs the game can place: the buildings of iso-config/building-config/
+ * flagged `"game": true`, put together by the server from their graph and kits
+ * (libs/server/building/buildings.ts). The game worker has no disk, so it fetches them
+ * once at start (`loadBuildingConfs`); tests and the server call `setBuildingConfs`.
  */
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
@@ -32,21 +31,12 @@ export function setBuildingConfs(list: BuildingConfig[]): void {
   }
 }
 
-/** Fetches every config from the building editor's API. Keeps the old ones when the server cannot answer. */
-export async function loadBuildingConfs(baseUrl: string): Promise<void> {
+/** Fetches every building from the server. Keeps the old ones when the server cannot answer. */
+export async function loadBuildingConfs(baseUrl: string, url = "/building-config/api/buildings"): Promise<void> {
   try {
-    const get = async (path: string) => {
-      const response = await fetch(
-        `${baseUrl}/generator-building/api/configs${path}`,
-      );
-      if (!response.ok) throw new Error(`status ${response.status}`);
-      return await response.json();
-    };
-    const names = await get("") as string[];
-    const list = await Promise.all(
-      names.map((name) => get(`/${name}`) as Promise<BuildingConfig>),
-    );
-    setBuildingConfs(list);
+    const response = await fetch(`${baseUrl}${url}`);
+    if (!response.ok) throw new Error(`status ${response.status}`);
+    setBuildingConfs(await response.json() as BuildingConfig[]);
   } catch (e) {
     log.warn("[Building] building configs not loaded:", e);
   }

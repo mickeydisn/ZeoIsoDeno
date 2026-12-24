@@ -15,10 +15,8 @@
  *     but starts at its old height and falls (`fallLvlPerTick`); moves wait
  *     until it lands.
  */
-import {
-  type GameState,
-  PLAYER_SPEED,
-} from "@iso-game/runtime/state/gameState.ts";
+import { PLAYER_SPEED } from "@iso-game/core/constants.ts";
+import type { GameState } from "@iso-game/runtime/state/gameState.ts";
 import type { MapStore } from "@iso-engine/map/store.ts";
 import { PLAYER_CLIMB_CONF } from "@iso-game/render/anim/animConf.ts";
 
@@ -42,7 +40,7 @@ const tileAxis = (v: number, mod: number): number => {
  * index floor(size/2). drawPlayer takes the lvl of that tile, so the climb
  * must test the same one.
  */
-const spriteTileAxis = (v: number, mod: number): number =>
+export const spriteTileAxis = (v: number, mod: number): number =>
   tileAxis(v, mod) - mod;
 
 /** Raw lvl of a world tile (0 when unknown). */

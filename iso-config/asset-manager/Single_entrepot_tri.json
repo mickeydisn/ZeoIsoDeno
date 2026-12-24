@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "group": "Single_entrepot_tri",
+  "mgroup": "4xBldAge5",
+  "src": "voxel-single/Single_entrepot_tri.png",
+  "imgType": "default",
+  "imgWidth": 576,
+  "imgHeight": 480,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_entrepot_tri","footprint":[4,4],"anchor":[288,344]},
+    {"row":1,"label":"fill_entrepot_tri_1","footprint":[4,4],"anchor":[288,344]},
+    {"row":2,"label":"fill_entrepot_tri_2","footprint":[4,4],"anchor":[288,344]},
+    {"row":3,"label":"fill_entrepot_tri_3","footprint":[4,4],"anchor":[288,344]},
+    {"row":4,"label":"fill_entrepot_tri_4","footprint":[4,4],"anchor":[288,344]},
+    {"row":5,"label":"lvl_entrepot_tri_2","footprint":[4,4],"anchor":[288,344]},
+    {"row":6,"label":"lvl_entrepot_tri_3","footprint":[4,4],"anchor":[288,344]}
+  ]
+}

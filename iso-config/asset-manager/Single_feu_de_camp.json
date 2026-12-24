@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "group": "Single_feu_de_camp",
+  "mgroup": "4xBldAge1",
+  "src": "voxel-single/Single_feu_de_camp.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_feu_de_camp","footprint":[1,1],"anchor":[96,184]},
+    {"row":1,"label":"lit_feu_de_camp","footprint":[1,1],"anchor":[96,184]}
+  ]
+}

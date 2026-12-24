@@ -9,70 +9,8 @@
 import { assertEquals } from "jsr:@std/assert";
 import { brokenImports } from "../../.agent/cleaner/check-deps.ts";
 
-/** Broken imports still left (19/12/2026), `file  =>  target`. The game-world3d -> libs/3d-web lines go away when game-world3d moves to iso-3d/ (plan step 3b). */
-const KNOWN: string[] = [
-  "apps/asset-voxel-env/tools/format.ts  =>  iso-config/asset-voxel-env",
-  "apps/game-world3d/web/actors.ts  =>  iso-game/world/entity/cityEntity.ts",
-  "apps/game-world3d/web/actors.ts  =>  iso-game/world/world.ts",
-  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/character/buildCharacter.ts",
-  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/character/constants.ts",
-  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/character/partStyle.ts",
-  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/character/pose.ts",
-  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/character/presets.ts",
-  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/character/species.ts",
-  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/character/types.ts",
-  "apps/game-world3d/web/actors.ts  =>  three",
-  "apps/game-world3d/web/chunks.ts  =>  three",
-  "apps/game-world3d/web/effects.ts  =>  three",
-  "apps/game-world3d/web/effects.ts  =>  three/addons/postprocessing/EffectComposer.js",
-  "apps/game-world3d/web/effects.ts  =>  three/addons/postprocessing/RenderPass.js",
-  "apps/game-world3d/web/effects.ts  =>  three/addons/postprocessing/ShaderPass.js",
-  "apps/game-world3d/web/effects.ts  =>  three/addons/shaders/FXAAShader.js",
-  "apps/game-world3d/web/flora.ts  =>  iso-game/render/asset/assetUtils.ts",
-  "apps/game-world3d/web/flora.ts  =>  three",
-  "apps/game-world3d/web/groundFx.ts  =>  three",
-  "apps/game-world3d/web/mist.ts  =>  three",
-  "apps/game-world3d/web/player.ts  =>  libs/3d-web/character/constants.ts",
-  "apps/game-world3d/web/player.ts  =>  libs/3d-web/character/pose.ts",
-  "apps/game-world3d/web/player.ts  =>  libs/3d-web/character/types.ts",
-  "apps/game-world3d/web/player.ts  =>  three",
-  "apps/game-world3d/web/scene.ts  =>  three",
-  "apps/game-world3d/web/scene.ts  =>  three/addons/controls/OrbitControls.js",
-  "apps/generator-map/web/ui/assetThumbs.ts  =>  iso-game/render/asset/assetUtils.ts",
-  "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/generate/generator.ts",
-  "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/place.ts",
-  "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/asset/voxelBuilding/edges.ts  =>  libs/engine/generator/building/config/labels.ts",
-  "libs/engine/asset/voxelBuilding/edges.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/asset/voxelBuilding/exports.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/asset/voxelBuilding/generate.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/asset/voxelBuilding/sheet.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/asset/voxelBuilding/storeys.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/asset/voxelBuilding/suggest.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/asset/voxelBuilding/tests/voxelBuilding_test.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/config/relations.ts  =>  libs/engine/asset/assetLabel.ts",
-  "libs/engine/config/relations.ts  =>  libs/engine/asset/composer/summary.ts",
-  "libs/engine/config/relations.ts  =>  libs/engine/asset/voxelBuilding/relations.ts",
-  "libs/engine/config/relations.ts  =>  libs/engine/generator/building/assets/usage.ts",
-  "libs/engine/generator/building/tests/assets_model_test.ts  =>  iso-config/generator-building",
-  "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config",
-  "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config/generator-building",
-  "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config/generator-building-recipe",
-  "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config/generator-building-recipe/catalogue.json",
-  "libs/engine/generator/building/tests/usage_test.ts  =>  iso-config",
-  "libs/engine/generator/building/tests/variants_test.ts  =>  iso-config/generator-building",
-  "libs/engine/iso/tileOutline.ts  =>  libs/engine/asset/tileIso/tileIsoConfig.ts",
-  "libs/engine/map/source.ts  =>  libs/engine/generator/map/conf.ts",
-  "libs/engine/map/source.ts  =>  libs/engine/generator/map/generate.ts",
-  "libs/engine/map/source.ts  =>  libs/engine/generator/map/model.ts",
-  "libs/engine/map/source.ts  =>  libs/engine/generator/map/types.ts",
-  "libs/engine/map/sync.ts  =>  libs/engine/world/api.ts",
-  "libs/engine/map/sync.ts  =>  libs/engine/world/types.ts",
-  "libs/engine/map/tileDelta.ts  =>  libs/engine/world/types.ts",
-  "libs/server/config/tests/voxel_building_pipeline_test.ts  =>  iso-config/generator-building/shed_a.json",
-  "libs/web/voxelEnvThree.ts  =>  three",
-  "libs/web/voxelEnvThree.ts  =>  three/addons/controls/OrbitControls.js",
-];
+/** Broken imports still left, `file  =>  target`. Empty since 22/12/2026: keep it so. */
+const KNOWN: string[] = [];
 
 Deno.test("structure: no new broken import between modules", async () => {
   const bad = await brokenImports();
@@ -80,4 +18,31 @@ Deno.test("structure: no new broken import between modules", async () => {
   const fixed = KNOWN.filter((b) => !bad.includes(b));
   assertEquals(fresh, [], "new broken imports: fix them (see SKILL-clean-structure.md)");
   assertEquals(fixed, [], "fixed: remove these from KNOWN");
+});
+
+Deno.test("structure: no test file is empty (one was wiped by mistake once)", async () => {
+  const { stdout } = await new Deno.Command("git", { args: ["ls-files", "*_test.ts"] }).output();
+  const empty: string[] = [];
+  for (const f of new TextDecoder().decode(stdout).split("\n").filter(Boolean)) {
+    const text = await Deno.readTextFile(f).catch(() => "Deno.test("); // deleted, not committed yet
+    if (!text.includes("Deno.test(")) empty.push(f);
+  }
+  assertEquals(empty, []);
+});
+
+/** Windows opens "Foo.ts" when the file is "foo.ts"; Linux (the CI, Docker) does not. */
+Deno.test("structure: every relative import has the exact letters of its file, capitals included", async () => {
+  const { stdout } = await new Deno.Command("git", { args: ["ls-files"] }).output();
+  const files = new TextDecoder().decode(stdout).split("\n").filter(Boolean);
+  const exact = new Set(files), byLower = new Map(files.map((f) => [f.toLowerCase(), f]));
+  const wrong: string[] = [];
+  for (const f of files.filter((f) => /\.(ts|js|html)$/.test(f))) {
+    const text = await Deno.readTextFile(f).catch(() => "");
+    for (const m of text.matchAll(/(?:from\s*|import\s*\(?\s*|new URL\(\s*|src=|href=)["'](\.{1,2}\/[^"'?#$]+|@iso-(?:engine|game)\/[^"']+)["']/g)) {
+      const to = m[1].startsWith("@iso-engine/") ? `libs/engine/${m[1].slice(12)}` : m[1].startsWith("@iso-game/") ? `iso-game/${m[1].slice(10)}` : new URL(m[1], `file:///${f}`).pathname.slice(1);
+      const real = byLower.get(to.toLowerCase());
+      if (real && !exact.has(to)) wrong.push(`${f}: ${m[1]} is ${real}`);
+    }
+  }
+  assertEquals(wrong, []);
 });

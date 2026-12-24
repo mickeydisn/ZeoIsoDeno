@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Used by cargo_depot",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "Wall-B_002", "keyR": 2, "h": 0 }, { "key": "Roof-C_000", "keyR": 0, "h": 1 }], "name": "ribbed" },
+        { "weight": 1, "assets": [{ "key": "Wall-B_008", "keyR": 2, "h": 0 }, { "key": "Roof-C_003", "keyR": 0, "h": 1 }], "name": "louver" }
+      ]
+    },
+    "door": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "Walk-Door_000", "keyR": 0, "h": 0 }, { "key": "Roof-C_000", "keyR": 2, "h": 1 }], "name": "ribbed" },
+        { "weight": 1, "assets": [{ "key": "Walk-Door_002", "keyR": 0, "h": 0 }, { "key": "Roof-C_003", "keyR": 2, "h": 1 }], "name": "louver" }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Wall-B_003", "keyR": 1, "h": 0 }, { "key": "Roof-C_002", "keyR": 3, "h": 1 }], "name": "ribbed" }
+      ]
+    },
+    "inner-corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Roof-C_001", "keyR": 1, "h": 1 }], "name": "ribbed" }] },
+    "inside": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }], "name": "cube" }] },
+    "single": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }], "name": "cube" },
+        { "weight": 1, "assets": [{ "key": "Wall-Cube_002", "keyR": 0, "h": 0 }], "name": "cube door" },
+        { "weight": 1, "assets": [{ "key": "Wall-Cube_004", "keyR": 0, "h": 0 }], "name": "cube vents" },
+        {
+          "weight": 1,
+          "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }, { "key": "Wall-Cube_005", "keyR": 0, "h": 1 }],
+          "name": "cube stack"
+        },
+        { "weight": 1, "assets": [{ "key": "Wall-Cube_006", "keyR": 0, "h": 0 }], "name": "pod" }
+      ]
+    }
+  }
+}

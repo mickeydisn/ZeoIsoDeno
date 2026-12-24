@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "group": "Single_mine_cuivre",
+  "mgroup": "4xBldAge3",
+  "src": "voxel-single/Single_mine_cuivre.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 320,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_mine_cuivre","footprint":[3,3],"anchor":[192,216],"anim":{"base":"base_mine_cuivre","part":"part_mine_cuivre","frames":4,"speed":1.8}},
+    {"row":1,"label":"fill_mine_cuivre_1","footprint":[3,3],"anchor":[192,216]},
+    {"row":2,"label":"fill_mine_cuivre_2","footprint":[3,3],"anchor":[192,216]},
+    {"row":3,"label":"fill_mine_cuivre_3","footprint":[3,3],"anchor":[192,216]},
+    {"row":4,"label":"fill_mine_cuivre_4","footprint":[3,3],"anchor":[192,216]},
+    {"row":5,"label":"base_mine_cuivre","footprint":[3,3],"anchor":[192,216]},
+    {"row":6,"label":"part_mine_cuivre_0","footprint":[3,3],"anchor":[192,216]},
+    {"row":7,"label":"part_mine_cuivre_1","footprint":[3,3],"anchor":[192,216]},
+    {"row":8,"label":"part_mine_cuivre_2","footprint":[3,3],"anchor":[192,216]},
+    {"row":9,"label":"part_mine_cuivre_3","footprint":[3,3],"anchor":[192,216]},
+    {"row":10,"label":"lit_mine_cuivre","footprint":[3,3],"anchor":[192,216]},
+    {"row":11,"label":"lvl_mine_cuivre_2","footprint":[3,3],"anchor":[192,216]},
+    {"row":12,"label":"lvl_mine_cuivre_3","footprint":[3,3],"anchor":[192,216]}
+  ]
+}

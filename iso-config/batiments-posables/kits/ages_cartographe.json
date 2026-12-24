@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "ages",
+  "style": "lowpoly",
+  "description": "Age 5: a huge sea chart on a sloping table, a globe, rolled charts.",
+  "palette": {},
+  "params": {
+    "piece": "cartographe"
+  }
+}

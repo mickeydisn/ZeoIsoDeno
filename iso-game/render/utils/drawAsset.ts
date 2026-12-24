@@ -6,7 +6,7 @@ import {
   ASSET_DRAW_OFFSET_X,
   ASSET_DRAW_OFFSET_Y,
   ASSET_DRAW_W,
-} from "@iso-engine/asset/placement.ts";
+} from "@iso-engine/iso/placement.ts";
 import { log } from "@iso-engine/core/log.ts";
 
 // The 192x224 cell is drawn at half size, its anchor (the bottom vertex of the

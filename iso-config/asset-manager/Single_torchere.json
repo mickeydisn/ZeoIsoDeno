@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "group": "Single_torchere",
+  "mgroup": "4xBldAge3",
+  "src": "voxel-single/Single_torchere.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_torchere","footprint":[1,1],"anchor":[96,184]},
+    {"row":1,"label":"lit_torchere","footprint":[1,1],"anchor":[96,184]}
+  ]
+}

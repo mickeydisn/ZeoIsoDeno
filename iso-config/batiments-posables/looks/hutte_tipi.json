@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "hutte_tipi",
+  "description": "Age 1: a tall painted cone of hides, long poles crossing high. 2 x 2.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "age1_tipi",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

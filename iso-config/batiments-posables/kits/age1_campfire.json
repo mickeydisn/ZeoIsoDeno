@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "age1",
+  "style": "lowpoly",
+  "description": "Age 1: a ring of big stones, charred logs, a spit on forked sticks. 1 x 1.",
+  "palette": {},
+  "params": {
+    "piece": "campfire"
+  }
+}

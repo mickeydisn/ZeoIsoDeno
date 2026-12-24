@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "role": "fence",
+  "description": "Used by greenhouse_farm",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Fence-A_002", "keyR": 2, "h": 0 }], "name": "rail" },
+        { "weight": 1, "assets": [{ "key": "Fence-A_008", "keyR": 2, "h": 0 }], "name": "rail glass" }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Fence-A_003", "keyR": 1, "h": 0 }], "name": "rail" },
+        { "weight": 1, "assets": [{ "key": "Fence-A_009", "keyR": 1, "h": 0 }], "name": "rail glass" }
+      ]
+    }
+  }
+}

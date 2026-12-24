@@ -8,20 +8,9 @@ import { formatBuildingConfig } from "../config/format.ts";
 import { pickVariantIndex, variantAt } from "../assets/pick.ts";
 import type { BuildingConfig, TileDef, TileVariant } from "../types.ts";
 
-const dir = new URL("../../../../../iso-config/generator-building/", import.meta.url);
-/** Old building configs kept for the tests (no longer in iso-config): house_a, manor_a, … */
-const fixtures = new URL("./fixtures/", import.meta.url);
-const fileOf = (name: string) => {
-  const own = new URL(`${name}.json`, fixtures);
-  try {
-    Deno.statSync(own);
-    return own;
-  } catch {
-    return new URL(`${name}.json`, dir);
-  }
-};
-const read = (name: string) => JSON.parse(Deno.readTextFileSync(fileOf(name))) as BuildingConfig;
-const files = [...Deno.readDirSync(dir)].filter((e) => e.isFile && e.name.endsWith(".json")).map((e) => e.name.slice(0, -5));
+import { building as read, BUILDINGS } from "./buildings.ts";
+
+const files = Object.keys(BUILDINGS);
 
 const v = (weight: number, key = "a"): TileVariant => ({ weight, assets: [{ key }] });
 const tile = (variants: TileVariant[], pick?: "cell" | "building"): TileDef => ({
@@ -121,9 +110,9 @@ Deno.test("building configs: unique tile names, variants on every tile, no old a
   }
 });
 
-Deno.test("formatBuildingConfig: every file is already in its stable format", () => {
+Deno.test("formatBuildingConfig: writing what was read gives the same text", () => {
   for (const name of files) {
-    const text = Deno.readTextFileSync(new URL(`${name}.json`, dir));
+    const text = formatBuildingConfig(read(name));
     assertEquals(formatBuildingConfig(JSON.parse(text)), text, name);
   }
 });

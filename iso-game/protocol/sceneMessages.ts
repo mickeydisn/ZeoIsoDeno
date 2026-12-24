@@ -1,0 +1,123 @@
+/**
+ * Every message between the page of game-iso2 and its worker (`runtime/sceneWorker.ts`), with its types.
+ * game-iso has its own lists (toScreen.ts, toWorker.ts): nothing here is shared with them.
+ *
+ *   const send = sceneSender(worker);
+ *   send("scene", { put: [forge], drop: ["tree-3"] });
+ */
+import type { IsoView } from "@iso-engine/iso/view.ts";
+import type { CellOutline } from "@iso-engine/iso/pick.ts";
+import type { CityConf } from "@iso-engine/generator/city/conf.ts";
+import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
+import type { MapConf } from "@iso-engine/generator/map/types.ts";
+import type { LandChange, SceneChange, SceneDir } from "./scene.ts";
+
+/** The land of a game (`GameLand`), made by the worker from the same words as the page: nothing saved is read. */
+export interface GameLandWanted {
+  conf: MapConf;
+  files: PlantFiles;
+  /** The city config whose camp is laid at the centre. */
+  town: CityConf | null;
+}
+
+/** The beautiful effects (render/scene/effects/). Never sent by a page that has none. */
+export interface SceneEffects {
+  on: boolean;
+  strength: EffectsStrength;
+}
+export type EffectsStrength = "light" | "normal" | "strong";
+
+/** Page to worker: message name -> payload. The worker plays them in order. */
+export interface SceneToWorker {
+  /** First message: the canvas (transferred). Answered by `ready` or `failed`. */
+  start: {
+    canvas: OffscreenCanvas;
+    /** Map config when the world is not a saved one (iso-config/generator-map/<map>); absent: "default". */
+    map?: string;
+    /** The cartoon ground (sheet `life_ground`, whole levels); absent: the plain colours of the map. */
+    cartoon?: boolean;
+    /** Sheet groups (Asset Manager) the game may draw; absent: all. A sheet is loaded when it is first drawn. */
+    groups?: string[];
+    /** The land of a game, instead of a saved world or a map config. */
+    game?: GameLandWanted;
+  };
+  /** Another land in place of the one drawn (only after a `start` with `game`): the changes of the old one go. */
+  newLand: { game: GameLandWanted };
+  /** The window: size in css px and device pixels per css px. */
+  size: { w: number; h: number; ratio: number };
+  /** What the camera shows. The page owns the camera (`SceneCamera`) and sends it when it moved. */
+  view: IsoView & {
+    /** Id of the player's sprite: the buildings in front of it become half transparent. */
+    player?: string;
+  };
+  /** Things to draw, changes only. */
+  scene: SceneChange;
+  /** Changes of the land, for this game only. */
+  land: LandChange;
+  /** Load these labels' sheets before they are needed (the next age). */
+  preload: { labels: string[] };
+  effects: SceneEffects;
+  /** Draw (true) or rest (false: the tab is hidden). */
+  run: { on: boolean };
+  /** `stats` is sent every second while on. */
+  stats: { on: boolean };
+}
+
+/** Time spent on the last second's pictures, milliseconds per picture. */
+export interface SceneStats {
+  fps: number;
+  /** Longest time between two pictures, ms. */
+  worst: number;
+  ground: number;
+  sprites: number;
+  items: number;
+  marks: number;
+  night: number;
+  /** drawImage calls and things kept after leaving out what is off the screen, last picture. */
+  drawn: number;
+  /** Pictures of the ground made again during the second. */
+  baked: number;
+  /** Sheets in memory, and the megabytes of the sheets and of the ground pictures. */
+  sheets: number;
+  sheetMB: number;
+  groundMB: number;
+  /** The effects, milliseconds per picture (0: off). */
+  effects: number;
+}
+
+/** Worker to page. */
+export interface SceneToPage {
+  /** The land can be drawn. `world`: the saved world played. */
+  ready: { world: string };
+  /** The land of a game (`start.game`, `newLand`) is whole on the screen, but for its plants still loading. */
+  landed: Record<never, never>;
+  /** How many pictures are still on their way, told when it changes: a village is empty until they are there. */
+  sheets: { left: number };
+  failed: { message: string };
+  stats: SceneStats;
+  /** The outline of a picture, sent once when its sheet is loaded: the page picks buildings with it (sceneClient.ts). */
+  outline: { label: string; dir: SceneDir; outline: CellOutline };
+  /**
+   * The effects as they are now. `refused`: the card cannot do them, they went off by themselves. `detail`: 2 all of
+   * them, less when they were made lighter to keep the game fluid.
+   */
+  effects: { on: boolean; detail: 0 | 1 | 2; refused?: boolean };
+  /** A label no sheet has: said once per label. */
+  missing: { label: string };
+}
+
+export type MsgOf<M, K extends keyof M = keyof M> = { [N in K]: { action: N } & M[N] }[K];
+
+/** Typed `postMessage` to the worker. */
+export const sceneSender = (worker: Worker) =>
+<K extends keyof SceneToWorker>(action: K, payload: SceneToWorker[K], transfer: Transferable[] = []): void =>
+  worker.postMessage({ ...payload, action }, transfer);
+
+/** What the page does on each message of the worker: all of them must be there. */
+export type SceneListeners = { [K in keyof SceneToPage]: (payload: SceneToPage[K]) => void };
+
+export function listenToScene(worker: Worker, on: SceneListeners): void {
+  worker.addEventListener("message", (e: MessageEvent<MsgOf<SceneToPage>>) => {
+    (on[e.data.action] as ((p: unknown) => void) | undefined)?.(e.data);
+  });
+}

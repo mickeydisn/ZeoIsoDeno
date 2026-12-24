@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "hutte",
+  "description": "Age 1: nine poles over two layers of sewn hides, a dark door to the south. 2 x 2.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "age1_hut",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

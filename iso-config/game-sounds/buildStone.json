@@ -1,0 +1,255 @@
+{
+ "level": "gesture",
+ "variants": 5,
+ "vary": true,
+ "recipe": {
+  "format": 1,
+  "id": "buildStone",
+  "nom": "Maçonnerie",
+  "cat": "Jeu 2",
+  "duree": 1.05,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 85,
+     "poids": 0.55,
+     "claque": 0.5,
+     "corps": 900,
+     "chute": 1.0
+    },
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 330,
+     "resonne": 1.1,
+     "durete": 0.8,
+     "casse": 0.3
+    },
+    "gain": -1
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 60,
+     "freq": 1200,
+     "taille": 4,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -17,
+    "debut": 0.04,
+    "dec": 0.08
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 85,
+     "poids": 0.55,
+     "claque": 0.5,
+     "corps": 900,
+     "chute": 1.0
+    },
+    "gain": -5,
+    "debut": 0.2
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 330,
+     "resonne": 1.1,
+     "durete": 0.8,
+     "casse": 0.3
+    },
+    "gain": -3,
+    "debut": 0.2
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 60,
+     "freq": 1200,
+     "taille": 4,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -19,
+    "debut": 0.24000000000000002,
+    "dec": 0.08
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 85,
+     "poids": 0.55,
+     "claque": 0.5,
+     "corps": 900,
+     "chute": 1.0
+    },
+    "debut": 0.47
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 330,
+     "resonne": 1.1,
+     "durete": 0.8,
+     "casse": 0.3
+    },
+    "gain": 2,
+    "debut": 0.47
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 60,
+     "freq": 1200,
+     "taille": 4,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -14,
+    "debut": 0.51,
+    "dec": 0.08
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.16,
+     "duree": 0.8,
+     "taille": 0.45,
+     "sombre": 0.65
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "finir-stone",
+  "nom": "Bâtiment fini (Stone)",
+  "cat": "ZeoIso",
+  "duree": 1.1,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 520,
+     "durete": 0.9,
+     "resonne": 1
+    },
+    "debut": 0,
+    "gain": -3
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 90,
+     "poids": 0.4,
+     "claque": 0.6,
+     "corps": 1100
+    },
+    "gain": -6,
+    "debut": 0
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 40,
+     "freq": 2200,
+     "taille": 7,
+     "finir": 1
+    },
+    "duree": 0.2,
+    "dec": 0.08,
+    "gain": -15,
+    "debut": 0
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 520,
+     "durete": 0.9,
+     "resonne": 1
+    },
+    "debut": 0.19,
+    "gain": -4
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 90,
+     "poids": 0.4,
+     "claque": 0.6,
+     "corps": 1100
+    },
+    "gain": -7,
+    "debut": 0.19
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 40,
+     "freq": 2200,
+     "taille": 7,
+     "finir": 1
+    },
+    "duree": 0.2,
+    "dec": 0.08,
+    "gain": -16,
+    "debut": 0.19
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 520,
+     "durete": 0.9,
+     "resonne": 1
+    },
+    "debut": 0.45,
+    "gain": 0
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 90,
+     "poids": 0.4,
+     "claque": 0.6,
+     "corps": 1100
+    },
+    "gain": -3,
+    "debut": 0.45
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 40,
+     "freq": 2200,
+     "taille": 7,
+     "finir": 1
+    },
+    "duree": 0.2,
+    "dec": 0.08,
+    "gain": -12,
+    "debut": 0.45
+   }
+  ]
+ }
+}

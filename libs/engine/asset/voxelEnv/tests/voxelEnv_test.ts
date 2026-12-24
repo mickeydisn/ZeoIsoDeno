@@ -141,3 +141,12 @@ Deno.test("voxel env: a sheet is 4 cells wide, one row per asset, missing models
   assertEquals(image.crop(0, 0, 192, 224).data, renderMesh(generateModel(CUBE, 1)).data);
   assert(image.crop(0, 224, 768, 224).data.every((v) => v === 0));
 });
+
+Deno.test("a sheet row switched off: kept by the format, left out of the game's config, the other rows do not move", async () => {
+  const { assetConfigFor } = await import("../exports.ts");
+  const raw = { version: 1, out: "voxel-env/T.png", rows: [{ label: "a", model: "oak", seed: 1, off: true }, { label: "b", model: "oak", seed: 2 }] };
+  const { conf, problems } = checkSheet(raw);
+  assertEquals(problems, []);
+  assertEquals(JSON.parse(formatSheet(conf)), raw);
+  assertEquals(assetConfigFor(conf).images, [{ row: 1, label: "b" }]);
+});

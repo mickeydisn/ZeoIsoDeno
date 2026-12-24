@@ -1,0 +1,99 @@
+{
+ "level": "step",
+ "variants": 5,
+ "vary": true,
+ "recipe": {
+  "format": 1,
+  "id": "stepSand",
+  "nom": "Pas sur le sable",
+  "cat": "Jeu 2",
+  "duree": 0.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 90,
+     "poids": 0.2,
+     "claque": 0,
+     "corps": 300,
+     "chute": 1.0
+    },
+    "gain": -8
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 3000,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -5,
+    "dec": 0.09,
+    "att": 0.025
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 200,
+     "freq": 4000,
+     "taille": 1,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -18,
+    "debut": 0.01,
+    "dec": 0.1
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.07,
+     "duree": 0.3,
+     "taille": 0.3,
+     "sombre": 0.75
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "pas-sable",
+  "nom": "Pas sur le sable",
+  "cat": "ZeoIso",
+  "duree": 0.3,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 2400,
+     "q": 0.7,
+     "balaye": -1
+    },
+    "att": 0.02,
+    "dec": 0.08
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "clic",
+     "densite": 200,
+     "freq": 3200,
+     "taille": 1,
+     "finir": 1
+    },
+    "dec": 0.05,
+    "gain": -12
+   }
+  ]
+ }
+}

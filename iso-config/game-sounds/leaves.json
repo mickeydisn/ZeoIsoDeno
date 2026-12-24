@@ -1,0 +1,72 @@
+{
+ "level": "ambient",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "leaves",
+  "nom": "Feuillage",
+  "cat": "Jeu 2",
+  "duree": 7.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "vent",
+    "p": {
+     "force": 0.25,
+     "rafales": 0.8,
+     "couleur": 2400,
+     "aigu": 0.7
+    },
+    "gain": -2
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 35,
+     "freq": 3200,
+     "taille": 2,
+     "ecart": 1.6,
+     "finir": 0
+    },
+    "gain": -16
+   }
+  ],
+  "fx": [],
+  "boucle": true
+ },
+ "before": {
+  "format": 1,
+  "id": "leaves",
+  "nom": "Feuillage",
+  "cat": "Jeu 2",
+  "duree": 7.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "vent",
+    "p": {
+     "force": 0.25,
+     "rafales": 0.8,
+     "couleur": 2400,
+     "aigu": 0.7
+    },
+    "gain": -2
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 35,
+     "freq": 3200,
+     "taille": 2,
+     "ecart": 1.6,
+     "finir": 0
+    },
+    "gain": -16
+   }
+  ],
+  "fx": [],
+  "boucle": true
+ }
+}

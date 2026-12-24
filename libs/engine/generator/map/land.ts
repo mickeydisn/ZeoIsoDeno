@@ -1,0 +1,380 @@
+/**
+ * The land of a game held in memory, with no picture: made from the map config of the land code
+ * (lands.ts `landConf`), one chunk at a time when asked, and read at once. `view` answers the five
+ * questions of the rules (`WorldView`) as the 3D game answers them; the rest is what a game view asks
+ * about a tile. Pure.
+ */
+import { CHUNK_SIZE } from "../../core/const.ts";
+import { type GradeLand, gradeLandOf, gradeLine } from "../../game/grade.ts";
+import { type CanalLand, planCanal, planFill } from "../../game/canal.ts";
+import { gradePlot, gradeTown, type TownGrade } from "../../game/plot.ts";
+import { townHomes, townPeople, townRank } from "../../game/townLife.ts";
+import { type SizeOf, townPlan } from "../../game/townPlan.ts";
+import type { Town } from "../../game/worldTypes.ts";
+import type { GameState, Point, WorldView } from "../../game/types.ts";
+import { campPatch, type PatchedTile } from "../city/campPatch.ts";
+import type { CityConf } from "../city/conf.ts";
+import { compileMap, type CompiledMap, generateRegion, oreAmountAt } from "./generate.ts";
+import { type Corner, groundOfCells, isWetSample, refusal, type Relief, smoothTop, topOf, unitOf } from "./ground.ts";
+import { hasTrunk, isOre, type PlantFiles, type PlantKind, plantKinds, trunkRadius } from "./plants.ts";
+import type { MapConf, MapRegion } from "./types.ts";
+
+/** The 3D game measures the heights of the world over this window before it draws: side in tiles and samples per side. */
+const WINDOW = 512, SAMPLES = 128;
+
+export interface LandPlant extends Point {
+  sheet: string;
+  label: string;
+  tree: boolean;
+}
+
+export interface LandOptions {
+  /** The city config of the map; its camp is laid at the centre. */
+  town?: CityConf | null;
+  /** Display factor of the mountains, from the render config. */
+  mountains?: number;
+  /** Paths and rails level the ground (game version 2, game/grade.ts). Off: they follow it as it is. */
+  earthworks?: boolean;
+  /** Tiles of each building of a town plan, by build id (from the rules' looks); unset: 2 x 2. */
+  townSize?: SizeOf;
+}
+
+const key = (x: number, y: number) => `${x},${y}`;
+/** What a town's plan depends on. */
+const townKey = (t: Town) => `${t.x},${t.y}:${t.biome}:${townRank(t)}:${townHomes(t)}:${Math.max(townHomes(t), Math.ceil(townPeople(t) / 2))}`;
+
+/** People and houses of a village at each of its looks. */
+const STAGES = [[4, 5], [20, 10], [40, 14], [80, 20]];
+/** A village as it is founded, to try a site with. */
+const SITE: Town = { id: 0, name: "", biome: "forest", x: 0, y: 0, level: 1, stock: [], grows: [], acc: 0 };
+/** One number for chunk (cx, cy), quicker to look up than a text. */
+const chunkKey = (cx: number, cy: number) => (cx + 32768) * 65536 + cy + 32768;
+
+/** A chunk of the land and the corner heights already worked out in it. */
+interface Held {
+  region: MapRegion;
+  corners: Float32Array;
+}
+
+export class GameLand {
+  readonly relief: Relief;
+  private cm: CompiledMap;
+  private kinds: (PlantKind | null)[];
+  private patch: Map<string, PatchedTile>;
+  private chunks = new Map<number, Held>();
+  private ores = new Map<string, number>();
+  private taken = new Set<string>();
+  /** The levels moved (the state's `earth`) and, by moved tile, the level of the map. */
+  private earth: Record<string, number> = {};
+  private natural = new Map<string, number>();
+  /** The state's earth as last applied, apart from the towns' terraces. */
+  private moved: Record<string, number> | undefined;
+  private towns = new Map<string, Record<string, number>>();
+  private townKeys = "";
+  townSize: SizeOf = () => ({ w: 2, h: 2 });
+  private earthworks = false;
+  /** The canals of the state as last applied: their tiles are water. */
+  private dug: Record<string, number> | undefined;
+
+  constructor(readonly conf: MapConf, files: PlantFiles, opts: LandOptions = {}) {
+    this.cm = compileMap(conf);
+    this.kinds = plantKinds(conf, files);
+    this.patch = opts.town?.camp ? campPatch(conf, opts.town.camp) : new Map();
+    const { lvl } = generateRegion(conf, { x: -WINDOW / 2, y: -WINDOW / 2, size: SAMPLES, step: WINDOW / SAMPLES }, undefined, this.cm).fields;
+    let min = Infinity, max = -Infinity;
+    for (const v of lvl) min = Math.min(min, v), max = Math.max(max, v);
+    if (opts.townSize) this.townSize = opts.townSize;
+    if (opts.earthworks) {
+      this.earthworks = true;
+      this.view.grade = (kind, tiles, s, o) => gradeLine(kind, tiles, this.gradeLand(s), o);
+      this.view.plot = (cells, s, r) => gradePlot(cells, this.gradeLand(s), { r });
+      this.view.canal = (tiles, s, on) => on ? planCanal(tiles, s, this.canalLand(s)) : planFill(tiles, s, (at) => this.canalLand(at));
+      this.view.town = (site, s) => this.siteRefused(site, s);
+    }
+    this.relief = { min, unit: unitOf(min, max), mountLvl: conf.world.mountLvl, mountains: opts.mountains ?? 5, grain: 1 };
+  }
+
+  // ---------- chunks ----------
+
+  /** The chunk of tile (x, y) and the index of the tile in it, made when first asked. */
+  private at(x: number, y: number): [Held, number] {
+    const cx = Math.floor(x / CHUNK_SIZE), cy = Math.floor(y / CHUNK_SIZE);
+    return [this.held(cx, cy), (y - cy * CHUNK_SIZE) * CHUNK_SIZE + x - cx * CHUNK_SIZE];
+  }
+
+  /** Chunk (cx, cy): the region of its 32 × 32 tiles, the camp laid on it. */
+  chunk(cx: number, cy: number): MapRegion {
+    return this.held(cx, cy).region;
+  }
+
+  private held(cx: number, cy: number): Held {
+    let held = this.chunks.get(chunkKey(cx, cy));
+    if (held) return held;
+    const x = cx * CHUNK_SIZE, y = cy * CHUNK_SIZE;
+    const region = generateRegion(this.conf, { x, y, size: CHUNK_SIZE, step: 1 }, undefined, this.cm);
+    if (this.patch.size) {
+      for (let i = 0; i < CHUNK_SIZE * CHUNK_SIZE; i++) {
+        const t = this.patch.get(key(x + i % CHUNK_SIZE, y + Math.floor(i / CHUNK_SIZE)));
+        if (!t) continue;
+        region.fields.lvl[i] = t.lvl;
+        region.rgb.set(t.rgb, i * 3);
+        region.item[i] = -1;
+      }
+    }
+    this.chunks.set(chunkKey(cx, cy), held = { region, corners: new Float32Array(CHUNK_SIZE * CHUNK_SIZE).fill(NaN) });
+    for (const k of Object.keys(this.earth)) {
+      const [tx, ty] = k.split(",").map(Number);
+      if (Math.floor(tx / CHUNK_SIZE) === cx && Math.floor(ty / CHUNK_SIZE) === cy) this.level(tx, ty, this.earth[k]);
+    }
+    return held;
+  }
+
+  // ---------- the ground moved ----------
+
+  /** Writes a level on a tile of a chunk already made (null: the level of the map again). */
+  private level(x: number, y: number, level: number | null): void {
+    const k = key(x, y), [held, i] = this.at(x, y), lvl = held.region.fields.lvl;
+    if (!this.natural.has(k)) this.natural.set(k, lvl[i]);
+    lvl[i] = level ?? this.natural.get(k)!;
+    if (level === null) this.natural.delete(k);
+    // the corners around are worked out again, on the chunks beside too
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const near = this.chunks.get(chunkKey(Math.floor((x + dx) / CHUNK_SIZE), Math.floor((y + dy) / CHUNK_SIZE)));
+        if (near) near.corners[(((y + dy) % CHUNK_SIZE + CHUNK_SIZE) % CHUNK_SIZE) * CHUNK_SIZE + ((x + dx) % CHUNK_SIZE + CHUNK_SIZE) % CHUNK_SIZE] = NaN;
+      }
+    }
+  }
+
+  /**
+   * Makes the land that of this state (after an action, a save loaded, an undo): `earth` of the state is
+   * applied, with the terraces of its towns; what it no longer holds goes back to the map. Returns the
+   * tiles that changed, to draw again.
+   */
+  sync(s: { earth?: Record<string, number>; towns?: Town[]; canals?: Record<string, number> }): Point[] {
+    const towns = this.earthworks ? s.towns ?? [] : [];
+    const keys = towns.map(townKey).join(";");
+    if (s.earth === this.moved && keys === this.townKeys && s.canals === this.dug) return [];
+    const canals = this.dug ?? {}, now = s.canals ?? {};
+    const flooded = s.canals === this.dug ? [] : [...new Set([...Object.keys(canals), ...Object.keys(now)])].filter((k) => (k in canals) !== (k in now));
+    // the plan of a town goes round the water: worked out again, as a game read again would
+    if (flooded.length) this.towns.clear();
+    this.dug = s.canals;
+    this.moved = s.earth, this.townKeys = keys;
+    const next: Record<string, number> = {};
+    for (const t of towns) Object.assign(next, this.terraces(t));
+    Object.assign(next, s.earth, s.canals);
+    const before = this.earth, out: Point[] = [];
+    this.earth = next;
+    for (const k of new Set([...Object.keys(before), ...Object.keys(next)])) {
+      if (before[k] === next[k]) continue;
+      const [x, y] = k.split(",").map(Number);
+      this.level(x, y, next[k] ?? null);
+      out.push({ x, y });
+    }
+    // a tile already at the level of its water
+    for (const k of flooded) if (before[k] === next[k]) out.push({ x: Number(k.split(",")[0]), y: Number(k.split(",")[1]) });
+    return out;
+  }
+
+  /** The tiles dug into canals: water for every question, on ground that is dry on the map. */
+  canals(): Point[] {
+    return Object.keys(this.dug ?? {}).map((k) => ({ x: Number(k.split(",")[0]), y: Number(k.split(",")[1]) }));
+  }
+
+  /** Every tile the game has moved (paths, buildings, towns): its level on the map, and its level now. */
+  works(): Map<string, { from: number; to: number }> {
+    return new Map(Object.entries(this.earth).map(([k, to]) => {
+      const [x, y] = k.split(",").map(Number);
+      this.lvlAt(x, y); // makes the chunk, which keeps the level of the map
+      return [k, { from: Math.round(this.natural.get(k) ?? to), to }];
+    }));
+  }
+
+  /** The terraces of a town as it is now: worked out from its plan and the map alone, so nothing is saved. */
+  private terraces(t: Town): Record<string, number> {
+    const k = townKey(t);
+    let earth = this.towns.get(k);
+    if (!earth) this.towns.set(k, earth = Object.fromEntries(this.townGrade(t, { paths: {}, placed: [] }).change.map((c) => [key(c.x, c.y), c.to])));
+    return earth;
+  }
+
+  /** The plots and terraces of a town on this land (plot.ts). */
+  townGrade(t: Town, s: Pick<GameState, "paths" | "placed" | "earth" | "ramps">): TownGrade {
+    const ground = gradeLandOf(s, { level: (x, y) => this.natural.get(key(x, y)) ?? this.lvlAt(x, y), water: (x, y) => this.wetTile(x, y) });
+    return gradeTown(townPlan(t, this.townSize, (x, y) => this.wetTile(x, y)), ground);
+  }
+
+  /** A village is founded only where it can stand at every size it will grow to. */
+  siteRefused(site: Point, s: Pick<GameState, "paths" | "placed" | "earth" | "ramps">): string | null {
+    for (const [people, homes] of STAGES) {
+      const refused = this.townGrade({ ...SITE, x: site.x, y: site.y, people, homes }, s).refused;
+      if (refused) return refused;
+    }
+    return null;
+  }
+
+  /** The nearest place to `at` where a village can stand, looked for in the same order every time, or null. */
+  townSite(at: Point, s: Pick<GameState, "paths" | "placed" | "earth" | "ramps">, reach = 64): Point | null {
+    for (let r = 0; r <= reach; r += 8) {
+      for (let dy = -r; dy <= r; dy += 8) {
+        for (let dx = -r; dx <= r; dx += 8) {
+          const site = { x: at.x + dx, y: at.y + dy };
+          if (Math.max(Math.abs(dx), Math.abs(dy)) === r && !this.wetTile(site.x, site.y) && !this.siteRefused(site, s)) return site;
+        }
+      }
+    }
+    return null;
+  }
+
+  /** The land as the grading reads it, for this state. */
+  gradeLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns" | "decks" | "canals">): GradeLand {
+    return gradeLandOf(s, {
+      // under the state's earth: the terrace of a town, else the map
+      level: (x, y) => this.towns.size ? this.townLevel(s, x, y) : this.naturalAt(x, y),
+      // the canals are those of `s`, not of the land shown
+      water: (x, y) => this.wetOnMap(x, y),
+    });
+  }
+
+  /** What a canal asks of the land besides (game/canal.ts). */
+  private canalLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns" | "decks" | "canals">): CanalLand {
+    const homes = new Set((s.towns ?? []).flatMap((t) => {
+      const plan = townPlan(t, this.townSize, (x, y) => this.wetTile(x, y));
+      return [...Object.keys(plan.paving), ...plan.things.flatMap((h) => Array.from({ length: h.w * h.h }, (_, i) => key(h.x + i % h.w, h.y + Math.floor(i / h.w))))];
+    }));
+    return {
+      ...this.gradeLand(s),
+      town: (x, y) => homes.has(key(x, y)),
+      rock: (x, y) => this.plantAt(x, y)?.sheet === "VoxRock",
+    };
+  }
+
+  private townLevel(s: { towns?: Town[] }, x: number, y: number): number {
+    for (const t of s.towns ?? []) {
+      const v = this.terraces(t)[key(x, y)];
+      if (v !== undefined) return v;
+    }
+    return this.naturalAt(x, y);
+  }
+
+  // ---------- a tile ----------
+
+  /** The level of the map itself at (x, y), before any earthwork. */
+  naturalAt(x: number, y: number): number {
+    return this.natural.get(key(x, y)) ?? this.lvlAt(x, y);
+  }
+
+  /** Level of sample (x, y), in map levels. */
+  lvlAt(x: number, y: number): number {
+    const [c, i] = this.at(x, y);
+    return c.region.fields.lvl[i];
+  }
+
+  /** Height (3D units) of corner (x, y) of the tiles, and whether it is dry. */
+  corner(x: number, y: number): Corner {
+    const [c, i] = this.at(x, y);
+    let h = c.corners[i];
+    if (Number.isNaN(h)) c.corners[i] = h = smoothTop((a, b) => topOf(this.lvlAt(a, b), this.relief), x, y);
+    return { y: h, dry: !isWetSample(c.region.fields.fLvl[i], c.region.peakType[i], this.conf.world.waterLvl) };
+  }
+
+  /**
+   * Height, slope (3D units) and dryness of these tiles. The 3D land slopes from corner to corner: a tile with one corner
+   * in the water is wet. A land in blocks (`earthworks`) is drawn tile by tile: the tile itself says it.
+   */
+  groundOf(cells: Point[]): { y: number; slope: number; dry: boolean } {
+    const ground = groundOfCells(cells, (x, y) => this.corner(x, y))!;
+    return this.earthworks ? { ...ground, dry: cells.every((c) => !this.wetTile(c.x, c.y)) } : ground;
+  }
+
+  /** Map colour (0-255) of sample (x, y). */
+  colorAt(x: number, y: number): [number, number, number] {
+    const [c, i] = this.at(x, y);
+    const rgb = c.region.rgb;
+    return [rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]];
+  }
+
+  /** Is the sample of tile (x, y) itself water (what a boat sails on)? */
+  wetTile(x: number, y: number): boolean {
+    return (this.dug !== undefined && key(x, y) in this.dug) || this.wetOnMap(x, y);
+  }
+
+  private wetOnMap(x: number, y: number): boolean {
+    const [c, i] = this.at(x, y);
+    return isWetSample(c.region.fields.fLvl[i], c.region.peakType[i], this.conf.world.waterLvl);
+  }
+
+  /** The name of the biome of tile (x, y) (biomes.json). */
+  biomeName(x: number, y: number): string {
+    const [c, i] = this.at(x, y);
+    return this.conf.biomes.biomes[c.region.biome[i]]?.name ?? "";
+  }
+
+  /** The plant or rock of tile (x, y), or null. One the game took is null unless `withTaken`. */
+  plantAt(x: number, y: number, withTaken = false): LandPlant | null {
+    if (!withTaken && this.taken.has(key(x, y))) return null;
+    const [c, i] = this.at(x, y);
+    const kind = this.kinds[c.region.item[i]];
+    return kind ? { x, y, sheet: kind.sheet, label: kind.label, tree: kind.tree } : null;
+  }
+
+  /** The pieces in an ore tile (undefined: the tile has none). */
+  oreAt(x: number, y: number): number | undefined {
+    const k = key(x, y);
+    let n = this.ores.get(k);
+    if (n === undefined) this.ores.set(k, n = oreAmountAt(this.cm, x, y));
+    return n || undefined;
+  }
+
+  /** The trunks around (x, y), as discs nobody walks through. */
+  trunksNear(x: number, y: number, radius: number): { x: number; y: number; r: number }[] {
+    const out: { x: number; y: number; r: number }[] = [];
+    for (let ty = Math.floor(y - radius); ty <= Math.ceil(y + radius); ty++) {
+      for (let tx = Math.floor(x - radius); tx <= Math.ceil(x + radius); tx++) {
+        const p = this.plantAt(tx, ty);
+        if (p && hasTrunk(p)) out.push({ x: tx, y: ty, r: trunkRadius(p.label) });
+      }
+    }
+    return out;
+  }
+
+  /** The plants of these tiles are gone until `showTiles`. */
+  hideTiles(tiles: Point[]): void {
+    for (const t of tiles) this.taken.add(key(t.x, t.y));
+  }
+
+  showTiles(tiles: Point[]): void {
+    for (const t of tiles) this.taken.delete(key(t.x, t.y));
+  }
+
+  // ---------- the rules ----------
+
+  /** Why the ground refuses a building, as a text code of the rules, or null. */
+  blocked(cells: Point[]): string | null {
+    const ground = this.groundOf(cells);
+    // a page that grades its land judges the slope by the plot (view.plot)
+    return refusal(this.earthworks ? { ...ground, slope: 0 } : ground, cells, (x, y) => {
+      const p = this.plantAt(x, y);
+      return !!p && p.sheet === "VoxRock" && !isOre(p.label);
+    });
+  }
+
+  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "canal" | "cold">> & Pick<WorldView, "grade" | "plot" | "town" | "canal" | "cold"> = {
+    near: (x, y, radius) => {
+      const out: ReturnType<NonNullable<WorldView["near"]>> = [];
+      for (let ty = Math.floor(y - radius); ty <= Math.ceil(y + radius); ty++) {
+        for (let tx = Math.floor(x - radius); tx <= Math.ceil(x + radius); tx++) {
+          if (Math.hypot(tx - x, ty - y) > radius) continue;
+          const p = this.plantAt(tx, ty, true);
+          if (p) out.push({ x: tx, y: ty, sheet: p.sheet, label: p.label, n: isOre(p.label) ? this.oreAt(tx, ty) : undefined });
+        }
+      }
+      return out;
+    },
+    amount: (x, y) => this.oreAt(x, y),
+    blocked: (cells) => this.blocked(cells),
+    water: (tiles) => tiles.filter((t) => !this.groundOf([t]).dry),
+    navigable: (tiles) => tiles.filter((t) => this.wetTile(t.x, t.y)),
+  };
+}

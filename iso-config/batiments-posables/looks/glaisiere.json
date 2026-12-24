@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "glaisiere",
+  "description": "Age 2: a pit rimmed with red earth, a spade, cut blocks (fill). 3 x 3.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "age1_clayPit",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

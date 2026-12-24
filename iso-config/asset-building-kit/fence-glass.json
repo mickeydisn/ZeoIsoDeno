@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "role": "fence",
+  "description": "Used by bastion, compound, manor, terrace",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Fence-B_008", "keyR": 2, "h": 0 }] },
+        { "weight": 2, "assets": [{ "key": "Fence-B_000", "keyR": 2, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "Fence-B_002", "keyR": 2, "h": 0 }] }
+      ],
+      "pick": "building"
+    },
+    "door": { "variants": [{ "weight": 1, "assets": [{ "key": "Walk-Door_001", "keyR": 0, "h": 0 }] }] },
+    "corner": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Fence-B_009", "keyR": 1, "h": 0 }] },
+        { "weight": 2, "assets": [{ "key": "Fence-B_001", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "Fence-B_003", "keyR": 1, "h": 0 }] }
+      ],
+      "pick": "building"
+    }
+  }
+}

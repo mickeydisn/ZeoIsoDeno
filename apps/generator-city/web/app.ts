@@ -2,7 +2,7 @@
 /**
  * City Config Editor: state, loading, saving, shortcuts, and the
  * edit -> simulate -> draw cycle. The panels in ui/ render and call back here.
- * The map is the nav map (lib/web/navMap.ts), the same as the Map
+ * The map is the nav map (lib/web/map/navMap.ts), the same as the Map
  * Generator's and the World's, with the city drawn over it (ui/stage.ts).
  */
 import {
@@ -58,8 +58,9 @@ import {
   type MapFilters,
   readFilters,
 } from "@iso-engine/generator/map/view.ts";
-import { NavMap, navMapParts } from "../../../libs/web/navMap.ts";
+import { NavMap, navMapParts } from "../../../libs/web/map/navMap.ts";
 import { SimClient } from "./simClient.ts";
+import { editDistricts } from "./ui/districts.ts";
 import { pathOf, refreshRow, renderInspector } from "./ui/inspector.ts";
 import { DEFAULT_LAYERS, type Layers } from "./ui/render.ts";
 import { Replay } from "./ui/replay.ts";
@@ -71,6 +72,8 @@ import {
 } from "./ui/sidebar.ts";
 import { CityLayer } from "./ui/stage.ts";
 import { renderVariations } from "./ui/variations.ts";
+import { FileHistories } from "../../../libs/web/history.ts";
+import { mountUndo, typingKey } from "../../../libs/web/undoButtons.ts";
 
 const PREFS_KEY = "tools-city";
 const TEMPLATE = "default";
@@ -166,6 +169,8 @@ export class CityApp {
   private readonly hoverHint = this.hoverInfo.textContent ?? "";
 
   private configs = new Map<string, LoadedConf>();
+  private readonly histories = new FileHistories<CityConf>();
+  private refreshUndo = () => {};
   private knownTypes: BuildingType[] = [];
   /** Map configs of iso-config/generator-map/, for the preview map. */
   private maps = new Map<string, MapConf>();
@@ -181,7 +186,7 @@ export class CityApp {
     () => this.prefs.terrain,
     () => this.map.requestDraw(),
   );
-  /** The nav map (lib/web/navMap.ts): the map, the Position and Map filters panels, the + − keys. */
+  /** The nav map (lib/web/map/navMap.ts): the map, the Position and Map filters panels, the + − keys. */
   private readonly map = new NavMap<null>(navMapParts(), this.prefs.filters, {
     layer: () => LAYER,
     newData: () => null,
@@ -235,6 +240,7 @@ export class CityApp {
     this.bindStage();
     this.bindInspector();
     this.bindKeys();
+    this.bindUndo();
     this.replay.speedSel.value = this.prefs.speed;
     const v = this.prefs.view;
     this.map.setView(v.x, v.y, v.pixel);
@@ -274,6 +280,7 @@ export class CityApp {
       );
       this.map.setConf(this.mapConf(), true);
       this.renderMapConf();
+      this.histories.clear();
       this.configs = new Map(
         Object.entries(state.configs).map((
           [name, text],
@@ -312,6 +319,8 @@ export class CityApp {
 
   private openConfig(name: string): void {
     this.prefs.current = name;
+    const opened = this.configs.get(name);
+    if (opened) this.histories.of(name, opened.conf);
     if (location.hash.slice(1) !== encodeURIComponent(name)) {
       history.replaceState(null, "", `#${encodeURIComponent(name)}`);
     }
@@ -346,6 +355,14 @@ export class CityApp {
 
   /** After any change of the open config: list, buttons, JSON, then a new run. */
   private afterEdit(simulateNow = false): void {
+    if (this.current) {
+      this.histories.commit(
+        this.prefs.current,
+        this.current.conf,
+        typingKey(),
+      );
+    }
+    this.refreshUndo();
     renderConfigList(this.listRoot, this.configs, this.prefs.current);
     this.updateButtons();
     this.updateJson();
@@ -715,6 +732,10 @@ export class CityApp {
         c.conf = { ...c.conf, description: el.value };
         return this.afterEdit();
       }
+      if (el.classList.contains("ds-name") || el.classList.contains("ds-list")) {
+        const next = editDistricts(c.conf, el.classList.contains("ds-name") ? "ds-name" : "ds-list", +el.dataset.i!, el.value);
+        return next ? this.setConf(next) : undefined;
+      }
       if (el.classList.contains("bl-name")) {
         const name = el.value.trim();
         if (!name) return;
@@ -754,7 +775,7 @@ export class CityApp {
       const c = this.current;
       const el = ev.target as HTMLInputElement;
       if (!c) return;
-      if (el.classList.contains("bl-name")) return this.renderInspector();
+      if (el.classList.contains("bl-name") || el.classList.contains("ds-list")) return this.renderInspector();
       if (el.classList.contains("fv") && el.type === "number") {
         const path = pathOf(el);
         const field = fieldOf(path)!;
@@ -783,7 +804,11 @@ export class CityApp {
       };
       const list = [...c.conf.mainBuilding.buildList];
       const i = Number(btn.dataset.i);
-      switch (act) {
+      const districts = editDistricts(c.conf, act!, i);
+      if (districts) c.conf = districts;
+      switch (districts ? "districts" : act) {
+        case "districts":
+          break;
         case "reset-field": {
           const path = pathOf(btn);
           c.conf = setField(c.conf, path, defaultValue(path));
@@ -832,6 +857,23 @@ export class CityApp {
       }
       this.renderInspector();
       this.afterEdit();
+    });
+  }
+
+  private bindUndo(): void {
+    const step = (way: "undo" | "redo") => {
+      const c = this.current;
+      if (!c || !this.histories.stepInto(this.prefs.current, c, way)) return;
+      this.renderInspector();
+      this.afterEdit();
+    };
+    this.refreshUndo = mountUndo({
+      before: byId("btnRevert"),
+      undo: () => step("undo"),
+      redo: () => step("redo"),
+      canUndo: () => this.histories.can(this.prefs.current, "undo"),
+      canRedo: () => this.histories.can(this.prefs.current, "redo"),
+      seal: () => this.histories.seal(this.prefs.current),
     });
   }
 

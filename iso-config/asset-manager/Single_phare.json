@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "group": "Single_phare",
+  "mgroup": "4xBldAge5",
+  "src": "voxel-single/Single_phare.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 416,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_phare","footprint":[3,3],"anchor":[192,312]},
+    {"row":1,"label":"lit_phare","footprint":[3,3],"anchor":[192,312]}
+  ]
+}

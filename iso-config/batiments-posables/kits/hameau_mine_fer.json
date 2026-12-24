@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "hameau",
+  "style": "lowpoly",
+  "description": "Age 2: a tall timbered gallery with thick posts and braces in a mass of rounded beige and brown boulders, a heap of grey-blue faceted ore blocks (fill), a pick and a basket. 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "mine_fer"
+  }
+}

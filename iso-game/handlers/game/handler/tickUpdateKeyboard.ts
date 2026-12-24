@@ -7,11 +7,21 @@ import {
   playerSpeed,
   type TileLvlAt,
 } from "@iso-game/handlers/game/handler/playerClimb.ts";
+import { collide, type SolidAt } from "@iso-game/handlers/game/handler/collision.ts";
+
+/** One step of an offset toward the nearest tile centre. */
+export const settle = (value: number, speed: number): number => {
+  const center = Math.round(value);
+  return Math.abs(center - value) <= speed ? center : value + Math.sign(center - value) * speed;
+};
 
 export const tickUpdateKeyboard = (
   _stt: GameState,
   keyboardAction: TypeKeysActionUpdate,
   tileLvl: TileLvlAt,
+  solid?: SolidAt,
+  /** false (version 1): an axis no key pushes keeps where the player left it. */
+  slide = true,
 ) => {
   const speed = playerSpeed(_stt);
 
@@ -29,28 +39,25 @@ export const tickUpdateKeyboard = (
 
   const vecDSpeed = vecD.toVecDistance(speed);
 
-  const offX = _stt.playerState.xf - _stt.playerState.x;
-  const offY = _stt.playerState.yf - _stt.playerState.y;
-
-  /*
-         TODO , need to manage the OFFSET Properly :
-            - if an offset exist on an axe, and key not impact this axe,:
-                - the offset must be reduce.
-                - if the direction impact the offset axe. the offset must follow the dirrection( never go back )
-                - else ,slide to the neir offset
-        */
-
   if (vecD.x == 0 && vecD.y == 0) {
     _stt.playerState.xf = _stt.playerState.x;
     _stt.playerState.yf = _stt.playerState.y;
     return;
   }
 
-  // if move :
-  let xf = _stt.playerState.xf + vecDSpeed.x;
-  let yf = _stt.playerState.yf + vecDSpeed.y;
+  // if move : an axis no key pushes slides back to the middle of its tile.
+  let xf = vecD.x || !slide ? _stt.playerState.xf + vecDSpeed.x : settle(_stt.playerState.xf, speed);
+  let yf = vecD.y || !slide ? _stt.playerState.yf + vecDSpeed.y : settle(_stt.playerState.yf, speed);
   xf = Math.abs(xf - Math.round(xf)) < .001 ? Math.round(xf) : xf;
   yf = Math.abs(yf - Math.round(yf)) < .001 ? Math.round(yf) : yf;
+
+  // A building or a citizen in the way: slide along it, or stay.
+  if (solid) {
+    const to = collide(_stt.playerState, xf, yf, _stt.isoConf.mapGridMod, solid);
+    if (!to) return;
+    xf = to.xf;
+    yf = to.yf;
+  }
 
   // Entering a much higher tile: blocked at the edge, climb starts.
   if (blockClimb(_stt, xf, yf, tileLvl)) return;

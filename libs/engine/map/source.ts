@@ -1,33 +1,9 @@
 /**
- * Where the terrain of a `MapStore` comes from. `GeneratorSource` runs
- * @iso-engine/generator/map (one generator, also used by the Map Generator and
- * World apps) for one tile or one chunk and gives back `GenCell`s, which `Tile`
- * and `Chunk` read. `FlatSource` is a flat map (Building editor, tests). No noise code here.
- *
- * The map config (iso-config/generator-map/<name>/) is read once at start
- * with `loadMapConf()`; until then the game's defaults are used (same values).
+ * Where the terrain of a `MapStore` comes from: the contract (`ChunkSource`, `GenCell`)
+ * and the maps that need no generator. `FlatSource` is a flat map (Building editor, tests).
+ * The generated map is `GeneratorSource` (@iso-engine/generator/map/source.ts).
  */
-import {
-  defaultMapConf,
-  parseMapFiles,
-} from "@iso-engine/generator/map/conf.ts";
-import {
-  type CompiledMap,
-  compileMap,
-  gridOf,
-  noiseGrid,
-  smoothByChunk,
-  tilesGrid,
-} from "@iso-engine/generator/map/generate.ts";
-import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
-import {
-  MAP_FILES,
-  type MapConf,
-  type MapFiles,
-  PEAK_TYPES,
-} from "@iso-engine/generator/map/types.ts";
 import { CHUNK_SIZE } from "@iso-engine/core/const.ts";
-import { log } from "@iso-engine/core/log.ts";
 
 export type RecordRawItem = {
   t: string; // type of the item
@@ -70,157 +46,6 @@ export interface ChunkSource {
   contains?(x: number, y: number): boolean;
 }
 
-type Noise = ReturnType<typeof noiseGrid>;
-type Tiles = ReturnType<typeof tilesGrid>;
-
-export class GeneratorSource implements ChunkSource {
-  conf!: MapConf;
-  private cm!: CompiledMap;
-
-  constructor() {
-    this.setConf(defaultMapConf());
-  }
-
-  /** Use another map config. Chunks already made keep their tiles. */
-  setConf(conf: MapConf): void {
-    const c = structuredClone(conf);
-    if (c.world.chunkSize !== CHUNK_SIZE) {
-      log.warn(
-        `[GeneratorSource] chunkSize ${c.world.chunkSize} ignored: the game uses ${CHUNK_SIZE}`,
-      );
-      c.world.chunkSize = CHUNK_SIZE;
-    }
-    this.conf = c;
-    this.cm = compileMap(c);
-  }
-
-  /** The tile at (x, y), not smoothed (colour and level of a place with no chunk yet). */
-  cellAt(x: number, y: number): GenCell {
-    const ng = noiseGrid(this.cm, { x0: x, y0: y, w: 1, h: 1, step: 1 });
-    const tg = tilesGrid(this.cm, ng);
-    return this.cell(ng, tg, 0, tg.genLvl2[0]);
-  }
-
-  /** The 32 × 32 tiles of chunk (cx, cy), smoothed like the game: index `i * CHUNK_SIZE + j`, i along x. */
-  chunk(cx: number, cy: number): GenCell[] {
-    const { chunkBorder: border, smoothPasses } = this.conf.world;
-    const grid = gridOf(this.conf, {
-      x: cx * CHUNK_SIZE,
-      y: cy * CHUNK_SIZE,
-      size: CHUNK_SIZE,
-      step: 1,
-    });
-    const ng = noiseGrid(this.cm, grid);
-    const tg = tilesGrid(this.cm, ng);
-    const smooth = smoothByChunk(
-      grid,
-      tg.genLvl2,
-      CHUNK_SIZE,
-      border,
-      smoothPasses,
-    );
-    const cells: GenCell[] = new Array(CHUNK_SIZE * CHUNK_SIZE);
-    for (let i = 0; i < CHUNK_SIZE; i++) {
-      for (let j = 0; j < CHUNK_SIZE; j++) {
-        const k = (border + j) * grid.w + border + i;
-        cells[i * CHUNK_SIZE + j] = this.cell(ng, tg, k, smooth[k]);
-      }
-    }
-    return cells;
-  }
-
-  private cell(ng: Noise, tg: Tiles, k: number, lvl: number): GenCell {
-    const biome = this.conf.biomes.biomes[tg.biome[k]];
-    const item = tg.item[k];
-    return {
-      rLvl: ng.raw.rLvl[k],
-      rLvl2: ng.raw.rLvl2[k],
-      rPeak: ng.raw.rPeak[k],
-      rErosion: ng.raw.rErosion[k],
-      rFlore: ng.raw.rFlore[k],
-      rBuildTile: ng.raw.rBuildTile[k],
-      fHydro: ng.fHydro[k],
-      fTemp: ng.fTemp[k],
-      fLvl: ng.fLvl[k],
-      fDensity: ng.fDensity[k],
-      peakType: PEAK_TYPES[tg.peakType[k]],
-      peakValue: tg.peakValue[k],
-      biome: { id: biome.id, name: biome.name },
-      genLvl: tg.genLvl[k],
-      genLvl2: tg.genLvl2[k],
-      genLvlWater: tg.genLvlWater[k],
-      genColor: new Uint8Array([
-        tg.rgb[k * 3],
-        tg.rgb[k * 3 + 1],
-        tg.rgb[k * 3 + 2],
-        255,
-      ]),
-      genItems: item < 0
-        ? []
-        : [{ t: "Svg", key: this.conf.items.items[item].key, lvl: 0 }],
-      lvl,
-    };
-  }
-}
-
-/**
- * The map config the game runs on: iso-config/generator-map/default, from the
- * server (the page and the worker have no disk). The game's defaults when the
- * server cannot answer or the files are bad.
- */
-export async function loadMapConf(
-  baseUrl: string,
-  name = MAP_TEMPLATE,
-): Promise<MapConf> {
-  try {
-    const response = await fetch(`${baseUrl}/generator-map/api/state`);
-    if (!response.ok) throw new Error(`status ${response.status}`);
-    const { configs } = await response.json() as {
-      configs: Record<string, Partial<MapFiles>>;
-    };
-    const files = configs[name];
-    if (!files || MAP_FILES.some((k) => typeof files[k] !== "string")) {
-      throw new Error(`no complete config "${name}"`);
-    }
-    const { conf, problems } = parseMapFiles(files);
-    if (problems.length) {
-      log.warn(
-        `[GeneratorSource] map config "${name}": ${problems.join("; ")}`,
-      );
-    }
-    return conf;
-  } catch (e) {
-    log.warn("[GeneratorSource] map config not loaded, using the defaults:", e);
-    return defaultMapConf();
-  }
-}
-
-/**
- * The map config of a saved world: the map files kept with the world
- * (`GET /game-world/api/worlds/:name`, the same as the World app reads).
- * The game's defaults when the world cannot be read.
- */
-export async function loadWorldMapConf(
-  baseUrl: string,
-  world: string,
-): Promise<MapConf> {
-  try {
-    const response = await fetch(
-      `${baseUrl}/game-world/api/worlds/${encodeURIComponent(world)}`,
-    );
-    if (!response.ok) throw new Error(`status ${response.status}`);
-    const { files } = await response.json() as { files: Partial<MapFiles> };
-    const { conf, problems } = parseMapFiles(files ?? {});
-    if (problems.length) {
-      log.warn(`[GeneratorSource] world "${world}": ${problems.join("; ")}`);
-    }
-    return conf;
-  } catch (e) {
-    log.warn(`[GeneratorSource] world "${world}" config not loaded, using the defaults:`, e);
-    return defaultMapConf();
-  }
-}
-
 /** A square of another source: tiles outside it are not loaded (the city's pathfinder refuses them). */
 export class BoundedSource implements ChunkSource {
   constructor(
@@ -261,7 +86,7 @@ export class FlatSource implements ChunkSource {
       fTemp: 0,
       fLvl: 0,
       fDensity: 0,
-      peakType: PEAK_TYPES[0],
+      peakType: "",
       peakValue: 0,
       biome: { id: "flat", name: "flat" },
       genLvl: this.level,

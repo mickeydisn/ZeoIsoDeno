@@ -5,29 +5,5 @@
 .fx-opts { display: flex; flex-direction: column; gap: 6px; padding-left: 22px; }
 .fx-opts[hidden] { display: none; }
 
-.tab-panel[hidden] { display: none; }
-.play-bar { display: flex; gap: 6px; padding: 12px; border-bottom: 1px solid var(--line); }
-.play-bar > button { flex: 1; }
-.play-bar > button[hidden] { display: none; }
-
-/* the player's and satellite view's hints, over the scene */
-.hud {
-  position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px);
-  padding: 6px 10px; border-radius: 6px; font-size: 12px; pointer-events: none;
-  color: #fff; background: rgba(15, 25, 40, .55);
-}
-.hud[hidden] { display: none; }
-
-/* full-screen transition (scene.ts warp, 450 ms each way): blur, zoom and light streaks */
-.scene canvas { transition: transform .45s ease-in, filter .45s ease-in; }
-.scene.warping canvas { transform: scale(1.15); filter: blur(8px) brightness(1.35) saturate(.7); }
-.warp {
-  position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  transition: opacity .45s ease-in-out;
-  background:
-    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0) 0deg 4deg, rgba(255, 255, 255, .45) 4deg 5deg),
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .95) 0 12%, rgba(215, 232, 250, .85) 38%, rgba(140, 185, 230, .75) 75%);
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0 35%, rgba(0, 0, 0, .85) 100%);
-  mask-image: radial-gradient(circle at 50% 50%, #000 0 35%, rgba(0, 0, 0, .85) 100%);
-}
-.scene.warping .warp { opacity: 1; }
+/* the scene's own layers for the game */
+.warp, .hud { display: none; }

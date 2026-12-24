@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "bourg",
+  "style": "lowpoly",
+  "description": "Age 3: a tiled shed, a timber wall frame lying on the ground ready to raise, a tripod hoist with a beam, a squared beam on trestles, planed planks (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "charpenterie"
+  }
+}

@@ -56,6 +56,18 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "vb_cabane_a.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_cabane_b.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "vb_cargo_depot_a.png": {
       "scale": 1,
       "offset_x": 0,
@@ -75,6 +87,12 @@
       "layout": "default"
     },
     "vb_citadel_c.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_colombage_essai.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -141,6 +159,24 @@
       "layout": "default"
     },
     "vb_homestead_b.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_hutte_a.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_hutte_b.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_hutte_c.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -2509,6 +2545,296 @@
       ]
     },
     {
+      "name": "vb_cabane_a",
+      "rows": [
+        {
+          "file": "vb_cabane_a.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_a.png",
+          "index": 21,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_cabane_b",
+      "rows": [
+        {
+          "file": "vb_cabane_b.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "vb_cabane_b.png",
+          "index": 33,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "vb_cargo_depot_a",
       "rows": [
         {
@@ -4599,6 +4925,641 @@
       ]
     },
     {
+      "name": "vb_colombage_essai",
+      "rows": [
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 41,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 42,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 43,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 44,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 45,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 46,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 47,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 48,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 49,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 50,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 51,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 52,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 53,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 54,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 55,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 56,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 57,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 58,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 59,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 60,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 61,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 62,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 63,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 64,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 65,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 66,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 67,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 68,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 69,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 70,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 71,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 72,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 73,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 74,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 75,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 76,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 77,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 78,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 79,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 80,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 81,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 82,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 83,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 84,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 85,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 86,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 87,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 88,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 89,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 90,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 91,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 92,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 93,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 94,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 95,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 96,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 97,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 98,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 99,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 100,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 101,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 102,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 103,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 104,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 105,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 106,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 107,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 108,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 109,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 110,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 111,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 112,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 113,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 114,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 115,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 116,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 117,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 118,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 119,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 120,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 121,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 122,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 123,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 124,
+          "cells": []
+        },
+        {
+          "file": "vb_colombage_essai.png",
+          "index": 125,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "vb_cottage_a",
       "rows": [
         {
@@ -6544,6 +7505,536 @@
         {
           "file": "vb_homestead_b.png",
           "index": 18,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_hutte_a",
+      "rows": [
+        {
+          "file": "vb_hutte_a.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_a.png",
+          "index": 30,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_hutte_b",
+      "rows": [
+        {
+          "file": "vb_hutte_b.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_b.png",
+          "index": 35,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_hutte_c",
+      "rows": [
+        {
+          "file": "vb_hutte_c.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "vb_hutte_c.png",
+          "index": 35,
           "cells": []
         }
       ]

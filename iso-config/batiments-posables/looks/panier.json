@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "panier",
+  "description": "Age 1: a round wicker basket with berries. Small prop.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "camp_basket",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

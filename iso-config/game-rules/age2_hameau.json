@@ -1,0 +1,1550 @@
+{
+  "version": 1,
+  "description": "Âge 2 : le hameau de bois. Ajoute seulement ce qui arrive à cet âge.",
+  "needs": ["age1_prehistoire"],
+  "ages": [
+    {
+      "id": 2,
+      "name": "Âge 2 : le hameau de bois",
+      "text": "Le campement devient un hameau : des ateliers tournent seuls, les porteurs les nourrissent, les cabanes de bois sont ouvertes.",
+      "reveal": 3
+    }
+  ],
+  "settings": {
+    "foods": ["meat", "cooked_meat", "root", "smoked_meat", "fish", "cooked_fish", "smoked_fish", "egg"],
+    "villageGroup": 5,
+    "villageKeep": 3,
+    "villageSeconds": 300,
+    "villageRest": 240,
+    "pathKinds": { "gravel": { "speed": 1.45, "item": "gravel", "n": 1, "age": 2, "name": "Gravier" } }
+  },
+  "items": [
+    { "id": "fish", "name": "Poisson", "stack": 20, "color": "#8FA3AD" },
+    { "id": "cooked_fish", "name": "Poisson cuit", "stack": 20, "color": "#B0703C" },
+    { "id": "smoked_fish", "name": "Poisson fumé", "stack": 20, "color": "#7A5230" },
+    { "id": "plank", "name": "Planche", "stack": 20, "color": "#F2C28B" },
+    { "id": "cutstone", "name": "Pierre taillée", "stack": 20, "color": "#D5DEE6" },
+    { "id": "bark", "name": "Fiole de sève", "stack": 20, "color": "#5BAE5B" },
+    { "id": "iron_ore", "name": "Minerai de fer", "stack": 20, "color": "#6E7FA8" },
+    { "id": "coal", "name": "Charbon", "stack": 20, "color": "#3A3A40" },
+    { "id": "iron_ingot", "name": "Lingot de fer", "stack": 20, "color": "#8D9BC4" },
+    { "id": "sawdust", "name": "Sciure", "stack": 20, "color": "#D8B07A" },
+    { "id": "ash", "name": "Cendre", "stack": 20, "color": "#9A9691" },
+    { "id": "clay", "name": "Argile", "stack": 20, "color": "#A9623F" },
+    { "id": "brick", "name": "Brique", "stack": 20, "color": "#B85C40" },
+    { "id": "flax", "name": "Lin", "stack": 20, "color": "#7F92CF" },
+    { "id": "cloth", "name": "Toile", "stack": 20, "color": "#BFAE8A" },
+    { "id": "resin", "name": "Résine", "stack": 20, "color": "#E2A33A" },
+    { "id": "tar", "name": "Goudron", "stack": 20, "color": "#4A4038" },
+    { "id": "soot", "name": "Fiole de suie", "stack": 20, "color": "#3A3A40" },
+    { "id": "grain", "name": "Blé", "stack": 20, "color": "#E3C050" },
+    { "id": "pot", "name": "Pot d'argile", "stack": 20, "color": "#B5683F" },
+    { "id": "hinge", "name": "Charnière", "stack": 20, "color": "#8E959B" },
+    { "id": "lamp", "name": "Lampe à huile", "stack": 20, "color": "#E0A040" },
+    { "id": "smoked_meat", "name": "Viande fumée", "stack": 20, "color": "#6B4A3A" },
+    { "id": "milk", "name": "Lait", "stack": 20, "color": "#F4F1E6" },
+    { "id": "seed_tree", "name": "Graines d'arbre", "stack": 20, "color": "#8FA05A" },
+    { "id": "porthole_broken", "name": "Hublot fêlé", "stack": 1, "color": "#6E8CA0" },
+    { "id": "porthole_fixed", "name": "Hublot réparé", "stack": 1, "color": "#9FD3E8" },
+    {
+      "id": "iron_axe",
+      "name": "Hache de fer",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "axe", "tier": 2, "speed": 3, "more": 1 }
+    },
+    {
+      "id": "iron_pickaxe",
+      "name": "Pioche de fer",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "pickaxe", "tier": 2, "speed": 3, "more": 1 }
+    },
+    {
+      "id": "iron_sickle",
+      "name": "Faucille de fer",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "knife", "tier": 2, "speed": 3, "more": 1 }
+    },
+    {
+      "id": "iron_shovel",
+      "name": "Pelle de fer",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "shovel", "tier": 2, "speed": 3, "more": 1 }
+    },
+    { "id": "charcoal", "name": "Charbon de bois", "stack": 20, "color": "#4B443E" },
+    { "id": "leather", "name": "Cuir", "stack": 20, "color": "#8A6240" },
+    { "id": "gravel", "name": "Gravier", "stack": 40, "color": "#8C877C" },
+    { "id": "wool", "name": "Laine", "stack": 20, "color": "#EFE6D2" },
+    { "id": "egg", "name": "Oeuf", "stack": 20, "color": "#F1D9AE" }
+  ],
+  "recipes": [
+    {
+      "id": "cooked_fish",
+      "name": "Poisson cuit",
+      "at": "hearth",
+      "in": [{ "id": "fish", "n": 2 }],
+      "out": { "id": "cooked_fish", "n": 2 },
+      "seconds": 5
+    },
+    {
+      "id": "pot",
+      "name": "Pot d'argile",
+      "at": "slab",
+      "in": [{ "id": "clay", "n": 3 }],
+      "out": { "id": "pot", "n": 1 },
+      "seconds": 4
+    },
+    {
+      "id": "hinge",
+      "name": "Charnière",
+      "at": "slab",
+      "in": [{ "id": "iron_ingot", "n": 1 }],
+      "out": { "id": "hinge", "n": 2 },
+      "seconds": 4
+    },
+    {
+      "id": "lamp",
+      "name": "Lampe à huile",
+      "at": "slab",
+      "in": [{ "id": "clay", "n": 1 }, { "id": "resin", "n": 1 }, { "id": "fiber", "n": 1 }],
+      "out": { "id": "lamp", "n": 1 },
+      "seconds": 4
+    },
+    {
+      "id": "galette",
+      "name": "Galette",
+      "at": "hearth",
+      "in": [{ "id": "grain", "n": 2 }, { "id": "milk", "n": 1 }],
+      "out": { "id": "bread", "n": 2 },
+      "seconds": 6
+    },
+    {
+      "id": "egg_bread",
+      "name": "Galette aux œufs",
+      "at": "hearth",
+      "in": [{ "id": "grain", "n": 2 }, { "id": "egg", "n": 1 }],
+      "out": { "id": "bread", "n": 2 },
+      "seconds": 6
+    },
+    {
+      "id": "porthole_fixed",
+      "name": "Réparer le hublot",
+      "at": "slab",
+      "in": [{ "id": "porthole_broken", "n": 1 }, { "id": "resin", "n": 4 }, { "id": "cloth", "n": 2 }],
+      "out": { "id": "porthole_fixed", "n": 1 },
+      "seconds": 8
+    },
+    {
+      "id": "iron_axe",
+      "name": "Hache de fer",
+      "at": "slab",
+      "in": [{ "id": "iron_ingot", "n": 2 }, { "id": "plank", "n": 1 }, { "id": "leather", "n": 1 }],
+      "out": { "id": "iron_axe", "n": 1 },
+      "seconds": 6,
+      "needs": "outils_fer"
+    },
+    {
+      "id": "iron_pickaxe",
+      "name": "Pioche de fer",
+      "at": "slab",
+      "in": [{ "id": "iron_ingot", "n": 3 }, { "id": "plank", "n": 1 }, { "id": "leather", "n": 1 }],
+      "out": { "id": "iron_pickaxe", "n": 1 },
+      "seconds": 6,
+      "needs": "outils_fer"
+    },
+    {
+      "id": "iron_sickle",
+      "name": "Faucille de fer",
+      "at": "slab",
+      "in": [{ "id": "iron_ingot", "n": 1 }, { "id": "plank", "n": 1 }, { "id": "leather", "n": 1 }],
+      "out": { "id": "iron_sickle", "n": 1 },
+      "seconds": 5,
+      "needs": "outils_fer"
+    },
+    {
+      "id": "iron_shovel",
+      "name": "Pelle de fer",
+      "at": "slab",
+      "in": [{ "id": "iron_ingot", "n": 2 }, { "id": "plank", "n": 2 }],
+      "out": { "id": "iron_shovel", "n": 1 },
+      "seconds": 5,
+      "needs": "outils_fer"
+    },
+    {
+      "id": "charcoal",
+      "name": "Charbon de bois",
+      "at": "hearth",
+      "in": [{ "id": "wood", "n": 3 }],
+      "out": { "id": "charcoal", "n": 2 },
+      "seconds": 5
+    },
+    {
+      "id": "briquettes",
+      "name": "Briquettes",
+      "at": "hearth",
+      "in": [{ "id": "charcoal", "n": 2 }],
+      "out": { "id": "coal", "n": 1 },
+      "seconds": 4,
+      "needs": "charbon",
+      "optional": true
+    },
+    {
+      "id": "leather",
+      "name": "Cuir",
+      "at": "hearth",
+      "in": [{ "id": "hide", "n": 2 }, { "id": "bark", "n": 1 }],
+      "out": { "id": "leather", "n": 1 },
+      "seconds": 6
+    },
+    {
+      "id": "gravel",
+      "name": "Gravier",
+      "at": "slab",
+      "in": [{ "id": "stone", "n": 1 }],
+      "out": { "id": "gravel", "n": 2 },
+      "seconds": 2
+    },
+    {
+      "id": "wool_cloth",
+      "name": "Toile de laine",
+      "at": "slab",
+      "in": [{ "id": "wool", "n": 3 }],
+      "out": { "id": "cloth", "n": 1 },
+      "seconds": 5
+    }
+  ],
+  "harvest": [
+    { "sheet": "VoxTree", "bonus": { "id": "seed_tree", "n": 1, "needs": "graines", "most": 20 } },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_iron",
+      "gives": { "id": "iron_ore", "n": 120 },
+      "hits": 120,
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_iron_mid",
+      "gives": { "id": "iron_ore", "n": 60 },
+      "hits": 60,
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_iron_low",
+      "gives": { "id": "iron_ore", "n": 30 },
+      "hits": 30,
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_coal",
+      "gives": { "id": "coal", "n": 120 },
+      "hits": 120,
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_coal_mid",
+      "gives": { "id": "coal", "n": 60 },
+      "hits": 60,
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_coal_low",
+      "gives": { "id": "coal", "n": 30 },
+      "hits": 30,
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
+    },
+    {
+      "sheet": "VoxFlower",
+      "label": "vox_crops_wheat*",
+      "gives": { "id": "grain", "n": 3 },
+      "hits": 3,
+      "regrow": 90
+    },
+    {
+      "sheet": "VoxTree",
+      "label": "vox_tree_pine*",
+      "gives": { "id": "wood", "n": 3 },
+      "also": { "id": "resin", "n": 3, "regrow": 120 },
+      "hits": 3,
+      "regrow": 240,
+      "wild": null,
+      "bonus": { "id": "seed_tree", "n": 1, "needs": "graines", "most": 20 },
+      "find": { "id": "root", "n": 2, "every": 8 },
+      "tool": { "item": "axe", "speed": 2 }
+    },
+    {
+      "sheet": "VoxFlower",
+      "label": "vox_flower_purple*",
+      "gives": { "id": "flax", "n": 2 },
+      "hits": 2,
+      "regrow": 60
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_clay",
+      "gives": { "id": "clay", "n": 120 },
+      "hits": 120,
+      "regrow": null,
+      "tool": { "item": "shovel", "speed": 2 }
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_clay_mid",
+      "gives": { "id": "clay", "n": 60 },
+      "hits": 60,
+      "regrow": null,
+      "tool": { "item": "shovel", "speed": 2 }
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_clay_low",
+      "gives": { "id": "clay", "n": 30 },
+      "hits": 30,
+      "regrow": null,
+      "tool": { "item": "shovel", "speed": 2 }
+    }
+  ],
+  "builds": [
+    {
+      "id": "fisher",
+      "name": "Cabane de pêche",
+      "building": "cabane_peche",
+      "look": "cabane_peche",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 3 }],
+      "places": 2,
+      "needWater": true,
+      "workshop": { "in": [], "out": [{ "id": "fish", "n": 2 }], "seconds": 15, "inCap": 1, "outCap": 12 }
+    },
+    {
+      "id": "fish_smoker",
+      "name": "Fumoir à poisson",
+      "building": "four_briques",
+      "look": "four_briques",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "fish", "n": 2 }, { "id": "wood", "n": 1 }],
+        "out": [{ "id": "smoked_fish", "n": 3 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 12
+      }
+    },
+    {
+      "id": "jetty",
+      "name": "Ponton",
+      "building": "ponton",
+      "look": "ponton",
+      "role": "decor",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 6 }],
+      "needWater": true
+    },
+    {
+      "id": "cabane_a",
+      "name": "Cabane de bois",
+      "building": "cabane_a",
+      "look": "cabane_a",
+      "role": "house",
+      "age": 2,
+      "seconds": 5,
+      "cost": [
+        { "id": "plank", "n": 8 },
+        { "id": "stone", "n": 4 },
+        { "id": "rope", "n": 2 },
+        { "id": "peg", "n": 2 },
+        { "id": "thatch", "n": 1 }
+      ],
+      "houses": 3
+    },
+    {
+      "id": "cabane_b",
+      "name": "Grande cabane de bois",
+      "building": "cabane_b",
+      "look": "cabane_b",
+      "role": "house",
+      "age": 2,
+      "seconds": 6,
+      "cost": [
+        { "id": "plank", "n": 10 },
+        { "id": "stone", "n": 6 },
+        { "id": "rope", "n": 3 },
+        { "id": "peg", "n": 3 },
+        { "id": "thatch", "n": 2 }
+      ],
+      "houses": 4
+    },
+    {
+      "id": "ropewalk",
+      "name": "Cordier",
+      "building": "cordier",
+      "look": "cordier",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "wood", "n": 12 }, { "id": "stone", "n": 6 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "fiber", "n": 3 }],
+        "out": [{ "id": "rope", "n": 1 }],
+        "seconds": 6,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "carpenter",
+      "name": "Charpentier",
+      "building": "charpentier",
+      "look": "charpentier",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "wood", "n": 15 }, { "id": "rope", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "wood", "n": 2 }],
+        "out": [{ "id": "plank", "n": 1 }, { "id": "sawdust", "n": 1 }],
+        "seconds": 5,
+        "inCap": 12,
+        "outCap": 8,
+        "byCap": 200
+      }
+    },
+    {
+      "id": "stonecutter",
+      "name": "Tailleur de pierre",
+      "building": "tailleur",
+      "look": "tailleur",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 10 }, { "id": "stone", "n": 6 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "stone", "n": 2 }],
+        "out": [{ "id": "cutstone", "n": 1 }],
+        "seconds": 8,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "engraver",
+      "name": "Préparateur",
+      "building": "graveur",
+      "look": "graveur",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 12 }, { "id": "rope", "n": 6 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "plank", "n": 1 }, { "id": "flax", "n": 1 }],
+        "out": [{ "id": "bark", "n": 2 }],
+        "seconds": 10,
+        "inCap": 6,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "relay",
+      "name": "Relais de porteurs",
+      "building": "relais",
+      "look": "relais",
+      "role": "relay",
+      "age": 2,
+      "seconds": 5,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 2 }, { "id": "peg", "n": 4 }],
+      "porters": 2
+    },
+    {
+      "id": "granary",
+      "name": "Grenier",
+      "building": "grenier",
+      "look": "grenier",
+      "role": "depot",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 20 }, { "id": "cutstone", "n": 8 }, { "id": "basket", "n": 2 }],
+      "capacity": 200
+    },
+    {
+      "id": "ironmine",
+      "name": "Mine de fer",
+      "building": "mine_fer",
+      "look": "mine_fer",
+      "role": "post",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
+      "places": 4,
+      "extractor": {
+        "item": "iron_ore",
+        "perMin": 10,
+        "restPerMin": 10,
+        "need": 4,
+        "radius": 4,
+        "fewCode": "few_iron"
+      }
+    },
+    {
+      "id": "coalmine",
+      "name": "Charbonnage",
+      "building": "mine_charbon",
+      "look": "mine_charbon",
+      "role": "post",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
+      "places": 4,
+      "extractor": {
+        "item": "coal",
+        "perMin": 10,
+        "restPerMin": 10,
+        "need": 4,
+        "radius": 4,
+        "fewCode": "few_coal"
+      }
+    },
+    {
+      "id": "claypit",
+      "name": "Glaisière",
+      "building": "glaisiere",
+      "look": "glaisiere",
+      "role": "post",
+      "age": 2,
+      "seconds": 6,
+      "cost": [
+        { "id": "plank", "n": 8 },
+        { "id": "cutstone", "n": 4 },
+        { "id": "rope", "n": 3 },
+        { "id": "bucket", "n": 1 }
+      ],
+      "places": 4,
+      "extractor": {
+        "item": "clay",
+        "perMin": 10,
+        "restPerMin": 10,
+        "need": 4,
+        "radius": 4,
+        "fewCode": "few_clay"
+      }
+    },
+    {
+      "id": "kiln",
+      "name": "Four à briques",
+      "building": "four_briques",
+      "look": "four_briques",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 7,
+      "cost": [{ "id": "plank", "n": 10 }, { "id": "cutstone", "n": 8 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "clay", "n": 2 }, { "id": "coal", "n": 1 }],
+        "out": [{ "id": "brick", "n": 3 }, { "id": "ash", "n": 1 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8,
+        "byCap": 80,
+        "aux": { "item": "sawdust", "saves": "coal", "n": 3 }
+      }
+    },
+    {
+      "id": "grinder",
+      "name": "Mortier",
+      "building": "mortier",
+      "look": "mortier",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "stone", "n": 4 }, { "id": "pot", "n": 1 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "coal", "n": 1 }, { "id": "clay", "n": 1 }],
+        "out": [{ "id": "soot", "n": 2 }],
+        "seconds": 10,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "flaxpicker",
+      "name": "Cueilleur de lin",
+      "building": "cueilleur_lin",
+      "look": "cueilleur_lin",
+      "role": "post",
+      "age": 2,
+      "seconds": 4,
+      "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 2 }],
+      "places": 3,
+      "extractor": { "item": "flax", "perMin": 10, "need": 6, "radius": 5, "fewCode": "few_flax" }
+    },
+    {
+      "id": "loom",
+      "name": "Métier à tisser",
+      "building": "metier_tisser",
+      "look": "metier_tisser",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 10 }, { "id": "rope", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "flax", "n": 3 }],
+        "out": [{ "id": "cloth", "n": 1 }],
+        "seconds": 9,
+        "inCap": 12,
+        "outCap": 8,
+        "aux": { "item": "ash", "saves": "flax", "n": 1 }
+      }
+    },
+    {
+      "id": "resintap",
+      "name": "Résinier",
+      "building": "resinier",
+      "look": "resinier",
+      "role": "post",
+      "age": 2,
+      "seconds": 4,
+      "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 2 }, { "id": "bucket", "n": 1 }],
+      "places": 3,
+      "extractor": { "item": "resin", "perMin": 6, "need": 6, "radius": 5, "fewCode": "few_pines" }
+    },
+    {
+      "id": "tarpit",
+      "name": "Fosse à goudron",
+      "building": "fosse_goudron",
+      "look": "fosse_goudron",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 6 }, { "id": "bucket", "n": 2 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "resin", "n": 2 }, { "id": "coal", "n": 1 }],
+        "out": [{ "id": "tar", "n": 1 }],
+        "seconds": 20,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "smelter_iron",
+      "name": "Bas fourneau (fer)",
+      "building": "bas_fourneau",
+      "look": "bas_fourneau",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 7,
+      "cost": [
+        { "id": "plank", "n": 12 },
+        { "id": "cutstone", "n": 8 },
+        { "id": "rope", "n": 4 },
+        { "id": "brick", "n": 10 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "iron_ore", "n": 2 }, { "id": "coal", "n": 1 }],
+        "out": [{ "id": "iron_ingot", "n": 1 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "hall",
+      "name": "Grande halle",
+      "building": "grande_halle",
+      "look": "grande_halle",
+      "role": "totem",
+      "age": 2,
+      "seconds": 150,
+      "cost": [
+        { "id": "plank", "n": 100 },
+        { "id": "cutstone", "n": 40 },
+        { "id": "bark", "n": 40 },
+        { "id": "brick", "n": 30 },
+        { "id": "iron_ingot", "n": 20 },
+        { "id": "cloth", "n": 20 },
+        { "id": "tar", "n": 20 }
+      ],
+      "max": 1,
+      "ageUp": 3,
+      "stages": [
+        {
+          "name": "Fondations",
+          "cost": [{ "id": "cutstone", "n": 40 }, { "id": "brick", "n": 30 }, { "id": "plank", "n": 20 }]
+        },
+        {
+          "name": "Charpente",
+          "cost": [{ "id": "plank", "n": 60 }, { "id": "iron_ingot", "n": 20 }, { "id": "tar", "n": 10 }]
+        },
+        {
+          "name": "Finitions",
+          "cost": [
+            { "id": "plank", "n": 20 },
+            { "id": "bark", "n": 40 },
+            { "id": "cloth", "n": 20 },
+            { "id": "tar", "n": 10 }
+          ]
+        }
+      ],
+      "near": { "of": "totem", "radius": 14 },
+      "aura": { "radius": 16, "bonus": 0.2 },
+      "rite": { "every": 120 }
+    },
+    {
+      "id": "nursery_tree",
+      "name": "Pépinière",
+      "building": "cabane_a",
+      "look": "cabane_a",
+      "role": "nursery",
+      "age": 2,
+      "seconds": 5,
+      "cost": [{ "id": "wood", "n": 10 }, { "id": "rope", "n": 2 }],
+      "planter": {
+        "item": "seed_tree",
+        "sheet": "VoxTree",
+        "label": "vox_tree_oak",
+        "perMin": 4,
+        "radius": 6,
+        "grow": 200
+      }
+    },
+    {
+      "id": "field",
+      "name": "Champ de blé",
+      "building": "cabane_a",
+      "look": "cabane_a",
+      "role": "nursery",
+      "age": 2,
+      "seconds": 5,
+      "cost": [{ "id": "wood", "n": 8 }, { "id": "rope", "n": 2 }],
+      "planter": {
+        "winterStop": true,
+        "item": "grain",
+        "sheet": "VoxFlower",
+        "label": "vox_crops_wheatStageB",
+        "perMin": 4,
+        "radius": 4,
+        "grow": 120
+      }
+    },
+    {
+      "id": "reaper",
+      "name": "Moissonneur",
+      "building": "poste_cueilleur",
+      "look": "poste_cueilleur",
+      "role": "post",
+      "age": 2,
+      "seconds": 3,
+      "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 2 }],
+      "places": 2,
+      "extractor": { "item": "grain", "perMin": 10, "need": 4, "radius": 5, "fewCode": "few_wheat" }
+    },
+    {
+      "id": "smokehouse",
+      "name": "Fumoir",
+      "building": "four_briques",
+      "look": "four_briques",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "meat", "n": 2 }, { "id": "wood", "n": 1 }],
+        "out": [{ "id": "smoked_meat", "n": 3 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 12
+      }
+    },
+    {
+      "id": "pen_goat",
+      "name": "Enclos de chèvres",
+      "building": "cabane_a",
+      "look": "cabane_a",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "fiber", "n": 4 }],
+        "out": [{ "id": "milk", "n": 2 }, { "id": "hide", "n": 1 }],
+        "seconds": 20,
+        "inCap": 16,
+        "outCap": 12
+      },
+      "herd": {
+        "kind": "goat",
+        "name": "Chèvres",
+        "max": 6,
+        "every": 6,
+        "buy": [{ "id": "fiber", "n": 10 }],
+        "radius": 30
+      }
+    },
+    {
+      "id": "pen_sheep",
+      "name": "Bergerie",
+      "building": "cabane_a",
+      "look": "cabane_a",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "fiber", "n": 4 }],
+        "out": [{ "id": "wool", "n": 2 }],
+        "seconds": 20,
+        "inCap": 16,
+        "outCap": 12
+      },
+      "herd": {
+        "kind": "sheep",
+        "name": "Moutons",
+        "max": 6,
+        "every": 6,
+        "buy": [{ "id": "fiber", "n": 10 }],
+        "radius": 30
+      }
+    },
+    {
+      "id": "henhouse",
+      "name": "Poulailler",
+      "building": "cabane_a",
+      "look": "cabane_a",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 2 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "grain", "n": 2 }],
+        "out": [{ "id": "egg", "n": 3 }],
+        "seconds": 20,
+        "inCap": 16,
+        "outCap": 12
+      },
+      "herd": {
+        "kind": "hen",
+        "name": "Poules",
+        "max": 8,
+        "every": 4,
+        "buy": [{ "id": "grain", "n": 4 }],
+        "radius": 30
+      }
+    },
+    {
+      "id": "stable",
+      "name": "Écurie",
+      "building": "cabane_a",
+      "look": "cabane_a",
+      "role": "decor",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 10 }, { "id": "rope", "n": 4 }],
+      "herd": {
+        "kind": "horse",
+        "name": "Chevaux",
+        "max": 4,
+        "every": 0,
+        "buy": [{ "id": "fiber", "n": 20 }],
+        "radius": 30
+      },
+      "haul": { "radius": 12, "load": 0.5, "speed": 0.25 }
+    },
+    {
+      "id": "quarry",
+      "name": "Carrière",
+      "building": "poste_pierres",
+      "look": "poste_pierres",
+      "role": "post",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 3 }],
+      "places": 4,
+      "extractor": {
+        "item": "stone",
+        "perMin": 10,
+        "restPerMin": 10,
+        "need": 4,
+        "radius": 4,
+        "vein": "vox_ore_stone",
+        "fewCode": "few_vein"
+      }
+    },
+    {
+      "id": "street_lamp",
+      "name": "Lampadaire",
+      "building": "torchere",
+      "look": "torchere",
+      "role": "decor",
+      "age": 2,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }],
+      "light": { "radius": 10 },
+      "appeal": 2
+    },
+    {
+      "id": "village_well",
+      "name": "Puits",
+      "building": "bourgade_well",
+      "look": "bourgade_well",
+      "role": "decor",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "cutstone", "n": 6 }, { "id": "rope", "n": 2 }],
+      "appeal": 5
+    },
+    {
+      "id": "pen_fence",
+      "name": "Barrière d'enclos",
+      "building": "bourgade_fence",
+      "look": "bourgade_fence",
+      "role": "decor",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 2 }],
+      "boost": { "radius": 3, "bonus": 0.2, "only": ["pen_goat", "pen_sheep", "henhouse"] }
+    },
+    {
+      "id": "fishing_quay",
+      "name": "Quai de pêche",
+      "building": "bourgade_quay",
+      "look": "bourgade_quay",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 10 }, { "id": "rope", "n": 2 }],
+      "needWater": true,
+      "places": 2,
+      "workshop": { "in": [], "out": [{ "id": "fish", "n": 1 }], "seconds": 12, "inCap": 1, "outCap": 8 }
+    }
+  ],
+  "objectives": [
+    { "id": "l_schools", "next": "l_iron" },
+    { "id": "m_bridge", "next": "m_ironfind" },
+    { "id": "p_totem", "next": "p_hall" },
+    {
+      "id": "m_ironfind",
+      "line": "minute",
+      "text": "Passe la rivière vers l'est. Touche le minerai bleu.",
+      "when": { "type": "seen", "item": "iron_ore" },
+      "next": "m_cabane"
+    },
+    {
+      "id": "m_cabane",
+      "line": "minute",
+      "text": "Bâtis une cabane de bois : 3 habitants de plus.",
+      "when": { "type": "built", "build": "cabane_a", "n": 1 },
+      "next": "m_carpenter"
+    },
+    {
+      "id": "m_carpenter",
+      "line": "minute",
+      "text": "Pose un charpentier : il fait des planches avec le bois (dépose-y du bois à la main pour la première).",
+      "when": { "type": "built", "build": "carpenter", "n": 1 },
+      "next": "m_relay"
+    },
+    {
+      "id": "m_relay",
+      "line": "minute",
+      "text": "Pose un relais de porteurs près de la réserve : ils nourrissent les ateliers.",
+      "when": { "type": "built", "build": "relay", "n": 1 },
+      "next": "m_plank"
+    },
+    {
+      "id": "m_plank",
+      "line": "minute",
+      "text": "Obtiens 10 planches sans les porter toi-même.",
+      "when": { "type": "produced", "item": "plank", "n": 10 },
+      "next": "m_ropemaker"
+    },
+    {
+      "id": "m_ropemaker",
+      "line": "minute",
+      "text": "Pose un cordier : fini la corde à la main.",
+      "when": { "type": "built", "build": "ropewalk", "n": 1 },
+      "next": "m_lin5"
+    },
+    {
+      "id": "m_engraver",
+      "line": "minute",
+      "text": "Pose un préparateur : il fait les fioles de sève.",
+      "when": { "type": "built", "build": "engraver", "n": 1 },
+      "next": "m_vial2"
+    },
+    {
+      "id": "m_granary",
+      "line": "minute",
+      "text": "Recherche le grenier, puis bâtis-en un.",
+      "when": { "type": "built", "build": "granary", "n": 1 },
+      "next": "m_charbon"
+    },
+    {
+      "id": "m_mines",
+      "line": "minute",
+      "text": "Recherche les mines.",
+      "when": { "type": "unlocked", "unlock": "mines" },
+      "next": "m_mine"
+    },
+    {
+      "id": "m_mine",
+      "line": "minute",
+      "text": "Pose une mine de fer sur le minerai, avec une hutte et une réserve à côté.",
+      "when": { "type": "built", "build": "ironmine", "n": 1 },
+      "next": "m_kiln"
+    },
+    {
+      "id": "m_coal",
+      "line": "minute",
+      "text": "Pose une mine de charbon sur le charbon, tout près.",
+      "when": { "type": "built", "build": "coalmine", "n": 1 },
+      "next": "m_terre"
+    },
+    {
+      "id": "m_clay",
+      "line": "minute",
+      "text": "Trouve l'argile, dans la prairie fleurie : pose une glaisière dessus.",
+      "when": { "type": "built", "build": "claypit", "n": 1 },
+      "next": "m_grinder"
+    },
+    {
+      "id": "m_kiln",
+      "line": "minute",
+      "text": "Pose un four à briques : 2 argiles et 1 charbon font 2 briques.",
+      "when": { "type": "built", "build": "kiln", "n": 1 },
+      "next": "m_brick"
+    },
+    {
+      "id": "m_brick",
+      "line": "minute",
+      "text": "Fais 10 briques : il en faut pour le bas fourneau.",
+      "when": { "type": "produced", "item": "brick", "n": 10 },
+      "next": "m_bloomery"
+    },
+    {
+      "id": "m_bloomery",
+      "line": "minute",
+      "text": "Pose un bas fourneau à moins de 10 cases de la réserve.",
+      "when": { "type": "built", "build": "smelter_iron", "n": 1 },
+      "next": "m_iron"
+    },
+    {
+      "id": "m_iron",
+      "line": "minute",
+      "text": "Sors ton premier lingot de fer.",
+      "when": { "type": "produced", "item": "iron_ingot", "n": 1 },
+      "next": "m_tools"
+    },
+    {
+      "id": "m_tools",
+      "line": "minute",
+      "text": "Recherche les outils de fer : tous les postes vont plus vite.",
+      "when": { "type": "unlocked", "unlock": "outils_fer" },
+      "next": "m_tissage"
+    },
+    {
+      "id": "m_flax",
+      "line": "minute",
+      "text": "Pose un cueilleur de lin au milieu des fleurs violettes.",
+      "when": { "type": "built", "build": "flaxpicker", "n": 1 },
+      "next": "m_loom"
+    },
+    {
+      "id": "m_loom",
+      "line": "minute",
+      "text": "Pose un métier à tisser : 3 lins font 1 toile.",
+      "when": { "type": "built", "build": "loom", "n": 1 },
+      "next": "m_cloth"
+    },
+    {
+      "id": "m_cloth",
+      "line": "minute",
+      "text": "Fais 10 toiles : la Grande halle en demandera.",
+      "when": { "type": "produced", "item": "cloth", "n": 10 },
+      "next": "m_barrow"
+    },
+    {
+      "id": "m_barrow",
+      "line": "minute",
+      "text": "Recherche la brouette : les porteurs prennent 15 pièces.",
+      "when": { "type": "unlocked", "unlock": "brouette" },
+      "next": "m_goudron"
+    },
+    {
+      "id": "m_resin",
+      "line": "minute",
+      "text": "Pose un résinier au milieu des pins.",
+      "when": { "type": "built", "build": "resintap", "n": 1 },
+      "next": "m_tarpit"
+    },
+    {
+      "id": "m_tarpit",
+      "line": "minute",
+      "text": "Pose une fosse à goudron : 2 résines et 1 charbon font 1 goudron.",
+      "when": { "type": "built", "build": "tarpit", "n": 1 },
+      "next": "m_tar"
+    },
+    {
+      "id": "m_tar",
+      "line": "minute",
+      "text": "Sors ton premier goudron.",
+      "when": { "type": "produced", "item": "tar", "n": 1 },
+      "next": "m_halle"
+    },
+    {
+      "id": "l_iron",
+      "line": "long",
+      "text": "5 lingots de fer par minute : une mine, du charbon, un fourneau.",
+      "when": { "type": "rate", "item": "iron_ingot", "perMin": 5 },
+      "next": "l_brick"
+    },
+    {
+      "id": "l_brick",
+      "line": "long",
+      "text": "8 briques par minute sans toi.",
+      "when": { "type": "rate", "item": "brick", "perMin": 8 },
+      "next": "l_people"
+    },
+    {
+      "id": "l_people",
+      "line": "long",
+      "text": "Un hameau de 12 habitants.",
+      "when": { "type": "population", "n": 12 },
+      "next": "l_bread"
+    },
+    {
+      "id": "m_lin5",
+      "line": "minute",
+      "text": "La sève veut du lin. Les fleurs bleues, au nord. Rapportes-en 5.",
+      "when": { "type": "produced", "item": "flax", "n": 5 },
+      "next": "m_engraver"
+    },
+    {
+      "id": "m_vial2",
+      "line": "minute",
+      "text": "L'ocre ne suffit plus. Prépare 5 fioles de sève.",
+      "when": { "type": "produced", "item": "bark", "n": 5 },
+      "next": "m_basket"
+    },
+    {
+      "id": "m_basket",
+      "line": "minute",
+      "text": "Fabrique 2 paniers sur la pierre plate : le grenier en demande, pour ranger le grain.",
+      "when": { "type": "crafted", "recipe": "basket", "n": 2 },
+      "next": "m_granary"
+    },
+    {
+      "id": "m_charbon",
+      "line": "minute",
+      "text": "Cette pierre noire brûle. Apprends pourquoi.",
+      "when": { "type": "unlocked", "unlock": "charbon" },
+      "next": "m_coal"
+    },
+    {
+      "id": "m_terre",
+      "line": "minute",
+      "text": "Ma terre se fend. Apprends la bonne.",
+      "when": { "type": "unlocked", "unlock": "terre_cuite" },
+      "next": "m_clay"
+    },
+    {
+      "id": "m_grinder",
+      "line": "minute",
+      "text": "Le noir s'écrase et se garde. Pose un mortier.",
+      "when": { "type": "built", "build": "grinder", "n": 1 },
+      "next": "m_soot"
+    },
+    {
+      "id": "m_soot",
+      "line": "minute",
+      "text": "5 fioles de suie. Tu vas te salir.",
+      "when": { "type": "produced", "item": "soot", "n": 5 },
+      "next": "m_mines"
+    },
+    {
+      "id": "m_tissage",
+      "line": "minute",
+      "text": "Le lin devient toile. Recherche le tissage.",
+      "when": { "type": "unlocked", "unlock": "tissage" },
+      "next": "m_flax"
+    },
+    {
+      "id": "m_goudron",
+      "line": "minute",
+      "text": "Les pins pleurent de la résine. Recherche le goudron.",
+      "when": { "type": "unlocked", "unlock": "goudron" },
+      "next": "m_resin"
+    },
+    {
+      "id": "m_halle",
+      "line": "minute",
+      "text": "Un toit commun pour tout le monde. Recherche la Grande halle.",
+      "when": { "type": "unlocked", "unlock": "halle" },
+      "next": "m_hall"
+    },
+    {
+      "id": "m_hall",
+      "line": "minute",
+      "text": "Rassemble le nécessaire et bâtis la Grande halle.",
+      "when": { "type": "built", "build": "hall", "n": 1 }
+    },
+    {
+      "id": "p_hall",
+      "line": "phase",
+      "text": "Le hameau devient bourg : bâtis la Grande halle.",
+      "when": { "type": "age", "n": 3 }
+    },
+    {
+      "id": "l_bread",
+      "line": "long",
+      "text": "10 pains par minute : un village qui mange, c'est un village qui reste.",
+      "when": { "type": "rate", "item": "bread", "perMin": 10 }
+    }
+  ],
+  "unlocks": [
+    {
+      "id": "peche",
+      "name": "La pêche",
+      "text": "La rivière nourrit aussi le village.",
+      "cost": [{ "id": "tablet", "n": 4 }],
+      "needs": ["cuisson"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["fisher", "fish_smoker", "jetty", "fishing_quay"] }
+    },
+    {
+      "id": "grenier",
+      "name": "Le grenier",
+      "text": "Un grand magasin de 200 pièces pour garder le surplus des ateliers.",
+      "cost": [{ "id": "bark", "n": 10 }],
+      "seconds": 3,
+      "effects": { "builds": ["granary", "pen_fence"] }
+    },
+    {
+      "id": "charbon",
+      "name": "Le charbon",
+      "text": "La pierre noire brûle : on peut la creuser, et poser un charbonnage.",
+      "cost": [{ "id": "bark", "n": 8 }, { "id": "tablet", "n": 5 }],
+      "seconds": 3,
+      "effects": { "ores": ["coal"], "builds": ["coalmine"] }
+    },
+    {
+      "id": "tissage",
+      "name": "Le tissage",
+      "text": "Le lin devient de la toile : un métier à tisser.",
+      "cost": [{ "id": "bark", "n": 12 }],
+      "seconds": 3,
+      "effects": { "builds": ["loom"] }
+    },
+    {
+      "id": "grande_cabane",
+      "name": "La grande cabane",
+      "text": "Quatre habitants sous un même toit.",
+      "cost": [{ "id": "bark", "n": 12 }],
+      "seconds": 3,
+      "effects": { "builds": ["cabane_b"] }
+    },
+    {
+      "id": "sentier_dame",
+      "name": "Le sentier damé",
+      "text": "La terre est tassée : les habitants marchent 40 % plus vite sur les sentiers.",
+      "cost": [{ "id": "bark", "n": 15 }],
+      "seconds": 3,
+      "effects": { "walk": 0.4 }
+    },
+    {
+      "id": "terre_cuite",
+      "name": "La terre cuite",
+      "text": "L'argile se creuse et passe au feu : glaisière, four à briques et mortier.",
+      "cost": [{ "id": "bark", "n": 15 }, { "id": "tablet", "n": 5 }],
+      "needs": ["grenier"],
+      "seconds": 3,
+      "effects": { "ores": ["clay"], "builds": ["claypit", "kiln", "grinder"] }
+    },
+    {
+      "id": "brouette",
+      "name": "La brouette",
+      "text": "Les porteurs prennent 15 pièces par trajet.",
+      "cost": [{ "id": "bark", "n": 20 }, { "id": "soot", "n": 10 }],
+      "needs": ["hotte"],
+      "seconds": 3,
+      "effects": { "carry": 15 }
+    },
+    {
+      "id": "mines",
+      "name": "Les mines",
+      "text": "Mine de fer et bas fourneau : on creuse le métal.",
+      "cost": [{ "id": "bark", "n": 25 }, { "id": "soot", "n": 10 }],
+      "needs": ["charbon", "terre_cuite"],
+      "seconds": 3,
+      "effects": { "ores": ["iron_ore"], "builds": ["ironmine", "smelter_iron"] }
+    },
+    {
+      "id": "goudron",
+      "name": "Le goudron",
+      "text": "La résine cuite rend tout étanche : un résinier et une fosse à goudron.",
+      "cost": [{ "id": "bark", "n": 20 }, { "id": "soot", "n": 15 }],
+      "needs": ["mines"],
+      "seconds": 3,
+      "effects": { "builds": ["resintap", "tarpit"] }
+    },
+    {
+      "id": "outils_fer",
+      "name": "Les outils de fer",
+      "text": "Tous les postes et toutes les mines travaillent 50 % plus vite.",
+      "cost": [{ "id": "bark", "n": 20 }, { "id": "soot", "n": 20 }],
+      "needs": ["mines"],
+      "seconds": 3,
+      "effects": { "posts": 0.5 }
+    },
+    {
+      "id": "toits_goudron",
+      "name": "Les toits goudronnés",
+      "text": "Le goudron rend les toits étanches : chaque logis loge 1 habitant de plus.",
+      "cost": [{ "id": "bark", "n": 15 }, { "id": "soot", "n": 15 }],
+      "needs": ["goudron"],
+      "seconds": 3,
+      "effects": { "houses": 1 }
+    },
+    {
+      "id": "halle",
+      "name": "La Grande halle",
+      "text": "Le hameau mérite un toit commun, assez grand pour tous.",
+      "cost": [{ "id": "bark", "n": 25 }, { "id": "soot", "n": 25 }],
+      "needs": ["outils_fer", "terre_cuite"],
+      "seconds": 3,
+      "effects": { "builds": ["hall"] }
+    },
+    {
+      "id": "graines",
+      "name": "Les graines",
+      "text": "Les arbres coupés laissent des graines. La pépinière les plante : les arbres ne repoussent que là.",
+      "cost": [{ "id": "tablet", "n": 6 }],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["nursery_tree"] }
+    },
+    {
+      "id": "semailles",
+      "name": "Les semailles",
+      "text": "Semer le blé dans un champ et le moissonner.",
+      "cost": [{ "id": "tablet", "n": 6 }],
+      "needs": ["graines"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["field", "reaper"] }
+    },
+    {
+      "id": "fumage",
+      "name": "Le fumage",
+      "text": "Un fumoir garde la viande : elle se conserve des semaines.",
+      "cost": [{ "id": "tablet", "n": 5 }],
+      "needs": ["cuisson"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["smokehouse"] }
+    },
+    {
+      "id": "elevage",
+      "name": "L'élevage",
+      "text": "Un enclos de chèvres, un fumoir : la viande et le lait se gardent.",
+      "cost": [{ "id": "tablet", "n": 4 }, { "id": "smoked_meat", "n": 6 }],
+      "needs": ["semailles", "fumage"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["pen_goat", "pen_sheep", "henhouse", "stable"] }
+    },
+    {
+      "id": "lampes",
+      "name": "Lampadaires",
+      "text": "300 bois coupés : le village apprend à s'éclairer la nuit.",
+      "cost": [],
+      "seconds": 1,
+      "age": 2,
+      "auto": { "type": "produced", "item": "wood", "n": 300 },
+      "effects": { "builds": ["street_lamp"] }
+    }
+  ],
+  "texts": {
+    "item_use_iron_axe": "Coupe les arbres 3 fois plus vite, 1 de plus à chaque geste.",
+    "item_use_iron_pickaxe": "Casse la pierre et les minerais 3 fois plus vite, 1 de plus à chaque geste.",
+    "item_use_iron_sickle": "Coupe les plantes 3 fois plus vite, 1 de plus à chaque geste.",
+    "item_use_iron_shovel": "Creuse l’argile 3 fois plus vite, 1 de plus à chaque geste.",
+    "item_use_charcoal": "Briquettes à la place du charbon, et fonte du bronze.",
+    "item_use_leather": "Poignées des bons outils.",
+    "item_use_gravel": "Chemins de gravier, et béton plus tard.",
+    "ui_path_gravel": "Gravier",
+    "ui_path_flagstone": "Dalles",
+    "ui_path_asphalt": "Asphalte",
+    "ui_path_speed": "Marche × {n}",
+    "no_beasts": "Enclos vide : attrape ou achète deux bêtes.",
+    "pen_full": "L'enclos est plein.",
+    "cant_buy_beasts": "Il te manque de quoi payer deux bêtes.",
+    "no_wild_beast": "Pas assez de {item} sauvages près d'ici.",
+    "ui_wolves_near": "Des loups rôdent près d'un enclos. Avant la nuit : une barrière, une lumière, ou restes-y.",
+    "ui_wolves_took": "Les loups ont pris une bête cette nuit.",
+    "ui_wolves_away": "Les loups sont repartis : l'enclos était gardé.",
+    "ui_beast_born": "Une bête est née à l'enclos."
+  },
+  "biomes": [
+    {
+      "id": "meadow",
+      "name": "Prairie",
+      "home": true,
+      "gives": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }, { "id": "stone", "n": 2 }]
+    },
+    {
+      "id": "forest",
+      "name": "Grande forêt",
+      "gives": [{ "id": "wood", "n": 8 }, { "id": "resin", "n": 3 }, { "id": "meat", "n": 2 }]
+    },
+    {
+      "id": "hills",
+      "name": "Collines",
+      "gives": [{ "id": "iron_ore", "n": 4 }, { "id": "coal", "n": 4 }, { "id": "stone", "n": 4 }]
+    },
+    {
+      "id": "marsh",
+      "name": "Marais",
+      "gives": [{ "id": "clay", "n": 5 }, { "id": "flax", "n": 4 }, { "id": "root", "n": 2 }]
+    }
+  ],
+  "parts": [
+    {
+      "id": "porthole",
+      "name": "Hublot",
+      "age": 2,
+      "item": "porthole_broken",
+      "fixed": "porthole_fixed",
+      "distance": [2, 3],
+      "angle": 160,
+      "text": "Rond comme la lune. À travers lui, on voyait les étoiles."
+    }
+  ],
+  "relics": [
+    {
+      "id": "relic_oven",
+      "name": "Four oublié",
+      "age": 2,
+      "kind": "ruin",
+      "distance": [2, 4],
+      "gives": [{ "id": "brick", "n": 6 }],
+      "text": "Un four effondré, des briques encore bonnes."
+    },
+    {
+      "id": "relic_roots",
+      "name": "Grotte aux racines",
+      "age": 2,
+      "kind": "cave",
+      "distance": [3, 4],
+      "gives": [{ "id": "resin", "n": 6 }],
+      "text": "Les racines pendent du plafond. Elles sentent le miel."
+    }
+  ],
+  "neighbours": [
+    {
+      "id": "reed_fishers",
+      "name": "Les Pêcheurs des Roseaux",
+      "age": 2,
+      "biome": "marsh",
+      "distance": [3, 4],
+      "wants": [{ "id": "rope", "n": 6 }, { "id": "plank", "n": 4 }],
+      "gives": [{ "id": "clay", "n": 8 }, { "id": "flax", "n": 4 }],
+      "trust": 3,
+      "text": "Ils vivent sur l'eau et manquent de planches."
+    },
+    {
+      "id": "forest_folk",
+      "name": "Les Gens de la Forêt",
+      "age": 2,
+      "biome": "forest",
+      "distance": [3, 5],
+      "wants": [{ "id": "cutstone", "n": 4 }, { "id": "rope", "n": 4 }],
+      "gives": [{ "id": "resin", "n": 6 }, { "id": "meat", "n": 4 }],
+      "trust": 3,
+      "text": "Ils connaissent chaque arbre, mais la pierre leur manque."
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "house_row",
+      "name": "Rangée de huttes",
+      "age": 2,
+      "builds": [
+        { "build": "hut", "dx": 0, "dy": 0 },
+        { "build": "hut", "dx": 2, "dy": 0 },
+        { "build": "hut", "dx": 4, "dy": 0 }
+      ],
+      "paths": [
+        { "x": 0, "y": 1 },
+        { "x": 1, "y": 1 },
+        { "x": 2, "y": 1 },
+        { "x": 3, "y": 1 },
+        { "x": 4, "y": 1 }
+      ]
+    },
+    {
+      "id": "road_piece",
+      "name": "Bout de route",
+      "age": 2,
+      "builds": [],
+      "paths": [
+        { "x": 0, "y": 0 },
+        { "x": 1, "y": 0 },
+        { "x": 2, "y": 0 },
+        { "x": 3, "y": 0 },
+        { "x": 4, "y": 0 },
+        { "x": 5, "y": 0 },
+        { "x": 6, "y": 0 },
+        { "x": 7, "y": 0 }
+      ]
+    },
+    {
+      "id": "small_quarter",
+      "name": "Petit quartier",
+      "age": 2,
+      "builds": [
+        { "build": "hut", "dx": 0, "dy": 0 },
+        { "build": "hut", "dx": 2, "dy": 0 },
+        { "build": "campfire", "dx": 4, "dy": 0 },
+        { "build": "woodpile", "dx": 0, "dy": 2 }
+      ],
+      "paths": [
+        { "x": 0, "y": 1 },
+        { "x": 1, "y": 1 },
+        { "x": 2, "y": 1 },
+        { "x": 3, "y": 1 },
+        { "x": 4, "y": 1 }
+      ]
+    }
+  ],
+  "levelCosts": [{ "id": "2", "cost": [{ "id": "plank", "n": 6 }, { "id": "cutstone", "n": 4 }] }]
+}

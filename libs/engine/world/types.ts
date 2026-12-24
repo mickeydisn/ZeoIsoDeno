@@ -5,27 +5,7 @@
  */
 import type { MapFiles } from "../generator/map/types.ts";
 
-/**
- * What the game saves for a changed tile (Tile.toDeltaJson, without x and y):
- * only the keys that differ from the generated tile.
- */
-export interface DeltaData {
-  lvl?: number;
-  /** RGBA (or RGB). */
-  color?: number[];
-  isBlock?: boolean;
-  isFrise?: boolean;
-  items?: unknown[];
-  /** An object adds or replaces a box; null removes it. */
-  itemsBox?: unknown | null;
-}
-
-/** A saved tile, world coordinates. `data` is null for a row saved without data. */
-export interface TileDelta {
-  x: number;
-  y: number;
-  data: DeltaData | null;
-}
+export type { DeltaData, TileDelta } from "../map/types.ts";
 
 /** A chunk with saved tiles. */
 export interface ChunkSummary {

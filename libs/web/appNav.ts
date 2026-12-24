@@ -12,12 +12,15 @@
 import { SERVER_PORT } from "@iso-engine/config/paths.ts";
 import { h } from "./dom.ts";
 
-/** Menu sections, in order: they follow the folder prefixes (game-, asset-, generator-, tools-). */
+/** Menu sections, in order: what you do there, not the folder prefix. */
 export const APP_SECTIONS = [
   "Game",
-  "Assets",
-  "Generators",
-  "Old tools",
+  "Asset",
+  "2D Asset Creator",
+  "3D Asset Creator",
+  "Game Engine Config",
+  "Building",
+  "Other",
 ] as const;
 export type AppSection = typeof APP_SECTIONS[number];
 
@@ -46,7 +49,15 @@ export const APP_LINKS: readonly AppLink[] = [
     icon: "🎮",
     name: "Iso game",
     path: "/game-iso/indexIso.html",
-    hint: "The map, 2D canvas",
+    hint: "Version 1: the map, 2D canvas",
+    section: "Game",
+  },
+  {
+    id: "game-iso2",
+    icon: "🕹️",
+    name: "Iso game 2",
+    path: "/game-iso2/",
+    hint: "Version 2, in progress: the full game, in 2D iso",
     section: "Game",
   },
   {
@@ -58,52 +69,12 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game",
   },
   {
-    id: "game-world3d",
-    icon: "🏔️",
-    name: "3D World",
-    path: "/game-world3d/",
-    hint: "Create a new world and walk it in 3D",
-    section: "Game",
-  },
-  {
-    id: "asset-sheet-editor",
-    icon: "✏️",
-    name: "Sheet Editor",
-    path: "/asset-sheet-editor/",
-    hint: "Move, scale, flip, colour cells; writes _fixed.png",
-    section: "Assets",
-  },
-  {
-    id: "asset-composer",
-    icon: "🎞️",
-    name: "Row Composer",
-    path: "/asset-composer/",
-    hint: "Cut images into 224px rows",
-    section: "Assets",
-  },
-  {
-    id: "asset-voxel-rigger",
-    icon: "🧍",
-    name: "Voxel Rigger",
-    path: "/asset-voxel-rigger/",
-    hint: "Pose a voxel character, export 8-direction animation sheets",
-    section: "Assets",
-  },
-  {
-    id: "asset-voxel-env",
-    icon: "🌲",
-    name: "Voxel Environment",
-    path: "/asset-voxel-env/",
-    hint: "Procedural trees, rocks and plants: models, variants, sheets",
-    section: "Assets",
-  },
-  {
-    id: "asset-voxel-building",
-    icon: "🏢",
-    name: "Voxel Building",
-    path: "/asset-voxel-building/",
-    hint: "3D buildings: a kit per layer of a building config, tiles and the whole building",
-    section: "Assets",
+    id: "add-asset",
+    icon: "🧭",
+    name: "Add an asset",
+    path: "/home/add-asset.html",
+    hint: "Step by step, from a picture to the game",
+    section: "Asset",
   },
   {
     id: "asset-manager",
@@ -111,7 +82,63 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "Asset Manager",
     path: "/asset-manager/",
     hint: "Sheets and asset configs",
-    section: "Assets",
+    section: "Asset",
+  },
+  {
+    id: "generator-sound",
+    icon: "🔊",
+    name: "Sound Workshop",
+    path: "/generator-sound/",
+    hint: "Sound effects made by calculation: layers, frequencies, a scene, WAV export",
+    section: "Asset",
+  },
+  {
+    id: "asset-sheet-editor",
+    icon: "✏️",
+    name: "Sheet Editor",
+    path: "/asset-sheet-editor/",
+    hint: "Move, scale, flip, colour cells; writes _fixed.png",
+    section: "2D Asset Creator",
+  },
+  {
+    id: "asset-composer",
+    icon: "🎞️",
+    name: "Row Composer",
+    path: "/asset-composer/",
+    hint: "Cut images into 224px rows",
+    section: "2D Asset Creator",
+  },
+  {
+    id: "asset-voxel-rigger",
+    icon: "🧍",
+    name: "Voxel Rigger",
+    path: "/asset-voxel-rigger/",
+    hint: "Pose a voxel character, export 8-direction animation sheets",
+    section: "3D Asset Creator",
+  },
+  {
+    id: "asset-voxel-env",
+    icon: "🌲",
+    name: "Voxel Environment",
+    path: "/asset-voxel-env/",
+    hint: "Procedural trees, rocks and plants: models, variants, sheets",
+    section: "3D Asset Creator",
+  },
+  {
+    id: "asset-voxel-building",
+    icon: "🛖",
+    name: "Voxel Building",
+    path: "/asset-voxel-building/",
+    hint: "Every single building of the 3D game: view, colours, 2D iso sheet",
+    section: "3D Asset Creator",
+  },
+  {
+    id: "game-rules",
+    icon: "📜",
+    name: "Game Rules",
+    path: "/game-rules/",
+    hint: "Items, recipes, buildings, research and objectives of the game, with the production chain",
+    section: "Game Engine Config",
   },
   {
     id: "generator-map",
@@ -119,23 +146,7 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "Map Generator",
     path: "/generator-map/",
     hint: "Terrain of the world: noise, relief, biomes, items",
-    section: "Generators",
-  },
-  {
-    id: "generator-building",
-    icon: "🏗️",
-    name: "Building Config Editor",
-    path: "/generator-building/",
-    hint: "Edge types, layers and tiles",
-    section: "Generators",
-  },
-  {
-    id: "generator-building-asset",
-    icon: "🧱",
-    name: "Building Asset Editor",
-    path: "/generator-building-asset/",
-    hint: "The assets of each tile of a building, with random variants",
-    section: "Generators",
+    section: "Game Engine Config",
   },
   {
     id: "generator-city",
@@ -143,7 +154,39 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "City Config Editor",
     path: "/generator-city/",
     hint: "Roads and buildings of a city, on a preview map",
-    section: "Generators",
+    section: "Game Engine Config",
+  },
+  {
+    id: "generator-building-graph",
+    icon: "🏗️",
+    name: "Building Graph",
+    path: "/generator-building-graph/",
+    hint: "1. Where the walls, fences and paths of a building may grow",
+    section: "Building",
+  },
+  {
+    id: "asset-voxel-building-kit",
+    icon: "🏢",
+    name: "3D Building Kits",
+    path: "/asset-voxel-building-kit/",
+    hint: "2. The shape of one layer, in several colours, and its 2D version",
+    section: "Building",
+  },
+  {
+    id: "asset-building-kit",
+    icon: "🧱",
+    name: "2D Building Kits",
+    path: "/asset-building-kit/",
+    hint: "3. The pictures of one layer: walls, corners, doors",
+    section: "Building",
+  },
+  {
+    id: "building-config",
+    icon: "🏠",
+    name: "Building Config",
+    path: "/building-config/",
+    hint: "4. A graph + kits + colours + growth: a building of the game",
+    section: "Building",
   },
   {
     id: "generator-animation",
@@ -152,24 +195,50 @@ export const APP_LINKS: readonly AppLink[] = [
     path: "/generator-animation/",
     hint:
       "Character variants of the reference animations: colour, size, style of each body part",
-    section: "Generators",
+    section: "Other",
   },
   {
     id: "other-tools",
     icon: "🧰",
-    name: "Old tools",
+    name: "Other Tools",
     path: "/other-tools/",
     hint: "Older sprite sheet tools (pallet)",
-    section: "Old tools",
+    section: "Other",
   },
 ];
 
-/** URL of an app: same origin on the main server, else the main server's port. */
+/** The 3D links, served only when the 3D is there (serve3d.ts). */
+export const MENU_3D_PATH = "/apps/menu-3d.json";
+
+/** APP_LINKS, with the links of the 3D after the game's when the server has it. */
+export async function allAppLinks(): Promise<readonly AppLink[]> {
+  // Asked to the server of this page; an app alone on its own port asks the main server.
+  const read = (url: string): Promise<AppLink[] | null> => fetch(url).then((r) => r.status === 200 ? r.json() : null).catch(() => null);
+  await askServer();
+  const main = appHref(MENU_3D_PATH);
+  const extra = await read(MENU_3D_PATH) ?? (main === MENU_3D_PATH ? null : await read(main)) ?? [];
+  const at = APP_LINKS.findIndex((a) => a.id === "game-world") + 1;
+  return [...APP_LINKS.slice(0, at), ...extra, ...APP_LINKS.slice(at)];
+}
+
+let servedHere = false;
+let asked: Promise<void> | null = null;
+
+/** Asks the server of this page, once, whether it serves every app (libs/server/webApp.ts appsAnswers). */
+export function askServer(): Promise<void> {
+  return asked ??= fetch("/apps/server.json")
+    .then((r) => r.status === 200 ? r.json() : null)
+    .then((j) => void (servedHere = j?.main === true))
+    .catch(() => {});
+}
+
+/** URL of an app: same origin when it serves it (askServer, or the main server's port), else the main server's port. */
 export function appHref(
   path: string,
   loc: { protocol: string; hostname: string; port: string } = location,
+  here = servedHere,
 ): string {
-  if (loc.port === String(SERVER_PORT)) return path;
+  if (here || loc.port === String(SERVER_PORT)) return path;
   return `${loc.protocol}//${loc.hostname}:${SERVER_PORT}${path}`;
 }
 
@@ -235,26 +304,32 @@ export function mountAppNav(current: string): void {
     ),
     h("span", { class: "app-link-name" }, HOME_LINK.name),
   ));
-  for (const section of APP_SECTIONS) {
-    menu.append(h("div", { class: "app-nav-sec" }, section));
-    for (const app of APP_LINKS.filter((a) => a.section === section)) {
-      const isCurrent = app.id === current;
-      menu.append(h(
-        "a",
-        {
-          class: isCurrent ? "app-link is-current" : "app-link",
-          href: isCurrent ? "./" : appHref(app.path),
-          attrs: isCurrent ? { "aria-current": "page" } : {},
-        },
-        h(
-          "span",
-          { class: "app-link-icon", attrs: { "aria-hidden": "true" } },
-          app.icon,
-        ),
-        h("span", { class: "app-link-name" }, app.name),
-      ));
+  const fill = (links: readonly AppLink[]) => {
+    menu.querySelectorAll(":scope > :not(.app-link-home)").forEach((el) => el.remove());
+    if (!atHome) menu.querySelector("a")!.href = appHref(HOME_LINK.path);
+    for (const section of APP_SECTIONS) {
+      menu.append(h("div", { class: "app-nav-sec" }, section));
+      for (const app of links.filter((a) => a.section === section)) {
+        const isCurrent = app.id === current;
+        menu.append(h(
+          "a",
+          {
+            class: isCurrent ? "app-link is-current" : "app-link",
+            href: isCurrent ? "./" : appHref(app.path),
+            attrs: isCurrent ? { "aria-current": "page" } : {},
+          },
+          h(
+            "span",
+            { class: "app-link-icon", attrs: { "aria-hidden": "true" } },
+            app.icon,
+          ),
+          h("span", { class: "app-link-name" }, app.name),
+        ));
+      }
     }
-  }
+  };
+  fill(APP_LINKS);
+  void allAppLinks().then(fill);
 
   const nav = h(
     "nav",

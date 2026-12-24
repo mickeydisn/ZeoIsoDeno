@@ -7,13 +7,12 @@
  *
  * Units: tiles (x, y), levels (z). Each part draws from its own seed.
  */
-import { pick, pickInt, sub, subRng } from "../params.ts";
+import { pick, pickInt, sub, subRng, str } from "../params.ts";
 import type { Archetype } from "../archetypes.ts";
 import type { HullPrim, ParamTree, Primitive, Vec3 } from "../types.ts";
 
 const DEG = Math.PI / 180;
 const GOLDEN = 137.5 * DEG;
-const str = (v: unknown, fallback: string): string => (typeof v === "string" ? v : fallback);
 
 /** The shape options of a block, drawn once per rock (all its blocks look alike). */
 interface BlockShape {
@@ -123,4 +122,28 @@ export const rock: Archetype = {
   },
 };
 
-export const ROCK_ARCHETYPES: Archetype[] = [rock];
+/**
+ * A tile of ore on the ground: lumps lying side by side, half in the earth, in three tones. They stand on a
+ * loose grid, pushed about and a little over the tile's edges, so a field of these tiles has no visible squares.
+ */
+export const ore: Archetype = {
+  id: "ore",
+  label: "Ore (lumps lying on the ground, one tile)",
+  defaults: { count: 9, size: [0.09, 0.165], flat: 0.7, spread: 0.45, sink: 0.3, shade: { faceJitter: 0.06, heightAO: 0.1 } },
+  palette: { ore: "#56687c", oreLight: "#8296aa", oreDark: "#39434f" },
+  generate(params, seed) {
+    const rng = subRng(seed, "ore"), sink = pick(params.sink, rng, 0.3), n = Math.max(1, pickInt(params.count, rng, 20)), spread = pick(params.spread, rng, 1.12);
+    const side = Math.ceil(Math.sqrt(n)), step = spread / side, prims: Primitive[] = [];
+    // the empty places of the grid are drawn too, so they fall anywhere
+    const places = Array.from({ length: side * side }, (_, i) => ({ i, k: rng() })).sort((a, b) => a.k - b.k).slice(0, n);
+    const shape: BlockShape = { sides: 5, taper: 0.45, jitter: 0.22, stretch: 1, cuts: 0, bevel: 0.2, tilt: 50, under: 0 };
+    for (const { i } of places) {
+      const r = pick(params.size, rng, 0.1), x = ((i % side) + 0.5 + (rng() - 0.5) * 0.8) * step - spread / 2;
+      const y = (Math.floor(i / side) + 0.5 + (rng() - 0.5) * 0.8) * step - spread / 2, tone = rng();
+      prims.push(block(r, r * 2 * pick(params.flat, rng, 0.75), [x, y, 0], { ...shape, stretch: 0.75 + 0.5 * rng() }, rng, tone < 0.18 ? "oreLight" : tone < 0.5 ? "oreDark" : "ore", Math.min(0.9, sink * (0.85 + 0.3 * rng()))));
+    }
+    return prims;
+  },
+};
+
+export const ROCK_ARCHETYPES: Archetype[] = [rock, ore];

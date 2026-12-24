@@ -20,7 +20,7 @@
  * changes by more than 45° (DirectionTurner, `turnFramesPerAxis`).
  */
 import { ASSET_ANIM_FRAMES } from "@iso-engine/config/paths.ts";
-import { DirectionTurner, dirStepToward } from "./directionTurner.ts";
+import { DirectionTurner, dirStepToward } from "../../world/entity/directionTurner.ts";
 
 export type SpriteAnimConf = {
   walk: { label: string; fps: number };

@@ -1,0 +1,49 @@
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import { checkRules } from "../../../libs/engine/game/rules.ts";
+import type { Citizen, GameState } from "../../../libs/engine/game/types.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { byTheFire, facing, goodsOver, smokeThings, standAt, walkFps } from "../web/js/play/folk.ts";
+import { People } from "../web/js/play/people.ts";
+
+const { rules } = checkRules(JSON.parse(await readGameText()));
+const who = (more: Partial<Citizen>): Citizen => ({ id: 1, name: "A", home: 9, job: null, depot: null, phase: "idle", x: 0, y: 0, carry: null, route: [], leg: 0, timer: 0, why: null, ...more });
+const state = (citizens: Citizen[], placed: GameState["placed"] = [], time = 0) => ({ citizens, placed, time, age: 9, paths: {}, bridges: {} }) as unknown as GameState;
+const fire = rules.builds.find((b) => b.light)!;
+const build = (id: number, name: string, x: number) => ({ id, build: name, built: true, cells: [{ x, y: 0 }] }) as unknown as GameState["placed"][number];
+
+Deno.test("the legs keep pace with the ground: faster walk, faster frames", () => {
+  assert(walkFps(1) < walkFps(2) && walkFps(2) <= walkFps(5));
+  assertEquals([walkFps(0), walkFps(100)], [4, 20]);
+});
+
+Deno.test("who works turns to its building, a porter shows what it holds, idle ones sit by the fire at night", () => {
+  const night = Array.from({ length: 200 }, (_, i) => i * 10).find((t) => byTheFire(state([], [build(3, fire.id, 1)], t), rules, who({})) !== undefined)!;
+  assert(night !== undefined, "no night found");
+  assertEquals(facing(state([], [build(3, fire.id, 2)]), who({ job: 3, phase: "work" })), "NE");
+  assertEquals(goodsOver(who({ carry: { id: "wood", n: 2 } })), [{ label: "good_wood", dx: 0, dy: -4, dir: "NE" }]);
+  assertEquals(byTheFire(state([], [build(3, fire.id, 1)], night), rules, who({ carry: { id: "wood", n: 1 } })), undefined);
+  const people = new People(), sprites = people.things(state([who({})], [build(3, fire.id, 1)], night), rules, 0, () => false);
+  assertEquals([sprites[0].label.endsWith("_sit"), sprites[0].dir], [true, "NE"]);
+});
+
+Deno.test("chimneys smoke while someone works", () => {
+  const forge = rules.builds.find((b) => b.workshop && b.role !== "school")!;
+  assertEquals(smokeThings(state([], [build(4, forge.id, 0)]), rules), []);
+  assertEquals(smokeThings(state([who({ job: 4, phase: "work" })], [build(4, forge.id, 0)]), rules).map((t) => t.label), ["fx_smoke"]);
+});
+
+Deno.test("the pictures of every trade have their five gestures", async () => {
+  const folder = new URL("../../../iso-config/asset-manager/", import.meta.url), bad: string[] = [];
+  for await (const f of Deno.readDir(folder)) {
+    if (!f.name.startsWith("life_man_") || /astronaut|player/.test(f.name)) continue;
+    const labels = (JSON.parse(await Deno.readTextFile(new URL(f.name, folder))).images as { label: string }[]).map((i) => i.label.split("_").at(-1));
+    if (["stand", "walk", "carry", "work", "sit"].some((g) => !labels.includes(g))) bad.push(f.name);
+  }
+  assertEquals(bad, []);
+});
+
+Deno.test("on a building's ground, one stands before it, not under its picture", () => {
+  const s = state([], [build(3, fire.id, 2)]);
+  assertEquals(standAt(s, who({ x: 5 })), { x: 5, y: 0 });
+  assertEquals([standAt(s, who({ id: 1, x: 2 })), standAt(s, who({ id: 2, x: 2 }))], [{ x: 2, y: -0.55 }, { x: 1.45, y: 0 }]);
+});

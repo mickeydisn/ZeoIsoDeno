@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "group": "Single_pas_de_tir",
+  "mgroup": "4xBldAge9",
+  "src": "voxel-single/Single_pas_de_tir.png",
+  "imgType": "default",
+  "imgWidth": 768,
+  "imgHeight": 768,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_pas_de_tir","footprint":[5,5],"anchor":[384,600]},
+    {"row":1,"label":"fill_pas_de_tir_1","footprint":[5,5],"anchor":[384,600]},
+    {"row":2,"label":"fill_pas_de_tir_2","footprint":[5,5],"anchor":[384,600]},
+    {"row":3,"label":"fill_pas_de_tir_3","footprint":[5,5],"anchor":[384,600]},
+    {"row":4,"label":"fill_pas_de_tir_4","footprint":[5,5],"anchor":[384,600]},
+    {"row":5,"label":"lit_pas_de_tir","footprint":[5,5],"anchor":[384,600]}
+  ]
+}

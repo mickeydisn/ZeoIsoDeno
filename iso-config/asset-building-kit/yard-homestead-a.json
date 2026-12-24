@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by homestead",
+  "pieces": {
+    "wall": { "variants": [], "rgb": [106, 140, 74], "rgbT": [92, 120, 64] },
+    "corner": { "variants": [], "rgb": [112, 146, 78], "rgbT": [86, 114, 60] },
+    "inner-corner": {
+      "variants": [
+        { "weight": 6, "assets": [], "name": "grass" },
+        { "weight": 1, "assets": [{ "key": "crops_cornStageC", "keyR": 2, "h": 0 }], "name": "corn" },
+        { "weight": 1, "assets": [{ "key": "crops_leafsStageB", "keyR": 2, "h": 0 }], "name": "leafs" }
+      ],
+      "rgb": [100, 134, 70],
+      "rgbT": [96, 126, 68]
+    }
+  }
+}

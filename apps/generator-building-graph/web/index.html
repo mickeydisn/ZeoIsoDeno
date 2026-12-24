@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Building Graph</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="./lib/css/theme.css">
+  <link rel="stylesheet" href="./lib/css/base.css">
+  <link rel="stylesheet" href="./lib/css/studio.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body>
+<!--
+  Header: title (+ Help checkbox from mountHelpToggle) and the status line.
+  Left menu: generate, phases, layers, links. Right menu: the Config section (file picker and
+  Reload / Revert / Save, ui/panels/filesPanel.ts) then check and add from preset.
+  Centre: layer graph and result. Menu sections are <details class="insp-sec disclose"> (lib/css/base.css);
+  the panels render only the section body.
+-->
+<div class="shell">
+<header class="top">
+  <div class="top-row">
+    <div class="brand">
+      <h1>Building Graph</h1>
+      <p>What a building may grow into: layers, tiles and links. Kits and colours come later, in Building Config.</p>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite">Loading…</div>
+    <div class="actions">
+      <button type="button" class="primary" id="btnSave" disabled title="Save the config into the open file (Ctrl+S)">Save</button>
+    </div>
+  </div>
+</header>
+<div class="workspace">
+  <aside class="sidebar">
+    <!-- ui/generatorPanel.ts -->
+    <details class="insp-sec disclose" id="secGenerate" open>
+      <summary><h2>Generate</h2><span class="hint" id="genSum"></span></summary>
+      <div class="inspector-body">
+        <p class="hint">Grows a building from the start tile, then runs the phases in order.</p>
+        <div class="form">
+          <label for="seed">Seed</label>
+          <div class="row">
+            <button id="seedPrev" title="previous seed, then generate">◀</button>
+            <input type="number" id="seed" value="1" class="seed-input" title="Enter: generate">
+            <button id="seedNext" title="next seed, then generate">▶</button>
+            <button id="rnd" title="pick a random seed, then generate">Random</button>
+            <button class="primary" id="gen" title="generate again with this seed">Generate</button>
+          </div>
+          <label for="st">Start tile</label>
+          <div class="row">
+            <select id="st" class="grow"></select>
+            <select id="sr" title="rotation of the start tile">
+              <option value="any">any rotation</option>
+              <option value="0">rotation 0</option><option value="1">rotation 1</option>
+              <option value="2">rotation 2</option><option value="3">rotation 3</option>
+            </select>
+          </div>
+          <label for="mode">Grid click</label>
+          <div class="row">
+            <select id="mode" class="grow">
+              <option value="block">blocks / unblocks a cell</option>
+              <option value="start">moves the start here</option>
+            </select>
+            <button id="clr" title="remove every blocked cell">Clear blocked</button>
+          </div>
+        </div>
+        <p class="help">The same seed always gives the same building; change the seed or the config to get another one.</p>
+        <p class="help">Click the grid in Result to block a cell (frise X X X X) or move the start (yellow outline), as set by Grid click.</p>
+        <div id="stat" class="msg-box"></div>
+      </div>
+    </details>
+
+    <!-- ui/panels/configPanel.ts -->
+    <details class="insp-sec disclose" id="secPhases">
+      <summary><h2>Phases</h2><span class="hint" id="phaseSum"></span></summary>
+      <div id="cfgbox" class="inspector-body"></div>
+    </details>
+
+    <!-- ui/panels/layersPanel.ts: header, edge types, one card per layer;
+         then ui/graph/layerGraphPanel.ts (link list) -->
+    <div id="left" class="stack"></div>
+    <div id="linkbox"></div>
+  </aside>
+
+  <main class="main board">
+    <!-- ui/graph/layerGraphPanel.ts -->
+    <details class="card" open>
+      <summary>Layer graph</summary>
+      <div id="graphbox" class="card-b"></div>
+    </details>
+
+    <!-- ui/replayPanel.ts + canvas of ui/generatorPanel.ts -->
+    <details class="card" open>
+      <summary>Result</summary>
+      <div class="card-b">
+        <div class="toolbar">
+          <div class="row">
+            <button id="rp-first" title="before the start tile">⏮</button>
+            <button id="rp-prev" title="previous event">◀</button>
+            <button id="rp-play" class="primary">▶ play</button>
+            <button id="rp-next" title="next event">▶</button>
+            <button id="rp-last" title="final result">⏭</button>
+            <select id="rp-speed" title="replay speed">
+              <option value="5">5 / s</option>
+              <option value="20" selected>20 / s</option>
+              <option value="60">60 / s</option>
+              <option value="200">200 / s</option>
+              <option value="1000">1000 / s</option>
+            </select>
+            <select id="rp-phase"></select>
+          </div>
+          <div class="row">
+            <label>cell <input type="number" id="cs" value="28" min="8" max="64"> px</label>
+            <label><input type="checkbox" id="edges" checked> edge strips</label>
+          </div>
+        </div>
+        <input type="range" id="rp-slider" min="0" max="0" value="0" class="replay-slider">
+        <div id="rp-info" class="hint"></div>
+        <div class="canvas-wrap"><canvas id="cv" width="600" height="400"></canvas></div>
+      </div>
+    </details>
+  </main>
+
+  <aside class="inspector">
+    <!-- ui/panels/filesPanel.ts: the picker (file list) and the file buttons -->
+    <details class="insp-sec disclose config-sec" id="secConfig" open>
+      <summary><h2 id="configTitle">Graph</h2><span class="hint">iso-config/generator-building-graph/</span></summary>
+      <div class="inspector-body">
+      <div class="config-pick"><span class="config-name" id="fileSum">not saved</span></div>
+      <div id="filebox" class="config-files"></div>
+      <p class="help">Open loads another file (unsaved changes are asked about first); Save as new file creates a file from the current config.</p>
+      <div class="btn-row file-actions">
+        <button type="button" id="btnReload" title="Read the file list and the open file again">Reload</button>
+        <button type="button" id="btnRevert" disabled title="Back to the saved file">Revert</button>
+      </div>
+      <p class="help">Reload re-reads the files from disk; Revert drops your edits and returns to the saved file; Save writes the open file (Ctrl+S).</p>
+      </div>
+    </details>
+
+    <!-- ui/panels/checkPanel.ts -->
+    <details class="insp-sec disclose" id="secCheck" open>
+      <summary><h2>Check</h2><span class="hint" id="checkSum"></span></summary>
+      <div id="checkbox" class="inspector-body"></div>
+    </details>
+
+    <!-- ui/panels/importPanel.ts -->
+    <details class="insp-sec disclose" id="secPreset">
+      <summary><h2>Add from preset</h2><span class="hint">layers of another file</span></summary>
+      <div id="importbox" class="inspector-body"></div>
+    </details>
+  </aside>
+</div>
+</div>
+</body>
+</html>

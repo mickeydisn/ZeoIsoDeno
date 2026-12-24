@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * Centre: the 3D view (three.js, lib/web/voxelEnvThree.ts), the 4 directions
+ * Centre: the 3D view (three.js, libs/3d/voxelEnvThree.ts), the 4 directions
  * drawn by the engine's rasteriser (the same function as the server's sheet
  * render: same picture), the old asset of the same label, and 16 variants
  * (seeds). Drawn a short while after the last edit; the variants one by one,
@@ -8,7 +8,7 @@
  */
 import { byId, h } from "../../../../libs/web/dom.ts";
 import { BitmapCache } from "../../../../libs/web/http.ts";
-import { EnvOrbitView } from "../../../../libs/web/voxelEnvThree.ts";
+import type { EnvOrbitView } from "../../../../libs/3d/voxelEnvThree.ts";
 import { generateModel } from "@iso-engine/asset/voxelEnv/generate.ts";
 import { renderMesh } from "@iso-engine/asset/voxelEnv/render.ts";
 import { renderDirections } from "@iso-engine/asset/voxelEnv/sheet.ts";
@@ -31,9 +31,16 @@ export class Stage {
   private generation = 0;
   private bitmaps = new BitmapCache();
 
-  constructor(private app: VoxelEnvApp, private pickSeed: (seed: number) => void) {
+  private loading = false;
+
+  constructor(private app: VoxelEnvApp, private pickSeed: (seed: number) => void) {}
+
+  /** The 3D preview is optional: loaded when first shown; without libs/3d the editor works without it. */
+  private async loadView3d(): Promise<void> {
     try {
+      const { EnvOrbitView } = await import("../../../../libs/3d/voxelEnvThree.ts");
       this.view3d = new EnvOrbitView(byId<HTMLCanvasElement>("view3d"));
+      this.show();
     } catch (e) {
       console.warn("3D view off:", e);
     }
@@ -81,7 +88,7 @@ export class Stage {
       return;
     }
     title.textContent = row ? row.label : app.modelName()!;
-    hint.textContent = `model ${app.modelName()} (${model.archetype}), seed ${seed}${row?.overrides ? ", overrides" : ""}`;
+    hint.textContent = `model ${app.modelName()} (${model.archetype}), seed ${seed}${row?.overrides ? ", own changes" : ""}${row?.off ? ", off in the game" : ""}`;
 
     let mesh;
     try {
@@ -91,6 +98,9 @@ export class Stage {
       variants.replaceChildren();
       return;
     }
+    const solid = this.app.prefs.view3d !== false;
+    byId("view3d").parentElement!.hidden = !solid;
+    if (solid && !this.loading) this.loading = true, void this.loadView3d();
     this.view3d?.setMesh(mesh);
     const cells = renderDirections(mesh).map((img, i) => this.cell(img, ASSET_DIRS_4[i]));
     dirs.replaceChildren(...cells);

@@ -1,10 +1,10 @@
 import { assert, assertEquals } from "@std/assert";
 import type { ConfigChange } from "@iso-engine/config/types.ts";
-import { configGraph } from "@iso-engine/config/relations.ts";
+import { configGraph } from "@iso-engine/registry/configGraph.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
 import { decodePng, encodePng } from "@iso-engine/raster/png.ts";
 import { emptySheetMods } from "@iso-engine/asset/sheet/model.ts";
-import { CONFIG_HANDLERS } from "../domains.ts";
+import { BUILDERS, CONFIG_HANDLERS } from "../../registry.ts";
 import { ConfigPipeline } from "../pipeline.ts";
 import { ConfigStore } from "../store.ts";
 
@@ -42,10 +42,12 @@ const composer = {
     rows: [{ file: "s.png", index: 0, cells: [] }],
   }],
 };
-const building = {
-  id: "b",
-  listFaceKey: [{ name: "a", face: [null, null, null, null], variants: [{ weight: 1, assets: [{ key: "thing", keyR: 0 }] }] }],
+const graph = {
+  version: 1, name: "g", description: "", layerColor: {}, edgeColor: {}, edgeFactor: {}, phases: [], faceLinks: [], startTileOptions: [],
+  listFaceKey: [{ name: "a", layer: "H", face: ["H_eq", "H_eq", "H_eq", "H_eq"], weight: 1, allowMove: true, isFrise: true, functions: [] }],
 };
+const kit = { version: 1, role: "house", description: "", pieces: { inside: { variants: [{ weight: 1, assets: [{ key: "thing", keyR: 0 }] }] } } };
+const building = { version: 1, name: "b", description: "", graph: "g", growth: { phases: [] }, layers: { H: { kit: "k" } } };
 
 /** A sandbox repository: a sheet, a composer config exporting it, an asset config of the export, a building using the asset. */
 async function sandbox() {
@@ -65,8 +67,10 @@ async function sandbox() {
   });
   await store.write("asset-composer", "t", composer);
   await store.write("asset-manager", "Thing", asset);
-  await store.write("generator-building", "b", building);
-  const pipeline = new ConfigPipeline(store, undefined, 20);
+  await store.write("generator-building-graph", "g", graph);
+  await store.write("asset-building-kit", "k", kit);
+  await store.write("building-config", "b", building);
+  const pipeline = new ConfigPipeline(store, BUILDERS, 20);
   const events: ConfigChange[] = [];
   store.bus.on({}, (c) => events.push(c));
   return {
@@ -81,9 +85,17 @@ async function sandbox() {
       );
     },
     [Symbol.asyncDispose]: async () => {
+      await pipeline.idle(); // a run still going would write in the folder being removed
       pipeline.stop();
       store.close();
-      await Deno.remove(root, { recursive: true });
+      for (let i = 0;; i++) { // Windows gives a folder back a little after its watcher closes
+        try {
+          return await Deno.remove(root, { recursive: true });
+        } catch (e) {
+          if (i === 20) throw e;
+          await new Promise((r) => setTimeout(r, 100));
+        }
+      }
     },
   };
 }
@@ -97,13 +109,28 @@ const summary = (events: ConfigChange[]) =>
     }`
   );
 
+/** Waits until the pipeline has nothing left to do and says nothing more (a fixed wait is too short on a busy computer). */
+async function quiet(t: { pipeline: { idle(): Promise<void> }; events: unknown[] }): Promise<void> {
+  const end = Date.now() + 60_000; // a pipeline that never rests fails here with its last events, it does not hang the suite
+  for (let still = 0, seen = -1; still < 3;) {
+    assert(Date.now() < end, `the pipeline never rests: ${JSON.stringify(t.events.slice(-4))}`);
+    await new Promise((r) => setTimeout(r, 60));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([t.pipeline.idle(), new Promise((r) => timer = setTimeout(r, 60_000))]);
+    clearTimeout(timer);
+    still = t.events.length === seen ? still + 1 : 0;
+    seen = t.events.length;
+  }
+}
+
 Deno.test("relations: sheet -> composer -> asset -> building", async () => {
   await using t = await sandbox();
   const g = await t.pipeline.currentGraph();
   assertEquals(g.downstream("asset-sheet-editor/t"), [
     "asset-composer/t",
     "asset-manager/Thing",
-    "generator-building/b",
+    "asset-building-kit/k",
+    "building-config/b",
     "generator-city/default",
   ]);
   assertEquals(configGraph([]).toJSON(), { nodes: [], edges: [] });
@@ -113,13 +140,13 @@ Deno.test("pipeline: a sheet change renders its _fixed, exports the composer gro
   await using t = await sandbox();
   await t.store.watch(20);
   t.pipeline.start();
-  await new Promise((r) => setTimeout(r, 60));
-  await t.pipeline.idle();
+  await quiet(t);
   assertEquals(summary(t.events), [
     `build asset-sheet-editor/t ${FIXED}`,
     `build asset-composer/t ${EXPORT}`,
     "build asset-manager/Thing",
-    "build generator-building/b",
+    "build asset-building-kit/k",
+    "build building-config/b",
     "impact generator-city/default",
   ]);
   const first = await t.pixel(EXPORT, 100, 150);
@@ -135,13 +162,13 @@ Deno.test("pipeline: a sheet change renders its _fixed, exports the composer gro
     dir: "t",
     sheets: { "s.png": mods },
   });
-  await new Promise((r) => setTimeout(r, 60));
-  await t.pipeline.idle();
+  await quiet(t);
   assertEquals(summary(t.events), [
     `build asset-sheet-editor/t ${FIXED}`,
     `build asset-composer/t ${EXPORT}`,
     "build asset-manager/Thing",
-    "build generator-building/b",
+    "build asset-building-kit/k",
+    "build building-config/b",
     "impact generator-city/default",
   ]);
   const second = await t.pixel(EXPORT, 100, 150);
@@ -153,8 +180,7 @@ Deno.test("pipeline: a sheet change renders its _fixed, exports the composer gro
     ...composer,
     active_group: "Thing",
   });
-  await new Promise((r) => setTimeout(r, 60));
-  await t.pipeline.idle();
+  await quiet(t);
   assertEquals(summary(t.events), []);
 
   // A new source image (an export of the Animation Variants, a paint program): seen on disk, same chain.
@@ -166,8 +192,7 @@ Deno.test("pipeline: a sheet change renders its _fixed, exports the composer gro
   for (let i = 0; i < 100 && !summary(t.events).length; i++) {
     await new Promise((r) => setTimeout(r, 30));
   }
-  await new Promise((r) => setTimeout(r, 60));
-  await t.pipeline.idle();
+  await quiet(t);
   assertEquals(summary(t.events).slice(0, 2), [
     `build asset-sheet-editor/t ${FIXED}`,
     `build asset-composer/t ${EXPORT}`,
@@ -179,16 +204,14 @@ Deno.test("pipeline: a sheet change renders its _fixed, exports the composer gro
 Deno.test("pipeline: the asset check reports rows beyond the sheet", async () => {
   await using t = await sandbox();
   t.pipeline.start();
-  await new Promise((r) => setTimeout(r, 60));
-  await t.pipeline.idle();
+  await quiet(t);
   t.events.length = 0;
   await t.store.write("asset-manager", "Thing", {
     ...asset,
     images: [...asset.images, { label: "ghost", row: 3 }],
   });
   t.pipeline.enqueue(["asset-manager/Thing"], "test");
-  await new Promise((r) => setTimeout(r, 60));
-  await t.pipeline.idle();
+  await quiet(t);
   const check = t.events.find((e) => e.kind === "build" && e.name === "Thing");
   assertEquals(check?.issues, ["ghost: row 3 is beyond t/Thing.png (1 rows)"]);
 });
@@ -196,18 +219,15 @@ Deno.test("pipeline: the asset check reports rows beyond the sheet", async () =>
 Deno.test("pipeline: force renders every output again; a lone _fixed is copied back as the source", async () => {
   await using t = await sandbox();
   t.pipeline.start();
-  await new Promise((r) => setTimeout(r, 60));
-  await t.pipeline.idle();
+  await quiet(t);
 
   // Up to date: a plain run writes nothing, a forced one writes the _fixed again.
   t.events.length = 0;
   t.pipeline.enqueue(["asset-sheet-editor/t"], "test");
-  await new Promise((r) => setTimeout(r, 60));
-  await t.pipeline.idle();
+  await quiet(t);
   assertEquals(summary(t.events), []);
   t.pipeline.enqueue(["asset-sheet-editor/t"], "test", true);
-  await new Promise((r) => setTimeout(r, 60));
-  await t.pipeline.idle();
+  await quiet(t);
   assertEquals(summary(t.events).slice(0, 1), [
     `build asset-sheet-editor/t ${FIXED}`,
   ]);
@@ -216,8 +236,7 @@ Deno.test("pipeline: force renders every output again; a lone _fixed is copied b
   await Deno.remove(`${t.root}/img/asset-gen/t/s.png`);
   t.events.length = 0;
   t.pipeline.enqueue(["asset-sheet-editor/t"], "test");
-  await new Promise((r) => setTimeout(r, 60));
-  await t.pipeline.idle();
+  await quiet(t);
   const source = await decodePng(
     await Deno.readFile(`${t.root}/img/asset-gen/t/s.png`),
   );
@@ -231,43 +250,34 @@ Deno.test("pipeline: force renders every output again; a lone _fixed is copied b
 Deno.test("pipeline: a label renamed in the Asset Manager gives its buildings an issue, and back", async () => {
   await using t = await sandbox();
   t.pipeline.start();
-  await new Promise((r) => setTimeout(r, 60));
-  await t.pipeline.idle();
-  const issuesOf = () => t.events.filter((e) => e.kind === "build" && e.domain === "generator-building").at(-1)?.issues;
+  await quiet(t);
+  const issuesOf = () => t.events.filter((e) => e.kind === "build" && e.domain === "asset-building-kit").at(-1)?.issues;
 
   t.events.length = 0;
   await t.store.write("asset-manager", "Thing", { ...asset, images: [{ label: "thing2", row: 0 }] });
-  await new Promise((r) => setTimeout(r, 60));
-  await t.pipeline.idle();
-  assertEquals(issuesOf(), ['a / variant 1: unknown asset "thing"']);
+  await quiet(t);
+  assertEquals(issuesOf(), ['inside / variant 1: unknown asset "thing"']);
 
   t.events.length = 0;
   await t.store.write("asset-manager", "Thing", asset);
-  await new Promise((r) => setTimeout(r, 60));
-  await t.pipeline.idle();
+  await quiet(t);
   assertEquals(issuesOf(), []);
 });
 
-Deno.test("routes: /api/config/usage, both ways", async () => {
+Deno.test("routes: /api/config/usage", async () => {
   const { Application } = await import("https://deno.land/x/oak/mod.ts");
   const { configRoutes } = await import("../routes.ts");
+  const { DOMAIN_ROUTES } = await import("../../registry.ts");
   await using t = await sandbox();
   const app = new Application();
-  app.use(configRoutes(t.store, t.pipeline).routes());
+  app.use(configRoutes(t.store, t.pipeline, undefined, DOMAIN_ROUTES).routes());
   const get = async (path: string) => {
     const res = await app.handle(new Request(`http://x${path}`));
     return { status: res!.status, body: await res!.json() };
   };
-  await new Promise((r) => setTimeout(r, 60));
-  await t.pipeline.idle();
-  const use = { label: "thing", building: "b", tile: "a", layer: "", variant: 0, index: 0 };
+  await quiet(t);
+  const use = { label: "thing", domain: "asset-building-kit", name: "k", part: "inside", variant: 0, index: 0 };
   assertEquals((await get("/api/config/usage")).body, { labels: { thing: [use] } });
   assertEquals((await get("/api/config/usage/asset-manager/Thing")).body, { name: "Thing", labels: { thing: [use] } });
-  assertEquals((await get("/api/config/usage/generator-building/b")).body, {
-    name: "b",
-    configs: [{ name: "Thing", labels: ["thing"] }],
-    unknown: [],
-  });
-  assertEquals((await get("/api/config/usage/generator-map/x")).status, 404);
   assertEquals((await get("/api/config/usage/asset-manager/Nope")).status, 404);
 });

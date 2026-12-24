@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "group": "Single_fosse_goudron",
+  "mgroup": "4xBldAge2",
+  "src": "voxel-single/Single_fosse_goudron.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 320,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_fosse_goudron","footprint":[2,2],"anchor":[192,248]},
+    {"row":1,"label":"fill_fosse_goudron_1","footprint":[2,2],"anchor":[192,248]},
+    {"row":2,"label":"fill_fosse_goudron_2","footprint":[2,2],"anchor":[192,248]},
+    {"row":3,"label":"fill_fosse_goudron_3","footprint":[2,2],"anchor":[192,248]},
+    {"row":4,"label":"fill_fosse_goudron_4","footprint":[2,2],"anchor":[192,248]},
+    {"row":5,"label":"lit_fosse_goudron","footprint":[2,2],"anchor":[192,248]},
+    {"row":6,"label":"lvl_fosse_goudron_2","footprint":[2,2],"anchor":[192,248]},
+    {"row":7,"label":"lvl_fosse_goudron_3","footprint":[2,2],"anchor":[192,248]}
+  ]
+}

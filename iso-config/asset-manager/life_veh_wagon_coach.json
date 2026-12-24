@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "group": "life_veh_wagon_coach",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_veh_wagon_coach.png",
+  "imgType": "anim",
+  "imgWidth": 272,
+  "imgHeight": 272,
+  "anchor": [
+    136,
+    244
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "veh_wagon_coach",
+      "frames": 1
+    },
+    {
+      "row": 8,
+      "label": "veh_wagon_coach_half",
+      "frames": 1
+    }
+  ]
+}

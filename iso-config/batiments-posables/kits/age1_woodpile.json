@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "age1",
+  "style": "lowpoly",
+  "description": "Age 1: the store. Thick logs between four stakes, 4 rows of filling. 1 x 1.",
+  "palette": {},
+  "params": {
+    "piece": "woodpile"
+  }
+}

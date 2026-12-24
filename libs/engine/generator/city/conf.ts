@@ -11,6 +11,7 @@
  *   formatCityConf(conf) -> stable JSON text: fixed key order, so saving an
  *                           unchanged config rewrites the same bytes.
  */
+import { isObject } from "../../core/json.ts";
 import { CITY_CONF_VERSION } from "../../config/paths.ts";
 
 // ---------- the city parameters (was iso-game/map/generator/city/pathConfig.ts) ----------
@@ -21,7 +22,19 @@ export type CityPathParam = {
   crossingRoad: CityPathParamSection_Cross;
   connectRoad: CityPathParamSection_Connect;
   mainBuilding: CityPathParamSection_Building;
+  /** Themed parts of the city (sim/districts.ts). None: `mainBuilding.buildList` everywhere. */
+  districts?: CityDistrict[];
 };
+
+/** A slice of the city round its start, with its own buildings (stone, tech, colony...). */
+export type CityDistrict = {
+  name: string;
+  /** Building ids, used in turn. */
+  buildList: string[];
+};
+
+/** How many districts a city can hold. */
+export const DISTRICTS_MAX = 8;
 
 export type CityPathParamSection = {
   length: number;
@@ -99,21 +112,7 @@ export const DEFAULT_CITY_PARAM: CityPathParam = {
   },
 
   mainBuilding: {
-    buildList: [
-      // "WcBuildConf_HouseA",
-      // "WcBuildConf_HouseA",
-      // "WcBuildConf_HouseA",
-      // "WcBuildConf_HouseA",
-      //# "WcBuildConf_HouseA",
-      //# "WcBuildConf_GraveA",
-      //# "WcBuildConf_LabPipeA",
-      "WcBuildConf_LabBorderA",
-      "WcBuildConf_RLabA",
-      // "WcBuildConf_ManorA",
-      // "WcBuildConf_ManorA",
-
-      //
-    ],
+    buildList: ["shed_a", "homestead_a", "homestead_b", "townhouse_a", "greenhouse_farm_a", "cargo_depot_a"],
 
     count: 60,
     length: 8,
@@ -138,7 +137,15 @@ export const DEFAULT_CITY_PARAM: CityPathParam = {
 export type CityConf = CityPathParam & {
   version: number;
   description: string;
+  /** A ring of huts round a fire instead of roads and streets (the first age); the city's own steps are not run. */
+  camp?: CampConf;
 };
+
+/** The camp of the first age (no hut: a bare clearing): its huts, and their distance from the fire (tiles). */
+export interface CampConf {
+  huts: number;
+  radius: number;
+}
 
 export type CitySectionKey =
   | "mainRoad"
@@ -341,7 +348,7 @@ export const CITY_SECTIONS: readonly CitySection[] = [
         "buildList",
         "Types",
         "list",
-        "Used in turn. Ids of the game building configs (iso-config/generator-building, game: true).",
+        "Used in turn. Ids of the game building configs (iso-config/building-config, game: true).",
       ),
       LENGTH,
       MIN_DIST,
@@ -399,14 +406,12 @@ export function defaultCityConf(): CityConf {
 
 /** The CityPathParam the game's City takes (drops version and description). */
 export function cityParamOf(conf: CityConf): CityPathParam {
-  const { version: _v, description: _d, ...param } = structuredClone(conf);
+  const { version: _v, description: _d, camp: _c, ...param } = structuredClone(conf);
   return param;
 }
 
 // ---------- check ----------
 
-const isObj = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
 
 function checkField(
   field: CityField,
@@ -476,7 +481,7 @@ export function checkCityConf(
   raw: unknown,
 ): { conf: CityConf; problems: string[] } {
   const problems: string[] = [];
-  const src = isObj(raw) ? raw : (problems.push("not a JSON object"), {});
+  const src = isObject(raw) ? raw : (problems.push("not a JSON object"), {});
   const def = DEFAULT_CITY_PARAM as unknown as Record<
     string,
     Record<string, unknown>
@@ -502,8 +507,8 @@ export function checkCityConf(
   const out: Record<string, unknown> = { version, description, count };
   for (const section of CITY_SECTIONS) {
     const rawSec = src[section.key];
-    if (!isObj(rawSec)) problems.push(`${section.key}: missing`);
-    const secIn = isObj(rawSec) ? rawSec : {};
+    if (!isObject(rawSec)) problems.push(`${section.key}: missing`);
+    const secIn = isObject(rawSec) ? rawSec : {};
     const sec: Record<string, unknown> = {};
     for (const field of section.fields) {
       sec[field.key] = checkField(
@@ -521,7 +526,26 @@ export function checkCityConf(
     }
     out[section.key] = sec;
   }
+  if (src.camp !== undefined) {
+    const c = isObject(src.camp) ? src.camp : {};
+    const int = (v: unknown, min: number, max: number) => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
+    if (int(c.huts, 0, 16) && int(c.radius, 4, 20)) out.camp = { huts: c.huts, radius: c.radius };
+    else problems.push("camp: must be {huts: 0 to 16, radius: 4 to 20}, dropped");
+  }
+  if (src.districts !== undefined) {
+    const list = Array.isArray(src.districts) ? src.districts.slice(0, DISTRICTS_MAX) : [];
+    const districts = list.filter((d): d is CityDistrict =>
+      isObject(d) && typeof d.name === "string" && Array.isArray(d.buildList) && d.buildList.length > 0 &&
+      d.buildList.every((t) => typeof t === "string" && t !== "")
+    ).map((d) => ({ name: d.name, buildList: [...d.buildList] }));
+    if (!Array.isArray(src.districts) || districts.length !== src.districts.length) {
+      problems.push(`districts: each needs a name and a list of buildings (${DISTRICTS_MAX} at most), bad ones dropped`);
+    }
+    if (districts.length) out.districts = districts;
+  }
   const known = new Set([
+    "districts",
+    "camp",
     "version",
     "description",
     "count",
@@ -545,6 +569,9 @@ export function formatCityConf(conf: CityConf): string {
     `${IND}"description": ${JSON.stringify(conf.description ?? "")}`,
     `${IND}"count": ${JSON.stringify(conf.count)}`,
   ];
+  if (conf.camp) {
+    top.push(`${IND}"camp": { "huts": ${conf.camp.huts}, "radius": ${conf.camp.radius} }`);
+  }
   for (const section of CITY_SECTIONS) {
     const sec = conf[section.key] as unknown as Record<string, unknown>;
     const body = section.fields.map((field) => {
@@ -560,6 +587,12 @@ export function formatCityConf(conf: CityConf): string {
       return `${IND}${IND}"${field.key}": ${text}`;
     });
     top.push(`${IND}"${section.key}": {\n${body.join(",\n")}\n${IND}}`);
+  }
+  if (conf.districts?.length) {
+    const rows = conf.districts.map((d) =>
+      `${IND}${IND}{ "name": ${JSON.stringify(d.name)}, "buildList": [${d.buildList.map((t) => JSON.stringify(t)).join(", ")}] }`
+    );
+    top.push(`${IND}"districts": [\n${rows.join(",\n")}\n${IND}]`);
   }
   lines.push(top.join(",\n"), "}");
   return lines.join("\n") + "\n";

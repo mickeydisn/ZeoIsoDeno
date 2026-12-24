@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Timber: trees, bushes, a few crates",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-yard_timber_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-yard_timber_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_timber_wall_2_1", "keyR": 0, "h": 1 }] }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-yard_timber_corner_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-yard_timber_corner_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_timber_inner-corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_timber_inner-corner_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "inside": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-yard_timber_inside_0_0", "keyR": 0, "h": 0 }] }] },
+    "single": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-yard_timber_single_1_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_timber_single_2_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_timber_single_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "yard_timber" }
+}

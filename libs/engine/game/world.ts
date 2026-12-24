@@ -1,0 +1,47 @@
+/**
+ * The doors of the "World" systems for state.ts: one for the actions, one for the time.
+ */
+import type { Ctx } from "./ctx.ts";
+import { launch, stepEnding } from "./ending.ts";
+import { fogOn, homeOf, stepFog } from "./fog.ts";
+import { cargoFlight, stepPlanet, travel } from "./planets.ts";
+import { trade } from "./neighbours.ts";
+import { choose, sendPeople, stepVillages } from "./settlers.ts";
+import { findPart } from "./parts.ts";
+import { foundTown, makeLink, stepTowns, unlink } from "./towns.ts";
+import type { Action, Why } from "./types.ts";
+
+/** A refusal, null when done, or undefined when the action is not one of the world. */
+export function worldAction(c: Ctx, a: Action): Why | null | undefined {
+  switch (a.type) {
+    case "findPart":
+      return findPart(c, a.id);
+    case "trade":
+      return trade(c, a.id);
+    case "sendPeople":
+      return sendPeople(c, a.id);
+    case "choose":
+      return choose(c, a.id, a.choice);
+    case "foundTown":
+      return foundTown(c, a);
+    case "link":
+      return makeLink(c, a);
+    case "unlink":
+      return unlink(c, a.id);
+    case "launch":
+      return launch(c);
+    case "travel":
+      return travel(c, a.planet, a.cargo);
+    case "cargoFlight":
+      return cargoFlight(c, a.planet, a.cargo);
+  }
+}
+
+export function stepWorld(c: Ctx, dt: number): void {
+  if (!c.s.home && fogOn(c.rules)) c.s.home = homeOf(c.s); // an older save
+  stepFog(c.s, c.rules);
+  stepTowns(c, dt);
+  stepVillages(c, dt);
+  stepEnding(c, dt);
+  stepPlanet(c);
+}

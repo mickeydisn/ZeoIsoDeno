@@ -1,19 +1,21 @@
-// The headless top-down view: messages from the world editor page
-// (apps/game-world). No canvas, no drawer: the same services, the same world
-// tick and the same tile actions as the iso game.
-//
-//   page -> worker: viewInit, viewStop, viewRegion, viewSelect, editTile,
-//                   resetTiles, placeCity, syncNow
-//   worker -> page: worldReady, regionTiles, cellDetail, entities, syncStatus
+/**
+ * The headless top-down view: messages from the world editor page
+ * (apps/game-world). No canvas, no drawer: the same services, the same world
+ * tick and the same tile actions as the iso game.
+ *
+ *   page -> worker: viewInit, viewStop, viewRegion, viewSelect, editTile,
+ *                   resetTiles, placeCity, syncNow
+ *   worker -> page: worldReady, regionTiles, cellDetail, entities, syncStatus
+ */
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
-import {
-  gameAction,
+import { gameAction } from "@iso-game/tools/gameAction.ts";
+import type {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
 import type { GameTile } from "@iso-game/map/gameTile.ts";
 import type { RecordRawItem } from "@iso-engine/map/source.ts";
-import { loadMapConf, loadWorldMapConf } from "@iso-engine/map/source.ts";
+import { loadMapConf, loadWorldMapConf } from "../../map/persistence/mapConf.ts";
 import { loadBuildingConfs } from "@iso-game/generators/building/buildingConfs.ts";
 import { generateCity } from "@iso-game/generators/city/cityAdapter.ts";
 import { CityEntity } from "@iso-game/world/entity/cityEntity.ts";

@@ -1,0 +1,29 @@
+/** The building archetypes a kit can name: house, fence, corridor, yard, hut, camp, camp_dessin (the camp drawn after the paintings), hamlet, town, ages (4 and 5). */
+import { camp } from "./kits/camp.ts";
+import { campDessin } from "./kits/campDessin.ts";
+import { corridor } from "./kits/corridor.ts";
+import { fence } from "./kits/fence.ts";
+import { house } from "./kits/house.ts";
+import { ages } from "./kits/ages.ts";
+import { paris } from "./kits/paris.ts";
+import { bourg } from "./kits/bourg.ts";
+import { town } from "./kits/town.ts";
+import { hameau } from "./kits/hameau.ts";
+import { hut } from "./kits/hut.ts";
+import { boats } from "./kits/boats.ts";
+import { age1 } from "./kits/age1.ts";
+import { industry } from "./kits/industry.ts";
+import { planets } from "./kits/planets.ts";
+import { railway } from "./kits/railway.ts";
+import { signal } from "./kits/signal.ts";
+import { today } from "./kits/today.ts";
+import { vehicle } from "./kits/vehicles.ts";
+import type { BuildingArchetype } from "./kits/kit.ts";
+import { yard } from "./kits/yard.ts";
+
+export type { BuildingArchetype, KitContext } from "./kits/kit.ts";
+
+const LIST: BuildingArchetype[] = [age1, house, fence, corridor, yard, hut, camp, campDessin, hameau, bourg, ages, industry, railway, signal, today, vehicle, planets, boats, paris, town];
+
+export const BUILDING_ARCHETYPES: ReadonlyMap<string, BuildingArchetype> = new Map(LIST.map((a) => [a.id, a]));
+export const buildingArchetypeIds = (): string[] => LIST.map((a) => a.id);

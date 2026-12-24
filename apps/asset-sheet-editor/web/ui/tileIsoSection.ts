@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * Right menu, after Modifiers (lib/web/tileIso/tileIsoPanel.ts):
+ * Right menu, after Modifiers (lib/web/asset/tileIso/tileIsoPanel.ts):
  *  - "Tile iso set": the guides shown, the form and the mask of the selected
  *    cell's row, the rows a slope or a wall row generates (roof corners, wall
  *    corner, drawn under the sheet: @iso-engine/asset/tileIso/derive.ts),
@@ -33,7 +33,7 @@ import {
 import type { FitMode } from "@iso-engine/asset/tileIso/tileIsoConfig.ts";
 import type { DeriveKind } from "@iso-engine/asset/tileIso/derive.ts";
 import type { TileIsoConf } from "@iso-engine/asset/tileIso/model.ts";
-import { TileIsoPanel } from "../../../../libs/web/tileIso/tileIsoPanel.ts";
+import { TileIsoPanel } from "../../../../libs/web/asset/tileIso/tileIsoPanel.ts";
 import { byId } from "../../../../libs/web/dom.ts";
 import type { AppContext } from "./context.ts";
 

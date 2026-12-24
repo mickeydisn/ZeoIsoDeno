@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Used by default",
+  "pieces": {
+    "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-B_006", "keyR": 2, "h": 0 }, { "key": "Roof-A_000", "keyR": 0, "h": 1 }] }] },
+    "door": { "variants": [{ "weight": 1, "assets": [{ "key": "Walk-Door_000", "keyR": 0, "h": 0 }, { "key": "Roof-A_000", "keyR": 2, "h": 1 }] }] },
+    "corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-A_003", "keyR": 1, "h": 0 }, { "key": "Roof-A_002", "keyR": 3, "h": 1 }] }] },
+    "inner-corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Roof-A_001", "keyR": 1, "h": 1 }] }] }
+  }
+}

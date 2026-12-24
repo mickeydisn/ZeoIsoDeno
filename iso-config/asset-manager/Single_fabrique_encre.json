@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "group": "Single_fabrique_encre",
+  "mgroup": "4xBldAge7",
+  "src": "voxel-single/Single_fabrique_encre.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 448,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_fabrique_encre","footprint":[2,2],"anchor":[192,376],"anim":{"base":"base_fabrique_encre","part":"part_fabrique_encre","frames":4,"speed":1.4}},
+    {"row":1,"label":"fill_fabrique_encre_1","footprint":[2,2],"anchor":[192,376]},
+    {"row":2,"label":"fill_fabrique_encre_2","footprint":[2,2],"anchor":[192,376]},
+    {"row":3,"label":"fill_fabrique_encre_3","footprint":[2,2],"anchor":[192,376]},
+    {"row":4,"label":"fill_fabrique_encre_4","footprint":[2,2],"anchor":[192,376]},
+    {"row":5,"label":"base_fabrique_encre","footprint":[2,2],"anchor":[192,376]},
+    {"row":6,"label":"part_fabrique_encre_0","footprint":[2,2],"anchor":[192,376]},
+    {"row":7,"label":"part_fabrique_encre_1","footprint":[2,2],"anchor":[192,376]},
+    {"row":8,"label":"part_fabrique_encre_2","footprint":[2,2],"anchor":[192,376]},
+    {"row":9,"label":"part_fabrique_encre_3","footprint":[2,2],"anchor":[192,376]},
+    {"row":10,"label":"lit_fabrique_encre","footprint":[2,2],"anchor":[192,376]},
+    {"row":11,"label":"lvl_fabrique_encre_2","footprint":[2,2],"anchor":[192,376],"whole":true},
+    {"row":12,"label":"lvl_fabrique_encre_3","footprint":[2,2],"anchor":[192,376],"whole":true}
+  ]
+}

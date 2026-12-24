@@ -1,6 +1,7 @@
 /**
  * Pure functions on city configs (no DOM): edits, defaults, names, checks.
  */
+import { freeName } from "../../core/freeName.ts";
 import { ASSET_CONF_NAME } from "../../config/paths.ts";
 import {
   CITY_COUNT_FIELD,
@@ -68,12 +69,7 @@ export { hexToRgb, rgbToHex } from "../../core/color.ts";
 export const isValidName = (name: string): boolean => ASSET_CONF_NAME.test(name);
 
 /** `base`, else `base-2`, `base-3`... not in `taken`. */
-export function uniqueName(base: string, taken: Iterable<string>): string {
-  const set = new Set(taken);
-  const clean = base.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 56) || "city";
-  if (!set.has(clean)) return clean;
-  for (let i = 2;; i++) if (!set.has(`${clean}-${i}`)) return `${clean}-${i}`;
-}
+export const uniqueName = (base: string, taken: Iterable<string>): string => freeName(base, taken, "city");
 
 export interface LoadedConf {
   conf: CityConf;
@@ -119,13 +115,13 @@ export function clampTerrain(p: Partial<TerrainParams>, fallback: TerrainParams)
 
 // ---------- config files (the server reads and writes them) ----------
 
-/** `{ id, name }` of each building config text (iso-config/generator-building) flagged `"game": true`. Bad files are skipped. */
-export function parseBuildingTypes(texts: string[]): { id: string; name: string }[] {
+/** `{ id, name }` of each building config text, by name (iso-config/building-config), flagged `"game": true`. Bad files are skipped. */
+export function parseBuildingTypes(texts: Record<string, string>): { id: string; name: string }[] {
   const out: { id: string; name: string }[] = [];
-  for (const text of texts) {
+  for (const [id, text] of Object.entries(texts)) {
     try {
       const c = JSON.parse(text);
-      if (c?.game === true && typeof c.id === "string") out.push({ id: c.id, name: typeof c.name === "string" ? c.name : c.id });
+      if (c?.game === true) out.push({ id, name: typeof c.name === "string" ? c.name : id });
     } catch { /* not JSON: the building editor reports it */ }
   }
   return out;

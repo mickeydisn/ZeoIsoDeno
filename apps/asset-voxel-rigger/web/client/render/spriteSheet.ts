@@ -3,10 +3,11 @@
  * Camera orbits the still character — the character never turns.
  */
 
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { AZIMUTHS, D2R, SHEET } from "../../../../../libs/3d-web/character/constants.ts";
-import type { Pose } from "../../../../../libs/3d-web/character/types.ts";
-import { capture, loadRaw } from "../../../../../libs/3d-web/character/pose.ts";
+import { AZIMUTHS, D2R, SHEET } from "../../../../../libs/3d/character/constants.ts";
+import type { Pose } from "../../../../../libs/3d/character/types.ts";
+import { capture, loadRaw } from "../../../../../libs/3d/character/pose.ts";
 
 export interface SpriteSheetResult {
   canvas: HTMLCanvasElement;

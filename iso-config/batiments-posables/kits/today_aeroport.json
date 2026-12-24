@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "today",
+  "style": "lowpoly",
+  "description": "Age 9: a runway strip, a hangar, a control tower, a plane. 5 x 5.",
+  "palette": {},
+  "params": {
+    "piece": "aeroport"
+  }
+}

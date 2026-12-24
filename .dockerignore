@@ -1,0 +1,14 @@
+# What the image of the full site (web + editors) does not need.
+.git
+.github
+.agent/**/*.png
+.fallow
+.venv
+.vscode
+agents
+dist*
+node_modules
+uploads
+__archive__
+iso-config/.pipeline
+img/save

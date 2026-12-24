@@ -1,0 +1,759 @@
+{
+  "version": 1,
+  "description": "Âge 3 : le bourg. Ajoute seulement ce qui arrive à cet âge.",
+  "needs": ["age2_hameau"],
+  "ages": [
+    {
+      "id": 3,
+      "name": "Âge 3 : le bourg",
+      "text": "Le hameau a un toit commun. Il lui manque une voix.",
+      "reveal": 4
+    }
+  ],
+  "settings": {
+    "foods": ["meat", "cooked_meat", "root", "smoked_meat", "bread", "fish", "cooked_fish", "smoked_fish"]
+  },
+  "items": [
+    { "id": "copper_ore", "name": "Minerai de cuivre", "stack": 20, "color": "#C98A4B" },
+    { "id": "copper_ingot", "name": "Lingot de cuivre", "stack": 20, "color": "#E0A15F" },
+    { "id": "beam", "name": "Poutre", "stack": 20, "color": "#B07A3C" },
+    { "id": "scroll", "name": "Fiole de métal", "stack": 20, "color": "#E0A15F" },
+    { "id": "wheel", "name": "Roue", "stack": 20, "color": "#A57A4A" },
+    { "id": "tank_broken", "name": "Réservoir percé", "stack": 1, "color": "#7C6A58" },
+    { "id": "tank_fixed", "name": "Réservoir réparé", "stack": 1, "color": "#C98552" },
+    {
+      "id": "bronze_axe",
+      "name": "Hache de bronze",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "axe", "tier": 3, "speed": 4, "reach": 1 }
+    },
+    {
+      "id": "bronze_pickaxe",
+      "name": "Pioche de bronze",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "pickaxe", "tier": 3, "speed": 4, "reach": 1 }
+    },
+    {
+      "id": "bronze_sickle",
+      "name": "Serpe de bronze",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "knife", "tier": 3, "speed": 4, "reach": 1 }
+    },
+    {
+      "id": "bronze_hammer",
+      "name": "Marteau de bronze",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "hammer", "tier": 3, "speed": 1.6, "reach": 1 }
+    },
+    { "id": "bronze_ingot", "name": "Lingot de bronze", "stack": 20, "color": "#A67C43" }
+  ],
+  "recipes": [
+    {
+      "id": "wheel",
+      "name": "Roue",
+      "at": "slab",
+      "in": [{ "id": "plank", "n": 3 }, { "id": "rope", "n": 1 }, { "id": "nail", "n": 2 }],
+      "out": { "id": "wheel", "n": 1 },
+      "seconds": 6
+    },
+    {
+      "id": "tank_fixed",
+      "name": "Réparer le réservoir",
+      "at": "slab",
+      "in": [{ "id": "tank_broken", "n": 1 }, { "id": "copper_ingot", "n": 4 }, { "id": "nail", "n": 6 }],
+      "out": { "id": "tank_fixed", "n": 1 },
+      "seconds": 8
+    },
+    {
+      "id": "bronze_axe",
+      "name": "Hache de bronze",
+      "at": "slab",
+      "in": [{ "id": "bronze_ingot", "n": 3 }, { "id": "plank", "n": 1 }, { "id": "leather", "n": 1 }],
+      "out": { "id": "bronze_axe", "n": 1 },
+      "seconds": 6,
+      "needs": "cuivre"
+    },
+    {
+      "id": "bronze_pickaxe",
+      "name": "Pioche de bronze",
+      "at": "slab",
+      "in": [{ "id": "bronze_ingot", "n": 3 }, { "id": "plank", "n": 2 }, { "id": "leather", "n": 1 }],
+      "out": { "id": "bronze_pickaxe", "n": 1 },
+      "seconds": 6,
+      "needs": "cuivre"
+    },
+    {
+      "id": "bronze_sickle",
+      "name": "Serpe de bronze",
+      "at": "slab",
+      "in": [{ "id": "bronze_ingot", "n": 2 }, { "id": "plank", "n": 1 }],
+      "out": { "id": "bronze_sickle", "n": 1 },
+      "seconds": 5,
+      "needs": "cuivre"
+    },
+    {
+      "id": "bronze_hammer",
+      "name": "Marteau de bronze",
+      "at": "slab",
+      "in": [{ "id": "bronze_ingot", "n": 3 }, { "id": "plank", "n": 2 }],
+      "out": { "id": "bronze_hammer", "n": 1 },
+      "seconds": 6,
+      "needs": "cuivre"
+    },
+    {
+      "id": "bronze_ingot",
+      "name": "Lingot de bronze",
+      "at": "slab",
+      "in": [{ "id": "copper_ingot", "n": 2 }, { "id": "charcoal", "n": 1 }],
+      "out": { "id": "bronze_ingot", "n": 2 },
+      "seconds": 6,
+      "needs": "cuivre"
+    }
+  ],
+  "harvest": [
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_copper",
+      "gives": { "id": "copper_ore", "n": 120 },
+      "hits": 120,
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_copper_mid",
+      "gives": { "id": "copper_ore", "n": 60 },
+      "hits": 60,
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_copper_low",
+      "gives": { "id": "copper_ore", "n": 30 },
+      "hits": 30,
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
+    }
+  ],
+  "builds": [
+    {
+      "id": "shipyard",
+      "name": "Chantier naval",
+      "building": "chantier_naval",
+      "look": "chantier_naval",
+      "role": "decor",
+      "age": 3,
+      "seconds": 6,
+      "cost": [
+        { "id": "plank", "n": 20 },
+        { "id": "rope", "n": 8 },
+        { "id": "cooked_fish", "n": 6 },
+        { "id": "smoked_fish", "n": 6 }
+      ],
+      "needWater": true,
+      "max": 1
+    },
+    {
+      "id": "coppermine",
+      "name": "Mine de cuivre",
+      "building": "mine_cuivre",
+      "look": "mine_cuivre",
+      "role": "post",
+      "age": 3,
+      "seconds": 6,
+      "cost": [
+        { "id": "plank", "n": 8 },
+        { "id": "cutstone", "n": 4 },
+        { "id": "rope", "n": 3 },
+        { "id": "torch", "n": 2 }
+      ],
+      "places": 4,
+      "extractor": {
+        "item": "copper_ore",
+        "perMin": 10,
+        "restPerMin": 10,
+        "need": 4,
+        "radius": 4,
+        "fewCode": "few_copper"
+      }
+    },
+    {
+      "id": "smelter_copper",
+      "name": "Bas fourneau (cuivre)",
+      "building": "bas_fourneau_cuivre",
+      "look": "bas_fourneau_cuivre",
+      "role": "workshop",
+      "age": 3,
+      "seconds": 7,
+      "cost": [
+        { "id": "plank", "n": 12 },
+        { "id": "cutstone", "n": 8 },
+        { "id": "rope", "n": 4 },
+        { "id": "brick", "n": 10 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "copper_ore", "n": 2 }, { "id": "coal", "n": 1 }],
+        "out": [{ "id": "copper_ingot", "n": 1 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "scriptorium",
+      "name": "Alchimiste",
+      "building": "alchimiste",
+      "look": "alchimiste",
+      "role": "workshop",
+      "age": 3,
+      "seconds": 8,
+      "cost": [
+        { "id": "plank", "n": 20 },
+        { "id": "brick", "n": 10 },
+        { "id": "iron_ingot", "n": 5 },
+        { "id": "lamp", "n": 2 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "cloth", "n": 1 }, { "id": "copper_ingot", "n": 1 }],
+        "out": [{ "id": "scroll", "n": 2 }],
+        "seconds": 15,
+        "inCap": 6,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "forge",
+      "name": "Forge",
+      "building": "forge",
+      "look": "forge",
+      "role": "workshop",
+      "age": 3,
+      "seconds": 8,
+      "cost": [{ "id": "cutstone", "n": 12 }, { "id": "brick", "n": 15 }, { "id": "iron_ingot", "n": 10 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "iron_ingot", "n": 1 }],
+        "out": [{ "id": "nail", "n": 4 }],
+        "seconds": 12,
+        "inCap": 6,
+        "outCap": 16
+      }
+    },
+    {
+      "id": "framer",
+      "name": "Charpenterie",
+      "building": "charpenterie",
+      "look": "charpenterie",
+      "role": "workshop",
+      "age": 3,
+      "seconds": 8,
+      "cost": [{ "id": "plank", "n": 20 }, { "id": "cutstone", "n": 8 }, { "id": "iron_ingot", "n": 10 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "plank", "n": 2 }, { "id": "nail", "n": 2 }],
+        "out": [{ "id": "beam", "n": 1 }],
+        "seconds": 10,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "timberhouse",
+      "name": "Maison à colombages",
+      "building": "maison_colombages",
+      "look": "maison_colombages",
+      "role": "house",
+      "age": 3,
+      "seconds": 8,
+      "cost": [
+        { "id": "beam", "n": 10 },
+        { "id": "brick", "n": 12 },
+        { "id": "plank", "n": 6 },
+        { "id": "hinge", "n": 4 }
+      ],
+      "houses": 5
+    },
+    {
+      "id": "grainpicker",
+      "name": "Cueilleur de blé",
+      "building": "cueilleur_ble",
+      "look": "cueilleur_ble",
+      "role": "post",
+      "age": 3,
+      "seconds": 4,
+      "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 2 }],
+      "places": 3,
+      "extractor": { "item": "grain", "perMin": 10, "need": 6, "radius": 5, "fewCode": "few_wheat" }
+    },
+    {
+      "id": "bakery",
+      "name": "Four à pain",
+      "building": "four_pain",
+      "look": "four_pain",
+      "role": "workshop",
+      "age": 3,
+      "seconds": 7,
+      "cost": [
+        { "id": "brick", "n": 15 },
+        { "id": "cutstone", "n": 8 },
+        { "id": "plank", "n": 6 },
+        { "id": "pot", "n": 2 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "grain", "n": 2 }, { "id": "wood", "n": 1 }],
+        "out": [{ "id": "bread", "n": 2 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "warehouse",
+      "name": "Entrepôt",
+      "building": "entrepot",
+      "look": "entrepot",
+      "role": "depot",
+      "age": 3,
+      "seconds": 10,
+      "cost": [
+        { "id": "beam", "n": 20 },
+        { "id": "brick", "n": 30 },
+        { "id": "cutstone", "n": 20 },
+        { "id": "hinge", "n": 6 }
+      ],
+      "capacity": 600
+    },
+    {
+      "id": "waterwheel",
+      "name": "Roue à eau",
+      "building": "roue_eau",
+      "look": "roue_eau",
+      "role": "other",
+      "age": 3,
+      "seconds": 10,
+      "cost": [
+        { "id": "beam", "n": 12 },
+        { "id": "tar", "n": 10 },
+        { "id": "copper_ingot", "n": 5 },
+        { "id": "wheel", "n": 2 }
+      ],
+      "needWater": true,
+      "boost": { "radius": 5, "bonus": 0.5 }
+    },
+    {
+      "id": "belfry",
+      "name": "Beffroi",
+      "building": "beffroi",
+      "look": "beffroi",
+      "role": "totem",
+      "age": 3,
+      "seconds": 240,
+      "cost": [
+        { "id": "beam", "n": 60 },
+        { "id": "brick", "n": 150 },
+        { "id": "cutstone", "n": 80 },
+        { "id": "copper_ingot", "n": 40 },
+        { "id": "scroll", "n": 60 }
+      ],
+      "max": 1,
+      "ageUp": 4,
+      "stages": [
+        {
+          "name": "Fondations",
+          "cost": [{ "id": "cutstone", "n": 80 }, { "id": "brick", "n": 100 }]
+        },
+        {
+          "name": "Charpente",
+          "cost": [{ "id": "beam", "n": 60 }, { "id": "brick", "n": 50 }, { "id": "copper_ingot", "n": 20 }]
+        },
+        {
+          "name": "Finitions",
+          "cost": [{ "id": "copper_ingot", "n": 20 }, { "id": "scroll", "n": 60 }]
+        }
+      ],
+      "near": { "of": "hall", "radius": 16 },
+      "aura": { "radius": 22, "bonus": 0.25 },
+      "rite": { "every": 150 }
+    },
+    {
+      "id": "market_stall",
+      "name": "Étal du marché",
+      "building": "bourgade_stall",
+      "look": "bourgade_stall",
+      "role": "workshop",
+      "age": 3,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 2 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "smoked_fish", "n": 3 }],
+        "out": [{ "id": "rope", "n": 2 }],
+        "seconds": 20,
+        "inCap": 12,
+        "outCap": 8
+      }
+    }
+  ],
+  "objectives": [
+    { "id": "p_hall", "next": "p_belfry" },
+    { "id": "m_hall", "next": "m_cuivre" },
+    {
+      "id": "m_cuivre",
+      "line": "minute",
+      "text": "Le métal orange dort au fond de la forêt de pins. Apprends à le reconnaître.",
+      "when": { "type": "unlocked", "unlock": "cuivre" },
+      "next": "m_torch"
+    },
+    {
+      "id": "m_torch",
+      "line": "minute",
+      "text": "Fabrique 2 torches sur la pierre plate : la mine de cuivre est sombre.",
+      "when": { "type": "crafted", "recipe": "torch", "n": 2 },
+      "next": "m_coppermine"
+    },
+    {
+      "id": "m_coppermine",
+      "line": "minute",
+      "text": "Pose une mine de cuivre sur le filon orange.",
+      "when": { "type": "built", "build": "coppermine", "n": 1 },
+      "next": "m_copperbloom"
+    },
+    {
+      "id": "m_copperbloom",
+      "line": "minute",
+      "text": "Pose un bas fourneau de cuivre, avec 10 briques.",
+      "when": { "type": "built", "build": "smelter_copper", "n": 1 },
+      "next": "m_ingot_cu"
+    },
+    {
+      "id": "m_ingot_cu",
+      "line": "minute",
+      "text": "Sors ton premier lingot de cuivre.",
+      "when": { "type": "produced", "item": "copper_ingot", "n": 1 },
+      "next": "m_ecritoire"
+    },
+    {
+      "id": "m_ecritoire",
+      "line": "minute",
+      "text": "Une fiole de métal, ça se prépare. Recherche l'alchimiste.",
+      "when": { "type": "unlocked", "unlock": "ecritoire" },
+      "next": "m_alchimiste"
+    },
+    {
+      "id": "m_alchimiste",
+      "line": "minute",
+      "text": "Le métal coule dans la fiole. Pose un alchimiste.",
+      "when": { "type": "built", "build": "scriptorium", "n": 1 },
+      "next": "m_metal"
+    },
+    {
+      "id": "m_metal",
+      "line": "minute",
+      "text": "5 fioles de métal. Elles brillent plus que prévu.",
+      "when": { "type": "produced", "item": "scroll", "n": 5 },
+      "next": "m_forge"
+    },
+    {
+      "id": "m_forge",
+      "line": "minute",
+      "text": "Les clous tiennent le bois. Recherche la forge.",
+      "when": { "type": "unlocked", "unlock": "forge_clous" },
+      "next": "m_pain"
+    },
+    {
+      "id": "m_pain",
+      "line": "minute",
+      "text": "Un ventre plein travaille mieux. Recherche le pain.",
+      "when": { "type": "unlocked", "unlock": "pain" },
+      "next": "m_bread"
+    },
+    {
+      "id": "m_bread",
+      "line": "minute",
+      "text": "10 pains : le village mangera.",
+      "when": { "type": "produced", "item": "bread", "n": 10 },
+      "next": "m_cloche_res"
+    },
+    {
+      "id": "m_cloche_res",
+      "line": "minute",
+      "text": "Une cloche pour tout le bourg. Recherche le beffroi.",
+      "when": { "type": "unlocked", "unlock": "beffroi" },
+      "next": "m_cloche"
+    },
+    {
+      "id": "m_cloche",
+      "line": "minute",
+      "text": "Rassemble le nécessaire et bâtis le beffroi.",
+      "when": { "type": "built", "build": "belfry", "n": 1 }
+    },
+    {
+      "id": "p_belfry",
+      "line": "phase",
+      "text": "Le bourg attend une voix : bâtis le beffroi.",
+      "when": { "type": "age", "n": 4 }
+    }
+  ],
+  "unlocks": [
+    {
+      "id": "chantier_naval",
+      "name": "Le chantier naval",
+      "text": "Des bateaux à moitié prix, et un de plus sur chaque liaison.",
+      "cost": [{ "id": "tablet", "n": 4 }],
+      "needs": ["peche"],
+      "age": 3,
+      "seconds": 3,
+      "effects": { "builds": ["shipyard"] }
+    },
+    {
+      "id": "cuivre",
+      "name": "Le cuivre",
+      "text": "Le métal orange dort au fond de la forêt de pins.",
+      "cost": [{ "id": "bark", "n": 30 }, { "id": "soot", "n": 30 }],
+      "needs": ["halle"],
+      "age": 3,
+      "seconds": 3,
+      "effects": { "ores": ["copper_ore"], "builds": ["coppermine", "smelter_copper"] }
+    },
+    {
+      "id": "ecritoire",
+      "name": "L'alchimiste",
+      "text": "Le métal se verse dans une fiole : les grands savoirs en ont besoin.",
+      "cost": [{ "id": "bark", "n": 35 }, { "id": "soot", "n": 35 }],
+      "needs": ["cuivre"],
+      "seconds": 3,
+      "effects": { "builds": ["scriptorium"] }
+    },
+    {
+      "id": "forge_clous",
+      "name": "La forge",
+      "text": "Des clous, puis des poutres.",
+      "cost": [{ "id": "scroll", "n": 15 }, { "id": "soot", "n": 15 }],
+      "needs": ["ecritoire"],
+      "seconds": 3,
+      "effects": { "builds": ["forge", "framer"] }
+    },
+    {
+      "id": "grand_sac",
+      "name": "Le grand sac",
+      "text": "Ton sac passe à 24 cases.",
+      "cost": [{ "id": "scroll", "n": 20 }],
+      "needs": ["ecritoire"],
+      "seconds": 3,
+      "effects": { "bag": 24 }
+    },
+    {
+      "id": "colombages",
+      "name": "Les colombages",
+      "text": "Des maisons de poutres pour 5 habitants.",
+      "cost": [{ "id": "scroll", "n": 10 }, { "id": "bark", "n": 10 }],
+      "needs": ["forge_clous"],
+      "seconds": 3,
+      "effects": { "builds": ["timberhouse"] }
+    },
+    {
+      "id": "pain",
+      "name": "Le pain",
+      "text": "Un village nourri travaille 25 % plus vite : un cueilleur de blé et un four à pain.",
+      "cost": [{ "id": "scroll", "n": 10 }, { "id": "bark", "n": 10 }],
+      "needs": ["forge_clous"],
+      "seconds": 3,
+      "effects": { "fed": { "item": "bread", "bonus": 0.25 }, "builds": ["grainpicker", "bakery"] }
+    },
+    {
+      "id": "entrepot",
+      "name": "L'entrepôt",
+      "text": "Un stock de 600 pièces.",
+      "cost": [{ "id": "scroll", "n": 25 }, { "id": "soot", "n": 25 }],
+      "needs": ["colombages"],
+      "seconds": 3,
+      "effects": { "builds": ["warehouse"] }
+    },
+    {
+      "id": "route_pavee",
+      "name": "La route pavée",
+      "text": "Les habitants marchent 80 % plus vite sur les sentiers.",
+      "cost": [{ "id": "scroll", "n": 30 }, { "id": "soot", "n": 30 }],
+      "needs": ["forge_clous"],
+      "seconds": 3,
+      "effects": { "walk": 0.4 }
+    },
+    {
+      "id": "charrette",
+      "name": "La charrette",
+      "text": "Les porteurs prennent 40 pièces par trajet.",
+      "cost": [{ "id": "scroll", "n": 25 }, { "id": "soot", "n": 25 }],
+      "needs": ["route_pavee"],
+      "seconds": 3,
+      "effects": { "carry": 40 }
+    },
+    {
+      "id": "roue_eau",
+      "name": "La roue à eau",
+      "text": "La rivière travaille pour toi : les ateliers à 5 cases vont 50 % plus vite.",
+      "cost": [{ "id": "scroll", "n": 25 }, { "id": "soot", "n": 25 }],
+      "needs": ["forge_clous"],
+      "seconds": 3,
+      "effects": { "builds": ["waterwheel"] }
+    },
+    {
+      "id": "outils_cuivre",
+      "name": "Les outils fins",
+      "text": "Les postes et les mines travaillent encore plus vite.",
+      "cost": [{ "id": "scroll", "n": 30 }, { "id": "soot", "n": 30 }],
+      "needs": ["roue_eau"],
+      "seconds": 3,
+      "effects": { "posts": 0.5 }
+    },
+    {
+      "id": "pont_pierre",
+      "name": "Le pont de pierre",
+      "text": "Un chemin passe 40 cases d'eau d'un coup.",
+      "cost": [{ "id": "scroll", "n": 30 }, { "id": "soot", "n": 30 }],
+      "needs": ["route_pavee"],
+      "seconds": 3,
+      "effects": { "bridgeMax": 40 }
+    },
+    {
+      "id": "batisseurs",
+      "name": "Les bâtisseurs",
+      "text": "Les habitants qui t'aident à bâtir vont deux fois plus vite, et viennent de plus loin.",
+      "cost": [{ "id": "scroll", "n": 60 }, { "id": "bark", "n": 60 }],
+      "needs": ["colombages"],
+      "seconds": 3,
+      "effects": { "builders": 2 }
+    },
+    {
+      "id": "plan_quartier",
+      "name": "Le plan de quartier",
+      "text": "Copie un quartier et pose-le ailleurs.",
+      "cost": [{ "id": "scroll", "n": 60 }, { "id": "bark", "n": 60 }],
+      "needs": ["batisseurs"],
+      "seconds": 3,
+      "effects": { "stamp": true }
+    },
+    {
+      "id": "beffroi",
+      "name": "Le beffroi",
+      "text": "Une cloche de cuivre pour tout le bourg.",
+      "cost": [{ "id": "scroll", "n": 45 }, { "id": "soot", "n": 45 }, { "id": "bark", "n": 45 }],
+      "needs": ["outils_cuivre", "entrepot"],
+      "seconds": 3,
+      "effects": { "builds": ["belfry"] }
+    }
+  ],
+  "orders": [
+    {
+      "id": "order_wood",
+      "text": "La capsule demande : 24 bois par minute pendant 2 min.",
+      "age": 1,
+      "item": "wood",
+      "perMin": 24,
+      "seconds": 120,
+      "plans": ["hotte", "outils_fer", "batisseurs"]
+    },
+    {
+      "id": "order_brick",
+      "text": "La capsule demande : 30 briques par minute pendant 2 min.",
+      "age": 2,
+      "item": "brick",
+      "perMin": 30,
+      "seconds": 120,
+      "plans": ["brouette", "batisseurs", "toits_goudron"]
+    },
+    {
+      "id": "order_beam",
+      "text": "La capsule demande : 12 poutres par minute pendant 2 min.",
+      "age": 3,
+      "item": "beam",
+      "perMin": 12,
+      "seconds": 120,
+      "plans": ["charrette", "outils_cuivre", "plan_quartier"]
+    }
+  ],
+  "texts": {
+    "item_use_bronze_axe": "Coupe les arbres 4 fois plus vite, atteint 1 case plus loin.",
+    "item_use_bronze_pickaxe": "Casse la pierre et les minerais 4 fois plus vite, atteint 1 case plus loin.",
+    "item_use_bronze_sickle": "Coupe les plantes 4 fois plus vite, atteint 1 case plus loin.",
+    "item_use_bronze_hammer": "Monte les chantiers 1,6 fois plus vite, atteint 1 case plus loin.",
+    "item_use_bronze_ingot": "Les outils de bronze."
+  },
+  "biomes": [
+    {
+      "id": "mountain",
+      "name": "Montagne",
+      "gives": [{ "id": "copper_ore", "n": 4 }, { "id": "iron_ore", "n": 3 }, { "id": "stone", "n": 5 }]
+    }
+  ],
+  "parts": [
+    {
+      "id": "tank",
+      "name": "Réservoir",
+      "age": 3,
+      "item": "tank_broken",
+      "fixed": "tank_fixed",
+      "distance": [3, 4],
+      "angle": 250,
+      "text": "Il gardait le feu du voyage. Un trou l'a vidé."
+    }
+  ],
+  "relics": [
+    {
+      "id": "relic_bell",
+      "name": "Cloche muette",
+      "age": 3,
+      "kind": "ruin",
+      "distance": [3, 5],
+      "gives": [{ "id": "copper_ingot", "n": 4 }],
+      "text": "Une cloche sans corde, couverte de vert."
+    },
+    {
+      "id": "relic_library",
+      "name": "Grotte aux rouleaux",
+      "age": 3,
+      "kind": "cave",
+      "distance": [4, 5],
+      "gives": [{ "id": "scroll", "n": 3 }],
+      "text": "Des rouleaux secs, pleins de dessins d'étoiles."
+    }
+  ],
+  "neighbours": [
+    {
+      "id": "high_miners",
+      "name": "Les Mineurs du Haut-Col",
+      "age": 3,
+      "biome": "mountain",
+      "distance": [4, 5],
+      "wants": [{ "id": "bread", "n": 6 }, { "id": "beam", "n": 2 }],
+      "gives": [{ "id": "copper_ore", "n": 10 }, { "id": "stone", "n": 6 }],
+      "trust": 3,
+      "text": "Ils creusent haut, et le pain ne monte pas jusque-là."
+    }
+  ],
+  "links": [
+    {
+      "id": "porters",
+      "name": "Sentier des porteurs",
+      "cost": [{ "id": "rope", "n": 1 }],
+      "load": 4,
+      "tripSeconds": 6
+    },
+    {
+      "id": "horse",
+      "name": "Cheval et charrette",
+      "cost": [{ "id": "plank", "n": 2 }],
+      "load": 12,
+      "tripSeconds": 4,
+      "needs": "charrette"
+    }
+  ],
+  "levelCosts": [{ "id": "3", "cost": [{ "id": "brick", "n": 8 }, { "id": "plank", "n": 8 }] }]
+}

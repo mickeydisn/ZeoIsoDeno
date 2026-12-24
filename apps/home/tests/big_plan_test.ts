@@ -1,5 +1,5 @@
 /**
- * The big plan stays readable by its page: plan.json and review.json are valid,
+ * Every plan stays readable by its page: plan.json and review.json are valid,
  * and every path a section or a task names exists.
  */
 import { assertEquals } from "@std/assert";
@@ -8,6 +8,7 @@ import {
   dependencyAllowed,
   dependencyOrder,
   findCycle,
+  PLAN_IDS,
   ownerOrder,
   type PlanSection,
   planProblems,
@@ -17,20 +18,26 @@ import {
 
 const ROOT = new URL("../../../", import.meta.url);
 
-Deno.test("plan.json is valid", async () => {
-  assertEquals(planProblems(await loadPlan()), []);
+Deno.test("every plan.json is valid", async () => {
+  for (const id of PLAN_IDS) {
+    const plan = await loadPlan(id);
+    assertEquals(planProblems(plan), [], id);
+    assertEquals(plan.sections.length > 0, true, `${id} is empty`);
+  }
 });
 
-Deno.test("review.json is valid", async () => {
-  assertEquals(reviewProblems(await loadReview()), []);
+Deno.test("every review.json is valid", async () => {
+  for (const id of PLAN_IDS) assertEquals(reviewProblems(await loadReview(id)), [], id);
 });
 
-Deno.test("every path of the plan exists", async () => {
+Deno.test("every path of the plans exists", async () => {
   const missing: string[] = [];
-  for (const s of (await loadPlan()).sections) {
+  for (const s of (await Promise.all(PLAN_IDS.map(loadPlan))).flatMap((p) => p.sections)) {
     for (const p of [...s.where, ...(s.tasks ?? []).flatMap((t) => t.where ?? [])]) {
       try {
-        await Deno.stat(new URL(p, ROOT));
+        // realPath gives the letters of the disk: Windows forgives a wrong capital, Linux does not
+        const real = (await Deno.realPath(new URL(p, ROOT))).replaceAll("\\", "/");
+        if (!real.endsWith(p.replace(/\/+$/, ""))) missing.push(`${s.id}: ${p} (capitals: ${real})`);
       } catch {
         missing.push(`${s.id}: ${p}`);
       }
@@ -56,6 +63,8 @@ Deno.test("dependencies: cycles, direction, order", () => {
   assertEquals(dependencyAllowed("libs", "iso-game"), false);
   assertEquals(dependencyAllowed("iso-game", "game-3d"), false);
   assertEquals(dependencyAllowed("apps", "game-iso"), false);
+  assertEquals(dependencyAllowed("game-iso2", "game-iso"), false);
+  assertEquals(dependencyAllowed("game-iso2", "iso-game"), true);
   assertEquals(dependencyAllowed("libs", "project"), true);
   assertEquals(dependencyAllowed("project", "game-3d"), true);
 });

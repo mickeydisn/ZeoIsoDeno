@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "group": "life_tree_pine",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_tree_pine.png",
+  "imgType": "default",
+  "imgWidth": 160,
+  "imgHeight": 304,
+  "anchor": [
+    80,
+    322
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "tree_pine_0"
+    },
+    {
+      "row": 1,
+      "label": "tree_pine_1"
+    },
+    {
+      "row": 2,
+      "label": "tree_pine_2"
+    },
+    {
+      "row": 3,
+      "label": "tree_pine_3"
+    },
+    {
+      "row": 4,
+      "label": "tree_pine_0_winter"
+    },
+    {
+      "row": 5,
+      "label": "tree_pine_1_winter"
+    },
+    {
+      "row": 6,
+      "label": "tree_pine_2_winter"
+    },
+    {
+      "row": 7,
+      "label": "tree_pine_3_winter"
+    }
+  ]
+}

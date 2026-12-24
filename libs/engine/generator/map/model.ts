@@ -2,6 +2,7 @@
  * Pure functions on map configs (no DOM): loaded state and dirty files,
  * path edits with the game's defaults, names, and the server's checks.
  */
+import { freeName } from "../../core/freeName.ts";
 import { ASSET_CONF_NAME } from "../../config/paths.ts";
 import { defaultMapConf, formatMapFile, formatMapFiles, parseMapFiles } from "./conf.ts";
 import { MAP_FILES, type MapConf, type MapFileKey, type MapFiles } from "./types.ts";
@@ -90,12 +91,7 @@ export function shortNumber(v: number): string {
 export const isValidName = (name: string): boolean => ASSET_CONF_NAME.test(name);
 
 /** `base`, else `base-2`, `base-3`... not in `taken`. */
-export function uniqueName(base: string, taken: Iterable<string>): string {
-  const set = new Set(taken);
-  const clean = base.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 56) || "map";
-  if (!set.has(clean)) return clean;
-  for (let i = 2;; i++) if (!set.has(`${clean}-${i}`)) return `${clean}-${i}`;
-}
+export const uniqueName = (base: string, taken: Iterable<string>): string => freeName(base, taken, "map");
 
 // ---------- server ----------
 

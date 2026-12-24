@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by bastion, citadel, cottage, hamlet, keep, manor",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "rock_largeA", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "rocks_smallA", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "rocksTall", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "crateStrong", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "barrels", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "pillarSquare", "keyR": 0, "h": 0 }] },
+        { "weight": 6, "assets": [] }
+      ]
+    }
+  }
+}

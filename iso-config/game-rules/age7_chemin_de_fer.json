@@ -1,0 +1,577 @@
+{
+  "version": 1,
+  "description": "Âge 7 : le chemin de fer. Ajoute seulement ce qui arrive à cet âge.",
+  "needs": ["age6_machines"],
+  "ages": [
+    {
+      "id": 7,
+      "name": "Âge 7 : le chemin de fer",
+      "text": "La forge rugit. Les rails veulent aller plus loin que les yeux.",
+      "reveal": 8
+    }
+  ],
+  "settings": {
+    "foods": [
+      "meat",
+      "cooked_meat",
+      "root",
+      "smoked_meat",
+      "bread",
+      "fruit",
+      "cheese",
+      "canned_food",
+      "fish",
+      "cooked_fish",
+      "smoked_fish"
+    ]
+  },
+  "items": [
+    { "id": "sleeper", "name": "Traverse", "stack": 20, "color": "#7C5A3A" },
+    { "id": "wagon", "name": "Wagon", "stack": 20, "color": "#9C4A38" },
+    { "id": "locomotive", "name": "Locomotive", "stack": 20, "color": "#3C4652" },
+    { "id": "can", "name": "Boîte", "stack": 20, "color": "#B9C2CC" },
+    { "id": "canned_food", "name": "Conserve", "stack": 20, "color": "#C26B3F" },
+    { "id": "ink", "name": "Encre", "stack": 20, "color": "#2D2B55" },
+    { "id": "dispatch", "name": "Dépêche", "stack": 20, "color": "#E8D9A8" },
+    {
+      "id": "flightcomputer_broken",
+      "name": "Ordinateur de bord abîmé",
+      "stack": 20,
+      "color": "#4C5A57"
+    },
+    { "id": "flightcomputer_fixed", "name": "Ordinateur de bord", "stack": 20, "color": "#3FA58A" }
+  ],
+  "recipes": [
+    {
+      "id": "flightcomputer_fixed",
+      "name": "Réparer l'ordinateur de bord",
+      "at": "slab",
+      "in": [
+        { "id": "flightcomputer_broken", "n": 1 },
+        { "id": "copper_ingot", "n": 8 },
+        { "id": "machine_part", "n": 4 },
+        { "id": "ink", "n": 4 }
+      ],
+      "out": { "id": "flightcomputer_fixed", "n": 1 },
+      "seconds": 12
+    }
+  ],
+  "builds": [
+    {
+      "id": "inkmaker",
+      "name": "Fabrique d'encre",
+      "building": "fabrique_encre",
+      "look": "fabrique_encre",
+      "role": "workshop",
+      "age": 7,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 15 }, { "id": "plank", "n": 10 }, { "id": "pot", "n": 6 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "soot", "n": 2 }, { "id": "resin", "n": 1 }],
+        "out": [{ "id": "ink", "n": 2 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "telegraph",
+      "name": "Bureau des dépêches",
+      "building": "bureau_depeches",
+      "look": "bureau_depeches",
+      "role": "workshop",
+      "age": 7,
+      "seconds": 8,
+      "cost": [
+        { "id": "brick", "n": 25 },
+        { "id": "glass", "n": 6 },
+        { "id": "copper_ingot", "n": 8 },
+        { "id": "paper", "n": 8 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "paper", "n": 2 }, { "id": "ink", "n": 1 }, { "id": "copper_ingot", "n": 1 }],
+        "out": [{ "id": "dispatch", "n": 1 }],
+        "seconds": 15,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "sleeperyard",
+      "name": "Chantier des traverses",
+      "building": "chantier_traverses",
+      "look": "chantier_traverses",
+      "role": "workshop",
+      "age": 7,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 20 }, { "id": "plank", "n": 20 }, { "id": "beam", "n": 10 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "beam", "n": 1 }, { "id": "tar", "n": 1 }],
+        "out": [{ "id": "sleeper", "n": 3 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "wagonworks",
+      "name": "Wagonnerie",
+      "building": "wagonnerie",
+      "look": "wagonnerie",
+      "role": "workshop",
+      "age": 7,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "beam", "n": 20 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "steel", "n": 3 }, { "id": "wheel", "n": 4 }, { "id": "plank", "n": 6 }],
+        "out": [{ "id": "wagon", "n": 1 }],
+        "seconds": 30,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "locoworks",
+      "name": "Atelier des locomotives",
+      "building": "atelier_locomotives",
+      "look": "atelier_locomotives",
+      "role": "workshop",
+      "age": 7,
+      "seconds": 8,
+      "cost": [
+        { "id": "brick", "n": 40 },
+        { "id": "steel", "n": 20 },
+        { "id": "machine_part", "n": 10 },
+        { "id": "gear", "n": 8 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [
+          { "id": "boiler_part", "n": 2 },
+          { "id": "machine_part", "n": 6 },
+          { "id": "steel", "n": 6 }
+        ],
+        "out": [{ "id": "locomotive", "n": 1 }],
+        "seconds": 60,
+        "inCap": 12,
+        "outCap": 8
+      },
+      "power": { "needs": 3, "grid": "steam" }
+    },
+    {
+      "id": "canworks",
+      "name": "Ferblanterie",
+      "building": "ferblanterie",
+      "look": "ferblanterie",
+      "role": "workshop",
+      "age": 7,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 20 }, { "id": "iron_ingot", "n": 10 }, { "id": "gear", "n": 6 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "iron_ingot", "n": 1 }],
+        "out": [{ "id": "can", "n": 3 }],
+        "seconds": 10,
+        "inCap": 12,
+        "outCap": 8
+      },
+      "power": { "needs": 1, "grid": "steam" }
+    },
+    {
+      "id": "cannery",
+      "name": "Conserverie",
+      "building": "conserverie",
+      "look": "conserverie",
+      "role": "workshop",
+      "age": 7,
+      "seconds": 8,
+      "cost": [
+        { "id": "brick", "n": 30 },
+        { "id": "pipe", "n": 8 },
+        { "id": "gear", "n": 6 },
+        { "id": "pot", "n": 4 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "can", "n": 2 }, { "id": "bread", "n": 1 }, { "id": "smoked_meat", "n": 1 }],
+        "out": [{ "id": "canned_food", "n": 2 }],
+        "seconds": 14,
+        "inCap": 12,
+        "outCap": 8
+      },
+      "power": { "needs": 1, "grid": "steam" }
+    },
+    {
+      "id": "steammill",
+      "name": "Moulin à vapeur",
+      "building": "moulin_vapeur",
+      "look": "moulin_vapeur",
+      "role": "workshop",
+      "age": 7,
+      "seconds": 8,
+      "cost": [
+        { "id": "brick", "n": 40 },
+        { "id": "gear", "n": 10 },
+        { "id": "pipe", "n": 8 },
+        { "id": "beam", "n": 10 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "grain", "n": 6 }, { "id": "wood", "n": 1 }],
+        "out": [{ "id": "bread", "n": 5 }],
+        "seconds": 20,
+        "inCap": 12,
+        "outCap": 10
+      },
+      "power": { "needs": 2, "grid": "steam" }
+    },
+    {
+      "id": "station",
+      "name": "Gare",
+      "building": "gare",
+      "look": "gare",
+      "role": "other",
+      "age": 7,
+      "seconds": 20,
+      "cost": [
+        { "id": "brick", "n": 40 },
+        { "id": "steel", "n": 20 },
+        { "id": "rail", "n": 20 },
+        { "id": "sleeper", "n": 20 },
+        { "id": "wagon", "n": 1 },
+        { "id": "locomotive", "n": 1 }
+      ]
+    },
+    {
+      "id": "viaduct",
+      "name": "Viaduc",
+      "building": "viaduc",
+      "look": "viaduc",
+      "role": "totem",
+      "age": 7,
+      "seconds": 240,
+      "cost": [
+        { "id": "cutstone", "n": 120 },
+        { "id": "brick", "n": 120 },
+        { "id": "steel", "n": 60 },
+        { "id": "sleeper", "n": 100 },
+        { "id": "rail", "n": 120 }
+      ],
+      "max": 1,
+      "stages": [
+        { "name": "Piles", "cost": [{ "id": "cutstone", "n": 100 }, { "id": "brick", "n": 72 }] },
+        {
+          "name": "Arches",
+          "cost": [{ "id": "cutstone", "n": 20 }, { "id": "brick", "n": 48 }, { "id": "steel", "n": 60 }]
+        },
+        { "name": "Voie", "cost": [{ "id": "sleeper", "n": 100 }, { "id": "rail", "n": 120 }] }
+      ],
+      "aura": { "radius": 24, "bonus": 0.25 },
+      "rite": { "every": 150 },
+      "fete": 42,
+      "ageUp": 8
+    }
+  ],
+  "objectives": [
+    { "id": "m_greatforge", "next": "m_inkmaker" },
+    { "id": "p_greatforge", "next": "p_viaduct" },
+    { "id": "l_solar", "next": "l_sleeper" },
+    {
+      "id": "m_inkmaker",
+      "line": "minute",
+      "text": "La suie et la résine font de l'encre. Pose l'atelier.",
+      "when": { "type": "built", "build": "inkmaker", "n": 1 },
+      "next": "m_telegraph"
+    },
+    {
+      "id": "m_telegraph",
+      "line": "minute",
+      "text": "Pose un bureau des dépêches : les nouvelles partent.",
+      "when": { "type": "built", "build": "telegraph", "n": 1 },
+      "next": "m_dispatch"
+    },
+    {
+      "id": "m_dispatch",
+      "line": "minute",
+      "text": "Écris 5 dépêches.",
+      "when": { "type": "produced", "item": "dispatch", "n": 5 },
+      "next": "m_trav_res"
+    },
+    {
+      "id": "m_trav_res",
+      "line": "minute",
+      "text": "La voie a besoin d'un lit de bois. Recherche les traverses.",
+      "when": { "type": "unlocked", "unlock": "traverses" },
+      "next": "m_sleeper"
+    },
+    {
+      "id": "m_sleeper",
+      "line": "minute",
+      "text": "Taille 20 traverses goudronnées.",
+      "when": { "type": "produced", "item": "sleeper", "n": 20 },
+      "next": "m_tin_res"
+    },
+    {
+      "id": "m_tin_res",
+      "line": "minute",
+      "text": "Des boîtes qui gardent tout. Recherche la ferblanterie.",
+      "when": { "type": "unlocked", "unlock": "ferblanterie" },
+      "next": "m_can"
+    },
+    {
+      "id": "m_can",
+      "line": "minute",
+      "text": "Sors 15 boîtes de fer.",
+      "when": { "type": "produced", "item": "can", "n": 15 },
+      "next": "m_wagon_res"
+    },
+    {
+      "id": "m_wagon_res",
+      "line": "minute",
+      "text": "La charge veut des roues. Recherche les wagons.",
+      "when": { "type": "unlocked", "unlock": "wagons" },
+      "next": "m_wagon"
+    },
+    {
+      "id": "m_wagon",
+      "line": "minute",
+      "text": "Monte ton premier wagon.",
+      "when": { "type": "produced", "item": "wagon", "n": 1 },
+      "next": "m_food_res"
+    },
+    {
+      "id": "m_food_res",
+      "line": "minute",
+      "text": "Un repas qui voyage. Recherche la conserverie.",
+      "when": { "type": "unlocked", "unlock": "conserverie" },
+      "next": "m_canned"
+    },
+    {
+      "id": "m_canned",
+      "line": "minute",
+      "text": "Ferme 10 conserves.",
+      "when": { "type": "produced", "item": "canned_food", "n": 10 },
+      "next": "m_loco_res"
+    },
+    {
+      "id": "m_loco_res",
+      "line": "minute",
+      "text": "Un cheval de fer. Recherche la locomotive.",
+      "when": { "type": "unlocked", "unlock": "locomotive" },
+      "next": "m_loco"
+    },
+    {
+      "id": "m_loco",
+      "line": "minute",
+      "text": "Construis ta première locomotive.",
+      "when": { "type": "produced", "item": "locomotive", "n": 1 },
+      "next": "m_station"
+    },
+    {
+      "id": "m_station",
+      "line": "minute",
+      "text": "Pose une gare : le train a son quai.",
+      "when": { "type": "built", "build": "station", "n": 1 },
+      "next": "m_viaduc_res"
+    },
+    {
+      "id": "m_viaduc_res",
+      "line": "minute",
+      "text": "La vallée coupe la route. Recherche le viaduc.",
+      "when": { "type": "unlocked", "unlock": "viaduc" },
+      "next": "m_viaduct_piles"
+    },
+    {
+      "id": "m_viaduct",
+      "line": "minute",
+      "text": "Bâtis le viaduc, arche après arche.",
+      "when": { "type": "built", "build": "viaduct", "n": 1 }
+    },
+    {
+      "id": "m_viaduct_piles",
+      "line": "minute",
+      "text": "Viaduc : dresse les piles dans la vallée.",
+      "when": { "type": "stage", "build": "viaduct", "n": 1 },
+      "next": "m_viaduct_arches"
+    },
+    {
+      "id": "m_viaduct_arches",
+      "line": "minute",
+      "text": "Viaduc : lance les arches.",
+      "when": { "type": "stage", "build": "viaduct", "n": 2 },
+      "next": "m_viaduct"
+    },
+    {
+      "id": "l_sleeper",
+      "line": "long",
+      "text": "La voie s'allonge : 10 traverses par minute.",
+      "when": { "type": "rate", "item": "sleeper", "perMin": 10 },
+      "next": "l_canned"
+    },
+    {
+      "id": "l_canned",
+      "line": "long",
+      "text": "Des conserves pour toutes les villes : 4 par minute.",
+      "when": { "type": "rate", "item": "canned_food", "perMin": 4 },
+      "next": "l_computer"
+    },
+    {
+      "id": "l_computer",
+      "line": "long",
+      "text": "Répare l'ordinateur de bord de la capsule.",
+      "when": { "type": "crafted", "recipe": "flightcomputer_fixed", "n": 1 }
+    },
+    {
+      "id": "p_viaduct",
+      "line": "phase",
+      "text": "De l'autre côté de la vallée : bâtis le viaduc.",
+      "when": { "type": "age", "n": 8 }
+    }
+  ],
+  "unlocks": [
+    {
+      "id": "traverses",
+      "name": "Les traverses",
+      "text": "Du bois goudronné sous le fer, et la voie tient.",
+      "cost": [{ "id": "dispatch", "n": 10 }],
+      "age": 7,
+      "seconds": 3,
+      "effects": { "builds": ["sleeperyard"] }
+    },
+    {
+      "id": "ferblanterie",
+      "name": "La ferblanterie",
+      "text": "Des boîtes de fer fin, fermées pour longtemps.",
+      "cost": [{ "id": "dispatch", "n": 15 }],
+      "age": 7,
+      "seconds": 3,
+      "effects": { "builds": ["canworks"] }
+    },
+    {
+      "id": "wagons",
+      "name": "Les wagons",
+      "text": "Quatre roues et une grande caisse sur les rails.",
+      "cost": [{ "id": "dispatch", "n": 20 }],
+      "age": 7,
+      "seconds": 3,
+      "effects": { "builds": ["wagonworks"] },
+      "needs": ["traverses"]
+    },
+    {
+      "id": "conserverie",
+      "name": "La conserverie",
+      "text": "Le repas dans la boîte, et un moulin à vapeur.",
+      "cost": [{ "id": "dispatch", "n": 20 }],
+      "age": 7,
+      "seconds": 3,
+      "effects": { "builds": ["cannery", "steammill"] },
+      "needs": ["ferblanterie"]
+    },
+    {
+      "id": "telegraphe",
+      "name": "Le télégraphe",
+      "text": "Les nouvelles courent sur un fil : tu marches plus vite.",
+      "cost": [{ "id": "dispatch", "n": 25 }],
+      "age": 7,
+      "seconds": 3,
+      "effects": { "walk": 0.15 }
+    },
+    {
+      "id": "locomotive",
+      "name": "La locomotive",
+      "text": "La vapeur sur roues : des trains entre les villes.",
+      "cost": [{ "id": "dispatch", "n": 30 }],
+      "age": 7,
+      "seconds": 3,
+      "effects": { "builds": ["locoworks", "station"] },
+      "needs": ["wagons"]
+    },
+    {
+      "id": "gros_porteurs",
+      "name": "Le sac de voyage",
+      "text": "Une malle solide sur le dos : ton sac s'agrandit.",
+      "cost": [{ "id": "dispatch", "n": 25 }],
+      "age": 7,
+      "seconds": 3,
+      "effects": { "bag": 60 },
+      "needs": ["locomotive"]
+    },
+    {
+      "id": "viaduc",
+      "name": "Le viaduc",
+      "text": "Un pont de pierre qui enjambe toute une vallée.",
+      "cost": [{ "id": "dispatch", "n": 40 }],
+      "age": 7,
+      "seconds": 3,
+      "effects": { "builds": ["viaduct"] },
+      "needs": ["locomotive"]
+    }
+  ],
+  "orders": [
+    {
+      "id": "order_sleeper",
+      "text": "La capsule demande : 10 traverses par minute pendant 2 min.",
+      "age": 7,
+      "item": "sleeper",
+      "perMin": 10,
+      "seconds": 120,
+      "plans": ["ferblanterie", "telegraphe", "gros_porteurs"]
+    }
+  ],
+  "parts": [
+    {
+      "id": "flightcomputer",
+      "name": "Ordinateur de bord",
+      "age": 7,
+      "item": "flightcomputer_broken",
+      "fixed": "flightcomputer_fixed",
+      "distance": [6, 7],
+      "angle": 200,
+      "text": "Il comptait le chemin entre les étoiles."
+    }
+  ],
+  "links": [
+    {
+      "id": "train",
+      "name": "Train",
+      "cost": [{ "id": "rail", "n": 2 }],
+      "load": 60,
+      "tripSeconds": 2,
+      "needs": "locomotive"
+    }
+  ],
+  "townLevels": [
+    {
+      "id": 5,
+      "wants": [{ "id": "canned_food", "n": 20 }, { "id": "rail", "n": 40 }],
+      "mult": 6,
+      "cap": 500
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "station_quarter",
+      "name": "Quartier de la gare",
+      "age": 7,
+      "needs": "locomotive",
+      "builds": [{ "build": "station", "dx": 0, "dy": 0 }, { "build": "warehouse", "dx": 6, "dy": 0 }],
+      "paths": [
+        { "x": 0, "y": 5 },
+        { "x": 1, "y": 5 },
+        { "x": 2, "y": 5 },
+        { "x": 3, "y": 5 },
+        { "x": 4, "y": 5 },
+        { "x": 5, "y": 5 },
+        { "x": 6, "y": 5 },
+        { "x": 7, "y": 5 },
+        { "x": 8, "y": 5 },
+        { "x": 9, "y": 5 }
+      ]
+    }
+  ],
+  "levelCosts": [{ "id": "7", "cost": [{ "id": "steel", "n": 8 }, { "id": "gear", "n": 4 }] }]
+}

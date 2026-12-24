@@ -1,0 +1,308 @@
+/**
+ * The ground kept as pictures, one per square of land and per scale: a frame only copies the squares on the screen.
+ * A tile that changes repaints its own small part of the picture.
+ */
+import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
+import { LEVEL_PX } from "@iso-engine/iso/view.ts";
+import type { SceneGround } from "@iso-game/protocol/scene.ts";
+import { cartoonColor, paintCartoonTile } from "./cartoonGround.ts";
+import { paintPiece, paintTile, paintTileFast } from "./groundPaint.ts";
+import { LAND_SIDE, type LandSquare, type SceneLand, tileKey } from "./land.ts";
+import type { SceneScreen } from "./screen.ts";
+
+type Ctx = OffscreenCanvasRenderingContext2D;
+/**
+ * Pictures at this scale or smaller hold the land's plants and stones too, thousands of them: only those just in front of
+ * a sprite are drawn again (spritePass.ts).
+ */
+export const FAR_SCALE = 0.75;
+/** Room for a plant around its square, px at zoom 1: beside, above. */
+const PLANT_SIDE = 64, PLANT_UP = 170;
+/** Draws a sheet picture with the front corner of its tile at (px, py); false while its sheet is not loaded. */
+export type PaintLabel = (ctx: Ctx, label: string, px: number, py: number) => boolean;
+
+/** The scales the pictures are made at; the nearest above the zoom is shown. */
+const SCALES = [0.25, 0.5, 0.75, 1, 2];
+/** Milliseconds per frame for new pictures, when something can already be shown. */
+const BUDGET = 5;
+/** Milliseconds without a change of zoom before the pictures of the new scale are made. */
+const SETTLE = 120;
+/** How far around the screen the land is painted ahead, px. */
+const AHEAD = 260;
+/** Levels a wall may go down under the lowest tile of its square. */
+const WALL = 6;
+/** Megabytes of pictures kept. */
+const MAX_MB = 220;
+/** More changed tiles than this: the whole picture is made again. */
+const MAX_PATCH = 40;
+
+interface Picture {
+  canvas: OffscreenCanvas;
+  cx: number;
+  cy: number;
+  scale: number;
+  /** The picture's origin (front corner of the square, level 0) in it, px at zoom 1. */
+  ox: number;
+  oy: number;
+  /** Tiles to paint again; null: everything. */
+  stale: Set<number> | null;
+  /** A piece waits for its sheet. */
+  incomplete: boolean;
+  used: number;
+}
+
+export class GroundPictures {
+  private pictures = new Map<string, Picture>();
+  private pieces = new Map<number, SceneGround[]>();
+  private frame = 0;
+  /** The squares whose picture, as last drawn, holds their plants. */
+  private held = new Set<number>();
+  private zoom = 0;
+  private zoomedAt = 0;
+  /** Pictures made or repaired since the last look (stats). */
+  baked = 0;
+  bytes = 0;
+  /** Said before each picture is painted: device px for one px of a sheet. */
+  onScale?: (q: number) => void;
+
+  constructor(private land: SceneLand, private paintLabel: PaintLabel, private cartoon = false) {}
+
+  /** Another land: every picture goes, what the page laid on the ground stays. */
+  reset(): void {
+    this.pictures.clear();
+    this.bytes = 0;
+  }
+
+  // ---------- what lies on the ground ----------
+
+  put(g: SceneGround): void {
+    const key = tileKey(g.x, g.y), list = this.pieces.get(key) ?? [];
+    this.pieces.set(key, [...list.filter((p) => p.id !== g.id), g]);
+    this.tileChanged(g.x, g.y, false);
+  }
+  drop(g: SceneGround): void {
+    const key = tileKey(g.x, g.y), list = (this.pieces.get(key) ?? []).filter((p) => p.id !== g.id);
+    if (list.length) this.pieces.set(key, list);
+    else this.pieces.delete(key);
+    this.tileChanged(g.x, g.y, false);
+  }
+
+  /** `shape`: the level changed, so the walls of the tiles behind change too, and the size of the pictures may. */
+  tileChanged(x: number, y: number, shape: boolean): void {
+    const squares = new Set([`${sq(x)},${sq(y)}`]);
+    if (shape) squares.add(`${sq(x + 1)},${sq(y)}`).add(`${sq(x)},${sq(y + 1)}`);
+    for (const at of squares) {
+      for (const scale of SCALES) {
+        const p = this.pictures.get(`${at},${scale}`);
+        if (p?.stale) p.stale = shape || p.stale.size >= MAX_PATCH ? null : p.stale.add(tileKey(x, y));
+      }
+    }
+  }
+
+  /** Pieces that waited for a sheet are tried again. */
+  sheetsLoaded(): void {
+    for (const p of this.pictures.values()) if (p.incomplete) p.stale = null;
+  }
+
+  // ---------- the frame ----------
+
+  /** Draws the squares on the screen. True when some pictures are still to be made. */
+  draw(ctx: Ctx, screen: SceneScreen): boolean {
+    this.frame++;
+    const start = performance.now(), q = screen.zoom, scale = SCALES.find((s) => s >= q * 0.9) ?? SCALES[SCALES.length - 1];
+    if (q !== this.zoom) this.zoom = q, this.zoomedAt = start;
+    const zooming = start - this.zoomedAt < SETTLE;
+    const inTime = () => performance.now() - start < BUDGET;
+    this.held.clear();
+    let more = false;
+    const { from, to } = screen.squares(LAND_SIDE);
+    // the far squares first
+    for (let sum = to.sum; sum >= from.sum; sum--) {
+      for (let cx = Math.max(from.cx, sum - to.cy); cx <= Math.min(to.cx, sum - from.cy); cx++) {
+        const cy = sum - cx;
+        if (!screen.sees(cx * LAND_SIDE, cy * LAND_SIDE, LAND_SIDE, LAND_SIDE, 40, 40)) continue;
+        const square = this.land.square(cx, cy);
+        if (!square || !this.onScreen(screen, square)) continue; // being made: seen in a moment
+        let p = this.pictures.get(`${cx},${cy},${scale}`);
+        if (!p || !p.stale || p.stale.size) {
+          const shown = p ?? this.other(cx, cy, scale);
+          // while the zoom changes, what is there is stretched: the pictures made on the way would never be seen
+          if (inTime() && !(zooming && shown)) p = this.make(cx, cy, scale, p);
+          else if (shown) p = shown, more = true;
+          else {
+            this.plain(ctx, screen, square);
+            more = true;
+            continue;
+          }
+        }
+        p.used = this.frame;
+        if (p.scale <= FAR_SCALE) this.held.add(tileKey(cx, cy));
+        const [px, py] = screen.at(cx * LAND_SIDE, cy * LAND_SIDE, 0);
+        ctx.drawImage(p.canvas, px - p.ox * q, py - p.oy * q, p.canvas.width * q / p.scale, p.canvas.height * q / p.scale);
+      }
+    }
+    // the land around, asked and painted before it comes on the screen
+    for (let cx = from.cx - 1; cx <= to.cx + 1; cx++) {
+      for (let cy = Math.max(from.cy - 1, from.sum - 1 - cx); cy <= Math.min(to.cy + 1, to.sum + 1 - cx); cy++) {
+        const square = this.land.square(cx, cy);
+        if (more || zooming || !square || !this.onScreen(screen, square, AHEAD)) continue;
+        const p = this.pictures.get(`${cx},${cy},${scale}`);
+        if (p && p.stale && !p.stale.size) p.used = this.frame;
+        else if (this.bytes > MAX_MB * 1e6) continue;
+        else this.make(cx, cy, scale, p).used = this.frame, more = true;
+      }
+    }
+    if (this.bytes > MAX_MB * 1e6) this.forgetOld();
+    return more;
+  }
+
+  /** The picture of this square, as last drawn, held its plants: they are not to be drawn again. */
+  holds(cx: number, cy: number): boolean {
+    return this.held.has(tileKey(cx, cy));
+  }
+  /** Some of the last pictures held their plants. */
+  get far(): boolean {
+    return this.held.size > 0;
+  }
+
+  /** Does this square, with its own levels and its plants, touch the screen, or `round` px around it? */
+  private onScreen(screen: SceneScreen, { cx, cy, low, high }: LandSquare, round = 0): boolean {
+    const x = cx * LAND_SIDE, y = cy * LAND_SIDE, side = PLANT_SIDE * screen.zoom + round;
+    return screen.x(x + LAND_SIDE, y) + side > 0 && screen.x(x, y + LAND_SIDE) - side < screen.w &&
+      screen.y(x + LAND_SIDE, y + LAND_SIDE, high) - PLANT_UP * screen.zoom - round < screen.h && screen.y(x, y, low - WALL) + round > 0;
+  }
+
+  /** A square come too fast to be painted yet: its shape in one colour, for a few frames. */
+  private plain(ctx: Ctx, screen: SceneScreen, { cx, cy }: LandSquare): void {
+    const x = cx * LAND_SIDE, y = cy * LAND_SIDE, n = LAND_SIDE, last = LAND_SIDE - 1, mid = LAND_SIDE >> 1;
+    ctx.beginPath();
+    for (const [i, j] of [[0, 0], [n, 0], [n, n], [0, n]]) ctx.lineTo(...screen.at(x + i, y + j, this.land.level(x + Math.min(i, last), y + Math.min(j, last))));
+    ctx.fillStyle = this.cartoon ? cartoonColor(this.land.kind(x + mid, y + mid)) : `#${this.land.color(x + mid, y + mid).toString(16).padStart(6, "0")}`;
+    ctx.fill();
+  }
+
+  /** Paints one tile again over what is already drawn: a hill in front of a sprite. `ctx` is in device px. */
+  paintOver(ctx: Ctx, screen: SceneScreen, x: number, y: number): void {
+    const z = this.land.level(x, y), px = screen.x(x, y), py = screen.y(x, y, z);
+    if (!this.cartoon && !this.pieces.has(tileKey(x, y))) {
+      return paintTileFast(ctx, px, py, screen.zoom, this.land.color(x, y), z - this.land.level(x, y - 1), z - this.land.level(x - 1, y));
+    }
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(screen.zoom, screen.zoom);
+    ctx.lineWidth = 0.6 / screen.zoom;
+    this.onScale?.(screen.zoom / 2);
+    this.tile(ctx, x, y, z, 0, 0);
+    ctx.restore();
+  }
+
+  /** The picture of a square at another scale: the next finer one, else the finest. */
+  private other(cx: number, cy: number, scale: number): Picture | undefined {
+    let found: Picture | undefined;
+    for (const s of SCALES) {
+      const p = this.pictures.get(`${cx},${cy},${s}`);
+      if (p) found = p;
+      if (p && s > scale) break;
+    }
+    return found;
+  }
+
+  private make(cx: number, cy: number, scale: number, old: Picture | undefined): Picture {
+    this.baked++;
+    const square = this.land.square(cx, cy)!, x0 = cx * LAND_SIDE, y0 = cy * LAND_SIDE;
+    if (old?.stale) {
+      const stale = old.stale;
+      old.stale = new Set();
+      this.paint(old, x0, y0, stale);
+      return old;
+    }
+    let low = square.low;
+    for (let i = 0; i < LAND_SIDE; i++) low = Math.min(low, this.land.level(x0 + i, y0 - 1), this.land.level(x0 - 1, y0 + i));
+    const ox = LAND_SIDE * SX + (scale <= FAR_SCALE ? PLANT_SIDE : 2), oy = LAND_SIDE * 2 * SY + square.high * LEVEL_PX + (scale <= FAR_SCALE ? PLANT_UP : 34);
+    const w = Math.ceil(2 * ox * scale), h = Math.ceil((oy - low * LEVEL_PX + 2) * scale);
+    if (old) this.bytes -= old.canvas.width * old.canvas.height * 4;
+    const p: Picture = { canvas: new OffscreenCanvas(w, h), cx, cy, scale, ox, oy, stale: new Set(), incomplete: false, used: this.frame };
+    this.bytes += w * h * 4;
+    this.paint(p, x0, y0, null);
+    this.pictures.set(`${cx},${cy},${scale}`, p);
+    return p;
+  }
+
+  /** `only`: just these tiles, inside their own small rectangles. */
+  private paint(p: Picture, x0: number, y0: number, only: Set<number> | null): void {
+    const ctx = p.canvas.getContext("2d")!;
+    this.onScale?.(p.scale / 2);
+    ctx.setTransform(p.scale, 0, 0, p.scale, p.ox * p.scale, p.oy * p.scale);
+    // wide enough to cover the edge shared with the next picture, half transparent in both
+    ctx.lineWidth = 1.6 / p.scale;
+    p.incomplete = false;
+    const clips: number[][] = [];
+    if (only) {
+      for (let i = 0; i < LAND_SIDE; i++) {
+        for (let j = 0; j < LAND_SIDE; j++) {
+          if (!only.has(tileKey(x0 + i, y0 + j))) continue;
+          const x = x0 + i, y = y0 + j, z = this.land.level(x, y), py = -(i + j) * SY - z * LEVEL_PX;
+          // down to the foot of its walls: the step of a path is on them
+          const wall = Math.max(0, z - Math.min(this.land.level(x - 1, y), this.land.level(x, y - 1))) * LEVEL_PX;
+          // with the plants: a tree is wider and higher than its tile
+          const plants = p.scale <= FAR_SCALE, side = plants ? PLANT_SIDE : SX + 1, up = plants ? PLANT_UP : 2 * SY + 34;
+          clips.push(whole(p, (i - j) * SX - side, py - up, 2 * side, up + 2 + wall));
+        }
+      }
+      ctx.save();
+      ctx.beginPath();
+      for (const [x, y, w, h] of clips) ctx.rect(x, y, w, h);
+      ctx.clip();
+      for (const [x, y, w, h] of clips) ctx.clearRect(x, y, w, h);
+    }
+    for (let sum = 2 * LAND_SIDE - 2; sum >= 0; sum--) {
+      for (let i = Math.max(0, sum - LAND_SIDE + 1); i <= Math.min(LAND_SIDE - 1, sum); i++) {
+        const j = sum - i, z = this.land.level(x0 + i, y0 + j);
+        const px = (i - j) * SX, py = -sum * SY - z * LEVEL_PX;
+        if (only && !clips.some(([x, y, w, h]) => px + SX > x && px - SX < x + w && py - 70 < y + h && py + 400 > y)) continue;
+        if (!this.tile(ctx, x0 + i, y0 + j, z, px, py, p.scale > 0.25)) p.incomplete = true;
+      }
+    }
+    if (p.scale <= FAR_SCALE) this.plants(ctx, p, x0, y0, only && clips);
+    if (only) ctx.restore();
+  }
+
+  private plants(ctx: Ctx, p: Picture, x0: number, y0: number, clips: number[][] | null): void {
+    const things = [...this.land.square(p.cx, p.cy)!.things].sort((a, b) => b.x + b.y - a.x - a.y);
+    for (const t of things) {
+      const x = t.x - x0, y = t.y - y0, px = (x - y) * SX, py = -(x + y) * SY - t.z * LEVEL_PX - t.up;
+      if (clips && !clips.some(([x, y, w, h]) => px + PLANT_SIDE > x && px - PLANT_SIDE < x + w && py - PLANT_UP < y + h && py + 40 > y)) continue;
+      if (!this.paintLabel(ctx, t.key, px, py)) p.incomplete = true;
+    }
+  }
+
+  /** The tile and its pieces; false when a piece's sheet is not there yet. */
+  private tile(ctx: Ctx, x: number, y: number, z: number, px: number, py: number, detail = true): boolean {
+    let whole = true;
+    if (this.cartoon) whole = paintCartoonTile(ctx, this.land, this.paintLabel, x, y, z, px, py, detail);
+    else paintTile(ctx, px, py, this.land.color(x, y), z - this.land.level(x, y - 1), z - this.land.level(x - 1, y));
+    for (const g of this.pieces.get(tileKey(x, y)) ?? []) {
+      if (g.label && this.paintLabel(ctx, `${g.label}_${g.dir ?? "NE"}`, px, py)) continue;
+      if (g.label) whole = false;
+      paintPiece(ctx, px, py, g);
+    }
+    return whole;
+  }
+
+  private forgetOld(): void {
+    const old = [...this.pictures].filter(([, p]) => p.used < this.frame - 1).sort((a, b) => a[1].used - b[1].used);
+    for (const [key, p] of old) {
+      if (this.bytes < MAX_MB * 0.7e6) return;
+      this.bytes -= p.canvas.width * p.canvas.height * 4;
+      this.pictures.delete(key);
+    }
+  }
+}
+
+/** A rectangle grown to whole px of the picture: its edges would be seen else. */
+function whole(p: Picture, x: number, y: number, w: number, h: number): number[] {
+  const at = (v: number, o: number, up: number) => Math.floor((v + o) * p.scale + up) / p.scale - o;
+  const x0 = at(x, p.ox, 0), y0 = at(y, p.oy, 0);
+  return [x0, y0, at(x + w, p.ox, 0.999) - x0, at(y + h, p.oy, 0.999) - y0];
+}
+const sq = (v: number): number => Math.floor(v / LAND_SIDE);

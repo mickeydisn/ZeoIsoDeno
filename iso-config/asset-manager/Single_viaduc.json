@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "group": "Single_viaduc",
+  "mgroup": "4xBldAge7",
+  "src": "voxel-single/Single_viaduc.png",
+  "imgType": "default",
+  "imgWidth": 768,
+  "imgHeight": 480,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_viaduc","footprint":[5,5],"anchor":[384,312]},
+    {"row":1,"label":"lit_viaduc","footprint":[5,5],"anchor":[384,312]},
+    {"row":2,"label":"stage_viaduc_1","footprint":[5,5],"anchor":[384,312]},
+    {"row":3,"label":"stage_viaduc_2","footprint":[5,5],"anchor":[384,312]},
+    {"row":4,"label":"stage_viaduc_3","footprint":[5,5],"anchor":[384,312]}
+  ]
+}

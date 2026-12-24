@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "archetype": "house",
+  "style": "lowpoly",
+  "description": "Colony: white shells, teal band, dome roof",
+  "palette": { "wall": "#e4e7ea", "base": "#7d8a93", "band": "#2f9e98", "trim": "#b7c1c8", "post": "#cfd6db", "pipe": "#93a1aa", "glass": "#1f4a5a", "door": "#6c7a84", "roof": "#eef1f3", "roofBase": "#c9d1d6", "panel": "#244a5c" },
+  "colors": {
+    "colony": { "band": ["#2f9e98", "#3c7fc4", "#8a5bc2"], "roof": ["#eef1f3", "#e3ecef", "#f1ece3"], "wall": "#f1f3f5" },
+    "colony-2": { "band": ["#2f9e98", "#3c7fc4", "#8a5bc2"], "roof": ["#eef1f3", "#e3ecef", "#f1ece3"] },
+    "dome": { "band": "#e99a22", "base": "#555c68", "door": "#727d8c", "glass": "#2a3647", "panel": "#2a3350", "pipe": "#8f99a7", "post": "#bcc4cf", "roof": "#c2cad5", "roofBase": "#b3bcc8", "trim": "#a3acb9", "wall": "#cdd4de" }
+  },
+  "params": {
+    "wall": {
+      "panels": 2,
+      "windows": [0.2, 0.5],
+      "details": [0.2, 0.4]
+    },
+    "roof": {
+      "kind": "dome",
+      "cap": 0.7,
+      "radius": 0.6,
+      "segments": 5
+    }
+  }
+}

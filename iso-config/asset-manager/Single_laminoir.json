@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "group": "Single_laminoir",
+  "mgroup": "4xBldAge6",
+  "src": "voxel-single/Single_laminoir.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 384,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_laminoir","footprint":[3,3],"anchor":[192,280]},
+    {"row":1,"label":"fill_laminoir_1","footprint":[3,3],"anchor":[192,280]},
+    {"row":2,"label":"fill_laminoir_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":3,"label":"fill_laminoir_3","footprint":[3,3],"anchor":[192,280]},
+    {"row":4,"label":"fill_laminoir_4","footprint":[3,3],"anchor":[192,280]},
+    {"row":5,"label":"lit_laminoir","footprint":[3,3],"anchor":[192,280]},
+    {"row":6,"label":"lvl_laminoir_2","footprint":[3,3],"anchor":[192,280]},
+    {"row":7,"label":"lvl_laminoir_3","footprint":[3,3],"anchor":[192,280]}
+  ]
+}

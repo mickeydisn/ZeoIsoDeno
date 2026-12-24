@@ -1,6 +1,6 @@
 /**
  * ConfigPipeline: the store's reactions. When a config or a source image
- * changes, everything that reads it (@iso-engine/config/relations.ts) is
+ * changes, everything that reads it (@iso-engine/registry/configGraph.ts) is
  * brought up to date, in pipeline order, by the server, whoever made the
  * change and whatever app is open:
  *
@@ -22,26 +22,19 @@ import {
   CONF_DIR,
 } from "@iso-engine/config/paths.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
-import { isFixedName } from "@iso-engine/asset/fixedSheet.ts";
-import { summarize } from "@iso-engine/asset/composer/summary.ts";
-import { CONFIG_DOMAIN_IDS } from "@iso-engine/config/pipeline.ts";
+import { CONFIG_DOMAIN_IDS } from "@iso-engine/registry/domains.ts";
 import {
   type ConfigGraph,
-  configGraph,
   type ConfigKey,
   configKey,
   type GraphEntry,
   parseKey,
 } from "@iso-engine/config/relations.ts";
+import { configGraph } from "@iso-engine/registry/configGraph.ts";
 import type { ConfigChange, RunReport } from "@iso-engine/config/types.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
 import type { Raster } from "@iso-engine/raster/raster.ts";
-import {
-  type BuildContext,
-  type Builder,
-  BUILDERS,
-  BuildState,
-} from "./builders.ts";
+import { type BuildContext, type Builder, BuildState } from "./builder.ts";
 import type { ConfigStore } from "./store.ts";
 
 /** Where the outputs' signatures are kept (not in git: a cache). */
@@ -53,6 +46,8 @@ export class ConfigPipeline {
   private graph: ConfigGraph | null = null;
   private entries: GraphEntry[] = [];
   private queue = new Map<ConfigKey, string>();
+  /** The look at every config that is still reading files: its run is not queued yet. */
+  private checking: Promise<void> | null = null;
   /** Queued keys whose outputs are all rebuilt (POST /api/config/build with force). */
   private forced = new Set<ConfigKey>();
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -67,7 +62,7 @@ export class ConfigPipeline {
 
   constructor(
     private readonly store: ConfigStore,
-    private readonly builders: Partial<Record<string, Builder>> = BUILDERS,
+    private readonly builders: Partial<Record<string, Builder>>,
     private readonly delay = 150,
   ) {}
 
@@ -91,19 +86,11 @@ export class ConfigPipeline {
     return this.graph = configGraph(entries);
   }
 
-  /** The configs that read the source images of folder `rel` (img/asset-gen/<dir>): its sheet config and the composer configs. */
+  /** The configs that read the source images of folder `rel` (img/asset-gen/<dir>): their builders say so. */
   private readersOfFolder(rel: string): ConfigKey[] {
-    const gen = cleanRel(ASSET_GEN_DIRECTORY_PATH);
     const keys: ConfigKey[] = [];
     for (const e of this.entries) {
-      if (
-        e.domain === "asset-sheet-editor" &&
-        cleanRel(`${gen}/${e.name}`) === rel
-      ) keys.push(configKey(e.domain, e.name));
-      if (
-        e.domain === "asset-composer" &&
-        summarize(e.name, e.value).source === rel
-      ) keys.push(configKey(e.domain, e.name));
+      if (this.builders[e.domain]?.sourceFolder?.(e.name, e.value) === rel) keys.push(configKey(e.domain, e.name));
     }
     return keys;
   }
@@ -162,9 +149,9 @@ export class ConfigPipeline {
           if (!root) continue;
           const rel = path.slice(root.length + 1);
           const file = rel.slice(rel.lastIndexOf("/") + 1);
-          // Our outputs (_fixed) and temporary files are not sources.
+          // Our outputs and temporary files are not sources.
           if (
-            !/\.png$/i.test(file) || file.startsWith(".") || isFixedName(file)
+            !/\.png$/i.test(file) || file.startsWith(".") || Object.values(this.builders).some((b) => b?.isOutput?.(file))
           ) continue;
           await this.currentGraph();
           const folder = rel.slice(0, rel.lastIndexOf("/"));
@@ -179,12 +166,12 @@ export class ConfigPipeline {
 
   /** Looks at every config with a builder (and what reads it): catches up with changes made while off. */
   check(cause = "request"): void {
-    void this.currentGraph().then((g) => {
+    this.checking = this.currentGraph().then((g) => {
       const keys = g.toJSON().nodes.filter((k) =>
         this.builders[parseKey(k).domain]?.kind === "image"
       );
       this.enqueue(keys, cause);
-    }).catch((e) => console.error("config pipeline:", e));
+    }).catch((e) => console.error("config pipeline:", e)).finally(() => (this.checking = null));
   }
 
   /** Brings `keys` and everything downstream up to date (after `delay` ms, with the changes that come meanwhile). */
@@ -197,10 +184,11 @@ export class ConfigPipeline {
     this.timer = setTimeout(() => void this.drain(), this.delay);
   }
 
-  /** Resolves when no run is waiting or going. */
+  /** Resolves when no check is reading, and no run is waiting or going. */
   async idle(): Promise<void> {
-    while (this.running || this.queue.size) {
-      if (this.running) await this.running;
+    while (this.checking || this.running || this.queue.size) {
+      if (this.checking) await this.checking;
+      else if (this.running) await this.running;
       else await new Promise((r) => setTimeout(r, this.delay + 10));
     }
   }
@@ -323,7 +311,7 @@ export class ConfigPipeline {
     /** Configs whose output (or meaning) changed in this run: what reads them must look. */
     const changed = new Set<ConfigKey>();
     // A root with no image (no builder, or a check) always counts as changed: mark it now, so a reader
-    // that comes before it in pipeline order sees it too (a Voxel Building look reads its generator-building config).
+    // that comes before it in pipeline order sees it too (a building reads its graph).
     for (const key of roots.keys()) {
       const b = this.builders[parseKey(key).domain];
       if (!b || b.kind === "check") changed.add(key);

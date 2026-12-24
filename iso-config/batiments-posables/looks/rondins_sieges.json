@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "rondins_sieges",
+  "description": "Age 1: three upright logs to sit on. Small prop.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "camp_log_seats",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

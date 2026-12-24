@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "archetype": "yard",
+  "style": "lowpoly",
+  "description": "Trees and bushes of the Voxel Environment For the half-timbered house.",
+  "palette": {},
+  "colors": {
+    "colombage-essai": { "env.broadleaf.bark": "#6b4a2e", "env.broadleaf.leaf": "#5a8a3a", "env.broadleaf.leafDark": "#46702e", "env.bush.leaf": "#6a9a42", "env.bush.leafDark": "#4e7a32" }
+  },
+  "params": {
+    "items": "env:bush,env:broadleaf",
+    "count": [1, 2],
+    "empty": 0.4
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "archetype": "house",
+  "style": "lowpoly",
+  "description": "Glass: pale walls full of windows, light blue domes",
+  "palette": { "wall": "#d6ecf5", "base": "#5f7f95", "band": "#4aa8d8", "trim": "#a9cfe0", "post": "#eef7fb", "pipe": "#8fb4c8", "glass": "#3f8fc0", "door": "#4d7894", "roof": "#9fd4ea", "roofBase": "#6fa9c4", "panel": "#2a5f80" },
+  "colors": {
+    "glass": { "band": "#2f7fb0", "roof": ["#9fd4ea", "#6fa9c4", "#2a5f80"], "wall": ["#d6ecf5", "#eef7fb", "#a9cfe0"] },
+    "glass-2": { "roof": ["#9fd4ea", "#6fa9c4", "#2a5f80"], "wall": ["#d6ecf5", "#eef7fb", "#a9cfe0"] }
+  },
+  "params": {
+    "wall": {
+      "panels": [2, 3],
+      "windows": [0.85, 1],
+      "details": [0.1, 0.3]
+    },
+    "roof": {
+      "kind": "dome",
+      "cap": 0.55,
+      "radius": 0.55,
+      "segments": 5
+    }
+  }
+}

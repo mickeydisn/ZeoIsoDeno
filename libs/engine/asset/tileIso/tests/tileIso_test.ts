@@ -6,7 +6,7 @@ import {
   ASSET_DRAW_OFFSET_X,
   ASSET_DRAW_OFFSET_Y,
   ASSET_DRAW_W,
-} from "../../placement.ts";
+} from "../../../iso/placement.ts";
 import { ASSET_CELL_H, ASSET_CELL_W } from "../../../config/paths.ts";
 import { presetById, TILE_ISO, TILE_ISO_PRESETS } from "../tileIsoConfig.ts";
 import { bottomChain, convexHull, formDraw, maskArea, masked, project, tileDiamond } from "../../../iso/tileOutline.ts";

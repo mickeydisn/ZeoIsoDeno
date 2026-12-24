@@ -1,0 +1,183 @@
+/**
+ * The whole game, played by a robot with the player's actions only, on the real map: no gift, no
+ * state edited. It decides from the rules (robot/) and prints, age by age, where the time went.
+ *
+ *   deno task game:play [difficulty] [last age] [first age] [keep]
+ *
+ * A save is kept at the start of each age (%TEMP%/zeoiso-robot, or ROBOT_SAVES): `first age` starts from there.
+ * Without a save there, the game kept in tests/checkpoints/ is taken; `now` goes on from the last ten minutes, or
+ * from `resume`, where the long run was left (age 9).
+ * `keep` also writes them in tests/checkpoints/, for full_game_test.ts.
+ */
+import { checkRules } from "../../../libs/engine/game/rules.ts";
+import { parse, serialize } from "../../../libs/engine/game/save.ts";
+import type { Action, GameState, Rules } from "../../../libs/engine/game/types.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { keep, recall } from "./robot/checkpoints.ts";
+import { Brain } from "./robot/brain.ts";
+import { colony } from "./robot/colony.ts";
+import { idlePeople } from "./robot/street.ts";
+import { Player } from "./robot/player.ts";
+import { realWorld, type RobotWorld } from "./robot/world.ts";
+
+export interface AgeRow {
+  age: number;
+  minutes: number;
+  people: number;
+  buildings: number;
+  /** What was waited for the longest. */
+  brakes: string;
+  /** Share of the people, over the age: at work, carrying or walking to work, without a job, stopped. */
+  crew: string;
+}
+
+export interface Run {
+  rows: AgeRow[];
+  /** "launched", or where it stopped and why. */
+  result: string;
+  player: Player;
+  brain: Brain;
+}
+
+/** A game taken up again from a save. */
+export interface Checkpoint {
+  save: string;
+  pos: { x: number; y: number };
+}
+
+/** With nothing new for this long the robot gives up and says why. */
+const STUCK_MINUTES = 40;
+
+/** What moved: the same for long = stuck. */
+const progress = (s: GameState) => `${s.age} ${s.placed.length} ${s.unlocks.length} ${s.placed.map((q) => q.stage ?? 0).join("")} ${s.done.length}`;
+
+export interface Options {
+  difficulty?: GameState["difficulty"];
+  lastAge?: number;
+  from?: Checkpoint;
+  /** Stops after this many minutes of game. */
+  minutes?: number;
+  /** A game rebuilt from its actions, to go on with (whole_game.ts). */
+  resume?: { s: GameState; pos: { x: number; y: number } };
+  /** Asked before each decision: true stops there, the result is "paused". */
+  stop?: () => boolean;
+  /** Gets every action of the robot (see whole_game.ts). */
+  log?: Action[];
+  onAge?: (age: number, at: Checkpoint) => void;
+  onRow?: (row: AgeRow) => void;
+  /** Every ten minutes of game: a run cut by the clock goes on from there (first age `now`). */
+  onMinutes?: (at: Checkpoint) => void;
+  /** Nobody is sent to the villages (to measure what sending changes). */
+  alone?: boolean;
+  /** Before each decision of the robot: something more it does (boredom.ts plays the outings here). */
+  onStep?: (p: Player, brain: Brain) => void;
+}
+
+export const checkpointOf = (p: Player): Checkpoint => ({ save: serialize(p.s), pos: p.pos });
+
+export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): Run {
+  const p = new Player(rules, world, o.difficulty), brain = new Brain(p), rows: AgeRow[] = [];
+  p.log = o.log;
+  if (o.from) {
+    const back = parse(o.from.save);
+    if (!back.state) throw new Error(`the checkpoint cannot be read: ${back.problems?.join(", ")}`);
+    p.s = back.state;
+    p.pos = o.from.pos;
+  } else if (o.resume) [p.s, p.pos] = [o.resume.s, o.resume.pos];
+  else p.salvage();
+  const begin = p.s.time;
+  let result = p.s.ended ? "launched" : ""; // a game taken up again after the launch: only the colony is left
+  while (!result) {
+    const age = p.s.age, start = p.s.ageAt?.[age] ?? p.s.time, waited = new Map<string, number>(), crew = { work: 0, walk: 0, idle: 0, stopped: 0 };
+    let mark = "", since = p.s.time, all = 0;
+    while (p.s.age === age && !p.launched && !result) {
+      o.onStep?.(p, brain);
+      idlePeople(p, o.alone);
+      if (o.stop?.()) {
+        result = "paused";
+        break;
+      }
+      const before = p.s.time, lack = brain.step();
+      if (p.s.time === before) p.wait(1);
+      if (lack) waited.set(lack, (waited.get(lack) ?? 0) + p.s.time - before);
+      for (const z of p.s.citizens) {
+        all++;
+        if (z.job === null) crew.idle++;
+        else if (z.why) crew.stopped++;
+        else if (["work", "gather", "cut", "toPlant", "fromPlant"].includes(z.phase)) crew.work++;
+        else crew.walk++;
+      }
+      const now = progress(p.s);
+      if (now !== mark) [mark, since] = [now, p.s.time];
+      if (p.s.time - since > STUCK_MINUTES * 60) result = `stuck at age ${age}: ${lack}`;
+      if (o.minutes && p.s.time - begin > o.minutes * 60) result = `stopped after ${o.minutes} minutes`;
+      if (o.onMinutes && Math.floor(p.s.time / 600) !== Math.floor(before / 600)) o.onMinutes(checkpointOf(p));
+      if (Deno.env.get("ROBOT_LOG") && Math.floor(p.s.time / 300) !== Math.floor(before / 300)) log(p, brain);
+    }
+    if (p.launched) result = "launched";
+    const row: AgeRow = {
+      age,
+      minutes: Math.round((p.s.time - start) / 6) / 10,
+      people: p.s.citizens.length,
+      buildings: p.s.placed.filter((q) => q.built).length,
+      brakes: [...waited].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${(v / 60).toFixed(0)} min`).join(", "),
+      crew: Object.entries(crew).map(([k, n]) => `${k} ${Math.round(100 * n / Math.max(1, all))} %`).join(", "),
+    };
+    rows.push(row);
+    o.onRow?.(row);
+    if (result) break;
+    o.onAge?.(p.s.age, checkpointOf(p));
+    if (p.s.age > (o.lastAge ?? 9)) result = `stopped after age ${o.lastAge}`;
+  }
+  return { rows, result, player: p, brain };
+}
+
+/** One line every five minutes of game (ROBOT_LOG=1). */
+function log(p: Player, b: Brain) {
+  const big = [...b.bill.need].sort((x, y) => y[1] - x[1]).slice(0, 9).map(([k, n]) => `${k} ${n}/${p.have(k)}`).join(" ");
+  const why = new Map<string, number>();
+  for (const z of p.s.citizens) if (z.why) why.set(z.why.code, (why.get(z.why.code) ?? 0) + 1);
+  console.log(`  ${(p.s.time / 60).toFixed(0)} min, age ${p.s.age}, ${p.s.citizens.length} people, ${p.s.placed.length} buildings, ${p.s.research?.unlock ?? "-"} (${b.bill.unlocks.length} left) | lacks ${b.lack} | to make (n/held): ${big} | ${[...why].map(([k, n]) => `${k} ${n}`).join(" ")}`);
+}
+
+if (import.meta.main) {
+  const { rules } = checkRules(JSON.parse(await readGameText()));
+  const [difficulty = "normal", last = "9", first = "1", kept = ""] = Deno.args, t0 = performance.now();
+  const dir = Deno.env.get("ROBOT_SAVES") ?? `${Deno.env.get("TEMP") ?? "/tmp"}/zeoiso-robot`;
+  const file = (age: number | string) => `${dir}/${difficulty}-age${age}.json`;
+  Deno.mkdirSync(dir, { recursive: true });
+  // the save of an earlier run on this PC, else the game kept in tests/checkpoints (`resume`: where the long run stands)
+  const saved = (name: string): Checkpoint => {
+    try {
+      return JSON.parse(Deno.readTextFileSync(file(name)));
+    } catch (e) {
+      if (!(e instanceof Deno.errors.NotFound)) throw e;
+      return recall(rules, name === "now" || name === "resume" ? "resume" : `age${name}`);
+    }
+  };
+  const from: Checkpoint | undefined = first === "1" ? undefined : saved(first);
+  let newest = from;
+  const run = playthrough(rules, realWorld(rules, undefined, undefined, Deno.env.get("ROBOT_CODE") ?? ""), {
+    difficulty: difficulty as GameState["difficulty"],
+    lastAge: Number(last),
+    from,
+    onAge: (age, at) => {
+      Deno.writeTextFileSync(file(age), JSON.stringify(at));
+      if (kept) keep(rules, `age${age}`, at);
+    },
+    onMinutes: (at) => Deno.writeTextFileSync(file("now"), JSON.stringify(newest = at)),
+    onRow: (row) => console.log(JSON.stringify(row)),
+  });
+  Deno.writeTextFileSync(file("end"), JSON.stringify(checkpointOf(run.player)));
+  if (run.result === "launched") {
+    Deno.writeTextFileSync(file("now"), JSON.stringify(checkpointOf(run.player)));
+    if (kept && newest && newest !== from) keep(rules, "launch", newest);
+    console.log(`launched at ${(run.player.s.ended!.time / 60).toFixed(0)} min of game, ${run.player.s.citizens.length} people`);
+    const c = colony(rules, run.player, run.brain, (r, map) => realWorld(r, 144, map));
+    console.log(JSON.stringify({ colony: c.result, home: c.home, goals: c.goals, people: c.people }));
+    if (kept) keep(rules, "moon", checkpointOf(c.player));
+  }
+  console.log(`${run.result} at ${(run.player.s.time / 60).toFixed(0)} min of game (${((performance.now() - t0) / 1000).toFixed(0)} s)`);
+  console.log("the player's time (min):", Object.entries(run.player.spent).map(([k, n]) => `${k} ${(n / 60).toFixed(0)}`).join(", "));
+  console.log("refused:", [...run.player.refusals].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, n]) => `${k} x${n}`).join(", "));
+}

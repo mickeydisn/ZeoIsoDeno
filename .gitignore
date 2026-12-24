@@ -2,6 +2,7 @@
 .DS_store
 .config.*
 dist*
+!districts.ts
 node_modules*
 
 img/save
@@ -14,3 +15,7 @@ uploads/*
 
 # Config pipeline: signatures of the generated images (a cache)
 iso-config/.pipeline/
+__pycache__/
+
+# The saved world of Iso game 2 (apps/game-iso2/serve.ts makes it)
+data/world_data/iso2.db*

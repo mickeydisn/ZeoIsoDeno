@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "archetype": "tuft",
+  "style": "lowpoly",
+  "description": "Fougere : une couronne de longues feuilles fines qui retombent",
+  "palette": {},
+  "params": {
+    "leaves": {
+      "count": 17,
+      "length": [0.17, 0.33],
+      "width": 0.034,
+      "angle": [18, 68]
+    }
+  }
+}

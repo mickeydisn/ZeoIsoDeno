@@ -1,3 +1,4 @@
+import { FileHistories } from "../../../libs/web/history.ts";
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import { NOT_USED } from "@iso-engine/asset/composer/constants.ts";
 import {
@@ -194,4 +195,16 @@ Deno.test("folder: kept for server configs, left out when empty", () => {
   assertEquals(s.folder, "img/save/2026/base");
   assertEquals(serialize(s).folder, "img/save/2026/base");
   assertEquals("folder" in serialize(createState()), false);
+});
+
+Deno.test("undo: a config text put back reads as the same state", () => {
+  const state = createState(), histories = new FileHistories<string>();
+  const text = () => JSON.stringify(serialize(state, []));
+  histories.of("c", text());
+  const before = text();
+  state.groups[0].name = "walls";
+  state.activeGroup = "walls";
+  histories.commit("c", text());
+  assertEquals(histories.step("c", "undo"), before);
+  assertEquals(JSON.stringify(serialize(parseConfig(JSON.parse(before))!, [])), before);
 });

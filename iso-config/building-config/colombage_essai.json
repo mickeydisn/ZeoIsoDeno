@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "colombage_essai",
+  "description": "Colombage (etape 0), after the drawing P2_maison",
+  "variantOf": "terrace_a",
+  "graph": "terrace",
+  "layers": {
+    "0": { "kit3d": { "kit": "yard_colombage", "colors": "colombage-essai" } },
+    "F": { "kit3d": { "kit": "fence_rails", "colors": "timber" } },
+    "FP": { "kit3d": { "kit": "yard_colombage_garden", "colors": "colombage-essai" } },
+    "H": { "kit3d": { "kit": "house_colombage_essai", "colors": "colombage-essai" } },
+    "H2": { "kit3d": { "kit": "house_colombage_essai", "colors": "colombage-essai", "storeys": 2 } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 30, "target": "H", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "H2", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 750, "select": "edgeDistance", "margin": 3, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
+    ],
+    "sizes": [{ "name": "small", "grow": 36 }, { "name": "medium", "grow": 60 }, { "name": "large", "grow": 96 }]
+  },
+  "seed3d": 1
+}

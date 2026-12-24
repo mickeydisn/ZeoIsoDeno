@@ -1,0 +1,115 @@
+{
+ "level": "step",
+ "variants": 5,
+ "vary": true,
+ "recipe": {
+  "format": 1,
+  "id": "stepStone",
+  "nom": "Pas sur la pierre",
+  "cat": "Jeu 2",
+  "duree": 0.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 120,
+     "poids": 0.2,
+     "claque": 0.5,
+     "corps": 900,
+     "chute": 1.0
+    },
+    "gain": -4
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 650,
+     "resonne": 0.5,
+     "durete": 0.55,
+     "casse": 0.3
+    },
+    "gain": -2
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "bande",
+     "freq": 2400,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -18,
+    "debut": 0.07,
+    "dec": 0.04,
+    "att": 0.002
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 35,
+     "freq": 2600,
+     "taille": 2,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -22,
+    "debut": 0.03,
+    "dec": 0.08
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.07,
+     "duree": 0.3,
+     "taille": 0.3,
+     "sombre": 0.75
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "pas-pierre",
+  "nom": "Pas sur la pierre",
+  "cat": "Gestes",
+  "duree": 0.3,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 100,
+     "poids": 0.12,
+     "claque": 0.45,
+     "corps": 1100
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 520,
+     "durete": 0.5
+    },
+    "gain": -4
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "type": "bande",
+     "freq": 3200
+    },
+    "debut": 0.05,
+    "dec": 0.03,
+    "gain": -14
+   }
+  ]
+ }
+}

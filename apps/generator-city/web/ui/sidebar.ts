@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * Left column: the map config and the city area (the Position and Map
- * filters panels are lib/web/navMap.ts'), the result of the last run.
+ * filters panels are lib/web/map/navMap.ts'), the result of the last run.
  * The config picker of the right menu is rendered here too.
  */
 import { esc } from "../../../../libs/web/dom.ts";

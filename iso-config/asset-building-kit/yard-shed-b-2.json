@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by shed",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 1, "assets": [], "name": "empty" },
+        { "weight": 2, "assets": [{ "key": "plant_bush", "keyR": 0, "h": 0 }], "name": "bush" },
+        { "weight": 1, "assets": [{ "key": "flower_yellowA", "keyR": 0, "h": 0 }], "name": "flowers" },
+        { "weight": 1, "assets": [{ "key": "plant_bushLarge", "keyR": 0, "h": 0 }], "name": "bush large" }
+      ]
+    }
+  }
+}

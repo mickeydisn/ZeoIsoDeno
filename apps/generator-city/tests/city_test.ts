@@ -26,6 +26,7 @@ import {
   uniqueName,
   unknownBuildTypes,
 } from "@iso-engine/generator/city/model.ts";
+import { FileHistories } from "../../../libs/web/history.ts";
 import { PathFactory } from "@iso-engine/generator/city/sim/path.ts";
 import {
   regionArrays,
@@ -35,13 +36,8 @@ import {
 } from "@iso-engine/generator/city/sim/run.ts";
 import { DEFAULT_TERRAIN } from "@iso-engine/generator/city/sim/terrain.ts";
 import { MapStore } from "@iso-engine/map/store.ts";
-import {
-  BoundedSource,
-  GeneratorSource,
-  TEST_TERRAIN,
-  TEST_WATER_LVL,
-  TestSource,
-} from "@iso-engine/map/source.ts";
+import { BoundedSource, TEST_TERRAIN, TEST_WATER_LVL, TestSource } from "@iso-engine/map/source.ts";
+import { GeneratorSource } from "@iso-engine/generator/map/source.ts";
 import type { Tile } from "@iso-engine/map/tile.ts";
 import { createRng as rng } from "@iso-engine/core/rng.ts";
 import { defaultMapConf } from "@iso-engine/generator/map/conf.ts";
@@ -66,7 +62,7 @@ Deno.test("format: fixed key order, colours on one line, one type per line", () 
   assert(text.includes(`"color": [64, 64, 64]`));
   assert(
     text.includes(
-      `"buildList": [\n      "WcBuildConf_LabBorderA",\n      "WcBuildConf_RLabA"\n    ]`,
+      `"buildList": [\n      "shed_a",\n      "homestead_a",`,
     ),
   );
   const keys = [...text.matchAll(/^ {2}"(\w+)":/gm)].map((m) => m[1]);
@@ -145,17 +141,17 @@ Deno.test("real iso-config/generator-city/*.json files read without problems", a
   assert(n >= 1, "no config in iso-config/generator-city/");
 });
 
-Deno.test("server: the game's building types are the game configs of iso-config/generator-building", async () => {
+Deno.test("server: the game's building types are the game configs of iso-config/building-config", async () => {
   const types = await readBuildingTypes();
   const ids = types.map((t) => t.id);
   assert(ids.includes("tunnel_hub_a") && ids.includes("shed_a"), ids.join(","));
   assert(!ids.includes("default"), "editor samples are not game buildings");
   assertEquals(
-    parseBuildingTypes([
-      `{"id":"x","name":"X","game":true}`,
-      `{"id":"y"}`,
-      "not json",
-    ]),
+    parseBuildingTypes({
+      x: `{"name":"X","game":true}`,
+      y: `{"name":"Y"}`,
+      z: "not json",
+    }),
     [{ id: "x", name: "X" }],
   );
 });
@@ -186,10 +182,8 @@ Deno.test("model: names, colours, building types, terrain clamp", () => {
   assertEquals(rgbToHex([64, 255, 0]), "#40ff00");
   assertEquals(hexToRgb("#40ff00"), [64, 255, 0]);
   assertEquals(hexToRgb("blue"), null);
-  assertEquals(unknownBuildTypes(defaultCityConf(), ["lab_border_a"]), [
-    "WcBuildConf_LabBorderA",
-    "WcBuildConf_RLabA",
-  ]);
+  const list = defaultCityConf().mainBuilding.buildList;
+  assertEquals(unknownBuildTypes(defaultCityConf(), list.slice(1)), [list[0]]);
   assertEquals(unknownBuildTypes(defaultCityConf(), []), []);
   const t = clampTerrain({ size: 9999, x: 3.7, map: "../x" }, DEFAULT_TERRAIN);
   assertEquals([t.size, t.x, t.y, t.map], [
@@ -393,4 +387,16 @@ Deno.test("replay: a frame is the same going forward or back", () => {
   const end = new FrameCache(r).at(r.steps.length);
   assertEquals(end.color.filter((c) => c !== -1).length, r.stats.roadTiles);
   assertEquals(end.build.filter((b) => b !== 0).length, r.stats.buildTiles);
+});
+
+Deno.test("undo: the step before goes back into the open config", () => {
+  const file = loadConfText(formatCityConf(defaultCityConf()));
+  const histories = new FileHistories<typeof file.conf>();
+  histories.of("c", file.conf);
+  file.conf = { ...file.conf, description: "changed" };
+  histories.commit("c", file.conf);
+  assert(histories.stepInto("c", file, "undo"));
+  assert(!isDirty(file));
+  assert(histories.stepInto("c", file, "redo"));
+  assertEquals(file.conf.description, "changed");
 });

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "archetype": "house",
+  "style": "lowpoly",
+  "description": "Stone: thick blind walls, slate roof",
+  "palette": { "wall": "#b8b2a6", "base": "#6d685f", "band": "#8d877c", "trim": "#9a9488", "post": "#a59f93", "pipe": "#7c776e", "glass": "#2c333b", "door": "#5b4a3a", "roof": "#5e6670", "roofBase": "#6d685f", "panel": "#3d434b" },
+  "colors": {
+    "stone": { "band": "#6d685f", "roof": ["#5e6670", "#4f565e", "#6b5f58"], "wall": ["#b8b2a6", "#a69f92", "#c4bcae"] },
+    "stone-2": { "roof": ["#5e6670", "#4f565e", "#6b5f58"], "wall": ["#b8b2a6", "#a69f92", "#c4bcae"] }
+  },
+  "params": {
+    "wall": {
+      "thick": 0.14,
+      "panels": [1, 2],
+      "seam": 0.02,
+      "windows": [0.1, 0.3],
+      "relief": 0.03,
+      "details": [0.5, 0.8]
+    },
+    "roof": {
+      "pitch": 0.7,
+      "cap": 0.4
+    }
+  }
+}

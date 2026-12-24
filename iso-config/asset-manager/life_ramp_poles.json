@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "group": "life_ramp_poles",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_ramp_poles.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 320,
+  "anchor": [
+    96,
+    312
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "pole_electric_ramp_low"
+    },
+    {
+      "row": 1,
+      "label": "pole_electric_ramp_high"
+    }
+  ]
+}

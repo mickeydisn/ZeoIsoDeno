@@ -1,0 +1,720 @@
+{
+  "version": 1,
+  "group": "life_goods",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_goods.png",
+  "imgType": "default",
+  "imgWidth": 14,
+  "imgHeight": 14,
+  "anchor": [
+    7,
+    39
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "good_wood",
+      "frames": 1
+    },
+    {
+      "row": 1,
+      "label": "good_plank",
+      "frames": 1
+    },
+    {
+      "row": 2,
+      "label": "good_beam",
+      "frames": 1
+    },
+    {
+      "row": 3,
+      "label": "good_peg",
+      "frames": 1
+    },
+    {
+      "row": 4,
+      "label": "good_sleeper",
+      "frames": 1
+    },
+    {
+      "row": 5,
+      "label": "good_stone",
+      "frames": 1
+    },
+    {
+      "row": 6,
+      "label": "good_cutstone",
+      "frames": 1
+    },
+    {
+      "row": 7,
+      "label": "good_brick",
+      "frames": 1
+    },
+    {
+      "row": 8,
+      "label": "good_concrete",
+      "frames": 1
+    },
+    {
+      "row": 9,
+      "label": "good_gravel",
+      "frames": 1
+    },
+    {
+      "row": 10,
+      "label": "good_sand",
+      "frames": 1
+    },
+    {
+      "row": 11,
+      "label": "good_lime",
+      "frames": 1
+    },
+    {
+      "row": 12,
+      "label": "good_salt",
+      "frames": 1
+    },
+    {
+      "row": 13,
+      "label": "good_ash",
+      "frames": 1
+    },
+    {
+      "row": 14,
+      "label": "good_sawdust",
+      "frames": 1
+    },
+    {
+      "row": 15,
+      "label": "good_clay",
+      "frames": 1
+    },
+    {
+      "row": 16,
+      "label": "good_coal",
+      "frames": 1
+    },
+    {
+      "row": 17,
+      "label": "good_charcoal",
+      "frames": 1
+    },
+    {
+      "row": 18,
+      "label": "good_iron_ore",
+      "frames": 1
+    },
+    {
+      "row": 19,
+      "label": "good_copper_ore",
+      "frames": 1
+    },
+    {
+      "row": 20,
+      "label": "good_selenite",
+      "frames": 1
+    },
+    {
+      "row": 21,
+      "label": "good_crystal",
+      "frames": 1
+    },
+    {
+      "row": 22,
+      "label": "good_coral",
+      "frames": 1
+    },
+    {
+      "row": 23,
+      "label": "good_iron_ingot",
+      "frames": 1
+    },
+    {
+      "row": 24,
+      "label": "good_copper_ingot",
+      "frames": 1
+    },
+    {
+      "row": 25,
+      "label": "good_bronze_ingot",
+      "frames": 1
+    },
+    {
+      "row": 26,
+      "label": "good_steel",
+      "frames": 1
+    },
+    {
+      "row": 27,
+      "label": "good_alloy",
+      "frames": 1
+    },
+    {
+      "row": 28,
+      "label": "good_glass",
+      "frames": 1
+    },
+    {
+      "row": 29,
+      "label": "good_sea_glass",
+      "frames": 1
+    },
+    {
+      "row": 30,
+      "label": "good_plastic",
+      "frames": 1
+    },
+    {
+      "row": 31,
+      "label": "good_crude_oil",
+      "frames": 1
+    },
+    {
+      "row": 32,
+      "label": "good_fuel",
+      "frames": 1
+    },
+    {
+      "row": 33,
+      "label": "good_rocket_fuel",
+      "frames": 1
+    },
+    {
+      "row": 34,
+      "label": "good_tar",
+      "frames": 1
+    },
+    {
+      "row": 35,
+      "label": "good_resin",
+      "frames": 1
+    },
+    {
+      "row": 36,
+      "label": "good_tablet",
+      "frames": 1
+    },
+    {
+      "row": 37,
+      "label": "good_bark",
+      "frames": 1
+    },
+    {
+      "row": 38,
+      "label": "good_soot",
+      "frames": 1
+    },
+    {
+      "row": 39,
+      "label": "good_scroll",
+      "frames": 1
+    },
+    {
+      "row": 40,
+      "label": "good_ink",
+      "frames": 1
+    },
+    {
+      "row": 41,
+      "label": "good_fiber",
+      "frames": 1
+    },
+    {
+      "row": 42,
+      "label": "good_grain",
+      "frames": 1
+    },
+    {
+      "row": 43,
+      "label": "good_flax",
+      "frames": 1
+    },
+    {
+      "row": 44,
+      "label": "good_thatch",
+      "frames": 1
+    },
+    {
+      "row": 45,
+      "label": "good_rope",
+      "frames": 1
+    },
+    {
+      "row": 46,
+      "label": "good_wool",
+      "frames": 1
+    },
+    {
+      "row": 47,
+      "label": "good_cloth",
+      "frames": 1
+    },
+    {
+      "row": 48,
+      "label": "good_leather",
+      "frames": 1
+    },
+    {
+      "row": 49,
+      "label": "good_hide",
+      "frames": 1
+    },
+    {
+      "row": 50,
+      "label": "good_seed_tree",
+      "frames": 1
+    },
+    {
+      "row": 51,
+      "label": "good_root",
+      "frames": 1
+    },
+    {
+      "row": 52,
+      "label": "good_fruit",
+      "frames": 1
+    },
+    {
+      "row": 53,
+      "label": "good_meat",
+      "frames": 1
+    },
+    {
+      "row": 54,
+      "label": "good_cooked_meat",
+      "frames": 1
+    },
+    {
+      "row": 55,
+      "label": "good_smoked_meat",
+      "frames": 1
+    },
+    {
+      "row": 56,
+      "label": "good_fish",
+      "frames": 1
+    },
+    {
+      "row": 57,
+      "label": "good_cooked_fish",
+      "frames": 1
+    },
+    {
+      "row": 58,
+      "label": "good_smoked_fish",
+      "frames": 1
+    },
+    {
+      "row": 59,
+      "label": "good_bread",
+      "frames": 1
+    },
+    {
+      "row": 60,
+      "label": "good_cheese",
+      "frames": 1
+    },
+    {
+      "row": 61,
+      "label": "good_egg",
+      "frames": 1
+    },
+    {
+      "row": 62,
+      "label": "good_milk",
+      "frames": 1
+    },
+    {
+      "row": 63,
+      "label": "good_preserves",
+      "frames": 1
+    },
+    {
+      "row": 64,
+      "label": "good_canned_food",
+      "frames": 1
+    },
+    {
+      "row": 65,
+      "label": "good_can",
+      "frames": 1
+    },
+    {
+      "row": 66,
+      "label": "good_ration",
+      "frames": 1
+    },
+    {
+      "row": 67,
+      "label": "good_torch",
+      "frames": 1
+    },
+    {
+      "row": 68,
+      "label": "good_basket",
+      "frames": 1
+    },
+    {
+      "row": 69,
+      "label": "good_bucket",
+      "frames": 1
+    },
+    {
+      "row": 70,
+      "label": "good_pot",
+      "frames": 1
+    },
+    {
+      "row": 71,
+      "label": "good_crate",
+      "frames": 1
+    },
+    {
+      "row": 72,
+      "label": "good_nail",
+      "frames": 1
+    },
+    {
+      "row": 73,
+      "label": "good_hinge",
+      "frames": 1
+    },
+    {
+      "row": 74,
+      "label": "good_lamp",
+      "frames": 1
+    },
+    {
+      "row": 75,
+      "label": "good_wheel",
+      "frames": 1
+    },
+    {
+      "row": 76,
+      "label": "good_paper",
+      "frames": 1
+    },
+    {
+      "row": 77,
+      "label": "good_book",
+      "frames": 1
+    },
+    {
+      "row": 78,
+      "label": "good_chart",
+      "frames": 1
+    },
+    {
+      "row": 79,
+      "label": "good_blueprint",
+      "frames": 1
+    },
+    {
+      "row": 80,
+      "label": "good_dispatch",
+      "frames": 1
+    },
+    {
+      "row": 81,
+      "label": "good_pulley",
+      "frames": 1
+    },
+    {
+      "row": 82,
+      "label": "good_compass",
+      "frames": 1
+    },
+    {
+      "row": 83,
+      "label": "good_gear",
+      "frames": 1
+    },
+    {
+      "row": 84,
+      "label": "good_pipe",
+      "frames": 1
+    },
+    {
+      "row": 85,
+      "label": "good_boiler_part",
+      "frames": 1
+    },
+    {
+      "row": 86,
+      "label": "good_piston",
+      "frames": 1
+    },
+    {
+      "row": 87,
+      "label": "good_machine_part",
+      "frames": 1
+    },
+    {
+      "row": 88,
+      "label": "good_rail",
+      "frames": 1
+    },
+    {
+      "row": 89,
+      "label": "good_wagon",
+      "frames": 1
+    },
+    {
+      "row": 90,
+      "label": "good_locomotive",
+      "frames": 1
+    },
+    {
+      "row": 91,
+      "label": "good_wire",
+      "frames": 1
+    },
+    {
+      "row": 92,
+      "label": "good_magnet",
+      "frames": 1
+    },
+    {
+      "row": 93,
+      "label": "good_dynamo",
+      "frames": 1
+    },
+    {
+      "row": 94,
+      "label": "good_bulb",
+      "frames": 1
+    },
+    {
+      "row": 95,
+      "label": "good_battery",
+      "frames": 1
+    },
+    {
+      "row": 96,
+      "label": "good_moon_cell",
+      "frames": 1
+    },
+    {
+      "row": 97,
+      "label": "good_moon_lens",
+      "frames": 1
+    },
+    {
+      "row": 98,
+      "label": "good_radio",
+      "frames": 1
+    },
+    {
+      "row": 99,
+      "label": "good_tape",
+      "frames": 1
+    },
+    {
+      "row": 100,
+      "label": "good_circuit",
+      "frames": 1
+    },
+    {
+      "row": 101,
+      "label": "good_chip",
+      "frames": 1
+    },
+    {
+      "row": 102,
+      "label": "good_hull",
+      "frames": 1
+    },
+    {
+      "row": 103,
+      "label": "good_engine",
+      "frames": 1
+    },
+    {
+      "row": 104,
+      "label": "good_axe",
+      "frames": 1
+    },
+    {
+      "row": 105,
+      "label": "good_pickaxe",
+      "frames": 1
+    },
+    {
+      "row": 106,
+      "label": "good_knife",
+      "frames": 1
+    },
+    {
+      "row": 107,
+      "label": "good_shovel",
+      "frames": 1
+    },
+    {
+      "row": 108,
+      "label": "good_hammer",
+      "frames": 1
+    },
+    {
+      "row": 109,
+      "label": "good_iron_axe",
+      "frames": 1
+    },
+    {
+      "row": 110,
+      "label": "good_iron_pickaxe",
+      "frames": 1
+    },
+    {
+      "row": 111,
+      "label": "good_iron_sickle",
+      "frames": 1
+    },
+    {
+      "row": 112,
+      "label": "good_iron_shovel",
+      "frames": 1
+    },
+    {
+      "row": 113,
+      "label": "good_bronze_axe",
+      "frames": 1
+    },
+    {
+      "row": 114,
+      "label": "good_bronze_pickaxe",
+      "frames": 1
+    },
+    {
+      "row": 115,
+      "label": "good_bronze_sickle",
+      "frames": 1
+    },
+    {
+      "row": 116,
+      "label": "good_bronze_hammer",
+      "frames": 1
+    },
+    {
+      "row": 117,
+      "label": "good_steel_axe",
+      "frames": 1
+    },
+    {
+      "row": 118,
+      "label": "good_steel_pickaxe",
+      "frames": 1
+    },
+    {
+      "row": 119,
+      "label": "good_steel_sickle",
+      "frames": 1
+    },
+    {
+      "row": 120,
+      "label": "good_steel_hammer",
+      "frames": 1
+    },
+    {
+      "row": 121,
+      "label": "good_steel_shovel",
+      "frames": 1
+    },
+    {
+      "row": 122,
+      "label": "good_drill",
+      "frames": 1
+    },
+    {
+      "row": 123,
+      "label": "good_chainsaw",
+      "frames": 1
+    },
+    {
+      "row": 124,
+      "label": "good_jackhammer",
+      "frames": 1
+    },
+    {
+      "row": 125,
+      "label": "good_brushcutter",
+      "frames": 1
+    },
+    {
+      "row": 126,
+      "label": "good_beacon_broken",
+      "frames": 1
+    },
+    {
+      "row": 127,
+      "label": "good_beacon_fixed",
+      "frames": 1
+    },
+    {
+      "row": 128,
+      "label": "good_porthole_broken",
+      "frames": 1
+    },
+    {
+      "row": 129,
+      "label": "good_porthole_fixed",
+      "frames": 1
+    },
+    {
+      "row": 130,
+      "label": "good_tank_broken",
+      "frames": 1
+    },
+    {
+      "row": 131,
+      "label": "good_tank_fixed",
+      "frames": 1
+    },
+    {
+      "row": 132,
+      "label": "good_nozzle_broken",
+      "frames": 1
+    },
+    {
+      "row": 133,
+      "label": "good_nozzle_fixed",
+      "frames": 1
+    },
+    {
+      "row": 134,
+      "label": "good_solar_broken",
+      "frames": 1
+    },
+    {
+      "row": 135,
+      "label": "good_solar_fixed",
+      "frames": 1
+    },
+    {
+      "row": 136,
+      "label": "good_flightcomputer_broken",
+      "frames": 1
+    },
+    {
+      "row": 137,
+      "label": "good_flightcomputer_fixed",
+      "frames": 1
+    },
+    {
+      "row": 138,
+      "label": "good_navcore_broken",
+      "frames": 1
+    },
+    {
+      "row": 139,
+      "label": "good_navcore_fixed",
+      "frames": 1
+    }
+  ]
+}

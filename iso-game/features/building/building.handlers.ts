@@ -1,6 +1,6 @@
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
-import {
-  gameAction,
+import { gameAction } from "@iso-game/tools/gameAction.ts";
+import type {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
@@ -79,7 +79,7 @@ const getFullBuildingConfigHandler: TGameHandlerAction<
     data: EventGetFullBuildingConfig,
     _ctx: TGameHandlerContext,
   ) => {
-    // The building config as the editor stores it (iso-config/generator-building).
+    // The building config as the editor stores it (iso-config/building-config).
     return { config: getBuildingConfig(data.configId) ?? null };
   },
 );

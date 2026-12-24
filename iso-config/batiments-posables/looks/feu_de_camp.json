@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "feu_de_camp",
+  "description": "Age 1: a ring of big stones, charred logs, a spit on forked sticks. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "age1_campfire",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

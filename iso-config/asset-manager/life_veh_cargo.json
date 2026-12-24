@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "group": "life_veh_cargo",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_veh_cargo.png",
+  "imgType": "anim",
+  "imgWidth": 672,
+  "imgHeight": 512,
+  "anchor": [
+    336,
+    369
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "veh_cargo",
+      "frames": 1
+    }
+  ]
+}

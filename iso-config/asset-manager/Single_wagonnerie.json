@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "group": "Single_wagonnerie",
+  "mgroup": "4xBldAge7",
+  "src": "voxel-single/Single_wagonnerie.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 416,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_wagonnerie","footprint":[3,3],"anchor":[192,312],"anim":{"base":"base_wagonnerie","part":"part_wagonnerie","frames":4,"speed":2.4}},
+    {"row":1,"label":"fill_wagonnerie_1","footprint":[3,3],"anchor":[192,312]},
+    {"row":2,"label":"fill_wagonnerie_2","footprint":[3,3],"anchor":[192,312]},
+    {"row":3,"label":"fill_wagonnerie_3","footprint":[3,3],"anchor":[192,312]},
+    {"row":4,"label":"fill_wagonnerie_4","footprint":[3,3],"anchor":[192,312]},
+    {"row":5,"label":"base_wagonnerie","footprint":[3,3],"anchor":[192,312]},
+    {"row":6,"label":"part_wagonnerie_0","footprint":[3,3],"anchor":[192,312]},
+    {"row":7,"label":"part_wagonnerie_1","footprint":[3,3],"anchor":[192,312]},
+    {"row":8,"label":"part_wagonnerie_2","footprint":[3,3],"anchor":[192,312]},
+    {"row":9,"label":"part_wagonnerie_3","footprint":[3,3],"anchor":[192,312]},
+    {"row":10,"label":"lit_wagonnerie","footprint":[3,3],"anchor":[192,312]},
+    {"row":11,"label":"lvl_wagonnerie_2","footprint":[3,3],"anchor":[192,312]},
+    {"row":12,"label":"lvl_wagonnerie_3","footprint":[3,3],"anchor":[192,312]}
+  ]
+}

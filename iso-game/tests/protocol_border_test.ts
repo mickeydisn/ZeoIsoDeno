@@ -2,8 +2,9 @@
  * The border between the worker and the web app is `iso-game/protocol/`.
  *
  * - iso-game/ never imports the web app (`@iso-web` or apps/game-iso/web).
- * - apps/game-iso/web/js/ imports the engine only from `protocol/`; the one
- *   exception is the bundler entry `gameWorker.ts`, which loads the worker.
+ * - apps/game-iso/web/js/ and apps/game-iso2/web/js/ import the engine only from
+ *   `protocol/`; the one exception is the bundler entry `gameWorker.ts`, which
+ *   loads the worker.
  *
  * Only `import … from` / `import(…)` specifiers are checked, so comments that
  * name a path do not count.
@@ -15,7 +16,7 @@ import { dirname, fromFileUrl, join, relative, resolve, SEPARATOR } from "jsr:@s
 
 const GAME = resolve(dirname(fromFileUrl(import.meta.url)), "..");
 const ROOT = resolve(GAME, "..");
-const WEB_JS = join(ROOT, "apps/game-iso/web/js");
+const PAGES = ["game-iso", "game-iso2"].map((app) => join(ROOT, "apps", app, "web/js"));
 
 /** Import specifiers of a file: `from "x"`, `import "x"`, `import("x")`. */
 const SPECIFIER = /(?:\bfrom\s+|\bimport\s*\(?\s*)["']([^"']+)["']/g;
@@ -57,15 +58,17 @@ Deno.test("iso-game/ imports nothing from the web app", async () => {
 
 Deno.test("web app imports the engine only from iso-game/protocol/", async () => {
   const protocol = join(GAME, "protocol");
-  const entry = join(WEB_JS, "gameWorker.ts");
   const bad: string[] = [];
-  for await (const file of tsFiles(WEB_JS)) {
-    if (file === entry) continue;
-    for (const spec of await imports(file)) {
-      // "/" on Linux, "\\" on Windows
-      const t = spec.startsWith("@iso-game/") ? join(GAME, spec.slice(10)) : target(file, spec);
-      if (t.startsWith(GAME + SEPARATOR) && !t.startsWith(protocol + SEPARATOR)) {
-        bad.push(`${relative(ROOT, file)}: ${spec}`);
+  for (const web of PAGES) {
+    const entries = ["gameWorker.ts", "sceneWorker.ts"].map((f) => join(web, f)); // the two workers a page starts
+    for await (const file of tsFiles(web)) {
+      if (entries.includes(file)) continue;
+      for (const spec of await imports(file)) {
+        // "/" on Linux, "\\" on Windows
+        const t = spec.startsWith("@iso-game/") ? join(GAME, spec.slice(10)) : target(file, spec);
+        if (t.startsWith(GAME + SEPARATOR) && !t.startsWith(protocol + SEPARATOR)) {
+          bad.push(`${relative(ROOT, file)}: ${spec}`);
+        }
       }
     }
   }

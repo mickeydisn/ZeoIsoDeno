@@ -1,0 +1,73 @@
+{
+ "level": "gesture",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "decouverte",
+  "nom": "Découverte",
+  "cat": "Menus",
+  "duree": 2.6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "verre",
+     "freq": 523,
+     "durete": 0.3
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "verre",
+     "freq": 659,
+     "durete": 0.3
+    },
+    "debut": 0.12
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "verre",
+     "freq": 784,
+     "durete": 0.3
+    },
+    "debut": 0.24
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "verre",
+     "freq": 1047,
+     "resonne": 1.6,
+     "durete": 0.4
+    },
+    "debut": 0.38
+   },
+   {
+    "gen": "nappe",
+    "p": {
+     "freq": 131,
+     "accord": "majeur",
+     "voix": 7,
+     "brille": 0.5
+    },
+    "att": 0.3,
+    "fin": 1.4,
+    "gain": -8
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.35,
+     "duree": 2.2,
+     "taille": 0.7,
+     "sombre": 0.4
+    }
+   }
+  ]
+ }
+}

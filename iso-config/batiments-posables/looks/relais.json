@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "relais",
+  "description": "Age 2: a loaded hand cart with its sacks. 2 x 2.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "age1_relay",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

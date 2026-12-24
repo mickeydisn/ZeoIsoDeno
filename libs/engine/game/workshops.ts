@@ -1,0 +1,202 @@
+/**
+ * The workshops at work. A workshop turns its inputs into its outputs while a citizen is at it:
+ *
+ *   idle -> (every input there, room in the output) -> a batch runs for `seconds` -> outputs
+ *
+ * The inputs are used when the batch starts, the outputs appear when it ends. The leftover time of
+ * a step starts the next batch at once, so the pace does not depend on the size of the steps.
+ * `workshopWhy` says in a code of the rules' texts why a workshop stands still (nobody, no path,
+ * no carrier, nothing to work on, output full), or null when it works.
+ */
+import { crewSkill } from "./skills.ts";
+import { handsAt } from "./handHelp.ts";
+import { levelSpeed } from "./levels.ts";
+import { bred, headsOf, herdFactor, PAIR } from "./herds.ts";
+import { cityBoost } from "./city.ts";
+import { beltFeeds } from "./belts.ts";
+import type { Ctx } from "./ctx.ts";
+import { powerFactor, powerWhy } from "./power.ts";
+import { route } from "./graph.ts";
+import { buildOf } from "./rules.ts";
+import { made, used } from "./stats.ts";
+import { accepts, carriers, crewFactor, isOff } from "./conf.ts";
+import { nightFactor } from "./light.ts"; // life: night work and needs
+import { needsFactor } from "./needs.ts";
+import { addTo, amountOf, auraOf, boostOf, depotRoom, fedFactor, fullWhy, spanBetween, stockTotal, why } from "./walking.ts";
+import type { BuildDef, GameState, Placed, Point, Rules, Stack, WorkshopDef, Why } from "./types.ts";
+
+/** The by-products: the outputs after the first one, when the workshop gives them their own heap (`byCap`). */
+const byProducts = (w: WorkshopDef) => (w.byCap === undefined ? [] : w.out.slice(1));
+
+/** The share of a heap from which the player is warned. */
+const NEAR = 0.8;
+
+/** Has the player built a workshop that uses this by-product? Without one, there is nothing to warn of. */
+function hasOutlet(s: GameState, rules: Rules, item: string): boolean {
+  return s.placed.some((p) => p.built && !isOff(p) && buildOf(rules, p.build)?.workshop?.aux?.item === item);
+}
+
+/** Is there room for one more batch? The by-products are apart: a full heap never stops a chain, what is over is lost (see `heap`). */
+export function outputRoom(p: Placed, w: WorkshopDef): boolean {
+  const main = w.byCap === undefined ? w.out : w.out.slice(0, 1);
+  return stockTotal(p) + main.reduce((n, o) => n + o.n, 0) <= w.outCap;
+}
+
+/** The inputs one batch takes now: with enough of the extra input (`aux`), it replaces one piece of another. */
+function batchOf(p: Placed, w: WorkshopDef): Stack[] {
+  const x = w.aux;
+  if (!x || amountOf(p.input, x.item) < x.n) return w.in;
+  return [...w.in.map((i) => i.id === x.saves ? { id: i.id, n: i.n - 1 } : i), { id: x.item, n: x.n }].filter((i) => i.n > 0);
+}
+
+/** The first input the workshop lacks for a batch, or null when it has them all. */
+export function missingInput(p: Placed, w: WorkshopDef): string | null {
+  for (const need of batchOf(p, w)) if (amountOf(p.input, need.id) < need.n) return need.id;
+  return null;
+}
+
+/** How many people work at the building now (at their place, not on their way). */
+export const workingCount = (s: GameState, p: Placed): number => s.citizens.filter((z) => z.job === p.id && z.phase === "work").length;
+
+/** A workshop (or school) that is built and has someone at work. */
+export function isWorking(s: GameState, p: Placed): boolean {
+  return workingCount(s, p) > 0;
+}
+
+/** The pieces of `item` that the reserves linked to the workshop `p` hold. */
+function linkedStock(c: Ctx, p: Placed, item: string): number {
+  let n = 0;
+  for (const d of c.s.placed) {
+    if (!d.built || buildOf(c.rules, d.build)?.role !== "depot" || spanBetween(c, p.id, d.id) === null) continue;
+    n += amountOf(d.store, item);
+  }
+  return n;
+}
+
+/** The workshops make what they can during `dt` seconds. */
+export function stepWorkshops(c: Ctx, dt: number) {
+  for (const p of c.s.placed) {
+    if (!p.built) continue;
+    const w = buildOf(c.rules, p.build)?.workshop;
+    const hands = handsAt(c.s, p), crew = workingCount(c.s, p);
+    if (p.helped !== undefined && !hands) delete p.helped;
+    if (!w || isOff(p) || (!crew && !hands)) continue;
+    // "stop at": it stops when the linked reserves hold enough of its product, and starts again 10 % lower
+    const stopAt = p.conf?.stopAt;
+    if (stopAt !== undefined) {
+      const total = linkedStock(c, p, w.out[0].id);
+      if (p.enough ? total <= Math.floor(stopAt * 0.9) : total >= stopAt) {
+        if (p.enough) delete p.enough;
+        else p.enough = true;
+      }
+    } else if (p.enough) delete p.enough;
+    // a fed village and a water wheel near make the batch go faster
+    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p) + cityBoost(c.s, c.rules, p)) * crewFactor(Math.max(1, crew)) * (hands && crew ? c.rules.settings.handHelp?.times ?? 1 : 1) * powerFactor(c.s, c.rules, p) * nightFactor(c, p) * needsFactor(c.s, c.rules) * levelSpeed(buildOf(c.rules, p.build), p) * crewSkill(c.s, p);
+    const power = powerFactor(c.s, c.rules, p); // machines: no power, no work
+    const def = buildOf(c.rules, p.build)!, herd = herdFactor(def, p);
+    let left = power > 0 && herd > 0 ? dt : 0;
+    for (let guard = 0; guard < 50 && left > 1e-9; guard++) {
+      if (p.cycle === undefined) {
+        if (p.enough) break; // enough in the reserves: no new batch (the one that runs is finished)
+        // start a batch: everything must be there, and room for the result
+        if (missingInput(p, w) !== null || !outputRoom(p, w)) break;
+        for (const need of batchOf(p, w)) {
+          p.input = p.input.map((x) => x.id === need.id ? { id: x.id, n: x.n - need.n } : x).filter((x) => x.n > 0);
+          used(c, need.id, need.n, p.id);
+        }
+        p.cycle = 0;
+      }
+      const use = Math.min(left * k * herd, w.seconds - p.cycle);
+      p.cycle += use;
+      left -= use / (k * herd);
+      if (p.cycle < w.seconds - 1e-9) break;
+      delete p.cycle;
+      bred(c, p, def);
+      for (const out of w.out) {
+        if (byProducts(w).includes(out)) heap(c, p, w, out);
+        else addTo(p.store, out.id, out.n);
+        made(c, out.id, out.n, p.id);
+        c.events.push({ type: "workshopMade", id: p.id, item: out.id, n: out.n });
+      }
+    }
+  }
+}
+
+/** Puts a by-product on its heap (what does not fit is lost) and warns once as it gets nearly full. */
+function heap(c: Ctx, p: Placed, w: WorkshopDef, out: Stack) {
+  const held = amountOf(p.by ?? [], out.id);
+  const put = Math.min(out.n, w.byCap! - held);
+  if (put <= 0) return;
+  addTo(p.by ??= [], out.id, put);
+  const near = Math.ceil(w.byCap! * NEAR);
+  if (held < near && held + put >= near && hasOutlet(c.s, c.rules, out.id)) c.events.push({ type: "byproductNear", id: p.id, item: out.id });
+}
+
+/** The reserves (built depots) a path links to the building `id`. */
+function linkedDepots(s: GameState, rules: Rules, id: number, routeOf: RouteFn): Placed[] {
+  return s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot" && routeOf(s, id, d.id));
+}
+
+export type RouteFn = (s: GameState, a: number, b: number) => Point[] | null;
+
+/**
+ * Why a workshop does not work now, or null when it works (or is about to: its worker is on the way).
+ * Same order as a person would look: someone to work, room for the output, then the inputs
+ * (a path to a reserve, a relay, carriers, then the stock itself).
+ */
+export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn = route): Why | null {
+  const def: BuildDef | undefined = buildOf(rules, p.build);
+  const w = def?.workshop;
+  if (!def || !w) return null;
+  if (isOff(p)) return why("switched_off");
+  const worker = s.citizens.find((z) => z.job === p.id && z.phase === "work") ?? s.citizens.find((z) => z.job === p.id);
+  if (!worker) {
+    // the first citizen without a job tells why (no path to a hut...), else nobody lives here yet
+    const idle = s.citizens.find((z) => z.job === null && z.why);
+    return idle?.why ?? why("no_citizen");
+  }
+  if (worker.phase !== "work") return null; // on its way
+  const dark = powerWhy(s, rules, p);
+  if (dark?.code === "no_power") return dark;
+  if (p.cycle !== undefined) return null; // a batch is running
+  if (p.enough) return why("enough_stock");
+  if (def.herd && headsOf(p, def.herd) < PAIR) return why("no_beasts");
+  if (!outputRoom(p, w)) {
+    // full: because no linked reserve takes what it makes, or only because the carriers are late
+    const linked = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot" && routeOf(s, p.id, d.id));
+    const waiting = p.store;
+    if (linked.length && waiting.every((st) => !linked.some((d) => accepts(d, st.id)))) return why("nowhere_to_store");
+    // the reserves that take it are all full: say what fills the first of them
+    const taking = linked.filter((d) => waiting.some((st) => accepts(d, st.id)));
+    if (taking.length && taking.every((d) => depotRoom(d, buildOf(rules, d.build)) <= 0)) return fullWhy(rules, taking[0]);
+    return why("output_full");
+  }
+  const lacking = missingInput(p, w);
+  if (lacking === null) return null;
+  const item = rules.items.find((i) => i.id === lacking)?.name ?? lacking;
+  if (beltFeeds(s, rules, p)) return why("input_empty", { item }); // a belt or an arm brings it: no carrier needed
+  const picker = missingPicker(s, rules, lacking);
+  if (picker) return why("no_picker", { item, build: picker });
+  const depots = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot");
+  if (!depots.length) return why("no_depot_built");
+  if (!linkedDepots(s, rules, p.id, routeOf).length) return why("no_path_reserve");
+  const relays = s.placed.filter((r) => r.built && buildOf(rules, r.build)?.role === "relay");
+  if (!relays.length) return why("no_relay", { item });
+  const relayIds = new Set(relays.map((r) => r.id));
+  if (!carriers(s).some((z) => z.job !== null && relayIds.has(z.job))) return why("no_porter", { item });
+  // a reserve holds it, but no path links that reserve to this workshop: say so, the stock is not lost
+  const apart = depots.find((d) => amountOf(d.store, lacking) > 0 && !routeOf(s, p.id, d.id));
+  if (apart) return why("reserve_not_linked", { item, build: buildOf(rules, apart.build)?.name ?? "" });
+  return why("input_empty", { item });
+}
+
+/** Nothing brings this item at all (no stock, no post, no workshop): the name of the post to place, or null. */
+function missingPicker(s: GameState, rules: Rules, item: string): string | null {
+  if (s.placed.some((q) => amountOf(q.store, item) > 0)) return null;
+  const makes = (b?: BuildDef) => b?.extractor?.item === item || !!b?.workshop?.out.some((o) => o.id === item);
+  if (s.placed.some((q) => makes(buildOf(rules, q.build)))) return null;
+  // the post of the latest research wins (the better one)
+  const opened = rules.unlocks.filter((u) => s.unlocks.includes(u.id)).flatMap((u) => u.effects.builds ?? []).reverse();
+  const post = opened.map((id) => buildOf(rules, id)).find((b) => b?.extractor?.item === item);
+  return post?.name ?? null;
+}

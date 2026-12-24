@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "ecole",
+  "description": "Age 2: log benches round a fire, a carved stone under a hide awning, four painted gourds, vials (fill). 3 x 3.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "age1_school",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

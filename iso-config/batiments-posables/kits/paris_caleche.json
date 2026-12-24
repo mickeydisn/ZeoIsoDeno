@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "paris",
+  "style": "lowpoly",
+  "description": "Town of pale stone. 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "caleche"
+  }
+}

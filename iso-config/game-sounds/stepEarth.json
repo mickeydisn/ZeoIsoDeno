@@ -1,0 +1,120 @@
+{
+ "level": "step",
+ "variants": 5,
+ "vary": true,
+ "recipe": {
+  "format": 1,
+  "id": "stepEarth",
+  "nom": "Pas sur la terre",
+  "cat": "Jeu 2",
+  "duree": 0.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 95,
+     "poids": 0.3,
+     "claque": 0.1,
+     "corps": 420,
+     "chute": 1.0
+    }
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "type": "bas",
+     "freq": 800,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -5,
+    "dec": 0.05,
+    "att": 0.002
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1600,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -14,
+    "debut": 0.075,
+    "dec": 0.04,
+    "att": 0.002
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 50,
+     "freq": 1500,
+     "taille": 2,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -20,
+    "debut": 0.03,
+    "dec": 0.08
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.07,
+     "duree": 0.3,
+     "taille": 0.3,
+     "sombre": 0.75
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "pas-terre",
+  "nom": "Pas sur la terre",
+  "cat": "ZeoIso",
+  "duree": 0.26,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.3,
+     "claque": 0.15,
+     "corps": 400
+    }
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "type": "bas",
+     "freq": 1100
+    },
+    "dec": 0.05,
+    "gain": -4
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 50,
+     "freq": 1500,
+     "taille": 6,
+     "finir": 1
+    },
+    "dec": 0.04,
+    "gain": -16
+   }
+  ]
+ }
+}

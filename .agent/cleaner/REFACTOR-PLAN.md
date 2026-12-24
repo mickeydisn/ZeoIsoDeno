@@ -65,7 +65,8 @@ moved whole to `libs/server/world/worldFiles.ts` (not split into a
 the voxel-env `GET /state` it reads, no longer the editor's save routes.
 The 7 rig files are in `libs/3d-web/character/` (all 7, also `constants.ts`
 and `types.ts`: see Step 3b). Left on purpose: `apps/game-world3d -> libs/3d-web`
-(10 imports, R16), gone when game-world3d moves to `iso-3d/` (Step 3b).
+(10 imports, R16), gone since Step 3b.
+
 check-deps: 20 → 15 links, 66 → 61 imports.
 
 ---
@@ -80,38 +81,23 @@ check-deps: 20 → 15 links, 66 → 61 imports.
 
 ---
 
-## Step 3b. Isolate the 3D (R16, R17) — owner, 19/12/2026
+**Done (22/12/2026), assetFilter.** The pure filter functions are in `libs/engine/asset/assetFilter.ts`
+(the game, the Map Generator and `iso-game/3d/flora.ts` import them there). The canvas part stays
+with each side: `assetUtils.ts` (game), `libs/web/asset/colorVariation.ts` (tools).
 
-Goal: the 2D runs without the 3D. Test: delete `iso-3d/`, `libs/3d-*`,
-`iso-config/3d-*` → the 2D type-checks, starts and passes its tests.
+## Step 3b. Isolate the 3D (R16, R17) — owner, 19/12/2026 — DONE 22/12/2026
 
-Facts (Haiku analysis, 19/12/2026): `three` is imported by 19 files only:
-`apps/game-world3d/web` (8), `apps/asset-voxel-rigger/web/client` (10),
-`libs/web/voxelEnvThree.ts` (1). Nothing in `iso-game/`, `libs/engine/`,
-`libs/server/`. The voxel engine (`libs/engine/asset/voxelEnv`,
-`voxelBuilding`) has no three.js and makes 2D sprite PNG → it stays 2D.
+The owner's last word (22/12/2026) replaces the `iso-3d/`, `libs/3d-web/`, `libs/3d-engine/` idea: what only the 3D
+version needs is in a folder named `3d/` next to the common code.
 
-| Today | Target |
-|---|---|
-| `apps/game-world3d/` | `iso-3d/game-world3d/` (`git mv`) |
-| `game-world3d/serve.ts` imports `apps/game-world/worldFiles.ts`, `apps/asset-voxel-env/configFiles.ts` | `libs/server/world/worldRoutes.ts`, `libs/server/voxel/` (Step 2) |
-| `game-world3d/web/actors.ts` imports `iso-game/world/world.ts`, `cityEntity.ts` | through `iso-game/protocol` + `runtime` (Step 3, option A); the mapping game event → 3D actor in `iso-3d/bridge/` |
-| `game-world3d/web/flora.ts` → `iso-game/render/asset/assetUtils.ts` | `libs/engine/asset/assetFilter.ts` (Step 3) |
-| `libs/web/voxelEnvThree.ts` | `libs/3d-web/voxelEnvThree.ts` |
-| rigger `web/client/constants.ts`, `types.ts` | `libs/3d-web/character/` (done in Step 2: the rigger imports them everywhere, and a voxel editor may import only `libs/3d-web/`, R16) |
-| rigger `pose`, `presets`, `buildCharacter`, `partStyle`, `species` | `libs/3d-web/character/`; the rigger app imports them there |
-| voxel editors' 3D view (`asset-voxel-env/web/ui/stage.ts:11`, `asset-voxel-building/web/ui/stage.ts:16`, rigger `main.ts`) | keep in `apps/` (owner's choice); the three.js part is loaded by a dynamic `import()` of `libs/3d-web/`, so the editor still opens and saves if it fails |
-| `webServer.ts` mounts `game-world3d` (imports l.26, routes l.161-163) | `iso-3d/serve3d.ts` mounts the 3D routers; `webServer.ts` loads it with a dynamic import **only if the file exists** |
-| `libs/web/appNav.ts` l.56-57, 69-72: 3D links in `APP_LINKS` | the 3D links come from `iso-3d/serve3d.ts` (same mechanism as Step 7 `GET /api/apps`) |
-| `apps/game-iso/web/indexIsoThree.html`, `indexIsoThree_ref.html` (3D page, three from CDN) | **deleted** 20/12/2026 (owner's choice 19/12/2026), with its `appNav` entry |
-| `deno.json` `three`, `three/addons/` | keep; add aliases `@iso-3d/`, `@3d-engine/`, `@3d-web/` |
-| `iso-config/`: no 3D-only config today | a new config read only by the 3D goes to `iso-config/3d-<name>/` (domain `3d-<name>`) |
-| `iso-config/generator-building-recipe/catalogue.json`: `"looks": [...]` names voxel looks | voxel looks make 2D sprites → allowed (2D → 2D). Check again if a look gets 3D-only fields |
+- `libs/3d-web/` + `libs/web/voxelEnvThree.ts` → `libs/3d/`
+- `apps/game-world3d/web/*` (scene, chunks, plants, buildings...) → `iso-game/3d/`
+- the game's screen (`apps/game-world3d/web/game/*` without 3D) → `libs/web/gameUi/`, usable by an iso version
+- the game → `apps/game-3d/`; `apps/game-world3d/` keeps the render settings (`iso-config/3d-render/`)
+- `libs/tests/no_3d_test.ts`: the 2D loads nothing of the 3D. check-deps: 11 → 6 links, 82 → 23 imports.
 
-Checks to add: `check-deps.ts` already has R16 (2D never imports 3D) and
-R17 (`three` only in `iso-3d/`, `libs/3d-web/`, voxel editors). Add a test
-`libs/tests/no_3d_test.ts` that type-checks `webServer.ts` and `apps/game-iso`
-with the 3D folders hidden.
+Left: the voxel editors import `libs/3d` directly (not with a dynamic `import()`); `iso-game/3d/actors.ts` uses
+`iso-game/world` directly, allowed now that both are in `iso-game/`.
 
 ---
 
@@ -122,6 +108,12 @@ with the 3D folders hidden.
 | `libs/engine/generator/building/tests/{assets_model,recipe_compile,usage}_test.ts` → `iso-config/generator-building*` | Split: the pure checks use `tests/fixtures/` (folder exists); the "every real config compiles" checks move to `apps/generator-building/tests/` |
 | `libs/server/config/tests/voxel_building_pipeline_test.ts` → `iso-config/generator-building/shed_a.json` | copy `shed_a.json` into `libs/server/config/tests/fixtures/` |
 | `apps/asset-voxel-env/tools/format.ts` → `iso-config/asset-voxel-env` | read the folder at run time with the path of `config/paths.ts`, not by import |
+
+---
+
+**Done (22/12/2026).** The real configs are read through one helper,
+`libs/engine/config/tests/realConfig.ts` (the building and map tests stay where they are);
+`format.ts` takes the folder from `config/paths.ts`. check-deps: 0 broken links, `KNOWN` is empty.
 
 ---
 
@@ -141,6 +133,12 @@ the caller"). Nothing else in the engine may name a canvas.
 
 ---
 
+**Done (22/12/2026).** `map/source.ts` and `map/sync.ts` had no `fetch` left; `fetchAssetConfig`
+left the engine (the game loader and the Row Composer fetch `ASSET_CONFIG_URL` themselves). Left:
+`performance.now` for timing reports and `Math.random` as the default of the vendored noise.
+
+---
+
 ## Step 6. Engine layers (R8) — 6 links
 
 `L0 core < L1 iso, raster < L2 config < L3 asset, map < L4 generator < L5 world < L6 registry`
@@ -157,6 +155,14 @@ the caller"). Nothing else in the engine may name a canvas.
 After this step `libs/engine/` has no cycle between domains. Add `registry`
 and the moved folders to `ENGINE_LAYER` in `check-deps.ts`.
 
+**Done (22/12/2026), voxelBuilding.** `asset/voxelBuilding/` moved to `generator/voxelBuilding/`
+(26 files, imports only; the 3D side had its import paths changed too). `voxelEnv` stays in
+`asset/`: no rule needs the move (it imports no higher layer). check-deps: 9 upward imports gone.
+
+**Done (22/12/2026), tile geometry.** New `iso/tileForm.ts` (cell geometry, form and mask types),
+`asset/placement.ts` moved to `iso/placement.ts` (it now holds `ASSET_CELL_W/H`, re-exported by
+`config/paths.ts`); `tileIsoConfig.ts` re-exports, so its callers do not change.
+
 ---
 
 ## Step 7. Generic libs know no domain (R10)
@@ -172,6 +178,14 @@ and the moved folders to `ENGINE_LAYER` in `check-deps.ts`.
 | `assetConfigFiles.ts`, `assetRoutes.ts` (root) | `libs/server/asset/` |
 | `world/mapRouter.ts`, `world/userRouter.ts` mounted by `webServer.ts` itself | they are the **game's** server: mounted by `apps/game-iso/serve.ts` (new, `defineWebApp`). `serverDatabase.ts` stays in `libs/server/world/` (game-world uses it too). `userRouter.ts` l.10 hard-codes the user `"mickey-test"`: make it a parameter |
 
+**Done (22/12/2026), libs/server.** `libs/server/registry.ts` lists the handlers, builders and
+extra routes; each domain has `<domain>/configHandler.ts` (and `builders.ts`): asset, voxel,
+building, map, city, anim, rules. `config/` is generic (`builder.ts`, `handler.ts`; a builder says
+which source folder it reads and which files are its own outputs). The usage routes are in
+`building/usageRoutes.ts`; `assetConfigFiles.ts`, `assetRoutes.ts` are in `asset/`, `gameRules.ts`
+in `rules/`. `userRouter` is `createUserRouter(db, defaultUser)`; `webServer.ts` gives
+"mickey-test". Not done: `apps/game-iso/serve.ts` for the two game routers (apps).
+
 ### libs/web (root = generic only)
 
 | Files | Target folder |
@@ -181,6 +195,9 @@ and the moved folders to `ENGINE_LAYER` in `check-deps.ts`.
 | `assetStack`, `assetPicker`, `tileIso/*` | `libs/web/asset/` |
 | `animPreview` | `libs/web/anim/` |
 | `voxelEnvThree` (+ the rig of Step 2) | `libs/3d-web/` (Step 3b) |
+
+**Done (22/12/2026), libs/web.** `map/`, `asset/` (with `tileIso/`), `anim/` hold the domain
+files; the root and `css/` stay generic (`itemIcons*.ts` left there: the game screen's).
 
 - [ ] `appNav.ts` hard-codes `APP_LINKS` (every app): the list is the
   composition of the apps. Serve it from `webServer.ts` (`GET /api/apps`,
@@ -207,6 +224,15 @@ Not counted by `check-deps.ts` (same top module), seen in the graph:
 
 ---
 
+**Done (22/12/2026).** `layers_test.ts`: runtime imports only go down
+`core < map < world < generators < render < tools < features < handlers < runtime` (a type-only
+import may look up: `contexts.ts` and `RenderView` types stay where they are); no cycle,
+`KNOWN_CYCLE_FILES` empty. `gameAction()` is in `tools/`, the canvas size and player speed in
+`core/constants.ts`, `DirectionTurner` in `world/entity/`. Not done: the adapter tests stay in
+`map/tests/` (tests are outside the layer rules).
+
+---
+
 ## Step 9. Apps (R9, R13)
 
 - [ ] Split the god files left from Review_02 Phase 16 (`blockMap.ts` 1062 l. is one of them: split with Step 7).
@@ -216,7 +242,18 @@ Not counted by `check-deps.ts` (same top module), seen in the graph:
 
 ---
 
+**Done (22/12/2026), the libs/ and iso-game/ part.** `@iso-web/` is now `@game-page/`; `CitizenTraits.ts`
+split into `world/entity/traits/`; camelCase names for the handlers and citizen files;
+`generator/map/conf.ts` split into `conf/`. Not done: `libs/web/map/blockMap.ts` (one class of about
+900 lines, browser only, no test: split it with a test of the pages), the apps' god files and old
+single-file tools (`composer-3.1.html`, `building_config_editor.html`: kept, **[owner]**), aliases
+for `libs/web` and `libs/server` (would rewrite 400 import lines of the apps).
+
+---
+
 ## Step 10. Docs
+
+**Done (22/12/2026)** for the root `AGENT.md`, the app-builder guide and `iso-game/.agent/AGENT.md`.
 
 - [ ] Root `AGENT.md`, `apps/.agent/app-builder/AGENT.md` (section 1 tree,
   `libs/web` file list), `iso-game/.agent/AGENT.md`: new paths after each
@@ -226,12 +263,12 @@ Not counted by `check-deps.ts` (same top module), seen in the graph:
 
 ## End state (all checked)
 
-- [ ] `check-deps.ts` → **0 broken links**, and it runs in `deno test -A`.
-- [ ] No `fetch`, `Deno.`, DOM in `libs/engine/` (except the vendored Isomer type).
-- [ ] `libs/` root folders name no domain; domain code is in `<domain>/` subfolders and wired by one registry.
-- [ ] No app imports another app; only game pages reach `iso-game/`, through `protocol/` + `runtime/`.
-- [ ] No code imports `iso-config/`.
-- [ ] `iso-game/` has no cycle (layers_test, empty `KNOWN_CYCLE_FILES`).
+- [x] `check-deps.ts` → **0 broken links**, and it runs in `deno test -A`.
+- [x] No `fetch`, `Deno.`, DOM in `libs/engine/` (except the vendored Isomer type).
+- [x] `libs/` root folders name no domain; domain code is in `<domain>/` subfolders and wired by one registry.
+- [x] No app imports another app; only game pages reach `iso-game/`, through `protocol/` + `runtime/`.
+- [x] No code imports `iso-config/`.
+- [x] `iso-game/` has no cycle (layers_test, empty `KNOWN_CYCLE_FILES`).
 - [ ] The root holds `webServer.ts`, `deno.json`, `Dockerfile` (working), docs, and folders only; every `.db` / `.sql` is in `data/`.
 
 ## Owner decisions (19/12/2026)

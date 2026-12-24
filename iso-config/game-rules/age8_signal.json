@@ -1,0 +1,601 @@
+{
+  "version": 1,
+  "description": "Âge 8 : l'âge du signal. Ajoute seulement ce qui arrive à cet âge.",
+  "needs": ["age7_chemin_de_fer"],
+  "ages": [
+    {
+      "id": 8,
+      "name": "Âge 8 : l'âge du signal",
+      "text": "Derrière le viaduc, un fil ancien chante encore dans le vent.",
+      "reveal": 9
+    }
+  ],
+  "settings": {
+    "pathKinds": {
+      "erail": {
+        "speed": 4,
+        "load": 5,
+        "item": "rail",
+        "n": 1,
+        "also": [{ "id": "wire", "n": 1 }],
+        "age": 8,
+        "needs": "rail_electrique",
+        "name": "Rails électriques"
+      }
+    }
+  },
+  "items": [
+    { "id": "wire", "name": "Fil de cuivre", "stack": 20, "color": "#D98A4E" },
+    { "id": "magnet", "name": "Aimant", "stack": 20, "color": "#C0413B" },
+    { "id": "dynamo", "name": "Dynamo", "stack": 20, "color": "#8C6A4A" },
+    { "id": "crystal", "name": "Cristal", "stack": 20, "color": "#A9E4F5" },
+    { "id": "bulb", "name": "Ampoule", "stack": 20, "color": "#F6E27A" },
+    { "id": "battery", "name": "Batterie", "stack": 20, "color": "#4F9D62" },
+    { "id": "radio", "name": "Radio", "stack": 20, "color": "#8E5A3C" },
+    { "id": "tape", "name": "Bande magnétique", "stack": 20, "color": "#59423A" },
+    { "id": "navcore_broken", "name": "Coeur de navigation abîmé", "stack": 20, "color": "#4A4766" },
+    { "id": "navcore_fixed", "name": "Coeur de navigation", "stack": 20, "color": "#8A6FE0" },
+    {
+      "id": "drill",
+      "name": "Perceuse électrique",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "hammer", "tier": 5, "speed": 3, "reach": 3 }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "navcore_fixed",
+      "name": "Réparer le coeur de navigation",
+      "at": "slab",
+      "in": [
+        { "id": "navcore_broken", "n": 1 },
+        { "id": "crystal", "n": 6 },
+        { "id": "wire", "n": 20 },
+        { "id": "battery", "n": 4 }
+      ],
+      "out": { "id": "navcore_fixed", "n": 1 },
+      "seconds": 12
+    },
+    {
+      "id": "drill",
+      "name": "Perceuse électrique",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 2 }, { "id": "wire", "n": 6 }, { "id": "battery", "n": 1 }],
+      "out": { "id": "drill", "n": 1 },
+      "seconds": 10,
+      "needs": "electricite"
+    }
+  ],
+  "builds": [
+    {
+      "id": "wiremill",
+      "name": "Tréfilerie",
+      "building": "trefilerie",
+      "look": "trefilerie",
+      "role": "workshop",
+      "age": 8,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "gear", "n": 8 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "copper_ingot", "n": 1 }],
+        "out": [{ "id": "wire", "n": 3 }],
+        "seconds": 10,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "magnetworks",
+      "name": "Aimanterie",
+      "building": "aimanterie",
+      "look": "aimanterie",
+      "role": "workshop",
+      "age": 8,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "pipe", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "steel", "n": 1 }, { "id": "coal", "n": 1 }],
+        "out": [{ "id": "magnet", "n": 2 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "dynamoworks",
+      "name": "Atelier des dynamos",
+      "building": "atelier_dynamos",
+      "look": "atelier_dynamos",
+      "role": "workshop",
+      "age": 8,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "machine_part", "n": 6 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "wire", "n": 6 }, { "id": "magnet", "n": 2 }, { "id": "gear", "n": 2 }],
+        "out": [{ "id": "dynamo", "n": 1 }],
+        "seconds": 25,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "powerplant",
+      "name": "Centrale",
+      "building": "centrale",
+      "look": "centrale",
+      "role": "other",
+      "age": 8,
+      "seconds": 20,
+      "cost": [
+        { "id": "brick", "n": 50 },
+        { "id": "steel", "n": 30 },
+        { "id": "dynamo", "n": 4 },
+        { "id": "pipe", "n": 12 },
+        { "id": "boiler_part", "n": 2 }
+      ],
+      "power": { "gives": 20, "grid": "electric", "fuel": { "item": "coal", "perMin": 8 } }
+    },
+    {
+      "id": "pole",
+      "name": "Poteau électrique",
+      "building": "poteau",
+      "look": "poteau",
+      "role": "other",
+      "age": 8,
+      "seconds": 2,
+      "cost": [{ "id": "plank", "n": 2 }, { "id": "wire", "n": 1 }],
+      "pole": { "radius": 7 }
+    },
+    {
+      "id": "crystalgrower",
+      "name": "Serre à cristaux",
+      "building": "serre_cristaux",
+      "look": "serre_cristaux",
+      "role": "workshop",
+      "age": 8,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 20 }, { "id": "glass", "n": 10 }, { "id": "steel", "n": 6 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "sand", "n": 2 }, { "id": "salt", "n": 2 }],
+        "out": [{ "id": "crystal", "n": 1 }],
+        "seconds": 20,
+        "inCap": 12,
+        "outCap": 8
+      },
+      "power": { "needs": 2, "grid": "electric" }
+    },
+    {
+      "id": "bulbworks",
+      "name": "Lamperie",
+      "building": "lamperie",
+      "look": "lamperie",
+      "role": "workshop",
+      "age": 8,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 20 }, { "id": "glass", "n": 8 }, { "id": "steel", "n": 6 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "glass", "n": 1 }, { "id": "wire", "n": 1 }],
+        "out": [{ "id": "bulb", "n": 2 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      },
+      "power": { "needs": 1, "grid": "electric" }
+    },
+    {
+      "id": "streetlamp",
+      "name": "Lampadaire électrique",
+      "building": "lampadaire",
+      "look": "lampadaire",
+      "role": "decor",
+      "age": 8,
+      "seconds": 3,
+      "cost": [{ "id": "iron_ingot", "n": 2 }, { "id": "bulb", "n": 1 }, { "id": "wire", "n": 1 }],
+      "appeal": 1,
+      "light": { "radius": 6 },
+      "power": { "needs": 0.2, "grid": "electric" }
+    },
+    {
+      "id": "batteryworks",
+      "name": "Fabrique de batteries",
+      "building": "fabrique_batteries",
+      "look": "fabrique_batteries",
+      "role": "workshop",
+      "age": 8,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "gear", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "copper_ingot", "n": 1 }, { "id": "iron_ingot", "n": 1 }, { "id": "salt", "n": 1 }],
+        "out": [{ "id": "battery", "n": 1 }],
+        "seconds": 14,
+        "inCap": 12,
+        "outCap": 8
+      },
+      "power": { "needs": 1, "grid": "electric" }
+    },
+    {
+      "id": "radiolab",
+      "name": "Laboratoire radio",
+      "building": "laboratoire_radio",
+      "look": "laboratoire_radio",
+      "role": "workshop",
+      "age": 8,
+      "seconds": 8,
+      "cost": [
+        { "id": "brick", "n": 40 },
+        { "id": "steel", "n": 10 },
+        { "id": "glass", "n": 8 },
+        { "id": "wire", "n": 10 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "wire", "n": 2 }, { "id": "crystal", "n": 1 }, { "id": "bulb", "n": 1 }],
+        "out": [{ "id": "radio", "n": 1 }],
+        "seconds": 20,
+        "inCap": 12,
+        "outCap": 8
+      },
+      "power": { "needs": 2, "grid": "electric" }
+    },
+    {
+      "id": "tapeworks",
+      "name": "Studio d'enregistrement",
+      "building": "studio",
+      "look": "studio",
+      "role": "workshop",
+      "age": 8,
+      "seconds": 8,
+      "cost": [
+        { "id": "brick", "n": 30 },
+        { "id": "steel", "n": 8 },
+        { "id": "wire", "n": 6 },
+        { "id": "radio", "n": 1 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "radio", "n": 1 }, { "id": "tar", "n": 1 }],
+        "out": [{ "id": "tape", "n": 2 }],
+        "seconds": 16,
+        "inCap": 12,
+        "outCap": 8
+      },
+      "power": { "needs": 1, "grid": "electric" }
+    },
+    {
+      "id": "coldroom",
+      "name": "Chambre froide",
+      "building": "chambre_froide",
+      "look": "chambre_froide",
+      "role": "depot",
+      "age": 8,
+      "seconds": 12,
+      "cost": [
+        { "id": "brick", "n": 30 },
+        { "id": "steel", "n": 10 },
+        { "id": "pipe", "n": 6 },
+        { "id": "wire", "n": 6 }
+      ],
+      "capacity": 800
+    },
+    {
+      "id": "antenna",
+      "name": "Antenne",
+      "building": "antenne",
+      "look": "antenne",
+      "role": "totem",
+      "age": 8,
+      "seconds": 240,
+      "cost": [
+        { "id": "steel", "n": 80 },
+        { "id": "wire", "n": 80 },
+        { "id": "battery", "n": 50 },
+        { "id": "bulb", "n": 60 },
+        { "id": "radio", "n": 50 },
+        { "id": "crystal", "n": 50 }
+      ],
+      "max": 1,
+      "stages": [
+        { "name": "Socle", "cost": [{ "id": "steel", "n": 40 }, { "id": "wire", "n": 32 }] },
+        {
+          "name": "Mât",
+          "cost": [{ "id": "steel", "n": 40 }, { "id": "wire", "n": 48 }, { "id": "battery", "n": 50 }]
+        },
+        {
+          "name": "Signal",
+          "cost": [{ "id": "bulb", "n": 60 }, { "id": "radio", "n": 50 }, { "id": "crystal", "n": 50 }]
+        }
+      ],
+      "aura": { "radius": 24, "bonus": 0.25 },
+      "rite": { "every": 150 },
+      "scout": { "areas": 20 },
+      "ageUp": 9
+    }
+  ],
+  "objectives": [
+    { "id": "m_viaduct", "next": "m_fil_res" },
+    { "id": "p_viaduct", "next": "p_antenna" },
+    { "id": "l_computer", "next": "l_wire" },
+    {
+      "id": "m_fil_res",
+      "line": "minute",
+      "text": "Le cuivre peut s'étirer très fin. Recherche le fil.",
+      "when": { "type": "unlocked", "unlock": "fil" },
+      "next": "m_wire"
+    },
+    {
+      "id": "m_wire",
+      "line": "minute",
+      "text": "Tire 20 mètres de fil de cuivre.",
+      "when": { "type": "produced", "item": "wire", "n": 20 },
+      "next": "m_dynamo"
+    },
+    {
+      "id": "m_dynamo",
+      "line": "minute",
+      "text": "Monte 4 dynamos : elles font du courant en tournant.",
+      "when": { "type": "produced", "item": "dynamo", "n": 4 },
+      "next": "m_elec_res"
+    },
+    {
+      "id": "m_elec_res",
+      "line": "minute",
+      "text": "La force peut voyager sur un fil. Recherche l'électricité.",
+      "when": { "type": "unlocked", "unlock": "electricite" },
+      "next": "m_powerplant"
+    },
+    {
+      "id": "m_powerplant",
+      "line": "minute",
+      "text": "Pose une centrale, nourrie de charbon.",
+      "when": { "type": "built", "build": "powerplant", "n": 1 },
+      "next": "m_pole"
+    },
+    {
+      "id": "m_pole",
+      "line": "minute",
+      "text": "Pose 2 poteaux pour porter le courant.",
+      "when": { "type": "built", "build": "pole", "n": 2 },
+      "next": "m_crystal_res"
+    },
+    {
+      "id": "m_crystal_res",
+      "line": "minute",
+      "text": "Des pierres claires qui captent les ondes. Recherche le cristal.",
+      "when": { "type": "unlocked", "unlock": "cristal" },
+      "next": "m_crystal"
+    },
+    {
+      "id": "m_crystal",
+      "line": "minute",
+      "text": "Fais pousser 5 cristaux.",
+      "when": { "type": "produced", "item": "crystal", "n": 5 },
+      "next": "m_light_res"
+    },
+    {
+      "id": "m_light_res",
+      "line": "minute",
+      "text": "La nuit est longue. Recherche l'éclairage.",
+      "when": { "type": "unlocked", "unlock": "eclairage" },
+      "next": "m_bulb"
+    },
+    {
+      "id": "m_bulb",
+      "line": "minute",
+      "text": "Souffle 10 ampoules.",
+      "when": { "type": "produced", "item": "bulb", "n": 10 },
+      "next": "m_radio_res"
+    },
+    {
+      "id": "m_radio_res",
+      "line": "minute",
+      "text": "Des voix dans une boîte. Recherche la radio.",
+      "when": { "type": "unlocked", "unlock": "radio" },
+      "next": "m_radio"
+    },
+    {
+      "id": "m_radio",
+      "line": "minute",
+      "text": "Fabrique 3 radios.",
+      "when": { "type": "produced", "item": "radio", "n": 3 },
+      "next": "m_tape"
+    },
+    {
+      "id": "m_tape",
+      "line": "minute",
+      "text": "Enregistre 10 bandes magnétiques.",
+      "when": { "type": "produced", "item": "tape", "n": 10 },
+      "next": "m_antenne_res"
+    },
+    {
+      "id": "m_antenne_res",
+      "line": "minute",
+      "text": "Le ciel attend un appel. Recherche l'antenne.",
+      "when": { "type": "unlocked", "unlock": "antenne" },
+      "next": "m_antenna_base"
+    },
+    {
+      "id": "m_antenna",
+      "line": "minute",
+      "text": "Bâtis l'antenne.",
+      "when": { "type": "built", "build": "antenna", "n": 1 }
+    },
+    {
+      "id": "m_antenna_base",
+      "line": "minute",
+      "text": "Antenne : coule le socle.",
+      "when": { "type": "stage", "build": "antenna", "n": 1 },
+      "next": "m_antenna_mast"
+    },
+    {
+      "id": "m_antenna_mast",
+      "line": "minute",
+      "text": "Antenne : dresse le mât.",
+      "when": { "type": "stage", "build": "antenna", "n": 2 },
+      "next": "m_antenna"
+    },
+    {
+      "id": "l_wire",
+      "line": "long",
+      "text": "Le courant partout : 12 fils par minute.",
+      "when": { "type": "rate", "item": "wire", "perMin": 12 },
+      "next": "l_tape"
+    },
+    {
+      "id": "l_tape",
+      "line": "long",
+      "text": "Des voix pour demain : 3 bandes par minute.",
+      "when": { "type": "rate", "item": "tape", "perMin": 3 },
+      "next": "l_navcore"
+    },
+    {
+      "id": "l_navcore",
+      "line": "long",
+      "text": "Répare le coeur de navigation de la capsule.",
+      "when": { "type": "crafted", "recipe": "navcore_fixed", "n": 1 }
+    },
+    {
+      "id": "p_antenna",
+      "line": "phase",
+      "text": "Envoie un appel dans le ciel : bâtis l'antenne.",
+      "when": { "type": "age", "n": 9 }
+    }
+  ],
+  "unlocks": [
+    {
+      "id": "fil",
+      "name": "Le fil de cuivre",
+      "text": "Le métal étiré fin : fil, aimants et dynamos.",
+      "cost": [{ "id": "dispatch", "n": 10 }],
+      "age": 8,
+      "seconds": 3,
+      "effects": { "builds": ["wiremill", "magnetworks", "dynamoworks"] }
+    },
+    {
+      "id": "electricite",
+      "name": "L'électricité",
+      "text": "Une centrale et des poteaux : la force voyage.",
+      "cost": [{ "id": "dispatch", "n": 15 }],
+      "age": 8,
+      "seconds": 3,
+      "effects": { "builds": ["powerplant", "pole"] },
+      "needs": ["fil"]
+    },
+    {
+      "id": "cristal",
+      "name": "Le cristal",
+      "text": "Du sable et du sel qui poussent en pierres claires.",
+      "cost": [{ "id": "dispatch", "n": 15 }],
+      "age": 8,
+      "seconds": 3,
+      "effects": { "builds": ["crystalgrower"] },
+      "needs": ["electricite"]
+    },
+    {
+      "id": "eclairage",
+      "name": "L'éclairage",
+      "text": "Des ampoules et des lampadaires : la nuit recule.",
+      "cost": [{ "id": "dispatch", "n": 20 }],
+      "age": 8,
+      "seconds": 3,
+      "effects": { "builds": ["bulbworks", "streetlamp"] },
+      "needs": ["electricite"]
+    },
+    {
+      "id": "radio",
+      "name": "La radio",
+      "text": "Des voix sans fil, et des bandes qui les gardent.",
+      "cost": [{ "id": "dispatch", "n": 20 }],
+      "age": 8,
+      "seconds": 3,
+      "effects": { "builds": ["radiolab", "tapeworks"] },
+      "needs": ["cristal", "eclairage"]
+    },
+    {
+      "id": "batteries",
+      "name": "Les batteries",
+      "text": "De la force en boîte et une chambre toujours froide.",
+      "cost": [{ "id": "tape", "n": 20 }],
+      "age": 8,
+      "seconds": 3,
+      "effects": { "builds": ["batteryworks", "coldroom"] },
+      "needs": ["radio"]
+    },
+    {
+      "id": "rail_electrique",
+      "name": "Le rail électrique",
+      "text": "Le train sans fumée, plus rapide que le vent.",
+      "cost": [{ "id": "tape", "n": 20 }],
+      "age": 8,
+      "seconds": 3,
+      "effects": {},
+      "needs": ["radio"]
+    },
+    {
+      "id": "antenne",
+      "name": "L'antenne",
+      "text": "Un mât si haut qu'il parle aux étoiles.",
+      "cost": [{ "id": "tape", "n": 25 }],
+      "age": 8,
+      "seconds": 3,
+      "effects": { "builds": ["antenna"] },
+      "needs": ["batteries"]
+    }
+  ],
+  "orders": [
+    {
+      "id": "order_wire",
+      "text": "La capsule demande : 12 fils de cuivre par minute pendant 2 min.",
+      "age": 8,
+      "item": "wire",
+      "perMin": 12,
+      "seconds": 120,
+      "plans": ["eclairage", "batteries", "rail_electrique"]
+    }
+  ],
+  "texts": { "item_use_drill": "Monte les chantiers 3 fois plus vite, atteint 3 cases plus loin." },
+  "parts": [
+    {
+      "id": "navcore",
+      "name": "Cœur de navigation",
+      "age": 8,
+      "item": "navcore_broken",
+      "fixed": "navcore_fixed",
+      "distance": [7, 8],
+      "angle": 285,
+      "text": "Le petit cœur qui savait le chemin du retour."
+    }
+  ],
+  "links": [
+    {
+      "id": "etrain",
+      "name": "Train électrique",
+      "cost": [{ "id": "rail", "n": 2 }, { "id": "wire", "n": 1 }],
+      "load": 90,
+      "tripSeconds": 1.5,
+      "needs": "rail_electrique"
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "power_line",
+      "name": "Ligne électrique",
+      "age": 8,
+      "needs": "electricite",
+      "builds": [
+        { "build": "pole", "dx": 0, "dy": 0 },
+        { "build": "pole", "dx": 6, "dy": 0 },
+        { "build": "pole", "dx": 12, "dy": 0 },
+        { "build": "pole", "dx": 18, "dy": 0 }
+      ],
+      "paths": []
+    }
+  ],
+  "levelCosts": [{ "id": "8", "cost": [{ "id": "steel", "n": 10 }, { "id": "pipe", "n": 4 }] }]
+}

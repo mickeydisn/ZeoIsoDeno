@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "group": "Single_chantier_naval",
+  "mgroup": "4xBldAge3",
+  "src": "voxel-single/Single_chantier_naval.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 320,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_chantier_naval","footprint":[3,3],"anchor":[192,216]},
+    {"row":1,"label":"fill_chantier_naval_1","footprint":[3,3],"anchor":[192,216]},
+    {"row":2,"label":"fill_chantier_naval_2","footprint":[3,3],"anchor":[192,216]},
+    {"row":3,"label":"fill_chantier_naval_3","footprint":[3,3],"anchor":[192,216]},
+    {"row":4,"label":"fill_chantier_naval_4","footprint":[3,3],"anchor":[192,216]},
+    {"row":5,"label":"lit_chantier_naval","footprint":[3,3],"anchor":[192,216]}
+  ]
+}

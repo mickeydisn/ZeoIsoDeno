@@ -1,5 +1,6 @@
 /**
- * Serve the 3D world creator: /game-world3d/* -> apps/game-world3d/web/*
+ * Serve the 3D render settings (light, effects, ground, free camera): /game-world3d/* -> apps/game-world3d/web/*
+ * The look is saved in iso-config/3d-render/ (configFiles.ts); the game that uses it is apps/game-3d.
  * It reads and saves worlds with the World API (libs/server/world/worldFiles.ts),
  * and reads the items' 3D models with the Voxel Environment state (libs/server/voxel/voxelFiles.ts).
  *
@@ -8,11 +9,12 @@
  */
 import { defineWebApp, serveStandalone } from "../../libs/server/webApp.ts";
 import { addWorldRoutes } from "../../libs/server/world/worldFiles.ts";
+import { addRenderRoutes } from "./configFiles.ts";
 import { addVoxelEnvStateRoute } from "../../libs/server/voxel/voxelFiles.ts";
 
 export const WORLD3D_MOUNT = "/game-world3d";
 
-const app = defineWebApp(import.meta.url, { mount: WORLD3D_MOUNT, port: 8091 });
+const app = defineWebApp(import.meta.url, { mount: WORLD3D_MOUNT, port: 8091, routes: (router) => addRenderRoutes(router) });
 export const world3dRouter = app.router;
 
 if (import.meta.main) {

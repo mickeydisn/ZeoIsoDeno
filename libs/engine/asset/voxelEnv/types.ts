@@ -18,6 +18,8 @@ export interface Placement {
   pos?: Vec3;
   rot?: Vec3;
   scale?: Vec3;
+  /** A moving part of a model (1, 2, ...): its faces are kept apart so the page can turn them. 0 or none: fixed. */
+  part?: number;
 }
 
 /** A box of size `size`, centred on x, y, its base at z = 0 (before placement). */
@@ -117,6 +119,8 @@ export interface SheetRow {
   model: string;
   seed: number;
   overrides?: ParamTree;
+  /** Switched off: kept here and in the PNG, but not given to the game. */
+  off?: boolean;
 }
 
 /** A sheet: the rows of one PNG (iso-config/asset-voxel-env/sheets/<Sheet>.json). */

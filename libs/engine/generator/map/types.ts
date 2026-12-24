@@ -1,3 +1,5 @@
+import type { LandShape } from "./shape.ts";
+
 /**
  * Map generator config: the values of iso-game/map/factory, one object per
  * step of the terrain, saved as one JSON file per step in
@@ -44,6 +46,8 @@ export interface WorldConf {
   chunkBorder: number;
   /** Passes of the 8-neighbour level average (the old chunk smoothing). */
   smoothPasses: number;
+  /** Only on a drawn land, never in a config file (lands.ts). */
+  shape?: LandShape;
 }
 
 // ---------- noise ----------
@@ -118,6 +122,16 @@ export interface PeakConf {
   /** River value: -(riverDepth * factor + riverBase). */
   riverDepth: number;
   riverBase: number;
+  /** Natural river (all 0 = the old straight tracing): meander (tiles of shift), its wavelength (tiles). */
+  riverWarp: number;
+  riverWarpSize: number;
+  /** Width change along the river (0..1), and roughness of the banks (0..1). */
+  riverWidth: number;
+  riverBank: number;
+  /** Sand bars on the banks: width in river widths (0: none). */
+  riverSand: number;
+  /** Share of the river length that is a ford (0..1): a gravel crossing the player can walk. */
+  riverFord: number;
   /** Talus: local peak under talusPeak and erosion under talusErosion; value talusHeight * factor. */
   talusPeak: number;
   talusErosion: number;
@@ -186,6 +200,26 @@ export interface BiomesConf {
   /** 8 rows (temperature / 32) x 8 columns (humidity / 32) of biome ids. */
   matrix: string[][];
   biomes: BiomeDef[];
+  /** Patches, mixed borders, height and river banks (climate.ts). Absent: the two climate noises alone. */
+  climate?: ClimateConf;
+}
+
+export interface ClimateConf {
+  /** Size of the patches (tiles), 0: climate off; and how far they move the climate (bytes). */
+  patch: number;
+  strength: number;
+  /** How far the borders are bent (tiles). */
+  bend: number;
+  /** How much two biomes are mixed at their edge (bytes). */
+  mix: number;
+  /** Temperature lost every 10 levels over the water; humidity gained on a river bank. */
+  cool: number;
+  wet: number;
+  /** Added everywhere to temperature and humidity. */
+  warm: number;
+  damp: number;
+  /** Size of the clearings (tiles), 0: none. */
+  clearing: number;
 }
 
 // ---------- items ----------
@@ -202,9 +236,54 @@ export interface ItemDef {
   cFilter: string;
 }
 
+/** A sort of deposit: its ore (the label of its items: `ore`, `ore`_mid, `ore`_low), the biomes that hold it, how often. */
+export interface DepositKind {
+  ore: string;
+  b: string[];
+  /** Its share against the other sorts of the same biome. */
+  weight: number;
+  /** Its rarity: of the patches drawn for it, how many are kept (0 to 1; default 1). */
+  chance?: number;
+  /** Its own radius (default: the map's `size`). */
+  size?: [number, number];
+  /** Never nearer the start than this (tiles). */
+  from?: number;
+  /** Pieces in one tile, from the poorest to the richest (default 60 to 600): more in the middle of a patch, and far from the start. */
+  amount?: [number, number];
+  /** Pieces in a whole patch, shared between its tiles (replaces `amount`): drawn from the seed, the far ones richer. */
+  total?: [number, number];
+}
+
+/** Patches of ore scattered over the map (deposits.ts). */
+export interface DepositsConf {
+  /** Side of the cells the land is cut in (tiles): one patch at most in each. */
+  cell: number;
+  /** Chance that a cell holds a patch. */
+  chance: number;
+  /** Smallest and largest radius (tiles). */
+  size: [number, number];
+  /** No scattered patch this near the start (tiles). */
+  clear: number;
+  kinds: DepositKind[];
+  /** Patches always there, near the start: centre, radius. */
+  start: { ore: string; x: number; y: number; r: number }[];
+}
+
+/** Where the water keeps the plants away. */
+export interface BanksConf {
+  /** Bare bank along the rivers: the river's own width times this (1: none). */
+  river: number;
+  /** Bare levels above the sea. */
+  sea: number;
+  /** Words of the labels that do grow there, at the water's edge only (reeds). */
+  keep: string[];
+}
+
 export interface ItemsConf {
   version: number;
   items: ItemDef[];
+  deposits?: DepositsConf;
+  banks?: BanksConf;
 }
 
 // ---------- whole config ----------

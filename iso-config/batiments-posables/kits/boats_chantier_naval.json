@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "boats",
+  "style": "lowpoly",
+  "description": "A hull on its slip, a timber crane and stacked logs.",
+  "palette": {},
+  "params": {
+    "piece": "chantier_naval"
+  }
+}

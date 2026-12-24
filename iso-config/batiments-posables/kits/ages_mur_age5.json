@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "ages",
+  "style": "lowpoly",
+  "description": "Decoration wall, age 5: ochre adobe and lanterns.",
+  "palette": {},
+  "params": {
+    "piece": "mur_age5"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by townhouse",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "satelliteDish", "keyR": 0, "h": 0 }], "name": "dish" },
+        { "weight": 1, "assets": [{ "key": "machine_generator", "keyR": 0, "h": 0 }], "name": "generator" },
+        { "weight": 2, "assets": [], "name": "empty" }
+      ]
+    }
+  }
+}

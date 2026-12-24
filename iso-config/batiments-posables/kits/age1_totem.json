@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "age1",
+  "style": "lowpoly",
+  "description": "Age 1: a great carved and painted post with horns and a skull. 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "totem",
+    "fill": 100
+  }
+}

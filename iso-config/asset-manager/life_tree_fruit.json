@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "group": "life_tree_fruit",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_tree_fruit.png",
+  "imgType": "default",
+  "imgWidth": 152,
+  "imgHeight": 176,
+  "anchor": [
+    76,
+    180
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "tree_fruit_0"
+    },
+    {
+      "row": 1,
+      "label": "tree_fruit_1"
+    },
+    {
+      "row": 2,
+      "label": "tree_fruit_2"
+    },
+    {
+      "row": 3,
+      "label": "tree_fruit_0_autumn"
+    },
+    {
+      "row": 4,
+      "label": "tree_fruit_1_autumn"
+    },
+    {
+      "row": 5,
+      "label": "tree_fruit_2_autumn"
+    },
+    {
+      "row": 6,
+      "label": "tree_fruit_0_winter"
+    },
+    {
+      "row": 7,
+      "label": "tree_fruit_1_winter"
+    },
+    {
+      "row": 8,
+      "label": "tree_fruit_2_winter"
+    }
+  ]
+}

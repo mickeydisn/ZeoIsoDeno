@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "preset-ground",
+  "description": "Ground layer 0: one empty floor tile (all). Attached to X by all.",
+  "layerColor": { "0": "#808080", "X": "#5c6b7a" },
+  "edgeColor": { "all": "#3baece" },
+  "edgeFactor": { "X": 0, "0_all": 1 },
+  "phases": [
+    { "kind": "grow", "count": 20, "target": "0", "bias": "radial", "targetFirst": true },
+    { "kind": "close", "maxSteps": 300, "select": "nearestToNull", "margin": 2, "repairs": 50 }
+  ],
+  "startTileOptions": [],
+  "listFaceKey": [
+    {
+      "name": "X1",
+      "layer": "X",
+      "face": ["X", null, null, null],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "X2",
+      "layer": "X",
+      "face": ["X", "X", null, null],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "X2opp",
+      "layer": "X",
+      "face": ["X", null, "X", null],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "X3",
+      "layer": "X",
+      "face": ["X", "X", "X", null],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "X4",
+      "layer": "X",
+      "face": ["X", "X", "X", "X"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "All",
+      "layer": "0",
+      "face": ["0_all", "0_all", "0_all", "0_all"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": true,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    }
+  ],
+  "faceLinks": [["X", "X"], ["0_all", "0_all"], ["X", "0_all"]]
+}

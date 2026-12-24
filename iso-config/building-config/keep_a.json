@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "Stone Keep",
+  "description": "A two-storey core inside a low ring, two nested fences; strict corners and doors. Look: stone.",
+  "game": true,
+  "graph": "keep",
+  "layers": {
+    "0": { "kit3d": { "kit": "yard_stone" } },
+    "H2": { "kit3d": { "kit": "house_stone", "colors": "stone", "storeys": 2 } },
+    "F": { "kit3d": { "kit": "fence_stone" } },
+    "F2": { "kit3d": { "kit": "fence_stone" } },
+    "H": { "kit3d": { "kit": "house_stone", "colors": "stone-2" } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 15, "target": "H2", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 30, "target": "H", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 900, "select": "edgeDistance", "margin": 4, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
+    ],
+    "sizes": [{ "name": "small", "grow": 51 }, { "name": "medium", "grow": 75 }, { "name": "large", "grow": 111 }]
+  },
+  "seed3d": 1
+}

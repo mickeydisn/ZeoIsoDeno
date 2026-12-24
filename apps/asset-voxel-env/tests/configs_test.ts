@@ -1,4 +1,6 @@
 /** The real iso-config/asset-voxel-env files: valid, in their stable format, and complete. */
+import { ConfHistory } from "../web/undo.ts";
+import type { ModelEntry, SheetEntry } from "../web/types.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkModel, checkSheet, formatModel, formatSheet } from "../../../libs/engine/asset/voxelEnv/conf.ts";
 
@@ -63,10 +65,29 @@ Deno.test("voxel env configs: every item key of default-max finds its asset; def
   for (const f of await jsonFiles("iso-config/asset-manager/")) {
     for (const im of JSON.parse(await read(`iso-config/asset-manager/${f}`)).images ?? []) labels.add(im.label);
   }
+  // A sheet switched off is known, just not drawn.
+  for (const f of await jsonFiles("iso-config/asset-voxel-env/sheets/")) {
+    for (const r of checkSheet(JSON.parse(await read(`iso-config/asset-voxel-env/sheets/${f}`))).conf.rows) if (r.off) labels.add(r.label);
+  }
   const keys = (map: string) => read(`iso-config/generator-map/${map}/items.json`)
     .then((t) => (JSON.parse(t).items as { key: string }[]).map((i) => /^(.*?)(_NE|_SE|_SW|_NW)?(#.*)?$/.exec(i.key)![1]));
   const max = await keys("default-max");
   assertEquals(max.filter((l) => !labels.has(l)), []);
   assert(max.every((l) => l.startsWith("vox_") || !labels.has(`vox_${l}`)), "default-max: a key still on an old asset that has a vox_ version");
   assert(!(await keys("default")).some((l) => l.startsWith("vox_")), "the default map must keep the old assets");
+});
+
+Deno.test("undo: models and sheets go back together, a new file starts again", () => {
+  const entry = <T>(conf: T) => ({ saved: "", conf, problems: [] });
+  const models = new Map([["m", entry({ seed: 1 })]]) as unknown as Map<string, ModelEntry>;
+  const sheets = new Map() as Map<string, SheetEntry>, history = new ConfHistory();
+  history.track(models, sheets);
+  const before = models.get("m")!.conf;
+  models.get("m")!.conf = { ...before, params: { a: 1 } };
+  history.track(models, sheets);
+  assertEquals(history.step(models, sheets, "undo"), true);
+  assertEquals(models.get("m")!.conf, before);
+  models.set("n", models.get("m")!);
+  history.track(models, sheets);
+  assertEquals([history.canUndo, history.canRedo], [false, false]);
 });

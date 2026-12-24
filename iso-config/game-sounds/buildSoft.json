@@ -1,0 +1,245 @@
+{
+ "level": "gesture",
+ "variants": 5,
+ "vary": true,
+ "recipe": {
+  "format": 1,
+  "id": "buildSoft",
+  "nom": "Terre et torchis",
+  "cat": "Jeu 2",
+  "duree": 0.95,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 90,
+     "poids": 0.5,
+     "claque": 0.15,
+     "corps": 350,
+     "chute": 1.0
+    },
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 95,
+     "resonne": 0.7,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "gain": -5
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "type": "bas",
+     "freq": 1100,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -9,
+    "dec": 0.1,
+    "att": 0.002
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 90,
+     "poids": 0.5,
+     "claque": 0.15,
+     "corps": 350,
+     "chute": 1.0
+    },
+    "gain": -5,
+    "debut": 0.2
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 95,
+     "resonne": 0.7,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "gain": -7,
+    "debut": 0.2
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "type": "bas",
+     "freq": 1100,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -11,
+    "debut": 0.2,
+    "dec": 0.1,
+    "att": 0.002
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 90,
+     "poids": 0.5,
+     "claque": 0.15,
+     "corps": 350,
+     "chute": 1.0
+    },
+    "debut": 0.47
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 95,
+     "resonne": 0.7,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "gain": -2,
+    "debut": 0.47
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "type": "bas",
+     "freq": 1100,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -6,
+    "debut": 0.47,
+    "dec": 0.1,
+    "att": 0.002
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.1,
+     "duree": 0.5,
+     "taille": 0.45,
+     "sombre": 0.65
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "finir-soft",
+  "nom": "Bâtiment fini (Soft)",
+  "cat": "ZeoIso",
+  "duree": 1.1,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.45,
+     "claque": 0.15,
+     "corps": 350
+    },
+    "debut": 0,
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 120,
+     "durete": 0.2
+    },
+    "debut": 0,
+    "gain": -3
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bas",
+     "freq": 900
+    },
+    "dec": 0.1,
+    "gain": -13,
+    "debut": 0
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.45,
+     "claque": 0.15,
+     "corps": 350
+    },
+    "debut": 0.19,
+    "gain": -4
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 120,
+     "durete": 0.2
+    },
+    "debut": 0.19,
+    "gain": -4
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bas",
+     "freq": 900
+    },
+    "dec": 0.1,
+    "gain": -14,
+    "debut": 0.19
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.45,
+     "claque": 0.15,
+     "corps": 350
+    },
+    "debut": 0.45,
+    "gain": 0
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 120,
+     "durete": 0.2
+    },
+    "debut": 0.45,
+    "gain": 0
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bas",
+     "freq": 900
+    },
+    "dec": 0.1,
+    "gain": -10,
+    "debut": 0.45
+   }
+  ]
+ }
+}

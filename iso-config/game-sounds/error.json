@@ -1,0 +1,40 @@
+{
+ "level": "menu",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "erreur",
+  "nom": "Refusé",
+  "cat": "Menus",
+  "duree": 0.32,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "triangle",
+     "freq": 220
+    },
+    "duree": 0.11,
+    "dec": 0.08
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "triangle",
+     "freq": 165
+    },
+    "debut": 0.13,
+    "dec": 0.08
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 160
+    },
+    "gain": -4
+   }
+  ]
+ }
+}

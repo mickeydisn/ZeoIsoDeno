@@ -1,0 +1,8 @@
+/* The book: what is not found is a silhouette. */
+.bk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.bk-card { border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; }
+.bk-card { text-align: center; }
+.bk-fold summary { cursor: pointer; padding: 10px 0; font-weight: 600; font-size: 1.1em; }
+.bk-sign { display: block; font-size: 2em; text-align: center; color: var(--accent); }
+.bk-card.unknown { opacity: .6; border-style: dashed; }
+.bk-card.unknown .bk-sign { color: #000; text-shadow: 0 0 3px #777; }

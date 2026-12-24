@@ -7,7 +7,7 @@ import {
 } from "@iso-engine/asset/sheet/rename.ts";
 import { parseConfig } from "@iso-engine/asset/sheet/model.ts";
 import { ConfigStore } from "../../../libs/server/config/store.ts";
-import { CONFIG_HANDLERS } from "../../../libs/server/config/domains.ts";
+import { CONFIG_HANDLERS } from "../../../libs/server/registry.ts";
 
 const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 

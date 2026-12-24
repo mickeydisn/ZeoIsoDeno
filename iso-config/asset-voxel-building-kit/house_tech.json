@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "archetype": "house",
+  "style": "lowpoly",
+  "description": "Tech: grey panels, orange band, solar roof",
+  "palette": {},
+  "colors": {
+    "tech": { "band": ["#e99a22", "#2a9bd6", "#d9493b"], "roof": "#aeb7c3", "wall": ["#cdd4de", "#d9dde2", "#bcc6d2"] },
+    "tech-2": { "band": ["#e99a22", "#2a9bd6", "#d9493b"], "wall": ["#cdd4de", "#d9dde2", "#bcc6d2"] }
+  },
+  "params": {
+    "wall": {
+      "panels": [2, 3],
+      "windows": [0.4, 0.7],
+      "details": [0.3, 0.6]
+    },
+    "roof": {
+      "pitch": 0.8,
+      "panels": "solar"
+    }
+  }
+}

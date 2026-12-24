@@ -1,0 +1,34 @@
+{
+ "level": "ambient",
+ "variants": 2,
+ "recipe": {
+  "format": 1,
+  "id": "tonnerre-loin",
+  "nom": "Tonnerre au loin",
+  "cat": "Nature",
+  "duree": 8,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "tonnerre",
+    "p": {
+     "distance": 0.85,
+     "eclats": 6,
+     "roule": 1
+    },
+    "fin": 3
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.35,
+     "duree": 4,
+     "taille": 1,
+     "sombre": 0.85
+    }
+   }
+  ]
+ }
+}

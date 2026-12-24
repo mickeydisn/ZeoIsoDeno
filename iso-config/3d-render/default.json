@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "ground": "natural",
+  "height": 1,
+  "mountains": 5,
+  "plants": true,
+  "detail": 300000,
+  "wind": {
+    "on": true,
+    "strength": 1
+  },
+  "mist": {
+    "on": true
+  },
+  "weather": {
+    "on": true
+  },
+  "lights": {
+    "on": true
+  },
+  "grain": {
+    "on": true,
+    "strength": 0.22
+  },
+  "shadow": {
+    "on": true,
+    "quality": 2048,
+    "sunHeight": 40,
+    "sunTurn": 135
+  },
+  "occlusion": {
+    "on": true,
+    "strength": 0.6,
+    "reach": 5
+  },
+  "grading": {
+    "on": false,
+    "saturation": 1.25,
+    "contrast": 1.1,
+    "warmth": 0.3,
+    "vignette": 0.4
+  }
+}

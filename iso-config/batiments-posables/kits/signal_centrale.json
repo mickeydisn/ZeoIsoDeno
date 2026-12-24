@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "signal",
+  "style": "lowpoly",
+  "description": "Age 8: two cooling towers, a turbine hall, transformers, a coal heap (fill). 4 x 4.",
+  "palette": {},
+  "params": {
+    "piece": "centrale"
+  }
+}

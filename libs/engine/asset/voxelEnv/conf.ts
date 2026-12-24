@@ -5,6 +5,7 @@
  * diff-friendly format: known keys in a fixed order, one sheet row per line,
  * so saving an unchanged file rewrites the same bytes.
  */
+import { isObject } from "../../core/json.ts";
 import { ARCHETYPES } from "./archetypes.ts";
 import { isRange } from "./params.ts";
 import type { EnvStyle, ModelConf, ParamTree, ParamValue, SheetConf, SheetRow } from "./types.ts";
@@ -20,13 +21,12 @@ const NAME_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const IND = "  ";
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
 // ---------- params ----------
 
 export function checkTree(raw: unknown, defs: ParamTree | undefined, path: string, problems: string[]): ParamTree {
   const out: ParamTree = {};
-  if (!isObj(raw)) {
+  if (!isObject(raw)) {
     if (raw !== undefined) problems.push(`${path}: must be an object`);
     return out;
   }
@@ -36,12 +36,12 @@ export function checkTree(raw: unknown, defs: ParamTree | undefined, path: strin
       problems.push(`${p}: unknown parameter`);
       continue;
     }
-    if (isObj(v)) {
-      if (def !== undefined && !isObj(def)) problems.push(`${p}: must be a value, not a group`);
+    if (isObject(v)) {
+      if (def !== undefined && !isObject(def)) problems.push(`${p}: must be a value, not a group`);
       else out[k] = checkTree(v, def as ParamTree | undefined, p, problems);
       continue;
     }
-    if (def !== undefined && isObj(def)) {
+    if (def !== undefined && isObject(def)) {
       problems.push(`${p}: must be a group of parameters`);
       continue;
     }
@@ -69,7 +69,7 @@ export function formatTree(tree: ParamTree, defs: ParamTree | undefined, depth: 
   const pad = IND.repeat(depth + 1);
   const body = keys.map((k) => {
     const v = tree[k];
-    const text = isObj(v) ? formatTree(v as ParamTree, isObj(defs?.[k]) ? defs![k] as ParamTree : undefined, depth + 1) : leaf(v as ParamValue);
+    const text = isObject(v) ? formatTree(v as ParamTree, isObject(defs?.[k]) ? defs![k] as ParamTree : undefined, depth + 1) : leaf(v as ParamValue);
     return `${pad}${JSON.stringify(k)}: ${text}`;
   });
   return `{\n${body.join(",\n")}\n${IND.repeat(depth)}}`;
@@ -84,7 +84,7 @@ export function defaultModel(archetype = "block"): ModelConf {
 /** A model file -> the model and its problems (an empty list: valid). */
 export function checkModel(raw: unknown): { conf: ModelConf; problems: string[] } {
   const problems: string[] = [];
-  const src = isObj(raw) ? raw : (problems.push("not a JSON object"), {} as Record<string, unknown>);
+  const src = isObject(raw) ? raw : (problems.push("not a JSON object"), {} as Record<string, unknown>);
   if (src.version !== VOXEL_ENV_CONF_VERSION) problems.push(`version: expected ${VOXEL_ENV_CONF_VERSION}`);
   const archetype = typeof src.archetype === "string" ? src.archetype : "";
   const arch = ARCHETYPES.get(archetype);
@@ -94,8 +94,8 @@ export function checkModel(raw: unknown): { conf: ModelConf; problems: string[] 
   const description = typeof src.description === "string" ? src.description : "";
   if (src.description !== undefined && typeof src.description !== "string") problems.push("description: must be text");
   const palette: Record<string, string> = {};
-  if (src.palette !== undefined && !isObj(src.palette)) problems.push("palette: must be an object");
-  for (const [role, c] of Object.entries(isObj(src.palette) ? src.palette : {})) {
+  if (src.palette !== undefined && !isObject(src.palette)) problems.push("palette: must be an object");
+  for (const [role, c] of Object.entries(isObject(src.palette) ? src.palette : {})) {
     if (typeof c === "string" && COLOR_RE.test(c)) palette[role] = c.toLowerCase();
     else problems.push(`palette.${role}: a colour "#rrggbb"`);
   }
@@ -124,7 +124,7 @@ export function formatModel(conf: ModelConf): string {
 /** A sheet file -> the sheet and its problems. */
 export function checkSheet(raw: unknown): { conf: SheetConf; problems: string[] } {
   const problems: string[] = [];
-  const src = isObj(raw) ? raw : (problems.push("not a JSON object"), {} as Record<string, unknown>);
+  const src = isObject(raw) ? raw : (problems.push("not a JSON object"), {} as Record<string, unknown>);
   if (src.version !== VOXEL_ENV_CONF_VERSION) problems.push(`version: expected ${VOXEL_ENV_CONF_VERSION}`);
   const out = typeof src.out === "string" ? src.out : "";
   if (!/^([A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.png$/.test(out)) problems.push(`out: a PNG path under img/asset-gen, e.g. "voxel-env/VoxTree.png"`);
@@ -133,7 +133,7 @@ export function checkSheet(raw: unknown): { conf: SheetConf; problems: string[] 
   if (!Array.isArray(src.rows)) problems.push("rows: must be a list");
   (Array.isArray(src.rows) ? src.rows : []).forEach((r, i) => {
     const p = `rows[${i}]`;
-    if (!isObj(r)) return problems.push(`${p}: must be an object`);
+    if (!isObject(r)) return problems.push(`${p}: must be an object`);
     const label = typeof r.label === "string" ? r.label : "";
     const model = typeof r.model === "string" ? r.model : "";
     if (!/^[A-Za-z0-9_-]{1,80}$/.test(label)) problems.push(`${p}.label: letters, digits, _ and -`);
@@ -146,6 +146,8 @@ export function checkSheet(raw: unknown): { conf: SheetConf; problems: string[] 
       const o = checkTree(r.overrides, undefined, `${p}.overrides`, problems);
       if (Object.keys(o).length) row.overrides = o;
     }
+    if (r.off !== undefined && typeof r.off !== "boolean") problems.push(`${p}.off: true or false`);
+    if (r.off === true) row.off = true;
     rows.push(row);
   });
   return { conf: { version: VOXEL_ENV_CONF_VERSION, out, rows }, problems };
@@ -154,13 +156,14 @@ export function checkSheet(raw: unknown): { conf: SheetConf; problems: string[] 
 /** One line of JSON for an overrides tree, keys by name. */
 export function inlineTree(t: ParamTree): string {
   const keys = Object.keys(t).sort();
-  return `{ ${keys.map((k) => `${JSON.stringify(k)}: ${isObj(t[k]) ? inlineTree(t[k] as ParamTree) : leaf(t[k] as ParamValue)}`).join(", ")} }`;
+  return `{ ${keys.map((k) => `${JSON.stringify(k)}: ${isObject(t[k]) ? inlineTree(t[k] as ParamTree) : leaf(t[k] as ParamValue)}`).join(", ")} }`;
 }
 
 export function formatSheet(conf: SheetConf): string {
   const rows = conf.rows.map((r) => {
     const parts = [`"label": ${JSON.stringify(r.label)}`, `"model": ${JSON.stringify(r.model)}`, `"seed": ${r.seed}`];
     if (r.overrides && Object.keys(r.overrides).length) parts.push(`"overrides": ${inlineTree(r.overrides)}`);
+    if (r.off) parts.push(`"off": true`);
     return `${IND}${IND}{ ${parts.join(", ")} }`;
   });
   return [

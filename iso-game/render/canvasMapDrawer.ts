@@ -27,10 +27,7 @@ import {
   drawHoverOverlayCurrent,
 } from "@iso-game/render/drawHoverOverlay.ts";
 import type { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
-import {
-  CANVAS_HEIGHT,
-  CANVAS_WIDTH,
-} from "@iso-game/runtime/state/gameState.ts";
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@iso-game/core/constants.ts";
 import { SpriteAnimator } from "@iso-game/render/anim/spriteAnimator.ts";
 import { PLAYER_ANIM_CONF } from "@iso-game/render/anim/animConf.ts";
 import { log } from "@iso-engine/core/log.ts";

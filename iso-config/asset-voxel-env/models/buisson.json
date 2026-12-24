@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "archetype": "broadleaf",
+  "style": "lowpoly",
+  "description": "Buisson rond : couronne basse et large, presque sans tronc",
+  "palette": {},
+  "params": {
+    "height": [0.2, 0.27],
+    "trunk": {
+      "radius": 0.03,
+      "bend": 0
+    },
+    "branches": {
+      "count": 3,
+      "start": 0.3,
+      "end": 0.6,
+      "angle": [60, 80],
+      "length": [0.1, 0.14],
+      "tip": [0.09, 0.12]
+    },
+    "crown": {
+      "size": [0.16, 0.2],
+      "tall": [0.7, 0.85]
+    }
+  }
+}

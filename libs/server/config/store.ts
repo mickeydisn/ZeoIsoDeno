@@ -10,7 +10,7 @@
  *   store.bus.on({ affecting: "generator-map" }, (change) => ...)
  *   store.watch()                                   -> also emit the changes made on disk
  *
- * Writes go through the domain's handler (domains.ts): checked, normalized
+ * Writes go through the domain's handler (../<domain>/configHandler.ts): checked, normalized
  * and formatted by the same code the tool uses, then written atomically
  * (temporary file, then rename). Nothing is written when the text does not
  * change, and no change is sent then.
@@ -25,11 +25,10 @@
  */
 import { ConfigBus } from "@iso-engine/config/bus.ts";
 import {
-  CONFIG_DOMAIN_IDS,
   CONFIG_NAME,
   type ConfigDomainId,
-  domainInfo,
 } from "@iso-engine/config/pipeline.ts";
+import { CONFIG_DOMAIN_IDS, domainInfo, affecting } from "@iso-engine/registry/domains.ts";
 import {
   type ConfigChange,
   type ConfigEntry,
@@ -95,7 +94,7 @@ function parseText(text: ConfigText): unknown {
 }
 
 export class ConfigStore {
-  readonly bus = new ConfigBus();
+  readonly bus = new ConfigBus(affecting);
   private seq = 0;
   /** Last rev known of each config (written by the store, or seen by the watcher). */
   private readonly revs = new Map<string, ConfigRev>();

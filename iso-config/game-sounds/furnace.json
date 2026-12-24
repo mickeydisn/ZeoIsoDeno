@@ -1,0 +1,46 @@
+{
+ "level": "machine",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "four",
+  "nom": "Four de forge",
+  "cat": "Machines",
+  "duree": 5,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "feu",
+    "p": {
+     "gronde": 1,
+     "souffle": 0.8,
+     "crepite": 0.3,
+     "claque": 0.2
+    }
+   },
+   {
+    "gen": "nappe",
+    "p": {
+     "freq": 48,
+     "accord": "octave",
+     "desaccord": 20
+    },
+    "gain": -8
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "type": "bande",
+     "freq": 320,
+     "q": 2
+    },
+    "rep": 2.5,
+    "duree": 1.6,
+    "att": 0.8,
+    "fin": 0.7,
+    "gain": -4
+   }
+  ],
+  "boucle": true
+ }
+}

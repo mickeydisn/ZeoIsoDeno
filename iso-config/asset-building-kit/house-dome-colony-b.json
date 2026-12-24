@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Used by dome_colony",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Wall-B_000", "keyR": 2, "h": 0 }, { "key": "Roof-B_009", "keyR": 0, "h": 1 }], "name": "dome" },
+        { "weight": 1, "assets": [{ "key": "Wall-B_004", "keyR": 2, "h": 0 }, { "key": "Roof-B_009", "keyR": 0, "h": 1 }], "name": "dome window" }
+      ]
+    },
+    "door": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Walk-Door_000", "keyR": 0, "h": 0 }, { "key": "Roof-B_009", "keyR": 2, "h": 1 }], "name": "dome" },
+        { "weight": 1, "assets": [{ "key": "Walk-Door_002", "keyR": 0, "h": 0 }, { "key": "Roof-B_009", "keyR": 2, "h": 1 }], "name": "dome window" }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Wall-B_001", "keyR": 1, "h": 0 }, { "key": "Roof-B_011", "keyR": 3, "h": 1 }], "name": "dome" }
+      ]
+    },
+    "inner-corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Roof-B_010", "keyR": 1, "h": 1 }], "name": "dome" }] },
+    "inside": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }], "name": "cube" }] },
+    "single": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }], "name": "cube" }] }
+  }
+}

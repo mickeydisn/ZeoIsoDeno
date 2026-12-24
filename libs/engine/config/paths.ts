@@ -13,10 +13,20 @@ export const SERVER_PORT = 8090;
 
 /** Configuration root. */
 export const CONF_DIR = "iso-config";
+/** The people of the 3D game: meshes, clips, textures (apps/game-3d/tools/people writes them). */
+export const PEOPLE_DIR = `${CONF_DIR}/3d-people`;
+/** Game sounds: one recipe of the Atelier de sons per sound. */
+export const SOUND_CONF_DIR = `${CONF_DIR}/game-sounds`;
+/** Recorded music, named by age (1.ogg, 6.mp3...). The folder may be missing: the written pieces play. */
+export const MUSIC_DIR = `${CONF_DIR}/game-music`;
 /** Asset sheet configs: one JSON file per asset group (one PNG sheet). */
 export const ASSET_CONF_DIR = `${CONF_DIR}/asset-manager`;
-/** Building generator configs. */
-export const BUILDING_CONF_DIR = `${CONF_DIR}/generator-building`;
+/** Building graphs: tiles, layers and links (what may grow). Nothing drawn. */
+export const BUILDING_GRAPH_DIR = `${CONF_DIR}/generator-building-graph`;
+/** 2D building kits: the pictures of each piece of a layer. */
+export const BUILDING_KIT_DIR = `${CONF_DIR}/asset-building-kit`;
+/** The buildings of the game: a graph, a kit per layer, colours and growth steps. */
+export const BUILDING_CONF_DIR = `${CONF_DIR}/building-config`;
 /**
  * Building recipes (recipe compiler, @iso-engine/generator/building/recipe/): catalogue.json
  * (the named layouts, as axes), themes/ and the banana3 roles. Not buildings themselves: kept
@@ -36,6 +46,12 @@ export const SHEET_EDITOR_CONF_VERSION = 1;
 export const CITY_CONF_DIR = `${CONF_DIR}/generator-city`;
 /** Version written in every iso-config/generator-city/*.json file. */
 export const CITY_CONF_VERSION = 1;
+
+/**
+ * Game rules (apps/game-rules): one JSON per age set, the Rules of @iso-engine/game/types.ts
+ * (items, recipes, harvest, builds, objectives, research, texts).
+ */
+export const GAME_RULES_CONF_DIR = `${CONF_DIR}/game-rules`;
 
 /**
  * Map generator configs (Map Generator app): one folder per map style, with
@@ -60,10 +76,10 @@ export const VOXEL_ENV_CONF_DIR = `${CONF_DIR}/asset-voxel-env`;
 export const VOXEL_ENV_MODELS_DIR = `${VOXEL_ENV_CONF_DIR}/models`;
 export const VOXEL_ENV_SHEETS_DIR = `${VOXEL_ENV_CONF_DIR}/sheets`;
 export const VOXEL_ENV_CONF_VERSION = 1;
-/** Voxel Building: kits (recipes by archetype) and looks (the 3D drawing of a building of generator-building). */
-export const VOXEL_BUILDING_CONF_DIR = `${CONF_DIR}/asset-voxel-building`;
-export const VOXEL_BUILDING_KITS_DIR = `${VOXEL_BUILDING_CONF_DIR}/kits`;
-export const VOXEL_BUILDING_LOOKS_DIR = `${VOXEL_BUILDING_CONF_DIR}/looks`;
+/** Voxel Building (apps/asset-voxel-building): the edits of the single buildings of the 3D game. */
+export const VOXEL_SINGLE_DIR = `${CONF_DIR}/asset-voxel-building`;
+/** 3D building kits: a shape (a recipe and its settings) and its sets of colours. */
+export const VOXEL_BUILDING_KITS_DIR = `${CONF_DIR}/asset-voxel-building-kit`;
 export const VOXEL_BUILDING_CONF_VERSION = 1;
 /** Reference animation sheets (anim layout: 8 direction rows of 4 frames) the variants are made from. */
 export const ANIM_REF_DIR = "apps/generator-animation/image-reference";
@@ -96,9 +112,7 @@ export const ASSET_CONF_NAME = /^[A-Za-z0-9_-]{1,64}$/;
 
 // ---------- asset sheet geometry ----------
 
-/** One cell of a sheet: one view of an asset. */
-export const ASSET_CELL_W = 192;
-export const ASSET_CELL_H = 224;
+export { ASSET_CELL_H, ASSET_CELL_W } from "../iso/placement.ts";
 
 /**
  * Directions of the cells, by sheet layout (`imgType`):

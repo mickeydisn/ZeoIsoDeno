@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by arcology",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "satelliteDish_large", "keyR": 0, "h": 0 }], "name": "dish" },
+        { "weight": 1, "assets": [{ "key": "machine_wireless", "keyR": 0, "h": 0 }], "name": "wireless" },
+        { "weight": 1, "assets": [{ "key": "machine_generatorLarge", "keyR": 0, "h": 0 }], "name": "generator" },
+        { "weight": 1, "assets": [{ "key": "pillarSquare", "keyR": 0, "h": 0 }], "name": "pillar" },
+        { "weight": 2, "assets": [], "name": "empty" }
+      ]
+    }
+  }
+}

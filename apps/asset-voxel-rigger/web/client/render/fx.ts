@@ -6,9 +6,10 @@
  * live view, the Smooth preview and the exported sprite sheet always match.
  */
 
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { blend } from "../../../../../libs/3d-web/character/pose.ts";
-import type { AppearanceConfig, OverlayState, Pose } from "../../../../../libs/3d-web/character/types.ts";
+import { blend } from "../../../../../libs/3d/character/pose.ts";
+import type { AppearanceConfig, OverlayState, Pose } from "../../../../../libs/3d/character/types.ts";
 
 export interface FxContext {
   world: THREE.Group;

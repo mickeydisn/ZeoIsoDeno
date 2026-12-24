@@ -1,0 +1,7 @@
+.kit-turns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.kit-turns figure { margin: 0; text-align: center; color: var(--muted); font-size: 11px; }
+.kit-turns canvas { width: 100%; aspect-ratio: 1; border-radius: var(--radius-sm); background: #2b3324; }
+.kit-asset { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+.kit-asset .pick { flex: 1; min-width: 0; justify-content: flex-start; font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.kit-asset canvas { width: 36px; height: 42px; flex: none; }
+.kit-more { padding: 0 12px 12px; }

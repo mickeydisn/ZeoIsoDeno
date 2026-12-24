@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "Rose Townhouse",
+  "description": "The Townhouse layout with its two wall sheets swapped, metal roofs, a timber fence, in rose (layer colours).",
+  "game": true,
+  "graph": "default",
+  "layers": {
+    "0": { "kit": "yard-townhouse-a-2" },
+    "F": { "kit": "fence-townhouse-c", "tint": "#H330_S110_C100_B105" },
+    "FP": { "kit": "yard-townhouse-a" },
+    "CL": { "kit": "corridor-townhouse-a", "tint": "#H330_S110_C100_B105" },
+    "H": { "kit": "house-townhouse-c", "tint": "#H330_S110_C100_B105" }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 40, "target": "H", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 14, "target": "CL", "bias": "contain", "targetFirst": true },
+      { "kind": "grow", "count": 30, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 380, "select": "nearestToNull", "margin": 2, "repairs": 50 }
+    ],
+    "sizes": [{ "name": "small", "grow": 50 }, { "name": "medium", "grow": 84 }, { "name": "large", "grow": 130 }],
+    "weights": { "T9": 60 }
+  }
+}

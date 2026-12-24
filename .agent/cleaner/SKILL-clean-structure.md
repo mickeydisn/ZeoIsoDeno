@@ -1,6 +1,6 @@
 ---
 name: clean-structure
-description: The Cleaner agent of ZeoIsoDeno. Keeps the workspace split into clean modules (libs, iso-game, iso-3d, iso-config, apps) with no cross link; the 3D is isolated on top of the 2D. Analysis and mechanical refactor work go to Haiku subagents. Use it before and after any move or refactor, when a new module or app is added, or when someone asks "where does this file go?", "clean the structure", "remove cross links".
+description: The Cleaner agent of ZeoIsoDeno. Keeps the workspace split into clean modules (libs, iso-game, iso-config, apps) with no cross link; the 3D is isolated on top of the 2D. Analysis and mechanical refactor work go to Haiku subagents. Use it before and after any move or refactor, when a new module or app is added, or when someone asks "where does this file go?", "clean the structure", "remove cross links".
 ---
 
 # Cleaner: the structure of ZeoIsoDeno
@@ -30,9 +30,10 @@ In short:
 
 > **The 3D is isolated** (owner, 19/12/2026). The 2D game must run without
 > the 3D. The 3D is built on top of the 2D: it may add modules or wrappers to
-> use what the 2D uses, never the other way. All 3D lives in `iso-3d/`
-> (`game-world3d` and every tool used only by the 3D world), in `libs/3d-*`
-> for 3D libs, and in `iso-config/3d-*` for configs used only by the 3D. A 2D
+> use what the 2D uses, never the other way. What only the 3D version needs is in a folder
+> named `3d/` (owner, 22/12/2026): `libs/3d/`, `iso-game/3d/`, and
+> `iso-config/3d-*` for its configs. Its two pages are `apps/game-world3d/`
+> (settings of the render) and `apps/game-3d/` (the game). A 2D
 > config never holds 3D settings.
 
 See section 2.3.
@@ -50,15 +51,16 @@ The full target tree, folder by folder, and where each feature lives:
 | **libs/web**         | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ |
 | **libs/server**      | ✓ | ✗ | ✓ | ✗ | ✗ (reads files at run time) | ✗ |
 | **iso-game**         | ✓ | ✗ | ✗ | ✓ (its layers) | ✗ (fetch at run time) | ✗ |
-| **apps/<app>**       | ✓ | ✓ (web/) | ✓ (server side) | only `apps/game-iso`, only `protocol/` + `runtime/` | ✗ (reads through the store) | ✗ **never another app** |
+| **apps/<app>**       | ✓ | ✓ (web/) | ✓ (server side) | only `apps/game-iso` and `game-iso2`, only `protocol/` + `runtime/` | ✗ (reads through the store) | ✗ **never another app** |
 | **webServer.ts**     | `config/paths` | ✗ | ✓ | ✗ | ✗ | ✓ (`serve.ts` only) |
 
-Nothing in this table may import the 3D side (`iso-3d/`, `libs/3d-*`), with
-one exception: the voxel editors and `libs/3d-web/` (section 2.3).
+Nothing in this table may import the 3D side (`libs/3d/`, `iso-game/3d/`), with
+one exception: the voxel editors and `libs/3d/` (section 2.3).
 
 ### 2.2 The layers inside `libs/engine`
 
-`L0 core < L1 iso, raster < L2 config < L3 asset, map < L4 generator < L5 world < L6 registry`
+`L0 core < L1 iso, raster < L2 config < L3 asset, map, game < L4 generator < L5 world < L6 registry`
+(`game` = the pure rules of the game, `libs/engine/game/`; it imports `core` only.)
 
 A domain imports only domains of a **lower** layer. Two domains of the same
 layer never import each other. If two domains need each other, the shared
@@ -68,70 +70,69 @@ goes up into `registry/`.
 ### 2.3 The 3D side: isolated on top of the 2D
 
 ```
-iso-3d/                  THE 3D WORLD, built on top of the 2D game
-  game-world3d/          the 3D app (serve.ts, web/)          (today: apps/game-world3d/)
-  bridge/                wrappers over the 2D: game events (protocol/) → 3D scene data
-  tools/                 tools used ONLY by the 3D world (CLI, scripts)
-  serve3d.ts             mounts every 3D router; webServer.ts loads it only if iso-3d/ exists
-libs/3d-engine/          pure 3D code used only by the 3D (no three.js, no DOM): rig constants and types,
-                         3D chunk meshing, camera maths... Imports libs/engine only.
-libs/3d-web/             three.js helpers: voxelEnvThree, character rig (pose, presets, buildCharacter,
-                         partStyle, species). Imports libs/engine, libs/3d-engine, libs/web.
-iso-config/3d-<name>/    configs read ONLY by the 3D (world3d scene, lights, mist, rig presets...)
+libs/3d/                 generic 3D: characters, light and sky, voxel models in three.js, the render config
+iso-game/3d/             the 3D side of the game engine, next to render/ (2D): scene, chunks, plants, buildings, player
+iso-config/3d-<name>/    configs read ONLY by the 3D (3d-render: ground, light, effects)
+apps/game-world3d/       the settings of the 3D render, with a free camera. Not the game.
+apps/game-3d/            the game in 3D: no setting of the render, no editor
+libs/web/gameUi/         the game's screen (bag, build list, menus, keys, saves): no 3D, for any version of the game
 ```
+
+The game page gives the screen what it draws through two interfaces of
+`libs/web/gameUi/stage.ts` (`GameStage`: the world drawn, `GameHost`: the game)
+and `useBuildModels` (pictures of the buildings). An iso page can do the same.
 
 The one-way rule: **3D → 2D, never 2D → 3D.**
 
-| From \ To | libs/engine, libs/web, libs/server | libs/3d-engine | libs/3d-web | iso-game | iso-3d |
+| From \ To | libs/engine | libs/web, libs/server | libs/3d | iso-game | iso-game/3d |
 |---|---|---|---|---|---|
-| **2D** (libs/, iso-game/, apps/) | as 2.1 | ✗ | ✗ (except the 3 voxel editors, below) | as 2.1 | ✗ |
-| **libs/3d-engine** | `libs/engine` only | ✓ | ✗ | ✗ | ✗ |
-| **libs/3d-web** | `libs/engine`, `libs/web` | ✓ | ✓ | ✗ | ✗ |
-| **iso-3d/** | ✓ | ✓ | ✓ | only `protocol/` + `runtime/` | ✓ |
+| **2D** (libs/, iso-game/, apps/) | as 2.1 | as 2.1 | ✗ (except the 3 voxel editors, below) | as 2.1 | ✗ |
+| **libs/3d** | ✓ | ✗ | ✓ | ✗ | ✗ |
+| **iso-game/3d** | ✓ | ✗ | ✓ | ✓ | ✓ |
+| **apps/game-world3d, apps/game-3d** | ✓ | ✓ | ✓ | only `iso-game/3d` | ✓ |
 
 What is 2D and what is 3D:
 
-- **The test:** delete `iso-3d/`, `libs/3d-*` and `iso-config/3d-*`. The 2D
+- **The test:** delete `libs/3d/`, `iso-game/3d/`, the two 3D apps and `iso-config/3d-*`. The 2D
   game, the 2D apps and the sprite pipeline must still type-check, start and
   pass their tests. Whatever breaks was a 2D → 3D link.
-- **Voxel is a 2D asset source.** `libs/engine/asset/voxelEnv`, `voxelBuilding`
+- **Voxel is a 2D asset source.** `libs/engine/asset/voxelEnv`, `libs/engine/generator/voxelBuilding`
   and the configs `asset-voxel-*` make the 2D sprite PNG (`VoxTree`,
   `vb_*.png`) with pure code, no three.js: they are **2D** and keep their
   names. The 3D world may read the same models directly.
 - **The voxel editors stay in `apps/`** (`asset-voxel-env`,
-  `asset-voxel-building`, `asset-voxel-rigger`, owner's choice 19/12/2026).
-  Their three.js preview is an **optional module** from `libs/3d-web/`,
+  `asset-voxel-building-kit`, `asset-voxel-rigger`, owner's choice 19/12/2026).
+  Their three.js preview is an **optional module** from `libs/3d/`,
   loaded with a dynamic `import()`: without it the editor still opens and
-  saves. They are the only 2D code allowed to import `libs/3d-web/` and
+  saves. They are the only 2D code allowed to import `libs/3d/` and
   `three`.
-- **three.js** (`import ... from "three"`) only in `iso-3d/`, `libs/3d-web/`
-  and the 3 voxel editors.
-- **The 2D server does not need the 3D.** `webServer.ts` mounts the 2D apps;
-  the 3D routers are mounted by `iso-3d/serve3d.ts`, loaded only if present.
-  The 3D links of the app menu (`appNav`) come from that same file.
+- **three.js** (`import ... from "three"`) only in the `3d/` folders,
+  the two 3D pages and the 3 voxel editors.
+- **The 2D server does not need the 3D.** `webServer.ts` mounts the two 3D
+  pages only if they are there.
 - **Configs.** A config read only by the 3D goes in `iso-config/3d-<name>/`
   (domain id `3d-<name>`). A 2D config (`asset-*`, `generator-*`) never holds a
   3D-only setting (camera, light, mesh, mist, 3D scale...): split it into a
   `3d-<name>` config that points to the 2D one by name.
-- A 3D feature that needs something from the 2D adds a **wrapper in
-  `iso-3d/bridge/`** (or a pure helper in `libs/3d-engine/`); it never edits the
-  2D code to know about the 3D. If the 2D game must send new data, add a
-  generic event to `iso-game/protocol/` (useful to any view), never a 3D event.
+- A 3D feature that needs something from the 2D adds a helper in its `3d/`
+  folder; it never edits the 2D code to know about the 3D. If the 2D game must
+  send new data, add a generic event to `iso-game/protocol/` (useful to any
+  view), never a 3D event.
 
 ## 3. The rules (each one is checked by `check-deps.ts`)
 
 | Rule | Text |
 |---|---|
-| **R1** | `libs/` never imports `iso-game/`, `iso-config/` or `apps/`. Tests included: a lib test uses its own `tests/fixtures/`, never a real config. |
+| **R1** | `libs/` never imports `iso-game/`, `iso-config/` or `apps/`. Tests included: a lib test uses its own `tests/fixtures/`, never imports a real config. A check of the real files ("every config compiles") reads them at run time through `libs/engine/config/tests/realConfig.ts`. |
 | **R2** | `libs/engine/` imports nothing outside `libs/engine/` and stays pure (no `Deno.`, DOM, `fetch`, canvas). |
 | **R3** | `iso-game/` imports only `iso-game/` and `libs/engine/`. |
 | **R4** | An app never imports another app. Code two apps need moves to `libs/`. |
-| **R5** | Only `apps/game-iso` and `iso-3d/` reach the game, and only through `iso-game/protocol/` and `iso-game/runtime/` (the 3D world runs the worker and draws its events). An editor that needs game code means that code belongs in `libs/engine/`. |
+| **R5** | Only the game pages reach the game: `apps/game-iso` and `apps/game-iso2` (relative imports only, never `@game-page/`) through `iso-game/protocol/` and `iso-game/runtime/`, the two 3D pages through `iso-game/3d/`. An editor that needs game code means that code belongs in `libs/engine/`. |
 | **R6** | No code `import`s a file of `iso-config/`. Configs are read at run time (config store on the server, `fetch` in the page or the worker). Only an app's own tests may read real configs. |
 | **R7** | `libs/web/` and `libs/server/` never import each other. |
 | **R8** | Inside `libs/engine/`, the layer order of 2.2. |
-| **R16** | 3D → 2D, never 2D → 3D (table of 2.3). Only the voxel editors may import `libs/3d-web/`. |
-| **R17** | `three` is imported only in `iso-3d/`, `libs/3d-web/` and the 3 voxel editors. |
+| **R16** | 3D → 2D, never 2D → 3D (table of 2.3). Only the voxel editors may import `libs/3d/`. `libs/tests/no_3d_test.ts` follows the real imports. |
+| **R17** | `three` is imported only in the `3d/` folders, the two 3D pages and the 3 voxel editors. |
 
 Rules the script cannot see, check them by hand:
 
@@ -198,7 +199,7 @@ and a job a Haiku subagent failed twice.
    Haiku `Explore` subagent (4.0).
 3. **Move with git** — done by a Haiku subagent from the main agent's brief (4.0). `git mv` the files (history kept), then rewrite the
    imports. Prefer the aliases (`@iso-engine/`, `@iso-game/`). Add a new alias
-   in `deno.json` only for a top-level module (e.g. `@iso-web/` for
+   in `deno.json` only for a top-level module (e.g. `@game-page/` for
    `libs/web/`).
 4. **Never change behaviour** in a structure step. A move is a move; a fix
    is another commit.
@@ -211,8 +212,8 @@ and a job a Haiku subagent failed twice.
 
 ### Where does a new file go? (decision list)
 
-0. Used ONLY by the 3D world? → `iso-3d/` (app, bridge, tools), `libs/3d-engine/` (pure), `libs/3d-web/`
-   (three.js), `iso-config/3d-<name>/` (config). Then stop: the steps below are for the 2D.
+0. Used ONLY by the 3D world? → `libs/3d/` (generic), `iso-game/3d/` (the game's),
+   `iso-config/3d-<name>/` (config). Then stop: the steps below are for the 2D.
 1. Pure, no DOM, no Deno, no fetch, and could serve another project? →
    `libs/engine/<lowest layer that fits>/`.
 2. Needs the browser (DOM, canvas) and used by 2+ apps? →
@@ -230,6 +231,6 @@ and a job a Haiku subagent failed twice.
 - Do not move `iso-config/` files without updating `libs/engine/config/paths.ts`
   and the config domains in the same commit.
 - Do not let a 2D file learn about the 3D (an `if (is3d)`, a 3D field in a 2D
-  config, a 3D event in the protocol): the 3D wraps the 2D from `iso-3d/`.
+  config, a 3D event in the protocol): the 3D wraps the 2D from its `3d/` folder.
 - Do not add a rule exception to `check-deps.ts` to make it pass; fix the
   code or write the exception in `REFACTOR-PLAN.md` with its reason.

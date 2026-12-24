@@ -13,7 +13,7 @@
  * Saves and deletes go through the config store (lib/server/config), which
  * tells every app listening (GET /api/config/events).
  *
- * File reading, validation and formatting: libs/server/assetConfigFiles.ts
+ * File reading, validation and formatting: libs/server/asset/assetConfigFiles.ts
  * (shared with the game's GET /api/asset-config).
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
@@ -26,14 +26,16 @@ import {
   ASSET_IMG_ABS,
   assetConfPath,
   readAssetConfFiles,
-} from "../../libs/server/assetConfigFiles.ts";
+} from "../../libs/server/asset/assetConfigFiles.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
 import { exists, fail, readPngSize } from "../../libs/server/files.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
+import type { DrawingDomain } from "@iso-engine/generator/building/assets/usage.ts";
 import { renameAssetLabel } from "@iso-engine/generator/building/assets/rename.ts";
 import { animFileIndex, isAnimFolder } from "@iso-engine/asset/animFolder.ts";
 import type { SheetInfo } from "@iso-engine/asset/manager/types.ts";
+import { removeAssetConfig, writeAssetConfig } from "../../libs/server/assetWrites.ts";
 
 export const API = "/asset-manager/api";
 
@@ -120,7 +122,7 @@ export function addConfigRoutes(router: Router): void {
       return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
     }
     try {
-      await configStore.write("asset-manager", conf.name, config, {
+      await writeAssetConfig("asset-manager", conf.name, config, {
         create: ctx.request.url.searchParams.has("new"),
         by: writerOf(ctx),
       });
@@ -152,7 +154,7 @@ export function addConfigRoutes(router: Router): void {
     const conf = confParam(ctx);
     if (!conf) return;
     try {
-      await configStore.remove("asset-manager", conf.name, {
+      await removeAssetConfig("asset-manager", conf.name, {
         by: writerOf(ctx),
       });
       ctx.response.body = { deleted: conf.name };
@@ -162,20 +164,21 @@ export function addConfigRoutes(router: Router): void {
   });
 }
 
-/** Renames asset label `from` to `to` in every building config; the buildings changed, with their asset count. */
+/** Renames asset label `from` to `to` in every 2D kit and building that draws it; what changed, with its asset count. */
 export async function renameLabelInBuildings(
   from: string,
   to: string,
   by?: string,
   store = configStore,
-): Promise<{ buildings: { name: string; count: number }[] }> {
-  const { entries } = await store.readAll("generator-building");
-  const buildings: { name: string; count: number }[] = [];
-  for (const e of entries) {
-    const { config, count } = renameAssetLabel(e.value, from, to);
-    if (!count) continue;
-    await store.write("generator-building", e.name, config, { expect: e.rev, by });
-    buildings.push({ name: e.name, count });
+): Promise<{ changed: { domain: DrawingDomain; name: string; count: number }[] }> {
+  const changed: { domain: DrawingDomain; name: string; count: number }[] = [];
+  for (const domain of ["asset-building-kit", "building-config"] as const) {
+    for (const e of (await store.readAll(domain)).entries) {
+      const { config, count } = renameAssetLabel(e.value, from, to);
+      if (!count) continue;
+      await store.write(domain, e.name, config, { expect: e.rev, by });
+      changed.push({ domain, name: e.name, count });
+    }
   }
-  return { buildings };
+  return { changed };
 }

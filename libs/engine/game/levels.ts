@@ -1,0 +1,107 @@
+/**
+ * The levels of a building (2 then 3), where it stands: it keeps its people, its stock and its settings.
+ * The rules give one gain for each family (`levels`) and the materials of each age (`levelCosts`); the
+ * reader writes on every build what each of its levels gives, so no build is described by hand. Pure.
+ */
+import { isObject } from "../core/json.ts";
+import type { Reader } from "./rulesReader.ts";
+import type { BuildDef, Placed, Stack } from "./types.ts";
+
+/** What the rules say: the bonus of levels 2 and 3 for each family, and the builds that stop sooner. */
+export interface LevelRules {
+  /** Posts and workshops work this much faster (0.25 = 25 %). */
+  speed: number[];
+  /** Depots hold this much more (0.5 = 50 %). */
+  capacity: number[];
+  /** Homes and houses hold this many more people. */
+  beds: number[];
+  /** The top level of a build (1: it has no level). */
+  except?: Record<string, number>;
+}
+
+/** The materials a level of this age costs (`id` is the age). Level 3 pays them twice. */
+export interface LevelCost {
+  id: string;
+  cost: Stack[];
+}
+
+/** One level of one build: what it asks and what the building then has in all. */
+export interface BuildLevel {
+  level: number;
+  age: number;
+  cost: Stack[];
+  gain: "speed" | "capacity" | "beds";
+  bonus: number;
+}
+
+export const TOP_LEVEL = 3;
+
+const FAMILY: Partial<Record<BuildDef["role"], BuildLevel["gain"]>> = { post: "speed", workshop: "speed", depot: "capacity", home: "beds", house: "beds" };
+
+export function readLevels(r: Reader, v: unknown): LevelRules | undefined {
+  if (v === undefined) return undefined;
+  if (!isObject(v)) {
+    r.bad("levels", "expected an object");
+    return undefined;
+  }
+  const pair = (x: unknown, w: string) => r.list(x, w).map((n, i) => r.num(n, `${w}[${i}]`, 0, 0, 20));
+  const out: LevelRules = { speed: pair(v.speed, "levels.speed"), capacity: pair(v.capacity, "levels.capacity"), beds: pair(v.beds, "levels.beds") };
+  if (isObject(v.except)) out.except = Object.fromEntries(Object.entries(v.except).map(([k, n]) => [k, Math.floor(r.num(n, `levels.except.${k}`, 1, 1, TOP_LEVEL))]));
+  return out;
+}
+
+export function readLevelCosts(r: Reader, v: unknown, itemIds: Set<string>): LevelCost[] {
+  return r.list(v, "levelCosts").flatMap((e, i) => {
+    const w = `levelCosts[${i}]`;
+    if (!isObject(e)) {
+      r.bad(w, "expected an object");
+      return [];
+    }
+    return [{ id: r.str(e.id, `${w}.id`), cost: r.stacks(e.cost, `${w}.cost`, itemIds) }];
+  });
+}
+
+/** Writes `levels` on every build that may rise: level n asks the age of the build plus n - 1. */
+export function setLevels(builds: BuildDef[], rules: LevelRules | undefined, costs: LevelCost[]) {
+  if (!rules || !costs.length) return;
+  const top = Math.max(...costs.map((c) => Number(c.id)));
+  for (const def of builds) {
+    const gain = FAMILY[def.role];
+    if (!gain || def.ageUp !== undefined || def.shop || def.salvage || def.robots) continue;
+    const list: BuildLevel[] = [];
+    for (let level = 2; level <= (rules.except?.[def.id] ?? TOP_LEVEL); level++) {
+      const age = Math.min(top, def.age + level - 1);
+      const cost = costs.find((c) => Number(c.id) === age)?.cost;
+      const bonus = rules[gain][level - 2];
+      if (!cost || !bonus) break;
+      list.push({ level, age, bonus, gain, cost: cost.map((c) => ({ id: c.id, n: c.n * (level - 1) })) });
+    }
+    if (list.length) def.levels = list;
+  }
+}
+
+export const levelOf = (p: Placed): number => p.level ?? 1;
+
+/** The level this building stands at (nothing at level 1). */
+const current = (def: BuildDef | undefined, p: Placed): BuildLevel | undefined => def?.levels?.[levelOf(p) - 2];
+
+/** The level it may get next, or undefined when it is at the top (or has none). */
+export const nextLevel = (def: BuildDef | undefined, p: Placed): BuildLevel | undefined => def?.levels?.[levelOf(p) - 1];
+
+/** 1, or 1.25 / 1.5 for a post or a workshop that rose. */
+export const levelSpeed = (def: BuildDef | undefined, p: Placed): number => {
+  const l = current(def, p);
+  return l?.gain === "speed" ? 1 + l.bonus : 1;
+};
+
+/** Pieces a depot holds, with its level. */
+export const capacityOf = (def: BuildDef | undefined, p: Placed): number => {
+  const l = current(def, p);
+  return Math.round((def?.capacity ?? 0) * (l?.gain === "capacity" ? 1 + l.bonus : 1));
+};
+
+/** Beds added by the level of a home. */
+export const levelBeds = (def: BuildDef | undefined, p: Placed): number => {
+  const l = current(def, p);
+  return l?.gain === "beds" ? l.bonus : 0;
+};

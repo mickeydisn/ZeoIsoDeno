@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "group": "life_works",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_works.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 320,
+  "anchor": [
+    96,
+    312
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "bridge_wood_mid"
+    },
+    {
+      "row": 1,
+      "label": "bridge_wood_end"
+    },
+    {
+      "row": 2,
+      "label": "bridge_wood_pillar"
+    },
+    {
+      "row": 3,
+      "label": "bridge_wood_deck"
+    },
+    {
+      "row": 4,
+      "label": "bridge_wood_side"
+    },
+    {
+      "row": 5,
+      "label": "bridge_wood_rail"
+    },
+    {
+      "row": 6,
+      "label": "bridge_stone_mid"
+    },
+    {
+      "row": 7,
+      "label": "bridge_stone_end"
+    },
+    {
+      "row": 8,
+      "label": "bridge_stone_pillar"
+    },
+    {
+      "row": 9,
+      "label": "bridge_stone_deck"
+    },
+    {
+      "row": 10,
+      "label": "bridge_stone_side"
+    },
+    {
+      "row": 11,
+      "label": "bridge_stone_rail"
+    },
+    {
+      "row": 12,
+      "label": "belt_tunnel_in"
+    },
+    {
+      "row": 13,
+      "label": "belt_tunnel_out"
+    },
+    {
+      "row": 14,
+      "label": "belt_end"
+    },
+    {
+      "row": 15,
+      "label": "rail_buffer"
+    },
+    {
+      "row": 16,
+      "label": "rail_signal_red"
+    },
+    {
+      "row": 17,
+      "label": "rail_signal_green"
+    },
+    {
+      "row": 18,
+      "label": "station"
+    },
+    {
+      "row": 19,
+      "label": "station_platform"
+    },
+    {
+      "row": 20,
+      "label": "pole_electric"
+    },
+    {
+      "row": 21,
+      "label": "pole_wire_end"
+    }
+  ]
+}

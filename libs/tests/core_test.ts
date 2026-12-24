@@ -1,5 +1,6 @@
 import { assertEquals } from "@std/assert";
-import { crc32, zipStore } from "../web/zip.ts";
+import { crc32 } from "../engine/core/crc32.ts";
+import { zipStore } from "../web/zip.ts";
 import { clampNum, typedNum } from "@iso-engine/core/num.ts";
 import { cleanRel, filesIn, safeFileName } from "../web/fsAccess.ts";
 import { isPng, pngHeaderSize } from "@iso-engine/raster/png.ts";

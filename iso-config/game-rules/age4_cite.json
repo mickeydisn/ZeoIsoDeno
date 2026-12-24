@@ -1,0 +1,602 @@
+{
+  "version": 1,
+  "description": "Âge 4 : la cité de pierre. Ajoute seulement ce qui arrive à cet âge.",
+  "needs": ["age3_bourg"],
+  "ages": [
+    {
+      "id": 4,
+      "name": "Âge 4 : la cité de pierre",
+      "text": "Une cloche de cuivre sonne sur le bourg. Quelque part, quelqu'un l'a peut-être entendue.",
+      "reveal": 5
+    }
+  ],
+  "settings": {
+    "pathKinds": { "flagstone": { "speed": 1.9, "item": "cutstone", "n": 1, "age": 4, "name": "Dalles" } }
+  },
+  "items": [
+    { "id": "paper", "name": "Papier", "stack": 20, "color": "#EFE8D4" },
+    { "id": "book", "name": "Livre", "stack": 20, "color": "#8A4B3A" },
+    { "id": "sand", "name": "Sable", "stack": 20, "color": "#E6D29A" },
+    { "id": "salt", "name": "Sel", "stack": 20, "color": "#F4F4F0" },
+    { "id": "glass", "name": "Verre", "stack": 20, "color": "#A8DCD8" },
+    { "id": "steel", "name": "Acier", "stack": 20, "color": "#6F7C8C" },
+    { "id": "nozzle_broken", "name": "Tuyère tordue", "stack": 1, "color": "#6A6A72" },
+    { "id": "nozzle_fixed", "name": "Tuyère réparée", "stack": 1, "color": "#B8BCC8" },
+    {
+      "id": "steel_axe",
+      "name": "Hache d’acier",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "axe", "tier": 4, "speed": 6, "more": 2, "reach": 1 }
+    },
+    {
+      "id": "steel_pickaxe",
+      "name": "Pioche d’acier",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "pickaxe", "tier": 4, "speed": 6, "more": 2, "reach": 1 }
+    },
+    {
+      "id": "steel_sickle",
+      "name": "Faux d’acier",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "knife", "tier": 4, "speed": 6, "more": 2, "reach": 1 }
+    },
+    {
+      "id": "steel_hammer",
+      "name": "Masse d’acier",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "hammer", "tier": 4, "speed": 2, "reach": 2 }
+    },
+    {
+      "id": "steel_shovel",
+      "name": "Pelle d’acier",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "shovel", "tier": 4, "speed": 6, "more": 2, "reach": 1 }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "nozzle_fixed",
+      "name": "Réparer la tuyère",
+      "at": "slab",
+      "in": [{ "id": "nozzle_broken", "n": 1 }, { "id": "steel", "n": 4 }, { "id": "brick", "n": 6 }],
+      "out": { "id": "nozzle_fixed", "n": 1 },
+      "seconds": 8
+    },
+    {
+      "id": "steel_axe",
+      "name": "Hache d’acier",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 2 }, { "id": "plank", "n": 1 }],
+      "out": { "id": "steel_axe", "n": 1 },
+      "seconds": 8,
+      "needs": "acier"
+    },
+    {
+      "id": "steel_pickaxe",
+      "name": "Pioche d’acier",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 3 }, { "id": "plank", "n": 1 }],
+      "out": { "id": "steel_pickaxe", "n": 1 },
+      "seconds": 8,
+      "needs": "acier"
+    },
+    {
+      "id": "steel_sickle",
+      "name": "Faux d’acier",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 2 }, { "id": "plank", "n": 2 }],
+      "out": { "id": "steel_sickle", "n": 1 },
+      "seconds": 7,
+      "needs": "acier"
+    },
+    {
+      "id": "steel_hammer",
+      "name": "Masse d’acier",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 3 }, { "id": "plank", "n": 2 }],
+      "out": { "id": "steel_hammer", "n": 1 },
+      "seconds": 8,
+      "needs": "acier"
+    },
+    {
+      "id": "steel_shovel",
+      "name": "Pelle d’acier",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 2 }, { "id": "plank", "n": 2 }],
+      "out": { "id": "steel_shovel", "n": 1 },
+      "seconds": 7,
+      "needs": "acier"
+    }
+  ],
+  "builds": [
+    {
+      "id": "papermill",
+      "name": "Papeterie",
+      "building": "papeterie",
+      "look": "papeterie",
+      "role": "workshop",
+      "age": 4,
+      "seconds": 8,
+      "cost": [{ "id": "beam", "n": 8 }, { "id": "brick", "n": 20 }, { "id": "cutstone", "n": 12 }],
+      "places": 2,
+      "needWater": true,
+      "workshop": {
+        "in": [{ "id": "cloth", "n": 1 }, { "id": "sawdust", "n": 2 }],
+        "out": [{ "id": "paper", "n": 2 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "bindery",
+      "name": "Atelier du relieur",
+      "building": "relieur",
+      "look": "relieur",
+      "role": "workshop",
+      "age": 4,
+      "seconds": 8,
+      "cost": [{ "id": "beam", "n": 10 }, { "id": "brick", "n": 15 }, { "id": "nail", "n": 20 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "paper", "n": 3 }, { "id": "cloth", "n": 1 }],
+        "out": [{ "id": "book", "n": 2 }],
+        "seconds": 15,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "sandwasher",
+      "name": "Lavoir à sable",
+      "building": "lavoir_sable",
+      "look": "lavoir_sable",
+      "role": "workshop",
+      "age": 4,
+      "seconds": 8,
+      "cost": [{ "id": "beam", "n": 8 }, { "id": "cutstone", "n": 16 }, { "id": "bucket", "n": 2 }],
+      "places": 2,
+      "needWater": true,
+      "workshop": {
+        "in": [{ "id": "stone", "n": 2 }],
+        "out": [{ "id": "sand", "n": 2 }],
+        "seconds": 10,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "saltworks",
+      "name": "Saunerie",
+      "building": "saunerie",
+      "look": "saunerie",
+      "role": "workshop",
+      "age": 4,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 20 }, { "id": "cutstone", "n": 10 }, { "id": "pot", "n": 4 }],
+      "places": 2,
+      "needWater": true,
+      "workshop": {
+        "in": [{ "id": "wood", "n": 2 }],
+        "out": [{ "id": "salt", "n": 2 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "glassworks",
+      "name": "Verrerie",
+      "building": "verrerie",
+      "look": "verrerie",
+      "role": "workshop",
+      "age": 4,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 30 }, { "id": "cutstone", "n": 20 }, { "id": "iron_ingot", "n": 8 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "sand", "n": 3 }, { "id": "salt", "n": 1 }, { "id": "coal", "n": 1 }],
+        "out": [{ "id": "glass", "n": 1 }],
+        "seconds": 14,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "steelworks",
+      "name": "Aciérie",
+      "building": "acierie",
+      "look": "acierie",
+      "role": "workshop",
+      "age": 4,
+      "seconds": 8,
+      "cost": [
+        { "id": "brick", "n": 40 },
+        { "id": "cutstone", "n": 30 },
+        { "id": "hinge", "n": 4 },
+        { "id": "beam", "n": 10 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "iron_ingot", "n": 2 }, { "id": "coal", "n": 2 }],
+        "out": [{ "id": "steel", "n": 2 }],
+        "seconds": 18,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "windmill",
+      "name": "Moulin à vent",
+      "building": "moulin_vent",
+      "look": "moulin_vent",
+      "role": "other",
+      "age": 4,
+      "seconds": 12,
+      "cost": [
+        { "id": "beam", "n": 30 },
+        { "id": "cloth", "n": 20 },
+        { "id": "cutstone", "n": 30 },
+        { "id": "wheel", "n": 2 }
+      ],
+      "boost": { "radius": 6, "bonus": 0.5 }
+    },
+    {
+      "id": "observatory",
+      "name": "Observatoire",
+      "building": "observatoire",
+      "look": "observatoire",
+      "role": "totem",
+      "age": 4,
+      "seconds": 25,
+      "cost": [
+        { "id": "cutstone", "n": 80 },
+        { "id": "brick", "n": 60 },
+        { "id": "steel", "n": 40 },
+        { "id": "glass", "n": 60 },
+        { "id": "book", "n": 60 },
+        { "id": "paper", "n": 30 }
+      ],
+      "max": 1,
+      "ageUp": 5,
+      "stages": [
+        {
+          "name": "Fondations",
+          "cost": [{ "id": "cutstone", "n": 80 }, { "id": "brick", "n": 60 }]
+        },
+        {
+          "name": "Coupole",
+          "cost": [{ "id": "steel", "n": 40 }, { "id": "glass", "n": 40 }, { "id": "book", "n": 40 }]
+        },
+        {
+          "name": "Lunettes",
+          "cost": [{ "id": "glass", "n": 20 }, { "id": "book", "n": 20 }, { "id": "paper", "n": 30 }]
+        }
+      ]
+    }
+  ],
+  "objectives": [
+    { "id": "m_cloche", "next": "m_paper" },
+    { "id": "p_belfry", "next": "p_observatory" },
+    { "id": "l_bread", "next": "l_paper" },
+    {
+      "id": "m_paper",
+      "line": "minute",
+      "text": "La toile et la sciure font du papier. Pose une papeterie.",
+      "when": { "type": "built", "build": "papermill", "n": 1 },
+      "next": "m_paper10"
+    },
+    {
+      "id": "m_paper10",
+      "line": "minute",
+      "text": "Sors 10 feuilles : les savants veulent tout noter.",
+      "when": { "type": "produced", "item": "paper", "n": 10 },
+      "next": "m_bindery"
+    },
+    {
+      "id": "m_bindery",
+      "line": "minute",
+      "text": "Des feuilles cousues deviennent un livre. Pose un relieur.",
+      "when": { "type": "built", "build": "bindery", "n": 1 },
+      "next": "m_book"
+    },
+    {
+      "id": "m_book",
+      "line": "minute",
+      "text": "5 livres : la cité peut commencer à étudier.",
+      "when": { "type": "produced", "item": "book", "n": 5 },
+      "next": "m_verre_res"
+    },
+    {
+      "id": "m_verre_res",
+      "line": "minute",
+      "text": "Le sable lavé peut devenir verre. Recherche le verre.",
+      "when": { "type": "unlocked", "unlock": "verrerie" },
+      "next": "m_sand"
+    },
+    {
+      "id": "m_sand",
+      "line": "minute",
+      "text": "Pose un lavoir à sable au bord de l'eau.",
+      "when": { "type": "built", "build": "sandwasher", "n": 1 },
+      "next": "m_salt"
+    },
+    {
+      "id": "m_salt",
+      "line": "minute",
+      "text": "Le sel vient de l'eau qui bout. Pose une saunerie.",
+      "when": { "type": "built", "build": "saltworks", "n": 1 },
+      "next": "m_glassworks"
+    },
+    {
+      "id": "m_glassworks",
+      "line": "minute",
+      "text": "Pose la verrerie : un grand feu, un peu de sel.",
+      "when": { "type": "built", "build": "glassworks", "n": 1 },
+      "next": "m_glass"
+    },
+    {
+      "id": "m_glass",
+      "line": "minute",
+      "text": "10 verres clairs : on pourra bientôt voir loin.",
+      "when": { "type": "produced", "item": "glass", "n": 10 },
+      "next": "m_mill_res"
+    },
+    {
+      "id": "m_mill_res",
+      "line": "minute",
+      "text": "Loin de la rivière, le vent travaille aussi. Recherche le moulin.",
+      "when": { "type": "unlocked", "unlock": "moulin_vent" },
+      "next": "m_steel_res"
+    },
+    {
+      "id": "m_steel_res",
+      "line": "minute",
+      "text": "Un métal plus dur que le fer. Recherche l'acier.",
+      "when": { "type": "unlocked", "unlock": "acier" },
+      "next": "m_steelworks"
+    },
+    {
+      "id": "m_steelworks",
+      "line": "minute",
+      "text": "Pose une aciérie, avec ses briques et ses gonds.",
+      "when": { "type": "built", "build": "steelworks", "n": 1 },
+      "next": "m_steel"
+    },
+    {
+      "id": "m_steel",
+      "line": "minute",
+      "text": "10 lingots d'acier, lourds et brillants.",
+      "when": { "type": "produced", "item": "steel", "n": 10 },
+      "next": "m_obs_res"
+    },
+    {
+      "id": "m_obs_res",
+      "line": "minute",
+      "text": "La cité veut regarder les étoiles. Recherche l'observatoire.",
+      "when": { "type": "unlocked", "unlock": "observatoire" },
+      "next": "m_obs"
+    },
+    {
+      "id": "m_obs",
+      "line": "minute",
+      "text": "Bâtis l'observatoire : des lentilles pointées vers le ciel.",
+      "when": { "type": "built", "build": "observatory", "n": 1 }
+    },
+    {
+      "id": "l_paper",
+      "line": "long",
+      "text": "Fais tourner le papier : 6 feuilles par minute.",
+      "when": { "type": "rate", "item": "paper", "perMin": 6 },
+      "next": "l_glass"
+    },
+    {
+      "id": "l_glass",
+      "line": "long",
+      "text": "Que le verre coule : 3 verres par minute.",
+      "when": { "type": "rate", "item": "glass", "perMin": 3 },
+      "next": "l_city"
+    },
+    {
+      "id": "l_city",
+      "line": "long",
+      "text": "Une cité vivante compte 30 habitants.",
+      "when": { "type": "population", "n": 30 }
+    },
+    {
+      "id": "p_observatory",
+      "line": "phase",
+      "text": "La cité veut voir plus loin : bâtis l'observatoire.",
+      "when": { "type": "age", "n": 5 }
+    }
+  ],
+  "unlocks": [
+    {
+      "id": "verrerie",
+      "name": "Le verre",
+      "text": "Du sable lavé, du sel et un grand feu : un lavoir, une saunerie et une verrerie.",
+      "cost": [{ "id": "book", "n": 10 }],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "builds": ["sandwasher", "saltworks", "glassworks"] }
+    },
+    {
+      "id": "moulin_vent",
+      "name": "Le moulin à vent",
+      "text": "Loin de la rivière aussi : les ateliers à 6 cases vont 50 % plus vite.",
+      "cost": [{ "id": "book", "n": 15 }],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "builds": ["windmill"] }
+    },
+    {
+      "id": "acier",
+      "name": "L'acier",
+      "text": "Le fer recuit au charbon, plus dur que tout : l'aciérie.",
+      "cost": [{ "id": "book", "n": 20 }],
+      "needs": ["moulin_vent"],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "builds": ["steelworks"] }
+    },
+    {
+      "id": "essieux_acier",
+      "name": "Les essieux d'acier",
+      "text": "Les porteurs prennent 60 pièces par trajet.",
+      "cost": [{ "id": "book", "n": 25 }],
+      "needs": ["acier"],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "carry": 60 }
+    },
+    {
+      "id": "besace",
+      "name": "La besace des savants",
+      "text": "Ton sac s'agrandit.",
+      "cost": [{ "id": "book", "n": 20 }],
+      "needs": ["verrerie"],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "bag": 40 }
+    },
+    {
+      "id": "observatoire",
+      "name": "L'observatoire",
+      "text": "Des lentilles pour regarder loin, très loin.",
+      "cost": [{ "id": "book", "n": 30 }],
+      "needs": ["verrerie", "acier"],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "builds": ["observatory"] }
+    }
+  ],
+  "orders": [
+    {
+      "id": "order_steel",
+      "text": "La capsule demande : 4 aciers par minute pendant 2 min.",
+      "age": 4,
+      "item": "steel",
+      "perMin": 4,
+      "seconds": 120,
+      "plans": ["essieux_acier", "besace", "moulin_vent"]
+    }
+  ],
+  "texts": {
+    "item_use_steel_axe": "Coupe les arbres 6 fois plus vite, 2 de plus à chaque geste et atteint 1 case plus loin.",
+    "item_use_steel_pickaxe": "Casse la pierre et les minerais 6 fois plus vite, 2 de plus à chaque geste et atteint 1 case plus loin.",
+    "item_use_steel_sickle": "Coupe les plantes 6 fois plus vite, 2 de plus à chaque geste et atteint 1 case plus loin.",
+    "item_use_steel_hammer": "Monte les chantiers 2 fois plus vite, atteint 2 cases plus loin.",
+    "item_use_steel_shovel": "Creuse l’argile 6 fois plus vite, 2 de plus à chaque geste et atteint 1 case plus loin."
+  },
+  "biomes": [
+    {
+      "id": "coast",
+      "name": "Côte",
+      "gives": [{ "id": "salt", "n": 5 }, { "id": "sand", "n": 4 }, { "id": "meat", "n": 2 }]
+    },
+    {
+      "id": "desert",
+      "name": "Désert",
+      "gives": [{ "id": "sand", "n": 8 }, { "id": "stone", "n": 3 }, { "id": "salt", "n": 2 }]
+    }
+  ],
+  "parts": [
+    {
+      "id": "nozzle",
+      "name": "Tuyère",
+      "age": 4,
+      "item": "nozzle_broken",
+      "fixed": "nozzle_fixed",
+      "distance": [4, 5],
+      "angle": 320,
+      "text": "La bouche de la fusée. Tordue, mais entière."
+    }
+  ],
+  "relics": [
+    {
+      "id": "relic_tower",
+      "name": "Tour tombée",
+      "age": 4,
+      "kind": "ruin",
+      "distance": [4, 6],
+      "gives": [{ "id": "glass", "n": 4 }],
+      "text": "Une tour couchée dans l'herbe. Elle regardait le ciel."
+    },
+    {
+      "id": "relic_crystal",
+      "name": "Grotte claire",
+      "age": 4,
+      "kind": "cave",
+      "distance": [5, 6],
+      "gives": [{ "id": "sand", "n": 10 }],
+      "text": "La pierre brille toute seule. On n'ose pas parler."
+    }
+  ],
+  "neighbours": [
+    {
+      "id": "coast_salters",
+      "name": "Les Sauniers de la Côte",
+      "age": 4,
+      "biome": "coast",
+      "distance": [4, 6],
+      "wants": [{ "id": "cloth", "n": 4 }, { "id": "pot", "n": 2 }],
+      "gives": [{ "id": "salt", "n": 10 }],
+      "trust": 3,
+      "text": "Ils ont le sel de la mer et rien pour se vêtir."
+    },
+    {
+      "id": "dune_nomads",
+      "name": "Les Nomades des Dunes",
+      "age": 4,
+      "biome": "desert",
+      "distance": [5, 6],
+      "wants": [{ "id": "bread", "n": 8 }, { "id": "rope", "n": 6 }],
+      "gives": [{ "id": "sand", "n": 14 }],
+      "trust": 3,
+      "text": "Ils passent, repartent, et reviennent toujours."
+    }
+  ],
+  "links": [
+    {
+      "id": "boat",
+      "name": "Bateau",
+      "cost": [{ "id": "plank", "n": 3 }],
+      "load": 30,
+      "tripSeconds": 5,
+      "needs": "pont_pierre",
+      "water": true
+    }
+  ],
+  "townLevels": [
+    {
+      "id": 1,
+      "wants": [{ "id": "plank", "n": 20 }, { "id": "cutstone", "n": 10 }, { "id": "rope", "n": 6 }],
+      "mult": 1,
+      "cap": 60
+    },
+    {
+      "id": 2,
+      "wants": [{ "id": "plank", "n": 30 }, { "id": "bread", "n": 20 }],
+      "mult": 2,
+      "cap": 120
+    },
+    {
+      "id": 3,
+      "wants": [{ "id": "brick", "n": 40 }, { "id": "cloth", "n": 20 }],
+      "mult": 3,
+      "cap": 200
+    },
+    {
+      "id": 4,
+      "wants": [{ "id": "glass", "n": 20 }, { "id": "steel", "n": 15 }],
+      "mult": 4,
+      "cap": 300
+    }
+  ],
+  "levelCosts": [{ "id": "4", "cost": [{ "id": "beam", "n": 6 }, { "id": "brick", "n": 10 }] }]
+}

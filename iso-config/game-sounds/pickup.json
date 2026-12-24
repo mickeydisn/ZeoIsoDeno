@@ -1,0 +1,98 @@
+{
+ "level": "gesture",
+ "variants": 5,
+ "vary": true,
+ "recipe": {
+  "format": 1,
+  "id": "pickup",
+  "nom": "Ramasser",
+  "cat": "Jeu 2",
+  "duree": 0.35,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1500,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -6,
+    "dec": 0.05,
+    "att": 0.008
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 300,
+     "resonne": 0.5,
+     "durete": 0.25,
+     "casse": 0.3
+    },
+    "gain": -5,
+    "debut": 0.04
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 120,
+     "poids": 0.1,
+     "claque": 0.1,
+     "corps": 400,
+     "chute": 1.0
+    },
+    "gain": -16,
+    "debut": 0.04
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 60,
+     "freq": 2400,
+     "taille": 2,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -20,
+    "debut": 0.02,
+    "dec": 0.06
+   }
+  ],
+  "fx": []
+ },
+ "before": {
+  "format": 1,
+  "id": "ramasser",
+  "nom": "Ramasser",
+  "cat": "Gestes",
+  "duree": 0.28,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "triangle",
+     "freq": 520,
+     "saut": 7,
+     "quand": 0.25
+    },
+    "dec": 0.07,
+    "gain": -2
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 620,
+     "durete": 0.4
+    },
+    "gain": -6
+   }
+  ]
+ }
+}

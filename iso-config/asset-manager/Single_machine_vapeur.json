@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "group": "Single_machine_vapeur",
+  "mgroup": "4xBldAge6",
+  "src": "voxel-single/Single_machine_vapeur.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 448,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_machine_vapeur","footprint":[3,3],"anchor":[192,344],"anim":{"base":"base_machine_vapeur","part":"part_machine_vapeur","frames":4,"speed":2}},
+    {"row":1,"label":"fill_machine_vapeur_1","footprint":[3,3],"anchor":[192,344]},
+    {"row":2,"label":"fill_machine_vapeur_2","footprint":[3,3],"anchor":[192,344]},
+    {"row":3,"label":"fill_machine_vapeur_3","footprint":[3,3],"anchor":[192,344]},
+    {"row":4,"label":"fill_machine_vapeur_4","footprint":[3,3],"anchor":[192,344]},
+    {"row":5,"label":"base_machine_vapeur","footprint":[3,3],"anchor":[192,344]},
+    {"row":6,"label":"part_machine_vapeur_0","footprint":[3,3],"anchor":[192,344]},
+    {"row":7,"label":"part_machine_vapeur_1","footprint":[3,3],"anchor":[192,344]},
+    {"row":8,"label":"part_machine_vapeur_2","footprint":[3,3],"anchor":[192,344]},
+    {"row":9,"label":"part_machine_vapeur_3","footprint":[3,3],"anchor":[192,344]},
+    {"row":10,"label":"lit_machine_vapeur","footprint":[3,3],"anchor":[192,344]}
+  ]
+}

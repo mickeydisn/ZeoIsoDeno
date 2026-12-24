@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "hameau",
+  "style": "lowpoly",
+  "description": "Age 2: a large log cabin with a grey shingle roof and a stone chimney. 3 x 3, door on the south long wall.",
+  "palette": {},
+  "params": {
+    "piece": "cabane_b"
+  }
+}

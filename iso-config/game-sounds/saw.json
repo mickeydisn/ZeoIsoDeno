@@ -1,0 +1,51 @@
+{
+ "level": "machine",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "scie",
+  "nom": "Scie d'atelier",
+  "cat": "ZeoIso",
+  "duree": 6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "bande",
+     "freq": 2600,
+     "q": 3,
+     "balaye": 0.6
+    },
+    "rep": 1.2,
+    "duree": 0.85,
+    "att": 0.08,
+    "fin": 0.15
+   },
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 2400,
+     "corps": 0.25,
+     "charge": 0.5,
+     "usure": 0.35,
+     "siffle": 0.2
+    },
+    "gain": -10
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 70,
+     "freq": 3400,
+     "taille": 2,
+     "finir": 1
+    },
+    "gain": -16
+   }
+  ],
+  "boucle": true
+ }
+}

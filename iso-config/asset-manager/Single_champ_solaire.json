@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "group": "Single_champ_solaire",
+  "mgroup": "4xBldAge9",
+  "src": "voxel-single/Single_champ_solaire.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 320,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_champ_solaire","footprint":[3,3],"anchor":[192,216],"anim":{"base":"base_champ_solaire","part":"part_champ_solaire","frames":4,"speed":0.35}},
+    {"row":1,"label":"fill_champ_solaire_1","footprint":[3,3],"anchor":[192,216]},
+    {"row":2,"label":"fill_champ_solaire_2","footprint":[3,3],"anchor":[192,216]},
+    {"row":3,"label":"fill_champ_solaire_3","footprint":[3,3],"anchor":[192,216]},
+    {"row":4,"label":"fill_champ_solaire_4","footprint":[3,3],"anchor":[192,216]},
+    {"row":5,"label":"base_champ_solaire","footprint":[3,3],"anchor":[192,216]},
+    {"row":6,"label":"part_champ_solaire_0","footprint":[3,3],"anchor":[192,216]},
+    {"row":7,"label":"part_champ_solaire_1","footprint":[3,3],"anchor":[192,216]},
+    {"row":8,"label":"part_champ_solaire_2","footprint":[3,3],"anchor":[192,216]},
+    {"row":9,"label":"part_champ_solaire_3","footprint":[3,3],"anchor":[192,216]},
+    {"row":10,"label":"lit_champ_solaire","footprint":[3,3],"anchor":[192,216]}
+  ]
+}

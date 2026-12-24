@@ -1,14 +1,10 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { ConfigBus } from "@iso-engine/config/bus.ts";
-import {
-  affecting,
-  downstreamOf,
-  upstreamOf,
-} from "@iso-engine/config/pipeline.ts";
+import { affecting, downstreamOf, upstreamOf } from "@iso-engine/registry/domains.ts";
 import type { ConfigChange } from "@iso-engine/config/types.ts";
-import { formatAssetConf } from "../../assetConfigFiles.ts";
+import { formatAssetConf } from "../../asset/assetConfigFiles.ts";
 import { MAP_FILES } from "@iso-engine/generator/map/types.ts";
-import { CONFIG_HANDLERS } from "../domains.ts";
+import { CONFIG_HANDLERS } from "../../registry.ts";
 import { ConfigError, ConfigStore } from "../store.ts";
 
 const asset = (group: string, label = "a") => ({
@@ -35,7 +31,7 @@ async function tempStore() {
   };
 }
 
-const waitFor = async (test: () => boolean, ms = 3000) => {
+const waitFor = async (test: () => boolean, ms = 15000) => {
   const end = Date.now() + ms;
   while (!test()) {
     if (Date.now() > end) throw new Error("timed out");
@@ -53,7 +49,8 @@ Deno.test("pipeline: upstream and downstream of a domain", () => {
   assertEquals(downstreamOf("asset-composer"), [
     "asset-manager",
     "generator-map",
-    "generator-building",
+    "asset-building-kit",
+    "building-config",
     "generator-city",
   ]);
   assertEquals(affecting("asset-manager"), [
@@ -64,7 +61,7 @@ Deno.test("pipeline: upstream and downstream of a domain", () => {
 });
 
 Deno.test("bus: filters by domain, name and pipeline; resync reaches everyone", () => {
-  const bus = new ConfigBus();
+  const bus = new ConfigBus(affecting);
   const got: string[] = [];
   bus.on({ domain: "asset-manager" }, (c) => got.push(`domain:${c.name}`));
   bus.on(

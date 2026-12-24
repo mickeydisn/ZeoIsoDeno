@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by bastion, compound, manor, terrace",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "rock_crystals", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "rock_crystalsLargeA", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "plant_bushLarge", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "tree_pineTallA", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "satelliteDish_detailed", "keyR": 0, "h": 0 }] },
+        { "weight": 5, "assets": [] }
+      ]
+    }
+  }
+}

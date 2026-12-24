@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "role": "fence",
+  "description": "Used by townhouse",
+  "pieces": {
+    "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "Fence-A_006", "keyR": 2, "h": 0 }], "name": "hazard" }] },
+    "corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Fence-A_007", "keyR": 1, "h": 0 }], "name": "hazard" }] }
+  }
+}

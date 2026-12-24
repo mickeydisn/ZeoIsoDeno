@@ -9,6 +9,7 @@
  * Decodes every non-interlaced PNG (grey, RGB, palette, with alpha, 1 to
  * 16 bits) and the Adam7 interlaced ones.
  */
+import { crc32 } from "../core/crc32.ts";
 import { Raster } from "./raster.ts";
 
 // ---------- header (the size of an image without decoding it) ----------
@@ -27,22 +28,6 @@ export function pngHeaderSize(head: Uint8Array): { width: number; height: number
   const view = new DataView(head.buffer, head.byteOffset, head.byteLength);
   if (view.getUint32(12) !== 0x49484452) return null;
   return { width: view.getUint32(16), height: view.getUint32(20) };
-}
-
-const CRC_TABLE = (() => {
-  const t = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    t[n] = c >>> 0;
-  }
-  return t;
-})();
-
-function crc32(parts: Uint8Array[]): number {
-  let c = 0xffffffff;
-  for (const data of parts) for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]) & 255] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
 }
 
 async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
@@ -200,7 +185,7 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
   const name = new TextEncoder().encode(type);
   out.set(name, 4);
   out.set(data, 8);
-  view.setUint32(8 + data.length, crc32([name, data]));
+  view.setUint32(8 + data.length, crc32(name, data));
   return out;
 }
 
@@ -244,6 +229,50 @@ export async function encodePng(image: Raster): Promise<Uint8Array> {
   const parts = [
     new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk("IHDR", ihdr),
+    chunk("IDAT", await pipe(raw, new CompressionStream("deflate"))),
+    chunk("IEND", new Uint8Array(0)),
+  ];
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) {
+    out.set(p, o);
+    o += p.length;
+  }
+  return out;
+}
+
+/**
+ * Encodes a raster of 256 colours at most (RGBA, alpha included) as a palette PNG: a third to a fifth of the
+ * RGBA weight for flat drawings. Throws above 256 colours. Deterministic.
+ */
+export async function encodePalettePng(image: Raster): Promise<Uint8Array> {
+  const { width, height, data } = image;
+  const colors = new Map<number, number>(), rgba: number[][] = [];
+  const raw = new Uint8Array(height * (width + 1));
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4, a = data[i + 3];
+      const c = a ? [data[i], data[i + 1], data[i + 2], a] : [0, 0, 0, 0];
+      const key = c[0] * 0x1000000 + c[1] * 0x10000 + c[2] * 0x100 + c[3];
+      let at = colors.get(key);
+      if (at === undefined) {
+        if (rgba.length === 256) throw new Error("more than 256 colours");
+        colors.set(key, at = rgba.length), rgba.push(c);
+      }
+      raw[y * (width + 1) + 1 + x] = at;
+    }
+  }
+  const ihdr = new Uint8Array(13);
+  const v = new DataView(ihdr.buffer);
+  v.setUint32(0, width);
+  v.setUint32(4, height);
+  ihdr[8] = 8;
+  ihdr[9] = 3;
+  const parts = [
+    new Uint8Array(PNG_SIGNATURE),
+    chunk("IHDR", ihdr),
+    chunk("PLTE", new Uint8Array(rgba.flatMap((c) => c.slice(0, 3)))),
+    chunk("tRNS", new Uint8Array(rgba.map((c) => c[3]))),
     chunk("IDAT", await pipe(raw, new CompressionStream("deflate"))),
     chunk("IEND", new Uint8Array(0)),
   ];

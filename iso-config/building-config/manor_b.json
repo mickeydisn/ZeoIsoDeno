@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "Stone Manor",
+  "description": "A big house with a two-storey core and a two-storey wing, two nested fences. Look: stone.",
+  "game": true,
+  "graph": "manor",
+  "layers": {
+    "0": { "kit3d": { "kit": "yard_stone" } },
+    "H2": { "kit3d": { "kit": "house_stone", "colors": "stone", "storeys": 2 } },
+    "F": { "kit3d": { "kit": "fence_stone" } },
+    "F2": { "kit3d": { "kit": "fence_stone" } },
+    "H": { "kit3d": { "kit": "house_stone", "colors": "stone-2" } },
+    "HW": { "kit3d": { "kit": "house_stone", "colors": "stone", "storeys": 2 } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 15, "target": "H2", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 30, "target": "H", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 24, "target": "HW", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 900, "select": "edgeDistance", "margin": 4, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
+    ],
+    "sizes": [{ "name": "small", "grow": 65 }, { "name": "medium", "grow": 95 }, { "name": "large", "grow": 135 }]
+  },
+  "seed3d": 1
+}

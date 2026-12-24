@@ -1,68 +1,68 @@
 /**
- * Voxel Building config files: iso-config/asset-voxel-building/kits/*.json and
- * looks/*.json (format: @iso-engine/asset/voxelBuilding/conf.ts).
+ * Voxel Building API.
  *
- *   GET    /asset-voxel-building/api/state          -> { kits, looks, buildings, envModels: { name: text },
- *                                                        old: { label: { src, row } } }
- *          buildings: iso-config/generator-building (not the _preset-*), READ ONLY here;
- *          envModels: iso-config/asset-voxel-env/models (yards cite env:<model>);
- *          old: the 2D assets of the same labels, to draw a tile's 2D stack next to the 3D one.
- *   PUT    /asset-voxel-building/api/kits/:name     -> through the config store (domain asset-voxel-kit)
- *   DELETE /asset-voxel-building/api/kits/:name
- *   PUT    /asset-voxel-building/api/looks/:name    -> through the config store (domain asset-voxel-building)
- *   DELETE /asset-voxel-building/api/looks/:name
- *   GET    /asset-voxel-building/api/image?path=    -> a PNG of img/asset-opti (also when the app runs alone)
+ *   GET /asset-voxel-building/api/state  -> { rules: { file: rules json }, sources: { family or piece: path }, edits: { id: edit } }
+ *   PUT    /asset-voxel-building/api/edits/:id  -> through the config store (domain asset-voxel-building)
+ *   DELETE /asset-voxel-building/api/edits/:id  -> back to the recipe
+ *   POST   /asset-voxel-building/api/export/:id -> { png (base64), config }: the 2D sheet of one building
+ *   GET /asset-voxel-building/api/games -> which game uses what (libs/server/asset/gameUse.ts)
+ *   GET /asset-voxel-building/api/iso-building/:id -> { config, sheets }: a building of Iso game (iso-config/v1) and the sheets it is made of
+ *   plus image and export-config (libs/server/asset/isoExportRoutes.ts)
  *
- * No route writes generator-building: the 2D configs are only read.
+ * The buildings themselves are code (the kits): the page reads them directly.
  */
 import type { Router } from "https://deno.land/x/oak/mod.ts";
-import { pathFrom } from "../../libs/server/webApp.ts";
-import { exists, fail } from "../../libs/server/files.ts";
-import {
-  BUILDING_CONF_DIR,
-  VOXEL_BUILDING_KITS_DIR,
-  VOXEL_BUILDING_LOOKS_DIR,
-  VOXEL_ENV_MODELS_DIR,
-} from "@iso-engine/config/paths.ts";
-import { cleanRel } from "@iso-engine/core/path.ts";
+import { configStore } from "../../libs/server/config/index.ts";
 import { addStoreRoutes } from "../../libs/server/config/http.ts";
-import { ASSET_IMG_ABS } from "../../libs/server/assetConfigFiles.ts";
-import { readFolder, readOldAssets } from "../../libs/server/voxel/voxelFiles.ts";
+import { readBuildingEdits } from "../../libs/server/voxel/buildingEdits.ts";
+import { addGameUseRoute, readIsoBuilding } from "../../libs/server/asset/gameUse.ts";
+import { fail } from "../../libs/server/files.ts";
+import { addIsoExportRoutes } from "../../libs/server/asset/isoExportRoutes.ts";
+import { writeSingle } from "./exportFiles.ts";
+import { checkRules } from "../../libs/engine/game/rules.ts";
+import { ruleModels } from "../../libs/engine/generator/voxelBuilding/placeable/ruleModels.ts";
+import { readGameText } from "../../libs/server/rules/gameRules.ts";
+import { recipeSources } from "./sources.ts";
 
 export const VOXEL_BUILDING_API = "/asset-voxel-building/api";
-const KITS_ABS = pathFrom(import.meta.url, `../../${VOXEL_BUILDING_KITS_DIR}`);
-const LOOKS_ABS = pathFrom(import.meta.url, `../../${VOXEL_BUILDING_LOOKS_DIR}`);
-const BUILDINGS_ABS = pathFrom(import.meta.url, `../../${BUILDING_CONF_DIR}`);
-const MODELS_ABS = pathFrom(import.meta.url, `../../${VOXEL_ENV_MODELS_DIR}`);
 
-/** The 2D building configs as text, without the _preset-* files (they are not buildings of the game). */
-async function readBuildings(): Promise<Record<string, string>> {
-  const all = await readFolder(BUILDINGS_ABS);
-  return Object.fromEntries(Object.entries(all).filter(([name]) => !name.startsWith("_preset")));
+/** The buildings already exported, by id: their sheet in the Asset Manager. */
+async function readExported(): Promise<Record<string, string>> {
+  const { entries } = await configStore.readAll("asset-manager");
+  const mine = entries.filter((e) => e.name.startsWith("Single_"));
+  return Object.fromEntries(mine.map((e) => [e.name.slice(7), (e.value as { src: string }).src]));
+}
+
+export async function readState() {
+  const { entries } = await configStore.readAll("game-rules");
+  // what the 2D sheet of each model holds depends on the rules (its age, its levels): as the bake tool says it
+  const { rules } = checkRules(JSON.parse(await readGameText()));
+  const sheets = rules ? ruleModels(rules.builds, rules.items) : [];
+  return { rules: Object.fromEntries(entries.map((e) => [e.name, e.value])), sources: await recipeSources(), exported: await readExported(), edits: await readBuildingEdits(), sheets };
 }
 
 /** Adds the API routes. Register before mountWebApp's static route. */
 export function addConfigRoutes(router: Router): void {
   router.get(`${VOXEL_BUILDING_API}/state`, async (ctx) => {
-    ctx.response.body = {
-      kits: await readFolder(KITS_ABS),
-      looks: await readFolder(LOOKS_ABS),
-      buildings: await readBuildings(),
-      envModels: await readFolder(MODELS_ABS),
-      old: await readOldAssets(),
-    };
-  });
-
-  router.get(`${VOXEL_BUILDING_API}/image`, async (ctx) => {
-    const rel = cleanRel(ctx.request.url.searchParams.get("path"));
-    const path = `${ASSET_IMG_ABS}/${rel}`;
-    if (!rel.toLowerCase().endsWith(".png") || !(await exists(path))) return fail(ctx, 404, "image not found");
-    ctx.response.type = "image/png";
     ctx.response.headers.set("Cache-Control", "no-cache");
-    ctx.response.body = await Deno.readFile(path);
+    ctx.response.body = await readState();
   });
-
-  // Saves and deletes go through the config store: checked and formatted there, and every app hears the change.
-  addStoreRoutes(router, { domain: "asset-voxel-kit", path: `${VOXEL_BUILDING_API}/kits`, saved: (name, r) => ({ saved: name, text: r.text }) });
-  addStoreRoutes(router, { domain: "asset-voxel-building", path: `${VOXEL_BUILDING_API}/looks`, saved: (name, r) => ({ saved: name, text: r.text }) });
+  addIsoExportRoutes(router, VOXEL_BUILDING_API);
+  addGameUseRoute(router, VOXEL_BUILDING_API);
+  router.get(`${VOXEL_BUILDING_API}/iso-building/:id`, async (ctx) => {
+    const found = await readIsoBuilding((ctx as typeof ctx & { params: { id: string } }).params.id);
+    if (!found) return fail(ctx, 404, "Iso game has no such building");
+    ctx.response.body = found;
+  });
+  router.post(`${VOXEL_BUILDING_API}/export/:id`, async (ctx) => {
+    try {
+      const { png, config } = await ctx.request.body.json();
+      const id = (ctx as typeof ctx & { params: { id: string } }).params.id;
+      await writeSingle(id, Uint8Array.from(atob(png), (c) => c.charCodeAt(0)), config);
+      ctx.response.body = { exported: id };
+    } catch (e) {
+      fail(ctx, 400, (e as Error).message);
+    }
+  });
+  addStoreRoutes(router, { domain: "asset-voxel-building", path: `${VOXEL_BUILDING_API}/edits` });
 }

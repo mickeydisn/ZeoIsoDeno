@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "group": "Single_barque_peche",
+  "mgroup": "4xBldAge1",
+  "src": "voxel-single/Single_barque_peche.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_barque_peche","footprint":[1,1],"anchor":[96,184],"anim":{"base":"base_barque_peche","part":"part_barque_peche","frames":4,"speed":1.1}},
+    {"row":1,"label":"base_barque_peche","footprint":[1,1],"anchor":[96,184]},
+    {"row":2,"label":"part_barque_peche_0","footprint":[1,1],"anchor":[96,184]},
+    {"row":3,"label":"part_barque_peche_1","footprint":[1,1],"anchor":[96,184]},
+    {"row":4,"label":"part_barque_peche_2","footprint":[1,1],"anchor":[96,184]},
+    {"row":5,"label":"part_barque_peche_3","footprint":[1,1],"anchor":[96,184]},
+    {"row":6,"label":"lit_barque_peche","footprint":[1,1],"anchor":[96,184]}
+  ]
+}

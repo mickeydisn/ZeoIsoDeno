@@ -45,7 +45,7 @@ import {
   parseConfig as parseSheetConfig,
 } from "@iso-engine/asset/sheet/model.ts";
 import { tileIsoToFile } from "@iso-engine/asset/tileIso/model.ts";
-import { readAssetConfFiles } from "../../libs/server/assetConfigFiles.ts";
+import { readAssetConfFiles } from "../../libs/server/asset/assetConfigFiles.ts";
 import { sourceSheets } from "@iso-engine/asset/fixedSheet.ts";
 import { NOT_USED } from "@iso-engine/asset/composer/constants.ts";
 import {
@@ -63,6 +63,7 @@ import {
 import { cleanRel } from "@iso-engine/core/path.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
+import { writeAssetConfig } from "../../libs/server/assetWrites.ts";
 
 export { assetPaths, type ConfigSummary, summarize };
 
@@ -306,7 +307,7 @@ export async function listSources(): Promise<
 /** Writes iso-config/asset-composer/<dir>.json for img/asset-gen/<dir>; false if it exists. */
 export async function createAssetConfig(dir: string): Promise<boolean> {
   if (await exists(pathOf(dir))) return false;
-  await configStore.write("asset-composer", dir, await newAssetConfig(dir), {
+  await writeAssetConfig("asset-composer", dir, await newAssetConfig(dir), {
     create: true,
   });
   return true;
@@ -389,7 +390,7 @@ export function addConfigRoutes(router: Router): void {
       return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
     }
     try {
-      const { changed } = await configStore.write(
+      const { changed } = await writeAssetConfig(
         "asset-composer",
         name,
         parsed,

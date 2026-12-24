@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>3D World</title>
+  <title>3D Render</title>
   <link rel="stylesheet" href="./lib/css/theme.css">
   <link rel="stylesheet" href="./lib/css/base.css">
   <link rel="stylesheet" href="./styles.css">
@@ -14,8 +14,8 @@
   <header class="top">
     <div class="top-row">
       <div class="brand">
-        <h1>3D World</h1>
-        <p>Create a new world, view it in 3D, then save it.</p>
+        <h1>3D Render</h1>
+        <p>Set how the 3D world is drawn. The 3D game uses it.</p>
       </div>
       <div class="status" id="status" role="status" aria-live="polite">Loading…</div>
     </div>
@@ -23,12 +23,6 @@
 
   <div class="workspace">
     <aside class="sidebar">
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" id="tabWorld" aria-selected="true" aria-controls="panelWorld">World</button>
-        <button type="button" role="tab" id="tabPlayer" aria-selected="false" aria-controls="panelPlayer">Player</button>
-      </div>
-
-      <div class="tab-panel" id="panelWorld" role="tabpanel" aria-labelledby="tabWorld">
       <details class="insp-sec disclose" id="secTerrain" open>
         <summary><h2>Terrain</h2><span class="hint">Shape of the land</span></summary>
         <div class="inspector-body">
@@ -51,6 +45,8 @@
           </select></label>
           <p class="help">A bigger world takes longer to build and uses a coarser grain.</p>
           <label class="check"><input type="checkbox" id="city" checked> City in the center</label>
+          <label class="field">Town <select id="town"></select></label>
+          <p class="help">A city of the City Config Editor: its roads and its building types. A town with the map's name comes with the map.</p>
         </div>
       </details>
 
@@ -97,6 +93,8 @@
               <input type="range" id="wind" min="0.2" max="2.5" step="0.1" value="1"></label>
           </div>
           <label class="check"><input type="checkbox" id="fxMist" checked> Mountain mist</label>
+          <label class="check"><input type="checkbox" id="fxWeather" checked> Rain, fog and snow</label>
+          <label class="check"><input type="checkbox" id="fxLights" checked> Pools of light at night</label>
           <label class="check"><input type="checkbox" id="fxGrain" checked> Ground texture</label>
           <div class="fx-opts" id="optGrain">
             <label class="field">Strength <span class="hint" id="grainOut"></span>
@@ -113,6 +111,7 @@
               <input type="range" id="sunHeight" min="8" max="85" step="1" value="40"></label>
             <label class="field">Sun direction <span class="hint" id="sunTurnOut"></span>
               <input type="range" id="sunTurn" min="0" max="360" step="5" value="135"></label>
+              <p class="help">In the game, the hour of the day moves the sun: these two only count here.</p>
           </div>
           <label class="check"><input type="checkbox" id="fxAo" checked> Ambient occlusion</label>
           <div class="fx-opts" id="optAo">
@@ -143,70 +142,28 @@
           <label class="field">Count <span class="hint" id="actorOut"></span>
             <input type="range" id="actorCount" min="0" max="60" step="1" value="20"></label>
           <label class="field">Size (in tiles) <span class="hint" id="actorSizeOut"></span>
-            <input type="range" id="actorSize" min="0.25" max="1.5" step="0.05" value="0.5"></label>
+            <input type="range" id="actorSize" min="0.25" max="1.5" step="0.05" value="0.6"></label>
           <button type="button" id="btnActors">Shuffle inhabitants</button>
           <p class="help">Shuffle picks new species and new spots for everyone.</p>
         </div>
       </details>
-      </div>
-
-      <div class="tab-panel" id="panelPlayer" role="tabpanel" aria-labelledby="tabPlayer" hidden>
-      <div class="play-bar">
-        <button type="button" class="primary" id="btnPlay">Play</button>
-        <button type="button" id="btnLeave" hidden>Free view</button>
-      </div>
-
-      <details class="insp-sec disclose" id="secCharacter" open>
-        <summary><h2>Character</h2><span class="hint">Who you control</span></summary>
-        <div class="inspector-body">
-          <label class="field">Species <select id="pSpecies"></select></label>
-          <label class="field">Size (in tiles) <span class="hint" id="pSizeOut"></span>
-            <input type="range" id="pSize" min="0.25" max="1.5" step="0.05" value="0.5"></label>
-          <button type="button" id="btnPRandom">Random</button>
-          <p class="help">Speed, jump and camera distances follow the character's size.</p>
-        </div>
-      </details>
-
-      <details class="insp-sec disclose" id="secPlayerCamera" open>
-        <summary><h2>Camera</h2><span class="hint">Game view</span></summary>
-        <div class="inspector-body">
-          <label class="field">View <select id="pView">
-            <option value="third" selected>3rd person</option>
-            <option value="first">1st person</option>
-          </select></label>
-          <p class="help">The V key switches between views.</p>
-          <label class="field">Field of view <span class="hint" id="pFovOut"></span>
-            <input type="range" id="pFov" min="40" max="110" step="1" value="70"></label>
-          <label class="field">Mouse sensitivity <span class="hint" id="pSensOut"></span>
-            <input type="range" id="pSens" min="5" max="80" step="1" value="25"></label>
-          <label class="field">Max pull-back <span class="hint" id="pFarOut"></span>
-            <input type="range" id="pFar" min="16" max="160" step="1" value="60"></label>
-          <p class="help">Beyond the max pull-back, the wheel switches to satellite view (Esc to go back).</p>
-        </div>
-      </details>
-
-      <details class="insp-sec disclose" id="secMovement" open>
-        <summary><h2>Movement</h2><span class="hint">Speed and jumps</span></summary>
-        <div class="inspector-body">
-          <label class="field">Speed <span class="hint" id="pSpeedOut"></span>
-            <input type="range" id="pSpeed" min="1" max="30" step="0.5" value="4"></label>
-          <label class="field">Run (Shift) <span class="hint" id="pRunOut"></span>
-            <input type="range" id="pRun" min="1" max="5" step="0.1" value="2.2"></label>
-          <label class="field">Jump <span class="hint" id="pJumpOut"></span>
-            <input type="range" id="pJump" min="0.6" max="10" step="0.1" value="2.4"></label>
-          <label class="field">Step height <span class="hint" id="pStepOut"></span>
-            <input type="range" id="pStep" min="0.4" max="8" step="0.1" value="1.6"></label>
-          <p class="help">Step height is the highest ledge you climb by walking. Higher ledges need a jump.</p>
-          <p class="help">Keys: WASD or ZQSD (or arrows) to walk, Shift to run, Space to jump, V switches view, drag to look, wheel to zoom.</p>
-        </div>
-      </details>
-      </div>
     </aside>
 
     <main class="main"><div class="scene" id="scene"></div></main>
 
     <aside class="inspector">
-      <details class="insp-sec disclose config-sec" id="secConfig" open>
+      <details class="insp-sec disclose config-sec" id="secRender" open>
+        <summary><h2>Render</h2><span class="hint">Used by the 3D game</span></summary>
+        <div class="inspector-body">
+          <label class="field">Config <select id="render"></select></label>
+          <div class="btn-row file-actions">
+            <button type="button" class="primary" id="btnRender">Save render</button>
+            <button type="button" id="btnRenderReset">Reload</button>
+          </div>
+          <p class="help">Saves the Display and Effects sections in iso-config/3d-render. The game reads "default" when it starts.</p>
+        </div>
+      </details>
+      <details class="insp-sec disclose" id="secConfig">
         <summary><h2 id="configTitle">World</h2><span class="hint">Saved in the World app</span></summary>
         <div class="inspector-body">
         <form id="saveForm" autocomplete="off">

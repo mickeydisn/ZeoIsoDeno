@@ -3,11 +3,14 @@
  * Voxel Environment app: state, loading, saving, keyboard shortcuts.
  *
  * It edits two kinds of configs (iso-config/asset-voxel-env/): models (the
- * recipes) and sheets (rows: label, model, seed, overrides). The selection is
- * a model alone, or a sheet row (its model, its seed, its overrides). Saving
+ * recipes) and sheets (rows: label, model, seed, overrides, off). The menu shows
+ * one tree: kind, archetype, model, the model's sheets (its rows). The selection
+ * is a model, or one of its sheets: the same fields then edit that sheet only. Saving
  * writes the configs through the config store, nothing else: the sheet PNG
  * is the pipeline's job (STORY step 6).
  */
+import { mountUndo, typingKey } from "../../../libs/web/undoButtons.ts";
+import { ConfHistory } from "./undo.ts";
 import {
   byId,
   isTyping,
@@ -25,19 +28,28 @@ import {
   formatSheet,
 } from "@iso-engine/asset/voxelEnv/conf.ts";
 import { ARCHETYPES } from "@iso-engine/asset/voxelEnv/archetypes.ts";
-import { deleteConfig, fetchState, saveConfig } from "./api.ts";
+import { deleteConfig, exportSheets, fetchState, saveConfig } from "./api.ts";
 import { Sidebar } from "./ui/sidebar.ts";
+import { SheetExports } from "./exports.ts";
 import { Stage } from "./ui/stage.ts";
 import { Inspector } from "./ui/inspector.ts";
+import { type CodeSheet, codeKinds, gamesOf } from "./games.ts";
+import { CodeSheetView } from "./ui/codeSheet.ts";
+import { GameFilter } from "../../../libs/web/gameFilter.ts";
+import { fetchJson } from "../../../libs/web/http.ts";
+import type { GameUse } from "@iso-engine/registry/gameUse.ts";
+import type { GameId } from "@iso-engine/registry/games.ts";
 import type {
   ModelConf,
   ModelEntry,
   OldAsset,
+  ParamTree,
   Prefs,
   Selection,
   SheetEntry,
   SheetRow,
 } from "./types.ts";
+import { ENV_KINDS, kindOf } from "./types.ts";
 
 const PREFS_KEY = "asset-voxel-env";
 const NAME_RE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -46,18 +58,26 @@ export class VoxelEnvApp {
   models = new Map<string, ModelEntry>();
   sheets = new Map<string, SheetEntry>();
   old: Record<string, OldAsset> = {};
+  /** Which game draws what, and the game chosen (it filters the list). */
+  private use: Pick<GameUse, "plants" | "nature"> = { plants: {}, nature: [] };
+  readonly filter = new GameFilter(() => this.gameChanged());
+  private readonly history = new ConfHistory();
+  private refreshUndo = () => {};
   sel: Selection | null = null;
   prefs: Prefs = { zoom: 1, grid: true, old: true, seeds: {} };
 
   private status = byId("status");
   private sidebar!: Sidebar;
+  readonly exports = new SheetExports(this);
   private stage!: Stage;
+  private code = new CodeSheetView();
   private inspector!: Inspector;
 
   start(): void {
+    byId("games").append(this.filter.el);
     const saved = readLocal(PREFS_KEY) as Partial<Prefs>;
     this.prefs = { ...this.prefs, ...saved, seeds: { ...(saved.seeds ?? {}) } };
-    this.sidebar = new Sidebar(byId("sheetList"), byId("modelList"), {
+    this.sidebar = new Sidebar(byId("modelList"), {
       select: (s) => this.select(s),
       app: this,
     });
@@ -79,10 +99,25 @@ export class VoxelEnvApp {
     );
     grid.addEventListener("change", () => this.setPref({ grid: grid.checked }));
     old.addEventListener("change", () => this.setPref({ old: old.checked }));
+    const solid = byId<HTMLInputElement>("show3d");
+    solid.checked = this.prefs.view3d !== false;
+    solid.addEventListener("change", () => this.setPref({ view3d: solid.checked }));
     byId("btnReload").addEventListener("click", () => this.reload());
     byId("btnRevert").addEventListener("click", () => this.revert());
+    const step = (way: "undo" | "redo") => {
+      if (this.history.step(this.models, this.sheets, way)) this.select(this.validSel(this.sel) ?? this.firstSel(), true);
+    };
+    this.refreshUndo = mountUndo({
+      before: byId("btnRevert"),
+      undo: () => step("undo"),
+      redo: () => step("redo"),
+      canUndo: () => this.history.canUndo,
+      canRedo: () => this.history.canRedo,
+      seal: () => this.history.seal(),
+    });
     byId("btnSave").addEventListener("click", () => this.save());
     byId("btnSaveAll").addEventListener("click", () => this.saveAll());
+    byId("btnAddSheet").addEventListener("click", () => this.addSheet());
     byId("btnDuplicate").addEventListener("click", () => this.duplicateModel());
     byId("btnDelete").addEventListener("click", () => this.deleteModel());
     byId("seedPrev").addEventListener(
@@ -129,7 +164,12 @@ export class VoxelEnvApp {
   /** Reads every config; `keepEdits`: configs with unsaved changes are kept as they are. */
   async reload(keepEdits = false): Promise<void> {
     try {
-      const state = await fetchState();
+      const [state, use] = await Promise.all([
+        fetchState(),
+        // the editor works without it
+        fetchJson<GameUse>("./api/games", { cache: "no-store" }).catch(() => this.use),
+      ]);
+      this.use = use;
       const kept: string[] = [];
       const models = new Map<string, ModelEntry>(),
         sheets = new Map<string, SheetEntry>();
@@ -157,6 +197,8 @@ export class VoxelEnvApp {
       const sel = this.validSel(this.sel) ?? this.validSel(this.fromHash()) ??
         this.validSel(this.prefs.sel ?? null) ?? this.firstSel();
       this.select(sel, true);
+      if (!this.shownItems().some((s) => same(s, sel))) this.gameChanged();
+      void this.exports.refreshMarks().then(() => this.sidebar.render()).catch(() => {});
       if (bad.length) {
         setStatusLine(
           this.status,
@@ -183,6 +225,7 @@ export class VoxelEnvApp {
   private validSel(s: Selection | null): Selection | null {
     if (!s) return null;
     if (s.kind === "model") return this.models.has(s.model) ? s : null;
+    if (s.kind === "code") return this.use.nature.includes(s.group) ? s : null;
     const sh = this.sheets.get(s.sheet);
     return sh && s.row >= 0 && s.row < sh.conf.rows.length ? s : null;
   }
@@ -197,6 +240,7 @@ export class VoxelEnvApp {
   private fromHash(): Selection | null {
     const [kind, a, b] = decodeURIComponent(location.hash.slice(1)).split("/");
     if (kind === "model" && a) return { kind: "model", model: a };
+    if (kind === "code" && a) return this.validSel({ kind: "code", group: a });
     if (kind === "sheet" && a) {
       const sh = this.sheets.get(a);
       const i = sh
@@ -208,7 +252,7 @@ export class VoxelEnvApp {
   }
 
   select(sel: Selection | null, force = false): void {
-    const same = JSON.stringify(sel) === JSON.stringify(this.sel);
+    const unchanged = same(sel, this.sel);
     this.sel = sel;
     this.prefs.sel = sel ?? undefined;
     writeLocal(PREFS_KEY, this.prefs);
@@ -216,28 +260,90 @@ export class VoxelEnvApp {
       ? ""
       : sel.kind === "model"
       ? `#model/${sel.model}`
+      : sel.kind === "code"
+      ? `#code/${sel.group}`
       : `#sheet/${sel.sheet}/${this.row()?.label ?? ""}`;
     if (location.hash !== hash) {
-      history.replaceState(null, "", hash || location.pathname);
+      history.replaceState(null, "", hash || location.pathname + location.search);
     }
     this.sidebar.render();
-    if (!same || force) this.inspector.render();
+    if (!unchanged || force) this.inspector.render();
     this.refreshView();
   }
 
-  /** Arrow keys: the next or previous item of the side menu (rows, then models). */
-  private step(d: number): void {
-    const items: Selection[] = [
-      ...[...this.sheets].flatMap(([sheet, e]) =>
-        e.conf.rows.map((_, row) => ({ kind: "row", sheet, row }) as Selection)
-      ),
-      ...[...this.models.keys()].map((model) =>
-        ({ kind: "model", model }) as Selection
-      ),
-    ];
-    const i = items.findIndex((s) =>
-      JSON.stringify(s) === JSON.stringify(this.sel)
+  games(row: SheetRow): GameId[] {
+    return gamesOf(this.use, row);
+  }
+
+  /** What Iso game 2 draws by code, when the game chosen shows it. */
+  codeKinds(): { kind: string; sheets: CodeSheet[] }[] {
+    return this.filter.shows(["game-iso2"]) ? codeKinds(this.use) : [];
+  }
+
+  /** The sheets of a model that the game chosen draws. */
+  shownRows(model: string): ReturnType<VoxelEnvApp["rowsOf"]> {
+    return this.rowsOf(model).filter(({ row }) => this.filter.shows(this.games(row)));
+  }
+
+  /** The numbers of the selector: every sheet once. */
+  countGames(): void {
+    this.filter.count([
+      ...[...this.sheets.values()].flatMap((e) => e.conf.rows).map((r) => this.games(r)),
+      ...this.use.nature.map((): GameId[] => ["game-iso2"]),
+    ]);
+  }
+
+  private gameChanged(): void {
+    const items = this.shownItems();
+    if (this.filter.choice !== "all" && !items.some((s) => same(s, this.sel))) {
+      const first = items.find((s) => s.kind !== "model");
+      if (first) return this.select(first);
+    }
+    this.sidebar.render();
+  }
+
+  /** The sheets of a model: the rows that draw it, in every sheet file. */
+  rowsOf(model: string): { sheet: string; index: number; row: SheetRow }[] {
+    return [...this.sheets].flatMap(([sheet, e]) =>
+      e.conf.rows.map((row, index) => ({ sheet, index, row }))
+        .filter((r) => r.row.model === model)
     );
+  }
+
+  /** The side menu: kinds, their archetypes, their models. Empty ones left out. */
+  tree(): { kind: string; archetypes: { name: string; models: string[] }[] }[] {
+    return ENV_KINDS.map(([kind]) => ({
+      kind,
+      archetypes: this.archetypes().filter((a) => kindOf(a) === kind).map((
+        name,
+      ) => ({
+        name,
+        models: [...this.models].filter(([n, e]) =>
+          e.conf.archetype === name && (this.filter.choice === "all" || this.shownRows(n).length)
+        ).map(([n]) => n),
+      })).filter((a) => a.models.length),
+    })).filter((k) => k.archetypes.length);
+  }
+
+  /** The items of the side menu, in order (a model, then its sheets; then what is code). */
+  private shownItems(): Selection[] {
+    return [
+      ...this.tree().flatMap((k) => k.archetypes).flatMap((a) => a.models)
+        .flatMap((model): Selection[] => [
+          { kind: "model", model },
+          ...this.shownRows(model).map(({ sheet, index }): Selection => ({
+            kind: "row",
+            sheet,
+            row: index,
+          })),
+        ]),
+      ...this.codeKinds().flatMap((k) => k.sheets).map(({ group }): Selection => ({ kind: "code", group })),
+    ];
+  }
+
+  /** Arrow keys: the next or previous item of the side menu. */
+  private step(d: number): void {
+    const items = this.shownItems(), i = items.findIndex((s) => same(s, this.sel));
     const next = items[Math.max(0, Math.min(items.length - 1, i + d))];
     if (next) this.select(next);
   }
@@ -301,6 +407,67 @@ export class VoxelEnvApp {
     this.afterEdit();
   }
 
+  /** The values being edited: the sheet's own changes, or the model's. */
+  params(): ParamTree {
+    const row = this.row();
+    return row ? row.overrides ?? {} : this.model()?.params ?? {};
+  }
+
+  editParams(fn: (p: ParamTree) => ParamTree): void {
+    if (!this.row()) {
+      return this.editModel((c) => ({ ...c, params: fn(c.params) }));
+    }
+    this.editRow(({ overrides, ...r }) => {
+      const p = fn(overrides ?? {});
+      return Object.keys(p).length ? { ...r, overrides: p } : r;
+    });
+  }
+
+  /** Switches a sheet on or off in the game (saved with the sheet). */
+  setOn(sheet: string, index: number, on: boolean): void {
+    const e = this.sheets.get(sheet)!;
+    e.conf = {
+      ...e.conf,
+      rows: e.conf.rows.map((r, i) => {
+        if (i !== index) return r;
+        const { off: _, ...rest } = r;
+        return on ? rest : { ...rest, off: true };
+      }),
+    };
+    this.inspector.render();
+    this.afterEdit();
+  }
+
+  /** A new sheet of the model shown, in the file of its other sheets (else the file of its kind). */
+  private addSheet(): void {
+    const name = this.modelName();
+    if (!name) return;
+    const kind = kindOf(this.models.get(name)!.conf.archetype);
+    const file = this.rowsOf(name)[0]?.sheet ??
+      [...this.sheets].map(([sheet, e]) => ({
+        sheet,
+        n: e.conf.rows.filter((r) =>
+          kindOf(this.models.get(r.model)?.conf.archetype ?? "") === kind
+        ).length,
+      })).sort((a, b) => b.n - a.n)[0]?.sheet;
+    if (!file) return;
+    const used = new Set(
+      [...this.sheets.values()].flatMap((e) => e.conf.rows.map((r) => r.label)),
+    );
+    let i = 1;
+    while (used.has(`vox_${name}_${i}`)) i++;
+    const e = this.sheets.get(file)!;
+    e.conf = {
+      ...e.conf,
+      rows: [...e.conf.rows, {
+        label: `vox_${name}_${i}`,
+        model: name,
+        seed: this.seed(),
+      }],
+    };
+    this.select({ kind: "row", sheet: file, row: e.conf.rows.length - 1 });
+  }
+
   /** A variant was clicked (or paged): a row takes its seed, a model alone remembers it. */
   setSeed(seed: number): void {
     if (this.sel?.kind === "row") return this.editRow((r) => ({ ...r, seed }));
@@ -324,7 +491,18 @@ export class VoxelEnvApp {
     this.refreshView();
   }
 
+  /** Draws the list and the view again (after an export). */
+  redraw(): void {
+    this.sidebar.render();
+    this.refreshView();
+  }
+
   private refreshView(): void {
+    const sel = this.sel;
+    this.code.show(sel?.kind === "code" ? codeKinds(this.use).flatMap((k) => k.sheets).find((s) => s.group === sel.group) ?? null : null);
+    void this.exports.show();
+    this.history.track(this.models, this.sheets, typingKey());
+    this.refreshUndo();
     this.stage.show();
     const cur = this.currentDirty();
     byId<HTMLButtonElement>("btnSave").disabled = !cur;
@@ -333,7 +511,7 @@ export class VoxelEnvApp {
     // Config section: the model shown, with a dot when it has unsaved changes.
     const name = this.modelName(), dirtyModel = !!name && this.modelDirty(name);
     const label = byId("configName");
-    label.textContent = name ?? "—";
+    label.textContent = this.row()?.label ?? name ?? "—";
     if (dirtyModel) {
       const dot = document.createElement("span");
       dot.className = "dirty-dot";
@@ -341,6 +519,7 @@ export class VoxelEnvApp {
       label.append(dot);
     }
     // Duplicate and Delete need a model.
+    byId<HTMLButtonElement>("btnAddSheet").disabled = !this.modelName();
     byId<HTMLButtonElement>("btnDuplicate").disabled = !this.modelName();
     byId<HTMLButtonElement>("btnDelete").disabled = !this.modelName();
   }
@@ -409,6 +588,8 @@ export class VoxelEnvApp {
         e.conf = checkSheet(JSON.parse(e.saved)).conf;
         done.push(`sheets/${n}`);
       }
+      if (keys.sheets.length) await exportSheets();
+      void this.exports.refreshMarks().then(() => this.sidebar.render()).catch(() => {});
       setStatusLine(this.status, `Saved ${done.join(", ")}.`);
     } catch (e) {
       setStatusLine(
@@ -492,6 +673,8 @@ export class VoxelEnvApp {
     return [...ARCHETYPES.keys()];
   }
 }
+
+const same = (a: Selection | null, b: Selection | null) => JSON.stringify(a) === JSON.stringify(b);
 
 function parseModel(text: string): ModelEntry {
   try {

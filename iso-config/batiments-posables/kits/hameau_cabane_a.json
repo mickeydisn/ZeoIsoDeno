@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "hameau",
+  "style": "lowpoly",
+  "description": "Age 2: a small log cabin of round crossed logs under a thick straw roof (ridge east-west) with a grey stone chimney; door and window on the long south wall. 2 wide x 3 long (turns by half turns only).",
+  "palette": {},
+  "params": {
+    "piece": "cabane_a"
+  }
+}

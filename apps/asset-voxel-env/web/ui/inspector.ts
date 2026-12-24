@@ -1,8 +1,9 @@
 /// <reference lib="dom" />
 /**
- * Right column: the row (label, model, seed, overrides), the model
- * (archetype, style, description), its palette, then one section per group
- * of parameters, made from the archetype's field spec (fields.ts).
+ * Right column: the sheet (label, model, seed, on or off), or the model
+ * (archetype, style, description, palette), then one section per group of
+ * parameters, made from the archetype's field spec (fields.ts). The same
+ * fields edit the model's values, or the changes of the sheet selected.
  *
  * A number field has two boxes: a value, or a range [min, max] drawn by the
  * seed. Empty boxes: the archetype's default (shown greyed). A changed field
@@ -11,6 +12,7 @@
  * the focus and the cursor stay.
  */
 import { h } from "../../../../libs/web/dom.ts";
+import { help, section } from "../../../../libs/web/studio/controls.ts";
 import { ARCHETYPES } from "@iso-engine/asset/voxelEnv/archetypes.ts";
 import { ENV_STYLES } from "@iso-engine/asset/voxelEnv/conf.ts";
 import {
@@ -20,7 +22,7 @@ import {
   setParam,
 } from "@iso-engine/asset/voxelEnv/fields.ts";
 import { isRange } from "@iso-engine/asset/voxelEnv/params.ts";
-import type { EnvStyle, ParamTree, ParamValue } from "../types.ts";
+import type { EnvStyle, ParamValue } from "../types.ts";
 import type { VoxelEnvApp } from "../app.ts";
 
 /** Choices of the text fields that have a fixed list (by path; `role` fields list the palette). */
@@ -30,27 +32,17 @@ const CHOICES: Record<string, string[]> = {
   "kind": ["bamboo", "wheat"],
 };
 
-/** A section; the open state is set later by show() (only the first one is open). */
+/** A section, closed: show() opens the first one. */
 const sec = (
   id: string,
   title: string,
   hint: string,
   ...body: (HTMLElement | null)[]
-) =>
-  h(
-    "details",
-    { class: "insp-sec disclose", attrs: { "data-sec": `venv-${id}` } },
-    h(
-      "summary",
-      null,
-      h("h2", null, title),
-      h("span", { class: "hint" }, hint),
-    ),
-    h("div", { class: "inspector-body" }, ...body),
-  );
-
-/** A short help line at the top of a section. */
-const help = (text: string) => h("p", { class: "help" }, text);
+) => {
+  const el = section(`venvSec-${id}`, title, hint, false, ...body);
+  el.dataset.sec = `venv-${id}`;
+  return el;
+};
 
 const fmt = (
   v: ParamValue | undefined,
@@ -85,17 +77,16 @@ export class Inspector {
     const app = this.app, model = app.model(), name = app.modelName();
     if (!model || !name) {
       return this.root.replaceChildren(
-        h("p", { class: "empty" }, "Select a sheet row or a model."),
+        h("p", { class: "empty" }, "Select a model or one of its sheets."),
       );
     }
     const parts: HTMLElement[] = [];
     const row = app.row();
     if (row) parts.push(this.rowSection());
-    parts.push(this.modelSection(name));
-    parts.push(this.paletteSection());
+    else parts.push(this.modelSection(name), this.paletteSection());
     for (const g of archetypeFields(model.archetype)) {
       const title = g.key || "general";
-      const section = sec(
+      const box = sec(
         `group-${title}`,
         title,
         g.key ? "" : "loose values",
@@ -105,11 +96,11 @@ export class Inspector {
         ...g.fields.map((f) => this.field(f)),
       );
       this.hints.push({
-        el: section.querySelector(".hint")!,
+        el: box.querySelector(".hint")!,
         base: g.key ? "" : "loose values",
         keys: g.fields.map((f) => f.path.join(".")),
       });
-      parts.push(section);
+      parts.push(box);
     }
     this.show(parts);
     this.refreshMarks();
@@ -124,10 +115,10 @@ export class Inspector {
 
   /** Changed marks and reset buttons, after an edit. */
   refreshMarks(): void {
-    const model = this.app.model();
+    const model = this.app.model(), params = this.app.params();
     if (!model) return;
     for (const r of this.rows.values()) {
-      const on = getParam(model.params, r.path) !== undefined;
+      const on = getParam(params, r.path) !== undefined;
       r.el.classList.toggle("changed", on);
       r.reset.hidden = !on;
     }
@@ -142,7 +133,7 @@ export class Inspector {
         ? Object.keys(model.palette).length
         : g.keys.filter((k) =>
           this.rows.get(k) &&
-          getParam(model.params, this.rows.get(k)!.path) !== undefined
+          getParam(params, this.rows.get(k)!.path) !== undefined
         ).length;
       g.el.textContent = n ? `${n} edited` : g.base || "defaults";
       g.el.classList.toggle("edited", n > 0);
@@ -178,36 +169,25 @@ export class Inspector {
       "change",
       () => app.editRow((r) => ({ ...r, seed: Math.round(+seed.value) || 0 })),
     );
-    const over = h("textarea", {
-      class: "venv-json",
-      value: row.overrides ? JSON.stringify(row.overrides) : "",
-      attrs: { placeholder: '{ "height": 0.6 }' },
+    const on = h("input", { type: "checkbox", checked: !row.off });
+    on.addEventListener("change", () => {
+      if (sel.kind === "row") app.setOn(sel.sheet, sel.row, on.checked);
     });
-    over.addEventListener("change", () => {
-      const t = over.value.trim();
-      try {
-        const v = t ? JSON.parse(t) : undefined;
-        if (v !== undefined && (typeof v !== "object" || Array.isArray(v))) {
-          throw new Error("an object");
-        }
-        over.classList.remove("error");
-        app.editRow((r) => {
-          const out = { ...r };
-          if (v && Object.keys(v).length) out.overrides = v as ParamTree;
-          else delete out.overrides;
-          return out;
-        });
-      } catch {
-        over.classList.add("error");
-      }
-    });
+    const open = h("button", {
+      type: "button",
+      title: "The values shared by every sheet of this model",
+    }, "Edit the model");
+    open.addEventListener(
+      "click",
+      () => app.select({ kind: "model", model: app.modelName()! }),
+    );
     const sheetName = sel.kind === "row" ? sel.sheet : "";
     return sec(
       "row",
-      "Row",
+      "Sheet",
       `sheets/${sheetName}, row ${sel.kind === "row" ? sel.row : 0}`,
       help(
-        "One line of the sheet: its label, the model it draws, the seed and the changes for this row only.",
+        "This model with its own seed. The values below change this sheet only; an empty box keeps the model's value.",
       ),
       h(
         "label",
@@ -221,18 +201,8 @@ export class Inspector {
         h("label", { class: "field" }, "Model", model),
         h("label", { class: "field" }, "Seed", seed),
       ),
-      h(
-        "label",
-        {
-          class: "field",
-          attrs: {
-            title:
-              "Parameters changed for this row only (JSON). Applied when the box loses focus.",
-          },
-        },
-        "Overrides",
-        over,
-      ),
+      h("label", { class: "check" }, on, " On in the game"),
+      h("div", { class: "btn-row" }, open),
     );
   }
 
@@ -279,7 +249,7 @@ export class Inspector {
       "Model",
       `models/${name}`,
       help(
-        "The recipe: archetype (kind of plant), style, description. Shared by every row that uses it.",
+        "The recipe: archetype (kind of plant), style, description. The values below are shared by all its sheets.",
       ),
       h(
         "div",
@@ -337,7 +307,7 @@ export class Inspector {
       this.pal.set(role, { el, reset });
       return el;
     });
-    const section = sec(
+    const palette = sec(
       "palette",
       "Palette",
       "neutral: the game recolours by biome",
@@ -345,12 +315,12 @@ export class Inspector {
       ...items,
     );
     this.hints.push({
-      el: section.querySelector(".hint")!,
+      el: palette.querySelector(".hint")!,
       base: "neutral: the game recolours by biome",
       keys: [],
       palette: true,
     });
-    return section;
+    return palette;
   }
 
   // ---------- one field ----------
@@ -358,20 +328,23 @@ export class Inspector {
   private field(f: EnvField): HTMLElement {
     const app = this.app,
       key = f.path.join("."),
-      cur = getParam(app.model()!.params, f.path);
+      cur = getParam(app.params(), f.path),
+      // An empty box shows what applies: for a sheet, the model's value first.
+      def = (app.row() ? getParam(app.model()!.params, f.path) : undefined) ??
+        f.def;
     const name = h("span", {
       class: "name",
       attrs: {
-        title: `${key}${f.help ? ": " + f.help : ""}\ndefault: ${fmt(f.def)}`,
+        title: `${key}${f.help ? ": " + f.help : ""}\ndefault: ${fmt(def)}`,
       },
     }, f.path[f.path.length - 1]);
     const reset = h("button", {
       type: "button",
       class: "reset ico",
-      title: `Back to the default (${fmt(f.def)})`,
+      title: `Back to the default (${fmt(def)})`,
     }, "×");
     const set = (v: ParamValue | undefined) =>
-      app.editModel((c) => ({ ...c, params: setParam(c.params, f.path, v) }));
+      app.editParams((p) => setParam(p, f.path, v));
     let el: HTMLElement;
 
     if (f.kind === "number") {
@@ -386,7 +359,7 @@ export class Inspector {
         title: "max of the range (empty: a single value)",
       });
       const show = (v: ParamValue | undefined) => {
-        const d = f.def;
+        const d = def;
         lo.placeholder = String(isRange(d) ? d[0] : d),
           hi.placeholder = isRange(d) ? String(d[1]) : "";
         lo.value = v === undefined ? "" : String(isRange(v) ? v[0] : v);
@@ -396,7 +369,7 @@ export class Inspector {
       const num = (s: string) => (f.int ? Math.round(+s) : +s);
       const read = () => {
         if (lo.value === "" && hi.value === "") return set(undefined);
-        const d = f.def,
+        const d = def,
           a = lo.value === "" ? (isRange(d) ? d[0] : +d) : num(lo.value);
         if (hi.value === "") return set(a);
         const b = num(hi.value);
@@ -408,15 +381,15 @@ export class Inspector {
     } else if (f.kind === "bool") {
       const box = h("input", {
         type: "checkbox",
-        checked: (cur ?? f.def) === true,
+        checked: (cur ?? def) === true,
       });
       box.addEventListener(
         "change",
-        () => set(box.checked === f.def ? undefined : box.checked),
+        () => set(box.checked === def ? undefined : box.checked),
       );
       reset.addEventListener(
         "click",
-        () => ((box.checked = f.def === true), set(undefined)),
+        () => ((box.checked = def === true), set(undefined)),
       );
       el = h("div", { class: "venv-field bool" }, name, box, reset);
     } else {
@@ -435,7 +408,7 @@ export class Inspector {
         input = h(
           "select",
           null,
-          h("option", { value: "" }, `default (${fmt(f.def)})`),
+          h("option", { value: "" }, `default (${fmt(def)})`),
           ...options.map((o) =>
             h("option", { value: o, selected: o === cur }, o)
           ),
@@ -444,7 +417,7 @@ export class Inspector {
         input = h("input", {
           type: "text",
           value: cur === undefined ? "" : String(cur),
-          placeholder: String(f.def),
+          placeholder: String(def),
         });
       }
       input.addEventListener(

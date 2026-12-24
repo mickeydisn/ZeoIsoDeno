@@ -1,0 +1,325 @@
+/**
+ * Saving a game: the state as text, and the text back as a state.
+ *
+ *   serialize(state)      -> text (JSON)
+ *   parse(text)           -> { state, problems }
+ *
+ * `parse` never throws and never trusts the text. A damaged save gives `state: null` only
+ * when nothing can be saved from it (not JSON, not an object, a newer format); otherwise it
+ * keeps what is sound, repairs or drops the rest, and lists every repair in `problems`, so
+ * the page can say "your game was loaded, but ... was lost".
+ *
+ * Older formats: `MIGRATIONS[v]` turns a save of version v into version v + 1. Add one there
+ * each time STATE_VERSION grows, and the old saves keep loading.
+ */
+import type { CityState } from "./lifeTypes.ts";
+import { savedCitizen } from "./saveCitizens.ts";
+import { savedLife, savedSite } from "./lifeSave.ts"; // life systems
+import { isObject, isNum } from "../core/json.ts";
+import type { PathTile } from "./types.ts";
+import { cleanConf } from "./conf.ts";
+import { emptyInventory } from "./inventory.ts";
+import { cleanSail } from "./sailing.ts";
+import { cleanRail } from "./trainActions.ts";
+import { loadMachines } from "./saveMachines.ts";
+import { STATE_VERSION } from "./state.ts";
+import { cleanWorld } from "./worldSave.ts";
+import type {
+  Citizen,
+  CitizenPhase,
+  GameState,
+  Job,
+  LogEntry,
+  Placed,
+  Point,
+  ResearchRun,
+  Stack,
+} from "./types.ts";
+
+type Obj = Record<string, unknown>;
+
+/**
+ * Old format -> next format, keyed by the old version.
+ * 1 -> 2 (age 2, workshops and carriers): the new fields are all optional (`Placed.cycle`,
+ * `Citizen.at` and `trip`, new phases), so a version 1 save is already a valid version 2.
+ */
+export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
+  1: (raw) => raw, // no bridge in a version 1 save: `bridges` is read as empty
+  2: (raw) => raw, // version 3 adds `seen`, `studies` and `fedUntil`: all read as empty when absent
+  // 3 -> 4 (calendar): a day went from 12 to 24 minutes and started at 16 h; keep the hour of the save
+  3: (raw) => ({ ...raw, clockStart: (typeof raw.time === "number" ? Math.max(0, raw.time) : 0) / 1440 + 16 / 24 }),
+};
+
+export const serialize = (state: GameState): string => JSON.stringify(state);
+
+const TILE_KEY = /^-?\d+,-?\d+$/;
+
+export function parse(text: string): { state: GameState | null; problems: string[] } {
+  const problems: string[] = [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { state: null, problems: ["the save is not readable (not JSON)"] };
+  }
+  if (!isObject(parsed)) return { state: null, problems: ["the save is not an object"] };
+  let raw: Obj = parsed;
+  if (!isNum(raw.version) || raw.version < 1) return { state: null, problems: ["the save has no version"] };
+  let version: number = raw.version;
+  if (version > STATE_VERSION) return { state: null, problems: [`the save is from a newer game (version ${version})`] };
+  while (version < STATE_VERSION) {
+    const up = MIGRATIONS[version];
+    if (!up) return { state: null, problems: [`no way to read a version ${version} save`] };
+    raw = up(raw);
+    version++;
+    raw.version = version;
+  }
+  const r = raw;
+  const bad = (what: string) => problems.push(what);
+
+  const num = (v: unknown, what: string, def: number) => {
+    if (isNum(v)) return v;
+    bad(`${what}: not a number, using ${def}`);
+    return def;
+  };
+  const point = (v: unknown): Point | null => (isObject(v) && isNum(v.x) && isNum(v.y) ? { x: v.x, y: v.y } : null);
+  const stacks = (v: unknown, what: string): Stack[] => {
+    if (!Array.isArray(v)) {
+      if (v !== undefined) bad(`${what}: not a list, emptied`);
+      return [];
+    }
+    const out: Stack[] = [];
+    for (const e of v) {
+      if (isObject(e) && typeof e.id === "string" && isNum(e.n) && e.n > 0) out.push({ id: e.id, n: Math.floor(e.n) });
+      else bad(`${what}: a stack was dropped`);
+    }
+    return out;
+  };
+  const strings = (v: unknown, what: string): string[] => {
+    if (!Array.isArray(v)) {
+      if (v !== undefined) bad(`${what}: not a list, emptied`);
+      return [];
+    }
+    return v.filter((e): e is string => typeof e === "string");
+  };
+  const record = <T>(v: unknown, what: string, ok: (e: unknown) => e is T, keyOk: (k: string) => boolean): Record<string, T> => {
+    const out: Record<string, T> = {};
+    if (v === undefined) return out;
+    if (!isObject(v)) {
+      bad(`${what}: not a table, emptied`);
+      return out;
+    }
+    let dropped = 0;
+    for (const [k, e] of Object.entries(v)) {
+      if (keyOk(k) && ok(e)) out[k] = e;
+      else dropped++;
+    }
+    if (dropped) bad(`${what}: ${dropped} entries dropped`);
+    return out;
+  };
+
+  // the bag
+  const invRaw = isObject(r.inventory) ? r.inventory : {};
+  if (!isObject(r.inventory)) bad("inventory: missing, emptied");
+  const size = Math.max(1, Math.floor(num(invRaw.size, "inventory.size", 12)));
+  let slots = stacks(invRaw.slots, "inventory.slots");
+  if (slots.length > size) {
+    bad("inventory: more stacks than slots, the extra ones were dropped");
+    slots = slots.slice(0, size);
+  }
+
+  // buildings
+  const placed: Placed[] = [];
+  for (const e of Array.isArray(r.placed) ? r.placed : []) {
+    if (!isObject(e) || !isNum(e.id) || typeof e.build !== "string" || !isNum(e.x) || !isNum(e.y)) {
+      bad("placed: a building was dropped");
+      continue;
+    }
+    const cells = (Array.isArray(e.cells) ? e.cells : []).map(point).filter((p): p is Point => !!p);
+    placed.push({
+      id: e.id,
+      build: e.build,
+      x: e.x,
+      y: e.y,
+      r: isNum(e.r) ? e.r : 0,
+      cells: cells.length ? cells : [{ x: e.x, y: e.y }],
+      progress: isNum(e.progress) ? Math.min(1, Math.max(0, e.progress)) : (e.built === true ? 1 : 0),
+      built: e.built === true,
+      store: stacks(e.store, "placed.store"),
+      input: stacks(e.input, "placed.input"),
+      ...(e.by !== undefined ? { by: stacks(e.by, "placed.by") } : {}),
+      worker: isNum(e.worker) ? e.worker : null,
+      ...(typeof e.empty === "string" ? { empty: e.empty } : {}),
+      supply: isNum(e.supply) ? e.supply : null,
+      ...(e.shore === true ? { shore: true as const } : {}),
+      ...(cleanConf(e.conf) ? { conf: cleanConf(e.conf) } : {}),
+      ...(e.enough === true ? { enough: true as const } : {}),
+      ...(isNum(e.cycle) && e.cycle >= 0 ? { cycle: e.cycle } : {}),
+      ...(isNum(e.helped) ? { helped: e.helped } : {}),
+      ...(isNum(e.heads) && e.heads >= 0 ? { heads: Math.floor(e.heads) } : {}),
+      ...(isNum(e.fed) && e.fed > 0 ? { fed: Math.floor(e.fed) } : {}),
+      ...(isNum(e.age) && e.age >= 1 ? { age: Math.floor(e.age) } : {}),
+      ...(isNum(e.stage) && e.stage >= 0 ? { stage: Math.floor(e.stage) } : {}),
+      ...(isNum(e.scaffoldUntil) ? { scaffoldUntil: e.scaffoldUntil } : {}),
+      ...(typeof e.gear === "string" ? { gear: e.gear } : {}),
+      ...(e.level === 2 || e.level === 3 ? { level: e.level } : {}),
+      ...savedSite(e), // life: ghost pieces, cost factor
+    });
+  }
+  const placedIds = new Set(placed.map((p) => p.id));
+
+  // citizens
+  const citizens: Citizen[] = [];
+  for (const e of Array.isArray(r.citizens) ? r.citizens : []) {
+    const z = savedCitizen(e, placedIds);
+    if (z) citizens.push(z);
+    else bad("citizens: a citizen was dropped (no home)");
+  }
+  const citizenIds = new Set(citizens.map((z) => z.id));
+  // the buildings whose worker is gone, or not written at all (a damaged save): the first one of its crew takes the place
+  const orphans = new Set((Array.isArray(r.placed) ? r.placed : []).filter((e) => isObject(e) && e.worker !== null && !citizenIds.has(e.worker as number)).map((e) => (e as Obj).id));
+  for (const p of placed) if (p.worker !== null && !citizenIds.has(p.worker)) p.worker = null;
+  // the carriers of a relay share the building: only posts and workshops have one worker
+  const PORTER_PHASES: readonly CitizenPhase[] = ["wait", "toSource", "toWork", "toStore", "handle"];
+  for (const z of citizens) {
+    if (z.job === null || PORTER_PHASES.includes(z.phase)) continue;
+    const post = placed.find((p) => p.id === z.job)!;
+    if (post.worker === null && orphans.has(post.id)) post.worker = z.id; // (several people may work at one building: the first one is `worker`)
+  }
+
+  // the craft queue
+  const queue: Job[] = [];
+  for (const e of Array.isArray(r.queue) ? r.queue : []) {
+    if (isObject(e) && typeof e.recipe === "string") {
+      queue.push({ recipe: e.recipe, t: isNum(e.t) ? e.t : 0, paid: stacks(e.paid, "queue.paid"), owed: stacks(e.owed, "queue.owed") });
+    } else bad("queue: a craft was dropped");
+  }
+
+  let research: ResearchRun | null = null;
+  if (isObject(r.research) && typeof r.research.unlock === "string") {
+    research = {
+      unlock: r.research.unlock,
+      fed: record(r.research.fed, "research.fed", isNum, () => true),
+      acc: isNum(r.research.acc) ? r.research.acc : 0,
+    };
+  }
+
+  // the counters of the flow view: a few numbers per path tile that carriers used in the last minutes (they fade, see conf.ts)
+  // the plants a nursery put in the ground (absent in an old save: none)
+  const planted: Record<string, { t: number; sheet: string; label: string }> = {};
+  if (isObject(r.planted)) {
+    for (const [k, e] of Object.entries(r.planted)) {
+      if (TILE_KEY.test(k) && isObject(e) && isNum(e.t) && typeof e.sheet === "string" && typeof e.label === "string") {
+        planted[k] = { t: e.t, sheet: e.sheet, label: e.label };
+      }
+    }
+  }
+  const traffic: Record<string, [number, number]> = {};
+  if (isObject(r.traffic)) {
+    for (const [k, e] of Object.entries(r.traffic)) {
+      if (TILE_KEY.test(k) && Array.isArray(e) && isNum(e[0]) && isNum(e[1]) && e[0] > 0) traffic[k] = [e[0], e[1]];
+    }
+  }
+  const trips: { t: number; relay: number; n: number }[] = [];
+  for (const e of Array.isArray(r.trips) ? r.trips : []) {
+    if (isObject(e) && isNum(e.t) && isNum(e.relay) && isNum(e.n)) trips.push({ t: e.t, relay: e.relay, n: e.n });
+  }
+  const kept: Record<string, Record<string, number>> = {};
+  for (const [id, fed] of Object.entries(isObject(r.kept) ? r.kept : {})) kept[id] = record(fed, `kept.${id}`, isNum, () => true);
+
+  const st = isObject(r.stats) ? r.stats : {};
+  const recent: LogEntry[] = [];
+  for (const e of Array.isArray(st.recent) ? st.recent : []) {
+    if (isObject(e) && isNum(e.t) && typeof e.item === "string" && isNum(e.n) && (e.kind === "in" || e.kind === "out")) {
+      recent.push({ t: e.t, item: e.item, n: e.n, kind: e.kind, ...(isNum(e.from) ? { from: e.from } : {}) });
+    }
+  }
+
+  const world = isObject(r.world) ? r.world : {};
+  const arrival = point(world.arrival) ?? { x: -200, y: 0 };
+  const maxId = Math.max(0, ...placed.map((p) => p.id), ...citizens.map((z) => z.id));
+
+  const state: GameState = {
+    version: STATE_VERSION,
+    world: { id: typeof world.id === "string" ? world.id : "default", arrival },
+    seed: Math.floor(num(r.seed, "seed", 1)) | 0,
+    draws: Math.max(0, Math.floor(num(r.draws, "draws", 0))),
+    time: Math.max(0, num(r.time, "time", 0)),
+    age: Math.max(1, Math.floor(num(r.age, "age", 1))),
+    player: point(r.player),
+    inventory: { ...emptyInventory(size), slots },
+    tools: strings(r.tools, "tools"),
+    placed,
+    nextId: Math.max(Math.floor(num(r.nextId, "nextId", maxId + 1)), maxId + 1),
+    harvested: record(r.harvested, "harvested", (e): e is number | null => e === null || isNum(e), (k) => TILE_KEY.test(k)),
+    hits: record(r.hits, "hits", isNum, (k) => TILE_KEY.test(k)),
+    paths: record(r.paths, "paths", (e): e is PathTile => e === true || e === "earth" || e === "gravel" || e === "stone" || e === "flagstone" || e === "asphalt" || e === "rail" || e === "erail" || e === "strap" || e === "belt", (k) => TILE_KEY.test(k)),
+    bridges: {},
+    citizens,
+    arrivalAt: isNum(r.arrivalAt) ? r.arrivalAt : null,
+    queue,
+    research,
+    studies: strings(r.studies, "studies").filter((u, i, all) => all.indexOf(u) === i),
+    seen: strings(r.seen, "seen"),
+    ...(isNum(r.fedUntil) ? { fedUntil: r.fedUntil } : {}),
+    ...(r.noGrowth === true ? { noGrowth: true } : {}),
+    ...(isObject(r.city) ? { city: cleanCity(r.city) } : {}),
+    ...(r.famine === true ? { famine: true as const } : {}),
+    ...(typeof r.planet === "string" ? { planet: r.planet } : {}),
+    ...(r.flag === true ? { flag: true as const } : {}),
+    ...(isObject(r.rail) ? { rail: cleanRail(r.rail) } : {}),
+    ...(isObject(r.sail) ? { sail: cleanSail(r.sail) } : {}),
+    ...(isObject(r.planted) ? { planted } : {}),
+    ...(isObject(r.traffic) ? { traffic } : {}),
+    ...(Array.isArray(r.trips) ? { trips } : {}),
+    ...(isObject(r.kept) ? { kept } : {}),
+    stats: {
+      produced: record(st.produced, "stats.produced", isNum, () => true),
+      consumed: record(st.consumed, "stats.consumed", isNum, () => true),
+      crafted: record(st.crafted, "stats.crafted", isNum, () => true),
+      recent,
+    },
+    done: strings(r.done, "done"),
+    ...(isObject(r.order) && typeof r.order.id === "string"
+      ? { order: { id: r.order.id, held: isNum(r.order.held) ? Math.max(0, r.order.held) : 0 } }
+      : {}),
+    ...(r.offer !== undefined ? { offer: strings(r.offer, "offer") } : {}),
+    ...(isNum(r.visited) ? { visited: Math.floor(r.visited) } : {}),
+    ...(r.outing && isNum((r.outing as { n?: unknown }).n) && isNum((r.outing as { done?: unknown }).done) ? { outing: r.outing as { n: number; done: number } } : {}),
+    ...(isNum(r.plansFound) ? { plansFound: Math.floor(r.plansFound) } : {}),
+    ...(isNum(r.plansRefused) ? { plansRefused: Math.max(0, Math.floor(r.plansRefused)) } : {}),
+    ...(r.ordersDone !== undefined ? { ordersDone: strings(r.ordersDone, "ordersDone") } : {}),
+    unlocks: strings(r.unlocks, "unlocks"),
+    lastGesture: isNum(r.lastGesture) ? r.lastGesture : -1e9,
+    ...savedLife(r), // difficulty, needs, quarter plans
+  };
+  Object.assign(state, cleanWorld(r, bad)); // World systems
+  if (typeof r.clockStart === "number" && Number.isFinite(r.clockStart)) state.clockStart = r.clockStart;
+  // the bridges are tiles of the paths (version 1 saves have none)
+  const bridges = record(r.bridges, "bridges", (e): e is true => e === true, (k) => TILE_KEY.test(k));
+  for (const k of Object.keys(bridges)) if (state.paths[k]) state.bridges[k] = true;
+  if (r.earth !== undefined) state.earth = record(r.earth, "earth", (e): e is number => Number.isInteger(e), (k) => TILE_KEY.test(k));
+  if (r.ramps !== undefined) state.ramps = record(r.ramps, "ramps", (e): e is string => typeof e === "string" && /^[lh](NE|NW|SW|SE)$/.test(e), (k) => TILE_KEY.test(k));
+  const whole = (e: unknown): e is number => Number.isInteger(e), tile = (k: string) => TILE_KEY.test(k);
+  if (r.decks !== undefined) state.decks = record(r.decks, "decks", whole, (k) => tile(k) && !!state.bridges[k]);
+  if (r.canals !== undefined) state.canals = record(r.canals, "canals", whole, tile);
+  if (r.banks !== undefined) state.banks = record(r.banks, "banks", (e): e is number | null => e === null || whole(e), tile);
+  loadMachines(r, state); // machines: belts, wear, fuel
+  if (isObject(r.worlds)) {
+    // the other worlds, frozen: each is read like a save of its own
+    state.worlds = {};
+    for (const [name, w] of Object.entries(r.worlds)) {
+      const got = parse(JSON.stringify(w));
+      if (got.state) state.worlds[name] = got.state;
+      problems.push(...got.problems.map((p) => `${name}: ${p}`));
+    }
+  }
+  return { state, problems };
+}
+
+/** The city of a save: anything odd falls back to nothing won yet. */
+function cleanCity(r: Record<string, unknown>): CityState {
+  const n = (v: unknown) => (isNum(v) && v > 0 ? v : 0);
+  const content = (["villager", "craftsman", "townsman"] as const).filter((k) => Array.isArray(r.content) && r.content.includes(k));
+  return { ...(Array.isArray(r.content) ? { content } : {}), rank: Math.min(5, Math.floor(n(r.rank))), know: n(r.know), done: Math.floor(n(r.done)), next: n(r.next), ...(isNum(r.order) ? { order: Math.floor(r.order) } : {}), ...(isNum(r.show) ? { show: r.show } : {}), ...(isNum(r.fete) ? { fete: r.fete } : {}) };
+}

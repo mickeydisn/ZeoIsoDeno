@@ -1,0 +1,135 @@
+/**
+ * Annuler et refaire (Ctrl+Z, Ctrl+Y) : les 20 dernières poses ou reprises.
+ * Tout passe par les actions `place` et `dismantle` du moteur, qu'on n'a pas touché :
+ * annuler une pose, c'est reprendre le bâtiment (le sac est rendu) ; annuler une reprise, c'est le reposer.
+ * Une ligne tirée à la souris compte pour un seul geste.
+ */
+import type { Action, GameEvent, PathKind, Point } from "@iso-engine/game/types.ts";
+
+export const HISTORY_SIZE = 20;
+
+/** Un bâtiment, tel qu'il faut le reposer. `id` change quand on le repose (le moteur en donne un neuf). */
+export interface Piece {
+  id: number;
+  build: string;
+  x: number;
+  y: number;
+  r: number;
+  cells: Point[];
+  /** The ground the placing moved, as it was (a page that grades its land): undoing gives it back. */
+  earth?: [number, number, number | null][];
+}
+
+/** The levels tiles had before an action changed the state's earth. */
+export function earthBack(before: Record<string, number> | undefined, after: Record<string, number> | undefined): [number, number, number | null][] | undefined {
+  if (after === before) return undefined;
+  const out = Object.keys(after ?? {}).filter((k) => after![k] !== before?.[k]).map((k): [number, number, number | null] => {
+    const [x, y] = k.split(",").map(Number);
+    return [x, y, before?.[k] ?? null];
+  });
+  return out.length ? out : undefined;
+}
+
+/** A path or rail line that moved earth: its new tiles, and the level each moved tile had (null: the map's). */
+export interface LaidLine {
+  tiles: Point[];
+  kind: PathKind;
+  earth: [number, number, number | null][];
+  /** Its bridges are high. */
+  high?: boolean;
+  /** A canal dug along `tiles`, not a path. */
+  canal?: boolean;
+  /** That canal was filled again: the gesture is to undo by digging. */
+  filled?: boolean;
+}
+
+/** "made" : le joueur a posé ; "taken" : le joueur a repris. */
+export interface Step {
+  kind: "made" | "taken";
+  pieces: Piece[];
+  line?: LaidLine;
+}
+
+export interface Outcome {
+  /** Nombre de bâtiments défaits ou refaits. */
+  done: number;
+  /** Le texte du refus du moteur, s'il y en a un (ex. trop loin). */
+  refused: string;
+}
+
+type Send = (a: Action) => GameEvent[];
+
+export class History {
+  private past: Step[] = [];
+  private future: Step[] = [];
+
+  constructor(private send: Send) {}
+
+  get undoable(): number {
+    return this.past.length;
+  }
+  get redoable(): number {
+    return this.future.length;
+  }
+
+  /** Une pose ou une reprise du joueur vient d'avoir lieu. Ce qu'on avait à refaire est perdu. */
+  record(step: Step): void {
+    if (!step.pieces.length && !step.line) return;
+    this.past.push(step);
+    if (this.past.length > HISTORY_SIZE) this.past.shift();
+    this.future = [];
+  }
+
+  clear(): void {
+    this.past = [];
+    this.future = [];
+  }
+
+  undo(): Outcome {
+    return this.run(this.past, this.future);
+  }
+
+  redo(): Outcome {
+    return this.run(this.future, this.past);
+  }
+
+  /** A line is taken off with its earth given back, or laid again (the rules grade it anew). */
+  private line(kind: Step["kind"], line: LaidLine, from: Step[], to: Step[]): Outcome {
+    const off = kind === "made";
+    const high = line.high ? { high: true } : {};
+    const events = this.send(line.canal ? { type: "canal", tiles: line.tiles, on: !off, ...high } : off ? { type: "path", tiles: line.tiles, on: false, earth: line.earth } : { type: "path", tiles: line.tiles, on: true, kind: line.kind, ...high });
+    const no = events.find((e) => e.type === "refused");
+    if (no?.type === "refused") {
+      from.push({ kind, pieces: [], line });
+      return { done: 0, refused: no.text };
+    }
+    to.push({ kind: off ? "taken" : "made", pieces: [], line });
+    return { done: 1, refused: "" };
+  }
+
+  /** Défait le dernier geste de `from` et le range dans `to`. Ce qui est refusé reste dans `from`. */
+  private run(from: Step[], to: Step[]): Outcome {
+    const step = from.pop();
+    if (!step) return { done: 0, refused: "" };
+    if (step.line) return this.line(step.kind, step.line, from, to);
+    // le geste contraire : une pose se défait en reprenant, une reprise en reposant
+    const back: Piece[] = [], left: Piece[] = [];
+    let refused = "";
+    for (const piece of [...step.pieces].reverse()) {
+      const events = step.kind === "made"
+        ? this.send({ type: "dismantle", id: piece.id, ...(piece.earth ? { earth: piece.earth } : {}) })
+        : this.send({ type: "place", build: piece.build, x: piece.x, y: piece.y, r: piece.r, cells: piece.cells });
+      const placed = events.find((e) => e.type === "placed");
+      if (events.some((e) => e.type === "dismantled" || e.type === "placed")) back.unshift({ ...piece, id: placed?.type === "placed" ? placed.id : piece.id });
+      else {
+        left.unshift(piece);
+        const no = events.find((e) => e.type === "refused");
+        if (no?.type === "refused") refused = no.text;
+      }
+    }
+    // le geste contraire, une fois fait, devient le geste à refaire
+    if (back.length) to.push({ kind: step.kind === "made" ? "taken" : "made", pieces: back });
+    if (left.length) from.push({ kind: step.kind, pieces: left });
+    return { done: back.length, refused };
+  }
+}

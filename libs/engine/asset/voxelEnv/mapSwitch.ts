@@ -5,7 +5,7 @@
  * cFilter stay as they are; the other keys too. Pure: the tool writes the
  * result through the config store (apps/asset-voxel-env/tools/mapSwitch.ts).
  */
-import { itemAsset } from "../../config/relations.ts";
+import { itemAsset } from "../assetLabel.ts";
 
 export const VOX_PREFIX = "vox_";
 

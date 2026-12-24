@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "industry",
+  "style": "lowpoly",
+  "description": "Age 6: a huge riveted boiler on cradles, a rivet forge, drums (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "chaudronnerie"
+  }
+}

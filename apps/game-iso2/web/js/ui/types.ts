@@ -1,0 +1,54 @@
+/** What the iso interface asks of the page, on top of the handlers of gameUi's `Hud`. All optional: what is not given has no button. */
+import type { GameState, PathKind, Rules } from "@iso-engine/game/types.ts";
+import type { HudHandlers, Say } from "../../../../../libs/web/gameUi/hud.ts";
+import type { IconName } from "./icons.ts";
+
+export type { Say };
+
+/** One floating setting of the tool in hand. */
+export interface HandButton {
+  id: string;
+  icon: IconName;
+  label: string;
+  /** The key that does the same, shown in the corner. */
+  key?: string;
+  on?: boolean;
+  /** Why it cannot be used now: the button is grey and says it. */
+  off?: string;
+  press(): void;
+}
+
+/** What the page can do for the shell. */
+export interface ShellHost {
+  /** The settings of what is in hand: turn, in a row, copy, undo... Asked at each drawing. */
+  hand?(): HandButton[];
+  /** The kind of path in hand, and another one. */
+  pathKind?(): PathKind | "canal" | null;
+  pickPath?(kind: PathKind | "canal"): void;
+  /** The bridges to come are high (boats pass under), and the other way. */
+  highBridge?(): boolean;
+  raiseBridges?(on: boolean): void;
+  /** Camera on a tile. */
+  look?(x: number, y: number): void;
+  zoom?(step: 1 | -1): void;
+  /** The game menu: pause, options, saves. */
+  menu?(): void;
+  options?(): void;
+  /** The beautiful effects: on now, and the switch. */
+  effects?: { on(): boolean; toggle(): void };
+  /** Keys of this page alone, shown with the others: [key, what it does]. */
+  keys?: [string, string][];
+  /** Leaves the game for the creative tools. */
+  create?(): void;
+}
+
+/** What a strip is drawn from. */
+export interface StripView {
+  s: GameState;
+  rules: Rules;
+  say: Say;
+  on: HudHandlers;
+  shell: ShellHost;
+  /** The tool in hand: a building, "path" or null. */
+  tool: string | null;
+}

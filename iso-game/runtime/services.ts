@@ -7,7 +7,7 @@
 // Each world has its own server client and browser database (the "default"
 // world keeps the game's historical ones).
 import type { MapStore } from "@iso-engine/map/store.ts";
-import type { GeneratorSource } from "@iso-engine/map/source.ts";
+import type { GeneratorSource } from "@iso-engine/generator/map/source.ts";
 import type { MapActions } from "@iso-engine/map/actions/mapActions.ts";
 import { createMapModel } from "@iso-game/runtime/mapModel.ts";
 import { MapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";
@@ -22,6 +22,7 @@ import {
 } from "@iso-game/map/persistence/db/mapWebDatabase.ts";
 import { GameState } from "@iso-game/runtime/state/gameState.ts";
 import { World } from "@iso-game/world/world.ts";
+import { GAME1_OPTIONS, type GameOptions } from "@iso-game/protocol/gameOptions.ts";
 import { BuildingActions } from "@iso-game/generators/building/buildingActions.ts";
 
 export type ServicesOptions = {
@@ -68,6 +69,8 @@ export type GameServices = {
   world: World;
   /** Player, mouse and view config. */
   state: GameState;
+  /** What the page asked for (`initWorker`); version 1 until then. */
+  options: GameOptions;
 };
 
 /** Build the services once, when the worker starts. */
@@ -99,5 +102,6 @@ export function createServices(opts: ServicesOptions = {}): GameServices {
     chunkSync,
     db: persistence.db,
     state: new GameState(),
+    options: { ...GAME1_OPTIONS },
   };
 }

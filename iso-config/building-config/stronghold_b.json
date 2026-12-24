@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "name": "Hazard Stronghold",
+  "description": "Three nested fences with a gate outside, a two-storey core and a two-storey wing, tunnels to the doors and the yard, strict corners and doors. Look: hazard.",
+  "game": true,
+  "graph": "stronghold",
+  "layers": {
+    "0": { "kit3d": { "kit": "yard_hazard" } },
+    "H2": { "kit3d": { "kit": "house_hazard", "colors": "hazard", "storeys": 2 } },
+    "F": { "kit3d": { "kit": "fence_hazard" } },
+    "F2": { "kit3d": { "kit": "fence_hazard" } },
+    "F3": { "kit3d": { "kit": "fence_hazard" } },
+    "H": { "kit3d": { "kit": "house_hazard", "colors": "hazard-2" } },
+    "HW": { "kit3d": { "kit": "house_hazard", "colors": "hazard", "storeys": 2 } },
+    "CL": { "kit3d": { "kit": "corridor_panel", "colors": "hazard" } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 15, "target": "H2", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 30, "target": "H", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 24, "target": "HW", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 25, "target": "CL", "bias": "focus", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 1050, "select": "edgeDistance", "margin": 5, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
+    ],
+    "sizes": [{ "name": "small", "grow": 80 }, { "name": "medium", "grow": 110 }, { "name": "large", "grow": 150 }]
+  }
+}

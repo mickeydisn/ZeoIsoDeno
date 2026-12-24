@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "town",
+  "style": "lowpoly",
+  "description": "Town: a market stall with a cloth roof and goods. 2 x 1.",
+  "palette": {},
+  "params": {
+    "piece": "bourgade_stall"
+  }
+}
