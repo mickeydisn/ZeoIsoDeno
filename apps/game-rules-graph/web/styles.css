@@ -1,11 +1,9 @@
 /* Tech tree graph: theme and controls come from lib/css; only the graph page here. */
 body { overflow: hidden; }
 .g-app { display: grid; grid-template: auto 1fr / 190px 1fr 370px; height: 100vh; }
-.g-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 12px; border-bottom: 1px solid var(--line); }
-.g-top h1 { font-size: 16px; margin: 0 8px 0 0; }
-.g-top input[type="search"] { width: 240px; }
-.g-top select { width: auto; }
-.spacer { flex: 1; }
+.g-app > .top { grid-column: 1 / -1; gap: 8px; padding-block: 8px; }
+.params input[type="search"] { width: 260px; }
+.params select { width: auto; }
 .g-filters, .g-side { overflow: auto; padding: 10px; background: var(--surface); }
 .g-filters { border-right: 1px solid var(--line); }
 .g-side { border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 16px; }

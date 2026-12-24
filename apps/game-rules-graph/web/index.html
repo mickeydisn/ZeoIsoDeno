@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tech tree graph</title>
+  <!-- no icon file: without this the browser asks for /favicon.ico and gets a 404 -->
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./lib/css/theme.css">
   <link rel="stylesheet" href="./lib/css/base.css">
   <link rel="stylesheet" href="./styles.css">
@@ -11,20 +13,30 @@
 </head>
 <body>
 <div class="g-app">
-  <header class="g-top">
-    <h1>Tech tree graph</h1>
-    <input type="search" id="search" list="searchList" placeholder="Search name or id, then Enter">
-    <datalist id="searchList"></datalist>
-    <select id="mode" title="Layout"><option value="lanes">By age</option><option value="depth">By dependency depth</option></select>
-    <select id="depth" title="Highlight depth"><option value="99">All links</option><option value="1">1 step</option><option value="2">2 steps</option></select>
-    <button id="btnFit">Fit</button>
-    <button id="btnCheck">Check tree</button>
-    <span class="spacer"></span>
-    <button id="btnNew">New…</button>
-    <button id="btnUndo" disabled>Undo</button>
-    <button id="btnReload">Reload</button>
-    <button id="btnSave" class="primary" disabled>Save</button>
-    <span id="status" class="status" role="status">Loading…</span>
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <h1>Tech tree graph</h1>
+        <p>The rules of the game, to read, check and edit.</p>
+      </div>
+      <div class="actions">
+        <button id="btnNew">New…</button>
+        <button id="btnUndo" disabled>Undo</button>
+        <button id="btnReload">Reload</button>
+        <button id="btnSave" class="primary" disabled>Save</button>
+      </div>
+    </div>
+    <div class="top-row">
+      <div class="params">
+        <input type="search" id="search" list="searchList" placeholder="Search name or id, then Enter">
+        <datalist id="searchList"></datalist>
+        <select id="mode" title="Layout"><option value="lanes">By age</option><option value="depth">By dependency depth</option></select>
+        <select id="depth" title="Highlight depth"><option value="99">All links</option><option value="1">1 step</option><option value="2">2 steps</option></select>
+        <button id="btnFit">Fit</button>
+        <button id="btnCheck">Check tree</button>
+      </div>
+      <div class="status" id="status" role="status">Loading…</div>
+    </div>
   </header>
   <aside class="g-filters">
     <h2>Ages</h2><div id="ageFilter"></div>
