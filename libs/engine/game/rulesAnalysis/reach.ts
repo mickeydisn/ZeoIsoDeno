@@ -167,8 +167,11 @@ export function buildModel(rules: Rules, opts: AnalyzeOptions): Model {
       add("has:launch", { needs: [key("build", pad.id), ...ids(rules.launch.needs), ...(rules.parts ?? []).map((p) => ask(p.fixed, 1))] });
     }
   }
+  // planets.ts: the launch is over, a pad stands, and the fuel is in the reserves (the pad only takes its own needs)
+  for (const b of rules.builds) if (b.role === "depot") add("has:depot", { needs: [key("build", b.id)] });
   for (const p of rules.planets ?? []) {
-    add(`planet:${p.id}`, { needs: ["has:launch", ...(rules.travel ? [ask(rules.travel.item, rules.travel.fuel)] : [])] });
+    const t = rules.travel;
+    add(`planet:${p.id}`, { needs: t ? ["has:launch", ...(t.fuel ? ["has:depot", ask(t.item, t.fuel)] : [])] : ["never:the rules have no `travel`"] });
     p.harvest?.forEach((h) => harvest(h, [`planet:${p.id}`]));
   }
 
@@ -260,6 +263,53 @@ function fixpoint(rules: Rules, ways: Map<string, Way[]>): { reach: Map<string, 
 
 /** A node as a message says it. */
 export const said = (node: string) => node.startsWith("never:") ? node.slice(6) : node.replace(/^lasting:/, "a lasting source of item:");
+
+/** The kinds of node that are things of the rules (the others are steps of the reasoning). */
+export const KINDS = ["item", "recipe", "build", "unlock", "order", "objective", "age", "planet"];
+const kindOf = (node: string) => node.slice(0, node.indexOf(":"));
+/** The id an issue names a node by; null for a step of the reasoning. */
+export function publicId(node: string): string | null {
+  const n = node.replace(/^lasting:/, "item:");
+  if (!KINDS.includes(kindOf(n))) return null;
+  return kindOf(n) === "age" ? n : n.slice(n.indexOf(":") + 1);
+}
+
+/** What an unreachable node waits for. */
+export function blockers(m: Pick<Model, "ways" | "reach">, node: string): string[] {
+  const top = Math.max(0, ...[...m.reach.values()].map((r) => Number(r.firstAge)));
+  return [...new Set((m.ways.get(node) ?? []).flatMap((w) => {
+    const lacks = w.needs.filter((n) => !m.reach.has(n));
+    if ((w.age ?? 0) > top) lacks.push(key("age", w.age!));
+    return lacks;
+  }))].filter((n) => n !== node);
+}
+
+/**
+ * The root causes of the unreachable nodes. A circle (or a single thing) that waits for nothing outside itself
+ * is a root; everything that waits for it, directly or not, is its consequence.
+ */
+export function rootFinder(m: Pick<Model, "ways" | "reach">): (node: string) => string[] {
+  const roots = new Map<string, string[]>();
+  const index = new Map<string, number>(), low = new Map<string, number>(), stack: string[] = [];
+  const visit = (v: string) => {
+    index.set(v, index.size);
+    low.set(v, index.get(v)!);
+    stack.push(v);
+    for (const w of blockers(m, v)) {
+      if (!index.has(w)) visit(w);
+      if (!roots.has(w)) low.set(v, Math.min(low.get(v)!, low.get(w)!));
+    }
+    if (low.get(v) !== index.get(v)) return;
+    const group = stack.splice(stack.indexOf(v));
+    const own = [...new Set(group.flatMap((n) => publicId(n) ?? []))];
+    const below = [...new Set(group.flatMap((n) => blockers(m, n)).filter((n) => !group.includes(n)).flatMap((n) => roots.get(n) ?? []))];
+    for (const n of group) roots.set(n, below.length ? below : own);
+  };
+  return (node) => {
+    if (!index.has(node)) visit(node);
+    return roots.get(node)!;
+  };
+}
 
 /** The groups of unreachable nodes that wait for one another (Tarjan). */
 export function cycles(ways: Map<string, Way[]>, reach: Map<string, Reach>): string[][] {

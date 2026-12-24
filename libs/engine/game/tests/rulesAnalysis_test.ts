@@ -1,7 +1,8 @@
 /** The static analysis of the rules, one small rules file per check; the real files are only run through it. */
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { checkRules, DEFAULT_SETTINGS, REQUIRED_TEXTS } from "../rules.ts";
-import { analyzeFiles } from "../rulesAnalysis/files.ts";
+import { STEPS } from "../../../web/gameUi/tutorial.ts";
+import { analyzeFiles, readPhaseFiles } from "../rulesAnalysis/files.ts";
 import { analyzePhases, analyzeRules, type Analysis, type TutorialStepDef } from "../rulesAnalysis/mod.ts";
 
 type Obj = Record<string, any>;
@@ -149,4 +150,72 @@ Deno.test("analysis: it runs on the rules of the game", async () => {
   const a = await analyzeFiles();
   assert(a.stats.items > 0 && a.stats.tutorialSteps > 0);
   assertEquals(a, await analyzeFiles());
+});
+
+/** The sound game with a rocket and one other world, where gold lies. */
+function space(r: Obj) {
+  r.items.push(item("fuel"), item("gold"), item("crown"));
+  r.recipes.push({ id: "fuel", name: "f", at: "hand", in: [s("wood")], out: s("fuel"), seconds: 1 }, { id: "crown", name: "c", at: "hand", in: [s("gold")], out: s("crown"), seconds: 1 });
+  r.builds.push(build("pad", { role: "launchpad" }), build("store", { role: "depot", capacity: 10 }), build("shrine", { cost: [s("crown")] }));
+  r.launch = { seconds: 10, needs: [s("plank")] };
+  r.planets = [{ id: "moon", name: "m", text: "m", map: "m", harvest: [{ sheet: "Rock", gives: s("gold", 4), hits: 1, regrow: 60 }] }];
+  r.travel = { item: "fuel", fuel: 5, cargo: 10, flightFuel: 1, flightCargo: 1 };
+}
+
+Deno.test("analysis: another world is had only through the rocket", () => {
+  const a = run(space);
+  assertEquals([a.issues, a.reachability["planet:moon"].reachable, a.reachability.crown.reachable], [[], true, true]);
+  for (const cut of [(r: Obj) => delete r.travel, (r: Obj) => delete r.launch, (r: Obj) => r.builds = r.builds.filter((b: Obj) => b.id !== "store"), (r: Obj) => r.recipes.splice(1, 1)]) {
+    const b = run((r) => (space(r), cut(r)));
+    has(b, "unreachable_planet", "moon");
+    assert(!b.reachability.gold.reachable && !b.reachability.shrine.reachable);
+  }
+  has(run((r) => (space(r), r.planets[0].without = ["nowhere"])), "dangling_reference", "nowhere");
+});
+
+const roots = (a: Analysis) => a.issues.filter((i) => !i.causedBy);
+/** Every id named as a cause is the subject of a root, and roots come first. */
+function sound(a: Analysis) {
+  const named = new Set(roots(a).flatMap((i) => i.refs));
+  assertEquals(a.issues.flatMap((i) => i.causedBy ?? []).filter((id) => !named.has(id)), []);
+  assertEquals(a.issues.slice(0, roots(a).length), roots(a));
+  assertEquals(a.stats.consequences, a.issues.length - roots(a).length);
+}
+
+Deno.test("analysis: what follows from a broken thing names it", () => {
+  const a = run((r) => (space(r), r.recipes.splice(0, 1)));
+  sound(a);
+  // two things are broken: nothing makes planks, and an objective asks for the recipe that is gone
+  assertEquals(roots(a).map((i) => i.code).sort(), ["dangling_reference", "never_producible"]);
+  assertEquals(a.issues.find((i) => i.code === "unreachable_build" && i.refs.includes("shrine"))!.causedBy, ["plank"]);
+  assertEquals(a.stats.rootErrors, 2);
+  const b = run((r) => {
+    r.items.push(item("iron"));
+    r.builds.push(build("forge", { role: "table", cost: [s("iron")] }), build("shed", { cost: [s("iron")] }));
+    r.recipes.push({ id: "iron", name: "i", at: "forge", in: [s("wood")], out: s("iron"), seconds: 1 });
+  });
+  sound(b);
+  assertEquals(roots(b).map((i) => i.code), ["dependency_cycle"]);
+});
+
+Deno.test("analysis: the reader and the checks name a broken thing once", () => {
+  const first = base();
+  first.items.push(item("ghost"));
+  first.builds.push(build("shed", { cost: [s("ghost")] }), build("hole", { cost: [s("nothing")] }));
+  const a = analyzePhases({ a: first });
+  assertEquals(a.issues.filter((i) => i.message.includes("ghost") && !i.causedBy).map((i) => i.code), ["never_producible"]);
+  assertEquals(a.issues.filter((i) => i.message.includes("nothing\"")).map((i) => i.code), ["dangling_reference"]);
+});
+
+Deno.test("analysis: the count of things out of reach follows the issues", () => {
+  const a = run((r) => r.items.push(item("alone")));
+  assertEquals([a.stats.unreachable, a.issues.map((i) => i.code)], [0, ["isolated_item"]]);
+});
+
+Deno.test("analysis: a removed recipe of the game has few roots", async () => {
+  const files = await readPhaseFiles() as Record<string, Obj>;
+  for (const p of Object.values(files)) if (p.recipes) p.recipes = p.recipes.filter((x: Obj) => x.id !== "tablet");
+  const a = analyzePhases(files, { tutorial: STEPS });
+  sound(a);
+  assert(a.stats.rootErrors < 5 && a.stats.consequences > 100, JSON.stringify(roots(a)));
 });

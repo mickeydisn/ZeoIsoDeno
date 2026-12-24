@@ -11,6 +11,11 @@ export interface Issue {
   refs: string[];
   /** The age the first ref belongs to, when it has one ("2"). */
   age?: string;
+  /**
+   * Set when this issue only follows from others: the ids of the roots (bare ids, "age:N" for an age), each of
+   * them in the `refs` of an issue without `causedBy`. Absent: the issue is a root.
+   */
+  causedBy?: string[];
 }
 
 export interface Reach {
@@ -52,7 +57,12 @@ export interface Stats {
   errors: number;
   warnings: number;
   infos: number;
+  /** Things with an `unreachable_*`, `never_producible`, `order_unachievable` or `goal_unachievable` issue (an isolated item is not one). */
   unreachable: number;
+  planets: number;
+  /** Errors without `causedBy`, and issues with one (`errors` still counts both). */
+  rootErrors: number;
+  consequences: number;
 }
 
 export interface Analysis {
@@ -61,14 +71,14 @@ export interface Analysis {
   issues: Issue[];
   stats: Stats;
   /**
-   * Keyed `kind:id` (item, recipe, build, unlock, objective, order, age) and also by the bare id of the rules
-   * JSON; when several kinds share an id, the bare key is the first of item, build, recipe, unlock, objective, order.
+   * Keyed `kind:id` (item, recipe, build, unlock, objective, order, age, planet) and also by the bare id of the rules
+   * JSON; when several kinds share an id, the bare key is the first of item, build, recipe, unlock, objective, order, planet.
    */
   reachability: Record<string, Reach>;
 }
 
-export type Emit = (severity: Severity, code: string, message: string, refs: string[], age?: number) => void;
+export type Emit = (severity: Severity, code: string, message: string, refs: string[], age?: number, causedBy?: string[]) => void;
 
-export type Kind = "item" | "recipe" | "build" | "unlock" | "objective" | "order" | "age";
+export type Kind = "item" | "recipe" | "build" | "unlock" | "objective" | "order" | "age" | "planet";
 
 export type { Rules };

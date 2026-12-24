@@ -2,20 +2,25 @@
 import { isObject } from "../../core/json.ts";
 import { DEFAULT_SETTINGS } from "../rulesDefaults.ts";
 import { OBJECTIVE_LINES, type ObjectiveDef, type Stack } from "../types.ts";
-import { conditionNeeds, cycles, key, type Model, said } from "./reach.ts";
+import { blockers, conditionNeeds, cycles, key, KINDS, type Model, publicId, rootFinder, said } from "./reach.ts";
 import type { AnalyzeOptions, Emit, Rules } from "./types.ts";
 
 const bare = (node: string) => node.startsWith("age:") ? node : node.slice(node.indexOf(":") + 1);
-const KINDS = ["item", "recipe", "build", "unlock", "order", "objective", "age"];
 
 /** What the reader of the rules found (rules.ts): it drops a bad entry, so these come first. */
-export function readerIssues(emit: Emit, problems: string[]) {
+export function readerIssues(emit: Emit, problems: string[], raw: unknown) {
+  const goals = rawGoals(raw);
   for (const p of problems) {
     const code = / twice|empty or twice/.test(p) ? "duplicate_id" : /unknown (item|build|recipe|unlock|research|planet|biome)|does not exist/.test(p) ? "dangling_reference" : "rules_check";
     const ref = /^(?:item|build|recipe|unlock|objective|part) ([\w-]+)/.exec(p)?.[1] ?? /"([\w-]+)"/.exec(p)?.[1];
-    emit("error", code, p, ref ? [ref] : []);
+    // the objective the reader drops for it: what breaks in its chain names it
+    const goal = goals[Number(/^objectives\[(\d+)\]/.exec(p)?.[1] ?? NaN)]?.id;
+    emit("error", code, p, [...new Set([ref, goal].filter((x): x is string => !!x))]);
   }
 }
+
+const rawGoals = (raw: unknown): { id: string; line?: string; planet?: string }[] =>
+  isObject(raw) && Array.isArray(raw.objectives) ? raw.objectives : [];
 
 /** References the reader does not check. */
 export function extraReferences(emit: Emit, rules: Rules, raw: unknown) {
@@ -27,6 +32,7 @@ export function extraReferences(emit: Emit, rules: Rules, raw: unknown) {
   const need = (kind: keyof typeof has, id: unknown, where: string, from: string) => {
     if (typeof id === "string" && !has[kind].has(id)) emit("error", "dangling_reference", `${where}: unknown ${kind} "${id}"`, [from, id]);
   };
+  for (const p of rules.planets ?? []) for (const b of p.without ?? []) need("build", b, `planet ${p.id} without`, p.id);
   for (const h of rules.harvest) need("unlock", h.bonus?.needs, `harvest ${h.sheet}/${h.label ?? ""} bonus.needs`, h.bonus?.id ?? h.sheet);
   for (const b of rules.builds) {
     need("build", b.near?.of, `build ${b.id} near.of`, b.id);
@@ -79,12 +85,25 @@ function consumers(rules: Rules): Set<string> {
   return out;
 }
 
+/**
+ * The roots to name on an issue about `ids` that waits for `lacks`; undefined when it is a root itself.
+ * A thing inside a root circle follows from it: the `dependency_cycle` issue is the root.
+ */
+function causes(find: (node: string) => string[], lacks: string[], ids: string[]): string[] | undefined {
+  const all = [...new Set(lacks.flatMap(find))];
+  const others = all.filter((x) => !ids.includes(x));
+  return others.length ? all : undefined;
+}
+
 export function itemChecks(emit: Emit, rules: Rules, m: Model) {
   const used = consumers(rules);
+  const asked = new Set([...m.ways.values()].flat().flatMap((w) => w.needs).filter((n) => n.startsWith("lasting:")));
+  for (const o of rules.objectives) conditionNeeds(rules, o.when, m.ask).forEach((n) => n.startsWith("lasting:") && asked.add(n));
   for (const i of rules.items) {
     const sources = m.ways.get(key("item", i.id))?.length ?? 0, isUsed = used.has(i.id) || !!i.tool;
     if (!sources && !used.has(i.id)) emit("warning", "isolated_item", `item "${i.id}" is linked to nothing: no source and no use`, [i.id]);
     else if (!sources) emit("error", "never_producible", `item "${i.id}" is asked for but nothing produces it`, [i.id]);
+    else if (asked.has(`lasting:${i.id}`) && !m.ways.has(`lasting:${i.id}`)) emit("error", "never_producible", `item "${i.id}" is only given once, and more of it is asked for than that`, [i.id]);
     else if (!isUsed) emit("warning", "never_used", `item "${i.id}" can be had but no rule uses it`, [i.id]);
   }
 }
@@ -96,6 +115,7 @@ export function unreachable(emit: Emit, rules: Rules, m: Model, opts: AnalyzeOpt
     ...rules.unlocks.flatMap((u) => u.age ? [[key("unlock", u.id), u.age] as const] : []),
     ...(rules.orders ?? []).map((o) => [key("order", o.id), o.age] as const),
   ]);
+  const find = rootFinder(m);
   const why = (node: string) => {
     const list = m.ways.get(node) ?? [];
     if (!list.length) return "nothing gives it";
@@ -108,25 +128,32 @@ export function unreachable(emit: Emit, rules: Rules, m: Model, opts: AnalyzeOpt
   for (const node of m.ways.keys()) {
     const kind = node.slice(0, node.indexOf(":"));
     if (!KINDS.includes(kind) || kind === "objective" || m.reach.has(node)) continue;
+    // goalChecks tells of an order no building serves
+    if (kind === "order" && (rules.orders ?? []).some((o) => key("order", o.id) === node && !m.automatic.has(o.item))) continue;
     // an item with no source is told by itemChecks; a wreck is not built
     if (kind === "item" && !m.ways.get(node)!.length) continue;
     if (kind === "build" && opts.wreck === false && rules.builds.find((b) => key("build", b.id) === node)?.salvage) continue;
-    emit("error", `unreachable_${kind}`, `${kind} "${bare(node)}" can never be had: ${why(node)}`, [bare(node)], kind === "age" ? Number(node.slice(4)) : ageOf.get(node));
+    emit("error", `unreachable_${kind}`, `${kind} "${bare(node)}" can never be had: ${why(node)}`, [bare(node)], kind === "age" ? Number(node.slice(4)) : ageOf.get(node), causes(find, blockers(m, node), [publicId(node)!]));
   }
   for (const group of cycles(m.ways, m.reach)) {
     const named = [...new Set(group.map((n) => n.replace(/^lasting:/, "item:")).filter((n) => KINDS.includes(n.slice(0, n.indexOf(":")))))];
-    if (named.length > 1) emit("error", "dependency_cycle", `these wait for one another: ${named.reverse().join(" -> ")}`, [...new Set(named.map(bare))]);
+    const refs = [...new Set(named.map(bare))];
+    if (named.length > 1) emit("error", "dependency_cycle", `these wait for one another: ${named.reverse().join(" -> ")}`, refs, undefined, causes(find, group, refs));
   }
 }
 
 /** The chains of objectives (three lines, per planet) and the orders of the capsule. */
-export function goalChecks(emit: Emit, rules: Rules, m: Model) {
+export function goalChecks(emit: Emit, rules: Rules, m: Model, raw: unknown) {
   const byId = new Map(rules.objectives.map((o) => [o.id, o]));
+  const find = rootFinder(m);
   const ageOf = (o: ObjectiveDef) => Number(m.reach.get(key("objective", o.id))?.firstAge ?? NaN);
+  const dropped = rawGoals(raw).filter((g) => !byId.has(g.id));
   for (const o of rules.objectives) {
     if (m.reach.has(key("objective", o.id))) continue;
-    const missing = [...conditionNeeds(rules, o.when, m.ask), ...(o.planet ? [`planet:${o.planet}`] : [])].filter((n) => !m.reach.has(n)).map(said);
-    emit("error", "goal_unachievable", `objective "${o.id}" (line ${o.line}) can never be done: ${missing.join(", ")}; the line stops there`, [o.id]);
+    const missing = blockers(m, key("objective", o.id));
+    emit("error", "goal_unachievable", `objective "${o.id}" (line ${o.line}) can never be done: ${missing.map(said).join(", ")}; the line stops there`, [o.id], undefined,
+      // a condition that can never hold ("never:") is the objective's own fault
+      causes(find, missing.filter((n) => !n.startsWith("never:")), [o.id]));
   }
   for (const planet of new Set(rules.objectives.map((o) => o.planet))) {
     for (const line of OBJECTIVE_LINES) {
@@ -134,7 +161,10 @@ export function goalChecks(emit: Emit, rules: Rules, m: Model) {
       const named = new Set(mine.map((o) => o.next));
       const chain: ObjectiveDef[] = [];
       for (let o = mine.find((x) => !named.has(x.id)); o && !chain.includes(o); o = o.next ? byId.get(o.next) : undefined) chain.push(o);
-      for (const o of mine) if (!chain.includes(o)) emit("error", "goal_orphan", `objective "${o.id}" (line ${line}) is never shown: the chain does not lead to it`, [o.id]);
+      const gone = dropped.filter((g) => g.line === line && g.planet === planet).map((g) => g.id);
+      for (const o of mine) {
+        if (!chain.includes(o)) emit("error", "goal_orphan", `objective "${o.id}" (line ${line}) is never shown: the chain does not lead to it`, [o.id], undefined, gone.length ? gone : undefined);
+      }
       // a step that needs a later age than the one right after it holds that one back
       for (let i = 1; i < chain.length; i++) {
         const before = chain[i - 1], o = chain[i], age = ageOf(before), then = ageOf(o);
@@ -147,20 +177,22 @@ export function goalChecks(emit: Emit, rules: Rules, m: Model) {
     if (!(`quest_help_${type}` in rules.texts)) emit("info", "missing_text", `no text "quest_help_${type}" for the quest journal`, [`quest_help_${type}`]);
   }
   for (const o of rules.orders ?? []) {
-    if (!m.automatic.has(o.item)) emit("error", "order_unachievable", `order "${o.id}" asks for a rate of "${o.item}", which no building brings in`, [o.id, o.item], o.age);
+    if (!m.automatic.has(o.item)) emit("error", "order_unachievable", `order "${o.id}" asks for a rate of "${o.item}", which no building brings in`, [o.id, o.item], o.age, causes(find, [`auto:${o.item}`], [o.id]));
     if (!o.plans.length) emit("warning", "order_without_plan", `order "${o.id}" offers no research: it is never shown`, [o.id], o.age);
   }
 }
 
 /** The steps of the tutorial, which runs in the first age only (libs/web/gameUi/tutorial.ts). */
-export function tutorialChecks(emit: Emit, rules: Rules, m: Model, opts: AnalyzeOptions) {
+export function tutorialChecks(emit: Emit, rules: Rules, m: Model, opts: AnalyzeOptions, raw: unknown) {
   const steps = opts.tutorial ?? [];
   if (!steps.length) return;
   const byId = new Map(rules.objectives.map((o) => [o.id, o]));
   const chain: string[] = [];
   const minute = rules.objectives.filter((o) => o.line === "minute" && !o.planet), named = new Set(minute.map((o) => o.next));
   for (let o = minute.find((x) => !named.has(x.id)); o && !chain.includes(o.id); o = o.next ? byId.get(o.next) : undefined) chain.push(o.id);
+  const dropped = rawGoals(raw).filter((g) => g.line === "minute" && !g.planet && !byId.has(g.id)).map((g) => g.id);
   const seen = new Set<string>();
+  const find = rootFinder(m);
   let at = -1;
   for (const st of steps) {
     if (seen.has(st.id)) emit("error", "duplicate_id", `tutorial step "${st.id}" twice`, [st.id], 1);
@@ -170,7 +202,8 @@ export function tutorialChecks(emit: Emit, rules: Rules, m: Model, opts: Analyze
     }
     if (st.quest) {
       const i = chain.indexOf(st.quest);
-      if (i < 0) emit("error", "tutorial_dangling", `tutorial step "${st.id}" follows "${st.quest}", which is not in the minute line`, [st.id, st.quest], 1);
+      if (i < 0) emit("error", "tutorial_dangling", `tutorial step "${st.id}" follows "${st.quest}", which is not in the minute line`, [st.id, st.quest], 1,
+        dropped.length && rawGoals(raw).some((g) => g.id === st.quest) ? dropped : undefined);
       else if (i < at) emit("warning", "tutorial_order", `tutorial step "${st.id}" comes after steps whose objectives follow "${st.quest}" in the chain`, [st.id, st.quest], 1);
       else at = i;
     }
@@ -183,7 +216,7 @@ export function tutorialChecks(emit: Emit, rules: Rules, m: Model, opts: Analyze
       const node = `${kind}:${id}`;
       if (!m.ways.has(node)) emit("error", "tutorial_dangling", `tutorial step "${st.id}": unknown ${kind} "${id}"`, [st.id, id], 1);
       else if (m.reach.get(node)?.firstAge !== String(rules.age)) {
-        emit("error", "tutorial_unachievable", `tutorial step "${st.id}": ${kind} "${id}" cannot be had in the first age`, [st.id, id], rules.age);
+        emit("error", "tutorial_unachievable", `tutorial step "${st.id}": ${kind} "${id}" cannot be had in the first age`, [st.id, id], rules.age, m.reach.has(node) ? undefined : causes(find, [node], [st.id]));
       }
     }
   }
