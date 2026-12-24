@@ -14,6 +14,7 @@ import { quarterOf, WATER_ARRIVAL } from "./quarters.ts";
 import { rankOf } from "./city.ts";
 import type { Ctx } from "./ctx.ts";
 // life systems
+import { freeHelper, helpAtWork, stroll } from "./lively.ts";
 import { gearFactor } from "./tools.ts";
 import { crewSkill, stepTrades } from "./skills.ts";
 import { levelSpeed } from "./levels.ts";
@@ -21,7 +22,7 @@ import { findHaul, stepHauler } from "./builders.ts";
 import { stepFar } from "./far.ts";
 import { nightFactor } from "./light.ts";
 import { needsFactor } from "./needs.ts";
-import { buildOn } from "./building.ts";
+import { buildOn, waitingStage } from "./building.ts";
 import { random } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { regrowOf, seedComing, seedsOf } from "./nourriture.ts";
@@ -79,6 +80,8 @@ export function stepCitizens(c: Ctx, dt: number) {
   arrivals(c);
   // life: the post workers far from a crowd are computed by rate
   const far = { piece: pieceSeconds, take: takeFromGround };
+  const before = c.s.time - dt, lively = c.rules.settings.lively;
+  if (lively && Math.floor(c.s.time) !== Math.floor(before)) freeHelper(c, findSite);
   for (const cit of c.s.citizens) if (!stepFar(c, cit, dt, far)) stepCitizen(c, cit, dt);
   stepTrades(c, dt);
   stepWorkshops(c, dt);
@@ -196,14 +199,17 @@ function buildersOf(c: Ctx): number {
   return n;
 }
 
-/** A citizen without a job goes to the nearest building site where nobody helps yet. */
+/** A citizen without a job goes to the nearest building site where nobody helps yet (or not enough people, see lively.ts). */
 function findSite(c: Ctx, cit: Citizen) {
   const s = c.s;
-  const reach = buildersOf(c) > 1 ? HELP_REACH_FAR : HELP_REACH;
+  const lively = c.rules.settings.lively, most = lively?.sites ?? 1;
+  const reach = lively?.reach ?? (buildersOf(c) > 1 ? HELP_REACH_FAR : HELP_REACH);
+  // a great work that waits for its materials or its feast: one person is enough
+  const stopped = (p: Placed) => { const def = buildOf(c.rules, p.build); return !!def?.stages && (waitingStage(def, p) || p.progress >= 0.99); };
   let best: { p: Placed; route: Point[] } | null = null;
   let bestLen = Infinity;
   for (const p of s.placed) {
-    if (p.built || p.due || s.citizens.some((z) => z.at === p.id && (z.phase === "toSite" || z.phase === "build"))) continue;
+    if (p.built || p.due || s.citizens.filter((z) => z.at === p.id && (z.phase === "toSite" || z.phase === "build")).length >= (stopped(p) ? 1 : most)) continue;
     const to = centerOf(p), here = { x: cit.x, y: cit.y };
     const d = Math.hypot(to.x - here.x, to.y - here.y);
     const linked = routeBetween(c, cit.home, p.id);
@@ -240,6 +246,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       cit.timer = 0;
       findJob(c, cit);
       if (cit.job === null && !findHaul(c, cit)) findSite(c, cit);
+      if (set.lively && cit.job === null && cit.phase === "idle" && !helpAtWork(c, cit)) stroll(c, cit, set.lively.walk);
       return;
     }
     case "fetch":

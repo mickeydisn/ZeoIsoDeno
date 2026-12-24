@@ -205,8 +205,11 @@ export class Brain {
       const priority = (stock < 12 && minutes > 0) || item === "wood" ? 2 : 1;
       for (const q of list) {
         const far = dist(q, p.land.camp) > CAMP;
-        const crew = far ? (minutes > 0 ? placesOf(def) : 0) : Math.min(this.crewOf(def), Math.max(0, Math.ceil(rest - 0.15)));
+        // where people help by themselves (lively.ts), a building nobody asked anything of goes on, up to a small stock, as a player leaves it
+        const spare = !!p.rules.settings.lively && !far && stock < 30 + 10 * this.age && (def.workshop?.in ?? []).every((c) => p.have(c.id) > 40);
+        let crew = far ? (minutes > 0 ? placesOf(def) : 0) : Math.min(this.crewOf(def), Math.max(0, Math.ceil(rest - 0.15)));
         rest -= crew;
+        if (!crew && spare) crew = 1;
         const set: Record<string, unknown> = {};
         if (!!q.conf?.off !== (crew === 0)) set.off = crew === 0;
         if (crew && (q.conf?.crew ?? 1) !== crew) set.crew = crew;

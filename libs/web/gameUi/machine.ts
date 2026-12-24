@@ -7,7 +7,7 @@
 import { GRADE_NAMES, gradeOf } from "@iso-engine/game/skills.ts";
 import { CAFE_WORK, shopClosed, SHOW_BREAD } from "@iso-engine/game/street.ts";
 import { h } from "../dom.ts";
-import { crewFactor, priorityOf, wantedOf } from "@iso-engine/game/conf.ts";
+import { askedOf, crewFactor, priorityOf, wantedOf } from "@iso-engine/game/conf.ts";
 import { flows, placesOf } from "@iso-engine/game/flows.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
@@ -87,7 +87,7 @@ export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed, fix
   out.push(h("div", { class: "keep-fix" }, repair ? h("button", { type: "button", class: "bx-change fix", onclick: () => fix!(repair.fix) }, repair.label) : null));
   const rest: HTMLElement[] = [h("p", { class: "bx-line keep-why" }, f.why ? say(f.why.code, f.why.vars) : "")];
   // several people go faster: a post adds them up, a workshop a little less
-  const wanted = wantedOf(def, p), speed = w ? crewFactor(Math.max(1, wanted)) : Math.max(1, wanted);
+  const wanted = askedOf(rules, def, p, people.length), speed = w ? crewFactor(Math.max(1, wanted)) : Math.max(1, wanted);
   const pace = promised(s, rules, def), most = Math.round((pace[0]?.n ?? 0) * speed * 10) / 10;
   if (most) {
     const now = f.producedPerMin, part = Math.min(1, now / most);

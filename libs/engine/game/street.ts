@@ -50,6 +50,15 @@ export function feteAsked(s: GameState, rules: Rules): { p: Placed; def: BuildDe
   return null;
 }
 
+/** Points of the feast a minute: one for each trade open. */
+const feteSpeed = (open: Record<Shop, number>) => Math.max(FETE_ALONE, SHOPS.filter((k) => open[k]).length);
+
+/** Minutes until the feast that is asked, at the pace of the shops open now; null when none is. */
+export function feteMinutes(s: GameState, rules: Rules): number | null {
+  const fete = feteAsked(s, rules);
+  return fete && Math.max(1, Math.ceil((fete.need - (s.city?.fete ?? 0)) * FETE_SECONDS / 60 / feteSpeed(openShops(s, rules))));
+}
+
 /** Once a game second, after the city: what the open shops give, and the feast. */
 export function stepShops(c: Ctx, finish: (c: Ctx, p: Placed, def: BuildDef) => void) {
   const { s, rules } = c, city = s.city;
@@ -67,7 +76,7 @@ export function stepShops(c: Ctx, finish: (c: Ctx, p: Placed, def: BuildDef) => 
   const fete = feteAsked(s, rules);
   if (!fete) return;
   if (city.fete === undefined) c.events.push({ type: "feteAsked", build: fete.def.id });
-  city.fete = Math.min(fete.need, (city.fete ?? 0) + Math.max(FETE_ALONE, SHOPS.filter((k) => open[k]).length) / FETE_SECONDS);
+  city.fete = Math.min(fete.need, (city.fete ?? 0) + feteSpeed(open) / FETE_SECONDS);
   if (city.fete >= fete.need - 1e-6) {
     city.fete = fete.need;
     finish(c, fete.p, fete.def);

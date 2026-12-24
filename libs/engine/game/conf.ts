@@ -30,6 +30,10 @@ export function wantedOf(def: BuildDef, p: Placed): number {
   return Math.min(places, p.conf?.crew ?? (def.role === "relay" ? places : Math.min(1, places)));
 }
 
+/** The same as the player sees it: where people help by themselves, those who are here (`here`) count too. */
+export const askedOf = (rules: Rules, def: BuildDef, p: Placed, here: number): number =>
+  rules.settings.lively && p.conf?.crew === undefined ? Math.min(placesOf(def), Math.max(wantedOf(def, p), here)) : wantedOf(def, p);
+
 /** Each person after the first counts for 80 % of one: two at a workshop make it 1.8 times faster. */
 export const crewFactor = (n: number): number => (n > 1 ? 1 + 0.8 * (n - 1) : Math.max(n, 0));
 
@@ -97,7 +101,7 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
     if (set.crew === null) delete conf.crew;
     else if (typeof set.crew !== "number" || !Number.isInteger(set.crew) || set.crew < 0) return { code: "unknown", vars: {} };
     else if (set.crew > places) return { code: "crew_too_big", vars: { build: def.name, n: places } };
-    else if (set.crew === normal) delete conf.crew; // the normal value clears it
+    else if (set.crew === normal && !rules.settings.lively) delete conf.crew; // the normal value clears it; where people help by themselves it says "no more than that"
     else conf.crew = set.crew;
   }
   if ("stopAt" in set && set.stopAt !== undefined) {

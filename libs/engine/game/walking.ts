@@ -217,6 +217,7 @@ export function release(c: Ctx, cit: Citizen) {
   if (post && post.worker === cit.id) post.worker = c.s.citizens.find((z) => z !== cit && z.job === post.id)?.id ?? null;
   delete cit.pinned;
   delete cit.quit;
+  delete cit.helps;
   delete cit.since;
   delete cit.stuck;
   delete cit.from;

@@ -29,8 +29,8 @@ export const villageRank = (people: number) => VILLAGE_STEPS.filter((n) => peopl
 /** What a village sends each time: its goods, once for each of its ranks. */
 export const villageGoods = (def: NeighbourDef, rank: number): Stack[] => def.gives.map((g) => ({ id: g.id, n: g.n * rank }));
 
-/** Without work and free to leave: not on a building site, not still on the way in. */
-export const jobless = (s: GameState): Citizen[] => s.citizens.filter((z) => z.job === null && z.at === undefined && z.phase !== "arriving");
+/** Without work, or a helper at a place that goes on without it, and free to leave: not on a building site, not still on the way in. */
+export const jobless = (s: GameState): Citizen[] => s.citizens.filter((z) => (z.job === null || z.helps) && z.at === undefined && z.phase !== "arriving");
 
 /** The foods to pay one group, or what is there when there is not enough. */
 function foodFor(s: GameState, rules: Rules, n: number): { food: Stack[]; have: number } {

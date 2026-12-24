@@ -36,7 +36,7 @@ export function noDepotWhy(c: Ctx, postId: number, item?: string): Why {
 /** The jobs of the camp: posts, workshops and relays (the carriers' base). */
 const JOB_ROLES: readonly string[] = ["post", "workshop", "relay", "school"];
 
-const jobsOf = (c: Ctx) => c.s.placed.filter((p) => p.built && !isOff(p) && (JOB_ROLES.includes(buildOf(c.rules, p.build)?.role ?? "") || !!buildOf(c.rules, p.build)?.shop));
+export const jobsOf = (c: Ctx) => c.s.placed.filter((p) => p.built && !isOff(p) && (JOB_ROLES.includes(buildOf(c.rules, p.build)?.role ?? "") || !!buildOf(c.rules, p.build)?.shop));
 
 /** Is there a place left at this building? As many people as wanted (see `conf.crew`): one, a relay all its places. */
 function isOpen(c: Ctx, p: Placed): boolean {
@@ -47,7 +47,7 @@ function isOpen(c: Ctx, p: Placed): boolean {
 const isStaffed = (c: Ctx, p: Placed) => c.s.citizens.some((z) => z.job === p.id);
 
 /** Why this citizen cannot take this job now, or null when it can (and the depot to use, for a post). */
-function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot: Placed | null } {
+export function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot: Placed | null } {
   const def = buildOf(c.rules, post.build)!;
   if (spanBetween(c, cit.home, post.id) === null) return { why: why("no_path_home", { build: def.name }) };
   if (def.role !== "post") return { depot: null };
@@ -116,6 +116,7 @@ export function takeJob(c: Ctx, cit: Citizen, post: Placed, depot: Placed | null
   if (def.role !== "relay" && (post.worker === null || !c.s.citizens.some((z) => z.id === post.worker))) post.worker = cit.id;
   cit.job = post.id;
   cit.since = c.s.time;
+  delete cit.helps;
   cit.carry = null; // what was left in the hands of a former job is not this job's
   cit.why = null;
   goTo(cit, "toPost", routeBetween(c, cit.home, post.id)!);

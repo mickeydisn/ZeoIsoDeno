@@ -400,6 +400,8 @@ export interface AgeDef {
 export interface Settings extends WorldSettings, LifeSettings {
   /** Tiles of one car of a train (2 by default): a game that draws its trains bigger passes more. */
   carTiles?: number;
+  /** People without work help by themselves, in a game that has it (off when absent, see lively.ts). */
+  lively?: { sites: number; reach: number; walk: number };
   bagSize: number;
   /** Tiles from the player to a plant, to a depot, to a build site. */
   harvestReach: number;
@@ -667,6 +669,8 @@ export interface Citizen {
   trip?: Trip | null;
   /** The player sent this one to its job: the automatic choice does not move it any more. */
   pinned?: true;
+  /** It took a free place beside others by itself: it leaves it for a building that has nobody (lively.ts). */
+  helps?: true;
   /** The crew was cut: it finishes what it carries, then leaves its job. */
   quit?: true;
   /** Game time it took its job (the last one to come is the first to go when the crew is cut). */
