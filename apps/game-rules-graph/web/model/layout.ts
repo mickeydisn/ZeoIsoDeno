@@ -7,7 +7,8 @@
  *          among the links of that age (an item made from two others is to their right).
  * "depth": no bands, the column is the depth in the whole tree.
  * Cycles are broken (a link back to a node on the current path is ignored for the depth).
- * Inside a column the nodes are ordered by type, then a few barycentre sweeps pull each node
+ * The steps come from the links given: give all of them, drawn or not, so that a link never goes back
+ * (a cycle excepted). Inside a column the nodes are ordered by type, then a few barycentre sweeps pull each node
  * next to its neighbours, to cut crossings.
  */
 import type { GraphEdge, GraphNode } from "./graph.ts";
@@ -49,10 +50,12 @@ export function depths(ids: string[], edges: { from: string; to: string }[]): Ma
 const typeRank = new Map<string, number>(NODE_TYPES.map((t, i) => [t, i]));
 
 /**
- * `aspect` (width / height of the screen): the bands are wrapped to fit it, a long chain of one age
- * going on under itself, the ages on several rows.
+ * `aspect` (width / height of the screen): the screen layout ("lanes" only): `pos` is then the centre of each node,
+ * and the bands of the ages are set to fit that shape. `late`: nodes shown for a moment, put in without moving
+ * the others (their links must be among `edges`).
  */
-export function layout(nodes: GraphNode[], edges: GraphEdge[], mode: LayoutMode = "lanes", aspect?: number): Layout {
+export function layout(all: GraphNode[], edges: GraphEdge[], mode: LayoutMode = "lanes", aspect?: number, late: ReadonlySet<string> = new Set()): Layout {
+  const nodes = all.filter((n) => !late.has(n.id));
   const ids = nodes.map((n) => n.id);
   const node = new Map(nodes.map((n) => [n.id, n]));
   const flow = edges.filter((e) => e.kind !== "age" && node.has(e.from) && node.has(e.to));
@@ -107,7 +110,14 @@ export function layout(nodes: GraphNode[], edges: GraphEdge[], mode: LayoutMode 
     }
   }
 
-  if (aspect && mode === "lanes") return wrapped(nodes, columns, lanes, ages, aspect);
+  if (aspect && mode === "lanes") {
+    const out = banded(columns, ages, all.filter((n) => late.has(n.id)), edges, aspect);
+    for (const n of all) {
+      const band = n.type === "age" ? out.lanes.find((l) => l.age === n.age) : undefined;
+      if (band) out.pos.set(n.id, { x: band.x + LANE_PAD / 2 + NODE_W / 2, y: band.y! + 8 });
+    }
+    return out;
+  }
 
   const pos = new Map<string, { x: number; y: number }>();
   let height = 0;
@@ -124,59 +134,99 @@ export function layout(nodes: GraphNode[], edges: GraphEdge[], mode: LayoutMode 
   return { pos, lanes, width: x, height: height + 40 };
 }
 
-/** Most columns side by side in one wrapped band. */
-const WRAP = 5;
+/** A step of an age: its nodes, top to bottom. */
+type Step = GraphNode[];
 
-function wrapped(nodes: GraphNode[], columns: { k: string; list: GraphNode[] }[], lanes: Layout["lanes"], ages: number[], aspect: number): Layout {
-  const own = ages.map((_, lane) => columns.filter((c) => Number(c.k.split(":")[0]) === lane).sort((a, b) => Number(a.k.split(":")[1]) - Number(b.k.split(":")[1])));
-  // each band alone: at most WRAP columns, a column deeper than `tall` going on beside, a line too long going on under
-  const bandsAt = (tall: number) =>
-    ages.map((age, lane) => {
-      const cut = own[lane].flatMap((c) => Array.from({ length: Math.ceil(c.list.length / tall) }, (_, i) => c.list.slice(i * tall, (i + 1) * tall)));
-      const at: { id: string; x: number; y: number }[] = [];
-      let top = 0, used = 1;
-      for (let i = 0; i < cut.length; i += WRAP) {
-        const line = cut.slice(i, i + WRAP);
-        used = Math.max(used, line.length);
-        line.forEach((list, j) => list.forEach((n, r) => at.push({ id: n.id, x: j * COL_W, y: top + r * ROW_H })));
-        top += Math.max(...line.map((l) => l.length)) * ROW_H + ROW_H / 2;
-      }
-      return { age, at, w: used * COL_W - (COL_W - NODE_W), h: Math.max(top, ROW_H) };
-    });
-  // the column height and the row width that draw the whole the largest on a screen of this shape
-  let bands = bandsAt(8), rowWidth = 0, best = 0;
-  for (let tall = 6; tall <= 30; tall++) {
-    const tried = bandsAt(tall);
-    for (let i = 0; i < tried.length; i++) {
-      let limit = 0;
-      for (let j = i; j < tried.length; j++) {
-        limit += tried[j].w + LANE_PAD * 2;
-        let x = 0, y = 0, high = 0, width = 0;
-        for (const b of tried) {
-          if (x && x + b.w + LANE_PAD > limit) (x = 0, y += high + LANE_PAD, high = 0);
-          high = Math.max(high, b.h + HEAD_H);
-          x += b.w + LANE_PAD * 2;
-          width = Math.max(width, x);
-        }
-        const scale = Math.min(aspect / width, 1 / (y + high));
-        if (scale > best) (best = scale, bands = tried, rowWidth = limit);
-      }
+/** Forward links of each node, both ways. */
+const linksOf = (edges: GraphEdge[]) => {
+  const preds = new Map<string, string[]>(), succs = new Map<string, string[]>();
+  for (const e of edges) {
+    (succs.get(e.from) ?? succs.set(e.from, []).get(e.from)!).push(e.to);
+    (preds.get(e.to) ?? preds.set(e.to, []).get(e.to)!).push(e.from);
+  }
+  return { preds, succs };
+};
+
+/**
+ * A node shown for a moment goes into the steps of its age without moving the others: after what it comes
+ * from and before what it feeds, at the bottom of that step, or in a step of its own when none is between.
+ */
+function insert(steps: Step[], n: GraphNode, { preds, succs }: ReturnType<typeof linksOf>): void {
+  const at = new Map(steps.flatMap((s, i) => s.map((m) => [m.id, i] as const)));
+  const of = (ids: string[] | undefined) => (ids ?? []).flatMap((id) => at.has(id) ? [at.get(id)!] : []);
+  // a neighbour on a cycle with it may stay on either side
+  const reaches = (from: string, to: string) => {
+    const seen = new Set([from]);
+    for (const id of seen) for (const next of succs.get(id) ?? []) seen.add(next);
+    return seen.has(to);
+  };
+  const after = Math.max(-1, ...of(preds.get(n.id)?.filter((p) => !reaches(n.id, p))));
+  const before = Math.min(Infinity, ...of(succs.get(n.id)?.filter((s) => !reaches(s, n.id))));
+  const i = after + 1;
+  if (i === before || before === 0) steps.splice(before, 0, [n]);
+  else if (i >= steps.length) steps.push([n]);
+  // fed by nothing here: just before what it feeds, not at the far left
+  else steps[after < 0 && before < Infinity ? before - 1 : i].push(n);
+}
+
+/**
+ * One band per age, each step a column: a band is never cut, so it reads left to right. The bands are set
+ * side by side and under each other so that the whole draws the largest on a screen of shape `aspect`.
+ */
+function banded(columns: { k: string; list: GraphNode[] }[], ages: number[], late: GraphNode[], edges: GraphEdge[], aspect: number): Layout {
+  const bands = new Map<number, Step[]>(ages.map((age, lane) => [
+    age,
+    columns.filter((c) => Number(c.k.split(":")[0]) === lane).sort((a, b) => Number(a.k.split(":")[1]) - Number(b.k.split(":")[1])).map((c) => [...c.list]),
+  ]));
+  const size = (steps: Step[]) => ({ w: Math.max(1, steps.length) * COL_W - (COL_W - NODE_W) + LANE_PAD, h: Math.max(1, ...steps.map((s) => s.length)) * ROW_H + HEAD_H });
+
+  // which ages share a row: chosen from the nodes of the filters alone, so a node shown for a moment changes nothing
+  const sizes = ages.map((a) => size(bands.get(a)!));
+  let rows: number[][] = [ages], best = 0;
+  for (let i = 0; i < sizes.length; i++) {
+    let limit = 0;
+    for (let j = i; j < sizes.length; j++) {
+      limit += sizes[j].w + LANE_PAD;
+      const tried: number[][] = [];
+      let x = 0, width = 0, height = 0, high = 0;
+      sizes.forEach((b, at) => {
+        if (!tried.length || x + b.w > limit) (tried.push([]), height += high, x = 0, high = 0);
+        tried.at(-1)!.push(ages[at]);
+        x += b.w + LANE_PAD;
+        high = Math.max(high, b.h + LANE_PAD);
+        width = Math.max(width, x);
+      });
+      const scale = Math.min(aspect / width, 1 / (height + high));
+      if (scale > best) (best = scale, rows = tried);
     }
   }
+
+  const links = linksOf(edges);
+  for (const n of [...late].sort((a, b) => a.id.localeCompare(b.id))) {
+    let steps = bands.get(n.age);
+    if (!steps) {
+      // an age the filters hide: a row of its own, where its number puts it
+      bands.set(n.age, steps = []);
+      const next = rows.findIndex((r) => r[0] > n.age);
+      rows.splice(next < 0 ? rows.length : next, 0, [n.age]);
+    }
+    if (n.type !== "age") insert(steps, n, links);
+  }
+
   const pos: Layout["pos"] = new Map();
-  const out: Layout["lanes"] = [];
-  let x = 0, y = 0, high = 0, width = 0;
-  for (const b of bands) {
-    if (x && x + b.w + LANE_PAD > rowWidth) (x = 0, y += high + LANE_PAD, high = 0);
-    out.push({ age: b.age, x, y, w: b.w + LANE_PAD, h: b.h + HEAD_H });
-    for (const p of b.at) pos.set(p.id, { x: x + LANE_PAD / 2 + p.x, y: y + HEAD_H - 10 + p.y });
-    high = Math.max(high, b.h + HEAD_H);
-    x += b.w + LANE_PAD * 2;
+  const lanes: Layout["lanes"] = [];
+  let y = 0, width = 0;
+  for (const row of rows) {
+    let x = 0, high = 0;
+    for (const age of row) {
+      const steps = bands.get(age)!, { w, h } = size(steps);
+      lanes.push({ age, x, y, w, h });
+      steps.forEach((step, i) => step.forEach((n, r) => pos.set(n.id, { x: x + LANE_PAD / 2 + i * COL_W + NODE_W / 2, y: y + HEAD_H - 10 + r * ROW_H })));
+      x += w + LANE_PAD;
+      high = Math.max(high, h);
+    }
     width = Math.max(width, x);
+    y += high + LANE_PAD;
   }
-  for (const n of nodes) {
-    const b = out.find((l) => l.age === n.age)!;
-    if (n.type === "age") pos.set(n.id, { x: b.x + LANE_PAD / 2, y: b.y! + 8 });
-  }
-  return { pos, lanes: out, width, height: y + high };
+  return { pos, lanes, width, height: y };
 }

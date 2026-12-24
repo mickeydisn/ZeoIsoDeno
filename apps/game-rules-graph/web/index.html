@@ -35,6 +35,7 @@
         <button id="btnResetLayout" title="Put the dots moved by hand back">Reset layout</button>
         <button id="btnFit">Fit</button>
         <button id="btnCheck">Check tree</button>
+        <button id="btnWarnings" type="button" aria-pressed="false" title="Show or hide the warnings of the tree check (errors always show)">Warnings</button>
       </div>
       <div class="status" id="status" role="status">Loading…</div>
     </div>
@@ -44,6 +45,7 @@
     <h2>Types</h2><div id="typeFilter"></div>
   </aside>
   <main class="g-stage"><svg id="svg"></svg>
+    <p id="emptyMsg" hidden></p>
     <canvas id="live" hidden></canvas>
     <div id="localBar" hidden>
       <button id="btnBack" type="button">← Back</button>
@@ -72,7 +74,7 @@
       <li><i class="key dot"></i>Colour: the type</li>
       <li><i class="key dot big"></i>Bigger: more links</li>
       <li><i class="key halo error">✕</i>Error</li>
-      <li><i class="key halo warning">!</i>Warning</li>
+      <li class="warn-only"><i class="key halo warning">!</i>Warning</li>
       <li><i class="key halo consequence"></i>Only a consequence</li>
       <li><i class="key line"></i>Link in the data</li>
       <li><i class="key line derived"></i>Through hidden nodes</li>

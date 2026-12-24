@@ -10,7 +10,8 @@ Alone: `deno run -A apps/game-rules-graph/serve.ts` (port 8100, `PORT` overrides
 ## Use it
 - On load: the buildings of age 1. Tick ages and types at the left (`All` / `None`).
 - Three views; `Columns` is the default, then the one last chosen is remembered:
-  - **Columns**: one band per age, boxes in layers, left to right. At rest each box keeps one link through hidden
+  - **Columns**: one band per age, one column per step, left to right, never wrapped; the links pass under the boxes. What would be too small to read
+    is not squeezed: drag to see the rest (`Fit` shows the whole). At rest each box keeps one link through hidden
     nodes, through its most particular material; hover or select for all of them.
   - **Map**: one titled region per age. Inside it, dots sit on a grid: a column per production step, related dots on
     neighbouring rows. `Order by` reorders them. Drag a dot to move it in its region (`Reset layout` puts all back);
@@ -20,9 +21,11 @@ Alone: `deno run -A apps/game-rules-graph/serve.ts` (port 8100, `PORT` overrides
 - Hover or click a node: its links come in (blue) and go out (amber), the rest fades.
 - **Local graph**: select a node, then `Focus` or key `F`: only it and its neighbours, depth 1-3, whatever the
   filters. `Back` or `Esc` returns.
-- Red or orange halo: a root error or warning. Dashed: only a consequence. `Problems only` keeps the problem nodes
-  and their neighbours. Clicking an issue flies to its node.
-- `Check tree` runs the analyzer (`libs/engine/game/rulesAnalysis`, tutorial steps included); it also runs on load.
+- **Errors always show** (red halo, list, card). **Warnings are hidden** until the `Warnings (N)` button is pressed
+  (remembered): orange halos, their lines and the info issues. Dashed: only a consequence.
+- `Problems only` keeps the nodes with a shown problem and their neighbours. Clicking an issue flies to its node.
+- `Check tree` runs the analyzer (`libs/engine/game/rulesAnalysis`, tutorial steps included) and says the errors and
+  the warning count; it also runs on load.
 
 ## The card (right panel)
 Picture, French name, type, age, the data's description, key facts with units, the issues of the node, then the related

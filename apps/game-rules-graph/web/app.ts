@@ -16,12 +16,14 @@ import { buildGraph, countBy, type Graph, type GraphNode } from "./model/graph.t
 import { type DrawLink, drawLinks, SHOW_ALL } from "./model/derived.ts";
 import { allAges, allTypes, defaultFilters, neighbourhood, visibleIds, withNeighbours } from "./model/filters.ts";
 import { frenchMessage } from "./model/names.ts";
-import { layout, NODE_H, NODE_W } from "./model/layout.ts";
+import { noProblemText, shownIssues, warningCount } from "./model/issues.ts";
+import { layout } from "./model/layout.ts";
 import { TYPE_LABEL } from "./model/links.ts";
 import { DEFAULT_SETTINGS, LiveView, type Settings } from "./live.ts";
 import { type Order, regionLayout } from "./model/regions.ts";
 import { GraphView, type Marks, type Scene, TYPE_COLOR } from "./view.ts";
 
+const WARNINGS_KEY = "game-rules-graph.warnings";
 // a new key when the default view changes: nothing stored before forces another
 const VIEW_KEY = "game-rules-graph.view.v3";
 
@@ -30,6 +32,8 @@ export class GraphPage {
   private graph!: Graph;
   private assets: Assets = new Map();
   private analysis: Analysis | null = null;
+  /** Warnings are hidden until asked for; errors always show. */
+  private warnings = localStorage.getItem(WARNINGS_KEY) === "on";
   private selected: string | null = null;
   private byKey = new Map<string, string[]>();
   private focus: string[] = [];
@@ -141,10 +145,13 @@ export class GraphPage {
     const box = document.querySelector("#svg")!.getBoundingClientRect();
     const aspect = Math.max(0.3, (box.width - 30) / Math.max(1, box.height - 50));
     if (mode === "columns") {
-      const edges = links.filter((l) => !l.common).map((l: DrawLink, i) => ({ id: String(i), from: l.from, to: l.to, kind: "link", field: -1, owner: l.to }));
-      const l = layout(nodes, edges, "lanes", aspect);
-      const pos = new Map([...l.pos].map(([id, p]) => [id, { x: p.x + NODE_W / 2, y: p.y + NODE_H / 2 }]));
-      return { ...base, pos, regions: l.lanes.map((b) => ({ age: b.age, label: ageName(b.age), x: b.x, y: b.y ?? 0, w: b.w, h: b.h ?? l.height })) };
+      // the steps come from every link, those on hover too; what is shown for a moment moves nothing
+      const own = this.filtered();
+      const late = new Set([...ids].filter((id) => !own.has(id)));
+      const all = late.size ? [...drawLinks(this.graph, own, "backbone"), ...links.filter((l) => late.has(l.from) || late.has(l.to))] : links;
+      const edges = all.map((l: DrawLink, i) => ({ id: String(i), from: l.from, to: l.to, kind: "link", field: -1, owner: l.to }));
+      const l = layout(nodes, edges, "lanes", aspect, late);
+      return { ...base, pos: l.pos, regions: l.lanes.map((b) => ({ age: b.age, label: ageName(b.age), x: b.x, y: b.y ?? 0, w: b.w, h: b.h ?? l.height })) };
     }
     // an age with few links of its own shows them all, common materials too: its chain stays readable
     const ageOf = new Map(nodes.map((n) => [n.id, n.age]));
@@ -173,12 +180,15 @@ export class GraphPage {
     if (this.local) byId("localName").textContent = this.graph.byId.get(this.local.id)?.label ?? "";
     const scene = this.scene();
     this.view.draw(scene);
+    const empty = byId("emptyMsg");
+    empty.hidden = !(byId<HTMLInputElement>("problemsOnly").checked && !this.local && !scene.nodes.length);
+    empty.textContent = noProblemText(this.warnings, warningCount(this.analysis?.issues ?? []));
     const derived = scene.links.filter((l) => l.derived && !l.common).length;
     const common = scene.links.filter((l) => l.common).length;
     byId("counts").textContent = `${scene.nodes.length} / ${this.graph.nodes.length} nodes, ${scene.links.length - common} links (${derived} through hidden nodes)` +
       (common ? `, ${common} more ${mode === "map" ? "through common materials " : ""}on hover` : "") +
       (this.graph.dangling.length ? `, ${this.graph.dangling.length} link(s) to a missing entry` : "") +
-      (scene.nodes.length ? "" : ". Nothing to show: tick an age and a type.");
+      (scene.nodes.length || byId<HTMLInputElement>("problemsOnly").checked ? "" : ". Nothing to show: tick an age and a type.");
     this.highlight();
   }
 
@@ -204,18 +214,32 @@ export class GraphPage {
     this.view.mark(marks);
   }
 
+  /** The issues the page shows now (model/issues.ts). */
+  private issues(): Issue[] {
+    return shownIssues(this.analysis?.issues ?? [], this.warnings);
+  }
+
+  private showWarningsButton(): void {
+    const button = byId("btnWarnings");
+    button.textContent = `Warnings (${warningCount(this.analysis?.issues ?? [])})`;
+    button.setAttribute("aria-pressed", String(this.warnings));
+    document.body.classList.toggle("no-warnings", !this.warnings);
+  }
+
   /** Which nodes are wrong themselves (roots), and which only follow from them. */
   private findProblems(): void {
     this.problems.clear();
     this.follows.clear();
-    for (const i of this.analysis?.issues ?? []) {
+    for (const i of this.issues()) {
       if (i.severity === "info") continue;
       for (const id of i.refs.flatMap((r) => this.resolve(r))) {
         if (i.causedBy) this.follows.add(id);
         else if (this.problems.get(id) !== "error") this.problems.set(id, i.severity);
       }
     }
-    for (const [ref, r] of Object.entries(this.analysis?.reachability ?? {})) if (!r.reachable && this.graph.byId.has(ref)) this.follows.add(ref);
+    // what cannot be reached is marked as a consequence, when something shown explains it
+    const reachability = this.issues().length ? this.analysis?.reachability : undefined;
+    for (const [ref, r] of Object.entries(reachability ?? {})) if (!r.reachable && this.graph.byId.has(ref)) this.follows.add(ref);
   }
 
   private check(): void {
@@ -225,18 +249,22 @@ export class GraphPage {
     } catch (e) {
       this.analysis = null;
       this.findProblems();
+      this.showWarningsButton();
       box.replaceChildren(h("h2", null, "Tree check"), h("p", { class: "unavailable" }, `The analyzer failed: ${(e as Error).message}. Nothing was checked.`));
       return;
     }
     const a = this.analysis;
     this.findProblems();
+    this.showWarningsButton();
+    const issues = this.issues();
+    if (!this.warnings && !issues.length) return void box.replaceChildren(h("p", { class: "tree-ok" }, "Tree check: no errors"));
     // roots listed, each with what follows from it folded under it (its lines are made when opened)
-    const roots = a.issues.filter((i) => !i.causedBy);
+    const roots = issues.filter((i) => !i.causedBy);
     const under = new Map<Issue, Issue[]>();
     const rootOf = new Map<string, Issue>();
     for (const r of roots) for (const ref of r.refs) if (!rootOf.has(ref)) rootOf.set(ref, r);
     const orphans: Issue[] = [];
-    for (const i of a.issues) {
+    for (const i of issues) {
       if (!i.causedBy) continue;
       const r = i.causedBy.map((c) => rootOf.get(c)).find((x) => x);
       if (r) (under.get(r) ?? under.set(r, []).get(r)!).push(i);
@@ -256,10 +284,10 @@ export class GraphPage {
       };
       return d;
     };
-    const warnings = roots.filter((i) => i.severity === "warning").length;
+    const warnings = warningCount(issues);
     box.replaceChildren(
       h("h2", null, "Tree check"),
-      h("p", null, `${a.ok ? "OK" : "Problems found"}: ${a.stats.rootErrors} root error(s), ${warnings} warning(s), ${a.stats.consequences} consequence(s)`),
+      h("p", null, `${a.ok ? "OK" : "Problems found"}: ${a.stats.rootErrors} root error(s), ${this.warnings ? `${warnings} warning(s), ` : ""}${issues.filter((i) => i.causedBy).length} consequence(s)`),
       ...(onHidden ? [h("p", { class: "hidden-count" }, `${onHidden} on hidden nodes (click an issue to show it)`)] : []),
       h("p", { class: "note" }, a.stats.tutorialSteps ? `Tutorial checked: ${a.stats.tutorialSteps} steps. Objectives: ${a.stats.objectives}, orders: ${a.stats.orders}.` : "Tutorial NOT checked."),
       ...roots.flatMap((r) => {
@@ -377,7 +405,7 @@ export class GraphPage {
     const box = byId("details");
     const card = id ? buildCard({ graph: this.graph, files: this.files, assets: this.assets }, id) : null;
     if (!card) return this.overview(box);
-    const issues = (this.analysis?.issues ?? []).filter((i) => i.refs.some((r) => this.resolve(r).includes(card.id))).map((i) => this.issueLine(i));
+    const issues = this.issues().filter((i) => i.refs.some((r) => this.resolve(r).includes(card.id))).map((i) => this.issueLine(i));
     renderCard(box, { assets: this.assets, go: (x) => this.go(x), peek: (x) => this.view.peek(x), focus: (x) => this.enterLocal(x) }, card, issues);
     box.parentElement!.scrollTop = 0;
   }
@@ -394,11 +422,11 @@ export class GraphPage {
       ])),
       h("h2", null, "How to read it"),
       h("ul", { class: "help-list" }, ...[
-        "Left to right: what is needed first, then what depends on it.",
+        "Left to right: what is needed first, then what depends on it. Drag to see the rest, Fit for the whole.",
         "Colour: the type. Dashed line: through nodes the filters hide.",
         "Hover a node: blue comes in, amber goes out.",
         "Click a node for its card; F (or Focus) keeps only its neighbours.",
-        "Red or orange halo: an error or a warning of the tree check below.",
+        `${this.warnings ? "Red or orange halo: an error or a warning" : "Red halo: an error"} of the tree check below.`,
       ].map((t) => h("li", null, t))),
     );
   }
@@ -440,12 +468,15 @@ export class GraphPage {
   }
 
   private bind(): void {
-    byId("btnFit").onclick = () => this.view.fit();
+    byId("btnFit").onclick = () => this.view === this.svgView ? this.svgView.fit(true) : this.live.fit();
     byId("btnCheck").onclick = () => {
       this.check();
       this.highlight();
       byId("checks").scrollIntoView();
-      this.status(this.analysis ? "Tree checked" : "Not checked: the analyzer failed", this.analysis ? "" : "error");
+      const a = this.analysis;
+      if (!a) return this.status("Not checked: the analyzer failed", "error");
+      const count = warningCount(a.issues);
+      this.status(`Tree checked: ${a.stats.rootErrors} error(s), ${count} warning(s)`, a.stats.rootErrors ? "error" : "ok");
     };
     byId("btnReload").onclick = () => void this.load();
     const find = () => {
@@ -472,6 +503,15 @@ export class GraphPage {
       if (e.key === "Escape" && !typing) this.leaveLocal();
     });
     byId("problemsOnly").onchange = () => this.filtersChanged();
+    byId("btnWarnings").onclick = () => {
+      this.warnings = !this.warnings;
+      localStorage.setItem(WARNINGS_KEY, this.warnings ? "on" : "off");
+      this.focus = [];
+      this.check();
+      this.redraw();
+      if (byId<HTMLInputElement>("problemsOnly").checked) this.view.fit();
+      this.renderDetails();
+    };
     let resize: ReturnType<typeof setTimeout> | undefined;
     addEventListener("resize", () => {
       clearTimeout(resize);

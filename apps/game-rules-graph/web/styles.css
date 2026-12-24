@@ -12,7 +12,7 @@ body { overflow: hidden; }
 .note { color: var(--muted); font-size: 12px; margin: 8px 0; }
 .g-stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 #svg { width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; }
-.g-counts { position: absolute; left: 8px; bottom: 4px; margin: 0; font-size: 12px; color: var(--muted); }
+.g-counts { position: absolute; left: 8px; bottom: 4px; margin: 0; padding: 1px 6px; background: var(--bg); border-radius: var(--radius-sm); font-size: 12px; color: var(--muted); }
 .lane { fill: rgba(255,255,255,.025); stroke: var(--line); vector-effect: non-scaling-stroke; }
 .region { fill: rgba(226,165,58,.05); stroke: rgba(226,165,58,.25); vector-effect: non-scaling-stroke; }
 .region-label { fill: var(--accent); font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
@@ -40,6 +40,10 @@ body { overflow: hidden; }
 .node.consequence :is(.dot, .box) { stroke: #c27a6e; stroke-width: 3; stroke-dasharray: 4 3; }
 .node.selected :is(.dot, .box), .node.focus :is(.dot, .box) { stroke: #fff; stroke-width: 4; stroke-dasharray: none; }
 #svg.has-focus .node:not(.lit) { opacity: .16; }
+/* columns: the links pass under the boxes, so a faded box fades its content and stays opaque */
+#svg.columns.has-focus .node:not(.lit) { opacity: 1; }
+#svg.columns.has-focus .node:not(.lit) :is(text, .bar) { opacity: .2; }
+#svg.columns.has-focus .node:not(.lit) .box { stroke-opacity: .2; }
 #svg.has-focus .edge { opacity: .03; }
 #screen { pointer-events: none; }
 .halo { fill: none; stroke-width: 3.5; }
@@ -132,3 +136,7 @@ button.chip:hover { border-color: var(--accent); }
 .open-name { font-size: 12px; color: var(--muted); }
 .open-app > div { display: flex; flex-direction: column; align-items: flex-start; }
 .open-app a { font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+#btnWarnings[aria-pressed="true"] { background: var(--warn); border-color: var(--warn); color: #1c0d06; box-shadow: inset 0 2px 5px rgba(0,0,0,.45); }
+body.no-warnings .legend .warn-only { display: none; }
+#emptyMsg { position: absolute; top: 45%; left: 0; right: 0; margin: 0; text-align: center; color: var(--muted); pointer-events: none; }
+.tree-ok { margin: 0; font-size: 13px; color: var(--muted); }

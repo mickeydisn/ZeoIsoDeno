@@ -16,6 +16,7 @@ import { defaultFilters, neighbourhood, visibleIds } from "../web/model/filters.
 import { Simulation } from "../web/model/sim.ts";
 import { crossings, type Order, regionLayout } from "../web/model/regions.ts";
 import { ALL_NAMES, labelBox, labelLines } from "../web/model/labels.ts";
+import { noProblemText, shownIssues, warningCount } from "../web/model/issues.ts";
 import { frenchMessage } from "../web/model/names.ts";
 
 const realFiles = async (): Promise<PhaseFiles> =>
@@ -422,4 +423,77 @@ Deno.test("columns, the default view: first of the selector, one hidden link per
   const g = buildGraph(await realFiles());
   const rest = drawLinks(g, visibleIds(g, defaultFilters()), "backbone").filter((l) => l.derived && !l.common);
   assertEquals(new Set(rest.map((l) => l.to)).size, rest.length);
+});
+
+/** The columns as the page lays them out: the filters' nodes, and `shown` put in for a moment. */
+const columnsOf = (g: ReturnType<typeof buildGraph>, own: Set<string>, shown: string[] = [], aspect = 1.55) => {
+  const ids = new Set([...own, ...shown]), late = new Set(shown);
+  const links = drawLinks(g, ids, "backbone");
+  const all = late.size ? [...drawLinks(g, own, "backbone"), ...links.filter((l) => late.has(l.from) || late.has(l.to))] : links;
+  const edges = all.map((l, i) => ({ id: String(i), from: l.from, to: l.to, kind: "link", field: -1, owner: l.to }));
+  return { links, ...layout(g.nodes.filter((n) => ids.has(n.id)), edges, "lanes", aspect, late) };
+};
+const columnSets = (g: ReturnType<typeof buildGraph>) =>
+  ([[[1], ["build"]], [[1, 2, 3], ["build"]], [[1, 2, 3], ["build", "item", "recipe", "unlock"]]] as const).map(([ages, types]) =>
+    visibleIds(g, { ages: new Set(ages), types: new Set(types) }));
+
+/** Every drawn link inside an age goes to a later column, unless it closes a cycle. */
+const forward = (g: ReturnType<typeof buildGraph>, l: ReturnType<typeof columnsOf>) => {
+  const inner = l.links.filter((x) => g.byId.get(x.from)!.age === g.byId.get(x.to)!.age);
+  const next = new Map<string, string[]>();
+  for (const x of inner) (next.get(x.from) ?? next.set(x.from, []).get(x.from)!).push(x.to);
+  for (const x of inner) {
+    if (l.pos.get(x.from)!.x < l.pos.get(x.to)!.x) continue;
+    const seen = new Set([x.to]);
+    for (const id of seen) for (const n of next.get(id) ?? []) seen.add(n);
+    assert(seen.has(x.from), `backward: ${x.from} > ${x.to}`);
+  }
+};
+
+Deno.test("columns: the steps of an age stay on one row, and links go forward (ages 1-3)", async () => {
+  const g = buildGraph(await realFiles());
+  for (const own of columnSets(g)) {
+    for (const aspect of [1.55, 1.2, 0.8]) {
+      const l = columnsOf(g, own, [], aspect);
+      for (const band of l.lanes) {
+        const at = [...own].filter((id) => g.byId.get(id)!.age === band.age).map((id) => l.pos.get(id)!);
+        // every column starts at the top of its band: none goes on under another
+        const top = Math.min(...at.map((p) => p.y));
+        for (const x of new Set(at.map((p) => p.x))) assertEquals(Math.min(...at.filter((p) => p.x === x).map((p) => p.y)), top);
+      }
+      forward(g, l);
+    }
+  }
+});
+
+Deno.test("columns: a node shown for a moment moves no other (ages 1-3)", async () => {
+  const g = buildGraph(await realFiles());
+  for (const own of columnSets(g)) {
+    const before = columnsOf(g, own);
+    const hidden = ["recipe:rope", "item:plank", "unlock:hotte", "objective:m_wood", "item:wood", "planet:lune"].filter((id) => !own.has(id));
+    for (const id of hidden) {
+      const after = columnsOf(g, own, [id]);
+      for (const age of new Set([...own].map((i) => g.byId.get(i)!.age))) {
+        const ids = [...own].filter((i) => g.byId.get(i)!.age === age);
+        const column = (l: typeof after) => {
+          const xs = [...new Set(ids.map((i) => l.pos.get(i)!.x))].sort((a, b) => a - b);
+          const top = Math.min(...ids.map((i) => l.pos.get(i)!.y));
+          return ids.map((i) => [i, xs.indexOf(l.pos.get(i)!.x), l.pos.get(i)!.y - top]);
+        };
+        assertEquals(column(after), column(before), `${id}, age ${age}`);
+      }
+      assert(after.pos.has(id), id);
+      forward(g, after);
+    }
+  }
+});
+
+Deno.test("warnings are hidden until asked for; errors and what follows from them always show", () => {
+  const i = (code: string, severity: "error" | "warning" | "info", refs: string[], causedBy?: string[]) => ({ code, severity, refs, causedBy });
+  const all = [i("e", "error", ["a"]), i("w", "warning", ["b"]), i("n", "info", ["c"]), i("fromE", "warning", ["d"], ["a"]), i("fromW", "warning", ["f"], ["b"])];
+  assertEquals(shownIssues(all, false).map((x) => x.code), ["e", "fromE"]);
+  assertEquals(shownIssues(all, true), all);
+  assertEquals(warningCount(all), 1);
+  assertEquals(noProblemText(false, 10), "No errors. Turn on Warnings to see 10 warnings.");
+  assertEquals(noProblemText(true, 0), "No problems in the tree.");
 });

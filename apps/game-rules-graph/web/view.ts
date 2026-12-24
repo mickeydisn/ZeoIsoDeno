@@ -8,7 +8,7 @@ import type { DrawLink } from "./model/derived.ts";
 import { inside } from "./model/regions.ts";
 import { ALL_NAMES, labelLines, labelWidth, LINE_H } from "./model/labels.ts";
 import type { GraphNode } from "./model/graph.ts";
-import { NODE_H, NODE_W } from "./model/layout.ts";
+import { COL_W, NODE_H, NODE_W, ROW_H } from "./model/layout.ts";
 
 const NS = "http://www.w3.org/2000/svg";
 export const TYPE_COLOR: Record<string, string> = {
@@ -50,6 +50,31 @@ function el(tag: string, attrs: Record<string, string | number>, parent: Element
   return e;
 }
 
+/**
+ * A link of the columns, in the gaps: to the next column a curve in the space between, further (or back) out into
+ * that space, along the space between two rows, and in from the left of its end. Links of one source share their way.
+ */
+function route(a: { x: number; y: number }, b: { x: number; y: number }): string {
+  const x1 = a.x + NODE_W / 2, x2 = b.x - NODE_W / 2, gap = COL_W - NODE_W;
+  if (x2 > x1 && x2 - x1 <= gap + 1) return `M${x1},${a.y} C${(x1 + x2) / 2},${a.y} ${(x1 + x2) / 2},${b.y} ${x2},${b.y}`;
+  // the space between two rows, on the side it comes from: the rows of the ages side by side are the same
+  const across = b.y + (a.y < b.y ? -ROW_H / 2 : ROW_H / 2);
+  const pts = [[x1, a.y], [x1 + gap / 3, a.y], [x1 + gap / 3, across], [x2 - gap / 3, across], [x2 - gap / 3, b.y], [x2, b.y]];
+  let d = `M${x1},${a.y}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const c = pts[i];
+    const cut = (o: number[]) => {
+      const len = Math.hypot(o[0] - c[0], o[1] - c[1]), k = len ? Math.min(8, len / 2) / len : 0;
+      return `${c[0] + (o[0] - c[0]) * k},${c[1] + (o[1] - c[1]) * k}`;
+    };
+    d += ` L${cut(pts[i - 1])} Q${c[0]},${c[1]} ${cut(pts[i + 1])}`;
+  }
+  return `${d} L${x2},${b.y}`;
+}
+
+/** The smallest zoom the columns take by themselves: names still read. */
+const READABLE = 0.75;
+
 export class GraphView {
   nodeEls = new Map<string, SVGElement>();
   private x = 0;
@@ -64,6 +89,8 @@ export class GraphView {
   private litLinks: { link: DrawLink; dir: "up" | "down" }[] = [];
   private world: SVGElement;
   private over: SVGElement;
+  /** Columns: the highlighted links are under the boxes, so that no name is struck through. */
+  private under: SVGElement | null = null;
   private screen: SVGElement;
   private queued = false;
   /** Dots put somewhere by hand (map): they stay there until "Reset layout". */
@@ -150,8 +177,7 @@ export class GraphView {
     const a = this.scene!.pos.get(l.from), b = this.scene!.pos.get(l.to);
     if (!a || !b) return null;
     if (this.scene!.mode === "columns") {
-      const x1 = a.x + NODE_W / 2, x2 = b.x - NODE_W / 2, c = Math.max(40, Math.abs(x2 - x1) / 2);
-      return { d: `M${x1},${a.y} C${x1 + c},${a.y} ${x2 - c},${b.y} ${x2},${b.y}`, end: { x: x2, y: b.y }, angle: 0 };
+      return { d: route(a, b), end: { x: b.x - NODE_W / 2, y: b.y }, angle: 0 };
     }
     // the map reads left to right: out of the right side, into the left side
     const ra = this.scene!.radius(l.from), rb = this.scene!.radius(l.to) + 1;
@@ -217,6 +243,8 @@ export class GraphView {
       (this.out.get(l.from) ?? this.out.set(l.from, []).get(l.from)!).push(l);
       (this.in.get(l.to) ?? this.in.set(l.to, []).get(l.to)!).push(l);
     }
+    this.under = map ? null : el("g", {}, this.world);
+    this.svg.classList.toggle("columns", !map);
     const age = new Map(scene.nodes.map((n) => [n.id, n.age]));
     for (const l of shown) {
       const p = this.path(l);
@@ -308,14 +336,16 @@ export class GraphView {
   /** The highlighted links, with their arrows, above the faded ones. */
   private drawOver(): void {
     this.over.replaceChildren();
+    this.under?.replaceChildren();
+    const layer = this.under ?? this.over;
     for (const { link, dir } of this.litLinks) {
       const p = this.path(link);
       if (!p) continue;
-      const path = el("path", { class: `hl ${dir}${link.derived ? " derived" : ""}`, d: p.d }, this.over);
+      const path = el("path", { class: `hl ${dir}${link.derived ? " derived" : ""}`, d: p.d }, layer);
       el("title", {}, path).textContent = link.via.join(", ");
       const s = 9 / Math.max(this.k, 0.3), a = p.angle;
       const corner = (t: number) => `${p.end.x - Math.cos(a + t) * s},${p.end.y - Math.sin(a + t) * s}`;
-      el("path", { class: `arrow ${dir}`, d: `M${p.end.x},${p.end.y} L${corner(0.45)} L${corner(-0.45)} Z` }, this.over);
+      el("path", { class: `arrow ${dir}`, d: `M${p.end.x},${p.end.y} L${corner(0.45)} L${corner(-0.45)} Z` }, layer);
     }
   }
 
@@ -415,7 +445,11 @@ export class GraphView {
     }
   }
 
-  fit(): void {
+  /**
+   * The whole drawing in view. The columns are never scaled below a readable size on their own: what does not
+   * fit is then reached by dragging (`everything`, the Fit button: all of it, however small).
+   */
+  fit(everything = false): void {
     if (!this.scene) return;
     const pts = [...this.scene.pos.values()];
     const r = this.svg.getBoundingClientRect();
@@ -435,8 +469,15 @@ export class GraphView {
     const side = legend?.open ? legend.offsetWidth + 8 : 0;
     const w = r.width - side - (map ? 30 : 10), h = r.height - (map ? 50 : 60);
     this.k = Math.min(map ? 2.2 : 1.3, w / (x1 - x0), h / (y1 - y0));
+    const fits = this.k;
+    if (!map && !everything) this.k = Math.max(READABLE, this.k);
     this.x = (r.width - side) / 2 - (x0 + x1) / 2 * this.k;
     this.y = (r.height - 20) / 2 - (y0 + y1) / 2 * this.k;
+    // too large for the screen: from its start, not from its middle
+    if (this.k > fits) {
+      if ((x1 - x0) * this.k > w) this.x = 10 - x0 * this.k;
+      if ((y1 - y0) * this.k > h) this.y = 24 - y0 * this.k;
+    }
     this.apply();
   }
 
