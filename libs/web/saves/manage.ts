@@ -7,6 +7,7 @@ import { games } from "../gameUi/games.ts";
 import { autoKey } from "../gameUi/saves.ts";
 import { ISO2_MAP, landOfId } from "./browserIso2.ts";
 import { type Entry, labelKey, type PanelContext } from "./entries.ts";
+import type { SavesContext } from "./gameSaves.ts";
 
 export async function rename(c: PanelContext, e: Entry, name: string): Promise<void> {
   const id = e.local?.id ?? e.file?.id;
@@ -49,9 +50,10 @@ export function deleteWords(e: Entry): string[] {
   return ["This save is removed from the browser.", copy];
 }
 
-export async function remove(c: PanelContext, e: Entry): Promise<void> {
+/** `client` is only used for a file row: the game's own list gives none. */
+export async function remove(c: SavesContext & { client?: PanelContext["client"] }, e: Entry): Promise<void> {
   if (!canDelete(e)) throw new Error("This one cannot be deleted here.");
-  if (e.kind === "file") return void await c.client.remove(e.game, e.file!.id);
+  if (e.kind === "file") return void await c.client!.remove(e.game, e.file!.id);
   if (e.kind === "named") {
     await c.saves.remove(e.game, e.local!.id);
     return await c.saves.setNote(e.key, undefined);

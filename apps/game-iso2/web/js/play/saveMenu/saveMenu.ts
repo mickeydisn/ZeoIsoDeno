@@ -45,7 +45,6 @@ export function saveMenu(jeu: GameIso, store: KeyedStore): PageMenus {
         playing: () => (jeu.session ? land() : null),
         shown: () => iso2Land(jeu.worldId(), jeu.free),
         current: () => jeu.lands!.current(),
-        erase: (code) => jeu.lands!.erase(code),
         picture: async (code) => (await jeu.lands!.draw({ code })).picture,
         load: (save, copy) => load(save.name, saves, save.id, copy),
         restore: (name, at, content, copy) => load(name, { load: () => saves.put(at, content, copy) }, "", copy),

@@ -4,13 +4,15 @@
  * of the "Iso game 2" table of Game World (libs/web/saves/entries.ts): same saves, names and order.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
+import { lineIcon } from "../../../../../../libs/web/icons.ts";
+import { remove } from "../../../../../../libs/web/saves/manage.ts";
 import type { PageWindow } from "../../../../../../libs/web/gameUi/pageEntries.ts";
 import { contentHash, type Iso2Content, type Land, type SaveMeta } from "../../../../../../libs/engine/saves/format.ts";
 import { type Entry, iso2Rows } from "../../../../../../libs/web/saves/entries.ts";
 import { browserContext, type GameSaves } from "../../../../../../libs/web/saves/gameSaves.ts";
 import { sameLand } from "../../../../../../libs/web/saves/flow.ts";
-import { button, confirm, whereLine } from "./parts.ts";
-import { dateWords, errorWords, factWords, keptName, keptWords, landWords, NO_STORAGE, WHERE_LIST } from "./words.ts";
+import { confirm, whereLine } from "./parts.ts";
+import { dateWords, eraseWords, errorWords, factWords, keptName, keptWords, landWords, NO_STORAGE, WHERE_LIST } from "./words.ts";
 
 export interface GamesNow {
   /** The land of the game in progress, or null (none yet). */
@@ -19,8 +21,6 @@ export interface GamesNow {
   shown(): Land;
   /** The land "Continuer" takes up: it is not erased. */
   current(): string;
-  /** The game of a land and its autosaves. */
-  erase(code: string): void;
   /** The small picture of a land. */
   picture(code: string): Promise<string>;
   /** Puts a named save in the browser and goes into it. Resolves with a sentence only when it could not. */
@@ -77,6 +77,24 @@ export async function listWindow(win: PageWindow, saves: GameSaves, game: GamesN
     void ask(e);
   }
 
+  function askErase(e: Entry): void {
+    const land = e.land!, running = e.kind === "play" && sameLand(land, game.shown());
+    const continued = e.kind === "play" && !land.free && land.code === game.current();
+    const erase = async () => {
+      let failed = "";
+      const open = await win.erase(running, async () => {
+        try {
+          await remove(context, e);
+        } catch (error) {
+          // without the storage of the named saves a game is still erased; only its name note cannot be
+          if (!refused) failed = errorWords(error);
+        }
+      });
+      if (open) again(failed);
+    };
+    confirm(win, eraseWords(e.kind, e.name, { continued, running, free: !!land.free }), ["Oui, effacer", () => void erase()], ["Non", () => again()]);
+  }
+
   function row(e: Entry): HTMLElement {
     const land = e.land!, code = land.code, now = e.kind === "play" && sameLand(land, game.shown());
     const map = h("img", { class: "ng-map", attrs: { alt: "", width: "48", height: "48" } }) as HTMLImageElement;
@@ -93,13 +111,8 @@ export async function listWindow(win: PageWindow, saves: GameSaves, game: GamesN
     const main = h("button", { type: "button", class: `zm-btn sv-row${now ? " sv-now" : ""}`, dataset: { key: e.key }, disabled: !!e.problem || !code, onclick: () => open(e) },
       h("b", {}, e.name),
       h("span", {}, h("span", { class: "sv-kind" }, KINDS[e.kind] ?? ""), ` · ${details}`));
-    const box = h("div", { class: "sv-item" }, map, main);
-    // the game in progress is not erased from under the player's feet
-    if (e.kind === "play" && !land.free && code && code !== game.current() && !now) {
-      box.append(button("Effacer", () => confirm(win, [`Effacer pour toujours «\u00a0${e.name}\u00a0» et ses sauvegardes automatiques ?`],
-        ["Oui, effacer", () => (game.erase(code), again())], ["Non", () => again()]), "small"));
-    }
-    return box;
+    const trash = h("button", { type: "button", class: "zm-btn sv-trash", title: `Effacer «\u00a0${e.name}\u00a0»`, attrs: { "aria-label": `Effacer «\u00a0${e.name}\u00a0»` }, onclick: () => askErase(e) }, lineIcon("trash", 20));
+    return h("div", { class: "sv-item" }, map, main, trash);
   }
 
   const list = h("div", { class: "zs-scroll sv-list" },

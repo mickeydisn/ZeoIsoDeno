@@ -14,6 +14,11 @@ export interface PageWindow {
   openSaves(): void;
   /** Goes into the game of this land of this browser, as "Mes parties" does; the game now played: back to it. */
   playGame(code: string, free: boolean): void;
+  /**
+   * Erases a game by `run`. `running`: it is the one under the screens, put away before; from the pause menu
+   * the title follows. False: the window is closed.
+   */
+  erase(running: boolean, run: () => Promise<void>): Promise<boolean>;
   /** Takes up an autosave of the game now played, as "Sauvegardes" does. `back`: the player said no. */
   loadAuto(slot: number, back: () => void): void;
 }

@@ -60,6 +60,19 @@ export function keptWords(target: Pick<SaveMeta, "land" | "hash">, held: SaveCon
   return `${what} est d'abord gardée dans tes sauvegardes, sous le nom «\u00a0${copy}\u00a0».${stays}`;
 }
 
+/** The question before a row is erased, then what goes. `continued`: the one "Continuer" takes up. */
+export function eraseWords(kind: string, name: string, game: { continued: boolean; running: boolean; free: boolean }): string[] {
+  const ask = `Effacer pour toujours «\u00a0${name}\u00a0» ?`;
+  if (kind === "named") return [ask, "Cette sauvegarde est retirée de ce navigateur. Les parties en cours ne changent pas."];
+  if (kind === "auto") return [ask, "Cette sauvegarde automatique est retirée de ce navigateur. La partie elle-même ne change pas."];
+  const which = game.continued
+    ? ["C'est la partie en cours, celle que «\u00a0Continuer\u00a0» reprend."]
+    : game.free && game.running
+    ? ["C'est ta partie «\u00a0Tout débloqué\u00a0» en cours."]
+    : [];
+  return [ask, ...which, "La partie et ses sauvegardes automatiques sont effacées. Les sauvegardes nommées restent."];
+}
+
 export function errorWords(error: unknown): string {
   const e = error as Error;
   // a full storage may come as it is, or said by the store of the saves

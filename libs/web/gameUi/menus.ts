@@ -223,15 +223,18 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     }
     const s = savedGame();
     const minutes = s ? Math.max(1, Math.round(s.time / 60)) : 0;
-    titleMeta.textContent = s ? `Partie en cours : ${minutes} min de jeu, âge ${s.age}, ${s.citizens.length} habitant${s.citizens.length > 1 ? "s" : ""}.` : "Aucune partie gardée dans ce navigateur.";
     const where = s && jeu.rules ? whereIWas(s, jeu.rules, readLook(store, worldId()).name) : [];
-    if (where.length) titleMeta.replaceChildren(...where.map((line) => h("span", { class: "ng-where" }, line, h("br", {}))));
-    // the land behind the menu is the one of the game in progress: said, so a new one is not taken for it
-    if (jeu.lands) titleMeta.append(h("span", { class: "ng-where" }, h("br", {}), `Carte : ${landName(jeu.lands.current())}. Une nouvelle partie a sa propre carte.`));
+    const short = s ? `${minutes} min de jeu, âge ${s.age}, ${s.citizens.length} habitant${s.citizens.length > 1 ? "s" : ""}.` : "";
+    const line = (text: string, cls = "") => h("span", { class: `ng-where ${cls}` }, text);
+    titleMeta.replaceChildren(...(s
+      ? [h("b", {}, "Partie en cours"), ...(where.length ? where : [short]).map((text) => line(text)),
+        // the land behind the menu is the one of the game in progress
+        ...(jeu.lands ? [line(`Carte : ${landName(jeu.lands.current())}`, "ng-land")] : [])]
+      : [line("Aucune partie en cours.")]));
     if (!s && store.getItem(saveKey(worldId()))) showProblem("save", "", document.body, store);
     titleMenu.replaceChildren(
-      btn("Continuer", () => (jeu.setFree(false), jeu.lands && onLand(jeu.lands.current()), play()), "big primary"),
       titleMeta,
+      btn("Continuer", () => (jeu.setFree(false), jeu.lands && onLand(jeu.lands.current()), play()), "big primary"),
       ...(freeSaved() ? [btn("Continuer « Tout débloqué »", () => (jeu.setFree(true), jeu.lands && onLand(jeu.lands.freeCurrent(), true), play()), "big")] : []),
       btn("Nouvelle partie", () => askKind(!!s), "big"),
       ...(!page.ownGames && jeu.lands && jeu.lands.list().length ? [btn("Mes parties", () => openModal("games"), "big")] : []),
@@ -429,6 +432,18 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       },
       openSaves: () => (behind(false), openModal("saves")),
       playGame,
+      async erase(running, run) {
+        const fromPause = view === "pause";
+        // put away first: nothing (autosave, page hidden, leaving the pause) writes it back
+        if (running) jeu.forget();
+        await run();
+        if (view === "title") showTitle();
+        if (!running || !fromPause) return true;
+        // no way back into an erased game
+        closeModal();
+        backToTitle();
+        return false;
+      },
       loadAuto(slot, back) {
         askLoad(keep().getItem(autoKey(worldId(), slot)) ?? "", "cette sauvegarde", () => {
           openPage(entry);
