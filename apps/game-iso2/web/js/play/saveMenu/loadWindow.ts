@@ -5,13 +5,13 @@ import type { PageWindow } from "../../../../../../libs/web/gameUi/pageEntries.t
 import type { Land, SaveMeta } from "../../../../../../libs/engine/saves/format.ts";
 import type { GameSaves } from "../../../../../../libs/web/saves/gameSaves.ts";
 import { confirm, noStorage, saveRow, whereLine } from "./parts.ts";
-import { dateWords, errorWords, factWords, keptWords, landWords } from "./words.ts";
+import { dateWords, errorWords, factWords, keptName, keptWords, landWords } from "./words.ts";
 
 export interface LoadGameNow {
   /** The land of the game in progress, or null (none yet). */
   playing(): Land | null;
   /** Puts it in the browser and goes into it. Resolves with a sentence only when it could not. */
-  load(save: SaveMeta): Promise<string>;
+  load(save: SaveMeta, copy: string): Promise<string>;
 }
 
 export async function loadWindow(win: PageWindow, saves: GameSaves, game: LoadGameNow, problem = ""): Promise<void> {
@@ -26,19 +26,20 @@ export async function loadWindow(win: PageWindow, saves: GameSaves, game: LoadGa
 
   async function ask(save: SaveMeta): Promise<void> {
     let kept: string;
+    const copy = keptName(save.name);
     try {
-      kept = keptWords(save, (await saves.current(save.land))?.content, all, game.playing());
+      kept = keptWords(save, (await saves.current(save.land))?.content, all, game.playing(), copy);
     } catch (e) {
       return again(errorWords(e));
     }
     confirm(win, [`Charger «\u00a0${save.name}\u00a0» ?`, `${landWords(save.land)} · ${dateWords(save.updated)} · ${factWords(save.facts)}`, kept],
-      ["Oui, charger", () => void load(save)], ["Non", () => again()]);
+      ["Oui, charger", () => void load(save, copy)], ["Non", () => again()]);
   }
 
-  async function load(save: SaveMeta): Promise<void> {
+  async function load(save: SaveMeta, copy: string): Promise<void> {
     win.lock(true);
     win.fill(h("p", { class: "zm-ask" }, "Chargement…"));
-    const failed = await game.load(save);
+    const failed = await game.load(save, copy);
     if (!failed) return; // the page opens again
     win.lock(false);
     again(failed);

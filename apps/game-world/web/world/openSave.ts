@@ -16,12 +16,15 @@ import { gameWorld } from "./gameWorld.ts";
 import { gameTerrain } from "./terrain.ts";
 import { tileWorld } from "./tileWorld.ts";
 import type { World } from "./model.ts";
+import type { SaveMap } from "./mapLink.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 
 export interface Opened {
   /** The worlds of the save; the first is the one played. */
   planets: { id: string; name: string }[];
   world(planet: string): World;
+  /** The map that planet was made with. */
+  map(planet: string): SaveMap;
 }
 
 const HOME = "home";
@@ -52,6 +55,14 @@ function openGame(text: string, config: Config): Opened {
   const made = new Map<string, World>();
   return {
     planets: [played, ...Object.keys(states).filter((id) => id !== played)].map((id) => ({ id, name: name(id) })),
+    map(id) {
+      const planet = config.rules.planets?.find((p) => p.id === (states[id] ?? state).planet);
+      if (planet) return { config: planet.map, seed: String((states[id] ?? state).seed) };
+      const code = homeId.startsWith(`${ISO2_MAP}-`) ? homeId.slice(ISO2_MAP.length + 1) : "";
+      const own = parseMapFiles(config.maps[ISO2_MAP]).conf.world.seed;
+      // the first land has the config's own seed
+      return { config: ISO2_MAP, ...code && code !== own ? { code } : { seed: own } };
+    },
     world(id) {
       let world = made.get(id);
       if (world) return world;
@@ -66,7 +77,11 @@ function openGame(text: string, config: Config): Opened {
 function openTiles(content: Extract<SaveContent, { kind: "tiles" }>, config: Config): Opened {
   const { conf } = parseMapFiles(content.files ?? config.maps[MAP_TEMPLATE]);
   let world: World | null = null;
-  return { planets: [{ id: HOME, name: "World" }], world: () => world ??= tileWorld(conf, content.tiles, config.sheets) };
+  return {
+    planets: [{ id: HOME, name: "World" }],
+    world: () => world ??= tileWorld(conf, content.tiles, config.sheets),
+    map: () => ({ config: content.files ? null : MAP_TEMPLATE, seed: conf.world.seed }),
+  };
 }
 
 export async function openSave(source: Pick<SaveSource, "read">, config: Config): Promise<Opened> {

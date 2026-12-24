@@ -2,12 +2,11 @@
 /** World - browser entry point: the saves, the map of the one chosen (read only), its layers, search and card. */
 import { mountAppNav } from "../../../libs/web/appNav.ts";
 import { byId, h, isTyping, setStatusLine } from "../../../libs/web/dom.ts";
-import { SavesClient } from "../../../libs/web/saves/client.ts";
-import { mountSavesPanel } from "../../../libs/web/saves/panel.ts";
-import type { Row } from "../../../libs/web/saves/rows.ts";
+import { lineIcon } from "../../../libs/web/icons.ts";
+import type { Entry } from "../../../libs/web/saves/entries.ts";
+import { mountSavesPanel, type SavesPanel } from "../../../libs/web/saves/panel.ts";
 import { allSaves } from "./saves/allSaves.ts";
 import { panelSource } from "./saves/panelSource.ts";
-import { renderSaveList } from "./saves/saveList.ts";
 import type { SaveSource } from "./saves/source.ts";
 import { type Config, readConfig } from "./world/config.ts";
 import { type Opened, openSave } from "./world/openSave.ts";
@@ -17,12 +16,12 @@ import type { Entity, World } from "./world/model.ts";
 import { MapView } from "./map/mapView.ts";
 import { renderLegend } from "./ui/legend.ts";
 import { renderCard } from "./ui/card.ts";
+import { renderMapSection } from "./ui/mapSection.ts";
 
 const status = byId("status"), tip = byId("tip"), where = byId("where"), results = byId<HTMLDivElement>("results");
 const searchBox = byId<HTMLInputElement>("search"), planetSelect = byId<HTMLSelectElement>("planet");
-let config: Config, saves: SaveSource[] = [], current = "", opened: Opened | null = null, world: World | null = null;
-const client = new SavesClient();
-let panel: ReturnType<typeof mountSavesPanel> | null = null;
+let config: Config, opened: Opened | null = null, world: World | null = null;
+let panel: SavesPanel | null = null;
 /** Goes up at each world shown: slow work for an older one is dropped. */
 let shown = 0;
 
@@ -86,6 +85,7 @@ async function showWorld(planet: string): Promise<void> {
   if (mine !== shown || !opened) return;
   const next = opened.world(planet);
   world = next;
+  renderMapSection(byId("mapInfo"), opened.map(planet), config.maps);
   map.show(next);
   select(null);
   legend(true);
@@ -103,15 +103,14 @@ function fail(e: unknown, what: string): void {
 }
 
 async function open(source: SaveSource): Promise<void> {
-  current = source.id;
-  renderSaveList(byId("saveList"), saves, current, open);
-  panel?.select(source.id.replace(/^save:/, ""));
+  panel?.select(source.id);
   const mine = ++shown;
   opened = world = null;
   searchBox.value = "";
   results.hidden = true;
   map.show(null);
   legend();
+  renderMapSection(byId("mapInfo"), null, config.maps);
   select(null);
   byId("empty").hidden = true;
   setStatusLine(status, `Opening ${source.name}…`);
@@ -122,7 +121,7 @@ async function open(source: SaveSource): Promise<void> {
     byId("planetField").hidden = next.planets.length < 2;
     planetSelect.replaceChildren(...next.planets.map((p) => h("option", { value: p.id }, p.name)));
     document.title = `${source.name} · World`;
-    if (!source.id.startsWith("file:")) history.replaceState(null, "", `#${encodeURIComponent(source.id)}`);
+    history.replaceState(null, "", `#${encodeURIComponent(source.id)}`);
     await showWorld(next.planets[0].id);
   } catch (e) {
     fail(e, `${source.name} not opened`);
@@ -182,14 +181,9 @@ document.addEventListener("keydown", (ev) => {
   if (run) run(), ev.preventDefault();
 });
 
-byId<HTMLInputElement>("file").addEventListener("change", async (ev) => {
-  const input = ev.target as HTMLInputElement, file = input.files?.[0];
-  input.value = "";
-  if (!file) return;
-  if (file.size > 10_000_000) return setStatusLine(status, `${file.name} is too big to be a game save`, "error");
-  const text = await file.text();
-  await open({ id: `file:${file.name}`, game: "iso2", name: file.name, date: file.lastModified, facts: [], read: () => Promise.resolve({ kind: "game", text }) });
-});
+const space = document.querySelector(".world-space")!, fold = byId<HTMLButtonElement>("foldSaves");
+fold.append(lineIcon("panel"));
+fold.addEventListener("click", () => fold.setAttribute("aria-expanded", String(!space.classList.toggle("saves-closed"))));
 
 // ---------- start ----------
 
@@ -205,32 +199,36 @@ function empty(problem: string): void {
   if (problem) setStatusLine(status, problem, "error");
 }
 
-/** The file asked for, or the newest one (a browser that holds no game). */
-async function fileSource(wanted: string): Promise<SaveSource | undefined> {
-  try {
-    const files = (await client.list()).saves.sort((a, b) => b.updated.localeCompare(a.updated));
-    const file = wanted ? files.find((f) => `save:${f.id}` === wanted) : files[0];
-    return file && panelSource({ game: file.game, file }, client);
-  } catch (e) {
-    console.warn("Save files not read", e);
-  }
+/** The server's older worlds and the world of the creation tool: rows that can only be looked at. */
+function viewEntry(s: SaveSource): Entry {
+  const server = s.game === "server";
+  return {
+    key: s.id,
+    table: server ? "server" : "iso2",
+    game: server ? "iso1" : "iso2",
+    kind: "view",
+    name: s.name,
+    date: s.date ?? undefined,
+    sync: "",
+    notes: s.facts,
+  };
 }
 
 async function start(): Promise<void> {
   mountAppNav("game-world");
   config = await readConfig();
-  panel = mountSavesPanel(byId("savePanel"), { onOpen: (row: Row) => void open(panelSource(row, client)) });
   const lists = await allSaves(localStorage, indexedDB, config.rules);
-  // the games and worlds themselves are in the panel; the list keeps what it does not have
-  saves = lists.saves.filter((s) => s.auto || s.game === "server" || s.id === "browser:ZeoIsoMapDB__iso2");
-  renderSaveList(byId("saveList"), saves, current, open);
-  setStatusLine(status, lists.problems.join(" · "), lists.problems.length ? "error" : undefined);
+  // the games themselves are read by the panel
+  const others = new Map(lists.saves.filter((s) => s.game === "server" || s.id === "browser:ZeoIsoMapDB__iso2").map((s) => [s.id, s]));
+  const source = (e: Entry) => others.get(e.key) ?? panelSource(e);
+  panel = mountSavesPanel(byId("savePanel"), { detail: byId("saveInfo"), views: [...others.values()].map(viewEntry), onOpen: (e) => void open(source(e)) });
+  const entries = await panel.ready;
+  if (lists.problems.length) setStatusLine(status, lists.problems.join(" · "), "error");
+  else setStatusLine(status, "");
   const wanted = decodeURIComponent(location.hash.slice(1));
-  const mine = lists.saves.find((s) => !s.auto && s.game !== "server");
-  const first = lists.saves.find((s) => s.id === wanted) ??
-    (wanted.startsWith("save:") ? await fileSource(wanted) : undefined) ??
-    mine ?? await fileSource("") ?? lists.saves[0];
-  if (first) await open(first);
+  const first = entries.find((e) => e.key === wanted) ?? entries.find((e) => e.key === wanted.replace(/^save:/, "file:")) ??
+    entries.find((e) => e.kind === "play") ?? entries.find((e) => e.kind !== "view") ?? entries[0];
+  if (first) await open(source(first));
   else empty(lists.problems.join(" · "));
 }
 

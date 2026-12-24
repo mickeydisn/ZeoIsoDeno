@@ -1,7 +1,6 @@
-/** A line of the saves panel (libs/web/saves) as the map reads it: its file, or the browser's game when newer. */
+/** A row of the saves panel (libs/web/saves) as the map reads it. */
 import type { Iso1Content, Iso2Content, SaveContent as Saved } from "../../../../libs/engine/saves/format.ts";
-import type { SavesClient } from "../../../../libs/web/saves/client.ts";
-import type { Row } from "../../../../libs/web/saves/rows.ts";
+import type { Entry } from "../../../../libs/web/saves/entries.ts";
 import { deltaData } from "@iso-engine/world/model.ts";
 import type { SaveContent, SaveSource } from "./source.ts";
 import { readServerState, readServerWorld } from "./serverWorlds.ts";
@@ -14,15 +13,16 @@ async function view(game: "iso1" | "iso2", world: string, content: Saved): Promi
   return { kind: "tiles", tiles, files: own ? (await readServerWorld(world)).files : null };
 }
 
-export function panelSource(row: Row, client: SavesClient): SaveSource {
-  const { file, browser } = row, mine = !!browser && (!file || row.where === "browser-newer");
-  const game = row.game, land = (file ?? browser!).land;
+export function panelSource(e: Entry): SaveSource {
   return {
-    id: file ? `save:${file.id}` : browser!.key,
-    game: game === "iso2" ? "iso2" : "iso",
-    name: file?.name ?? browser!.name,
-    date: file ? Date.parse(file.updated) : null,
+    id: e.key,
+    game: e.game === "iso2" ? "iso2" : "iso",
+    name: e.name,
+    date: e.date ?? null,
     facts: [],
-    read: async () => view(game, land.id, mine ? browser!.content : (await client.read(game, file!.id)).content),
+    read: async () => {
+      const { land, content } = await e.content!();
+      return view(e.game, land.id, content);
+    },
   };
 }

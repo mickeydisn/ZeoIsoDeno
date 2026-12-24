@@ -1,26 +1,24 @@
 /* World: a viewer. Tokens, controls and header: lib/css/base.css. Here: the three columns, lists, card, map overlays. */
 :root { --font-size: 13px; --control-h: 30px; --control-pad: 8px; }
 
-.world-space { display: grid; grid-template-columns: 340px minmax(0, 1fr) 240px; min-height: 0; }
-.saves, .legend { overflow-y: auto; padding: 10px; background: var(--surface); min-height: 0; }
-.saves { border-right: 1px solid var(--line); }
-.legend { border-left: 1px solid var(--line); }
+.world-space { display: grid; grid-template-columns: 440px minmax(0, 1fr) 240px; min-height: 0; }
+.world-space.saves-closed { grid-template-columns: 44px minmax(0, 1fr) 240px; }
+.saves-closed #savePanel { display: none; }
+.saves, .side { overflow-y: auto; padding: 10px; background: var(--surface); min-height: 0; }
+.saves { position: relative; border-right: 1px solid var(--line); }
+.fold { position: absolute; top: 8px; left: 8px; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; min-height: 0; padding: 0; background: none; border: 0; color: var(--muted); }
+.saves .sp-head { padding-left: 34px; min-height: 28px; }
+.side { border-left: 1px solid var(--line); }
 .hint, .legend-note, .empty-line { color: var(--muted); font-size: 12px; margin: 6px 0; }
 
-/* saves */
-.save-group { margin-bottom: 14px; }
-.save-group h2 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-button.save { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; margin-bottom: 4px; padding: 6px 8px; text-align: left; white-space: normal; }
-button.save span { font-weight: 400; font-size: 11.5px; color: var(--muted); }
-button.save.auto { border-style: dashed; }
-button.save[aria-current="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
-.file-open { width: 100%; }
-
-/* the saves panel (lib/saves) in the narrow column */
-.saves .savepanel { padding: 0 0 12px; }
-.saves .savepanel h2 { font-size: 15px; }
-.saves .sp-row { padding: 8px 10px; background: var(--bg); }
-.saves .sp-facts { font-size: 11.5px; }
+/* the map generator section, in the side column */
+.map-section { margin-bottom: 14px; }
+.map-section h2 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.map-section dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; margin: 0 0 8px; font-size: 12px; }
+.map-section dt { color: var(--muted); }
+.map-section dd { margin: 0; overflow-wrap: anywhere; }
+.map-section p { font-size: 12px; color: var(--muted); }
+.map-section .btn { width: 100%; }
 
 /* map */
 .stage { position: relative; overflow: hidden; min-width: 0; }
@@ -80,10 +78,11 @@ button.save[aria-current="true"] { border-color: var(--accent); box-shadow: inse
 .results small { color: var(--muted); }
 
 @media (max-width: 1100px) {
-  .world-space { grid-template-columns: 280px minmax(0, 1fr) 200px; }
-  .saves, .legend { padding: 7px; }
+  .world-space { grid-template-columns: 370px minmax(0, 1fr) 190px; }
+  .world-space.saves-closed { grid-template-columns: 44px minmax(0, 1fr) 190px; }
+  .saves, .side { padding: 7px; }
 }
 @media (max-width: 720px) {
-  .world-space { grid-template-columns: 1fr; grid-template-rows: auto minmax(320px, 1fr) auto; overflow-y: auto; }
-  .saves, .legend { max-height: 45vh; border: 0; }
+  .world-space, .world-space.saves-closed { grid-template-columns: 1fr; grid-template-rows: auto minmax(320px, 1fr) auto; overflow-y: auto; }
+  .saves, .side { max-height: 45vh; border: 0; }
 }

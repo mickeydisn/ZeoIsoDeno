@@ -1,35 +1,53 @@
-/* The saves panel (panel.ts). Needs ../css/theme.css and base.css first. */
-.savepanel { display: flex; flex-direction: column; gap: var(--gap); width: 100%; max-width: 920px; margin: 0 auto; padding: 16px; }
+/* The saves panel (panel.ts, table.ts, detail.ts). Needs ../css/theme.css and base.css first. */
+.savepanel { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .savepanel.busy { cursor: progress; }
-.savepanel.busy .sp-actions button { pointer-events: none; opacity: .6; }
+.savepanel.busy button { pointer-events: none; }
 .savepanel h2, .savepanel h3 { margin: 0; }
-.savepanel h2 { font-size: 20px; }
-.savepanel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.sp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap); }
-.sp-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.sp-actions button { min-height: 32px; font-size: 13px; }
-.sp-status { min-height: 1.45em; margin: 0; color: var(--ok); }
-.sp-status.bad, .sp-broken { color: var(--danger); }
-.sp-body { display: flex; flex-direction: column; gap: 20px; }
-.sp-game { display: flex; flex-direction: column; gap: 8px; }
-.sp-game h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.sp-game h3 span { color: var(--accent); margin-left: 4px; }
-.sp-row { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.sp-row .sp-actions { margin-top: 6px; }
-.sp-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; overflow-wrap: anywhere; }
-.sp-badge { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
-.sp-badge.named { color: var(--accent); border-color: var(--accent); }
-.sp-badge.ok { color: var(--ok); border-color: var(--ok); }
-.sp-badge.warn { color: var(--warn); border-color: var(--warn); }
-.sp-row[aria-current] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
-.sp-more[open] { flex-basis: 100%; }
-.sp-more summary { display: inline-flex; align-items: center; min-height: 32px; padding: 0 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
-.sp-more[open] summary { margin-bottom: 4px; }
-.sp-facts { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-.sp-empty { color: var(--muted); }
+.savepanel h2 { font-size: 15px; }
+.savepanel ul { list-style: none; margin: 0; padding: 0; }
+.sp-head { display: flex; align-items: center; gap: 2px; }
+.sp-head h2 { flex: 1; }
+.sp-status { margin: 0; font-size: 12px; color: var(--ok); overflow-wrap: anywhere; }
+.sp-status:empty { display: none; }
+.sp-status.bad, .sp-broken, .sp-detail .bad { color: var(--danger); }
+.sp-body { display: flex; flex-direction: column; gap: 16px; }
+.sp-table h3 { display: flex; justify-content: space-between; padding: 0 6px 4px; border-bottom: 1px solid var(--line); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sp-table h3 span { font-weight: 500; }
+.sp-empty { margin: 6px; font-size: 12px; color: var(--muted); }
+.sp-row { position: relative; display: flex; align-items: center; height: 32px; border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
+.sp-row:hover, .sp-row:focus-within { background: var(--surface-2); }
+.sp-row[aria-current] { background: var(--surface-2); box-shadow: inset 2px 0 0 var(--accent); }
+.savepanel .sp-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 100%; min-height: 0; padding: 0 4px 0 6px; background: none; border: 0; font-weight: 500; font-size: 13px; text-align: left; }
+.sp-kind { flex: none; display: inline-flex; width: 13px; color: var(--muted); }
+.sp-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sp-col { flex: none; white-space: nowrap; font-size: 11.5px; font-weight: 400; color: var(--muted); }
+.sp-gamecol { width: 32px; }
+.sp-date { width: 44px; text-align: right; }
+.sp-fact { width: 84px; overflow: hidden; text-align: right; }
+.sp-mark { flex: none; display: inline-flex; width: 22px; justify-content: center; }
+.sp-mark.ok { color: var(--ok); }
+.sp-mark.warn { color: var(--warn); }
+/* over the end of the line, so the line keeps its room; still reached by Tab when unseen */
+.sp-acts { position: absolute; right: 0; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 2px 0 10px; background: var(--surface-2); opacity: 0; pointer-events: none; }
+.sp-acts:empty { display: none; }
+.sp-row:hover .sp-acts, .sp-row:focus-within .sp-acts, .sp-row[aria-current] .sp-acts { opacity: 1; pointer-events: auto; }
+.savepanel .sp-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; min-height: 0; padding: 0; background: none; border: 0; border-radius: 6px; color: var(--muted); }
+.savepanel .sp-icon:hover { color: var(--text); background: var(--line); }
+.savepanel .sp-icon.danger:hover { color: var(--danger); }
+.savepanel button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (pointer: coarse) { .sp-row { height: 40px; } .savepanel .sp-icon { width: 36px; height: 36px; } }
+.sp-row.editing .sp-main, .sp-row.editing .sp-acts, .sp-row.editing .sp-mark { display: none; }
+.sp-edit { flex: 1; min-width: 0; height: 26px; margin: 0 6px 0 27px; }
+.sp-detail { margin-bottom: 14px; }
+.sp-detail h2 { margin: 0 0 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sp-detail h3 { margin: 0 0 6px; font-size: 14px; overflow-wrap: anywhere; }
+.sp-detail dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; margin: 0 0 8px; font-size: 12px; }
+.sp-detail dt { color: var(--muted); }
+.sp-detail dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.sp-detail p { font-size: 12px; margin: 0 0 8px; }
+.sp-detail > button { width: 100%; }
 .sp-dialog { width: min(440px, 92vw); padding: 18px; background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); }
 .sp-dialog::backdrop { background: rgba(0, 0, 0, .6); }
 .sp-dialog h3 { margin: 0 0 10px; overflow-wrap: anywhere; }
 .sp-dialog p { margin-bottom: 8px; }
-.sp-dialog input { width: 100%; }
-.sp-dialog .sp-actions { justify-content: flex-end; margin-top: 14px; }
+.sp-dialog .sp-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 14px; }

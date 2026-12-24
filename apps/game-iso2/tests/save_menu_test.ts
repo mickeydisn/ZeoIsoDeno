@@ -60,11 +60,11 @@ const meta = (over: Partial<SaveMeta> = {}): SaveMeta => ({
 
 Deno.test("the confirmation says what keeps the game that is replaced", () => {
   const held = { save: { n: 1 } }, land = meta().land;
-  assertStringIncludes(keptWords(meta(), held, [], land), "nom daté qui reprend «\u00a0A");
-  assertStringIncludes(keptWords(meta(), held, [meta({ name: "Mine", hash: contentHash(held) })], land), "«\u00a0Mine\u00a0»");
-  assertStringIncludes(keptWords(meta(), undefined, [], land), "rien n'est remplacé");
-  assertStringIncludes(keptWords(meta(), undefined, [], { id: "m-b" }), "autre carte");
-  assertStringIncludes(keptWords(meta({ hash: contentHash(held) }), held, [], land), "la même");
+  assertStringIncludes(keptWords(meta(), held, [], land, "Copie"), "sous le nom «\u00a0Copie");
+  assertStringIncludes(keptWords(meta(), held, [meta({ name: "Mine", hash: contentHash(held) })], land, "Copie"), "«\u00a0Mine\u00a0»");
+  assertStringIncludes(keptWords(meta(), undefined, [], land, "Copie"), "rien n'est remplacé");
+  assertStringIncludes(keptWords(meta(), undefined, [], { id: "m-b" }, "Copie"), "autre carte");
+  assertStringIncludes(keptWords(meta({ hash: contentHash(held) }), held, [], land, "Copie"), "la même");
 });
 
 Deno.test("words of the windows", () => {

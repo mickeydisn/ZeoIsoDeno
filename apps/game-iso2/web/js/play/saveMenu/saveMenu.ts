@@ -27,8 +27,8 @@ export function saveMenu(jeu: GameIso, store: KeyedStore): PageMenus {
       where: ["pause", "title"],
       open: (win) => void loadWindow(win, saves, {
         playing: () => (jeu.session ? land() : null),
-        async load(save) {
-          const done = await loadInto(jeu, saves, save.id, jeu.free ? freeStore(store) : store);
+        async load(save, copy) {
+          const done = await loadInto(jeu, saves, save.id, jeu.free ? freeStore(store) : store, copy);
           if (done.status === "failed") {
             return done.error instanceof NotWritten ? "La partie en cours n'a pas pu être écrite dans le navigateur : rien n'a été chargé." : errorWords(done.error);
           }

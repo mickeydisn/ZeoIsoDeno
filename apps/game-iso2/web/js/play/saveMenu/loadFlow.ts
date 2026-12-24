@@ -20,14 +20,14 @@ export type Outcome =
   | { status: "replaced"; error: unknown };
 
 /** `store`: the store the running game is saved in (the free game has its own). */
-export async function loadInto(game: Running, saves: Pick<GameSaves, "load">, id: string, store: Store): Promise<Outcome> {
+export async function loadInto(game: Running, saves: Pick<GameSaves, "load">, id: string, store: Store, keptName?: string): Promise<Outcome> {
   const session = game.session;
   if (session && !session.save()) return { status: "failed", error: new NotWritten() };
   const key = session && saveKey(session.worldId), before = key ? store.getItem(key) : null;
   // put away as `forget()` does, but kept: the world stays drawn, and it comes back if the load fails
   game.session = null;
   try {
-    return { status: "loaded", loaded: await saves.load(id) };
+    return { status: "loaded", loaded: await saves.load(id, { keptName }) };
   } catch (error) {
     if (key && store.getItem(key) !== before) return { status: "replaced", error };
     game.session = session;

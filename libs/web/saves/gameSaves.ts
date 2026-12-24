@@ -8,6 +8,7 @@
  *   const done = await saves.saveAs("Before the rocket", land);
  *   if (done.status === "exists" && yes) await saves.saveAs("Before the rocket", land, { overwrite: true });
  *   const { land, keptAs } = await saves.load(all[0].id);   // then reload the page, or open that land again
+ *   saves.load(id, { keptName: "Avant de charger X (…)" })  // the name of the copy kept; keptCopyName() by default
  *
  * No server is needed; Game World copies a save to the project. It works on what the games hold (localStorage, IndexedDB): write the running game there first
  * (Iso 2: `jeu.session?.save()`), and before `load` put the running game away (Iso 2: `jeu.forget()`).
@@ -18,7 +19,9 @@ import type { KeyedStore } from "../gameUi/packedStore.ts";
 import { type Iso1Source, iso1Source, readIso1, serverOnly, writeIso1 } from "./browserIso1.ts";
 import { hasIso2, iso2BrowserStore, landOfId, readIso2, writeIso2 } from "./browserIso2.ts";
 import { ApiError } from "./client.ts";
-import { type BrowserSave, keepCurrent } from "./flow.ts";
+import { type BrowserSave, KEPT_STARTS, keepCurrent, keptCopyName } from "./flow.ts";
+
+export { keptCopyName };
 import { LocalSaves } from "./localSaves.ts";
 
 export interface SavesContext {
@@ -90,7 +93,7 @@ export function gameSaves(game: SaveGame, context: SavesContext = browserContext
      * Puts a save in the game. The game there is kept as a save first; when that fails, this throws and the
      * game is left as it is. The loaded save itself is never changed.
      */
-    async load(id: string): Promise<Loaded> {
+    async load(id: string, { keptName }: { keptName?: string } = {}): Promise<Loaded> {
       const file = await c.saves.read(game, id), land = checkLand(file.land);
       saveFacts(game, land, file.content); // a file edited by hand is checked before it is used
       const present = await current(land);
@@ -98,14 +101,15 @@ export function gameSaves(game: SaveGame, context: SavesContext = browserContext
         throw new Error("This browser holds a game for this land that cannot be read: it was not replaced.");
       }
       // nothing to keep when the browser holds just what is loaded
+      const kept = keptName ?? keptCopyName(file.name);
       const replaced = present && contentHash(present.content) !== contentHash(file.content);
-      const held = replaced ? await keepCurrent(c.saves, present, file.name) : undefined;
+      const held = replaced ? await keepCurrent(c.saves, present, kept) : undefined;
       // Iso game: tiles the server holds and the world shown does not are kept too
       const server = game === "iso1" && present ? await serverOnly(c.iso1, land.id, present.content as Iso1Content) : null;
-      if (server) await keepCurrent(c.saves, { ...present!, content: server }, `${file.name}, server map`);
+      if (server) await keepCurrent(c.saves, { ...present!, content: server }, `${kept} (server map)`);
       if (game === "iso2") writeIso2(c.iso2, land, file.content as Iso2Content);
       else await writeIso1(c.iso1, land.id, file.content as Iso1Content);
-      const copies = (await list()).filter((x) => x.name.startsWith("Before loading ")).length;
+      const copies = (await list()).filter((x) => KEPT_STARTS.some((start) => x.name.startsWith(start))).length;
       return { land, keptAs: held, copies, warning: "" };
     },
   };

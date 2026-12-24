@@ -23,14 +23,13 @@ In a browser, with a game of each sort saved: far, middle and near zoom, a card,
 | --- | --- |
 | `web/saves/source.ts` | What a save is for the page (`SaveSource`, `SaveContent`) |
 | `web/saves/iso2Saves.ts`, `browserWorlds.ts`, `serverWorlds.ts`, `allSaves.ts` | Lists and reads them |
-| `web/saves/saveList.ts` | The list under the panel (autosave slots, server worlds) |
-| `web/saves/panelSource.ts` | A line of the panel as a `SaveSource` |
+| `web/saves/panelSource.ts` | A row of the panel as a `SaveSource` |
 | `web/world/openSave.ts` | The one entry: a save to its worlds |
 | `web/world/gameWorld.ts`, `gameBuildings.ts`, `gameWays.ts` | A game of Iso game 2 |
 | `web/world/tileWorld.ts`, `structures.ts`, `itemKinds.ts` | A world of saved tiles |
-| `web/world/terrain.ts`, `plants.ts`, `query.ts`, `links.ts`, `config.ts`, `model.ts` | Land, plants, counts and search, links |
+| `web/world/terrain.ts`, `plants.ts`, `query.ts`, `links.ts`, `mapLink.ts`, `config.ts`, `model.ts` | Land, plants, counts and search, links |
 | `web/map/` | Camera, terrain cache, things, pointer |
-| `web/ui/` | Layers, card |
+| `web/ui/` | Layers, card, the "Map generator" section |
 
 `libs/server/world/worldFiles.ts` stays: the games and the 3D pages use its routes.
 `iso-game/features/worldView/` was made for the former editor; no page uses it now.

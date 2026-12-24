@@ -1,63 +1,79 @@
 /// <reference lib="dom" />
 /**
- * The saves panel: every saved game of both games, in this browser and in the project's files, and what can be
- * done with each. The page links ./lib/css/theme.css, base.css and ./lib/saves/saves.css, then:
+ * The saves panel: three tables (Iso game 2 and Iso game in this browser, the project's files), and what can be
+ * done with each save. The page links ./lib/css/theme.css, base.css and ./lib/saves/saves.css, then:
  *
- *   const panel = mountSavesPanel(host, { onOpen: (row) => … });   // "View on the map": row.file and/or row.browser
- *   panel.select(id);                                             // marks the save being looked at
+ *   const panel = mountSavesPanel(host, { detail, onOpen: (entry) => …, views });
+ *   const all = await panel.ready;   // the rows
+ *   panel.select(key);               // marks the row looked at and fills `detail`
  */
-import { SAVE_GAMES, type SaveMeta } from "../../engine/saves/format.ts";
 import { h } from "../dom.ts";
-import { importSave, listing, type Listing, panelContext, type PanelContext, removeSave, saveToProject } from "./actions.ts";
-import { confirmBox, nameBox } from "./dialogs.ts";
+import { choiceBox, confirmBox } from "./dialogs.ts";
+import { renderDetail } from "./detail.ts";
+import { collect, type Entry, panelContext, type PanelContext, type Saves } from "./entries.ts";
 import { gameSaves } from "./gameSaves.ts";
-import { GAMES } from "./labels.ts";
-import type { Row } from "./rows.ts";
-import { type RowActions, rowView } from "./rowView.ts";
+import { GAMES, TABLES } from "./labels.ts";
+import { asFile, deleteWords, duplicate, fileNameOf, importSave, remove, rename } from "./manage.ts";
+import { toBrowser, toServer } from "./sync.ts";
+import { entryRow, iconButton, type RowActions } from "./table.ts";
 
 export interface SavesPanelOptions {
-  /** "View on the map" shows when given. */
-  onOpen?: (row: Row) => void;
+  /** A row is clicked. */
+  onOpen?: (e: Entry) => void;
+  /** Where the clicked row is told in full. */
+  detail?: HTMLElement;
+  /** More rows of the server table, only to look at. */
+  views?: Entry[];
   context?: PanelContext;
 }
 
-export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = {}): { refresh(): Promise<void>; select(id: string): void } {
+export interface SavesPanel {
+  ready: Promise<Entry[]>;
+  refresh(): Promise<void>;
+  select(key: string): void;
+}
+
+export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = {}): SavesPanel {
   const c = options.context ?? panelContext();
   const root = h("div", { class: "savepanel" }), status = h("p", { class: "sp-status", attrs: { role: "status" } }), body = h("div", { class: "sp-body" });
-  let shown: Listing = { rows: [], broken: [], problems: [] }, busy = false, selected = "";
-  const mark = () => body.querySelectorAll<HTMLElement>(".sp-row").forEach((r) => r.toggleAttribute("aria-current", r.dataset.id === selected));
+  let shown: Saves = { entries: [], broken: [], problems: [] }, busy = false, selected = "";
 
   const say = (text: string, bad = false) => {
     status.textContent = text;
     status.classList.toggle("bad", bad);
   };
 
+  /** Iso game has a page only for its main world. */
+  const playable = (e: Entry) => (e.kind === "named" || e.kind === "file") && !e.problem && (e.game === "iso2" || e.land?.id === "default");
+
+  function mark(): void {
+    body.querySelectorAll<HTMLElement>(".sp-row").forEach((r) => r.toggleAttribute("aria-current", r.dataset.key === selected));
+    const e = shown.entries.find((x) => x.key === selected) ?? null;
+    if (options.detail) renderDetail(options.detail, e, e && playable(e) ? () => void act(() => play(e)) : undefined);
+  }
+
   async function draw(): Promise<void> {
-    try {
-      shown = await listing(c);
-    } catch (e) {
-      console.warn("Saves:", e);
-      body.replaceChildren(h("p", { class: "sp-empty" }, "The games of this browser are untouched."));
-      return say((e as Error).message, true);
-    }
-    const games = SAVE_GAMES.map((game) => {
-      const rows = shown.rows.filter((r) => r.game === game);
-      return h("section", { class: "sp-game" },
-        h("h3", null, `${GAMES[game].name} `, h("span", null, String(rows.length))),
-        rows.length ? h("ul", null, ...rows.map((r) => rowView(r, actions))) : h("p", { class: "sp-empty" }, "No saved game."));
+    shown = await collect(c);
+    shown.entries.push(...options.views ?? []);
+    const tables = TABLES.map(({ id, title, empty }) => {
+      const rows = shown.entries.filter((e) => e.table === id);
+      const none = id === "server" && shown.noServer ? shown.noServer : empty;
+      return h("section", { class: "sp-table" },
+        h("h3", null, title, h("span", null, String(rows.length))),
+        rows.length ? h("ul", null, ...rows.map((e) => entryRow(e, actions, !!shown.noServer))) : h("p", { class: "sp-empty" }, none));
     });
     const broken = shown.broken.length ? [h("p", { class: "sp-broken" }, `Files that cannot be read (left as they are): ${shown.broken.join(", ")}`)] : [];
-    body.replaceChildren(...broken, ...games);
+    body.replaceChildren(...broken, ...tables);
     mark();
     if (shown.problems.length) say(shown.problems.join(" "), true);
   }
 
-  /** One action at a time; the list is drawn again after it, whatever happened. */
+  /** One action at a time; the tables are drawn again after it, whatever happened. */
   async function act(work: () => Promise<string | void>): Promise<void> {
     if (busy) return;
     busy = true;
     root.classList.add("busy");
-    say("");
+    say("Working…");
     let message = "", bad = false;
     try {
       message = await work() ?? "";
@@ -65,62 +81,48 @@ export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = 
       console.warn("Saves:", e);
       message = (e as Error).message, bad = true;
     }
-    await draw();
-    if (message) say(message, bad);
+    say(message, bad);
+    await draw().catch((e) => say((e as Error).message, true));
     busy = false;
     root.classList.remove("busy");
   }
 
-  async function load(row: Row): Promise<string | void> {
-    const file = row.file!, thing = file.game === "iso2" ? "land" : "world";
-    const lines = [`"${file.name}" is put in this browser and the game opens. The file itself does not change: play goes on in an auto save.`];
-    if (!row.browser || row.where !== "same") lines.push(`If this browser holds another game for this ${thing}, it is first kept as a named save.`);
-    if (file.game === "iso1") lines.push("The map of this world, here and on the server, becomes the one of this save.");
-    if (!await confirmBox(`Load "${file.name}"`, lines, "Load and play")) return;
-    await c.saves.put(await c.client.read(file.game, file.id));
-    await gameSaves(file.game, c).load(file.id);
-    location.assign(GAMES[file.game].url);
-  }
-
-  async function saveAs(row: Row): Promise<string | void> {
-    const save = row.browser!, saves = gameSaves(save.game, c);
-    const name = await nameBox("Save the browser's game as", row.file?.kind === "named" ? row.file.name : "", "Save");
-    if (!name) return;
-    let done = await saves.saveAs(name, save.land);
-    if (done.status === "exists") {
-      if (!await confirmBox(`Replace "${done.meta.name}"`, ["A save already has this name. It is replaced by the game this browser holds."], "Replace", true)) return;
-      done = await saves.saveAs(name, save.land, { overwrite: true });
-    }
-    return done.status === "saved" ? `Saved as "${done.meta.name}".` : "This browser holds no game there.";
-  }
-
-  async function remove(row: Row): Promise<string | void> {
-    const file = row.file!;
-    const stays = !row.browser ? "This browser does not hold this save." : row.where === "same" ? "The game in this browser stays." : "The game in this browser stays; it is not the same as this file.";
-    if (!await confirmBox(`Delete "${file.name}"`, [`The file iso-saves/${file.file} is removed.`, stays, "If it was committed, Git can bring it back."], "Delete", true)) return;
-    await removeSave(c, file);
-    return `"${file.name}" deleted.`;
-  }
-
-  async function exportFile(file: SaveMeta): Promise<void> {
-    const save = await c.client.read(file.game, file.id);
-    const url = URL.createObjectURL(new Blob([JSON.stringify(save)], { type: "application/json" }));
-    h("a", { href: url, download: file.file.split("/")[1] }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  async function play(e: Entry): Promise<string | void> {
+    const lines = [`"${e.name}" is put in the game, which opens. The save itself does not change.`, "A game it replaces is first kept as a named save."];
+    if (e.game === "iso1") lines.push("The map of this world, here and on the server, becomes the one of this save.");
+    lines.push("Close the game in other tabs first.");
+    if (!await confirmBox(`Load "${e.name}"`, lines, "Load and play")) return;
+    const local = e.kind === "named" ? e.local! : await toBrowser(c, e, choiceBox);
+    if (!local) return;
+    await gameSaves(e.game, c).load(local.id);
+    location.assign(GAMES[e.game].url);
   }
 
   const actions: RowActions = {
-    load: (row) => void act(() => load(row)),
-    view: options.onOpen,
-    toProject: (row) => void act(async () => (await saveToProject(c, [row.browser!])).join(" ") || "Copied to the project."),
-    saveAs: (row) => void act(() => saveAs(row)),
-    rename: (file) => void act(async () => {
-      const name = await nameBox("Rename the save", file.name, "Rename");
-      if (name) await c.client.rename(file.game, file.id, name);
+    open(e) {
+      selected = e.key;
+      mark();
+      options.onOpen?.(e);
+    },
+    sync: (e) => void act(() => toServer(c, e, choiceBox)),
+    toBrowser: (e) => void act(async () => {
+      const meta = await toBrowser(c, e, choiceBox);
+      return meta ? `"${meta.name}" is in this browser.` : "";
     }),
-    duplicate: (file) => void act(async () => `"${(await c.client.duplicate(file.game, file.id)).name}" made.`),
-    exportFile: (file) => void act(() => exportFile(file)),
-    remove: (row) => void act(() => remove(row)),
+    rename: (e, name) => void act(() => rename(c, e, name)),
+    duplicate: (e) => void act(async () => `"${await duplicate(c, e)}" made.`),
+    download: (e) => void act(async () => {
+      const save = await asFile(c, e);
+      const url = URL.createObjectURL(new Blob([JSON.stringify(save)], { type: "application/json" }));
+      h("a", { href: url, download: fileNameOf(e.name) }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }),
+    remove: (e) => void act(async () => {
+      if (!await confirmBox(`Delete "${e.name}"`, deleteWords(e), "Delete", true)) return;
+      await remove(c, e);
+      if (selected === e.key) selected = "";
+      return `"${e.name}" deleted.`;
+    }),
   };
 
   const picker = h("input", { type: "file", hidden: true, accept: ".json,application/json" });
@@ -130,26 +132,25 @@ export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = 
     if (file) void act(async () => `"${(await importSave(c, await file.text(), file.name)).name}" imported.`);
   });
 
-  const button = (text: string, run: () => void) => h("button", { type: "button", onclick: run }, text);
   root.append(
     h("header", { class: "sp-head" },
       h("h2", null, "Saved games"),
-      h("div", { class: "sp-actions" },
-        button("Save all browser games to the project", () => void act(async () => {
-          // a game some file already holds, or whose file is newer, is left alone
-          const held = new Set(shown.rows.flatMap((r) => r.browser && r.file && (r.where === "same" || r.where === "file-newer") ? [r.browser.key] : []));
-          const list = [...new Map(shown.rows.flatMap((r) => r.browser && !held.has(r.browser.key) ? [[r.browser.key, r.browser] as const] : [])).values()];
-          if (!list.length) return "Every game of this browser is already in the project.";
-          return (await saveToProject(c, list)).join(" ") || `${list.length} game(s) saved to the project.`;
-        })),
-        button("Import a file", () => picker.click()),
-        button("Refresh", () => void act(() => Promise.resolve())),
-        picker)),
+      iconButton("upload", "Open a save file (kept in this browser)", () => picker.click()),
+      iconButton("refresh", "Read the saves again", () => void act(() => Promise.resolve())),
+      picker),
     status,
     body,
   );
   host.append(root);
   body.append(h("p", { class: "sp-empty" }, "Reading the saves…"));
-  void act(() => Promise.resolve());
-  return { refresh: () => draw(), select: (id) => (selected = id, mark()) };
+  const ready = draw().then(() => shown.entries);
+  return {
+    ready,
+    refresh: draw,
+    select(key) {
+      selected = key;
+      mark();
+      body.querySelector(".sp-row[aria-current]")?.scrollIntoView({ block: "nearest" });
+    },
+  };
 }

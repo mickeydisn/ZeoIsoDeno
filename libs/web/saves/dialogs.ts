@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** The two questions of the saves panel, in a <dialog>: "are you sure?" and "which name?". */
+/** The questions of the saves panel, in a <dialog>: "are you sure?" and "which one is kept?". */
 import { h } from "../dom.ts";
 
 function ask<T>(title: string, content: (close: (value: T | null) => void) => Node[]): Promise<T | null> {
@@ -30,17 +30,13 @@ export async function confirmBox(title: string, lines: string[], yes: string, da
   ]) === true;
 }
 
-export function nameBox(title: string, value: string, yes: string): Promise<string | null> {
-  return ask<string>(title, (close) => {
-    const input = h("input", { type: "text", value, maxLength: 80, autofocus: true, attrs: { "aria-label": "Name" } }) as HTMLInputElement;
-    const done = () => close(input.value.trim() || null);
-    input.addEventListener("keydown", (e) => e.key === "Enter" && done());
-    queueMicrotask(() => input.select());
-    return [
-      input,
-      h("div", { class: "sp-actions" },
-        h("button", { type: "button", onclick: () => close(null) }, "Cancel"),
-        h("button", { type: "button", class: "primary", onclick: done }, yes)),
-    ];
-  });
+/** Keep mine, keep both, or nothing (null: Escape and "Cancel"). */
+export function choiceBox(title: string, lines: string[], mine: string, both: string): Promise<"mine" | "both" | null> {
+  return ask<"mine" | "both">(title, (close) => [
+    ...lines.map((line) => h("p", null, line)),
+    h("div", { class: "sp-actions" },
+      h("button", { type: "button", autofocus: true, onclick: () => close(null) }, "Cancel"),
+      h("button", { type: "button", class: "danger", onclick: () => close("mine") }, mine),
+      h("button", { type: "button", class: "primary", onclick: () => close("both") }, both)),
+  ]);
 }

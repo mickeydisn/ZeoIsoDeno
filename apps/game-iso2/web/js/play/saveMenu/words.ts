@@ -28,6 +28,10 @@ export const MANY_COPIES = 6;
 export const copiesWords = (copies = 0): string =>
   copies < MANY_COPIES ? "" : ` Tu as ${copies}\u00a0copies d'avant chargement\u00a0: tu peux en supprimer (lien «\u00a0${MANAGE.label}\u00a0»).`;
 
+/** The name of the copy a load keeps (given to `load`, and said before). */
+export const keptName = (loading: string, now = new Date()): string =>
+  `Avant de charger ${loading.slice(0, 40)} (${now.toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })})`;
+
 /** The name proposed for the game in progress. */
 export function proposal(land: Land, content: SaveContent | undefined): string {
   if (!content) return "Ma partie";
@@ -39,9 +43,10 @@ const sameLand = (a: Land, b: Land) => a.id === b.id && !!a.free === !!b.free;
 
 /**
  * What becomes of the game this browser holds on the land of `target` when `target` is loaded
- * (`held`: its content, absent when there is none; `playing`: the land of the game in progress).
+ * (`held`: its content, absent when there is none; `playing`: the land of the game in progress;
+ * `copy`: the name it would be kept under).
  */
-export function keptWords(target: SaveMeta, held: SaveContent | undefined, saves: SaveMeta[], playing: Land | null): string {
+export function keptWords(target: SaveMeta, held: SaveContent | undefined, saves: SaveMeta[], playing: Land | null, copy: string): string {
   const elsewhere = playing && !sameLand(playing, target.land);
   const stays = elsewhere ? " Ta partie en cours est sur une autre carte : elle reste dans «\u00a0Mes parties\u00a0»." : "";
   if (!held) return `Ce navigateur n'a pas de partie sur cette carte : rien n'est remplacé.${stays}`;
@@ -50,8 +55,7 @@ export function keptWords(target: SaveMeta, held: SaveContent | undefined, saves
   if (hash === target.hash) return `${what} est la même que cette sauvegarde\u00a0: rien n'est perdu.${stays}`;
   const same = saves.find((s) => s.kind === "named" && s.hash === hash && sameLand(s.land, target.land));
   if (same) return `${what} est déjà sauvegardée sous «\u00a0${same.name}\u00a0» : rien n'est perdu.${stays}`;
-  // the full name is the one flow.ts gives (keepCurrent), with the date: said once loaded
-  return `${what} est d'abord gardée dans tes sauvegardes, sous un nom daté qui reprend «\u00a0${target.name.slice(0, 40)}\u00a0».${stays}`;
+  return `${what} est d'abord gardée dans tes sauvegardes, sous le nom «\u00a0${copy}\u00a0».${stays}`;
 }
 
 export function errorWords(error: unknown): string {

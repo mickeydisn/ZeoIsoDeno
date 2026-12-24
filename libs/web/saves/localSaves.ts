@@ -7,12 +7,15 @@ import { saveFacts, checkLand } from "../../engine/saves/check.ts";
 import { contentHash, type Land, SAVE_FORMAT, type SaveContent, type SaveFile, type SaveGame, type SaveKind, type SaveMeta } from "../../engine/saves/format.ts";
 import { cleanName, freeName, sameName } from "../../engine/saves/names.ts";
 import { ApiError, type Change, type NewSave } from "./client.ts";
-import { idbRecords, type Records } from "./localRecords.ts";
+import { idbRecords, type Note, type Records } from "./localRecords.ts";
 
 const FULL = "The browser's storage is full: nothing was saved. Delete saves you no longer need in Game World.";
 
 export class LocalSaves {
   constructor(private records: Records = idbRecords(), private now: () => Date = () => new Date()) {}
+
+  notes = () => this.records.notes();
+  setNote = (key: string, note: Note | undefined) => this.records.setNote(key, note);
 
   async list(): Promise<{ saves: SaveMeta[]; broken: string[] }> {
     return { saves: await this.records.metas(), broken: [] };

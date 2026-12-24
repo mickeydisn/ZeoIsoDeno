@@ -1,42 +1,53 @@
 /** The words of the saves panel. */
 import type { SaveGame } from "../../engine/saves/format.ts";
 import { landName } from "./browserIso2.ts";
-import type { Row } from "./rows.ts";
+import type { Entry, Kind, Sync, Table } from "./entries.ts";
 
-export const GAMES: Record<SaveGame, { name: string; url: string }> = {
-  iso2: { name: "Iso game 2", url: "/game-iso2/" },
-  iso1: { name: "Iso game", url: "/game-iso/indexIso.html" },
+export const GAMES: Record<SaveGame, { name: string; short: string; url: string }> = {
+  iso2: { name: "Iso game 2", short: "Iso 2", url: "/game-iso2/" },
+  iso1: { name: "Iso game", short: "Iso", url: "/game-iso/indexIso.html" },
 };
 
-export const WHERE = {
-  same: { text: "Browser + project", tone: "ok", help: "The browser and the file hold the same." },
-  "browser-newer": { text: "Browser is newer", tone: "warn", help: "The game in this browser went on since the file was written." },
-  "file-newer": { text: "File is newer", tone: "warn", help: "The file changed elsewhere (Git, another browser). Load takes it." },
-  differs: { text: "Browser and file differ", tone: "warn", help: "Both changed. Neither is written over." },
-  file: { text: "Project only", tone: "", help: "This browser does not hold this save." },
-  browser: { text: "Browser only", tone: "warn", help: "Not in the project yet." },
-} as const;
+export const TABLES: { id: Table; title: string; empty: string }[] = [
+  { id: "iso2", title: "Iso game 2", empty: "No game in this browser." },
+  { id: "iso1", title: "Iso game", empty: "No world in this browser." },
+  { id: "server", title: "Saved on server", empty: "Nothing on the server." },
+];
 
-export const KINDS = {
-  auto: { text: "Auto", help: "Follows the game while it is played." },
-  named: { text: "Named", help: "A snapshot: it only changes when you save under this name again." },
-} as const;
+export const KINDS: Record<Kind, string> = { play: "Game in progress", auto: "Autosave", named: "Named save", file: "File of the project", view: "View only" };
+
+export const SYNC: Record<Sync, string> = { "": "Not on server", synced: "On server", changed: "Changed since sync" };
 
 const many = (n: number, one: string, more = `${one}s`) => `${n.toLocaleString("en-GB")} ${n === 1 ? one : more}`;
 
-export function factsText({ file, browser }: Row): string {
-  const land = file?.land ?? browser!.land;
-  const where = land.code
-    ? `${landName(land)}${land.free ? ", free game" : ""}`
-    : land.id === "default" ? "Main world" : `World ${land.id}`;
-  const f = file?.facts;
-  if (!f) return where;
-  if (file!.game === "iso1") return [where, many(f.tiles, "changed tile"), many(f.chunks, "chunk"), many(f.potions, "potion")].join(" · ");
-  const time = f.minutes < 60 ? `${f.minutes} min` : `${Math.floor(f.minutes / 60)} h ${f.minutes % 60} min`;
-  return [where, `age ${f.age}`, `day ${f.day}`, `${time} played`, many(f.buildings, "building"), many(f.people, "person", "people")].join(" · ");
+/** The one or two facts of a row. */
+export function keyFacts(e: Entry): string {
+  const f = e.facts;
+  if (e.problem) return "unreadable";
+  if (!f) return "";
+  return e.game === "iso2" ? `age ${f.age} · day ${f.day}` : many(f.tiles, "tile");
 }
 
-export function whenText(iso: string): string {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+export function landText(e: Entry): string {
+  const land = e.land;
+  if (!land) return "";
+  if (land.code) return `${landName(land)}${land.free ? ", free game" : ""}`;
+  return land.id === "default" ? "Main world" : `World ${land.id}`;
 }
+
+export function factRows(e: Entry): [string, string][] {
+  const f = e.facts;
+  if (!f) return [];
+  if (e.game === "iso1") return [["Changed tiles", f.tiles.toLocaleString("en-GB")], ["Chunks", String(f.chunks)], ["Potions", String(f.potions)]];
+  const played = f.minutes < 60 ? `${f.minutes} min` : `${Math.floor(f.minutes / 60)} h ${f.minutes % 60} min`;
+  return [["Age", String(f.age)], ["Day", String(f.day)], ["Played", played], ["Buildings", String(f.buildings)], ["Inhabitants", String(f.people)]];
+}
+
+export const sizeText = (bytes: number) => (bytes < 1_000_000 ? `${Math.max(1, Math.round(bytes / 1000))} kB` : `${(bytes / 1_000_000).toFixed(1)} MB`);
+
+export function dayText(ms: number): string {
+  const d = new Date(ms), today = d.toDateString() === new Date().toDateString();
+  return d.toLocaleString("en-GB", today ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short" });
+}
+
+export const whenText = (ms: number) => new Date(ms).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
