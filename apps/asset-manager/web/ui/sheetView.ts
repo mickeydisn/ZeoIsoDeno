@@ -4,7 +4,9 @@
  * for anim), or of the selected animation folder (one file each). Each slot: use it or not, its label (empty: the default one),
  * 8 directions, and its cells cut as the game cuts them, tagged with their
  * direction (and frame). With the anim layout and Play on (inspector), a slot
- * shows its animation instead: one canvas per direction of the axis.
+ * shows its animation instead: one canvas per direction of the axis. An asset
+ * with its own `frames` shows and plays those only; so does a one-row asset of
+ * several frames (one direction).
  *
  * Slots are rebuilt when the sheet, layout or zoom change; otherwise they are
  * updated in place (inputs keep focus). Cells are drawn when scrolled into view.
@@ -32,6 +34,7 @@ import {
   sheetCols,
   slotCells,
   slotFileIndex,
+  slotFrames,
   slotLabel,
   slotRows,
   slotSource,
@@ -190,7 +193,8 @@ export class SheetView {
       cols,
       this.ctx.state.scale,
       rows.join(","),
-      this.playing(config) ? `anim:${anim.axis}` : "",
+      rows.map((r) => `${slotFrames(config, r) ?? ""}${this.playing(config, r) ? "p" : ""}`).join(","),
+      anim.play ? `anim:${anim.axis}` : "",
     ].join("|");
     if (force || key !== this.key) this.build(item, config, rows, cols);
     this.key = key;
@@ -235,9 +239,9 @@ export class SheetView {
     return Math.max(sheetCols(item.sheet, config), ...used, 1);
   }
 
-  /** True when the slots show their animation (anim layout, Play on). */
-  private playing(config: TypeAssetGroupConfig): boolean {
-    return isAnimImgType(config.imgType) && this.ctx.state.anim.play;
+  /** True when the slot at `row` shows its animation (Play on: the anim layout, or a one-row asset of several frames). */
+  private playing(config: TypeAssetGroupConfig, row: number): boolean {
+    return this.ctx.state.anim.play && (isAnimImgType(config.imgType) || (slotFrames(config, row) ?? 1) > 1);
   }
 
   private clear(): void {
@@ -262,17 +266,20 @@ export class SheetView {
       for (const s of seen) {
         if (!s.isIntersecting) continue;
         this.observer?.unobserve(s.target);
-        void this.draw(s.target as HTMLCanvasElement, item, config, cols, span);
+        const canvas = s.target as HTMLCanvasElement;
+        void this.draw(canvas, item, config, Number(canvas.dataset.cols), span);
       }
     }, { root: this.root, rootMargin: "400px 0px" });
 
-    const playing = this.playing(config);
     for (const row of rows) {
+      const playing = this.playing(config, row);
+      // An asset with its own frames: its columns only, not the sheet's (those of its longest neighbour).
+      const slotCols = slotFrames(config, row) ?? cols;
       const tags = playing
         ? []
-        : Array.from({ length: cols * span }, () =>
+        : Array.from({ length: slotCols * span }, () =>
           h("span", { class: "tag" }, h("b")));
-      const canvas = h("canvas", { dataset: { row: String(row) } });
+      const canvas = h("canvas", { dataset: { row: String(row), cols: String(slotCols) } });
       const refs: SlotRefs = {
         node: h("div", { class: "slot", dataset: { row: String(row) } }),
         use: h("input", { type: "checkbox", dataset: { use: "" } }),
@@ -324,9 +331,9 @@ export class SheetView {
           {
             class: "shot checker",
             style: {
-              "--pxw": `${cols * w}px`,
+              "--pxw": `${slotCols * w}px`,
               "--pxh": `${span * ch}px`,
-              "--cols": String(cols),
+              "--cols": String(slotCols),
               "--span": String(span),
             },
           },
@@ -350,7 +357,7 @@ export class SheetView {
     this.root.scrollTop = scrollTop;
   }
 
-  /** The animation of the slot at `row`: direction d is row row + d of its PNG, frame f column f. */
+  /** The animation of the slot at `row`: direction d is row row + d of its PNG (one row: that row), frame f column f. */
   private animNode(
     item: SheetItem,
     config: TypeAssetGroupConfig,
@@ -385,6 +392,9 @@ export class SheetView {
             sh: ch,
           }
           : null,
+      slotFrames(config, row),
+      // Out of the anim layout the frames are those of one direction.
+      isAnimImgType(config.imgType) ? undefined : slotCells(config, row)[0].dir,
     );
   }
 

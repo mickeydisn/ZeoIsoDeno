@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
- * Animation preview of the "anim" layout (8 rows, one per direction, of 4
- * frames), shared by the Asset Manager and the Row Composer:
+ * Animation preview of the "anim" layout (8 rows, one per direction, of the
+ * asset's frames: 4 unless it says otherwise), shared by the Asset Manager and the Row Composer:
  *  - AnimSettings: play or not, frame rate, axis (one direction or all),
  *    kept in localStorage under one key, so both apps show the same;
  *  - animFields: the inspector controls of those settings;
@@ -111,7 +111,7 @@ export function animFields(
       "label",
       {
         class: "check",
-        title: "Play each direction's 4 frames in place of the grid",
+        title: "Play each direction's frames in place of the grid",
       },
       play,
       " Play the animation",
@@ -125,9 +125,7 @@ export function animFields(
     h(
       "p",
       { class: "hint" },
-      `Rows: ${ASSET_DIRS_ANIM.join(" ")}. Columns: frames 0 to ${
-        ASSET_ANIM_FRAMES - 1
-      }.`,
+      `Rows: ${ASSET_DIRS_ANIM.join(" ")}. Columns: the frames of the asset.`,
     ),
   );
 }
@@ -145,6 +143,7 @@ interface Anim {
   canvas: HTMLCanvasElement;
   dir: number;
   source: FrameSource;
+  frames: number;
 }
 
 /**
@@ -159,8 +158,8 @@ export class AnimTicker {
 
   constructor(private readonly settings: AnimSettings) {}
 
-  add(canvas: HTMLCanvasElement, dir: number, source: FrameSource): void {
-    this.anims.add({ canvas, dir, source });
+  add(canvas: HTMLCanvasElement, dir: number, source: FrameSource, frames: number = ASSET_ANIM_FRAMES): void {
+    this.anims.add({ canvas, dir, source, frames });
     this.frame = -1;
     if (!this.raf) this.raf = requestAnimationFrame(this.tick);
   }
@@ -178,8 +177,8 @@ export class AnimTicker {
 
   private tick = (time: number): void => {
     this.raf = 0;
-    const frame = Math.floor((time / 1000) * this.settings.fps) %
-      ASSET_ANIM_FRAMES;
+    // The step of the clock: each canvas takes it modulo its own frames.
+    const frame = Math.floor((time / 1000) * this.settings.fps);
     const redraw = frame !== this.frame;
     this.frame = frame;
     for (const anim of this.anims) {
@@ -190,11 +189,11 @@ export class AnimTicker {
   };
 }
 
-function drawFrame({ canvas, dir, source }: Anim, frame: number): void {
+function drawFrame({ canvas, dir, source, frames }: Anim, step: number): void {
   const g = canvas.getContext("2d");
   if (!g) return;
   g.clearRect(0, 0, canvas.width, canvas.height);
-  const src = source(dir, frame);
+  const src = source(dir, step % frames);
   if (!src) return;
   g.imageSmoothingQuality = "high";
   g.drawImage(
@@ -213,7 +212,8 @@ function drawFrame({ canvas, dir, source }: Anim, frame: number): void {
 /**
  * The animated view of one asset: a canvas of `cellW` x `cellH` (shown at
  * `--scale`, like the other canvases of the apps) per direction of the axis,
- * with its direction name, all driven by `ticker`.
+ * with its direction name, all driven by `ticker`. `frames`: how many the asset
+ * has; `only`: the one direction of an asset that has no 8 (row 0 of its cells).
  */
 export function animStrip(
   ticker: AnimTicker,
@@ -221,21 +221,24 @@ export function animStrip(
   cellW: number,
   cellH: number,
   source: FrameSource,
+  frames: number = ASSET_ANIM_FRAMES,
+  only?: string,
 ): HTMLElement {
   const pixels = globalThis.devicePixelRatio || 1;
-  const cells = animDirRows(settings.axis).map((dir) => {
+  const cells = (only === undefined ? animDirRows(settings.axis) : [0]).map((dir) => {
+    const name = only ?? ASSET_DIRS_ANIM[dir];
     const canvas = h("canvas", {
       width: Math.round(cellW * pixels),
       height: Math.round(cellH * pixels),
       style: { "--pxw": `${cellW}px`, "--pxh": `${cellH}px` },
-      attrs: { "aria-label": `Animation ${ASSET_DIRS_ANIM[dir]}` },
+      attrs: { "aria-label": `Animation ${name}` },
     });
-    ticker.add(canvas, dir, source);
+    ticker.add(canvas, dir, source, frames);
     return h(
       "figure",
       { class: "anim-cell checker" },
       canvas,
-      h("figcaption", null, ASSET_DIRS_ANIM[dir]),
+      h("figcaption", null, name),
     );
   });
   return h("div", { class: "anim-strip" }, ...cells);

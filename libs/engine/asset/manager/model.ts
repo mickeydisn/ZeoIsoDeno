@@ -166,6 +166,14 @@ export function slotCells(c: TypeAssetGroupConfig, row: number): TypeAssetCell[]
 }
 
 /**
+ * The frames the asset at `row` says it has (`frames`: an animation of the anim layout, or of a one-row sheet), else
+ * undefined: a slot without one shows every column of its sheet.
+ */
+export function slotFrames(c: TypeAssetGroupConfig, row: number): number | undefined {
+  return c.imgType === "perso" ? undefined : c.images[imageAtRow(c, row)]?.frames;
+}
+
+/**
  * The slots to show: every slot of the sheet, plus the rows of images that
  * fall outside it (shown as errors).
  */

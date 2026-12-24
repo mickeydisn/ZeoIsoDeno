@@ -30,8 +30,8 @@ import {
  *  - default / 8axes: one row per image, columns NE NW SW SE (+ N W S E
  *    when the image has "8axes": true);
  *  - perso: two rows per image, N S E W then NW SW SE NE;
- *  - anim: eight rows per image, one per direction N NE E SE S SW W NW, each
- *    of four columns: the frames of the animation.
+ *  - anim: eight rows per image, one per direction N NE E SE S SW W NW; the
+ *    columns are the frames of its animation (`frames`, else four).
  */
 export type TypeAssetImgType = "default" | "8axes" | "perso" | "anim";
 
@@ -40,7 +40,7 @@ export const ASSET_IMG_TYPES: readonly [TypeAssetImgType, string][] = [
   ["default", "4 dir: NE NW SW SE (one row)"],
   ["8axes", "8 dir: + N W S E (one row)"],
   ["perso", "perso: 8 dir on two rows"],
-  ["anim", "Animation: 8 dir × 4 frames (8 rows)"],
+  ["anim", "Animation: 8 dir × frames (8 rows)"],
 ];
 
 export type TypeAssetImageConfig = {

@@ -52,7 +52,11 @@
 }
 .tags {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  /* The canvas's size, not the visible one: a wide sheet scrolls, and the tags stay on their cells. */
+  width: calc(var(--pxw) * var(--scale));
+  height: calc(var(--pxh) * var(--scale));
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   grid-template-rows: repeat(var(--span), 1fr);

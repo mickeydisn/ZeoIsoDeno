@@ -353,7 +353,7 @@ export class InspectorView {
         `${config.group}.json${dirty ? " ●" : ""}`,
         nodes,
       ),
-      ...(isAnimImgType(config.imgType) ? [this.anim()] : []),
+      ...(isAnimImgType(config.imgType) || config.images.some((im) => (im.frames ?? 1) > 1) ? [this.anim()] : []),
       this.source(item),
       this.section(
         "rows",
