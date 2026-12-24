@@ -39,19 +39,23 @@ async function world() {
   const raw = memory(), client = new SavesClient("", send), store = iso2BrowserStore(raw);
   let rows: Iso1Rows = { chunks: [], deltas: [], potions: [] };
   const server = new Map<string, { updated: number; deltas: object[] }>(), posted: string[] = [];
+  let broken = false;
   const iso1: Iso1Source = {
+    replaceServer: (_w, chunks, at) => {
+      if (broken) return Promise.reject(new Error("server failed"));
+      server.clear();
+      for (const c of chunks) {
+        posted.push(`${c.cx}_${c.cy}:${c.deltas.length}`);
+        if (c.deltas.length) server.set(`${c.cx}_${c.cy}`, { updated: at, deltas: c.deltas });
+      }
+      return Promise.resolve(true);
+    },
     rows: () => Promise.resolve(structuredClone(rows)),
     write: (_w, next) => (rows = structuredClone(next), Promise.resolve()),
     now: () => 9_000,
-    send: (url, init) => {
+    send: (url) => {
       const u = new URL(String(url), "http://game.test");
       const chunks = [...server].map(([id, c]) => ({ cx: Number(id.split("_")[0]), cy: Number(id.split("_")[1]), updated: c.updated }));
-      if (init?.method === "POST") {
-        const b = JSON.parse(String(init.body));
-        posted.push(`${b.cx}_${b.cy}:${b.deltas.length}`);
-        server.set(`${b.cx}_${b.cy}`, { updated: b.updatedAt, deltas: b.deltas });
-        return Promise.resolve(Response.json({ success: true }));
-      }
       if (u.pathname.endsWith("chunks")) return Promise.resolve(Response.json({ chunks }));
       const id = `${u.searchParams.get("cx")}_${u.searchParams.get("cy")}`;
       const deltas = (server.get(id)?.deltas ?? []).map((d) => ({ ...d, data: d }));
@@ -59,7 +63,7 @@ async function world() {
     },
   };
   const context: SavesContext = { client, links: links(raw), iso2: store, iso1 };
-  return { dir, raw, store, client, context, server, posted, setRows: (r: Iso1Rows) => rows = r, rows: () => rows, requests: () => requests };
+  return { dir, raw, store, client, context, server, posted, breakServer: () => broken = true, setRows: (r: Iso1Rows) => rows = r, rows: () => rows, requests: () => requests };
 }
 
 const play = (store: KeyedStore, time: number) => writeIso2(store, land, { save: game(time) as unknown as Record<string, unknown> });
@@ -209,10 +213,48 @@ Deno.test("Iso game: the world is the browser's and the server's newest; loading
   w.setRows({ chunks: [chunk(0, 200), chunk(2, 200)], deltas: [row(0, 1, 200), row(2, 3, 200)], potions: [] });
   const { keptAs, warning } = await saves.load(made.meta.id);
   assertEquals([warning, keptAs!.facts.chunks], ["", 3]);
+  assertEquals(w.server.size, 2);
   assertEquals(w.rows().deltas.map((d) => `${d.chunkId}:${d.x}`), ["0_0:1", "5_0:9"]);
   assertEquals(w.rows().potions, [{ id: "p1", username: "u" }]);
   assertEquals(w.posted.sort(), ["0_0:1", "2_0:0", "5_0:1"]); // the chunk built since is emptied
-  assertEquals(await writeIso1(w.context.iso1, "default", { chunks: [], potions: [] }), 0);
+});
+
+Deno.test("Iso game: a server that fails leaves both worlds as they were", async () => {
+  const w = await world();
+  w.setRows({ chunks: [{ id: "0_0", cx: 0, cy: 0, timestamp: 1 }], deltas: [{ chunkId: "0_0", cx: 0, cy: 0, x: 1, y: 0, data: { x: 1, y: 0 }, timestamp: 1 }], potions: [] });
+  w.server.set("4_0", { updated: 5, deltas: [{ x: 4, y: 0 }] });
+  const before = structuredClone(w.rows());
+  w.breakServer();
+  await assertRejects(() => writeIso1(w.context.iso1, "default", { chunks: [], potions: [] }), Error, "server failed");
+  assertEquals(w.rows(), before);
+  assertEquals([...w.server.keys()], ["4_0"]);
+});
+
+Deno.test("Iso game: tiles only the server holds are kept before a load", async () => {
+  const w = await world(), saves = gameSaves("iso1", w.context);
+  w.setRows({ chunks: [{ id: "0_0", cx: 0, cy: 0, timestamp: 1 }], deltas: [{ chunkId: "0_0", cx: 0, cy: 0, x: 1, y: 0, data: { x: 1, y: 0 }, timestamp: 1 }], potions: [] });
+  const made = await saves.saveAs("Start", iso1Land());
+  assert(made.status === "saved");
+  w.setRows({ chunks: [{ id: "0_0", cx: 0, cy: 0, timestamp: 100 }], deltas: [{ chunkId: "0_0", cx: 0, cy: 0, x: 2, y: 0, data: { x: 2, y: 0 }, timestamp: 100 }], potions: [] });
+  w.server.set("0_0", { updated: 50, deltas: [{ x: 7, y: 0 }] }); // older than the browser's: not what is shown
+  await saves.load(made.meta.id);
+  const kept = (await saves.list()).filter((s) => s.name.startsWith("Before loading"));
+  assertEquals(kept.map((s) => s.name.includes("server map")).sort(), [false, true]);
+});
+
+Deno.test("loading what the browser holds already makes no copy; a world only on the server is kept", async () => {
+  const w = await world(), saves = gameSaves("iso2", w.context), iso = gameSaves("iso1", w.context);
+  play(w.store, 600);
+  const made = await saves.saveAs("Town", land);
+  assert(made.status === "saved");
+  assertEquals((await saves.load(made.meta.id)).keptAs, undefined);
+  assertEquals((await saves.list()).length, 1);
+  w.server.set("1_0", { updated: 50, deltas: [{ x: 1, y: 0 }] });
+  const first = await iso.saveAs("Start", iso1Land());
+  assert(first.status === "saved");
+  w.server.set("2_0", { updated: 90, deltas: [{ x: 2, y: 0 }] });
+  const { keptAs } = await iso.load(first.meta.id);
+  assertEquals(keptAs!.facts.chunks, 2);
 });
 
 /** libs does not import the games: the names and the schema they share are compared in their sources. */

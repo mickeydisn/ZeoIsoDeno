@@ -123,6 +123,33 @@ export class mapServerDatabase {
     });
   }
 
+  /**
+   * The saved map becomes exactly these chunks (a save of the world is loaded): in one transaction, so it is
+   * the old map or the new one, never a mix.
+   */
+  public async replaceMap(chunks: { cx: number; cy: number; deltas: any[] }[], updatedAt = Date.now()) {
+    await this.withLock(() => {
+      this.db.execute("BEGIN");
+      try {
+        this.db.query(`DELETE FROM map_deltas`);
+        this.db.query(`DELETE FROM chunk_meta`);
+        for (const { cx, cy, deltas } of chunks) {
+          for (const delta of deltas) {
+            const { x, y, data, ...rest } = delta;
+            this.db.query(`INSERT OR REPLACE INTO map_deltas (cx, cy, x, y, data) VALUES (?, ?, ?, ?, ?)`, [cx, cy, x, y, JSON.stringify(data ?? rest)]);
+          }
+          this.db.query(`INSERT OR REPLACE INTO chunk_meta (cx, cy, updated) VALUES (?, ?, ?)`, [cx, cy, updatedAt]);
+        }
+        this.db.execute("COMMIT");
+      } catch (e) {
+        try {
+          this.db.execute("ROLLBACK");
+        } catch (_) { /* the transaction is already gone */ }
+        throw e;
+      }
+    });
+  }
+
   public getDeltas(cx: number, cy: number) {
     const rows = this.db.query(
       `SELECT x, y, data FROM map_deltas WHERE cx = ? AND cy = ?`,

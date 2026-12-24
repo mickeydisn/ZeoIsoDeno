@@ -13,9 +13,9 @@
  * (Iso 2: `jeu.session?.save()`), and before `load` put the running game away (Iso 2: `jeu.forget()`).
  */
 import { checkLand, saveFacts } from "../../engine/saves/check.ts";
-import type { Iso1Content, Iso2Content, Land, SaveGame, SaveMeta } from "../../engine/saves/format.ts";
+import { contentHash, type Iso1Content, type Iso2Content, type Land, type SaveGame, type SaveMeta } from "../../engine/saves/format.ts";
 import type { KeyedStore } from "../gameUi/packedStore.ts";
-import { type Iso1Source, iso1Source, readIso1, writeIso1 } from "./browserIso1.ts";
+import { type Iso1Source, iso1Source, readIso1, serverOnly, writeIso1 } from "./browserIso1.ts";
 import { hasIso2, iso2BrowserStore, iso2Key, landOfId, readIso2, writeIso2 } from "./browserIso2.ts";
 import { ApiError, SavesClient, SavesUnavailable } from "./client.ts";
 import { type BrowserSave, keepCurrent } from "./flow.ts";
@@ -44,7 +44,7 @@ export type SaveAs =
 
 export interface Loaded {
   land: Land;
-  /** The named save that keeps the game the browser held before; absent: nothing was replaced. */
+  /** The named save that keeps the game the browser held before; absent: nothing differed. */
   keptAs?: SaveMeta;
   /** A sentence when something could not be put back, else "". */
   warning: string;
@@ -98,19 +98,20 @@ export function gameSaves(game: SaveGame, context: SavesContext = browserContext
       if (game === "iso2" && !present && hasIso2(c.iso2, land)) {
         throw new Error("This browser holds a game for this land that cannot be read: it was not replaced.");
       }
-      const held = present ? await keepCurrent(c.client, present, file.name) : undefined;
+      // nothing to keep when the browser holds just what is loaded
+      const replaced = present && contentHash(present.content) !== contentHash(file.content);
+      const held = replaced ? await keepCurrent(c.client, present, file.name) : undefined;
       // the auto file may take what is loaded only if it holds nothing but this browser's own game
       const link = c.links.get(key), auto = link && !link.off ? (await list()).find((s) => s.id === link.id) : undefined;
-      let warning = "";
+      // Iso game: tiles the server holds and the world shown does not are kept too
+      const server = game === "iso1" && present ? await serverOnly(c.iso1, land.id, present.content as Iso1Content) : null;
+      if (server) await keepCurrent(c.client, { ...present!, content: server }, `${file.name}, server map`);
       if (game === "iso2") writeIso2(c.iso2, land, file.content as Iso2Content);
-      else {
-        const failed = await writeIso1(c.iso1, land.id, file.content as Iso1Content);
-        if (failed) warning = `${failed} chunk(s) of the server's map could not be replaced.`;
-      }
+      else await writeIso1(c.iso1, land.id, file.content as Iso1Content);
       if (auto && auto.hash === link!.sent) {
         c.links.set(key, { id: auto.id, sent: auto.hash, time: game === "iso2" ? readIso2(c.iso2, land)?.time : undefined });
       } else if (link) c.links.drop(key);
-      return { land, keptAs: held, warning };
+      return { land, keptAs: held, warning: "" };
     },
   };
 }

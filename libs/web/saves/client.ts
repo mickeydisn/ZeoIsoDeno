@@ -1,5 +1,5 @@
 /** The browser's side of /api/saves (libs/server/saves/routes.ts). */
-import { type Land, SAVE_HEADER, type SaveContent, type SaveFile, type SaveGame, type SaveKind, type SaveMeta } from "../../engine/saves/format.ts";
+import { type Land, SAVE_HEADER, type Iso1Content, type SaveContent, type SaveFile, type SaveGame, type SaveKind, type SaveMeta } from "../../engine/saves/format.ts";
 
 export class ApiError extends Error {
   constructor(readonly status: number, message: string, readonly hash?: string, readonly id?: string) {
@@ -37,11 +37,11 @@ const KEEPALIVE_MAX = 60_000;
 export class SavesClient {
   constructor(private base = "", private send: typeof fetch = (...a) => fetch(...a)) {}
 
-  private async ask<T>(method: string, path: string, body?: unknown): Promise<T> {
+  private async ask<T>(method: string, path: string, body?: unknown, root = "/api/saves"): Promise<T> {
     const text = body === undefined ? undefined : JSON.stringify(body);
     let res: Response;
     try {
-      res = await this.send(`${this.base}/api/saves${path}`, {
+      res = await this.send(`${this.base}${root}${path}`, {
         method,
         cache: "no-store",
         headers: { [SAVE_HEADER]: "1", ...text ? { "Content-Type": "application/json" } : {} },
@@ -56,6 +56,17 @@ export class SavesClient {
     if (!answer) throw new SavesUnavailable(res.status);
     if (!res.ok) throw new ApiError(res.status, answer.error ?? `the saves answered ${res.status}`, answer.hash, answer.id);
     return answer as T;
+  }
+
+  /** The server's map of a world of Iso game becomes these chunks, all or none. False: it has no such world. */
+  async replaceWorld(world: string, chunks: Iso1Content["chunks"], updatedAt: number): Promise<boolean> {
+    try {
+      await this.ask("POST", `/${encodeURIComponent(world)}`, { chunks, updatedAt }, "/api/saves-world");
+      return true;
+    } catch (e) {
+      if (e instanceof ApiError && !(e instanceof SavesUnavailable) && e.status === 404) return false;
+      throw e;
+    }
   }
 
   list = () => this.ask<{ saves: SaveMeta[]; broken: string[] }>("GET", "");

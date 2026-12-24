@@ -10,13 +10,17 @@
  *   POST   /api/saves/:game/:id/rename       body { name } -> SaveMeta
  *   POST   /api/saves/:game/:id/duplicate    body { name? } -> SaveMeta
  *   DELETE /api/saves/:game/:id
+ *   POST   /api/saves-world/:world           body { chunks, updatedAt } -> the server's map of this world of
+ *                                            Iso game becomes these chunks, all of them or none
  *
  * Only this site's own pages: a request from another origin is refused, a change needs SAVE_HEADER.
  */
 import { type Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { SAVE_HEADER, SAVE_MAX } from "../../engine/saves/format.ts";
+import { saveFacts } from "../../engine/saves/check.ts";
+import { type Iso1Content, SAVE_HEADER, SAVE_MAX } from "../../engine/saves/format.ts";
 import { fail } from "../files.ts";
 import { pathFrom } from "../webApp.ts";
+import type { mapServerDatabase } from "../world/serverDatabase.ts";
 import { SaveError, type SaveInput, SaveStore } from "./store.ts";
 
 export const SAVES_API = "/api/saves";
@@ -33,9 +37,13 @@ function ownPage(ctx: Context): boolean {
   }
 }
 
-export function savesRouter(store = new SaveStore(savesDir()), max = SAVE_MAX): Router {
+export type WorldMaps = (world: string) => Promise<Pick<mapServerDatabase, "replaceMap"> | null>;
+/** Imported when asked for: it opens the game's database. */
+const serverMaps: WorldMaps = async (world) => await (await import("../world/serverDatabase.ts")).worldDb(world);
+
+export function savesRouter(store = new SaveStore(savesDir()), max = SAVE_MAX, maps: WorldMaps = serverMaps): Router {
   const router = new Router();
-  type Params = Context & { params: { game: string; id: string } };
+  type Params = Context & { params: { game: string; id: string; world: string } };
 
   const route = (change: boolean, work: (ctx: Params, body: SaveInput) => Promise<unknown>) => async (context: Context) => {
     const ctx = context as Params;
@@ -65,6 +73,18 @@ export function savesRouter(store = new SaveStore(savesDir()), max = SAVE_MAX): 
     }
   };
 
+  router.post("/api/saves-world/:world", route(true, async (c, body) => {
+    const { chunks, updatedAt } = body as unknown as { chunks: unknown; updatedAt: unknown };
+    try {
+      saveFacts("iso1", { id: c.params.world }, { chunks, potions: [] });
+    } catch (e) {
+      throw new SaveError(422, (e as Error).message);
+    }
+    const db = await maps(c.params.world);
+    if (!db) throw new SaveError(404, `the world ${c.params.world} is not on the server`);
+    await db.replaceMap(chunks as Iso1Content["chunks"], Number(updatedAt) || Date.now());
+    return { replaced: (chunks as unknown[]).length };
+  }));
   router.get(SAVES_API, route(false, () => store.list()));
   router.get(`${SAVES_API}/:game/:id`, route(false, (c) => store.read(c.params.game, c.params.id)));
   router.post(`${SAVES_API}/:game`, route(true, (c, body) => store.create(c.params.game, body)));
