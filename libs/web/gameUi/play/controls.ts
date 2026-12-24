@@ -1,7 +1,7 @@
 /** What a button or a key of the player does to the world. input.ts sends them from the page; a test calls them. */
 import { count } from "@iso-engine/game/inventory.ts";
 import type { Placed, Point } from "@iso-engine/game/types.ts";
-import { hasExtras } from "../build/buildingExtras.ts";
+import { hasExtras, padGoods } from "../build/buildingExtras.ts";
 import { hasWindow } from "../machine.ts";
 import type { GameSession } from "../session.ts";
 import { actionOf, DETAIL_KEYS, FIXED_KEYS, type KeyPress, liveKeys } from "../settings.ts";
@@ -130,6 +130,7 @@ export class Controls {
       empty();
       for (const i of def.workshop.in) if (has(i.id) && (p.input.find((x) => x.id === i.id)?.n ?? 0) < def.workshop.inCap) this.play.act({ type: "deposit", id: p.id, item: i.id, n: has(i.id) });
     } else if (def?.role === "depot" && out) empty();
+    else if (def?.role === "launchpad" && !out) for (const g of padGoods(this.play.session!.state, this.play.rules!, p)) this.play.act({ type: "deposit", id: p.id, item: g.id, n: g.n });
     else if (def?.role === "depot") for (const id of new Set(bag.slots.map((x) => x.id))) this.play.act({ type: "deposit", id: p.id, item: id, n: has(id) });
   }
 }

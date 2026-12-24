@@ -125,6 +125,7 @@ async function building(def: BuildDef): Promise<void> {
     if (q) break;
   }
   await p.page.keyboard.press("Escape");
+  if (!q && await p.ask("!!document.querySelector('[data-dialog=building]')")) await p.page.keyboard.press("Escape");
   if (!q) return await p.shot(`${def.id}-refused`), say(false, def.id, `not placed: ${why || await p.ask("[...document.querySelectorAll('.jeu-message, .jeu-messages, [class*=toast]')].map((x) => x.innerText).join(' | ')")}`);
   let done = false;
   for (let stage = 1; stage <= Math.max(1, def.stages?.length ?? 1); stage++) {
@@ -170,9 +171,11 @@ async function building(def: BuildDef): Promise<void> {
 
 /** The button held on a site until it stands, or until its stage is over. */
 async function holdOn(q: Placed, stage: () => number): Promise<boolean> {
-  const m = middle(q.cells);
-  for (const up of [0.2, 0.7, 0]) {
-    await p.mouse(m.x, m.y, up);
+  const m = middle(q.cells), front = { x: Math.min(...q.cells.map((c) => c.x)) + 0.5, y: Math.min(...q.cells.map((c) => c.y)) + 0.5 };
+  for (const [at, up] of [[m, 0.2], [front, 0.1], [m, 0.7], [front, 0]] as const) {
+    // a tall neighbour drawn over the site opened its window instead: close it, then aim lower
+    if (await p.ask("!!document.querySelector('[data-dialog=building]')")) await p.page.keyboard.press("Escape"), await wait(200);
+    await p.mouse(at.x, at.y, up);
     await p.page.mouse.down();
     let last = -1, still = 0;
     for (let i = 0; i < 400 && still < 25; i++) {
@@ -197,6 +200,24 @@ async function openWindow(q: Placed): Promise<void> {
     if (await p.ask("!!document.querySelector('[data-dialog=building]')")) return;
   }
   throw new Error("a click does not open it");
+}
+
+/** The launch pad filled from the bag by its buttons (the goods are given), then the start, and what the page says at the end. */
+async function launch(): Promise<void> {
+  const pad = (await state()).placed.find((q) => rules.builds.find((b) => b.id === q.build)?.role === "launchpad" && q.built)!;
+  const needs: Stack[] = [...(rules.parts ?? []).map((x) => ({ id: x.fixed, n: 1 })), ...rules.launch!.needs], held = () => find(pad.id).then((q) => q!.store.reduce((n, x) => n + x.n, 0));
+  await openWindow(pad);
+  for (let i = 0; i < needs.length; i += 6) {
+    await give(needs.slice(i, i + 6)), await wait(300);
+    await p.click(needs.length - i > 1 ? "[data-dialog=building] [data-load=all]" : `[data-dialog=building] [data-load="${needs[i].id}"]`, 3), await wait(200);
+  }
+  await p.shot("pad-full");
+  const full = await held();
+  await p.click("[data-dialog=building] [data-launch]", 3), await wait(300);
+  for (let i = 0; i < 30 && !await p.ask("!!__jeu.session.state.ended"); i++) await pass(3), await wait(200);
+  await wait(1500);
+  await p.shot("launched");
+  say(await p.ask("!!__jeu.session.state.ended"), "launch", `${full} of ${needs.reduce((n, c) => n + c.n, 0)} loaded with the buttons;`, read(await p.ask("[...document.querySelectorAll('[class*=end], [class*=film]')].map((x) => x.innerText).join(' | ')")));
 }
 
 /** A step that fails is told; the next one is tried. */
@@ -257,9 +278,10 @@ try {
       });
     }
   } else await know(news.map((u) => u.id));
-  const builds = rules.builds.filter((b) => b.age === age && !b.salvage).sort((a, b) => Number(!!a.ageUp) - Number(!!b.ageUp)), size = Math.ceil(builds.length / parts);
+  const builds = rules.builds.filter((b) => b.age === age && !b.salvage && !b.planet).sort((a, b) => Number(!!a.ageUp) - Number(!!b.ageUp)), size = Math.ceil(builds.length / parts);
   const mine = only.length ? builds.filter((b) => only.includes(b.id)) : builds.slice((part - 1) * size, part * size);
   for (const def of mine) await step(def.id, () => building(def));
+  if (mine.some((b) => b.role === "launchpad")) await step("launch", launch);
   await p.shot("end");
   const s = await state();
   say(true, "end", { age: s.age, done: s.done.filter((d) => rules.objectives.some((o) => o.id === d)).length }, "quests:", read(await words(".jeu-quests, .jeu-todo, [class*=quest]")), "pictures missing:", await missing());
