@@ -21,6 +21,7 @@ export const APP_SECTIONS = [
   "Game Engine Config",
   "Building",
   "Other",
+  "3D",
 ] as const;
 export type AppSection = typeof APP_SECTIONS[number];
 
@@ -218,15 +219,14 @@ export const APP_LINKS: readonly AppLink[] = [
 /** The 3D links, served only when the 3D is there (serve3d.ts). */
 export const MENU_3D_PATH = "/apps/menu-3d.json";
 
-/** APP_LINKS, with the links of the 3D after the game's when the server has it. */
+/** APP_LINKS, with the links of the 3D last when the server has it. */
 export async function allAppLinks(): Promise<readonly AppLink[]> {
   // Asked to the server of this page; an app alone on its own port asks the main server.
   const read = (url: string): Promise<AppLink[] | null> => fetch(url).then((r) => r.status === 200 ? r.json() : null).catch(() => null);
   await askServer();
   const main = appHref(MENU_3D_PATH);
   const extra = await read(MENU_3D_PATH) ?? (main === MENU_3D_PATH ? null : await read(main)) ?? [];
-  const at = APP_LINKS.findIndex((a) => a.id === "game-world") + 1;
-  return [...APP_LINKS.slice(0, at), ...extra, ...APP_LINKS.slice(at)];
+  return [...APP_LINKS, ...extra];
 }
 
 let servedHere = false;
@@ -316,8 +316,10 @@ export function mountAppNav(current: string): void {
     menu.querySelectorAll(":scope > :not(.app-link-home)").forEach((el) => el.remove());
     if (!atHome) menu.querySelector("a")!.href = appHref(HOME_LINK.path);
     for (const section of APP_SECTIONS) {
+      const apps = links.filter((a) => a.section === section);
+      if (!apps.length) continue; // "3D", when the server has none
       menu.append(h("div", { class: "app-nav-sec" }, section));
-      for (const app of links.filter((a) => a.section === section)) {
+      for (const app of apps) {
         const isCurrent = app.id === current;
         menu.append(h(
           "a",

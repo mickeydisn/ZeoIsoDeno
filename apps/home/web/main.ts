@@ -36,7 +36,7 @@ const SECTION_INFO: Record<AppSection, SectionInfo> = {
   Game: {
     id: "game",
     glyph: "game",
-    lead: "The map itself: the 2D canvas game, saved worlds and the game in 3D.",
+    lead: "The map itself: the 2D games and the saved worlds.",
   },
   Asset: {
     id: "asset",
@@ -67,6 +67,11 @@ const SECTION_INFO: Record<AppSection, SectionInfo> = {
     id: "other",
     glyph: "tools",
     lead: "Animation variants and earlier sprite sheet tools.",
+  },
+  "3D": {
+    id: "three-d",
+    glyph: "game",
+    lead: "The game in 3D, and how its world is drawn.",
   },
 };
 

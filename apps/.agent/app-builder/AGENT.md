@@ -406,7 +406,7 @@ looks and works the same way, so a user who knows one app knows them all:
 - **Adding an app to the menu.** Add an entry to `APP_LINKS` in `appNav.ts`,
   with `id`, `name`, `path`, `hint` and `section` (one of `APP_SECTIONS`:
   "Game", "Asset", "2D Asset Creator", "3D Asset Creator", "Game Engine Config",
-  "Building", "Other"). The `id`
+  "Building", "Other", "3D", the links of serve3d.ts). The `id`
   is the app's folder name, the value passed to `mountAppNav`. When an app
   runs standalone on another port, `appHref()` points the other links to the
   main server.
