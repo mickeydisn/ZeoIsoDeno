@@ -16,7 +16,7 @@ export interface RowActions {
   remove(e: Entry): void;
 }
 
-const KIND_ICON: Record<Kind, IconName | null> = { play: "play", auto: "clock", named: null, file: "file", view: "eye" };
+const KIND_ICON: Record<Kind, IconName | null> = { play: "play", auto: "clock", named: null, file: "file" };
 
 export function iconButton(name: IconName, label: string, run: () => void, extra = ""): HTMLButtonElement {
   return h("button", { type: "button", class: `sp-icon ${extra}`, title: label, attrs: { "aria-label": label }, onclick: run }, lineIcon(name)) as HTMLButtonElement;
@@ -54,23 +54,21 @@ export function entryRow(e: Entry, act: RowActions, noServer: boolean): HTMLElem
   const icon = KIND_ICON[e.kind], game = GAMES[e.game];
   const row = h("li", { class: "sp-row", dataset: { key: e.key } });
   const actions = h("span", { class: "sp-acts" });
-  if (e.kind !== "view") {
-    if (e.kind === "file") actions.append(iconButton("toBrowser", "Copy to browser", () => act.toBrowser(e)));
-    else if (!noServer && !e.problem) actions.append(iconButton("toServer", "Sync to server", () => act.sync(e)));
-    actions.append(
-      iconButton("rename", "Rename", () => edit(row, e, (name) => act.rename(e, name))),
-      iconButton("download", "Download", () => act.download(e)),
-      iconButton("duplicate", "Duplicate", () => act.duplicate(e)),
-    );
-    if (canDelete(e)) actions.append(iconButton("trash", "Delete", () => act.remove(e), "danger"));
-  }
+  if (e.kind === "file") actions.append(iconButton("toBrowser", "Copy to browser", () => act.toBrowser(e)));
+  else if (!noServer && !e.problem) actions.append(iconButton("toServer", "Sync to server", () => act.sync(e)));
+  actions.append(
+    iconButton("rename", "Rename", () => edit(row, e, (name) => act.rename(e, name))),
+    iconButton("download", "Download", () => act.download(e)),
+    iconButton("duplicate", "Duplicate", () => act.duplicate(e)),
+  );
+  if (canDelete(e)) actions.append(iconButton("trash", "Delete", () => act.remove(e), "danger"));
   row.append(
     h("button", { type: "button", class: "sp-main", onclick: () => act.open(e) },
       h("span", { class: "sp-kind", title: KINDS[e.kind] }, icon ? lineIcon(icon, 13) : null),
       h("span", { class: "sp-name", title: e.name }, e.name),
       e.table === "server" && e.kind === "file" ? h("span", { class: "sp-col sp-gamecol" }, game.short) : null,
       h("span", { class: "sp-col sp-date", title: e.date ? whenText(e.date) : "" }, e.date ? dayText(e.date) : ""),
-      h("span", { class: "sp-col sp-fact" }, e.kind === "view" ? "view only" : keyFacts(e))),
+      h("span", { class: "sp-col sp-fact" }, keyFacts(e))),
     // on a file row, "synced" would say nothing: only a difference with the browser's copy is shown
     e.sync === "synced" && e.kind !== "file" ? mark("synced", SYNC.synced, "ok") : e.sync === "changed" ? mark("changed", SYNC.changed, "warn") : h("span", { class: "sp-mark" }),
     actions,

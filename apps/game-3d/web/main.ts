@@ -112,7 +112,7 @@ async function loadRender(): Promise<void> {
 try {
   const [towns, { configs }] = await Promise.all([
     loadModels(world),
-    fetchJson<{ configs: Record<string, Partial<MapFiles>> }>("/game-world/api/state", { cache: "no-store" }),
+    fetchJson<{ configs: Record<string, Partial<MapFiles>> }>("/generator-map/api/state", { cache: "no-store" }),
     loadRender(),
     loadBuildingEdits(),
   ]);

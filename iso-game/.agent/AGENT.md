@@ -56,7 +56,7 @@ context type is `handlers/game/contexts.ts`.
    reference in an action config (potions, structures, undo and replay need it).
 3. **Every changed tile is saved.** Edits go through `TilesActions`, which
    marks chunks for saving. Code that changes a tile on its own calls
-   `ctx.services.sync.markChunkDirty`.
+   `ctx.services.saver.markChunkDirty`.
 4. **`gen*` values are never mutated.** A change that leaves `checkDirty()`
    false is lost.
 5. **`getTile` creates chunks.** Use `getTileNoGen` in hover, info and render.
@@ -134,19 +134,17 @@ want it on every commit.
 
 ## 6. One engine, several views (worlds, headless)
 
-- `createServices({ world?, autoSync? })` (`runtime/services.ts`): defaults
-  `"default"` / `true` = the game as before. Another world gets its own server
-  client and its own IndexedDB (`<WEB_DB_NAME>__<world>`); with `autoSync` off
-  nothing is pushed to the server on its own (no interval, no push at start).
-  `MapSyncManager` has `pendingCount()` and `forceSync()` (`{ pushed, failed }`).
-- `servicesOptionsFromSearch(search)` reads the worker URL query
-  `?world=<name>&autoSync=0`, so the page picks the world when it starts the worker.
-- `features/worldView/` is the headless top-down view of `apps/game-world`:
-  `viewInit` boots the world and the entity loop with no canvas drawer, then
-  `viewRegion`, `viewSelect`, `editTile`, `resetTiles`, `placeCity`, `syncNow`
-  answer with `regionTiles`, `cellDetail`, `entities`, `syncStatus`,
+- The games keep their saves in the browser only: no map request to the server.
+  `createServices({ world? })` (`runtime/services.ts`): each world has its own
+  IndexedDB (`<WEB_DB_NAME>__<world>`, "default" keeps the plain name).
+  `servicesOptionsFromSearch(search)` reads the worker URL query `?world=<name>`,
+  so the page picks the world when it starts the worker.
+- `features/worldView/` is a headless top-down view made for the former editor
+  (no page uses it): `viewInit` boots the world and the entity loop with no
+  canvas drawer, then `viewRegion`, `viewSelect`, `editTile`, `resetTiles`,
+  `placeCity` answer with `regionTiles`, `cellDetail`, `entities`,
   `worldReady`. Pure helpers: `libs/engine/world/view.ts` and `topdown.ts`.
-- `sync.markChunkReset(chunk)` queues a chunk whose tiles went back to the
-  generated terrain, so the reset is saved and synced (a reset tile has no delta
-  left, item boxes included).
+- `saver.markChunkReset(chunk)` replaces the saved rows of a chunk whose tiles
+  went back to the generated terrain (a reset tile has no delta left, item
+  boxes included).
 - Invariant 3 holds here too: the view edits go through the tile actions.

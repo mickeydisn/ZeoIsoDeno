@@ -24,8 +24,8 @@ export interface PanelContext extends SavesContext {
 export const panelContext = (): PanelContext => ({ ...browserContext(), client: new SavesClient(), worlds: () => iso1Worlds() });
 
 export type Table = SaveGame | "server";
-/** A game in progress, an autosave, a named save of the browser, a file of the project, or only to look at. */
-export type Kind = "play" | "auto" | "named" | "file" | "view";
+/** A game in progress, an autosave, a named save of the browser, or a file of the project. */
+export type Kind = "play" | "auto" | "named" | "file";
 export type Sync = "" | "synced" | "changed";
 
 export interface Entry {
@@ -53,8 +53,6 @@ export interface Entry {
   sync: Sync;
   /** A sentence when it cannot be read. */
   problem?: string;
-  /** View-only rows: the words of their detail. */
-  notes?: string[];
   content?(): Promise<{ land: Land; content: SaveContent }>;
 }
 

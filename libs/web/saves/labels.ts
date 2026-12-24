@@ -14,7 +14,7 @@ export const TABLES: { id: Table; title: string; empty: string }[] = [
   { id: "server", title: "Saved on server", empty: "Nothing on the server." },
 ];
 
-export const KINDS: Record<Kind, string> = { play: "Game in progress", auto: "Autosave", named: "Named save", file: "File of the project", view: "View only" };
+export const KINDS: Record<Kind, string> = { play: "Game in progress", auto: "Autosave", named: "Named save", file: "File of the project" };
 
 export const SYNC: Record<Sync, string> = { "": "Not on server", synced: "On server", changed: "Changed since sync" };
 

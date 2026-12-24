@@ -79,7 +79,7 @@ export interface ToScreen {
   itemsBoxOverlayOpen: { box: ItemsBox };
   itemsBoxCleared: Record<never, never>;
   /** The headless view is started: the world, and how its saves behave. */
-  worldReady: { world: string; autoSync: boolean; pending: number };
+  worldReady: { world: string };
   /** The tiles of the watched region, packed, with its buildings and cities. */
   regionTiles: {
     region: PackedRegion;
@@ -100,7 +100,7 @@ export interface ToScreen {
   };
   /** The citizens, at most 5 times a second, while a view is active. */
   entities: { entities: ViewEntity[] };
-  /** Chunks waiting for the server; pushed / failed after a sync. */
+  /** Never sent; kept because the frozen page of version 1 has a handler for it. */
   syncStatus: { pending: number; pushed?: number; failed?: number };
 }
 

@@ -1,4 +1,4 @@
-import type { MapChunkTime, SentDelta, TileDelta } from "./types.ts";
+import type { SentDelta, TileDelta } from "./types.ts";
 
 export interface SaveOptions {
   /** The saved rows of the chunk become exactly these deltas. */
@@ -9,7 +9,7 @@ export interface SaveOptions {
 
 /**
  * Where a map keeps its saved tiles. A MapStore asks `loadChunk` when it makes a chunk.
- * `noSync` = memory only; the game has the SQLite world (`serverSync`) with IndexedDB in front.
+ * `noSync` = memory only; the game keeps them in the browser (`webSync`).
  */
 export interface MapSync {
   /** Saved tiles of a chunk, as server rows {x, y, data} or flat deltas. */
@@ -27,8 +27,3 @@ export const noSync: MapSync = {
   loadChunk: () => Promise.resolve([]),
   saveChunk: () => Promise.resolve(),
 };
-
-export interface ServerSync extends MapSync {
-  /** When each chunk saved on the server was last changed. */
-  chunkTimes(): Promise<MapChunkTime[]>;
-}

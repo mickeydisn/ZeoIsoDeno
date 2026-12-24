@@ -96,10 +96,3 @@ export interface TileDelta {
 
 /** What a client sends: a delta is the flat form (x, y + changes) or a saved row {x, y, data}. */
 export type SentDelta = (DeltaData & { x: number; y: number }) | TileDelta;
-
-export interface MapChunkTime {
-  cx: number;
-  cy: number;
-  /** When the chunk was last changed (ms). */
-  updated: number;
-}

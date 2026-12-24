@@ -3,7 +3,7 @@
  * The saves panel: three tables (Iso game 2 and Iso game in this browser, the project's files), and what can be
  * done with each save. The page links ./lib/css/theme.css, base.css and ./lib/saves/saves.css, then:
  *
- *   const panel = mountSavesPanel(host, { detail, onOpen: (entry) => …, views });
+ *   const panel = mountSavesPanel(host, { detail, onOpen: (entry) => … });
  *   const all = await panel.ready;   // the rows
  *   panel.select(key);               // marks the row looked at and fills `detail`
  */
@@ -22,8 +22,6 @@ export interface SavesPanelOptions {
   onOpen?: (e: Entry) => void;
   /** Where the clicked row is told in full. */
   detail?: HTMLElement;
-  /** More rows of the server table, only to look at. */
-  views?: Entry[];
   context?: PanelContext;
 }
 
@@ -43,8 +41,8 @@ export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = 
     status.classList.toggle("bad", bad);
   };
 
-  /** Iso game has a page only for its main world. */
-  const playable = (e: Entry) => (e.kind === "named" || e.kind === "file") && !e.problem && (e.game === "iso2" || e.land?.id === "default");
+  /** Iso game has a page only for its main world, and Iso game 2 one for its creation world. */
+  const playable = (e: Entry) => (e.kind === "named" || e.kind === "file") && !e.problem && (e.game === "iso2" || ["default", "iso2"].includes(e.land!.id));
 
   function mark(): void {
     body.querySelectorAll<HTMLElement>(".sp-row").forEach((r) => r.toggleAttribute("aria-current", r.dataset.key === selected));
@@ -54,7 +52,6 @@ export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = 
 
   async function draw(): Promise<void> {
     shown = await collect(c);
-    shown.entries.push(...options.views ?? []);
     const tables = TABLES.map(({ id, title, empty }) => {
       const rows = shown.entries.filter((e) => e.table === id);
       const none = id === "server" && shown.noServer ? shown.noServer : empty;
@@ -89,13 +86,13 @@ export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = 
 
   async function play(e: Entry): Promise<string | void> {
     const lines = [`"${e.name}" is put in the game, which opens. The save itself does not change.`, "A game it replaces is first kept as a named save."];
-    if (e.game === "iso1") lines.push("The map of this world, here and on the server, becomes the one of this save.");
+    if (e.game === "iso1") lines.push("The map of this world in this browser becomes the one of this save.");
     lines.push("Close the game in other tabs first.");
     if (!await confirmBox(`Load "${e.name}"`, lines, "Load and play")) return;
     const local = e.kind === "named" ? e.local! : await toBrowser(c, e, choiceBox);
     if (!local) return;
     await gameSaves(e.game, c).load(local.id);
-    location.assign(GAMES[e.game].url);
+    location.assign(e.game === "iso1" && e.land!.id === "iso2" ? "/game-iso2/create.html" : GAMES[e.game].url);
   }
 
   const actions: RowActions = {

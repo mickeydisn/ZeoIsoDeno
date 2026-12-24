@@ -37,7 +37,7 @@ import { GAME2_OPTIONS } from "@iso-game/protocol/gameOptions.ts";
 // ============================================================================
 
 const gameWorker = new Worker(
-  // ?world=iso2: its own saved world (../../serve.ts makes it), never the one of apps/game-iso.
+  // ?world=iso2: its own saved world in the browser, never the one of apps/game-iso.
   new URL("./gameWorker.ts?world=iso2", import.meta.url).href,
   { type: "module" },
 );

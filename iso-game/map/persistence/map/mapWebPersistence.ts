@@ -25,7 +25,7 @@ export class MapWebPersistence {
 
   /**
    * Save deltas for a chunk. Uses debouncing to batch multiple saves.
-   * at (ms): when the chunk changed, the time the server gets as well.
+   * at (ms): when the chunk changed.
    */
   async saveChunkDeltas(
     cx: number,

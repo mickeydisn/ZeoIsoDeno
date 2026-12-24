@@ -12,13 +12,13 @@ export const ISO1_STORES = [
 
 export const dbName = (world: string) => (world === "default" ? WEB_DB_NAME : `${WEB_DB_NAME}__${world}`);
 
-/** The worlds this browser holds (the world of Iso game 2's map tools is not a world of Iso game). */
+/** The worlds this browser holds ("iso2" is the creation world of Iso game 2). */
 export async function iso1Worlds(idb: IDBFactory = indexedDB): Promise<string[]> {
   if (!idb.databases) return [];
   return (await idb.databases()).flatMap(({ name }) => {
     if (name === WEB_DB_NAME) return ["default"];
     const world = name?.startsWith(`${WEB_DB_NAME}__`) ? name.slice(WEB_DB_NAME.length + 2) : "";
-    return world && world !== "iso2" ? [world] : [];
+    return world ? [world] : [];
   });
 }
 

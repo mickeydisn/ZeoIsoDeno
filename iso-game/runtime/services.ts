@@ -4,18 +4,15 @@
 //
 // The map model (`map/`, `entity/`) takes what it needs from its caller:
 // `createMapModel()` builds the map, the world and the actions with `new`.
-// Each world has its own server client and browser database (the "default"
-// world keeps the game's historical ones).
+// Each world has its own browser database (the "default" world keeps the
+// game's historical one).
 import type { MapStore } from "@iso-engine/map/store.ts";
 import type { GeneratorSource } from "@iso-engine/generator/map/source.ts";
 import type { MapActions } from "@iso-engine/map/actions/mapActions.ts";
 import { createMapModel } from "@iso-game/runtime/mapModel.ts";
-import { MapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";
+import { MapSaveQueue } from "@iso-game/map/persistence/db/mapSaveQueue.ts";
 import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
-import {
-  CachedSync,
-  serverFor,
-} from "@iso-game/map/persistence/map/cachedPersistence.ts";
+import { webSync } from "@iso-game/map/persistence/map/webSync.ts";
 import {
   createMapDB,
   type MapWebDatabase,
@@ -26,24 +23,16 @@ import { GAME1_OPTIONS, type GameOptions } from "@iso-game/protocol/gameOptions.
 import { BuildingActions } from "@iso-game/generators/building/buildingActions.ts";
 
 export type ServicesOptions = {
-  /** The saved world to play (its own server db and IndexedDB). Default "default". */
+  /** The saved world to play (its own IndexedDB). Default "default". */
   world?: string;
-  /** Push to the server on a timer. false: only `sync.forceSync()` pushes. Default true. */
-  autoSync?: boolean;
 };
 
 /**
- * Read the options from a worker URL query: `?world=<name>&autoSync=0`.
+ * Read the options from a worker URL query: `?world=<name>`.
  * The worker's services are built when it starts, before any message.
  */
 export function servicesOptionsFromSearch(search: string): ServicesOptions {
-  const q = new URLSearchParams(search);
-  return {
-    world: q.get("world") || undefined,
-    autoSync: q.get("autoSync") === "0" || q.get("autoSync") === "false"
-      ? false
-      : undefined,
-  };
+  return { world: new URLSearchParams(search).get("world") || undefined };
 }
 
 export type GameServices = {
@@ -57,12 +46,10 @@ export type GameServices = {
   actions: MapActions;
   /** Building generator actions (`createBuilding`…). */
   buildActions: BuildingActions;
-  /** Save queue: local database ↔ server. */
-  sync: MapSyncManager;
+  /** Save queue: changed chunks to the browser database. */
+  saver: MapSaveQueue;
   /** Chunk deltas: load and save through the local database. */
   persistence: MapWebPersistence;
-  /** How the map restores a chunk: local database first, then the server. */
-  chunkSync: CachedSync;
   /** The browser database (IndexedDB): chunks and potions. */
   db: MapWebDatabase;
   /** Seed and entities (NPCs). */
@@ -76,30 +63,24 @@ export type GameServices = {
 /** Build the services once, when the worker starts. */
 export function createServices(opts: ServicesOptions = {}): GameServices {
   const worldName = opts.world || "default";
-  const server = serverFor(worldName);
   const persistence = new MapWebPersistence(createMapDB(worldName));
-  const sync = new MapSyncManager(persistence, {
-    autoSync: opts.autoSync ?? true,
-    server,
-  });
-  const chunkSync = new CachedSync(persistence, server);
+  const saver = new MapSaveQueue(persistence);
   const model = createMapModel(({ map, actions }) => {
     const world = new World();
     const buildActions = new BuildingActions({ world, map, actions });
     return { world, buildActions };
-  }, chunkSync);
+  }, webSync(persistence));
   // A tile edit marks its chunk for saving.
   model.map.onChange((tile) => {
     const chunk = model.map.getExistingChunk(tile.cx, tile.cy);
-    if (chunk) sync.markChunkDirty(chunk);
+    if (chunk) saver.markChunkDirty(chunk);
   });
   return {
     ...model,
     worldName,
     mapGen: model.map.source as GeneratorSource,
-    sync,
+    saver,
     persistence,
-    chunkSync,
     db: persistence.db,
     state: new GameState(),
     options: { ...GAME1_OPTIONS },

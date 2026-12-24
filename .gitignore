@@ -17,9 +17,6 @@ uploads/*
 iso-config/.pipeline/
 __pycache__/
 
-# The saved world of Iso game 2 (apps/game-iso2/serve.ts makes it)
-data/world_data/iso2.db*
-
 # The saved games are part of the project (libs/server/saves): no rule above may hide one
 !iso-saves/**
 iso-saves/**/.*

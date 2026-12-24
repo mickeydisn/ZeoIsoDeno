@@ -8,7 +8,7 @@ import { addBuildingRoutes } from "../../../libs/server/building/buildings.ts";
 import { addSoundRoutes } from "../../../libs/server/sound/soundRoutes.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { addVoxelEnvStateRoute } from "../../../libs/server/voxel/voxelFiles.ts";
-import { addWorldRoutes } from "../../../libs/server/world/worldFiles.ts";
+import { readMapConfigs } from "../../../libs/server/map/mapConfigs.ts";
 import { DATA_FILES } from "../player/dataFiles.ts";
 
 type Json = Record<string, unknown>;
@@ -24,7 +24,6 @@ const only = (o: unknown, name: string): Json => {
 
 /** What the page keeps of each route's answer (`map`: the map the game is played on). */
 function trim(file: string, body: Json, map: string): Json {
-  if (file === "world.json") return { configs: only(body.configs, map) };
   if (file === "buildings.json") {
     const { old: _old, ...kept } = body; // the old 2D pictures of the editors
     return kept;
@@ -36,6 +35,7 @@ function trim(file: string, body: Json, map: string): Json {
 async function fromFiles(map: string): Promise<Record<string, Json>> {
   const town = await read(`${CITY_CONF_DIR}/${map}.json`).catch(() => null);
   return {
+    "world.json": { configs: only(await readMapConfigs(), map) },
     "rules.json": { game: await readGameText() }, // every age merged into one text
     "render.json": { configs: { default: JSON.parse(await read("iso-config/3d-render/default.json")) } },
     "towns.json": { configs: town === null ? {} : { [map]: town } },
@@ -45,7 +45,6 @@ async function fromFiles(map: string): Promise<Record<string, Json>> {
 /** Every data file of the player build: name -> JSON text. */
 export async function playerData(map: string): Promise<Record<string, string>> {
   const router = new Router();
-  addWorldRoutes(router);
   addVoxelEnvStateRoute(router);
   addBuildingRoutes(router);
   addSoundRoutes(router);

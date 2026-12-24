@@ -9,7 +9,7 @@ import { GameLand } from "@iso-engine/generator/map/land.ts";
 import { landConf } from "@iso-engine/generator/map/lands.ts";
 import { landOf } from "@iso-engine/generator/map/landOf.ts";
 import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
-import { ISO2_MAP } from "../saves/iso2Saves.ts";
+import { ISO2_MAP } from "../../../../libs/web/saves/browserIso2.ts";
 import type { SaveContent, SaveSource } from "../saves/source.ts";
 import type { Config } from "./config.ts";
 import { gameWorld } from "./gameWorld.ts";
@@ -75,12 +75,12 @@ function openGame(text: string, config: Config): Opened {
 }
 
 function openTiles(content: Extract<SaveContent, { kind: "tiles" }>, config: Config): Opened {
-  const { conf } = parseMapFiles(content.files ?? config.maps[MAP_TEMPLATE]);
+  const { conf } = parseMapFiles(config.maps[MAP_TEMPLATE]);
   let world: World | null = null;
   return {
     planets: [{ id: HOME, name: "World" }],
     world: () => world ??= tileWorld(conf, content.tiles, config.sheets),
-    map: () => ({ config: content.files ? null : MAP_TEMPLATE, seed: conf.world.seed }),
+    map: () => ({ config: MAP_TEMPLATE, seed: conf.world.seed }),
   };
 }
 

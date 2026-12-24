@@ -6,8 +6,10 @@ import { MapStore } from "@iso-engine/map/store.ts";
 import { noSync } from "@iso-engine/map/sync.ts";
 import { GeneratorSource } from "@iso-engine/generator/map/source.ts";
 import { GameTile } from "@iso-game/map/gameTile.ts";
-import { loadMapConf, loadWorldMapConf } from "@iso-game/map/persistence/mapConf.ts";
-import { serverSync } from "@iso-game/map/persistence/map/serverSync.ts";
+import { loadMapConf } from "@iso-game/map/persistence/mapConf.ts";
+import { createMapDB } from "@iso-game/map/persistence/db/mapWebDatabase.ts";
+import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
+import { webSync } from "@iso-game/map/persistence/map/webSync.ts";
 import { isWaterTile } from "@iso-engine/world/view.ts";
 import { landKind } from "@iso-game/render/scene/landKinds.ts";
 import { LAND_SIDE, type LandSquare } from "@iso-game/render/scene/land.ts";
@@ -47,10 +49,11 @@ export function landRole(): void {
   const scope = self as unknown as { postMessage(m: Answer, transfer?: Transferable[]): void };
   const world = params().get("world") ?? "", source = new GeneratorSource(), todo: [number, number][] = [];
   const map = new MapStore(source, {
-    sync: world ? serverSync("", world) : noSync,
+    // read only: this worker never changes a tile
+    sync: world ? webSync(new MapWebPersistence(createMapDB(world))) : noSync,
     tileFactory: (s, x, y, cx, cy, cell) => new GameTile(s, x, y, cx, cy, cell),
   });
-  const ready = (world ? loadWorldMapConf(self.location.origin, world) : loadMapConf(self.location.origin, params().get("map") ?? undefined))
+  const ready = loadMapConf(self.location.origin, world ? undefined : params().get("map") ?? undefined)
     .then((conf) => source.setConf(conf));
 
   const next = async () => {

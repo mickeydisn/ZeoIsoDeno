@@ -1,7 +1,7 @@
 /**
  * Map config folders on the server: iso-config/generator-map/<name>/, one JSON file
  * per step. Read by the Map Generator (apps/generator-map/configFiles.ts), the
- * City Generator (apps/generator-city/) and the World app (libs/server/world/worldFiles.ts).
+ * City Generator (apps/generator-city/) and the 3D Render page (apps/game-world3d/savedMaps.ts).
  */
 import { pathFrom } from "../webApp.ts";
 import { exists } from "../files.ts";

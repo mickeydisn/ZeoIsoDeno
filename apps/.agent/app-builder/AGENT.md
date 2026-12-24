@@ -64,7 +64,7 @@ libs/
       map/             types, conf (defaults, field specs, checks, format), generate (the game's terrain), layers, model,
                        paint (layer pixels, legend colours), view (block size, pixel sizes), items (asset index,
                        item rules, overlaps, mods) (+ tests/)
-    world/             saved worlds: types, model (world_meta rows, saved tile data, chunk ranges) (+ tests/)
+    world/             saved tiles (types, model) and the top-down view of a world (+ tests/)
     config/            THE config state (section 3, "Config store and pipeline"): pipeline.ts (CONFIG_DOMAINS:
                        one entry per iso-config folder and the domains it reads), relations.ts (which config reads
                        which: ConfigGraph), bus.ts (ConfigBus, the change events), types.ts (ConfigEntry, ConfigChange,
@@ -766,52 +766,8 @@ starts at row `k × span`, so the slot views work as for a sheet.
 
 ### World
 
-- **A world** is a terrain (a map config of `iso-config/generator-map`) plus the
-  tiles the game saved (`map_deltas`: one row per changed tile, by chunk).
-  One SQLite file per world, opened with the game's `mapServerDatabase`
-  (`libs/server/world/serverDatabase.ts`). `default` is the game's
-  own db (`SERVER_DB_PATH`, `data/map_data.db`): listed first, never deleted,
-  drawn with `generator-map/default/` read live. A new world is
-  `WORLD_DB_DIR/<name>.db` (`data/world_data/`, in `@iso-engine/world/const.ts`).
-- **Table `world_meta`** (key / value, in every db): `mapConfig`, `mapFiles`
-  (a copy of the config's files made with the world, so later edits of the
-  config do not change it), `description`, `createdAt`
-  (`metaFromRows` / `metaToRows` in `@iso-engine/world/model.ts`).
-- **Map**: the nav map (`lib/web/map/navMap.ts`), the same as the Map
-  Generator's and the City Config Editor's, with its Position and Map filters
-  sections in the left column (the World adds its Saved area button and its
-  own filters, and its own drawing through the hooks). At one sample per
-  tile each block reads its saved tiles (`GET api/worlds/:name/deltas`, only
-  when one of its chunks is in the db); a saved colour replaces the generated
-  one. Only the final map layer is shown. The Saved overlay draws the border
-  of each saved chunk (a filled square when too small), never single tiles.
-  Frise / Block tint the saved tiles with `isFrise` (blue) / `isBlock` (red)
-  at alpha .4; Custom items puts a dot on saved tiles whose items are not the
-  generated one (`customItemKeys`); Height draws height lines every N levels
-  (N set by the user; a gray line with a lighter gray one on its left, so it
-  looks engraved; every 5th line darker). Height + Smooth: the levels are
-  blurred and the lines drawn as curves (marching squares, a Path2D
-  cached per block) instead of one tile per step. Without Smooth, once a
-  sample is 6 CSS px or more the lines follow the tile borders instead of
-  filling whole tiles. Drawn lines: 2 px gray + 2 px lighter on its left, 4 px
-  at most (`CONTOUR_PX`). Frise, Block and Custom items
-  read saved tiles, so they only show at one sample per tile; Height shows at
-  every zoom.
-- Steep: on the border of two neighbour tiles whose levels differ by more
-  than N per tile (N set by the user, default 2), a 2 px red line with a 1 px
-  black line above it (3 px at most); painted into the tiles when zoomed out.
-- Left column: New world, Worlds, World, Loaded, Filters (the shared ones, then
-  Saved, Frise, Block, Custom items). The map bar keeps only the zoom. Right column: Position, Tile.
-- The view of each world (centre, pixel size, selected tile) and the filters
-  are browser preferences (`localStorage` "game-world").
-- **The engine runs here too** (`web/engineWorker.ts`, `web/engine.ts`): the
-  `iso-game` worker, headless, one per open world (`?world=<name>&autoSync=0`).
-  Edits are saved in the browser (IndexedDB `<WEB_DB_NAME>__<world>`) and pushed
-  only by the "Sync to server" button. `serve.ts` adds `addAssetRoutes` (asset
-  picker of the Cell panel); run alone it also adds `mapRouter` (the map API of
-  the sync). The building list the engine places comes only from the main
-  server (an app never imports another app). Details:
-  `apps/game-world/.agent/AGENT.md`.
+A read-only top view of the saved games and worlds, and the saves panel: `apps/game-world/.agent/AGENT.md`.
+The games keep their saves in the browser; the files of `iso-saves/` are written by that panel only.
 
 ### Buildings: four tools, one layer of config each
 

@@ -6,7 +6,6 @@ import { prettyJson } from "../../../engine/saves/text.ts";
 import { savesRouter } from "../routes.ts";
 import { SaveError, SaveStore, slugOf } from "../store.ts";
 import { game, land, saved } from "./fixtures.ts";
-import { mapServerDatabase } from "../../world/serverDatabase.ts";
 
 async function store() {
   const dir = await Deno.makeTempDir();
@@ -122,15 +121,4 @@ Deno.test("routes: size limit, only this server's pages", async () => {
   assertEquals(await post(good), 200);
   assertEquals(await send(""), 200);
   assertEquals(await send("", { headers: { origin: "http://game.test" } }), 200);
-});
-
-Deno.test("a server's world is replaced in one transaction: all of the new map, or the old one", async () => {
-  const db = new mapServerDatabase(`${await Deno.makeTempDir()}/w.db`);
-  const tiles = () => db.getChunkSummary().map((c) => `${c.cx}_${c.cy}:${c.tiles}`);
-  await db.saveDeltas(1, 1, [{ x: 40, y: 40, lvl: 1 }]);
-  await db.replaceMap([{ cx: 0, cy: 0, deltas: [{ x: 1, y: 2, lvl: 3 }] }]);
-  assertEquals(tiles(), ["0_0:1"]);
-  // the second chunk cannot be written (no value can be bound): the first one is not kept either
-  await assertRejects(() => db.replaceMap([{ cx: 2, cy: 2, deltas: [{ x: 1, y: 1 }] }, { cx: 3, cy: 3, deltas: [{ x: {}, y: 1 }] }]));
-  assertEquals(tiles(), ["0_0:1"]);
 });

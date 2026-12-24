@@ -3,9 +3,7 @@
 import { mountAppNav } from "../../../libs/web/appNav.ts";
 import { byId, h, isTyping, setStatusLine } from "../../../libs/web/dom.ts";
 import { lineIcon } from "../../../libs/web/icons.ts";
-import type { Entry } from "../../../libs/web/saves/entries.ts";
 import { mountSavesPanel, type SavesPanel } from "../../../libs/web/saves/panel.ts";
-import { allSaves } from "./saves/allSaves.ts";
 import { panelSource } from "./saves/panelSource.ts";
 import type { SaveSource } from "./saves/source.ts";
 import { type Config, readConfig } from "./world/config.ts";
@@ -199,37 +197,17 @@ function empty(problem: string): void {
   if (problem) setStatusLine(status, problem, "error");
 }
 
-/** The server's older worlds and the world of the creation tool: rows that can only be looked at. */
-function viewEntry(s: SaveSource): Entry {
-  const server = s.game === "server";
-  return {
-    key: s.id,
-    table: server ? "server" : "iso2",
-    game: server ? "iso1" : "iso2",
-    kind: "view",
-    name: s.name,
-    date: s.date ?? undefined,
-    sync: "",
-    notes: s.facts,
-  };
-}
-
 async function start(): Promise<void> {
   mountAppNav("game-world");
   config = await readConfig();
-  const lists = await allSaves(localStorage, indexedDB, config.rules);
-  // the games themselves are read by the panel
-  const others = new Map(lists.saves.filter((s) => s.game === "server" || s.id === "browser:ZeoIsoMapDB__iso2").map((s) => [s.id, s]));
-  const source = (e: Entry) => others.get(e.key) ?? panelSource(e);
-  panel = mountSavesPanel(byId("savePanel"), { detail: byId("saveInfo"), views: [...others.values()].map(viewEntry), onOpen: (e) => void open(source(e)) });
+  panel = mountSavesPanel(byId("savePanel"), { detail: byId("saveInfo"), onOpen: (e) => void open(panelSource(e)) });
   const entries = await panel.ready;
-  if (lists.problems.length) setStatusLine(status, lists.problems.join(" · "), "error");
-  else setStatusLine(status, "");
+  setStatusLine(status, "");
   const wanted = decodeURIComponent(location.hash.slice(1));
   const first = entries.find((e) => e.key === wanted) ?? entries.find((e) => e.key === wanted.replace(/^save:/, "file:")) ??
-    entries.find((e) => e.kind === "play") ?? entries.find((e) => e.kind !== "view") ?? entries[0];
-  if (first) await open(source(first));
-  else empty(lists.problems.join(" · "));
+    entries.find((e) => e.kind === "play") ?? entries[0];
+  if (first) await open(panelSource(first));
+  else empty("");
 }
 
 start().catch((e) => fail(e, "The viewer could not start"));

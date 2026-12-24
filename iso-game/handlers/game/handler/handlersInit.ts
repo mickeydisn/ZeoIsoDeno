@@ -10,7 +10,7 @@ import {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "../contexts.ts";
-import { loadMapConf, loadWorldMapConf } from "../../../map/persistence/mapConf.ts";
+import { loadMapConf } from "../../../map/persistence/mapConf.ts";
 import { fetchV1Assets, V1_BUILDINGS_URL } from "@iso-game/generators/v1Content.ts";
 import type { GameOptions } from "@iso-game/protocol/gameOptions.ts";
 import { loadBuildingConfs } from "@iso-game/generators/building/buildingConfs.ts";
@@ -36,32 +36,22 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   log.debug("== Load Asset");
   _ctx.gameloop.assetLoader = await AssetLoaderOpti.create(options.content === "v1" ? await fetchV1Assets(self.location.origin) : undefined);
 
-  const { world, map, mapGen, persistence, chunkSync, sync, state, worldName } =
+  const { world, map, mapGen, persistence, state, worldName } =
     _ctx.services;
   log.debug("== Load Word", _ctx);
   world.init();
 
   // The map config (iso-config/generator-map/default, or the page's ?map=) before any chunk is made.
-  // A saved world (worker started with ?world=<name>) uses its own map files.
-  if (worldName !== "default") {
-    log.debug("== Load World Map Config", worldName);
-    mapGen.setConf(await loadWorldMapConf(self.location.origin, worldName));
-  } else {
-    log.debug("== Load Map Config", _data.map ?? "default");
-    mapGen.setConf(
-      await loadMapConf(self.location.origin, _data.map || undefined),
-    );
-  }
+  // Another saved world (worker started with ?world=<name>) is drawn with the default one.
+  const mapName = worldName === "default" ? _data.map || undefined : undefined;
+  log.debug("== Load Map Config", mapName ?? "default");
+  mapGen.setConf(await loadMapConf(self.location.origin, mapName));
 
   // The building configs (iso-config/building-config, `game: true`).
   await loadBuildingConfs(self.location.origin, options.content === "v1" ? V1_BUILDINGS_URL : undefined);
 
   log.debug("== Init Persistence");
   await persistence.init();
-  // Local and server dbs level before any chunk reads its saved tiles
-  // (skipped when autoSync is off: that world never pushes on its own).
-  await sync.syncAtStart();
-  chunkSync.open();
   map.getChunk(0, 0); // loads its saved tiles now
 
   // Send asset groups to main thread for asset browser

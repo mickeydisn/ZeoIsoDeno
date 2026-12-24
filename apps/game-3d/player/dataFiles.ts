@@ -2,7 +2,7 @@
 export const DATA_FILES: Record<string, string> = {
   "/game-rules/api/state": "rules.json",
   "/game-3d/api/sounds": "sounds.json",
-  "/game-world/api/state": "world.json",
+  "/generator-map/api/state": "world.json",
   "/game-world3d/api/state": "render.json",
   "/asset-voxel-env/api/state": "plants.json",
   "/building-config/api/state": "buildings.json",

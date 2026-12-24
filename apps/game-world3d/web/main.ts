@@ -11,14 +11,13 @@ import { checkRenderConf, DEFAULT_RENDER, defaultRenderConf, type RenderConf } f
 import type { CityConf } from "@iso-engine/generator/city/conf.ts";
 import { formatMapFiles, parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import type { MapConf, MapFiles } from "@iso-engine/generator/map/types.ts";
-import type { WorldInfo, WorldState } from "@iso-engine/world/types.ts";
+import type { SavedMap } from "../savedMaps.ts";
 import { CHUNK } from "@iso-game/3d/chunks.ts";
 import { loadModels } from "@iso-game/3d/loadModels.ts";
 import { applyEffects, applyGround } from "@iso-game/3d/render.ts";
 import { Scene3D } from "@iso-game/3d/scene.ts";
 
-const API = "/game-world/api";
-/** The render configs (iso-config/3d-render). */
+/** The saved maps and the render configs (iso-config/3d-render). */
 const RENDER_API = "/game-world3d/api";
 /** The town of the engine's own settings, with every building. */
 const DEFAULT_TOWN = "default";
@@ -26,7 +25,7 @@ const DEFAULT_TOWN = "default";
 const DEFAULT_CONFIG = "bois-vallee";
 
 interface ServerState {
-  worlds: WorldInfo[];
+  worlds: string[];
   configs: Record<string, Partial<MapFiles>>;
 }
 
@@ -107,10 +106,10 @@ function readControls(): void {
 }
 
 async function refresh(): Promise<void> {
-  state = await fetchJson<ServerState>(`${API}/state`, { cache: "no-store" });
+  state = await fetchJson<ServerState>(`${RENDER_API}/worlds`, { cache: "no-store" });
   select("worlds").replaceChildren(
     new Option("Reload a world…", ""),
-    ...state.worlds.map((w) => new Option(w.name, w.name)),
+    ...state.worlds.map((w) => new Option(w, w)),
   );
 }
 
@@ -244,8 +243,8 @@ select("worlds").addEventListener("change", async () => {
   const name = select("worlds").value;
   if (!name) return;
   try {
-    const world = await fetchJson<WorldState>(`${API}/worlds/${encodeURIComponent(name)}`, { cache: "no-store" });
-    load(world.files);
+    const world = await fetchJson<SavedMap>(`${RENDER_API}/worlds/${encodeURIComponent(name)}`, { cache: "no-store" });
+    load(world.mapFiles);
   } catch (e) {
     status((e as Error).message, true);
   }
@@ -256,7 +255,7 @@ byId("saveForm").addEventListener("submit", async (e) => {
   const name = input("name").value.trim();
   try {
     await fetchJson(
-      `${API}/worlds/${encodeURIComponent(name)}`,
+      `${RENDER_API}/worlds/${encodeURIComponent(name)}`,
       jsonBody("PUT", { mapConfig: select("config").value, description: input("desc").value, files: formatMapFiles(conf) }),
     );
     await refresh();

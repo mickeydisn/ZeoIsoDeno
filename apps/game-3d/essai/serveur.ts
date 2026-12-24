@@ -16,7 +16,6 @@ const { voxelEnvRouter } = await mod("apps/asset-voxel-env/serve.ts");
 const { toolsCityRouter } = await mod("apps/generator-city/serve.ts");
 const { mapGeneratorRouter } = await mod("apps/generator-map/serve.ts");
 const { voxelRiggerRouter } = await mod("apps/asset-voxel-rigger/serve.ts");
-const { addWorldRoutes } = await mod("libs/server/world/worldFiles.ts");
 const { addGameRulesRoutes } = await mod("apps/game-rules/configFiles.ts");
 const app = new Application();
 // the people's files, and (for a trial) another entry served in place of the page's script
@@ -61,10 +60,8 @@ atelier.get("/atelier/f/:nom/:fichier", async (ctx: any) => {
   if (!/^[\w-]+$/.test(nom) || !/^[\w-]+\.(png|txt)$/.test(fichier)) { ctx.response.status = 404; return; }
   try { ctx.response.body = await Deno.readFile(`${PLANCHES}/${nom}/${fichier}`); ctx.response.type = fichier.endsWith("png") ? "image/png" : "text/plain; charset=utf-8"; } catch { ctx.response.status = 404; }
 });
-const world = new Router();
-addWorldRoutes(world);
 const rules = new Router();
 addGameRulesRoutes(rules);
-for (const r of [atelier, world, rules, toolsCityRouter, mapGeneratorRouter, buildingConfigRouter, voxelEnvRouter, voxelRiggerRouter, world3dRouter, game3dRouter]) app.use(r.routes());
+for (const r of [atelier, rules, toolsCityRouter, mapGeneratorRouter, buildingConfigRouter, voxelEnvRouter, voxelRiggerRouter, world3dRouter, game3dRouter]) app.use(r.routes());
 app.addEventListener("listen", () => console.log(`PRET http://localhost:${port}/game-3d/`));
 await app.listen({ hostname: "127.0.0.1", port: Number(port) });

@@ -16,7 +16,7 @@
 import { checkLand, saveFacts } from "../../engine/saves/check.ts";
 import { contentHash, type Iso1Content, type Iso2Content, type Land, type SaveGame, type SaveMeta } from "../../engine/saves/format.ts";
 import type { KeyedStore } from "../gameUi/packedStore.ts";
-import { type Iso1Source, iso1Source, readIso1, serverOnly, writeIso1 } from "./browserIso1.ts";
+import { type Iso1Source, iso1Source, readIso1, writeIso1 } from "./browserIso1.ts";
 import { hasIso2, iso2BrowserStore, landOfId, readIso2, writeIso2 } from "./browserIso2.ts";
 import { ApiError } from "./client.ts";
 import { type BrowserSave, KEPT_STARTS, keepCurrent, keptCopyName } from "./flow.ts";
@@ -104,9 +104,6 @@ export function gameSaves(game: SaveGame, context: SavesContext = browserContext
       const kept = keptName ?? keptCopyName(file.name);
       const replaced = present && contentHash(present.content) !== contentHash(file.content);
       const held = replaced ? await keepCurrent(c.saves, present, kept) : undefined;
-      // Iso game: tiles the server holds and the world shown does not are kept too
-      const server = game === "iso1" && present ? await serverOnly(c.iso1, land.id, present.content as Iso1Content) : null;
-      if (server) await keepCurrent(c.saves, { ...present!, content: server }, `${kept} (server map)`);
       if (game === "iso2") writeIso2(c.iso2, land, file.content as Iso2Content);
       else await writeIso1(c.iso1, land.id, file.content as Iso1Content);
       const copies = (await list()).filter((x) => KEPT_STARTS.some((start) => x.name.startsWith(start))).length;

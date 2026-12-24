@@ -20,7 +20,7 @@ Tests: `deno test -A apps/game-world3d iso-game/3d libs/3d`. After a change to t
 no error in the console:
 
 - the terrain shows and every chunk loads (status "N chunks");
-- "Random" changes it; "Save" (World) makes a world (delete it afterwards: `DELETE /game-world/api/worlds/<name>`);
+- "Random" changes it; "Save" (World) makes a world (delete its `iso-config/3d-worlds/<name>.json` afterwards);
 - for a view change: a click recentres on the tile, zooming out stops at the limit and the grain goes up (status
   "grain 1 case sur N"), the satellite and ground views work;
 - for a ground or effect change: the ground modes and each effect, on and off, then "Save render" and "Reload";
@@ -34,7 +34,7 @@ To read the scene from the browser console, add for the test only
 
 | File | Role |
 | --- | --- |
-| `serve.ts`, `configFiles.ts` | Static routes; `GET /game-world3d/api/state` and `PUT /game-world3d/api/render/:name` (the saved looks). Alone, it also serves the World API (`addWorldRoutes`), which the main server already has |
+| `serve.ts`, `configFiles.ts` | Static routes; `GET /game-world3d/api/state` and `PUT /game-world3d/api/render/:name` (the saved looks). `savedMaps.ts`: the saved maps (below) |
 | `web/index.html` | Header; left: Terrain, Display, Camera, Effects, Inhabitants; right: Render (the look saved for the game) and World (saved worlds) |
 | `web/main.ts` | State, controls (`LOOK`: each control and its value in the render config), status line, loading and saving |
 | `libs/3d/renderConf.ts`, `iso-game/3d/render.ts` | The render config (values, limits, check) and what puts it on the scene |
@@ -56,17 +56,16 @@ To read the scene from the browser console, add for the test only
 
 ## Data
 
-It saves the look in `iso-config/3d-render/` (its own API, above). For the maps it uses the World app's API
-(`libs/server/world/worldFiles.ts`):
+It saves the look in `iso-config/3d-render/` (its own API, above), and the maps in
+`iso-config/3d-worlds/<name>.json` (`savedMaps.ts`):
 
-- `GET /game-world/api/state`: the worlds and the files of each
+- `GET /game-world3d/api/worlds`: the saved names and the files of each
   `iso-config/generator-map/` folder.
-- `GET /game-world/api/worlds/:name`: the map files of a saved world ("Mes
-  mondes" loads them as a new starting point).
-- `PUT /game-world/api/worlds/:name` with `{ mapConfig, description, files }`:
-  makes `data/world_data/<name>.db`. `files` (the edited `MapFiles`) was added for
-  this app; without it the folder's files are copied. `mapConfig` must still be
-  an existing folder.
+- `GET /game-world3d/api/worlds/:name`: a saved map ("Reload a world" takes its
+  `mapFiles` as a new starting point).
+- `PUT /game-world3d/api/worlds/:name` with `{ mapConfig, description, files }`:
+  makes the file. `files` are the edited `MapFiles`; without them the folder's
+  files are copied. `mapConfig` must be an existing folder.
 
 It writes nothing else in `iso-config/`. In a saved world, only the map files are saved: the window
 size, the view, the ground mode, the effects and the city are not.

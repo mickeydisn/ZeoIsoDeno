@@ -36,9 +36,6 @@ import { configStoreRouter } from "./libs/server/config/index.ts";
 import { savesRouter } from "./libs/server/saves/routes.ts";
 import { appsAnswers } from "./libs/server/webApp.ts";
 import { SERVER_PORT } from "@iso-engine/config/paths.ts";
-import { mapRouter } from "./libs/server/world/mapRouter.ts";
-import { createUserRouter } from "./libs/server/world/userRouter.ts";
-import { serverDataBase } from "./libs/server/world/serverDatabase.ts";
 
 export const serveStatic = async (context: Context) => {
   const filePath = context.request.url.pathname;
@@ -120,14 +117,6 @@ const saves = savesRouter();
 app.use(saves.routes());
 app.use(saves.allowedMethods());
 
-// Persistance
-app.use(mapRouter.routes());
-app.use(mapRouter.allowedMethods());
-/** The only player for now (no accounts yet). */
-const userRouter = createUserRouter(serverDataBase, "mickey-test");
-app.use(userRouter.routes());
-app.use(userRouter.allowedMethods());
-
 // Then mount the main router
 app.use(router.routes());
 app.use(router.allowedMethods());
@@ -143,7 +132,7 @@ isoStaticRouter.get("/game-iso/(.*)", StaticRouterIso);
 app.use(isoStaticRouter.routes());
 app.use(isoStaticRouter.allowedMethods());
 
-// /game-iso2/  (the full game in 2D iso, with its own saved world)
+// /game-iso2/  (the full game in 2D iso)
 app.use(gameIso2Router.routes());
 app.use(gameIso2Router.allowedMethods());
 
@@ -185,7 +174,7 @@ app.use(animGeneratorRouter.allowedMethods());
 // /generator-sound/  (Sound Workshop: sound effects made by calculation)
 app.use(soundRouter.routes());
 app.use(soundRouter.allowedMethods());
-// /game-world/  (saved worlds: map config + saved tiles, one db per world)
+// /game-world/  (the saved games, seen from above)
 app.use(worldRouter.routes());
 app.use(worldRouter.allowedMethods());
 // The 3D, only if it is there:  /game-world3d/  (settings of the 3D render)  and  /game-3d/  (the game)
