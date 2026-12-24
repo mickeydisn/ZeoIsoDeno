@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Stone Village Hut",
+  "description": "A one-tile village hut, its things around.",
+  "graph": "cabane",
+  "layers": {
+    "FP": { "kit3d": { "kit": "yard_camp" } },
+    "H": { "kit3d": { "kit": "house_stone", "colors": "stone-2" } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 8, "target": "FP", "bias": "radial", "targetFirst": true },
+      { "kind": "close", "maxSteps": 200, "select": "nearestToNull", "margin": 1, "repairs": 50 }
+    ],
+    "sizes": [{ "name": "small", "grow": 8 }]
+  },
+  "seed3d": 1
+}

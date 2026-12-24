@@ -1479,7 +1479,13 @@
       "wants": [{ "id": "rope", "n": 6 }, { "id": "plank", "n": 4 }],
       "gives": [{ "id": "clay", "n": 8 }, { "id": "flax", "n": 4 }],
       "trust": 3,
-      "text": "Ils vivent sur l'eau et manquent de planches."
+      "text": "Ils vivent sur l'eau et manquent de planches.",
+      "buildings": [
+        { "config": "village_trade_reed", "seed": 7, "size": "small", "dx": 7, "dy": 7, "role": "trade" },
+        { "config": "cabane_b", "seed": 1, "size": "small", "dx": -5, "dy": 4, "role": "house" },
+        { "config": "cabane_a", "seed": 2, "size": "small", "dx": 4, "dy": -5, "role": "house" },
+        { "config": "cabane_a", "seed": 3, "size": "small", "dx": -5, "dy": -5, "role": "house" }
+      ]
     },
     {
       "id": "forest_folk",
@@ -1490,7 +1496,13 @@
       "wants": [{ "id": "cutstone", "n": 4 }, { "id": "rope", "n": 4 }],
       "gives": [{ "id": "resin", "n": 6 }, { "id": "meat", "n": 4 }],
       "trust": 3,
-      "text": "Ils connaissent chaque arbre, mais la pierre leur manque."
+      "text": "Ils connaissent chaque arbre, mais la pierre leur manque.",
+      "buildings": [
+        { "config": "village_trade_wood", "seed": 7, "size": "small", "dx": 7, "dy": 7, "role": "trade" },
+        { "config": "village_house_timber", "seed": 1, "size": "small", "dx": -5, "dy": 4, "role": "house" },
+        { "config": "hutte_a", "seed": 2, "size": "small", "dx": 4, "dy": -5, "role": "house" },
+        { "config": "cabane_a", "seed": 4, "size": "small", "dx": -5, "dy": -5, "role": "house" }
+      ]
     }
   ],
   "prefabs": [

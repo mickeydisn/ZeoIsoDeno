@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Stone Trading House",
+  "description": "A low wing and a two-storey wing of stone behind a stone wall: where a mountain village trades.",
+  "graph": "terrace",
+  "layers": {
+    "0": { "kit3d": { "kit": "yard_crates" } },
+    "F": { "kit3d": { "kit": "fence_stone" } },
+    "H": { "kit3d": { "kit": "house_stone", "colors": "stone-2" } },
+    "H2": { "kit3d": { "kit": "house_stone", "colors": "stone", "storeys": 2 } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 30, "target": "H", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "H2", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 750, "select": "edgeDistance", "margin": 3, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
+    ],
+    "sizes": [{ "name": "small", "grow": 36 }]
+  },
+  "seed3d": 1
+}

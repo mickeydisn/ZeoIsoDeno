@@ -735,7 +735,13 @@
       "wants": [{ "id": "bread", "n": 6 }, { "id": "beam", "n": 2 }],
       "gives": [{ "id": "copper_ore", "n": 10 }, { "id": "stone", "n": 6 }],
       "trust": 3,
-      "text": "Ils creusent haut, et le pain ne monte pas jusque-là."
+      "text": "Ils creusent haut, et le pain ne monte pas jusque-là.",
+      "buildings": [
+        { "config": "village_trade_stone", "seed": 1, "size": "small", "dx": 7, "dy": 7, "role": "trade" },
+        { "config": "village_house_stone", "seed": 1, "size": "small", "dx": -5, "dy": 4, "role": "house" },
+        { "config": "village_hut_stone", "seed": 2, "size": "small", "dx": 4, "dy": -5, "role": "house" },
+        { "config": "village_hut_stone", "seed": 3, "size": "small", "dx": -5, "dy": -5, "role": "house" }
+      ]
     }
   ],
   "links": [

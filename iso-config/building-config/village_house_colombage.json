@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "name": "Half-timbered Village House",
+  "description": "A village house two tiles by two, its things around.",
+  "graph": "cabane_b",
+  "layers": {
+    "FP": { "kit3d": { "kit": "yard_camp" } },
+    "H": { "kit3d": { "kit": "house_colombage_essai", "colors": "colombage-essai" } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 3, "target": "H", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 12, "target": "FP", "bias": "radial", "targetFirst": true },
+      { "kind": "close", "maxSteps": 200, "select": "nearestToNull", "margin": 1, "repairs": 50 }
+    ],
+    "sizes": [{ "name": "small", "grow": 15 }]
+  },
+  "seed3d": 1
+}

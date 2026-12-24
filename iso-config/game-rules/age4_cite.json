@@ -547,7 +547,13 @@
       "wants": [{ "id": "cloth", "n": 4 }, { "id": "pot", "n": 2 }],
       "gives": [{ "id": "salt", "n": 10 }],
       "trust": 3,
-      "text": "Ils ont le sel de la mer et rien pour se vêtir."
+      "text": "Ils ont le sel de la mer et rien pour se vêtir.",
+      "buildings": [
+        { "config": "village_trade_salt", "seed": 1, "size": "small", "dx": 7, "dy": 7, "role": "trade" },
+        { "config": "village_house_colombage", "seed": 1, "size": "small", "dx": -5, "dy": 4, "role": "house" },
+        { "config": "village_hut_colombage", "seed": 2, "size": "small", "dx": 4, "dy": -5, "role": "house" },
+        { "config": "village_house_timber", "seed": 3, "size": "small", "dx": -5, "dy": -5, "role": "house" }
+      ]
     },
     {
       "id": "dune_nomads",
@@ -558,7 +564,13 @@
       "wants": [{ "id": "bread", "n": 8 }, { "id": "rope", "n": 6 }],
       "gives": [{ "id": "sand", "n": 14 }],
       "trust": 3,
-      "text": "Ils passent, repartent, et reviennent toujours."
+      "text": "Ils passent, repartent, et reviennent toujours.",
+      "buildings": [
+        { "config": "village_trade_caravan", "seed": 1, "size": "small", "dx": 7, "dy": 7, "role": "trade" },
+        { "config": "hutte_b", "seed": 1, "size": "small", "dx": -5, "dy": 4, "role": "house" },
+        { "config": "village_house_adobe", "seed": 2, "size": "small", "dx": 4, "dy": -5, "role": "house" },
+        { "config": "hutte_b", "seed": 3, "size": "small", "dx": -5, "dy": -5, "role": "house" }
+      ]
     }
   ],
   "links": [
