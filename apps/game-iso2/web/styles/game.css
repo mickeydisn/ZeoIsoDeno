@@ -22,3 +22,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #22303a; }
 /* a new rank: big, under the lines of the top */
 .jeu-rank { display: flex; flex-direction: column; align-items: center; padding: 8px 28px 11px; border-radius: 22px; background: var(--i2-panel); color: var(--i2-ink); box-shadow: inset 0 0 0 3px var(--i2-gold), 0 3px 0 #232325; font: 600 15px var(--i2-font); text-align: center; }
 .jeu-rank b { color: var(--i2-gold); font-size: 27px; line-height: 1.15; }
+/* the take-off (play/launch/): over the world, under the interface; the end screen waits for the rocket */
+.i2-film { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+body.i2-liftoff .ln-end { visibility: hidden; }
+/* with a window open, the thing of the moment waits under it: hidden, not half seen round the window */
+body:has(.i2-dlg) .jeu-outing { visibility: hidden; }
+/* the end screen fits a 720 high window: the little film takes what is left (launch.css gives it 340 px) */
+body .ln-box .ln-film canvas { width: clamp(150px, calc(100vh - 570px), 340px); height: clamp(150px, calc(100vh - 570px), 340px); }

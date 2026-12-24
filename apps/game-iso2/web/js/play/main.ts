@@ -22,6 +22,7 @@ import { landDrawer } from "../../../../../libs/web/gameUi/play/landDraw.ts";
 import { listenWalk, typing } from "../../../../../libs/web/gameUi/play/walkKeys.ts";
 import { actionOf, FIXED_KEYS, liveKeys } from "../../../../../libs/web/gameUi/settings.ts";
 import { fetchJson } from "../../../../../libs/web/http.ts";
+import { sound } from "../../../../../libs/web/gameUi/sound.ts";
 import { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { initTooltips } from "../hud/tooltip.ts";
 import { GameIso } from "./gameIso.ts";
@@ -171,9 +172,11 @@ async function start(): Promise<void> {
   const frame = scene.onFrame;
   scene.onFrame = (dt) => (frame(dt), jeu.hands());
   requestAnimationFrame(stage.frame);
+  const watch = (): void => (jeu.watchLaunch(), void requestAnimationFrame(watch));
+  requestAnimationFrame(watch);
   menus.start();
   // for the browser trials
-  Object.assign(globalThis, { __jeu: jeu, __iso: { scene, client, effects, stage, missing, land: () => land } });
+  Object.assign(globalThis, { __jeu: jeu, __iso: { scene, client, effects, stage, missing, sound, land: () => land } });
   document.body.dataset.ready = "1";
 }
 

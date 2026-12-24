@@ -1612,7 +1612,7 @@
           "title": "L'eau qui coule sous l'arche",
           "state": "doing",
           "effort": "M",
-          "detail": "Ombre du pont, écume autour des piles, roseaux, quais. Reste : berges posées, eau animée avec les effets ; roseaux et écume sont dessinés (canal.ts des images) mais jamais posés, pas d'ombre sous l'arche.",
+          "detail": "Ombre du pont, écume autour des piles, roseaux, quais. Fait : roseaux et écume posés sur les berges naturelles et les canaux (play/banks.ts, banks_test.ts, vus avec essai/banks.ts). Reste : pas d'ombre sous l'arche, pas d'écume au pied des piles.",
           "where": [
             "libs/engine/asset/isoLife/canal.ts",
             "apps/game-iso2/web/js/play/network/canals.ts"
@@ -2986,9 +2986,9 @@
         {
           "id": "decollage",
           "title": "Le décollage et l'écran de fin, en 2D",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Reste : écran de fin partagé branché ; le décollage en 2D n'est pas animé (countdown et climb à 0).",
+          "detail": "Preuve : play/launch/ (fusée, fumée, lumière, envol, puis écran de fin et « Continuer la partie »), launch_test.ts, essai/launch.ts vu en 1600 x 900 (pas de tir posé et rempli par le script, lancement par la règle).",
           "where": [
             "apps/game-iso2/web/js/play/sceneIso.ts"
           ]
@@ -3051,7 +3051,7 @@
           "title": "Musique, outils et ambiance",
           "state": "doing",
           "effort": "S",
-          "detail": "Reste : sons et musique branchés, jamais écoutés ni essayés dans le jeu 2D.",
+          "detail": "Musique, outils et ambiance. Fait : vu dans la page que chaque son est demandé (pas, outil, arbre, chemin, démontage, train, bateau, pluie, orage, nuit, décollage), 73 sons sur 73 rendus, musique jouée, coupure et volumes suivis (essai/sounds.ts). Reste : jamais écoutés par une personne.",
           "where": [
             "apps/game-iso2/web/js/play/gameIso.ts"
           ]
@@ -3090,9 +3090,9 @@
         {
           "id": "petits-ecrans",
           "title": "Bon à 1280 × 720 et 1366 × 768",
-          "state": "doing",
+          "state": "done",
           "effort": "S",
-          "detail": "Reste : barres et fenêtres vues en 1280×720 ; portes en 1280 et 1366×768 pas faites.",
+          "detail": "Preuve : essai/fenetres.ts (barres, onglets, fenêtres, menu Vue, portes) en 1280x720 et 1366x768 : tout tient ; seul défaut réparé : la pastille du moment sous une fenêtre ouverte (cachée) ; écran de fin réparé et vérifié (essai/endScreen.ts).",
           "where": [
             "apps/game-iso2/essai/fenetres.ts"
           ]

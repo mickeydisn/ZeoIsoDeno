@@ -27,7 +27,7 @@ export const FRAMES = 4;
 /** What shines at night, and in which colour. */
 const LIGHTS: Record<string, [number, number, number]> = { fire: [1, 0.66, 0.18], lit: [1, 0.86, 0.45], glass: [1, 0.86, 0.45] };
 
-const shine = (f: CartoonFace): CartoonFace => (LIGHTS[f.material ?? ""] ? { ...f, color: LIGHTS[f.material ?? ""], glow: true } : f);
+const shine = (f: CartoonFace & { material?: string }): CartoonFace => (LIGHTS[f.material ?? ""] ? { ...f, color: LIGHTS[f.material ?? ""], glow: true } : f);
 
 /** `v` turned by `angle` about the unit of `axis` (Rodrigues). */
 function rotate(v: Vec3, axis: Vec3, angle: number): Vec3 {
