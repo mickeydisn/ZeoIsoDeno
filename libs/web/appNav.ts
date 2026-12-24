@@ -141,6 +141,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game Engine Config",
   },
   {
+    id: "game-rules-graph",
+    icon: "🕸️",
+    name: "Tech Tree Graph",
+    path: "/game-rules-graph/",
+    hint: "The technology tree of the game as a graph: check it, edit its links",
+    section: "Game Engine Config",
+  },
+  {
     id: "generator-map",
     icon: "🗺️",
     name: "Map Generator",

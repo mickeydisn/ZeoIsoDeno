@@ -1,0 +1,45 @@
+/* Tech tree graph: theme and controls come from lib/css; only the graph page here. */
+body { overflow: hidden; }
+.g-app { display: grid; grid-template: auto 1fr / 190px 1fr 370px; height: 100vh; }
+.g-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+.g-top h1 { font-size: 16px; margin: 0 8px 0 0; }
+.g-top input[type="search"] { width: 240px; }
+.g-top select { width: auto; }
+.spacer { flex: 1; }
+.g-filters, .g-side { overflow: auto; padding: 10px; background: var(--surface); }
+.g-filters { border-right: 1px solid var(--line); }
+.g-side { border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 16px; }
+.g-filters h2, .g-side h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin: 8px 0 4px; }
+.g-filters label { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.note { color: var(--muted); font-size: 12px; margin: 8px 0; }
+.g-stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+#svg { width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; }
+.g-counts { position: absolute; left: 8px; bottom: 4px; margin: 0; font-size: 12px; color: var(--muted); }
+.lane { fill: rgba(255,255,255,.025); stroke: var(--line); }
+.lane-label { fill: var(--muted); font-size: 16px; }
+.edge { fill: none; stroke: #6d7560; stroke-width: 1; opacity: .3; }
+.edge.up { stroke: var(--info); opacity: .95; stroke-width: 1.8; }
+.edge.down { stroke: var(--accent); opacity: .95; stroke-width: 1.8; }
+.node { cursor: pointer; }
+.node rect { fill: var(--surface-2); stroke: var(--c); stroke-width: 1.2; }
+.node .bar { fill: var(--c); stroke: none; }
+.node text { fill: var(--text); font-size: 12px; pointer-events: none; }
+.node.isolated rect:not(.bar) { stroke: var(--muted); stroke-dasharray: 4 3; }
+.node.unreachable rect:not(.bar), .node.error rect:not(.bar) { stroke: var(--danger); stroke-width: 2.5; }
+.node.warning rect:not(.bar) { stroke: var(--warn); stroke-width: 2; }
+.node.up rect:not(.bar) { fill: #27344d; }
+.node.down rect:not(.bar) { fill: #4a3a18; }
+.node.selected rect:not(.bar), .node.focus rect:not(.bar) { stroke: var(--text); stroke-width: 3; }
+#svg.has-focus .node:not(.selected, .focus, .up, .down) { opacity: .22; }
+#svg.has-focus .edge:not(.up, .down) { opacity: .05; }
+.row { display: flex; gap: 6px; align-items: center; margin: 3px 0; }
+.row > .grow { flex: 1; min-width: 0; }
+.row input[type="number"] { width: 74px; }
+.row label { width: 110px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.g-side textarea { width: 100%; font-family: var(--mono); font-size: 12px; }
+.linkbtn { background: none; border: 0; padding: 0; min-height: 0; text-align: left; color: var(--text); text-decoration: underline; }
+.mini { min-height: 28px; padding: 0 8px; }
+.issue { display: block; width: 100%; text-align: left; margin: 3px 0; min-height: 0; padding: 4px 8px; border-left: 4px solid var(--info); font-size: 12px; }
+.issue.error { border-left-color: var(--danger); }
+.issue.warning { border-left-color: var(--warn); }
+.unavailable { border: 1px solid var(--danger); border-radius: var(--radius-sm); padding: 8px; color: var(--danger); }
