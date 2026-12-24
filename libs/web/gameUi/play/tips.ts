@@ -90,8 +90,8 @@ export class Tips {
       const item = def.extractor ? nameOf(rules, def.extractor.item) : def.workshop ? nameOf(rules, def.workshop.out[0]?.id ?? "") : "";
       line = say(rules, "ui_rate", { n: f?.producedPerMin ?? 0, item });
       hint = cause || `${say(rules, "ui_open")} · ${hint}`;
-      // nothing to do for it while it lacks its materials; with nobody at work the hands alone make it go
-      if (takesHands(rules, def, p) && (p.cycle !== undefined || !missingInput(p, def.workshop!))) hint = cause ? `${cause} Garde appuyé : tu le fais tourner.` : `Garde appuyé : tu aides, ${rules.settings.handHelp!.times} fois plus vite · ${hint}`;
+      // nothing to do for it while it lacks its materials or its output is full; with nobody at work the hands alone make it go
+      if (takesHands(rules, def, p) && p.store.reduce((n, x) => n + x.n, 0) < def.workshop!.outCap && (p.cycle !== undefined || !missingInput(p, def.workshop!))) hint = cause ? `${cause} Garde appuyé : tu le fais tourner.` : `Garde appuyé : tu aides, ${rules.settings.handHelp!.times} fois plus vite · ${hint}`;
     } else if (def.role === "depot") {
       line = say(rules, "ui_store", { n: p.store.reduce((n, x) => n + x.n, 0), need: def.capacity ?? 0 });
       hint = cause || `${say(rules, "ui_open")} · ${hint}`;

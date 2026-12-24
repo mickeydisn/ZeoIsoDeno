@@ -82,12 +82,10 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
       const first = obtain(s, rules, c.id, c.n * 2, depth + 1);
       if (first) return first;
     }
-    // a game where the hands help a workshop: something to do rather than to wait
-    const helped = s.placed.find((p) => p.build === maker.id && takesHands(rules, maker, p) && (p.cycle !== undefined || !missingInput(p, maker.workshop!)));
-    if (helped) return { ...count, line: `Aide : ${maker.name}, garde appuyé dessus (${name})`, key: "click", place: helped.id };
-    // on another world few people carry: the player feeds the workshop, and says so
+    const more = rules.settings.handHelp ? handsOn(s, rules, maker, name) : null;
+    if (more) return { ...count, ...more };
+    // on another world few people dig: what the workshop lacks comes first
     const lack = s.planet && rules.settings.lively && maker.workshop ? missingInput(placed, maker.workshop) : null;
-    if (lack && inBag(s.inventory, lack)) return { ...count, line: `Verse : ${nameOf(rules, lack)}, dans : ${maker.name}`, place: placed.id };
     if (lack && !stockOf(s, rules, lack)) return obtain(s, rules, lack, maker.workshop!.inCap, depth + 1);
     return { ...count, line: `Attends : ${name}, fait à : ${maker.name}`, place: placed.id };
   }
@@ -194,6 +192,18 @@ export function laterAge(s: GameState, rules: Rules, c: Condition): boolean {
     : c.type === "seen" || c.type === "produced" ? Math.min(...rules.builds.filter((b) => b.extractor?.item === c.item || b.workshop?.out.some((o) => o.id === c.item)).map((b) => b.age))
     : undefined;
   return age !== undefined && age !== Infinity && age > s.age;
+}
+
+/** Something to do for a workshop rather than to wait for it, in a game where the hands help one (handHelp.ts): switch it on, bring what it lacks, hold the button on it. */
+function handsOn(s: GameState, rules: Rules, maker: BuildDef, name: string): Partial<Todo> & { line: string } | null {
+  if (!maker.workshop) return null;
+  const all = s.placed.filter((p) => p.build === maker.id && p.built), on = all.filter((p) => takesHands(rules, maker, p));
+  if (!on.length) return { line: `Rallume : ${maker.name} (${name})`, place: all[0].id };
+  const ready = on.find((p) => p.cycle !== undefined || !missingInput(p, maker.workshop!));
+  if (ready) return { line: `Aide : ${maker.name}, garde appuyé dessus (${name})`, key: "click", place: ready.id };
+  const lack = missingInput(on[0], maker.workshop)!, what = nameOf(rules, lack);
+  if (inBag(s.inventory, lack)) return { line: `Verse : ${what}, dans : ${maker.name}`, place: on[0].id };
+  return stockOf(s, rules, lack) ? { line: `Porte : ${what}, de la réserve à : ${maker.name}`, place: on[0].id } : null;
 }
 
 /** After the launch, at home: what the hold of a first camp still lacks, then the way there; null once every world has its beacon. */

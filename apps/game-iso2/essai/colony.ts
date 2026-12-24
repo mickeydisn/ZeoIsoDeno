@@ -23,6 +23,12 @@ const card = () => p.ask("(document.querySelector('.goal')?.parentElement?.inner
 let spot: At = { x: 0, y: 0 };
 const chores = new Chores(p, T0 + 285000, () => Promise.resolve(spot), log);
 
+/** The window of the flights, found in the tabs. */
+async function toRockets(): Promise<void> {
+  for (const tab of await p.ask("[...document.querySelectorAll('[data-tab]')].map((b) => b.dataset.tab)")) if (!await seen("[data-card=travel]")) await p.click(`[data-tab="${tab}"]`, 1).catch(() => {}), await wait(250);
+  await p.click("[data-card=travel]", 3), await wait(400);
+}
+
 const SPOTS = Array.from({ length: 225 }, (_, i) => ({ x: (i % 15) - 7, y: Math.floor(i / 15) - 7 })).sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
 /** Out of a reserve or a workshop with its window: what the bag lacks of `cost`. */
 async function takeOut(cost: { id: string; n: number }[]): Promise<void> {
@@ -72,8 +78,7 @@ try {
   if (await seen(".ln-travel")) await p.click(".ln-travel", 3), say(true, "the end screen leads to the planets");
   else {
     log("at home it says:", await p.ask("(document.querySelector('.jeu-todo, [class*=todo]')?.innerText ?? '').replace(/\\s+/g, ' ')"));
-    for (const tab of await p.ask("[...document.querySelectorAll('[data-tab]')].map((b) => b.dataset.tab)")) if (!await seen("[data-card=travel]")) await p.click(`[data-tab="${tab}"]`, 1).catch(() => {}), await wait(250);
-    await p.click("[data-card=travel]", 3);
+    await toRockets();
   }
   await wait(400), await p.click(`.tv-card[data-world="${planet}"]`, 3), await wait(200), await p.click(".tv-kit", 3), await wait(300);
   await p.shot("cargo"), await p.click(".dk-row .tv-go", 3), await wait(4000);
@@ -123,6 +128,11 @@ try {
   await wait(500);
   await p.shot("colony");
   const end = await state();
+  if (chores.left(15) > 0 && end.done.includes(`c_${planet}`)) {
+    await toRockets(), await p.click('.tv-card[data-world="home"]', 3), await wait(200), await p.click(".dk-row .tv-go", 3), await wait(4000);
+    if (await seen("[data-window=travel]")) await p.page.keyboard.press("Escape");
+    await wait(1200), await p.shot("home-again"), say(!(await state()).planet, "home again, it says:", await p.ask("(document.querySelector('.jeu-todo, [class*=todo]')?.innerText ?? '').replace(/\\s+/g, ' ')"));
+  }
   log("done:", end.done.filter((d) => d.endsWith(planet)), "produced", end.stats.produced, "|", await card());
 } catch (e) {
   log("STOPPED", String(e)), await p.shot("stopped").catch(() => {});

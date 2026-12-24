@@ -2998,7 +2998,7 @@
           "title": "Partir sur une autre planète",
           "state": "doing",
           "effort": "M",
-          "detail": "Fait à la souris, cargaison donnée : vol vers la Lune rousse, feu, hutte, carrière, four, 3 habitants au travail (essai/colony.ts, captures/iso2/pace/3-colonie-lune.png) ; par les règles, deuxième balise en 5,4 minutes. Reste : Océane jamais essayée ; rien à faire après la deuxième balise.",
+          "detail": "Fait à la souris, seul le temps est donné (essai/colony.ts, captures/iso2/whole/) : Lune rousse, de l'atterrissage à la balise, puis 8 habitants, puis retour en ville ; Océane, de l'atterrissage à tous ses buts (la fusée se posait dans la mer : landings.ts). La ligne « À faire » guide la colonie et dit ce qui manque dans la soute. Reste : des vaches et des chevaux vivent aussi sur la lune ; rien de nouveau après la deuxième balise des deux mondes.",
           "where": [
             "apps/game-iso2/web/js/play/main.ts"
           ]
@@ -3202,7 +3202,7 @@
           "title": "Le robot joue d'un trait, sans changer les règles",
           "state": "doing",
           "effort": "S",
-          "detail": "Partie complète jusqu'au décollage : 7 h 42 avec les règles communes. Avec celles de la version 2, les âges joués à part font 5 h 28 (BALANCE.md). Reste : une seule partie d'un trait avec les règles de la version 2.",
+          "detail": "Partie complète jusqu'au décollage : 7 h 42 avec les règles communes. Avec celles de la version 2, une seule partie d'un trait : 5 h 23, rejouée à l'identique (BALANCE.md, whole_game.ts). Reste : quatre moments de 5 à 8 minutes sans rien de nouveau aux âges 8 et 9 ; le joueur peut y aider un atelier, bouton appuyé (handHelp.ts).",
           "where": [
             "apps/game-rules/tests/full_game_test.ts"
           ]
@@ -3290,7 +3290,7 @@
           "where": [
             "apps/home/web/docs/catalog.ts"
           ],
-          "detail": "Preuve : modules de la version 2 ajoutés le 24/12, dont lively.ts, pace.ts, french.ts, curtain.ts, colony.ts, newInAge.ts, age_run.ts et spots.ts."
+          "detail": "Preuve : modules de la version 2 ajoutés le 24/12, dont lively.ts, pace.ts, french.ts, curtain.ts, colony.ts, newInAge.ts, age_run.ts et spots.ts ; puis handHelp.ts, landings.ts, meadows.ts, watch.ts et colony_run.ts."
         },
         {
           "id": "structure",
