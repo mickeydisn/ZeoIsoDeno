@@ -15,6 +15,7 @@ import { PlayController } from "../../../../../libs/web/gameUi/play/controller.t
 import { listenPlay } from "../../../../../libs/web/gameUi/play/input.ts";
 import { readRules, readSounds } from "../../../../../libs/web/gameUi/play/loadPlay.ts";
 import { isoRules } from "./isoRules.ts";
+import { LaunchFilm } from "./launch/launchFilm.ts";
 import { PageScreen } from "../../../../../libs/web/gameUi/play/pageScreen.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { IsoHud } from "../ui/isoHud.ts";
@@ -46,6 +47,7 @@ export class GameIso extends PlayController {
   readonly client: SceneClient;
   private trail: WaysTool;
   isoHud: IsoHud | null = null;
+  private film: LaunchFilm;
 
   constructor({ scene, client, host, canvas, store, worldId, effects }: GameIsoParts) {
     let hud: IsoHud | null = null;
@@ -69,6 +71,18 @@ export class GameIso extends PlayController {
       bodies: [{ id: "Astronaute", name: "Astronaute" }],
     });
     this.client = client;
+    this.film = new LaunchFilm(host, {
+      screenOf: (x, y, up) => {
+        const p = client.screenOf(x, y, up), box = canvas.getBoundingClientRect();
+        return { sx: p.sx + box.left, sy: p.sy + box.top };
+      },
+      zoom: () => client.camera.view.zoom,
+      begin: (at) => {
+        screen.closeWindow();
+        scene.camera.lookAt(at, 600);
+      },
+      end: () => client.camera.back(),
+    });
     this.trail = route;
     this.view.cold = (at) => scene.cold(at);
     // a path or a rail moves the earth under it; asked of the land shown, which changes with the game
@@ -153,6 +167,11 @@ export class GameIso extends PlayController {
       { id: "high", icon: "bridge", label: trail.high ? "Pont haut" : "Pont bas", key: "U", on: trail.high, ...(no ? { off: no } : {}), press: () => this.raiseBridges(!trail.high) },
       ...(trail.canal ? [{ id: "width", icon: "canal" as const, label: `Largeur ${trail.canalWidth}`, on: trail.canalWidth > 1, ...(s && canal && s.age < canal.wideAge ? { off: `à partir de l'âge ${canal.wideAge}` } : {}), press: () => void (trail.canalWidth = next) }] : []),
     ];
+  }
+
+  /** Each frame, paused too: the take-off follows the rocket of the rules. */
+  watchLaunch(): void {
+    this.film.frame(this.session?.state ?? null, this.rules ?? null);
   }
 
   /** Each frame, after the controller: the work of the hands is seen on the body. */

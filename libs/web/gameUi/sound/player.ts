@@ -120,7 +120,8 @@ export class Sound {
 
   /** The rocket: the countdown, the lift-off and the orbit, at the times of the picture. */
   liftoff(countdown: number, climb: number): void {
-    for (let s = 0; s < countdown; s++) this.play("countdown", 1, s);
+    // the last five seconds are counted aloud, however long the countdown
+    for (let s = Math.max(0, countdown - 5); s < countdown; s++) this.play("countdown", 1, s);
     this.play("rocket", 1, countdown);
     this.play("orbit", 1, countdown + climb);
   }

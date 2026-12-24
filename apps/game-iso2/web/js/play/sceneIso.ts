@@ -27,6 +27,7 @@ import type { StageMode } from "../../../../../libs/web/gameUi/stage.ts";
 import { DrawList } from "./drawList.ts";
 import { bankThings, townSizes } from "./earthThings.ts";
 import { Effects } from "./effects.ts";
+import { CLIMB } from "./launch/timeline.ts";
 import type { LandIso } from "./landIso.ts";
 import { landShown } from "./landIso.ts";
 import { aimThings, plantUnder, preyUnder, ringOf, TILE_UP } from "./aim.ts";
@@ -318,7 +319,9 @@ export class SceneIso implements GameScene {
     },
     feast: (at) => this.effects.puff("star", Math.floor(at.x), Math.floor(at.y), 2),
     trainHeads: () => new Map<number, Point>(),
-    launch: { countdown: 0, climb: 0 },
+    launch: ((seconds: () => number) => ({ get countdown() {
+      return seconds();
+    }, climb: CLIMB }))(() => this.rules?.launch?.seconds ?? 0),
   };
 
   private sync(s: GameState, rules: Rules): void {

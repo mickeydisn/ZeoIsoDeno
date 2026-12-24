@@ -2986,9 +2986,9 @@
         {
           "id": "decollage",
           "title": "Le décollage et l'écran de fin, en 2D",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "Reste : écran de fin partagé branché ; le décollage en 2D n'est pas animé (countdown et climb à 0).",
+          "detail": "Preuve : play/launch/ (fusée, fumée, lumière, envol, puis écran de fin et « Continuer la partie »), launch_test.ts, essai/launch.ts vu en 1600 x 900 (pas de tir posé et rempli par le script, lancement par la règle).",
           "where": [
             "apps/game-iso2/web/js/play/sceneIso.ts"
           ]

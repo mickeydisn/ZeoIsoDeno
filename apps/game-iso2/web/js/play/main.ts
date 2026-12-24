@@ -171,6 +171,8 @@ async function start(): Promise<void> {
   const frame = scene.onFrame;
   scene.onFrame = (dt) => (frame(dt), jeu.hands());
   requestAnimationFrame(stage.frame);
+  const watch = (): void => (jeu.watchLaunch(), void requestAnimationFrame(watch));
+  requestAnimationFrame(watch);
   menus.start();
   // for the browser trials
   Object.assign(globalThis, { __jeu: jeu, __iso: { scene, client, effects, stage, missing, land: () => land } });
