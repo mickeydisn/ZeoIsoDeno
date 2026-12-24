@@ -74,16 +74,6 @@ try {
     }],
     ["carpenter", built("carpenter"), () => c.make("carpenter")],
     ["stone cutter", built("stonecutter"), () => c.make("stonecutter")],
-    ["a hut of level 2", async () => await top("hut") > 1, async () => {
-      await c.get([{ id: "plank", n: 6 }, { id: "cutstone", n: 4 }]);
-      await c.window(await c.near("hut"));
-      await p.shot("hut-window");
-      await p.click("[data-change=level]", 3);
-      await wait(1500);
-      await p.page.keyboard.press("Escape");
-      await wait(500);
-      await p.shot("hut-level-2");
-    }],
     ["wooden cabin", built("cabane_a"), () => c.make("cabane_a")],
     ["relay", built("relay"), () => c.make("relay")],
     ["seeds, sowing", () => c.has("semailles"), () => c.research("semailles")],
