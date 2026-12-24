@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** The strips of the other tabs: paths, bag, researches, quests, town, map, view. Each shows the essential and opens its dialog. */
+/** The strips of the other tabs: paths, bag, researches, quests, town, map, settings ("view"). Each shows the essential and opens its dialog. */
 import { offeredPlans, openOrders } from "@iso-engine/game/objectives.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { count } from "@iso-engine/game/inventory.ts";

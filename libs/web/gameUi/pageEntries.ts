@@ -23,13 +23,14 @@ export interface PageWindow {
   loadAuto(slot: number, back: () => void): void;
 }
 
-export interface PageEntry {
-  label: string;
-  where: ("title" | "pause")[];
-  /** The title of the window. */
-  title: string;
-  open(window: PageWindow): void;
-}
+export type PageEntry =
+  & { label: string; where: ("title" | "pause")[]; /** A short line under the button. */ note?: string }
+  & (
+    /** Opens a window of the menus, under `title`. */
+    | { title: string; open(window: PageWindow): void; go?: undefined }
+    /** Does it at once (leaves for another page). */
+    | { go(): void }
+  );
 
 export interface PageMenus {
   entries?: PageEntry[];

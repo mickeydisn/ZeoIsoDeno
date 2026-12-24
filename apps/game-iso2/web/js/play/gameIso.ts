@@ -142,11 +142,7 @@ export class GameIso extends PlayController {
       menu: () => globalThis.dispatchEvent(new Event("zeoiso-pause")),
       effects: { on: () => effects.on, toggle: () => effects.toggle() },
       keys: [[SWITCH_NAME, EFFECTS_LABEL]],
-      // the creative tools paint a world of their own, not the land of the rules: they stay in their page
-      create: () => {
-        this.session?.save();
-        location.href = "./create.html";
-      },
+      options: () => globalThis.dispatchEvent(new Event("zeoiso-settings")),
     };
   }
 

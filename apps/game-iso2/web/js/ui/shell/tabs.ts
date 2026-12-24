@@ -58,7 +58,7 @@ export const TAB_DEFS: TabDef[] = [
   { id: "quest", label: "Quêtes", icon: "quest" },
   { id: "town", label: "Ville", icon: "town" },
   { id: "map", label: "Carte", icon: "map" },
-  { id: "view", label: "Vue", icon: "view" },
+  { id: "view", label: "Réglages", icon: "gear" },
 ];
 
 /** The tabs the player needs now. `map`: the game has opened the map. */

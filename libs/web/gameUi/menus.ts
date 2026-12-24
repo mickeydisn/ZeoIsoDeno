@@ -163,11 +163,22 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   globalThis.addEventListener("zeoiso-research", () => view === "none" && !modal && research.open());
   globalThis.addEventListener("zeoiso-orders", () => view === "none" && !modal && orders.toggle());
   globalThis.addEventListener("zeoiso-pause", () => view === "none" && !modal && stage.mode === "player" && openPause());
+  /** The settings asked for from the game: paused meanwhile, and back to it when closed. */
+  let fromGame = false;
+  globalThis.addEventListener("zeoiso-settings", () => {
+    if (view !== "none" || modal || stage.mode !== "player") return;
+    openPause();
+    openModal("settings");
+    fromGame = true;
+  });
   const blocking = () => leaving || view !== "none" || modal !== null || research.isOpen || orders.isOpen;
 
   /** The page's own buttons of this screen. */
   const own = (where: "title" | "pause") =>
-    (page.entries ?? []).filter((e) => e.where.includes(where)).map((e) => btn(e.label, () => openPage(e), "big"));
+    (page.entries ?? []).filter((e) => e.where.includes(where)).flatMap((e) => [
+      btn(e.label, () => e.go ? e.go() : openPage(e), "big"),
+      ...(e.note ? [h("span", { class: "ng-where ng-note" }, e.note)] : []),
+    ]);
 
   // ---------- loading ----------
 
@@ -413,7 +424,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   /** While a page window is up, the keyboard stays in it. */
   const behind = (inert: boolean) => [title, pause].forEach((layer) => (layer.inert = inert));
 
-  function openPage(entry: PageEntry): void {
+  function openPage(entry: Exclude<PageEntry, { go(): void }>): void {
     modal = "page";
     listening = null;
     const mine = ++shownPage;
@@ -488,6 +499,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     modal = null;
     listening = null;
     modalLayer.hidden = true;
+    if (fromGame) return (fromGame = false), resume();
     root.querySelector<HTMLElement>(".zm-layer:not([hidden]) button:not(:disabled)")?.focus({ preventScroll: true });
   }
 

@@ -87,3 +87,9 @@
 .zr-price .no b { color: var(--zm-bad); }
 .zr-link { stroke: #7b7b80; stroke-width: 4; }
 .zr-link.on { stroke: var(--zm-ok); }
+
+/* a screen not high enough for every entry of the title: the menu scrolls under the name */
+@media (min-height: 521px) {
+  .zm-title .zm-menu { max-height: calc(100vh - 210px); overflow-y: auto; }
+  .zm-title .zm-menu > * { flex-shrink: 0; }
+}

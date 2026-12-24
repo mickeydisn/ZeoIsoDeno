@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** The two entries Iso game 2 adds to the menus: save under a name, and "Mes parties" (every game and save of this browser). */
+/** The entries Iso game 2 adds to the menus: save under a name, "Mes parties" (every game and save of this browser), and the creation page. */
 import type { PageMenus } from "../../../../../../libs/web/gameUi/pageEntries.ts";
 import { freeStore } from "../../../../../../libs/web/gameUi/freePlay.ts";
 import type { KeyedStore } from "../../../../../../libs/web/gameUi/packedStore.ts";
@@ -51,6 +51,14 @@ export function saveMenu(jeu: GameIso, store: KeyedStore): PageMenus {
         load: (save, copy) => load(save.name, saves, save.id, copy),
         restore: (name, at, content, copy) => load(name, { load: () => saves.put(at, content, copy) }, "", copy),
       }),
+    }, {
+      label: "Mode création",
+      note: "Un monde à part, pour bâtir librement, sans les règles. Ta partie n'est pas touchée.",
+      where: ["title"],
+      go() {
+        jeu.session?.save();
+        location.href = "./create.html";
+      },
     }],
   };
 }
