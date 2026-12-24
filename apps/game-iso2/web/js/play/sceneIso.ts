@@ -48,7 +48,7 @@ import { Towns, WALK_STEP } from "./townThings.ts";
 import { dirOf, Walk } from "./walk.ts";
 
 /** What the scene asks of the drawing: `SceneClient` in the page, a list in a test. */
-export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "screenOf"> & { player: string | undefined };
+export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "screenOf"> & Partial<Pick<SceneClient, "centreOf">> & { player: string | undefined };
 
 export interface SceneIsoParts {
   land: LandIso;
@@ -493,6 +493,13 @@ export class SceneIso implements GameScene {
     screenOf: (at, up = 0) => {
       const p = this.parts.view.screenOf(at.x, at.y, up * TILE_UP);
       return { x: p.sx, y: p.sy, behind: false };
+    },
+    bodyOf: (p) => {
+      const at = this.parts.view.centreOf?.(`bld-${p.id}`);
+      if (!at) return null;
+      // smaller with the zoom and on a small building: the icon stays inside the picture
+      const { w, h } = boxOf(p.cells), size = Math.round(Math.max(16, Math.min(34, (w + h) * 13 * this.parts.view.camera.view.zoom)));
+      return { x: at.sx, y: at.sy, size, behind: false };
     },
     lookAt: (at, seconds = 2) => {
       this.parts.view.camera.lookAt(at.x, at.y, this.parts.land.levelAt(Math.floor(at.x), Math.floor(at.y)));

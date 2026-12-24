@@ -5,6 +5,9 @@
  */
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import type { SceneLand } from "../play/scene.ts";
+import { shownOrHeld } from "@iso-engine/game/shownResources.ts";
+import { iconUrl } from "../icons.ts";
+import { detailMode } from "../settings.ts";
 import { drawDots, drawName, drawPlayer, drawSign, INK, type SignKind, TOWN_FOLK } from "./followMarks.ts";
 import { fit, fromMap, toMap } from "./followMath.ts";
 import { townWalkers } from "./followTowns.ts";
@@ -16,6 +19,9 @@ import type { MapData } from "./mapData.ts";
 /** Px of a tile at the closest, and how far a click still finds a place (px). */
 const CLOSE = 12, REACH = 16;
 const LINK = "#e09a35", CUT = "#ee5a4a";
+/** Below this many px a tile, the buildings are too small for a picture of their resources. */
+const ICONS_FROM = 5;
+const icons = new Map<string, HTMLImageElement>();
 
 interface Shown {
   data: MapData;
@@ -152,6 +158,7 @@ export class TurnedMap {
       g.stroke();
     }
     g.setLineDash([]);
+    if (detailMode.stays && detailMode.on && this.view.k >= ICONS_FROM) this.drawResources(g, state, rules);
     const things = thingsOf(data), taken: { x: number; y: number; half: number }[] = [];
     for (const t of things) drawSign(g, t.kind, this.on(t), t.color, t.id === this.tip ? 1.3 : 1);
     // the people of the towns, once their streets can be told apart
@@ -170,6 +177,24 @@ export class TurnedMap {
       drawName(g, "?", d.x * (w / 2 - 20), d.y * (h / 2 - 20), false, "#ffc94a", 24);
     }
     if (picked) drawSign(g, "cross", this.on({ x: picked.x + 0.5, y: picked.y + 0.5 }), "#ffffff", 1);
+  }
+
+  /** As the detail view of the world (Alt): in each building, the pictures of its resources. */
+  private drawResources(g: CanvasRenderingContext2D, state: GameState, rules: Rules): void {
+    const side = Math.round(Math.max(14, Math.min(24, this.view.k * 2))), mid = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length + 0.5;
+    for (const p of state.placed) {
+      const items = shownOrHeld(rules, p);
+      if (!items.length || !p.cells.length) continue;
+      const c = this.on({ x: mid(p.cells.map((q) => q.x)), y: mid(p.cells.map((q) => q.y)) });
+      items.forEach((item, i) => {
+        let img = icons.get(item);
+        if (!img) icons.set(item, img = Object.assign(new Image(), { src: iconUrl(item) }));
+        const x = c.x + (i - (items.length - 1) / 2) * side - side / 2, y = c.y - side / 2;
+        g.fillStyle = "rgba(20, 20, 20, 0.75)";
+        g.fillRect(x, y, side, side);
+        if (img.complete && img.naturalWidth) g.drawImage(img, x + 1, y + 1, side - 2, side - 2);
+      });
+    }
   }
 
   private drawSpot(g: CanvasRenderingContext2D, spot: ReturnType<typeof layerSpots>[number]): void {

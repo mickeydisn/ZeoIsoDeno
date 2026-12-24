@@ -1,25 +1,17 @@
 /// <reference lib="dom" />
 /**
- * The detail view (Alt held): over each building, the picture of what it is set to (the sorting arm, the
+ * The detail view (Alt held; Iso game 2: Alt shows it, Alt again hides it): over each building, the picture of what it is set to (the sorting arm, the
  * reserve) or what it makes. It also makes a building blink (settings pasted).
  */
-import { buildOf } from "@iso-engine/game/rules.ts";
+import { shownOver } from "@iso-engine/game/shownResources.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { iconUrl } from "../icons.ts";
 
-/** Where the top of a building is on the screen, in pixels of the page; null behind the camera. */
-export type ScreenOf = (p: Placed) => { x: number; y: number } | null;
+/** Where a building's picture goes on the screen, in pixels of the page; null behind the camera. `size`: side of the icon, for a page that fits it to the building. */
+export type ScreenOf = (p: Placed) => { x: number; y: number; size?: number } | null;
 
 const MAX = 80;
-
-/** The item shown over a building, if there is one. */
-export function shownOver(rules: Rules, p: Placed): string | null {
-  const def = buildOf(rules, p.build);
-  if (!def || !p.built) return null;
-  if (def.arm || def.role === "depot") return p.conf?.only?.[0] ?? null;
-  return def.workshop?.out[0]?.id ?? def.extractor?.item ?? null;
-}
 
 export class DetailView {
   readonly root = h("div", { style: { position: "fixed", inset: "0", "pointer-events": "none", "z-index": "3" } });
@@ -46,6 +38,8 @@ export class DetailView {
         if (!at || at.x < 0 || at.y < 0 || at.x > innerWidth || at.y > innerHeight) continue;
         const el = this.icons[n] ??= this.root.appendChild(h("i", { style: { position: "absolute", width: "34px", height: "34px", margin: "-17px 0 0 -17px", background: "center / 28px no-repeat rgba(20, 20, 20, 0.75)", "border-radius": "6px" } }));
         if (el.dataset.item !== item) (el.dataset.item = item!, el.style.backgroundImage = `url(${iconUrl(item!)})`);
+        const size = at.size ?? 34;
+        el.style.width = el.style.height = `${size}px`, el.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`, el.style.backgroundSize = `${size - 6}px`;
         el.style.left = `${at.x}px`, el.style.top = `${at.y}px`, el.style.display = "block";
         n++;
       }

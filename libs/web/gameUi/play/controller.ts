@@ -486,9 +486,11 @@ export class PlayController implements PlayContext, GameHost {
     screen.outing(o, spot, held, o ? nameOf(rules, o.reward.id) : "");
   }
 
-  /** The point of the window just over a building (the detail view). */
-  private overBuilding(p: Placed): Point | null {
+  /** Where a building's icon goes in the window (the detail view): in its body, else just over it. */
+  private overBuilding(p: Placed): (Point & { size?: number }) | null {
     const { camera, shift } = this.scene, mid = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length + 0.5 + shift, box = camera.box();
+    const body = camera.bodyOf?.(p);
+    if (body) return { x: box.left + body.x, y: box.top + body.y, size: body.size };
     const at = camera.screenOf({ x: mid(p.cells.map((c) => c.x)), y: mid(p.cells.map((c) => c.y)) }, 1.2);
     return at.behind ? null : { x: box.left + at.x, y: box.top + at.y };
   }

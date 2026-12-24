@@ -57,6 +57,22 @@ export function outlineOf(cell: CellShape, step: number, cols: number, alphas: A
   return { ...cell, step, cols, bits };
 }
 
+const centres = new WeakMap<CellOutline, [number, number]>();
+
+/** The middle of what is drawn in the cell (the mean of its full squares, so a thin mast does not pull it up), cell px. */
+export function outlineCentre(o: CellOutline): [number, number] {
+  let c = centres.get(o);
+  if (c) return c;
+  let x = 0, y = 0, n = 0;
+  for (let i = 0; i < o.bits.length * 8; i++) {
+    if (!(o.bits[i >> 3] >> (i & 7) & 1)) continue;
+    x += i % o.cols + 0.5, y += Math.floor(i / o.cols) + 0.5, n++;
+  }
+  c = n ? [x * o.step / n, y * o.step / n] : [o.cw / 2, o.ch / 2];
+  centres.set(o, c);
+  return c;
+}
+
 export interface Pickable extends Footprint {
   id: string;
   /** Level of its ground. */

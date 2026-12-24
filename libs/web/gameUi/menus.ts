@@ -27,10 +27,8 @@ import { readLook, writeLook } from "./start/heroLook.ts";
 import { whereIWas } from "./start/summary.ts";
 import { showProblem } from "./start/errorScreen.ts";
 import { AUTO_SLOTS, autoKey, checkSave, FILE_MAX, fileName, listAuto } from "./saves.ts";
-import {
-  ACTIONS, autoQuality, FIXED_KEYS, defaultSettings, describeQuality, keyLabel, actionOf, AZERTY, capture, type Layout, KEY_GROUPS, useKeys, useLayout, keyWarnings, LIMITS, loadSettings, QUALITIES, type Quality,
-  saveSettings, type Settings, WOOD_STYLES, SETTINGS_KEY, type VolumeKey, volumesOf,
-} from "./settings.ts";
+import { detailMode, ACTIONS, autoQuality, FIXED_KEYS, defaultSettings, describeQuality, keyLabel, actionOf, AZERTY, capture, type Layout, KEY_GROUPS, useKeys, useLayout, keyWarnings, LIMITS, loadSettings, QUALITIES, type Quality,
+  saveSettings, type Settings, WOOD_STYLES, SETTINGS_KEY, type VolumeKey, volumesOf } from "./settings.ts";
 import { listenToPage, sound } from "./sound.ts";
 
 /** Les cinq phrases d'ouverture si le fichier de règles n'a pas `story_1`... (l'histoire est dans age1_prehistoire.json). */
@@ -692,7 +690,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       ...(clashes ? [h("p", { class: "zs-alert" }, `${clashes} touches en conflit : elles sont marquées en dessous.`)] : []),
       ...KEY_GROUPS.flatMap((g) => [h("h4", {}, g), ...ACTIONS.filter((a) => a.group === g).map(row)]),
       ...(stage.own?.keys ?? []).map(([key, what]) => h("div", { class: "zs-key" }, h("span", {}, what), h("kbd", {}, key))),
-      h("p", { class: "zs-note" }, "Fixes : Alt tenu (voir les réglages des bâtiments), Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom)."),
+      h("p", { class: "zs-note" }, `Fixes : ${detailMode.stays ? "Alt (montrer ou cacher les réglages des bâtiments)" : "Alt tenu (voir les réglages des bâtiments)"}, Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom).`),
     );
   }
 

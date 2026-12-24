@@ -5,7 +5,7 @@ import { rules } from "../../../engine/game/tests/helpers.ts";
 import { COMMANDS } from "../play/commands.ts";
 import { saidOf } from "../play/messages.ts";
 import type { PlantSeen } from "../play/scene.ts";
-import { ACTIONS, PLAYER_CODE } from "../settings.ts";
+import { ACTIONS, detailMode, PLAYER_CODE } from "../settings.ts";
 import { fakePlay, fakeScene, memory } from "./fakeScene.ts";
 
 const plant = (x: number, y: number, sheet: string, label: string): PlantSeen => ({ x, y, sheet, label, height: 2, tree: sheet === "VoxTree" });
@@ -169,6 +169,27 @@ Deno.test("the detail view lasts as long as Alt is held", async () => {
   g.screen.log.length = 0;
   g.wait(0.2);
   assertEquals(g.screen.log.some(([n]) => n === "detail"), false);
+});
+
+Deno.test("Iso game 2: Alt pressed alone turns the detail view on, then off", async () => {
+  detailMode.stays = true;
+  try {
+    const { g } = await rich(), c = g.play.controls, alt = { code: "AltLeft", key: "Alt" };
+    const tap = (between = () => {}) => (c.keyDown(alt), between(), c.keyUp(alt));
+    tap();
+    assertEquals(c.details, true);
+    c.release({ x: 0, y: 0 });
+    assertEquals(c.details, true);
+    tap(() => c.keyDown({ ...alt, repeat: true }));
+    assertEquals(c.details, false);
+    // used for something else: another key, a click, the page left (Alt+Tab)
+    tap(() => c.keyDown({ code: "Tab", key: "Tab" }));
+    tap(() => c.altUsed());
+    tap(() => c.release());
+    assertEquals(c.details, false);
+  } finally {
+    detailMode.stays = detailMode.on = false;
+  }
 });
 
 Deno.test("keys: every action of the settings is done by someone", () => {

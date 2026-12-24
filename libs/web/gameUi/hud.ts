@@ -6,7 +6,7 @@
  * It only shows what it is given and calls back what the player asks: it never changes the game itself.
  * Texts come from the rules file (`say`), never from here.
  */
-import { ACTIONS, keyName } from "./settings.ts";
+import { detailMode, ACTIONS, keyName } from "./settings.ts";
 import { h } from "../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import type { Action, BuildConfSet, GameState, Rules } from "@iso-engine/game/types.ts";
@@ -200,7 +200,7 @@ export class Hud {
       ...row("Clic tenu", "Récolter, bâtir, poser"),
       ...row("Clic droit", "Retirer"),
       ...row("Ctrl + clic", "Remplir ou vider un bâtiment"),
-      ...row("Alt tenu", "Voir ce que trie et fabrique chaque bâtiment"),
+      ...row(detailMode.stays ? "Alt" : "Alt tenu", `Voir ce que trie et fabrique chaque bâtiment${detailMode.stays ? " (un appui : montrer, un autre : cacher)" : ""}`),
       ...row("Molette", "Zoom"),
       ...row("Échap", "Fermer, pause"),
     );

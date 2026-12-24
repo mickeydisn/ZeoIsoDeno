@@ -15,7 +15,7 @@ import type { BuildDef, GameState, Placed, Rules, Stack } from "@iso-engine/game
 import { postsFactor } from "@iso-engine/game/walking.ts";
 import { buildIconUrl } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
-import { keyName } from "./settings.ts";
+import { detailMode, keyName } from "./settings.ts";
 import { lookOf, MOOD_COLOR } from "./status.ts";
 import { bedFree, type Fix, repairOf, shortWhy } from "./repair.ts";
 
@@ -133,7 +133,7 @@ export function sorterBody(s: GameState, rules: Rules, p: Placed): HTMLElement[]
 }
 
 /** How to copy these settings to another building. */
-export const keysHint = () => h("p", { class: "keys-hint" }, `${keyName("copier")} : copier les réglages · ${keyName("coller")} : les coller · Alt : les voir`);
+export const keysHint = () => h("p", { class: "keys-hint" }, `${keyName("copier")} : copier les réglages · ${keyName("coller")} : les coller · Alt : ${detailMode.stays ? "les montrer, les cacher" : "les voir"}`);
 
 /** Why nobody came for the place asked, in five words. A free citizen who builds finishes first, then comes. */
 export function whyNobody(s: GameState, rules: Rules): string {

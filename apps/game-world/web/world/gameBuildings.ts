@@ -3,6 +3,7 @@ import { categoryOf } from "../../../../libs/web/gameUi/build/category.ts";
 import { FAMILY, footprint } from "../../../../libs/web/gameUi/map/followMath.ts";
 import { buildPicture } from "../../../../libs/web/gameUi/buildPictures.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
+import { shownOrHeld } from "@iso-engine/game/shownResources.ts";
 import { modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { ruleLink, type RuleFiles } from "./links.ts";
 import type { Entity } from "./model.ts";
@@ -43,6 +44,7 @@ export function buildingEntity(p: Placed, s: GameState, rules: Rules, files: Rul
     color: FAMILY[family],
     icon: def ? () => buildPicture(def, p.age ?? def.age) : undefined,
     ghost: !p.built,
+    goods: shownOrHeld(rules, p),
     facts: facts.filter((f) => f[1]),
     links: [...ruleLink(files, "builds", p.build, "Definition in Game Rules"), ...(model ? [{ label: `3D model ${model}`, href: `/asset-voxel-building/#${model}` }] : [])],
   };

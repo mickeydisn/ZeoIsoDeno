@@ -48,7 +48,8 @@ export function gameWorld(s: GameState, rules: Rules, files: RuleFiles, terrain:
   const entities: Entity[] = s.placed.filter((p) => p.cells.length).map((p) => buildingEntity(p, s, rules, files));
   towns.placed.forEach((p, i) => {
     const e = buildingEntity({ ...p, id: -1 - i, progress: 1, store: [], input: [], worker: null, supply: null, r: 0 }, s, rules, files);
-    entities.push({ ...e, id: `town-building:${i}`, typeName: `${e.typeName} (village)`, type: `village ${p.build}`, facts: e.facts.filter(([k]) => ["Kind", "Position", "Size"].includes(k)) });
+    // a village's buildings are not the player's: nothing set nor kept in them
+    entities.push({ ...e, goods: undefined, id: `town-building:${i}`, typeName: `${e.typeName} (village)`, type: `village ${p.build}`, facts: e.facts.filter(([k]) => ["Kind", "Position", "Size"].includes(k)) });
   });
   for (const c of [...s.citizens, ...(s.robots ?? [])]) entities.push(person(c, s, rules));
   entities.push(...beasts(s, rules));

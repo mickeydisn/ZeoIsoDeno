@@ -3,7 +3,8 @@
  * where a point of the land is on the screen and what the mouse points at. It keeps a copy of the sprites for that.
  */
 import { SceneCamera } from "@iso-engine/iso/camera.ts";
-import { type CellOutline, type LevelAt, type Pickable, pickSprite, pickTile } from "@iso-engine/iso/pick.ts";
+import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
+import { type CellOutline, type LevelAt, outlineCentre, type Pickable, pickSprite, pickTile } from "@iso-engine/iso/pick.ts";
 import { terrace, toScreen, type Window2D } from "@iso-engine/iso/view.ts";
 import type { LandChange, SceneChange } from "./scene.ts";
 import { listenToScene, type SceneListeners, sceneSender, type SceneToWorker } from "./sceneMessages.ts";
@@ -94,6 +95,16 @@ export class SceneClient {
   screenOf(x: number, y: number, up = 0): { sx: number; sy: number } {
     const p = toScreen(this.camera.view, this.window, x, y, this.levelAt(Math.floor(x), Math.floor(y)));
     return { sx: p.sx, sy: p.sy - up * this.camera.view.zoom };
+  }
+
+  /** Window px of the middle of a sprite's picture (the body of a building), or null while it is not known. */
+  centreOf(id: string, now = performance.now()): { sx: number; sy: number } | null {
+    const m = this.sprites.get(id), outline = m && this.outlines.get(`${m.s.label} ${m.s.dir}`);
+    if (!m || !outline) return null;
+    const { x, y } = placeAt(m, now), { w, h } = m.s, v = this.camera.view;
+    const at = toScreen(v, this.window, x, y, this.levelAt(Math.floor(x + w / 2), Math.floor(y + h / 2)) + (m.s.lift ?? 0));
+    const [ax, ay] = cellAnchor(outline, w, h), [cx, cy] = outlineCentre(outline);
+    return { sx: at.sx + (cx - ax) / SHEET_SCALE * v.zoom, sy: at.sy + (cy - ay) / SHEET_SCALE * v.zoom };
   }
 
   /** What is under a px of the window. */

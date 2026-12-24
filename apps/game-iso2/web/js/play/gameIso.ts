@@ -17,6 +17,7 @@ import { readRules, readSounds } from "../../../../../libs/web/gameUi/play/loadP
 import { isoRules } from "./isoRules.ts";
 import { LaunchFilm } from "./launch/launchFilm.ts";
 import { townView, worldShot } from "./launch/townShot.ts";
+import { detailMode } from "../../../../../libs/web/gameUi/settings.ts";
 import { PageScreen } from "../../../../../libs/web/gameUi/play/pageScreen.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { IsoHud } from "../ui/isoHud.ts";
@@ -51,6 +52,8 @@ export class GameIso extends PlayController {
   private film: LaunchFilm;
 
   constructor({ scene, client, host, canvas, store, worldId, effects }: GameIsoParts) {
+    // Alt: one press shows the buildings' resources, another hides them (read by the controls as they are made)
+    detailMode.stays = true;
     let hud: IsoHud | null = null;
     const screen = new PageScreen(host, store, (host, rules, words, on, defs) => {
       hud = new IsoHud(host, rules, words, on);

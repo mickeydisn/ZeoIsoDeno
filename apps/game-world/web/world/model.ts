@@ -39,6 +39,8 @@ export interface Entity {
   cells?: Point[];
   /** Picture of a building, asked at each draw (it loads late). */
   icon?: () => string;
+  /** The resources shown in it (items' ids): what it is set to or makes, else what it holds. */
+  goods?: string[];
   /** Not built yet. */
   ghost?: boolean;
   facts: [string, string][];

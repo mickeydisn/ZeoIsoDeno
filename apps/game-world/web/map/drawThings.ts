@@ -1,4 +1,5 @@
 /** The ways and the things of a world over the land, with more detail the nearer the view is. */
+import { iconUrl } from "../../../../libs/web/itemIcons.ts";
 import { drawName, drawPlayer, drawSign, type SignKind } from "../../../../libs/web/gameUi/map/followMarks.ts";
 import { type Entity, LAYERS, type World } from "../world/model.ts";
 import { markRadius } from "../world/query.ts";
@@ -105,6 +106,28 @@ function block(g: Ctx, camera: Camera, size: Size, e: Entity): void {
   g.drawImage(img, cx - img.naturalWidth * scale / 2, cy - img.naturalHeight * scale / 2, img.naturalWidth * scale, img.naturalHeight * scale);
 }
 
+/** Side in px under which a building is too small on the screen for the pictures of its resources. */
+const GOODS_FROM = 14;
+
+/** The resources of a building, in the middle of the tiles it covers. */
+function goods(g: Ctx, camera: Camera, size: Size, e: Entity): void {
+  const r = rect(camera, size, e), room = Math.min(r.w, r.h);
+  if (!e.goods?.length || room < GOODS_FROM) return;
+  const mid = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length + 0.5;
+  const c = e.cells?.length ? toScreen(camera, size, mid(e.cells.map((q) => q.x)), mid(e.cells.map((q) => q.y))) : { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+  const side = Math.min(30, Math.max(12, room * (e.goods.length > 1 ? 0.45 : 0.6)));
+  g.imageSmoothingEnabled = true;
+  e.goods.forEach((item, i) => {
+    const x = c.x + (i - (e.goods!.length - 1) / 2) * side - side / 2, y = c.y - side / 2;
+    g.fillStyle = "rgba(20, 20, 20, .75)";
+    g.beginPath();
+    g.roundRect(x, y, side, side, side / 6);
+    g.fill();
+    const img = image(iconUrl(item));
+    if (img) g.drawImage(img, x + 1, y + 1, side - 2, side - 2);
+  });
+}
+
 function mark(g: Ctx, camera: Camera, size: Size, e: Entity): void {
   const c = toScreen(camera, size, e.x + e.w / 2, e.y + e.h / 2), k = camera.ppt;
   if (e.layer === "player") {
@@ -157,12 +180,15 @@ export function drawThings(g: Ctx, world: World, camera: Camera, size: Size, loo
     .sort((p, q) => LAYERS.indexOf(p.layer) - LAYERS.indexOf(q.layer));
   // plants are painted with the land: as things they are drawn only when lit
   for (const e of shown) e.layer === "plants" || (e.layer === "buildings" ? block(g, camera, size, e) : mark(g, camera, size, e));
+  // over all the blocks, so that a neighbour hides none
+  for (const e of shown) e.layer === "buildings" && goods(g, camera, size, e);
   if (look.highlight) {
     g.fillStyle = "rgba(10, 10, 10, .45)";
     g.fillRect(0, 0, size.w, size.h);
     for (const e of shown) {
       if (`${e.layer}/${e.type}` !== look.highlight) continue;
       e.layer === "buildings" ? block(g, camera, size, e) : mark(g, camera, size, e);
+      e.layer === "buildings" && goods(g, camera, size, e);
       outline(g, camera, size, e, "#ff3df0");
     }
     if (look.highlight.startsWith("ways/")) drawWays(g, { ...world, ways: new Map([...world.ways].filter(([, w]) => `ways/${w.type}` === look.highlight)) }, camera, size, look);
