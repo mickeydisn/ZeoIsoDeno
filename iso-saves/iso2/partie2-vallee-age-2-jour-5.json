@@ -3,9 +3,9 @@
  "id": "8ab81df6-0408-4b9e-b824-d33c3a548cad",
  "game": "iso2",
  "kind": "named",
- "name": "Vallée (V-RDQJSWEVB), âge 2, jour 5",
- "created": "2026-12-24T21:48:07.048Z",
- "updated": "2026-12-24T21:48:07.048Z",
+ "name": "Partie2 - Vallee, âge 2, jour 5",
+ "created": "2026-12-24T22:26:02.090Z",
+ "updated": "2026-12-24T22:26:02.090Z",
  "land": {"id":"bois-vallee-V-RDQJSWEVB","map":"bois-vallee","code":"V-RDQJSWEVB"},
  "facts": {"age":2,"day":5,"minutes":82,"buildings":32,"people":7},
  "content": {
