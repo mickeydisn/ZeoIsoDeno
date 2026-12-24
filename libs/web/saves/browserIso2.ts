@@ -4,6 +4,7 @@
  */
 import type { GameState } from "@iso-engine/game/types.ts";
 import { playedTime } from "../../engine/saves/check.ts";
+import { LAND_TYPES, typeOf } from "../../engine/generator/map/lands.ts";
 import type { Iso2Content, Land } from "../../engine/saves/format.ts";
 import { freeStore } from "../gameUi/freePlay.ts";
 import { games } from "../gameUi/games.ts";
@@ -25,6 +26,12 @@ const MAIN = /^(libre-)?zeoiso-partie-(.+)-1$/;
 export function landOfId(id: string, free = false): Land {
   const code = id.startsWith(`${ISO2_MAP}-`) ? id.slice(ISO2_MAP.length + 1) : undefined;
   return { id, ...code ? { map: ISO2_MAP, code } : {}, ...free ? { free: true } : {} };
+}
+
+/** The land as the menus of the game call it; the first land has the map's own seed as its code. */
+export function landName(land: Land): string {
+  const sort = LAND_TYPES.find((t) => t.id === typeOf(land.code ?? ""));
+  return sort ? `${sort.name} ${land.code}` : "Première vallée";
 }
 
 export const iso2Key = (land: Land) => `iso2:${land.free ? "libre:" : ""}${land.id}`;
@@ -62,7 +69,7 @@ export function readIso2(store: KeyedStore, land: Land): BrowserSave | null {
     const found = value(storeOf(store, land, extra).getItem(EXTRAS[extra] + land.id));
     if (found !== undefined) content[extra] = found;
   }
-  const name = `${land.map ?? "land"} ${land.code ?? land.id}${land.free ? " (free game)" : ""}`;
+  const name = `${landName(land)}${land.free ? " (free game)" : ""}`;
   return { key: iso2Key(land), game: "iso2", land, content, name, time: playedTime(save) };
 }
 

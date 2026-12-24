@@ -32,7 +32,7 @@ export async function allSaves(raw: KeyedStore, idb: Idb, rules: Rules | null): 
       const creation = w.world === CREATION;
       saves.push({
         id: `browser:${w.db}`,
-        game: creation ? "iso2" : "iso",
+        game: "iso",
         name: w.world === "default" ? "Main world" : creation ? "Creation mode world" : w.world,
         date: w.date,
         facts: [`${w.tiles.toLocaleString("en")} saved tiles`, `${w.chunks} chunks`],

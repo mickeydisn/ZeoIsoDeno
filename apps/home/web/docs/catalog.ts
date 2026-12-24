@@ -406,6 +406,7 @@ export const DOC_GROUPS: DocGroup[] = [
         role: "The saves of the browser and their files in the project: the API of the save menus, the automatic copy.",
         imports: "Engine saves, game, world; libs/web/gameUi.",
         features: [
+          { name: "Saves panel", what: "Every save of both games: load, rename, duplicate, import, export, delete. Shown in /game-world/.", where: ["libs/web/saves/panel.ts", "libs/web/saves/actions.ts", "libs/web/saves/rowView.ts"] },
           { name: "Save API", what: "gameSaves(game): list, save as a name, load (the game held is kept first).", where: ["libs/web/saves/gameSaves.ts", "libs/web/saves/flow.ts", "libs/web/saves/client.ts"] },
           { name: "Auto save and browser stores", what: "The copy of a running game; the saves in localStorage and IndexedDB.", where: ["libs/web/saves/autoBackup.ts", "libs/web/saves/browserIso2.ts", "libs/web/saves/browserIso1.ts"] },
         ],

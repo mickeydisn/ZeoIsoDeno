@@ -1,9 +1,9 @@
 # World (`apps/game-world/`)
 
-A read-only, flat, top view of saved worlds. Read `apps/.agent/app-builder/AGENT.md` first.
+A flat, top view of saved worlds (read only), with the panel that manages the saves. Read `apps/.agent/app-builder/AGENT.md` first.
 
 ## Rules
-- Never write a save. No `gameStore()` / `useGamePrefix` (they repack old saves), no `GameSession`, no game worker
+- This app's own code never writes a save (only the panel of `libs/web/saves/` does, on a click). No `gameStore()` / `useGamePrefix` (they repack old saves), no `GameSession`, no game worker
   (it syncs and saves). localStorage goes through `readOnly(...)`; IndexedDB is opened only for names listed by
   `indexedDB.databases()`, without a version, in "readonly" transactions. `tests/saves_test.ts` guards it.
 - The game's look comes from `libs/web/gameUi/` (family colours, ground colours, path colours, plants, signs,
@@ -23,7 +23,8 @@ In a browser, with a game of each sort saved: far, middle and near zoom, a card,
 | --- | --- |
 | `web/saves/source.ts` | What a save is for the page (`SaveSource`, `SaveContent`) |
 | `web/saves/iso2Saves.ts`, `browserWorlds.ts`, `serverWorlds.ts`, `allSaves.ts` | Lists and reads them |
-| `web/saves/saveList.ts` | The side list |
+| `web/saves/saveList.ts` | The list under the panel (autosave slots, server worlds) |
+| `web/saves/panelSource.ts` | A line of the panel as a `SaveSource` |
 | `web/world/openSave.ts` | The one entry: a save to its worlds |
 | `web/world/gameWorld.ts`, `gameBuildings.ts`, `gameWays.ts` | A game of Iso game 2 |
 | `web/world/tileWorld.ts`, `structures.ts`, `itemKinds.ts` | A world of saved tiles |

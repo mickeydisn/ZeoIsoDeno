@@ -1,12 +1,11 @@
 /// <reference lib="dom" />
-/** The side list of the saves, grouped by game. A click hands the source to `open`. */
+/** Under the saves panel: what else can be looked at (autosave slots, server worlds). A click hands the source to `open`. */
 import { h } from "../../../../libs/web/dom.ts";
-import { appHref } from "../../../../libs/web/appNav.ts";
 import type { SaveGame, SaveSource } from "./source.ts";
 
-const GROUPS: { game: SaveGame; title: string; play?: string }[] = [
-  { game: "iso2", title: "Iso game 2", play: "/game-iso2/" },
-  { game: "iso", title: "Iso game", play: "/game-iso/indexIso.html" },
+const GROUPS: { game: SaveGame; title: string }[] = [
+  { game: "iso2", title: "Autosaves of this browser" },
+  { game: "iso", title: "Creation mode" },
   { game: "server", title: "Saved on the server" },
 ];
 
@@ -23,17 +22,9 @@ function item(source: SaveSource, current: string, open: (s: SaveSource) => void
 }
 
 export function renderSaveList(root: HTMLElement, saves: SaveSource[], current: string, open: (s: SaveSource) => void): void {
-  root.replaceChildren(...GROUPS.flatMap(({ game, title, play }) => {
+  root.replaceChildren(...GROUPS.flatMap(({ game, title }) => {
     const of = saves.filter((s) => s.game === game);
-    if (!of.length && !play) return [];
-    const link = play ? h("a", { href: appHref(play), class: "play-link" }, `Play ${title}`) : null;
-    return [h(
-      "section",
-      { class: "save-group" },
-      h("h2", null, title, h("small", null, of.length ? ` · ${of.length}` : "")),
-      ...of.map((s) => item(s, current, open)),
-      of.length ? null : h("p", { class: "empty-line" }, "No save yet."),
-      of.length ? null : link,
-    )];
+    if (!of.length) return [];
+    return [h("section", { class: "save-group" }, h("h2", null, title, h("small", null, ` · ${of.length}`)), ...of.map((s) => item(s, current, open)))];
   }));
 }

@@ -82,7 +82,8 @@ Deno.test("browser worlds: only listed dbs are opened, without a version, to rea
   }
 });
 
-Deno.test("the viewer's code never writes a save", async () => {
+// what the panel changes goes through libs/web/saves (tested in libs/tests/saves_flow_test.ts)
+Deno.test("the viewer's own code never writes a save", async () => {
   const web = new URL("../web/", import.meta.url);
   for (const folder of ["", "saves/", "world/", "map/", "ui/"]) {
     for await (const f of Deno.readDir(new URL(folder, web))) {

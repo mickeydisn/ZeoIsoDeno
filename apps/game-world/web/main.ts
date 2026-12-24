@@ -1,8 +1,12 @@
 /// <reference lib="dom" />
-/** World - browser entry point: the saves, the map of the one chosen, its layers, search and card. Read only. */
+/** World - browser entry point: the saves, the map of the one chosen (read only), its layers, search and card. */
 import { mountAppNav } from "../../../libs/web/appNav.ts";
 import { byId, h, isTyping, setStatusLine } from "../../../libs/web/dom.ts";
+import { SavesClient } from "../../../libs/web/saves/client.ts";
+import { mountSavesPanel } from "../../../libs/web/saves/panel.ts";
+import type { Row } from "../../../libs/web/saves/rows.ts";
 import { allSaves } from "./saves/allSaves.ts";
+import { panelSource } from "./saves/panelSource.ts";
 import { renderSaveList } from "./saves/saveList.ts";
 import type { SaveSource } from "./saves/source.ts";
 import { type Config, readConfig } from "./world/config.ts";
@@ -17,6 +21,8 @@ import { renderCard } from "./ui/card.ts";
 const status = byId("status"), tip = byId("tip"), where = byId("where"), results = byId<HTMLDivElement>("results");
 const searchBox = byId<HTMLInputElement>("search"), planetSelect = byId<HTMLSelectElement>("planet");
 let config: Config, saves: SaveSource[] = [], current = "", opened: Opened | null = null, world: World | null = null;
+const client = new SavesClient();
+let panel: ReturnType<typeof mountSavesPanel> | null = null;
 /** Goes up at each world shown: slow work for an older one is dropped. */
 let shown = 0;
 
@@ -88,6 +94,7 @@ function fail(e: unknown, what: string): void {
 async function open(source: SaveSource): Promise<void> {
   current = source.id;
   renderSaveList(byId("saveList"), saves, current, open);
+  panel?.select(source.id.replace(/^save:/, ""));
   const mine = ++shown;
   opened = world = null;
   searchBox.value = "";
@@ -187,15 +194,31 @@ function empty(problem: string): void {
   if (problem) setStatusLine(status, problem, "error");
 }
 
+/** The file asked for, or the newest one (a browser that holds no game). */
+async function fileSource(wanted: string): Promise<SaveSource | undefined> {
+  try {
+    const files = (await client.list()).saves.sort((a, b) => b.updated.localeCompare(a.updated));
+    const file = wanted ? files.find((f) => `save:${f.id}` === wanted) : files[0];
+    return file && panelSource({ game: file.game, file }, client);
+  } catch (e) {
+    console.warn("Save files not read", e);
+  }
+}
+
 async function start(): Promise<void> {
   mountAppNav("game-world");
   config = await readConfig();
+  panel = mountSavesPanel(byId("savePanel"), { onOpen: (row: Row) => void open(panelSource(row, client)) });
   const lists = await allSaves(localStorage, indexedDB, config.rules);
-  saves = lists.saves;
+  // the games and worlds themselves are in the panel; the list keeps what it does not have
+  saves = lists.saves.filter((s) => s.auto || s.game === "server" || s.id === "browser:ZeoIsoMapDB__iso2");
   renderSaveList(byId("saveList"), saves, current, open);
   setStatusLine(status, lists.problems.join(" · "), lists.problems.length ? "error" : undefined);
   const wanted = decodeURIComponent(location.hash.slice(1));
-  const first = saves.find((s) => s.id === wanted) ?? saves.find((s) => s.game !== "server") ?? saves[0];
+  const mine = lists.saves.find((s) => !s.auto && s.game !== "server");
+  const first = lists.saves.find((s) => s.id === wanted) ??
+    (wanted.startsWith("save:") ? await fileSource(wanted) : undefined) ??
+    mine ?? await fileSource("") ?? lists.saves[0];
   if (first) await open(first);
   else empty(lists.problems.join(" · "));
 }

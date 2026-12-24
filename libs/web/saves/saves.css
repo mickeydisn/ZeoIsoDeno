@@ -1,0 +1,35 @@
+/* The saves panel (panel.ts). Needs ../css/theme.css and base.css first. */
+.savepanel { display: flex; flex-direction: column; gap: var(--gap); width: 100%; max-width: 920px; margin: 0 auto; padding: 16px; }
+.savepanel.busy { cursor: progress; }
+.savepanel.busy .sp-actions button { pointer-events: none; opacity: .6; }
+.savepanel h2, .savepanel h3 { margin: 0; }
+.savepanel h2 { font-size: 20px; }
+.savepanel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap); }
+.sp-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp-actions button { min-height: 32px; font-size: 13px; }
+.sp-status { min-height: 1.45em; margin: 0; color: var(--ok); }
+.sp-status.bad, .sp-broken { color: var(--danger); }
+.sp-body { display: flex; flex-direction: column; gap: 20px; }
+.sp-game { display: flex; flex-direction: column; gap: 8px; }
+.sp-game h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sp-game h3 span { color: var(--accent); margin-left: 4px; }
+.sp-row { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.sp-row .sp-actions { margin-top: 6px; }
+.sp-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; overflow-wrap: anywhere; }
+.sp-badge { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.sp-badge.named { color: var(--accent); border-color: var(--accent); }
+.sp-badge.ok { color: var(--ok); border-color: var(--ok); }
+.sp-badge.warn { color: var(--warn); border-color: var(--warn); }
+.sp-row[aria-current] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.sp-more[open] { flex-basis: 100%; }
+.sp-more summary { display: inline-flex; align-items: center; min-height: 32px; padding: 0 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.sp-more[open] summary { margin-bottom: 4px; }
+.sp-facts { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.sp-empty { color: var(--muted); }
+.sp-dialog { width: min(440px, 92vw); padding: 18px; background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); }
+.sp-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+.sp-dialog h3 { margin: 0 0 10px; overflow-wrap: anywhere; }
+.sp-dialog p { margin-bottom: 8px; }
+.sp-dialog input { width: 100%; }
+.sp-dialog .sp-actions { justify-content: flex-end; margin-top: 14px; }
