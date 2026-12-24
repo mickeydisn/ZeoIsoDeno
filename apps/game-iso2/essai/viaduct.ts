@@ -54,7 +54,7 @@ try {
   console.log("card:", await p.ask("[...document.querySelectorAll('[data-card=\"viaduct\"]')].map((e) => [e.title, e.innerText].join(' | ')).join()"));
   await p.click('[data-card="viaduct"]');
   const hand = () => p.ask("({ why: __jeu.hand.why, note: __jeu.hand.note, turn: __jeu.hand.turn })");
-  await p.mouse(at.x - 13.5, at.y - 9.5);
+  await p.mouse(at.x - 11.5, at.y - 6.5);
   await wait(500);
   await p.shot("in-hand-dry");
   console.log("dry:", await hand());
@@ -81,7 +81,7 @@ try {
   await wait(700);
   if (!await p.ask("/plus vite/.test(document.body.innerText)")) await p.page.mouse.click(...Object.values(await p.ask("({ x: __jeu.pointer.x, y: __jeu.pointer.y })")) as [number, number]), await wait(700);
   await p.shot("window");
-  const words = await p.ask("[...document.querySelectorAll('.z-extras, [class*=extra], .i2-house')].map((e) => e.innerText).join(' / ')");
+  const words = await p.ask("[...document.querySelectorAll('.bx-line')].map((e) => e.innerText).join(' / ')");
   check("its window says what it gives and what is missing", /relie des rails aux deux bouts/i.test(words) && /24 cases/.test(words), words);
   await p.page.keyboard.press("Escape");
   await wait(300);
