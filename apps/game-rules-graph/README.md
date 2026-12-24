@@ -15,7 +15,8 @@ Alone: `deno run -A apps/game-rules-graph/serve.ts` (port 8100, `PORT` overrides
     dots with no drawn link are in a `No link` block. `Order by` (production step, type, name, most
     linked) reorders them inside the same regions. Links between ages are fainter; those through hidden
     nodes are dashed. Drag a dot to put it elsewhere in its region; `Reset layout` or another order puts
-    all back. An age with at most 90 links of its own shows them all; in a bigger picture, those through
+    all back. Names are whole, on one or two lines: all of them from zoom 0.7, further out those that find
+    room, the most linked first. The legend is folded, bottom right. An age with at most 90 links of its own shows them all; in a bigger picture, those through
     materials used more than 12 times show on hover.
   - **Live graph**: a force simulation, with the same age regions (`Group by age`, on by default); neighbours follow a dragged dot, double-click pins,
     `Settings` for forces and sizes. Both kinds of links attract: `Data links` (weight 1) and `Hidden links`
@@ -33,5 +34,5 @@ Alone: `deno run -A apps/game-rules-graph/serve.ts` (port 8100, `PORT` overrides
   through `web/analyzer.ts`; it also runs on load and after every edit.
 
 ## Where things live
-- `web/model/`: graph, links table, derived links, the map (`regions.ts`), the simulation (`sim.ts`), the column layout, edits (pure, tested in `tests/graph_test.ts`)
+- `web/model/`: graph, links table, derived links, the map (`regions.ts`, `labels.ts`), the simulation (`sim.ts`), the column layout, edits (pure, tested in `tests/graph_test.ts`)
 - Loading and saving: the API of `apps/game-rules` (same checks, same file format)

@@ -6,6 +6,7 @@
  */
 import type { DrawLink } from "./model/derived.ts";
 import { inside } from "./model/regions.ts";
+import { ALL_NAMES, labelLines, labelWidth, LINE_H } from "./model/labels.ts";
 import type { GraphNode } from "./model/graph.ts";
 import { NODE_H, NODE_W } from "./model/layout.ts";
 
@@ -26,9 +27,8 @@ export interface Scene {
   icon: (n: GraphNode) => string | undefined;
   /** Soft regions (map) or bands (columns), in world units. */
   regions: { age: number; label: string; x: number; y: number; w: number; h: number; noLink?: { x: number; y: number } }[];
-  /** Map: the order inside the regions, and the width of a grid cell (room for a name). */
+  /** Map: the order inside the regions. */
   order?: string;
-  cell?: number;
 }
 
 export interface Marks {
@@ -48,15 +48,6 @@ function el(tag: string, attrs: Record<string, string | number>, parent: Element
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
   parent.appendChild(e);
   return e;
-}
-
-/** A name cut in two lines of at most `room` letters. */
-function wrap(name: string, room: number): string[] {
-  const cut = (s: string) => s.length > room ? s.slice(0, room - 1) + "…" : s;
-  const words = name.split(" ");
-  let first = words.shift()!;
-  while (words.length && first.length + words[0].length < room) first += ` ${words.shift()}`;
-  return words.length ? [cut(first), cut(words.join(" "))] : [cut(first)];
 }
 
 export class GraphView {
@@ -338,15 +329,6 @@ export class GraphView {
       el("text", { class: cls, x: cx, y }, this.screen).textContent = value;
       return true;
     };
-    // a name on two lines, centred under its dot, if both are free
-    const two = (x: number, y: number, lines: string[]) => {
-      const w = Math.max(...lines.map((l) => l.length)) * 6 + 2;
-      const box = [x - w / 2, y - 11, x + w / 2, y + 16];
-      if (!free(box)) return false;
-      taken.push(box);
-      lines.forEach((l, i) => el("text", { class: "label", x, y: y + i * 12 }, this.screen).textContent = l);
-      return true;
-    };
     const size = (id: string) => (map ? scene.radius(id) * this.k : NODE_H * this.k / 2);
     // the badges first: nothing is written over them
     for (const [id, severity] of m.problems) {
@@ -373,30 +355,52 @@ export class GraphView {
       }
     }
     if (!map) return;
-    // the dots on screen are obstacles too, when they are big enough to matter
-    const shown = scene.nodes.map((n) => ({ n, c: at(scene.pos.get(n.id)!) }))
-      .filter(({ c }) => c.x > -20 && c.y > -20 && c.x < width + 20 && c.y < height + 20);
-    for (const { n, c } of shown) {
-      const r = size(n.id) * 0.8;
-      if (r > 3) taken.push([c.x - r, c.y - r, c.x + r, c.y + r]);
+    this.names(scene, at, taken, width, height);
+  }
+
+  /**
+   * Map: the names, whole. Close enough, all of them, sized with the zoom (the grid has their room);
+   * further out, at a readable size, those that find room, the most linked first. Hovered: on top.
+   */
+  private names(scene: Scene, at: (p: { x: number; y: number }) => { x: number; y: number }, taken: number[][], width: number, height: number): void {
+    const all = this.k >= ALL_NAMES, scale = all ? Math.min(1, this.k) : 0.85;
+    const centre = this.hover ?? this.marks.selected;
+    const degree = (id: string) => (this.in.get(id)?.length ?? 0) + (this.out.get(id)?.length ?? 0);
+    const sorted = [...scene.nodes].sort((a, b) => degree(b.id) - degree(a.id) || (a.id < b.id ? -1 : 1));
+    // the biggest hubs of each region: named whatever the zoom
+    const count = new Map<number, number>(), hubs = new Set<string>();
+    for (const n of sorted) {
+      const k = count.get(n.age) ?? 0;
+      count.set(n.age, k + 1);
+      if (k < 3 && degree(n.id)) hubs.add(n.id);
     }
-    const centre = this.hover ?? m.selected;
-    const rank = (id: string) => id === centre ? 4 : this.lit.has(id) ? 3 : m.problems.has(id) ? 2 : 1;
-    shown.sort((a, b) => rank(b.n.id) - rank(a.n.id) || scene.radius(b.n.id) - scene.radius(a.n.id) || (a.n.id < b.n.id ? -1 : 1));
-    let written = 0;
+    // hubs first; the hovered one last, so that it is drawn over the others
+    const rank = (id: string) => id === centre ? 2 : hubs.has(id) ? 0 : 1;
+    const shown = sorted.sort((a, b) => rank(a.id) - rank(b.id))
+      .map((n) => ({ n, c: at(scene.pos.get(n.id)!) }))
+      .filter(({ c }) => c.x > -60 && c.y > -60 && c.x < width + 60 && c.y < height + 60);
+    const dots: number[][] = all ? [] : shown.map(({ n, c }) => {
+      const r = scene.radius(n.id) * this.k;
+      return [c.x - r, c.y - r, c.x + r, c.y + r];
+    });
+    const hits = (box: number[], list: number[][]) => list.some((o) => box[0] - 1 < o[2] && box[2] + 1 > o[0] && box[1] < o[3] && box[3] > o[1]);
     for (const { n, c } of shown) {
-      if (this.lit.size && !this.lit.has(n.id)) continue;
-      const force = n.id === centre;
-      // zoomed far out, names would only cover the picture
-      if (!force && (written > 120 || (this.k < 0.28 && !this.lit.size))) continue;
-      // a name takes no more than its cell
-      const room = force || !scene.cell ? 30 : Math.min(30, Math.max(7, Math.floor(scene.cell * this.k / 6.2) - 1));
-      const label = n.label.length > room ? n.label.slice(0, room - 1) + "…" : n.label;
-      const r = size(n.id);
-      const cls = `label${force ? " strong" : ""}`;
-      if (force) text(c.x, c.y + r + 14, label, cls, true);
-      else if (label !== n.label && scene.cell! * this.k > 40 && two(c.x, c.y + r + 11, wrap(n.label, room))) written++;
-      else if (text(c.x, c.y + r + 13, label, cls, false) || text(c.x, c.y - r - 5, label, cls, false)) written++;
+      const strong = n.id === centre, hub = hubs.has(n.id);
+      if (!strong && this.lit.size && !this.lit.has(n.id)) continue;
+      const lines = labelLines(n.label), r = scene.radius(n.id) * this.k;
+      const w = labelWidth(n.label) * scale, h = lines.length * LINE_H * scale;
+      const under = (top: number) => [c.x - w / 2, top, c.x + w / 2, top + h];
+      let box = under(c.y + r + 2);
+      if (!all && !strong) {
+        // a hub may cover dots, never another name
+        const free = (b: number[]) => !hits(b, taken) && (hub || !hits(b, dots));
+        if (!free(box)) box = under(c.y - r - 2 - h);
+        if (!free(box)) continue;
+      }
+      taken.push(box);
+      const text = el("text", { class: `label${strong ? " strong" : ""}`, x: c.x, y: box[1], "data-name": n.id }, this.screen);
+      text.style.fontSize = `${(strong ? 13 : 12 * scale).toFixed(1)}px`;
+      lines.forEach((line, i) => el("tspan", { x: c.x, y: box[1] + (i + 0.8) * LINE_H * (strong ? 1 : scale) }, text).textContent = line);
     }
   }
 
@@ -410,7 +414,7 @@ export class GraphView {
     for (const p of pts) (x0 = Math.min(x0, p.x), x1 = Math.max(x1, p.x), y0 = Math.min(y0, p.y), y1 = Math.max(y1, p.y));
     for (const g of this.scene.regions) (x0 = Math.min(x0, g.x), x1 = Math.max(x1, g.x + g.w), y0 = Math.min(y0, g.y), y1 = Math.max(y1, g.y + g.h));
     // room for the dots, their names (in pixels) and the counts line
-    const mx = map ? 30 : NODE_W / 2 + 10, my = map ? 30 : 20;
+    const mx = map ? 6 : NODE_W / 2 + 10, my = map ? 16 : 20;
     x0 -= mx;
     x1 += mx;
     y0 -= my;
@@ -418,7 +422,7 @@ export class GraphView {
     // the legend lies on the right of the drawing: leave it free
     const legend = this.svg.parentElement?.querySelector<HTMLDetailsElement>("#legend");
     const side = legend?.open ? legend.offsetWidth + 8 : 0;
-    const w = r.width - side - (map ? 80 : 10), h = r.height - 60;
+    const w = r.width - side - (map ? 30 : 10), h = r.height - (map ? 50 : 60);
     this.k = Math.min(map ? 2.2 : 1.3, w / (x1 - x0), h / (y1 - y0));
     this.x = (r.width - side) / 2 - (x0 + x1) / 2 * this.k;
     this.y = (r.height - 20) / 2 - (y0 + y1) / 2 * this.k;

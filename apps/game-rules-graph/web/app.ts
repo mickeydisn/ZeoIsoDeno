@@ -18,7 +18,7 @@ import { addEntry, addLink, linkCandidates, newEntry } from "./model/edit.ts";
 import { layout, NODE_H, NODE_W } from "./model/layout.ts";
 import { type NodeType, TYPE_LABEL } from "./model/links.ts";
 import { DEFAULT_SETTINGS, LiveView, type Settings } from "./live.ts";
-import { CELL, type Order, regionLayout } from "./model/regions.ts";
+import { type Order, regionLayout } from "./model/regions.ts";
 import { GraphView, type Marks, type Scene, TYPE_COLOR } from "./view.ts";
 
 const VIEW_KEY = "game-rules-graph.view.v2";
@@ -170,7 +170,7 @@ export class GraphPage {
 
   private radius(id: string): number {
     const degree = Math.sqrt(this.degree.get(id) ?? 0);
-    return this.mode === "live" ? Math.min(18, 4.5 + 1.6 * degree) : Math.min(30, 11 + 2.4 * degree);
+    return this.mode === "live" ? Math.min(18, 4.5 + 1.6 * degree) : Math.min(14, 7 + 1.2 * degree);
   }
 
   private icon(n: GraphNode): string | undefined {
@@ -190,9 +190,7 @@ export class GraphPage {
       return { ...base, pos: new Map(), regions: allAges(this.graph).map((age) => ({ age, label: ageName(age), x: 0, y: 0, w: 0, h: 0 })) };
     }
     const box = document.querySelector("#svg")!.getBoundingClientRect();
-    // the map leaves room for the legend: lay it out for what is left
-    const side = mode === "map" && byId<HTMLDetailsElement>("legend").open ? 200 : 0;
-    const aspect = Math.max(0.3, (box.width - side - 80) / Math.max(1, box.height - 60));
+    const aspect = Math.max(0.3, (box.width - 30) / Math.max(1, box.height - 50));
     if (mode === "columns") {
       const edges = links.filter((l) => !l.common).map((l: DrawLink, i) => ({ id: String(i), from: l.from, to: l.to, kind: "link", field: -1, owner: l.to }));
       const l = layout(nodes, edges, "lanes", aspect);
@@ -211,7 +209,7 @@ export class GraphPage {
     const pull = links.filter((l) => !l.common);
     const key = JSON.stringify([dots, pull.map((l) => [l.from, l.to]), aspect.toFixed(1), order]);
     if (key !== this.mapCache.key) this.mapCache = { key, ...regionLayout(dots, pull, aspect, order) };
-    return { ...base, order, cell: CELL.w, pos: this.mapCache.pos, regions: this.mapCache.regions.map((r) => ({ ...r, label: ageName(r.age) })) };
+    return { ...base, order, pos: this.mapCache.pos, regions: this.mapCache.regions.map((r) => ({ ...r, label: ageName(r.age) })) };
   }
 
   private redraw(): void {
@@ -239,7 +237,7 @@ export class GraphPage {
   private restoreMode(): void {
     const saved = localStorage.getItem(VIEW_KEY);
     byId<HTMLSelectElement>("mode").value = saved === "live" || saved === "columns" ? saved : "map";
-    byId<HTMLDetailsElement>("legend").open = byId<HTMLSelectElement>("mode").value !== "live";
+    byId<HTMLDetailsElement>("legend").open = byId<HTMLSelectElement>("mode").value === "columns";
   }
 
   private highlight(): void {
@@ -554,7 +552,7 @@ export class GraphPage {
     };
     byId("mode").onchange = () => {
       localStorage.setItem(VIEW_KEY, this.mode);
-      byId<HTMLDetailsElement>("legend").open = this.mode !== "live";
+      byId<HTMLDetailsElement>("legend").open = this.mode === "columns";
       this.redraw();
       this.view.fit();
     };

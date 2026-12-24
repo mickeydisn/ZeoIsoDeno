@@ -19,6 +19,7 @@ body { overflow: hidden; }
 .edge { fill: none; stroke: #9aa389; stroke-width: 1; opacity: var(--edge-op); vector-effect: non-scaling-stroke; }
 .block-label { fill: var(--muted); font-size: 11px; font-weight: 700; text-anchor: middle; }
 .legend .map-only { display: none; }
+.in-map#legend > summary::after { content: " · left → right"; }
 .in-map .legend .map-only { display: flex; }
 .edge.far { opacity: calc(var(--edge-op) * .3); }
 .edge.derived { stroke-dasharray: 4 4; }
@@ -92,3 +93,4 @@ body { overflow: hidden; }
 .g-side > section { min-width: 0; flex: none; }
 .params .check { white-space: nowrap; }
 @media (max-width: 1350px) { .g-app { grid-template-columns: 180px minmax(0, 1fr) 300px; } }
+.in-map#legend { top: auto; bottom: 8px; }

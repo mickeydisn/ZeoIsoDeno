@@ -15,6 +15,7 @@ import { drawLinks } from "../web/model/derived.ts";
 import { defaultFilters, neighbourhood, visibleIds } from "../web/model/filters.ts";
 import { Simulation } from "../web/model/sim.ts";
 import { crossings, type Order, regionLayout } from "../web/model/regions.ts";
+import { ALL_NAMES, labelBox, labelLines } from "../web/model/labels.ts";
 import { frenchMessage } from "../web/model/names.ts";
 
 const realFiles = async (): Promise<PhaseFiles> =>
@@ -283,7 +284,7 @@ Deno.test("map order: left to right by production step, no overlap, stable, no m
       const at = [...other.pos.values()];
       assertEquals(at.length, dots.length);
       for (let i = 0; i < at.length; i++) {
-        for (let j = i + 1; j < at.length; j++) assert(Math.hypot(at[i].x - at[j].x, at[i].y - at[j].y) >= 60, order);
+        for (let j = i + 1; j < at.length; j++) assert(Math.hypot(at[i].x - at[j].x, at[i].y - at[j].y) >= 50, order);
       }
       assertEquals(other.regions.map((r) => [r.x, r.y, r.w, r.h]), regions.map((r) => [r.x, r.y, r.w, r.h]));
     }
@@ -352,4 +353,28 @@ Deno.test("age sections: in order, apart, every dot in its own (map and live gra
   sim.settle(1000);
   assert(apart([...sim.cells.values()]));
   for (const n of sim.nodes) assert(within(sim.cells.get(n.age)!, n), n.id);
+});
+
+Deno.test("map names: whole, apart from each other and from the dots, all written at first fit", async () => {
+  const g = buildGraph(await realFiles());
+  // the drawing area of a 1600x900 window
+  const W = 1010, H = 655;
+  for (const ages of [[1], [1, 2, 3]]) {
+    const ids = visibleIds(g, { ages: new Set(ages), types: new Set(["build"]) });
+    const dots = [...ids].map((id) => ({ id, age: g.byId.get(id)!.age, r: 14, type: "build", name: g.byId.get(id)!.label }));
+    for (const d of dots) assertEquals(labelLines(d.name).join(" "), d.name);
+    const links = drawLinks(g, ids).filter((l) => !l.common);
+    const { pos, regions } = regionLayout(dots, links, W / H);
+    const zoom = Math.min(W / Math.max(...regions.map((r) => r.x + r.w)), H / Math.max(...regions.map((r) => r.y + r.h)));
+    assert(zoom >= ALL_NAMES, `ages ${ages}: zoom ${zoom}`);
+    const boxes = dots.flatMap((d) => {
+      const p = pos.get(d.id)!;
+      return [{ id: d.id, ...labelBox(p.x, p.y, d.r, d.name) }, { id: d.id, x: p.x - d.r, y: p.y - d.r, w: d.r * 2, h: d.r * 2 }];
+    });
+    for (const a of boxes) {
+      for (const b of boxes) {
+        if (a.id !== b.id) assert(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${a.id} on ${b.id}`);
+      }
+    }
+  }
 });

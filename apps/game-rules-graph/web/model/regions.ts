@@ -5,6 +5,7 @@
  * number: the same data gives the same picture. Pure, no DOM.
  */
 import { linkWeight } from "./derived.ts";
+import { labelWidth } from "./labels.ts";
 
 export interface Box {
   age: number;
@@ -18,12 +19,12 @@ export interface Box {
  * Boxes of these sizes, in the given order, left to right then on the next row. The row width is the
  * one that lets the whole be drawn biggest on a screen of shape `aspect`.
  */
-export function shelve(sizes: { age: number; w: number; h: number }[], aspect: number, gap: number): Box[] {
+export function shelve(sizes: { age: number; w: number; h: number }[], aspect: number, gap: number, rowGap = gap): Box[] {
   const pack = (width: number) => {
     const out: Box[] = [];
     let x = 0, y = 0, high = 0, wide = 0;
     for (const s of sizes) {
-      if (x && x + s.w > width) (x = 0, y += high + gap, high = 0);
+      if (x && x + s.w > width) (x = 0, y += high + rowGap, high = 0);
       out.push({ ...s, x, y });
       wide = Math.max(wide, x + s.w);
       x += s.w + gap;
@@ -64,9 +65,9 @@ export interface Region extends Box {
 }
 
 /** Room around the grid of a region, the smallest region (for its title), between regions. */
-export const PAD = 30, MIN_W = 260, GAP = 60;
-/** A cell of the grid: room for a dot and its name under it. */
-export const CELL = { w: 160, h: 90 };
+export const PAD = 22, MIN_W = 220, GAP = 28, ROW_GAP = 52;
+/** A cell of the grid: room for a dot and its name under it; as wide as the longest name of its age. */
+export const CELL = { w: 60, h: 58 };
 
 const cmp = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 const byType = (a: Dot, b: Dot) => cmp(a.type, b.type) || cmp(a.name, b.name) || cmp(a.id, b.id);
@@ -131,6 +132,7 @@ function grid(dots: Dot[], links: Link[], untangle: boolean) {
   const linked = dots.filter((d) => used.has(d.id)).sort(byName);
   const alone = dots.filter((d) => !used.has(d.id)).sort(byType);
   const step = steps(linked.map((d) => d.id), inner);
+  const cell = Math.max(CELL.w, ...dots.map((d) => labelWidth(d.name))) + 10;
   // a step too tall is split into sub-columns
   const rows = Math.max(5, Math.ceil(Math.sqrt(linked.length * 1.6)));
   const levels = [...new Set(step.values())].sort((a, b) => a - b).map((s) => linked.filter((d) => step.get(d.id) === s).map((d) => d.id));
@@ -141,7 +143,7 @@ function grid(dots: Dot[], links: Link[], untangle: boolean) {
     for (const level of levels) {
       for (let i = 0; i < level.length; i += rows, col++) {
         const part = level.slice(i, i + rows);
-        part.forEach((id, row) => pos.set(id, { x: (col + 0.5) * CELL.w, y: (Math.floor((tall - part.length) / 2) + row + 0.5) * CELL.h }));
+        part.forEach((id, row) => pos.set(id, { x: (col + 0.5) * cell, y: (Math.floor((tall - part.length) / 2) + row + 0.5) * CELL.h }));
       }
     }
     return pos;
@@ -176,13 +178,13 @@ function grid(dots: Dot[], links: Link[], untangle: boolean) {
     pos = place();
   }
   const cols = levels.reduce((n, l) => n + Math.ceil(l.length / rows), 0);
-  let w = cols * CELL.w, h = tall * CELL.h, noLink: { x: number; y: number } | undefined;
+  let w = cols * cell, h = tall * CELL.h, noLink: { x: number; y: number } | undefined;
   if (alone.length) {
     const wide = Math.max(cols, Math.ceil(Math.sqrt(alone.length * 2)));
     const top = h ? h + 36 : 24;
     noLink = { x: 0, y: top - 8 };
-    alone.forEach((d, i) => pos.set(d.id, { x: (i % wide + 0.5) * CELL.w, y: top + (Math.floor(i / wide) + 0.5) * CELL.h }));
-    w = Math.max(w, Math.min(wide, alone.length) * CELL.w);
+    alone.forEach((d, i) => pos.set(d.id, { x: (i % wide + 0.5) * cell, y: top + (Math.floor(i / wide) + 0.5) * CELL.h }));
+    w = Math.max(w, Math.min(wide, alone.length) * cell);
     h = top + Math.ceil(alone.length / wide) * CELL.h;
   }
   return { pos, w, h, noLink };
@@ -209,7 +211,7 @@ export function regionLayout(dots: Dot[], links: Link[], aspect: number, order: 
     const width = Math.max(MIN_W, part.w + PAD * 2);
     return { age, ...part, dx: (width - part.w) / 2, w: width, h: part.h + PAD * 2 };
   });
-  const boxes = shelve(parts, aspect, GAP);
+  const boxes = shelve(parts, aspect, GAP, ROW_GAP);
   const pos: Pos = new Map();
   const regions = parts.map((part, i) => {
     const { age, x, y, w, h } = boxes[i];
