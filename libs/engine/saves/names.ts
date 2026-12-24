@@ -1,10 +1,10 @@
 /** The rules of a save's name, the same in the browser and in the project's files. Pure. */
 export const NAME_MAX = 80;
 
-/** Without control characters and ends; "" when nothing is left. */
+/** Without control characters, ends and repeated spaces (two names that look the same are the same); "" when nothing is left. */
 export const cleanName = (name: unknown): string =>
   // deno-lint-ignore no-control-regex
-  typeof name === "string" ? name.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, NAME_MAX) : "";
+  typeof name === "string" ? name.replace(/[\s\u0000-\u001f\u007f]+/g, " ").trim().slice(0, NAME_MAX) : "";
 
 export const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 

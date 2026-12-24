@@ -73,14 +73,26 @@ export function readIso2(store: KeyedStore, land: Land): BrowserSave | null {
   return { key: iso2Key(land), game: "iso2", land, content, name, time: playedTime(save) };
 }
 
-/** Puts a save back in the browser and makes its land the one "Continuer" takes up. */
-export function writeIso2(store: KeyedStore, land: Land, content: Iso2Content): void {
-  // the game first: when the browser is full, this throws and nothing has changed
-  storeOf(store, land).setItem(saveKey(land.id), JSON.stringify(content.save));
-  for (const extra of Object.keys(EXTRAS) as Extra[]) {
-    const to = storeOf(store, land, extra), key = EXTRAS[extra] + land.id, kept = content[extra];
-    if (kept !== undefined) to.setItem(key, typeof kept === "string" ? kept : JSON.stringify(kept));
+/** Writes these values, or none: when one cannot be written (browser full), the old ones are put back and this throws. */
+function writeAll(values: { to: Store; key: string; text: string | null }[]): void {
+  const put = (to: Store, key: string, text: string | null) => (text === null ? to.removeItem(key) : to.setItem(key, text));
+  const old = values.map(({ to, key }) => ({ to, key, text: to.getItem(key) }));
+  try {
+    for (const { to, key, text } of values) put(to, key, text);
+  } catch (e) {
+    for (const { to, key } of old) to.removeItem(key); // room first, so that the old values fit again
+    for (const { to, key, text } of old) put(to, key, text);
+    throw e;
   }
+}
+
+/** Puts a save back in the browser, whole or not at all, and makes its land the one "Continuer" takes up. */
+export function writeIso2(store: KeyedStore, land: Land, content: Iso2Content): void {
+  const extras = (Object.keys(EXTRAS) as Extra[]).map((extra) => {
+    const kept = content[extra]; // absent: the one of the game replaced must not stay with this game
+    return { to: storeOf(store, land, extra), key: EXTRAS[extra] + land.id, text: kept === undefined ? null : typeof kept === "string" ? kept : JSON.stringify(kept) };
+  });
+  writeAll([{ to: storeOf(store, land), key: saveKey(land.id), text: JSON.stringify(content.save) }, ...extras]);
   if (land.map && land.code) {
     const lands = games(store, land.map, land.code);
     if (land.free) lands.chooseFree(land.code);
