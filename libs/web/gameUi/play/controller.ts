@@ -132,7 +132,7 @@ export class PlayController implements PlayContext, GameHost {
     this.controls = new Controls(this);
     this.soundScape = new SoundScape(sound, o.scene);
     this.route.onNeedBridge = () => this.session && this.screen.wantBridge(this.session.state.seed);
-    this.route.onLaid = (line) => this.hand.history.record({ kind: "made", pieces: [], line });
+    this.route.onLaid = (line) => this.hand.history.record({ kind: line.filled ? "taken" : "made", pieces: [], line });
     o.scene.watch(() => this.session?.state ?? null);
     o.scene.onFrame = (dt) => this.frame(dt);
     this.ready = this.load();

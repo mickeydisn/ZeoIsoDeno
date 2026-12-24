@@ -152,3 +152,8 @@ Deno.test("a boat link opens with the canal, and is cut when it is filled", () =
   recheckLinks({ ...c, view: shown }, new Set(["20,0"]));
   assertEquals(s.links[0].cut, true);
 });
+
+Deno.test("filled, a path crossed leaves no ground of the map written in the save", () => {
+  const s0 = lay(lay(start(6), col(-8, 8, 10)), col(-8, 8, 11)), off = fill(dig(s0, LINE).s, LINE).s;
+  assertEquals([off.earth, off.banks, off.canals, off.bridges], [{}, {}, {}, {}]);
+});

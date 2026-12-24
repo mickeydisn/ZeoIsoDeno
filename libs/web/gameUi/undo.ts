@@ -39,6 +39,8 @@ export interface LaidLine {
   high?: boolean;
   /** A canal dug along `tiles`, not a path. */
   canal?: boolean;
+  /** That canal was filled again: the gesture is to undo by digging. */
+  filled?: boolean;
 }
 
 /** "made" : le joueur a posé ; "taken" : le joueur a repris. */
