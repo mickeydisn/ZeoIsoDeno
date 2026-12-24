@@ -72,6 +72,8 @@ export class GameIso extends PlayController {
       bodies: [{ id: "Astronaute", name: "Astronaute" }],
     });
     this.client = client;
+    // the end screen shows the town itself: its picture of before the launch, else the world as it is behind
+    screen.ending.picture = () => this.film.picture ?? worldShot(canvas as HTMLCanvasElement);
     let zoom = 1;
     this.film = new LaunchFilm(host, {
       screenOf: (x, y, up) => {

@@ -69,7 +69,7 @@ export class PageScreen implements PlayScreen {
   private trips!: OutingView;
   private advice!: AdviceCard;
   private details = new DetailView();
-  private ending = new EndScreen(() => this.windows.toggle("travel"));
+  readonly ending = new EndScreen(() => this.windows.toggle("travel"));
   private cards = new HelpCard();
   private mini = new MiniMap(() => this.windows.toggle("map"));
   /** The small map of a page with its own look: it follows the player. The 3D page keeps its whole map. */

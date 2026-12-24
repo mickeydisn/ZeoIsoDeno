@@ -27,7 +27,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #22303a; }
 body.i2-liftoff .ln-end { visibility: hidden; }
 /* with a window open, the thing of the moment waits under it: hidden, not half seen round the window */
 body:has(.i2-dlg) .jeu-outing { visibility: hidden; }
-/* the end screen fits a 720 high window: the little film takes what is left (launch.css gives it 340 px) */
-body .ln-box .ln-film canvas { width: clamp(150px, calc(100vh - 570px), 340px); height: clamp(150px, calc(100vh - 570px), 340px); }
+/* the end screen: the town itself, as large as the window leaves it, the figures under it */
+body .ln-box canvas.ln-shot { width: min(94vw, calc((100vh - 420px) * 16 / 9)); height: auto; min-width: 420px; border: 3px solid #a98d5b; border-radius: 12px; box-shadow: 0 8px 40px #000a; }
+body .ln-box table { display: grid; grid-template-columns: repeat(3, auto); gap: 2px 44px; }
+body .ln-box table tr { display: flex; justify-content: space-between; gap: 18px; }
 /* while the rocket leaves, only the film and the world */
 body.i2-liftoff .i2-hud > :not(.ln-end), body.i2-liftoff .jeu-tip { visibility: hidden; }
+body .ln-box h1 { font-size: 2.2em; }
