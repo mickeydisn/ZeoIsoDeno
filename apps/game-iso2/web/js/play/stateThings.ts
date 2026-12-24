@@ -5,31 +5,14 @@
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
 import type { BuildDef, GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
 import { regrowPicture } from "../../../../../libs/engine/asset/isoLife/nature.ts";
-import { modelOf } from "../../../../../libs/engine/generator/voxelBuilding/placeable/buildingModel.ts";
-import { PLACEABLES } from "../../../../../libs/engine/generator/voxelBuilding/placeable/placeableData.ts";
-import { STAGED_MODELS } from "../../../../../libs/engine/generator/voxelBuilding/placeable/isoViaduct.ts";
 import type { SceneMark, ScenePart, SceneSprite, SceneThing } from "../../../../../iso-game/protocol/scene.ts";
 import { harvestRuleFor } from "../../../../../libs/engine/game/rules.ts";
 import { regrowOf } from "../../../../../libs/engine/game/nourriture.ts";
-import { launchMissing } from "../../../../../libs/engine/game/ending.ts";
-import { ROCKET } from "../../../../../libs/engine/generator/voxelBuilding/placeable/drawnApart.ts";
-import { levelOf } from "../../../../../libs/engine/game/levels.ts";
+import { buildingPicture, rocketOn } from "../../../../../libs/engine/generator/voxelBuilding/placeable/buildingPictures.ts";
 import { movingOf } from "../../../../../libs/engine/generator/voxelBuilding/kits/hameau.ts";
 import { viaductThings } from "./viaductThings.ts";
 import { boxOf, turnDir } from "./marks.ts";
 import { cutHomes } from "../../../../../libs/web/gameUi/cutHomes.ts";
-
-/** The pictures of a site: 5 steps of its progress, for a side of 1 to 3 tiles. */
-const SITE_STEPS = 4, SITE_SIDE = 3;
-
-/** The model drawn for a building (a wreck has a drawing of its own name), or null. */
-export function modelShown(p: Placed, def: BuildDef): string | null {
-  return def.salvage && PLACEABLES.some((q) => q.id === def.id) ? def.id : modelOf(def, p.id, p.age ?? def.age);
-}
-
-/** How full it is, in quarters: 0 to 4. */
-const quarters = (p: Placed, def: BuildDef): number =>
-  def.role === "depot" || def.workshop ? Math.min(4, Math.round(4 * p.store.reduce((n, x) => n + x.n, 0) / Math.max(1, def.capacity ?? def.workshop?.outCap ?? 20))) : 0;
 
 /** The pictures a second of a model's parts at work: 4 pictures for a quarter turn, or for a whole swing. */
 const paces = new Map<string, number>();
@@ -45,18 +28,13 @@ function paceOf(model: string): number {
 
 /** `busy`: it is at work, its parts move. */
 export function buildingThing(p: Placed, def: BuildDef, busy = false): SceneSprite | null {
-  const model = modelShown(p, def);
-  if (!model) return null;
-  const { x, y, w, h } = boxOf(p.cells), base = { kind: "sprite" as const, id: `bld-${p.id}`, x, y, w, h, clear: true };
-  // a monument with its own pictures: what its paid stages are building
-  if (!p.built && def.stages && STAGED_MODELS.includes(model)) return { ...base, label: `stage_${model}_${Math.max(1, Math.min(3, p.stage ?? 3))}`, dir: turnDir(p.r, w, h) };
-  if (!p.built && !def.salvage) {
-    const side = Math.max(1, Math.min(SITE_SIDE, Math.max(w, h)));
-    return { ...base, label: `site_${side}_${Math.min(SITE_STEPS, Math.floor(p.progress * (SITE_STEPS + 1)))}`, dir: "NE" };
-  }
-  const fill = quarters(p, def), level = levelOf(p), pace = busy ? paceOf(model) : 0, part = (label: string): ScenePart => ({ label, dx: 0, dy: 0 });
-  const over = [...(fill ? [part(`fill_${model}_${fill}`)] : []), ...(level > 1 ? [part(`lvl_${model}_${level}`)] : []), { ...part(`lit_${model}`), glow: true }];
-  return { ...base, label: `bld_${model}`, dir: turnDir(p.r, w, h), over, ...(pace ? { moves: pace } : {}) };
+  const { x, y, w, h } = boxOf(p.cells), shown = buildingPicture(p, def, Math.max(w, h));
+  if (!shown) return null;
+  const base = { kind: "sprite" as const, id: `bld-${p.id}`, x, y, w, h, clear: true, label: shown.label };
+  if (shown.site) return { ...base, dir: "NE" };
+  if (!shown.over) return { ...base, dir: turnDir(p.r, w, h) };
+  const pace = busy ? paceOf(shown.model) : 0;
+  return { ...base, dir: turnDir(p.r, w, h), over: shown.over.map((part): ScenePart => ({ dx: 0, dy: 0, ...part })), ...(pace ? { moves: pace } : {}) };
 }
 
 /** The bar over a site, while it is being made. */
@@ -75,10 +53,10 @@ const cutSigns = (s: GameState, defs: ReadonlyMap<string, BuildDef>): SceneMark[
 const flames = (p: Placed, def: BuildDef): SceneThing[] =>
   p.built && def.role === "fire" ? [{ kind: "sprite", id: `fire-${p.id}`, label: "fx_fire", ...boxOf(p.cells), dir: "NE", fps: 8 }] : [];
 
-/** The rocket on its pad, once the capsule is ready, until it has left: a picture laid over the pad's, as its parts. */
+/** The rocket on its pad (rocketOn): laid over the pad's picture, as its parts. */
 function withRocket(thing: SceneSprite, s: GameState, rules: Rules, p: Placed, def: BuildDef): SceneSprite {
-  if (def.role !== "launchpad" || !p.built || !rules.launch || s.ended || (!s.launch && launchMissing(s, rules).length)) return thing;
-  return { ...thing, over: [...thing.over ?? [], { label: `bld_${ROCKET}`, dx: 0, dy: 0 }] };
+  const rocket = rocketOn(s, rules, p, def);
+  return rocket ? { ...thing, over: [...thing.over ?? [], { label: rocket, dx: 0, dy: 0 }] } : thing;
 }
 
 /** `busy`: the buildings at work. */

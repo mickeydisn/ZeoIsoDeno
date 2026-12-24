@@ -46,6 +46,7 @@ import type { AppContext, AppState, RenderOptions } from "./ui/context.ts";
 import { SheetListView } from "./ui/sheetList.ts";
 import { SheetView } from "./ui/sheetView.ts";
 import { InspectorView } from "./ui/inspector.ts";
+import { SaveFilterView } from "./ui/saveFilter.ts";
 import type { ConfEntry, SheetFilter, SheetItem } from "./types.ts";
 
 const SCALE = { min: 0.1, max: 2 };
@@ -66,6 +67,7 @@ export class AssetManagerApp implements AppContext {
     composer: [],
     anim: loadAnimSettings(),
     usage: {},
+    save: null,
   };
   /** Labels renamed in an entry, to rename in the buildings too once it is saved (from -> to, chains folded). */
   private readonly renames = new Map<ConfEntry, Map<string, string>>();
@@ -79,6 +81,7 @@ export class AssetManagerApp implements AppContext {
   private readonly view = new SheetView(this);
   private readonly inspector = new InspectorView(this);
   private cachedItems: SheetItem[] | null = null;
+  private readonly saveFilter = new SaveFilterView(this);
 
   start(): void {
     this.restoreUi();
@@ -143,6 +146,7 @@ export class AssetManagerApp implements AppContext {
         `Sheets of ${server.imageDir}/, one config per sheet in ${server.confDir}/.`;
       byId("confDirHint").textContent = `${server.confDir}/`;
       this.render({ rows: true });
+      void this.saveFilter.load();
       const row = this.currentEntry()?.config.images.find((x) => x.label === this.asked)?.row;
       if (this.asked && row !== undefined) this.view.reveal(row);
       this.asked = "";

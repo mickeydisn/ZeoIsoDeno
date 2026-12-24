@@ -55,11 +55,19 @@ export class SheetListView {
     return [...new Set(item.entries.flatMap((e) => this.use[e.config.group] ?? []))];
   }
 
+  /** How many of the sheet's assets the chosen save uses, of how many. */
+  private inSave(item: SheetItem): { used: number; total: number; times: number } {
+    const labels = [...new Set(item.entries.flatMap((e) => e.config.images.map((i) => i.label)))];
+    const times = labels.map((l) => this.ctx.state.save?.counts.get(l) ?? 0);
+    return { used: times.filter((n) => n > 0).length, total: labels.length, times: times.reduce((a, b) => a + b, 0) };
+  }
+
   render(): void {
     const { state } = this.ctx;
     const items = this.ctx.items();
     const shown = items.filter((item) =>
-      itemMatches(item, state.filter, state.search) && this.filter.shows(this.games(item))
+      itemMatches(item, state.filter, state.search) && this.filter.shows(this.games(item)) &&
+      (!state.save || this.inSave(item).used > 0)
     );
     this.filter.count(items.map((i) => this.games(i)));
 
@@ -114,6 +122,7 @@ export class SheetListView {
       0,
     );
     const files = item.sheet?.files;
+    const inSave = this.ctx.state.save && this.inSave(item);
     const kind = files
       ? `\nAnimation folder: ${files.length} animation${
         files.length === 1 ? "" : "s"
@@ -127,7 +136,7 @@ export class SheetListView {
           (item.path === this.ctx.state.selected ? " is-active" : ""),
         title: `${item.path}${files ? "/" : ""}${
           group ? ` -> ${group}` : ""
-        }${kind}\n${STATUS_TEXT[status]}${
+        }${kind}\n${STATUS_TEXT[status]}${inSave ? `\nThe save uses ${inSave.used} of its ${inSave.total} assets, ${inSave.times} times` : ""}${
           outside
             ? `\n${outside} assets ${
               files
@@ -146,7 +155,7 @@ export class SheetListView {
       h(
         "span",
         { class: `badge ${status}${outside ? " over" : ""}` },
-        status === "unused" || status === "missing" ? status : itemCount(item),
+        inSave ? `${inSave.used}/${inSave.total}` : status === "unused" || status === "missing" ? status : itemCount(item),
       ),
     );
   }

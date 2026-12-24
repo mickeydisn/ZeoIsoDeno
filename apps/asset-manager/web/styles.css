@@ -83,3 +83,13 @@
 .slot.is-dragging { opacity: .5; }
 .slot.is-insert { box-shadow: 0 -3px 0 var(--accent); }
 .slot.is-insert-end { box-shadow: 0 3px 0 var(--accent); }
+
+/* The save the lists are narrowed to (ui/saveFilter.ts). */
+.save-tools { display: grid; gap: 4px; padding: 0 12px 8px; min-width: 0; }
+.save-pick { display: flex; gap: 4px; min-width: 0; }
+.save-pick select { flex: 1; min-width: 0; }
+.save-pick [hidden], #saveInfo[hidden] { display: none; }
+#saveInfo { font-size: 12px; color: var(--muted); max-height: 160px; overflow: auto; }
+#saveInfo p { margin: 0 0 4px; }
+#saveInfo ul { margin: 4px 0; padding-left: 16px; font-family: var(--mono); overflow-wrap: anywhere; }
+.slot-bar .times { font-size: 12px; font-family: var(--mono); color: var(--info); }

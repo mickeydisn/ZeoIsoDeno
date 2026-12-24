@@ -3,6 +3,18 @@ import type { ComposerConfig, SheetCache } from "../api.ts";
 import type { AnimSettings, AnimTicker } from "../../../../libs/web/anim/animPreview.ts";
 import type { AssetUse, ConfEntry, SheetFilter, SheetInfo, SheetItem } from "../types.ts";
 
+/** The save the lists are narrowed to: what it uses of the assets. */
+export interface SaveUse {
+  key: string;
+  name: string;
+  /** Label -> times used, the labels of the sheets and the others. */
+  counts: Map<string, number>;
+  /** Labels it asks for that no sheet has. */
+  missing: [string, number][];
+  /** What is and is not counted. */
+  note: string;
+}
+
 export interface AppState {
   imageDir: string;
   confDir: string;
@@ -22,6 +34,8 @@ export interface AppState {
   anim: AnimSettings;
   /** Label -> the building tiles that draw it (GET /api/config/usage). */
   usage: Record<string, AssetUse[]>;
+  /** The save chosen; null: everything is shown. */
+  save: SaveUse | null;
 }
 
 export interface RenderOptions {

@@ -51,6 +51,8 @@ interface SlotRefs {
   note: HTMLElement;
   /** The buildings that draw the label (link to the Building Asset Editor). */
   used: HTMLAnchorElement;
+  /** Times the chosen save uses the asset. */
+  times: HTMLElement;
   tags: HTMLElement[];
 }
 
@@ -180,7 +182,9 @@ export class SheetView {
     title.textContent = item.path;
     hint.textContent = this.hintText(item, config, !!entry);
 
-    const rows = slotRows(item.sheet, config);
+    // With a save chosen: only the rows of the assets it uses.
+    const save = this.ctx.state.save;
+    const rows = slotRows(item.sheet, config).filter((r) => !save || save.counts.has(config.images[imageAtRow(config, r)]?.label));
     const cols = this.colCount(item, config, rows);
     const { w, h: ch } = assetCellSize(config);
     const { anim } = this.ctx.state;
@@ -193,6 +197,7 @@ export class SheetView {
       cols,
       this.ctx.state.scale,
       rows.join(","),
+      save?.key ?? "",
       rows.map((r) => `${slotFrames(config, r) ?? ""}${this.playing(config, r) ? "p" : ""}`).join(","),
       anim.play ? `anim:${anim.axis}` : "",
     ].join("|");
@@ -298,6 +303,7 @@ export class SheetView {
         }),
         note: h("span"),
         used: h("a", { class: "used-by", hidden: true }),
+        times: h("span", { class: "times" }),
         tags,
       };
       refs.axesBox.append(refs.axes, " 8 dir");
@@ -325,6 +331,7 @@ export class SheetView {
           refs.axesBox,
           refs.note,
           refs.used,
+          refs.times,
         ),
         playing ? this.animNode(item, config, row) : h(
           "div",
@@ -350,7 +357,7 @@ export class SheetView {
         h(
           "p",
           { class: "empty" },
-          item.sheet ? "The sheet is smaller than one cell." : "No asset.",
+          this.ctx.state.save ? `${this.ctx.state.save.name} uses nothing of this sheet.` : item.sheet ? "The sheet is smaller than one cell." : "No asset.",
         ),
       );
     }
@@ -479,6 +486,10 @@ export class SheetView {
           ? `label also in ${elsewhere.join(", ")}`
           : "label twice in this group")
         : "";
+
+      const times = image && this.ctx.state.save?.counts.get(image.label);
+      s.times.textContent = times ? `×${times}` : "";
+      s.times.title = times ? `Used ${times} time${times > 1 ? "s" : ""} in ${this.ctx.state.save!.name}` : "";
 
       // Drawn by buildings: a mark, its tiles in the title, a link to the first one.
       const uses = image ? this.ctx.state.usage[image.label] ?? [] : [];
