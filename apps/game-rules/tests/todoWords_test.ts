@@ -42,3 +42,19 @@ Deno.test("to do: a table is told by its name, never by its id", () => {
   s.unlocks = ["pont"];
   assertEquals(todoOf(s, rules!, tell, 99, null, false).line, "Fabrique : Torche près de : Pierre plate");
 });
+
+Deno.test("to do: the viaduct at 99 % says what the town waits for, a shop then its street, not \"hold the click\"", () => {
+  const s = start(), viaduct = rules!.builds.find((b) => b.fete)!;
+  s.age = 7;
+  s.unlocks = rules!.unlocks.map((u) => u.id);
+  s.done = rules!.objectives.filter((o) => o.line === "minute").map((o) => o.id);
+  s.done.splice(s.done.indexOf("m_viaduct"));
+  s.city = { ...s.city!, fete: 3 };
+  s.placed = [{ id: 1, build: viaduct.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], built: false, progress: 0.99, stage: viaduct.stages!.length, store: [] } as never];
+  s.stats.produced = {};
+  const line = () => todoOf(s, rules!, tell, 99, null, false).line;
+  assert(!line().startsWith("Bâtis : Viaduc"), line());
+  const shops = rules!.builds.filter((b) => b.shop);
+  s.placed.push(...shops.map((b, i) => ({ id: 10 + i, build: b.id, x: 9 * i + 9, y: 9, r: 0, cells: [{ x: 9 * i + 9, y: 9 }], built: true, progress: 1, store: [] }) as never));
+  assert(line().includes("Il faut une rue pavée"), line());
+});

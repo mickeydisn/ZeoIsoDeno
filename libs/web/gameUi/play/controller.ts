@@ -445,7 +445,7 @@ export class PlayController implements PlayContext, GameHost {
     else if (over) tips.building(over, rules, s, hud, dt);
     else tips.plant(dt, rules, s, hud, top);
     const site = over || hand.tool ? null : gather.site();
-    if (site && !plant) hud.prompt(siteText(rules, site));
+    if (site && !plant) hud.prompt(siteText(rules, site, s.state));
     else if (!over && !hand.tool && !top && plant) hud.prompt(`${plantName(rules, plant.sheet, plant.label)} · ${keyName("recolter")}`);
     else hud.prompt("");
   }

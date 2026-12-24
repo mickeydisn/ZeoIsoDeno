@@ -166,6 +166,10 @@ export function startNext(c: Ctx) {
   }
 }
 
+/** Seconds a vial takes as things stand: the player who teaches, and every school with somebody in it. */
+export const lessonSeconds = (s: GameState, rules: Rules): number =>
+  1 / (1 / rules.settings.teachSeconds + teachingSchools(s, rules).reduce((n, p) => n + crewFactor(workingCount(s, p)) / buildOf(rules, p.build)!.school!.seconds, 0));
+
 /**
  * The research learns for `dt` seconds. A lesson takes one vial of the colour that is the most behind
  * (so the colours go together, in the proportion of the cost). The teachers add up: Ama, who takes

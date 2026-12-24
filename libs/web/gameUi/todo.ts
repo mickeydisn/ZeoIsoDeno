@@ -10,6 +10,7 @@ import { currentObjective } from "@iso-engine/game/objectives.ts";
 import { waitingStage } from "@iso-engine/game/building.ts";
 import { difficultyOf } from "@iso-engine/game/difficulty.ts";
 import { lessonColour } from "@iso-engine/game/research.ts";
+import { feteAsked, shopClosed } from "@iso-engine/game/street.ts";
 import { stockOf } from "@iso-engine/game/roads.ts";
 import { buildOf, givesItem, nameOf, unlockOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, Condition, GameState, Rules, Stack } from "@iso-engine/game/types.ts";
@@ -98,6 +99,15 @@ function build(s: GameState, rules: Rules, id: string, depth = 0): Todo {
         const first = obtain(s, rules, c.id, c.n, depth + 1);
         if (first) return first;
       }
+    }
+    const fete = feteAsked(s, rules);
+    if (fete?.p.id === site.id && fete.have < fete.need) {
+      // the work stands at 99 % until the town has its feast: a shop to open, or time
+      const open = availableBuilds(s, rules), shops = open.filter((b) => b.shop), missing = shops.find((b) => !s.placed.some((p) => p.build === b.id));
+      if (missing && depth < MAX_DEPTH) return build(s, rules, missing.id, depth + 1);
+      const shut = s.placed.find((p) => shops.some((b) => b.id === p.build) && shopClosed(s, p));
+      if (shut) return shut.built ? { line: `${buildOf(rules, shut.build)!.name} : ${shopClosed(s, shut)}`, key: "click", place: shut.id, marks: [] } : build(s, rules, shut.build, depth + 1);
+      return { line: `Attends la fête de la ville, puis finis : ${name}`, have: fete.have, need: fete.need, place: site.id, marks: [] };
     }
     return { line: `Bâtis : ${name}`, have: Math.floor(site.progress * 100), need: 100, key: "click", place: site.id, marks: [] };
   }
