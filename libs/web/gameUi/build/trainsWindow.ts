@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /** The window "Trains", all by the mouse: lay rails, place a named station, add a train, give it a line, drive. */
+import { ofThing } from "@iso-engine/game/french.ts";
 import { openKinds } from "./pathKinds.ts";
 import { ORDERS, orderStop } from "./trainOrders.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
@@ -86,7 +87,7 @@ export const trainsWindow: WindowDef = {
     for (const t of trains) {
       const head = t.tiles[Math.round(t.at)], [x, y] = head.split(",").map(Number);
       const near = [...stations].sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
-      const why = t.why ? `${WHY[t.why]}${near ? ` près de ${near.name}` : ""}` : t.waiting ? "À quai" : t.speed > 0 ? "En route" : "À l'arrêt";
+      const why = t.why ? `${WHY[t.why]}${near ? ` près ${ofThing(near.name)}` : ""}` : t.waiting ? "À quai" : t.speed > 0 ? "En route" : "À l'arrêt";
       out.push(row(h("b", {}, `Train ${t.id}`), h("span", { class: "grow" }, ` ${why} · ${loaded(t)} chargés`), button("Voir", () => host.look(x, y))));
       // each stop of the line, with its order picked by a picture
       t.stops.forEach((s, i) => out.push(row(h("span", { class: "grow" }, name(s.station)), ...ORDERS.map((o) => h("button", {

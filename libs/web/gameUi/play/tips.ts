@@ -5,8 +5,8 @@ import { flowsNow } from "../flowsNow.ts";
 import { placesOf, reachOf } from "@iso-engine/game/flows.ts";
 import { centerOf, linked, tileKey } from "@iso-engine/game/graph.ts";
 import { gesture } from "@iso-engine/game/tools.ts";
-import { harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
-import { feteAsked } from "@iso-engine/game/street.ts";
+import { harvestRuleFor, nameOf, say, wordOf } from "@iso-engine/game/rules.ts";
+import { feteAsked, feteMinutes } from "@iso-engine/game/street.ts";
 import type { BuildDef, GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
 import type { Tip } from "../hud.ts";
 import { keyText } from "../keyTexts.ts";
@@ -19,7 +19,7 @@ import { isOre } from "./plants.ts";
 /** What to do on a site not built yet: build it, or search it (a wreck). */
 export function siteText(rules: Rules, p: Placed, s?: GameState): string {
   const fete = s && feteAsked(s, rules);
-  if (fete?.p.id === p.id && fete.have < fete.need) return `Il attend la fête de la ville : ${fete.have} / ${fete.need} (menu Ville)`;
+  if (s && fete?.p.id === p.id && fete.have < fete.need) return `Il attend la fête de la ville : ${feteMinutes(s, rules)} min (menu Ville)`;
   const code = rules.builds.find((b) => b.id === p.build)?.salvage ? "ui_wreck" : "ui_site", n = Math.round(p.progress * 100);
   return keyText(code, say(rules, code, { n }), { n });
 }
@@ -117,7 +117,7 @@ export class Tips {
       far: this.play.aim.far,
       item: gives?.id ?? null,
     };
-    if (rule?.also && gives) tip.gives += `, ${rule.also.n} ${nameOf(rules, rule.also.id)}`;
+    if (rule?.also && gives) tip.gives += `, ${rule.also.n} ${wordOf(rules, rule.also.id)}`;
     const held = rule && gesture(rule, s.state, rules).item;
     if (held) tip.gives += ` · ${say(rules, "ui_with_tool", { name: nameOf(rules, held) })}`;
     if (tip.hint.startsWith("act_")) tip.hint = say(rules, "act_default");

@@ -2,7 +2,7 @@
 /** The part of a building's window for the machines: lines of extrasInfo.ts, upgrade and reconversion. */
 import { postOffer } from "@iso-engine/game/tools.ts";
 import { h } from "../../dom.ts";
-import { nameOf, say } from "@iso-engine/game/rules.ts";
+import { say, wordOf } from "@iso-engine/game/rules.ts";
 import { catchable, haulOf, headsOf, herdFactor, PAIR } from "@iso-engine/game/herds.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
 import { actionsOf } from "@iso-engine/game/upgrade.ts";
@@ -18,14 +18,14 @@ export function buildingExtras(s: GameState, rules: Rules, p: Placed, act: (a: A
   const changes = p.built ? actionsOf(s, rules, p.id).filter((a) => a.action === "upgrade" || a.action === "reconvert") : [];
   const buttons = changes.map((a) => {
     const name = rules.builds.find((b) => b.id === a.build)?.name ?? a.build!;
-    const cost = (a.cost ?? []).map((c) => `${c.n} ${nameOf(rules, c.id)}`).join(", ") || "gratuit";
+    const cost = (a.cost ?? []).map((c) => `${c.n} ${wordOf(rules, c.id)}`).join(", ") || "gratuit";
     return h("button", { type: "button", class: "bx-change", dataset: { change: a.action }, attrs: { title: `Coût : ${cost}` }, onclick: () =>
       act(a.action === "upgrade" ? { type: "upgrade", id: p.id, build: a.build! } : { type: "reconvert", id: p.id, into: a.build! }) },
       `${a.action === "upgrade" ? "Améliorer en" : "Reconvertir en"} ${name} (${cost})`);
   });
   const tool = postOffer(s, rules, p);
   if (tool) {
-    const cost = (rules.recipes.find((r) => r.out.id === tool.id)?.in ?? []).map((c) => `${c.n} ${nameOf(rules, c.id)}`).join(", ");
+    const cost = (rules.recipes.find((r) => r.out.id === tool.id)?.in ?? []).map((c) => `${c.n} ${wordOf(rules, c.id)}`).join(", ");
     buttons.push(h("button", { type: "button", class: "bx-change", dataset: { change: "equip" }, attrs: { title: `Coût : ${cost}` }, onclick: () => act({ type: "equip", id: p.id }) },
       `Donner au poste : ${tool.name} (${cost})`));
   }
@@ -48,7 +48,7 @@ function padRows(s: GameState, rules: Rules, p: Placed, act: (a: Action) => void
   return [
     ...launchNeeds(rules).map((c) => {
       const have = Math.min(c.n, p.store.find((x) => x.id === c.id)?.n ?? 0), bag = goods.find((g) => g.id === c.id);
-      return h("p", { class: "bx-line" }, `${have >= c.n ? "✔" : "■"} ${nameOf(rules, c.id)} : ${have} / ${c.n} `,
+      return h("p", { class: "bx-line" }, `${have >= c.n ? "✔" : "■"} ${wordOf(rules, c.id)} : ${have} / ${c.n} `,
         ...(bag ? [button(`Déposer ${bag.n}`, { load: c.id }, () => act({ type: "deposit", id: p.id, item: c.id, n: bag.n }))] : []));
     }),
     ...(goods.length > 1 ? [button("Tout déposer", { load: "all" }, () => goods.forEach((g) => act({ type: "deposit", id: p.id, item: g.id, n: g.n })))] : []),
@@ -71,7 +71,7 @@ export function beastRows(s: GameState, rules: Rules, p: Placed, act: (a: Action
   else if (n < PAIR) rows.push(line(say(rules, "no_beasts")));
   else rows.push(line(`Allure de l'enclos : ${pc(herdFactor(def, p))}`));
   if (n + PAIR > herd.max) return rows;
-  const price = herd.buy.map((c) => `${c.n} ${nameOf(rules, c.id)}`).join(", ");
+  const price = herd.buy.map((c) => `${c.n} ${wordOf(rules, c.id)}`).join(", ");
   const wild = catchable(s, herd, centerOf(p)).length;
   const button = (how: "catch" | "buy", text: string) =>
     h("button", { type: "button", class: "bx-change", dataset: { change: how }, onclick: () => act({ type: "stock", id: p.id, how }) }, text);

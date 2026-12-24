@@ -10,9 +10,9 @@ import { currentObjective } from "@iso-engine/game/objectives.ts";
 import { waitingStage } from "@iso-engine/game/building.ts";
 import { difficultyOf } from "@iso-engine/game/difficulty.ts";
 import { lessonColour } from "@iso-engine/game/research.ts";
-import { feteAsked, shopClosed } from "@iso-engine/game/street.ts";
+import { feteAsked, feteMinutes, shopClosed } from "@iso-engine/game/street.ts";
 import { stockOf } from "@iso-engine/game/roads.ts";
-import { buildOf, givesItem, nameOf, unlockOf } from "@iso-engine/game/rules.ts";
+import { buildOf, givesItem, nameOf, unlockOf, wordOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, Condition, GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import { depotsFull } from "./alerts.ts";
 import { guide, type Guide } from "./tutorial.ts";
@@ -55,7 +55,7 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
   const maker = makers.find((b) => s.placed.some((p) => p.build === b.id && p.built)) ?? makers.find((b) => open.includes(b));
   // picked here and there while cutting or cueing something common: better told than one rare plant far away (roots)
   const common = rules.harvest.find((h) => h.find?.id === item)?.gives?.id;
-  if (common && (!maker || n - have <= BY_HAND)) return { ...count, line: `Ramasse : ${nameOf(rules, common)}, pour trouver : ${name}`, item: common, key: "click" };
+  if (common && (!maker || n - have <= BY_HAND)) return { ...count, line: `Ramasse : ${wordOf(rules, common)}, pour trouver : ${name}`, item: common, key: "click" };
   if (byHand && (!maker || n - have <= BY_HAND)) return { ...count, line: `Ramasse : ${name} (suis la flèche)`, item, key: "click" };
   const recipe = rules.recipes.find((r) => r.out.id === item && !r.optional && (!r.needs || s.unlocks.includes(r.needs)));
   if (recipe && depth < MAX_DEPTH) {
@@ -85,7 +85,7 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
   if (byHand) return { ...count, line: `Ramasse : ${name} (suis la flèche)`, item, key: "click" };
   if (makers[0] && depth < MAX_DEPTH) return build(s, rules, makers[0].id, depth + 1);
   const found = rules.harvest.find((h) => h.find?.id === item)?.gives?.id;
-  if (found) return { ...count, line: `Ramasse : ${nameOf(rules, found)}, pour trouver : ${name}`, item: found, key: "click" };
+  if (found) return { ...count, line: `Ramasse : ${wordOf(rules, found)}, pour trouver : ${name}`, item: found, key: "click" };
   return { ...count, line: `Cherche : ${name} (dehors, autour du village)` };
 }
 
@@ -107,7 +107,7 @@ function build(s: GameState, rules: Rules, id: string, depth = 0): Todo {
       if (missing && depth < MAX_DEPTH) return build(s, rules, missing.id, depth + 1);
       const shut = s.placed.find((p) => shops.some((b) => b.id === p.build) && shopClosed(s, p));
       if (shut) return shut.built ? { line: `${buildOf(rules, shut.build)!.name} : ${shopClosed(s, shut)}`, key: "click", place: shut.id, marks: [] } : build(s, rules, shut.build, depth + 1);
-      return { line: `Attends la fête de la ville, puis finis : ${name}`, have: fete.have, need: fete.need, place: site.id, marks: [] };
+      return { line: `Fête de la ville dans ${feteMinutes(s, rules)} min : elle finit ${name}`, have: fete.have, need: fete.need, place: site.id, marks: [] };
     }
     return { line: `Bâtis : ${name}`, have: Math.floor(site.progress * 100), need: 100, key: "click", place: site.id, marks: [] };
   }
@@ -161,7 +161,7 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
       const post = s.placed.find((p) => p.built && buildOf(rules, p.build)?.role === "post");
       return { line: "Trace : un sentier de ta hutte à un poste", have: s.citizens.filter((z) => z.job !== null).length, need: c.n, key: "sentier", place: post?.id, marks: [] };
     }
-    case "seen": return { line: `Marche jusqu'à : ${nameOf(rules, c.item)} (suis la flèche)`, icon: c.item, item: c.item, marks: [] };
+    case "seen": return { line: `Marche jusqu'à : ${wordOf(rules, c.item)} (suis la flèche)`, icon: c.item, item: c.item, marks: [] };
     case "canal": return { line: "Chemins, puis Canal : pars de l'eau et tire", marks: [] };
     case "viaductTrain": return { line: "Relie des rails aux deux bouts du viaduc, puis fais partir un train", marks: [] };
     case "highBridge": return { line: "Chemins, puis Pont haut : trace d'une rive à l'autre", marks: [] };

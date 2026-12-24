@@ -1,4 +1,5 @@
 /** Why a link between towns carries nothing right now, in the player's words. Pure. */
+import { ofThing } from "@iso-engine/game/french.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { levelOf } from "@iso-engine/game/towns.ts";
 import { SPECIALITY } from "@iso-engine/game/townLife.ts";
@@ -12,7 +13,7 @@ export function linkBlocked(s: GameState, rules: Rules, l: Link): string | null 
   const town = (id: number) => s.towns?.find((t) => t.id === id);
   // 0 is the camp: what lies in its reserves
   const from = l.a === 0 ? s.placed.filter((p) => p.built).flatMap((p) => p.store) : town(l.a)?.stock ?? [];
-  if (!count(from, l.item)) return `Bloquée : pas de ${nameOf(rules, l.item)} au départ.`;
+  if (!count(from, l.item)) return `Bloquée : pas ${ofThing(nameOf(rules, l.item))} au départ.`;
   const to = town(l.b);
   if (!to) return null;
   const level = levelOf(rules, to.level), next = levelOf(rules, to.level + 1);

@@ -8,7 +8,7 @@ import { nameOf } from "@iso-engine/game/rules.ts";
 import { groupAt } from "@iso-engine/game/roadTrips.ts";
 import { cannotSend, type Destination, destinations, giftSeconds, groupSize, jobless, villageGoods, villageRank } from "@iso-engine/game/settlers.ts";
 import { SPECIALITY, TOWN_RANKS, townRank } from "@iso-engine/game/townLife.ts";
-import { feteAsked, shopClosed, SHOPS } from "@iso-engine/game/street.ts";
+import { feteAsked, feteMinutes, shopClosed, SHOPS } from "@iso-engine/game/street.ts";
 import { h } from "../../dom.ts";
 import type { WindowHost } from "../dock/windows.ts";
 import { iconUrl } from "../icons.ts";
@@ -43,7 +43,7 @@ function feteRows({ state, rules }: WindowHost): HTMLElement[] {
   });
   return [
     row(h("b", {}, "La ville veut une fête !")),
-    row(h("progress", { attrs: { max: String(fete.need), value: String(fete.have) } }), h("span", {}, ` ${fete.have}/${fete.need}`)),
+    row(h("progress", { attrs: { max: String(fete.need), value: String(fete.have) } }), h("span", {}, ` ${fete.have}/${fete.need}, encore ${feteMinutes(state, rules)} min`)),
     ...shops,
     row(h("span", { class: "dk-muted" }, "Plus de boutiques ouvertes, fête plus vite.")),
   ];

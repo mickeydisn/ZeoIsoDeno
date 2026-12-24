@@ -2,7 +2,7 @@
 /** The pieces the strips are made of: one card (picture, name, one line), its price, its reason when it is closed. */
 import { h } from "../../../../../../libs/web/dom.ts";
 import { count } from "@iso-engine/game/inventory.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { nameOf, wordOf } from "@iso-engine/game/rules.ts";
 import type { GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
 import { icon, type IconName, picture } from "../icons.ts";
@@ -51,7 +51,7 @@ export function price(s: GameState, rules: Rules, cost: Stack[]): HTMLElement {
 /** "Il manque 4 Bois, 2 Pierre", or "". */
 export function missing(s: GameState, rules: Rules, cost: Stack[]): string {
   const list = cost.map((c) => ({ id: c.id, n: c.n - count(s.inventory, c.id) })).filter((c) => c.n > 0);
-  return list.length ? `Il manque ${list.map((c) => `${c.n} ${nameOf(rules, c.id)}`).join(", ")}` : "";
+  return list.length ? `Il manque ${list.map((c) => `${c.n} ${wordOf(rules, c.id)}`).join(", ")}` : "";
 }
 
 /** A big round button at the head of a strip. */

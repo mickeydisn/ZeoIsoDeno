@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The window "Plans": prefabs, saved quarters (capture, place, delete) and the sites waiting for pieces. */
 import { h } from "../../dom.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { wordOf } from "@iso-engine/game/rules.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
 import { prefabsOpen } from "@iso-engine/game/blueprint.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
@@ -62,7 +62,7 @@ export const plansWindow: WindowDef = {
         button("Poser", () => place(p.name, (x, y) => host.act({ type: "usePlan", name: p.name, x, y })), "pl-use"),
         button("Supprimer", () => (host.act({ type: "deletePlan", name: p.name }), again()), "pl-delete"))),
       sites.length ? h("h3", {}, "Chantiers en attente de pièces") : null,
-      ...sites.map((p) => row(rules.builds.find((b) => b.id === p.build)?.name ?? p.build, p.due!.map((d) => `${d.n} ${nameOf(rules, d.id)}`).join(", "), button("Voir", () => host.look(p.x, p.y)))),
+      ...sites.map((p) => row(rules.builds.find((b) => b.id === p.build)?.name ?? p.build, p.due!.map((d) => `${d.n} ${wordOf(rules, d.id)}`).join(", "), button("Voir", () => host.look(p.x, p.y)))),
     ];
   },
 };

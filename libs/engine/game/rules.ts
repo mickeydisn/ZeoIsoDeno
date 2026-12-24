@@ -10,6 +10,7 @@
  * Same pattern as the city config (@iso-engine/generator/city/conf.ts).
  * Pure: the editor app, the server and the game share it.
  */
+import { fillFrench, small } from "./french.ts";
 import { CANAL_TEXTS } from "./canalTexts.ts";
 import { BRIDGE_TEXTS, GRADE_TEXTS } from "./grade.ts";
 import { TOOL_FAMILIES } from "./tools.ts";
@@ -619,6 +620,8 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
 
 export const itemOf = (rules: Rules, id: string) => rules.items.find((i) => i.id === id);
 export const nameOf = (rules: Rules, id: string) => itemOf(rules, id)?.name ?? id;
+/** The same inside a sentence: "3 acier" (french.ts). */
+export const wordOf = (rules: Rules, id: string) => small(nameOf(rules, id));
 /** The builds by id, made once per list: the steps of a big town ask hundreds of thousands of times a second. */
 const builds = new WeakMap<Rules["builds"], { n: number; byId: Map<string, Rules["builds"][number]> }>();
 export function buildOf(rules: Rules, id: string): Rules["builds"][number] | undefined {
@@ -683,5 +686,5 @@ export function harvestRuleFor(rules: Rules, sheet: string, label: string): Harv
 /** The text of a code with its `{name}` holes filled. A code the file lacks shows as itself. */
 export function say(rules: Rules, code: string, vars: Record<string, string | number> = {}): string {
   const text = rules.texts[code] ?? ({ ...GRADE_TEXTS, ...BRIDGE_TEXTS, ...CANAL_TEXTS } as Record<string, string>)[code] ?? code;
-  return text.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : ""));
+  return fillFrench(text, vars);
 }

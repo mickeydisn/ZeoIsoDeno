@@ -6,7 +6,7 @@
  */
 import "../../play/saves.ts";
 import { clockOf, clockText } from "@iso-engine/game/clock.ts";
-import { checkRules, nameOf, say as sayRule } from "@iso-engine/game/rules.ts";
+import { checkRules, nameOf, say as sayRule, wordOf } from "@iso-engine/game/rules.ts";
 import type { Action, GameEvent, PathKind, Point, Rules } from "@iso-engine/game/types.ts";
 import { pathBill } from "@iso-engine/game/roads.ts";
 import { rowPlaces } from "@iso-engine/game/townLaying.ts";
@@ -237,7 +237,7 @@ class TrialGame {
     if (over && this.hand === "path") return this.hud.tip(this.pathTip(), this.mouse.x, this.mouse.y);
     if (!over || this.hand) return this.hud.tip(null);
     if (def) this.hud.tip({ name: def.name, gives: "", hint: "Clic : ouvrir", far: false, item: null }, this.mouse.x, this.mouse.y);
-    else if (treeAt(at.x, at.y)) this.hud.tip({ name: "Arbre", gives: `Donne 3 ${nameOf(this.rules, "wood")}`, hint: "Tenir le clic : couper", far: false, item: "wood" }, this.mouse.x, this.mouse.y);
+    else if (treeAt(at.x, at.y)) this.hud.tip({ name: "Arbre", gives: `Donne 3 ${wordOf(this.rules, "wood")}`, hint: "Tenir le clic : couper", far: false, item: "wood" }, this.mouse.x, this.mouse.y);
     else this.hud.tip(null);
   }
 

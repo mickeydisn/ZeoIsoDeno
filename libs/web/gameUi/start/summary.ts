@@ -1,5 +1,5 @@
 /** "Where I was": the lines shown before a saved game is taken up again. Pure. */
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { wordOf } from "@iso-engine/game/rules.ts";
 import { difficultyOf } from "@iso-engine/game/difficulty.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 
@@ -19,7 +19,7 @@ export function whereIWas(s: GameState, rules: Rules, name: string): string[] {
   }
   if (s.queue[0]) {
     const r = rules.recipes.find((x) => x.id === s.queue[0].recipe);
-    if (r) lines.push(`Fabrication en cours : ${nameOf(rules, r.out.id)}`);
+    if (r) lines.push(`Fabrication en cours : ${wordOf(rules, r.out.id)}`);
   }
   return lines;
 }

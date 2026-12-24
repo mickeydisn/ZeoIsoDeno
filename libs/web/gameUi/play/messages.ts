@@ -2,7 +2,7 @@
  * What the game says when something happens: from the events of the rules to the words, banners and sounds of the
  * player. Pure: `saidOf` only answers what to say, the screen says it.
  */
-import { nameOf, say } from "@iso-engine/game/rules.ts";
+import { nameOf, say, wordOf } from "@iso-engine/game/rules.ts";
 import { GRADE_NAMES } from "@iso-engine/game/skills.ts";
 import { SETTLERS, TOWN_RANKS } from "@iso-engine/game/townLife.ts";
 import type { GameEvent, GameState, Rules } from "@iso-engine/game/types.ts";
@@ -68,7 +68,7 @@ export function saidOf(e: GameEvent, s: GameState, rules: Rules): Said[] {
       return l ? [line(`Liaison créée : ${town(l.a)?.name ?? "le camp"} vers ${town(l.b)?.name ?? "le camp"} (${nameOf(rules, l.item)}).`, "good")] : [];
     }
     case "linkArrived":
-      return [line(`Première livraison : ${e.n} × ${nameOf(rules, e.item)} arrivent ${e.to === 0 ? "au camp" : `à ${town(e.to)?.name ?? "la ville"}`}.`, "good")];
+      return [line(`Première livraison : ${e.n} × ${wordOf(rules, e.item)} arrivent ${e.to === 0 ? "au camp" : `à ${town(e.to)?.name ?? "la ville"}`}.`, "good")];
     case "townRank": {
       const t = town(e.id);
       return [...t ? [banner(`${t.name} : ${TOWN_RANKS[e.rank][0]}`, e.rank === 2 ? "Sa spécialité commence" : "Elle grandit")] : [], bell];
@@ -91,7 +91,7 @@ export function saidOf(e: GameEvent, s: GameState, rules: Rules): Said[] {
       return who ? [line(`${who.name} est ${GRADE_NAMES[e.grade]} ! ${"★".repeat(e.grade + 1)}`, "good")] : [];
     }
     case "villageGift":
-      return [line(`Charrette : ${e.n} × ${nameOf(rules, e.item)}`, "good")];
+      return [line(`Charrette : ${e.n} × ${wordOf(rules, e.item)}`, "good")];
     case "ageUp":
       return [line(rules.ages.find((a) => a.id === e.age)?.name ?? "", "good")];
     default:

@@ -5,7 +5,7 @@
 import { canalPrice, type CanalPlan } from "../../../../../libs/engine/game/canal.ts";
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
 import { stockOf } from "../../../../../libs/engine/game/roads.ts";
-import { nameOf, say } from "../../../../../libs/engine/game/rules.ts";
+import { nameOf, say, wordOf } from "../../../../../libs/engine/game/rules.ts";
 import { reduce } from "../../../../../libs/engine/game/state.ts";
 import { widen } from "../../../../../libs/engine/game/streetWidth.ts";
 import type { Point, Rules, WorldView } from "../../../../../libs/engine/game/types.ts";
@@ -83,7 +83,7 @@ export class WaysTool extends RouteTool {
     }
     const { plan, refused, price } = this.tried!, n = plan.dug.length || this.tried!.tiles.length;
     const bridges = on && plan.crossed.length ? [`${plan.crossed.length > 1 ? `${plan.crossed.length} ponts se font tout seuls` : "Un pont se fait tout seul"}${this.high || plan.crossed.every((t) => t.high) ? ", assez haut pour les bateaux" : ""}`] : [];
-    const cost = price.length ? `Coût : ${price.map((l) => `${l.n} ${nameOf(rules, l.id)} (tu en as ${stockOf(st, rules, l.id)})`).join(" · ")}` : "";
+    const cost = price.length ? `Coût : ${price.map((l) => `${l.n} ${wordOf(rules, l.id)} (tu en as ${stockOf(st, rules, l.id)})`).join(" · ")}` : "";
     hud.tip({ name: `${on ? "Canal" : "Reboucher"} · ${say(rules, "ui_route_cells", { n })}`, gives: cost, more: bridges, hint: refused, far: !!refused, item: null }, mx, my);
   }
 

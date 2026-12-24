@@ -2,7 +2,7 @@
  * The big moments, in data only (no page): first hut, 10, 25, 50 and 100 people, a new age, a feast
  * after a wish granted. Each one is a short banner with pictures of what it brings; nothing is paused.
  */
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { wordOf } from "@iso-engine/game/rules.ts";
 import type { GameEvent, GameState, Rules } from "@iso-engine/game/types.ts";
 
 export interface Moment {
@@ -27,8 +27,8 @@ export function momentsOf(events: readonly GameEvent[], s: GameState, rules: Rul
     else if (e.type === "built" && rules.builds.find((b) => b.id === e.build)?.houses && homes() === 1) add("Premier toit !", "Des habitants vont venir.", [], [e.build]);
     else if (e.type === "citizenArrived" && PEOPLE.includes(s.citizens.length)) add(`${s.citizens.length} habitants !`, "Le village est en fête.");
     else if (e.type === "ageUp") add(rules.ages.find((a) => a.id === e.age)?.name ?? "Nouvel âge", "Nouveau :", [], e.builds.slice(0, 8));
-    else if (e.type === "outingDone") add(e.plan ? "Plan trouvé !" : e.kind === "lost" ? "Retrouvé : fête !" : "Bien joué !", e.plan ?? `+${e.n} ${nameOf(rules, e.item)}`, [e.item]);
-    else if (e.type === "visitDone") add(e.kind === "wish" ? "Fête au village !" : e.kind === "trade" ? "Marché conclu" : "Cadeau reçu", `+${e.n} ${nameOf(rules, e.item)}`, [e.item]);
+    else if (e.type === "outingDone") add(e.plan ? "Plan trouvé !" : e.kind === "lost" ? "Retrouvé : fête !" : "Bien joué !", e.plan ?? `+${e.n} ${wordOf(rules, e.item)}`, [e.item]);
+    else if (e.type === "visitDone") add(e.kind === "wish" ? "Fête au village !" : e.kind === "trade" ? "Marché conclu" : "Cadeau reçu", `+${e.n} ${wordOf(rules, e.item)}`, [e.item]);
   }
   return out;
 }

@@ -18,11 +18,11 @@ Deno.test("repair: a path missing on the side of the home says so", () => {
 });
 
 Deno.test("repair: an empty entrance names what is missing", () => {
-  assertEquals(shortWhy(rules, { workshop: { in: [{ id: "stone", n: 1 }] } } as never, flow("input_empty")), "Il manque : Pierre.");
+  assertEquals(shortWhy(rules, { workshop: { in: [{ id: "stone", n: 1 }] } } as never, flow("input_empty")), "Il manque : pierre.");
 });
 
 const world = {
-  items: [], unlocks: [], ages: [], recipes: [],
+  items: [], unlocks: [], ages: [], recipes: [], settings: {},
   builds: [{ id: "hut", age: 1, houses: 2, role: "home", cost: [] }, { id: "post", role: "post", places: 2, cost: [] }],
 } as unknown as Rules;
 const post = { id: 2, build: "post", built: true, x: 0, y: 0, cells: [{ x: 0, y: 0 }], store: [], conf: { crew: 1 } } as never;

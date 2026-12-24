@@ -136,6 +136,7 @@ async function building(def: BuildDef): Promise<void> {
       told.push(`stage ${now?.stage}/${def.stages.length} ${Math.round((now?.progress ?? 0) * 100)} %`);
     }
   }
+  if (!done && def.fete) done = await feast(q, told);
   if (!done) return await p.shot(`${def.id}-notbuilt`), say(false, def.id, "placed, not built:", (await find(q.id))?.progress ?? "", read(await words("[data-dialog=building]")), told.join("; "));
   const moved = !q.cells.some((x) => spot.cells.some((y) => x.x === y.x && x.y === y.y));
   const laid = spot.road.length && !moved ? await drag(spot.road) : 0;
@@ -167,6 +168,25 @@ async function building(def: BuildDef): Promise<void> {
   await p.page.keyboard.press("Escape");
   const ok = !/-> 0|no button/.test(crew) && !text.startsWith("NO WINDOW") && !CODE.test(text) && !told.some((t) => t.startsWith("RAW"));
   say(ok, def.id, `placed${why ? ` (beside: ${why})` : ""}, built, path ${laid}/${spot.road.length}${crew}`, read(text), told.join("; "));
+}
+
+/** The great work waits for the feast of the town: what the player reads on the card, on the site and in the window of the town, then the wait itself (its time is given). */
+async function feast(q: Placed, told: string[]): Promise<boolean> {
+  await p.shot("feast-asked");
+  const card = () => p.ask("(document.querySelector('.jeu-todo, [class*=todo], .jeu-quests')?.innerText ?? '').replace(/\\s+/g, ' ')");
+  const age = (await state()).age, from = await p.ask("__jeu.session.state.time");
+  told.push(`asked: ${read(await card())}`);
+  const m = middle(q.cells);
+  await p.mouse(m.x, m.y, 0.2), await wait(700);
+  told.push(`site: ${read(await p.ask("(document.querySelector('.jeu-tip, .tip, [class*=tooltip]')?.innerText ?? '').replace(/\\s+/g, ' ')"))}`);
+  for (let i = 0; i < 90 && !(await find(q.id))?.built; i++) {
+    await pass(15), await wait(120);
+    if (i === 6) await p.shot("feast-half"), told.push(`later: ${read(await card())}`);
+  }
+  const now = await state(), done = !!now.placed.find((x) => x.id === q.id)?.built;
+  told.push(`feast: ${Math.round((now.time - from) / 60)} min of game, age ${age} -> ${now.age}`);
+  await wait(1200), await p.shot("feast-done");
+  return done;
 }
 
 /** The button held on a site until it stands, or until its stage is over. */

@@ -4,9 +4,9 @@
  */
 import { placesOf, type BuildingFlow } from "@iso-engine/game/flows.ts";
 import { count } from "@iso-engine/game/inventory.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
+import { wordOf } from "@iso-engine/game/rules.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
-import { wantedOf } from "@iso-engine/game/conf.ts";
+import { askedOf, wantedOf } from "@iso-engine/game/conf.ts";
 import { centerOf, route } from "@iso-engine/game/graph.ts";
 import { dist } from "@iso-engine/game/common.ts";
 import { bedsOf } from "@iso-engine/game/walking.ts";
@@ -65,7 +65,7 @@ export function shortWhy(rules: Rules, def: BuildDef | undefined, f: BuildingFlo
   if (!f.why) return def?.role === "depot" ? "Tout va bien." : "Ça travaille.";
   if (f.why.code === "input_empty") {
     const item = def?.workshop?.in[0]?.id;
-    return item ? `Il manque : ${nameOf(rules, item)}.` : "Il manque quelque chose.";
+    return item ? `Il manque : ${wordOf(rules, item)}.` : "Il manque quelque chose.";
   }
   return SHORT[f.why.code] ?? "Quelque chose coince.";
 }
@@ -79,7 +79,7 @@ export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed)
     const b = open.find(test);
     return b ? { label, fix: { do: "build", build: b.id } } : null;
   };
-  const wanted = wantedOf(def, p), crew = s.citizens.filter((z) => z.job === p.id).length;
+  const crew = s.citizens.filter((z) => z.job === p.id).length, wanted = askedOf(rules, def, p, crew);
   const free = s.citizens.some((z) => z.job === null);
   // said only when the click gives one at once: somebody is free and a place is open
   const more: Repair = { label: "Ajouter un habitant", fix: { do: "set", id: p.id, set: { crew: wanted + 1 } } };

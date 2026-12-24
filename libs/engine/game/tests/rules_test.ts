@@ -77,6 +77,6 @@ Deno.test("rules: the most precise harvest rule wins", () => {
 });
 
 Deno.test("rules: say fills the holes and shows an unknown code as itself", () => {
-  assertEquals(say(rules, "not_enough", { item: "Bois", need: 3, have: 1 }), "Pas assez de Bois : il en faut 3, tu en as 1.");
+  assertEquals(say(rules, "not_enough", { item: "Bois", need: 3, have: 1 }), "Pas assez de bois : il en faut 3, tu en as 1.");
   assertEquals(say(rules, "no_such_code"), "no_such_code");
 });
