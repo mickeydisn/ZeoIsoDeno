@@ -70,6 +70,7 @@ export class GameIso extends PlayController {
     });
     this.client = client;
     this.trail = route;
+    this.hand.extending.join = true; // a new building gets its short path by itself
     this.view.cold = (at) => scene.cold(at);
     // a path or a rail moves the earth under it; asked of the land shown, which changes with the game
     this.view.grade = route.earthworks = (kind, tiles, s, o) => scene.gradedLand.view.grade!(kind, tiles, s, o);

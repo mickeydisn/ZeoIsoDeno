@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert";
-import { linkTiles, noPathNear } from "../placeAdvice.ts";
+import { joinTiles, linkTiles, noPathNear } from "../placeAdvice.ts";
 import { route } from "../graph.ts";
-import type { BuildDef, GameState } from "../types.ts";
+import type { BuildDef, GameState, Rules } from "../types.ts";
 
 const state = (paths: Record<string, string>) => ({ paths }) as unknown as GameState;
 const post = { role: "post" } as BuildDef, decor = { role: "decor" } as BuildDef;
@@ -23,4 +23,16 @@ Deno.test("the tiles that link two buildings: the shortest way, around what is i
   assert(route(s as unknown as GameState, 1, 2), "the graph sees the two linked");
   assertEquals(linkTiles(from, to, () => false), null);
   assertEquals(linkTiles(from, [{ x: 90, y: 0 }], () => true), null, "too far");
+});
+
+Deno.test("a new building joins the paths that serve another one, not a piece of path left alone", () => {
+  const rules = { builds: [{ id: "hut", role: "home" }, { id: "post", role: "post" }] } as unknown as Rules;
+  const at = (id: number, build: string, x: number, y: number) => ({ id, build, cells: [{ x, y }] });
+  const s = { placed: [at(1, "hut", 0, 0), at(2, "post", 8, 0)], paths: { "7,0": "earth", "6,0": "earth", "2,2": "earth" } } as unknown as GameState;
+  const tiles = joinTiles(s, rules, 1, () => true)!;
+  assertEquals(tiles.length, 5, JSON.stringify(tiles));
+  const joined = { ...s, paths: { ...s.paths, ...Object.fromEntries(tiles.map((t) => [`${t.x},${t.y}`, "earth"])) } } as GameState;
+  assert(route(joined, 1, 2), "its people can walk to the post");
+  assertEquals(joinTiles(joined, rules, 1, () => true), [], "nothing more to lay");
+  assertEquals(joinTiles({ ...s, paths: {} }, rules, 1, () => true), null, "no path in the village yet");
 });
