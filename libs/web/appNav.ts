@@ -66,7 +66,7 @@ export const APP_LINKS: readonly AppLink[] = [
     icon: "🌍",
     name: "World",
     path: "/game-world/",
-    hint: "Saved worlds: navigate a map config and its saved tiles",
+    hint: "Look at your saved games from above (read only)",
     section: "Game",
   },
   {

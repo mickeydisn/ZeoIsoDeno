@@ -82,9 +82,8 @@ function rule(a: string, b: string, f: string): string | null {
   // R4: an app never imports another app.
   if (top(a) === "apps" && top(b) === "apps") return "R4 no app -> app";
   // R5: only the game pages reach iso-game, and only protocol/ + runtime/.
-  // game-world runs the same engine in a top-down editor view (apps/game-world/.agent/MASTER-PLAN.md).
   if (top(a) === "apps" && top(b) === "iso-game") {
-    const gameApp = a === "apps/game-iso" || a === "apps/game-iso2" || a === "apps/game-world";
+    const gameApp = a === "apps/game-iso" || a === "apps/game-iso2";
     if (gameApp && ["iso-game/protocol", "iso-game/runtime"].includes(b)) return null;
     if (gameApp && isTest(f)) return null;
     return "R5 only the game pages reach the game: protocol/runtime (2D), 3d (3D)";

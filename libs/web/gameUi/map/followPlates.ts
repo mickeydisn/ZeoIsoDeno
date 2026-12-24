@@ -13,7 +13,7 @@ import { FAMILY, footprint, groundColor, landOf, marksOf, oreColor, PLATE, plate
 const KEPT = 260;
 /** Px of a tile: sharp on a close map of a screen with 2 px for one. */
 const SCALE = 8;
-const PATH: Record<string, string> = { gravel: "#cfc4ae", stone: "#c9ced6", flagstone: "#d8dbe0", asphalt: "#5b5e66", rail: "#3a2f2a", erail: "#3a2f2a", strap: "#7c5a36", belt: "#4a4d57" };
+export const PATH: Record<string, string> = { gravel: "#cfc4ae", stone: "#c9ced6", flagstone: "#d8dbe0", asphalt: "#5b5e66", rail: "#3a2f2a", erail: "#3a2f2a", strap: "#7c5a36", belt: "#4a4d57" };
 const EARTH = "#f0d7a0", PLANKS = "#a8713d", EDGE = "#2b2622";
 
 type Ctx = CanvasRenderingContext2D;
@@ -69,7 +69,7 @@ export function drawBuilt(g: Ctx, s: GameState, rules: Rules, x0: number, y0: nu
   g.globalAlpha = 1;
 }
 
-function drawPlant(g: Ctx, p: PlantSeen, x: number, y: number, snow: boolean): void {
+export function drawPlant(g: Ctx, p: Pick<PlantSeen, "sheet" | "label">, x: number, y: number, snow: boolean): void {
   if (p.label.startsWith("vox_ore_")) {
     g.fillStyle = "rgba(43, 38, 34, .5)";
     g.fillRect(x - 0.5, y - 0.5, 1, 1);

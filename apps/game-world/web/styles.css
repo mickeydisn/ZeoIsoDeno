@@ -1,70 +1,72 @@
-/* =====================================================================
-   World. Tokens, controls, header, workspace columns and their sections
-   (.insp-sec): lib/css/base.css. Map canvas: lib/css/mapView.css.
-   Here only the app's own.
-   1. density   2. workspace widths   3. new world, tile   4. world
-   Map filters panel: lib/css/mapView.css.
-   ===================================================================== */
+/* World: a viewer. Tokens, controls and header: lib/css/base.css. Here: the three columns, lists, card, map overlays. */
+:root { --font-size: 13px; --control-h: 30px; --control-pad: 8px; }
 
-/* ---------- 1. density ---------- */
-:root {
-  --font-size: 13px;
-  --control-h: 30px;
-  --control-pad: 8px;
+.world-space { display: grid; grid-template-columns: 240px minmax(0, 1fr) 240px; min-height: 0; }
+.saves, .legend { overflow-y: auto; padding: 10px; background: var(--surface); min-height: 0; }
+.saves { border-right: 1px solid var(--line); }
+.legend { border-left: 1px solid var(--line); }
+.hint, .legend-note, .empty-line { color: var(--muted); font-size: 12px; margin: 6px 0; }
+
+/* saves */
+.save-group { margin-bottom: 14px; }
+.save-group h2 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+button.save { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; margin-bottom: 4px; padding: 6px 8px; text-align: left; white-space: normal; }
+button.save span { font-weight: 400; font-size: 11.5px; color: var(--muted); }
+button.save.auto { border-style: dashed; }
+button.save[aria-current="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.play-link { color: var(--accent); font-size: 12px; }
+.file-open { width: 100%; }
+
+/* map */
+.stage { position: relative; overflow: hidden; min-width: 0; }
+#map { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#map:active { cursor: grabbing; }
+.zoom { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 4px; }
+.zoom button { min-width: 34px; background: var(--surface); }
+.where { position: absolute; right: 10px; bottom: 10px; padding: 3px 8px; border-radius: 6px; background: rgba(16, 18, 13, .82); font-size: 11.5px; pointer-events: none; }
+.where:empty { display: none; }
+.tip { position: absolute; max-width: 240px; padding: 4px 8px; border-radius: 6px; background: rgba(16, 18, 13, .92); border: 1px solid var(--line); font-size: 12px; pointer-events: none; }
+.empty-map { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 20px; }
+.empty-map[hidden], .card-panel[hidden], .tip[hidden] { display: none; }
+
+/* card */
+.card-panel { position: absolute; top: 10px; right: 10px; width: min(300px, calc(100% - 20px)); max-height: calc(100% - 60px); overflow-y: auto; padding: 10px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+.card-panel header { display: flex; align-items: center; gap: 10px; }
+.card-panel header div { flex: 1; min-width: 0; }
+.card-panel h2 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.card-panel header p { color: var(--muted); font-size: 12px; }
+.card-close { align-self: flex-start; min-height: 26px; }
+.card-panel dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; margin: 10px 0; }
+.card-panel dt { color: var(--muted); }
+.card-panel dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.card-links { display: flex; flex-direction: column; gap: 4px; }
+.card-links .btn { justify-content: flex-start; white-space: normal; }
+
+/* legend */
+.layer { margin-bottom: 8px; }
+.layer-head { display: flex; align-items: center; gap: 6px; }
+.layer-name { flex: 1; justify-content: space-between; gap: 8px; white-space: normal; text-align: left; }
+.layer small { color: var(--muted); font-weight: 400; }
+.type-row { display: flex; width: 100%; justify-content: flex-start; gap: 7px; margin-top: 2px; padding: 2px 6px; min-height: 26px; background: transparent; border-color: transparent; font-weight: 400; white-space: normal; text-align: left; }
+.type-row span:nth-child(2) { flex: 1; min-width: 0; }
+.type-row[aria-pressed="true"] { border-color: #ff3df0; background: rgba(255, 61, 240, .12); }
+.swatch { flex: none; display: inline-flex; width: 20px; height: 20px; padding: 2px; border-radius: 5px; background: var(--c); }
+.swatch img { width: 100%; height: 100%; object-fit: contain; border-radius: 3px; background: rgba(250, 246, 234, .85); }
+.swatch.big { width: 44px; height: 44px; padding: 3px; border-radius: 8px; }
+
+/* search */
+.search { position: relative; }
+.search input { width: 270px; max-width: 60vw; }
+.results { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; width: 100%; max-height: 50vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 4px; }
+.results[hidden] { display: none; }
+.results button { display: flex; justify-content: space-between; gap: 8px; width: 100%; border-color: transparent; background: transparent; text-align: left; white-space: normal; font-weight: 500; }
+.results small { color: var(--muted); }
+
+@media (max-width: 1100px) {
+  .world-space { grid-template-columns: 196px minmax(0, 1fr) 200px; }
+  .saves, .legend { padding: 7px; }
 }
-.muted { color: var(--muted); }
-.warn-line { color: var(--warn); font-size: 12px; margin: 6px 0 0; }
-.ico-btn { min-height: 24px; height: 24px; padding: 0 7px; font-size: 12px; }
-.swatch { display: inline-block; width: 12px; height: 22px; border-radius: 3px; flex: none; vertical-align: middle; }
-.swatch.sm { width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
-
-/* ---------- 2. workspace widths ---------- */
-.workspace { --side-w: 290px; --insp-w: 320px; }
-
-/* ---------- 3. sidebar ---------- */
-#newForm .field { margin-bottom: 6px; }
-#newForm input:invalid:not(:placeholder-shown) { border-color: var(--danger); }
-
-.tile-h { display: flex; align-items: center; gap: 8px; }
-.tile-h .hint { margin-left: auto; }
-#tileBox .sec { margin-top: 2px; }
-#tileBox dl.stats { grid-template-columns: 84px 1fr; }
-.saved-line { margin: 2px 0 6px; font-size: 12px; }
-
-.engine-status { flex: none; min-width: 0; text-align: right; }
-
-/* Header: the sync bar. */
-.sync-bar { display: flex; align-items: center; gap: 10px; flex: none; }
-.sync-text { font-size: 12px; color: var(--muted); white-space: nowrap; }
-.sync-text.is-pending { color: var(--warn); }
-
-/* Toolbar over the map (.map-bar of mapView.css). */
-.tool-bar { flex-direction: column; align-items: stretch; gap: 6px; }
-.tool-row { display: flex; flex-wrap: wrap; gap: 4px; }
-.tool-row button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.tool-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.tool-opts .field.inline { margin: 0; }
-.tool-opts input[type="color"] { width: 40px; padding: 0 2px; }
-.tool-opts input[type="range"] { width: 110px; }
-
-/* Cell section. */
-.cell-stats { grid-template-columns: 70px 1fr; }
-.cell-stats input[type="number"] { width: 90px; }
-.cell-stats input[type="color"] { width: 40px; padding: 0 2px; vertical-align: middle; }
-.cell-items { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 3px; }
-.cell-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-.cell-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); }
-
-/* ---------- 4. world ---------- */
-.problems { border: 1px solid var(--warn); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 12px; color: var(--warn); margin-top: 8px; }
-.problems ul { margin: 4px 0 0; padding-left: 18px; max-height: 160px; overflow: auto; }
-.json {
-  margin: 0;
-  max-height: 220px;
-  overflow: auto;
-  padding: 6px 8px;
-  background: var(--surface-2);
-  border-radius: var(--radius-sm);
-  font: 11px/1.45 var(--mono);
-  white-space: pre;
+@media (max-width: 720px) {
+  .world-space { grid-template-columns: 1fr; grid-template-rows: auto minmax(320px, 1fr) auto; overflow-y: auto; }
+  .saves, .legend { max-height: 34vh; border: 0; }
 }

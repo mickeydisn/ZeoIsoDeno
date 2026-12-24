@@ -4,7 +4,7 @@ import { appHref, askServer } from "../../../libs/web/appNav.ts";
 import { h } from "../../../libs/web/dom.ts";
 import { colorOf, hasPicture, iconUrl } from "../../../libs/web/itemIcons.ts";
 import type { BuildDef } from "../../../libs/engine/game/types.ts";
-import { buildPicture } from "../../game-iso2/web/js/ui/buildPictures.ts";
+import { buildPicture } from "../../../libs/web/gameUi/buildPictures.ts";
 import type { Assets } from "./model/assets.ts";
 import type { Card, Flow, Picture, Rel, Section } from "./model/card.ts";
 import { TYPE_COLOR } from "./view.ts";

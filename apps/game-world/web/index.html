@@ -4,130 +4,54 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>World</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./lib/css/theme.css">
   <link rel="stylesheet" href="./lib/css/base.css">
-  <link rel="stylesheet" href="./lib/css/mapView.css">
-  <link rel="stylesheet" href="./lib/css/assetPicker.css">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./main.ts"></script>
 </head>
 <body>
-<!--
-  Header: title, Help checkbox (appShell.ts), status.
-  Left: the open world, what is loaded, the position and zoom, the filters over the map
-  (ui/inspector.ts, app.ts, libs/web/map/navMap.ts)
-  | the endless map of the world, loaded block by block, the same as the Map Generator's (libs/web/map/blockMap.ts)
-  | right: the World section (pick, new, delete, reload), the Cell (ui/cellPanel.ts: the engine's cell, editable),
-    the tile under the pointer (ui/sidebar.ts) and the keys.
-  Over the map: the toolbar (ui/toolbar.ts, tools.ts). Header: the sync bar (ui/syncBar.ts).
--->
+<!-- A read-only, top view of the saved worlds: saves (saves/saveList.ts) | map (map/) | layers (ui/legend.ts). -->
 <div class="shell">
   <header class="top">
     <div class="top-row">
       <div class="brand">
         <h1>World</h1>
-        <p>Saved worlds: a map config of iso-config/generator-map and the tiles the game saved (iso-game/map/persistence), one db per world.</p>
+        <p>Look at your saved worlds from above. Nothing is changed.</p>
       </div>
-      <div class="params sync-bar" aria-label="Server sync">
-        <span class="sync-text" id="syncText" role="status" title="The game saves in this browser. Nothing goes to the server until you push it.">All synced</span>
-        <button type="button" class="primary" id="btnSync" disabled title="Push the local changes of this world to the server">Sync to server</button>
+      <div class="params">
+        <label class="field inline" id="planetField" hidden>World <select id="planet"></select></label>
+        <div class="search">
+          <input type="search" id="search" placeholder="Find a building, a citizen, a plant…" aria-label="Find on the map" autocomplete="off">
+          <div id="results" class="results" hidden></div>
+        </div>
       </div>
       <div class="status" id="status" role="status" aria-live="polite">Loading…</div>
-      <div class="status engine-status" id="engineStatus" role="status" title="The game engine running this world">Engine: stopped</div>
     </div>
   </header>
 
-  <div class="workspace">
-    <aside class="sidebar">
-      <details class="insp-sec disclose" id="secWorld" open>
-        <summary><h2>World</h2><span class="hint" id="worldHint"></span></summary>
-        <div class="inspector-body" id="worldBox"></div>
-      </details>
-
-      <details class="insp-sec disclose" id="secLoaded">
-        <summary><h2>Loaded</h2><span class="hint">blocks in memory</span></summary>
-        <div class="inspector-body">
-          <div id="loadedBox"></div>
-          <p class="help">How many map blocks are drawn, how long one takes, and how many saved tiles were read for them.</p>
-        </div>
-      </details>
-
-      <details class="insp-sec disclose" id="secPosition" open>
-        <summary><h2>Position</h2><span class="hint">the map's centre and zoom</span></summary>
-        <div class="inspector-body">
-          <div id="mapPosition"></div>
-          <p class="help">Type a tile to centre on it, or change the pixel size. Saved area zooms to every chunk the game saved.</p>
-        </div>
-      </details>
-
-      <details class="insp-sec disclose" id="secFilters" open>
-        <summary><h2>Map filters</h2><span class="hint">drawn over the map</span></summary>
-        <div class="inspector-body">
-          <div class="filters" id="mapFilters"></div>
-          <p class="help">Tick a filter to draw it over the map. Saved, Frise, Block and Custom items show what the game saved in this world. Buildings, Cities, Entities and Changed tiles come from the game engine and appear when the map is zoomed in (256 tiles wide at most).</p>
-        </div>
-      </details>
+  <div class="world-space">
+    <aside class="saves">
+      <div id="saveList"></div>
+      <label class="btn file-open">Open a save file…<input type="file" id="file" accept=".json,application/json" hidden></label>
+      <p class="hint">An exported Iso game 2 file is only read, never stored.</p>
     </aside>
 
-    <main class="main">
-      <div class="map-bar tool-bar" id="toolbar"></div>
-      <div class="map-wrap"><canvas id="map"></canvas></div>
-      <div class="map-hover mono" id="hoverInfo">Drag to pan, wheel to zoom, click to select a tile. ↑ ↓ change the world.</div>
+    <main class="stage">
+      <canvas id="map" tabindex="0" aria-label="Map of the world. Arrows move, + and - zoom, F fits."></canvas>
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" id="zoomIn" title="Zoom in (+)">+</button>
+        <button type="button" id="zoomOut" title="Zoom out (-)">−</button>
+        <button type="button" id="zoomFit" title="Show everything (F)">Fit</button>
+      </div>
+      <div class="where mono" id="where"></div>
+      <div class="tip" id="tip" hidden></div>
+      <div class="card-panel" id="card" hidden></div>
+      <div class="empty-map" id="empty" hidden></div>
     </main>
 
-    <aside class="inspector">
-      <details class="insp-sec disclose config-sec" id="secConfig" open>
-        <summary><h2 id="configTitle">World</h2><span class="hint">data/world_data/</span></summary>
-        <div class="inspector-body">
-        <div class="config-pick"><select id="configSelect" aria-label="Current world"></select></div>
-        <p class="help">The world to show. Up and down arrow keys switch to the previous or next world. The number is how many tiles the game saved.</p>
-        <div class="btn-row">
-          <button type="button" id="btnNew" aria-expanded="false" aria-controls="newForm" title="Make a new world from a map config">New</button>
-          <button type="button" class="danger" id="btnDelete" title="Delete this world's db file">Delete</button>
-        </div>
-        <form id="newForm" autocomplete="off" hidden>
-          <label class="field">Name <input type="text" id="newName" required pattern="[A-Za-z0-9_\-]{1,64}" placeholder="letters, digits, _ and -"></label>
-          <label class="field">Map config <select id="newConfig"></select></label>
-          <label class="field">Description <input type="text" id="newDesc" maxlength="500"></label>
-          <p class="help">The map config's files are copied into the world: editing the config later does not change it.</p>
-          <div class="btn-row">
-            <button type="submit" class="primary" id="btnCreate">Create world</button>
-            <button type="button" id="btnCancelNew">Cancel</button>
-          </div>
-        </form>
-        <div class="btn-row file-actions">
-          <button type="button" id="btnReload" title="Read the worlds and the map configs again">Reload</button>
-        </div>
-        <p class="help">Delete removes the world's db file for good. The default world cannot be deleted. Reload reads the worlds and map configs from disk again.</p>
-        </div>
-      </details>
-
-      <details class="insp-sec disclose" id="secCell" open>
-        <summary><h2>Cell</h2><span class="hint" id="cellHint">the selected tile, in the engine</span></summary>
-        <div class="inspector-body">
-          <div id="cellPanel"></div>
-          <p class="help">Changes apply at once and stay in this browser until you use Sync to server. Colour, height, Block, Frise and items are editable; Reset this cell puts it back to the generated map.</p>
-        </div>
-      </details>
-
-      <details class="insp-sec disclose" id="secTile">
-        <summary><h2>Tile</h2><span class="hint" id="tileHint"></span></summary>
-        <div class="inspector-body">
-          <div id="tileBox"></div>
-          <p class="help">The generated tile under the pointer (or the selected one) and what the game saved on it. Point at the map to read a tile, click to keep it selected, Esc to let go.</p>
-        </div>
-      </details>
-
-      <details class="insp-sec disclose" id="secKeys">
-        <summary><h2>Keys</h2><span class="hint">tools</span></summary>
-        <div class="inspector-body">
-          <p class="hint" id="keysHelp"></p>
-          <p class="hint">A click applies the tool, a drag pans the map. Tools work when the map is zoomed in (256 tiles wide at most).</p>
-        </div>
-      </details>
-    </aside>
+    <aside class="legend" id="legend" aria-label="Layers"></aside>
   </div>
 </div>
-<div id="pickerHost"></div>
 </body>
 </html>
