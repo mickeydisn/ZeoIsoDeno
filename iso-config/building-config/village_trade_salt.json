@@ -1,23 +1,21 @@
 {
   "version": 1,
   "name": "Salt Trading House",
-  "description": "A half-timbered house of two heights with salt barrels in its yard: where a coast village trades.",
-  "graph": "terrace",
+  "description": "A two-storey half-timbered house with salt barrels in its yard: where a coast village trades.",
+  "graph": "cottage",
   "layers": {
     "0": { "kit3d": { "kit": "yard_crates" } },
     "F": { "kit3d": { "kit": "fence_rails", "colors": "timber" } },
     "FP": { "kit3d": { "kit": "yard_crates" } },
-    "H": { "kit3d": { "kit": "house_colombage_essai", "colors": "colombage-essai" } },
-    "H2": { "kit3d": { "kit": "house_colombage_essai", "colors": "colombage-essai", "storeys": 2 } }
+    "H": { "kit3d": { "kit": "house_colombage_essai", "colors": "colombage-essai", "storeys": 2 } }
   },
   "growth": {
     "phases": [
       { "kind": "grow", "count": 30, "target": "H", "bias": "reach", "targetFirst": true },
-      { "kind": "grow", "count": 18, "target": "H2", "bias": "reach", "targetFirst": true },
       { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
       { "kind": "close", "maxSteps": 750, "select": "edgeDistance", "margin": 3, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
     ],
-    "sizes": [{ "name": "small", "grow": 36 }]
+    "sizes": [{ "name": "small", "grow": 16 }]
   },
   "seed3d": 1
 }

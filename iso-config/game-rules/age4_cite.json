@@ -552,7 +552,7 @@
       "buildings": [
         {
           "config": "village_trade_salt",
-          "seed": 14,
+          "seed": 7,
           "size": "small",
           "dx": 7,
           "dy": 7,
@@ -597,7 +597,7 @@
       "buildings": [
         {
           "config": "village_trade_caravan",
-          "seed": 1,
+          "seed": 7,
           "size": "small",
           "dx": 7,
           "dy": 7,
