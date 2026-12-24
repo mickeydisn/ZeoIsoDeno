@@ -9,6 +9,7 @@
  */
 import { FPS_LIMITS } from "@iso-engine/core/pace.ts";
 import { h } from "../dom.ts";
+import type { PageEntry, PageMenus, PageWindow } from "./pageEntries.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
 import type { GameHost, GameStage } from "./stage.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
@@ -43,7 +44,7 @@ const STORY_FALLBACK = [
 ];
 
 type View = "loading" | "title" | "story" | "pause" | "none";
-type Modal = "settings" | "livre" | "saves" | "games" | null;
+type Modal = "settings" | "livre" | "saves" | "games" | "page" | null;
 
 export interface Menus {
   /** À appeler quand le monde est lancé (la page a fini de tout lire). */
@@ -51,9 +52,13 @@ export interface Menus {
   /** Le Livre de la civilisation : `trouver(id)` allume la page de cette trouvaille. */
   livre: { trouver(id: string): boolean; trouvees(): string[] };
   settings(): Settings;
+  /** Goes into the game as "Continuer" does, the loading bar first when the world is not drawn yet. */
+  play(): void;
+  /** A short message over the screen. */
+  say(text: string, ms?: number): void;
 }
 
-export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, enterGame: () => void, store: KeyedStore = gameStore()): Menus {
+export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, enterGame: () => void, store: KeyedStore = gameStore(), page: PageMenus = {}): Menus {
   const query = new URLSearchParams(location.search);
   const direct = query.has("direct");
 
@@ -163,6 +168,10 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   globalThis.addEventListener("zeoiso-pause", () => view === "none" && !modal && stage.mode === "player" && openPause());
   const blocking = () => leaving || view !== "none" || modal !== null || research.isOpen || orders.isOpen;
 
+  /** The page's own buttons of this screen. */
+  const own = (where: "title" | "pause") =>
+    (page.entries ?? []).filter((e) => e.where.includes(where)).map((e) => btn(e.label, () => openPage(e), "big"));
+
   // ---------- loading ----------
 
   let shown = 0;
@@ -226,6 +235,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       ...(freeSaved() ? [btn("Continuer « Tout débloqué »", () => (jeu.setFree(true), jeu.lands && onLand(jeu.lands.freeCurrent(), true), play()), "big")] : []),
       btn("Nouvelle partie", () => askKind(!!s), "big"),
       ...(jeu.lands && jeu.lands.list().length ? [btn("Mes parties", () => openModal("games"), "big")] : []),
+      ...own("title"),
       btn("Sauvegardes", () => openModal("saves"), "big"),
       btn("Paramètres", () => openModal("settings"), "big"),
       btn("Livre de la civilisation", () => openModal("livre"), "big"),
@@ -353,6 +363,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     jeu.session?.save();
     pauseMenu.replaceChildren(
       btn("Reprendre", () => resume(), "big primary"),
+      ...own("pause"),
       btn("Sauvegardes", () => openModal("saves"), "big"),
       btn("Paramètres", () => openModal("settings"), "big"),
       ...(jeu.tutorial && !jeu.tutorial.on ? [btn("Reprendre le tuto", () => {
@@ -391,6 +402,40 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   let listening: string | null = null;
   let refused = "";
 
+  /** Locked: a page window is doing something that cannot be left. */
+  let locked = false;
+  /** Which page window is shown: an answer that comes late is not put in another one. */
+  let shownPage = 0;
+
+  /** While a page window is up, the keyboard stays in it. */
+  const behind = (inert: boolean) => [title, pause].forEach((layer) => (layer.inert = inert));
+
+  function openPage(entry: PageEntry): void {
+    modal = "page";
+    listening = null;
+    const mine = ++shownPage;
+    const alive = () => modal === "page" && shownPage === mine;
+    const close = head(entry.title);
+    const win: PageWindow = {
+      alive,
+      fill(...body) {
+        if (!alive()) return false;
+        modalBox.replaceChildren(close, ...body.filter((n): n is Node => !!n));
+        return true;
+      },
+      lock(on) {
+        locked = on;
+        close.querySelector("button")!.disabled = on;
+      },
+      openSaves: () => (behind(false), openModal("saves")),
+    };
+    behind(true);
+    modalBox.replaceChildren(close);
+    modalLayer.hidden = false;
+    close.querySelector<HTMLElement>("button")!.focus({ preventScroll: true });
+    entry.open(win);
+  }
+
   function openModal(m: Exclude<Modal, null>): void {
     modal = m;
     listening = null;
@@ -400,6 +445,8 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   }
 
   function closeModal(): void {
+    if (locked) return;
+    behind(false);
     modal = null;
     listening = null;
     modalLayer.hidden = true;
@@ -752,11 +799,11 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   // ---------- the book ----------
 
   let toastTimer = 0;
-  function say(text: string): void {
+  function say(text: string, ms = 4000): void {
     toast.textContent = text;
     toast.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => (toast.hidden = true), 4000);
+    toastTimer = window.setTimeout(() => (toast.hidden = true), ms);
   }
 
   // le jeu seul : la barre de chargement couvre le monde jusqu'au titre
@@ -781,5 +828,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       trouvees: () => foundIds(keep(), worldId()),
     },
     settings: () => settings,
+    play,
+    say,
   };
 }

@@ -30,6 +30,7 @@ import { EFFECTS_LABEL, NiceEffects, SWITCH_KEY, SWITCH_NAME } from "./niceEffec
 import { Curtain } from "./curtain.ts";
 import { LandIso } from "./landIso.ts";
 import { TRAIN_PICTURES } from "./network/network.ts";
+import { saveMenu, takeUpLoaded } from "./saveMenu/saveMenu.ts";
 import { SceneIso } from "./sceneIso.ts";
 import { StageIso } from "./stageIso.ts";
 
@@ -151,7 +152,7 @@ async function start(): Promise<void> {
   client.camera.lookAt(0.5, 0.5, land.levelAt(0, 0));
 
   const enterGame = (): void => stage.loading().done ? stage.play() : void setTimeout(enterGame, 100);
-  const menus = mountMenus(stage, jeu, host, enterGame, store);
+  const menus = mountMenus(stage, jeu, host, enterGame, store, saveMenu(jeu, store));
 
   // ---------- the mouse and the keys ----------
 
@@ -179,6 +180,7 @@ async function start(): Promise<void> {
   const watch = (): void => (jeu.watchLaunch(), void requestAnimationFrame(watch));
   requestAnimationFrame(watch);
   menus.start();
+  void takeUpLoaded(jeu, menus, () => scene.mode);
   // for the browser trials
   Object.assign(globalThis, { __jeu: jeu, __iso: { scene, client, effects, stage, missing, sound, land: () => land } });
   document.body.dataset.ready = "1";

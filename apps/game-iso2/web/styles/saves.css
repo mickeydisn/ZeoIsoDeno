@@ -1,0 +1,27 @@
+/* "Sauvegarder sous…" and "Charger une partie" (js/play/saveMenu/), after menus.css and title.css */
+.zm-panel:has(.sv-list), .zm-panel:has(.sv-text) { width: min(720px, 96%); height: auto; max-height: 94%; }
+.sv-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 4px; }
+.sv-form label { flex-basis: 100%; }
+.sv-form .sv-name { flex: 1; min-width: 0; }
+.sv-status { margin: 8px 0 0; color: var(--zm-ok); overflow-wrap: anywhere; }
+.sv-status:empty { display: none; }
+.sv-status.bad { color: var(--zm-bad); }
+.sv-list { display: flex; flex-direction: column; gap: 8px; min-height: 60px; flex: 0 1 auto; padding: 4px 6px 6px 4px; }
+.zm-panel > h3 { margin: 10px 0 2px; }
+.zm-panel > h3 + .sv-list { margin-top: 4px; }
+.zm-root .zm-btn.sv-row { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 16px; border-radius: 16px; background: #4b4b4e; text-align: left; overflow-wrap: anywhere; }
+.zm-root .zm-btn.sv-row:hover { background: #5a5a5e; }
+.sv-row b { max-width: 100%; }
+.sv-row span { color: var(--zm-dim); font-weight: 400; font-size: max(13px, .85em); }
+.sv-where { margin-top: 8px; font-size: max(13px, .8em); }
+.sv-where a { color: var(--zm-gold); }
+.sv-text + .zm-menu { margin-top: 14px; }
+.sv-text { max-width: 620px; align-self: center; text-align: center; overflow-wrap: anywhere; }
+.zm-toast { box-sizing: border-box; width: max-content; max-width: 92%; text-align: center; overflow-wrap: anywhere; }
+/* the pause menu has more entries than on the other games: it scrolls when the screen is low */
+.zm-pause .zm-panel.zm-small .zm-menu { min-height: 0; overflow-y: auto; padding: 4px; }
+@media (max-height: 520px) {
+  .zm-pause .zm-panel.zm-small > h2, .zm-pause .zm-panel.zm-small > .zm-dimtext { display: none; }
+  .zm-pause .zm-panel.zm-small { width: min(620px, 94%); }
+  .zm-pause .zm-panel.zm-small .zm-menu { display: grid; grid-template-columns: 1fr 1fr; }
+}
