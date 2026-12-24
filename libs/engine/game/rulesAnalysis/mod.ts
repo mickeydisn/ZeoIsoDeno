@@ -16,7 +16,7 @@
  *
  * Codes: rules_check, dangling_reference, duplicate_id, phase_check (the reader and the references);
  * isolated_item, never_producible, never_used; unreachable_item|recipe|build|unlock|order|age,
- * unreachable_planet, dependency_cycle; goal_unachievable, goal_orphan, goal_age_order, order_unachievable, order_without_plan;
+ * unreachable_planet, dependency_cycle; goal_unachievable, goal_orphan, goal_age_order, goal_order_incomplete (info), order_unachievable, order_without_plan;
  * tutorial_dangling, tutorial_order, tutorial_unachievable, missing_text.
  *
  * Limits: what is had on one world counts for all (the hold of the rocket carries it); the land is assumed to hold every plant of `harvest`, and enough water and room; amounts, caps and

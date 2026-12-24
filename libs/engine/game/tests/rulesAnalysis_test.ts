@@ -219,3 +219,18 @@ Deno.test("analysis: a removed recipe of the game has few roots", async () => {
   sound(a);
   assert(a.stats.rootErrors < 5 && a.stats.consequences > 100, JSON.stringify(roots(a)));
 });
+
+Deno.test("analysis: a broken chain says the goal order is not fully checked, and keeps what it can tell", () => {
+  const a = run((r) => {
+    r.builds.push(build("late", { age: 2 }), build("never", { age: 9 }));
+    r.objectives = [
+      goal("g1", { type: "built", build: "never" }, "g2"),
+      goal("g2", { type: "crafted", recipe: "gone" }, "g3"),
+      goal("g3", { type: "built", build: "late" }, "g4"),
+      goal("g4", { type: "crafted", recipe: "plank" }),
+    ];
+  });
+  has(a, "goal_age_order", "g3");
+  has(a, "goal_order_incomplete");
+  assert(!found(run(() => {}), "goal_order_incomplete"));
+});

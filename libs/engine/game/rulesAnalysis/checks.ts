@@ -155,6 +155,7 @@ export function goalChecks(emit: Emit, rules: Rules, m: Model, raw: unknown) {
       // a condition that can never hold ("never:") is the objective's own fault
       causes(find, missing.filter((n) => !n.startsWith("never:")), [o.id]));
   }
+  let unchecked = 0;
   for (const planet of new Set(rules.objectives.map((o) => o.planet))) {
     for (const line of OBJECTIVE_LINES) {
       const mine = rules.objectives.filter((o) => o.line === line && o.planet === planet);
@@ -165,13 +166,17 @@ export function goalChecks(emit: Emit, rules: Rules, m: Model, raw: unknown) {
       for (const o of mine) {
         if (!chain.includes(o)) emit("error", "goal_orphan", `objective "${o.id}" (line ${line}) is never shown: the chain does not lead to it`, [o.id], undefined, gone.length ? gone : undefined);
       }
-      // a step that needs a later age than the one right after it holds that one back
-      for (let i = 1; i < chain.length; i++) {
-        const before = chain[i - 1], o = chain[i], age = ageOf(before), then = ageOf(o);
-        if (age > then) emit("warning", "goal_age_order", `objective "${before.id}" (line ${line}) needs age ${age} but holds back "${o.id}", which needs age ${then} only`, [before.id, o.id], age);
+      // a step that needs a later age than the one right after it holds that one back; the pieces of a broken
+      // chain are read too, but nothing is said across the break, nor of a step whose age is not known
+      for (const before of mine) {
+        const o = before.next ? byId.get(before.next) : undefined;
+        const age = ageOf(before), then = o ? ageOf(o) : NaN;
+        if (before.next && (Number.isNaN(age) || Number.isNaN(then))) unchecked++;
+        else if (o && age > then) emit("warning", "goal_age_order", `objective "${before.id}" (line ${line}) needs age ${age} but holds back "${o.id}", which needs age ${then} only`, [before.id, o.id], age);
       }
     }
   }
+  if (unchecked) emit("info", "goal_order_incomplete", `the order of the goals could not be fully checked: ${unchecked} steps are broken or out of reach (see the errors)`, []);
   const helps = Object.keys(rules.texts).some((k) => k.startsWith("quest_help_"));
   for (const type of helps ? new Set(rules.objectives.map((o) => o.when.type)) : []) {
     if (!(`quest_help_${type}` in rules.texts)) emit("info", "missing_text", `no text "quest_help_${type}" for the quest journal`, [`quest_help_${type}`]);
