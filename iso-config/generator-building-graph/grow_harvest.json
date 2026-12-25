@@ -4,7 +4,7 @@
   "description": "A camp of age 1 the player grows: work places for wood, stone, fibres, roots, hunting and trapping round a yard.",
   "layerColor": {"0": "#808080", "X": "#5c6b7a", "F": "#9fbf63", "FP": "#d8b97f", "H": "#b1ce3b", "gatherer": "#8a5a2a", "stonepicker": "#8a857a", "fibrepicker": "#d0b040", "rootpicker": "#b0602c", "hunter": "#9c3f2c", "trapper": "#c6b190", "worker": "#4a90d9"},
   "edgeColor": {"out": "#d9534f", "r": "#4a90d9", "l": "#e0a030", "in": "#3fa34d", "outD": "#a64ca6", "all": "#3baece", "eq": "#ce453b"},
-  "edgeFactor": {"X": 0, "F_out": 1, "F_r": 1, "F_r-corner-innerCorner": 1, "F_r-gate": 1, "F_l": 1, "F_l-corner-innerCorner": 1, "F_l-gate": 1, "F_in": 1, "F_outD": 1, "FP_out": 1, "FP_r": 1, "FP_l": 1, "FP_in": 1, "0_all": 1, "H_out": 1, "H_r": 1, "H_l": 1, "H_eq": 1, "H_outD": 1, "gatherer_out": 1, "gatherer_r": 1, "gatherer_l": 1, "gatherer_eq": 1, "stonepicker_out": 1, "stonepicker_r": 1, "stonepicker_l": 1, "stonepicker_eq": 1, "fibrepicker_out": 1, "fibrepicker_r": 1, "fibrepicker_l": 1, "fibrepicker_eq": 1, "rootpicker_out": 1, "rootpicker_r": 1, "rootpicker_l": 1, "rootpicker_eq": 1, "hunter_out": 1, "hunter_r": 1, "hunter_l": 1, "hunter_eq": 1, "trapper_out": 1, "trapper_r": 1, "trapper_l": 1, "trapper_eq": 1, "worker_out": 1, "worker_r": 1, "worker_l": 1, "worker_eq": 1},
+  "edgeFactor": {"X": 0, "F_out": 1, "F_r": 1, "F_r-corner-innerCorner": 1, "F_r-gate": 1, "F_l": 1, "F_l-corner-innerCorner": 1, "F_l-gate": 1, "F_in": 1, "F_outD": 1, "FP_out": 1, "FP_r": 1, "FP_l": 1, "FP_in": 1, "0_all": 1, "H_out": 1, "H_r": 1, "H_l": 1, "H_eq": 1, "H_outD": 1, "gatherer_out": 1, "gatherer_r": 1, "gatherer_l": 1, "gatherer_eq": 1, "stonepicker_out": 1, "stonepicker_r": 1, "stonepicker_l": 1, "stonepicker_eq": 1, "fibrepicker_out": 1, "fibrepicker_r": 1, "fibrepicker_l": 1, "fibrepicker_eq": 1, "rootpicker_out": 1, "rootpicker_r": 1, "rootpicker_l": 1, "rootpicker_eq": 1, "hunter_out": 1, "hunter_r": 1, "hunter_l": 1, "hunter_eq": 1, "trapper_out": 1, "trapper_r": 1, "trapper_l": 1, "trapper_eq": 1, "worker_out": 1},
   "phases": [
     {"kind": "grow", "count": 0, "target": "H", "bias": "reach", "targetFirst": true},
     {"kind": "close", "maxSteps": 750, "select": "nearestToNull", "margin": 3, "repairs": 50, "repairRadius": 4}
@@ -63,11 +63,7 @@
     {"name": "TrapperCornerInner", "layer": "trapper", "face": ["trapper_eq", "trapper_eq", "trapper_l", "trapper_r"], "weight": 50, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
     {"name": "TrapperWall", "layer": "trapper", "face": ["trapper_eq", "trapper_l", "trapper_out", "trapper_r"], "weight": 100, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
     {"name": "TrapperIn", "layer": "trapper", "face": ["trapper_eq", "trapper_eq", "trapper_eq", "trapper_eq"], "weight": 60, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
-    {"name": "WorkerSingle", "layer": "worker", "face": ["worker_out", "worker_out", "worker_out", "worker_out"], "weight": 0, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
-    {"name": "WorkerCorner", "layer": "worker", "face": ["worker_out", "worker_out", "worker_r", "worker_l"], "weight": 50, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
-    {"name": "WorkerCornerInner", "layer": "worker", "face": ["worker_eq", "worker_eq", "worker_l", "worker_r"], "weight": 50, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
-    {"name": "WorkerWall", "layer": "worker", "face": ["worker_eq", "worker_l", "worker_out", "worker_r"], "weight": 100, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
-    {"name": "WorkerIn", "layer": "worker", "face": ["worker_eq", "worker_eq", "worker_eq", "worker_eq"], "weight": 60, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]}
+    {"name": "WorkerSingle", "layer": "worker", "face": ["worker_out", "worker_out", "worker_out", "worker_out"], "weight": 0.01, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]}
   ],
   "faceLinks": [
     ["X", "X"],
@@ -156,11 +152,10 @@
     ["X", "H_outD"],
     ["FP_in", "H_outD"],
     ["X", "worker_out"],
+    ["worker_out", "worker_out"],
     ["FP_in", "worker_out"],
     ["0_all", "worker_out"],
     ["F_in", "worker_out"],
-    ["worker_r", "worker_l"],
-    ["worker_eq", "worker_eq"],
     ["H_out", "worker_out"],
     ["gatherer_out", "worker_out"],
     ["stonepicker_out", "worker_out"],
