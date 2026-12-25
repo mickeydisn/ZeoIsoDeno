@@ -51,11 +51,17 @@ export function countNeeds(s: GameState, rules: Rules): Pick<Needs, "food" | "sl
     if (Math.hypot(a.x - b.x, a.y - b.y) <= reach) rested++;
     if (!cold) continue;
     let w = warmHome.get(home.id);
-    if (w === undefined) warmHome.set(home.id, w = rules.builds.find((x) => x.id === home.build)?.role === "house" || isLit(s, rules, home));
+    if (w === undefined) warmHome.set(home.id, w = solid(rules, home.build) || isLit(s, rules, home));
     if (w) warm++;
   }
   return { food, sleep: rested / n, warmth: cold ? Math.max(0, 1 - (1 - warm / n) * d.winter) : 1 };
 }
+
+/** Keeps the cold out by itself: a house, or a reserve people live in; not the huts of the first age. */
+const solid = (rules: Rules, build: string): boolean => {
+  const def = rules.builds.find((b) => b.id === build);
+  return def?.role === "house" || (def?.role === "depot" && !!def.houses);
+};
 
 /** 1, or down to 0.7 on normal (less on a harder difficulty) when a need is not met. */
 export function needsFactor(s: GameState, rules: Rules): number {
