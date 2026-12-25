@@ -2,9 +2,9 @@
   "version": 1,
   "name": "Growing Craft Camp",
   "description": "A workshop the player grows: a yard, and around it one workshop layer per kind.",
-  "layerColor": {"0": "#808080", "X": "#5c6b7a", "FP": "#d8b97f", "H": "#b1ce3b", "slab": "#8a8f99", "hearth": "#d9723a", "school": "#7a62b0", "store": "#8c6a3a"},
+  "layerColor": {"0": "#808080", "X": "#5c6b7a", "FP": "#d8b97f", "H": "#b1ce3b", "slab": "#8a8f99", "hearth": "#d9723a", "school": "#7a62b0", "store": "#8c6a3a", "worker": "#c97b63"},
   "edgeColor": {"out": "#d9534f", "r": "#4a90d9", "l": "#e0a030", "in": "#3fa34d", "outD": "#a64ca6", "all": "#3baece", "eq": "#ce453b"},
-  "edgeFactor": {"X": 0, "FP_out": 1, "FP_r": 1, "FP_l": 1, "FP_in": 1, "0_all": 1, "H_out": 1, "H_outD": 1, "slab_out": 1, "slab_r": 1, "slab_l": 1, "slab_eq": 1, "hearth_out": 1, "hearth_r": 1, "hearth_l": 1, "hearth_eq": 1, "school_out": 1, "school_r": 1, "school_l": 1, "school_eq": 1, "store_out": 1, "store_r": 1, "store_l": 1, "store_eq": 1},
+  "edgeFactor": {"X": 0, "FP_out": 1, "FP_r": 1, "FP_l": 1, "FP_in": 1, "0_all": 1, "H_out": 1, "H_outD": 1, "slab_out": 1, "slab_r": 1, "slab_l": 1, "slab_eq": 1, "hearth_out": 1, "hearth_r": 1, "hearth_l": 1, "hearth_eq": 1, "school_out": 1, "school_r": 1, "school_l": 1, "school_eq": 1, "store_out": 1, "store_r": 1, "store_l": 1, "store_eq": 1, "worker_out": 1},
   "phases": [{"kind": "grow", "count": 0, "target": "slab", "bias": "reach", "targetFirst": true}, {"kind": "close", "maxSteps": 750, "select": "nearestToNull", "margin": 3, "repairs": 50, "repairRadius": 4}],
   "startTileOptions": [
     {"name": "HouseStart", "layer": "H", "face": ["H_outD", "H_out", "H_out", "H_out"], "weight": 1, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]}
@@ -39,7 +39,8 @@
     {"name": "StoreCorner", "layer": "store", "face": ["store_out", "store_out", "store_r", "store_l"], "weight": 50, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
     {"name": "StoreCornerInner", "layer": "store", "face": ["store_eq", "store_eq", "store_l", "store_r"], "weight": 50, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
     {"name": "StoreWall", "layer": "store", "face": ["store_eq", "store_l", "store_out", "store_r"], "weight": 100, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
-    {"name": "StoreIn", "layer": "store", "face": ["store_eq", "store_eq", "store_eq", "store_eq"], "weight": 60, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]}
+    {"name": "StoreIn", "layer": "store", "face": ["store_eq", "store_eq", "store_eq", "store_eq"], "weight": 60, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
+    {"name": "WorkerSingle", "layer": "worker", "face": ["worker_out", "worker_out", "worker_out", "worker_out"], "weight": 0, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]}
   ],
   "faceLinks": [
     ["X", "X"],
@@ -86,7 +87,15 @@
     ["school_r", "school_l"],
     ["school_eq", "school_eq"],
     ["store_r", "store_l"],
-    ["store_eq", "store_eq"]
+    ["store_eq", "store_eq"],
+    ["worker_out", "hearth_out"],
+    ["worker_out", "school_out"],
+    ["worker_out", "slab_out"],
+    ["worker_out", "store_out"],
+    ["worker_out", "worker_out"],
+    ["FP_in", "worker_out"],
+    ["0_all", "worker_out"],
+    ["X", "worker_out"]
   ],
   "retryUnresolved": 3
 }

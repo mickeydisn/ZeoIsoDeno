@@ -2,9 +2,9 @@
   "version": 1,
   "name": "Growing Craft Yard",
   "description": "A workshop the player grows: a yard, and around it one workshop layer per kind.",
-  "layerColor": {"0": "#808080", "X": "#5c6b7a", "FP": "#d8b97f", "H": "#b1ce3b", "carpenter": "#8a8f99", "ropewalk": "#d9723a", "stonecutter": "#7a62b0", "engraver": "#8c6a3a", "loom": "#b98a5a", "kiln": "#c9ae62", "grinder": "#9a9a94", "tarpit": "#4c6b73", "smelter": "#d3c79f"},
+  "layerColor": {"0": "#808080", "X": "#5c6b7a", "FP": "#d8b97f", "H": "#b1ce3b", "carpenter": "#8a8f99", "ropewalk": "#d9723a", "stonecutter": "#7a62b0", "engraver": "#8c6a3a", "loom": "#b98a5a", "kiln": "#c9ae62", "grinder": "#9a9a94", "tarpit": "#4c6b73", "smelter": "#d3c79f", "worker": "#c97b63"},
   "edgeColor": {"out": "#d9534f", "r": "#4a90d9", "l": "#e0a030", "in": "#3fa34d", "outD": "#a64ca6", "all": "#3baece", "eq": "#ce453b"},
-  "edgeFactor": {"X": 0, "FP_out": 1, "FP_r": 1, "FP_l": 1, "FP_in": 1, "0_all": 1, "H_out": 1, "H_outD": 1, "carpenter_out": 1, "carpenter_r": 1, "carpenter_l": 1, "carpenter_eq": 1, "ropewalk_out": 1, "ropewalk_r": 1, "ropewalk_l": 1, "ropewalk_eq": 1, "stonecutter_out": 1, "stonecutter_r": 1, "stonecutter_l": 1, "stonecutter_eq": 1, "engraver_out": 1, "engraver_r": 1, "engraver_l": 1, "engraver_eq": 1, "loom_out": 1, "loom_r": 1, "loom_l": 1, "loom_eq": 1, "kiln_out": 1, "kiln_r": 1, "kiln_l": 1, "kiln_eq": 1, "grinder_out": 1, "grinder_r": 1, "grinder_l": 1, "grinder_eq": 1, "tarpit_out": 1, "tarpit_r": 1, "tarpit_l": 1, "tarpit_eq": 1, "smelter_out": 1, "smelter_r": 1, "smelter_l": 1, "smelter_eq": 1},
+  "edgeFactor": {"X": 0, "FP_out": 1, "FP_r": 1, "FP_l": 1, "FP_in": 1, "0_all": 1, "H_out": 1, "H_outD": 1, "carpenter_out": 1, "carpenter_r": 1, "carpenter_l": 1, "carpenter_eq": 1, "ropewalk_out": 1, "ropewalk_r": 1, "ropewalk_l": 1, "ropewalk_eq": 1, "stonecutter_out": 1, "stonecutter_r": 1, "stonecutter_l": 1, "stonecutter_eq": 1, "engraver_out": 1, "engraver_r": 1, "engraver_l": 1, "engraver_eq": 1, "loom_out": 1, "loom_r": 1, "loom_l": 1, "loom_eq": 1, "kiln_out": 1, "kiln_r": 1, "kiln_l": 1, "kiln_eq": 1, "grinder_out": 1, "grinder_r": 1, "grinder_l": 1, "grinder_eq": 1, "tarpit_out": 1, "tarpit_r": 1, "tarpit_l": 1, "tarpit_eq": 1, "smelter_out": 1, "smelter_r": 1, "smelter_l": 1, "smelter_eq": 1, "worker_out": 1},
   "phases": [{"kind": "grow", "count": 0, "target": "carpenter", "bias": "reach", "targetFirst": true}, {"kind": "close", "maxSteps": 750, "select": "nearestToNull", "margin": 3, "repairs": 50, "repairRadius": 4}],
   "startTileOptions": [
     {"name": "HouseStart", "layer": "H", "face": ["H_outD", "H_out", "H_out", "H_out"], "weight": 1, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]}
@@ -64,7 +64,8 @@
     {"name": "SmelterCorner", "layer": "smelter", "face": ["smelter_out", "smelter_out", "smelter_r", "smelter_l"], "weight": 50, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
     {"name": "SmelterCornerInner", "layer": "smelter", "face": ["smelter_eq", "smelter_eq", "smelter_l", "smelter_r"], "weight": 50, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
     {"name": "SmelterWall", "layer": "smelter", "face": ["smelter_eq", "smelter_l", "smelter_out", "smelter_r"], "weight": 100, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
-    {"name": "SmelterIn", "layer": "smelter", "face": ["smelter_eq", "smelter_eq", "smelter_eq", "smelter_eq"], "weight": 60, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]}
+    {"name": "SmelterIn", "layer": "smelter", "face": ["smelter_eq", "smelter_eq", "smelter_eq", "smelter_eq"], "weight": 60, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
+    {"name": "WorkerSingle", "layer": "worker", "face": ["worker_out", "worker_out", "worker_out", "worker_out"], "weight": 0, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]}
   ],
   "faceLinks": [
     ["X", "X"],
@@ -171,7 +172,20 @@
     ["tarpit_r", "tarpit_l"],
     ["tarpit_eq", "tarpit_eq"],
     ["smelter_r", "smelter_l"],
-    ["smelter_eq", "smelter_eq"]
+    ["smelter_eq", "smelter_eq"],
+    ["worker_out", "carpenter_out"],
+    ["worker_out", "engraver_out"],
+    ["worker_out", "grinder_out"],
+    ["worker_out", "kiln_out"],
+    ["worker_out", "loom_out"],
+    ["worker_out", "ropewalk_out"],
+    ["worker_out", "smelter_out"],
+    ["worker_out", "stonecutter_out"],
+    ["worker_out", "tarpit_out"],
+    ["worker_out", "worker_out"],
+    ["FP_in", "worker_out"],
+    ["0_all", "worker_out"],
+    ["X", "worker_out"]
   ],
   "retryUnresolved": 3
 }
