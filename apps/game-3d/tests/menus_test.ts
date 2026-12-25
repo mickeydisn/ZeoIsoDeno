@@ -290,7 +290,7 @@ Deno.test("arbre : what a big building asks for (real rules)", () => {
   assertEquals([ids("charpente"), box("charpente").needs.map((u) => u.id)], [["cabane_a"], ["grande_cabane", "toits_goudron", "halle", "grenier"]]);
   // the frames hold the researches they need, with no link to the big one
   const lay = layoutTree(rules), inside = (id: string) => lay.nodes.filter((n) => n.frame === id && !n.build && n.id !== id).map((n) => n.id).sort();
-  assertEquals(inside("ferme"), ["cuisson", "elevage", "fumage", "graines", "semailles"]);
+  assertEquals(inside("ferme"), ["cuisson", "elevage", "fumage", "semailles"]);
   assertEquals(inside("charpente"), ["grande_cabane", "grenier", "halle", "toits_goudron"]);
   assertEquals(lay.links.filter((l) => l.to === "ferme" || l.to === "charpente"), []);
   const loom = box("cour_artisans").parts[4];

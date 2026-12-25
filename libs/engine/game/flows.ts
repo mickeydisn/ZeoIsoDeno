@@ -7,6 +7,7 @@
  * Pure: it only reads the state. The numbers are measured over the last minute
  * (`settings.windowSeconds`), not promised by the rules.
  */
+import { groveOf } from "./growing.ts";
 import { limitWhy } from "./limits.ts";
 import { capacityOf, extractorOf, levelSpeed } from "./levels.ts";
 import { count } from "./inventory.ts";
@@ -214,6 +215,9 @@ function buildingFlowCore(s: GameState, rules: Rules, p: Placed, routeOf: RouteF
   if (def?.planter) {
     // a field sows from the reserves: without a first seed it stays bare
     const seed = def.planter.item;
+    // a growing building's nursery plants on its plantations only: all taken, it waits
+    const of = p.part && s.placed.find((q) => q.id === p.part!.of), grove = of ? groveOf(of) : [];
+    if (grove.length && grove.every((t) => s.planted?.[tileKey(t.x, t.y)])) return stopped({ code: "grove_full" });
     if (s.placed.some((q) => amountOf(q.store, seed) > 0 && buildOf(rules, q.build)?.role === "depot")) return ok;
     return stopped({ code: "no_seed", vars: { item: rules.items.find((i) => i.id === seed)?.name ?? seed } });
   }

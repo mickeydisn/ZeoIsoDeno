@@ -675,8 +675,8 @@
       "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 1 }],
       "grows": {
         "config": "grow_harvest1",
-        "max": 24,
-        "sizes": [8, 16, 24],
+        "max": 36,
+        "sizes": [12, 24, 36],
         "reach": 12,
         "tiers": [
           {
@@ -738,6 +738,21 @@
               "flax": 8
             },
             "working": 12
+          },
+          {
+            "upTo": 36,
+            "most": {
+              "yard": 15,
+              "worker": 9,
+              "wood": 12,
+              "stone": 12,
+              "fibre": 12,
+              "roots": 12,
+              "hunt": 12,
+              "trap": 12,
+              "flax": 12
+            },
+            "working": 18
           }
         ],
         "kinds": [
@@ -1661,7 +1676,8 @@
     "item_use_shovel": "Creuse l’argile 2 fois plus vite. Élève et abaisse le terrain.",
     "no_gear": "Aucun meilleur outil à donner à ce poste.",
     "ui_tool_in_hand": "Outil : {name}",
-    "ui_with_tool": "Avec : {name}"
+    "ui_with_tool": "Avec : {name}",
+    "grove_full": "La plantation est pleine : agrandis-la, ou laisse tes bûcherons couper."
   },
   "start": { "wreck": { "build": "capsule", "dx": 2, "dy": 0 } },
   "parts": [

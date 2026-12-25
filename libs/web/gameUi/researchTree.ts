@@ -227,7 +227,7 @@ const GAP = 0.5;
 function gathers(rules: Rules, u: UnlockDef): boolean {
   return !!u.effects.ores?.length || (u.effects.builds ?? []).some((id) => {
     const b = rules.builds.find((x) => x.id === id);
-    return !!b && (!!b.extractor || b.role === "post" || (!!b.workshop && !b.workshop.in?.length));
+    return !!b && (!!b.extractor || !!b.planter || b.role === "post" || (!!b.workshop && !b.workshop.in?.length));
   });
 }
 

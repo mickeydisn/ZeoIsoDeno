@@ -47,7 +47,22 @@
     },
     "nursery": {
       "kit3d": {
-        "kit": "harvest_nursery"
+        "kit": "farm2_nursery"
+      }
+    },
+    "nurserySign": {
+      "kit3d": {
+        "kit": "farm2_nursery_sign"
+      }
+    },
+    "grove": {
+      "kit3d": {
+        "kit": "farm2_grove"
+      }
+    },
+    "groveSign": {
+      "kit3d": {
+        "kit": "farm2_grove_sign"
       }
     },
     "rootpicker": {
@@ -60,7 +75,11 @@
         "kit": "harvest_hunt"
       }
     },
-    "worker": {"kit3d": {"kit": "harvest_worker"}},
+    "worker": {
+      "kit3d": {
+        "kit": "harvest_worker"
+      }
+    },
     "trapper": {
       "kit3d": {
         "kit": "harvest_trap"
@@ -97,9 +116,36 @@
     "YardIn": {
       "draw": {
         "variants": [
-          {"weight": 2, "assets": [{"key": "3d-harvest_yard_inside_0_0", "keyR": 0, "h": 0}]},
-          {"weight": 5, "assets": [{"key": "3d-harvest_yard_inside_1_0", "keyR": 0, "h": 0}]},
-          {"weight": 3, "assets": [{"key": "3d-harvest_yard_inside_2_0", "keyR": 0, "h": 0}]}
+          {
+            "weight": 2,
+            "assets": [
+              {
+                "key": "3d-harvest_yard_inside_0_0",
+                "keyR": 0,
+                "h": 0
+              }
+            ]
+          },
+          {
+            "weight": 5,
+            "assets": [
+              {
+                "key": "3d-harvest_yard_inside_1_0",
+                "keyR": 0,
+                "h": 0
+              }
+            ]
+          },
+          {
+            "weight": 3,
+            "assets": [
+              {
+                "key": "3d-harvest_yard_inside_2_0",
+                "keyR": 0,
+                "h": 0
+              }
+            ]
+          }
         ]
       }
     }

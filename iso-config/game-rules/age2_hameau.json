@@ -1275,8 +1275,8 @@
       "cost": [{ "id": "wood", "n": 10 }, { "id": "stone", "n": 6 }],
       "grows": {
         "config": "grow_farm2",
-        "max": 32,
-        "sizes": [16, 24, 32],
+        "max": 48,
+        "sizes": [24, 36, 48],
         "reach": 16,
         "tiers": [
           {
@@ -1287,14 +1287,12 @@
               "garden": 1,
               "kitchen": 1,
               "smokehouse": 1,
-              "nursery": 1,
               "field": 1,
               "reaper": 1,
               "goat": 1,
               "sheep": 1,
               "henhouse": 1,
-              "stable": 1,
-              "grove": 1
+              "stable": 1
             },
             "working": 2
           },
@@ -1306,14 +1304,12 @@
               "garden": 2,
               "kitchen": 2,
               "smokehouse": 2,
-              "nursery": 2,
               "field": 2,
               "reaper": 2,
               "goat": 2,
               "sheep": 2,
               "henhouse": 2,
-              "stable": 2,
-              "grove": 2
+              "stable": 2
             },
             "working": 5
           },
@@ -1325,14 +1321,12 @@
               "garden": 3,
               "kitchen": 3,
               "smokehouse": 3,
-              "nursery": 3,
               "field": 3,
               "reaper": 3,
               "goat": 3,
               "sheep": 3,
               "henhouse": 3,
-              "stable": 3,
-              "grove": 3
+              "stable": 3
             },
             "working": 9
           },
@@ -1344,14 +1338,12 @@
               "garden": 3,
               "kitchen": 3,
               "smokehouse": 3,
-              "nursery": 3,
               "field": 3,
               "reaper": 3,
               "goat": 3,
               "sheep": 3,
               "henhouse": 3,
-              "stable": 3,
-              "grove": 3
+              "stable": 3
             },
             "working": 12
           },
@@ -1363,16 +1355,31 @@
               "garden": 4,
               "kitchen": 4,
               "smokehouse": 4,
-              "nursery": 4,
               "field": 4,
               "reaper": 4,
               "goat": 4,
               "sheep": 4,
               "henhouse": 4,
-              "stable": 4,
-              "grove": 4
+              "stable": 4
             },
             "working": 15
+          },
+          {
+            "upTo": 48,
+            "most": {
+              "yard": 12,
+              "worker": 15,
+              "garden": 6,
+              "kitchen": 6,
+              "smokehouse": 6,
+              "field": 6,
+              "reaper": 6,
+              "goat": 6,
+              "sheep": 6,
+              "henhouse": 6,
+              "stable": 6
+            },
+            "working": 22
           }
         ],
         "kinds": [
@@ -1437,32 +1444,6 @@
             "seconds": 12,
             "unlock": "fumage",
             "gives": { "work": { "build": "smokehouse", "speed": 0.25 } }
-          },
-          {
-            "id": "nursery",
-            "name": "Pépinière",
-            "text": "Plante des arbres pour tes bûcherons : dans les plantations de la ferme si elle en a, sinon autour d’elle. Chaque agrandissement : 3 cases plus loin.",
-            "target": "nursery",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 1,
-            "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 1 }],
-            "seconds": 10,
-            "unlock": "graines",
-            "gives": { "work": { "build": "nursery_tree", "radius": 3 } }
-          },
-          {
-            "id": "grove",
-            "name": "Plantation d'arbres",
-            "text": "La pépinière de la ferme plante ses arbres ici, et nulle part ailleurs ; tes bûcherons les coupent. Sans plantation, elle plante autour de la ferme.",
-            "target": "grove",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
-            "seconds": 10,
-            "unlock": "graines",
-            "gives": { "grove": true }
           },
           {
             "id": "field",
@@ -1552,7 +1533,7 @@
           {
             "id": "nursery",
             "name": "Pépinière",
-            "text": "Plante des arbres pour tes bûcherons. Chaque agrandissement : 3 tuiles plus loin.",
+            "text": "Plante des arbres pour tes bûcherons : dans les plantations du camp s’il en a, sinon autour de lui. Chaque agrandissement : 3 tuiles plus loin.",
             "target": "nursery",
             "bias": "radial",
             "targetFirst": true,
@@ -1562,13 +1543,27 @@
             "unlock": "graines",
             "gives": { "work": { "build": "nursery_tree", "radius": 3 } },
             "dearer": 0.15
+          },
+          {
+            "id": "grove",
+            "name": "Plantation d'arbres",
+            "text": "La pépinière du camp plante ses arbres ici, et nulle part ailleurs ; tes bûcherons les coupent. Sans plantation, elle plante autour du camp.",
+            "target": "grove",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
+            "seconds": 10,
+            "unlock": "graines",
+            "gives": { "grove": true }
           }
         ],
         "tiers": [
-          { "upTo": 3, "most": { "nursery": 1 } },
-          { "upTo": 8, "most": { "nursery": 3 } },
-          { "upTo": 16, "most": { "nursery": 5 } },
-          { "upTo": 24, "most": { "nursery": 8 } }
+          { "upTo": 3, "most": { "nursery": 1, "grove": 1 } },
+          { "upTo": 8, "most": { "nursery": 3, "grove": 3 } },
+          { "upTo": 16, "most": { "nursery": 5, "grove": 5 } },
+          { "upTo": 24, "most": { "nursery": 8, "grove": 8 } },
+          { "upTo": 36, "most": { "nursery": 12, "grove": 12 } }
         ]
       }
     }
@@ -2183,17 +2178,7 @@
       "text": "La cuisine, le jardin, les champs et les bêtes dans une ferme qui grandit.",
       "cost": [{ "id": "bark", "n": 25 }, { "id": "tablet", "n": 5 }],
       "needs": ["cuisson"],
-      "needsBuilds": [
-        "hearth",
-        "smokehouse",
-        "nursery_tree",
-        "field",
-        "reaper",
-        "pen_goat",
-        "pen_sheep",
-        "henhouse",
-        "stable"
-      ],
+      "needsBuilds": ["hearth", "smokehouse", "field", "reaper", "pen_goat", "pen_sheep", "henhouse", "stable"],
       "age": 2,
       "seconds": 3,
       "effects": { "builds": ["grow_farm2"] }

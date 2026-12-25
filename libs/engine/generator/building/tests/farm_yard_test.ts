@@ -45,7 +45,7 @@ function holes(config: string, a: Ok): string[] {
 }
 
 Deno.test("the farm: plantations grow twice as big, and 32 orders find room", () => {
-  const twice = ["field", "goat", "sheep", "henhouse", "grove", "garden", "reaper"], once = ["kitchen", "stable"];
+  const twice = ["field", "goat", "sheep", "henhouse", "garden", "reaper"], once = ["kitchen", "stable"];
   const all = [...twice, ...once];
   for (let seed = 1; seed <= 4; seed++) {
     const units = Array.from({ length: 32 }, (_, i) => {
@@ -55,7 +55,7 @@ Deno.test("the farm: plantations grow twice as big, and 32 orders find room", ()
     const count = new Map<string, number[]>();
     grown("grow_farm2", seed, units, (a, i) => count.set(units[i].target, [...count.get(units[i].target) ?? [], a.steps.length]));
     for (const k of ["garden", "reaper"]) assertEquals(new Set(count.get(k)), new Set([2]), `${seed} ${k}`);
-    for (const k of ["field", "goat", "sheep", "henhouse", "grove"]) {
+    for (const k of ["field", "goat", "sheep", "henhouse"]) {
       assertEquals(count.get(k)![0], 8, `${seed} ${k}`);
       assert(count.get(k)!.every((n) => n === 4 || n === 8), `${seed} ${k}: ${count.get(k)}`);
     }
@@ -64,7 +64,7 @@ Deno.test("the farm: plantations grow twice as big, and 32 orders find room", ()
 });
 
 Deno.test("free yards: nothing is left empty inside", () => {
-  const parts: Record<string, string[]> = { grow_farm2: ["field", "kitchen", "garden", "goat", "grove"], grow_craft2: ["carpenter", "loom", "kiln", "tarpit"], grow_craft3: ["smelter", "forge", "framer", "bakery"] };
+  const parts: Record<string, string[]> = { grow_farm2: ["field", "kitchen", "garden", "goat", "stable"], grow_craft2: ["carpenter", "loom", "kiln", "tarpit"], grow_craft3: ["smelter", "forge", "framer", "bakery"] };
   for (const [id, kinds] of Object.entries(parts)) {
     for (let seed = 1; seed <= 4; seed++) {
       const units = Array.from({ length: 12 }, (_, i) => i % 4 === 3 ? unit("FP", 2) : unit(kinds[(seed + i) % kinds.length], 1));

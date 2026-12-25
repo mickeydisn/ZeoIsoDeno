@@ -222,6 +222,20 @@ export function stepGrow(c: Ctx, dt: number): void {
     if (!grow.order && !grow.grown.length) grow.order = { units: [], got: [] };
     const o = grow.order;
     if (!o) continue;
+    if (o.units.some((u) => !kindOf(g, u.kind))) {
+      // a save ordered what the building no longer grows: it is taken out, its pieces given back
+      o.units = o.units.filter((u) => kindOf(g, u.kind));
+      const cost = growCost(g, o.units, grow.done);
+      o.got = o.got.flatMap((s) => {
+        const n = Math.min(s.n, cost.find((x) => x.id === s.id)?.n ?? 0);
+        if (s.n > n) give(c, s.id, s.n - n);
+        return n > 0 ? [{ id: s.id, n }] : [];
+      });
+      if (!o.units.length && grow.grown.length) {
+        delete grow.order;
+        continue;
+      }
+    }
     // a reserve serves its own order first, but for what it is told to keep
     for (const want of o.asked ? [] : growMissing(c.rules, p, p.input)) {
       const slot = p.store.find((s) => s.id === want.id), n = Math.min(want.n, (slot?.n ?? 0) - keptOf(p, want.id));

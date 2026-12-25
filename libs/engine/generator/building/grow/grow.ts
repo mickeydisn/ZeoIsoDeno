@@ -304,6 +304,9 @@ function placeUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground,
       const side = dy < 0 ? 0 : dx > 0 ? 1 : dy > 0 ? 2 : 3;
       return !face[side] || face[side]!.includes("_out") || !ground.verge!(x + dx, y + dy) || layers.has(`${x + dx},${y + dy}`);
     });
+  // a part whose lone tiles may touch grows side by side
+  const pairs = kit.loose.cfg.faceLinks.some(([a, b]) => a === `${unit.target}_out` && b === a);
+  const beside = (x: number, y: number) => pairs && added.length > 0 && AROUND.slice(0, 4).some(([dx, dy]) => added.at(-1)!.x === x + dx && added.at(-1)!.y === y + dy);
   for (let step = 0; step < steps; step++) {
     const yard = unit.target === YARD && [...layers.values()].includes(YARD);
     // a court is one piece; where it is walled in, another one is opened
@@ -314,7 +317,7 @@ function placeUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground,
       .filter(([x, y]) => unit.target !== WORKER || !kit.lane || new Set(AROUND.map(([dx, dy]) => layers.get(`${x + dx},${y + dy}`)).filter(isHouse)).size < 2)
       .filter(([x, y]) => !ground.behind || ground.behind(x, y))
       // the court takes the road side first
-      .map(([x, y]) => ({ x, y, v: worth(kit, tiles, layers, x, y, unit.target, !seen && !shown!.has(`${x},${y}`)) + random() * (unit.target === YARD ? 1.5 : 4) + (unit.target === YARD && ground.verge?.(x, y) ? 8 : 0) }))
+      .map(([x, y]) => ({ x, y, v: worth(kit, tiles, layers, x, y, unit.target, !seen && !shown!.has(`${x},${y}`)) + (beside(x, y) ? 40 : 0) + random() * (unit.target === YARD ? 1.5 : 4) + (unit.target === YARD && ground.verge?.(x, y) ? 8 : 0) }))
       .sort((a, b) => b.v - a.v);
     const byCourt = (p: { x: number; y: number }) => AROUND.slice(0, 4).some(([dx, dy]) => layers.get(`${p.x + dx},${p.y + dy}`) === YARD);
     const places = yard ? [...open.filter(byCourt), ...open.filter((p) => !byCourt(p))] : open;
@@ -391,35 +394,30 @@ function growBlock(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground,
   const cell = kit.blocks.get(unit.target)!.cell;
   const most = kit.units ? 4 + 2 * (kit.units - 1) : undefined;
   const tiles = (move: Spot[]) => move.map((c) => ({ x: c.x, y: c.y, name: cell, turn: 0 }));
-  if (yard) {
-    // a free yard: beside its block when everybody keeps their way, else a new block where the ground is best
-    const added: Tile[] = [], mine = new Set(own);
-    // `steps`: so many times the tiles one growth gives (2x2 to start, then two)
-    let want = 0;
-    do {
-      const now = [...grown, ...added], blocks = blocksOf(mine);
-      let move: Spot[] | undefined;
-      for (const m of blockMoves({ own: mine, free: (x, y, block) => yardFree(yard, now, x, y, block), worth, most: most && 4 + unit.steps * (most - 4) + 4 * (unit.steps - 1) }, []).slice(0, UNIT_TRIES)) {
-        const beside = blocks.find((b) => m.some((c) => AROUND.slice(0, 4).some(([dx, dy]) => b.has(`${c.x + dx},${c.y + dy}`))));
-        if (beside && yardKeeps(yard, now, [...beside], m)) {
-          move = m;
-          break;
-        }
-      }
-      // a new block only for the first tiles of the order
-      if (!move && !added.length) move = yardBlocks(yard, grown, random)[0];
-      if (!move) break;
-      want ||= move.length * unit.steps;
-      added.push(...tiles(move));
-      for (const c of move) mine.add(`${c.x},${c.y}`);
-    } while (added.length < want);
-    return added;
-  }
-  for (const move of blockMoves({ own, free, worth, most }, near(grown, 4)).slice(0, UNIT_TRIES)) {
-    const added = tiles(move);
-    if (closable(kit, [...grown, ...added], ground, seed)) return added;
-  }
-  return [];
+  // `steps`: so many times the tiles one growth gives (2x2 to start, then two)
+  const added: Tile[] = [], mine = new Set(own);
+  const roomFor = most && 4 + unit.steps * (most - 4) + 4 * (unit.steps - 1);
+  /** The next move: beside a block of the part; only the first one of an order may start a new block. */
+  const next = (now: Tile[]): Spot[] | undefined => {
+    const first = !added.length, blocks = blocksOf(mine);
+    const beside = (m: Spot[]) => blocks.find((b) => m.some((c) => AROUND.slice(0, 4).some(([dx, dy]) => b.has(`${c.x + dx},${c.y + dy}`))));
+    if (yard) {
+      // a free yard: beside its block when everybody keeps their way, else a new block where the ground is best
+      const moves = blockMoves({ own: mine, free: (x, y, block) => yardFree(yard, now, x, y, block), worth, most: roomFor }, []).slice(0, UNIT_TRIES);
+      return moves.find((m) => beside(m) && yardKeeps(yard, now, [...beside(m)!], m)) ?? (first ? yardBlocks(yard, grown, random)[0] : undefined);
+    }
+    const moves = blockMoves({ own: mine, free, worth, most: roomFor }, first ? near(grown, 4) : []).slice(0, UNIT_TRIES);
+    return moves.find((m) => (first || beside(m)) && closable(kit, [...now, ...tiles(m)], ground, seed));
+  };
+  let want = 0;
+  do {
+    const move = next([...grown, ...added]);
+    if (!move) break;
+    want ||= move.length * unit.steps;
+    added.push(...tiles(move));
+    for (const c of move) mine.add(`${c.x},${c.y}`), taken.add(`${c.x},${c.y}`);
+  } while (added.length < want);
+  return added;
 }
 
 /** The shapes of the block parts, drawn over their kept tiles. `kept`: where the signs stood. */

@@ -21,7 +21,7 @@ const view: WorldView = { near: (x, y, r) => flax.filter((p) => Math.hypot(p.x -
 
 Deno.test("flax and nursery: locked before their research, then the flax is picked and the camp's woodcutters cut what it planted", () => {
   const g = camp.grows!;
-  assertEquals(growRoom(g, [], [], []).kinds.filter((k) => k.locked).map((k) => k.id), ["flax", "nursery"]);
+  assertEquals(growRoom(g, [], [], []).kinds.filter((k) => k.locked).map((k) => k.id), ["flax", "nursery", "grove"]);
   let s: GameState = newGame(rules, { seed: 5, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
   Object.assign(s, { age: 2, unlocks: rules.unlocks.filter((u) => (u.age ?? 1) <= 2).map((u) => u.id), placed: [], paths: {} });
   const asks: GrowAsk[] = [], planted: { x: number; y: number }[] = [];
