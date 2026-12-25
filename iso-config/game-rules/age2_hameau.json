@@ -1830,6 +1830,7 @@
       "text": "Le camp de récolte peut aussi cueillir le lin.",
       "cost": [{ "id": "bark", "n": 8 }],
       "age": 2,
+      "needs": ["camp_recolte"],
       "seconds": 3,
       "effects": {}
     },

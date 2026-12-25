@@ -130,75 +130,86 @@ Deno.test("menus: no key is written by hand in the game view, the menus and the 
   }
 });
 const U = (id: string, needs?: string[], extra: Partial<UnlockDef> = {}): UnlockDef => ({ id, name: id, text: "", cost: [], seconds: 1, effects: {}, needs, ...extra });
+const CROSSINGS = 25;
 const tree = (unlocks: UnlockDef[], builds: unknown[] = []) => layoutTree({ unlocks, builds } as unknown as Rules);
 
-Deno.test("arbre : de haut en bas, un bandeau par âge, une carte par case (règles réelles)", () => {
+const SIZES = { w: 104, h: 144, gx: 32, gy: 48, title: 30 };
+/** The straight pieces of a path. */
+function segments(d: string) {
+  const out: { x1: number; y1: number; x2: number; y2: number }[] = [];
+  let x = 0, y = 0;
+  for (const [, c, a, b] of d.matchAll(/([MVH])([\d.-]+)(?:,([\d.-]+))?/g)) {
+    const nx = c === "V" ? x : +a, ny = c === "H" ? y : c === "M" ? +b : +a;
+    if (c !== "M") out.push({ x1: Math.min(x, nx), y1: Math.min(y, ny), x2: Math.max(x, nx), y2: Math.max(y, ny) });
+    x = nx, y = ny;
+  }
+  return out;
+}
+
+Deno.test("arbre : from top to bottom, a band per age, each research drawn once (real rules)", () => {
   const lay = layoutTree(rules);
   const at = (id: string) => lay.nodes.find((n) => n.id === id)!;
-  assertEquals(lay.nodes.length, rules.unlocks.length);
-  for (const u of rules.unlocks) for (const p of parentsOf(rules, u)) assert(at(p).row < at(u.id).row, `${p} avant ${u.id}`);
-  // the bands follow one another, and each research is in the band of its age
-  lay.bands.forEach((b, i) => assertEquals(b.row, i ? lay.bands[i - 1].row + lay.bands[i - 1].rows : 0));
+  assertEquals(lay.nodes.filter((n) => !n.build).map((n) => n.id).sort(), rules.unlocks.map((u) => u.id).sort());
+  for (const l of lay.links) assert(at(l.from).row < at(l.to).row, `${l.from} avant ${l.to}`);
   for (const n of lay.nodes) {
     const b = lay.bands.find((x) => x.age === n.age)!;
     assert(n.row >= b.row && n.row < b.row + b.rows, n.id);
   }
-  assert(lay.cols <= ROW_MAX);
-  assertEquals(new Set(lay.nodes.map((n) => `${n.row}/${n.col}`)).size, lay.nodes.length);
 });
 
-Deno.test("arbre : cour_artisans vient après les recherches qui ouvrent ses bâtiments", () => {
+Deno.test("arbre : cour_artisans holds the researches it asks for, with no link to the big one", () => {
   const u = rules.unlocks.find((x) => x.id === "cour_artisans")!;
-  const before = ancestorsOf(rules, u);
-  for (const id of ["tissage", "terre_cuite", "goudron", "mines"]) assert(before.has(id), id);
-  // mines and terre_cuite are already on the way of goudron
-  assertEquals(directParents(rules, u).sort(), ["goudron", "tissage"]);
+  const lay = layoutTree(rules);
+  const inside = lay.nodes.filter((n) => n.frame === u.id);
+  assertEquals(inside.filter((n) => !n.build && n.id !== u.id).map((n) => n.id).sort(), ["goudron", "mines", "terre_cuite", "tissage"]);
+  assertEquals(inside.filter((n) => n.build).map((n) => n.build), ["carpenter", "ropewalk", "stonecutter", "engraver"]);
+  assertEquals(inside.find((n) => n.id === "terre_cuite")!.opens!.length, 2);
+  assertEquals(lay.links.filter((l) => l.to === u.id), []);
+  assert(lay.links.some((l) => l.from === "charbon" && l.to === "mines"));
+  assert(lay.links.some((l) => l.from === "camp_recolte" && l.to === "camp_lin"));
 });
 
-Deno.test("arbre : a link implied by a longer way is left out ; unknown, circle and empty do not break", () => {
+Deno.test("arbre : unknown, circle, implied links and empty do not break", () => {
   const lay = tree([U("a"), U("b", ["a"]), U("c", ["a", "b"]), U("d", ["zzz"])]);
   assertEquals(lay.links, [{ from: "a", to: "b" }, { from: "b", to: "c" }]);
-  assertEquals(lay.nodes.map((n) => n.row), [0, 1, 2, 0]);
+  assertEquals(lay.others.length, 1); // d
   assertEquals(tree([U("a", ["b"]), U("b", ["a"])]).nodes.length, 2);
-  assertEquals(tree([]), { nodes: [], links: [], bands: [], cols: 0, rows: 0 });
-  // a wide level wraps
-  assertEquals(tree(Array.from({ length: ROW_MAX + 2 }, (_, i) => U(`u${i}`))).rows, 2);
+  assertEquals(tree([]), { nodes: [], links: [], bands: [], frames: [], others: [], cols: 0, rows: 0 });
+  assert(tree(Array.from({ length: ROW_MAX + 2 }, (_, i) => U(`u${i}`))).rows >= 2);
 });
 
-Deno.test("arbre : links never go through a tile (real rules)", () => {
-  const z = { w: 100, h: 140, gx: 26, gy: 48, title: 30, head: 110, cell: 62 };
-  const at = placeTree(layoutTree(rules), z);
-  for (const l of at.paths) {
-    let x = 0, y = 0;
-    for (const [, c, a, b] of l.d.matchAll(/([MVH])([\d.-]+)(?:,([\d.-]+))?/g)) {
-      const nx = c === "V" ? x : +a, ny = c === "H" ? y : c === "M" ? +b : +a;
-      if (c !== "M") {
-        for (const p of at.pos.values()) {
-          assert(!(Math.min(x, nx) < p.x + p.w && Math.max(x, nx) > p.x && Math.min(y, ny) < p.y + p.h && Math.max(y, ny) > p.y), `${l.from} > ${l.to}`);
-        }
-      }
-      x = nx, y = ny;
-    }
-  }
-});
-
-Deno.test("arbre : a growing building made of small ones is a box holding them (real rules)", () => {
-  const box = (id: string) => boxOf(rules, rules.unlocks.find((u) => u.id === id)!)!;
-  const ids = (id: string) => box(id).parts.map((p) => p.build.id);
-  assertEquals(ids("camp_recolte"), ["gatherer", "stonepicker", "fibrepicker", "rootpicker", "hunter", "trapper", "flaxpicker", "nursery_tree"]);
-  assertEquals(ids("camp_artisans"), ["slab", "hearth", "school"]);
-  assertEquals(ids("cour_artisans"), ["carpenter", "ropewalk", "stonecutter", "engraver", "loom", "kiln", "grinder", "tarpit", "smelter_iron"]);
-  for (const id of ["charpente", "maconnerie", "pan_de_bois"]) assertEquals(box(id), undefined, id);
-  const flax = box("camp_recolte").parts[6];
-  assert(partWait({ ...newGame(rules), age: 2 }, flax).includes("recherche"));
-  assertEquals(partWait({ ...newGame(rules), age: 2, unlocks: ["camp_lin"] }, flax), "");
-});
-
-Deno.test("arbre : no tile overlaps another, boxes included", () => {
-  const all = [...placeTree(layoutTree(rules), { w: 100, h: 140, gx: 26, gy: 48, title: 30, head: 110, cell: 62 }).pos];
+Deno.test("arbre : no overlap, no link through a tile, few crossings (real rules)", () => {
+  const at = placeTree(layoutTree(rules), SIZES);
+  const all = [...at.pos];
   for (const [i, [a, p]] of all.entries()) {
     for (const [b, q] of all.slice(i + 1)) assert(p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y, `${a} / ${b}`);
   }
+  const lines = at.paths.map((l) => ({ ...l, s: segments(l.d) }));
+  for (const l of lines) {
+    for (const s of l.s) {
+      for (const [id, p] of all) assert(!(s.x1 < p.x + p.w && s.x2 > p.x && s.y1 < p.y + p.h && s.y2 > p.y), `${l.from} > ${l.to} through ${id}`);
+    }
+  }
+  let crossings = 0;
+  for (const a of lines) {
+    for (const b of lines) {
+      if (a.from === b.from || a.far || b.far) continue;
+      for (const v of a.s.filter((s) => s.x1 === s.x2)) crossings += b.s.filter((s) => s.y1 === s.y2 && s.x1 < v.x1 && s.x2 > v.x1 && v.y1 < s.y1 && v.y2 > s.y1).length;
+    }
+  }
+  assert(crossings <= CROSSINGS, `${crossings} crossings`);
+});
+
+Deno.test("arbre : what a big building asks for (real rules)", () => {
+  const box = (id: string) => boxOf(rules, rules.unlocks.find((u) => u.id === id)!)!;
+  const ids = (id: string) => box(id).parts.map((p) => p.build.id);
+  assertEquals(ids("camp_recolte"), ["gatherer", "stonepicker", "fibrepicker", "rootpicker", "hunter", "trapper"]);
+  assertEquals(ids("camp_artisans"), ["slab", "hearth", "school"]);
+  assertEquals(ids("cour_artisans"), ["carpenter", "ropewalk", "stonecutter", "engraver", "loom", "kiln", "grinder", "tarpit", "smelter_iron"]);
+  for (const id of ["charpente", "maconnerie", "pan_de_bois"]) assertEquals(box(id), undefined, id);
+  const loom = box("cour_artisans").parts[4];
+  assert(partWait({ ...newGame(rules), age: 2 }, loom).includes("recherche"));
+  assertEquals(partWait({ ...newGame(rules), age: 2, unlocks: ["tissage"] }, loom), "");
 });
 
 Deno.test("arbre : the window and the engine agree on what can start, at every age", () => {

@@ -1164,6 +1164,7 @@
     }
   ],
   "texts": {
+    "ui_all_green": "Il faut que tout soit vert au-dessus.",
     "ui_line_grow": "Bâtiments qui grandissent",
     "quest_help_grown": "Clique sur le bâtiment, choisis les parties à ajouter, puis commande : on apporte le prix.",
     "need_food": "Le village a faim : remplis les réserves de nourriture.",

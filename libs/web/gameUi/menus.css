@@ -200,15 +200,24 @@
 .zr-tree.focus .zr-link:not(.anc) { opacity: .25; }
 .zr-link.anc { stroke: #ffb54a; }
 .zr-card.anc { box-shadow: 0 0 0 2px #ffb54a; }
-.zr-box .zr-face { flex: none; height: calc(60px * var(--zt, 1)); }
 .zr-parts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 3px; align-content: start; }
-.zr-box .zr-parts { flex: 1; min-height: 0; overflow: hidden; }
 .zr-part { display: flex; flex-direction: column; align-items: center; gap: 1px; height: calc(58px * var(--zt, 1)); padding: 2px; box-sizing: border-box; background: #353435; border-radius: 4px; }
 .zr-part i { flex: 1; min-height: 0; width: 100%; background: center / contain no-repeat; }
 .zr-part span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: calc(10px * var(--zt, 1)); color: var(--zm-ink); }
 .zr-part.no { opacity: .4; }
 .zr-part.no[data-id] { cursor: pointer; }
 .zr-builds .zr-parts { padding: 0 12px; }
+.zr-frame { position: absolute; box-sizing: border-box; border: 3px solid #6e6c6a; border-radius: 12px; background: rgba(255, 255, 255, .04); }
+.zr-frame.ready { border-color: #ffb54a; }
+.zr-frame.known { border-color: #8fcf63; }
+.zr-others { position: absolute; border-top: 1px solid #4a4949; }
+.zr-others span { position: absolute; left: 0; top: -15px; font-size: calc(11px * var(--zt, 1)); color: var(--zm-dim); }
+.zr-card.plain { cursor: default; }
+.zr-pay small { align-self: center; font-size: calc(11px * var(--zt, 1)); color: var(--zm-dim); }
+.zr-which, .zr-count { position: absolute; left: 2px; right: 2px; bottom: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; font-size: calc(10px * var(--zt, 1)); background: rgba(0, 0, 0, .6); color: #fff; border-radius: 3px; }
+.zr-count { left: auto; bottom: auto; top: 2px; padding: 0 6px; font-weight: 700; font-size: calc(13px * var(--zt, 1)); }
+.zr-link.far { opacity: .18; }
+.zr-link.far.near, .zr-link.far.anc { opacity: 1; }
 .zr-pay { flex: none; display: flex; justify-content: center; gap: 4px; height: 28px; padding: 2px; box-sizing: border-box; background: #353435; border-top: 1px solid #101010; }
 .zr-in { width: 24px; height: 24px; background: center / contain no-repeat; }
 

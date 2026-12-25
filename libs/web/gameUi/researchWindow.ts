@@ -9,10 +9,10 @@ import { buildPicture, picturesStamp } from "./buildPictures.ts";
 import { h } from "../dom.ts";
 import { lessonSeconds } from "@iso-engine/game/research.ts";
 import { nameOf, say } from "@iso-engine/game/rules.ts";
-import type { GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
+import type { BuildDef, GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
-import { ageOf, ancestorsOf, boxOf, partWait, cardStatus, type BoxPart, type CardKind, firstToDo, layoutTree, looseBuilds, nextUseful, opensNext, placeTree, runningProgress, unlockedBy } from "./researchTree.ts";
+import { ageOf, ancestorsOf, boxOf, partWait, cardStatus, type BoxPart, type CardKind, type CardStatus, type Rect, type TreeNode, firstToDo, layoutTree, looseBuilds, nextUseful, opensNext, placeTree, runningProgress, unlockedBy } from "./researchTree.ts";
 
 /** Ce que la fenêtre demande au jeu. */
 export interface ResearchDeps {
@@ -30,7 +30,7 @@ function unlockPicture(rules: Rules, u: UnlockDef): string {
   return b ? (b.grows ? buildPicture(b) : buildIconUrl(b)) : iconUrl(ore ?? u.id);
 }
 /** A tile of the tree and the room between two tiles, in pixels, for a text at 100 %. */
-const TILE_W = 104, TILE_H = 142, GAP_X = 26, GAP_Y = 48, BAND_TITLE = 30, BOX_HEAD = 110, BOX_CELL = 62;
+const TILE_W = 104, TILE_H = 144, GAP_X = 32, GAP_Y = 48, BAND_TITLE = 30;
 
 /**
  * The window of the researches (key T). It opens on the one research to do next: the picture of what it opens, its
@@ -169,13 +169,20 @@ export class ResearchUi {
     this.allButton.textContent = this.all ? "Retour" : "Tout voir";
     const k = this.scale;
     const w = TILE_W * k, ht = TILE_H * k;
-    const at = placeTree(layoutTree(rules), { w, h: ht, gx: GAP_X * k, gy: GAP_Y * k, title: BAND_TITLE * k, head: BOX_HEAD * k, cell: BOX_CELL * k });
+    const lay = layoutTree(rules);
+    const at = placeTree(lay, { w, h: ht, gx: GAP_X * k, gy: GAP_Y * k, title: BAND_TITLE * k });
     const kinds = new Map<string, CardKind>();
-    const tiles = rules.unlocks.map((u) => {
-      const st = cardStatus(s, rules, u, (c, v) => say(rules, c, v));
+    const tiles = lay.nodes.map((n) => {
+      const p = at.pos.get(n.id)!;
+      if (n.build) return this.plainTile(s, rules.builds.find((b) => b.id === n.build)!, p, n.frame!);
+      const u = rules.unlocks.find((x) => x.id === n.id)!, st = cardStatus(s, rules, u, (c, v) => say(rules, c, v));
       kinds.set(u.id, st.kind);
-      return this.tile(s, u, st.kind, at.pos.get(u.id)!, ageOf(rules, u) > s.age);
+      return this.tile(s, u, st, p, ageOf(rules, u) > s.age, n);
     });
+    const blocks = [
+      ...at.frames.map((f) => h("div", { class: `zr-frame ${kinds.get(f.id) === "known" ? "known" : kinds.get(f.id) === "possible" || kinds.get(f.id) === "running" ? "ready" : ""}`, style: { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` } })),
+      ...at.others.map((f) => h("div", { class: "zr-others", style: { left: `${f.x}px`, top: `${f.y - 8 * k}px`, width: `${f.w}px` } }, h("span", {}, "Autres recherches"))),
+    ];
     const frames = at.bands.map((b) => h("div", { class: `zr-band${b.age === s.age ? " now" : b.age > s.age ? " later" : ""}`, style: { top: `${b.y}px`, width: `${at.width}px`, height: `${b.height}px` } }));
     const titles = at.bands.map((b) => {
       const name = rules.ages.find((a) => a.id === b.age)?.name.replace(" : ", " · ") ?? `Âge ${b.age}`;
@@ -190,14 +197,14 @@ export class ResearchUi {
     for (const l of [...at.paths].sort((a, b) => Number(kinds.get(a.from) === "known") - Number(kinds.get(b.from) === "known"))) {
       const p = document.createElementNS(NS, "path");
       p.setAttribute("d", l.d);
-      p.setAttribute("class", `zr-link ${kinds.get(l.from) === "known" ? "on" : ""}`);
+      p.setAttribute("class", `zr-link ${kinds.get(l.from) === "known" ? "on" : ""}${l.far ? " far" : ""}`);
       p.setAttribute("data-from", l.from);
       p.setAttribute("data-to", l.to);
       svg.append(p);
     }
     this.tree.style.width = `${at.width}px`;
     this.tree.style.height = `${at.height}px`;
-    this.tree.replaceChildren(...frames, svg, ...titles, ...tiles);
+    this.tree.replaceChildren(...frames, ...blocks, svg, ...titles, ...tiles);
     if (!rules.unlocks.some((u) => u.id === this.selected)) this.selected = (rules.unlocks.find((u) => s.research?.unlock === u.id) ?? rules.unlocks[0])?.id ?? "";
     const run = runningProgress(s, rules);
     this.now.hidden = !run;
@@ -212,22 +219,37 @@ export class ResearchUi {
     return h("i", { class: cls, style: { "background-image": `url(${unlockPicture(this.d.rules()!, u)})` } });
   }
 
-  private tile(s: GameState, u: UnlockDef, kind: CardKind, p: { x: number; y: number; w: number; h: number }, later: boolean): HTMLElement {
-    const rules = this.d.rules()!, box = boxOf(rules, u);
+  private tile(s: GameState, u: UnlockDef, st: CardStatus, p: Rect, later: boolean, n: TreeNode): HTMLElement {
+    const rules = this.d.rules()!, box = boxOf(rules, u), kind = st.kind;
+    // in a frame, the big one is the wide tile; the others say which of the needed buildings they open
+    const big = box && n.frame === u.id;
     const asks = box ? [] : looseBuilds(rules, u).map((id) => rules.builds.find((b) => b.id === id)).filter((b) => !!b);
     const asked = asks.length ? `Demande : ${asks.map((b) => b.name).join(", ")}` : "";
-    const face = h("div", { class: "zr-face" }, this.picture(u, "zr-icon"),
-      asks.length ? h("div", { class: "zr-asks", title: asked }, ...asks.map((b) => h("i", { style: { "background-image": `url(${b.grows ? buildPicture(b) : buildIconUrl(b)})` } }))) : null,
-      kind === "known" ? h("em", {}, "✓") : null, kind === "running" ? h("span", { class: "zm-bar" }, h("i", { dataset: { live: "1" } })) : null);
-    const price = h("div", { class: "zr-pay" }, ...u.cost.map((c) => this.icon(c.id, "zr-in")));
-    return h("article", { class: `zr-card ${kind}${box ? " zr-box" : ""}${later && kind !== "known" ? " later" : ""}${u.id === this.selected ? " sel" : ""}`, dataset: { id: u.id }, tabIndex: 0, title: u.auto && kind !== "known" ? `${u.name} · vient toute seule` : `${u.name} · ${KIND_NAME[kind]}`,
+    const which = (n.opens?.length ?? 0) > 1 ? n.opens!.join(", ") : "";
+    const count = big ? `${box.parts.filter((x) => !partWait(s, x)).length} / ${box.parts.length}` : "";
+    const title = u.auto && kind !== "known" ? `${u.name} · vient toute seule` : `${u.name} · ${KIND_NAME[kind]}`;
+    return h("article", { class: `zr-card ${kind}${big ? " zr-big-one" : ""}${later && kind !== "known" ? " later" : ""}${u.id === this.selected ? " sel" : ""}`, dataset: { id: u.id }, tabIndex: 0,
+      title: [title, which && `Ouvre : ${which}`, big && kind === "blocked" ? st.reason : ""].filter(Boolean).join(" · "),
       style: { left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` } },
-      ...(box
-        ? [face, h("div", { class: "zr-name" }, `${box.build.name} · ${box.parts.filter((x) => !partWait(s, x)).length} / ${box.parts.length}`), price, this.parts(s, box.parts)]
-        : [face, h("div", { class: "zr-name" }, u.name), price]));
+      h("div", { class: "zr-face" }, this.picture(u, "zr-icon"),
+        asks.length ? h("div", { class: "zr-asks", title: asked }, ...asks.map((b) => h("i", { style: { "background-image": `url(${b.grows ? buildPicture(b) : buildIconUrl(b)})` } }))) : null,
+        which ? h("span", { class: "zr-which" }, which) : null,
+        count ? h("span", { class: "zr-count" }, count) : null,
+        kind === "known" ? h("em", {}, "✓") : null, kind === "running" ? h("span", { class: "zm-bar" }, h("i", { dataset: { live: "1" } })) : null),
+      h("div", { class: "zr-name" }, u.name),
+      h("div", { class: "zr-pay" }, ...u.cost.map((c) => this.icon(c.id, "zr-in"))));
   }
 
-  /** The small buildings a big one unites. One not open yet is dimmed, and a click on it shows its research. */
+  /** A needed building that no research opens: a tile with no price. */
+  private plainTile(s: GameState, b: BuildDef, p: Rect, frame: string): HTMLElement {
+    const open = b.age <= s.age, state = open ? "Déjà ouvert" : `Âge ${b.age}`;
+    return h("article", { class: `zr-card plain ${open ? "known" : "blocked"}`, dataset: { part: frame }, title: `${b.name} · ${state}`, style: { left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` } },
+      h("div", { class: "zr-face" }, h("i", { class: "zr-icon", style: { "background-image": `url(${buildIconUrl(b)})` } }), open ? h("em", {}, "✓") : null),
+      h("div", { class: "zr-name" }, b.name),
+      h("div", { class: "zr-pay" }, h("small", {}, state)));
+  }
+
+  /** What a big building asks for, in the detail pane. One not open yet is dimmed, and a click shows its research. */
   private parts(s: GameState, parts: BoxPart[]): HTMLElement {
     return h("div", { class: "zr-parts" }, ...parts.map((x) => {
       const wait = partWait(s, x);
@@ -240,12 +262,14 @@ export class ResearchUi {
   private highlight(id: string): void {
     const rules = this.d.rules(), u = rules?.unlocks.find((x) => x.id === id);
     const way = rules && u ? ancestorsOf(rules, u) : new Set<string>();
-    this.tree.classList.toggle("focus", way.size > 0);
+    this.tree.classList.toggle("focus", way.size > 0 || !!(rules && u && boxOf(rules, u)));
     this.tree.querySelectorAll<HTMLElement>(".zr-card").forEach((c) => {
-      c.classList.toggle("anc", way.has(c.dataset.id!));
+      // the plain tiles of a frame are on the way when the big one is
+      c.classList.toggle("anc", way.has(c.dataset.id!) || c.dataset.part === id || way.has(c.dataset.part!));
       c.classList.toggle("lit", c.dataset.id === id);
     });
     this.tree.querySelectorAll(".zr-link").forEach((p) => {
+      p.classList.toggle("near", p.getAttribute("data-from") === id || p.getAttribute("data-to") === id);
       p.classList.toggle("anc", way.has(p.getAttribute("data-from")!) && (way.has(p.getAttribute("data-to")!) || p.getAttribute("data-to") === id));
     });
   }
@@ -270,7 +294,7 @@ export class ResearchUi {
       : st.kind === "running" ? [h("p", {}, "Ça prend dans ton sac.")]
       : st.kind === "known" ? [h("p", {}, "Tu sais déjà.")]
       : need && !u.auto ? [h("button", { type: "button", dataset: { id: need.id }, title: st.reason }, "Voir d'abord ça"), this.picture(need, "zr-pic")]
-      : [h("p", { title: st.reason }, later ? st.reason : u.auto ? "Elle vient toute seule." : lack.length ? "Ouvre d’abord ces bâtiments." : "Pas encore possible.")];
+      : [h("p", { title: st.reason }, later ? st.reason : u.auto ? "Elle vient toute seule." : box && lack.length ? st.reason : lack.length ? "Ouvre d’abord ces bâtiments." : "Pas encore possible.")];
     const more = h("details", { class: "zr-more", open: this.more }, h("summary", {}, "Plus"),
       h("p", {}, u.text), ...unlockedBy(rules, u).map((t) => h("p", {}, t)), u.auto && st.reason ? h("p", {}, st.reason) : null);
     more.addEventListener("toggle", () => (this.more = more.open));
