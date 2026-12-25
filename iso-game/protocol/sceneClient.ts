@@ -39,6 +39,10 @@ export class SceneClient {
   private outlines = new Map<string, CellOutline>();
   private levelAt: LevelAt;
   private viewSent = "";
+  private turnSent = 0;
+  private turnWait: ReturnType<typeof setTimeout> | undefined;
+  /** The view starts a turn, or is done with it: what the page lays over the world hides meanwhile. */
+  onTurning: (on: boolean) => void = () => {};
 
   constructor(o: SceneClientOptions) {
     this.levelAt = o.start?.cartoon ? (x, y) => terrace(o.levelAt(x, y)) : o.levelAt;
@@ -50,6 +54,8 @@ export class SceneClient {
       landed: (m) => o.on?.landed?.(m),
       sheets: (m) => o.on?.sheets?.(m),
       failed: (m) => (reject(new Error(m.message)), o.on?.failed?.(m)),
+      // an older turn that ends while a newer one is asked for changes nothing
+      turned: (m) => m.turn === this.turnSent && this.turned(),
       outline: (m) => (this.outlines.set(`${m.label} ${m.dir}`, m.outline), o.on?.outline?.(m)),
       stats: (m) => o.on?.stats?.(m),
       effects: (m) => o.on?.effects?.(m),
@@ -89,7 +95,22 @@ export class SceneClient {
     const v = this.camera.view, key = `${v.x} ${v.y} ${v.z} ${v.zoom} ${v.turn} ${this.player}`;
     if (key === this.viewSent) return;
     this.viewSent = key;
-    this.send("view", { ...v, player: this.player, calm: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches });
+    const calm = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if ((v.turn ?? 0) !== this.turnSent) {
+      this.turnSent = v.turn ?? 0;
+      if (!calm) {
+        clearTimeout(this.turnWait);
+        // a hidden page draws nothing and would never say it is done
+        this.turnWait = setTimeout(() => this.turned(), 1500);
+        this.onTurning(true);
+      }
+    }
+    this.send("view", { ...v, player: this.player, calm });
+  }
+
+  private turned(): void {
+    clearTimeout(this.turnWait);
+    this.onTurning(false);
   }
 
   /** Window px of a point of the land; `up`: px at zoom 1 above its ground. */

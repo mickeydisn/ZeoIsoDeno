@@ -40,3 +40,7 @@ body .ln-box h1 { font-size: 2.2em; }
 .i2-curtain[hidden] { display: none; }
 .i2-curtain div { width: 260px; height: 10px; border-radius: 5px; overflow: hidden; background: #0006; }
 .i2-curtain i { display: block; height: 100%; border-radius: 5px; background: #ffc94a; transition: width .15s; }
+
+/* A turn of the view: what the page lays over the world is gone at once and comes back softly (sceneClient.ts, onTurning). */
+.jeu-detail, .jeu-tuto-arrow, .jeu-outing, .i2-aim, .i2-hold { transition: opacity .12s; }
+body.i2-turning :is(.jeu-detail, .jeu-tuto-arrow, .jeu-outing, .i2-aim, .i2-hold) { opacity: 0; transition: none; }

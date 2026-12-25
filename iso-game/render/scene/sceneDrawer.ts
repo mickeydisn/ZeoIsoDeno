@@ -22,6 +22,8 @@ import { TurnAnim } from "./turnAnim.ts";
 
 /** Behind the land (nothing is ever seen there but the first moments). */
 const EMPTY = "#22303a";
+/** Milliseconds the signs take to come back after a turn. */
+const SIGNS_BACK_MS = 120;
 
 type Layer = "ground" | "sprites" | "items" | "marks" | "night";
 
@@ -47,6 +49,10 @@ export class SceneDrawer {
   /** A picture is on the screen: there is something to turn from. */
   private shown = false;
   private bare = false;
+  /** When the signs started to come back after a turn; null: they are there. */
+  private back: number | null = null;
+  /** A turn is over, its picture is on the screen. */
+  onTurned: (turn: number) => void = () => {};
   private ratio = 1;
   private dirty = true;
   private last = 0;
@@ -99,7 +105,11 @@ export class SceneDrawer {
       this.bare = false;
       const way = (turn - this.turn + 4) % 4;
       this.turning.start(this.canvas, way === 3 ? -1 : way);
-    } else this.turning.stop();
+    } else {
+      this.turning.stop();
+      this.onTurned(turn);
+    }
+    this.back = null;
     this.turn = turn;
     this.land.setTurn(turn);
     this.ground.reset();
@@ -151,8 +161,10 @@ export class SceneDrawer {
     ctx.fillRect(0, 0, screen.w, screen.h);
     let more = this.ground.draw(ctx, screen);
     lap("ground");
-    this.marks.under(ctx, screen, list.marks.values());
-    if (fx) this.effects!.keep(screen, this.ratio, list.marks, (ctx, screen) => this.marks.under(ctx, screen, list.marks.values()));
+    // in a turn, nothing that speaks of the mouse or stands over the world is part of the pictures
+    const turning = this.bare || this.turning.running, ground = () => turning ? [...list.marks.values()].filter((m) => m.id !== "aim") : list.marks.values();
+    this.marks.under(ctx, screen, ground());
+    if (fx) this.effects!.keep(screen, this.ratio, list.marks, (ctx, screen) => this.marks.under(ctx, screen, ground()));
     lap("marks");
     this.items.draw(ctx, screen, list, now);
     lap("items");
@@ -163,7 +175,7 @@ export class SceneDrawer {
     this.mood.draw(ctx, screen, list.mood, now, this.sprites.glows);
     lap("night");
     if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light }, now);
-    this.marks.over(page, screen, list.marks.values(), now);
+    if (!turning) this.signs(page, screen, now);
     lap("marks");
     this.pictures++;
     this.shown = true;
@@ -172,9 +184,19 @@ export class SceneDrawer {
       // the last one is drawn once more, with the player in it
       this.playerOver(page, screen, now);
       more = true;
+      if (!this.turning.running) this.back = now, this.onTurned(this.turn);
     }
-    this.dirty = more || this.sprites.moving || this.items.moving || this.marks.moving || this.mood.moving;
+    this.dirty = more || this.back !== null || this.sprites.moving || this.items.moving || this.marks.moving || this.mood.moving;
     return true;
+  }
+
+  /** The signs, bars and texts over everything; after a turn they come back softly. */
+  private signs(page: OffscreenCanvasRenderingContext2D, screen: SceneScreen, now: number): void {
+    const alpha = this.back === null ? 1 : Math.min(1, (now - this.back) / SIGNS_BACK_MS);
+    page.globalAlpha = alpha;
+    this.marks.over(page, screen, this.list.marks.values(), now);
+    page.globalAlpha = 1;
+    if (alpha >= 1) this.back = null;
   }
 
   /** The player alone, upright over the turning pictures, with the dark of the hour. */

@@ -96,6 +96,8 @@ export interface SceneToPage {
   /** How many pictures are still on their way, told when it changes: a village is empty until they are there. */
   sheets: { left: number };
   failed: { message: string };
+  /** The move of a turn of the view is over (or there is none). */
+  turned: { turn: number };
   stats: SceneStats;
   /** The outline of a picture, sent once when its sheet is loaded: the page picks buildings with it (sceneClient.ts). */
   outline: { label: string; dir: SceneDir; outline: CellOutline };
