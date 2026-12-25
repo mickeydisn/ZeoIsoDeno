@@ -83,7 +83,7 @@ export interface BoxPart {
 /**
  * What a big research holds, drawn in its frame: the buildings it asks for (`needsBuilds`, in the order of the
  * building's kinds) and the researches it `needs`. It is one that opens a growing building and either asks for the
- * small buildings it is made of, or needs a research of its own age. Undefined for the other researches.
+ * small buildings it is made of, or holds a research of its own age. Undefined for the other researches.
  */
 export function boxOf(rules: Rules, u: UnlockDef): { build: BuildDef; parts: BoxPart[]; needs: UnlockDef[] } | undefined {
   const find = (id: string) => rules.builds.find((b) => b.id === id);
@@ -94,7 +94,9 @@ export function boxOf(rules: Rules, u: UnlockDef): { build: BuildDef; parts: Box
   // one that also opens a needed building is said by that building
   const needs = (u.needs ?? []).map((id) => unlockOf(rules, id)).filter((x) => !!x)
     .filter((x) => !x.effects.builds?.some((b) => u.needsBuilds?.includes(b))) as UnlockDef[];
-  if (!small && !needs.some((x) => ageOf(rules, x) === ageOf(rules, u))) return undefined;
+  // else a research of its age must stand in it: one it needs, or one that opens a building it asks for
+  const gates = (u.needsBuilds ?? []).flatMap((id) => rules.unlocks.filter((x) => x.effects.builds?.includes(id)));
+  if (!small && ![...needs, ...gates].some((x) => ageOf(rules, x) === ageOf(rules, u))) return undefined;
   const names = new Map<string, string>();
   for (const k of build.grows!.kinds) {
     // a craft table worked in a growing building counts as the table
@@ -273,10 +275,9 @@ const STEP = 1.25;
 
 /**
  * The side zone: each family of linked researches read from left to right, a child in the column after its parent, its
- * further branches on rows below. The families are set side by side, then in further rows, so as to be no higher than
- * the rest of the age asks. Gives the zone's width and height, in cells.
+ * further branches on rows below. The families are set side by side: across rather than down. Gives the zone's width and height, in cells.
  */
-function arrangeSide(side: Unit[], height: number): { w: number; h: number } {
+function arrangeSide(side: Unit[]): { w: number; h: number } {
   const own = new Set(side), seen = new Set<Unit>(), families: { units: Unit[]; w: number; h: number }[] = [];
   for (const first of side) {
     if (seen.has(first)) continue;
@@ -320,7 +321,8 @@ function arrangeSide(side: Unit[], height: number): { w: number; h: number } {
   // across rather than down: a few side by side at the least
   let room = Math.max(Math.min(5, families.reduce((n, f) => n + f.w + 1, 0)), ...families.map((f) => f.w));
   const most = families.reduce((n, f) => n + f.w + 1, 0);
-  const limit = height ? Math.max(height, 4) : families.every((f) => f.h === 1) ? 1 : 4;
+  // no higher than the tallest family and one row of lone researches under the others
+  const tallest = Math.max(0, ...families.map((f) => f.h)), limit = tallest > 1 ? tallest + GAP + 1 : 1;
   while (pack(room).h > limit && room < most) room++;
   const packed = pack(room);
   families.forEach((f, i) => f.units.forEach((u) => (u.col += packed.at[i].col, u.row += packed.at[i].row)));
@@ -404,7 +406,7 @@ function lay(rules: Rules): TreeLayout {
     big.forEach((u) => u.row = under);
     const main = [...harvest, ...big];
     const w0 = Math.max(0, ...main.map((u) => u.col + u.w)), h0 = Math.max(0, ...main.map((u) => u.row + u.h));
-    const beside = arrangeSide(side, h0);
+    const beside = arrangeSide(side);
     const left = w0 ? w0 + 1 : 0;
     side.forEach((u) => u.col += left);
     if (side.length) others.push({ id: `others:${a}`, age: a, row: top, col: left, cols: beside.w, rows: beside.h });
