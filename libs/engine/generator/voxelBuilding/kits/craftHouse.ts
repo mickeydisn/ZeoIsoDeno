@@ -269,25 +269,96 @@ function path(v: number): Primitive[] {
   return out;
 }
 
-/** One worker's lodge: a small house of its own on its tile, bench and aprons at its door. */
-function lodge(params: ParamTree, v: number, ctx: KitContext): Primitive[] {
-  const w = wallParams(sub(params, "wall"), subRng(ctx.seed, "wall"));
-  const all = { layer: "H", sides: ["out", "out", "out", "out"], notches: [] } as unknown as TileShape;
-  const home: Primitive[] = [];
-  for (let s = 0; s < 4; s++) home.push(...wallAlongN(w, 1.05, s === 0 || s === 2, subRng(ctx.seed, `w${s}`)).map((p) => turnPrim(p, s)));
-  home.push(...roof(params, all, 1.05, ctx.seed, w.relief, "roof"));
-  const apron = ["clothRed", "clothOchre", "clothBlue"][v];
-  return [
-    ...grown(home, 0.74),
-    box("wSawn", 0.34, 0.1, 0.05, -0.24, -0.45, 0.13), ...[-0.37, -0.11].map((x) => box("wTimber", 0.04, 0.08, 0.13, x, -0.45, 0)),
-    box("post", 0.04, 0.04, 0.5, 0.34, -0.43, 0), box(apron, 0.14, 0.03, 0.24, 0.3, -0.45, 0.18),
-  ];
+/** A round of flat stones or boards under a piece of decor, proud of the ground. */
+const pad = (role: string, r: number): Primitive => cyl(role, r, 0.025, 0, 0, 0, 9);
+const stool = (x: number, y: number): Primitive[] => [cyl("wTimber", 0.075, 0.03, x, y, 0.13, 8), ...[-0.04, 0.04].map((d) => box("woodDark", 0.025, 0.025, 0.13, x + d, y, 0))];
+const mug = (x: number, y: number, z: number): Primitive[] => [cyl("clay", 0.028, 0.06, x, y, z, 7), cyl("linen", 0.022, 0.008, x, y, z + 0.06, 7)];
+/** A pole with a small pennant: what a worker's place was bought by is seen from far. */
+const pennant = (x: number, y: number, h: number, cloth: string): Primitive[] => [
+  box("woodDark", 0.035, 0.035, h, x, y, 0), box(cloth, 0.2, 0.02, 0.07, x + 0.11, y, h - 0.09), box(cloth, 0.11, 0.022, 0.05, x + 0.07, y, h - 0.14),
+];
+const crate = (x: number, y: number, z: number, s: number, rz = 0): Primitive[] => [
+  box("plankPale", s, s, s * 0.8, x, y, z, rz), box("woodDark", s + 0.015, s + 0.015, 0.03, x, y, z + s * 0.8 - 0.03, rz), box("woodDark", s + 0.015, s + 0.015, 0.03, x, y, z + 0.02, rz),
+];
+
+/** One worker's place: low things of the trades, no house; six of them. Cloths in the crafts' roof tints. */
+function decor(n: number): Primitive[] {
+  const tint = `roof_${["loom", "carpenter", "engraver", "ropewalk", "kiln", "loom"][n]}`;
+  const out: Primitive[] = [pad(n % 2 ? "plankB" : "stoneMid", 0.46)];
+  switch (n) {
+    case 0: // a workbench and its tools under a cloth awning
+      for (const [x, z] of [[-0.34, 0.66], [0.34, 0.66]]) for (const [y, h] of [[-0.26, z - 0.12], [0.26, z]]) out.push(box("woodDark", 0.045, 0.045, h, x, y, 0));
+      for (let i = 0; i < 5; i++) out.push(box(i % 2 ? "linen" : tint, 0.156, 0.62, 0.03, -0.31 + i * 0.156, 0, 0.6, 0, 0.23));
+      out.push(box("wSawn", 0.58, 0.24, 0.05, 0, -0.02, 0.24), ...[-0.24, 0.24].map((x) => box("wTimber", 0.06, 0.2, 0.24, x, -0.02, 0)));
+      out.push(box("wIronHi", 0.18, 0.02, 0.07, -0.14, -0.05, 0.3), box("woodDark", 0.14, 0.03, 0.03, 0.08, -0.06, 0.29), box("wIron", 0.06, 0.08, 0.05, 0.16, -0.06, 0.29), cyl("clay", 0.05, 0.1, 0.22, 0.06, 0.29, 7), ...stool(0.05, -0.34));
+      break;
+    case 1: { // a loaded handcart
+      out.push(box("plank", 0.6, 0.36, 0.05, 0, 0, 0.22), ...[-0.18, 0.18].map((y) => box("wTimber", 0.6, 0.035, 0.12, 0, y, 0.27)));
+      for (const y of [-0.23, 0.23]) out.push(rod([0, y - 0.025, 0.19], [0, y + 0.025, 0.19], 0.19, 0.19, "woodDark", 12), rod([0, y - 0.035, 0.19], [0, y + 0.035, 0.19], 0.05, 0.05, "wOchre", 8));
+      for (const y of [-0.13, 0.13]) out.push(rod([0.3, y, 0.25], [0.56, y, 0.06], 0.022, 0.022, "wTimber", 5));
+      out.push(...crate(-0.14, -0.05, 0.27, 0.2, 0.2), sack("fibre", 0.12, 0.05, 0.27, 0.2, () => 0.5), sack("linen", 0.1, -0.1, 0.3, 0.14, () => 0.2), box(tint, 0.24, 0.3, 0.05, -0.1, 0.02, 0.45), ...pennant(-0.36, 0.3, 0.7, tint));
+      break;
+    }
+    case 2: // the trestle table with its stools and mugs
+      out.push(box("wSawn", 0.56, 0.34, 0.045, 0, 0, 0.24), box(tint, 0.2, 0.36, 0.012, 0, 0, 0.285), ...[-0.2, 0.2].map((x) => box("wTimber", 0.05, 0.28, 0.24, x, 0, 0)));
+      out.push(...mug(-0.18, -0.07, 0.285), ...mug(0.17, 0.08, 0.285), ...mug(0.2, -0.09, 0.285), cyl("straw", 0.08, 0.05, -0.02, 0.01, 0.295, 8, 0.05), cyl("clay", 0.055, 0.13, -0.14, 0.09, 0.285, 8, 0.03));
+      out.push(...stool(-0.18, -0.3), ...stool(0.18, -0.3), ...stool(0.38, 0.04), ...stool(-0.05, 0.3), ...pennant(-0.34, 0.28, 0.72, tint));
+      break;
+    case 3: // the tool rack and the grindstone
+      for (const x of [-0.34, 0.2]) out.push(box("woodDark", 0.05, 0.05, 0.66, x, 0.22, 0));
+      out.push(box("wTimber", 0.62, 0.04, 0.05, -0.07, 0.22, 0.6), box("wTimber", 0.62, 0.04, 0.04, -0.07, 0.22, 0.3));
+      [-0.26, -0.14, -0.02, 0.1].forEach((x, i) => out.push(box("plankPale", 0.025, 0.025, 0.46, x, 0.18, 0.16), box(i % 2 ? "wIron" : "wIronHi", i % 2 ? 0.1 : 0.07, 0.04, i % 2 ? 0.06 : 0.14, x, 0.18, i % 2 ? 0.58 : 0.12)));
+      out.push(rod([0.14, -0.2, 0.27], [0.26, -0.2, 0.27], 0.2, 0.2, "stonePale", 12), rod([0.1, -0.2, 0.27], [0.3, -0.2, 0.27], 0.03, 0.03, "wIron", 6), ...[0.1, 0.3].map((x) => box("wTimber", 0.035, 0.09, 0.27, x, -0.2, 0)));
+      out.push(...stool(-0.2, -0.24), box(tint, 0.16, 0.025, 0.24, 0.2, 0.19, 0.34), ...pennant(0.36, 0.22, 0.82, tint));
+      break;
+    case 4: // crates, barrels and a lantern
+      out.push(...crate(-0.2, 0.1, 0.02, 0.28), ...crate(-0.2, 0.1, 0.245, 0.2, 0.4), ...crate(0.08, -0.22, 0.02, 0.2, -0.3), ...barrel(0.2, 0.12, 0.38, 0.15), ...barrel(-0.28, -0.22, 0.28, 0.11));
+      out.push(box(tint, 0.3, 0.3, 0.02, 0.2, 0.12, 0.4, 0.5), box("woodDark", 0.035, 0.035, 0.72, 0.34, -0.22, 0), box("woodDark", 0.14, 0.03, 0.03, 0.28, -0.22, 0.7), cyl("wIron", 0.055, 0.02, 0.22, -0.22, 0.66, 6), cyl("wLamp", 0.045, 0.1, 0.22, -0.22, 0.56, 6), cyl("wIron", 0.055, 0.02, 0.22, -0.22, 0.54, 6));
+      break;
+    default: // the brazier and its benches
+      out.push(cyl("wStoneB", 0.17, 0.05, 0, 0, 0.02, 10), ...[-0.07, 0.07].map((x) => box("wIron", 0.025, 0.025, 0.2, x, 0, 0.05)), cyl("wIron", 0.09, 0.13, 0, 0, 0.22, 9, 0.15), cyl("wGlow", 0.13, 0.02, 0, 0, 0.35, 9), cyl("fire", 0.08, 0.2, 0, 0, 0.36, 6, 0.01), cyl("flame", 0.045, 0.16, 0.02, 0.01, 0.36, 5, 0.005));
+      for (const [x, y, w, d] of [[0, 0.32, 0.5, 0.13], [-0.32, -0.02, 0.13, 0.46]] as const) out.push(box("wSawn", w, d, 0.05, x, y, 0.13), box("woodDark", w * 0.8, d * 0.8, 0.13, x, y, 0), box(tint, w * 0.55, d * 0.9, 0.015, x, y, 0.18));
+      out.push(...mug(0.14, 0.32, 0.18), rod([0.2, -0.28, 0.07], [0.42, -0.14, 0.07], 0.06, 0.06, "wTimberB", 8), rod([0.24, -0.34, 0.07], [0.44, -0.24, 0.07], 0.055, 0.055, "wTimber", 8), ...pennant(0.34, 0.24, 0.72, tint));
+  }
+  return out;
+}
+
+/** The heart of the yard: a stone well under its timber canopy, the guild's sign and its pennants of all trades. */
+function well(): Primitive[] {
+  const out: Primitive[] = [cyl("stoneMid", 0.5, 0.03, 0, 0, 0, 10), cyl("stonePale", 0.34, 0.36, 0, 0, 0.02, 10), cyl("stoneMid", 0.38, 0.07, 0, 0, 0.38, 10), cyl("wPit", 0.26, 0.01, 0, 0, 0.45, 10), cyl("water", 0.24, 0.006, 0, 0, 0.46, 10)];
+  for (const x of [-0.34, 0.34]) out.push(...beam([x, 0, 0], [x, 0, 1.38], 0.055, "wTimber", false), ...beam([x, -0.3, 1.1], [x, 0, 0.88], 0.028, "wTimber", false), ...beam([x, 0.3, 1.1], [x, 0, 0.88], 0.028, "wTimber", false));
+  // the windlass, its rope and bucket
+  out.push(rod([-0.34, 0, 0.98], [0.34, 0, 0.98], 0.055, 0.055, "wTimber", 9), rod([-0.12, 0, 0.98], [0.1, 0, 0.98], 0.08, 0.08, "wRope", 9), rod([0.34, 0, 0.98], [0.5, 0, 0.98], 0.018, 0.018, "wIron", 5), box("wIron", 0.025, 0.025, 0.13, 0.5, 0, 0.86));
+  out.push(rod([0, -0.07, 0.96], [0, -0.07, 0.72], 0.012, 0.012, "wRope", 5), cyl("wTimber", 0.07, 0.12, 0, -0.07, 0.6, 8, 0.09), cyl("wIron", 0.092, 0.018, 0, -0.07, 0.7, 8));
+  // the canopy: two shingled slopes, their ridge and gable boards
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 4; i++) {
+      const t = (i + 0.5) / 4;
+      out.push(box(i % 2 ? "roof_carpenter" : "roof", 1.0, 0.16, 0.04, 0, s * 0.5 * (1 - t), 1.34 + 0.26 * t + 0.006 * i, 0, -s * 0.48));
+    }
+    for (const x of [-0.49, 0.49]) out.push(rod([x, s * 0.53, 1.33], [x, 0, 1.63], 0.028, 0.028, "woodDark", 4));
+  }
+  out.push(box("woodDark", 1.06, 0.07, 0.07, 0, 0, 1.6), cyl("wOchre", 0.04, 0.11, -0.5, 0, 1.66, 7, 0.005), cyl("wOchre", 0.04, 0.11, 0.5, 0, 1.66, 7, 0.005));
+  // beside the canopy, clear of it: the guild's sign with its hammer (left), a mast of pennants in the trades' tints (right)
+  const sx = -0.55, sy = 0.6;
+  out.push(box("woodDark", 0.07, 0.07, 1.45, sx, sy, 0), box("woodDark", 0.44, 0.04, 0.04, sx - 0.16, sy, 1.38), box("wSawn", 0.34, 0.04, 0.3, sx - 0.22, sy, 0.98), box("woodDark", 0.36, 0.025, 0.035, sx - 0.22, sy, 1.27));
+  out.push(box("wIron", 0.17, 0.06, 0.07, sx - 0.22, sy - 0.01, 1.14), box("woodDark", 0.045, 0.06, 0.15, sx - 0.22, sy - 0.01, 0.99));
+  const mx = 0.5, my = -0.56;
+  out.push(box("woodDark", 0.055, 0.055, 1.75, mx, my, 0), cyl("wOchre", 0.045, 0.1, mx, my, 1.75, 7, 0.005));
+  ["kiln", "loom", "ropewalk", "engraver", "carpenter"].forEach((k, i) => {
+    const z = 1.62 - i * 0.2;
+    out.push(box(`roof_${k}`, 0.24, 0.02, 0.1, mx + 0.14, my, z), box(`roof_${k}`, 0.13, 0.022, 0.07, mx + 0.085, my, z - 0.07));
+  });
+  out.push(...barrel(0.34, 0.34, 0.3, 0.12));
+  return out;
 }
 
 export function craftCell(params: ParamTree, shape: TileShape, ctx: KitContext, v: number, rng: Rng): Primitive[] {
   const kind = String(params.kind);
   if (kind === "path") return path(v);
-  if (kind === "worker") return lodge(params, v, ctx);
+  // no house on the single tiles: the start's well, the workers' things (three by the door shape, three without)
+  if (kind === "worker") return decor(v + (shape.sides.includes("door") ? 3 : 0));
+  if (kind === "base") return well();
   const w = wallParams(sub(params, "wall"), subRng(ctx.seed, "wall"));
   const height = 1, out: Primitive[] = [];
   const outer = [0, 1, 2, 3].filter((s) => isOuter(shape.sides[s]));
@@ -311,19 +382,19 @@ export function craftCell(params: ParamTree, shape: TileShape, ctx: KitContext, 
   }
   for (const s of outer) {
     // the plain look has a door: on the first side it shows the camera, else its first
-    const door = v === 1 && kind !== "base" ? (outer.includes(0) ? 0 : outer.includes(3) ? 3 : outer[0]) : -1;
+    const door = v === 1 ? (outer.includes(0) ? 0 : outer.includes(3) ? 3 : outer[0]) : -1;
     // two looks in three open the wall to the trade; the third is the house's
-    if (kind === "base" || shape.sides[s] === "door" || v === 1) out.push(...plainWall(s, {}, s === door));
+    if (shape.sides[s] === "door" || v === 1) out.push(...plainWall(s, {}, s === door));
     else out.push(...opening(kind, rng).map((p) => turnPrim(p, s)));
     // a wall only comes with two units: something more of the trade
-    if (outer.length === 1 && kind !== "base" && v !== 1) out.push(...extra(kind).map((p) => turnPrim(p, s)));
+    if (outer.length === 1 && v !== 1) out.push(...extra(kind).map((p) => turnPrim(p, s)));
   }
-  out.push(...roof(params, shape, height, ctx.seed, w.relief, kind === "base" ? "roof" : `roof_${kind}`));
+  out.push(...roof(params, shape, height, ctx.seed, w.relief, `roof_${kind}`));
   return out;
 }
 
 /** The house's timber colours, and for each trade its walls and its roof. */
-const WALLS = { base: "#b98a5a", carpenter: "#b98a5a", ropewalk: "#c9a273", loom: "#c9a273", engraver: "#c2a477", grinder: "#b59a72", stonecutter: "#918b80", kiln: "#857b72", smelter: "#6f6b68", tarpit: "#6a5240" };
+const WALLS = { carpenter: "#b98a5a", ropewalk: "#c9a273", loom: "#c9a273", engraver: "#c2a477", grinder: "#b59a72", stonecutter: "#918b80", kiln: "#857b72", smelter: "#6f6b68", tarpit: "#6a5240" };
 const ROOFS = { carpenter: "#9c5a30", ropewalk: "#a8873c", stonecutter: "#7b7570", engraver: "#8a434c", loom: "#56687c", kiln: "#6e3428", grinder: "#a0916c", tarpit: "#4a3b33", smelter: "#46464e" };
 
 export const CRAFT_HOUSE_DEFAULTS: ParamTree = { ...HOUSE_DEFAULTS, sign: false, wall: { ...(HOUSE_DEFAULTS.wall as ParamTree), panels: [2, 3], seam: 0.02, windows: [0.3, 0.6], details: [0.3, 0.6] }, roof: { ...(HOUSE_DEFAULTS.roof as ParamTree), pitch: 1, cap: 0.5, eave: 0.06 } };
@@ -332,7 +403,7 @@ export const CRAFT_HOUSE_PALETTE: Record<string, string> = {
   ...hameau.palette,
   ...house.palette,
   wall: "#b98a5a", base: "#5b4330", band: "#7a5636", trim: "#8c6844", post: "#6e5035", pipe: "#7d6a58", glass: "#34404a", door: "#4a2f1c", roof: "#9c4f34", roofBase: "#6e5035",
-  clothRed: "#b4483a", clothBlue: "#4f7396", clothOchre: "#c9a24a", stonePale: "#b9b4a8", stoneMid: "#8f8a80", kilnBrick: "#5a2e26", kilnBrickB: "#4a2a24", tarSmoke: "#55504c", trodden: "#b89e6c", troddenPale: "#c6ae7e", tuft: "#6d8a42", ropeDark: "#8f7444", paintRed: "#d0483a", paintOchre: "#e8b23c", paintBlue: "#4f86b8", barkPale: "#e3d3ac",
+  clothRed: "#b4483a", clothBlue: "#4f7396", clothOchre: "#c9a24a", stonePale: "#b9b4a8", stoneMid: "#8f8a80", kilnBrick: "#5a2e26", kilnBrickB: "#4a2a24", tarSmoke: "#55504c", trodden: "#b89e6c", troddenPale: "#c6ae7e", tuft: "#6d8a42", water: "#5f8ea0", straw: "#c9a85a", ropeDark: "#8f7444", paintRed: "#d0483a", paintOchre: "#e8b23c", paintBlue: "#4f86b8", barkPale: "#e3d3ac",
   ...Object.fromEntries(Object.entries(WALLS).map(([k, c]) => [`wall_${k}`, c])),
   ...Object.fromEntries(Object.entries(ROOFS).map(([k, c]) => [`roof_${k}`, c])),
 };
