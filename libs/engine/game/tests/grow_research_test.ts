@@ -17,6 +17,11 @@ Deno.test("every growing building has a research that asks for the single buildi
     assert(u?.needsBuilds?.length, b.id);
     for (const k of b.grows!.kinds) {
       const work = k.gives?.work?.build;
+      // the farm does not wait for "Les jardins", an upgrade: its garden part stays locked until that research
+      if (b.id === "grow_farm2" && k.id === "garden") {
+        assertEquals(k.unlock, "jardins");
+        continue;
+      }
       if (work && builds(work).age <= b.age) assert(u.needsBuilds.includes(work), `${b.id}: ${work}`);
     }
   }
