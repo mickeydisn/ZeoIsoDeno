@@ -1,0 +1,68 @@
+/** What the page asks to draw (places of the world) as it lies in the turned view (@iso-engine/iso/turn.ts). Pure. */
+import { turnedDir, turnPoint, turnRect, turnSides, turnTile } from "@iso-engine/iso/turn.ts";
+import { type Explored, ITEM_STRIDE, type SceneItems, type SceneMood, type SceneThing } from "@iso-game/protocol/scene.ts";
+
+export function turnedThing(turn: number, t: SceneThing): SceneThing {
+  if (!turn) return t;
+  const rect = (r: { x: number; y: number; w: number; h: number }) => turnRect(turn, r.x, r.y, r.w, r.h);
+  const tile = ([x, y]: [number, number]) => turnTile(turn, x, y);
+  const point = (x: number, y: number) => turnPoint(turn, x, y);
+  if (t.kind === "ground") {
+    const [x, y] = turnTile(turn, t.x, t.y);
+    return { ...t, x, y, ...(t.joins !== undefined ? { joins: turnSides(turn, t.joins) } : {}), dir: turnedDir(turn, t.dir ?? "NE") };
+  }
+  if (t.kind === "sprite") {
+    return {
+      ...t,
+      ...rect(t),
+      dir: turnedDir(turn, t.dir),
+      ...(t.move ? { move: { ...t.move, ...pick(turnRect(turn, t.move.x, t.move.y, t.w, t.h)) } } : {}),
+      ...(t.over ? { over: t.over.map((o) => o.dir ? { ...o, dir: turnedDir(turn, o.dir) } : o) } : {}),
+    };
+  }
+  switch (t.shape) {
+    case "ghost":
+      return { ...t, ...rect(t), dir: turnedDir(turn, t.dir) };
+    case "tiles":
+    case "route":
+      return { ...t, tiles: t.tiles.map(tile) };
+    case "radius": {
+      const [x, y] = point(t.x, t.y);
+      return { ...t, x, y };
+    }
+    case "wire":
+      return { ...t, from: point(...t.from), to: point(...t.to) };
+    default:
+      return { ...t, ...rect(t) };
+  }
+}
+
+const pick = ({ x, y }: { x: number; y: number }) => ({ x, y });
+
+export function turnedMood(turn: number, mood: SceneMood): SceneMood {
+  if (!turn) return mood;
+  const lights = mood.lights.map((l) => {
+    const [x, y] = turnPoint(turn, l.x, l.y);
+    return { ...l, x, y };
+  });
+  return { ...mood, lights, ...(mood.explored ? { explored: turnedAreas(turn, mood.explored) } : {}) };
+}
+
+function turnedAreas(turn: number, e: Explored): Explored {
+  const { x: cx, y: cy } = turnRect(turn, e.cx, e.cy, e.n, e.n), areas = new Array<string>(e.areas.length);
+  for (let k = 0; k < e.areas.length; k++) {
+    const [x, y] = turnTile(turn, e.cx + Math.floor(k / e.n), e.cy + k % e.n);
+    areas[(x - cx) * e.n + y - cy] = e.areas[k];
+  }
+  return { ...e, cx, cy, areas: areas.join("") };
+}
+
+export function turnedItems(turn: number, items: SceneItems): SceneItems {
+  if (!turn) return items;
+  const at = items.at.slice();
+  for (let i = 0; i < at.length; i += ITEM_STRIDE) {
+    [at[i], at[i + 1]] = turnPoint(turn, items.at[i], items.at[i + 1]);
+    [at[i + 3], at[i + 4]] = turnPoint(turn, items.at[i + 3], items.at[i + 4]);
+  }
+  return { labels: items.labels, at };
+}

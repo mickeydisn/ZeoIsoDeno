@@ -89,11 +89,11 @@ export class LandSheet {
   /** Draws the land under a view, the middle of the map in the middle of `g`'s canvas. */
   draw(g: CanvasRenderingContext2D, v: MapView, s: GameState, rules: Rules): void {
     this.prepare(v, s, rules);
-    const { sheet } = this, a = v.k / sheet.scale * Math.SQRT1_2 * v.ratio, o = toMap(sheet.x - v.x, sheet.y - v.y, v.k);
+    const { sheet } = this, k = v.k / sheet.scale * v.ratio, ax = toMap(1, 0, k), ay = toMap(0, 1, k), o = toMap(sheet.x - v.x, sheet.y - v.y, v.k);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillStyle = DARK;
     g.fillRect(0, 0, g.canvas.width, g.canvas.height);
-    g.setTransform(a, -a, -a, -a, (o.x + v.w / 2) * v.ratio, (o.y + v.h / 2) * v.ratio);
+    g.setTransform(ax.x, ax.y, ay.x, ay.y, (o.x + v.w / 2) * v.ratio, (o.y + v.h / 2) * v.ratio);
     if (sheet.side) g.drawImage(sheet.canvas, 0, 0);
     g.setTransform(v.ratio, 0, 0, v.ratio, v.w / 2 * v.ratio, v.h / 2 * v.ratio);
   }

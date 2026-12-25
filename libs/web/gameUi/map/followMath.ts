@@ -7,16 +7,26 @@
  */
 import { type Rgb, TONES } from "@iso-engine/asset/isoLife/ground.ts";
 import type { GameState, Placed, Point } from "@iso-engine/game/types.ts";
+import { turnPoint } from "@iso-engine/iso/turn.ts";
+
+/** Quarter turns of the view, for a page that turns it (Iso game 2): the maps turn like the screen. */
+export const mapTurn = { turn: 0 };
 
 /** Tiles of a side of a plate: the chunks of the land. */
 export const PLATE = 32;
 const HALF = Math.SQRT1_2;
 
 /** A move on the land, in tiles -> on the map, in px (`k` px a tile). */
-export const toMap = (dx: number, dy: number, k: number): Point => ({ x: (dx - dy) * HALF * k, y: -(dx + dy) * HALF * k });
+export const toMap = (dx: number, dy: number, k: number): Point => {
+  const [x, y] = turnPoint(mapTurn.turn, dx, dy);
+  return { x: (x - y) * HALF * k, y: -(x + y) * HALF * k };
+};
 
 /** And back. */
-export const fromMap = (x: number, y: number, k: number): Point => ({ x: (x - y) * HALF / k, y: -(x + y) * HALF / k });
+export const fromMap = (mx: number, my: number, k: number): Point => {
+  const [x, y] = turnPoint(-mapTurn.turn, (mx - my) * HALF / k, -(mx + my) * HALF / k);
+  return { x, y };
+};
 
 /** The three zooms: tiles across the map; null: all the land known. */
 export const ZOOMS: readonly (number | null)[] = [70, 150, null];
@@ -40,7 +50,7 @@ export function fit(areas: Area[], w: number, h: number): { x: number; y: number
     }
   }
   const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-  return { x: (mx - my) * HALF, y: -(mx + my) * HALF, k: Math.min(w / (x1 - x0), h / (y1 - y0)) };
+  return { ...fromMap(mx, my, 1), k: Math.min(w / (x1 - x0), h / (y1 - y0)) };
 }
 
 /**

@@ -6,6 +6,7 @@ import { SceneCamera } from "@iso-engine/iso/camera.ts";
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import { type CellOutline, type LevelAt, outlineCentre, type Pickable, pickSprite, pickTile } from "@iso-engine/iso/pick.ts";
 import { terrace, toScreen, type Window2D } from "@iso-engine/iso/view.ts";
+import { turnedDir, turnPoint, turnRect, turnTile } from "@iso-engine/iso/turn.ts";
 import type { LandChange, SceneChange } from "./scene.ts";
 import { listenToScene, type SceneListeners, sceneSender, type SceneToWorker } from "./sceneMessages.ts";
 import { type Moving, placeAt } from "./sceneMotion.ts";
@@ -85,7 +86,7 @@ export class SceneClient {
       this.camera.follow(at.x + 0.5, at.y + 0.5, this.levelAt(Math.round(at.x), Math.round(at.y)));
     }
     this.camera.step(dt, this.window);
-    const v = this.camera.view, key = `${v.x} ${v.y} ${v.z} ${v.zoom} ${this.player}`;
+    const v = this.camera.view, key = `${v.x} ${v.y} ${v.z} ${v.zoom} ${v.turn} ${this.player}`;
     if (key === this.viewSent) return;
     this.viewSent = key;
     this.send("view", { ...v, player: this.player });
@@ -99,31 +100,37 @@ export class SceneClient {
 
   /** Window px of the middle of a sprite's picture (the body of a building), or null while it is not known. */
   centreOf(id: string, now = performance.now()): { sx: number; sy: number } | null {
-    const m = this.sprites.get(id), outline = m && this.outlines.get(`${m.s.label} ${m.s.dir}`);
+    const m = this.sprites.get(id), turn = this.camera.view.turn ?? 0, outline = m && this.outlines.get(`${m.s.label} ${turnedDir(turn, m.s.dir)}`);
     if (!m || !outline) return null;
     const { x, y } = placeAt(m, now), { w, h } = m.s, v = this.camera.view;
-    const at = toScreen(v, this.window, x, y, this.levelAt(Math.floor(x + w / 2), Math.floor(y + h / 2)) + (m.s.lift ?? 0));
-    const [ax, ay] = cellAnchor(outline, w, h), [cx, cy] = outlineCentre(outline);
+    // the corner nearest to the eye, and the footprint as it lies in the turned view
+    const seen = turnRect(turn, x, y, w, h), corner = turnPoint(-turn, seen.x, seen.y);
+    const at = toScreen(v, this.window, ...corner, this.levelAt(Math.floor(x + w / 2), Math.floor(y + h / 2)) + (m.s.lift ?? 0));
+    const [ax, ay] = cellAnchor(outline, seen.w, seen.h), [cx, cy] = outlineCentre(outline);
     return { sx: at.sx + (cx - ax) / SHEET_SCALE * v.zoom, sy: at.sy + (cy - ay) / SHEET_SCALE * v.zoom };
   }
 
   /** What is under a px of the window. */
   pick(sx: number, sy: number, now = performance.now()): Pointed {
-    const tile = pickTile(this.camera.view, this.window, sx, sy, this.levelAt);
-    const hit = pickSprite(this.camera.view, this.window, sx, sy, this.pickable(now));
+    // looked for in the turned view, answered in the world
+    const v = this.camera.view, turn = v.turn ?? 0, [vx, vy] = turnPoint(turn, v.x, v.y), view = { ...v, x: vx, y: vy, turn: 0 };
+    const seen = pickTile(view, this.window, sx, sy, (x, y) => this.levelAt(...turnTile(-turn, x, y)));
+    const world = seen && turnTile(-turn, seen.x, seen.y), tile = world && { x: world[0], y: world[1] };
+    const hit = pickSprite(view, this.window, sx, sy, this.pickable(now));
     if (!hit) return { tile, id: null };
     // a hill in front of the building hides it; the ground behind the building does not
     const s = this.sprites.get(hit.id)!.s, base = this.levelAt(Math.floor(s.x + s.w / 2), Math.floor(s.y + s.h / 2));
-    const hidden = tile && tile.x + tile.y < hit.depth - 0.5 && this.levelAt(tile.x, tile.y) > base + 0.3;
+    const hidden = seen && tile && seen.x + seen.y < hit.depth - 0.5 && this.levelAt(tile.x, tile.y) > base + 0.3;
     return { tile, id: hidden ? null : hit.id };
   }
 
   private *pickable(now: number): Generator<Pickable> {
+    const turn = this.camera.view.turn ?? 0;
     for (const [id, m] of this.sprites) {
-      const outline = this.outlines.get(`${m.s.label} ${m.s.dir}`);
+      const outline = this.outlines.get(`${m.s.label} ${turnedDir(turn, m.s.dir)}`);
       if (!outline) continue;
       const { x, y } = placeAt(m, now), { w, h } = m.s;
-      yield { id, x, y, w, h, outline, z: this.levelAt(Math.floor(x + w / 2), Math.floor(y + h / 2)) + (m.s.lift ?? 0) };
+      yield { id, ...turnRect(turn, x, y, w, h), outline, z: this.levelAt(Math.floor(x + w / 2), Math.floor(y + h / 2)) + (m.s.lift ?? 0) };
     }
   }
 }

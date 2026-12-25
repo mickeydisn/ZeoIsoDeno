@@ -2,6 +2,7 @@
  * The free camera of the 2D game: follows the player, zooms at the mouse, is dragged, comes back. Pure: the page
  * calls `step` once per picture and sends `view` to the worker when it returns true.
  */
+import { turnPoint } from "./turn.ts";
 import { type IsoView, toLand, type Window2D } from "./view.ts";
 
 export const ZOOM_MIN = 0.25;
@@ -39,6 +40,12 @@ export class SceneCamera {
     this.jump(x, y, z);
   }
 
+  /** The view turned by quarter turns: its middle stays where it is. */
+  turnTo(turn: number): void {
+    this.pin = null;
+    this.view = { ...this.view, turn };
+  }
+
   /** Back to the player. */
   back(): void {
     this.free = false;
@@ -51,7 +58,8 @@ export class SceneCamera {
     this.free = true;
     this.byZoom = false;
     const v = this.view, a = dx / (64 * v.zoom), b = dy / (32 * v.zoom);
-    this.view = { ...v, x: v.x - a + b, y: v.y + a + b };
+    const [x, y] = turnPoint(-(v.turn ?? 0), b - a, a + b);
+    this.view = { ...v, x: v.x + x, y: v.y + y };
   }
 
   /** Zoom by `factor` (more than 1: nearer); (sx, sy): the px that must not move (the mouse). */

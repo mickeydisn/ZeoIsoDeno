@@ -5,6 +5,7 @@
 import { pushOut, type Solids } from "../../../../../libs/engine/game/solids.ts";
 import type { Point } from "../../../../../libs/engine/game/types.ts";
 import type { SceneDir } from "../../../../../iso-game/protocol/scene.ts";
+import { turnPoint } from "../../../../../libs/engine/iso/turn.ts";
 
 /** Tiles per second, how much faster he runs, and the share left in shallow water. */
 const SPEED = 4.2, RUN = 1.7, WADE = 0.55;
@@ -36,6 +37,8 @@ export class Walk {
   moving = false;
   running = false;
   wading = false;
+  /** Quarter turns of the view: the keys follow the screen. */
+  turn = 0;
   /** Aboard: on the water only, at this pace. */
   boat: number | null = null;
   private keys = new Set<string>();
@@ -63,7 +66,7 @@ export class Walk {
     if (!up && !side) return;
     this.running = k.has("ShiftLeft") || k.has("ShiftRight");
     // the screen's up is +x and +y together, its right +x and -y
-    const len = Math.hypot(up, side), dx = (up + side) * HALF / len, dy = (up - side) * HALF / len;
+    const len = Math.hypot(up, side), [dx, dy] = turnPoint(-this.turn, (up + side) * HALF / len, (up - side) * HALF / len);
     this.wading = this.boat === null && this.wet(this.pos.x, this.pos.y);
     const step = SPEED * dt * (this.boat ?? this.pace * (this.running ? RUN : 1) * (this.wading ? WADE : 1));
     this.dir = dirOf(dx, dy);

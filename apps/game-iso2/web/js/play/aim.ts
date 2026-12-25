@@ -6,6 +6,7 @@ import type { Aim, PlantSeen, SceneCamera } from "../../../../../libs/web/gameUi
 import type { LandIso } from "./landIso.ts";
 import type { Prey } from "./beasts.ts";
 import { boxOf } from "./marks.ts";
+import { turnPoint } from "../../../../../libs/engine/iso/turn.ts";
 
 /** Px of a tile's height on the screen at zoom 1 (`screenOf` counts `up` in tiles). */
 export const TILE_UP = 64;
@@ -24,14 +25,15 @@ function off(p: PlantSeen, dx: number, up: number, zoom: number): number {
  * The plant under the mouse: of the pictures it is on, the one drawn on top, in reach of the hand or not; beside them
  * all, the nearest. Only between trees that cover each other, the one in reach comes first (a thick wood).
  */
-export function plantUnder(land: LandIso, screenOf: SceneCamera["screenOf"], zoom: number, sx: number, sy: number, tile: Point, inReach: (p: Point) => boolean): PlantSeen | null {
+export function plantUnder(land: LandIso, screenOf: SceneCamera["screenOf"], zoom: number, sx: number, sy: number, tile: Point, inReach: (p: Point) => boolean, turn = 0): PlantSeen | null {
   let top: PlantSeen | null = null, tree: PlantSeen | null = null, near: PlantSeen | null = null, nearest = BESIDE * zoom;
-  const front = (p: PlantSeen, q: PlantSeen | null) => !q || p.x + p.y < q.x + q.y;
+  const depth = (p: PlantSeen) => turnPoint(turn, p.x, p.y).reduce((a, b) => a + b);
+  const front = (p: PlantSeen, q: PlantSeen | null) => !q || depth(p) < depth(q);
   // a tall plant shows above its foot: those nearer than the ground under the mouse count too
   for (let down = -2; down <= 8; down++) {
     for (let across = -3; across <= 3; across++) {
       if ((down + across) & 1) continue;
-      const p = land.plantAt(tile.x - (down + across) / 2, tile.y - (down - across) / 2);
+      const [ox, oy] = turnPoint(-turn, -(down + across) / 2, -(down - across) / 2), p = land.plantAt(tile.x + ox, tile.y + oy);
       if (!p) continue;
       const foot = screenOf(land.placeOf(p)), d = off(p, sx - foot.x, foot.y - sy, zoom);
       if (d === 0) {

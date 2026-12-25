@@ -59,6 +59,8 @@ export class GroundPictures {
   private held = new Set<number>();
   private zoom = 0;
   private zoomedAt = 0;
+  /** The next frame paints all it lacks, however long it takes. */
+  rush = false;
   /** Pictures made or repaired since the last look (stats). */
   baked = 0;
   bytes = 0;
@@ -111,8 +113,8 @@ export class GroundPictures {
     this.frame++;
     const start = performance.now(), q = screen.zoom, scale = SCALES.find((s) => s >= q * 0.9) ?? SCALES[SCALES.length - 1];
     if (q !== this.zoom) this.zoom = q, this.zoomedAt = start;
-    const zooming = start - this.zoomedAt < SETTLE;
-    const inTime = () => performance.now() - start < BUDGET;
+    const zooming = !this.rush && start - this.zoomedAt < SETTLE;
+    const rush = this.rush, inTime = () => rush || performance.now() - start < BUDGET;
     this.held.clear();
     let more = false;
     const { from, to } = screen.squares(LAND_SIDE);
@@ -153,6 +155,7 @@ export class GroundPictures {
       }
     }
     if (this.bytes > MAX_MB * 1e6) this.forgetOld();
+    if (this.pictures.size) this.rush = false;
     return more;
   }
 

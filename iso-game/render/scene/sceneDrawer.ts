@@ -4,6 +4,7 @@
  */
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import type { IsoView } from "@iso-engine/iso/view.ts";
+import { turnPoint } from "@iso-engine/iso/turn.ts";
 import type { LandChange, SceneChange } from "@iso-game/protocol/scene.ts";
 import type { SceneEffects as EffectsWanted, SceneStats, SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
 import { Atlas } from "./atlas.ts";
@@ -38,6 +39,7 @@ export class SceneDrawer {
   private effects: SceneEffects | null = null;
   private view: IsoView = { x: 0, y: 0, z: 0, zoom: 1 };
   private player: string | undefined;
+  private turn = 0;
   private ratio = 1;
   private dirty = true;
   private last = 0;
@@ -71,10 +73,24 @@ export class SceneDrawer {
     this.dirty = true;
   }
   look(view: IsoView & { player?: string }): void {
-    this.view = view;
+    const turn = view.turn ?? 0;
+    if (turn !== this.turn) this.turnTo(turn);
+    // from here on everything is in the turned view
+    const [x, y] = turnPoint(turn, view.x, view.y);
+    this.view = turn ? { ...view, x, y, turn: 0 } : view;
     this.land.unknown = view.z;
     this.player = view.player;
     this.dirty = true;
+  }
+  /** A quarter turn: the same land and the same things, seen from another side. */
+  private turnTo(turn: number): void {
+    this.turn = turn;
+    this.land.setTurn(turn);
+    this.ground.reset();
+    this.list.setTurn(turn);
+    this.sprites.shapeChanged();
+    // all at once: no flat squares while the new pictures come
+    this.ground.rush = true;
   }
   change(change: SceneChange, now: number): void {
     this.list.apply(change, now);

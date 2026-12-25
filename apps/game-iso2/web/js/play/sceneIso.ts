@@ -56,6 +56,8 @@ import { growSeconds, growsOf } from "../../../../../libs/engine/game/growing.ts
 import type { GrowAnswer, GrowCell } from "../../../../../libs/engine/game/growTypes.ts";
 import { keyName } from "../../../../../libs/web/gameUi/settings.ts";
 import { dirOf, Walk } from "./walk.ts";
+import { deckView } from "./network/decks.ts";
+import { mapTurn } from "../../../../../libs/web/gameUi/map/followMath.ts";
 import type { BrushShown } from "./groundHand.ts";
 import { brushThings } from "./marks.ts";
 
@@ -184,6 +186,13 @@ export class SceneIso implements GameScene {
 
   watch(state: () => GameState | null): void {
     this.state = state;
+  }
+
+  /** The view turns by quarter turns round its middle, the player: the world itself does not move. */
+  turnView(step: number): void {
+    const turn = (this.walk.turn + step + 4) % 4;
+    this.walk.turn = deckView.turn = mapTurn.turn = turn;
+    this.parts.view.camera.turnTo(turn);
   }
 
   /** Another land is drawn: what was asked of the old one is forgotten (the worker forgets it too). */
@@ -650,7 +659,7 @@ export class SceneIso implements GameScene {
       return { ...none, tile: (hit ?? site)!.cells.reduce((a, b) => near(b) < near(a) ? b : a), point };
     }
     const prey = preyUnder(this.beasts.prey, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy);
-    const plant = prey ?? plantUnder(land, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy, tile, (p) => Math.hypot(p.x - me.x, p.y - me.y) <= reach);
+    const plant = prey ?? plantUnder(land, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy, tile, (p) => Math.hypot(p.x - me.x, p.y - me.y) <= reach, view.camera.view.turn);
     return { plant, tile, point, far: !!plant && Math.hypot(plant.x - me.x, plant.y - me.y) > reach };
   }
 }

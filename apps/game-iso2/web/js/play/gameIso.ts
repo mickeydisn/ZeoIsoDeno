@@ -19,7 +19,7 @@ import { readRules, readSounds } from "../../../../../libs/web/gameUi/play/loadP
 import { isoRules } from "./isoRules.ts";
 import { LaunchFilm } from "./launch/launchFilm.ts";
 import { townView, worldShot } from "./launch/townShot.ts";
-import { actionOf, detailMode, liveKeys } from "../../../../../libs/web/gameUi/settings.ts";
+import { actionOf, detailMode, keyName, liveKeys } from "../../../../../libs/web/gameUi/settings.ts";
 import { pickThing } from "../../../../../libs/web/gameUi/map/mapWindow.ts";
 import { PageScreen } from "../../../../../libs/web/gameUi/play/pageScreen.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
@@ -131,6 +131,11 @@ export class GameIso extends PlayController {
     scene.growFailed = (id) => this.isoHud?.growRefused(id);
     scene.growRefunded = (id, units) => this.isoHud?.growRefused(id, units);
     listenPlay(canvas, this);
+    // hands empty, the key that turns a building turns the view (with Shift, the other way)
+    document.addEventListener("keydown", (e) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || this.hand.tool || scene.mode === "free" || e.target instanceof HTMLInputElement || actionOf(liveKeys(), e) !== "tourner") return;
+      scene.turnView(e.shiftKey ? -1 : 1);
+    });
     // the height of the bridges, with a path or a canal in hand
     document.addEventListener("keydown", (e) => {
       if (e.code === "KeyU" && !e.repeat && !e.ctrlKey && !e.altKey && this.hand.tool?.kind === "path" && !route.ground.tool && !(e.target instanceof HTMLInputElement)) this.raiseBridges(!route.high);
@@ -185,7 +190,7 @@ export class GameIso extends PlayController {
       zoom: (step) => camera.zoomBy(step > 0 ? 1.25 : 0.8),
       menu: () => globalThis.dispatchEvent(new Event("zeoiso-pause")),
       effects: { on: () => effects.on, toggle: () => effects.toggle() },
-      keys: [[SWITCH_NAME, EFFECTS_LABEL], ["Maj + molette, + / -", "Taille de la brosse du terrain"], ["Clic droit (terrain)", "Geste contraire : creuser, élever, effacer"]],
+      keys: [[`${keyName("tourner")} (mains vides), Maj + ${keyName("tourner")}`, "Tourner la vue d'un quart de tour"], [SWITCH_NAME, EFFECTS_LABEL], ["Maj + molette, + / -", "Taille de la brosse du terrain"], ["Clic droit (terrain)", "Geste contraire : creuser, élever, effacer"]],
       options: () => globalThis.dispatchEvent(new Event("zeoiso-settings")),
     };
   }

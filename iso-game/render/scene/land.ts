@@ -6,6 +6,7 @@ import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
 import { COAT_KINDS } from "./cartoonGround.ts";
 import { plantLabel, WATER } from "./landKinds.ts";
 import { terrace } from "@iso-engine/iso/view.ts";
+import { turnedName, turnRect, turnTile } from "@iso-engine/iso/turn.ts";
 import type { LandChange } from "@iso-game/protocol/scene.ts";
 
 /** Tiles on a side of one square of land (a divisor of the map's CHUNK_SIZE). */
@@ -57,6 +58,11 @@ export class SceneLand {
   private added = new Map<number, Omit<LandThing, "z">[]>();
   /** The cartoon look: levels go by whole steps, the trees are the tall drawn ones. */
   terraced = false;
+  /**
+   * The turn of the view: the squares and the tiles read (`square`, `level`...) are those of the turned view; what is
+   * made, asked and changed stays in the world.
+   */
+  private turn = 0;
   /** The level answered while a square is not there yet. */
   unknown = 0;
 
@@ -67,19 +73,25 @@ export class SceneLand {
     changed: (x: number, y: number, shape: boolean) => void;
   }) {}
 
+  setTurn(turn: number): void {
+    this.turn = turn;
+    this.seen.clear();
+    this.last = null;
+  }
+
   /** A square, or null while it is being made. */
   square(cx: number, cy: number): LandSquare | null {
     const last = this.last;
     if (last && last.cx === cx && last.cy === cy) return last;
     const key = tileKey(cx, cy), known = this.seen.get(key);
     if (known) return this.last = known;
-    const made = this.made.get(key);
+    const [wx, wy] = turnTile(-this.turn, cx, cy), world = tileKey(wx, wy), made = this.made.get(world);
     if (made) {
-      const now = this.withChanges(made);
+      const now = turnedSquare(this.turn, cx, cy, this.withChanges(made));
       this.seen.set(key, now);
       return this.last = now;
     }
-    if (!this.asked.has(key)) this.asked.add(key), this.on.ask(cx, cy);
+    if (!this.asked.has(world)) this.asked.add(world), this.on.ask(wx, wy);
     return null;
   }
 
@@ -98,9 +110,10 @@ export class SceneLand {
     if (this.terraced) for (const t of s.things) t.key = plantLabel(t.key, s.kinds[index(Math.round(t.x), Math.round(t.y))], hashName(`${t.x},${t.y}`));
     this.made.set(tileKey(s.cx, s.cy), s);
     this.last = null;
-    this.on.changed(s.cx * LAND_SIDE, s.cy * LAND_SIDE, true);
+    const [cx, cy] = turnTile(this.turn, s.cx, s.cy);
+    this.on.changed(cx * LAND_SIDE, cy * LAND_SIDE, true);
     // the walls of the squares behind go down to this one
-    this.on.changed((s.cx + 1) * LAND_SIDE - 1, (s.cy + 1) * LAND_SIDE - 1, true);
+    this.on.changed((cx + 1) * LAND_SIDE - 1, (cy + 1) * LAND_SIDE - 1, true);
   }
 
   level(x: number, y: number): number {
@@ -115,12 +128,12 @@ export class SceneLand {
   }
   /** What the player painted this tile with, 0: nothing. */
   coat(x: number, y: number): number {
-    return this.coats.size ? this.coats.get(tileKey(x, y)) ?? 0 : 0;
+    return this.coats.size ? this.coats.get(tileKey(...turnTile(-this.turn, x, y))) ?? 0 : 0;
   }
 
   /** The colour the game gave this tile, or null: the land's own. */
   painted(x: number, y: number): string | null {
-    const rgb = this.paint.size ? this.paint.get(tileKey(x, y)) : undefined;
+    const rgb = this.paint.size ? this.paint.get(tileKey(...turnTile(-this.turn, x, y))) : undefined;
     return rgb === undefined ? null : `#${rgb.toString(16).padStart(6, "0")}`;
   }
 
@@ -185,8 +198,9 @@ export class SceneLand {
 
   private forget(x: number, y: number, shape: boolean): void {
     this.last = null;
-    this.seen.delete(tileKey(squareOf(x), squareOf(y)));
-    this.on.changed(x, y, shape);
+    const [vx, vy] = turnTile(this.turn, x, y);
+    this.seen.delete(tileKey(squareOf(vx), squareOf(vy)));
+    this.on.changed(vx, vy, shape);
   }
 
   private withChanges(made: LandSquare): LandSquare {
@@ -210,6 +224,23 @@ export class SceneLand {
     const at = (t: Omit<LandThing, "z">) => levels[index(Math.round(t.x), Math.round(t.y))];
     return { cx, cy, levels, colors, kinds, things: things.map((t) => ({ ...t, z: at(t) })), low: Math.min(...levels), high: Math.max(...levels) };
   }
+}
+
+/** A square of the world as it lies in the turned view, at (cx, cy) there. */
+function turnedSquare(turn: number, cx: number, cy: number, s: LandSquare): LandSquare {
+  if (!turn) return s;
+  const levels = new Float32Array(s.levels.length), colors = new Uint32Array(s.colors.length), kinds = new Uint8Array(s.kinds.length);
+  for (let i = 0, k = 0; i < LAND_SIDE; i++) {
+    for (let j = 0; j < LAND_SIDE; j++, k++) {
+      const from = index(...turnTile(-turn, cx * LAND_SIDE + i, cy * LAND_SIDE + j));
+      levels[k] = s.levels[from], colors[k] = s.colors[from], kinds[k] = s.kinds[from];
+    }
+  }
+  const things = s.things.map((t) => {
+    const { x, y } = turnRect(turn, t.x, t.y, 1, 1);
+    return { ...t, x, y, key: turnedName(turn, t.key) };
+  });
+  return { ...s, cx, cy, levels, colors, kinds, things };
 }
 
 const index = (x: number, y: number): number => (x & (LAND_SIDE - 1)) * LAND_SIDE + (y & (LAND_SIDE - 1));

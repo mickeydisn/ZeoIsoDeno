@@ -6,6 +6,10 @@
 import type { SceneGround, SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState } from "../../../../../../libs/engine/game/types.ts";
 import { key } from "./geo.ts";
+import { turnPoint } from "../../../../../../libs/engine/iso/turn.ts";
+
+/** Quarter turns of the view: which side of a deck is the near one. */
+export const deckView = { turn: 0 };
 
 /** Tiles: half a car on the deck, half a boat under it. */
 export const DECK_BACK = 2;
@@ -26,7 +30,7 @@ export function underDeck(decks: GameState["decks"], x: number, y: number): numb
   for (let dx = -2; dx <= 2; dx++) {
     for (let dy = -2; dy <= 2; dy++) {
       if (decks[key(i + dx, j + dy)] === undefined) continue;
-      const out = x - i - dx + y - j - dy; // negative: nearer to the viewer than this tile of the deck
+      const [u, v] = turnPoint(deckView.turn, x - i - dx, y - j - dy), out = u + v; // negative: nearer to the viewer than this tile of the deck
       if (out > -HULL) return 2 * DECK_BACK;
     }
   }
