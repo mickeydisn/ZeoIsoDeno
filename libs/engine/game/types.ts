@@ -983,7 +983,7 @@ export type GameEvent =
   | { type: "groundChanged"; n: number }
   | { type: "growOrdered"; id: number }
   | { type: "growReady"; id: number; ask: GrowAsk }
-  | { type: "grown"; id: number }
+  | { type: "grown"; id: number; refunded: { kind: string; n: number }[] }
   | { type: "growFailed"; id: number; why: "no_room" | "config" }
   | { type: "pathChanged"; on: boolean; n: number; water?: number }
   | { type: "canalChanged"; on: boolean; n: number }

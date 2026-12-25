@@ -29,8 +29,12 @@ function play(s: GameState, a: Action) {
 function answer(ask: GrowAsk) {
   const names = ask.from ? [...ask.from.names] : ["start", "room"];
   const grown = ask.from ? [...ask.from.grown] : [[0, 0, 0, 0, -1] as [number, number, number, number, number]];
-  for (const _ of ask.units) grown.push([-grown.length, 0, 1, 0, -1]);
-  return { ok: true as const, names, grown, closed: [[0, 1, 1, 0, -1] as [number, number, number, number, number]], steps: [], unresolved: 0 };
+  const steps = ask.units.map((_, unit) => {
+    const cell = [-grown.length, 0, 1, 0, -1] as [number, number, number, number, number];
+    grown.push(cell);
+    return { cell, unit };
+  });
+  return { ok: true as const, names, grown, closed: [[0, 1, 1, 0, -1] as [number, number, number, number, number]], steps, unresolved: 0 };
 }
 /** A built house with its start grown. */
 function house() {
@@ -94,6 +98,18 @@ Deno.test("no room, or an answer on a forbidden tile: the resources are given ba
     assert(after.events.some((e) => e.type === "growFailed"));
     assertEquals([have(after.s, "wood"), after.s.placed[0].grow!.order, after.s.placed[0].grow!.done], [18, undefined, []]);
   }
+});
+
+Deno.test("a unit that added no tile is given back and counts for nothing", () => {
+  let { s, id } = house();
+  s = fill(play(s, { type: "growOrder", id, units: order }).s, id);
+  const ready = play(s, { type: "tick", dt: 30 });
+  // the second room found no place: the room before it and the yard grew
+  const all = answer(ready.ask!), a = { ...all, grown: all.grown.filter((k) => k !== all.steps[1].cell), steps: all.steps.filter((t) => t.unit !== 1) };
+  const after = play(ready.s, { type: "grown", id, answer: a }), p = after.s.placed[0];
+  const event = after.events.find((e) => e.type === "grown");
+  assertEquals(event?.type === "grown" && event.refunded, [{ kind: "rooms", n: 1 }]);
+  assertEquals([have(after.s, "wood"), p.grow!.done, bedsOf(after.s, rules, p)], [15, [{ kind: "rooms", n: 1 }, { kind: "yard", n: 1 }], 2]);
 });
 
 Deno.test("the save keeps the building, asks again, and a version 5 save opens", () => {

@@ -193,9 +193,20 @@ function fits(c: Ctx, p: Placed, a: GrowAnswer & { ok: true }): boolean {
     const n = a.grown[i];
     return !!n && n[0] === k[0] && n[1] === k[1] && a.names[n[2]] === grow.names[k[2]] && n[3] === k[3] && n[4] === k[4];
   };
-  if (!grow.grown.every(same)) return false;
+  if (!grow.grown.every(same) || !Array.isArray(a.steps)) return false;
   const no = new Set(growBlocked(c.s, c.rules, c.view?.growLand?.(c.s), p.id));
   return [...a.grown, ...a.closed].every((k) => !no.has(`${k[0]},${k[1]}`));
+}
+
+/** The units of an order, one by one (as they are asked), split: those that added tiles, those that found no room. */
+function split(units: { kind: string; n: number }[], steps: { unit: number }[]) {
+  const added = new Set(steps.map((s) => s?.unit)), done: { kind: string; n: number }[] = [], refunded: { kind: string; n: number }[] = [];
+  units.flatMap((u) => Array<string>(u.n).fill(u.kind)).forEach((kind, i) => {
+    const list = added.has(i) ? done : refunded, last = list.at(-1);
+    if (last?.kind === kind) last.n++;
+    else list.push({ kind, n: 1 });
+  });
+  return { done, refunded };
 }
 
 /** The action `grown`: the generator's answer to the `growReady` of building `id`. */
@@ -216,7 +227,10 @@ export function grown(c: Ctx, id: number, answer: GrowAnswer): void {
   g.names = [...answer.names];
   g.grown = answer.grown.map((k) => [...k] as GrowCell);
   g.closed = answer.closed.map((k) => [...k] as GrowCell);
-  g.done = [...g.done, ...o.units.map((u) => ({ ...u }))];
+  // a unit that added nothing is not paid for, and counts for nothing
+  const { done, refunded } = split(o.units, answer.steps);
+  for (const s of growCost(growsOf(c.rules, p)!, refunded)) give(c, s.id, s.n);
+  g.done = [...g.done, ...done];
   const cells = [...base];
   for (const t of where(p, [...g.grown, ...g.closed])) {
     const k = tileKey(t.x, t.y);
@@ -224,7 +238,7 @@ export function grown(c: Ctx, id: number, answer: GrowAnswer): void {
   }
   p.cells = cells;
   delete g.order;
-  c.events.push({ type: "grown", id });
+  c.events.push({ type: "grown", id, refunded });
 }
 
 /** What a growing building took besides its own cost: given back when it is dismantled. */
