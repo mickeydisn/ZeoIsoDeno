@@ -28,7 +28,7 @@ import { type TileConf, Tileset } from "../generate/tileset.ts";
 /** Draws tried for a unit (and for the start tile) before giving up. */
 const UNIT_TRIES = 6;
 /** Close seeds tried for the shown building; the best one wins. */
-const CLOSE_TRIES = 6;
+const CLOSE_TRIES = 7;
 /** Layers whose run may stop on open ground, when the building cannot be closed otherwise: yards and fences, never walls. */
 const OPEN_ENDS = ["FP", "F"];
 /** A close turns a corner this much more often than the graph says: walls end soon, the building stays compact. */
@@ -46,6 +46,8 @@ interface Rules {
 interface Kit extends Rules {
   /** To close: corners first. */
   strict: Rules;
+  /** To close, yards allowed to stop on open ground: a fence still closes. */
+  looseYard: Rules;
   /** To close, yards and fences allowed to stop on open ground (also what growth is checked against). */
   loose: Rules;
 }
@@ -68,8 +70,8 @@ function kitOf(config: BuildingConfig): Kit | null {
       return { cfg: c, tileset, graph: new LayerGraph(c), defs, starts: starts.map((s) => tileset.withFaceId(s)), close };
     };
     const pulled = { ...cfg, listFaceKey: cfg.listFaceKey.map((t) => t.name?.endsWith("Corner") ? { ...t, weight: t.weight * CORNER_PULL } : t) };
-    const ends = OPEN_ENDS.flatMap((l): [string, string][] => [["X", `${l}_r`], ["X", `${l}_l`]]);
-    kit = { ...rulesOf(cfg), strict: rulesOf(pulled), loose: rulesOf({ ...pulled, faceLinks: [...cfg.faceLinks, ...ends] }) };
+    const open = (layers: string[]) => rulesOf({ ...pulled, faceLinks: [...cfg.faceLinks, ...layers.flatMap((l): [string, string][] => [["X", `${l}_r`], ["X", `${l}_l`]])] });
+    kit = { ...rulesOf(cfg), strict: rulesOf(pulled), looseYard: open([OPEN_ENDS[0]]), loose: open(OPEN_ENDS) };
   }
   kits.set(config, kit);
   return kit;
@@ -146,8 +148,8 @@ function closeOnce(kit: Rules, grown: readonly Tile[], ground: Ground, seed: num
 function closeBest(kit: Kit, grown: readonly Tile[], ground: Ground, seed: number): Closed {
   let best: Closed | null = null;
   for (let i = 0; i < CLOSE_TRIES; i++) {
-    // strict draws first, then with open ends if none was whole
-    const c = closeOnce(i < 4 || !best!.unresolved ? kit.strict : kit.loose, grown, ground, mix(seed, grown.length, i));
+    // strict draws first; if none was whole, open yard ends, then open fence ends too
+    const c = closeOnce(i < 3 || !best!.unresolved ? kit.strict : i < 5 ? kit.looseYard : kit.loose, grown, ground, mix(seed, grown.length, i));
     if (!best || c.unresolved < best.unresolved || (c.unresolved === best.unresolved && c.tiles.length < best.tiles.length)) best = c;
     if (i >= 3 && !best.unresolved) break;
   }
@@ -206,7 +208,9 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
       const ctx = context(kit, ground, createRng(mix(ask.seed, -1, attempt)));
       const main = ctx.grid.create(0, 0);
       const fits = ctx.solver.compatible(main), starts = kit.starts.filter((c) => c.faceId >= kit.tileset.realCount || fits.has(c.faceId));
-      if (ctx.place(main, starts, null, "Start", { phase: 0, step: 0 }) && closable(kit, [tileOf(main)], ground, ask.seed)) grown = [tileOf(main)];
+      // the door toward the camera: the two front sides of the tile (the tile's door is south at turn 0)
+      const front = attempt < UNIT_TRIES ? starts.filter((c) => c.r === 1 || c.r === 2) : starts;
+      if (ctx.place(main, front, null, "Start", { phase: 0, step: 0 }) && closable(kit, [tileOf(main)], ground, ask.seed)) grown = [tileOf(main)];
     }
     if (!grown.length) return { ok: false, why: "no_room" };
   }
