@@ -145,12 +145,13 @@ function walls(shape: TileShape, age: 1 | 2, tall: boolean, rng: Rng): Primitive
   const outer = shape.sides.map((k) => k === "out");
   OUT.forEach(([dx, dy], i) => {
     if (!outer[i]) return;
-    for (let j = -2; j <= 2; j++) {
+    // the middle stays open: one walks from a workshop to the next
+    for (const j of [-2, -1.35, 1.35, 2]) {
       const t = j * 0.18, x = dx ? dx * EDGE : t, y = dy ? dy * EDGE : t;
-      if (age === 1) out.push(rock(j % 2 ? "stone" : "stoneDark", x, y, 0.035, 0.065, 0.065, 0.05, rng, 0.2, 0));
+      if (age === 1) out.push(rock(Math.abs(j) < 2 ? "stone" : "stoneDark", x, y, 0.035, 0.065, 0.065, 0.05, rng, 0.2, 0));
       else out.push(post(x, y, 0.13, 0.026, "logB", 6));
     }
-    if (age === 2) out.push(box("plankB", dx ? 0.035 : 0.9, dy ? 0.035 : 0.9, 0.035, dx * EDGE, dy * EDGE, 0.11));
+    for (const t of [-0.3, 0.3]) if (age === 2) out.push(box("plankB", dx ? 0.035 : 0.14, dy ? 0.035 : 0.14, 0.035, dx ? dx * EDGE : t, dy ? dy * EDGE : t, 0.11));
   });
   for (let c = 0; c < 4; c++) {
     const a = c, b = (c + 1) % 4;

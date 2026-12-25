@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "archetype": "yard",
+  "style": "lowpoly",
+  "description": "Age 1 craft yard: trees, bushes and work things, airy",
+  "palette": {
+    "log": "#6b4f36",
+    "crate": "#b98a5a",
+    "trim": "#6e5035",
+    "metal": "#8a6038",
+    "band": "#54402b"
+  },
+  "params": {
+    "items": "env:bush,env:fougere,env:bush,env:broadleaf,rack,sticks,woodpile",
+    "count": [
+      1,
+      2
+    ],
+    "empty": 0.1,
+    "scale": [
+      0.55,
+      0.8
+    ],
+    "spread": 0.28,
+    "gap": 0.3
+  }
+}
