@@ -482,7 +482,7 @@ export class SceneIso implements GameScene {
   }
 
   private update(dt: number, s: GameState, rules: Rules, me: Point): void {
-    const now = this.now(), huts = s.placed.filter((p) => p.built && rules.builds.find((b) => b.id === p.build)?.houses).map((p) => boxOf(p.cells));
+    const now = this.now(), huts = s.placed.filter((p) => p.built && !p.grow?.grown.length && rules.builds.find((b) => b.id === p.build)?.houses).map((p) => boxOf(p.cells));
     const inside = (z: Citizen) => huts.some((h) => z.x + 0.5 > h.x + 0.3 && z.x + 0.5 < h.x + h.w - 0.3 && z.y + 0.5 > h.y + 0.3 && z.y + 0.5 < h.y + h.h - 0.3);
     this.rules = rules;
     if (this.villages.update(s, rules, me)) this.sync(s, rules);

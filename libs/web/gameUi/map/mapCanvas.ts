@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /** The map on a canvas: land, fog with a soft edge, camp, layer, icons; drag, wheel and click. */
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
+import { isShaped, openTiles } from "./growShape.ts";
 import { landPicture } from "./land.ts";
 import { type LayerId, layerSpots } from "./layers.ts";
 import { MARK_NAME, MARK_SIGN, type MapData } from "./mapData.ts";
@@ -49,7 +50,7 @@ function fogMask(d: MapData, size: number): HTMLCanvasElement {
 }
 
 /** The whole picture (land, paths, buildings, fog), in the square of the map. */
-export function basePicture(d: MapData, s: GameState, size = 768): HTMLCanvasElement {
+export function basePicture(d: MapData, s: GameState, rules: Rules, size = 768): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const g = canvas.getContext("2d")!, k = size / (2 * d.half);
@@ -64,8 +65,14 @@ export function basePicture(d: MapData, s: GameState, size = 768): HTMLCanvasEle
     const [x, y] = key.split(",").map(Number);
     g.fillRect(px(x), py(y), Math.max(1, k), Math.max(1, k));
   }
-  g.fillStyle = "#f6e3bd";
-  for (const p of s.placed) for (const c of p.cells) g.fillRect(px(c.x), py(c.y), Math.max(2, k), Math.max(2, k));
+  for (const p of s.placed) {
+    if (p.part) continue; // its tiles are its building's
+    const open = isShaped(p) ? openTiles(p, rules) : null;
+    for (const c of p.cells) {
+      g.fillStyle = open?.has(`${c.x},${c.y}`) ? "rgba(246, 227, 189, .5)" : "#f6e3bd";
+      g.fillRect(px(c.x), py(c.y), Math.max(2, k), Math.max(2, k));
+    }
+  }
   g.drawImage(fogMask(d, size), 0, 0);
   return canvas;
 }
@@ -129,7 +136,7 @@ export class MapCanvas {
     this.layer = layer;
     this.picked = picked;
     if (Number.isNaN(this.view.x)) this.view = { x: d.home.x, y: d.home.y, zoom: this.root.height / (2 * d.half) };
-    this.base = basePicture(d, s);
+    this.base = basePicture(d, s, rules);
     this.draw();
   }
 

@@ -10,6 +10,8 @@ import { townAdvice } from "./townAdvice.ts";
 import { linkOffer } from "./linkState.ts";
 import type { GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import type { WindowDef, WindowHost } from "../dock/windows.ts";
+import { growStamp } from "@iso-engine/game/growing.ts";
+import { shapeVersion } from "./growShape.ts";
 import { mapData } from "./mapData.ts";
 import { signPicture } from "./followMarks.ts";
 import { MapCanvas, type Thing, thingsOf } from "./mapCanvas.ts";
@@ -182,7 +184,7 @@ export const mapWindow: WindowDef = {
   visible: ({ state, rules }) => mapOpen(state, rules),
   stamp: ({ state, rules }) => {
     const d = mapData(state, rules);
-    return [d.seen.length, d.marks.map((m) => m.found), state.towns?.map((t) => [t.level, t.stock]), state.links?.map((l) => l.id), Object.values(state.neighbours ?? {}).map((n) => [n.trust, n.nextAt > state.time]), picked, selected?.id, layer, state.placed.length, layer === "none" ? 0 : Math.floor(state.time / 2), miniOn()];
+    return [d.seen.length, d.marks.map((m) => m.found), state.towns?.map((t) => [t.level, t.stock]), state.links?.map((l) => l.id), Object.values(state.neighbours ?? {}).map((n) => [n.trust, n.nextAt > state.time]), picked, selected?.id, layer, state.placed.length, growStamp(state.placed), shapeVersion, layer === "none" ? 0 : Math.floor(state.time / 2), miniOn()];
   },
   body(host, again) {
     redraw = again;

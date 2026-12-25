@@ -38,6 +38,8 @@ export interface Entity {
   color: string;
   /** The tiles covered, when they are not the whole rectangle. */
   cells?: Point[];
+  /** A growing building: the colour of each of `cells`, so that its shape reads. */
+  paint?: string[];
   /** Picture of a building, asked at each draw (it loads late). */
   icon?: () => string;
   /** The resources shown in it (items' ids): what it is set to or makes, else what it holds. */

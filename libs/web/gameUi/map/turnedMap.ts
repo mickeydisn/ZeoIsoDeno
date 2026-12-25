@@ -5,7 +5,7 @@
  */
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import type { SceneLand } from "../play/scene.ts";
-import { shownOrHeld } from "@iso-engine/game/shownResources.ts";
+import { goodsOf, isShaped, middleTile } from "./growShape.ts";
 import { iconUrl } from "../icons.ts";
 import { detailMode } from "../settings.ts";
 import { drawDots, drawName, drawPlayer, drawSign, INK, type SignKind, TOWN_FOLK } from "./followMarks.ts";
@@ -182,10 +182,9 @@ export class TurnedMap {
   /** As the detail view of the world (Alt): in each building, the pictures of its resources. */
   private drawResources(g: CanvasRenderingContext2D, state: GameState, rules: Rules): void {
     const side = Math.round(Math.max(14, Math.min(24, this.view.k * 2))), mid = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length + 0.5;
-    for (const p of state.placed) {
-      const items = shownOrHeld(rules, p);
-      if (!items.length || !p.cells.length) continue;
-      const c = this.on({ x: mid(p.cells.map((q) => q.x)), y: mid(p.cells.map((q) => q.y)) });
+    for (const { p, items } of goodsOf(state.placed, rules)) {
+      const at = isShaped(p) ? middleTile(p.cells) : null;
+      const c = this.on(at ? { x: at.x + 0.5, y: at.y + 0.5 } : { x: mid(p.cells.map((q) => q.x)), y: mid(p.cells.map((q) => q.y)) });
       items.forEach((item, i) => {
         let img = icons.get(item);
         if (!img) icons.set(item, img = Object.assign(new Image(), { src: iconUrl(item) }));

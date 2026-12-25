@@ -5,8 +5,10 @@
  */
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import { categoryOf } from "../build/category.ts";
+import { isShaped, lighter, openTiles, outlineOf, shapeVersion } from "./growShape.ts";
 import { mapTowns, type MapTown, townSizeKey } from "./followTowns.ts";
 import type { PlantSeen, SceneLand } from "../play/scene.ts";
+import { growStamp } from "@iso-engine/game/growing.ts";
 import { FAMILY, footprint, groundColor, landOf, marksOf, oreColor, PLATE, plateKey } from "./followMath.ts";
 
 /** Plates kept at most: more than the middle zoom shows. */
@@ -58,6 +60,10 @@ export function drawBuilt(g: Ctx, s: GameState, rules: Rules, x0: number, y0: nu
   const families = new Map(rules.builds.map((b) => [b.id, FAMILY[categoryOf(b)]]));
   for (const p of s.placed) {
     if (!p.cells.length) continue;
+    if (isShaped(p)) {
+      drawShape(g, s, rules, p, families.get(p.build) ?? FAMILY.camp, x0, y0, inside);
+      continue;
+    }
     const { x, y, w, h } = footprint(p);
     if (!inside(x, y) && !inside(x + w - 1, y + h - 1)) continue;
     g.globalAlpha = p.built ? 1 : 0.55;
@@ -67,6 +73,23 @@ export function drawBuilt(g: Ctx, s: GameState, rules: Rules, x0: number, y0: nu
     g.fillRect(x - x0 + 0.22, y - y0 + 0.22, w - 0.44, h - 0.44);
   }
   g.globalAlpha = 1;
+}
+
+/** A growing building, tile by tile: court and paths lighter, its parts in their family's colour, one outline. */
+function drawShape(g: Ctx, s: GameState, rules: Rules, p: GameState["placed"][number], color: string, x0: number, y0: number, inside: (x: number, y: number) => boolean): void {
+  const owner = p.part ? s.placed.find((q) => q.id === p.part!.of) : p, open = owner && openTiles(owner, rules), light = lighter(color);
+  g.globalAlpha = p.built ? 1 : 0.55;
+  for (const c of p.cells) {
+    if (!inside(c.x, c.y)) continue;
+    g.fillStyle = open?.has(`${c.x},${c.y}`) ? light : color;
+    g.fillRect(c.x - x0, c.y - y0, 1, 1);
+  }
+  if (p.part) return;
+  g.strokeStyle = EDGE;
+  g.lineWidth = 0.22;
+  g.beginPath();
+  for (const [ax, ay, bx, by] of outlineOf(p.cells)) g.moveTo(ax - x0, ay - y0), g.lineTo(bx - x0, by - y0);
+  g.stroke();
 }
 
 export function drawPlant(g: Ctx, p: Pick<PlantSeen, "sheet" | "label">, x: number, y: number, snow: boolean): void {
@@ -97,6 +120,7 @@ export class Plates {
 
   private towns: MapTown = { paths: {}, placed: [], cover: new Set() };
   private townsKey = "";
+  private shapes = shapeVersion;
   /** Moves when the player changed something. */
   version = 0;
 
@@ -118,7 +142,13 @@ export class Plates {
       this.from = { placed: "" };
       this.version++;
     }
-    const placed = s.placed.map((p) => p.built ? p.id : -p.id).join();
+    if (this.shapes !== shapeVersion) {
+      // the shapes of the growing buildings have been read: every plate is drawn again
+      this.shapes = shapeVersion;
+      this.kept.clear();
+      this.version++;
+    }
+    const placed = `${s.placed.map((p) => p.built ? p.id : -p.id).join()}|${growStamp(s.placed)}`;
     if (this.from.harvested === s.harvested && this.from.paths === s.paths && this.from.placed === placed) return;
     this.from = { harvested: s.harvested, paths: s.paths, placed };
     // a tick may copy these lists without changing them

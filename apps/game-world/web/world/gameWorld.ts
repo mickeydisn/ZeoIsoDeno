@@ -58,7 +58,7 @@ function villageEntities(villages: VillageSite[]): Entity[] {
 
 export function gameWorld(s: GameState, rules: Rules, files: RuleFiles, terrain: Terrain, wet: (x: number, y: number) => boolean, villages: VillageSite[] = []): World {
   const towns = mapTowns(s, rules, wet);
-  const entities: Entity[] = s.placed.filter((p) => p.cells.length).map((p) => buildingEntity(p, s, rules, files));
+  const entities: Entity[] = s.placed.filter((p) => p.cells.length && !p.part).map((p) => buildingEntity(p, s, rules, files));
   towns.placed.forEach((p, i) => {
     const e = buildingEntity({ ...p, id: -1 - i, progress: 1, store: [], input: [], worker: null, supply: null, r: 0 }, s, rules, files);
     // a village's buildings are not the player's: nothing set nor kept in them

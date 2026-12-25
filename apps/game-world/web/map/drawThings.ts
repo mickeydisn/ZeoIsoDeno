@@ -1,6 +1,7 @@
 /** The ways and the things of a world over the land, with more detail the nearer the view is. */
 import { iconUrl } from "../../../../libs/web/itemIcons.ts";
 import { drawName, drawPlayer, drawSign, type SignKind } from "../../../../libs/web/gameUi/map/followMarks.ts";
+import { middleTile, outlineOf } from "../../../../libs/web/gameUi/map/growShape.ts";
 import { type Entity, LAYERS, type World } from "../world/model.ts";
 import { markRadius } from "../world/query.ts";
 import { type Camera, type Size, toScreen, toWorld } from "./camera.ts";
@@ -77,9 +78,10 @@ function block(g: Ctx, camera: Camera, size: Size, e: Entity): void {
   const r = rect(camera, size, e), k = camera.ppt;
   g.globalAlpha = e.ghost ? 0.5 : 1;
   const covered = e.cells && e.cells.length < e.w * e.h;
-  if (covered) {
+  if (covered || e.paint) {
     g.fillStyle = e.color;
-    for (const c of e.cells!) {
+    for (const [i, c] of e.cells!.entries()) {
+      if (e.paint) g.fillStyle = e.paint[i];
       const p = toScreen(camera, size, c.x, c.y);
       g.fillRect(p.x, p.y, Math.max(1.5, k + 0.5), Math.max(1.5, k + 0.5));
     }
@@ -91,12 +93,14 @@ function block(g: Ctx, camera: Camera, size: Size, e: Entity): void {
     g.fillRect(r.x + edge, r.y + edge, w - 2 * edge, h - 2 * edge);
   }
   g.globalAlpha = 1;
-  const side = Math.min(r.w, r.h);
+  // on a shape the picture stays small, on a tile of it
+  const side = Math.min(r.w, r.h, e.paint ? 3 * k : Infinity);
   if (!e.icon || side < 16) return;
   const img = image(e.icon());
   if (!img) return;
   // a light plate under the picture, its family colour stays round it
-  const inner = side * 0.86, cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  const at = e.paint && middleTile(e.cells!), mid = at && toScreen(camera, size, at.x + 0.5, at.y + 0.5);
+  const inner = side * 0.86, cx = mid ? mid.x : r.x + r.w / 2, cy = mid ? mid.y : r.y + r.h / 2;
   g.fillStyle = "rgba(250, 246, 234, .82)";
   g.beginPath();
   g.roundRect(cx - inner / 2, cy - inner / 2, inner, inner, inner / 6);
@@ -114,7 +118,8 @@ function goods(g: Ctx, camera: Camera, size: Size, e: Entity): void {
   const r = rect(camera, size, e), room = Math.min(r.w, r.h);
   if (!e.goods?.length || room < GOODS_FROM) return;
   const mid = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length + 0.5;
-  const c = e.cells?.length ? toScreen(camera, size, mid(e.cells.map((q) => q.x)), mid(e.cells.map((q) => q.y))) : { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+  const at = e.paint && middleTile(e.cells!);
+  const c = at ? toScreen(camera, size, at.x + 0.5, at.y + 0.5) : e.cells?.length ? toScreen(camera, size, mid(e.cells.map((q) => q.x)), mid(e.cells.map((q) => q.y))) : { x: r.x + r.w / 2, y: r.y + r.h / 2 };
   const side = Math.min(30, Math.max(12, room * (e.goods.length > 1 ? 0.45 : 0.6)));
   g.imageSmoothingEnabled = true;
   e.goods.forEach((item, i) => {
@@ -170,6 +175,15 @@ function outline(g: Ctx, camera: Camera, size: Size, e: Entity, color: string): 
   const r = rect(camera, size, e), w = Math.max(10, r.w + 6), h = Math.max(10, r.h + 6);
   g.strokeStyle = color;
   g.lineWidth = 3;
+  if (e.paint) {
+    g.beginPath();
+    for (const [ax, ay, bx, by] of outlineOf(e.cells!)) {
+      const a = toScreen(camera, size, ax, ay), b = toScreen(camera, size, bx, by);
+      g.moveTo(a.x, a.y);
+      g.lineTo(b.x, b.y);
+    }
+    return g.stroke();
+  }
   g.strokeRect(r.x + r.w / 2 - w / 2, r.y + r.h / 2 - h / 2, w, h);
 }
 

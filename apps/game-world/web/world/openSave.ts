@@ -12,6 +12,7 @@ import { GameLand } from "@iso-engine/generator/map/land.ts";
 import { landConf } from "@iso-engine/generator/map/lands.ts";
 import { landOf } from "@iso-engine/generator/map/landOf.ts";
 import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
+import { useGrowConfigs } from "../../../../libs/web/gameUi/map/growShape.ts";
 import { ISO2_MAP } from "../../../../libs/web/saves/browserIso2.ts";
 import type { SaveContent, SaveSource } from "../saves/source.ts";
 import type { Config } from "./config.ts";
@@ -71,6 +72,7 @@ function openGame(text: string, config: Config): Opened {
   const homeId = states[HOME]?.world.id ?? state.world.id;
   const name = (id: string) => id === HOME ? "Home world" : config.rules.planets?.find((p) => p.id === id)?.name ?? id;
   const made = new Map<string, World>();
+  useGrowConfigs(config.buildings);
   return {
     planets: [played, ...Object.keys(states).filter((id) => id !== played)].map((id) => ({ id, name: name(id) })),
     map(id) {

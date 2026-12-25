@@ -5,7 +5,6 @@ import type { SceneThing } from "../../../../../iso-game/protocol/scene.ts";
 import type { Aim, PlantSeen, SceneCamera } from "../../../../../libs/web/gameUi/play/scene.ts";
 import type { LandIso } from "./landIso.ts";
 import type { Prey } from "./beasts.ts";
-import { boxOf } from "./marks.ts";
 import { turnPoint } from "../../../../../libs/engine/iso/turn.ts";
 
 /** Px of a tile's height on the screen at zoom 1 (`screenOf` counts `up` in tiles). */
@@ -67,7 +66,7 @@ export function aimThings({ plant, tile, far }: Aim, tool: boolean): SceneThing[
 /** The tiles that touch a group of tiles. */
 export function ringOf(cells: Point[]): string[] {
   if (!cells.length) return [];
-  const { x, y, w, h } = boxOf(cells), out: string[] = [];
-  for (let i = -1; i <= w; i++) for (let j = -1; j <= h; j++) if (i < 0 || j < 0 || i === w || j === h) out.push(tileKey(x + i, y + j));
-  return out;
+  const own = new Set(cells.map((c) => tileKey(c.x, c.y))), out = new Set<string>();
+  for (const c of cells) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) out.add(tileKey(c.x + i, c.y + j));
+  return [...out].filter((k) => !own.has(k));
 }
