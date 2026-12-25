@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "archetype": "fence",
+  "style": "lowpoly",
+  "description": "Depot wall: a low warm stone wall with posts",
+  "palette": {
+    "base": "#8f7f66",
+    "band": "#a8926e",
+    "post": "#ead9b4",
+    "rail": "#c7ad80",
+    "panel": "#d3b98c",
+    "frame": "#a8926e"
+  },
+  "params": {
+    "kind": "panel",
+    "height": 0.46,
+    "thick": 0.08
+  }
+}

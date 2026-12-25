@@ -1,15 +1,15 @@
 {
   "version": 1,
   "name": "Growing Stone House",
-  "description": "A stone house that grows: rooms, two and three-storey wings, a yard, a stone wall.",
+  "description": "A depot house that grows: cut stone, cart doors, two and three-storey wings, a goods yard, a stone wall.",
   "graph": "grow_house",
   "layers": {
-    "H": {"kit3d": {"kit": "house_stone", "colors": "stone-2"}},
-    "H2": {"kit3d": {"kit": "house_stone", "colors": "stone", "storeys": 2}},
-    "H3": {"kit3d": {"kit": "house_stone", "colors": "stone", "storeys": 3}},
-    "FP": {"kit3d": {"kit": "yard_crates"}},
-    "F": {"kit3d": {"kit": "fence_stone"}},
-    "0": {"kit3d": {"kit": "yard_crates"}}
+    "H": {"kit3d": {"kit": "house_depot"}},
+    "H2": {"kit3d": {"kit": "house_depot", "storeys": 2}},
+    "H3": {"kit3d": {"kit": "house_depot", "storeys": 3}},
+    "FP": {"kit3d": {"kit": "yard_depot"}},
+    "F": {"kit3d": {"kit": "fence_depot"}},
+    "0": {"kit3d": {"kit": "yard_depot"}}
   },
   "growth": {
     "phases": [

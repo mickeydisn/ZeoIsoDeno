@@ -3,7 +3,7 @@
   "archetype": "yard",
   "style": "lowpoly",
   "description": "Timber: trees, bushes, a few crates For the half-timbered house.",
-  "palette": { "plate": "#7a6248", "metal": "#8c8c84", "band": "#7a5636", "crate": "#b98a5a", "trim": "#6e5035" },
+  "palette": { "plate": "#7a6248", "metal": "#8a5c34", "band": "#7a5636", "crate": "#b98a5a", "trim": "#6e5035" },
   "colors": {
     "colombage-essai": { "env.broadleaf.bark": "#6b4a2e", "env.broadleaf.leaf": "#5a8a3a", "env.broadleaf.leafDark": "#46702e", "env.bush.leaf": "#6a9a42", "env.bush.leafDark": "#4e7a32" }
   },

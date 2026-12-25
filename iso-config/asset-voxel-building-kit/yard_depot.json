@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "yard",
+  "style": "lowpoly",
+  "description": "Depot yard: stacked crates, wooden casks, a woodpile",
+  "palette": { "plate": "#7a6248", "metal": "#8a5c34", "band": "#4a4540", "crate": "#c49a5e", "trim": "#6e4a2c", "log": "#7a5636" },
+  "params": {
+    "items": "crate,crate,barrel,woodpile",
+    "count": [2, 3],
+    "empty": 0.3,
+    "scale": [1.05, 1.3]
+  }
+}
