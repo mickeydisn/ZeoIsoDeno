@@ -120,7 +120,7 @@ const RELAY_LOOKS: ((rng: Rng) => Primitive[])[] = [
   (r) => [...shelter("hide", 0.66, 0.6), ...logBench(0, 0.12, 0.54), ...hotte(-0.22, -0.3, 0.016, "fibre", r), ...hotte(0.08, -0.32, 0.016, "stone", r)],
 ];
 
-/** What a tile of the reserve holds, its ground apart: the age 2 storage grows the same beside its granaries. */
+/** What a tile of the reserve of age 1 holds, its ground apart. */
 const reserve = (sign: boolean, v: number, rng: Rng): Primitive[] =>
   sign ? [...stiltHut(), ...basket(0.34, -0.32, 0.1, 0.14, "straw"), ...jar(-0.36, -0.32, 0.016)] : RESERVE_LOOKS[v](rng);
 
@@ -204,39 +204,93 @@ function bay(look: number, door: boolean, rng: Rng): Primitive[] {
 const sun = (y: number, z: number): Primitive[] => ([["paintRed", 0.17, 0], ["paintOchre", 0.115, 0.014], ["paintRed", 0.05, 0.028]] as const).map(([role, r, d]) =>
   ({ shape: "frustum", r0: r, r1: r, h: 0.02, sides: 12, role, pos: [0, y - d, z], rot: [Math.PI / 2, 0, 0] }) as Primitive);
 
-/** The grenier's head over the roofs: plank walls on log corners, its thatch with the painted horns, the hoist. */
-function loft(rng: Rng): Primitive[] {
-  const z = 1.45, out: Primitive[] = [box("woodDark", 0.66, 0.66, 0.08, 0, 0, z), box("wall", 0.54, 0.54, 0.52, 0, 0, z + 0.08)];
-  for (const [x, y] of [[-0.28, -0.28], [0.28, -0.28], [-0.28, 0.28], [0.28, 0.28]]) out.push(post(x, y, z + 0.64, 0.045, "log", 6));
-  // the ridge runs along y: the gable, with its sun, faces N
-  out.push(...turned(gable("thatch", "thatchB", "thatchB", 0, 0, z + 0.58, 0.9, 0.86, 0.42, 4, 0.05, 0.5), Math.PI / 2), ...sun(-0.37, z + 0.66));
-  for (let i = 0; i < 4; i++) out.push(box(["paintRed", "paintOchre", "paintCream"][i % 3], 0.1, 0.14, 0.08, 0, -0.3 + i * 0.2, z + 1.02));
-  out.push(box("woodDark", 0.07, 0.42, 0.07, 0, -0.55, z + 0.48), rod([0, -0.73, z + 0.5], [0, -0.73, z - 0.14], 0.01, 0.01, "rope", 4), sack("fibre", 0, -0.73, z - 0.36, 0.2, rng), box("rope", 0.09, 0.09, 0.03, 0, -0.73, z - 0.16));
+/** The top of the grenier's floor and walls (level 1), and of the hall's loft (level 2). */
+const FLOOR1 = 0.5, EAVE1 = 1.22, EAVE2 = 1.94;
+
+/** One side of level 1, along N: the grenier's log stilts and stone caps, its floor, closed brown walls, a door with its ladder. */
+function crib(look: number, door: boolean, rng: Rng): Primitive[] {
+  const h = EAVE1 - FLOOR1;
+  const out: Primitive[] = [
+    ...[-0.43, 0, 0.43].flatMap((x) => [post(x, -0.4, FLOOR1, 0.065, "log", 8), cyl("stoneTop", 0.12, 0.05, x, -0.4, FLOOR1 - 0.15, 8)]),
+    box("thatchB", 1.02, 0.17, 0.09, 0, -0.41, FLOOR1 - 0.07), box("wall", 1, 0.08, h, 0, -0.39, FLOOR1),
+    ...[-0.3, -0.1, 0.1, 0.3].map((x) => box("plankB", 0.02, 0.095, h, x, -0.39, FLOOR1)), box("woodDark", 1, 0.1, 0.07, 0, -0.39, EAVE1 - 0.07),
+    post(-0.46, -0.43, EAVE1, 0.06, "logC", 8),
+  ];
+  if (door) {
+    out.push(box("dark", 0.36, 0.03, 0.56, 0, -0.44, FLOOR1), box("woodDark", 0.46, 0.05, 0.06, 0, -0.45, FLOOR1 + 0.56), box("plank", 0.56, 0.22, 0.05, 0, -0.53, FLOOR1 - 0.03), ...ladder([0, -0.86, 0], [0, -0.63, FLOOR1 + 0.02], 0.3, 5));
+  } else if (look === 1) out.push(...barrel(-0.2, -0.54, 0.3, 0.11), ...barrel(0.04, -0.56, 0.24, 0.09));
+  else if (look === 2) out.push(sack("fibre", -0.14, -0.53, 0, 0.19, rng), sack("fibreB", 0.1, -0.55, 0, 0.15, rng));
+  else out.push(...logs(0.04, -0.54, 0, 0.56));
   return out;
 }
 
+/** The hall's loft over an open bay, along N: a beam, a closed plank wall on its log corner, a shuttered hatch. */
+function attic(hatch: boolean): Primitive[] {
+  const z = TOP + 0.05, h = EAVE2 - z;
+  return [
+    ...trunk([-0.52, -0.43, TOP + 0.04], [0.52, -0.43, TOP + 0.04], 0.065, "woodDark", "woodCut", 6, 1),
+    box("plank", 1, 0.08, h, 0, -0.38, z), ...[-0.375, -0.125, 0.125, 0.375].map((x) => box("plankB", 0.022, 0.095, h, x, -0.38, z)),
+    box("woodDark", 1, 0.105, 0.07, 0, -0.38, EAVE2 - 0.07), post(-0.45, -0.43, EAVE2, 0.06, "logC", 8),
+    cyl("paintRed", 0.078, 0.07, -0.45, -0.43, z + 0.28, 8), cyl("paintOchre", 0.078, 0.055, -0.45, -0.43, z + 0.48, 8),
+    ...(hatch ? [box("woodDark", 0.32, 0.04, 0.36, 0, -0.44, z + 0.2), box("dark", 0.24, 0.045, 0.28, 0, -0.445, z + 0.24)] : []),
+  ];
+}
+
+/** The hall's hoist on the loft's front: its own little gable with the painted sun, the beam, the rope and a sack going up. */
+function hoist(rng: Rng): Primitive[] {
+  return [
+    ...moved(turned(gable("thatch", "thatchB", "thatchB", 0, 0, EAVE2 - 0.16, 0.5, 0.74, 0.46, 4, 0.05, 0.5), Math.PI / 2), 0, -0.5),
+    box("dark", 0.36, 0.04, 0.46, 0, -0.45, TOP + 0.14), box("woodDark", 0.08, 0.5, 0.08, 0, -0.66, EAVE2 - 0.24), ...sun(-0.75, EAVE2 + 0.03),
+    rod([0, -0.86, EAVE2 - 0.22], [0, -0.86, 0.86], 0.012, 0.012, "rope", 4), sack("fibre", 0, -0.86, 0.66, 0.22, rng),
+  ];
+}
+
+/** The painted blocks of the hall's ridge (and the carved ends of the grenier's): along the inner edge of an eave tile. */
+const ridge = (s: number, z: number, roles: string[]): Primitive[] => [-0.22, 0.22].map((x, i) => turnPrim(box(roles[i], 0.2, 0.13, 0.1, x, 0.45, z), s));
+
+/** The roof of a level and the poles that hold it down, up each outer slope (stopping at a hip). */
+function roofed(shape: TileShape, ctx: KitContext, params: ParamTree, z: number, pitch: number, cap: number, role: string): Primitive[] {
+  const outer = [0, 1, 2, 3].filter((s) => isOuter(shape.sides[s]));
+  const tree = { ...params, roof: { ...(sub(params, "roof") as ParamTree), pitch, cap, eave: 0.11 } };
+  const out = roof(tree, shape, z, ctx.seed, 0.02, role);
+  // the roof starts above its plinth, z + 0.16
+  const lift = z + 0.185;
+  for (const s of outer) {
+    for (const x of [-0.24, 0.24]) {
+      const d = outer.includes(x < 0 ? (s + 3) % 4 : (s + 1) % 4) ? 0.33 : 0.59;
+      out.push(turnPrim(rod([x, -0.61, lift], [x, -0.61 + d, lift + Math.min(cap, d * pitch)], 0.024, 0.024, "woodDark", 4), s));
+    }
+  }
+  return out;
+}
+
+/** The sides a way in is made on: a door of the graph, or on some tiles the first side the camera sees. */
+const doorSide = (shape: TileShape, way: boolean): number => way ? front(shape) : [0, 1, 2, 3].find((s) => shape.sides[s] === "door") ?? -1;
+
+/** Level 1, the Grenier as walls and corners: one storey on stilts under thatch. */
+function grenier(sign: boolean, shape: TileShape, ctx: KitContext, v: number, rng: Rng, params: ParamTree): Primitive[] {
+  const outer = [0, 1, 2, 3].filter((s) => isOuter(shape.sides[s]));
+  const out: Primitive[] = [...path(v ? 1 : 0), post(0, 0, FLOOR1, 0.065, "log", 8), box("plankB", 1, 1, 0.06, 0, 0, FLOOR1 - 0.06)];
+  const way = doorSide(shape, sign || v === 1);
+  for (const s of outer) out.push(...crib((v + s) % 3, s === way, rng).map((p) => turnPrim(p, s)));
+  out.push(...roofed(shape, ctx, params, EAVE1, 0.86, 0.86, "thatch"));
+  if (outer.length === 1) out.push(...ridge(outer[0], EAVE1 + 0.16 + 0.86, ["log", "log"]));
+  // the landmark: the door's own gable, its painted sun
+  if (sign && way >= 0) out.push(...[...moved(turned(gable("thatch", "thatchB", "thatchB", 0, 0, EAVE1 - 0.04, 0.5, 0.8, 0.5, 4, 0.05, 0.5), Math.PI / 2), 0, -0.48), ...sun(-0.74, EAVE1 + 0.16)].map((p) => turnPrim(p, way)));
+  return out;
+}
+
+/** Level 2, the Grande halle as walls and corners: painted pillars and goods below, the closed loft above, the great plank roof. */
 function granary(sign: boolean, shape: TileShape, ctx: KitContext, v: number, rng: Rng, params: ParamTree): Primitive[] {
   const outer = [0, 1, 2, 3].filter((s) => isOuter(shape.sides[s]));
   const out: Primitive[] = [...path(v ? 1 : 0), ...stilt(0, 0), box("plankB", 1, 1, 0.05, 0, 0, FLOOR - 0.05)];
-  const way = v === 1 || sign ? front(shape) : -1;
+  const hung = sign ? front(shape) : -1, way = doorSide(shape, v === 1 && !sign);
   for (const s of outer) {
-    // a corner shows one bay of goods and one wall; the middle look opens its door on the first camera side
-    const door = shape.sides[s] === "door" || (s === way && !sign);
     const look = sign ? 2 : (v + s + (s > 1 ? 1 : 0)) % 3;
-    out.push(...bay(look, door, rng).map((p) => turnPrim(p, s)));
+    out.push(...[...bay(look, s === way, rng), ...attic(!sign && look === 1), ...(s === hung ? hoist(rng) : [])].map((p) => turnPrim(p, s)));
   }
-  const tree = { ...params, roof: { ...(sub(params, "roof") as ParamTree), pitch: PITCH, cap: CAP, eave: 0.09 } };
-  out.push(...roof(tree, shape, TOP, ctx.seed, 0.02, "roof_granary"));
-  // the poles that hold the roofing down, up each outer slope (stopping at a hip)
-  for (const s of outer) {
-    for (const x of [-0.24, 0.24]) {
-      const beside = x < 0 ? (s + 3) % 4 : (s + 1) % 4;
-      // from the eave (the roof starts above its plinth, TOP + 0.16) toward the ridge
-      const d = outer.includes(beside) ? 0.33 : 0.59, lift = TOP + 0.185;
-      out.push(turnPrim(rod([x, -0.59, lift], [x, -0.59 + d, lift + Math.min(CAP, d * PITCH)], 0.022, 0.022, "woodDark", 4), s));
-    }
-  }
-  if (sign) out.push(...loft(rng).map((p) => turnPrim(p, Math.max(0, front(shape)))));
+  out.push(...roofed(shape, ctx, params, EAVE2, PITCH, CAP, "roof_granary"));
+  if (outer.length === 1) out.push(...ridge(outer[0], EAVE2 + 0.16 + PITCH, v === 1 ? ["paintCream", "paintRed"] : ["paintRed", "paintOchre"]));
   return out;
 }
 
@@ -279,6 +333,8 @@ function store2(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, 
   const earth = () => path(v ? 1 : 0);
   switch (kind) {
     case "yard":
+      // trodden earth to the tile's edges: no hole in the forecourt; on some tiles the farm's things
+      return [...paved(), ...(v === 0 ? [] : farm2.generate({ ...params, kind }, shape, ctx))];
     case "path":
       return farm2.generate({ ...params, kind }, shape, ctx);
     case "worker":
@@ -286,7 +342,7 @@ function store2(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, 
       return [...earth(), cyl("wTimber", 0.07, 0.14, 0.2, 0.18, 0, 8), cyl("wSawn", 0.085, 0.025, 0.2, 0.18, 0.14, 8), ...crate(-0.2, -0.14, 0, 0.2),
         ...(v === 0 ? [sack("linen", 0.14, -0.16, 0, 0.17, rng), sack("fibre", -0.14, 0.2, 0, 0.14, rng)] : v === 1 ? barrel(0.15, -0.15, 0.27, 0.1) : [...crate(0.14, -0.16, 0, 0.17), ...crate(-0.2, -0.14, 0.19, 0.13)])];
     case "reserve":
-      return [...earth(), ...reserve(sign, v, rng)];
+      return grenier(sign, shape, ctx, v, rng, params);
     case "granary":
       return granary(sign, shape, ctx, v, rng, params);
     case "relay":

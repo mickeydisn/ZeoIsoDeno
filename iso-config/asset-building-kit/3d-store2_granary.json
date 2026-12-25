@@ -10,7 +10,8 @@
           "assets": [
             { "key": "3d-store2_granary_wall_0_0", "keyR": 0, "h": 0 },
             { "key": "3d-store2_granary_wall_0_1", "keyR": 0, "h": 1 },
-            { "key": "3d-store2_granary_wall_0_2", "keyR": 0, "h": 2 }
+            { "key": "3d-store2_granary_wall_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store2_granary_wall_0_3", "keyR": 0, "h": 3 }
           ]
         },
         {
@@ -18,7 +19,8 @@
           "assets": [
             { "key": "3d-store2_granary_wall_1_0", "keyR": 0, "h": 0 },
             { "key": "3d-store2_granary_wall_1_1", "keyR": 0, "h": 1 },
-            { "key": "3d-store2_granary_wall_1_2", "keyR": 0, "h": 2 }
+            { "key": "3d-store2_granary_wall_1_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store2_granary_wall_1_3", "keyR": 0, "h": 3 }
           ]
         },
         {
@@ -26,7 +28,8 @@
           "assets": [
             { "key": "3d-store2_granary_wall_2_0", "keyR": 0, "h": 0 },
             { "key": "3d-store2_granary_wall_2_1", "keyR": 0, "h": 1 },
-            { "key": "3d-store2_granary_wall_2_2", "keyR": 0, "h": 2 }
+            { "key": "3d-store2_granary_wall_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store2_granary_wall_2_3", "keyR": 0, "h": 3 }
           ]
         }
       ]
@@ -38,7 +41,8 @@
           "assets": [
             { "key": "3d-store2_granary_door_0_0", "keyR": 0, "h": 0 },
             { "key": "3d-store2_granary_door_0_1", "keyR": 0, "h": 1 },
-            { "key": "3d-store2_granary_door_0_2", "keyR": 0, "h": 2 }
+            { "key": "3d-store2_granary_door_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store2_granary_door_0_3", "keyR": 0, "h": 3 }
           ]
         },
         {
@@ -46,7 +50,8 @@
           "assets": [
             { "key": "3d-store2_granary_door_1_0", "keyR": 0, "h": 0 },
             { "key": "3d-store2_granary_door_1_1", "keyR": 0, "h": 1 },
-            { "key": "3d-store2_granary_door_1_2", "keyR": 0, "h": 2 }
+            { "key": "3d-store2_granary_door_1_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store2_granary_door_1_3", "keyR": 0, "h": 3 }
           ]
         },
         {
@@ -54,7 +59,8 @@
           "assets": [
             { "key": "3d-store2_granary_door_2_0", "keyR": 0, "h": 0 },
             { "key": "3d-store2_granary_door_2_1", "keyR": 0, "h": 1 },
-            { "key": "3d-store2_granary_door_2_2", "keyR": 0, "h": 2 }
+            { "key": "3d-store2_granary_door_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store2_granary_door_2_3", "keyR": 0, "h": 3 }
           ]
         }
       ]
@@ -147,15 +153,27 @@
       "variants": [
         {
           "weight": 1,
-          "assets": [{ "key": "3d-store2_granary_single_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store2_granary_single_0_1", "keyR": 0, "h": 1 }]
+          "assets": [
+            { "key": "3d-store2_granary_single_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store2_granary_single_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store2_granary_single_0_2", "keyR": 0, "h": 2 }
+          ]
         },
         {
           "weight": 1,
-          "assets": [{ "key": "3d-store2_granary_single_1_0", "keyR": 0, "h": 0 }, { "key": "3d-store2_granary_single_1_1", "keyR": 0, "h": 1 }]
+          "assets": [
+            { "key": "3d-store2_granary_single_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store2_granary_single_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store2_granary_single_1_2", "keyR": 0, "h": 2 }
+          ]
         },
         {
           "weight": 1,
-          "assets": [{ "key": "3d-store2_granary_single_2_0", "keyR": 0, "h": 0 }, { "key": "3d-store2_granary_single_2_1", "keyR": 0, "h": 1 }]
+          "assets": [
+            { "key": "3d-store2_granary_single_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store2_granary_single_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store2_granary_single_2_2", "keyR": 0, "h": 2 }
+          ]
         }
       ]
     },
@@ -165,21 +183,24 @@
           "weight": 1,
           "assets": [
             { "key": "3d-store2_granary_single-door_0_0", "keyR": 0, "h": 0 },
-            { "key": "3d-store2_granary_single-door_0_1", "keyR": 0, "h": 1 }
+            { "key": "3d-store2_granary_single-door_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store2_granary_single-door_0_2", "keyR": 0, "h": 2 }
           ]
         },
         {
           "weight": 1,
           "assets": [
             { "key": "3d-store2_granary_single-door_1_0", "keyR": 0, "h": 0 },
-            { "key": "3d-store2_granary_single-door_1_1", "keyR": 0, "h": 1 }
+            { "key": "3d-store2_granary_single-door_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store2_granary_single-door_1_2", "keyR": 0, "h": 2 }
           ]
         },
         {
           "weight": 1,
           "assets": [
             { "key": "3d-store2_granary_single-door_2_0", "keyR": 0, "h": 0 },
-            { "key": "3d-store2_granary_single-door_2_1", "keyR": 0, "h": 1 }
+            { "key": "3d-store2_granary_single-door_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store2_granary_single-door_2_2", "keyR": 0, "h": 2 }
           ]
         }
       ]

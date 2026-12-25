@@ -404,6 +404,20 @@ export function yardFill(yard: Yard, grown: readonly Placed[], drawn: readonly S
   return out;
 }
 
+/** The piece of fence on the cell `k` outside `inner`; null: no piece has that shape. */
+export function fencePiece(inner: ReadonlySet<string>, k: string): { name: string; turn: number } | null {
+  const [x, y] = spot(k);
+  const at = SIDES.flatMap(([dx, dy], i) => inner.has(key(x + dx, y + dy)) ? [i] : []);
+  const corners = [[1, -1], [1, 1], [-1, 1], [-1, -1]].flatMap(([dx, dy], i) => inner.has(key(x + dx, y + dy)) ? [i] : []);
+  const touches = (corner: number, side: number) => corner === side || (corner + 1) % 4 === side;
+  if (at.length === 1) return corners.every((c) => touches(c, at[0])) ? { name: "FenceWall", turn: at[0] } : null;
+  if (at.length === 2) {
+    const d = [0, 1, 2, 3].find((d) => at.includes(d) && at.includes((d + 1) % 4));
+    return d !== undefined && !corners.includes((d + 2) % 4) ? { name: "FenceCornerInner", turn: d } : null;
+  }
+  return !at.length && corners.length === 1 ? { name: "FenceCorner", turn: (corners[0] + 2) % 4 } : null;
+}
+
 /**
  * The fence round a free yard (a graph with the tiles FenceWall, FenceCorner, FenceCornerInner and FenceGate): a ring just
  * outside what stands, found again after each order. `drawn`: the trees and the open ground; `paths`: the ways, which go
@@ -427,18 +441,7 @@ export function yardFence(yard: Yard, grown: readonly Placed[], drawn: readonly 
   const wide = new Set([...inner, ...around(inner)]), edge = around(wide);
   for (const k of wide) if (!inner.has(k) && !ROUND.some(([dx, dy]) => edge.has(key(spot(k)[0] + dx, spot(k)[1] + dy)))) add(k);
   /** The piece of fence of a cell of the ring; null: no piece has that shape. */
-  const piece = (k: string): { name: string; turn: number } | null => {
-    const [x, y] = spot(k);
-    const at = SIDES.flatMap(([dx, dy], i) => inner.has(key(x + dx, y + dy)) ? [i] : []);
-    const corners = [[1, -1], [1, 1], [-1, 1], [-1, -1]].flatMap(([dx, dy], i) => inner.has(key(x + dx, y + dy)) ? [i] : []);
-    const touches = (corner: number, side: number) => corner === side || (corner + 1) % 4 === side;
-    if (at.length === 1) return corners.every((c) => touches(c, at[0])) ? { name: "FenceWall", turn: at[0] } : null;
-    if (at.length === 2) {
-      const d = [0, 1, 2, 3].find((d) => at.includes(d) && at.includes((d + 1) % 4));
-      return d !== undefined && !corners.includes((d + 2) % 4) ? { name: "FenceCornerInner", turn: d } : null;
-    }
-    return !at.length && corners.length === 1 ? { name: "FenceCorner", turn: (corners[0] + 2) % 4 } : null;
-  };
+  const piece = (k: string) => fencePiece(inner, k);
   for (let more = true; more;) {
     more = false;
     for (const k of around(inner)) if (!piece(k) && add(k)) more = true;

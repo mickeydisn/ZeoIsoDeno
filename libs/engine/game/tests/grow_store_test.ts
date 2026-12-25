@@ -75,8 +75,8 @@ Deno.test("the storage rules hold: capacities are whole stacks of 20", () => {
 Deno.test("the storage units cannot go past what the yards allow", () => {
   for (const [id, kind] of [["grow_store1", "reserve"], ["grow_store2", "granary"]]) {
     const g = def(id).grows!;
-    const limit = (yards: number) => growRoom(g, [{ kind: "yard", n: yards }, { kind, n: 2 * yards + 2 }]).kinds.find((k) => k.id === kind)!;
-    assert(!growRoom(g, [{ kind, n: 2 }]).next.includes(kind), "no yard: two only");
+    const limit = (yards: number) => growRoom(g, [{ kind: "yard", n: yards }, { kind, n: 5 * (yards + 1) }]).kinds.find((k) => k.id === kind)!;
+    assert(!growRoom(g, [{ kind, n: 2 }]).next.includes(kind), "no yard: two only, the first tier");
     assert(growRoom(g, [{ kind, n: 2 }, { kind: "yard", n: 1 }, { kind: "bench", n: 1 }]).next.includes(kind), "a yard: more");
     assert(!limit(1).can);
     // decor never stands in the way of storage
@@ -148,4 +148,32 @@ Deno.test("a relay of the first depot, in a save of before, stands with nobody",
   s.placed.push({ ...of, id: s.nextId++, build: "relay", part: { of: of.id, kind: "relay", n: 1, crew: 2 }, grow: undefined, conf: undefined });
   t.step();
   assertEquals(placesOf(def("relay"), t.part("relay")), 0);
+});
+
+const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+Deno.test("a storage is one dense body with a small forecourt, at every size", () => {
+  for (const [id, kinds, least] of [["grow_store1", ["reserve"], 45], ["grow_store2", ["granary", "reserve"], 55]] as const) {
+    const g = def(id).grows!;
+    for (const seed of [1, 7, 23]) {
+      // 14 orders, a yard for five storages
+      const units = Array.from({ length: 14 }, (_, i) => i % 5 === 0 ? "yard" : i === 9 ? "bench" : i === 11 ? "well" : kinds[i % kinds.length])
+        .map((kind) => g.kinds.find((k) => k.id === kind)!)
+        .map((k) => ({ target: k.target, bias: "radial" as const, targetFirst: true, steps: k.steps }));
+      const res = grow(normalizeConfig(structuredClone(BUILDINGS[g.config])), { config: g.config, seed, units, blocked: [], reach: g.reach });
+      assert(res.ok);
+      const named = (re: RegExp, cells = res.grown) => new Set(cells.filter((t) => re.test(res.names[t[2]])).map((t) => `${t[0]},${t[1]}`));
+      const body = named(/^(Reserve|Granary)/), inside = new Set([...res.grown, ...res.closed].filter((t) => !/^(Fence|Prop)/.test(res.names[t[2]])).map((t) => `${t[0]},${t[1]}`));
+      const one = new Set([[...body][0]]);
+      for (const k of one) {
+        const [x, y] = k.split(",").map(Number);
+        for (const [dx, dy] of SIDES) if (body.has(`${x + dx},${y + dy}`)) one.add(`${x + dx},${y + dy}`);
+      }
+      assertEquals(one.size, body.size, `${id} ${seed}: one body`);
+      const share = 100 * body.size / inside.size;
+      assert(share >= least, `${id} ${seed}: storage covers ${share.toFixed(0)} %`);
+      const gates = named(/^FenceGate$/, res.closed).size;
+      assert(gates >= 1 && gates <= 2, `${id} ${seed}: ${gates} gates`);
+    }
+  }
 });

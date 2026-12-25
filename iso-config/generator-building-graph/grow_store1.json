@@ -84,5 +84,5 @@
   ],
   "retryUnresolved": 3,
   "blockUnits": 2,
-  "blockGap": 1
+  "blockGap": 0
 }

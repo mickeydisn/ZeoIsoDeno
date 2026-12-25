@@ -119,7 +119,7 @@ export function shapesOf(tiles: readonly TileDef[]): Map<string, { name: string;
 }
 
 /** The sides of (x, y) with no cell of the block, as `shapeOf` names them. */
-function shapeAt(block: ReadonlySet<string>, x: number, y: number): string {
+export function shapeAt(block: ReadonlySet<string>, x: number, y: number): string {
   const out = [0, 1, 2, 3].filter((s) => !block.has(key(x + SIDES[s][0], y + SIDES[s][1])));
   if (out.length) return out.join("");
   const notch = [0, 1, 2, 3].find((d) => !block.has(key(x + DIAGONALS[d][0], y + DIAGONALS[d][1])));

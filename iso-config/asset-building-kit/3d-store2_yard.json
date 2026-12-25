@@ -19,10 +19,7 @@
     },
     "corner": {
       "variants": [
-        {
-          "weight": 1,
-          "assets": [{ "key": "3d-store2_yard_corner_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store2_yard_corner_0_1", "keyR": 0, "h": 1 }]
-        },
+        { "weight": 1, "assets": [{ "key": "3d-store2_yard_corner_0_0", "keyR": 0, "h": 0 }] },
         { "weight": 1, "assets": [{ "key": "3d-store2_yard_corner_1_0", "keyR": 0, "h": 0 }] },
         { "weight": 1, "assets": [{ "key": "3d-store2_yard_corner_2_0", "keyR": 0, "h": 0 }] }
       ]

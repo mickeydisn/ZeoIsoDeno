@@ -1627,11 +1627,11 @@
             "target": "reserve",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 1,
+            "steps": 2,
             "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 1 }],
             "seconds": 10,
             "gives": { "capacity": 40, "storeAge": 1 },
-            "perYard": 2
+            "perYard": 5
           },
           {
             "id": "granary",
@@ -1640,11 +1640,11 @@
             "target": "granary",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 1,
+            "steps": 2,
             "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }],
             "seconds": 16,
             "gives": { "capacity": 100, "storeAge": 2 },
-            "perYard": 2
+            "perYard": 5
           },
           {
             "id": "relay",

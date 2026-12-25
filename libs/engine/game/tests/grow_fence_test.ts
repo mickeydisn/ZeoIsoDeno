@@ -15,7 +15,7 @@ Deno.test("a storage yard is fenced all round, with a way out: nobody is shut in
         const res = grow(config, { config: name, seed, units, blocked: [], reach: 14 });
         assert(res.ok);
         const walls = new Set(res.closed.filter((t) => /^Fence(?!Gate)/.test(res.names[t[2]])).map((t) => `${t[0]},${t[1]}`));
-        assert(walls.size > 8 && res.closed.some((t) => res.names[t[2]] === "FenceGate"), `${name} ${seed} ${n}: a fence and a gate`);
+        assert(walls.size > 5 && res.closed.some((t) => res.names[t[2]] === "FenceGate"), `${name} ${seed} ${n}: a fence and a gate`);
         const xs = [...walls].map((k) => +k.split(",")[0]), ys = [...walls].map((k) => +k.split(",")[1]);
         const parts = new Set(res.grown.filter((t) => !["0"].includes(res.names[t[2]]) && /Single|^(reserve|granary|relay)/i.test(res.names[t[2]])).map((t) => `${t[0]},${t[1]}`));
         const seen = new Set(["0,0"]), run = [[0, 0]];
