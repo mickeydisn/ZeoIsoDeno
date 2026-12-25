@@ -455,6 +455,64 @@
           }
         ]
       }
+    },
+    {
+      "id": "grow_colombage",
+      "name": "Longère à colombages",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "role": "house",
+      "age": 3,
+      "seconds": 12,
+      "cost": [{ "id": "beam", "n": 6 }, { "id": "brick", "n": 10 }, { "id": "plank", "n": 6 }],
+      "houses": 4,
+      "grows": {
+        "config": "grow_colombage",
+        "max": 16,
+        "reach": 10,
+        "kinds": [
+          {
+            "id": "rooms",
+            "name": "Pièces",
+            "text": "Des pièces à colombages : deux lits de plus.",
+            "target": "H",
+            "bias": "reach",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "beam", "n": 1 }, { "id": "brick", "n": 3 }, { "id": "plank", "n": 2 }],
+            "seconds": 25,
+            "gives": { "beds": 2 }
+          },
+          {
+            "id": "wing",
+            "name": "Étage",
+            "text": "Une aile à deux niveaux : quatre lits de plus.",
+            "target": "H2",
+            "bias": "contain",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [
+              { "id": "beam", "n": 2 },
+              { "id": "brick", "n": 4 },
+              { "id": "plank", "n": 4 },
+              { "id": "hinge", "n": 1 }
+            ],
+            "seconds": 40,
+            "gives": { "beds": 4 }
+          },
+          {
+            "id": "yard",
+            "name": "Jardin",
+            "text": "Un jardin avec ses arbres et ses plantes.",
+            "target": "FP",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 4,
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
+            "seconds": 12
+          }
+        ]
+      }
     }
   ],
   "objectives": [
@@ -723,6 +781,16 @@
       "age": 3,
       "seconds": 3,
       "effects": { "builds": ["grow_stone"] }
+    },
+    {
+      "id": "pan_de_bois",
+      "name": "Le pan de bois",
+      "text": "Une longère à colombages à agrandir, pour beaucoup d’habitants.",
+      "cost": [{ "id": "bark", "n": 30 }, { "id": "soot", "n": 10 }],
+      "needs": ["charpente"],
+      "age": 3,
+      "seconds": 3,
+      "effects": { "builds": ["grow_colombage"] }
     }
   ],
   "orders": [
