@@ -1,11 +1,12 @@
 {
   "version": 1,
   "name": "Growing Timber House",
-  "description": "A timber house that starts with one room and grows: rooms, a two-storey wing, a yard with crates, a rail fence.",
+  "description": "A timber house that starts with one room and grows: rooms, two and three-storey wings, a yard with crates, a rail fence.",
   "graph": "grow_house",
   "layers": {
     "H": {"kit3d": {"kit": "house_timber", "colors": "timber"}},
     "H2": {"kit3d": {"kit": "house_timber", "colors": "timber-2", "storeys": 2}},
+    "H3": {"kit3d": {"kit": "house_timber", "colors": "timber-2", "storeys": 3}},
     "FP": {"kit3d": {"kit": "yard_crates"}},
     "F": {"kit3d": {"kit": "fence_rails", "colors": "timber"}},
     "0": {"kit3d": {"kit": "yard_crates"}}

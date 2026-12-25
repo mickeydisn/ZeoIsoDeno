@@ -2,7 +2,7 @@
   "version": 1,
   "name": "Growing House",
   "description": "A house the player grows: rooms, a two-storey wing, a yard, a fence with gates. Walls and yard may end on open ground.",
-  "layerColor": {"0": "#808080", "X": "#5c6b7a", "F": "#9fbf63", "FP": "#d8b97f", "H": "#b1ce3b", "H2": "#3bce40"},
+  "layerColor": {"0": "#808080", "X": "#5c6b7a", "F": "#9fbf63", "FP": "#d8b97f", "H": "#b1ce3b", "H2": "#3bce40", "H3": "#1d7a22"},
   "edgeColor": {"out": "#d9534f", "r": "#4a90d9", "l": "#e0a030", "in": "#3fa34d", "outD": "#a64ca6", "all": "#3baece", "eq": "#ce453b"},
   "edgeFactor": {
     "X": 0,
@@ -29,7 +29,12 @@
     "H2_r": 1,
     "H2_l": 1,
     "H2_eq": 1,
-    "H2_outD": 1
+    "H2_outD": 1,
+    "H3_out": 1,
+    "H3_r": 1,
+    "H3_l": 1,
+    "H3_eq": 1,
+    "H3_outD": 1
   },
   "phases": [
     {"kind": "grow", "count": 0, "target": "H", "bias": "reach", "targetFirst": true},
@@ -273,6 +278,60 @@
       "allowMove": true,
       "isFrise": true,
       "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]
+    },
+    {
+      "name": "HouseH3Single",
+      "layer": "H3",
+      "face": ["H3_out", "H3_out", "H3_out", "H3_out"],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]
+    },
+    {
+      "name": "HouseH3Corner",
+      "layer": "H3",
+      "face": ["H3_out", "H3_out", "H3_r", "H3_l"],
+      "weight": 50,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]
+    },
+    {
+      "name": "HouseH3CornerInner",
+      "layer": "H3",
+      "face": ["H3_eq", "H3_eq", "H3_l", "H3_r"],
+      "weight": 50,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]
+    },
+    {
+      "name": "HouseH3Wall",
+      "layer": "H3",
+      "face": ["H3_eq", "H3_l", "H3_out", "H3_r"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]
+    },
+    {
+      "name": "HouseH3WallDoor",
+      "layer": "H3",
+      "face": ["H3_eq", "H3_l", "H3_outD", "H3_r"],
+      "weight": 30,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]
+    },
+    {
+      "name": "HouseH3In",
+      "layer": "H3",
+      "face": ["H3_eq", "H3_eq", "H3_eq", "H3_eq"],
+      "weight": 60,
+      "allowMove": true,
+      "isFrise": true,
+      "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]
     }
   ],
   "faceLinks": [
@@ -308,7 +367,16 @@
     ["X", "0_all"],
     ["X", "F_in"],
     ["F_in", "H_out"],
-    ["F_in", "H2_out"]
+    ["F_in", "H2_out"],
+    ["FP_in", "H3_out"],
+    ["0_all", "H3_out"],
+    ["H3_r", "H3_l"],
+    ["H3_eq", "H3_eq"],
+    ["X", "H3_out"],
+    ["X", "H3_outD"],
+    ["F_in", "H3_out"],
+    ["H_out", "H3_out"],
+    ["H2_out", "H3_out"]
   ],
   "retryUnresolved": 3
 }

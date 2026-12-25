@@ -79,7 +79,7 @@ Deno.test("grow: the court is one piece, and an order shows outside what was sho
     for (let seed = 1; seed <= 4; seed++) {
       let a = ok(grow(BUILDINGS[id], ask(seed, [], { config: id, reach: 12 })));
       for (const [i, u] of [FP, FP, H, FP, FP, H, H2, H, FP, H].entries()) {
-        const shown = new Set([...a.grown, ...a.closed].map((c) => `${c[0]},${c[1]}`));
+        const shown = new Set([...a.grown, ...a.closed.filter((c) => a.names[c[2]] !== "Prop")].map((c) => `${c[0]},${c[1]}`));
         a = ok(grow(BUILDINGS[id], ask(seed, [u], { config: id, reach: 12, from: { ...saved(a, i), closed: a.closed } })));
         assert([...a.grown, ...a.closed].some((c) => !shown.has(`${c[0]},${c[1]}`)), `${id} ${seed}: order ${i} is not seen`);
       }
@@ -110,6 +110,40 @@ Deno.test("grow: every picture a grown building is drawn with is in the asset sh
           const dir = /_(NE|NW|SW|SE)(?=#|$)/.exec(key)?.[1];
           assert(labels.get(itemAsset(key))?.cells[dir ?? "NE"], `${id} ${seed}: no picture for ${key}`);
         }
+      }
+    }
+  }
+});
+
+Deno.test("grow: an order that is taken builds a tile of its own kind, with a picture of its own", () => {
+  for (const id of WORKING) {
+    for (let seed = 1; seed <= 20; seed++) {
+      let a = ok(grow(BUILDINGS[id], ask(seed, [FP, FP], { config: id, reach: 12 })));
+      for (const [i, layer] of partsOf(id).entries()) {
+        const u = layer === "FP" ? FP : unit(layer, 2);
+        const next = grow(BUILDINGS[id], ask(seed, [u], { config: id, reach: 12, from: { ...saved(a, i + 2), closed: a.closed } }));
+        assert(next.ok, `${id} ${seed}: no room for ${layer}`);
+        const drawn = new Set(layoutOf(BUILDINGS[id], next.names, next.grown, next.closed).filter((t) => t.items.length).map((t) => `${t.x},${t.y}`));
+        const own = next.steps.filter(({ cell }) => tileLayer(BUILDINGS[id].listFaceKey.find((t) => t.name === next.names[cell[2]])!) === layer);
+        assert(own.length, `${id} ${seed}: ${layer} built none of its own`);
+        if (layer !== "FP") assert(own.some(({ cell }) => drawn.has(`${cell[0]},${cell[1]}`)), `${id} ${seed}: ${layer} shows nothing`);
+        a = next;
+      }
+    }
+  }
+});
+
+Deno.test("grow: one worker is one tile, against the building or its yard, and the close adds none", () => {
+  for (const id of WORKING.filter((id) => partsOf(id).includes("worker"))) {
+    const layer = new Map(BUILDINGS[id].listFaceKey.map((t) => [t.name, tileLayer(t)]));
+    for (let seed = 1; seed <= 20; seed++) {
+      let a = ok(grow(BUILDINGS[id], ask(seed, [FP], { config: id, reach: 12 })));
+      for (let n = 1; n <= 5; n++) {
+        a = ok(grow(BUILDINGS[id], ask(seed, [unit("worker", 2)], { config: id, reach: 12, from: { ...saved(a, n), closed: a.closed } })));
+        const workers = [...a.grown, ...a.closed].filter((c) => layer.get(a.names[c[2]]) === "worker");
+        assertEquals(workers.length, n, `${id} ${seed}`);
+        const [x, y] = workers.at(-1)!;
+        assert(a.grown.some((c) => Math.abs(c[0] - x) + Math.abs(c[1] - y) === 1), `${id} ${seed}: a worker stands apart`);
       }
     }
   }

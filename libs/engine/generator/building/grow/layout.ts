@@ -6,6 +6,8 @@ import { type LayoutTile, solidOf, type VillageItem } from "../villageLayout.ts"
 
 /** Open ground of the building: the court. It is kept even bare (the page lays earth under it). */
 const COURT = "YardIn";
+/** The tile that only decorates, in the court or round the building. */
+const PROP = "Prop";
 const SIDES: readonly [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 /** The pictures a court is furnished from: pieces of the two yard kits (every label is in the Asset Manager). */
 const GARDEN = (pieces: string[]) => pieces.map((p) => `3d-yard_colombage_garden-colombage-essai_${p}`);
@@ -45,13 +47,18 @@ export function layoutOf(cfg: BuildingConfig, names: readonly string[], grown: r
   }
   const own = defs.get(COURT)?.variants?.flatMap((v) => v.assets.map((a) => a.key ?? "")) ?? [];
   const house = own.some((k) => /yard_(crates|colombage)/.test(k)), garden = own.some((k) => k.includes("colombage"));
-  /** The court of a house is furnished here; another kit keeps its own things, on one edge tile in three. */
+  /** The court of a house is furnished here; another kit shows all its own things. */
   const court = (x: number, y: number, items: VillageItem[]): VillageItem[] => {
     if (passage.has(`${x},${y}`)) return [];
     const edge = SIDES.some(([dx, dy]) => defAt(x + dx, y + dy)?.def?.name !== COURT);
     const key = furniture(x, y, edge, garden);
-    if (!house) return edge && ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 3) % 3 === 0 ? items : [];
+    if (!house) return items;
     return key ? [{ key: rotated({ key }, hash(x, y, 5) % 4).key, up: 0, ox: 0, oy: 0 }] : [];
+  };
+  /** What grows outside a house: a tree, else a bush or plants. */
+  const green = (x: number, y: number): VillageItem[] => {
+    const from = hash(x, y, 2) < 60 ? TREES : PLANTS;
+    return [{ key: rotated({ key: from[hash(x, y, 4) % from.length] }, hash(x, y, 5) % 4).key, up: 0, ox: 0, oy: 0 }];
   };
   for (const [x, y, name, turn, variant] of cells.values()) {
     const def = defs.get(names[name]);
@@ -62,6 +69,10 @@ export function layoutOf(cfg: BuildingConfig, names: readonly string[], grown: r
       .map((a) => ({ key: a.key, up: a.h ?? 0, ox: a.off?.x ?? 0, oy: a.off?.y ?? 0 }))
       .sort((a, b) => a.up - b.up);
     if (def.name === COURT) out.push({ x, y, items: court(x, y, items), solid: null });
+    else if (def.name === PROP) {
+      const own = passage.has(`${x},${y}`) ? [] : house ? green(x, y) : items;
+      if (own.length) out.push({ x, y, items: own, solid: null });
+    }
     else if (items.length) out.push({ x, y, items, solid: solidOf(items) });
   }
   return out;

@@ -140,7 +140,7 @@ function closeOnce(kit: Rules, grown: readonly Tile[], ground: Ground, seed: num
   // "Start" tiles are never removed by a repair: what was grown stays as it is.
   runClosePhase(ctx, kit.close, 0);
   const had = new Set(grown.map(at));
-  const tiles = [...ctx.grid.cells.values()].filter((c) => real(c) && !had.has(at(c))).map(tileOf);
+  const tiles = [...ctx.grid.cells.values()].filter((c) => real(c) && !had.has(at(c)) && tileLayer(c.conf!.t!) !== WORKER).map(tileOf);
   return { tiles, unresolved: ctx.frontier.size };
 }
 
@@ -164,9 +164,17 @@ type Unit = GrowAsk["units"][number];
 const layerOfTile = (kit: Kit, t: Tile) => tileLayer(kit.defs.get(t.name)!);
 /** The layers placed one chosen cell at a time (the court, the houses round it); the others grow as the graph draws them. */
 /** Every layer but the court, the fence and the open ground is a part of the house: rooms, wings, workshops. */
-const isHouse = (layer = "") => !["", "FP", "F", "X", "0"].includes(layer);
+const isHouse = (layer = "") => !["", "FP", "F", "X", "0", "worker"].includes(layer);
+/** A worker is one tile: an order places exactly one, against the building or its yard; the close never adds one. */
+const WORKER = "worker";
 const YARD = "FP";
 const YARD_TILE = "YardIn";
+/** The tile that only decorates: the trees round a building. */
+const PROP = "Prop";
+/** A two-storey order raises its later tiles one storey more at the back, away from the camera. */
+const WING = "H2", TOWER = "H3";
+/** One free tile in this many beside the shown building carries a tree. */
+const TREE_IN = 3;
 /** Rooms side by side before the next house starts a tile further. */
 const BLOCK = 4;
 const AROUND: readonly [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -199,6 +207,7 @@ function worth(kit: Kit, tiles: readonly Tile[], layers: Map<string, string>, x:
     else if (i < 4 && isHouse(l)) house4++;
   });
   const seen = fresh ? 12 : 0;
+  if (target === WORKER) return 3 * Math.min(yard4, 2) + yard8 + house4 - 0.5 * Math.hypot(x, y) + seen;
   if (target === YARD) {
     const yard = tiles.filter((t) => layers.get(at(t)) === YARD);
     // the middle of the court (of a new one: in front of the first door)
@@ -231,28 +240,39 @@ function blockSize(layers: Map<string, string>, x: number, y: number): number {
   return block.size;
 }
 
+/** A tile shows something of its own: the variant its place picks has a picture. */
+const shows = (kit: Kit, name: string, x: number, y: number, seed: number) => {
+  const def = kit.defs.get(name)!;
+  return !!def.variants?.[pickVariantIndex(def, { seed, x, y })]?.assets.some((a) => a.key);
+};
+
 /** One draw of a unit, a chosen cell at a time. */
-function placeUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, seed: number, shown: Set<string> | null): Tile[] {
+function placeUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, seed: number, shown: Set<string> | null, looks: number): Tile[] {
   const random = createRng(seed);
   const ctx = restore(kit.loose, grown, ground, random);
-  const faces = kit.loose.tileset.facesOfLayer(unit.target);
   const layers = new Map(grown.filter((t) => kit.defs.has(t.name)).map((t) => [at(t), layerOfTile(kit, t)]));
   const tiles = [...grown], added: Tile[] = [];
   let seen = !shown;
-  for (let step = 0; step < unit.steps; step++) {
+  const steps = unit.target === WORKER ? 1 : unit.steps;
+  for (let step = 0; step < steps; step++) {
     const yard = unit.target === YARD && [...layers.values()].includes(YARD);
     // a court is one piece; where it is walled in, another one is opened
     const open = near(tiles, unit.target === YARD ? 2 : 3)
       .filter(([x, y]) => !ground.isBlocked(x, y) && !ctx.grid.get(x, y)?.configured)
+      .filter(([x, y]) => unit.target !== WORKER || AROUND.slice(0, 4).some(([dx, dy]) => layers.has(`${x + dx},${y + dy}`)))
       .map(([x, y]) => ({ x, y, v: worth(kit, tiles, layers, x, y, unit.target, !seen && !shown!.has(`${x},${y}`)) + random() * (unit.target === YARD ? 1.5 : 4) }))
       .sort((a, b) => b.v - a.v);
     const byCourt = (p: { x: number; y: number }) => AROUND.slice(0, 4).some(([dx, dy]) => layers.get(`${p.x + dx},${p.y + dy}`) === YARD);
     const places = yard ? [...open.filter(byCourt), ...open.filter((p) => !byCourt(p))] : open;
     let placed: Tile | null = null;
+    let layer = unit.target;
     for (const p of places) {
+      layer = unit.target === WING && step > 0 && p.x + p.y > 0 && kit.defs.has("HouseH3Wall") && random() < 0.6 ? TOWER : unit.target;
       const cell = ctx.grid.get(p.x, p.y) ?? ctx.grid.create(p.x, p.y);
-      let confs = kit.loose.tileset.confsOf(ctx.solver.compatible(cell).clone().and(faces)).filter((c) => c.t && tileLayer(c.t) === unit.target);
+      let confs = kit.loose.tileset.confsOf(ctx.solver.compatible(cell).clone().and(kit.loose.tileset.facesOfLayer(layer))).filter((c) => c.t && tileLayer(c.t) === layer);
       if (unit.target === YARD) confs = confs.filter((c) => c.t!.name === YARD_TILE);
+      // a part of the building is seen: not a tile that draws nothing
+      else confs = confs.filter((c) => shows(kit, c.t!.name!, p.x, p.y, looks));
       if (confs.length && ctx.place(cell, confs, null, "Open-Target", { phase: 0, step })) {
         placed = tileOf(cell);
         break;
@@ -260,7 +280,7 @@ function placeUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground,
     }
     if (!placed) break;
     seen ||= !shown!.has(at(placed));
-    layers.set(at(placed), unit.target);
+    layers.set(at(placed), layer);
     tiles.push(placed);
     added.push(placed);
   }
@@ -294,13 +314,15 @@ function walkUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, 
  * with a tile elsewhere is preferred, so the order is seen.
  */
 function growUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, seed: number, n: number, shown: Set<string> | null): Tile[] {
-  const chosen = unit.target === YARD ? kit.defs.has(YARD_TILE) : isHouse(unit.target);
-  const aimed = (tiles: Tile[]) => tiles.filter((t) => layerOfTile(kit, t) === unit.target).length;
+  const chosen = unit.target === YARD ? kit.defs.has(YARD_TILE) : unit.target === WORKER || isHouse(unit.target);
+  const steps = unit.target === WORKER ? 1 : unit.steps;
+  // what the order pays for: a tile of its own layer, with its own picture (the court is furnished by layoutOf)
+  const aimed = (tiles: Tile[]) => tiles.filter((t) => layerOfTile(kit, t) === unit.target && (unit.target === YARD || shows(kit, t.name, t.x, t.y, seed))).length;
   const outside = (tiles: Tile[]) => Number(!!shown && tiles.some((t) => !shown.has(at(t))));
   let best: Tile[] = [];
   for (let attempt = 0; attempt < UNIT_TRIES; attempt++) {
     const draw = mix(seed, n, attempt);
-    const added = chosen ? placeUnit(kit, grown, unit, ground, draw, shown) : walkUnit(kit, grown, unit, ground, draw);
+    const added = chosen ? placeUnit(kit, grown, unit, ground, draw, shown, seed) : walkUnit(kit, grown, unit, ground, draw);
     const better = (tiles: Tile[]) =>
       aimed(tiles) > 0 && (outside(tiles) - outside(best) || aimed(tiles) - aimed(best) || tiles.length - best.length) > 0;
     // the longest beginning of the draw that can still be closed
@@ -310,9 +332,16 @@ function growUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, 
       break;
     }
     // nothing new to show after a few draws: there is no such room
-    if (aimed(best) >= Math.ceil(unit.steps / 2) && best.length >= unit.steps && (!shown || outside(best) || attempt >= 2)) break;
+    if (aimed(best) >= Math.ceil(steps / 2) && best.length >= steps && (!shown || outside(best) || attempt >= 2)) break;
   }
   return best;
+}
+
+/** Trees and bushes beside the shown building, gone when something is built there. */
+function trees(shown: readonly Tile[], ground: Ground, seed: number): Tile[] {
+  return near(shown, 1)
+    .filter(([x, y]) => !ground.isBlocked(x, y) && (mix(seed, x, y) >>> 7) % TREE_IN === 0)
+    .map(([x, y]) => ({ x, y, name: PROP, turn: (mix(seed, y, x) >>> 5) & 3 }));
 }
 
 export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
@@ -343,7 +372,8 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   const kept: GrowCell[] = ask.from ? [...ask.from.grown] : grown.map(encode);
   const steps: { cell: GrowCell; unit: number }[] = [];
   const done = ask.from?.done.reduce((a, d) => a + d.n, 0) ?? 0;
-  const covered = ask.from?.closed?.map(([x, y]) => `${x},${y}`);
+  // a tree is no reason to build elsewhere
+  const covered = ask.from?.closed?.filter((c) => names[c[2]] !== PROP).map(([x, y]) => `${x},${y}`);
   ask.units.forEach((unit, i) => {
     const shown = covered ? new Set([...grown.map(at), ...covered]) : null;
     const added = growUnit(kit, grown, unit, ground, ask.seed, done + i, shown);
@@ -357,5 +387,6 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   if (ask.from && ask.units.length && !steps.length) return { ok: false, why: "no_room" };
 
   const closed = closeBest(kit, grown, ground, ask.seed);
-  return { ok: true, names, grown: kept, closed: closed.tiles.map(encode), steps, unresolved: closed.unresolved };
+  const around = kit.defs.has(PROP) ? trees([...grown, ...closed.tiles], ground, ask.seed) : [];
+  return { ok: true, names, grown: kept, closed: [...closed.tiles, ...around].map(encode), steps, unresolved: closed.unresolved };
 }
