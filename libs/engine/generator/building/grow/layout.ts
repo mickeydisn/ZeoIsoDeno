@@ -1,11 +1,20 @@
 /** A growing building as tiles to draw, x and y from its start tile (as `villageLayout`, not centred). Pure. */
 import type { GrowCell } from "../../../game/growTypes.ts";
+import { tileLayer } from "../config/model.ts";
 import { layerTintOf, rotated, tintedAssets } from "../place.ts";
 import type { BuildingConfig } from "../types.ts";
 import { type LayoutTile, solidOf, type VillageItem } from "../villageLayout.ts";
 
 /** Open ground of the building: the court. It is kept even bare (the page lays earth under it). */
 const COURT = "YardIn";
+/** Layers a person can walk on: the court, the paths, what only decorates. */
+const OPEN_GROUND = ["FP", "path", "0"];
+
+/**
+ * The tiles of a `layoutOf` a person can walk on: court and paths. Every other tile of the layout is solid (the
+ * building, a worker's lodge, a fence but not its gates); a place the layout does not name is plain ground.
+ */
+export const walkableOf = (layout: readonly LayoutTile[]): Set<string> => new Set(layout.filter((t) => t.walk).map((t) => `${t.x},${t.y}`));
 /** The tile that only decorates, in the court or round the building. */
 const PROP = "Prop";
 const SIDES: readonly [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -68,12 +77,17 @@ export function layoutOf(cfg: BuildingConfig, names: readonly string[], grown: r
       .filter((a) => a.key)
       .map((a) => ({ key: a.key, up: a.h ?? 0, ox: a.off?.x ?? 0, oy: a.off?.y ?? 0 }))
       .sort((a, b) => a.up - b.up);
-    if (def.name === COURT) out.push({ x, y, items: court(x, y, items), solid: null });
+    if (def.name === COURT) out.push({ x, y, items: court(x, y, items), solid: null, walk: true });
     else if (def.name === PROP) {
       const own = passage.has(`${x},${y}`) ? [] : house ? green(x, y) : items;
-      if (own.length) out.push({ x, y, items: own, solid: null });
+      if (own.length) out.push({ x, y, items: own, solid: null, walk: true });
     }
-    else if (items.length) out.push({ x, y, items, solid: solidOf(items) });
+    else if (items.length) {
+      const layer = tileLayer(def), solid = solidOf(items);
+      // a gate (a fence layer that draws nothing solid) lets through
+      const walk = OPEN_GROUND.includes(layer) || (layer === "F" && !solid);
+      out.push({ x, y, items, solid: walk ? null : solid, ...(walk ? { walk } : {}) });
+    }
   }
   return out;
 }

@@ -23,6 +23,8 @@ export interface LayoutTile {
   items: VillageItem[];
   /** What stops who walks: a house, or a fence (not its gates). */
   solid: "house" | "fence" | null;
+  /** A person can walk on it (growing buildings: court and paths, grow/layout.ts). */
+  walk?: boolean;
 }
 
 const HOUSE = /house_|hut_|_Hut_|corridor_panel/;

@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import type { GrowAnswer, GrowAsk, GrowState } from "../../../game/growTypes.ts";
 import { blocksOf } from "../grow/blocks.ts";
 import { grow } from "../grow/grow.ts";
-import { layoutOf } from "../grow/layout.ts";
+import { layoutOf, walkableOf } from "../grow/layout.ts";
 import { assetLabelIndex, itemAsset } from "../../../asset/assetLabel.ts";
 import type { TypeAssetGroupConfig } from "../../../asset/sheetConfig.ts";
 import { tileLayer } from "../config/model.ts";
@@ -253,5 +253,18 @@ Deno.test("grow: a saved one-tile part grows on as a block", () => {
     const next = ok(grow(cfg, ask(seed, [unit("carpenter", 1)], { config: "grow_craft2", reach: 16, from: { ...saved(old, 1), closed: old.closed } })));
     assert(next.steps.length >= 2);
     assertEquals(next.grown.slice(0, old.grown.length), old.grown);
+  }
+});
+
+Deno.test("grow: court and paths are walkable, the parts are not", () => {
+  for (const id of WORKING) {
+    const layer = new Map([...BUILDINGS[id].startTileOptions, ...BUILDINGS[id].listFaceKey].map((t) => [t.name, tileLayer(t)]));
+    const a = ok(grow(BUILDINGS[id], ask(3, [FP, FP, ...partsOf(id).map((l) => unit(l, 1))], { config: id, reach: 12 })));
+    const layout = layoutOf(BUILDINGS[id], a.names, a.grown, a.closed), walk = walkableOf(layout);
+    for (const [x, y, name] of a.grown) {
+      const l = layer.get(a.names[name])!;
+      if (l === "FP") assert(walk.has(`${x},${y}`), `${id}: the court at ${x},${y}`);
+      else if (l !== "F") assert(!walk.has(`${x},${y}`), `${id}: ${l} at ${x},${y}`);
+    }
   }
 });
