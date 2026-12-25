@@ -938,6 +938,18 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-store2_reserve_sign.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-store2_reserve.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-store2_well.png": {
       "scale": 1,
       "offset_x": 0,
@@ -35421,6 +35433,376 @@
         {
           "file": "3d-store2_relay.png",
           "index": 31,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-store2_reserve_sign",
+      "rows": [
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 41,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 42,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 43,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 44,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 45,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 46,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve_sign.png",
+          "index": 47,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-store2_reserve",
+      "rows": [
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-store2_reserve.png",
+          "index": 23,
           "cells": []
         }
       ]

@@ -119,6 +119,10 @@ const RELAY_LOOKS: ((rng: Rng) => Primitive[])[] = [
   (r) => [...shelter("hide", 0.66, 0.6), ...logBench(0, 0.12, 0.54), ...hotte(-0.22, -0.3, 0.016, "fibre", r), ...hotte(0.08, -0.32, 0.016, "stone", r)],
 ];
 
+/** What a tile of the reserve holds, its ground apart: the age 2 storage grows the same beside its granaries. */
+const reserve = (sign: boolean, v: number, rng: Rng): Primitive[] =>
+  sign ? [...stiltHut(), ...basket(0.34, -0.32, 0.1, 0.14, "straw"), ...jar(-0.36, -0.32, 0.016)] : RESERVE_LOOKS[v](rng);
+
 function store1(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, v: number, rng: Rng, params: ParamTree): Primitive[] {
   const trodden = () => ground("trodden", "stoneDark", rng);
   switch (kind) {
@@ -136,7 +140,7 @@ function store1(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, 
       return [...trodden(), ...moved(shelter("thatch", 0.66, 0.7), 0.02, 0.1), ...logBench(0, 0.24, 0.46), ...jar(-0.2, -0.04, 0.016), ...basket(0.22, -0.02, 0.1, 0.14, "straw"),
         ...flag(-0.38, -0.36, 1.25, "hideC"), rod([0.3, -0.3, 0], [0.3, -0.3, 0.5], 0.022, 0.018, "polePale", 5), ...[0.3, 0.36, 0.42].map((z) => box("dark", 0.05, 0.05, 0.012, 0.3, -0.3, z))];
     case "reserve":
-      return [...trodden(), ...(sign ? [...stiltHut(), ...basket(0.34, -0.32, 0.1, 0.14, "straw"), ...jar(-0.36, -0.32, 0.016)] : RESERVE_LOOKS[v](rng))];
+      return [...trodden(), ...reserve(sign, v, rng)];
     case "relay":
       return [...trodden(), ...(sign ? [...hotteRack(0.04, 0.14, rng), ...flag(-0.34, -0.3, 1.6, "paintRed"), ...coil(0.02, -0.26, 0.016), ...coil(0.02, -0.26, 0.06, 0.08), ...hotte(0.3, -0.24, 0.016, "fibre", rng)] : RELAY_LOOKS[v](rng))];
     case "bench":
@@ -250,6 +254,8 @@ function store2(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, 
       // a porter's place: his stool, his back frame and what he sorts
       return [...earth(), cyl("wTimber", 0.07, 0.14, 0.2, 0.18, 0, 8), cyl("wSawn", 0.085, 0.025, 0.2, 0.18, 0.14, 8), ...crate(-0.2, -0.14, 0, 0.2),
         ...(v === 0 ? [sack("linen", 0.14, -0.16, 0, 0.17, rng), sack("fibre", -0.14, 0.2, 0, 0.14, rng)] : v === 1 ? barrel(0.15, -0.15, 0.27, 0.1) : [...crate(0.14, -0.16, 0, 0.17), ...crate(-0.2, -0.14, 0.19, 0.13)])];
+    case "reserve":
+      return [...earth(), ...reserve(sign, v, rng)];
     case "granary":
       return granary(sign, shape, ctx, v, rng, params);
     case "relay":
@@ -293,7 +299,7 @@ export const storeAge2: BuildingArchetype = {
   id: "store2",
   label: "Growing granaries of age 2: a tile of the storage (kind)",
   defaults: { ...farm2.defaults, kind: "base", sign: false },
-  palette: { ...farm2.palette, roof_granary: "#6d6890", roof_granaryB: "#615c82" },
-  materials: { ...farm2.materials },
+  palette: { ...harvest.palette, clay: "#a5663f", ropeDark: "#8f7444", paintRed: "#d0483a", water: "#5f8ea0", ...farm2.palette, roof_granary: "#6d6890", roof_granaryB: "#615c82" },
+  materials: { ...harvest.materials, ...farm2.materials },
   generate: maker(2),
 };
