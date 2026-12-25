@@ -319,3 +319,13 @@ Deno.test("a store grown before stores were taken away still loads, with its sto
   const back = parse(serialize(s));
   assertEquals([back.problems, back.state!.placed[0].store, back.state!.placed[0].grow!.done], [[], [{ id: "wood", n: 30 }], [{ kind: "store", n: 2 }]]);
 });
+
+Deno.test("a player beside the edge of a large yard can give items, though far from its middle", () => {
+  let { s, id } = house();
+  s = play(s, { type: "growOrder", id, units: order }).s;
+  s.placed[0].cells = Array.from({ length: 20 }, (_, x) => ({ x: -x, y: 0 }));
+  s.player = { x: 1, y: 0 };
+  assertEquals(play(s, { type: "deposit", id, item: "wood", n: 1 }).no, undefined);
+  s.player = { x: 12, y: 0 };
+  assert(play(s, { type: "deposit", id, item: "wood", n: 1 }).no, "far from every tile of it");
+});

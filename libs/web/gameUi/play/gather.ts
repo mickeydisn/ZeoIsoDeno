@@ -1,7 +1,7 @@
 /** The held click: gestures on the aimed plant, one after the other, or the work on a site. */
 import { takesHands } from "@iso-engine/game/handHelp.ts";
 import { buildOf } from "@iso-engine/game/rules.ts";
-import { centerOf } from "@iso-engine/game/graph.ts";
+import { centerOf, reachTo } from "@iso-engine/game/graph.ts";
 import type { Placed, Rules } from "@iso-engine/game/types.ts";
 import type { GameSession } from "../session.ts";
 import type { PlayContext } from "./context.ts";
@@ -53,7 +53,7 @@ export class Gather {
     if (!l || !p) return;
     l.t += dt;
     if (l.t < HOLD) return;
-    const { hud } = this.play.screen, me = s.state.player, c = centerOf(p), far = !me || Math.hypot(c.x - me.x, c.y - me.y) > rules.settings.workReach + 1;
+    const { hud } = this.play.screen, me = s.state.player, far = !me || reachTo(p, me) > rules.settings.workReach + 1;
     if (far) {
       if (!l.sent) hud.message("Approche-toi pour aider.", "info");
       l.sent = Infinity;

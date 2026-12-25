@@ -2,6 +2,7 @@
  * Why a building stands still, in five words at most, and the one button that repairs it. Used by the window of a
  * building (machine.ts) and by the production panel (flowsPanel.ts). Draws nothing: it only reads.
  */
+import { reachTo } from "@iso-engine/game/graph.ts";
 import { placesOf, type BuildingFlow } from "@iso-engine/game/flows.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { wordOf } from "@iso-engine/game/rules.ts";
@@ -116,7 +117,7 @@ export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed)
   }
   if (code === "no_relay" || code === "no_porter") return place("Poser un relais", (b) => b.role === "relay");
   // the bag fills a building only from close by (the rules refuse from further): no button from far
-  if (code === "input_empty" && (!s.player || dist(s.player, centerOf(p)) <= rules.settings.tableReach)) {
+  if (code === "input_empty" && (!s.player || reachTo(p, s.player) <= rules.settings.tableReach)) {
     const i = def.workshop?.in.find((x) => count(s.inventory, x.id) > 0 && (p.input.find((y) => y.id === x.id)?.n ?? 0) < x.n);
     return i ? { label: "Remplir", fix: { do: "deposit", id: p.id, item: i.id, n: Math.min(count(s.inventory, i.id), def.workshop!.inCap) } } : null;
   }

@@ -35,7 +35,7 @@ import { buildOn, stepRites } from "./building.ts";
 import { cloneForTick } from "./clone.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, room } from "./inventory.ts";
-import { centerOf, route, tileKey } from "./graph.ts";
+import { centerOf, reachTo, route, tileKey } from "./graph.ts";
 import { bonusOf, regrowOf, stepNurseries, stepRegrowth, withFarm } from "./nourriture.ts";
 import { searchSpot } from "./outings.ts";
 import { answerVisit } from "./visits.ts";
@@ -847,7 +847,7 @@ function dismantle(c: Ctx, id: number, earth?: [number, number, number | null][]
   const def = p && buildOf(rules, p.build);
   if (!p || !def || def.salvage) throw new Refusal("unknown"); // a wreck is searched, not taken back
   if (p.part) throw new Refusal("part_of", { name: buildOf(rules, placedOf(s, p.part.of)?.build ?? "")?.name ?? "" });
-  if (s.player && dist(s.player, centerOf(p)) > rules.settings.placeReach) throw new Refusal("far", { n: rules.settings.placeReach });
+  if (s.player && reachTo(p, s.player) > rules.settings.placeReach) throw new Refusal("far", { n: rules.settings.placeReach });
   if (p.built && def.ageUp !== undefined) throw new Refusal("keep_totem", { build: def.name });
   if (s.citizens.some((z) => z.home === id)) throw new Refusal("lived_in", { build: def.name });
   // a monument in stages gives back only the stages already paid
@@ -874,7 +874,7 @@ function depotOf(c: Ctx, id: number) {
   const p = placedOf(c.s, id);
   const def = p && buildOf(c.rules, p.build);
   if (!p || !def || !p.built || (def.role !== "depot" && def.role !== "workshop" && def.role !== "school" && def.role !== "launchpad" && !def.power?.fuel && !def.grows)) throw new Refusal("no_depot");
-  if (c.s.player && dist(c.s.player, centerOf(p)) > c.rules.settings.tableReach) throw new Refusal("far", { n: c.rules.settings.tableReach });
+  if (c.s.player && reachTo(p, c.s.player) > c.rules.settings.tableReach) throw new Refusal("far", { n: c.rules.settings.tableReach });
   return { p, def };
 }
 

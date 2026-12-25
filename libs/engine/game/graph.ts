@@ -27,6 +27,15 @@ export function centerOf(p: Placed): Point {
   return { x: x / p.cells.length, y: y / p.cells.length };
 }
 
+/**
+ * How far `from` is from a building, for what is done by hand: from its middle; a growing building (or a part of one)
+ * may be large, its middle out of reach of who stands beside it: from its nearest tile.
+ */
+export function reachTo(p: Placed, from: Point): number {
+  const at = p.grow || p.part ? p.cells : [centerOf(p)];
+  return Math.min(...at.map((c) => Math.hypot(c.x - from.x, c.y - from.y)));
+}
+
 /** The path tiles that touch a building. */
 function doorsOf(paths: GameState["paths"], p: Placed): string[] {
   const out = new Set<string>();
