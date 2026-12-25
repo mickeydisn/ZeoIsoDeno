@@ -261,7 +261,9 @@ function store2(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, 
     case "path":
       return farm2.generate({ ...params, kind }, shape, ctx);
     case "worker":
-      return farm2.generate({ ...params, kind: "worker" }, shape, ctx);
+      // a porter's place: his stool, his back frame and what he sorts
+      return [box("stoneMid", 0.72, 0.72, 0.016, 0, 0, 0), cyl("wTimber", 0.07, 0.14, 0.2, 0.18, 0, 8), cyl("wSawn", 0.085, 0.025, 0.2, 0.18, 0.14, 8), ...crate(-0.2, -0.14, 0, 0.2),
+        ...(v === 0 ? [sack("linen", 0.14, -0.16, 0, 0.17, rng), sack("fibre", -0.14, 0.2, 0, 0.14, rng)] : v === 1 ? barrel(0.15, -0.15, 0.27, 0.1) : [...crate(0.14, -0.16, 0, 0.17), ...crate(-0.2, -0.14, 0.19, 0.13)])];
     case "granary":
       return granary(sign, shape, ctx, v, rng, params);
     case "relay":

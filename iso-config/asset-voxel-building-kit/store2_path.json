@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "store2",
+  "style": "lowpoly",
+  "description": "Age 2 growing storage: path",
+  "palette": {},
+  "params": {
+    "kind": "path"
+  }
+}
