@@ -245,8 +245,8 @@ function hoist(rng: Rng): Primitive[] {
   ];
 }
 
-/** The painted blocks of the hall's ridge (and the carved ends of the grenier's): along the inner edge of an eave tile. */
-const ridge = (s: number, z: number, roles: string[]): Primitive[] => [-0.22, 0.22].map((x, i) => turnPrim(box(roles[i], 0.2, 0.13, 0.1, x, 0.45, z), s));
+/** The painted blocks of the hall's ridge (and the carved ends of the grenier's): a roof is two tiles deep, its ridge on the inner edge of an eave tile. */
+const ridge = (s: number, z: number, roles: string[]): Primitive[] => [-0.22, 0.22].map((x, i) => turnPrim(box(roles[i], 0.2, 0.13, 0.12, x, 0.47, z - 0.02), s));
 
 /** The roof of a level and the poles that hold it down, up each outer slope (stopping at a hip). */
 function roofed(shape: TileShape, ctx: KitContext, params: ParamTree, z: number, pitch: number, cap: number, role: string): Primitive[] {

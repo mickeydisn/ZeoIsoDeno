@@ -1616,7 +1616,7 @@
             "target": "FP",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
+            "steps": 1,
             "cost": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 2 }],
             "seconds": 6
           },

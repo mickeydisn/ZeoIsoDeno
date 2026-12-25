@@ -153,7 +153,7 @@ Deno.test("a relay of the first depot, in a save of before, stands with nobody",
 const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 Deno.test("a storage is one dense body with a small forecourt, at every size", () => {
-  for (const [id, kinds, least] of [["grow_store1", ["reserve"], 45], ["grow_store2", ["granary", "reserve"], 55]] as const) {
+  for (const [id, kinds, least] of [["grow_store1", ["reserve"], 75], ["grow_store2", ["granary", "reserve"], 68]] as const) {
     const g = def(id).grows!;
     for (const seed of [1, 7, 23]) {
       // 14 orders, a yard for five storages

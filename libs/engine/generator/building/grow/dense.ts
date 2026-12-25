@@ -2,9 +2,9 @@
  * A dense storage (a graph with a path tile and `blockGap: 0`): ONE massive body and a small forecourt before it, on
  * the side of the road. Nothing is drawn by the solver.
  *
- *   body       the block parts (reserve, granary) joined, L, U or long rectangle: it deepens to a few rows, then
- *              widens; each unit adds `steps` pairs of tiles, every tile in a 2x2 square of its part when it can
- *   forecourt  the rows before the body: the things of one tile and the relay against it, one row kept to walk in
+ *   body       the block parts (reserve, granary) joined, L, U or long rectangle, in long roofs two tiles deep side
+ *              by side; each unit adds `steps` pairs of tiles (a 2x2 square)
+ *   forecourt  one row before the body: the things of one tile and the relay at its ends, the middle walked
  *   fence      round the forecourt only: where the building is the edge, its walls are the fence
  *
  * A higher part keeps its own walls against a lower one (the wall goes on above the low roof); a lower one runs into
@@ -78,51 +78,40 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
     return [Math.min(...us), Math.max(...us)];
   };
 
-  /** The next tiles of a body part: a pair that keeps squares, else a new square against the body. */
+  /** The pair of rows a place belongs to: each pair is a long roof of its own, its ridge between the two rows. */
+  const spanOf = (x: number, y: number) => Math.floor((local(x, y).v - 1) / 2);
+
+  /** The next square of a body part: in one pair of rows, on every second column, against the body. */
   function move(layer: string): Spot[] | null {
-    const all = body(), n = all.length;
-    const deep = Math.max(2, Math.min(5, Math.round(Math.sqrt((n + 4) / 1.35))));
-    const wide = Math.max(2, Math.ceil((n + 4) / deep));
-    const has = (x: number, y: number) => BODY.includes(taken.get(key(x, y)) ?? "");
-    const found = new Map<string, { cells: Spot[]; v: number }>();
-    const weigh = (cells: Spot[]) => {
-      const mine = new Set(cells.map((c) => key(c.x, c.y)));
-      let shared = 0, v = 0;
-      for (const c of cells) {
-        const l = local(c.x, c.y);
-        if (l.v < 1) return;
-        for (const [dx, dy] of SIDES) if (has(c.x + dx, c.y + dy) && !mine.has(key(c.x + dx, c.y + dy))) shared++;
-        v -= 6 * Math.max(0, l.v - deep) + 5 * Math.max(0, Math.abs(l.u + 0.5) - wide / 2) + 0.4 * Math.abs(l.u + 0.5);
-        // the high part to the back, the low one before it
-        v += (layer === "granary" ? 0.7 : -0.7) * l.v;
+    const n = body().length, total = n / 4 + 1;
+    const spans = total <= 3 ? 1 : total <= 12 ? 2 : 3, wide = 2 * Math.ceil(total / spans);
+    let best: { cells: Spot[]; v: number } | null = null;
+    for (let k = 0; k < 7; k++) {
+      for (let u = -13; u <= 11; u += 2) {
+        const cells = [[0, 1], [1, 1], [0, 2], [1, 2]].map(([i, j]) => at(u + i, 2 * k + j));
+        if (!cells.every((c) => free(c.x, c.y))) continue;
+        const shared = cells.reduce((sum, c) => sum + SIDES.filter(([dx, dy]) => BODY.includes(taken.get(key(c.x + dx, c.y + dy)) ?? "")).length, 0);
+        if (n && !shared) continue;
+        // the high part to the back, the low one before it; as wide as the pairs of rows ask, about the booth
+        const v = 2 * shared - 14 * Math.max(0, k + 1 - spans) - 5 * Math.max(0, Math.abs(u + 1) + 1 - wide / 2) - 0.5 * Math.abs(u + 1) +
+          (layer === "granary" ? 2.5 : -2.5) * k - (n ? 0 : 20 * (k + Math.abs(u + 1))) + random() * 0.8;
+        if (!best || v > best.v) best = { cells, v };
       }
-      if (n && !shared) return;
-      v += 3 * shared - (n ? 0 : cells.reduce((a, c) => a + 2 * local(c.x, c.y).v, 0));
-      const id = [...mine].sort().join(" ");
-      if (!found.has(id)) found.set(id, { cells, v: v + random() * 0.8 });
-    };
-    const around: [number, number][] = n ? all.flatMap(([x, y]) => ROUND.map(([dx, dy]): [number, number] => [x + dx, y + dy])) : [];
-    if (!n) for (let v = 1; v <= 4; v++) for (let u = -3; u <= 2; u++) around.push([at(u, v).x, at(u, v).y]);
-    const squares = around.flatMap(([x, y]) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].map(([dx, dy]) => [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => ({ x: x + dx + i, y: y + dy + j }))));
-    for (const sq of squares) {
-      const add = sq.filter((c) => taken.get(key(c.x, c.y)) !== layer);
-      if (add.length === 2 && add.every((c) => free(c.x, c.y))) weigh(add);
     }
-    if (!found.size) for (const sq of squares) if (sq.every((c) => free(c.x, c.y))) weigh(sq);
-    return [...found.values()].sort((a, b) => b.v - a.v)[0]?.cells ?? null;
+    return best?.cells ?? null;
   }
 
-  /** The free places of the forecourt, nearest the body first; the way in and the walked row left out. */
-  function slots(rows = [0, -2, -3, -4]): Spot[] {
-    const [u0, u1] = width(), mid = (u0 + u1) / 2, out: Spot[] = [];
-    for (const v of rows) {
-      const us = Array.from({ length: u1 - u0 + 1 }, (_, i) => u0 + i).sort((a, b) => Math.abs(b - mid) - Math.abs(a - mid));
-      for (const u of us) {
-        const p = at(u, v);
-        if (!(v === 0 && u === 0) && u !== LANE_U && free(p.x, p.y)) out.push(p);
-      }
-    }
-    return out;
+  /**
+   * The free places of the forecourt, best first: in the row before the body its ends, so that the middle stays open
+   * to walk; `open` (the yard itself, walked): its middle. Full, the row gets longer; only a storage full of things
+   * takes a second row, and more.
+   */
+  function slots(open = false): Spot[] {
+    const [u0, u1] = width(), mid = (u0 + u1) / 2;
+    const row = (us: number[], v = 0) => us.filter((u) => v !== 0 || (u !== 0 && u !== LANE_U)).map((u) => at(u, v)).filter((p) => free(p.x, p.y));
+    const all = Array.from({ length: u1 - u0 + 1 }, (_, i) => u0 + i);
+    const inner = row([...all].sort((a, b) => (Math.abs(b - mid) - Math.abs(a - mid)) * (open ? -1 : 1)));
+    return [...inner, ...row([1, 2, 3].flatMap((i) => [u1 + i, u0 - i])), ...[1, 2, 3, 4, 5].flatMap((v) => row(all, -v))];
   }
 
   const steps: { cell: GrowCell; unit: number }[] = [];
@@ -141,13 +130,8 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
         for (const c of cells) put(c, block.cell);
       }
     } else if (unit.target === "FP") {
-      // open ground is walked: the walked row serves first; two rows full, it widens
-      while (added.length < unit.steps) {
-        const [u0, u1] = width();
-        const p = slots([-1, 0])[0] ?? [-1, 0].flatMap((v) => [at(u1 + 1, v), at(u0 - 1, v)]).find((c) => free(c.x, c.y)) ?? slots()[0];
-        if (!p) break;
-        put(p, YARD, Math.floor(random() * 4));
-      }
+      // open ground is walked: it goes next to the middle
+      for (const p of slots(true).slice(0, unit.steps)) put(p, YARD, Math.floor(random() * 4));
     } else if (block) {
       // the relay: two tiles side by side, its marker on one
       const open = slots(), has = new Set(open.map((p) => key(p.x, p.y)));
@@ -168,9 +152,9 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
   });
   if (ask.units.length && !steps.length) return { ok: false, why: "no_room" };
 
-  // the forecourt: a rectangle before the body, two rows at least
+  // the forecourt: one row before the body
   const [u0, u1] = width();
-  const low = Math.min(-1, ...[...taken].map(([k]) => local(...spot(k)).v));
+  const low = Math.min(0, ...[...taken].map(([k]) => local(...spot(k)).v));
   const yard = new Set<string>(), inner = new Set<string>();
   for (let u = u0; u <= u1; u++) {
     for (let v = low; v <= 0; v++) {
@@ -211,8 +195,8 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
   // one gate in front, on the way in; a second one on a side when the front is long
   const ahead = [LANE_U, 0, LANE_U - 1, 1, 2, -3].map((u) => at(u, low - 1)).find(wall);
   if (ahead) gate(ahead);
-  if (u1 - u0 >= 5 || !ahead) gate([at(u1 + 1, -1), at(u0 - 1, -1), at(u1 + 1, 0), at(u0 - 1, 0)].find(wall) ?? { x: NaN, y: NaN });
-  const gates = [...ring].filter(([, t]) => t.name === "FenceGate");
+  if (u1 - u0 >= 5 || !ahead) gate([at(u1 + 1, 0), at(u0 - 1, 0)].find(wall) ?? { x: NaN, y: NaN });
+  const gates = [...ring].filter(([, t]) => t.name === "FenceGate").sort(([, a], [, b]) => Number((b.turn + 2) % 4 === front) - Number((a.turn + 2) % 4 === front));
   if (!gates.length) {
     const any = [...ring].find(([, t]) => t.name === "FenceWall");
     if (any) any[1].name = "FenceGate";
@@ -236,13 +220,16 @@ export function denseGrow(kit: DenseKit, ask: GrowAsk, isBlocked: (x: number, y:
     // the low part runs into the high one; the high one keeps its walls above it
     const joined = layer === BODY[0] ? new Set(parts) : own;
     const shaped = [...own].map((k) => {
-      const [x, y] = spot(k);
-      return { x, y, shape: shapeAt(joined, x, y) };
+      const [x, y] = spot(k), span = spanOf(x, y);
+      // as its own pair of rows alone (its walls against the next pair are hidden); tiles of an older layout that
+      // have no such shape: as the whole body
+      const here = shapeAt(new Set([...joined].filter((c) => spanOf(...spot(c)) === span)), x, y);
+      return { x, y, span, shape: block.shapes.has(here) ? here : shapeAt(joined, x, y) };
     });
     // signs: the corners nearest the camera first, three tiles apart, one for so many tiles
     const signed: Spot[] = [];
     const corners = shaped.filter((t) => block.signs.has(t.shape) && /^(01|12|23|03)$/.test(t.shape))
-      .sort((a, b) => Number(b.shape === "03") - Number(a.shape === "03") || a.x + a.y - b.x - b.y || a.x - b.x);
+      .sort((a, b) => a.span - b.span || Number(b.shape === "03") - Number(a.shape === "03") || a.x + a.y - b.x - b.y || a.x - b.x);
     for (const c of corners) {
       if (signed.length < Math.max(1, Math.floor(own.size / 8)) && signed.every((s) => Math.max(Math.abs(s.x - c.x), Math.abs(s.y - c.y)) >= 3)) signed.push(c);
     }
