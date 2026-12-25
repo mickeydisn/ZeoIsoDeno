@@ -3,6 +3,7 @@
  * The relations come from the edges of the graph (links.ts, one title per side of each field), the key
  * facts from the entry itself. Nothing raw: a value the card has no words for is not shown.
  */
+import type { BuildDef } from "@iso-engine/game/types.ts";
 import { growBlock, type GrowBlock, type Recipes } from "./growing.ts";
 import { FAUNA } from "@iso-engine/asset/isoLife/nature.ts";
 import { mergePhases, type PhaseFiles } from "@iso-engine/game/phases.ts";
@@ -15,7 +16,7 @@ type Obj = Record<string, unknown>;
 
 export type Picture =
   | { kind: "item"; id: string }
-  | { kind: "build"; id: string; building: string; age: number }
+  | { kind: "build"; id: string; building: string; age: number; grows?: BuildDef["grows"] }
   | { kind: "plant"; sheet: string; label: string }
   | { kind: "type"; type: string };
 
@@ -160,7 +161,10 @@ export function pictureOf(src: CardSource, n: GraphNode): Picture {
   if (n.type === "recipe" && obj(e.out)?.id) return { kind: "item", id: String(obj(e.out)!.id) };
   if (n.type === "order" && e.item) return { kind: "item", id: String(e.item) };
   if (n.type === "part" && e.item) return { kind: "item", id: String(e.item) };
-  if (n.type === "build" && e.building) return { kind: "build", id: n.key, building: String(e.building), age: n.age };
+  if (n.type === "build" && (e.building || e.grows)) {
+    // a growing building is pictured from its own config (libs/web/gameUi), not from the model its rules name
+    return { kind: "build", id: n.key, building: String(e.building ?? ""), age: n.age, ...(e.grows ? { grows: e.grows as BuildDef["grows"] } : {}) };
+  }
   if (n.type === "harvest") {
     const [label] = harvestLabels(src.assets, String(e.sheet), e.label);
     if (label) return { kind: "plant", sheet: String(e.sheet), label };
@@ -494,7 +498,7 @@ function links(src: CardSource, n: GraphNode): Link[] {
   const e = n.entry;
   if (n.type === "item") out.push(...itemLinks(src.assets, n.key));
   if (n.type === "recipe" && obj(e.out)?.id) out.push(...itemLinks(src.assets, String(obj(e.out)!.id)));
-  if (n.type === "build") out.push(...buildLinks(src.assets, { id: n.key, building: String(e.building ?? "") }));
+  if (n.type === "build" && !e.grows) out.push(...buildLinks(src.assets, { id: n.key, building: String(e.building ?? "") }));
   if (n.type === "harvest") {
     out.push(...harvestLinks(src.assets, String(e.sheet), e.label));
     for (const w of e.sheet === "Faune" ? [] : src.places?.worlds ?? []) {

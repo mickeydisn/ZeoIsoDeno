@@ -59,14 +59,14 @@ function plant(ctx: PanelCtx, sheet: string, label: string, size: number): HTMLE
 
 /** A building's picture comes late (cut from its sheet): the image is set again until it is there. */
 function building(p: Extract<Picture, { kind: "build" }>, size: number): HTMLImageElement {
-  const def = { id: p.id, building: p.building, age: p.age } as BuildDef;
+  const def = { id: p.id, building: p.building, age: p.age, grows: p.grows } as BuildDef;
   const img = h("img", { class: "pic", width: size, height: size, alt: "" });
   img.src = buildPicture(def);
   let tries = 0;
   const again = () => {
     const src = buildPicture(def);
     if (src !== img.src) img.src = src;
-    else if (tries++ < 8) setTimeout(again, 250);
+    else if (tries++ < (p.grows ? 40 : 8)) setTimeout(again, 250); // a start house is read and drawn first
   };
   setTimeout(again, 150);
   return img;
@@ -150,7 +150,7 @@ function kitRow(ctx: PanelCtx, r: KitRow & { costs?: Rel[]; needs?: Rel }, quiet
         r.kit ? appLink(`/asset-voxel-building-kit/#${r.kit}`, r.colors && r.colors !== "own" ? `${r.kit} · ${r.colors}` : r.kit) : r.sheet ? h("small", null, r.sheet) : null),
       r.missing ? h("div", { class: "kit-missing" }, `Missing: ${r.missing}`) : null,
       r.gives.length ? h("div", { class: "kit-gives" }, r.gives.join(", ")) : null,
-      r.costs?.length ? h("div", { class: "kit-cost" }, ...r.costs.map((c) => chip(ctx, c, 16)), r.needs ? h("span", { class: "kit-after" }, "after ", chip(ctx, r.needs, 14)) : null) : null,
+      r.costs?.length ? h("div", { class: "kit-cost" }, ...r.costs.map((c) => chip(ctx, c, 16)), r.dearer ? h("small", null, `each further one ${Math.round(r.dearer * 100)} % dearer`) : null, r.needs ? h("span", { class: "kit-after" }, "after ", chip(ctx, r.needs, 14)) : null) : null,
       limits ? h("div", { class: "kit-limits", title: "Units of this kind at most, by size of the building" }, `Limit: ${limits}`) : null));
 }
 

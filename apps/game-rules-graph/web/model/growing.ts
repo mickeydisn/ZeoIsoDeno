@@ -33,6 +33,8 @@ export interface KitRow {
   /** "1 to 3 units: 1", one per tier. */
   limits: { upTo: number; most: number | null }[];
   unlock?: string;
+  /** How much dearer each further unit is (0.1: 10 %). */
+  dearer?: number;
   /** What is not there. */
   missing?: string;
 }
@@ -86,6 +88,7 @@ export function growBlock(n: GraphNode, recipes: Recipes | null, sheets: (name: 
     cost: list(k.cost).map((s) => ({ id: String(s.id), n: Number(s.n) })),
     limits: tiers.map((t) => ({ upTo: Number(t.upTo), most: typeof obj(t.most)[String(k.id)] === "number" ? Number(obj(t.most)[String(k.id)]) : null })),
     ...(k.unlock ? { unlock: String(k.unlock) } : {}),
+    ...(Number(k.dearer) > 0 ? { dearer: Number(k.dearer) } : {}),
   }));
   const ordered = new Set(rows.map((r) => r.layer));
   return {
