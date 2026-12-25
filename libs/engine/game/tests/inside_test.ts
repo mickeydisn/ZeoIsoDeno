@@ -22,3 +22,9 @@ Deno.test("no route: none is given, and a closed court lets its person out", () 
   assertEquals(wayOut(new Set(["1,1"]), own, { x: 1, y: 1 }, { x: 1, y: 3 }, true), null);
   assertEquals(freeSpot({ x: 1, y: 1 }, court, own) !== null, true);
 });
+
+Deno.test("out to a plant: by the edge cell nearest to it, however long the way round", () => {
+  // a path all round a building of one wall in the middle: the plant is behind the wall
+  const round = new Set([...own].filter((k) => k !== "1,1"));
+  assertEquals(wayOut(round, own, { x: 1, y: 0 }, { x: 1, y: 9 })?.at(-1), { x: 1, y: 2 });
+});

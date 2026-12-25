@@ -27,8 +27,9 @@ export function nearestFree(walk: ReadonlySet<string>, at: Point): Point | null 
 }
 
 /**
- * From the free cell `from`, by free cells, to the one where the building `own` is best left toward `toward`;
- * `door`: that cell must be beside `toward`. Null: no such way.
+ * From the free cell `from`, by free cells, to the one where the building `own` is left toward `toward`: the free
+ * cell of its edge nearest to it, so that the straight way on from there crosses as little as it can. `door`: a cell
+ * beside `toward`, the shortest to reach. Null: no such way.
  */
 export function wayOut(walk: ReadonlySet<string>, own: ReadonlySet<string>, from: Point, toward: Point, door = false): Point[] | null {
   const start = tileKey(from.x, from.y);
@@ -38,7 +39,8 @@ export function wayOut(walk: ReadonlySet<string>, own: ReadonlySet<string>, from
   for (let i = 0; i < order.length; i++) {
     const key = order[i], p = pointOf(key), far = Math.hypot(p.x - toward.x, p.y - toward.y);
     const edge = SIDES.some(([dx, dy]) => !own.has(tileKey(p.x + dx, p.y + dy)));
-    if ((door ? far <= BESIDE : edge) && steps.get(key)! + far < cost) best = key, cost = steps.get(key)! + far;
+    const n = steps.get(key)!, here = door ? n + far : far + n / 1000;
+    if ((door ? far <= BESIDE : edge) && here < cost) best = key, cost = here;
     for (const [dx, dy] of SIDES) {
       const next = tileKey(p.x + dx, p.y + dy);
       if (!walk.has(next) || back.has(next)) continue;
