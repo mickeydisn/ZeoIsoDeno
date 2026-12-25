@@ -110,7 +110,7 @@ export interface GrowState {
   names: string[];
   /** Kept: in the order they were placed, so the generator can take up from here. */
   grown: GrowCell[];
-  /** Temporary: what closes `grown` now, drawn on top of it (it never changes nor removes a grown tile). Replaced by each growth; never grown from. */
+  /** Temporary: what closes `grown` now, drawn on top of it (it never changes nor removes a grown tile; over a part that grows as a block it gives the shape, grow/blocks.ts). Replaced by each growth; never grown from. */
   closed: GrowCell[];
   /** Units grown so far, in order. */
   done: { kind: string; n: number }[];

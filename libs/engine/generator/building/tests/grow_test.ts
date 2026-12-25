@@ -1,11 +1,13 @@
 /** Growing buildings (grow/): what was grown stays, the close is thrown away, the same ask gives the same building. */
 import { assert, assertEquals } from "@std/assert";
 import type { GrowAnswer, GrowAsk, GrowState } from "../../../game/growTypes.ts";
+import { blocksOf } from "../grow/blocks.ts";
 import { grow } from "../grow/grow.ts";
 import { layoutOf } from "../grow/layout.ts";
 import { assetLabelIndex, itemAsset } from "../../../asset/assetLabel.ts";
 import type { TypeAssetGroupConfig } from "../../../asset/sheetConfig.ts";
 import { tileLayer } from "../config/model.ts";
+import type { BuildingConfig } from "../types.ts";
 import { BUILDINGS, readConf } from "./buildings.ts";
 
 const CONFIGS = ["grow_timber", "grow_stone", "grow_colombage"];
@@ -192,5 +194,64 @@ Deno.test("grow: where the graph has paths, parts of different kinds stand apart
       }
       assert([...of.values()].includes("path"), `${id} ${seed}: no path`);
     }
+  }
+});
+
+/** grow_craft2 with the tiles a part needs to grow as a block, for two of its parts: the pictures are the one tile's. */
+function blockCraft(): BuildingConfig {
+  const cfg = structuredClone(BUILDINGS.grow_craft2);
+  for (const l of ["carpenter", "loom"]) {
+    const lone = cfg.listFaceKey.find((t) => tileLayer(t) === l && t.face.every((f) => f?.includes("_out")))!;
+    const tile = (name: string, layer: string, face: string[]) => ({ ...lone, name, layer, face: face.map((f) => `${layer}_${f}`) as typeof lone.face });
+    cfg.listFaceKey = cfg.listFaceKey.filter((t) => t === lone || tileLayer(t) !== l);
+    cfg.listFaceKey.push(
+      tile(`${l}Corner`, l, ["out", "out", "r", "l"]),
+      tile(`${l}Wall`, l, ["eq", "l", "out", "r"]),
+      tile(`${l}CornerInner`, l, ["eq", "eq", "l", "r"]),
+      tile(`${l}In`, l, ["eq", "eq", "eq", "eq"]),
+      tile(`${l}SignCorner`, `${l}Sign`, ["out", "out", "r", "l"]),
+    );
+    for (const layer of [l, `${l}Sign`]) cfg.faceLinks.push([`${layer}_r`, `${layer}_l`], [`${layer}_eq`, `${layer}_eq`], ["X", `${layer}_out`]);
+  }
+  return cfg;
+}
+
+Deno.test("grow: a part that grows as a block is 2x2 first, stays compact and keeps one signed corner", () => {
+  const cfg = blockCraft();
+  const defs = new Map([...cfg.startTileOptions, ...cfg.listFaceKey].map((t) => [t.name!, t]));
+  for (let seed = 1; seed <= 6; seed++) {
+    let a = ok(grow(cfg, ask(seed, [FP], { config: "grow_craft2", reach: 16 })));
+    const signs: string[] = [];
+    for (let n = 1; n <= 6; n++) {
+      const target = n % 3 === 0 ? "loom" : "carpenter";
+      const before = a.grown;
+      a = ok(grow(cfg, ask(seed, [unit(target, 1)], { config: "grow_craft2", reach: 16, from: { ...saved(a, n), closed: a.closed } })));
+      assertEquals(a.grown.slice(0, before.length), before);
+      assert([4, 2].includes(a.steps.length), `${seed}: unit ${n} added ${a.steps.length}`);
+      for (const l of ["carpenter", "loom"]) {
+        const cells = new Set(a.grown.filter((c) => tileLayer(defs.get(a.names[c[2]])!) === l).map((c) => `${c[0]},${c[1]}`));
+        for (const block of blocksOf(cells)) {
+          for (const k of block) {
+            const [x, y] = k.split(",").map(Number);
+            assert([[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => [[0, 0], [1, 0], [0, 1], [1, 1]].every(([i, j]) => block.has(`${x + dx + i},${y + dy + j}`))), `${seed}: an arm at ${k}`);
+          }
+          const signed = a.closed.filter((c) => tileLayer(defs.get(a.names[c[2]])!) === `${l}Sign` && block.has(`${c[0]},${c[1]}`)).map((c) => `${c[0]},${c[1]}`);
+          assert(signed.length === 1 || (block.size >= 10 && signed.length === 2), `${seed}: ${signed.length} signs on a block of ${block.size}`);
+          if (n === 2 && l === "carpenter") signs.push(signed[0]);
+          assert([...block].every((k) => a.closed.some((c) => `${c[0]},${c[1]}` === k)), `${seed}: a tile without its shape`);
+        }
+      }
+    }
+    assert(layoutOf(cfg, a.names, a.grown, a.closed).some((t) => t.items.length));
+  }
+});
+
+Deno.test("grow: a saved one-tile part grows on as a block", () => {
+  const cfg = blockCraft();
+  for (let seed = 1; seed <= 4; seed++) {
+    const old = ok(grow(BUILDINGS.grow_craft2, ask(seed, [unit("carpenter", 1)], { config: "grow_craft2", reach: 16 })));
+    const next = ok(grow(cfg, ask(seed, [unit("carpenter", 1)], { config: "grow_craft2", reach: 16, from: { ...saved(old, 1), closed: old.closed } })));
+    assert(next.steps.length >= 2);
+    assertEquals(next.grown.slice(0, old.grown.length), old.grown);
   }
 });
