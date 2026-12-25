@@ -81,13 +81,15 @@ export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed, fix
       h("div", { class: "side" }, h("div", { class: "cell big" }, h("i", { style: { "background-image": `url(${iconUrl(def.extractor.item)})` } })))));
   }
   // asked for more people than are here: why nobody came, in five words
-  const missing = people.length < wantedOf(def, p);
+  // a part of a growing building with no number given: what is here is what is shown, "+" and "−" go from there
+  const shared = p.part && p.conf?.crew === undefined ? people.length : null;
+  const missing = people.length < (shared ?? wantedOf(def, p));
   const repair = fix ? repairOf(s, rules, f, p) : null;
   // nothing may move under the mouse: what comes and goes has its place kept, empty when there is nothing to say
   out.push(h("div", { class: "keep-fix" }, repair ? h("button", { type: "button", class: "bx-change fix", onclick: () => fix!(repair.fix) }, repair.label) : null));
   const rest: HTMLElement[] = [h("p", { class: "bx-line keep-why" }, f.why ? say(f.why.code, f.why.vars) : "")];
   // several people go faster: a post adds them up, a workshop a little less
-  const wanted = askedOf(rules, def, p, people.length), speed = w ? crewFactor(Math.max(1, wanted)) : Math.max(1, wanted);
+  const wanted = shared ?? askedOf(rules, def, p, people.length), speed = w ? crewFactor(Math.max(1, wanted)) : Math.max(1, wanted);
   const pace = promised(s, rules, def), most = Math.round((pace[0]?.n ?? 0) * speed * 10) / 10;
   if (most) {
     const now = f.producedPerMin, part = Math.min(1, now / most);

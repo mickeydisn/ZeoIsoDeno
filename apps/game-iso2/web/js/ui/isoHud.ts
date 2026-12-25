@@ -97,7 +97,7 @@ export class IsoHud implements HudFace {
     this.bag = new BagDialog(this.frames, rules, say, on, () => this.building.id);
     this.building = new BuildingDialog(this.frames, rules, say, on);
     this.journal = new QuestDialog(this.frames, rules, say);
-    this.grow = new GrowDialog(this.frames, rules, on);
+    this.grow = new GrowDialog(this.frames, rules, say, on);
     this.quest = new QuestCard(() => this.journal.toggle());
     this.queue = new CraftQueue(rules, (i) => on.cancel(i));
     this.alerts = new AlertCards(say, (id) => on.goTo(id), (ids) => this.sendPeople(ids));
