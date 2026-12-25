@@ -1145,6 +1145,7 @@
     "no_citizen": "Aucun habitant ne travaille ici.",
     "no_post": "Aucun poste n'est bâti.",
     "post_taken": "Tous les postes ont déjà un habitant.",
+    "part_no_worker": "Tous les travailleurs de la cour sont pris : ajoute une partie Travailleurs.",
     "no_path_home": "Pas de sentier entre ma hutte et le poste.",
     "no_depot_built": "Aucune réserve n'est bâtie.",
     "no_path_depot": "Pas de sentier entre le poste et une réserve.",

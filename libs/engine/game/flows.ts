@@ -204,6 +204,7 @@ function buildingFlowCore(s: GameState, rules: Rules, p: Placed, routeOf: RouteF
     if (p.empty) return stopped({ code: p.empty, vars: { item: rules.items.find((i) => i.id === def.extractor?.item)?.name ?? "" } });
     const crew = s.citizens.filter((z) => z.job === p.id);
     if (crew.length) return crew.every((z) => z.why) ? stopped(crew[0].why!) : ok; // stopped only when nobody can work
+    if (p.part && sharedRoom(s, p) <= 0) return stopped({ code: "part_no_worker" });
     // nobody works here: the first citizen without a job tells why, else nobody lives here yet
     const idle = s.citizens.find((z) => z.job === null && z.why);
     return stopped(idle?.why ?? { code: "no_citizen" });

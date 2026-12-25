@@ -10,6 +10,7 @@ import { placesOf } from "@iso-engine/game/conf.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { extractorOf, levelSpeed } from "@iso-engine/game/levels.ts";
 import { nameOf, say, unlockOf } from "@iso-engine/game/rules.ts";
+import { orderWhy } from "@iso-engine/game/workshops.ts";
 import type { GameState, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { flowsNow } from "../../../../../../libs/web/gameUi/flowsNow.ts";
 import { kindColor } from "../../../../../../libs/web/gameUi/growZones.ts";
@@ -20,6 +21,15 @@ import { icon, picture } from "../icons.ts";
 import type { Frames } from "../windows/frames.ts";
 
 const ID = "grow";
+/** Why nothing comes (workshops.ts, `orderWhy`). */
+const NOTHING: Record<string, string> = {
+  no_depot_built: "Bâtis une réserve.",
+  no_path_reserve: "Aucun sentier ne relie la cour à une réserve.",
+  no_relay: "Il faut un relais de porteurs.",
+  no_porter: "Aucun porteur ne travaille au relais.",
+  no_path_relay: "Aucun sentier ne relie la cour au relais.",
+  not_stocked: "Aucune réserve reliée n'a ce qui manque.",
+};
 /** More kinds than this: small rows with a picture, not cards. */
 const MANY = 4;
 
@@ -102,7 +112,7 @@ export class GrowDialog {
     if (!p?.grow || !g) return this.close();
     const o = p.grow.order;
     const parts = this.parts(s, p, g);
-    const key = JSON.stringify([p.grow.done, o, p.input, s.inventory, s.unlocks, this.failed, p.grow.grown.length, this.picked, parts.map((r) => r.textContent)]);
+    const key = JSON.stringify([p.grow.done, o, p.input, s.inventory, s.unlocks, this.failed, p.grow.grown.length, this.picked, parts.map((r) => r.textContent), o?.units.length ? this.lacking(s, p) : ""]);
     if (key === this.key || frame.root.querySelector("button:active")) return;
     this.key = key;
     const units = o?.units ?? [], sum = (list: Unit[]) => list.reduce((n, u) => n + u.n, 0);
@@ -146,6 +156,14 @@ export class GrowDialog {
         h("span", {}, facts.join(" · ")),
         ...(why ? [h("small", { class: "i2-grow-warn" }, why)] : []));
     });
+  }
+
+  /** What the order still lacks, in words, why it does not come, and that the player may bring it. */
+  private lacking(s: GameState, p: Placed): string {
+    const missing = growMissing(this.rules, p, p.input);
+    if (!missing.length) return "Tout est là.";
+    const list = missing.map((c) => `${c.n} ${nameOf(this.rules, c.id).toLowerCase()}`).join(", "), why = orderWhy(s, this.rules, p);
+    return `Il manque : ${list}. ${why ? NOTHING[why.code] : "Les porteurs l'apportent."} Tu peux aussi l'apporter à la main.`;
   }
 
   private card(g: GrowsDef, k: GrowKind, room: GrowRoom, busy: boolean): HTMLElement {
@@ -204,7 +222,7 @@ export class GrowDialog {
       h("div", { class: "i2-grow-row" }, ...cost),
       busy
         ? h("div", { class: "i2-grow-bar", attrs: { role: "progressbar" } }, h("i", { style: { width: `${part * 100}%` } }))
-        : h("p", { class: "i2-grow-hint" }, "Les porteurs apportent ce qui manque."),
+        : h("p", { class: "i2-grow-hint" }, this.lacking(s, p)),
       h("div", { class: "i2-grow-row" }, h("span", { class: "i2-grow-hint" }, busy ? "Ça pousse !" : `${seconds} s de travaux`), ...(busy ? [] : [h("button", { type: "button", class: "i2-btn small", dataset: { do: "cancel" } }, "Annuler")])),
     ];
   }

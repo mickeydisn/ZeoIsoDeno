@@ -19,7 +19,8 @@ import { powerFactor, powerWhy } from "./power.ts";
 import { route } from "./graph.ts";
 import { buildOf } from "./rules.ts";
 import { made, used } from "./stats.ts";
-import { accepts, carriers, crewFactor, isOff } from "./conf.ts";
+import { accepts, carriers, crewFactor, isOff, keptOf, sharedRoom } from "./conf.ts";
+import { growMissing } from "./growing.ts";
 import { nightFactor } from "./light.ts"; // life: night work and needs
 import { needsFactor } from "./needs.ts";
 import { addTo, amountOf, auraOf, boostOf, depotRoom, fedFactor, fullWhy, spanBetween, stockTotal, why } from "./walking.ts";
@@ -151,6 +152,8 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   if (isOff(p)) return why("switched_off");
   const worker = s.citizens.find((z) => z.job === p.id && z.phase === "work") ?? s.citizens.find((z) => z.job === p.id);
   if (!worker) {
+    // a part of a growing building whose people are all at its other parts
+    if (p.part && sharedRoom(s, p) <= 0) return why("part_no_worker");
     // the first citizen without a job tells why (no path to a hut...), else nobody lives here yet
     const idle = s.citizens.find((z) => z.job === null && z.why);
     return idle?.why ?? why("no_citizen");
@@ -188,6 +191,25 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   const apart = depots.find((d) => amountOf(d.store, lacking) > 0 && !routeOf(s, p.id, d.id));
   if (apart) return why("reserve_not_linked", { item, build: buildOf(rules, apart.build)?.name ?? "" });
   return why("input_empty", { item });
+}
+
+/**
+ * Why nothing comes to a growing building that waits for resources, null when the carriers bring them (or nothing
+ * lacks): `no_depot_built`, `no_path_reserve`, `no_relay`, `no_porter`, `no_path_relay`, `not_stocked`.
+ */
+export function orderWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn = (s, a, b) => route(s, a, b, rules)): Why | null {
+  const missing = growMissing(rules, p, p.input);
+  if (!missing.length) return null;
+  if (!s.placed.some((d) => d.built && buildOf(rules, d.build)?.role === "depot")) return why("no_depot_built");
+  const linked = linkedDepots(s, rules, p.id, routeOf);
+  if (!linked.length) return why("no_path_reserve");
+  const relays = s.placed.filter((r) => r.built && buildOf(rules, r.build)?.role === "relay");
+  if (!relays.length) return why("no_relay");
+  const porters = carriers(s).filter((z) => relays.some((r) => r.id === z.job));
+  if (!porters.length) return why("no_porter");
+  if (!relays.some((r) => routeOf(s, r.id, p.id))) return why("no_path_relay");
+  const inStore = (id: string) => linked.some((d) => amountOf(d.store, id) > keptOf(d, id));
+  return porters.some((z) => z.trip?.work === p.id) || missing.some((m) => inStore(m.id)) ? null : why("not_stocked");
 }
 
 /** Nothing brings this item at all (no stock, no post, no workshop): the name of the post to place, or null. */

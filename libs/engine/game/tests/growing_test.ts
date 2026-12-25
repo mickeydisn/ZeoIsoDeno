@@ -2,6 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { buildingAt, growCrew, partReach, growBlocked, growGround, growMissing, growRoom } from "../growing.ts";
 import { placesOf, sharedRoom, wantedOf } from "../conf.ts";
+import { orderWhy } from "../workshops.ts";
 import { extractorOf } from "../levels.ts";
 import { checkRules } from "../rules.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
@@ -328,4 +329,10 @@ Deno.test("a player beside the edge of a large yard can give items, though far f
   assertEquals(play(s, { type: "deposit", id, item: "wood", n: 1 }).no, undefined);
   s.player = { x: 12, y: 0 };
   assert(play(s, { type: "deposit", id, item: "wood", n: 1 }).no, "far from every tile of it");
+});
+
+Deno.test("an unpaid order says why nothing comes", () => {
+  let { s, id } = house();
+  s = play(s, { type: "growOrder", id, units: order }).s;
+  assertEquals(orderWhy(s, rules, s.placed[0])?.code, "no_depot_built");
 });
