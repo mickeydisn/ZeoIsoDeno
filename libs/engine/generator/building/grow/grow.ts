@@ -25,7 +25,7 @@ import { runGrowPhase } from "../generate/growPhase.ts";
 import { Solver } from "../generate/solver.ts";
 import { blockMoves, drawBlocks, shapesOf, SIGN, type Spot } from "./blocks.ts";
 import { type TileConf, Tileset } from "../generate/tileset.ts";
-import { yardCourt, yardFree, yardGroves, yardPaths, type YardPlan, yardSlots, yardWorker } from "./yard.ts";
+import { yardCourt, planOf, yardFree, yardGroves, yardPaths, type YardPlan, yardSlots, yardWorker } from "./yard.ts";
 
 /** Draws tried for a unit (and for the start tile) before giving up. */
 const UNIT_TRIES = 6;
@@ -496,10 +496,6 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   const kit = kitOf(config);
   if (!kit) return { ok: false, why: "config" };
   const ground = groundOf(ask);
-  const plan: YardPlan | null = kit.gap
-    ? { gap: kit.gap, isBlocked: ground.isBlocked, reach: ask.reach, layerOf: (t) => kit.defs.has(t.name) ? layerOfTile(kit, t) : "", parts: new Set(kit.blocks.keys()) }
-    : null;
-
   const names: string[] = ask.from ? [...ask.from.names] : [...kit.defs.keys()];
   let grown: Tile[] = ask.from ? ask.from.grown.map(([x, y, n, turn]) => ({ x, y, name: names[n], turn })) : [];
   if (!ask.from) {
@@ -522,6 +518,10 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   };
   const kept: GrowCell[] = ask.from ? [...ask.from.grown] : grown.map(encode);
   const steps: { cell: GrowCell; unit: number }[] = [];
+  // the yard's plan: from the seed, and from what stands (an older yard keeps its own)
+  const plan: YardPlan | null = kit.gap
+    ? planOf({ gap: kit.gap, isBlocked: ground.isBlocked, reach: ask.reach, layerOf: (t) => kit.defs.has(t.name) ? layerOfTile(kit, t) : "", parts: new Set(kit.blocks.keys()) }, ask.seed, grown)
+    : null;
   const done = ask.from?.done.reduce((a, d) => a + d.n, 0) ?? 0;
   // a tree or a path is no reason to build elsewhere
   const covered = ask.from?.closed?.filter((c) => names[c[2]] !== PROP && names[c[2]] !== kit.lane).map(([x, y]) => `${x},${y}`);

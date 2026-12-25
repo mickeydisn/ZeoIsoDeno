@@ -301,9 +301,13 @@ const oneNetwork = (path: Set<string>, walk: Set<string>, what: string) => {
 Deno.test("grow: a laid-out yard has its alley open on two sides, its workshops apart, each with a path before it", () => {
   for (let seed = 1; seed <= 8; seed++) {
     const { blocks, solid, path, walk } = yard(seed, 20);
+    // the alley goes from end to end: in every row two path cells by the middle, one under the other
     const ys = [...solid].map((k) => xy(k)[1]);
-    for (const x of [1, 2]) {
-      for (let y = Math.min(...ys) - 2; y <= Math.max(...ys) + 2; y++) assert(path.has(`${x},${y}`), `${seed}: the alley at ${x},${y}`);
+    const lo = Math.min(...ys) - 2, hi = Math.max(...ys) + 2;
+    const run = (y: number) => [0, 1, 2, 3].filter((x) => path.has(`${x},${y}`));
+    for (let y = lo; y <= hi; y++) {
+      assert(run(y).length >= 2 || (y === 0 && run(y).length), `${seed}: the alley at row ${y}`);
+      if (y > lo) assert(run(y).some((x) => run(y - 1).includes(x)), `${seed}: the alley breaks at row ${y}`);
     }
     oneNetwork(path, walk, `${seed}: a path is cut off`);
     for (const k of path) assert(sidesOf(k).filter((s) => solid.has(s)).length < 3, `${seed}: a dead end at ${k}`);
@@ -315,6 +319,30 @@ Deno.test("grow: a laid-out yard has its alley open on two sides, its workshops 
         if (other === block) continue;
         for (const k of block) for (const o of other) assert(Math.max(Math.abs(xy(k)[0] - xy(o)[0]), Math.abs(xy(k)[1] - xy(o)[1])) > 2, `${seed}: ${k} and ${o} are close`);
       }
+    }
+  }
+});
+
+Deno.test("grow: two seeds lay out different yards", () => {
+  const plans = [1, 2, 3, 4].map((seed) => [...yard(seed, 20).path].sort().join(" "));
+  assertEquals(new Set(plans).size, 4);
+});
+
+Deno.test("grow: a yard of the regular plan grows on, its alley free", () => {
+  // as saved: two workshops in the slots of the first plan, beside the alley
+  const cfg = BUILDINGS.grow_craft2;
+  const names = ["HouseStart", "CarpenterSingle", "LoomSingle", "YardIn"].map((n) => cfg.startTileOptions.concat(cfg.listFaceKey).find((t) => t.name === n)?.name);
+  assert(names.every(Boolean), `tiles renamed: ${names}`);
+  const square = (x: number, y: number, n: number) => [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]): [number, number, number, number, number] => [x + i, y + j, n, 0, 0]);
+  const grown: GrowState["grown"] = [[0, 0, 0, 1, 0], ...square(4, 2, 1), ...square(-3, -3, 2), [0, -1, 3, 0, 0]];
+  for (let seed = 1; seed <= 4; seed++) {
+    let from: Pick<GrowState, "names" | "grown" | "done"> & { closed?: GrowState["closed"] } = { names: names as string[], grown, done: [{ kind: "x", n: 3 }] };
+    for (let i = 0; i < 12; i++) {
+      const u = i % 4 === 3 ? unit("worker", 1) : i % 4 === 1 ? unit("FP", 2) : unit(["carpenter", "loom", "kiln"][i % 3], 1);
+      const a = ok(grow(cfg, ask(seed, [u], { config: "grow_craft2", reach: 16, from })));
+      assertEquals(a.grown.slice(0, grown.length), grown);
+      assert(a.grown.slice(grown.length).every(([x]) => x !== 1 && x !== 2), `${seed}: built on the alley`);
+      from = { ...saved(a, 4 + i), closed: a.closed };
     }
   }
 });

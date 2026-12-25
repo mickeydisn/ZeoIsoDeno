@@ -1,30 +1,32 @@
 /**
  * A yard laid out in slots (grow.ts), for a graph with a path tile and `blockGap`. Nothing here is drawn by the
- * solver: what may grow where is a fixed plan round the start tile, so it holds from the first order on.
+ * solver: where things may grow is a plan round the start tile, drawn from the building's seed, so it holds from the
+ * first order on.
  *
- *   alley      two cells wide (x = 1, 2), through the whole yard, open on both ends: never built on
- *   slots      3 x 3 places for one block each, `blockGap` free cells between two of them; a block starts as 2x2 in the
- *              slot's near corner (its signed corner) and grows inside it
+ *   alley      two cells wide, through the whole yard, open on both ends, never built on; by the seed it takes one
+ *              jog of a cell, or widens into a small square round the well
+ *   slots      rows of places for one block each on both sides of the alley, `blockGap` or one more free cells apart,
+ *              every row and side shifted by itself; a slot is 3x2 or 2x3, a block starts 2x2 in its near corner (its
+ *              signed corner) and grows inside it
  *   side path  the row in front of each row of slots (toward the camera), from the alley to the last block
  *   courts     what is left between the slots and the paths: the grown yard, the workers, groups of trees
  *
- * What was grown stays where it is, also what was grown before this plan. Pure.
+ * What was grown stays where it is. A yard grown on the first, regular plan does not fit the seed's one and keeps
+ * growing on the regular one (`planOf`). Pure.
  */
 import type { Placed, Spot } from "./blocks.ts";
 
-/** A block at most: 3x2 or 2x3 tiles. */
-const SLOT = 3;
-/** The two columns of the alley. */
+/** The two columns of the alley, before any jog. */
 const ALLEY = [1, 2];
-/** The first slot of each side of the alley, and of each side of the start row. */
-const EAST = 4, WEST = -3, SOUTH = 2;
+/** The first row of slots behind the start. */
+const SOUTH = 2;
 /** Cells in one group of court at most. */
 const GROUP = 4;
 /** Cells just in front of a signed corner, from it: nothing tall there when there is another place. */
 const BEFORE: readonly [number, number][] = [[-1, 0], [-2, 0], [0, -1], [0, -2], [-1, -1], [-2, -1], [-1, -2], [-2, -2]];
 const SIDES: readonly [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
-export interface YardPlan {
+export interface YardGround {
   /** Free cells between two blocks (2 or more). */
   gap: number;
   isBlocked: (x: number, y: number) => boolean;
@@ -35,6 +37,21 @@ export interface YardPlan {
   parts: ReadonlySet<string>;
 }
 
+interface Slot extends Spot {
+  w: number;
+  h: number;
+}
+
+interface Layout {
+  slots: Slot[];
+  /** The columns of the alley in row y. */
+  alley: (y: number) => number[];
+  /** A row kept for a side path on this side of the alley. */
+  side: (x: number, y: number) => boolean;
+}
+
+export interface YardPlan extends YardGround, Layout {}
+
 const key = (x: number, y: number) => `${x},${y}`;
 const spot = (k: string): [number, number] => k.split(",").map(Number) as [number, number];
 const sides = (k: string): string[] => {
@@ -42,32 +59,87 @@ const sides = (k: string): string[] => {
   return SIDES.map(([dx, dy]) => key(x + dx, y + dy));
 };
 const mod = (n: number, m: number) => ((n % m) + m) % m;
+const hash = (seed: number, x: number, y: number) => (Math.imul(Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ seed, 2654435761) >>> 8) % 997;
+
+/** The first plan, all regular: what a yard saved on it keeps growing on. */
+function regular(gap: number, reach: number): Layout {
+  const pitch = 3 + gap, slots: Slot[] = [];
+  for (let j = -8; j < 8; j++) {
+    for (let k = 0; k < 8; k++) for (const x of [4 + k * pitch, -3 - k * pitch]) slots.push({ x, y: SOUTH + j * pitch, w: 3, h: 3 });
+  }
+  return { slots: slots.filter((s) => inReach(s, reach)), alley: () => ALLEY, side: (_, y) => mod(y - SOUTH, pitch) === pitch - 1 };
+}
+
+const inReach = ({ x, y, w, h }: Slot, reach: number) => x >= -reach && y - 1 >= -reach && x + w < reach && y + h < reach;
+
+/** The plan of a seed: every row and side of the alley laid out by itself. */
+function drawn(gap: number, reach: number, seed: number): Layout {
+  const draw = (n: number, a: number, b: number) => hash(seed, a, b) % n;
+  const slots: Slot[] = [];
+  const rows = [new Set<number>(), new Set<number>()];
+  const off = draw(3, 1, 0);
+  for (const side of [0, 1]) {
+    // the two sides do not start on the same row
+    const first = SOUTH + (side ? (off + 1 + draw(2, 2, 0)) % 3 : off);
+    for (const dir of [1, -1]) {
+      let edge = first, last = -1;
+      for (let j = dir > 0 ? 0 : 1; j < 10; j++) {
+        const row = dir * j * 2 + side;
+        // wide (3x2) or tall (2x3), one after the other along the row
+        const shapes = Array.from({ length: 8 }, (_, k) => draw(2, row * 31 + 5, k + 3) ? { w: 3, h: 2 } : { w: 2, h: 3 });
+        const h = Math.max(...shapes.slice(0, 3).map((c) => c.h));
+        const y = dir > 0 ? edge : edge - h - gap - draw(2, row, 40);
+        let shift = draw(3, row, 50);
+        if (shift === last) shift = (shift + 1) % 3;
+        last = shift;
+        // from the alley outward
+        let x = side ? -shift : 4 + shift;
+        shapes.forEach(({ w, h: own }, k) => {
+          const slot = { x: side ? x - w : x, y, w, h: Math.min(own, h) };
+          if (inReach(slot, reach)) slots.push(slot), rows[side].add(y - 1);
+          const space = w + gap + draw(2, row, 60 + k);
+          x += side ? -space : space;
+        });
+        edge = dir > 0 ? y + h + gap + draw(2, row, 41) : y;
+      }
+    }
+  }
+  // the alley: one jog of a cell some rows away, or a small square round the well
+  const jog = draw(2, 7, 7) ? { by: draw(2, 8, 8) ? 1 : -1, toward: draw(2, 9, 9) ? 1 : -1, at: 4 + draw(4, 10, 10) } : null;
+  const alley = (y: number) => {
+    if (!jog) return Math.abs(y) <= 1 ? [0, 1, 2, 3] : ALLEY;
+    const far = y * jog.toward - jog.at;
+    const moved = ALLEY.map((x) => x + jog.by);
+    return far < 0 ? ALLEY : far > 0 ? moved : [...new Set([...ALLEY, ...moved])];
+  };
+  return { slots, alley, side: (x, y) => rows[x > ALLEY[0] ? 0 : 1].has(y) };
+}
+
+const inSlot = (s: Slot, x: number, y: number) => x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h;
+
+/** The seed's plan, or the regular one for a yard that grew on it (something stands where the seed's plan keeps free). */
+export function planOf(ground: YardGround, seed: number, grown: readonly Placed[]): YardPlan {
+  const plan = { ...ground, ...drawn(ground.gap, ground.reach, seed) };
+  const s = survey(plan, grown);
+  const fits = s.blocks.every(({ cells }) => {
+    const spots = cells.map(spot);
+    const x = Math.min(...spots.map((c) => c[0])), y = Math.min(...spots.map((c) => c[1]));
+    const home = plan.slots.find((p) => p.x === x && p.y === y);
+    return !!home && spots.every(([a, b]) => inSlot(home, a, b));
+  }) && [...s.court, ...s.workers].every((k) => isCourt(plan, ...spot(k)));
+  return fits ? plan : { ...ground, ...regular(ground.gap, ground.reach) };
+}
 
 /** Where (x, y) lies in the plan. */
 function planAt(plan: YardPlan, x: number, y: number) {
-  const pitch = SLOT + plan.gap;
-  /** Column in its slot (0..2), or the gap column after it. */
-  const col = x >= EAST ? mod(x - EAST, pitch) : x <= WEST + SLOT - 1 ? mod(x - WEST, pitch) : null;
-  const row = mod(y - SOUTH, pitch);
   return {
-    alley: ALLEY.includes(x),
-    slot: col !== null && col < SLOT && row < SLOT,
+    alley: plan.alley(y).includes(x),
+    slot: plan.slots.some((s) => inSlot(s, x, y)),
     /** The row in front of a row of slots. */
-    side: row === pitch - 1,
+    side: plan.side(x, y),
     /** The column just before a slot: the cross path, and what faces the signed corner. */
-    cross: mod(x - (x >= EAST ? EAST : WEST), pitch) === pitch - 1 && x !== WEST + SLOT,
+    cross: plan.slots.some((s) => x === s.x - 1 && y >= s.y && y < s.y + s.h),
   };
-}
-
-/** The near corner of every slot in reach, nearest the start first. */
-function slots(plan: YardPlan): Spot[] {
-  const pitch = SLOT + plan.gap, out: Spot[] = [], far = plan.reach - 1;
-  for (let y = SOUTH - pitch * 8; y <= far; y += pitch) {
-    for (let k = 0; k < 8; k++) {
-      for (const x of [EAST + k * pitch, WEST - k * pitch]) if (Math.abs(x) <= plan.reach && x <= far && Math.abs(y) <= plan.reach) out.push({ x, y });
-    }
-  }
-  return out;
 }
 
 /** The grown tiles by what matters here. */
@@ -102,11 +174,10 @@ export function yardFree(plan: YardPlan, grown: readonly Placed[], x: number, y:
     if (!block?.has(k) && Math.max(Math.abs(a - x), Math.abs(b - y)) <= plan.gap) return false;
   }
   if (!block) return true;
-  // a block of a slot stays in it (one grown before this plan keeps only its distances)
+  // a block of a slot stays in it (one grown before any plan keeps only its distances)
   const xs = [...block].map((k) => spot(k)[0]), ys = [...block].map((k) => spot(k)[1]);
-  const x0 = Math.min(...xs), y0 = Math.min(...ys);
-  const home = slots(plan).some((p) => p.x === x0 && p.y === y0);
-  return !home || (x >= x0 && x < x0 + SLOT && y >= y0 && y < y0 + SLOT && !planAt(plan, x, y).side);
+  const home = plan.slots.find((p) => p.x === Math.min(...xs) && p.y === Math.min(...ys));
+  return !home || inSlot(home, x, y);
 }
 
 /**
@@ -116,9 +187,9 @@ export function yardFree(plan: YardPlan, grown: readonly Placed[], x: number, y:
 export function yardSlots(plan: YardPlan, grown: readonly Placed[], random: () => number): [number, number][] {
   const s = survey(plan, grown);
   const taken = new Set([...s.parts, ...s.workers]);
-  return slots(plan)
+  return plan.slots
     .filter(({ x, y }) => yardFree(plan, grown, x, y, null) && !plan.isBlocked(x, y - 1) && !taken.has(key(x, y - 1)))
-    .map(({ x, y }) => ({ x, y, v: -Math.hypot(x + 0.5 - 1.5, y + 0.5) + random() * 2.5 }))
+    .map(({ x, y, w }) => ({ x, y, v: -Math.hypot(x + w / 2 - 1.5, y + 0.5) + random() * 2.5 }))
     .sort((a, b) => b.v - a.v)
     .map((p) => [p.x, p.y]);
 }
@@ -129,15 +200,17 @@ function isCourt(plan: YardPlan, x: number, y: number) {
   return !plan.isBlocked(x, y) && !p.alley && !p.slot && !p.side && (x !== 0 || y !== 0);
 }
 
-/** The court cells near what stands, that nothing was grown on. */
-function courtCells(plan: YardPlan, s: Survey): [number, number][] {
+/** The court cells beside a workshop or a path, that nothing was grown on: the yard does not stray from them. */
+function courtCells(plan: YardPlan, s: Survey, paths: readonly Placed[]): [number, number][] {
+  const lived = [...s.parts, ...paths.map((t) => key(t.x, t.y))].map(spot);
+  const near = (x: number, y: number) => lived.some(([a, b]) => Math.max(Math.abs(a - x), Math.abs(b - y)) <= 1);
   const out = new Map<string, [number, number]>();
   for (const k of [...s.all.keys(), "0,0"]) {
     const [x, y] = spot(k);
     for (let dx = -3; dx <= 3; dx++) {
       for (let dy = -3; dy <= 3; dy++) {
         const n = key(x + dx, y + dy);
-        if (!s.all.has(n) && isCourt(plan, x + dx, y + dy)) out.set(n, [x + dx, y + dy]);
+        if (!s.all.has(n) && isCourt(plan, x + dx, y + dy) && near(x + dx, y + dy)) out.set(n, [x + dx, y + dy]);
       }
     }
   }
@@ -158,9 +231,10 @@ const away = (s: Survey, x: number, y: number) =>
 /** The court cells one unit of yard adds: `n` of them in one group of four at most. */
 export function yardCourt(plan: YardPlan, grown: readonly Placed[], n: number, random: () => number): Spot[] {
   const s = survey(plan, grown), added: Spot[] = [], court = new Set(s.court);
+  const paths = yardPaths(plan, grown);
   for (let i = 0; i < n; i++) {
     const last = added.at(-1);
-    const best = courtCells(plan, s)
+    const best = courtCells(plan, s, paths)
       .filter(([x, y]) => !court.has(key(x, y)) && groupSize(court, key(x, y)) <= GROUP)
       .map(([x, y]) => {
         const k = key(x, y);
@@ -179,8 +253,9 @@ export function yardCourt(plan: YardPlan, grown: readonly Placed[], n: number, r
 /** The place of one worker: a court cell beside a workshop or a path, not on the cross path nor before a sign. */
 export function yardWorker(plan: YardPlan, grown: readonly Placed[], random: () => number): Spot | null {
   const s = survey(plan, grown);
-  const paths = new Set(yardPaths(plan, grown).map((t) => key(t.x, t.y)));
-  const best = courtCells(plan, s)
+  const laid = yardPaths(plan, grown);
+  const paths = new Set(laid.map((t) => key(t.x, t.y)));
+  const best = courtCells(plan, s, laid)
     .filter(([x, y]) => !planAt(plan, x, y).cross && [...s.all.keys()].some((k) => Math.max(Math.abs(spot(k)[0] - x), Math.abs(spot(k)[1] - y)) <= 2))
     .map(([x, y]) => {
       const k = key(x, y);
@@ -198,7 +273,6 @@ export function yardWorker(plan: YardPlan, grown: readonly Placed[], random: () 
  */
 export function yardPaths(plan: YardPlan, grown: readonly Placed[]): Placed[] {
   const s = survey(plan, grown);
-  const pitch = SLOT + plan.gap;
   const ys = [0, ...[...s.all].filter(([, l]) => l !== "0").map(([k]) => spot(k)[1])];
   const lo = Math.max(Math.min(...ys) - 2, -plan.reach), hi = Math.min(Math.max(...ys) + 2, plan.reach);
   const open = (k: string) => {
@@ -206,18 +280,17 @@ export function yardPaths(plan: YardPlan, grown: readonly Placed[]): Placed[] {
     return !plan.isBlocked(x, y) && !s.parts.has(k) && !s.workers.has(k) && k !== "0,0";
   };
   const wanted: string[] = [];
-  const want = (x: number, y: number) => open(key(x, y)) && wanted.push(key(x, y));
-  for (let y = lo; y <= hi; y++) for (const x of ALLEY) want(x, y);
-  const rows = new Map<number, number[]>();
-  for (const { front: [x, y] } of s.blocks) rows.set(y, [...rows.get(y) ?? [], x]);
-  for (const [y, xs] of rows) {
-    const west = Math.min(...xs, ALLEY[0] + 1), east = Math.max(...xs, ALLEY[1] - 1);
-    for (let x = west < ALLEY[0] ? west - 1 : ALLEY[0]; x <= (east > ALLEY[1] ? east + SLOT : ALLEY[1]); x++) want(x, y - 1);
-    // between two blocks of one row
-    for (const x of xs) {
-      const c = x > ALLEY[1] ? x - 1 : x + SLOT + 1;
-      if (xs.includes(x > ALLEY[1] ? x - pitch : x + pitch)) for (let dy = -1; dy < SLOT; dy++) want(c, y + dy);
-    }
+  const want = (x: number, y: number) => open(key(x, y)) && !wanted.includes(key(x, y)) && wanted.push(key(x, y));
+  for (let y = lo; y <= hi; y++) for (const x of plan.alley(y)) want(x, y);
+  const fronts = s.blocks.map(({ cells, front: [x, y] }) => ({ x, y, h: Math.max(...cells.map((c) => spot(c)[1])) - y + 1, east: x > ALLEY[1] }));
+  for (const b of fronts) {
+    // the side path: from the alley to this workshop, no further
+    const alley = plan.alley(b.y - 1);
+    const from = b.east ? Math.max(...alley) : b.x, to = b.east ? b.x + 1 : Math.min(...alley);
+    for (let x = from; x <= to; x++) want(x, b.y - 1);
+    // between two neighbours of a row
+    const before = fronts.filter((o) => o.y === b.y && o.east === b.east && o.x < b.x && b.x - o.x <= 6);
+    if (before.length) for (let dy = -1; dy < Math.min(b.h, ...before.map((o) => o.h)); dy++) want(b.x - 1, b.y + dy);
   }
   // one network: what is cut off from the rest is reached the shortest way round
   const net = new Set<string>();
@@ -254,16 +327,15 @@ export function yardGroves(plan: YardPlan, grown: readonly Placed[], paths: read
   const s = survey(plan, grown);
   const taken = new Set([...s.all.keys(), ...paths.map((t) => key(t.x, t.y)), "0,0"]);
   const green = new Set(s.court), out: Spot[] = [];
+  const lived = new Set([...s.parts, ...paths.map((t) => key(t.x, t.y))]);
+  const touches = (x: number, y: number) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => lived.has(key(x + i, y + j))));
   const free = new Map<string, [number, number]>();
-  // between the workshops and just round them, not strung out on the rim
-  const xs = [...s.parts].map((k) => spot(k)[0]), ys = [...s.parts].map((k) => spot(k)[1]);
-  const within = (x: number, y: number) => x >= Math.min(...xs) - 2 && x <= Math.max(...xs) + 2 && y >= Math.min(...ys) - 2 && y <= Math.max(...ys) + 2;
   for (const k of s.parts) {
     const [x, y] = spot(k);
-    for (let dx = -3; dx <= 3; dx++) {
-      for (let dy = -3; dy <= 3; dy++) {
-        const n = key(x + dx, y + dy), p = planAt(plan, x + dx, y + dy);
-        if (within(x + dx, y + dy) && !taken.has(n) && !s.before.has(n) && !plan.isBlocked(x + dx, y + dy) && !p.alley && !p.side) free.set(n, [x + dx, y + dy]);
+    for (let dx = -2; dx <= 2; dx++) {
+      for (let dy = -2; dy <= 2; dy++) {
+        const n = key(x + dx, y + dy);
+        if (!taken.has(n) && !s.before.has(n) && touches(x + dx, y + dy) && !plan.isBlocked(x + dx, y + dy) && !planAt(plan, x + dx, y + dy).alley) free.set(n, [x + dx, y + dy]);
       }
     }
   }
@@ -280,5 +352,3 @@ export function yardGroves(plan: YardPlan, grown: readonly Placed[], paths: read
   }
   return out;
 }
-
-const hash = (seed: number, x: number, y: number) => (Math.imul(Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ seed, 2654435761) >>> 8) % 997;
