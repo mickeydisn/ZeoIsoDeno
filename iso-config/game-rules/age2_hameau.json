@@ -1022,7 +1022,7 @@
     }
   ],
   "objectives": [
-    { "id": "l_schools", "next": "l_iron" },
+    { "id": "l_rope", "next": "l_iron" },
     { "id": "m_bridge", "next": "m_ironfind" },
     { "id": "p_totem", "next": "p_hall" },
     {

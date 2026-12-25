@@ -763,7 +763,7 @@
       "line": "long",
       "text": "Un campement qui tourne seul : un poste de bois, un de pierres et un de fibres, tous trois reliés à la réserve.",
       "when": { "type": "automated", "items": ["wood", "stone", "fiber"], "perMin": 3 },
-      "next": "l_rope"
+      "next": "l_schools"
     },
     {
       "id": "p_totem",
@@ -781,8 +781,7 @@
       "id": "l_rope",
       "line": "long",
       "text": "10 cordes par minute sans toi.",
-      "when": { "type": "rate", "item": "rope", "perMin": 10 },
-      "next": "l_schools"
+      "when": { "type": "rate", "item": "rope", "perMin": 10 }
     },
     {
       "id": "m_school",
@@ -795,7 +794,8 @@
       "id": "l_schools",
       "line": "long",
       "text": "Une école ne suffit pas. Bâtis-en une seconde.",
-      "when": { "type": "built", "build": "school", "n": 2 }
+      "when": { "type": "built", "build": "school", "n": 2 },
+      "next": "l_rope"
     }
   ],
   "unlocks": [

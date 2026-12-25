@@ -166,13 +166,22 @@ export function goalChecks(emit: Emit, rules: Rules, m: Model, raw: unknown) {
       for (const o of mine) {
         if (!chain.includes(o)) emit("error", "goal_orphan", `objective "${o.id}" (line ${line}) is never shown: the chain does not lead to it`, [o.id], undefined, gone.length ? gone : undefined);
       }
-      // a step that needs a later age than the one right after it holds that one back; the pieces of a broken
-      // chain are read too, but nothing is said across the break, nor of a step whose age is not known
+      // the age the player has for sure when a step is shown: the one the steps before it asked for, or opened
+      const had = new Map<string, number>();
+      let top = 0;
+      for (const o of chain) {
+        had.set(o.id, top);
+        const w = o.when, opens = w.type === "built" ? rules.builds.find((b) => b.id === w.build)?.ageUp : undefined;
+        top = Math.max(top, ageOf(o) || 0, opens ?? 0);
+      }
+      // a step that needs a later age than the player has holds back the one right after it, if that one needs
+      // less; the pieces of a broken chain are read too, but nothing is said across the break, nor of a step
+      // whose age is not known
       for (const before of mine) {
         const o = before.next ? byId.get(before.next) : undefined;
         const age = ageOf(before), then = o ? ageOf(o) : NaN;
         if (before.next && (Number.isNaN(age) || Number.isNaN(then))) unchecked++;
-        else if (o && age > then) emit("warning", "goal_age_order", `objective "${before.id}" (line ${line}) needs age ${age} but holds back "${o.id}", which needs age ${then} only`, [before.id, o.id], age);
+        else if (o && age > then && age > (had.get(before.id) ?? 0)) emit("warning", "goal_age_order", `objective "${before.id}" (line ${line}) needs age ${age} but holds back "${o.id}", which needs age ${then} only`, [before.id, o.id], age);
       }
     }
   }
