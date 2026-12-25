@@ -11,7 +11,7 @@ import type { ParamTree, TileShape } from "../types.ts";
 import { basket } from "./age1More.ts";
 import { log, rock, rod } from "./camp.ts";
 import { lookOf } from "./craft.ts";
-import { roof, wellCanopy } from "./craftHouse.ts";
+import { path, roof, wellCanopy } from "./craftHouse.ts";
 import { farm2 } from "./farm.ts";
 import { barrel, box, cyl, moved, sack, turned, type Rng } from "./hameauOutils.ts";
 import { harvest } from "./harvest.ts";
@@ -129,7 +129,8 @@ function store1(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, 
     case "path":
       return [box("trodden", 1, 1, 0.016, 0, 0, 0), ...Array.from({ length: 9 }, (_, i) => rock(i % 2 ? "stone" : "stoneDark", -0.3 + (i % 3) * 0.3 + (rng() - 0.5) * 0.1, -0.3 + Math.floor(i / 3) * 0.3 + (rng() - 0.5) * 0.1, 0.008, 0.1, 0.085, 0.018, rng, 0.2, 0))];
     case "worker":
-      return harvest.generate({ ...params, kind: "worker" }, shape, ctx);
+      // the camp's sleeper, on the depot's earth to the tile's edges
+      return [...trodden(), ...harvest.generate({ ...params, kind: "worker" }, shape, ctx).slice(1)];
     case "base":
       // the keeper's shelter: a thatched roof, his seat, the tally stick and what has come in
       return [...trodden(), ...moved(shelter("thatch", 0.66, 0.7), 0.02, 0.1), ...logBench(0, 0.24, 0.46), ...jar(-0.2, -0.04, 0.016), ...basket(0.22, -0.02, 0.1, 0.14, "straw"),
@@ -161,7 +162,7 @@ function fence(shape: TileShape, h: number, style: "ground1" | "ground2", rng: R
       ? [rod([-0.46, -0.44, h - 0.05], [0.46, -0.44, h - 0.05], 0.012, 0.012, "rope", 4)]
       : [h * 0.45, h * 0.88].map((z) => rod([-0.46, -0.44, z], [0.46, -0.44, z], 0.02, 0.02, "fenceRail", 4))),
   ];
-  return [...(style === "ground1" ? ground("trodden", "stoneDark", rng, 8) : ground("grass", "tuft", rng, 8)), ...sides.flatMap((s) => along.map((p) => turnPrim(p, s)))];
+  return [...(style === "ground1" ? ground("trodden", "stoneDark", rng, 8) : path(0)), ...sides.flatMap((s) => along.map((p) => turnPrim(p, s)))];
 }
 
 // ---------- age 2 ----------
@@ -255,14 +256,15 @@ const bench2 = (x: number, y: number): Primitive[] => [
 
 function store2(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, v: number, rng: Rng, params: ParamTree): Primitive[] {
   const paved = () => ground("trodden", "stoneMid", rng);
-  const green = () => ground("grass", "tuft", rng, 10);
+  // the laid earth of the paths, to the tile's edges
+  const earth = () => path(v ? 1 : 0);
   switch (kind) {
     case "yard":
     case "path":
       return farm2.generate({ ...params, kind }, shape, ctx);
     case "worker":
       // a porter's place: his stool, his back frame and what he sorts
-      return [box("stoneMid", 0.72, 0.72, 0.016, 0, 0, 0), cyl("wTimber", 0.07, 0.14, 0.2, 0.18, 0, 8), cyl("wSawn", 0.085, 0.025, 0.2, 0.18, 0.14, 8), ...crate(-0.2, -0.14, 0, 0.2),
+      return [...earth(), cyl("wTimber", 0.07, 0.14, 0.2, 0.18, 0, 8), cyl("wSawn", 0.085, 0.025, 0.2, 0.18, 0.14, 8), ...crate(-0.2, -0.14, 0, 0.2),
         ...(v === 0 ? [sack("linen", 0.14, -0.16, 0, 0.17, rng), sack("fibre", -0.14, 0.2, 0, 0.14, rng)] : v === 1 ? barrel(0.15, -0.15, 0.27, 0.1) : [...crate(0.14, -0.16, 0, 0.17), ...crate(-0.2, -0.14, 0.19, 0.13)])];
     case "granary":
       return granary(sign, shape, ctx, v, rng, params);
@@ -274,12 +276,12 @@ function store2(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, 
         box("wIron", 0.03, 0.03, 0.2, -0.1, -0.14, 0.38), box("wIron", 0.26, 0.025, 0.025, -0.1, -0.14, 0.56), ...[-0.22, 0.02].map((x) => cyl("wIronHi", 0.05, 0.015, x, -0.14, 0.47, 8)),
         ...barrel(0.36, -0.34, 0.3, 0.11), sack("linen", -0.34, -0.34, 0, 0.18, rng)];
     case "bench":
-      return [...green(), ...bench2(0, v === 2 ? -0.12 : 0.02), ...(v === 1 ? barrel(0.36, -0.2, 0.28, 0.1) : v === 2 ? turned(bench2(0, -0.26), Math.PI) : [sack("linen", -0.34, -0.22, 0, 0.16, rng)])];
+      return [...earth(), ...bench2(0, v === 2 ? -0.12 : 0.02), ...(v === 1 ? barrel(0.36, -0.2, 0.28, 0.1) : v === 2 ? turned(bench2(0, -0.26), Math.PI) : [sack("linen", -0.34, -0.22, 0, 0.16, rng)])];
     case "well":
-      return [...green(), ...wellCanopy(), ...(v === 1 ? barrel(0.36, -0.36, 0.24, 0.09) : v === 2 ? crate(-0.36, -0.36, 0, 0.16) : [])];
+      return [...earth(), ...wellCanopy(), ...(v === 1 ? barrel(0.36, -0.36, 0.24, 0.09) : v === 2 ? crate(-0.36, -0.36, 0, 0.16) : [])];
     case "lamp": {
       const x = v === 1 ? -0.22 : v === 2 ? 0.2 : 0;
-      return [...green(), cyl("stoneMid", 0.11, 0.09, x, 0, 0, 8, 0.09), box("wTimber", 0.07, 0.07, 0.95, x, 0, 0.09), box("wTimber", 0.26, 0.05, 0.05, x + 0.11, 0, 0.96), rod([x, 0, 0.78], [x + 0.14, 0, 0.98], 0.018, 0.018, "wTimber", 4),
+      return [...earth(), cyl("stoneMid", 0.11, 0.09, x, 0, 0, 8, 0.09), box("wTimber", 0.07, 0.07, 0.95, x, 0, 0.09), box("wTimber", 0.26, 0.05, 0.05, x + 0.11, 0, 0.96), rod([x, 0, 0.78], [x + 0.14, 0, 0.98], 0.018, 0.018, "wTimber", 4),
         box("wIron", 0.015, 0.015, 0.06, x + 0.21, 0, 0.9), box("flame", 0.1, 0.1, 0.13, x + 0.21, 0, 0.76), ...[-1, 1].flatMap((a) => [-1, 1].map((b) => box("wIron", 0.018, 0.018, 0.14, x + 0.21 + a * 0.055, b * 0.055, 0.755))), box("wIron", 0.15, 0.15, 0.03, x + 0.21, 0, 0.89), box("wIron", 0.12, 0.12, 0.02, x + 0.21, 0, 0.74)];
     }
     case "fence":
