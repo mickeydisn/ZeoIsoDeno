@@ -168,8 +168,11 @@
 .zr-note { color: var(--zm-dim); }
 .zr-note:empty { display: none; }
 .zr-note.bad { padding: 8px 12px; color: #ffd2c6; background: #5a2b27; border-radius: 2px; }
-.zr-scroll { flex: 1; min-width: 0; overflow: auto; padding: 24px; scrollbar-width: thin; scrollbar-color: #6b6b6b transparent; }
-.zr-tree { position: relative; margin: 0 auto; }
+.zr-scroll { flex: 1; min-width: 0; min-height: 0; position: relative; overflow: hidden; touch-action: none; cursor: grab; }
+.zr-zoom { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 4px; }
+.zr-zoom button { width: 26px; height: 26px; padding: 0; border: 1px solid #161616; border-radius: 4px; background: #4a4949; color: var(--zm-ink); cursor: pointer; font: inherit; opacity: .8; }
+.zr-zoom button:hover { opacity: 1; }
+.zr-tree { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .zr-links { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .zr-link { fill: none; stroke: #6e6c6a; stroke-width: 3; }
 .zr-link.on { stroke: #8fcf63; }
@@ -216,8 +219,14 @@
 .zr-pay small { align-self: center; font-size: calc(11px * var(--zt, 1)); color: var(--zm-dim); }
 .zr-which, .zr-count { position: absolute; left: 2px; right: 2px; bottom: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; font-size: calc(10px * var(--zt, 1)); background: rgba(0, 0, 0, .6); color: #fff; border-radius: 3px; }
 .zr-count { left: auto; bottom: auto; top: 2px; padding: 0 6px; font-weight: 700; font-size: calc(13px * var(--zt, 1)); }
-.zr-link.far { opacity: .18; }
-.zr-link.far.near, .zr-link.far.anc { opacity: 1; }
+.zr-link.ref { display: none; }
+.zr-link.ref.near { display: inline; stroke: #ffb54a; }
+.zr-tree.focus .zr-link.ref.near { opacity: 1; }
+.zr-refs { position: absolute; z-index: 1; left: 2px; right: 18px; top: 2px; display: flex; gap: 2px; overflow: hidden; }
+.zr-refs span { display: flex; align-items: center; gap: 2px; min-width: 0; padding: 0 3px; white-space: nowrap; overflow: hidden; font-size: calc(10px * var(--zt, 1)); background: rgba(0, 0, 0, .6); color: #fff; border-radius: 3px; }
+.zr-refs i { flex: none; width: 14px; height: 14px; background: center / contain no-repeat; }
+.zr-refs ~ .zr-icon { top: 20px; }
+.zr-refs ~ .zr-asks { top: 20px; }
 .zr-pay { flex: none; display: flex; justify-content: center; gap: 4px; height: 28px; padding: 2px; box-sizing: border-box; background: #353435; border-top: 1px solid #101010; }
 .zr-in { width: 24px; height: 24px; background: center / contain no-repeat; }
 

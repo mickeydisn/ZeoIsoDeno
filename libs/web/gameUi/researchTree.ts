@@ -61,9 +61,6 @@ export interface TreeLayout {
   rows: number;
 }
 
-/** The most cells in one row of a family. */
-export const ROW_MAX = 10;
-
 /** The parents to draw: one already implied by a longer way is left out. */
 export function directParents(rules: Rules, u: UnlockDef): string[] {
   const parents = parentsOf(rules, u);
@@ -147,103 +144,203 @@ interface Unit {
   col: number;
 }
 
-/** The frame of a big building: its plain tiles, its researches by depth, the big research at the bottom. */
+/**
+ * The frame of a big building: its researches at the top, by dependency (a child right under its parents, so a link
+ * never leaves the frame; a parent outside enters from just above), the plain tiles packed beside or under them, the
+ * big research at the bottom; as few cells as it can.
+ */
 function frameUnit(rules: Rules, u: UnlockDef, age: number, parts: BoxPart[], inner: UnlockDef[]): Unit {
   const plain = parts.filter((p) => !p.gate);
-  const depth = (x: UnlockDef, seen = new Set<string>()): number => {
-    seen.add(x.id);
-    const before = ancestorsOf(rules, x);
-    return Math.max(0, ...inner.filter((y) => before.has(y.id) && !seen.has(y.id)).map((y) => depth(y, new Set(seen)) + 1));
+  const ids = new Set(inner.map((x) => x.id));
+  const up = new Map(inner.map((x) => [x.id, directParents(rules, x).filter((p) => ids.has(p))]));
+  const depth = new Map<string, number>();
+  const depthOf = (id: string, path = new Set<string>()): number => {
+    if (depth.has(id)) return depth.get(id)!;
+    path.add(id);
+    const d = Math.max(0, ...up.get(id)!.filter((p) => !path.has(p)).map((p) => depthOf(p, path) + 1));
+    path.delete(id);
+    depth.set(id, d);
+    return d;
   };
-  const levels: (BoxPart | UnlockDef)[][] = [];
-  for (const x of inner) (levels[depth(x)] ??= []).push(x);
-  // the plain tiles stand first, beside the researches that start when there is room
-  const wide = plain.length + (levels[0]?.length ?? 0);
-  const cols = Math.max(2, wide <= 6 ? (inner.length ? wide : Math.min(3, wide)) : 3);
-  const rows: (BoxPart | UnlockDef)[][] = [];
-  const first = wide <= cols ? [[...plain, ...(levels[0] ?? [])], ...levels.slice(1)] : [plain, ...levels];
-  for (const level of first) {
-    for (let i = 0; i < level.length; i += cols) rows.push(level.slice(i, i + cols));
+  inner.forEach((x) => depthOf(x.id));
+  // linked researches stand side by side
+  const group = new Map<string, number>();
+  const join = (id: string, g: number) => {
+    if (group.has(id)) return;
+    group.set(id, g);
+    for (const x of inner) if (up.get(x.id)!.includes(id)) join(x.id, g);
+    up.get(id)!.forEach((p) => join(p, g));
+  };
+  inner.forEach((x, i) => join(x.id, i));
+  const levels: string[][] = Array.from({ length: inner.length ? Math.max(...depth.values()) + 1 : 0 }, () => []);
+  for (const x of inner) levels[depth.get(x.id)!].push(x.id);
+  const wide = Math.max(0, ...levels.map((l) => l.length));
+  const at = new Map<string, number>();
+  levels.forEach((level, d) => {
+    if (!d) return level.sort((a, b) => group.get(a)! - group.get(b)!).forEach((id, i) => at.set(id, i));
+    const wish = new Map(level.map((id) => [id, up.get(id)!.reduce((n, p) => n + at.get(p)!, 0) / up.get(id)!.length]));
+    level.sort((a, b) => wish.get(a)! - wish.get(b)!);
+    level.forEach((id, i) => at.set(id, Math.max(Math.round(wish.get(id)! * 2) / 2, i ? at.get(level[i - 1])! + 1 : 0)));
+    for (let i = level.length - 1; i >= 0; i--) at.set(level[i], Math.min(at.get(level[i])!, i < level.length - 1 ? at.get(level[i + 1])! - 1 : wide - 1));
+  });
+  // where the plain tiles go: beside the researches, or in rows under them
+  const shapes: { cols: number; rows: number; beside: number }[] = [];
+  for (let n = 1; n <= 8; n++) {
+    if (wide && plain.length && wide + n <= 8) shapes.push({ beside: n, cols: wide + n, rows: Math.max(levels.length, Math.ceil(plain.length / n)) });
+    const cols = Math.max(2, wide, n);
+    shapes.push({ beside: 0, cols, rows: levels.length + Math.ceil(plain.length / cols) });
   }
-  const tiles: Unit["tiles"] = [];
-  rows.forEach((line, y) =>
-    line.forEach((t, i) => {
-      const x = (cols - line.length) / 2 + i;
-      if ("build" in t) tiles.push({ id: `${u.id}:${t.build.id}`, build: t.build.id, frame: u.id, span: 1, x, y });
-      else tiles.push({ id: t.id, frame: u.id, opens: parts.filter((p) => p.gate === t).map((p) => p.name), span: 1, x, y });
-    })
-  );
-  tiles.push({ id: u.id, frame: u.id, span: 2, x: (cols - 2) / 2, y: rows.length });
-  return { id: u.id, age, w: cols, h: rows.length + 1, tiles, up: [], down: [], row: 0, col: 0 };
+  // wide rather than high
+  const size = (s: typeof shapes[number]) => s.cols * (s.rows + 1) + 3 * s.rows;
+  const shape = shapes.sort((a, b) => size(a) - size(b) || a.rows - b.rows || a.cols - b.cols)[0];
+  const cols = shape.cols, tiles: Unit["tiles"] = [];
+  const left = (cols - wide - shape.beside) / 2;
+  plain.forEach((p, i) => {
+    const across = shape.beside || cols, line = shape.beside || Math.min(cols, plain.length - Math.floor(i / cols) * cols);
+    const x = shape.beside ? left + wide + i % across : (cols - line) / 2 + i % across;
+    tiles.push({ id: `${u.id}:${p.build.id}`, build: p.build.id, frame: u.id, span: 1, x, y: (shape.beside ? 0 : levels.length) + Math.floor(i / across) });
+  });
+  for (const x of inner) tiles.push({ id: x.id, frame: u.id, opens: parts.filter((p) => p.gate === x).map((p) => p.name), span: 1, x: left + at.get(x.id)!, y: depth.get(x.id)! });
+  tiles.push({ id: u.id, frame: u.id, span: 2, x: (cols - 2) / 2, y: shape.rows });
+  return { id: u.id, age, w: cols, h: shape.rows + 1, tiles, up: [], down: [], row: 0, col: 0 };
 }
 
-/** Free cells of a block of rows, `width` cells wide. */
-function grid(width: number) {
-  const used = new Set<string>();
-  const cells = (col: number, u: Unit) => Array.from({ length: u.w * u.h }, (_, i) => `${u.row + Math.floor(i / u.w)}/${col + i % u.w}`);
-  return {
-    /** The free column nearest to `wish`, or undefined. */
-    near(u: Unit, wish: number): number | undefined {
-      return Array.from({ length: Math.max(0, width - u.w + 1) }, (_, c) => c).filter((c) => cells(c, u).every((k) => !used.has(k)))
-        .sort((a, b) => Math.abs(a - wish) - Math.abs(b - wish) || a - b)[0];
-    },
-    take(u: Unit) {
-      cells(u.col, u).forEach((k) => used.add(k));
-    },
-  };
+/** A link between two units of a band, with the cells of its tiles inside them. */
+interface Tie {
+  a: Unit;
+  b: Unit;
+  ax: number;
+  ay: number;
+  bx: number;
+  by: number;
 }
 
-/** Places one family of linked units in its own rectangle: parents above, children below. */
-function placeFamily(family: Unit[]): { w: number; h: number } {
-  const order: Unit[] = [], seen = new Set<Unit>();
-  const visit = (u: Unit) => {
-    if (seen.has(u)) return;
-    seen.add(u);
-    u.up.forEach(visit);
-    order.push(u);
-  };
-  family.forEach(visit);
-  const level = new Map<Unit, number>();
-  for (const u of order) level.set(u, Math.max(0, ...u.up.map((p) => (level.get(p) ?? -1) + 1)));
-  const sums = new Map<number, number>();
-  for (const u of order) sums.set(level.get(u)!, (sums.get(level.get(u)!) ?? 0) + u.w);
-  const width = Math.max(...family.map((u) => u.w), Math.min(ROW_MAX, Math.max(...sums.values())));
-  const middle = (u: Unit) => u.col + (u.w - 1) / 2;
-  const mean = (list: Unit[], or: number) => list.length ? list.reduce((n, x) => n + middle(x), 0) / list.length : or;
-  const first = grid(width);
-  for (const u of order) {
-    u.row = Math.max(0, ...u.up.filter((p) => order.indexOf(p) < order.indexOf(u)).map((p) => p.row + p.h));
-    let col: number | undefined;
-    while ((col = first.near(u, mean(u.up, (width - u.w) / 2) - (u.w - 1) / 2)) === undefined) u.row++;
-    u.col = col;
-    first.take(u);
+/** May a link be a plain line: between near tiles (in cells across and rows down; 0 rows: side by side). */
+const short = (dx: number, dy: number) => dy === 0 ? dx <= 6 : dy > 0 && ((dy <= 1.6 && dx <= 4) || (dy <= 2.6 && dx <= 1));
+
+/** The gap between two zones, and between two rows of families at the side, in rows. */
+const GAP = 0.5;
+
+/** A research that brings something out of the ground, the water or the wild: it goes in the top zone. */
+function gathers(rules: Rules, u: UnlockDef): boolean {
+  return !!u.effects.ores?.length || (u.effects.builds ?? []).some((id) => {
+    const b = rules.builds.find((x) => x.id === id);
+    return !!b && (!!b.extractor || b.role === "post" || (!!b.workshop && !b.workshop.in?.length));
+  });
+}
+
+/** An order of the units, each after its parents among them: `pick` chooses among those that are ready. */
+function ordered(units: Unit[], pick: (ready: Unit[]) => Unit): Unit[] {
+  const out: Unit[] = [], left = new Set(units);
+  while (left.size) {
+    const ready = [...left].filter((u) => u.up.every((p) => !left.has(p)));
+    const u = pick(ready.length ? ready : [...left]);
+    out.push(u);
+    left.delete(u);
   }
-  // the rows stay; the columns move under the parents, then over the children
-  for (const side of ["down", "up", "down", "up", "down"] as const) {
-    const before = family.map((u) => u.col);
-    const g = grid(width);
-    const queue = [...family].sort((a, b) => b.w - a.w || (side === "down" ? b.down.length - a.down.length || a.row - b.row : b.row - a.row));
-    const ok = queue.every((u) => {
-      const ties = side === "down" ? (u.up.length ? u.up : u.down) : (u.down.length ? u.down : u.up);
-      const col = g.near(u, mean(ties, middle(u)) - (u.w - 1) / 2);
-      if (col === undefined) return false;
-      u.col = col;
-      g.take(u);
-      return true;
-    });
-    if (!ok) family.forEach((u, i) => u.col = before[i]);
-  }
-  const left = Math.min(...family.map((u) => u.col));
-  family.forEach((u) => u.col -= left);
-  return { w: Math.max(...family.map((u) => u.col + u.w)), h: Math.max(...family.map((u) => u.row + u.h)) };
+  return out;
 }
 
 /**
- * Places the researches: a band per age. In a band, each family of linked researches is a rectangle with the parents
- * above; a big building is one block holding what it needs; the researches with no link are gathered in a grid at the
- * side. A circle does not hang.
+ * The harvest row and the frames under it: the order of the frames and of the row that keeps the links short, each
+ * research of the row standing over its child in a frame when it can. The orders are drawn from a fixed seed.
+ */
+function arrangeMain(top: Unit[], frames: Unit[], ties: Tie[]) {
+  let seed = 7;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const own = new Set(top);
+  const downward = ties.filter((t) => own.has(t.a) && !own.has(t.b)), along = ties.filter((t) => own.has(t.a) && own.has(t.b));
+  let best = Infinity, keep: [Unit, number][] = [];
+  for (let n = 0; n < 600; n++) {
+    let col = 0;
+    for (const f of n ? ordered(frames, (r) => r[Math.floor(random() * r.length)]) : frames) f.col = col, col += f.w;
+    let next = 0;
+    for (const u of ordered(top, (r) => n ? r[Math.floor(random() * r.length)] : r[0])) {
+      const under = downward.filter((t) => t.a === u).map((t) => t.b.col + t.bx);
+      u.col = Math.max(next, under.length ? Math.round(under.reduce((a, b) => a + b, 0) / under.length) : next);
+      next = u.col + 1;
+    }
+    let cost = 0.5 * Math.max(col, next);
+    for (const t of downward) cost += Math.abs(t.a.col - t.b.col - t.bx);
+    for (const t of along) cost += 3 * Math.abs(t.b.col - t.a.col - 1) + (t.b.col < t.a.col ? 10 : 0);
+    if (cost < best) best = cost, keep = [...top, ...frames].map((u) => [u, u.col]);
+  }
+  for (const [u, col] of keep) u.col = col;
+}
+
+/** Between two rows of a family at the side, in rows: the branches of one parent stand apart. */
+const STEP = 1.25;
+
+/**
+ * The side zone: each family of linked researches read from left to right, a child in the column after its parent, its
+ * further branches on rows below. The families are set side by side, then in further rows, so as to be no higher than
+ * the rest of the age asks. Gives the zone's width and height, in cells.
+ */
+function arrangeSide(side: Unit[], height: number): { w: number; h: number } {
+  const own = new Set(side), seen = new Set<Unit>(), families: { units: Unit[]; w: number; h: number }[] = [];
+  for (const first of side) {
+    if (seen.has(first)) continue;
+    const family: Unit[] = [], todo = [first];
+    while (todo.length) {
+      const x = todo.pop()!;
+      if (seen.has(x) || !own.has(x)) continue;
+      seen.add(x);
+      family.push(x);
+      todo.push(...x.up, ...x.down);
+    }
+    family.sort((a, b) => side.indexOf(a) - side.indexOf(b));
+    const depth = new Map<Unit, number>(), under = new Map<Unit, Unit>();
+    for (const u of ordered(family, (r) => r[0])) {
+      // it follows the deepest of its parents
+      const from = u.up.filter((p) => depth.has(p)).sort((a, b) => depth.get(b)! - depth.get(a)!)[0];
+      depth.set(u, from ? depth.get(from)! + 1 : 0);
+      if (from) under.set(u, from);
+    }
+    let row = 0;
+    // the smaller branches first: their lines stay short
+    const size = (u: Unit): number => 1 + family.filter((k) => under.get(k) === u).reduce((n, k) => n + size(k), 0);
+    const set = (u: Unit) => {
+      u.col = depth.get(u)!, u.row = row * STEP;
+      family.filter((k) => under.get(k) === u).sort((a, b) => size(a) - size(b)).forEach((k, i) => (i && row++, set(k)));
+    };
+    family.filter((u) => !under.has(u)).forEach((u, i) => (i && row++, set(u)));
+    families.push({ units: family, w: Math.max(...family.map((u) => u.col)) + 1, h: row * STEP + 1 });
+  }
+  families.sort((a, b) => b.h - a.h || b.w - a.w);
+  const pack = (room: number) => {
+    let col = 0, row = 0, tall = 0, w = 0;
+    const at = families.map((f) => {
+      if (col && col + f.w > room) row += tall + GAP, col = 0, tall = 0;
+      const p = { col, row };
+      col += f.w, w = Math.max(w, col), col++, tall = Math.max(tall, f.h);
+      return p;
+    });
+    return { at, w, h: row + tall };
+  };
+  // across rather than down: a few side by side at the least
+  let room = Math.max(Math.min(5, families.reduce((n, f) => n + f.w + 1, 0)), ...families.map((f) => f.w));
+  const most = families.reduce((n, f) => n + f.w + 1, 0);
+  const limit = height ? Math.max(height, 4) : families.every((f) => f.h === 1) ? 1 : 4;
+  while (pack(room).h > limit && room < most) room++;
+  const packed = pack(room);
+  families.forEach((f, i) => f.units.forEach((u) => (u.col += packed.at[i].col, u.row += packed.at[i].row)));
+  return families.length ? { w: packed.w, h: packed.h } : { w: 0, h: 0 };
+}
+
+const laid = new WeakMap<Rules, TreeLayout>();
+
+/**
+ * Places the researches: a band per age, the ages from top to bottom. In a band, three zones: the harvest researches
+ * in a row on top, the big buildings' frames side by side under it, the upgrades and lone buildings to the right.
+ * A band is as wide as it needs. A circle does not hang. Found once per rules.
  */
 export function layoutTree(rules: Rules): TreeLayout {
+  let out = laid.get(rules);
+  if (!out) laid.set(rules, out = lay(rules));
+  return out;
+}
+
+function lay(rules: Rules): TreeLayout {
   const unlocks = rules.unlocks;
   const age = new Map(unlocks.map((u) => [u.id, ageOf(rules, u)]));
   const taken = new Set<string>();
@@ -291,41 +388,27 @@ export function layoutTree(rules: Rules): TreeLayout {
   let top = 0, width = 0;
   for (const a of ages) {
     const here = units.filter((u) => u.age === a);
-    const alone = here.filter((u) => u.w === 1 && !u.tiles[0].frame && !linked.has(u.id));
-    const seen = new Set<Unit>(), families: { units: Unit[]; w: number; h: number; row: number; col: number }[] = [];
-    for (const u of here.filter((u) => !alone.includes(u))) {
-      if (seen.has(u)) continue;
-      const family: Unit[] = [], todo = [u];
-      while (todo.length) {
-        const x = todo.pop()!;
-        if (seen.has(x)) continue;
-        seen.add(x);
-        family.push(x);
-        todo.push(...x.up, ...x.down);
-      }
-      family.sort((p, q) => units.indexOf(p) - units.indexOf(q));
-      families.push({ units: family, ...placeFamily(family), row: 0, col: 0 });
-    }
-    // the families are packed from the top left, the largest first
-    families.sort((p, q) => q.w * q.h - p.w * p.h);
-    const room = Math.max(ROW_MAX, ...families.map((f) => f.w));
-    const floor = Array<number>(room).fill(0);
-    for (const f of families) {
-      const spots = Array.from({ length: room - f.w + 1 }, (_, c) => ({ col: c, row: Math.max(...floor.slice(c, c + f.w)) }));
-      const at = spots.sort((p, q) => p.row - q.row || p.col - q.col)[0];
-      f.row = at.row, f.col = at.col;
-      floor.fill(at.row + f.h, at.col, at.col + f.w);
-    }
-    let w = Math.max(0, ...families.map((f) => f.col + f.w)), h = Math.max(0, ...families.map((f) => f.row + f.h));
-    if (alone.length) {
-      let cols = h ? Math.ceil(alone.length / h) : Math.min(ROW_MAX, alone.length);
-      let col = w, row = 0;
-      if (w + cols > ROW_MAX + 2) cols = Math.min(ROW_MAX, alone.length), col = 0, row = h;
-      alone.forEach((u, i) => (u.row = row + Math.floor(i / cols), u.col = col + i % cols));
-      others.push({ id: `others:${a}`, age: a, row: top + row, col, cols, rows: Math.ceil(alone.length / cols) });
-      w = Math.max(w, col + cols), h = Math.max(h, row + Math.ceil(alone.length / cols));
-    }
-    for (const f of families) f.units.forEach((u) => (u.row += f.row, u.col += f.col));
+    // three zones: what is gathered on top, the big buildings under it, upgrades and lone buildings at the side
+    const big = here.filter((u) => !!u.tiles[0].frame);
+    const harvest = here.filter((u) => !u.tiles[0].frame && gathers(rules, unlockOf(rules, u.id)!));
+    const side = here.filter((u) => !big.includes(u) && !harvest.includes(u));
+    const tileOf = (u: Unit, id: string) => u.tiles.find((t) => t.id === id)!;
+    arrangeMain(harvest, big, links.flatMap(({ from, to }) => {
+      const p = unitOf.get(from)!, q = unitOf.get(to)!;
+      if (p === q || p.age !== a || q.age !== a) return [];
+      const s = tileOf(p, from), t = tileOf(q, to);
+      return [{ a: p, b: q, ax: s.x, ay: s.y, bx: t.x, by: t.y }];
+    }));
+    const under = harvest.length ? 1 + GAP : 0;
+    harvest.forEach((u) => u.row = 0);
+    big.forEach((u) => u.row = under);
+    const main = [...harvest, ...big];
+    const w0 = Math.max(0, ...main.map((u) => u.col + u.w)), h0 = Math.max(0, ...main.map((u) => u.row + u.h));
+    const beside = arrangeSide(side, h0);
+    const left = w0 ? w0 + 1 : 0;
+    side.forEach((u) => u.col += left);
+    if (side.length) others.push({ id: `others:${a}`, age: a, row: top, col: left, cols: beside.w, rows: beside.h });
+    const w = side.length ? left + beside.w : w0, h = Math.max(h0, beside.h);
     for (const u of here) {
       for (const { x, y, ...t } of u.tiles) nodes.push({ ...t, age: a, row: top + u.row + y, col: u.col + x });
       if (u.tiles[0].frame) frames.push({ id: u.id, age: a, row: top + u.row, col: u.col, cols: u.w, rows: u.h });
@@ -373,34 +456,117 @@ function place(lay: TreeLayout, z: TreeSizes) {
   const width = Math.max(1, lay.cols) * (z.w + z.gx) + z.gx;
   const pos = new Map<string, Rect & { row: number }>();
   const bands: { age: number; y: number; height: number }[] = [];
-  const tops: number[] = [];
+  const bandTop: number[] = [];
   let y = 0;
   for (const b of lay.bands) {
-    const top = y + z.title + z.gy / 2;
-    for (let i = 0; i < b.rows; i++) tops[b.row + i] = top + i * (z.h + z.gy);
+    bandTop.push(y + z.title + z.gy / 2);
     const height = z.title + b.rows * (z.h + z.gy);
     bands.push({ age: b.age, y, height });
     y += height + z.gy / 4;
   }
   const left = (col: number) => z.gx + col * (z.w + z.gx);
-  for (const n of lay.nodes) pos.set(n.id, { x: left(n.col), y: tops[n.row], w: n.span * (z.w + z.gx) - z.gx, h: z.h, row: n.row });
+  // a row may be a half one (the gap between zones): counted from the top of its band
+  const top = (row: number) => {
+    const i = lay.bands.findLastIndex((b) => b.row <= row);
+    return bandTop[i] + (row - lay.bands[i].row) * (z.h + z.gy);
+  };
+  for (const n of lay.nodes) pos.set(n.id, { x: left(n.col), y: top(n.row), w: n.span * (z.w + z.gx) - z.gx, h: z.h, row: n.row });
   const pad = z.gx / 4;
-  const block = (b: TreeBlock): Rect & { id: string } => ({ id: b.id, x: left(b.col) - pad, y: tops[b.row] - pad, w: b.cols * (z.w + z.gx) - z.gx + 2 * pad, h: b.rows * (z.h + z.gy) - z.gy + 2 * pad });
+  const block = (b: TreeBlock): Rect & { id: string } => ({ id: b.id, x: left(b.col) - pad, y: top(b.row) - pad, w: b.cols * (z.w + z.gx) - z.gx + 2 * pad, h: b.rows * (z.h + z.gy) - z.gy + 2 * pad });
   const frames = lay.frames.map(block);
   const height = Math.max(0, y - z.gy / 4);
-  const bandOf = (id: string) => lay.bands.findIndex((x) => x.age === lay.nodes.find((n) => n.id === id)!.age);
+  const bandOf = new Map(lay.nodes.map((n) => [n.id, n.age]));
   const frameOf = new Map(lay.nodes.map((n) => [n.id, n.frame]));
   const ends = lay.links.map(({ from, to }) => {
     const a = pos.get(from)!, b = pos.get(to)!;
     // several links into one tile arrive side by side
     const into = lay.links.filter((l) => l.to === to).sort((p, q) => pos.get(p.from)!.x - pos.get(q.from)!.x);
     const x2 = b.x + b.w / 2 + (into.findIndex((l) => l.from === from) - (into.length - 1) / 2) * 12;
-    return { from, to, x1: a.x + a.w / 2, y1: a.y + a.h, x2, y2: b.y, down: b.row > a.row, frames: [frameOf.get(from), frameOf.get(to)], far: Math.abs(bandOf(to) - bandOf(from)) > 1 };
-  }).filter((e) => e.down);
-  const route = router([...pos.values()], frames, z, width, ends);
-  // the short links take their place first
-  const paths = [...ends].sort((p, q) => p.y2 - p.y1 - (q.y2 - q.y1) || p.x1 - q.x1).map((e) => ({ from: e.from, to: e.to, far: e.far, d: route(e) }));
+    return { from, to, x1: a.x + a.w / 2, y1: a.y + a.h, x2, y2: b.y, a, b, frames: [frameOf.get(from), frameOf.get(to)], rows: b.row - a.row };
+  });
+  const near = ends.filter((e) => bandOf.get(e.from) === bandOf.get(e.to) && (nextColumn(e, z) || (short(Math.abs(e.x2 - e.x1) / (z.w + z.gx), e.rows) && (e.rows > 0 || e.b.x > e.a.x))));
+  const lines = plainLines([...pos.values()], frames, z, near);
+  // the other links are tags on the child; their way is only shown when one of their ends is pointed at
+  const route = router([...pos.values()], frames, z, width, ends.filter((e) => !lines.has(e)));
+  const paths = [...ends].sort((p, q) => p.y2 - p.y1 - (q.y2 - q.y1) || p.x1 - q.x1).map((e) => ({ from: e.from, to: e.to, tag: !lines.has(e), d: lines.get(e) ?? route(e) }));
   return { width, height, pos, bands, paths, frames, others: lay.others.map(block) };
+}
+
+type Segment = [number, number, number, number];
+
+/** Is the child in the column right after its parent, and not too far above or below? */
+const nextColumn = (e: LinkEnds, z: TreeSizes) => e.b.x >= e.a.x + e.a.w && e.b.x - e.a.x - e.a.w <= z.gx + 1 && Math.abs(e.b.y - e.a.y) <= 6 * z.h;
+
+/**
+ * The plain lines: down, across in a gap, down; side by side, straight from one side to the other (or over the row, else under it). No two parents share a track (one parent's links share their trunk),
+ * no line enters a frame that holds none of its ends or runs along a border. Without such a clean way, no line.
+ */
+function plainLines(tiles: Rect[], frames: (Rect & { id: string })[], z: TreeSizes, ends: LinkEnds[]): Map<LinkEnds, string> {
+  const out = new Map<LinkEnds, string>(), taken: { from: string; s: Segment }[] = [], trunk = new Map<string, number>();
+  const hits = (r: Rect, s: Segment, m: number) => s[0] < r.x + r.w + m && s[2] > r.x - m && s[1] < r.y + r.h + m && s[3] > r.y - m;
+  const segment = (ax: number, ay: number, bx: number, by: number): Segment => [Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)];
+  const flat = (s: Segment) => s[1] === s[3];
+  const onTrack = (p: Segment, q: Segment) =>
+    flat(p) === flat(q) && (flat(p) ? Math.abs(p[1] - q[1]) < 6 && p[0] < q[2] + 4 && q[0] < p[2] + 4 : Math.abs(p[0] - q[0]) < 6 && p[1] < q[3] + 4 && q[1] < p[3] + 4);
+  const along = (f: Rect, s: Segment) =>
+    flat(s) ? Math.min(Math.abs(s[1] - f.y), Math.abs(s[1] - f.y - f.h)) < 4 && s[0] < f.x + f.w && s[2] > f.x
+      : Math.min(Math.abs(s[0] - f.x), Math.abs(s[0] - f.x - f.w)) < 4 && s[1] < f.y + f.h && s[3] > f.y;
+  const across = (p: Segment, q: Segment): boolean => flat(p) !== flat(q) && (flat(p) ? q[0] > p[0] && q[0] < p[2] && p[1] > q[1] && p[1] < q[3] : across(q, p));
+  for (const e of [...ends].sort((a, b) => a.rows - b.rows || Math.abs(a.x2 - a.x1) - Math.abs(b.x2 - b.x1) || a.y1 - b.y1 || a.x1 - b.x1)) {
+    const clear = (segments: Segment[]) => !segments.some((s) =>
+      tiles.some((t) => hits(t, s, 0)) || frames.some((f) => e.frames.includes(f.id) ? along(f, s) : hits(f, s, 2)) ||
+      taken.some((o) => o.from !== e.from && onTrack(o.s, s))
+    );
+    if (nextColumn(e, z)) {
+      // out of the side of the parent, into the side of the child
+      const ax = e.a.x + e.a.w, ay = e.a.y + e.a.h / 2, bx = e.b.x;
+      let done = false;
+      for (const [turn, shift] of [0, -1, 1].flatMap((t) => [0, -1, 1].map((n) => [t * z.gx / 5, n * z.h / 5]))) {
+        const cx = bx - z.gx / 2 + turn, by = e.b.y + e.b.h / 2 + shift;
+        const segments = ay === by ? [segment(ax, ay, bx, by)] : [segment(ax, ay, cx, ay), segment(cx, ay, cx, by), segment(cx, by, bx, by)];
+        if (!clear(segments)) continue;
+        out.set(e, ay === by ? `M${ax},${ay} H${bx}` : `M${ax},${ay} H${cx} V${by} H${bx}`);
+        taken.push(...segments.map((s) => ({ from: e.from, s })));
+        done = true;
+        break;
+      }
+      if (done) continue;
+    }
+    if (e.rows === 0) {
+      const mid = e.a.y + e.a.h / 2, straight = segment(e.a.x + e.a.w, mid, e.b.x, mid);
+      let d = `M${straight[0]},${mid} H${straight[2]}`, segments = [straight];
+      if (!clear(segments)) {
+        // over the row first: under it, it would seem to join the links going down
+        const way = (y: number, from: number) => [segment(e.x1, from, e.x1, y), segment(e.x1, y, e.x2, y), segment(e.x2, y, e.x2, from)];
+        const turn = [[-1, e.a.y], [1, e.y1]].flatMap(([side, from]) => [0, 1, -1].map((n) => ({ y: from + side * z.gy / 3 + n * z.gy / 8, from })))
+          .find((t) => clear(way(t.y, t.from)));
+        if (!turn) continue;
+        d = `M${e.x1},${turn.from} V${turn.y} H${e.x2} V${turn.from}`;
+        segments = way(turn.y, turn.from);
+      }
+      out.set(e, d);
+      taken.push(...segments.map((s) => ({ from: e.from, s })));
+      continue;
+    }
+    const gap = e.y2 - z.gy / 2, key = `${e.from}:${gap}`;
+    const ys = [...(trunk.has(key) ? [trunk.get(key)!] : []), ...[0, -1, 1, -2, 2].map((n) => gap + n * z.gy / 6)];
+    let best: { d: string; segments: Segment[]; y: number; cost: number } | undefined;
+    ys.forEach((y, i) => {
+      [0, -14, 14, -28, 28].forEach((shift, j) => {
+        const x2 = e.x2 + shift;
+        const segments = e.x1 === x2 ? [segment(e.x1, e.y1, x2, e.y2)] : [segment(e.x1, e.y1, e.x1, y), segment(e.x1, y, x2, y), segment(x2, y, x2, e.y2)];
+        if (!clear(segments)) return;
+        const crossed = segments.reduce((n, s) => n + taken.filter((o) => o.from !== e.from && across(o.s, s)).length, 0);
+        const cost = crossed * 100 + i * 2 + j;
+        if (!best || cost < best.cost) best = { d: e.x1 === x2 ? `M${e.x1},${e.y1} V${e.y2}` : `M${e.x1},${e.y1} V${y} H${x2} V${e.y2}`, segments, y, cost };
+      });
+    });
+    if (!best) continue;
+    out.set(e, best.d);
+    trunk.set(key, best.y);
+    taken.push(...best.segments.map((s) => ({ from: e.from, s })));
+  }
+  return out;
 }
 
 interface LinkEnds {
@@ -410,6 +576,10 @@ interface LinkEnds {
   y1: number;
   x2: number;
   y2: number;
+  /** The two tiles. */
+  a: Rect;
+  b: Rect;
+  rows: number;
   /** The frames its ends are in: the only ones it may go through. */
   frames: (string | undefined)[];
 }

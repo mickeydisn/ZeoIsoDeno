@@ -12,6 +12,7 @@ import { nameOf, say } from "@iso-engine/game/rules.ts";
 import type { BuildDef, GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
+import { clampView, fitZoom, lookAt, type View, zoomAt } from "./treeView.ts";
 import { ageOf, ancestorsOf, boxOf, partWait, cardStatus, type BoxPart, type CardKind, type CardStatus, type Rect, type TreeNode, firstToDo, layoutTree, looseBuilds, nextUseful, opensNext, placeTree, runningProgress, unlockedBy } from "./researchTree.ts";
 
 /** Ce que la fenêtre demande au jeu. */
@@ -45,7 +46,14 @@ export class ResearchUi {
   readonly mini = h("div", { class: "zm-mini", hidden: true });
   private now = h("div", { class: "zr-now" });
   private tree = h("div", { class: "zr-tree" });
-  private scroll = h("div", { class: "zr-scroll" }, this.tree);
+  private scroll = h("div", { class: "zr-scroll" }, this.tree,
+    h("div", { class: "zr-zoom" }, ...([["+", "in", "Zoomer"], ["−", "out", "Dézoomer"], ["⤢", "fit", "Voir tout l’arbre"]] as const).map(([text, zoom, label]) =>
+      h("button", { type: "button", dataset: { zoom }, title: label, attrs: { "aria-label": label } }, text))));
+  /** Where the tree is looked at: kept for the session (undefined: not looked at yet). */
+  private view?: View;
+  private size = { w: 0, h: 0 };
+  /** A drag just moved the view: its click selects nothing. */
+  private dragged = false;
   private detail = h("div", { class: "zr-detail" });
   private note = h("div", { class: "zr-note" });
   private selected = "";
@@ -71,6 +79,7 @@ export class ResearchUi {
     this.tree.addEventListener("mouseover", (e) => this.highlight((e.target as HTMLElement).closest<HTMLElement>(".zr-card")?.dataset.id ?? this.selected));
     this.tree.addEventListener("mouseleave", () => this.highlight(this.selected));
     this.win.addEventListener("focusin", (e) => this.pick(e.target as HTMLElement));
+    this.listen();
     host.append(this.win, this.mini);
     this.mini.addEventListener("click", () => this.open());
   }
@@ -105,6 +114,70 @@ export class ResearchUi {
     else this.open();
   }
 
+  /** The wheel and a pinch zoom round the pointer, a drag moves the tree; the map behind hears none of it. */
+  private listen(): void {
+    this.win.addEventListener("wheel", (e) => {
+      e.stopPropagation();
+      if (!this.all || !this.scroll.contains(e.target as Node)) return;
+      e.preventDefault();
+      const r = this.scroll.getBoundingClientRect();
+      this.zoom(Math.exp(-e.deltaY * (e.deltaMode ? 16 : 1) * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    const fingers = new Map<number, { x: number; y: number }>();
+    let from = { x: 0, y: 0 };
+    this.scroll.addEventListener("pointerdown", (e) => {
+      this.dragged = false;
+      if ((e.target as HTMLElement).closest(".zr-zoom")) return;
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      from = { x: e.clientX, y: e.clientY };
+    });
+    this.scroll.addEventListener("pointermove", (e) => {
+      const last = fingers.get(e.pointerId);
+      if (!last || !this.view) return;
+      if (!this.dragged && fingers.size === 1 && Math.hypot(e.clientX - from.x, e.clientY - from.y) < 6) return;
+      if (!this.dragged) this.scroll.setPointerCapture(e.pointerId);
+      this.dragged = true;
+      const other = [...fingers].find(([id]) => id !== e.pointerId)?.[1];
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (!other) return this.show({ ...this.view, x: this.view.x + e.clientX - last.x, y: this.view.y + e.clientY - last.y });
+      const r = this.scroll.getBoundingClientRect();
+      this.zoom(Math.hypot(e.clientX - other.x, e.clientY - other.y) / (Math.hypot(last.x - other.x, last.y - other.y) || 1), (e.clientX + other.x) / 2 - r.left, (e.clientY + other.y) / 2 - r.top);
+    });
+    for (const type of ["pointerup", "pointercancel"] as const) this.scroll.addEventListener(type, (e) => fingers.delete(e.pointerId));
+    // pressing on the tree neither focuses a tile (which would choose it) nor selects text: the click chooses
+    this.scroll.addEventListener("mousedown", (e) => e.preventDefault());
+    // a focused tile must not scroll the viewport: the view is the transform alone
+    this.scroll.addEventListener("scroll", () => (this.scroll.scrollLeft = this.scroll.scrollTop = 0));
+    globalThis.addEventListener("keydown", (e: KeyboardEvent) => {
+      const factor = e.key === "+" || e.key === "=" ? 1.25 : e.key === "-" ? 0.8 : 0;
+      if (!factor || e.ctrlKey || e.metaKey || !this.isOpen || !this.all) return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.zoom(factor);
+    }, { capture: true });
+  }
+
+  private get port() {
+    return { w: this.scroll.clientWidth, h: this.scroll.clientHeight };
+  }
+
+  private show(v: View): void {
+    this.view = clampView(v, this.size, this.port);
+    this.tree.style.transform = `translate(${this.view.x}px, ${this.view.y}px) scale(${this.view.z})`;
+  }
+
+  /** Zooms round a point of the viewport (its middle by default). */
+  private zoom(factor: number, x = this.port.w / 2, y = this.port.h / 2): void {
+    if (this.view) this.show(zoomAt(this.view, factor, x, y, this.size, this.port));
+  }
+
+  /** The tree as it was left; the first time, at reading size on the research chosen. */
+  private look(): void {
+    if (!this.all) return;
+    const card = this.tree.querySelector<HTMLElement>(".zr-card.sel");
+    this.show(this.view ?? lookAt(card ? card.offsetLeft + card.offsetWidth / 2 : 0, card ? card.offsetTop + card.offsetHeight / 2 : 0, 1, this.size, this.port));
+  }
+
   private pick(t: HTMLElement): void {
     const id = t.closest<HTMLElement>("[data-id]")?.dataset.id;
     if (id && id !== this.selected) {
@@ -122,14 +195,17 @@ export class ResearchUi {
   }
 
   private click(t: HTMLElement): void {
+    if (this.dragged && this.scroll.contains(t)) return void (this.dragged = false);
     if (t.closest("[data-close]")) return this.close();
     if (t.closest("[data-all]")) {
       this.all = !this.all;
       this.sign = "";
       this.update();
-      this.win.querySelector<HTMLElement>(".zr-card.sel")?.scrollIntoView({ block: "center", inline: "center" });
       return;
     }
+    const zoom = t.closest<HTMLElement>("[data-zoom]")?.dataset.zoom;
+    if (zoom === "fit") return this.show({ x: 0, y: 0, z: fitZoom(this.size, this.port) });
+    if (zoom) return this.zoom(zoom === "in" ? 1.25 : 0.8);
     const b = t.closest<HTMLElement>("[data-start]");
     if (b?.dataset.start) this.launch(b.dataset.start);
     else this.pick(t);
@@ -181,11 +257,12 @@ export class ResearchUi {
       if (n.build) return this.plainTile(s, rules.builds.find((b) => b.id === n.build)!, p, n.frame!);
       const u = rules.unlocks.find((x) => x.id === n.id)!, st = cardStatus(s, rules, u, (c, v) => say(rules, c, v));
       kinds.set(u.id, st.kind);
-      return this.tile(s, u, st, p, ageOf(rules, u) > s.age, n);
+      const refs = at.paths.filter((l) => l.tag && l.to === u.id).map((l) => rules.unlocks.find((x) => x.id === l.from)!);
+      return this.tile(s, u, st, p, ageOf(rules, u) > s.age, n, refs);
     });
     const blocks = [
       ...at.frames.map((f) => h("div", { class: `zr-frame ${kinds.get(f.id) === "known" ? "known" : kinds.get(f.id) === "possible" || kinds.get(f.id) === "running" ? "ready" : ""}`, style: { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` } })),
-      ...at.others.map((f) => h("div", { class: "zr-others", style: { left: `${f.x}px`, top: `${f.y - 8 * k}px`, width: `${f.w}px` } }, h("span", {}, "Autres recherches"))),
+      ...at.others.map((f) => h("div", { class: "zr-others", style: { left: `${f.x}px`, top: `${f.y - 8 * k}px`, width: `${f.w}px` } }, h("span", {}, "Améliorations et autres"))),
     ];
     const frames = at.bands.map((b) => h("div", { class: `zr-band${b.age === s.age ? " now" : b.age > s.age ? " later" : ""}`, style: { top: `${b.y}px`, width: `${at.width}px`, height: `${b.height}px` } }));
     const titles = at.bands.map((b) => {
@@ -201,7 +278,7 @@ export class ResearchUi {
     for (const l of [...at.paths].sort((a, b) => Number(kinds.get(a.from) === "known") - Number(kinds.get(b.from) === "known"))) {
       const p = document.createElementNS(NS, "path");
       p.setAttribute("d", l.d);
-      p.setAttribute("class", `zr-link ${kinds.get(l.from) === "known" ? "on" : ""}${l.far ? " far" : ""}`);
+      p.setAttribute("class", `zr-link ${kinds.get(l.from) === "known" ? "on" : ""}${l.tag ? " ref" : ""}`);
       p.setAttribute("data-from", l.from);
       p.setAttribute("data-to", l.to);
       svg.append(p);
@@ -209,6 +286,7 @@ export class ResearchUi {
     this.tree.style.width = `${at.width}px`;
     this.tree.style.height = `${at.height}px`;
     this.tree.replaceChildren(...frames, ...blocks, svg, ...titles, ...tiles);
+    this.size = { w: at.width, h: at.height };
     if (!rules.unlocks.some((u) => u.id === this.selected)) this.selected = (rules.unlocks.find((u) => s.research?.unlock === u.id) ?? rules.unlocks[0])?.id ?? "";
     const run = runningProgress(s, rules);
     this.now.hidden = !run;
@@ -217,13 +295,14 @@ export class ResearchUi {
       ? [this.icon(run.id, "zr-pic"), h("div", {}, h("b", {}, run.name), h("span", { class: "zm-bar" }, h("i", { dataset: { live: "1" } })), h("span", {}, `${run.fed} / ${run.need}`))]
       : []));
     this.drawDetail();
+    this.look();
   }
 
   private picture(u: UnlockDef, cls: string): HTMLElement {
     return h("i", { class: cls, style: { "background-image": `url(${unlockPicture(this.d.rules()!, u)})` } });
   }
 
-  private tile(s: GameState, u: UnlockDef, st: CardStatus, p: Rect, later: boolean, n: TreeNode): HTMLElement {
+  private tile(s: GameState, u: UnlockDef, st: CardStatus, p: Rect, later: boolean, n: TreeNode, refs: UnlockDef[]): HTMLElement {
     const rules = this.d.rules()!, box = boxOf(rules, u), kind = st.kind;
     // in a frame, the big one is the wide tile; the others say which of the needed buildings they open
     const big = box && n.frame === u.id;
@@ -235,9 +314,12 @@ export class ResearchUi {
     const holder = n.frame && !big && !n.opens?.length ? rules.unlocks.find((x) => x.id === n.frame) : undefined;
     const title = u.auto && kind !== "known" ? `${u.name} · vient toute seule` : `${u.name} · ${KIND_NAME[kind]}`;
     return h("article", { class: `zr-card ${kind}${big ? " zr-big-one" : ""}${later && kind !== "known" ? " later" : ""}${u.id === this.selected ? " sel" : ""}`, dataset: { id: u.id }, tabIndex: 0,
-      title: [title, which && `Ouvre : ${which}`, holder && `Demandée par ${holder.name}`, big && kind === "blocked" ? st.reason : ""].filter(Boolean).join(" · "),
+      title: [title, which && `Ouvre : ${which}`, refs.length && `Après : ${refs.map((x) => x.name).join(", ")}`, holder && `Demandée par ${holder.name}`, big && kind === "blocked" ? st.reason : ""].filter(Boolean).join(" · "),
       style: { left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` } },
-      h("div", { class: "zr-face" }, this.picture(u, "zr-icon"),
+      h("div", { class: "zr-face" },
+        // a parent too far for a line is named here
+        refs.length ? h("div", { class: "zr-refs" }, ...refs.map((x) => h("span", { title: `Après : ${x.name}` }, this.picture(x, "zr-ref"), refs.length > 1 ? null : x.name))) : null,
+        this.picture(u, "zr-icon"),
         asks.length ? h("div", { class: "zr-asks", title: asked }, ...asks.map((b) => h("i", { style: { "background-image": `url(${b.grows ? buildPicture(b) : buildIconUrl(b)})` } }))) : null,
         which ? h("span", { class: "zr-which" }, which) : null,
         count ? h("span", { class: "zr-count" }, count) : null,
@@ -269,14 +351,15 @@ export class ResearchUi {
     }));
   }
 
-  /** Lights a research, all that comes before it and their links; the rest is dimmed. */
+  /** Lights a research, all that comes before it, what comes right after and their links; the rest is dimmed. */
   private highlight(id: string): void {
     const rules = this.d.rules(), u = rules?.unlocks.find((x) => x.id === id);
     const way = rules && u ? ancestorsOf(rules, u) : new Set<string>();
-    this.tree.classList.toggle("focus", way.size > 0 || !!(rules && u && boxOf(rules, u)));
+    const next = new Set(rules && u ? opensNext(rules, u.id).map((x) => x.id) : []);
+    this.tree.classList.toggle("focus", way.size > 0 || next.size > 0 || !!(rules && u && boxOf(rules, u)));
     this.tree.querySelectorAll<HTMLElement>(".zr-card").forEach((c) => {
       // the plain tiles of a frame are on the way when the big one is
-      c.classList.toggle("anc", way.has(c.dataset.id!) || c.dataset.part === id || way.has(c.dataset.part!));
+      c.classList.toggle("anc", way.has(c.dataset.id!) || next.has(c.dataset.id!) || c.dataset.part === id || way.has(c.dataset.part!));
       c.classList.toggle("lit", c.dataset.id === id);
     });
     this.tree.querySelectorAll(".zr-link").forEach((p) => {

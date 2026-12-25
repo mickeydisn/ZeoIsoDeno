@@ -15,7 +15,7 @@ import {
   saveSettings, SETTINGS_KEY, type SettingsStore,
 } from "../../../libs/web/gameUi/settings.ts";
 import { keyText } from "../../../libs/web/gameUi/keyTexts.ts";
-import { ageOf, ancestorsOf, boxOf, partWait, cardStatus, directParents, layoutTree, opensNext, parentsOf, placeTree, ROW_MAX, runningProgress, unlockedBy } from "../../../libs/web/gameUi/researchTree.ts";
+import { ageOf, ancestorsOf, boxOf, partWait, cardStatus, directParents, layoutTree, opensNext, parentsOf, placeTree, runningProgress, unlockedBy } from "../../../libs/web/gameUi/researchTree.ts";
 import { foundIds, markFound } from "../../../libs/web/gameUi/livre.ts";
 import { TROUVAILLES } from "../../../libs/web/gameUi/livreDonnees.ts";
 
@@ -130,7 +130,7 @@ Deno.test("menus: no key is written by hand in the game view, the menus and the 
   }
 });
 const U = (id: string, needs?: string[], extra: Partial<UnlockDef> = {}): UnlockDef => ({ id, name: id, text: "", cost: [], seconds: 1, effects: {}, needs, ...extra });
-const CROSSINGS = 25;
+const CROSSINGS = 4;
 const tree = (unlocks: UnlockDef[], builds: unknown[] = []) => layoutTree({ unlocks, builds } as unknown as Rules);
 
 const SIZES = { w: 104, h: 144, gx: 32, gy: 48, title: 30 };
@@ -150,7 +150,12 @@ Deno.test("arbre : from top to bottom, a band per age, each research drawn once 
   const lay = layoutTree(rules);
   const at = (id: string) => lay.nodes.find((n) => n.id === id)!;
   assertEquals(lay.nodes.filter((n) => !n.build).map((n) => n.id).sort(), rules.unlocks.map((u) => u.id).sort());
-  for (const l of lay.links) assert(at(l.from).row < at(l.to).row, `${l.from} avant ${l.to}`);
+  // an age is above the next; a drawn line goes down or to the right (a tie the zones turn round is a tag)
+  for (const l of lay.links) assert(at(l.from).age <= at(l.to).age, `${l.from} avant ${l.to}`);
+  for (const l of placeTree(lay, SIZES).paths.filter((p) => !p.tag)) {
+    const a = at(l.from), b = at(l.to);
+    assert(a.row < b.row || a.col < b.col, `${l.from} avant ${l.to}`);
+  }
   for (const n of lay.nodes) {
     const b = lay.bands.find((x) => x.age === n.age)!;
     assert(n.row >= b.row && n.row < b.row + b.rows, n.id);
@@ -161,9 +166,14 @@ Deno.test("arbre : cour_artisans holds the researches it asks for, with no link 
   const u = rules.unlocks.find((x) => x.id === "cour_artisans")!;
   const lay = layoutTree(rules);
   const inside = lay.nodes.filter((n) => n.frame === u.id);
-  assertEquals(inside.filter((n) => !n.build && n.id !== u.id).map((n) => n.id).sort(), ["goudron", "mines", "terre_cuite", "tissage"]);
+  assertEquals(inside.filter((n) => !n.build && n.id !== u.id).map((n) => n.id).sort(), ["bas_fourneau", "fosse_goudron", "four_briques", "tissage"]);
   assertEquals(inside.filter((n) => n.build).map((n) => n.build), ["carpenter", "ropewalk", "stonecutter", "engraver"]);
-  assertEquals(inside.find((n) => n.id === "terre_cuite")!.opens!.length, 2);
+  assertEquals(inside.find((n) => n.id === "four_briques")!.opens!.length, 2);
+  // what they come after stands outside, each tied to the one inside
+  for (const [from, to] of [["terre_cuite", "four_briques"], ["mines", "bas_fourneau"], ["goudron", "fosse_goudron"]]) {
+    assertEquals(lay.nodes.find((n) => n.id === from)!.frame, undefined, from);
+    assert(lay.links.some((l) => l.from === from && l.to === to), `${from} > ${to}`);
+  }
   assertEquals(lay.links.filter((l) => l.to === u.id), []);
   assert(lay.links.some((l) => l.from === "charbon" && l.to === "mines"));
   assert(!lay.links.some((l) => l.from === "camp_recolte" && l.to === "camp_lin"));
@@ -175,7 +185,8 @@ Deno.test("arbre : unknown, circle, implied links and empty do not break", () =>
   assertEquals(lay.others.length, 1); // d
   assertEquals(tree([U("a", ["b"]), U("b", ["a"])]).nodes.length, 2);
   assertEquals(tree([]), { nodes: [], links: [], bands: [], frames: [], others: [], cols: 0, rows: 0 });
-  assert(tree(Array.from({ length: ROW_MAX + 2 }, (_, i) => U(`u${i}`))).rows >= 2);
+  // researches with no link stand side by side
+  assertEquals(tree(Array.from({ length: 12 }, (_, i) => U(`u${i}`))).rows, 1);
 });
 
 Deno.test("arbre : no overlap, no link through a tile, few crossings (real rules)", () => {
@@ -201,11 +212,65 @@ Deno.test("arbre : no overlap, no link through a tile, few crossings (real rules
   let crossings = 0;
   for (const a of lines) {
     for (const b of lines) {
-      if (a.from === b.from || a.far || b.far) continue;
+      if (a.from === b.from || a.tag || b.tag) continue;
       for (const v of a.s.filter((s) => s.x1 === s.x2)) crossings += b.s.filter((s) => s.y1 === s.y2 && s.x1 < v.x1 && s.x2 > v.x1 && v.y1 < s.y1 && v.y2 > s.y1).length;
     }
   }
   assert(crossings <= CROSSINGS, `${crossings} crossings`);
+  // no two parents on the same track
+  const drawn = lines.filter((l) => !l.tag);
+  for (const a of drawn) {
+    for (const b of drawn) {
+      if (a.from === b.from) continue;
+      for (const p of a.s) {
+        for (const q of b.s) {
+          assert(!(p.x1 === p.x2 && q.x1 === q.x2 && p.x1 === q.x1 && p.y1 < q.y2 && q.y1 < p.y2), `${a.from} / ${b.from}`);
+          assert(!(p.y1 === p.y2 && q.y1 === q.y2 && p.y1 === q.y1 && p.x1 < q.x2 && q.x1 < p.x2), `${a.from} / ${b.from}`);
+        }
+      }
+    }
+  }
+});
+
+Deno.test("arbre : no dependency is lost, each is a line, a tag or said by its frame (real rules)", () => {
+  const lay = layoutTree(rules), at = placeTree(lay, SIZES);
+  const frameOf = new Map(lay.nodes.map((n) => [n.id, n.frame]));
+  for (const u of rules.unlocks) {
+    for (const p of directParents(rules, u)) assert(frameOf.get(p) === u.id || at.paths.some((l) => l.from === p && l.to === u.id), `${p} > ${u.id}`);
+  }
+});
+
+Deno.test("arbre : nothing looks like it depends on what it does not (real rules)", () => {
+  const lay = layoutTree(rules);
+  const research = new Map(rules.unlocks.map((u) => [u.id, u]));
+  const inside = (frame: string) => lay.nodes.filter((n) => n.frame === frame && !n.build).map((n) => n.id);
+  const researches = (n: (typeof lay.nodes)[number]) => n.frame ? inside(n.frame) : [n.id];
+  const over = (a: { col: number; w: number }, n: { col: number; span: number }) => n.col < a.col + a.w && a.col < n.col + n.span;
+  // under a frame stands only what comes after it
+  for (const f of lay.frames) {
+    for (const n of lay.nodes.filter((n) => n.age === f.age && n.frame !== f.id && n.row >= f.row + f.rows && over({ col: f.col, w: f.cols }, n))) {
+      assert(researches(n).some((id) => inside(f.id).some((x) => ancestorsOf(rules, research.get(id)!).has(x))), `${n.id} under the frame of ${f.id}`);
+    }
+  }
+  // a tile right under a lone one is its child
+  for (const a of lay.nodes.filter((n) => !n.frame)) {
+    for (const n of lay.nodes.filter((n) => n.age === a.age && n.row === a.row + 1 && over({ col: a.col, w: a.span }, n))) {
+      assert(researches(n).some((id) => directParents(rules, research.get(id)!).includes(a.id)), `${n.id} right under ${a.id}`);
+    }
+  }
+});
+
+Deno.test("arbre : three zones in an age: harvest on top, frames side by side, the rest at the right", () => {
+  const lay = layoutTree(rules), at = (id: string) => lay.nodes.find((n) => n.id === id)!;
+  for (const age of new Set(lay.frames.map((f) => f.age))) {
+    const frames = lay.frames.filter((f) => f.age === age);
+    assertEquals(new Set(frames.map((f) => f.row)).size, 1, `tops of age ${age}`);
+    const right = Math.max(...frames.map((f) => f.col + f.cols));
+    for (const side of lay.others.filter((o) => o.age === age)) assert(side.col >= right);
+  }
+  const yard = lay.frames.find((f) => f.id === "cour_artisans")!;
+  for (const id of ["charbon", "terre_cuite", "mines", "goudron", "peche"]) assert(at(id).row < yard.row, id);
+  for (const id of ["brouette", "outils_fer"]) assert(at(id).col >= lay.others.find((o) => o.age === 2)!.col, id);
 });
 
 Deno.test("arbre : what a big building asks for (real rules)", () => {
@@ -267,7 +332,10 @@ Deno.test("cartes : découverte, en cours, possible, bloquée, avec la raison et
 
 Deno.test("cartes : ce qu'elle débloque, et ce qu'elle ouvre ensuite", () => {
   const find = (id: string) => rules.unlocks.find((u) => u.id === id)!;
-  const names = ["ironmine", "smelter_iron"].map((b) => rules.builds.find((x) => x.id === b)!.name);
+  const names = ["ironmine"].map((b) => rules.builds.find((x) => x.id === b)!.name);
+  // the bloomery is now opened by its own research, inside the craft yard
+  assertEquals(unlockedBy(rules, find("bas_fourneau"))[0], rules.builds.find((x) => x.id === "smelter_iron")!.name);
+  assert(unlockedBy(rules, find("mines")).some((t) => t.startsWith("Récolte : ")));
   // (les effets neufs « ores », « fed », « houses »... sont montrés tels quels par unlockedBy : à rédiger côté fenêtre)
   assertEquals(unlockedBy(rules, find("mines")).slice(0, names.length), names);
   assert(unlockedBy(rules, find("hotte")).join().includes("16 cases"));
