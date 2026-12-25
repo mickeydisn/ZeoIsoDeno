@@ -87,6 +87,29 @@ function recipeForm(ctx: Ctx, r: Row): Form {
 }
 
 // ---------- bâtiments ----------
+/** A growing building: its limits, then each kind of part with what it costs. */
+function growsParts(ctx: Ctx, g: Row): Node[] {
+  const kinds: Row[] = g.kinds ?? [];
+  const unlocks = (ctx.usable.unlocks ?? []).map((u: Row): [string, string] => [u.id, u.name]);
+  return [
+    h("div", { class: "sec" }, "Growth: parts the player orders"),
+    h("div", { class: "field-row" },
+      field("Shape", textField(ctx, g, "config"), "Config of the building editor."),
+      field("Most parts", numberField(ctx, g, "max", { min: 1 })),
+      field("Reach", numberField(ctx, g, "reach", { min: 1 }), "In tiles from the start.")),
+    ...kinds.flatMap((k) => [
+      h("div", { class: "hint" }, `Part: ${k.name}`),
+      field("Name", textField(ctx, k, "name")),
+      lazyStacks(ctx, k, "cost"),
+      h("div", { class: "field-row" },
+        field("Time", numberField(ctx, k, "seconds", { min: 0.5, step: 0.5 }), "Seconds to grow."),
+        field("Waits for", selectField(ctx, k, "unlock", unlocks, { blank: "Nothing" }))),
+      moreFields(ctx, k, ["name", "cost", "seconds", "unlock"], ["builds", "[]", "grows", "kinds", "[]"]),
+    ]),
+    moreFields(ctx, g, ["config", "max", "reach", "kinds"], ["builds", "[]", "grows"]),
+  ];
+}
+
 function buildForm(ctx: Ctx, r: Row): Form {
   const box = calcBox();
   const role = String(r.role ?? "other");
@@ -149,6 +172,7 @@ function buildForm(ctx: Ctx, r: Row): Form {
       },
     }, "＋ Make it a workshop"));
   }
+  if (r.grows) parts.push(...growsParts(ctx, r.grows));
   parts.push(
     h("div", { class: "field-row" },
       field("Maximum number", numberField(ctx, r, "max", { min: 1, optional: true }), "Empty: no limit."),
@@ -169,7 +193,7 @@ function buildForm(ctx: Ctx, r: Row): Form {
     kids.push(row("Cost in raw materials", stackLine(ctx, c?.raw)));
     box.replaceChildren(...kids);
   };
-  parts.push(h("div", { class: "sec" }, "Computed"), box, moreFields(ctx, r, ["id", "name", "building", "look", "cost", "role", "age", "seconds", "houses", "capacity", "max", "ageUp", "extractor", "workshop"], ["builds", "[]"]));
+  parts.push(h("div", { class: "sec" }, "Computed"), box, moreFields(ctx, r, ["id", "name", "building", "look", "cost", "role", "age", "seconds", "houses", "capacity", "max", "ageUp", "extractor", "workshop", "grows"], ["builds", "[]"]));
   return { el: h("div", { class: "form" }, ...parts), calc };
 }
 

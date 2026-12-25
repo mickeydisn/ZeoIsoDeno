@@ -6,7 +6,7 @@
 /** At zoom 1: the width of a letter (generous), the height of a line. */
 export const CHAR_W = 6.6, LINE_H = 13;
 /** From this zoom on every name is written; further out, only those that find room. */
-export const ALL_NAMES = 0.7;
+export const ALL_NAMES = 0.67;
 
 /** A name, never cut: on two lines, as even as its words allow, when it is long. */
 export function labelLines(name: string): string[] {

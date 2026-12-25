@@ -358,7 +358,7 @@ export class PlayController implements PlayContext, GameHost {
     }
     for (const e of events) if (e.type === "outingDone") screen.flyOuting(e.item);
     momentsSaid(events, this.session.state, rules).forEach((x) => screen.tell(x));
-    if (events.some((e) => e.type === "placed" || e.type === "built" || e.type === "dismantled" || e.type === "pathChanged" || e.type === "canalChanged" || e.type === "groundChanged")) this.syncBuilt(0, true);
+    if (events.some((e) => e.type === "placed" || e.type === "built" || e.type === "dismantled" || e.type === "pathChanged" || e.type === "canalChanged" || e.type === "groundChanged" || e.type === "grown")) this.syncBuilt(0, true);
     if (events.some((e) => e.type !== "refused")) screen.hud.render(this.session.state);
   }
 

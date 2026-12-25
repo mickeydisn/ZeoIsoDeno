@@ -236,7 +236,7 @@ const LABELS: Record<string, string> = {
   aura: "Aura", rite: "Rite", salvage: "Salvage", power: "Power", grid: "Grid", fuel: "Fuel", sun: "Solar",
   pole: "Pole", arm: "Arm", robots: "Robot carriers", upgrades: "Can become", reconvert: "Reconverts to",
   light: "Light", boost: "Boost", only: "Only these", herd: "Herd", haul: "Haul", school: "School",
-  planter: "Planter", extractor: "Post", workshop: "Workshop", inCap: "Input heap", outCap: "Output heap",
+  planter: "Planter", grows: "Growth", config: "Shape config", kinds: "Parts", steps: "Steps", target: "Grows on", bias: "Shape", targetFirst: "Targets first", extractor: "Post", workshop: "Workshop", inCap: "Input heap", outCap: "Output heap",
   byCap: "By-product heap", aux: "Extra input", shop: "Shop", fete: "Feast points", flag: "Flag", scout: "Scout",
   areas: "Areas", trader: "Trader", optional: "Optional (side way)", use: "Tool use", family: "Family",
   more: "More", reach: "Reach", color: "Colour", stack: "Stack size", effects: "Effects", auto: "Given automatically when",

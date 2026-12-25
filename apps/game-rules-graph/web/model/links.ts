@@ -61,6 +61,8 @@ export const LINK_FIELDS: LinkField[] = [
   { owner: "build", path: "herd.buy", shape: "stacks", other: "item", dir: "in", kind: "cost" },
   { owner: "build", path: "salvage", shape: "stacks", other: "item", dir: "out", kind: "gives" },
   { owner: "build", path: "stages.*.cost", shape: "stacks", other: "item", dir: "in", kind: "cost" },
+  { owner: "build", path: "grows.kinds.*.cost", shape: "stacks", other: "item", dir: "in", kind: "cost" },
+  { owner: "build", path: "grows.kinds.*.unlock", shape: "id", other: "unlock", dir: "in", kind: "requires" },
   { owner: "build", path: "near.of", shape: "id", other: "build", dir: "in", kind: "near" },
   { owner: "build", path: "planet", shape: "id", other: "planet", dir: "in", kind: "on" },
   // technologies (research)

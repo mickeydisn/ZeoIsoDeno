@@ -969,14 +969,14 @@
     },
     {
       "id": "grow_timber",
-      "name": "Maison en bois à agrandir",
+      "name": "Maison à agrandir",
       "building": "campement_a",
       "look": "hutte_a",
       "role": "house",
       "age": 2,
       "seconds": 10,
       "cost": [{ "id": "wood", "n": 10 }, { "id": "plank", "n": 6 }],
-      "houses": 1,
+      "houses": 2,
       "grows": {
         "config": "grow_timber",
         "max": 12,
@@ -1015,8 +1015,7 @@
             "steps": 2,
             "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 2 }],
             "seconds": 30,
-            "gives": { "beds": 2 },
-            "unlock": "maconnerie"
+            "gives": { "beds": 2 }
           }
         ]
       }

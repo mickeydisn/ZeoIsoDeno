@@ -92,6 +92,8 @@ const TITLES: Record<string, [string, string]> = {
   "build.herd.buy": ["Price of a pair of animals", "Pays for animals of"],
   "build.salvage": ["Salvaged from it", "Salvaged from"],
   "build.stages.*.cost": ["Cost of all the stages", "Needed for monument stages"],
+  "build.grows.kinds.*.cost": ["Cost of its parts", "Needed to grow buildings"],
+  "build.grows.kinds.*.unlock": ["Parts waiting for research", "Opens parts of"],
   "build.near.of": ["Must stand near", "Must be near it"],
   "build.planet": ["On the planet", "Buildings there"],
   "unlock.cost": ["Research cost", "Spent on research"],
@@ -283,6 +285,8 @@ function facts(src: CardSource, n: GraphNode, game: Obj): Card["facts"] {
         add("Cycle", seconds(w.seconds as number));
         add("Holds", `${num(w.inCap)} of each input, ${num(w.outCap)} made`);
       }
+      const grows = obj(e.grows);
+      add("Grows", grows && `by parts ordered by the player, at most ${num(grows.max)}, up to ${num(grows.reach)} tiles away`);
       const p = obj(e.planter);
       add("Planting", p && `${num(p.perMin)} a minute within ${num(p.radius)} tiles, grown in ${seconds(Number(p.grow))}`);
       const herd = obj(e.herd);
@@ -413,6 +417,19 @@ function extras(src: CardSource, n: GraphNode, game: Obj): Section[] {
   const out: Section[] = [];
   if (n.type === "build" && Array.isArray(n.entry.stages)) {
     (n.entry.stages as Obj[]).forEach((s, i) => out.push({ title: `Stage ${i + 1}: ${s.name}`, rows: stacks(src, s.cost) }));
+  }
+  // a growing building: each kind of part is drawn like a recipe of its own
+  const kinds = n.type === "build" ? obj(n.entry.grows)?.kinds : undefined;
+  if (Array.isArray(kinds) && kinds.length) {
+    const flows = (kinds as Obj[]).map((k): Flow => {
+      const gives = obj(k.gives);
+      const note = [gives?.beds ? `+${num(gives.beds)} beds` : "", gives?.capacity ? `+${num(gives.capacity)} pieces stored` : ""].filter(Boolean).join(", ");
+      const flow: Flow = { id: n.id, name: String(k.name), inputs: stacks(src, k.cost), outputs: [{ name: `1 ${k.name}`, ...(note ? { note } : {}) }] };
+      if (typeof k.seconds === "number") flow.seconds = k.seconds;
+      if (k.unlock) flow.needs = rel(src, `unlock:${k.unlock}`);
+      return flow;
+    });
+    out.push({ title: "Parts it can grow", flows });
   }
   if (n.type === "item") {
     const rows: Rel[] = [];

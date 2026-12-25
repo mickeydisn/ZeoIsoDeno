@@ -403,7 +403,7 @@
     },
     {
       "id": "grow_stone",
-      "name": "Maison-entrepôt de pierre",
+      "name": "Maison-entrepôt",
       "building": "campement_a",
       "look": "hutte_a",
       "role": "depot",
