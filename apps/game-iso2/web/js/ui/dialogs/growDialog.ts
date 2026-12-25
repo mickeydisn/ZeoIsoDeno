@@ -79,6 +79,7 @@ export class GrowDialog {
     if (what === "settings") return void (this.storeSettings = !this.storeSettings, this.redraw());
     if (what === "bring") return this.on.deposit(p.id, arg, count(s.inventory, arg));
     if (what === "limit") return this.edit(b, q, arg);
+    if (what === "takeall") return q.store.filter((x) => x.n > 0).forEach((x) => this.on.take(id, x.id, x.n));
     if (what === "crew") return this.on.set(id, { crew: crewClick(q.conf?.crew ?? s.citizens.filter((z) => z.job === id && !z.stuck).length, Number(arg)) });
     if (what === "tick") {
       const recipes = tickRecipe(tableRecipes(this.rules, s, q), arg);
@@ -91,7 +92,7 @@ export class GrowDialog {
 
   /** The limit clicked becomes a field, with a button for "no limit". Enter or leaving it sets it, Escape cancels. */
   private edit(b: HTMLElement, q: Placed, item: string): void {
-    const now = productLimits(this.state!, this.rules, q).find((l) => l.item === item)?.limit ?? null;
+    const now = productLimits(this.state!, this.rules, q, undefined, true).find((l) => l.item === item)?.limit ?? null;
     const name = `Limite de ${nameOf(this.rules, item).toLowerCase()}`;
     const input = h("input", { type: "number", min: "1", step: "1", value: now === null ? "" : String(now), placeholder: "∞", attrs: { "aria-label": name, inputmode: "numeric" } });
     let over = false;

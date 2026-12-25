@@ -1,16 +1,18 @@
 /// <reference lib="dom" />
 /**
  * The list of the window of a growing building: one row for each work part (what it takes and makes, the limit of each
- * product, its people, stop), then the kinds that could be added. Nothing unfolds: what a normal building window
- * offers is in the row, the rare things as small icons shown only when they apply.
+ * product, its people, stop), under a part with several recipes one line for each, then the kinds that could be added.
+ * Nothing unfolds and nothing moves: what a normal building window offers is in the row, the rare things as small icons
+ * in places of their own, shown only when they apply.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import { isOff, placesOf, priorityOf } from "@iso-engine/game/conf.ts";
 import { extractorOf, levelSpeed, planterOf } from "@iso-engine/game/levels.ts";
 import { productLimits } from "@iso-engine/game/limits.ts";
 import { nameOf, say } from "@iso-engine/game/rules.ts";
-import { intakeOf, tableRecipes } from "@iso-engine/game/tableWork.ts";
+import { intakeOf, tableBuilds, tableRecipes } from "@iso-engine/game/tableWork.ts";
 import { postOffer } from "@iso-engine/game/tools.ts";
+import { missingInput } from "@iso-engine/game/workshops.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import type { Placed } from "@iso-engine/game/types.ts";
 import { flowsNow } from "../../../../../../libs/web/gameUi/flowsNow.ts";
@@ -18,7 +20,7 @@ import { kindColor } from "../../../../../../libs/web/gameUi/growZones.ts";
 import { beastRows, buildingExtras } from "../../../../../../libs/web/gameUi/build/buildingExtras.ts";
 import { repairOf, runFix, shortWhy } from "../../../../../../libs/web/gameUi/repair.ts";
 import { icon, type IconName } from "../icons.ts";
-import { limitText } from "./growOrder.ts";
+import { limitText, tickRecipe } from "./growOrder.ts";
 import { closedWhy, costs, gives, type GrowView, item, man, sumUnits } from "./growView.ts";
 
 const PRIORITY = ["basse", "normale", "haute"];
@@ -51,25 +53,18 @@ const limit = (v: GrowView, id: string, have: number, max: number | null, enough
 /** What goes in, what comes out, the pace, and what is wrong. */
 function make(v: GrowView, q: Placed): HTMLElement {
   const def = v.rules.builds.find((b) => b.id === q.build)!, f = flowsNow(v.s, v.rules).buildings.find((b) => b.id === q.id);
-  const w = intakeOf(v.rules, q), ex = extractorOf(def, q) ?? planterOf(def, q), speed = levelSpeed(def, q), off = isOff(q);
+  const w = severalRecipes(v, q) ? undefined : intakeOf(v.rules, q), ex = extractorOf(def, q) ?? planterOf(def, q), speed = levelSpeed(def, q), off = isOff(q);
   const limits = new Map(productLimits(v.s, v.rules, q).map((l) => [l.item, l]));
   const held = (list: { id: string; n: number }[], id: string) => list.find((x) => x.id === id)?.n ?? 0;
-  const inputs = (w?.in ?? []).map((i) => {
-    const have = held(q.input, i.id), cap = w!.caps?.[i.id] ?? w!.inCap, bag = count(v.s.inventory, i.id);
-    const title = `${nameOf(v.rules, i.id)} ${have} / ${cap}${bag ? " : poser du sac" : ""}`;
-    return h("button", { type: "button", class: `i2-grow-in${have < i.n ? " short" : ""}`, title, attrs: { "aria-label": title }, disabled: !bag, dataset: { pour: i.id } }, item(v.rules, i.id, "small", title));
-  });
+  const inputs = (w?.in ?? []).map((i) => input(v, q, i.id, i.n, w!.caps?.[i.id] ?? w!.inCap));
   const product = (id: string, picture: HTMLElement) => {
     const l = limits.get(id);
     return h("span", { class: "i2-grow-out" }, picture, ...(l ? [limit(v, id, l.have, l.limit, l.enough)] : []));
   };
-  const recipes = def.tableOf ? tableRecipes(v.rules, v.s, q) : [];
-  const outputs = def.tableOf
-    ? recipes.map((r) => {
-      const title = `${r.name}${r.on ? r.now ? " : en cours" : " : fabriqué" : ""}`;
-      const tick = h("button", { type: "button", class: `i2-grow-tick${r.on ? " on" : ""}`, title, attrs: { "aria-label": title, "aria-pressed": String(r.on) }, dataset: { do: `tick:${r.id}` } }, item(v.rules, r.item, "", title));
-      return r.on ? product(r.item, tick) : tick;
-    })
+  // several recipes: each has its own line under the row (recipeLines)
+  const several = severalRecipes(v, q);
+  const outputs = several
+    ? []
     : def.workshop
     ? def.workshop.out.map((o) => product(o.id, item(v.rules, o.id)))
     : def.extractor
@@ -81,17 +76,17 @@ function make(v: GrowView, q: Placed): HTMLElement {
     ...(ex ? [`à ${ex.radius} tuiles`] : []),
     ...(!def.workshop && !def.extractor && !ex ? [kind?.text ?? def.name] : []),
   ].join(" · ");
-  const line: HTMLElement[] = [h("em", { title: speed > 1 ? `vitesse +${Math.round((speed - 1) * 100)} %` : "" }, pace)];
+  const line: HTMLElement[] = [h("em", { class: "rate", title: speed > 1 ? `${pace} (vitesse +${Math.round((speed - 1) * 100)} %)` : pace }, pace)];
   if (!off) {
     const nobody = q.conf?.crew === 0 && placesOf(def, q) > 0, why = nobody ? null : f?.why;
-    if (nobody) line.push(h("em", { class: "warn" }, "Personne n'y travaille"));
+    if (nobody) line.push(h("em", { class: "warn", title: "Personne n'y travaille" }, "Personne n'y travaille"));
     else if (why) {
       const full = say(v.rules, why.code, why.vars), calm = why.code === "enough_stock";
       // a limit reached is what was asked: said calmly
       line.push(h("em", { class: calm ? "calm" : "warn", title: full }, calm ? full : shortWhy(v.rules, def, f!)));
       const repair = calm ? null : repairOf(v.s, v.rules, f!, q);
       if (repair) {
-        line.push(h("button", { type: "button", class: "i2-grow-fix", onclick: () => {
+        line.push(h("button", { type: "button", class: "i2-grow-fix", title: repair.label, onclick: () => {
           runFix(repair.fix, v.on);
           // what is now in hand is used on the ground: the window leaves the way
           if (repair.fix.do === "build" || repair.fix.do === "path") v.close();
@@ -99,17 +94,51 @@ function make(v: GrowView, q: Placed): HTMLElement {
       }
     }
   }
-  return h("div", { class: "i2-grow-make" }, ...inputs, ...(inputs.length && outputs.length ? [h("span", { class: "i2-grow-arrow" }, "→")] : []), ...outputs, h("div", { class: "i2-grow-pace" }, ...line));
+  const products = [...inputs, ...(inputs.length && outputs.length ? [h("span", { class: "i2-grow-arrow" }, "→")] : []), ...outputs];
+  return h("div", { class: "i2-grow-make" }, ...(severalRecipes(v, q) ? [] : [h("div", { class: "i2-grow-goods" }, ...products)]), h("div", { class: "i2-grow-pace" }, ...line));
 }
 
-/** The rare things of a part: taking its products, its beasts, giving a tool, upgrade, priority. */
-function tools(v: GrowView, q: Placed): HTMLElement[] {
-  const def = v.rules.builds.find((b) => b.id === q.build)!, act = (a: Parameters<GrowView["on"]["act"]>[0]) => v.on.act(a);
-  const out: HTMLElement[] = q.store.filter((s) => s.n > 0).map((s) => {
-    const title = `Prendre ${s.n} ${nameOf(v.rules, s.id).toLowerCase()}`;
-    return mini(title, { empty: s.id }, icon("bag"), item(v.rules, s.id, "tiny", title));
+const severalRecipes = (v: GrowView, q: Placed): boolean => tableRecipes(v.rules, v.s, q).length > 1;
+
+/** A material: what the part holds of it in its title, a click pours it from the bag. */
+function input(v: GrowView, q: Placed, id: string, n: number, cap: number, batch = false): HTMLElement {
+  const have = q.input.find((x) => x.id === id)?.n ?? 0, bag = count(v.s.inventory, id);
+  const title = `${nameOf(v.rules, id)}${batch ? ` : ${n} par fournée,` : ""} ${have} / ${cap}${bag ? " : poser du sac" : ""}`;
+  return h("button", { type: "button", class: `i2-grow-in${have < n ? " short" : ""}`, title, attrs: { "aria-label": title }, disabled: !bag, dataset: { pour: id } },
+    item(v.rules, id, "small", title), ...(batch ? [h("span", {}, String(n))] : []));
+}
+
+/**
+ * One line for each recipe of the part's table, ticked or not, always in the same order: tick, picture, name,
+ * materials of a batch, stock and limit, state. Every cell is there with a size of its own, so nothing moves.
+ */
+function recipeLines(v: GrowView, q: Placed): HTMLElement[] {
+  const recipes = tableRecipes(v.rules, v.s, q);
+  if (recipes.length < 2) return [];
+  const limits = new Map(productLimits(v.s, v.rules, q, undefined, true).map((l) => [l.item, l]));
+  const builds = tableBuilds(v.rules, q), intake = intakeOf(v.rules, q);
+  return recipes.map((r) => {
+    const w = builds.find((b) => b.id.endsWith(`~${r.id}`))!.workshop!, l = limits.get(r.item)!;
+    const last = r.on && !tickRecipe(recipes, r.id), lacking = missingInput(q, w);
+    const title = last ? `${r.name} : la dernière recette cochée, coche-en une autre avant` : `${r.name} : ${r.on ? "ne plus fabriquer" : "fabriquer"}`;
+    const state = r.on && l.enough ? "limite atteinte" : lacking ? `il manque ${nameOf(v.rules, lacking).toLowerCase()}` : r.now && !isOff(q) ? "en cours" : "";
+    return h("div", { class: `i2-grow-recipe${r.on ? "" : " unticked"}`, dataset: { recipe: r.id } },
+      h("span", { class: "i2-grow-edge", style: { background: kindColor(v.g, q.part!.kind) } }),
+      h("button", { type: "button", class: "i2-grow-tick", title, attrs: { "aria-label": title, "aria-pressed": String(r.on), "aria-disabled": String(last) }, dataset: { do: `tick:${r.id}` } },
+        h("i", { class: `i2-grow-box${r.on ? " on" : ""}` }), item(v.rules, r.item, "small", r.name), h("span", {}, r.name)),
+      h("span", { class: "i2-grow-needs" }, ...w.in.map((i) => input(v, q, i.id, i.n, intake?.caps?.[i.id] ?? w.inCap, true))),
+      limit(v, r.item, l.have, l.limit, r.on && l.enough),
+      h("span", { class: "i2-grow-state", title: state }, state));
   });
-  // the buttons of a normal building's window, as icons; its lines, in one tooltip
+}
+
+/** The rare things of a part, each in its place: take, tool or notes, upgrade or catch, reconvert or buy, priority. */
+function tools(v: GrowView, q: Placed, run: HTMLElement): HTMLElement[] {
+  const def = v.rules.builds.find((b) => b.id === q.build)!, act = (a: Parameters<GrowView["on"]["act"]>[0]) => v.on.act(a);
+  const at: Record<string, HTMLElement> = {};
+  const held = q.store.filter((s) => s.n > 0);
+  if (held.length) at.take = mini(`Prendre ${held.map((s) => `${s.n} ${nameOf(v.rules, s.id).toLowerCase()}`).join(", ")}`, { do: "takeall" }, icon("bag"));
+  // the buttons of a normal building's window, as icons; its lines, in a tooltip
   const rows = [...buildingExtras(v.s, v.rules, q, act), ...beastRows(v.s, v.rules, q, act)].filter((e) => !e.classList.contains("bx-level"));
   const lines: string[] = [];
   for (const e of rows) {
@@ -123,14 +152,19 @@ function tools(v: GrowView, q: Placed): HTMLElement[] {
     e.setAttribute("title", title);
     e.setAttribute("aria-label", title);
     e.replaceChildren(icon(EXTRA_ICON[what] ?? "plus"));
-    out.push(e);
+    at[what === "equip" ? "gear" : what === "upgrade" || what === "catch" ? "first" : "second"] = e;
   }
-  if (lines.length) out.push(h("span", { class: "i2-grow-mini info", title: lines.join("\n"), attrs: { role: "img", "aria-label": lines.join(". ") } }, icon("info")));
+  if (lines.length) {
+    const notes = lines.join("\n");
+    if (at.gear) at.gear.setAttribute("title", `${at.gear.getAttribute("title")}\n${notes}`);
+    else at.gear = h("span", { class: "i2-grow-mini info", title: notes, attrs: { role: "img", "aria-label": lines.join(". ") } }, icon("info"));
+  }
   if (placesOf(def, q) > 0) {
     const first = priorityOf(q), title = `Priorité ${PRIORITY[first]} : toucher pour changer`;
-    out.push(mini(title, { set: `priority:${(first + 1) % 3}` }, h("span", { class: `i2-grow-prio p${first}` }, h("i"), h("i"), h("i"))));
+    at.priority = mini(title, { set: `priority:${(first + 1) % 3}` }, h("span", { class: `i2-grow-prio p${first}` }, h("i"), h("i"), h("i")));
   }
-  return out;
+  at.run = run;
+  return ["take", "gear", "run", "first", "second", "priority"].map((slot) => h("span", { class: "i2-grow-slot", dataset: { slot } }, at[slot]));
 }
 
 /** One square per unit it may ever have (done, ordered) and the "+" that orders one. */
@@ -148,13 +182,15 @@ function squares(v: GrowView, q: Placed): HTMLElement {
 
 export function partRow(v: GrowView, q: Placed): HTMLElement {
   const def = v.rules.builds.find((b) => b.id === q.build)!, id = q.part!.kind, off = isOff(q), run = off ? "Reprendre" : "Arrêter";
-  return h("div", { class: `i2-grow-row${off ? " off" : ""}${v.picked === id ? " on" : ""}`, dataset: { part: String(q.id), kind: id } },
-    h("span", { class: "i2-grow-edge", style: { background: kindColor(v.g, id) } }),
-    h("div", { class: "i2-grow-name" }, h("b", {}, v.g.kinds.find((k) => k.id === id)?.name ?? def.name), squares(v, q)),
-    make(v, q),
-    crew(v, q),
-    h("div", { class: "i2-grow-tools" }, ...tools(v, q),
-      h("button", { type: "button", class: `i2-grow-run${off ? " off" : ""}`, title: run, attrs: { "aria-label": run }, dataset: { set: off ? "off:0" : "off:1" } })));
+  const stop = h("button", { type: "button", class: `i2-grow-run${off ? " off" : ""}`, title: run, attrs: { "aria-label": run }, dataset: { set: off ? "off:0" : "off:1" } });
+  return h("div", { class: `i2-grow-part${off ? " off" : ""}`, dataset: { part: String(q.id), kind: id } },
+    h("div", { class: `i2-grow-row${off ? " off" : ""}${v.picked === id ? " on" : ""}`, dataset: { kind: id } },
+      h("span", { class: "i2-grow-edge", style: { background: kindColor(v.g, id) } }),
+      h("div", { class: "i2-grow-name" }, h("b", {}, v.g.kinds.find((k) => k.id === id)?.name ?? def.name), squares(v, q)),
+      make(v, q),
+      crew(v, q),
+      h("div", { class: "i2-grow-tools" }, ...tools(v, q, stop))),
+    ...recipeLines(v, q));
 }
 
 /** The kinds not there yet, and those with no work: those that may still come one day. */

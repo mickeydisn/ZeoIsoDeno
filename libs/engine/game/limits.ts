@@ -5,7 +5,7 @@
  */
 import { route } from "./graph.ts";
 import { buildOf, nameOf } from "./rules.ts";
-import { tickedBuilds } from "./tableWork.ts";
+import { tableBuilds, tickedBuilds } from "./tableWork.ts";
 import { amountOf, why } from "./walking.ts";
 import type { BuildConfSet, GameState, Placed, Rules, Why } from "./types.ts";
 
@@ -64,10 +64,11 @@ export function limitWhy(rules: Rules, p: Placed): Why {
   return why("enough_stock", { list: list.join(", ") });
 }
 
-/** The products of a placed building and their limits, for its window. */
-export function productLimits(s: GameState, rules: Rules, p: Placed, linked: (a: number, b: number) => boolean = (a, b) => !!route(s, a, b, rules)): ProductLimit[] {
+/** The products of a placed building and their limits, for its window. `all`: those of the unticked recipes too. */
+export function productLimits(s: GameState, rules: Rules, p: Placed, linked: (a: number, b: number) => boolean = (a, b) => !!route(s, a, b, rules), all = false): ProductLimit[] {
   const table = !!buildOf(rules, p.build)?.tableOf;
-  return productsOf(rules, p).map((item) => ({ item, limit: limitOf(p, item), have: stockFor(s, rules, p, item, linked), enough: isStopped(p, item, table) }));
+  const items = all && table ? tableBuilds(rules, p).map((b) => b.workshop!.out[0].id) : productsOf(rules, p);
+  return items.map((item) => ({ item, limit: limitOf(p, item), have: stockFor(s, rules, p, item, linked), enough: isStopped(p, item, table) }));
 }
 
 /** The `set` of a `configure` action that gives `item` this limit (null: none). */

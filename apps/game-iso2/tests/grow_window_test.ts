@@ -1,10 +1,10 @@
 /** The window of a growing building, drawn over a small stand-in for the page: rows, recipes, limits, crew. */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
-import { newGame } from "../../../libs/engine/game/state.ts";
+import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import { newGrow } from "../../../libs/engine/game/growing.ts";
 import { partBuild, tableBuilds } from "../../../libs/engine/game/tableWork.ts";
-import type { Placed } from "../../../libs/engine/game/types.ts";
+import type { BuildConfSet, Placed } from "../../../libs/engine/game/types.ts";
 import { closedWhy } from "../web/js/ui/dialogs/growView.ts";
 import { crewClick, readLimit, tickRecipe } from "../web/js/ui/dialogs/growOrder.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
@@ -125,14 +125,44 @@ Deno.test("the window has one row for each work part, the gauges, and nothing th
 Deno.test("recipes are ticked one by one, and one stays", () => {
   assertEquals(tickRecipe([{ id: "a", on: true }, { id: "b", on: false }], "b"), ["a", "b"]);
   assertEquals(tickRecipe([{ id: "a", on: true }, { id: "b", on: false }], "a"), null);
-  const { part, click, calls, slab } = setup();
-  const ticks = part(101).all().filter((e) => e.dataset.do?.startsWith("tick:"));
-  assertEquals(ticks.length, tableBuilds(rules, slab).filter((b) => !rules.recipes.find((r) => b.id.endsWith(`~${r.id}`))!.needs).length);
-  assert(ticks.length > 1);
-  click(ticks[0]); // the only one ticked
+  const { s, d, part, click, calls, slab: kiln } = setup();
+  const lines = () => part(101).all().filter((e) => e.dataset.recipe);
+  const ids = () => lines().map((e) => e.dataset.recipe);
+  const all = tableBuilds(rules, kiln).map((b) => b.id.split("~")[1]).filter((id) => !rules.recipes.find((r) => r.id === id)!.needs);
+  assert(all.length > 1);
+  assertEquals(ids(), all);
+  const tick = (i: number) => lines()[i].all().find((e) => e.dataset.do?.startsWith("tick:"))!;
+  assertEquals(tick(0).attrs["aria-disabled"], "true");
+  click(tick(0)); // the only one ticked
   assertEquals(calls, []);
-  click(ticks[1]);
-  assertEquals((calls[0] as { set: { recipes: string[] } }).set.recipes.length, 2);
+  click(tick(1));
+  const recipes = (calls[0] as { set: { recipes: string[] } }).set.recipes;
+  assertEquals(recipes, all.slice(0, 2));
+  kiln.conf = { ...kiln.conf, recipes };
+  s.time += 2;
+  d.render(s);
+  assertEquals(ids(), all);
+  assertEquals(tick(0).attrs["aria-disabled"], "false");
+});
+
+Deno.test("an unticked recipe shows its limit, and unticking keeps it", () => {
+  const { s, d, part, click, calls, slab: kiln } = setup();
+  const second = () => part(101).all().filter((e) => e.dataset.recipe)[1];
+  const limit = () => second().all().find((e) => e.dataset.do?.startsWith("limit:"))!;
+  const made = limit().dataset.do!.split(":")[1];
+  assert(second().classList.contains("unticked"));
+  click(limit());
+  const input = second().all().find((e) => e.tag === "input")!;
+  input.value = "30";
+  input.fire("keydown", { key: "Enter" });
+  const set = (calls[0] as { set: BuildConfSet }).set;
+  const run = (more: BuildConfSet) => reduce(s, { type: "configure", id: kiln.id, set: more }, rules).state;
+  let after = run(set);
+  const first = tableBuilds(rules, kiln)[0].id.split("~")[1], other = second().dataset.recipe!;
+  for (const recipes of [[first, other], [first]]) after = reduce(after, { type: "configure", id: kiln.id, set: { recipes } }, rules).state;
+  assertEquals(after.placed.find((p) => p.id === kiln.id)!.conf!.stopAts, { [made]: 30 });
+  d.render(after);
+  assertEquals(limit().textContent, "0 / 30");
 });
 
 Deno.test("a product's limit is typed in its place; Enter sets it, Escape does not, the redraw leaves the field", () => {
