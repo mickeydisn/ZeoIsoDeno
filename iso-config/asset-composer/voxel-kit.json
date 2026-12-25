@@ -164,6 +164,12 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-craft2_path.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-craft2_ropewalk_sign.png": {
       "scale": 1,
       "offset_x": 0,
@@ -5544,6 +5550,131 @@
       ]
     },
     {
+      "name": "3d-craft2_path",
+      "rows": [
+        {
+          "file": "3d-craft2_path.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_path.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-craft2_ropewalk_sign",
       "rows": [
         {
@@ -6604,6 +6735,126 @@
         {
           "file": "3d-craft2_smelter_sign.png",
           "index": 95,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 96,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 97,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 98,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 99,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 100,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 101,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 102,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 103,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 104,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 105,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 106,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 107,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 108,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 109,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 110,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 111,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 112,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 113,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 114,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 115,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 116,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 117,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 118,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_smelter_sign.png",
+          "index": 119,
           "cells": []
         }
       ]
@@ -7764,6 +8015,126 @@
         {
           "file": "3d-craft2_tarpit_sign.png",
           "index": 71,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 72,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 73,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 74,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 75,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 76,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 77,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 78,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 79,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 80,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 81,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 82,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 83,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 84,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 85,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 86,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 87,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 88,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 89,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 90,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 91,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 92,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 93,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 94,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_tarpit_sign.png",
+          "index": 95,
           "cells": []
         }
       ]
