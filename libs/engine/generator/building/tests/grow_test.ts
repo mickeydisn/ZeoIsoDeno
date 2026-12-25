@@ -148,3 +148,24 @@ Deno.test("grow: one worker is one tile, against the building or its yard, and t
     }
   }
 });
+
+Deno.test("grow: the sheets of the growing kits are as high as their last labelled row", () => {
+  // a sheet shorter than its labels draws nothing for the last rows (a kit citing a model the builder does not load)
+  const root = new URL("../../../../../", import.meta.url);
+  const sheets = readConf("asset-manager") as Record<string, TypeAssetGroupConfig>;
+  const used = new Set(Object.values(readConf("building-config") as Record<string, { layers?: Record<string, { kit?: string }> }>)
+    .flatMap((c) => Object.values(c.layers ?? {}).map((l) => l.kit ?? "")));
+  const kits = Object.keys(readConf("asset-voxel-building-kit")).filter((k) => /^(craft|harvest)\d/.test(k) || used.has(k));
+  const short: string[] = [];
+  for (const kit of kits) {
+    const sheet = sheets[`3d-${kit}`];
+    if (!sheet) continue;
+    const need = (Math.max(...sheet.images!.map((i) => i.row!)) + 1) * sheet.imgHeight!;
+    for (const dir of ["asset-gen", "asset-opti"]) {
+      // the height in a PNG's header
+      const height = new DataView(Deno.readFileSync(new URL(`img/${dir}/${sheet.src}`, root)).buffer).getUint32(20);
+      if (height < need) short.push(`${dir}/${sheet.src}: ${height} px, labels need ${need}`);
+    }
+  }
+  assertEquals(short, []);
+});

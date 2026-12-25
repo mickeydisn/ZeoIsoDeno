@@ -95,6 +95,7 @@
     ["worker_out", "worker_out"],
     ["FP_in", "worker_out"],
     ["0_all", "worker_out"],
+    ["H_out", "worker_out"],
     ["X", "worker_out"]
   ],
   "retryUnresolved": 3
