@@ -4,7 +4,7 @@ import type { LayoutTile } from "../../../libs/engine/generator/building/village
 import type { GameState } from "../../../libs/engine/game/types.ts";
 import { Growings } from "../web/js/play/growings.ts";
 import { LONGEST, SHORTEST, waveAt, waveSeconds } from "../web/js/play/wave.ts";
-import { addUnit, dropUnit, moveUnit } from "../web/js/ui/dialogs/growDialog.ts";
+import { addUnit, dropUnit } from "../web/js/ui/dialogs/growOrder.ts";
 
 const cfg = { id: "c", startTileOptions: [{ name: "a", face: [], variants: [{ assets: [{ key: "house_x" }] }] }], listFaceKey: [], layers: {} } as unknown as BuildingConfig;
 const state = (n: number) => ({
@@ -63,6 +63,5 @@ Deno.test("each ring closes the building round the tiles grown so far", () => {
 Deno.test("the order keeps the player's order", () => {
   const u = addUnit(addUnit(addUnit([], "a"), "a"), "b");
   assertEquals(u, [{ kind: "a", n: 2 }, { kind: "b", n: 1 }]);
-  assertEquals(moveUnit(u, 1, -1), [{ kind: "b", n: 1 }, { kind: "a", n: 2 }]);
   assertEquals(dropUnit(u, 1), [{ kind: "a", n: 2 }]);
 });
