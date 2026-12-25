@@ -1,0 +1,345 @@
+/**
+ * The "harvest" kit: the parts of the harvest camp of age 1 (the growing building grow_harvest). One base for all the
+ * kinds (trampled ground of its own colour, posts and a rail on the outer sides, a lean-to here and there) and, for
+ * each `kind`, its own things, taken from the single posts (kits/age1More.ts).
+ *
+ * A tile alone is a whole work place. Side by side, the ground runs on, the things of the edges line up and the
+ * middle stays a work area: what is not an outer side reaches the edge of the tile.
+ */
+import { modelPrims } from "../../../asset/voxelEnv/generate.ts";
+import { pick, subRng } from "../../../asset/voxelEnv/params.ts";
+import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
+import type { ParamTree, TileShape } from "../types.ts";
+import type { BuildingArchetype, KitContext } from "./kit.ts";
+import { log, rock, rod } from "./camp.ts";
+import { box, cyl, type Rng, turned } from "./hameauOutils.ts";
+import { basket, sheaf } from "./age1More.ts";
+
+type Kind = "yard" | "camp" | "gatherer" | "stonepicker" | "fibrepicker" | "rootpicker" | "hunter" | "trapper";
+
+const HALF = 0.5;
+const POST = 0.62;
+
+/** The things of one kind: `edge` stands along the north side (x from -0.5 to 0.5), `heart` in the middle. */
+interface Things {
+  ground: string;
+  speck: string;
+  roof: [string, string];
+  edge: (rng: Rng) => Primitive[];
+  /** Where the edge is tall: what stands on the other outer sides, so the place stays open to the eye. */
+  low?: (rng: Rng) => Primitive[];
+  heart: (rng: Rng) => Primitive[];
+}
+
+const moved = (prims: Primitive[], x: number, y: number): Primitive[] =>
+  prims.map((p) => {
+    const [px, py, pz] = p.pos ?? [0, 0, 0];
+    return { ...p, pos: [px + x, py + y, pz] as Vec3 };
+  });
+
+/** Split logs in a stack lying along x, their pale ends shown. */
+function logStack(x: number, y: number, len: number, rows: number): Primitive[] {
+  const out: Primitive[] = [], r = 0.058;
+  for (let row = 0; row < rows; row++) {
+    for (let i = 0; i < 3 - row; i++) {
+      const py = y + (i - (2 - row) / 2) * 2 * r, z = r + row * r * 1.7;
+      out.push(...log([x - len / 2, py, z], [x + len / 2, py, z], r, "bark", "cut"));
+    }
+  }
+  return out;
+}
+
+/** A chopping block with its axe. */
+const block = (x: number, y: number): Primitive[] => [
+  cyl("bark", 0.15, 0.2, x, y, 0, 10, 0.135), cyl("cut", 0.125, 0.012, x, y, 0.2, 10), cyl("ring", 0.07, 0.016, x, y, 0.2, 10),
+  rod([x, y, 0.25], [x + 0.2, y + 0.07, 0.55], 0.022, 0.018, "polePale", 6), box("flint", 0.17, 0.06, 0.11, x - 0.015, y, 0.2), box("iron", 0.04, 0.07, 0.12, x - 0.1, y - 0.005, 0.2),
+];
+
+/** A squared block of stone. */
+const cutStone = (x: number, y: number, z: number, s: number, rz: number, role = "block"): Primitive[] => [
+  box(role, s, s * 0.8, s * 0.62, x, y, z, rz), box("blockHi", s * 0.82, s * 0.62, 0.014, x, y, z + s * 0.62, rz),
+];
+
+/** A frame of two forked posts and a bar, from x0 to x1. */
+const frame = (x0: number, x1: number, y: number, h: number): Primitive[] => [
+  rod([x0, y, 0], [x0, y, h + 0.04], 0.028, 0.022, "pole", 6), rod([x1, y, 0], [x1, y, h + 0.04], 0.028, 0.022, "pole", 6),
+  rod([x0 - 0.04, y, h], [x1 + 0.04, y, h], 0.018, 0.018, "polePale", 5),
+];
+
+/** A hide laced inside a square frame, standing, facing north and south. */
+function stretched(x: number, y: number, w: number, h: number, role: string): Primitive[] {
+  const a = x - w / 2, b = x + w / 2, out: Primitive[] = [];
+  for (const px of [a, b]) out.push(rod([px, y, 0], [px, y, h + 0.1], 0.022, 0.018, "polePale", 6));
+  for (const z of [0.1, h + 0.05]) out.push(rod([a - 0.04, y, z], [b + 0.04, y, z], 0.018, 0.018, "polePale", 5));
+  out.push(box(role, w * 0.7, 0.026, (h - 0.05) * 0.78, x, y, 0.18), box(role, w * 0.86, 0.022, 0.05, x, y, 0.17), box(role, w * 0.86, 0.022, 0.05, x, y, h * 0.93));
+  out.push(box("hideSpot", w * 0.22, 0.032, h * 0.3, x + w * 0.05, y, 0.1 + h * 0.3));
+  return out;
+}
+
+/** Spears standing against a rail. */
+const spears = (x: number, y: number): Primitive[] => {
+  const out: Primitive[] = [];
+  for (let i = 0; i < 3; i++) {
+    const px = x + i * 0.09;
+    out.push(rod([px, y + 0.06, 0], [px, y - 0.03, 0.78], 0.012, 0.01, "polePale", 5), rod([px, y - 0.03, 0.78], [px, y - 0.046, 0.92], 0.034, 0.002, "flint", 4));
+  }
+  return out;
+};
+
+/** A wicker trap: a long basket of hoops and rods, its mouth open. */
+function trap(x: number, y: number, a: number): Primitive[] {
+  const out: Primitive[] = [];
+  const hoop = (px: number, r: number) => {
+    for (let i = 0; i < 8; i++) {
+      const p = (i / 8) * Math.PI * 2, q = ((i + 1) / 8) * Math.PI * 2;
+      out.push(rod([px, Math.cos(p) * r, r + Math.sin(p) * r], [px, Math.cos(q) * r, r + Math.sin(q) * r], 0.012, 0.012, "wickerDark", 4));
+    }
+  };
+  [[-0.16, 0.11], [-0.02, 0.1], [0.11, 0.07]].forEach(([px, r]) => hoop(px, r));
+  for (let i = 0; i < 7; i++) {
+    const p = (i / 7) * Math.PI * 2;
+    out.push(rod([-0.16, Math.cos(p) * 0.11, 0.11 + Math.sin(p) * 0.11], [0.2, 0, 0.07], 0.009, 0.009, "wicker", 4));
+  }
+  return moved(turned(out, a), x, y);
+}
+
+/** A root: an orange taper lying, a tuft of leaves at its head. */
+const root = (x: number, y: number, z: number, a: number, rng: Rng): Primitive[] => [
+  rod([x, y, z], [x + Math.cos(a) * 0.15, y + Math.sin(a) * 0.15, z], 0.04, 0.008, rng() < 0.35 ? "rootB" : "root", 6),
+  rock("leaf", x - Math.cos(a) * 0.02, y - Math.sin(a) * 0.02, z + 0.015, 0.035, 0.035, 0.03, rng, 0.3, 0),
+];
+
+/** A basket heaped with roots. */
+const rootBasket = (x: number, y: number, rng: Rng): Primitive[] => [
+  ...basket(x, y, 0.16, 0.18, "dirt"),
+  ...Array.from({ length: 7 }, (_, i) => root(x - 0.05 + (rng() - 0.5) * 0.1, y + (rng() - 0.5) * 0.14, 0.2 + i * 0.008, rng() * 6.28, rng)).flat(),
+];
+
+/** A raised bed of dug earth with its row of leaves. */
+function bed(x: number, y: number, len: number, rng: Rng): Primitive[] {
+  const out: Primitive[] = [box("dirt", len, 0.17, 0.06, x, y, 0)];
+  const n = Math.max(2, Math.round(len / 0.19));
+  for (let i = 0; i < n; i++) {
+    const px = x - len / 2 + (len * (i + 0.5)) / n;
+    out.push(cyl("root", 0.032, 0.045, px, y, 0.05, 6), rock("leaf", px, y, 0.15, 0.07, 0.07, 0.065, rng, 0.35, 0), rock("leafB", px + 0.03, y + 0.02, 0.19, 0.04, 0.04, 0.04, rng, 0.35, 0));
+  }
+  return out;
+}
+
+const THINGS: Record<Exclude<Kind, "camp" | "yard">, Things> = {
+  gatherer: {
+    ground: "sawdust", speck: "cut", roof: ["thatch", "thatchB"],
+    edge: (rng) => [...logStack(-0.14 + rng() * 0.08, -0.29, 0.5, 3), ...logStack(0.33, -0.3, 0.24, 2)],
+    heart: (rng) => [...block(-0.1, -0.02), ...log([0.08, 0.2, 0.05], [0.32, 0.06 + rng() * 0.1, 0.05], 0.05, "bark", "cut"), ...log([-0.3, 0.22, 0.045], [-0.04, 0.27, 0.045], 0.045, "bark", "cut")],
+  },
+  stonepicker: {
+    ground: "gravel", speck: "stoneDark", roof: ["hide", "hideB"],
+    edge: (rng) => [
+      ...cutStone(-0.32, -0.32, 0, 0.24, 0.05), ...cutStone(-0.06, -0.33, 0, 0.23, -0.06), ...cutStone(-0.2, -0.32, 0.15, 0.22, 0.1, "blockB"),
+      ...[[0.2, -0.3, 0.1], [0.36, -0.32, 0.085], [0.28, -0.27, 0.075]].map(([x, y, r], i) => rock(i % 2 ? "stone" : "stoneHi", x, y, i === 2 ? 0.17 : r * 0.7, r, r, r * 0.85, rng)),
+    ],
+    heart: (rng) => [
+      ...Array.from({ length: 8 }, (_, i) => rock(["stone", "stoneHi", "stoneDark"][i % 3], -0.02 + (rng() - 0.5) * 0.3, (rng() - 0.5) * 0.26, i < 5 ? 0.06 : 0.15, 0.09, 0.085, 0.07, rng)),
+      ...cutStone(0.26, 0.18, 0, 0.19, 0.5),
+      rod([-0.32, 0.24, 0.03], [-0.08, 0.3, 0.03], 0.016, 0.016, "polePale", 5), rock("flint", -0.33, 0.235, 0.05, 0.06, 0.045, 0.045, rng, 0.1, 0),
+    ],
+  },
+  fibrepicker: {
+    ground: "litter", speck: "straw", roof: ["straw", "strawB"],
+    low: (rng) => [...sheaf([-0.36, -0.32, 0.07], [0.3, 0.02, 0], 0.09, rng), ...basket(0.26, -0.32, 0.1, 0.13, "straw")],
+    edge: (rng) => [
+      ...frame(-0.42, 0.42, -0.3, 0.58),
+      ...[-0.27, -0.02, 0.24].flatMap((x) => sheaf([x, -0.29, 0.52], [0, 0.03, -0.36], 0.11, rng)),
+    ],
+    heart: (rng) => [
+      ...sheaf([-0.2, 0.02, 0.07], [0.42, 0.04, 0], 0.12, rng), ...sheaf([-0.12, 0.2, 0.07], [0.4, -0.04, 0], 0.1, rng),
+      ...basket(0.27, -0.08, 0.13, 0.17, "straw"),
+    ],
+  },
+  rootpicker: {
+    ground: "soil", speck: "dirt", roof: ["thatch", "thatchB"],
+    edge: (rng) => [...bed(0, -0.33, 0.78, rng), ...bed(0, -0.12, 0.66, rng)],
+    heart: (rng) => [
+      ...rootBasket(0.15, 0.13, rng), ...rootBasket(-0.2, 0.2, rng),
+      ...root(-0.04, -0.02, 0.04, 0.4, rng), ...root(0.3, -0.08, 0.04, 2.4, rng),
+      rod([-0.34, -0.02, 0], [-0.24, -0.08, 0.5], 0.016, 0.014, "polePale", 5),
+    ],
+  },
+  hunter: {
+    ground: "trodden", speck: "bone", roof: ["hide", "hideC"],
+    low: (rng) => [...log([-0.36, -0.33, 0.045], [0, -0.33, 0.045], 0.045, "bark", "cut"), rock("meat", 0.22, -0.31, 0.06, 0.1, 0.07, 0.06, rng, 0.12), rod([0.27, -0.31, 0.06], [0.4, -0.31, 0.06], 0.016, 0.022, "bone", 5)],
+    edge: (rng) => [
+      ...frame(-0.4, 0.2, -0.3, 0.6),
+      ...[-0.29, -0.1, 0.09].flatMap((x, i) => [
+        rod([x, -0.3, 0.6], [x, -0.3, 0.52], 0.007, 0.007, "rope", 4),
+        rock("meat", x, -0.3, 0.4 - (i % 2) * 0.03, 0.075, 0.05, 0.13, rng, 0.1),
+        rock("fat", x + 0.012, -0.275, 0.44 - (i % 2) * 0.03, 0.03, 0.028, 0.05, rng, 0.1, 0),
+      ]),
+      ...spears(0.27, -0.34),
+    ],
+    heart: (rng) => [
+      cyl("ash", 0.15, 0.014, -0.05, 0.05, 0, 10),
+      ...Array.from({ length: 7 }, (_, i) => rock("stone", -0.05 + 0.15 * Math.cos(i * 0.9), 0.05 + 0.15 * Math.sin(i * 0.9), 0.025, 0.038, 0.038, 0.03, rng)),
+      cyl("fire", 0.06, 0.17, -0.05, 0.05, 0.01, 5, 0.004), cyl("flame", 0.032, 0.11, -0.025, 0.07, 0.01, 4, 0.003),
+      rock("meat", 0.25, 0.2, 0.05, 0.11, 0.07, 0.055, rng, 0.12), rod([0.3, 0.2, 0.05], [0.42, 0.2, 0.05], 0.018, 0.024, "bone", 5),
+    ],
+  },
+  trapper: {
+    ground: "trodden", speck: "fur", roof: ["fur", "furB"],
+    low: (rng) => [...trap(-0.18, -0.32, 0.1), rock("pelt", 0.24, -0.32, 0.03, 0.15, 0.09, 0.03, rng, 0.3)],
+    edge: () => [...stretched(-0.22, -0.3, 0.44, 0.55, "pelt"), ...stretched(0.27, -0.3, 0.38, 0.46, "peltB")],
+    heart: (rng) => [
+      ...trap(-0.14, 0.02, 0.5), ...trap(0.2, 0.2, -0.7),
+      rock("pelt", 0.2, -0.04, 0.02, 0.17, 0.12, 0.02, rng, 0.3), rock("fur", -0.25, 0.26, 0.05, 0.13, 0.1, 0.07, rng, 0.25), rock("peltB", -0.22, 0.25, 0.11, 0.09, 0.07, 0.04, rng, 0.2),
+    ],
+  },
+};
+
+/** The trampled ground of the part, to the very edge where the part goes on. */
+function ground(t: Things, out: readonly boolean[], rng: Rng): Primitive[] {
+  const [n, e, s, w] = out.map((o) => o ? HALF - 0.07 : HALF);
+  const prims: Primitive[] = [box(t.ground, e + w, n + s, 0.016, (e - w) / 2, (s - n) / 2, 0)];
+  for (let i = 0; i < 16; i++) prims.push(rock(t.speck, -w + 0.04 + rng() * (e + w - 0.08), -n + 0.04 + rng() * (n + s - 0.08), 0.016, 0.022, 0.016, 0.008, rng, 0.2, 0));
+  return prims;
+}
+
+/** A lean-to against the north side: two tall posts at the back, a narrow roof sloping down behind them. */
+function leanTo([a, b]: [string, string], x0: number, x1: number, rng: Rng): Primitive[] {
+  const out: Primitive[] = [], n = Math.max(2, Math.round((x1 - x0) / 0.17)), w = (x1 - x0) / n;
+  for (const x of [x0 + 0.04, x1 - 0.04]) out.push(rod([x, -0.2, 0], [x, -0.2, 0.74], 0.028, 0.024, "pole", 6), rod([x, -0.46, 0], [x, -0.46, 0.64], 0.028, 0.024, "pole", 6));
+  out.push(rod([x0, -0.2, 0.72], [x1, -0.2, 0.72], 0.022, 0.022, "polePale", 5), rod([x0, -0.46, 0.62], [x1, -0.46, 0.62], 0.022, 0.022, "polePale", 5));
+  // flat enough to show its top from every side: the pictures have no underside
+  const tilt = Math.atan2(0.1, 0.26);
+  for (let i = 0; i < n; i++) {
+    out.push({ shape: "box", role: i % 2 ? b : a, size: [w * 1.04, 0.4, 0.035], pos: [x0 + w * (i + 0.5), -0.33, 0.66 + rng() * 0.02], rot: [tilt, 0, 0] });
+  }
+  return out;
+}
+
+/** The camp itself, before anything is grown: a tent of hides, its door on `door`, the fire and a bundle beside it. */
+function camp(rng: Rng, door: number): Primitive[] {
+  // drawn with the door north, then turned
+  const out: Primitive[] = [], ridge = 0.86, w = 0.36;
+  const side = (s: number, y0: number, y1: number, role: string): Primitive => ({
+    shape: "box", role, size: [Math.hypot(w, ridge), y1 - y0, 0.04], pos: [s * w / 2, (y0 + y1) / 2, ridge / 2 - 0.02], rot: [0, s * Math.atan2(ridge, w), 0],
+  });
+  for (const s of [-1, 1]) {
+    out.push(side(s, -0.2, 0.06, "hide"), side(s, 0.06, 0.28, "hideB"), side(s, 0.28, 0.44, "hideC"));
+    for (const y of [-0.22, 0.45]) out.push(rod([s * (w + 0.03), y, 0], [-s * 0.08, y, ridge + 0.18], 0.022, 0.015, "polePale", 6));
+  }
+  out.push(rod([0, -0.26, ridge], [0, 0.49, ridge], 0.026, 0.026, "pole", 6));
+  // the dark inside, seen from the door
+  out.push({ shape: "hull", role: "dark", planes: [[0, -1, 0, 0.12], [0, 1, 0, -0.08], [0, 0, -1, 0], [ridge, 0, w, ridge * w * 0.92], [-ridge, 0, w, ridge * w * 0.92]].map(([a, b, c, d]) => {
+    const l = Math.hypot(a, b, c);
+    return [a / l, b / l, c / l, d / l] as [number, number, number, number];
+  }) });
+  out.push(...basket(-0.4, -0.32, 0.09, 0.13, "straw"), ...logStack(0.36, -0.36, 0.2, 2));
+  for (let i = 0; i < 6; i++) out.push(rock("stone", 0.4 + 0.07 * Math.cos(i), 0.3 + 0.07 * Math.sin(i), 0.02, 0.03, 0.03, 0.025, rng));
+  return turned(out, door * Math.PI / 2);
+}
+
+/** A Voxel Environment model at (x, y), `k` times its size. */
+function plant(ctx: KitContext, name: string, x: number, y: number, k: number, rng: Rng): Primitive[] {
+  const conf = ctx.envModels[name];
+  if (!conf) return [];
+  return modelPrims(conf, Math.floor(rng() * 100000)).map((p) => {
+    const [px, py, pz] = p.pos ?? [0, 0, 0], [sx, sy, sz] = p.scale ?? [1, 1, 1];
+    return { ...p, role: `env.${name}.${p.role}`, pos: [x + px * k, y + py * k, pz * k] as Vec3, scale: [sx * k, sy * k, sz * k] as Vec3 };
+  });
+}
+
+const stump = (x: number, y: number, rng: Rng): Primitive[] => [
+  cyl("bark", 0.085, 0.1, x, y, 0, 9, 0.07), cyl("cut", 0.066, 0.012, x, y, 0.1, 9), cyl("ring", 0.035, 0.015, x, y, 0.1, 9),
+  rock("bark", x + 0.09, y + rng() * 0.04, 0.01, 0.05, 0.025, 0.02, rng, 0.2, 0),
+];
+
+/** Prints of the way people go, from side to side. */
+function track(rng: Rng): Primitive[] {
+  const a = rng() * Math.PI;
+  return turned(Array.from({ length: 6 }, (_, i) => rock("trodden", -0.42 + i * 0.17, (i % 2 ? 0.05 : -0.05) + (rng() - 0.5) * 0.04, 0.004, 0.06, 0.04, 0.008, rng, 0.25, 0)), a);
+}
+
+/** The open ground of the camp: trees, bushes, stumps, logs and a fire here and there, the middle left to walk. */
+function yardGround(rng: Rng, ctx: KitContext, out: readonly boolean[]): Primitive[] {
+  const prims: Primitive[] = track(rng);
+  // the things stand by a corner of the tile, toward an outer side when there is one
+  const outer = [0, 1, 2, 3].filter((s) => out[s]);
+  const side = outer.length ? outer[Math.floor(rng() * outer.length)] : Math.floor(rng() * 4);
+  const at = (prims: Primitive[]) => turned(prims, side * Math.PI / 2);
+  const x = rng() < 0.5 ? -0.22 : 0.22, what = rng();
+  const tuft = (px: number, py: number) => plant(ctx, rng() < 0.5 ? "fougere" : "bush_triangle", px, py, 0.55 + rng() * 0.2, rng);
+  if (what < 0.34) {
+    const tree = ["oak", "broadleaf", "pine_small", "small"][Math.floor(rng() * 4)];
+    prims.push(...at([...plant(ctx, tree, x, -0.24, tree === "small" ? 1.1 : 0.85, rng), ...tuft(-x, -0.3)]));
+  } else if (what < 0.55) prims.push(...at([...plant(ctx, "bush", x, -0.26, 0.8, rng), ...tuft(x * 0.3, -0.34), ...stump(-x, -0.2, rng)]));
+  else if (what < 0.7) prims.push(...at([...log([-0.26, -0.28, 0.055], [0.14, -0.32, 0.055], 0.055, "bark", "cut"), ...stump(0.3, -0.24, rng), ...tuft(-0.34, -0.14)]));
+  else if (what < 0.8) {
+    prims.push(cyl("ash", 0.11, 0.012, x, -0.18, 0, 10), cyl("fire", 0.045, 0.13, x, -0.18, 0.01, 5, 0.003), cyl("flame", 0.025, 0.08, x + 0.02, -0.17, 0.01, 4, 0.002));
+    for (let i = 0; i < 7; i++) prims.push(rock("stone", x + 0.11 * Math.cos(i * 0.9), -0.18 + 0.11 * Math.sin(i * 0.9), 0.02, 0.03, 0.03, 0.025, rng));
+    prims.push(...at(log([-x - 0.16, -0.3, 0.05], [-x + 0.14, -0.3, 0.05], 0.05, "bark", "cut")));
+  } else if (what < 0.92) prims.push(...at([...tuft(x, -0.3), ...tuft(x * 0.4, -0.36), rock("stoneDark", -x, -0.3, 0.04, 0.08, 0.07, 0.06, rng)]));
+  return prims;
+}
+
+function generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primitive[] {
+  const rng = subRng(ctx.seed, "harvest");
+  const kind = String(params.kind ?? "camp") as Kind;
+  const sides = shape.sides;
+  const out = sides.map((s) => s === "out" || s === "door");
+  if (kind === "yard") return yardGround(rng, ctx, out);
+  if (kind === "camp" || !THINGS[kind]) {
+    const door = Math.max(0, sides.indexOf("door"));
+    return [...ground({ ground: "trodden", speck: "stoneDark" } as Things, out, rng), ...camp(rng, door)];
+  }
+  const t = THINGS[kind];
+  const outer = [0, 1, 2, 3].filter((s) => out[s]);
+  const prims = ground(t, out, rng);
+  const q = (s: number) => s * Math.PI / 2;
+  // alone: a lean-to and its things on the north side; a corner and a wall: one now and then
+  const chance = outer.length === 4 ? 1 : outer.length === 2 ? 0.55 : outer.length === 1 ? 0.25 : 0;
+  const roofed = rng() < chance ? outer[Math.floor(rng() * outer.length)] : -1;
+  const roofSide = outer.length === 4 ? 0 : roofed;
+
+  if (outer.length === 4) {
+    prims.push(...t.edge(rng), ...moved(t.heart(rng), 0, 0.14), ...leanTo(t.roof, -0.42, 0.42, rng));
+    return prims;
+  }
+  // the tall things on one side only; the others are low or open
+  const tall = outer[Math.floor(rng() * outer.length)];
+  for (const s of outer) {
+    const things = !t.low || s === tall ? t.edge : t.low;
+    if (s === tall || rng() < 0.75) prims.push(...turned(things(rng), q(s)));
+  }
+  if (roofSide >= 0) prims.push(...turned(leanTo(t.roof, -0.46, 0.46, rng), q(roofSide)));
+  // the middle, away from the outer sides
+  const away = outer.reduce<[number, number]>((a, s) => [a[0] - [0, 1, 0, -1][s] * 0.12, a[1] - [-1, 0, 1, 0][s] * 0.12], [0, 0]);
+  if (outer.length < 3) prims.push(...moved(turned(t.heart(rng), q(Math.floor(rng() * 4))), away[0], away[1]));
+  // the notch of an outline: a post where the two rails meet
+  for (const c of shape.notches) {
+    const [x, y] = [[0.46, -0.46], [0.46, 0.46], [-0.46, 0.46], [-0.46, -0.46]][c];
+    prims.push(rod([x, y, 0], [x, y, POST], 0.03, 0.025, "pole", 6), cyl("rope", 0.04, 0.05, x, y, POST - 0.09, 6));
+  }
+  return prims;
+}
+
+export const harvest: BuildingArchetype = {
+  id: "harvest",
+  label: "Harvest camp (age 1): a work place of one kind, or the camp's tent",
+  defaults: { kind: "camp", items: "", shade: { faceJitter: 0.05, heightAO: 0.16 } },
+  palette: {
+    bark: "#6b4f36", cut: "#c9a46a", ring: "#a9804e", pole: "#5e4630", polePale: "#8a6a48", rope: "#c9ad7c", flint: "#5d6166", iron: "#6f757c", dark: "#1d1510",
+    wicker: "#9a7544", wickerDark: "#735431", straw: "#c2a04c", strawB: "#a6873c", thatch: "#a48a4e", thatchB: "#8b7340", flower: "#d8cf8a",
+    hide: "#a37a52", hideB: "#8a6240", hideC: "#b8926a", hideSpot: "#8a6240", pelt: "#c6b190", peltB: "#a98a68", fur: "#6e5440", furB: "#5b4534",
+    stone: "#8a857a", stoneHi: "#aaa596", stoneDark: "#6d685e", block: "#9d998e", blockB: "#85817a", blockHi: "#bdb9ac",
+    meat: "#9c3f2c", fat: "#d9b9a0", bone: "#e6dcc3", ash: "#3a3430", fire: "#ff8a2a", flame: "#ffd76a",
+    root: "#c4702c", rootB: "#a4512f", leaf: "#5d7a34", leafB: "#77913f", dirt: "#4f3826",
+    sawdust: "#b79a6c", gravel: "#9a958a", litter: "#a8935c", soil: "#76553a", trodden: "#866e4a",
+  },
+  materials: {
+    bark: "bark", pole: "bark", polePale: "wood", cut: "wood", ring: "wood", rope: "twine", wicker: "wood", wickerDark: "wood", flint: "rock", iron: "metal",
+    hide: "hide", hideB: "hide", hideC: "hide", hideSpot: "hide", pelt: "hide", peltB: "hide", fur: "hide", furB: "hide", bone: "bone",
+    stone: "rock", stoneHi: "rock", stoneDark: "rock", block: "rock", blockB: "rock", blockHi: "rock", ash: "rock", fire: "fire", flame: "fire",
+    dirt: "soil", sawdust: "soil", gravel: "soil", litter: "soil", soil: "soil", trodden: "soil",
+  },
+  generate,
+};

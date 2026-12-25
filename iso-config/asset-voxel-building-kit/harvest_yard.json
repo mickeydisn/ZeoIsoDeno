@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "archetype": "harvest",
+  "style": "lowpoly",
+  "description": "Age 1 growing harvest camp: yard",
+  "palette": {
+    "env.oak.leaf": "#66783a",
+    "env.oak.leafDark": "#4d5d2c",
+    "env.oak.bark": "#6b4f36",
+    "env.broadleaf.leaf": "#748542",
+    "env.broadleaf.leafDark": "#5a6a32",
+    "env.broadleaf.bark": "#6b4f36",
+    "env.pine_small.leaf": "#48603a",
+    "env.pine_small.leafDark": "#35482c",
+    "env.pine_small.bark": "#6b4f36",
+    "env.small.leaf": "#7d8c46",
+    "env.small.leafDark": "#606d35",
+    "env.small.bark": "#6b4f36",
+    "env.bush.leaf": "#5d6b38",
+    "env.bush.leafDark": "#46532b",
+    "env.bush_triangle.leaf": "#687a3c",
+    "env.bush_triangle.leafDark": "#505f2e",
+    "env.fougere.leaf": "#5d6b38",
+    "env.fougere.leafDark": "#46532b"
+  },
+  "params": {
+    "kind": "yard",
+    "items": "env:oak,env:broadleaf,env:pine_small,env:small,env:bush,env:bush_triangle,env:fougere"
+  }
+}

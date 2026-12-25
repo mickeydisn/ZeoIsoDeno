@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "harvest",
+  "style": "lowpoly",
+  "description": "Age 1 growing harvest camp: rootpicker",
+  "palette": {},
+  "params": {
+    "kind": "rootpicker"
+  }
+}

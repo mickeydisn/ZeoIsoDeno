@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "name": "Harvest Camp",
+  "description": "An age 1 camp that starts with a tent and grows: wood, stone, fibres, roots, hunting and trapping round a yard.",
+  "graph": "grow_harvest",
+  "layers": {
+    "H": {
+      "kit3d": {
+        "kit": "harvest_camp"
+      }
+    },
+    "FP": {
+      "kit3d": {
+        "kit": "harvest_yard"
+      }
+    },
+    "F": {
+      "kit3d": {
+        "kit": "fence_rails",
+        "colors": "timber"
+      }
+    },
+    "0": {
+      "kit3d": {
+        "kit": "harvest_yard"
+      }
+    },
+    "gatherer": {
+      "kit3d": {
+        "kit": "harvest_gather"
+      }
+    },
+    "stonepicker": {
+      "kit3d": {
+        "kit": "harvest_stone"
+      }
+    },
+    "fibrepicker": {
+      "kit3d": {
+        "kit": "harvest_fibre"
+      }
+    },
+    "rootpicker": {
+      "kit3d": {
+        "kit": "harvest_root"
+      }
+    },
+    "hunter": {
+      "kit3d": {
+        "kit": "harvest_hunt"
+      }
+    },
+    "trapper": {
+      "kit3d": {
+        "kit": "harvest_trap"
+      }
+    }
+  },
+  "growth": {
+    "phases": [
+      {
+        "kind": "grow",
+        "count": 0,
+        "target": "H",
+        "bias": "reach",
+        "targetFirst": true
+      },
+      {
+        "kind": "close",
+        "maxSteps": 750,
+        "select": "nearestToNull",
+        "margin": 3,
+        "repairs": 50,
+        "repairRadius": 4
+      }
+    ],
+    "sizes": [
+      {
+        "name": "small",
+        "grow": 1
+      }
+    ]
+  },
+  "seed3d": 1
+}
