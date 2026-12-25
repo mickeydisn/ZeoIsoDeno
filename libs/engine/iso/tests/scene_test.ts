@@ -4,7 +4,7 @@ import { SceneCamera } from "../camera.ts";
 import { cellAnchor } from "../cell.ts";
 import { firstStrip, isBehind, lastStrip, stripDepth } from "../depth.ts";
 import { type LevelAt, outlineOf, pickSprite, pickTile } from "../pick.ts";
-import { type IsoView, toLand, toScreen } from "../view.ts";
+import { type IsoView, softLevel, toLand, toScreen } from "../view.ts";
 
 const win = { w: 1280, h: 720 };
 const view: IsoView = { x: 10.3, y: -4.2, z: 6, zoom: 1.3 };
@@ -87,18 +87,18 @@ Deno.test("a click on a roof gives the building, a click in the empty corner of 
   assertEquals(pickSprite(view, win, at.sx, at.sy - 50, [{ ...near, id: "far", x: 11, y: -3 }, near])?.id, "near");
 });
 
-Deno.test("camera: the wheel keeps the land under the mouse, a drag frees it, a step of the player or back() takes it back", () => {
+Deno.test("camera: the wheel zooms round the player he follows, at the mouse once a drag freed it; back() takes it back", () => {
   const c = new SceneCamera(), pin = { sx: 900, sy: 200 };
+  const settle = () => { for (let i = 0; i < 120; i++) c.step(1 / 60, win); };
   c.follow(5, 5, 2);
-  const before = toLand(c.view, win, pin.sx, pin.sy);
   c.zoomBy(1.5, pin);
-  for (let i = 0; i < 120; i++) c.step(1 / 60, win);
-  const after = toLand(c.view, win, pin.sx, pin.sy);
-  assertAlmostEquals(after.x, before.x, 1e-6);
-  assertAlmostEquals(after.y, before.y, 1e-6);
-  assertEquals(c.view.zoom, 1.5);
-  c.follow(5.2, 5, 2); // he walks
+  settle();
+  assertEquals(c.view, { x: 5, y: 5, z: 2, zoom: 1.5 });
+  c.follow(5.2, 5, 2.5); // he walks: the turn does not wait for the camera
+  c.turnTo(1);
+  assertEquals(c.view, { x: 5.2, y: 5, z: 2.5, zoom: 1.5, turn: 1 });
   assertEquals(c.free, false);
+  c.turnTo(0);
 
   const held = toLand(c.view, win, 400, 300, c.view.z);
   c.drag(60, -35);
@@ -107,8 +107,20 @@ Deno.test("camera: the wheel keeps the land under the mouse, a drag frees it, a 
   assertAlmostEquals(now.y, held.y, 1e-6);
   c.follow(6, 5, 2);
   assert(c.free, "a drag stays where the player left it");
+  const before = toLand(c.view, win, pin.sx, pin.sy);
+  c.zoomBy(1.5, pin);
+  settle();
+  const after = toLand(c.view, win, pin.sx, pin.sy);
+  assertAlmostEquals(after.x, before.x, 1e-6);
+  assertAlmostEquals(after.y, before.y, 1e-6);
   c.back();
   for (let i = 0; i < 300; i++) c.step(1 / 60, win);
   assertAlmostEquals(c.view.x, 6, 0.01);
   assertEquals(c.step(1 / 60, win), false, "nothing moves any more: nothing to send");
+});
+
+Deno.test("softLevel: from one tile to the next without a step", () => {
+  const level = (x: number, y: number) => x * 2 + y;
+  assertEquals(softLevel(level, 3, 4), 10);
+  assertAlmostEquals(softLevel(level, 3.5, 4.25), 11.25);
 });

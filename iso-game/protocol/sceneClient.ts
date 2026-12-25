@@ -5,11 +5,11 @@
 import { SceneCamera } from "@iso-engine/iso/camera.ts";
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import { type CellOutline, type LevelAt, outlineCentre, type Pickable, pickSprite, pickTile } from "@iso-engine/iso/pick.ts";
-import { terrace, toScreen, type Window2D } from "@iso-engine/iso/view.ts";
+import { softLevel, terrace, toScreen, type Window2D } from "@iso-engine/iso/view.ts";
 import { turnedDir, turnPoint, turnRect, turnTile } from "@iso-engine/iso/turn.ts";
 import type { LandChange, SceneChange } from "./scene.ts";
 import { listenToScene, type SceneListeners, sceneSender, type SceneToWorker } from "./sceneMessages.ts";
-import { type Moving, placeAt } from "./sceneMotion.ts";
+import { liftAt, type Moving, placeAt } from "./sceneMotion.ts";
 
 export interface SceneClientOptions {
   worker: Worker;
@@ -89,7 +89,7 @@ export class SceneClient {
     const p = this.player === undefined ? undefined : this.sprites.get(this.player);
     if (p) {
       const at = placeAt(p, now);
-      this.camera.follow(at.x + 0.5, at.y + 0.5, this.levelAt(Math.round(at.x), Math.round(at.y)));
+      this.camera.follow(at.x + 0.5, at.y + 0.5, softLevel(this.levelAt, at.x, at.y) + liftAt(p, now));
     }
     this.camera.step(dt, this.window);
     const v = this.camera.view, key = `${v.x} ${v.y} ${v.z} ${v.zoom} ${v.turn} ${this.player}`;

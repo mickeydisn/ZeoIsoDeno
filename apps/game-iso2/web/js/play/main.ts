@@ -45,7 +45,7 @@ function showError(e: unknown): void {
   host.append(Object.assign(document.createElement("p"), { className: "scene-error", textContent: `Le monde n'a pas pu se charger : ${(e as Error).message}` }));
 }
 
-/** The wheel zooms at the mouse; the middle button pulls the map. */
+/** The wheel zooms round the player, or at the mouse once the map was pulled; the middle button pulls the map. */
 function listenView(client: SceneClient): void {
   const NOTCH = 100, STEP = 1.15;
   let pulled: { x: number; y: number } | null = null;

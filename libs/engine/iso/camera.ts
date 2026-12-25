@@ -1,5 +1,5 @@
 /**
- * The free camera of the 2D game: follows the player, zooms at the mouse, is dragged, comes back. Pure: the page
+ * The free camera of the 2D game: follows the player, zooms (round the player, or at the mouse once it is free), is dragged, comes back. Pure: the page
  * calls `step` once per picture and sends `view` to the worker when it returns true.
  */
 import { turnPoint } from "./turn.ts";
@@ -18,8 +18,6 @@ export class SceneCamera {
   view: IsoView = { x: 0.5, y: 0.5, z: 0, zoom: 1 };
   /** The player drags or looks elsewhere: the camera no longer follows. */
   free = false;
-  /** Free only because of a zoom at the mouse: the first step of the player brings the camera back. */
-  private byZoom = false;
   private goal: { x: number; y: number; z: number } | null = null;
   private zoomGoal = 1;
   /** The px that keeps its land point during a zoom; null: the middle. */
@@ -28,7 +26,6 @@ export class SceneCamera {
   /** The middle of what is followed and its ground's level, each time it moves. The first call jumps there. */
   follow(x: number, y: number, z: number): void {
     const first = !this.goal;
-    if (this.byZoom && this.goal && Math.hypot(x - this.goal.x, y - this.goal.y) > 0.01) this.back();
     this.goal = { x, y, z };
     if (first && !this.free) this.jump(x, y, z);
   }
@@ -36,42 +33,37 @@ export class SceneCamera {
   /** Look at a point at once, without following. */
   lookAt(x: number, y: number, z = this.view.z): void {
     this.free = true;
-    this.byZoom = false;
     this.jump(x, y, z);
   }
 
-  /** The view turned by quarter turns: its middle stays where it is. */
+  /** The view turned by quarter turns round its middle: the player himself when he is followed, even if the camera lags. */
   turnTo(turn: number): void {
     this.pin = null;
+    if (!this.free && this.goal) this.jump(this.goal.x, this.goal.y, this.goal.z);
     this.view = { ...this.view, turn };
   }
 
   /** Back to the player. */
   back(): void {
     this.free = false;
-    this.byZoom = false;
     this.pin = null;
   }
 
   /** Moved by the mouse: the land follows the pointer. */
   drag(dx: number, dy: number): void {
     this.free = true;
-    this.byZoom = false;
     const v = this.view, a = dx / (64 * v.zoom), b = dy / (32 * v.zoom);
     const [x, y] = turnPoint(-(v.turn ?? 0), b - a, a + b);
     this.view = { ...v, x: v.x + x, y: v.y + y };
   }
 
-  /** Zoom by `factor` (more than 1: nearer); (sx, sy): the px that must not move (the mouse). */
+  /** Zoom by `factor` (more than 1: nearer); (sx, sy): the px that must not move (the mouse), when the player is not followed. */
   zoomBy(factor: number, pin: { sx: number; sy: number } | null = null): void {
     this.zoomTo(this.zoomGoal * factor, pin);
   }
   zoomTo(zoom: number, pin: { sx: number; sy: number } | null = null): void {
     this.zoomGoal = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom));
-    this.pin = pin;
-    if (!pin || this.free) return;
-    this.free = true;
-    this.byZoom = true;
+    this.pin = this.free ? pin : null;
   }
   /** Two fingers: at once, no soft move. */
   pinch(factor: number, pin: { sx: number; sy: number }, win: Window2D): void {

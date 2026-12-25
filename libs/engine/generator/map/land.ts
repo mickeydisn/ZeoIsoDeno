@@ -462,7 +462,7 @@ export class GameLand {
     });
   }
 
-  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand">> & Pick<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand"> = {
+  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand" | "walkable">> & Pick<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand" | "walkable"> = {
     near: (x, y, radius) => {
       const out: ReturnType<NonNullable<WorldView["near"]>> = [];
       for (let ty = Math.floor(y - radius); ty <= Math.ceil(y + radius); ty++) {

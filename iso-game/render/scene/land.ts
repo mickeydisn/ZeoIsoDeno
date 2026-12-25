@@ -5,7 +5,7 @@
 import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
 import { COAT_KINDS } from "./cartoonGround.ts";
 import { plantLabel, WATER } from "./landKinds.ts";
-import { terrace } from "@iso-engine/iso/view.ts";
+import { softLevel, terrace } from "@iso-engine/iso/view.ts";
 import { turnedName, turnRect, turnTile } from "@iso-engine/iso/turn.ts";
 import type { LandChange } from "@iso-game/protocol/scene.ts";
 
@@ -141,12 +141,7 @@ export class SceneLand {
 
   /** The level under a point between tiles: it goes softly from one tile to the next. */
   levelAt(x: number, y: number): number {
-    const i = Math.floor(x + 1e-6), j = Math.floor(y + 1e-6), u = x - i, v = y - j;
-    const a = this.level(i, j);
-    if (u < 0.001 && v < 0.001) return a;
-    const b = u < 0.001 ? a : this.level(i + 1, j), c = v < 0.001 ? a : this.level(i, j + 1);
-    const d = u < 0.001 ? c : v < 0.001 ? b : this.level(i + 1, j + 1);
-    return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+    return softLevel((i, j) => this.level(i, j), x, y);
   }
 
   apply(change: LandChange): void {

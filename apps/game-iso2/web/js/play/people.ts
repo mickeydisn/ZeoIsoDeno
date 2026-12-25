@@ -2,7 +2,7 @@
  * The citizens as sprites: each walks from where it is drawn to where the rules say it is (they tick 4 times a second),
  * the worker plays the way alone, so a thing is only sent when its goal changes. Pure.
  */
-import type { Citizen, GameState, Rules } from "../../../../../libs/engine/game/types.ts";
+import type { Citizen, GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
 import { citizenTrade, type Trade } from "../../../../../libs/engine/game/trades.ts";
 import type { SceneDir, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
 import { dirOf } from "./walk.ts";

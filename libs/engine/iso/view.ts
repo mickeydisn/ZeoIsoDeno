@@ -40,6 +40,16 @@ export function toScreen(v: IsoView, win: Window2D, x: number, y: number, z: num
   };
 }
 
+/** The level under a point between tiles: softly from one tile to the next. The worker draws there, the camera looks there. */
+export function softLevel(level: (x: number, y: number) => number, x: number, y: number): number {
+  const i = Math.floor(x + 1e-6), j = Math.floor(y + 1e-6), u = x - i, v = y - j;
+  const a = level(i, j);
+  if (u < 0.001 && v < 0.001) return a;
+  const b = u < 0.001 ? a : level(i + 1, j), c = v < 0.001 ? a : level(i, j + 1);
+  const d = u < 0.001 ? c : v < 0.001 ? b : level(i + 1, j + 1);
+  return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+}
+
 /** Px of the window -> point of the land, on the flat plane of level z. */
 export function toLand(v: IsoView, win: Window2D, sx: number, sy: number, z = v.z): { x: number; y: number } {
   const across = (sx - win.w / 2) / (ISO_TILE_STEP_X * v.zoom);
