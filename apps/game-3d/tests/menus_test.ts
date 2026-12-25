@@ -190,6 +190,14 @@ Deno.test("arbre : no overlap, no link through a tile, few crossings (real rules
       for (const [id, p] of all) assert(!(s.x1 < p.x + p.w && s.x2 > p.x && s.y1 < p.y + p.h && s.y2 > p.y), `${l.from} > ${l.to} through ${id}`);
     }
   }
+  // a frame is only gone through by a link with an end in it
+  const lay = layoutTree(rules), frameOf = new Map(lay.nodes.map((n) => [n.id, n.frame]));
+  for (const l of lines) {
+    for (const f of at.frames.filter((f) => f.id !== frameOf.get(l.from) && f.id !== frameOf.get(l.to))) {
+      for (const s of l.s) assert(!(s.x1 < f.x + f.w && s.x2 > f.x && s.y1 < f.y + f.h && s.y2 > f.y), `${l.from} > ${l.to} in the frame of ${f.id}`);
+    }
+  }
+  assertEquals(at.paths.length, lay.links.length);
   let crossings = 0;
   for (const a of lines) {
     for (const b of lines) {

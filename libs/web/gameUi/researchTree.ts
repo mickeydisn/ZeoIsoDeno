@@ -345,8 +345,17 @@ export interface Rect {
   h: number;
 }
 
-/** The layout in pixels. A link goes through the gaps only, never through a tile. */
-export function placeTree(lay: TreeLayout, z: TreeSizes) {
+const placed = new Map<string, ReturnType<typeof place>>();
+
+/** The layout in pixels. The ways of the links are found once per layout and sizes: the window draws again often. */
+export function placeTree(lay: TreeLayout, z: TreeSizes): ReturnType<typeof place> {
+  const key = JSON.stringify([lay.nodes, lay.links, z]);
+  let out = placed.get(key);
+  if (!out) placed.clear(), placed.set(key, out = place(lay, z));
+  return out;
+}
+
+function place(lay: TreeLayout, z: TreeSizes) {
   const width = Math.max(1, lay.cols) * (z.w + z.gx) + z.gx;
   const pos = new Map<string, Rect & { row: number }>();
   const bands: { age: number; y: number; height: number }[] = [];
@@ -363,36 +372,122 @@ export function placeTree(lay: TreeLayout, z: TreeSizes) {
   for (const n of lay.nodes) pos.set(n.id, { x: left(n.col), y: tops[n.row], w: n.span * (z.w + z.gx) - z.gx, h: z.h, row: n.row });
   const pad = z.gx / 4;
   const block = (b: TreeBlock): Rect & { id: string } => ({ id: b.id, x: left(b.col) - pad, y: tops[b.row] - pad, w: b.cols * (z.w + z.gx) - z.gx + 2 * pad, h: b.rows * (z.h + z.gy) - z.gy + 2 * pad });
-  const tiles = [...pos.values()];
-  const clearV = (x: number, a: number, b: number) => tiles.every((t) => x <= t.x - 3 || x >= t.x + t.w + 3 || Math.max(a, b) <= t.y || Math.min(a, b) >= t.y + t.h);
-  // one lane per source in each gap, so two links that share a gap stay apart
-  const lanes = new Map<number, string[]>();
-  const lane = (gap: number, from: string) => {
-    const list = lanes.get(gap) ?? lanes.set(gap, []).get(gap)!;
-    if (!list.includes(from)) list.push(from);
-    return ([0, -1, 1, -2, 2][list.indexOf(from) % 5]) * z.gy / 8;
-  };
-  const bandOf = (id: string) => lay.bands.findIndex((b) => b.age === lay.nodes.find((n) => n.id === id)!.age);
-  const paths = [...lay.links].sort((p, q) => pos.get(p.to)!.x - pos.get(q.to)!.x).flatMap(({ from, to }) => {
+  const frames = lay.frames.map(block);
+  const height = Math.max(0, y - z.gy / 4);
+  const bandOf = (id: string) => lay.bands.findIndex((x) => x.age === lay.nodes.find((n) => n.id === id)!.age);
+  const frameOf = new Map(lay.nodes.map((n) => [n.id, n.frame]));
+  const ends = lay.links.map(({ from, to }) => {
     const a = pos.get(from)!, b = pos.get(to)!;
-    if (b.row <= a.row) return [];
+    // several links into one tile arrive side by side
     const into = lay.links.filter((l) => l.to === to).sort((p, q) => pos.get(p.from)!.x - pos.get(q.from)!.x);
-    const x1 = a.x + a.w / 2, y1 = a.y + a.h, y2 = b.y;
     const x2 = b.x + b.w / 2 + (into.findIndex((l) => l.from === from) - (into.length - 1) / 2) * 12;
-    const out = y1 + z.gy / 2 + lane(a.row + 1, from), turn = y2 - z.gy / 2 + lane(b.row, from);
-    const far = Math.abs(bandOf(to) - bandOf(from)) > 1;
-    let d: string;
-    if (x1 === x2 && clearV(x1, y1, y2)) d = `M${x1},${y1} V${y2}`;
-    else if (clearV(x1, y1, turn) && clearV(x2, turn, y2)) d = `M${x1},${y1} V${turn} H${x2} V${y2}`;
-    else if (clearV(x1, y1, out) && clearV(x2, out, y2)) d = `M${x1},${y1} V${out} H${x2} V${y2}`;
-    else {
-      const across = [x1, x2, z.gx / 2, width - z.gx / 2, ...tiles.flatMap((t) => [t.x - z.gx / 2, t.x + t.w + z.gx / 2])].filter((x) => clearV(x, out, turn))
-        .sort((p, q) => Math.abs(p - x1) + Math.abs(p - x2) - Math.abs(q - x1) - Math.abs(q - x2))[0];
-      d = `M${x1},${y1} V${out} H${across} V${turn} H${x2} V${y2}`;
+    return { from, to, x1: a.x + a.w / 2, y1: a.y + a.h, x2, y2: b.y, down: b.row > a.row, frames: [frameOf.get(from), frameOf.get(to)], far: Math.abs(bandOf(to) - bandOf(from)) > 1 };
+  }).filter((e) => e.down);
+  const route = router([...pos.values()], frames, z, width, ends);
+  // the short links take their place first
+  const paths = [...ends].sort((p, q) => p.y2 - p.y1 - (q.y2 - q.y1) || p.x1 - q.x1).map((e) => ({ from: e.from, to: e.to, far: e.far, d: route(e) }));
+  return { width, height, pos, bands, paths, frames, others: lay.others.map(block) };
+}
+
+interface LinkEnds {
+  from: string;
+  to: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  /** The frames its ends are in: the only ones it may go through. */
+  frames: (string | undefined)[];
+}
+
+/**
+ * Finds the way of each link on a grid of the gaps (shortest path): never through a tile nor a frame that holds none
+ * of its ends, never along a border; inside its own frame a way costs more, so it leaves by the nearest free side.
+ * Bends, crossings and running over another link cost too.
+ */
+function router(tiles: Rect[], frames: (Rect & { id: string })[], z: TreeSizes, width: number, ends: LinkEnds[]) {
+  const sorted = (list: number[]) => [...new Set(list)].sort((a, b) => a - b);
+  const xs = sorted([z.gx / 2, width - z.gx / 2, ...ends.flatMap((e) => [e.x1, e.x2]), ...tiles.flatMap((t) => [t.x - z.gx / 2, t.x + t.w + z.gx / 2])]);
+  const ys = sorted([...ends.flatMap((e) => [e.y1, e.y2]), ...tiles.flatMap((t) => [t.y - z.gy / 2, t.y + t.h + z.gy / 2].flatMap((y) => [y - z.gy / 6, y, y + z.gy / 6]))]);
+  const W = xs.length, N = W * ys.length;
+  const hits = (r: Rect, ax: number, ay: number, bx: number, by: number, mx: number, my: number) =>
+    Math.min(ax, bx) < r.x + r.w + mx && Math.max(ax, bx) > r.x - mx && Math.min(ay, by) < r.y + r.h + my && Math.max(ay, by) > r.y - my;
+  // the piece of grid from a node to its right (0) or below it (1): null through a tile, else the frames it touches
+  const near = z.gx / 8;
+  const pieces = [0, 1].map((down) =>
+    Array.from({ length: N }, (_, n) => {
+      const i = n % W, j = (n - i) / W;
+      if (down ? j + 1 >= ys.length : i + 1 >= W) return null;
+      const ax = xs[i], ay = ys[j], bx = down ? ax : xs[i + 1], by = down ? ys[j + 1] : ay;
+      if (tiles.some((t) => hits(t, ax, ay, bx, by, down ? 3 : 0, down ? 0 : 3))) return null; // nor along its edge
+      return frames.filter((f) => hits(f, ax, ay, bx, by, near, near)).map((f) => {
+        const along = down ? Math.min(Math.abs(ax - f.x), Math.abs(ax - f.x - f.w)) < near : Math.min(Math.abs(ay - f.y), Math.abs(ay - f.y - f.h)) < near;
+        return { id: f.id, along };
+      });
+    })
+  );
+  const used = [new Map<number, LinkEnds[]>(), new Map<number, LinkEnds[]>()];
+  const STEP = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  return (e: LinkEnds): string => {
+    const start = ys.indexOf(e.y1) * W + xs.indexOf(e.x1), goal = ys.indexOf(e.y2) * W + xs.indexOf(e.x2);
+    // a state is a node and the way it was entered (1: going down)
+    const cost = new Float64Array(N * 4).fill(Infinity), back = new Int32Array(N * 4).fill(-1);
+    const heap: [number, number][] = [];
+    const push = (c: number, state: number) => {
+      let k = heap.push([c, state]) - 1;
+      for (let p = (k - 1) >> 1; k && heap[p][0] > c; k = p, p = (k - 1) >> 1) heap[k] = heap[p], heap[p] = [c, state];
+    };
+    const pop = () => {
+      const top = heap[0], last = heap.pop()!;
+      for (let k = 0; heap.length;) {
+        let c = 2 * k + 1;
+        if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++;
+        if (c >= heap.length || heap[c][0] >= last[0]) {
+          heap[k] = last;
+          break;
+        }
+        heap[k] = heap[c], k = c;
+      }
+      return top;
+    };
+    cost[start * 4 + 1] = 0;
+    push(0, start * 4 + 1);
+    const end = goal * 4 + 1;
+    while (heap.length) {
+      const [c, state] = pop();
+      if (state === end) break;
+      if (c > cost[state]) continue;
+      const n = state >> 2, way = state & 3, i = n % W, j = (n - i) / W;
+      STEP.forEach(([dx, dy], next) => {
+        if (next === (way + 2) % 4 || i + dx < 0 || i + dx >= W || j + dy < 0 || j + dy >= ys.length) return;
+        const m = n + dx + dy * W, down = dy ? 1 : 0, at = Math.min(n, m), touched = pieces[down][at];
+        if (!touched || touched.some((f) => f.along || !e.frames.includes(f.id))) return;
+        const length = Math.abs(xs[i + dx] - xs[i]) + Math.abs(ys[j + dy] - ys[j]);
+        let price = length * (touched.length ? 4 : 1) + (next === way ? 0 : 30);
+        const strangers = (list?: LinkEnds[]) => !!list?.some((o) => o.from !== e.from && o.to !== e.to);
+        if (strangers(used[down].get(at))) price += length * 3 + 20;
+        // another link goes across the node
+        if (strangers(used[1 - down].get(m))) price += 40;
+        const to = m * 4 + next;
+        if (c + price < cost[to]) cost[to] = c + price, back[to] = state, push(c + price, to);
+      });
     }
-    return [{ from, to, d, far }];
-  });
-  return { width, height: Math.max(0, y - z.gy / 4), pos, bands, paths, frames: lay.frames.map(block), others: lay.others.map(block) };
+    const way: number[] = [];
+    for (let at = end; at >= 0; at = back[at]) way.unshift(at >> 2);
+    for (let k = 1; k < way.length; k++) {
+      const at = Math.min(way[k - 1], way[k]), down = Math.abs(way[k] - way[k - 1]) === 1 ? 0 : 1;
+      (used[down].get(at) ?? used[down].set(at, []).get(at)!).push(e);
+    }
+    let d = `M${e.x1},${e.y1}`;
+    for (let k = 1; k < way.length; k++) {
+      const p = way[k - 1], q = way[k], r = way[k + 1];
+      const vertical = p % W === q % W;
+      // only the corners and the end are written
+      if (r !== undefined && (q % W === r % W) === vertical) continue;
+      d += vertical ? ` V${ys[(q - q % W) / W]}` : ` H${xs[q % W]}`;
+    }
+    return d;
+  };
 }
 
 // ---------- où en est une recherche ----------
