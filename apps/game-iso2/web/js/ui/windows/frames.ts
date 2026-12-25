@@ -16,6 +16,8 @@ export interface FrameOptions {
   /** As high as what it holds, up to `height`. */
   fit?: boolean;
   onClose?: () => void;
+  /** Opens at the right edge: what it speaks of, in the middle of the screen, stays in sight. */
+  aside?: boolean;
 }
 
 export class Frame {
@@ -82,7 +84,8 @@ export class Frames {
       const pair = !kept && this.open_.length === 1 && last && !last.moved ? sideBySide(last.box, Math.min(w, area.w), area) : null;
       if (pair) last!.put(pair.first);
       frame.moved = !!kept;
-      frame.put(kept ? inside({ ...kept, w, h: hh }, area) : placeNew(w, hh, this.open_.length ? area : clearOf(area, w, ...this.columns()), this.open_.map((f) => f.box)));
+      const at = kept ? inside({ ...kept, w, h: hh }, area) : placeNew(w, hh, this.open_.length ? area : clearOf(area, w, ...this.columns()), this.open_.map((f) => f.box));
+      frame.put(options.aside && !kept ? inside({ ...at, x: area.x + area.w - at.w - this.columns()[1] }, area) : at);
     }
     this.open_.push(frame);
     this.root.append(frame.root);

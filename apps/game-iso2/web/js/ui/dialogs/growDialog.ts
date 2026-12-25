@@ -79,7 +79,7 @@ export class GrowDialog {
     this.key = this.failed = "";
     this.picked = kind;
     this.over = null;
-    const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 440, height: 520, fit: true, onClose: () => (this.id = null, this.over = null) });
+    const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 380, height: 520, fit: true, aside: true, onClose: () => (this.id = null, this.over = null) });
     frame.body.classList.add("i2-grow");
     this.render(this.state!);
   }
