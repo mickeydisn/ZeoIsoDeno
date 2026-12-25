@@ -2,7 +2,7 @@
  * The "store1" and "store2" kits: the parts of the growing storage buildings of age 1 (grow_store1, "Le dépôt": hides,
  * thatch, raw poles, rope, as the harvest camp) and of age 2 (grow_store2, "Les greniers": timber and shingle, as the
  * farm). The parameter `kind` names the part: reserve or granary (a joined block, `sign` its landmark), relay (the
- * carriers' place, `sign` its marker), base, worker, yard, path, and the one-tile decors bench, well, lamp, fence.
+ * carriers' place, `sign` its marker), base, worker, yard, path, and the one-tile decors bench, well, lamp. Their fences are kits of the "fence" archetype.
  */
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { isOuter } from "../edges.ts";
@@ -145,24 +145,8 @@ function store1(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, 
       return [...trodden(), cyl("stone", 0.27, 0.2, 0, 0, 0, 11), cyl("stoneHi", 0.29, 0.05, 0, 0, 0.2, 11), cyl("dark", 0.19, 0.012, 0, 0, 0.25, 11), cyl("water", 0.17, 0.006, 0, 0, 0.262, 11),
         ...[-0.34, 0.34].map((x) => rod([x, 0, 0], [x, 0, 0.72], 0.032, 0.026, "pole", 6)), rod([-0.4, 0, 0.7], [0.4, 0, 0.7], 0.024, 0.024, "polePale", 6),
         rod([0.05, 0, 0.7], [0.05, 0, 0.44], 0.01, 0.01, "rope", 4), cyl("hide", 0.055, 0.11, 0.05, 0, 0.33, 8, 0.075), ...(v === 1 ? jar(0.34, -0.3, 0.016) : v === 2 ? coil(-0.32, -0.3, 0.016) : [])];
-    case "fence":
-      return fence(shape, 0.3, "ground1", rng);
   }
   return trodden();
-}
-
-/** Low stakes and a rope along the outer sides (alone: the north one). */
-function fence(shape: TileShape, h: number, style: "ground1" | "ground2", rng: Rng): Primitive[] {
-  const outer = [0, 1, 2, 3].filter((s) => isOuter(shape.sides[s]));
-  const sides = outer.length === 4 || !outer.length ? [0] : outer;
-  const post = style === "ground1" ? "pole" : "fencePost";
-  const along = [
-    ...[-0.44, -0.15, 0.15, 0.44].map((x) => box(post, 0.05, 0.05, h, x, -0.44, 0)),
-    ...(style === "ground1"
-      ? [rod([-0.46, -0.44, h - 0.05], [0.46, -0.44, h - 0.05], 0.012, 0.012, "rope", 4)]
-      : [h * 0.45, h * 0.88].map((z) => rod([-0.46, -0.44, z], [0.46, -0.44, z], 0.02, 0.02, "fenceRail", 4))),
-  ];
-  return [...(style === "ground1" ? ground("trodden", "stoneDark", rng, 8) : path(0)), ...sides.flatMap((s) => along.map((p) => turnPrim(p, s)))];
 }
 
 // ---------- age 2 ----------
@@ -284,8 +268,6 @@ function store2(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, 
       return [...earth(), cyl("stoneMid", 0.11, 0.09, x, 0, 0, 8, 0.09), box("wTimber", 0.07, 0.07, 0.95, x, 0, 0.09), box("wTimber", 0.26, 0.05, 0.05, x + 0.11, 0, 0.96), rod([x, 0, 0.78], [x + 0.14, 0, 0.98], 0.018, 0.018, "wTimber", 4),
         box("wIron", 0.015, 0.015, 0.06, x + 0.21, 0, 0.9), box("flame", 0.1, 0.1, 0.13, x + 0.21, 0, 0.76), ...[-1, 1].flatMap((a) => [-1, 1].map((b) => box("wIron", 0.018, 0.018, 0.14, x + 0.21 + a * 0.055, b * 0.055, 0.755))), box("wIron", 0.15, 0.15, 0.03, x + 0.21, 0, 0.89), box("wIron", 0.12, 0.12, 0.02, x + 0.21, 0, 0.74)];
     }
-    case "fence":
-      return fence(shape, 0.3, "ground2", rng);
   }
   return paved();
 }

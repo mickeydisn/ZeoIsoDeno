@@ -1,7 +1,8 @@
 /**
  * The fence kit: a fence on each outside side (a gap on a door side): a low
  * plinth with its band, posts at the ends and every `every` tiles, and the
- * filling: `rails`, `panel` (solid, with a band), `mesh` (a grid) or `bars`.
+ * filling: `rails`, `panel` (solid, with a band), `mesh` (a grid) or `bars`. With `ground`, the tile is laid under it
+ * (the role `ground`): a fence round a yard of laid earth leaves no gap.
  */
 import { pick, pickInt, sub, subRng } from "../../../asset/voxelEnv/params.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
@@ -19,6 +20,7 @@ export const FENCE_DEFAULTS: ParamTree = {
   base: { h: 0.08, band: 0.035 },
   fill: { count: 3, h: 0.025, gap: 0.11 },
   gate: 0.4,
+  ground: false,
   shade: { faceJitter: 0.03, heightAO: 0.15 },
 };
 
@@ -79,6 +81,7 @@ export const fence: BuildingArchetype = {
   palette: { base: "#555c68", band: "#e99a22", post: "#c6ced8", rail: "#a9b2be", panel: "#c3cbd5", frame: "#b5bec9" },
   generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primitive[] {
     const out: Primitive[] = [];
+    if (params.ground === true) out.push(box("ground", 0, 0, 0, 1, 1, 0.016));
     for (let s = 0; s < 4; s++) {
       if (!isOuter(shape.sides[s])) continue;
       // Every side draws the same numbers: a fence looks the same all around.

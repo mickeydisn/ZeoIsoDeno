@@ -1,10 +1,35 @@
 {
   "version": 1,
-  "archetype": "store2",
+  "archetype": "fence",
   "style": "lowpoly",
-  "description": "Age 2 growing storage: fence",
-  "palette": {},
+  "description": "Age 2 growing storage: fence of wooden rails",
+  "palette": {
+    "base": "#7a5a3a",
+    "band": "#7a5a3a",
+    "post": "#7a5a3a",
+    "rail": "#a27e54",
+    "panel": "#a27e54",
+    "frame": "#7a5a3a",
+    "ground": "#b89e6c"
+  },
   "params": {
-    "kind": "fence"
+    "kind": "rails",
+    "height": 0.34,
+    "thick": 0.04,
+    "post": {
+      "w": 0.055,
+      "every": 0.34,
+      "over": 0.04
+    },
+    "base": {
+      "h": 0,
+      "band": 0
+    },
+    "fill": {
+      "count": 2,
+      "h": 0.035,
+      "gap": 0.11
+    },
+    "ground": true
   }
 }

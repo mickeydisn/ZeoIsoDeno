@@ -1,10 +1,35 @@
 {
   "version": 1,
-  "archetype": "store1",
+  "archetype": "fence",
   "style": "lowpoly",
-  "description": "Age 1 growing storage: fence",
-  "palette": {},
+  "description": "Age 1 growing storage: fence of low stakes and rope",
+  "palette": {
+    "base": "#5e4630",
+    "band": "#5e4630",
+    "post": "#5e4630",
+    "rail": "#c9ad7c",
+    "panel": "#5e4630",
+    "frame": "#5e4630",
+    "ground": "#866e4a"
+  },
   "params": {
-    "kind": "fence"
+    "kind": "rails",
+    "height": 0.28,
+    "thick": 0.03,
+    "post": {
+      "w": 0.055,
+      "every": 0.34,
+      "over": 0.04
+    },
+    "base": {
+      "h": 0,
+      "band": 0
+    },
+    "fill": {
+      "count": 1,
+      "h": 0.018,
+      "gap": 0.11
+    },
+    "ground": true
   }
 }
