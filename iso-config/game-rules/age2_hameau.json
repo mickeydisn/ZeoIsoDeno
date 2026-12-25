@@ -32,7 +32,6 @@
     { "id": "ash", "name": "Cendre", "stack": 20, "color": "#9A9691" },
     { "id": "clay", "name": "Argile", "stack": 20, "color": "#A9623F" },
     { "id": "brick", "name": "Brique", "stack": 20, "color": "#B85C40" },
-    { "id": "flax", "name": "Lin", "stack": 20, "color": "#7F92CF" },
     { "id": "cloth", "name": "Toile", "stack": 20, "color": "#BFAE8A" },
     { "id": "resin", "name": "Résine", "stack": 20, "color": "#E2A33A" },
     { "id": "tar", "name": "Goudron", "stack": 20, "color": "#4A4038" },
@@ -305,13 +304,6 @@
       "bonus": { "id": "seed_tree", "n": 1, "needs": "graines", "most": 20 },
       "find": { "id": "root", "n": 2, "every": 8 },
       "tool": { "item": "axe", "speed": 2 }
-    },
-    {
-      "sheet": "VoxFlower",
-      "label": "vox_flower_*",
-      "gives": { "id": "flax", "n": 2 },
-      "hits": 2,
-      "regrow": 60
     },
     {
       "sheet": "VoxRock",
@@ -609,18 +601,6 @@
         "inCap": 12,
         "outCap": 8
       }
-    },
-    {
-      "id": "flaxpicker",
-      "name": "Cueilleur de lin",
-      "building": "cueilleur_lin",
-      "look": "cueilleur_lin",
-      "role": "post",
-      "age": 2,
-      "seconds": 4,
-      "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 2 }],
-      "places": 3,
-      "extractor": { "item": "flax", "perMin": 10, "need": 6, "radius": 5, "fewCode": "few_flax" }
     },
     {
       "id": "loom",
@@ -1552,20 +1532,6 @@
       "grows": {
         "kinds": [
           {
-            "id": "flax",
-            "name": "Lin",
-            "text": "Cueille le lin. Chaque agrandissement : 3 tuiles plus loin.",
-            "target": "flaxpicker",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 1,
-            "cost": [{ "id": "wood", "n": 2 }, { "id": "rope", "n": 1 }],
-            "seconds": 8,
-            "unlock": "camp_lin",
-            "gives": { "work": { "build": "flaxpicker", "radius": 3 } },
-            "dearer": 0.15
-          },
-          {
             "id": "nursery",
             "name": "Pépinière",
             "text": "Plante des arbres pour tes bûcherons. Chaque agrandissement : 3 tuiles plus loin.",
@@ -1581,10 +1547,10 @@
           }
         ],
         "tiers": [
-          { "upTo": 3, "most": { "flax": 1, "nursery": 1 } },
-          { "upTo": 8, "most": { "flax": 3, "nursery": 3 } },
-          { "upTo": 16, "most": { "flax": 5, "nursery": 5 } },
-          { "upTo": 24, "most": { "flax": 8, "nursery": 8 } }
+          { "upTo": 3, "most": { "nursery": 1 } },
+          { "upTo": 8, "most": { "nursery": 3 } },
+          { "upTo": 16, "most": { "nursery": 5 } },
+          { "upTo": 24, "most": { "nursery": 8 } }
         ]
       }
     }
@@ -1715,7 +1681,7 @@
     {
       "id": "m_flax",
       "line": "minute",
-      "text": "Pose un cueilleur de lin au milieu des fleurs violettes.",
+      "text": "Recherche « Le lin », puis pose un cueilleur de lin au milieu des fleurs violettes.",
       "when": { "type": "built", "build": "flaxpicker", "n": 1 },
       "next": "m_loom"
     },
@@ -2114,17 +2080,6 @@
       "age": 2,
       "auto": { "type": "produced", "item": "wood", "n": 300 },
       "effects": { "builds": ["street_lamp"] }
-    },
-    {
-      "id": "camp_lin",
-      "needsBuilds": ["flaxpicker"],
-      "name": "Le lin au camp",
-      "text": "Le camp de récolte peut aussi cueillir le lin.",
-      "cost": [{ "id": "bark", "n": 8 }],
-      "age": 2,
-      "needs": ["camp_recolte"],
-      "seconds": 3,
-      "effects": {}
     },
     {
       "id": "charpente",

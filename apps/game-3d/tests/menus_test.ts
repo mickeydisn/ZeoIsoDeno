@@ -166,7 +166,7 @@ Deno.test("arbre : cour_artisans holds the researches it asks for, with no link 
   assertEquals(inside.find((n) => n.id === "terre_cuite")!.opens!.length, 2);
   assertEquals(lay.links.filter((l) => l.to === u.id), []);
   assert(lay.links.some((l) => l.from === "charbon" && l.to === "mines"));
-  assert(lay.links.some((l) => l.from === "camp_recolte" && l.to === "camp_lin"));
+  assert(!lay.links.some((l) => l.from === "camp_recolte" && l.to === "camp_lin"));
 });
 
 Deno.test("arbre : unknown, circle, implied links and empty do not break", () => {
@@ -211,7 +211,7 @@ Deno.test("arbre : no overlap, no link through a tile, few crossings (real rules
 Deno.test("arbre : what a big building asks for (real rules)", () => {
   const box = (id: string) => boxOf(rules, rules.unlocks.find((u) => u.id === id)!)!;
   const ids = (id: string) => box(id).parts.map((p) => p.build.id);
-  assertEquals(ids("camp_recolte"), ["gatherer", "stonepicker", "fibrepicker", "rootpicker", "hunter", "trapper"]);
+  assertEquals(ids("camp_recolte"), ["gatherer", "stonepicker", "fibrepicker", "rootpicker", "hunter", "trapper", "flaxpicker"]);
   assertEquals(ids("camp_artisans"), ["slab", "hearth", "school"]);
   assertEquals(ids("cour_artisans"), ["carpenter", "ropewalk", "stonecutter", "engraver", "loom", "kiln", "grinder", "tarpit", "smelter_iron"]);
   for (const id of ["charpente", "maconnerie", "pan_de_bois"]) assertEquals(box(id), undefined, id);

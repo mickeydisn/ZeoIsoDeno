@@ -70,16 +70,21 @@ export function playAge2(bot: Bot): Age2 {
 
   // wild trees do not grow back: the research of the seeds (6 tablets), then a nursery beside the wood post plants the seeds
   // that the cut trees leave in the reserve (the loop: wood post cuts, nursery plants, trees grow, the post cuts again)
-  bot.ensure("stone", 6); // a vial is 1 stone and 1 fibre: without them the craft is refused
-  bot.ensure("fiber", 6);
-  bot.craftAtSlab("tablet", 6);
-  bot.waitUntil(() => count(bot.s.inventory, "tablet") >= 6, 90);
-  bot.send({ type: "research", unlock: "graines" });
-  bot.waitUntil(() => bot.s.unlocks.includes("graines"), 120);
+  // ... and "Le lin", for the flax picker to come: 4 more
+  bot.ensure("stone", 10); // a vial is 1 stone and 1 fibre: without them the craft is refused
+  bot.ensure("fiber", 10);
+  bot.craftAtSlab("tablet", 10);
+  bot.waitUntil(() => count(bot.s.inventory, "tablet") >= 10, 90);
+  for (const unlock of ["graines", "camp_lin"]) {
+    bot.send({ type: "research", unlock });
+    bot.waitUntil(() => bot.s.unlocks.includes(unlock), 120);
+  }
   // beside the wood post, so what it plants is in the post's reach; the seeds picked up by hand go to the reserve
   buildWhenReady(bot, "nursery_tree", { x: 17, y: 4 });
-  const seeds = count(bot.s.inventory, "seed_tree");
-  if (seeds) {
+  // (into a reserve with room left: the second research gave the carriers time to fill it)
+  const room = 60 - bot.s.placed.find((p) => p.id === pile)!.store.reduce((n, x) => n + x.n, 0);
+  const seeds = Math.min(room, count(bot.s.inventory, "seed_tree"));
+  if (seeds > 0) {
     bot.walkTo(bot.s.placed.find((p) => p.id === pile)!, 2);
     bot.send({ type: "deposit", id: pile, item: "seed_tree", n: seeds });
   }

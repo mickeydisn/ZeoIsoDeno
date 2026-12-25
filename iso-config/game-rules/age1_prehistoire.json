@@ -121,7 +121,8 @@
       "tool": true,
       "use": { "family": "shovel", "tier": 1, "speed": 2 },
       "ground": ["raise", "lower"]
-    }
+    },
+    { "id": "flax", "name": "Lin", "stack": 20, "color": "#7F92CF" }
   ],
   "recipes": [
     {
@@ -332,6 +333,13 @@
       "gives": { "id": "root", "n": 2 },
       "hits": 1,
       "regrow": 150
+    },
+    {
+      "sheet": "VoxFlower",
+      "label": "vox_flower_*",
+      "gives": { "id": "flax", "n": 2 },
+      "hits": 2,
+      "regrow": 60
     },
     {
       "sheet": "Faune",
@@ -645,6 +653,18 @@
       "cost": [{ "id": "stone", "n": 4 }, { "id": "wood", "n": 2 }]
     },
     {
+      "id": "flaxpicker",
+      "name": "Cueilleur de lin",
+      "building": "cueilleur_lin",
+      "look": "cueilleur_lin",
+      "role": "post",
+      "age": 1,
+      "seconds": 4,
+      "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 2 }],
+      "places": 3,
+      "extractor": { "item": "flax", "perMin": 10, "need": 6, "radius": 5, "fewCode": "few_flax" }
+    },
+    {
       "id": "grow_harvest1",
       "name": "Camp de récolte",
       "building": "campement_a",
@@ -669,7 +689,8 @@
               "fibre": 1,
               "roots": 1,
               "hunt": 1,
-              "trap": 1
+              "trap": 1,
+              "flax": 1
             },
             "working": 1
           },
@@ -683,7 +704,8 @@
               "fibre": 3,
               "roots": 3,
               "hunt": 3,
-              "trap": 3
+              "trap": 3,
+              "flax": 3
             },
             "working": 4
           },
@@ -697,7 +719,8 @@
               "fibre": 5,
               "roots": 5,
               "hunt": 5,
-              "trap": 5
+              "trap": 5,
+              "flax": 5
             },
             "working": 7
           },
@@ -711,7 +734,8 @@
               "fibre": 8,
               "roots": 8,
               "hunt": 8,
-              "trap": 8
+              "trap": 8,
+              "flax": 8
             },
             "working": 12
           }
@@ -816,6 +840,20 @@
             "cost": [{ "id": "wood", "n": 2 }, { "id": "rope", "n": 1 }],
             "seconds": 10,
             "gives": { "work": { "build": "trapper", "radius": 3 } },
+            "dearer": 0.15
+          },
+          {
+            "id": "flax",
+            "name": "Lin",
+            "text": "Cueille le lin. Chaque agrandissement : 3 tuiles plus loin.",
+            "target": "flaxpicker",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 2 }, { "id": "rope", "n": 1 }],
+            "seconds": 8,
+            "unlock": "camp_lin",
+            "gives": { "work": { "build": "flaxpicker", "radius": 3 } },
             "dearer": 0.15
           }
         ]
@@ -1060,6 +1098,13 @@
       "next": "l_rope"
     },
     {
+      "id": "g_lin_savoir",
+      "line": "grow",
+      "text": "Recherche « Le lin » : le camp de récolte en a besoin.",
+      "when": { "type": "unlocked", "unlock": "camp_lin" },
+      "next": "g_camp_savoir"
+    },
+    {
       "id": "g_camp_savoir",
       "line": "grow",
       "text": "Recherche le camp de récolte : tous tes postes en un seul.",
@@ -1135,11 +1180,20 @@
       "effects": { "brush": 3 }
     },
     {
+      "id": "camp_lin",
+      "name": "Le lin",
+      "text": "Un poste cueille le lin, seul ou dans le camp de récolte.",
+      "cost": [{ "id": "tablet", "n": 4 }],
+      "age": 1,
+      "seconds": 3,
+      "effects": { "builds": ["flaxpicker"] }
+    },
+    {
       "id": "camp_recolte",
       "name": "Le camp de récolte",
       "text": "Un seul camp pour tous tes postes : il grandit d’un métier à la fois.",
       "cost": [{ "id": "tablet", "n": 4 }],
-      "needsBuilds": ["gatherer", "stonepicker", "fibrepicker", "rootpicker", "hunter", "trapper"],
+      "needsBuilds": ["gatherer", "stonepicker", "fibrepicker", "rootpicker", "hunter", "trapper", "flaxpicker"],
       "age": 1,
       "seconds": 3,
       "effects": { "builds": ["grow_harvest1"] }

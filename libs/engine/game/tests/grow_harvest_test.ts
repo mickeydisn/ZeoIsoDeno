@@ -1,10 +1,12 @@
-/** The harvest camp of age 2, with the real rules and the real generator: the flax part and the nursery part. */
+/** The harvest camp, with the real rules and the real generator: the flax part and the nursery part. */
 import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { growMissing, growRoom, partReach } from "../growing.ts";
+import { missingBuilds } from "../research.ts";
+import { parse, serialize } from "../save.ts";
 import type { GrowAsk } from "../growTypes.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
@@ -90,4 +92,20 @@ Deno.test("flax and nursery: locked before their research, then the flax is pick
     assert(!taken.has(`${t.x},${t.y}`), "on free ground");
   }
   assert(woodIn > 0, `the planted trees are cut: ${JSON.stringify({ wood: part("gatherer"), jobs: s.citizens.map((z) => [z.job, z.why?.code]) })}`);
+});
+
+Deno.test("flax is prehistory: its research, its post and the camp's kind, all with goods of age 1", () => {
+  const u = rules.unlocks.find((x) => x.id === "camp_lin")!, post = rules.builds.find((b) => b.id === "flaxpicker")!;
+  assertEquals([u.age, u.needs, post.age, post.cost.map((c) => c.id)], [1, undefined, 1, ["wood", "rope"]]);
+  const s = newGame(rules);
+  assertEquals(missingBuilds(s, rules, rules.unlocks.find((x) => x.id === "camp_recolte")!).includes("flaxpicker"), true);
+  assertEquals(missingBuilds(s, rules, rules.unlocks.find((x) => x.id === "camp_recolte")!, ["camp_lin"]).includes("flaxpicker"), false);
+  // an old save that knows the camp but not the flax: it loads with its camp and its flax picker
+  s.age = 2;
+  s.unlocks = ["camp_recolte"];
+  for (const [id, build, x] of [[901, "grow_harvest1", 5], [902, "flaxpicker", 9]] as const) {
+    s.placed.push({ id, build, x, y: 5, r: 0, cells: [{ x, y: 5 }], built: true, progress: 1, input: [], store: [], output: [], worker: null, supply: null } as unknown as Placed);
+  }
+  const back = parse(serialize(s));
+  assertEquals([back.problems, back.state!.placed.filter((p) => p.id > 900).map((p) => p.build), back.state!.unlocks], [[], ["grow_harvest1", "flaxpicker"], ["camp_recolte"]]);
 });

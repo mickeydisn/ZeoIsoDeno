@@ -64,7 +64,7 @@ Deno.test("reload: in bad weather, with a second town founded", async () => {
   s.unlocks.push(...rules.unlocks.filter((u) => u.effects.towns).map((u) => u.id));
   const level = rules.townLevels!.find((l) => l.id === 1)!;
   const depot = s.placed.find((p) => p.built && rules.builds.find((b) => b.id === p.build)?.role === "depot")!;
-  depot.store.push(...level.wants.map((w) => ({ ...w })));
+  depot.store = [...depot.store.filter((x) => !level.wants.some((w) => w.id === x.id)), ...level.wants.map((w) => ({ ...w }))];
   // the first moment from now when the sky is not clear
   while (weatherAt(s.seed, s.time, rules, s.clockStart).kind === "clear") s.time += 60;
   // six inhabitants leave to found the town and four stay: the camp of the robot is filled up to ten

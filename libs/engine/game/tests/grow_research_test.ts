@@ -43,9 +43,9 @@ Deno.test("a growing building already standing keeps its research; its grown uni
 Deno.test("one side chain per building: each starts on its own, a skipped one hides nothing", () => {
   const s = newGame(rules);
   const ids = () => currentObjectives(s, rules, "grow").map((o) => o.id);
-  assertEquals(ids(), ["g_camp_savoir", "g_craft_savoir"]);
+  assertEquals(ids(), ["g_lin_savoir", "g_craft_savoir"]);
   s.age = 2;
-  assertEquals(ids(), ["g_camp_savoir", "g_craft_savoir", "g_house_savoir"]);
+  assertEquals(ids(), ["g_lin_savoir", "g_craft_savoir", "g_house_savoir"]);
   s.done.push("g_craft_savoir", "g_craft");
-  assertEquals(ids(), ["g_camp_savoir", "g_craft_slab", "g_house_savoir"]);
+  assertEquals(ids(), ["g_lin_savoir", "g_craft_slab", "g_house_savoir"]);
 });
