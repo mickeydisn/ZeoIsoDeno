@@ -27,7 +27,7 @@ const LOADED = [
   "3d-craft3_framer_sign", "3d-craft3_path", "3d-craft3_smelter", "3d-craft3_smelter_sign",
   "3d-craft3_worker", "3d-craft3_yard",
   "3d-farm2_base", "3d-farm2_field", "3d-farm2_field_sign", "3d-farm2_garden",
-  "3d-farm2_goat", "3d-farm2_goat_sign", "3d-farm2_henhouse", "3d-farm2_henhouse_sign",
+  "3d-farm2_goat", "3d-farm2_goat_sign", "3d-farm2_grove", "3d-farm2_grove_sign", "3d-farm2_henhouse", "3d-farm2_henhouse_sign",
   "3d-farm2_kitchen", "3d-farm2_kitchen_sign", "3d-farm2_nursery", "3d-farm2_nursery_sign",
   "3d-farm2_path", "3d-farm2_reaper", "3d-farm2_sheep", "3d-farm2_sheep_sign",
   "3d-farm2_smokehouse", "3d-farm2_smokehouse_sign", "3d-farm2_stable", "3d-farm2_stable_sign",

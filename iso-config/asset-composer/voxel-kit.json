@@ -350,6 +350,18 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-farm2_grove_sign.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-farm2_grove.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-farm2_henhouse_sign.png": {
       "scale": 1,
       "offset_x": 0,
@@ -14926,6 +14938,256 @@
       ]
     },
     {
+      "name": "3d-farm2_grove_sign",
+      "rows": [
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove_sign.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-farm2_grove",
+      "rows": [
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_grove.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-farm2_henhouse_sign",
       "rows": [
         {
@@ -16447,6 +16709,126 @@
           "file": "3d-farm2_nursery_sign.png",
           "index": 47,
           "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 48,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 49,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 50,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 51,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 52,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 53,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 54,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 55,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 56,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 57,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 58,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 59,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 60,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 61,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 62,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 63,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 64,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 65,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 66,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 67,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 68,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 69,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 70,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery_sign.png",
+          "index": 71,
+          "cells": []
         }
       ]
     },
@@ -16571,6 +16953,96 @@
         {
           "file": "3d-farm2_nursery.png",
           "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-farm2_nursery.png",
+          "index": 41,
           "cells": []
         }
       ]

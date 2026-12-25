@@ -1,8 +1,8 @@
 /**
  * The "farm2" kit: the parts of the farm of age 2 (the growing building grow_farm2), in the style of the age 2 workshops
  * (craftHouse.ts). The parameter `kind` names the part:
- * kitchen, smokehouse, henhouse, stable: cells of a timber house with their own roof tint; `sign` is the open corner.
- * goat, sheep: fenced pens. field, nursery: cultivated ground. `sign` adds the part's big object.
+ * kitchen, smokehouse, henhouse, stable, nursery: cells of a timber house with their own roof tint; `sign` is the open corner.
+ * goat, sheep: fenced pens. field: cultivated ground. grove: the bare ground of a tree plantation. `sign` adds the part's big object.
  * garden, reaper, worker, base: single tiles. yard and path are those of the workshops.
  */
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
@@ -15,7 +15,7 @@ import { bigLog, crate, houseCell, mug, openingFrame, pad, stool, vat, wellCanop
 import { fence, goat, hay, hen, horse, scarecrow, sheep, stook, trough, wheatTuft } from "./farmThings.ts";
 import { beam, stack, wheel } from "./forgedParts.ts";
 import { barrel, box, cyl, grown, moved, sack, turned, type Rng } from "./hameauOutils.ts";
-import { coldFrame, nurseryRow, sapling, wateringCan } from "./harvest.ts";
+import { coldFrame, wateringCan } from "./harvest.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 
 // ---------- shared small things ----------
@@ -35,6 +35,12 @@ const cabbage = (x: number, y: number, rng: Rng): Primitive[] => [rock("leafPale
 const carrot = (x: number, y: number, rng: Rng): Primitive[] => [box("pumpkin", 0.035, 0.035, 0.03, x, y, 0.03), rock("leaf", x, y, 0.11, 0.035, 0.035, 0.065, rng, 0.3, 0)];
 const bloom = (x: number, y: number, role: string): Primitive[] => [box("stalk", 0.015, 0.015, 0.14, x, y, 0), box(role, 0.06, 0.06, 0.045, x, y, 0.13), box("flame", 0.022, 0.022, 0.02, x, y, 0.17)];
 
+/** A row of `n` clay pots with their seedlings, round (x, y). */
+const pots = (x: number, y: number, z: number, n: number, rng: Rng, k = 1): Primitive[] =>
+  Array.from({ length: n }, (_, i) => x + (i - (n - 1) / 2) * (0.68 / Math.max(n - 1, 1)) * (n > 5 ? 1.25 : 1)).flatMap((px) => [
+    cyl("clay", 0.032 * k, 0.07 * k, px, y, z, 7, 0.046 * k), rock(rng() < 0.5 ? "leaf" : "leafPale", px, y, z + 0.11 * k, 0.04 * k, 0.04 * k, (0.04 + rng() * 0.03) * k, rng, 0.3, 0),
+  ]);
+
 // ---------- the houses ----------
 
 interface House {
@@ -51,6 +57,30 @@ const above = (prims: Primitive[]): Primitive[] => moved(prims, 0.5, 0.5);
 const mast = (h: number): Primitive => box("post", 0.11, 0.11, h - 0.9, 0, 0, 0.9);
 
 const HOUSES: Record<string, House> = {
+  // the tree nursery's house: the potting shed, seedlings on shelves, the cold frames
+  nursery: {
+    opening: (rng) => [
+      box("wSawn", 0.76, 0.2, 0.05, 0, -0.52, 0.28), ...[-0.34, 0.34].map((x) => box("wTimber", 0.05, 0.16, 0.28, x, -0.52, 0)),
+      ...pots(0, -0.53, 0.33, 4, rng), box("wSawn", 0.8, 0.12, 0.035, 0, -0.5, 0.56), ...pots(0, -0.5, 0.595, 5, rng),
+      rod([-0.26, -0.6, 0], [-0.3, -0.5, 0.56], 0.015, 0.015, "wSawn", 5), box("wIron", 0.09, 0.03, 0.11, -0.26, -0.61, 0.01),
+      cyl("clay", 0.07, 0.12, 0.2, -0.62, 0, 8, 0.1), cyl("tilled", 0.085, 0.012, 0.2, -0.62, 0.12, 8),
+    ],
+    extra: (rng) => [...coldFrame(-0.18, -0.68, rng), ...wateringCan(0.18, -0.66)],
+    works: (rng) => {
+      const out: Primitive[] = [box("mulch", 1.04, 1.0, 0.025, -0.16, -0.14, 0)];
+      // the lean-to seedling frame: stepped shelves under a thatched pent roof
+      for (const x of [-0.66, 0.34]) out.push(box("woodDark", 0.08, 0.08, 1.2, x, 0.3, 0), box("woodDark", 0.08, 0.08, 0.86, x, -0.2, 0));
+      for (let i = 0; i < 4; i++) out.push(box(i % 2 ? "roof_nursery" : "thatch", 0.29, 0.72, 0.06, -0.58 + i * 0.28, 0.05, 1.03, 0, 0.58));
+      for (const [y, z] of [[-0.12, 0.24], [0.08, 0.48], [0.26, 0.72]]) out.push(box("wSawn", 1.04, 0.19, 0.045, -0.16, y, z), ...pots(-0.16, y, z + 0.045, 6, rng, 1.35));
+      // the young tree in its great tub
+      out.push(cyl("wTimber", 0.2, 0.3, -0.3, -0.5, 0, 10, 0.25), cyl("wIron", 0.235, 0.035, -0.3, -0.5, 0.1, 10), cyl("tilled", 0.22, 0.02, -0.3, -0.5, 0.3, 10));
+      out.push(rod([-0.3, -0.5, 0.3], [-0.3, -0.5, 0.92], 0.045, 0.03, "woodDark", 5), rock("leaf", -0.3, -0.5, 1.12, 0.29, 0.29, 0.28, rng, 0.22, 1), rock("leafPale", -0.24, -0.57, 1.34, 0.17, 0.17, 0.14, rng, 0.25));
+      out.push(...wateringCan(0.14, -0.52), cyl("clay", 0.08, 0.13, 0.34, -0.36, 0, 8, 0.11), cyl("clay", 0.08, 0.13, 0.34, -0.36, 0.1, 8, 0.11));
+      return out;
+    },
+    // a sapling painted on a board, on its mast
+    emblem: () => [mast(2.15), box("wSawn", 0.62, 0.07, 0.56, 0, 0, 1.75), box("woodDark", 0.68, 0.1, 0.05, 0, 0, 2.31), ...[-0.05, 0.05].flatMap((d) => [box("woodDark", 0.05, 0.02, 0.2, 0, d, 1.8), box("leaf", 0.36, 0.02, 0.18, 0, d, 1.97), box("leafPale", 0.2, 0.022, 0.12, 0, d, 2.13), box("clay", 0.18, 0.025, 0.06, 0, d, 1.78)])],
+  },
   kitchen: {
     opening: () => [box("wStoneB", 0.6, 0.12, 0.3, 0, -0.44, 0), ...cauldron(0, -0.5, 0.3, 0.9), box("wPit", 0.22, 0.02, 0.16, 0, -0.51, 0.04), ...fire(0, -0.54, 0.02, 0.8), ...[-0.28, 0.28].flatMap((x) => ham(x, -0.52, 0.42))],
     extra: () => [box("wSawn", 0.62, 0.26, 0.05, 0, -0.66, 0.26), ...[-0.26, 0.26].map((x) => box("wTimber", 0.06, 0.22, 0.26, x, -0.66, 0)), cyl("bread", 0.09, 0.07, -0.16, -0.66, 0.31, 8, 0.05), cyl("bread", 0.09, 0.07, 0.04, -0.66, 0.31, 8, 0.05), ...mug(0.22, -0.66, 0.31)],
@@ -138,8 +168,18 @@ const penEdge = (gate: boolean): Primitive[] =>
   gate ? [...fence(-EDGE, -EDGE, -0.18, -EDGE), ...fence(0.18, -EDGE, EDGE, -EDGE)] : fence(-EDGE, -EDGE, EDGE, -EDGE);
 const stoneEdge = (gate: boolean): Primitive[] =>
   [-0.38, -0.22, ...(gate ? [] : [-0.06, 0.1]), 0.26, 0.4].map((x, i) => box(i % 2 ? "stoneMid" : "stonePale", 0.13, 0.075, 0.06, x, -EDGE, 0.01));
-const boardEdge = (gate: boolean): Primitive[] =>
-  (gate ? [[-0.32, 0.28], [0.32, 0.28]] : [[0, 0.92]]).map(([x, w]) => box("wTimber", w, 0.045, 0.085, x, -EDGE, 0));
+
+/** A low rope on short stakes. */
+const ropeEdge = (gate: boolean): Primitive[] => [
+  ...(gate ? [-EDGE, -0.22, 0.22, EDGE] : [-EDGE, -0.15, 0.15, EDGE]).map((x) => box("fencePost", 0.04, 0.04, 0.13, x, -EDGE, 0)),
+  ...(gate ? [[-EDGE, -0.22], [0.22, EDGE]] : [[-EDGE, EDGE]]).map(([a, b]) => rod([a, -EDGE, 0.11], [b, -EDGE, 0.11], 0.01, 0.01, "rope", 4)),
+];
+
+/** Planting holes, each with the earth dug out of it beside. */
+const holes = (rng: Rng, at: [number, number][]): Primitive[] => [
+  ...at.flatMap(([x, y]) => [cyl("groveMound", 0.14, 0.015, x, y, 0.02, 10, 0.12), cyl("grovePit", 0.075, 0.006, x, y, 0.035, 9), rock("groveMound", x + 0.14, y - 0.06, 0.025, 0.065, 0.055, 0.03, rng, 0.25, 0)]),
+  ...Array.from({ length: 5 }, () => box("groveMound", 0.035, 0.03, 0.012, rng() * 0.8 - 0.4, rng() * 0.8 - 0.4, 0.02, rng() * 3)),
+];
 
 /** Grass tufts and straw on a pen's ground. */
 const litter = (rng: Rng): Primitive[] => Array.from({ length: 9 }, (_, i) => box(i % 3 ? "tuft" : "hayPale", 0.07, 0.035, 0.025, rng() * 0.8 - 0.4, rng() * 0.8 - 0.4, 0.02, rng() * 3));
@@ -163,14 +203,12 @@ function wheat(shape: TileShape, rng: Rng, skip: (x: number, y: number) => boole
   return out;
 }
 
-const beds = (rng: Rng, ys: number[]): Primitive[] => ys.flatMap((y) => nurseryRow(0, y, 0.84, rng));
-
 const PLOTS: Record<string, Plot> = {
   goat: {
     ground: "penEarth",
     edge: penEdge,
     looks: [
-      (r) => [...litter(r), ...shelter(-0.1, -0.1, "thatch"), ...goat(0.14, 0.24, r() * 6), ...trough(-0.2, 0.3, 0.26, "hay")],
+      (r) => [...litter(r), ...hay(-0.18, -0.16, 0.11, 0.13, r), ...goat(0.14, 0.2, r() * 6)],
       (r) => [...litter(r), rock("stoneMid", -0.14, -0.12, 0.07, 0.2, 0.17, 0.12, r), ...goat(-0.14, -0.12, r() * 6, "goatPale", 0.16), ...goat(0.2, 0.18, r() * 6)],
       (r) => [...litter(r), ...goat(-0.18, -0.16, r() * 6, "goatBrown"), ...goat(0.16, 0.14, r() * 6, "goatPale"), ...hay(0.2, -0.22, 0.13, 0.18, r)],
     ],
@@ -204,23 +242,19 @@ const PLOTS: Record<string, Plot> = {
       ...scarecrow(-0.1, -0.14, r), ...stook(0.19, -0.02, 1.25), ...stook(-0.3, 0.05, 1.1),
     ],
   },
-  nursery: {
-    ground: "mulch",
-    edge: boardEdge,
+  // a tree plantation's ground: the game plants real trees on it, so nothing stands in it
+  grove: {
+    ground: "groveEarth",
+    edge: ropeEdge,
     looks: [
-      (r) => beds(r, [-0.3, 0, 0.3]),
-      (r) => [...beds(r, [-0.3, 0.02]), ...coldFrame(-0.16, 0.3, r), ...wateringCan(0.2, 0.3)],
-      (r) => [...beds(r, [-0.3, 0.3]), ...[-0.24, 0.02, 0.28].flatMap((x) => sapling(x, 0, 0, 0.34, r))],
+      (r) => holes(r, [[-0.24, -0.24], [0.24, 0.24]]),
+      (r) => holes(r, [[-0.24, 0.24], [0.24, -0.24]]),
+      (r) => holes(r, [[0, 0]]),
     ],
     works: (r) => [
-      ...beds(r, [0.34]),
-      // the young fruit tree in its tub, the potting bench, the cold frame
-      cyl("wTimber", 0.14, 0.18, -0.18, -0.18, 0, 10, 0.18), cyl("tilled", 0.16, 0.02, -0.18, -0.18, 0.18, 10), rod([-0.18, -0.18, 0.18], [-0.18, -0.18, 0.66], 0.035, 0.025, "woodDark", 5),
-      rock("leaf", -0.18, -0.18, 0.82, 0.26, 0.26, 0.23, r, 0.22, 1), rock("leafPale", -0.12, -0.24, 0.98, 0.15, 0.15, 0.12, r, 0.25),
-      ...[[-0.34, -0.3, 0.86], [0.02, -0.26, 0.78], [-0.16, -0.42, 0.74], [-0.38, -0.08, 0.74]].map(([x, y, z]) => box("comb", 0.05, 0.05, 0.05, x, y, z)),
-      box("wSawn", 0.36, 0.22, 0.04, 0.24, -0.24, 0.24), ...[0.1, 0.38].map((x) => box("wTimber", 0.04, 0.18, 0.24, x, -0.24, 0)),
-      ...[0.14, 0.24, 0.34].flatMap((x) => [cyl("clay", 0.03, 0.06, x, -0.24, 0.28, 7, 0.042), rock("leafPale", x, -0.24, 0.38, 0.035, 0.035, 0.04, r, 0.3, 0)]),
-      ...coldFrame(0.18, 0.08, r), ...wateringCan(-0.3, 0.16),
+      ...holes(r, [[0.2, 0.2]]),
+      // the marker post at the outer corner, its little board
+      box("woodDark", 0.07, 0.07, 0.42, -0.4, -0.4, 0), box("wSawn", 0.2, 0.04, 0.13, -0.4, -0.45, 0.27, 0), box("leafPale", 0.07, 0.045, 0.07, -0.4, -0.455, 0.3),
     ],
   },
 };
@@ -229,8 +263,10 @@ const PLOTS: Record<string, Plot> = {
 function plot(p: Plot, shape: TileShape, sign: boolean, v: number, rng: Rng): Primitive[] {
   const [n, e, s, w] = shape.sides.map((k) => (isOuter(k) ? 0.48 : 0.5));
   const out: Primitive[] = [box(p.ground, w + e, n + s, 0.02, (e - w) / 2, (s - n) / 2, 0)];
+  // the grove keeps a way in on one of the sides its middle look shows
+  const way = p === PLOTS.grove && v === 1 ? [0, 3, 1, 2].find((i) => isOuter(shape.sides[i])) : -1;
   shape.sides.forEach((k, i) => {
-    if (isOuter(k)) out.push(...p.edge(k === "door").map((q) => turnPrim(q, i)));
+    if (isOuter(k)) out.push(...p.edge(k === "door" || i === way).map((q) => turnPrim(q, i)));
   });
   // an inner corner: the edges of the two neighbours meet on a post
   for (const c of shape.notches) out.push(box("fencePost", 0.07, 0.07, 0.22, (OUT[c][0] + OUT[(c + 1) % 4][0]) * EDGE, (OUT[c][1] + OUT[(c + 1) % 4][1]) * EDGE, 0));
@@ -337,8 +373,8 @@ function generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primiti
 }
 
 /** Walls and roof of each house. */
-const WALLS = { kitchen: "#d4b98c", smokehouse: "#6b5040", henhouse: "#c99a66", stable: "#a67c52" };
-const ROOFS = { kitchen: "#c4532c", smokehouse: "#3d3532", henhouse: "#d8a32c", stable: "#4f7040" };
+const WALLS = { kitchen: "#d4b98c", smokehouse: "#6b5040", henhouse: "#c99a66", stable: "#a67c52", nursery: "#bfae7e" };
+const ROOFS = { kitchen: "#c4532c", smokehouse: "#3d3532", henhouse: "#d8a32c", stable: "#4f7040", nursery: "#3f7f80" };
 
 export const farm2: BuildingArchetype = {
   id: "farm2",
@@ -348,7 +384,7 @@ export const farm2: BuildingArchetype = {
     ...craft2.palette,
     goatCoat: "#d9d2c3", goatPale: "#efe9dc", goatBrown: "#8d6444", goatDark: "#4a3a2c", horn: "#b9a67c", wool: "#efe8d6", sheepFace: "#3d332d",
     henWhite: "#f2ecdd", henRed: "#a4532b", comb: "#c8362c", beak: "#e8a534", egg: "#f6eedc", horseCoat: "#7a4a2c", horseDark: "#3a2619",
-    hay: "#d3ab45", hayPale: "#e3c673", stalk: "#c0a04a", ear: "#e9bb3f", tilled: "#73512f", penEarth: "#a58a5c", grass: "#7f9a4a", stubble: "#c2a564", mulch: "#5f4a33",
+    hay: "#d3ab45", hayPale: "#e3c673", stalk: "#c0a04a", ear: "#e9bb3f", tilled: "#73512f", penEarth: "#a58a5c", grass: "#7f9a4a", stubble: "#c2a564", mulch: "#5f4a33", groveEarth: "#5b3b28", groveMound: "#82583a", grovePit: "#2e1f16", thatch: "#b99a52",
     leaf: "#4f7a32", leafPale: "#8cb04c", pumpkin: "#e07c25", fish: "#c9b48c", fishDark: "#7d6a4e", meat: "#9c3f2c", fat: "#e0c3a8", bread: "#c98b3e", stew: "#a85a2c",
     soot: "#2b2624", sootWood: "#4a3a30", fire: "#ff8a2a", flame: "#ffd76a", fencePost: "#7a5a3a", fenceRail: "#a27e54",
     // the roles of the harvest camp's nursery things
