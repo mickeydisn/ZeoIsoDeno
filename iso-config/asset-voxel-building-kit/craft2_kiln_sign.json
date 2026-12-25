@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "craft2",
+  "style": "lowpoly",
+  "description": "Age 2 growing craft: the signature corner of the kiln",
+  "palette": {},
+  "params": {
+    "kind": "kiln",
+    "sign": true
+  }
+}

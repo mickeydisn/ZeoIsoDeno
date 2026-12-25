@@ -97,7 +97,7 @@ Deno.test("grow: the court is one piece, and an order shows outside what was sho
 });
 
 /** The layers a building can be asked to grow: all but the court and what only closes it. */
-const partsOf = (id: string) => [...new Set(BUILDINGS[id].listFaceKey.map((t) => tileLayer(t)))].filter((l) => !["", "X", "0", "F", "path"].includes(l));
+const partsOf = (id: string) => [...new Set(BUILDINGS[id].listFaceKey.map((t) => tileLayer(t)))].filter((l) => !["", "X", "0", "F", "path"].includes(l) && !l.endsWith("Sign"));
 const WORKING = Object.keys(BUILDINGS).filter((id) => id.startsWith("grow_"));
 
 Deno.test("grow: every picture a grown building is drawn with is in the asset sheets", () => {
@@ -182,7 +182,7 @@ Deno.test("grow: where the graph has paths, parts of different kinds stand apart
         const u = n === 3 ? FP : unit(parts[(seed + n) % parts.length], 1);
         a = ok(grow(BUILDINGS[id], ask(seed, [u], { config: id, reach: 12, from: { ...saved(a, n + 1), closed: a.closed } })));
       }
-      const of = new Map([...a.grown, ...a.closed].map((c) => [`${c[0]},${c[1]}`, layer.get(a.names[c[2]])!]));
+      const of = new Map([...a.grown, ...a.closed].map((c) => [`${c[0]},${c[1]}`, layer.get(a.names[c[2]])!.replace(/Sign$/, "")]));
       const isPart = (l = "") => !["", "FP", "X", "0", "worker", "path"].includes(l);
       for (const [k, l] of of) {
         if (!isPart(l)) continue;

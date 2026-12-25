@@ -53,43 +53,16 @@
     },
     "inner-corner": {
       "variants": [
-        {
-          "weight": 1,
-          "assets": [
-            { "key": "3d-craft2_smelter_inner-corner_0_0", "keyR": 0, "h": 0 },
-            { "key": "3d-craft2_smelter_inner-corner_0_1", "keyR": 0, "h": 1 }
-          ]
-        },
-        {
-          "weight": 1,
-          "assets": [
-            { "key": "3d-craft2_smelter_inner-corner_1_0", "keyR": 0, "h": 0 },
-            { "key": "3d-craft2_smelter_inner-corner_1_1", "keyR": 0, "h": 1 }
-          ]
-        },
-        {
-          "weight": 1,
-          "assets": [
-            { "key": "3d-craft2_smelter_inner-corner_2_0", "keyR": 0, "h": 0 },
-            { "key": "3d-craft2_smelter_inner-corner_2_1", "keyR": 0, "h": 1 }
-          ]
-        }
+        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_inner-corner_0_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_inner-corner_1_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_inner-corner_2_1", "keyR": 0, "h": 1 }] }
       ]
     },
     "inside": {
       "variants": [
-        {
-          "weight": 1,
-          "assets": [{ "key": "3d-craft2_smelter_inside_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_inside_0_1", "keyR": 0, "h": 1 }]
-        },
-        {
-          "weight": 1,
-          "assets": [{ "key": "3d-craft2_smelter_inside_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_inside_1_1", "keyR": 0, "h": 1 }]
-        },
-        {
-          "weight": 1,
-          "assets": [{ "key": "3d-craft2_smelter_inside_2_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_inside_2_1", "keyR": 0, "h": 1 }]
-        }
+        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_inside_0_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_inside_1_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_inside_2_1", "keyR": 0, "h": 1 }] }
       ]
     },
     "single": {

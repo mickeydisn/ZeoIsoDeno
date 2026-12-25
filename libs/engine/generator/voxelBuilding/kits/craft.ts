@@ -1,5 +1,5 @@
 /**
- * The growing craft buildings (grow_craft1; the workshops of grow_craft2 are halls, craftHall.ts): one tile of a workshop. Every kind of workshop has the same
+ * The growing craft buildings (grow_craft1; grow_craft2 is drawn as houses, craftHouse.ts): one tile of a workshop. Every kind of workshop has the same
  * open base (beaten earth, a low kerb where the workshop ends, posts at its corners) and its own things, taken from the
  * single building of the same work and drawn at a tile's scale, so that it is known at a glance. Three looks per tile:
  * the big object of the single building, its stock, its second work; side by side they read as one larger workshop.
@@ -16,7 +16,7 @@ import { barrel, box, cyl, gable, grown, heap, moved, post, sack, trestle, trunk
 import { shadeHollows } from "./rustique.ts";
 import { age1 } from "./age1.ts";
 import { hameau } from "./hameau.ts";
-import { bay, lodge, startBay } from "./craftHall.ts";
+import { CRAFT_HOUSE_DEFAULTS, CRAFT_HOUSE_PALETTE, craftCell } from "./craftHouse.ts";
 
 /** The look (0 to 2) behind the seed of a tile (generate.ts tileSeed, look seed 1: 7919 + hash % 100000 + v * 104729). */
 const lookOf = (seed: number): number => Math.max(0, Math.floor((seed - 7919) / 104729)) % 3;
@@ -191,12 +191,7 @@ function make(age: 1 | 2, params: ParamTree, shape: TileShape, ctx: KitContext):
   const kind = String(params.kind);
   // not shaded: the shading would lose the colours of the plants
   if (kind === "yard") return green(age, lookOf(ctx.seed), rng, ctx);
-  if (age === 2) {
-    // drawn with the way in to the north (the door side of the piece at no turn)
-    const prims = kind === "base" ? startBay() : kind === "worker" ? lodge(lookOf(ctx.seed)) : bay(kind, lookOf(ctx.seed), rng);
-    const door = shape.sides.indexOf("door");
-    return shadeHollows(kind === "base" && door > 0 ? turned(prims, door * (Math.PI / 2)) : prims, 0.3);
-  }
+  if (age === 2) return craftCell(params, shape, ctx, lookOf(ctx.seed), rng);
   const ground = floor(shape, "earth");
   // the start and the workers' homes fill their tile, whatever is beside it
   if (kind === "worker") return [box("earth", 0.96, 0.96, 0.018, 0, 0, 0), ...shadeHollows(worker(lookOf(ctx.seed)), 0.45)];
@@ -220,11 +215,12 @@ const craft = (age: 1 | 2, first: BuildingArchetype, then: BuildingArchetype): B
 
 export const craft1 = craft(1, age1, hameau);
 const yard2 = craft(2, hameau, age1);
-/** Age 2 wears the colours of its timber houses: pale daub between dark beams, warm roofs. */
+/** Age 2 is drawn as its timber houses (craftHouse.ts). */
 export const craft2: BuildingArchetype = {
   ...yard2,
-  palette: { ...yard2.palette, wall: "#cdb58a", plaster: "#e0d2ae", woodDark: "#5e432e", roofWood: "#a85a3a", roofWoodB: "#96503a", plank: "#a57e50", plankB: "#8f6c44", plankPale: "#c8a46e", stoneDark: "#77766f", tar: "#3a302a", tarHi: "#4a3e34" },
-  materials: { ...yard2.materials, plaster: "plaster", wall: "plaster" },
+  defaults: { ...CRAFT_HOUSE_DEFAULTS, kind: "base", items: "" },
+  palette: { ...yard2.palette, ...CRAFT_HOUSE_PALETTE },
+  materials: { ...yard2.materials },
 };
 
 /** The kinds drawn, "base" apart. */
