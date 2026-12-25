@@ -287,7 +287,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
             seconds: r.num(v.seconds, `${kw}.seconds`, 10, 0, 3600),
             ...(typeof v.unlock === "string" ? { unlock: v.unlock } : {}),
             ...(v.dearer !== undefined ? { dearer: r.num(v.dearer, `${kw}.dearer`, 0, 0, 2) } : {}),
-            ...(gives ? { gives: { ...(gives.work !== undefined ? { work: workDef(r, gives.work, `${kw}.gives.work`) } : {}), ...(gives.workers !== undefined ? { workers: Math.floor(r.num(gives.workers, `${kw}.gives.workers`, 1, 0, 5)) } : {}), ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}) } } : {}),
+            ...(gives ? { gives: { ...(gives.work !== undefined ? { work: workDef(r, gives.work, `${kw}.gives.work`) } : {}), ...(gives.workers !== undefined ? { workers: Math.floor(r.num(gives.workers, `${kw}.gives.workers`, 1, 0, 5)) } : {}), ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}), ...(gives.grove ? { grove: true as const } : {}) } } : {}),
           }];
         }),
       };

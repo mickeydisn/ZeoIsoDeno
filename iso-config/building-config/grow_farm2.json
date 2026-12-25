@@ -14,6 +14,8 @@
     "nurserySign": {"kit3d": {"kit": "farm2_nursery_sign"}},
     "field": {"kit3d": {"kit": "farm2_field"}},
     "fieldSign": {"kit3d": {"kit": "farm2_field_sign"}},
+    "grove": {"kit3d": {"kit": "farm2_grove"}},
+    "groveSign": {"kit3d": {"kit": "farm2_grove_sign"}},
     "goat": {"kit3d": {"kit": "farm2_goat"}},
     "goatSign": {"kit3d": {"kit": "farm2_goat_sign"}},
     "sheep": {"kit3d": {"kit": "farm2_sheep"}},

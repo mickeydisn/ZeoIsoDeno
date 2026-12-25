@@ -2,9 +2,9 @@
   "version": 1,
   "name": "Growing Farm",
   "description": "A farm the player grows: round a yard, kitchen, smokehouse, nursery, field and pens, each a block with its signed corner; garden, reaper and worker tiles.",
-  "layerColor": {"0": "#808080", "X": "#5c6b7a", "FP": "#d8b97f", "H": "#b1ce3b", "path": "#a8905c", "garden": "#6fbf73", "reaper": "#c9ae62", "worker": "#c97b63", "kitchen": "#d9723a", "smokehouse": "#8c6a3a", "nursery": "#5fa85a", "field": "#d9c04a", "goat": "#b9a58a", "sheep": "#d8d4c8", "henhouse": "#c95f4a", "stable": "#8a6a50", "kitchenSign": "#d9723a", "smokehouseSign": "#8c6a3a", "nurserySign": "#5fa85a", "fieldSign": "#d9c04a", "goatSign": "#b9a58a", "sheepSign": "#d8d4c8", "henhouseSign": "#c95f4a", "stableSign": "#8a6a50"},
+  "layerColor": {"0": "#808080", "X": "#5c6b7a", "FP": "#d8b97f", "H": "#b1ce3b", "path": "#a8905c", "garden": "#6fbf73", "reaper": "#c9ae62", "worker": "#c97b63", "kitchen": "#d9723a", "smokehouse": "#8c6a3a", "nursery": "#5fa85a", "field": "#d9c04a", "goat": "#b9a58a", "sheep": "#d8d4c8", "henhouse": "#c95f4a", "stable": "#8a6a50", "kitchenSign": "#d9723a", "smokehouseSign": "#8c6a3a", "nurserySign": "#5fa85a", "fieldSign": "#d9c04a", "goatSign": "#b9a58a", "sheepSign": "#d8d4c8", "henhouseSign": "#c95f4a", "stableSign": "#8a6a50", "grove": "#4f8a4a", "groveSign": "#4f8a4a"},
   "edgeColor": {"out": "#d9534f", "r": "#4a90d9", "l": "#e0a030", "in": "#3fa34d", "outD": "#a64ca6", "all": "#3baece", "eq": "#ce453b"},
-  "edgeFactor": {"X": 0, "FP_out": 1, "FP_r": 1, "FP_l": 1, "FP_in": 1, "0_all": 1, "H_out": 1, "H_outD": 1, "path": 1, "garden_out": 1, "reaper_out": 1, "worker_out": 1, "kitchen_out": 1, "kitchen_r": 1, "kitchen_l": 1, "kitchen_eq": 1, "kitchenSign_out": 1, "kitchenSign_r": 1, "kitchenSign_l": 1, "kitchenSign_eq": 1, "smokehouse_out": 1, "smokehouse_r": 1, "smokehouse_l": 1, "smokehouse_eq": 1, "smokehouseSign_out": 1, "smokehouseSign_r": 1, "smokehouseSign_l": 1, "smokehouseSign_eq": 1, "nursery_out": 1, "nursery_r": 1, "nursery_l": 1, "nursery_eq": 1, "nurserySign_out": 1, "nurserySign_r": 1, "nurserySign_l": 1, "nurserySign_eq": 1, "field_out": 1, "field_r": 1, "field_l": 1, "field_eq": 1, "fieldSign_out": 1, "fieldSign_r": 1, "fieldSign_l": 1, "fieldSign_eq": 1, "goat_out": 1, "goat_r": 1, "goat_l": 1, "goat_eq": 1, "goatSign_out": 1, "goatSign_r": 1, "goatSign_l": 1, "goatSign_eq": 1, "sheep_out": 1, "sheep_r": 1, "sheep_l": 1, "sheep_eq": 1, "sheepSign_out": 1, "sheepSign_r": 1, "sheepSign_l": 1, "sheepSign_eq": 1, "henhouse_out": 1, "henhouse_r": 1, "henhouse_l": 1, "henhouse_eq": 1, "henhouseSign_out": 1, "henhouseSign_r": 1, "henhouseSign_l": 1, "henhouseSign_eq": 1, "stable_out": 1, "stable_r": 1, "stable_l": 1, "stable_eq": 1, "stableSign_out": 1, "stableSign_r": 1, "stableSign_l": 1, "stableSign_eq": 1},
+  "edgeFactor": {"X": 0, "FP_out": 1, "FP_r": 1, "FP_l": 1, "FP_in": 1, "0_all": 1, "H_out": 1, "H_outD": 1, "path": 1, "garden_out": 1, "reaper_out": 1, "worker_out": 1, "kitchen_out": 1, "kitchen_r": 1, "kitchen_l": 1, "kitchen_eq": 1, "kitchenSign_out": 1, "kitchenSign_r": 1, "kitchenSign_l": 1, "kitchenSign_eq": 1, "smokehouse_out": 1, "smokehouse_r": 1, "smokehouse_l": 1, "smokehouse_eq": 1, "smokehouseSign_out": 1, "smokehouseSign_r": 1, "smokehouseSign_l": 1, "smokehouseSign_eq": 1, "nursery_out": 1, "nursery_r": 1, "nursery_l": 1, "nursery_eq": 1, "nurserySign_out": 1, "nurserySign_r": 1, "nurserySign_l": 1, "nurserySign_eq": 1, "field_out": 1, "field_r": 1, "field_l": 1, "field_eq": 1, "fieldSign_out": 1, "fieldSign_r": 1, "fieldSign_l": 1, "fieldSign_eq": 1, "goat_out": 1, "goat_r": 1, "goat_l": 1, "goat_eq": 1, "goatSign_out": 1, "goatSign_r": 1, "goatSign_l": 1, "goatSign_eq": 1, "sheep_out": 1, "sheep_r": 1, "sheep_l": 1, "sheep_eq": 1, "sheepSign_out": 1, "sheepSign_r": 1, "sheepSign_l": 1, "sheepSign_eq": 1, "henhouse_out": 1, "henhouse_r": 1, "henhouse_l": 1, "henhouse_eq": 1, "henhouseSign_out": 1, "henhouseSign_r": 1, "henhouseSign_l": 1, "henhouseSign_eq": 1, "stable_out": 1, "stable_r": 1, "stable_l": 1, "stable_eq": 1, "stableSign_out": 1, "stableSign_r": 1, "stableSign_l": 1, "stableSign_eq": 1, "grove_out": 1, "grove_r": 1, "grove_l": 1, "grove_eq": 1, "groveSign_out": 1, "groveSign_r": 1, "groveSign_l": 1, "groveSign_eq": 1},
   "phases": [{"kind": "grow", "count": 0, "target": "kitchen", "bias": "reach", "targetFirst": true}, {"kind": "close", "maxSteps": 750, "select": "nearestToNull", "margin": 3, "repairs": 50, "repairRadius": 4}],
   "startTileOptions": [
     {"name": "HouseStart", "layer": "H", "face": ["H_outD", "H_out", "H_out", "H_out"], "weight": 1, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]}
@@ -71,7 +71,13 @@
     {"name": "StableWall", "layer": "stable", "face": ["stable_eq", "stable_l", "stable_out", "stable_r"], "weight": 100, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
     {"name": "StableCornerInner", "layer": "stable", "face": ["stable_eq", "stable_eq", "stable_l", "stable_r"], "weight": 50, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
     {"name": "StableIn", "layer": "stable", "face": ["stable_eq", "stable_eq", "stable_eq", "stable_eq"], "weight": 60, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
-    {"name": "StableSignCorner", "layer": "stableSign", "face": ["stableSign_out", "stableSign_out", "stableSign_r", "stableSign_l"], "weight": 0, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]}
+    {"name": "StableSignCorner", "layer": "stableSign", "face": ["stableSign_out", "stableSign_out", "stableSign_r", "stableSign_l"], "weight": 0, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
+    {"name": "GroveSingle", "layer": "grove", "face": ["grove_out", "grove_out", "grove_out", "grove_out"], "weight": 0, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
+    {"name": "GroveCorner", "layer": "grove", "face": ["grove_out", "grove_out", "grove_r", "grove_l"], "weight": 50, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
+    {"name": "GroveWall", "layer": "grove", "face": ["grove_eq", "grove_l", "grove_out", "grove_r"], "weight": 100, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
+    {"name": "GroveCornerInner", "layer": "grove", "face": ["grove_eq", "grove_eq", "grove_l", "grove_r"], "weight": 50, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
+    {"name": "GroveIn", "layer": "grove", "face": ["grove_eq", "grove_eq", "grove_eq", "grove_eq"], "weight": 60, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
+    {"name": "GroveSignCorner", "layer": "groveSign", "face": ["groveSign_out", "groveSign_out", "groveSign_r", "groveSign_l"], "weight": 0, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]}
   ],
   "faceLinks": [
     ["X", "X"],
@@ -203,7 +209,18 @@
     ["stable_eq", "stable_eq"],
     ["stableSign_r", "stableSign_l"],
     ["stableSign_eq", "stableSign_eq"],
-    ["X", "stableSign_out"]
+    ["X", "stableSign_out"],
+    ["garden_out", "grove_out"],
+    ["reaper_out", "grove_out"],
+    ["FP_in", "grove_out"],
+    ["0_all", "grove_out"],
+    ["X", "grove_out"],
+    ["H_out", "grove_out"],
+    ["grove_r", "grove_l"],
+    ["grove_eq", "grove_eq"],
+    ["groveSign_r", "groveSign_l"],
+    ["groveSign_eq", "groveSign_eq"],
+    ["X", "groveSign_out"]
   ],
   "retryUnresolved": 3,
   "blockUnits": 2,

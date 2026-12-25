@@ -161,29 +161,33 @@ function placeWorth(yard: Yard, s: Survey, cells: readonly string[], random: () 
   return v + 0.5 * walls + random() * 3.5;
 }
 
+const SQUARE: readonly [number, number][] = [[0, 0], [1, 0], [0, 1], [1, 1]];
+
 /**
- * The places for a new block, best first: every 2x2 round what stands, with the wanted room between blocks, then with
+ * The places for a new block, best first: every 2x2 (or `shapes`: the tiles of a part that is no block) round what stands, with the wanted room between blocks, then with
  * one cell only, then anywhere in reach. Each leaves everybody their way.
  */
-export function yardBlocks(yard: Yard, grown: readonly Placed[], random: () => number): Spot[][] {
+export function yardBlocks(yard: Yard, grown: readonly Placed[], random: () => number, shapes: (readonly [number, number][])[] = [SQUARE]): Spot[][] {
   const s = survey(yard, grown), now = reached(yard, s, new Set());
   const taken = new Set(grown.filter((t) => yard.layerOf(t) !== "0").map((t) => key(t.x, t.y)));
   const workers = new Set(s.blocks.map(doorOf));
   const all: { cells: string[]; gap: number; v: number }[] = [];
   for (let x = -yard.reach; x < yard.reach; x++) {
     for (let y = -yard.reach; y < yard.reach; y++) {
-      const cells = [key(x, y), key(x + 1, y), key(x, y + 1), key(x + 1, y + 1)];
+      for (const shape of shapes) {
+      const cells = shape.map(([i, j]) => key(x + i, y + j));
       if (cells.some((c) => taken.has(c) || s.heart.has(c) || workers.has(c) || c === "0,0" || yard.isBlocked(...spot(c)))) continue;
       const door = key(x, y - 1);
       if (!walked(yard, s, door)) continue;
       const gap = Math.min(Infinity, ...[...s.parts].flatMap((o) => cells.map((c) => cheb(c, o))));
       if (gap <= Math.min(1, yard.gap)) continue;
       // room to grow by a unit on one side at least
-      const grows = [[[2, 0], [2, 1]], [[0, 2], [1, 2]]].some((side) => side.every(([i, j]) => {
+      const grows = cells.length === 4 && [[[2, 0], [2, 1]], [[0, 2], [1, 2]]].some((side) => side.every(([i, j]) => {
         const k = key(x + i, y + j);
         return !taken.has(k) && !s.heart.has(k) && !yard.isBlocked(...spot(k)) && [...s.parts].every((o) => cheb(o, k) > Math.min(1, yard.gap));
       }));
       all.push({ cells, gap, v: placeWorth(yard, s, cells, random) + (grows ? 3 : 0) });
+      }
     }
   }
   const out: Spot[][] = [];
@@ -366,6 +370,36 @@ export function yardGroves(yard: Yard, grown: readonly Placed[], paths: readonly
     }
     if (group.length < 2 || group.some((c) => sides(c).some((n) => green.has(n)))) continue;
     for (const c of group) green.add(c), out.push({ x: spot(c)[0], y: spot(c)[1] });
+  }
+  return out;
+}
+
+/**
+ * The open ground the yard closes in: what no way out reaches between the workshops and the paths, and the notches
+ * with three sides taken (so the outline does not spread). `drawn`: the paths and trees laid already. Drawn, not kept.
+ */
+export function yardFill(yard: Yard, grown: readonly Placed[], drawn: readonly Spot[]): Spot[] {
+  const taken = new Set([...grown.filter((t) => yard.layerOf(t) !== "0"), ...drawn].map((t) => key(t.x, t.y))).add("0,0");
+  const built = [...taken].map(spot);
+  const xs = built.map((c) => c[0]), ys = built.map((c) => c[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs) - 1, Math.max(...xs) + 1, Math.min(...ys) - 1, Math.max(...ys) + 1];
+  const inside = (k: string) => {
+    const [x, y] = spot(k);
+    return x >= x0 && x <= x1 && y >= y0 && y <= y1;
+  };
+  const outside = [key(x0, y0)], seen = new Set(outside);
+  for (const c of outside) for (const n of sides(c)) if (inside(n) && !seen.has(n) && !taken.has(n)) seen.add(n), outside.push(n);
+  const out: Spot[] = [];
+  const add = (x: number, y: number) => (taken.add(key(x, y)), out.push({ x, y }));
+  for (let more = true; more;) {
+    more = false;
+    for (let x = x0 + 1; x < x1; x++) {
+      for (let y = y0 + 1; y < y1; y++) {
+        const k = key(x, y);
+        if (taken.has(k) || yard.isBlocked(x, y)) continue;
+        if (!seen.has(k) || sides(k).filter((n) => taken.has(n)).length >= 3) add(x, y), more = true;
+      }
+    }
   }
   return out;
 }

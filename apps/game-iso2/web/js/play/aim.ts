@@ -1,4 +1,6 @@
 /** What the mouse aims at: the plant under it, and how the aim is drawn. */
+import { groveOf } from "@iso-engine/game/growing.ts";
+import type { Placed } from "@iso-engine/game/types.ts";
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
 import type { Point } from "../../../../../libs/engine/game/types.ts";
 import type { SceneThing } from "../../../../../iso-game/protocol/scene.ts";
@@ -64,6 +66,12 @@ export function aimThings({ plant, tile, far }: Aim, tool: boolean): SceneThing[
 }
 
 /** The tiles that touch a group of tiles. */
+/** `keys` without the plantations of the growing buildings: their trees are seen. */
+export function offGroves(placed: readonly Placed[], keys: string[]): string[] {
+  const trees = new Set(placed.flatMap(groveOf).map((t) => tileKey(t.x, t.y)));
+  return trees.size ? keys.filter((k) => !trees.has(k)) : keys;
+}
+
 export function ringOf(cells: Point[]): string[] {
   if (!cells.length) return [];
   const own = new Set(cells.map((c) => tileKey(c.x, c.y))), out = new Set<string>();

@@ -1293,7 +1293,8 @@
               "goat": 1,
               "sheep": 1,
               "henhouse": 1,
-              "stable": 1
+              "stable": 1,
+              "grove": 1
             },
             "working": 2
           },
@@ -1311,7 +1312,8 @@
               "goat": 2,
               "sheep": 2,
               "henhouse": 2,
-              "stable": 2
+              "stable": 2,
+              "grove": 2
             },
             "working": 5
           },
@@ -1329,7 +1331,8 @@
               "goat": 3,
               "sheep": 3,
               "henhouse": 3,
-              "stable": 3
+              "stable": 3,
+              "grove": 3
             },
             "working": 9
           },
@@ -1347,7 +1350,8 @@
               "goat": 3,
               "sheep": 3,
               "henhouse": 3,
-              "stable": 3
+              "stable": 3,
+              "grove": 3
             },
             "working": 12
           },
@@ -1365,7 +1369,8 @@
               "goat": 4,
               "sheep": 4,
               "henhouse": 4,
-              "stable": 4
+              "stable": 4,
+              "grove": 4
             },
             "working": 15
           }
@@ -1401,7 +1406,7 @@
             "target": "garden",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 1,
+            "steps": 2,
             "cost": [{ "id": "wood", "n": 3 }, { "id": "fiber", "n": 8 }],
             "seconds": 8,
             "unlock": "jardins",
@@ -1436,7 +1441,7 @@
           {
             "id": "nursery",
             "name": "Pépinière",
-            "text": "Plante des arbres pour tes bûcherons. Chaque agrandissement : 3 cases plus loin.",
+            "text": "Plante des arbres pour tes bûcherons : dans les plantations de la ferme si elle en a, sinon autour d’elle. Chaque agrandissement : 3 cases plus loin.",
             "target": "nursery",
             "bias": "radial",
             "targetFirst": true,
@@ -1447,13 +1452,26 @@
             "gives": { "work": { "build": "nursery_tree", "radius": 3 } }
           },
           {
+            "id": "grove",
+            "name": "Plantation d'arbres",
+            "text": "La pépinière de la ferme plante ses arbres ici, et nulle part ailleurs ; tes bûcherons les coupent. Sans plantation, elle plante autour de la ferme.",
+            "target": "grove",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
+            "seconds": 10,
+            "unlock": "graines",
+            "gives": { "grove": true }
+          },
+          {
             "id": "field",
             "name": "Champ de blé",
             "text": "Sème le blé des réserves. Chaque agrandissement : 3 cases plus loin.",
             "target": "field",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 1,
+            "steps": 2,
             "cost": [{ "id": "wood", "n": 5 }, { "id": "rope", "n": 1 }],
             "seconds": 10,
             "unlock": "semailles",
@@ -1466,7 +1484,7 @@
             "target": "reaper",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 1,
+            "steps": 2,
             "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 1 }],
             "seconds": 8,
             "unlock": "semailles",
@@ -1479,7 +1497,7 @@
             "target": "goat",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 1,
+            "steps": 2,
             "cost": [{ "id": "plank", "n": 5 }, { "id": "rope", "n": 3 }],
             "seconds": 12,
             "unlock": "elevage",
@@ -1492,7 +1510,7 @@
             "target": "sheep",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 1,
+            "steps": 2,
             "cost": [{ "id": "plank", "n": 5 }, { "id": "rope", "n": 3 }],
             "seconds": 12,
             "unlock": "elevage",
@@ -1505,7 +1523,7 @@
             "target": "henhouse",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 1,
+            "steps": 2,
             "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 1 }],
             "seconds": 12,
             "unlock": "elevage",

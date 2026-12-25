@@ -403,6 +403,7 @@ function savedGrow(v: unknown): { grow?: GrowState } {
       names,
       grown: cells(v.grown),
       closed: cells(v.closed),
+      ...(Array.isArray(v.grove) ? { grove: v.grove.filter((k): k is [number, number] => Array.isArray(k) && k.length === 2 && k.every(Number.isInteger)) } : {}),
       done: counts(v.done),
       // not `asked`: the page is asked again
       ...(o ? { order: { units: counts(o.units), got, ...(isNum(o.since) ? { since: o.since } : {}) } } : {}),

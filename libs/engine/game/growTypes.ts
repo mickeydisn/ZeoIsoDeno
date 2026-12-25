@@ -60,7 +60,7 @@ export interface GrowKind {
   /** The research that opens it (absent: open with the build). */
   unlock?: string;
   /** What one unit gives. */
-  gives?: { beds?: number; capacity?: number; work?: GrowWork; workers?: number };
+  gives?: { beds?: number; capacity?: number; work?: GrowWork; workers?: number; grove?: true };
   /** Each further unit of this kind costs this much more of `cost` (0.15: +15 % for the second, +30 % for the third). */
   dearer?: number;
 }
@@ -121,6 +121,8 @@ export interface GrowState {
   grown: GrowCell[];
   /** Temporary: what closes `grown` now, drawn on top of it (it never changes nor removes a grown tile; over a part that grows as a block it gives the shape, grow/blocks.ts). Replaced by each growth; never grown from. */
   closed: GrowCell[];
+  /** The tiles of the plantations (`gives.grove`), x and y from its start tile. */
+  grove?: [number, number][];
   /** Units grown so far, in order. */
   done: { kind: string; n: number }[];
   order?: GrowOrder;

@@ -325,10 +325,13 @@ function fits(c: Ctx, p: Placed, a: GrowAnswer & { ok: true }): boolean {
   return [...a.grown, ...a.closed].every((k) => !no.has(`${k[0]},${k[1]}`));
 }
 
+/** The units of an order, one by one, as they are asked. */
+const unitsOf = (units: { kind: string; n: number }[]) => units.flatMap((u) => Array<string>(u.n).fill(u.kind));
+
 /** The units of an order, one by one (as they are asked), split: those that added tiles, those that found no room. */
 function split(units: { kind: string; n: number }[], steps: { unit: number }[]) {
   const added = new Set(steps.map((s) => s?.unit)), done: { kind: string; n: number }[] = [], refunded: { kind: string; n: number }[] = [];
-  units.flatMap((u) => Array<string>(u.n).fill(u.kind)).forEach((kind, i) => {
+  unitsOf(units).forEach((kind, i) => {
     const list = added.has(i) ? done : refunded, last = list.at(-1);
     if (last?.kind === kind) last.n++;
     else list.push({ kind, n: 1 });
@@ -389,7 +392,7 @@ function resupply(c: Ctx, p: Placed): void {
  */
 function openParts(c: Ctx, p: Placed, units: { kind: string; n: number }[], steps: { cell: GrowCell; unit: number }[]): void {
   const g = growsOf(c.rules, p)!, grownAt = new Set(p.grow!.grown.map((k) => `${k[0]},${k[1]}`));
-  units.flatMap((u) => Array<string>(u.n).fill(u.kind)).forEach((kind, i) => {
+  unitsOf(units).forEach((kind, i) => {
     const work = kindOf(g, kind)?.gives?.work;
     const cells = where(p, steps.filter((t) => t.unit === i && grownAt.has(`${t.cell[0]},${t.cell[1]}`)).map((t) => t.cell));
     if (!work || !cells.length) return;
@@ -443,11 +446,17 @@ export function grown(c: Ctx, id: number, answer: GrowAnswer): void {
   }
   p.cells = cells;
   delete g.order;
-  // what a nursery planted where the building now stands is gone
-  for (const t of cells) delete c.s.planted?.[tileKey(t.x, t.y)];
+  const grove = unitsOf(o.units).flatMap((kind, i) => kindOf(defs, kind)?.gives?.grove ? answer.steps.filter((t) => t.unit === i).map((t): [number, number] => [t.cell[0], t.cell[1]]) : []);
+  if (grove.length) g.grove = [...g.grove ?? [], ...grove];
+  // what a nursery planted where the building now stands is gone, but on its plantations
+  const trees = new Set(groveOf(p).map((t) => tileKey(t.x, t.y)));
+  for (const t of cells) if (!trees.has(tileKey(t.x, t.y))) delete c.s.planted?.[tileKey(t.x, t.y)];
   openParts(c, p, o.units, answer.steps);
   c.events.push({ type: "grown", id, refunded });
 }
+
+/** The tiles a growing building keeps for trees: its nursery plants there and nowhere else. */
+export const groveOf = (p: Placed): Point[] => (p.grow?.grove ?? []).map(([x, y]) => ({ x: p.x + x, y: p.y + y }));
 
 /** What a growing building took besides its own cost: given back when it is dismantled. */
 export function growSpent(rules: Rules, p: Placed): Stack[] {

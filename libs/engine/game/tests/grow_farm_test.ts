@@ -14,7 +14,7 @@ import type { Action, GameState, Placed, WorldView } from "../types.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const farm = rules.builds.find((b) => b.id === "grow_farm2")!;
-const KINDS = ["garden", "kitchen", "smokehouse", "nursery", "field", "reaper", "goat", "sheep", "henhouse", "stable"];
+const KINDS = ["garden", "kitchen", "smokehouse", "nursery", "grove", "field", "reaper", "goat", "sheep", "henhouse", "stable"];
 const amount = (l: readonly { id: string; n: number }[], id: string) => l.reduce((n, s) => n + (s.id === id ? s.n : 0), 0);
 // ripe wheat, sown round the reaper once it has grown
 const wheat: { x: number; y: number; sheet: string; label: string }[] = [];
@@ -79,7 +79,7 @@ Deno.test("the farm grows every kind, and each part does its job", () => {
   for (const kind of ["yard", "worker", "garden", "yard", "worker", ...KINDS.slice(1, -1), "yard", "yard", "worker", "stable", "stable"]) order(kind);
   const part = (kind: string): Placed => s.placed.find((p) => p.part?.of === id && p.part.kind === kind)!;
   assertEquals(placed(id).grow!.done.reduce((n, d) => n + (KINDS.includes(d.kind) ? d.n : 0), 0), KINDS.length + 1, "all grown");
-  assertEquals(KINDS.map((k) => part(k).build), ["jardin", "grow_farm2.kitchen~cooked_meat", "smokehouse", "nursery_tree", "field", "reaper", "pen_goat", "pen_sheep", "henhouse", "stable"]);
+  assertEquals(KINDS.filter((k) => k !== "grove").map((k) => part(k).build), ["jardin", "grow_farm2.kitchen~cooked_meat", "smokehouse", "nursery_tree", "field", "reaper", "pen_goat", "pen_sheep", "henhouse", "stable"]);
 
   // the pens and the stable are empty, as placed alone, until beasts are put in
   const pens = ["goat", "sheep", "henhouse", "stable"];
@@ -102,7 +102,7 @@ Deno.test("the farm grows every kind, and each part does its job", () => {
   // one workshop at a time: its materials are brought by hand, the people go to it
   const works = [["kitchen", "cooked_meat"], ["smokehouse", "smoked_meat"], ["goat", "milk"], ["sheep", "wool"], ["henhouse", "egg"]];
   const off = (but: string) => {
-    for (const k of KINDS) part(k).conf = k === but ? undefined : { off: true };
+    for (const k of KINDS) if (k !== "grove") part(k).conf = k === but ? undefined : { off: true };
   };
   for (const [kind, item] of works) {
     off(kind);
@@ -122,7 +122,7 @@ Deno.test("the farm grows every kind, and each part does its job", () => {
   let grain = 0;
   for (let i = 0; i < 4 * 400 && !grain; i++) step(), grain += amount(part("reaper").store, "grain") + s.citizens.reduce((n, z) => n + (z.carry?.id === "grain" ? 1 : 0), 0);
   assert(grain > 0, "wheat reaped");
-  for (const k of KINDS) part(k).conf = undefined;
+  for (const k of KINDS) if (k !== "grove") part(k).conf = undefined;
   placed(pile).store = [{ id: "seed_tree", n: 20 }, { id: "grain", n: 20 }];
   for (let i = 0; i < 4 * 200; i++) step();
   assertEquals([...planted].sort(), ["vox_crops_wheatStageB", "vox_tree_oak"]);
