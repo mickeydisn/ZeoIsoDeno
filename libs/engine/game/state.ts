@@ -767,6 +767,12 @@ function configure(c: Ctx, id: number, set: BuildConfSet) {
   const { s, rules } = c;
   const p = placedOf(s, id);
   if (!p) throw new Refusal("unknown");
+  // the parts of a growing building share its people: the numbers given may not pass them
+  if (p.part && typeof set?.crew === "number") {
+    const given = s.placed.filter((q) => q.id !== p.id && q.part?.of === p.part!.of && !isOff(q)).reduce((n, q) => n + (q.conf?.crew ?? 0), 0);
+    const left = Math.max(0, (p.part.crew ?? 1) - given);
+    if (set.crew > left) throw new Refusal("crew_too_big", { build: buildOf(rules, p.build)?.name ?? "", n: left });
+  }
   const before = buildOf(rules, p.build);
   const needs = set.recipe === undefined ? undefined : recipeOf(rules, set.recipe)?.needs;
   if (needs && !s.unlocks.includes(needs)) throw new Refusal("needs_first", { name: recipeOf(rules, set.recipe!)!.name, need: unlockOf(rules, needs)?.name ?? needs });
@@ -802,7 +808,22 @@ function adjustCrew(c: Ctx, p: Placed) {
     }
   } else if (crew.length < want) {
     for (const z of crewOf(c.s, p)) delete z.quit; // one that was leaving stays: the crew grew again
+    if (p.part) lendCrew(c, p, want - crew.length);
     callCrew(c, p);
+  }
+}
+
+/** A part asks for `more` people and its building has none free: the parts without a number give theirs. */
+function lendCrew(c: Ctx, p: Placed, more: number) {
+  let need = more - sharedRoom(c.s, p);
+  for (const q of c.s.placed) {
+    if (need <= 0) return;
+    if (q.id === p.id || q.part?.of !== p.part!.of || q.conf?.crew !== undefined) continue;
+    for (const z of crewOf(c.s, q).filter((z) => !z.pinned).slice(0, need)) {
+      if (z.carry && z.carry.n > 0) z.quit = true;
+      else release(c, z);
+      need--;
+    }
   }
 }
 

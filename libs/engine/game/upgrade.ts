@@ -124,10 +124,12 @@ export interface BuildingAction {
 
 /** What the next level of a building asks, or why it cannot rise now; null when it has none left. */
 export function levelOffer(s: GameState, rules: Rules, p: Placed): { next: BuildLevel; why: Why | null } | null {
-  if (p.part) return null;
   const def = buildOf(rules, p.build);
-  const next = nextLevel(def, p);
-  if (!next || !p.built) return null;
+  const rise = nextLevel(def, p);
+  if (!rise || !p.built) return null;
+  // a growing building pays for its size: once more for every 6 units grown
+  const size = def?.grows ? Math.max(1, Math.ceil((p.grow?.done ?? []).reduce((n, u) => n + u.n, 0) / 6)) : 1;
+  const next = size > 1 ? { ...rise, cost: rise.cost.map((st) => ({ id: st.id, n: st.n * size })) } : rise;
   if (s.age < next.age) return { next, why: { code: "level_age", vars: { n: next.age } } };
   const short = next.cost.find((st) => stockOf(s, rules, st.id) < st.n);
   return { next, why: short ? { code: "not_enough", vars: { item: nameOf(rules, short.id), need: short.n, have: stockOf(s, rules, short.id) } } : null };

@@ -66,7 +66,8 @@ export function setLevels(builds: BuildDef[], rules: LevelRules | undefined, cos
   if (!rules || !costs.length) return;
   const top = Math.max(...costs.map((c) => Number(c.id)));
   for (const def of builds) {
-    const gain = FAMILY[def.role];
+    // a growing building that lodges rises in beds, a reserve too
+    const gain = def.grows && def.houses ? "beds" : FAMILY[def.role];
     if (!gain || def.ageUp !== undefined || def.shop || def.salvage || def.robots) continue;
     const list: BuildLevel[] = [];
     for (let level = 2; level <= (rules.except?.[def.id] ?? TOP_LEVEL); level++) {

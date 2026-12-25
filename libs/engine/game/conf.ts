@@ -31,6 +31,18 @@ export function sharedRoom(s: GameState, p: Placed): number {
   return Math.max(0, (p.part.crew ?? 1) - s.citizens.filter((z) => z.job !== null && parts.has(z.job) && !z.stuck).length);
 }
 
+/**
+ * `sharedRoom` as the automatic choice sees it: a part without a number leaves the places that the other parts of the
+ * building were given a number for, and have not filled yet.
+ */
+export function freeRoom(s: GameState, p: Placed): number {
+  const room = sharedRoom(s, p);
+  if (!p.part || p.conf?.crew !== undefined) return room;
+  const owed = s.placed.filter((q) => q.id !== p.id && q.part?.of === p.part!.of && !isOff(q) && q.conf?.crew !== undefined)
+    .reduce((n, q) => n + Math.max(0, q.conf!.crew! - crewOf(s, q).length), 0);
+  return room - owed;
+}
+
 /** The citizens working at the building `p` (a carrier has its relay as its job too). */
 export const crewOf = (s: GameState, p: Placed): Citizen[] => s.citizens.filter((z) => z.job === p.id && !z.stuck);
 
@@ -113,7 +125,7 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
     if (set.crew === null) delete conf.crew;
     else if (typeof set.crew !== "number" || !Number.isInteger(set.crew) || set.crew < 0) return { code: "unknown", vars: {} };
     else if (set.crew > places) return { code: "crew_too_big", vars: { build: def.name, n: places } };
-    else if (set.crew === normal && !rules.settings.lively) delete conf.crew; // the normal value clears it; where people help by themselves it says "no more than that"
+    else if (set.crew === normal && !rules.settings.lively && !p.part) delete conf.crew; // the normal value clears it; where people help by themselves it says "no more than that"
     else conf.crew = set.crew;
   }
   if ("recipe" in set && set.recipe !== undefined) {
