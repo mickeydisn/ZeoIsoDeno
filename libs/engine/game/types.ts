@@ -45,6 +45,10 @@ export interface Stack {
 
 /** A thing the player can carry. A tool is owned, not stacked: it takes no slot of the bag. */
 export interface ItemDef {
+  /** Its age, when the file says it: it wins over the worked out one (`itemAge`). */
+  age?: number;
+  /** The age of the phase file that first defines it: set when the files are merged, never written. */
+  fileAge?: number;
   /** The work this tool does on the ground (terraform.ts). */
   ground?: GroundTool[];
   id: string;

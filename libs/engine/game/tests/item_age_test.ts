@@ -7,12 +7,16 @@ import type { Placed } from "../types.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 
-Deno.test("item ages", () => {
+Deno.test("item ages", async () => {
   const by: Record<number, string[]> = {};
   for (const i of rules.items) if (!i.tool) (by[itemAge(rules, i.id)] ??= []).push(i.id);
   for (const age of Object.keys(by)) console.log(age, by[+age].join(" "));
   assertEquals(["wood", "stone", "fiber", "rope", "tablet"].map((id) => itemAge(rules, id)), [1, 1, 1, 1, 1]);
   assertEquals(["plank", "iron_ingot", "brick", "copper_ingot"].map((id) => itemAge(rules, id)), [2, 2, 2, 3]);
+  // never before the file that defines it, nor before it can be got
+  assertEquals(["coal", "resin", "grain", "charcoal", "gravel", "flax", "nail", "bread"].map((id) => itemAge(rules, id)), [2, 2, 2, 2, 2, 1, 3, 2]);
+  const said = checkRules({ ...JSON.parse(await readGameText()), items: rules.items.map((i) => i.id === "nail" ? { ...i, age: 1 } : i) }).rules;
+  assertEquals(itemAge(said, "nail"), 1);
 });
 
 Deno.test("places by age: the base at the build's age, each unit at its own; none said, any item", () => {

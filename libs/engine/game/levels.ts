@@ -163,13 +163,15 @@ export function capacityByAge(def: BuildDef | undefined, p: Placed): { age: numb
 const ITEM_AGES = new WeakMap<Rules, Map<string, number>>();
 
 /**
- * The age of an item, worked out from the rules: the earliest age at which it can be got (a plant or a vein, a recipe,
- * a workshop, a post), with the researches and the things each way asks for. 1 for what the rules give no way to.
+ * The age of an item: the later of the age of the file that defines it and the earliest age at which it can be got (a
+ * plant or a vein, a recipe, a workshop, a post), with the researches and the things each way asks for. An `age`
+ * written on the item wins.
  */
 export function itemAge(rules: Rules, item: string): number {
   let ages = ITEM_AGES.get(rules);
   if (!ages) ITEM_AGES.set(rules, ages = itemAges(rules));
-  return ages.get(item) ?? 1;
+  const def = rules.items.find((i) => i.id === item);
+  return ages.get(item) ?? def?.age ?? def?.fileAge ?? 1;
 }
 
 function itemAges(rules: Rules): Map<string, number> {
@@ -192,7 +194,9 @@ function itemAges(rules: Rules): Map<string, number> {
   const builds = new Map(rules.builds.map((b) => [b.id, b]));
   const out = new Map<string, number>();
   let changed = true;
-  const offer = (id: string, age: number) => {
+  const defs = new Map(rules.items.map((i) => [i.id, i]));
+  const offer = (id: string, got: number) => {
+    const def = defs.get(id), age = def?.age ?? Math.max(got, def?.fileAge ?? 1);
     if (age >= (out.get(id) ?? Infinity)) return;
     out.set(id, age);
     changed = true;

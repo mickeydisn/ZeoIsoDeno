@@ -218,6 +218,8 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       stack: tool ? 1 : Math.floor(r.num(e.stack, `${w}.stack`, 20, 1, 9999)),
       ...(tool ? { tool } : {}),
     };
+    if (e.age !== undefined) item.age = Math.floor(r.num(e.age, `${w}.age`, 1, 1, 99));
+    if (e.fileAge !== undefined) item.fileAge = Math.floor(r.num(e.fileAge, `${w}.fileAge`, 1, 1, 99));
     if (e.use !== undefined) {
       const u = isObject(e.use) ? e.use : {};
       const family = TOOL_FAMILIES.find((x) => x === u.family);

@@ -126,7 +126,9 @@ export function mergePhases(files: PhaseFiles): { value: Obj; order: string[]; p
       const at = new Map(list.map((e, i) => [entryKey(l, e), i]));
       for (const e of file[l]) {
         const i = at.get(entryKey(l, e));
-        if (i === undefined) list.push(structuredClone(e));
+        // an item remembers the age of the file it comes from (`age2_hameau`: 2)
+        const age = l === "items" ? Number(/^age(\d+)/.exec(name)?.[1]) : 0;
+        if (i === undefined) list.push(age ? { ...structuredClone(e) as Obj, fileAge: age } : structuredClone(e));
         else {
           const old = list[i] as Obj, add = structuredClone(e) as Obj;
           list[i] = { ...old, ...add, ...(isObject(old.grows) && isObject(add.grows) ? { grows: grownMore(old.grows, add.grows) } : {}) };
