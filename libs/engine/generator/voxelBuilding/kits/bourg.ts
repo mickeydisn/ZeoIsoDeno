@@ -85,13 +85,13 @@ const bricksBond = (x0: number, x1: number, y0: number, y1: number, z0: number, 
 };
 
 /** Une cheminée de brique qui dépasse du toit. */
-const chimney = (x: number, y: number, z0: number, h: number, rng: Rng, lit = false): Primitive[] => [
+export const chimney = (x: number, y: number, z0: number, h: number, rng: Rng, lit = false): Primitive[] => [
   box("brick", 0.3, 0.3, h, x, y, z0), box("brickPale", 0.38, 0.38, 0.06, x, y, z0 + h - 0.02), box("dark", 0.2, 0.2, 0.02, x, y, z0 + h + 0.04),
   ...(lit ? [cyl("ember", 0.09, 0.02, x, y, z0 + h + 0.04, 8)] : []), ...smoke(x + 0.02, y, z0 + h + 0.16, 2, rng, 0.09),
 ];
 
 /** Une fenêtre à volets : vitre sombre, deux volets, une tablette. */
-const windowAt = (x: number, y: number, z: number, n: [number, number], w = 0.24, h = 0.28): Primitive[] => {
+export const windowAt = (x: number, y: number, z: number, n: [number, number], w = 0.24, h = 0.28): Primitive[] => {
   const alongX = n[1] !== 0, d = w / 2 + 0.07;
   const sh = (s: number): Primitive => alongX ? box("shutter", 0.1, 0.035, h, x + s * d, y + n[1] * 0.03, z) : box("shutter", 0.035, 0.1, h, x + n[0] * 0.03, y + s * d, z);
   return [opening("glass", x, y, z, w, h, n), sh(-1), sh(1), alongX ? box("woodDark", w + 0.1, 0.07, 0.03, x, y + n[1] * 0.04, z - 0.03) : box("woodDark", 0.07, w + 0.1, 0.03, x + n[0] * 0.04, y, z - 0.03)];
@@ -116,6 +116,53 @@ function fenceLine(a: [number, number], b: [number, number], h = 0.3, gap?: [num
 
 /** Un chou, une salade : une boule verte aplatie. */
 const veg = (x: number, y: number, rng: Rng, role = "cabbage"): Primitive => rock(role, x, y, 0.07, 0.1, 0.1, 0.07, rng, 0.2, 0);
+
+/** The brick dome oven with its glowing mouth and chimney, round (0.92, -0.55). */
+export function breadOven(rng: Rng): Primitive[] {
+  const out: Primitive[] = [];
+  const ox = 0.92, oy = -0.55;
+  out.push(box("brickB", 1.0, 1.0, 0.3, ox, oy, 0), { shape: "lathe", sides: 12, role: "brick", pos: [ox, oy, 0.3], profile: [[0.5, 0], [0.48, 0.12], [0.4, 0.28], [0.26, 0.4], [0.1, 0.46], [0, 0.48]] } as Primitive);
+  for (const [z, r] of [[0.05, 0.5], [0.22, 0.44], [0.36, 0.32]]) out.push(cyl("brickPale", r, 0.035, ox, oy, 0.3 + z, 12));
+  out.push(box("dark", 0.34, 0.14, 0.26, ox, oy + 0.42, 0.34), box("brickPale", 0.46, 0.08, 0.06, ox, oy + 0.44, 0.58), box("ember", 0.2, 0.03, 0.08, ox, oy + 0.5, 0.36));
+  out.push(cyl("brickPale", 0.11, 0.55, ox, oy - 0.1, 0.65, 8, 0.085), ...smoke(ox + 0.03, oy - 0.1, 1.3, 3, rng, 0.09));
+  out.push(cyl("fire", 0.07, 0.18, ox, oy + 0.55, 0.36, 6, 0.005), cyl("flame", 0.04, 0.12, ox, oy + 0.55, 0.36, 5, 0.003));
+  return out;
+}
+
+/** The copper still on its brick furnace, its coil, receiver and flask, round (0.4, 0.2). */
+export function copperStill(): Primitive[] {
+  const out: Primitive[] = [];
+  const ax = 0.85, ay = 0.35;
+  out.push(box("brick", 0.62, 0.5, 0.34, ax, ay, 0), box("brickPale", 0.68, 0.56, 0.04, ax, ay, 0.34), box("dark", 0.2, 0.04, 0.18, ax, ay + 0.26, 0.06), box("ember", 0.14, 0.02, 0.06, ax, ay + 0.285, 0.08));
+  out.push({ shape: "lathe", sides: 10, role: "copper", pos: [ax - 0.05, ay, 0.38], profile: [[0.18, 0], [0.24, 0.1], [0.26, 0.24], [0.2, 0.36], [0.11, 0.44], [0.07, 0.5], [0.0, 0.5]] });
+  out.push(cyl("copperDark", 0.19, 0.03, ax - 0.05, ay, 0.38, 10), rod([ax - 0.05, ay, 0.86], [ax - 0.25, ay - 0.1, 0.8], 0.04, 0.03, "copper", 6), rod([ax - 0.25, ay - 0.1, 0.8], [ax - 0.7, ay - 0.35, 0.55], 0.028, 0.022, "copper", 6));
+  out.push(cyl("copper", 0.19, 0.3, ax - 0.95, ay - 0.45, 0.0, 9, 0.17), cyl("copperDark", 0.2, 0.03, ax - 0.95, ay - 0.45, 0.3, 9), ...vial("vialC", ax - 0.75, ay - 0.15, 0.0, 1.0));
+  return out;
+}
+
+/** The frame of a timber wall lying flat, ready to raise, round (0.6, 0.4). */
+export function wallFrame(): Primitive[] {
+  const out: Primitive[] = [];
+  const fx0 = -0.05, fx1 = 1.3, fy0 = 0.05, fy1 = 0.8, z = 0.04;
+  for (const y of [fy0, fy1]) out.push(box("woodNew", fx1 - fx0, 0.11, 0.09, (fx0 + fx1) / 2, y, z));
+  for (let i = 0; i < 4; i++) out.push(box("woodNew", 0.1, fy1 - fy0, 0.08, fx0 + 0.05 + i * ((fx1 - fx0 - 0.1) / 3), (fy0 + fy1) / 2, z + 0.005));
+  out.push(beam("woodNewB", [fx0 + 0.05, fy0, z + 0.09], [fx0 + 0.5, fy1, z + 0.09], 0.07), beam("woodNewB", [fx1 - 0.05, fy0, z + 0.09], [fx1 - 0.5, fy1, z + 0.09], 0.07));
+  for (let i = 0; i < 4; i++) for (const y of [fy0, fy1]) out.push(cyl("woodCut", 0.022, 0.02, fx0 + 0.05 + i * ((fx1 - fx0 - 0.1) / 3), y, z + 0.09, 6));
+  return out;
+}
+
+/** The lifting tripod and its hanging beam, round (-0.85, 0.65). */
+export function liftTripod(): Primitive[] {
+  const out: Primitive[] = [];
+  const tx = -0.85, ty = 0.65;
+  for (let i = 0; i < 3; i++) {
+    const t = -Math.PI / 2 + (i * 2 * Math.PI) / 3;
+    out.push(rod([tx + 0.55 * Math.cos(t), ty + 0.5 * Math.sin(t), 0], [tx, ty, 1.45], 0.045, 0.035, "pole", 6));
+  }
+  out.push(cyl("iron", 0.07, 0.08, tx, ty, 1.38, 8), rod([tx - 0.02, ty, 1.38], [tx - 0.3, ty, 0.62], 0.012, 0.012, "rope", 4), rod([tx + 0.02, ty, 1.38], [tx + 0.34, ty, 0.62], 0.012, 0.012, "rope", 4));
+  out.push(rod([tx - 0.5, ty, 0.52], [tx + 0.56, ty, 0.52], 0.07, 0.07, "woodNew", 6));
+  return out;
+}
 
 // ---------- les maisons et ateliers ----------
 
@@ -148,19 +195,9 @@ const charpenterie: Piece = (_p, rng, hr, fill) => {
   out.push(...shed(-1.36, 0.3, -1.36, -0.5, 0.82, 1.2, "tile", "tileB", 4));
   for (let i = 0; i < 4; i++) out.push(board("plankPale", -0.8 + (i % 2) * 0.05, -1.05 + (i - 1.5) * 0.0, 0.04 + 0.045 * i, 1.2, 0.5, 0.05 * (rng() - 0.5)));
   // l'ossature de mur couchée : lisse basse et haute, quatre poteaux, deux croix, chevilles
-  const fx0 = -0.05, fx1 = 1.3, fy0 = 0.05, fy1 = 0.8, z = 0.04;
-  for (const y of [fy0, fy1]) out.push(box("woodNew", fx1 - fx0, 0.11, 0.09, (fx0 + fx1) / 2, y, z));
-  for (let i = 0; i < 4; i++) out.push(box("woodNew", 0.1, fy1 - fy0, 0.08, fx0 + 0.05 + i * ((fx1 - fx0 - 0.1) / 3), (fy0 + fy1) / 2, z + 0.005));
-  out.push(beam("woodNewB", [fx0 + 0.05, fy0, z + 0.09], [fx0 + 0.5, fy1, z + 0.09], 0.07), beam("woodNewB", [fx1 - 0.05, fy0, z + 0.09], [fx1 - 0.5, fy1, z + 0.09], 0.07));
-  for (let i = 0; i < 4; i++) for (const y of [fy0, fy1]) out.push(cyl("woodCut", 0.022, 0.02, fx0 + 0.05 + i * ((fx1 - fx0 - 0.1) / 3), y, z + 0.09, 6));
+  out.push(...wallFrame());
   // le tripode de levage et la grosse poutre qui pend
-  const tx = -0.85, ty = 0.65;
-  for (let i = 0; i < 3; i++) {
-    const t = -Math.PI / 2 + (i * 2 * Math.PI) / 3;
-    out.push(rod([tx + 0.55 * Math.cos(t), ty + 0.5 * Math.sin(t), 0], [tx, ty, 1.45], 0.045, 0.035, "pole", 6));
-  }
-  out.push(cyl("iron", 0.07, 0.08, tx, ty, 1.38, 8), rod([tx - 0.02, ty, 1.38], [tx - 0.3, ty, 0.62], 0.012, 0.012, "rope", 4), rod([tx + 0.02, ty, 1.38], [tx + 0.34, ty, 0.62], 0.012, 0.012, "rope", 4));
-  out.push(rod([tx - 0.5, ty, 0.52], [tx + 0.56, ty, 0.52], 0.07, 0.07, "woodNew", 6));
+  out.push(...liftTripod());
   // un tréteau avec sa poutre équarrie à l'est, la hache et la scie
   out.push(...trestle(1.0, -0.8, 0.5, 0.6), ...trestle(1.0, -0.3, 0.5, 0.6));
   out.push(box("woodNewB", 0.2, 1.3, 0.2, 1.0, -0.55, 0.5), box("woodCut", 0.1, 0.8, 0.02, 1.0, -0.55, 0.7), rod([0.65, -0.9, 0.0], [0.82, -0.95, 0.5], 0.02, 0.018, "polePale", 5), box("iron", 0.12, 0.04, 0.08, 0.84, -0.96, 0.46));
@@ -219,12 +256,7 @@ const fourAPain: Piece = (_p, rng, hr, fill) => {
   out.push(...doorAt(-0.6, -0.2, 0.12, [0, 1]), ...windowAt(-1.05, -0.2, 0.3, [0, 1]));
   out.push(...chimney(-1.1, -1.0, 1.0, 0.75, rng));
   // le four : un dôme de briques sur un socle, gueule noire cintrée, cheminée de brique
-  const ox = 0.92, oy = -0.55;
-  out.push(box("brickB", 1.0, 1.0, 0.3, ox, oy, 0), { shape: "lathe", sides: 12, role: "brick", pos: [ox, oy, 0.3], profile: [[0.5, 0], [0.48, 0.12], [0.4, 0.28], [0.26, 0.4], [0.1, 0.46], [0, 0.48]] } as Primitive);
-  for (const [z, r] of [[0.05, 0.5], [0.22, 0.44], [0.36, 0.32]]) out.push(cyl("brickPale", r, 0.035, ox, oy, 0.3 + z, 12));
-  out.push(box("dark", 0.34, 0.14, 0.26, ox, oy + 0.42, 0.34), box("brickPale", 0.46, 0.08, 0.06, ox, oy + 0.44, 0.58), box("ember", 0.2, 0.03, 0.08, ox, oy + 0.5, 0.36));
-  out.push(cyl("brickPale", 0.11, 0.55, ox, oy - 0.1, 0.65, 8, 0.085), ...smoke(ox + 0.03, oy - 0.1, 1.3, 3, rng, 0.09));
-  out.push(cyl("fire", 0.07, 0.18, ox, oy + 0.55, 0.36, 6, 0.005), cyl("flame", 0.04, 0.12, ox, oy + 0.55, 0.36, 5, 0.003));
+  out.push(...breadOven(rng));
   // la table de façonnage et les pains : le tas de sortie
   out.push(box("plank", 1.2, 0.5, 0.05, -0.3, 0.8, 0.36), ...[[-0.85, 0.6], [0.25, 0.6], [-0.85, 1.0], [0.25, 1.0]].map(([x, y]) => post(x, y, 0.36, 0.035, "pole", 5)));
   const n = Math.ceil(fill * 10);
@@ -347,11 +379,7 @@ const alchimiste: Piece = (_p, rng, hr, fill) => {
   out.push(box("woodDark", 0.32, 0.06, 0.55, tx, ty + 0.77, 0.15, 0), box("beam", 0.42, 0.07, 0.07, tx, ty + 0.79, 0.7), box("glass", 0.12, 0.05, 0.3, tx + 0.5, ty + 0.6, 0.85, 0.6), box("glass", 0.12, 0.05, 0.3, tx - 0.5, ty + 0.6, 0.85, -0.6));
   out.push(cyl("tileC", 0.2, 0.3, tx + 0.55, ty - 0.45, 1.35, 8, 0.18), cyl("dark", 0.13, 0.02, tx + 0.55, ty - 0.45, 1.65, 8), ...smoke(tx + 0.55, ty - 0.45, 1.8, 3, rng, 0.09).map((p) => ({ ...p, role: p.role === "smoke" ? "smokeG" : "smokeGB" })));
   // l'alambic de cuivre sur son fourneau de brique : cucurbite, chapiteau, long col, serpentin, récipient
-  const ax = 0.85, ay = 0.35;
-  out.push(box("brick", 0.62, 0.5, 0.34, ax, ay, 0), box("brickPale", 0.68, 0.56, 0.04, ax, ay, 0.34), box("dark", 0.2, 0.04, 0.18, ax, ay + 0.26, 0.06), box("ember", 0.14, 0.02, 0.06, ax, ay + 0.285, 0.08));
-  out.push({ shape: "lathe", sides: 10, role: "copper", pos: [ax - 0.05, ay, 0.38], profile: [[0.18, 0], [0.24, 0.1], [0.26, 0.24], [0.2, 0.36], [0.11, 0.44], [0.07, 0.5], [0.0, 0.5]] });
-  out.push(cyl("copperDark", 0.19, 0.03, ax - 0.05, ay, 0.38, 10), rod([ax - 0.05, ay, 0.86], [ax - 0.25, ay - 0.1, 0.8], 0.04, 0.03, "copper", 6), rod([ax - 0.25, ay - 0.1, 0.8], [ax - 0.7, ay - 0.35, 0.55], 0.028, 0.022, "copper", 6));
-  out.push(cyl("copper", 0.19, 0.3, ax - 0.95, ay - 0.45, 0.0, 9, 0.17), cyl("copperDark", 0.2, 0.03, ax - 0.95, ay - 0.45, 0.3, 9), ...vial("vialC", ax - 0.75, ay - 0.15, 0.0, 1.0));
+  out.push(...copperStill());
   // l'étagère extérieure aux fioles des quatre couleurs, devant la tour
   out.push(box("plank", 1.3, 0.28, 0.04, -0.7, 0.75, 0.42), ...[[-1.3, 0.62], [-0.1, 0.62], [-1.3, 0.88], [-0.1, 0.88]].map(([x, y]) => post(x, y, 0.42, 0.03, "pole", 5)));
   VIALS.forEach((r, i) => out.push(...vial(r, -1.15 + i * 0.3, 0.72, 0.46, 1.1), ...vial(r, -1.0 + i * 0.3, 0.8, 0.46, 0.95)));

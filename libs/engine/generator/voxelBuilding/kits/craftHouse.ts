@@ -165,7 +165,7 @@ function extra(kind: string): Primitive[] {
 }
 
 /** The wall that closes the neighbours' roof where the signed cell has none: under their slope, along x = +0.45. */
-const gableEnd = (role: string): Primitive => ({ shape: "hull", role, planes: [[1, 0, 0, 0.5], [-1, 0, 0, -0.4], [0, 1, 0, 0.5], [0, -1, 0, 0.5], [0, 0, -1, -1], [0, 0, 1, 1.66], [0, -1, 1, 1.72]] });
+export const gableEnd = (role: string): Primitive => ({ shape: "hull", role, planes: [[1, 0, 0, 0.5], [-1, 0, 0, -0.4], [0, 1, 0, 0.5], [0, -1, 0, 0.5], [0, 0, -1, -1], [0, 0, 1, 1.66], [0, -1, 1, 1.72]] });
 
 /** What stands above the roof of a block, to be seen from the four sides. */
 function emblem(kind: string): Primitive[] {
@@ -287,7 +287,7 @@ export const crate = (x: number, y: number, z: number, s: number, rz = 0): Primi
 ];
 
 /** One worker's place: low things of the trades, no house; six of them. Cloths in the crafts' roof tints. */
-function decor(n: number): Primitive[] {
+export function decor(n: number): Primitive[] {
   const tint = `roof_${["loom", "carpenter", "engraver", "ropewalk", "kiln", "loom"][n]}`;
   const out: Primitive[] = [pad(n % 2 ? "plankB" : "stoneMid", 0.46)];
   switch (n) {

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "craft3",
+  "style": "lowpoly",
+  "description": "Age 3 growing manufactory: the signature corner of the framer",
+  "palette": {},
+  "params": {
+    "kind": "framer",
+    "sign": true
+  }
+}
