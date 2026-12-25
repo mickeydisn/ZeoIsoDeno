@@ -195,6 +195,9 @@ export class ConfigPipeline {
 
   private drain(): Promise<void> {
     if (this.running) return this.running;
+    // Nothing waits (the last run already took it): with no await inside, `running` would be
+    // cleared before it is set, and stay set for ever: idle() would spin and no run would start.
+    if (!this.queue.size) return Promise.resolve();
     this.running = (async () => {
       try {
         while (this.queue.size) {

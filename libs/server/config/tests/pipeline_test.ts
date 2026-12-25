@@ -281,3 +281,12 @@ Deno.test("routes: /api/config/usage", async () => {
   assertEquals((await get("/api/config/usage/asset-manager/Thing")).body, { name: "Thing", labels: { thing: [use] } });
   assertEquals((await get("/api/config/usage/asset-manager/Nope")).status, 404);
 });
+
+Deno.test("pipeline: a wake-up with nothing left to do does not leave it busy for ever", async () => {
+  const store = new ConfigStore(await Deno.makeTempDir({ prefix: "config-pipeline-" }), CONFIG_HANDLERS);
+  const pipeline = new ConfigPipeline(store, BUILDERS, 20);
+  // The timer of a change that the run before already took.
+  await pipeline["drain"]();
+  assertEquals(pipeline["running"], null);
+  await Deno.remove(store.root, { recursive: true });
+});
