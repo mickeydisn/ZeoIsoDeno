@@ -85,8 +85,8 @@ export class Frames {
       if (pair) last!.put(pair.first);
       frame.moved = !!kept;
       const at = kept ? inside({ ...kept, w, h: hh }, area) : placeNew(w, hh, this.open_.length ? area : clearOf(area, w, ...this.columns()), this.open_.map((f) => f.box));
-      // right at the edge, over the cards of that column: beside them it would still reach the middle
-      const x = options.aside === "left" ? area.x : area.x + area.w - at.w;
+      // on the left over the advice cards; on the right beside its column, where the clock and the map stay in sight
+      const [, right] = this.columns(), x = options.aside === "left" ? area.x : area.x + area.w - at.w - right;
       frame.put(options.aside && !kept ? inside({ ...at, x }, area) : at);
     }
     this.open_.push(frame);
