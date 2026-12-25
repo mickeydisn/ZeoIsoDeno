@@ -90,7 +90,7 @@ import type {
 } from "./types.ts";
 
 /** The save format. `save.ts` migrates older ones. */
-export const STATE_VERSION = 7;
+export const STATE_VERSION = 8;
 
 export interface NewGameOptions {
   seed?: number;

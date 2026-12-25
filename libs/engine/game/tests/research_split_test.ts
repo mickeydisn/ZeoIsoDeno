@@ -27,3 +27,12 @@ Deno.test("under way, queued or put aside: the second half follows, with the pie
   assertEquals(s.kept, { four_briques: { bark: 7 }, goudron: { bark: 10, soot: 0 }, fosse_goudron: { bark: 4, soot: 9 } });
   assert(unlock("four_briques").needs!.includes("terre_cuite"));
 });
+
+Deno.test("copper and bread are cut too; bread's new half is its first one", () => {
+  const at7 = (more: Record<string, unknown>) => old({ version: 7, ...more });
+  assertEquals(at7({ unlocks: ["cuivre", "pain"] }).unlocks, ["cuivre", "pain", "four_cuivre", "cueillette_ble"]);
+  const s = at7({ unlocks: [], research: { unlock: "pain", fed: { scroll: 8, bark: 2 }, acc: 0 }, studies: ["cuivre"] });
+  assertEquals([s.research!.unlock, s.research!.fed, s.studies], ["cueillette_ble", { scroll: 0, bark: 2 }, ["pain", "cuivre", "four_cuivre"]]);
+  assertEquals(s.kept, { pain: { scroll: 8 } });
+  assert(unlock("pain").needs!.includes("cueillette_ble"));
+});

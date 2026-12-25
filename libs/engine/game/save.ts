@@ -39,24 +39,34 @@ import type {
 
 type Obj = Record<string, unknown>;
 
-/** The researches cut in two: the one that was, the new second half, and what the first half still costs. */
-const SPLIT: [string, string, Record<string, number>][] = [
+/**
+ * A research cut in two: the id that stays, the new one, what the first half now costs, and whether the new one is
+ * the first half (it then comes before the old id, which keeps the second).
+ */
+type Split = [old: string, more: string, price: Record<string, number>, before?: boolean];
+const SPLIT_7: Split[] = [
   ["terre_cuite", "four_briques", { bark: 5, tablet: 5 }],
   ["mines", "bas_fourneau", { bark: 15 }],
   ["goudron", "fosse_goudron", { bark: 10 }],
 ];
+const SPLIT_8: Split[] = [
+  ["cuivre", "four_cuivre", { bark: 15, soot: 15 }],
+  ["pain", "cueillette_ble", { bark: 10 }, true],
+];
 
 /**
- * What was possible stays possible: a research known gives its second half; one under way, queued or put aside is
- * followed by it, and the pieces given beyond the first half's price go to the second. The worlds apart are read by
+ * What was possible stays possible: a research known gives the other half; one under way, queued or put aside is
+ * followed (or, for a new first half, preceded) by it, and the pieces given go to the first half up to its price,
+ * then to the second. The worlds apart are read by
  * `parse` with their own version, so they go through this too.
  */
-function splitResearches(raw: Obj): Obj {
+function splitResearches(raw: Obj, splits: Split[]): Obj {
   const list = (v: unknown) => Array.isArray(v) ? v.filter((e): e is string => typeof e === "string") : [];
   let unlocks = list(raw.unlocks), studies = list(raw.studies);
   const kept: Obj = isObject(raw.kept) ? { ...raw.kept } : {};
   let research = isObject(raw.research) ? raw.research : raw.research ?? null;
-  for (const [old, more, price] of SPLIT) {
+  for (const [old, more, price, before] of splits) {
+    const [head, tail] = before ? [more, old] : [old, more];
     if (unlocks.includes(old)) {
       if (!unlocks.includes(more)) unlocks = [...unlocks, more];
       continue;
@@ -70,12 +80,13 @@ function splitResearches(raw: Obj): Obj {
         first[id] = Math.min(n, price[id] ?? 0);
         if (n > (price[id] ?? 0)) rest[id] = n - (price[id] ?? 0);
       }
-      if (running) research = { ...running, fed: first };
-      else kept[old] = first;
-      if (Object.keys(rest).length) kept[more] = rest;
-    }
-    if (running) studies = [more, ...studies];
-    else if (studies.includes(old)) studies = studies.flatMap((id) => id === old ? [old, more] : [id]);
+      delete kept[old];
+      if (!running) kept[head] = first;
+      if (Object.keys(rest).length) kept[tail] = rest;
+      if (running) research = { ...running, unlock: head, fed: first };
+    } else if (running) research = { ...running, unlock: head };
+    if (running) studies = [tail, ...studies];
+    else if (studies.includes(old)) studies = studies.flatMap((id) => id === old ? [head, tail] : [id]);
   }
   return { ...raw, unlocks, studies, research, ...(Object.keys(kept).length ? { kept } : {}) };
 }
@@ -92,7 +103,8 @@ export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
   3: (raw) => ({ ...raw, clockStart: (typeof raw.time === "number" ? Math.max(0, raw.time) : 0) / 1440 + 16 / 24 }),
   4: (raw) => raw, // version 5 adds `paint`: none when absent
   5: (raw) => raw, // version 6 adds `Placed.grow`: none when absent
-  6: splitResearches, // version 7: three researches are each cut in two
+  6: (raw) => splitResearches(raw, SPLIT_7), // version 7: three researches are each cut in two
+  7: (raw) => splitResearches(raw, SPLIT_8), // version 8: copper and bread too
 };
 
 export const serialize = (state: GameState): string => JSON.stringify(state);

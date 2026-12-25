@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "name": "Growing Manufacture",
+  "description": "Age 3: a manufacture that starts as a small shelter and grows a copper furnace, an alchemist, a forge, a framer and a bakery round a paved yard.",
+  "graph": "grow_craft3",
+  "layers": {
+    "0": {"kit3d": {"kit": "craft3_yard"}},
+    "H": {"kit3d": {"kit": "craft3_base"}},
+    "smelter": {"kit3d": {"kit": "craft3_smelter"}},
+    "smelterSign": {"kit3d": {"kit": "craft3_smelter_sign"}},
+    "alchemist": {"kit3d": {"kit": "craft3_alchemist"}},
+    "alchemistSign": {"kit3d": {"kit": "craft3_alchemist_sign"}},
+    "forge": {"kit3d": {"kit": "craft3_forge"}},
+    "forgeSign": {"kit3d": {"kit": "craft3_forge_sign"}},
+    "framer": {"kit3d": {"kit": "craft3_framer"}},
+    "framerSign": {"kit3d": {"kit": "craft3_framer_sign"}},
+    "bakery": {"kit3d": {"kit": "craft3_bakery"}},
+    "bakerySign": {"kit3d": {"kit": "craft3_bakery_sign"}},
+    "FP": {"kit3d": {"kit": "craft3_yard"}},
+    "worker": {"kit3d": {"kit": "craft3_worker"}},
+    "path": {"kit3d": {"kit": "craft3_path"}}
+  },
+  "tiles": {
+    "YardIn": {"draw": {"variants": [{"weight": 4, "assets": [{"key": "3d-craft3_yard_inside_0_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-craft3_yard_inside_1_0", "keyR": 0, "h": 0}]}, {"weight": 4, "assets": [{"key": "3d-craft3_yard_inside_2_0", "keyR": 0, "h": 0}]}]}},
+    "Prop": {"draw": {"variants": [{"weight": 1, "assets": [{"key": "3d-craft3_yard_inside_0_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-craft3_yard_inside_2_0", "keyR": 0, "h": 0}]}]}},
+    "WorkerSingle": {"draw": {"variants": [{"weight": 1, "assets": [{"key": "3d-craft3_worker_single_0_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-craft3_worker_single_1_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-craft3_worker_single_2_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-craft3_worker_single-door_0_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-craft3_worker_single-door_1_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-craft3_worker_single-door_2_0", "keyR": 0, "h": 0}]}]}},
+    "PathIn": {"draw": {"variants": [{"weight": 1, "assets": [{"key": "3d-craft3_path_inside_0_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-craft3_path_inside_1_0", "keyR": 0, "h": 0}]}]}}
+  },
+  "growth": {"phases": [{"kind": "grow", "count": 0, "target": "smelter", "bias": "reach", "targetFirst": true}, {"kind": "close", "maxSteps": 750, "select": "nearestToNull", "margin": 3, "repairs": 50, "repairRadius": 4}], "sizes": [{"name": "small", "grow": 1}]},
+  "seed3d": 1
+}

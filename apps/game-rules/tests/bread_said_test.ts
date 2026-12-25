@@ -12,7 +12,7 @@ const put = (id: number, build: string, store: Placed["store"] = []): Placed => 
 
 function camp(...placed: Placed[]): GameState {
   const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
-  s.unlocks = ["semailles", "pain"];
+  s.unlocks = ["semailles", "cueillette_ble", "pain"];
   s.placed = placed;
   return s;
 }

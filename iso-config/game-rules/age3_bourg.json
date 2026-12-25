@@ -75,7 +75,7 @@
       "in": [{ "id": "bronze_ingot", "n": 3 }, { "id": "plank", "n": 1 }, { "id": "leather", "n": 1 }],
       "out": { "id": "bronze_axe", "n": 1 },
       "seconds": 6,
-      "needs": "cuivre"
+      "needs": "four_cuivre"
     },
     {
       "id": "bronze_pickaxe",
@@ -84,7 +84,7 @@
       "in": [{ "id": "bronze_ingot", "n": 3 }, { "id": "plank", "n": 2 }, { "id": "leather", "n": 1 }],
       "out": { "id": "bronze_pickaxe", "n": 1 },
       "seconds": 6,
-      "needs": "cuivre"
+      "needs": "four_cuivre"
     },
     {
       "id": "bronze_sickle",
@@ -93,7 +93,7 @@
       "in": [{ "id": "bronze_ingot", "n": 2 }, { "id": "plank", "n": 1 }],
       "out": { "id": "bronze_sickle", "n": 1 },
       "seconds": 5,
-      "needs": "cuivre"
+      "needs": "four_cuivre"
     },
     {
       "id": "bronze_hammer",
@@ -102,7 +102,7 @@
       "in": [{ "id": "bronze_ingot", "n": 3 }, { "id": "plank", "n": 2 }],
       "out": { "id": "bronze_hammer", "n": 1 },
       "seconds": 6,
-      "needs": "cuivre"
+      "needs": "four_cuivre"
     },
     {
       "id": "bronze_ingot",
@@ -111,7 +111,7 @@
       "in": [{ "id": "copper_ingot", "n": 2 }, { "id": "charcoal", "n": 1 }],
       "out": { "id": "bronze_ingot", "n": 2 },
       "seconds": 6,
-      "needs": "cuivre"
+      "needs": "four_cuivre"
     }
   ],
   "harvest": [
@@ -554,6 +554,179 @@
           }
         ]
       }
+    },
+    {
+      "id": "grow_craft3",
+      "name": "La manufacture",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "role": "other",
+      "age": 3,
+      "seconds": 12,
+      "cost": [{ "id": "plank", "n": 12 }, { "id": "cutstone", "n": 10 }, { "id": "brick", "n": 12 }],
+      "grows": {
+        "config": "grow_craft3",
+        "max": 32,
+        "sizes": [16, 24, 32],
+        "reach": 16,
+        "tiers": [
+          {
+            "upTo": 3,
+            "most": {
+              "yard": 1,
+              "worker": 1,
+              "smelter": 1,
+              "alchemist": 1,
+              "forge": 1,
+              "framer": 1,
+              "bakery": 1
+            },
+            "working": 2
+          },
+          {
+            "upTo": 8,
+            "most": {
+              "yard": 2,
+              "worker": 2,
+              "smelter": 2,
+              "alchemist": 2,
+              "forge": 2,
+              "framer": 2,
+              "bakery": 2
+            },
+            "working": 5
+          },
+          {
+            "upTo": 16,
+            "most": {
+              "yard": 4,
+              "worker": 4,
+              "smelter": 3,
+              "alchemist": 3,
+              "forge": 3,
+              "framer": 3,
+              "bakery": 3
+            },
+            "working": 9
+          },
+          {
+            "upTo": 24,
+            "most": {
+              "yard": 6,
+              "worker": 7,
+              "smelter": 3,
+              "alchemist": 3,
+              "forge": 3,
+              "framer": 3,
+              "bakery": 3
+            },
+            "working": 12
+          },
+          {
+            "upTo": 32,
+            "most": {
+              "yard": 8,
+              "worker": 10,
+              "smelter": 4,
+              "alchemist": 4,
+              "forge": 4,
+              "framer": 4,
+              "bakery": 4
+            },
+            "working": 15
+          }
+        ],
+        "kinds": [
+          {
+            "id": "yard",
+            "name": "Cour",
+            "text": "Une cour pavée, aérée.",
+            "target": "FP",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "cutstone", "n": 2 }, { "id": "brick", "n": 1 }],
+            "seconds": 8
+          },
+          {
+            "id": "worker",
+            "name": "Travailleurs",
+            "text": "Une tuile pour un travailleur : une personne de plus au travail dans le bâtiment.",
+            "target": "worker",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 2 }, { "id": "brick", "n": 2 }],
+            "seconds": 10,
+            "gives": { "workers": 1 }
+          },
+          {
+            "id": "smelter",
+            "name": "Fourneau à cuivre",
+            "text": "Fond le cuivre. Chaque agrandissement donne 25 % de vitesse en plus.",
+            "target": "smelter",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 8 }, { "id": "cutstone", "n": 6 }],
+            "seconds": 16,
+            "unlock": "four_cuivre",
+            "gives": { "work": { "build": "smelter_copper", "speed": 0.25 } }
+          },
+          {
+            "id": "alchemist",
+            "name": "Alchimiste",
+            "text": "Verse le métal en fioles. Chaque agrandissement donne 25 % de vitesse en plus.",
+            "target": "alchemist",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 12 }, { "id": "brick", "n": 8 }],
+            "seconds": 16,
+            "unlock": "ecritoire",
+            "gives": { "work": { "build": "scriptorium", "speed": 0.25 } }
+          },
+          {
+            "id": "forge",
+            "name": "Forge",
+            "text": "Forge les clous. Chaque agrandissement donne 25 % de vitesse en plus.",
+            "target": "forge",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 10 }, { "id": "brick", "n": 10 }],
+            "seconds": 16,
+            "unlock": "forge_clous",
+            "gives": { "work": { "build": "forge", "speed": 0.25 } }
+          },
+          {
+            "id": "framer",
+            "name": "Charpentier de poutres",
+            "text": "Assemble les poutres. Chaque agrandissement donne 25 % de vitesse en plus.",
+            "target": "framer",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 14 }, { "id": "cutstone", "n": 6 }],
+            "seconds": 16,
+            "unlock": "forge_clous",
+            "gives": { "work": { "build": "framer", "speed": 0.25 } }
+          },
+          {
+            "id": "bakery",
+            "name": "Four à pain",
+            "text": "Cuit le pain. Chaque agrandissement donne 25 % de vitesse en plus.",
+            "target": "bakery",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "brick", "n": 12 }, { "id": "plank", "n": 6 }],
+            "seconds": 16,
+            "unlock": "pain",
+            "gives": { "work": { "build": "bakery", "speed": 0.25 } }
+          }
+        ]
+      }
     }
   ],
   "objectives": [
@@ -578,6 +751,13 @@
       "line": "minute",
       "text": "Pose une mine de cuivre sur le filon orange.",
       "when": { "type": "built", "build": "coppermine", "n": 1 },
+      "next": "m_four_cuivre"
+    },
+    {
+      "id": "m_four_cuivre",
+      "line": "minute",
+      "text": "Le minerai veut le feu. Recherche le four à cuivre.",
+      "when": { "type": "unlocked", "unlock": "four_cuivre" },
       "next": "m_copperbloom"
     },
     {
@@ -620,6 +800,13 @@
       "line": "minute",
       "text": "Les clous tiennent le bois. Recherche la forge.",
       "when": { "type": "unlocked", "unlock": "forge_clous" },
+      "next": "m_moisson"
+    },
+    {
+      "id": "m_moisson",
+      "line": "minute",
+      "text": "Du blé pousse dans les prés. Recherche la cueillette du blé.",
+      "when": { "type": "unlocked", "unlock": "cueillette_ble" },
       "next": "m_pain"
     },
     {
@@ -694,6 +881,26 @@
       "line": "grow",
       "text": "Agrandis ta longère : 3 parties.",
       "when": { "type": "grown", "build": "grow_colombage", "n": 3 }
+    },
+    {
+      "id": "g_manu_savoir",
+      "line": "grow",
+      "text": "Recherche la manufacture.",
+      "when": { "type": "unlocked", "unlock": "manufacture" },
+      "next": "g_manu"
+    },
+    {
+      "id": "g_manu",
+      "line": "grow",
+      "text": "Pose une manufacture.",
+      "when": { "type": "built", "build": "grow_craft3", "n": 1 },
+      "next": "g_manu_worker"
+    },
+    {
+      "id": "g_manu_worker",
+      "line": "grow",
+      "text": "Ajoute un travailleur à la manufacture.",
+      "when": { "type": "grown", "build": "grow_craft3", "n": 1, "kind": "worker" }
     }
   ],
   "unlocks": [
@@ -711,11 +918,21 @@
       "id": "cuivre",
       "name": "Le cuivre",
       "text": "Le métal orange dort au fond de la forêt de pins.",
-      "cost": [{ "id": "bark", "n": 30 }, { "id": "soot", "n": 30 }],
+      "cost": [{ "id": "bark", "n": 15 }, { "id": "soot", "n": 15 }],
       "needs": ["halle"],
       "age": 3,
       "seconds": 3,
-      "effects": { "ores": ["copper_ore"], "builds": ["coppermine", "smelter_copper"] }
+      "effects": { "ores": ["copper_ore"], "builds": ["coppermine"] }
+    },
+    {
+      "id": "four_cuivre",
+      "name": "Le four à cuivre",
+      "text": "Le minerai orange sort du feu en lingots.",
+      "cost": [{ "id": "bark", "n": 15 }, { "id": "soot", "n": 15 }],
+      "needs": ["cuivre"],
+      "age": 3,
+      "seconds": 3,
+      "effects": { "builds": ["smelter_copper"] }
     },
     {
       "id": "paysagistes",
@@ -732,7 +949,7 @@
       "name": "L'alchimiste",
       "text": "Le métal se verse dans une fiole : les grands savoirs en ont besoin.",
       "cost": [{ "id": "bark", "n": 35 }, { "id": "soot", "n": 35 }],
-      "needs": ["cuivre", "tissage"],
+      "needs": ["four_cuivre", "tissage"],
       "seconds": 3,
       "effects": { "builds": ["scriptorium"] }
     },
@@ -755,13 +972,23 @@
       "effects": { "bag": 24 }
     },
     {
+      "id": "cueillette_ble",
+      "name": "La cueillette du blé",
+      "text": "Le blé sauvage se récolte à la saison.",
+      "cost": [{ "id": "bark", "n": 10 }],
+      "needs": ["cuivre"],
+      "age": 3,
+      "seconds": 3,
+      "effects": { "builds": ["grainpicker"] }
+    },
+    {
       "id": "pain",
       "name": "Le pain",
-      "text": "Un village nourri travaille 25 % plus vite : un cueilleur de blé et un four à pain.",
-      "cost": [{ "id": "scroll", "n": 10 }, { "id": "bark", "n": 10 }],
-      "needs": ["forge_clous"],
+      "text": "Un village nourri travaille 25 % plus vite : un four à pain.",
+      "cost": [{ "id": "scroll", "n": 10 }],
+      "needs": ["forge_clous", "cueillette_ble"],
       "seconds": 3,
-      "effects": { "fed": { "item": "bread", "bonus": 0.25 }, "builds": ["grainpicker", "bakery"] }
+      "effects": { "fed": { "item": "bread", "bonus": 0.25 }, "builds": ["bakery"] }
     },
     {
       "id": "entrepot",
@@ -830,7 +1057,7 @@
       "id": "batisseurs",
       "name": "Les bâtisseurs",
       "text": "Les habitants qui t'aident à bâtir vont deux fois plus vite, et viennent de plus loin.",
-      "cost": [{ "id": "scroll", "n": 60 }, { "id": "bark", "n": 60 }],
+      "cost": [{ "id": "scroll", "n": 30 }, { "id": "bark", "n": 30 }],
       "needs": ["colombages"],
       "seconds": 3,
       "effects": { "builders": 2 }
@@ -846,11 +1073,11 @@
     },
     {
       "id": "maconnerie",
-      "needsBuilds": ["timberhouse", "warehouse"],
+      "needsBuilds": ["warehouse"],
       "name": "La maçonnerie",
       "text": "Une maison-entrepôt de pierre à agrandir, et les étages de la maison en bois.",
       "cost": [{ "id": "bark", "n": 30 }, { "id": "soot", "n": 20 }],
-      "needs": ["charpente"],
+      "needs": ["charpente", "entrepot"],
       "age": 3,
       "seconds": 3,
       "effects": { "builds": ["grow_stone"] }
@@ -870,10 +1097,20 @@
       "name": "Le pan de bois",
       "text": "Une longère à colombages à agrandir, pour beaucoup d’habitants.",
       "cost": [{ "id": "bark", "n": 30 }, { "id": "soot", "n": 10 }],
-      "needs": ["charpente"],
+      "needs": ["charpente", "colombages", "batisseurs"],
       "age": 3,
       "seconds": 3,
       "effects": { "builds": ["grow_colombage"] }
+    },
+    {
+      "id": "manufacture",
+      "name": "La manufacture",
+      "text": "Le cuivre, la forge, les poutres et le pain dans une manufacture qui grandit.",
+      "cost": [{ "id": "scroll", "n": 20 }, { "id": "soot", "n": 15 }],
+      "needsBuilds": ["smelter_copper", "scriptorium", "forge", "framer", "bakery"],
+      "age": 3,
+      "seconds": 3,
+      "effects": { "builds": ["grow_craft3"] }
     }
   ],
   "orders": [
