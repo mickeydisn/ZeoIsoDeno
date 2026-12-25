@@ -260,6 +260,12 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-harvest_worker.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-harvest_yard.png": {
       "scale": 1,
       "offset_x": 0,
@@ -4927,6 +4933,131 @@
       ]
     },
     {
+      "name": "3d-harvest_worker",
+      "rows": [
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_worker.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-harvest_yard",
       "rows": [
         {
@@ -5067,6 +5198,11 @@
         {
           "file": "3d-harvest_yard.png",
           "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_yard.png",
+          "index": 28,
           "cells": []
         }
       ]

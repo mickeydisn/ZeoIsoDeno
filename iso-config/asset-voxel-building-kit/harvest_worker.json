@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "harvest",
+  "style": "lowpoly",
+  "description": "Age 1 growing harvest camp: one worker's place",
+  "palette": {},
+  "params": {
+    "kind": "worker"
+  }
+}

@@ -36,8 +36,14 @@
     },
     "inside": {
       "variants": [
-        { "weight": 1, "assets": [{ "key": "3d-harvest_yard_inside_0_0", "keyR": 0, "h": 0 }] },
-        { "weight": 1, "assets": [{ "key": "3d-harvest_yard_inside_1_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-harvest_yard_inside_0_0", "keyR": 0, "h": 0 }, { "key": "3d-harvest_yard_inside_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-harvest_yard_inside_1_0", "keyR": 0, "h": 0 }, { "key": "3d-harvest_yard_inside_1_1", "keyR": 0, "h": 1 }]
+        },
         { "weight": 1, "assets": [{ "key": "3d-harvest_yard_inside_2_0", "keyR": 0, "h": 0 }] }
       ]
     },
@@ -57,10 +63,7 @@
     "single-door": {
       "variants": [
         { "weight": 1, "assets": [{ "key": "3d-harvest_yard_single-door_0_0", "keyR": 0, "h": 0 }] },
-        {
-          "weight": 1,
-          "assets": [{ "key": "3d-harvest_yard_single-door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-harvest_yard_single-door_1_1", "keyR": 0, "h": 1 }]
-        },
+        { "weight": 1, "assets": [{ "key": "3d-harvest_yard_single-door_1_0", "keyR": 0, "h": 0 }] },
         { "weight": 1, "assets": [{ "key": "3d-harvest_yard_single-door_2_0", "keyR": 0, "h": 0 }] }
       ]
     },

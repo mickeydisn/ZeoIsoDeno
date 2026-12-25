@@ -50,6 +50,7 @@
         "kit": "harvest_hunt"
       }
     },
+    "worker": {"kit3d": {"kit": "harvest_worker"}},
     "trapper": {
       "kit3d": {
         "kit": "harvest_trap"

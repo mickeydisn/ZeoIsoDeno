@@ -21,10 +21,13 @@
     "env.bush_triangle.leaf": "#687a3c",
     "env.bush_triangle.leafDark": "#505f2e",
     "env.fougere.leaf": "#5d6b38",
-    "env.fougere.leafDark": "#46532b"
+    "env.fougere.leafDark": "#46532b",
+    "env.broadleaf_fat.leaf": "#6e8040",
+    "env.broadleaf_fat.leafDark": "#55662f",
+    "env.broadleaf_fat.bark": "#6b4f36"
   },
   "params": {
     "kind": "yard",
-    "items": "env:oak,env:broadleaf,env:pine_small,env:small,env:bush,env:bush_triangle,env:fougere"
+    "items": "env:oak,env:broadleaf,env:pine_small,env:small,env:bush,env:bush_triangle,env:fougere,env:broadleaf_fat"
   }
 }

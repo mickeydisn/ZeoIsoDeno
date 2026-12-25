@@ -7,7 +7,7 @@
  * middle stays a work area: what is not an outer side reaches the edge of the tile.
  */
 import { modelPrims } from "../../../asset/voxelEnv/generate.ts";
-import { pick, subRng } from "../../../asset/voxelEnv/params.ts";
+import { hashName, pick, subRng } from "../../../asset/voxelEnv/params.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
@@ -15,10 +15,9 @@ import { log, rock, rod } from "./camp.ts";
 import { box, cyl, type Rng, turned } from "./hameauOutils.ts";
 import { basket, sheaf } from "./age1More.ts";
 
-type Kind = "yard" | "camp" | "gatherer" | "stonepicker" | "fibrepicker" | "rootpicker" | "hunter" | "trapper";
+type Kind = "yard" | "worker" | "camp" | "gatherer" | "stonepicker" | "fibrepicker" | "rootpicker" | "hunter" | "trapper";
 
 const HALF = 0.5;
-const POST = 0.62;
 
 /** The things of one kind: `edge` stands along the north side (x from -0.5 to 0.5), `heart` in the middle. */
 interface Things {
@@ -126,7 +125,7 @@ function bed(x: number, y: number, len: number, rng: Rng): Primitive[] {
   return out;
 }
 
-const THINGS: Record<Exclude<Kind, "camp" | "yard">, Things> = {
+const THINGS: Record<Exclude<Kind, "camp" | "yard" | "worker">, Things> = {
   gatherer: {
     ground: "sawdust", speck: "cut", roof: ["thatch", "thatchB"],
     edge: (rng) => [...logStack(-0.14 + rng() * 0.08, -0.29, 0.5, 3), ...logStack(0.33, -0.3, 0.24, 2)],
@@ -259,9 +258,39 @@ function track(rng: Rng): Primitive[] {
   return turned(Array.from({ length: 6 }, (_, i) => rock("trodden", -0.42 + i * 0.17, (i % 2 ? 0.05 : -0.05) + (rng() - 0.5) * 0.04, 0.004, 0.06, 0.04, 0.008, rng, 0.25, 0)), a);
 }
 
+/** The variant of an inside tile, from its seed (generate.ts, `tileSeed`, for the sheets' seed 1). */
+const variantOf = (seed: number) => {
+  const v = (seed - 7919 - (hashName("inside") % 100000)) / 104729;
+  return Number.isInteger(v) && v >= 0 ? v % 3 : Math.abs(seed) % 3;
+};
+
+/** The middle of a court: a broad tree, or a fire with its seat and a stump, or the way people go alone. */
+function yardMiddle(rng: Rng, ctx: KitContext): Primitive[] {
+  const v = variantOf(ctx.seed);
+  if (v === 0) {
+    return [
+      ...plant(ctx, "oak", -0.1, -0.08, 1, rng), ...plant(ctx, "bush", 0.24, 0.14, 0.7, rng),
+      ...plant(ctx, "fougere", -0.28, 0.24, 0.6, rng), ...stump(0.24, -0.24, rng),
+    ];
+  }
+  if (v === 1) {
+    return [
+      ...plant(ctx, "small", -0.24, -0.22, 1.15, rng), ...campFire(0.06, 0.04, rng),
+      ...log([-0.2, 0.3, 0.05], [0.2, 0.3, 0.05], 0.05, "bark", "cut"), ...stump(0.3, -0.16, rng),
+    ];
+  }
+  return [];
+}
+
+const campFire = (x: number, y: number, rng: Rng): Primitive[] => [
+  cyl("ash", 0.11, 0.012, x, y, 0, 10), cyl("fire", 0.045, 0.13, x, y, 0.01, 5, 0.003), cyl("flame", 0.025, 0.08, x + 0.02, y + 0.01, 0.01, 4, 0.002),
+  ...Array.from({ length: 7 }, (_, i) => rock("stone", x + 0.11 * Math.cos(i * 0.9), y + 0.11 * Math.sin(i * 0.9), 0.02, 0.03, 0.03, 0.025, rng)),
+];
+
 /** The open ground of the camp: trees, bushes, stumps, logs and a fire here and there, the middle left to walk. */
-function yardGround(rng: Rng, ctx: KitContext, out: readonly boolean[]): Primitive[] {
+function yardGround(rng: Rng, ctx: KitContext, out: readonly boolean[], shape: TileShape): Primitive[] {
   const prims: Primitive[] = track(rng);
+  if (!out.some(Boolean) && !shape.notches.length) return [...prims, ...yardMiddle(rng, ctx)];
   // the things stand by a corner of the tile, toward an outer side when there is one
   const outer = [0, 1, 2, 3].filter((s) => out[s]);
   const side = outer.length ? outer[Math.floor(rng() * outer.length)] : Math.floor(rng() * 4);
@@ -269,16 +298,39 @@ function yardGround(rng: Rng, ctx: KitContext, out: readonly boolean[]): Primiti
   const x = rng() < 0.5 ? -0.22 : 0.22, what = rng();
   const tuft = (px: number, py: number) => plant(ctx, rng() < 0.5 ? "fougere" : "bush_triangle", px, py, 0.55 + rng() * 0.2, rng);
   if (what < 0.34) {
-    const tree = ["oak", "broadleaf", "pine_small", "small"][Math.floor(rng() * 4)];
+    const tree = ["oak", "broadleaf", "broadleaf_fat", "small", "pine_small"][Math.floor(rng() * 5)];
     prims.push(...at([...plant(ctx, tree, x, -0.24, tree === "small" ? 1.1 : 0.85, rng), ...tuft(-x, -0.3)]));
   } else if (what < 0.55) prims.push(...at([...plant(ctx, "bush", x, -0.26, 0.8, rng), ...tuft(x * 0.3, -0.34), ...stump(-x, -0.2, rng)]));
   else if (what < 0.7) prims.push(...at([...log([-0.26, -0.28, 0.055], [0.14, -0.32, 0.055], 0.055, "bark", "cut"), ...stump(0.3, -0.24, rng), ...tuft(-0.34, -0.14)]));
   else if (what < 0.8) {
-    prims.push(cyl("ash", 0.11, 0.012, x, -0.18, 0, 10), cyl("fire", 0.045, 0.13, x, -0.18, 0.01, 5, 0.003), cyl("flame", 0.025, 0.08, x + 0.02, -0.17, 0.01, 4, 0.002));
-    for (let i = 0; i < 7; i++) prims.push(rock("stone", x + 0.11 * Math.cos(i * 0.9), -0.18 + 0.11 * Math.sin(i * 0.9), 0.02, 0.03, 0.03, 0.025, rng));
+    prims.push(...campFire(x, -0.18, rng));
     prims.push(...at(log([-x - 0.16, -0.3, 0.05], [-x + 0.14, -0.3, 0.05], 0.05, "bark", "cut")));
   } else if (what < 0.92) prims.push(...at([...tuft(x, -0.3), ...tuft(x * 0.4, -0.36), rock("stoneDark", -x, -0.3, 0.04, 0.08, 0.07, 0.06, rng)]));
   return prims;
+}
+
+/**
+ * The place of one worker: a small tent over a sleeping hide, a stool, a tool and a basket. It keeps to the middle of
+ * its tile whatever its neighbours are, so side by side each worker still reads as one.
+ */
+function worker(rng: Rng): Primitive[] {
+  const hide = ["hideC", "pelt", "hide", "peltB"][Math.floor(rng() * 4)];
+  const out: Primitive[] = [box("trodden", 0.78, 0.78, 0.016, 0, 0, 0)];
+  const w = 0.17, h = 0.4;
+  const tent: Primitive[] = [];
+  for (const s of [-1, 1]) {
+    tent.push({ shape: "box", role: hide, size: [Math.hypot(w, h), 0.4, 0.035], pos: [s * w / 2, 0, h / 2 - 0.02], rot: [0, s * Math.atan2(h, w), 0] });
+    for (const y of [-0.21, 0.21]) tent.push(rod([s * (w + 0.02), y, 0], [-s * 0.05, y, h + 0.1], 0.016, 0.012, "polePale", 5));
+  }
+  tent.push(rod([0, -0.23, h], [0, 0.23, h], 0.018, 0.018, "pole", 5));
+  out.push(...moved(tent, -0.16, -0.1));
+  // the sleeping hide, rolled at its head
+  out.push(box("fur", 0.18, 0.36, 0.025, 0.14, -0.12, 0.016), rod([0.05, -0.29, 0.07], [0.23, -0.29, 0.07], 0.045, 0.045, "hideC", 7));
+  // the stool, the basket, the tool
+  out.push(cyl("bark", 0.07, 0.11, 0.2, 0.2, 0, 8, 0.065), cyl("cut", 0.072, 0.02, 0.2, 0.2, 0.11, 8));
+  out.push(...basket(-0.2, 0.24, 0.085, 0.12, "straw"));
+  out.push(rod([0.01, 0.3, 0.02], [-0.02, 0.19, 0.42], 0.014, 0.012, "polePale", 5), box("flint", 0.11, 0.045, 0.07, -0.02, 0.19, 0.37));
+  return turned(out, Math.floor(rng() * 4) * Math.PI / 2);
 }
 
 function generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primitive[] {
@@ -286,7 +338,8 @@ function generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primiti
   const kind = String(params.kind ?? "camp") as Kind;
   const sides = shape.sides;
   const out = sides.map((s) => s === "out" || s === "door");
-  if (kind === "yard") return yardGround(rng, ctx, out);
+  if (kind === "yard") return yardGround(rng, ctx, out, shape);
+  if (kind === "worker") return worker(rng);
   if (kind === "camp" || !THINGS[kind]) {
     const door = Math.max(0, sides.indexOf("door"));
     return [...ground({ ground: "trodden", speck: "stoneDark" } as Things, out, rng), ...camp(rng, door)];
@@ -296,7 +349,7 @@ function generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primiti
   const prims = ground(t, out, rng);
   const q = (s: number) => s * Math.PI / 2;
   // alone: a lean-to and its things on the north side; a corner and a wall: one now and then
-  const chance = outer.length === 4 ? 1 : outer.length === 2 ? 0.55 : outer.length === 1 ? 0.25 : 0;
+  const chance = outer.length === 4 ? 1 : outer.length === 2 ? 0.4 : outer.length === 1 ? 0.12 : 0;
   const roofed = rng() < chance ? outer[Math.floor(rng() * outer.length)] : -1;
   const roofSide = outer.length === 4 ? 0 : roofed;
 
@@ -304,21 +357,17 @@ function generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primiti
     prims.push(...t.edge(rng), ...moved(t.heart(rng), 0, 0.14), ...leanTo(t.roof, -0.42, 0.42, rng));
     return prims;
   }
-  // the tall things on one side only; the others are low or open
-  const tall = outer[Math.floor(rng() * outer.length)];
+  // an edge here and there, so a large part never reads as a pen: a corner keeps one side, a wall one time in two
+  const busy = outer.length === 1 ? (rng() < 0.5 ? outer[0] : -1) : outer[Math.floor(rng() * outer.length)];
   for (const s of outer) {
-    const things = !t.low || s === tall ? t.edge : t.low;
-    if (s === tall || rng() < 0.75) prims.push(...turned(things(rng), q(s)));
+    // the tall things (racks, frames) only now and then
+    const things = t.low && (s !== busy || rng() < 0.5) ? t.low : t.edge;
+    if (s === busy || (outer.length === 3 && rng() < 0.4)) prims.push(...turned(things(rng), q(s)));
   }
   if (roofSide >= 0) prims.push(...turned(leanTo(t.roof, -0.46, 0.46, rng), q(roofSide)));
   // the middle, away from the outer sides
   const away = outer.reduce<[number, number]>((a, s) => [a[0] - [0, 1, 0, -1][s] * 0.12, a[1] - [-1, 0, 1, 0][s] * 0.12], [0, 0]);
-  if (outer.length < 3) prims.push(...moved(turned(t.heart(rng), q(Math.floor(rng() * 4))), away[0], away[1]));
-  // the notch of an outline: a post where the two rails meet
-  for (const c of shape.notches) {
-    const [x, y] = [[0.46, -0.46], [0.46, 0.46], [-0.46, 0.46], [-0.46, -0.46]][c];
-    prims.push(rod([x, y, 0], [x, y, POST], 0.03, 0.025, "pole", 6), cyl("rope", 0.04, 0.05, x, y, POST - 0.09, 6));
-  }
+  if (outer.length < 3 && (outer.length === 2 || rng() < 0.65)) prims.push(...moved(turned(t.heart(rng), q(Math.floor(rng() * 4))), away[0], away[1]));
   return prims;
 }
 
