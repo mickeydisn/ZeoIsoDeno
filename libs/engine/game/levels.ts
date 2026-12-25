@@ -5,7 +5,7 @@
  */
 import { isObject } from "../core/json.ts";
 import type { Reader } from "./rulesReader.ts";
-import type { BuildDef, Placed, Stack, ExtractorDef, PlanterDef } from "./types.ts";
+import type { BuildDef, Placed, Rules, Stack, ExtractorDef, PlanterDef } from "./types.ts";
 
 /** What the rules say: the bonus of levels 2 and 3 for each family, and the builds that stop sooner. */
 export interface LevelRules {
@@ -142,3 +142,80 @@ export const levelBeds = (def: BuildDef | undefined, p: Placed): number => {
   const l = current(def, p);
   return l?.gain === "beds" ? l.bonus : 0;
 };
+
+/**
+ * The places of a storage by the age of what they may hold (`itemAge`), oldest first: its base capacity at the build's
+ * `storeAge` and each grown unit at its own. `Infinity`: places for any item.
+ */
+export function capacityByAge(def: BuildDef | undefined, p: Placed): { age: number; places: number }[] {
+  const out = new Map<number, number>();
+  const add = (age: number | undefined, places: number) => places > 0 && out.set(age ?? Infinity, (out.get(age ?? Infinity) ?? 0) + places);
+  let grown = 0;
+  for (const u of p.grow?.done ?? []) {
+    const gives = def?.grows?.kinds.find((k) => k.id === u.kind)?.gives, places = (gives?.capacity ?? 0) * u.n;
+    add(gives?.storeAge, places);
+    grown += places;
+  }
+  add(def?.storeAge, capacityOf(def, p) - grown);
+  return [...out].map(([age, places]) => ({ age, places })).sort((a, b) => a.age - b.age);
+}
+
+const ITEM_AGES = new WeakMap<Rules, Map<string, number>>();
+
+/**
+ * The age of an item, worked out from the rules: the earliest age at which it can be got (a plant or a vein, a recipe,
+ * a workshop, a post), with the researches and the things each way asks for. 1 for what the rules give no way to.
+ */
+export function itemAge(rules: Rules, item: string): number {
+  let ages = ITEM_AGES.get(rules);
+  if (!ages) ITEM_AGES.set(rules, ages = itemAges(rules));
+  return ages.get(item) ?? 1;
+}
+
+function itemAges(rules: Rules): Map<string, number> {
+  const unlocks = new Map(rules.unlocks.map((u) => [u.id, u])), seen = new Map<string, number>();
+  const unlockAge = (id: string): number => {
+    let age = seen.get(id);
+    if (age !== undefined) return age;
+    const u = unlocks.get(id);
+    seen.set(id, 1);
+    // a research with no age of its own waits for what it needs, and opens nothing older than its builds
+    const opens = (u?.effects.builds ?? []).flatMap((b) => rules.builds.find((q) => q.id === b)?.age ?? []);
+    age = Math.max(u?.age ?? (opens.length ? Math.min(...opens) : 1), ...(u?.needs ?? []).map(unlockAge));
+    seen.set(id, age);
+    return age;
+  };
+  const buildAge = (b: BuildDef): number => {
+    const opening = rules.unlocks.filter((u) => u.effects.builds?.includes(b.id)).map((u) => unlockAge(u.id));
+    return Math.max(b.age, opening.length ? Math.min(...opening) : 1);
+  };
+  const builds = new Map(rules.builds.map((b) => [b.id, b]));
+  const out = new Map<string, number>();
+  let changed = true;
+  const offer = (id: string, age: number) => {
+    if (age >= (out.get(id) ?? Infinity)) return;
+    out.set(id, age);
+    changed = true;
+  };
+  // by hand: a vein whose ore a research opens waits for it
+  const vein = (id: string) => {
+    const opening = rules.unlocks.filter((u) => u.effects.ores?.includes(id)).map((u) => unlockAge(u.id));
+    return opening.length ? Math.min(...opening) : 1;
+  };
+  for (const h of rules.harvest) for (const got of [h.gives, h.also]) if (got) offer(got.id, vein(got.id));
+  for (const b of rules.builds) if (b.extractor) offer(b.extractor.item, Math.max(buildAge(b), vein(b.extractor.item)));
+  for (const p of rules.parts ?? []) offer(p.item, 1);
+  const after = (inputs: { id: string }[]) => Math.max(1, ...inputs.map((s) => out.get(s.id) ?? Infinity));
+  while (changed) {
+    changed = false;
+    for (const r of rules.recipes) {
+      const at = builds.get(r.at);
+      offer(r.out.id, Math.max(after(r.in), r.needs ? unlockAge(r.needs) : 1, at ? buildAge(at) : 1));
+    }
+    for (const b of rules.builds) {
+      if (!b.workshop) continue;
+      for (const o of b.workshop.out) offer(o.id, Math.max(after(b.workshop.in), buildAge(b)));
+    }
+  }
+  return out;
+}

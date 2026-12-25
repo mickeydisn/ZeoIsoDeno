@@ -259,6 +259,8 @@ export interface BuildDef extends WorldBuildDef {
   needWater?: boolean;
   /** Total pieces the depot holds. */
   capacity?: number;
+  /** A storage whose base places only hold items of this age or an older one (`itemAge`). Absent: any item. */
+  storeAge?: number;
   /** A shop of the paved street: it takes people without work (street.ts). */
   shop?: "cafe" | "news" | "theatre";
   /** A great work that opens only after the feast of the town: its points (street.ts). */

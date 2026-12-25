@@ -67,6 +67,7 @@ export function formatRules(rules: Rules): string {
       porters: b.porters,
       places: b.places,
       capacity: b.capacity,
+      storeAge: b.storeAge,
       grows: b.grows,
       max: b.max,
       ageUp: b.ageUp,

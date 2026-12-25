@@ -104,6 +104,7 @@ function workDef(r: Reader, raw: unknown, where: string): GrowWork {
     ...(w.radius !== undefined ? { radius: r.num(w.radius, `${where}.radius`, 0, 0, 20) } : {}),
     ...(w.speed !== undefined ? { speed: r.num(w.speed, `${where}.speed`, 0, 0, 5) } : {}),
     ...(w.worked !== undefined ? { worked: r.num(w.worked, `${where}.worked`, 0.5, 0.05, 4) } : {}),
+    ...(w.porters !== undefined ? { porters: Math.floor(r.num(w.porters, `${where}.porters`, 2, 1, 10)) } : {}),
   };
 }
 
@@ -289,7 +290,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
             ...(typeof v.unlock === "string" ? { unlock: v.unlock } : {}),
             ...(v.perYard !== undefined ? { perYard: Math.floor(r.num(v.perYard, `${kw}.perYard`, 2, 1, 20)) } : {}),
             ...(v.dearer !== undefined ? { dearer: r.num(v.dearer, `${kw}.dearer`, 0, 0, 2) } : {}),
-            ...(gives ? { gives: { ...(gives.work !== undefined ? { work: workDef(r, gives.work, `${kw}.gives.work`) } : {}), ...(gives.workers !== undefined ? { workers: Math.floor(r.num(gives.workers, `${kw}.gives.workers`, 1, 0, 5)) } : {}), ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}), ...(gives.grove ? { grove: true as const } : {}) } } : {}),
+            ...(gives ? { gives: { ...(gives.work !== undefined ? { work: workDef(r, gives.work, `${kw}.gives.work`) } : {}), ...(gives.workers !== undefined ? { workers: Math.floor(r.num(gives.workers, `${kw}.gives.workers`, 1, 0, 5)) } : {}), ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}), ...(gives.storeAge !== undefined ? { storeAge: Math.floor(r.num(gives.storeAge, `${kw}.gives.storeAge`, 1, 1, 10)) } : {}), ...(gives.grove ? { grove: true as const } : {}) } } : {}),
           }];
         }),
       };
@@ -328,6 +329,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     if (e.porters !== undefined) b.porters = Math.floor(r.num(e.porters, `${w}.porters`, 1, 1, 100));
     if (e.places !== undefined) b.places = Math.floor(r.num(e.places, `${w}.places`, 1, 1, 20));
     if (e.capacity !== undefined) b.capacity = Math.floor(r.num(e.capacity, `${w}.capacity`, 50, 1, 100000));
+    if (e.storeAge !== undefined) b.storeAge = Math.floor(r.num(e.storeAge, `${w}.storeAge`, 1, 1, 10));
     if (e.max !== undefined) b.max = Math.floor(r.num(e.max, `${w}.max`, 1, 1, 1000));
     if (e.ageUp !== undefined) b.ageUp = Math.floor(r.num(e.ageUp, `${w}.ageUp`, 2, 1, 99));
     if (e.extractor !== undefined) {

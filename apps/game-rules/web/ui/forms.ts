@@ -159,6 +159,7 @@ function buildForm(ctx: Ctx, r: Row): Form {
   }
   if (role === "depot" || r.capacity !== undefined) {
     parts.push(field("Capacity", numberField(ctx, r, "capacity", { min: 1, optional: true }), "Total number of pieces."));
+    parts.push(field("Stores up to age", numberField(ctx, r, "storeAge", { min: 1, optional: true }), "Items of this age or older only. Empty: any item."));
   }
   if (role === "post" && !r.extractor) {
     parts.push(h("button", {
@@ -222,7 +223,7 @@ function buildForm(ctx: Ctx, r: Row): Form {
     kids.push(row("Cost in raw materials", stackLine(ctx, c?.raw)));
     box.replaceChildren(...kids);
   };
-  parts.push(h("div", { class: "sec" }, "Computed"), box, moreFields(ctx, r, ["id", "name", "building", "look", "cost", "role", "age", "seconds", "houses", "capacity", "max", "ageUp", "extractor", "workshop", "grows"], ["builds", "[]"]));
+  parts.push(h("div", { class: "sec" }, "Computed"), box, moreFields(ctx, r, ["id", "name", "building", "look", "cost", "role", "age", "seconds", "houses", "capacity", "storeAge", "max", "ageUp", "extractor", "workshop", "grows"], ["builds", "[]"]));
   return { el: h("div", { class: "form" }, ...parts), calc };
 }
 

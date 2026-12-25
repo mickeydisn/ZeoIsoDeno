@@ -27,6 +27,8 @@ export interface GrowWork {
    * (0.5: half as fast). The player picks the recipe (conf.recipe). Absent: worked by hand only. See tableWork.ts.
    */
   worked?: number;
+  /** The carriers each unit adds to the part: they do not come out of the building's workers. */
+  porters?: number;
 }
 
 /** `Placed.part`: this placed building is a part of the growing building `of`. It works by itself, and is drawn, moved and removed with it. */
@@ -40,6 +42,8 @@ export interface GrowPart {
   speed?: number;
   /** People the whole building may have at work, over all its parts (1, and one per worker unit). */
   crew?: number;
+  /** Its carriers, for a part that brings its own (`gives.work.porters` × units). */
+  porters?: number;
 }
 
 /** One kind of growth offered by a build: a grow phase of its config, with a price. In the rules, `BuildDef.grows.kinds`. */
@@ -60,7 +64,7 @@ export interface GrowKind {
   /** The research that opens it (absent: open with the build). */
   unlock?: string;
   /** What one unit gives. */
-  gives?: { beds?: number; capacity?: number; work?: GrowWork; workers?: number; grove?: true };
+  gives?: { beds?: number; capacity?: number; storeAge?: number; work?: GrowWork; workers?: number; grove?: true };
   /** At most this many units for each yard grown (the kind whose target is "FP"), and this many without one. */
   perYard?: number;
   /** Each further unit of this kind costs this much more of `cost` (0.15: +15 % for the second, +30 % for the third). */
