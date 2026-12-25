@@ -106,6 +106,20 @@ function workDef(r: Reader, raw: unknown, where: string): GrowWork {
   };
 }
 
+/** The researches surely done before the one that opens the build `id`: what it needs and what opens the builds it asks for, and so on. */
+function researchedWith(unlocks: unknown, id: string): Set<string> {
+  const all = (Array.isArray(unlocks) ? unlocks : []).filter(isObject), list = (v: unknown) => Array.isArray(v) ? v as string[] : [];
+  const opening = (build: string) => all.find((u) => isObject(u.effects) && list(u.effects.builds).includes(build));
+  const before = (u: Record<string, unknown> | undefined) => u ? [...list(u.needs).map((n) => all.find((x) => x.id === n)), ...list(u.needsBuilds).map(opening)] : [];
+  const out = new Set<string>(), todo = before(opening(id));
+  for (const u of todo) {
+    if (!u || out.has(u.id as string)) continue;
+    out.add(u.id as string);
+    todo.push(...before(u));
+  }
+  return out;
+}
+
 export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   const r = new Reader();
   const src = isObject(raw) ? raw : {};
@@ -286,6 +300,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       }
       if (x.tiers !== undefined) {
         // a tier that cannot be filled with the kinds open from the start would be a dead end: none is kept then
+        const given = researchedWith(src.unlocks, b.id);
         const { kinds, max } = b.grows;
         let last = 0, sound = true;
         const wrong = (where: string, what: string) => (r.bad(where, what), sound = false);
@@ -298,7 +313,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
             if (!kinds.some((q) => q.id === id)) wrong(`${tw}.most`, `unknown kind "${id}"`);
             else most[id] = Math.floor(r.num(n, `${tw}.most.${id}`, max, 0, 200));
           }
-          const open = (working: boolean) => kinds.reduce((sum, q) => sum + (q.unlock || !q.gives?.work === working ? 0 : most[q.id] ?? max), 0);
+          const open = (working: boolean) => kinds.reduce((sum, q) => sum + ((q.unlock && !given.has(q.unlock)) || !q.gives?.work === working ? 0 : most[q.id] ?? max), 0);
           const room = open(false) + Math.min(open(true), Math.floor(Number(t.working ?? max)));
           if (room < upTo) wrong(tw, `cannot be filled: the kinds open from the start allow ${room} of ${upTo}`);
           const working = t.working === undefined ? undefined : Math.floor(r.num(t.working, `${tw}.working`, max, 0, 200));

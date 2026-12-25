@@ -1135,14 +1135,6 @@
       "effects": { "brush": 3 }
     },
     {
-      "id": "cuisson",
-      "name": "La cuisson",
-      "text": "La viande cuite nourrit le village : à chaque repas, il travaille 15 % plus vite ; affamé, il ralentit de 10 %.",
-      "cost": [{ "id": "tablet", "n": 3 }, { "id": "root", "n": 4 }],
-      "seconds": 3,
-      "effects": { "fed": { "item": "cooked_meat", "bonus": 0.15, "slow": 0.1 } }
-    },
-    {
       "id": "camp_recolte",
       "name": "Le camp de récolte",
       "text": "Un seul camp pour tous tes postes : il grandit d’un métier à la fois.",

@@ -139,7 +139,7 @@ function freeHomes(c: Ctx): Placed[] {
 /** Seconds until the next citizen: the appeal of the built decorations (not kept in the state) shortens it. */
 function arrivalDelay(c: Ctx): number {
   const set = c.rules.settings;
-  const appeal = c.s.placed.reduce((n, p) => n + (p.built ? buildOf(c.rules, p.build)?.appeal ?? 0 : 0), 0);
+  const appeal = c.s.placed.reduce((n, p) => n + (p.built ? (buildOf(c.rules, p.build)?.appeal ?? 0) * (p.part?.n ?? 1) : 0), 0);
   const shore = c.s.placed.some((p) => p.built && buildOf(c.rules, p.build)?.houses && quarterOf(c.s, p) === "water");
   return set.arrivalEvery * (shore ? 1 - WATER_ARRIVAL : 1) * (1 - rankOf(c.s).arrival) * (1 - Math.min(set.appealCap, appeal / 100));
 }

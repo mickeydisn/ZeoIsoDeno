@@ -75,7 +75,7 @@ export function haulOf(s: GameState, rules: Rules, id: number): { load: number; 
     const def = p.built ? buildOf(rules, p.build) : undefined;
     if (!def?.haul || !def.herd || headsOf(p, def.herd) < PAIR) continue;
     const mid = centerOf(p);
-    if (Math.hypot(mid.x - at.x, mid.y - at.y) > def.haul.radius) continue;
+    if (Math.hypot(mid.x - at.x, mid.y - at.y) > def.haul.radius + (p.part?.radius ?? 0)) continue;
     load = Math.max(load, 1 + def.haul.load);
     speed = Math.max(speed, 1 + def.haul.speed);
   }

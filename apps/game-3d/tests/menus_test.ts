@@ -130,7 +130,7 @@ Deno.test("menus: no key is written by hand in the game view, the menus and the 
   }
 });
 const U = (id: string, needs?: string[], extra: Partial<UnlockDef> = {}): UnlockDef => ({ id, name: id, text: "", cost: [], seconds: 1, effects: {}, needs, ...extra });
-const CROSSINGS = 25;
+const CROSSINGS = 30;
 const tree = (unlocks: UnlockDef[], builds: unknown[] = []) => layoutTree({ unlocks, builds } as unknown as Rules);
 
 const SIZES = { w: 104, h: 144, gx: 32, gy: 48, title: 30 };
@@ -249,7 +249,7 @@ Deno.test("cartes : découverte, en cours, possible, bloquée, avec la raison et
   st = cardStatus(run, rules, hotte, say_);
   assertEquals(st.kind, "running");
   assert(st.progress > 0.4 && st.progress < 0.5, String(st.progress)); // (2 + 0,25) / 5 : acc est la part de la leçon en cours
-  const cuisson = rules.unlocks.find((u) => u.id === "cuisson")!; // of age 1, as the hotte
+  const cuisson = rules.unlocks.find((u) => u.id === "camp_artisans")!; // of age 1, as the hotte
   const other = cardStatus(run, rules, cuisson, say_);
   assertEquals([other.kind, other.canStart], ["possible", true]);
   assertEquals(cardStatus({ ...s, kept: { hotte: { tablet: 2 } } }, rules, hotte, say_).missing, [{ id: "tablet", n: 3 }]);

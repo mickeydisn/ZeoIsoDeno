@@ -1285,6 +1285,269 @@
       }
     },
     {
+      "id": "grow_farm2",
+      "name": "La ferme",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "role": "other",
+      "age": 2,
+      "seconds": 8,
+      "cost": [{ "id": "wood", "n": 10 }, { "id": "stone", "n": 6 }],
+      "grows": {
+        "config": "grow_farm2",
+        "max": 32,
+        "sizes": [16, 24, 32],
+        "reach": 16,
+        "tiers": [
+          {
+            "upTo": 3,
+            "most": {
+              "yard": 1,
+              "worker": 1,
+              "garden": 1,
+              "kitchen": 1,
+              "smokehouse": 1,
+              "nursery": 1,
+              "field": 1,
+              "reaper": 1,
+              "goat": 1,
+              "sheep": 1,
+              "henhouse": 1,
+              "stable": 1
+            },
+            "working": 2
+          },
+          {
+            "upTo": 8,
+            "most": {
+              "yard": 2,
+              "worker": 2,
+              "garden": 2,
+              "kitchen": 2,
+              "smokehouse": 2,
+              "nursery": 2,
+              "field": 2,
+              "reaper": 2,
+              "goat": 2,
+              "sheep": 2,
+              "henhouse": 2,
+              "stable": 2
+            },
+            "working": 5
+          },
+          {
+            "upTo": 16,
+            "most": {
+              "yard": 4,
+              "worker": 4,
+              "garden": 3,
+              "kitchen": 3,
+              "smokehouse": 3,
+              "nursery": 3,
+              "field": 3,
+              "reaper": 3,
+              "goat": 3,
+              "sheep": 3,
+              "henhouse": 3,
+              "stable": 3
+            },
+            "working": 9
+          },
+          {
+            "upTo": 24,
+            "most": {
+              "yard": 6,
+              "worker": 7,
+              "garden": 3,
+              "kitchen": 3,
+              "smokehouse": 3,
+              "nursery": 3,
+              "field": 3,
+              "reaper": 3,
+              "goat": 3,
+              "sheep": 3,
+              "henhouse": 3,
+              "stable": 3
+            },
+            "working": 12
+          },
+          {
+            "upTo": 32,
+            "most": {
+              "yard": 8,
+              "worker": 10,
+              "garden": 4,
+              "kitchen": 4,
+              "smokehouse": 4,
+              "nursery": 4,
+              "field": 4,
+              "reaper": 4,
+              "goat": 4,
+              "sheep": 4,
+              "henhouse": 4,
+              "stable": 4
+            },
+            "working": 15
+          }
+        ],
+        "kinds": [
+          {
+            "id": "yard",
+            "name": "Cour",
+            "text": "Une cour aérée, avec ses arbres.",
+            "target": "FP",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 1 }],
+            "seconds": 6
+          },
+          {
+            "id": "worker",
+            "name": "Travailleurs",
+            "text": "Une tuile pour un travailleur : une personne de plus au travail dans le bâtiment.",
+            "target": "worker",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 1 }],
+            "seconds": 8,
+            "gives": { "workers": 1 }
+          },
+          {
+            "id": "garden",
+            "name": "Jardin",
+            "text": "Un jardin : les habitants arrivent plus tôt.",
+            "target": "garden",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 3 }, { "id": "fiber", "n": 8 }],
+            "seconds": 8,
+            "unlock": "jardins",
+            "gives": { "work": { "build": "jardin" } }
+          },
+          {
+            "id": "kitchen",
+            "name": "Cuisine",
+            "text": "Cuisine : un travailleur y cuit la viande à moitié de ta vitesse. Il faut la lui apporter. Chaque agrandissement : 25 % de vitesse en plus.",
+            "target": "kitchen",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "stone", "n": 4 }, { "id": "wood", "n": 3 }],
+            "seconds": 10,
+            "unlock": "cuisson",
+            "gives": { "work": { "build": "hearth", "worked": 0.5, "speed": 0.25 } }
+          },
+          {
+            "id": "smokehouse",
+            "name": "Fumoir",
+            "text": "Fume la viande. Chaque agrandissement donne 25 % de vitesse en plus.",
+            "target": "smokehouse",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 5 }, { "id": "cutstone", "n": 3 }],
+            "seconds": 12,
+            "unlock": "fumage",
+            "gives": { "work": { "build": "smokehouse", "speed": 0.25 } }
+          },
+          {
+            "id": "nursery",
+            "name": "Pépinière",
+            "text": "Plante des arbres pour tes bûcherons. Chaque agrandissement : 3 cases plus loin.",
+            "target": "nursery",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 1 }],
+            "seconds": 10,
+            "unlock": "graines",
+            "gives": { "work": { "build": "nursery_tree", "radius": 3 } }
+          },
+          {
+            "id": "field",
+            "name": "Champ de blé",
+            "text": "Sème le blé des réserves. Chaque agrandissement : 3 cases plus loin.",
+            "target": "field",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 5 }, { "id": "rope", "n": 1 }],
+            "seconds": 10,
+            "unlock": "semailles",
+            "gives": { "work": { "build": "field", "radius": 3 } }
+          },
+          {
+            "id": "reaper",
+            "name": "Moissonneur",
+            "text": "Moissonne le blé mûr. Chaque agrandissement : 3 cases plus loin.",
+            "target": "reaper",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 1 }],
+            "seconds": 8,
+            "unlock": "semailles",
+            "gives": { "work": { "build": "reaper", "radius": 3 } }
+          },
+          {
+            "id": "goat",
+            "name": "Chèvres",
+            "text": "Du lait et du cuir. Il faut y mettre deux chèvres. Chaque agrandissement donne 25 % de vitesse en plus.",
+            "target": "goat",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 5 }, { "id": "rope", "n": 3 }],
+            "seconds": 12,
+            "unlock": "elevage",
+            "gives": { "work": { "build": "pen_goat", "speed": 0.25 } }
+          },
+          {
+            "id": "sheep",
+            "name": "Moutons",
+            "text": "De la laine. Il faut y mettre deux moutons. Chaque agrandissement donne 25 % de vitesse en plus.",
+            "target": "sheep",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 5 }, { "id": "rope", "n": 3 }],
+            "seconds": 12,
+            "unlock": "elevage",
+            "gives": { "work": { "build": "pen_sheep", "speed": 0.25 } }
+          },
+          {
+            "id": "henhouse",
+            "name": "Poules",
+            "text": "Des œufs. Il faut y mettre deux poules. Chaque agrandissement donne 25 % de vitesse en plus.",
+            "target": "henhouse",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 1 }],
+            "seconds": 12,
+            "unlock": "elevage",
+            "gives": { "work": { "build": "henhouse", "speed": 0.25 } }
+          },
+          {
+            "id": "stable",
+            "name": "Écurie",
+            "text": "Avec deux chevaux, les porteurs des relais proches portent plus et vont plus vite. Chaque agrandissement : 3 cases plus loin.",
+            "target": "stable",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 3 }],
+            "seconds": 12,
+            "unlock": "elevage",
+            "gives": { "work": { "build": "stable", "radius": 3 } }
+          }
+        ]
+      }
+    },
+    {
       "id": "grow_harvest1",
       "grows": {
         "kinds": [
@@ -1646,9 +1909,38 @@
       "line": "grow",
       "text": "Ajoute un travailleur à la cour des artisans.",
       "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "worker" }
+    },
+    {
+      "id": "g_farm_savoir",
+      "line": "grow",
+      "text": "Recherche la ferme.",
+      "when": { "type": "unlocked", "unlock": "ferme" },
+      "next": "g_farm"
+    },
+    {
+      "id": "g_farm",
+      "line": "grow",
+      "text": "Pose une ferme.",
+      "when": { "type": "built", "build": "grow_farm2", "n": 1 },
+      "next": "g_farm_worker"
+    },
+    {
+      "id": "g_farm_worker",
+      "line": "grow",
+      "text": "Ajoute un travailleur à la ferme.",
+      "when": { "type": "grown", "build": "grow_farm2", "n": 1, "kind": "worker" }
     }
   ],
   "unlocks": [
+    {
+      "id": "cuisson",
+      "name": "La cuisson",
+      "text": "La viande cuite nourrit le village : à chaque repas, il travaille 15 % plus vite ; affamé, il ralentit de 10 %.",
+      "cost": [{ "id": "tablet", "n": 5 }, { "id": "root", "n": 4 }],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "fed": { "item": "cooked_meat", "bonus": 0.15, "slow": 0.1 } }
+    },
     {
       "id": "peche",
       "name": "La pêche",
@@ -1863,6 +2155,28 @@
       "age": 2,
       "seconds": 3,
       "effects": { "builds": ["grow_craft2"] }
+    },
+    {
+      "id": "ferme",
+      "name": "La ferme",
+      "text": "La cuisine, le jardin, les champs et les bêtes dans une ferme qui grandit.",
+      "cost": [{ "id": "bark", "n": 25 }, { "id": "tablet", "n": 5 }],
+      "needs": ["jardins"],
+      "needsBuilds": [
+        "hearth",
+        "smokehouse",
+        "jardin",
+        "nursery_tree",
+        "field",
+        "reaper",
+        "pen_goat",
+        "pen_sheep",
+        "henhouse",
+        "stable"
+      ],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["grow_farm2"] }
     }
   ],
   "texts": {

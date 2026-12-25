@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "name": "Growing Farm",
+  "description": "Age 2: a farm that starts as a small shelter and grows kitchens, gardens, fields and pens round a green yard.",
+  "graph": "grow_farm2",
+  "layers": {
+    "0": {"kit3d": {"kit": "farm2_yard"}},
+    "H": {"kit3d": {"kit": "farm2_base"}},
+    "kitchen": {"kit3d": {"kit": "farm2_kitchen"}},
+    "kitchenSign": {"kit3d": {"kit": "farm2_kitchen_sign"}},
+    "smokehouse": {"kit3d": {"kit": "farm2_smokehouse"}},
+    "smokehouseSign": {"kit3d": {"kit": "farm2_smokehouse_sign"}},
+    "nursery": {"kit3d": {"kit": "farm2_nursery"}},
+    "nurserySign": {"kit3d": {"kit": "farm2_nursery_sign"}},
+    "field": {"kit3d": {"kit": "farm2_field"}},
+    "fieldSign": {"kit3d": {"kit": "farm2_field_sign"}},
+    "goat": {"kit3d": {"kit": "farm2_goat"}},
+    "goatSign": {"kit3d": {"kit": "farm2_goat_sign"}},
+    "sheep": {"kit3d": {"kit": "farm2_sheep"}},
+    "sheepSign": {"kit3d": {"kit": "farm2_sheep_sign"}},
+    "henhouse": {"kit3d": {"kit": "farm2_henhouse"}},
+    "henhouseSign": {"kit3d": {"kit": "farm2_henhouse_sign"}},
+    "stable": {"kit3d": {"kit": "farm2_stable"}},
+    "stableSign": {"kit3d": {"kit": "farm2_stable_sign"}},
+    "FP": {"kit3d": {"kit": "farm2_yard"}},
+    "garden": {"kit3d": {"kit": "farm2_garden"}},
+    "reaper": {"kit3d": {"kit": "farm2_reaper"}},
+    "worker": {"kit3d": {"kit": "farm2_worker"}},
+    "path": {"kit3d": {"kit": "farm2_path"}}
+  },
+  "tiles": {
+    "YardIn": {"draw": {"variants": [{"weight": 4, "assets": [{"key": "3d-farm2_yard_inside_0_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_yard_inside_1_0", "keyR": 0, "h": 0}]}, {"weight": 4, "assets": [{"key": "3d-farm2_yard_inside_2_0", "keyR": 0, "h": 0}]}]}},
+    "Prop": {"draw": {"variants": [{"weight": 1, "assets": [{"key": "3d-farm2_yard_inside_0_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_yard_inside_2_0", "keyR": 0, "h": 0}]}]}},
+    "WorkerSingle": {"draw": {"variants": [{"weight": 1, "assets": [{"key": "3d-farm2_worker_single_0_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_worker_single_1_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_worker_single_2_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_worker_single-door_0_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_worker_single-door_1_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_worker_single-door_2_0", "keyR": 0, "h": 0}]}]}},
+    "PathIn": {"draw": {"variants": [{"weight": 1, "assets": [{"key": "3d-farm2_path_inside_0_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_path_inside_1_0", "keyR": 0, "h": 0}]}]}},
+    "GardenSingle": {"draw": {"variants": [{"weight": 1, "assets": [{"key": "3d-farm2_garden_single_0_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_garden_single_1_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_garden_single_2_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_garden_single-door_0_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_garden_single-door_1_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_garden_single-door_2_0", "keyR": 0, "h": 0}]}]}},
+    "ReaperSingle": {"draw": {"variants": [{"weight": 1, "assets": [{"key": "3d-farm2_reaper_single_0_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_reaper_single_1_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_reaper_single_2_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_reaper_single-door_0_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_reaper_single-door_1_0", "keyR": 0, "h": 0}]}, {"weight": 1, "assets": [{"key": "3d-farm2_reaper_single-door_2_0", "keyR": 0, "h": 0}]}]}}
+  },
+  "growth": {"phases": [{"kind": "grow", "count": 0, "target": "kitchen", "bias": "reach", "targetFirst": true}, {"kind": "close", "maxSteps": 750, "select": "nearestToNull", "margin": 3, "repairs": 50, "repairRadius": 4}], "sizes": [{"name": "small", "grow": 1}]},
+  "seed3d": 1
+}
