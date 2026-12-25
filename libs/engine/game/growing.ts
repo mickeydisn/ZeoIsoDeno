@@ -198,7 +198,8 @@ function askOf(c: Ctx, p: Placed): GrowAsk {
 /** What would be asked for a building of `build` placed now on `cells`: the placing ghost, before the building is there. */
 export function startAsk(s: GameState, rules: Rules, land: GrowGround | undefined, build: string, r: number, cells: Point[]): GrowAsk | null {
   if (!defOf(rules, build)?.grows || !cells.length) return null;
-  const x = Math.min(...cells.map((c) => c.x)), y = Math.min(...cells.map((c) => c.y)), id = s.nextId;
+  // the start tile is the first cell, as placing gives it (hand.ts)
+  const [{ x, y }] = cells, id = s.nextId;
   // the seed and the level it will be given (state.ts)
   const p = { id, build, x, y, r, cells, grow: newGrow((s.seed + id * 7919) >>> 0, land?.level(x, y) ?? 0, cells.length) } as Placed;
   return askOf({ s: { ...s, placed: [...s.placed, p] }, rules, view: land && { growLand: () => land } } as unknown as Ctx, p);

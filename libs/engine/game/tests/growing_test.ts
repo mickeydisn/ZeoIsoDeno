@@ -1,6 +1,6 @@
 /** Growing buildings: order, delivery, growth, refusal, footprint, ground, save and dismantle. */
 import { assert, assertEquals } from "@std/assert";
-import { buildingAt, growCrew, partReach, growBlocked, growGround, growMissing, growRoom } from "../growing.ts";
+import { buildingAt, growCrew, partReach, growBlocked, growGround, growMissing, growRoom, startAsk } from "../growing.ts";
 import { placesOf, sharedRoom, wantedOf } from "../conf.ts";
 import { orderWhy } from "../workshops.ts";
 import { extractorOf } from "../levels.ts";
@@ -355,4 +355,22 @@ Deno.test("a building that starts with its court: the roads are told, the lane g
   const blocked = growBlocked(s, rules, undefined, id);
   assert(blocked.includes("0,-2") && !blocked.includes("2,0"));
   assertEquals(parse(serialize(s)).state!.placed[0].grow!.gate, 0);
+});
+
+Deno.test("the placing ghost asks what the game asks: the same footprint and roads, whatever side the road is on", () => {
+  // the four sides of a 2 x 2 footprint, the start tile first as placing gives it
+  const cells = [{ x: 5, y: 5 }, { x: 6, y: 5 }, { x: 5, y: 6 }, { x: 6, y: 6 }];
+  for (const road of [{ x: 5, y: 4 }, { x: 7, y: 6 }, { x: 6, y: 7 }, { x: 4, y: 5 }]) {
+    let s = newGame(R);
+    Object.assign(s, { player: null, placed: [], paths: {} });
+    s.inventory = { ...s.inventory, size: 40 };
+    s.inventory.slots.push({ id: "wood", n: 20 });
+    s = play(s, { type: "path", tiles: [road], on: true }).s;
+    const ghost = startAsk(s, rules, undefined, "grow", 0, cells)!;
+    s = play(s, { type: "place", build: "grow", x: 5, y: 5, r: 0, cells }).s;
+    s = play(s, { type: "work", id: s.placed[0].id, dt: 100 }).s;
+    const asked = play(s, { type: "tick", dt: 1 }).ask;
+    assertEquals(ghost, asked);
+    assertEquals([ghost.footprint?.length, ghost.roads], [4, [`${road.x - 5},${road.y - 5}`]]);
+  }
 });

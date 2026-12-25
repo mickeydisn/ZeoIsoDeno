@@ -704,7 +704,7 @@ export class SceneIso implements GameScene {
 /** The start house of a growing building as a ghost, from the first of its cells. */
 function startGhost(start: LayoutTile[], cells: Point[], ok: boolean): SceneThing[] {
   if (!cells.length) return [];
-  const x = Math.min(...cells.map((c) => c.x)), y = Math.min(...cells.map((c) => c.y));
+  const [{ x, y }] = cells;
   const taken = new Map([...cells, ...start.map((t) => ({ x: x + t.x, y: y + t.y }))].map((c) => [tileKey(c.x, c.y), [c.x, c.y] as [number, number]]));
   const items = [...start].sort((a, b) => b.x + b.y - (a.x + a.y)).flatMap((t) => t.items.map((i) => ({ t, i })));
   return [
