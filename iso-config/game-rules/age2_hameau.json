@@ -1055,7 +1055,7 @@
           {
             "upTo": 3,
             "most": {
-              "yard": 3,
+              "yard": 1,
               "worker": 1,
               "carpenter": 1,
               "ropewalk": 1,
@@ -1067,12 +1067,12 @@
               "tarpit": 1,
               "smelter": 1
             },
-            "working": 1
+            "working": 2
           },
           {
             "upTo": 8,
             "most": {
-              "yard": 5,
+              "yard": 2,
               "worker": 2,
               "carpenter": 2,
               "ropewalk": 2,
@@ -1084,30 +1084,30 @@
               "tarpit": 2,
               "smelter": 2
             },
-            "working": 4
+            "working": 5
           },
           {
             "upTo": 16,
             "most": {
-              "yard": 7,
-              "worker": 3,
-              "carpenter": 2,
-              "ropewalk": 2,
-              "stonecutter": 2,
-              "engraver": 2,
-              "loom": 2,
-              "kiln": 2,
-              "grinder": 2,
-              "tarpit": 2,
-              "smelter": 2
+              "yard": 4,
+              "worker": 4,
+              "carpenter": 3,
+              "ropewalk": 3,
+              "stonecutter": 3,
+              "engraver": 3,
+              "loom": 3,
+              "kiln": 3,
+              "grinder": 3,
+              "tarpit": 3,
+              "smelter": 3
             },
             "working": 9
           },
           {
             "upTo": 24,
             "most": {
-              "yard": 10,
-              "worker": 6,
+              "yard": 6,
+              "worker": 7,
               "carpenter": 3,
               "ropewalk": 3,
               "stonecutter": 3,
@@ -1123,8 +1123,8 @@
           {
             "upTo": 32,
             "most": {
-              "yard": 14,
-              "worker": 9,
+              "yard": 8,
+              "worker": 10,
               "carpenter": 4,
               "ropewalk": 4,
               "stonecutter": 4,

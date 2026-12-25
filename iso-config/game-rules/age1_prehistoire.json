@@ -831,13 +831,11 @@
       "cost": [{ "id": "wood", "n": 8 }, { "id": "stone", "n": 4 }],
       "grows": {
         "config": "grow_craft1",
-        "max": 16,
+        "max": 8,
         "reach": 12,
         "tiers": [
-          { "upTo": 3, "most": { "yard": 3, "worker": 1, "slab": 1, "hearth": 1, "school": 1 } },
-          { "upTo": 8, "most": { "yard": 5, "worker": 3, "slab": 1, "hearth": 1, "school": 1 } },
-          { "upTo": 12, "most": { "yard": 6, "worker": 4, "slab": 1, "hearth": 1, "school": 1 } },
-          { "upTo": 16, "most": { "yard": 8, "worker": 6, "slab": 1, "hearth": 1, "school": 1 } }
+          { "upTo": 3, "most": { "yard": 1, "worker": 1, "slab": 1, "hearth": 1, "school": 1 } },
+          { "upTo": 8, "most": { "yard": 2, "worker": 3, "slab": 1, "hearth": 1, "school": 1 } }
         ],
         "kinds": [
           {
@@ -847,7 +845,7 @@
             "target": "FP",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 4,
+            "steps": 2,
             "cost": [{ "id": "wood", "n": 1 }, { "id": "stone", "n": 1 }],
             "seconds": 6
           },

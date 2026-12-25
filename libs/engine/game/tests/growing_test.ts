@@ -288,7 +288,7 @@ Deno.test("tiers: the kinds that work are limited together", () => {
 Deno.test("the real working builds: every kind works as a building of its age", async () => {
   const { rules: real, problems } = checkRules(JSON.parse(await readGameText()));
   assertEquals(problems, []);
-  for (const [id, max] of [["grow_harvest1", 24], ["grow_craft1", 16], ["grow_craft2", 32]] as const) {
+  for (const [id, max] of [["grow_harvest1", 24], ["grow_craft1", 8], ["grow_craft2", 32]] as const) {
     const b = real.builds.find((q) => q.id === id)!;
     assertEquals([b.grows!.max, b.grows!.kinds[0].id, b.capacity], [max, "yard", undefined], id);
     for (const k of b.grows!.kinds) {
