@@ -65,6 +65,10 @@ export interface Tool<T extends object> {
   /** Draws the middle and the right menu of the open file. */
   stage(host: HTMLElement): void;
   settings(): (Node | null)[];
+  /** Over the list. */
+  top?(): Node | null;
+  /** False: the file is not listed now. */
+  only?(name: string): boolean;
   /** Under the list. */
   aside?(): Node | null;
 }
@@ -88,6 +92,7 @@ export class Studio<T extends object> {
   private repaint: () => void = () => {};
   private readonly list = h("div", { class: "st-list" });
   private readonly aside = h("div");
+  private readonly over = h("div");
   private readonly filterRows = h("div", { class: "st-filters" });
   private readonly title = h("div", { class: "stage-h" });
   private readonly stage = h("div", { class: "st-stage" });
@@ -296,6 +301,7 @@ export class Studio<T extends object> {
       h("div", { class: "workspace" },
         h("aside", { class: "sidebar" },
           h("div", { class: "list-tools" }, search, button("New", () => this.run(() => this.create(this.tool.blank(), `New ${this.tool.noun}`, "")), { title: `A new ${this.tool.noun}` })),
+          this.over,
           this.filterRows,
           this.list,
           this.aside),
@@ -338,7 +344,7 @@ export class Studio<T extends object> {
     for (const n of this.names()) {
       const { conf } = this.docs.get(n)!, g = tool.group(n, conf);
       if (this.query && !`${n} ${g}`.toLowerCase().includes(this.query)) continue;
-      if (tool.under?.(n, conf)) continue;
+      if (tool.under?.(n, conf) || tool.only?.(n) === false) continue;
       if (tool.filters?.some((f) => picked(f.id) && f.of(n, conf) !== picked(f.id))) continue;
       (groups.get(g) ?? groups.set(g, []).get(g)!).push(n);
     }
@@ -362,6 +368,8 @@ export class Studio<T extends object> {
     }));
     if (!groups.size) this.list.replaceChildren(h("p", { class: "empty" }, `No ${tool.noun} here.`));
     if (this.list.parentElement) this.list.parentElement.scrollTop = top;
+    const over = tool.top?.();
+    if (over && over !== this.over.firstChild) this.over.replaceChildren(over);
     this.aside.replaceChildren(...[tool.aside?.()].filter((n): n is Node => !!n));
 
     const dirty = this.dirty(this.current), history = this.current ? this.history() : null;

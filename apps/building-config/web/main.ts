@@ -8,11 +8,12 @@ import { Studio } from "../../../libs/web/studio/studio.ts";
 import { growthSection, sizesSection } from "./ui/growth.ts";
 import { layersSection } from "./ui/layers.ts";
 import { gameSection, graphSection, moreSection } from "./ui/general.ts";
+import { SaveList } from "./ui/saves.ts";
 import { StageView } from "./ui/stage.ts";
 
 const studio = new Studio<BuildingRecipe>("building-config");
-const stage = new StageView(studio);
-const PRESETS = "Presets of one layer";
+const saves = new SaveList(studio, (b) => (stage.showStanding(), studio.open(b.config)));
+const stage = new StageView(studio, saves);
 
 /** The games that can draw a building; "": nothing to draw. */
 function drawnIn(b: BuildingRecipe): "both" | "2d" | "3d" | "part" | "" {
@@ -31,7 +32,10 @@ await studio.start({
   check: checkBuilding,
   files: (lib) => lib.recipes,
   blank: () => defaultBuilding("default", structuredClone(studio.lib.parts.graphs.default?.phases ?? [])),
-  group: (name, b) => name.startsWith("_") ? PRESETS : b.graph,
+  top: () => saves.el,
+  only: (name) => saves.only(name),
+  group: (name, b) => saves.group(name, b),
+  groups: ["Iso game 2", "Iso game only"],
   filters: [{
     id: "draws",
     label: "Where it can be drawn",
@@ -56,5 +60,6 @@ await studio.start({
   users: (name) => Object.entries(studio.lib.recipes).filter(([, b]) => b.variantOf === name).map(([n]) => n),
   locked: "default",
   stage: (host) => stage.render(host),
-  settings: () => [graphSection(studio), layersSection(studio), growthSection(studio), sizesSection(studio), gameSection(studio), moreSection(studio)],
+  settings: () => [saves.useSection(), graphSection(studio), layersSection(studio), growthSection(studio), sizesSection(studio), gameSection(studio), moreSection(studio)],
 }, byId("app"));
+await saves.load();

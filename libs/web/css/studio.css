@@ -91,3 +91,16 @@
   .studio .st-stage { min-height: 60vh; }
   .studio .st-steps { flex-wrap: wrap; }
 }
+
+/* The save a list is narrowed to (libs/web/saves/pick.ts). */
+.save-tools { display: grid; gap: 4px; min-width: 0; padding: 0 12px 8px; }
+.save-scope { justify-self: start; }
+.save-pick { display: flex; gap: 4px; min-width: 0; }
+.save-pick select { flex: 1; min-width: 0; }
+.save-pick [hidden] { display: none; }
+.save-info { display: grid; gap: 2px; max-height: 45vh; overflow: auto; font-size: 12px; }
+.save-info h4 { margin: 6px 0 2px; font-size: 11px; text-transform: uppercase; color: var(--muted); }
+.save-info p { margin: 0; }
+.save-info .menu-item { display: grid; gap: 0; text-align: left; flex-shrink: 0; }
+.save-info .menu-item small { color: var(--muted); }
+.save-info ul { margin: 4px 0; padding-left: 16px; }

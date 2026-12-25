@@ -13,7 +13,8 @@ import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
 import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
 import type { MapFiles } from "@iso-engine/generator/map/types.ts";
 import { gameNature, itemNature, type NatureAssets } from "@iso-engine/registry/mapNature.ts";
-import { collect, type Entry, panelContext } from "../../../../libs/web/saves/entries.ts";
+import type { Entry } from "../../../../libs/web/saves/entries.ts";
+import { saveOptions } from "../../../../libs/web/saves/pick.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
@@ -81,8 +82,6 @@ async function tellFrozen(missing: MissingAsset[]): Promise<void> {
 const missingNode = (m: MissingAsset) =>
   h("li", null, m.key, h("span", null, `${m.from.slice(0, 3).join("; ")}${m.from.length > 3 ? ` (+${m.from.length - 3})` : ""}`), h("span", null, m.why));
 
-const GAME = { iso1: "Iso game", iso2: "Iso game 2" };
-
 export class SaveFilterView {
   private readonly select = byId<HTMLSelectElement>("saveFilter");
   private readonly clear = byId<HTMLButtonElement>("saveClear");
@@ -105,20 +104,7 @@ export class SaveFilterView {
 
   /** Reads the list of the saves, and takes up the one chosen before. */
   async load(): Promise<void> {
-    let found: Entry[] = [];
-    try {
-      found = (await collect(panelContext())).entries.filter((e) => e.content);
-    } catch (e) {
-      console.warn("Save filter: the saves cannot be listed", e);
-    }
-    this.entries = new Map(found.map((e) => [e.key, e]));
-    const group = (label: string, list: Entry[]) =>
-      list.length ? [h("optgroup", { label }, ...list.map((e) => h("option", { value: e.key }, `${e.name} · ${GAME[e.game]}`)))] : [];
-    this.select.replaceChildren(
-      h("option", { value: "" }, "Every save"),
-      ...group("Project files", found.filter((e) => e.kind === "file")),
-      ...group("This browser", found.filter((e) => e.kind !== "file")),
-    );
+    this.entries = await saveOptions(this.select, "Every save");
     const kept = readLocal(STORE_KEY).key;
     await this.choose(typeof kept === "string" && this.entries.has(kept) ? kept : "");
   }

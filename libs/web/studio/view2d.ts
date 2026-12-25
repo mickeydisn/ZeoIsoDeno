@@ -8,6 +8,7 @@ import { FlatSource } from "@iso-engine/map/source.ts";
 import { MapStore } from "@iso-engine/map/store.ts";
 import { noSync } from "@iso-engine/map/sync.ts";
 import { type PlacedCell, placeBuilding } from "@iso-engine/generator/building/place.ts";
+import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { type AssetImages, drawSprites, itemSprites, paintOrder, type Sprite, spriteAt, spritesBox, tileDiamond } from "../asset/assetStack.ts";
 import { h } from "../dom.ts";
@@ -15,7 +16,7 @@ import { h } from "../dom.ts";
 export class BuildingView2d {
   readonly el: HTMLElement;
   private readonly canvas = h("canvas");
-  private cells: PlacedCell[] = [];
+  private cells: Pick<PlacedCell, "x" | "y" | "tile">[] = [];
   private colors: string[] = [];
   private sprites: Sprite[] = [];
   private view = { x: 0, y: 0, scale: 1 };
@@ -52,6 +53,16 @@ export class BuildingView2d {
     if (this.fitted !== o.key) this.fitted = o.key, this.fit();
     this.redraw();
     return error;
+  }
+
+  /** Draws a building already made, as tiles of items (generator/building/villageLayout.ts). */
+  showTiles(tiles: readonly LayoutTile[], key: string): void {
+    this.cells = [...tiles].sort((a, b) => (b.x + b.y) - (a.x + a.y)).map((t) => ({ x: t.x, y: t.y, tile: "" }));
+    const at = new Map(tiles.map((t) => [`${t.x},${t.y}`, t]));
+    this.colors = this.cells.map(() => "#6f8456"), this.marked = "";
+    this.sprites = paintOrder(this.cells.flatMap((c, i) => itemSprites(at.get(`${c.x},${c.y}`)!.items.map((it) => ({ key: it.key, lvl: it.up, off: { x: it.ox, y: it.oy } })), c, i)));
+    if (this.fitted !== key) this.fitted = key, this.fit();
+    this.redraw();
   }
 
   redraw(): void {
