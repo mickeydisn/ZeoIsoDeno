@@ -23,7 +23,7 @@ import type { KitConf, LookConf } from "../../voxelBuilding/types.ts";
 const MGROUP = "voxel-kit";
 
 /** What each 3D recipe is for. */
-const ROLE_OF: Record<string, KitRole> = { house: "house", hut: "hut", fence: "fence", corridor: "corridor", yard: "yard", craft1: "house", craft2: "house", harvest: "house" };
+const ROLE_OF: Record<string, KitRole> = { house: "house", hut: "hut", fence: "fence", corridor: "corridor", yard: "yard", craft1: "house", craft2: "house", harvest: "house", farm2: "house" };
 export const kitRole = (kit: Pick<KitConf, "archetype">): KitRole => ROLE_OF[kit.archetype] ?? "yard";
 
 /** Its PNG, relative to the repository root. */

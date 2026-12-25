@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "archetype": "farm2",
+  "style": "lowpoly",
+  "description": "Age 2 growing farm: trees, bushes and work things",
+  "palette": {
+    "env.broadleaf.bark": "#6b4a2e",
+    "env.broadleaf.leaf": "#5a8a3a",
+    "env.broadleaf.leafDark": "#46702e",
+    "env.bush.leaf": "#6a9a42",
+    "env.bush.leafDark": "#4e7a32",
+    "env.fougere.leaf": "#5d6b38",
+    "env.fougere.leafDark": "#46532b"
+  },
+  "params": {
+    "kind": "yard",
+    "items": "env:broadleaf,env:bush,env:fougere"
+  }
+}

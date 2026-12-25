@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "farm2",
+  "style": "lowpoly",
+  "description": "Age 2 growing farm: the signature corner of the stable",
+  "palette": {},
+  "params": {
+    "kind": "stable",
+    "sign": true
+  }
+}

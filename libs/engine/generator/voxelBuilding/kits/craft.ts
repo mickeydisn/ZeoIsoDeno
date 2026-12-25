@@ -19,7 +19,7 @@ import { hameau } from "./hameau.ts";
 import { CRAFT_HOUSE_DEFAULTS, CRAFT_HOUSE_PALETTE, craftCell } from "./craftHouse.ts";
 
 /** The look (0 to 2) behind the seed of a tile (generate.ts tileSeed, look seed 1: 7919 + hash % 100000 + v * 104729). */
-const lookOf = (seed: number): number => Math.max(0, Math.floor((seed - 7919) / 104729)) % 3;
+export const lookOf = (seed: number): number => Math.max(0, Math.floor((seed - 7919) / 104729)) % 3;
 
 /** A piece of a single building: its ground left out, scaled to a tile. */
 function single(kit: BuildingArchetype, piece: string, k: number, ctx: KitContext, fill = 70): Primitive[] {

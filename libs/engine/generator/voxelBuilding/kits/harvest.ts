@@ -144,19 +144,19 @@ const flaxClump = (x: number, y: number, rng: Rng): Primitive[] =>
   }).flat();
 
 /** A young tree: a thin stem, a small crown, in a little mound of earth. */
-const sapling = (x: number, y: number, z: number, h: number, rng: Rng): Primitive[] => [
+export const sapling = (x: number, y: number, z: number, h: number, rng: Rng): Primitive[] => [
   cyl("dirt", 0.05, 0.022, x, y, z, 7, 0.035), rod([x, y, z], [x, y, z + h], 0.012, 0.008, "bark", 4),
   rock(rng() < 0.5 ? "leaf" : "leafB", x, y, z + h, 0.06, 0.06, 0.075, rng, 0.3, 0), rock("leafB", x + 0.025, y, z + h - 0.05, 0.035, 0.035, 0.03, rng, 0.3, 0),
 ];
 
 /** A bed of dug earth with its row of saplings. */
-const nurseryRow = (x: number, y: number, len: number, rng: Rng): Primitive[] => {
+export const nurseryRow = (x: number, y: number, len: number, rng: Rng): Primitive[] => {
   const n = Math.max(2, Math.round(len / 0.19));
   return [box("dirt", len, 0.15, 0.05, x, y, 0), ...Array.from({ length: n }, (_, i) => sapling(x - len / 2 + (len * (i + 0.5)) / n, y, 0.04, 0.12 + rng() * 0.11, rng)).flat()];
 };
 
 /** A cold frame: a low box of planks, seedlings in it, its lid propped open at the back. */
-const coldFrame = (x: number, y: number, rng: Rng): Primitive[] => [
+export const coldFrame = (x: number, y: number, rng: Rng): Primitive[] => [
   box("polePale", 0.34, 0.035, 0.1, x, y - 0.11, 0), box("polePale", 0.34, 0.035, 0.08, x, y + 0.11, 0),
   box("polePale", 0.035, 0.22, 0.09, x - 0.155, y, 0), box("polePale", 0.035, 0.22, 0.09, x + 0.155, y, 0), box("dirt", 0.3, 0.2, 0.04, x, y, 0),
   ...Array.from({ length: 8 }, (_, i) => rock("leafB", x - 0.1 + (i % 4) * 0.067, y - 0.045 + Math.floor(i / 4) * 0.09, 0.055, 0.024, 0.024, 0.022, rng, 0.25, 0)),
@@ -165,7 +165,7 @@ const coldFrame = (x: number, y: number, rng: Rng): Primitive[] => [
 ];
 
 /** A watering can: its body, the long spout with its rose, the handle over it. */
-const wateringCan = (x: number, y: number): Primitive[] => [
+export const wateringCan = (x: number, y: number): Primitive[] => [
   cyl("can", 0.075, 0.13, x, y, 0, 9, 0.065), cyl("iron", 0.068, 0.012, x, y, 0.13, 9),
   rod([x + 0.05, y, 0.04], [x + 0.19, y, 0.17], 0.018, 0.012, "can", 5), cyl("iron", 0.028, 0.025, x + 0.19, y, 0.165, 7),
   rod([x - 0.06, y, 0.12], [x - 0.04, y, 0.21], 0.01, 0.01, "iron", 4), rod([x - 0.04, y, 0.21], [x + 0.04, y, 0.21], 0.01, 0.01, "iron", 4), rod([x + 0.04, y, 0.21], [x + 0.05, y, 0.13], 0.01, 0.01, "iron", 4),

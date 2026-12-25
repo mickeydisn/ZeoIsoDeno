@@ -20,11 +20,11 @@ import type { KitContext } from "./kit.ts";
 
 const CLOTHS = ["clothRed", "clothBlue", "clothOchre", "linen"];
 /** A log along y, its end with the rings toward the front. */
-const bigLog = (x: number, y0: number, y1: number, z: number, r: number): Primitive[] => [
+export const bigLog = (x: number, y0: number, y1: number, z: number, r: number): Primitive[] => [
   rod([x, y0, z], [x, y1, z], r, r, "wTimberB", 11), rod([x, y0 - 0.015, z], [x, y0, z], r * 0.85, r * 0.85, "wEnd", 11), rod([x, y0 - 0.025, z], [x, y0 - 0.015, z], r * 0.4, r * 0.4, "wTimber", 9),
 ];
 /** A vat of staves and hoops, filled with `top`. */
-const vat = (x: number, y: number, r: number, h: number, top: string): Primitive[] => [
+export const vat = (x: number, y: number, r: number, h: number, top: string): Primitive[] => [
   cyl("wTimber", r * 0.86, h, x, y, 0, 12, r), cyl("wIron", r * 0.93, 0.05, x, y, h * 0.2, 12), cyl("wIron", r * 1.02, 0.05, x, y, h * 0.8, 12), cyl(top, r * 0.86, 0.02, x, y, h, 12),
 ];
 
@@ -197,15 +197,20 @@ function emblem(kind: string): Primitive[] {
   }
 }
 
-/** The wide opening of a trade, along the N side. */
-function opening(kind: string, rng: Rng): Primitive[] {
+/** The frame of a wide opening along the N side: posts, lintel in the wall's colour, the dark inside. */
+export function openingFrame(kind: string): Primitive[] {
   const y = -0.46;
-  const out: Primitive[] = [
+  return [
     ...[-0.46, 0.46].map((x) => box("post", 0.09, 0.12, 1, x, y, 0)),
     box(`wall_${kind}`, 1, 0.1, 0.22, 0, y, 0.78), box("post", 1, 0.14, 0.07, 0, y - 0.02, 0.72),
     box("wPit", 0.84, 0.03, 0.74, 0, -0.3, 0),
     ...[-0.42, 0.42].map((x) => box("base", 0.03, 0.18, 0.72, x, -0.38, 0)),
   ];
+}
+
+/** The wide opening of a trade, along the N side. */
+function opening(kind: string, rng: Rng): Primitive[] {
+  const y = -0.46, out = openingFrame(kind);
   switch (kind) {
     case "kiln":
       out.push(box("base", 0.86, 0.1, 0.72, 0, y + 0.02, 0));
@@ -248,7 +253,7 @@ function opening(kind: string, rng: Rng): Primitive[] {
 }
 
 /** The house's roof in the trade's tint; in a notch it starts at the eave's height, as its neighbours do. */
-function roof(params: ParamTree, shape: TileShape, height: number, seed: number, relief: number, role: string): Primitive[] {
+export function roof(params: ParamTree, shape: TileShape, height: number, seed: number, relief: number, role: string): Primitive[] {
   const prims = roofPrims(sub(params, "roof"), shape, height, seed, relief);
   const notch = shape.notches.length > 0 && !shape.sides.some(isOuter);
   const tree = sub(params, "roof"), lift = pick(tree.pitch, subRng(seed, "n"), 1) * pick(tree.eave, subRng(seed, "n"), 0.06);
@@ -261,7 +266,7 @@ function roof(params: ParamTree, shape: TileShape, height: number, seed: number,
 }
 
 /** Trodden earth, flat: nothing stands on it, people walk here. */
-function path(v: number): Primitive[] {
+export function path(v: number): Primitive[] {
   const out: Primitive[] = [box("trodden", 1, 1, 0.022, 0, 0, 0)];
   for (const [x, y, r] of [[-0.22, 0.14, 0.2], [0.2, -0.2, 0.17], [0.12, 0.28, 0.11]]) out.push(cyl("troddenPale", r, 0.004, x * (v ? -1 : 1), y, 0.022, 7));
   for (const [x, y] of [[-0.3, -0.28], [0.34, 0.1], [0.02, -0.02]]) out.push(box("stoneMid", 0.07, 0.05, 0.012, x, y * (v ? -1 : 1), 0.022, x * 5));
@@ -270,14 +275,14 @@ function path(v: number): Primitive[] {
 }
 
 /** A round of flat stones or boards under a piece of decor, proud of the ground. */
-const pad = (role: string, r: number): Primitive => cyl(role, r, 0.025, 0, 0, 0, 9);
-const stool = (x: number, y: number): Primitive[] => [cyl("wTimber", 0.075, 0.03, x, y, 0.13, 8), ...[-0.04, 0.04].map((d) => box("woodDark", 0.025, 0.025, 0.13, x + d, y, 0))];
-const mug = (x: number, y: number, z: number): Primitive[] => [cyl("clay", 0.028, 0.06, x, y, z, 7), cyl("linen", 0.022, 0.008, x, y, z + 0.06, 7)];
+export const pad = (role: string, r: number): Primitive => cyl(role, r, 0.025, 0, 0, 0, 9);
+export const stool = (x: number, y: number): Primitive[] => [cyl("wTimber", 0.075, 0.03, x, y, 0.13, 8), ...[-0.04, 0.04].map((d) => box("woodDark", 0.025, 0.025, 0.13, x + d, y, 0))];
+export const mug = (x: number, y: number, z: number): Primitive[] => [cyl("clay", 0.028, 0.06, x, y, z, 7), cyl("linen", 0.022, 0.008, x, y, z + 0.06, 7)];
 /** A pole with a small pennant: what a worker's place was bought by is seen from far. */
 const pennant = (x: number, y: number, h: number, cloth: string): Primitive[] => [
   box("woodDark", 0.035, 0.035, h, x, y, 0), box(cloth, 0.2, 0.02, 0.07, x + 0.11, y, h - 0.09), box(cloth, 0.11, 0.022, 0.05, x + 0.07, y, h - 0.14),
 ];
-const crate = (x: number, y: number, z: number, s: number, rz = 0): Primitive[] => [
+export const crate = (x: number, y: number, z: number, s: number, rz = 0): Primitive[] => [
   box("plankPale", s, s, s * 0.8, x, y, z, rz), box("woodDark", s + 0.015, s + 0.015, 0.03, x, y, z + s * 0.8 - 0.03, rz), box("woodDark", s + 0.015, s + 0.015, 0.03, x, y, z + 0.02, rz),
 ];
 
@@ -323,8 +328,8 @@ function decor(n: number): Primitive[] {
   return out;
 }
 
-/** The heart of the yard: a stone well under its timber canopy, the guild's sign and its pennants of all trades. */
-function well(): Primitive[] {
+/** A stone well under its timber canopy. */
+export function wellCanopy(): Primitive[] {
   const out: Primitive[] = [cyl("stoneMid", 0.5, 0.03, 0, 0, 0, 10), cyl("stonePale", 0.34, 0.36, 0, 0, 0.02, 10), cyl("stoneMid", 0.38, 0.07, 0, 0, 0.38, 10), cyl("wPit", 0.26, 0.01, 0, 0, 0.45, 10), cyl("water", 0.24, 0.006, 0, 0, 0.46, 10)];
   for (const x of [-0.34, 0.34]) out.push(...beam([x, 0, 0], [x, 0, 1.38], 0.055, "wTimber", false), ...beam([x, -0.3, 1.1], [x, 0, 0.88], 0.028, "wTimber", false), ...beam([x, 0.3, 1.1], [x, 0, 0.88], 0.028, "wTimber", false));
   // the windlass, its rope and bucket
@@ -339,6 +344,12 @@ function well(): Primitive[] {
     for (const x of [-0.49, 0.49]) out.push(rod([x, s * 0.53, 1.33], [x, 0, 1.63], 0.028, 0.028, "woodDark", 4));
   }
   out.push(box("woodDark", 1.06, 0.07, 0.07, 0, 0, 1.6), cyl("wOchre", 0.04, 0.11, -0.5, 0, 1.66, 7, 0.005), cyl("wOchre", 0.04, 0.11, 0.5, 0, 1.66, 7, 0.005));
+  return out;
+}
+
+/** The heart of the yard: the well, the guild's sign and its pennants of all trades. */
+function well(): Primitive[] {
+  const out = wellCanopy();
   // beside the canopy, clear of it: the guild's sign with its hammer (left), a mast of pennants in the trades' tints (right)
   const sx = -0.55, sy = 0.6;
   out.push(box("woodDark", 0.07, 0.07, 1.45, sx, sy, 0), box("woodDark", 0.44, 0.04, 0.04, sx - 0.16, sy, 1.38), box("wSawn", 0.34, 0.04, 0.3, sx - 0.22, sy, 0.98), box("woodDark", 0.36, 0.025, 0.035, sx - 0.22, sy, 1.27));
@@ -359,6 +370,29 @@ export function craftCell(params: ParamTree, shape: TileShape, ctx: KitContext, 
   // no house on the single tiles: the start's well, the workers' things (three by the door shape, three without)
   if (kind === "worker") return decor(v + (shape.sides.includes("door") ? 3 : 0));
   if (kind === "base") return well();
+  return houseCell(params, shape, ctx, v, {
+    kind,
+    opening: () => opening(kind, rng),
+    extra: () => extra(kind),
+    // the emblem stands in the middle of the block, on the roofs
+    sign: () => [...works(kind), ...moved(grown(emblem(kind), 1.3), 0.52, 0.52, -0.25)],
+  });
+}
+
+/** What tells a trade's house from another, with its colours `wall_<kind>` and `roof_<kind>`. */
+export interface Trade {
+  kind: string;
+  /** The wide opening, along the N side. */
+  opening(): Primitive[];
+  /** Something more against the wall of a longer block, along N. */
+  extra(): Primitive[];
+  /** The signed cell's object (outer corner at (-, -)) and its emblem. */
+  sign(): Primitive[];
+}
+
+/** A cell of a trade's house. */
+export function houseCell(params: ParamTree, shape: TileShape, ctx: KitContext, v: number, trade: Trade): Primitive[] {
+  const { kind } = trade;
   const w = wallParams(sub(params, "wall"), subRng(ctx.seed, "wall"));
   const height = 1, out: Primitive[] = [];
   const outer = [0, 1, 2, 3].filter((s) => isOuter(shape.sides[s]));
@@ -376,8 +410,7 @@ export function craftCell(params: ParamTree, shape: TileShape, ctx: KitContext, 
     // a dark rafter along each cut slope
     const rafters = [rod([0.43, -0.53, 1.19], [0.43, 0.5, 1.73], 0.05, 0.05, "post", 4), rod([-0.53, 0.43, 1.19], [0.5, 0.43, 1.73], 0.05, 0.05, "post", 4)];
     out.push(...[end, other, ...rafters].map((p) => turnPrim(p, q)));
-    // the emblem stands in the middle of the block, on the roofs
-    out.push(...[...works(kind), ...moved(grown(emblem(kind), 1.3), 0.52, 0.52, -0.25)].map((p) => turnPrim(p, q)));
+    out.push(...trade.sign().map((p) => turnPrim(p, q)));
     return out;
   }
   for (const s of outer) {
@@ -385,9 +418,9 @@ export function craftCell(params: ParamTree, shape: TileShape, ctx: KitContext, 
     const door = v === 1 ? (outer.includes(0) ? 0 : outer.includes(3) ? 3 : outer[0]) : -1;
     // two looks in three open the wall to the trade; the third is the house's
     if (shape.sides[s] === "door" || v === 1) out.push(...plainWall(s, {}, s === door));
-    else out.push(...opening(kind, rng).map((p) => turnPrim(p, s)));
+    else out.push(...trade.opening().map((p) => turnPrim(p, s)));
     // a wall only comes with two units: something more of the trade
-    if (outer.length === 1 && v !== 1) out.push(...extra(kind).map((p) => turnPrim(p, s)));
+    if (outer.length === 1 && v !== 1) out.push(...trade.extra().map((p) => turnPrim(p, s)));
   }
   out.push(...roof(params, shape, height, ctx.seed, w.relief, `roof_${kind}`));
   return out;
