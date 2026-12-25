@@ -1,0 +1,88 @@
+/**
+ * Growing buildings: a wave-collapse building the player makes larger, order by order. Types only, shared by the
+ * generator (generator/building/grow/), the rules (game/growing.ts) and the page.
+ *
+ * What was GROWN is kept for ever, open edges included. What CLOSES it (walls, fences, corners at the edge) is
+ * temporary: made again on a copy after each growth, only to show the building whole. The next growth starts from
+ * `grown`, never from `closed`.
+ *
+ *   order (kinds and counts, in the player's order) -> its cost is brought by the carriers, as to a workshop
+ *   -> all there: `growing` -> the page runs the generator off the page and dispatches `grown` -> shown, closed again
+ */
+import type { Stack } from "./types.ts";
+
+/** One kind of growth offered by a build: a grow phase of its config, with a price. In the rules, `BuildDef.grows.kinds`. */
+export interface GrowKind {
+  id: string;
+  name: string;
+  text?: string;
+  /** Layer of the building's graph the phase aims at ("H" house, "FP" yard...). */
+  target: string;
+  bias?: "radial" | "reach" | "contain" | "focus";
+  targetFirst?: boolean;
+  /** Grow steps of ONE unit ordered. */
+  steps: number;
+  /** For one unit. */
+  cost: Stack[];
+  /** Seconds of growth of one unit, once everything is there. */
+  seconds: number;
+  /** The research that opens it (absent: open with the build). */
+  unlock?: string;
+  /** What one unit gives. */
+  gives?: { beds?: number; capacity?: number };
+}
+
+/** `BuildDef.grows`: this build is a growing building. */
+export interface GrowsDef {
+  /** Id in iso-config/building-config. */
+  config: string;
+  kinds: GrowKind[];
+  /** Units in all, at most. */
+  max: number;
+  /** Tiles from the start tile the building never passes, closed part included. */
+  reach: number;
+}
+
+/** A tile of a building: x and y from its start tile, index in `names`, quarter turns, variant (-1: none). */
+export type GrowCell = [x: number, y: number, name: number, turn: number, variant: number];
+
+export interface GrowOrder {
+  /** In the player's order; the first one grows first. */
+  units: { kind: string; n: number }[];
+  /** Brought so far. */
+  got: Stack[];
+  /** Everything is there: seconds of growth done. */
+  since?: number;
+}
+
+/** `Placed.grow`: kept in the save. */
+export interface GrowState {
+  seed: number;
+  /** Level of the start tile: the whole building stands on it. */
+  level: number;
+  /** Tile names the cells point to. */
+  names: string[];
+  /** Kept: in the order they were placed, so the generator can take up from here. */
+  grown: GrowCell[];
+  /** Temporary: what closes `grown` now. Replaced by each growth; never grown from. */
+  closed: GrowCell[];
+  /** Units grown so far, in order. */
+  done: { kind: string; n: number }[];
+  order?: GrowOrder;
+}
+
+/** What the generator is asked: grow `units` from `from` (absent: a new building), then close a copy. */
+export interface GrowAsk {
+  config: string;
+  seed: number;
+  from?: Pick<GrowState, "names" | "grown" | "done">;
+  units: { target: string; bias: NonNullable<GrowKind["bias"]>; targetFirst: boolean; steps: number }[];
+  /** Tiles it may not use, from its start tile ("x,y"): other buildings, paths, water, too steep, a town. */
+  blocked: string[];
+  reach: number;
+}
+
+/** `ok` false: nothing could be grown (no room); the building stays as it was. */
+export type GrowAnswer =
+  | { ok: true; names: string[]; grown: GrowCell[]; closed: GrowCell[]; steps: { cell: GrowCell; unit: number }[]; unresolved: number }
+  | { ok: false; why: "no_room" | "config" };
