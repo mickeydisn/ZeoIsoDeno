@@ -271,32 +271,61 @@ Deno.test("grow: court and paths are walkable, the parts are not", () => {
   }
 });
 
-Deno.test("grow: with blocks of a few units, each stands alone, and every part and lodge is on a path one can walk", () => {
+/** A laid-out yard (grow_craft2) after `n` orders of a mix of kinds, with what one needs to look at it. */
+function yard(seed: number, n: number, blocked: string[] = []) {
   const cfg = BUILDINGS.grow_craft2, layer = new Map([...cfg.startTileOptions, ...cfg.listFaceKey].map((t) => [t.name, tileLayer(t)]));
   const parts = partsOf("grow_craft2").filter((l) => !["FP", "worker"].includes(l) && !l.endsWith("Sign"));
-  for (let seed = 1; seed <= 6; seed++) {
-    let a = ok(grow(cfg, ask(seed, [FP], { config: "grow_craft2", reach: 16 })));
-    for (let n = 1; n <= 16; n++) {
-      const u = n % 5 === 0 ? unit("worker", 1) : n % 7 === 0 ? FP : unit(parts[(seed + (n >> 1)) % 4], 1);
-      a = ok(grow(cfg, ask(seed, [u], { config: "grow_craft2", reach: 16, from: { ...saved(a, n), closed: a.closed } })));
+  const more = { config: "grow_craft2", reach: 16, blocked };
+  let a = ok(grow(cfg, ask(seed, [], more)));
+  for (let i = 1; i <= n; i++) {
+    const u = i % 4 === 3 ? unit("worker", 1) : i % 4 === 1 ? unit("FP", 2) : unit(parts[(seed + (i >> 2)) % parts.length], 1);
+    a = ok(grow(cfg, ask(seed, [u], { ...more, from: { ...saved(a, i), closed: a.closed } })));
+  }
+  const of = (cells: typeof a.grown, l: (layer: string) => boolean) => new Set(cells.filter((c) => l(layer.get(a.names[c[2]])!)).map((c) => `${c[0]},${c[1]}`));
+  const solid = of(a.grown, (l) => !["FP", "0"].includes(l));
+  const blocks = parts.flatMap((p) => blocksOf(of(a.grown, (l) => l === p)));
+  return { a, blocks, solid, path: of(a.closed, (l) => l === "path"), walk: walkableOf(layoutOf(cfg, a.names, a.grown, a.closed)) };
+}
+const xy = (k: string) => k.split(",").map(Number) as [number, number];
+const sidesOf = (k: string) => {
+  const [x, y] = xy(k);
+  return [`${x + 1},${y}`, `${x},${y + 1}`, `${x - 1},${y}`, `${x},${y - 1}`];
+};
+/** Every path cell is reached on foot from the first one. */
+const oneNetwork = (path: Set<string>, walk: Set<string>, what: string) => {
+  const net = new Set([...path].slice(0, 1));
+  for (const k of net) for (const s of sidesOf(k)) if (walk.has(s)) net.add(s);
+  assertEquals([...path].filter((k) => !net.has(k)), [], what);
+};
+
+Deno.test("grow: a laid-out yard has its alley open on two sides, its workshops apart, each with a path before it", () => {
+  for (let seed = 1; seed <= 8; seed++) {
+    const { blocks, solid, path, walk } = yard(seed, 20);
+    const ys = [...solid].map((k) => xy(k)[1]);
+    for (const x of [1, 2]) {
+      for (let y = Math.min(...ys) - 2; y <= Math.max(...ys) + 2; y++) assert(path.has(`${x},${y}`), `${seed}: the alley at ${x},${y}`);
     }
-    const solid = new Map(a.grown.filter((c) => !["FP", "0"].includes(layer.get(a.names[c[2]])!)).map((c) => [`${c[0]},${c[1]}`, layer.get(a.names[c[2]])!]));
-    const walk = walkableOf(layoutOf(cfg, a.names, a.grown, a.closed));
-    const sides = (k: string) => {
-      const [x, y] = k.split(",").map(Number);
-      return [`${x + 1},${y}`, `${x},${y + 1}`, `${x - 1},${y}`, `${x},${y - 1}`];
-    };
-    const blocks = [...new Set(solid.values())].flatMap((l) => blocksOf(new Set([...solid].filter(([, v]) => v === l).map(([k]) => k))));
+    oneNetwork(path, walk, `${seed}: a path is cut off`);
+    for (const k of path) assert(sidesOf(k).filter((s) => solid.has(s)).length < 3, `${seed}: a dead end at ${k}`);
     for (const block of blocks) {
       assert(block.size <= 6, `${seed}: a block of ${block.size}`);
-      for (const k of block) {
-        const [x, y] = k.split(",").map(Number);
-        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) assert(!solid.has(`${x + dx},${y + dy}`) || block.has(`${x + dx},${y + dy}`), `${seed}: two blocks touch at ${k}`);
+      const [x, y] = [...block].map(xy).sort((a, b) => a[0] + a[1] - b[0] - b[1])[0];
+      assert(path.has(`${x},${y - 1}`), `${seed}: no path before the workshop at ${x},${y}`);
+      for (const other of blocks) {
+        if (other === block) continue;
+        for (const k of block) for (const o of other) assert(Math.max(Math.abs(xy(k)[0] - xy(o)[0]), Math.abs(xy(k)[1] - xy(o)[1])) > 2, `${seed}: ${k} and ${o} are close`);
       }
     }
-    // one network: from one walkable tile all the others
-    const net = new Set([...walk].slice(0, 1));
-    for (const k of net) for (const s of sides(k)) if (walk.has(s)) net.add(s);
-    for (const block of blocks) assert([...block].some((k) => sides(k).some((s) => net.has(s))), `${seed}: a block off the paths`);
+  }
+});
+
+Deno.test("grow: a laid-out yard goes round what cuts its paths", () => {
+  // water across the alley, open at x = -2 and x = 6
+  const water: string[] = [];
+  for (let x = -1; x <= 5; x++) water.push(`${x},6`);
+  for (let seed = 1; seed <= 4; seed++) {
+    const { a, path, walk } = yard(seed, 20, water);
+    assert([...a.grown, ...a.closed].every(([x, y]) => !water.includes(`${x},${y}`)), `${seed}: built on water`);
+    oneNetwork(path, walk, `${seed}: a path is cut off`);
   }
 });

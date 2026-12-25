@@ -191,5 +191,6 @@
     ["X", "smelterSign_out"]
   ],
   "retryUnresolved": 3,
-  "blockUnits": 2
+  "blockUnits": 2,
+  "blockGap": 2
 }

@@ -161,10 +161,15 @@ export interface BuildingConfig {
    */
   retryUnresolved?: number;
   /**
-   * Growing buildings (grow/): a block part holds at most this many units; the next one starts a new block, and every
-   * block and lodge stands alone, a path all round. Absent: blocks grow on and may touch a neighbour of their part.
+   * Growing buildings (grow/): a block part holds at most this many units; the next one starts a new block.
+   * Absent: blocks grow on.
    */
   blockUnits?: number;
+  /**
+   * Growing buildings: a yard laid out in slots (grow/yard.ts), this many free cells between two blocks, round an
+   * alley that is never built on. Needs a path tile.
+   */
+  blockGap?: number;
   /** Config format version (2 = phases). */
   version?: number;
   /** Run in order after the start tile. */
