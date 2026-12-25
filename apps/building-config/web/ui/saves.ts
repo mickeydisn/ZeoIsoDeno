@@ -123,9 +123,9 @@ export class SaveList {
   private draw(): void {
     this.clear.hidden = !this.entry;
     const scopes = [
-      ...(this.found ? [{ value: "save", label: "In the save", title: "The configs of the buildings standing in it" }] : []),
+      ...(this.found ? [{ value: "save", label: "Save", title: "The configs of the buildings standing in it" }] : []),
       { value: "game2", label: "Iso game 2", title: "Every config the game rules name" },
-      { value: "all", label: "Everything", title: "Every config there is" },
+      { value: "all", label: "All", title: "Every config there is" },
     ];
     const out: (Node | null)[] = [this.error ? h("p", { class: "error" }, this.error) : null];
     this.scopes.replaceChildren(segmented(scopes, this.scope, (v) => this.show(v as Scope), "Buildings listed"));

@@ -93,12 +93,12 @@
 }
 
 /* The save a list is narrowed to (libs/web/saves/pick.ts). */
-.save-tools { display: grid; gap: 4px; min-width: 0; padding: 0 12px 8px; }
+.save-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; padding: 0 12px 8px; }
 .save-scope { justify-self: start; }
 .save-pick { display: flex; gap: 4px; min-width: 0; }
 .save-pick select { flex: 1; min-width: 0; }
 .save-pick [hidden] { display: none; }
-.save-info { display: grid; gap: 2px; max-height: 45vh; overflow: auto; font-size: 12px; }
+.save-info { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2px; max-height: 32vh; overflow: auto; font-size: 12px; }
 .save-info h4 { margin: 6px 0 2px; font-size: 11px; text-transform: uppercase; color: var(--muted); }
 .save-info p { margin: 0; }
 .save-info .menu-item { display: grid; gap: 0; text-align: left; flex-shrink: 0; }
