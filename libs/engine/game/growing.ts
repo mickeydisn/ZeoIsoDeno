@@ -189,7 +189,7 @@ function askOf(c: Ctx, p: Placed): GrowAsk {
     units,
     // a new building: the lane is told apart, for one that starts with its own gate
     blocked: growBlocked(c.s, c.rules, c.view?.growLand?.(c.s), p.id, grow.grown.length ? undefined : null),
-    ...(grow.grown.length ? {} : { lane: laneOf(p, g.reach) }),
+    ...(grow.grown.length ? {} : { lane: laneOf(p, g.reach), footprint: baseCells(p).map((c) => `${c.x - p.x},${c.y - p.y}`) }),
     ...roadsOf(c.s, p, g.reach),
     reach: g.reach,
   };

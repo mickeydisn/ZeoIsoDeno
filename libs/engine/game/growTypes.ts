@@ -130,6 +130,8 @@ export interface GrowAsk {
   blocked: string[];
   /** For a new building, apart from `blocked`: the way to its door, kept free unless it starts with its own gate. */
   lane?: string[];
+  /** For a new building: the tiles it was placed on, from its start tile. */
+  footprint?: string[];
   /** Village paths in reach, from its start tile: a building that starts with a court keeps its house walls off them. */
   roads?: string[];
   reach: number;

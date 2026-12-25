@@ -515,31 +515,36 @@ const WAYS: readonly [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 /**
  * A new building that starts with its court, the home behind it, the gate on the side of the road that touches the
- * start tile, else toward the camera. First a court 3 by 2 with the house of the config behind, its door on the court;
+ * placed footprint, else toward the camera. First a court 3 by 2 with the house of the config behind, its door on the court;
  * with less room, 2 by 2 and a house as it comes, behind or beside. Null: no room any way (it then starts as a house).
  * Kept order: the start tile, the one beside it on the front row, the one behind it, the others; then the home.
  */
-function courtStart(kit: Kit, ground: Ground, roads: ReadonlySet<string>, seed: number): { grown: Tile[]; gate: number } | null {
+function courtStart(kit: Kit, ground: Ground, roads: ReadonlySet<string>, footprint: readonly string[], seed: number): { grown: Tile[]; gate: number } | null {
   if (!kit.home || !kit.defs.has(YARD_TILE)) return null;
   const camera = (mix(seed, 3, 3) >>> 4) & 1 ? [3, 0] : [0, 3];
-  const touching = [0, 3, 1, 2].filter((d) => roads.has(`${WAYS[d][0]},${WAYS[d][1]}`));
-  const gates = [...touching, ...[...camera, 1, 2].filter((d) => !touching.includes(d))];
+  // the sides of the placed footprint a road runs along: the longest first, then the camera's
+  const placed = (footprint.length ? footprint : ["0,0"]).map((k) => k.split(",").map(Number)), held = new Set(placed.map((c) => c.join()));
+  const along = (d: number) => placed.filter(([x, y]) => !held.has(`${x + WAYS[d][0]},${y + WAYS[d][1]}`) && roads.has(`${x + WAYS[d][0]},${y + WAYS[d][1]}`)).length;
+  const gates = [...camera, 1, 2].sort((a, b) => along(b) - along(a));
   for (const wide of [true, false]) {
     for (const d of gates) {
       const [fx, fy] = WAYS[d];
+      // the court's front is the edge of the footprint on that side, so that it reaches the road
+      const front = Math.max(...placed.map(([x, y]) => x * fx + y * fy));
+      const [ox, oy] = placed.filter(([x, y]) => x * fx + y * fy === front).sort((a, b) => a[0] + a[1] - b[0] - b[1])[0];
       // to the side: away from the camera first
       for (const s of d === 0 || d === 2 ? [1, 3] : [2, 0]) {
         const [sx, sy] = WAYS[s];
         const cells = [[0, 0], [sx, sy], [-fx, -fy], [sx - fx, sy - fy], ...wide ? [[-sx, -sy], [-sx - fx, -sy - fy]] : []];
-        const court = cells.map(([x, y]) => ({ x, y, name: YARD_TILE, turn: 0 }));
+        const court = cells.map(([x, y]) => ({ x: ox + x, y: oy + y, name: YARD_TILE, turn: 0 }));
         if (court.some((t) => ground.isBlocked(t.x, t.y))) continue;
         if (wide) {
-          const home = doorHouse(kit, court, ground, { x: -2 * fx, y: -2 * fy }, d, seed);
+          const home = doorHouse(kit, court, ground, { x: ox - 2 * fx, y: oy - 2 * fy }, d, seed);
           if (home) return { grown: [...court, home], gate: d };
           continue;
         }
-        const deep = (x: number, y: number) => -(x * fx + y * fy), along = (x: number, y: number) => x * sx + y * sy;
-        for (const behind of [(x: number, y: number) => deep(x, y) >= 2 && along(x, y) >= 0 && along(x, y) <= 1, (x: number, y: number) => deep(x, y) >= 0 && along(x, y) >= 2]) {
+        const deep = (x: number, y: number) => -((x - ox) * fx + (y - oy) * fy), aside = (x: number, y: number) => (x - ox) * sx + (y - oy) * sy;
+        for (const behind of [(x: number, y: number) => deep(x, y) >= 2 && aside(x, y) >= 0 && aside(x, y) <= 1, (x: number, y: number) => deep(x, y) >= 0 && aside(x, y) >= 2]) {
           const home = growUnit(kit, court, { target: kit.home, bias: "reach", targetFirst: true, steps: 1 }, { ...ground, behind }, seed, -2, null, null);
           if (home.length) return { grown: [...court, ...home], gate: d };
         }
@@ -564,8 +569,8 @@ function doorHouse(kit: Kit, court: readonly Tile[], ground: Ground, at_: Spot, 
 /** The fence and gate along the front of a start court, drawn over it while nothing is grown before it. */
 function frontage(kit: Kit, grown: readonly Tile[]): { tiles: Tile[]; gate: number } | null {
   const [a, b, c] = grown;
-  if (!kit.home || !c || [a, b, c].some((t) => t.name !== YARD_TILE) || a.x || a.y || Math.abs(c.x) + Math.abs(c.y) !== 1) return null;
-  const gate = WAYS.findIndex(([x, y]) => x === -c.x && y === -c.y);
+  if (!kit.home || !c || [a, b, c].some((t) => t.name !== YARD_TILE) || Math.abs(c.x - a.x) + Math.abs(c.y - a.y) !== 1) return null;
+  const gate = WAYS.findIndex(([x, y]) => x === a.x - c.x && y === a.y - c.y);
   const fence = (name: string) => [...kit.defs.values()].find((t) => t.name === name);
   const had = new Set(grown.map(at));
   const tiles = [[a, "FenceGate"], [b, "FenceWall"]] as const;
@@ -584,7 +589,7 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   if (roads.size) ground.verge = (x, y) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => roads.has(`${x + i},${y + j}`)));
   const names: string[] = ask.from ? [...ask.from.names] : [...kit.defs.keys()];
   let grown: Tile[] = ask.from ? ask.from.grown.map(([x, y, n, turn]) => ({ x, y, name: names[n], turn })) : [];
-  const court = ask.from ? null : courtStart(kit, ground, roads, ask.seed);
+  const court = ask.from ? null : courtStart(kit, ground, roads, ask.footprint ?? [], ask.seed);
   if (court) grown = court.grown;
   if (!ask.from && !court) {
     // the lane counts for a building that starts as a house

@@ -419,3 +419,26 @@ Deno.test("grow: with no room for a court it starts as a house, and a house of b
   const tight = ok(grow(cfg, ask(1, [], { blocked })));
   assert(tight.grown.some((c) => layerOf("grow_timber", tight)(c) === "H"));
 });
+
+Deno.test("grow: the gate turns to the road on any side of the 2x2 footprint, and the court reaches it", () => {
+  const footprint = ["0,0", "1,0", "0,1", "1,1"];
+  const line = (at: (i: number) => string) => Array.from({ length: 15 }, (_, i) => at(i - 7));
+  // N, E, S, W of the footprint, as the gate counts them
+  const sides = [line((i) => `${i},-1`), line((i) => `2,${i}`), line((i) => `${i},2`), line((i) => `-1,${i}`)];
+  const ways = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  for (const id of HOMES) {
+    sides.forEach((road, side) => {
+      for (let seed = 1; seed <= 4; seed++) {
+        const what = `${id} side ${side} seed ${seed}`;
+        const a = ok(grow(BUILDINGS[id], ask(seed, [], { config: id, reach: 12, blocked: road, roads: road, footprint })));
+        assertEquals(a.gate, side, what);
+        const gate = a.closed.find((c) => a.names[c[2]] === "FenceGate")!;
+        assert(gate && road.includes(`${gate[0] + ways[side][0]},${gate[1] + ways[side][1]}`), `${what}: the gate is off the road`);
+        assert(a.grown.every(([x, y]) => !road.includes(`${x},${y}`)), what);
+      }
+    });
+    // the longer side of two
+    const two = ["2,0", "2,1", "0,2"];
+    assertEquals(ok(grow(BUILDINGS[id], ask(1, [], { config: id, reach: 12, blocked: two, roads: two, footprint }))).gate, 1, id);
+  }
+});
