@@ -8,7 +8,8 @@ import { give, placedOf, Refusal } from "./common.ts";
 import { keptOf } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
-import { extractorOf, planterOf, sizeOf } from "./levels.ts";
+import { extractorOf, sizeOf } from "./levels.ts";
+import { zoneAt } from "./zones.ts";
 import { partBuild } from "./tableWork.ts";
 import { supplyAround } from "./supply.ts";
 import type { GrowAnswer, GrowAsk, GrowCell, GrowKind, GrowsDef, GrowState, GrowTier } from "./growTypes.ts";
@@ -384,14 +385,13 @@ export function growCrew(s: GameState, rules: Rules, id: number): { used: number
 }
 
 /**
- * Where a part that harvests looks from and how far, for the page. `units`: an order being made, `next` is the radius
- * once it is grown. `part`: a part, or its building and the kind wanted.
+ * The zone of a part, for the page (zones.ts). `units`: an order being made, `next` is the radius once it is grown.
  */
-export function partReach(s: GameState, rules: Rules, part: Placed, units: { kind: string; n: number }[] = []): { x: number; y: number; radius: number; next: number } | null {
-  const def = defOf(rules, part.build), ex = extractorOf(def, part) ?? planterOf(def, part), of = part.part && placedOf(s, part.part.of);
-  if (!ex) return null;
-  const more = of ? (kindOf(growsOf(rules, of)!, part.part!.kind)?.gives?.work?.radius ?? 0) * units.reduce((n, u) => n + (u.kind === part.part!.kind ? u.n : 0), 0) : 0;
-  return { ...centerOf(part), radius: ex.radius, next: ex.radius + more };
+export function partReach(s: GameState, rules: Rules, part: Placed, units: { kind: string; n: number }[] = []): { x: number; y: number; radius: number; next: number; tiles?: Point[] } | null {
+  const zone = zoneAt(s, rules, part), of = part.part && placedOf(s, part.part.of);
+  if (!zone) return null;
+  const more = of && !zone.tiles ? (kindOf(growsOf(rules, of)!, part.part!.kind)?.gives?.work?.radius ?? 0) * units.reduce((n, u) => n + (u.kind === part.part!.kind ? u.n : 0), 0) : 0;
+  return { ...zone.mid, radius: zone.radius, next: zone.radius + more, ...(zone.tiles ? { tiles: zone.tiles } : {}) };
 }
 
 /** A post's plants are counted round its middle; with too few it stands all the same (and says so). */

@@ -385,6 +385,7 @@ export class SceneIso implements GameScene {
       this.list.set("ghost", model ? ghostThings(`bld_${model}`, cells, r, ok, earth) : []);
     },
     quarter: (q, at) => this.list.set("quarter", q && at ? [{ kind: "mark", id: "quarter", shape: "text", x: at.x, y: at.y, w: 1, h: 1, up: 90, text: q }] : []),
+    kindZones: true,
     zone: (zone) => this.list.set("zone", zoneThings(zone)),
     squares: (cells, color) => this.list.set("squares", squareThings(cells, color)),
     route: (route) => {

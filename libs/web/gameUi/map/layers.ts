@@ -1,5 +1,6 @@
 /** The layers of the map and the list of what stands still, the worst first. Pure. */
-import { extractorOf } from "@iso-engine/game/levels.ts";
+import { centerOf } from "@iso-engine/game/graph.ts";
+import { zoneAt } from "@iso-engine/game/zones.ts";
 import { flows } from "@iso-engine/game/flows.ts";
 import { isLit } from "@iso-engine/game/light.ts";
 import { hasPower, powerFactor } from "@iso-engine/game/power.ts";
@@ -22,7 +23,11 @@ export interface Spot {
 const GOOD = "rgba(120, 220, 110, .75)", SLOW = "rgba(240, 200, 60, .75)", BAD = "rgba(240, 90, 70, .85)";
 
 const defOf = (rules: Rules, p: Placed) => rules.builds.find((b) => b.id === p.build);
-const mid = (p: Placed) => ({ x: p.x + 0.5, y: p.y + 0.5 });
+/** The middle the rules measure from, on the map (a tile's middle is half a tile in). */
+const mid = (p: Placed) => {
+  const at = centerOf(p);
+  return { x: at.x + 0.5, y: at.y + 0.5 };
+};
 
 export function layerSpots(layer: LayerId, s: GameState, rules: Rules): Spot[] {
   const built = s.placed.filter((p) => p.built);
@@ -63,10 +68,10 @@ export function layerSpots(layer: LayerId, s: GameState, rules: Rules): Spot[] {
     });
   }
   if (layer === "coverage") {
-    return built.flatMap((p) => {
-      const d = defOf(rules, p);
-      const ex = extractorOf(d, p);
-      return ex ? [{ ...mid(p), r: ex.radius ?? rules.settings.workReach, color: "rgba(140, 230, 160, .25)" }] : [];
+    return built.flatMap((p): Spot[] => {
+      const zone = zoneAt(s, rules, p), color = "rgba(140, 230, 160, .25)";
+      if (!zone) return [];
+      return zone.tiles ? zone.tiles.map((t) => ({ x: t.x + 0.5, y: t.y + 0.5, r: 0.5, square: true, color })) : [{ ...mid(p), r: zone.radius, color }];
     });
   }
   return [];

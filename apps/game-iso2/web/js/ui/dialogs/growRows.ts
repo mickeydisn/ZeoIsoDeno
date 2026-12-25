@@ -5,6 +5,7 @@
  * Nothing unfolds and nothing moves: what a normal building window offers is in the row, the rare things as small icons
  * in places of their own, shown only when they apply.
  */
+import { zoneAt } from "@iso-engine/game/zones.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { isOff, placesOf, priorityOf } from "@iso-engine/game/conf.ts";
 import { extractorOf, levelSpeed, planterOf } from "@iso-engine/game/levels.ts";
@@ -73,7 +74,7 @@ function make(v: GrowView, q: Placed): HTMLElement {
   const kind = v.g.kinds.find((k) => k.id === q.part!.kind);
   const pace = off ? "À l'arrêt" : [
     ...(def.workshop || def.extractor ? [`${f?.producedPerMin ?? 0}/min`] : []),
-    ...(ex ? [`à ${ex.radius} tuiles`] : []),
+    ...(ex ? [zoneAt(v.s, v.rules, q)?.tiles ? "sur ses plantations" : `à ${ex.radius} tuiles`] : []),
     ...(!def.workshop && !def.extractor && !ex ? [kind?.text ?? def.name] : []),
   ].join(" · ");
   const line: HTMLElement[] = [h("em", { class: "rate", title: speed > 1 ? `${pace} (vitesse +${Math.round((speed - 1) * 100)} %)` : pace }, pace)];

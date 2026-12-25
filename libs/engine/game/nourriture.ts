@@ -6,14 +6,13 @@
  *  - `withFarm`      the world view of the page plus the planted plants and the game animals;
  *  - `stepNurseries` the nurseries put seeds in the ground (trees, wheat).
  */
-import { extractorOf, levelSpeed, planterOf } from "./levels.ts";
+import { extractorOf, levelSpeed } from "./levels.ts";
 import { createRng } from "../core/rng.ts";
 import { fieldPace } from "./weather.ts";
 import type { Ctx } from "./ctx.ts";
 import { accepts, isOff } from "./conf.ts";
 import { centerOf, tileKey } from "./graph.ts";
-import { placedOf } from "./common.ts";
-import { groveOf } from "./growing.ts";
+import { tilesWithin, zoneAt } from "./zones.ts";
 import { count } from "./inventory.ts";
 import { givesItem, goneCode, harvestRuleFor, postRule, unlockOf } from "./rules.ts";
 import { addTo, amountOf, depotRoom } from "./walking.ts";
@@ -162,9 +161,7 @@ export function seedComing(c: Ctx, mid: Point, radius: number, item: string): bo
 function freeCells(c: Ctx, p: Placed, def: BuildDef): Point[] {
   const { s } = c;
   const mid = centerOf(p);
-  // a nursery of a growing building with plantations plants there only
-  const of = p.part && placedOf(s, p.part.of), grove = of ? groveOf(of) : [];
-  const r = grove.length ? Math.max(...grove.map((t) => Math.hypot(t.x - mid.x, t.y - mid.y))) : planterOf(def, p)!.radius;
+  const zone = zoneAt(s, c.rules, p)!, r = zone.radius;
   const taken = new Set<string>();
   for (const q of s.placed) for (const cell of q.cells) taken.add(tileKey(cell.x, cell.y));
   const out: Point[] = [];
@@ -172,14 +169,9 @@ function freeCells(c: Ctx, p: Placed, def: BuildDef): Point[] {
     const k = tileKey(x, y);
     if (!(k in s.paths) && !(s.planted && k in s.planted) && !c.view?.blocked?.([{ x, y }])) out.push({ x, y });
   };
-  if (grove.length) grove.forEach(open);
-  else {
-    for (let x = Math.floor(mid.x - r); x <= Math.ceil(mid.x + r); x++) {
-      for (let y = Math.floor(mid.y - r); y <= Math.ceil(mid.y + r); y++) {
-        if (Math.hypot(x - mid.x, y - mid.y) <= r && !taken.has(tileKey(x, y))) open({ x, y });
-      }
-    }
-  }
+  // its plantations are inside its building; round it, nothing built is planted
+  if (zone.tiles) zone.tiles.forEach(open);
+  else tilesWithin(mid, r).filter((t) => !taken.has(tileKey(t.x, t.y))).forEach(open);
   out.sort((a, b) => Math.hypot(a.x - mid.x, a.y - mid.y) - Math.hypot(b.x - mid.x, b.y - mid.y) || a.x - b.x || a.y - b.y);
   // a cell holding a live plant (or one that is coming back) is not free; the stump of a wild tree cut for good is
   const live = new Set<string>();

@@ -144,6 +144,8 @@ export interface SceneDrawing {
   ghost(model: string | null, cells?: Point[], r?: number, ok?: boolean, earth?: GhostEarth): void;
   /** The quarter of the town a home in hand would be in; null: no sign. */
   quarter(q: QuarterId | null, at?: Point): void;
+  /** The scene draws the zones of the parts of growing buildings itself (growZones.ts). */
+  readonly kindZones?: boolean;
   /** What a building reaches; null: nothing. */
   zone(zone: ZoneShown | null): void;
   /** Tiles tinted with a colour (0xrrggbb). The next call replaces them. */
