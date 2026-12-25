@@ -12,7 +12,7 @@ import type { ParamTree, TileShape } from "../types.ts";
 import { rock, rod } from "./camp.ts";
 import { craft2, lookOf } from "./craft.ts";
 import { bigLog, crate, houseCell, mug, openingFrame, pad, stool, vat, wellCanopy } from "./craftHouse.ts";
-import { fence, goat, hay, hen, horse, scarecrow, sheep, stook, trough, wheatTuft } from "./farmThings.ts";
+import { fence, goat, hay, hen, horse, scarecrow, sheep, stook, trough } from "./farmThings.ts";
 import { beam, stack, wheel } from "./forgedParts.ts";
 import { barrel, box, cyl, grown, moved, sack, turned, type Rng } from "./hameauOutils.ts";
 import { coldFrame, wateringCan } from "./harvest.ts";
@@ -191,16 +191,13 @@ const shelter = (x: number, y: number, roof: string): Primitive[] => [
   ...[0, 1, 2, 3].map((i) => box(i % 2 ? roof : "hayPale", 0.155, 0.48, 0.05, x - 0.22 + i * 0.147, y - 0.02, 0.45, 0, -0.35)),
 ];
 
-/** Rows of wheat along x, to the edge where the field goes on. */
-function wheat(shape: TileShape, rng: Rng, skip: (x: number, y: number) => boolean = () => false): Primitive[] {
-  const out: Primitive[] = [];
-  for (const y of [-0.34, -0.11, 0.12, 0.35]) {
-    for (let i = 0; i < 7; i++) {
-      const x = -0.42 + i * 0.14;
-      if (!skip(x, y)) out.push(...wheatTuft(x, y + (rng() - 0.5) * 0.02, rng));
-    }
-  }
-  return out;
+/** Ploughed furrows along x, to the edge where the field goes on: the game grows its wheat on them. */
+function furrows(shape: TileShape, rng: Rng, clods = 6): Primitive[] {
+  const [, e, , w] = shape.sides.map((k) => (isOuter(k) ? 0.4 : 0.5));
+  return [
+    ...[-0.375, -0.125, 0.125, 0.375].map((y) => box("furrow", e + w, 0.11, 0.022, (e - w) / 2, y, 0.02)),
+    ...Array.from({ length: clods }, () => box("furrow", 0.04, 0.03, 0.014, rng() * 0.8 - 0.4, rng() * 0.8 - 0.4, 0.02, rng() * 3)),
+  ];
 }
 
 const PLOTS: Record<string, Plot> = {
@@ -234,13 +231,10 @@ const PLOTS: Record<string, Plot> = {
     ],
   },
   field: {
-    ground: "tilled",
+    ground: "ploughed",
     edge: stoneEdge,
-    looks: [(r, s) => wheat(s, r), (r, s) => wheat(s, r), (r, s) => [...wheat(s, r, (x, y) => x > 0 && y > 0), ...stook(0.16, 0.2), ...stook(0.33, 0.33, 0.85)]],
-    works: (r) => [
-      ...wheat({ layer: "H", sides: ["out", "out", "out", "out"], notches: [] }, r, (x, y) => Math.abs(x) < 0.3 && y < 0.2),
-      ...scarecrow(-0.1, -0.14, r), ...stook(0.19, -0.02, 1.25), ...stook(-0.3, 0.05, 1.1),
-    ],
+    looks: [(r, s) => furrows(s, r), (r, s) => furrows(s, r, 2), (r, s) => [...furrows(s, r), rock("stonePale", r() * 0.6 - 0.3, 0, 0.03, 0.035, 0.03, 0.022, r)]],
+    works: (r) => [...furrows({ layer: "H", sides: ["out", "out", "out", "out"], notches: [] }, r), ...scarecrow(-0.06, -0.08, r)],
   },
   // a tree plantation's ground: the game plants real trees on it, so nothing stands in it
   grove: {
@@ -263,8 +257,8 @@ const PLOTS: Record<string, Plot> = {
 function plot(p: Plot, shape: TileShape, sign: boolean, v: number, rng: Rng): Primitive[] {
   const [n, e, s, w] = shape.sides.map((k) => (isOuter(k) ? 0.48 : 0.5));
   const out: Primitive[] = [box(p.ground, w + e, n + s, 0.02, (e - w) / 2, (s - n) / 2, 0)];
-  // the grove keeps a way in on one of the sides its middle look shows
-  const way = p === PLOTS.grove && v === 1 ? [0, 3, 1, 2].find((i) => isOuter(shape.sides[i])) : -1;
+  // the grove and the field keep a way in on one of the sides its middle look shows
+  const way = (p === PLOTS.grove || p === PLOTS.field) && v === 1 ? [0, 3, 1, 2].find((i) => isOuter(shape.sides[i])) : -1;
   shape.sides.forEach((k, i) => {
     if (isOuter(k)) out.push(...p.edge(k === "door" || i === way).map((q) => turnPrim(q, i)));
   });
@@ -384,7 +378,7 @@ export const farm2: BuildingArchetype = {
     ...craft2.palette,
     goatCoat: "#d9d2c3", goatPale: "#efe9dc", goatBrown: "#8d6444", goatDark: "#4a3a2c", horn: "#b9a67c", wool: "#efe8d6", sheepFace: "#3d332d",
     henWhite: "#f2ecdd", henRed: "#a4532b", comb: "#c8362c", beak: "#e8a534", egg: "#f6eedc", horseCoat: "#7a4a2c", horseDark: "#3a2619",
-    hay: "#d3ab45", hayPale: "#e3c673", stalk: "#c0a04a", ear: "#e9bb3f", tilled: "#73512f", penEarth: "#a58a5c", grass: "#7f9a4a", stubble: "#c2a564", mulch: "#5f4a33", groveEarth: "#5b3b28", groveMound: "#82583a", grovePit: "#2e1f16", thatch: "#b99a52",
+    hay: "#d3ab45", hayPale: "#e3c673", stalk: "#c0a04a", ear: "#e9bb3f", tilled: "#73512f", penEarth: "#a58a5c", grass: "#7f9a4a", stubble: "#c2a564", mulch: "#5f4a33", groveEarth: "#5b3b28", ploughed: "#a9834f", furrow: "#8a6338", groveMound: "#82583a", grovePit: "#2e1f16", thatch: "#b99a52",
     leaf: "#4f7a32", leafPale: "#8cb04c", pumpkin: "#e07c25", fish: "#c9b48c", fishDark: "#7d6a4e", meat: "#9c3f2c", fat: "#e0c3a8", bread: "#c98b3e", stew: "#a85a2c",
     soot: "#2b2624", sootWood: "#4a3a30", fire: "#ff8a2a", flame: "#ffd76a", fencePost: "#7a5a3a", fenceRail: "#a27e54",
     // the roles of the harvest camp's nursery things
