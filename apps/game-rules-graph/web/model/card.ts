@@ -3,6 +3,7 @@
  * The relations come from the edges of the graph (links.ts, one title per side of each field), the key
  * facts from the entry itself. Nothing raw: a value the card has no words for is not shown.
  */
+import { growBlock, type GrowBlock, type Recipes } from "./growing.ts";
 import { FAUNA } from "@iso-engine/asset/isoLife/nature.ts";
 import { mergePhases, type PhaseFiles } from "@iso-engine/game/phases.ts";
 import { type BiomeBlock, harvestBlock, type PlanetRule, planetLines, type Places, shortList, spreadView } from "./biomes.ts";
@@ -60,6 +61,8 @@ export interface Card {
   facts: { label: string; value: string }[];
   flow?: Flow;
   sections: Section[];
+  /** A growing building: its config and the kit of every layer. */
+  grow?: GrowBlock & { rows: (GrowBlock["rows"][number] & { costs: Rel[]; needs?: Rel })[] };
   /** Where what is harvested is found, biome by biome. */
   biomes?: BiomeBlock;
   /** Where it is edited or drawn: first the Game Rules, then the asset apps. */
@@ -73,6 +76,8 @@ export interface CardSource {
   assets: Assets;
   /** Absent (maps not read): no biome is said. */
   places?: Places;
+  /** The building configs (growing buildings); null or absent: not read. */
+  recipes?: Recipes | null;
   /** The tiles are still being counted. */
   counting?: boolean;
 }
@@ -288,10 +293,6 @@ function facts(src: CardSource, n: GraphNode, game: Obj): Card["facts"] {
       }
       const grows = obj(e.grows);
       add("Grows", grows && `by parts ordered by the player, at most ${num(grows.max)}, up to ${num(grows.reach)} tiles away`);
-      const names = new Map((Array.isArray(grows?.kinds) ? grows.kinds as Obj[] : []).map((k) => [String(k.id), String(k.name)]));
-      for (const t of (Array.isArray(grows?.tiers) ? grows.tiers : []) as Obj[]) {
-        add(`Up to ${num(t.upTo)} parts`, Object.entries(obj(t.most) ?? {}).map(([id, n]) => `${names.get(id) ?? id} ${n === 0 ? "later" : `at most ${num(n)}`}`).concat(t.working !== undefined ? [`working parts at most ${num(t.working)}`] : []).join(", ") || "no limit");
-      }
       const p = obj(e.planter);
       add("Planting", p && `${num(p.perMin)} a minute within ${num(p.radius)} tiles, grown in ${seconds(Number(p.grow))}`);
       const herd = obj(e.herd);
@@ -422,21 +423,6 @@ function extras(src: CardSource, n: GraphNode, game: Obj): Section[] {
   const out: Section[] = [];
   if (n.type === "build" && Array.isArray(n.entry.stages)) {
     (n.entry.stages as Obj[]).forEach((s, i) => out.push({ title: `Stage ${i + 1}: ${s.name}`, rows: stacks(src, s.cost) }));
-  }
-  // a growing building: each kind of part is drawn like a recipe of its own
-  const kinds = n.type === "build" ? obj(n.entry.grows)?.kinds : undefined;
-  if (Array.isArray(kinds) && kinds.length) {
-    const flows = (kinds as Obj[]).map((k): Flow => {
-      const gives = obj(k.gives);
-      const work = obj(gives?.work);
-      const more = work ? [work.radius ? `+${num(work.radius)} tiles of reach` : "", work.speed ? `${percent(work.speed)} faster` : ""].filter(Boolean).join(", ") : "";
-      const note = [gives?.workers ? `+${num(gives.workers)} worker for the building` : "", typeof k.dearer === "number" && k.dearer > 0 ? `each further one ${percent(k.dearer)} dearer` : "", work ? `works as ${nameOf(src.graph.byId.get(`build:${work.build}`)!)}${more ? `; each further one ${more}` : ""}` : "", gives?.beds ? `+${num(gives.beds)} beds` : "", gives?.capacity ? `+${num(gives.capacity)} pieces stored` : ""].filter(Boolean).join(", ");
-      const flow: Flow = { id: n.id, name: String(k.name), inputs: stacks(src, k.cost), outputs: [{ name: `1 ${k.name}`, ...(note ? { note } : {}) }] };
-      if (typeof k.seconds === "number") flow.seconds = k.seconds;
-      if (k.unlock) flow.needs = rel(src, `unlock:${k.unlock}`);
-      return flow;
-    });
-    out.push({ title: "Parts it can grow", flows });
   }
   if (n.type === "item") {
     const rows: Rel[] = [];
@@ -581,6 +567,8 @@ export function buildCard(src: CardSource, id: string): Card | null {
   const flow = n.type === "recipe" || (n.type === "build" && (obj(n.entry.workshop)?.out as unknown[] | undefined)?.length) ? flowOf(src, n) : undefined;
   const inFlow = n.type === "recipe" ? ["Inputs", "Output", "Made at"] : ["Consumes", "Produces"];
   const biomes = biomesOf(src, n, game);
+  const block = growBlock(n, src.recipes ?? null, (sheet) => src.assets.has(sheet), (key) => rel(src, `build:${key}`).name);
+  const grow = block && { ...block, rows: block.rows.map((r) => ({ ...r, costs: stacks(src, r.cost), ...(r.unlock ? { needs: rel(src, `unlock:${r.unlock}`) } : {}) })) };
   return {
     id,
     type: n.type,
@@ -593,6 +581,7 @@ export function buildCard(src: CardSource, id: string): Card | null {
     picture: pictureOf(src, n),
     facts: facts(src, n, game),
     ...(flow ? { flow } : {}),
+    ...(grow ? { grow } : {}),
     // the flow already draws what goes in and out
     sections: flow ? sections.filter((s) => !inFlow.includes(s.title)) : sections,
     links: links(src, n),

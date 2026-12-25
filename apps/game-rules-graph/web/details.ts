@@ -7,6 +7,7 @@ import { biomeSection } from "./biomes.ts";
 import type { BuildDef } from "../../../libs/engine/game/types.ts";
 import { buildPicture } from "../../../libs/web/gameUi/buildPictures.ts";
 import { type Assets, sheetLink } from "./model/assets.ts";
+import type { KitRow } from "./model/growing.ts";
 import type { Card, Flow, Picture, Rel, Section } from "./model/card.ts";
 import { TYPE_COLOR } from "./view.ts";
 
@@ -126,6 +127,44 @@ const section = (ctx: PanelCtx, s: Section) =>
     s.note ? h("p", { class: "note" }, s.note) : null,
     s.flows ? folded(s.flows.map((f) => flow(ctx, f, true)), "flows") : folded(s.rows!.map((r) => chip(ctx, r)), "chips"));
 
+/** A link to another app, its address set again once the server said where the apps are. */
+function appLink(href: string, text: string): HTMLElement {
+  const a = h("a", { href: appHref(href), target: "_blank", rel: "noopener" }, `${text} ↗`);
+  void askServer().then(() => (a.href = appHref(href)));
+  return a;
+}
+
+/** The first picture of a kit's sheet, a corner or a wall when it has one. */
+function kitPicture(ctx: PanelCtx, sheet: string | undefined): HTMLElement {
+  const images = sheet ? ctx.assets.get(sheet)?.images ?? [] : [];
+  const label = (images.find((i) => /corner|inside|line/i.test(i.label ?? "")) ?? images[0])?.label;
+  return sheet && label ? plant(ctx, sheet, label, 34) : h("span", { class: "pic kit-none", title: "No picture" });
+}
+
+function kitRow(ctx: PanelCtx, r: KitRow & { costs?: Rel[]; needs?: Rel }, quiet: boolean): HTMLElement {
+  const limits = r.limits.map((t) => `${t.most ?? "∞"} up to ${t.upTo}`).join(" · ");
+  return h("div", { class: `kit-row ${quiet ? "quiet" : ""}` },
+    kitPicture(ctx, r.sheet),
+    h("div", { class: "kit-body" },
+      h("div", { class: "kit-title" }, h("b", null, r.name ?? r.layer), h("small", null, r.layer),
+        r.kit ? appLink(`/asset-voxel-building-kit/#${r.kit}`, r.colors && r.colors !== "own" ? `${r.kit} · ${r.colors}` : r.kit) : r.sheet ? h("small", null, r.sheet) : null),
+      r.missing ? h("div", { class: "kit-missing" }, `Missing: ${r.missing}`) : null,
+      r.gives.length ? h("div", { class: "kit-gives" }, r.gives.join(", ")) : null,
+      r.costs?.length ? h("div", { class: "kit-cost" }, ...r.costs.map((c) => chip(ctx, c, 16)), r.needs ? h("span", { class: "kit-after" }, "after ", chip(ctx, r.needs, 14)) : null) : null,
+      limits ? h("div", { class: "kit-limits", title: "Units of this kind at most, by size of the building" }, `Limit: ${limits}`) : null));
+}
+
+function growSection(ctx: PanelCtx, g: NonNullable<Card["grow"]>): HTMLElement {
+  return h("div", { class: "card-sec grow" },
+    h("h3", null, "Kits"),
+    h("p", { class: "note" }, "Config ", appLink(`/building-config/#${g.config}`, g.config), g.graph ? ` · graph ${g.graph}` : "", ` · at most ${g.max} units · reach ${g.reach}`),
+    g.missing ? h("p", { class: "kit-missing" }, `Missing: ${g.missing}`) : null,
+    ...g.rows.map((r) => kitRow(ctx, r, false)),
+    g.working.length ? h("p", { class: "note" }, `Working parts together: ${g.working.map((t) => `${t.most} up to ${t.upTo}`).join(" · ")}`) : null,
+    g.others.length ? h("h4", null, "Layers no unit orders") : null,
+    ...g.others.map((r) => kitRow(ctx, r, true)));
+}
+
 function openIn(card: Card): HTMLElement {
   const apps = [...new Set(card.links.map((l) => l.app))];
   return h("div", { class: "card-sec open-in" },
@@ -153,6 +192,7 @@ export function renderCard(box: HTMLElement, ctx: PanelCtx, card: Card, issues: 
     h("button", { class: "mini", type: "button", title: "Only this node and its neighbours (F)", onclick: () => ctx.focus(card.id) }, "Focus"),
     ...(card.facts.length ? [h("dl", { class: "facts" }, ...card.facts.flatMap((f) => [h("dt", null, f.label), h("dd", null, f.value)]))] : []),
     ...(card.flow ? [h("div", { class: "card-sec" }, h("h3", null, card.type === "build" ? "Production" : "Recipe"), flow(ctx, card.flow, false))] : []),
+    ...(card.grow ? [growSection(ctx, card.grow)] : []),
     ...(card.biomes
       ? [biomeSection(card.biomes, { picture: (sheet, label) => plant(ctx, sheet, label, 34), href: (sheet, label) => sheetLink(ctx.assets, sheet, label, label)[0]?.href })]
       : []),

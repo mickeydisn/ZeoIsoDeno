@@ -13,6 +13,7 @@ import { defineWebApp, pathFrom, serveStandalone } from "../../libs/server/webAp
 import { configStore } from "../../libs/server/config/index.ts";
 import { assetConfigRouter } from "../../libs/server/asset/assetConfigFiles.ts";
 import { readMapConfigs } from "../../libs/server/map/mapConfigs.ts";
+import { addBuildingRoutes } from "../../libs/server/building/buildings.ts";
 import { addVoxelEnvStateRoute } from "../../libs/server/voxel/voxelFiles.ts";
 import { addGameRulesRoutes, POSABLES_DIR } from "../game-rules/configFiles.ts";
 
@@ -29,6 +30,7 @@ if (import.meta.main) {
   router.use(assetConfigRouter.routes());
   // the maps and the plants, for the biomes of the cards (the main server has these routes)
   addVoxelEnvStateRoute(router);
+  addBuildingRoutes(router); // the building configs, for the kits of the growing buildings
   router.get("/generator-map/api/state", async (ctx) => void (ctx.response.body = { configs: await readMapConfigs() }));
   router.get("/img/(.*)", async (ctx) => void await ctx.send({ root: pathFrom(import.meta.url, "../..") }));
   router.use(app.router.routes(), app.router.allowedMethods());

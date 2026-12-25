@@ -12,6 +12,7 @@ import { type Analysis, analyze, type Issue } from "./analyzer.ts";
 import { renderCard } from "./details.ts";
 import { type Assets, assetsOf } from "./model/assets.ts";
 import { buildCard } from "./model/card.ts";
+import { type Category, categoryOf, GROWING, growingNodes, type Recipes } from "./model/growing.ts";
 import { loadPlaces } from "./places.ts";
 import type { Places } from "./model/biomes.ts";
 import { buildGraph, countBy, type Graph, type GraphNode } from "./model/graph.ts";
@@ -29,10 +30,14 @@ const WARNINGS_KEY = "game-rules-graph.warnings";
 // a new key when the default view changes: nothing stored before forces another
 const VIEW_KEY = "game-rules-graph.view.v3";
 
+const labelOf = (t: Category): string => t === GROWING ? "Growing building" : TYPE_LABEL[t];
+const colorOf = (t: Category): string => TYPE_COLOR[t === GROWING ? "build" : t];
+
 export class GraphPage {
   private files: PhaseFiles = {};
   private graph!: Graph;
   private assets: Assets = new Map();
+  private recipes: Recipes | null = null;
   private analysis: Analysis | null = null;
   /** Where the harvest is found; absent until the maps are read. */
   private places: Places | undefined;
@@ -80,12 +85,15 @@ export class GraphPage {
   private async load(): Promise<void> {
     try {
       const names = Object.keys((await fetchState()).rules);
-      const [loaded, confs] = await Promise.all([
+      const [loaded, confs, building] = await Promise.all([
         Promise.all(names.map(fetchRules)),
         // without them the cards have no asset link and no plant picture, nothing else changes
         fetch(ASSET_CONFIG_URL).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+        // the building configs: the kits of the growing buildings (read again on Reload)
+        fetch("/building-config/api/state", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
       this.assets = assetsOf(confs);
+      this.recipes = building?.buildings ?? null;
       this.files = Object.fromEntries(names.map((name, i) => [name, loaded[i].value]));
       this.refresh();
       this.view.fit();
@@ -416,7 +424,7 @@ export class GraphPage {
 
   private renderDetails(id = this.selected): void {
     const box = byId("details");
-    const card = id ? buildCard({ graph: this.graph, files: this.files, assets: this.assets, places: this.places, counting: this.counting }, id) : null;
+    const card = id ? buildCard({ graph: this.graph, files: this.files, assets: this.assets, recipes: this.recipes, places: this.places, counting: this.counting }, id) : null;
     if (!card) return this.overview(box);
     const issues = this.issues().filter((i) => i.refs.some((r) => this.resolve(r).includes(card.id))).map((i) => this.issueLine(i));
     renderCard(box, { assets: this.assets, go: (x) => this.go(x), peek: (x) => this.view.peek(x), focus: (x) => this.enterLocal(x) }, card, issues);
@@ -425,12 +433,12 @@ export class GraphPage {
 
   /** Nothing selected: what the shown ages hold, and how to read the graph. */
   private overview(box: HTMLElement): void {
-    const counts = countBy(this.graph.nodes.filter((n) => this.filters.ages.has(n.age)), (n) => n.type);
+    const counts = countBy(this.graph.nodes.filter((n) => this.filters.ages.has(n.age)), categoryOf);
     const ages = [...this.filters.ages].sort((a, b) => a - b);
     box.replaceChildren(
       h("h2", null, ages.length ? `In age${ages.length > 1 ? "s" : ""} ${ages.join(", ")}` : "No age shown"),
       h("dl", { class: "facts counts" }, ...allTypes(this.graph).filter((t) => counts[t]).flatMap((t) => [
-        h("dt", null, h("i", { class: "key dot", style: { background: TYPE_COLOR[t] } }), TYPE_LABEL[t]),
+        h("dt", null, h("i", { class: "key dot", style: { background: colorOf(t) } }), labelOf(t)),
         h("dd", null, `${counts[t]}${this.filters.types.has(t) ? "" : " (hidden)"}`),
       ])),
       h("h2", null, "How to read it"),
@@ -474,10 +482,15 @@ export class GraphPage {
     const ages = allAges(this.graph);
     byId("ageFilter").replaceChildren(quick(this.filters.ages, ages), ...ages.map((a) =>
       box(this.filters.ages, a, this.graph.byId.get(`age:${a}`)?.label ?? `Age ${a} (no age entry)`)));
-    const counts = countBy(this.graph.nodes, (n) => n.type);
+    const counts = countBy(this.graph.nodes, categoryOf);
     const types = allTypes(this.graph);
     byId("typeFilter").replaceChildren(quick(this.filters.types, types), ...types.map((t) =>
-      box(this.filters.types, t, `${TYPE_LABEL[t]} (${counts[t]})`, TYPE_COLOR[t])));
+      box(this.filters.types, t, `${labelOf(t)} (${counts[t]})`, colorOf(t))));
+    const growing = growingNodes(this.graph.nodes);
+    byId("growingList").replaceChildren(...[...new Set(growing.map((n) => n.age))].flatMap((age) => [
+      h("h3", null, this.graph.byId.get(`age:${age}`)?.label ?? `Age ${age}`),
+      ...growing.filter((n) => n.age === age).map((n) => h("button", { type: "button", class: "grow-item", title: n.key, onclick: () => this.go(n.id) }, n.label)),
+    ]));
   }
 
   private bind(): void {

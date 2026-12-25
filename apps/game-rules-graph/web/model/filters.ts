@@ -1,20 +1,24 @@
 /** Which nodes show. Pure, no DOM. */
 import type { Graph } from "./graph.ts";
-import { NODE_TYPES, type NodeType } from "./links.ts";
+import { type Category, categoryOf, GROWING } from "./growing.ts";
+import { NODE_TYPES } from "./links.ts";
 
 export interface Filters {
   ages: Set<number>;
-  types: Set<NodeType>;
+  types: Set<Category>;
 }
 
 /** On load: the buildings of the first age, nothing else. */
-export const defaultFilters = (): Filters => ({ ages: new Set([1]), types: new Set<NodeType>(["build"]) });
+export const defaultFilters = (): Filters => ({ ages: new Set([1]), types: new Set<Category>(["build", GROWING]) });
 
 export const allAges = (g: Graph): number[] => [...new Set(g.nodes.map((n) => n.age))].sort((a, b) => a - b);
-export const allTypes = (g: Graph): NodeType[] => NODE_TYPES.filter((t) => g.nodes.some((n) => n.type === t));
+export const allTypes = (g: Graph): Category[] => {
+  const present = new Set(g.nodes.map(categoryOf));
+  return NODE_TYPES.flatMap((t): Category[] => t === "build" ? [t, GROWING] : [t]).filter((t) => present.has(t));
+};
 
 export const visibleIds = (g: Graph, f: Filters): Set<string> =>
-  new Set(g.nodes.filter((n) => f.ages.has(n.age) && f.types.has(n.type)).map((n) => n.id));
+  new Set(g.nodes.filter((n) => f.ages.has(n.age) && f.types.has(categoryOf(n))).map((n) => n.id));
 
 /** These nodes and their direct neighbours, whatever the filters say. */
 export function withNeighbours(g: Graph, ids: ReadonlySet<string>): Set<string> {

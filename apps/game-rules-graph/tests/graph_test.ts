@@ -4,6 +4,8 @@
  *
  *   deno test -A apps/game-rules-graph/tests/graph_test.ts
  */
+import { categoryOf, growBlock, GROWING } from "../web/model/growing.ts";
+import type { GraphNode } from "../web/model/graph.ts";
 import { assert, assertEquals } from "@std/assert";
 import type { PhaseFiles } from "@iso-engine/game/phases.ts";
 import { assetsOf, type SheetConf } from "../web/model/assets.ts";
@@ -496,4 +498,19 @@ Deno.test("warnings are hidden until asked for; errors and what follows from the
   assertEquals(warningCount(all), 1);
   assertEquals(noProblemText(false, 10), "No errors. Turn on Warnings to see 10 warnings.");
   assertEquals(noProblemText(true, 0), "No problems in the tree.");
+});
+
+Deno.test("growing buildings: a category of their own, one kit row per part, missing ones said", () => {
+  const entry = { grows: { config: "c", max: 4, reach: 3, tiers: [{ upTo: 4, most: { yard: 2 } }], kinds: [
+    { id: "yard", name: "Yard", target: "FP", cost: [{ id: "wood", n: 1 }] },
+    { id: "lost", name: "Lost", target: "nope", cost: [] },
+  ] } };
+  const node = { id: "build:g", type: "build", key: "g", age: 1, label: "G", entry } as unknown as GraphNode;
+  assertEquals(categoryOf(node), GROWING);
+  const recipes = { c: { graph: "gr", layers: { FP: { kit3d: { kit: "yardkit" } }, F: { kit3d: { kit: "rails", colors: "timber" } } } } };
+  const block = growBlock(node, recipes, (sheet) => sheet === "3d-yardkit", (id) => id)!;
+  assertEquals(block.rows.map((r) => [r.kit, r.sheet, r.missing]), [["yardkit", "3d-yardkit", undefined], [undefined, undefined, "layer not in the config"]]);
+  assertEquals(block.rows[0].limits, [{ upTo: 4, most: 2 }]);
+  assertEquals(block.others.map((r) => [r.layer, r.missing]), [["F", "no pictures (3d-rails-timber)"]]);
+  assertEquals(growBlock(node, {}, () => true, (id) => id)!.missing, 'no building config "c"');
 });

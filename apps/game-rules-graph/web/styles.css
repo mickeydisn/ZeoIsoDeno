@@ -158,3 +158,19 @@ body.no-warnings .legend .warn-only { display: none; }
 .biomes summary { cursor: pointer; }
 .biome-tag small { color: var(--muted); font-size: 10px; }
 .biome-tag.rare { border-style: dashed; background: none; }
+
+/* growing buildings: their list, and the kits on their card */
+#growingList h3 { margin: 6px 0 2px; font-size: 11px; opacity: .6; }
+#growingList .grow-item { display: block; width: 100%; min-height: 0; margin: 0; text-align: left; border: 0; background: none; padding: 2px 0; font-weight: normal; font-size: 12px; cursor: pointer; }
+#growingList .grow-item:hover { text-decoration: underline; }
+.grow h4 { margin: 10px 0 4px; font-size: 11px; opacity: .6; }
+.kit-row { display: flex; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 12px; }
+.kit-row.quiet { opacity: .65; }
+.kit-row > .pic { flex: none; width: 34px; height: 34px; }
+.kit-none { border: 1px dashed var(--line); border-radius: 4px; }
+.kit-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kit-title { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.kit-title small { opacity: .6; }
+.kit-cost { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.kit-limits { opacity: .65; font-size: 11px; }
+.kit-missing { color: #c0392b; }
