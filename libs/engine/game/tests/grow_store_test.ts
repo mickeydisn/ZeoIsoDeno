@@ -5,9 +5,9 @@ import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { placesOf } from "../conf.ts";
-import { growMissing, growRoom } from "../growing.ts";
+import { growCrew, growMissing, growRoom } from "../growing.ts";
 import type { GrowAsk } from "../growTypes.ts";
-import { capacityOf } from "../levels.ts";
+import { capacityByAge, capacityOf } from "../levels.ts";
 import { isLit } from "../light.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
@@ -52,7 +52,15 @@ function game(build: string, seed: number) {
   };
   for (let i = 0; i < 20; i++) step();
   placed().level = 3;
-  return { g, order, placed, state: () => s, part: (k: string): Placed => s.placed.find((p) => p.part?.of === id && p.part.kind === k)! };
+  const put = (b: string, x: number, y: number) => {
+    fill();
+    act({ type: "move", x: x + 1, y });
+    act({ type: "place", build: b, x, y, r: 0, cells: [{ x, y }] });
+    const id = s.placed.at(-1)!.id;
+    act({ type: "work", id, dt: 1000 });
+    return id;
+  };
+  return { g, order, step, act, put, placed, state: () => s, part: (k: string): Placed => s.placed.find((p) => p.part?.of === id && p.part.kind === k)! };
 }
 
 Deno.test("the storage rules hold: capacities are whole stacks of 20", () => {
@@ -76,14 +84,14 @@ Deno.test("the storage units cannot go past what the yards allow", () => {
   }
 });
 
-for (const [id, unit, each] of [["grow_store1", "reserve", 40], ["grow_store2", "granary", 100]] as const) {
+for (const [id, unit, more] of [["grow_store1", "reserve", 80], ["grow_store2", "granary", 240]] as const) {
   Deno.test(`${id}: every kind grows and does its job`, () => {
     const t = game(id, 5), kinds = t.g.kinds.map((k) => k.id);
-    for (const k of ["yard", "worker", ...kinds, unit]) t.order(k);
+    for (const k of ["yard", ...kinds, unit]) t.order(k);
     for (const k of kinds) assert(t.placed().grow!.done.some((d) => d.kind === k), k);
-    assertEquals(capacityOf(def(id), t.placed()), def(id).capacity! + 2 * each);
-    const relay = t.part("relay");
-    assert(placesOf(def("relay"), relay) > 0, "carriers work from it");
+    // two of the storage kind (three in age 2: a reserve and two granaries)
+    assertEquals(capacityOf(def(id), t.placed()), def(id).capacity! + more);
+    assertEquals(capacityByAge(def(id), t.placed()).map((c) => c.age), id === "grow_store1" ? [1] : [1, 2]);
     if (id === "grow_store2") {
       const lamp = t.part("lamp"), at = lamp.cells.at(-1)!;
       assert(isLit(t.state(), rules, { ...t.placed(), id: -1, part: undefined, cells: [at], x: at.x, y: at.y }));
@@ -104,3 +112,40 @@ for (const [id, unit, each] of [["grow_store1", "reserve", 40], ["grow_store2", 
     }
   });
 }
+
+Deno.test("age 1 has no carriers; in age 2 each relay brings two, and they carry", () => {
+  assertEquals(def("grow_store1").grows!.kinds.map((k) => k.id), ["yard", "reserve", "bench", "well"]);
+  const t = game("grow_store2", 3);
+  for (const k of ["yard", "relay"]) t.order(k);
+  assertEquals(placesOf(def("relay"), t.part("relay")), 2);
+  for (const k of ["bench", "lamp", "relay"]) t.order(k);
+  const relay = t.part("relay");
+  assertEquals([placesOf(def("relay"), relay), growCrew(t.state(), rules, t.placed().id).total], [4, 4]);
+  // five people housed by a path, a woodpile, and a pine post's worth of wood to bring in
+  const homes = [-18, -20, -22, -24, -26].map((x) => t.put("hut", x, -1));
+  t.put("woodpile", -30, 1);
+  t.act({ type: "path", tiles: Array.from({ length: 34 + Math.min(...t.placed().cells.filter((c) => c.y === 0).map((c) => c.x)) }, (_, i) => ({ x: i - 34, y: 0 })), on: true });
+  const s = t.state();
+  for (const home of homes) {
+    const n = s.nextId++;
+    s.citizens.push({ id: n, name: `n${n}`, home, job: null, depot: null, phase: "idle", x: -18, y: 0, carry: null, route: [], leg: 0, timer: 0, why: null });
+  }
+  for (let i = 0; i < 40; i++) t.step();
+  const at = () => t.state().citizens.filter((z) => z.job === t.part("relay").id);
+  assertEquals(at().length, 4);
+  // planks waiting at a workshop, for them to bring to the reserves
+  const post = t.put("carpenter", -34, 1);
+  t.state().placed.find((p) => p.id === post)!.store = [{ id: "plank", n: 8 }];
+  let carried = false;
+  for (let i = 0; i < 1200 && !carried; i++) t.step(), carried = at().some((z) => z.carry?.id === "plank");
+  assert(carried, `the relay's people carry: ${JSON.stringify(at().map((z) => [z.phase, z.why]))}`);
+});
+
+Deno.test("a relay of the first depot, in a save of before, stands with nobody", () => {
+  const t = game("grow_store1", 3);
+  t.order("yard");
+  const s = t.state(), of = t.placed();
+  s.placed.push({ ...of, id: s.nextId++, build: "relay", part: { of: of.id, kind: "relay", n: 1, crew: 2 }, grow: undefined, conf: undefined });
+  t.step();
+  assertEquals(placesOf(def("relay"), t.part("relay")), 0);
+});

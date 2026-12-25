@@ -19,6 +19,8 @@ const WORKING = ["post", "workshop", "relay", "school"];
 /** How many citizens can work at a building at the same time. */
 export const placesOf = (def: BuildDef, p?: Placed): number => {
   const own = def.robots ? 0 : def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.workshop ? 1 : def.shop ? 2 : 0);
+  // the carriers a relay part brings itself
+  if (p?.part?.porters !== undefined) return p.part.porters;
   // a part of a growing building has no place of its own: it may take all the people of the building (`sharedRoom`)
   return own && p?.part ? p.part.crew ?? own : own;
 };
@@ -29,7 +31,9 @@ const usualOf = (def: BuildDef, p: Placed): number => def.role === "relay" || p.
 /** How many more the building of the part `p` may put to work (no limit for another building). */
 export function sharedRoom(s: GameState, p: Placed): number {
   if (!p.part) return Infinity;
-  const parts = new Set(s.placed.filter((q) => q.part?.of === p.part!.of).map((q) => q.id));
+  if (p.part.porters !== undefined) return Math.max(0, p.part.porters - crewOf(s, p).length);
+  // the others share the workers of the building (not the carriers a relay part brings itself)
+  const parts = new Set(s.placed.filter((q) => q.part?.of === p.part!.of && q.part.porters === undefined).map((q) => q.id));
   return Math.max(0, (p.part.crew ?? 1) - s.citizens.filter((z) => z.job !== null && parts.has(z.job) && !z.stuck).length);
 }
 

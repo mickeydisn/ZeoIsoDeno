@@ -5,7 +5,7 @@
  * written in `earth`. Pure.
  */
 import { give, placedOf, Refusal } from "./common.ts";
-import { keptOf } from "./conf.ts";
+import { keptOf, placesOf } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { extractorOf, sizeOf } from "./levels.ts";
@@ -75,8 +75,12 @@ export interface GrowRoom {
 const tierOf = (g: GrowsDef, unit: number) => g.tiers?.find((t) => t.upTo >= unit);
 
 /** The units of `k` the yards there are allow (`perYard`): a storage place stays airy. */
-const byYards = (g: GrowsDef, k: GrowKind, count: ReadonlyMap<string, number>) =>
-  k.perYard ? k.perYard * (1 + g.kinds.reduce((n, q) => n + (q.target === "FP" ? count.get(q.id) ?? 0 : 0), 0)) : Infinity;
+const byYards = (g: GrowsDef, k: GrowKind, count: ReadonlyMap<string, number>) => {
+  if (!k.perYard) return Infinity;
+  const sum = (is: (q: GrowKind) => boolean) => g.kinds.reduce((n, q) => n + (is(q) ? count.get(q.id) ?? 0 : 0), 0);
+  // the yards are shared by every kind they limit
+  return k.perYard * (1 + sum((q) => q.target === "FP")) - sum((q) => !!q.perYard && q.id !== k.id);
+};
 
 /**
  * The tiers (growTypes.ts), unit by unit in the player's order. What is grown is never judged: a kind above its
@@ -372,20 +376,47 @@ function crewSize(g: GrowsDef | undefined, done: { kind: string; n: number }[]):
 /** Keeps what a part gets from its building as the rules say it now. */
 function tune(c: Ctx, p: Placed): void {
   const of = placedOf(c.s, p.part!.of), g = of && growsOf(c.rules, of), w = g && kindOf(g, p.part!.kind)?.gives?.work, more = p.part!.n - 1;
+  // a kind the building no longer grows (the relay of the first depot): its part stands, nobody works there
+  if (g && !kindOf(g, p.part!.kind)) p.part!.porters = 0, p.conf = { ...p.conf, off: true };
   if (!w) return;
   // a table that was worked by hand when it grew (an older save) is taken over by the workers
   if (w.worked && p.build === w.build) p.build = partBuild(c.rules, of!.build, p.part!.kind, w.build);
   p.part!.crew = crewSize(g, of!.grow?.done ?? []);
+  if (w.porters) p.part!.porters = w.porters * p.part!.n;
+  else delete p.part!.porters;
+  keepPlots(c, of!, g!, p);
   for (const k of ["radius", "speed"] as const) {
     if (w[k] && more) p.part![k] = w[k]! * more;
     else delete p.part![k];
   }
+  reachPlots(c, of!, g!, p);
+}
+
+/**
+ * A part that sows on its own tiles (a field: a planter whose kind has `gives.grove`): they are plantations of the
+ * building, as those a nursery is given. A farm grown before it was so gets them here.
+ */
+function keepPlots(c: Ctx, of: Placed, g: GrowsDef, p: Placed): void {
+  if (!kindOf(g, p.part!.kind)?.gives?.grove) return;
+  const had = new Set(groveOf(of).map((t) => tileKey(t.x, t.y)));
+  const more = p.cells.filter((t) => !had.has(tileKey(t.x, t.y))).map((t): [number, number] => [t.x - of.x, t.y - of.y]);
+  if (more.length) of.grow!.grove = [...of.grow!.grove ?? [], ...more];
+}
+
+/** A post of the building reaches every tile its plantations grow what it takes on (the reaper its fields). */
+function reachPlots(c: Ctx, of: Placed, g: GrowsDef, p: Placed): void {
+  const ex = defOf(c.rules, p.build)?.extractor, plots = ex ? groveOf(of) : [];
+  if (!plots.length || !g.kinds.some((k) => k.gives?.grove && k.gives.work && defOf(c.rules, k.gives.work.build)?.planter?.item === ex!.item)) return;
+  const mid = centerOf(p), far = Math.ceil(Math.max(...plots.map((t) => Math.hypot(t.x - mid.x, t.y - mid.y)))) - ex!.radius;
+  if (far > (p.part!.radius ?? 0)) p.part!.radius = far;
 }
 
 /** The people at work in the building `id` (its parts), and how many may be: for the page. */
 export function growCrew(s: GameState, rules: Rules, id: number): { used: number; total: number } {
-  const p = placedOf(s, id), parts = new Set(s.placed.filter((q) => q.part?.of === id).map((q) => q.id));
-  return { used: s.citizens.filter((z) => z.job !== null && parts.has(z.job) && !z.stuck).length, total: crewSize(p && growsOf(rules, p), p?.grow?.done ?? []) };
+  const p = placedOf(s, id), mine = s.placed.filter((q) => q.part?.of === id), parts = new Set(mine.map((q) => q.id));
+  // its relays' own carriers, and its workers when something else is worked there
+  const porters = mine.reduce((n, q) => n + (q.part!.porters ?? 0), 0), others = !porters || mine.some((q) => q.part!.porters === undefined && placesOf(rules.builds.find((b) => b.id === q.build)!, q) > 0);
+  return { used: s.citizens.filter((z) => z.job !== null && parts.has(z.job) && !z.stuck).length, total: porters + (others ? crewSize(p && growsOf(rules, p), p?.grow?.done ?? []) : 0) };
 }
 
 /**

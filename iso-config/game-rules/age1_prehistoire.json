@@ -975,22 +975,10 @@
         "sizes": [8, 16, 24],
         "reach": 12,
         "tiers": [
-          {
-            "upTo": 3,
-            "most": { "yard": 2, "worker": 1, "reserve": 2, "relay": 1, "bench": 2, "well": 1, "fence": 2 }
-          },
-          {
-            "upTo": 8,
-            "most": { "yard": 3, "worker": 2, "reserve": 4, "relay": 1, "bench": 3, "well": 1, "fence": 4 }
-          },
-          {
-            "upTo": 16,
-            "most": { "yard": 6, "worker": 4, "reserve": 8, "relay": 1, "bench": 6, "well": 2, "fence": 6 }
-          },
-          {
-            "upTo": 24,
-            "most": { "yard": 8, "worker": 6, "reserve": 12, "relay": 2, "bench": 8, "well": 3, "fence": 8 }
-          }
+          { "upTo": 3, "most": { "yard": 2, "reserve": 2, "bench": 2, "well": 1 } },
+          { "upTo": 8, "most": { "yard": 3, "reserve": 4, "bench": 3, "well": 1 } },
+          { "upTo": 16, "most": { "yard": 6, "reserve": 8, "bench": 6, "well": 2 } },
+          { "upTo": 24, "most": { "yard": 8, "reserve": 12, "bench": 8, "well": 3 } }
         ],
         "kinds": [
           {
@@ -1005,18 +993,6 @@
             "seconds": 6
           },
           {
-            "id": "worker",
-            "name": "Travailleurs",
-            "text": "Une tuile pour un travailleur : une personne de plus au travail dans le bâtiment.",
-            "target": "worker",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 1,
-            "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 1 }],
-            "seconds": 8,
-            "gives": { "workers": 1 }
-          },
-          {
             "id": "reserve",
             "name": "Réserve",
             "text": "Des piles de plus : 40 pièces (2 piles) de plus en réserve. Deux par cour, et une.",
@@ -1026,20 +1002,8 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 1 }],
             "seconds": 10,
-            "gives": { "capacity": 40 },
+            "gives": { "capacity": 40, "storeAge": 1 },
             "perYard": 2
-          },
-          {
-            "id": "relay",
-            "name": "Relais de porteurs",
-            "text": "Des porteurs qui partent d’ici. Il faut des travailleurs.",
-            "target": "relay",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 1,
-            "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 2 }],
-            "seconds": 12,
-            "gives": { "work": { "build": "relay" } }
           },
           {
             "id": "bench",
@@ -1064,20 +1028,10 @@
             "cost": [{ "id": "stone", "n": 8 }, { "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
             "seconds": 8,
             "gives": { "work": { "build": "puits_fleuri" } }
-          },
-          {
-            "id": "fence",
-            "name": "Barrières",
-            "text": "Une barrière, pour le décor.",
-            "target": "fence",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 1,
-            "cost": [{ "id": "wood", "n": 3 }],
-            "seconds": 5
           }
         ]
-      }
+      },
+      "storeAge": 1
     }
   ],
   "objectives": [
@@ -1828,7 +1782,8 @@
     "no_gear": "Aucun meilleur outil à donner à ce poste.",
     "ui_tool_in_hand": "Outil : {name}",
     "ui_with_tool": "Avec : {name}",
-    "grove_full": "La plantation est pleine : agrandis-la, ou laisse tes bûcherons couper."
+    "grove_full": "La plantation est pleine : agrandis-la, ou laisse tes bûcherons couper.",
+    "plot_full": "Le champ est plein : agrandis-le, ou laisse tes moissonneurs couper."
   },
   "start": { "wreck": { "build": "capsule", "dx": 2, "dy": 0 } },
   "parts": [

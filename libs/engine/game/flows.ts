@@ -217,7 +217,7 @@ function buildingFlowCore(s: GameState, rules: Rules, p: Placed, routeOf: RouteF
     const seed = def.planter.item;
     // a growing building's nursery plants on its plantations only: all taken, it waits
     const of = p.part && s.placed.find((q) => q.id === p.part!.of), grove = of ? groveOf(of) : [];
-    if (grove.length && grove.every((t) => s.planted?.[tileKey(t.x, t.y)])) return stopped({ code: "grove_full" });
+    if (grove.length && grove.every((t) => s.planted?.[tileKey(t.x, t.y)])) return stopped({ code: of && buildOf(rules, of.build)?.grows?.kinds.find((k) => k.id === p.part!.kind)?.gives?.grove ? "plot_full" : "grove_full" });
     if (s.placed.some((q) => amountOf(q.store, seed) > 0 && buildOf(rules, q.build)?.role === "depot")) return ok;
     return stopped({ code: "no_seed", vars: { item: rules.items.find((i) => i.id === seed)?.name ?? seed } });
   }

@@ -7,6 +7,8 @@ import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { growMissing, growRoom } from "../growing.ts";
 import type { GrowAsk } from "../growTypes.ts";
 import { haulOf } from "../herds.ts";
+import { parse, serialize } from "../save.ts";
+import { zoneAt } from "../zones.ts";
 import { missingBuilds } from "../research.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
@@ -126,4 +128,29 @@ Deno.test("the farm grows every kind, and each part does its job", () => {
   placed(pile).store = [{ id: "seed_tree", n: 20 }, { id: "grain", n: 20 }];
   for (let i = 0; i < 4 * 200; i++) step();
   assertEquals([...planted].sort(), ["vox_crops_wheatStageB"]);
+
+  // the wheat grows on the field's own tiles, and nowhere else
+  const field = () => part("field"), tiles = () => new Set(field().cells.map((c) => `${c.x},${c.y}`));
+  const sown = () => Object.keys(s.planted ?? {});
+  assert(sown().length > 0 && sown().every((k) => tiles().has(k)), `sown ${sown()} on ${[...tiles()]}`);
+  assertEquals(zoneAt(s, rules, field())!.tiles!.length, field().cells.length);
+  // it is cut where it stands, once ripe, then there again
+  part("reaper").store = [];
+  wheat.length = 0;
+  const cut = new Set<string>();
+  for (let i = 0; i < 4 * 400; i++) {
+    step();
+    for (const k of sown()) if (s.hits[k] || s.harvested[k] !== undefined) cut.add(k);
+  }
+  assert(cut.size > 0, "cut on its tiles");
+  // a save keeps the plants and the plots; an old farm (no plots written) gets them back
+  const back = parse(serialize(s)).state!;
+  assertEquals(back.planted, s.planted);
+  delete placed(id).grow!.grove;
+  step();
+  assertEquals(placed(id).grow!.grove!.length, field().cells.length);
+  // grown again: the plants stay, and there is more to sow on
+  const had = sown(), before = field().cells.length;
+  order("field");
+  assert(field().cells.length > before && had.every((k) => k in s.planted!), "growth keeps the wheat");
 });

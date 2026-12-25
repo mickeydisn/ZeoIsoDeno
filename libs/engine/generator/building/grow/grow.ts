@@ -25,7 +25,7 @@ import { runGrowPhase } from "../generate/growPhase.ts";
 import { Solver } from "../generate/solver.ts";
 import { blockMoves, blocksOf, drawBlocks, shapesOf, SIGN, type Spot } from "./blocks.ts";
 import { type TileConf, Tileset } from "../generate/tileset.ts";
-import { type Yard, yardBlocks, yardCourt, yardFill, yardFree, yardGroves, yardKeeps, yardPaths, yardWorker } from "./yard.ts";
+import { type Yard, yardBlocks, yardCourt, yardFence, yardFill, yardFree, yardGroves, yardKeeps, yardPaths, yardWorker } from "./yard.ts";
 
 /** Draws tried for a unit (and for the start tile) before giving up. */
 const UNIT_TRIES = 6;
@@ -669,7 +669,14 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   const fill = yard && kit.defs.has(YARD_TILE)
     ? yardFill(yard, grown, [...paths, ...groves]).map((c) => ({ ...c, name: YARD_TILE, turn: (mix(ask.seed, c.y, c.x) >>> 3) & 3 }))
     : [];
-  const trod = [...paths, ...groves, ...fill];
+  // a graph with a fence: round the free yard, its ground taken in and its gates on the ways and the road
+  const ring = yard && kit.defs.has("FenceWall") ? yardFence(yard, grown, [...groves, ...fill], paths, (x, y) => !!ask.roads?.includes(`${x},${y}`)) : null;
+  const fenced = new Set((ring?.fence ?? []).map(at));
+  const trod = [
+    ...[...paths, ...groves, ...fill].filter((t) => !fenced.has(at(t))),
+    ...(ring?.ground ?? []).map((c) => ({ ...c, name: YARD_TILE, turn: (mix(ask.seed, c.y, c.x) >>> 3) & 3 })),
+    ...ring?.fence ?? [],
+  ];
   const onPath = new Set(trod.map(at));
   const shownNow = [...closed.tiles.filter((t) => !onPath.has(at(t))), ...trod];
   const around = kit.defs.has(PROP) ? trees([...grown, ...shownNow], ground, ask.seed) : [];

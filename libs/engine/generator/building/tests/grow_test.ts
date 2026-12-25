@@ -185,7 +185,7 @@ Deno.test("grow: where the graph has paths, parts of different kinds stand apart
         a = ok(grow(BUILDINGS[id], ask(seed, [u], { config: id, reach: 12, from: { ...saved(a, n + 1), closed: a.closed } })));
       }
       const of = new Map([...a.grown, ...a.closed].map((c) => [`${c[0]},${c[1]}`, layer.get(a.names[c[2]])!.replace(/Sign$/, "")]));
-      const isPart = (l = "") => !["", "FP", "X", "0", "worker", "path"].includes(l);
+      const isPart = (l = "") => !["", "F", "FP", "X", "0", "worker", "path"].includes(l);
       for (const [k, l] of of) {
         if (!isPart(l) || BUILDINGS[id].blockGap === 0) continue;
         const [x, y] = k.split(",").map(Number);

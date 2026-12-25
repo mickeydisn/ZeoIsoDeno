@@ -47,6 +47,7 @@ const SHORT: Record<string, string> = {
   no_picker: "Personne ne ramasse.",
   no_seed: "Il manque des graines.",
   grove_full: "La plantation est pleine.",
+  plot_full: "Le champ est plein.",
   depot_full: "La réserve est pleine.",
   reserve_full: "La réserve est pleine.",
   output_full: "La sortie est pleine.",

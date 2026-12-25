@@ -184,6 +184,12 @@ function freeCells(c: Ctx, p: Placed, def: BuildDef): Point[] {
   return out.filter((q) => !live.has(tileKey(q.x, q.y)));
 }
 
+/** Is it a part of a growing building that sows on its own tiles (`gives.grove` on the kind that plants)? */
+function plotsOfItsOwn(c: Ctx, p: Placed): boolean {
+  const of = p.part && c.s.placed.find((q) => q.id === p.part!.of);
+  return !!of && !!c.rules.builds.find((b) => b.id === of.build)?.grows?.kinds.find((k) => k.id === p.part!.kind)?.gives?.grove;
+}
+
 const hasSeed = (c: Ctx, item: string) => c.s.placed.some((p) => p.built && amountOf(p.store, item) > 0 && c.rules.builds.find((b) => b.id === p.build)?.role === "depot");
 
 /** Takes one `item` from the reserves (as the meal does). False: there is none. */
@@ -209,7 +215,8 @@ export function stepNurseries(c: Ctx, dt: number, speed: number) {
     const def = rules.builds.find((b) => b.id === p.build);
     const pl = def?.planter;
     if (!p.built || !pl || isOff(p)) continue;
-    p.cycle = (p.cycle ?? 0) + dt * speed * levelSpeed(def, p) * fieldPace(s, rules, pl.winterStop);
+    // a part that sows on its own tiles sows faster the more of them it was given
+    p.cycle = (p.cycle ?? 0) + dt * speed * levelSpeed(def, p) * fieldPace(s, rules, pl.winterStop) * (plotsOfItsOwn(c, p) ? p.part!.n : 1);
     const every = 60 / pl.perMin;
     if (p.cycle < every) continue;
     // time is up: plant one seed if there is one and a free cell, else wait (the time is not stored up)

@@ -403,3 +403,62 @@ export function yardFill(yard: Yard, grown: readonly Placed[], drawn: readonly S
   }
   return out;
 }
+
+/**
+ * The fence round a free yard (a graph with the tiles FenceWall, FenceCorner, FenceCornerInner and FenceGate): a ring just
+ * outside what stands, found again after each order. `drawn`: the trees and the open ground; `paths`: the ways, which go
+ * through it by gates, as does a side along a road. `ground`: the cells taken in so that the ring has no notch.
+ */
+export function yardFence(yard: Yard, grown: readonly Placed[], drawn: readonly Spot[], paths: readonly Spot[], road: (x: number, y: number) => boolean): { ground: Spot[]; fence: Placed[] } {
+  const built = new Set([...grown.filter((t) => yard.layerOf(t) !== "0"), ...drawn].map((t) => key(t.x, t.y))).add("0,0");
+  const ways = new Set(paths.map((t) => key(t.x, t.y)));
+  const inner = new Set([...built, ...ways]);
+  // a way that sticks out is not part of the yard: the fence crosses it
+  for (let more = true; more;) {
+    more = false;
+    for (const k of ways) if (!built.has(k) && inner.has(k) && sides(k).filter((n) => inner.has(n)).length <= 1) inner.delete(k), more = true;
+  }
+  const add = (k: string) => !inner.has(k) && !yard.isBlocked(...spot(k)) && !!inner.add(k);
+  const around = (set: ReadonlySet<string>) => new Set([...set].flatMap((k) => {
+    const [x, y] = spot(k);
+    return ROUND.map(([dx, dy]) => key(x + dx, y + dy));
+  }).filter((k) => !set.has(k)));
+  // gaps and notches up to two cells wide are taken in: no fences back to back
+  const wide = new Set([...inner, ...around(inner)]), edge = around(wide);
+  for (const k of wide) if (!inner.has(k) && !ROUND.some(([dx, dy]) => edge.has(key(spot(k)[0] + dx, spot(k)[1] + dy)))) add(k);
+  /** The piece of fence of a cell of the ring; null: no piece has that shape. */
+  const piece = (k: string): { name: string; turn: number } | null => {
+    const [x, y] = spot(k);
+    const at = SIDES.flatMap(([dx, dy], i) => inner.has(key(x + dx, y + dy)) ? [i] : []);
+    const corners = [[1, -1], [1, 1], [-1, 1], [-1, -1]].flatMap(([dx, dy], i) => inner.has(key(x + dx, y + dy)) ? [i] : []);
+    const touches = (corner: number, side: number) => corner === side || (corner + 1) % 4 === side;
+    if (at.length === 1) return corners.every((c) => touches(c, at[0])) ? { name: "FenceWall", turn: at[0] } : null;
+    if (at.length === 2) {
+      const d = [0, 1, 2, 3].find((d) => at.includes(d) && at.includes((d + 1) % 4));
+      return d !== undefined && !corners.includes((d + 2) % 4) ? { name: "FenceCornerInner", turn: d } : null;
+    }
+    return !at.length && corners.length === 1 ? { name: "FenceCorner", turn: (corners[0] + 2) % 4 } : null;
+  };
+  for (let more = true; more;) {
+    more = false;
+    for (const k of around(inner)) if (!piece(k) && add(k)) more = true;
+  }
+  const ring = [...around(inner)].flatMap((k) => {
+    const p = !yard.isBlocked(...spot(k)) && piece(k);
+    return p ? [{ k, x: spot(k)[0], y: spot(k)[1], ...p }] : [];
+  });
+  // gates: on each side the farthest way out, and where a road runs along
+  const gates = new Set<string>();
+  const walls = ring.filter((t) => t.name === "FenceWall");
+  SIDES.forEach((_, out) => {
+    const [dx, dy] = SIDES[out];
+    const side = walls.filter((t) => (t.turn + 2) % 4 === out).sort((a, b) => b.x * dx + b.y * dy - a.x * dx - a.y * dy || Math.abs(a.x) + Math.abs(a.y) - Math.abs(b.x) - Math.abs(b.y));
+    const way = side.find((t) => ways.has(t.k)), by = side.find((t) => road(t.x + dx, t.y + dy));
+    for (const t of [way, by]) if (t) gates.add(t.k);
+  });
+  if (!gates.size && walls[0]) gates.add(walls[0].k);
+  return {
+    ground: [...inner].filter((k) => !built.has(k) && !ways.has(k)).map((k) => ({ x: spot(k)[0], y: spot(k)[1] })),
+    fence: ring.map(({ k, x, y, name, turn }) => ({ x, y, name: gates.has(k) ? "FenceGate" : name, turn })),
+  };
+}

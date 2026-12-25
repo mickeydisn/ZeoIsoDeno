@@ -607,8 +607,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   for (const b of rules.builds) {
     for (const k of b.grows?.kinds ?? []) {
       const of = k.gives?.work && rules.builds.find((q) => q.id === k.gives!.work!.build);
-      // the relay is of age 2: a growing depot of age 1 already takes carriers, and its own age is checked without it
-      if (k.gives?.work && (!of || of.grows) && !(!of && k.gives.work.build === "relay")) r.bad(`build ${b.id}`, `kind "${k.id}" works as "${k.gives.work.build}", which is not a building that works`);
+      if (k.gives?.work && (!of || of.grows)) r.bad(`build ${b.id}`, `kind "${k.id}" works as "${k.gives.work.build}", which is not a building that works`);
       else if (k.gives?.work?.worked && of && of.role !== "table") r.bad(`build ${b.id}`, `kind "${k.id}": \`worked\` is for a craft table, not "${of.id}"`);
     }
     for (const k of b.grows?.kinds ?? []) if (k.unlock && !unlockIds.has(k.unlock)) r.bad(`build ${b.id}`, `kind "${k.id}" needs "${k.unlock}", which does not exist`);

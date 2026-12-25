@@ -1,3 +1,4 @@
+import { groveOf } from "./growing.ts";
 /**
  * The citizens: they arrive when there is a fire and a free bed, take a post that a path
  * links to their hut and to a depot, then go, pick, carry and drop, again and again.
@@ -527,6 +528,12 @@ function pickPlant(c: Ctx, post: Placed, ex: ExtractorDef, cit: Citizen) {
       return { x: Math.round(mid.x + (p.x - mid.x) * t), y: Math.round(mid.y + (p.y - mid.y) * t) };
     })).length;
   let alive: ReturnType<typeof plantsOf>["alive"] = [], coming = false, free: typeof alive[number] | undefined;
+  // a part takes first what grows on the plantations of its own building
+  const of = post.part && c.s.placed.find((q) => q.id === post.part!.of), plots = of ? new Set(groveOf(of).map((t) => tileKey(t.x, t.y))) : null;
+  if (plots?.size) {
+    const own = plantsOf(c, post, ex).alive.find((p) => plots.has(tileKey(p.x, p.y)) && !taken.has(tileKey(p.x, p.y)));
+    if (own) return own;
+  }
   for (let radius = Math.min(own, ex.radius);; radius = Math.min(radius * 2, ex.radius)) {
     ({ alive, coming } = plantsOf(c, post, { ...ex, radius }));
     free = alive.find((p) => !taken.has(tileKey(p.x, p.y)) && dry(p));

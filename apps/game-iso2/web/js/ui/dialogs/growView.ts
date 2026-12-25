@@ -59,6 +59,7 @@ export function gives(rules: Rules, k: GrowKind): string {
   if (work?.worked && k.text) return k.text;
   const made = def?.extractor?.item ?? def?.workshop?.out[0]?.id;
   return [
+    work?.porters ? `+${work.porters} porteurs` : "",
     workers ? `+${workers} travailleur${workers > 1 ? "s" : ""}` : "",
     def ? made ? nameOf(rules, made) : def.name : "",
     work?.radius ? `portée +${work.radius}` : "",

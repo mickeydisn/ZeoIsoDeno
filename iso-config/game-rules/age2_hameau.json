@@ -1448,7 +1448,7 @@
           {
             "id": "field",
             "name": "Champ de blé",
-            "text": "Sème le blé des réserves. Chaque agrandissement : 3 cases plus loin.",
+            "text": "Le blé des réserves pousse sur ses cases. Chaque agrandissement ajoute des cases.",
             "target": "field",
             "bias": "radial",
             "targetFirst": true,
@@ -1456,7 +1456,7 @@
             "cost": [{ "id": "wood", "n": 5 }, { "id": "rope", "n": 1 }],
             "seconds": 10,
             "unlock": "semailles",
-            "gives": { "work": { "build": "field", "radius": 3 } }
+            "gives": { "work": { "build": "field" }, "grove": true }
           },
           {
             "id": "reaper",
@@ -1585,23 +1585,23 @@
         "tiers": [
           {
             "upTo": 3,
-            "most": { "yard": 2, "worker": 1, "granary": 2, "relay": 1, "bench": 2, "lamp": 1, "well": 1 }
+            "most": { "yard": 2, "reserve": 2, "granary": 2, "relay": 1, "bench": 2, "lamp": 1, "well": 1 }
           },
           {
             "upTo": 12,
-            "most": { "yard": 5, "worker": 3, "granary": 6, "relay": 1, "bench": 4, "lamp": 3, "well": 1 }
+            "most": { "yard": 5, "reserve": 6, "granary": 4, "relay": 2, "bench": 4, "lamp": 3, "well": 1 }
           },
           {
             "upTo": 24,
-            "most": { "yard": 9, "worker": 6, "granary": 12, "relay": 1, "bench": 8, "lamp": 6, "well": 2 }
+            "most": { "yard": 9, "reserve": 10, "granary": 8, "relay": 4, "bench": 8, "lamp": 6, "well": 2 }
           },
           {
             "upTo": 36,
             "most": {
               "yard": 12,
-              "worker": 9,
-              "granary": 18,
-              "relay": 2,
+              "reserve": 14,
+              "granary": 12,
+              "relay": 6,
               "bench": 10,
               "lamp": 8,
               "well": 3
@@ -1621,41 +1621,42 @@
             "seconds": 6
           },
           {
-            "id": "worker",
-            "name": "Travailleurs",
-            "text": "Une tuile pour un travailleur : une personne de plus au travail dans le bâtiment.",
-            "target": "worker",
+            "id": "reserve",
+            "name": "Réserve",
+            "text": "Des piles pour les choses simples (âge 1) : 40 pièces (2 piles) de plus.",
+            "target": "reserve",
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 2 }],
-            "seconds": 8,
-            "gives": { "workers": 1 }
+            "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 1 }],
+            "seconds": 10,
+            "gives": { "capacity": 40, "storeAge": 1 },
+            "perYard": 2
           },
           {
             "id": "granary",
             "name": "Grenier",
-            "text": "Un grenier : 100 pièces (5 piles) de plus en réserve. Deux par cour, et un.",
+            "text": "Un grenier pour tout ce qu’on sait faire (âges 1 et 2) : 100 pièces (5 piles) de plus.",
             "target": "granary",
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }],
             "seconds": 16,
-            "gives": { "capacity": 100 },
+            "gives": { "capacity": 100, "storeAge": 2 },
             "perYard": 2
           },
           {
             "id": "relay",
             "name": "Relais de porteurs",
-            "text": "Des porteurs qui partent d’ici. Il faut des travailleurs.",
+            "text": "Deux porteurs de plus qui partent d’ici.",
             "target": "relay",
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 2 }],
             "seconds": 12,
-            "gives": { "work": { "build": "relay" } }
+            "gives": { "work": { "build": "relay", "porters": 2 } }
           },
           {
             "id": "bench",
@@ -1694,7 +1695,8 @@
             "gives": { "work": { "build": "village_well" } }
           }
         ]
-      }
+      },
+      "storeAge": 2
     }
   ],
   "objectives": [
