@@ -5,7 +5,7 @@
  */
 import { isObject } from "../core/json.ts";
 import type { Reader } from "./rulesReader.ts";
-import type { BuildDef, Placed, Stack } from "./types.ts";
+import type { BuildDef, Placed, Stack, ExtractorDef } from "./types.ts";
 
 /** What the rules say: the bonus of levels 2 and 3 for each family, and the builds that stop sooner. */
 export interface LevelRules {
@@ -91,8 +91,14 @@ export const nextLevel = (def: BuildDef | undefined, p: Placed): BuildLevel | un
 /** 1, or 1.25 / 1.5 for a post or a workshop that rose. */
 export const levelSpeed = (def: BuildDef | undefined, p: Placed): number => {
   const l = current(def, p);
-  return l?.gain === "speed" ? 1 + l.bonus : 1;
+  return (l?.gain === "speed" ? 1 + l.bonus : 1) * (1 + (p.part?.speed ?? 0));
 };
+
+/** The extractor of a post as it stands: a part of a growing building reaches farther with its units. */
+export function extractorOf(def: BuildDef | undefined, p: Placed | undefined): ExtractorDef | undefined {
+  const ex = def?.extractor;
+  return ex && p?.part?.radius ? { ...ex, radius: ex.radius + p.part.radius } : ex;
+}
 
 /** Pieces a depot holds, with its level. */
 export const capacityOf = (def: BuildDef | undefined, p: Placed): number => {

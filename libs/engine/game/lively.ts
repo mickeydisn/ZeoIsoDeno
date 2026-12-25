@@ -30,7 +30,7 @@ function sparePlaces(c: Ctx): Placed[] {
   return jobsOf(c).filter((p) => {
     if (p.conf?.crew !== undefined || p.empty) return false;
     const crew = crewOf(c.s, p);
-    return crew.length > 0 && crew.length < placesOf(buildOf(c.rules, p.build)!) && !crew.some((z) => z.why);
+    return crew.length > 0 && crew.length < placesOf(buildOf(c.rules, p.build)!, p) && !crew.some((z) => z.why);
   });
 }
 

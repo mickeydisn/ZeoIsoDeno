@@ -12,7 +12,7 @@
  * Older formats: `MIGRATIONS[v]` turns a save of version v into version v + 1. Add one there
  * each time STATE_VERSION grows, and the old saves keep loading.
  */
-import type { GrowCell, GrowState } from "./growTypes.ts";
+import type { GrowCell, GrowState, GrowPart } from "./growTypes.ts";
 import type { CityState } from "./lifeTypes.ts";
 import { savedCitizen } from "./saveCitizens.ts";
 import { savedLife, savedSite } from "./lifeSave.ts"; // life systems
@@ -143,6 +143,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       id: e.id,
       build: e.build,
       ...(e.grow !== undefined ? savedGrow(e.grow) : {}),
+      ...(e.part !== undefined ? savedPart(e.part) : {}),
       x: e.x,
       y: e.y,
       r: isNum(e.r) ? e.r : 0,
@@ -171,6 +172,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     });
   }
   const placedIds = new Set(placed.map((p) => p.id));
+  for (const p of placed) if (p.part && !placedIds.has(p.part.of)) delete p.part; // its building is gone: it stands alone
 
   // citizens
   const citizens: Citizen[] = [];
@@ -320,6 +322,13 @@ export function parse(text: string): { state: GameState | null; problems: string
     }
   }
   return { state, problems };
+}
+
+/** A part of a growing building (its parent is looked for once every building is read). */
+function savedPart(raw: unknown): { part?: GrowPart } {
+  if (!isObject(raw) || !isNum(raw.of) || typeof raw.kind !== "string" || !isNum(raw.n) || raw.n < 1) return {};
+  const more = Object.fromEntries((["radius", "places", "speed"] as const).flatMap((k) => isNum(raw[k]) && (raw[k] as number) > 0 ? [[k, raw[k] as number]] : []));
+  return { part: { of: raw.of, kind: raw.kind, n: Math.floor(raw.n), ...more } };
 }
 
 /** A growing building of a save: odd cells are dropped, an odd whole is forgotten (the building grows its start anew). */

@@ -32,6 +32,10 @@ export interface GrowPart {
   kind: string;
   /** Units grown of that kind. */
   n: number;
+  /** What the further units add, in all (from the kind's `gives.work`, kept up to date). */
+  radius?: number;
+  places?: number;
+  speed?: number;
 }
 
 /** One kind of growth offered by a build: a grow phase of its config, with a price. In the rules, `BuildDef.grows.kinds`. */
@@ -63,6 +67,8 @@ export interface GrowKind {
 export interface GrowTier {
   upTo: number;
   most: Record<string, number>;
+  /** Units of the kinds that work (`gives.work`), all together, at most. */
+  working?: number;
 }
 
 /** `BuildDef.grows`: this build is a growing building. */

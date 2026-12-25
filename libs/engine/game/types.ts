@@ -983,6 +983,8 @@ export type GameEvent =
   | { type: "built"; id: number; build: string }
   | { type: "dismantled"; id: number; build: string }
   | { type: "groundChanged"; n: number }
+  | { type: "partOpened"; id: number; of: number; kind: string }
+  | { type: "partGrown"; id: number; of: number; kind: string; n: number }
   | { type: "growOrdered"; id: number }
   | { type: "growReady"; id: number; ask: GrowAsk }
   | { type: "grown"; id: number; refunded: { kind: string; n: number }[] }

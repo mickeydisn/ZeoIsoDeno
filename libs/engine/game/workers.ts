@@ -17,7 +17,7 @@ import type { Ctx } from "./ctx.ts";
 import { freeHelper, helpAtWork, moveNear, stroll } from "./lively.ts";
 import { gearFactor } from "./tools.ts";
 import { crewSkill, stepTrades } from "./skills.ts";
-import { levelSpeed } from "./levels.ts";
+import { extractorOf, levelSpeed } from "./levels.ts";
 import { findHaul, stepHauler } from "./builders.ts";
 import { stepFar } from "./far.ts";
 import { nightFactor } from "./light.ts";
@@ -297,7 +297,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       return stepPorter(c, cit, dt);
     case "gather": {
       const post = cit.job === null ? undefined : placedOf(s, cit.job);
-      const ex = post && buildOf(c.rules, post.build)?.extractor;
+      const ex = post && extractorOf(buildOf(c.rules, post.build), post);
       if (!post || !ex || isOff(post)) return release(c, cit);
       if (cit.quit && !(cit.carry && cit.carry.n > 0)) return release(c, cit); // the crew was cut: leaves with empty hands
       if (post.supply !== null && post.supply < ex.need) {
@@ -382,7 +382,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
     }
     case "toPlant": {
       const post = cit.job === null ? undefined : placedOf(s, cit.job);
-      const ex = post && buildOf(c.rules, post.build)?.extractor;
+      const ex = post && extractorOf(buildOf(c.rules, post.build), post);
       if (!post || !ex || isOff(post)) return release(c, cit);
       cit.timer += dt;
       if (!walk(c, cit, dt)) return;
@@ -393,7 +393,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
     }
     case "cut": {
       const post = cit.job === null ? undefined : placedOf(s, cit.job);
-      const ex = post && buildOf(c.rules, post.build)?.extractor;
+      const ex = post && extractorOf(buildOf(c.rules, post.build), post);
       if (!post || !ex || isOff(post)) return release(c, cit);
       cit.timer += dt;
       if (cit.timer < pieceSeconds(c, ex, post) - backSeconds(c, cit, post)) return;

@@ -73,7 +73,9 @@ function doorsAt(g: GraphIndex, p: Placed): number[] {
   let d = g.doors.get(p.id);
   if (!d) {
     const grid = gridOf(g);
-    g.doors.set(p.id, d = doorsOf(g.paths!, p).map((k) => grid.id.get(k)!));
+    // a part of a growing building is reached by the doors of the whole
+    const host = p.part ? g.buildings.get(p.part.of) ?? p : p;
+    g.doors.set(p.id, d = doorsOf(g.paths!, host).map((k) => grid.id.get(k)!));
   }
   return d;
 }

@@ -31,6 +31,7 @@ const isMonument = (d: BuildDef) => !!(d.stages || d.aura || d.near || d.ageUp !
 
 /** The builds this one may become: by upgrade, or by reconversion when its vein is empty. */
 function targets(rules: Rules, p: Placed, kind: "upgrade" | "reconvert"): string[] {
+  if (p.part) return []; // a part of a growing building is not changed alone
   const def = buildOf(rules, p.build);
   if (!def || !p.built || isMonument(def)) return [];
   if (kind === "upgrade") return def.upgrades ?? [];
@@ -123,6 +124,7 @@ export interface BuildingAction {
 
 /** What the next level of a building asks, or why it cannot rise now; null when it has none left. */
 export function levelOffer(s: GameState, rules: Rules, p: Placed): { next: BuildLevel; why: Why | null } | null {
+  if (p.part) return null;
   const def = buildOf(rules, p.build);
   const next = nextLevel(def, p);
   if (!next || !p.built) return null;

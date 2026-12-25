@@ -1518,7 +1518,8 @@
     "grow_full": "Ce bâtiment ne peut pas dépasser {n} agrandissements.",
     "grow_locked": "« {name} » demande encore une recherche.",
     "grow_ratio": "Ajoute d'abord {kinds} pour continuer.",
-    "grow_start": "Commence par {kinds}."
+    "grow_start": "Commence par {kinds}.",
+    "part_of": "Cette partie se démolit avec « {name} »."
   },
   "biomes": [
     {

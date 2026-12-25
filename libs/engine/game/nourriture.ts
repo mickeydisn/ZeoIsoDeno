@@ -6,6 +6,7 @@
  *  - `withFarm`      the world view of the page plus the planted plants and the game animals;
  *  - `stepNurseries` the nurseries put seeds in the ground (trees, wheat).
  */
+import { extractorOf } from "./levels.ts";
 import { createRng } from "../core/rng.ts";
 import { fieldPace } from "./weather.ts";
 import type { Ctx } from "./ctx.ts";
@@ -242,7 +243,7 @@ export function stepRegrowth(c: Ctx, dt: number) {
   if (!c.view?.near) return;
   for (const p of s.placed) {
     if (!p.built || !p.empty) continue;
-    const ex = rules.builds.find((b) => b.id === p.build)?.extractor;
+    const ex = extractorOf(rules.builds.find((b) => b.id === p.build), p);
     const pace = ex?.regrowPerMin ?? ex?.restPerMin;
     if (!ex || !pace || p.empty !== goneCode(ex)) continue;
     const mid = centerOf(p);

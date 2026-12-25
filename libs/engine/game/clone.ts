@@ -22,6 +22,7 @@ function placed(p: Placed): Placed {
   if (p.due) q.due = stack(p.due);
   if (p.conf) q.conf = structuredClone(p.conf);
   // its cells and tiles are replaced, never changed in place; the order is filled as time passes
+  if (p.part) q.part = { ...p.part };
   if (p.grow) q.grow = { ...p.grow, ...(p.grow.order ? { order: { ...p.grow.order, got: stack(p.grow.order.got) } } : {}) };
   return q;
 }

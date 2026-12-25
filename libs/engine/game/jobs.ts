@@ -2,6 +2,7 @@
  * Jobs: which building a citizen without work takes (a post, a workshop, a relay), the reserves
  * a post delivers to, and why a citizen cannot take a job.
  */
+import { extractorOf } from "./levels.ts";
 import type { Ctx } from "./ctx.ts";
 import { buildOf, goneCode, goneWhy } from "./rules.ts";
 import { accepts, crewOf, isOff, priorityOf, wantedOf } from "./conf.ts";
@@ -51,7 +52,7 @@ export function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | {
   const def = buildOf(c.rules, post.build)!;
   if (spanBetween(c, cit.home, post.id) === null) return { why: why("no_path_home", { build: def.name }) };
   if (def.role !== "post") return { depot: null };
-  const ex = def.extractor!;
+  const ex = extractorOf(def, post)!;
   if (post.supply !== null && post.supply < ex.need) return { why: why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need }) };
   const gone = goneCode(ex); // a seed on its way keeps the plant post waiting
   if (post.empty === gone && !ex.restPerMin && !(gone === "plants_gone" && seedComing(c, centerOf(post), ex.radius, ex.item))) return { why: goneWhy(c.rules, ex) };

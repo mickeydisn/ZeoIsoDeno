@@ -15,8 +15,11 @@ import type { BuildConf, BuildConfSet, BuildDef, Citizen, GameState, Placed, Rul
 const WORKING = ["post", "workshop", "relay", "school"];
 
 /** How many citizens can work at a building at the same time. */
-export const placesOf = (def: BuildDef): number =>
-  def.robots ? 0 : def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.workshop ? 1 : def.shop ? 2 : 0);
+export const placesOf = (def: BuildDef, p?: Placed): number =>
+  def.robots ? 0 : (def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.workshop ? 1 : def.shop ? 2 : 0)) + (p?.part?.places ?? 0);
+
+/** The people wanted when the player said nothing: one (a relay: all its places), and those a part has grown. */
+const usualOf = (def: BuildDef, p: Placed): number => def.role === "relay" ? placesOf(def, p) : Math.min(1 + (p.part?.places ?? 0), placesOf(def, p));
 
 /** The citizens working at the building `p` (a carrier has its relay as its job too). */
 export const crewOf = (s: GameState, p: Placed): Citizen[] => s.citizens.filter((z) => z.job === p.id && !z.stuck);
@@ -26,13 +29,12 @@ export const carriers = (s: GameState): Citizen[] => (s.robots ? [...s.citizens,
 
 /** How many people are wanted at `p`: what the player set, else one (a relay: all its places), never more than the places. */
 export function wantedOf(def: BuildDef, p: Placed): number {
-  const places = placesOf(def);
-  return Math.min(places, p.conf?.crew ?? (def.role === "relay" ? places : Math.min(1, places)));
+  return Math.min(placesOf(def, p), p.conf?.crew ?? usualOf(def, p));
 }
 
 /** The same as the player sees it: where people help by themselves, those who are here (`here`) count too. */
 export const askedOf = (rules: Rules, def: BuildDef, p: Placed, here: number): number =>
-  rules.settings.lively && p.conf?.crew === undefined ? Math.min(placesOf(def), Math.max(wantedOf(def, p), here)) : wantedOf(def, p);
+  rules.settings.lively && p.conf?.crew === undefined ? Math.min(placesOf(def, p), Math.max(wantedOf(def, p), here)) : wantedOf(def, p);
 
 /** Each person after the first counts for 80 % of one: two at a workshop make it 1.8 times faster. */
 export const crewFactor = (n: number): number => (n > 1 ? 1 + 0.8 * (n - 1) : Math.max(n, 0));
@@ -97,7 +99,7 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
   }
   if ("crew" in set && set.crew !== undefined) {
     if (!WORKING.includes(def.role)) return notFor(def);
-    const places = placesOf(def), normal = def.role === "relay" ? places : Math.min(1, places);
+    const places = placesOf(def, p), normal = usualOf(def, p);
     if (set.crew === null) delete conf.crew;
     else if (typeof set.crew !== "number" || !Number.isInteger(set.crew) || set.crew < 0) return { code: "unknown", vars: {} };
     else if (set.crew > places) return { code: "crew_too_big", vars: { build: def.name, n: places } };

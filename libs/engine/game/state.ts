@@ -44,6 +44,7 @@ import { gesture, hammerFactor, postOffer } from "./tools.ts";
 import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
 import { supplyAround } from "./supply.ts";
 import { made, prune, unused, used } from "./stats.ts";
+import { extractorOf } from "./levels.ts";
 import { applyConf, crewOf, isOff, placesOf, pruneFlow, wantedOf } from "./conf.ts";
 import { takesHands } from "./handHelp.ts";
 import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
@@ -591,7 +592,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
   if (!finite(a.x, a.y, a.r)) throw new Refusal("unknown");
   if (!availableBuilds(s, rules).some((b) => b.id === def.id)) throw new Refusal("age_low", { build: def.name });
   if (def.extractor && oreLocked(s, rules, def.extractor.item)) throw new Refusal("ore_unknown");
-  if (def.max !== undefined && s.placed.filter((p) => p.build === def.id).length >= def.max) {
+  if (def.max !== undefined && s.placed.filter((p) => p.build === def.id && !p.part).length >= def.max) {
     throw new Refusal("too_many", { build: def.name, n: def.max });
   }
   if (a.plan) reach = false; // a ghost may be planned anywhere
@@ -683,8 +684,9 @@ function stamp(c: Ctx, ids: number[], dx: number, dy: number) {
   dx = Math.round(dx);
   dy = Math.round(dy);
   if (dx === 0 && dy === 0) throw new Refusal("unknown");
-  const from = [...new Set(ids)].map((id) => placedOf(s, id));
-  if (from.some((p) => !p || !p.built)) throw new Refusal("unknown");
+  // the parts of a growing building are not copied on their own
+  const from = [...new Set(ids)].map((id) => placedOf(s, id)).filter((p) => !p?.part);
+  if (!from.length || from.some((p) => !p || !p.built)) throw new Refusal("unknown");
   const src = from as Placed[];
   // the player stands near the new quarter
   let mx = 0, my = 0;
@@ -805,20 +807,20 @@ function assign(c: Ctx, id: number, postId: number) {
   const cit = s.citizens.find((z) => z.id === id);
   const post = placedOf(s, postId);
   const def = post && buildOf(rules, post.build);
-  if (!cit || !post || !def || !post.built || placesOf(def) < 1 || isOff(post)) throw new Refusal("unknown");
+  if (!cit || !post || !def || !post.built || placesOf(def, post) < 1 || isOff(post)) throw new Refusal("unknown");
   const crew = crewOf(s, post).filter((z) => z !== cit);
-  if (crew.length >= placesOf(def)) throw new Refusal("post_full", { build: def.name, n: placesOf(def) });
+  if (crew.length >= placesOf(def, post)) throw new Refusal("post_full", { build: def.name, n: placesOf(def, post) });
   if (!route(s, cit.home, post.id, rules, c.view)) throw new Refusal("no_path_home", { build: def.name });
   if (cit.job !== null && cit.job !== post.id) release(c, cit);
   if (cit.job !== post.id) {
-    const ex = def.extractor;
+    const ex = extractorOf(def, post);
     takeJob(c, cit, post, ex ? bestDepotAny(c, post.id, ex.item) : null);
   }
   delete cit.quit;
   cit.pinned = true;
   // one more person is wanted here now (the crew the player asked for may be smaller)
   if (crewOf(s, post).length > wantedOf(def, post)) {
-    const normal = def.role === "relay" ? placesOf(def) : Math.min(1, placesOf(def));
+    const normal = def.role === "relay" ? placesOf(def, post) : Math.min(1 + (post.part?.places ?? 0), placesOf(def, post));
     const crewNow = crewOf(s, post).length;
     if (crewNow === normal) delete post.conf?.crew;
     else (post.conf ??= {}).crew = crewNow;
@@ -841,6 +843,7 @@ function dismantle(c: Ctx, id: number, earth?: [number, number, number | null][]
   const p = placedOf(s, id);
   const def = p && buildOf(rules, p.build);
   if (!p || !def || def.salvage) throw new Refusal("unknown"); // a wreck is searched, not taken back
+  if (p.part) throw new Refusal("part_of", { name: buildOf(rules, placedOf(s, p.part.of)?.build ?? "")?.name ?? "" });
   if (s.player && dist(s.player, centerOf(p)) > rules.settings.placeReach) throw new Refusal("far", { n: rules.settings.placeReach });
   if (p.built && def.ageUp !== undefined) throw new Refusal("keep_totem", { build: def.name });
   if (s.citizens.some((z) => z.home === id)) throw new Refusal("lived_in", { build: def.name });
@@ -851,9 +854,11 @@ function dismantle(c: Ctx, id: number, earth?: [number, number, number | null][]
     const owed = p.due?.find((x) => x.id === st.id)?.n ?? 0;
     return { id: st.id, n: st.n - owed };
   });
-  for (const st of [...back, ...growSpent(rules, p), ...p.store, ...p.input]) if (st.n > 0) give(c, st.id, st.n);
+  // the parts of a growing building go with it, with what they hold
+  const parts = s.placed.filter((q) => q.part?.of === p.id);
+  for (const st of [...back, ...growSpent(rules, p), ...[p, ...parts].flatMap((q) => [...q.store, ...q.input])]) if (st.n > 0) give(c, st.id, st.n);
   closeViaduct(s, p);
-  s.placed = s.placed.filter((q) => q !== p); // its worker sees that the post is gone and walks home
+  s.placed = s.placed.filter((q) => q !== p && !parts.includes(q)); // its worker sees that the post is gone and walks home
   // the ground stays flat, unless the placing is being undone
   if (earth?.every(([x, y]) => finite(x, y))) giveBack(s, earth);
   c.events.push({ type: "dismantled", id, build: p.build });

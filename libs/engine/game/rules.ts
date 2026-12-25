@@ -10,7 +10,7 @@
  * Same pattern as the city config (@iso-engine/generator/city/conf.ts).
  * Pure: the editor app, the server and the game share it.
  */
-import type { GrowKind } from "./growTypes.ts";
+import type { GrowKind, GrowWork } from "./growTypes.ts";
 import { fillFrench, small } from "./french.ts";
 import { CANAL_TEXTS } from "./canalTexts.ts";
 import { BRIDGE_TEXTS, GRADE_TEXTS } from "./grade.ts";
@@ -92,6 +92,17 @@ export { Reader };
 export { pretty, formatRules } from "./rulesFormat.ts";
 
 // ---------- check ----------
+
+/** `gives.work` of a kind of growth: whose work it does, and what a further unit adds. */
+function workDef(r: Reader, raw: unknown, where: string): GrowWork {
+  const w = isObject(raw) ? raw : {};
+  return {
+    build: r.str(w.build, `${where}.build`),
+    ...(w.radius !== undefined ? { radius: r.num(w.radius, `${where}.radius`, 0, 0, 20) } : {}),
+    ...(w.places !== undefined ? { places: Math.floor(r.num(w.places, `${where}.places`, 0, 0, 5)) } : {}),
+    ...(w.speed !== undefined ? { speed: r.num(w.speed, `${where}.speed`, 0, 0, 5) } : {}),
+  };
+}
 
 export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   const r = new Reader();
@@ -258,7 +269,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
             cost: r.stacks(v.cost ?? [], `${kw}.cost`, itemIds),
             seconds: r.num(v.seconds, `${kw}.seconds`, 10, 0, 3600),
             ...(typeof v.unlock === "string" ? { unlock: v.unlock } : {}),
-            ...(gives ? { gives: { ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}) } } : {}),
+            ...(gives ? { gives: { ...(gives.work !== undefined ? { work: workDef(r, gives.work, `${kw}.gives.work`) } : {}), ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}) } } : {}),
           }];
         }),
       };
@@ -277,9 +288,11 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
             if (!kinds.some((q) => q.id === id)) wrong(`${tw}.most`, `unknown kind "${id}"`);
             else most[id] = Math.floor(r.num(n, `${tw}.most.${id}`, max, 0, 200));
           }
-          const room = kinds.reduce((sum, q) => sum + (q.unlock ? 0 : most[q.id] ?? max), 0);
+          const open = (working: boolean) => kinds.reduce((sum, q) => sum + (q.unlock || !q.gives?.work === working ? 0 : most[q.id] ?? max), 0);
+          const room = open(false) + Math.min(open(true), Math.floor(Number(t.working ?? max)));
           if (room < upTo) wrong(tw, `cannot be filled: the kinds open from the start allow ${room} of ${upTo}`);
-          return { upTo, most };
+          const working = t.working === undefined ? undefined : Math.floor(r.num(t.working, `${tw}.working`, max, 0, 200));
+          return { upTo, most, ...(working !== undefined ? { working } : {}) };
         });
         if (last !== max) wrong(`${gw}.tiers`, `the last tier must reach max (${max})`);
         if (sound) b.grows.tiers = tiers;
@@ -557,6 +570,10 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     if (rec.needs !== undefined && !unlockIds.has(rec.needs)) r.bad(`recipe ${rec.id}`, `needs "${rec.needs}", which does not exist`);
   }
   for (const b of rules.builds) {
+    for (const k of b.grows?.kinds ?? []) {
+      const of = k.gives?.work && rules.builds.find((q) => q.id === k.gives!.work!.build);
+      if (k.gives?.work && (!of || of.grows)) r.bad(`build ${b.id}`, `kind "${k.id}" works as "${k.gives.work.build}", which is not a building that works`);
+    }
     for (const k of b.grows?.kinds ?? []) if (k.unlock && !unlockIds.has(k.unlock)) r.bad(`build ${b.id}`, `kind "${k.id}" needs "${k.unlock}", which does not exist`);
   }
   // the researches that a research needs must exist, and not loop

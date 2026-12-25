@@ -7,7 +7,7 @@
  * Pure: it only reads the state. The numbers are measured over the last minute
  * (`settings.windowSeconds`), not promised by the rules.
  */
-import { capacityOf, levelSpeed } from "./levels.ts";
+import { capacityOf, extractorOf, levelSpeed } from "./levels.ts";
 import { count } from "./inventory.ts";
 import { centerOf, newGraphIndex, route, tileKey } from "./graph.ts";
 import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rules.ts";
@@ -162,9 +162,9 @@ function buildingFlow(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn, v
   const def = buildOf(rules, p.build);
   // machines: a warning that does not stop the building (short of power, a jam at its door)
   const warn = core.status === "ok" && !core.why ? powerWhy(s, rules, p) ?? jamWhy(s, rules, p) ?? seamWhy(rules, def, core.left?.pieces) : null;
-  const next = def?.extractor?.vein && p.built && view?.near ? nextVein(s, rules, p, def.extractor, view) : null;
+  const next = def?.extractor?.vein && p.built && view?.near ? nextVein(s, rules, p, extractorOf(def, p)!, view) : null;
   const f: BuildingFlow = { ...core, ...(warn ? { why: warn } : {}), ...(next ? { next } : {}) };
-  if (!def || !p.built || placesOf(def) < 1) return f;
+  if (!def || !p.built || placesOf(def, p) < 1) return f;
   const workers = s.citizens.filter((z) => z.job === p.id).length, wanted = wantedOf(def, p);
   const out: BuildingFlow = { ...f, workers, wanted };
   if (wanted > workers && !p.conf?.off && s.citizens.length > 0 && s.citizens.every((z) => z.job !== null)) {
@@ -176,7 +176,8 @@ function buildingFlow(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn, v
 
 function buildingFlowCore(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn, view?: WorldView): BuildingFlow {
   const def = buildOf(rules, p.build);
-  const left = def?.extractor && view?.near ? postLeft(s, rules, p, def.extractor, view) : undefined;
+  const ex = extractorOf(def, p);
+  const left = ex && view?.near ? postLeft(s, rules, p, ex, view) : undefined;
   const base = {
     ...(left ? { left } : {}),
     id: p.id,

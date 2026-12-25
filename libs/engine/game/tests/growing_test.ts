@@ -1,6 +1,8 @@
 /** Growing buildings: order, delivery, growth, refusal, footprint, ground, save and dismantle. */
 import { assert, assertEquals } from "@std/assert";
-import { growBlocked, growGround, growMissing, growRoom } from "../growing.ts";
+import { buildingAt, growBlocked, growGround, growMissing, growRoom } from "../growing.ts";
+import { placesOf, wantedOf } from "../conf.ts";
+import { extractorOf } from "../levels.ts";
 import { checkRules } from "../rules.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import type { GrowAsk } from "../growTypes.ts";
@@ -222,4 +224,56 @@ Deno.test("tiers: the real rules are sound, and tiers that cannot be filled are 
     assert(bad.problems.length > real.problems.length, JSON.stringify(tiers));
     assertEquals(bad.rules.builds.find((b) => b.id === "grow_timber")!.grows!.tiers, undefined);
   }
+});
+
+// a growing camp: a kind that works as the gatherer does
+const camp = { ...rules, builds: [...rules.builds, {
+  id: "camp", name: "Camp", building: "x", look: "x", role: "other", age: 1, seconds: 1, cost: [{ id: "wood", n: 2 }],
+  grows: { config: "x", max: 6, reach: 4, kinds: [
+    { id: "gather", name: "Cueilleur", target: "gatherer", steps: 1, cost: [{ id: "wood", n: 1 }], seconds: 1, gives: { work: { build: "gatherer", radius: 2, places: 1 } } },
+  ] },
+}] } as unknown as Rules;
+
+Deno.test("a kind that works: the first unit opens a part, the next ones reach farther, all goes with the building", () => {
+  const act = (s: GameState, a: Action) => reduce(s, a, camp);
+  let s = newGame(R);
+  Object.assign(s, { player: null, placed: [], paths: {} });
+  s.inventory = { ...s.inventory, size: 40 };
+  s.inventory.slots.push({ id: "wood", n: 20 });
+  s = act(s, { type: "place", build: "camp", x: 0, y: 0, r: 0, cells: [] }).state;
+  const id = s.placed[0].id;
+  s = act(s, { type: "work", id, dt: 100 }).state;
+  let r = act(s, { type: "tick", dt: 1 });
+  const ask = () => (r.events.find((e) => e.type === "growReady") as { ask: GrowAsk }).ask;
+  s = act(r.state, { type: "grown", id, answer: answer(ask()) }).state;
+  const grow = () => {
+    s = act(s, { type: "growOrder", id, units: [{ kind: "gather", n: 1 }] }).state;
+    s = act(s, { type: "deposit", id, item: "wood", n: 1 }).state;
+    r = act(s, { type: "tick", dt: 2 });
+    const done = act(r.state, { type: "grown", id, answer: answer(ask()) });
+    s = done.state;
+    return done.events;
+  };
+  assert(grow().some((e) => e.type === "partOpened"));
+  const part = () => s.placed.find((p) => p.part)!, def = camp.builds.find((b) => b.id === "gatherer")!;
+  assertEquals([part().build, part().built, part().part, part().cells], ["gatherer", true, { of: id, kind: "gather", n: 1 }, [{ x: -1, y: 0 }]]);
+  assertEquals([buildingAt(s, -1, 0)!.id, buildingAt(s, 0, 0)!.id], [part().id, id]);
+  assert(grow().some((e) => e.type === "partGrown" && e.n === 2));
+  assertEquals([s.placed.length, part().cells.length, part().part!.n], [2, 2, 2]);
+  assertEquals([extractorOf(def, part())!.radius, placesOf(def, part()), wantedOf(def, part())], [def.extractor!.radius + 2, placesOf(def) + 1, 2]);
+  // its own parts are no obstacle to it
+  assert(!growBlocked(s, camp, undefined, id).includes("-1,0"));
+  const back = parse(serialize(s));
+  assertEquals([back.problems, back.state!.placed[1].part], [[], part().part]);
+  assertEquals((act(s, { type: "dismantle", id: part().id }).events[0] as { reason: string }).reason, "part_of");
+  part().store.push({ id: "wood", n: 3 });
+  const before = have(s, "wood");
+  const gone = act(s, { type: "dismantle", id }).state;
+  assertEquals([gone.placed, have(gone, "wood") - before], [[], 2 + 2 + 3]);
+});
+
+Deno.test("tiers: the kinds that work are limited together", () => {
+  const g = { ...tiered, kinds: [...tiered.kinds, { id: "a", name: "A", target: "a", steps: 1, cost: [], seconds: 1, gives: { work: { build: "a" } } }, { id: "b", name: "B", target: "b", steps: 1, cost: [], seconds: 1, gives: { work: { build: "b" } } }], tiers: [{ upTo: 6, most: {}, working: 1 }] };
+  assertEquals(growRoom(g, [], [{ kind: "a", n: 1 }, { kind: "b", n: 1 }]).refused, { at: 1, kind: "b", why: "ratio" });
+  assertEquals([growRoom(g, [], [{ kind: "a", n: 1 }]).next, growRoom(g, []).working], [["rooms", "yard"], { count: 0, limit: 1 }]);
 });

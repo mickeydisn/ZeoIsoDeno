@@ -54,7 +54,7 @@ const planUnlocked = (c: Ctx) => c.s.unlocks.some((id) => c.rules.unlocks.find((
 export function savePlan(c: Ctx, name: string, ids: number[], hooks: LayHooks) {
   if (!planUnlocked(c)) hooks.refuse("need_plan");
   const title = typeof name === "string" ? name.trim().slice(0, 30) : "";
-  const src = Array.isArray(ids) ? [...new Set(ids)].map((id) => c.s.placed.find((p) => p.id === id)) : [];
+  const src = Array.isArray(ids) ? [...new Set(ids)].map((id) => c.s.placed.find((p) => p.id === id)).filter((p) => !p?.part) : [];
   if (!title || !src.length || src.length > 60 || src.some((p) => !p || !p.built)) hooks.refuse("unknown");
   const list = src as Placed[];
   const xs = list.flatMap((p) => p.cells.map((k) => k.x)), ys = list.flatMap((p) => p.cells.map((k) => k.y));
