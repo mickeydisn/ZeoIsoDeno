@@ -89,7 +89,7 @@ export class SceneClient {
     const v = this.camera.view, key = `${v.x} ${v.y} ${v.z} ${v.zoom} ${v.turn} ${this.player}`;
     if (key === this.viewSent) return;
     this.viewSent = key;
-    this.send("view", { ...v, player: this.player });
+    this.send("view", { ...v, player: this.player, calm: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches });
   }
 
   /** Window px of a point of the land; `up`: px at zoom 1 above its ground. */

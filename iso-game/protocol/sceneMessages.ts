@@ -49,6 +49,8 @@ export interface SceneToWorker {
   view: IsoView & {
     /** Id of the player's sprite: the buildings in front of it become half transparent. */
     player?: string;
+    /** The player asked for less motion: a turn of the view is shown at once. */
+    calm?: boolean;
   };
   /** Things to draw, changes only. */
   scene: SceneChange;

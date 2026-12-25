@@ -33,7 +33,6 @@ export class SceneList {
   setTurn(turn: number): void {
     this.turn = turn;
     for (const t of this.asked.values()) this.put(t, this.sprites.get(t.id)?.since ?? 0);
-    for (const s of this.sprites.values()) s.cell = undefined;
     this.mood = turnedMood(turn, this.askedMood);
     this.items = turnedItems(turn, this.askedItems);
   }

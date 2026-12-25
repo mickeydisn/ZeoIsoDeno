@@ -13,11 +13,12 @@ import { GroundPictures } from "./groundPictures.ts";
 import { ItemPass } from "./itemPass.ts";
 import { SceneLand } from "./land.ts";
 import { Marks } from "./marks.ts";
-import { MoodPass } from "./mood.ts";
+import { darkOf, MoodPass } from "./mood.ts";
 import { SceneList } from "./sceneList.ts";
 import { SceneScreen } from "./screen.ts";
 import type { SceneSheets } from "./sheets.ts";
 import { SpritePass } from "./spritePass.ts";
+import { TurnAnim } from "./turnAnim.ts";
 
 /** Behind the land (nothing is ever seen there but the first moments). */
 const EMPTY = "#22303a";
@@ -40,6 +41,12 @@ export class SceneDrawer {
   private view: IsoView = { x: 0, y: 0, z: 0, zoom: 1 };
   private player: string | undefined;
   private turn = 0;
+  private turning = new TurnAnim();
+  /** The player put over the turning pictures. */
+  private alone = new OffscreenCanvas(1, 1);
+  /** A picture is on the screen: there is something to turn from. */
+  private shown = false;
+  private bare = false;
   private ratio = 1;
   private dirty = true;
   private last = 0;
@@ -72,9 +79,10 @@ export class SceneDrawer {
     this.ratio = ratio;
     this.dirty = true;
   }
-  look(view: IsoView & { player?: string }): void {
+  /** `calm`: the player wants no moves on the screen. */
+  look(view: IsoView & { player?: string; calm?: boolean }): void {
     const turn = view.turn ?? 0;
-    if (turn !== this.turn) this.turnTo(turn);
+    if (turn !== this.turn) this.turnTo(turn, !view.calm);
     // from here on everything is in the turned view
     const [x, y] = turnPoint(turn, view.x, view.y);
     this.view = turn ? { ...view, x, y, turn: 0 } : view;
@@ -83,7 +91,15 @@ export class SceneDrawer {
     this.dirty = true;
   }
   /** A quarter turn: the same land and the same things, seen from another side. */
-  private turnTo(turn: number): void {
+  private turnTo(turn: number, move: boolean): void {
+    if (move && this.shown) {
+      // the picture of before, without the player: never shown as it is, the turning one takes its place at once
+      this.bare = true, this.dirty = true;
+      this.frame(performance.now());
+      this.bare = false;
+      const way = (turn - this.turn + 4) % 4;
+      this.turning.start(this.canvas, way === 3 ? -1 : way);
+    } else this.turning.stop();
     this.turn = turn;
     this.land.setTurn(turn);
     this.ground.reset();
@@ -103,6 +119,8 @@ export class SceneDrawer {
   }
   /** Another land: its squares are asked again, from the new one. */
   newLand(): void {
+    this.turning.stop();
+    this.shown = false;
     this.land.reset();
     this.ground.reset();
     this.sprites.shapeChanged();
@@ -131,14 +149,15 @@ export class SceneDrawer {
     };
     ctx.fillStyle = EMPTY;
     ctx.fillRect(0, 0, screen.w, screen.h);
-    const more = this.ground.draw(ctx, screen);
+    let more = this.ground.draw(ctx, screen);
     lap("ground");
     this.marks.under(ctx, screen, list.marks.values());
     if (fx) this.effects!.keep(screen, this.ratio, list.marks, (ctx, screen) => this.marks.under(ctx, screen, list.marks.values()));
     lap("marks");
     this.items.draw(ctx, screen, list, now);
     lap("items");
-    this.sprites.draw(fx ? this.effects!.things() : ctx, screen, list, this.player, now, dt);
+    const hide = this.bare || this.turning.running ? this.player : undefined;
+    this.sprites.draw(fx ? this.effects!.things() : ctx, screen, list, this.player, now, dt, hide);
     if (fx) this.effects!.join();
     lap("sprites");
     this.mood.draw(ctx, screen, list.mood, now, this.sprites.glows);
@@ -147,8 +166,34 @@ export class SceneDrawer {
     this.marks.over(page, screen, list.marks.values(), now);
     lap("marks");
     this.pictures++;
+    this.shown = true;
+    if (this.turning.running && !this.bare) {
+      this.turning.draw(page, now, ...screen.at(this.view.x, this.view.y, this.view.z));
+      // the last one is drawn once more, with the player in it
+      this.playerOver(page, screen, now);
+      more = true;
+    }
     this.dirty = more || this.sprites.moving || this.items.moving || this.marks.moving || this.mood.moving;
     return true;
+  }
+
+  /** The player alone, upright over the turning pictures, with the dark of the hour. */
+  private playerOver(page: OffscreenCanvasRenderingContext2D, screen: SceneScreen, now: number): void {
+    const who = this.player ? this.list.sprites.get(this.player) : undefined, { alone } = this;
+    if (!who) return;
+    if (alone.width !== screen.w || alone.height !== screen.h) alone.width = screen.w, alone.height = screen.h;
+    const ctx = alone.getContext("2d")!, night = this.list.mood.night;
+    ctx.clearRect(0, 0, screen.w, screen.h);
+    this.sprites.alone(ctx, screen, who, night, now);
+    if (night > 0.01) {
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.globalAlpha = 1 - darkOf(night)[0] / 255;
+      ctx.fillStyle = "#000b30";
+      ctx.fillRect(0, 0, screen.w, screen.h);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+    }
+    page.drawImage(alone, 0, 0);
   }
 
   /** The scene did not change: only the effects move over it, and the marks are drawn again on top. */

@@ -96,7 +96,7 @@ export class SpritePass {
     this.hills.clear();
   }
 
-  draw(ctx: Ctx, screen: SceneScreen, list: SceneList, player: string | undefined, now: number, dt: number): void {
+  draw(ctx: Ctx, screen: SceneScreen, list: SceneList, player: string | undefined, now: number, dt: number, hide?: string): void {
     this.count = 0;
     this.moving = false;
     this.glows.length = 0;
@@ -111,12 +111,24 @@ export class SpritePass {
     for (const m of list.marks.values()) if (m.shape === "ghost") inSight.push(m);
     this.veil.begin(clearOf(list), inSight);
     this.landThings(screen);
-    for (const t of list.sprites.values()) this.sprite(screen, t, spot, list.mood.night, now, dt);
+    for (const t of list.sprites.values()) if (t.s.id !== hide) this.sprite(screen, t, spot, list.mood.night, now, dt);
     for (const m of list.marks.values()) {
       if (m.shape === "ghost") this.ghost(screen, m);
       else if (m.shape === "wire") this.next((m.from[0] + m.from[1] + m.to[0] + m.to[1]) / 2, 1).wire = m;
     }
     for (const key of this.before) this.thingsOf(screen, Math.floor(key / 0x100000) - 0x80000, key % 0x100000 - 0x80000);
+    this.paint(ctx, screen);
+  }
+
+  /** One sprite by itself, nothing of the land with it (after `draw`, whose picture it belongs to). */
+  alone(ctx: Ctx, screen: SceneScreen, t: SceneThingState, night: number, now: number): void {
+    this.count = 0;
+    this.sprite(screen, t, undefined, night, now, 0);
+    // the hills queued with it are left out
+    const order = this.order.subarray(0, this.count);
+    let n = 0;
+    for (const o of order) if (this.jobs[o % 0x100000].image) order[n++] = o;
+    this.count = n;
     this.paint(ctx, screen);
   }
 
