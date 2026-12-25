@@ -168,7 +168,7 @@ export class RouteTool implements RouteHand {
         ...(this.grade && !this.grade.refused ? { earth: { ...earthOf(this.grade), bridges: this.grade.bridges } } : {}),
         good: refused ? [] : on ? r!.tiles.filter((t) => !r!.bad.some((b) => b.tile.x === t.x && b.tile.y === t.y)) : this.plan.erase,
         ...(this.grade?.decks?.length ? { decks: this.grade.decks } : {}),
-        ...(this.grade && !this.grade.refused ? { levels: this.grade.change.map((c) => ({ x: c.x, y: c.y, level: c.to })) } : {}),
+        ...(this.grade?.banks ? { levels: this.grade.change.map((c) => ({ x: c.x, y: c.y, level: c.to })) } : {}),
         bad: refused ? room ? room.stuck.length ? room.stuck : room.missing : r!.tiles : on ? r!.bad.map((b) => b.tile) : [],
         wet: on && !refused ? r!.tiles.filter((t) => world.isWater(t)) : [],
         erase: !on,

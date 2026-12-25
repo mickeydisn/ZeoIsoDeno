@@ -383,6 +383,8 @@ export class SceneIso implements GameScene {
     route: (route) => {
       this.list.set("route", routeThings(route));
       this.route = route;
+      // the banks of a bridge in hand are shown raised
+      this.setLevels("route", route?.levels ?? []);
     },
     outing: (o, me, dt) => {
       const done = this.outing.update(o, me, dt);

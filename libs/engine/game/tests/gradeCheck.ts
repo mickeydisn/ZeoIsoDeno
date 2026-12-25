@@ -24,9 +24,10 @@ export function checkGrade(kind: PathKind, cells: Point[], land: GradeLand, g: G
   for (const c of g.change) {
     assert(!land.built(c.x, c.y), `moved under a building at ${c.x},${c.y}`);
     assert(!land.water(c.x, c.y), `water moved at ${c.x},${c.y}`);
-    assert(!land.line(c.x, c.y), `another line moved at ${c.x},${c.y}`);
+    // at the ends of a low bridge the ways follow its deck, however deep the cut
+    assert(g.banks || !land.line(c.x, c.y), `another line moved at ${c.x},${c.y}`);
     assertEquals(c.from, land.level(c.x, c.y));
-    assert(c.to !== c.from && Math.abs(c.to - c.from) <= MAX_CUT);
+    assert(c.to !== c.from && (g.banks || Math.abs(c.to - c.from) <= MAX_CUT));
   }
   assert(isRail(kind) || !g.ramps.length, "a ramp on a path");
   cells.forEach((c, i) => {
@@ -35,7 +36,9 @@ export function checkGrade(kind: PathKind, cells: Point[], land: GradeLand, g: G
       if (isRail(kind)) assertEquals(here, before, `rail broken at ${c.x},${c.y}`);
       else {
         // a step of two only where something cannot be graded: a line, water, a bridge, or beside a building or a line
-        const stuck = [cells[i - 1], c].some((t) => land.water(t.x, t.y) || g.bridges.some((b) => b.x === t.x && b.y === t.y) || [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]].some(([dx, dy]) => land.built(t.x + dx, t.y + dy) || !!land.line(t.x + dx, t.y + dy)));
+        // or where the land is so steep that the deepest cut does not ease it
+        const deepest = g.levels.some((v, j) => Math.abs(v - land.level(cells[j].x, cells[j].y)) >= MAX_CUT);
+        const stuck = deepest || [cells[i - 1], c].some((t) => land.water(t.x, t.y) || g.bridges.some((b) => b.x === t.x && b.y === t.y) || [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]].some(([dx, dy]) => land.built(t.x + dx, t.y + dy) || !!land.line(t.x + dx, t.y + dy)));
         const step = Math.abs(g.levels[i] - g.levels[i - 1]);
         assert(step <= (stuck ? PATH_STEP : 1), `step of ${step} at ${c.x},${c.y}`);
       }
@@ -54,6 +57,7 @@ export function checkGrade(kind: PathKind, cells: Point[], land: GradeLand, g: G
   const moved = new Map(g.change.map((c) => [`${c.x},${c.y}`, c.to]));
   const bridged = new Set(g.bridges.map((b) => `${b.x},${b.y}`));
   cells.forEach((c, i) => {
-    if (!bridged.has(`${c.x},${c.y}`)) assertEquals(moved.get(`${c.x},${c.y}`) ?? land.level(c.x, c.y), g.levels[i]);
+    // on a bridge the level is its deck's, over a ground that stays
+    if (!bridged.has(`${c.x},${c.y}`) && !(g.banks && land.water(c.x, c.y))) assertEquals(moved.get(`${c.x},${c.y}`) ?? land.level(c.x, c.y), g.levels[i]);
   });
 }

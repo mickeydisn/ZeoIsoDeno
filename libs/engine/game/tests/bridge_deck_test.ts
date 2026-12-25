@@ -42,8 +42,49 @@ Deno.test("a path that joins a bridge moves no ground when its bank is at the de
   assertEquals(low.change.filter((c) => c.y === 0).map((c) => [c.x, c.to]), [[4, 5], [5, 4]]);
 });
 
-Deno.test("a line up a steep bank starts at the deck: it never lifts the whole bridge", () => {
-  const steep = { level: (x: number) => wet(x) ? 2 : x < 0 ? 3 : 4 + (x - 4) * 3, water: wet };
-  const g = gradeLine("earth", line(4, 9), gradeLandOf(laid(line(-1, 3)), steep));
-  assertEquals([g.refused, g.levels[0]], [undefined, 3]);
+Deno.test("a path never dips just before a bridge", () => {
+  // a hollow of one level between the path and the deck, on each side
+  const dip = { level: (x: number) => wet(x) ? 3 : x === -2 || x === 5 ? 2 : 4, water: wet };
+  const across = gradeLine("earth", line(-6, 9), gradeLandOf(laid([]), dip));
+  const joined = gradeLine("earth", line(4, 9), gradeLandOf(laid(line(-1, 3)), dip));
+  for (const levels of [across.levels, joined.levels]) assertEquals(levels.filter((v) => v < 3), []);
+  const [left, right] = [across.levels.slice(0, 6), across.levels.slice(10)];
+  assertEquals([left, right].map((side) => side.includes(2)), [false, false]);
+});
+
+for (const by of [1, 3, 5]) {
+  Deno.test(`banks uneven by ${by}: both ends stand at the deck, ramps of one level a tile`, () => {
+    const g = ground(10, 10 - by, [2, 2, 2, 2]), land = gradeLandOf(laid([]), g);
+    // the stroke ends on the water: the far bank is raised all the same
+    const made = gradeLine("earth", line(-4, 3), land);
+    assertEquals(made.change.find((c) => c.x === 4 && c.y === 0)?.to, 10);
+    // then down from it, one level a tile
+    const s = laid(line(-4, 3));
+    s.earth = Object.fromEntries(made.change.map((c) => [`${c.x},${c.y}`, c.to]));
+    const joined = gradeLine("earth", line(4, 12), gradeLandOf(s, g));
+    assertEquals(joined.levels, Array.from({ length: 9 }, (_, k) => Math.max(10 - k, 10 - by)));
+  });
+}
+
+Deno.test("a two wide bridge: the four ends at the deck", () => {
+  const g = { level: (x: number) => wet(x) ? 2 : x < 0 ? 8 : 5, water: wet };
+  const made = gradeLine("stone", [...line(-3, 6), ...line(-3, 6, 1)], gradeLandOf(laid([]), g));
+  const to = new Map(made.change.map((c) => [`${c.x},${c.y}`, c.to]));
+  assertEquals([0, 1].map((y) => to.get(`4,${y}`)), [8, 8]);
+  assertEquals(to.size, made.change.length);
+});
+
+Deno.test("a way already laid at a bank, turning, is regraded to follow", () => {
+  const g = { level: (x: number) => wet(x) ? 2 : x < 0 ? 8 : 5, water: wet };
+  const s = laid([{ x: 4, y: 0 }, { x: 4, y: 1 }, { x: 4, y: 2 }, { x: 5, y: 2 }, { x: 6, y: 2 }]);
+  const made = gradeLine("earth", line(-3, 3), gradeLandOf(s, g));
+  const to = new Map(made.change.map((c) => [`${c.x},${c.y}`, c.to]));
+  assertEquals(["4,0", "4,1", "4,2", "5,2"].map((k) => to.get(k) ?? 5), [8, 7, 6, 5]);
+});
+
+Deno.test("a building at a bank: refused, and the banks of a bridge that stands do not move", () => {
+  const g = { level: (x: number) => wet(x) ? 2 : x < 0 ? 8 : 5, water: wet };
+  const s = { ...laid([]), placed: [{ cells: [{ x: 4, y: 0 }] }] } as GameState;
+  assertEquals(gradeLine("earth", line(-3, 3), gradeLandOf(s, g)).refused, "bridge_bank");
+  assertEquals(gradeLandOf(laid(line(-1, 4)), g).bank!(4, 0), true);
 });

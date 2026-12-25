@@ -105,8 +105,8 @@ export class GameLand {
       };
       // a ground tool moves neither a town, a canal bank, nor what the rules keep besides
       this.view.ground = (tool, tiles, s, level, keep) => {
-        const town = this.townTiles(s);
-        return planGround(tool, tiles, { ...this.gradeLand(s), water: (x, y) => this.wetOnMap(x, y) || s.canals?.[key(x, y)] !== undefined, kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)) || s.banks?.[key(x, y)] !== undefined || !!keep?.(x, y) }, level);
+        const town = this.townTiles(s), land = this.gradeLand(s);
+        return planGround(tool, tiles, { ...land, water: (x, y) => this.wetOnMap(x, y) || s.canals?.[key(x, y)] !== undefined, kept: (x, y) => town.has(key(x, y)) || !!land.kept?.(x, y) || s.banks?.[key(x, y)] !== undefined || !!keep?.(x, y) }, level);
       };
       this.view.growLand = (s) => {
         const town = this.townTiles(s), land = this.gradeLand(s);
@@ -266,7 +266,7 @@ export class GameLand {
   }
 
   /** The land as the grading reads it, for this state. */
-  gradeLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns" | "decks" | "canals">): GradeLand {
+  gradeLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns" | "decks" | "canals"> & { bridges?: GameState["bridges"] }): GradeLand {
     const land = gradeLandOf(s, {
       // under the state's earth: the terrace of a town, else the map
       level: (x, y) => this.grownGround.get(key(x, y)) ?? this.village.earth.get(key(x, y)) ?? (this.towns.size ? this.townLevel(s, x, y) : this.naturalAt(x, y)),
@@ -275,7 +275,8 @@ export class GameLand {
     });
     // no line crosses a village's walls, and no earthwork moves its ground
     const built = land.built;
-    return { ...land, built: (x, y) => built(x, y) || (this.village.solid.has(key(x, y)) && !s.paths[key(x, y)]), kept: (x, y) => this.village.kept.has(key(x, y)) };
+    const ends = land.bank!;
+    return { ...land, built: (x, y) => built(x, y) || (this.village.solid.has(key(x, y)) && !s.paths[key(x, y)]), kept: (x, y) => this.village.kept.has(key(x, y)) || ends(x, y) };
   }
 
   // ---------- the neighbour villages ----------
