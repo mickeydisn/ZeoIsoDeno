@@ -21,6 +21,8 @@ export interface LandThing {
   z: number;
   /** Px at zoom 1 above the ground (piled up things). */
   up: number;
+  /** A built wall: never see-through but where it hides the player. */
+  full?: boolean;
 }
 
 export interface LandSquare {

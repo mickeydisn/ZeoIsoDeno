@@ -139,6 +139,12 @@ export class Growings {
     return out;
   }
 
+  /** The tiles of an answer, from the start tile; once the configs are read. */
+  async layout(config: string, a: GrowAnswer & { ok: true }): Promise<LayoutTile[]> {
+    const cfg = this.configs.get(config) ?? (await this.load()).get(config);
+    return cfg ? layoutOf(cfg, a.names, a.grown, a.closed) : [];
+  }
+
   /** Asks the close after each new tile, a few at a time for a long order; the last one is the state's own. */
   private stages(cfg: BuildingConfig, p: Placed, old: number, wave: NonNullable<Shown["wave"]>): void {
     const n = p.grow!.grown.length - old, k = Math.min(STAGES, n);
@@ -170,7 +176,7 @@ export class Growings {
     for (const id of this.dirty) {
       // during a wave the sprites draw it
       const shown = this.shown.get(id);
-      const things = (shown?.wave ? [] : shown?.tiles)?.flatMap((t) => t.items.map((i) => ({ key: i.key, x: t.x + i.ox, y: t.y + i.oy, up: i.up * ITEM_PX })));
+      const things = (shown?.wave ? [] : shown?.tiles)?.flatMap((t) => t.items.map((i) => ({ key: i.key, x: t.x + i.ox, y: t.y + i.oy, up: i.up * ITEM_PX, full: true })));
       if (things) out.push({ owner: `grow-${id}`, things });
     }
     this.dirty.clear();

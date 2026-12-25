@@ -110,13 +110,13 @@ export class SpritePass {
     const inSight = spot && who.s.clear ? [{ ...spot, w: 1, h: 1 }] : [];
     for (const m of list.marks.values()) if (m.shape === "ghost") inSight.push(m);
     this.veil.begin(clearOf(list), inSight);
-    this.landThings(screen);
+    this.landThings(screen, spot);
     for (const t of list.sprites.values()) if (t.s.id !== hide) this.sprite(screen, t, spot, list.mood.night, now, dt);
     for (const m of list.marks.values()) {
       if (m.shape === "ghost") this.ghost(screen, m);
       else if (m.shape === "wire") this.next((m.from[0] + m.from[1] + m.to[0] + m.to[1]) / 2, 1).wire = m;
     }
-    for (const key of this.before) this.thingsOf(screen, Math.floor(key / 0x100000) - 0x80000, key % 0x100000 - 0x80000);
+    for (const key of this.before) this.thingsOf(screen, Math.floor(key / 0x100000) - 0x80000, key % 0x100000 - 0x80000, spot);
     this.paint(ctx, screen);
   }
 
@@ -134,22 +134,22 @@ export class SpritePass {
 
   // ---------- what to draw ----------
 
-  private landThings(screen: SceneScreen): void {
+  private landThings(screen: SceneScreen, player: PlayerSpot | undefined): void {
     const { from, to } = screen.squares(LAND_SIDE);
     for (let cx = from.cx; cx <= to.cx; cx++) {
       for (let cy = Math.max(from.cy, from.sum - cx); cy <= Math.min(to.cy, to.sum - cx); cy++) {
         if (!screen.sees(cx * LAND_SIDE, cy * LAND_SIDE, LAND_SIDE, LAND_SIDE, 40, 40)) continue;
         if (this.ground.holds(cx, cy)) continue;
-        for (const t of this.land.square(cx, cy)?.things ?? []) this.landThing(screen, t);
+        for (const t of this.land.square(cx, cy)?.things ?? []) this.landThing(screen, t, player);
       }
     }
   }
 
-  private thingsOf(screen: SceneScreen, x: number, y: number): void {
+  private thingsOf(screen: SceneScreen, x: number, y: number, player: PlayerSpot | undefined): void {
     const cx = Math.floor(x / LAND_SIDE), cy = Math.floor(y / LAND_SIDE);
     // else drawn already with its square
     const things = this.ground.holds(cx, cy) ? this.land.square(cx, cy)?.things ?? [] : [];
-    for (const t of things) if (Math.round(t.x) === x && Math.round(t.y) === y) this.landThing(screen, t);
+    for (const t of things) if (Math.round(t.x) === x && Math.round(t.y) === y) this.landThing(screen, t, player);
   }
 
   /** Marks the tiles in front of a footprint whose plants may cover it. */
@@ -159,12 +159,17 @@ export class SpritePass {
     }
   }
 
-  private landThing(screen: SceneScreen, t: LandThing): void {
+  private landThing(screen: SceneScreen, t: LandThing, player: PlayerSpot | undefined): void {
     const q = screen.zoom, x = screen.x(t.x, t.y), y = screen.y(t.x, t.y, t.z) - t.up * q;
     if (x < -100 * q || x > screen.w + 100 * q || y < -20 || y > screen.h + 170 * q) return;
     const cell = this.sheets.named(t.key);
     if (!cell) return;
     const tx = Math.round(t.x), ty = Math.round(t.y);
+    if (t.full) {
+      const alpha = player && this.covers(cell, t.x, t.y, t.z + t.up / LEVEL_PX, 1, 1, player) ? FADED : 1;
+      this.picture(screen, cell, x, y, 1, 1, t.x + t.y, alpha, false);
+      return;
+    }
     // a plant behind a hill is not covered tile by tile (that cut its crown in two): it is faded as a whole
     const behind = q >= HILL_ZOOM && this.hillsOf(tx, ty, t.z) ? BEHIND_HILL : 1;
     this.picture(screen, cell, x, y, 1, 1, t.x + t.y, Math.min(behind, this.veil.alpha(tx, ty)), false);
@@ -240,16 +245,19 @@ export class SpritePass {
   }
 
   /** Alpha of a building in front of the player: its picture covers his body. */
+  /** Does this picture hide the player's body? `z`: the level it stands on. */
+  private covers(cell: Cell, x: number, y: number, z: number, w: number, h: number, player: PlayerSpot): boolean {
+    if (!isBehind({ ...player, w: 1, h: 1 }, { x, y, w, h })) return false;
+    const [ax, ay] = cellAnchor(cell.shape, w, h), pz = this.land.levelAt(player.x, player.y);
+    // the middle of the player's body, in sheet px of the picture's cell
+    const px = ax + ((player.x - player.y) - (x - y)) * SX * SHEET_SCALE;
+    const py = ay - (((player.x + player.y) - (x + y)) * SY + (pz - z) * LEVEL_PX + 30) * SHEET_SCALE;
+    return px > cell.box.x0 && px < cell.box.x1 && py > cell.box.y0 && py < cell.box.y1;
+  }
+
   private fade(t: SceneThingState, cell: Cell, x: number, y: number, z: number, player: PlayerSpot | undefined, dt: number): number {
     const s = t.s;
-    let hides = false;
-    if (player && (s.fades ?? s.w * s.h > 1) && isBehind({ ...player, w: 1, h: 1 }, { x, y, w: s.w, h: s.h })) {
-      const [ax, ay] = cellAnchor(cell.shape, s.w, s.h), pz = this.land.levelAt(player.x, player.y);
-      // the middle of the player's body, in sheet px of the building's cell
-      const px = ax + ((player.x - player.y) - (x - y)) * SX * SHEET_SCALE;
-      const py = ay - (((player.x + player.y) - (x + y)) * SY + (pz - z) * LEVEL_PX + 30) * SHEET_SCALE;
-      hides = px > cell.box.x0 && px < cell.box.x1 && py > cell.box.y0 && py < cell.box.y1;
-    }
+    const hides = !!player && (s.fades ?? s.w * s.h > 1) && this.covers(cell, x, y, z, s.w, s.h, player);
     const goal = hides ? FADED : 1, step = FADE_SPEED * dt * (1 - FADED);
     if (t.fade !== goal) {
       t.fade = Math.abs(goal - t.fade) <= step ? goal : t.fade + Math.sign(goal - t.fade) * step;

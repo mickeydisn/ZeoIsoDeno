@@ -167,7 +167,7 @@ export function growBlocked(s: GameState, rules: Rules, land: GrowGround | undef
 }
 
 /** The village paths a building at `p` may come by. */
-function roadsOf(s: GameState, p: Placed, reach: number): { roads?: string[] } {
+export function roadsOf(s: GameState, p: Pick<Placed, "x" | "y">, reach: number): { roads?: string[] } {
   const roads = Object.keys(s.paths).flatMap((k) => {
     const [x, y] = k.split(",").map(Number), dx = x - p.x, dy = y - p.y;
     return Math.abs(dx) <= reach + 1 && Math.abs(dy) <= reach + 1 ? [`${dx},${dy}`] : [];
@@ -193,6 +193,15 @@ function askOf(c: Ctx, p: Placed): GrowAsk {
     ...roadsOf(c.s, p, g.reach),
     reach: g.reach,
   };
+}
+
+/** What would be asked for a building of `build` placed now on `cells`: the placing ghost, before the building is there. */
+export function startAsk(s: GameState, rules: Rules, land: GrowGround | undefined, build: string, r: number, cells: Point[]): GrowAsk | null {
+  if (!defOf(rules, build)?.grows || !cells.length) return null;
+  const x = Math.min(...cells.map((c) => c.x)), y = Math.min(...cells.map((c) => c.y)), id = s.nextId;
+  // the seed and the level it will be given (state.ts)
+  const p = { id, build, x, y, r, cells, grow: newGrow((s.seed + id * 7919) >>> 0, land?.level(x, y) ?? 0, cells.length) } as Placed;
+  return askOf({ s: { ...s, placed: [...s.placed, p] }, rules, view: land && { growLand: () => land } } as unknown as Ctx, p);
 }
 
 /** The pieces brought to the input go to the order; once all are there, the seconds run, then the page is asked. */

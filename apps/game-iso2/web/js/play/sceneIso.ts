@@ -51,9 +51,8 @@ import { growInWorker, Villages } from "./villages.ts";
 import { Growings, growOffPage } from "./growings.ts";
 import { freeSpot } from "../../../../../libs/engine/game/inside.ts";
 import { growZones, zoneTiles } from "../../../../../libs/web/gameUi/growZones.ts";
-import { startLayout } from "../../../../../libs/web/gameUi/growPictures.ts";
 import { COATS } from "../../../../../libs/engine/game/terraform.ts";
-import { growSeconds, growsOf } from "../../../../../libs/engine/game/growing.ts";
+import { growSeconds, growsOf, roadsOf, startAsk } from "../../../../../libs/engine/game/growing.ts";
 import type { GrowAnswer, GrowCell } from "../../../../../libs/engine/game/growTypes.ts";
 import { keyName } from "../../../../../libs/web/gameUi/settings.ts";
 import { dirOf, Walk } from "./walk.ts";
@@ -117,6 +116,9 @@ export class SceneIso implements GameScene {
   /** The growing buildings. */
   readonly growings = new Growings((build) => this.rules?.builds.find((b) => b.id === build)?.grows?.config, undefined, (p, grown, done) => this.closeOf(p, grown, done));
   private growOff = growOffPage();
+  /** The starts asked for the ghost, and how to draw the one in hand again. */
+  private starts = new Map<string, LayoutTile[] | null>();
+  private startWanted: (() => void) | null = null;
   /** The growing building whose zones are shown, and one kind of it; set by the page. */
   zoneOf: () => { id: number; kind: string | null } | null = () => null;
   private zonesKey = "";
@@ -372,10 +374,15 @@ export class SceneIso implements GameScene {
       this.list.set("aim", aimThings(aim, tool));
     },
     ghost: (model: string | null, cells: Point[] = [], r = 0, ok = false, earth?: Earth) => {
-      const def = model ? this.inHand() : undefined, start = def && startLayout(def);
-      // a growing building: its own start house, on the tiles it will take
-      const things = start?.length ? startGhost(start, cells, ok) : def?.grows ? [] : null;
-      this.list.set("ghost", model ? [...ghostThings(`bld_${model}`, cells, r, ok, earth).filter((t) => !things || t.id !== "ghost"), ...things ?? []] : []);
+      const def = model ? this.inHand() : undefined;
+      // a growing building: what it will start as there (its court turned to the road), on the tiles it will take
+      this.startWanted = def?.grows ? () => {
+        const s = this.state(), start = s && this.rules && this.startAt(s, this.rules, def, r, cells);
+        const things = start ? startGhost(start, cells, ok) : [];
+        this.list.set("ghost", [...ghostThings(`bld_${model}`, cells, r, ok, earth).filter((t) => t.id !== "ghost"), ...things]);
+      } : null;
+      if (this.startWanted) return this.startWanted();
+      this.list.set("ghost", model ? ghostThings(`bld_${model}`, cells, r, ok, earth) : []);
     },
     quarter: (q, at) => this.list.set("quarter", q && at ? [{ kind: "mark", id: "quarter", shape: "text", x: at.x, y: at.y, w: 1, h: 1, up: 90, text: q }] : []),
     zone: (zone) => this.list.set("zone", zoneThings(zone)),
@@ -509,6 +516,22 @@ export class SceneIso implements GameScene {
     this.list.set("smoke", smokeThings(s, rules));
   }
 
+  /** The start of a growing building at a place, as the generator makes it; null until its answer is there. */
+  private startAt(s: GameState, rules: Rules, def: BuildDef, r: number, cells: Point[]): LayoutTile[] | null {
+    const ask = startAsk(s, rules, this.gradedLand.view.growLand?.(s), def.id, r, cells);
+    if (!ask) return null;
+    const key = JSON.stringify(ask);
+    if (this.starts.has(key)) return this.starts.get(key)!;
+    this.starts.set(key, null);
+    if (this.starts.size > 64) this.starts.delete(this.starts.keys().next().value!);
+    this.growOff(ask, async (a) => {
+      this.starts.set(key, a.ok ? await this.growings.layout(ask.config, a) : []);
+      // the ghost in hand, if it has not left
+      this.startWanted?.();
+    });
+    return null;
+  }
+
   /** The building closed round its first grown tiles, for the wave: no growth, only a close. */
   private closeOf(p: Placed, grown: GrowCell[], done: (answer: GrowAnswer) => void): void {
     const def = this.rules?.builds.find((b) => b.id === p.build)?.grows, s = this.state();
@@ -516,7 +539,7 @@ export class SceneIso implements GameScene {
     // not over the other buildings nor the paths, even for a moment
     const taken = [...s.placed.filter((q) => q.id !== p.id).flatMap((q) => q.cells.map((c) => [c.x, c.y])), ...Object.keys(s.paths).map(xy)];
     const blocked = taken.filter(([x, y]) => Math.abs(x - p.x) <= def.reach && Math.abs(y - p.y) <= def.reach).map(([x, y]) => `${x - p.x},${y - p.y}`);
-    this.growOff({ config: def.config, seed: p.grow!.seed, from: { names: p.grow!.names, grown, done: [] }, units: [], blocked, reach: def.reach }, done);
+    this.growOff({ config: def.config, seed: p.grow!.seed, from: { names: p.grow!.names, grown, done: [] }, units: [], blocked, ...roadsOf(s, p, def.reach), reach: def.reach }, done);
   }
 
   /** The villages' buildings, and no plant on their ground. */
