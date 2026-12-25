@@ -56,7 +56,7 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
   const name = nameOf(rules, item), count = { have, need: n, icon: item, marks: [] as string[] };
   const byHand = rules.harvest.some((h) => givesItem(h, item));
   // those that make it first, then those that leave it as a by-product
-  const makers = rules.builds.filter((b) => (b.extractor?.item === item || b.workshop?.out.some((o) => o.id === item)) && (!b.planet || b.planet === s.planet))
+  const makers = rules.builds.filter((b) => !b.tableOf && (b.extractor?.item === item || b.workshop?.out.some((o) => o.id === item)) && (!b.planet || b.planet === s.planet))
     .sort((a, b) => Number(!!a.workshop && a.workshop.out[0]?.id !== item) - Number(!!b.workshop && b.workshop.out[0]?.id !== item));
   const open = availableBuilds(s, rules);
   const maker = makers.find((b) => s.placed.some((p) => p.build === b.id && p.built)) ?? makers.find((b) => open.includes(b));
@@ -67,7 +67,7 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
   const recipe = rules.recipes.find((r) => r.out.id === item && !r.optional && (!r.needs || s.unlocks.includes(r.needs)));
   if (recipe && depth < MAX_DEPTH) {
     if (s.queue.some((j) => j.recipe === recipe.id)) return { ...count, line: `Attends : ${name} se fabrique dans ton sac` };
-    const table = recipe.at === "hand" ? undefined : s.placed.find((p) => p.build === recipe.at && p.built);
+    const table = recipe.at === "hand" ? undefined : s.placed.find((p) => (p.build === recipe.at || rules.builds.some((b) => b.id === p.build && b.tableOf === recipe.at)) && p.built);
     if (recipe.at !== "hand" && !table) return build(s, rules, recipe.at, depth + 1);
     const batches = Math.ceil((n - have) / recipe.out.n);
     for (const c of recipe.in) {

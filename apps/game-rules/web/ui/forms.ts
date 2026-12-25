@@ -97,6 +97,7 @@ function workParts(ctx: Ctx, k: Row): Node[] {
     h("div", { class: "field-row" },
       field("Reach", numberField(ctx, work, "radius", { min: 0, optional: true }), "Tiles more per further part."),
       field("Speed", numberField(ctx, work, "speed", { min: 0, step: 0.05, optional: true }), "0.25 = 25 % faster per further part."),
+      field("Worked", numberField(ctx, work, "worked", { min: 0.05, step: 0.05, optional: true }), "Craft table only: workers run it at this share of the hand speed."),
       h("button", { type: "button", class: "add-btn", onclick: () => (delete k.gives.work, ctx.rerender()) }, "No work")),
   ];
 }

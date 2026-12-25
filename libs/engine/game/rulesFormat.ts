@@ -54,7 +54,7 @@ export function formatRules(rules: Rules): string {
       find: h.find,
       tool: h.tool,
     })),
-    builds: rules.builds.map((b) => ({
+    builds: rules.builds.filter((b) => !b.tableOf).map((b) => ({
       id: b.id,
       name: b.name,
       building: b.building,

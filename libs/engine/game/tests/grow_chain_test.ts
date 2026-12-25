@@ -3,7 +3,7 @@
  * the yard on one village path. The porters bring the wood to the carpenter part, take the planks back to the reserve,
  * and walk the yard by its free cells only. In the age-1 yard they bring the lesson to the school.
  */
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertThrows } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
@@ -11,8 +11,9 @@ import { layoutOf } from "../../generator/building/grow/layout.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { growCrew, growMissing } from "../growing.ts";
 import type { GrowAsk } from "../growTypes.ts";
-import { checkRules } from "../rules.ts";
+import { availableBuilds, checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
+import { tableRecipes } from "../tableWork.ts";
 import type { Action, GameState, Placed, Rules, WorldView } from "../types.ts";
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText()));
@@ -120,7 +121,35 @@ Deno.test("grow_craft2: the porters feed the carpenter part and take its planks 
   assertEquals([...seen.walls], [], report());
 });
 
-// the age-1 yard makes nothing by itself (its tables are worked by hand): the porters feed its school
+// no relay is needed at the camp: what is brought by hand is turned into goods by its workers
+Deno.test("grow_craft1: a worker runs the flat stone of the camp; the player picks the recipe", () => {
+  const v = village("grow_craft1", [{ kind: "worker", n: 1 }, { kind: "slab", n: 1 }]);
+  const part = () => v.s().placed.find((p) => p.part?.of === v.yard && p.part.kind === "slab")!;
+  const def = () => rules.builds.find((b) => b.id === part().build)!;
+  assertEquals([def().tableOf, def().role, def().workshop!.out[0].id], ["slab", "workshop", "tablet"]);
+  assert(!availableBuilds(v.s(), rules).some((b) => b.tableOf));
+  assert(tableRecipes(rules, v.s(), part()).length > 1);
+  v.s().inventory = { size: 200, slots: def().workshop!.in.map((i) => ({ id: i.id, n: 20 })) };
+  v.act({ type: "move", x: part().x, y: part().y });
+  for (const i of def().workshop!.in) v.act({ type: "deposit", id: part().id, item: i.id, n: i.n * 2 });
+  for (let i = 0; i < 200 && part().cycle === undefined; i++) v.act({ type: "tick", dt: 0.25 });
+  // the table is taken while the worker makes a batch
+  assertThrows(() => v.act({ type: "craft", recipe: "peg" }), Error, "Un travailleur fabrique");
+  for (let i = 0; i < 4 * 120; i++) v.act({ type: "tick", dt: 0.25 });
+  assertEquals(amount(part().store, "tablet"), 2);
+  v.act({ type: "configure", id: part().id, set: { recipe: "peg" } });
+  assertEquals(def().workshop!.out[0].id, "peg");
+});
+
+// a save made when the table was worked by hand
+Deno.test("grow_craft1: a table part of an older save is taken over by the workers", () => {
+  const v = village("grow_craft1", [{ kind: "hearth", n: 1 }]);
+  const part = () => v.s().placed.find((p) => p.part?.of === v.yard && p.part.kind === "hearth")!;
+  part().build = "hearth";
+  v.act({ type: "tick", dt: 0.25 });
+  assertEquals(rules.builds.find((b) => b.id === part().build)!.tableOf, "hearth");
+});
+
 Deno.test("grow_craft1: the porters bring the lesson to the school part", () => {
   const v = village("grow_craft1", [{ kind: "worker", n: 1 }, { kind: "school", n: 1 }]);
   const s = v.s();

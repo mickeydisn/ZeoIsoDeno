@@ -22,6 +22,11 @@ export interface GrowWork {
   radius?: number;
   /** Per further unit: 0.25 = 25 % faster. */
   speed?: number;
+  /**
+   * `build` is a craft table: workers run its recipes in the part, at this share of the speed of the player's hands
+   * (0.5: half as fast). The player picks the recipe (conf.recipe). Absent: worked by hand only. See tableWork.ts.
+   */
+  worked?: number;
 }
 
 /** `Placed.part`: this placed building is a part of the growing building `of`. It works by itself, and is drawn, moved and removed with it. */

@@ -47,5 +47,5 @@ Deno.test("one side chain per building: each starts on its own, a skipped one hi
   s.age = 2;
   assertEquals(ids(), ["g_camp_savoir", "g_craft_savoir", "g_house_savoir"]);
   s.done.push("g_craft_savoir", "g_craft");
-  assertEquals(ids(), ["g_camp_savoir", "g_craft_worker", "g_house_savoir"]);
+  assertEquals(ids(), ["g_camp_savoir", "g_craft_slab", "g_house_savoir"]);
 });

@@ -11,6 +11,7 @@
  * Pure: the editor app, the server and the game share it.
  */
 import type { GrowKind, GrowWork } from "./growTypes.ts";
+import { addTableWork } from "./tableWork.ts";
 import { fillFrench, small } from "./french.ts";
 import { CANAL_TEXTS } from "./canalTexts.ts";
 import { BRIDGE_TEXTS, GRADE_TEXTS } from "./grade.ts";
@@ -100,6 +101,7 @@ function workDef(r: Reader, raw: unknown, where: string): GrowWork {
     build: r.str(w.build, `${where}.build`),
     ...(w.radius !== undefined ? { radius: r.num(w.radius, `${where}.radius`, 0, 0, 20) } : {}),
     ...(w.speed !== undefined ? { speed: r.num(w.speed, `${where}.speed`, 0, 0, 5) } : {}),
+    ...(w.worked !== undefined ? { worked: r.num(w.worked, `${where}.worked`, 0.5, 0.05, 4) } : {}),
   };
 }
 
@@ -224,6 +226,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   // builds (before recipes: a recipe may be made at a build)
   const buildIds = new Set<string>();
   r.list(src.builds, "builds").forEach((e, i) => {
+    if (isObject(e) && e.tableOf !== undefined) return; // made by addTableWork
     const w = `builds[${i}]`;
     if (!isObject(e)) return r.bad(w, "expected an object");
     const id = r.str(e.id, `${w}.id`);
@@ -579,6 +582,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     for (const k of b.grows?.kinds ?? []) {
       const of = k.gives?.work && rules.builds.find((q) => q.id === k.gives!.work!.build);
       if (k.gives?.work && (!of || of.grows)) r.bad(`build ${b.id}`, `kind "${k.id}" works as "${k.gives.work.build}", which is not a building that works`);
+      else if (k.gives?.work?.worked && of && of.role !== "table") r.bad(`build ${b.id}`, `kind "${k.id}": \`worked\` is for a craft table, not "${of.id}"`);
     }
     for (const k of b.grows?.kinds ?? []) if (k.unlock && !unlockIds.has(k.unlock)) r.bad(`build ${b.id}`, `kind "${k.id}" needs "${k.unlock}", which does not exist`);
   }
@@ -700,6 +704,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   checkNoDeadEnd(r, rules);
   checkKnowledgeCircle(r, rules);
   checkMachineLinks(r, rules); // machines: the names and the texts of upgrades and power
+  addTableWork(rules); // last: these builds are made, not written, and no check is for them
   return { rules, problems: r.problems };
 }
 
@@ -724,7 +729,7 @@ export const recipeOf = (rules: Rules, id: string) => rules.recipes.find((x) => 
 export function availableBuilds(s: GameState, rules: Rules): BuildDef[] {
   const opened = new Set(rules.unlocks.filter((u) => s.unlocks.includes(u.id)).flatMap((u) => u.effects.builds ?? []));
   const gated = new Set(rules.unlocks.flatMap((u) => u.effects.builds ?? []));
-  return rules.builds.filter((b) => opened.has(b.id) || (b.age <= s.age && !gated.has(b.id)));
+  return rules.builds.filter((b) => !b.tableOf && (opened.has(b.id) || (b.age <= s.age && !gated.has(b.id))));
 }
 
 export const unlockOf = (rules: Rules, id: string) => rules.unlocks.find((u) => u.id === id);

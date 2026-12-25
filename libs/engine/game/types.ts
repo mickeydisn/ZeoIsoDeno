@@ -223,6 +223,8 @@ export interface HaulDef {
 }
 
 export interface BuildDef extends WorldBuildDef {
+  /** Made by tableWork.ts, never written: the workshop of this craft table as a worked part of a growing building. */
+  tableOf?: string;
   /** A growing building (growing.ts): what the player may order to make it larger. */
   grows?: GrowsDef;
   id: string;
@@ -565,6 +567,8 @@ export interface BuildConf {
 
 /** What `configure` asks for: only what is given changes; null or the normal value clears it. */
 export interface BuildConfSet {
+  /** A worked table part: the recipe it makes (tableWork.ts, `tableRecipes`). */
+  recipe?: string;
   off?: boolean;
   priority?: 0 | 1 | 2;
   only?: string[] | null;

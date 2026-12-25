@@ -115,13 +115,15 @@ export function carrierRate(carry: number, speed: number, dropSeconds: number, d
 const outs = (b: BuildDef) => (b.workshop ? (Array.isArray(b.workshop.out) ? b.workshop.out : [b.workshop.out as unknown as Stack]) : []);
 const ins = (b: BuildDef) => (b.workshop ? (b.workshop.in ?? []) : []);
 
+/** The builds of the rules file: not those made for the worked tables (tableWork.ts). */
+const written = (rules: Rules) => rules.builds.filter((b) => !b.tableOf);
 const nameOf = (rules: Rules, id: string) => rules.items.find((i) => i.id === id)?.name ?? id;
 
 /** Les recettes ou ateliers qui font `item`, pour déplier un coût. */
 function makers(rules: Rules, item: string): { in: Stack[]; n: number }[] {
   const out: { in: Stack[]; n: number }[] = [];
   for (const r of rules.recipes) if (r.out?.id === item) out.push({ in: r.in ?? [], n: r.out.n });
-  for (const b of rules.builds) {
+  for (const b of written(rules)) {
     for (const o of outs(b)) if (o.id === item) out.push({ in: ins(b), n: o.n });
   }
   return out;
@@ -176,7 +178,7 @@ export function chain(rules: Rules): ChainResult {
     get(h.bonus.id)?.sources.push({ kind: "hand", label: `${h.sheet}${h.label ? ` · ${h.label}` : ""} (graines)`, perMin: r1(handRate({ id: h.bonus.id, n: h.bonus.n }, h.hits, g)) });
   }
   // sources : les postes, les ateliers, les recettes ; usages : ateliers, recettes, coûts
-  for (const b of rules.builds) {
+  for (const b of written(rules)) {
     if (b.extractor) get(b.extractor.item)?.sources.push({ kind: "post", label: b.name, perMin: b.extractor.perMin, ref: b.id });
     if (b.workshop) {
       for (const o of outs(b)) get(o.id)?.sources.push({ kind: "workshop", label: b.name, perMin: r1((o.n * 60) / b.workshop.seconds), ref: b.id });
@@ -212,7 +214,7 @@ export function chain(rules: Rules): ChainResult {
 
   // rapports : chaque entrée de chaque atelier ÷ le meilleur producteur
   const ratios: Ratio[] = [];
-  for (const b of rules.builds) {
+  for (const b of written(rules)) {
     if (!b.workshop) continue;
     for (const s of ins(b)) {
       const need = r1((s.n * 60) / b.workshop.seconds);
@@ -244,7 +246,7 @@ export function chain(rules: Rules): ChainResult {
     items: [...byId.values()],
     ratios,
     carrier,
-    builds: rules.builds.map((b) => row(b.id, b.name, b.cost)),
+    builds: written(rules).map((b) => row(b.id, b.name, b.cost)),
     unlocks: rules.unlocks.map((u) => row(u.id, u.name, u.cost)),
   };
 }
@@ -258,7 +260,7 @@ export function balanceIssues(rules: Rules): BalanceIssue[] {
   const itemName = (id: string) => nameOf(rules, id);
 
   // 1. un poste donne moins de 30 % de la main
-  for (const b of rules.builds) {
+  for (const b of written(rules)) {
     if (!b.extractor) continue;
     const hand = c.items.find((i) => i.id === b.extractor!.item)?.sources.filter((s) => s.kind === "hand").reduce((m, s) => Math.max(m, s.perMin), 0) ?? 0;
     if (hand > 0 && b.extractor.perMin < 0.3 * hand) {
@@ -283,7 +285,7 @@ export function balanceIssues(rules: Rules): BalanceIssue[] {
   // 4 et 5. les âges
   const ageUps = new Set(rules.builds.filter((b) => b.ageUp !== undefined).map((b) => b.ageUp));
   const opened = new Set(rules.unlocks.flatMap((u) => u.effects?.builds ?? []));
-  for (const b of rules.builds) {
+  for (const b of written(rules)) {
     if (b.salvage) continue; // a wreck is never in the menu: the start places it
     if (b.age > rules.age && !ageUps.has(b.age)) {
       out.push({ code: "age_jamais", section: "builds", id: b.id, text: `${b.name} demande l'âge ${b.age}, mais aucun bâtiment ne donne cet âge.` });
@@ -295,7 +297,7 @@ export function balanceIssues(rules: Rules): BalanceIssue[] {
   }
   // 6. une réserve plus petite que la charge d'un porteur
   const carryMax = Math.max(rules.settings.carry, ...rules.unlocks.map((u) => u.effects?.carry ?? 0));
-  for (const b of rules.builds) {
+  for (const b of written(rules)) {
     if (b.capacity !== undefined && b.capacity < carryMax) {
       out.push({ code: "reserve_petite", section: "builds", id: b.id, text: `${b.name} contient ${b.capacity} pièces, moins que la charge d'un porteur (${carryMax}).` });
     }
@@ -303,7 +305,7 @@ export function balanceIssues(rules: Rules): BalanceIssue[] {
   // 6 bis. un bâtiment dont le coût ne tient dans aucun sac : on le paie avec le sac
   const bagMax = Math.max(rules.settings.bagSize, ...rules.unlocks.map((u) => u.effects?.bag ?? 0));
   const stackOf = (id: string) => rules.items.find((i) => i.id === id)?.stack ?? 20;
-  for (const b of rules.builds) {
+  for (const b of written(rules)) {
     const slots = (b.cost ?? []).reduce((n, s) => n + Math.ceil(s.n / stackOf(s.id)), 0);
     if (slots > bagMax) {
       out.push({ code: "cout_impossible", section: "builds", id: b.id, text: `${b.name} coûte ${slots} cases de sac, et le plus grand sac n'en a que ${bagMax} : personne ne pourra le payer.` });

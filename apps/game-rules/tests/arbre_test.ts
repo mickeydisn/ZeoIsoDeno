@@ -147,7 +147,7 @@ Deno.test("places : 3 aux postes de l'âge 1, du lin et de la résine, 4 aux min
   const places = (id: string) => R.builds.find((b) => b.id === id)!.places;
   for (const id of ["gatherer", "stonepicker", "fibrepicker", "flaxpicker", "resintap", "grainpicker"]) assertEquals(places(id), 3, id);
   for (const id of ["ironmine", "coalmine", "coppermine", "claypit"]) assertEquals(places(id), 4, id);
-  for (const b of R.builds.filter((x) => x.workshop || x.role === "school")) assertEquals(places(b.id), 2, b.id);
+  for (const b of R.builds.filter((x) => (x.workshop || x.role === "school") && !x.tableOf)) assertEquals(places(b.id), 2, b.id);
   assertEquals(places("relay"), undefined); // its `porters` is its places
   for (const t of ["post_full", "crew_too_big", "crew_short"]) assert(R.texts[t], t);
   // une seule personne garde le débit d'aujourd'hui : l'équipe voulue par défaut est 1 (un relais : toutes ses places)

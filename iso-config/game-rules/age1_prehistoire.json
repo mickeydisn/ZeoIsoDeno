@@ -864,26 +864,26 @@
           {
             "id": "slab",
             "name": "Pierre plate",
-            "text": "Un établi de pierre pour tailler à la main.",
+            "text": "Une pierre plate : un travailleur y taille (fioles, torches, paniers...) à moitié de ta vitesse. Il faut lui apporter les matières.",
             "target": "slab",
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "stone", "n": 1 }],
             "seconds": 6,
-            "gives": { "work": { "build": "slab" } }
+            "gives": { "work": { "build": "slab", "worked": 0.5 } }
           },
           {
             "id": "hearth",
             "name": "Foyer",
-            "text": "Un foyer où cuire.",
+            "text": "Un foyer : un travailleur y cuit la viande à moitié de ta vitesse. Il faut la lui apporter.",
             "target": "hearth",
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "stone", "n": 2 }, { "id": "wood", "n": 1 }],
             "seconds": 8,
-            "gives": { "work": { "build": "hearth" } }
+            "gives": { "work": { "build": "hearth", "worked": 0.5 } }
           },
           {
             "id": "school",
@@ -1090,6 +1090,13 @@
       "line": "grow",
       "text": "Pose un camp d’artisans.",
       "when": { "type": "built", "build": "grow_craft1", "n": 1 },
+      "next": "g_craft_slab"
+    },
+    {
+      "id": "g_craft_slab",
+      "line": "grow",
+      "text": "Ajoute une pierre plate au camp d’artisans : un travailleur y taillera pour toi.",
+      "when": { "type": "grown", "build": "grow_craft1", "n": 1, "kind": "slab" },
       "next": "g_craft_worker"
     },
     {
@@ -1207,6 +1214,8 @@
     "no_citizen": "Aucun habitant ne travaille ici.",
     "no_post": "Aucun poste n'est bâti.",
     "post_taken": "Tous les postes ont déjà un habitant.",
+    "table_bring": "Il manque : {item}. Apporte-le à la main, ou bâtis un relais de porteurs.",
+    "table_busy": "Un travailleur fabrique à la {build} : attends la fin de sa pièce, ou mets la partie en arrêt.",
     "part_no_worker": "Tous les travailleurs de la cour sont pris : ajoute une partie Travailleurs.",
     "no_path_home": "Pas de sentier entre ma hutte et le poste.",
     "no_depot_built": "Aucune réserve n'est bâtie.",

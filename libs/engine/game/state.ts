@@ -42,6 +42,7 @@ import { answerVisit } from "./visits.ts";
 import { stepOrder, updateObjectives } from "./objectives.ts";
 import { gesture, hammerFactor, postOffer } from "./tools.ts";
 import { availableBuilds, buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
+import { workingCount } from "./workshops.ts";
 import { supplyAround } from "./supply.ts";
 import { made, prune, unused, used } from "./stats.ts";
 import { extractorOf } from "./levels.ts";
@@ -466,9 +467,12 @@ function craft(c: Ctx, recipeId: string, n: number) {
   if (!rec) throw new Refusal("unknown");
   if (rec.needs && !s.unlocks.includes(rec.needs)) throw new Refusal("needs_first", { name: rec.name, need: unlockOf(rules, rec.needs)?.name ?? rec.needs });
   if (rec.at !== "hand") {
-    const tables = s.placed.filter((p) => p.build === rec.at && p.built);
+    // a table part of a growing building counts too, but not while a worker makes a batch on it
+    const all = s.placed.filter((p) => p.built && (p.build === rec.at || buildOf(rules, p.build)?.tableOf === rec.at));
+    const tables = all.filter((p) => p.build === rec.at || p.cycle === undefined || !workingCount(s, p));
     const name = buildOf(rules, rec.at)?.name ?? rec.at;
-    if (!tables.length) throw new Refusal("no_table", { build: name });
+    if (!all.length) throw new Refusal("no_table", { build: name });
+    if (!tables.length) throw new Refusal("table_busy", { build: name });
     if (s.player && !tables.some((t) => dist(s.player!, centerOf(t)) <= rules.settings.tableReach)) {
       throw new Refusal("far_table", { build: name });
     }
@@ -763,8 +767,17 @@ function configure(c: Ctx, id: number, set: BuildConfSet) {
   const { s, rules } = c;
   const p = placedOf(s, id);
   if (!p) throw new Refusal("unknown");
+  const before = buildOf(rules, p.build);
+  const needs = set.recipe === undefined ? undefined : recipeOf(rules, set.recipe)?.needs;
+  if (needs && !s.unlocks.includes(needs)) throw new Refusal("needs_first", { name: recipeOf(rules, set.recipe!)!.name, need: unlockOf(rules, needs)?.name ?? needs });
   const no = applyConf(rules, p, set);
   if (no) throw new Refusal(no.code, no.vars);
+  // a table part that changes its recipe: what waited for the old one, and the batch begun, go back to the player
+  if (before?.tableOf && buildOf(rules, p.build) !== before) {
+    for (const st of [...p.input, ...(p.cycle !== undefined ? before.workshop!.in : [])]) give(c, st.id, st.n);
+    p.input = [];
+    delete p.cycle;
+  }
   if (isOff(p)) {
     for (const z of s.citizens) if (z.job === p.id) release(c, z);
   } else if (set.crew !== undefined) adjustCrew(c, p);

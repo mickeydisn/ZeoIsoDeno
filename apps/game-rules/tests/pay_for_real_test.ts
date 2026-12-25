@@ -86,7 +86,7 @@ Deno.test("real costs: what a build, a path, a boat or a train asks can be had w
     const got = ages[Math.min(age, ages.length) - 1];
     for (const x of cost) if (!got.items.has(x.id)) lack.push(`${what} (age ${age}): ${x.id}`);
   };
-  for (const b of rules.builds) check(b.id, b.age, [...b.cost, ...(b.stages ?? []).flatMap((s) => s.cost), ...(b.workshop?.in ?? [])]);
+  for (const b of rules.builds.filter((b) => !b.tableOf)) check(b.id, b.age, [...b.cost, ...(b.stages ?? []).flatMap((s) => s.cost), ...(b.workshop?.in ?? [])]);
   for (const [kind, d] of Object.entries(rules.settings.pathKinds)) check(kind, d.age ?? 1, [...(d.item ? [{ id: d.item, n: 1 }] : []), ...(d.also ?? [])]);
   for (const b of CRAFTS) check(b.id, b.age, b.cost);
   for (const [what, cost] of Object.entries(TRAIN_COSTS)) check(what, TRAIN_AGE, cost);

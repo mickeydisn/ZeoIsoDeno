@@ -25,7 +25,7 @@ function game(age: number, ...builds: string[]): GameState {
 }
 
 Deno.test("levels: every workshop, post, depot and house may rise, the others not", () => {
-  const rising = R.builds.filter((b) => ["post", "workshop", "depot", "home", "house"].includes(b.role) && !b.shop && b.age < 9);
+  const rising = R.builds.filter((b) => ["post", "workshop", "depot", "home", "house"].includes(b.role) && !b.tableOf && !b.shop && b.age < 9);
   for (const b of rising) assert((b.levels?.length ?? 0) >= 1, b.id);
   assertEquals(def("totem").levels, undefined);
   assertEquals(def("campfire").levels, undefined);

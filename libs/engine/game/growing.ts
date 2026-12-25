@@ -9,6 +9,7 @@ import { keptOf } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { extractorOf } from "./levels.ts";
+import { partBuild } from "./tableWork.ts";
 import { supplyAround } from "./supply.ts";
 import type { GrowAnswer, GrowAsk, GrowCell, GrowKind, GrowsDef, GrowState, GrowTier } from "./growTypes.ts";
 import { itemOf, nameOf } from "./rules.ts";
@@ -344,6 +345,8 @@ function crewSize(g: GrowsDef | undefined, done: { kind: string; n: number }[]):
 function tune(c: Ctx, p: Placed): void {
   const of = placedOf(c.s, p.part!.of), g = of && growsOf(c.rules, of), w = g && kindOf(g, p.part!.kind)?.gives?.work, more = p.part!.n - 1;
   if (!w) return;
+  // a table that was worked by hand when it grew (an older save) is taken over by the workers
+  if (w.worked && p.build === w.build) p.build = partBuild(c.rules, of!.build, p.part!.kind, w.build);
   p.part!.crew = crewSize(g, of!.grow?.done ?? []);
   for (const k of ["radius", "speed"] as const) {
     if (w[k] && more) p.part![k] = w[k]! * more;
@@ -389,7 +392,7 @@ function openParts(c: Ctx, p: Placed, units: { kind: string; n: number }[], step
       q.part!.n++;
       q.cells = [...q.cells, ...cells];
     } else {
-      q = { id: c.s.nextId++, build: work.build, part: { of: p.id, kind, n: 1 }, x: cells[0].x, y: cells[0].y, r: p.r, cells, age: c.s.age, progress: 1, built: true, store: [], input: [], worker: null, supply: null };
+      q = { id: c.s.nextId++, build: partBuild(c.rules, p.build, kind, work.build), part: { of: p.id, kind, n: 1 }, x: cells[0].x, y: cells[0].y, r: p.r, cells, age: c.s.age, progress: 1, built: true, store: [], input: [], worker: null, supply: null };
       c.s.placed.push(q);
     }
     c.events.push(q.part!.n === 1 ? { type: "partOpened", id: q.id, of: p.id, kind } : { type: "partGrown", id: q.id, of: p.id, kind, n: q.part!.n });

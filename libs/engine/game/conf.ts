@@ -116,6 +116,13 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
     else if (set.crew === normal && !rules.settings.lively) delete conf.crew; // the normal value clears it; where people help by themselves it says "no more than that"
     else conf.crew = set.crew;
   }
+  if ("recipe" in set && set.recipe !== undefined) {
+    // a worked table part becomes the workshop of that recipe
+    const id = `${p.build.slice(0, p.build.indexOf("~") + 1)}${set.recipe}`;
+    if (!def.tableOf || !buildOf(rules, id)) return notFor(def);
+    p.build = id;
+    delete p.enough;
+  }
   if ("stopAt" in set && set.stopAt !== undefined) {
     if (!def.workshop) return notFor(def);
     if (set.stopAt === null) delete conf.stopAt;

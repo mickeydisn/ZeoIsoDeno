@@ -180,6 +180,8 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   if (beltFeeds(s, rules, p)) return why("input_empty", { item }); // a belt or an arm brings it: no carrier needed
   const picker = missingPicker(s, rules, lacking);
   if (picker) return why("no_picker", { item, build: picker });
+  // a worked table with no relay yet (age 1): only the player's hands bring it
+  if (def.tableOf && !s.placed.some((r) => r.built && buildOf(rules, r.build)?.role === "relay")) return why("table_bring", { item });
   const depots = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot");
   if (!depots.length) return why("no_depot_built");
   if (!linkedDepots(s, rules, p.id, routeOf).length) return why("no_path_reserve");
