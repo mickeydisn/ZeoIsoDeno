@@ -13,6 +13,8 @@ export interface SaveUse {
   missing: [string, number][];
   /** What the biomes of the save's map can place: label -> their names; null: not asked for. */
   nature: Map<string, Set<string>> | null;
+  /** What the game rules can show: label -> who asks; null: not asked for. */
+  rules: Map<string, Set<string>> | null;
   /** What is and is not counted. */
   note: string;
 }

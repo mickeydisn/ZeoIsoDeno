@@ -55,6 +55,8 @@ interface SlotRefs {
   times: HTMLElement;
   /** The map's biomes can place the asset. */
   nature: HTMLElement;
+  /** The game rules can show the asset. */
+  rules: HTMLElement;
   tags: HTMLElement[];
 }
 
@@ -188,7 +190,7 @@ export class SheetView {
     const save = this.ctx.state.save;
     const rows = slotRows(item.sheet, config).filter((r) => {
       const label = config.images[imageAtRow(config, r)]?.label;
-      return !save || save.counts.has(label) || !!save.nature?.has(label);
+      return !save || save.counts.has(label) || !!save.nature?.has(label) || !!save.rules?.has(label);
     });
     const cols = this.colCount(item, config, rows);
     const { w, h: ch } = assetCellSize(config);
@@ -202,7 +204,7 @@ export class SheetView {
       cols,
       this.ctx.state.scale,
       rows.join(","),
-      `${save?.key ?? ""}${save?.nature ? "+nature" : ""}`,
+      `${save?.key ?? ""}${save?.nature ? "+nature" : ""}${save?.rules ? "+rules" : ""}`,
       rows.map((r) => `${slotFrames(config, r) ?? ""}${this.playing(config, r) ? "p" : ""}`).join(","),
       anim.play ? `anim:${anim.axis}` : "",
     ].join("|");
@@ -309,6 +311,7 @@ export class SheetView {
         used: h("a", { class: "used-by", hidden: true }),
         times: h("span", { class: "times" }),
         nature: h("span", { class: "nature", hidden: true }, lineIcon("leaf", 14)),
+        rules: h("span", { class: "nature", hidden: true }, lineIcon("rules", 14)),
         tags,
       };
       refs.axesBox.append(refs.axes, " 8 dir");
@@ -338,6 +341,7 @@ export class SheetView {
           refs.used,
           refs.times,
           refs.nature,
+          refs.rules,
         ),
         playing ? this.animNode(item, config, row) : shotNode(canvas, tags, slotCols, span, w, ch),
       );
@@ -454,6 +458,10 @@ export class SheetView {
       const biomes = image && this.ctx.state.save?.nature?.get(image.label);
       s.nature.hidden = !biomes;
       s.nature.title = biomes ? `Nature of the map: ${[...biomes].sort().join(", ")}` : "";
+
+      const asks = image && this.ctx.state.save?.rules?.get(image.label);
+      s.rules.hidden = !asks;
+      s.rules.title = asks ? `In the game rules:\n${[...asks].slice(0, 12).join("\n")}${asks.size > 12 ? `\n+ ${asks.size - 12} more` : ""}` : "";
 
       // Drawn by buildings: a mark, its tiles in the title, a link to the first one.
       const uses = image ? this.ctx.state.usage[image.label] ?? [] : [];

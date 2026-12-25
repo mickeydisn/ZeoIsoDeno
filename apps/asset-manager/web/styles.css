@@ -45,8 +45,11 @@
 .save-tools { display: grid; gap: 4px; padding: 0 12px 8px; min-width: 0; }
 .save-pick { display: flex; gap: 4px; min-width: 0; }
 .save-pick select { flex: 1; min-width: 0; }
-.save-pick [hidden], #saveNatureBox[hidden], #saveInfo[hidden] { display: none; }
-#saveNatureBox { font-size: 12px; min-height: 0; }
+.save-pick [hidden], #saveNatureBox[hidden], #saveRulesBox[hidden], #saveInfo[hidden] { display: none; }
+#saveNatureBox, #saveRulesBox { font-size: 12px; min-height: 0; }
+#saveInfo .alert summary { color: var(--warn); cursor: pointer; }
+#saveInfo li { margin-bottom: 4px; }
+#saveInfo li span { display: block; font-family: inherit; }
 .slot-bar .nature { display: inline-flex; color: var(--muted); }
 .slot-bar .nature[hidden] { display: none; }
 #saveInfo { font-size: 12px; color: var(--muted); max-height: 160px; overflow: auto; }
@@ -55,3 +58,4 @@
 .slot-bar .times { font-size: 12px; font-family: var(--mono); color: var(--info); }
 .folder.sub-kind { margin-left: 8px; }
 .folder.sub-kind > summary { font-weight: 400; }
+#saveInfo:has(.alert[open]) { max-height: 40vh; }
