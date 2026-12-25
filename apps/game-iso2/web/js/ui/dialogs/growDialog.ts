@@ -5,7 +5,7 @@
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { GrowKind, GrowsDef } from "@iso-engine/game/growTypes.ts";
-import { growCost, growMissing, growRoom, type GrowRoom, growSeconds } from "@iso-engine/game/growing.ts";
+import { growCost, growCrew, growMissing, growRoom, type GrowRoom, growSeconds } from "@iso-engine/game/growing.ts";
 import { placesOf } from "@iso-engine/game/conf.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { extractorOf, levelSpeed } from "@iso-engine/game/levels.ts";
@@ -121,10 +121,8 @@ export class GrowDialog {
   }
 
   private workers(s: GameState, p: Placed): HTMLElement {
-    const mine = s.placed.filter((q) => q.part?.of === p.id);
-    const used = s.citizens.filter((z) => mine.some((q) => q.id === z.job)).length;
-    const places = mine.reduce((n, q) => n + placesOf(this.rules.builds.find((b) => b.id === q.build)!, q), 0);
-    return h("h3", {}, `Parties au travail · travailleurs ${used} / ${places}`);
+    const { used, total } = growCrew(s, this.rules, p.id);
+    return h("h3", {}, `Parties au travail · travailleurs ${used} / ${total}`);
   }
 
   /** One row per part: what it makes, who works there, how far or how fast, and what stops it. */
@@ -132,10 +130,10 @@ export class GrowDialog {
     const flows = flowsNow(s, this.rules).buildings;
     return s.placed.filter((q) => q.part?.of === p.id).map((q) => {
       const def = this.rules.builds.find((b) => b.id === q.build)!, f = flows.find((b) => b.id === q.id);
-      const item = def.extractor?.item ?? def.workshop?.out[0]?.id, ex = extractorOf(def, q), speed = levelSpeed(def, q), places = placesOf(def, q);
+      const item = def.extractor?.item ?? def.workshop?.out[0]?.id, ex = extractorOf(def, q), speed = levelSpeed(def, q);
       const facts = [
         ...(item ? [`${nameOf(this.rules, item)} ${f?.producedPerMin ?? 0}/min`] : []),
-        ...(places ? [`${f?.workers ?? 0} travailleur(s)`] : []),
+        ...(placesOf(def, q) ? [`${f?.workers ?? 0} travailleur(s)`] : []),
         ...(ex ? [`portée ${ex.radius}`] : []),
         ...(speed > 1 ? [`vitesse +${Math.round((speed - 1) * 100)} %`] : []),
       ];
@@ -178,7 +176,7 @@ export class GrowDialog {
     const rows = units.map((u, i) => h("li", {},
       h("span", {}, `${i + 1}. ${g.kinds.find((k) => k.id === u.kind)?.name ?? u.kind}`), h("b", {}, `×${u.n}`),
       ...(busy ? [] : [arrow("up", i, "↑", "Plus tôt", !i), arrow("down", i, "↓", "Plus tard", i === units.length - 1), arrow("less", i, "−", "Un de moins", false)])));
-    const cost = growCost(g, units).map((c) => {
+    const cost = growCost(g, units, p.grow!.done).map((c) => {
       const still = of(missing, c.id), here = count(s.inventory, c.id), chip = this.chip(c.id, `${c.n - still} / ${c.n}`, still ? "no" : "ok");
       if (!still || !here || busy) return chip;
       return h("button", { type: "button", class: "i2-grow-bring", title: `Donner ${nameOf(this.rules, c.id)} du sac`, dataset: { do: `bring:${c.id}` } }, chip, h("small", {}, "donner"));

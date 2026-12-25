@@ -2,9 +2,8 @@
  * The harvest zones of a growing building: one per kind that gathers, around its part, and the larger one the order
  * would give (dashed). Pure.
  */
-import { growsOf } from "@iso-engine/game/growing.ts";
+import { growsOf, partReach } from "@iso-engine/game/growing.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
-import { extractorOf } from "@iso-engine/game/levels.ts";
 import type { GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
 import type { GrowsDef } from "@iso-engine/game/growTypes.ts";
 
@@ -30,8 +29,10 @@ export function growZones(s: GameState, rules: Rules, id: number, kind: string |
     const part = s.placed.find((q) => q.part?.of === id && q.part.kind === k.id);
     const ordered = (p.grow?.order?.units ?? []).reduce((n, u) => n + (u.kind === k.id ? u.n : 0), 0);
     const mid = centerOf(part ?? p), color = kindColor(g, k.id);
-    const now = part ? extractorOf(def, part)!.radius : 0;
-    const next = ordered ? base.radius + (work.radius ?? 0) * ((part?.part!.n ?? 0) + ordered - 1) : 0;
+    const reach = part && partReach(s, rules, part, p.grow?.order?.units);
+    const now = reach ? reach.radius : 0;
+    // a kind not opened yet: what its first part would reach
+    const next = reach ? reach.next : ordered ? base.radius + (work.radius ?? 0) * (ordered - 1) : 0;
     return [...(part ? [{ kind: k.id, mid, r: now, color, dashed: false }] : []), ...(next > now ? [{ kind: k.id, mid, r: next, color, dashed: true }] : [])];
   });
 }
