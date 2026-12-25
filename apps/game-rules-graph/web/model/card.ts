@@ -105,6 +105,7 @@ const TITLES: Record<string, [string, string]> = {
   "build.planet": ["On the planet", "Buildings there"],
   "unlock.cost": ["Research cost", "Spent on research"],
   "unlock.needs": ["Prerequisites", "Leads to"],
+  "unlock.needsBuilds": ["Needs these buildings", "Needed by the research"],
   "unlock.effects.builds": ["Unlocks buildings", "Unlocked by"],
   "unlock.effects.ores": ["Unlocks ores", "Unlocked by"],
   "unlock.auto.item": ["Given by itself after producing", "Triggers research"],
@@ -222,6 +223,8 @@ export function conditionText(c: unknown, name: (type: string, key: string) => s
       return `Craft the recipe ${name("recipe", String(w.recipe))} ${plural(w.n, "time")}`;
     case "built":
       return `Build ${num(w.n)} ${build()}`;
+    case "grown":
+      return `Grow ${plural(w.n, w.kind ? `${w.kind} part` : "part")} on ${build()}`;
     case "population":
       return `Reach ${plural(w.n, "citizen")}`;
     case "employed":
@@ -350,7 +353,7 @@ function facts(src: CardSource, n: GraphNode, game: Obj): Card["facts"] {
       break;
     case "objective":
       add("Condition", conditionText(e.when, name));
-      add("Line", e.line === "minute" ? "Short goal" : e.line === "long" ? "Long goal" : e.line === "phase" && "Age goal");
+      add("Line", e.line === "minute" ? "Short goal" : e.line === "long" ? "Long goal" : e.line === "phase" ? "Age goal" : e.line === "grow" && "Growing buildings");
       break;
     case "harvest": {
       add("By hand", has("hits") && plural(e.hits, "gesture"));

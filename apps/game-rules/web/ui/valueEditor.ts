@@ -67,6 +67,7 @@ function conditionControl(ctx: Ctx, holder: Holder, key: string): HTMLElement {
     let control: HTMLElement;
     if (f.kind === "number") control = numberField(ctx, c, f.key, { optional: f.optional, step: 0.01 });
     else if (f.kind === "items") control = Array.isArray(c[f.key]) ? scalarList(ctx, c[f.key] as Json[], ["items"], options(ctx, "item")) : h("span", { class: "hint" }, "None");
+    else if (f.kind === "text") control = textField(ctx, c, f.key);
     else control = selectField(ctx, c, f.key, options(ctx, f.kind), { blank: f.optional ? "(none)" : undefined });
     box.append(group(labelOf(f.key), control));
   }

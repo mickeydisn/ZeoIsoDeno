@@ -2,7 +2,7 @@
 import { finite, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { count, remove, resize } from "./inventory.ts";
-import { buildOf, nameOf, unlockOf } from "./rules.ts";
+import { availableBuilds, buildOf, nameOf, unlockOf } from "./rules.ts";
 import { used } from "./stats.ts";
 import { crewFactor } from "./conf.ts";
 import { amountOf } from "./walking.ts";
@@ -50,6 +50,15 @@ export function researchStatus(s: GameState, rules: Rules) {
 /** The most research waiting in the line. */
 export const STUDY_LINE = 5;
 
+/** The builds a research asks for that are not available yet, `known` being the researches counted as done. */
+export function missingBuilds(s: GameState, rules: Rules, u: UnlockDef, known: readonly string[] = s.unlocks): string[] {
+  if (!u.needsBuilds?.length) return [];
+  const open = new Set(availableBuilds({ ...s, unlocks: [...known] }, rules).map((b) => b.id));
+  return u.needsBuilds.filter((id) => !open.has(id));
+}
+
+const buildsRefusal = (rules: Rules, u: UnlockDef, lack: string[]) => new Refusal("needs_first", { name: u.name, need: lack.map((id) => buildOf(rules, id)?.name ?? id).join(", ") });
+
 /** Does a research start now? (its needs are done, and the age is there.) Says why not. */
 function startRefusal(c: Ctx, u: UnlockDef): Refusal | null {
   const { s, rules } = c;
@@ -57,6 +66,8 @@ function startRefusal(c: Ctx, u: UnlockDef): Refusal | null {
     if (!s.unlocks.includes(need)) return new Refusal("needs_first", { name: u.name, need: unlockOf(rules, need)?.name ?? need });
   }
   if (u.age !== undefined && s.age < u.age) return new Refusal("research_age", { name: u.name, n: u.age });
+  const lack = missingBuilds(s, rules, u);
+  if (lack.length) return buildsRefusal(rules, u, lack);
   return null;
 }
 
@@ -94,6 +105,8 @@ function lineProblem(s: GameState, rules: Rules, line: string[]): Refusal | null
     for (const need of u.needs ?? []) {
       if (!known.has(need)) return new Refusal("needs_first", { name: u.name, need: unlockOf(rules, need)?.name ?? need });
     }
+    const lack = missingBuilds(s, rules, u, [...known]);
+    if (lack.length) return buildsRefusal(rules, u, lack);
     known.add(id);
   }
   return null;
@@ -185,6 +198,10 @@ export function lessonSeconds(s: GameState, rules: Rules, u: UnlockDef): number 
  */
 export function stepResearch(c: Ctx, dt: number) {
   const { s, rules } = c;
+  // a growing building that stands keeps its research: it was placed before the research was asked for
+  for (const u of rules.unlocks) {
+    if (u.needsBuilds && !s.unlocks.includes(u.id) && s.placed.some((p) => u.effects.builds?.includes(p.build) && buildOf(rules, p.build)?.grows)) learn(c, u);
+  }
   if (!s.research && s.studies.length) startNext(c);
   const r = s.research;
   if (!r) return;

@@ -4,6 +4,8 @@
  * step-by-step quest, else the monument of the next age) down to the first thing that can be done now.
  * A thing that stands still gives a second line: why, and how to repair.
  */
+import { missingBuilds } from "@iso-engine/game/research.ts";
+import { progressOf } from "@iso-engine/game/objectives.ts";
 import { bedsOf } from "@iso-engine/game/walking.ts";
 import { count as inBag } from "@iso-engine/game/inventory.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
@@ -136,6 +138,11 @@ function build(s: GameState, rules: Rules, id: string, depth = 0): Todo {
 function research(s: GameState, rules: Rules, id: string, depth = 0): Todo {
   const u = unlockOf(rules, id)!;
   for (const need of u.needs ?? []) if (!s.unlocks.includes(need) && depth < MAX_DEPTH) return research(s, rules, need, depth + 1);
+  const lack = missingBuilds(s, rules, u)[0];
+  if (lack && depth < MAX_DEPTH) {
+    const gate = rules.unlocks.find((x) => x.effects.builds?.includes(lack) && !s.unlocks.includes(x.id));
+    return gate ? research(s, rules, gate.id, depth + 1) : { line: `Pour « ${u.name} », ouvre d’abord : ${buildOf(rules, lack)?.name ?? lack}`, marks: [] };
+  }
   if (u.auto) return condition(s, rules, u.auto, depth + 1) ?? { line: `Continue : ${u.name}`, marks: [] };
   const run = s.research?.unlock === id ? s.research : null;
   const colour = lessonColour(u, run ?? { unlock: id, fed: {}, acc: 0 });
@@ -154,6 +161,10 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
   switch (c.type) {
     case "built":
     case "stage": return build(s, rules, c.build, depth);
+    case "grown": {
+      const p = s.placed.find((p) => p.build === c.build && p.built);
+      return p ? { line: `Agrandis : ${buildOf(rules, c.build)!.name}`, ...progressOf(c, s, rules), place: p.id, marks: [] } : build(s, rules, c.build, depth);
+    }
     case "produced": return obtain(s, rules, c.item, stockOf(s, rules, c.item) + c.n - (s.stats.produced[c.item] ?? 0), depth);
     case "crafted": {
       const r = rules.recipes.find((x) => x.id === c.recipe);
@@ -187,7 +198,7 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
  * research, or a thing that only a later post brings out. The way to the next age is told instead.
  */
 export function laterAge(s: GameState, rules: Rules, c: Condition): boolean {
-  const age = c.type === "built" || c.type === "stage" ? buildOf(rules, c.build)?.age
+  const age = c.type === "built" || c.type === "stage" || c.type === "grown" ? buildOf(rules, c.build)?.age
     : c.type === "unlocked" ? unlockOf(rules, c.unlock)?.age
     : c.type === "seen" || c.type === "produced" ? Math.min(...rules.builds.filter((b) => b.extractor?.item === c.item || b.workshop?.out.some((o) => o.id === c.item)).map((b) => b.age))
     : undefined;

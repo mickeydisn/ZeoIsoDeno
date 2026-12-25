@@ -3,6 +3,7 @@
  * et où en est chaque recherche (découverte, en cours, possible, bloquée). Il se dessine à partir des
  * données : une recherche de plus dans le fichier de règles, et elle a sa carte.
  */
+import { missingBuilds } from "@iso-engine/game/research.ts";
 import { autoText } from "./autoText.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { currentObjective } from "@iso-engine/game/objectives.ts";
@@ -123,6 +124,11 @@ export function cardStatus(
   const first = (u.needs ?? []).find((n) => !s.unlocks.includes(n) && unlockOf(rules, n));
   if (first) {
     return { kind: "blocked", reason: say("needs_first", { name: u.name, need: unlockOf(rules, first)!.name }), missing, have, canStart: false, progress: 0 };
+  }
+  const lack = missingBuilds(s, rules, u);
+  if (lack.length) {
+    const need = lack.map((id) => rules.builds.find((b) => b.id === id)?.name ?? id).join(", ");
+    return { kind: "blocked", reason: say("needs_first", { name: u.name, need }), missing, have, canStart: false, progress: 0 };
   }
   return { kind: "possible", reason: "", missing, have, canStart: true, progress: 0 };
 }

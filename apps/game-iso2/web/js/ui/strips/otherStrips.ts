@@ -181,7 +181,7 @@ export const knowStrip = (open: Openers): StripDef => ({
   },
 });
 
-const LINE_ICON: Record<string, IconName> = { minute: "quest", long: "go", phase: "town" };
+const LINE_ICON: Record<string, IconName> = { minute: "quest", long: "go", phase: "town", grow: "build" };
 
 export const questStrip = (open: Openers): StripDef => ({
   id: "quest",

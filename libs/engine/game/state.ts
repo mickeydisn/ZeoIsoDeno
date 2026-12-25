@@ -41,7 +41,7 @@ import { searchSpot } from "./outings.ts";
 import { answerVisit } from "./visits.ts";
 import { stepOrder, updateObjectives } from "./objectives.ts";
 import { gesture, hammerFactor, postOffer } from "./tools.ts";
-import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
+import { availableBuilds, buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
 import { supplyAround } from "./supply.ts";
 import { made, prune, unused, used } from "./stats.ts";
 import { extractorOf } from "./levels.ts";
@@ -149,15 +149,7 @@ function freshState(rules: Rules, options: NewGameOptions): GameState {
 
 // ---------- helpers ----------
 
-/**
- * The builds the menu offers now: the ones of this age, and the ones a research opened.
- * A build that some research opens is offered only after that research (even if its age came).
- */
-export function availableBuilds(s: GameState, rules: Rules): BuildDef[] {
-  const opened = new Set(rules.unlocks.filter((u) => s.unlocks.includes(u.id)).flatMap((u) => u.effects.builds ?? []));
-  const gated = new Set(rules.unlocks.flatMap((u) => u.effects.builds ?? []));
-  return rules.builds.filter((b) => opened.has(b.id) || (b.age <= s.age && !gated.has(b.id)));
-}
+export { availableBuilds };
 
 /** Gestures a plant needs now: fewer with the tool. */
 export function hitsNeeded(rule: HarvestRule, s: GameState, rules: Rules): number {

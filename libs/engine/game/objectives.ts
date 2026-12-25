@@ -34,6 +34,10 @@ export function progressOf(cond: Condition, s: GameState, rules: Rules): { have:
       return { have: usedUp(cond.recipe, s, rules) ? cond.n : s.stats.crafted[cond.recipe] ?? 0, need: cond.n };
     case "built":
       return { have: built(cond.build), need: cond.n };
+    case "grown": {
+      const units = s.placed.filter((p) => p.build === cond.build).map((p) => (p.grow?.done ?? []).reduce((n, d) => n + (!cond.kind || d.kind === cond.kind ? d.n : 0), 0));
+      return { have: Math.max(0, ...units), need: cond.n };
+    }
     case "stage": {
       const of = rules.builds.find((b) => b.id === cond.build)?.stages?.length ?? 0;
       const done = s.placed.filter((p) => p.build === cond.build).map((p) => p.built ? of : Math.floor(p.progress * of + 1e-6));

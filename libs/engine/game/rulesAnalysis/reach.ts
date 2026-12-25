@@ -139,7 +139,7 @@ export function buildModel(rules: Rules, opts: AnalyzeOptions): Model {
     const self = key("unlock", u.id);
     node(self);
     if (u.auto) add(self, { needs: conditionNeeds(rules, u.auto, ask), ...conditionAge(u.auto) });
-    else add(self, { needs: [...(u.needs ?? []).map((n) => key("unlock", n)), ...ids(u.cost)], age: u.age });
+    else add(self, { needs: [...(u.needs ?? []).map((n) => key("unlock", n)), ...(u.needsBuilds ?? []).map((b) => key("build", b)), ...ids(u.cost)], age: u.age });
   }
   // a plan of the capsule gives a research at once
   for (const o of rules.orders ?? []) {
@@ -201,6 +201,8 @@ export function conditionNeeds(rules: Rules, c: Condition, ask: Ask): string[] {
       if (def?.max !== undefined && c.n > def.max) return never(`asks for ${c.n} of "${c.build}" but at most ${def.max} may be placed`);
       return [key("build", c.build)];
     }
+    case "grown":
+      return [key("build", c.build)];
     case "stage": {
       const n = rules.builds.find((b) => b.id === c.build)?.stages?.length ?? 0;
       return c.n > n ? never(`asks for stage ${c.n} of "${c.build}", which has ${n}`) : [key("build", c.build)];

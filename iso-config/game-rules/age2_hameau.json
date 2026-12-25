@@ -1564,6 +1564,48 @@
       "line": "long",
       "text": "10 pains par minute : un village qui mange, c'est un village qui reste.",
       "when": { "type": "rate", "item": "bread", "perMin": 10 }
+    },
+    { "id": "g_craft_worker", "next": "g_house_savoir" },
+    {
+      "id": "g_house_savoir",
+      "line": "grow",
+      "text": "Recherche la charpente : une maison qui grandit.",
+      "when": { "type": "unlocked", "unlock": "charpente" },
+      "next": "g_house"
+    },
+    {
+      "id": "g_house",
+      "line": "grow",
+      "text": "Pose une maison à agrandir.",
+      "when": { "type": "built", "build": "grow_timber", "n": 1 },
+      "next": "g_house_grow"
+    },
+    {
+      "id": "g_house_grow",
+      "line": "grow",
+      "text": "Agrandis ta maison : 3 parties.",
+      "when": { "type": "grown", "build": "grow_timber", "n": 3 },
+      "next": "g_cour_savoir"
+    },
+    {
+      "id": "g_cour_savoir",
+      "line": "grow",
+      "text": "Recherche la cour des artisans.",
+      "when": { "type": "unlocked", "unlock": "cour_artisans" },
+      "next": "g_cour"
+    },
+    {
+      "id": "g_cour",
+      "line": "grow",
+      "text": "Pose une cour des artisans.",
+      "when": { "type": "built", "build": "grow_craft2", "n": 1 },
+      "next": "g_cour_worker"
+    },
+    {
+      "id": "g_cour_worker",
+      "line": "grow",
+      "text": "Ajoute un travailleur à la cour des artisans.",
+      "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "worker" }
     }
   ],
   "unlocks": [
@@ -1741,12 +1783,33 @@
     },
     {
       "id": "charpente",
+      "needsBuilds": ["cabane_a"],
       "name": "La charpente",
       "text": "Une maison en bois que tu agrandis pièce par pièce.",
       "cost": [{ "id": "bark", "n": 12 }],
       "age": 2,
       "seconds": 3,
       "effects": { "builds": ["grow_timber"] }
+    },
+    {
+      "id": "cour_artisans",
+      "name": "La cour des artisans",
+      "text": "Tous les ateliers du hameau autour d’une cour qui grandit.",
+      "cost": [{ "id": "bark", "n": 25 }, { "id": "soot", "n": 10 }],
+      "needsBuilds": [
+        "carpenter",
+        "ropewalk",
+        "stonecutter",
+        "engraver",
+        "loom",
+        "kiln",
+        "grinder",
+        "tarpit",
+        "smelter_iron"
+      ],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["grow_craft2"] }
     }
   ],
   "texts": {

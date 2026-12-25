@@ -4,6 +4,8 @@
  * L'arbre est dessiné à partir des données (`rules.unlocks`) : le placement vient de researchTree.ts.
  * Elle montre l'état du jeu et demande l'action `research` ; elle ne change rien elle-même.
  */
+import { missingBuilds } from "@iso-engine/game/research.ts";
+import { buildPicture, picturesStamp } from "./buildPictures.ts";
 import { h } from "../dom.ts";
 import { lessonSeconds } from "@iso-engine/game/research.ts";
 import { nameOf, say } from "@iso-engine/game/rules.ts";
@@ -25,7 +27,7 @@ const KIND_NAME: Record<CardKind, string> = { known: "Découverte", running: "En
 /** The picture of a research: what it opens (its first building, else its first ore), else the research's own. */
 function unlockPicture(rules: Rules, u: UnlockDef): string {
   const b = rules.builds.find((x) => x.id === u.effects.builds?.[0]), ore = u.effects.ores?.[0];
-  return b ? buildIconUrl(b) : iconUrl(ore ?? u.id);
+  return b ? (b.grows ? buildPicture(b) : buildIconUrl(b)) : iconUrl(ore ?? u.id);
 }
 /** A tile of the tree and the room between two tiles, in pixels, for a text at 100 %. */
 const TILE_W = 104, TILE_H = 124, GAP_X = 26, GAP_Y = 46;
@@ -143,7 +145,7 @@ export class ResearchUi {
       }
     }
     if (!this.isOpen || !rules || !s) return;
-    const sign = JSON.stringify([s.inventory, s.unlocks, s.research?.unlock, s.research?.fed, s.kept, rules.unlocks.map((u) => u.id), this.scale, this.all]);
+    const sign = JSON.stringify([s.inventory, s.unlocks, s.research?.unlock, s.research?.fed, s.kept, rules.unlocks.map((u) => u.id), this.scale, this.all, s.age, picturesStamp()]);
     if (sign !== this.sign) {
       this.sign = sign;
       this.draw(rules, s);
@@ -216,6 +218,7 @@ export class ResearchUi {
     if (!rules || !s || !u) return this.detail.replaceChildren();
     const st = cardStatus(s, rules, u, (c, v) => say(rules, c, v)), fed = (s.research?.unlock === u.id ? s.research.fed : s.kept?.[u.id]) ?? {};
     const builds = (u.effects.builds ?? []).map((id) => rules.builds.find((b) => b.id === id)).filter((b) => !!b);
+    const lack = missingBuilds(s, rules, u);
     const next = opensNext(rules, u.id), pic = (url: string, cls: string, title: string) => h("i", { class: cls, title, style: { "background-image": `url(${url})` } });
     const price = u.cost.map((c, i) => {
       const got = Math.min(c.n, st.kind === "known" ? c.n : st.have[i] + (fed[c.id] ?? 0));
@@ -226,14 +229,20 @@ export class ResearchUi {
       : st.kind === "running" ? [h("p", {}, "Ça prend dans ton sac.")]
       : st.kind === "known" ? [h("p", {}, "Tu sais déjà.")]
       : need && !u.auto ? [h("button", { type: "button", dataset: { id: need.id }, title: st.reason }, "Voir d'abord ça"), this.picture(need, "zr-pic")]
-      : [h("p", { title: st.reason }, (u.age ?? 1) > s.age ? st.reason : u.auto ? "Elle vient toute seule." : "Pas encore possible.")];
+      : [h("p", { title: st.reason }, (u.age ?? 1) > s.age ? st.reason : u.auto ? "Elle vient toute seule." : lack.length ? "Ouvre d’abord ces bâtiments." : "Pas encore possible.")];
     const more = h("details", { class: "zr-more", open: this.more }, h("summary", {}, "Plus"),
       h("p", {}, u.text), ...unlockedBy(rules, u).map((t) => h("p", {}, t)), u.auto && st.reason ? h("p", {}, st.reason) : null);
     more.addEventListener("toggle", () => (this.more = more.open));
     this.detail.replaceChildren(
       h("h3", { class: st.kind, title: KIND_NAME[st.kind] }, u.name),
-      h("div", { class: "zr-opens" }, ...(builds.length ? builds.map((b) => pic(buildIconUrl(b), "zr-big", b.name)) : [this.picture(u, "zr-big")])),
+      h("div", { class: "zr-opens" }, ...(builds.length ? builds.map((b) => pic(b.grows ? buildPicture(b) : buildIconUrl(b), "zr-big", b.name)) : [this.picture(u, "zr-big")])),
       h("div", { class: "zr-price" }, ...price, h("span", {}, pic(iconUrl("ui_time"), "zr-pic", "Temps"), h("b", {}, `${Math.ceil(lessonSeconds(s, rules, u))} s`))),
+      // the single buildings it is made of: each one done or still to open
+      ...(u.needsBuilds?.length && st.kind !== "known" ? [h("div", { class: "zr-builds" }, h("p", {}, "Il faut d’abord :"), ...u.needsBuilds.map((id) => {
+        const b = rules.builds.find((x) => x.id === id), no = lack.includes(id);
+        const gate = no ? rules.unlocks.find((x) => x.effects.builds?.includes(id) && !s.unlocks.includes(x.id)) : undefined;
+        return h("p", { class: no ? "no" : "ok" }, `${no ? "✗" : "✓"} ${b?.name ?? id}`, gate ? ` (recherche : ${gate.name})` : no && b && b.age > s.age ? ` (âge ${b.age})` : "");
+      }))] : []),
       h("div", { class: "zr-go" }, ...go),
       ...(next.length ? [h("div", { class: "zr-next" }, h("em", {}, "\u2192"), ...next.map((x) => h("button", { type: "button", dataset: { id: x.id }, title: x.name }, this.picture(x, "zr-pic"))))] : []),
       more,

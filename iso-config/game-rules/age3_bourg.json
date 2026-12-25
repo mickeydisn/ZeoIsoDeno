@@ -654,6 +654,48 @@
       "line": "phase",
       "text": "Le bourg attend une voix : bâtis le beffroi.",
       "when": { "type": "age", "n": 4 }
+    },
+    { "id": "g_cour_worker", "next": "g_stone_savoir" },
+    {
+      "id": "g_stone_savoir",
+      "line": "grow",
+      "text": "Recherche la maçonnerie : la maison-entrepôt.",
+      "when": { "type": "unlocked", "unlock": "maconnerie" },
+      "next": "g_stone"
+    },
+    {
+      "id": "g_stone",
+      "line": "grow",
+      "text": "Pose une maison-entrepôt.",
+      "when": { "type": "built", "build": "grow_stone", "n": 1 },
+      "next": "g_stone_grow"
+    },
+    {
+      "id": "g_stone_grow",
+      "line": "grow",
+      "text": "Agrandis ta maison-entrepôt : 3 parties.",
+      "when": { "type": "grown", "build": "grow_stone", "n": 3 },
+      "next": "g_longere_savoir"
+    },
+    {
+      "id": "g_longere_savoir",
+      "line": "grow",
+      "text": "Recherche le pan de bois : la longère.",
+      "when": { "type": "unlocked", "unlock": "pan_de_bois" },
+      "next": "g_longere"
+    },
+    {
+      "id": "g_longere",
+      "line": "grow",
+      "text": "Pose une longère à colombages.",
+      "when": { "type": "built", "build": "grow_colombage", "n": 1 },
+      "next": "g_longere_grow"
+    },
+    {
+      "id": "g_longere_grow",
+      "line": "grow",
+      "text": "Agrandis ta longère : 3 parties.",
+      "when": { "type": "grown", "build": "grow_colombage", "n": 3 }
     }
   ],
   "unlocks": [
@@ -815,6 +857,7 @@
     },
     {
       "id": "maconnerie",
+      "needsBuilds": ["timberhouse", "warehouse"],
       "name": "La maçonnerie",
       "text": "Une maison-entrepôt de pierre à agrandir, et les étages de la maison en bois.",
       "cost": [{ "id": "bark", "n": 30 }, { "id": "soot", "n": 20 }],
@@ -825,6 +868,7 @@
     },
     {
       "id": "pan_de_bois",
+      "needsBuilds": ["timberhouse"],
       "name": "Le pan de bois",
       "text": "Une longère à colombages à agrandir, pour beaucoup d’habitants.",
       "cost": [{ "id": "bark", "n": 30 }, { "id": "soot", "n": 10 }],

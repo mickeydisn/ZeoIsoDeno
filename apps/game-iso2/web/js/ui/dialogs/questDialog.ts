@@ -9,7 +9,7 @@ import type { Say } from "../types.ts";
 import type { Frames } from "../windows/frames.ts";
 
 const ID = "quests";
-const LINES: [ObjectiveLine, string][] = [["minute", "Pas à pas"], ["long", "Grands projets"], ["phase", "Changer d'âge"]];
+const LINES: [ObjectiveLine, string][] = [["minute", "Pas à pas"], ["long", "Grands projets"], ["phase", "Changer d'âge"], ["grow", "Bâtiments qui grandissent"]];
 
 export class QuestDialog {
   private key = "";

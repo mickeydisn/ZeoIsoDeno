@@ -39,6 +39,7 @@ export function freeRules(base: Rules): Rules {
   for (const u of rules.unlocks) {
     u.cost = [];
     delete u.effects.fed; // no hunger
+    delete u.needsBuilds;
     delete u.auto; // milestones are researched like the others
   }
   return rules;

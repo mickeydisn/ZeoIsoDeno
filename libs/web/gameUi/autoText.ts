@@ -12,6 +12,7 @@ export function autoText(u: UnlockDef, s: GameState, rules: Rules): string {
   const what = c.type === "produced" ? `${c.n} ${wordOf(rules, c.item)} produits`
     : c.type === "crafted" ? `${c.n} fabrications ${ofThing(nameOf(rules, rules.recipes.find((r) => r.id === c.recipe)?.out.id ?? c.recipe))}`
     : c.type === "built" ? `${c.n} ${build(c.build)} construits`
+    : c.type === "grown" ? `${c.n} parties ajoutées à ${build(c.build)}`
     : c.type === "population" ? `${c.n} habitants`
     : c.type === "employed" ? `${c.n} habitants au travail`
     : c.type === "rate" ? `${c.perMin} ${wordOf(rules, c.item)} par minute`

@@ -1057,6 +1057,47 @@
       "text": "Une école ne suffit pas. Bâtis-en une seconde.",
       "when": { "type": "built", "build": "school", "n": 2 },
       "next": "l_rope"
+    },
+    {
+      "id": "g_camp_savoir",
+      "line": "grow",
+      "text": "Recherche le camp de récolte : tous tes postes en un seul.",
+      "when": { "type": "unlocked", "unlock": "camp_recolte" },
+      "next": "g_camp"
+    },
+    {
+      "id": "g_camp",
+      "line": "grow",
+      "text": "Pose un camp de récolte.",
+      "when": { "type": "built", "build": "grow_harvest1", "n": 1 },
+      "next": "g_camp_worker"
+    },
+    {
+      "id": "g_camp_worker",
+      "line": "grow",
+      "text": "Ajoute un travailleur au camp de récolte.",
+      "when": { "type": "grown", "build": "grow_harvest1", "n": 1, "kind": "worker" },
+      "next": "g_craft_savoir"
+    },
+    {
+      "id": "g_craft_savoir",
+      "line": "grow",
+      "text": "Recherche le camp d’artisans.",
+      "when": { "type": "unlocked", "unlock": "camp_artisans" },
+      "next": "g_craft"
+    },
+    {
+      "id": "g_craft",
+      "line": "grow",
+      "text": "Pose un camp d’artisans.",
+      "when": { "type": "built", "build": "grow_craft1", "n": 1 },
+      "next": "g_craft_worker"
+    },
+    {
+      "id": "g_craft_worker",
+      "line": "grow",
+      "text": "Ajoute un travailleur au camp d’artisans.",
+      "when": { "type": "grown", "build": "grow_craft1", "n": 1, "kind": "worker" }
     }
   ],
   "unlocks": [
@@ -1093,9 +1134,31 @@
       "cost": [{ "id": "tablet", "n": 3 }, { "id": "root", "n": 4 }],
       "seconds": 3,
       "effects": { "fed": { "item": "cooked_meat", "bonus": 0.15, "slow": 0.1 } }
+    },
+    {
+      "id": "camp_recolte",
+      "name": "Le camp de récolte",
+      "text": "Un seul camp pour tous tes postes : il grandit d’un métier à la fois.",
+      "cost": [{ "id": "tablet", "n": 4 }],
+      "needsBuilds": ["gatherer", "stonepicker", "fibrepicker", "rootpicker", "hunter", "trapper"],
+      "age": 1,
+      "seconds": 3,
+      "effects": { "builds": ["grow_harvest1"] }
+    },
+    {
+      "id": "camp_artisans",
+      "name": "Le camp d’artisans",
+      "text": "La pierre plate, le foyer et l’école dans un même camp qui grandit.",
+      "cost": [{ "id": "tablet", "n": 6 }],
+      "needsBuilds": ["slab", "hearth", "school"],
+      "age": 1,
+      "seconds": 3,
+      "effects": { "builds": ["grow_craft1"] }
     }
   ],
   "texts": {
+    "ui_line_grow": "Bâtiments qui grandissent",
+    "quest_help_grown": "Clique sur le bâtiment, choisis les parties à ajouter, puis commande : on apporte le prix.",
     "need_food": "Le village a faim : remplis les réserves de nourriture.",
     "famine": "Famine : le village mange aussi ce qui attendait un atelier.",
     "need_sleep": "Les habitants dorment mal : loge-les près de leur travail.",

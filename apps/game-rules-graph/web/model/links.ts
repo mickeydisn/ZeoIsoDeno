@@ -69,6 +69,7 @@ export const LINK_FIELDS: LinkField[] = [
   // technologies (research)
   { owner: "unlock", path: "cost", shape: "stacks", other: "item", dir: "in", kind: "cost" },
   { owner: "unlock", path: "needs", shape: "ids", other: "unlock", dir: "in", kind: "requires" },
+  { owner: "unlock", path: "needsBuilds", shape: "ids", other: "build", dir: "in", kind: "requires" },
   { owner: "unlock", path: "effects.builds", shape: "ids", other: "build", dir: "out", kind: "unlocks" },
   { owner: "unlock", path: "effects.ores", shape: "ids", other: "item", dir: "out", kind: "unlocks" },
   { owner: "unlock", path: "auto.item", shape: "id", other: "item", dir: "in", kind: "auto" },

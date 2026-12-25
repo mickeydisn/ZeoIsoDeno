@@ -31,6 +31,10 @@ export function checkCondition(r: Reader, v: unknown, where: string, c: CondCtx)
       const build = known(v.build, c.buildIds, "build");
       return build ? { type: "built", build, n: n() } : null;
     }
+    case "grown": {
+      const build = known(v.build, c.buildIds, "build");
+      return build ? { type: "grown", build, n: n(), ...(typeof v.kind === "string" && v.kind ? { kind: v.kind } : {}) } : null;
+    }
     case "population":
       return { type: "population", n: n() };
     case "employed":
@@ -154,7 +158,8 @@ export function checkKnowledgeCircle(r: Reader, rules: Rules) {
     for (let changed = true; changed;) {
       changed = false;
       for (const x of rules.unlocks) {
-        if (!closed.has(x.id) && (x.needs ?? []).some((n) => closed.has(n))) {
+        const shutBuild = (b: string) => rules.unlocks.some((y) => closed.has(y.id) && y.effects.builds?.includes(b));
+        if (!closed.has(x.id) && ((x.needs ?? []).some((n) => closed.has(n)) || (x.needsBuilds ?? []).some(shutBuild))) {
           closed.add(x.id);
           changed = true;
         }

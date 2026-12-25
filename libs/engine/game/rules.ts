@@ -21,7 +21,7 @@ import { PATH_KINDS } from "./roads.ts";
 import { checkMachineLinks, checkMachines, checkMachineSettings } from "./rulesMachines.ts";
 import { checkPlanetRules } from "./planetRules.ts";
 import { checkWorldRules } from "./worldRules.ts";
-import { type AgeDef, type BuildDef, type BuildRole, type ExtractorDef, type HarvestRule, type ItemDef, type ObjectiveDef, type OrderDef, OBJECTIVE_LINES, type ObjectiveLine, type Recipe, type Rules, type Settings, type UnlockDef, type Why, type WorkshopDef } from "./types.ts";
+import { type AgeDef, type BuildDef, type BuildRole, type GameState, type ExtractorDef, type HarvestRule, type ItemDef, type ObjectiveDef, type OrderDef, OBJECTIVE_LINES, type ObjectiveLine, type Recipe, type Rules, type Settings, type UnlockDef, type Why, type WorkshopDef } from "./types.ts";
 
 // life systems
 import { lifeRules, lifeSettings } from "./lifeRules.ts";
@@ -549,12 +549,18 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       });
     }
     const needs = e.needs === undefined ? [] : r.list(e.needs, `${w}.needs`).filter((n): n is string => typeof n === "string");
+    const needsBuilds = e.needsBuilds === undefined ? [] : r.list(e.needsBuilds, `${w}.needsBuilds`).filter((b): b is string => {
+      const ok = typeof b === "string" && buildIds.has(b);
+      if (!ok) r.bad(`${w}.needsBuilds`, `unknown build ${JSON.stringify(b)}`);
+      return ok;
+    });
     rules.unlocks.push({
       id,
       name: r.str(e.name, `${w}.name`, id),
       text: r.optStr(e.text, `${w}.text`),
       cost: r.stacks(e.cost, `${w}.cost`, itemIds),
       ...(needs.length ? { needs } : {}),
+      ...(needsBuilds.length ? { needsBuilds } : {}),
       ...(e.age !== undefined ? { age: Math.floor(r.num(e.age, `${w}.age`, 1, 1, 99)) } : {}),
       seconds: r.num(e.seconds, `${w}.seconds`, 3, 0.1, 600),
       effects,
@@ -711,6 +717,16 @@ export function buildOf(rules: Rules, id: string): Rules["builds"][number] | und
   return at.byId.get(id);
 }
 export const recipeOf = (rules: Rules, id: string) => rules.recipes.find((x) => x.id === id);
+/**
+ * The builds the menu offers now: the ones of this age, and the ones a research opened.
+ * A build that some research opens is offered only after that research (even if its age came).
+ */
+export function availableBuilds(s: GameState, rules: Rules): BuildDef[] {
+  const opened = new Set(rules.unlocks.filter((u) => s.unlocks.includes(u.id)).flatMap((u) => u.effects.builds ?? []));
+  const gated = new Set(rules.unlocks.flatMap((u) => u.effects.builds ?? []));
+  return rules.builds.filter((b) => opened.has(b.id) || (b.age <= s.age && !gated.has(b.id)));
+}
+
 export const unlockOf = (rules: Rules, id: string) => rules.unlocks.find((u) => u.id === id);
 export const orderOf = (rules: Rules, id: string) => rules.orders?.find((o) => o.id === id);
 export const objectiveOf = (rules: Rules, id: string) => rules.objectives.find((o) => o.id === id);

@@ -61,7 +61,7 @@ export class BuildStrip implements StripDef {
   }
 
   lead(v: StripView, again: () => void): HTMLElement[] {
-    const { now } = this.lists(v), have = CATEGORIES.filter((c) => now.some((b) => categoryOf(b) === c.id));
+    const { now } = this.lists(v), have = CATEGORIES.filter((c) => now.some((b) => categoryOf(b, v.rules.builds) === c.id));
     if (!have.some((c) => c.id === this.category)) this.category = have[0]?.id ?? CATEGORIES[0].id;
     const find = h("button", { type: "button", class: `i2-cat${this.searching ? " on" : ""}`, attrs: { title: "Chercher un bâtiment" }, dataset: { cat: "search" }, onclick: () => {
       this.searching = !this.searching;
@@ -87,12 +87,12 @@ export class BuildStrip implements StripDef {
   }
 
   body(v: StripView): HTMLElement[] {
-    const { s, rules, on, tool } = v, { now, later } = this.lists(v), here = (b: BuildDef) => !!this.search || categoryOf(b) === this.category;
+    const { s, rules, on, tool } = v, { now, later } = this.lists(v), here = (b: BuildDef) => !!this.search || categoryOf(b, rules.builds) === this.category;
     const cards = now.filter(here).map((b) => {
       const lacks = missing(s, rules, b.cost);
       // a monument says what it is for, above its price
       const more = isViaduct(rules, b.id) ? viaductGives(rules) : [], note = monumentNote(b), under = note ? h("span", {}, h("span", { class: "i2-card-line" }, note), price(s, rules, b.cost)) : price(s, rules, b.cost);
-      return card({ id: b.id, name: b.name, picture: picture(buildPicture(b, s.age)), under, poor: !!lacks, on: tool === b.id, title: [b.name, note, ...more.map((t) => t.replace(/\.$/, "")), lacks].filter(Boolean).join(". "), press: () => on.build(b.id) });
+      return card({ id: b.id, name: b.grows ? `${b.name} ↗` : b.name, picture: picture(buildPicture(b, s.age)), under, poor: !!lacks, on: tool === b.id, title: [b.name, b.grows ? "Peut grandir" : null, note, ...more.map((t) => t.replace(/\.$/, "")), lacks].filter(Boolean).join(". "), press: () => on.build(b.id) });
     });
     const shut = later.filter((c) => here(c.def)).slice(0, LATER).map((c) => card({ id: c.def.id, name: c.def.name, picture: picture(buildPicture(c.def, c.def.age)), closed: c.why }));
     if (!cards.length && !shut.length) return [h("p", { class: "i2-empty" }, this.search ? "Aucun bâtiment avec ce nom." : "Rien à bâtir ici pour l'instant.")];

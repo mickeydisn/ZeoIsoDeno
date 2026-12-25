@@ -77,7 +77,7 @@ export type RefKind = "item" | "build" | "unlock" | "recipe" | "objective" | "pl
 const REF_FIELDS: Record<string, RefKind> = {
   item: "item", fixed: "item", saves: "item",
   build: "build", of: "build",
-  unlock: "unlock", needs: "unlock",
+  unlock: "unlock", needs: "unlock", needsBuilds: "build",
   recipe: "recipe",
   next: "objective", past: "objective",
   planet: "planet",
@@ -87,7 +87,7 @@ const REF_FIELDS: Record<string, RefKind> = {
 /** Lists of words that name things. */
 const REF_LISTS: Record<string, RefKind> = {
   foods: "item", ores: "item", items: "item",
-  builds: "build", upgrades: "build", reconvert: "build", only: "build",
+  builds: "build", needsBuilds: "build", upgrades: "build", reconvert: "build", only: "build",
   needs: "unlock", plans: "unlock",
 };
 
@@ -152,6 +152,7 @@ export const LINES: [string, string][] = [
   ["minute", "Short goal (minute line)"],
   ["long", "Long goal"],
   ["phase", "Age goal (phase line)"],
+  ["grow", "Growing buildings (side line)"],
 ];
 export const lineLabel = (l: string) => LINES.find((x) => x[0] === l)?.[1].split(" (")[0] ?? l;
 
@@ -167,11 +168,12 @@ export const enumOf = (key: string, value: unknown): [string, string][] | null =
 
 // ---------- conditions (objectives `when`, research `auto`) ----------
 
-type CondField = { key: string; kind: "number" | RefKind | "items"; optional?: boolean };
+type CondField = { key: string; kind: "number" | "text" | RefKind | "items"; optional?: boolean };
 export const CONDITIONS: { type: string; label: string; fields: CondField[] }[] = [
   { type: "produced", label: "Has produced items", fields: [{ key: "item", kind: "item" }, { key: "n", kind: "number" }] },
   { type: "crafted", label: "Has crafted a recipe", fields: [{ key: "recipe", kind: "recipe" }, { key: "n", kind: "number" }] },
   { type: "built", label: "Has built a building", fields: [{ key: "build", kind: "build" }, { key: "n", kind: "number" }] },
+  { type: "grown", label: "Units grown on a building", fields: [{ key: "build", kind: "build" }, { key: "n", kind: "number" }, { key: "kind", kind: "text", optional: true }] },
   { type: "population", label: "Population reaches", fields: [{ key: "n", kind: "number" }] },
   { type: "employed", label: "Citizens at work", fields: [{ key: "n", kind: "number" }] },
   { type: "unlocked", label: "Research done", fields: [{ key: "unlock", kind: "unlock" }] },
@@ -193,7 +195,7 @@ export function newCondition(type: string, old: Obj, first: (kind: RefKind) => s
   const def = conditionOf(type);
   const out: Obj = { type };
   for (const f of def?.fields ?? []) {
-    if (f.optional) continue;
+    if (f.optional || f.kind === "text") continue;
     const prev = old[f.key];
     if (f.kind === "number") out[f.key] = typeof prev === "number" ? prev : 1;
     else if (f.kind === "items") out[f.key] = Array.isArray(prev) ? prev : [];
@@ -209,6 +211,7 @@ export function conditionText(c: unknown, name: (kind: RefKind, id: string) => s
   if (!def) return String(c.type ?? "—");
   const bits = def.fields.filter((f) => c[f.key] !== undefined).map((f) => {
     const v = c[f.key];
+    if (f.kind === "text") return String(v);
     if (f.kind === "number") return f.key === "n" ? `× ${v}` : `${f.key} ${v}`;
     if (f.kind === "items") return (v as Json[]).map((x) => name("item", String(x))).join(", ");
     return name(f.kind, String(v));

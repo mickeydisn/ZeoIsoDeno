@@ -47,7 +47,7 @@ Deno.test("game rules file: 0 problem on the real ages, and their text is the st
   ].sort());
   assert(rules.items.filter((i) => !i.tool).every((i) => i.color), "every item has its colour");
   assertEquals(rules.objectives.filter((o) => o.next === undefined && !o.planet) // each planet has its own three
-    .map((o) => o.line).sort(), ["long", "minute", "phase"]);
+    .map((o) => o.line).sort(), ["grow", "long", "minute", "phase"]);
   assertEquals(rules.settings.bagSize, 12);
   assertEquals(rules.unlocks[0].effects, { carry: 8, bag: 16 });
 });

@@ -298,6 +298,8 @@ export type Condition =
   | { type: "produced"; item: string; n: number }
   | { type: "crafted"; recipe: string; n: number }
   | { type: "built"; build: string; n: number }
+  /** `n` units are grown on one growing building of this build (of one kind of part, when `kind` says one). */
+  | { type: "grown"; build: string; n: number; kind?: string }
   | { type: "population"; n: number }
   | { type: "employed"; n: number }
   | { type: "unlocked"; unlock: string }
@@ -320,8 +322,8 @@ export type Condition =
   | { type: "automated"; items: string[]; perMin: number };
 
 /** The three lines of objectives. */
-export type ObjectiveLine = "minute" | "long" | "phase";
-export const OBJECTIVE_LINES: readonly ObjectiveLine[] = ["minute", "long", "phase"];
+export type ObjectiveLine = "minute" | "long" | "phase" | "grow";
+export const OBJECTIVE_LINES: readonly ObjectiveLine[] = ["minute", "long", "phase", "grow"];
 
 export interface ObjectiveDef {
   /** Only on this planet (absent: home). */
@@ -375,6 +377,8 @@ export interface UnlockDef {
   };
   /** Researches that must be done first. */
   needs?: string[];
+  /** Builds that must be available (their age reached, their own research done) before this research. */
+  needsBuilds?: string[];
   /** Life: a production milestone. The research is given by itself once this holds. */
   auto?: Condition;
 }
