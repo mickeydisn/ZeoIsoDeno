@@ -7,8 +7,24 @@ import { type LayoutTile, solidOf, type VillageItem } from "../villageLayout.ts"
 /** Open ground of the building: the court. It is kept even bare (the page lays earth under it). */
 const COURT = "YardIn";
 const SIDES: readonly [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-/** One court tile of its edge in this many holds its things; the middle stays free to walk. */
-const PROPS_IN = 3;
+/** The pictures a court is furnished from: pieces of the two yard kits (every label is in the Asset Manager). */
+const GARDEN = (pieces: string[]) => pieces.map((p) => `3d-yard_colombage_garden-colombage-essai_${p}`);
+const CRATE = (pieces: string[]) => pieces.map((p) => `3d-yard_crates_${p}`);
+const TREES = GARDEN(["wall_1_0", "corner_1_0", "corner_2_0"]);
+const PLANTS = GARDEN(["wall_1_1", "corner_1_1", "wall_2_0", "inside_0_0"]);
+const CRATES = CRATE(["wall_1_0", "wall_2_0", "corner_1_0", "corner_2_0", "inner-corner_2_0"]);
+const hash = (x: number, y: number, salt: number) => (Math.imul(Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ salt, 2654435761) >>> 8) % 100;
+
+/**
+ * What stands on a court tile (null: bare). Two tiles in three carry something: trees on the edges, lighter things
+ * in the middle; a garden for timber-framed houses, barrels and crates with some trees for the others.
+ */
+function furniture(x: number, y: number, edge: boolean, garden: boolean): string | null {
+  if (hash(x, y, 1) >= 72) return null;
+  const tree = hash(x, y, 2) < (edge ? (garden ? 65 : 40) : 10);
+  const from = tree ? TREES : garden || (!edge && hash(x, y, 3) < 30) ? PLANTS : CRATES;
+  return from[hash(x, y, 4) % from.length];
+}
 
 /** `closed` is drawn over `grown` (it only adds tiles). `cfg`: the one `grow` was given. */
 export function layoutOf(cfg: BuildingConfig, names: readonly string[], grown: readonly GrowCell[], closed: readonly GrowCell[] = []): LayoutTile[] {
@@ -19,11 +35,20 @@ export function layoutOf(cfg: BuildingConfig, names: readonly string[], grown: r
     const c = cells.get(`${x},${y}`);
     return c && { def: defs.get(names[c[2]]), turn: c[3] };
   };
-  /** The things of a court tile: along the edge, here and there, never before a door. */
-  const furnished = (x: number, y: number) => {
-    const around = SIDES.map(([dx, dy]) => defAt(x + dx, y + dy));
-    const door = around.some((n, side) => n?.def?.face[(side + 2 - n.turn + 4) % 4]?.includes("outD"));
-    return !door && around.some((n) => n?.def?.name !== COURT) && ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 3) % PROPS_IN === 0;
+  /** The way from a door: the tile before it and the next one stay free. */
+  const passage = new Set<string>();
+  for (const [x, y, name, turn] of cells.values()) {
+    defs.get(names[name])?.face.forEach((label, side) => {
+      const [dx, dy] = SIDES[(side + turn) % 4];
+      if (label?.includes("outD")) for (const n of [1, 2]) passage.add(`${x + n * dx},${y + n * dy}`);
+    });
+  }
+  const garden = defs.get(COURT)?.variants?.some((v) => v.assets.some((a) => a.key?.includes("colombage"))) ?? false;
+  const court = (x: number, y: number): VillageItem[] => {
+    if (passage.has(`${x},${y}`)) return [];
+    const edge = SIDES.some(([dx, dy]) => defAt(x + dx, y + dy)?.def?.name !== COURT);
+    const key = furniture(x, y, edge, garden);
+    return key ? [{ key: rotated({ key }, hash(x, y, 5) % 4).key, up: 0, ox: 0, oy: 0 }] : [];
   };
   for (const [x, y, name, turn, variant] of cells.values()) {
     const def = defs.get(names[name]);
@@ -33,7 +58,7 @@ export function layoutOf(cfg: BuildingConfig, names: readonly string[], grown: r
       .filter((a) => a.key)
       .map((a) => ({ key: a.key, up: a.h ?? 0, ox: a.off?.x ?? 0, oy: a.off?.y ?? 0 }))
       .sort((a, b) => a.up - b.up);
-    if (def.name === COURT) out.push({ x, y, items: furnished(x, y) ? items : [], solid: null });
+    if (def.name === COURT) out.push({ x, y, items: court(x, y), solid: null });
     else if (items.length) out.push({ x, y, items, solid: solidOf(items) });
   }
   return out;

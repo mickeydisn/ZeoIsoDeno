@@ -166,6 +166,8 @@ const layerOfTile = (kit: Kit, t: Tile) => tileLayer(kit.defs.get(t.name)!);
 const HOUSE_LAYERS = ["H", "H2"];
 const YARD = "FP";
 const YARD_TILE = "YardIn";
+/** Rooms side by side before the next house starts a tile further. */
+const BLOCK = 4;
 const AROUND: readonly [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 
 /** The places within `r` tiles of one of `tiles` that none of them holds. */
@@ -204,7 +206,28 @@ function worth(kit: Kit, tiles: readonly Tile[], layers: Map<string, string>, x:
     return 4 * yard4 + 2 * (yard8 - yard4) + Math.min(house4, 1) - 1.2 * Math.hypot(x - cx, y - cy) + seen;
   }
   const court = yard4 >= 3 ? -10 : yard4 ? 6 : yard8 ? 2 : 0;
-  return court + 3 * Math.min(house4, 2) + 0.25 * (x + y) - 0.4 * Math.hypot(x, y) + seen;
+  // small houses with gaps between them, and none that stands before the court
+  const big = Math.max(0, blockSize(layers, x, y) - BLOCK);
+  let hides = 0;
+  for (let n = 1; n <= 3; n++) {
+    for (const k of [`${x + n},${y}`, `${x},${y + n}`, `${x + n},${y + n}`]) if (layers.get(k) === YARD) hides++;
+  }
+  // round the court, its back and its sides first: not strung out away from it
+  const away = yard8 || house4 ? 0 : 4;
+  return court + 3 * Math.min(house4, 1) - 5 * big - away - Math.min(0.7 * hides, 4) - 0.3 * Math.hypot(x, y) + seen;
+}
+
+/** The tiles of the house block a room at (x, y) would belong to. */
+function blockSize(layers: Map<string, string>, x: number, y: number): number {
+  const block = new Set([`${x},${y}`]);
+  for (const k of block) {
+    const [a, b] = k.split(",").map(Number);
+    for (const [dx, dy] of AROUND.slice(0, 4)) {
+      const n = `${a + dx},${b + dy}`;
+      if (HOUSE_LAYERS.includes(layers.get(n) ?? "") && block.size <= 2 * BLOCK) block.add(n);
+    }
+  }
+  return block.size;
 }
 
 /** One draw of a unit, a chosen cell at a time. */
@@ -218,7 +241,7 @@ function placeUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground,
   for (let step = 0; step < unit.steps; step++) {
     const yard = unit.target === YARD && [...layers.values()].includes(YARD);
     // a court is one piece; where it is walled in, another one is opened
-    const open = near(tiles, unit.target === YARD ? 2 : 1)
+    const open = near(tiles, unit.target === YARD ? 2 : 3)
       .filter(([x, y]) => !ground.isBlocked(x, y) && !ctx.grid.get(x, y)?.configured)
       .map(([x, y]) => ({ x, y, v: worth(kit, tiles, layers, x, y, unit.target, !seen && !shown!.has(`${x},${y}`)) + random() * (unit.target === YARD ? 1.5 : 4) }))
       .sort((a, b) => b.v - a.v);

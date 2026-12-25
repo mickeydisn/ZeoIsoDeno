@@ -65,7 +65,8 @@ Deno.test("grow: every config closes whole over many seeds, and each unit brings
     for (let seed = 1; seed <= 8; seed++) {
       const a = ok(grow(BUILDINGS[id], ask(seed, [H, FP, H2, F, H, H], { config: id })));
       assertEquals(a.unresolved, 0, `${id} ${seed}`);
-      for (const i of [0, 1, 3]) assert(a.steps.some((s) => s.unit === i), `${id} ${seed}: unit ${i} brought nothing`);
+      // rooms and court; a fence (no kind of the rules) may find every wall taken by the court
+      for (const i of [0, 1, 2]) assert(a.steps.some((s) => s.unit === i), `${id} ${seed}: unit ${i} brought nothing`);
     }
   }
 });
