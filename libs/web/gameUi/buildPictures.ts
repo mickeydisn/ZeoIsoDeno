@@ -7,6 +7,7 @@ import { ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
 import { modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import type { BuildDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl, useBuildModels } from "./buildIcons.ts";
+import { growPicture } from "./growPictures.ts";
 
 const SHEETS = "/img/asset-opti/voxel-single/";
 const DIRECTIONS = 4;
@@ -66,6 +67,8 @@ async function load(model: string): Promise<void> {
 
 /** The picture cut from the sheet, or null (none, or not loaded yet). */
 function photo(def: BuildDef, age = def.age): string | null {
+  // a growing building shows its own start house, never the model that stands for it in the rules
+  if (def.grows) return growPicture(def, () => changes++);
   const model = modelOf(def, 0, age);
   if (model && !found.has(model)) load(model);
   return (model && found.get(model)) || null;

@@ -100,6 +100,8 @@ export interface MarkGhost {
   dir: SceneDir;
   ok: boolean;
   frame?: number;
+  /** Px at zoom 1 above the ground (the storeys of a ghost made of items). */
+  up?: number;
 }
 /** Tiles painted over the ground (footprint, zone, squares): [x, y] each. */
 export interface MarkTiles {

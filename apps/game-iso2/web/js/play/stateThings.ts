@@ -67,7 +67,10 @@ export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<num
     if (p.built && p.build === rules.settings?.viaduct?.build && p.cells.length === 25) return viaductThings(s, p);
     // a grown building is drawn by its tiles (growings.ts)
     if (p.grow?.grown.length) return [];
-    const def = defs.get(p.build), thing = def && buildingThing(p, def, busy.has(p.id));
+    const def = defs.get(p.build);
+    // finished, its start not there yet: still a site, never the model of the rules
+    if (p.built && def?.grows) return [{ kind: "sprite", id: `bld-${p.id}`, label: "site_2_4", ...boxOf(p.cells), dir: "NE" }];
+    const thing = def && buildingThing(p, def, busy.has(p.id));
     return thing ? [withRocket(thing, s, rules, p, def), ...flames(p, def), ...(def.salvage ? [] : siteBar(p))] : [];
   })];
 }

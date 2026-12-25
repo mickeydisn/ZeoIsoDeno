@@ -8,7 +8,7 @@
  * A place of the rules is drawn in the middle of its tile: point = place + 0.5 (`shift`), for the people as for the plants.
  */
 import { vehicleLabel } from "../../../../../libs/engine/registry/drawnLabels.ts";
-import type { LandChange, SceneItems, SceneLight, SceneMood as MoodShown, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
+import type { LandChange, SceneItems, SceneLight, SceneMood as MoodShown, SceneSprite, SceneThing } from "../../../../../iso-game/protocol/scene.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { toLand } from "../../../../../libs/engine/iso/view.ts";
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
@@ -16,7 +16,8 @@ import { harvestRuleFor } from "../../../../../libs/engine/game/rules.ts";
 import { craftOf } from "../../../../../libs/engine/game/sailing.ts";
 import type { Solids } from "../../../../../libs/engine/game/solids.ts";
 import { gesture } from "../../../../../libs/engine/game/tools.ts";
-import type { Citizen, GameEvent, GameState, Point, Rules } from "../../../../../libs/engine/game/types.ts";
+import type { LayoutTile } from "../../../../../libs/engine/generator/building/villageLayout.ts";
+import type { BuildDef, Citizen, GameEvent, GameState, Point, Rules } from "../../../../../libs/engine/game/types.ts";
 import { weatherAt } from "../../../../../libs/engine/game/weather.ts";
 import { plantPicture } from "../../../../../libs/engine/asset/isoLife/trees.ts";
 import type { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
@@ -48,6 +49,7 @@ import { buildingThings, leftThings } from "./stateThings.ts";
 import { Towns, WALK_STEP } from "./townThings.ts";
 import { growInWorker, Villages } from "./villages.ts";
 import { Growings, growOffPage } from "./growings.ts";
+import { startLayout } from "../../../../../libs/web/gameUi/growPictures.ts";
 import { COATS } from "../../../../../libs/engine/game/terraform.ts";
 import { growSeconds, growsOf } from "../../../../../libs/engine/game/growing.ts";
 import type { GrowAnswer } from "../../../../../libs/engine/game/growTypes.ts";
@@ -111,6 +113,8 @@ export class SceneIso implements GameScene {
   /** The growing buildings. */
   readonly growings = new Growings((build) => this.rules?.builds.find((b) => b.id === build)?.grows?.config);
   private growOff = growOffPage();
+  /** The build in hand, if any; set by the page. */
+  inHand: () => BuildDef | undefined = () => undefined;
   /** The yard tiles whose earth is drawn. */
   private yards = new Set<string>();
   /** The answer of the generator, for the rules; set by the page. */
@@ -353,7 +357,12 @@ export class SceneIso implements GameScene {
       this.tool = tool;
       this.list.set("aim", aimThings(aim, tool));
     },
-    ghost: (model: string | null, cells: Point[] = [], r = 0, ok = false, earth?: Earth) => this.list.set("ghost", model ? ghostThings(`bld_${model}`, cells, r, ok, earth) : []),
+    ghost: (model: string | null, cells: Point[] = [], r = 0, ok = false, earth?: Earth) => {
+      const def = model ? this.inHand() : undefined, start = def && startLayout(def);
+      // a growing building: its own start house, on the tiles it will take
+      const things = start?.length ? startGhost(start, cells, ok) : def?.grows ? [] : null;
+      this.list.set("ghost", model ? [...ghostThings(`bld_${model}`, cells, r, ok, earth).filter((t) => !things || t.id !== "ghost"), ...things ?? []] : []);
+    },
     quarter: (q, at) => this.list.set("quarter", q && at ? [{ kind: "mark", id: "quarter", shape: "text", x: at.x, y: at.y, w: 1, h: 1, up: 90, text: q }] : []),
     zone: (zone) => this.list.set("zone", zoneThings(zone)),
     squares: (cells, color) => this.list.set("squares", squareThings(cells, color)),
@@ -488,9 +497,9 @@ export class SceneIso implements GameScene {
   private events(events: GameEvent[], s: GameState, rules: Rules): void {
     for (const e of events) {
       if (e.type === "growReady") {
-        const game = this.state();
-        // the game may have changed while the generator worked
-        this.growOff(e.ask, (answer) => this.state() === game && this.grown(e.id, answer));
+        const game = s.seed;
+        // every tick makes a new state: the game is told by its seed; the rules refuse an answer nobody waits for
+        this.growOff(e.ask, (answer) => this.state()?.seed === game && this.grown(e.id, answer));
       }
       if (e.type === "growFailed") this.growFailed(e.id);
       if (e.type === "grown" && e.refunded.length) this.growRefunded(e.id, e.refunded);
@@ -619,6 +628,21 @@ export class SceneIso implements GameScene {
     const plant = prey ?? plantUnder(land, (at) => this.camera.screenOf(at), view.camera.view.zoom, sx, sy, tile, (p) => Math.hypot(p.x - me.x, p.y - me.y) <= reach);
     return { plant, tile, point, far: !!plant && Math.hypot(plant.x - me.x, plant.y - me.y) > reach };
   }
+}
+
+/** The start house of a growing building as a ghost, from the first of its cells. */
+function startGhost(start: LayoutTile[], cells: Point[], ok: boolean): SceneThing[] {
+  if (!cells.length) return [];
+  const x = Math.min(...cells.map((c) => c.x)), y = Math.min(...cells.map((c) => c.y));
+  const taken = new Map([...cells, ...start.map((t) => ({ x: x + t.x, y: y + t.y }))].map((c) => [tileKey(c.x, c.y), [c.x, c.y] as [number, number]]));
+  const items = [...start].sort((a, b) => b.x + b.y - (a.x + a.y)).flatMap((t) => t.items.map((i) => ({ t, i })));
+  return [
+    { kind: "mark", id: "ghost-tiles", shape: "tiles", tiles: [...taken.values()], color: ok ? "#7ee08a" : "#ff5a48" },
+    ...items.flatMap(({ t, i }, n): SceneThing[] => {
+      const m = /^(.*)_(NE|NW|SE|SW)(#.*)?$/.exec(i.key);
+      return m ? [{ kind: "mark", id: `ghost-${n}`, shape: "ghost", label: m[1], dir: m[2] as "NE", x: x + t.x + i.ox, y: y + t.y + i.oy, w: 1, h: 1, up: i.up * 39, ok }] : [];
+    }),
+  ];
 }
 
 const xy = (key: string) => key.split(",").map(Number) as [number, number];

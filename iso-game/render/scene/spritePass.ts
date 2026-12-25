@@ -219,7 +219,7 @@ export class SpritePass {
     if (!cell) return;
     if (!g.ok) cell = this.tints.of(cell, "#ff3020");
     const z = this.groundLevel(g.x, g.y, g.w, g.h);
-    this.picture(screen, cell, screen.x(g.x, g.y), screen.y(g.x, g.y, z), g.w, g.h, g.x + g.y, 0.75, true);
+    this.picture(screen, cell, screen.x(g.x, g.y), screen.y(g.x, g.y, z) - (g.up ?? 0) * screen.zoom, g.w, g.h, g.x + g.y, 0.75, true);
   }
 
   /** A single tile follows the slope; a large footprint stands on the level of its middle. */
