@@ -416,15 +416,6 @@
   ],
   "unlocks": [
     {
-      "id": "vergers",
-      "name": "Les vergers",
-      "text": "Des arbres à fruits, nourris par la cendre des fours.",
-      "cost": [{ "id": "chart", "n": 10 }],
-      "age": 5,
-      "seconds": 3,
-      "effects": { "builds": ["orchard"] }
-    },
-    {
       "id": "caisses",
       "name": "Les caisses",
       "text": "Poulies, caisses et grand entrepôt : ranger devient facile.",
@@ -432,6 +423,15 @@
       "age": 5,
       "seconds": 3,
       "effects": { "builds": ["pulleyworks", "crateworks", "sortinghouse"] }
+    },
+    {
+      "id": "vergers",
+      "name": "Les vergers",
+      "text": "Des arbres à fruits, nourris par la cendre des fours.",
+      "cost": [{ "id": "chart", "n": 10 }],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "builds": ["orchard"] }
     },
     {
       "id": "conserves",

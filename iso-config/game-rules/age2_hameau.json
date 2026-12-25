@@ -1963,7 +1963,6 @@
       "name": "La terre cuite",
       "text": "L'argile se creuse et passe au feu : glaisière, four à briques et mortier.",
       "cost": [{ "id": "bark", "n": 15 }, { "id": "tablet", "n": 5 }],
-      "needs": ["grenier"],
       "seconds": 3,
       "effects": { "ores": ["clay"], "builds": ["claypit", "kiln", "grinder"] }
     },
@@ -2084,6 +2083,7 @@
     {
       "id": "charpente",
       "needsBuilds": ["cabane_a"],
+      "needs": ["grande_cabane", "toits_goudron", "halle", "grenier"],
       "name": "La charpente",
       "text": "Une maison en bois que tu agrandis pièce par pièce.",
       "cost": [{ "id": "bark", "n": 12 }],
@@ -2116,7 +2116,7 @@
       "name": "La ferme",
       "text": "La cuisine, le jardin, les champs et les bêtes dans une ferme qui grandit.",
       "cost": [{ "id": "bark", "n": 25 }, { "id": "tablet", "n": 5 }],
-      "needs": ["jardins"],
+      "needs": ["jardins", "cuisson"],
       "needsBuilds": [
         "hearth",
         "smokehouse",

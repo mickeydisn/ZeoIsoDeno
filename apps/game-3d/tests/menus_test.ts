@@ -130,7 +130,7 @@ Deno.test("menus: no key is written by hand in the game view, the menus and the 
   }
 });
 const U = (id: string, needs?: string[], extra: Partial<UnlockDef> = {}): UnlockDef => ({ id, name: id, text: "", cost: [], seconds: 1, effects: {}, needs, ...extra });
-const CROSSINGS = 30;
+const CROSSINGS = 25;
 const tree = (unlocks: UnlockDef[], builds: unknown[] = []) => layoutTree({ unlocks, builds } as unknown as Rules);
 
 const SIZES = { w: 104, h: 144, gx: 32, gy: 48, title: 30 };
@@ -214,7 +214,13 @@ Deno.test("arbre : what a big building asks for (real rules)", () => {
   assertEquals(ids("camp_recolte"), ["gatherer", "stonepicker", "fibrepicker", "rootpicker", "hunter", "trapper", "flaxpicker"]);
   assertEquals(ids("camp_artisans"), ["slab", "hearth", "school"]);
   assertEquals(ids("cour_artisans"), ["carpenter", "ropewalk", "stonecutter", "engraver", "loom", "kiln", "grinder", "tarpit", "smelter_iron"]);
-  for (const id of ["charpente", "maconnerie", "pan_de_bois"]) assertEquals(box(id), undefined, id);
+  for (const id of ["maconnerie", "pan_de_bois"]) assertEquals(box(id), undefined, id);
+  assertEquals([ids("charpente"), box("charpente").needs.map((u) => u.id)], [["cabane_a"], ["grande_cabane", "toits_goudron", "halle", "grenier"]]);
+  // the frames hold the researches they need, with no link to the big one
+  const lay = layoutTree(rules), inside = (id: string) => lay.nodes.filter((n) => n.frame === id && !n.build && n.id !== id).map((n) => n.id).sort();
+  assertEquals(inside("ferme"), ["cuisson", "elevage", "fumage", "graines", "jardins", "semailles"]);
+  assertEquals(inside("charpente"), ["grande_cabane", "grenier", "halle", "toits_goudron"]);
+  assertEquals(lay.links.filter((l) => l.to === "ferme" || l.to === "charpente"), []);
   const loom = box("cour_artisans").parts[4];
   assert(partWait({ ...newGame(rules), age: 2 }, loom).includes("recherche"));
   assertEquals(partWait({ ...newGame(rules), age: 2, unlocks: ["tissage"] }, loom), "");

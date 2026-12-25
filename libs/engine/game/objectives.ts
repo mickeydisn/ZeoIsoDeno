@@ -96,12 +96,12 @@ export function chainsOf(rules: Rules, line: ObjectiveDef["line"]): ObjectiveDef
   });
 }
 
-/** A side chain that begins with a research waits for its age and the buildings it asks for. */
+/** A side chain that begins with a research waits for its age, the researches it needs and the buildings it asks for. */
 function started(s: GameState, rules: Rules, chain: ObjectiveDef[]): boolean {
   const first = chain[0].when;
   if (chain[0].line !== "grow" || first.type !== "unlocked" || chain.some((o) => s.done.includes(o.id)) || s.unlocks.includes(first.unlock)) return true;
   const u = unlockOf(rules, first.unlock);
-  return !u || ageOf(rules, u) <= s.age && !missingBuilds(s, rules, u).length;
+  return !u || ageOf(rules, u) <= s.age && (u.needs ?? []).every((id) => s.unlocks.includes(id)) && !missingBuilds(s, rules, u).length;
 }
 
 /** The objectives of a line that are in hand: one, but for the side line "grow" (one per chain that has started). */

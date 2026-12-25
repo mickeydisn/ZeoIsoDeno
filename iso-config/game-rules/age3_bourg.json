@@ -755,15 +755,6 @@
       "effects": { "bag": 24 }
     },
     {
-      "id": "colombages",
-      "name": "Les colombages",
-      "text": "Des maisons de poutres pour 5 habitants.",
-      "cost": [{ "id": "scroll", "n": 10 }, { "id": "bark", "n": 10 }],
-      "needs": ["forge_clous"],
-      "seconds": 3,
-      "effects": { "builds": ["timberhouse"] }
-    },
-    {
       "id": "pain",
       "name": "Le pain",
       "text": "Un village nourri travaille 25 % plus vite : un cueilleur de blé et un four à pain.",
@@ -809,6 +800,15 @@
       "effects": { "builds": ["waterwheel"] }
     },
     {
+      "id": "colombages",
+      "name": "Les colombages",
+      "text": "Des maisons de poutres pour 5 habitants.",
+      "cost": [{ "id": "scroll", "n": 10 }, { "id": "bark", "n": 10 }],
+      "needs": ["forge_clous"],
+      "seconds": 3,
+      "effects": { "builds": ["timberhouse"] }
+    },
+    {
       "id": "outils_cuivre",
       "name": "Les outils fins",
       "text": "Les postes et les mines travaillent encore plus vite.",
@@ -845,15 +845,6 @@
       "effects": { "stamp": true }
     },
     {
-      "id": "beffroi",
-      "name": "Le beffroi",
-      "text": "Une cloche de cuivre pour tout le bourg.",
-      "cost": [{ "id": "scroll", "n": 45 }, { "id": "soot", "n": 45 }, { "id": "bark", "n": 45 }],
-      "needs": ["outils_cuivre", "entrepot"],
-      "seconds": 3,
-      "effects": { "builds": ["belfry"] }
-    },
-    {
       "id": "maconnerie",
       "needsBuilds": ["timberhouse", "warehouse"],
       "name": "La maçonnerie",
@@ -863,6 +854,15 @@
       "age": 3,
       "seconds": 3,
       "effects": { "builds": ["grow_stone"] }
+    },
+    {
+      "id": "beffroi",
+      "name": "Le beffroi",
+      "text": "Une cloche de cuivre pour tout le bourg.",
+      "cost": [{ "id": "scroll", "n": 45 }, { "id": "soot", "n": 45 }, { "id": "bark", "n": 45 }],
+      "needs": ["outils_cuivre", "entrepot"],
+      "seconds": 3,
+      "effects": { "builds": ["belfry"] }
     },
     {
       "id": "pan_de_bois",

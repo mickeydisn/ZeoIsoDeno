@@ -45,6 +45,9 @@ Deno.test("one side chain per building: each starts on its own, a skipped one hi
   const ids = () => currentObjectives(s, rules, "grow").map((o) => o.id);
   assertEquals(ids(), ["g_lin_savoir", "g_craft_savoir"]);
   s.age = 2;
+  // the house waits for the researches it needs, far ahead
+  assertEquals(ids(), ["g_lin_savoir", "g_craft_savoir"]);
+  s.unlocks.push(...rules.unlocks.find((u) => u.id === "charpente")!.needs!);
   assertEquals(ids(), ["g_lin_savoir", "g_craft_savoir", "g_house_savoir"]);
   s.done.push("g_craft_savoir", "g_craft");
   assertEquals(ids(), ["g_lin_savoir", "g_craft_slab", "g_house_savoir"]);

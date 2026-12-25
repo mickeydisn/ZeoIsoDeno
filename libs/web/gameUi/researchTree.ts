@@ -84,13 +84,20 @@ export interface BoxPart {
 }
 
 /**
- * What a research that opens a growing building made of small ones asks for: its `needsBuilds`, in the order of the
- * building's kinds. Undefined for the other researches (the growing houses too).
+ * What a big research holds, drawn in its frame: the buildings it asks for (`needsBuilds`, in the order of the
+ * building's kinds) and the researches it `needs`. It is one that opens a growing building and either asks for the
+ * small buildings it is made of, or needs a research of its own age. Undefined for the other researches.
  */
-export function boxOf(rules: Rules, u: UnlockDef): { build: BuildDef; parts: BoxPart[] } | undefined {
+export function boxOf(rules: Rules, u: UnlockDef): { build: BuildDef; parts: BoxPart[]; needs: UnlockDef[] } | undefined {
   const find = (id: string) => rules.builds.find((b) => b.id === id);
-  const build = (u.effects.builds ?? []).map(find).find((b) => b?.grows?.kinds.some((k) => k.gives?.work));
-  if (!build || !u.needsBuilds?.length) return undefined;
+  const grown = (u.effects.builds ?? []).map(find).filter((b) => !!b?.grows) as BuildDef[];
+  const build = grown.find((b) => b.grows!.kinds.some((k) => k.gives?.work)) ?? grown[0];
+  if (!build) return undefined;
+  const small = build.grows!.kinds.some((k) => k.gives?.work) && !!u.needsBuilds?.length;
+  // one that also opens a needed building is said by that building
+  const needs = (u.needs ?? []).map((id) => unlockOf(rules, id)).filter((x) => !!x)
+    .filter((x) => !x.effects.builds?.some((b) => u.needsBuilds?.includes(b))) as UnlockDef[];
+  if (!small && !needs.some((x) => ageOf(rules, x) === ageOf(rules, u))) return undefined;
   const names = new Map<string, string>();
   for (const k of build.grows!.kinds) {
     // a craft table worked in a growing building counts as the table
@@ -98,13 +105,13 @@ export function boxOf(rules: Rules, u: UnlockDef): { build: BuildDef; parts: Box
   }
   const order = [...names.keys()];
   const at = (id: string) => order.includes(id) ? order.indexOf(id) : order.length;
-  const parts = [...u.needsBuilds].sort((a, b) => at(a) - at(b)).flatMap((id) => {
+  const parts = [...u.needsBuilds ?? []].sort((a, b) => at(a) - at(b)).flatMap((id) => {
     const b = find(id);
     if (!b) return [];
     const gate = rules.unlocks.find((x) => x.effects.builds?.includes(id));
     return [{ build: b, name: names.get(id) ?? b.name, ...(gate ? { gate } : {}) }];
   });
-  return { build, parts };
+  return { build, parts, needs };
 }
 
 /** Why a needed building is not open yet ("": it is). */
@@ -141,14 +148,8 @@ interface Unit {
 }
 
 /** The frame of a big building: its plain tiles, its researches by depth, the big research at the bottom. */
-function frameUnit(rules: Rules, u: UnlockDef, age: number, parts: BoxPart[], taken: Set<string>): Unit {
-  const inner: UnlockDef[] = [], plain: BoxPart[] = [];
-  for (const p of parts) {
-    if (!p.gate) plain.push(p);
-    // a research of an earlier age stays in its band, with a plain link
-    else if (!inner.includes(p.gate) && !taken.has(p.gate.id) && ageOf(rules, p.gate) === age) inner.push(p.gate);
-  }
-  inner.forEach((x) => taken.add(x.id));
+function frameUnit(rules: Rules, u: UnlockDef, age: number, parts: BoxPart[], inner: UnlockDef[]): Unit {
+  const plain = parts.filter((p) => !p.gate);
   const depth = (x: UnlockDef, seen = new Set<string>()): number => {
     seen.add(x.id);
     const before = ancestorsOf(rules, x);
@@ -247,10 +248,23 @@ export function layoutTree(rules: Rules): TreeLayout {
   const age = new Map(unlocks.map((u) => [u.id, ageOf(rules, u)]));
   const taken = new Set<string>();
   const units: Unit[] = [];
-  for (const u of unlocks) {
+  const boxes = unlocks.flatMap((u) => {
     const box = boxOf(rules, u);
-    if (box) units.push(frameUnit(rules, u, age.get(u.id)!, box.parts, taken));
+    return box ? [{ u, box, inner: [] as UnlockDef[] }] : [];
+  });
+  // a research goes into one frame: first those that open a needed building, then those a big one needs. A research
+  // of another age stays in its band, and a big one keeps its own frame: both are told by a plain link.
+  const big = new Set(boxes.map((x) => x.u.id));
+  for (const of of [(x: typeof boxes[number]) => x.box.parts.flatMap((p) => p.gate ? [p.gate] : []), (x: typeof boxes[number]) => x.box.needs]) {
+    for (const x of boxes) {
+      for (const r of of(x)) {
+        if (taken.has(r.id) || big.has(r.id) || age.get(r.id) !== age.get(x.u.id)) continue;
+        taken.add(r.id);
+        x.inner.push(r);
+      }
+    }
   }
+  for (const { u, box, inner } of boxes) units.push(frameUnit(rules, u, age.get(u.id)!, box.parts, inner));
   const inFrame = new Set(units.flatMap((x) => x.tiles.map((t) => t.id)));
   for (const u of unlocks) {
     if (!inFrame.has(u.id)) units.push({ id: u.id, age: age.get(u.id)!, w: 1, h: 1, tiles: [{ id: u.id, span: 1, x: 0, y: 0 }], up: [], down: [], row: 0, col: 0 });

@@ -24,6 +24,10 @@ export interface ResearchDeps {
 
 const KIND_NAME: Record<CardKind, string> = { known: "Découverte", running: "En cours", possible: "Possible", blocked: "Bloquée" };
 
+/** How many of the conditions of a big research are met. */
+const done = (s: GameState, box: { parts: BoxPart[]; needs: UnlockDef[] }) =>
+  box.parts.filter((x) => !partWait(s, x)).length + box.needs.filter((x) => s.unlocks.includes(x.id)).length;
+
 /** The picture of a research: what it opens (its first building, else its first ore), else the research's own. */
 function unlockPicture(rules: Rules, u: UnlockDef): string {
   const b = rules.builds.find((x) => x.id === u.effects.builds?.[0]), ore = u.effects.ores?.[0];
@@ -226,10 +230,12 @@ export class ResearchUi {
     const asks = box ? [] : looseBuilds(rules, u).map((id) => rules.builds.find((b) => b.id === id)).filter((b) => !!b);
     const asked = asks.length ? `Demande : ${asks.map((b) => b.name).join(", ")}` : "";
     const which = (n.opens?.length ?? 0) > 1 ? n.opens!.join(", ") : "";
-    const count = big ? `${box.parts.filter((x) => !partWait(s, x)).length} / ${box.parts.length}` : "";
+    const count = big ? `${done(s, box)} / ${box.parts.length + box.needs.length}` : "";
+    // a research that opens no building in a frame: it is there as a condition of the big one
+    const holder = n.frame && !big && !n.opens?.length ? rules.unlocks.find((x) => x.id === n.frame) : undefined;
     const title = u.auto && kind !== "known" ? `${u.name} · vient toute seule` : `${u.name} · ${KIND_NAME[kind]}`;
     return h("article", { class: `zr-card ${kind}${big ? " zr-big-one" : ""}${later && kind !== "known" ? " later" : ""}${u.id === this.selected ? " sel" : ""}`, dataset: { id: u.id }, tabIndex: 0,
-      title: [title, which && `Ouvre : ${which}`, big && kind === "blocked" ? st.reason : ""].filter(Boolean).join(" · "),
+      title: [title, which && `Ouvre : ${which}`, holder && `Demandée par ${holder.name}`, big && kind === "blocked" ? st.reason : ""].filter(Boolean).join(" · "),
       style: { left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` } },
       h("div", { class: "zr-face" }, this.picture(u, "zr-icon"),
         asks.length ? h("div", { class: "zr-asks", title: asked }, ...asks.map((b) => h("i", { style: { "background-image": `url(${b.grows ? buildPicture(b) : buildIconUrl(b)})` } }))) : null,
@@ -250,8 +256,13 @@ export class ResearchUi {
   }
 
   /** What a big building asks for, in the detail pane. One not open yet is dimmed, and a click shows its research. */
-  private parts(s: GameState, parts: BoxPart[]): HTMLElement {
-    return h("div", { class: "zr-parts" }, ...parts.map((x) => {
+  private parts(s: GameState, parts: BoxPart[], needs: UnlockDef[]): HTMLElement {
+    const researches = needs.map((u) => {
+      const wait = !s.unlocks.includes(u.id);
+      return h("div", { class: wait ? "zr-part no" : "zr-part", title: wait ? `${u.name} · Recherche à faire` : u.name, dataset: wait ? { id: u.id } : {} },
+        this.picture(u, "zr-pic"), h("span", {}, u.name));
+    });
+    return h("div", { class: "zr-parts" }, ...researches, ...parts.map((x) => {
       const wait = partWait(s, x);
       return h("div", { class: wait ? "zr-part no" : "zr-part", title: wait ? `${x.name} · ${wait}` : x.name, dataset: wait && x.gate ? { id: x.gate.id } : {} },
         h("i", { style: { "background-image": `url(${buildIconUrl(x.build)})` } }), h("span", {}, x.name));
@@ -303,8 +314,11 @@ export class ResearchUi {
       h("div", { class: "zr-opens" }, ...(builds.length ? builds.map((b) => pic(b.grows ? buildPicture(b) : buildIconUrl(b), "zr-big", b.name)) : [this.picture(u, "zr-big")])),
       h("div", { class: "zr-price" }, ...price, h("span", {}, pic(iconUrl("ui_time"), "zr-pic", "Temps"), h("b", {}, `${Math.ceil(lessonSeconds(s, rules, u))} s`))),
       // the single buildings it is made of: each one done or still to open
-      ...(box ? [h("div", { class: "zr-builds" }, h("p", {}, `${box.build.name} · ${box.parts.filter((x) => !partWait(s, x)).length} / ${box.parts.length}`), this.parts(s, box.parts))]
-        : u.needsBuilds?.length && st.kind !== "known" ? [h("div", { class: "zr-builds" }, h("p", {}, "Il faut d’abord :"), ...u.needsBuilds.map((id) => {
+      ...(box ? [h("div", { class: "zr-builds" }, h("p", {}, `${box.build.name} · ${done(s, box)} / ${box.parts.length + box.needs.length}`), this.parts(s, box.parts, box.needs))]
+        : (u.needsBuilds?.length || u.needs?.length) && st.kind !== "known" ? [h("div", { class: "zr-builds" }, h("p", {}, "Il faut d’abord :"), ...(u.needs ?? []).map((id) => {
+        const ok = s.unlocks.includes(id);
+        return h("p", { class: ok ? "ok" : "no" }, `${ok ? "✓" : "✗"} ${rules.unlocks.find((x) => x.id === id)?.name ?? id}`);
+      }), ...(u.needsBuilds ?? []).map((id) => {
         const b = rules.builds.find((x) => x.id === id), no = lack.includes(id);
         const gate = no ? rules.unlocks.find((x) => x.effects.builds?.includes(id) && !s.unlocks.includes(x.id)) : undefined;
         return h("p", { class: no ? "no" : "ok" }, `${no ? "✗" : "✓"} ${b?.name ?? id}`, gate ? ` (recherche : ${gate.name})` : no && b && b.age > s.age ? ` (âge ${b.age})` : "");
