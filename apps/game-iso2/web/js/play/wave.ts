@@ -1,7 +1,7 @@
 /**
  * The wave of a growth, as a pure function of the time: each new tile drops into place, then a ring spreads from it
- * over the building, tile by tile; a tile reached goes dark and comes back as its new self. The building stays
- * closed and whole all along: a tile keeps its old self until the first ring reaches it. A yard shows its earth
+ * over the building, tile by tile; a tile reached goes dark and comes back closed around the tiles grown so far.
+ * The building stays closed and whole all along: a tile keeps its old self until a ring reaches it. A yard shows its earth
  * first, then its props drop on it.
  */
 import type { LayoutTile } from "../../../../../libs/engine/generator/building/villageLayout.ts";
@@ -30,9 +30,12 @@ export interface Wave {
   to: ReadonlyMap<string, LayoutTile>;
   /** The grown tiles, in the order they were placed. */
   added: readonly { x: number; y: number }[];
+  /** `after[i]`: the building closed once the new tile `i` stands, when it is known; else the ring gives `to`. */
+  after?: readonly (ReadonlyMap<string, LayoutTile> | undefined)[];
 }
 
-export const isYard = (t: LayoutTile): boolean => t.items.length > 0 && t.items.every((i) => i.key.includes("yard_"));
+/** Open ground of a court or a yard: bare, or with props of the yard kits on it. */
+export const isYard = (t: LayoutTile): boolean => !t.solid && t.items.every((i) => i.key.includes("yard_"));
 
 const keyOf = (t: { x: number; y: number }): string => `${t.x},${t.y}`;
 const far = (a: { x: number; y: number }, b: { x: number; y: number }): number => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
@@ -55,29 +58,43 @@ export function waveAt(w: Wave, seconds: number): WaveTile[] | null {
   if (seconds >= length) return null;
   const t = seconds * raw(w) / length, gap = gapOf(w.added.length), order = new Map(w.added.map((a, i) => [keyOf(a), i]));
   // when a new tile stands: a yard has its earth first
-  const ready = w.added.map((a, i) => i * gap + (isYard(w.to.get(keyOf(a)) ?? { items: [] } as unknown as LayoutTile) ? 2 : 1) * DROP);
-  const out: WaveTile[] = [];
-  for (const key of new Set([...w.from.keys(), ...w.to.keys()])) {
-    const was = w.from.get(key), will = w.to.get(key), at = (will ?? was)!, mine = order.get(key);
-    // when the rings of the other new tiles reach this one
-    const rings = w.added.flatMap((a, i) => i === mine ? [] : [ready[i] + far(a, at) * RING]);
-    const dark = rings.some((r) => t >= r && t < r + DARK), reached = rings.some((r) => t >= r + DARK / 2);
-    if (mine !== undefined && will) {
-      const start = mine * gap, falls = ready[mine] - DROP;
-      if (t >= falls) {
+  const ready = w.added.map((a, i) => i * gap + (w.to.has(keyOf(a)) && isYard(w.to.get(keyOf(a))!) ? 2 : 1) * DROP);
+  const out: WaveTile[] = [], shut = w.added.map((_, i) => i === w.added.length - 1 ? w.to : w.after?.[i] ?? w.to);
+  for (const key of new Set([w.from, w.to, ...shut].flatMap((m) => [...m.keys()]))) {
+    const mine = order.get(key), at = (w.to.get(key) ?? w.from.get(key) ?? shut.find((m) => m.has(key))!.get(key))!;
+    const stands = mine !== undefined && t >= ready[mine] - DROP;
+    // its self so far, and what the ring passing over it now does to it
+    let now = w.from.get(key), dark = false, dim = false, gone = 0;
+    if (mine !== undefined && t >= mine * gap) now = shut[mine].get(key) ?? w.to.get(key);
+    const rings = w.added.map((a, i) => ({ i, at: ready[i] + far(a, at) * RING })).sort((a, b) => a.at - b.at);
+    for (const ring of rings) {
+      if (ring.i === mine || t < ring.at) continue;
+      // a tile still to come keeps its old self: the final close would show it before its time
+      if (mine !== undefined && t < mine * gap && shut[ring.i] === w.to) continue;
+      // an older close never comes back over a newer one
+      if (mine !== undefined && t >= mine * gap && ring.i < mine) continue;
+      const next = shut[ring.i].get(key);
+      if (t < ring.at + DARK) {
+        const changes = looks(now) !== looks(next);
+        dark ||= changes, dim ||= !changes;
+        if (now && !next) gone = (t - ring.at) / DARK;
+      }
+      if (t >= ring.at + DARK / 2 && (next || t >= ring.at + DARK)) now = next;
+    }
+    if (mine !== undefined && t >= mine * gap) {
+      // a new tile: its ground, then it drops into place
+      const falls = ready[mine] - DROP;
+      if (!now) continue;
+      if (!stands) out.push({ tile: now, dark: false, alpha: 0, lift: 0 });
+      else {
         const left = Math.max(0, 1 - (t - falls) / DROP);
-        out.push({ tile: will, dark: dark || t < ready[mine] + DARK, alpha: 1, lift: left * left * HIGH });
-      } else if (t >= start) out.push({ tile: will, dark: false, alpha: 0, lift: 0 });
-      else if (was) out.push({ tile: was, dark, alpha: 1, lift: 0 });
+        out.push({ tile: now, dark: dark || t < ready[mine] + DARK, alpha: 1, lift: left * left * HIGH });
+      }
       continue;
     }
-    if (!w.added.length || (!was && !reached)) continue;
-    const changes = looks(was) !== looks(will), now = reached ? will : was;
     // a tile that goes fades in the ring; one that does not change only dims
-    if (!now) {
-      const alpha = 1 - (t - Math.min(...rings)) / DARK;
-      if (alpha > 0.05) out.push({ tile: was!, dark: true, alpha: Math.min(1, alpha), lift: 0 });
-    } else out.push({ tile: now, dark: dark && changes, ...(dark && !changes ? { dim: true } : {}), alpha: 1, lift: 0 });
+    if (!now || gone >= 0.95) continue;
+    out.push({ tile: now, dark, ...(dim && !dark ? { dim: true } : {}), alpha: 1 - gone, lift: 0 });
   }
   return out;
 }

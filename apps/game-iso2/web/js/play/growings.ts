@@ -3,7 +3,7 @@
  * closed part set aside while one grows, and the new tiles that come one by one once it has grown.
  */
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
-import type { GrowAnswer, GrowAsk } from "../../../../../libs/engine/game/growTypes.ts";
+import type { GrowAnswer, GrowAsk, GrowCell } from "../../../../../libs/engine/game/growTypes.ts";
 import type { Solids } from "../../../../../libs/engine/game/solids.ts";
 import type { GameState, Placed, Point } from "../../../../../libs/engine/game/types.ts";
 import { LEVEL_PX } from "../../../../../libs/engine/iso/view.ts";
@@ -22,8 +22,15 @@ interface Shown {
   key: string;
   /** As the state has it: what is walked into, lit, and drawn when no wave runs. */
   tiles: LayoutTile[];
-  wave?: Wave & { t: number };
+  /** `wait`: seconds it still holds for its closes; `asked`: how many are not there yet. */
+  wave?: Wave & { t: number; wait: number; asked: number; after: (Map<string, LayoutTile> | undefined)[] };
 }
+
+/** The closes shown in a wave, at most, and the seconds it waits for them. */
+const STAGES = 12, WAIT = 1.5;
+
+/** Closes a copy of the first `grown` cells of a building, off the page; `done` once, or never if it failed. */
+export type CloseOff = (p: Placed, grown: GrowCell[], done: (answer: GrowAnswer) => void) => void;
 
 const byTile = (tiles: LayoutTile[]) => new Map(tiles.map((t) => [tileKey(t.x, t.y), t]));
 
@@ -60,7 +67,7 @@ export class Growings {
   private bare = new Set<number>();
 
   /** `configOf`: the building config of a build (`BuildDef.grows.config`). */
-  constructor(private configOf: (build: string) => string | undefined, private load: () => Promise<Map<string, BuildingConfig>> = fetchConfigs) {}
+  constructor(private configOf: (build: string) => string | undefined, private load: () => Promise<Map<string, BuildingConfig>> = fetchConfigs, private close?: CloseOff) {}
 
   /** Forgets the game: the change to send takes the pictures away. */
   clear(): LandChange["things"] {
@@ -90,14 +97,16 @@ export class Growings {
       alive.add(p.id);
       const total = g.grown.length, key = `${total},${g.closed.length}`, was = this.shown.get(p.id);
       const now: Shown = was ?? { total: this.bare.has(p.id) ? 0 : total, key: "", tiles: [] };
-      if (now.wave) {
+      if (now.wave && now.wave.asked && now.wave.wait > 0) now.wave.wait -= dt;
+      else if (now.wave) {
         now.wave.t += dt;
         if (now.wave.t >= waveSeconds(now.wave)) delete now.wave, this.dirty.add(p.id);
       }
       if (key !== now.key) {
         const tiles = layoutOf(cfg, g.names, g.grown, g.closed).map((t) => ({ ...t, x: t.x + p.x, y: t.y + p.y }));
         // grown since it was last seen: a wave; seen for the first time (a game read again): as it is
-        if (total > now.total) now.wave = { from: byTile(now.tiles), to: byTile(tiles), added: g.grown.slice(now.total).map((c) => ({ x: p.x + c[0], y: p.y + c[1] })), t: 0 };
+        if (total > now.total) now.wave = { from: byTile(now.tiles), to: byTile(tiles), added: g.grown.slice(now.total).map((c) => ({ x: p.x + c[0], y: p.y + c[1] })), after: [], t: 0, wait: WAIT, asked: 0 };
+        if (total > now.total) this.stages(cfg, p, now.total, now.wave!);
         now.key = key, now.total = total, now.tiles = tiles;
         this.dirty.add(p.id);
       }
@@ -128,6 +137,25 @@ export class Growings {
       }
     }
     return out;
+  }
+
+  /** Asks the close after each new tile, a few at a time for a long order; the last one is the state's own. */
+  private stages(cfg: BuildingConfig, p: Placed, old: number, wave: NonNullable<Shown["wave"]>): void {
+    const n = p.grow!.grown.length - old, k = Math.min(STAGES, n);
+    if (!this.close) return;
+    for (let s = 1; s < k; s++) {
+      const upTo = Math.ceil(n * s / k), next = Math.ceil(n * (s + 1) / k);
+      wave.asked++;
+      this.close(p, p.grow!.grown.slice(0, old + upTo), (a) => {
+        wave.asked--;
+        if (!a.ok) return;
+        const tiles = byTile(layoutOf(cfg, a.names, a.grown, a.closed).map((t) => ({ ...t, x: t.x + p.x, y: t.y + p.y })));
+        // until the next close: the new tiles of this group stand on this one
+        for (let i = upTo - 1; i < next - 1; i++) wave.after[i] = tiles;
+      });
+    }
+    // the first tiles of a group have no close of their own yet: the one before them
+    for (let i = 0; i < Math.ceil(n / k) - 1; i++) wave.after[i] = wave.from as Map<string, LayoutTile>;
   }
 
   private fetch(): void {

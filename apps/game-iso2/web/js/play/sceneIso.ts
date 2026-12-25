@@ -17,7 +17,7 @@ import { craftOf } from "../../../../../libs/engine/game/sailing.ts";
 import type { Solids } from "../../../../../libs/engine/game/solids.ts";
 import { gesture } from "../../../../../libs/engine/game/tools.ts";
 import type { LayoutTile } from "../../../../../libs/engine/generator/building/villageLayout.ts";
-import type { BuildDef, Citizen, GameEvent, GameState, Point, Rules } from "../../../../../libs/engine/game/types.ts";
+import type { BuildDef, Citizen, GameEvent, Placed, GameState, Point, Rules } from "../../../../../libs/engine/game/types.ts";
 import { weatherAt } from "../../../../../libs/engine/game/weather.ts";
 import { plantPicture } from "../../../../../libs/engine/asset/isoLife/trees.ts";
 import type { GameLand } from "../../../../../libs/engine/generator/map/land.ts";
@@ -52,7 +52,7 @@ import { Growings, growOffPage } from "./growings.ts";
 import { startLayout } from "../../../../../libs/web/gameUi/growPictures.ts";
 import { COATS } from "../../../../../libs/engine/game/terraform.ts";
 import { growSeconds, growsOf } from "../../../../../libs/engine/game/growing.ts";
-import type { GrowAnswer } from "../../../../../libs/engine/game/growTypes.ts";
+import type { GrowAnswer, GrowCell } from "../../../../../libs/engine/game/growTypes.ts";
 import { keyName } from "../../../../../libs/web/gameUi/settings.ts";
 import { dirOf, Walk } from "./walk.ts";
 import type { BrushShown } from "./groundHand.ts";
@@ -111,7 +111,7 @@ export class SceneIso implements GameScene {
   readonly villages = new Villages(() => this.gradedLand, growInWorker());
   private villageLights: SceneLight[] = [];
   /** The growing buildings. */
-  readonly growings = new Growings((build) => this.rules?.builds.find((b) => b.id === build)?.grows?.config);
+  readonly growings = new Growings((build) => this.rules?.builds.find((b) => b.id === build)?.grows?.config, undefined, (p, grown, done) => this.closeOf(p, grown, done));
   private growOff = growOffPage();
   /** The build in hand, if any; set by the page. */
   inHand: () => BuildDef | undefined = () => undefined;
@@ -469,6 +469,16 @@ export class SceneIso implements GameScene {
     lights.push(...this.villageLights, ...this.growings.lights());
     this.shown = { ...this.shown, lights, rain: this.storm ? 1 : of("rain"), snow: of("snow"), fog: of("fog"), season: clockOf(s.time, rules.settings, s.clockStart).season };
     this.list.set("smoke", smokeThings(s, rules));
+  }
+
+  /** The building closed round its first grown tiles, for the wave: no growth, only a close. */
+  private closeOf(p: Placed, grown: GrowCell[], done: (answer: GrowAnswer) => void): void {
+    const def = this.rules?.builds.find((b) => b.id === p.build)?.grows, s = this.state();
+    if (!def || !s) return;
+    // not over the other buildings nor the paths, even for a moment
+    const taken = [...s.placed.filter((q) => q.id !== p.id).flatMap((q) => q.cells.map((c) => [c.x, c.y])), ...Object.keys(s.paths).map(xy)];
+    const blocked = taken.filter(([x, y]) => Math.abs(x - p.x) <= def.reach && Math.abs(y - p.y) <= def.reach).map(([x, y]) => `${x - p.x},${y - p.y}`);
+    this.growOff({ config: def.config, seed: p.grow!.seed, from: { names: p.grow!.names, grown, done: [] }, units: [], blocked, reach: def.reach }, done);
   }
 
   /** The villages' buildings, and no plant on their ground. */
