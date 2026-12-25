@@ -8,7 +8,7 @@ import { give, placedOf, Refusal } from "./common.ts";
 import { keptOf } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
-import { extractorOf, planterOf } from "./levels.ts";
+import { extractorOf, planterOf, sizeOf } from "./levels.ts";
 import { partBuild } from "./tableWork.ts";
 import { supplyAround } from "./supply.ts";
 import type { GrowAnswer, GrowAsk, GrowCell, GrowKind, GrowsDef, GrowState, GrowTier } from "./growTypes.ts";
@@ -75,9 +75,9 @@ const tierOf = (g: GrowsDef, unit: number) => g.tiers?.find((t) => t.upTo >= uni
 
 /**
  * The tiers (growTypes.ts), unit by unit in the player's order. What is grown is never judged: a kind above its
- * limit (an older save) is only blocked until a tier allows it.
+ * limit (an older save) is only blocked until a tier allows it. `max`: the size its level allows (levels.ts, `sizeOf`).
  */
-export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units: { kind: string; n: number }[] = [], unlocks: string[] = []): GrowRoom {
+export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units: { kind: string; n: number }[] = [], unlocks: string[] = [], max = g.max): GrowRoom {
   const count = new Map<string, number>();
   let total = 0, at = 0, refused: GrowRoom["refused"];
   const add = (kind: string, n: number) => (count.set(kind, (count.get(kind) ?? 0) + n), total += n);
@@ -89,7 +89,7 @@ export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units
       if (!refused) {
         const k = kindOf(g, u.kind), limit = tierOf(g, total + 1)?.most[u.kind] ?? g.max;
         const crowd = !!k?.gives?.work && working() + 1 > (tierOf(g, total + 1)?.working ?? g.max);
-        const why = !k ? "unknown" : locked(k) ? "locked" : total + 1 > g.max ? "full" : (count.get(u.kind) ?? 0) + 1 > limit || crowd ? "ratio" : undefined;
+        const why = !k ? "unknown" : locked(k) ? "locked" : total + 1 > max ? "full" : (count.get(u.kind) ?? 0) + 1 > limit || crowd ? "ratio" : undefined;
         if (why) refused = { at, kind: u.kind, why };
       }
       add(u.kind, 1);
@@ -104,9 +104,9 @@ export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units
       if (i > 0) opens = g.tiers![i - 1].upTo + 1;
     }
     const crowd = !!k.gives?.work && working() >= (tier?.working ?? g.max);
-    return { id: k.id, count: n, limit, locked: locked(k), can: !locked(k) && total < g.max && n < limit && !crowd, ...(opens ? { opens } : {}) };
+    return { id: k.id, count: n, limit, locked: locked(k), can: !locked(k) && total < max && n < limit && !crowd, ...(opens ? { opens } : {}) };
   });
-  return { total, max: g.max, ...(tier ? { tier } : {}), ...(tier?.working !== undefined ? { working: { count: working(), limit: tier.working } } : {}), kinds, next: kinds.filter((k) => k.can).map((k) => k.id), ...(refused ? { refused } : {}) };
+  return { total, max, ...(tier ? { tier } : {}), ...(tier?.working !== undefined ? { working: { count: working(), limit: tier.working } } : {}), kinds, next: kinds.filter((k) => k.can).map((k) => k.id), ...(refused ? { refused } : {}) };
 }
 
 /** What is still to bring for the order (nothing without one). `waiting`: what lies at the input already. */
@@ -268,13 +268,14 @@ export function growOrder(c: Ctx, id: number, units: { kind: string; n: number }
     if (last?.kind === u.kind) last.n += u.n;
     else clean.push({ kind: u.kind, n: u.n });
   }
-  const no = growRoom(g, p.grow.done, clean, c.s.unlocks).refused;
+  const max = sizeOf(defOf(c.rules, p.build), p);
+  const no = growRoom(g, p.grow.done, clean, c.s.unlocks, max).refused;
   if (no?.why === "locked") throw new Refusal("grow_locked", { name: kindOf(g, no.kind)!.name });
-  if (no?.why === "full") throw new Refusal("grow_full", { n: g.max });
+  if (no?.why === "full") throw new Refusal(max < g.max ? "grow_level" : "grow_full", { n: max });
   if (no) {
     // what could stand at that place instead
     const before = clean.flatMap((u) => Array<string>(u.n).fill(u.kind)).slice(0, no.at).map((kind) => ({ kind, n: 1 }));
-    const next = growRoom(g, p.grow.done, before, c.s.unlocks).next;
+    const next = growRoom(g, p.grow.done, before, c.s.unlocks, max).next;
     // in the first tier, with one kind only to begin with, it is said so
     const start = next.length === 1 && no.at + p.grow.done.reduce((n, d) => n + d.n, 0) < (g.tiers?.[0].upTo ?? 0);
     throw new Refusal(start ? "grow_start" : "grow_ratio", { kinds: next.map((id) => `« ${kindOf(g, id)!.name} »`).join(" ou ") });

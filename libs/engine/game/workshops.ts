@@ -21,6 +21,8 @@ import { buildOf } from "./rules.ts";
 import { made, used } from "./stats.ts";
 import { accepts, carriers, crewFactor, isOff, keptOf, sharedRoom } from "./conf.ts";
 import { growMissing } from "./growing.ts";
+import { nextTurn, tickedBuilds, turnOrder } from "./tableWork.ts";
+import { limitWhy, stockFor, updateLimits } from "./limits.ts";
 import { nightFactor } from "./light.ts"; // life: night work and needs
 import { needsFactor } from "./needs.ts";
 import { addTo, amountOf, auraOf, boostOf, depotRoom, fedFactor, fullWhy, spanBetween, stockTotal, why } from "./walking.ts";
@@ -39,6 +41,7 @@ function hasOutlet(s: GameState, rules: Rules, item: string): boolean {
 
 /** Is there room for one more batch? The by-products are apart: a full heap never stops a chain, what is over is lost (see `heap`). */
 export function outputRoom(p: Placed, w: WorkshopDef): boolean {
+  if (w.each) return w.out.every((o) => amountOf(p.store, o.id) + o.n <= w.outCap);
   const main = w.byCap === undefined ? w.out : w.out.slice(0, 1);
   return stockTotal(p) + main.reduce((n, o) => n + o.n, 0) <= w.outCap;
 }
@@ -64,33 +67,17 @@ export function isWorking(s: GameState, p: Placed): boolean {
   return workingCount(s, p) > 0;
 }
 
-/** The pieces of `item` that the reserves linked to the workshop `p` hold. */
-function linkedStock(c: Ctx, p: Placed, item: string): number {
-  let n = 0;
-  for (const d of c.s.placed) {
-    if (!d.built || buildOf(c.rules, d.build)?.role !== "depot" || spanBetween(c, p.id, d.id) === null) continue;
-    n += amountOf(d.store, item);
-  }
-  return n;
-}
-
 /** The workshops make what they can during `dt` seconds. */
 export function stepWorkshops(c: Ctx, dt: number) {
   for (const p of c.s.placed) {
     if (!p.built) continue;
-    const w = buildOf(c.rules, p.build)?.workshop;
+    // the production limits (limits.ts), of the workshops and of the harvest posts
+    if (!isOff(p)) updateLimits(c.rules, p, (item) => stockFor(c.s, c.rules, p, item, (a, b) => spanBetween(c, a, b) !== null));
+    let w = buildOf(c.rules, p.build)?.workshop;
     const hands = handsAt(c.s, p), crew = workingCount(c.s, p);
     if (p.helped !== undefined && !hands) delete p.helped;
     if (!w || isOff(p) || (!crew && !hands)) continue;
-    // "stop at": it stops when the linked reserves hold enough of its product, and starts again 10 % lower
-    const stopAt = p.conf?.stopAt;
-    if (stopAt !== undefined) {
-      const total = linkedStock(c, p, w.out[0].id);
-      if (p.enough ? total <= Math.floor(stopAt * 0.9) : total >= stopAt) {
-        if (p.enough) delete p.enough;
-        else p.enough = true;
-      }
-    } else if (p.enough) delete p.enough;
+    const table = !!w.each;
     // a fed village and a water wheel near make the batch go faster
     const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p) + cityBoost(c.s, c.rules, p)) * crewFactor(Math.max(1, crew)) * (hands && crew ? c.rules.settings.handHelp?.times ?? 1 : 1) * powerFactor(c.s, c.rules, p) * nightFactor(c, p) * needsFactor(c.s, c.rules) * levelSpeed(buildOf(c.rules, p.build), p) * crewSkill(c.s, p);
     const power = powerFactor(c.s, c.rules, p); // machines: no power, no work
@@ -99,6 +86,13 @@ export function stepWorkshops(c: Ctx, dt: number) {
     for (let guard = 0; guard < 50 && left > 1e-9; guard++) {
       if (p.cycle === undefined) {
         if (p.enough) break; // enough in the reserves: no new batch (the one that runs is finished)
+        // a table part takes the first ticked recipe, from the one whose turn it is, that can run
+        if (table) {
+          const b = turnOrder(c.rules, p).find((b) => !p.stopped?.includes(b.workshop!.out[0].id) && missingInput(p, b.workshop!) === null && outputRoom(p, b.workshop!));
+          if (!b) break;
+          p.build = b.id;
+          w = b.workshop!;
+        }
         // start a batch: everything must be there, and room for the result
         if (missingInput(p, w) !== null || !outputRoom(p, w)) break;
         for (const need of batchOf(p, w)) {
@@ -119,6 +113,7 @@ export function stepWorkshops(c: Ctx, dt: number) {
         made(c, out.id, out.n, p.id);
         c.events.push({ type: "workshopMade", id: p.id, item: out.id, n: out.n });
       }
+      if (table) nextTurn(c.rules, p);
     }
   }
 }
@@ -146,7 +141,12 @@ export type RouteFn = (s: GameState, a: number, b: number) => Point[] | null;
  * (a path to a reserve, a relay, carriers, then the stock itself).
  */
 export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn = route): Why | null {
-  const def: BuildDef | undefined = buildOf(rules, p.build);
+  let def: BuildDef | undefined = buildOf(rules, p.build);
+  // a table part is judged on the ticked recipe it could make next
+  if (def?.tableOf && p.cycle === undefined) {
+    const open = turnOrder(rules, p).filter((b) => !p.stopped?.includes(b.workshop!.out[0].id)), room = open.filter((b) => outputRoom(p, b.workshop!));
+    def = room.find((b) => missingInput(p, b.workshop!) === null) ?? room[0] ?? open[0] ?? def;
+  }
   const w = def?.workshop;
   if (!def || !w) return null;
   if (isOff(p)) return why("switched_off");
@@ -162,7 +162,7 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   const dark = powerWhy(s, rules, p);
   if (dark?.code === "no_power") return dark;
   if (p.cycle !== undefined) return null; // a batch is running
-  if (p.enough) return why("enough_stock");
+  if (p.enough) return limitWhy(rules, p);
   if (def.herd && headsOf(p, def.herd) < PAIR) return why("no_beasts");
   if (!outputRoom(p, w)) {
     // full: because no linked reserve takes what it makes, or only because the carriers are late

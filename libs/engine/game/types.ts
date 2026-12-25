@@ -178,6 +178,8 @@ export interface WorkshopDef {
   /** Max pieces waiting: of each input item (`inCap`), and in the whole output stock (`outCap`). */
   inCap: number;
   outCap: number;
+  /** A worked table part: `outCap` counts for each product apart (tableWork.ts). */
+  each?: true;
   /** By-products: when set, the outputs after the first have their own heap, `byCap` pieces of each at most. */
   byCap?: number;
   /** An extra input, never required: `n` of `item` (a by-product) replace one piece of the input `saves`. */
@@ -561,19 +563,25 @@ export interface BuildConf {
   only?: string[];
   keep?: Record<string, number>;
   stopAt?: number;
+  /** A worked table part: the limit of each product (limits.ts). */
+  stopAts?: Record<string, number>;
   /** How many people are wanted here, from 0 to the places (normally 1; a relay: all its places). */
   crew?: number;
+  /** A worked table part: the recipes ticked (absent: the one of its build). */
+  recipes?: string[];
 }
 
 /** What `configure` asks for: only what is given changes; null or the normal value clears it. */
 export interface BuildConfSet {
-  /** A worked table part: the recipe it makes (tableWork.ts, `tableRecipes`). */
-  recipe?: string;
+  /** A worked table part: the recipes it makes in turn, at least one (tableWork.ts, `tableRecipes`). */
+  recipes?: string[];
   off?: boolean;
   priority?: 0 | 1 | 2;
   only?: string[] | null;
   keep?: Record<string, number> | null;
   stopAt?: number | null;
+  /** Only the items named change. */
+  stopAts?: Record<string, number | null>;
   crew?: number | null;
 }
 
@@ -589,6 +597,8 @@ export interface Placed extends LifePlaced {
   shore?: true;
   /** The tool (item id) the workers of this post were given (see tools.ts). */
   gear?: string;
+  /** A worked table part: its products held back by their limit (limits.ts). */
+  stopped?: string[];
   /** 2 or 3 once it rose (levels.ts). */
   level?: number;
   id: number;

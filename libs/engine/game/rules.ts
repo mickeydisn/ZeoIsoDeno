@@ -10,6 +10,7 @@
  * Same pattern as the city config (@iso-engine/generator/city/conf.ts).
  * Pure: the editor app, the server and the game share it.
  */
+import { TOP_LEVEL } from "./levels.ts";
 import type { GrowKind, GrowWork } from "./growTypes.ts";
 import { addTableWork } from "./tableWork.ts";
 import { fillFrench, small } from "./french.ts";
@@ -277,6 +278,12 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         }),
       };
       if (!b.grows.kinds.length) r.bad(`${gw}.kinds`, "a growing building needs at least one kind");
+      if (x.sizes !== undefined) {
+        const sizes = r.list(x.sizes, `${gw}.sizes`).map((n, k) => Math.floor(r.num(n, `${gw}.sizes[${k}]`, b.grows!.max, 1, 200)));
+        if (!sizes.length || sizes.length > TOP_LEVEL || sizes.some((n, k) => n <= (sizes[k - 1] ?? 0)) || sizes.at(-1) !== b.grows.max) {
+          r.bad(`${gw}.sizes`, `one to ${TOP_LEVEL} sizes going up, the last one max (${b.grows.max})`);
+        } else b.grows.sizes = sizes;
+      }
       if (x.tiers !== undefined) {
         // a tier that cannot be filled with the kinds open from the start would be a dead end: none is kept then
         const { kinds, max } = b.grows;

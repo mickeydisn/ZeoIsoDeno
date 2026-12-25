@@ -10,6 +10,7 @@
  *   tickCitizens(state, dt, rules)   pure: { state, events }
  *   stepCitizens(ctx, dt)            the same on the private copy of the reducer
  */
+import { limitWhy } from "./limits.ts";
 import { wayFrom } from "./inside.ts";
 import { quarterOf, WATER_ARRIVAL } from "./quarters.ts";
 import { rankOf } from "./city.ts";
@@ -311,7 +312,12 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       }
       const cap = carryOf(s, c.rules);
       const carry = cit.carry ?? (cit.carry = { id: ex.item, n: 0 });
-      if (carry.n < cap && !cit.quit) { // (one that must leave only takes what it carries to the reserve)
+      // enough in the reserves: nothing more is taken (what is in the hands is brought)
+      if (post.enough) {
+        cit.why = limitWhy(c.rules, post);
+        if (carry.n === 0) return;
+      }
+      if (carry.n < cap && !cit.quit && !post.enough) { // (one that must leave only takes what it carries to the reserve)
         cit.why = null;
         if (!c.view?.near) {
           // no world to walk in (a test without plants): the piece comes at once, the worker stays at the post

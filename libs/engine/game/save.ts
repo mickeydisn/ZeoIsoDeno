@@ -159,6 +159,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(e.shore === true ? { shore: true as const } : {}),
       ...(cleanConf(e.conf) ? { conf: cleanConf(e.conf) } : {}),
       ...(e.enough === true ? { enough: true as const } : {}),
+      ...(Array.isArray(e.stopped) ? { stopped: e.stopped.filter((x): x is string => typeof x === "string") } : {}),
       ...(isNum(e.cycle) && e.cycle >= 0 ? { cycle: e.cycle } : {}),
       ...(isNum(e.helped) ? { helped: e.helped } : {}),
       ...(isNum(e.heads) && e.heads >= 0 ? { heads: Math.floor(e.heads) } : {}),

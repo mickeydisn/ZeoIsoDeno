@@ -1050,6 +1050,7 @@
       "grows": {
         "config": "grow_craft2",
         "max": 32,
+        "sizes": [16, 24, 32],
         "reach": 16,
         "tiers": [
           {
@@ -1885,6 +1886,8 @@
     "ui_beast_born": "Une bête est née à l'enclos.",
     "grow_busy": "Ce bâtiment grandit déjà : attends la fin.",
     "grow_full": "Ce bâtiment ne peut pas dépasser {n} agrandissements.",
+    "grow_level": "Ce bâtiment est plein à {n} parties : améliore-le pour l'agrandir.",
+    "recipe_none": "Garde au moins une recette.",
     "grow_locked": "« {name} » demande encore une recherche.",
     "grow_ratio": "Ajoute d'abord {kinds} pour continuer.",
     "grow_start": "Commence par {kinds}.",

@@ -1,4 +1,5 @@
 /** What a building offers to a belt or an arm, what it can take from one, and the handing over. */
+import { intakeOf } from "./tableWork.ts";
 import { accepts, keptOf } from "./conf.ts";
 import { buildOf } from "./rules.ts";
 import { addTo, amountOf, depotRoom } from "./walking.ts";
@@ -8,7 +9,8 @@ import type { Placed, Rules, Stack } from "./types.ts";
 export function roomFor(rules: Rules, p: Placed, item: string): number {
   const def = buildOf(rules, p.build);
   if (def?.role === "depot") return accepts(p, item) ? depotRoom(p, def) : 0;
-  if (def?.workshop) return def.workshop.in.some((x) => x.id === item) ? def.workshop.inCap - amountOf(p.input, item) : 0;
+  const w = def?.workshop && intakeOf(rules, p);
+  if (w) return w.in.some((x) => x.id === item) ? (w.caps?.[item] ?? w.inCap) - amountOf(p.input, item) : 0;
   if (def?.school) return rules.unlocks.some((u) => u.cost.some((x) => x.id === item)) ? def.school.inCap - amountOf(p.input, item) : 0;
   if (def?.power?.fuel?.item === item) return rules.settings.fuelCap - amountOf(p.input, item);
   return 0;

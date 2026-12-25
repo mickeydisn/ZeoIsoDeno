@@ -15,6 +15,7 @@
  * Everything goes along the path tiles: no path, no trip.
  */
 import { growMissing } from "./growing.ts";
+import { intakeOf, tableBuilds, tickedBuilds } from "./tableWork.ts";
 import { haulOf } from "./herds.ts";
 import type { Ctx } from "./ctx.ts";
 import { accepts, carriers, isOff, keptOf, priorityOf, recordTrip } from "./conf.ts";
@@ -68,13 +69,27 @@ function feedOf(c: Ctx, p: Placed): { in: Stack[]; inCap: number; caps?: Record<
     const want = growMissing(c.rules, p);
     return { in: want.map((st) => ({ id: st.id, n: 1 })), inCap: 0, caps: Object.fromEntries(want.map((st) => [st.id, st.n])) };
   }
-  if (def?.workshop) return { in: def.workshop.in, inCap: def.workshop.inCap, aux: def.workshop.aux };
+  const w = def?.workshop && intakeOf(c.rules, p);
+  if (w) return { in: w.in, inCap: w.inCap, caps: w.caps, aux: w.aux };
   if (def?.power?.fuel) return { in: [{ id: def.power.fuel.item, n: 1 }], inCap: c.rules.settings.fuelCap };
   if (!def?.school) return null;
   const r = c.s.research;
   const u = r && unlockOf(c.rules, r.unlock);
   if (!r || !u) return { in: [], inCap: def.school.inCap };
   return { in: u.cost.filter((st) => (r.fed[st.id] ?? 0) < st.n).map((st) => ({ id: st.id, n: 1 })), inCap: def.school.inCap };
+}
+
+/** How many of `item` may go back to the output of the workshop `p`; null when it does not make it. */
+function returnRoom(c: Ctx, p: Placed, item: string): number | null {
+  const def = buildOf(c.rules, p.build), w = def?.workshop;
+  if (!w) return null;
+  const made = def.tableOf ? tableBuilds(c.rules, p).some((b) => b.workshop!.out.some((o) => o.id === item)) : w.out.some((o) => o.id === item);
+  return made ? Math.max(0, w.outCap - (def.tableOf ? amountOf(p.store, item) : stockTotal(p))) : null;
+}
+
+/** The output the carriers take next: of a table part, the first product that has somewhere to go. */
+function nextOutput(c: Ctx, p: Placed): Stack | undefined {
+  return (buildOf(c.rules, p.build)?.tableOf ? p.store.find((st) => bestStoreDepot(c, p.id, p.id, st.id)) : undefined) ?? p.store[0];
 }
 
 /** One step of a carrier. */
@@ -184,8 +199,7 @@ function goBack(c: Ctx, cit: Citizen, at: number): boolean {
     delete cit.stuck;
     return true;
   }
-  const w = buildOf(c.rules, from.build)?.workshop;
-  if (isWorkshop(c, from) && w && w.out.some((o) => o.id === carry.id) && stockTotal(from) < w.outCap && go(c, cit, "toWork", at, from.id)) {
+  if (isWorkshop(c, from) && (returnRoom(c, from, carry.id) ?? 0) > 0 && go(c, cit, "toWork", at, from.id)) {
     cit.trip = { work: from.id, source: null, item: null };
     cit.why = null;
     delete cit.stuck;
@@ -204,7 +218,8 @@ function roomLeft(c: Ctx, self: Citizen, item: string | undefined, from: number)
   for (const z of carriers(c.s)) {
     if (z === self || !z.trip || z.trip.source !== null || z.carry) continue;
     const w = placedOf(c.s, z.trip.work);
-    if (w && w.store[0]?.id === item) room -= Math.min(w.store[0].n, carryOf(c.s, c.rules));
+    const next = w && nextOutput(c, w);
+    if (next && next.id === item) room -= Math.min(next.n, carryOf(c.s, c.rules));
   }
   return room;
 }
@@ -222,10 +237,10 @@ function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
   const set = c.rules.settings;
   const w = feedOf(c, work)!;
   const carry = cit.carry;
-  const wdef = buildOf(c.rules, work.build)?.workshop;
-  if (carry && cit.from === work.id && wdef?.out.some((o) => o.id === carry.id)) {
+  const back = carry && cit.from === work.id ? returnRoom(c, work, carry.id) : null;
+  if (carry && back !== null) {
     // the load comes back to the output it was taken from (nothing else took its place)
-    const put = Math.min(carry.n, Math.max(0, wdef.outCap - stockTotal(work)));
+    const put = Math.min(carry.n, back);
     if (put > 0) {
       addTo(work.store, carry.id, put);
       carry.n -= put;
@@ -254,7 +269,7 @@ function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
   // what a line or an arm takes is left to it
   if (!cit.carry && work.store.length && !beltDrains(c.s, c.rules, work)) {
     // take what the workshop made: one kind, up to a load
-    const st = work.store[0];
+    const st = nextOutput(c, work)!;
     const n = Math.min(st.n, loadOf(c, cit));
     takeFrom(work.store, st.id, n);
     cit.carry = { id: st.id, n };
@@ -272,7 +287,7 @@ function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
     const depot = bestStoreDepot(c, work.id, cit.at ?? work.id, cit.carry.id);
     if (!depot) {
       // nothing takes it now: what came from this very output goes back to it (no waiting with it in the hands)
-      const put = cit.from === work.id ? Math.min(cit.carry.n, Math.max(0, wdef ? wdef.outCap - stockTotal(work) : 0)) : 0;
+      const put = cit.from === work.id ? Math.min(cit.carry.n, returnRoom(c, work, cit.carry.id) ?? 0) : 0;
       if (put > 0) {
         addTo(work.store, cit.carry.id, put);
         cit.carry.n -= put;
@@ -400,8 +415,9 @@ function plan(c: Ctx, cit: Citizen) {
   const works = c.s.placed.filter((p) => isWorkshop(c, p) || (isShop(c, p) && p.store.length > 0)).sort(byPriority);
   // 1. a workshop that is stopped by its full output
   for (const p of works) {
-    const w = buildOf(c.rules, p.build)!.workshop!;
-    if (outputRoom(p, w) || !p.store.length) continue;
+    const def = buildOf(c.rules, p.build)!;
+    const full = (def.tableOf ? tickedBuilds(c.rules, p) : [def]).some((b) => !outputRoom(p, b.workshop!));
+    if (!full || !p.store.length) continue;
     if (startCollect(c, cit, at, p)) return;
   }
   // 2. the workshop (or school) most short of an input, fed from the nearest reserve that has it
@@ -465,10 +481,10 @@ function waitHere(cit: Citizen, at: number) {
 /** A trip with nothing to load: go to the workshop and bring what it made to a reserve. */
 function startCollect(c: Ctx, cit: Citizen, at: number, work: Placed): boolean {
   // (a workshop's output goes straight to a workshop that lacks it, or to a reserve that takes it)
-  const made = work.store[0]?.id;
+  const next = nextOutput(c, work), made = next?.id;
   if (!bestStoreDepot(c, work.id, at, made) || roomLeft(c, cit, made, work.id) <= 0) {
     // only a consumer that really lacks it counts (same test as the direct chain), else the carrier would collect and put back for ever
-    const lacks = made !== undefined && !!consumerOf(c, cit, work, made, Math.min(work.store[0].n, carryOf(c.s, c.rules)));
+    const lacks = made !== undefined && !!consumerOf(c, cit, work, made, Math.min(next!.n, carryOf(c.s, c.rules)));
     if (!lacks) return false;
   }
   cit.trip = { work: work.id, source: null, item: null };

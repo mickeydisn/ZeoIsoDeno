@@ -10,10 +10,12 @@ import { grow } from "../../generator/building/grow/grow.ts";
 import { layoutOf } from "../../generator/building/grow/layout.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
 import { growCrew, growMissing } from "../growing.ts";
+import { limitSet, productLimits } from "../limits.ts";
 import type { GrowAsk } from "../growTypes.ts";
 import { availableBuilds, checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
-import { tableRecipes } from "../tableWork.ts";
+import { intakeOf, tableRecipes } from "../tableWork.ts";
+import { growSize } from "../upgrade.ts";
 import type { Action, GameState, Placed, Rules, WorldView } from "../types.ts";
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText()));
@@ -137,7 +139,7 @@ Deno.test("grow_craft1: a worker runs the flat stone of the camp; the player pic
   assertThrows(() => v.act({ type: "craft", recipe: "peg" }), Error, "Un travailleur fabrique");
   for (let i = 0; i < 4 * 120; i++) v.act({ type: "tick", dt: 0.25 });
   assertEquals(amount(part().store, "tablet"), 2);
-  v.act({ type: "configure", id: part().id, set: { recipe: "peg" } });
+  v.act({ type: "configure", id: part().id, set: { recipes: ["peg"] } });
   assertEquals(def().workshop!.out[0].id, "peg");
 });
 
@@ -160,4 +162,59 @@ Deno.test("grow_craft1: the porters bring the lesson to the school part", () => 
   assert(seen.porter && v.s().unlocks.includes("peche"), report());
   assert(seen.inside > 0, report());
   assertEquals([...seen.walls], [], report());
+});
+
+Deno.test("grow_craft1: a table part takes its ticked recipes in turn", () => {
+  const v = village("grow_craft1", [{ kind: "worker", n: 1 }, { kind: "slab", n: 1 }]);
+  const part = () => v.s().placed.find((p) => p.part?.of === v.yard && p.part.kind === "slab")!;
+  assertThrows(() => v.act({ type: "configure", id: part().id, set: { recipes: [] } }), Error);
+  assertThrows(() => v.act({ type: "configure", id: part().id, set: { recipes: ["nope"] } }), Error);
+  v.act({ type: "configure", id: part().id, set: { recipes: ["tablet", "peg"] } });
+  assertEquals(tableRecipes(rules, v.s(), part()).filter((r) => r.on).map((r) => r.id).sort(), ["peg", "tablet"]);
+  const needs = intakeOf(rules, part())!.in;
+  v.s().inventory = { size: 200, slots: needs.map((i) => ({ id: i.id, n: 40 })) };
+  v.act({ type: "move", x: part().x, y: part().y });
+  for (const i of needs) v.act({ type: "deposit", id: part().id, item: i.id, n: i.n * 4 });
+  for (let i = 0; i < 4 * 300; i++) v.act({ type: "tick", dt: 0.25 });
+  for (const item of ["tablet", "peg"]) assert(amount(part().store, item) + amount(v.placed(v.pile).store, item) > 0, JSON.stringify(part()));
+});
+
+Deno.test("grow_craft2: a level opens a bigger size; an older save counts as the level its size needs", () => {
+  const v = village("grow_craft2", [{ kind: "worker", n: 1 }]);
+  const yard = () => v.placed(v.yard);
+  assertEquals([growSize(v.s(), rules, yard())!.max, growSize(v.s(), rules, yard())!.next!.max], [16, 24]);
+  yard().grow!.done = [{ kind: "yard", n: 20 }];
+  assertEquals([growSize(v.s(), rules, yard())!.level, growSize(v.s(), rules, yard())!.max], [2, 24]);
+});
+
+Deno.test("grow_craft1: each product of a table part has its limit; the one at it is skipped", () => {
+  const v = village("grow_craft1", [{ kind: "worker", n: 1 }, { kind: "slab", n: 1 }]);
+  const part = () => v.s().placed.find((p) => p.part?.of === v.yard && p.part.kind === "slab")!;
+  v.act({ type: "configure", id: part().id, set: { recipes: ["tablet", "peg"] } });
+  v.act({ type: "configure", id: part().id, set: limitSet(rules, part(), "tablet", 1) });
+  v.placed(v.pile).store = [{ id: "tablet", n: 1 }];
+  const needs = intakeOf(rules, part())!.in;
+  v.s().inventory = { size: 200, slots: needs.map((i) => ({ id: i.id, n: 40 })) };
+  v.act({ type: "move", x: part().x, y: part().y });
+  for (const i of needs) v.act({ type: "deposit", id: part().id, item: i.id, n: i.n * 4 });
+  for (let i = 0; i < 4 * 200; i++) v.act({ type: "tick", dt: 0.25 });
+  const all = (item: string) => amount(part().store, item) + amount(v.placed(v.pile).store, item);
+  assertEquals(all("tablet"), 1);
+  assert(all("peg") > 0 && !part().enough, JSON.stringify(part()));
+  assertEquals(productLimits(v.s(), rules, part()).map((x) => [x.item, x.limit, x.enough]), [["tablet", 1, true], ["peg", null, false]]);
+  v.act({ type: "configure", id: part().id, set: limitSet(rules, part(), "peg", 1) });
+  v.act({ type: "tick", dt: 0.25 });
+  assert(part().enough);
+});
+
+Deno.test("a harvest post stops at its limit, counting what it holds when no reserve is linked", () => {
+  const v = village("grow_craft1", [{ kind: "worker", n: 1 }]);
+  const post = rules.builds.find((b) => b.extractor && b.role === "post")!, item = post.extractor!.item, id = 900;
+  v.s().placed.push({ id, build: post.id, x: 40, y: 5, r: 0, cells: [{ x: 40, y: 5 }], age: 1, progress: 1, built: true, store: [{ id: item, n: 5 }], input: [], worker: null, supply: null });
+  v.act({ type: "configure", id, set: limitSet(rules, v.placed(id), item, 5) });
+  v.act({ type: "tick", dt: 0.25 });
+  assertEquals(productLimits(v.s(), rules, v.placed(id)), [{ item, limit: 5, have: 5, enough: true }]);
+  v.placed(id).store = [{ id: item, n: 4 }];
+  v.act({ type: "tick", dt: 0.25 });
+  assert(!v.placed(id).enough);
 });

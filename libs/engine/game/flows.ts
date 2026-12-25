@@ -7,6 +7,7 @@
  * Pure: it only reads the state. The numbers are measured over the last minute
  * (`settings.windowSeconds`), not promised by the rules.
  */
+import { limitWhy } from "./limits.ts";
 import { capacityOf, extractorOf, levelSpeed } from "./levels.ts";
 import { count } from "./inventory.ts";
 import { centerOf, newGraphIndex, route, tileKey } from "./graph.ts";
@@ -202,6 +203,7 @@ function buildingFlowCore(s: GameState, rules: Rules, p: Placed, routeOf: RouteF
     // no plant to take: say so first (the worker, if any, waits or has left)
     if (p.empty && def.extractor && p.empty === goneCode(def.extractor)) return stopped(goneWhy(rules, def.extractor));
     if (p.empty) return stopped({ code: p.empty, vars: { item: rules.items.find((i) => i.id === def.extractor?.item)?.name ?? "" } });
+    if (p.enough) return stopped(limitWhy(rules, p));
     const crew = s.citizens.filter((z) => z.job === p.id);
     if (crew.length) return crew.every((z) => z.why) ? stopped(crew[0].why!) : ok; // stopped only when nobody can work
     if (p.part && sharedRoom(s, p) <= 0) return stopped({ code: "part_no_worker" });

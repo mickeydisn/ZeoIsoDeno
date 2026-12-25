@@ -656,6 +656,7 @@
       "grows": {
         "config": "grow_harvest1",
         "max": 24,
+        "sizes": [8, 16, 24],
         "reach": 12,
         "tiers": [
           {
@@ -1519,7 +1520,7 @@
     "nowhere_to_store": "Aucune réserve reliée n'accepte cet objet.",
     "reserve_full": "Réserve pleine de {item} : il n'y a plus de place pour le reste.",
     "reserve_not_linked": "{item} : une réserve en a, mais aucun sentier ne la relie à cet atelier.",
-    "enough_stock": "Assez en réserve : l'atelier attend qu'on en prenne.",
+    "enough_stock": "Limite atteinte : {list}",
     "conf_not_for": "{build} n'a pas ce réglage.",
     "ui_ready": "Prête à recevoir et à donner.",
     "ui_pour": "Clic : y mettre {item} de ton sac",

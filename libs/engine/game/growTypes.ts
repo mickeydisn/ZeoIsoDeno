@@ -84,6 +84,8 @@ export interface GrowsDef {
   kinds: GrowKind[];
   /** Units in all, at most. */
   max: number;
+  /** Units in all at level 1, 2, 3 of the building (the last one is `max`). Absent: `max` at every level. */
+  sizes?: number[];
   /** Smallest `upTo` first, the last one reaching `max`. Absent: no ratio between the kinds. */
   tiers?: GrowTier[];
   /** Tiles from the start tile the building never passes, closed part included. */

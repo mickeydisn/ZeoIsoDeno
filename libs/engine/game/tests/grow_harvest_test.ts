@@ -59,6 +59,7 @@ Deno.test("flax and nursery: locked before their research, then the flax is pick
     for (let i = 0; i < 400 && placed(id).grow!.order; i++) step();
   };
   for (let i = 0; i < 100; i++) step();
+  placed(id).level = 2; // nine parts: past the first size
   for (const kind of ["yard", "yard", "yard", "worker", "flax", "nursery", "wood", "nursery", "wood"]) order(kind);
   const part = (b: string) => s.placed.find((p: Placed) => p.part?.of === id && p.build === b)!;
   const nursery = part("nursery_tree"), single = rules.builds.find((b) => b.id === "nursery_tree")!.planter!;

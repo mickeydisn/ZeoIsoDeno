@@ -11,6 +11,8 @@
  *
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
+import { addTo } from "./walking.ts";
+import { intakeOf } from "./tableWork.ts";
 import { giveBack, keepGrade } from "./grade.ts";
 import { ground, groundBack } from "./terraform.ts";
 import { baseCells, growDeposit, growOrder, grown, growSpent, newGrow, stepGrow } from "./growing.ts";
@@ -774,15 +776,24 @@ function configure(c: Ctx, id: number, set: BuildConfSet) {
     if (set.crew > left) throw new Refusal("crew_too_big", { build: buildOf(rules, p.build)?.name ?? "", n: left });
   }
   const before = buildOf(rules, p.build);
-  const needs = set.recipe === undefined ? undefined : recipeOf(rules, set.recipe)?.needs;
-  if (needs && !s.unlocks.includes(needs)) throw new Refusal("needs_first", { name: recipeOf(rules, set.recipe!)!.name, need: unlockOf(rules, needs)?.name ?? needs });
+  for (const id of Array.isArray(set?.recipes) ? set.recipes : []) {
+    const r = recipeOf(rules, id), needs = r?.needs;
+    if (needs && !s.unlocks.includes(needs)) throw new Refusal("needs_first", { name: r!.name, need: unlockOf(rules, needs)?.name ?? needs });
+  }
   const no = applyConf(rules, p, set);
   if (no) throw new Refusal(no.code, no.vars);
-  // a table part that changes its recipe: what waited for the old one, and the batch begun, go back to the player
-  if (before?.tableOf && buildOf(rules, p.build) !== before) {
-    for (const st of [...p.input, ...(p.cycle !== undefined ? before.workshop!.in : [])]) give(c, st.id, st.n);
-    p.input = [];
-    delete p.cycle;
+  // a table part whose recipes change: a batch of a recipe unticked goes back to the input, and what no ticked
+  // recipe needs goes back to the player (what was made stays for the porters)
+  if (before?.tableOf && set.recipes !== undefined) {
+    if (p.build !== before.id && p.cycle !== undefined) {
+      for (const st of before.workshop!.in) addTo(p.input, st.id, st.n);
+      delete p.cycle;
+    }
+    const takes = new Set(intakeOf(rules, p)!.in.map((x) => x.id));
+    for (const st of p.input) if (!takes.has(st.id)) give(c, st.id, st.n);
+    p.input = p.input.filter((x) => takes.has(x.id));
+    delete p.enough;
+    delete p.stopped;
   }
   if (isOff(p)) {
     for (const z of s.citizens) if (z.job === p.id) release(c, z);
@@ -924,8 +935,9 @@ function deposit(c: Ctx, id: number, item: string, n: number) {
   // a reserve takes anything, up to its capacity
   let space: number;
   if (def.workshop) {
-    if (!def.workshop.in.some((x) => x.id === item)) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
-    space = Math.max(0, def.workshop.inCap - (p.input.find((x) => x.id === item)?.n ?? 0));
+    const w = intakeOf(rules, p)!;
+    if (!w.in.some((x) => x.id === item)) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
+    space = Math.max(0, (w.caps?.[item] ?? w.inCap) - (p.input.find((x) => x.id === item)?.n ?? 0));
   } else if (def.school) {
     if (!rules.unlocks.some((u) => u.cost.some((st) => st.id === item))) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
     space = Math.max(0, def.school.inCap - amountOf(p.input, item));

@@ -74,6 +74,7 @@ Deno.test("configure : un réglage qui ne va pas au bâtiment est refusé, et ri
   };
   no(h.id.pile, { off: true }); // une réserve ne s'éteint pas
   no(h.id.pile, { stopAt: 5 });
+  no(h.id.charpentier, { stopAts: { plank: 5 } });
   no(h.id.charpentier, { only: ["wood"] });
   no(h.id.charpentier, { keep: { wood: 3 } });
   no(h.id.hut1, { priority: 2 });

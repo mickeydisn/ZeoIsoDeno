@@ -6,6 +6,7 @@ export const levelStars = (level: number, top: number): string => "★".repeat(l
 
 /** What the building will have in all at this level. */
 export function gainText(l: BuildLevel): string {
+  if (l.gain === "size") return `jusqu'à ${l.bonus} parties`;
   if (l.gain === "beds") return `+${l.bonus} lit${l.bonus > 1 ? "s" : ""}`;
   return `+${Math.round(l.bonus * 100)} % ${l.gain === "speed" ? "plus vite" : "de place"}`;
 }

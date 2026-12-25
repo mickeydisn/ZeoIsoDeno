@@ -18,6 +18,7 @@ export function pasteSet(from: BuildConf, def: BuildDef): BuildConfSet | null {
     off: !!from.off,
     priority: from.priority ?? 1,
     crew: from.crew === undefined ? null : Math.min(places, from.crew),
-    ...(def.workshop ? { stopAt: from.stopAt ?? null } : {}),
+    ...(def.workshop || def.extractor ? { stopAt: from.stopAt ?? null } : {}),
+    ...(def.tableOf && from.stopAts ? { stopAts: from.stopAts } : {}),
   };
 }

@@ -30,13 +30,14 @@ export interface BuildLevel {
   level: number;
   age: number;
   cost: Stack[];
-  gain: "speed" | "capacity" | "beds";
+  /** "size": `bonus` is the units a growing building may then have in all. */
+  gain: "speed" | "capacity" | "beds" | "size";
   bonus: number;
 }
 
 export const TOP_LEVEL = 3;
 
-const FAMILY: Partial<Record<BuildDef["role"], BuildLevel["gain"]>> = { post: "speed", workshop: "speed", depot: "capacity", home: "beds", house: "beds" };
+const FAMILY: Partial<Record<BuildDef["role"], "speed" | "capacity" | "beds">> = { post: "speed", workshop: "speed", depot: "capacity", home: "beds", house: "beds" };
 
 export function readLevels(r: Reader, v: unknown): LevelRules | undefined {
   if (v === undefined) return undefined;
@@ -67,13 +68,15 @@ export function setLevels(builds: BuildDef[], rules: LevelRules | undefined, cos
   const top = Math.max(...costs.map((c) => Number(c.id)));
   for (const def of builds) {
     // a growing building that lodges rises in beds, a reserve too
-    const gain = def.grows && def.houses ? "beds" : FAMILY[def.role];
+    // one that does not lodge and has `sizes` rises in size
+    const sizes = def.grows && !def.houses ? def.grows.sizes : undefined;
+    const gain = sizes ? "size" : def.grows && def.houses ? "beds" : FAMILY[def.role];
     if (!gain || def.ageUp !== undefined || def.shop || def.salvage || def.robots) continue;
     const list: BuildLevel[] = [];
-    for (let level = 2; level <= (rules.except?.[def.id] ?? TOP_LEVEL); level++) {
+    for (let level = 2; level <= (rules.except?.[def.id] ?? sizes?.length ?? TOP_LEVEL); level++) {
       const age = Math.min(top, def.age + level - 1);
       const cost = costs.find((c) => Number(c.id) === age)?.cost;
-      const bonus = rules[gain][level - 2];
+      const bonus = gain === "size" ? sizes![level - 1] : rules[gain][level - 2];
       if (!cost || !bonus) break;
       list.push({ level, age, bonus, gain, cost: cost.map((c) => ({ id: c.id, n: c.n * (level - 1) })) });
     }
@@ -83,11 +86,30 @@ export function setLevels(builds: BuildDef[], rules: LevelRules | undefined, cos
 
 export const levelOf = (p: Placed): number => p.level ?? 1;
 
+/**
+ * The level a building counts as: its own, and for a growing building that rises in size at least the one that what it
+ * has grown and ordered needs (an older save keeps everything).
+ */
+export function standingLevel(def: BuildDef | undefined, p: Placed): number {
+  const sizes = def?.levels?.[0]?.gain === "size" ? def.grows!.sizes! : undefined;
+  if (!sizes) return levelOf(p);
+  const has = [...p.grow?.done ?? [], ...p.grow?.order?.units ?? []].reduce((n, u) => n + u.n, 0);
+  const needs = sizes.findIndex((n) => n >= has);
+  return Math.max(levelOf(p), needs < 0 ? sizes.length : needs + 1);
+}
+
+/** The units a growing building may have in all now. */
+export function sizeOf(def: BuildDef | undefined, p: Placed): number {
+  const g = def?.grows;
+  if (!g) return 0;
+  return def.levels?.[0]?.gain === "size" ? g.sizes![Math.min(standingLevel(def, p), def.levels.length + 1) - 1] : g.max;
+}
+
 /** The level this building stands at (nothing at level 1). */
 const current = (def: BuildDef | undefined, p: Placed): BuildLevel | undefined => def?.levels?.[levelOf(p) - 2];
 
 /** The level it may get next, or undefined when it is at the top (or has none). */
-export const nextLevel = (def: BuildDef | undefined, p: Placed): BuildLevel | undefined => def?.levels?.[levelOf(p) - 1];
+export const nextLevel = (def: BuildDef | undefined, p: Placed): BuildLevel | undefined => def?.levels?.[standingLevel(def, p) - 1];
 
 /** 1, or 1.25 / 1.5 for a post or a workshop that rose. */
 export const levelSpeed = (def: BuildDef | undefined, p: Placed): number => {

@@ -3,7 +3,7 @@
  * vein is empty), and `actionsOf`: what the player may do with a building now.
  */
 import { keepGrade } from "./grade.ts";
-import { type BuildLevel, capacityOf, levelOf, nextLevel } from "./levels.ts";
+import { type BuildLevel, capacityOf, levelOf, nextLevel, sizeOf, standingLevel } from "./levels.ts";
 import { dist, give, placedOf, Refusal, spend } from "./common.ts";
 import { stockOf } from "./roads.ts";
 import { isOff, placesOf } from "./conf.ts";
@@ -66,6 +66,7 @@ export function change(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | undef
   if (p.cycle !== undefined) for (const st of old.workshop?.in ?? []) addTo(p.input, st.id, st.n);
   delete p.cycle;
   delete p.enough;
+  delete p.stopped;
   delete p.empty;
   delete p.stage;
   // what the new building cannot hold goes back to the bag
@@ -126,13 +127,34 @@ export interface BuildingAction {
 export function levelOffer(s: GameState, rules: Rules, p: Placed): { next: BuildLevel; why: Why | null } | null {
   const def = buildOf(rules, p.build);
   const rise = nextLevel(def, p);
-  if (!rise || !p.built) return null;
+  if (!rise || !p.built || p.part) return null; // a part of a growing building has no level of its own
   // a growing building pays for its size: once more for every 6 units grown
   const size = def?.grows ? Math.max(1, Math.ceil((p.grow?.done ?? []).reduce((n, u) => n + u.n, 0) / 6)) : 1;
   const next = size > 1 ? { ...rise, cost: rise.cost.map((st) => ({ id: st.id, n: st.n * size })) } : rise;
   if (s.age < next.age) return { next, why: { code: "level_age", vars: { n: next.age } } };
   const short = next.cost.find((st) => stockOf(s, rules, st.id) < st.n);
   return { next, why: short ? { code: "not_enough", vars: { item: nameOf(rules, short.id), need: short.n, have: stockOf(s, rules, short.id) } } : null };
+}
+
+/** The size of a growing building: what it may have now, what its next level opens and asks. */
+export interface GrowSize {
+  level: number;
+  /** Units in all it may have now. */
+  max: number;
+  /** The next size (null: no bigger one, or its levels add no size) and why it cannot be had yet. */
+  next: { level: number; max: number; age: number; cost: Stack[]; why: Why | null } | null;
+}
+
+/** Null for a building that does not grow. */
+export function growSize(s: GameState, rules: Rules, p: Placed): GrowSize | null {
+  const def = buildOf(rules, p.build);
+  if (!def?.grows) return null;
+  const offer = levelOffer(s, rules, p);
+  return {
+    level: standingLevel(def, p),
+    max: sizeOf(def, p),
+    next: offer?.next.gain === "size" ? { level: offer.next.level, max: offer.next.bonus, age: offer.next.age, cost: offer.next.cost, why: offer.why } : null,
+  };
 }
 
 /** Raises one building where it stands: paid from the bag then the reserves; people, stock and settings stay. */

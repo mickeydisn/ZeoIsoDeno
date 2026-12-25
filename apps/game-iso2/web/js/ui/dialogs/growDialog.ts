@@ -13,7 +13,7 @@ import { growCost, growCrew, growMissing, growRoom, type GrowRoom, growSeconds }
 import { isOff, placesOf } from "@iso-engine/game/conf.ts";
 import { growFinal } from "@iso-engine/game/growLimits.ts";
 import { count } from "@iso-engine/game/inventory.ts";
-import { capacityOf, extractorOf, levelSpeed, planterOf } from "@iso-engine/game/levels.ts";
+import { capacityOf, extractorOf, levelSpeed, planterOf, sizeOf } from "@iso-engine/game/levels.ts";
 import { nameOf, say, unlockOf } from "@iso-engine/game/rules.ts";
 import { tableRecipes } from "@iso-engine/game/tableWork.ts";
 import { bedsOf } from "@iso-engine/game/walking.ts";
@@ -163,7 +163,7 @@ export class GrowDialog {
     const final = growFinal(g, p.grow.done, units), full = !units.length && final.size === g.kinds.length;
     const daily = !!parts.length || !!def!.houses || def!.role === "depot";
     const tab = full ? "work" : this.tab ?? (daily ? "work" : "grow");
-    frame.extra.replaceChildren(h("span", { class: "i2-grow-count", title: "Agrandissements faits / au plus" }, `${done} / ${g.max}`));
+    frame.extra.replaceChildren(h("span", { class: "i2-grow-count", title: "Agrandissements faits / au plus" }, `${done} / ${sizeOf(def, p)}`));
     const top = frame.body.scrollTop;
     // the daily tab wears the look of the window of a normal building
     const shown = tab === "work" ? [h("div", { class: "iso-skin i2-building" }, ...this.work(s, p, def!, g, parts, final))] : this.growing(s, p, g, units, final, busy, starting);
@@ -233,7 +233,10 @@ export class GrowDialog {
       // a table run by workers: what it makes is chosen here
       const recipes = tableRecipes(this.rules, s, q);
       const choice = recipes.length > 1
-        ? [h("div", { class: "pick" }, h("span", {}, "Fabrique"), ...recipes.map((r) => h("button", { type: "button", class: r.on ? "on" : "", title: r.name, onclick: () => this.on.set(q.id, { recipe: r.id }) }, nameOf(this.rules, r.item))))]
+        ? [h("div", { class: "pick" }, h("span", {}, "Fabrique"), ...recipes.map((r) => h("button", { type: "button", class: r.on ? "on" : "", title: r.name, onclick: () => {
+          const ticked = recipes.filter((x) => x.on !== (x.id === r.id)).map((x) => x.id);
+          if (ticked.length) this.on.set(q.id, { recipes: ticked });
+        } }, nameOf(this.rules, r.item))))]
         : [];
       return [...choice, ...lines, ...beastRows(s, this.rules, q, act)];
     };
@@ -258,7 +261,7 @@ export class GrowDialog {
   /** The growing: the kinds still offered and the order made of them. */
   private growing(s: GameState, p: Placed, g: GrowsDef, units: Unit[], final: Set<string>, busy: boolean, starting: boolean): HTMLElement[] {
     // the tiers of the rules: what may still be added, and how many of each kind
-    const room = growRoom(g, p.grow!.done, units, s.unlocks), tier = room.tier ? g.tiers?.indexOf(room.tier) ?? -1 : -1;
+    const room = growRoom(g, p.grow!.done, units, s.unlocks, sizeOf(this.rules.builds.find((b) => b.id === p.build), p)), tier = room.tier ? g.tiers?.indexOf(room.tier) ?? -1 : -1;
     const kinds = g.kinds.filter((k) => !final.has(k.id));
     return [
       ...(tier >= 0 ? [h("p", { class: "i2-grow-tier" }, `Palier ${tier + 1} : jusqu'à ${room.tier!.upTo} parties`)] : []),

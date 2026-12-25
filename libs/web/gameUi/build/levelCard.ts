@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** The part of a building's window for its levels: the stars, the gain, the price in pictures, one button. */
-import { levelOf, TOP_LEVEL } from "@iso-engine/game/levels.ts";
+import { standingLevel } from "@iso-engine/game/levels.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { levelOffer } from "@iso-engine/game/upgrade.ts";
 import type { Action, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
@@ -14,11 +14,11 @@ export const arrowsOn = (): boolean => readLocal(ARROWS).off !== true;
 
 export function levelCard(s: GameState, rules: Rules, p: Placed, act: (a: Action) => void): HTMLElement[] {
   const def = rules.builds.find((b) => b.id === p.build);
-  if (!def?.levels || !p.built) return [];
+  if (!def?.levels || !p.built || p.part) return [];
   const offer = levelOffer(s, rules, p);
-  const stars = h("p", { class: "bx-stars" }, levelStars(levelOf(p), def.levels.length + 1));
+  const stars = h("p", { class: "bx-stars" }, levelStars(standingLevel(def, p), def.levels.length + 1));
   const card = (...body: (HTMLElement | null)[]) => [h("div", { class: "bx-level" }, stars, ...body)];
-  if (!offer) return card(h("p", { class: "bx-line" }, levelOf(p) >= TOP_LEVEL ? "Au plus haut !" : ""));
+  if (!offer) return card(h("p", { class: "bx-line" }, standingLevel(def, p) > def.levels.length ? "Au plus haut !" : ""));
   const price = offer.next.cost.map((c) => h("span", { class: "bx-price", title: nameOf(rules, c.id) },
     h("i", { style: { "background-image": `url(${iconUrl(c.id)})` } }), h("b", {}, String(c.n))));
   const button = h("button", { type: "button", class: "bx-change fix", dataset: { change: "level" }, onclick: () => act({ type: "levelUp", id: p.id }) }, "Améliorer ⬆");

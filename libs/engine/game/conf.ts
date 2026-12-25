@@ -9,6 +9,7 @@
  * citizen of a building that was switched off.
  */
 import { buildOf } from "./rules.ts";
+import { tableBuilds } from "./tableWork.ts";
 import type { BuildConf, BuildConfSet, BuildDef, Citizen, GameState, Placed, Rules } from "./types.ts";
 
 /** The roles where a citizen works (they can be switched off and given a priority). */
@@ -128,20 +129,44 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
     else if (set.crew === normal && !rules.settings.lively && !p.part) delete conf.crew; // the normal value clears it; where people help by themselves it says "no more than that"
     else conf.crew = set.crew;
   }
-  if ("recipe" in set && set.recipe !== undefined) {
-    // a worked table part becomes the workshop of that recipe
-    const id = `${p.build.slice(0, p.build.indexOf("~") + 1)}${set.recipe}`;
-    if (!def.tableOf || !buildOf(rules, id)) return notFor(def);
-    p.build = id;
-    delete p.enough;
+  let turn: string | undefined;
+  if ("recipes" in set && set.recipes !== undefined) {
+    // a worked table part: the recipes it takes in turn
+    if (!def.tableOf) return notFor(def);
+    if (!Array.isArray(set.recipes)) return { code: "unknown", vars: {} };
+    if (!set.recipes.length) return { code: "recipe_none", vars: {} };
+    const head = p.build.slice(0, p.build.indexOf("~") + 1);
+    if (!set.recipes.every((id) => typeof id === "string" && buildOf(rules, head + id))) return { code: "unknown", vars: {} };
+    conf.recipes = tableBuilds(rules, p).map((b) => b.id.slice(head.length)).filter((id) => set.recipes!.includes(id));
+    if (!conf.recipes.includes(p.build.slice(head.length))) turn = head + conf.recipes[0];
   }
   if ("stopAt" in set && set.stopAt !== undefined) {
-    if (!def.workshop) return notFor(def);
+    if (!def.workshop && !def.extractor) return notFor(def);
+    delete conf.stopAts; // one number for all
     if (set.stopAt === null) delete conf.stopAt;
     else if (typeof set.stopAt !== "number" || !Number.isFinite(set.stopAt) || set.stopAt < 1) return { code: "unknown", vars: {} };
     else conf.stopAt = Math.floor(set.stopAt);
     delete p.enough; // the stock is looked at again at the next step
+    delete p.stopped;
   }
+  if ("stopAts" in set && set.stopAts !== undefined) {
+    if (!def.tableOf) return notFor(def);
+    if (!set.stopAts || typeof set.stopAts !== "object" || Array.isArray(set.stopAts)) return { code: "unknown", vars: {} };
+    const made = tableBuilds(rules, p).map((b) => b.workshop!.out[0].id), stopAts = { ...conf.stopAts };
+    // the common number first becomes one of each
+    if (conf.stopAt !== undefined) for (const item of made) stopAts[item] ??= conf.stopAt;
+    delete conf.stopAt;
+    for (const [item, n] of Object.entries(set.stopAts)) {
+      if (!known(item) || (n !== null && (typeof n !== "number" || !Number.isFinite(n) || n < 1))) return { code: "unknown", vars: {} };
+      if (n === null) delete stopAts[item];
+      else if (made.includes(item)) stopAts[item] = Math.floor(n);
+    }
+    if (Object.keys(stopAts).length) conf.stopAts = stopAts;
+    else delete conf.stopAts;
+    delete p.enough;
+    delete p.stopped;
+  }
+  if (turn) p.build = turn;
   if (Object.keys(conf).length) p.conf = conf;
   else delete p.conf;
   return null;
@@ -165,6 +190,15 @@ export function cleanConf(raw: unknown, itemIds: (id: string) => boolean = () =>
   }
   if (typeof r.crew === "number" && Number.isInteger(r.crew) && r.crew >= 0 && r.crew <= 20) conf.crew = r.crew;
   if (typeof r.stopAt === "number" && Number.isFinite(r.stopAt) && r.stopAt >= 1) conf.stopAt = Math.floor(r.stopAt);
+  if (r.stopAts && typeof r.stopAts === "object" && !Array.isArray(r.stopAts)) {
+    const stopAts: Record<string, number> = {};
+    for (const [id, n] of Object.entries(r.stopAts)) if (typeof n === "number" && Number.isFinite(n) && n >= 1 && itemIds(id)) stopAts[id] = Math.floor(n);
+    if (Object.keys(stopAts).length) conf.stopAts = stopAts;
+  }
+  if (Array.isArray(r.recipes)) {
+    const recipes = r.recipes.filter((x): x is string => typeof x === "string");
+    if (recipes.length) conf.recipes = [...new Set(recipes)];
+  }
   return Object.keys(conf).length ? conf : undefined;
 }
 

@@ -147,16 +147,16 @@ export function whyNobody(s: GameState, rules: Rules): string {
 /** The numbers a workshop can stop at (0: never). */
 const STOPS = [0, 20, 50, 100, 200] as const;
 
-/** What the player can set: on or off, who is served first, and when a workshop has made enough. */
+/** What the player can set: on or off, who is served first, and when a workshop or a post has made enough. */
 function settings(s: GameState, rules: Rules, say: Say, p: Placed, def: BuildDef): HTMLElement[] {
   const pick = (name: string, options: { value: string; text: string; on: boolean }[]) =>
     h("div", { class: "pick" }, h("span", {}, name), ...options.map((o) => h("button", { type: "button", class: o.on ? "on" : "", dataset: { set: o.value } }, o.text)));
-  const off = p.conf?.off === true, first = priorityOf(p), stop = p.conf?.stopAt ?? 0;
+  const off = p.conf?.off === true, first = priorityOf(p), stop = p.conf?.stopAts ? -1 : p.conf?.stopAt ?? 0;
   return [
     h("h3", {}, say("ui_settings")),
     pick(say("ui_run"), [{ value: "off:0", text: say("ui_on"), on: !off }, { value: "off:1", text: say("ui_off"), on: off }]),
     pick(say("ui_first"), [0, 1, 2].map((n) => ({ value: `priority:${n}`, text: say(`ui_first_${n}`), on: first === n }))),
-    ...(def.workshop ? [pick(say("ui_stop_at"), STOPS.map((n) => ({ value: `stopAt:${n}`, text: n ? String(n) : say("ui_never"), on: stop === n })))] : []),
+    ...(def.workshop || def.extractor ? [pick(say("ui_stop_at"), STOPS.map((n) => ({ value: `stopAt:${n}`, text: n ? String(n) : say("ui_never"), on: stop === n })))] : []),
     keysHint(),
   ];
 }
