@@ -258,55 +258,52 @@ function track(rng: Rng): Primitive[] {
   return turned(Array.from({ length: 6 }, (_, i) => rock("trodden", -0.42 + i * 0.17, (i % 2 ? 0.05 : -0.05) + (rng() - 0.5) * 0.04, 0.004, 0.06, 0.04, 0.008, rng, 0.25, 0)), a);
 }
 
-/** The variant of an inside tile, from its seed (generate.ts, `tileSeed`, for the sheets' seed 1). */
-const variantOf = (seed: number) => {
-  const v = (seed - 7919 - (hashName("inside") % 100000)) / 104729;
+/** The variant of a yard piece, from its seed (generate.ts, `tileSeed`, for the sheets' seed 1). */
+const variantOf = (seed: number, piece: string) => {
+  const v = (seed - 7919 - (hashName(piece) % 100000)) / 104729;
   return Number.isInteger(v) && v >= 0 ? v % 3 : Math.abs(seed) % 3;
 };
-
-/** The middle of a court: a broad tree, or a fire with its seat and a stump, or the way people go alone. */
-function yardMiddle(rng: Rng, ctx: KitContext): Primitive[] {
-  const v = variantOf(ctx.seed);
-  if (v === 0) {
-    return [
-      ...plant(ctx, "oak", -0.1, -0.08, 1, rng), ...plant(ctx, "bush", 0.24, 0.14, 0.7, rng),
-      ...plant(ctx, "fougere", -0.28, 0.24, 0.6, rng), ...stump(0.24, -0.24, rng),
-    ];
-  }
-  if (v === 1) {
-    return [
-      ...plant(ctx, "small", -0.24, -0.22, 1.15, rng), ...campFire(0.06, 0.04, rng),
-      ...log([-0.2, 0.3, 0.05], [0.2, 0.3, 0.05], 0.05, "bark", "cut"), ...stump(0.3, -0.16, rng),
-    ];
-  }
-  return [];
-}
 
 const campFire = (x: number, y: number, rng: Rng): Primitive[] => [
   cyl("ash", 0.11, 0.012, x, y, 0, 10), cyl("fire", 0.045, 0.13, x, y, 0.01, 5, 0.003), cyl("flame", 0.025, 0.08, x + 0.02, y + 0.01, 0.01, 4, 0.002),
   ...Array.from({ length: 7 }, (_, i) => rock("stone", x + 0.11 * Math.cos(i * 0.9), y + 0.11 * Math.sin(i * 0.9), 0.02, 0.03, 0.03, 0.025, rng)),
 ];
 
-/** The open ground of the camp: trees, bushes, stumps, logs and a fire here and there, the middle left to walk. */
+/** A mat of straw on the ground, things laid on it to dry. */
+const dryingMat = (x: number, y: number, rng: Rng): Primitive[] => [
+  box("thatch", 0.32, 0.24, 0.022, x, y, 0, 0.25),
+  ...Array.from({ length: 6 }, (_, i) => rock(i % 2 ? "root" : "meat", x - 0.09 + (i % 3) * 0.09, y - 0.05 + Math.floor(i / 3) * 0.1, 0.035, 0.028, 0.028, 0.018, rng, 0.2, 0)),
+];
+
+const tuft = (ctx: KitContext, x: number, y: number, rng: Rng) => plant(ctx, rng() < 0.5 ? "fougere" : "bush_triangle", x, y, 0.5 + rng() * 0.15, rng);
+
+/**
+ * The inside of the court: a small tree (the building config makes it the rare one), low things, or the way alone.
+ */
+function middle(v: number, ctx: KitContext, rng: Rng): Primitive[] {
+  if (v === 0) return [...plant(ctx, "oak", -0.16, -0.14, 0.72, rng), ...stump(0.24, -0.2, rng), ...tuft(ctx, 0.2, 0.22, rng)];
+  if (v === 1) return [...stump(0.24, 0.12, rng), ...plant(ctx, "bush", -0.22, -0.2, 0.6, rng), ...campFire(-0.06, 0, rng), ...log([-0.24, 0.26, 0.045], [0.12, 0.26, 0.045], 0.045, "bark", "cut"), ...dryingMat(0.24, -0.18, rng)];
+  return [];
+}
+
+/**
+ * The open ground of the camp. A small tree on one variant of the edge, corner and inside pieces; the rest is low
+ * (stumps, logs, a fire, bushes, a drying mat) or nothing but the way people go.
+ */
 function yardGround(rng: Rng, ctx: KitContext, out: readonly boolean[], shape: TileShape): Primitive[] {
   const prims: Primitive[] = track(rng);
-  if (!out.some(Boolean) && !shape.notches.length) return [...prims, ...yardMiddle(rng, ctx)];
-  // the things stand by a corner of the tile, toward an outer side when there is one
   const outer = [0, 1, 2, 3].filter((s) => out[s]);
-  const side = outer.length ? outer[Math.floor(rng() * outer.length)] : Math.floor(rng() * 4);
-  const at = (prims: Primitive[]) => turned(prims, side * Math.PI / 2);
-  const x = rng() < 0.5 ? -0.22 : 0.22, what = rng();
-  const tuft = (px: number, py: number) => plant(ctx, rng() < 0.5 ? "fougere" : "bush_triangle", px, py, 0.55 + rng() * 0.2, rng);
-  if (what < 0.34) {
-    const tree = ["oak", "broadleaf", "broadleaf_fat", "small", "pine_small"][Math.floor(rng() * 5)];
-    prims.push(...at([...plant(ctx, tree, x, -0.24, tree === "small" ? 1.1 : 0.85, rng), ...tuft(-x, -0.3)]));
-  } else if (what < 0.55) prims.push(...at([...plant(ctx, "bush", x, -0.26, 0.8, rng), ...tuft(x * 0.3, -0.34), ...stump(-x, -0.2, rng)]));
-  else if (what < 0.7) prims.push(...at([...log([-0.26, -0.28, 0.055], [0.14, -0.32, 0.055], 0.055, "bark", "cut"), ...stump(0.3, -0.24, rng), ...tuft(-0.34, -0.14)]));
-  else if (what < 0.8) {
-    prims.push(...campFire(x, -0.18, rng));
-    prims.push(...at(log([-x - 0.16, -0.3, 0.05], [-x + 0.14, -0.3, 0.05], 0.05, "bark", "cut")));
-  } else if (what < 0.92) prims.push(...at([...tuft(x, -0.3), ...tuft(x * 0.4, -0.36), rock("stoneDark", -x, -0.3, 0.04, 0.08, 0.07, 0.06, rng)]));
-  return prims;
+  if (!outer.length && !shape.notches.length) return [...prims, ...middle(variantOf(ctx.seed, "inside"), ctx, rng)];
+  const piece = outer.length === 4 ? "single" : outer.length === 2 ? "corner" : outer.length === 1 ? "wall" : "inner-corner";
+  const v = variantOf(ctx.seed, piece);
+  // by the outer side, so the middle of the court stays clear
+  const side = outer.length ? outer[Math.floor(rng() * outer.length)] : 0;
+  const things = v === 0 && outer.length
+    ? [...plant(ctx, ["small", "oak", "broadleaf"][Math.floor(rng() * 3)], -0.2, -0.24, 0.7, rng), ...tuft(ctx, 0.2, -0.3, rng)]
+    : v === 1
+    ? [...stump(0.22, -0.24, rng), ...tuft(ctx, -0.22, -0.3, rng), ...tuft(ctx, -0.05, -0.34, rng), rock("stoneDark", 0.02, -0.26, 0.03, 0.06, 0.05, 0.045, rng)]
+    : [];
+  return [...prims, ...turned(things, side * Math.PI / 2)];
 }
 
 /**

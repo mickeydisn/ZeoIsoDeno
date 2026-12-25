@@ -82,5 +82,16 @@
       }
     ]
   },
-  "seed3d": 1
+  "seed3d": 1,
+  "tiles": {
+    "YardIn": {
+      "draw": {
+        "variants": [
+          {"weight": 2, "assets": [{"key": "3d-harvest_yard_inside_0_0", "keyR": 0, "h": 0}]},
+          {"weight": 5, "assets": [{"key": "3d-harvest_yard_inside_1_0", "keyR": 0, "h": 0}]},
+          {"weight": 3, "assets": [{"key": "3d-harvest_yard_inside_2_0", "keyR": 0, "h": 0}]}
+        ]
+      }
+    }
+  }
 }
