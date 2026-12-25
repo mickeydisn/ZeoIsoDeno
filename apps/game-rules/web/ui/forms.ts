@@ -106,7 +106,16 @@ function growsParts(ctx: Ctx, g: Row): Node[] {
         field("Waits for", selectField(ctx, k, "unlock", unlocks, { blank: "Nothing" }))),
       moreFields(ctx, k, ["name", "cost", "seconds", "unlock"], ["builds", "[]", "grows", "kinds", "[]"]),
     ]),
-    moreFields(ctx, g, ["config", "max", "reach", "kinds"], ["builds", "[]", "grows"]),
+    h("div", { class: "sec" }, "Tiers: how many of each part, up to a size"),
+    h("div", { class: "hint" }, "0: not at this size. Empty: no limit. The last tier must reach the most parts."),
+    ...(g.tiers ?? []).map((t: Row, i: number) =>
+      h("div", { class: "field-row" },
+        field("Up to", numberField(ctx, t, "upTo", { min: 1 }), "Parts in all."),
+        ...kinds.map((k) => field(String(k.name), numberField(ctx, t.most ??= {}, String(k.id), { min: 0, optional: true }))),
+        h("button", { type: "button", class: "add-btn", onclick: () => (g.tiers.splice(i, 1), g.tiers.length || delete g.tiers, ctx.rerender()) }, "Remove"))
+    ),
+    h("button", { type: "button", class: "add-btn", onclick: () => ((g.tiers ??= []).push({ upTo: g.max, most: {} }), ctx.rerender()) }, "＋ Add a tier"),
+    moreFields(ctx, g, ["config", "max", "reach", "tiers", "kinds"], ["builds", "[]", "grows"]),
   ];
 }
 

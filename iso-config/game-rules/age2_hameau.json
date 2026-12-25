@@ -979,9 +979,26 @@
       "houses": 2,
       "grows": {
         "config": "grow_timber",
-        "max": 12,
-        "reach": 8,
+        "max": 24,
+        "reach": 12,
+        "tiers": [
+          { "upTo": 3, "most": { "yard": 3, "rooms": 1, "wing": 0 } },
+          { "upTo": 8, "most": { "yard": 5, "rooms": 4, "wing": 2 } },
+          { "upTo": 16, "most": { "yard": 7, "rooms": 8, "wing": 5 } },
+          { "upTo": 24, "most": { "yard": 10, "rooms": 12, "wing": 8 } }
+        ],
         "kinds": [
+          {
+            "id": "yard",
+            "name": "Cour",
+            "text": "Une cour avec ses caisses.",
+            "target": "FP",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 4,
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 2 }],
+            "seconds": 8
+          },
           {
             "id": "rooms",
             "name": "Pièces",
@@ -993,17 +1010,6 @@
             "cost": [{ "id": "plank", "n": 4 }, { "id": "wood", "n": 2 }],
             "seconds": 15,
             "gives": { "beds": 1 }
-          },
-          {
-            "id": "yard",
-            "name": "Cour",
-            "text": "Une cour avec ses caisses.",
-            "target": "FP",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 4,
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 2 }],
-            "seconds": 8
           },
           {
             "id": "wing",
@@ -1510,7 +1516,9 @@
     "ui_beast_born": "Une bête est née à l'enclos.",
     "grow_busy": "Ce bâtiment grandit déjà : attends la fin.",
     "grow_full": "Ce bâtiment ne peut pas dépasser {n} agrandissements.",
-    "grow_locked": "« {name} » demande encore une recherche."
+    "grow_locked": "« {name} » demande encore une recherche.",
+    "grow_ratio": "Ajoute d'abord {kinds} pour continuer.",
+    "grow_start": "Commence par {kinds}."
   },
   "biomes": [
     {

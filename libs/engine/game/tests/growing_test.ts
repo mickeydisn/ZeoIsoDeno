@@ -1,6 +1,8 @@
 /** Growing buildings: order, delivery, growth, refusal, footprint, ground, save and dismantle. */
 import { assert, assertEquals } from "@std/assert";
-import { growBlocked, growGround, growMissing } from "../growing.ts";
+import { growBlocked, growGround, growMissing, growRoom } from "../growing.ts";
+import { checkRules } from "../rules.ts";
+import { readGameText } from "../../../server/rules/gameRules.ts";
 import type { GrowAsk } from "../growTypes.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce, STATE_VERSION } from "../state.ts";
@@ -147,4 +149,77 @@ Deno.test("the carriers bring the order, no more than it asks", () => {
   s = run(s, 120);
   const p = s.placed.at(-1)!;
   assertEquals([p.grow!.order?.got, p.grow!.order?.asked, p.input], [[{ id: "wood", n: 3 }], true, []]);
+});
+
+// a growing building that is a reserve too (grow_stone)
+const store = { ...rules, builds: [...rules.builds, { ...rules.builds.find((b) => b.id === "grow")!, id: "growstore", role: "depot", capacity: 40 }] } as Rules;
+function growingStore(mine: number) {
+  const h = hamlet([["pile", "woodpile", 6], ["relais", "relay", 10]], { wood: 30, stone: 10 });
+  const run = (s: GameState, seconds: number) => {
+    for (let t = 0; t < seconds; t += 0.25) s = reduce(s, { type: "tick", dt: 0.25 }, store).state;
+    return s;
+  };
+  let s = reduce(h.s, { type: "move", x: 17, y: 1 }, store).state;
+  s = reduce(s, { type: "place", build: "growstore", x: 16, y: 1, r: 0, cells: [{ x: 16, y: 1 }] }, store).state;
+  const id = s.placed.at(-1)!.id;
+  s = run(reduce(s, { type: "work", id, dt: 100 }, store).state, 0.5);
+  s = reduce(s, { type: "grown", id, answer: answer({ units: [] } as unknown as GrowAsk) }, store).state;
+  if (mine) s.placed.at(-1)!.store.push({ id: "wood", n: mine });
+  s = reduce(s, { type: "growOrder", id, units: [{ kind: "rooms", n: 1 }] }, store).state;
+  return run(s, 120).placed.at(-1)!;
+}
+
+Deno.test("a growing reserve: the carriers bring its order to the input, not to its own store", () => {
+  const p = growingStore(0);
+  assertEquals([p.grow!.order?.got, p.grow!.order?.asked, p.input, p.store], [[{ id: "wood", n: 3 }], true, [], []]);
+});
+
+Deno.test("a growing reserve: what it holds serves its own order first", () => {
+  const p = growingStore(10);
+  assertEquals([p.grow!.order?.got, p.grow!.order?.asked, p.store], [[{ id: "wood", n: 3 }], true, [{ id: "wood", n: 7 }]]);
+});
+
+const tiered = { config: "x", max: 6, reach: 4, kinds: [
+  { id: "rooms", name: "Pièces", target: "H", steps: 1, cost: [], seconds: 1 },
+  { id: "yard", name: "Cour", target: "FP", steps: 1, cost: [], seconds: 1 },
+], tiers: [{ upTo: 3, most: { rooms: 2, yard: 2 } }, { upTo: 6, most: { rooms: 4, yard: 3 } }] };
+
+Deno.test("tiers: unit by unit, the ratio holds; an older building above a limit is only blocked", () => {
+  const room = (done: [string, number][], units: [string, number][] = []) =>
+    growRoom(tiered, done.map(([kind, n]) => ({ kind, n })), units.map(([kind, n]) => ({ kind, n })));
+  assertEquals(room([], [["rooms", 2]]).next, ["yard"]);
+  assertEquals(room([], [["rooms", 3]]).refused, { at: 2, kind: "rooms", why: "ratio" });
+  assertEquals(room([], [["rooms", 2], ["yard", 1], ["rooms", 2]]).refused, undefined);
+  // the same units in another order: not valid
+  assertEquals(room([], [["rooms", 3], ["yard", 1]]).refused?.at, 2);
+  assertEquals([room([["rooms", 5]]).next, room([["rooms", 5]], [["yard", 1]]).refused], [["yard"], undefined]);
+  assertEquals(room([["rooms", 3], ["yard", 3]], [["yard", 1]]).refused?.why, "full");
+  // a kind closed at this size, and when it opens
+  const later = { ...tiered, tiers: [{ upTo: 3, most: { rooms: 0 } as Record<string, number> }, { upTo: 6, most: {} }] };
+  assertEquals(growRoom(later, []).kinds[0], { id: "rooms", count: 0, limit: 0, locked: false, can: false, opens: 4 });
+});
+
+Deno.test("tiers: the action refuses with the kinds still possible", () => {
+  const two = { ...rules, builds: rules.builds.map((b) => b.id === "grow" ? { ...b, grows: { ...b.grows!, tiers: [{ upTo: 4, most: { rooms: 1 } }] } } : b) };
+  const { s, id } = house();
+  const r = reduce(s, { type: "growOrder", id, units: [{ kind: "rooms", n: 2 }] }, two);
+  const no = r.events.find((e) => e.type === "refused");
+  assertEquals(no?.type === "refused" && no.reason, "grow_start");
+});
+
+Deno.test("tiers: the real rules are sound, and tiers that cannot be filled are refused", async () => {
+  const text = await readGameText(), real = checkRules(JSON.parse(text));
+  const growing = real.rules.builds.filter((b) => b.grows);
+  assertEquals([real.rules.texts.grow_start, real.rules.texts.grow_ratio], ["Commence par {kinds}.", "Ajoute d'abord {kinds} pour continuer."]);
+  assertEquals(growing.map((b) => [b.grows!.max, b.grows!.reach, b.grows!.tiers?.length, b.grows!.kinds[0].id]), growing.map(() => [24, 12, 4, "yard"]));
+  const locked = JSON.parse(text), timber = locked.builds.find((b: { id: string }) => b.id === "grow_timber").grows;
+  timber.kinds.find((k: { id: string }) => k.id === "yard").unlock = "charpente";
+  assert(checkRules(locked).problems.length > real.problems.length, "a locked yard empties the first tier");
+  for (const tiers of [[{ upTo: 24, most: { rooms: 1, yard: 1, wing: 1 } }], [{ upTo: 12, most: {} }], [{ upTo: 24, most: { nope: 1 } }], [{ upTo: 24, most: {} }, { upTo: 24, most: {} }]]) {
+    const raw = JSON.parse(text);
+    raw.builds.find((b: { id: string }) => b.id === "grow_timber").grows.tiers = tiers;
+    const bad = checkRules(raw);
+    assert(bad.problems.length > real.problems.length, JSON.stringify(tiers));
+    assertEquals(bad.rules.builds.find((b) => b.id === "grow_timber")!.grows!.tiers, undefined);
+  }
 });

@@ -5,9 +5,10 @@
  * written in `earth`. Pure.
  */
 import { give, placedOf, Refusal } from "./common.ts";
+import { keptOf } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { tileKey } from "./graph.ts";
-import type { GrowAnswer, GrowAsk, GrowCell, GrowKind, GrowsDef, GrowState } from "./growTypes.ts";
+import type { GrowAnswer, GrowAsk, GrowCell, GrowKind, GrowsDef, GrowState, GrowTier } from "./growTypes.ts";
 import { itemOf, nameOf } from "./rules.ts";
 import { villageKeep } from "./terraform.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, Stack } from "./types.ts";
@@ -30,6 +31,56 @@ const sum = (list: Stack[]): Stack[] => {
 export const growCost = (g: GrowsDef, units: { kind: string; n: number }[]): Stack[] =>
   sum(units.flatMap((u) => (kindOf(g, u.kind)?.cost ?? []).map((s) => ({ id: s.id, n: s.n * u.n }))));
 export const growSeconds = (g: GrowsDef, units: { kind: string; n: number }[]): number => units.reduce((n, u) => n + (kindOf(g, u.kind)?.seconds ?? 0) * u.n, 0);
+
+/** What a building may still take: after what is grown (`done`) and the order `units`. */
+export interface GrowRoom {
+  /** Units in all, grown and ordered. */
+  total: number;
+  max: number;
+  /** The tier of the next unit (none: no tiers, or the building is full). */
+  tier?: GrowTier;
+  /** `limit` 0: not at this size; `opens` is then the number of units in all from which it may be added. */
+  kinds: { id: string; count: number; limit: number; locked: boolean; can: boolean; opens?: number }[];
+  /** Ids of the kinds that can be added next. */
+  next: string[];
+  /** The first unit of `units` that may not be there (`at`: its place, counting one by one). Absent: the order is valid. */
+  refused?: { at: number; kind: string; why: "unknown" | "locked" | "full" | "ratio" };
+}
+
+const tierOf = (g: GrowsDef, unit: number) => g.tiers?.find((t) => t.upTo >= unit);
+
+/**
+ * The tiers (growTypes.ts), unit by unit in the player's order. What is grown is never judged: a kind above its
+ * limit (an older save) is only blocked until a tier allows it.
+ */
+export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units: { kind: string; n: number }[] = [], unlocks: string[] = []): GrowRoom {
+  const count = new Map<string, number>();
+  let total = 0, at = 0, refused: GrowRoom["refused"];
+  const add = (kind: string, n: number) => (count.set(kind, (count.get(kind) ?? 0) + n), total += n);
+  for (const d of done) add(d.kind, d.n);
+  const locked = (k: GrowKind) => !!k.unlock && !unlocks.includes(k.unlock);
+  for (const u of units) {
+    for (let i = 0; i < u.n; i++, at++) {
+      if (!refused) {
+        const k = kindOf(g, u.kind), limit = tierOf(g, total + 1)?.most[u.kind] ?? g.max;
+        const why = !k ? "unknown" : locked(k) ? "locked" : total + 1 > g.max ? "full" : (count.get(u.kind) ?? 0) + 1 > limit ? "ratio" : undefined;
+        if (why) refused = { at, kind: u.kind, why };
+      }
+      add(u.kind, 1);
+    }
+  }
+  const tier = total < g.max ? tierOf(g, total + 1) : undefined;
+  const kinds = g.kinds.map((k) => {
+    const n = count.get(k.id) ?? 0, limit = tier?.most[k.id] ?? g.max;
+    let opens: number | undefined;
+    if (limit === 0) {
+      const i = g.tiers!.findIndex((t) => (t.most[k.id] ?? g.max) > 0);
+      if (i > 0) opens = g.tiers![i - 1].upTo + 1;
+    }
+    return { id: k.id, count: n, limit, locked: locked(k), can: !locked(k) && total < g.max && n < limit, ...(opens ? { opens } : {}) };
+  });
+  return { total, max: g.max, ...(tier ? { tier } : {}), kinds, next: kinds.filter((k) => k.can).map((k) => k.id), ...(refused ? { refused } : {}) };
+}
 
 /** What is still to bring for the order (nothing without one). `waiting`: what lies at the input already. */
 export function growMissing(rules: Rules, p: Placed, waiting: Stack[] = []): Stack[] {
@@ -97,7 +148,7 @@ function askOf(c: Ctx, p: Placed): GrowAsk {
   return {
     config: g.config,
     seed: grow.seed,
-    ...(grow.grown.length ? { from: { names: grow.names, grown: grow.grown, done: grow.done } } : {}),
+    ...(grow.grown.length ? { from: { names: grow.names, grown: grow.grown, done: grow.done, closed: grow.closed } } : {}),
     units,
     blocked: growBlocked(c.s, c.rules, c.view?.growLand?.(c.s), p.id),
     reach: g.reach,
@@ -114,6 +165,16 @@ export function stepGrow(c: Ctx, dt: number): void {
     if (!grow.order && !grow.grown.length) grow.order = { units: [], got: [] };
     const o = grow.order;
     if (!o) continue;
+    // a reserve serves its own order first, but for what it is told to keep
+    for (const want of o.asked ? [] : growMissing(c.rules, p, p.input)) {
+      const slot = p.store.find((s) => s.id === want.id), n = Math.min(want.n, (slot?.n ?? 0) - keptOf(p, want.id));
+      if (n <= 0) continue;
+      const input = p.input.find((s) => s.id === want.id);
+      if (input) input.n += n;
+      else p.input.push({ id: want.id, n });
+      slot!.n -= n;
+      if (slot!.n <= 0) p.store = p.store.filter((s) => s !== slot);
+    }
     for (const slot of [...p.input]) {
       const want = growMissing(c.rules, p).find((s) => s.id === slot.id)?.n ?? 0, n = Math.min(want, slot.n);
       if (n <= 0) continue;
@@ -144,15 +205,23 @@ export function growOrder(c: Ctx, id: number, units: { kind: string; n: number }
   if (!p.grow.grown.length && !o?.asked) throw new Refusal("grow_busy"); // its start is not there yet
   const clean: { kind: string; n: number }[] = [];
   for (const u of units) {
-    const k = kindOf(g, u?.kind);
-    if (!k || !Number.isInteger(u.n) || u.n < 1) throw new Refusal("unknown");
-    if (k.unlock && !c.s.unlocks.includes(k.unlock)) throw new Refusal("grow_locked", { name: k.name });
+    if (!kindOf(g, u?.kind) || !Number.isInteger(u.n) || u.n < 1) throw new Refusal("unknown");
+    if (u.n > g.max) throw new Refusal("grow_full", { n: g.max });
     const last = clean.at(-1);
     if (last?.kind === u.kind) last.n += u.n;
     else clean.push({ kind: u.kind, n: u.n });
   }
-  const all = [...p.grow.done, ...clean].reduce((n, u) => n + u.n, 0);
-  if (all > g.max) throw new Refusal("grow_full", { n: g.max });
+  const no = growRoom(g, p.grow.done, clean, c.s.unlocks).refused;
+  if (no?.why === "locked") throw new Refusal("grow_locked", { name: kindOf(g, no.kind)!.name });
+  if (no?.why === "full") throw new Refusal("grow_full", { n: g.max });
+  if (no) {
+    // what could stand at that place instead
+    const before = clean.flatMap((u) => Array<string>(u.n).fill(u.kind)).slice(0, no.at).map((kind) => ({ kind, n: 1 }));
+    const next = growRoom(g, p.grow.done, before, c.s.unlocks).next;
+    // in the first tier, with one kind only to begin with, it is said so
+    const start = next.length === 1 && no.at + p.grow.done.reduce((n, d) => n + d.n, 0) < (g.tiers?.[0].upTo ?? 0);
+    throw new Refusal(start ? "grow_start" : "grow_ratio", { kinds: next.map((id) => `« ${kindOf(g, id)!.name} »`).join(" ou ") });
+  }
   const got = o?.got ?? [];
   if (!clean.length) {
     for (const s of got) give(c, s.id, s.n);

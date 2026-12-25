@@ -414,21 +414,15 @@
       "capacity": 60,
       "grows": {
         "config": "grow_stone",
-        "max": 16,
-        "reach": 10,
+        "max": 24,
+        "reach": 12,
+        "tiers": [
+          { "upTo": 3, "most": { "yard": 3, "rooms": 1, "wing": 0 } },
+          { "upTo": 8, "most": { "yard": 5, "rooms": 4, "wing": 2 } },
+          { "upTo": 16, "most": { "yard": 7, "rooms": 8, "wing": 5 } },
+          { "upTo": 24, "most": { "yard": 10, "rooms": 12, "wing": 8 } }
+        ],
         "kinds": [
-          {
-            "id": "rooms",
-            "name": "Pièces",
-            "text": "Des pièces en pierre : un lit de plus.",
-            "target": "H",
-            "bias": "reach",
-            "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "cutstone", "n": 4 }, { "id": "plank", "n": 2 }],
-            "seconds": 20,
-            "gives": { "beds": 1 }
-          },
           {
             "id": "yard",
             "name": "Cour de réserve",
@@ -440,6 +434,18 @@
             "cost": [{ "id": "cutstone", "n": 2 }, { "id": "plank", "n": 3 }],
             "seconds": 15,
             "gives": { "capacity": 40 }
+          },
+          {
+            "id": "rooms",
+            "name": "Pièces",
+            "text": "Des pièces en pierre : un lit de plus.",
+            "target": "H",
+            "bias": "reach",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "cutstone", "n": 4 }, { "id": "plank", "n": 2 }],
+            "seconds": 20,
+            "gives": { "beds": 1 }
           },
           {
             "id": "wing",
@@ -468,9 +474,26 @@
       "houses": 4,
       "grows": {
         "config": "grow_colombage",
-        "max": 16,
-        "reach": 10,
+        "max": 24,
+        "reach": 12,
+        "tiers": [
+          { "upTo": 3, "most": { "yard": 3, "rooms": 1, "wing": 0 } },
+          { "upTo": 8, "most": { "yard": 5, "rooms": 4, "wing": 2 } },
+          { "upTo": 16, "most": { "yard": 7, "rooms": 8, "wing": 5 } },
+          { "upTo": 24, "most": { "yard": 10, "rooms": 12, "wing": 8 } }
+        ],
         "kinds": [
+          {
+            "id": "yard",
+            "name": "Jardin",
+            "text": "Un jardin avec ses arbres et ses plantes.",
+            "target": "FP",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 4,
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
+            "seconds": 12
+          },
           {
             "id": "rooms",
             "name": "Pièces",
@@ -499,17 +522,6 @@
             ],
             "seconds": 40,
             "gives": { "beds": 4 }
-          },
-          {
-            "id": "yard",
-            "name": "Jardin",
-            "text": "Un jardin avec ses arbres et ses plantes.",
-            "target": "FP",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 4,
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
-            "seconds": 12
           }
         ]
       }

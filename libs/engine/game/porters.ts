@@ -108,6 +108,9 @@ export function stepPorter(c: Ctx, cit: Citizen, dt: number) {
       if (cit.timer < c.rules.settings.dropSeconds) return;
       const here = cit.at === undefined || cit.at === null ? undefined : placedOf(c.s, cit.at);
       if (!here) return backToWait(cit, relay.id);
+      // a growing reserve: what is brought for its order goes to the input
+      const forOrder = !!here.grow?.order && !!cit.carry && cit.trip?.work === here.id && !!cit.trip.item && isFeed(c, here);
+      if (forOrder) return atWorkshop(c, cit, here);
       if (isDepot(c, here)) return atDepot(c, cit, here);
       if (isFeed(c, here) || (isShop(c, here) && !cit.carry)) return atWorkshop(c, cit, here);
       return backToWait(cit, relay.id);
@@ -246,6 +249,8 @@ function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
     }
     if (carry.n <= 0) cit.carry = null;
   }
+  // a reserve keeps the rest of the load, and its own store stays where it is
+  if (isDepot(c, work)) return atDepot(c, cit, work);
   // what a line or an arm takes is left to it
   if (!cit.carry && work.store.length && !beltDrains(c.s, c.rules, work)) {
     // take what the workshop made: one kind, up to a load

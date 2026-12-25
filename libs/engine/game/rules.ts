@@ -263,6 +263,27 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         }),
       };
       if (!b.grows.kinds.length) r.bad(`${gw}.kinds`, "a growing building needs at least one kind");
+      if (x.tiers !== undefined) {
+        // a tier that cannot be filled with the kinds open from the start would be a dead end: none is kept then
+        const { kinds, max } = b.grows;
+        let last = 0, sound = true;
+        const wrong = (where: string, what: string) => (r.bad(where, what), sound = false);
+        const tiers = r.list(x.tiers, `${gw}.tiers`).map((v, k) => {
+          const tw = `${gw}.tiers[${k}]`, t = isObject(v) ? v : {}, most: Record<string, number> = {};
+          const upTo = Math.floor(r.num(t.upTo, `${tw}.upTo`, max, 1, 200));
+          if (upTo <= last) wrong(tw, `upTo ${upTo} does not go up`);
+          last = upTo;
+          for (const [id, n] of Object.entries(isObject(t.most) ? t.most : {})) {
+            if (!kinds.some((q) => q.id === id)) wrong(`${tw}.most`, `unknown kind "${id}"`);
+            else most[id] = Math.floor(r.num(n, `${tw}.most.${id}`, max, 0, 200));
+          }
+          const room = kinds.reduce((sum, q) => sum + (q.unlock ? 0 : most[q.id] ?? max), 0);
+          if (room < upTo) wrong(tw, `cannot be filled: the kinds open from the start allow ${room} of ${upTo}`);
+          return { upTo, most };
+        });
+        if (last !== max) wrong(`${gw}.tiers`, `the last tier must reach max (${max})`);
+        if (sound) b.grows.tiers = tiers;
+      }
     }
     if (e.porters !== undefined) b.porters = Math.floor(r.num(e.porters, `${w}.porters`, 1, 1, 100));
     if (e.places !== undefined) b.places = Math.floor(r.num(e.places, `${w}.places`, 1, 1, 20));

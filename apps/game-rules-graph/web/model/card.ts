@@ -287,6 +287,10 @@ function facts(src: CardSource, n: GraphNode, game: Obj): Card["facts"] {
       }
       const grows = obj(e.grows);
       add("Grows", grows && `by parts ordered by the player, at most ${num(grows.max)}, up to ${num(grows.reach)} tiles away`);
+      const names = new Map((Array.isArray(grows?.kinds) ? grows.kinds as Obj[] : []).map((k) => [String(k.id), String(k.name)]));
+      for (const t of (Array.isArray(grows?.tiers) ? grows.tiers : []) as Obj[]) {
+        add(`Up to ${num(t.upTo)} parts`, Object.entries(obj(t.most) ?? {}).map(([id, n]) => `${names.get(id) ?? id} ${n === 0 ? "later" : `at most ${num(n)}`}`).join(", ") || "no limit");
+      }
       const p = obj(e.planter);
       add("Planting", p && `${num(p.perMin)} a minute within ${num(p.radius)} tiles, grown in ${seconds(Number(p.grow))}`);
       const herd = obj(e.herd);
