@@ -4,7 +4,7 @@
  * and drawn from the sheets of its items. Made once for a config; a new growing build needs nothing by hand.
  */
 import { ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
-import { canvasFilterStrToValue } from "@iso-engine/asset/assetFilter.ts";
+import { applySufixFilter, sufixFilter } from "@iso-engine/asset/sufix.ts";
 import { assetCellSize, assetImageCells, assetImageSrc, assetSrcPath, type TypeAssetGroupConfig, type TypeAssetImageConfig } from "@iso-engine/asset/sheetConfig.ts";
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
@@ -85,8 +85,15 @@ async function draw(tiles: LayoutTile[]): Promise<string | null> {
   whole.width = Math.ceil(Math.max(...parts.map((p) => p.x + p.w)) - x0), whole.height = Math.ceil(Math.max(...parts.map((p) => p.y + p.h)) - y0);
   const g = whole.getContext("2d", { willReadFrequently: true })!;
   for (const p of parts) {
-    g.filter = p.filter ? canvasFilterStrToValue(p.filter) : "none";
-    g.drawImage(p.img, p.sx, p.sy, p.w, p.h, p.x - x0, p.y - y0, p.w, p.h);
+    let from: CanvasImageSource = p.img, sx = p.sx, sy = p.sy;
+    // a tint of the config (`#h30_s80`): on its own cell, as the scene does
+    if (p.filter) {
+      const own = Object.assign(document.createElement("canvas"), { width: p.w, height: p.h }), o = own.getContext("2d", { willReadFrequently: true })!;
+      o.drawImage(p.img, p.sx, p.sy, p.w, p.h, 0, 0, p.w, p.h);
+      const px = o.getImageData(0, 0, p.w, p.h);
+      if (applySufixFilter(px.data, sufixFilter(p.filter))) o.putImageData(px, 0, 0), from = own, sx = sy = 0;
+    }
+    g.drawImage(from, sx, sy, p.w, p.h, p.x - x0, p.y - y0, p.w, p.h);
   }
   // cut to what is drawn, in a square, standing on its bottom
   const data = g.getImageData(0, 0, whole.width, whole.height).data;

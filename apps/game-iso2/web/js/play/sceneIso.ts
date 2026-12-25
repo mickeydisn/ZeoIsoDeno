@@ -426,13 +426,13 @@ export class SceneIso implements GameScene {
   private drawGrowings(s: GameState, rules: Rules, dt: number): void {
     this.growings.update(s, dt);
     const things = this.growings.things();
-    if (things) {
-      this.parts.view.changeLand({ things });
-      const yards = this.growings.yards(), earth = COATS.find((c) => c.name === "Terre")!.id;
-      for (const k of yards) if (!this.yards.has(k)) this.coatChanges.push([...xy(k), earth]);
-      for (const k of this.yards) if (!yards.has(k)) this.coatChanges.push([...xy(k), s.paint?.[k] ?? 0]);
-      this.yards = yards;
-    }
+    if (things) this.parts.view.changeLand({ things });
+    this.list.set("wave", this.growings.sprites());
+    // each frame: in a wave the earth of a yard comes before its props
+    const yards = this.growings.yards(), earth = COATS.find((c) => c.name === "Terre")!.id;
+    for (const k of yards) if (!this.yards.has(k)) this.coatChanges.push([...xy(k), earth]);
+    for (const k of this.yards) if (!yards.has(k)) this.coatChanges.push([...xy(k), s.paint?.[k] ?? 0]);
+    this.yards = yards;
     this.list.set("growing", this.growings.marks(s, (p) => growSeconds(growsOf(rules, p)!, p.grow!.order!.units)));
   }
 

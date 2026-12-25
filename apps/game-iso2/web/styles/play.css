@@ -263,3 +263,13 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 .i2-grow-move:disabled { opacity: .3; cursor: default; }
 .i2-grow-bar { height: 12px; border-radius: 6px; background: #222; overflow: hidden; }
 .i2-grow-bar i { display: block; height: 100%; background: #ffc94a; transition: width .3s linear; }
+.i2-grow-kind b { display: flex; justify-content: space-between; align-self: stretch; gap: 6px; }
+.i2-grow-kind em { font-style: normal; font-weight: 400; color: #b9b9be; font-variant-numeric: tabular-nums; }
+.i2-grow-kind .i2-grow-first { color: #ffc94a; }
+.i2-grow-tier { color: var(--i2-gold); font-weight: 700; }
+.i2-grow-kinds.many { grid-template-columns: 1fr; gap: 4px; }
+.many .i2-grow-kind { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; column-gap: 8px; row-gap: 0; padding: 4px 10px; }
+.many .i2-grow-kind > :is(.i2-pic, .i2-ico) { grid-row: 1 / span 3; width: 32px; height: 32px; }
+.many .i2-grow-kind b { grid-column: 2; justify-content: flex-start; }
+.many .i2-grow-kind small { grid-column: 2; }
+.many .i2-grow-cost { grid-column: 3; grid-row: 1 / span 2; }

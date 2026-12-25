@@ -5,17 +5,19 @@
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { GrowKind, GrowsDef } from "@iso-engine/game/growTypes.ts";
-import { growCost, growMissing, growSeconds } from "@iso-engine/game/growing.ts";
+import { growCost, growMissing, growRoom, type GrowRoom, growSeconds } from "@iso-engine/game/growing.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf, unlockOf } from "@iso-engine/game/rules.ts";
 import type { GameState, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
 import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
 import { buildPicture } from "../buildPictures.ts";
-import { picture } from "../icons.ts";
+import { icon, picture } from "../icons.ts";
 import type { Frames } from "../windows/frames.ts";
 
 const ID = "grow";
+/** More kinds than this: small rows with a picture, not cards. */
+const MANY = 4;
 
 type Unit = { kind: string; n: number };
 
@@ -86,22 +88,36 @@ export class GrowDialog {
     const done = sum(p.grow.done), busy = !!units.length && (o!.since !== undefined || !!o!.asked), starting = !p.grow.grown.length;
     frame.extra.replaceChildren(h("span", { class: "i2-grow-count", title: "Agrandissements faits / au plus" }, `${done} / ${g.max}`));
     const top = frame.body.scrollTop;
+    // the tiers of the rules: what may still be added, and how many of each kind
+    const room = growRoom(g, p.grow.done, units, s.unlocks), tier = room.tier ? g.tiers?.indexOf(room.tier) ?? -1 : -1;
     frame.body.replaceChildren(
       ...(this.failed ? [h("p", { class: "i2-grow-warn", attrs: { role: "alert" } }, this.failed)] : []),
       ...(starting ? [h("p", { class: "i2-grow-hint" }, "Les premières pièces se montent…")] : []),
-      h("div", { class: "i2-grow-kinds" }, ...g.kinds.map((k) => this.card(s, k, busy || starting || done + sum(units) >= g.max))),
-      ...(units.length ? this.order(s, p, g, units, busy) : [h("p", { class: "i2-grow-hint" }, done >= g.max ? "Ce bâtiment a toute sa taille." : "Touche une carte pour l'ajouter à la commande.")]),
+      ...(tier >= 0 ? [h("p", { class: "i2-grow-tier" }, `Palier ${tier + 1} : jusqu'à ${room.tier!.upTo} parties`)] : []),
+      h("div", { class: `i2-grow-kinds${g.kinds.length > MANY ? " many" : ""}` }, ...g.kinds.map((k) => this.card(g, k, room, busy || starting))),
+      ...(units.length ? this.order(s, p, g, units, busy) : [h("p", { class: "i2-grow-hint" }, room.total >= g.max ? "Ce bâtiment a toute sa taille." : "Touche une carte pour l'ajouter à la commande.")]),
     );
     frame.body.scrollTop = top;
   }
 
-  private card(s: GameState, k: GrowKind, off: boolean): HTMLElement {
-    const locked = !!k.unlock && !s.unlocks.includes(k.unlock);
+  private card(g: GrowsDef, k: GrowKind, room: GrowRoom, busy: boolean): HTMLElement {
+    const at = room.kinds.find((x) => x.id === k.id)!, { locked } = at;
+    // closed by the ratio of the tier: later, or another kind first
+    const later = !at.limit, first = !at.can && !later && room.total < room.max
+      ? `Ajoute d'abord ${room.next.map((id) => g.kinds.find((x) => x.id === id)!.name.toLowerCase()).join(" ou ")}` : "";
     const gives = [k.gives?.beds ? `+${k.gives.beds} lit${k.gives.beds > 1 ? "s" : ""}` : "", k.gives?.capacity ? `+${k.gives.capacity} en réserve` : ""].filter(Boolean).join(", ");
-    return h("button", { type: "button", class: `i2-grow-kind${locked ? " locked" : ""}`, disabled: locked || off, title: k.text ?? k.name, dataset: { do: `add:${k.id}` } },
-      h("b", {}, k.name),
+    return h("button", { type: "button", class: `i2-grow-kind${locked ? " locked" : ""}`, disabled: busy || !at.can, title: k.text ?? k.name, dataset: { do: `add:${k.id}` } },
+      ...(g.kinds.length > MANY ? [this.kindPicture(k)] : []),
+      h("b", {}, k.name, h("em", {}, later ? "plus tard" : `${at.count} / ${at.limit}`)),
       h("small", {}, locked ? `Recherche : ${unlockOf(this.rules, k.unlock!)?.name ?? k.unlock}` : gives || "Décor"),
+      ...(first && !locked ? [h("small", { class: "i2-grow-first" }, first)] : []),
       h("span", { class: "i2-grow-cost" }, ...k.cost.map((c) => this.chip(c.id, `${c.n}`))));
+  }
+
+  /** The work it does, else what it gives. */
+  private kindPicture(k: GrowKind): HTMLElement {
+    const work = k.gives?.work && this.rules.builds.find((b) => b.id === k.gives!.work!.build);
+    return work ? picture(buildPicture(work, this.state?.age)) : icon(k.gives?.beds ? "town" : "build");
   }
 
   private chip(id: string, text: string, cls = ""): HTMLElement {

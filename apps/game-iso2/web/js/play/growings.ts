@@ -3,29 +3,29 @@
  * closed part set aside while one grows, and the new tiles that come one by one once it has grown.
  */
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
-import type { GrowAnswer, GrowAsk, GrowCell } from "../../../../../libs/engine/game/growTypes.ts";
+import type { GrowAnswer, GrowAsk } from "../../../../../libs/engine/game/growTypes.ts";
 import type { Solids } from "../../../../../libs/engine/game/solids.ts";
 import type { GameState, Placed, Point } from "../../../../../libs/engine/game/types.ts";
+import { LEVEL_PX } from "../../../../../libs/engine/iso/view.ts";
+import { isYard, type Wave, waveAt, waveSeconds } from "./wave.ts";
 import { normalizeConfig } from "../../../../../libs/engine/generator/building/config/normalize.ts";
 import { layoutOf } from "../../../../../libs/engine/generator/building/grow/layout.ts";
 import type { BuildingConfig } from "../../../../../libs/engine/generator/building/types.ts";
 import type { LayoutTile } from "../../../../../libs/engine/generator/building/villageLayout.ts";
-import type { LandChange, SceneLight, SceneMark } from "../../../../../iso-game/protocol/scene.ts";
+import type { LandChange, SceneLight, SceneMark, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
 
 /** Px at zoom 1 of one level of an item (render/utils/drawAsset.ts). */
 const ITEM_PX = 39;
-/** Seconds between two new tiles, and the most a whole growth is shown over. */
-const PER_TILE = 0.12, LONGEST = 4;
 
 interface Shown {
-  /** Grown cells drawn, and how many there are; less while the new ones come. */
-  n: number;
   total: number;
-  /** New cells a second. */
-  rate: number;
   key: string;
+  /** As the state has it: what is walked into, lit, and drawn when no wave runs. */
   tiles: LayoutTile[];
+  wave?: Wave & { t: number };
 }
+
+const byTile = (tiles: LayoutTile[]) => new Map(tiles.map((t) => [tileKey(t.x, t.y), t]));
 
 /** The tiles of a config, asked once of the server. */
 export function fetchConfigs(): Promise<Map<string, BuildingConfig>> {
@@ -56,6 +56,8 @@ export class Growings {
   private shown = new Map<number, Shown>();
   private dirty = new Set<number>();
   private gone: number[] = [];
+  /** Seen with nothing grown yet: their start comes with a wave. */
+  private bare = new Set<number>();
 
   /** `configOf`: the building config of a build (`BuildDef.grows.config`). */
   constructor(private configOf: (build: string) => string | undefined, private load: () => Promise<Map<string, BuildingConfig>> = fetchConfigs) {}
@@ -65,38 +67,41 @@ export class Growings {
     const out = [...this.shown.keys()].map((id) => ({ owner: `grow-${id}`, things: [] }));
     this.shown.clear();
     this.dirty.clear();
+    this.bare.clear();
     this.gone = [];
     return out;
   }
 
-  /** Reads the state again; `dt`: real seconds, so a paused or hurried game shows the growth at the same pace. */
+  /** Reads the state again; `dt`: seconds of the screen (none while paused), so a hurried game shows the same wave. */
   update(s: GameState, dt: number): void {
     const alive = new Set<number>();
     for (const p of s.placed) {
-      const g = p.grow, config = g?.grown.length ? this.configOf(p.build) : undefined;
+      const g = p.grow, config = g ? this.configOf(p.build) : undefined;
       if (!g || !config) continue;
+      if (!g.grown.length) {
+        this.bare.add(p.id);
+        continue;
+      }
       const cfg = this.configs.get(config);
       if (!cfg) {
         this.fetch();
         continue;
       }
       alive.add(p.id);
-      const total = g.grown.length, was = this.shown.get(p.id);
-      // seen for the first time: as it is, with no show
-      const now: Shown = was ?? { n: total, total, rate: 0, key: "", tiles: [] };
-      if (was && total > was.total) now.rate = Math.max(1 / PER_TILE, (total - was.n) / LONGEST);
-      now.total = total;
-      now.n = now.rate ? Math.min(total, now.n + now.rate * dt) : total;
-      if (now.n >= total) now.rate = 0;
-      // what closes it is thrown away while it grows, and comes back when the last new tile is there
-      const open = now.n < total || !!g.order?.units.length && (g.order.since !== undefined || !!g.order.asked);
-      const count = Math.floor(now.n), key = `${count},${open ? 0 : g.closed.length},${total}`;
+      const total = g.grown.length, key = `${total},${g.closed.length}`, was = this.shown.get(p.id);
+      const now: Shown = was ?? { total: this.bare.has(p.id) ? 0 : total, key: "", tiles: [] };
+      if (now.wave) {
+        now.wave.t += dt;
+        if (now.wave.t >= waveSeconds(now.wave)) delete now.wave, this.dirty.add(p.id);
+      }
       if (key !== now.key) {
-        now.key = key;
-        const cells: GrowCell[] = g.grown.slice(0, count);
-        now.tiles = layoutOf(cfg, g.names, cells, open ? [] : g.closed).map((t) => ({ ...t, x: t.x + p.x, y: t.y + p.y }));
+        const tiles = layoutOf(cfg, g.names, g.grown, g.closed).map((t) => ({ ...t, x: t.x + p.x, y: t.y + p.y }));
+        // grown since it was last seen: a wave; seen for the first time (a game read again): as it is
+        if (total > now.total) now.wave = { from: byTile(now.tiles), to: byTile(tiles), added: g.grown.slice(now.total).map((c) => ({ x: p.x + c[0], y: p.y + c[1] })), t: 0 };
+        now.key = key, now.total = total, now.tiles = tiles;
         this.dirty.add(p.id);
       }
+      this.bare.delete(p.id);
       this.shown.set(p.id, now);
     }
     for (const id of this.shown.keys()) {
@@ -104,6 +109,25 @@ export class Growings {
       this.shown.delete(id);
       this.gone.push(id);
     }
+  }
+
+  /** The buildings in a wave, one sprite for each of their pictures. */
+  sprites(): SceneSprite[] {
+    const out: SceneSprite[] = [];
+    for (const [id, { wave }] of this.shown) {
+      for (const w of wave ? waveAt(wave, wave.t) ?? [] : []) {
+        if (!w.alpha) continue;
+        w.tile.items.forEach((i, n) => {
+          const m = /^(.*)_(NE|NW|SE|SW)$/.exec(i.key), lift = Math.round((i.up * ITEM_PX / LEVEL_PX + w.lift) * 100) / 100;
+          out.push({
+            kind: "sprite", id: `wave-${id}:${w.tile.x},${w.tile.y}:${n}`, label: m?.[1] ?? i.key, dir: (m?.[2] ?? "NE") as "NE",
+            x: w.tile.x + i.ox, y: w.tile.y + i.oy, w: 1, h: 1, fades: false,
+            ...(lift ? { lift } : {}), ...(w.dark ? { tint: "#000000" } : w.dim ? { tint: "#70707c" } : {}), ...(w.alpha < 1 ? { alpha: Math.round(w.alpha * 20) / 20 } : {}),
+          });
+        });
+      }
+    }
+    return out;
   }
 
   private fetch(): void {
@@ -116,7 +140,9 @@ export class Growings {
   things(): LandChange["things"] {
     const out: NonNullable<LandChange["things"]> = this.gone.map((id) => ({ owner: `grow-${id}`, things: [] }));
     for (const id of this.dirty) {
-      const things = this.shown.get(id)?.tiles.flatMap((t) => t.items.map((i) => ({ key: i.key, x: t.x + i.ox, y: t.y + i.oy, up: i.up * ITEM_PX })));
+      // during a wave the sprites draw it
+      const shown = this.shown.get(id);
+      const things = (shown?.wave ? [] : shown?.tiles)?.flatMap((t) => t.items.map((i) => ({ key: i.key, x: t.x + i.ox, y: t.y + i.oy, up: i.up * ITEM_PX })));
       if (things) out.push({ owner: `grow-${id}`, things });
     }
     this.dirty.clear();
@@ -140,9 +166,9 @@ export class Growings {
     return out;
   }
 
-  /** The tiles of the yards, that lie on packed earth. */
+  /** The tiles of the yards, that lie on packed earth; in a wave, those whose earth has come. */
   yards(): Set<string> {
-    return new Set([...this.shown.values()].flatMap(({ tiles }) => tiles.filter((t) => t.items.every((i) => i.key.includes("yard_"))).map((t) => tileKey(t.x, t.y))));
+    return new Set([...this.shown.values()].flatMap(({ tiles, wave }) => (wave ? waveAt(wave, wave.t)?.map((w) => w.tile) ?? tiles : tiles).filter(isYard).map((t) => tileKey(t.x, t.y))));
   }
 
   /** A lamp in each, lit with the night. */
