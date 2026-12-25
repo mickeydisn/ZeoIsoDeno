@@ -95,7 +95,7 @@ Deno.test("grow: the court is one piece, and an order shows outside what was sho
 });
 
 /** The layers a building can be asked to grow: all but the court and what only closes it. */
-const partsOf = (id: string) => [...new Set(BUILDINGS[id].listFaceKey.map((t) => tileLayer(t)))].filter((l) => !["", "X", "0", "F"].includes(l));
+const partsOf = (id: string) => [...new Set(BUILDINGS[id].listFaceKey.map((t) => tileLayer(t)))].filter((l) => !["", "X", "0", "F", "path"].includes(l));
 const WORKING = Object.keys(BUILDINGS).filter((id) => id.startsWith("grow_"));
 
 Deno.test("grow: every picture a grown building is drawn with is in the asset sheets", () => {
@@ -168,4 +168,29 @@ Deno.test("grow: the sheets of the growing kits are as high as their last labell
     }
   }
   assertEquals(short, []);
+});
+
+Deno.test("grow: where the graph has paths, parts of different kinds stand apart and a path joins them", () => {
+  for (const id of WORKING.filter((id) => BUILDINGS[id].listFaceKey.some((t) => tileLayer(t) === "path"))) {
+    const layer = new Map([...BUILDINGS[id].startTileOptions, ...BUILDINGS[id].listFaceKey].map((t) => [t.name, tileLayer(t)]));
+    const parts = partsOf(id).filter((l) => l !== "FP" && l !== "worker");
+    for (let seed = 1; seed <= 10; seed++) {
+      let a = ok(grow(BUILDINGS[id], ask(seed, [FP], { config: id, reach: 12 })));
+      for (let n = 0; n < 6; n++) {
+        const u = n === 3 ? FP : unit(parts[(seed + n) % parts.length], 1);
+        a = ok(grow(BUILDINGS[id], ask(seed, [u], { config: id, reach: 12, from: { ...saved(a, n + 1), closed: a.closed } })));
+      }
+      const of = new Map([...a.grown, ...a.closed].map((c) => [`${c[0]},${c[1]}`, layer.get(a.names[c[2]])!]));
+      const isPart = (l = "") => !["", "FP", "X", "0", "worker", "path"].includes(l);
+      for (const [k, l] of of) {
+        if (!isPart(l)) continue;
+        const [x, y] = k.split(",").map(Number);
+        for (const n of [`${x + 1},${y}`, `${x},${y + 1}`, `${x - 1},${y}`, `${x},${y - 1}`]) {
+          const other = of.get(n);
+          assert(!isPart(other) || other === l, `${id} ${seed}: ${l} touches ${other} at ${k}`);
+        }
+      }
+      assert([...of.values()].includes("path"), `${id} ${seed}: no path`);
+    }
+  }
 });

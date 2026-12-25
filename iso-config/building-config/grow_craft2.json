@@ -3,7 +3,8 @@
   "name": "Growing Craft Yard",
   "description": "Age 2: a craft yard that starts as a small shelter and grows one workshop per trade round a green yard.",
   "graph": "grow_craft2",
-  "layers": {"H": {"kit3d": {"kit": "craft2_base"}}, "carpenter": {"kit3d": {"kit": "craft2_carpenter"}}, "ropewalk": {"kit3d": {"kit": "craft2_ropewalk"}}, "stonecutter": {"kit3d": {"kit": "craft2_stonecutter"}}, "engraver": {"kit3d": {"kit": "craft2_engraver"}}, "loom": {"kit3d": {"kit": "craft2_loom"}}, "kiln": {"kit3d": {"kit": "craft2_kiln"}}, "grinder": {"kit3d": {"kit": "craft2_grinder"}}, "tarpit": {"kit3d": {"kit": "craft2_tarpit"}}, "smelter": {"kit3d": {"kit": "craft2_smelter"}}, "FP": {"kit3d": {"kit": "craft2_yard"}}, "0": {"kit3d": {"kit": "craft2_yard"}}, "worker": {"kit3d": {"kit": "craft2_worker"}}},
+  "layers": {"H": {"kit3d": {"kit": "craft2_base"}}, "carpenter": {"kit3d": {"kit": "craft2_carpenter"}}, "ropewalk": {"kit3d": {"kit": "craft2_ropewalk"}}, "stonecutter": {"kit3d": {"kit": "craft2_stonecutter"}}, "engraver": {"kit3d": {"kit": "craft2_engraver"}}, "loom": {"kit3d": {"kit": "craft2_loom"}}, "kiln": {"kit3d": {"kit": "craft2_kiln"}}, "grinder": {"kit3d": {"kit": "craft2_grinder"}}, "tarpit": {"kit3d": {"kit": "craft2_tarpit"}}, "smelter": {"kit3d": {"kit": "craft2_smelter"}}, "FP": {"kit3d": {"kit": "craft2_yard"}}, "0": {"kit3d": {"kit": "craft2_yard"}}, "worker": {"kit3d": {"kit": "craft2_worker"}}, "path": {"kit3d": {"kit": "craft2_yard"}}},
+  "tiles": {"PathIn": {"draw": {"variants": [{"weight": 1, "assets": [{"key": "3d-craft2_yard_inside_2_0"}]}]}}},
   "growth": {"phases": [{"kind": "grow", "count": 0, "target": "carpenter", "bias": "reach", "targetFirst": true}, {"kind": "close", "maxSteps": 750, "select": "nearestToNull", "margin": 3, "repairs": 50, "repairRadius": 4}], "sizes": [{"name": "small", "grow": 1}]},
   "seed3d": 1
 }
