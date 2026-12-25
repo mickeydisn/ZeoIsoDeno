@@ -3,8 +3,24 @@
   "name": "Growing Craft Camp",
   "description": "Age 1: a craft camp that starts as a small shelter and grows: cutting slab, cooking hearths, school circle, store, round a green yard.",
   "graph": "grow_craft1",
-  "layers": {"H": {"kit3d": {"kit": "craft1_base"}}, "slab": {"kit3d": {"kit": "craft1_slab"}}, "hearth": {"kit3d": {"kit": "craft1_hearth"}}, "school": {"kit3d": {"kit": "craft1_school"}}, "store": {"kit3d": {"kit": "craft1_store"}}, "FP": {"kit3d": {"kit": "craft1_yard"}}, "0": {"kit3d": {"kit": "craft1_yard"}}, "worker": {"kit3d": {"kit": "craft1_worker"}}, "path": {"kit3d": {"kit": "craft1_yard"}}},
-  "tiles": {"PathIn": {"draw": {"variants": [{"weight": 1, "assets": [{"key": "3d-craft1_yard_inside_2_0"}]}]}}},
-  "growth": {"phases": [{"kind": "grow", "count": 0, "target": "slab", "bias": "reach", "targetFirst": true}, {"kind": "close", "maxSteps": 750, "select": "nearestToNull", "margin": 3, "repairs": 50, "repairRadius": 4}], "sizes": [{"name": "small", "grow": 1}]},
+  "layers": {
+    "0": { "kit3d": { "kit": "craft1_yard" } },
+    "H": { "kit3d": { "kit": "craft1_base" } },
+    "slab": { "kit3d": { "kit": "craft1_slab" } },
+    "hearth": { "kit3d": { "kit": "craft1_hearth" } },
+    "school": { "kit3d": { "kit": "craft1_school" } },
+    "store": { "kit3d": { "kit": "craft1_store" } },
+    "FP": { "kit3d": { "kit": "craft1_yard" } },
+    "worker": { "kit3d": { "kit": "craft1_worker" } },
+    "path": { "kit3d": { "kit": "craft1_yard" } }
+  },
+  "tiles": { "PathIn": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-craft1_yard_inside_2_0", "keyR": 0, "h": 0 }] }] } } },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 0, "target": "slab", "bias": "reach", "targetFirst": true },
+      { "kind": "close", "maxSteps": 750, "select": "nearestToNull", "margin": 3, "repairs": 50, "repairRadius": 4 }
+    ],
+    "sizes": [{ "name": "small", "grow": 1 }]
+  },
   "seed3d": 1
 }
