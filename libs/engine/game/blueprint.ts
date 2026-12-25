@@ -2,6 +2,7 @@
  * Prefabs (`rules.prefabs`) and saved quarter plans (`state.plans`): a group of buildings and paths
  * laid at once. The buildings are ghost sites: builders bring their pieces.
  */
+import { baseCells } from "./growing.ts";
 import type { Ctx } from "./ctx.ts";
 import { tileKey } from "./graph.ts";
 import type { PathPoint, PrefabDef, QuarterPlan } from "./lifeTypes.ts";
@@ -65,7 +66,7 @@ export function savePlan(c: Ctx, name: string, ids: number[], hooks: LayHooks) {
   }
   const plan: QuarterPlan = {
     name: title,
-    builds: list.map((p) => ({ build: p.build, r: p.r, dx: p.x - x0, dy: p.y - y0, cells: p.cells.map((k) => ({ x: k.x - x0, y: k.y - y0 })) })),
+    builds: list.map((p) => ({ build: p.build, r: p.r, dx: p.x - x0, dy: p.y - y0, cells: baseCells(p).map((k) => ({ x: k.x - x0, y: k.y - y0 })) })),
     paths,
   };
   const others = (c.s.plans ?? []).filter((q) => q.name !== title);

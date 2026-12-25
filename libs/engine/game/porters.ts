@@ -14,6 +14,7 @@
  * A carrier takes the load of the `carry` rule (the hotte, the wheelbarrow make it bigger).
  * Everything goes along the path tiles: no path, no trip.
  */
+import { growMissing } from "./growing.ts";
 import { haulOf } from "./herds.ts";
 import type { Ctx } from "./ctx.ts";
 import { accepts, carriers, isOff, keptOf, priorityOf, recordTrip } from "./conf.ts";
@@ -53,14 +54,20 @@ const loadOf = (c: Ctx, cit: Citizen) => Math.floor(carryOf(c.s, c.rules) * (cit
 const isHeap = (c: Ctx, p: Placed, item: string) => isShop(c, p) && !!p.by && amountOf(p.by, item) > 0;
 /** A building the carriers feed: a workshop, or a school. */
 const isGenerator = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.power?.fuel;
-const isFeed = (c: Ctx, p: Placed) => isWorkshop(c, p) || isSchool(c, p) || isGenerator(c, p);
+const isGrowing = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.grows;
+const isFeed = (c: Ctx, p: Placed) => isWorkshop(c, p) || isSchool(c, p) || isGenerator(c, p) || isGrowing(c, p);
 
 /**
  * What a building takes at its input: a workshop, its inputs; a school, one vial of each colour the
  * research in progress still needs (nothing when no research runs).
  */
-function feedOf(c: Ctx, p: Placed): { in: Stack[]; inCap: number; aux?: { item: string; n: number } } | null {
+function feedOf(c: Ctx, p: Placed): { in: Stack[]; inCap: number; caps?: Record<string, number>; aux?: { item: string; n: number } } | null {
   const def = buildOf(c.rules, p.build);
+  // a growing building takes what its order still lacks, no more
+  if (def?.grows) {
+    const want = growMissing(c.rules, p);
+    return { in: want.map((st) => ({ id: st.id, n: 1 })), inCap: 0, caps: Object.fromEntries(want.map((st) => [st.id, st.n])) };
+  }
   if (def?.workshop) return { in: def.workshop.in, inCap: def.workshop.inCap, aux: def.workshop.aux };
   if (def?.power?.fuel) return { in: [{ id: def.power.fuel.item, n: 1 }], inCap: c.rules.settings.fuelCap };
   if (!def?.school) return null;
@@ -230,7 +237,7 @@ function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
   if (carry) {
     // unload: the input stock of this item takes what fits
     const isInput = w.in.some((x) => x.id === carry.id) || w.aux?.item === carry.id;
-    const put = isInput ? Math.min(carry.n, Math.max(0, w.inCap - amountOf(work.input, carry.id))) : 0;
+    const put = isInput ? Math.min(carry.n, Math.max(0, (w.caps?.[carry.id] ?? w.inCap) - amountOf(work.input, carry.id))) : 0;
     if (put > 0) {
       addTo(work.input, carry.id, put);
       recordTrip(c.s, cit.job!, put);
@@ -327,7 +334,7 @@ function consumerOf(c: Ctx, cit: Citizen, work: Placed, item: string, n: number)
     const need = f?.in.find((x) => x.id === item);
     if (!f || !need) continue;
     const have = stocked(c, p, item, cit);
-    if (have >= need.n * 2 || have + Math.min(n, 1) > f.inCap) continue;
+    if (have >= need.n * 2 || have + Math.min(n, 1) > (f.caps?.[item] ?? f.inCap)) continue;
     const len = distanceBetween(c, work.id, p.id);
     if (len < bestLen) {
       best = p;
@@ -408,7 +415,7 @@ function plan(c: Ctx, cit: Citizen) {
     const items = [...w.in].sort((a, b) => stocked(c, p, a.id, cit) / a.n - stocked(c, p, b.id, cit) / b.n);
     if (w.aux) items.push({ id: w.aux.item, n: w.aux.n }); // the extra input comes last, from a heap
     for (const need of items) {
-      const room = w.inCap - stocked(c, p, need.id, cit);
+      const room = (w.caps?.[need.id] ?? w.inCap) - stocked(c, p, need.id, cit);
       if (room < Math.min(carry, need.n)) continue;
       let src: Placed | null = null;
       let srcLen = Infinity;
@@ -480,7 +487,7 @@ function load(c: Ctx, cit: Citizen, depot: Placed) {
   const work = placedOf(c.s, trip.work);
   const w = work && feedOf(c, work);
   if (!work || !w || trip.item === null) return waitHere(cit, depot.id);
-  const room = w.inCap - stocked(c, work, trip.item, cit);
+  const room = (w.caps?.[trip.item] ?? w.inCap) - stocked(c, work, trip.item, cit);
   // a school gives only half of what it has more than the other one: they end up level
   const list = isSchool(c, depot) ? depot.input : isHeap(c, depot, trip.item) ? depot.by! : depot.store;
   const have = isSchool(c, depot)

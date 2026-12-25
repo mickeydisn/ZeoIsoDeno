@@ -3,6 +3,7 @@
  * building, the walk along a route, leaving a job, and the routes kept for one tick.
  * Used by workers.ts (posts, arrivals), workshops.ts and porters.ts.
  */
+import { growGives } from "./growing.ts";
 import { capacityOf, levelBeds } from "./levels.ts";
 import { quarterOf } from "./quarters.ts";
 import type { Ctx } from "./ctx.ts";
@@ -58,7 +59,7 @@ export function housesBonus(s: GameState, rules: Rules): number {
 /** Beds of a home that stands: its `houses`, the research, and one more near a market. 0 for another building. */
 export function bedsOf(s: GameState, rules: Rules, p: Placed): number {
   const houses = buildOf(rules, p.build)?.houses ?? 0;
-  return houses && p.built ? houses + housesBonus(s, rules) + levelBeds(buildOf(rules, p.build), p) + (quarterOf(s, p) === "market" ? 1 : 0) : 0;
+  return houses && p.built ? houses + growGives(rules, p).beds + housesBonus(s, rules) + levelBeds(buildOf(rules, p.build), p) + (quarterOf(s, p) === "market" ? 1 : 0) : 0;
 }
 
 /** The research that makes a fed village work faster: { item eaten, bonus }, or null. */

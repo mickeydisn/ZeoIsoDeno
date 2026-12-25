@@ -400,6 +400,61 @@
         "inCap": 12,
         "outCap": 8
       }
+    },
+    {
+      "id": "grow_stone",
+      "name": "Maison-entrepôt de pierre",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "role": "depot",
+      "age": 3,
+      "seconds": 14,
+      "cost": [{ "id": "cutstone", "n": 10 }, { "id": "plank", "n": 8 }],
+      "houses": 2,
+      "capacity": 60,
+      "grows": {
+        "config": "grow_stone",
+        "max": 16,
+        "reach": 10,
+        "kinds": [
+          {
+            "id": "rooms",
+            "name": "Pièces",
+            "text": "Des pièces en pierre : un lit de plus.",
+            "target": "H",
+            "bias": "reach",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "cutstone", "n": 4 }, { "id": "plank", "n": 2 }],
+            "seconds": 20,
+            "gives": { "beds": 1 }
+          },
+          {
+            "id": "yard",
+            "name": "Cour de réserve",
+            "text": "Une cour à caisses : 40 pièces de plus en réserve.",
+            "target": "FP",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 4,
+            "cost": [{ "id": "cutstone", "n": 2 }, { "id": "plank", "n": 3 }],
+            "seconds": 15,
+            "gives": { "capacity": 40 }
+          },
+          {
+            "id": "wing",
+            "name": "Étage",
+            "text": "Une aile à deux niveaux : trois lits de plus.",
+            "target": "H2",
+            "bias": "contain",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "cutstone", "n": 8 }, { "id": "nail", "n": 4 }, { "id": "beam", "n": 2 }],
+            "seconds": 40,
+            "gives": { "beds": 3 }
+          }
+        ]
+      }
     }
   ],
   "objectives": [
@@ -658,6 +713,16 @@
       "needs": ["outils_cuivre", "entrepot"],
       "seconds": 3,
       "effects": { "builds": ["belfry"] }
+    },
+    {
+      "id": "maconnerie",
+      "name": "La maçonnerie",
+      "text": "Une maison-entrepôt de pierre à agrandir, et les étages de la maison en bois.",
+      "cost": [{ "id": "bark", "n": 30 }, { "id": "soot", "n": 20 }],
+      "needs": ["charpente"],
+      "age": 3,
+      "seconds": 3,
+      "effects": { "builds": ["grow_stone"] }
     }
   ],
   "orders": [

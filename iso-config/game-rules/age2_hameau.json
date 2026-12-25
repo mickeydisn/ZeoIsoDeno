@@ -966,6 +966,60 @@
       "needWater": true,
       "places": 2,
       "workshop": { "in": [], "out": [{ "id": "fish", "n": 1 }], "seconds": 12, "inCap": 1, "outCap": 8 }
+    },
+    {
+      "id": "grow_timber",
+      "name": "Maison en bois à agrandir",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "role": "house",
+      "age": 2,
+      "seconds": 10,
+      "cost": [{ "id": "wood", "n": 10 }, { "id": "plank", "n": 6 }],
+      "houses": 1,
+      "grows": {
+        "config": "grow_timber",
+        "max": 12,
+        "reach": 8,
+        "kinds": [
+          {
+            "id": "rooms",
+            "name": "Pièces",
+            "text": "Des pièces de plain-pied : un lit de plus.",
+            "target": "H",
+            "bias": "reach",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "plank", "n": 4 }, { "id": "wood", "n": 2 }],
+            "seconds": 15,
+            "gives": { "beds": 1 }
+          },
+          {
+            "id": "yard",
+            "name": "Cour",
+            "text": "Une cour avec ses caisses.",
+            "target": "FP",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 4,
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 2 }],
+            "seconds": 8
+          },
+          {
+            "id": "wing",
+            "name": "Étage",
+            "text": "Une aile à deux niveaux : deux lits de plus.",
+            "target": "H2",
+            "bias": "contain",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 2 }],
+            "seconds": 30,
+            "gives": { "beds": 2 },
+            "unlock": "maconnerie"
+          }
+        ]
+      }
     }
   ],
   "objectives": [
@@ -1422,6 +1476,15 @@
       "age": 2,
       "auto": { "type": "produced", "item": "wood", "n": 300 },
       "effects": { "builds": ["street_lamp"] }
+    },
+    {
+      "id": "charpente",
+      "name": "La charpente",
+      "text": "Une maison en bois que tu agrandis pièce par pièce.",
+      "cost": [{ "id": "bark", "n": 12 }],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["grow_timber"] }
     }
   ],
   "texts": {
@@ -1445,7 +1508,10 @@
     "ui_wolves_near": "Des loups rôdent près d'un enclos. Avant la nuit : une barrière, une lumière, ou restes-y.",
     "ui_wolves_took": "Les loups ont pris une bête cette nuit.",
     "ui_wolves_away": "Les loups sont repartis : l'enclos était gardé.",
-    "ui_beast_born": "Une bête est née à l'enclos."
+    "ui_beast_born": "Une bête est née à l'enclos.",
+    "grow_busy": "Ce bâtiment grandit déjà : attends la fin.",
+    "grow_full": "Ce bâtiment ne peut pas dépasser {n} agrandissements.",
+    "grow_locked": "« {name} » demande encore une recherche."
   },
   "biomes": [
     {

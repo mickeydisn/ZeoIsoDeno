@@ -10,6 +10,7 @@
  * Same pattern as the city config (@iso-engine/generator/city/conf.ts).
  * Pure: the editor app, the server and the game share it.
  */
+import type { GrowKind } from "./growTypes.ts";
 import { fillFrench, small } from "./french.ts";
 import { CANAL_TEXTS } from "./canalTexts.ts";
 import { BRIDGE_TEXTS, GRADE_TEXTS } from "./grade.ts";
@@ -231,6 +232,38 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       seconds: r.num(e.seconds, `${w}.seconds`, 3, 0.1, 600),
     };
     if (e.houses !== undefined) b.houses = Math.floor(r.num(e.houses, `${w}.houses`, 1, 1, 100));
+    if (e.grows !== undefined) {
+      const x = isObject(e.grows) ? e.grows : {}, gw = `${w}.grows`;
+      if (!isObject(e.grows)) r.bad(gw, "expected an object");
+      const seen = new Set<string>();
+      b.grows = {
+        config: r.str(x.config, `${gw}.config`),
+        max: Math.floor(r.num(x.max, `${gw}.max`, 8, 1, 200)),
+        reach: Math.floor(r.num(x.reach, `${gw}.reach`, 8, 1, 40)),
+        kinds: r.list(x.kinds, `${gw}.kinds`).flatMap((v, k): GrowKind[] => {
+          const kw = `${gw}.kinds[${k}]`;
+          if (!isObject(v)) return r.bad(kw, "expected an object"), [];
+          const kid = r.str(v.id, `${kw}.id`);
+          if (!kid || seen.has(kid)) return r.bad(kw, `kind id "${kid}" empty or twice`), [];
+          seen.add(kid);
+          const gives = isObject(v.gives) ? v.gives : null;
+          return [{
+            id: kid,
+            name: r.str(v.name, `${kw}.name`, kid),
+            ...(v.text !== undefined ? { text: r.str(v.text, `${kw}.text`) } : {}),
+            target: r.str(v.target, `${kw}.target`),
+            ...(v.bias === "radial" || v.bias === "reach" || v.bias === "contain" || v.bias === "focus" ? { bias: v.bias } : {}),
+            ...(v.targetFirst === true ? { targetFirst: true } : {}),
+            steps: Math.floor(r.num(v.steps, `${kw}.steps`, 3, 1, 200)),
+            cost: r.stacks(v.cost ?? [], `${kw}.cost`, itemIds),
+            seconds: r.num(v.seconds, `${kw}.seconds`, 10, 0, 3600),
+            ...(typeof v.unlock === "string" ? { unlock: v.unlock } : {}),
+            ...(gives ? { gives: { ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}) } } : {}),
+          }];
+        }),
+      };
+      if (!b.grows.kinds.length) r.bad(`${gw}.kinds`, "a growing building needs at least one kind");
+    }
     if (e.porters !== undefined) b.porters = Math.floor(r.num(e.porters, `${w}.porters`, 1, 1, 100));
     if (e.places !== undefined) b.places = Math.floor(r.num(e.places, `${w}.places`, 1, 1, 20));
     if (e.capacity !== undefined) b.capacity = Math.floor(r.num(e.capacity, `${w}.capacity`, 50, 1, 100000));
@@ -501,6 +534,9 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
 
   for (const rec of rules.recipes) {
     if (rec.needs !== undefined && !unlockIds.has(rec.needs)) r.bad(`recipe ${rec.id}`, `needs "${rec.needs}", which does not exist`);
+  }
+  for (const b of rules.builds) {
+    for (const k of b.grows?.kinds ?? []) if (k.unlock && !unlockIds.has(k.unlock)) r.bad(`build ${b.id}`, `kind "${k.id}" needs "${k.unlock}", which does not exist`);
   }
   // the researches that a research needs must exist, and not loop
   for (const u of rules.unlocks) {

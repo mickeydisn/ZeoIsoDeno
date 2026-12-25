@@ -12,6 +12,7 @@
  * Older formats: `MIGRATIONS[v]` turns a save of version v into version v + 1. Add one there
  * each time STATE_VERSION grows, and the old saves keep loading.
  */
+import type { GrowCell, GrowState } from "./growTypes.ts";
 import type { CityState } from "./lifeTypes.ts";
 import { savedCitizen } from "./saveCitizens.ts";
 import { savedLife, savedSite } from "./lifeSave.ts"; // life systems
@@ -49,6 +50,7 @@ export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
   // 3 -> 4 (calendar): a day went from 12 to 24 minutes and started at 16 h; keep the hour of the save
   3: (raw) => ({ ...raw, clockStart: (typeof raw.time === "number" ? Math.max(0, raw.time) : 0) / 1440 + 16 / 24 }),
   4: (raw) => raw, // version 5 adds `paint`: none when absent
+  5: (raw) => raw, // version 6 adds `Placed.grow`: none when absent
 };
 
 export const serialize = (state: GameState): string => JSON.stringify(state);
@@ -140,6 +142,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     placed.push({
       id: e.id,
       build: e.build,
+      ...(e.grow !== undefined ? savedGrow(e.grow) : {}),
       x: e.x,
       y: e.y,
       r: isNum(e.r) ? e.r : 0,
@@ -317,6 +320,29 @@ export function parse(text: string): { state: GameState | null; problems: string
     }
   }
   return { state, problems };
+}
+
+/** A growing building of a save: odd cells are dropped, an odd whole is forgotten (the building grows its start anew). */
+function savedGrow(v: unknown): { grow?: GrowState } {
+  if (!isObject(v) || !Number.isInteger(v.seed) || !Number.isInteger(v.level) || !Array.isArray(v.names) || !v.names.every((n) => typeof n === "string")) return {};
+  const names = v.names as string[];
+  const cells = (l: unknown): GrowCell[] => (Array.isArray(l) ? l : []).filter((k): k is GrowCell => Array.isArray(k) && k.length === 5 && k.every(Number.isInteger) && k[2] >= 0 && k[2] < names.length);
+  const counts = (l: unknown) => (Array.isArray(l) ? l : []).flatMap((u) => isObject(u) && typeof u.kind === "string" && Number.isInteger(u.n) && (u.n as number) > 0 ? [{ kind: u.kind, n: u.n as number }] : []);
+  const o = isObject(v.order) ? v.order : null;
+  const got = (Array.isArray(o?.got) ? o!.got : []).flatMap((s) => isObject(s) && typeof s.id === "string" && isNum(s.n) && s.n > 0 ? [{ id: s.id, n: s.n }] : []);
+  return {
+    grow: {
+      seed: v.seed as number,
+      level: v.level as number,
+      ...(Number.isInteger(v.base) ? { base: v.base as number } : {}),
+      names,
+      grown: cells(v.grown),
+      closed: cells(v.closed),
+      done: counts(v.done),
+      // not `asked`: the page is asked again
+      ...(o ? { order: { units: counts(o.units), got, ...(isNum(o.since) ? { since: o.since } : {}) } } : {}),
+    },
+  };
 }
 
 /** The city of a save: anything odd falls back to nothing won yet. */

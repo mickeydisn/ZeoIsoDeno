@@ -1,0 +1,134 @@
+/** Growing buildings: order, delivery, growth, refusal, footprint, ground, save and dismantle. */
+import { assert, assertEquals } from "@std/assert";
+import { growBlocked, growGround, growMissing } from "../growing.ts";
+import type { GrowAsk } from "../growTypes.ts";
+import { parse, serialize } from "../save.ts";
+import { newGame, reduce, STATE_VERSION } from "../state.ts";
+import type { Action, GameState, Rules } from "../types.ts";
+import { bedsOf } from "../walking.ts";
+import { hamlet, R } from "./hameau.ts";
+
+const rules = {
+  ...R,
+  builds: [...R.builds, {
+    id: "grow", name: "Maison", building: "x", look: "x", role: "house", age: 1, seconds: 1, houses: 1, cost: [{ id: "wood", n: 2 }],
+    grows: { config: "grow_timber", max: 4, reach: 4, kinds: [
+      { id: "rooms", name: "Pièces", target: "H", steps: 2, cost: [{ id: "wood", n: 3 }], seconds: 5, gives: { beds: 1 } },
+      { id: "yard", name: "Cour", target: "FP", steps: 4, cost: [{ id: "stone", n: 2 }], seconds: 5 },
+    ] },
+  }],
+} as unknown as Rules;
+
+function play(s: GameState, a: Action) {
+  const r = reduce(s, a, rules);
+  const no = r.events.find((e) => e.type === "refused");
+  const ask = r.events.find((e) => e.type === "growReady");
+  return { s: r.state, events: r.events, no: no?.type === "refused" ? no.reason : undefined, ask: ask?.type === "growReady" ? ask.ask as GrowAsk : undefined };
+}
+/** A generator of one row: each unit is one more tile to the west (the front, east, stays free). */
+function answer(ask: GrowAsk) {
+  const names = ask.from ? [...ask.from.names] : ["start", "room"];
+  const grown = ask.from ? [...ask.from.grown] : [[0, 0, 0, 0, -1] as [number, number, number, number, number]];
+  for (const _ of ask.units) grown.push([-grown.length, 0, 1, 0, -1]);
+  return { ok: true as const, names, grown, closed: [[0, 1, 1, 0, -1] as [number, number, number, number, number]], steps: [], unresolved: 0 };
+}
+/** A built house with its start grown. */
+function house() {
+  let s = newGame(R);
+  Object.assign(s, { player: null, placed: [], paths: {} });
+  s.inventory = { ...s.inventory, size: 40 };
+  s.inventory.slots.push({ id: "wood", n: 20 }, { id: "stone", n: 20 });
+  s = play(s, { type: "place", build: "grow", x: 0, y: 0, r: 0, cells: [] }).s;
+  const id = s.placed[0].id;
+  s = play(s, { type: "work", id, dt: 100 }).s;
+  const first = play(s, { type: "tick", dt: 1 });
+  assertEquals(first.ask?.units, []);
+  return { s: play(first.s, { type: "grown", id, answer: answer(first.ask!) }).s, id };
+}
+const have = (s: GameState, item: string) => s.inventory.slots.reduce((n, x) => n + (x.id === item ? x.n : 0), 0);
+function fill(s: GameState, id: number) {
+  for (const st of growMissing(rules, s.placed[0])) s = play(s, { type: "deposit", id, item: st.id, n: st.n }).s;
+  return s;
+}
+const order = [{ kind: "rooms", n: 2 }, { kind: "yard", n: 1 }];
+
+Deno.test("order, delivery, growth: cells, beds and done follow", () => {
+  let { s, id } = house();
+  s = play(s, { type: "growOrder", id, units: order }).s;
+  assertEquals(growMissing(rules, s.placed[0]), [{ id: "wood", n: 6 }, { id: "stone", n: 2 }]);
+  s = fill(s, id);
+  const early = play(s, { type: "tick", dt: 1 });
+  assertEquals([early.ask, play(early.s, { type: "growOrder", id, units: [] }).no], [undefined, "grow_busy"]);
+  const ready = play(early.s, { type: "tick", dt: 30 });
+  assertEquals(ready.ask?.units.map((u) => u.target), ["H", "H", "FP"]);
+  assertEquals(play(ready.s, { type: "tick", dt: 30 }).ask, undefined);
+  const done = play(ready.s, { type: "grown", id, answer: answer(ready.ask!) }).s, p = done.placed[0];
+  assertEquals([p.cells.length, p.grow!.done, p.grow!.order], [5, order, undefined]);
+  assertEquals(bedsOf(done, rules, p), 3);
+  // the tiles are taken, the front lane stays free
+  assertEquals(play(done, { type: "path", tiles: [{ x: -2, y: 0 }], on: true }).s.paths, {});
+  assert(growBlocked(done, rules, undefined, id).includes("1,0"));
+  // dismantled: everything comes back, the tiles are free
+  const gone = play(done, { type: "dismantle", id }).s;
+  assertEquals([have(gone, "wood"), have(gone, "stone"), gone.placed.length], [20, 20, 0]);
+});
+
+Deno.test("editing and cancelling gives back what was brought", () => {
+  let { s, id } = house();
+  s = play(s, { type: "growOrder", id, units: order }).s;
+  s = play(s, { type: "deposit", id, item: "wood", n: 5 }).s;
+  s = play(s, { type: "tick", dt: 1 }).s;
+  s = play(s, { type: "growOrder", id, units: [{ kind: "rooms", n: 1 }] }).s;
+  assertEquals([have(s, "wood"), s.placed[0].grow!.order!.got], [15, [{ id: "wood", n: 3 }]]);
+  s = play(s, { type: "growOrder", id, units: [] }).s;
+  assertEquals([have(s, "wood"), s.placed[0].grow!.order], [18, undefined]);
+});
+
+Deno.test("no room, or an answer on a forbidden tile: the resources are given back", () => {
+  for (const bad of [false, true]) {
+    let { s, id } = house();
+    s = fill(play(s, { type: "growOrder", id, units: order }).s, id);
+    const ready = play(s, { type: "tick", dt: 30 });
+    const a = bad ? { ...answer(ready.ask!), closed: [[1, 0, 1, 0, -1] as [number, number, number, number, number]] } : { ok: false as const, why: "no_room" as const };
+    const after = play(ready.s, { type: "grown", id, answer: a });
+    assert(after.events.some((e) => e.type === "growFailed"));
+    assertEquals([have(after.s, "wood"), after.s.placed[0].grow!.order, after.s.placed[0].grow!.done], [18, undefined, []]);
+  }
+});
+
+Deno.test("the save keeps the building, asks again, and a version 5 save opens", () => {
+  let { s, id } = house();
+  s = fill(play(s, { type: "growOrder", id, units: order }).s, id);
+  s = play(s, { type: "tick", dt: 30 }).s;
+  const back = parse(serialize(s));
+  assertEquals(back.problems, []);
+  assertEquals([back.state!.placed[0].grow!.grown, back.state!.placed[0].cells], [s.placed[0].grow!.grown, s.placed[0].cells]);
+  assertEquals(play(back.state!, { type: "tick", dt: 0.1 }).ask?.units.length, 3);
+  const old = JSON.parse(serialize(newGame(R)));
+  old.version = 5;
+  assertEquals([parse(JSON.stringify(old)).problems, parse(JSON.stringify(old)).state!.version], [[], STATE_VERSION]);
+});
+
+Deno.test("the ground: flat under the building, eased around, and its own again without it", () => {
+  const { s } = house(), far = () => 7;
+  const ground = growGround(s.placed, far, () => true);
+  assertEquals([ground.get("0,0"), ground.get("2,0"), ground.get("9,9")], [0, 4, undefined]);
+  assertEquals(growGround([], far, () => true).size, 0);
+});
+
+Deno.test("the carriers bring the order, no more than it asks", () => {
+  const h = hamlet([["pile", "woodpile", 6], ["relais", "relay", 10]], { wood: 30, stone: 10 });
+  const run = (s: GameState, seconds: number) => {
+    for (let t = 0; t < seconds; t += 0.25) s = reduce(s, { type: "tick", dt: 0.25 }, rules).state;
+    return s;
+  };
+  let s = reduce(h.s, { type: "move", x: 17, y: 1 }, rules).state;
+  s = reduce(s, { type: "place", build: "grow", x: 16, y: 1, r: 0, cells: [{ x: 16, y: 1 }] }, rules).state;
+  const id = s.placed.at(-1)!.id;
+  s = run(reduce(s, { type: "work", id, dt: 100 }, rules).state, 0.5);
+  s = reduce(s, { type: "grown", id, answer: answer({ units: [] } as unknown as GrowAsk) }, rules).state;
+  s = reduce(s, { type: "growOrder", id, units: [{ kind: "rooms", n: 1 }] }, rules).state;
+  s = run(s, 120);
+  const p = s.placed.at(-1)!;
+  assertEquals([p.grow!.order?.got, p.grow!.order?.asked, p.input], [[{ id: "wood", n: 3 }], true, []]);
+});

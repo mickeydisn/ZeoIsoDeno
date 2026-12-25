@@ -53,6 +53,8 @@ export interface GrowOrder {
   got: Stack[];
   /** Everything is there: seconds of growth done. */
   since?: number;
+  /** `growReady` was sent. Not read back from a save: it is sent again. */
+  asked?: true;
 }
 
 /** `Placed.grow`: kept in the save. */
@@ -60,6 +62,8 @@ export interface GrowState {
   seed: number;
   /** Level of the start tile: the whole building stands on it. */
   level: number;
+  /** `Placed.cells` starts with this many cells of the building as placed. */
+  base?: number;
   /** Tile names the cells point to. */
   names: string[];
   /** Kept: in the order they were placed, so the generator can take up from here. */

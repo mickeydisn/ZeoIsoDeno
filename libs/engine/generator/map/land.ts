@@ -8,6 +8,7 @@ import { CHUNK_SIZE } from "../../core/const.ts";
 import { type GradeLand, gradeLandOf, gradeLine } from "../../game/grade.ts";
 import { type CanalLand, planCanal, planFill } from "../../game/canal.ts";
 import { planGround } from "../../game/terraform.ts";
+import { growGround, growStamp } from "../../game/growing.ts";
 import { gradePlot, gradeTown, type TownGrade } from "../../game/plot.ts";
 import { townHomes, townPeople, townRank } from "../../game/townLife.ts";
 import { type SizeOf, townPlan } from "../../game/townPlan.ts";
@@ -81,6 +82,10 @@ export class GameLand {
   readonly villages = new Map<string, VillageSite>();
   private village = { earth: new Map<string, number>(), flat: new Map<string, number>(), kept: new Set<string>(), solid: new Set<string>() };
   private villageRev = 0;
+  /** The flat ground under the grown buildings and round them (game/growing.ts), and their own tiles. */
+  private grownGround = new Map<string, number>();
+  private grownTiles = new Set<string>();
+  private grownFor = "";
   private shownRev = 0;
 
   constructor(readonly conf: MapConf, files: PlantFiles, opts: LandOptions = {}) {
@@ -102,6 +107,10 @@ export class GameLand {
       this.view.ground = (tool, tiles, s, level, keep) => {
         const town = this.townTiles(s);
         return planGround(tool, tiles, { ...this.gradeLand(s), water: (x, y) => this.wetOnMap(x, y) || s.canals?.[key(x, y)] !== undefined, kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)) || s.banks?.[key(x, y)] !== undefined || !!keep?.(x, y) }, level);
+      };
+      this.view.growLand = (s) => {
+        const town = this.townTiles(s), land = this.gradeLand(s);
+        return { level: (x, y) => land.level(x, y), water: (x, y) => this.wetOnMap(x, y), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)) || this.plantAt(x, y)?.sheet === "VoxRock" };
       };
       this.view.plot = (cells, s, r) => {
         const plot = gradePlot(cells, this.gradeLand(s), { r });
@@ -169,10 +178,12 @@ export class GameLand {
    * applied, with the terraces of its towns; what it no longer holds goes back to the map. Returns the
    * tiles that changed, to draw again.
    */
-  sync(s: { earth?: Record<string, number>; towns?: Town[]; canals?: Record<string, number>; paths?: GameState["paths"] }): Point[] {
+  sync(s: { earth?: Record<string, number>; towns?: Town[]; canals?: Record<string, number>; paths?: GameState["paths"]; placed?: GameState["placed"] }): Point[] {
     const towns = this.earthworks ? s.towns ?? [] : [];
     const keys = towns.map(townKey).join(";");
-    if (s.earth === this.moved && keys === this.townKeys && s.canals === this.dug && this.villageRev === this.shownRev) return [];
+    const grownNow = this.earthworks ? growStamp(s.placed ?? []) : "";
+    if (s.earth === this.moved && keys === this.townKeys && s.canals === this.dug && this.villageRev === this.shownRev && grownNow === this.grownFor) return [];
+    this.grownFor = grownNow;
     this.shownRev = this.villageRev;
     const canals = this.dug ?? {}, now = s.canals ?? {};
     const flooded = s.canals === this.dug ? [] : [...new Set([...Object.keys(canals), ...Object.keys(now)])].filter((k) => (k in canals) !== (k in now));
@@ -186,6 +197,10 @@ export class GameLand {
     Object.assign(next, s.earth);
     // what stands in a village stands flat, whatever was there before it
     for (const [k, v] of this.village.flat) if (!s.paths?.[k]) next[k] = v;
+    const placed = grownNow ? s.placed! : [];
+    this.grownGround = growGround(placed, (x, y) => next[key(x, y)] ?? Math.round(this.naturalAt(x, y)), (x, y) => !s.paths?.[key(x, y)] && !this.wetOnMap(x, y) && !this.village.kept.has(key(x, y)));
+    this.grownTiles = new Set(placed.flatMap((p) => p.grow?.grown.length ? p.cells.map((c) => key(c.x, c.y)) : []));
+    for (const [k, v] of this.grownGround) next[k] = v;
     Object.assign(next, s.canals);
     const before = this.earth, out: Point[] = [];
     this.earth = next;
@@ -254,7 +269,7 @@ export class GameLand {
   gradeLand(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "towns" | "decks" | "canals">): GradeLand {
     const land = gradeLandOf(s, {
       // under the state's earth: the terrace of a town, else the map
-      level: (x, y) => this.village.earth.get(key(x, y)) ?? (this.towns.size ? this.townLevel(s, x, y) : this.naturalAt(x, y)),
+      level: (x, y) => this.grownGround.get(key(x, y)) ?? this.village.earth.get(key(x, y)) ?? (this.towns.size ? this.townLevel(s, x, y) : this.naturalAt(x, y)),
       // the canals are those of `s`, not of the land shown
       water: (x, y) => this.wetOnMap(x, y),
     });
@@ -398,7 +413,7 @@ export class GameLand {
 
   /** The plant or rock of tile (x, y), or null. One the game took is null unless `withTaken`. */
   plantAt(x: number, y: number, withTaken = false): LandPlant | null {
-    if ((!withTaken && this.taken.has(key(x, y))) || this.village.kept.has(key(x, y))) return null;
+    if ((!withTaken && this.taken.has(key(x, y))) || this.village.kept.has(key(x, y)) || (!withTaken && this.grownTiles.has(key(x, y)))) return null;
     const [c, i] = this.at(x, y);
     const kind = this.kinds[c.region.item[i]];
     return kind ? { x, y, sheet: kind.sheet, label: kind.label, tree: kind.tree } : null;
@@ -446,7 +461,7 @@ export class GameLand {
     });
   }
 
-  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt">> & Pick<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt"> = {
+  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand">> & Pick<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand"> = {
     near: (x, y, radius) => {
       const out: ReturnType<NonNullable<WorldView["near"]>> = [];
       for (let ty = Math.floor(y - radius); ty <= Math.ceil(y + radius); ty++) {

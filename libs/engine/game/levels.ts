@@ -97,7 +97,9 @@ export const levelSpeed = (def: BuildDef | undefined, p: Placed): number => {
 /** Pieces a depot holds, with its level. */
 export const capacityOf = (def: BuildDef | undefined, p: Placed): number => {
   const l = current(def, p);
-  return Math.round((def?.capacity ?? 0) * (l?.gain === "capacity" ? 1 + l.bonus : 1));
+  // and what a growing reserve has grown (growing.ts, growGives)
+  const more = (p.grow?.done ?? []).reduce((n, u) => n + (def?.grows?.kinds.find((k) => k.id === u.kind)?.gives?.capacity ?? 0) * u.n, 0);
+  return Math.round((def?.capacity ?? 0) * (l?.gain === "capacity" ? 1 + l.bonus : 1)) + more;
 };
 
 /** Beds added by the level of a home. */

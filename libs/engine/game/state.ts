@@ -13,6 +13,7 @@
  */
 import { giveBack, keepGrade } from "./grade.ts";
 import { ground, groundBack } from "./terraform.ts";
+import { baseCells, growDeposit, growOrder, grown, growSpent, newGrow, stepGrow } from "./growing.ts";
 import { shoreTiles } from "./quarters.ts";
 import { kindOf, stockOf } from "./roads.ts";
 import { skillOf, takeSkill } from "./skills.ts";
@@ -85,7 +86,7 @@ import type {
 } from "./types.ts";
 
 /** The save format. `save.ts` migrates older ones. */
-export const STATE_VERSION = 5;
+export const STATE_VERSION = 6;
 
 export interface NewGameOptions {
   seed?: number;
@@ -255,6 +256,10 @@ function handle(c: Ctx, a: Action) {
       return dismantle(c, a.id, a.earth);
     case "path":
       return paths(c, a.tiles, a.on, a.kind, a.earth, a.high);
+    case "growOrder":
+      return growOrder(c, a.id, a.units);
+    case "grown":
+      return grown(c, a.id, a.answer);
     case "ground":
       return ground(c, a.tool, a.tiles, a.level, a.coat);
     case "groundBack":
@@ -661,6 +666,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
   const over = c.view && spanned(rules, def.id, cells, s, c.view);
   if (over) p.over = over;
   if (plot) keepGrade(s, plot);
+  if (def.grows) p.grow = newGrow((s.seed + p.id * 7919) >>> 0, plot?.level ?? c.view?.growLand?.(s).level(p.x, p.y) ?? 0, cells.length);
   s.placed.push(p);
   c.events.push({ type: "placed", id: p.id, build: def.id });
   return p;
@@ -691,6 +697,7 @@ function stamp(c: Ctx, ids: number[], dx: number, dy: number) {
   if (s.player && dist(s.player, mid) > rules.settings.placeReach * 2) throw new Refusal("far", { n: rules.settings.placeReach * 2 });
   // the path tiles of the quarter: those inside the frame of the buildings, with 2 tiles around
   const xs = src.flatMap((p) => p.cells.map((k) => k.x)), ys = src.flatMap((p) => p.cells.map((k) => k.y));
+  // a grown building is copied as it was placed
   const [x0, x1, y0, y1] = [Math.min(...xs) - 2, Math.max(...xs) + 2, Math.min(...ys) - 2, Math.max(...ys) + 2];
   const tiles: Point[] = [];
   for (const k of Object.keys(s.paths)) {
@@ -699,7 +706,7 @@ function stamp(c: Ctx, ids: number[], dx: number, dy: number) {
   }
   const made: number[] = [];
   for (const p of src) {
-    const site = placeOne(c, { type: "place", build: p.build, x: p.x + dx, y: p.y + dy, r: p.r, cells: p.cells.map((k) => ({ x: k.x + dx, y: k.y + dy })) }, false);
+    const site = placeOne(c, { type: "place", build: p.build, x: p.x + dx, y: p.y + dy, r: p.r, cells: baseCells(p).map((k) => ({ x: k.x + dx, y: k.y + dy })) }, false);
     made.push(site.id);
   }
   const taken = new Set<string>();
@@ -844,7 +851,7 @@ function dismantle(c: Ctx, id: number, earth?: [number, number, number | null][]
     const owed = p.due?.find((x) => x.id === st.id)?.n ?? 0;
     return { id: st.id, n: st.n - owed };
   });
-  for (const st of [...back, ...p.store, ...p.input]) if (st.n > 0) give(c, st.id, st.n);
+  for (const st of [...back, ...growSpent(rules, p), ...p.store, ...p.input]) if (st.n > 0) give(c, st.id, st.n);
   closeViaduct(s, p);
   s.placed = s.placed.filter((q) => q !== p); // its worker sees that the post is gone and walks home
   // the ground stays flat, unless the placing is being undone
@@ -858,7 +865,7 @@ function dismantle(c: Ctx, id: number, earth?: [number, number, number | null][]
 function depotOf(c: Ctx, id: number) {
   const p = placedOf(c.s, id);
   const def = p && buildOf(c.rules, p.build);
-  if (!p || !def || !p.built || (def.role !== "depot" && def.role !== "workshop" && def.role !== "school" && def.role !== "launchpad" && !def.power?.fuel)) throw new Refusal("no_depot");
+  if (!p || !def || !p.built || (def.role !== "depot" && def.role !== "workshop" && def.role !== "school" && def.role !== "launchpad" && !def.power?.fuel && !def.grows)) throw new Refusal("no_depot");
   if (c.s.player && dist(c.s.player, centerOf(p)) > c.rules.settings.tableReach) throw new Refusal("far", { n: c.rules.settings.tableReach });
   return { p, def };
 }
@@ -869,6 +876,15 @@ function deposit(c: Ctx, id: number, item: string, n: number) {
   if (!itemOf(rules, item) || !finite(n) || n <= 0) throw new Refusal("unknown");
   const have = count(s.inventory, item);
   if (have <= 0) throw new Refusal("not_enough", { item: nameOf(rules, item), need: Math.floor(n), have });
+  if (def.grows) {
+    const put = growDeposit(c, p, item, n, have);
+    if (put > 0) {
+      s.inventory = remove(s.inventory, item, put)!;
+      c.events.push({ type: "deposited", id, item, n: put });
+      return;
+    }
+    if (def.role !== "depot") throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
+  }
   // a generator takes its fuel
   // a workshop takes only its inputs, up to its input stock; a school takes the vials, up to its stock of each colour;
   // a reserve takes anything, up to its capacity
@@ -955,6 +971,7 @@ function tick(c: Ctx, dt: number) {
     stepArms(c, step);
     stepTrains(c, step);
     stepOrder(c, step);
+    stepGrow(c, step);
     stepWorld(c, step); // World systems
     prune(s, rules);
     pruneFlow(s, rules);

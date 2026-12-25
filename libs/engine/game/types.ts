@@ -13,6 +13,8 @@
  */
 
 import type { GroundBack, GroundPlan, GroundTool } from "./terraform.ts";
+import type { GrowAnswer, GrowAsk, GrowsDef, GrowState } from "./growTypes.ts";
+import type { GrowGround } from "./growing.ts";
 import type { CanalPlan } from "./canal.ts";
 import type { Grade, GradeOptions } from "./grade.ts";
 import type { Plot } from "./plot.ts";
@@ -221,6 +223,8 @@ export interface HaulDef {
 }
 
 export interface BuildDef extends WorldBuildDef {
+  /** A growing building (growing.ts): what the player may order to make it larger. */
+  grows?: GrowsDef;
   id: string;
   name: string;
   /** The id of its generator-building config, and of its Voxel Building look (for the page). */
@@ -567,6 +571,8 @@ export interface BuildConfSet {
 
 /** A building put on the map. `built` stays false until the player has held E long enough. */
 export interface Placed extends LifePlaced {
+  /** A growing building: what it has grown, and its order (growing.ts). */
+  grow?: GrowState;
   /** The river tiles under a viaduct, with their level: nothing stands on them. */
   over?: Record<string, number>;
   /** Built beside water: its quarter is the water side (quarters.ts). */
@@ -866,6 +872,8 @@ export interface WorldView {
    * without it a path follows the ground as it is.
    */
   grade?(kind: PathKind, tiles: Point[], s: GameState, opts?: GradeOptions): Grade;
+  /** The land as a growing building reads it (growing.ts). */
+  growLand?(s: GameState): GrowGround;
   /** What a ground tool does on `tiles` (terraform.ts). `level`: a flattening's aim. `keep`: more tiles that never move. */
   ground?(tool: GroundTool, tiles: Point[], s: GameState, level?: number, keep?: (x: number, y: number) => boolean): GroundPlan;
   /** The flat plot of a building on `cells`, turned `r` (plot.ts). With it, the slope is judged here, not by `blocked`. */
@@ -891,6 +899,9 @@ export type Action =
   | WorldAction // fog, parts, villages, towns, launch (worldTypes.ts)
   | LifeAction
   | { type: "move"; x: number; y: number }
+  /** A growing building: its whole order anew, and the generator's answer to `growReady` (growing.ts). */
+  | { type: "growOrder"; id: number; units: { kind: string; n: number }[] }
+  | { type: "grown"; id: number; answer: GrowAnswer }
   /** One gesture of a ground tool (terraform.ts), and its undo. */
   | { type: "ground"; tool: GroundTool; tiles: Point[]; level?: number; coat?: number }
   | ({ type: "groundBack" } & GroundBack)
@@ -970,6 +981,10 @@ export type GameEvent =
   | { type: "built"; id: number; build: string }
   | { type: "dismantled"; id: number; build: string }
   | { type: "groundChanged"; n: number }
+  | { type: "growOrdered"; id: number }
+  | { type: "growReady"; id: number; ask: GrowAsk }
+  | { type: "grown"; id: number }
+  | { type: "growFailed"; id: number; why: "no_room" | "config" }
   | { type: "pathChanged"; on: boolean; n: number; water?: number }
   | { type: "canalChanged"; on: boolean; n: number }
   | { type: "deposited"; id: number; item: string; n: number }
