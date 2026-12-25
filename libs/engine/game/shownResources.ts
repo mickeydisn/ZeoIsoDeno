@@ -3,8 +3,9 @@
  * choice is shared: each view places them its own way). Pure.
  */
 import { growMissing } from "./growing.ts";
-import { extractorOf, planterOf } from "./levels.ts";
+import { capacityOf, extractorOf, planterOf } from "./levels.ts";
 import { buildOf } from "./rules.ts";
+import { storeLines } from "./stacks.ts";
 import { tickedBuilds } from "./tableWork.ts";
 import type { GameState, Placed, Rules, Stack } from "./types.ts";
 import { bedsOf } from "./walking.ts";
@@ -79,4 +80,59 @@ export function recipeBoxes(rules: Rules, s: GameState): RecipeBox[] {
     h.lived += here, h.free += Math.max(0, beds - here);
   }
   return [...boxes.values()].filter((b) => b.items.length || b.homes || b.need.length);
+}
+
+/** One line of a storage's list; `item` null: the total of a storage nothing is chosen in. `dim`: inside, no longer chosen. */
+export interface StoreRow {
+  item: string | null;
+  text: string;
+  dim: boolean;
+}
+
+/** Lines shown of what a storage with nothing chosen holds. */
+const HELD_LINES = 5;
+
+/** The lines of a storage (`places`: its depots, several for a growing one). */
+export function storeRows(rules: Rules, places: readonly Placed[]): StoreRow[] {
+  const all = new Map<string, { have: number; max: number | null }>();
+  for (const p of places) {
+    for (const l of storeLines(rules, p)) {
+      const at = all.get(l.item);
+      if (!at) all.set(l.item, { have: l.have, max: l.max });
+      else at.have += l.have, at.max = at.max === null && l.max === null ? null : (at.max ?? 0) + (l.max ?? 0);
+    }
+  }
+  const lines = [...all].map(([item, l]) => ({ item, ...l }));
+  if (places.some((p) => p.conf?.stacks)) {
+    // the chosen ones in the player's order, then what waits to be taken
+    return [...lines.filter((l) => l.max !== 0), ...lines.filter((l) => l.max === 0 && l.have > 0)]
+      .map((l) => ({ item: l.item, text: l.max ? `${l.have} / ${l.max}` : String(l.have), dim: l.max === 0 }));
+  }
+  const held = lines.filter((l) => l.have > 0).sort((a, b) => b.have - a.have);
+  const total = held.reduce((n, l) => n + l.have, 0), room = places.reduce((n, p) => n + capacityOf(buildOf(rules, p.build), p), 0);
+  const rows: StoreRow[] = held.slice(0, HELD_LINES).map((l) => ({ item: l.item, text: String(l.have), dim: false }));
+  if (total || room) rows.push({ item: null, text: `${total} / ${room}`, dim: false });
+  return rows;
+}
+
+/** One list for each storage that stands (not the sorting arms); `cells`: those of the whole building. */
+export function storeLists(rules: Rules, placed: readonly Placed[]): { p: Placed; cells: Placed["cells"]; rows: StoreRow[] }[] {
+  const depots = new Map<number, Placed[]>();
+  for (const p of placed) {
+    const def = buildOf(rules, p.build);
+    if (!p.built || !def || def.arm || def.role !== "depot") continue;
+    const id = p.part?.of ?? p.id, list = depots.get(id);
+    if (list) list.push(p);
+    else depots.set(id, [p]);
+  }
+  if (!depots.size) return [];
+  const heads = new Map<number, Placed>(), parts = new Map<number, Placed[]>();
+  for (const p of placed) {
+    if (!p.part) heads.set(p.id, p);
+    else if (depots.has(p.part.of)) parts.set(p.part.of, [...parts.get(p.part.of) ?? [], p]);
+  }
+  return [...depots].flatMap(([id, places]) => {
+    const p = heads.get(id) ?? places[0], rows = storeRows(rules, places);
+    return rows.length ? [{ p, cells: parts.has(id) ? [p, ...parts.get(id)!].flatMap((q) => q.cells) : p.cells, rows }] : [];
+  });
 }

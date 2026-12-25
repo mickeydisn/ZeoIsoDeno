@@ -1,6 +1,6 @@
 import { assertEquals } from "@std/assert";
 import { outlineCentre, outlineOf } from "../../iso/pick.ts";
-import { loadMode, madeBy, nextMode, recipeBoxes, savedMode, shownOrHeld, storeShown } from "../shownResources.ts";
+import { loadMode, madeBy, nextMode, recipeBoxes, savedMode, shownOrHeld, storeLists, storeRows, storeShown } from "../shownResources.ts";
 import type { GameState, Placed } from "../types.ts";
 import { rules } from "./helpers.ts";
 
@@ -45,4 +45,27 @@ Deno.test("detail view: a building and its parts make one box, homes count who l
   const boxes = recipeBoxes(rules, s);
   assertEquals(boxes.map((b) => [b.p.id, b.items]), [[1, [post.extractor!.item, other.extractor!.item]], [5, []]]);
   assertEquals(boxes[1].homes, { lived: 1, free: home.houses! - 1 });
+});
+
+Deno.test("list of a storage: chosen items as have / max, what is no longer chosen last and dimmed", () => {
+  const depot = rules.builds.find((b) => b.role === "depot")!.id;
+  const p = building(depot, { store: [{ id: "clay", n: 3 }, { id: "wood", n: 37 }], conf: { stacks: { wood: 3, stone: 1 } } });
+  assertEquals(storeRows(rules, [p]).map((r) => [r.item, r.text, r.dim]), [["wood", "37 / 60", false], ["stone", "0 / 20", false], ["clay", "3", true]]);
+});
+
+Deno.test("list of a storage: nothing chosen, the five biggest then the total; empty, the total alone", () => {
+  const def = rules.builds.find((b) => b.role === "depot" && b.capacity)!;
+  const store = ["a", "b", "c", "d", "e", "f"].map((id, i) => ({ id, n: i + 1 }));
+  const rows = storeRows(rules, [building(def.id, { store })]);
+  assertEquals(rows.map((r) => r.item), ["f", "e", "d", "c", "b", null]);
+  assertEquals(rows.at(-1)!.text, `21 / ${def.capacity}`);
+  assertEquals(storeRows(rules, [building(def.id)]).map((r) => r.text), [`0 / ${def.capacity}`]);
+});
+
+Deno.test("list of a storage: a long choice keeps every line, one list for a building and its parts", () => {
+  const depot = rules.builds.find((b) => b.role === "depot")!.id;
+  const stacks = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`i${i}`, 1]));
+  const at = (id: number, more: Partial<Placed>) => building(depot, { id, cells: [{ x: id, y: 0 }], ...more });
+  const lists = storeLists(rules, [at(1, { conf: { stacks } }), at(2, { part: { of: 1, kind: "k", n: 1 }, store: [{ id: "i0", n: 4 }] })]);
+  assertEquals([lists.length, lists[0].rows.length, lists[0].rows[0].text, lists[0].cells.length], [1, 12, "4 / 20", 2]);
 });
