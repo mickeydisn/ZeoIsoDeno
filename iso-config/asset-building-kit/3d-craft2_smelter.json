@@ -9,8 +9,14 @@
           "weight": 1,
           "assets": [{ "key": "3d-craft2_smelter_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_wall_0_1", "keyR": 0, "h": 1 }]
         },
-        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_wall_1_0", "keyR": 0, "h": 0 }] },
-        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_wall_2_0", "keyR": 0, "h": 0 }] }
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft2_smelter_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_wall_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft2_smelter_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_wall_2_1", "keyR": 0, "h": 1 }]
+        }
       ]
     },
     "door": {
@@ -19,8 +25,14 @@
           "weight": 1,
           "assets": [{ "key": "3d-craft2_smelter_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_door_0_1", "keyR": 0, "h": 1 }]
         },
-        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_door_1_0", "keyR": 0, "h": 0 }] },
-        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_door_2_0", "keyR": 0, "h": 0 }] }
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft2_smelter_door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_door_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft2_smelter_door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_door_2_1", "keyR": 0, "h": 1 }]
+        }
       ]
     },
     "corner": {
@@ -29,8 +41,14 @@
           "weight": 1,
           "assets": [{ "key": "3d-craft2_smelter_corner_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_corner_0_1", "keyR": 0, "h": 1 }]
         },
-        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_corner_1_0", "keyR": 0, "h": 0 }] },
-        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_corner_2_0", "keyR": 0, "h": 0 }] }
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft2_smelter_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_corner_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft2_smelter_corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_corner_2_1", "keyR": 0, "h": 1 }]
+        }
       ]
     },
     "inner-corner": {
@@ -42,8 +60,20 @@
             { "key": "3d-craft2_smelter_inner-corner_0_1", "keyR": 0, "h": 1 }
           ]
         },
-        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_inner-corner_1_0", "keyR": 0, "h": 0 }] },
-        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_inner-corner_2_0", "keyR": 0, "h": 0 }] }
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft2_smelter_inner-corner_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft2_smelter_inner-corner_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft2_smelter_inner-corner_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft2_smelter_inner-corner_2_1", "keyR": 0, "h": 1 }
+          ]
+        }
       ]
     },
     "inside": {
@@ -52,8 +82,14 @@
           "weight": 1,
           "assets": [{ "key": "3d-craft2_smelter_inside_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_inside_0_1", "keyR": 0, "h": 1 }]
         },
-        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_inside_1_0", "keyR": 0, "h": 0 }] },
-        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_inside_2_0", "keyR": 0, "h": 0 }] }
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft2_smelter_inside_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_inside_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft2_smelter_inside_2_0", "keyR": 0, "h": 0 }, { "key": "3d-craft2_smelter_inside_2_1", "keyR": 0, "h": 1 }]
+        }
       ]
     },
     "single": {
@@ -81,8 +117,20 @@
             { "key": "3d-craft2_smelter_single-door_0_1", "keyR": 0, "h": 1 }
           ]
         },
-        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_single-door_1_0", "keyR": 0, "h": 0 }] },
-        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_single-door_2_0", "keyR": 0, "h": 0 }] }
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft2_smelter_single-door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft2_smelter_single-door_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft2_smelter_single-door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft2_smelter_single-door_2_1", "keyR": 0, "h": 1 }
+          ]
+        }
       ]
     },
     "corner-door": {
@@ -94,8 +142,20 @@
             { "key": "3d-craft2_smelter_corner-door_0_1", "keyR": 0, "h": 1 }
           ]
         },
-        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_corner-door_1_0", "keyR": 0, "h": 0 }] },
-        { "weight": 1, "assets": [{ "key": "3d-craft2_smelter_corner-door_2_0", "keyR": 0, "h": 0 }] }
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft2_smelter_corner-door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft2_smelter_corner-door_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft2_smelter_corner-door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft2_smelter_corner-door_2_1", "keyR": 0, "h": 1 }
+          ]
+        }
       ]
     }
   },

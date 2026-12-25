@@ -1,5 +1,5 @@
 /**
- * The growing craft buildings (grow_craft1, grow_craft2): one tile of a workshop. Every kind of workshop has the same
+ * The growing craft buildings (grow_craft1; the workshops of grow_craft2 are halls, craftHall.ts): one tile of a workshop. Every kind of workshop has the same
  * open base (beaten earth, a low kerb where the workshop ends, posts at its corners) and its own things, taken from the
  * single building of the same work and drawn at a tile's scale, so that it is known at a glance. Three looks per tile:
  * the big object of the single building, its stock, its second work; side by side they read as one larger workshop.
@@ -16,6 +16,7 @@ import { barrel, box, cyl, gable, grown, heap, moved, post, sack, trestle, trunk
 import { shadeHollows } from "./rustique.ts";
 import { age1 } from "./age1.ts";
 import { hameau } from "./hameau.ts";
+import { bay, lodge, startBay } from "./craftHall.ts";
 
 /** The look (0 to 2) behind the seed of a tile (generate.ts tileSeed, look seed 1: 7919 + hash % 100000 + v * 104729). */
 const lookOf = (seed: number): number => Math.max(0, Math.floor((seed - 7919) / 104729)) % 3;
@@ -79,55 +80,6 @@ const KINDS: Record<string, [Look, Look, Look]> = {
     (_r, c) => single(age1, "woodpile", 0.9, c, 100),
     (r) => [...[[-0.2, -0.18, "straw"], [0.18, -0.2, "fibre"], [0.02, 0.16, "stone"]].flatMap(([x, y, load]) => [cyl("wicker", 0.1, 0.2, x as number, y as number, 0, 10, 0.16), cyl("wickerDark", 0.17, 0.03, x as number, y as number, 0.18, 10), ...heap([load as string], x as number, y as number, 0.09, 0.09, 4, 0.1, 0.1, r).map((p) => ({ ...p, pos: [p.pos![0], p.pos![1], p.pos![2] + 0.2] as [number, number, number] }))])],
     (r) => [...logs(-0.12, -0.08, 0.5, 3), sack("hide", 0.24, 0.1, 0, 0.2, r), sack("hideB", 0.14, 0.28, 0, 0.17, r), sack("hide", 0.27, -0.16, 0, 0.16, r)],
-  ],
-  // ----- age 2 -----
-  carpenter: [
-    (_r, c) => single(hameau, "charpentier", 0.33, c),
-    () => [...pile((x, z, i) => [box(i % 2 ? "plankPale" : "plank", 0.13, 0.56, 0.05, x, -0.04, z)], -0.06, 4, 3, 0.15, 0.06), ...trunk([0.3, -0.3, 0.07], [0.3, 0.3, 0.07], 0.07, "log", "logCut", 8, 2)],
-    () => [...trestle(-0.2, 0, 0.24, 0.3), ...trestle(0.2, 0, 0.24, 0.3), ...trunk([-0.36, 0, 0.31], [0.36, 0, 0.31], 0.085, "log", "logCut", 8, 2), box("steel", 0.02, 0.3, 0.14, 0.06, 0, 0.34), box("plankPale", 0.5, 0.1, 0.035, 0, 0.3, 0.01), cyl("log", 0.08, 0.16, -0.24, 0.27, 0, 9)],
-  ],
-  ropewalk: [
-    (_r, c) => single(hameau, "cordier", 0.34, c),
-    (r) => [...[[-0.17, -0.14], [0.18, 0.02], [-0.1, 0.22]].flatMap(([x, y]) => [cyl("rope2", 0.15, 0.06, x, y, 0, 12), cyl("fibre", 0.12, 0.05, x, y, 0.06, 12), cyl("dark", 0.05, 0.012, x, y, 0.11, 8)]), ...heap(["fibre", "fibreB"], 0.2, -0.26, 0.1, 0.08, 4, 0.12, 0.1, r)],
-    () => [...moved(turned(trestle(0, 0, 0.36, 0.3), Math.PI / 2), 0, -0.34), ...moved(turned(trestle(0, 0, 0.36, 0.3), Math.PI / 2), 0, 0.34), ...[-0.09, 0, 0.09].map((x) => rod([x, -0.34, 0.37], [x, 0.34, 0.37], 0.022, 0.022, "rope2", 5)), ...gourds(0, 0).map((p) => ({ ...p, pos: [p.pos![0], p.pos![1] + 0.05, p.pos![2]] as [number, number, number] }))],
-  ],
-  stonecutter: [
-    // a tall pale stone being raised under its hoist
-    (_r, c) => [...moved(single(hameau, "tailleur", 0.36, c), 0.05, 0.1), box("cutTop", 0.17, 0.14, 0.62, -0.16, -0.2, 0, 0.3), box("paintOchre", 0.19, 0.16, 0.05, -0.16, -0.2, 0.4, 0.3), rod([-0.38, -0.3, 0], [-0.16, -0.2, 0.9], 0.025, 0.02, "polePale"), rod([0.08, -0.3, 0], [-0.16, -0.2, 0.9], 0.025, 0.02, "polePale")],
-    (r) => [...[[-0.2, -0.16, 0], [0.08, -0.16, 0], [-0.2, 0.08, 0], [0.08, 0.08, 0], [-0.06, -0.16, 0.17], [-0.06, 0.08, 0.17]].flatMap(([x, y, z], i) => [box(i % 2 ? "cut" : "cutB", 0.25, 0.2, 0.16, x, y, z), box("cutTop", 0.21, 0.16, 0.012, x, y, z + 0.16)]), ...stones(0.24, 0.24, r, 4)],
-    (r) => [box("cutB", 0.4, 0.3, 0.26, -0.05, -0.05, 0, 0.3), box("cutTop", 0.26, 0.26, 0.02, 0.01, -0.03, 0.26, 0.3), rod([0.04, 0.02, 0.28], [0.24, 0.2, 0.4], 0.016, 0.016, "steel", 5), box("polePale", 0.12, 0.08, 0.08, 0.25, 0.21, 0.37, 0.4), ...stones(-0.2, 0.24, r, 5), ...heap(["cutTop"], 0.22, -0.24, 0.14, 0.12, 7, 0.05, 0.02, r)],
-  ],
-  engraver: [
-    // a tall painted post board over the table
-    (_r, c) => [...moved(single(hameau, "graveur", 0.36, c), 0.04, 0.1), post(-0.26, -0.26, 0.86, 0.03, "pole"), post(0.1, -0.26, 0.86, 0.03, "pole"), box("paintCream", 0.38, 0.05, 0.5, -0.08, -0.26, 0.32), ...["paintRed", "paintBlue", "paintOchre"].map((role, i) => box(role, 0.3, 0.07, 0.09, -0.08, -0.26, 0.38 + i * 0.15))],
-    () => [...[-0.3, 0.3].flatMap((x) => [post(x, -0.12, 0.34, 0.025, "pole"), post(x, 0.2, 0.34, 0.025, "pole")]), ...[-0.12, 0.2].map((y) => rod([-0.34, y, 0.34], [0.34, y, 0.34], 0.018, 0.018, "polePale", 5)), ...[[-0.17, "paintRed"], [0.04, "paintBlue"], [0.23, "paintOchre"]].flatMap(([x, role]) => [box("barkPale", 0.17, 0.38, 0.03, x as number, 0.04, 0.36), box(role as string, 0.13, 0.06, 0.012, x as number, -0.05, 0.39), box("paintCream", 0.08, 0.08, 0.012, x as number, 0.1, 0.39, 0.8)])],
-    () => [...table(0, -0.05, 0.56, 0.3), ...["paintRed", "paintOchre", "paintBlue", "paintBlack"].flatMap((role, i) => [cyl("clay", 0.045, 0.07, -0.19 + i * 0.125, -0.1, 0.26, 8), cyl(role, 0.034, 0.012, -0.19 + i * 0.125, -0.1, 0.33, 8)]), box("barkPale", 0.3, 0.16, 0.02, 0, 0.04, 0.26, 0.1), ...barks(0.1, 0.28)],
-  ],
-  loom: [
-    (_r, c) => single(hameau, "metier_tisser", 0.33, c),
-    () => pile((x, z, i) => trunk([x, -0.26, 0.08 + z], [x, 0.22, 0.08 + z], 0.08, ["linen", "paintRed", "linenB", "paintBlue"][i % 4], "linenB", 9, 2), 0, 3, 3, 0.17, 0.13),
-    (r) => [...[[-0.2, -0.14, "paintRed"], [0.16, -0.18, "paintBlue"], [-0.02, 0.18, "paintOchre"]].flatMap(([x, y, role]) => [cyl("clayDark", 0.11, 0.17, x as number, y as number, 0, 10, 0.14), cyl(role as string, 0.125, 0.012, x as number, y as number, 0.17, 10)]), post(0.14, 0.22, 0.4, 0.025), post(0.38, 0.22, 0.4, 0.025), rod([0.12, 0.22, 0.4], [0.4, 0.22, 0.4], 0.015, 0.015, "polePale", 5), box("paintRed", 0.09, 0.03, 0.24, 0.2, 0.22, 0.16), box("linen", 0.09, 0.03, 0.2, 0.32, 0.22, 0.2), rock("wool", 0.28, -0.02, 0.06, 0.1, 0.09, 0.08, r, 0.25, 0)],
-  ],
-  kiln: [
-    (_r, c) => single(hameau, "four_briques", 0.46, c),
-    () => [-0.24, -0.08, 0.08, 0.24].flatMap((y, j) => [-0.24, 0, 0.24].map((x, i) => box((i + j) % 2 ? "brickPale" : "clayPale", 0.19, 0.11, 0.07, x, y, 0, 0.05 * (i - j)))),
-    () => [...[0, 1, 2, 3].flatMap((k) => [-0.14, 0.04, 0.22].slice(0, k < 3 ? 3 : 2).map((x, i) => box((i + k) % 2 ? "brick" : "brickB", 0.17, 0.3, 0.075, x, -0.12, k * 0.078))), ...logs(-0.1, 0.24, 0.24, 2)],
-  ],
-  grinder: [
-    (_r, c) => single(hameau, "mortier", 0.46, c),
-    () => [...table(0, -0.14, 0.62, 0.22), ...[-0.2, 0, 0.2].flatMap((x, i) => pot(x, -0.14, 0.8, "gourd", i === 1 ? "soot" : "vialO").map((p) => ({ ...p, pos: [p.pos![0], p.pos![1], p.pos![2] + 0.26] as [number, number, number] }))), ...pot(-0.18, 0.18, 1.5, "gourdB", "soot"), ...pot(0.14, 0.2, 1.3, "gourdG", "soot")],
-    (r) => [cyl("mortarStone", 0.13, 0.2, -0.08, -0.04, 0, 12, 0.19), cyl("soot", 0.15, 0.015, -0.08, -0.04, 0.2, 12), rod([-0.06, -0.02, 0.19], [0.14, 0.1, 0.46], 0.035, 0.025, "polePale", 6), ...heap(["coal", "coalHi"], 0.22, -0.2, 0.12, 0.1, 6, 0.08, 0.08, r), sack("hide", 0.2, 0.26, 0, 0.18, r)],
-  ],
-  tarpit: [
-    // a cauldron slung high over its fire, beside the pit
-    (_r, c) => [...moved(single(hameau, "fosse_goudron", 0.42, c), 0.06, 0.08), ...[[-0.36, -0.3], [0.02, -0.34], [-0.2, -0.02]].map(([x, y]) => rod([x, y, 0], [-0.18, -0.22, 0.86], 0.024, 0.018, "polePale")), cyl("steel", 0.09, 0.17, -0.18, -0.22, 0.28, 10, 0.14), cyl("tar", 0.13, 0.015, -0.18, -0.22, 0.45, 10), rod([-0.18, -0.22, 0.45], [-0.18, -0.22, 0.84], 0.008, 0.008, "rope2", 4), cyl("fire", 0.1, 0.24, -0.18, -0.22, 0, 6, 0.01), cyl("flame", 0.06, 0.17, -0.16, -0.22, 0, 5, 0.005)],
-    () => [...barrel(-0.2, -0.16, 0.28, 0.13), ...barrel(0.14, -0.2, 0.28, 0.13), ...barrel(-0.04, 0.14, 0.28, 0.13), cyl("tar", 0.11, 0.012, -0.2, -0.16, 0.29, 10), cyl("tarHi", 0.11, 0.012, -0.04, 0.14, 0.29, 10), ...pot(0.26, 0.2, 1, "clayDark", "tar")],
-    () => [...logs(-0.14, -0.06, 0.44, 3), cyl("tar", 0.15, 0.015, 0.22, 0.14, 0, 12), cyl("tarHi", 0.07, 0.008, 0.2, 0.12, 0.015, 9), ...pot(0.2, -0.22, 1.1, "clayDark", "tar")],
-  ],
-  smelter: [
-    (_r, c) => single(hameau, "bas_fourneau", 0.46, c),
-    (r) => [...heap(["oreIron", "oreIronHi", "oreIronDark"], -0.16, -0.14, 0.18, 0.15, 9, 0.12, 0.2, r), ...heap(["coal", "coalHi", "coalDark"], 0.18, 0.14, 0.18, 0.15, 9, 0.12, 0.2, r)],
-    () => [...pile((x, z) => [box("ingot", 0.11, 0.3, 0.06, x, -0.16, z), box("ingotB", 0.08, 0.24, 0.01, x, -0.16, z + 0.06)], -0.08, 4, 3, 0.13, 0.072), cyl("log", 0.11, 0.17, 0.08, 0.2, 0, 9), box("soot", 0.24, 0.1, 0.08, 0.08, 0.2, 0.17), box("steel", 0.16, 0.08, 0.02, 0.06, 0.2, 0.25), rod([-0.28, 0.14, 0.02], [-0.1, 0.32, 0.03], 0.018, 0.018, "polePale", 5)],
   ],
 };
 
@@ -199,27 +151,19 @@ function start(shape: TileShape, age: 1 | 2, rng: Rng): Primitive[] {
 }
 
 /** The tile of one worker: the same small home on every tile, so that side by side they read as one each. */
-function worker(age: 1 | 2, v: number): Primitive[] {
+function worker(v: number): Primitive[] {
   const cloth = ["paintRed", "paintOchre", "paintBlue"][v];
-  const home: Primitive[] = age === 1
-    // a hide shelter: a low cone on its poles, its dark way in to the south
-    ? [
-      { shape: "frustum", r0: 0.27, r1: 0.05, h: 0.5, sides: 8, role: "hide", pos: [0, -0.1, 0] },
-      { shape: "frustum", r0: 0.275, r1: 0.22, h: 0.1, sides: 8, role: "hideB", pos: [0, -0.1, 0] },
-      box("dark", 0.14, 0.06, 0.22, 0, 0.14, 0),
-      ...[[-0.06, -0.02], [0.06, 0.01], [0, -0.05]].map(([x, y]) => rod([x, y - 0.1, 0.42], [-x, -y - 0.1, 0.66], 0.012, 0.01, "pole", 4)),
-    ]
-    // a timber lodge: board walls, a steep little roof, a door
-    : [
-      box("wall", 0.46, 0.34, 0.34, 0, -0.12, 0),
-      ...[[-0.23, -0.29], [0.23, -0.29], [-0.23, 0.05], [0.23, 0.05]].map(([x, y]) => post(x, y, 0.36, 0.028, "log")),
-      ...gable("roofWood", "roofWoodB", "woodDark", 0, -0.12, 0.34, 0.56, 0.46, 0.26, 4, 0.035, 0.2),
-      box("dark", 0.13, 0.02, 0.25, -0.06, 0.055, 0),
-    ];
+  // a hide shelter: a low cone on its poles, its dark way in to the south
+  const home: Primitive[] = [
+    { shape: "frustum", r0: 0.27, r1: 0.05, h: 0.5, sides: 8, role: "hide", pos: [0, -0.1, 0] },
+    { shape: "frustum", r0: 0.275, r1: 0.22, h: 0.1, sides: 8, role: "hideB", pos: [0, -0.1, 0] },
+    box("dark", 0.14, 0.06, 0.22, 0, 0.14, 0),
+    ...[[-0.06, -0.02], [0.06, 0.01], [0, -0.05]].map(([x, y]) => rod([x, y - 0.1, 0.42], [-x, -y - 0.1, 0.66], 0.012, 0.01, "pole", 4)),
+  ];
   return [
     ...home,
     // the stool or bench, the apron hung on its peg, the tools
-    ...(age === 1 ? [cyl("log", 0.065, 0.11, -0.24, 0.25, 0, 8), cyl("logCut", 0.06, 0.012, -0.24, 0.25, 0.11, 8)] : logBench(-0.18, 0.25, HAMLET)),
+    cyl("log", 0.065, 0.11, -0.24, 0.25, 0, 8), cyl("logCut", 0.06, 0.012, -0.24, 0.25, 0.11, 8),
     post(0.3, 0.14, 0.36, 0.018, "pole"), box(cloth, 0.11, 0.025, 0.19, 0.3, 0.17, 0.14),
     rod([0.12, 0.3, 0.02], [0.32, 0.34, 0.04], 0.015, 0.015, "polePale", 5), box("stoneTop", 0.05, 0.11, 0.06, 0.32, 0.34, 0.01),
     rod([0.06, 0.37, 0.02], [0.24, 0.24, 0.03], 0.012, 0.012, "pole", 4),
@@ -245,11 +189,17 @@ function make(age: 1 | 2, params: ParamTree, shape: TileShape, ctx: KitContext):
   let s = ctx.seed | 0;
   const rng: Rng = () => ((s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x297a2d39) | 0) >>> 0) / 0x100000000;
   const kind = String(params.kind);
-  const ground = floor(shape, "earth");
   // not shaded: the shading would lose the colours of the plants
   if (kind === "yard") return green(age, lookOf(ctx.seed), rng, ctx);
+  if (age === 2) {
+    // drawn with the way in to the north (the door side of the piece at no turn)
+    const prims = kind === "base" ? startBay() : kind === "worker" ? lodge(lookOf(ctx.seed)) : bay(kind, lookOf(ctx.seed), rng);
+    const door = shape.sides.indexOf("door");
+    return shadeHollows(kind === "base" && door > 0 ? turned(prims, door * (Math.PI / 2)) : prims, 0.3);
+  }
+  const ground = floor(shape, "earth");
   // the start and the workers' homes fill their tile, whatever is beside it
-  if (kind === "worker") return [box("earth", 0.96, 0.96, 0.018, 0, 0, 0), ...shadeHollows(worker(age, lookOf(ctx.seed)), 0.45)];
+  if (kind === "worker") return [box("earth", 0.96, 0.96, 0.018, 0, 0, 0), ...shadeHollows(worker(lookOf(ctx.seed)), 0.45)];
   if (kind === "base") return [box("earth", 1, 1, 0.018, 0, 0, 0), ...shadeHollows(start(shape, age, rng), 0.45)];
   const looks = KINDS[kind] ?? KINDS.slab;
   // a tile alone shows the big object of its trade
@@ -262,14 +212,20 @@ function make(age: 1 | 2, params: ParamTree, shape: TileShape, ctx: KitContext):
 const craft = (age: 1 | 2, first: BuildingArchetype, then: BuildingArchetype): BuildingArchetype => ({
   id: `craft${age}`,
   label: `Growing workshops of age ${age}: a tile of a craft building (kind)`,
-  defaults: { kind: "base", shade: { faceJitter: 0.035, heightAO: 0.18 } },
+  defaults: { kind: "base", items: "", shade: { faceJitter: 0.035, heightAO: 0.18 } },
   palette: { ...then.palette, ...first.palette },
   materials: { ...then.materials, ...first.materials },
   generate: (params, shape, ctx) => make(age, params, shape, ctx),
 });
 
 export const craft1 = craft(1, age1, hameau);
-export const craft2 = craft(2, hameau, age1);
+const yard2 = craft(2, hameau, age1);
+/** Age 2 wears the colours of its timber houses: pale daub between dark beams, warm roofs. */
+export const craft2: BuildingArchetype = {
+  ...yard2,
+  palette: { ...yard2.palette, wall: "#cdb58a", plaster: "#e0d2ae", woodDark: "#5e432e", roofWood: "#a85a3a", roofWoodB: "#96503a", plank: "#a57e50", plankB: "#8f6c44", plankPale: "#c8a46e", stoneDark: "#77766f", tar: "#3a302a", tarHi: "#4a3e34" },
+  materials: { ...yard2.materials, plaster: "plaster", wall: "plaster" },
+};
 
 /** The kinds drawn, "base" apart. */
 export const CRAFT_KINDS = Object.keys(KINDS);
