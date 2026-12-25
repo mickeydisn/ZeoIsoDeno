@@ -65,7 +65,7 @@ export function smokeThings(s: GameState, rules: Rules): SceneSprite[] {
 const footprints = new WeakMap<Placed[], Map<string, Placed>>();
 function builtOn(placed: Placed[]): Map<string, Placed> {
   let found = footprints.get(placed);
-  if (!found) footprints.set(placed, found = new Map(placed.flatMap((p) => p.built ? p.cells.map((c): [string, Placed] => [`${c.x},${c.y}`, p]) : [])));
+  if (!found) footprints.set(placed, found = new Map([...placed].sort((a, b) => Number(!!a.part) - Number(!!b.part)).flatMap((p) => p.built ? p.cells.map((c): [string, Placed] => [`${c.x},${c.y}`, p]) : [])));
   return found;
 }
 
@@ -74,8 +74,11 @@ function builtOn(placed: Placed[]): Map<string, Placed> {
  * its two front sides, each at their own place.
  */
 export function standAt(s: GameState, z: Citizen): { x: number; y: number } {
-  const p = builtOn(s.placed).get(`${Math.round(z.x)},${Math.round(z.y)}`);
-  if (!p) return { x: z.x, y: z.y };
+  let p = builtOn(s.placed).get(`${Math.round(z.x)},${Math.round(z.y)}`);
+  // on a growing building its people stand by their part; its open yards hide nobody
+  const job = p && (p.part || p.grow?.grown.length) ? s.placed.find((q) => q.id === z.job && q.part) : undefined;
+  if (job && (job.part!.of === (p!.part?.of ?? p!.id))) p = job;
+  if (!p || p.grow?.grown.length) return { x: z.x, y: z.y };
   const xs = p.cells.map((c) => c.x), ys = p.cells.map((c) => c.y), x = Math.min(...xs), y = Math.min(...ys);
   const along = (z.id * 0.618) % 1;
   return z.id % 2 ? { x: x + along * (Math.max(...xs) - x), y: y - 0.55 } : { x: x - 0.55, y: y + along * (Math.max(...ys) - y) };
