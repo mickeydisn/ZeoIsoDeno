@@ -1696,6 +1696,7 @@
       "name": "Le sentier damé",
       "text": "La terre est tassée : les habitants marchent 40 % plus vite sur les sentiers.",
       "cost": [{ "id": "bark", "n": 15 }],
+      "age": 2,
       "seconds": 3,
       "effects": { "walk": 0.4 }
     },
@@ -1713,7 +1714,8 @@
       "name": "La brouette",
       "text": "Les porteurs prennent 15 pièces par trajet.",
       "cost": [{ "id": "bark", "n": 20 }, { "id": "soot", "n": 10 }],
-      "needs": ["hotte"],
+      "needs": ["hotte", "terre_cuite"],
+      "age": 2,
       "seconds": 3,
       "effects": { "carry": 15 }
     },

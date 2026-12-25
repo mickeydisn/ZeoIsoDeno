@@ -2,6 +2,7 @@
  * What can be had, age by age: a fixpoint from a new game. Each relation follows what the game code does
  * (state.ts, research.ts, objectives.ts, parts.ts, neighbours.ts, towns.ts, planets.ts).
  */
+import { ageOf } from "../research.ts";
 import type { BuildDef, Condition, Stack } from "../types.ts";
 import type { AnalyzeOptions, Kind, Reach, Rules } from "./types.ts";
 
@@ -42,7 +43,8 @@ function givenOnce(rules: Rules, opts: AnalyzeOptions): Map<string, number> {
 type Ask = (id: string, n: number) => string;
 const asker = (once: Map<string, number>): Ask => (id, n) => n <= (once.get(id) ?? 0) ? key("item", id) : `lasting:${id}`;
 
-export function buildModel(rules: Rules, opts: AnalyzeOptions): Model {
+/** `known`: only these researches may be had (none other opens anything). */
+export function buildModel(rules: Rules, opts: AnalyzeOptions = {}, known?: ReadonlySet<string>): Model {
   const ways = new Map<string, Way[]>();
   const add = (node: string, way: Way) => (ways.get(node) ?? ways.set(node, []).get(node)!).push(way);
   const node = (n: string) => ways.has(n) || ways.set(n, []);
@@ -139,7 +141,7 @@ export function buildModel(rules: Rules, opts: AnalyzeOptions): Model {
     const self = key("unlock", u.id);
     node(self);
     if (u.auto) add(self, { needs: conditionNeeds(rules, u.auto, ask), ...conditionAge(u.auto) });
-    else add(self, { needs: [...(u.needs ?? []).map((n) => key("unlock", n)), ...(u.needsBuilds ?? []).map((b) => key("build", b)), ...ids(u.cost)], age: u.age });
+    else add(self, { needs: [...(u.needs ?? []).map((n) => key("unlock", n)), ...(u.needsBuilds ?? []).map((b) => key("build", b)), ...ids(u.cost)], age: ageOf(rules, u) });
   }
   // a plan of the capsule gives a research at once
   for (const o of rules.orders ?? []) {
@@ -178,6 +180,8 @@ export function buildModel(rules: Rules, opts: AnalyzeOptions): Model {
   for (const o of rules.objectives) {
     add(key("objective", o.id), { needs: [...conditionNeeds(rules, o.when, ask), ...(o.planet ? [`planet:${o.planet}`] : [])], ...conditionAge(o.when) });
   }
+
+  if (known) { for (const u of rules.unlocks) if (!known.has(u.id)) ways.set(key("unlock", u.id), []); }
 
   return { ways, ask, ...fixpoint(rules, ways) };
 }

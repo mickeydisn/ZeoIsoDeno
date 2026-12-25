@@ -1,0 +1,39 @@
+/**
+ * Over the real rules: every research can be paid with what comes before it (its parents, and the age it
+ * belongs to). A missing `needs` shows here.
+ *
+ *   deno test -A apps/game-rules/tests/research_costs_test.ts
+ */
+import { assertEquals } from "@std/assert";
+import { ageOf, ancestorsOf } from "@iso-engine/game/research.ts";
+import { checkRules } from "@iso-engine/game/rules.ts";
+import { buildModel, key } from "@iso-engine/game/rulesAnalysis/reach.ts";
+import type { Rules, UnlockDef } from "@iso-engine/game/types.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+
+const { rules: R } = checkRules(JSON.parse(await readGameText()));
+
+/** The researches an age was reached with: those of the buildings that raise it, and what comes before them. */
+function reachedWith(rules: Rules, age: number): Set<string> {
+  const out = new Set<string>();
+  for (const b of rules.builds.filter((b) => b.ageUp !== undefined && b.ageUp <= age)) {
+    for (const u of rules.unlocks.filter((u) => u.effects.builds?.includes(b.id))) [u.id, ...ancestorsOf(rules, u)].forEach((id) => out.add(id));
+  }
+  return out;
+}
+
+function lacking(u: UnlockDef): string[] {
+  const age = ageOf(R, u), known = new Set([...reachedWith(R, age), ...ancestorsOf(R, u)]);
+  const model = buildModel({ ...R, age }, {}, known);
+  return u.cost.filter((c) => !model.reach.has(model.ask(c.id, c.n))).map((c) => c.id);
+}
+
+Deno.test("research: every cost can be had with what comes before it", () => {
+  const bad = R.unlocks.filter((u) => !u.auto).flatMap((u) => lacking(u).map((id) => `${u.id} (age ${ageOf(R, u)}): ${id}`));
+  assertEquals(bad, []);
+});
+
+Deno.test("research: a research with no age of its own is not left at an earlier age than its file", () => {
+  assertEquals(ageOf(R, R.unlocks.find((u) => u.id === "brouette")!), 2);
+  assertEquals(buildModel(R).reach.has(key("unlock", "brouette")), true);
+});

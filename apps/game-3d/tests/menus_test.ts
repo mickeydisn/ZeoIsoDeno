@@ -8,14 +8,14 @@ import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { say } from "@iso-engine/game/rules.ts";
-import { newGame } from "@iso-engine/game/state.ts";
-import type { UnlockDef } from "@iso-engine/game/types.ts";
+import { newGame, reduce } from "@iso-engine/game/state.ts";
+import type { Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import {
   ACTIONS, defaultKeys, defaultSettings, duplicates, keyLabel, actionOf, capture, refusal, keyWarnings, loadSettings, normalizeSettings, PRESETS, QUALITIES,
   saveSettings, SETTINGS_KEY, type SettingsStore,
 } from "../../../libs/web/gameUi/settings.ts";
 import { keyText } from "../../../libs/web/gameUi/keyTexts.ts";
-import { cardStatus, layoutTree, opensNext, runningProgress, unlockedBy } from "../../../libs/web/gameUi/researchTree.ts";
+import { ageOf, ancestorsOf, cardStatus, directParents, layoutTree, opensNext, parentsOf, placeTree, ROW_MAX, runningProgress, unlockedBy } from "../../../libs/web/gameUi/researchTree.ts";
 import { foundIds, markFound } from "../../../libs/web/gameUi/livre.ts";
 import { TROUVAILLES } from "../../../libs/web/gameUi/livreDonnees.ts";
 
@@ -129,38 +129,72 @@ Deno.test("menus: no key is written by hand in the game view, the menus and the 
     assertEquals(found, null, f);
   }
 });
-const U = (id: string, needs?: string[]): UnlockDef => ({ id, name: id, text: "", cost: [], seconds: 1, effects: {}, needs });
+const U = (id: string, needs?: string[], extra: Partial<UnlockDef> = {}): UnlockDef => ({ id, name: id, text: "", cost: [], seconds: 1, effects: {}, needs, ...extra });
+const tree = (unlocks: UnlockDef[], builds: unknown[] = []) => layoutTree({ unlocks, builds } as unknown as Rules);
 
-Deno.test("arbre : de gauche à droite selon needs, une ligne par carte dans une colonne (règles réelles)", () => {
-  const lay = layoutTree(rules.unlocks);
+Deno.test("arbre : de haut en bas, un bandeau par âge, une carte par case (règles réelles)", () => {
+  const lay = layoutTree(rules);
   const at = (id: string) => lay.nodes.find((n) => n.id === id)!;
   assertEquals(lay.nodes.length, rules.unlocks.length);
-  for (const u of rules.unlocks) for (const need of u.needs ?? []) assert(at(need).col < at(u.id).col, `${need} avant ${u.id}`);
-  assertEquals([at("hotte").col, at("pont").col], [0, 1]);
-  // les mines demandent le charbon et la terre cuite (qui demande le grenier) : elles viennent après eux
-  assert(at("mines").col > at("terre_cuite").col && at("mines").col > at("charbon").col && at("terre_cuite").col > at("grenier").col);
-  assertEquals(at("outils_fer").col, at("mines").col + 1);
-  const seen = new Set<string>();
+  for (const u of rules.unlocks) for (const p of parentsOf(rules, u)) assert(at(p).row < at(u.id).row, `${p} avant ${u.id}`);
+  // the bands follow one another, and each research is in the band of its age
+  lay.bands.forEach((b, i) => assertEquals(b.row, i ? lay.bands[i - 1].row + lay.bands[i - 1].rows : 0));
   for (const n of lay.nodes) {
-    const k = `${n.col}/${n.row}`;
-    assert(!seen.has(k), `deux cartes en ${k}`);
-    seen.add(k);
+    const b = lay.bands.find((x) => x.age === n.age)!;
+    assert(n.row >= b.row && n.row < b.row + b.rows, n.id);
   }
-  assertEquals(lay.links.length, rules.unlocks.reduce((n, u) => n + (u.needs?.length ?? 0), 0));
-  assertEquals(lay.cols, Math.max(...lay.nodes.map((n) => n.col)) + 1);
+  assert(lay.cols <= ROW_MAX);
+  assertEquals(new Set(lay.nodes.map((n) => `${n.row}/${n.col}`)).size, lay.nodes.length);
 });
 
-Deno.test("arbre : une recherche de plus se place seule ; prérequis inconnu, cercle et vide ne cassent rien", () => {
-  const lay = layoutTree([U("a"), U("b", ["a"]), U("c", ["a", "b"]), U("d", ["zzz"])]);
-  const col = (id: string) => lay.nodes.find((n) => n.id === id)!.col;
-  assertEquals([col("a"), col("b"), col("c"), col("d")], [0, 1, 2, 0]); // c après b, d n'a pas de vrai prérequis
-  const cercle = layoutTree([U("a", ["b"]), U("b", ["a"])]);
-  assertEquals(cercle.nodes.length, 2);
-  assert(cercle.cols >= 1 && cercle.cols <= 2);
-  assertEquals(layoutTree([]), { nodes: [], links: [], cols: 0, rows: 0 });
-  // un enfant se met en face de son parent
-  const e = layoutTree([U("a"), U("b"), U("c", ["b"])]);
-  assertEquals(e.nodes.find((n) => n.id === "c")!.row, e.nodes.find((n) => n.id === "b")!.row);
+Deno.test("arbre : cour_artisans vient après les recherches qui ouvrent ses bâtiments", () => {
+  const u = rules.unlocks.find((x) => x.id === "cour_artisans")!;
+  const before = ancestorsOf(rules, u);
+  for (const id of ["tissage", "terre_cuite", "goudron", "mines"]) assert(before.has(id), id);
+  // mines and terre_cuite are already on the way of goudron
+  assertEquals(directParents(rules, u).sort(), ["goudron", "tissage"]);
+});
+
+Deno.test("arbre : a link implied by a longer way is left out ; unknown, circle and empty do not break", () => {
+  const lay = tree([U("a"), U("b", ["a"]), U("c", ["a", "b"]), U("d", ["zzz"])]);
+  assertEquals(lay.links, [{ from: "a", to: "b" }, { from: "b", to: "c" }]);
+  assertEquals(lay.nodes.map((n) => n.row), [0, 1, 2, 0]);
+  assertEquals(tree([U("a", ["b"]), U("b", ["a"])]).nodes.length, 2);
+  assertEquals(tree([]), { nodes: [], links: [], bands: [], cols: 0, rows: 0 });
+  // a wide level wraps
+  assertEquals(tree(Array.from({ length: ROW_MAX + 2 }, (_, i) => U(`u${i}`))).rows, 2);
+});
+
+Deno.test("arbre : links never go through a tile (real rules)", () => {
+  const z = { w: 100, h: 140, gx: 26, gy: 48, title: 30 };
+  const at = placeTree(layoutTree(rules), z);
+  for (const l of at.paths) {
+    let x = 0, y = 0;
+    for (const [, c, a, b] of l.d.matchAll(/([MVH])([\d.-]+)(?:,([\d.-]+))?/g)) {
+      const nx = c === "V" ? x : +a, ny = c === "H" ? y : c === "M" ? +b : +a;
+      if (c !== "M") {
+        for (const p of at.pos.values()) {
+          assert(!(Math.min(x, nx) < p.x + z.w && Math.max(x, nx) > p.x && Math.min(y, ny) < p.y + z.h && Math.max(y, ny) > p.y), `${l.from} > ${l.to}`);
+        }
+      }
+      x = nx, y = ny;
+    }
+  }
+});
+
+Deno.test("arbre : the window and the engine agree on what can start, at every age", () => {
+  const say_ = (c: string) => c;
+  const known = rules.unlocks.map((u) => u.id);
+  for (const age of [1, 2, 3, 5]) {
+    for (const u of rules.unlocks.filter((x) => !x.auto)) {
+      const s = { ...newGame(rules), age, unlocks: known.filter((id) => id !== u.id) };
+      const can = reduce(s, { type: "research", unlock: u.id }, rules).events[0]?.type !== "refused";
+      assertEquals(cardStatus(s, rules, u, say_).canStart, can, `${u.id} at age ${age}`);
+      // one put aside with its pieces goes on whatever the age
+      const kept = { ...s, kept: { [u.id]: { [u.cost[0].id]: 1 } } };
+      if (ageOf(rules, u) > age && !u.needsBuilds) assertEquals(cardStatus(kept, rules, u, say_).canStart, true, u.id);
+    }
+  }
 });
 
 Deno.test("cartes : découverte, en cours, possible, bloquée, avec la raison et ce qui manque", () => {
@@ -177,8 +211,8 @@ Deno.test("cartes : découverte, en cours, possible, bloquée, avec la raison et
   st = cardStatus(run, rules, hotte, say_);
   assertEquals(st.kind, "running");
   assert(st.progress > 0.4 && st.progress < 0.5, String(st.progress)); // (2 + 0,25) / 5 : acc est la part de la leçon en cours
-  const grenier = rules.unlocks.find((u) => u.id === "grenier")!;
-  const other = cardStatus(run, rules, grenier, say_);
+  const cuisson = rules.unlocks.find((u) => u.id === "cuisson")!; // of age 1, as the hotte
+  const other = cardStatus(run, rules, cuisson, say_);
   assertEquals([other.kind, other.canStart], ["possible", true]);
   assertEquals(cardStatus({ ...s, kept: { hotte: { tablet: 2 } } }, rules, hotte, say_).missing, [{ id: "tablet", n: 3 }]);
   assertEquals(cardStatus({ ...s, unlocks: ["hotte"] }, rules, hotte, say_).kind, "known");
@@ -193,7 +227,7 @@ Deno.test("cartes : ce qu'elle débloque, et ce qu'elle ouvre ensuite", () => {
   // (les effets neufs « ores », « fed », « houses »... sont montrés tels quels par unlockedBy : à rédiger côté fenêtre)
   assertEquals(unlockedBy(rules, find("mines")).slice(0, names.length), names);
   assert(unlockedBy(rules, find("hotte")).join().includes("16 cases"));
-  assertEquals(opensNext(rules, "hotte").map((u) => u.id).sort(), ["brouette", "pont"]);
+  assertEquals(opensNext(rules, "hotte").map((u) => u.id).sort(), ["brouette", "grands_gestes", "pont"]);
   // un effet inconnu est montré quand même
   assert(unlockedBy(rules, { ...find("hotte"), effects: { vol: 3 } as never }).includes("vol : 3"));
 });

@@ -11,7 +11,7 @@
 import { crosses } from "./viaduct.ts";
 import type { Ctx } from "./ctx.ts";
 import { createRng } from "../core/rng.ts";
-import { missingBuilds } from "./research.ts";
+import { ageOf, missingBuilds } from "./research.ts";
 import { objectiveOf, orderOf, unlockOf } from "./rules.ts";
 import { perMinute } from "./stats.ts";
 import { OBJECTIVE_LINES, type Condition, type GameState, type ObjectiveDef, type OrderDef, type Rules } from "./types.ts";
@@ -101,7 +101,7 @@ function started(s: GameState, rules: Rules, chain: ObjectiveDef[]): boolean {
   const first = chain[0].when;
   if (chain[0].line !== "grow" || first.type !== "unlocked" || chain.some((o) => s.done.includes(o.id)) || s.unlocks.includes(first.unlock)) return true;
   const u = unlockOf(rules, first.unlock);
-  return !u || (u.age ?? 1) <= s.age && !missingBuilds(s, rules, u).length;
+  return !u || ageOf(rules, u) <= s.age && !missingBuilds(s, rules, u).length;
 }
 
 /** The objectives of a line that are in hand: one, but for the side line "grow" (one per chain that has started). */

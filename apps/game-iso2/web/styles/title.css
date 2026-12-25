@@ -87,6 +87,12 @@
 .zr-price .no b { color: var(--zm-bad); }
 .zr-link { stroke: #7b7b80; stroke-width: 4; }
 .zr-link.on { stroke: var(--zm-ok); }
+.zr-link.anc { stroke: var(--zm-gold); }
+.zr-link.on.anc { stroke: var(--zm-ok); }
+.zr-card.anc { box-shadow: 0 0 0 3px var(--zm-gold); }
+.zr-name, .zr-age { background: #1f1f21; }
+.zr-band { border-color: #4b4b4e; border-radius: 14px; }
+.zr-band.now { border-color: var(--zm-gold); }
 
 /* a screen not high enough for every entry of the title: the menu scrolls under the name */
 @media (min-height: 521px) {

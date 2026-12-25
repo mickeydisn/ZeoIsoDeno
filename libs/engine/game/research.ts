@@ -57,6 +57,53 @@ export function missingBuilds(s: GameState, rules: Rules, u: UnlockDef, known: r
   return u.needsBuilds.filter((id) => !open.has(id));
 }
 
+/**
+ * What comes right before a research: what it `needs`, and for each building it asks for (`needsBuilds`) the
+ * research that opens that building. A building that no research opens adds nothing.
+ */
+export function parentsOf(rules: Rules, u: UnlockDef): string[] {
+  const out = new Set((u.needs ?? []).filter((id) => unlockOf(rules, id)));
+  for (const b of u.needsBuilds ?? []) {
+    const by = rules.unlocks.find((x) => x.effects.builds?.includes(b));
+    if (by) out.add(by.id);
+  }
+  out.delete(u.id);
+  return [...out];
+}
+
+/** Every research that comes before this one (a circle does not hang). */
+export function ancestorsOf(rules: Rules, u: UnlockDef): Set<string> {
+  const out = new Set<string>(), todo = parentsOf(rules, u);
+  while (todo.length) {
+    const id = todo.pop()!;
+    if (out.has(id) || id === u.id) continue;
+    out.add(id);
+    todo.push(...parentsOf(rules, unlockOf(rules, id)!));
+  }
+  return out;
+}
+
+/**
+ * The age a research belongs to, the one rule of the engine and of the window: the latest of its own, of the
+ * earliest building it opens, of the buildings it asks for, and of what comes before it.
+ */
+export function ageOf(rules: Rules, u: UnlockDef): number {
+  const builds = new Map(rules.builds.map((b) => [b.id, b.age ?? 1]));
+  let age = 1;
+  for (const x of [u, ...[...ancestorsOf(rules, u)].map((id) => unlockOf(rules, id)!)]) {
+    const opened = (x.effects.builds ?? []).map((id) => builds.get(id) ?? 1);
+    age = Math.max(age, x.age ?? 1, opened.length ? Math.min(...opened) : 1, ...(x.needsBuilds ?? []).map((id) => builds.get(id) ?? 1));
+  }
+  return age;
+}
+
+/** The age still to reach before this research may start, else 0. One put aside with its pieces goes on whatever the age. */
+export function waitsAge(s: GameState, rules: Rules, u: UnlockDef): number {
+  if (s.kept?.[u.id]) return 0;
+  const age = ageOf(rules, u);
+  return age > s.age ? age : 0;
+}
+
 const buildsRefusal = (rules: Rules, u: UnlockDef, lack: string[]) => new Refusal("needs_first", { name: u.name, need: lack.map((id) => buildOf(rules, id)?.name ?? id).join(", ") });
 
 /** Does a research start now? (its needs are done, and the age is there.) Says why not. */
@@ -65,7 +112,8 @@ function startRefusal(c: Ctx, u: UnlockDef): Refusal | null {
   for (const need of u.needs ?? []) {
     if (!s.unlocks.includes(need)) return new Refusal("needs_first", { name: u.name, need: unlockOf(rules, need)?.name ?? need });
   }
-  if (u.age !== undefined && s.age < u.age) return new Refusal("research_age", { name: u.name, n: u.age });
+  const age = waitsAge(s, rules, u);
+  if (age) return new Refusal("research_age", { name: u.name, n: age });
   const lack = missingBuilds(s, rules, u);
   if (lack.length) return buildsRefusal(rules, u, lack);
   return null;
@@ -122,7 +170,8 @@ export function study(c: Ctx, id: string) {
   if (s.research?.unlock === id || s.studies.includes(id)) throw new Refusal("study_twice", { name: u.name });
   if (!s.research && !s.studies.length) return research(c, id);
   if (s.studies.length >= STUDY_LINE) throw new Refusal("study_full", { n: STUDY_LINE });
-  if (u.age !== undefined && s.age < u.age) throw new Refusal("research_age", { name: u.name, n: u.age });
+  const age = waitsAge(s, rules, u);
+  if (age) throw new Refusal("research_age", { name: u.name, n: age });
   const line = [...s.studies, id];
   const no = lineProblem(s, rules, line);
   if (no) throw no;

@@ -173,6 +173,7 @@
 .zr-links { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .zr-link { fill: none; stroke: #6e6c6a; stroke-width: 3; }
 .zr-link.on { stroke: #8fcf63; }
+.zr-link.on.anc { stroke: #8fcf63; stroke-width: 5; }
 .zr-card { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; cursor: pointer; border: 1px solid #101010; background: #1b1b1b; box-shadow: 0 3px 8px rgba(0, 0, 0, .5); outline: none; }
 .zr-card:hover { filter: brightness(1.18); }
 .zr-card.sel { box-shadow: 0 0 0 3px #ffb54a, 0 3px 12px rgba(0, 0, 0, .6); }
@@ -184,6 +185,21 @@
 .zr-card.blocked .zr-icon { filter: grayscale(.55) brightness(.62); }
 .zr-face em { position: absolute; right: 4px; top: 2px; font: 700 18px "Segoe UI", sans-serif; color: #c9f3a4; text-shadow: 0 1px 2px #000; }
 .zr-face .zm-bar { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 8px; }
+.zr-name { flex: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 2px 4px; text-align: center; font-size: calc(11px * var(--zt, 1)); line-height: 1.3; color: var(--zm-ink); background: #262526; }
+.zr-asks { position: absolute; left: 2px; top: 2px; right: 18px; display: flex; gap: 1px; overflow: hidden; }
+.zr-asks i { flex: 0 1 18px; height: 18px; background: rgba(0, 0, 0, .35) center / contain no-repeat; border-radius: 3px; }
+.zr-asks ~ .zr-icon { top: 20px; }
+.zr-band { position: absolute; left: 0; box-sizing: border-box; border: 2px solid #4a4949; border-radius: 10px; }
+.zr-band.now { border-color: #ffb54a; }
+.zr-band.later { border-style: dashed; background: rgba(0, 0, 0, .22); }
+.zr-age { position: absolute; left: 10px; display: flex; gap: 10px; padding: 2px 8px; white-space: nowrap; background: #262526; border-radius: 6px; color: var(--zm-ink); }
+.zr-age span { color: var(--zm-dim); }
+.zr-age.now span { color: #ffb54a; }
+.zr-card.later { opacity: .7; }
+.zr-tree.focus .zr-card:not(.anc):not(.lit) { opacity: .45; }
+.zr-tree.focus .zr-link:not(.anc) { opacity: .25; }
+.zr-link.anc { stroke: #ffb54a; }
+.zr-card.anc { box-shadow: 0 0 0 2px #ffb54a; }
 .zr-pay { flex: none; display: flex; justify-content: center; gap: 4px; height: 28px; padding: 2px; box-sizing: border-box; background: #353435; border-top: 1px solid #101010; }
 .zr-in { width: 24px; height: 24px; background: center / contain no-repeat; }
 

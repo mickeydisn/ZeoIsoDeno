@@ -1,21 +1,24 @@
 /**
- * L'arbre des recherches, sans page : où chaque carte se place (de gauche à droite selon `needs`),
- * et où en est chaque recherche (découverte, en cours, possible, bloquée). Il se dessine à partir des
+ * L'arbre des recherches, sans page : où chaque carte se place (de haut en bas, un bandeau par âge, les
+ * prérequis au-dessus), par où passent les liens, et où en est chaque recherche. Il se dessine à partir des
  * données : une recherche de plus dans le fichier de règles, et elle a sa carte.
  */
-import { missingBuilds } from "@iso-engine/game/research.ts";
+import { ageOf, ancestorsOf, missingBuilds, parentsOf, waitsAge } from "@iso-engine/game/research.ts";
 import { autoText } from "./autoText.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { currentObjective } from "@iso-engine/game/objectives.ts";
 import { nameOf, unlockOf } from "@iso-engine/game/rules.ts";
 import type { GameState, Rules, Stack, UnlockDef } from "@iso-engine/game/types.ts";
 
+export { ageOf, ancestorsOf, parentsOf };
+
 export interface TreeNode {
   id: string;
-  /** Colonne : 0 pour une recherche sans prérequis, sinon 1 de plus que son prérequis le plus loin. */
-  col: number;
-  /** Ligne (peut être décimale : une recherche se met en face de ses prérequis). */
+  age: number;
+  /** Visual row in the whole tree, from the top. */
   row: number;
+  /** Place across, in tiles (may be a half: each row is centred). */
+  col: number;
 }
 
 export interface TreeLink {
@@ -23,61 +26,170 @@ export interface TreeLink {
   to: string;
 }
 
+export interface TreeBand {
+  age: number;
+  /** First visual row of the band, and how many it has. */
+  row: number;
+  rows: number;
+}
+
 export interface TreeLayout {
   nodes: TreeNode[];
   links: TreeLink[];
+  bands: TreeBand[];
   cols: number;
   rows: number;
 }
 
+/** The most tiles in one row. */
+export const ROW_MAX = 10;
+
+/** The parents to draw: one already implied by a longer way is left out. */
+export function directParents(rules: Rules, u: UnlockDef): string[] {
+  const parents = parentsOf(rules, u);
+  const before = new Map(parents.map((p) => [p, ancestorsOf(rules, unlockOf(rules, p)!)]));
+  return parents.filter((p) => !parents.some((q) => q !== p && before.get(q)!.has(p) && !before.get(p)!.has(q)));
+}
+
+/** The buildings a research asks for that no research opens: shown on its tile, as no link says them. */
+export function looseBuilds(rules: Rules, u: UnlockDef): string[] {
+  return (u.needsBuilds ?? []).filter((b) => !rules.unlocks.some((x) => x.effects.builds?.includes(b)));
+}
+
+/** The research to do first on the way to this one (undefined: nothing comes before it). */
+export function firstToDo(s: GameState, rules: Rules, u: UnlockDef): UnlockDef | undefined {
+  let cur = u;
+  const seen = new Set([u.id]);
+  for (;;) {
+    const next = parentsOf(rules, cur).filter((id) => !s.unlocks.includes(id) && !seen.has(id))
+      .map((id) => unlockOf(rules, id)!).sort((a, b) => ageOf(rules, a) - ageOf(rules, b))[0];
+    if (!next) return cur === u ? undefined : cur;
+    seen.add(next.id);
+    cur = next;
+  }
+}
+
 /**
- * Place les recherches. Les prérequis inconnus sont ignorés, et un cercle (A veut B, B veut A) ne bloque pas :
- * le lien qui ferme le cercle est laissé de côté.
+ * Places the researches: a band per age, in a band one level per step of parents of the same age, a level too
+ * wide on several rows. A few barycentre passes order each level, to cross fewer links. A circle does not hang.
  */
-export function layoutTree(unlocks: readonly UnlockDef[]): TreeLayout {
-  const ids = new Set(unlocks.map((u) => u.id));
-  const parents = new Map<string, string[]>();
-  for (const u of unlocks) parents.set(u.id, [...new Set(u.needs ?? [])].filter((n) => ids.has(n) && n !== u.id));
-  // colonne = chemin le plus long depuis une racine ; `path` sert à couper les cercles
-  const col = new Map<string, number>();
-  const depth = (id: string, path: Set<string>): number => {
-    const known = col.get(id);
+export function layoutTree(rules: Rules): TreeLayout {
+  const unlocks = rules.unlocks;
+  const age = new Map(unlocks.map((u) => [u.id, ageOf(rules, u)]));
+  const parents = new Map(unlocks.map((u) => [u.id, directParents(rules, u)]));
+  const depth = new Map<string, number>();
+  const depthOf = (id: string, path: Set<string>): number => {
+    const known = depth.get(id);
     if (known !== undefined) return known;
     path.add(id);
-    let c = 0;
-    for (const p of parents.get(id) ?? []) {
-      if (path.has(p)) parents.set(id, parents.get(id)!.filter((x) => x !== p)); // le lien qui ferme un cercle
-      else c = Math.max(c, depth(p, path) + 1);
+    let d = 0;
+    for (const p of parents.get(id)!) {
+      if (path.has(p)) parents.set(id, parents.get(id)!.filter((x) => x !== p)); // the link that closes a circle
+      else {
+        const up = depthOf(p, path);
+        if (age.get(p) === age.get(id)) d = Math.max(d, up + 1);
+      }
     }
     path.delete(id);
-    col.set(id, c);
-    return c;
+    depth.set(id, d);
+    return d;
   };
-  for (const u of unlocks) depth(u.id, new Set());
-  const cols = unlocks.length ? Math.max(...col.values()) + 1 : 0;
+  for (const u of unlocks) depthOf(u.id, new Set());
 
-  // lignes : colonne par colonne ; une recherche vise la moyenne de ses prérequis, sans passer sur sa voisine
-  const row = new Map<string, number>();
-  const order = new Map(unlocks.map((u, i) => [u.id, i]));
-  for (let c = 0; c < cols; c++) {
-    const here = unlocks.filter((u) => col.get(u.id) === c);
-    const wish = (id: string) => {
-      const ps = parents.get(id) ?? [];
-      return ps.length ? ps.reduce((n, p) => n + row.get(p)!, 0) / ps.length : Infinity;
-    };
-    here.sort((a, b) => wish(a.id) - wish(b.id) || order.get(a.id)! - order.get(b.id)!);
-    let last = -1;
-    for (const u of here) {
-      const w = wish(u.id);
-      const r = Math.max(last + 1, Number.isFinite(w) ? w : 0);
-      row.set(u.id, r);
-      last = r;
+  const ages = [...new Set(age.values())].sort((a, b) => a - b);
+  const levels = ages.map((a) => {
+    const here = unlocks.filter((u) => age.get(u.id) === a).map((u) => u.id);
+    return Array.from({ length: Math.max(...here.map((id) => depth.get(id)!)) + 1 }, (_, d) => here.filter((id) => depth.get(id) === d));
+  });
+  const all = levels.flat();
+  const cols = Math.min(ROW_MAX, Math.max(0, ...all.map((l) => l.length)));
+  const col = new Map<string, number>();
+  const spread = (level: string[]) => {
+    for (let i = 0; i < level.length; i += ROW_MAX) {
+      const line = level.slice(i, i + ROW_MAX);
+      line.forEach((id, j) => col.set(id, (cols - line.length) / 2 + j));
     }
+  };
+  all.forEach(spread);
+  const children = new Map<string, string[]>(unlocks.map((u) => [u.id, []]));
+  for (const [id, ps] of parents) for (const p of ps) children.get(p)!.push(id);
+  const sort = (level: string[], ties: Map<string, string[]>) => {
+    const wish = new Map(level.map((id) => {
+      const t = ties.get(id)!;
+      return [id, t.length ? t.reduce((n, x) => n + col.get(x)!, 0) / t.length : col.get(id)!];
+    }));
+    level.sort((a, b) => wish.get(a)! - wish.get(b)!);
+    spread(level);
+  };
+  for (let pass = 0; pass < 4; pass++) {
+    for (const level of all) sort(level, parents);
+    for (const level of [...all].reverse()) sort(level, children);
   }
-  const nodes = unlocks.map((u) => ({ id: u.id, col: col.get(u.id)!, row: row.get(u.id)! }));
+  for (const level of all) sort(level, parents);
+
+  const row = new Map<string, number>();
+  let next = 0;
+  const bands = ages.map((a, i) => {
+    const first = next;
+    for (const level of levels[i]) {
+      level.forEach((id, j) => row.set(id, next + Math.floor(j / ROW_MAX)));
+      next += Math.ceil(level.length / ROW_MAX);
+    }
+    return { age: a, row: first, rows: next - first };
+  });
+  const nodes = unlocks.map((u) => ({ id: u.id, age: age.get(u.id)!, row: row.get(u.id)!, col: col.get(u.id)! }));
   const links: TreeLink[] = [];
-  for (const u of unlocks) for (const p of parents.get(u.id) ?? []) links.push({ from: p, to: u.id });
-  return { nodes, links, cols, rows: nodes.length ? Math.max(...nodes.map((n) => n.row)) + 1 : 0 };
+  for (const u of unlocks) for (const p of parents.get(u.id)!) links.push({ from: p, to: u.id });
+  return { nodes, links, bands, cols, rows: next };
+}
+
+/** Sizes in pixels: a tile, the gaps around it, and the title strip of a band. */
+export interface TreeSizes {
+  w: number;
+  h: number;
+  gx: number;
+  gy: number;
+  title: number;
+}
+
+/** The layout in pixels. A link goes through the gaps only, never through a tile. */
+export function placeTree(lay: TreeLayout, z: TreeSizes) {
+  const width = Math.max(1, lay.cols) * (z.w + z.gx) + z.gx;
+  const pos = new Map<string, { x: number; y: number; row: number }>();
+  const bands: { age: number; y: number; height: number }[] = [];
+  let y = 0;
+  for (const b of lay.bands) {
+    const top = y + z.title + z.gy / 2;
+    for (const n of lay.nodes) {
+      if (n.age === b.age) pos.set(n.id, { x: z.gx + n.col * (z.w + z.gx), y: top + (n.row - b.row) * (z.h + z.gy), row: n.row });
+    }
+    const height = z.title + b.rows * (z.h + z.gy);
+    bands.push({ age: b.age, y, height });
+    y += height + z.gy / 4;
+  }
+  const taken: number[][] = Array.from({ length: lay.rows }, () => []);
+  for (const p of pos.values()) taken[p.row].push(p.x);
+  // one lane per source in each gap, so two links that share a gap stay apart
+  const lanes = new Map<number, string[]>();
+  const lane = (gap: number, from: string) => {
+    const list = lanes.get(gap) ?? lanes.set(gap, []).get(gap)!;
+    if (!list.includes(from)) list.push(from);
+    return (list.indexOf(from) % 5 - 2) * z.gy / 12;
+  };
+  const paths = lay.links.flatMap(({ from, to }) => {
+    const a = pos.get(from)!, b = pos.get(to)!;
+    if (b.row <= a.row) return [];
+    const x1 = a.x + z.w / 2, y1 = a.y + z.h, x2 = b.x + z.w / 2, y2 = b.y;
+    const into = y2 - z.gy / 2 + lane(b.row, from);
+    if (b.row === a.row + 1) return [{ from, to, d: `M${x1},${y1} V${into} H${x2} V${y2}` }];
+    const between = taken.slice(a.row + 1, b.row).flat();
+    const free = (x: number) => between.every((left) => x <= left - 3 || x >= left + z.w + 3);
+    const across = [x1, x2, z.gx / 2, ...between.flatMap((left) => [left - z.gx / 2, left + z.w + z.gx / 2])].filter(free)
+      .sort((p, q) => Math.abs(p - x1) + Math.abs(p - x2) - Math.abs(q - x1) - Math.abs(q - x2))[0];
+    const out = y1 + z.gy / 2 + lane(a.row + 1, from);
+    return [{ from, to, d: `M${x1},${y1} V${out} H${across} V${into} H${x2} V${y2}` }];
+  });
+  return { width, height: Math.max(0, y - z.gy / 4), pos, bands, paths };
 }
 
 // ---------- où en est une recherche ----------
@@ -117,8 +229,9 @@ export function cardStatus(
     const done = u.cost.reduce((n, c) => n + (run.fed[c.id] ?? 0), 0), need = u.cost.reduce((n, c) => n + c.n, 0);
     return { kind: "running", reason: "", missing, have, canStart: false, progress: need ? Math.min(1, (done + Math.min(1, run.acc)) / need) : 1 };
   }
-  // the same rule as the engine: a research that says its age waits for it
-  if (u.age !== undefined && u.age > s.age) return { kind: "blocked", reason: say("ui_opens_age", { n: u.age }), missing, have, canStart: false, progress: 0 };
+  // the same rule as the engine (research.ts)
+  const later = waitsAge(s, rules, u);
+  if (later) return { kind: "blocked", reason: say("ui_opens_age", { n: later }), missing, have, canStart: false, progress: 0 };
   // a production milestone comes by itself: never a button
   if (u.auto) return { kind: "blocked", reason: autoText(u, s, rules), missing: [], have, canStart: false, progress: 0 };
   const first = (u.needs ?? []).find((n) => !s.unlocks.includes(n) && unlockOf(rules, n));
@@ -131,17 +244,6 @@ export function cardStatus(
     return { kind: "blocked", reason: say("needs_first", { name: u.name, need }), missing, have, canStart: false, progress: 0 };
   }
   return { kind: "possible", reason: "", missing, have, canStart: true, progress: 0 };
-}
-
-/**
- * The age a research belongs to: its own, that of what it needs, and that of the earliest building it opens (many
- * researches of the later age files say no age of their own).
- */
-export function ageOf(rules: Rules, u: UnlockDef, seen = new Set<string>()): number {
-  seen.add(u.id);
-  const opened = (u.effects.builds ?? []).map((id) => rules.builds.find((b) => b.id === id)?.age ?? 1);
-  const needs = (u.needs ?? []).map((id) => unlockOf(rules, id)).filter((n) => !!n && !seen.has(n.id)).map((n) => ageOf(rules, n!, seen));
-  return Math.max(u.age ?? 1, opened.length ? Math.min(...opened) : 1, ...needs);
 }
 
 /** Ce que la recherche débloque, en phrases courtes (les bâtiments par leur nom). */
@@ -182,7 +284,7 @@ export function nextUseful(s: GameState, rules: Rules, say: (code: string, vars?
 
 /** Les recherches qui s'ouvrent après celle-ci. */
 export function opensNext(rules: Rules, id: string): UnlockDef[] {
-  return rules.unlocks.filter((u) => (u.needs ?? []).includes(id));
+  return rules.unlocks.filter((u) => parentsOf(rules, u).includes(id));
 }
 
 /** Avancement de la recherche en cours (de 0 à 1) et son nom, ou null. */

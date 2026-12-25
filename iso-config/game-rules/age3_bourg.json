@@ -732,7 +732,7 @@
       "name": "L'alchimiste",
       "text": "Le métal se verse dans une fiole : les grands savoirs en ont besoin.",
       "cost": [{ "id": "bark", "n": 35 }, { "id": "soot", "n": 35 }],
-      "needs": ["cuivre"],
+      "needs": ["cuivre", "tissage"],
       "seconds": 3,
       "effects": { "builds": ["scriptorium"] }
     },
