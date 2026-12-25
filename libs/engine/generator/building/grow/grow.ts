@@ -163,7 +163,8 @@ type Unit = GrowAsk["units"][number];
 
 const layerOfTile = (kit: Kit, t: Tile) => tileLayer(kit.defs.get(t.name)!);
 /** The layers placed one chosen cell at a time (the court, the houses round it); the others grow as the graph draws them. */
-const HOUSE_LAYERS = ["H", "H2"];
+/** Every layer but the court, the fence and the open ground is a part of the house: rooms, wings, workshops. */
+const isHouse = (layer = "") => !["", "FP", "F", "X", "0"].includes(layer);
 const YARD = "FP";
 const YARD_TILE = "YardIn";
 /** Rooms side by side before the next house starts a tile further. */
@@ -195,7 +196,7 @@ function worth(kit: Kit, tiles: readonly Tile[], layers: Map<string, string>, x:
     const l = layers.get(`${x + dx},${y + dy}`);
     if (!l) return;
     if (l === YARD) yard8++, i < 4 && yard4++;
-    else if (i < 4 && HOUSE_LAYERS.includes(l)) house4++;
+    else if (i < 4 && isHouse(l)) house4++;
   });
   const seen = fresh ? 12 : 0;
   if (target === YARD) {
@@ -224,7 +225,7 @@ function blockSize(layers: Map<string, string>, x: number, y: number): number {
     const [a, b] = k.split(",").map(Number);
     for (const [dx, dy] of AROUND.slice(0, 4)) {
       const n = `${a + dx},${b + dy}`;
-      if (HOUSE_LAYERS.includes(layers.get(n) ?? "") && block.size <= 2 * BLOCK) block.add(n);
+      if (isHouse(layers.get(n)) && block.size <= 2 * BLOCK) block.add(n);
     }
   }
   return block.size;
@@ -293,7 +294,7 @@ function walkUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, 
  * with a tile elsewhere is preferred, so the order is seen.
  */
 function growUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, seed: number, n: number, shown: Set<string> | null): Tile[] {
-  const chosen = unit.target === YARD ? kit.defs.has(YARD_TILE) : HOUSE_LAYERS.includes(unit.target);
+  const chosen = unit.target === YARD ? kit.defs.has(YARD_TILE) : isHouse(unit.target);
   const aimed = (tiles: Tile[]) => tiles.filter((t) => layerOfTile(kit, t) === unit.target).length;
   const outside = (tiles: Tile[]) => Number(!!shown && tiles.some((t) => !shown.has(at(t))));
   let best: Tile[] = [];

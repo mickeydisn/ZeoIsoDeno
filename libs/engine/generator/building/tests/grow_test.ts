@@ -3,7 +3,10 @@ import { assert, assertEquals } from "@std/assert";
 import type { GrowAnswer, GrowAsk, GrowState } from "../../../game/growTypes.ts";
 import { grow } from "../grow/grow.ts";
 import { layoutOf } from "../grow/layout.ts";
-import { BUILDINGS } from "./buildings.ts";
+import { assetLabelIndex, itemAsset } from "../../../asset/assetLabel.ts";
+import type { TypeAssetGroupConfig } from "../../../asset/sheetConfig.ts";
+import { tileLayer } from "../config/model.ts";
+import { BUILDINGS, readConf } from "./buildings.ts";
 
 const CONFIGS = ["grow_timber", "grow_stone", "grow_colombage"];
 const unit = (target: string, steps: number, bias: "reach" | "radial" = "reach") => ({ target, bias, targetFirst: true, steps });
@@ -87,6 +90,27 @@ Deno.test("grow: the court is one piece, and an order shows outside what was sho
         for (const n of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`]) if (court.has(n)) reached.add(n);
       }
       assertEquals(reached.size, court.size, `${id} ${seed}`);
+    }
+  }
+});
+
+/** The layers a building can be asked to grow: all but the court and what only closes it. */
+const partsOf = (id: string) => [...new Set(BUILDINGS[id].listFaceKey.map((t) => tileLayer(t)))].filter((l) => !["", "X", "0", "F"].includes(l));
+const WORKING = Object.keys(BUILDINGS).filter((id) => id.startsWith("grow_"));
+
+Deno.test("grow: every picture a grown building is drawn with is in the asset sheets", () => {
+  const labels = new Map(assetLabelIndex(Object.values(readConf("asset-manager")) as TypeAssetGroupConfig[]).map((l) => [l.label, l]));
+  for (const id of WORKING) {
+    const parts = partsOf(id).filter((l) => l !== "FP");
+    for (let seed = 1; seed <= 4; seed++) {
+      const units = [FP, FP, ...parts.map((l) => unit(l, 2)), FP, ...parts.map((l) => unit(l, 2))];
+      const a = ok(grow(BUILDINGS[id], ask(seed, units, { config: id, reach: 12 })));
+      for (const t of layoutOf(BUILDINGS[id], a.names, a.grown, a.closed)) {
+        for (const { key } of t.items) {
+          const dir = /_(NE|NW|SW|SE)(?=#|$)/.exec(key)?.[1];
+          assert(labels.get(itemAsset(key))?.cells[dir ?? "NE"], `${id} ${seed}: no picture for ${key}`);
+        }
+      }
     }
   }
 });
