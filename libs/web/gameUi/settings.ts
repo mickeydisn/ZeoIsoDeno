@@ -17,6 +17,7 @@ export type WoodStyle = typeof WOOD_STYLES[number];
 export const SETTINGS_KEY = "zeoiso-reglages";
 export const SETTINGS_VERSION = 1;
 
+import type { DetailMode } from "@iso-engine/game/shownResources.ts";
 import { FPS_LIMITS, type FpsLimit } from "@iso-engine/core/pace.ts";
 
 // ---------- la qualité ----------
@@ -104,8 +105,8 @@ export const ACTIONS: readonly ActionDef[] = [
 export const FIXED_KEYS = { close: "Escape" } as const;
 /** Held: the detail view. Not a key the player can move (the browser keeps Alt for itself). */
 export const DETAIL_KEYS: readonly string[] = ["AltLeft", "AltRight"];
-/** `stays`: the page turns the detail view on and off with Alt, instead of holding it (Iso game 2). `on`: it is shown, for the maps. */
-export const detailMode = { stays: false, on: false };
+/** `stays`: the page turns the detail view on and off with Alt, instead of holding it (Iso game 2). `mode`: what that page shows, for the views. */
+export const detailMode: { stays: boolean; mode: DetailMode } = { stays: false, mode: "off" };
 export const ARROWS: readonly string[] = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 
 /** Pourquoi cette touche ne peut pas servir à une action ("" : elle peut). */

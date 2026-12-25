@@ -1,5 +1,6 @@
 /** What a button or a key of the player does to the world. input.ts sends them from the page; a test calls them. */
 import { count } from "@iso-engine/game/inventory.ts";
+import { loadMode, nextMode, savedMode } from "@iso-engine/game/shownResources.ts";
 import type { Placed, Point } from "@iso-engine/game/types.ts";
 import { hasExtras, padGoods } from "../build/buildingExtras.ts";
 import { hasWindow } from "../machine.ts";
@@ -20,16 +21,16 @@ export type PlayKey = KeyPress & { shiftKey?: boolean; altKey?: boolean; repeat?
 const DETAILS_KEY = "zeoiso-vue-reglages";
 
 export class Controls {
-  /** The detail view is on (Alt held; `detailMode.stays`: pressed once). */
+  /** The detail view is on (Alt held; `detailMode.stays`: `detailMode.mode` is not off). */
   details = false;
-  /** Alt is down and nothing else happened: letting it go turns the view on or off. */
+  /** Alt is down and nothing else happened: letting it go passes to the next view. */
   private altAlone = false;
   /** What the next click on the ground places (a prefab, a saved plan). */
   armed: ((x: number, y: number) => void) | null = null;
 
   constructor(private play: PlayController) {
-    if (detailMode.stays && globalThis.localStorage) this.details = gameStore().getItem(DETAILS_KEY) === "1";
-    detailMode.on = this.details;
+    detailMode.mode = detailMode.stays && globalThis.localStorage ? loadMode(gameStore().getItem(DETAILS_KEY)) : "off";
+    this.details = detailMode.mode !== "off";
   }
 
   /** Alt served for something else (a click, the page left): it does not turn the view. */
@@ -38,8 +39,9 @@ export class Controls {
   }
 
   private turnDetails(): void {
-    detailMode.on = this.details = !this.details;
-    if (globalThis.localStorage) gameStore().setItem(DETAILS_KEY, this.details ? "1" : "0");
+    detailMode.mode = nextMode(detailMode.mode);
+    this.details = detailMode.mode !== "off";
+    if (globalThis.localStorage) gameStore().setItem(DETAILS_KEY, savedMode(detailMode.mode));
   }
 
   /** The next click on the ground calls `place`; `label` says what it places. */

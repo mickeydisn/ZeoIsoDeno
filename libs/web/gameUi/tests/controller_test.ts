@@ -171,7 +171,7 @@ Deno.test("the detail view lasts as long as Alt is held", async () => {
   assertEquals(g.screen.log.some(([n]) => n === "detail"), false);
 });
 
-Deno.test("Iso game 2: Alt pressed alone turns the detail view on, then off", async () => {
+Deno.test("Iso game 2: Alt pressed alone goes round the three views of the detail", async () => {
   detailMode.stays = true;
   try {
     const { g } = await rich(), c = g.play.controls, alt = { code: "AltLeft", key: "Alt" };
@@ -180,15 +180,18 @@ Deno.test("Iso game 2: Alt pressed alone turns the detail view on, then off", as
     assertEquals(c.details, true);
     c.release({ x: 0, y: 0 });
     assertEquals(c.details, true);
+    assertEquals(detailMode.mode, "stores");
     tap(() => c.keyDown({ ...alt, repeat: true }));
-    assertEquals(c.details, false);
+    assertEquals([c.details, detailMode.mode], [true, "recipes"]);
+    tap();
+    assertEquals([c.details, detailMode.mode], [false, "off"]);
     // used for something else: another key, a click, the page left (Alt+Tab)
     tap(() => c.keyDown({ code: "Tab", key: "Tab" }));
     tap(() => c.altUsed());
     tap(() => c.release());
     assertEquals(c.details, false);
   } finally {
-    detailMode.stays = detailMode.on = false;
+    detailMode.stays = false, detailMode.mode = "off";
   }
 });
 

@@ -158,7 +158,7 @@ export class TurnedMap {
       g.stroke();
     }
     g.setLineDash([]);
-    if (detailMode.stays && detailMode.on && this.view.k >= ICONS_FROM) this.drawResources(g, state, rules);
+    if (detailMode.stays && detailMode.mode !== "off" && this.view.k >= ICONS_FROM) this.drawResources(g, state, rules, detailMode.mode);
     const things = thingsOf(data), taken: { x: number; y: number; half: number }[] = [];
     for (const t of things) drawSign(g, t.kind, this.on(t), t.color, t.id === this.tip ? 1.3 : 1);
     // the people of the towns, once their streets can be told apart
@@ -180,17 +180,18 @@ export class TurnedMap {
   }
 
   /** As the detail view of the world (Alt): in each building, the pictures of its resources. */
-  private drawResources(g: CanvasRenderingContext2D, state: GameState, rules: Rules): void {
+  private drawResources(g: CanvasRenderingContext2D, state: GameState, rules: Rules, mode: "stores" | "recipes"): void {
     const side = Math.round(Math.max(14, Math.min(24, this.view.k * 2))), mid = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length + 0.5;
-    for (const { p, items } of goodsOf(state.placed, rules)) {
+    for (const { p, items } of goodsOf(state.placed, rules, mode)) {
       const at = isShaped(p) ? middleTile(p.cells) : null;
       const c = this.on(at ? { x: at.x + 0.5, y: at.y + 0.5 } : { x: mid(p.cells.map((q) => q.x)), y: mid(p.cells.map((q) => q.y)) });
       items.forEach((item, i) => {
         let img = icons.get(item);
         if (!img) icons.set(item, img = Object.assign(new Image(), { src: iconUrl(item) }));
         const x = c.x + (i - (items.length - 1) / 2) * side - side / 2, y = c.y - side / 2;
-        g.fillStyle = "rgba(20, 20, 20, 0.75)";
+        g.fillStyle = mode === "stores" ? "rgba(20, 20, 20, 0.75)" : "#efe0bb";
         g.fillRect(x, y, side, side);
+        if (mode === "recipes") (g.strokeStyle = "#8a6a3a", g.lineWidth = 1, g.strokeRect(x + 0.5, y + 0.5, side - 1, side - 1));
         if (img.complete && img.naturalWidth) g.drawImage(img, x + 1, y + 1, side - 2, side - 2);
       });
     }

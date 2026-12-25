@@ -6,7 +6,7 @@ import { normalizeConfig } from "@iso-engine/generator/building/config/normalize
 import { layoutOf, walkableOf } from "@iso-engine/generator/building/grow/layout.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { GrowCell } from "@iso-engine/game/growTypes.ts";
-import { shownOrHeld } from "@iso-engine/game/shownResources.ts";
+import { madeBy, storeShown } from "@iso-engine/game/shownResources.ts";
 import type { Placed, Point, Rules } from "@iso-engine/game/types.ts";
 
 const configs = new Map<string, BuildingConfig>();
@@ -73,11 +73,12 @@ export function outlineOf(cells: readonly Point[]): [number, number, number, num
 }
 
 /** The resources to show, once for each building: those of its parts are its own. */
-export function goodsOf(placed: readonly Placed[], rules: Rules): { p: Placed; items: string[] }[] {
-  const out = new Map(placed.filter((p) => !p.part).map((p) => [p.id, { p, items: shownOrHeld(rules, p) }]));
+export function goodsOf(placed: readonly Placed[], rules: Rules, mode: "stores" | "recipes"): { p: Placed; items: string[] }[] {
+  const shown = mode === "stores" ? storeShown : madeBy;
+  const out = new Map(placed.filter((p) => !p.part).map((p) => [p.id, { p, items: shown(rules, p).slice(0, 3) }]));
   for (const q of placed) {
     const of = q.part && out.get(q.part.of);
-    if (of) of.items = [...new Set([...of.items, ...shownOrHeld(rules, q)])].slice(0, 3);
+    if (of) of.items = [...new Set([...of.items, ...shown(rules, q)])].slice(0, 3);
   }
   return [...out.values()].filter((b) => b.items.length && b.p.cells.length);
 }

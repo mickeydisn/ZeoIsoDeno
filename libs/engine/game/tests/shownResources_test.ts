@@ -1,7 +1,7 @@
 import { assertEquals } from "@std/assert";
 import { outlineCentre, outlineOf } from "../../iso/pick.ts";
-import { shownOrHeld } from "../shownResources.ts";
-import type { Placed } from "../types.ts";
+import { loadMode, madeBy, nextMode, recipeBoxes, savedMode, shownOrHeld, storeShown } from "../shownResources.ts";
+import type { GameState, Placed } from "../types.ts";
 import { rules } from "./helpers.ts";
 
 const building = (build: string, more: Partial<Placed> = {}) => ({ build, built: true, store: [], input: [], ...more }) as unknown as Placed;
@@ -22,4 +22,27 @@ Deno.test("the icon goes in the middle of what is drawn", () => {
   // 4 x 4 squares of 8 px, the lower half full
   const cell = { cw: 32, ch: 32 } as Parameters<typeof outlineOf>[0];
   assertEquals(outlineCentre(outlineOf(cell, 8, 4, Array.from({ length: 16 }, (_, i) => i < 8 ? 0 : 255))), [16, 24]);
+});
+
+Deno.test("detail view: Alt goes round three views, an old saved \"1\" is still one of them", () => {
+  assertEquals([nextMode("off"), nextMode("stores"), nextMode("recipes")], ["stores", "recipes", "off"]);
+  assertEquals([null, "0", "1", "2", "x"].map(loadMode), ["off", "off", "stores", "recipes", "off"]);
+  assertEquals(loadMode(savedMode("recipes")), "recipes");
+});
+
+Deno.test("detail view: storages keep, the others make", () => {
+  const depot = rules.builds.find((b) => b.role === "depot")!.id, post = rules.builds.find((b) => b.extractor)!;
+  const store = [{ id: "stone", n: 9 }];
+  assertEquals([storeShown(rules, building(depot, { store })), madeBy(rules, building(depot, { store }))], [["stone"], []]);
+  assertEquals([storeShown(rules, building(post.id, { store })), madeBy(rules, building(post.id, { store }))], [[], [post.extractor!.item]]);
+});
+
+Deno.test("detail view: a building and its parts make one box, homes count who lives there and the free beds", () => {
+  const post = rules.builds.find((b) => b.extractor)!, other = rules.builds.find((b) => b.extractor && b.extractor.item !== post.extractor!.item)!;
+  const home = rules.builds.find((b) => b.houses)!;
+  const at = (id: number, build: string, of?: number) => building(build, { id, cells: [{ x: id, y: 0 }], ...(of ? { part: { of, kind: "k", n: 1 } } : {}) });
+  const s = { placed: [at(1, "slab"), at(2, post.id, 1), at(3, other.id, 1), at(4, post.id, 1), at(5, home.id)], citizens: [{ home: 5 }], unlocks: [] } as unknown as GameState;
+  const boxes = recipeBoxes(rules, s);
+  assertEquals(boxes.map((b) => [b.p.id, b.items]), [[1, [post.extractor!.item, other.extractor!.item]], [5, []]]);
+  assertEquals(boxes[1].homes, { lived: 1, free: home.houses! - 1 });
 });
