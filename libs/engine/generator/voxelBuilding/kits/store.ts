@@ -12,8 +12,9 @@ import { basket } from "./age1More.ts";
 import { log, rock, rod } from "./camp.ts";
 import { lookOf } from "./craft.ts";
 import { path, roof, wellCanopy } from "./craftHouse.ts";
+import { sub } from "../../../asset/voxelEnv/params.ts";
 import { farm2 } from "./farm.ts";
-import { barrel, box, cyl, moved, sack, turned, type Rng } from "./hameauOutils.ts";
+import { barrel, box, cyl, gable, ladder, moved, post, sack, trunk, turned, type Rng } from "./hameauOutils.ts";
 import { harvest } from "./harvest.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 
@@ -155,57 +156,87 @@ function store1(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, 
 
 // ---------- age 2 ----------
 
-const FLOOR = 0.36, TOP = 0.92;
+const FLOOR = 0.34, TOP = 1.14, PITCH = 0.82, CAP = 0.95;
 
-/** A staddle stone: its foot and its wide cap. */
-const staddle = (x: number, y: number): Primitive[] => [cyl("stoneMid", 0.075, FLOOR - 0.1, x, y, 0, 8, 0.05), cyl("stonePale", 0.11, 0.045, x, y, FLOOR - 0.11, 9, 0.09)];
+/** A log stilt under the floor and the flat stone that stops the rats (the grenier's). */
+const stilt = (x: number, y: number): Primitive[] => [post(x, y, FLOOR, 0.05, "log", 7), cyl("stoneTop", 0.1, 0.035, x, y, FLOOR - 0.11, 8)];
 
-const crate = (x: number, y: number, z: number, s: number): Primitive[] => [box("wSawn", s, s, s * 0.85, x, y, z), box("wTimber", s * 1.04, s * 1.04, 0.022, x, y, z + s * 0.85), box("wTimber", s * 1.03, 0.025, s * 0.85, x, y - s / 2, z)];
-
-/** What waits under the floor, along N. */
-const UNDER: ((rng: Rng) => Primitive[])[] = [
-  (r) => [sack("linen", -0.2, -0.57, 0, 0.17, r), sack("fibre", 0.01, -0.6, 0, 0.15, r), sack("linen", -0.1, -0.58, 0.17, 0.13, r)],
-  () => [...barrel(-0.14, -0.57, 0.28, 0.11), ...barrel(0.14, -0.58, 0.28, 0.11)],
-  () => [...crate(-0.1, -0.58, 0, 0.2), ...crate(0.14, -0.57, 0, 0.16), ...crate(-0.08, -0.58, 0.19, 0.14)],
+/** A great pillar of the hall: on its stone base, two painted rings, its carved head. */
+const pillar = (x: number, y: number): Primitive[] => [
+  cyl("stoneTop", 0.1, 0.07, x, y, 0, 8), post(x, y, TOP, 0.062, "logC", 8), cyl("paintRed", 0.078, 0.07, x, y, 0.5, 8), cyl("paintOchre", 0.078, 0.055, x, y, 0.72, 8),
+  box("woodDark", 0.16, 0.16, 0.13, x, y, TOP - 0.13),
 ];
 
-/** The slatted wall of the raised store, along N; `door`: its loading door and ramp. */
-function slats(door: boolean): Primitive[] {
+const crate = (x: number, y: number, z: number, s: number): Primitive[] => [box("plankPale", s, s, s * 0.85, x, y, z), box("woodDark", s * 1.04, s * 1.04, 0.022, x, y, z + s * 0.85), box("woodDark", s * 1.03, 0.025, s * 0.85, x, y - s / 2, z)];
+
+/** What waits on the floor of an open bay, along N. */
+const GOODS: ((rng: Rng) => Primitive[])[] = [
+  (r) => [sack("fibre", -0.2, -0.36, FLOOR, 0.19, r), sack("fibreB", 0.02, -0.38, FLOOR, 0.17, r), sack("fibre", -0.1, -0.36, FLOOR + 0.19, 0.15, r), ...barrel(0.24, -0.34, 0.3, 0.11).map((p) => moved([p], 0, 0, FLOOR)[0])],
+  (r) => [...crate(-0.18, -0.36, FLOOR, 0.23), ...crate(0.1, -0.36, FLOOR, 0.2), ...crate(-0.14, -0.36, FLOOR + 0.2, 0.17), sack("fibreB", 0.28, -0.36, FLOOR, 0.16, r)],
+  (r) => [...[-0.2, 0.04].flatMap((x) => barrel(x, -0.35, 0.32, 0.11).map((p) => moved([p], 0, 0, FLOOR)[0])), sack("fibre", 0.25, -0.36, FLOOR, 0.17, r)],
+];
+
+/**
+ * One side of the storehouse, along N: the hall's pillars and beam in front, behind them the grenier's raised floor,
+ * and on it either plank walls or an open bay full of goods. `door`: the loading door, its porch and ladder.
+ */
+function bay(look: number, door: boolean, rng: Rng): Primitive[] {
   const out: Primitive[] = [
-    box("wTimber", 1.02, 0.12, 0.08, 0, -0.43, FLOOR - 0.08), box("wPit", 0.98, 0.04, TOP - FLOOR, 0, -0.4, FLOOR),
-    box("wTimber", 1.02, 0.1, 0.06, 0, -0.43, TOP - 0.06), ...[-0.46, 0.46].map((x) => box("wTimber", 0.08, 0.1, TOP - FLOOR, x, -0.43, FLOOR)),
+    ...[-0.42, 0, 0.42].flatMap((x) => stilt(x, -0.34)), box("woodDark", 1.02, 0.14, 0.08, 0, -0.4, FLOOR - 0.04),
+    ...pillar(-0.43, -0.43), ...trunk([-0.52, -0.43, TOP - 0.02], [0.52, -0.43, TOP - 0.02], 0.055, "woodDark", "woodCut", 6, 1),
   ];
-  for (let i = 0; i < 6; i++) out.push(box(i % 2 ? "wSawn" : "plankB", 0.105, 0.045, TOP - FLOOR - 0.04, -0.34 + i * 0.136, -0.43, FLOOR));
+  if (!door && look === 2) {
+    out.push(box("plankB", 0.98, 0.03, TOP - FLOOR - 0.06, 0, -0.22, FLOOR), box("plank", 0.98, 0.05, 0.14, 0, -0.45, FLOOR + 0.02), ...GOODS[Math.floor(rng() * 3)](rng));
+    return out;
+  }
+  out.push(box("wall", 1, 0.07, TOP - FLOOR - 0.06, 0, -0.36, FLOOR), box("plankB", 1, 0.085, 0.05, 0, -0.36, FLOOR + 0.3), ...[-0.3, -0.1, 0.1, 0.3].map((x) => box("plankB", 0.018, 0.085, TOP - FLOOR - 0.08, x, -0.36, FLOOR)));
   if (door) {
-    out.push(box("wPit", 0.34, 0.03, 0.44, 0, -0.455, FLOOR), box("wTimber", 0.4, 0.05, 0.05, 0, -0.46, FLOOR + 0.44), sack("linen", 0.07, -0.44, FLOOR, 0.13, () => 0.5));
-    for (const x of [-0.13, 0.13]) out.push(rod([x, -0.82, 0], [x, -0.47, FLOOR], 0.022, 0.022, "wTimber", 5));
-    for (let i = 1; i < 5; i++) out.push(box("wSawn", 0.3, 0.05, 0.022, 0, -0.82 + 0.07 * i, (FLOOR / 5) * i));
+    out.push(box("dark", 0.34, 0.03, 0.5, 0, -0.405, FLOOR), box("woodDark", 0.42, 0.05, 0.06, 0, -0.41, FLOOR + 0.5), box("plank", 0.5, 0.2, 0.05, 0, -0.5, FLOOR - 0.02), ...ladder([0, -0.76, 0], [0, -0.58, FLOOR + 0.02], 0.28, 4));
+    // the hall's porch over the door: its own little gable, the painted sun on its front
+    out.push(...moved(turned(gable("roof_granaryB", "roof_granary", "roof_granaryB", 0, 0, TOP - 0.04, 0.42, 0.78, 0.44, 3, 0.05, 0.5), Math.PI / 2), 0, -0.46), ...sun(-0.67, TOP + 0.13));
+  } else {
+    out.push(sack("fibre", -0.17, -0.46, 0, 0.17, rng), sack("fibreB", 0.06, -0.48, 0, 0.14, rng), ...(look === 1 ? barrel(0.26, -0.48, 0.25, 0.09) : []));
   }
   return out;
 }
 
+/** The painted sun of the hall's front, on a wall that faces N. */
+const sun = (y: number, z: number): Primitive[] => ([["paintRed", 0.17, 0], ["paintOchre", 0.115, 0.014], ["paintRed", 0.05, 0.028]] as const).map(([role, r, d]) =>
+  ({ shape: "frustum", r0: r, r1: r, h: 0.02, sides: 12, role, pos: [0, y - d, z], rot: [Math.PI / 2, 0, 0] }) as Primitive);
+
+/** The grenier's head over the roofs: plank walls on log corners, its thatch with the painted horns, the hoist. */
+function loft(rng: Rng): Primitive[] {
+  const z = 1.45, out: Primitive[] = [box("woodDark", 0.66, 0.66, 0.08, 0, 0, z), box("wall", 0.54, 0.54, 0.52, 0, 0, z + 0.08)];
+  for (const [x, y] of [[-0.28, -0.28], [0.28, -0.28], [-0.28, 0.28], [0.28, 0.28]]) out.push(post(x, y, z + 0.64, 0.045, "log", 6));
+  // the ridge runs along y: the gable, with its sun, faces N
+  out.push(...turned(gable("thatch", "thatchB", "thatchB", 0, 0, z + 0.58, 0.9, 0.86, 0.42, 4, 0.05, 0.5), Math.PI / 2), ...sun(-0.37, z + 0.66));
+  for (let i = 0; i < 4; i++) out.push(box(["paintRed", "paintOchre", "paintCream"][i % 3], 0.1, 0.14, 0.08, 0, -0.3 + i * 0.2, z + 1.02));
+  out.push(box("woodDark", 0.07, 0.42, 0.07, 0, -0.55, z + 0.48), rod([0, -0.73, z + 0.5], [0, -0.73, z - 0.14], 0.01, 0.01, "rope", 4), sack("fibre", 0, -0.73, z - 0.36, 0.2, rng), box("rope", 0.09, 0.09, 0.03, 0, -0.73, z - 0.16));
+  return out;
+}
+
 function granary(sign: boolean, shape: TileShape, ctx: KitContext, v: number, rng: Rng, params: ParamTree): Primitive[] {
-  const out: Primitive[] = [box("trodden", 1, 1, 0.016, 0, 0, 0), ...staddle(0, 0), box("plankB", 1, 1, 0.05, 0, 0, FLOOR - 0.05)];
+  const outer = [0, 1, 2, 3].filter((s) => isOuter(shape.sides[s]));
+  const out: Primitive[] = [...path(v ? 1 : 0), ...stilt(0, 0), box("plankB", 1, 1, 0.05, 0, 0, FLOOR - 0.05)];
   const way = v === 1 || sign ? front(shape) : -1;
-  for (const s of [0, 1, 2, 3]) {
-    const k = shape.sides[s];
-    if (!isOuter(k)) continue;
-    const door = k === "door" || (s === way && !sign);
-    out.push(...[...staddle(-0.4, -0.4), ...staddle(0.06, -0.4), ...slats(door), ...(door ? [] : UNDER[(v + s) % 3](rng))].map((p) => turnPrim(p, s)));
+  for (const s of outer) {
+    // a corner shows one bay of goods and one wall; the middle look opens its door on the first camera side
+    const door = shape.sides[s] === "door" || (s === way && !sign);
+    const look = sign ? 2 : (v + s + (s > 1 ? 1 : 0)) % 3;
+    out.push(...bay(look, door, rng).map((p) => turnPrim(p, s)));
   }
-  out.push(...roof(params, shape, TOP, ctx.seed, 0.02, "roof_granary"));
-  if (sign) {
-    // the loft: its gabled head over the roof, the beam that reaches out, the pulley and the sack on its way up
-    const s = Math.max(0, front(shape));
-    const head: Primitive[] = [
-      box("wSawn", 0.42, 0.46, 0.55, 0, -0.1, 1.08), box("wPit", 0.2, 0.02, 0.3, 0, -0.34, 1.24), ...[-0.2, 0.2].map((x) => box("wTimber", 0.05, 0.05, 0.55, x, -0.33, 1.08)),
-      ...[-1, 1].map((d): Primitive => ({ shape: "box", role: "roof_granary", size: [0.34, 0.62, 0.05], pos: [d * 0.13, -0.12, 1.73], rot: [0, d * 0.62, 0] })),
-      box("wTimber", 0.08, 0.5, 0.08, 0, -0.55, 1.6), rod([0, -0.33, 1.35], [0, -0.66, 1.6], 0.028, 0.028, "wTimber", 4),
-      rod([-0.03, -0.77, 1.54], [0.03, -0.77, 1.54], 0.075, 0.075, "woodDark", 12), rod([0, -0.77, 1.54], [0, -0.77, 0.86], 0.012, 0.012, "rope", 4),
-      sack("linen", 0, -0.77, 0.66, 0.2, rng), box("rope", 0.1, 0.1, 0.03, 0, -0.77, 0.85),
-    ];
-    out.push(...head.map((p) => turnPrim(p, s)));
+  const tree = { ...params, roof: { ...(sub(params, "roof") as ParamTree), pitch: PITCH, cap: CAP, eave: 0.09 } };
+  out.push(...roof(tree, shape, TOP, ctx.seed, 0.02, "roof_granary"));
+  // the poles that hold the roofing down, up each outer slope (stopping at a hip)
+  for (const s of outer) {
+    for (const x of [-0.24, 0.24]) {
+      const beside = x < 0 ? (s + 3) % 4 : (s + 1) % 4;
+      // from the eave (the roof starts above its plinth, TOP + 0.16) toward the ridge
+      const d = outer.includes(beside) ? 0.33 : 0.59, lift = TOP + 0.185;
+      out.push(turnPrim(rod([x, -0.59, lift], [x, -0.59 + d, lift + Math.min(CAP, d * PITCH)], 0.022, 0.022, "woodDark", 4), s));
+    }
   }
+  if (sign) out.push(...loft(rng).map((p) => turnPrim(p, Math.max(0, front(shape)))));
   return out;
 }
 
@@ -299,7 +330,10 @@ export const storeAge2: BuildingArchetype = {
   id: "store2",
   label: "Growing granaries of age 2: a tile of the storage (kind)",
   defaults: { ...farm2.defaults, kind: "base", sign: false },
-  palette: { ...harvest.palette, clay: "#a5663f", ropeDark: "#8f7444", paintRed: "#d0483a", water: "#5f8ea0", ...farm2.palette, roof_granary: "#6d6890", roof_granaryB: "#615c82" },
+  palette: { ...harvest.palette, clay: "#a5663f", ropeDark: "#8f7444", paintRed: "#d0483a", water: "#5f8ea0", ...farm2.palette,
+    // the colours of the two buildings it comes from: the hall's plank roof, the grenier's thatch and walls
+    roof_granary: "#8c6a42", roof_granaryB: "#7a5a37", thatch: "#bd9233", thatchB: "#a67f2b", wall: "#9c7648", log: "#5a4630", logC: "#675139", logCut: "#cdb07c", woodDark: "#46362a", woodCut: "#dcc08c",
+    plank: "#7a5f3f", plankB: "#6a5136", plankPale: "#957a52", stoneTop: "#b4b4ac", fibre: "#c9a85a", fibreB: "#a88a45", paintOchre: "#e8b23c", paintCream: "#e3d3ac" },
   materials: { ...harvest.materials, ...farm2.materials },
   generate: maker(2),
 };
