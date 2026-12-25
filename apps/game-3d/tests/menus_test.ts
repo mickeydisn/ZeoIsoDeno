@@ -15,7 +15,7 @@ import {
   saveSettings, SETTINGS_KEY, type SettingsStore,
 } from "../../../libs/web/gameUi/settings.ts";
 import { keyText } from "../../../libs/web/gameUi/keyTexts.ts";
-import { ageOf, ancestorsOf, cardStatus, directParents, layoutTree, opensNext, parentsOf, placeTree, ROW_MAX, runningProgress, unlockedBy } from "../../../libs/web/gameUi/researchTree.ts";
+import { ageOf, ancestorsOf, boxOf, partWait, cardStatus, directParents, layoutTree, opensNext, parentsOf, placeTree, ROW_MAX, runningProgress, unlockedBy } from "../../../libs/web/gameUi/researchTree.ts";
 import { foundIds, markFound } from "../../../libs/web/gameUi/livre.ts";
 import { TROUVAILLES } from "../../../libs/web/gameUi/livreDonnees.ts";
 
@@ -166,7 +166,7 @@ Deno.test("arbre : a link implied by a longer way is left out ; unknown, circle 
 });
 
 Deno.test("arbre : links never go through a tile (real rules)", () => {
-  const z = { w: 100, h: 140, gx: 26, gy: 48, title: 30 };
+  const z = { w: 100, h: 140, gx: 26, gy: 48, title: 30, head: 110, cell: 62 };
   const at = placeTree(layoutTree(rules), z);
   for (const l of at.paths) {
     let x = 0, y = 0;
@@ -174,11 +174,30 @@ Deno.test("arbre : links never go through a tile (real rules)", () => {
       const nx = c === "V" ? x : +a, ny = c === "H" ? y : c === "M" ? +b : +a;
       if (c !== "M") {
         for (const p of at.pos.values()) {
-          assert(!(Math.min(x, nx) < p.x + z.w && Math.max(x, nx) > p.x && Math.min(y, ny) < p.y + z.h && Math.max(y, ny) > p.y), `${l.from} > ${l.to}`);
+          assert(!(Math.min(x, nx) < p.x + p.w && Math.max(x, nx) > p.x && Math.min(y, ny) < p.y + p.h && Math.max(y, ny) > p.y), `${l.from} > ${l.to}`);
         }
       }
       x = nx, y = ny;
     }
+  }
+});
+
+Deno.test("arbre : a growing building made of small ones is a box holding them (real rules)", () => {
+  const box = (id: string) => boxOf(rules, rules.unlocks.find((u) => u.id === id)!)!;
+  const ids = (id: string) => box(id).parts.map((p) => p.build.id);
+  assertEquals(ids("camp_recolte"), ["gatherer", "stonepicker", "fibrepicker", "rootpicker", "hunter", "trapper", "flaxpicker", "nursery_tree"]);
+  assertEquals(ids("camp_artisans"), ["slab", "hearth", "school"]);
+  assertEquals(ids("cour_artisans"), ["carpenter", "ropewalk", "stonecutter", "engraver", "loom", "kiln", "grinder", "tarpit", "smelter_iron"]);
+  for (const id of ["charpente", "maconnerie", "pan_de_bois"]) assertEquals(box(id), undefined, id);
+  const flax = box("camp_recolte").parts[6];
+  assert(partWait({ ...newGame(rules), age: 2 }, flax).includes("recherche"));
+  assertEquals(partWait({ ...newGame(rules), age: 2, unlocks: ["camp_lin"] }, flax), "");
+});
+
+Deno.test("arbre : no tile overlaps another, boxes included", () => {
+  const all = [...placeTree(layoutTree(rules), { w: 100, h: 140, gx: 26, gy: 48, title: 30, head: 110, cell: 62 }).pos];
+  for (const [i, [a, p]] of all.entries()) {
+    for (const [b, q] of all.slice(i + 1)) assert(p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y, `${a} / ${b}`);
   }
 });
 

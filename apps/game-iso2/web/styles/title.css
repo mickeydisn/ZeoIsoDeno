@@ -91,6 +91,7 @@
 .zr-link.on.anc { stroke: var(--zm-ok); }
 .zr-card.anc { box-shadow: 0 0 0 3px var(--zm-gold); }
 .zr-name, .zr-age { background: #1f1f21; }
+.zr-part { background: #39393c; border-radius: 8px; }
 .zr-band { border-color: #4b4b4e; border-radius: 14px; }
 .zr-band.now { border-color: var(--zm-gold); }
 

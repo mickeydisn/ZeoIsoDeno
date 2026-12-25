@@ -8,7 +8,7 @@ import { autoText } from "./autoText.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { currentObjective } from "@iso-engine/game/objectives.ts";
 import { nameOf, unlockOf } from "@iso-engine/game/rules.ts";
-import type { GameState, Rules, Stack, UnlockDef } from "@iso-engine/game/types.ts";
+import type { BuildDef, GameState, Rules, Stack, UnlockDef } from "@iso-engine/game/types.ts";
 
 export { ageOf, ancestorsOf, parentsOf };
 
@@ -19,6 +19,10 @@ export interface TreeNode {
   row: number;
   /** Place across, in tiles (may be a half: each row is centred). */
   col: number;
+  /** Width in tiles: more than 1 for a box. */
+  span: number;
+  /** The small buildings in its box (0: an ordinary tile). */
+  parts: number;
 }
 
 export interface TreeLink {
@@ -54,6 +58,43 @@ export function directParents(rules: Rules, u: UnlockDef): string[] {
 /** The buildings a research asks for that no research opens: shown on its tile, as no link says them. */
 export function looseBuilds(rules: Rules, u: UnlockDef): string[] {
   return (u.needsBuilds ?? []).filter((b) => !rules.unlocks.some((x) => x.effects.builds?.includes(b)));
+}
+
+/** A box is this many tiles wide, and holds this many small buildings in a row. */
+export const BOX_SPAN = 3, BOX_COLS = 5;
+
+export interface BoxPart {
+  build: BuildDef;
+  name: string;
+  /** The research that opens it, when one does. */
+  gate?: UnlockDef;
+}
+
+/**
+ * The box of a research that opens a growing building made of small ones: the kinds that work, in their order, then
+ * what the research asks for that is not among them. Undefined for the other researches (the growing houses too).
+ */
+export function boxOf(rules: Rules, u: UnlockDef): { build: BuildDef; parts: BoxPart[] } | undefined {
+  const find = (id: string) => rules.builds.find((b) => b.id === id);
+  const build = (u.effects.builds ?? []).map(find).find((b) => b?.grows?.kinds.some((k) => k.gives?.work));
+  if (!build) return undefined;
+  const parts = new Map<string, BoxPart>();
+  const add = (id: string, name?: string, unlock?: string) => {
+    // a craft table worked in a growing building counts as the table
+    const b = find(find(id)?.tableOf ?? id);
+    if (!b || parts.has(b.id)) return;
+    const gate = unlock ? unlockOf(rules, unlock) : rules.unlocks.find((x) => x.effects.builds?.includes(b.id));
+    parts.set(b.id, { build: b, name: name ?? b.name, ...(gate ? { gate } : {}) });
+  };
+  for (const k of build.grows!.kinds) if (k.gives?.work) add(k.gives.work.build, k.name, k.unlock);
+  for (const id of u.needsBuilds ?? []) add(id);
+  return { build, parts: [...parts.values()] };
+}
+
+/** Why a small building of a box is not open yet ("": it is). */
+export function partWait(s: GameState, part: BoxPart): string {
+  if (part.gate && !s.unlocks.includes(part.gate.id)) return `S'ouvre avec la recherche ${part.gate.name}`;
+  return !part.gate && part.build.age > s.age ? `S'ouvre à l'âge ${part.build.age}` : "";
 }
 
 /** The research to do first on the way to this one (undefined: nothing comes before it). */
@@ -102,21 +143,34 @@ export function layoutTree(rules: Rules): TreeLayout {
     return Array.from({ length: Math.max(...here.map((id) => depth.get(id)!)) + 1 }, (_, d) => here.filter((id) => depth.get(id) === d));
   });
   const all = levels.flat();
-  const cols = Math.min(ROW_MAX, Math.max(0, ...all.map((l) => l.length)));
+  const parts = new Map(unlocks.map((u) => [u.id, boxOf(rules, u)?.parts.length ?? 0]));
+  const span = (id: string) => parts.get(id) ? BOX_SPAN : 1;
+  const width = (line: string[]) => line.reduce((n, id) => n + span(id), 0);
+  /** A level cut into the rows it takes. */
+  const lines = (level: string[]) => {
+    const out: string[][] = [];
+    for (const id of level) {
+      if (out.length && width(out.at(-1)!) + span(id) <= ROW_MAX) out.at(-1)!.push(id);
+      else out.push([id]);
+    }
+    return out;
+  };
+  const cols = Math.min(ROW_MAX, Math.max(0, ...all.map(width)));
   const col = new Map<string, number>();
   const spread = (level: string[]) => {
-    for (let i = 0; i < level.length; i += ROW_MAX) {
-      const line = level.slice(i, i + ROW_MAX);
-      line.forEach((id, j) => col.set(id, (cols - line.length) / 2 + j));
+    for (const line of lines(level)) {
+      let at = (cols - width(line)) / 2;
+      for (const id of line) col.set(id, at), at += span(id);
     }
   };
+  const middle = (id: string) => col.get(id)! + (span(id) - 1) / 2;
   all.forEach(spread);
   const children = new Map<string, string[]>(unlocks.map((u) => [u.id, []]));
   for (const [id, ps] of parents) for (const p of ps) children.get(p)!.push(id);
   const sort = (level: string[], ties: Map<string, string[]>) => {
     const wish = new Map(level.map((id) => {
       const t = ties.get(id)!;
-      return [id, t.length ? t.reduce((n, x) => n + col.get(x)!, 0) / t.length : col.get(id)!];
+      return [id, t.length ? t.reduce((n, x) => n + middle(x), 0) / t.length : middle(id)];
     }));
     level.sort((a, b) => wish.get(a)! - wish.get(b)!);
     spread(level);
@@ -132,43 +186,52 @@ export function layoutTree(rules: Rules): TreeLayout {
   const bands = ages.map((a, i) => {
     const first = next;
     for (const level of levels[i]) {
-      level.forEach((id, j) => row.set(id, next + Math.floor(j / ROW_MAX)));
-      next += Math.ceil(level.length / ROW_MAX);
+      for (const line of lines(level)) {
+        for (const id of line) row.set(id, next);
+        next++;
+      }
     }
     return { age: a, row: first, rows: next - first };
   });
-  const nodes = unlocks.map((u) => ({ id: u.id, age: age.get(u.id)!, row: row.get(u.id)!, col: col.get(u.id)! }));
+  const nodes = unlocks.map((u) => ({ id: u.id, age: age.get(u.id)!, row: row.get(u.id)!, col: col.get(u.id)!, span: span(u.id), parts: parts.get(u.id)! }));
   const links: TreeLink[] = [];
   for (const u of unlocks) for (const p of parents.get(u.id)!) links.push({ from: p, to: u.id });
   return { nodes, links, bands, cols, rows: next };
 }
 
-/** Sizes in pixels: a tile, the gaps around it, and the title strip of a band. */
+/** Sizes in pixels: a tile, the gaps around it, the title strip of a band, the head of a box and one row of its grid. */
 export interface TreeSizes {
   w: number;
   h: number;
   gx: number;
   gy: number;
   title: number;
+  head: number;
+  cell: number;
 }
 
 /** The layout in pixels. A link goes through the gaps only, never through a tile. */
 export function placeTree(lay: TreeLayout, z: TreeSizes) {
   const width = Math.max(1, lay.cols) * (z.w + z.gx) + z.gx;
-  const pos = new Map<string, { x: number; y: number; row: number }>();
+  const pos = new Map<string, { x: number; y: number; w: number; h: number; row: number }>();
   const bands: { age: number; y: number; height: number }[] = [];
+  const tall = (n: TreeNode) => n.parts ? z.head + Math.ceil(n.parts / BOX_COLS) * z.cell : z.h;
+  // a row is as high as its highest tile
+  const heights = Array.from({ length: lay.rows }, (_, row) => Math.max(z.h, ...lay.nodes.filter((n) => n.row === row).map(tall)));
+  const tops: number[] = [];
   let y = 0;
   for (const b of lay.bands) {
-    const top = y + z.title + z.gy / 2;
+    let top = y + z.title + z.gy / 2;
+    for (let row = b.row; row < b.row + b.rows; row++) tops[row] = top, top += heights[row] + z.gy;
     for (const n of lay.nodes) {
-      if (n.age === b.age) pos.set(n.id, { x: z.gx + n.col * (z.w + z.gx), y: top + (n.row - b.row) * (z.h + z.gy), row: n.row });
+      if (n.age === b.age) pos.set(n.id, { x: z.gx + n.col * (z.w + z.gx), y: tops[n.row], w: n.span * (z.w + z.gx) - z.gx, h: tall(n), row: n.row });
     }
-    const height = z.title + b.rows * (z.h + z.gy);
+    const height = top - y - z.gy / 2;
     bands.push({ age: b.age, y, height });
     y += height + z.gy / 4;
   }
-  const taken: number[][] = Array.from({ length: lay.rows }, () => []);
-  for (const p of pos.values()) taken[p.row].push(p.x);
+  const taken: { x: number; w: number }[][] = Array.from({ length: lay.rows }, () => []);
+  for (const p of pos.values()) taken[p.row].push(p);
   // one lane per source in each gap, so two links that share a gap stay apart
   const lanes = new Map<number, string[]>();
   const lane = (gap: number, from: string) => {
@@ -179,14 +242,14 @@ export function placeTree(lay: TreeLayout, z: TreeSizes) {
   const paths = lay.links.flatMap(({ from, to }) => {
     const a = pos.get(from)!, b = pos.get(to)!;
     if (b.row <= a.row) return [];
-    const x1 = a.x + z.w / 2, y1 = a.y + z.h, x2 = b.x + z.w / 2, y2 = b.y;
+    const x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y;
     const into = y2 - z.gy / 2 + lane(b.row, from);
     if (b.row === a.row + 1) return [{ from, to, d: `M${x1},${y1} V${into} H${x2} V${y2}` }];
     const between = taken.slice(a.row + 1, b.row).flat();
-    const free = (x: number) => between.every((left) => x <= left - 3 || x >= left + z.w + 3);
-    const across = [x1, x2, z.gx / 2, ...between.flatMap((left) => [left - z.gx / 2, left + z.w + z.gx / 2])].filter(free)
+    const free = (x: number) => between.every((t) => x <= t.x - 3 || x >= t.x + t.w + 3);
+    const across = [x1, x2, z.gx / 2, ...between.flatMap((t) => [t.x - z.gx / 2, t.x + t.w + z.gx / 2])].filter(free)
       .sort((p, q) => Math.abs(p - x1) + Math.abs(p - x2) - Math.abs(q - x1) - Math.abs(q - x2))[0];
-    const out = y1 + z.gy / 2 + lane(a.row + 1, from);
+    const out = tops[a.row] + heights[a.row] + z.gy / 2 + lane(a.row + 1, from);
     return [{ from, to, d: `M${x1},${y1} V${out} H${across} V${into} H${x2} V${y2}` }];
   });
   return { width, height: Math.max(0, y - z.gy / 4), pos, bands, paths };
