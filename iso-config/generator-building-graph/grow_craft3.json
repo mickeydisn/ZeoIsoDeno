@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Growing Manufacture",
-  "description": "A manufacture the player grows: round a yard, copper furnace, alchemist, forge, framer and bakery, each a block with its signed corner; worker tiles.",
+  "description": "A manufacture the player grows: round a yard, copper furnace, alchemist, forge, framer and bakery, each a tall block with its signed corner, one free cell at least between two; worker tiles.",
   "layerColor": {"0": "#808080", "X": "#5c6b7a", "FP": "#d8b97f", "H": "#b1ce3b", "path": "#a8905c", "worker": "#c97b63", "smelter": "#d9723a", "alchemist": "#6f9fc9", "forge": "#7a7a86", "framer": "#b07a3c", "bakery": "#d9b05a", "smelterSign": "#d9723a", "alchemistSign": "#6f9fc9", "forgeSign": "#7a7a86", "framerSign": "#b07a3c", "bakerySign": "#d9b05a"},
   "edgeColor": {"out": "#d9534f", "r": "#4a90d9", "l": "#e0a030", "in": "#3fa34d", "outD": "#a64ca6", "all": "#3baece", "eq": "#ce453b"},
   "edgeFactor": {"X": 0, "FP_out": 1, "FP_r": 1, "FP_l": 1, "FP_in": 1, "0_all": 1, "H_out": 1, "H_outD": 1, "path": 1, "worker_out": 1, "smelter_out": 1, "smelter_r": 1, "smelter_l": 1, "smelter_eq": 1, "smelterSign_out": 1, "smelterSign_r": 1, "smelterSign_l": 1, "smelterSign_eq": 1, "alchemist_out": 1, "alchemist_r": 1, "alchemist_l": 1, "alchemist_eq": 1, "alchemistSign_out": 1, "alchemistSign_r": 1, "alchemistSign_l": 1, "alchemistSign_eq": 1, "forge_out": 1, "forge_r": 1, "forge_l": 1, "forge_eq": 1, "forgeSign_out": 1, "forgeSign_r": 1, "forgeSign_l": 1, "forgeSign_eq": 1, "framer_out": 1, "framer_r": 1, "framer_l": 1, "framer_eq": 1, "framerSign_out": 1, "framerSign_r": 1, "framerSign_l": 1, "framerSign_eq": 1, "bakery_out": 1, "bakery_r": 1, "bakery_l": 1, "bakery_eq": 1, "bakerySign_out": 1, "bakerySign_r": 1, "bakerySign_l": 1, "bakerySign_eq": 1},
@@ -53,7 +53,7 @@
     {"name": "BakeryIn", "layer": "bakery", "face": ["bakery_eq", "bakery_eq", "bakery_eq", "bakery_eq"], "weight": 60, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]},
     {"name": "BakerySignCorner", "layer": "bakerySign", "face": ["bakerySign_out", "bakerySign_out", "bakerySign_r", "bakerySign_l"], "weight": 0, "allowMove": true, "isFrise": true, "functions": [{"func": "lvlAvgSquare", "size": 5}, {"func": "lvlAvgSquare", "size": 7}]}
   ],
-  "faceLinks": [["smelter_out", "smelter_out"], ["smelter_out", "smelterSign_out"], ["smelter_out", "alchemist_out"], ["smelter_out", "alchemistSign_out"], ["smelter_out", "forge_out"], ["smelter_out", "forgeSign_out"], ["smelter_out", "framer_out"], ["smelter_out", "framerSign_out"], ["smelter_out", "bakery_out"], ["smelter_out", "bakerySign_out"], ["smelterSign_out", "smelterSign_out"], ["smelterSign_out", "alchemist_out"], ["smelterSign_out", "alchemistSign_out"], ["smelterSign_out", "forge_out"], ["smelterSign_out", "forgeSign_out"], ["smelterSign_out", "framer_out"], ["smelterSign_out", "framerSign_out"], ["smelterSign_out", "bakery_out"], ["smelterSign_out", "bakerySign_out"], ["alchemist_out", "alchemist_out"], ["alchemist_out", "alchemistSign_out"], ["alchemist_out", "forge_out"], ["alchemist_out", "forgeSign_out"], ["alchemist_out", "framer_out"], ["alchemist_out", "framerSign_out"], ["alchemist_out", "bakery_out"], ["alchemist_out", "bakerySign_out"], ["alchemistSign_out", "alchemistSign_out"], ["alchemistSign_out", "forge_out"], ["alchemistSign_out", "forgeSign_out"], ["alchemistSign_out", "framer_out"], ["alchemistSign_out", "framerSign_out"], ["alchemistSign_out", "bakery_out"], ["alchemistSign_out", "bakerySign_out"], ["forge_out", "forge_out"], ["forge_out", "forgeSign_out"], ["forge_out", "framer_out"], ["forge_out", "framerSign_out"], ["forge_out", "bakery_out"], ["forge_out", "bakerySign_out"], ["forgeSign_out", "forgeSign_out"], ["forgeSign_out", "framer_out"], ["forgeSign_out", "framerSign_out"], ["forgeSign_out", "bakery_out"], ["forgeSign_out", "bakerySign_out"], ["framer_out", "framer_out"], ["framer_out", "framerSign_out"], ["framer_out", "bakery_out"], ["framer_out", "bakerySign_out"], ["framerSign_out", "framerSign_out"], ["framerSign_out", "bakery_out"], ["framerSign_out", "bakerySign_out"], ["bakery_out", "bakery_out"], ["bakery_out", "bakerySign_out"], ["bakerySign_out", "bakerySign_out"], 
+  "faceLinks": [
     ["X", "X"],
     ["FP_r", "FP_l"],
     ["FP_in", "FP_in"],
@@ -128,5 +128,5 @@
   ],
   "retryUnresolved": 3,
   "blockUnits": 2,
-  "blockGap": 0
+  "blockGap": 1
 }

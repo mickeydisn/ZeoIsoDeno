@@ -1,8 +1,8 @@
 /**
- * The "craft3" kit: the parts of the manufacture of age 3 (the growing building grow_craft3). One long body of
+ * The "craft3" kit: the parts of the manufacture of age 3 (the growing building grow_craft3). Tall blocks of
  * workshops, two and three storeys, on a common front (great arched bays, piers, workshop windows); each trade has its
  * own roof and height, and on its signed corner its tower: furnace stack, chimneys and wheel, copper dome, roof crane,
- * double chimney. The parts stand wall to wall (graph `blockGap: 0`), each tile drawing its whole walls.
+ * double chimney. Two parts keep one free cell at least between them (graph `blockGap: 1`).
  */
 import { sub, subRng } from "../../../asset/voxelEnv/params.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
