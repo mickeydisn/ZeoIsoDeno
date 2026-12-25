@@ -65,13 +65,10 @@ async function rulesOfGame() {
 }
 
 /** The assets of the sheets the rules can show, a figure with all its gestures, each with who asks. */
-function shownByRules({ required, optional, kinds }: ReturnType<typeof ruleAssets>, groups: TypeAssetGroupConfig[]): Asks {
+function shownByRules({ required, optional }: ReturnType<typeof ruleAssets>, groups: TypeAssetGroupConfig[]): Asks {
   const labels = new Map([...required.keys(), ...optional.keys()].map((l) => [l, 1]));
-  const { counts } = matchAssets(labels, groups, new Set(optional.keys()), new Map([...kinds.keys()].map((k) => [k, 1])));
-  return new Map([...counts.keys()].map((label) => {
-    const way = [...kinds].find(([start]) => label.startsWith(start));
-    return [label, required.get(label) ?? optional.get(label) ?? way?.[1] ?? new Set(["comes with another of its figure or building"])];
-  }));
+  const { counts } = matchAssets(labels, groups, new Set(optional.keys()));
+  return new Map([...counts.keys()].map((label) => [label, required.get(label) ?? optional.get(label) ?? new Set(["comes with another of its figure or building"])]));
 }
 
 /** Iso game draws with its frozen copy of the sheets: says which of the missing keys are there. */
@@ -161,16 +158,15 @@ export class SaveFilterView {
       const nature = this.nature.checked ? found.assets : null;
       let rules: Asks | null = null;
       if (game) {
-        const { required, kinds, noConfig } = game.assets;
+        const { required, noConfig } = game.assets;
         for (const [label, from] of required) for (const f of from) ask(label, f);
-        for (const [start, from] of kinds) if (!groups.some((g) => g.images.some((i) => i.label.startsWith(start)))) for (const f of from) ask(`${start}*`, f);
         for (const [config, from] of noConfig) for (const f of from) ask(`building config ${config}`, f);
         if (this.rules.checked) rules = shownByRules(game.assets, groups);
       }
       const missing = missingAssets(asked, groups, this.ctx.state.images);
       if (entry.game === "iso1" && missing.length) await tellFrozen(missing);
       if (nature) note = note.replace(/ Not counted:.*/, "") + " With the map's nature: all its biomes can place, seen or not.";
-      if (rules) note += " With the game rules: everything the current rules can show (a save keeps none of its own).";
+      if (rules) note += " With the game rules: everything the current rules can show, goods, vehicles and bridges included (a save keeps none of its own).";
       if (seq !== this.seq) return;
       this.ctx.state.save = { key, name: entry.name, note, nature, rules, ...used };
       const count = (set: ReadonlyMap<string, unknown>) => groups.flatMap((g) => g.images).filter((i) => set.has(i.label)).length;

@@ -2,6 +2,7 @@
  * The state of a game as things of the draw list: buildings and their sites, paths, signs, what is left of the cut
  * plants. Pure: read again now and then, the list sends the changes only.
  */
+import { fxLabel } from "../../../../../libs/engine/registry/drawnLabels.ts";
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
 import type { BuildDef, GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
 import { regrowPicture } from "../../../../../libs/engine/asset/isoLife/nature.ts";
@@ -51,7 +52,7 @@ const cutSigns = (s: GameState, defs: ReadonlyMap<string, BuildDef>): SceneMark[
 
 /** The flames of a fire that burns. */
 const flames = (p: Placed, def: BuildDef): SceneThing[] =>
-  p.built && def.role === "fire" ? [{ kind: "sprite", id: `fire-${p.id}`, label: "fx_fire", ...boxOf(p.cells), dir: "NE", fps: 8 }] : [];
+  p.built && def.role === "fire" ? [{ kind: "sprite", id: `fire-${p.id}`, label: fxLabel("fire"), ...boxOf(p.cells), dir: "NE", fps: 8 }] : [];
 
 /** The rocket on its pad (rocketOn): laid over the pad's picture, as its parts. */
 function withRocket(thing: SceneSprite, s: GameState, rules: Rules, p: Placed, def: BuildDef): SceneSprite {

@@ -2,7 +2,7 @@
  * Which family a bridge is drawn with (BRIDGES.md): by the kind of way it carries, then by the age of the game for the
  * newer ones. Read from the save alone: a game opens with the same bridges every time. Only a picture: no cost. Pure.
  */
-import type { BridgeLook } from "../../../../../../libs/engine/asset/isoLife/bridges.ts";
+import type { BridgeLook } from "./bridges.ts";
 
 export type Look = BridgeLook | "wood" | "stone" | "viaduct";
 export interface Carried {
@@ -32,3 +32,8 @@ export function bridgeLook({ kind, rail, age, hollow, wide, long }: Carried): Lo
   if (hollow && !wide) return "rope";
   return kind === "earth" ? "log" : old("wood");
 }
+
+export type BridgePart = "rail" | "mid" | "end" | "deck" | "side";
+/** The piece a tile wears: by rail there is one, the arches and the ropes have one for the whole way. */
+export const bridgePart = (look: Look, rail: boolean, part: BridgePart): BridgePart =>
+  rail ? "rail" : look === "viaduct" || (look === "rope" && part !== "end") ? "mid" : part;

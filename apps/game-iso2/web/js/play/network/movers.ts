@@ -2,6 +2,7 @@
  * What runs between places: carts and the plane of the links, boats on their way of water, the fishers' boats,
  * the porter robots with their loads, the carts of the groups sent away. Pure.
  */
+import { CART, goodLabel, LINK_LOAD, PLANE, ROAD_LOAD, ROBOT, vehicleLabel, wagonFor } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import { BOAT_LONG } from "../../../../../../libs/engine/asset/isoLife/scale.ts";
 import { type BoatLook, boatOf, BoatWays, DWELL, BOAT_SPEED, sailing } from "../../../../../../libs/engine/game/boatWays.ts";
 import { onRoad } from "../../../../../../libs/engine/game/roadTrips.ts";
@@ -12,7 +13,6 @@ import type { SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import { underDeck } from "./decks.ts";
 import { heading8, levelAt } from "./geo.ts";
 import type { Gliders, Pose } from "./motion.ts";
-import { wagonFor } from "./trains.ts";
 import type { Land } from "./paths.ts";
 
 /** Seconds of a trip of 10 tiles when the rules say nothing. */
@@ -67,7 +67,7 @@ export class Movers {
         // a long boat turns round off the quay: it keeps half its length from each end of its way
         const share = at.back ? 1 - at.t : at.t, off = quayRoom(look, points);
         const p = onLine(points, off + share * (1 - 2 * off)), cargo = typeof item === "string" ? item : item(at.back);
-        return { x: p.x, y: p.y, z: ground(p.x, p.y), label: `veh_${look}`, dir: heading8(p.dx, p.dy), behind: underDeck(s.decks, p.x, p.y), ...(cargo ? { over: [{ label: `good_${cargo}`, dx: 0, dy: -18, dir: "NE" }] } : {}) };
+        return { x: p.x, y: p.y, z: ground(p.x, p.y), label: vehicleLabel(look), dir: heading8(p.dx, p.dy), behind: underDeck(s.decks, p.x, p.y), ...(cargo ? { over: [{ label: goodLabel(cargo), dx: 0, dy: -18, dir: "NE" }] } : {}) };
       });
 
     const place = (id: number): Point | undefined => id === 0 ? s.home ?? s.world.arrival : s.towns?.find((t) => t.id === id);
@@ -89,8 +89,8 @@ export class Movers {
         const t = time(ahead) + link.id * 7, { back } = shuttleLeg(t, trip), k = shuttle(t, trip);
         const x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k, way = back ? -1 : 1;
         const dir = heading8((b.x - a.x) * way, (b.y - a.y) * way);
-        if (plane) return { x, y, z: ground(x, y) + PLANE_UP, label: "veh_avion", dir, fps: 8 };
-        return { x, y, z: road(x, y), label: "veh_charrette", dir, fps: 8, over: [{ label: "load_charrette_crate_2", dx: 0, dy: 0 }] };
+        if (plane) return { x, y, z: ground(x, y) + PLANE_UP, label: PLANE, dir, fps: 8 };
+        return { x, y, z: road(x, y), label: CART, dir, fps: 8, over: [{ label: LINK_LOAD, dx: 0, dy: 0 }] };
       });
     }
     for (const p of s.placed) {
@@ -110,7 +110,7 @@ export class Movers {
       add(`robot:${r.id}`, (ahead) => {
         const t = Math.min(0.6, (now - k.since) / 1000 + ahead), x = k.x + k.vx * t, y = k.y + k.vy * t;
         const dir = heading8(k.vx || (next ? next.x - x : 1), k.vy || (next ? next.y - y : 0));
-        return { x, y, z: road(x, y), label: "veh_robot_porteur", dir, fps: k.vx || k.vy ? 8 : 0, ...(r.carry?.n ? { over: [{ label: `good_${r.carry.id}`, dx: 0, dy: -30, dir: "NE" }] } : {}) };
+        return { x, y, z: road(x, y), label: ROBOT, dir, fps: k.vx || k.vy ? 8 : 0, ...(r.carry?.n ? { over: [{ label: goodLabel(r.carry.id), dx: 0, dy: -30, dir: "NE" }] } : {}) };
       });
     }
     onRoad(s, rules).forEach((g, i) => {
@@ -118,7 +118,7 @@ export class Movers {
       add(`road:${i}`, (ahead) => {
         const c = onRoad({ ...s, time: time(ahead) }, rules)[i] ?? g, x = c.x - 0.5, y = c.y - 0.5;
         const load = c.loaded ? wagonFor({ id: "crate", n: 1 }).load : null;
-        return { x, y, z: road(x, y), label: "veh_charrette", dir: heading8(Math.sin(c.turn), Math.cos(c.turn)), fps: 8, ...(load ? { over: [{ label: "load_charrette_crate_1", dx: 0, dy: 0 }] } : {}) };
+        return { x, y, z: road(x, y), label: CART, dir: heading8(Math.sin(c.turn), Math.cos(c.turn)), fps: 8, ...(load ? { over: [{ label: ROAD_LOAD, dx: 0, dy: 0 }] } : {}) };
       });
     });
     return out;

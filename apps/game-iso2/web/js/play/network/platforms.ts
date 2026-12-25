@@ -2,6 +2,7 @@
  * The platform of a station going on along its rail, in pictures only: 3 to 6 tiles of it where the ground beside
  * the line is free, laid towards where the train of the station stands. No rule knows of it.
  */
+import { PLATFORM } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import type { SceneSprite, SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState } from "../../../../../../libs/engine/game/types.ts";
 import { xy } from "./geo.ts";
@@ -40,7 +41,7 @@ export function platformThings(s: GameState, ramps: Map<string, Ramp>, land: Lan
     grow(first, MOST);
     grow(-first, LEAST);
     return taken.map((i): SceneSprite => ({
-      kind: "sprite", id: `net:platform:${st.id}:${i}`, label: "station_platform", x: st.x + dx * i, y: st.y + dy * i, w: 1, h: 1,
+      kind: "sprite", id: `net:platform:${st.id}:${i}`, label: PLATFORM, x: st.x + dx * i, y: st.y + dy * i, w: 1, h: 1,
       dir: alongX ? "NE" : "SE", fades: false,
     }));
   });

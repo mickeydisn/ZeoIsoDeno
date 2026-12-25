@@ -17,6 +17,9 @@ export type BoatLook = "voilier" | "peniche" | "vapeur" | "cargo";
 export const BOAT_SPEED: Record<BoatLook, number> = { voilier: 1.6, peniche: 1.2, vapeur: 2.2, cargo: 2.4 };
 
 /** The boat of a link: of its age, and the barge for what is heavy until the cargo ships. */
+/** The ages at which `boatOf` changes its mind. */
+export const BOAT_LOOKS_AGES = [1, 6, 8];
+
 export function boatOf(age: number, item: string): BoatLook {
   if (age >= 8) return "cargo";
   if (cargoOf(item).shape === "lumps" || cargoOf(item).shape === "logs") return "peniche";

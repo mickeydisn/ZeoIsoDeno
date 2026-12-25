@@ -2,6 +2,7 @@
  * The straps and belts: their pieces on the ground, the mouths where they go under, the arms the player placed, and
  * the goods that ride them (sent with their speed: the worker moves them alone between two sends). Pure.
  */
+import { armLabel, beltLabel, goodLabel, TUNNEL_IN, TUNNEL_OUT } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import { ITEM_STRIDE, type SceneGround, type SceneItems, type SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import { armEnds, armPower, armsOf } from "../../../../../../libs/engine/game/arms.ts";
 import { along } from "../../../../../../libs/engine/game/trainCurve.ts";
@@ -27,14 +28,14 @@ export function beltThings(s: GameState, land: Land): Tile[] {
           const [mx, my] = at[j];
           out.push({ kind: "sprite", id: `net:mouth:${belt.tiles[j]}`, label, x: mx, y: my, w: 1, h: 1, dir: run });
         };
-        if (i > 0 && !under.has(belt.tiles[i - 1])) mouth("belt_tunnel_in", i - 1);
-        if (i + 1 < at.length && !under.has(belt.tiles[i + 1])) mouth("belt_tunnel_out", i + 1);
+        if (i > 0 && !under.has(belt.tiles[i - 1])) mouth(TUNNEL_IN, i - 1);
+        if (i + 1 < at.length && !under.has(belt.tiles[i + 1])) mouth(TUNNEL_OUT, i + 1);
         return;
       }
       if (done.has(k)) return;
       done.add(k);
       const turn = entry === (exit + 1) % 4 ? "left" : entry === (exit + 3) % 4 ? "right" : "straight";
-      const label = `${kind}_${turn}_0`;
+      const label = beltLabel(kind, turn);
       out.push({ kind: "ground", id: `net:${k}`, x, y, look: "belt", label, dir: run }, ...steps(s.paths, land, x, y, kind, label));
     });
   }
@@ -45,7 +46,7 @@ export function beltThings(s: GameState, land: Land): Tile[] {
 export function armThings(s: GameState, rules: Rules): SceneSprite[] {
   return armsOf(s, rules).map((p) => {
     const { back, front } = armEnds(p), [bx, by] = xy(back), [fx, fy] = xy(front), cell = p.cells[0];
-    const label = armPower(s, rules, p) > 0 ? "arm_power" : "arm_hand";
+    const label = armLabel(armPower(s, rules, p) > 0);
     return { kind: "sprite", id: `net:arm:${p.id}`, label, x: cell.x, y: cell.y, w: 1, h: 1, dir: heading8(fx - bx, fy - by), frame: Math.round((p.arm?.k ?? 0) * 3) };
   });
 }
@@ -82,8 +83,8 @@ export class BeltGoods {
         const u = pos - 0.5;
         if (under.has(belt.tiles[Math.max(0, Math.round(u))])) continue;
         const p = along(belt.tiles, u), q = along(belt.tiles, u + 0.1);
-        let label = this.labels.indexOf(`good_${item}`);
-        if (label < 0) label = this.labels.push(`good_${item}`) - 1;
+        let label = this.labels.indexOf(goodLabel(item));
+        if (label < 0) label = this.labels.push(goodLabel(item)) - 1;
         at.push(p.x, p.z, label, ((q.x - p.x) / 0.1) * pace, ((q.z - p.z) / 0.1) * pace);
       }
     }

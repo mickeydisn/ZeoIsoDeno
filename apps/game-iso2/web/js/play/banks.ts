@@ -2,6 +2,7 @@
  * Reeds and foam along the water: the natural banks round the view and the canals dug. Sparse, chosen by the place
  * alone (the same at every opening), and never beside what is built. Painted with the ground: no cost a frame. Pure.
  */
+import { CANAL_REEDS as REEDS_LABEL, WATER_FOAM } from "../../../../../libs/engine/registry/drawnLabels.ts";
 import type { SceneGround } from "../../../../../iso-game/protocol/scene.ts";
 import { SIDES, xy } from "./network/geo.ts";
 
@@ -24,7 +25,7 @@ function growth(x: number, y: number, wet: (x: number, y: number) => boolean, re
   const land = SIDES.filter((s) => !wet(x + s.dx, y + s.dy));
   // the middle of a lake stays bare
   if (!land.length) return null;
-  const label = reed ? "canal_reeds" : "water_foam", dir = land[(h >>> 4) % land.length].dir;
+  const label = reed ? REEDS_LABEL : WATER_FOAM, dir = land[(h >>> 4) % land.length].dir;
   return { kind: "ground", id: `bank:${x},${y}`, x, y, look: "cover", joins: 0, label, dir };
 }
 

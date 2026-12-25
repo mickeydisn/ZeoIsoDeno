@@ -2,6 +2,7 @@
  * The finished viaduct as things to draw, tile by tile, so that a train passes over it and a boat under it; and the tiles
  * of the bridges that go on from it, which wear the same arches (pictures: apps/game-3d/tools/isoLife/archRows.ts). Pure.
  */
+import { ARCH_STOP, archLabel, viaductFoot } from "../../../../../libs/engine/registry/drawnLabels.ts";
 import type { SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
 import type { GameState, Placed } from "../../../../../libs/engine/game/types.ts";
 import { deckAlongX, deckTiles, openViaducts, viaductState } from "../../../../../libs/engine/game/viaduct.ts";
@@ -10,9 +11,7 @@ import { boxOf, turnDir } from "./marks.ts";
 import { DECK_BACK } from "./network/decks.ts";
 import { key } from "./network/geo.ts";
 
-/** The heights that have a picture. */
-const LOW = 3, HIGH = 9, SIDE = 5;
-export const archLabel = (k: number, up: number): string => `bridge_arches_${k}_up${Math.max(LOW, Math.min(HIGH, up))}`;
+const SIDE = 5;
 
 /** Its spans, a stop at each end where no rail goes on, and what stands at its foot. */
 export function viaductThings(s: GameState, p: Placed): SceneSprite[] {
@@ -30,10 +29,10 @@ export function viaductThings(s: GameState, p: Placed): SceneSprite[] {
   };
   return [
     ...tiles.map((t, k) => one(`span${k}`, archLabel(k, VIADUCT_UP), t.x, t.y, dir, DECK_BACK)),
-    ...(joined[1] ? [] : [one("stop1", "bridge_arches_stop", tiles[4].x, tiles[4].y, dir, DECK_BACK - 0.1)]),
-    ...(joined[0] ? [] : [one("stop0", "bridge_arches_stop", tiles[0].x, tiles[0].y, alongX ? "SW" : "SE", DECK_BACK - 0.1)]),
+    ...(joined[1] ? [] : [one("stop1", ARCH_STOP, tiles[4].x, tiles[4].y, dir, DECK_BACK - 0.1)]),
+    ...(joined[0] ? [] : [one("stop0", ARCH_STOP, tiles[0].x, tiles[0].y, alongX ? "SW" : "SE", DECK_BACK - 0.1)]),
     // nobody lives on the river
-    ...Object.entries(VIADUCT_FEET).filter(([, at]) => p.over?.[key(...turned(at.x, at.y))] === undefined).map(([name, at]) => one(name, `viaduct_${name}`, ...turned(at.x, at.y), turnDir(p.r, SIDE, SIDE), 0)),
+    ...Object.entries(VIADUCT_FEET).filter(([, at]) => p.over?.[key(...turned(at.x, at.y))] === undefined).map(([name, at]) => one(name, viaductFoot(name), ...turned(at.x, at.y), turnDir(p.r, SIDE, SIDE), 0)),
   ];
 }
 

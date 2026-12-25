@@ -1,4 +1,5 @@
 /** The short pictures of an action: a plant that sways, leaves, dust, splinters. Each lives a moment, then goes. Pure. */
+import { fxLabel, type Puff } from "../../../../../libs/engine/registry/drawnLabels.ts";
 import type { SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
 
 /** Seconds a plant sways, a cut one goes, and a puff lasts (6 frames). */
@@ -32,8 +33,8 @@ export class Effects {
     this.add(`fall-${x},${y}`, FALL, (t) => ({ ...still(`fall-${x},${y}`, label, x, y), alpha: Math.round((1 - t / FALL) * 20) / 20, lift: -Math.round(t * 20) / 20 }));
   }
   /** A puff of the sheet `life_fx` ("leaves", "dust", "sparks"...). */
-  puff(kind: string, x: number, y: number, lift = 0): void {
-    this.add(`fx-${kind}-${x},${y}`, PUFF, (t) => ({ ...still(`fx-${kind}-${x},${y}`, `fx_${kind}`, x, y), frame: Math.min(5, Math.floor(t / PUFF * 6)), lift }));
+  puff(kind: Puff, x: number, y: number, lift = 0): void {
+    this.add(`fx-${kind}-${x},${y}`, PUFF, (t) => ({ ...still(`fx-${kind}-${x},${y}`, fxLabel(kind), x, y), frame: Math.min(5, Math.floor(t / PUFF * 6)), lift }));
   }
 
   private add(id: string, seconds: number, thing: Effect["thing"], end?: () => void): void {

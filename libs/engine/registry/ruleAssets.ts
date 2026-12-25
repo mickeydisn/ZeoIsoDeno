@@ -3,7 +3,6 @@
  * configs alone, by the game's own choice of pictures (ruleModels, buildingPictures, trades, herds). Pure.
  *
  * `required`: no picture there, nothing drawn. `optional`: laid over a building, which not every model has.
- * `kinds`: ways drawn by pieces of their shape, by the start of their labels.
  */
 import { itemAsset } from "../asset/assetLabel.ts";
 import { imageAtRow, rowOutside, slotRows } from "../asset/manager/model.ts";
@@ -12,7 +11,7 @@ import type { TypeAssetGroupConfig } from "../asset/sheetConfig.ts";
 import { orePicture, regrowPicture } from "../asset/isoLife/nature.ts";
 import { plantPicture } from "../asset/isoLife/trees.ts";
 import { WILD_KINDS } from "../game/nourriture.ts";
-import { PATH_KINDS } from "../game/roads.ts";
+import { drawnLabels, vehicleLabel } from "./drawnLabels.ts";
 import { CRAFTS } from "../game/sailing.ts";
 import { tradeOf } from "../game/trades.ts";
 import type { Rules } from "../game/types.ts";
@@ -29,7 +28,6 @@ export type Asks = Map<string, Set<string>>;
 export interface RuleAssets {
   required: Asks;
   optional: Asks;
-  kinds: Asks;
   /** Building configs the rules name and nobody has. */
   noConfig: Asks;
 }
@@ -78,7 +76,7 @@ export function missingAssets(asked: Asks, groups: readonly TypeAssetGroupConfig
 
 /** `fileOf(section, id)`: the rules file that writes this entry. */
 export function ruleAssets(rules: Rules, configs: ReadonlyMap<string, BuildingConfig>, fileOf: (section: string, id: string) => string): RuleAssets {
-  const out: RuleAssets = { required: new Map(), optional: new Map(), kinds: new Map(), noConfig: new Map() };
+  const out: RuleAssets = { required: new Map(), optional: new Map(), noConfig: new Map() };
   const need = (label: string, from: string) => ask(out.required, label, from);
   const build = (id: string, name: string) => `${fileOf("builds", id)}: building "${name}"`;
 
@@ -95,11 +93,9 @@ export function ruleAssets(rules: Rules, configs: ReadonlyMap<string, BuildingCo
       ask(out.optional, `lit_${model}`, from);
       if (def.stages && STAGED_MODELS.includes(model)) for (const n of [1, 2, 3]) need(`stage_${model}_${n}`, `${from} stage ${n}`);
     }
-    if (def.role === "fire") need("fx_fire", from);
     if (def.role === "launchpad" && rules.launch) need(`bld_${ROCKET}`, from);
     if (def.herd) for (const g of BEAST_GESTURES) need(`beast_${DRAWN_AS[def.herd.kind] ?? def.herd.kind}_${g}`, `${from} (pen)`);
-    if (def.role === "relay") for (const l of ["veh_charrette", "beast_horse_walk"]) need(l, `${from} (carts)`);
-    if (def.robots) need("veh_robot_porteur", from);
+    if (def.role === "relay") need("beast_horse_walk", `${from} (carts)`);
     if (def.planter) {
       const { label } = def.planter;
       const labels = isOre(label) ? [label, orePicture(label, 0.4)] : [label];
@@ -144,17 +140,8 @@ export function ruleAssets(rules: Rules, configs: ReadonlyMap<string, BuildingCo
   }
   for (const kind of WILD_KINDS) for (const g of BEAST_GESTURES) need(`beast_${DRAWN_AS[kind] ?? kind}_${g}`, `wild herds (${kind})`);
 
-  // ---- what the game draws whatever the file: boats, carts of the links, ways
-  for (const c of CRAFTS) need(`veh_${c.id}`, `boat "${c.name}" (game code)`);
-  for (const l of rules.links ?? []) {
-    const from = `${fileOf("links", l.id)}: link "${l.id}"`;
-    if (/plane/.test(l.id)) need("veh_avion", from);
-    else if (l.water) for (const b of ["peniche", "vapeur", "cargo"]) need(`veh_${b}`, from);
-    else if (!/train/.test(l.id)) need("veh_charrette", from);
-  }
-  for (const kind of Object.keys(PATH_KINDS)) {
-    const start = kind === "belt" || kind === "strap" ? `${kind}_` : `path_${kind}_`;
-    ask(out.kinds, start, `ways: ${kind} (game code)`);
-  }
+  // ---- what the game draws whatever the file: each label its code can choose
+  for (const c of CRAFTS) need(vehicleLabel(c.id), `boat "${c.name}" (game code)`);
+  for (const [label, from] of drawnLabels(rules)) need(label, from);
   return out;
 }

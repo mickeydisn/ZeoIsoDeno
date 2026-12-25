@@ -3,6 +3,7 @@
  * at work, the goods they carry, the pace of their legs, resting by a fire at night, and the chimneys
  * that smoke. Pure.
  */
+import { fxLabel, goodLabel } from "../../../../../libs/engine/registry/drawnLabels.ts";
 import type { Citizen, GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
 import { tradeOf } from "../../../../../libs/engine/game/trades.ts";
 import { phaseOf } from "../../../../../libs/engine/game/clock.ts";
@@ -32,7 +33,7 @@ export function facing(s: GameState, z: Citizen): SceneDir | undefined {
 }
 
 /** The goods seen on top of what a citizen holds (a small picture over the crate; their sheet has one view, NE). */
-export const goodsOver = (z: Citizen): ScenePart[] | undefined => z.carry?.n ? [{ label: `good_${z.carry.id}`, dx: 0, dy: -4, dir: "NE" }] : undefined;
+export const goodsOver = (z: Citizen): ScenePart[] | undefined => z.carry?.n ? [{ label: goodLabel(z.carry.id), dx: 0, dy: -4, dir: "NE" }] : undefined;
 
 /** At night, one with nothing to do near a fire sits down, turned to it. */
 export function byTheFire(s: GameState, rules: Rules, z: Citizen): SceneDir | undefined {
@@ -56,7 +57,7 @@ export function smokeThings(s: GameState, rules: Rules): SceneSprite[] {
     if (!burns) return [];
     const at = middle(p), xs = p.cells.map((c) => c.x), deep = Math.max(...xs) - Math.min(...xs) + 1;
     // from the back half of the roof, above it
-    return [{ kind: "sprite", id: `smoke-${p.id}`, label: "fx_smoke", x: at.x + 0.25, y: at.y + 0.25, w: 1, h: 1, dir: "NE", fps: 4, frame: p.id % 3, alpha: 0.75, lift: 1.6 + deep * 0.5 }];
+    return [{ kind: "sprite", id: `smoke-${p.id}`, label: fxLabel("smoke"), x: at.x + 0.25, y: at.y + 0.25, w: 1, h: 1, dir: "NE", fps: 4, frame: p.id % 3, alpha: 0.75, lift: 1.6 + deep * 0.5 }];
   });
 }
 

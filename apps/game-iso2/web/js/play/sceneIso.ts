@@ -7,6 +7,7 @@
  *
  * A place of the rules is drawn in the middle of its tile: point = place + 0.5 (`shift`), for the people as for the plants.
  */
+import { vehicleLabel } from "../../../../../libs/engine/registry/drawnLabels.ts";
 import type { LandChange, SceneItems, SceneLight, SceneMood as MoodShown, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { toLand } from "../../../../../libs/engine/iso/view.ts";
@@ -302,7 +303,7 @@ export class SceneIso implements GameScene {
       const craft = craftOf(s?.sail?.aboard);
       scene.walk.boat = craft ? craft.pace : null;
       const { pos, dir } = scene.walk;
-      scene.list.set("boat", craft ? [{ kind: "sprite", id: "boat", label: `veh_${craft.id}`, x: pos.x - 0.5, y: pos.y - 0.5, w: 1, h: 1, dir }] : []);
+      scene.list.set("boat", craft ? [{ kind: "sprite", id: "boat", label: vehicleLabel(craft.id), x: pos.x - 0.5, y: pos.y - 0.5, w: 1, h: 1, dir }] : []);
     },
     ashore: () => void (scene.walk.boat = null),
   }))(this);

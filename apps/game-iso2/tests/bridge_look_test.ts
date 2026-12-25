@@ -2,7 +2,7 @@ import { assert, assertEquals } from "@std/assert";
 import type { SceneGround } from "../../../iso-game/protocol/scene.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
 import { bridge, BRIDGE_PARTS, foot } from "../../../libs/engine/asset/isoLife/bridges.ts";
-import { bridgeLook, type Carried } from "../web/js/play/network/bridgeLook.ts";
+import { bridgeLook, type Carried } from "../../../libs/engine/asset/isoLife/bridgeLook.ts";
 import { pathThings } from "../web/js/play/network/paths.ts";
 
 const way = (kind: string, age: number, more: Partial<Carried> = {}) => bridgeLook({ kind, age, rail: kind === "rail" || kind === "erail", hollow: false, wide: false, long: false, ...more });

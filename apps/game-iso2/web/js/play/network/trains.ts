@@ -2,15 +2,17 @@
  * The trains: each car on its two bogies (trainCurve.ts), turned to 16 headings, leaning on the ramps and lifted by
  * the rail under its bogies, with its load and the smoke of the engine; the stations, signals and line poles. Pure.
  */
+import { ELECTRIC_CARS, fxLabel, poleLabel, signalLabel, STATION, STEAM_CARS, vehicleLabel, wagonFor } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import type { SceneMark, SceneSprite, SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
 import { along, carPlace } from "../../../../../../libs/engine/game/trainCurve.ts";
-import { WAGON_CAP } from "../../../../../../libs/engine/game/trainCargo.ts";
 import { CAR, holds } from "../../../../../../libs/engine/game/trains.ts";
 import type { Train } from "../../../../../../libs/engine/game/trainTypes.ts";
-import type { GameState, Stack } from "../../../../../../libs/engine/game/types.ts";
+import type { GameState } from "../../../../../../libs/engine/game/types.ts";
 import { type Ground, heading16, key, SIDES, xy } from "./geo.ts";
 import type { Gliders, Pose } from "./motion.ts";
 import { joinsOf, type Ramp } from "./paths.ts";
+
+export { wagonFor };
 
 /** The level of the rail `s` tiles along the way of a train. */
 export function railLevel(tiles: string[], s: number, ramps: Map<string, Ramp>, land: Ground): number {
@@ -21,19 +23,6 @@ export function railLevel(tiles: string[], s: number, ramps: Map<string, Ramp>, 
   return land.level(x, y) + (ramp.half + t) / 2;
 }
 
-const WOOD = /wood|plank|beam|peg|sleeper|bark/, STONE = /stone|brick|sand|gravel|lime|clay|concrete|salt|ash/;
-const ORE = /ore|coal|ingot|steel|alloy|bronze|crystal|selenite|coral|soot/, LIQUID = /oil|fuel|tar|resin|water/;
-
-/** The car that carries a stack, and the drawing of its load. */
-export function wagonFor(stack: Stack | undefined): { car: string; load: string | null } {
-  if (!stack?.n) return { car: "wagon", load: null };
-  const level = Math.max(1, Math.min(3, Math.ceil((stack.n / WAGON_CAP) * 3)));
-  if (WOOD.test(stack.id)) return { car: "wagon_log", load: `load_wagon_log_wood_${level}` };
-  if (LIQUID.test(stack.id)) return { car: "wagon_tank", load: null };
-  const family = ORE.test(stack.id) ? "ore" : STONE.test(stack.id) ? "stone" : "crate";
-  return { car: "wagon", load: `load_wagon_${family}_${level}` };
-}
-
 /** Tiles from the middle of the engine to its chimney (trainFigures.ts). */
 const CHIMNEY = 0.92;
 
@@ -41,7 +30,7 @@ const CHIMNEY = 0.92;
 export function carsOf(t: Train): { car: string; load: string | null }[] {
   const wagons = Array.from({ length: t.wagons }, (_, i) => wagonFor(t.cargo[i]));
   const plain = (car: string) => ({ car, load: null });
-  return t.electric ? [plain("electric"), ...wagons, plain("electric_rear")] : [plain("locomotive"), plain("tender"), ...wagons];
+  return t.electric ? [plain(ELECTRIC_CARS[0]), ...wagons, plain(ELECTRIC_CARS[1])] : [...STEAM_CARS.map(plain), ...wagons];
 }
 
 /** A car of a train whose head is `head` tiles along its way. */
@@ -56,7 +45,7 @@ export function carPose(t: Train, i: number, head: number, ramps: Map<string, Ra
     x: place.x - 0.5,
     y: place.z - 0.5,
     z: (front + back) / 2,
-    label: `veh_${car}${tail}`,
+    label: vehicleLabel(car + tail),
     dir,
     ...(load ? { over: [{ label: load + tail, dx: 0, dy: 0 }] } : {}),
     ...(car === "locomotive" && !pitched && t.speed > 0.1 ? { fps: 8 } : {}),
@@ -87,7 +76,7 @@ export class TrainThings {
       out.push(this.gliders.sprite(`net:train:${t.id}:smoke`, now, (ahead) => {
         // the chimney: ahead of the engine's middle, 3.5 persons above the rails
         const head = this.head(t, now, ahead), at = head - (t.car ?? CAR) / 2 + CHIMNEY, p = along(t.tiles, at);
-        return { x: p.x - 0.5, y: p.z - 0.5, z: railLevel(t.tiles, at, ramps, land) + 8, label: "fx_smoke", dir: "NE", fps: 8 };
+        return { x: p.x - 0.5, y: p.z - 0.5, z: railLevel(t.tiles, at, ramps, land) + 8, label: fxLabel("smoke"), dir: "NE", fps: 8 };
       }));
     }
     return out;
@@ -101,16 +90,16 @@ export function lineThings(s: GameState, ramps: Map<string, Ramp>): SceneThing[]
   const still = (id: string, label: string, x: number, y: number, dir: SceneSprite["dir"]): SceneSprite =>
     ({ kind: "sprite", id, label, x, y, w: 1, h: 1, dir, fades: false });
   const out: SceneThing[] = (s.rail?.stations ?? []).flatMap((st) => [
-    still(`net:station:${st.id}`, "station", st.x, st.y, railAlongX(s, st.x, st.y) ? "NE" : "SE"),
+    still(`net:station:${st.id}`, STATION, st.x, st.y, railAlongX(s, st.x, st.y) ? "NE" : "SE"),
     { kind: "mark", id: `net:station-name:${st.id}`, shape: "text", text: st.name, x: st.x, y: st.y, w: 1, h: 1, up: 112 } as SceneMark,
   ]);
   const held = new Set((s.rail?.trains ?? []).flatMap((t) => holds(t)));
   for (const [k, tile] of Object.entries(s.paths)) {
     if (tile !== "rail" && tile !== "erail") continue;
     const [x, y] = xy(k), mask = joinsOf(s.paths, x, y, "rail"), ramp = ramps.get(k);
-    if (SIDES.filter((d) => mask & d.bit).length > 2) out.push(still(`net:signal:${key(x, y)}`, `rail_signal_${held.has(k) ? "red" : "green"}`, x, y, "NE"));
+    if (SIDES.filter((d) => mask & d.bit).length > 2) out.push(still(`net:signal:${key(x, y)}`, signalLabel(held.has(k)), x, y, "NE"));
     else if (tile === "erail" && (mask === 5 || mask === 10) && (((x + y) % 4) + 4) % 4 === 0) {
-      const label = ramp ? `pole_electric_ramp_${ramp.half ? "high" : "low"}` : "pole_electric";
+      const label = poleLabel(ramp);
       out.push(still(`net:pole:${k}`, label, x, y, ramp ? SIDES[ramp.up].dir : mask === 5 ? "NE" : "NW"));
     }
   }

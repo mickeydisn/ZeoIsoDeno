@@ -1,4 +1,5 @@
 /** The banks of the canals, laid on the water tiles (labels: libs/engine/asset/isoLife/BRIDGES.md). Pure. */
+import { canalLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
 import type { SceneGround } from "../../../../../../iso-game/protocol/scene.ts";
 import { SIDES, xy } from "./geo.ts";
 
@@ -9,7 +10,7 @@ const CORNERS: [string, number, number][] = [["N", 1, 1], ["W", -1, 1], ["S", -1
 export function canalThings(canals: Record<string, number>, wet: (x: number, y: number) => boolean, bank: "earth" | "wood" | "stone" = "stone"): SceneGround[] {
   return Object.keys(canals).flatMap((k): SceneGround[] => {
     const [x, y] = xy(k);
-    const piece = (part: string, dir: string): SceneGround => ({ kind: "ground", id: `canal:${k}:${part}${dir}`, x, y, look: "cover", joins: 0, label: `canal_${bank}_${part}`, dir: dir as SceneGround["dir"] });
+    const piece = (part: "edge" | "in" | "out", dir: string): SceneGround => ({ kind: "ground", id: `canal:${k}:${part}${dir}`, x, y, look: "cover", joins: 0, label: canalLabel(bank, part), dir: dir as SceneGround["dir"] });
     return [
       ...SIDES.filter((s) => !wet(x + s.dx, y + s.dy)).map((s) => piece("edge", s.dir)),
       ...CORNERS.flatMap(([dir, dx, dy]) => {
