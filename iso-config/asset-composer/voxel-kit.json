@@ -86,6 +86,12 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-craft1_yard.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-craft2_base.png": {
       "scale": 1,
       "offset_x": 0,
@@ -141,6 +147,12 @@
       "layout": "default"
     },
     "3d-craft2_tarpit.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-craft2_yard.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -1970,6 +1982,91 @@
       ]
     },
     {
+      "name": "3d-craft1_yard",
+      "rows": [
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-craft1_yard.png",
+          "index": 15,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-craft2_base",
       "rows": [
         {
@@ -3265,6 +3362,71 @@
         {
           "file": "3d-craft2_tarpit.png",
           "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-craft2_yard",
+      "rows": [
+        {
+          "file": "3d-craft2_yard.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_yard.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_yard.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_yard.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_yard.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_yard.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_yard.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_yard.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_yard.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_yard.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_yard.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-craft2_yard.png",
+          "index": 11,
           "cells": []
         }
       ]
