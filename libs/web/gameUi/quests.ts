@@ -4,8 +4,7 @@
  * on lit seulement `s.done` et `progressOf` du moteur.
  */
 import { availableBuilds } from "@iso-engine/game/state.ts";
-import { currentObjective, progressOf } from "@iso-engine/game/objectives.ts";
-import { objectiveOf } from "@iso-engine/game/rules.ts";
+import { chainsOf, currentObjectives, progressOf } from "@iso-engine/game/objectives.ts";
 import { OBJECTIVE_LINES, type Condition, type GameState, type ObjectiveDef, type ObjectiveLine, type Rules } from "@iso-engine/game/types.ts";
 
 export type QuestState = "done" | "now" | "later";
@@ -21,6 +20,8 @@ export interface Quest {
   need: number;
   /** Le code du texte d'aide sur la touche à utiliser. */
   help: string;
+  /** Sa place dans sa chaîne (les étapes déjà passées avant elle). */
+  step: number;
 }
 
 /** Le code du texte d'aide d'une condition : la touche ou le geste à employer. */
@@ -39,32 +40,36 @@ export function isNextAge(o: ObjectiveDef, s: GameState, rules: Rules): boolean 
   return false;
 }
 
-/** Les quêtes d'une ligne, dans l'ordre de la chaîne. */
-export function chainOf(rules: Rules, line: ObjectiveLine): ObjectiveDef[] {
-  const ofLine = rules.objectives.filter((o) => o.line === line);
-  const next = new Set(ofLine.map((o) => o.next).filter((x): x is string => !!x));
-  const out: ObjectiveDef[] = [];
-  let cur: ObjectiveDef | undefined = ofLine.find((o) => !next.has(o.id));
-  while (cur && !out.includes(cur)) {
-    out.push(cur);
-    cur = cur.next ? objectiveOf(rules, cur.next) : undefined;
-  }
-  return out;
-}
+/** Les quêtes d'une ligne, dans l'ordre de ses chaînes (une par bâtiment pour la ligne "grow"). */
+export const chainOf = (rules: Rules, line: ObjectiveLine): ObjectiveDef[] => chainsOf(rules, line).flat();
 
 /** Toutes les quêtes, ligne par ligne. */
 export function questsOf(s: GameState, rules: Rules): Quest[] {
   const out: Quest[] = [];
   for (const line of OBJECTIVE_LINES) {
-    const now = currentObjective(s, rules, line);
-    let seenNow = false;
-    for (const o of chainOf(rules, line)) {
-      if (o === now) seenNow = true;
-      const state: QuestState = s.done.includes(o.id) ? "done" : seenNow ? (o === now ? "now" : "later") : "later";
-      const p = progressOf(o.when, s, rules);
-      const hidden = state === "later" && isNextAge(o, s, rules);
-      out.push({ id: o.id, line, state, text: hidden ? "" : o.text, hidden, have: Math.min(p.have, p.need), need: p.need, help: helpCode(o.when) });
+    const now = currentObjectives(s, rules, line);
+    for (const chain of chainsOf(rules, line)) {
+      let seenNow = false;
+      for (const [step, o] of chain.entries()) {
+        if (now.includes(o)) seenNow = true;
+        const state: QuestState = s.done.includes(o.id) ? "done" : seenNow && now.includes(o) ? "now" : "later";
+        const p = progressOf(o.when, s, rules);
+        const hidden = state === "later" && isNextAge(o, s, rules);
+        // a chain that has not started says nothing
+        if (line === "grow" && !seenNow && state !== "done") continue;
+        out.push({ id: o.id, line, state, text: hidden ? "" : o.text, hidden, have: Math.min(p.have, p.need), need: p.need, help: helpCode(o.when), step });
+      }
     }
   }
   return out;
+}
+
+/** Side quests shown at once outside the journal. */
+export const SIDE_SHOWN = 2;
+
+/** The quests in hand, for a short place: of the side line, only the ones nearest to being done. */
+export function nowQuests(quests: readonly Quest[]): Quest[] {
+  const now = quests.filter((q) => q.state === "now");
+  const side = now.filter((q) => q.line === "grow").sort((a, b) => b.have / Math.max(1, b.need) - a.have / Math.max(1, a.need) || b.step - a.step);
+  return [...now.filter((q) => q.line !== "grow"), ...side.slice(0, SIDE_SHOWN)];
 }

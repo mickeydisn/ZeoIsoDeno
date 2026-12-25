@@ -655,7 +655,6 @@
       "text": "Le bourg attend une voix : bâtis le beffroi.",
       "when": { "type": "age", "n": 4 }
     },
-    { "id": "g_cour_worker", "next": "g_stone_savoir" },
     {
       "id": "g_stone_savoir",
       "line": "grow",
@@ -674,8 +673,7 @@
       "id": "g_stone_grow",
       "line": "grow",
       "text": "Agrandis ta maison-entrepôt : 3 parties.",
-      "when": { "type": "grown", "build": "grow_stone", "n": 3 },
-      "next": "g_longere_savoir"
+      "when": { "type": "grown", "build": "grow_stone", "n": 3 }
     },
     {
       "id": "g_longere_savoir",

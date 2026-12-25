@@ -11,6 +11,7 @@
 import { crosses } from "./viaduct.ts";
 import type { Ctx } from "./ctx.ts";
 import { createRng } from "../core/rng.ts";
+import { missingBuilds } from "./research.ts";
 import { objectiveOf, orderOf, unlockOf } from "./rules.ts";
 import { perMinute } from "./stats.ts";
 import { OBJECTIVE_LINES, type Condition, type GameState, type ObjectiveDef, type OrderDef, type Rules } from "./types.ts";
@@ -83,17 +84,37 @@ export function holds(cond: Condition, s: GameState, rules: Rules): boolean {
   return p.have >= p.need;
 }
 
-/** The objective of a line that is not done yet, or null when the line is over. */
-export function currentObjective(s: GameState, rules: Rules, line: ObjectiveDef["line"]): ObjectiveDef | null {
+/** The chains of a line, from their first objectives: one, but for the side line "grow" (one per building). */
+export function chainsOf(rules: Rules, line: ObjectiveDef["line"]): ObjectiveDef[][] {
   const ofLine = rules.objectives.filter((o) => o.line === line);
   const next = new Set(ofLine.map((o) => o.next).filter((x): x is string => !!x));
-  let cur: ObjectiveDef | undefined = ofLine.find((o) => !next.has(o.id));
-  const seen = new Set<string>();
-  while (cur && s.done.includes(cur.id) && !seen.has(cur.id)) {
-    seen.add(cur.id);
-    cur = cur.next ? objectiveOf(rules, cur.next) : undefined;
-  }
-  return cur && !s.done.includes(cur.id) ? cur : null;
+  const heads = ofLine.filter((o) => !next.has(o.id)).slice(0, line === "grow" ? undefined : 1);
+  return heads.map((head) => {
+    const chain: ObjectiveDef[] = [];
+    for (let o: ObjectiveDef | undefined = head; o && !chain.includes(o); o = o.next ? objectiveOf(rules, o.next) : undefined) chain.push(o);
+    return chain;
+  });
+}
+
+/** A side chain that begins with a research waits for its age and the buildings it asks for. */
+function started(s: GameState, rules: Rules, chain: ObjectiveDef[]): boolean {
+  const first = chain[0].when;
+  if (chain[0].line !== "grow" || first.type !== "unlocked" || chain.some((o) => s.done.includes(o.id)) || s.unlocks.includes(first.unlock)) return true;
+  const u = unlockOf(rules, first.unlock);
+  return !u || (u.age ?? 1) <= s.age && !missingBuilds(s, rules, u).length;
+}
+
+/** The objectives of a line that are in hand: one, but for the side line "grow" (one per chain that has started). */
+export function currentObjectives(s: GameState, rules: Rules, line: ObjectiveDef["line"]): ObjectiveDef[] {
+  return chainsOf(rules, line).flatMap((chain) => {
+    const cur = started(s, rules, chain) ? chain.find((o) => !s.done.includes(o.id)) : undefined;
+    return cur ? [cur] : [];
+  });
+}
+
+/** The objective of a line that is not done yet (the first chain's), or null when the line is over. */
+export function currentObjective(s: GameState, rules: Rules, line: ObjectiveDef["line"]): ObjectiveDef | null {
+  return currentObjectives(s, rules, line)[0] ?? null;
 }
 
 export interface VisibleObjective {
@@ -140,7 +161,9 @@ function ageOfStep(rules: Rules, id: string): number {
 export function updateObjectives(c: Ctx) {
   for (const line of OBJECTIVE_LINES) {
     for (let guard = 0; guard < 300; guard++) {
-      const o = currentObjective(c.s, c.rules, line);
+      // the side line has several chains in hand: the first one that holds goes on, then they are read again
+      const all = currentObjectives(c.s, c.rules, line);
+      const o = line === "grow" ? all.find((x) => holds(x.when, c.s, c.rules)) : all[0];
       if (!o) break;
       // a small step two ages behind is passed without a word: one never done hid all the steps of the new ages
       if (line === "minute" && ageOfStep(c.rules, o.id) < c.s.age - 1) {

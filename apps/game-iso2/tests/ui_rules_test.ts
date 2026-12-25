@@ -22,7 +22,7 @@ Deno.test("a new game shows only the tabs it needs; an age later, all but the ma
 });
 
 Deno.test("every building is in a category, and none of the categories is empty", () => {
-  const used = new Set(rules.builds.map(categoryOf));
+  const used = new Set(rules.builds.map((b) => categoryOf(b, rules.builds)));
   assertEquals([...used].filter((c) => !CATEGORIES.some((k) => k.id === c)), []);
   assertEquals(CATEGORIES.filter((c) => !used.has(c.id)), []);
 });

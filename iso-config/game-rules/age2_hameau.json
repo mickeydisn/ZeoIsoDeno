@@ -1565,7 +1565,6 @@
       "text": "10 pains par minute : un village qui mange, c'est un village qui reste.",
       "when": { "type": "rate", "item": "bread", "perMin": 10 }
     },
-    { "id": "g_craft_worker", "next": "g_house_savoir" },
     {
       "id": "g_house_savoir",
       "line": "grow",
@@ -1584,8 +1583,7 @@
       "id": "g_house_grow",
       "line": "grow",
       "text": "Agrandis ta maison : 3 parties.",
-      "when": { "type": "grown", "build": "grow_timber", "n": 3 },
-      "next": "g_cour_savoir"
+      "when": { "type": "grown", "build": "grow_timber", "n": 3 }
     },
     {
       "id": "g_cour_savoir",

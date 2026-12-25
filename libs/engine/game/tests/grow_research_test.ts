@@ -1,6 +1,6 @@
 /** The research of the growing buildings: asked for after the single buildings; old saves; the "grown" objective. */
 import { assert, assertEquals } from "@std/assert";
-import { progressOf } from "../objectives.ts";
+import { currentObjectives, progressOf } from "../objectives.ts";
 import { missingBuilds } from "../research.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Rules, UnlockDef } from "../types.ts";
@@ -38,4 +38,14 @@ Deno.test("a growing building already standing keeps its research; its grown uni
   assert(reduce(s, { type: "tick", dt: 0.1 }, rules).state.unlocks.includes("charpente"));
   assertEquals(progressOf({ type: "grown", build: "grow_timber", n: 3 }, s, rules), { have: 3, need: 3 });
   assertEquals(progressOf({ type: "grown", build: "grow_timber", n: 3, kind: "yard" }, s, rules).have, 1);
+});
+
+Deno.test("one side chain per building: each starts on its own, a skipped one hides nothing", () => {
+  const s = newGame(rules);
+  const ids = () => currentObjectives(s, rules, "grow").map((o) => o.id);
+  assertEquals(ids(), ["g_camp_savoir", "g_craft_savoir"]);
+  s.age = 2;
+  assertEquals(ids(), ["g_camp_savoir", "g_craft_savoir", "g_house_savoir"]);
+  s.done.push("g_craft_savoir", "g_craft");
+  assertEquals(ids(), ["g_camp_savoir", "g_craft_worker", "g_house_savoir"]);
 });

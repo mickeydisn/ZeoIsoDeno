@@ -33,9 +33,9 @@ export class QuestDialog {
     const done = all.filter((q) => q.state === "done").length;
     frame.extra.replaceChildren(h("span", { class: "i2-chip" }, `${done} faites`));
     frame.body.replaceChildren(...LINES.flatMap(([line, name]) => {
-      const list = all.filter((q) => q.line === line), now = list.find((q) => q.state === "now"), next = list.filter((q) => q.state === "later" && !q.hidden).slice(0, 2), past = list.filter((q) => q.state === "done");
+      const list = all.filter((q) => q.line === line), now = list.filter((q) => q.state === "now"), next = list.filter((q) => q.state === "later" && !q.hidden).slice(0, line === "grow" ? 0 : 2), past = list.filter((q) => q.state === "done");
       if (!list.length) return [];
-      return [h("h3", {}, name), ...(now ? [this.row(now)] : []), ...next.map((q) => this.row(q)),
+      return [h("h3", {}, name), ...now.map((q) => this.row(q)), ...next.map((q) => this.row(q)),
         ...(past.length ? [h("details", { class: "i2-past" }, h("summary", {}, `Déjà faites (${past.length})`), ...past.reverse().map((q) => this.row(q)))] : [])];
     }));
   }

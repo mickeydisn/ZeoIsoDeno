@@ -76,7 +76,7 @@ export function checkCondition(r: Reader, v: unknown, where: string, c: CondCtx)
   return (r.bad(`${where}.type`, `unknown condition ${JSON.stringify(v.type)}`), null);
 }
 
-/** Each line is one chain: one head, `next` stays in the line, no loop. */
+/** Each line is one chain: one head, `next` stays in the line, no loop. The side line "grow" has one chain per building. */
 export function checkChains(r: Reader, objectives: ObjectiveDef[]) {
   const byId = new Map(objectives.map((o) => [o.id, o]));
   const referenced = new Set<string>();
@@ -90,7 +90,7 @@ export function checkChains(r: Reader, objectives: ObjectiveDef[]) {
   for (const line of OBJECTIVE_LINES) {
     const mine = objectives.filter((o) => o.line === line);
     const heads = mine.filter((o) => !referenced.has(o.id));
-    if (mine.length && heads.length !== 1) r.bad(`objectives line "${line}"`, `needs exactly one first objective, found ${heads.length}`);
+    if (mine.length && (line === "grow" ? !heads.length : heads.length !== 1)) r.bad(`objectives line "${line}"`, `needs exactly one first objective, found ${heads.length}`);
     for (const h of heads) {
       const walked = new Set<string>();
       for (let cur: ObjectiveDef | undefined = h; cur; cur = cur.next ? byId.get(cur.next) : undefined) {

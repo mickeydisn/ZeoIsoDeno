@@ -9,7 +9,7 @@ import type { GameState, PathKind, Rules, UnlockDef } from "@iso-engine/game/typ
 import { KIND_NAME, openKinds } from "../../../../../../libs/web/gameUi/build/pathKinds.ts";
 import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
 import { mapData, MARK_NAME } from "../../../../../../libs/web/gameUi/map/mapData.ts";
-import { questsOf } from "../../../../../../libs/web/gameUi/quests.ts";
+import { nowQuests, questsOf } from "../../../../../../libs/web/gameUi/quests.ts";
 import { ageOf, cardStatus, nextUseful, runningProgress } from "../../../../../../libs/web/gameUi/researchTree.ts";
 import { sortBag } from "../../../../../../libs/web/gameUi/bagLogic.ts";
 import { buildPicture, picturesStamp } from "../buildPictures.ts";
@@ -185,10 +185,10 @@ const LINE_ICON: Record<string, IconName> = { minute: "quest", long: "go", phase
 
 export const questStrip = (open: Openers): StripDef => ({
   id: "quest",
-  stamp: ({ s, rules }) => questsOf(s, rules).filter((q) => q.state === "now").map((q) => [q.id, q.have]),
+  stamp: ({ s, rules }) => nowQuests(questsOf(s, rules)).map((q) => [q.id, q.have]),
   lead: () => [bigButton("quest", "quest", "Journal", open.journal), ...open.windows().filter((w) => w.id === "book").map((w) => bigButton("book", "book", "Livre", () => open.toggle("book"), w.on))],
   body: ({ s, rules }) => {
-    const now = questsOf(s, rules).filter((q) => q.state === "now");
+    const now = nowQuests(questsOf(s, rules));
     if (!now.length) return [h("p", { class: "i2-empty" }, "Toutes les quêtes sont faites.")];
     return now.map((q) => h("button", { type: "button", class: "i2-card wide", dataset: { card: q.id }, attrs: { title: q.text }, onclick: open.journal },
       icon(LINE_ICON[q.line] ?? "quest"), h("span", { class: "i2-wide-text" }, h("b", {}, q.text), h("span", { class: "i2-run" }, bar(q.need ? q.have / q.need : 0), h("small", {}, `${Math.floor(q.have)} / ${q.need}`)))));

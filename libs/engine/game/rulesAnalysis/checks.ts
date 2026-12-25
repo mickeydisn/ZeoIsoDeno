@@ -160,19 +160,26 @@ export function goalChecks(emit: Emit, rules: Rules, m: Model, raw: unknown) {
     for (const line of OBJECTIVE_LINES) {
       const mine = rules.objectives.filter((o) => o.line === line && o.planet === planet);
       const named = new Set(mine.map((o) => o.next));
-      const chain: ObjectiveDef[] = [];
-      for (let o = mine.find((x) => !named.has(x.id)); o && !chain.includes(o); o = o.next ? byId.get(o.next) : undefined) chain.push(o);
+      // one chain, but for the side line "grow" which has one per building
+      const heads = mine.filter((x) => !named.has(x.id)).slice(0, line === "grow" ? undefined : 1);
+      const chains = heads.map((head) => {
+        const chain: ObjectiveDef[] = [];
+        for (let o: ObjectiveDef | undefined = head; o && !chain.includes(o); o = o.next ? byId.get(o.next) : undefined) chain.push(o);
+        return chain;
+      });
       const gone = dropped.filter((g) => g.line === line && g.planet === planet).map((g) => g.id);
       for (const o of mine) {
-        if (!chain.includes(o)) emit("error", "goal_orphan", `objective "${o.id}" (line ${line}) is never shown: the chain does not lead to it`, [o.id], undefined, gone.length ? gone : undefined);
+        if (!chains.some((c) => c.includes(o))) emit("error", "goal_orphan", `objective "${o.id}" (line ${line}) is never shown: the chain does not lead to it`, [o.id], undefined, gone.length ? gone : undefined);
       }
       // the age the player has for sure when a step is shown: the one the steps before it asked for, or opened
       const had = new Map<string, number>();
-      let top = 0;
-      for (const o of chain) {
-        had.set(o.id, top);
-        const w = o.when, opens = w.type === "built" ? rules.builds.find((b) => b.id === w.build)?.ageUp : undefined;
-        top = Math.max(top, ageOf(o) || 0, opens ?? 0);
+      for (const chain of chains) {
+        let top = 0;
+        for (const o of chain) {
+          had.set(o.id, top);
+          const w = o.when, opens = w.type === "built" ? rules.builds.find((b) => b.id === w.build)?.ageUp : undefined;
+          top = Math.max(top, ageOf(o) || 0, opens ?? 0);
+        }
       }
       // a step that needs a later age than the player has holds back the one right after it, if that one needs
       // less; the pieces of a broken chain are read too, but nothing is said across the break, nor of a step

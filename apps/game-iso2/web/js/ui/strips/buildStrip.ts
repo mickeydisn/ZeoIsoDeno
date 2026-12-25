@@ -92,7 +92,9 @@ export class BuildStrip implements StripDef {
       const lacks = missing(s, rules, b.cost);
       // a monument says what it is for, above its price
       const more = isViaduct(rules, b.id) ? viaductGives(rules) : [], note = monumentNote(b), under = note ? h("span", {}, h("span", { class: "i2-card-line" }, note), price(s, rules, b.cost)) : price(s, rules, b.cost);
-      return card({ id: b.id, name: b.grows ? `${b.name} ↗` : b.name, picture: picture(buildPicture(b, s.age)), under, poor: !!lacks, on: tool === b.id, title: [b.name, b.grows ? "Peut grandir" : null, note, ...more.map((t) => t.replace(/\.$/, "")), lacks].filter(Boolean).join(". "), press: () => on.build(b.id) });
+      const made = card({ id: b.id, name: b.name, picture: picture(buildPicture(b, s.age)), under, poor: !!lacks, on: tool === b.id, title: [b.name, b.grows ? "Peut grandir" : null, note, ...more.map((t) => t.replace(/\.$/, "")), lacks].filter(Boolean).join(". "), press: () => on.build(b.id) });
+      if (b.grows) made.append(h("span", { class: "i2-grows", attrs: { "aria-label": "Peut grandir" } }, icon("plus")));
+      return made;
     });
     const shut = later.filter((c) => here(c.def)).slice(0, LATER).map((c) => card({ id: c.def.id, name: c.def.name, picture: picture(buildPicture(c.def, c.def.age)), closed: c.why }));
     if (!cards.length && !shut.length) return [h("p", { class: "i2-empty" }, this.search ? "Aucun bâtiment avec ce nom." : "Rien à bâtir ici pour l'instant.")];

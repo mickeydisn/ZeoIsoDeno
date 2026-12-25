@@ -1076,8 +1076,7 @@
       "id": "g_camp_worker",
       "line": "grow",
       "text": "Ajoute un travailleur au camp de récolte.",
-      "when": { "type": "grown", "build": "grow_harvest1", "n": 1, "kind": "worker" },
-      "next": "g_craft_savoir"
+      "when": { "type": "grown", "build": "grow_harvest1", "n": 1, "kind": "worker" }
     },
     {
       "id": "g_craft_savoir",
