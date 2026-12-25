@@ -37,7 +37,8 @@ function crew(v: GrowView, q: Placed): HTMLElement {
   const def = v.rules.builds.find((b) => b.id === q.build)!, places = placesOf(def, q), off = isOff(q);
   const here = v.s.citizens.filter((z) => z.job === q.id && !z.stuck), wanted = wantedIn(v, q), color = kindColor(v.g, q.part!.kind);
   // what the other parts leave
-  const left = places - v.parts.filter((o) => o.id !== q.id && !isOff(o)).reduce((n, o) => n + wantedIn(v, o), 0);
+  // (a relay brings its own carriers)
+  const left = q.part!.porters !== undefined ? places : places - v.parts.filter((o) => o.id !== q.id && !isOff(o) && o.part!.porters === undefined).reduce((n, o) => n + wantedIn(v, o), 0);
   return h("div", { class: "i2-grow-crew" }, ...Array.from({ length: places }, (_, i) => {
     const k = i + 1, title = k === wanted ? "Un de moins" : `${k} au travail`;
     const el = h("button", { type: "button", title, attrs: { "aria-label": title, "aria-pressed": String(k <= wanted) }, dataset: { do: `crew:${k}` } },

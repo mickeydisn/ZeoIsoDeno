@@ -8,7 +8,7 @@
  * Pure and small: the reducer (state.ts) turns a refusal into the player's message, and frees the
  * citizen of a building that was switched off.
  */
-import { sharedStacks, stacksTotal, stacksUsed } from "./stacks.ts";
+import { overAge, sharedStacks, stacksTotal, stacksUsed } from "./stacks.ts";
 import { buildOf } from "./rules.ts";
 import { tableBuilds } from "./tableWork.ts";
 import type { BuildConf, BuildConfSet, BuildDef, Citizen, GameState, Placed, Rules } from "./types.ts";
@@ -125,6 +125,8 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
     const sum = entries.reduce((n, [, x]) => n + x, 0), total = stacksTotal(def, p);
     // fewer is always accepted, even where the building shrank under what was chosen
     if (sum > total && sum > stacksUsed(p)) return { code: "stacks_too_many", vars: { n: total } };
+    const aged = overAge(rules, p, Object.fromEntries(entries));
+    if (aged) return { code: "stacks_age", vars: { n: aged.total, age: aged.over + 1 } };
     if (entries.length) conf.stacks = Object.fromEntries(entries);
     else delete conf.stacks;
   }

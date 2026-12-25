@@ -14,12 +14,12 @@
  * A carrier takes the load of the `carry` rule (the hotte, the wheelbarrow make it bigger).
  * Everything goes along the path tiles: no path, no trip.
  */
-import { roomFor as storeRoom } from "./stacks.ts";
+import { roomFor as storeRoom, takes } from "./stacks.ts";
 import { growMissing } from "./growing.ts";
 import { intakeOf, tableBuilds, tickedBuilds } from "./tableWork.ts";
 import { haulOf } from "./herds.ts";
 import type { Ctx } from "./ctx.ts";
-import { accepts, carriers, isOff, keptOf, priorityOf, recordTrip } from "./conf.ts";
+import { carriers, isOff, keptOf, priorityOf, recordTrip } from "./conf.ts";
 import { buildOf, unlockOf } from "./rules.ts";
 import { outputRoom } from "./workshops.ts";
 import { beltDrains } from "./belts.ts";
@@ -194,7 +194,7 @@ function goBack(c: Ctx, cit: Citizen, at: number): boolean {
   const carry = cit.carry;
   const from = cit.from === undefined ? undefined : placedOf(c.s, cit.from);
   if (!carry || !from || from.id === at) return false;
-  if (isDepot(c, from) && accepts(from, carry.id) && freeRoom(c, from, carry.id) > 0 && go(c, cit, "toStore", at, from.id)) {
+  if (isDepot(c, from) && takes(c.rules, from, carry.id) && freeRoom(c, from, carry.id) > 0 && go(c, cit, "toStore", at, from.id)) {
     cit.depot = from.id;
     cit.why = null;
     delete cit.stuck;
@@ -215,7 +215,7 @@ function goBack(c: Ctx, cit: Citizen, at: number): boolean {
  */
 function roomLeft(c: Ctx, self: Citizen, item: string | undefined, from: number): number {
   let room = 0;
-  for (const d of c.s.placed) if (isDepot(c, d) && (item === undefined || accepts(d, item)) && distanceBetween(c, from, d.id) !== Infinity) room += freeRoom(c, d, item);
+  for (const d of c.s.placed) if (isDepot(c, d) && (item === undefined || takes(c.rules, d, item)) && distanceBetween(c, from, d.id) !== Infinity) room += freeRoom(c, d, item);
   for (const z of carriers(c.s)) {
     if (z === self || !z.trip || z.trip.source !== null || z.carry) continue;
     const w = placedOf(c.s, z.trip.work);
@@ -318,7 +318,7 @@ function bestStoreDepot(c: Ctx, from: number, _at: number, item?: string): Place
   let bestLen = Infinity;
   for (const d of c.s.placed) {
     if (!isDepot(c, d) || freeRoom(c, d, item) <= 0) continue;
-    if (item !== undefined && !accepts(d, item)) continue; // a reserve set to take other things only
+    if (item !== undefined && !takes(c.rules, d, item)) continue; // a reserve set to take other things only
     const len = distanceBetween(c, from, d.id);
     if (len < bestLen) {
       best = d;
@@ -331,9 +331,9 @@ function bestStoreDepot(c: Ctx, from: number, _at: number, item?: string): Place
 /** Why nothing takes `item` from `from`: no reserve linked, the linked ones are set to take other things, or they are full. */
 function noStoreWhy(c: Ctx, from: number, item: string) {
   const linked = c.s.placed.filter((d) => isDepot(c, d) && distanceBetween(c, from, d.id) !== Infinity);
-  if (linked.length && linked.every((d) => !accepts(d, item))) return why("nowhere_to_store");
+  if (linked.length && linked.every((d) => !takes(c.rules, d, item))) return why("nowhere_to_store");
   // the reserves that take it are linked but have no room left: say so (it is not a path problem)
-  const taking = linked.find((d) => accepts(d, item));
+  const taking = linked.find((d) => takes(c.rules, d, item));
   return taking ? fullWhy(c.rules, taking) : why("no_path_reserve");
 }
 

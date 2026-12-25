@@ -8,7 +8,7 @@
  * `workshopWhy` says in a code of the rules' texts why a workshop stands still (nobody, no path,
  * no carrier, nothing to work on, output full), or null when it works.
  */
-import { roomFor as storeRoom } from "./stacks.ts";
+import { roomFor as storeRoom, takes } from "./stacks.ts";
 import { crewSkill } from "./skills.ts";
 import { handsAt } from "./handHelp.ts";
 import { levelSpeed } from "./levels.ts";
@@ -20,7 +20,7 @@ import { powerFactor, powerWhy } from "./power.ts";
 import { route } from "./graph.ts";
 import { buildOf } from "./rules.ts";
 import { made, used } from "./stats.ts";
-import { accepts, carriers, crewFactor, isOff, keptOf, sharedRoom } from "./conf.ts";
+import { carriers, crewFactor, isOff, keptOf, sharedRoom } from "./conf.ts";
 import { growMissing } from "./growing.ts";
 import { nextTurn, tickedBuilds, turnOrder } from "./tableWork.ts";
 import { limitWhy, stockFor, updateLimits } from "./limits.ts";
@@ -169,10 +169,10 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
     // full: because no linked reserve takes what it makes, or only because the carriers are late
     const linked = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot" && routeOf(s, p.id, d.id));
     const waiting = p.store;
-    if (linked.length && waiting.every((st) => !linked.some((d) => accepts(d, st.id)))) return why("nowhere_to_store");
+    if (linked.length && waiting.every((st) => !linked.some((d) => takes(rules, d, st.id)))) return why("nowhere_to_store");
     // the reserves that take it are all full: say what fills the first of them
-    const taking = linked.filter((d) => waiting.some((st) => accepts(d, st.id)));
-    if (taking.length && taking.every((d) => waiting.every((st) => !accepts(d, st.id) || storeRoom(rules, d, st.id) <= 0))) return fullWhy(rules, taking[0]);
+    const taking = linked.filter((d) => waiting.some((st) => takes(rules, d, st.id)));
+    if (taking.length && taking.every((d) => waiting.every((st) => !takes(rules, d, st.id) || storeRoom(rules, d, st.id) <= 0))) return fullWhy(rules, taking[0]);
     return why("output_full");
   }
   const lacking = missingInput(p, w);

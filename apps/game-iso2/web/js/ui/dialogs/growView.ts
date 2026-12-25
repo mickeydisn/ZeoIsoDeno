@@ -65,7 +65,7 @@ export function gives(rules: Rules, k: GrowKind): string {
     work?.radius ? `portée +${work.radius}` : "",
     work?.speed ? `vitesse +${Math.round(work.speed * 100)} %` : "",
     beds ? `+${beds} habitant${beds > 1 ? "s" : ""}` : "",
-    capacity ? `+${capacity / 20} pile${capacity > 20 ? "s" : ""}` : "",
+    capacity ? `+${capacity / 20} pile${capacity > 20 ? "s" : ""}${k.gives!.storeAge ? `, âge ${k.gives!.storeAge}` : ""}` : "",
   ].filter(Boolean).join(", ");
 }
 

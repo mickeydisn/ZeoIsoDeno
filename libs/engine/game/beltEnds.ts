@@ -1,7 +1,7 @@
 /** What a building offers to a belt or an arm, what it can take from one, and the handing over. */
-import { roomFor as storeRoom } from "./stacks.ts";
+import { roomFor as storeRoom, takes } from "./stacks.ts";
 import { intakeOf } from "./tableWork.ts";
-import { accepts, keptOf } from "./conf.ts";
+import { keptOf } from "./conf.ts";
 import { buildOf } from "./rules.ts";
 import { addTo, amountOf } from "./walking.ts";
 import type { Placed, Rules, Stack } from "./types.ts";
@@ -9,7 +9,7 @@ import type { Placed, Rules, Stack } from "./types.ts";
 /** How many of `item` the building can still take from a belt. */
 export function roomFor(rules: Rules, p: Placed, item: string): number {
   const def = buildOf(rules, p.build);
-  if (def?.role === "depot") return accepts(p, item) ? storeRoom(rules, p, item) : 0;
+  if (def?.role === "depot") return takes(rules, p, item) ? storeRoom(rules, p, item) : 0;
   const w = def?.workshop && intakeOf(rules, p);
   if (w) return w.in.some((x) => x.id === item) ? (w.caps?.[item] ?? w.inCap) - amountOf(p.input, item) : 0;
   if (def?.school) return rules.unlocks.some((u) => u.cost.some((x) => x.id === item)) ? def.school.inCap - amountOf(p.input, item) : 0;
@@ -20,7 +20,7 @@ export function roomFor(rules: Rules, p: Placed, item: string): number {
 /** Could the building ever take this item from a belt (full or not)? */
 export function wants(rules: Rules, p: Placed, item: string): boolean {
   const def = buildOf(rules, p.build);
-  if (def?.role === "depot") return accepts(p, item);
+  if (def?.role === "depot") return takes(rules, p, item);
   return roomFor(rules, { ...p, input: [] }, item) > 0;
 }
 

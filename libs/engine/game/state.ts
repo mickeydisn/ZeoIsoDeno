@@ -11,7 +11,7 @@
  *
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
-import { convertFilters, roomFor as storeRoom } from "./stacks.ts";
+import { convertFilters, roomFor as storeRoom, takes } from "./stacks.ts";
 import { addTo } from "./walking.ts";
 import { intakeOf } from "./tableWork.ts";
 import { giveBack, keepGrade } from "./grade.ts";
@@ -948,7 +948,7 @@ function deposit(c: Ctx, id: number, item: string, n: number) {
     space = Math.max(0, rules.settings.fuelCap - amountOf(p.input, item));
   } else if (def.role === "launchpad") space = padRoom(rules, p, item);
   else if (def.role === "depot") {
-    if (p.conf?.stacks && !(item in p.conf.stacks)) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
+    if (!takes(rules, p, item)) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
     space = storeRoom(rules, p, item);
   } else space = depotRoom(p, def);
   const put = Math.min(Math.floor(n), have, space);
