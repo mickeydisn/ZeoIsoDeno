@@ -6,9 +6,13 @@
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { GrowKind, GrowsDef } from "@iso-engine/game/growTypes.ts";
 import { growCost, growMissing, growRoom, type GrowRoom, growSeconds } from "@iso-engine/game/growing.ts";
+import { placesOf } from "@iso-engine/game/conf.ts";
 import { count } from "@iso-engine/game/inventory.ts";
-import { nameOf, unlockOf } from "@iso-engine/game/rules.ts";
+import { extractorOf, levelSpeed } from "@iso-engine/game/levels.ts";
+import { nameOf, say, unlockOf } from "@iso-engine/game/rules.ts";
 import type { GameState, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
+import { flowsNow } from "../../../../../../libs/web/gameUi/flowsNow.ts";
+import { kindColor } from "../../../../../../libs/web/gameUi/growZones.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
 import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
 import { buildPicture } from "../buildPictures.ts";
@@ -37,12 +41,19 @@ export const moveUnit = (units: Unit[], i: number, by: -1 | 1): Unit[] => {
 
 export class GrowDialog {
   id: number | null = null;
+  /** The kind picked (a part clicked or its row), and the one under the pointer: its zone only is shown. */
+  private picked: string | null = null;
+  private over: string | null = null;
   private key = "";
   private state: GameState | null = null;
   private failed = "";
 
   constructor(private frames: Frames, private rules: Rules, private on: HudHandlers) {
+    const kindAt = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>("[data-dialog=grow] [data-kind]")?.dataset.kind ?? null;
+    frames.root.addEventListener("pointerover", (e) => (this.over = kindAt(e)));
     frames.root.addEventListener("click", (e) => {
+      const row = (e.target as HTMLElement).closest<HTMLElement>("[data-dialog=grow] li[data-kind]");
+      if (row) this.picked = this.picked === row.dataset.kind ? null : row.dataset.kind!, this.key = "";
       const b = (e.target as HTMLElement).closest<HTMLElement>("[data-dialog=grow] button[data-do]"), s = this.state;
       const p = s?.placed.find((q) => q.id === this.id);
       if (!b || !s || !p?.grow) return;
@@ -55,13 +66,20 @@ export class GrowDialog {
     });
   }
 
-  open(id: number): void {
+  /** What the zones on the ground should show; null: the window is shut. */
+  focus(): { id: number; kind: string | null } | null {
+    return this.id === null ? null : { id: this.id, kind: this.over ?? this.picked };
+  }
+
+  open(id: number, kind: string | null = null): void {
     const p = this.state?.placed.find((q) => q.id === id), def = p && this.rules.builds.find((b) => b.id === p.build);
     if (!def) return;
     this.frames.close(ID);
     this.id = id;
     this.key = this.failed = "";
-    const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 440, height: 520, fit: true, onClose: () => (this.id = null) });
+    this.picked = kind;
+    this.over = null;
+    const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 440, height: 520, fit: true, onClose: () => (this.id = null, this.over = null) });
     frame.body.classList.add("i2-grow");
     this.render(this.state!);
   }
@@ -81,7 +99,8 @@ export class GrowDialog {
     const p = s.placed.find((q) => q.id === this.id), def = p && this.rules.builds.find((b) => b.id === p.build), g = def?.grows;
     if (!p?.grow || !g) return this.close();
     const o = p.grow.order;
-    const key = JSON.stringify([p.grow.done, o, p.input, s.inventory, s.unlocks, this.failed, p.grow.grown.length]);
+    const parts = this.parts(s, p, g);
+    const key = JSON.stringify([p.grow.done, o, p.input, s.inventory, s.unlocks, this.failed, p.grow.grown.length, this.picked, parts.map((r) => r.textContent)]);
     if (key === this.key || frame.root.querySelector("button:active")) return;
     this.key = key;
     const units = o?.units ?? [], sum = (list: Unit[]) => list.reduce((n, u) => n + u.n, 0);
@@ -94,10 +113,39 @@ export class GrowDialog {
       ...(this.failed ? [h("p", { class: "i2-grow-warn", attrs: { role: "alert" } }, this.failed)] : []),
       ...(starting ? [h("p", { class: "i2-grow-hint" }, "Les premières pièces se montent…")] : []),
       ...(tier >= 0 ? [h("p", { class: "i2-grow-tier" }, `Palier ${tier + 1} : jusqu'à ${room.tier!.upTo} parties`)] : []),
+      ...(parts.length ? [this.workers(s, p), h("ul", { class: "i2-grow-parts" }, ...parts)] : []),
       h("div", { class: `i2-grow-kinds${g.kinds.length > MANY ? " many" : ""}` }, ...g.kinds.map((k) => this.card(g, k, room, busy || starting))),
       ...(units.length ? this.order(s, p, g, units, busy) : [h("p", { class: "i2-grow-hint" }, room.total >= g.max ? "Ce bâtiment a toute sa taille." : "Touche une carte pour l'ajouter à la commande.")]),
     );
     frame.body.scrollTop = top;
+  }
+
+  private workers(s: GameState, p: Placed): HTMLElement {
+    const mine = s.placed.filter((q) => q.part?.of === p.id);
+    const used = s.citizens.filter((z) => mine.some((q) => q.id === z.job)).length;
+    const places = mine.reduce((n, q) => n + placesOf(this.rules.builds.find((b) => b.id === q.build)!, q), 0);
+    return h("h3", {}, `Parties au travail · travailleurs ${used} / ${places}`);
+  }
+
+  /** One row per part: what it makes, who works there, how far or how fast, and what stops it. */
+  private parts(s: GameState, p: Placed, g: GrowsDef): HTMLElement[] {
+    const flows = flowsNow(s, this.rules).buildings;
+    return s.placed.filter((q) => q.part?.of === p.id).map((q) => {
+      const def = this.rules.builds.find((b) => b.id === q.build)!, f = flows.find((b) => b.id === q.id);
+      const item = def.extractor?.item ?? def.workshop?.out[0]?.id, ex = extractorOf(def, q), speed = levelSpeed(def, q), places = placesOf(def, q);
+      const facts = [
+        ...(item ? [`${nameOf(this.rules, item)} ${f?.producedPerMin ?? 0}/min`] : []),
+        ...(places ? [`${f?.workers ?? 0} travailleur(s)`] : []),
+        ...(ex ? [`portée ${ex.radius}`] : []),
+        ...(speed > 1 ? [`vitesse +${Math.round((speed - 1) * 100)} %`] : []),
+      ];
+      const why = f?.why ? say(this.rules, f.why.code, f.why.vars) : "";
+      return h("li", { class: this.picked === q.part!.kind ? "on" : "", dataset: { kind: q.part!.kind } },
+        h("i", { style: { background: kindColor(g, q.part!.kind) } }),
+        h("b", {}, `${g.kinds.find((k) => k.id === q.part!.kind)?.name ?? def.name} ×${q.part!.n}`),
+        h("span", {}, facts.join(" · ")),
+        ...(why ? [h("small", { class: "i2-grow-warn" }, why)] : []));
+    });
   }
 
   private card(g: GrowsDef, k: GrowKind, room: GrowRoom, busy: boolean): HTMLElement {
@@ -106,7 +154,7 @@ export class GrowDialog {
     const later = !at.limit, first = !at.can && !later && room.total < room.max
       ? `Ajoute d'abord ${room.next.map((id) => g.kinds.find((x) => x.id === id)!.name.toLowerCase()).join(" ou ")}` : "";
     const gives = [k.gives?.beds ? `+${k.gives.beds} lit${k.gives.beds > 1 ? "s" : ""}` : "", k.gives?.capacity ? `+${k.gives.capacity} en réserve` : ""].filter(Boolean).join(", ");
-    return h("button", { type: "button", class: `i2-grow-kind${locked ? " locked" : ""}`, disabled: busy || !at.can, title: k.text ?? k.name, dataset: { do: `add:${k.id}` } },
+    return h("button", { type: "button", class: `i2-grow-kind${locked ? " locked" : ""}`, disabled: busy || !at.can, title: k.text ?? k.name, dataset: { do: `add:${k.id}`, kind: k.id } },
       ...(g.kinds.length > MANY ? [this.kindPicture(k)] : []),
       h("b", {}, k.name, h("em", {}, later ? "plus tard" : `${at.count} / ${at.limit}`)),
       h("small", {}, locked ? `Recherche : ${unlockOf(this.rules, k.unlock!)?.name ?? k.unlock}` : gives || "Décor"),

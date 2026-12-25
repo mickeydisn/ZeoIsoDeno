@@ -49,6 +49,7 @@ import { buildingThings, leftThings } from "./stateThings.ts";
 import { Towns, WALK_STEP } from "./townThings.ts";
 import { growInWorker, Villages } from "./villages.ts";
 import { Growings, growOffPage } from "./growings.ts";
+import { growZones, zoneTiles } from "../../../../../libs/web/gameUi/growZones.ts";
 import { startLayout } from "../../../../../libs/web/gameUi/growPictures.ts";
 import { COATS } from "../../../../../libs/engine/game/terraform.ts";
 import { growSeconds, growsOf } from "../../../../../libs/engine/game/growing.ts";
@@ -113,6 +114,9 @@ export class SceneIso implements GameScene {
   /** The growing buildings. */
   readonly growings = new Growings((build) => this.rules?.builds.find((b) => b.id === build)?.grows?.config, undefined, (p, grown, done) => this.closeOf(p, grown, done));
   private growOff = growOffPage();
+  /** The growing building whose zones are shown, and one kind of it; set by the page. */
+  zoneOf: () => { id: number; kind: string | null } | null = () => null;
+  private zonesKey = "";
   /** The build in hand, if any; set by the page. */
   inHand: () => BuildDef | undefined = () => undefined;
   /** The yard tiles whose earth is drawn. */
@@ -274,7 +278,7 @@ export class SceneIso implements GameScene {
     const s = this.state(), boxes: Solids["boxes"] = [], m = 0.18;
     for (const p of s?.placed ?? []) {
       const b = boxOf(p.cells);
-      if (this.growings.has(p.id) || !p.built || x < b.x - 2 || x > b.x + b.w + 2 || y < b.y - 2 || y > b.y + b.h + 2) continue;
+      if (this.growings.has(p.id) || p.part || !p.built || x < b.x - 2 || x > b.x + b.w + 2 || y < b.y - 2 || y > b.y + b.h + 2) continue;
       boxes.push({ x0: b.x + m, z0: b.y + m, x1: b.x + b.w - m, z1: b.y + b.h - m });
     }
     boxes.push(...this.towns.solids(x, y));
@@ -410,6 +414,7 @@ export class SceneIso implements GameScene {
     }
     const gone = new Set([...this.flats.keys()].filter((k) => k.startsWith("bld-")));
     for (const p of s.placed) {
+      if (p.part) continue; // on its building's ground
       const owner = `bld-${p.id}`;
       if (gone.delete(owner) || !p.cells.length) continue;
       // the water under a viaduct keeps its own level
@@ -424,6 +429,7 @@ export class SceneIso implements GameScene {
 
   /** The tiles of the growing buildings, frame by frame while new ones come. */
   private drawGrowings(s: GameState, rules: Rules, dt: number): void {
+    this.drawZones(s, rules);
     this.growings.update(s, dt);
     const things = this.growings.things();
     if (things) this.parts.view.changeLand({ things });
@@ -434,6 +440,15 @@ export class SceneIso implements GameScene {
     for (const k of this.yards) if (!yards.has(k)) this.coatChanges.push([...xy(k), s.paint?.[k] ?? 0]);
     this.yards = yards;
     this.list.set("growing", this.growings.marks(s, (p) => growSeconds(growsOf(rules, p)!, p.grow!.order!.units)));
+  }
+
+  /** The harvest zones of the growing building shown (pointed at, or in its window). */
+  private drawZones(s: GameState, rules: Rules): void {
+    const at = this.zoneOf(), zones = at ? growZones(s, rules, at.id, at.kind) : [];
+    const key = JSON.stringify(zones);
+    if (key === this.zonesKey) return;
+    this.zonesKey = key;
+    this.list.set("growzone", zones.map((z, i): SceneThing => ({ kind: "mark", id: `growzone-${i}`, shape: "tiles", tiles: zoneTiles(z), color: z.color, alpha: z.dashed ? 0.04 : 0.12, edge: true, dashed: z.dashed })));
   }
 
   private update(dt: number, s: GameState, rules: Rules, me: Point): void {

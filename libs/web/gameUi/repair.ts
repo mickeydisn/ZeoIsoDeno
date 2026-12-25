@@ -89,13 +89,13 @@ export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed)
   const more: Repair = { label: "Ajouter un habitant", fix: { do: "set", id: p.id, set: { crew: wanted + 1 } } };
   const trail: Repair = { label: "Tracer un sentier", fix: { do: "path" } };
   const code = f.why?.code;
-  if (!code) return free && crew >= wanted && wanted < placesOf(def) ? more : null;
+  if (!code) return free && crew >= wanted && wanted < placesOf(def, p) ? more : null;
   if (code === "switched_off") return { label: "Rallumer", fix: { do: "set", id: p.id, set: { off: false } } };
   // nobody free: a hut, unless a bed is already empty (then somebody is on the way: nothing to do)
   const hut = () => bedFree(s, rules) ? null : place("Poser une hutte", (b) => !!b.houses);
   if (code === "crew_short" || code === "no_citizen") {
     if (!free) return bedFree(s, rules) ? null : lend(s, rules, p) ?? hut();
-    if (crew >= wanted) return wanted < placesOf(def) ? more : null;
+    if (crew >= wanted) return wanted < placesOf(def, p) ? more : null;
     return trail; // somebody is free and asked for, yet does not come
   }
   // a far post, over a river maybe: a hut then a reserve next to it, and it works alone there
@@ -138,7 +138,7 @@ function lend(s: GameState, rules: Rules, to: Placed): Repair | null {
   const [from] = s.placed.filter((p) => p.built && p.id !== to.id && crewOf(p.id))
     .sort((a, b) => Number(reaches(b)) - Number(reaches(a)) || Number(atOnce(b)) - Number(atOnce(a)) || Number(crewOf(b.id) > 1) - Number(crewOf(a.id) > 1) || held(b) - held(a));
   if (!from) return null;
-  return { label: `Prendre un habitant (${rules.builds.find((b) => b.id === from.build)?.name ?? from.build})`, fix: { do: "set", id: from.id, set: { crew: Math.min(crewOf(from.id) - 1, placesOf(rules.builds.find((b) => b.id === from.build)!)) } } };
+  return { label: `Prendre un habitant (${rules.builds.find((b) => b.id === from.build)?.name ?? from.build})`, fix: { do: "set", id: from.id, set: { crew: Math.min(crewOf(from.id) - 1, placesOf(rules.builds.find((b) => b.id === from.build)!, from)) } } };
 }
 
 /** Is a bed of the camp still empty? */

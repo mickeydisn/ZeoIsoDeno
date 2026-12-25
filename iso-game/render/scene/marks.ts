@@ -76,7 +76,9 @@ export class Marks {
     if (!m.edge) return;
     ctx.strokeStyle = m.color;
     ctx.lineWidth = Math.max(1.5, 2 * screen.zoom);
+    ctx.setLineDash(m.dashed ? [6 * screen.zoom, 5 * screen.zoom] : []);
     ctx.stroke(edge);
+    ctx.setLineDash([]);
   }
 
   private radius(ctx: Ctx, screen: SceneScreen, m: MarkRadius): void {

@@ -3,6 +3,7 @@
 import { bedsOf } from "@iso-engine/game/walking.ts";
 import { flowsNow } from "../flowsNow.ts";
 import { placesOf, reachOf } from "@iso-engine/game/flows.ts";
+import { extractorOf } from "@iso-engine/game/levels.ts";
 import { centerOf, linked, tileKey } from "@iso-engine/game/graph.ts";
 import { gesture } from "@iso-engine/game/tools.ts";
 import { takesHands } from "@iso-engine/game/handHelp.ts";
@@ -49,19 +50,21 @@ export class Tips {
     }
     const key = `${def.id}|${p?.id ?? ""}|${cells[0].x},${cells[0].y}|${cells.length}|${Math.floor(s.time)}`;
     if (key === this.reach.key) return this.reach.lines;
-    const ex = def.extractor, lines: string[] = [], area: Point[] = [], links: Point[][] = [];
+    const ex = extractorOf(def, p ?? undefined), lines: string[] = [], area: Point[] = [], links: Point[][] = [];
     let marks: Point[] = [];
     if (ex) {
       const mid = centerOf({ x: cells[0].x, y: cells[0].y, cells } as Placed), found = reachOf(s, rules, mid, ex, this.play.view), r = ex.radius;
       for (let y = Math.floor(mid.y - r); y <= Math.ceil(mid.y + r); y++) for (let x = Math.floor(mid.x - r); x <= Math.ceil(mid.x + r); x++) if (Math.hypot(x - mid.x, y - mid.y) <= r) area.push({ x, y });
       marks = found.tiles;
+      // a part of a growing building: its zone is drawn in its kind's colour (growZones.ts)
+      if (p?.part) area.length = 0;
       lines.push(say(rules, "ui_reach", { n: r }), say(rules, "ui_reach_has", { n: found.tiles.length, pieces: found.pieces.toLocaleString("fr-FR"), item: nameOf(rules, ex.item) }));
     } else if (p && (def.role === "relay" || def.role === "depot" || def.workshop)) {
       const near = s.placed.filter((q) => q.id !== p.id && q.built && (rules.builds.find((b) => b.id === q.build)?.role ?? "other") !== "totem" && linked(s, p.id, q.id));
       links.push(...near.map((q) => q.cells));
       lines.push(say(rules, "ui_linked", { n: near.length }));
     }
-    const places = placesOf(def);
+    const places = placesOf(def, p ?? undefined);
     if (places) lines.push(say(rules, "ui_places", { n: p ? s.citizens.filter((z) => z.job === p.id).length : 0, max: places }));
     this.play.scene.draw.zone(area.length || links.length ? { area, marks, links } : null);
     this.reach = { key, lines };

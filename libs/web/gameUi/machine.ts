@@ -93,7 +93,7 @@ export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed, fix
     const now = f.producedPerMin, part = Math.min(1, now / most);
     rest.push(h("h3", {}, say("ui_pace")), h("div", { class: "pace" }, h("div", { class: "fill" }, h("i", { style: { width: `${Math.round(part * 100)}%` } })), h("b", {}, say("ui_pace_n", { n: now.toLocaleString("fr-FR"), max: most.toLocaleString("fr-FR") }))));
   }
-  const places = placesOf(def);
+  const places = placesOf(def, p);
   const said = h("p", { class: "bx-line short keep-said" }, missing && people.length ? whyNobody(s, rules) : "");
   const slots = Array.from({ length: places }, (_, k) => h("i", { class: k < people.length ? "here" : k < wanted ? "asked" : "", title: people[k] ? GRADE_NAMES[gradeOf(people[k], p.build)] : "" }, people[k] ? "★".repeat(gradeOf(people[k], p.build) + 1) : ""));
   out.push(h("div", { class: "crew" }, h("h3", {}, say("ui_crew")), h("div", { class: "slots" }, ...slots),

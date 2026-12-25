@@ -112,6 +112,8 @@ export interface MarkTiles {
   alpha?: number;
   /** Also a line around the group of tiles. */
   edge?: boolean;
+  /** That line is dashed. */
+  dashed?: boolean;
 }
 /** A circle on the ground, `r` tiles around the point (x, y). */
 export interface MarkRadius {

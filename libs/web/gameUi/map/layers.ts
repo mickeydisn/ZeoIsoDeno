@@ -1,4 +1,5 @@
 /** The layers of the map and the list of what stands still, the worst first. Pure. */
+import { extractorOf } from "@iso-engine/game/levels.ts";
 import { flows } from "@iso-engine/game/flows.ts";
 import { isLit } from "@iso-engine/game/light.ts";
 import { hasPower, powerFactor } from "@iso-engine/game/power.ts";
@@ -64,7 +65,8 @@ export function layerSpots(layer: LayerId, s: GameState, rules: Rules): Spot[] {
   if (layer === "coverage") {
     return built.flatMap((p) => {
       const d = defOf(rules, p);
-      return d?.extractor ? [{ ...mid(p), r: d.extractor.radius ?? rules.settings.workReach, color: "rgba(140, 230, 160, .25)" }] : [];
+      const ex = extractorOf(d, p);
+      return ex ? [{ ...mid(p), r: ex.radius ?? rules.settings.workReach, color: "rgba(140, 230, 160, .25)" }] : [];
     });
   }
   return [];

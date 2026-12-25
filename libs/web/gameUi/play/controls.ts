@@ -9,6 +9,7 @@ import { actionOf, DETAIL_KEYS, detailMode, FIXED_KEYS, type KeyPress, liveKeys 
 import { boardBoat } from "./boarding.ts";
 import { COMMANDS } from "./commands.ts";
 import { hovered } from "./context.ts";
+import { buildingAt } from "@iso-engine/game/growing.ts";
 import type { PlayController } from "./controller.ts";
 import { boardTrain, type Cab, driveKey } from "./trainDriver.ts";
 
@@ -66,7 +67,7 @@ export class Controls {
     const { top } = this.play.scene.player, p = top ? hovered(this.play) : null, opens = !!p?.built && this.windowOf(p);
     if (ctrl && p && opens) this.swap(p, button === 2);
     else if (button === 2 && p) this.play.hand.takeBack(p);
-    else if (button === 0 && p && opens) this.play.gather.lend(p) || this.play.screen.hud.openDepot(p.id);
+    else if (button === 0 && p && opens) this.play.gather.lend(p) || this.play.screen.hud.openDepot(this.partAt(p));
     else if (button === 0) {
       // a held click builds the site under the mouse (on foot: the one at hand), else harvests
       const site = p ?? (top || this.play.aim.plant ? null : this.play.gather.site());
@@ -147,6 +148,12 @@ export class Controls {
   }
 
   /** A click on it opens its window. */
+  /** On a tile of a part, the part; else the building. */
+  private partAt(p: Placed): number {
+    const tile = this.play.aim.tile, at = tile && buildingAt(this.play.session!.state, tile.x, tile.y);
+    return at?.part?.of === p.id ? at.id : p.id;
+  }
+
   private windowOf(p: Placed): boolean {
     return !!this.play.rules!.builds.find((b) => b.id === p.build)?.grows || hasWindow(this.play.rules!.builds.find((b) => b.id === p.build)) || hasExtras(this.play.rules!, p.build);
   }

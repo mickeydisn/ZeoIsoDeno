@@ -37,6 +37,7 @@ import { readLook } from "../start/heroLook.ts";
 import type { NewGameChoice } from "../start/newGameScreen.ts";
 import { Asks } from "./asks.ts";
 import { Controls } from "./controls.ts";
+import { buildingAt } from "@iso-engine/game/growing.ts";
 import { hovered, type PlayContext } from "./context.ts";
 import { Gather } from "./gather.ts";
 import { GuideSpot } from "./guideSpot.ts";
@@ -444,7 +445,7 @@ export class PlayController implements PlayContext, GameHost {
     const { plant } = this.aim, rule = plant && harvestRuleFor(rules, plant.sheet, plant.label);
     hud.aimTool(rule ? gesture(rule, s.state, rules).item : undefined);
     if (hand.tool) hand.update(rules, s);
-    else if (over) tips.building(over, rules, s, hud, dt);
+    else if (over) tips.building(this.aim.tile && buildingAt(s.state, this.aim.tile.x, this.aim.tile.y) || over, rules, s, hud, dt);
     else tips.plant(dt, rules, s, hud, top);
     const site = over || hand.tool ? null : gather.site();
     if (site && !plant) hud.prompt(siteText(rules, site, s.state));

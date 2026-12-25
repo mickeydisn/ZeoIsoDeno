@@ -66,7 +66,7 @@ export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<num
   return [...cutSigns(s, defs), ...s.placed.flatMap((p): SceneThing[] => {
     if (p.built && p.build === rules.settings?.viaduct?.build && p.cells.length === 25) return viaductThings(s, p);
     // a grown building is drawn by its tiles (growings.ts)
-    if (p.grow?.grown.length) return [];
+    if (p.grow?.grown.length || p.part) return []; // a part is drawn with its building
     const def = defs.get(p.build);
     // finished, its start not there yet: still a site, never the model of the rules
     if (p.built && def?.grows) return [{ kind: "sprite", id: `bld-${p.id}`, label: "site_2_4", ...boxOf(p.cells), dir: "NE" }];

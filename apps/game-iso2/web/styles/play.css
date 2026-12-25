@@ -273,3 +273,8 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 .many .i2-grow-kind b { grid-column: 2; justify-content: flex-start; }
 .many .i2-grow-kind small { grid-column: 2; }
 .many .i2-grow-cost { grid-column: 3; grid-row: 1 / span 2; }
+.i2-grow-parts { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.i2-grow-parts li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 3px 8px; border-radius: 8px; background: #2d2d2f; cursor: pointer; font-size: 0.85em; }
+.i2-grow-parts li.on { outline: 2px solid var(--i2-gold); }
+.i2-grow-parts li i { width: 10px; height: 10px; border-radius: 50%; }
+.i2-grow-parts li small { flex-basis: 100%; }

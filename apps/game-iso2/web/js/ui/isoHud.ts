@@ -228,8 +228,16 @@ export class IsoHud implements HudFace {
       this.building.close();
       return this.grow.open(id);
     }
+    // a part of a growing building: its building's window, that part picked
+    if (p?.part) {
+      this.building.close();
+      return this.grow.open(p.part.of, p.part.kind);
+    }
     this.grow.close();
     this.building.open(id);
+  }
+  growFocus(): { id: number; kind: string | null } | null {
+    return this.grow.focus();
   }
   closePanel(): void {
     this.bag.close();

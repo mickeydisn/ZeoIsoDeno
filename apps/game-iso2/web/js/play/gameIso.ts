@@ -23,6 +23,8 @@ import { actionOf, detailMode, liveKeys } from "../../../../../libs/web/gameUi/s
 import { pickThing } from "../../../../../libs/web/gameUi/map/mapWindow.ts";
 import { PageScreen } from "../../../../../libs/web/gameUi/play/pageScreen.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
+import { buildingAt } from "../../../../../libs/engine/game/growing.ts";
+import { growOwner } from "../../../../../libs/web/gameUi/growZones.ts";
 import { IsoHud } from "../ui/isoHud.ts";
 import type { HandButton, ShellHost } from "../ui/types.ts";
 import { IsoWindows } from "../ui/windows/isoWindows.ts";
@@ -120,6 +122,12 @@ export class GameIso extends PlayController {
     this.view.growLand = (s) => scene.gradedLand.view.growLand!(s);
     scene.inHand = () => this.rules?.builds.find((b) => b.id === this.hand.held() && b.grows);
     scene.grown = (id, answer) => void this.act({ type: "grown", id, answer });
+    scene.zoneOf = () => {
+      const open = this.isoHud?.growFocus(), tile = this.aim.tile, s = this.session?.state;
+      if (open) return open;
+      const p = !this.hand.tool && scene.player.top && tile && s ? buildingAt(s, tile.x, tile.y) : undefined;
+      return p && this.rules ? growOwner(this.rules, p) : null;
+    };
     scene.growFailed = (id) => this.isoHud?.growRefused(id);
     scene.growRefunded = (id, units) => this.isoHud?.growRefused(id, units);
     listenPlay(canvas, this);
