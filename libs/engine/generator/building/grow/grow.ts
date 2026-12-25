@@ -618,7 +618,7 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   const kept: GrowCell[] = ask.from ? [...ask.from.grown] : grown.map(encode);
   const steps: { cell: GrowCell; unit: number }[] = [];
   // a yard built up freely (yard.ts): what may be done is judged from what stands now
-  const yard: Yard | null = kit.gap
+  const yard: Yard | null = kit.gap !== undefined
     ? { gap: kit.gap, isBlocked: ground.isBlocked, reach: ask.reach, seed: ask.seed, layerOf: (t) => kit.defs.has(t.name) ? layerOfTile(kit, t) : "", parts: new Set(kit.blocks.keys()) }
     : null;
   const done = ask.from?.done.reduce((a, d) => a + d.n, 0) ?? 0;

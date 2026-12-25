@@ -26,7 +26,7 @@ const STRAIGHT = 4;
 const BUSY = 4;
 
 export interface Yard {
-  /** Free cells wanted between two blocks. */
+  /** Free cells wanted between two blocks. 0: blocks of different parts stand wall to wall, one long body. */
   gap: number;
   isBlocked: (x: number, y: number) => boolean;
   reach: number;
@@ -121,7 +121,7 @@ export function yardFree(yard: Yard, grown: readonly Placed[], x: number, y: num
   if (yard.isBlocked(x, y) || (x === 0 && y === 0) || grown.some((t) => t.x === x && t.y === y)) return false;
   const s = survey(yard, grown), k = key(x, y);
   if (s.heart.has(k)) return false;
-  return s.blocks.every((b) => block?.has(b.cells[0]) || (k !== doorOf(b) && b.cells.every((c) => cheb(c, k) > 1)));
+  return s.blocks.every((b) => block?.has(b.cells[0]) || (k !== doorOf(b) && b.cells.every((c) => cheb(c, k) > Math.min(1, yard.gap))));
 }
 
 /** How good a new block at `cells` is. */
@@ -139,14 +139,18 @@ function placeWorth(yard: Yard, s: Survey, cells: readonly string[], random: () 
     const d = Math.min(...cells.flatMap((c) => b.cells.map((o) => cheb(c, o))));
     gap = Math.min(gap, d);
     if (d > 6) continue;
+    // joined: the more wall they share, the better
+    if (!yard.gap) v += Math.min(2, cells.reduce((n, c) => n + sides(c).filter((o) => b.cells.includes(o)).length, 0)) * 1.5;
     // staggered: no edge in the line of a neighbour's edge
-    v -= 1.6 * (Number(Math.min(...bx) === x0 || Math.max(...bx) === x1) + Number(Math.min(...by) === y0 || Math.max(...by) === y1));
+    else v -= 1.6 * (Number(Math.min(...bx) === x0 || Math.max(...bx) === x1) + Number(Math.min(...by) === y0 || Math.max(...by) === y1));
     // the camera sees the fronts: none stands right before another
     const [u, w] = b.front;
     if (x1 < u && y1 < w && u - x1 <= 3 && w - y1 <= 3) v -= 3;
     if (fx > Math.max(...bx) && fy > Math.max(...by) && fx - Math.max(...bx) <= 3 && fy - Math.max(...by) <= 3) v -= 3;
   }
   // the wanted room between neighbours, and not strung out
+  // joined parts: one body, not islands
+  if (!yard.gap && gap > 1) v -= 4;
   if (gap < Infinity) v += gap === yard.gap + 1 ? 2 : gap === yard.gap + 2 ? 1 : gap <= yard.gap ? -3 : -(gap - yard.gap - 1);
   // round a small court, facing it: the way in close to the heart or to another one's
   const toCourt = Math.min(Math.hypot(fx, fy - 1) - 1, ...doors.map((k) => Math.hypot(spot(k)[0] - fx, spot(k)[1] - fy + 1)));
@@ -173,11 +177,11 @@ export function yardBlocks(yard: Yard, grown: readonly Placed[], random: () => n
       const door = key(x, y - 1);
       if (!walked(yard, s, door)) continue;
       const gap = Math.min(Infinity, ...[...s.parts].flatMap((o) => cells.map((c) => cheb(c, o))));
-      if (gap <= 1) continue;
+      if (gap <= Math.min(1, yard.gap)) continue;
       // room to grow by a unit on one side at least
       const grows = [[[2, 0], [2, 1]], [[0, 2], [1, 2]]].some((side) => side.every(([i, j]) => {
         const k = key(x + i, y + j);
-        return !taken.has(k) && !s.heart.has(k) && !yard.isBlocked(...spot(k)) && [...s.parts].every((o) => cheb(o, k) > 1);
+        return !taken.has(k) && !s.heart.has(k) && !yard.isBlocked(...spot(k)) && [...s.parts].every((o) => cheb(o, k) > Math.min(1, yard.gap));
       }));
       all.push({ cells, gap, v: placeWorth(yard, s, cells, random) + (grows ? 3 : 0) });
     }

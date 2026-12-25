@@ -174,7 +174,7 @@ Deno.test("grow: the sheets of the growing kits are as high as their last labell
   assertEquals(short, []);
 });
 
-Deno.test("grow: where the graph has paths, parts of different kinds stand apart and a path joins them", () => {
+Deno.test("grow: where the graph has paths, parts of different kinds stand apart (unless blockGap is 0: one body) and a path joins them", () => {
   for (const id of WORKING.filter((id) => BUILDINGS[id].listFaceKey.some((t) => tileLayer(t) === "path"))) {
     const layer = new Map([...BUILDINGS[id].startTileOptions, ...BUILDINGS[id].listFaceKey].map((t) => [t.name, tileLayer(t)]));
     const parts = partsOf(id).filter((l) => l !== "FP" && l !== "worker");
@@ -187,7 +187,7 @@ Deno.test("grow: where the graph has paths, parts of different kinds stand apart
       const of = new Map([...a.grown, ...a.closed].map((c) => [`${c[0]},${c[1]}`, layer.get(a.names[c[2]])!.replace(/Sign$/, "")]));
       const isPart = (l = "") => !["", "FP", "X", "0", "worker", "path"].includes(l);
       for (const [k, l] of of) {
-        if (!isPart(l)) continue;
+        if (!isPart(l) || BUILDINGS[id].blockGap === 0) continue;
         const [x, y] = k.split(",").map(Number);
         for (const n of [`${x + 1},${y}`, `${x},${y + 1}`, `${x - 1},${y}`, `${x},${y - 1}`]) {
           const other = of.get(n);

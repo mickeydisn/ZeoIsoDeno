@@ -140,11 +140,7 @@
         },
         {
           "weight": 1,
-          "assets": [
-            { "key": "3d-craft3_forge_single_1_0", "keyR": 0, "h": 0 },
-            { "key": "3d-craft3_forge_single_1_1", "keyR": 0, "h": 1 },
-            { "key": "3d-craft3_forge_single_1_2", "keyR": 0, "h": 2 }
-          ]
+          "assets": [{ "key": "3d-craft3_forge_single_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft3_forge_single_1_1", "keyR": 0, "h": 1 }]
         },
         {
           "weight": 1,
@@ -168,11 +164,7 @@
         },
         {
           "weight": 1,
-          "assets": [
-            { "key": "3d-craft3_forge_single-door_1_0", "keyR": 0, "h": 0 },
-            { "key": "3d-craft3_forge_single-door_1_1", "keyR": 0, "h": 1 },
-            { "key": "3d-craft3_forge_single-door_1_2", "keyR": 0, "h": 2 }
-          ]
+          "assets": [{ "key": "3d-craft3_forge_single-door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft3_forge_single-door_1_1", "keyR": 0, "h": 1 }]
         },
         {
           "weight": 1,

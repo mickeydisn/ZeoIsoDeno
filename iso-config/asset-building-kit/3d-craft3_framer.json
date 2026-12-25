@@ -99,6 +99,7 @@
         {
           "weight": 1,
           "assets": [
+            { "key": "3d-craft3_framer_inner-corner_1_0", "keyR": 0, "h": 0 },
             { "key": "3d-craft3_framer_inner-corner_1_1", "keyR": 0, "h": 1 },
             { "key": "3d-craft3_framer_inner-corner_1_2", "keyR": 0, "h": 2 }
           ]
@@ -120,7 +121,11 @@
         },
         {
           "weight": 1,
-          "assets": [{ "key": "3d-craft3_framer_inside_1_1", "keyR": 0, "h": 1 }, { "key": "3d-craft3_framer_inside_1_2", "keyR": 0, "h": 2 }]
+          "assets": [
+            { "key": "3d-craft3_framer_inside_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft3_framer_inside_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft3_framer_inside_1_2", "keyR": 0, "h": 2 }
+          ]
         },
         {
           "weight": 1,

@@ -136,7 +136,7 @@ export function checkGraph(raw: unknown): Checked<BuildingGraph> {
   if (src.disabledFaceLinks !== undefined) conf.disabledFaceLinks = links(src.disabledFaceLinks, "disabledFaceLinks");
   if (src.retryUnresolved !== undefined) conf.retryUnresolved = r.num(src.retryUnresolved, "retryUnresolved");
   if (src.blockUnits !== undefined) conf.blockUnits = r.num(src.blockUnits, "blockUnits", 1);
-  if (src.blockGap !== undefined) conf.blockGap = r.num(src.blockGap, "blockGap", 2);
+  if (src.blockGap !== undefined) conf.blockGap = r.num(src.blockGap, "blockGap", 0);
   if (src.yardStart === true) conf.yardStart = true;
   return { conf, problems: r.problems };
 }
