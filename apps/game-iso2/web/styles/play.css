@@ -236,3 +236,30 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 
 @media (prefers-reduced-motion: reduce) { .i2-hud * { animation-duration: .01s !important; transition-duration: .01s !important; } }
 .i2-param small, .i2-param kbd { white-space: nowrap; }
+
+/* a growing building (growDialog.ts) */
+.i2-grow { display: flex; flex-direction: column; gap: 10px; padding: 12px; overflow-y: auto; color: #eee; }
+.i2-grow h3 { margin: 2px 0 0; font-size: 1em; color: var(--i2-gold); }
+.i2-grow p { margin: 0; }
+.i2-grow-count { font-weight: 700; }
+.i2-grow-hint { color: #b9b9be; font-size: .9em; }
+.i2-grow-warn { padding: 8px 10px; border-radius: 10px; background: #6b2d24; }
+.i2-grow-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 8px; }
+.i2-grow-kind { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 12px; background: #2d2d2f; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.i2-grow-kind:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--i2-gold); }
+.i2-grow-kind:disabled { opacity: .55; cursor: not-allowed; }
+.i2-grow-kind small { color: #b9b9be; }
+.i2-grow-cost, .i2-grow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.i2-grow-row { justify-content: space-between; }
+.i2-grow-chip { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; }
+.i2-grow-chip i { width: 22px; height: 22px; background: center / contain no-repeat; }
+.i2-grow-chip.no { color: #ff9a8a; }
+.i2-grow-chip.ok { color: #9fe0a8; }
+.i2-grow-bring { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 0; border-radius: 14px; background: #2d2d2f; color: inherit; font: inherit; cursor: pointer; }
+.i2-grow-queue { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.i2-grow-queue li { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 10px; border-radius: 10px; background: #2d2d2f; }
+.i2-grow-queue li span { flex: 1; }
+.i2-grow-move { width: 32px; height: 32px; border: 0; border-radius: 8px; background: #000; color: #fff; cursor: pointer; }
+.i2-grow-move:disabled { opacity: .3; cursor: default; }
+.i2-grow-bar { height: 12px; border-radius: 6px; background: #222; overflow: hidden; }
+.i2-grow-bar i { display: block; height: 100%; background: #ffc94a; transition: width .3s linear; }

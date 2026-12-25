@@ -64,6 +64,8 @@ export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<num
   const defs = new Map(rules.builds.map((b) => [b.id, b]));
   return [...cutSigns(s, defs), ...s.placed.flatMap((p): SceneThing[] => {
     if (p.built && p.build === rules.settings?.viaduct?.build && p.cells.length === 25) return viaductThings(s, p);
+    // a grown building is drawn by its tiles (growings.ts)
+    if (p.grow?.grown.length) return [];
     const def = defs.get(p.build), thing = def && buildingThing(p, def, busy.has(p.id));
     return thing ? [withRocket(thing, s, rules, p, def), ...flames(p, def), ...(def.salvage ? [] : siteBar(p))] : [];
   })];

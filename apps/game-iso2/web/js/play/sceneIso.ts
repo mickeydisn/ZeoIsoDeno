@@ -46,6 +46,10 @@ import { clockOf } from "../../../../../libs/engine/game/clock.ts";
 import { buildingThings, leftThings } from "./stateThings.ts";
 import { Towns, WALK_STEP } from "./townThings.ts";
 import { growInWorker, Villages } from "./villages.ts";
+import { Growings, growOffPage } from "./growings.ts";
+import { COATS } from "../../../../../libs/engine/game/terraform.ts";
+import { growSeconds, growsOf } from "../../../../../libs/engine/game/growing.ts";
+import type { GrowAnswer } from "../../../../../libs/engine/game/growTypes.ts";
 import { keyName } from "../../../../../libs/web/gameUi/settings.ts";
 import { dirOf, Walk } from "./walk.ts";
 import type { BrushShown } from "./groundHand.ts";
@@ -103,6 +107,16 @@ export class SceneIso implements GameScene {
   /** The neighbour villages that stand in buildings. */
   readonly villages = new Villages(() => this.gradedLand, growInWorker());
   private villageLights: SceneLight[] = [];
+  /** The growing buildings. */
+  readonly growings = new Growings((build) => this.rules?.builds.find((b) => b.id === build)?.grows?.config);
+  private growOff = growOffPage();
+  /** The yard tiles whose earth is drawn. */
+  private yards = new Set<string>();
+  /** The answer of the generator, for the rules; set by the page. */
+  grown: (id: number, answer: GrowAnswer) => void = () => {};
+  growFailed: (id: number) => void = () => {};
+  /** Units of an order that found no room. */
+  growRefunded: (id: number, units: { kind: string; n: number }[]) => void = () => {};
   /** Reeds and foam, and what they were last sent for. */
   private banks = new Banks((x, y) => this.parts.land.wetTile(x, y));
   private banksFor = "";
@@ -167,6 +181,8 @@ export class SceneIso implements GameScene {
   newLand(land: LandIso): void {
     this.villages.clear();
     this.villageLights = [];
+    this.growings.clear();
+    this.yards.clear();
     this.parts.land = land;
     this.hidden.clear();
     this.flats.clear();
@@ -253,11 +269,12 @@ export class SceneIso implements GameScene {
     const s = this.state(), boxes: Solids["boxes"] = [], m = 0.18;
     for (const p of s?.placed ?? []) {
       const b = boxOf(p.cells);
-      if (!p.built || x < b.x - 2 || x > b.x + b.w + 2 || y < b.y - 2 || y > b.y + b.h + 2) continue;
+      if (this.growings.has(p.id) || !p.built || x < b.x - 2 || x > b.x + b.w + 2 || y < b.y - 2 || y > b.y + b.h + 2) continue;
       boxes.push({ x0: b.x + m, z0: b.y + m, x1: b.x + b.w - m, z1: b.y + b.h - m });
     }
     boxes.push(...this.towns.solids(x, y));
     boxes.push(...this.villages.solids(x, y, s?.paths ?? {}));
+    boxes.push(...this.growings.solids(x, y));
     for (const p of this.people.places(this.now())) if (Math.hypot(p.x - x, p.y - y) < 2) discs.push({ x: p.x, z: p.y, r: 0.17 });
     return { discs, boxes };
   }
@@ -303,9 +320,11 @@ export class SceneIso implements GameScene {
       this.people.clear();
       this.towns.clear();
       this.townWait = 0;
-      const gone = this.villages.clear();
+      const gone = [...this.villages.clear() ?? [], ...this.growings.clear() ?? []];
       this.villageLights = [];
-      if (gone?.length) this.parts.view.changeLand({ things: gone });
+      for (const k of this.yards) this.coatChanges.push([...xy(k), 0]);
+      this.yards.clear();
+      if (gone.length) this.parts.view.changeLand({ things: gone });
       this.beasts.clear();
       for (const owner of [...this.flats.keys()]) this.setLevels(owner, []);
       this.net = this.newNetwork();
@@ -385,11 +404,26 @@ export class SceneIso implements GameScene {
       if (gone.delete(owner) || !p.cells.length) continue;
       // the water under a viaduct keeps its own level
       const dry = p.cells.filter((c) => canals[tileKey(c.x, c.y)] === undefined);
-      const level = dry.length < p.cells.length ? this.parts.land.groundAt(dry[0].x, dry[0].y) : this.parts.land.middle(p.cells);
+      // a grown building stands on one level, that of its start
+      const level = p.grow?.grown.length ? p.grow.level : dry.length < p.cells.length ? this.parts.land.groundAt(dry[0].x, dry[0].y) : this.parts.land.middle(p.cells);
       this.setLevels(owner, dry.map(({ x, y }) => ({ x, y, level })));
     }
     for (const owner of gone) this.setLevels(owner, []);
     this.list.set("buildings", buildingThings(s, rules, this.busy));
+  }
+
+  /** The tiles of the growing buildings, frame by frame while new ones come. */
+  private drawGrowings(s: GameState, rules: Rules, dt: number): void {
+    this.growings.update(s, dt);
+    const things = this.growings.things();
+    if (things) {
+      this.parts.view.changeLand({ things });
+      const yards = this.growings.yards(), earth = COATS.find((c) => c.name === "Terre")!.id;
+      for (const k of yards) if (!this.yards.has(k)) this.coatChanges.push([...xy(k), earth]);
+      for (const k of this.yards) if (!yards.has(k)) this.coatChanges.push([...xy(k), s.paint?.[k] ?? 0]);
+      this.yards = yards;
+    }
+    this.list.set("growing", this.growings.marks(s, (p) => growSeconds(growsOf(rules, p)!, p.grow!.order!.units)));
   }
 
   private update(dt: number, s: GameState, rules: Rules, me: Point): void {
@@ -397,6 +431,7 @@ export class SceneIso implements GameScene {
     const inside = (z: Citizen) => huts.some((h) => z.x + 0.5 > h.x + 0.3 && z.x + 0.5 < h.x + h.w - 0.3 && z.y + 0.5 > h.y + 0.3 && z.y + 0.5 < h.y + h.h - 0.3);
     this.rules = rules;
     if (this.villages.update(s, rules, me)) this.sync(s, rules);
+    this.drawGrowings(s, rules, dt);
     this.list.set("villages", this.villages.marks({ x: me.x + 0.5, y: me.y + 0.5 }, keyName("recolter")));
     this.list.set("people", this.people.things(s, rules, now, inside, (x, y) => this.deck(x, y)));
     if ((this.townWait -= dt) <= 0) {
@@ -421,7 +456,7 @@ export class SceneIso implements GameScene {
     });
     const w = rules.weather && s.age >= (rules.settings.weatherFrom ?? Infinity) ? weatherAt(s.seed, s.time, rules, s.clockStart) : { kind: "clear", power: 0 };
     const of = (kind: string) => w.kind === kind ? w.power : 0;
-    lights.push(...this.villageLights);
+    lights.push(...this.villageLights, ...this.growings.lights());
     this.shown = { ...this.shown, lights, rain: this.storm ? 1 : of("rain"), snow: of("snow"), fog: of("fog"), season: clockOf(s.time, rules.settings, s.clockStart).season };
     this.list.set("smoke", smokeThings(s, rules));
   }
@@ -451,6 +486,13 @@ export class SceneIso implements GameScene {
 
   private events(events: GameEvent[], s: GameState, rules: Rules): void {
     for (const e of events) {
+      if (e.type === "growReady") {
+        const game = this.state();
+        // the game may have changed while the generator worked
+        this.growOff(e.ask, (answer) => this.state() === game && this.grown(e.id, answer));
+      }
+      if (e.type === "growFailed") this.growFailed(e.id);
+      if (e.type === "grown" && e.refunded.length) this.growRefunded(e.id, e.refunded);
       // the rocket left: the pad is drawn without it at once
       if (e.type === "launched") this.slow = 0;
       if (e.type !== "gesture") continue;
@@ -563,8 +605,9 @@ export class SceneIso implements GameScene {
     const inTile = (v: number, t: number) => Math.min(t + 0.999, Math.max(t, v)), point = { x: inTile(p.x, tile.x), y: inTile(p.y, tile.y) };
     // the posts and strings of a site let the ground show between them: it answers there too
     const sites = this.tool ? [] : this.state()?.placed.filter((b) => !b.built) ?? [];
-    const raised = sites.length ? [0, 8, 16, 24].map((up) => view.pick(sx, sy + up * view.camera.view.zoom).tile) : [];
-    const site = sites.find((b) => raised.some((t) => t && b.cells.some((c) => c.x === t.x && c.y === t.y)));
+    const tall = this.tool ? [] : this.state()?.placed.filter((b) => b.grow?.grown.length) ?? [];
+    const raised = sites.length || tall.length ? [0, 8, 16, 24, 40, 56].map((up) => view.pick(sx, sy + up * view.camera.view.zoom).tile) : [];
+    const site = [...sites, ...tall].find((b) => raised.some((t) => t && b.cells.some((c) => c.x === t.x && c.y === t.y)));
     // a building answers over its whole picture, but to a hand that places another one behind it
     const hit = walls || !this.tool ? this.state()?.placed.find((b) => `bld-${b.id}` === id?.split(":")[0]) : undefined;
     if (hit ?? site) {

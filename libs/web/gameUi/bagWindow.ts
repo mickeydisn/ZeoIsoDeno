@@ -215,7 +215,8 @@ export class BagWindow {
   private drawBuilds(s: GameState, tabs: HTMLElement): void {
     const typing = document.activeElement === this.search;
     const scroll = this.right.querySelector(".col.builds")?.scrollTop ?? 0;
-    const list = buildList(this.rules, s.age, this.builds(s), (b) => (canPlace(b) ? this.opener(s, b) : ""), this.search.value);
+    // growing buildings are drawn and ordered by Iso game 2 only
+    const list = buildList({ ...this.rules, builds: this.rules.builds.filter((b) => !b.grows) }, s.age, this.builds(s).filter((b) => !b.grows), (b) => (canPlace(b) ? this.opener(s, b) : ""), this.search.value);
     const col = h("div", { class: "col builds" }, ...buildCards(s, this.rules, list, buildIconUrl, this.later || !!this.search.value, !this.search.value));
     this.right.replaceChildren(this.pages(), tabs, this.search, col);
     col.scrollTop = scroll;

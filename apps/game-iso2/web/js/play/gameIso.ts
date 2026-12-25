@@ -117,6 +117,10 @@ export class GameIso extends PlayController {
     this.view.plot = (cells, s, r) => scene.gradedLand.view.plot!(cells, s, r);
     this.view.town = (site, s) => scene.gradedLand.view.town!(site, s);
     this.view.tradeAt = (id) => scene.gradedLand.view.tradeAt!(id);
+    this.view.growLand = (s) => scene.gradedLand.view.growLand!(s);
+    scene.grown = (id, answer) => void this.act({ type: "grown", id, answer });
+    scene.growFailed = (id) => this.isoHud?.growRefused(id);
+    scene.growRefunded = (id, units) => this.isoHud?.growRefused(id, units);
     listenPlay(canvas, this);
     // the height of the bridges, with a path or a canal in hand
     document.addEventListener("keydown", (e) => {

@@ -148,7 +148,7 @@ export class Controls {
 
   /** A click on it opens its window. */
   private windowOf(p: Placed): boolean {
-    return hasWindow(this.play.rules!.builds.find((b) => b.id === p.build)) || hasExtras(this.play.rules!, p.build);
+    return !!this.play.rules!.builds.find((b) => b.id === p.build)?.grows || hasWindow(this.play.rules!.builds.find((b) => b.id === p.build)) || hasExtras(this.play.rules!, p.build);
   }
 
   /** Ctrl + click: all that the building takes goes in and what it made comes out; with the right button (`out`) a reserve is emptied. */

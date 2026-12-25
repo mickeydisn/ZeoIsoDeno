@@ -16,6 +16,7 @@ import { ACTIONS, keyName } from "../../../../../libs/web/gameUi/settings.ts";
 import { mapOpen } from "../../../../../libs/web/gameUi/map/mapWindow.ts";
 import { BagDialog } from "./dialogs/bagDialog.ts";
 import { BuildingDialog } from "./dialogs/buildingDialog.ts";
+import { GrowDialog } from "./dialogs/growDialog.ts";
 import { QuestDialog } from "./dialogs/questDialog.ts";
 import { picturesStamp, usePictures } from "./buildPictures.ts";
 import { type Card, CardStack } from "./hud/cardStack.ts";
@@ -78,6 +79,7 @@ export class IsoHud implements HudFace {
   private bag: BagDialog;
   private building: BuildingDialog;
   private journal: QuestDialog;
+  private grow: GrowDialog;
   private flows: FlowsPanel;
   private pinned = new PinnedGoal();
   private windows: IsoWindows | null = null;
@@ -95,6 +97,7 @@ export class IsoHud implements HudFace {
     this.bag = new BagDialog(this.frames, rules, say, on, () => this.building.id);
     this.building = new BuildingDialog(this.frames, rules, say, on);
     this.journal = new QuestDialog(this.frames, rules, say);
+    this.grow = new GrowDialog(this.frames, rules, on);
     this.quest = new QuestCard(() => this.journal.toggle());
     this.queue = new CraftQueue(rules, (i) => on.cancel(i));
     this.alerts = new AlertCards(say, (id) => on.goTo(id), (ids) => this.sendPeople(ids));
@@ -194,7 +197,7 @@ export class IsoHud implements HudFace {
   // ---------- dialogs ----------
 
   get panelOpen(): boolean {
-    return this.bag.isOpen || this.building.id !== null;
+    return this.bag.isOpen || this.building.id !== null || this.grow.id !== null;
   }
   togglePanel(): void {
     if (this.bag.isOpen) this.bag.close();
@@ -220,11 +223,18 @@ export class IsoHud implements HudFace {
     this.frames.close("flows");
   }
   openDepot(id: number): void {
+    const p = this.state?.placed.find((q) => q.id === id);
+    if (p && this.rules.builds.find((b) => b.id === p.build)?.grows) {
+      this.building.close();
+      return this.grow.open(id);
+    }
+    this.grow.close();
     this.building.open(id);
   }
   closePanel(): void {
     this.bag.close();
     this.building.close();
+    this.grow.close();
   }
   /** Escape: the dialog in front, else the strip. False when nothing was open. */
   closeTop(): boolean {
@@ -252,6 +262,16 @@ export class IsoHud implements HudFace {
     const cheer = h("div", { class: "i2-cheer" }, icon("quest"), h("div", {}, h("small", {}, title), h("b", {}, text)), ...pictures.map((url) => picture(url)));
     this.root.append(cheer);
     setTimeout(() => cheer.remove(), CHEER_MS);
+  }
+
+  /** A growing building could not take its order, or only a part of it (`units`: what found no room). */
+  growRefused(id: number, units?: { kind: string; n: number }[]): void {
+    const build = this.state?.placed.find((p) => p.id === id)?.build, kinds = this.rules.builds.find((b) => b.id === build)?.grows?.kinds;
+    const text = units
+      ? `Pas de place pour ${units.map((u) => `${u.n} ${kinds?.find((k) => k.id === u.kind)?.name ?? u.kind}`).join(", ")} : ressources rendues.`
+      : "Pas de place pour agrandir : libère du terrain autour. Les ressources sont rendues.";
+    this.grow.refused(id, text);
+    this.message(text, "bad");
   }
 
   // ---------- the hand ----------
@@ -315,6 +335,7 @@ export class IsoHud implements HudFace {
     this.hotbarView.render(this.hotbar, this.tool, s);
     this.bag.render(s);
     this.building.render(s);
+    this.grow.render(s);
     this.flows.update(dt, s);
     if (this.slowT < SLOW) return;
     this.slowT = 0;

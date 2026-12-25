@@ -3,6 +3,7 @@
  * The detail view (Alt held; Iso game 2: Alt shows it, Alt again hides it): over each building, the picture of what it is set to (the sorting arm, the
  * reserve) or what it makes; Iso game 2 also shows the two biggest stocks of the others. It also makes a building blink (settings pasted).
  */
+import { growMissing } from "@iso-engine/game/growing.ts";
 import { shownOrHeld, shownOver } from "@iso-engine/game/shownResources.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
@@ -35,7 +36,10 @@ export class DetailView {
     let n = 0;
     if (this.on) {
       for (const p of s.placed) {
-        const set = detailMode.stays ? null : shownOver(rules, p), items = detailMode.stays ? shownOrHeld(rules, p) : set ? [set] : [];
+        const set = detailMode.stays ? null : shownOver(rules, p);
+        // an order of growth: what is still to bring, as for a site
+        const need = p.grow?.order ? growMissing(rules, p, p.input).slice(0, 2).map((x) => x.id) : [];
+        const items = need.length ? need : detailMode.stays ? shownOrHeld(rules, p) : set ? [set] : [];
         const at = items.length && n + items.length <= MAX ? screen(p) : null;
         if (!at || at.x < 0 || at.y < 0 || at.x > innerWidth || at.y > innerHeight) continue;
         // two side by side are smaller, to stay inside the building
