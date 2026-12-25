@@ -270,7 +270,7 @@ Deno.test("arbre : three zones in an age: harvest on top, frames side by side, t
   }
   const yard = lay.frames.find((f) => f.id === "cour_artisans")!;
   for (const id of ["charbon", "terre_cuite", "mines", "goudron", "peche"]) assert(at(id).row < yard.row, id);
-  for (const id of ["brouette", "outils_fer"]) assert(at(id).col >= lay.others.find((o) => o.age === 2)!.col, id);
+  for (const id of ["brouette", "outils_fer", "jardins"]) assert(at(id).col >= lay.others.find((o) => o.age === 2)!.col, id);
   // age 3: the harvest over the three frames, the upgrades and lone buildings at their right
   const three = lay.frames.filter((f) => f.age === 3);
   assertEquals(three.map((f) => f.id).sort(), ["maconnerie", "manufacture", "pan_de_bois"]);
@@ -290,7 +290,7 @@ Deno.test("arbre : what a big building asks for (real rules)", () => {
   assertEquals([ids("charpente"), box("charpente").needs.map((u) => u.id)], [["cabane_a"], ["grande_cabane", "toits_goudron", "halle", "grenier"]]);
   // the frames hold the researches they need, with no link to the big one
   const lay = layoutTree(rules), inside = (id: string) => lay.nodes.filter((n) => n.frame === id && !n.build && n.id !== id).map((n) => n.id).sort();
-  assertEquals(inside("ferme"), ["cuisson", "elevage", "fumage", "graines", "jardins", "semailles"]);
+  assertEquals(inside("ferme"), ["cuisson", "elevage", "fumage", "graines", "semailles"]);
   assertEquals(inside("charpente"), ["grande_cabane", "grenier", "halle", "toits_goudron"]);
   assertEquals(lay.links.filter((l) => l.to === "ferme" || l.to === "charpente"), []);
   const loom = box("cour_artisans").parts[4];

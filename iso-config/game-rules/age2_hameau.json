@@ -2164,11 +2164,10 @@
       "name": "La ferme",
       "text": "La cuisine, le jardin, les champs et les bêtes dans une ferme qui grandit.",
       "cost": [{ "id": "bark", "n": 25 }, { "id": "tablet", "n": 5 }],
-      "needs": ["jardins", "cuisson"],
+      "needs": ["cuisson"],
       "needsBuilds": [
         "hearth",
         "smokehouse",
-        "jardin",
         "nursery_tree",
         "field",
         "reaper",
