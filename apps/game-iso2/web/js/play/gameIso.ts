@@ -163,6 +163,8 @@ export class GameIso extends PlayController {
     this.ready.then(() => {
       this.isoHud = hud;
       if (hud) hud.shell = this.shell(effects);
+      // a building's window opens on the side of the screen the building is not
+      if (hud) hud.growSide = (p) => scene.camera.screenOf({ x: p.x + 0.5, y: p.y + 0.5 }).x + scene.camera.box().left >= innerWidth / 2 ? "left" : "right";
     });
   }
 

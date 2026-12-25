@@ -236,6 +236,9 @@ export class IsoHud implements HudFace {
     this.grow.close();
     this.building.open(id);
   }
+  set growSide(side: (p: { x: number; y: number }) => "left" | "right") {
+    this.grow.side = side;
+  }
   growFocus(): { id: number; kind: string | null } | null {
     return this.grow.focus();
   }

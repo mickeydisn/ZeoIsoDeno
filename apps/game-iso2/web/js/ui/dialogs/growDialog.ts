@@ -46,6 +46,8 @@ export class GrowDialog {
   private over: string | null = null;
   private key = "";
   private state: GameState | null = null;
+  /** The edge away from the building, as the page sees it. */
+  side: (p: Placed) => "left" | "right" = () => "right";
   private failed = "";
 
   constructor(private frames: Frames, private rules: Rules, private on: HudHandlers) {
@@ -79,7 +81,7 @@ export class GrowDialog {
     this.key = this.failed = "";
     this.picked = kind;
     this.over = null;
-    const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 380, height: 520, fit: true, aside: true, onClose: () => (this.id = null, this.over = null) });
+    const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 380, height: 520, fit: true, aside: this.side(p!), onClose: () => (this.id = null, this.over = null) });
     frame.body.classList.add("i2-grow");
     this.render(this.state!);
   }
@@ -150,14 +152,28 @@ export class GrowDialog {
     const at = room.kinds.find((x) => x.id === k.id)!, { locked } = at;
     // closed by the ratio of the tier: later, or another kind first
     const later = !at.limit, first = !at.can && !later && room.total < room.max
-      ? `Ajoute d'abord ${room.next.map((id) => g.kinds.find((x) => x.id === id)!.name.toLowerCase()).join(" ou ")}` : "";
-    const gives = [k.gives?.beds ? `+${k.gives.beds} lit${k.gives.beds > 1 ? "s" : ""}` : "", k.gives?.capacity ? `+${k.gives.capacity} en réserve` : ""].filter(Boolean).join(", ");
+      ? room.next.length > 2 ? "Maximum du palier : ajoute d'autres parties" : `Ajoute d'abord ${room.next.map((id) => g.kinds.find((x) => x.id === id)!.name.toLowerCase()).join(" ou ")}` : "";
+    const gives = this.gives(k);
     return h("button", { type: "button", class: `i2-grow-kind${locked ? " locked" : ""}`, disabled: busy || !at.can, title: k.text ?? k.name, dataset: { do: `add:${k.id}`, kind: k.id } },
       ...(g.kinds.length > MANY ? [this.kindPicture(k)] : []),
       h("b", {}, k.name, h("em", {}, later ? "plus tard" : `${at.count} / ${at.limit}`)),
       h("small", {}, locked ? `Recherche : ${unlockOf(this.rules, k.unlock!)?.name ?? k.unlock}` : gives || "Décor"),
       ...(first && !locked ? [h("small", { class: "i2-grow-first" }, first)] : []),
       h("span", { class: "i2-grow-cost" }, ...k.cost.map((c) => this.chip(c.id, `${c.n}`))));
+  }
+
+  /** What one unit gives, from the rules; empty: decoration only. */
+  private gives(k: GrowKind): string {
+    const { beds, capacity, workers, work } = k.gives ?? {}, def = work && this.rules.builds.find((b) => b.id === work.build);
+    const item = def?.extractor?.item ?? def?.workshop?.out[0]?.id;
+    return [
+      workers ? `+${workers} travailleur${workers > 1 ? "s" : ""}` : "",
+      def ? item ? nameOf(this.rules, item) : def.name : "",
+      work?.radius ? `portée +${work.radius}` : "",
+      work?.speed ? `vitesse +${Math.round(work.speed * 100)} %` : "",
+      beds ? `+${beds} habitant${beds > 1 ? "s" : ""}` : "",
+      capacity ? `+${capacity} en réserve` : "",
+    ].filter(Boolean).join(", ");
   }
 
   /** The work it does, else what it gives. */
