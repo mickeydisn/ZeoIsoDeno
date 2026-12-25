@@ -69,6 +69,8 @@ export interface RouteShown {
   earth?: { dig: Point[]; fill: Point[]; bridges: Point[] };
   /** The high decks it raises (grade.ts). */
   decks?: { x: number; y: number; level: number }[];
+  /** A page that grades its land, over a bridge: the levels the moved tiles will have (they set the height of its deck). */
+  levels?: { x: number; y: number; level: number }[];
 }
 
 /** A page that grades its land: what the plot of the building in hand would dig and fill (as `RouteShown.earth`), and its walls. */

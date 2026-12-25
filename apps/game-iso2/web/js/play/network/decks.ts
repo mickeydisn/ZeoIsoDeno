@@ -17,11 +17,14 @@ const HULL = 1.7;
 /** The pillars stand behind a boat that passes under. */
 const FOOT_BACK = 2 * DECK_BACK + 1;
 
-/** The ways, with the high decks as sprites. */
-export const liftDecks = (ways: SceneGround[], decks: GameState["decks"]): (SceneGround | SceneSprite)[] =>
-  !decks ? ways : ways.map((t) =>
-    decks[key(t.x, t.y)] !== undefined && t.label?.startsWith("bridge_") ? { kind: "sprite", id: t.id, label: t.label, x: t.x, y: t.y, w: 1, h: 1, dir: t.dir as SceneSprite["dir"], behind: t.label.includes("_foot_") ? FOOT_BACK : DECK_BACK } : t
-  );
+/** The ways, with as sprites the high decks and those so far over their ground that they are raised (`beyond`, in levels). */
+export const liftDecks = (ways: SceneGround[], decks: GameState["decks"], beyond: (x: number, y: number) => number = () => 0): (SceneGround | SceneSprite)[] =>
+  ways.map((t) => {
+    if (!t.label?.startsWith("bridge_")) return t;
+    const lift = beyond(t.x, t.y);
+    if (!lift && decks?.[key(t.x, t.y)] === undefined) return t;
+    return { kind: "sprite", id: t.id, label: t.label, x: t.x, y: t.y, w: 1, h: 1, dir: t.dir as SceneSprite["dir"], behind: t.label.includes("_foot_") ? FOOT_BACK : DECK_BACK, ...(lift ? { lift } : {}) };
+  });
 
 /** How much farther a boat at (x, y) is sorted: under a high deck until its stern is out on the near side. */
 export function underDeck(decks: GameState["decks"], x: number, y: number): number {

@@ -6,6 +6,7 @@ import { archLabel, bridgeLabel, climbLabel, CROSSING, DECK_MOST, GROUND_FILL, g
 import type { SceneGround } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, PathTile, Point } from "../../../../../../libs/engine/game/types.ts";
 import { viaductParts } from "../../../../../../libs/engine/game/viaduct.ts";
+import { lowDeck } from "../../../../../../libs/engine/game/deck.ts";
 import { archTiles } from "../viaductThings.ts";
 import { bridgeLook, type BridgePart, bridgePart } from "../../../../../../libs/engine/asset/isoLife/bridgeLook.ts";
 import { climbShape, climbsOf } from "./climb.ts";
@@ -150,21 +151,14 @@ function bridge(s: GameState, land: Land, x: number, y: number, tile: PathTile):
   return [...(pillarsApart(look, up) ? [of(`net:${x},${y}:foot`, "foot")] : []), of(`net:${x},${y}`, part)];
 }
 
-/** The level of a bridge over (x, y): its own when it is high, else that of its higher bank, at the ends of the bridge tiles in a row. */
+/** The level of a bridge over (x, y): its own when it is high, else the one flat deck of the whole bridge (deck.ts). */
 export function deckLevel(s: Pick<GameState, "bridges" | "paths" | "decks">, land: Ground, x: number, y: number): number {
-  const high = s.decks?.[key(x, y)];
-  if (high !== undefined) return high;
-  let best = -Infinity;
-  for (const side of SIDES) {
-    for (let n = 1; n <= 32; n++) {
-      const k = key(x + side.dx * n, y + side.dy * n);
-      if (!(k in s.paths)) break;
-      if (k in s.bridges) continue;
-      best = Math.max(best, land.level(x + side.dx * n, y + side.dy * n));
-      break;
-    }
-  }
-  return best === -Infinity ? land.level(x, y) : best;
+  return s.decks?.[key(x, y)] ?? lowDeck(s, (i, j) => land.level(i, j), x, y).level;
+}
+
+/** The levels of a deck over (x, y) past what its pictures stand on (DECK_MOST): its piece is raised by them. */
+export function deckBeyond(s: Pick<GameState, "bridges" | "paths" | "decks">, land: Ground, x: number, y: number): number {
+  return key(x, y) in s.bridges ? Math.max(0, deckLevel(s, land, x, y) - land.level(x, y) - DECK_MOST) : 0;
 }
 
 /** The ground with each bridge tile at the level of its deck. */
@@ -221,7 +215,8 @@ export function pathThings(s: GameState, land: Land, ramps = rampsOf(s.paths, la
       else if (family(s.paths, x + d.dx, y + d.dy) === "rail" && crossing(s.paths, x + d.dx, y + d.dy)) joins |= d.bit;
     });
     if (!(joins & (joins - 1))) joins |= doors;
-    const ups = climbsOf(s.paths, land, x, y);
+    // a bank under the deck of its bridge climbs to it
+    const ups = climbsOf(s.paths, deckGround(s, land), x, y);
     const climb = (up: number, shape: "full" | "half" | "fill", pieceId: string) => piece(pieceId, x, y, "road", climbLabel(kind, shape), SIDES[up].dir);
     if (wide(s.paths, land, x, y)) {
       if (ups.length) return [climb(ups[0], "fill", id), ...steps(s.paths, land, x, y, kind, wayLabel(kind, "fill"))];

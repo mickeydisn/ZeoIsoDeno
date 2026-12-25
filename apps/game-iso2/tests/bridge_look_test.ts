@@ -3,7 +3,8 @@ import type { SceneGround } from "../../../iso-game/protocol/scene.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
 import { bridge, BRIDGE_PARTS, foot } from "../../../libs/engine/asset/isoLife/bridges.ts";
 import { bridgeLook, type Carried } from "../../../libs/engine/asset/isoLife/bridgeLook.ts";
-import { pathThings } from "../web/js/play/network/paths.ts";
+import { liftDecks } from "../web/js/play/network/decks.ts";
+import { deckBeyond, pathThings } from "../web/js/play/network/paths.ts";
 
 const way = (kind: string, age: number, more: Partial<Carried> = {}) => bridgeLook({ kind, age, rail: kind === "rail" || kind === "erail", hollow: false, wide: false, long: false, ...more });
 
@@ -23,4 +24,15 @@ Deno.test("every family a way can ask for is drawn, and the newer ones bring the
   assertEquals(got, ["bridge_lattice_foot_up3", "bridge_lattice_rail_up3"]);
   // the same save, the same picture
   assertEquals(pathThings(s, { level: () => 0 }), pathThings(s, { level: () => 0 }));
+});
+
+Deno.test("a deck stays flat over water deeper than its pictures: the tiles past them are raised", () => {
+  const s = { age: 1, placed: [], paths: { "0,0": "earth", "1,0": "earth", "2,0": "earth", "3,0": "earth" }, bridges: { "1,0": true, "2,0": true } } as unknown as GameState;
+  const land = { level: (x: number) => [8, 6, 0, 8][x] ?? 0, water: (x: number) => x === 1 || x === 2 };
+  const got = liftDecks(pathThings(s, land), undefined, (x, y) => deckBeyond(s, land, x, y));
+  const tops = got.filter((t) => t.label?.startsWith("bridge_") && !t.label.includes("_foot")).map((t) => {
+    const up = Number(t.label!.match(/_up(\d+)/)?.[1] ?? 0);
+    return land.level(t.x) + up + (t.kind === "sprite" ? t.lift ?? 0 : 0);
+  });
+  assertEquals(tops, [8, 8]);
 });

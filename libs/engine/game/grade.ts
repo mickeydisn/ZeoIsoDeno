@@ -5,6 +5,7 @@
  * Nothing under a building, on water, under another line or under a town (`kept`) is ever moved. A path climbing
  * beside another one puts its steps on the same row, and its sides follow. Pure.
  */
+import { lowDeck } from "./deck.ts";
 import { tileKey } from "./graph.ts";
 import type { GameState, PathKind, Point } from "./types.ts";
 import { viaductParts } from "./viaduct.ts";
@@ -98,8 +99,10 @@ export interface GradeLand {
   kept?(x: number, y: number): boolean;
   /** The line already laid there, or null. */
   line(x: number, y: number): { rail: boolean; ramp?: { half: "low" | "high"; up: Way } } | null;
-  /** The level of the high deck laid there. */
+  /** The level of the bridge deck laid there, high or low (deck.ts). */
   deck?(x: number, y: number): number | undefined;
+  /** A low bridge that no way comes to yet: its level asks nothing of the line that does. */
+  afloat?(x: number, y: number): boolean;
   /** What a finished viaduct is there (viaduct.ts). */
   viaduct?(x: number, y: number): "deck" | "channel" | "plot" | undefined;
 }
@@ -112,13 +115,16 @@ const SIDES = Object.values(STEP);
 const AROUND = [...SIDES, [1, 1], [-1, 1], [-1, -1], [1, -1]];
 
 /** The land of a game as the grading reads it: the ground of the map, the earth already moved, the buildings and lines. */
-export function gradeLandOf(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "decks" | "canals">, ground: { level(x: number, y: number): number; water(x: number, y: number): boolean }): GradeLand {
+export function gradeLandOf(s: Pick<GameState, "paths" | "placed" | "earth" | "ramps" | "decks" | "canals"> & { bridges?: GameState["bridges"] }, ground: { level(x: number, y: number): number; water(x: number, y: number): boolean }): GradeLand {
   const built = new Set(s.placed.flatMap((p) => p.cells.map((c) => tileKey(c.x, c.y)))), viaducts = viaductParts(s);
+  const level = (x: number, y: number) => s.canals?.[tileKey(x, y)] ?? s.earth?.[tileKey(x, y)] ?? Math.round(ground.level(x, y));
+  const low = (x: number, y: number) => s.bridges?.[tileKey(x, y)] && s.decks?.[tileKey(x, y)] === undefined ? lowDeck({ paths: s.paths, bridges: s.bridges, decks: s.decks }, level, x, y) : undefined;
   return {
     viaduct: (x, y) => viaducts.get(tileKey(x, y)),
-    level: (x, y) => s.canals?.[tileKey(x, y)] ?? s.earth?.[tileKey(x, y)] ?? Math.round(ground.level(x, y)),
+    level,
     water: (x, y) => s.canals?.[tileKey(x, y)] !== undefined || ground.water(x, y),
-    deck: (x, y) => s.decks?.[tileKey(x, y)],
+    deck: (x, y) => s.decks?.[tileKey(x, y)] ?? low(x, y)?.level,
+    afloat: (x, y) => low(x, y)?.banked === false,
     built: (x, y) => built.has(tileKey(x, y)),
     line: (x, y) => {
       const v = s.paths[tileKey(x, y)], r = s.ramps?.[tileKey(x, y)];
@@ -143,10 +149,14 @@ interface Cell {
   held?: { level: number; phase: number };
   /** Joins a line beside it: the level it must have. */
   join?: number;
+  /** What it joins is a bridge: an end above the deck would lift the whole of it. */
+  bridge?: boolean;
   /** A ramp may not be here. */
   level: boolean;
   /** Under a high bridge: the lowest deck over this water (-Infinity on the land). */
   floor?: number;
+  /** On water: the highest of the water in a row with this tile; a low deck is not laid under it. */
+  top?: number;
   /** A path: the levels of the paths running and climbing beside it, to fall in step with. */
   beside?: number[];
   /** The line comes up to a viaduct: on arches as far as it can (`arches`), else on an earth bank. */
@@ -168,7 +178,7 @@ function freed(rail: boolean, cells: Point[], i: number, own: Set<string>, land:
 
 function readCells(rail: boolean, cells: Point[], land: GradeLand, joins: boolean, high = false, climb?: Cell["climb"]): Cell[] {
   const own = new Set(cells.map((c) => tileKey(c.x, c.y)));
-  return cells.map((at, i) => {
+  const read = cells.map((at, i) => {
     const way = (a: Point | undefined, b: Point | undefined) => a && b ? WAYS[`${b.x - a.x},${b.y - a.y}`] : undefined;
     const here = land.line(at.x, at.y), cell: Cell = { at, ground: land.level(at.x, at.y), water: land.water(at.x, at.y), built: land.built(at.x, at.y), level: false };
     if (high || climb) cell.floor = high && cell.water ? cell.ground + HIGH_DECK : -Infinity;
@@ -193,13 +203,24 @@ function readCells(rail: boolean, cells: Point[], land: GradeLand, joins: boolea
       if (!other || other.rail !== rail) continue;
       // a rail beside another one would make a switch: no ramp there
       cell.level = true;
-      if (!joins || cell.held || (i > 0 && i < cells.length - 1 && land.viaduct?.(x, y) !== "deck") || cell.join !== undefined) continue;
-      if (!other.ramp) cell.join = land.deck?.(x, y) ?? land.level(x, y);
+      if (!joins || cell.held || (i > 0 && i < cells.length - 1 && land.viaduct?.(x, y) !== "deck") || cell.join !== undefined || land.afloat?.(x, y)) continue;
+      const deck = land.deck?.(x, y);
+      cell.bridge = deck !== undefined;
+      if (!other.ramp) cell.join = deck ?? land.level(x, y);
       else if (WAYS[`${-dx},${-dy}`] === other.ramp.up && other.ramp.half === "high") cell.join = land.level(x, y) + 1;
       else if (WAYS[`${dx},${dy}`] === other.ramp.up && other.ramp.half === "low") cell.join = land.level(x, y);
     }
     return cell;
   });
+  if (!high && !climb) {
+    for (let i = 0, j = 0; i < read.length; i = j) {
+      for (j = i + 1; read[i].water && j < read.length && read[j].water;) j++;
+      if (!read[i].water) continue;
+      const top = Math.max(...read.slice(i, j).map((c) => c.ground));
+      for (const c of read.slice(i, j)) c.top = top;
+    }
+  }
+  return read;
 }
 
 /**
@@ -238,7 +259,7 @@ function cost(c: Cell, phase: number, level: number, end: boolean, rail: boolean
   if (off && (rail || off > PATH_STEP)) return Infinity;
   if (c.join !== undefined && phase !== FLAT) return Infinity;
   if (phase !== FLAT && (c.level || c.water)) return Infinity;
-  if (c.water) return off * HARD;
+  if (c.water) return (off + Math.max(0, (c.top ?? level) - level)) * HARD;
   if (c.climb) {
     // it comes down to the ground as late as it can on arches, as soon as it can on earth
     if (isBridge(c, level, end, phase)) return phase === FLAT ? (c.climb === "arches" ? 0 : BRIDGE_DEPTH) : Infinity;
@@ -246,7 +267,8 @@ function cost(c: Cell, phase: number, level: number, end: boolean, rail: boolean
   }
   if (isBridge(c, level, end)) return phase === FLAT ? BRIDGE_DEPTH + off * HARD : Infinity;
   const step = c.floor === undefined ? (c.beside?.reduce((n, v) => n + Math.abs(level - v), 0) ?? 0) * ALIGN : 0;
-  return Math.abs(level - c.ground) > MAX_CUT ? Infinity : Math.abs(level - c.ground) + off * HARD + step;
+  const above = c.bridge && c.join !== undefined && level > c.join ? off * HARD * HARD : 0;
+  return Math.abs(level - c.ground) > MAX_CUT ? Infinity : Math.abs(level - c.ground) + off * HARD + above + step;
 }
 
 // the way up to a high bridge is an earth bank as high as can be, then arches

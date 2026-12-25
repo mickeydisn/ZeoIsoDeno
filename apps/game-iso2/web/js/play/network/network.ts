@@ -15,7 +15,7 @@ import { liftDecks } from "./decks.ts";
 import { key, xy } from "./geo.ts";
 import { Gliders } from "./motion.ts";
 import { Movers } from "./movers.ts";
-import { deckGround, type Earthworks, earthSides, familyOf, type Land, pathThings, type Ramp, rampsOf } from "./paths.ts";
+import { deckBeyond, deckGround, type Earthworks, earthSides, familyOf, type Land, pathThings, type Ramp, rampsOf } from "./paths.ts";
 import { platformThings, type Tails } from "./platforms.ts";
 import { lineThings, TrainThings } from "./trains.ts";
 
@@ -102,7 +102,7 @@ export class NetworkScene {
     if (laid !== this.laid) {
       this.laid = laid;
       this.ramps = rampsOf(s.paths, this.land, s.ramps);
-      groups["net:paths"] = [...liftDecks(pathThings(s, this.land, this.ramps), s.decks), ...beltThings(s, this.land), ...this.sides ? earthSides(works, this.land) : []];
+      groups["net:paths"] = [...liftDecks(pathThings(s, this.land, this.ramps), s.decks, (x, y) => deckBeyond(s, this.land, x, y)), ...beltThings(s, this.land), ...this.sides ? earthSides(works, this.land) : []];
     }
     // stations, signals (red while a train holds them), poles and wires
     const held = s.rail?.trains.map((t) => `${Math.floor(t.at)}:${t.clear}`).join() ?? "";
