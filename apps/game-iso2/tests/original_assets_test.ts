@@ -48,7 +48,7 @@ const LOADED = [
   "3d-house_stone-stone-2", "3d-house_tech", "3d-house_tech-tech", "3d-house_tech-tech-2",
   "3d-house_timber", "3d-house_timber-timber", "3d-house_timber-timber-2", "3d-hut_hides",
   "3d-hut_hides-hutte-a", "3d-hut_mammoth", "3d-hut_mammoth-hutte-c", "3d-hut_tipi",
-  "3d-hut_tipi-hutte-b", "3d-yard_camp", "3d-yard_colombage", "3d-yard_colombage-colombage-essai",
+  "3d-hut_tipi-hutte-b", "3d-store1_base", "3d-store1_bench", "3d-store1_fence", "3d-store1_path", "3d-store1_relay", "3d-store1_relay_sign", "3d-store1_reserve", "3d-store1_reserve_sign", "3d-store1_well", "3d-store1_worker", "3d-store1_yard", "3d-yard_camp", "3d-yard_colombage", "3d-yard_colombage-colombage-essai",
   "3d-yard_colombage_garden", "3d-yard_colombage_garden-colombage-essai", "3d-yard_colony",
   "3d-yard_crates", "3d-yard_crops", "3d-yard_depot", "3d-yard_frontier", "3d-yard_garden", "3d-yard_glass",
   "3d-yard_hazard", "3d-yard_prehistory", "3d-yard_rocks", "3d-yard_solar", "3d-yard_stone",

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "store1",
+  "style": "lowpoly",
+  "description": "Age 1 growing storage: yard",
+  "palette": {},
+  "params": {
+    "kind": "yard"
+  }
+}

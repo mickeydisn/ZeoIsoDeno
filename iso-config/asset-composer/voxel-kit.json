@@ -818,6 +818,72 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-store1_base.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-store1_bench.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-store1_fence.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-store1_path.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-store1_relay_sign.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-store1_relay.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-store1_reserve_sign.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-store1_reserve.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-store1_well.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-store1_worker.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-store1_yard.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-yard_camp.png": {
       "scale": 1,
       "offset_x": 0,
@@ -31902,6 +31968,1741 @@
         },
         {
           "file": "3d-hut_tipi.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-store1_base",
+      "rows": [
+        {
+          "file": "3d-store1_base.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 41,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 42,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 43,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 44,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 45,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 46,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_base.png",
+          "index": 47,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-store1_bench",
+      "rows": [
+        {
+          "file": "3d-store1_bench.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_bench.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-store1_fence",
+      "rows": [
+        {
+          "file": "3d-store1_fence.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_fence.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-store1_path",
+      "rows": [
+        {
+          "file": "3d-store1_path.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_path.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-store1_relay_sign",
+      "rows": [
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 41,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 42,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 43,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 44,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 45,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 46,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay_sign.png",
+          "index": 47,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-store1_relay",
+      "rows": [
+        {
+          "file": "3d-store1_relay.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_relay.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-store1_reserve_sign",
+      "rows": [
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 41,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 42,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 43,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 44,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 45,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 46,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve_sign.png",
+          "index": 47,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-store1_reserve",
+      "rows": [
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_reserve.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-store1_well",
+      "rows": [
+        {
+          "file": "3d-store1_well.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_well.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-store1_worker",
+      "rows": [
+        {
+          "file": "3d-store1_worker.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_worker.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-store1_yard",
+      "rows": [
+        {
+          "file": "3d-store1_yard.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-store1_yard.png",
           "index": 23,
           "cells": []
         }

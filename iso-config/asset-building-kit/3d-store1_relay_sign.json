@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Age 1 growing storage: the signature corner of the relay",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_wall_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_wall_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_wall_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_door_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_door_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_door_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_corner_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_corner_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_corner_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_corner_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store1_relay_sign_inner-corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store1_relay_sign_inner-corner_0_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store1_relay_sign_inner-corner_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store1_relay_sign_inner-corner_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store1_relay_sign_inner-corner_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store1_relay_sign_inner-corner_2_1", "keyR": 0, "h": 1 }
+          ]
+        }
+      ]
+    },
+    "inside": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_inside_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_inside_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_inside_1_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_inside_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_inside_2_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_inside_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "single": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_single_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_single_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_single_1_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_single_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store1_relay_sign_single_2_0", "keyR": 0, "h": 0 }, { "key": "3d-store1_relay_sign_single_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "single-door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store1_relay_sign_single-door_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store1_relay_sign_single-door_0_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store1_relay_sign_single-door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store1_relay_sign_single-door_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store1_relay_sign_single-door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store1_relay_sign_single-door_2_1", "keyR": 0, "h": 1 }
+          ]
+        }
+      ]
+    },
+    "corner-door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store1_relay_sign_corner-door_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store1_relay_sign_corner-door_0_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store1_relay_sign_corner-door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store1_relay_sign_corner-door_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store1_relay_sign_corner-door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store1_relay_sign_corner-door_2_1", "keyR": 0, "h": 1 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "store1_relay_sign" }
+}
