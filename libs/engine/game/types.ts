@@ -13,7 +13,7 @@
  */
 
 import type { GroundBack, GroundPlan, GroundTool } from "./terraform.ts";
-import type { GrowAnswer, GrowAsk, GrowsDef, GrowState } from "./growTypes.ts";
+import type { GrowAnswer, GrowAsk, GrowPart, GrowsDef, GrowState } from "./growTypes.ts";
 import type { GrowGround } from "./growing.ts";
 import type { CanalPlan } from "./canal.ts";
 import type { Grade, GradeOptions } from "./grade.ts";
@@ -573,6 +573,8 @@ export interface BuildConfSet {
 export interface Placed extends LifePlaced {
   /** A growing building: what it has grown, and its order (growing.ts). */
   grow?: GrowState;
+  /** A working part of a growing building. */
+  part?: GrowPart;
   /** The river tiles under a viaduct, with their level: nothing stands on them. */
   over?: Record<string, number>;
   /** Built beside water: its quarter is the water side (quarters.ts). */

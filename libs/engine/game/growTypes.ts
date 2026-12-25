@@ -11,6 +11,29 @@
  */
 import type { Stack } from "./types.ts";
 
+/**
+ * What a kind of growth DOES in the building: the work of an existing build (a post, a workshop, a table, a school...).
+ * The first unit opens a part that works as `build` does; each further unit of the kind adds to that same part.
+ */
+export interface GrowWork {
+  /** Id of the build whose work it does (its extractor, workshop, recipes, places...). */
+  build: string;
+  /** Per further unit: tiles added to the radius of a post. */
+  radius?: number;
+  /** Per further unit: workers added. */
+  places?: number;
+  /** Per further unit: 0.25 = 25 % faster. */
+  speed?: number;
+}
+
+/** `Placed.part`: this placed building is a part of the growing building `of`. It works by itself, and is drawn, moved and removed with it. */
+export interface GrowPart {
+  of: number;
+  kind: string;
+  /** Units grown of that kind. */
+  n: number;
+}
+
 /** One kind of growth offered by a build: a grow phase of its config, with a price. In the rules, `BuildDef.grows.kinds`. */
 export interface GrowKind {
   id: string;
@@ -29,7 +52,7 @@ export interface GrowKind {
   /** The research that opens it (absent: open with the build). */
   unlock?: string;
   /** What one unit gives. */
-  gives?: { beds?: number; capacity?: number };
+  gives?: { beds?: number; capacity?: number; work?: GrowWork };
 }
 
 /**
