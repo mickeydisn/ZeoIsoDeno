@@ -48,7 +48,7 @@ function put(s: GameState, build: string, x: number, y: number, view?: WorldView
 function hamlet(parts: [name: string, build: string, x: number, view?: WorldView][]) {
   let s = give(newGame(R, { seed: 5, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } }), { wood: 100, stone: 100, fiber: 60, rope: 40, plank: 200, cutstone: 120, brick: 0, bucket: 10, peg: 10, thatch: 10, pot: 10, hinge: 10, wheel: 10, lamp: 10 });
   // l'âge 2, la hotte et les mines sont déjà là
-  s = { ...s, age: 2, unlocks: ["hotte", "grenier", "charbon", "terre_cuite", "mines", "tissage", "goudron", "camp_lin"] };
+  s = { ...s, age: 2, unlocks: ["hotte", "grenier", "charbon", "terre_cuite", "mines", "tissage", "goudron", "camp_lin", "four_briques", "bas_fourneau", "fosse_goudron"] };
   const id: Record<string, number> = {};
   for (const [name, build, x, view] of [["hut1", "hut", 0], ["hut2", "hut", -2], ["hut3", "hut", -4], ["fire", "campfire", -6], ...parts] as [string, string, number, WorldView?][]) {
     const y = name.startsWith("hut") || name === "fire" ? -1 : 1;

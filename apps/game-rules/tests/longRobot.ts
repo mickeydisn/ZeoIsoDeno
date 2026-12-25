@@ -233,7 +233,7 @@ async function main() {
     // the workshops stop when there is enough, so that they do not eat what the next building needs
     bot.send({ type: "configure", id: a2.engraver, set: { stopAt: 25 } });
     bot.send({ type: "configure", id: a2.rope, set: { stopAt: 12 } });
-    study("grenier", "charbon", "terre_cuite", "tissage", "mines", "goudron"); // the line holds 5 after the one running: the hall comes when there is room
+    study("grenier", "charbon", "terre_cuite", "four_briques", "tissage", "mines", "bas_fourneau", "goudron", "fosse_goudron"); // the line holds 5 after the one running: the hall comes when there is room
     for (let i = 0; i < 2; i++) { // the bag holds only 16 pieces: five vials at a time (Ama takes them from the bag as she teaches)
       emptyBag(bot, pile);
       tablets(5, false);

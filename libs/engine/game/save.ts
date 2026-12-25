@@ -39,6 +39,47 @@ import type {
 
 type Obj = Record<string, unknown>;
 
+/** The researches cut in two: the one that was, the new second half, and what the first half still costs. */
+const SPLIT: [string, string, Record<string, number>][] = [
+  ["terre_cuite", "four_briques", { bark: 5, tablet: 5 }],
+  ["mines", "bas_fourneau", { bark: 15 }],
+  ["goudron", "fosse_goudron", { bark: 10 }],
+];
+
+/**
+ * What was possible stays possible: a research known gives its second half; one under way, queued or put aside is
+ * followed by it, and the pieces given beyond the first half's price go to the second. The worlds apart are read by
+ * `parse` with their own version, so they go through this too.
+ */
+function splitResearches(raw: Obj): Obj {
+  const list = (v: unknown) => Array.isArray(v) ? v.filter((e): e is string => typeof e === "string") : [];
+  let unlocks = list(raw.unlocks), studies = list(raw.studies);
+  const kept: Obj = isObject(raw.kept) ? { ...raw.kept } : {};
+  let research = isObject(raw.research) ? raw.research : raw.research ?? null;
+  for (const [old, more, price] of SPLIT) {
+    if (unlocks.includes(old)) {
+      if (!unlocks.includes(more)) unlocks = [...unlocks, more];
+      continue;
+    }
+    const running = isObject(research) && research.unlock === old ? research : null;
+    const fed = running ? running.fed : kept[old];
+    if (isObject(fed)) {
+      const first: Obj = {}, rest: Obj = {};
+      for (const [id, n] of Object.entries(fed)) {
+        if (!isNum(n)) continue;
+        first[id] = Math.min(n, price[id] ?? 0);
+        if (n > (price[id] ?? 0)) rest[id] = n - (price[id] ?? 0);
+      }
+      if (running) research = { ...running, fed: first };
+      else kept[old] = first;
+      if (Object.keys(rest).length) kept[more] = rest;
+    }
+    if (running) studies = [more, ...studies];
+    else if (studies.includes(old)) studies = studies.flatMap((id) => id === old ? [old, more] : [id]);
+  }
+  return { ...raw, unlocks, studies, research, ...(Object.keys(kept).length ? { kept } : {}) };
+}
+
 /**
  * Old format -> next format, keyed by the old version.
  * 1 -> 2 (age 2, workshops and carriers): the new fields are all optional (`Placed.cycle`,
@@ -51,6 +92,7 @@ export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
   3: (raw) => ({ ...raw, clockStart: (typeof raw.time === "number" ? Math.max(0, raw.time) : 0) / 1440 + 16 / 24 }),
   4: (raw) => raw, // version 5 adds `paint`: none when absent
   5: (raw) => raw, // version 6 adds `Placed.grow`: none when absent
+  6: splitResearches, // version 7: three researches are each cut in two
 };
 
 export const serialize = (state: GameState): string => JSON.stringify(state);

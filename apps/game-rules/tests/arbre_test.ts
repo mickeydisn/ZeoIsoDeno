@@ -97,7 +97,9 @@ Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, e
   const vials = new Set(["tablet", "bark", "soot", "scroll", "root", "smoked_meat", "book", "chart", "blueprint", "dispatch", "tape", "chip"]); // + the food of the two cooking researches, and one vial per age from 4
   assertEquals(R.unlocks.filter((u) => u.cost.some((c) => !vials.has(c.id))).map((u) => u.id), []);
   s = { ...s, unlocks: ["terre_cuite"] };
-  assert(open(s).includes("kiln") && open(s).includes("grinder") && open(s).includes("claypit"));
+  assert(open(s).includes("claypit") && !open(s).includes("kiln"));
+  s = { ...s, unlocks: ["terre_cuite", "four_briques"] };
+  assert(open(s).includes("kiln") && open(s).includes("grinder"));
 });
 
 Deno.test("minerais : fer, charbon, argile et cuivre refusés à la main sans leur découverte ; la pierre reste libre ; m_ironfind se valide au premier refus", () => {

@@ -1214,7 +1214,7 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 5 }, { "id": "cutstone", "n": 4 }],
             "seconds": 12,
-            "unlock": "terre_cuite",
+            "unlock": "four_briques",
             "gives": { "work": { "build": "kiln", "speed": 0.25 } }
           },
           {
@@ -1227,7 +1227,7 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 4 }, { "id": "stone", "n": 2 }, { "id": "pot", "n": 1 }],
             "seconds": 12,
-            "unlock": "terre_cuite",
+            "unlock": "four_briques",
             "gives": { "work": { "build": "grinder", "speed": 0.25 } }
           },
           {
@@ -1240,7 +1240,7 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 4 }, { "id": "cutstone", "n": 3 }, { "id": "bucket", "n": 1 }],
             "seconds": 12,
-            "unlock": "goudron",
+            "unlock": "fosse_goudron",
             "gives": { "work": { "build": "tarpit", "speed": 0.25 } }
           },
           {
@@ -1258,7 +1258,7 @@
               { "id": "brick", "n": 5 }
             ],
             "seconds": 12,
-            "unlock": "mines",
+            "unlock": "bas_fourneau",
             "gives": { "work": { "build": "smelter_iron", "speed": 0.25 } }
           }
         ]
@@ -1641,6 +1641,13 @@
       "line": "minute",
       "text": "Trouve l'argile, dans la prairie fleurie : pose une glaisière dessus.",
       "when": { "type": "built", "build": "claypit", "n": 1 },
+      "next": "m_four_savoir"
+    },
+    {
+      "id": "m_four_savoir",
+      "line": "minute",
+      "text": "L'argile veut le feu. Recherche le four à briques.",
+      "when": { "type": "unlocked", "unlock": "four_briques" },
       "next": "m_grinder"
     },
     {
@@ -1655,6 +1662,13 @@
       "line": "minute",
       "text": "Fais 10 briques : il en faut pour le bas fourneau.",
       "when": { "type": "produced", "item": "brick", "n": 10 },
+      "next": "m_fourneau_savoir"
+    },
+    {
+      "id": "m_fourneau_savoir",
+      "line": "minute",
+      "text": "Le fer veut plus chaud. Recherche le bas fourneau.",
+      "when": { "type": "unlocked", "unlock": "bas_fourneau" },
       "next": "m_bloomery"
     },
     {
@@ -1711,6 +1725,13 @@
       "line": "minute",
       "text": "Pose un résinier au milieu des pins.",
       "when": { "type": "built", "build": "resintap", "n": 1 },
+      "next": "m_fosse_savoir"
+    },
+    {
+      "id": "m_fosse_savoir",
+      "line": "minute",
+      "text": "Cuis cette résine. Recherche le goudron.",
+      "when": { "type": "unlocked", "unlock": "fosse_goudron" },
       "next": "m_tarpit"
     },
     {
@@ -1807,7 +1828,7 @@
     {
       "id": "m_goudron",
       "line": "minute",
-      "text": "Les pins pleurent de la résine. Recherche le goudron.",
+      "text": "Les pins pleurent de la résine. Recherche la résine.",
       "when": { "type": "unlocked", "unlock": "goudron" },
       "next": "m_resin"
     },
@@ -1961,17 +1982,26 @@
     {
       "id": "terre_cuite",
       "name": "La terre cuite",
-      "text": "L'argile se creuse et passe au feu : glaisière, four à briques et mortier.",
-      "cost": [{ "id": "bark", "n": 15 }, { "id": "tablet", "n": 5 }],
+      "text": "L'argile se creuse : une glaisière.",
+      "cost": [{ "id": "bark", "n": 5 }, { "id": "tablet", "n": 5 }],
       "seconds": 3,
-      "effects": { "ores": ["clay"], "builds": ["claypit", "kiln", "grinder"] }
+      "effects": { "ores": ["clay"], "builds": ["claypit"] }
+    },
+    {
+      "id": "four_briques",
+      "name": "Le four à briques",
+      "text": "L'argile passe au feu : un four à briques et un mortier.",
+      "cost": [{ "id": "bark", "n": 10 }],
+      "needs": ["terre_cuite"],
+      "seconds": 3,
+      "effects": { "builds": ["kiln", "grinder"] }
     },
     {
       "id": "brouette",
       "name": "La brouette",
       "text": "Les porteurs prennent 15 pièces par trajet.",
       "cost": [{ "id": "bark", "n": 20 }, { "id": "soot", "n": 10 }],
-      "needs": ["hotte", "terre_cuite"],
+      "needs": ["hotte", "four_briques"],
       "age": 2,
       "seconds": 3,
       "effects": { "carry": 15 }
@@ -1989,27 +2019,45 @@
     {
       "id": "mines",
       "name": "Les mines",
-      "text": "Mine de fer et bas fourneau : on creuse le métal.",
-      "cost": [{ "id": "bark", "n": 25 }, { "id": "soot", "n": 10 }],
+      "text": "Une mine de fer : on creuse le métal.",
+      "cost": [{ "id": "bark", "n": 15 }],
       "needs": ["charbon", "terre_cuite"],
       "seconds": 3,
-      "effects": { "ores": ["iron_ore"], "builds": ["ironmine", "smelter_iron"] }
+      "effects": { "ores": ["iron_ore"], "builds": ["ironmine"] }
+    },
+    {
+      "id": "bas_fourneau",
+      "name": "Le bas fourneau",
+      "text": "Le minerai de fer fond : un bas fourneau sort des lingots.",
+      "cost": [{ "id": "bark", "n": 10 }, { "id": "soot", "n": 10 }],
+      "needs": ["mines", "four_briques"],
+      "seconds": 3,
+      "effects": { "builds": ["smelter_iron"] }
     },
     {
       "id": "goudron",
-      "name": "Le goudron",
-      "text": "La résine cuite rend tout étanche : un résinier et une fosse à goudron.",
-      "cost": [{ "id": "bark", "n": 20 }, { "id": "soot", "n": 15 }],
+      "name": "La résine",
+      "text": "Les pins donnent leur résine : un résinier.",
+      "cost": [{ "id": "bark", "n": 10 }],
       "needs": ["mines"],
       "seconds": 3,
-      "effects": { "builds": ["resintap", "tarpit"] }
+      "effects": { "builds": ["resintap"] }
+    },
+    {
+      "id": "fosse_goudron",
+      "name": "Le goudron",
+      "text": "La résine cuite rend tout étanche : une fosse à goudron.",
+      "cost": [{ "id": "bark", "n": 10 }, { "id": "soot", "n": 15 }],
+      "needs": ["goudron", "four_briques"],
+      "seconds": 3,
+      "effects": { "builds": ["tarpit"] }
     },
     {
       "id": "outils_fer",
       "name": "Les outils de fer",
       "text": "Tous les postes et toutes les mines travaillent 50 % plus vite.",
       "cost": [{ "id": "bark", "n": 20 }, { "id": "soot", "n": 20 }],
-      "needs": ["mines"],
+      "needs": ["bas_fourneau"],
       "seconds": 3,
       "effects": { "posts": 0.5 }
     },
@@ -2018,7 +2066,7 @@
       "name": "Les toits goudronnés",
       "text": "Le goudron rend les toits étanches : chaque logis loge 1 habitant de plus.",
       "cost": [{ "id": "bark", "n": 15 }, { "id": "soot", "n": 15 }],
-      "needs": ["goudron"],
+      "needs": ["fosse_goudron"],
       "seconds": 3,
       "effects": { "houses": 1 }
     },
@@ -2027,7 +2075,7 @@
       "name": "La Grande halle",
       "text": "Le hameau mérite un toit commun, assez grand pour tous.",
       "cost": [{ "id": "bark", "n": 25 }, { "id": "soot", "n": 25 }],
-      "needs": ["outils_fer", "terre_cuite"],
+      "needs": ["outils_fer", "four_briques"],
       "seconds": 3,
       "effects": { "builds": ["hall"] }
     },

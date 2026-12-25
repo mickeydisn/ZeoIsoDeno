@@ -515,7 +515,7 @@
       "age": 8,
       "seconds": 3,
       "effects": { "builds": ["radiolab", "tapeworks"] },
-      "needs": ["cristal", "eclairage", "goudron"]
+      "needs": ["cristal", "eclairage", "fosse_goudron"]
     },
     {
       "id": "batteries",
