@@ -27,7 +27,7 @@ export interface LayoutTile {
 
 const HOUSE = /house_|hut_|_Hut_|corridor_panel/;
 
-const solidOf = (items: VillageItem[]): LayoutTile["solid"] => {
+export const solidOf = (items: VillageItem[]): LayoutTile["solid"] => {
   if (items.some((i) => HOUSE.test(i.key))) return "house";
   return items.some((i) => i.key.includes("fence_") && !/_(door|gate)_/.test(i.key)) ? "fence" : null;
 };

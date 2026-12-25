@@ -1,0 +1,71 @@
+/** Growing buildings (grow/): what was grown stays, the close is thrown away, the same ask gives the same building. */
+import { assert, assertEquals } from "@std/assert";
+import type { GrowAnswer, GrowAsk, GrowState } from "../../../game/growTypes.ts";
+import { grow } from "../grow/grow.ts";
+import { layoutOf } from "../grow/layout.ts";
+import { BUILDINGS } from "./buildings.ts";
+
+const CONFIGS = ["grow_timber", "grow_stone", "grow_colombage"];
+const unit = (target: string, steps: number, bias: "reach" | "radial" = "reach") => ({ target, bias, targetFirst: true, steps });
+const H = unit("H", 3), H2 = unit("H2", 3), FP = unit("FP", 4, "radial"), F = unit("F", 4, "radial");
+const ask = (seed: number, units: GrowAsk["units"], more: Partial<GrowAsk> = {}): GrowAsk => ({ config: "grow_timber", seed, units, blocked: [], reach: 9, ...more });
+
+function ok(a: GrowAnswer) {
+  if (!a.ok) throw new Error(a.why);
+  return a;
+}
+/** What the save keeps after an answer. */
+const saved = (a: GrowAnswer, units: number): Pick<GrowState, "names" | "grown" | "done"> => JSON.parse(JSON.stringify({ names: ok(a).names, grown: ok(a).grown, done: [{ kind: "x", n: units }] }));
+const cfg = BUILDINGS.grow_timber;
+
+Deno.test("grow: growing after a close is the same as growing without it, from a save", () => {
+  for (let seed = 1; seed <= 4; seed++) {
+    const all = ok(grow(cfg, ask(seed, [H, FP, H2, F, H])));
+    const first = grow(cfg, ask(seed, [H, FP]));
+    const then = ok(grow(cfg, ask(seed, [H2, F, H], { from: saved(first, 2) })));
+    assertEquals(then.grown, all.grown);
+    assertEquals(then.closed, all.closed);
+    // what was grown is never changed, and the close only adds
+    assertEquals(then.grown.slice(0, ok(first).grown.length), ok(first).grown);
+    const had = new Set(then.grown.map((c) => `${c[0]},${c[1]}`));
+    assert(then.closed.every((c) => !had.has(`${c[0]},${c[1]}`)));
+    assertEquals(grow(cfg, ask(seed, [H2, F, H], { from: saved(first, 2) })), then);
+    assert(layoutOf(cfg, then.names, then.grown, then.closed).some((t) => t.solid === "house"));
+  }
+});
+
+Deno.test("grow: blocked tiles and the reach are kept by the close too", () => {
+  const blocked = ["2,0", "2,1", "2,-1", "-3,0", "0,3", "1,3"];
+  for (let seed = 1; seed <= 6; seed++) {
+    const a = ok(grow(cfg, ask(seed, [H, FP, H, H2, F], { blocked, reach: 5 })));
+    for (const [x, y] of [...a.grown, ...a.closed]) {
+      assert(!blocked.includes(`${x},${y}`), `seed ${seed}: blocked ${x},${y}`);
+      assert(Math.abs(x) <= 5 && Math.abs(y) <= 5, `seed ${seed}: out of reach ${x},${y}`);
+    }
+  }
+});
+
+Deno.test("grow: no room says so; an unknown tile name is left out", () => {
+  const around: string[] = [];
+  for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) if (x || y) around.push(`${x},${y}`);
+  assertEquals(grow(cfg, ask(1, [], { blocked: around })), { ok: false, why: "no_room" });
+  const start = ok(grow(cfg, ask(1, [H])));
+  const from = saved(start, 1);
+  const kept = structuredClone(from);
+  assertEquals(grow(cfg, ask(1, [H], { from, reach: 0 })), { ok: false, why: "no_room" });
+  assertEquals(from, kept);
+  from.names.push("Gone");
+  from.grown.push([8, 8, from.names.length - 1, 0, 0]);
+  assert(grow(cfg, ask(1, [H], { from })).ok);
+  assert(layoutOf(cfg, from.names, from.grown).length);
+});
+
+Deno.test("grow: every config closes whole over many seeds, and each unit brings something", () => {
+  for (const id of CONFIGS) {
+    for (let seed = 1; seed <= 8; seed++) {
+      const a = ok(grow(BUILDINGS[id], ask(seed, [H, FP, H2, F, H, H], { config: id })));
+      assertEquals(a.unresolved, 0, `${id} ${seed}`);
+      for (const i of [0, 1, 3]) assert(a.steps.some((s) => s.unit === i), `${id} ${seed}: unit ${i} brought nothing`);
+    }
+  }
+});

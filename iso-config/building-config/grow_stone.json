@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Growing Stone House",
+  "description": "A stone house that grows: rooms, a two-storey wing, a yard, a stone wall.",
+  "graph": "grow_house",
+  "layers": {
+    "H": {"kit3d": {"kit": "house_stone", "colors": "stone-2"}},
+    "H2": {"kit3d": {"kit": "house_stone", "colors": "stone", "storeys": 2}},
+    "FP": {"kit3d": {"kit": "yard_crates"}},
+    "F": {"kit3d": {"kit": "fence_stone"}},
+    "0": {"kit3d": {"kit": "yard_crates"}}
+  },
+  "growth": {
+    "phases": [
+      {"kind": "grow", "count": 0, "target": "H", "bias": "reach", "targetFirst": true},
+      {"kind": "close", "maxSteps": 750, "select": "nearestToNull", "margin": 3, "repairs": 50, "repairRadius": 4}
+    ],
+    "sizes": [{"name": "small", "grow": 1}]
+  },
+  "seed3d": 1
+}
