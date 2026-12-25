@@ -69,3 +69,23 @@ Deno.test("grow: every config closes whole over many seeds, and each unit brings
     }
   }
 });
+
+Deno.test("grow: the court is one piece, and an order shows outside what was shown", () => {
+  for (const id of CONFIGS) {
+    for (let seed = 1; seed <= 4; seed++) {
+      let a = ok(grow(BUILDINGS[id], ask(seed, [], { config: id, reach: 12 })));
+      for (const [i, u] of [FP, FP, H, FP, FP, H, H2, H, FP, H].entries()) {
+        const shown = new Set([...a.grown, ...a.closed].map((c) => `${c[0]},${c[1]}`));
+        a = ok(grow(BUILDINGS[id], ask(seed, [u], { config: id, reach: 12, from: { ...saved(a, i), closed: a.closed } })));
+        assert([...a.grown, ...a.closed].some((c) => !shown.has(`${c[0]},${c[1]}`)), `${id} ${seed}: order ${i} is not seen`);
+      }
+      const court = new Set(a.grown.filter((c) => a.names[c[2]] === "YardIn").map((c) => `${c[0]},${c[1]}`));
+      const reached = new Set([...court].slice(0, 1));
+      for (const k of reached) {
+        const [x, y] = k.split(",").map(Number);
+        for (const n of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`]) if (court.has(n)) reached.add(n);
+      }
+      assertEquals(reached.size, court.size, `${id} ${seed}`);
+    }
+  }
+});

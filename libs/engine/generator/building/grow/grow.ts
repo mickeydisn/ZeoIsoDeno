@@ -161,37 +161,132 @@ const closable = (kit: Kit, grown: readonly Tile[], ground: Ground, seed: number
 
 type Unit = GrowAsk["units"][number];
 
-/** The tiles one unit adds to `grown` (none: no room for it). */
-function growUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, seed: number, n: number): Tile[] {
-  const had = new Set(grown.map(at));
-  const phase: GrowPhase = { kind: "grow", count: 1, target: unit.target, bias: unit.bias, targetFirst: unit.targetFirst };
-  let best: Tile[] = [];
-  for (let attempt = 0; attempt < UNIT_TRIES; attempt++) {
-    const ctx = restore(kit.loose, grown, ground, createRng(mix(seed, n, attempt)));
-    const added: Tile[] = [];
-    const seen = new Set(had);
-    // one step at a time: an empty tile does not count
-    for (let step = 0; step < unit.steps * 4 && added.length < unit.steps; step++) {
-      if (!runGrowPhase(ctx, phase, 0).placed) {
-        if (!ctx.frontier.size) break;
-        continue;
-      }
-      for (const c of ctx.grid.cells.values()) {
-        if (real(c) && !seen.has(at(c))) {
-          seen.add(at(c));
-          added.push(tileOf(c));
-        }
+const layerOfTile = (kit: Kit, t: Tile) => tileLayer(kit.defs.get(t.name)!);
+/** The layers placed one chosen cell at a time (the court, the houses round it); the others grow as the graph draws them. */
+const HOUSE_LAYERS = ["H", "H2"];
+const YARD = "FP";
+const YARD_TILE = "YardIn";
+const AROUND: readonly [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+/** The places within `r` tiles of one of `tiles` that none of them holds. */
+function near(tiles: readonly Tile[], r: number): [number, number][] {
+  const had = new Set(tiles.map(at)), out = new Map<string, [number, number]>();
+  for (const t of tiles) {
+    for (let dx = -r; dx <= r; dx++) {
+      for (let dy = -r; dy <= r; dy++) {
+        const k = `${t.x + dx},${t.y + dy}`;
+        if (!had.has(k)) out.set(k, [t.x + dx, t.y + dy]);
       }
     }
-    const aimed = (tiles: Tile[]) => tiles.filter((t) => tileLayer(kit.defs.get(t.name)!) === unit.target).length;
-    const better = (tiles: Tile[]) => aimed(tiles) > aimed(best) || (aimed(tiles) > 0 && aimed(tiles) === aimed(best) && tiles.length > best.length);
+  }
+  return [...out.values()];
+}
+
+/**
+ * How good a place is for the next tile. A yard packs itself against the yard there is, toward the camera (-x, -y);
+ * houses line its sides and its back, and never fill it in. `fresh`: the place shows nothing yet, and this order
+ * has not been seen so far.
+ */
+function worth(kit: Kit, tiles: readonly Tile[], layers: Map<string, string>, x: number, y: number, target: string, fresh: boolean): number {
+  let yard4 = 0, yard8 = 0, house4 = 0;
+  AROUND.forEach(([dx, dy], i) => {
+    const l = layers.get(`${x + dx},${y + dy}`);
+    if (!l) return;
+    if (l === YARD) yard8++, i < 4 && yard4++;
+    else if (i < 4 && HOUSE_LAYERS.includes(l)) house4++;
+  });
+  const seen = fresh ? 12 : 0;
+  if (target === YARD) {
+    const yard = tiles.filter((t) => layers.get(at(t)) === YARD);
+    // the middle of the court (of a new one: in front of the first door)
+    const cx = yard.length ? yard.reduce((a, t) => a + t.x, 0) / yard.length : -2;
+    const cy = yard.length ? yard.reduce((a, t) => a + t.y, 0) / yard.length : -2;
+    return 4 * yard4 + 2 * (yard8 - yard4) + Math.min(house4, 1) - 1.2 * Math.hypot(x - cx, y - cy) + seen;
+  }
+  const court = yard4 >= 3 ? -10 : yard4 ? 6 : yard8 ? 2 : 0;
+  return court + 3 * Math.min(house4, 2) + 0.25 * (x + y) - 0.4 * Math.hypot(x, y) + seen;
+}
+
+/** One draw of a unit, a chosen cell at a time. */
+function placeUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, seed: number, shown: Set<string> | null): Tile[] {
+  const random = createRng(seed);
+  const ctx = restore(kit.loose, grown, ground, random);
+  const faces = kit.loose.tileset.facesOfLayer(unit.target);
+  const layers = new Map(grown.filter((t) => kit.defs.has(t.name)).map((t) => [at(t), layerOfTile(kit, t)]));
+  const tiles = [...grown], added: Tile[] = [];
+  let seen = !shown;
+  for (let step = 0; step < unit.steps; step++) {
+    const yard = unit.target === YARD && [...layers.values()].includes(YARD);
+    // a court is one piece; where it is walled in, another one is opened
+    const open = near(tiles, unit.target === YARD ? 2 : 1)
+      .filter(([x, y]) => !ground.isBlocked(x, y) && !ctx.grid.get(x, y)?.configured)
+      .map(([x, y]) => ({ x, y, v: worth(kit, tiles, layers, x, y, unit.target, !seen && !shown!.has(`${x},${y}`)) + random() * (unit.target === YARD ? 1.5 : 4) }))
+      .sort((a, b) => b.v - a.v);
+    const byCourt = (p: { x: number; y: number }) => AROUND.slice(0, 4).some(([dx, dy]) => layers.get(`${p.x + dx},${p.y + dy}`) === YARD);
+    const places = yard ? [...open.filter(byCourt), ...open.filter((p) => !byCourt(p))] : open;
+    let placed: Tile | null = null;
+    for (const p of places) {
+      const cell = ctx.grid.get(p.x, p.y) ?? ctx.grid.create(p.x, p.y);
+      let confs = kit.loose.tileset.confsOf(ctx.solver.compatible(cell).clone().and(faces)).filter((c) => c.t && tileLayer(c.t) === unit.target);
+      if (unit.target === YARD) confs = confs.filter((c) => c.t!.name === YARD_TILE);
+      if (confs.length && ctx.place(cell, confs, null, "Open-Target", { phase: 0, step })) {
+        placed = tileOf(cell);
+        break;
+      }
+    }
+    if (!placed) break;
+    seen ||= !shown!.has(at(placed));
+    layers.set(at(placed), unit.target);
+    tiles.push(placed);
+    added.push(placed);
+  }
+  return added;
+}
+
+/** One draw of a unit as the graph grows: fences. */
+function walkUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, seed: number): Tile[] {
+  const phase: GrowPhase = { kind: "grow", count: 1, target: unit.target, bias: unit.bias, targetFirst: unit.targetFirst };
+  const ctx = restore(kit.loose, grown, ground, createRng(seed));
+  const added: Tile[] = [];
+  const seen = new Set(grown.map(at));
+  // one step at a time: an empty tile does not count
+  for (let step = 0; step < unit.steps * 4 && added.length < unit.steps; step++) {
+    if (!runGrowPhase(ctx, phase, 0).placed) {
+      if (!ctx.frontier.size) break;
+      continue;
+    }
+    for (const c of ctx.grid.cells.values()) {
+      if (real(c) && !seen.has(at(c))) {
+        seen.add(at(c));
+        added.push(tileOf(c));
+      }
+    }
+  }
+  return added;
+}
+
+/**
+ * The tiles one unit adds to `grown` (none: no room for it). `shown`: the places that show something now; a draw
+ * with a tile elsewhere is preferred, so the order is seen.
+ */
+function growUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, seed: number, n: number, shown: Set<string> | null): Tile[] {
+  const chosen = unit.target === YARD ? kit.defs.has(YARD_TILE) : HOUSE_LAYERS.includes(unit.target);
+  const aimed = (tiles: Tile[]) => tiles.filter((t) => layerOfTile(kit, t) === unit.target).length;
+  const outside = (tiles: Tile[]) => Number(!!shown && tiles.some((t) => !shown.has(at(t))));
+  let best: Tile[] = [];
+  for (let attempt = 0; attempt < UNIT_TRIES; attempt++) {
+    const draw = mix(seed, n, attempt);
+    const added = chosen ? placeUnit(kit, grown, unit, ground, draw, shown) : walkUnit(kit, grown, unit, ground, draw);
+    const better = (tiles: Tile[]) =>
+      aimed(tiles) > 0 && (outside(tiles) - outside(best) || aimed(tiles) - aimed(best) || tiles.length - best.length) > 0;
     // the longest beginning of the draw that can still be closed
     for (let n = added.length; n > 0 && better(added.slice(0, n)); n--) {
       if (!closable(kit, [...grown, ...added.slice(0, n)], ground, seed)) continue;
       best = added.slice(0, n);
       break;
     }
-    if (aimed(best) >= Math.ceil(unit.steps / 2) && best.length >= unit.steps) break;
+    // nothing new to show after a few draws: there is no such room
+    if (aimed(best) >= Math.ceil(unit.steps / 2) && best.length >= unit.steps && (!shown || outside(best) || attempt >= 2)) break;
   }
   return best;
 }
@@ -224,8 +319,10 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   const kept: GrowCell[] = ask.from ? [...ask.from.grown] : grown.map(encode);
   const steps: { cell: GrowCell; unit: number }[] = [];
   const done = ask.from?.done.reduce((a, d) => a + d.n, 0) ?? 0;
+  const covered = ask.from?.closed?.map(([x, y]) => `${x},${y}`);
   ask.units.forEach((unit, i) => {
-    const added = growUnit(kit, grown, unit, ground, ask.seed, done + i);
+    const shown = covered ? new Set([...grown.map(at), ...covered]) : null;
+    const added = growUnit(kit, grown, unit, ground, ask.seed, done + i, shown);
     grown = [...grown, ...added];
     for (const t of added) {
       const cell = encode(t);
