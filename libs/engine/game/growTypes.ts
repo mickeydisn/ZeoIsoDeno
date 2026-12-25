@@ -32,6 +32,16 @@ export interface GrowKind {
   gives?: { beds?: number; capacity?: number };
 }
 
+/**
+ * One tier of a building's size. While the building has at most `upTo` units (the one being added included), each kind
+ * may have at most `most[kind]` units in all (a kind not named: no limit). To go past a tier the player must
+ * therefore mix: with rooms 4 of 6, two units have to be yards or storeys.
+ */
+export interface GrowTier {
+  upTo: number;
+  most: Record<string, number>;
+}
+
 /** `BuildDef.grows`: this build is a growing building. */
 export interface GrowsDef {
   /** Id in iso-config/building-config. */
@@ -39,6 +49,8 @@ export interface GrowsDef {
   kinds: GrowKind[];
   /** Units in all, at most. */
   max: number;
+  /** Smallest `upTo` first, the last one reaching `max`. Absent: no ratio between the kinds. */
+  tiers?: GrowTier[];
   /** Tiles from the start tile the building never passes, closed part included. */
   reach: number;
 }
@@ -79,7 +91,8 @@ export interface GrowState {
 export interface GrowAsk {
   config: string;
   seed: number;
-  from?: Pick<GrowState, "names" | "grown" | "done">;
+  /** `closed`: what is shown now, only so that the growth can go past it and be seen; it is never grown from. */
+  from?: Pick<GrowState, "names" | "grown" | "done"> & Partial<Pick<GrowState, "closed">>;
   units: { target: string; bias: NonNullable<GrowKind["bias"]>; targetFirst: boolean; steps: number }[];
   /** Tiles it may not use, from its start tile ("x,y"): other buildings, paths, water, too steep, a town. */
   blocked: string[];
