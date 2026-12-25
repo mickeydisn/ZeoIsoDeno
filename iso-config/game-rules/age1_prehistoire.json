@@ -958,6 +958,126 @@
           }
         ]
       }
+    },
+    {
+      "id": "grow_store1",
+      "name": "Le dépôt",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "role": "depot",
+      "age": 1,
+      "seconds": 8,
+      "cost": [{ "id": "wood", "n": 8 }, { "id": "fiber", "n": 4 }],
+      "capacity": 60,
+      "grows": {
+        "config": "grow_store1",
+        "max": 24,
+        "sizes": [8, 16, 24],
+        "reach": 12,
+        "tiers": [
+          {
+            "upTo": 3,
+            "most": { "yard": 2, "worker": 1, "reserve": 2, "relay": 1, "bench": 2, "well": 1, "fence": 2 }
+          },
+          {
+            "upTo": 8,
+            "most": { "yard": 3, "worker": 2, "reserve": 4, "relay": 1, "bench": 3, "well": 1, "fence": 4 }
+          },
+          {
+            "upTo": 16,
+            "most": { "yard": 6, "worker": 4, "reserve": 8, "relay": 1, "bench": 6, "well": 2, "fence": 6 }
+          },
+          {
+            "upTo": 24,
+            "most": { "yard": 8, "worker": 6, "reserve": 12, "relay": 2, "bench": 8, "well": 3, "fence": 8 }
+          }
+        ],
+        "kinds": [
+          {
+            "id": "yard",
+            "name": "Cour",
+            "text": "Une cour : il en faut pour ranger davantage.",
+            "target": "FP",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "wood", "n": 2 }, { "id": "fiber", "n": 1 }],
+            "seconds": 6
+          },
+          {
+            "id": "worker",
+            "name": "Travailleurs",
+            "text": "Une tuile pour un travailleur : une personne de plus au travail dans le bâtiment.",
+            "target": "worker",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 1 }],
+            "seconds": 8,
+            "gives": { "workers": 1 }
+          },
+          {
+            "id": "reserve",
+            "name": "Réserve",
+            "text": "Des piles de plus : 40 pièces (2 piles) de plus en réserve. Deux par cour, et une.",
+            "target": "reserve",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 1 }],
+            "seconds": 10,
+            "gives": { "capacity": 40 },
+            "perYard": 2
+          },
+          {
+            "id": "relay",
+            "name": "Relais de porteurs",
+            "text": "Des porteurs qui partent d’ici. Il faut des travailleurs.",
+            "target": "relay",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 2 }],
+            "seconds": 12,
+            "gives": { "work": { "build": "relay" } }
+          },
+          {
+            "id": "bench",
+            "name": "Banc",
+            "text": "Un banc : les habitants arrivent plus tôt.",
+            "target": "bench",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 4 }],
+            "seconds": 6,
+            "gives": { "work": { "build": "banc" } }
+          },
+          {
+            "id": "well",
+            "name": "Puits fleuri",
+            "text": "Un puits fleuri : les habitants arrivent plus tôt.",
+            "target": "well",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "stone", "n": 8 }, { "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
+            "seconds": 8,
+            "gives": { "work": { "build": "puits_fleuri" } }
+          },
+          {
+            "id": "fence",
+            "name": "Barrières",
+            "text": "Une barrière, pour le décor.",
+            "target": "fence",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 3 }],
+            "seconds": 5
+          }
+        ]
+      }
     }
   ],
   "objectives": [
@@ -1165,6 +1285,26 @@
       "line": "grow",
       "text": "Ajoute un travailleur au camp d’artisans.",
       "when": { "type": "grown", "build": "grow_craft1", "n": 1, "kind": "worker" }
+    },
+    {
+      "id": "g_store1_savoir",
+      "line": "grow",
+      "text": "Recherche le dépôt.",
+      "when": { "type": "unlocked", "unlock": "depot" },
+      "next": "g_store1"
+    },
+    {
+      "id": "g_store1",
+      "line": "grow",
+      "text": "Pose un dépôt.",
+      "when": { "type": "built", "build": "grow_store1", "n": 1 },
+      "next": "g_store1_grow"
+    },
+    {
+      "id": "g_store1_grow",
+      "line": "grow",
+      "text": "Ajoute une cour, puis de quoi ranger : 3 parties.",
+      "when": { "type": "grown", "build": "grow_store1", "n": 3 }
     }
   ],
   "unlocks": [
@@ -1222,6 +1362,17 @@
       "age": 1,
       "seconds": 3,
       "effects": { "builds": ["grow_craft1"] }
+    },
+    {
+      "id": "depot",
+      "name": "Le dépôt",
+      "text": "La réserve qui grandit : des piles, des porteurs et une cour.",
+      "cost": [{ "id": "tablet", "n": 5 }],
+      "needs": ["hotte", "pont"],
+      "needsBuilds": ["woodpile"],
+      "age": 1,
+      "seconds": 3,
+      "effects": { "builds": ["grow_store1"] }
     }
   ],
   "texts": {

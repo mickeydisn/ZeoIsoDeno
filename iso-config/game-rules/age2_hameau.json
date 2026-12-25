@@ -1566,6 +1566,135 @@
           { "upTo": 36, "most": { "nursery": 12, "grove": 12 } }
         ]
       }
+    },
+    {
+      "id": "grow_store2",
+      "name": "Les greniers",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "role": "depot",
+      "age": 2,
+      "seconds": 8,
+      "cost": [{ "id": "plank", "n": 12 }, { "id": "cutstone", "n": 8 }],
+      "capacity": 100,
+      "grows": {
+        "config": "grow_store2",
+        "max": 36,
+        "sizes": [12, 24, 36],
+        "reach": 14,
+        "tiers": [
+          {
+            "upTo": 3,
+            "most": { "yard": 2, "worker": 1, "granary": 2, "relay": 1, "bench": 2, "lamp": 1, "well": 1 }
+          },
+          {
+            "upTo": 12,
+            "most": { "yard": 5, "worker": 3, "granary": 6, "relay": 1, "bench": 4, "lamp": 3, "well": 1 }
+          },
+          {
+            "upTo": 24,
+            "most": { "yard": 9, "worker": 6, "granary": 12, "relay": 1, "bench": 8, "lamp": 6, "well": 2 }
+          },
+          {
+            "upTo": 36,
+            "most": {
+              "yard": 12,
+              "worker": 9,
+              "granary": 18,
+              "relay": 2,
+              "bench": 10,
+              "lamp": 8,
+              "well": 3
+            }
+          }
+        ],
+        "kinds": [
+          {
+            "id": "yard",
+            "name": "Cour",
+            "text": "Une cour pavée : il en faut pour ranger davantage.",
+            "target": "FP",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 2 }],
+            "seconds": 6
+          },
+          {
+            "id": "worker",
+            "name": "Travailleurs",
+            "text": "Une tuile pour un travailleur : une personne de plus au travail dans le bâtiment.",
+            "target": "worker",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 2 }],
+            "seconds": 8,
+            "gives": { "workers": 1 }
+          },
+          {
+            "id": "granary",
+            "name": "Grenier",
+            "text": "Un grenier : 100 pièces (5 piles) de plus en réserve. Deux par cour, et un.",
+            "target": "granary",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }],
+            "seconds": 16,
+            "gives": { "capacity": 100 },
+            "perYard": 2
+          },
+          {
+            "id": "relay",
+            "name": "Relais de porteurs",
+            "text": "Des porteurs qui partent d’ici. Il faut des travailleurs.",
+            "target": "relay",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 2 }],
+            "seconds": 12,
+            "gives": { "work": { "build": "relay" } }
+          },
+          {
+            "id": "bench",
+            "name": "Banc",
+            "text": "Un banc : les habitants arrivent plus tôt.",
+            "target": "bench",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 3 }],
+            "seconds": 6,
+            "gives": { "work": { "build": "banc" } }
+          },
+          {
+            "id": "lamp",
+            "name": "Lampadaire",
+            "text": "Un lampadaire : on travaille la nuit autour.",
+            "target": "lamp",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }],
+            "seconds": 6,
+            "gives": { "work": { "build": "street_lamp" } }
+          },
+          {
+            "id": "well",
+            "name": "Puits",
+            "text": "Un puits : les habitants arrivent plus tôt.",
+            "target": "well",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 6 }, { "id": "rope", "n": 2 }],
+            "seconds": 10,
+            "gives": { "work": { "build": "village_well" } }
+          }
+        ]
+      }
     }
   ],
   "objectives": [
@@ -1929,6 +2058,26 @@
       "line": "grow",
       "text": "Ajoute un travailleur à la ferme.",
       "when": { "type": "grown", "build": "grow_farm2", "n": 1, "kind": "worker" }
+    },
+    {
+      "id": "g_store2_savoir",
+      "line": "grow",
+      "text": "Recherche les greniers.",
+      "when": { "type": "unlocked", "unlock": "greniers" },
+      "next": "g_store2"
+    },
+    {
+      "id": "g_store2",
+      "line": "grow",
+      "text": "Pose des greniers.",
+      "when": { "type": "built", "build": "grow_store2", "n": 1 },
+      "next": "g_store2_grow"
+    },
+    {
+      "id": "g_store2_grow",
+      "line": "grow",
+      "text": "Ajoute une cour, puis de quoi ranger : 3 parties.",
+      "when": { "type": "grown", "build": "grow_store2", "n": 3 }
     }
   ],
   "unlocks": [
@@ -2144,7 +2293,7 @@
     {
       "id": "charpente",
       "needsBuilds": ["cabane_a"],
-      "needs": ["grande_cabane", "toits_goudron", "halle", "grenier"],
+      "needs": ["grande_cabane", "toits_goudron", "halle"],
       "name": "La charpente",
       "text": "Une maison en bois que tu agrandis pièce par pièce.",
       "cost": [{ "id": "bark", "n": 12 }],
@@ -2182,6 +2331,17 @@
       "age": 2,
       "seconds": 3,
       "effects": { "builds": ["grow_farm2"] }
+    },
+    {
+      "id": "greniers",
+      "name": "Les greniers",
+      "text": "Des greniers autour d’une cour, avec leurs porteurs et leurs lampes.",
+      "cost": [{ "id": "bark", "n": 20 }, { "id": "tablet", "n": 5 }],
+      "needs": ["grenier", "brouette", "lampes", "outils_fer"],
+      "needsBuilds": ["granary", "relay"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["grow_store2"] }
     }
   ],
   "texts": {

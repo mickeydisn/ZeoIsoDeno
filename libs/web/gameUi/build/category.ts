@@ -3,7 +3,7 @@ import type { BuildDef } from "@iso-engine/game/types.ts";
 
 /** Each building has one, whatever its role: camp, home, gather, make, move, town. */
 export function categoryOf(b: BuildDef, builds: readonly BuildDef[] = []): string {
-  if (b.grows && !b.houses) {
+  if (b.grows && !b.houses && b.role !== "depot") {
     // a growing building goes with what most of its parts work as
     const n = new Map<string, number>();
     for (const k of b.grows.kinds) {

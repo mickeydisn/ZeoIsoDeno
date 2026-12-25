@@ -287,6 +287,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
             cost: r.stacks(v.cost ?? [], `${kw}.cost`, itemIds),
             seconds: r.num(v.seconds, `${kw}.seconds`, 10, 0, 3600),
             ...(typeof v.unlock === "string" ? { unlock: v.unlock } : {}),
+            ...(v.perYard !== undefined ? { perYard: Math.floor(r.num(v.perYard, `${kw}.perYard`, 2, 1, 20)) } : {}),
             ...(v.dearer !== undefined ? { dearer: r.num(v.dearer, `${kw}.dearer`, 0, 0, 2) } : {}),
             ...(gives ? { gives: { ...(gives.work !== undefined ? { work: workDef(r, gives.work, `${kw}.gives.work`) } : {}), ...(gives.workers !== undefined ? { workers: Math.floor(r.num(gives.workers, `${kw}.gives.workers`, 1, 0, 5)) } : {}), ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}), ...(gives.grove ? { grove: true as const } : {}) } } : {}),
           }];
@@ -604,7 +605,8 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   for (const b of rules.builds) {
     for (const k of b.grows?.kinds ?? []) {
       const of = k.gives?.work && rules.builds.find((q) => q.id === k.gives!.work!.build);
-      if (k.gives?.work && (!of || of.grows)) r.bad(`build ${b.id}`, `kind "${k.id}" works as "${k.gives.work.build}", which is not a building that works`);
+      // the relay is of age 2: a growing depot of age 1 already takes carriers, and its own age is checked without it
+      if (k.gives?.work && (!of || of.grows) && !(!of && k.gives.work.build === "relay")) r.bad(`build ${b.id}`, `kind "${k.id}" works as "${k.gives.work.build}", which is not a building that works`);
       else if (k.gives?.work?.worked && of && of.role !== "table") r.bad(`build ${b.id}`, `kind "${k.id}": \`worked\` is for a craft table, not "${of.id}"`);
     }
     for (const k of b.grows?.kinds ?? []) if (k.unlock && !unlockIds.has(k.unlock)) r.bad(`build ${b.id}`, `kind "${k.id}" needs "${k.unlock}", which does not exist`);

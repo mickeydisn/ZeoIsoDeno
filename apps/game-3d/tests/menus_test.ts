@@ -270,7 +270,7 @@ Deno.test("arbre : three zones in an age: harvest on top, frames side by side, t
   }
   const yard = lay.frames.find((f) => f.id === "cour_artisans")!;
   for (const id of ["charbon", "terre_cuite", "mines", "goudron", "peche"]) assert(at(id).row < yard.row, id);
-  for (const id of ["brouette", "outils_fer", "jardins"]) assert(at(id).col >= lay.others.find((o) => o.age === 2)!.col, id);
+  for (const id of ["jardins"]) assert(at(id).col >= lay.others.find((o) => o.age === 2)!.col, id);
   // age 3: the harvest over the three frames, the upgrades and lone buildings at their right
   const three = lay.frames.filter((f) => f.age === 3);
   assertEquals(three.map((f) => f.id).sort(), ["maconnerie", "manufacture", "pan_de_bois"]);
@@ -287,11 +287,12 @@ Deno.test("arbre : what a big building asks for (real rules)", () => {
   assertEquals(ids("cour_artisans"), ["carpenter", "ropewalk", "stonecutter", "engraver", "loom", "kiln", "grinder", "tarpit", "smelter_iron"]);
   assertEquals([ids("maconnerie"), ids("pan_de_bois")], [["warehouse"], ["timberhouse"]]);
   assertEquals(ids("manufacture").length, 5);
-  assertEquals([ids("charpente"), box("charpente").needs.map((u) => u.id)], [["cabane_a"], ["grande_cabane", "toits_goudron", "halle", "grenier"]]);
+  assertEquals([ids("charpente"), box("charpente").needs.map((u) => u.id)], [["cabane_a"], ["grande_cabane", "toits_goudron", "halle"]]);
   // the frames hold the researches they need, with no link to the big one
   const lay = layoutTree(rules), inside = (id: string) => lay.nodes.filter((n) => n.frame === id && !n.build && n.id !== id).map((n) => n.id).sort();
   assertEquals(inside("ferme"), ["cuisson", "elevage", "fumage", "semailles"]);
-  assertEquals(inside("charpente"), ["grande_cabane", "grenier", "halle", "toits_goudron"]);
+  assertEquals(inside("charpente"), ["grande_cabane", "halle", "toits_goudron"]);
+  assertEquals([inside("depot"), inside("greniers")], [["hotte", "pont"], ["brouette", "grenier", "lampes", "outils_fer"]]);
   assertEquals(lay.links.filter((l) => l.to === "ferme" || l.to === "charpente"), []);
   const loom = box("cour_artisans").parts[4];
   assert(partWait({ ...newGame(rules), age: 2 }, loom).includes("recherche"));
@@ -346,7 +347,7 @@ Deno.test("cartes : ce qu'elle débloque, et ce qu'elle ouvre ensuite", () => {
   // (les effets neufs « ores », « fed », « houses »... sont montrés tels quels par unlockedBy : à rédiger côté fenêtre)
   assertEquals(unlockedBy(rules, find("mines")).slice(0, names.length), names);
   assert(unlockedBy(rules, find("hotte")).join().includes("16 cases"));
-  assertEquals(opensNext(rules, "hotte").map((u) => u.id).sort(), ["brouette", "grands_gestes", "pont"]);
+  assertEquals(opensNext(rules, "hotte").map((u) => u.id).sort(), ["brouette", "depot", "grands_gestes", "pont"]);
   // un effet inconnu est montré quand même
   assert(unlockedBy(rules, { ...find("hotte"), effects: { vol: 3 } as never }).includes("vol : 3"));
 });

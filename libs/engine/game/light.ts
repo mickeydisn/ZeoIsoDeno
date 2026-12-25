@@ -15,7 +15,8 @@ export function isLit(s: GameState, rules: Rules, p: Placed): boolean {
     const light = rules.builds.find((b) => b.id === q.build)?.light;
     if (!light) return false;
     const there = centerOf(q);
-    return Math.hypot(here.x - there.x, here.y - there.y) <= light.radius;
+    // the lamps a growing building keeps as one part shine each where it stands
+    return (q.part ? q.cells : [there]).some((at) => Math.hypot(here.x - at.x, here.y - at.y) <= light.radius);
   });
 }
 

@@ -61,6 +61,8 @@ export interface GrowKind {
   unlock?: string;
   /** What one unit gives. */
   gives?: { beds?: number; capacity?: number; work?: GrowWork; workers?: number; grove?: true };
+  /** At most this many units for each yard grown (the kind whose target is "FP"), and this many without one. */
+  perYard?: number;
   /** Each further unit of this kind costs this much more of `cost` (0.15: +15 % for the second, +30 % for the third). */
   dearer?: number;
 }

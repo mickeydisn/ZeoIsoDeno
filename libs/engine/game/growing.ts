@@ -74,6 +74,10 @@ export interface GrowRoom {
 
 const tierOf = (g: GrowsDef, unit: number) => g.tiers?.find((t) => t.upTo >= unit);
 
+/** The units of `k` the yards there are allow (`perYard`): a storage place stays airy. */
+const byYards = (g: GrowsDef, k: GrowKind, count: ReadonlyMap<string, number>) =>
+  k.perYard ? k.perYard * (1 + g.kinds.reduce((n, q) => n + (q.target === "FP" ? count.get(q.id) ?? 0 : 0), 0)) : Infinity;
+
 /**
  * The tiers (growTypes.ts), unit by unit in the player's order. What is grown is never judged: a kind above its
  * limit (an older save) is only blocked until a tier allows it. `max`: the size its level allows (levels.ts, `sizeOf`).
@@ -88,7 +92,7 @@ export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units
   for (const u of units) {
     for (let i = 0; i < u.n; i++, at++) {
       if (!refused) {
-        const k = kindOf(g, u.kind), limit = tierOf(g, total + 1)?.most[u.kind] ?? g.max;
+        const k = kindOf(g, u.kind), limit = Math.min(tierOf(g, total + 1)?.most[u.kind] ?? g.max, k ? byYards(g, k, count) : g.max);
         const crowd = !!k?.gives?.work && working() + 1 > (tierOf(g, total + 1)?.working ?? g.max);
         const why = !k ? "unknown" : locked(k) ? "locked" : total + 1 > max ? "full" : (count.get(u.kind) ?? 0) + 1 > limit || crowd ? "ratio" : undefined;
         if (why) refused = { at, kind: u.kind, why };
@@ -98,7 +102,7 @@ export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units
   }
   const tier = total < g.max ? tierOf(g, total + 1) : undefined;
   const kinds = g.kinds.map((k) => {
-    const n = count.get(k.id) ?? 0, limit = tier?.most[k.id] ?? g.max;
+    const n = count.get(k.id) ?? 0, limit = Math.min(tier?.most[k.id] ?? g.max, byYards(g, k, count));
     let opens: number | undefined;
     if (limit === 0) {
       const i = g.tiers!.findIndex((t) => (t.most[k.id] ?? g.max) > 0);

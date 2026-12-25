@@ -17,6 +17,8 @@ Deno.test("every growing building has a research that asks for the single buildi
     assert(u?.needsBuilds?.length, b.id);
     for (const k of b.grows!.kinds) {
       const work = k.gives?.work?.build;
+      // the decor of a storage place is not asked for, nor the relay of a later age
+      if (b.role === "depot" && work && builds(work).role === "decor") continue;
       // the farm does not wait for "Les jardins", an upgrade: its garden part stays locked until that research
       if (b.id === "grow_farm2" && k.id === "garden") {
         assertEquals(k.unlock, "jardins");

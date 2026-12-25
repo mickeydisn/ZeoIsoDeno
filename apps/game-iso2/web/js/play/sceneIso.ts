@@ -508,7 +508,8 @@ export class SceneIso implements GameScene {
     this.list.set("left", leftThings(s, rules, me, LEFT_REACH, (x, y) => this.parts.land.plantAt(x, y, true)));
     const lights: SceneLight[] = s.placed.flatMap((p) => {
       const light = p.built && rules.builds.find((b) => b.id === p.build)?.light, b = boxOf(p.cells);
-      return light ? [{ x: b.x + b.w / 2, y: b.y + b.h / 2, r: light.radius * POOL }] : [];
+      if (!light) return [];
+      return p.part ? p.cells.map((c) => ({ x: c.x + 0.5, y: c.y + 0.5, r: light.radius * POOL })) : [{ x: b.x + b.w / 2, y: b.y + b.h / 2, r: light.radius * POOL }];
     });
     const w = rules.weather && s.age >= (rules.settings.weatherFrom ?? Infinity) ? weatherAt(s.seed, s.time, rules, s.clockStart) : { kind: "clear", power: 0 };
     const of = (kind: string) => w.kind === kind ? w.power : 0;

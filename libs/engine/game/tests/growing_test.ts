@@ -289,12 +289,12 @@ Deno.test("tiers: the kinds that work are limited together", () => {
 Deno.test("the real working builds: every kind works as a building of its age", async () => {
   const { rules: real, problems } = checkRules(JSON.parse(await readGameText()));
   assertEquals(problems, []);
-  for (const [id, max] of [["grow_harvest1", 36], ["grow_craft1", 8], ["grow_craft2", 32], ["grow_farm2", 48], ["grow_craft3", 32]] as const) {
+  for (const [id, max] of [["grow_harvest1", 36], ["grow_craft1", 8], ["grow_craft2", 32], ["grow_farm2", 48], ["grow_craft3", 32], ["grow_store1", 24], ["grow_store2", 36]] as const) {
     const b = real.builds.find((q) => q.id === id)!;
-    assertEquals([b.grows!.max, b.grows!.kinds[0].id, b.capacity], [max, "yard", undefined], id);
+    assertEquals([b.grows!.max, b.grows!.kinds[0].id, b.capacity], [max, "yard", b.role === "depot" ? (id === "grow_store1" ? 60 : 100) : undefined], id);
     for (const k of b.grows!.kinds) {
       const of = real.builds.find((q) => q.id === k.gives?.work?.build);
-      assert(k.id === "yard" || k.id === "worker" || k.gives?.grove || (of && (of.age <= b.age || k.unlock)), `${id} ${k.id}`);
+      assert(k.id === "yard" || k.id === "worker" || k.gives?.grove || k.gives?.capacity || k.id === "fence" || of?.role === "relay" || (of && (of.age <= b.age || k.unlock)), `${id} ${k.id}`);
     }
   }
 });
