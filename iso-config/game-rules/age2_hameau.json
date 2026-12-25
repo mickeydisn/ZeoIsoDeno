@@ -1025,6 +1025,218 @@
           }
         ]
       }
+    },
+    {
+      "id": "grow_craft2",
+      "name": "Cour des artisans",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "role": "other",
+      "age": 2,
+      "seconds": 8,
+      "cost": [{ "id": "wood", "n": 10 }, { "id": "stone", "n": 6 }],
+      "grows": {
+        "config": "grow_craft2",
+        "max": 24,
+        "reach": 12,
+        "tiers": [
+          {
+            "upTo": 3,
+            "most": {
+              "yard": 3,
+              "carpenter": 1,
+              "ropewalk": 1,
+              "stonecutter": 1,
+              "engraver": 1,
+              "loom": 1,
+              "kiln": 1,
+              "grinder": 1,
+              "tarpit": 1,
+              "smelter": 1
+            },
+            "working": 1
+          },
+          {
+            "upTo": 8,
+            "most": {
+              "yard": 5,
+              "carpenter": 2,
+              "ropewalk": 2,
+              "stonecutter": 2,
+              "engraver": 2,
+              "loom": 2,
+              "kiln": 2,
+              "grinder": 2,
+              "tarpit": 2,
+              "smelter": 2
+            },
+            "working": 5
+          },
+          {
+            "upTo": 16,
+            "most": {
+              "yard": 7,
+              "carpenter": 3,
+              "ropewalk": 3,
+              "stonecutter": 3,
+              "engraver": 3,
+              "loom": 3,
+              "kiln": 3,
+              "grinder": 3,
+              "tarpit": 3,
+              "smelter": 3
+            },
+            "working": 11
+          },
+          {
+            "upTo": 24,
+            "most": {
+              "yard": 10,
+              "carpenter": 4,
+              "ropewalk": 4,
+              "stonecutter": 4,
+              "engraver": 4,
+              "loom": 4,
+              "kiln": 4,
+              "grinder": 4,
+              "tarpit": 4,
+              "smelter": 4
+            },
+            "working": 18
+          }
+        ],
+        "kinds": [
+          {
+            "id": "yard",
+            "name": "Cour",
+            "text": "Une cour aérée, avec ses arbres.",
+            "target": "FP",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 4,
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }],
+            "seconds": 6
+          },
+          {
+            "id": "carpenter",
+            "name": "Charpentier",
+            "text": "Charpentier : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "target": "carpenter",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "wood", "n": 12 }, { "id": "rope", "n": 3 }],
+            "seconds": 12,
+            "gives": { "work": { "build": "carpenter", "places": 1, "speed": 0.25 } }
+          },
+          {
+            "id": "ropewalk",
+            "name": "Cordier",
+            "text": "Cordier : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "target": "ropewalk",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "wood", "n": 9 }, { "id": "stone", "n": 5 }],
+            "seconds": 12,
+            "gives": { "work": { "build": "ropewalk", "places": 1, "speed": 0.25 } }
+          },
+          {
+            "id": "stonecutter",
+            "name": "Tailleur de pierre",
+            "text": "Tailleur de pierre : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "target": "stonecutter",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "stone", "n": 5 }],
+            "seconds": 12,
+            "gives": { "work": { "build": "stonecutter", "places": 1, "speed": 0.25 } }
+          },
+          {
+            "id": "engraver",
+            "name": "Préparateur",
+            "text": "Préparateur : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "target": "engraver",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "plank", "n": 9 }, { "id": "rope", "n": 5 }],
+            "seconds": 12,
+            "gives": { "work": { "build": "engraver", "places": 1, "speed": 0.25 } }
+          },
+          {
+            "id": "loom",
+            "name": "Métier à tisser",
+            "text": "Métier à tisser : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "target": "loom",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 3 }],
+            "seconds": 12,
+            "unlock": "tissage",
+            "gives": { "work": { "build": "loom", "places": 1, "speed": 0.25 } }
+          },
+          {
+            "id": "kiln",
+            "name": "Four à briques",
+            "text": "Four à briques : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "target": "kiln",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 6 }],
+            "seconds": 12,
+            "unlock": "terre_cuite",
+            "gives": { "work": { "build": "kiln", "places": 1, "speed": 0.25 } }
+          },
+          {
+            "id": "grinder",
+            "name": "Mortier",
+            "text": "Mortier : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "target": "grinder",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "plank", "n": 6 }, { "id": "stone", "n": 3 }, { "id": "pot", "n": 1 }],
+            "seconds": 12,
+            "unlock": "terre_cuite",
+            "gives": { "work": { "build": "grinder", "places": 1, "speed": 0.25 } }
+          },
+          {
+            "id": "tarpit",
+            "name": "Fosse à goudron",
+            "text": "Fosse à goudron : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "target": "tarpit",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [{ "id": "plank", "n": 6 }, { "id": "cutstone", "n": 5 }, { "id": "bucket", "n": 2 }],
+            "seconds": 12,
+            "unlock": "goudron",
+            "gives": { "work": { "build": "tarpit", "places": 1, "speed": 0.25 } }
+          },
+          {
+            "id": "smelter",
+            "name": "Bas fourneau",
+            "text": "Bas fourneau : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "target": "smelter",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 2,
+            "cost": [
+              { "id": "plank", "n": 9 },
+              { "id": "cutstone", "n": 6 },
+              { "id": "rope", "n": 3 },
+              { "id": "brick", "n": 8 }
+            ],
+            "seconds": 12,
+            "unlock": "mines",
+            "gives": { "work": { "build": "smelter_iron", "places": 1, "speed": 0.25 } }
+          }
+        ]
+      }
     }
   ],
   "objectives": [

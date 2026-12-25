@@ -87,6 +87,21 @@ function recipeForm(ctx: Ctx, r: Row): Form {
 }
 
 // ---------- bâtiments ----------
+/** What a kind does: the building it works as, and what a further unit adds to it. */
+function workParts(ctx: Ctx, k: Row): Node[] {
+  const work: Row | undefined = k.gives?.work;
+  const builds = (ctx.usable.builds ?? []).filter((b: Row) => !b.grows).map((b: Row): [string, string] => [b.id, b.name]);
+  if (!work) return [h("button", { type: "button", class: "add-btn", onclick: () => ((k.gives ??= {}).work = { build: builds[0]?.[0] ?? "" }, ctx.rerender()) }, "＋ Make it work as a building")];
+  return [
+    field("Works as", selectField(ctx, work, "build", builds)),
+    h("div", { class: "field-row" },
+      field("Reach", numberField(ctx, work, "radius", { min: 0, optional: true }), "Tiles more per further part."),
+      field("Workers", numberField(ctx, work, "places", { min: 0, optional: true }), "More per further part."),
+      field("Speed", numberField(ctx, work, "speed", { min: 0, step: 0.05, optional: true }), "0.25 = 25 % faster per further part."),
+      h("button", { type: "button", class: "add-btn", onclick: () => (delete k.gives.work, ctx.rerender()) }, "No work")),
+  ];
+}
+
 /** A growing building: its limits, then each kind of part with what it costs. */
 function growsParts(ctx: Ctx, g: Row): Node[] {
   const kinds: Row[] = g.kinds ?? [];
@@ -104,6 +119,7 @@ function growsParts(ctx: Ctx, g: Row): Node[] {
       h("div", { class: "field-row" },
         field("Time", numberField(ctx, k, "seconds", { min: 0.5, step: 0.5 }), "Seconds to grow."),
         field("Waits for", selectField(ctx, k, "unlock", unlocks, { blank: "Nothing" }))),
+      ...workParts(ctx, k),
       moreFields(ctx, k, ["name", "cost", "seconds", "unlock"], ["builds", "[]", "grows", "kinds", "[]"]),
     ]),
     h("div", { class: "sec" }, "Tiers: how many of each part, up to a size"),
@@ -112,6 +128,7 @@ function growsParts(ctx: Ctx, g: Row): Node[] {
       h("div", { class: "field-row" },
         field("Up to", numberField(ctx, t, "upTo", { min: 1 }), "Parts in all."),
         ...kinds.map((k) => field(String(k.name), numberField(ctx, t.most ??= {}, String(k.id), { min: 0, optional: true }))),
+        field("Working", numberField(ctx, t, "working", { min: 0, optional: true }), "Parts that work, together."),
         h("button", { type: "button", class: "add-btn", onclick: () => (g.tiers.splice(i, 1), g.tiers.length || delete g.tiers, ctx.rerender()) }, "Remove"))
     ),
     h("button", { type: "button", class: "add-btn", onclick: () => ((g.tiers ??= []).push({ upTo: g.max, most: {} }), ctx.rerender()) }, "＋ Add a tier"),

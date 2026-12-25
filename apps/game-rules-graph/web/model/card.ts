@@ -93,6 +93,7 @@ const TITLES: Record<string, [string, string]> = {
   "build.salvage": ["Salvaged from it", "Salvaged from"],
   "build.stages.*.cost": ["Cost of all the stages", "Needed for monument stages"],
   "build.grows.kinds.*.cost": ["Cost of its parts", "Needed to grow buildings"],
+  "build.grows.kinds.*.gives.work.build": ["Its parts work as", "Grown as a part of"],
   "build.grows.kinds.*.unlock": ["Parts waiting for research", "Opens parts of"],
   "build.near.of": ["Must stand near", "Must be near it"],
   "build.planet": ["On the planet", "Buildings there"],
@@ -289,7 +290,7 @@ function facts(src: CardSource, n: GraphNode, game: Obj): Card["facts"] {
       add("Grows", grows && `by parts ordered by the player, at most ${num(grows.max)}, up to ${num(grows.reach)} tiles away`);
       const names = new Map((Array.isArray(grows?.kinds) ? grows.kinds as Obj[] : []).map((k) => [String(k.id), String(k.name)]));
       for (const t of (Array.isArray(grows?.tiers) ? grows.tiers : []) as Obj[]) {
-        add(`Up to ${num(t.upTo)} parts`, Object.entries(obj(t.most) ?? {}).map(([id, n]) => `${names.get(id) ?? id} ${n === 0 ? "later" : `at most ${num(n)}`}`).join(", ") || "no limit");
+        add(`Up to ${num(t.upTo)} parts`, Object.entries(obj(t.most) ?? {}).map(([id, n]) => `${names.get(id) ?? id} ${n === 0 ? "later" : `at most ${num(n)}`}`).concat(t.working !== undefined ? [`working parts at most ${num(t.working)}`] : []).join(", ") || "no limit");
       }
       const p = obj(e.planter);
       add("Planting", p && `${num(p.perMin)} a minute within ${num(p.radius)} tiles, grown in ${seconds(Number(p.grow))}`);
@@ -427,7 +428,9 @@ function extras(src: CardSource, n: GraphNode, game: Obj): Section[] {
   if (Array.isArray(kinds) && kinds.length) {
     const flows = (kinds as Obj[]).map((k): Flow => {
       const gives = obj(k.gives);
-      const note = [gives?.beds ? `+${num(gives.beds)} beds` : "", gives?.capacity ? `+${num(gives.capacity)} pieces stored` : ""].filter(Boolean).join(", ");
+      const work = obj(gives?.work);
+      const more = work ? [work.radius ? `+${num(work.radius)} tiles of reach` : "", work.places ? `+${num(work.places)} worker` : "", work.speed ? `${percent(work.speed)} faster` : ""].filter(Boolean).join(", ") : "";
+      const note = [work ? `works as ${nameOf(src.graph.byId.get(`build:${work.build}`)!)}${more ? `; each further one ${more}` : ""}` : "", gives?.beds ? `+${num(gives.beds)} beds` : "", gives?.capacity ? `+${num(gives.capacity)} pieces stored` : ""].filter(Boolean).join(", ");
       const flow: Flow = { id: n.id, name: String(k.name), inputs: stacks(src, k.cost), outputs: [{ name: `1 ${k.name}`, ...(note ? { note } : {}) }] };
       if (typeof k.seconds === "number") flow.seconds = k.seconds;
       if (k.unlock) flow.needs = rel(src, `unlock:${k.unlock}`);

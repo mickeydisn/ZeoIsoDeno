@@ -277,3 +277,16 @@ Deno.test("tiers: the kinds that work are limited together", () => {
   assertEquals(growRoom(g, [], [{ kind: "a", n: 1 }, { kind: "b", n: 1 }]).refused, { at: 1, kind: "b", why: "ratio" });
   assertEquals([growRoom(g, [], [{ kind: "a", n: 1 }]).next, growRoom(g, []).working], [["rooms", "yard"], { count: 0, limit: 1 }]);
 });
+
+Deno.test("the real working builds: every kind works as a building of its age", async () => {
+  const { rules: real, problems } = checkRules(JSON.parse(await readGameText()));
+  assertEquals(problems, []);
+  for (const id of ["grow_harvest1", "grow_craft1", "grow_craft2"]) {
+    const b = real.builds.find((q) => q.id === id)!;
+    assertEquals([b.grows!.max, b.grows!.kinds[0].id, b.grows!.tiers!.length], [24, "yard", 4], id);
+    for (const k of b.grows!.kinds) {
+      const of = real.builds.find((q) => q.id === k.gives?.work?.build);
+      assert(k.id === "yard" || k.id === "store" || (of && of.age <= b.age), `${id} ${k.id}`);
+    }
+  }
+});
