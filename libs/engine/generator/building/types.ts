@@ -166,8 +166,8 @@ export interface BuildingConfig {
    */
   blockUnits?: number;
   /**
-   * Growing buildings: a yard laid out in slots (grow/yard.ts), this many free cells between two blocks, round an
-   * alley that is never built on. Needs a path tile.
+   * Growing buildings: a yard built up freely (grow/yard.ts), with this many free cells wanted between two blocks
+   * (one at least). Needs a path tile.
    */
   blockGap?: number;
   /** Growing buildings: a new building starts with a small court and its gate, the home behind it (grow/). */

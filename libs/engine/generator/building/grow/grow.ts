@@ -23,9 +23,9 @@ import { Frontier } from "../generate/frontier.ts";
 import { type Cell, Grid } from "../generate/grid.ts";
 import { runGrowPhase } from "../generate/growPhase.ts";
 import { Solver } from "../generate/solver.ts";
-import { blockMoves, drawBlocks, shapesOf, SIGN, type Spot } from "./blocks.ts";
+import { blockMoves, blocksOf, drawBlocks, shapesOf, SIGN, type Spot } from "./blocks.ts";
 import { type TileConf, Tileset } from "../generate/tileset.ts";
-import { yardCourt, planOf, yardFree, yardGroves, yardPaths, type YardPlan, yardSlots, yardWorker } from "./yard.ts";
+import { type Yard, yardBlocks, yardCourt, yardFree, yardGroves, yardKeeps, yardPaths, yardWorker } from "./yard.ts";
 
 /** Draws tried for a unit (and for the start tile) before giving up. */
 const UNIT_TRIES = 6;
@@ -361,7 +361,7 @@ function walkUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, 
 }
 
 /** The tiles one unit of a block part adds: 2x2 to start, two more beside (blocks.ts). */
-function growBlock(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, seed: number, n: number, shown: Set<string> | null, plan: YardPlan | null): Tile[] {
+function growBlock(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, seed: number, n: number, shown: Set<string> | null, yard: Yard | null): Tile[] {
   const random = createRng(mix(seed, n, 0));
   const layers = new Map(grown.filter((t) => kit.defs.has(t.name)).map((t) => [at(t), layerOfTile(kit, t)]));
   const own = new Set([...layers].filter(([, l]) => l === unit.target).map(([k]) => k));
@@ -369,7 +369,7 @@ function growBlock(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground,
   const court = grown.filter((t) => layers.get(at(t)) === YARD);
   const middle = court.length ? { x: court.reduce((a, t) => a + t.x, 0) / court.length, y: court.reduce((a, t) => a + t.y, 0) / court.length } : { x: 0, y: 0 };
   const free = (x: number, y: number, block: ReadonlySet<string> | null) =>
-    plan ? yardFree(plan, grown, x, y, block) : !ground.isBlocked(x, y) && !taken.has(`${x},${y}`) && AROUND.slice(0, 4).every(([dx, dy]) => {
+    yard ? yardFree(yard, grown, x, y, block) : !ground.isBlocked(x, y) && !taken.has(`${x},${y}`) && AROUND.slice(0, 4).every(([dx, dy]) => {
       const l = layers.get(`${x + dx},${y + dy}`);
       return !isHouse(l) || l === unit.target;
     });
@@ -386,16 +386,20 @@ function growBlock(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground,
     return (block ? shape + back : 0) - 0.8 * Math.hypot(cx - middle.x, cy - middle.y) - hides + 0.2 * (cx + cy) + seen + random() * 1.5;
   };
   const cell = kit.blocks.get(unit.target)!.cell;
-  // a new block of a laid-out yard takes the corner of a free slot, in the plan's order
-  const around = plan ? yardSlots(plan, grown, random) : near(grown, 4);
   const most = kit.units ? 4 + 2 * (kit.units - 1) : undefined;
-  const rank = new Map(around.map(([x, y], i) => [`${x},${y}`, i]));
-  const ranked = (added: Spot[], block: ReadonlySet<string> | null) =>
-    plan && !block ? -(rank.get(`${Math.min(...added.map((c) => c.x))},${Math.min(...added.map((c) => c.y))}`) ?? around.length) : worth(added, block);
-  for (const move of blockMoves({ own, free, worth: ranked, most }, around).slice(0, UNIT_TRIES)) {
-    const added = move.map((c) => ({ x: c.x, y: c.y, name: cell, turn: 0 }));
-    // a laid-out yard is not closed by the solver
-    if (plan || closable(kit, [...grown, ...added], ground, seed)) return added;
+  const tiles = (move: Spot[]) => move.map((c) => ({ x: c.x, y: c.y, name: cell, turn: 0 }));
+  if (yard) {
+    // a free yard: beside its block when everybody keeps their way, else a new block where the ground is best
+    const blocks = blocksOf(own);
+    for (const move of blockMoves({ own, free, worth, most }, []).slice(0, UNIT_TRIES)) {
+      const beside = blocks.find((b) => move.some((c) => AROUND.slice(0, 4).some(([dx, dy]) => b.has(`${c.x + dx},${c.y + dy}`))));
+      if (beside && yardKeeps(yard, grown, [...beside], move)) return tiles(move);
+    }
+    return tiles(yardBlocks(yard, grown, random)[0] ?? []);
+  }
+  for (const move of blockMoves({ own, free, worth, most }, near(grown, 4)).slice(0, UNIT_TRIES)) {
+    const added = tiles(move);
+    if (closable(kit, [...grown, ...added], ground, seed)) return added;
   }
   return [];
 }
@@ -407,11 +411,11 @@ function shaped(kit: Kit, grown: readonly Tile[], kept: ReadonlySet<string>): Ti
   return [...kit.blocks].flatMap(([layer, b]) => drawBlocks(new Set(known.filter((t) => layerOfTile(kit, t) === layer).map(at)), b.shapes, b.signs, kept, parts));
 }
 
-/** A unit of yard or one worker in a laid-out yard. */
-function growPlanned(kit: Kit, grown: readonly Tile[], unit: Unit, seed: number, n: number, plan: YardPlan): Tile[] {
+/** A unit of yard or one worker in a free yard. */
+function growPlanned(kit: Kit, grown: readonly Tile[], unit: Unit, seed: number, n: number, yard: Yard): Tile[] {
   const random = createRng(mix(seed, n, 0));
-  if (unit.target === YARD) return yardCourt(plan, grown, unit.steps, random).map((c) => ({ ...c, name: YARD_TILE, turn: Math.floor(random() * 4) }));
-  const place = yardWorker(plan, grown, random);
+  if (unit.target === YARD) return yardCourt(yard, grown, unit.steps, random).map((c) => ({ ...c, name: YARD_TILE, turn: Math.floor(random() * 4) }));
+  const place = yardWorker(yard, grown, random);
   const names = [...kit.defs].filter(([, d]) => tileLayer(d) === WORKER).map(([name]) => name);
   if (!place || !names.length) return [];
   const own = names.filter((name) => shows(kit, name, place.x, place.y, seed));
@@ -423,9 +427,9 @@ function growPlanned(kit: Kit, grown: readonly Tile[], unit: Unit, seed: number,
  * The tiles one unit adds to `grown` (none: no room for it). `shown`: the places that show something now; a draw
  * with a tile elsewhere is preferred, so the order is seen.
  */
-function growUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, seed: number, n: number, shown: Set<string> | null, plan: YardPlan | null): Tile[] {
-  if (kit.blocks.has(unit.target)) return growBlock(kit, grown, unit, ground, seed, n, shown, plan);
-  if (plan && (unit.target === YARD || unit.target === WORKER)) return growPlanned(kit, grown, unit, seed, n, plan);
+function growUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground, seed: number, n: number, shown: Set<string> | null, yard: Yard | null): Tile[] {
+  if (kit.blocks.has(unit.target)) return growBlock(kit, grown, unit, ground, seed, n, shown, yard);
+  if (yard && (unit.target === YARD || unit.target === WORKER)) return growPlanned(kit, grown, unit, seed, n, yard);
   const chosen = unit.target === YARD ? kit.defs.has(YARD_TILE) : unit.target === WORKER || isHouse(unit.target);
   const steps = unit.target === WORKER ? 1 : unit.steps;
   // what the order pays for: a tile of its own layer, with its own picture (the court is furnished by layoutOf)
@@ -613,16 +617,16 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   };
   const kept: GrowCell[] = ask.from ? [...ask.from.grown] : grown.map(encode);
   const steps: { cell: GrowCell; unit: number }[] = [];
-  // the yard's plan: from the seed, and from what stands (an older yard keeps its own)
-  const plan: YardPlan | null = kit.gap
-    ? planOf({ gap: kit.gap, isBlocked: ground.isBlocked, reach: ask.reach, layerOf: (t) => kit.defs.has(t.name) ? layerOfTile(kit, t) : "", parts: new Set(kit.blocks.keys()) }, ask.seed, grown)
+  // a yard built up freely (yard.ts): what may be done is judged from what stands now
+  const yard: Yard | null = kit.gap
+    ? { gap: kit.gap, isBlocked: ground.isBlocked, reach: ask.reach, seed: ask.seed, layerOf: (t) => kit.defs.has(t.name) ? layerOfTile(kit, t) : "", parts: new Set(kit.blocks.keys()) }
     : null;
   const done = ask.from?.done.reduce((a, d) => a + d.n, 0) ?? 0;
   // a tree or a path is no reason to build elsewhere
   const covered = ask.from?.closed?.filter((c) => names[c[2]] !== PROP && names[c[2]] !== kit.lane).map(([x, y]) => `${x},${y}`);
   ask.units.forEach((unit, i) => {
     const shown = covered ? new Set([...grown.map(at), ...covered]) : null;
-    const added = growUnit(kit, grown, unit, ground, ask.seed, done + i, shown, plan);
+    const added = growUnit(kit, grown, unit, ground, ask.seed, done + i, shown, yard);
     grown = [...grown, ...added];
     for (const t of added) {
       const cell = encode(t);
@@ -632,11 +636,11 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   });
   if (ask.from && ask.units.length && !steps.length) return { ok: false, why: "no_room" };
 
-  // a laid-out yard is not closed by the solver: its paths, its trees and the shapes of its blocks
-  const closed = plan ? { tiles: [], unresolved: 0 } : closeBest(kit, grown, ground, ask.seed);
-  const paths = plan ? yardPaths(plan, grown).map((t) => ({ ...t, name: kit.lane! })) : kit.lane ? lanes(kit, grown, closed.tiles, ground) : [];
-  const groves = plan && kit.defs.has(YARD_TILE)
-    ? yardGroves(plan, grown, paths, ask.seed).map((c) => ({ ...c, name: YARD_TILE, turn: (mix(ask.seed, c.x, c.y) >>> 3) & 3 }))
+  // a free yard is not closed by the solver: its paths, its trees and the shapes of its blocks
+  const closed = yard ? { tiles: [], unresolved: 0 } : closeBest(kit, grown, ground, ask.seed);
+  const paths = yard ? yardPaths(yard, grown).map((t) => ({ ...t, name: kit.lane! })) : kit.lane ? lanes(kit, grown, closed.tiles, ground) : [];
+  const groves = yard && kit.defs.has(YARD_TILE)
+    ? yardGroves(yard, grown, paths, ask.seed).map((c) => ({ ...c, name: YARD_TILE, turn: (mix(ask.seed, c.x, c.y) >>> 3) & 3 }))
     : [];
   const trod = [...paths, ...groves];
   const onPath = new Set(trod.map(at));
