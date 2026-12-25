@@ -171,8 +171,8 @@ const YARD = "FP";
 const YARD_TILE = "YardIn";
 /** The tile that only decorates: the trees round a building. */
 const PROP = "Prop";
-/** A two-storey order raises its later tiles one storey more at the back, away from the camera. */
-const WING = "H2", TOWER = "H3";
+/** The three-storey layer: it stands at the back, away from the camera. */
+const TOWER = "H3";
 /** One free tile in this many beside the shown building carries a tree. */
 const TREE_IN = 3;
 /** Rooms side by side before the next house starts a tile further. */
@@ -224,7 +224,8 @@ function worth(kit: Kit, tiles: readonly Tile[], layers: Map<string, string>, x:
   }
   // round the court, its back and its sides first: not strung out away from it
   const away = yard8 || house4 ? 0 : 4;
-  return court + 3 * Math.min(house4, 1) - 5 * big - away - Math.min(0.7 * hides, 4) - 0.3 * Math.hypot(x, y) + seen;
+  const back = target === TOWER ? 0.8 * Math.max(-3, Math.min(x + y, 3)) : 0;
+  return back + court + 3 * Math.min(house4, 1) - 5 * big - away - Math.min(0.7 * hides, 4) - 0.3 * Math.hypot(x, y) + seen;
 }
 
 /** The tiles of the house block a room at (x, y) would belong to. */
@@ -251,6 +252,7 @@ function placeUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground,
   const random = createRng(seed);
   const ctx = restore(kit.loose, grown, ground, random);
   const layers = new Map(grown.filter((t) => kit.defs.has(t.name)).map((t) => [at(t), layerOfTile(kit, t)]));
+  const faces = kit.loose.tileset.facesOfLayer(unit.target);
   const tiles = [...grown], added: Tile[] = [];
   let seen = !shown;
   const steps = unit.target === WORKER ? 1 : unit.steps;
@@ -265,11 +267,9 @@ function placeUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground,
     const byCourt = (p: { x: number; y: number }) => AROUND.slice(0, 4).some(([dx, dy]) => layers.get(`${p.x + dx},${p.y + dy}`) === YARD);
     const places = yard ? [...open.filter(byCourt), ...open.filter((p) => !byCourt(p))] : open;
     let placed: Tile | null = null;
-    let layer = unit.target;
     for (const p of places) {
-      layer = unit.target === WING && step > 0 && p.x + p.y > 0 && kit.defs.has("HouseH3Wall") && random() < 0.6 ? TOWER : unit.target;
       const cell = ctx.grid.get(p.x, p.y) ?? ctx.grid.create(p.x, p.y);
-      let confs = kit.loose.tileset.confsOf(ctx.solver.compatible(cell).clone().and(kit.loose.tileset.facesOfLayer(layer))).filter((c) => c.t && tileLayer(c.t) === layer);
+      let confs = kit.loose.tileset.confsOf(ctx.solver.compatible(cell).clone().and(faces)).filter((c) => c.t && tileLayer(c.t) === unit.target);
       if (unit.target === YARD) confs = confs.filter((c) => c.t!.name === YARD_TILE);
       // a part of the building is seen: not a tile that draws nothing
       else confs = confs.filter((c) => shows(kit, c.t!.name!, p.x, p.y, looks));
@@ -280,7 +280,7 @@ function placeUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground,
     }
     if (!placed) break;
     seen ||= !shown!.has(at(placed));
-    layers.set(at(placed), layer);
+    layers.set(at(placed), unit.target);
     tiles.push(placed);
     added.push(placed);
   }
