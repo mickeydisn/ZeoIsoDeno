@@ -8,7 +8,7 @@ import { give, placedOf, Refusal } from "./common.ts";
 import { keptOf } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
-import { extractorOf } from "./levels.ts";
+import { extractorOf, planterOf } from "./levels.ts";
 import { partBuild } from "./tableWork.ts";
 import { supplyAround } from "./supply.ts";
 import type { GrowAnswer, GrowAsk, GrowCell, GrowKind, GrowsDef, GrowState, GrowTier } from "./growTypes.ts";
@@ -210,6 +210,11 @@ export function startAsk(s: GameState, rules: Rules, land: GrowGround | undefine
 export function stepGrow(c: Ctx, dt: number): void {
   for (const p of c.s.placed) {
     if (p.part) tune(c, p);
+    // a post with too little around counts again now and then: the camp's nursery may have planted since
+    if (p.part && p.supply !== null && c.s.planted && Math.floor(c.s.time / 5) !== Math.floor((c.s.time - dt) / 5)) {
+      const need = extractorOf(defOf(c.rules, p.build), p)?.need ?? 0;
+      if (p.supply < need) resupply(c, p);
+    }
     const g = p.grow && p.built ? growsOf(c.rules, p) : undefined;
     if (!g) continue;
     const grow = p.grow!;
@@ -365,7 +370,7 @@ export function growCrew(s: GameState, rules: Rules, id: number): { used: number
  * once it is grown. `part`: a part, or its building and the kind wanted.
  */
 export function partReach(s: GameState, rules: Rules, part: Placed, units: { kind: string; n: number }[] = []): { x: number; y: number; radius: number; next: number } | null {
-  const ex = extractorOf(defOf(rules, part.build), part), of = part.part && placedOf(s, part.part.of);
+  const def = defOf(rules, part.build), ex = extractorOf(def, part) ?? planterOf(def, part), of = part.part && placedOf(s, part.part.of);
   if (!ex) return null;
   const more = of ? (kindOf(growsOf(rules, of)!, part.part!.kind)?.gives?.work?.radius ?? 0) * units.reduce((n, u) => n + (u.kind === part.part!.kind ? u.n : 0), 0) : 0;
   return { ...centerOf(part), radius: ex.radius, next: ex.radius + more };
@@ -437,6 +442,8 @@ export function grown(c: Ctx, id: number, answer: GrowAnswer): void {
   }
   p.cells = cells;
   delete g.order;
+  // what a nursery planted where the building now stands is gone
+  for (const t of cells) delete c.s.planted?.[tileKey(t.x, t.y)];
   openParts(c, p, o.units, answer.steps);
   c.events.push({ type: "grown", id, refunded });
 }

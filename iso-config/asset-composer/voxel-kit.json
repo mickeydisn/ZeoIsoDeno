@@ -302,6 +302,12 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-harvest_flax.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-harvest_gather.png": {
       "scale": 1,
       "offset_x": 0,
@@ -309,6 +315,12 @@
       "layout": "default"
     },
     "3d-harvest_hunt.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-harvest_nursery.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -9510,6 +9522,131 @@
       ]
     },
     {
+      "name": "3d-harvest_flax",
+      "rows": [
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_flax.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-harvest_gather",
       "rows": [
         {
@@ -9754,6 +9891,131 @@
         },
         {
           "file": "3d-harvest_hunt.png",
+          "index": 23,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-harvest_nursery",
+      "rows": [
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-harvest_nursery.png",
           "index": 23,
           "cells": []
         }

@@ -6,11 +6,11 @@
  *  - `withFarm`      the world view of the page plus the planted plants and the game animals;
  *  - `stepNurseries` the nurseries put seeds in the ground (trees, wheat).
  */
-import { extractorOf } from "./levels.ts";
+import { extractorOf, levelSpeed, planterOf } from "./levels.ts";
 import { createRng } from "../core/rng.ts";
 import { fieldPace } from "./weather.ts";
 import type { Ctx } from "./ctx.ts";
-import { accepts } from "./conf.ts";
+import { accepts, isOff } from "./conf.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { count } from "./inventory.ts";
 import { givesItem, goneCode, harvestRuleFor, postRule, unlockOf } from "./rules.ts";
@@ -160,7 +160,7 @@ export function seedComing(c: Ctx, mid: Point, radius: number, item: string): bo
 function freeCells(c: Ctx, p: Placed, def: BuildDef): Point[] {
   const { s } = c;
   const mid = centerOf(p);
-  const r = def.planter!.radius;
+  const r = planterOf(def, p)!.radius;
   const taken = new Set<string>();
   for (const q of s.placed) for (const cell of q.cells) taken.add(tileKey(cell.x, cell.y));
   const out: Point[] = [];
@@ -207,8 +207,8 @@ export function stepNurseries(c: Ctx, dt: number, speed: number) {
   for (const p of s.placed) {
     const def = rules.builds.find((b) => b.id === p.build);
     const pl = def?.planter;
-    if (!p.built || !pl) continue;
-    p.cycle = (p.cycle ?? 0) + dt * speed * fieldPace(s, rules, pl.winterStop);
+    if (!p.built || !pl || isOff(p)) continue;
+    p.cycle = (p.cycle ?? 0) + dt * speed * levelSpeed(def, p) * fieldPace(s, rules, pl.winterStop);
     const every = 60 / pl.perMin;
     if (p.cycle < every) continue;
     // time is up: plant one seed if there is one and a free cell, else wait (the time is not stored up)

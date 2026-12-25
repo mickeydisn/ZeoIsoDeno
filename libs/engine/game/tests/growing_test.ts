@@ -294,7 +294,7 @@ Deno.test("the real working builds: every kind works as a building of its age", 
     assertEquals([b.grows!.max, b.grows!.kinds[0].id, b.capacity], [max, "yard", undefined], id);
     for (const k of b.grows!.kinds) {
       const of = real.builds.find((q) => q.id === k.gives?.work?.build);
-      assert(k.id === "yard" || k.id === "worker" || (of && of.age <= b.age), `${id} ${k.id}`);
+      assert(k.id === "yard" || k.id === "worker" || (of && (of.age <= b.age || k.unlock)), `${id} ${k.id}`);
     }
   }
 });

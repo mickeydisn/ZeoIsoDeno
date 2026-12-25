@@ -5,7 +5,7 @@
  */
 import { isObject } from "../core/json.ts";
 import type { Reader } from "./rulesReader.ts";
-import type { BuildDef, Placed, Stack, ExtractorDef } from "./types.ts";
+import type { BuildDef, Placed, Stack, ExtractorDef, PlanterDef } from "./types.ts";
 
 /** What the rules say: the bonus of levels 2 and 3 for each family, and the builds that stop sooner. */
 export interface LevelRules {
@@ -98,6 +98,12 @@ export const levelSpeed = (def: BuildDef | undefined, p: Placed): number => {
 export function extractorOf(def: BuildDef | undefined, p: Placed | undefined): ExtractorDef | undefined {
   const ex = def?.extractor;
   return ex && p?.part?.radius ? { ...ex, radius: ex.radius + p.part.radius } : ex;
+}
+
+/** The planter of a nursery as it stands: the same, for a part that plants. */
+export function planterOf(def: BuildDef | undefined, p: Placed | undefined): PlanterDef | undefined {
+  const pl = def?.planter;
+  return pl && p?.part?.radius ? { ...pl, radius: pl.radius + p.part.radius } : pl;
 }
 
 /** Pieces a depot holds, with its level. */

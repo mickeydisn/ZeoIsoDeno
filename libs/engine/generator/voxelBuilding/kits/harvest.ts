@@ -15,7 +15,7 @@ import { log, rock, rod } from "./camp.ts";
 import { box, cyl, type Rng, turned } from "./hameauOutils.ts";
 import { basket, sheaf } from "./age1More.ts";
 
-type Kind = "yard" | "worker" | "camp" | "gatherer" | "stonepicker" | "fibrepicker" | "rootpicker" | "hunter" | "trapper";
+type Kind = "yard" | "worker" | "camp" | "gatherer" | "stonepicker" | "fibrepicker" | "rootpicker" | "hunter" | "trapper" | "flaxpicker" | "nursery";
 
 const HALF = 0.5;
 
@@ -125,6 +125,52 @@ function bed(x: number, y: number, len: number, rng: Rng): Primitive[] {
   return out;
 }
 
+/** A bundle of flax lying or hanging from `at` along `dir`: pale stems tied, the blue flowers at the far end. */
+function flax([x, y, z]: Vec3, [dx, dy, dz]: Vec3, rng: Rng): Primitive[] {
+  const out: Primitive[] = [];
+  for (let i = 0; i < 5; i++) {
+    const ox = (i - 2) * 0.022, oy = (rng() - 0.5) * 0.03, end: Vec3 = [x + dx + ox * 2.6, y + dy + oy * 2, Math.max(0.02, z + dz + (rng() - 0.5) * 0.05)];
+    out.push(rod([x + ox * 0.4, y + oy * 0.4, z], end, 0.017, 0.022, i % 2 ? "linen" : "linenB", 5), rock("bloom", end[0], end[1], end[2], 0.04, 0.04, 0.038, rng, 0.2, 0));
+  }
+  out.push(rock("rope", x + dx * 0.25, y + dy * 0.25, z + dz * 0.25, 0.045, 0.035, 0.025, rng, 0.1, 0));
+  return out;
+}
+
+/** Flax still standing: a clump of thin stems with their blue flowers. */
+const flaxClump = (x: number, y: number, rng: Rng): Primitive[] =>
+  Array.from({ length: 6 }, () => {
+    const px = x + (rng() - 0.5) * 0.14, py = y + (rng() - 0.5) * 0.1, h = 0.18 + rng() * 0.1;
+    return [rod([px, py, 0], [px, py, h], 0.008, 0.006, "stem", 4), rock("bloom", px, py, h, 0.028, 0.028, 0.022, rng, 0.2, 0)];
+  }).flat();
+
+/** A young tree: a thin stem, a small crown, in a little mound of earth. */
+const sapling = (x: number, y: number, z: number, h: number, rng: Rng): Primitive[] => [
+  cyl("dirt", 0.05, 0.022, x, y, z, 7, 0.035), rod([x, y, z], [x, y, z + h], 0.012, 0.008, "bark", 4),
+  rock(rng() < 0.5 ? "leaf" : "leafB", x, y, z + h, 0.06, 0.06, 0.075, rng, 0.3, 0), rock("leafB", x + 0.025, y, z + h - 0.05, 0.035, 0.035, 0.03, rng, 0.3, 0),
+];
+
+/** A bed of dug earth with its row of saplings. */
+const nurseryRow = (x: number, y: number, len: number, rng: Rng): Primitive[] => {
+  const n = Math.max(2, Math.round(len / 0.19));
+  return [box("dirt", len, 0.15, 0.05, x, y, 0), ...Array.from({ length: n }, (_, i) => sapling(x - len / 2 + (len * (i + 0.5)) / n, y, 0.04, 0.12 + rng() * 0.11, rng)).flat()];
+};
+
+/** A cold frame: a low box of planks, seedlings in it, its lid propped open at the back. */
+const coldFrame = (x: number, y: number, rng: Rng): Primitive[] => [
+  box("polePale", 0.34, 0.035, 0.1, x, y - 0.11, 0), box("polePale", 0.34, 0.035, 0.08, x, y + 0.11, 0),
+  box("polePale", 0.035, 0.22, 0.09, x - 0.155, y, 0), box("polePale", 0.035, 0.22, 0.09, x + 0.155, y, 0), box("dirt", 0.3, 0.2, 0.04, x, y, 0),
+  ...Array.from({ length: 8 }, (_, i) => rock("leafB", x - 0.1 + (i % 4) * 0.067, y - 0.045 + Math.floor(i / 4) * 0.09, 0.055, 0.024, 0.024, 0.022, rng, 0.25, 0)),
+  { shape: "box", role: "pane", size: [0.34, 0.22, 0.018], pos: [x, y - 0.15, 0.2], rot: [1.05, 0, 0] },
+  rod([x - 0.17, y - 0.11, 0.09], [x - 0.17, y - 0.2, 0.29], 0.012, 0.012, "cut", 4), rod([x + 0.17, y - 0.11, 0.09], [x + 0.17, y - 0.2, 0.29], 0.012, 0.012, "cut", 4),
+];
+
+/** A watering can: its body, the long spout with its rose, the handle over it. */
+const wateringCan = (x: number, y: number): Primitive[] => [
+  cyl("can", 0.075, 0.13, x, y, 0, 9, 0.065), cyl("iron", 0.068, 0.012, x, y, 0.13, 9),
+  rod([x + 0.05, y, 0.04], [x + 0.19, y, 0.17], 0.018, 0.012, "can", 5), cyl("iron", 0.028, 0.025, x + 0.19, y, 0.165, 7),
+  rod([x - 0.06, y, 0.12], [x - 0.04, y, 0.21], 0.01, 0.01, "iron", 4), rod([x - 0.04, y, 0.21], [x + 0.04, y, 0.21], 0.01, 0.01, "iron", 4), rod([x + 0.04, y, 0.21], [x + 0.05, y, 0.13], 0.01, 0.01, "iron", 4),
+];
+
 const THINGS: Record<Exclude<Kind, "camp" | "yard" | "worker">, Things> = {
   gatherer: {
     ground: "sawdust", speck: "cut", roof: ["thatch", "thatchB"],
@@ -191,6 +237,24 @@ const THINGS: Record<Exclude<Kind, "camp" | "yard" | "worker">, Things> = {
       ...trap(-0.14, 0.02, 0.5), ...trap(0.2, 0.2, -0.7),
       rock("pelt", 0.2, -0.04, 0.02, 0.17, 0.12, 0.02, rng, 0.3), rock("fur", -0.25, 0.26, 0.05, 0.13, 0.1, 0.07, rng, 0.25), rock("peltB", -0.22, 0.25, 0.11, 0.09, 0.07, 0.04, rng, 0.2),
     ],
+  },
+  flaxpicker: {
+    ground: "retting", speck: "bloom", roof: ["straw", "strawB"],
+    low: (rng) => [...flaxClump(-0.3, -0.33, rng), ...flaxClump(-0.05, -0.31, rng), ...flax([0.14, -0.3, 0.06], [0.26, 0.02, 0], rng)],
+    edge: (rng) => [
+      ...frame(-0.42, 0.42, -0.3, 0.58), ...frame(-0.42, 0.42, -0.3, 0.3),
+      ...[-0.29, -0.09, 0.11, 0.3].flatMap((x) => flax([x, -0.28, 0.57], [0, 0.04, -0.3], rng)),
+    ],
+    heart: (rng) => [
+      ...flax([-0.3, 0.02, 0.05], [0.34, 0.03, 0], rng), ...flax([-0.26, 0.17, 0.05], [0.32, -0.04, 0], rng), ...flax([-0.24, 0.09, 0.11], [0.3, 0, 0], rng),
+      ...basket(0.25, -0.08, 0.12, 0.15, "straw"), ...Array.from({ length: 6 }, () => rock("bloom", 0.25 + (rng() - 0.5) * 0.13, -0.08 + (rng() - 0.5) * 0.13, 0.17, 0.035, 0.035, 0.028, rng, 0.2, 0)),
+    ],
+  },
+  nursery: {
+    ground: "mulch", speck: "leafB", roof: ["thatch", "thatchB"],
+    low: (rng) => [...nurseryRow(-0.04, -0.33, 0.66, rng)],
+    edge: (rng) => [...nurseryRow(0, -0.34, 0.8, rng), ...nurseryRow(-0.08, -0.15, 0.6, rng)],
+    heart: (rng) => [...coldFrame(-0.14, 0.06, rng), ...wateringCan(0.2, 0.2), ...sapling(0.26, -0.08, 0, 0.2, rng), ...sapling(0.12, -0.16, 0, 0.15, rng)],
   },
 };
 
@@ -379,13 +443,13 @@ export const harvest: BuildingArchetype = {
     stone: "#8a857a", stoneHi: "#aaa596", stoneDark: "#6d685e", block: "#9d998e", blockB: "#85817a", blockHi: "#bdb9ac",
     meat: "#9c3f2c", fat: "#d9b9a0", bone: "#e6dcc3", ash: "#3a3430", fire: "#ff8a2a", flame: "#ffd76a",
     root: "#c4702c", rootB: "#a4512f", leaf: "#5d7a34", leafB: "#77913f", dirt: "#4f3826",
-    sawdust: "#b79a6c", gravel: "#9a958a", litter: "#a8935c", soil: "#76553a", trodden: "#866e4a",
+    sawdust: "#b79a6c", retting: "#8b93a3", mulch: "#6c7f46", linen: "#cdbd8a", linenB: "#b4a672", bloom: "#6f86d8", stem: "#77913f", pane: "#b9d6d6", can: "#7d93a0", gravel: "#9a958a", litter: "#a8935c", soil: "#76553a", trodden: "#866e4a",
   },
   materials: {
     bark: "bark", pole: "bark", polePale: "wood", cut: "wood", ring: "wood", rope: "twine", wicker: "wood", wickerDark: "wood", flint: "rock", iron: "metal",
     hide: "hide", hideB: "hide", hideC: "hide", hideSpot: "hide", pelt: "hide", peltB: "hide", fur: "hide", furB: "hide", bone: "bone",
     stone: "rock", stoneHi: "rock", stoneDark: "rock", block: "rock", blockB: "rock", blockHi: "rock", ash: "rock", fire: "fire", flame: "fire",
-    dirt: "soil", sawdust: "soil", gravel: "soil", litter: "soil", soil: "soil", trodden: "soil",
+    dirt: "soil", sawdust: "soil", gravel: "soil", litter: "soil", soil: "soil", trodden: "soil", retting: "soil", mulch: "soil", can: "metal", linen: "twine", linenB: "twine",
   },
   generate,
 };

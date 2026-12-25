@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Harvest Camp",
-  "description": "An age 1 camp that starts with a tent and grows: wood, stone, fibres, roots, hunting and trapping round a yard.",
+  "description": "An age 1 camp that starts with a tent and grows: wood, stone, fibres, roots, hunting and trapping, flax and a tree nursery round a yard.",
   "graph": "grow_harvest",
   "layers": {
     "H": {
@@ -38,6 +38,16 @@
     "fibrepicker": {
       "kit3d": {
         "kit": "harvest_fibre"
+      }
+    },
+    "flaxpicker": {
+      "kit3d": {
+        "kit": "harvest_flax"
+      }
+    },
+    "nursery": {
+      "kit3d": {
+        "kit": "harvest_nursery"
       }
     },
     "rootpicker": {

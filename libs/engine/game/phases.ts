@@ -5,7 +5,8 @@
  *
  * `needs`: the phases this one is built on. A phase holds only what it adds; it may use what the
  * phases it needs define, never what a later one does. An entry with the id of an earlier one
- * completes it: the fields it gives replace the old ones (`{ "id": "m_school", "next": "m_bridge" }`).
+ * completes it: the fields it gives replace the old ones (`{ "id": "m_school", "next": "m_bridge" }`), but `grows`,
+ * whose kinds and tiers add up.
  *
  *   mergePhases(files) -> { value, order, problems }   value: one whole rules file, for checkRules
  *   checkPhases(files) -> { problems, phase, value }   every phase valid with only the phases it needs
@@ -61,6 +62,25 @@ function completed(old: Obj | undefined, add: Obj): Obj {
   return out;
 }
 
+/**
+ * A growing building completed by a later phase: the kinds it adds (by id) and their limits in the tiers (by `upTo`).
+ * So a kind that works as a building of a later age is written in the file of that age.
+ */
+function grownMore(old: Obj, add: Obj): Obj {
+  const by = (list: unknown, key: string, more: unknown, join: (a: Obj, b: Obj) => Obj): unknown => {
+    if (!Array.isArray(more)) return list;
+    const out = Array.isArray(list) ? [...list] as Obj[] : [];
+    for (const e of more as Obj[]) {
+      const i = out.findIndex((o) => o[key] === e[key]);
+      if (i < 0) out.push(e);
+      else out[i] = join(out[i], e);
+    }
+    return out;
+  };
+  const tiers = by(old.tiers, "upTo", add.tiers, (a, b) => ({ ...a, ...b, most: { ...a.most as Obj, ...b.most as Obj } }));
+  return { ...old, ...add, kinds: by(old.kinds, "id", add.kinds, (a, b) => ({ ...a, ...b })), ...(tiers ? { tiers } : {}) };
+}
+
 /** The names, each after the phases it needs. */
 export function phaseOrder(files: PhaseFiles): { order: string[]; problems: string[] } {
   const order: string[] = [], problems: string[] = [], state = new Map<string, "open" | "done">();
@@ -107,7 +127,10 @@ export function mergePhases(files: PhaseFiles): { value: Obj; order: string[]; p
       for (const e of file[l]) {
         const i = at.get(entryKey(l, e));
         if (i === undefined) list.push(structuredClone(e));
-        else list[i] = { ...list[i] as Obj, ...structuredClone(e) as Obj };
+        else {
+          const old = list[i] as Obj, add = structuredClone(e) as Obj;
+          list[i] = { ...old, ...add, ...(isObject(old.grows) && isObject(add.grows) ? { grows: grownMore(old.grows, add.grows) } : {}) };
+        }
       }
     }
     for (const o of PHASE_OBJECTS) if (isObject(file[o])) value[o] = completed(value[o] as Obj | undefined, structuredClone(file[o]) as Obj);

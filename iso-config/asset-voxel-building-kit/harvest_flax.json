@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "harvest",
+  "style": "lowpoly",
+  "description": "Age 2 growing harvest camp: flaxpicker",
+  "palette": {},
+  "params": {
+    "kind": "flaxpicker"
+  }
+}
