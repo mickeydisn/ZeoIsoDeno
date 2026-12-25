@@ -8,6 +8,7 @@
  * Pure and small: the reducer (state.ts) turns a refusal into the player's message, and frees the
  * citizen of a building that was switched off.
  */
+import { sharedStacks, stacksTotal, stacksUsed } from "./stacks.ts";
 import { buildOf } from "./rules.ts";
 import { tableBuilds } from "./tableWork.ts";
 import type { BuildConf, BuildConfSet, BuildDef, Citizen, GameState, Placed, Rules } from "./types.ts";
@@ -68,7 +69,7 @@ export const isOff = (p: Placed): boolean => p.conf?.off === true;
 export const priorityOf = (p: Placed): number => p.conf?.priority ?? 1;
 
 /** Does the reserve `p` take this item from the posts and the carriers? (The hands put anything anywhere.) */
-export const accepts = (p: Placed, item: string): boolean => !p.conf?.only || p.conf.only.includes(item);
+export const accepts = (p: Placed, item: string): boolean => p.conf?.stacks ? item in p.conf.stacks : !p.conf?.only || p.conf.only.includes(item);
 
 /** How many of `item` the carriers leave in the reserve `p`. */
 export const keptOf = (p: Placed, item: string): number => p.conf?.keep?.[item] ?? 0;
@@ -105,6 +106,23 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
     else if (!Array.isArray(set.only) || !set.only.every(known)) return { code: "unknown", vars: {} };
     else if (set.only.length === 0) delete conf.only; // nothing listed = no choice made = it takes everything
     else conf.only = [...new Set(set.only)];
+    // a reserve keeps stacks: the items listed share them
+    if (def.role === "depot") {
+      if (conf.only) conf.stacks = sharedStacks(stacksTotal(def, p), conf.only);
+      else delete conf.stacks;
+      delete conf.only;
+    }
+  }
+  if ("stacks" in set && set.stacks !== undefined) {
+    if (def.role !== "depot") return notFor(def);
+    if (set.stacks !== null && (typeof set.stacks !== "object" || Array.isArray(set.stacks))) return { code: "unknown", vars: {} };
+    const entries = Object.entries(set.stacks ?? {});
+    if (entries.some(([id, n]) => !known(id) || !Number.isInteger(n) || n < 1)) return { code: "unknown", vars: {} };
+    const sum = entries.reduce((n, [, x]) => n + x, 0), total = stacksTotal(def, p);
+    // fewer is always accepted, even where the building shrank under what was chosen
+    if (sum > total && sum > stacksUsed(p)) return { code: "stacks_too_many", vars: { n: total } };
+    if (entries.length) conf.stacks = Object.fromEntries(entries);
+    else delete conf.stacks;
   }
   if ("keep" in set && set.keep !== undefined) {
     if (def.role !== "depot") return notFor(def);
@@ -187,6 +205,11 @@ export function cleanConf(raw: unknown, itemIds: (id: string) => boolean = () =>
     const keep: Record<string, number> = {};
     for (const [id, n] of Object.entries(r.keep)) if (typeof n === "number" && Number.isFinite(n) && n >= 1 && itemIds(id)) keep[id] = Math.floor(n);
     if (Object.keys(keep).length) conf.keep = keep;
+  }
+  if (r.stacks && typeof r.stacks === "object" && !Array.isArray(r.stacks)) {
+    const stacks: Record<string, number> = {};
+    for (const [id, n] of Object.entries(r.stacks)) if (typeof n === "number" && Number.isFinite(n) && n >= 1 && itemIds(id)) stacks[id] = Math.floor(n);
+    if (Object.keys(stacks).length) conf.stacks = stacks;
   }
   if (typeof r.crew === "number" && Number.isInteger(r.crew) && r.crew >= 0 && r.crew <= 20) conf.crew = r.crew;
   if (typeof r.stopAt === "number" && Number.isFinite(r.stopAt) && r.stopAt >= 1) conf.stopAt = Math.floor(r.stopAt);

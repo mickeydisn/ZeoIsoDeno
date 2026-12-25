@@ -10,6 +10,7 @@
  * Same pattern as the city config (@iso-engine/generator/city/conf.ts).
  * Pure: the editor app, the server and the game share it.
  */
+import { STORE_TEXTS } from "./stacks.ts";
 import { TOP_LEVEL } from "./levels.ts";
 import type { GrowKind, GrowWork } from "./growTypes.ts";
 import { addTableWork } from "./tableWork.ts";
@@ -809,6 +810,6 @@ export function harvestRuleFor(rules: Rules, sheet: string, label: string): Harv
 
 /** The text of a code with its `{name}` holes filled. A code the file lacks shows as itself. */
 export function say(rules: Rules, code: string, vars: Record<string, string | number> = {}): string {
-  const text = rules.texts[code] ?? ({ ...GRADE_TEXTS, ...BRIDGE_TEXTS, ...CANAL_TEXTS } as Record<string, string>)[code] ?? code;
+  const text = rules.texts[code] ?? ({ ...GRADE_TEXTS, ...BRIDGE_TEXTS, ...CANAL_TEXTS, ...STORE_TEXTS } as Record<string, string>)[code] ?? code;
   return fillFrench(text, vars);
 }

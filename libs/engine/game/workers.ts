@@ -10,6 +10,7 @@
  *   tickCitizens(state, dt, rules)   pure: { state, events }
  *   stepCitizens(ctx, dt)            the same on the private copy of the reducer
  */
+import { roomFor as storeRoom } from "./stacks.ts";
 import { limitWhy } from "./limits.ts";
 import { wayFrom } from "./inside.ts";
 import { quarterOf, WATER_ARRIVAL } from "./quarters.ts";
@@ -443,7 +444,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       const def = depot && buildOf(c.rules, depot.build);
       const carry = cit.carry;
       if (!depot || !def || !carry) return release(c, cit);
-      const room = depotRoom(depot, def);
+      const room = storeRoom(c.rules, depot, carry.id);
       const put = Math.min(room, carry.n);
       if (put <= 0) {
         // the reserve filled up meanwhile: another linked one with room takes the load

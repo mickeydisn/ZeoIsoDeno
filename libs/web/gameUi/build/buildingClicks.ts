@@ -3,6 +3,7 @@
  * the settings, what a reserve takes, what goes in and out. Shared by the bag of the 3D game and the dialog of the
  * iso game. Pure: it reads the state and calls `on`.
  */
+import { chosenItems } from "@iso-engine/game/stacks.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import type { BuildConfSet, GameState, Rules } from "@iso-engine/game/types.ts";
 import { clickAmount } from "../bagLogic.ts";
@@ -29,7 +30,7 @@ export function buildingClick(s: GameState, rules: Rules, id: number, d: DOMStri
     if (right) on.set(id, { keep: Object.fromEntries(Object.entries({ ...p.conf?.keep, [d.accept]: nextKeep(Number(d.keep)) }).filter(([, n]) => n > 0)) });
     else {
       // the first click on "everything" keeps this item alone; the next ones add and take away
-      const only = p.conf?.only, item = d.accept, next = !only ? [item] : only.includes(item) ? only.filter((x) => x !== item) : [...only, item];
+      const only = chosenItems(p), item = d.accept, next = !only ? [item] : only.includes(item) ? only.filter((x) => x !== item) : [...only, item];
       on.set(id, { only: next.length ? next : null });
     }
   } else if (d.pour) on.deposit(id, d.pour, count(s.inventory, d.pour));

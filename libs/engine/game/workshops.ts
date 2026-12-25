@@ -8,6 +8,7 @@
  * `workshopWhy` says in a code of the rules' texts why a workshop stands still (nobody, no path,
  * no carrier, nothing to work on, output full), or null when it works.
  */
+import { roomFor as storeRoom } from "./stacks.ts";
 import { crewSkill } from "./skills.ts";
 import { handsAt } from "./handHelp.ts";
 import { levelSpeed } from "./levels.ts";
@@ -171,7 +172,7 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
     if (linked.length && waiting.every((st) => !linked.some((d) => accepts(d, st.id)))) return why("nowhere_to_store");
     // the reserves that take it are all full: say what fills the first of them
     const taking = linked.filter((d) => waiting.some((st) => accepts(d, st.id)));
-    if (taking.length && taking.every((d) => depotRoom(d, buildOf(rules, d.build)) <= 0)) return fullWhy(rules, taking[0]);
+    if (taking.length && taking.every((d) => waiting.every((st) => !accepts(d, st.id) || storeRoom(rules, d, st.id) <= 0))) return fullWhy(rules, taking[0]);
     return why("output_full");
   }
   const lacking = missingInput(p, w);

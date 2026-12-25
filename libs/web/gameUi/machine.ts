@@ -4,6 +4,7 @@
  * comes out as pictures, one button for the most useful thing. Pace, crew and settings are behind "Plus" (the crew stays in sight: the tutorial points at it). It is the
  * right side of the bag (bagWindow.ts). It shows and asks; the rules decide.
  */
+import { chosenItems } from "@iso-engine/game/stacks.ts";
 import { GRADE_NAMES, gradeOf } from "@iso-engine/game/skills.ts";
 import { CAFE_WORK, shopClosed, SHOW_BREAD } from "@iso-engine/game/street.ts";
 import { h } from "../dom.ts";
@@ -167,7 +168,7 @@ export const nextKeep = (n: number): number => KEEPS[(KEEPS.indexOf(n) + 1) % KE
 
 /** What a reserve takes: every item seen in the game, dark when it is refused, with the number kept back. */
 export function reserveSettings(s: GameState, rules: Rules, say: Say, p: Placed): HTMLElement[] {
-  const only = p.conf?.only, items = rules.items.filter((i) => !i.tool && ((s.stats.produced[i.id] ?? 0) > 0 || count(s.inventory, i.id) > 0 || p.store.some((x) => x.id === i.id) || only?.includes(i.id)));
+  const only = chosenItems(p), items = rules.items.filter((i) => !i.tool && ((s.stats.produced[i.id] ?? 0) > 0 || count(s.inventory, i.id) > 0 || p.store.some((x) => x.id === i.id) || only?.includes(i.id)));
   return [
     h("div", { class: "pick" }, h("span", {}, say("ui_accepts")), h("button", { type: "button", class: only ? "" : "on", dataset: { all: "1" } }, say("ui_all"))),
     h("div", { class: "grid" }, ...items.map((i) => {

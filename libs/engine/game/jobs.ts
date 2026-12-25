@@ -2,6 +2,7 @@
  * Jobs: which building a citizen without work takes (a post, a workshop, a relay), the reserves
  * a post delivers to, and why a citizen cannot take a job.
  */
+import { roomFor as storeRoom } from "./stacks.ts";
 import { extractorOf } from "./levels.ts";
 import type { Ctx } from "./ctx.ts";
 import { buildOf, goneCode, goneWhy } from "./rules.ts";
@@ -18,7 +19,7 @@ export function bestDepot(c: Ctx, postId: number, item?: string): Placed | null 
     const def = buildOf(c.rules, d.build);
     if (!d.built || def?.role !== "depot") return false;
     if (item !== undefined && !accepts(d, item)) return false; // a reserve set to take other things only
-    return depotRoom(d, def) > 0;
+    return (item === undefined ? depotRoom(d, def) : storeRoom(c.rules, d, item)) > 0;
   }));
 }
 

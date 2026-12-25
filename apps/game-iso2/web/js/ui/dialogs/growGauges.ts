@@ -1,11 +1,11 @@
 /// <reference lib="dom" />
 /**
- * The head of the window of a growing building: who works (or who lives there, what is stored) and how large it is,
+ * The head of the window of a growing building: who works (or who lives there) and how large it is,
  * with the next level in one line.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import { growCrew } from "@iso-engine/game/growing.ts";
-import { capacityOf, levelBeds, sizeOf } from "@iso-engine/game/levels.ts";
+import { levelBeds, sizeOf } from "@iso-engine/game/levels.ts";
 import { growSize, levelOffer } from "@iso-engine/game/upgrade.ts";
 import { bedsOf } from "@iso-engine/game/walking.ts";
 import type { Stack, Why } from "@iso-engine/game/types.ts";
@@ -50,12 +50,6 @@ function residents(v: GrowView): HTMLElement {
     ...(living.length ? [h("small", {}, living.map((z) => z.name).join(", "))] : []));
 }
 
-function store(v: GrowView): HTMLElement {
-  const full = v.p.store.reduce((n, x) => n + x.n, 0), max = capacityOf(v.def, v.p);
-  return h("div", { class: "i2-grow-gauge" }, title("Réserve", `${full} / ${max}`),
-    h("div", { class: "i2-grow-bar", attrs: { role: "progressbar", "aria-label": "Réserve" } }, h("i", { style: { width: `${max ? Math.min(100, full / max * 100) : 0}%` } })));
-}
-
 /** One segment for each unit it could ever have: done, ordered, free, and dim for what its level still blocks. */
 function size(v: GrowView): HTMLElement {
   const done = sumUnits(v.p.grow!.done), ordered = sumUnits(v.units), cap = sizeOf(v.def, v.p), next = growSize(v.s, v.rules, v.p)?.next;
@@ -67,8 +61,9 @@ function size(v: GrowView): HTMLElement {
 export function gauges(v: GrowView): HTMLElement {
   const houses = !!v.def.houses, depot = v.def.role === "depot";
   const works = v.parts.length > 0 || (!houses && !depot && v.g.kinds.some((k) => k.gives?.work));
-  const first = [...(works ? [workers(v)] : []), ...(houses ? [residents(v)] : []), ...(depot ? [store(v)] : [])];
+  const first = [...(works ? [workers(v)] : []), ...(houses ? [residents(v)] : [])];
   const level = otherLevel(v);
-  if (level.length) first.at(-1)?.append(...level);
+  // a depot shows what it holds below (storageBody.ts); its level line stands here
+  if (level.length) first.length ? first.at(-1)!.append(...level) : first.push(h("div", { class: "i2-grow-gauge" }, ...level));
   return h("div", { class: "i2-grow-gauges" }, ...first, size(v));
 }

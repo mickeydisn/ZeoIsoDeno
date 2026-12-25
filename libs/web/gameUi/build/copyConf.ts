@@ -12,7 +12,7 @@ export const hasSettings = (def: BuildDef): boolean => ["post", "workshop", "rel
 export function pasteSet(from: BuildConf, def: BuildDef): BuildConfSet | null {
   if (!hasSettings(def)) return null;
   if (def.arm) return { only: from.only ?? null };
-  if (def.role === "depot") return { only: from.only ?? null, keep: from.keep ?? null };
+  if (def.role === "depot") return { stacks: from.stacks ?? null, keep: from.keep ?? null };
   const places = placesOf(def);
   return {
     off: !!from.off,

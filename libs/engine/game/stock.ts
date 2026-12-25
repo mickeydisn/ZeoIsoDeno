@@ -2,12 +2,12 @@
  * The goods of the camp for the world systems: the bag first, then the reserves (their `keep` is
  * respected), and the other way round to put something away.
  */
+import { roomFor as storeRoom } from "./stacks.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, count, remove } from "./inventory.ts";
 import { buildOf } from "./rules.ts";
 import { made, used } from "./stats.ts";
 import type { Placed, Stack } from "./types.ts";
-import { depotRoom } from "./workers.ts";
 
 export const amount = (list: Stack[], item: string): number => list.find((x) => x.id === item)?.n ?? 0;
 
@@ -40,8 +40,7 @@ export function fromReserves(c: Ctx, item: string, n: number): number {
 export function toReserves(c: Ctx, item: string, n: number): number {
   let left = n;
   for (const p of reserves(c)) {
-    if (p.conf?.only && !p.conf.only.includes(item)) continue;
-    const put = Math.min(left, depotRoom(p, buildOf(c.rules, p.build)!));
+    const put = Math.min(left, storeRoom(c.rules, p, item));
     if (put <= 0) continue;
     pile(p.store, item, put);
     left -= put;

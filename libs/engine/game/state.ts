@@ -11,6 +11,7 @@
  *
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
+import { convertFilters, roomFor as storeRoom } from "./stacks.ts";
 import { addTo } from "./walking.ts";
 import { intakeOf } from "./tableWork.ts";
 import { giveBack, keepGrade } from "./grade.ts";
@@ -198,6 +199,7 @@ export function reduce(
   }
   // time changes little of the state: a tick copies only that (see clone.ts); the other actions copy everything
   const c: Ctx = { s: action.type === "tick" && TICK_CLONE.fast ? cloneForTick(state) : structuredClone(state), rules: rulesOn(rules, state.planet), events: [], view: withFarm(view, state) };
+  convertFilters(c.s, c.rules); // an older save
   const memory = ROUTE_MEMORY.get(state.paths);
   if (memory && memory.placed === state.placed) [c.routes, c.graph] = [memory.routes, memory.graph];
   try {
@@ -945,7 +947,10 @@ function deposit(c: Ctx, id: number, item: string, n: number) {
     if (def.power.fuel.item !== item) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
     space = Math.max(0, rules.settings.fuelCap - amountOf(p.input, item));
   } else if (def.role === "launchpad") space = padRoom(rules, p, item);
-  else space = depotRoom(p, def);
+  else if (def.role === "depot") {
+    if (p.conf?.stacks && !(item in p.conf.stacks)) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
+    space = storeRoom(rules, p, item);
+  } else space = depotRoom(p, def);
   const put = Math.min(Math.floor(n), have, space);
   if (put <= 0) throw new Refusal("depot_full", { build: def.name });
   s.inventory = remove(s.inventory, item, put)!;

@@ -8,84 +8,14 @@ import type { BuildConfSet, Placed } from "../../../libs/engine/game/types.ts";
 import { closedWhy } from "../web/js/ui/dialogs/growView.ts";
 import { crewClick, readLimit, tickRecipe } from "../web/js/ui/dialogs/growOrder.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
+import { El, page } from "./stand_in_page.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-
-/** Just enough of an element for `h` and the window. */
-class El {
-  className = "";
-  dataset: Record<string, string> = {};
-  attrs: Record<string, string> = {};
-  children: (El | string)[] = [];
-  parent: El | null = null;
-  disabled = false;
-  value = "";
-  innerHTML = "";
-  scrollTop = 0;
-  listeners: Record<string, ((e: unknown) => void)[]> = {};
-  style = { setProperty() {}, width: "" };
-  constructor(public tag: string) {}
-  get classList() {
-    return { contains: (c: string) => this.className.split(" ").includes(c), add: (c: string) => (this.className += ` ${c}`) };
-  }
-  set textContent(t: string) {
-    this.children = [t];
-  }
-  get textContent(): string {
-    return this.children.map((c) => typeof c === "string" ? c : c.textContent).join("");
-  }
-  append(...list: (El | string)[]) {
-    for (const c of list) if (typeof c !== "string") c.parent = this;
-    this.children.push(...list);
-  }
-  replaceChildren(...list: (El | string)[]) {
-    this.children = [];
-    this.append(...list);
-  }
-  replaceWith(e: El) {
-    e.parent = this.parent;
-    this.parent!.children = this.parent!.children.map((c) => c === this ? e : c);
-  }
-  setAttribute(n: string, v: string) {
-    this.attrs[n] = v;
-  }
-  getAttribute(n: string) {
-    return this.attrs[n] ?? null;
-  }
-  addEventListener(type: string, f: (e: unknown) => void) {
-    (this.listeners[type] ??= []).push(f);
-  }
-  fire(type: string, e: Record<string, unknown> = {}) {
-    for (const f of this.listeners[type] ?? []) f({ type, target: this, preventDefault() {}, stopPropagation() {}, ...e });
-  }
-  all(): El[] {
-    return [this, ...this.children.flatMap((c) => typeof c === "string" ? [] : c.all())];
-  }
-  /** The selectors the window uses. */
-  private is(sel: string): boolean {
-    if (sel.startsWith("[data-dialog=grow]")) return sel.includes(" ") ? !!this.dataset.kind : this.dataset.dialog === "grow";
-    if (sel.startsWith(".")) return this.classList.contains(sel.slice(1));
-    if (sel.startsWith("[data-")) return sel.slice(6, -1) in this.dataset;
-    return this.tag === sel;
-  }
-  closest(sel: string): El | null {
-    return this.is(sel) ? this : this.parent?.closest(sel) ?? null;
-  }
-  querySelector() {
-    return null;
-  }
-  contains(e: El | null): boolean {
-    return !!e && this.all().includes(e);
-  }
-  focus() {}
-  select() {}
-  scrollIntoView() {}
-}
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;
 
 /** A camp of craftsmen with its flat stone and its fire, and what the window asks of the game. */
 function setup() {
-  Object.assign(globalThis, { document: { createElement: (tag: string) => new El(tag) } });
+  page();
   const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
   const at = (id: number, build: string, more: Partial<Placed>): Placed => ({ id, build, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], age: 2, progress: 1, built: true, store: [], input: [], worker: null, supply: null, ...more });
   const g = rules.builds.find((b) => b.id === "grow_craft1")!.grows!;

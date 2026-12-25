@@ -9,34 +9,19 @@ import type { Action, BuildDef, GameState, Placed, Rules } from "@iso-engine/gam
 import { buildingClick } from "../../../../../../libs/web/gameUi/build/buildingClicks.ts";
 import { beastRows, buildingExtras } from "../../../../../../libs/web/gameUi/build/buildingExtras.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
-import { cycleOf, hasWindow, machineBody, reserveSettings, statusLine } from "../../../../../../libs/web/gameUi/machine.ts";
+import { cycleOf, hasWindow, machineBody, statusLine } from "../../../../../../libs/web/gameUi/machine.ts";
 import { runFix } from "../../../../../../libs/web/gameUi/repair.ts";
 import { buildPicture, picturesStamp } from "../buildPictures.ts";
 import { picture } from "../icons.ts";
 import type { Say } from "../types.ts";
+import { storageBody } from "./storageBody.ts";
 import type { Frames } from "../windows/frames.ts";
 
 const ID = "building";
-/** Empty squares shown so that a reserve looks like one. */
-const MIN_SQUARES = 24;
-
-/** What a reserve holds (or, with `settings`, what it takes): also the store of a growing house. */
-export function reserveBody(s: GameState, rules: Rules, say: Say, p: Placed, def: BuildDef, settings: boolean, act: (a: Action) => void, capacity = def.capacity ?? 0): HTMLElement[] {
-  const full = p.store.reduce((n, x) => n + x.n, 0), part = capacity ? Math.min(1, full / capacity) : 0;
-  const head = [statusLine(s, rules, say, p), h("div", { class: "fill" }, h("i", { style: { width: `${part * 100}%` } }))];
-  if (settings) return [...head, ...reserveSettings(s, rules, say, p), ...buildingExtras(s, rules, p, act)];
-  const squares = Array.from({ length: Math.max(MIN_SQUARES, p.store.length) }, (_, i) => {
-    const st = p.store[i];
-    return st ? h("button", { type: "button", class: "i2-square", dataset: { take: st.id }, attrs: { title: rules.items.find((x) => x.id === st.id)?.name ?? st.id } }, picture(iconUrl(st.id)), h("b", {}, st.n)) : h("span", { class: "i2-square empty" });
-  });
-  return [...head, h("div", { class: "i2-grid" }, ...squares), h("p", { class: "help" }, "Touche un objet pour le prendre. Ouvre ton sac pour en déposer.")];
-}
 
 export class BuildingDialog {
   /** The building shown. */
   id: number | null = null;
-  private settings = false;
   private key = "";
   private state: GameState | null = null;
 
@@ -56,7 +41,6 @@ export class BuildingDialog {
     if (!def) return;
     this.frames.close(ID);
     this.id = id;
-    this.settings = false;
     this.key = "";
     const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 440, height: 470, fit: true, onClose: () => (this.id = null) });
     frame.body.classList.add("iso-skin", "i2-building");
@@ -74,18 +58,22 @@ export class BuildingDialog {
     if (!p) return this.close(); // it was taken back
     const def = this.rules.builds.find((b) => b.id === p.build)!;
     frame.body.querySelectorAll<HTMLElement>("[data-cycle]").forEach((e) => (e.style.width = `${cycleOf(this.rules, p) * 100}%`));
-    const key = JSON.stringify([Math.floor(s.time), p.store, p.input, p.worker, p.conf, p.level, p.heads, this.settings, s.inventory, picturesStamp()]);
+    const key = JSON.stringify([Math.floor(s.time), p.store, p.input, p.worker, p.conf, p.level, p.heads, s.inventory, picturesStamp()]);
     if (key === this.key || frame.root.querySelector("button:active")) return;
     this.key = key;
     const top = frame.body.scrollTop;
-    frame.extra.replaceChildren(...(def.role === "depot" ? this.reserveHead(p, def) : []));
-    frame.body.replaceChildren(...(def.role === "depot" ? reserveBody(s, this.rules, this.say, p, def, this.settings, (a) => this.on.act(a)) : this.machine(s, p, def)), ...beastRows(s, this.rules, p, (a) => this.on.act(a)));
+    frame.body.replaceChildren(...(def.role === "depot" ? this.storage(s, p, def) : this.machine(s, p, def)), ...beastRows(s, this.rules, p, (a) => this.on.act(a)));
     frame.body.scrollTop = top;
   }
 
   private defOf(id: number): BuildDef | undefined {
     const p = this.state?.placed.find((q) => q.id === id);
     return p && this.rules.builds.find((b) => b.id === p.build);
+  }
+
+  private storage(s: GameState, p: Placed, def: BuildDef): HTMLElement[] {
+    const act = (a: Action) => this.on.act(a);
+    return [statusLine(s, this.rules, this.say, p), storageBody(s, this.rules, p, def, act), ...buildingExtras(s, this.rules, p, act)];
   }
 
   private machine(s: GameState, p: Placed, def: BuildDef): HTMLElement[] {
@@ -100,14 +88,5 @@ export class BuildingDialog {
 
   private house(s: GameState, p: Placed, def: BuildDef, extras: HTMLElement[]): HTMLElement[] {
     return [h("div", { class: "i2-house" }, picture(buildPicture(def, s.age)), h("div", {}, def.houses ? h("b", {}, this.say("ui_houses", { n: def.houses })) : null, h("small", {}, p.built ? "En bon état." : "En chantier."))), ...extras];
-  }
-
-  private reserveHead(p: Placed, def: BuildDef): HTMLElement[] {
-    const full = p.store.reduce((n, x) => n + x.n, 0);
-    return [h("span", { class: "i2-chip" }, `${full} / ${def.capacity ?? 0}`), h("button", { type: "button", class: `i2-btn small${this.settings ? " on" : ""}`, onclick: () => {
-      this.settings = !this.settings;
-      this.key = "";
-      setTimeout(() => this.state && this.render(this.state));
-    } }, this.say("ui_settings"))];
   }
 }

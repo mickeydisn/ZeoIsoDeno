@@ -8,7 +8,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import { growRoom } from "@iso-engine/game/growing.ts";
 import { growFinal } from "@iso-engine/game/growLimits.ts";
 import { count } from "@iso-engine/game/inventory.ts";
-import { capacityOf, sizeOf } from "@iso-engine/game/levels.ts";
+import { sizeOf } from "@iso-engine/game/levels.ts";
 import { limitSet, productLimits } from "@iso-engine/game/limits.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { tableRecipes } from "@iso-engine/game/tableWork.ts";
@@ -19,7 +19,7 @@ import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
 import { buildPicture } from "../buildPictures.ts";
 import { picture } from "../icons.ts";
 import type { Say } from "../types.ts";
-import { reserveBody } from "./buildingDialog.ts";
+import { storageBody } from "./storageBody.ts";
 import type { Frames } from "../windows/frames.ts";
 import { foot } from "./growFoot.ts";
 import { gauges } from "./growGauges.ts";
@@ -39,7 +39,6 @@ export class GrowDialog {
   /** The edge away from the building, as the page sees it. */
   side: (p: Placed) => "left" | "right" = () => "right";
   private failed = "";
-  private storeSettings = false;
   /** A limit is being typed: nothing is drawn again meanwhile. */
   private editing = false;
   /** The row picked on the map is still to be brought into sight. */
@@ -76,7 +75,6 @@ export class GrowDialog {
     }
     if (right || !q) return;
     this.key = "";
-    if (what === "settings") return void (this.storeSettings = !this.storeSettings, this.redraw());
     if (what === "bring") return this.on.deposit(p.id, arg, count(s.inventory, arg));
     if (what === "limit") return this.edit(b, q, arg);
     if (what === "takeall") return q.store.filter((x) => x.n > 0).forEach((x) => this.on.take(id, x.id, x.n));
@@ -145,7 +143,7 @@ export class GrowDialog {
     this.picked = kind;
     this.reveal = !!kind;
     this.over = null;
-    this.storeSettings = this.editing = false;
+    this.editing = false;
     const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 640, height: 640, fit: true, aside: this.side(p!), onClose: () => (this.id = null, this.over = null, this.editing = false) });
     frame.body.classList.add("i2-grow");
     frame.foot.classList.add("i2-grow-foot");
@@ -169,7 +167,7 @@ export class GrowDialog {
     if (this.editing) return;
     const o = p.grow.order;
     const parts = s.placed.filter((q) => q.part?.of === p.id).sort((a, b) => g.kinds.findIndex((k) => k.id === a.part!.kind) - g.kinds.findIndex((k) => k.id === b.part!.kind));
-    const key = JSON.stringify([Math.floor(s.time), o, p.grow.done, p.grow.grown.length, p.input, p.store, p.conf, p.level, p.heads, parts.map((q) => [q.build, q.conf, q.level, q.input, q.store, q.gear, q.heads, q.enough, q.stopped, q.part]), s.citizens.map((z) => [z.job, z.home]), s.inventory, s.unlocks, this.failed, this.picked, this.storeSettings]);
+    const key = JSON.stringify([Math.floor(s.time), o, p.grow.done, p.grow.grown.length, p.input, p.store, p.conf, p.level, p.heads, parts.map((q) => [q.build, q.conf, q.level, q.input, q.store, q.gear, q.heads, q.enough, q.stopped, q.part]), s.citizens.map((z) => [z.job, z.home]), s.inventory, s.unlocks, this.failed, this.picked]);
     if (key === this.key || frame.root.querySelector("button:active")) return;
     this.key = key;
     const units = o?.units ?? [], starting = !p.grow.grown.length;
@@ -186,6 +184,7 @@ export class GrowDialog {
     frame.body.replaceChildren(
       ...(this.failed ? [h("p", { class: "i2-grow-failed", attrs: { role: "alert" } }, this.failed)] : []),
       gauges(v),
+      ...(def!.role === "depot" ? [storageBody(s, this.rules, p, def!, (a) => this.on.act(a))] : []),
       h("div", { class: "i2-grow-list" }, ...rows, ...addList(v), ...this.building(v)),
     );
     frame.foot.replaceChildren(...foot(v));
@@ -196,19 +195,10 @@ export class GrowDialog {
     }
   }
 
-  /** What is of the building itself: what a depot holds and takes, and the other lines of a normal window. */
+  /** What is of the building itself: the other lines of a normal window. */
   private building(v: GrowView): HTMLElement[] {
-    const { s, p, def } = v, act = (a: Parameters<HudHandlers["act"]>[0]) => this.on.act(a), depot = def.role === "depot";
-    const lines = [
-      // the settings of a depot show these lines already
-      ...(depot ? reserveBody(s, this.rules, this.say, p, def, this.storeSettings, act, capacityOf(def, p)) : []),
-      ...(depot && this.storeSettings ? [] : buildingExtras(s, this.rules, p, act)),
-      ...beastRows(s, this.rules, p, act),
-    ].filter((e) => !e.classList.contains("bx-level"));
-    if (!lines.length) return [];
-    return [
-      ...(depot ? [h("h3", {}, "Réserve ", h("button", { type: "button", class: "i2-grow-fix", dataset: { do: "settings" } }, this.storeSettings ? "Voir le contenu" : this.say("ui_settings")))] : []),
-      h("div", { class: "iso-skin i2-building i2-grow-own" }, ...lines),
-    ];
+    const { s, p } = v, act = (a: Parameters<HudHandlers["act"]>[0]) => this.on.act(a);
+    const lines = [...buildingExtras(s, this.rules, p, act), ...beastRows(s, this.rules, p, act)].filter((e) => !e.classList.contains("bx-level"));
+    return lines.length ? [h("div", { class: "iso-skin i2-building i2-grow-own" }, ...lines)] : [];
   }
 }

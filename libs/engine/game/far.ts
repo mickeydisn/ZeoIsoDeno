@@ -2,6 +2,7 @@
  * Far crowds: above `settings.nearCitizens` citizens, the workers of the posts far from the player are
  * not walked any more. Each one brings a full load every `loop` seconds (the time the walk would take).
  */
+import { roomFor as storeRoom } from "./stacks.ts";
 import type { Ctx } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { bestDepot, noDepotWhy } from "./jobs.ts";
@@ -89,7 +90,7 @@ export function stepFar(c: Ctx, cit: Citizen, dt: number, hooks: FarHooks): bool
     picked(c, ex.item, post.id);
   }
   const def = c.rules.builds.find((b) => b.id === depot.build);
-  const put = Math.min(depotRoom(depot, def), carry.n);
+  const put = Math.min(storeRoom(c.rules, depot, carry.id), carry.n);
   if (put > 0) {
     addTo(depot.store, carry.id, put);
     made(c, carry.id, put, post.id, false);

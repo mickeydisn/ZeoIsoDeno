@@ -6,6 +6,7 @@
  *  - `withFarm`      the world view of the page plus the planted plants and the game animals;
  *  - `stepNurseries` the nurseries put seeds in the ground (trees, wheat).
  */
+import { roomFor as storeRoom } from "./stacks.ts";
 import { extractorOf, levelSpeed } from "./levels.ts";
 import { createRng } from "../core/rng.ts";
 import { fieldPace } from "./weather.ts";
@@ -15,7 +16,7 @@ import { centerOf, tileKey } from "./graph.ts";
 import { tilesWithin, zoneAt } from "./zones.ts";
 import { count } from "./inventory.ts";
 import { givesItem, goneCode, harvestRuleFor, postRule, unlockOf } from "./rules.ts";
-import { addTo, amountOf, depotRoom } from "./walking.ts";
+import { addTo, amountOf } from "./walking.ts";
 import type { BuildDef, GameState, HarvestRule, Placed, Point, Rules, WorldView } from "./types.ts";
 
 /** Seconds before the plant at `key` is back, or null (never). Wild plants may follow `rule.wild`. */
@@ -141,7 +142,7 @@ export function seedsOf(c: Ctx, rule: HarvestRule) {
   if (!more) return;
   for (const p of c.s.placed) {
     const def = c.rules.builds.find((b) => b.id === p.build);
-    if (!p.built || def?.role !== "depot" || depotRoom(p, def) < more.n || !accepts(p, more.id)) continue;
+    if (!p.built || def?.role !== "depot" || storeRoom(c.rules, p, more.id) < more.n || !accepts(p, more.id)) continue;
     addTo(p.store, more.id, more.n);
     return;
   }

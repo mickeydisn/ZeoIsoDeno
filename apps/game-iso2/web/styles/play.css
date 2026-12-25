@@ -239,7 +239,7 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 
 /* a growing building (growDialog.ts) */
 .i2-dlg-body.i2-grow { container-type: inline-size; padding: 0; color: var(--i2-ink); }
-.i2-grow button:where(:not(.i2-grow-own *)) { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+.i2-grow button:where(:not(.i2-grow-own *, .i2-store *)) { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
 .i2-grow button:disabled { cursor: default; }
 .i2-grow h3 { margin: 0; padding: 10px 16px 6px; font-size: .9em; color: var(--i2-dim); }
 .i2-grow-failed { margin: 0 16px 10px; padding: 8px 10px; border-radius: 10px; background: #6b2d24; }
@@ -360,6 +360,33 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 }
 @container (max-width: 420px) {
   .i2-grow-tick > span { display: none; }
+}
+
+/* the inventory of a storage (storageBody.ts): fixed cells, nothing moves */
+.i2-store { container-type: inline-size; display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; }
+.i2-grow .i2-store { padding: 0 16px; }
+.i2-store-head { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.i2-store-fill, .i2-store-bar { border-radius: 4px; background: var(--i2-well); overflow: hidden; }
+.i2-store-fill { flex: none; height: 10px; }
+.i2-store-fill i, .i2-store-bar i { display: block; height: 100%; background: var(--i2-gold); }
+.i2-store-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 62px 56px 58px 36px 78px; gap: 6px; align-items: center; height: 32px; border-bottom: 1px solid var(--i2-well); white-space: nowrap; }
+.i2-store-row.out { color: var(--i2-red); }
+.i2-store button { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.i2-store button:disabled { opacity: .35; cursor: default; }
+.i2-store-pic { display: block; width: 24px; height: 24px; background: center / contain no-repeat; }
+.i2-store-name { overflow: hidden; text-overflow: ellipsis; }
+.i2-store-count { font-size: .85em; font-variant-numeric: tabular-nums; text-align: right; }
+.i2-store-bar { height: 6px; }
+.i2-store .i2-store-keep, .i2-store .i2-store-put { overflow: hidden; color: var(--i2-dim); font-size: .8em; }
+.i2-store-step { display: grid; grid-template-columns: 26px 26px 26px; align-items: center; text-align: center; }
+.i2-store .i2-store-step button { height: 26px; border-radius: 6px; background: var(--i2-raised); }
+.i2-store-note { min-height: 20px; margin: 0; color: var(--i2-dim); font-size: .87em; }
+.i2-store-add { display: flex; flex-wrap: wrap; gap: 4px; }
+.i2-store .i2-store-add button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: var(--i2-raised); }
+.i2-store .i2-store-add button.on { opacity: 1; box-shadow: inset 0 -2px 0 var(--i2-green-light); }
+@container (max-width: 460px) {
+  .i2-store-row { grid-template-columns: 26px minmax(0, 1fr) 54px 34px 32px 78px; gap: 4px; }
+  .i2-store-bar { display: none; }
 }
 
 /* a building that can grow */

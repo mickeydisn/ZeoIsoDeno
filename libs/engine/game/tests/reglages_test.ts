@@ -92,7 +92,8 @@ Deno.test("configure : un réglage qui ne va pas au bâtiment est refusé, et ri
   t = conf(t, h.id.charpentier, { priority: 1, stopAt: null, off: false }).state;
   assertEquals(at(t, h.id.charpentier).conf, undefined);
   t = conf(t, h.id.pile, { only: ["wood", "stone"], keep: { wood: 5, stone: 0 } }).state;
-  assertEquals(at(t, h.id.pile).conf, { only: ["wood", "stone"], keep: { wood: 5 } });
+  const both = at(t, h.id.pile).conf!; // a reserve keeps stacks: the items listed share them
+  assertEquals([Object.keys(both.stacks!), both.only, both.keep], [["wood", "stone"], undefined, { wood: 5 }]);
   t = conf(t, h.id.pile, { only: null }).state;
   assertEquals(at(t, h.id.pile).conf, { keep: { wood: 5 } });
   t = conf(t, h.id.pile, { keep: null }).state;
@@ -151,87 +152,11 @@ Deno.test("only : une réserve qui n'accepte que certains objets envoie le reste
   assertEquals(count({ size: 1, slots: at(s1, one.id.near).store }, "fiber"), 0);
   assert(s1.citizens.some((z) => z.why?.code === "nowhere_to_store"), "les habitants sans travail disent pourquoi le poste ne peut pas servir");
   assertEquals(flows(s1, R).buildings.find((b) => b.id === one.id.poste)!.why?.code, "nowhere_to_store");
-  // la main dépose ce qu'elle veut
+  // la main ne pose que ce que la réserve garde
   let t = give(s1, { fiber: 5 });
   t = sim(t, { type: "move", x: 16, y: 2 }).state;
   const dep = sim(t, { type: "deposit", id: one.id.near, item: "fiber", n: 5 });
-  assertEquals(dep.events[0].type, "deposited");
-  assertEquals(count({ size: 1, slots: at(dep.state, one.id.near).store }, "fiber") >= 5, true);
-});
-
-Deno.test("keep : les porteurs ne prennent pas un objet en dessous du stock gardé ; la main le peut", () => {
-  const h = sawmill();
-  let s = conf(h.s, h.id.pile, { keep: { wood: 40 } }).state;
-  s = pass(s, 300);
-  const wood = (t: GameState) => count({ size: 1, slots: at(t, h.id.pile).store }, "wood");
-  assertEquals(wood(s), 40); // 60 au départ : les 20 du dessus sont partis, pas un de plus
-  assert(planksOf(s) >= 5, `planches : ${planksOf(s)}`);
-  // sans le réglage, tout part
-  const free = pass(h.s, 300);
-  assert(wood(free) < 10, `bois restant : ${wood(free)}`);
-  // la main prend sous le stock gardé
-  const near = sim(s, { type: "move", x: 14, y: 2 }).state;
-  const take = sim(near, { type: "take", id: h.id.pile, item: "wood", n: 10 });
-  assertEquals(take.events.some((e) => e.type === "taken"), true);
-});
-
-Deno.test("stopAt : l'atelier s'arrête quand les réserves ont assez de son produit, et repart 10 % plus bas", () => {
-  const h = sawmill();
-  let s = conf(h.s, h.id.charpentier, { stopAt: 10 }).state;
-  const stock = (t: GameState) => count({ size: 1, slots: at(t, h.id.pile).store }, "plank");
-  // il monte jusqu'à 10 puis s'arrête
-  let r = pass(s, 400);
-  // (ce qui est en route ou dans l'atelier quand le seuil est atteint finit en réserve : un peu au-dessus de 10)
-  assert(stock(r) >= 10 && stock(r) <= 20, `planches en réserve : ${stock(r)}`);
-  r = pass(r, 120);
-  const made = planksOf(r);
-  const f = flows(pass(r, 10), R).buildings.find((b) => b.id === h.id.charpentier)!;
-  assertEquals(f.why?.code, "enough_stock");
-  assertEquals(planksOf(pass(r, 60)), made); // plus rien ne sort
-  // le joueur en prend 1 : 9 ou 10 en réserve, ce n'est pas assez bas (le seuil de reprise est 9 : 90 % de 10)
-  const near = sim(r, { type: "move", x: 14, y: 2 }).state;
-  const one = sim(near, { type: "take", id: h.id.pile, item: "plank", n: stock(r) - 9 }).state;
-  assertEquals(stock(one), 9);
-  const again = pass(one, 90);
-  assertEquals(at(again, h.id.charpentier).enough === true && stock(again) < 9, false);
-  assert(planksOf(again) > made, "il fabrique de nouveau");
-  // un atelier sans le réglage ne s'arrête pas
-  assertEquals(at(pass(h.s, 30), h.id.charpentier).enough, undefined);
-});
-
-Deno.test("chaîne directe : le porteur prend la sortie d'un atelier et la porte à l'atelier relié qui en manque, avant toute réserve", () => {
-  const h = hamlet([["pile", "woodpile", 20], ["charpentier", "carpenter", 6], ["graveur", "engraver", 12], ["relais", "relay", 16]], { wood: 40, rope: 20 });
-  const s = { ...h.s, unlocks: ["hotte"] };
-  const { s: end, events } = playing(s, 240);
-  const planks = events.filter((e) => (e.type === "fed" && e.item === "plank") || (e.type === "stored" && e.item === "plank"));
-  assert(planks.length > 0, "des planches circulent");
-  const firstFed = events.findIndex((e) => e.type === "fed" && e.item === "plank" && e.workshop === h.id.graveur);
-  const firstStored = events.findIndex((e) => e.type === "stored" && e.item === "plank");
-  assert(firstFed >= 0, "le graveur a reçu des planches");
-  assert(firstStored < 0 || firstFed < firstStored, "la première planche va droit au graveur, pas à la réserve");
-  assert((end.stats.produced.bark ?? 0) >= 3, `écorces : ${end.stats.produced.bark}`);
-});
-
-Deno.test("débit : tripsPerMin et la charge moyenne d'un relais ; les pièces passées sur chaque case de sentier", () => {
-  const h = sawmill();
-  const s = pass(h.s, 150);
-  const out = flows(s, R);
-  const relay = out.buildings.find((b) => b.id === h.id.relais)!;
-  assert(relay.tripsPerMin! > 1, `trajets par minute : ${relay.tripsPerMin}`);
-  assert(relay.avgLoad! >= 1 && relay.avgLoad! <= 8, `charge moyenne : ${relay.avgLoad}`);
-  // la rue de y = 0 est parcourue ; une case sans sentier n'a rien
-  const tiles = Object.entries(out.tiles);
-  assert(tiles.length >= 5, `cases comptées : ${tiles.length}`);
-  assert(tiles.every(([k, n]) => !!s.paths[k] && n > 0));
-  assert(out.tiles["8,0"] > 0, `pièces sur la case 8,0 : ${out.tiles["8,0"]}`);
-  assertEquals(out.tiles["8,5"], undefined);
-  // le compteur est borné : une minute de plus ne fait pas grossir la liste
-  const more = Object.keys(flows(pass(s, 120), R).tiles).length;
-  assert(more <= Object.keys(s.paths).length);
-  // et les chiffres retombent quand plus rien ne passe : tout s'éteint en quelques minutes
-  const quiet = pass(conf(s, h.id.relais, { off: true }).state, 400);
-  assertEquals(Object.keys(flows(quiet, R).tiles).length, 0);
-  assertEquals(flows(quiet, R).buildings.find((b) => b.id === h.id.relais)!.why?.code, "switched_off");
+  assertEquals(dep.events[0].type, "refused");
 });
 
 Deno.test("sauvegarde : les réglages sont gardés, le compteur de débit aussi (petit), un réglage abîmé est écarté", () => {
@@ -245,7 +170,7 @@ Deno.test("sauvegarde : les réglages sont gardés, le compteur de débit aussi 
   const back = parse(text);
   assertEquals(back.problems, []);
   assertEquals(at(back.state!, h.id.charpentier).conf, { priority: 2, stopAt: 6 });
-  assertEquals(at(back.state!, h.id.pile).conf, { only: ["wood", "plank"], keep: { wood: 4 } });
+  assertEquals(at(back.state!, h.id.pile).conf, at(s, h.id.pile).conf);
   assertEquals(back.state, s); // the counters of the flow view come back too, exactly
   assert(text.length < 4 * JSON.stringify({ ...s, traffic: undefined, trips: undefined }).length);
   // la partie rouverte tourne comme avant

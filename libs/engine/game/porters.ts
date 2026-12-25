@@ -14,6 +14,7 @@
  * A carrier takes the load of the `carry` rule (the hotte, the wheelbarrow make it bigger).
  * Everything goes along the path tiles: no path, no trip.
  */
+import { roomFor as storeRoom } from "./stacks.ts";
 import { growMissing } from "./growing.ts";
 import { intakeOf, tableBuilds, tickedBuilds } from "./tableWork.ts";
 import { haulOf } from "./herds.ts";
@@ -147,7 +148,7 @@ function atDepot(c: Ctx, cit: Citizen, depot: Placed) {
   const def = buildOf(c.rules, depot.build)!;
   const carry = cit.carry;
   if (carry) {
-    const put = Math.min(depotRoom(depot, def), carry.n);
+    const put = Math.min(storeRoom(c.rules, depot, carry.id), carry.n);
     if (put <= 0) return cannotStore(c, cit, depot);
     addTo(depot.store, carry.id, put);
     recordTrip(c.s, cit.job!, put);
@@ -193,7 +194,7 @@ function goBack(c: Ctx, cit: Citizen, at: number): boolean {
   const carry = cit.carry;
   const from = cit.from === undefined ? undefined : placedOf(c.s, cit.from);
   if (!carry || !from || from.id === at) return false;
-  if (isDepot(c, from) && accepts(from, carry.id) && freeRoom(c, from) > 0 && go(c, cit, "toStore", at, from.id)) {
+  if (isDepot(c, from) && accepts(from, carry.id) && freeRoom(c, from, carry.id) > 0 && go(c, cit, "toStore", at, from.id)) {
     cit.depot = from.id;
     cit.why = null;
     delete cit.stuck;
@@ -214,7 +215,7 @@ function goBack(c: Ctx, cit: Citizen, at: number): boolean {
  */
 function roomLeft(c: Ctx, self: Citizen, item: string | undefined, from: number): number {
   let room = 0;
-  for (const d of c.s.placed) if (isDepot(c, d) && (item === undefined || accepts(d, item)) && distanceBetween(c, from, d.id) !== Infinity) room += freeRoom(c, d);
+  for (const d of c.s.placed) if (isDepot(c, d) && (item === undefined || accepts(d, item)) && distanceBetween(c, from, d.id) !== Infinity) room += freeRoom(c, d, item);
   for (const z of carriers(c.s)) {
     if (z === self || !z.trip || z.trip.source !== null || z.carry) continue;
     const w = placedOf(c.s, z.trip.work);
@@ -224,11 +225,12 @@ function roomLeft(c: Ctx, self: Citizen, item: string | undefined, from: number)
   return room;
 }
 
-/** The room of a reserve, less what carriers on their way to it already hold. */
-function freeRoom(c: Ctx, d: Placed): number {
-  let room = depotRoom(d, buildOf(c.rules, d.build));
-  for (const z of carriers(c.s)) if (z.phase === "toStore" && z.depot === d.id && z.carry) room -= z.carry.n;
-  return room;
+/** The room of a reserve (for `item`), less what carriers on their way to it already hold. */
+function freeRoom(c: Ctx, d: Placed, item?: string): number {
+  const coming = carriers(c.s).filter((z) => z.phase === "toStore" && z.depot === d.id && z.carry).map((z) => z.carry!);
+  const sum = (list: { n: number }[]) => list.reduce((n, x) => n + x.n, 0);
+  const room = depotRoom(d, buildOf(c.rules, d.build)) - sum(coming);
+  return item === undefined ? room : Math.min(room, storeRoom(c.rules, d, item) - sum(coming.filter((x) => x.id === item)));
 }
 
 // ---------- at a workshop ----------
@@ -315,7 +317,7 @@ function bestStoreDepot(c: Ctx, from: number, _at: number, item?: string): Place
   let best: Placed | null = null;
   let bestLen = Infinity;
   for (const d of c.s.placed) {
-    if (!isDepot(c, d) || freeRoom(c, d) <= 0) continue;
+    if (!isDepot(c, d) || freeRoom(c, d, item) <= 0) continue;
     if (item !== undefined && !accepts(d, item)) continue; // a reserve set to take other things only
     const len = distanceBetween(c, from, d.id);
     if (len < bestLen) {

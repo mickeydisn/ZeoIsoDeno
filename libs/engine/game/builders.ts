@@ -4,11 +4,13 @@
  * (phases fetch, then haul); the player can also bring them by working on the site.
  * Once everything is there, the site is built like any other.
  */
+import { roomFor as storeRoom } from "./stacks.ts";
+import { accepts } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { count, remove } from "./inventory.ts";
 import { centerOf } from "./graph.ts";
 import { used } from "./stats.ts";
-import { addTo, amountOf, carryOf, depotRoom, goTo, placedOf, release, routeBetween, takeFrom, walk } from "./walking.ts";
+import { addTo, amountOf, carryOf, goTo, placedOf, release, routeBetween, takeFrom, walk } from "./walking.ts";
 import type { Citizen, Placed, Point } from "./types.ts";
 
 /** How far (tiles, straight line) a builder goes when no path leads there. */
@@ -55,7 +57,8 @@ export function findHaul(c: Ctx, cit: Citizen): boolean {
 function giveBack(c: Ctx, cit: Citizen) {
   const carry = cit.carry;
   if (carry && carry.n > 0) {
-    const depot = depotsOf(c).find((p) => depotRoom(p, c.rules.builds.find((b) => b.id === p.build)) >= carry.n) ?? depotsOf(c)[0];
+    // none takes it all: it goes back all the same, in excess, rather than be lost
+    const depot = depotsOf(c).find((p) => storeRoom(c.rules, p, carry.id) >= carry.n) ?? depotsOf(c).find((p) => accepts(p, carry.id)) ?? depotsOf(c)[0];
     if (depot) addTo(depot.store, carry.id, carry.n);
     cit.carry = null;
   }
