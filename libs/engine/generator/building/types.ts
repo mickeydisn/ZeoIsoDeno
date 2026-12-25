@@ -160,6 +160,11 @@ export interface BuildingConfig {
    * the result with the fewest (`generateWithRetries` in place.ts). Recipe layouts set it.
    */
   retryUnresolved?: number;
+  /**
+   * Growing buildings (grow/): a block part holds at most this many units; the next one starts a new block, and every
+   * block and lodge stands alone, a path all round. Absent: blocks grow on and may touch a neighbour of their part.
+   */
+  blockUnits?: number;
   /** Config format version (2 = phases). */
   version?: number;
   /** Run in order after the start tile. */

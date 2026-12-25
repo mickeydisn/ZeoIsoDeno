@@ -23,7 +23,7 @@ const J = JSON.stringify;
 /** What makes two graphs the same: all but texts, phases and weights (a building has its own). */
 const graphKey = (g: BuildingGraph): string => {
   const bare = (t: BuildingGraph["listFaceKey"][number]) => ({ ...t, weight: 0 });
-  return J([g.startTileOptions.map(bare), g.listFaceKey.map(bare), g.faceLinks, g.edgeFactor, g.disabledFaceLinks ?? [], g.retryUnresolved ?? null, g.layerColor, g.edgeColor]);
+  return J([g.startTileOptions.map(bare), g.listFaceKey.map(bare), g.faceLinks, g.edgeFactor, g.disabledFaceLinks ?? [], g.retryUnresolved ?? null, g.blockUnits ?? null, g.layerColor, g.edgeColor]);
 };
 
 const drawn = (t: TileDef, turn: number): KitPiece => ({

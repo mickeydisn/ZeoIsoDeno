@@ -190,5 +190,6 @@
     ["smelterSign_eq", "smelterSign_eq"],
     ["X", "smelterSign_out"]
   ],
-  "retryUnresolved": 3
+  "retryUnresolved": 3,
+  "blockUnits": 2
 }

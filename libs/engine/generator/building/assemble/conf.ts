@@ -87,6 +87,7 @@ export function graphOf(cfg: BuildingConfig): BuildingGraph {
   };
   if (cfg.disabledFaceLinks?.length) g.disabledFaceLinks = cfg.disabledFaceLinks;
   if (cfg.retryUnresolved !== undefined) g.retryUnresolved = cfg.retryUnresolved;
+  if (cfg.blockUnits !== undefined) g.blockUnits = cfg.blockUnits;
   return structuredClone(g);
 }
 
@@ -132,6 +133,7 @@ export function checkGraph(raw: unknown): Checked<BuildingGraph> {
   };
   if (src.disabledFaceLinks !== undefined) conf.disabledFaceLinks = links(src.disabledFaceLinks, "disabledFaceLinks");
   if (src.retryUnresolved !== undefined) conf.retryUnresolved = r.num(src.retryUnresolved, "retryUnresolved");
+  if (src.blockUnits !== undefined) conf.blockUnits = r.num(src.blockUnits, "blockUnits", 1);
   return { conf, problems: r.problems };
 }
 

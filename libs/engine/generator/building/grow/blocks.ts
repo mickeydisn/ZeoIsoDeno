@@ -56,20 +56,22 @@ const square = (x: number, y: number) => [key(x, y), key(x + 1, y), key(x, y + 1
 export interface BlockRoom {
   /** The cells of this part. */
   own: ReadonlySet<string>;
-  /** May a tile of this part go on this free place (not blocked, nothing grown, no other part beside)? */
-  free: (x: number, y: number) => boolean;
+  /** May a tile of this part go on this free place, as part of `block` (null: a new one)? */
+  free: (x: number, y: number, block: ReadonlySet<string> | null) => boolean;
+  /** Tiles a block holds at most (none: as it comes). */
+  most?: number;
   /** How good a set of new cells is. */
   worth: (added: Spot[], block: ReadonlySet<string> | null) => number;
 }
 
 /** The cells one unit adds: beside a block of its part when it can, else a new block. Best first. */
-export function blockMoves({ own, free, worth }: BlockRoom, around: readonly [number, number][]): Spot[][] {
+export function blockMoves({ own, free, worth, most = Infinity }: BlockRoom, around: readonly [number, number][]): Spot[][] {
   const extend: { cells: Spot[]; v: number }[] = [], fresh: { cells: Spot[]; v: number }[] = [];
   const blocks = blocksOf(own);
   /** Free, and beside no other block of this part than `block` (two blocks do not run into one). */
   const fits = (k: string, block: Set<string> | null) => {
     const { x, y } = spot(k);
-    return !own.has(k) && free(x, y) && SIDES.every(([dx, dy]) => !own.has(key(x + dx, y + dy)) || !!block?.has(key(x + dx, y + dy)));
+    return !own.has(k) && free(x, y, block) && SIDES.every(([dx, dy]) => !own.has(key(x + dx, y + dy)) || !!block?.has(key(x + dx, y + dy)));
   };
   for (const block of blocks) {
     const seen = new Set<string>();
@@ -78,7 +80,7 @@ export function blockMoves({ own, free, worth }: BlockRoom, around: readonly [nu
       const { x, y } = spot(k);
       for (const [dx, dy] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) {
         const add = square(x + dx, y + dy).filter((c) => !block.has(c));
-        if (add.length !== (block.size === 1 ? 3 : 2) || seen.has(add.join()) || !add.every((c) => fits(c, block))) continue;
+        if (add.length !== (block.size === 1 ? 3 : 2) || block.size + add.length > most || seen.has(add.join()) || !add.every((c) => fits(c, block))) continue;
         seen.add(add.join());
         const cells = add.map(spot);
         extend.push({ cells, v: worth(cells, block) });

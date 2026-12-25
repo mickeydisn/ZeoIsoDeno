@@ -42,6 +42,7 @@ export function graphConfig(id: string, graph: BuildingGraph, growth?: BuildingR
   };
   if (g.disabledFaceLinks) cfg.disabledFaceLinks = g.disabledFaceLinks;
   if (g.retryUnresolved !== undefined) cfg.retryUnresolved = g.retryUnresolved;
+  if (g.blockUnits !== undefined) cfg.blockUnits = g.blockUnits;
   return normalizeConfig(cfg);
 }
 
