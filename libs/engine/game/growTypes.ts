@@ -20,8 +20,6 @@ export interface GrowWork {
   build: string;
   /** Per further unit: tiles added to the radius of a post. */
   radius?: number;
-  /** Per further unit: workers added. */
-  places?: number;
   /** Per further unit: 0.25 = 25 % faster. */
   speed?: number;
 }
@@ -34,8 +32,9 @@ export interface GrowPart {
   n: number;
   /** What the further units add, in all (from the kind's `gives.work`, kept up to date). */
   radius?: number;
-  places?: number;
   speed?: number;
+  /** People the whole building may have at work, over all its parts (1, and one per worker unit). */
+  crew?: number;
 }
 
 /** One kind of growth offered by a build: a grow phase of its config, with a price. In the rules, `BuildDef.grows.kinds`. */
@@ -56,7 +55,9 @@ export interface GrowKind {
   /** The research that opens it (absent: open with the build). */
   unlock?: string;
   /** What one unit gives. */
-  gives?: { beds?: number; capacity?: number; work?: GrowWork };
+  gives?: { beds?: number; capacity?: number; work?: GrowWork; workers?: number };
+  /** Each further unit of this kind costs this much more of `cost` (0.15: +15 % for the second, +30 % for the third). */
+  dearer?: number;
 }
 
 /**

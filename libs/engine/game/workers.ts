@@ -484,9 +484,8 @@ function backSeconds(c: Ctx, cit: Citizen, post: Placed): number {
 }
 
 /** The plants in reach of the post that give the post's item and are alive (the nearest first, then by place). */
-function plantsOf(c: Ctx, post: Placed, ex: ExtractorDef) {
-  const s = c.s;
-  const mid = centerOf(post); // a big post (3 x 3) takes from the plants around its middle
+function plantsOf(c: Ctx, post: Placed, ex: ExtractorDef, mid: Point = centerOf(post)) {
+  const s = c.s; // (`mid`: a big post, 3 x 3, takes from the plants around its middle)
   const alive: { x: number; y: number; d: number; n: number; regrow: number | null; rule: HarvestRule }[] = [];
   let coming = false;
   for (const pl of c.view?.near?.(mid.x, mid.y, ex.radius) ?? []) {
@@ -509,15 +508,29 @@ function plantsOf(c: Ctx, post: Placed, ex: ExtractorDef) {
  */
 function pickPlant(c: Ctx, post: Placed, ex: ExtractorDef, cit: Citizen) {
   const taken = new Set(c.s.citizens.filter((z) => z !== cit && z.target).map((z) => tileKey(z.target!.x, z.target!.y)));
-  const { alive, coming } = plantsOf(c, post, ex);
-  const free = alive.find((p) => !taken.has(tileKey(p.x, p.y)));
+  // a part that reaches far is searched ring by ring (the near plants first, most walks are short), and nobody
+  // walks across water to a plant beyond the reach of a single post
+  const own = post.part ? buildOf(c.rules, post.build)!.extractor!.radius : ex.radius, mid = centerOf(post);
+  const dry = (p: Point) => !post.part || !c.view?.water || Math.hypot(p.x - mid.x, p.y - mid.y) <= own ||
+    !c.view.water(Array.from({ length: Math.ceil(Math.hypot(p.x - mid.x, p.y - mid.y)) }, (_, i, ) => {
+      const t = (i + 1) / Math.ceil(Math.hypot(p.x - mid.x, p.y - mid.y));
+      return { x: Math.round(mid.x + (p.x - mid.x) * t), y: Math.round(mid.y + (p.y - mid.y) * t) };
+    })).length;
+  let alive: ReturnType<typeof plantsOf>["alive"] = [], coming = false, free: typeof alive[number] | undefined;
+  for (let radius = Math.min(own, ex.radius);; radius = Math.min(radius * 2, ex.radius)) {
+    ({ alive, coming } = plantsOf(c, post, { ...ex, radius }));
+    free = alive.find((p) => !taken.has(tileKey(p.x, p.y)) && dry(p));
+    if (free || radius >= ex.radius) break;
+  }
   if (free) return free;
   return alive.length || coming || seedComing(c, centerOf(post), ex.radius, ex.item) ? "regrow" as const : "gone" as const; // (all alive ones are being cut by others: wait)
 }
 
 /** Takes one piece from the plant at `at` (false: it is gone; "more": it still has pieces). The plant disappears once all its pieces are taken. */
 function takeAt(c: Ctx, post: Placed, ex: ExtractorDef, at: Point): false | "more" | "last" {
-  const best = plantsOf(c, post, ex).alive.find((p) => p.x === at.x && p.y === at.y);
+  // a part that reaches far looks at that one tile, not at all it reaches again
+  const mid = post.part ? at : centerOf(post);
+  const best = plantsOf(c, post, post.part ? { ...ex, radius: 0 } : ex, mid).alive.find((p) => p.x === at.x && p.y === at.y);
   if (!best) return false;
   const s = c.s;
   const key = tileKey(best.x, best.y);

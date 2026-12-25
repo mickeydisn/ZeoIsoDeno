@@ -429,8 +429,8 @@ function extras(src: CardSource, n: GraphNode, game: Obj): Section[] {
     const flows = (kinds as Obj[]).map((k): Flow => {
       const gives = obj(k.gives);
       const work = obj(gives?.work);
-      const more = work ? [work.radius ? `+${num(work.radius)} tiles of reach` : "", work.places ? `+${num(work.places)} worker` : "", work.speed ? `${percent(work.speed)} faster` : ""].filter(Boolean).join(", ") : "";
-      const note = [work ? `works as ${nameOf(src.graph.byId.get(`build:${work.build}`)!)}${more ? `; each further one ${more}` : ""}` : "", gives?.beds ? `+${num(gives.beds)} beds` : "", gives?.capacity ? `+${num(gives.capacity)} pieces stored` : ""].filter(Boolean).join(", ");
+      const more = work ? [work.radius ? `+${num(work.radius)} tiles of reach` : "", work.speed ? `${percent(work.speed)} faster` : ""].filter(Boolean).join(", ") : "";
+      const note = [gives?.workers ? `+${num(gives.workers)} worker for the building` : "", typeof k.dearer === "number" && k.dearer > 0 ? `each further one ${percent(k.dearer)} dearer` : "", work ? `works as ${nameOf(src.graph.byId.get(`build:${work.build}`)!)}${more ? `; each further one ${more}` : ""}` : "", gives?.beds ? `+${num(gives.beds)} beds` : "", gives?.capacity ? `+${num(gives.capacity)} pieces stored` : ""].filter(Boolean).join(", ");
       const flow: Flow = { id: n.id, name: String(k.name), inputs: stacks(src, k.cost), outputs: [{ name: `1 ${k.name}`, ...(note ? { note } : {}) }] };
       if (typeof k.seconds === "number") flow.seconds = k.seconds;
       if (k.unlock) flow.needs = rel(src, `unlock:${k.unlock}`);

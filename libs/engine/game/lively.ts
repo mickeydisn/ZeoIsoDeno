@@ -8,7 +8,7 @@
  *   4. a post far away that has a home beside it with an empty bed: somebody without work moves there;
  *   5. else a walk in the village by day, from one door to another.
  */
-import { crewOf, isOff, placesOf } from "./conf.ts";
+import { crewOf, isOff, placesOf, sharedRoom } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
 import { phaseOf } from "./clock.ts";
 import { centerOf } from "./graph.ts";
@@ -30,7 +30,7 @@ function sparePlaces(c: Ctx): Placed[] {
   return jobsOf(c).filter((p) => {
     if (p.conf?.crew !== undefined || p.empty) return false;
     const crew = crewOf(c.s, p);
-    return crew.length > 0 && crew.length < placesOf(buildOf(c.rules, p.build)!, p) && !crew.some((z) => z.why);
+    return crew.length > 0 && crew.length < placesOf(buildOf(c.rules, p.build)!, p) && !crew.some((z) => z.why) && sharedRoom(c.s, p) > 0;
   });
 }
 

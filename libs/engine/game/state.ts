@@ -45,7 +45,7 @@ import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from
 import { supplyAround } from "./supply.ts";
 import { made, prune, unused, used } from "./stats.ts";
 import { extractorOf } from "./levels.ts";
-import { applyConf, crewOf, isOff, placesOf, pruneFlow, wantedOf } from "./conf.ts";
+import { applyConf, crewOf, isOff, placesOf, pruneFlow, sharedRoom, wantedOf } from "./conf.ts";
 import { takesHands } from "./handHelp.ts";
 import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
 import { amountOf, fedEffect, fedFactor, release } from "./walking.ts";
@@ -810,6 +810,9 @@ function assign(c: Ctx, id: number, postId: number) {
   if (!cit || !post || !def || !post.built || placesOf(def, post) < 1 || isOff(post)) throw new Refusal("unknown");
   const crew = crewOf(s, post).filter((z) => z !== cit);
   if (crew.length >= placesOf(def, post)) throw new Refusal("post_full", { build: def.name, n: placesOf(def, post) });
+  // one already at work in another part of the same building moves: it takes no new place
+  const moves = cit.job !== null && post.part !== undefined && placedOf(s, cit.job)?.part?.of === post.part.of;
+  if (cit.job !== post.id && !moves && sharedRoom(s, post) <= 0) throw new Refusal("post_full", { build: def.name, n: post.part!.crew ?? 1 });
   if (!route(s, cit.home, post.id, rules, c.view)) throw new Refusal("no_path_home", { build: def.name });
   if (cit.job !== null && cit.job !== post.id) release(c, cit);
   if (cit.job !== post.id) {
@@ -820,7 +823,7 @@ function assign(c: Ctx, id: number, postId: number) {
   cit.pinned = true;
   // one more person is wanted here now (the crew the player asked for may be smaller)
   if (crewOf(s, post).length > wantedOf(def, post)) {
-    const normal = def.role === "relay" ? placesOf(def, post) : Math.min(1 + (post.part?.places ?? 0), placesOf(def, post));
+    const normal = def.role === "relay" || post.part ? placesOf(def, post) : Math.min(1, placesOf(def, post));
     const crewNow = crewOf(s, post).length;
     if (crewNow === normal) delete post.conf?.crew;
     else (post.conf ??= {}).crew = crewNow;

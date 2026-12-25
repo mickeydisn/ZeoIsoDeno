@@ -13,7 +13,7 @@ import { centerOf, newGraphIndex, route, tileKey } from "./graph.ts";
 import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rules.ts";
 import { POCKET } from "./nourriture.ts";
 import { perMinute } from "./stats.ts";
-import { placesOf, trafficAt, wantedOf } from "./conf.ts";
+import { placesOf, sharedRoom, trafficAt, wantedOf } from "./conf.ts";
 import { type BeltFlow, beltFlows, generatorWhy, jamWhy, nextVein } from "./flowsMachines.ts";
 import { powerWhy } from "./power.ts";
 import { robotsOf } from "./robots.ts";
@@ -165,7 +165,7 @@ function buildingFlow(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn, v
   const next = def?.extractor?.vein && p.built && view?.near ? nextVein(s, rules, p, extractorOf(def, p)!, view) : null;
   const f: BuildingFlow = { ...core, ...(warn ? { why: warn } : {}), ...(next ? { next } : {}) };
   if (!def || !p.built || placesOf(def, p) < 1) return f;
-  const workers = s.citizens.filter((z) => z.job === p.id).length, wanted = wantedOf(def, p);
+  const workers = s.citizens.filter((z) => z.job === p.id).length, wanted = Math.min(wantedOf(def, p), workers + sharedRoom(s, p));
   const out: BuildingFlow = { ...f, workers, wanted };
   if (wanted > workers && !p.conf?.off && s.citizens.length > 0 && s.citizens.every((z) => z.job !== null)) {
     // nobody is free to come: with nobody at work the building stops, with someone it goes on slower than wanted

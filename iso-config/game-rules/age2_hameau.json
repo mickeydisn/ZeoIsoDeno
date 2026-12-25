@@ -982,10 +982,10 @@
         "max": 24,
         "reach": 12,
         "tiers": [
-          { "upTo": 3, "most": { "yard": 3, "rooms": 1, "wing": 0 } },
-          { "upTo": 8, "most": { "yard": 5, "rooms": 4, "wing": 2 } },
-          { "upTo": 16, "most": { "yard": 7, "rooms": 8, "wing": 5 } },
-          { "upTo": 24, "most": { "yard": 10, "rooms": 12, "wing": 8 } }
+          { "upTo": 3, "most": { "yard": 3, "rooms": 1, "wing": 0, "tall": 0 } },
+          { "upTo": 8, "most": { "yard": 5, "rooms": 4, "wing": 2, "tall": 0 } },
+          { "upTo": 16, "most": { "yard": 8, "rooms": 7, "wing": 4, "tall": 1 } },
+          { "upTo": 24, "most": { "yard": 12, "rooms": 10, "wing": 5, "tall": 3 } }
         ],
         "kinds": [
           {
@@ -995,7 +995,7 @@
             "target": "FP",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 4,
+            "steps": 6,
             "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 2 }],
             "seconds": 8
           },
@@ -1022,6 +1022,18 @@
             "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 2 }],
             "seconds": 30,
             "gives": { "beds": 2 }
+          },
+          {
+            "id": "tall",
+            "name": "Grand étage",
+            "text": "Une tour de trois niveaux : 3 lits de plus.",
+            "target": "H3",
+            "bias": "contain",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 12 }, { "id": "cutstone", "n": 4 }],
+            "seconds": 60,
+            "gives": { "beds": 3 }
           }
         ]
       }
@@ -1037,13 +1049,14 @@
       "cost": [{ "id": "wood", "n": 10 }, { "id": "stone", "n": 6 }],
       "grows": {
         "config": "grow_craft2",
-        "max": 24,
-        "reach": 12,
+        "max": 32,
+        "reach": 16,
         "tiers": [
           {
             "upTo": 3,
             "most": {
               "yard": 3,
+              "worker": 1,
               "carpenter": 1,
               "ropewalk": 1,
               "stonecutter": 1,
@@ -1060,6 +1073,7 @@
             "upTo": 8,
             "most": {
               "yard": 5,
+              "worker": 2,
               "carpenter": 2,
               "ropewalk": 2,
               "stonecutter": 2,
@@ -1070,12 +1084,30 @@
               "tarpit": 2,
               "smelter": 2
             },
-            "working": 5
+            "working": 4
           },
           {
             "upTo": 16,
             "most": {
               "yard": 7,
+              "worker": 3,
+              "carpenter": 2,
+              "ropewalk": 2,
+              "stonecutter": 2,
+              "engraver": 2,
+              "loom": 2,
+              "kiln": 2,
+              "grinder": 2,
+              "tarpit": 2,
+              "smelter": 2
+            },
+            "working": 9
+          },
+          {
+            "upTo": 24,
+            "most": {
+              "yard": 10,
+              "worker": 6,
               "carpenter": 3,
               "ropewalk": 3,
               "stonecutter": 3,
@@ -1086,12 +1118,13 @@
               "tarpit": 3,
               "smelter": 3
             },
-            "working": 11
+            "working": 12
           },
           {
-            "upTo": 24,
+            "upTo": 32,
             "most": {
-              "yard": 10,
+              "yard": 14,
+              "worker": 9,
               "carpenter": 4,
               "ropewalk": 4,
               "stonecutter": 4,
@@ -1102,7 +1135,7 @@
               "tarpit": 4,
               "smelter": 4
             },
-            "working": 18
+            "working": 15
           }
         ],
         "kinds": [
@@ -1114,126 +1147,138 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 4,
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }],
+            "cost": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 1 }],
             "seconds": 6
+          },
+          {
+            "id": "worker",
+            "name": "Travailleurs",
+            "text": "Une tuile pour un travailleur : une personne de plus au travail dans le bâtiment.",
+            "target": "worker",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 1 }],
+            "seconds": 8,
+            "gives": { "workers": 1 }
           },
           {
             "id": "carpenter",
             "name": "Charpentier",
-            "text": "Charpentier : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "text": "Charpentier : chaque agrandissement donne 25 % de vitesse en plus.",
             "target": "carpenter",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "wood", "n": 12 }, { "id": "rope", "n": 3 }],
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 7 }, { "id": "rope", "n": 2 }],
             "seconds": 12,
-            "gives": { "work": { "build": "carpenter", "places": 1, "speed": 0.25 } }
+            "gives": { "work": { "build": "carpenter", "speed": 0.25 } }
           },
           {
             "id": "ropewalk",
             "name": "Cordier",
-            "text": "Cordier : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "text": "Cordier : chaque agrandissement donne 25 % de vitesse en plus.",
             "target": "ropewalk",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "wood", "n": 9 }, { "id": "stone", "n": 5 }],
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 6 }, { "id": "stone", "n": 3 }],
             "seconds": 12,
-            "gives": { "work": { "build": "ropewalk", "places": 1, "speed": 0.25 } }
+            "gives": { "work": { "build": "ropewalk", "speed": 0.25 } }
           },
           {
             "id": "stonecutter",
             "name": "Tailleur de pierre",
-            "text": "Tailleur de pierre : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "text": "Tailleur de pierre : chaque agrandissement donne 25 % de vitesse en plus.",
             "target": "stonecutter",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "plank", "n": 8 }, { "id": "stone", "n": 5 }],
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 5 }, { "id": "stone", "n": 3 }],
             "seconds": 12,
-            "gives": { "work": { "build": "stonecutter", "places": 1, "speed": 0.25 } }
+            "gives": { "work": { "build": "stonecutter", "speed": 0.25 } }
           },
           {
             "id": "engraver",
             "name": "Préparateur",
-            "text": "Préparateur : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "text": "Préparateur : chaque agrandissement donne 25 % de vitesse en plus.",
             "target": "engraver",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "plank", "n": 9 }, { "id": "rope", "n": 5 }],
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 5 }, { "id": "rope", "n": 3 }],
             "seconds": 12,
-            "gives": { "work": { "build": "engraver", "places": 1, "speed": 0.25 } }
+            "gives": { "work": { "build": "engraver", "speed": 0.25 } }
           },
           {
             "id": "loom",
             "name": "Métier à tisser",
-            "text": "Métier à tisser : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "text": "Métier à tisser : chaque agrandissement donne 25 % de vitesse en plus.",
             "target": "loom",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 3 }],
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 5 }, { "id": "rope", "n": 2 }],
             "seconds": 12,
             "unlock": "tissage",
-            "gives": { "work": { "build": "loom", "places": 1, "speed": 0.25 } }
+            "gives": { "work": { "build": "loom", "speed": 0.25 } }
           },
           {
             "id": "kiln",
             "name": "Four à briques",
-            "text": "Four à briques : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "text": "Four à briques : chaque agrandissement donne 25 % de vitesse en plus.",
             "target": "kiln",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 6 }],
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 5 }, { "id": "cutstone", "n": 4 }],
             "seconds": 12,
             "unlock": "terre_cuite",
-            "gives": { "work": { "build": "kiln", "places": 1, "speed": 0.25 } }
+            "gives": { "work": { "build": "kiln", "speed": 0.25 } }
           },
           {
             "id": "grinder",
             "name": "Mortier",
-            "text": "Mortier : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "text": "Mortier : chaque agrandissement donne 25 % de vitesse en plus.",
             "target": "grinder",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "plank", "n": 6 }, { "id": "stone", "n": 3 }, { "id": "pot", "n": 1 }],
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 4 }, { "id": "stone", "n": 2 }, { "id": "pot", "n": 1 }],
             "seconds": 12,
             "unlock": "terre_cuite",
-            "gives": { "work": { "build": "grinder", "places": 1, "speed": 0.25 } }
+            "gives": { "work": { "build": "grinder", "speed": 0.25 } }
           },
           {
             "id": "tarpit",
             "name": "Fosse à goudron",
-            "text": "Fosse à goudron : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "text": "Fosse à goudron : chaque agrandissement donne 25 % de vitesse en plus.",
             "target": "tarpit",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "plank", "n": 6 }, { "id": "cutstone", "n": 5 }, { "id": "bucket", "n": 2 }],
+            "steps": 1,
+            "cost": [{ "id": "plank", "n": 4 }, { "id": "cutstone", "n": 3 }, { "id": "bucket", "n": 1 }],
             "seconds": 12,
             "unlock": "goudron",
-            "gives": { "work": { "build": "tarpit", "places": 1, "speed": 0.25 } }
+            "gives": { "work": { "build": "tarpit", "speed": 0.25 } }
           },
           {
             "id": "smelter",
             "name": "Bas fourneau",
-            "text": "Bas fourneau : chaque agrandissement ajoute un ouvrier et 25 % de vitesse.",
+            "text": "Bas fourneau : chaque agrandissement donne 25 % de vitesse en plus.",
             "target": "smelter",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
+            "steps": 1,
             "cost": [
-              { "id": "plank", "n": 9 },
-              { "id": "cutstone", "n": 6 },
-              { "id": "rope", "n": 3 },
-              { "id": "brick", "n": 8 }
+              { "id": "plank", "n": 5 },
+              { "id": "cutstone", "n": 4 },
+              { "id": "rope", "n": 2 },
+              { "id": "brick", "n": 5 }
             ],
             "seconds": 12,
             "unlock": "mines",
-            "gives": { "work": { "build": "smelter_iron", "places": 1, "speed": 0.25 } }
+            "gives": { "work": { "build": "smelter_iron", "speed": 0.25 } }
           }
         ]
       }

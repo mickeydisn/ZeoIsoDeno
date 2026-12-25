@@ -29,9 +29,20 @@ const sum = (list: Stack[]): Stack[] => {
   for (const s of list) by.set(s.id, (by.get(s.id) ?? 0) + s.n);
   return [...by].map(([id, n]) => ({ id, n }));
 };
-/** What these units cost in all. */
-export const growCost = (g: GrowsDef, units: { kind: string; n: number }[]): Stack[] =>
-  sum(units.flatMap((u) => (kindOf(g, u.kind)?.cost ?? []).map((s) => ({ id: s.id, n: s.n * u.n }))));
+/** What these units cost in all, ordered after `done` (a kind may grow dearer with each unit: `dearer`). */
+export function growCost(g: GrowsDef, units: { kind: string; n: number }[], done: { kind: string; n: number }[] = []): Stack[] {
+  const had = new Map<string, number>(), out: Stack[] = [];
+  for (const d of done) had.set(d.kind, (had.get(d.kind) ?? 0) + d.n);
+  for (const u of units) {
+    const k = kindOf(g, u.kind);
+    for (let i = 0; k && i < u.n; i++) {
+      const at = had.get(u.kind) ?? 0;
+      for (const s of k.cost) out.push({ id: s.id, n: Math.round(s.n * (1 + (k.dearer ?? 0) * at)) });
+      had.set(u.kind, at + 1);
+    }
+  }
+  return sum(out);
+}
 export const growSeconds = (g: GrowsDef, units: { kind: string; n: number }[]): number => units.reduce((n, u) => n + (kindOf(g, u.kind)?.seconds ?? 0) * u.n, 0);
 
 /** What a building may still take: after what is grown (`done`) and the order `units`. */
@@ -94,7 +105,7 @@ export function growMissing(rules: Rules, p: Placed, waiting: Stack[] = []): Sta
   const g = growsOf(rules, p), o = p.grow?.order;
   if (!g || !o) return [];
   const has = (id: string) => [...o.got, ...waiting].reduce((n, s) => n + (s.id === id ? s.n : 0), 0);
-  return growCost(g, o.units).map((s) => ({ id: s.id, n: s.n - has(s.id) })).filter((s) => s.n > 0);
+  return growCost(g, o.units, p.grow!.done).map((s) => ({ id: s.id, n: s.n - has(s.id) })).filter((s) => s.n > 0);
 }
 
 /** What the units grown give: beds of a house, room of a reserve. */
@@ -235,7 +246,7 @@ export function growOrder(c: Ctx, id: number, units: { kind: string; n: number }
     for (const s of got) give(c, s.id, s.n);
     delete p.grow.order;
   } else {
-    const cost = growCost(g, clean), kept: Stack[] = [];
+    const cost = growCost(g, clean, p.grow.done), kept: Stack[] = [];
     for (const s of got) {
       const n = Math.min(s.n, cost.find((x) => x.id === s.id)?.n ?? 0);
       if (n > 0) kept.push({ id: s.id, n });
@@ -292,19 +303,37 @@ export function buildingAt(s: GameState, x: number, y: number): Placed | undefin
   return here.find((p) => p.part) ?? here[0];
 }
 
-const workOf = (rules: Rules, s: GameState, part: NonNullable<Placed["part"]>) => {
-  const of = placedOf(s, part.of);
-  return of && kindOf(growsOf(rules, of) ?? { config: "", kinds: [], max: 0, reach: 0 }, part.kind)?.gives?.work;
-};
+/** The people a building may put to work over all its parts: one, and those its worker units give. */
+function crewSize(g: GrowsDef | undefined, done: { kind: string; n: number }[]): number {
+  return done.reduce((n, d) => n + ((g && kindOf(g, d.kind)?.gives?.workers) ?? 0) * d.n, 1);
+}
 
-/** Keeps what the further units of a part add as the rules say it now. */
+/** Keeps what a part gets from its building as the rules say it now. */
 function tune(c: Ctx, p: Placed): void {
-  const w = workOf(c.rules, c.s, p.part!), more = p.part!.n - 1;
+  const of = placedOf(c.s, p.part!.of), g = of && growsOf(c.rules, of), w = g && kindOf(g, p.part!.kind)?.gives?.work, more = p.part!.n - 1;
   if (!w) return;
-  for (const k of ["radius", "places", "speed"] as const) {
+  p.part!.crew = crewSize(g, of!.grow?.done ?? []);
+  for (const k of ["radius", "speed"] as const) {
     if (w[k] && more) p.part![k] = w[k]! * more;
     else delete p.part![k];
   }
+}
+
+/** The people at work in the building `id` (its parts), and how many may be: for the page. */
+export function growCrew(s: GameState, rules: Rules, id: number): { used: number; total: number } {
+  const p = placedOf(s, id), parts = new Set(s.placed.filter((q) => q.part?.of === id).map((q) => q.id));
+  return { used: s.citizens.filter((z) => z.job !== null && parts.has(z.job) && !z.stuck).length, total: crewSize(p && growsOf(rules, p), p?.grow?.done ?? []) };
+}
+
+/**
+ * Where a part that harvests looks from and how far, for the page. `units`: an order being made, `next` is the radius
+ * once it is grown. `part`: a part, or its building and the kind wanted.
+ */
+export function partReach(s: GameState, rules: Rules, part: Placed, units: { kind: string; n: number }[] = []): { x: number; y: number; radius: number; next: number } | null {
+  const ex = extractorOf(defOf(rules, part.build), part), of = part.part && placedOf(s, part.part.of);
+  if (!ex) return null;
+  const more = of ? (kindOf(growsOf(rules, of)!, part.part!.kind)?.gives?.work?.radius ?? 0) * units.reduce((n, u) => n + (u.kind === part.part!.kind ? u.n : 0), 0) : 0;
+  return { ...centerOf(part), radius: ex.radius, next: ex.radius + more };
 }
 
 /** A post's plants are counted round its middle; with too few it stands all the same (and says so). */
@@ -331,10 +360,12 @@ function openParts(c: Ctx, p: Placed, units: { kind: string; n: number }[], step
       q = { id: c.s.nextId++, build: work.build, part: { of: p.id, kind, n: 1 }, x: cells[0].x, y: cells[0].y, r: p.r, cells, age: c.s.age, progress: 1, built: true, store: [], input: [], worker: null, supply: null };
       c.s.placed.push(q);
     }
-    tune(c, q);
-    resupply(c, q);
     c.events.push(q.part!.n === 1 ? { type: "partOpened", id: q.id, of: p.id, kind } : { type: "partGrown", id: q.id, of: p.id, kind, n: q.part!.n });
   });
+  // the worker units of this growth count for every part, those opened before too
+  for (const q of c.s.placed) {
+    if (q.part?.of === p.id) tune(c, q), resupply(c, q);
+  }
 }
 
 /** The action `grown`: the generator's answer to the `growReady` of building `id`. */
@@ -357,7 +388,11 @@ export function grown(c: Ctx, id: number, answer: GrowAnswer): void {
   g.closed = answer.closed.map((k) => [...k] as GrowCell);
   // a unit that added nothing is not paid for, and counts for nothing
   const { done, refunded } = split(o.units, answer.steps);
-  for (const s of growCost(growsOf(c.rules, p)!, refunded)) give(c, s.id, s.n);
+  const defs = growsOf(c.rules, p)!, paid = growCost(defs, o.units, g.done), used = growCost(defs, done, g.done);
+  for (const s of paid) {
+    const back = s.n - (used.find((x) => x.id === s.id)?.n ?? 0);
+    if (back > 0) give(c, s.id, back);
+  }
   g.done = [...g.done, ...done];
   const cells = [...base];
   for (const t of where(p, [...g.grown, ...g.closed])) {

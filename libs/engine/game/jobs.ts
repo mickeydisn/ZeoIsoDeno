@@ -5,7 +5,7 @@
 import { extractorOf } from "./levels.ts";
 import type { Ctx } from "./ctx.ts";
 import { buildOf, goneCode, goneWhy } from "./rules.ts";
-import { accepts, crewOf, isOff, priorityOf, wantedOf } from "./conf.ts";
+import { accepts, crewOf, isOff, priorityOf, sharedRoom, wantedOf } from "./conf.ts";
 import { depotRoom, fullWhy, goTo, nearestOf, routeBetween, spanBetween, why } from "./walking.ts";
 import { centerOf } from "./graph.ts";
 import { beltDrains } from "./belts.ts";
@@ -41,7 +41,7 @@ export const jobsOf = (c: Ctx) => c.s.placed.filter((p) => p.built && !isOff(p) 
 
 /** Is there a place left at this building? As many people as wanted (see `conf.crew`): one, a relay all its places. */
 function isOpen(c: Ctx, p: Placed): boolean {
-  return crewOf(c.s, p).length < wantedOf(buildOf(c.rules, p.build)!, p);
+  return crewOf(c.s, p).length < wantedOf(buildOf(c.rules, p.build)!, p) && sharedRoom(c.s, p) > 0;
 }
 
 
@@ -72,7 +72,7 @@ export function placesOpen(c: Ctx): Placed[] {
     staffed.add(z.job);
     if (!z.stuck) crew.set(z.job, (crew.get(z.job) ?? 0) + 1);
   }
-  const open = jobs.filter((p) => (crew.get(p.id) ?? 0) < wantedOf(buildOf(c.rules, p.build)!, p));
+  const open = jobs.filter((p) => (crew.get(p.id) ?? 0) < wantedOf(buildOf(c.rules, p.build)!, p) && sharedRoom(c.s, p) > 0);
   return [
     ...open.filter((p) => !staffed.has(p.id)).sort(byPriority),
     ...open.filter((p) => staffed.has(p.id)).sort(byPriority),

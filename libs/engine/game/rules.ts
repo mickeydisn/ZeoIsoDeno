@@ -99,7 +99,6 @@ function workDef(r: Reader, raw: unknown, where: string): GrowWork {
   return {
     build: r.str(w.build, `${where}.build`),
     ...(w.radius !== undefined ? { radius: r.num(w.radius, `${where}.radius`, 0, 0, 20) } : {}),
-    ...(w.places !== undefined ? { places: Math.floor(r.num(w.places, `${where}.places`, 0, 0, 5)) } : {}),
     ...(w.speed !== undefined ? { speed: r.num(w.speed, `${where}.speed`, 0, 0, 5) } : {}),
   };
 }
@@ -269,7 +268,8 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
             cost: r.stacks(v.cost ?? [], `${kw}.cost`, itemIds),
             seconds: r.num(v.seconds, `${kw}.seconds`, 10, 0, 3600),
             ...(typeof v.unlock === "string" ? { unlock: v.unlock } : {}),
-            ...(gives ? { gives: { ...(gives.work !== undefined ? { work: workDef(r, gives.work, `${kw}.gives.work`) } : {}), ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}) } } : {}),
+            ...(v.dearer !== undefined ? { dearer: r.num(v.dearer, `${kw}.dearer`, 0, 0, 2) } : {}),
+            ...(gives ? { gives: { ...(gives.work !== undefined ? { work: workDef(r, gives.work, `${kw}.gives.work`) } : {}), ...(gives.workers !== undefined ? { workers: Math.floor(r.num(gives.workers, `${kw}.gives.workers`, 1, 0, 5)) } : {}), ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}) } } : {}),
           }];
         }),
       };

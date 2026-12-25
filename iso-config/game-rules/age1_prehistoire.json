@@ -660,23 +660,59 @@
         "tiers": [
           {
             "upTo": 3,
-            "most": { "yard": 3, "wood": 1, "stone": 1, "fibre": 1, "roots": 1, "hunt": 1, "trap": 1 },
+            "most": {
+              "yard": 3,
+              "worker": 1,
+              "wood": 1,
+              "stone": 1,
+              "fibre": 1,
+              "roots": 1,
+              "hunt": 1,
+              "trap": 1
+            },
             "working": 1
           },
           {
             "upTo": 8,
-            "most": { "yard": 5, "wood": 2, "stone": 2, "fibre": 2, "roots": 2, "hunt": 2, "trap": 2 },
-            "working": 5
+            "most": {
+              "yard": 5,
+              "worker": 2,
+              "wood": 3,
+              "stone": 3,
+              "fibre": 3,
+              "roots": 3,
+              "hunt": 3,
+              "trap": 3
+            },
+            "working": 4
           },
           {
             "upTo": 16,
-            "most": { "yard": 7, "wood": 4, "stone": 4, "fibre": 4, "roots": 4, "hunt": 4, "trap": 4 },
-            "working": 11
+            "most": {
+              "yard": 7,
+              "worker": 5,
+              "wood": 5,
+              "stone": 5,
+              "fibre": 5,
+              "roots": 5,
+              "hunt": 5,
+              "trap": 5
+            },
+            "working": 7
           },
           {
             "upTo": 24,
-            "most": { "yard": 10, "wood": 6, "stone": 6, "fibre": 6, "roots": 6, "hunt": 6, "trap": 6 },
-            "working": 20
+            "most": {
+              "yard": 10,
+              "worker": 6,
+              "wood": 8,
+              "stone": 8,
+              "fibre": 8,
+              "roots": 8,
+              "hunt": 8,
+              "trap": 8
+            },
+            "working": 12
           }
         ],
         "kinds": [
@@ -688,80 +724,98 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 4,
-            "cost": [{ "id": "wood", "n": 2 }, { "id": "fiber", "n": 2 }],
+            "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 1 }],
             "seconds": 6
+          },
+          {
+            "id": "worker",
+            "name": "Travailleurs",
+            "text": "Une tuile pour un travailleur : une personne de plus au travail dans le bâtiment.",
+            "target": "worker",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 1 }],
+            "seconds": 8,
+            "gives": { "workers": 1 }
           },
           {
             "id": "wood",
             "name": "Bûcherons",
-            "text": "Ramasse le bois. Chaque agrandissement : plus loin, un cueilleur de plus.",
+            "text": "Ramasse le bois. Chaque agrandissement : 3 tuiles plus loin.",
             "target": "gatherer",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 2 }, { "id": "rope", "n": 1 }],
             "seconds": 8,
-            "gives": { "work": { "build": "gatherer", "radius": 2, "places": 1 } }
+            "gives": { "work": { "build": "gatherer", "radius": 3 } },
+            "dearer": 0.15
           },
           {
             "id": "stone",
             "name": "Carriers",
-            "text": "Ramasse les pierres. Chaque agrandissement : plus loin, un de plus.",
+            "text": "Ramasse les pierres. Chaque agrandissement : 3 tuiles plus loin.",
             "target": "stonepicker",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "wood", "n": 3 }, { "id": "rope", "n": 1 }],
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 2 }, { "id": "rope", "n": 1 }],
             "seconds": 8,
-            "gives": { "work": { "build": "stonepicker", "radius": 2, "places": 1 } }
+            "gives": { "work": { "build": "stonepicker", "radius": 3 } },
+            "dearer": 0.15
           },
           {
             "id": "fibre",
             "name": "Fibres",
-            "text": "Cueille les fibres. Chaque agrandissement : plus loin, un de plus.",
+            "text": "Cueille les fibres. Chaque agrandissement : 3 tuiles plus loin.",
             "target": "fibrepicker",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "wood", "n": 2 }, { "id": "rope", "n": 1 }],
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 1 }, { "id": "rope", "n": 1 }],
             "seconds": 8,
-            "gives": { "work": { "build": "fibrepicker", "radius": 2, "places": 1 } }
+            "gives": { "work": { "build": "fibrepicker", "radius": 3 } },
+            "dearer": 0.15
           },
           {
             "id": "roots",
             "name": "Racines",
-            "text": "Cueille les racines. Chaque agrandissement : plus loin, un de plus.",
+            "text": "Cueille les racines. Chaque agrandissement : 3 tuiles plus loin.",
             "target": "rootpicker",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "wood", "n": 2 }, { "id": "rope", "n": 1 }],
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 1 }, { "id": "rope", "n": 1 }],
             "seconds": 8,
-            "gives": { "work": { "build": "rootpicker", "radius": 2, "places": 1 } }
+            "gives": { "work": { "build": "rootpicker", "radius": 3 } },
+            "dearer": 0.15
           },
           {
             "id": "hunt",
             "name": "Chasse",
-            "text": "Un poste de chasse. Chaque agrandissement : plus loin, un chasseur de plus.",
+            "text": "Un poste de chasse. Chaque agrandissement : 3 tuiles plus loin.",
             "target": "hunter",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 2 }, { "id": "rope", "n": 1 }],
             "seconds": 10,
-            "gives": { "work": { "build": "hunter", "radius": 2, "places": 1 } }
+            "gives": { "work": { "build": "hunter", "radius": 3 } },
+            "dearer": 0.15
           },
           {
             "id": "trap",
             "name": "Trappe",
-            "text": "Des pièges. Chaque agrandissement : plus loin, un trappeur de plus.",
+            "text": "Des pièges. Chaque agrandissement : 3 tuiles plus loin.",
             "target": "trapper",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 2 }, { "id": "rope", "n": 1 }],
             "seconds": 10,
-            "gives": { "work": { "build": "trapper", "radius": 2, "places": 1 } }
+            "gives": { "work": { "build": "trapper", "radius": 3 } },
+            "dearer": 0.15
           }
         ]
       }
@@ -771,20 +825,19 @@
       "name": "Camp d’artisans",
       "building": "campement_a",
       "look": "hutte_a",
-      "role": "depot",
+      "role": "other",
       "age": 1,
       "seconds": 8,
       "cost": [{ "id": "wood", "n": 8 }, { "id": "stone", "n": 4 }],
-      "capacity": 60,
       "grows": {
         "config": "grow_craft1",
-        "max": 24,
+        "max": 16,
         "reach": 12,
         "tiers": [
-          { "upTo": 3, "most": { "yard": 3, "slab": 1, "hearth": 1, "school": 1, "store": 1 } },
-          { "upTo": 8, "most": { "yard": 5, "slab": 1, "hearth": 1, "school": 2, "store": 3 } },
-          { "upTo": 16, "most": { "yard": 8, "slab": 1, "hearth": 1, "school": 3, "store": 6 } },
-          { "upTo": 24, "most": { "yard": 12, "slab": 1, "hearth": 1, "school": 4, "store": 10 } }
+          { "upTo": 3, "most": { "yard": 3, "worker": 1, "slab": 1, "hearth": 1, "school": 1 } },
+          { "upTo": 8, "most": { "yard": 5, "worker": 3, "slab": 1, "hearth": 1, "school": 1 } },
+          { "upTo": 12, "most": { "yard": 6, "worker": 4, "slab": 1, "hearth": 1, "school": 1 } },
+          { "upTo": 16, "most": { "yard": 8, "worker": 6, "slab": 1, "hearth": 1, "school": 1 } }
         ],
         "kinds": [
           {
@@ -795,8 +848,20 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 4,
-            "cost": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 2 }],
+            "cost": [{ "id": "wood", "n": 1 }, { "id": "stone", "n": 1 }],
             "seconds": 6
+          },
+          {
+            "id": "worker",
+            "name": "Travailleurs",
+            "text": "Une tuile pour un travailleur : une personne de plus au travail dans le bâtiment.",
+            "target": "worker",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 1 }],
+            "seconds": 8,
+            "gives": { "workers": 1 }
           },
           {
             "id": "slab",
@@ -805,8 +870,8 @@
             "target": "slab",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "stone", "n": 2 }],
+            "steps": 1,
+            "cost": [{ "id": "stone", "n": 1 }],
             "seconds": 6,
             "gives": { "work": { "build": "slab" } }
           },
@@ -817,39 +882,27 @@
             "target": "hearth",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "stone", "n": 3 }, { "id": "wood", "n": 1 }],
+            "steps": 1,
+            "cost": [{ "id": "stone", "n": 2 }, { "id": "wood", "n": 1 }],
             "seconds": 8,
             "gives": { "work": { "build": "hearth" } }
           },
           {
             "id": "school",
             "name": "École",
-            "text": "Une école. Chaque agrandissement : un maître de plus.",
+            "text": "Une école.",
             "target": "school",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 2,
+            "steps": 1,
             "cost": [
-              { "id": "wood", "n": 11 },
-              { "id": "stone", "n": 6 },
-              { "id": "rope", "n": 3 },
-              { "id": "tablet", "n": 2 }
+              { "id": "wood", "n": 7 },
+              { "id": "stone", "n": 4 },
+              { "id": "rope", "n": 2 },
+              { "id": "tablet", "n": 1 }
             ],
             "seconds": 20,
-            "gives": { "work": { "build": "school", "places": 1 } }
-          },
-          {
-            "id": "store",
-            "name": "Réserve",
-            "text": "40 pièces de plus en réserve.",
-            "target": "store",
-            "bias": "radial",
-            "targetFirst": true,
-            "steps": 2,
-            "cost": [{ "id": "wood", "n": 6 }, { "id": "stone", "n": 2 }],
-            "seconds": 10,
-            "gives": { "capacity": 40 }
+            "gives": { "work": { "build": "school" } }
           }
         ]
       }

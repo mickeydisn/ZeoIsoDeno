@@ -15,11 +15,21 @@ import type { BuildConf, BuildConfSet, BuildDef, Citizen, GameState, Placed, Rul
 const WORKING = ["post", "workshop", "relay", "school"];
 
 /** How many citizens can work at a building at the same time. */
-export const placesOf = (def: BuildDef, p?: Placed): number =>
-  def.robots ? 0 : (def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.workshop ? 1 : def.shop ? 2 : 0)) + (p?.part?.places ?? 0);
+export const placesOf = (def: BuildDef, p?: Placed): number => {
+  const own = def.robots ? 0 : def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.workshop ? 1 : def.shop ? 2 : 0);
+  // a part of a growing building has no place of its own: it may take all the people of the building (`sharedRoom`)
+  return own && p?.part ? p.part.crew ?? own : own;
+};
 
-/** The people wanted when the player said nothing: one (a relay: all its places), and those a part has grown. */
-const usualOf = (def: BuildDef, p: Placed): number => def.role === "relay" ? placesOf(def, p) : Math.min(1 + (p.part?.places ?? 0), placesOf(def, p));
+/** The people wanted when the player said nothing: one (a relay, a part of a growing building: all its places). */
+const usualOf = (def: BuildDef, p: Placed): number => def.role === "relay" || p.part ? placesOf(def, p) : Math.min(1, placesOf(def, p));
+
+/** How many more the building of the part `p` may put to work (no limit for another building). */
+export function sharedRoom(s: GameState, p: Placed): number {
+  if (!p.part) return Infinity;
+  const parts = new Set(s.placed.filter((q) => q.part?.of === p.part!.of).map((q) => q.id));
+  return Math.max(0, (p.part.crew ?? 1) - s.citizens.filter((z) => z.job !== null && parts.has(z.job) && !z.stuck).length);
+}
 
 /** The citizens working at the building `p` (a carrier has its relay as its job too). */
 export const crewOf = (s: GameState, p: Placed): Citizen[] => s.citizens.filter((z) => z.job === p.id && !z.stuck);

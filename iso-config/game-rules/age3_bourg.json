@@ -417,10 +417,10 @@
         "max": 24,
         "reach": 12,
         "tiers": [
-          { "upTo": 3, "most": { "yard": 3, "rooms": 1, "wing": 0 } },
-          { "upTo": 8, "most": { "yard": 5, "rooms": 4, "wing": 2 } },
-          { "upTo": 16, "most": { "yard": 7, "rooms": 8, "wing": 5 } },
-          { "upTo": 24, "most": { "yard": 10, "rooms": 12, "wing": 8 } }
+          { "upTo": 3, "most": { "yard": 3, "rooms": 1, "wing": 0, "tall": 0 } },
+          { "upTo": 8, "most": { "yard": 5, "rooms": 4, "wing": 2, "tall": 0 } },
+          { "upTo": 16, "most": { "yard": 8, "rooms": 7, "wing": 4, "tall": 1 } },
+          { "upTo": 24, "most": { "yard": 12, "rooms": 10, "wing": 5, "tall": 3 } }
         ],
         "kinds": [
           {
@@ -430,7 +430,7 @@
             "target": "FP",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 4,
+            "steps": 6,
             "cost": [{ "id": "cutstone", "n": 2 }, { "id": "plank", "n": 3 }],
             "seconds": 15,
             "gives": { "capacity": 40 }
@@ -458,6 +458,18 @@
             "cost": [{ "id": "cutstone", "n": 8 }, { "id": "nail", "n": 4 }, { "id": "beam", "n": 2 }],
             "seconds": 40,
             "gives": { "beds": 3 }
+          },
+          {
+            "id": "tall",
+            "name": "Grand étage",
+            "text": "Une tour de trois niveaux : 5 lits de plus.",
+            "target": "H3",
+            "bias": "contain",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "cutstone", "n": 12 }, { "id": "nail", "n": 6 }, { "id": "beam", "n": 4 }],
+            "seconds": 60,
+            "gives": { "beds": 5 }
           }
         ]
       }
@@ -477,10 +489,10 @@
         "max": 24,
         "reach": 12,
         "tiers": [
-          { "upTo": 3, "most": { "yard": 3, "rooms": 1, "wing": 0 } },
-          { "upTo": 8, "most": { "yard": 5, "rooms": 4, "wing": 2 } },
-          { "upTo": 16, "most": { "yard": 7, "rooms": 8, "wing": 5 } },
-          { "upTo": 24, "most": { "yard": 10, "rooms": 12, "wing": 8 } }
+          { "upTo": 3, "most": { "yard": 3, "rooms": 1, "wing": 0, "tall": 0 } },
+          { "upTo": 8, "most": { "yard": 5, "rooms": 4, "wing": 2, "tall": 0 } },
+          { "upTo": 16, "most": { "yard": 8, "rooms": 7, "wing": 4, "tall": 1 } },
+          { "upTo": 24, "most": { "yard": 12, "rooms": 10, "wing": 5, "tall": 3 } }
         ],
         "kinds": [
           {
@@ -490,7 +502,7 @@
             "target": "FP",
             "bias": "radial",
             "targetFirst": true,
-            "steps": 4,
+            "steps": 6,
             "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
             "seconds": 12
           },
@@ -522,6 +534,23 @@
             ],
             "seconds": 40,
             "gives": { "beds": 4 }
+          },
+          {
+            "id": "tall",
+            "name": "Grand étage",
+            "text": "Une tour de trois niveaux : 7 lits de plus.",
+            "target": "H3",
+            "bias": "contain",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "beam", "n": 4 },
+              { "id": "brick", "n": 6 },
+              { "id": "plank", "n": 6 },
+              { "id": "hinge", "n": 2 }
+            ],
+            "seconds": 60,
+            "gives": { "beds": 7 }
           }
         ]
       }

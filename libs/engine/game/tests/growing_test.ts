@@ -1,7 +1,7 @@
 /** Growing buildings: order, delivery, growth, refusal, footprint, ground, save and dismantle. */
 import { assert, assertEquals } from "@std/assert";
-import { buildingAt, growBlocked, growGround, growMissing, growRoom } from "../growing.ts";
-import { placesOf, wantedOf } from "../conf.ts";
+import { buildingAt, growCrew, partReach, growBlocked, growGround, growMissing, growRoom } from "../growing.ts";
+import { placesOf, sharedRoom, wantedOf } from "../conf.ts";
 import { extractorOf } from "../levels.ts";
 import { checkRules } from "../rules.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
@@ -213,11 +213,11 @@ Deno.test("tiers: the real rules are sound, and tiers that cannot be filled are 
   const text = await readGameText(), real = checkRules(JSON.parse(text));
   const growing = real.rules.builds.filter((b) => b.grows);
   assertEquals([real.rules.texts.grow_start, real.rules.texts.grow_ratio], ["Commence par {kinds}.", "Ajoute d'abord {kinds} pour continuer."]);
-  assertEquals(growing.map((b) => [b.grows!.max, b.grows!.reach, b.grows!.tiers?.length, b.grows!.kinds[0].id]), growing.map(() => [24, 12, 4, "yard"]));
+  assertEquals(growing.filter((b) => b.houses).map((b) => [b.grows!.max, b.grows!.reach, b.grows!.tiers?.length, b.grows!.kinds[0].id]), [1, 2, 3].map(() => [24, 12, 4, "yard"]));
   const locked = JSON.parse(text), timber = locked.builds.find((b: { id: string }) => b.id === "grow_timber").grows;
   timber.kinds.find((k: { id: string }) => k.id === "yard").unlock = "charpente";
   assert(checkRules(locked).problems.length > real.problems.length, "a locked yard empties the first tier");
-  for (const tiers of [[{ upTo: 24, most: { rooms: 1, yard: 1, wing: 1 } }], [{ upTo: 12, most: {} }], [{ upTo: 24, most: { nope: 1 } }], [{ upTo: 24, most: {} }, { upTo: 24, most: {} }]]) {
+  for (const tiers of [[{ upTo: 24, most: { rooms: 1, yard: 1, wing: 1, tall: 1 } }], [{ upTo: 12, most: {} }], [{ upTo: 24, most: { nope: 1 } }], [{ upTo: 24, most: {} }, { upTo: 24, most: {} }]]) {
     const raw = JSON.parse(text);
     raw.builds.find((b: { id: string }) => b.id === "grow_timber").grows.tiers = tiers;
     const bad = checkRules(raw);
@@ -230,7 +230,8 @@ Deno.test("tiers: the real rules are sound, and tiers that cannot be filled are 
 const camp = { ...rules, builds: [...rules.builds, {
   id: "camp", name: "Camp", building: "x", look: "x", role: "other", age: 1, seconds: 1, cost: [{ id: "wood", n: 2 }],
   grows: { config: "x", max: 6, reach: 4, kinds: [
-    { id: "gather", name: "Cueilleur", target: "gatherer", steps: 1, cost: [{ id: "wood", n: 1 }], seconds: 1, gives: { work: { build: "gatherer", radius: 2, places: 1 } } },
+    { id: "gather", name: "Cueilleur", target: "gatherer", steps: 1, cost: [{ id: "wood", n: 1 }], seconds: 1, dearer: 0.5, gives: { work: { build: "gatherer", radius: 2 } } },
+    { id: "hand", name: "Travailleurs", target: "worker", steps: 1, cost: [{ id: "wood", n: 1 }], seconds: 1, gives: { workers: 1 } },
   ] },
 }] } as unknown as Rules;
 
@@ -246,9 +247,10 @@ Deno.test("a kind that works: the first unit opens a part, the next ones reach f
   let r = act(s, { type: "tick", dt: 1 });
   const ask = () => (r.events.find((e) => e.type === "growReady") as { ask: GrowAsk }).ask;
   s = act(r.state, { type: "grown", id, answer: answer(ask()) }).state;
-  const grow = () => {
-    s = act(s, { type: "growOrder", id, units: [{ kind: "gather", n: 1 }] }).state;
-    s = act(s, { type: "deposit", id, item: "wood", n: 1 }).state;
+  const grow = (kind = "gather", price = 1) => {
+    s = act(s, { type: "growOrder", id, units: [{ kind, n: 1 }] }).state;
+    assertEquals(growMissing(camp, s.placed[0]), [{ id: "wood", n: price }]);
+    s = act(s, { type: "deposit", id, item: "wood", n: price }).state;
     r = act(s, { type: "tick", dt: 2 });
     const done = act(r.state, { type: "grown", id, answer: answer(ask()) });
     s = done.state;
@@ -256,11 +258,16 @@ Deno.test("a kind that works: the first unit opens a part, the next ones reach f
   };
   assert(grow().some((e) => e.type === "partOpened"));
   const part = () => s.placed.find((p) => p.part)!, def = camp.builds.find((b) => b.id === "gatherer")!;
-  assertEquals([part().build, part().built, part().part, part().cells], ["gatherer", true, { of: id, kind: "gather", n: 1 }, [{ x: -1, y: 0 }]]);
+  assertEquals([part().build, part().built, part().part, part().cells], ["gatherer", true, { of: id, kind: "gather", n: 1, crew: 1 }, [{ x: -1, y: 0 }]]);
   assertEquals([buildingAt(s, -1, 0)!.id, buildingAt(s, 0, 0)!.id], [part().id, id]);
-  assert(grow().some((e) => e.type === "partGrown" && e.n === 2));
+  assert(grow("gather", 2).some((e) => e.type === "partGrown" && e.n === 2));
+  assertEquals(growCrew(s, camp, id), { used: 0, total: 1 });
+  grow("hand");
+  assertEquals([growCrew(s, camp, id).total, partReach(s, camp, part(), [{ kind: "gather", n: 1 }])!.next], [2, def.extractor!.radius + 4]);
+  // two people for the whole building, in any part: none left once two are at work there
+  assertEquals([0, 1, 2].map((n) => sharedRoom({ ...s, citizens: Array.from({ length: n }, () => ({ job: part().id })) } as unknown as GameState, part())), [2, 1, 0]);
   assertEquals([s.placed.length, part().cells.length, part().part!.n], [2, 2, 2]);
-  assertEquals([extractorOf(def, part())!.radius, placesOf(def, part()), wantedOf(def, part())], [def.extractor!.radius + 2, placesOf(def) + 1, 2]);
+  assertEquals([extractorOf(def, part())!.radius, placesOf(def, part()), wantedOf(def, part())], [def.extractor!.radius + 2, 2, 2]);
   // its own parts are no obstacle to it
   assert(!growBlocked(s, camp, undefined, id).includes("-1,0"));
   const back = parse(serialize(s));
@@ -269,7 +276,7 @@ Deno.test("a kind that works: the first unit opens a part, the next ones reach f
   part().store.push({ id: "wood", n: 3 });
   const before = have(s, "wood");
   const gone = act(s, { type: "dismantle", id }).state;
-  assertEquals([gone.placed, have(gone, "wood") - before], [[], 2 + 2 + 3]);
+  assertEquals([gone.placed, have(gone, "wood") - before], [[], 2 + (1 + 2 + 1) + 3]);
 });
 
 Deno.test("tiers: the kinds that work are limited together", () => {
@@ -281,12 +288,34 @@ Deno.test("tiers: the kinds that work are limited together", () => {
 Deno.test("the real working builds: every kind works as a building of its age", async () => {
   const { rules: real, problems } = checkRules(JSON.parse(await readGameText()));
   assertEquals(problems, []);
-  for (const id of ["grow_harvest1", "grow_craft1", "grow_craft2"]) {
+  for (const [id, max] of [["grow_harvest1", 24], ["grow_craft1", 16], ["grow_craft2", 32]] as const) {
     const b = real.builds.find((q) => q.id === id)!;
-    assertEquals([b.grows!.max, b.grows!.kinds[0].id, b.grows!.tiers!.length], [24, "yard", 4], id);
+    assertEquals([b.grows!.max, b.grows!.kinds[0].id, b.capacity], [max, "yard", undefined], id);
     for (const k of b.grows!.kinds) {
       const of = real.builds.find((q) => q.id === k.gives?.work?.build);
-      assert(k.id === "yard" || k.id === "store" || (of && of.age <= b.age), `${id} ${k.id}`);
+      assert(k.id === "yard" || k.id === "worker" || (of && of.age <= b.age), `${id} ${k.id}`);
     }
   }
+});
+
+Deno.test("every kind of the real rules grows on a layer its config has", async () => {
+  const { rules: real } = checkRules(JSON.parse(await readGameText()));
+  for (const b of real.builds) {
+    if (!b.grows) continue;
+    const config = JSON.parse(await Deno.readTextFile(new URL(`../../../../iso-config/building-config/${b.grows.config}.json`, import.meta.url)));
+    for (const k of b.grows.kinds) assert(k.target in config.layers, `${b.id} ${k.id}: no layer "${k.target}" in ${b.grows.config}`);
+  }
+});
+
+Deno.test("a store grown before stores were taken away still loads, with its stock", () => {
+  let s = newGame(R);
+  Object.assign(s, { player: null, placed: [], paths: {} });
+  s.inventory.slots.push({ id: "wood", n: 9 });
+  s = reduce(s, { type: "place", build: "grow", x: 0, y: 0, r: 0, cells: [] }, rules).state;
+  const p = s.placed[0];
+  p.built = true;
+  p.grow!.done = [{ kind: "store", n: 2 }];
+  p.store = [{ id: "wood", n: 30 }];
+  const back = parse(serialize(s));
+  assertEquals([back.problems, back.state!.placed[0].store, back.state!.placed[0].grow!.done], [[], [{ id: "wood", n: 30 }], [{ kind: "store", n: 2 }]]);
 });
