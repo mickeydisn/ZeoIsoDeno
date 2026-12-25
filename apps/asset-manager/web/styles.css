@@ -53,3 +53,5 @@
 #saveInfo p { margin: 0 0 4px; }
 #saveInfo ul { margin: 4px 0; padding-left: 16px; font-family: var(--mono); overflow-wrap: anywhere; }
 .slot-bar .times { font-size: 12px; font-family: var(--mono); color: var(--info); }
+.folder.sub-kind { margin-left: 8px; }
+.folder.sub-kind > summary { font-weight: 400; }

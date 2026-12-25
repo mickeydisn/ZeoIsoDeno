@@ -1,14 +1,15 @@
 /// <reference lib="dom" />
 /**
- * Left column: every sheet, by folder, with how the configs use it. An
- * animation folder (the Row Composer's export of an animation group) is one
- * item, with the animation icon.
+ * Left column: every sheet, by kind (buildings, environment...) and sub-group,
+ * with how the configs use it. An animation folder (the Row Composer's export
+ * of an animation group) is one item, with the animation icon.
  */
 import { byId, h, rememberFolders } from "../../../../libs/web/dom.ts";
 import { gameBadges, GameFilter } from "../../../../libs/web/gameFilter.ts";
 import { fetchJson } from "../../../../libs/web/http.ts";
 import type { GameId } from "@iso-engine/registry/games.ts";
 import type { GameUse } from "@iso-engine/registry/gameUse.ts";
+import { ASSET_KINDS, assetKind } from "@iso-engine/registry/assetKind.ts";
 import { animIcon } from "../../../../libs/web/icons.ts";
 import {
   isDirty,
@@ -20,6 +21,9 @@ import {
 import type { SheetItem, SheetStatus } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
+/** The "used by" filter: the games this tool speaks of. */
+const GAMES_SHOWN: readonly GameId[] = ["game-iso", "game-iso2"];
+
 const STATUS_TEXT: Record<SheetStatus, string> = {
   used: "every row has an asset",
   partial: "some rows have no asset",
@@ -30,12 +34,12 @@ const STATUS_TEXT: Record<SheetStatus, string> = {
 
 export class SheetListView {
   private readonly root = byId("sheetList");
-  /** Folders the user opened or closed (all are closed by default, except the current sheet's folder). */
+  /** Sections the user opened or closed (all are closed by default, except those of the current sheet). */
   private readonly toggled = rememberFolders(this.root);
 
   /** Which game loads each group, and the game chosen. */
   private use: GameUse["sheets"] = {};
-  private readonly filter = new GameFilter(() => this.render());
+  private readonly filter = new GameFilter(() => this.render(), GAMES_SHOWN);
 
   constructor(private readonly ctx: AppContext) {
     fetchJson<GameUse>("./api/games", { cache: "no-store" }).then((use) => {
@@ -52,7 +56,7 @@ export class SheetListView {
   }
 
   private games(item: SheetItem): GameId[] {
-    return [...new Set(item.entries.flatMap((e) => this.use[e.config.group] ?? []))];
+    return [...new Set(item.entries.flatMap((e) => this.use[e.config.group] ?? []))].filter((g) => GAMES_SHOWN.includes(g));
   }
 
   /** How many of the sheet's assets the chosen save uses, of how many. */
@@ -72,33 +76,31 @@ export class SheetListView {
     );
     this.filter.count(items.map((i) => this.games(i)));
 
-    const folders = new Map<string, SheetItem[]>();
+    // kind -> sub-group -> sheets
+    const kinds = new Map<string, Map<string, SheetItem[]>>();
     for (const item of shown) {
-      const folder = item.path.includes("/")
-        ? item.path.slice(0, item.path.lastIndexOf("/"))
-        : "";
-      folders.set(folder, [...folders.get(folder) ?? [], item]);
+      const { kind, sub } = assetKind(item.path, item.entries[0]?.config);
+      const subs = kinds.get(kind) ?? new Map<string, SheetItem[]>();
+      kinds.set(kind, subs.set(sub, [...subs.get(sub) ?? [], item]));
     }
 
-    const nodes = [...folders].map(([folder, list]) => {
+    const section = (key: string, title: string, list: SheetItem[], body: HTMLElement[], cls = "") => {
       const details = h(
         "details",
-        { class: "folder disclose", dataset: { folder } },
-        h(
-          "summary",
-          null,
-          folder || "(root)",
-          h("span", { class: "count" }, list.length),
-        ),
-        h(
-          "div",
-          { class: "folder-items" },
-          ...list.map((item) => this.itemNode(item)),
-        ),
+        { class: `folder disclose${cls}`, dataset: { folder: key } },
+        h("summary", null, title, h("span", { class: "count" }, list.length)),
+        h("div", { class: "folder-items" }, ...body),
       );
-      details.open = (this.toggled.get(folder) ?? false) ||
-        list.some((i) => i.path === state.selected);
+      details.open = (this.toggled.get(key) ?? false) || list.some((i) => i.path === state.selected);
       return details;
+    };
+    const nodes = ASSET_KINDS.flatMap(({ id, label }) => {
+      const subs = [...kinds.get(id) ?? []].sort(([a], [b]) => a.localeCompare(b));
+      if (!subs.length) return [];
+      const body = subs.length === 1
+        ? subs[0][1].map((item) => this.itemNode(item))
+        : subs.map(([sub, list]) => section(`${id}/${sub}`, sub, list, list.map((item) => this.itemNode(item)), " sub-kind"));
+      return [section(id, label, subs.flatMap(([, list]) => list), body)];
     });
     this.root.replaceChildren(
       ...(nodes.length
