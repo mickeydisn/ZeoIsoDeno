@@ -9,6 +9,7 @@ import { gameWays } from "./gameWays.ts";
 import { ruleLink, type RuleFiles } from "./links.ts";
 import { contentBounds, type Entity, type World } from "./model.ts";
 import type { Terrain } from "./terrain.ts";
+import type { VillageSite } from "@iso-engine/generator/map/villageSite.ts";
 import type { Citizen, GameState, Point, Rules } from "@iso-engine/game/types.ts";
 
 const dot = (p: Point) => ({ x: p.x - 0.5, y: p.y - 0.5, w: 1, h: 1 });
@@ -43,7 +44,19 @@ function beasts(s: GameState, rules: Rules): Entity[] {
   });
 }
 
-export function gameWorld(s: GameState, rules: Rules, files: RuleFiles, terrain: Terrain, wet: (x: number, y: number) => boolean): World {
+/** The buildings of the neighbour villages: their tiles, under the village's name. */
+function villageEntities(villages: VillageSite[]): Entity[] {
+  return villages.flatMap((v) => {
+    const parts = new Map<number, Point[]>();
+    for (const t of v.tiles) if (t.solid === "house") parts.set(t.part, [...parts.get(t.part) ?? [], { x: t.x, y: t.y }]);
+    return [...parts].map(([part, cells]): Entity => {
+      const xs = cells.map((c) => c.x), ys = cells.map((c) => c.y), x = Math.min(...xs), y = Math.min(...ys);
+      return { id: `village-building:${v.id}:${part}`, layer: "buildings", type: `village ${v.id}`, typeName: `${v.name} (village)`, name: v.name, x, y, w: Math.max(...xs) - x + 1, h: Math.max(...ys) - y + 1, color: "#c98f5a", cells, facts: [["Position", `${x}, ${y}`]], links: [] };
+    });
+  });
+}
+
+export function gameWorld(s: GameState, rules: Rules, files: RuleFiles, terrain: Terrain, wet: (x: number, y: number) => boolean, villages: VillageSite[] = []): World {
   const towns = mapTowns(s, rules, wet);
   const entities: Entity[] = s.placed.filter((p) => p.cells.length).map((p) => buildingEntity(p, s, rules, files));
   towns.placed.forEach((p, i) => {
@@ -53,6 +66,7 @@ export function gameWorld(s: GameState, rules: Rules, files: RuleFiles, terrain:
   });
   for (const c of [...s.citizens, ...(s.robots ?? [])]) entities.push(person(c, s, rules));
   entities.push(...beasts(s, rules));
+  entities.push(...villageEntities(villages));
   for (const t of s.rail?.trains ?? []) {
     const tile = t.tiles[Math.round(t.at)] ?? t.tiles.at(-1);
     if (!tile) continue;

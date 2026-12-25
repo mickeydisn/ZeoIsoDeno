@@ -52,6 +52,9 @@ export class SceneLand {
   private raised = new Map<number, number>();
   private flooded = new Set<number>();
   private coats = new Map<number, number>();
+  /** The things the game stands on the land, by owner, and by square. */
+  private owned = new Map<string, Omit<LandThing, "z">[]>();
+  private added = new Map<number, Omit<LandThing, "z">[]>();
   /** The cartoon look: levels go by whole steps, the trees are the tall drawn ones. */
   terraced = false;
   /** The level answered while a square is not there yet. */
@@ -82,7 +85,7 @@ export class SceneLand {
 
   /** Another land: nothing of this one is kept, its changes neither. */
   reset(): void {
-    for (const kept of [this.made, this.seen, this.asked, this.hidden, this.paint, this.raised, this.flooded, this.coats]) kept.clear();
+    for (const kept of [this.made, this.seen, this.asked, this.hidden, this.paint, this.raised, this.flooded, this.owned, this.added, this.coats]) kept.clear();
     this.last = null;
   }
 
@@ -144,6 +147,7 @@ export class SceneLand {
       else this.raised.set(tileKey(x, y), level);
       this.forget(x, y, true);
     }
+    if (change.things) this.stand(change.things);
     for (const [x, y, coat] of change.coat ?? []) {
       if (coat) this.coats.set(tileKey(x, y), coat);
       else this.coats.delete(tileKey(x, y));
@@ -155,6 +159,27 @@ export class SceneLand {
       else this.flooded.delete(tileKey(x, y));
       // the shores of the tiles around are drawn on them
       for (const [i, j] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]]) this.forget(x + i, y + j, false);
+    }
+  }
+
+  private stand(changes: NonNullable<LandChange["things"]>): void {
+    const stale: Omit<LandThing, "z">[] = [];
+    for (const { owner, things } of changes) {
+      stale.push(...this.owned.get(owner) ?? [], ...things);
+      if (things.length) this.owned.set(owner, things);
+      else this.owned.delete(owner);
+    }
+    this.added.clear();
+    for (const t of [...this.owned.values()].flat()) {
+      const key = tileKey(squareOf(Math.round(t.x)), squareOf(Math.round(t.y)));
+      let list = this.added.get(key);
+      if (!list) this.added.set(key, list = []);
+      list.push(t);
+    }
+    const done = new Set<number>();
+    for (const t of stale) {
+      const x = Math.round(t.x), y = Math.round(t.y), key = tileKey(x, y);
+      if (!done.has(key)) done.add(key), this.forget(x, y, false);
     }
   }
 
@@ -180,8 +205,9 @@ export class SceneLand {
       }
     }
     if (this.terraced) for (let k = 0; k < levels.length; k++) levels[k] = terrace(levels[k]);
-    const things = made.things.filter((t) => !this.hidden.has(tileKey(Math.round(t.x), Math.round(t.y))));
-    const at = (t: LandThing) => levels[index(Math.round(t.x), Math.round(t.y))];
+    const things: Omit<LandThing, "z">[] = made.things.filter((t) => !this.hidden.has(tileKey(Math.round(t.x), Math.round(t.y))));
+    things.push(...this.added.get(tileKey(cx, cy)) ?? []);
+    const at = (t: Omit<LandThing, "z">) => levels[index(Math.round(t.x), Math.round(t.y))];
     return { cx, cy, levels, colors, kinds, things: things.map((t) => ({ ...t, z: at(t) })), low: Math.min(...levels), high: Math.max(...levels) };
   }
 }

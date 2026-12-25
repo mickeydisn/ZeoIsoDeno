@@ -1,0 +1,54 @@
+/**
+ * A building of a village as tiles round its centre: what `placeBuilding` draws for a config, a seed and a size, on
+ * empty flat ground. The same words give the same building, wherever it stands. Pure.
+ */
+import type { MapStore } from "../../map/store.ts";
+import type { VillageBuilding } from "../../game/worldTypes.ts";
+import { sizeOf } from "./assets/model.ts";
+import { placeBuilding } from "./place.ts";
+import type { BuildingConfig } from "./types.ts";
+
+export interface VillageItem {
+  /** A sheet label with its direction and filter, as `SceneSheets.named` reads it. */
+  key: string;
+  /** Levels of items above the ground (a roof on its walls). */
+  up: number;
+  ox: number;
+  oy: number;
+}
+
+export interface LayoutTile {
+  x: number;
+  y: number;
+  items: VillageItem[];
+  /** What stops who walks: a house, or a fence (not its gates). */
+  solid: "house" | "fence" | null;
+}
+
+const HOUSE = /house_|hut_|_Hut_|corridor_panel/;
+
+const solidOf = (items: VillageItem[]): LayoutTile["solid"] => {
+  if (items.some((i) => HOUSE.test(i.key))) return "house";
+  return items.some((i) => i.key.includes("fence_") && !/_(door|gate)_/.test(i.key)) ? "fence" : null;
+};
+
+/** `cfg`: normalized. Empty when the config cannot grow. */
+export function villageLayout(cfg: BuildingConfig, spec: Pick<VillageBuilding, "seed" | "size">): LayoutTile[] {
+  const map = { getTile: () => ({ isFrise: false, lvl: 0, rBuildTile: 0 }) } as unknown as MapStore;
+  const grown = placeBuilding(cfg, map, 0, 0, { grow: sizeOf(cfg, spec.size).grow, close: cfg.endLoopMax }, { seed: spec.seed });
+  if (!grown.ok) return [];
+  const tiles = new Map<string, { x: number; y: number; items: VillageItem[] }>();
+  for (const a of grown.actions as unknown as { func: string; x: number; y: number; assetKey?: string; h?: number; off?: { x: number; y: number } }[]) {
+    if (a.func !== "itemAddKey" && a.func !== "clearItem") continue;
+    const k = `${a.x},${a.y}`;
+    let tile = tiles.get(k);
+    if (!tile) tiles.set(k, tile = { x: a.x, y: a.y, items: [] });
+    if (a.func === "clearItem") tile.items = [];
+    else if (a.assetKey) tile.items.push({ key: a.assetKey, up: a.h ?? 0, ox: a.off?.x ?? 0, oy: a.off?.y ?? 0 });
+  }
+  const full = [...tiles.values()].filter((t) => t.items.length);
+  if (!full.length) return [];
+  const middle = (v: number[]) => Math.round((Math.min(...v) + Math.max(...v)) / 2);
+  const cx = middle(full.map((t) => t.x)), cy = middle(full.map((t) => t.y));
+  return full.map((t) => ({ x: t.x - cx, y: t.y - cy, items: t.items.sort((a, b) => a.up - b.up), solid: solidOf(t.items) }));
+}

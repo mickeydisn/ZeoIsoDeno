@@ -29,6 +29,14 @@ let layer: LayerId = "none";
 let canvas: MapCanvas | TurnedMap | null = null;
 let redraw = () => {};
 
+/** The window opens on this mark next (a village whose trading house the player is at). */
+export function pickThing(id: string): void {
+  selected = { id } as Thing;
+  picked = null;
+  layer = "none";
+  redraw();
+}
+
 function select(label: string, cls: string, options: [string, string][]): HTMLSelectElement {
   return h("select", { class: cls, attrs: { "aria-label": label } }, ...options.map(([v, t]) => h("option", { value: v }, t))) as HTMLSelectElement;
 }

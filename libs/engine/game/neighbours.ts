@@ -21,7 +21,10 @@ export function trade(c: Ctx, id: string): Why | null {
     const at = placeOf(s, rules, def);
     if (!revealed(s, rules, at.x, at.y)) return { code: "in_fog" };
   } else {
-    const no = reachSpot(c, def);
+    // at the village, or at the door of its trading building, which may stand a little off
+    const door = c.view?.tradeAt?.(def.id);
+    const near = door && s.player && Math.hypot(s.player.x - door.x, s.player.y - door.y) <= (rules.settings.findReach ?? 8);
+    const no = near ? null : reachSpot(c, def);
     if (no) return no;
   }
   const miss = lacking(c, def.wants);

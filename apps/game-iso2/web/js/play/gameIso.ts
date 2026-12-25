@@ -19,7 +19,8 @@ import { readRules, readSounds } from "../../../../../libs/web/gameUi/play/loadP
 import { isoRules } from "./isoRules.ts";
 import { LaunchFilm } from "./launch/launchFilm.ts";
 import { townView, worldShot } from "./launch/townShot.ts";
-import { detailMode } from "../../../../../libs/web/gameUi/settings.ts";
+import { actionOf, detailMode, liveKeys } from "../../../../../libs/web/gameUi/settings.ts";
+import { pickThing } from "../../../../../libs/web/gameUi/map/mapWindow.ts";
 import { PageScreen } from "../../../../../libs/web/gameUi/play/pageScreen.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { IsoHud } from "../ui/isoHud.ts";
@@ -115,6 +116,7 @@ export class GameIso extends PlayController {
     this.listenBrush(canvas);
     this.view.plot = (cells, s, r) => scene.gradedLand.view.plot!(cells, s, r);
     this.view.town = (site, s) => scene.gradedLand.view.town!(site, s);
+    this.view.tradeAt = (id) => scene.gradedLand.view.tradeAt!(id);
     listenPlay(canvas, this);
     // the height of the bridges, with a path or a canal in hand
     document.addEventListener("keydown", (e) => {
@@ -123,6 +125,23 @@ export class GameIso extends PlayController {
     // a town goes where the land suits its kind (forest among trees...): the Map window shows the good place
     townAdvice.check = (at, kind, s, rules) =>
       kindRefused(scene.gradedLand, at, kind, (p) => openForTown(s, rules, p), (p) => !scene.gradedLand.wetTile(p.x, p.y) && !scene.gradedLand.siteRefused(p, s));
+    // trading with a village: a click on its trading house, or the key when at its door
+    const trade = (id: string) => {
+      pickThing(id);
+      screen.closeWindow();
+      screen.windows.toggle("map");
+    };
+    canvas.addEventListener("pointerup", (e) => {
+      const tile = this.aim.tile;
+      if (e.button !== 0 || this.hand.tool || !tile || scene.mode !== "player") return;
+      const village = scene.villages.sites.find((v) => v.tradeTiles.includes(`${tile.x},${tile.y}`));
+      if (village) trade(village.id);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.repeat || e.ctrlKey || e.altKey || scene.mode !== "player" || e.target instanceof HTMLInputElement || actionOf(liveKeys(), e) !== "recolter" || this.aim.plant) return;
+      const village = scene.villages.atDoor(scene.player.pos);
+      if (village) trade(village.id);
+    });
     // a click on a town, with nothing in hand, opens its window: the map, as in the 3D
     canvas.addEventListener("pointerup", (e) => {
       const tile = this.aim.tile;

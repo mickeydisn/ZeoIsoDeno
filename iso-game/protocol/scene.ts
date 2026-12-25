@@ -245,4 +245,6 @@ export interface LandChange {
   wet?: [number, number, boolean][];
   /** Ground painted by the player: [x, y, coat], 0: the ground of the land again (cartoonGround.ts, COAT_KINDS). */
   coat?: [number, number, number][];
+  /** Sheet pictures standing on tiles (a village's buildings), by owner: the list replaces the one before, empty: gone. */
+  things?: { owner: string; things: { key: string; x: number; y: number; up: number }[] }[];
 }

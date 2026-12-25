@@ -4,6 +4,7 @@ import { checkRules } from "@iso-engine/game/rules.ts";
 import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
 import type { MapFiles } from "@iso-engine/generator/map/types.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
+import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { ruleFiles, type RuleFiles } from "./links.ts";
 
 export interface Config {
@@ -12,6 +13,8 @@ export interface Config {
   plants: PlantFiles;
   maps: Record<string, Partial<MapFiles>>;
   towns: Record<string, string>;
+  /** The building configs the villages are made of. */
+  buildings: BuildingConfig[];
   /** The sheet of each asset label of Iso game. */
   sheets: Map<string, string>;
 }
@@ -19,12 +22,13 @@ export interface Config {
 const get = <T>(url: string) => fetchJson<T>(url, { cache: "no-store" });
 
 export async function readConfig(): Promise<Config> {
-  const [rules, plants, maps, towns, assets] = await Promise.all([
+  const [rules, plants, maps, towns, assets, buildings] = await Promise.all([
     get<{ game: string; rules: Record<string, string> }>("/game-rules/api/state"),
     get<PlantFiles>("/asset-voxel-env/api/state"),
     get<{ configs: Config["maps"] }>("/generator-map/api/state"),
     get<{ configs: Config["towns"] }>("/generator-city/api/state"),
     get<{ src: string; images: { label: string }[] }[]>("/api/v1/asset-config").catch(() => []),
+    get<BuildingConfig[]>("/building-config/api/buildings").catch(() => []),
   ]);
   return {
     rules: checkRules(JSON.parse(rules.game)).rules,
@@ -32,6 +36,7 @@ export async function readConfig(): Promise<Config> {
     plants: { models: plants.models, sheets: plants.sheets },
     maps: maps.configs,
     towns: towns.configs,
+    buildings,
     sheets: new Map(assets.flatMap((a) => a.images.map((i) => [i.label, a.src] as const))),
   };
 }

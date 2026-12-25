@@ -45,6 +45,8 @@ import { smokeThings } from "./folk.ts";
 import { clockOf } from "../../../../../libs/engine/game/clock.ts";
 import { buildingThings, leftThings } from "./stateThings.ts";
 import { Towns, WALK_STEP } from "./townThings.ts";
+import { growInWorker, Villages } from "./villages.ts";
+import { keyName } from "../../../../../libs/web/gameUi/settings.ts";
 import { dirOf, Walk } from "./walk.ts";
 import type { BrushShown } from "./groundHand.ts";
 import { brushThings } from "./marks.ts";
@@ -98,6 +100,9 @@ export class SceneIso implements GameScene {
     dropped: (t) => this.gradedLand.townGrade(t, { paths: {}, placed: [] }).dropped,
   });
   private townWait = 0;
+  /** The neighbour villages that stand in buildings. */
+  readonly villages = new Villages(() => this.gradedLand, growInWorker());
+  private villageLights: SceneLight[] = [];
   /** Reeds and foam, and what they were last sent for. */
   private banks = new Banks((x, y) => this.parts.land.wetTile(x, y));
   private banksFor = "";
@@ -108,7 +113,7 @@ export class SceneIso implements GameScene {
   private sentMood = "";
   private hidden = new Set<string>();
   /** Changes of the land since the last picture. */
-  private changed: Required<Omit<LandChange, "paint" | "coat">> = { hide: [], show: [], level: [], wet: [] };
+  private changed: Required<Omit<LandChange, "paint" | "things" | "coat">> = { hide: [], show: [], level: [], wet: [] };
   /** The paint of the ground as last sent. */
   private coats: Record<string, number> = {};
   private coatChanges: [number, number, number][] = [];
@@ -160,6 +165,8 @@ export class SceneIso implements GameScene {
 
   /** Another land is drawn: what was asked of the old one is forgotten (the worker forgets it too). */
   newLand(land: LandIso): void {
+    this.villages.clear();
+    this.villageLights = [];
     this.parts.land = land;
     this.hidden.clear();
     this.flats.clear();
@@ -237,7 +244,7 @@ export class SceneIso implements GameScene {
   /** A beast may stand there: dry, nothing built, no trunk nor rock. */
   private open(x: number, y: number): boolean {
     const { land } = this.parts, p = land.plantAt(x, y);
-    return !land.wetTile(x, y) && !(p && (p.tree || p.sheet === "VoxRock")) && !this.state()?.placed.some((b) => b.cells.some((c) => c.x === x && c.y === y));
+    return !land.wetTile(x, y) && !this.gradedLand.inVillage(x, y) && !(p && (p.tree || p.sheet === "VoxRock")) && !this.state()?.placed.some((b) => b.cells.some((c) => c.x === x && c.y === y));
   }
 
   /** What nobody walks through near a point: trunks, buildings, people. */
@@ -250,6 +257,7 @@ export class SceneIso implements GameScene {
       boxes.push({ x0: b.x + m, z0: b.y + m, x1: b.x + b.w - m, z1: b.y + b.h - m });
     }
     boxes.push(...this.towns.solids(x, y));
+    boxes.push(...this.villages.solids(x, y, s?.paths ?? {}));
     for (const p of this.people.places(this.now())) if (Math.hypot(p.x - x, p.y - y) < 2) discs.push({ x: p.x, z: p.y, r: 0.17 });
     return { discs, boxes };
   }
@@ -295,6 +303,9 @@ export class SceneIso implements GameScene {
       this.people.clear();
       this.towns.clear();
       this.townWait = 0;
+      const gone = this.villages.clear();
+      this.villageLights = [];
+      if (gone?.length) this.parts.view.changeLand({ things: gone });
       this.beasts.clear();
       for (const owner of [...this.flats.keys()]) this.setLevels(owner, []);
       this.net = this.newNetwork();
@@ -355,6 +366,7 @@ export class SceneIso implements GameScene {
       this.setLevels("earth", works.map(([key, w]) => ({ x: xy(key)[0], y: xy(key)[1], level: w.to })));
       this.list.set("banks", bankThings(this.parts.land, { ...s.banks, ...s.canals }));
     }
+    this.drawVillages(s);
     const coats = s.paint ?? {};
     if (coats !== this.coats) {
       for (const k of new Set([...Object.keys(this.coats), ...Object.keys(coats)])) if (coats[k] !== this.coats[k]) this.coatChanges.push([...xy(k), coats[k] ?? 0]);
@@ -384,6 +396,8 @@ export class SceneIso implements GameScene {
     const now = this.now(), huts = s.placed.filter((p) => p.built && rules.builds.find((b) => b.id === p.build)?.houses).map((p) => boxOf(p.cells));
     const inside = (z: Citizen) => huts.some((h) => z.x + 0.5 > h.x + 0.3 && z.x + 0.5 < h.x + h.w - 0.3 && z.y + 0.5 > h.y + 0.3 && z.y + 0.5 < h.y + h.h - 0.3);
     this.rules = rules;
+    if (this.villages.update(s, rules, me)) this.sync(s, rules);
+    this.list.set("villages", this.villages.marks({ x: me.x + 0.5, y: me.y + 0.5 }, keyName("recolter")));
     this.list.set("people", this.people.things(s, rules, now, inside, (x, y) => this.deck(x, y)));
     if ((this.townWait -= dt) <= 0) {
       const { camera, window } = this.parts.view, middle = toLand(camera.view, window, window.w / 2, window.h / 2, this.parts.land.levelAt(Math.floor(me.x), Math.floor(me.y)));
@@ -407,8 +421,18 @@ export class SceneIso implements GameScene {
     });
     const w = rules.weather && s.age >= (rules.settings.weatherFrom ?? Infinity) ? weatherAt(s.seed, s.time, rules, s.clockStart) : { kind: "clear", power: 0 };
     const of = (kind: string) => w.kind === kind ? w.power : 0;
+    lights.push(...this.villageLights);
     this.shown = { ...this.shown, lights, rain: this.storm ? 1 : of("rain"), snow: of("snow"), fog: of("fog"), season: clockOf(s.time, rules.settings, s.clockStart).season };
     this.list.set("smoke", smokeThings(s, rules));
+  }
+
+  /** The villages' buildings, and no plant on their ground. */
+  private drawVillages(s: GameState): void {
+    const things = this.villages.things(s);
+    if (!things) return;
+    for (const v of this.villages.sites) for (const k of v.plot) if (!this.hidden.has(k)) this.hide(...xy(k));
+    this.parts.view.changeLand({ things });
+    this.villageLights = this.villages.lights();
   }
 
   /** The reeds and foam, again when the view went far or something was built. */

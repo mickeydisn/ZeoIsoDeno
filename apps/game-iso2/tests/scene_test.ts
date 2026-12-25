@@ -33,6 +33,8 @@ function fakeLand(level = (_x: number, _y: number) => 0) {
     },
     colorAt: () => [90, 120, 60],
     trunksNear: () => [],
+    setVillages: () => {},
+    inVillage: () => false,
     plantAt: (x: number, y: number, all = false) => x === 8 && y === 9 && (all || !taken.has("8,9")) ? tree : null,
     hideTiles: (c: { x: number; y: number }[]) => c.forEach((t) => taken.add(`${t.x},${t.y}`)),
     showTiles: (c: { x: number; y: number }[]) => c.forEach((t) => taken.delete(`${t.x},${t.y}`)),

@@ -3,6 +3,9 @@
  * (a game of Iso game 2 has one per planet). Nothing is written.
  */
 import { parse } from "@iso-engine/game/save.ts";
+import { placeOf } from "@iso-engine/game/parts.ts";
+import { villageLayout } from "@iso-engine/generator/building/villageLayout.ts";
+import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { checkCityConf } from "@iso-engine/generator/city/conf.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import { GameLand } from "@iso-engine/generator/map/land.ts";
@@ -29,6 +32,20 @@ export interface Opened {
 
 const HOME = "home";
 
+/** The neighbour villages reached, where the game's page stands them (play/villages.ts). */
+function standVillages(land: GameLand, s: GameState, config: Config): void {
+  if (s.planet) return;
+  for (const def of config.rules.neighbours ?? []) {
+    if (!def.buildings?.length || def.age > s.age) continue;
+    const parts = def.buildings.map((spec) => {
+      const cfg = config.buildings.find((c) => c.id === spec.config);
+      return { spec, layout: cfg ? villageLayout(normalizeConfig(structuredClone(cfg)), spec) : [] };
+    });
+    const site = land.siteVillage({ id: def.id, name: def.name, at: placeOf(s, config.rules, def), parts }, s);
+    if (site) land.setVillages([...land.villages.values(), site]);
+  }
+}
+
 /** The land of a game, as its page makes it (apps/game-iso2/web/js/play/main.ts). */
 function landOfGame(s: GameState, homeId: string, config: Config): GameLand {
   const base = parseMapFiles(config.maps[ISO2_MAP]).conf;
@@ -37,6 +54,7 @@ function landOfGame(s: GameState, homeId: string, config: Config): GameLand {
   const planet = config.rules.planets?.find((p) => p.id === s.planet);
   const { conf, town } = landOf(valley, planet ? { map: planet.map, conf: parseMapFiles(config.maps[planet.map]).conf } : null, s.seed, camp);
   const land = new GameLand(conf, config.plants, { town, mountains: 5, earthworks: true });
+  standVillages(land, s, config);
   land.sync(s);
   land.hideTiles(Object.entries(s.harvested).filter(([, back]) => back === null || back > s.time).map(([key]) => {
     const [x, y] = key.split(",").map(Number);
@@ -68,7 +86,7 @@ function openGame(text: string, config: Config): Opened {
       if (world) return world;
       const s = states[id] ?? state, land = landOfGame(s, homeId, config);
       const terrain = gameTerrain(land.conf, land, s.planted ?? {}, s.paint);
-      made.set(id, world = gameWorld(s, config.rules, config.files, terrain, (x, y) => land.wetTile(x, y)));
+      made.set(id, world = gameWorld(s, config.rules, config.files, terrain, (x, y) => land.wetTile(x, y), [...land.villages.values()]));
       return world;
     },
   };

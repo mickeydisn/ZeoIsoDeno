@@ -38,7 +38,8 @@ export function worldAction(c: Ctx, a: Action): Why | null | undefined {
 }
 
 export function stepWorld(c: Ctx, dt: number): void {
-  if (!c.s.home && fogOn(c.rules)) c.s.home = homeOf(c.s); // an older save
+  // an older save, or a free game (no fog): without it the camp, and every place counted from it, would follow the player
+  if (!c.s.home && (fogOn(c.rules) || c.s.placed.length || c.s.player)) c.s.home = homeOf(c.s);
   stepFog(c.s, c.rules);
   stepTowns(c, dt);
   stepVillages(c, dt);
