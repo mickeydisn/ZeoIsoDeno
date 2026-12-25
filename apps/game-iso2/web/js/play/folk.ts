@@ -3,6 +3,7 @@
  * at work, the goods they carry, the pace of their legs, resting by a fire at night, and the chimneys
  * that smoke. Pure.
  */
+import { nearestFree } from "../../../../../libs/engine/game/inside.ts";
 import { fxLabel, goodLabel } from "../../../../../libs/engine/registry/drawnLabels.ts";
 import type { Citizen, GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
 import { tradeOf } from "../../../../../libs/engine/game/trades.ts";
@@ -73,7 +74,16 @@ function builtOn(placed: Placed[]): Map<string, Placed> {
  * Where a citizen is drawn: on a building's ground its picture would hide them, so they stand before one of
  * its two front sides, each at their own place.
  */
-export function standAt(s: GameState, z: Citizen): { x: number; y: number } {
+export function standAt(s: GameState, z: Citizen, walkable?: (p: Placed) => ReadonlySet<string> | null): { x: number; y: number } {
+  // in a growing building: on its paths and courts where they are; built over, on the nearest one
+  const at = { x: Math.round(z.x), y: Math.round(z.y) }, key = `${at.x},${at.y}`;
+  const of = walkable && s.placed.find((p) => !p.part && p.grow?.grown.length && p.cells.some((c) => c.x === at.x && c.y === at.y));
+  const walk = of ? walkable(of) : null;
+  if (walk) {
+    if (walk.has(key)) return { x: z.x, y: z.y };
+    const free = nearestFree(walk, z);
+    if (free && Math.hypot(free.x - z.x, free.y - z.y) <= 3) return free;
+  }
   let p = builtOn(s.placed).get(`${Math.round(z.x)},${Math.round(z.y)}`);
   // on a growing building its people stand by their part; its open yards hide nobody
   const job = p && (p.part || p.grow?.grown.length) ? s.placed.find((q) => q.id === z.job && q.part) : undefined;

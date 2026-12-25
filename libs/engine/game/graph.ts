@@ -8,6 +8,7 @@
  * brush, with a few diagonal steps, stays in one piece. A step through a corner
  * is 1.41 times longer, and never squeezes between two obstacles (buildings, water).
  */
+import { wayFrom } from "./inside.ts";
 import { isBelt } from "./roads.ts";
 import { AROUND, type Field, type Grid, grow, newField, newGrid, tileKey } from "./field.ts";
 import { PATH_KINDS } from "./roads.ts";
@@ -160,7 +161,9 @@ export function route(s: GameState, a: number, b: number, rules?: Rules, view?: 
   const tiles: Point[] = [];
   for (let i = way.end; i >= 0; i = way.field.from[i]) tiles.push({ x: way.grid.x[i], y: way.grid.y[i] });
   tiles.reverse();
-  return [centerOf(way.pa), ...tiles, centerOf(way.pb)];
+  // a growing building is left and entered by its courts and paths
+  const out = wayFrom(s, view, way.pa, centerOf(way.pa), tiles[0], true), into = wayFrom(s, view, way.pb, centerOf(way.pb), tiles[tiles.length - 1], true);
+  return [...out ?? [centerOf(way.pa)], ...tiles, ...into?.reverse() ?? [centerOf(way.pb)]];
 }
 
 /** `routeLength(route(...))` without building the points; null when they are not linked. */

@@ -120,6 +120,7 @@ export class GameIso extends PlayController {
     this.view.town = (site, s) => scene.gradedLand.view.town!(site, s);
     this.view.tradeAt = (id) => scene.gradedLand.view.tradeAt!(id);
     this.view.growLand = (s) => scene.gradedLand.view.growLand!(s);
+    this.view.walkable = (p) => scene.growings.walkable(p);
     scene.inHand = () => this.rules?.builds.find((b) => b.id === this.hand.held() && b.grows);
     scene.grown = (id, answer) => void this.act({ type: "grown", id, answer });
     scene.zoneOf = () => {

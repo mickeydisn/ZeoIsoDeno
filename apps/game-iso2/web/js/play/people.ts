@@ -48,12 +48,12 @@ export class People {
   }
 
   /** `now` in ms. `inside`: gone into its hut, not drawn. `deck`: the levels a bridge raises who is there. */
-  things(s: GameState, rules: Rules, now: number, inside: (z: Citizen) => boolean, deck: (x: number, y: number) => number = () => 0): SceneSprite[] {
+  things(s: GameState, rules: Rules, now: number, inside: (z: Citizen) => boolean, deck: (x: number, y: number) => number = () => 0, walkable?: (p: Placed) => ReadonlySet<string> | null): SceneSprite[] {
     const speed = rules.settings.citizenSpeed, out: SceneSprite[] = [], alive = new Set<number>();
     for (const z of s.citizens) {
       alive.add(z.id);
       let w = this.shown.get(z.id);
-      const goal = standAt(s, z);
+      const goal = standAt(s, z, walkable);
       if (!w) this.shown.set(z.id, w = { trade: "none", tradeAt: -Infinity, from: goal, to: goal, at: now, ms: 0, dir: "S" });
       if (now - w.tradeAt > TRADE_EVERY * 1000) w.trade = citizenTrade(s, rules, z), w.tradeAt = now + (z.id % 10) * 50;
       if (goal.x !== w.to.x || goal.y !== w.to.y) this.go(w, goal, now, speed);

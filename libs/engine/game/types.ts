@@ -857,6 +857,8 @@ export interface GameState extends WorldState, LifeState {
 
 /** What the rules may ask the page's world. Optional: without it, the checks that need it pass. */
 export interface WorldView {
+  /** The cells of a growing building a person can walk on ("x,y"); null: not one (inside.ts). */
+  walkable?(p: Placed): ReadonlySet<string> | null;
   /** The plants within `radius` tiles of (x, y), alive or not (the rules skip the ones taken). */
   near?(x: number, y: number, radius: number): { x: number; y: number; sheet: string; label: string; n?: number }[];
   /** The pieces a plant of the map holds when it has its own number (an ore tile), or undefined: the rule's. */

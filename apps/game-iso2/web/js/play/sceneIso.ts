@@ -49,6 +49,7 @@ import { buildingThings, leftThings } from "./stateThings.ts";
 import { Towns, WALK_STEP } from "./townThings.ts";
 import { growInWorker, Villages } from "./villages.ts";
 import { Growings, growOffPage } from "./growings.ts";
+import { freeSpot } from "../../../../../libs/engine/game/inside.ts";
 import { growZones, zoneTiles } from "../../../../../libs/web/gameUi/growZones.ts";
 import { startLayout } from "../../../../../libs/web/gameUi/growPictures.ts";
 import { COATS } from "../../../../../libs/engine/game/terraform.ts";
@@ -441,7 +442,7 @@ export class SceneIso implements GameScene {
     this.drawZones(s, rules);
     this.growings.update(s, dt);
     const things = this.growings.things();
-    if (things) this.parts.view.changeLand({ things });
+    if (things) this.parts.view.changeLand({ things }), this.freePlayer(s);
     this.list.set("wave", this.growings.sprites());
     // each frame: in a wave the earth of a yard comes before its props
     const yards = this.growings.yards(), earth = COATS.find((c) => c.name === "Terre")!.id;
@@ -449,6 +450,17 @@ export class SceneIso implements GameScene {
     for (const k of this.yards) if (!yards.has(k)) this.coatChanges.push([...xy(k), s.paint?.[k] ?? 0]);
     this.yards = yards;
     this.list.set("growing", this.growings.marks(s, (p) => growSeconds(growsOf(rules, p)!, p.grow!.order!.units)));
+  }
+
+  /** A growth closed the player in, or built where they stand: to the nearest free tile. */
+  private freePlayer(s: GameState): void {
+    const at = { x: Math.floor(this.walk.pos.x), y: Math.floor(this.walk.pos.y) };
+    for (const p of s.placed) {
+      const solid = p.grow?.grown.length ? this.growings.blocked(p.id) : null;
+      if (!solid || !p.cells.some((c) => c.x === at.x && c.y === at.y)) continue;
+      const free = freeSpot(at, solid, new Set(p.cells.map((c) => tileKey(c.x, c.y))));
+      if (free) this.walk.place(free.x + 0.5, free.y + 0.5);
+    }
   }
 
   /** The harvest zones of the growing building shown (pointed at, or in its window). */
@@ -467,7 +479,7 @@ export class SceneIso implements GameScene {
     if (this.villages.update(s, rules, me)) this.sync(s, rules);
     this.drawGrowings(s, rules, dt);
     this.list.set("villages", this.villages.marks({ x: me.x + 0.5, y: me.y + 0.5 }, keyName("recolter")));
-    this.list.set("people", this.people.things(s, rules, now, inside, (x, y) => this.deck(x, y)));
+    this.list.set("people", this.people.things(s, rules, now, inside, (x, y) => this.deck(x, y), (p) => this.growings.walkable(p)));
     if ((this.townWait -= dt) <= 0) {
       const { camera, window } = this.parts.view, middle = toLand(camera.view, window, window.w / 2, window.h / 2, this.parts.land.levelAt(Math.floor(me.x), Math.floor(me.y)));
       this.townWait = WALK_STEP;

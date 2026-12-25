@@ -10,6 +10,7 @@
  *   tickCitizens(state, dt, rules)   pure: { state, events }
  *   stepCitizens(ctx, dt)            the same on the private copy of the reducer
  */
+import { wayFrom } from "./inside.ts";
 import { quarterOf, WATER_ARRIVAL } from "./quarters.ts";
 import { rankOf } from "./city.ts";
 import type { Ctx } from "./ctx.ts";
@@ -336,7 +337,9 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
             if (typeof pick !== "string") {
               delete post.empty;
               cit.target = { x: pick.x, y: pick.y };
-              goTo(cit, "toPlant", [{ x: cit.x, y: cit.y }, { x: pick.x, y: pick.y }]);
+              // out of a growing building by its paths
+              const out = wayFrom(s, c.view, post, centerOf(post), pick, false);
+              goTo(cit, "toPlant", [{ x: cit.x, y: cit.y }, ...out?.slice(1) ?? [], { x: pick.x, y: pick.y }]);
               return;
             }
             post.empty = pick === "gone" ? goneCode(ex) : "plants_regrow";
@@ -410,7 +413,8 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
         }
       }
       delete cit.target;
-      goTo(cit, "fromPlant", [{ x: cit.x, y: cit.y }, centerOf(post)]);
+      const into = wayFrom(s, c.view, post, centerOf(post), cit, false)?.reverse();
+      goTo(cit, "fromPlant", [{ x: cit.x, y: cit.y }, ...into ?? [centerOf(post)]]);
       return;
     }
     case "fromPlant": {

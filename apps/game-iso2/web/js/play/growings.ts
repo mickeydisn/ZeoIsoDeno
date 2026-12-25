@@ -183,12 +183,24 @@ export class Growings {
     return this.shown.has(id);
   }
 
+  /** What stands on the tiles of a building and is not walked through ("x,y"); null: not drawn by its tiles. */
+  blocked(id: number): ReadonlySet<string> | null {
+    const tiles = this.shown.get(id)?.tiles;
+    return tiles?.length ? new Set(tiles.filter((t) => !t.walk).map((t) => tileKey(t.x, t.y))) : null;
+  }
+
+  /** The cells of a growing building a person can walk on. */
+  walkable(p: Placed): ReadonlySet<string> | null {
+    const blocked = this.blocked(p.id);
+    return blocked && new Set(p.cells.map((c) => tileKey(c.x, c.y)).filter((k) => !blocked.has(k)));
+  }
+
   /** The walls near a point. */
   solids(x: number, y: number): Solids["boxes"] {
     const out: Solids["boxes"] = [], m = 0.12;
     for (const { tiles } of this.shown.values()) {
       for (const t of tiles) {
-        if (t.solid && Math.abs(t.x + 0.5 - x) < 2 && Math.abs(t.y + 0.5 - y) < 2) out.push({ x0: t.x + m, z0: t.y + m, x1: t.x + 1 - m, z1: t.y + 1 - m });
+        if (!t.walk && Math.abs(t.x + 0.5 - x) < 2 && Math.abs(t.y + 0.5 - y) < 2) out.push({ x0: t.x + m, z0: t.y + m, x1: t.x + 1 - m, z1: t.y + 1 - m });
       }
     }
     return out;
