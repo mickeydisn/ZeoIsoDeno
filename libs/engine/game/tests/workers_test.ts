@@ -4,6 +4,9 @@ import { linked, route } from "../graph.ts";
 import { tickCitizens, carryOf } from "../workers.ts";
 import { count } from "../inventory.ts";
 import { act, buildAt, camp, give, game, pass, pathTiles, refused, rules } from "./helpers.ts";
+import { parse, serialize } from "../save.ts";
+import { reduce } from "../state.ts";
+import type { GameState, Rules } from "../types.ts";
 
 const woodPerMin = (s: ReturnType<typeof camp>["state"]) => flows(s, rules).items.find((i) => i.item === "wood")!.producedPerMin;
 
@@ -189,4 +192,35 @@ Deno.test("work: a reserve that fills up on the way: the load goes to another li
   s = pass(s, 60).state;
   const other = s.placed.find((p) => p.build === "woodpile" && p.id !== goal)!;
   assert((other.store[0]?.n ?? 0) > 0, JSON.stringify([s.citizens[0].why, other.store]));
+});
+
+Deno.test("beds of a depot that houses (grow_stone): its citizens move in, and keep it after save and load", () => {
+  // a depot with `houses`, as the age 3 store is: the role is not "home" or "house", the beds still count
+  const hut = rules.builds.find((b) => b.id === "hut")!;
+  const store = { ...hut, id: "grow_stone", role: "depot", capacity: 60, houses: 2 } as Rules["builds"][number];
+  const r = { ...rules, builds: [...rules.builds, store] } as Rules;
+  const run = (s: GameState, seconds: number) => {
+    for (let t = 0; t < seconds; t += 0.25) s = reduce(s, { type: "tick", dt: 0.25 }, r).state;
+    return s;
+  };
+  const build = (s: GameState, build: string, x: number, y: number): { state: GameState; id: number } => {
+    const near = reduce(s, { type: "move", x: x + 1, y }, r).state;
+    const p = reduce(near, { type: "place", build, x, y, r: 0, cells: [{ x, y }] }, r);
+    const placed = p.events.find((e) => e.type === "placed");
+    if (!placed || placed.type !== "placed") throw new Error(`place ${build}`);
+    const state = reduce(p.state, { type: "work", id: placed.id, dt: 100 }, r).state;
+    return { state, id: placed.id };
+  };
+  let s = give(game(), { wood: 200, stone: 100, fiber: 100, rope: 20, plank: 50, cutstone: 50 });
+  s = build(s, "campfire", -2, 3).state;
+  const lodge = build(s, "grow_stone", 0, 0);
+  s = run(lodge.state, 600);
+  assertEquals(s.citizens.length, 2); // the two beds of the depot, and no more
+  assert(s.citizens.every((z) => z.home === lodge.id));
+  // save and load: the citizens still have this depot as home, and nobody is added or lost
+  const back = parse(serialize(s));
+  assertEquals(back.problems, []);
+  s = run(back.state!, 60);
+  assertEquals(s.citizens.length, 2);
+  assert(s.citizens.every((z) => z.home === lodge.id));
 });

@@ -98,8 +98,7 @@ function beds(c: Ctx): number {
   let n = 0;
   for (const p of c.s.placed) {
     if (!p.built) continue;
-    const def = buildOf(c.rules, p.build);
-    if (def && (def.role === "home" || def.role === "house")) n += bedsOf(c.s, c.rules, p);
+    n += bedsOf(c.s, c.rules, p); // any building with beds (a home, or a depot that houses), 0 for the rest
   }
   return n;
 }
@@ -129,10 +128,10 @@ function freeHomes(c: Ctx): Placed[] {
   const out: Placed[] = [];
   for (const p of c.s.placed) {
     if (!p.built) continue;
-    const def = buildOf(c.rules, p.build);
-    if (!def || (def.role !== "home" && def.role !== "house")) continue;
+    const beds = bedsOf(c.s, c.rules, p);
+    if (!beds) continue;
     const used = c.s.citizens.filter((z) => z.home === p.id).length;
-    if (used < bedsOf(c.s, c.rules, p)) out.push(p);
+    if (used < beds) out.push(p);
   }
   return out;
 }
