@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "charpente",
+  "style": "lowpoly",
+  "description": "Charpente: a rail fence on trodden earth",
+  "palette": {},
+  "params": {
+    "kind": "fence"
+  }
+}

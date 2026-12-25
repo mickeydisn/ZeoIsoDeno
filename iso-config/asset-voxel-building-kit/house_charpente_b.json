@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "charpente",
+  "style": "lowpoly",
+  "description": "Charpente, two storeys: the big cabin under grey shingles",
+  "palette": {},
+  "params": {
+    "kind": "lodge"
+  }
+}
