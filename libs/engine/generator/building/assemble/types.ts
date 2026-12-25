@@ -17,7 +17,7 @@ export type GraphTile = Omit<TileDef, "variants" | "pick" | "rgb" | "rgbT" | "co
 
 /** A graph. Its phases and weights are the usual growth: a building may have its own. */
 export interface BuildingGraph extends
-  Pick<BuildingConfig, "name" | "phases" | "edgeFactor" | "faceLinks" | "disabledFaceLinks" | "layerColor" | "edgeColor" | "retryUnresolved" | "blockUnits" | "blockGap"> {
+  Pick<BuildingConfig, "name" | "phases" | "edgeFactor" | "faceLinks" | "disabledFaceLinks" | "layerColor" | "edgeColor" | "retryUnresolved" | "blockUnits" | "blockGap" | "yardStart"> {
   version: number;
   description: string;
   startTileOptions: GraphTile[];

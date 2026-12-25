@@ -336,3 +336,23 @@ Deno.test("an unpaid order says why nothing comes", () => {
   s = play(s, { type: "growOrder", id, units: order }).s;
   assertEquals(orderWhy(s, rules, s.placed[0])?.code, "no_depot_built");
 });
+
+Deno.test("a building that starts with its court: the roads are told, the lane goes where its gate is", () => {
+  let s = newGame(R);
+  Object.assign(s, { player: null, placed: [], paths: { "0,-1": "path", "1,-1": "path" } });
+  s.inventory = { ...s.inventory, size: 40 };
+  s.inventory.slots.push({ id: "wood", n: 20 });
+  s = play(s, { type: "place", build: "grow", x: 0, y: 0, r: 0, cells: [] }).s;
+  const id = s.placed[0].id;
+  s = play(s, { type: "work", id, dt: 100 }).s;
+  const first = play(s, { type: "tick", dt: 1 }), ask = first.ask!;
+  // nothing grown: the lane is told apart from what is forbidden
+  assert(ask.lane!.includes("1,0") && !ask.blocked.includes("1,0"));
+  assertEquals([...ask.roads!].sort(), ["0,-1", "1,-1"]);
+  s = play(first.s, { type: "grown", id, answer: { ...answer(ask), gate: 0 } }).s;
+  assertEquals(s.placed[0].grow!.gate, 0);
+  // the lane is beyond the gate (north), no longer before the front of the start building
+  const blocked = growBlocked(s, rules, undefined, id);
+  assert(blocked.includes("0,-2") && !blocked.includes("2,0"));
+  assertEquals(parse(serialize(s)).state!.placed[0].grow!.gate, 0);
+});

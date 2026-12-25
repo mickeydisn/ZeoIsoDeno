@@ -170,6 +170,8 @@ export interface BuildingConfig {
    * alley that is never built on. Needs a path tile.
    */
   blockGap?: number;
+  /** Growing buildings: a new building starts with a small court and its gate, the home behind it (grow/). */
+  yardStart?: boolean;
   /** Config format version (2 = phases). */
   version?: number;
   /** Run in order after the start tile. */

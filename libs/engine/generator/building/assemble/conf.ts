@@ -89,6 +89,7 @@ export function graphOf(cfg: BuildingConfig): BuildingGraph {
   if (cfg.retryUnresolved !== undefined) g.retryUnresolved = cfg.retryUnresolved;
   if (cfg.blockUnits !== undefined) g.blockUnits = cfg.blockUnits;
   if (cfg.blockGap !== undefined) g.blockGap = cfg.blockGap;
+  if (cfg.yardStart) g.yardStart = true;
   return structuredClone(g);
 }
 
@@ -136,6 +137,7 @@ export function checkGraph(raw: unknown): Checked<BuildingGraph> {
   if (src.retryUnresolved !== undefined) conf.retryUnresolved = r.num(src.retryUnresolved, "retryUnresolved");
   if (src.blockUnits !== undefined) conf.blockUnits = r.num(src.blockUnits, "blockUnits", 1);
   if (src.blockGap !== undefined) conf.blockGap = r.num(src.blockGap, "blockGap", 2);
+  if (src.yardStart === true) conf.yardStart = true;
   return { conf, problems: r.problems };
 }
 

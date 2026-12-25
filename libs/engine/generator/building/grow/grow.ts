@@ -56,6 +56,8 @@ interface Kit extends Rules {
   blocks: Map<string, { cell: string; shapes: ReturnType<typeof shapesOf>; signs: ReturnType<typeof shapesOf> }>;
   /** Units a block part holds at most: the next one starts a new block. */
   units?: number;
+  /** A new building starts with a court and a gate, its home behind: the layer of that home. */
+  home?: string;
   /** Free cells between two blocks: the yard is laid out in slots (yard.ts). */
   gap?: number;
   /** The tile of the paths, when the parts stand apart. */
@@ -94,7 +96,7 @@ function kitOf(config: BuildingConfig): Kit | null {
       const own = layered(layer), lone = own.find((t) => t.face.every((f) => f?.includes("_out")));
       if (lone) blocks.set(layer, { cell: lone.name!, shapes: shapesOf(own.filter((t) => t !== lone)), signs: shapesOf(layered(layer + SIGN)) });
     }
-    kit = { blocks, lane: laneTile?.name, units: cfg.blockUnits, gap: laneTile ? cfg.blockGap : undefined, ...rulesOf(cfg), strict: rulesOf(pulled), looseYard: open([OPEN_ENDS[0]]), loose: open(OPEN_ENDS) };
+    kit = { blocks, lane: laneTile?.name, home: cfg.yardStart ? tileLayer(cfg.startTileOptions[0]) : undefined, units: cfg.blockUnits, gap: laneTile ? cfg.blockGap : undefined, ...rulesOf(cfg), strict: rulesOf(pulled), looseYard: open([OPEN_ENDS[0]]), loose: open(OPEN_ENDS) };
   }
   kits.set(config, kit);
   return kit;
@@ -114,6 +116,10 @@ const mix = (...n: number[]) => n.reduce((h, v) => Math.imul(h ^ (v | 0), 0x9e37
 interface Ground {
   isBlocked: (x: number, y: number) => boolean;
   walls: [number, number][];
+  /** A road beside (x, y) or across its corner: no house wall there when it can be helped. Absent: no road. */
+  verge?: (x: number, y: number) => boolean;
+  /** Where the first home may go. */
+  behind?: (x: number, y: number) => boolean;
 }
 
 function groundOf(ask: GrowAsk): Ground {
@@ -171,12 +177,14 @@ function closeOnce(kit: Rules, grown: readonly Tile[], ground: Ground, seed: num
 
 /** The best of a few closes: whole walls and fences first, open ends only when nothing else closes. */
 function closeBest(kit: Kit, grown: readonly Tile[], ground: Ground, seed: number): Closed {
-  let best: Closed | null = null;
+  let best: Closed | null = null, bestBy = 0;
+  const byRoad = (c: Closed) => ground.verge ? c.tiles.filter((t) => isHouse(layerOfTile(kit, t)) && ground.verge!(t.x, t.y)).length : 0;
   for (let i = 0; i < CLOSE_TRIES; i++) {
     // strict draws first; if none was whole, open yard ends, then open fence ends too
     const c = closeOnce(i < 3 || !best!.unresolved ? kit.strict : i < 5 ? kit.looseYard : kit.loose, grown, ground, mix(seed, grown.length, i));
-    if (!best || c.unresolved < best.unresolved || (c.unresolved === best.unresolved && c.tiles.length < best.tiles.length)) best = c;
-    if (i >= 3 && !best.unresolved) break;
+    const by = byRoad(c);
+    if (!best || c.unresolved < best.unresolved || (c.unresolved === best.unresolved && (by - bestBy || c.tiles.length - best.tiles.length) < 0)) best = c, bestBy = by;
+    if (i >= 3 && !best.unresolved && !bestBy) break;
   }
   return best!;
 }
@@ -287,6 +295,12 @@ function placeUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground,
   const tiles = [...grown], added: Tile[] = [];
   let seen = !shown;
   const steps = unit.target === WORKER ? 1 : unit.steps;
+  // a house keeps off the road, and opens no side toward it; only when there is no other place does it touch
+  const clear = (x: number, y: number, face: readonly (string | null)[]) =>
+    !ground.verge!(x, y) && AROUND.slice(0, 4).every(([dx, dy]) => {
+      const side = dy < 0 ? 0 : dx > 0 ? 1 : dy > 0 ? 2 : 3;
+      return !face[side] || face[side]!.includes("_out") || !ground.verge!(x + dx, y + dy) || layers.has(`${x + dx},${y + dy}`);
+    });
   for (let step = 0; step < steps; step++) {
     const yard = unit.target === YARD && [...layers.values()].includes(YARD);
     // a court is one piece; where it is walled in, another one is opened
@@ -295,17 +309,21 @@ function placeUnit(kit: Kit, grown: readonly Tile[], unit: Unit, ground: Ground,
       .filter(([x, y]) => unit.target !== WORKER || AROUND.slice(0, 4).some(([dx, dy]) => layers.has(`${x + dx},${y + dy}`)))
       // nor on the only way between two blocks
       .filter(([x, y]) => unit.target !== WORKER || !kit.lane || new Set(AROUND.map(([dx, dy]) => layers.get(`${x + dx},${y + dy}`)).filter(isHouse)).size < 2)
-      .map(([x, y]) => ({ x, y, v: worth(kit, tiles, layers, x, y, unit.target, !seen && !shown!.has(`${x},${y}`)) + random() * (unit.target === YARD ? 1.5 : 4) }))
+      .filter(([x, y]) => !ground.behind || ground.behind(x, y))
+      // the court takes the road side first
+      .map(([x, y]) => ({ x, y, v: worth(kit, tiles, layers, x, y, unit.target, !seen && !shown!.has(`${x},${y}`)) + random() * (unit.target === YARD ? 1.5 : 4) + (unit.target === YARD && ground.verge?.(x, y) ? 8 : 0) }))
       .sort((a, b) => b.v - a.v);
     const byCourt = (p: { x: number; y: number }) => AROUND.slice(0, 4).some(([dx, dy]) => layers.get(`${p.x + dx},${p.y + dy}`) === YARD);
     const places = yard ? [...open.filter(byCourt), ...open.filter((p) => !byCourt(p))] : open;
     let placed: Tile | null = null;
-    for (const p of places) {
+    const keep = !!ground.verge && isHouse(unit.target);
+    for (const [p, off] of [...keep ? places.map((p) => [p, true] as const) : [], ...places.map((p) => [p, false] as const)]) {
       const cell = ctx.grid.get(p.x, p.y) ?? ctx.grid.create(p.x, p.y);
       let confs = kit.loose.tileset.confsOf(ctx.solver.compatible(cell).clone().and(faces)).filter((c) => c.t && tileLayer(c.t) === unit.target);
       if (unit.target === YARD) confs = confs.filter((c) => c.t!.name === YARD_TILE);
       // a part of the building is seen: not a tile that draws nothing
       else confs = confs.filter((c) => shows(kit, c.t!.name!, p.x, p.y, looks));
+      if (off) confs = confs.filter((c) => clear(p.x, p.y, c.face));
       if (confs.length && ctx.place(cell, confs, null, "Open-Target", { phase: 0, step })) {
         placed = tileOf(cell);
         break;
@@ -492,20 +510,92 @@ function trees(shown: readonly Tile[], ground: Ground, seed: number): Tile[] {
     .map(([x, y]) => ({ x, y, name: PROP, turn: (mix(seed, y, x) >>> 5) & 3 }));
 }
 
+/** N, E, S, W: the sides of a tile, as faces are listed. */
+const WAYS: readonly [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+/**
+ * A new building that starts with its court, the home behind it, the gate on the side of the road that touches the
+ * start tile, else toward the camera. First a court 3 by 2 with the house of the config behind, its door on the court;
+ * with less room, 2 by 2 and a house as it comes, behind or beside. Null: no room any way (it then starts as a house).
+ * Kept order: the start tile, the one beside it on the front row, the one behind it, the others; then the home.
+ */
+function courtStart(kit: Kit, ground: Ground, roads: ReadonlySet<string>, seed: number): { grown: Tile[]; gate: number } | null {
+  if (!kit.home || !kit.defs.has(YARD_TILE)) return null;
+  const camera = (mix(seed, 3, 3) >>> 4) & 1 ? [3, 0] : [0, 3];
+  const touching = [0, 3, 1, 2].filter((d) => roads.has(`${WAYS[d][0]},${WAYS[d][1]}`));
+  const gates = [...touching, ...[...camera, 1, 2].filter((d) => !touching.includes(d))];
+  for (const wide of [true, false]) {
+    for (const d of gates) {
+      const [fx, fy] = WAYS[d];
+      // to the side: away from the camera first
+      for (const s of d === 0 || d === 2 ? [1, 3] : [2, 0]) {
+        const [sx, sy] = WAYS[s];
+        const cells = [[0, 0], [sx, sy], [-fx, -fy], [sx - fx, sy - fy], ...wide ? [[-sx, -sy], [-sx - fx, -sy - fy]] : []];
+        const court = cells.map(([x, y]) => ({ x, y, name: YARD_TILE, turn: 0 }));
+        if (court.some((t) => ground.isBlocked(t.x, t.y))) continue;
+        if (wide) {
+          const home = doorHouse(kit, court, ground, { x: -2 * fx, y: -2 * fy }, d, seed);
+          if (home) return { grown: [...court, home], gate: d };
+          continue;
+        }
+        const deep = (x: number, y: number) => -(x * fx + y * fy), along = (x: number, y: number) => x * sx + y * sy;
+        for (const behind of [(x: number, y: number) => deep(x, y) >= 2 && along(x, y) >= 0 && along(x, y) <= 1, (x: number, y: number) => deep(x, y) >= 0 && along(x, y) >= 2]) {
+          const home = growUnit(kit, court, { target: kit.home, bias: "reach", targetFirst: true, steps: 1 }, { ...ground, behind }, seed, -2, null, null);
+          if (home.length) return { grown: [...court, ...home], gate: d };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/** The house placed until now (the start tile of the config) at `at_`, its door on the court. Null: it does not close there. */
+function doorHouse(kit: Kit, court: readonly Tile[], ground: Ground, at_: Spot, door: number, seed: number): Tile | null {
+  if (ground.isBlocked(at_.x, at_.y)) return null;
+  for (const start of kit.starts) {
+    const def = start.t!, side = def.face.findIndex((f) => f?.includes("outD"));
+    if (side < 0 || (side + start.r) % 4 !== door) continue;
+    const home = { x: at_.x, y: at_.y, name: def.name!, turn: start.r };
+    if (closable(kit, [...court, home], ground, seed)) return home;
+  }
+  return null;
+}
+
+/** The fence and gate along the front of a start court, drawn over it while nothing is grown before it. */
+function frontage(kit: Kit, grown: readonly Tile[]): { tiles: Tile[]; gate: number } | null {
+  const [a, b, c] = grown;
+  if (!kit.home || !c || [a, b, c].some((t) => t.name !== YARD_TILE) || a.x || a.y || Math.abs(c.x) + Math.abs(c.y) !== 1) return null;
+  const gate = WAYS.findIndex(([x, y]) => x === -c.x && y === -c.y);
+  const fence = (name: string) => [...kit.defs.values()].find((t) => t.name === name);
+  const had = new Set(grown.map(at));
+  const tiles = [[a, "FenceGate"], [b, "FenceWall"]] as const;
+  return {
+    gate,
+    tiles: tiles.flatMap(([t, name]) => fence(name) && !had.has(`${t.x + WAYS[gate][0]},${t.y + WAYS[gate][1]}`) ? [{ x: t.x, y: t.y, name, turn: (gate + 2) % 4 }] : []),
+  };
+}
+
 export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   const kit = kitOf(config);
   if (!kit) return { ok: false, why: "config" };
-  const ground = groundOf(ask);
+  const roads = new Set(kit.home ? ask.roads ?? [] : []);
+  // the lane before the door is free ground, but for a building that starts with its court: its gate is its own
+  const ground = groundOf(kit.home && !ask.from ? ask : { ...ask, blocked: [...ask.blocked, ...ask.lane ?? []] });
+  if (roads.size) ground.verge = (x, y) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => roads.has(`${x + i},${y + j}`)));
   const names: string[] = ask.from ? [...ask.from.names] : [...kit.defs.keys()];
   let grown: Tile[] = ask.from ? ask.from.grown.map(([x, y, n, turn]) => ({ x, y, name: names[n], turn })) : [];
-  if (!ask.from) {
+  const court = ask.from ? null : courtStart(kit, ground, roads, ask.seed);
+  if (court) grown = court.grown;
+  if (!ask.from && !court) {
+    // the lane counts for a building that starts as a house
+    const ground2 = groundOf({ ...ask, blocked: [...ask.blocked, ...ask.lane ?? []] });
     for (let attempt = 0; attempt < UNIT_TRIES * 2 && !grown.length; attempt++) {
-      const ctx = context(kit, ground, createRng(mix(ask.seed, -1, attempt)));
+      const ctx = context(kit, ground2, createRng(mix(ask.seed, -1, attempt)));
       const main = ctx.grid.create(0, 0);
       const fits = ctx.solver.compatible(main), starts = kit.starts.filter((c) => c.faceId >= kit.tileset.realCount || fits.has(c.faceId));
       // the door toward the camera: the two front sides of the tile (the tile's door is south at turn 0)
       const front = attempt < UNIT_TRIES ? starts.filter((c) => c.r === 1 || c.r === 2) : starts;
-      if (ctx.place(main, front, null, "Start", { phase: 0, step: 0 }) && closable(kit, [tileOf(main)], ground, ask.seed)) grown = [tileOf(main)];
+      if (ctx.place(main, front, null, "Start", { phase: 0, step: 0 }) && closable(kit, [tileOf(main)], ground2, ask.seed)) grown = [tileOf(main)];
     }
     if (!grown.length) return { ok: false, why: "no_room" };
   }
@@ -547,6 +637,7 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   const onPath = new Set(trod.map(at));
   const shownNow = [...closed.tiles.filter((t) => !onPath.has(at(t))), ...trod];
   const around = kit.defs.has(PROP) ? trees([...grown, ...shownNow], ground, ask.seed) : [];
+  const front = frontage(kit, grown);
   const signed = new Set((ask.from?.closed ?? []).filter((c) => names[c[2]] && kit.defs.get(names[c[2]]) && tileLayer(kit.defs.get(names[c[2]])!).endsWith(SIGN)).map(([x, y]) => `${x},${y}`));
-  return { ok: true, names, grown: kept, closed: [...shownNow, ...around, ...shaped(kit, grown, signed)].map(encode), steps, unresolved: closed.unresolved };
+  return { ok: true, names, grown: kept, closed: [...shownNow, ...around, ...shaped(kit, grown, signed), ...front?.tiles ?? []].map(encode), steps, unresolved: closed.unresolved, ...(!ask.from && front ? { gate: front.gate } : {}) };
 }

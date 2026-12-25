@@ -69,6 +69,7 @@ export function layoutOf(cfg: BuildingConfig, names: readonly string[], grown: r
     const from = hash(x, y, 2) < 60 ? TREES : PLANTS;
     return [{ key: rotated({ key: from[hash(x, y, 4) % from.length] }, hash(x, y, 5) % 4).key, up: 0, ox: 0, oy: 0 }];
   };
+  const court0 = new Set(grown.filter((c) => names[c[2]] === COURT).map((c) => `${c[0]},${c[1]}`));
   for (const [x, y, name, turn, variant] of cells.values()) {
     const def = defs.get(names[name]);
     if (!def) continue;
@@ -86,7 +87,9 @@ export function layoutOf(cfg: BuildingConfig, names: readonly string[], grown: r
       const layer = tileLayer(def), solid = solidOf(items);
       // a gate (a fence layer that draws nothing solid) lets through
       const walk = OPEN_GROUND.includes(layer) || (layer === "F" && !solid);
-      out.push({ x, y, items, solid: walk ? null : solid, ...(walk ? { walk } : {}) });
+      // a fence drawn over the court (the front of a start court): the ground stays walked
+      if (layer === "F" && court0.has(`${x},${y}`)) out.push({ x, y, items, solid: null, walk: true });
+      else out.push({ x, y, items, solid: walk ? null : solid, ...(walk ? { walk } : {}) });
     }
   }
   return out;

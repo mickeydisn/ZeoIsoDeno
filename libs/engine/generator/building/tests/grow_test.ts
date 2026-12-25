@@ -357,3 +357,65 @@ Deno.test("grow: a laid-out yard goes round what cuts its paths", () => {
     oneNetwork(path, walk, `${seed}: a path is cut off`);
   }
 });
+
+/** The houses that start with their court, a road before them on row y = -1, and what stands there. */
+const HOMES = ["grow_timber", "grow_stone", "grow_colombage"];
+const ROAD = Array.from({ length: 19 }, (_, i) => `${i - 9},-1`);
+const layerOf = (id: string, a: { names: string[] }) => {
+  const of = new Map([...BUILDINGS[id].startTileOptions, ...BUILDINGS[id].listFaceKey].map((t) => [t.name, tileLayer(t)]));
+  return (c: GrowState["grown"][number]) => of.get(a.names[c[2]])!;
+};
+
+Deno.test("grow: a house starts with its court and gate on the road, its home behind with a door", () => {
+  for (const id of HOMES) {
+    for (let seed = 1; seed <= 8; seed++) {
+      const a = ok(grow(BUILDINGS[id], ask(seed, [], { config: id, reach: 12, blocked: ROAD, roads: ROAD })));
+      const layer = layerOf(id, a);
+      assertEquals(a.gate, 0, `${id} ${seed}`);
+      assertEquals(a.grown.filter((c) => layer(c) === "FP").length, 6, `${id} ${seed}: the court`);
+      const home = a.grown.filter((c) => layer(c) === "H");
+      assertEquals(home.length, 1, `${id} ${seed}: the home`);
+      assert(a.closed.some((c) => c[0] === 0 && c[1] === 0 && a.names[c[2]] === "FenceGate"), `${id} ${seed}: no gate`);
+      // whole, well off the road, and the gate walked
+      assertEquals(a.unresolved, 0);
+      const layout = layoutOf(BUILDINGS[id], a.names, a.grown, a.closed);
+      assert(layout.filter((t) => t.solid === "house").length >= 4 && layout.filter((t) => t.solid === "house").every((t) => t.y >= 2), `${id} ${seed}: a house by the road`);
+      assert(walkableOf(layout).has("0,0"), `${id} ${seed}: the gate is shut`);
+    }
+    // no road: the gate is on a side the camera sees
+    for (let seed = 1; seed <= 4; seed++) assert([0, 3].includes(ok(grow(BUILDINGS[id], ask(seed, [], { config: id }))).gate!), `${id} ${seed}`);
+  }
+});
+
+Deno.test("grow: a house keeps its walls off the road, the court takes that side first", () => {
+  for (const id of HOMES) {
+    for (let seed = 1; seed <= 4; seed++) {
+      const more = { config: id, reach: 12, blocked: ROAD, roads: ROAD };
+      let a = ok(grow(BUILDINGS[id], ask(seed, [], more)));
+      for (const [i, u] of [H, FP, H2, H, FP, H].entries()) a = ok(grow(BUILDINGS[id], ask(seed, [u], { ...more, from: { ...saved(a, i), closed: a.closed } })));
+      const by = layoutOf(BUILDINGS[id], a.names, a.grown, a.closed).filter((t) => t.solid === "house" && Math.abs(t.y + 1) <= 1);
+      assertEquals(by.map((t) => `${t.x},${t.y}`), [], `${id} ${seed}`);
+    }
+  }
+});
+
+Deno.test("grow: with no room for a court it starts as a house, and a house of before grows on", () => {
+  const old = { ...BUILDINGS.grow_timber, yardStart: false };
+  for (let seed = 1; seed <= 6; seed++) {
+    const before = ok(grow(old, ask(seed, [H, FP], { reach: 12 })));
+    assertEquals([before.gate, before.names[before.grown[0][2]]], [undefined, "HouseStart"]);
+    let a = before;
+    for (const [i, u] of [H, FP, H2].entries()) {
+      a = ok(grow(cfg, ask(seed, [u], { reach: 12, blocked: ROAD, roads: ROAD, from: { ...saved(a, i + 2), closed: a.closed } })));
+      assertEquals(a.grown.slice(0, before.grown.length), before.grown, `${seed}`);
+      assert(a.closed.every((c) => !a.names[c[2]].startsWith("Fence")), `${seed}: a gate on an old house`);
+    }
+  }
+  // only the cells of the old start free: it still starts, with a home
+  const first = ok(grow(old, ask(1, [])));
+  const room = new Set(first.grown.concat(first.closed.filter((c) => first.names[c[2]] !== "Prop")).map((c) => `${c[0]},${c[1]}`));
+  const blocked: string[] = [];
+  for (let x = -4; x <= 4; x++) for (let y = -4; y <= 4; y++) if (!room.has(`${x},${y}`)) blocked.push(`${x},${y}`);
+  const tight = ok(grow(cfg, ask(1, [], { blocked })));
+  assert(tight.grown.some((c) => layerOf("grow_timber", tight)(c) === "H"));
+});

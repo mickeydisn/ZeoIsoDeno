@@ -104,6 +104,8 @@ export interface GrowState {
   seed: number;
   /** Level of the start tile: the whole building stands on it. */
   level: number;
+  /** The side its gate is on (0 to 3: N, E, S, W), for a building that started with its court: the way there stays free. */
+  gate?: number;
   /** `Placed.cells` starts with this many cells of the building as placed. */
   base?: number;
   /** Tile names the cells point to. */
@@ -126,10 +128,14 @@ export interface GrowAsk {
   units: { target: string; bias: NonNullable<GrowKind["bias"]>; targetFirst: boolean; steps: number }[];
   /** Tiles it may not use, from its start tile ("x,y"): other buildings, paths, water, too steep, a town. */
   blocked: string[];
+  /** For a new building, apart from `blocked`: the way to its door, kept free unless it starts with its own gate. */
+  lane?: string[];
+  /** Village paths in reach, from its start tile: a building that starts with a court keeps its house walls off them. */
+  roads?: string[];
   reach: number;
 }
 
 /** `ok` false: nothing could be grown (no room); the building stays as it was. */
 export type GrowAnswer =
-  | { ok: true; names: string[]; grown: GrowCell[]; closed: GrowCell[]; steps: { cell: GrowCell; unit: number }[]; unresolved: number }
+  | { ok: true; names: string[]; grown: GrowCell[]; closed: GrowCell[]; steps: { cell: GrowCell; unit: number }[]; unresolved: number; gate?: number }
   | { ok: false; why: "no_room" | "config" };

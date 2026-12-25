@@ -344,6 +344,7 @@ function savedGrow(v: unknown): { grow?: GrowState } {
       seed: v.seed as number,
       level: v.level as number,
       ...(Number.isInteger(v.base) ? { base: v.base as number } : {}),
+      ...(Number.isInteger(v.gate) && (v.gate as number) >= 0 && (v.gate as number) < 4 ? { gate: v.gate as number } : {}),
       names,
       grown: cells(v.grown),
       closed: cells(v.closed),

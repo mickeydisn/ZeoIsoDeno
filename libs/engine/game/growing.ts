@@ -19,6 +19,14 @@ import type { BuildDef, GameState, Placed, Point, Rules, Stack } from "./types.t
 export const GROW_GAP = 2;
 /** The front of the start building at turn 0 to 3 (as arms.ts). */
 const FRONT = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+/** N, E, S, W: the sides a gate may be on (`GrowState.gate`). */
+const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+/** The lane kept free from the front of the start building outward (from its gate, when it has one): "x,y" from the start tile. */
+function laneOf(p: Placed, reach: number, gate = p.grow?.gate): string[] {
+  const base = new Set(baseCells(p).map((c) => tileKey(c.x, c.y))), [fx, fy] = gate === undefined ? FRONT[p.r & 3] : SIDES[gate];
+  return Array.from({ length: reach }, (_, i) => [fx * (i + 1), fy * (i + 1)]).filter(([x, y]) => !base.has(tileKey(p.x + x, p.y + y))).map(([x, y]) => `${x},${y}`);
+}
 
 const defOf = (rules: Rules, build: string): BuildDef | undefined => rules.builds.find((b) => b.id === build);
 export const growsOf = (rules: Rules, p: Pick<Placed, "build">): GrowsDef | undefined => defOf(rules, p.build)?.grows;
@@ -133,27 +141,38 @@ export interface GrowGround {
   kept?(x: number, y: number): boolean;
 }
 
-/** The tiles forbidden to building `id`, as "x,y" from its start tile: what the generator may not use. */
-export function growBlocked(s: GameState, rules: Rules, land: GrowGround | undefined, id: number): string[] {
+/**
+ * The tiles forbidden to building `id`, as "x,y" from its start tile: what the generator may not use. `gate`: where the
+ * lane goes (absent: as the building has it; null: no lane).
+ */
+export function growBlocked(s: GameState, rules: Rules, land: GrowGround | undefined, id: number, gate?: number | null): string[] {
   const p = placedOf(s, id), g = p && growsOf(rules, p);
   if (!p?.grow || !g) return [];
   const own = new Set(p.cells.map((c) => tileKey(c.x, c.y))), base = new Set(baseCells(p).map((c) => tileKey(c.x, c.y)));
   const taken = new Set(s.placed.filter((q) => q.id !== id && q.part?.of !== id).flatMap((q) => q.cells.map((c) => tileKey(c.x, c.y))));
   const village = villageKeep(s, rules), me = s.player && tileKey(Math.floor(s.player.x), Math.floor(s.player.y));
-  // a lane stays free from the front of the start building outward: there is always a way to the door
-  const lane = new Set<string>(), [fx, fy] = FRONT[p.r & 3];
-  for (let i = 1; i <= g.reach; i++) if (!base.has(tileKey(p.x + fx * i, p.y + fy * i))) lane.add(tileKey(p.x + fx * i, p.y + fy * i));
+  // there is always a way to the door
+  const lane = new Set(gate === null ? [] : laneOf(p, g.reach, gate));
   const out: string[] = [];
   for (let dx = -g.reach; dx <= g.reach; dx++) {
     for (let dy = -g.reach; dy <= g.reach; dy++) {
       const x = p.x + dx, y = p.y + dy, k = tileKey(x, y);
       if (base.has(k)) continue;
-      const no = taken.has(k) || lane.has(k) || !!s.paths[k] || s.canals?.[k] !== undefined || s.banks?.[k] !== undefined || k === me || village(x, y) ||
+      const no = taken.has(k) || lane.has(`${dx},${dy}`) || !!s.paths[k] || s.canals?.[k] !== undefined || s.banks?.[k] !== undefined || k === me || village(x, y) ||
         !!land && (land.water(x, y) || !!land.kept?.(x, y) || (!own.has(k) && Math.abs(land.level(x, y) - p.grow.level) > GROW_GAP));
       if (no) out.push(`${dx},${dy}`);
     }
   }
   return out;
+}
+
+/** The village paths a building at `p` may come by. */
+function roadsOf(s: GameState, p: Placed, reach: number): { roads?: string[] } {
+  const roads = Object.keys(s.paths).flatMap((k) => {
+    const [x, y] = k.split(",").map(Number), dx = x - p.x, dy = y - p.y;
+    return Math.abs(dx) <= reach + 1 && Math.abs(dy) <= reach + 1 ? [`${dx},${dy}`] : [];
+  });
+  return roads.length ? { roads } : {};
 }
 
 /** What the generator is asked for the order of `p`. */
@@ -168,7 +187,10 @@ function askOf(c: Ctx, p: Placed): GrowAsk {
     seed: grow.seed,
     ...(grow.grown.length ? { from: { names: grow.names, grown: grow.grown, done: grow.done, closed: grow.closed } } : {}),
     units,
-    blocked: growBlocked(c.s, c.rules, c.view?.growLand?.(c.s), p.id),
+    // a new building: the lane is told apart, for one that starts with its own gate
+    blocked: growBlocked(c.s, c.rules, c.view?.growLand?.(c.s), p.id, grow.grown.length ? undefined : null),
+    ...(grow.grown.length ? {} : { lane: laneOf(p, g.reach) }),
+    ...roadsOf(c.s, p, g.reach),
     reach: g.reach,
   };
 }
@@ -282,7 +304,7 @@ function fits(c: Ctx, p: Placed, a: GrowAnswer & { ok: true }): boolean {
     return !!n && n[0] === k[0] && n[1] === k[1] && a.names[n[2]] === grow.names[k[2]] && n[3] === k[3] && n[4] === k[4];
   };
   if (!grow.grown.every(same) || !Array.isArray(a.steps)) return false;
-  const no = new Set(growBlocked(c.s, c.rules, c.view?.growLand?.(c.s), p.id));
+  const no = new Set(growBlocked(c.s, c.rules, c.view?.growLand?.(c.s), p.id, grow.grown.length ? undefined : a.gate));
   return [...a.grown, ...a.closed].every((k) => !no.has(`${k[0]},${k[1]}`));
 }
 
@@ -382,6 +404,7 @@ export function grown(c: Ctx, id: number, answer: GrowAnswer): void {
     return;
   }
   const g = p.grow, base = baseCells(p), own = new Set(base.map((k) => tileKey(k.x, k.y)));
+  if (!g.grown.length && answer.gate !== undefined && SIDES[answer.gate]) g.gate = answer.gate;
   g.base = base.length;
   g.names = [...answer.names];
   g.grown = answer.grown.map((k) => [...k] as GrowCell);
