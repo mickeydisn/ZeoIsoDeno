@@ -562,6 +562,8 @@ export interface BuildConf {
   priority?: 0 | 2;
   only?: string[];
   keep?: Record<string, number>;
+  /** A storage: the stacks of 20 it keeps of each item, in the chosen order (stacks.ts). */
+  stacks?: Record<string, number>;
   stopAt?: number;
   /** A worked table part: the limit of each product (limits.ts). */
   stopAts?: Record<string, number>;
@@ -579,6 +581,8 @@ export interface BuildConfSet {
   priority?: 0 | 1 | 2;
   only?: string[] | null;
   keep?: Record<string, number> | null;
+  /** A storage: the whole choice anew (null or empty: it takes anything again). */
+  stacks?: Record<string, number> | null;
   stopAt?: number | null;
   /** Only the items named change. */
   stopAts?: Record<string, number | null>;
