@@ -4,8 +4,6 @@ import { appHref, askServer } from "../../../../libs/web/appNav.ts";
 import { gameBadges } from "../../../../libs/web/gameFilter.ts";
 import type { Item } from "../items.ts";
 import { h } from "../../../../libs/web/dom.ts";
-import { managerHref } from "../../../../libs/web/exportPanel.ts";
-import { lifeSheet } from "@iso-engine/registry/lifeSheets.ts";
 import { renderEditor } from "./editor.ts";
 import type { VoxelBuildingApp } from "../app.ts";
 
@@ -21,7 +19,7 @@ function appLink(path: string, text: string): HTMLAnchorElement {
 export function renderDetails(root: HTMLElement, app: VoxelBuildingApp): void {
   const item = app.item();
   if (item.kind !== "model") return root.replaceChildren(otherSection(item));
-  const b = app.building(), iso2 = app.filter.choice === "game-iso2" && item.games.includes("game-iso2");
+  const b = app.building(), iso2 = item.games.includes("game-iso2");
   const source = app.sources[`piece:${b.piece}`] ?? app.sources[b.family] ?? "";
   root.replaceChildren(
     h("div", { class: "vb-sec" },
@@ -33,10 +31,8 @@ export function renderDetails(root: HTMLElement, app: VoxelBuildingApp): void {
     ),
     ...iso2 ? [h("div", { class: "vb-sec" },
       h("h2", null, "In Iso game 2"),
-      app.sheets.has(b.id)
-        ? h("p", { class: "hint" }, "The game shows the sheet under the view, not the model. A colour or a number changed below reaches it once exported again. Not edited here, because it is code: the cartoon look (isoDress.ts) and the height beside a person (isoHeights.ts), in")
-        : h("p", { class: "hint" }, "The game draws this one again, bigger, from its own code: what is edited below changes the 3D game only. The code is in"),
-      h("code", null, app.sheets.has(b.id) ? "libs/engine/generator/voxelBuilding/placeable/" : lifeSheet(`life_veh_${b.id}`)?.source ?? ""),
+      h("p", { class: "hint" }, "The game shows the sheet, not the model. A colour or a number changed below reaches it once exported again. Not edited here, because it is code: the cartoon look (isoDress.ts) and the height beside a person (isoHeights.ts), in"),
+      h("code", null, "libs/engine/generator/voxelBuilding/placeable/"),
     )] : [],
     renderEditor(app),
     h("div", { class: "vb-sec", id: "rules" },
@@ -50,19 +46,22 @@ export function renderDetails(root: HTMLElement, app: VoxelBuildingApp): void {
 
 /** What is not a voxel model: what it is, and where it is made. Nothing is edited here. */
 function otherSection(item: Exclude<Item, { kind: "model" }>): HTMLElement {
-  const text = item.kind === "layers"
+  const text = item.kind === "code"
     ? [
-      h("p", null, "Not a voxel model: a building that grows by layers, drawn with pictures (walls, corners, roofs). It cannot be edited here."),
-      h("p", { class: "hint" }, "Iso game keeps its own frozen copy (iso-config/v1): a change made in Building Config is for the new worlds, it does not reach Iso game."),
-      appLink(`/building-config/#${item.config}`, "Open in Building Config ↗"),
-    ]
-    : [
-      h("p", null, "Not a voxel model of this app: Iso game 2 draws it by code, then bakes the sheet shown. It cannot be edited here."),
+      h("p", null, "No 3D model here: Iso game 2 draws it by code, then bakes the sheet shown."),
       h("p", null, "Drawn by:"),
       h("code", null, item.source),
       h("p", null, "Baked by:"),
       h("code", null, "apps/game-3d/tools/isoLife/bake.ts"),
-      h("a", { href: managerHref(`life/${item.group}.png`), target: "_blank" }, "Its sheet in the Asset Manager ↗"),
+    ]
+    : [
+      h("p", null, "A wave collapse building: it grows by layers, drawn with pictures (walls, corners, roofs)."),
+      h("p", null, "Used by:"),
+      h("ul", null, ...(item.uses.length ? item.uses : ["No game"]).map((u) => h("li", null, u))),
+      ...item.frozen
+        ? [h("p", { class: "hint" }, "Iso game keeps its own frozen copy (iso-config/v1): a change made in Building Config is for the new worlds, it does not reach Iso game.")]
+        : [],
+      appLink(`/building-config/#${item.config}`, "Open in Building Config ↗"),
     ];
   return h("div", { class: "vb-sec" }, h("h2", null, item.label), gameBadges(item.games), ...text);
 }

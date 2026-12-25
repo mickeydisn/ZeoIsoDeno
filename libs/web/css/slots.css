@@ -1,0 +1,44 @@
+/* The rows of a sheet (libs/web/asset/sheetRows.ts): the Asset Manager and the tools that show its assets. */
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.slot-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.slot-bar .rowno { font-family: var(--mono); font-size: 12px; color: var(--muted); width: 72px; white-space: nowrap; }
+
+/* The cells of a slot: one canvas, direction tags laid over it in a grid. */
+.shot { position: relative; width: max-content; max-width: 100%; overflow: auto; border-radius: 6px; line-height: 0; }
+.shot canvas {
+  display: block;
+  width: calc(var(--pxw) * var(--scale));
+  height: calc(var(--pxh) * var(--scale));
+}
+.tags {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* The canvas's size, not the visible one: a wide sheet scrolls, and the tags stay on their cells. */
+  width: calc(var(--pxw) * var(--scale));
+  height: calc(var(--pxh) * var(--scale));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--span), 1fr);
+  pointer-events: none;
+}
+.tag { border-right: 1px solid rgba(243, 239, 228, .12); padding: 4px; line-height: 1; }
+.tag b {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(16, 18, 13, .8);
+  color: var(--accent);
+}
+.tag.off b { color: var(--muted); }

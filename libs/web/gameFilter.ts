@@ -37,7 +37,9 @@ export class GameFilter {
   choice: GameChoice = choiceIn(location.search);
   private counts: Partial<Record<GameChoice, number>> = {};
 
-  constructor(private readonly onChange: () => void) {
+  /** `games`: the games the tool speaks of. */
+  constructor(private readonly onChange: () => void, private readonly games: readonly GameId[] = GAMES) {
+    if (this.choice !== "all" && !games.includes(this.choice)) this.choice = "all";
     this.render();
     void allAppLinks().then((links) => {
       links.forEach((a) => names.set(a.id, a.name));
@@ -53,7 +55,7 @@ export class GameFilter {
   /** The number of items of each game, from the games of every item of the tool. */
   count(all: readonly (readonly GameId[])[]): void {
     this.counts = { all: all.length };
-    for (const g of GAMES) this.counts[g] = all.filter((games) => games.includes(g)).length;
+    for (const g of this.games) this.counts[g] = all.filter((games) => games.includes(g)).length;
     this.render();
   }
 
@@ -66,7 +68,7 @@ export class GameFilter {
   }
 
   private render(): void {
-    this.el.replaceChildren(...(["all", ...GAMES] as const).map((id) => {
+    this.el.replaceChildren(...(["all", ...this.games] as const).map((id) => {
       const on = id === this.choice, name = id === "all" ? "All" : gameName(id);
       const button = h("button", { type: "button", class: `game-choice${on ? " on" : ""}`, dataset: { game: id }, attrs: { "aria-pressed": String(on) } }, name, h("span", { class: "count" }, this.counts[id] ?? "…"));
       button.addEventListener("click", () => this.set(id));

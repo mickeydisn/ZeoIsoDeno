@@ -79,11 +79,11 @@ export class SingleExports {
     return h("div", { class: "btn-row" }, button, h("span", { class: "help" }, this.progress));
   }
 
-  /** Every building of the list, one after the other; only what is not up to date is written. */
+  /** Every 3D model of the list, one after the other; only what is not up to date is written. */
   private async runAll(): Promise<void> {
     this.busy = true, this.error = "";
     let written = 0;
-    const all = this.app.buildings;
+    const all = this.app.items.filter((i) => i.kind === "model");
     try {
       for (const [n, { id }] of all.entries()) {
         this.progress = `${n + 1} / ${all.length}: ${id} (${written} written)`;

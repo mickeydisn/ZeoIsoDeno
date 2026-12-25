@@ -20,6 +20,7 @@ import {
 } from "../../../libs/web/dom.ts";
 import { clampNum } from "@iso-engine/core/num.ts";
 import { AnimTicker, loadAnimSettings } from "../../../libs/web/anim/animPreview.ts";
+import { VIEW_SCALE as SCALE } from "../../../libs/web/asset/sheetRows.ts";
 import {
   deleteConfig,
   fetchComposerConfigs,
@@ -49,7 +50,6 @@ import { InspectorView } from "./ui/inspector.ts";
 import { SaveFilterView } from "./ui/saveFilter.ts";
 import type { ConfEntry, SheetFilter, SheetItem } from "./types.ts";
 
-const SCALE = { min: 0.1, max: 2 };
 const STORE_KEY = "asset-manager";
 
 export class AssetManagerApp implements AppContext {

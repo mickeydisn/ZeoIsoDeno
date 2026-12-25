@@ -14,12 +14,11 @@
 import { byId, h } from "../../../../libs/web/dom.ts";
 import { lineIcon } from "../../../../libs/web/icons.ts";
 import {
-  assetCellName,
   assetCellSize,
   assetRowSpan,
   isAnimImgType,
 } from "@iso-engine/asset/sheetConfig.ts";
-import { animStrip } from "../../../../libs/web/anim/animPreview.ts";
+import { drawCells, paintTags, shotNode, slotAnim, tagNodes } from "../../../../libs/web/asset/sheetRows.ts";
 import { appHref } from "../../../../libs/web/appNav.ts";
 import { describeUses, useLink } from "@iso-engine/generator/building/assets/usage.ts";
 import {
@@ -288,8 +287,7 @@ export class SheetView {
       const slotCols = slotFrames(config, row) ?? cols;
       const tags = playing
         ? []
-        : Array.from({ length: slotCols * span }, () =>
-          h("span", { class: "tag" }, h("b")));
+        : tagNodes(slotCols * span);
       const canvas = h("canvas", { dataset: { row: String(row), cols: String(slotCols) } });
       const refs: SlotRefs = {
         node: h("div", { class: "slot", dataset: { row: String(row) } }),
@@ -341,20 +339,7 @@ export class SheetView {
           refs.times,
           refs.nature,
         ),
-        playing ? this.animNode(item, config, row) : h(
-          "div",
-          {
-            class: "shot checker",
-            style: {
-              "--pxw": `${slotCols * w}px`,
-              "--pxh": `${span * ch}px`,
-              "--cols": String(slotCols),
-              "--span": String(span),
-            },
-          },
-          canvas,
-          h("div", { class: "tags" }, ...tags),
-        ),
+        playing ? this.animNode(item, config, row) : shotNode(canvas, tags, slotCols, span, w, ch),
       );
       this.slots.set(row, refs);
       this.root.append(refs.node);
@@ -392,25 +377,7 @@ export class SheetView {
         )
       );
     }
-    return animStrip(
-      this.ctx.ticker,
-      this.ctx.state.anim,
-      w,
-      ch,
-      (dir, frame) =>
-        bitmap
-          ? {
-            image: bitmap,
-            sx: frame * w,
-            sy: (src.row + dir) * ch,
-            sw: w,
-            sh: ch,
-          }
-          : null,
-      slotFrames(config, row),
-      // Out of the anim layout the frames are those of one direction.
-      isAnimImgType(config.imgType) ? undefined : slotCells(config, row)[0].dir,
-    );
+    return slotAnim(this.ctx.ticker, this.ctx.state.anim, config, row, src.row, () => bitmap);
   }
 
   /** Draws the slot's cells from the sheet, at the view zoom. */
@@ -424,28 +391,13 @@ export class SheetView {
     if (!item.sheet) return;
     const row = Number(canvas.dataset.row);
     const { w, h: ch } = assetCellSize(config);
-    const zoom = this.ctx.state.scale * (globalThis.devicePixelRatio || 1);
-    canvas.width = Math.max(1, Math.round(cols * w * zoom));
-    canvas.height = Math.max(1, Math.round(span * ch * zoom));
+    const size = { cols, span, w, high: ch, scale: this.ctx.state.scale };
+    drawCells(canvas, null, { ...size, row: 0 });
     // A folder slot whose file is missing stays empty.
     if (item.sheet.files && rowOutside(item.sheet, config, row)) return;
     const src = slotSource(item.path, config, row);
     try {
-      const bitmap = await this.ctx.sheets.get(src.path);
-      const g = canvas.getContext("2d");
-      if (!g) return;
-      g.imageSmoothingQuality = "high";
-      g.drawImage(
-        bitmap,
-        0,
-        src.row * ch,
-        cols * w,
-        span * ch,
-        0,
-        0,
-        canvas.width,
-        canvas.height,
-      );
+      drawCells(canvas, await this.ctx.sheets.get(src.path), { ...size, row: src.row });
     } catch (error) {
       this.ctx.setStatus(
         `Could not draw ${src.path}: ${(error as Error).message}`,
@@ -513,22 +465,7 @@ export class SheetView {
         s.used.href = appHref(useLink(uses[0]));
       }
 
-      const cols = s.tags.length / assetRowSpan(config.imgType);
-      const cells = slotCells(config, row);
-      s.tags.forEach((tag, t) => {
-        const cell = cells.find((c) =>
-          c.col === t % cols && c.row === row + Math.floor(t / cols)
-        );
-        tag.classList.toggle("off", !cell || !image);
-        tag.firstElementChild!.textContent = !cell
-          ? "–"
-          : cell.frame === undefined
-          ? cell.dir
-          : `${cell.dir} ${cell.frame}`;
-        tag.title = cell
-          ? assetCellName(image?.label || slotLabel(config, row), cell)
-          : "not cut";
-      });
+      paintTags(s.tags, config, row, image?.label || slotLabel(config, row), !!image);
     }
   }
 }

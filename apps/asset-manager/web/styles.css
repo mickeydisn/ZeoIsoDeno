@@ -15,21 +15,10 @@
 /* ---------- 3. rows & cells ---------- */
 #rows { overflow: auto; padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 10px; }
 
-.slot {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
 .slot.is-off { background: transparent; border-style: dashed; }
 .slot.is-off .shot { opacity: .45; }
 .slot.is-bad { border-color: var(--danger); }
 .slot.is-asked { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-.slot-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
-.slot-bar .rowno { font-family: var(--mono); font-size: 12px; color: var(--muted); width: 72px; white-space: nowrap; }
 .slot-bar [hidden] { display: none; }
 .slot-bar .check { min-height: 0; }
 .slot-bar input.label { flex: 1 1 220px; max-width: 360px; font-family: var(--mono); }
@@ -42,38 +31,6 @@
 .used-list .lbl { font-family: var(--mono); font-size: 12px; }
 .used-list a { font-size: 12px; color: var(--info); text-decoration: none; }
 .used-list a:hover { text-decoration: underline; }
-
-/* The cells of a slot: one canvas, direction tags laid over it in a grid. */
-.shot { position: relative; width: max-content; max-width: 100%; overflow: auto; border-radius: 6px; line-height: 0; }
-.shot canvas {
-  display: block;
-  width: calc(var(--pxw) * var(--scale));
-  height: calc(var(--pxh) * var(--scale));
-}
-.tags {
-  position: absolute;
-  top: 0;
-  left: 0;
-  /* The canvas's size, not the visible one: a wide sheet scrolls, and the tags stay on their cells. */
-  width: calc(var(--pxw) * var(--scale));
-  height: calc(var(--pxh) * var(--scale));
-  display: grid;
-  grid-template-columns: repeat(var(--cols), 1fr);
-  grid-template-rows: repeat(var(--span), 1fr);
-  pointer-events: none;
-}
-.tag { border-right: 1px solid rgba(243, 239, 228, .12); padding: 4px; line-height: 1; }
-.tag b {
-  display: inline-block;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 5px;
-  border-radius: 4px;
-  background: rgba(16, 18, 13, .8);
-  color: var(--accent);
-}
-.tag.off b { color: var(--muted); }
 
 /* ---------- 4. inspector ---------- */
 .inspector .err { color: var(--danger); font-size: 12px; }

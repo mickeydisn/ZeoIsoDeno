@@ -5,6 +5,7 @@
  */
 import type { Router } from "https://deno.land/x/oak/mod.ts";
 import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
+import { itemAsset } from "@iso-engine/asset/assetLabel.ts";
 import { tilesOf } from "@iso-engine/generator/building/assets/model.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
@@ -36,9 +37,13 @@ export const readIsoSheets = () => conf<TypeAssetGroupConfig[]>("v1/assets.json"
 export async function readIsoBuilding(id: string): Promise<{ config: BuildingConfig; sheets: TypeAssetGroupConfig[] } | null> {
   const config = (await conf<BuildingConfig[]>("v1/buildings.json")).find((b) => b.id === id && b.game);
   if (!config) return null;
-  const labels = new Set(tilesOf(config).flatMap(({ tile }) => (tile.variants ?? []).flatMap((v) => v.assets.map((a) => a.key))));
-  const sheets = (await readIsoSheets()).map((g) => ({ ...g, images: g.images.map((im, row) => ({ row, ...im })).filter((im) => labels.has(im.label)) }));
-  return { config, sheets: sheets.filter((g) => g.images.length) };
+  return { config, sheets: sheetsDrawing(config, await readIsoSheets()) };
+}
+
+/** The groups of `groups` a building draws from, each cut to the assets it names. */
+export function sheetsDrawing(config: BuildingConfig, groups: TypeAssetGroupConfig[]): TypeAssetGroupConfig[] {
+  const labels = new Set(tilesOf(config).flatMap(({ tile }) => (tile.variants ?? []).flatMap((v) => v.assets.map((a) => itemAsset(a.key)))));
+  return groups.map((g) => ({ ...g, images: g.images.map((im, row) => ({ row, ...im })).filter((im) => labels.has(im.label)) })).filter((g) => g.images.length);
 }
 
 export async function readGameReads(): Promise<GameReads> {

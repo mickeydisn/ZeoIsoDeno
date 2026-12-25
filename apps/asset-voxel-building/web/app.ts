@@ -2,10 +2,13 @@
 /** The page: which building is shown, the list, the 3D view and the details. The address (#id) opens a building. */
 import { type RulesFiles, type SingleBuilding, singleBuildings } from "@iso-game/3d/singleBuildings.ts";
 import { fetchJson } from "../../../libs/web/http.ts";
-import { byId, setStatusLine } from "../../../libs/web/dom.ts";
+import { byId, readLocal, setStatusLine, writeLocal } from "../../../libs/web/dom.ts";
+import { clampNum } from "@iso-engine/core/num.ts";
 import { BuildingList } from "./ui/list.ts";
 import { Stage } from "./ui/stage.ts";
-import { type Item, itemsOf } from "./items.ts";
+import { type Item, itemsOf, SHOWN_GAMES, type Wave } from "./items.ts";
+import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
+import { VIEW_SCALE } from "../../../libs/web/asset/sheetRows.ts";
 import { renderDetails } from "./ui/details.ts";
 import { SingleExports } from "./exports.ts";
 import { type BuildingEdit, checkEdit, emptyEdit, formatEdit, isEmptyEdit } from "@iso-engine/generator/voxelBuilding/edits.ts";
@@ -23,8 +26,8 @@ export class VoxelBuildingApp {
   /** The voxel models, and everything the list shows: them and what the games draw another way. */
   buildings: SingleBuilding[] = [];
   items: Item[] = [];
-  /** The game chosen: it filters the list, and Iso game 2 shows its own look of a building. */
-  readonly filter = new GameFilter(() => this.gameChanged());
+  /** The game chosen: it filters the list. */
+  readonly filter = new GameFilter(() => this.gameChanged(), SHOWN_GAMES);
   sources: Record<string, string> = {};
   current = "";
   /** The buildings exported to 2D: their sheet in the Asset Manager. */
@@ -44,7 +47,7 @@ export class VoxelBuildingApp {
     try {
       byId("games").append(this.filter.el);
       const use = fetchJson<GameUse>("./api/games", { cache: "no-store" });
-      const state = await fetchJson<{ rules: RulesFiles; sources: Record<string, string>; edits: Record<string, unknown>; exported: Record<string, string>; sheets: SheetWish[] }>("./api/state", { cache: "no-store" });
+      const state = await fetchJson<{ rules: RulesFiles; sources: Record<string, string>; edits: Record<string, unknown>; exported: Record<string, string>; sheets: SheetWish[]; groups: TypeAssetGroupConfig[]; waves: Wave[] }>("./api/state", { cache: "no-store" });
       for (const [id, value] of Object.entries(state.edits)) {
         const edit = checkEdit(value).conf;
         this.edits.set(id, edit), this.saved.set(id, formatEdit(edit)), setEdit(id, edit);
@@ -52,17 +55,37 @@ export class VoxelBuildingApp {
       this.buildings = singleBuildings(state.rules), this.sources = state.sources;
       this.exported = new Map(Object.entries(state.exported));
       this.sheets = new Map(state.sheets.map((s) => [s.model, s]));
-      this.items = itemsOf(this.buildings, await use);
+      this.items = itemsOf(this.buildings, await use, state.groups, state.waves);
       this.filter.count(this.items.map((i) => i.games));
       this.stage = new Stage(this);
+      this.bindScale();
       this.list = new BuildingList(this);
       const asked = () => decodeURIComponent(location.hash.slice(1));
-      addEventListener("hashchange", () => this.select(asked()));
-      this.select(this.items.some((i) => i.id === asked()) ? asked() : this.shown()[0].id);
-      setStatusLine(status, `${this.buildings.length} voxel models, ${this.items.length - this.buildings.length} other buildings and things of the games.`);
+      addEventListener("hashchange", () => this.select(this.idOf(asked()) ?? this.current));
+      this.select(this.idOf(asked()) ?? this.shown()[0].id);
+      const count = (kind: Item["kind"]) => this.items.filter((i) => i.kind === kind).length;
+      setStatusLine(status, `${count("model")} with a 3D model, ${count("code")} drawn by code, ${count("wave")} wave collapse.`);
     } catch (e) {
       setStatusLine(status, `Load failed: ${(e as Error).message}`, "error");
     }
+  }
+
+  /** The item of an address: its id, or the name of its sheet. */
+  private idOf(asked: string): string | undefined {
+    return this.items.find((i) => i.id === asked || (i.kind === "code" && i.group === asked) || (i.kind === "model" && i.sheets.some((s) => s.config.group === asked)))?.id;
+  }
+
+  /** The zoom of the sheets' cells, kept in this browser. */
+  private bindScale(): void {
+    const input = byId<HTMLInputElement>("viewScale"), key = "asset-voxel-building";
+    let scale = clampNum(readLocal(key).scale, VIEW_SCALE, 0.5);
+    const apply = () => (input.value = String(scale), this.stage.scale(scale));
+    input.addEventListener("change", () => {
+      scale = clampNum(Number(input.value), VIEW_SCALE, scale);
+      writeLocal(key, { scale });
+      apply();
+    });
+    apply();
   }
 
   item(): Item {
@@ -145,7 +168,7 @@ export class VoxelBuildingApp {
         await fetchJson(url, configClient.sign(jsonBody("PUT", edit)));
         this.saved.set(id, formatEdit(edit));
       }
-      setStatusLine(status, `Saved ${id}: the 3D game reads it at its next load.`);
+      setStatusLine(status, `Saved ${id}. Export again to update its 2D sheet.`);
     } catch (e) {
       setStatusLine(status, `Save failed: ${(e as Error).message}`, "error");
     }

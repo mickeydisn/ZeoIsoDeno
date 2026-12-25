@@ -112,6 +112,11 @@ export class BuildingView {
     this.frame(false);
   }
 
+  /** Back to day: the flat look has no night. */
+  day(): void {
+    if (this.night.checked) this.night.checked = false, this.light();
+  }
+
   /** The mesh again (another building, another stock level, an edit). */
   build(): void {
     if (this.mesh) this.scene.remove(this.mesh), this.mesh.geometry.dispose();
