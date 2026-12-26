@@ -46,7 +46,8 @@ export class SavoirMap {
   private keys = MARKS.map(([k, text]) => h("button", { type: "button", dataset: { brings: k }, attrs: { "aria-pressed": "false" }, onclick: () => this.highlight(k) }, sign(k === "quarter" ? null : k, k === "quarter"), text));
   private legend = h("div", { class: "sv-legend" }, ...this.keys,
     ...([["known", "Connue"], ["running", "En cours"], ["possible", "À lancer"], ["blocked", "Bloquée"]] as const)
-      .map(([k, text]) => h("span", {}, h("u", { class: `sv-k-${k}` }), text)));
+      .map(([k, text]) => h("span", {}, h("u", { class: `sv-k-${k}` }), text)),
+    ...([["in", "Avant"], ["out", "Après"]] as const).map(([k, text]) => h("span", { title: k === "in" ? "Ce qu'il faut chercher avant" : "Ce que la recherche ouvre ensuite" }, h("s", { class: `sv-way-${k}` }), text)));
   readonly el = h("div", { class: "sv-mapbox" }, h("div", { class: "sv-toolbar" }, this.tabs, this.tools), this.viewport, this.legend);
   /** "age": one card framed; "all": the cards from further away. */
   mode: "age" | "all" = "age";
@@ -164,7 +165,7 @@ export class SavoirMap {
       svg.append(defs);
       return svg;
     };
-    const under = this.under = layer("sv-links sv-under", "sv-gold", [""]), svg = layer("sv-links", "sv-head", ["", "chain", "dim"]);
+    const under = this.under = layer("sv-links sv-under", "sv-under", ["in", "out"]), svg = layer("sv-links", "sv-head", ["", "in", "out", "dim"]);
     this.paths = tree.links.map((l) => {
       const el = path(l.d, { class: "sv-link", "data-from": l.from, "data-to": l.to });
       svg.append(el);
@@ -298,8 +299,8 @@ export class SavoirMap {
   }
 
   /**
-   * Rings the one chosen ("": none). It, or the one under the pointer, lights its whole chain back and what it opens (a
-   * composed building: its pieces too), the rest dimmed; lines between panels of its age go behind the tiles.
+   * Rings the one chosen ("": none). It, or the one under the pointer, lights its whole chain back in one colour and what it
+   * opens in another (a composed building: its pieces in the quarters' violet), the rest dimmed; lines between panels of its age go behind the tiles.
    */
   light(id: string): void {
     this.selected = id;
@@ -310,17 +311,17 @@ export class SavoirMap {
     const next = new Set(tree.edges.filter(([from]) => from === at).map(([, to]) => to));
     const group = u ? groupOf(rules, at) : undefined;
     const kin = new Set(group?.id === at ? group.members.map((m) => m.id) : []);
-    const lit = (from: string, to: string) => from === at ? next.has(to) : (to === at || way.has(to)) && way.has(from);
+    const lit = (from: string, to: string) => from === at ? next.has(to) ? "out" : "" : (to === at || way.has(to)) && way.has(from) ? "in" : "";
     for (const [i, el] of this.nodes) {
       const chain = i === at || way.has(i) || next.has(i) || kin.has(i);
-      const marks = i === id ? ["sv-sel"] : u && chain && i !== at ? ["sv-chain"] : [];
+      const marks = i === id ? ["sv-sel"] : u && chain && i !== at ? ["sv-chain", way.has(i) ? "sv-in" : next.has(i) ? "sv-out" : "sv-kin"] : [];
       if (u && !chain && i !== id) marks.push("sv-dim");
       const found = this.only ? unlockOf(rules, i) : undefined;
       if (this.only && (!found || (this.only === "quarter" ? !groupOf(rules, i) && !quarterBuild(rules, found) : kindOf(rules, found) !== this.only))) marks.push("sv-off");
-      el.className = [...el.className.split(" ").filter((c) => c && !["sv-sel", "sv-chain", "sv-off", "sv-dim"].includes(c)), ...marks].join(" ");
+      el.className = [...el.className.split(" ").filter((c) => c && !["sv-sel", "sv-chain", "sv-in", "sv-out", "sv-kin", "sv-off", "sv-dim"].includes(c)), ...marks].join(" ");
     }
     for (const p of this.paths) {
-      const tone = !u ? "" : lit(p.from, p.to) ? "chain" : "dim";
+      const tone = !u ? "" : lit(p.from, p.to) || "dim";
       p.el.setAttribute("data-way", tone);
       p.el.setAttribute("marker-end", `url(#sv-head${tone})`);
     }
@@ -330,8 +331,8 @@ export class SavoirMap {
     const drawn = new Set(this.paths.map((p) => `${p.from}>${p.to}`));
     const curves = u ? tree.edges.filter(([from, to]) => lit(from, to) && !drawn.has(`${from}>${to}`)) : [];
     under.replaceChildren(under.children[0], ...curves.map(([from, to]) => {
-      const el = path(curve(tree.nodes[from], tree.nodes[to]), { class: "sv-gold", "data-from": from, "data-to": to, "marker-end": "url(#sv-gold)" });
-      return el;
+      const tone = lit(from, to);
+      return path(curve(tree.nodes[from], tree.nodes[to]), { class: "sv-link", "data-way": tone, "data-from": from, "data-to": to, "marker-end": `url(#sv-under${tone})` });
     }));
   }
 

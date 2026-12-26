@@ -101,6 +101,12 @@ Deno.test("a chosen quarter lights all its pieces; the legend highlights one mar
   assert(has("sv-dim").includes("charbon"));
   ui.map.light("");
   assertEquals([has("sv-dim"), has("sv-sel")], [[], []]);
+  // what it needs and what it opens are told apart, tiles and arrows
+  ui.open("bas_fourneau");
+  assert(has("sv-in").includes("mines") && has("sv-in").includes("charbon") && has("sv-out").includes("outils_fer"));
+  assertEquals(has("sv-in").filter((id) => has("sv-out").includes(id)), []);
+  const ways = win.all().filter((e) => e.attrs["data-from"] && ["in", "out"].includes(e.attrs["data-way"])).map((e) => `${e.attrs["data-from"]}>${e.attrs["data-to"]} ${e.attrs["data-way"]}`);
+  assert(ways.includes("mines>bas_fourneau in") && ways.includes("bas_fourneau>outils_fer out"), ways.join());
   ui.open("brouette");
   assert(byClass(win, "sv-side").textContent.includes("Fait partie de : Les greniers"));
   ui.open("ferme");

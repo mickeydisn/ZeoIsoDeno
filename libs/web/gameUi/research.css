@@ -4,7 +4,7 @@
  */
 .sv {
   --sv-panel: #3a3a3a; --sv-well: #2a2a2c; --sv-raised: #4b4b4e; --sv-edge: #232325; --sv-dim: #d2d2d6;
-  --sv-green: #357f47; --sv-green2: #3f9354; --sv-ok: #8fe08a; --sv-gold: #ffc94a; --sv-bad: #ff9d88; --sv-blue: #4fa3d9;
+  --sv-green: #357f47; --sv-green2: #3f9354; --sv-ok: #8fe08a; --sv-gold: #ffc94a; --sv-bad: #ff9d88; --sv-blue: #4fa3d9; --sv-in: #ff8a4c; --sv-out: #45e0e6;
   color: #fff; font: 600 calc(15px * var(--zt, 1))/1.35 var(--i2-font, "Segoe UI", system-ui, sans-serif); text-align: left;
 }
 .sv *, .sv *::before { box-sizing: border-box; }
@@ -103,6 +103,9 @@
 .sv-legend u.sv-k-known { background: #3d7a4b; }
 .sv-legend u.sv-k-running { background: #2c5f86; }
 .sv-legend u.sv-k-possible { background: #8a6a1c; box-shadow: inset 0 0 0 2px var(--sv-gold); }
+/* a small arrow of each colour */
+.sv-legend s { width: 16px; height: 8px; background: var(--sv-in); clip-path: polygon(0 35%, 55% 35%, 55% 0, 100% 50%, 55% 100%, 55% 65%, 0 65%); }
+.sv-legend s.sv-way-out { background: var(--sv-out); }
 /* the mark of a research: a house or chevrons up; in a violet frame when it is part of a quarter */
 .sv .sv-sign { display: inline-block; flex: none; position: relative; width: 16px; height: 16px; border-radius: 4px; font-style: normal; filter: drop-shadow(0 0 1px #000) drop-shadow(0 1px 1px #000); }
 .sv .sv-sign::before { content: ""; position: absolute; inset: 3px; }
@@ -128,11 +131,13 @@
 .sv-links { position: absolute; left: 0; top: 0; z-index: 2; overflow: visible; pointer-events: none; }
 .sv-links.sv-under { z-index: 1; }
 .sv-links path.sv-link { fill: none; stroke: #c9c9cd; stroke-width: 2; }
-.sv-links path.sv-link[data-way="chain"] { stroke: var(--sv-gold); stroke-width: 3; }
+/* round the one chosen: what it needs, what it opens */
+.sv-links path.sv-link[data-way="in"] { stroke: var(--sv-in); stroke-width: 3; }
+.sv-links path.sv-link[data-way="out"] { stroke: var(--sv-out); stroke-width: 3; }
 .sv-links path.sv-link[data-way="dim"] { stroke: #66666c; }
-.sv-links path.sv-gold { fill: none; stroke: var(--sv-gold); stroke-width: 3; }
 .sv-links .sv-tip { fill: #c9c9cd; }
-.sv-links .sv-tipchain, .sv-links #sv-gold path { fill: var(--sv-gold); }
+.sv-links .sv-tipin { fill: var(--sv-in); }
+.sv-links .sv-tipout { fill: var(--sv-out); }
 .sv-links .sv-tipdim { fill: #66666c; }
 /* a tile: its picture over its name */
 .sv .sv-node { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 1px; border-radius: 10px; text-align: center; background: #505055; }
@@ -155,7 +160,9 @@
 .sv .sv-node .sv-badge { right: -4px; top: -5px; min-width: 15px; height: 15px; border-radius: 8px; font-size: 10px; }
 .sv .sv-node .sv-fill { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 3px; border-radius: 2px; background: #14222c; }
 .sv .sv-node .sv-fill i { display: block; height: 100%; background: var(--sv-blue); }
-.sv .sv-node.sv-chain { outline: 2px solid var(--sv-gold); }
+.sv .sv-node.sv-chain { outline: 2.5px solid #c9a8ff; }
+.sv .sv-node.sv-in { outline-color: var(--sv-in); }
+.sv .sv-node.sv-out { outline-color: var(--sv-out); }
 .sv .sv-node.sv-sel { outline: 3px solid #fff; outline-offset: 1px; z-index: 4; }
 /* darkened, not faded: the lines behind stay behind */
 .sv .sv-node.sv-dim { filter: brightness(.55) saturate(.7); }
