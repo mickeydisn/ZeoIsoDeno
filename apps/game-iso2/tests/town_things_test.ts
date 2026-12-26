@@ -16,7 +16,7 @@ Deno.test("a town grows from village to city: houses, streets, fences, quay, peo
   for (const [people, homes] of [[20, 10], [40, 14], [80, 20]]) {
     const towns = new Towns(flat), things = towns.things(state(town(people, homes)), rules, me, 0);
     const labels = things.map((t) => (t as { label?: string }).label ?? "");
-    for (const wanted of ["path_", "bld_bourgade_fence", "bld_bourgade_quay", "man_"]) assert(labels.some((l) => l.startsWith(wanted)), `${people}: no ${wanted}`);
+    for (const wanted of ["path_", "bld_bourgade_fence", "bld_bourgade_quay", "vox_"]) assert(labels.some((l) => l.startsWith(wanted)), `${people}: no ${wanted}`);
     assert(!labels.some((l) => /drapeau|bld_.*flag/.test(l)), "no flags");
     assertEquals(new Set(things.map((t) => t.id)).size, things.length, "two things with one id");
     assert(things.length > before * 0.8 && things.length < 1500);

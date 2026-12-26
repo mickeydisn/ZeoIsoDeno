@@ -10,6 +10,7 @@ import { PATH_KINDS } from "../game/roads.ts";
 import { WAGON_CAP } from "../game/trainCargo.ts";
 import type { Rules, Stack } from "../game/types.ts";
 import { VIADUCT_FEET } from "../generator/voxelBuilding/placeable/isoViaduct.ts";
+import { voxLabel } from "./castLabels.ts";
 
 // ---------- roads, rails, belts ----------
 
@@ -177,7 +178,10 @@ export function drawnLabels(rules: Rules): [label: string, from: string][] {
   add(LINK_LOAD, "cart of a link, load");
   add(ROAD_LOAD, "cart on the road, load");
   for (const kind of ["star", "dust", "leaves", "smoke", "fire"] as const) add(fxLabel(kind), `effect ${kind}`);
-  for (const kind of Object.keys(OUTING)) add(outingLook({ kind: kind as Outing["kind"], reward: { id: "", n: 1 } }), `outing "${kind}"`);
+  for (const kind of Object.keys(OUTING)) {
+    const look = outingLook({ kind: kind as Outing["kind"], reward: { id: "", n: 1 } });
+    add(look, `outing "${kind}"`), add(voxLabel(look), `outing "${kind}"`);
+  }
   for (const item of rules.items) add(outingLook({ kind: "seam", reward: { id: item.id, n: 1 } }), `outing "seam" of ${item.id}`);
   add(OUTING_RUN, "outing, the deer running");
   return out;

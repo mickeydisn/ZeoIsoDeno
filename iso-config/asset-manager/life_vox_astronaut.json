@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "group": "life_vox_astronaut",
+  "mgroup": "life",
+  "lazy": true,
+  "src": "life/life_vox_astronaut.png",
+  "imgType": "anim",
+  "imgWidth": 144,
+  "imgHeight": 176,
+  "anchor": [
+    72,
+    168
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "images": [
+    {
+      "row": 0,
+      "label": "vox_astronaut_stand",
+      "frames": 1
+    },
+    {
+      "row": 8,
+      "label": "vox_astronaut_walk",
+      "frames": 4
+    },
+    {
+      "row": 16,
+      "label": "vox_astronaut_gather",
+      "frames": 4
+    },
+    {
+      "row": 24,
+      "label": "vox_astronaut_chop",
+      "frames": 4
+    },
+    {
+      "row": 32,
+      "label": "vox_astronaut_mine",
+      "frames": 4
+    },
+    {
+      "row": 40,
+      "label": "vox_astronaut_build",
+      "frames": 4
+    }
+  ]
+}

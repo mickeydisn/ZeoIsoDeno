@@ -63,6 +63,7 @@ import { deckView } from "./network/decks.ts";
 import { mapTurn } from "../../../../../libs/web/gameUi/map/followMath.ts";
 import type { BrushShown } from "./groundHand.ts";
 import { brushThings } from "./marks.ts";
+import { castLabel, PLAYER_WALK_FPS } from "./cast.ts";
 
 /** What the scene asks of the drawing: `SceneClient` in the page, a list in a test. */
 export type SceneView = Pick<SceneClient, "camera" | "window" | "change" | "changeLand" | "update" | "pick" | "screenOf"> & Partial<Pick<SceneClient, "centreOf">> & { player: string | undefined };
@@ -91,7 +92,7 @@ const SITES = 45;
 const AREA = 16, AREAS = 14;
 /** The gesture of the player, by the family of the tool in hand. */
 const GESTURE: Record<string, string> = { axe: "chop", pickaxe: "mine", hammer: "build" };
-const FPS: Record<string, number> = { stand: 2, walk: 16, gather: 7, chop: 8, mine: 8, build: 8 };
+const FPS: Record<string, number> = { stand: 2, walk: PLAYER_WALK_FPS, gather: 7, chop: 8, mine: 8, build: 8 };
 
 /** A tile and its level, in levels of the land. */
 export type TileLevel = { x: number; y: number; level: number };
@@ -308,7 +309,7 @@ export class SceneIso implements GameScene {
     const { pos, dir, moving, running, boat } = this.walk, gesture = boat !== null ? "stand" : moving ? "walk" : this.doing.left > 0 ? this.doing.name : "stand";
     const round = (v: number) => Math.round(v * 1000) / 1000;
     const lift = boat === null ? this.deck(pos.x - 0.5, pos.y - 0.5) : 0;
-    return { kind: "sprite", id: "player", ...(lift ? { lift } : {}), label: `man_astronaut_${gesture}`, x: round(pos.x - 0.5), y: round(pos.y - 0.5), w: 1, h: 1, dir, clear: true, outline: OUTLINE, fps: FPS[gesture] * (moving && running ? 1.3 : 1) };
+    return { kind: "sprite", id: "player", ...(lift ? { lift } : {}), label: castLabel(`man_astronaut_${gesture}`), x: round(pos.x - 0.5), y: round(pos.y - 0.5), w: 1, h: 1, dir, clear: true, outline: OUTLINE, fps: FPS[gesture] * (moving && running ? 1.3 : 1) };
   }
 
   /** A beast may stand there: dry, nothing built, no trunk nor rock. */

@@ -9,14 +9,13 @@ import { fxLabel, goodLabel } from "../../../../../libs/engine/registry/drawnLab
 import type { Citizen, GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
 import { tradeOf } from "../../../../../libs/engine/game/trades.ts";
 import { phaseOf } from "../../../../../libs/engine/game/clock.ts";
-import { PEOPLE } from "../../../../../libs/engine/asset/isoLife/scale.ts";
 import type { SceneDir, ScenePart, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
 import { dirOf } from "./walk.ts";
+import { WALK } from "./cast.ts";
 
-/** Frames of the walk and tiles covered in one turn of it (a stride of the drawn size): the feet do not slide. */
-const FRAMES = 6, STRIDE = 0.8 * PEOPLE;
+/** The legs go at the pace of the ground covered. */
 
-export const walkFps = (tilesPerSecond: number): number => Math.max(4, Math.min(20, Math.round(FRAMES * tilesPerSecond / STRIDE)));
+export const walkFps = (tilesPerSecond: number): number => Math.max(4, Math.min(20, Math.round(WALK.frames * tilesPerSecond / WALK.stride)));
 
 export const working = (z: Citizen): boolean => z.phase === "build" || z.phase === "work" || ((z.phase === "gather" || z.phase === "cut") && !z.why);
 

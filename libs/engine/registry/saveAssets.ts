@@ -16,6 +16,7 @@ import { openViaducts, viaductParts } from "../game/viaduct.ts";
 import { buildingPicture, rocketOn } from "../generator/voxelBuilding/placeable/buildingPictures.ts";
 import { VIADUCT_FEET, VIADUCT_UP } from "../generator/voxelBuilding/placeable/isoViaduct.ts";
 import type { Iso1Content } from "../saves/format.ts";
+import { voxLabel } from "./castLabels.ts";
 
 /** Label -> times used. */
 export type AssetCounts = Map<string, number>;
@@ -137,7 +138,7 @@ export function iso2AssetCounts(save: Record<string, unknown>, rules: Rules): Is
   ways(s, out);
   for (const key of Object.keys(s.canals ?? {})) if (key) out.kinds.set("canal_stone_", (out.kinds.get("canal_stone_") ?? 0) + 1);
   // one gesture names the sheet of a person or of an animal: matchAssets takes the others with it
-  for (const z of s.citizens) countAsset(out.counts, `man_${citizenTrade(s, rules, z)}_${z.id % 2 ? "f" : "m"}_stand`);
+  for (const z of s.citizens) countAsset(out.counts, voxLabel(`man_${citizenTrade(s, rules, z)}_${z.id % 2 ? "f" : "m"}_stand`));
   for (const p of s.placed) {
     const herd = p.built ? defs.get(p.build)?.herd : undefined;
     if (herd && (p.heads ?? 0) > 0) countAsset(out.counts, `beast_${herd.kind}_stand`, p.heads);

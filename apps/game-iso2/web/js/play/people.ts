@@ -6,6 +6,7 @@ import type { Citizen, GameState, Placed, Rules } from "../../../../../libs/engi
 import { citizenTrade, type Trade } from "../../../../../libs/engine/game/trades.ts";
 import type { SceneDir, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
 import { dirOf } from "./walk.ts";
+import { castLabel } from "./cast.ts";
 import { abed, byTheFire, facing, goodsOver, held, resting, standAt, walkFps, working } from "./folk.ts";
 
 /** Farther than this from where it is drawn, it is put there at once (tiles, for a game at its plain speed). */
@@ -102,7 +103,7 @@ export class People {
     const way = Math.hypot(w.to.x - w.from.x, w.to.y - w.from.y), fps = gesture === "walk" || gesture === "carry" ? walkFps(w.ms > 0 ? way / w.ms * 1000 : 0) : FPS[gesture];
     const over = goodsOver(z);
     const base = {
-      kind: "sprite" as const, id: `man-${z.id}`, label: `man_${w.trade}_${z.id % 2 ? "f" : "m"}_${gesture}`, w: 1, h: 1, dir, fps, ...(over ? { over } : {}),
+      kind: "sprite" as const, id: `man-${z.id}`, label: castLabel(`man_${w.trade}_${z.id % 2 ? "f" : "m"}_${gesture}`), w: 1, h: 1, dir, fps, ...(over ? { over } : {}),
     };
     // the same words while it walks: the worker keeps the time it received them
     const up = deck(w.to.x, w.to.y), from = walks ? deck(w.from.x, w.from.y) : up, lift = from || up ? { lift: from } : {};

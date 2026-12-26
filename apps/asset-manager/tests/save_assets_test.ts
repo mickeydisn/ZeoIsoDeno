@@ -22,7 +22,7 @@ Deno.test("a game of Iso game 2: its buildings, ways and people", async () => {
   const used = matchAssets(read.counts, groups, read.optional, read.kinds);
   assert([...used.counts.keys()].some((l) => l.startsWith("bld_")));
   assert([...used.counts.keys()].some((l) => l.startsWith("path_earth_")));
-  assert([...used.counts.keys()].some((l) => l.startsWith("man_")));
+  assert([...used.counts.keys()].some((l) => l.startsWith("vox_")));
   console.log(used.counts.size, "used; missing:", used.missing.map(([l]) => l).join(" "));
 });
 

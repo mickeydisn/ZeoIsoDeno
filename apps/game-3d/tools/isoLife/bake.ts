@@ -30,6 +30,7 @@ import { type Row, writeRows } from "./rows.ts";
 import type { Raster } from "@iso-engine/raster/raster.ts";
 import { fitCell, vehicleJobs } from "./vehicles.ts";
 import { loadJobs } from "./loads.ts";
+import { voxJobs } from "./voxCast.ts";
 
 const root = new URL("../../../../", import.meta.url);
 const PNG_DIR = new URL("img/asset-opti/life/", root), CONF_DIR = new URL("iso-config/asset-manager/", root);
@@ -97,6 +98,7 @@ async function trees(): Promise<number> {
 export const FAMILIES: Record<string, () => Promise<number>> = {
   player: jobs(() => [{ group: `life_man_${ASTRONAUT.hat === "helmetSpace" ? "astronaut" : "player"}`, cell: PERSON_CELL, anims: astronautAnims }]),
   people: jobs(() => TRADES.flatMap((t) => [true, false].map((f) => ({ group: `life_man_${t}_${f ? "f" : "m"}`, cell: PERSON_CELL, anims: () => tradeAnims(t, f) })))),
+  vox: jobs(voxJobs),
   animals: jobs(() => BEASTS.map((b) => ({ group: `life_beast_${b}`, cell: BEAST_CELL, anims: () => beastAnims(b) }))),
   vehicles: jobs(vehicleJobs),
   loads: jobs(loadJobs),

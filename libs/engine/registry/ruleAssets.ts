@@ -21,6 +21,7 @@ import { isOre } from "../generator/map/plants.ts";
 import { ROCKET } from "../generator/voxelBuilding/placeable/drawnApart.ts";
 import { STAGED_MODELS } from "../generator/voxelBuilding/placeable/isoViaduct.ts";
 import { ruleModels } from "../generator/voxelBuilding/placeable/ruleModels.ts";
+import { voxLabel } from "./castLabels.ts";
 
 /** Label (or config name) -> what asks for it. */
 export type Asks = Map<string, Set<string>>;
@@ -134,8 +135,9 @@ export function ruleAssets(rules: Rules, configs: ReadonlyMap<string, BuildingCo
   for (const [trade, from] of trades) {
     const gestures = trade === "astronaut" ? ["stand", "walk"] : trade === "none" ? ["stand", "walk", "sit"] : GESTURES;
     for (const g of gestures) {
-      if (trade === "astronaut") need(`man_astronaut_${g}`, from);
-      else for (const sex of ["f", "m"]) need(`man_${trade}_${sex}_${g}`, `${from} (${trade})`);
+      // the old people and the voxel cast
+      const old = trade === "astronaut" ? [`man_astronaut_${g}`] : ["f", "m"].map((sex) => `man_${trade}_${sex}_${g}`);
+      for (const label of new Set([...old, ...old.map(voxLabel)])) need(label, trade === "astronaut" ? from : `${from} (${trade})`);
     }
   }
   for (const kind of WILD_KINDS) for (const g of BEAST_GESTURES) need(`beast_${DRAWN_AS[kind] ?? kind}_${g}`, `wild herds (${kind})`);

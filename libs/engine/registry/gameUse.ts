@@ -105,10 +105,10 @@ function figures(r: GameReads): Figure[] {
     id: `iso:${g.group}`, game: "game-iso", kind: "people", label: nice(g.group), group: g.group, walks: labelsOf(g).some((l) => ISO_FIGURES.some((p) => l.startsWith(p))),
   }));
   const iso2 = r.sheets.flatMap((g): Figure[] => {
-    const [, kind, name, sex] = /^life_(man|beast)_([a-z]+)(?:_([fm]))?$/.exec(g.group) ?? [];
+    const [, kind, name, sex] = /^life_(man|beast|vox)_([a-z]+)(?:_([fm]))?$/.exec(g.group) ?? [];
     if (!kind) return [];
     const who = name === "none" ? "no trade" : name;
-    return [{ id: `iso2:${g.group.slice(5)}`, game: "game-iso2", kind: kind === "man" ? "people" : "animals", label: sex ? `${nice(who)}, ${SEX[sex]}` : nice(who), group: g.group, walks: true }];
+    return [{ id: `iso2:${g.group.slice(5)}`, game: "game-iso2", kind: kind === "beast" ? "animals" : "people", label: sex ? `${nice(who)}, ${SEX[sex]}` : kind === "vox" ? `${nice(who)}, voxel` : nice(who), group: g.group, walks: true }];
   });
   const people = new Map(r.people3d.map((p) => [`${p.trade} ${p.sex}`, p]));
   const three = [

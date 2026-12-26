@@ -50,7 +50,7 @@ Deno.test("the vehicles are those the 3D draws, and Iso game 2 has its own pictu
 
 Deno.test("Iso game 2: every trade, man and woman, the astronaut and every animal", () => {
   const ids = use.figures.filter((f) => f.game === "game-iso2").map((f) => f.id.slice(5)).sort();
-  assertEquals(ids, ["man_astronaut", ...TRADES.flatMap((t) => [`man_${t}_f`, `man_${t}_m`]), ...BEASTS.map((b) => `beast_${b}`)].sort());
+  assertEquals(ids, ["man_astronaut", ...TRADES.flatMap((t) => [`man_${t}_f`, `man_${t}_m`]), ...BEASTS.map((b) => `beast_${b}`), "vox_astronaut", ...TRADES.map((t) => `vox_${t}`)].sort());
 });
 
 Deno.test("Iso game: its citizens and its player are the figures its code names", async () => {

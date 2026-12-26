@@ -4,10 +4,11 @@ import type { Outing } from "../../../../../libs/engine/game/outings.ts";
 import type { Point } from "../../../../../libs/engine/game/types.ts";
 import type { SceneThing } from "../../../../../iso-game/protocol/scene.ts";
 import { dirOf } from "./walk.ts";
+import { castLabel } from "./cast.ts";
 
 /** Seconds the deer runs to its next place, and the star falls: nothing can be touched before. */
 const RUN = 2.5, FALL = 2.2;
-export const lookOf = outingLook;
+export const lookOf = (o: Parameters<typeof outingLook>[0]): string => castLabel(outingLook(o));
 
 export class OutingIso {
   held = 0;

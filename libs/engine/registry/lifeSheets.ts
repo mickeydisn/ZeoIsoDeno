@@ -11,6 +11,7 @@ const PLACEABLE = "libs/engine/generator/voxelBuilding/placeable";
 /** The start of a group's name after "life_" -> what it is, and who draws it. The first that fits. */
 const KINDS: [RegExp, LifeKind, string][] = [
   [/^man_/, "figures", `${ISO_LIFE}/people.ts`],
+  [/^vox_/, "figures", "libs/3d/character/isoCast.ts"],
   [/^beast_/, "figures", `${ISO_LIFE}/animals.ts`],
   [/^veh_(locomotive|tender|wagon|electric)|^ramp_cars|^load_wagon|^ramp_loads/, "Vehicles", `${PLACEABLE}/trainFigures.ts`],
   [/^veh_robot_porteur|^veh_avion/, "Vehicles", `${ISO_LIFE}/machines.ts`],

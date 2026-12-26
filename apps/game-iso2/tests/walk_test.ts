@@ -42,12 +42,12 @@ Deno.test("a citizen who walks is sent once for each goal, one in its hut is not
   const z = { id: 2, x: 0, y: 0, home: 1, job: null, depot: null, phase: "idle", carry: null, route: [], leg: 0, timer: 0, why: null };
   const s = { citizens: [z], placed: [] } as unknown as GameState, rules = { settings: { citizenSpeed: 1 }, builds: [] } as unknown as Rules;
   const people = new People(), out = () => false;
-  assertEquals(people.things(s, rules, 0, out)[0].label, "man_none_m_stand");
+  assertEquals(people.things(s, rules, 0, out)[0].label, "vox_none_stand");
   z.x = 0.4;
   const a = people.things(s, rules, 100, out)[0], b = people.things(s, rules, 200, out)[0];
-  assertEquals([a.label, a.move, a.dir], ["man_none_m_walk", { x: 0.4, y: 0, ms: 288 }, "NE"]);
+  assertEquals([a.label, a.move, a.dir], ["vox_none_walk", { x: 0.4, y: 0, ms: 288 }, "NE"]);
   assertEquals(b, a);
-  assertEquals(people.things(s, rules, 2000, out)[0].label, "man_none_m_stand");
+  assertEquals(people.things(s, rules, 2000, out)[0].label, "vox_none_stand");
   assertEquals(people.things(s, rules, 2000, () => true), []);
 });
 

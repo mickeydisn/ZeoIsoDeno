@@ -19,6 +19,7 @@ import { townSizes } from "./earthThings.ts";
 import { turnDir } from "./marks.ts";
 import { pathThings } from "./network/paths.ts";
 import { dirOf } from "./walk.ts";
+import { castLabel, TOWN_WALK_FPS } from "./cast.ts";
 
 /** A town farther than this from the player and from the middle of the screen is not drawn (tiles). */
 export const TOWN_FAR = 60;
@@ -181,8 +182,8 @@ export class Towns {
     const next = walkerAt(plan, i, k.hour, k.rise, k.set, now + WALK_STEP) ?? w, gesture = w.moving ? "walk" : "stand";
     const round = (v: number) => Math.round((v - 0.5) * 100) / 100, ms = WALK_STEP * 1000;
     return {
-      kind: "sprite", id: `town-${town}-man-${i}`, label: `man_${TRADES[i % TRADES.length]}_${(i + town) % 2 ? "f" : "m"}_${gesture}`,
-      x: round(w.x), y: round(w.y), w: 1, h: 1, dir: dirOf(Math.sin(w.turn), Math.cos(w.turn)), fps: w.moving ? 13 : 2,
+      kind: "sprite", id: `town-${town}-man-${i}`, label: castLabel(`man_${TRADES[i % TRADES.length]}_${(i + town) % 2 ? "f" : "m"}_${gesture}`),
+      x: round(w.x), y: round(w.y), w: 1, h: 1, dir: dirOf(Math.sin(w.turn), Math.cos(w.turn)), fps: w.moving ? TOWN_WALK_FPS : 2,
       ...(w.moving ? { move: { x: round(next.x), y: round(next.y), ms } } : {}),
     };
   }
