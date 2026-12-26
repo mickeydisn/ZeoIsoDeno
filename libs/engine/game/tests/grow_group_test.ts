@@ -27,10 +27,10 @@ const ALL: [string, string, string[], string[]][] = [
   ["ferme", "grow_farm2", [], ["cuisson"]],
   ["greniers", "grow_store2", [], ["grenier", "brouette", "lampes", "outils_fer"]],
   ["maconnerie", "grow_stone", ["charpente"], ["entrepot", "charrette", "pont_pierre", "grand_sac"]],
-  ["pan_de_bois", "grow_home3", ["charpente", "forge_clous"], ["colombages", "batisseurs", "route_pavee", "plan_quartier"]],
+  ["pan_de_bois", "grow_home3", ["charpente", "poutres"], ["colombages", "batisseurs", "route_pavee", "plan_quartier"]],
   ["manufacture", "grow_craft3", [], []],
   ["magasins_cite", "grow_store4", ["maconnerie"], ["essieux_acier"]],
-  ["ateliers_cite", "grow_craft4", ["manufacture"], ["verrerie", "acier", "moulin_vent"]],
+  ["ateliers_cite", "grow_craft4", ["manufacture"], ["lavoir_sable", "saunerie", "verrerie", "acier", "moulin_vent"]],
   ["academie", "grow_research4", ["grand_scriptorium", "verrerie"], ["besace"]],
 ];
 /** Those made of workshops. */
@@ -220,7 +220,7 @@ Deno.test("the tree says each tile's part in a group", () => {
   }
   // the upgrades and the lone researches are in no frame
   for (const x of ["grands_gestes", "jardins", "paysagistes", "observatoire", "beffroi"]) assertEquals(roles.get(x), undefined, x);
-  assertEquals([framed("cite_pierre"), framed("magasins_cite"), framed("ateliers_cite").sort()], [[], ["essieux_acier"], ["acier", "moulin_vent", "verrerie"]]);
+  assertEquals([framed("cite_pierre"), framed("magasins_cite"), framed("ateliers_cite").sort()], [[], ["essieux_acier"], ["acier", "lavoir_sable", "moulin_vent", "saunerie", "verrerie"]]);
 });
 
 /** The most units: the parts with no work and the working kinds among `trades`, one unit at a time. */

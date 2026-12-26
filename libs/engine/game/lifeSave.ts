@@ -27,7 +27,7 @@ function savedRise(v: unknown): { rise?: Rise } {
 
 export function savedSite(e: Record<string, unknown>): LifePlaced {
   const due = stacks(e.due);
-  return { ...savedRise(e.rise), ...(due.length ? { due } : {}), ...(isNum(e.costFactor) && e.costFactor > 0 ? { costFactor: e.costFactor } : {}) };
+  return { ...savedRise(e.rise), ...(due.length ? { due } : {}), ...(e.first === true && e.built !== true ? { first: true as const } : {}), ...(isNum(e.costFactor) && e.costFactor > 0 ? { costFactor: e.costFactor } : {}) };
 }
 
 export function savedLife(r: Record<string, unknown>): LifeState {

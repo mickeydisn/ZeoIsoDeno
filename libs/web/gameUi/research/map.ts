@@ -1,20 +1,21 @@
 /// <reference lib="dom" />
 /**
- * The tree of the research window: a card per age, one under another; one card at a readable size, or (all of them) the
- * same cards further away. It is dragged, stepped with the wheel and the buttons, pinched; drawing it again keeps where
- * it was looked at.
+ * The tree of the research window: a card per age, one under another, each with the same panels; one card that fills
+ * the view, or (all of them) lower cards from further away. It is dragged, stepped with the wheel and the buttons,
+ * pinched; drawing it again keeps where it was looked at.
  */
 import { ancestorsOf } from "@iso-engine/game/research.ts";
 import { unlockOf } from "@iso-engine/game/rules.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { clampView, frameAge, LEVELS, nextLevel, type Size, type View, zoomAt } from "../treeView.ts";
-import { groupOf, nodeAge, plainPiece } from "./groups.ts";
-import { BRINGS, type Brings, bringsName, kindOf } from "./kinds.ts";
+import { groupOf, nodeAge } from "./groups.ts";
+import { kindOf, type Mark, markName, MARKS } from "./kinds.ts";
 import { badge, pic, sign } from "./parts.ts";
-import { buildUrl, unlockPicture } from "./pictures.ts";
-import { researchAge, statusOf } from "./status.ts";
-import { type Box, CARD_GAP, type Cards, treeCards } from "./treeLayout.ts";
+import { PANEL_NAME } from "./panels.ts";
+import { buildUrl, panelPicture, unlockPicture } from "./pictures.ts";
+import { KIND_NAME, researchAge, statusOf } from "./status.ts";
+import { type Box, CARD_GAP, type Cards, curve, quarterBuild, treeCards } from "./treeLayout.ts";
 
 export interface MapDeps {
   rules(): Rules | null;
@@ -22,26 +23,17 @@ export interface MapDeps {
   pick(id: string): void;
 }
 
-/** All the ages: how many cards stand in the height of the view, and the least zoom a finger can still use. */
-const SEEN = 2.05, TOUCH = 0.45, MARGIN = 8;
+const MARGIN = 8;
 const NS = "http://www.w3.org/2000/svg";
 
-/** A group's name in a small square: without its article. */
-const short = (name: string): string => name.replace(/^(?:l[ae]s?|les) |^l['’]/i, "").replace(/^./, (c) => c.toUpperCase());
+/** The name on a tile: without its article. */
+export const shortName = (name: string): string => name.replace(/^(Le |La |Les |Une |Un |L'|L’)/, "").replace(/^./, (c) => c.toUpperCase());
 
-/** Does the straight way between two tiles pass over another one? Such a link would only be a mess: the rings say it. */
-function crossesTile(nodes: Record<string, Box>, from: string, to: string): boolean {
-  const a = nodes[from], b = nodes[to];
-  if (!a || !b) return true;
-  const ax = a.x + a.w / 2, ay = a.y + a.h / 2, dx = b.x + b.w / 2 - ax, dy = b.y + b.h / 2 - ay;
-  return Object.entries(nodes).some(([id, n]) => {
-    if (id === from || id === to) return false;
-    for (let k = 1; k < 40; k++) {
-      const x = ax + dx * k / 40, y = ay + dy * k / 40;
-      if (x > n.x && x < n.x + n.w && y > n.y && y < n.y + n.h) return true;
-    }
-    return false;
-  });
+function path(d: string, data: Record<string, string>): Element {
+  const el = document.createElementNS(NS, "path");
+  el.setAttribute("d", d);
+  for (const [k, v] of Object.entries(data)) el.setAttribute(k, v);
+  return el;
 }
 
 export class SavoirMap {
@@ -50,8 +42,8 @@ export class SavoirMap {
   private tabs = h("div", { class: "sv-tabs" });
   private tools = h("div", { class: "sv-zoom" });
   /** What is highlighted from the legend: the others are dimmed. */
-  private only: Brings | null = null;
-  private keys = BRINGS.map(([k, text]) => h("button", { type: "button", dataset: { brings: k }, attrs: { "aria-pressed": "false" }, onclick: () => this.highlight(k) }, sign(k), text));
+  private only: Mark | null = null;
+  private keys = MARKS.map(([k, text]) => h("button", { type: "button", dataset: { brings: k }, attrs: { "aria-pressed": "false" }, onclick: () => this.highlight(k) }, sign(k === "quarter" ? null : k, k === "quarter"), text));
   private legend = h("div", { class: "sv-legend" }, ...this.keys,
     ...([["known", "Connue"], ["running", "En cours"], ["possible", "À lancer"], ["blocked", "Bloquée"]] as const)
       .map(([k, text]) => h("span", {}, h("u", { class: `sv-k-${k}` }), text)));
@@ -64,13 +56,15 @@ export class SavoirMap {
   /** The view the cards were sized for. */
   private sized = "";
   private selected = "";
+  /** The one under the pointer: lit as long as it stays there. */
+  private hover = "";
   private scale = 1;
   private seen = "";
   /** A drag or a pinch just moved the view: its click chooses nothing. */
   private dragged = false;
   private nodes = new Map<string, HTMLElement>();
-  private titles: HTMLElement[] = [];
-  private frameEls = new Map<string, HTMLElement>();
+  /** Under the tiles: the lines of the chain between tiles no arrow joins. */
+  private under: Element | null = null;
   private paths: { from: string; to: string; el: Element }[] = [];
 
   constructor(private d: MapDeps) {
@@ -103,72 +97,80 @@ export class SavoirMap {
     return `${this.port.w}x${this.port.h}`;
   }
 
-  /** A tile: a picture, a name, the colour of its state and one corner mark. The rest is said by the panel. */
+  /** A research: a tile (picture over name) or, a composed building, its pill in the title; a mark in the corner. */
   private node(s: GameState, rules: Rules, id: string, p: Box): HTMLElement {
-    const mini = this.mode === "all", style = { left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` };
-    const make = (cls: string, label: string, ...body: (HTMLElement | null)[]) =>
-      h("button", {
-        type: "button", class: `sv-node ${cls}${mini ? " sv-mini" : ""}`, title: label, attrs: { "aria-label": label }, dataset: { id }, style,
-        onclick: () => this.dragged ? void (this.dragged = false) : this.d.pick(id),
-      }, ...body);
-    const art = (url: string, mark: HTMLElement | null = null) => h("span", { class: "sv-art" }, pic(url), mark);
-    const name = (text: string) => mini && !p.head ? null : h("b", { class: "sv-name", lang: "fr" }, text);
-    const plain = plainPiece(rules, id);
-    if (plain) {
-      const b = plain.build, open = b.age <= s.age;
-      return make(`sv-piece${open ? "" : " sv-closed"}`, `${b.name}${open ? "" : ` · âge ${b.age}`}`, art(buildUrl(b)));
-    }
-    const u = unlockOf(rules, id)!, st = statusOf(s, rules, u), age = researchAge(rules)(u);
-    const cls = `sv-k-${st.kind}${p.head ? " sv-head" : ""}${age > s.age ? " sv-later" : ""}`;
+    const u = unlockOf(rules, id)!, st = statusOf(s, rules, u);
     const run = st.kind === "running" ? h("span", { class: "sv-fill" }, h("i", { dataset: { live: "1" }, style: { width: `${Math.round(st.progress * 100)}%` } })) : null;
-    // a lock on every closed one would be a wall of locks: their grey says it
-    const mark = st.kind === "blocked" ? null : badge(st.kind, st.line);
-    const home = p.head ? groupOf(rules, id) : undefined, brings = kindOf(rules, u), type = sign(brings);
-    if (home) return make(cls, `${home.build.name} · ${u.name} · ${bringsName(brings)}`, art(buildUrl(home.build), mark), name(mini ? short(home.build.name) : home.build.name), type, run);
-    return make(cls, `${u.name} · ${bringsName(brings)}`, art(unlockPicture(rules, u), mark), name(u.name), type, run);
+    // the colour says the state; only the place in the line needs a number
+    const place = st.kind === "line" ? badge(st.kind, st.line) : null;
+    const brings = kindOf(rules, u), group = groupOf(rules, id), home = p.head ? quarterBuild(rules, u) : undefined;
+    const part = group && group.id !== id ? ` · ${group.build.name}` : "";
+    const label = `${home ? `${home.name} · ` : ""}${u.name} · ${markName(brings)}${part} · ${KIND_NAME[st.kind]}`;
+    const over = (on: boolean) => () => {
+      this.hover = on ? id : "";
+      this.light(this.selected);
+    };
+    return h("button", {
+      type: "button", class: `sv-node sv-k-${st.kind}${p.head ? " sv-head" : ""}`, title: label, attrs: { "aria-label": label }, dataset: { id },
+      style: { left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` },
+      onclick: (e: Event) => {
+        e?.stopPropagation();
+        if (this.dragged) this.dragged = false;
+        else this.d.pick(id);
+      },
+      onpointerenter: (e: PointerEvent) => e.pointerType === "mouse" && over(true)(),
+      onpointerleave: () => this.hover === id && over(false)(),
+    }, pic(home ? buildUrl(home) : unlockPicture(rules, u)), h("b", { class: "sv-name", lang: "fr" }, home?.name ?? shortName(u.name)), sign(brings, !!group || !!quarterBuild(rules, u)), place, run);
   }
 
   /** Makes the tree again, where it was looked at. */
   draw(): void {
     const rules = this.d.rules(), s = this.d.state();
     if (!rules || !s) return;
-    const tree = this.tree = treeCards(rules, this.port.w ? this.room : { w: 0, h: 0 }, this.scale), mini = this.mode === "all";
+    const far = this.mode === "all", tree = this.tree = treeCards(rules, this.port.w ? this.room : { w: 0, h: 0 }, this.scale, far);
     this.sized = this.portKey;
+    this.hover = "";
     this.drawTools(rules, s);
-    this.nodes.clear();
-    this.frameEls.clear();
-    this.titles = [];
     const bands = tree.bands.map((b) => {
       const name = rules.ages.find((a) => a.id === b.age)?.name.replace(/^Âge \d+ : /, "") ?? "";
       const open = () => this.dragged ? void (this.dragged = false) : this.fitAge(b.age);
-      const title = h("button", { type: "button", class: "sv-bandname", dataset: { band: String(b.age) }, onclick: (e: Event) => (e?.stopPropagation(), open()) },
-        `Âge ${b.age} · ${name.replace(/^./, (c) => c.toUpperCase())}`);
-      this.titles.push(title);
+      const title = far
+        ? h("button", { type: "button", class: "sv-bandname", dataset: { band: String(b.age) }, onclick: (e: Event) => (e?.stopPropagation(), open()) },
+          `Âge ${b.age} · ${name.replace(/^./, (c) => c.toUpperCase())}`)
+        : null;
       return h("div", {
-        class: `sv-band ${b.age === s.age ? "sv-now" : b.age < s.age ? "sv-done" : "sv-later"}${mini ? " sv-far" : ""}`,
+        class: `sv-band ${b.age === s.age ? "sv-now" : b.age < s.age ? "sv-done" : "sv-later"}${far ? " sv-far" : ""}`,
         dataset: { card: String(b.age) }, style: { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` },
-        // from far, the empty of a card opens its age
-        ...(mini ? { onclick: open } : {}),
-      }, title);
+        // from far, the empty of a card opens its age; else it lets go of the one chosen
+        onclick: () => far ? open() : this.dragged ? void (this.dragged = false) : this.light(""),
+      }, title, ...b.panels.map((p) =>
+        h("div", { class: `sv-panel${p.empty ? " sv-empty" : ""}`, dataset: { panel: p.id }, style: { left: `${p.x - b.x}px`, top: `${p.y - b.y}px`, width: `${p.w}px`, height: `${p.h}px` } },
+          h("div", { class: "sv-ph" }, pic(panelPicture(p.id)), h("b", {}, PANEL_NAME[p.id])))
+      ));
     });
-    const frames = tree.frames.map((f) => {
-      const el = h("div", { class: "sv-frame", dataset: { group: f.id }, style: { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` } });
-      this.frameEls.set(f.id, el);
-      return el;
-    });
-    const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("class", "sv-links");
-    svg.setAttribute("width", String(tree.w));
-    svg.setAttribute("height", String(tree.h));
-    this.paths = tree.links.filter((l) => !crossesTile(tree.nodes, l.from, l.to)).map((l) => {
-      const el = document.createElementNS(NS, "path");
-      el.setAttribute("d", l.d);
-      el.setAttribute("transform", `translate(${l.dx},${l.dy})`);
-      el.setAttribute("data-from", l.from);
-      el.setAttribute("data-to", l.to);
+    const layer = (cls: string, head: string, tones: string[]) => {
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("class", cls);
+      svg.setAttribute("width", String(tree.w));
+      svg.setAttribute("height", String(tree.h));
+      // the arrow heads, one of each tone
+      const defs = document.createElementNS(NS, "defs");
+      for (const tone of tones) {
+        const marker = document.createElementNS(NS, "marker");
+        for (const [k, v] of Object.entries({ id: `${head}${tone}`, viewBox: "0 0 8 8", refX: "8", refY: "4", markerWidth: "8", markerHeight: "8", markerUnits: "userSpaceOnUse", orient: "auto" })) marker.setAttribute(k, v);
+        marker.append(path("M0,0 L8,4 L0,8 z", { class: `sv-tip${tone}` }));
+        defs.append(marker);
+      }
+      svg.append(defs);
+      return svg;
+    };
+    const under = this.under = layer("sv-links sv-under", "sv-gold", [""]), svg = layer("sv-links", "sv-head", ["", "chain", "dim"]);
+    this.paths = tree.links.map((l) => {
+      const el = path(l.d, { class: "sv-link", "data-from": l.from, "data-to": l.to });
       svg.append(el);
       return { from: l.from, to: l.to, el };
     });
+    this.nodes.clear();
     const nodes = Object.entries(tree.nodes).map(([id, p]) => {
       const el = this.node(s, rules, id, p);
       this.nodes.set(id, el);
@@ -176,7 +178,7 @@ export class SavoirMap {
     });
     this.world.style.width = `${tree.w}px`;
     this.world.style.height = `${tree.h}px`;
-    this.world.replaceChildren(...bands, ...frames, svg, ...nodes);
+    this.world.replaceChildren(...bands, under as unknown as HTMLElement, svg as unknown as HTMLElement, ...nodes);
     this.light(this.selected);
     if (this.seen) this.show(this.view);
   }
@@ -201,11 +203,9 @@ export class SavoirMap {
     if (!this.tree || !this.port.w) return;
     this.view = clampView(v, this.tree, this.port);
     this.seen = this.portKey;
-    this.world.className = smooth ? "sv-world sv-smooth" : "sv-world";
+    // too small to read the names: the pictures alone
+    this.world.className = `sv-world${smooth ? " sv-smooth" : ""}${this.view.z < 0.62 ? " sv-small" : ""}`;
     this.world.style.transform = `translate(${this.view.x}px, ${this.view.y}px) scale(${this.view.z})`;
-    // a card wider than the view (a phone): its title stays in sight
-    const hidden = Math.max(0, -this.view.x / this.view.z);
-    for (const t of this.titles) t.style.setProperty("padding-left", `${Math.round(hidden) + 14}px`);
   }
 
   /** The viewport changed its size: the cards are made again and framed. */
@@ -222,10 +222,10 @@ export class SavoirMap {
     if (redraw) this.draw();
     const rules = this.d.rules(), tree = this.tree, band = tree?.bands.find((b) => b.age === age);
     if (!rules || !tree || !band || !this.port.w) return;
-    const chosen = nodeAge(rules, this.selected, researchAge(rules)) === age ? tree.nodes[this.selected] : undefined;
-    // a card wider than the view (a phone): on the one chosen, else from where its tiles begin
-    const focus = chosen ?? { x: band.content.x, w: Math.min(band.content.w, this.room.w / tree.z) };
-    this.show(frameAge(band, tree, this.port, this.scale, focus), smooth && !redraw);
+    // a phone shows the card from its top; a view too narrow for it, round the one chosen
+    const chosen = tree.nodes[this.selected];
+    const view = tree.narrow ? { x: MARGIN, y: MARGIN - band.y * tree.z, z: tree.z } : frameAge(band, tree, this.port, this.scale, chosen && nodeAge(rules, this.selected, researchAge(rules)) === age ? chosen : undefined);
+    this.show(view, smooth && !redraw);
     const s = this.d.state();
     if (s) this.drawTools(rules, s);
   }
@@ -236,11 +236,12 @@ export class SavoirMap {
     this.draw();
     const rules = this.d.rules(), s = this.d.state(), tree = this.tree;
     if (!rules || !s || !tree || !this.port.w) return;
-    const fit = Math.min(this.room.w / tree.card.w, this.room.h / (SEEN * (tree.card.h + CARD_GAP)));
-    const z = Math.min(tree.z, Math.max(fit, Math.min(TOUCH, this.port.h / tree.card.h)));
+    const z = tree.z;
     const band = tree.bands.find((b) => b.age === s.age) ?? tree.bands[0];
     this.age = band.age;
-    this.show({ x: this.port.w / 2 - (band.content.x + band.content.w / 2) * z, y: MARGIN - band.y * z, z });
+    // the card in the middle; one wider than the view shows its left
+    const x = tree.card.w * z <= this.room.w ? this.port.w / 2 - tree.card.w * z / 2 : MARGIN;
+    this.show({ x, y: MARGIN - band.y * z, z });
     this.drawTools(rules, s);
   }
 
@@ -257,7 +258,7 @@ export class SavoirMap {
   }
 
   /** Highlights one kind of research; again: all of them. */
-  highlight(k: Brings): void {
+  highlight(k: Mark): void {
     this.only = this.only === k ? null : k;
     for (const key of this.keys) {
       const on = key.dataset.brings === this.only;
@@ -283,32 +284,55 @@ export class SavoirMap {
     if (rules && s) this.drawTools(rules, s);
   }
 
-  /** Brings a node in sight. */
+  /** Brings a node in sight, moving only the way it has to. */
   reveal(id: string): void {
     const n = this.tree?.nodes[id], port = this.port, rules = this.d.rules();
     if (!n || !rules || !port.w) return;
     const { z } = this.view, x = this.view.x + n.x * z, y = this.view.y + n.y * z;
-    if (x >= 4 && x + n.w * z <= port.w - 4 && y >= 4 && y + n.h * z <= port.h - 4) return;
+    const across = x >= 4 && x + n.w * z <= port.w - 4, down = y >= 4 && y + n.h * z <= port.h - 4;
+    if (across && down) return;
     if (this.mode === "age") this.age = nodeAge(rules, id, researchAge(rules)) ?? this.age;
-    this.show({ x: port.w / 2 - (n.x + n.w / 2) * z, y: port.h / 2 - (n.y + n.h / 2) * z, z }, true);
+    this.show({ x: across ? this.view.x : port.w / 2 - (n.x + n.w / 2) * z, y: down ? this.view.y : port.h / 2 - (n.y + n.h / 2) * z, z }, true);
     const s = this.d.state();
     if (s) this.drawTools(rules, s);
   }
 
-  /** Rings the one chosen and draws the links that lead to it; the others are not drawn. */
+  /**
+   * Rings the one chosen ("": none). It, or the one under the pointer, lights its whole chain back and what it opens (a
+   * composed building: its pieces too), the rest dimmed; lines between panels of its age go behind the tiles.
+   */
   light(id: string): void {
     this.selected = id;
-    const rules = this.d.rules();
-    if (!rules) return;
-    const u = unlockOf(rules, id), way = u ? ancestorsOf(rules, u) : new Set<string>();
+    const rules = this.d.rules(), tree = this.tree;
+    if (!rules || !tree) return;
+    const at = this.hover || id, u = at ? unlockOf(rules, at) : undefined;
+    const way = u ? ancestorsOf(rules, u) : new Set<string>();
+    const next = new Set(tree.edges.filter(([from]) => from === at).map(([, to]) => to));
+    const group = u ? groupOf(rules, at) : undefined;
+    const kin = new Set(group?.id === at ? group.members.map((m) => m.id) : []);
+    const lit = (from: string, to: string) => from === at ? next.has(to) : (to === at || way.has(to)) && way.has(from);
     for (const [i, el] of this.nodes) {
-      const marks = i === id ? ["sv-sel"] : way.has(i) ? ["sv-chain"] : [];
+      const chain = i === at || way.has(i) || next.has(i) || kin.has(i);
+      const marks = i === id ? ["sv-sel"] : u && chain && i !== at ? ["sv-chain"] : [];
+      if (u && !chain && i !== id) marks.push("sv-dim");
       const found = this.only ? unlockOf(rules, i) : undefined;
-      if (this.only && (!found || kindOf(rules, found) !== this.only)) marks.push("sv-off");
-      el.className = [...el.className.split(" ").filter((c) => c && c !== "sv-sel" && c !== "sv-chain" && c !== "sv-off"), ...marks].join(" ");
+      if (this.only && (!found || (this.only === "quarter" ? !groupOf(rules, i) && !quarterBuild(rules, found) : kindOf(rules, found) !== this.only))) marks.push("sv-off");
+      el.className = [...el.className.split(" ").filter((c) => c && !["sv-sel", "sv-chain", "sv-off", "sv-dim"].includes(c)), ...marks].join(" ");
     }
-    for (const [i, el] of this.frameEls) el.dataset.sel = i === id ? "1" : "";
-    for (const p of this.paths) p.el.setAttribute("data-way", way.has(p.from) && (way.has(p.to) || p.to === id) ? "chain" : "");
+    for (const p of this.paths) {
+      const tone = !u ? "" : lit(p.from, p.to) ? "chain" : "dim";
+      p.el.setAttribute("data-way", tone);
+      p.el.setAttribute("marker-end", `url(#sv-head${tone})`);
+    }
+    // the needs of the chain no arrow shows
+    const under = this.under;
+    if (!under) return;
+    const drawn = new Set(this.paths.map((p) => `${p.from}>${p.to}`));
+    const curves = u ? tree.edges.filter(([from, to]) => lit(from, to) && !drawn.has(`${from}>${to}`)) : [];
+    under.replaceChildren(under.children[0], ...curves.map(([from, to]) => {
+      const el = path(curve(tree.nodes[from], tree.nodes[to]), { class: "sv-gold", "data-from": from, "data-to": to, "marker-end": "url(#sv-gold)" });
+      return el;
+    }));
   }
 
   /** The wheel steps toward the pointer, a drag moves, two fingers pinch; the map behind hears none of it. */
@@ -321,8 +345,8 @@ export class SavoirMap {
     this.viewport.addEventListener("wheel", (e) => {
       e.preventDefault();
       const unit = e.deltaMode ? 16 : 1;
-      // all the ages: the plain wheel goes through them, Ctrl (or a pinch of the trackpad) zooms
-      if (this.mode === "all" && !e.ctrlKey) return this.move(this.view.x - e.deltaX * unit, this.view.y - e.deltaY * unit);
+      // all the ages (and a phone's one column): the plain wheel goes through them, Ctrl (or a pinch of the trackpad) zooms
+      if ((this.mode === "all" || this.tree?.narrow) && !e.ctrlKey) return this.move(this.view.x - e.deltaX * unit, this.view.y - e.deltaY * unit);
       const now = performance.now();
       if (now - wheelAt > 300) wheel = 0;
       wheelAt = now;

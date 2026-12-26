@@ -98,3 +98,19 @@ Deno.test("on a site a short click opens its window and sends no work; held, it 
   const worked = sent.reduce((n: number, a) => n + (a as { dt: number }).dt, 0);
   assert(Math.abs(worked - 1) < 0.11, `${worked}`);
 });
+
+Deno.test("the switch of priority: in the window and said by the tooltip", () => {
+  const t = open("woodpile");
+  const button = () => t.body.all().find((e) => e.dataset.change === "site-first") as unknown as El & { onclick(): void };
+  assertEquals([button().attrs["aria-pressed"], button().textContent.includes("Les habitants libres viennent ici d'abord.")], ["false", true]);
+  button().onclick();
+  assertEquals(t.sent, [{ type: "siteFirst", id: 5, on: true }]);
+  t.p.first = true;
+  t.s.time += 1;
+  t.d.render(t.s);
+  assertEquals(button().attrs["aria-pressed"], "true");
+  const shown: ({ mark?: string } | null)[] = [];
+  const tips = new Tips({ pointer: { x: 0, y: 0 }, view: { near: () => [] }, scene: { draw: { zone() {}, lightLinks: true } } } as never);
+  for (let i = 0; i < 3; i++) tips.building(t.p, rules, { state: t.s } as never, { tip: (x: never) => shown.push(x) } as never, 0.3);
+  assertEquals(shown.at(-1)!.mark, "★ Prioritaire");
+});

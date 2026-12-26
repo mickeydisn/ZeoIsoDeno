@@ -1,17 +1,15 @@
-/** What a research brings, told by its `effects` in the rules: the same four words on a tile, the legend and the panel. */
+/**
+ * The mark of a research, two facts told apart: what it brings (a building, or an improvement of what exists) and
+ * whether it is part of a quarter (groups.ts). The same words on a tile, the legend and the panel.
+ */
 import type { Rules, UnlockDef } from "@iso-engine/game/types.ts";
 
-export type Brings = "one" | "several" | "better" | "other";
+export type Brings = "building" | "better";
+/** What the legend shows, and highlights. */
+export type Mark = Brings | "quarter";
 
-export const BRINGS: readonly [Brings, string][] = [["one", "Un bâtiment"], ["several", "Plusieurs bâtiments"], ["better", "Amélioration"], ["other", "Autre"]];
-export const bringsName = (k: Brings): string => BRINGS.find(([id]) => id === k)![1];
+export const MARKS: readonly [Mark, string][] = [["building", "Bâtiment"], ["better", "Amélioration"], ["quarter", "Fait partie d’un quartier"]];
+export const markName = (k: Mark): string => MARKS.find(([id]) => id === k)![1];
 
-/** The effects that make better what exists. */
-const BETTER = ["posts", "carry", "bag", "walk", "houses", "fed", "brush", "builders", "bridgeMax"] as const;
-
-/** Buildings win over the rest; a composed building (one that grows) counts as several. */
-export function kindOf(rules: Rules, u: UnlockDef): Brings {
-  const builds = u.effects.builds ?? [];
-  if (builds.length) return builds.length > 1 || rules.builds.find((b) => b.id === builds[0])?.grows ? "several" : "one";
-  return BETTER.some((e) => u.effects[e] !== undefined) ? "better" : "other";
-}
+/** A research that opens a building; every other one makes better what exists. */
+export const kindOf = (_rules: Rules, u: UnlockDef): Brings => u.effects.builds?.length ? "building" : "better";

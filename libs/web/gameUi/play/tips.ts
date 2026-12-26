@@ -143,6 +143,7 @@ export class Tips {
     hud.tip({
       name: def.name,
       gives: fete ? siteText(rules, p, s) : stateLine(rules, st),
+      ...(p.first ? { mark: "★ Prioritaire" } : {}),
       ...(lack.length ? { goods: { label: "Il manque :", list: lack.map((g) => ({ id: g.id, text: amount(rules, g) })) } } : {}),
       more: people ? [people] : [],
       hint: hud.opensSites ? "Clic : ouvrir · tiens le clic : bâtir" : "Tiens le clic : bâtir toi-même",

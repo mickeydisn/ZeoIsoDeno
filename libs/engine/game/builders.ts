@@ -35,12 +35,15 @@ export function coming(c: Ctx, site: number, item: string): number {
 export const depotsOf = (c: Ctx) => c.s.placed.filter((p) => p.built && c.rules.builds.find((b) => b.id === p.build)?.role === "depot");
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** A jobless citizen looks for a building that waits for pieces a reserve holds. True: it went. */
-export function findHaul(c: Ctx, cit: Citizen): boolean {
-  const sites = c.s.placed.filter((p) => wantedOf(p)?.length);
+/**
+ * A jobless citizen looks for a building that waits for pieces a reserve holds: a site the player put first
+ * (`Placed.first`) before the others, then the nearest. `only`: the sites put first alone. True: it went.
+ */
+export function findHaul(c: Ctx, cit: Citizen, only = false): boolean {
+  const sites = c.s.placed.filter((p) => wantedOf(p)?.length && (!only || p.first));
   if (!sites.length) return false;
   const here = { x: cit.x, y: cit.y };
-  sites.sort((a, b) => distance(here, centerOf(a)) - distance(here, centerOf(b)));
+  sites.sort((a, b) => Number(!!b.first) - Number(!!a.first) || distance(here, centerOf(a)) - distance(here, centerOf(b)));
   for (const site of sites) {
     if (!haulerReaches(c, cit, site)) continue;
     for (const st of wantedOf(site)!) {

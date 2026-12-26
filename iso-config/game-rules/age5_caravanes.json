@@ -418,11 +418,30 @@
     {
       "id": "caisses",
       "name": "Les caisses",
-      "text": "Poulies, caisses et grand entrepôt : ranger devient facile.",
-      "cost": [{ "id": "chart", "n": 15 }],
+      "text": "Des caisses de planches : ranger devient facile.",
+      "cost": [{ "id": "chart", "n": 5 }],
       "age": 5,
       "seconds": 3,
-      "effects": { "builds": ["pulleyworks", "crateworks", "sortinghouse"] }
+      "effects": { "builds": ["crateworks"] }
+    },
+    {
+      "id": "poulies",
+      "name": "La poulie",
+      "text": "Une roue et une corde lèvent les lourdes charges.",
+      "cost": [{ "id": "chart", "n": 5 }],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "builds": ["pulleyworks"] }
+    },
+    {
+      "id": "entrepot_tri",
+      "name": "L’entrepôt de tri",
+      "text": "Un grand entrepôt où tout a sa place.",
+      "cost": [{ "id": "chart", "n": 5 }],
+      "needs": ["caisses", "poulies"],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "builds": ["sortinghouse"] }
     },
     {
       "id": "vergers",
@@ -436,22 +455,42 @@
     {
       "id": "conserves",
       "name": "Les conserves",
-      "text": "Le fruit et le lait se gardent : conserverie et fromagerie.",
-      "cost": [{ "id": "chart", "n": 20 }],
+      "text": "Le fruit se garde dans des pots : une conserverie.",
+      "cost": [{ "id": "chart", "n": 10 }],
       "age": 5,
       "seconds": 3,
-      "effects": { "builds": ["stoneware", "dairy"] },
+      "effects": { "builds": ["stoneware"] },
       "needs": ["vergers"]
+    },
+    {
+      "id": "fromagerie",
+      "name": "La fromagerie",
+      "text": "Le lait des chèvres et le sel font du fromage.",
+      "cost": [{ "id": "chart", "n": 10 }],
+      "needs": ["elevage"],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "builds": ["dairy"] }
     },
     {
       "id": "caravane",
       "name": "La caravane",
-      "text": "Un port et un caravansérail : les voisins deviennent proches.",
-      "cost": [{ "id": "chart", "n": 25 }],
+      "text": "Un caravansérail : les voisins deviennent proches.",
+      "cost": [{ "id": "chart", "n": 13 }],
       "age": 5,
       "seconds": 3,
-      "effects": { "builds": ["port", "caravanserai"] },
-      "needs": ["caisses"]
+      "effects": { "builds": ["caravanserai"] },
+      "needs": ["caisses", "conserves"]
+    },
+    {
+      "id": "port",
+      "name": "Le port",
+      "text": "Les bateaux des voisins accostent chez toi.",
+      "cost": [{ "id": "chart", "n": 12 }],
+      "needs": ["caisses", "poulies"],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "builds": ["port"] }
     },
     {
       "id": "guet",
@@ -489,7 +528,7 @@
       "age": 5,
       "seconds": 3,
       "effects": { "fed": { "item": "cheese", "bonus": 0.2 } },
-      "needs": ["conserves"]
+      "needs": ["fromagerie"]
     },
     {
       "id": "phare",
@@ -499,7 +538,7 @@
       "age": 5,
       "seconds": 3,
       "effects": { "builds": ["lighthouse"] },
-      "needs": ["caisses", "conserves"]
+      "needs": ["caisses", "poulies", "conserves", "fromagerie"]
     }
   ],
   "orders": [

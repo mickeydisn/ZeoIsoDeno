@@ -112,7 +112,7 @@ export function billOf(p: Player, extra: Stack[]): Bill {
     if (u.cost.every((c) => p.recipe(c.id) || makerOf(p, c.id, open)) && (u.needs ?? []).every((n) => s.unlocks.includes(n) || unlocks.some((x) => x.id === n))) study(u);
   }
   // wild trees do not come back: the nurseries keep the wood coming
-  for (const id of [...(s.age >= 2 ? ["graines"] : []), ...(need.has("grain") ? ["semailles"] : [])]) study(rules.unlocks.find((u) => u.id === id)!);
+  for (const id of [...(s.age >= 2 ? ["graines"] : []), ...(need.has("grain") ? ["moisson"] : [])]) study(rules.unlocks.find((u) => u.id === id)!);
   if (s.ended) for (const c of [...KIT, { id: rules.travel!.item, n: rules.travel!.fuel }]) add(c.id, c.n);
   if (monument.role === "launchpad" && !s.ended) for (const c of launchMissing(s, rules)) add(c.id, c.n);
   for (const part of rules.parts ?? []) if (!s.ended && part.age <= s.age && s.found?.[part.id] !== undefined) add(part.fixed, 1);

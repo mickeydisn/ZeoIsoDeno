@@ -3,6 +3,7 @@ import type { BuildDef, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl } from "../buildIcons.ts";
 import { buildPicture } from "../buildPictures.ts";
 import { hasPicture, iconUrl } from "../icons.ts";
+import type { PanelId } from "./panels.ts";
 
 export const buildUrl = (b: BuildDef): string => b.grows ? buildPicture(b) : buildIconUrl(b);
 
@@ -16,6 +17,19 @@ const SIGNS = {
   brush: '<path d="M30 8l10 10-17 17-10-10z"/><path d="M13 25l-6 16 16-6"/>',
   other: '<circle cx="24" cy="24" r="14"/><path d="M24 14v20M14 24h20"/>',
 };
+
+const PANEL_SIGNS: Record<PanelId, string> = {
+  harvest: '<path d="M12 40l18-24"/><path d="M24 10c8-4 14 0 16 8l-10 2z"/>',
+  food: '<path d="M24 16c-6-5-15-2-15 9s8 17 15 14c7 3 15-3 15-14s-9-14-15-9z"/><path d="M24 16c0-5 2-8 6-9"/>',
+  work: '<path d="M10 40l18-18"/><path d="M22 10l8-4 12 12-4 8-5-5-5 3-6-6 3-5z"/>',
+  store: '<path d="M9 15h30v25H9z"/><path d="M9 15l5-7h20l5 7M19 24h10"/>',
+  home: '<path d="M7 24L24 9l17 15"/><path d="M12 22v18h24V22"/>',
+  school: '<path d="M24 13c-5-4-11-4-17-2v27c6-2 12-2 17 2 5-4 11-4 17-2V11c-6-2-12-2-17 2zv27"/>',
+  town: '<path d="M12 42V8M12 10h24l-6 8 6 8H12"/>',
+};
+
+/** The sign of a panel of the tree. */
+export const panelPicture = (panel: PanelId): string => sign(PANEL_SIGNS[panel]);
 
 function emblem(u: UnlockDef): string {
   const e = u.effects as Record<string, unknown>;

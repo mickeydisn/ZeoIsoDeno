@@ -527,6 +527,12 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 /* the window of a building site */
 .i2-site { display: flex; flex-direction: column; gap: 9px; padding: 12px 14px 14px; }
 .i2-site-n { font-variant-numeric: tabular-nums; }
+.i2-win button.i2-site-first { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 48px; padding: 6px 13px 6px 12px; border-radius: 12px; background: var(--i2-well); text-align: left; }
+.i2-site-first i { flex: none; width: 28px; font-style: normal; font-size: 1.6em; line-height: 1; text-align: center; color: var(--i2-dim); }
+.i2-site-first span { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 700; }
+.i2-site-first b { flex: none; color: var(--i2-dim); }
+.i2-win button.i2-site-first.on { box-shadow: inset 0 0 0 2px var(--i2-gold); }
+.i2-site-first.on :is(i, b) { color: var(--i2-gold); }
 .i2-site-mats { display: flex; flex-direction: column; gap: 6px; }
 .i2-site-mat { display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 5px 13px 5px 8px; border-radius: 12px; background: var(--i2-raised); }
 .i2-site-mat i { flex: none; width: 42px; height: 42px; background: center / contain no-repeat; }
@@ -544,5 +550,6 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 .i2-aim .i2-goods { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; }
 .i2-aim .i2-goods > span { display: inline-flex; align-items: center; gap: 3px; }
 .i2-aim .i2-goods, .i2-aim .i2-goods span { color: var(--i2-gold); }
+.i2-aim b .i2-mark { color: var(--i2-gold); }
 .i2-aim.blocked small { color: var(--i2-red); }
 .i2-aim .i2-goods i { width: 20px; height: 20px; background: center / contain no-repeat; }

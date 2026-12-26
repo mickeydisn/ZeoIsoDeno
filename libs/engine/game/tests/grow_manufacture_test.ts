@@ -13,7 +13,7 @@ Deno.test("the manufacture asks for the five workshops it works as", () => {
   const kinds = rules.builds.find((b) => b.id === "grow_craft3")!.grows!.kinds;
   assertEquals(u.needsBuilds, kinds.flatMap((k) => k.gives?.work?.build ?? []));
   assertEquals(u.effects.builds, ["grow_craft3"]);
-  assertEquals(framed("manufacture"), ["four_cuivre", "ecritoire", "forge_clous", "forge_clous", "pain"]);
+  assertEquals(framed("manufacture"), ["four_cuivre", "ecritoire", "forge_clous", "poutres", "pain"]);
 });
 
 Deno.test("what opens no workshop of the manufacture stays outside it", () => {
@@ -22,7 +22,7 @@ Deno.test("what opens no workshop of the manufacture stays outside it", () => {
 });
 
 Deno.test("each house of age 3 groups its improvements", () => {
-  // what they need is outside their frame: the houses of age 2, and the beams of the forge
-  assertEquals([unlock("pan_de_bois").needs, unlock("pan_de_bois").group], [["charpente", "forge_clous"], ["colombages", "batisseurs", "route_pavee", "plan_quartier"]]);
+  // what they need is outside their frame: the houses of age 2, and the beams
+  assertEquals([unlock("pan_de_bois").needs, unlock("pan_de_bois").group], [["charpente", "poutres"], ["colombages", "batisseurs", "route_pavee", "plan_quartier"]]);
   assertEquals([unlock("maconnerie").needs, unlock("maconnerie").group], [["charpente"], ["entrepot", "charrette", "pont_pierre", "grand_sac"]]);
 });

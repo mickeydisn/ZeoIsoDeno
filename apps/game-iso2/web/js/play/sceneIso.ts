@@ -691,8 +691,11 @@ export class SceneIso implements GameScene {
     const { land } = this.parts, now = new Set(tiles.map((t) => tileKey(t.x, t.y))), old = new Map(this.flats.get(owner)?.map((t) => [tileKey(t.x, t.y), t]));
     for (const { x, y } of old.values()) {
       if (now.has(tileKey(x, y))) continue;
-      land.setLevel(x, y, null);
-      this.changed.level.push({ x, y, level: null });
+      // another owner may hold this tile, or the game's earth: the drawing does not go back to the map's ground
+      let kept: number | undefined;
+      for (const [other, list] of this.flats) if (other !== owner) kept = list.find((t) => t.x === x && t.y === y)?.level ?? kept;
+      land.setLevel(x, y, kept ?? null);
+      this.changed.level.push({ x, y, level: kept ?? land.land?.movedAt?.(x, y) ?? null });
     }
     for (const t of tiles) {
       if (old.get(tileKey(t.x, t.y))?.level === t.level) continue;

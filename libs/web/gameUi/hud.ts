@@ -59,6 +59,8 @@ export interface Tip {
   more?: string[];
   /** `gives` said with a picture for each thing (a page that does not draw them shows `gives`). */
   goods?: { label: string; list: { id: string; text: string }[] };
+  /** A short word said beside the name. */
+  mark?: string;
   /** Nothing moves by itself: the lines of `more` say why, in the colour of a warning. */
   blocked?: boolean;
 }
@@ -373,7 +375,7 @@ export class Hud {
     if (this.signs.get("tip") !== key) {
       this.signs.set("tip", key);
       this.tipEl.className = `jeu-tip${t.far ? " far" : ""}`;
-      this.tipEl.replaceChildren(h("b", {}, t.name), h("span", {}, t.gives), ...(t.more ?? []).map((line) => h("span", { class: "more" }, line)), h("em", {}, t.hint));
+      this.tipEl.replaceChildren(h("b", {}, t.mark ? `${t.name} · ${t.mark}` : t.name), h("span", {}, t.gives), ...(t.more ?? []).map((line) => h("span", { class: "more" }, line)), h("em", {}, t.hint));
     }
     this.tipEl.style.transform = `translate(${Math.round(x + 18)}px, ${Math.round(y + 18)}px)`;
   }

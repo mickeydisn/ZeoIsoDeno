@@ -1,6 +1,7 @@
 /** What a building site says of itself (siteStatus.ts), and the bag given to it (`siteBring`). */
 import { assert, assertEquals } from "@std/assert";
 import { count } from "../inventory.ts";
+import { parse, serialize } from "../save.ts";
 import { siteGift, siteStatus } from "../siteStatus.ts";
 import { reduce } from "../state.ts";
 import { stepCitizens } from "../workers.ts";
@@ -96,4 +97,61 @@ Deno.test("site: a stage of a monument is paid whole or not at all, and the last
   if (!great.fete) return;
   const last = camp([], { ...p, stage: n, progress: 0.99 });
   assertEquals(status(last).state, "fete");
+});
+
+/** Two sites, the first one nearer the reserve and the person than the second. */
+function two(stock: Stack[] = price().map((c) => ({ id: c.id, n: c.n * 2 }))): GameState {
+  const s = camp(stock);
+  s.placed.push(site({ id: 4, x: 8, cells: [{ x: 8, y: 0 }] }));
+  return s;
+}
+const at = (s: GameState, id: number) => s.placed.find((p) => p.id === id)!;
+const first = (s: GameState, id: number, on = true) => reduce(s, { type: "siteFirst", id, on }, rules).state;
+const all = (s: GameState, item: string) => count(s.inventory, item) + s.placed.reduce((n, p) => n + p.store.reduce((a, x) => a + (x.id === item ? x.n : 0), 0), 0) + s.citizens.reduce((n, z) => n + (z.carry?.id === item ? z.carry.n : 0), 0);
+
+Deno.test("site put first: everyone brings to it and builds it before a nearer one", () => {
+  let s = two();
+  s = first(s, 4);
+  assertEquals([at(s, 4).first, at(s, 1).first], [true, undefined]);
+  step(s);
+  assertEquals(s.citizens[0].trip?.work, 4);
+  for (let i = 0; i < 600 && !at(s, 4).built; i++) {
+    step(s);
+    assert(at(s, 1).due?.length === price().length && !at(s, 1).progress, "the other one waits");
+  }
+  assertEquals([at(s, 4).built, at(s, 4).first], [true, undefined]);
+  assert(siteStatus(s, rules, at(s, 4)) === null);
+});
+
+Deno.test("site put first: switching on calls the builders of the other one; what is carried is brought where it was going", () => {
+  const s = two([]);
+  delete at(s, 1).due, delete at(s, 4).due;
+  at(s, 1).progress = 0.3;
+  s.citizens = [one(10, { phase: "build", at: 1 }), one(11, { phase: "build", at: 1 })];
+  const t = first(s, 4);
+  assertEquals(t.citizens.map((z) => [z.at, z.phase]), [[4, "toSite"], [4, "toSite"]]);
+  assertEquals(at(t, 1).progress, 0.3);
+  // one who carries keeps its way and its load
+  const c = two([]);
+  c.citizens = [one(10, { phase: "haul", at: 1, trip: { work: 1, source: 2, item: price()[0].id }, carry: { id: price()[0].id, n: 2 }, route: [{ x: -3, y: 0 }, { x: 0, y: 0 }], leg: 1 })];
+  delete at(c, 4).due;
+  const u = first(c, 4);
+  assertEquals([u.citizens[0].phase, u.citizens[0].trip?.work, u.citizens[0].carry?.n, all(u, price()[0].id)], ["haul", 1, 2, 2]);
+  assertEquals(siteStatus(u, rules, at(u, 4))!.state, "busy");
+  // one going to fetch for the other one is sent to it, and no piece stays reserved
+  const f = two([]);
+  delete at(f, 4).due;
+  f.citizens = [one(10, { phase: "fetch", at: 1, trip: { work: 1, source: 2, item: price()[0].id } })];
+  assertEquals(siteStatus(f, rules, at(f, 4))!.state, "busy");
+  at(f, 4).first = true;
+  assertEquals(siteStatus(f, rules, at(f, 4))!.state, "ready");
+  const g = first(f, 4);
+  assertEquals([g.citizens[0].at, g.citizens[0].phase, g.citizens[0].trip], [4, "toSite", undefined]);
+});
+
+Deno.test("site put first: saved, switched off, refused on a building that stands", () => {
+  const s = first(two(), 4);
+  assertEquals([at(parse(serialize(s)).state!, 4).first, at(parse(serialize(s)).state!, 1).first], [true, undefined]);
+  assertEquals(at(first(s, 4, false), 4).first, undefined);
+  assertEquals(reduce(s, { type: "siteFirst", id: 2, on: true }, rules).events.map((e) => e.type), ["refused"]);
 });

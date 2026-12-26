@@ -44,8 +44,10 @@ export function buildingThing(p: Placed, def: BuildDef, busy = false): SceneSpri
 
 /** The bar over a site, while it is being made. */
 function siteBar(p: Placed): SceneMark[] {
-  if (p.built || p.progress <= 0) return [];
-  return [{ kind: "mark", id: `bar-${p.id}`, shape: "bar", ...boxOf(p.cells), up: 58, value: p.progress, color: "#ffc94a" }];
+  if (p.built) return [];
+  // a site put first wears a star
+  const star: SceneMark[] = p.first ? [{ kind: "mark", id: `first-${p.id}`, shape: "text", ...boxOf(p.cells), up: 78, text: "★ Priorité", color: "#ffc94a" }] : [];
+  return p.progress <= 0 ? star : [...star, { kind: "mark", id: `bar-${p.id}`, shape: "bar", ...boxOf(p.cells), up: 58, value: p.progress, color: "#ffc94a" }];
 }
 
 /** A sign over each home that no path joins to a post: the one the message speaks of. */

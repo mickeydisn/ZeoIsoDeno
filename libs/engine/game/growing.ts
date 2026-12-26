@@ -782,5 +782,18 @@ export function growGround(placed: readonly Placed[], under: (x: number, y: numb
   return out;
 }
 
+/** The levels a tile beside a grown building may show: further from them, `growGround` brings it back. */
+export function growRange(placed: readonly Placed[], x: number, y: number): [number, number] | undefined {
+  let lo = -Infinity, hi = Infinity;
+  for (const p of placed) {
+    if (!p.grow?.grown.length) continue;
+    for (const c of p.cells) {
+      const far = Math.max(Math.abs(x - c.x), Math.abs(y - c.y));
+      if (far <= EASE) lo = Math.max(lo, p.grow.level - GROW_GAP * far), hi = Math.min(hi, p.grow.level + GROW_GAP * far);
+    }
+  }
+  return lo === -Infinity ? undefined : [lo, hi];
+}
+
 /** Changes when `growGround` may: for those who keep its result. */
 export const growStamp = (placed: readonly Placed[]): string => placed.flatMap((p) => p.grow?.grown.length ? [`${p.id}:${p.grow.cuts ?? 0}:${p.grow.grown.length}:${p.grow.closed.length}:${p.cells.length}`] : []).join(";");

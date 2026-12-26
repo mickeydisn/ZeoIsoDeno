@@ -28,7 +28,7 @@ import { skillOf, takeSkill } from "./skills.ts";
 // life systems
 import { deletePlan, type LayHooks, savePlan, usePlan, usePrefab } from "./blueprint.ts";
 import { payFromBag } from "./builders.ts";
-import { bringSite } from "./siteStatus.ts";
+import { bringSite, firstSite } from "./siteStatus.ts";
 import { bringRise, cancelRise, orderRise } from "./rise.ts";
 import { difficultyOf, scaleCost } from "./difficulty.ts";
 import { stepMilestones } from "./milestones.ts";
@@ -101,7 +101,7 @@ import type {
 } from "./types.ts";
 
 /** The save format. `save.ts` migrates older ones. */
-export const STATE_VERSION = 8;
+export const STATE_VERSION = 9;
 
 export interface NewGameOptions {
   seed?: number;
@@ -187,7 +187,7 @@ const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<C
 
 /** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
 const KEEPS_ROUTES = new Set<Action["type"]>([
-  "tick", "work", "harvest", "stock", "calm", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city", "declineVisit",
+  "tick", "work", "harvest", "stock", "calm", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city", "declineVisit", "siteFirst",
 ]);
 
 /** `fast: false` makes a tick copy the whole state like the other actions (the test compares the two). */
@@ -263,6 +263,8 @@ function handle(c: Ctx, a: Action) {
       return equip(c, a.id);
     case "siteBring":
       return bringSite(c, a.id);
+    case "siteFirst":
+      return firstSite(c, a.id, a.on);
     case "riseBring":
       return bringRise(c, a.id);
     case "riseCancel":

@@ -8,7 +8,7 @@ import { CHUNK_SIZE } from "../../core/const.ts";
 import { type GradeLand, gradeLandOf, gradeLine } from "../../game/grade.ts";
 import { type CanalLand, planCanal, planFill } from "../../game/canal.ts";
 import { planGround } from "../../game/terraform.ts";
-import { growGround, growStamp } from "../../game/growing.ts";
+import { growGround, growRange, growStamp } from "../../game/growing.ts";
 import { gradePlot, gradeTown, type TownGrade } from "../../game/plot.ts";
 import { townHomes, townPeople, townRank } from "../../game/townLife.ts";
 import { type SizeOf, townPlan } from "../../game/townPlan.ts";
@@ -106,7 +106,7 @@ export class GameLand {
       // a ground tool moves neither a town, a canal bank, nor what the rules keep besides
       this.view.ground = (tool, tiles, s, level, keep) => {
         const town = this.townTiles(s), land = this.gradeLand(s);
-        return planGround(tool, tiles, { ...land, water: (x, y) => this.wetOnMap(x, y) || s.canals?.[key(x, y)] !== undefined, kept: (x, y) => town.has(key(x, y)) || !!land.kept?.(x, y) || s.banks?.[key(x, y)] !== undefined || !!keep?.(x, y) }, level);
+        return planGround(tool, tiles, { ...land, water: (x, y) => this.wetOnMap(x, y) || s.canals?.[key(x, y)] !== undefined, range: (x, y) => growRange(s.placed, x, y), kept: (x, y) => town.has(key(x, y)) || !!land.kept?.(x, y) || s.banks?.[key(x, y)] !== undefined || !!keep?.(x, y) }, level);
       };
       this.view.growLand = (s) => {
         const town = this.townTiles(s), land = this.gradeLand(s);
@@ -220,6 +220,11 @@ export class GameLand {
     return Object.keys(this.dug ?? {}).map((k) => ({ x: Number(k.split(",")[0]), y: Number(k.split(",")[1]) }));
   }
 
+  /** The level the game gave this tile, or undefined: the map's own. */
+  movedAt(x: number, y: number): number | undefined {
+    return this.earth[key(x, y)];
+  }
+
   /** Every tile the game has moved (paths, buildings, towns): its level on the map, and its level now. */
   works(): Map<string, { from: number; to: number }> {
     return new Map(Object.entries(this.earth).map(([k, to]) => {
@@ -276,7 +281,13 @@ export class GameLand {
     // no line crosses a village's walls, and no earthwork moves its ground
     const built = land.built;
     const ends = land.bank!;
-    return { ...land, built: (x, y) => built(x, y) || (this.village.solid.has(key(x, y)) && !s.paths[key(x, y)]), kept: (x, y) => this.village.kept.has(key(x, y)) || ends(x, y) };
+    // the level the player sees, in the order `sync` lays it: a village's walls, then the grown buildings' ground,
+    // over the earth moved
+    const level = (x: number, y: number) => {
+      const k = key(x, y), over = s.paths[k] ? undefined : this.village.flat.get(k) ?? this.grownGround.get(k);
+      return s.canals?.[k] ?? over ?? land.level(x, y);
+    };
+    return { ...land, level, built: (x, y) => built(x, y) || (this.village.solid.has(key(x, y)) && !s.paths[key(x, y)]), kept: (x, y) => this.village.kept.has(key(x, y)) || ends(x, y) };
   }
 
   // ---------- the neighbour villages ----------

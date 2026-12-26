@@ -92,7 +92,11 @@ export function planGround(tool: GroundTool, tiles: Point[], land: GradeLand, le
       for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (!land.water(x + dx, y + dy)) sum += land.level(x + dx, y + dy), n++;
       to = Math.round(sum / n);
     }
+    // what a building beside holds would not stay: refused rather than changed unseen
+    const range = land.range?.(x, y);
+    if (range) to = Math.max(Math.min(from, range[0]), Math.min(Math.max(from, range[1]), to));
     if (to !== from) want.set(key, { at, from, to });
+    else if (range && (tool === "raise" || tool === "lower")) refused.push(at);
   }
   // held within a step of the four tiles beside, as they will be: a tile only ever moves less, so this ends
   const now = new Map([...want].map(([k, w]) => [k, w.to]));

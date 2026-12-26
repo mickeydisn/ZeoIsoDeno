@@ -433,7 +433,7 @@
     {
       "id": "m_vapeur_res",
       "line": "minute",
-      "text": "De l'eau, du feu, et ça pousse. Recherche la vapeur.",
+      "text": "De l'eau, du feu, et ça pousse. Recherche la tuyauterie, la chaudronnerie, puis la vapeur.",
       "when": { "type": "unlocked", "unlock": "vapeur" },
       "next": "m_belts_res"
     },
@@ -559,20 +559,50 @@
       "id": "ville_pierre",
       "name": "La ville de pierre",
       "text": "Des immeubles et des rues. Deux chemins de pierre côte à côte font une rue.",
-      "cost": [{ "id": "blueprint", "n": 10 }],
+      "cost": [{ "id": "blueprint", "n": 3 }],
       "age": 6,
       "seconds": 3,
-      "effects": {
-        "builds": [
-          "townblock",
-          "cornerblock",
-          "townfountain",
-          "kiosk",
-          "postercolumn",
-          "carriage",
-          "cafetables"
-        ]
-      }
+      "effects": { "builds": ["townblock"] }
+    },
+    {
+      "id": "immeuble_angle",
+      "name": "L’immeuble d’angle",
+      "text": "Un immeuble pour tourner le coin de la rue.",
+      "cost": [{ "id": "blueprint", "n": 2 }],
+      "needs": ["ville_pierre"],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["cornerblock"] }
+    },
+    {
+      "id": "kiosque",
+      "name": "Le kiosque",
+      "text": "Les nouvelles du jour : on apprend en passant.",
+      "cost": [{ "id": "blueprint", "n": 2 }],
+      "needs": ["ville_pierre"],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["kiosk"] }
+    },
+    {
+      "id": "affiches",
+      "name": "La colonne à affiches",
+      "text": "Des spectacles dans la rue, et du pain pour le village.",
+      "cost": [{ "id": "blueprint", "n": 2 }],
+      "needs": ["ville_pierre"],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["postercolumn"] }
+    },
+    {
+      "id": "terrasse",
+      "name": "La terrasse de café",
+      "text": "Un café au soleil : les ateliers vont plus vite.",
+      "cost": [{ "id": "blueprint", "n": 1 }],
+      "needs": ["ville_pierre"],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["cafetables"] }
     },
     {
       "id": "courroies",
@@ -584,13 +614,33 @@
       "effects": { "builds": ["beltarm"] }
     },
     {
+      "id": "tuyauterie",
+      "name": "La tuyauterie",
+      "text": "Des tuyaux de cuivre qui tiennent la vapeur.",
+      "cost": [{ "id": "blueprint", "n": 3 }],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["pipeworks"] }
+    },
+    {
+      "id": "chaudronnerie",
+      "name": "La chaudronnerie",
+      "text": "Acier et tuyaux deviennent des pièces de chaudière.",
+      "cost": [{ "id": "blueprint", "n": 3 }],
+      "needs": ["tuyauterie"],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["boilershop"] }
+    },
+    {
       "id": "vapeur",
       "name": "La vapeur",
       "text": "L'eau qui bout pousse très fort : la première machine.",
-      "cost": [{ "id": "blueprint", "n": 10 }],
+      "cost": [{ "id": "blueprint", "n": 4 }],
       "age": 6,
       "seconds": 3,
-      "effects": { "builds": ["pipeworks", "boilershop", "steamengine"] }
+      "effects": { "builds": ["steamengine"] },
+      "needs": ["chaudronnerie"]
     },
     {
       "id": "engrenages",
@@ -605,11 +655,21 @@
       "id": "machines_outils",
       "name": "Les machines-outils",
       "text": "Des machines qui fabriquent des morceaux de machines.",
-      "cost": [{ "id": "blueprint", "n": 15 }],
+      "cost": [{ "id": "blueprint", "n": 8 }],
       "age": 6,
       "seconds": 3,
-      "effects": { "builds": ["toolroom", "steamsaw"] },
+      "effects": { "builds": ["toolroom"] },
       "needs": ["vapeur"]
+    },
+    {
+      "id": "scierie_vapeur",
+      "name": "La scierie à vapeur",
+      "text": "La vapeur pousse la scie : des planches sans fatigue.",
+      "cost": [{ "id": "blueprint", "n": 7 }],
+      "needs": ["vapeur"],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["steamsaw"] }
     },
     {
       "id": "maisons_brique",

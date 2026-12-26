@@ -53,6 +53,35 @@ const SPLIT_8: Split[] = [
   ["cuivre", "four_cuivre", { bark: 15, soot: 15 }],
   ["pain", "cueillette_ble", { bark: 10 }, true],
 ];
+/**
+ * One research, one thing unlocked. A research cut in more than two has one line for each new one, and the price
+ * is then what the line's first half still has to hold: the pieces beyond it go on to the new one. A later line
+ * puts its new one nearer the old id in the queue: the one that needs another is written first.
+ */
+const SPLIT_9: Split[] = [
+  ["peche", "quai_peche", { tablet: 3 }], ["peche", "fumoir_poisson", { tablet: 2 }],
+  ["grenier", "cloture", { bark: 7 }],
+  ["four_briques", "mortier", { bark: 5 }],
+  ["semailles", "moisson", { tablet: 3 }],
+  ["elevage", "bergerie", { tablet: 3, smoked_meat: 4 }], ["elevage", "poulailler", { tablet: 2, smoked_meat: 3 }], ["elevage", "ecurie", { tablet: 1, smoked_meat: 2 }],
+  ["forge_clous", "poutres", { scroll: 8, soot: 8 }],
+  ["verrerie", "lavoir_sable", { book: 5 }, true], ["verrerie", "saunerie", { book: 5 }, true],
+  ["caisses", "entrepot_tri", { chart: 10 }], ["caisses", "poulies", { chart: 5 }],
+  ["conserves", "fromagerie", { chart: 10 }],
+  ["caravane", "port", { chart: 13 }],
+  ["ville_pierre", "immeuble_angle", { blueprint: 8 }], ["ville_pierre", "kiosque", { blueprint: 6 }], ["ville_pierre", "affiches", { blueprint: 4 }], ["ville_pierre", "terrasse", { blueprint: 3 }],
+  ["vapeur", "tuyauterie", { blueprint: 3 }, true], ["vapeur", "chaudronnerie", { blueprint: 3 }, true],
+  ["machines_outils", "scierie_vapeur", { blueprint: 8 }],
+  ["conserverie", "moulin_vapeur", { dispatch: 10 }, true],
+  ["locomotive", "gare", { dispatch: 15 }],
+  ["fil", "dynamos", { dispatch: 7 }], ["fil", "aimants", { dispatch: 4 }],
+  ["electricite", "poteaux", { dispatch: 10 }],
+  ["radio", "studio", { dispatch: 10 }],
+  ["batteries", "chambre_froide", { tape: 10 }],
+  ["petrole", "raffinerie", { tape: 5 }],
+  ["circuits", "calcul", { tape: 10 }],
+  ["moteurs", "carburant", { chip: 9 }],
+];
 
 /**
  * What was possible stays possible: a research known gives the other half; one under way, queued or put aside is
@@ -105,6 +134,7 @@ export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
   5: (raw) => raw, // version 6 adds `Placed.grow`: none when absent
   6: (raw) => splitResearches(raw, SPLIT_7), // version 7: three researches are each cut in two
   7: (raw) => splitResearches(raw, SPLIT_8), // version 8: copper and bread too
+  8: (raw) => splitResearches(raw, SPLIT_9), // version 9: one research opens one thing
 };
 
 export const serialize = (state: GameState): string => JSON.stringify(state);

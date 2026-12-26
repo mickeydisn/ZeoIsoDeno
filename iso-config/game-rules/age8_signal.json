@@ -347,7 +347,7 @@
     {
       "id": "m_elec_res",
       "line": "minute",
-      "text": "La force peut voyager sur un fil. Recherche l'électricité.",
+      "text": "La force peut voyager sur un fil. Recherche les aimants et la dynamo, puis l'électricité.",
       "when": { "type": "unlocked", "unlock": "electricite" },
       "next": "m_powerplant"
     },
@@ -410,7 +410,7 @@
     {
       "id": "m_tape",
       "line": "minute",
-      "text": "Enregistre 10 bandes magnétiques.",
+      "text": "Recherche « Le studio », puis enregistre 10 bandes magnétiques.",
       "when": { "type": "produced", "item": "tape", "n": 10 },
       "next": "m_antenne_res"
     },
@@ -472,21 +472,50 @@
     {
       "id": "fil",
       "name": "Le fil de cuivre",
-      "text": "Le métal étiré fin : fil, aimants et dynamos.",
-      "cost": [{ "id": "dispatch", "n": 10 }],
+      "text": "Le métal étiré très fin.",
+      "cost": [{ "id": "dispatch", "n": 4 }],
       "age": 8,
       "seconds": 3,
-      "effects": { "builds": ["wiremill", "magnetworks", "dynamoworks"] }
+      "effects": { "builds": ["wiremill"] }
+    },
+    {
+      "id": "aimants",
+      "name": "Les aimants",
+      "text": "Un acier qui attire le fer.",
+      "cost": [{ "id": "dispatch", "n": 3 }],
+      "age": 8,
+      "seconds": 3,
+      "effects": { "builds": ["magnetworks"] }
+    },
+    {
+      "id": "dynamos",
+      "name": "La dynamo",
+      "text": "Fil et aimants : une roue qui fait du courant.",
+      "cost": [{ "id": "dispatch", "n": 3 }],
+      "needs": ["fil", "aimants"],
+      "age": 8,
+      "seconds": 3,
+      "effects": { "builds": ["dynamoworks"] }
     },
     {
       "id": "electricite",
       "name": "L'électricité",
-      "text": "Une centrale et des poteaux : la force voyage.",
-      "cost": [{ "id": "dispatch", "n": 15 }],
+      "text": "Une centrale : la force naît ici.",
+      "cost": [{ "id": "dispatch", "n": 10 }],
       "age": 8,
       "seconds": 3,
-      "effects": { "builds": ["powerplant", "pole"] },
-      "needs": ["fil"]
+      "effects": { "builds": ["powerplant"] },
+      "needs": ["dynamos"]
+    },
+    {
+      "id": "poteaux",
+      "name": "Les poteaux électriques",
+      "text": "La force voyage sur les fils, loin de la centrale.",
+      "cost": [{ "id": "dispatch", "n": 5 }],
+      "needs": ["electricite"],
+      "age": 8,
+      "seconds": 3,
+      "effects": { "builds": ["pole"] }
     },
     {
       "id": "cristal",
@@ -501,32 +530,52 @@
     {
       "id": "eclairage",
       "name": "L'éclairage",
-      "text": "Des ampoules et des lampadaires : la nuit recule.",
+      "text": "Des ampoules : la nuit recule.",
       "cost": [{ "id": "dispatch", "n": 20 }],
       "age": 8,
       "seconds": 3,
-      "effects": { "builds": ["bulbworks", "streetlamp"] },
+      "effects": { "builds": ["bulbworks"] },
       "needs": ["electricite"]
     },
     {
       "id": "radio",
       "name": "La radio",
-      "text": "Des voix sans fil, et des bandes qui les gardent.",
-      "cost": [{ "id": "dispatch", "n": 20 }],
+      "text": "Des voix sans fil.",
+      "cost": [{ "id": "dispatch", "n": 10 }],
       "age": 8,
       "seconds": 3,
-      "effects": { "builds": ["radiolab", "tapeworks"] },
-      "needs": ["cristal", "eclairage", "fosse_goudron"]
+      "effects": { "builds": ["radiolab"] },
+      "needs": ["cristal", "eclairage"]
+    },
+    {
+      "id": "studio",
+      "name": "Le studio",
+      "text": "Des bandes qui gardent les voix.",
+      "cost": [{ "id": "dispatch", "n": 10 }],
+      "needs": ["radio", "fosse_goudron"],
+      "age": 8,
+      "seconds": 3,
+      "effects": { "builds": ["tapeworks"] }
     },
     {
       "id": "batteries",
       "name": "Les batteries",
-      "text": "De la force en boîte et une chambre toujours froide.",
-      "cost": [{ "id": "tape", "n": 20 }],
+      "text": "De la force en boîte.",
+      "cost": [{ "id": "tape", "n": 10 }],
       "age": 8,
       "seconds": 3,
-      "effects": { "builds": ["batteryworks", "coldroom"] },
-      "needs": ["radio"]
+      "effects": { "builds": ["batteryworks"] },
+      "needs": ["studio"]
+    },
+    {
+      "id": "chambre_froide",
+      "name": "La chambre froide",
+      "text": "Une chambre toujours froide pour garder beaucoup.",
+      "cost": [{ "id": "tape", "n": 10 }],
+      "needs": ["studio"],
+      "age": 8,
+      "seconds": 3,
+      "effects": { "builds": ["coldroom"] }
     },
     {
       "id": "rail_electrique",
@@ -536,7 +585,7 @@
       "age": 8,
       "seconds": 3,
       "effects": {},
-      "needs": ["radio"]
+      "needs": ["studio"]
     },
     {
       "id": "antenne",

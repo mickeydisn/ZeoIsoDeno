@@ -1290,7 +1290,7 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 14 }, { "id": "cutstone", "n": 6 }],
             "seconds": 16,
-            "unlock": "forge_clous",
+            "unlock": "poutres",
             "gives": { "work": { "build": "framer", "speed": 0.25 } }
           },
           {
@@ -1716,7 +1716,7 @@
       "name": "Le chantier naval",
       "text": "Des bateaux à moitié prix, et un de plus sur chaque liaison.",
       "cost": [{ "id": "tablet", "n": 4 }],
-      "needs": ["peche"],
+      "needs": ["fumoir_poisson"],
       "age": 3,
       "seconds": 3,
       "effects": { "builds": ["shipyard"] }
@@ -1763,11 +1763,21 @@
     {
       "id": "forge_clous",
       "name": "La forge",
-      "text": "Des clous, puis des poutres.",
-      "cost": [{ "id": "scroll", "n": 15 }, { "id": "soot", "n": 15 }],
+      "text": "Des clous pour tenir le bois.",
+      "cost": [{ "id": "scroll", "n": 8 }, { "id": "soot", "n": 8 }],
       "needs": ["ecritoire"],
       "seconds": 3,
-      "effects": { "builds": ["forge", "framer"] }
+      "effects": { "builds": ["forge"] }
+    },
+    {
+      "id": "poutres",
+      "name": "Les poutres",
+      "text": "Planches et clous : des poutres solides.",
+      "cost": [{ "id": "scroll", "n": 7 }, { "id": "soot", "n": 7 }],
+      "needs": ["forge_clous"],
+      "age": 3,
+      "seconds": 3,
+      "effects": { "builds": ["framer"] }
     },
     {
       "id": "grand_sac",
@@ -1829,7 +1839,7 @@
       "name": "La roue à eau",
       "text": "La rivière travaille pour toi : les ateliers à 5 cases vont 50 % plus vite.",
       "cost": [{ "id": "scroll", "n": 25 }, { "id": "soot", "n": 25 }],
-      "needs": ["forge_clous"],
+      "needs": ["poutres"],
       "seconds": 3,
       "effects": { "builds": ["waterwheel"] }
     },
@@ -1838,7 +1848,7 @@
       "name": "Les colombages",
       "text": "Des maisons de poutres pour 5 habitants.",
       "cost": [{ "id": "scroll", "n": 10 }, { "id": "bark", "n": 10 }],
-      "needs": ["forge_clous"],
+      "needs": ["poutres"],
       "seconds": 3,
       "effects": { "builds": ["timberhouse"] }
     },
@@ -1903,7 +1913,7 @@
       "name": "Le pan de bois",
       "text": "Des maisons de poutres autour d’une cour. Les maisons à colombages s’y ajoutent avec leur recherche.",
       "cost": [{ "id": "bark", "n": 30 }, { "id": "soot", "n": 10 }],
-      "needs": ["charpente", "forge_clous"],
+      "needs": ["charpente", "poutres"],
       "group": ["colombages", "batisseurs", "route_pavee", "plan_quartier"],
       "age": 3,
       "seconds": 3,

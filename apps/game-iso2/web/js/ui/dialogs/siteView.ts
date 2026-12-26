@@ -20,12 +20,24 @@ export function siteBody(v: Win, st: SiteStatus, wait: Delayed): HTMLElement[] {
   return [h("div", { class: "i2-site" },
     title(head, h("b", { class: "i2-site-n" }, `${n} %`)),
     bar(st.progress, head),
+    ...priority(v),
     st.state === "fete" ? note(siteText(rules, p, s)) : null,
     h("div", { class: "i2-site-mats" }, ...st.materials.map((m) => material(v, st, m))),
     ...give(v, st),
     ...people(v, st),
     ...cancel(v, wait),
   )];
+}
+
+/** The switch that puts this site before the others. */
+function priority(v: Win): HTMLElement[] {
+  const on = !!v.p.first;
+  return [
+    h("button", { type: "button", class: `i2-site-first${on ? " on" : ""}`, attrs: { "aria-pressed": String(on) }, dataset: { change: "site-first" }, onclick: () => {
+      v.on.act({ type: "siteFirst", id: v.p.id, on: !on });
+      v.redraw();
+    } }, h("i", {}, on ? "★" : "☆"), h("span", {}, on ? "Prioritaire" : "Priorité", h("small", {}, "Les habitants libres viennent ici d'abord.")), h("b", {}, on ? "Oui" : "Non")),
+  ];
 }
 
 /** One material: its picture and name, where there is some of it, and how much is there of what is needed. */

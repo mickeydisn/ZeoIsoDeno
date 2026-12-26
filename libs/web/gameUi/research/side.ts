@@ -11,11 +11,12 @@ import type { Action, BuildDef, GameState, Rules, UnlockDef } from "@iso-engine/
 import { ageGoal } from "@iso-engine/game/ageGoal.ts";
 import { h } from "../../dom.ts";
 import { iconUrl } from "../icons.ts";
-import { firstToDo, piecesOf, unlockedBy } from "../researchTree.ts";
+import { directParents, firstToDo, piecesOf, unlockedBy } from "../researchTree.ts";
 import { type Group, groupOf, groupRule, isOpened, type Member, plainPiece } from "./groups.ts";
-import { bringsName, kindOf } from "./kinds.ts";
+import { kindOf, markName } from "./kinds.ts";
 import { badge, bar, button, pic, sign, square, squares } from "./parts.ts";
 import { buildUrl, unlockPicture } from "./pictures.ts";
+import { quarterBuild } from "./treeLayout.ts";
 import { blockers, KIND_NAME, researchAge, statusOf } from "./status.ts";
 import { time, relayWords, waitText } from "./text.ts";
 
@@ -119,6 +120,15 @@ function reason(s: GameState, rules: Rules, u: UnlockDef): HTMLElement | null {
   return h("p", { class: "sv-alert" }, text);
 }
 
+/** What it came after in an earlier age: no arrow of the tree goes that far, so it is said here. */
+function before(s: GameState, rules: Rules, u: UnlockDef, age: number): HTMLElement | null {
+  const names = directParents(rules, u).flatMap((id) => {
+    const p = unlockOf(rules, id)!, from = researchAge(rules)(p);
+    return from < age && known(s, id) ? [`${p.name} (âge ${from})`] : [];
+  });
+  return names.length ? h("p", { class: "sv-says" }, `Vient après : ${names.join(", ")}.`) : null;
+}
+
 function footer(s: GameState, rules: Rules, u: UnlockDef, on: SideActions): HTMLElement[] {
   const st = statusOf(s, rules, u), start = { type: "research", unlock: u.id } as const;
   if (st.kind === "running") return [button("Arrêter (rien n’est perdu)", () => on.send({ type: "stopResearch" }), "sv-main", { stop: "1" })];
@@ -163,15 +173,17 @@ export function sidePanel(s: GameState, rules: Rules, id: string, on: SideAction
   const u = unlockOf(rules, id);
   if (!u) return { body: [], foot: [] };
   const st = statusOf(s, rules, u), age = researchAge(rules)(u), home = groupOf(rules, u.id);
-  const own = home?.id === u.id ? home : undefined;
+  const own = home?.id === u.id ? home : undefined, quarter = !!own || !!quarterBuild(rules, u);
   const brings = kindOf(rules, u);
   const pieces = piecesOf(rules, u).map((t) => h("p", { class: "sv-says" }, `Nouveaux morceaux, ${t}`));
   return {
     body: [
       head(unlockPicture(rules, u), u.name, state(st.kind, `Âge ${age} · ${KIND_NAME[st.kind]}`)),
-      h("p", { class: "sv-brings" }, sign(brings), bringsName(brings)),
+      h("p", { class: "sv-brings" }, sign(brings, quarter || !!home), quarter ? "Un quartier" : markName(brings)),
+      home && !quarter ? h("p", { class: "sv-says sv-partof" }, `Fait partie de : ${home.build.name}`) : null,
       h("p", { class: "sv-desc", title: u.text }, sentence(u.text)),
       reason(s, rules, u),
+      before(s, rules, u, age),
       ...(st.kind === "running" ? runningBlock(s, rules) : st.kind === "known" ? [] : [costSquares(s, rules, u)]),
       opens(s, rules, u, on),
       own ? groupFold(s, rules, own, on, pieces) : pieces.length ? fold("Nouveaux morceaux", on, ...pieces) : null,

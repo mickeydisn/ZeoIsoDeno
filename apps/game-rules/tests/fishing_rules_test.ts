@@ -12,5 +12,5 @@ Deno.test("fishing: every new item has a source and a use, every new building it
     assert(made, `${id}: no source`);
     assert(foods.includes(id), `${id}: nobody eats it`);
   }
-  for (const id of ["fisher", "fish_smoker", "jetty", "shipyard"]) assert(list("unlocks").some((u) => u.effects?.builds?.includes(id)), `${id}: no research`);
+  for (const id of ["fisher", "fish_smoker", "shipyard"]) assert(list("unlocks").some((u) => u.effects?.builds?.includes(id)), `${id}: no research`);
 });

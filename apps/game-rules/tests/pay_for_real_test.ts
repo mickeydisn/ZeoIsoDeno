@@ -15,7 +15,7 @@ import type { Action, Rules, Stack } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { reachAt } from "./reach.ts";
 
-const RESEARCH = ["vapeur", "rail_mine", "courroies"];
+const RESEARCH = ["tuyauterie", "chaudronnerie", "vapeur", "rail_mine", "courroies"];
 const RAILS = 14, STRAPS = 6, ARMS = 2;
 const row = (y: number, n: number) => Array.from({ length: n }, (_, x) => ({ x: x + 2, y }));
 

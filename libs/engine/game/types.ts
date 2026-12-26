@@ -1022,6 +1022,8 @@ export type Action =
   | { type: "equip"; id: number }
   /** The bag gives what it can to a building site (siteStatus.ts). */
   | { type: "siteBring"; id: number }
+  /** The site comes before the others, or no more (`Placed.first`). */
+  | { type: "siteFirst"; id: number; on: boolean }
   /** An improvement that waits for its materials (rise.ts): the bag gives, or it is taken back. */
   | { type: "riseBring"; id: number }
   | { type: "riseCancel"; id: number }

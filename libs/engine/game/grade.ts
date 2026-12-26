@@ -96,6 +96,8 @@ export interface GradeLand {
   /** The level of the tile now, whole. */
   level(x: number, y: number): number;
   water(x: number, y: number): boolean;
+  /** The levels the tile can show, when a building beside holds it (growing.ts `growRange`). */
+  range?(x: number, y: number): [number, number] | undefined;
   /** A building stands there (or the ground cannot be moved). */
   built(x: number, y: number): boolean;
   /** Ground that never moves but that a line may run over, at its level: a town's houses and streets. */

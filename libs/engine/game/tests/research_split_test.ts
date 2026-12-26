@@ -11,20 +11,20 @@ const old = (more: Record<string, unknown>) => parse(JSON.stringify({ ...JSON.pa
 
 Deno.test("each half opens its own buildings", () => {
   const pairs = [["terre_cuite", "four_briques"], ["mines", "bas_fourneau"], ["goudron", "fosse_goudron"]];
-  assertEquals(pairs.map((p) => p.map((id) => unlock(id).effects.builds)), [[["claypit"], ["kiln", "grinder"]], [["ironmine"], ["smelter_iron"]], [["resintap"], ["tarpit"]]]);
+  assertEquals(pairs.map((p) => p.map((id) => unlock(id).effects.builds)), [[["claypit"], ["kiln"]], [["ironmine"], ["smelter_iron"]], [["resintap"], ["tarpit"]]]);
 });
 
 Deno.test("an older save that knows one knows both", () => {
   const s = old({ unlocks: ["terre_cuite", "mines", "goudron"] });
-  assertEquals(s.unlocks, ["terre_cuite", "mines", "goudron", "four_briques", "bas_fourneau", "fosse_goudron"]);
+  assertEquals(s.unlocks, ["terre_cuite", "mines", "goudron", "four_briques", "bas_fourneau", "fosse_goudron", "mortier"]);
   // a game of today is left alone
   assertEquals(parse(serialize({ ...newGame(rules), unlocks: ["terre_cuite"] })).state!.unlocks, ["terre_cuite"]);
 });
 
 Deno.test("under way, queued or put aside: the second half follows, with the pieces given beyond the first", () => {
   const s = old({ unlocks: [], research: { unlock: "terre_cuite", fed: { bark: 12, tablet: 5 }, acc: 0 }, studies: ["pont", "mines"], kept: { goudron: { bark: 14, soot: 9 } } });
-  assertEquals([s.research!.fed, s.studies], [{ bark: 5, tablet: 5 }, ["four_briques", "pont", "mines", "bas_fourneau"]]);
-  assertEquals(s.kept, { four_briques: { bark: 7 }, goudron: { bark: 10, soot: 0 }, fosse_goudron: { bark: 4, soot: 9 } });
+  assertEquals([s.research!.fed, s.studies], [{ bark: 5, tablet: 5 }, ["four_briques", "mortier", "pont", "mines", "bas_fourneau"]]);
+  assertEquals(s.kept, { four_briques: { bark: 5 }, mortier: { bark: 2 }, goudron: { bark: 10, soot: 0 }, fosse_goudron: { bark: 4, soot: 9 } });
   assert(unlock("four_briques").needs!.includes("terre_cuite"));
 });
 

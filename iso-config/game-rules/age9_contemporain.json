@@ -458,7 +458,7 @@
     {
       "id": "m_circuit_res",
       "line": "minute",
-      "text": "Des machines qui réfléchissent. Recherche les circuits.",
+      "text": "Des machines qui réfléchissent. Recherche les circuits, puis le centre de calcul.",
       "when": { "type": "unlocked", "unlock": "circuits" },
       "next": "m_chip"
     },
@@ -528,7 +528,7 @@
     {
       "id": "m_pad_res",
       "line": "minute",
-      "text": "Tout est presque prêt. Recherche le pas de tir.",
+      "text": "Tout est presque prêt. Recherche le carburant, puis le pas de tir.",
       "when": { "type": "unlocked", "unlock": "pas_de_tir" },
       "next": "m_pad_tower"
     },
@@ -583,11 +583,21 @@
     {
       "id": "petrole",
       "name": "Le pétrole",
-      "text": "Une huile noire sous la terre : puits et raffinerie.",
-      "cost": [{ "id": "tape", "n": 10 }],
+      "text": "Une huile noire sous la terre : un puits.",
+      "cost": [{ "id": "tape", "n": 5 }],
       "age": 9,
       "seconds": 3,
-      "effects": { "builds": ["oilwell", "refinery"], "ores": ["crude_oil"] }
+      "effects": { "builds": ["oilwell"], "ores": ["crude_oil"] }
+    },
+    {
+      "id": "raffinerie",
+      "name": "La raffinerie",
+      "text": "L’huile noire devient carburant et plastique.",
+      "cost": [{ "id": "tape", "n": 5 }],
+      "needs": ["petrole"],
+      "age": 9,
+      "seconds": 3,
+      "effects": { "builds": ["refinery"] }
     },
     {
       "id": "plastiques",
@@ -597,17 +607,27 @@
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["plasticworks"] },
-      "needs": ["petrole"]
+      "needs": ["raffinerie"]
     },
     {
       "id": "circuits",
       "name": "Les circuits",
       "text": "Des chemins minuscules pour des machines qui pensent.",
-      "cost": [{ "id": "tape", "n": 20 }],
+      "cost": [{ "id": "tape", "n": 10 }],
       "age": 9,
       "seconds": 3,
-      "effects": { "builds": ["circuitfab", "chiplab"] },
+      "effects": { "builds": ["circuitfab"] },
       "needs": ["plastiques"]
+    },
+    {
+      "id": "calcul",
+      "name": "Le centre de calcul",
+      "text": "Les circuits deviennent des puces qui calculent.",
+      "cost": [{ "id": "tape", "n": 10 }],
+      "needs": ["circuits"],
+      "age": 9,
+      "seconds": 3,
+      "effects": { "builds": ["chiplab"] }
     },
     {
       "id": "alliages",
@@ -615,7 +635,7 @@
       "text": "Deux métaux fondus en un, léger et très dur.",
       "cost": [{ "id": "chip", "n": 10 }],
       "age": 9,
-      "needs": ["circuits"],
+      "needs": ["calcul"],
       "seconds": 3,
       "effects": { "builds": ["alloyfurnace"] }
     },
@@ -625,7 +645,7 @@
       "text": "Les objets avancent seuls, sans porteur.",
       "cost": [{ "id": "chip", "n": 10 }],
       "age": 9,
-      "needs": ["circuits"],
+      "needs": ["calcul"],
       "seconds": 3,
       "effects": {}
     },
@@ -635,7 +655,7 @@
       "text": "Le soleil donne du courant, sans charbon.",
       "cost": [{ "id": "chip", "n": 10 }],
       "age": 9,
-      "needs": ["circuits"],
+      "needs": ["calcul"],
       "seconds": 3,
       "effects": { "builds": ["solarfarm"] }
     },
@@ -683,11 +703,21 @@
       "id": "moteurs",
       "name": "Les moteurs",
       "text": "Un coeur de feu pour quitter la terre.",
-      "cost": [{ "id": "chip", "n": 18 }],
+      "cost": [{ "id": "chip", "n": 9 }],
       "age": 9,
       "seconds": 3,
-      "effects": { "builds": ["engineworks", "fuelplant"] },
+      "effects": { "builds": ["engineworks"] },
       "needs": ["coque"]
+    },
+    {
+      "id": "carburant",
+      "name": "L’usine de carburant",
+      "text": "Ce que boit le coeur de la fusée.",
+      "cost": [{ "id": "chip", "n": 9 }],
+      "needs": ["raffinerie", "alliages"],
+      "age": 9,
+      "seconds": 3,
+      "effects": { "builds": ["fuelplant"] }
     },
     {
       "id": "rations",
@@ -695,7 +725,7 @@
       "text": "Manger loin de la maison, pendant des mois.",
       "cost": [{ "id": "chip", "n": 15 }],
       "age": 9,
-      "needs": ["circuits"],
+      "needs": ["calcul"],
       "seconds": 3,
       "effects": { "builds": ["rationplant"] }
     },
@@ -707,7 +737,7 @@
       "age": 9,
       "seconds": 3,
       "effects": { "builds": ["launchpad"] },
-      "needs": ["moteurs", "rations"]
+      "needs": ["moteurs", "carburant", "rations"]
     }
   ],
   "orders": [

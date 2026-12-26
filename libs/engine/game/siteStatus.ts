@@ -12,7 +12,7 @@ import { centerOf } from "./graph.ts";
 import { count } from "./inventory.ts";
 import { buildOf, nameOf } from "./rules.ts";
 import { feteAsked } from "./street.ts";
-import { siteReach } from "./workers.ts";
+import { callFirst, siteReach } from "./workers.ts";
 import { amountOf, routeBetween } from "./walking.ts";
 import type { BuildDef, Citizen, GameState, Placed, Rules, Stack } from "./types.ts";
 
@@ -64,7 +64,7 @@ const isSite = (rules: Rules, p: Placed): BuildDef | null => {
 /** What changes what is said of a site: asked again only when this does (at most once a game second for the rest). */
 export function siteKey(s: GameState, p: Placed): string {
   const there = s.citizens.map((z) => z.at === p.id || z.trip?.work === p.id ? `${z.id}${z.phase}${z.carry?.n ?? ""}` : z.job === null ? "-" : "").join("");
-  return JSON.stringify([p.id, p.built, Math.floor(s.time), Math.round(p.progress * 100), p.stage, p.due, s.inventory, there, s.placed.length]);
+  return JSON.stringify([p.id, p.built, p.first, Math.floor(s.time), Math.round(p.progress * 100), p.stage, p.due, s.inventory, there, s.placed.length]);
 }
 
 /** Null for a building that stands, and for a wreck. */
@@ -115,7 +115,10 @@ function stateOf(c: Ctx, p: Placed, staged: boolean, materials: SiteMaterial[], 
   if (!s.citizens.length) return "empty";
   const jobless = s.citizens.filter((z) => z.job === null);
   if (!jobless.length) return "nobody";
-  const free = jobless.filter((z) => !["fetch", "haul", "toSite", "build"].includes(z.phase));
+  // (for a site put first, one who has nothing in hands leaves a site that is not)
+  const first = (id?: number | null) => !!(id != null && placedOf(s, id)?.first);
+  const leaves = (z: Citizen) => !!p.first && z.phase !== "haul" && !first(z.phase === "fetch" ? z.trip?.work : z.at);
+  const free = jobless.filter((z) => !["fetch", "haul", "toSite", "build"].includes(z.phase) || leaves(z));
   if (!free.length) return "busy";
   const reach = siteReach(c), to = centerOf(p);
   const can = (z: Citizen) => due ? haulerReaches(c, z, p) : Math.hypot(to.x - z.x, to.y - z.y) <= reach || !!routeBetween(c, z.home, p.id);
@@ -145,4 +148,13 @@ export function bringSite(c: Ctx, id: number): void {
   if (st.short.length) throw lacks(st.short[0]);
   // the least work there is: it pays the stage, by the rule of the builders
   buildOn(c, p, def, 1e-6);
+}
+
+/** The action `siteFirst`: this site comes before the others for those without a job, or no more. */
+export function firstSite(c: Ctx, id: number, on: boolean): void {
+  const p = placedOf(c.s, id);
+  if (!p || !isSite(c.rules, p)) throw new Refusal("unknown");
+  if (!on) return void delete p.first;
+  p.first = true;
+  callFirst(c);
 }

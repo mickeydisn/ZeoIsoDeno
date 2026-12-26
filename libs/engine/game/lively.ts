@@ -52,7 +52,7 @@ export function helpAtWork(c: Ctx, cit: Citizen): boolean {
 }
 
 /** Once a second: one helper leaves its place for a building that has nobody, else for a site nobody works at. */
-export function freeHelper(c: Ctx, findSite: (c: Ctx, cit: Citizen) => void): void {
+export function freeHelper(c: Ctx, findSite: (c: Ctx, cit: Citizen) => unknown): void {
   const manned = new Map<number | null, number>();
   for (const z of c.s.citizens) manned.set(z.job, (manned.get(z.job) ?? 0) + 1);
   // one of each home and place, never the last one at work there

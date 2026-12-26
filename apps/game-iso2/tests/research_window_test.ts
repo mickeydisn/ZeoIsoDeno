@@ -56,8 +56,20 @@ Deno.test("the window: the whole tree with its groups, the state of the age, the
   Object.assign(ui.map.viewport, { clientWidth: 876, clientHeight: 598 });
   ui.open();
   const nodes = win.all().filter((e) => e.className.split(" ").includes("sv-node"));
-  assertEquals(nodes.length, rules.unlocks.length + new Set(researchGroups(rules).flatMap((g) => g.members.filter((m) => m.build).map((m) => m.id))).size);
-  assertEquals(win.all().filter((e) => e.className.split(" ").includes("sv-frame")).length, researchGroups(rules).length);
+  // every research once; a piece that needs none is told by the panel of its group
+  assertEquals(nodes.map((e) => e.dataset.id).sort(), rules.unlocks.map((u) => u.id).sort());
+  // the same panels in every card, the knowledge first
+  const panels = win.all().filter((e) => e.className.split(" ").includes("sv-panel")).map((e) => e.dataset.panel);
+  const cards = win.all().filter((e) => e.className.split(" ").includes("sv-band")).length;
+  assertEquals([panels[0], panels.length], ["school", 7 * cards]);
+  assertEquals(panels, Array.from({ length: cards }, () => panels.slice(0, 7)).flat());
+  // every tile carries its mark, the pieces of a quarter in a frame
+  const marks = (id: string) => nodes.find((e) => e.dataset.id === id)!.all().find((e) => e.className.split(" ").includes("sv-sign"))!.className;
+  assertEquals(["brouette", "jardins", "grande_cabane", "charbon"].map(marks), [
+    "sv-sign sv-sign-better sv-inq", "sv-sign sv-sign-better", "sv-sign sv-sign-building sv-inq", "sv-sign sv-sign-building",
+  ]);
+  // nothing is lit or dimmed before the player chooses
+  assert(nodes.every((e) => !/sv-(sel|chain|dim)/.test(e.className)));
   // it opens on the research the age asks for next
   const first = ageView(s, rules)!.goal.researches.find((r) => r.state === "startable")!;
   assertEquals(ui.chosen, first.id);
@@ -73,14 +85,27 @@ Deno.test("the window: the whole tree with its groups, the state of the age, the
   assertEquals([s.research?.unlock, built], [first.id, []]);
 });
 
-Deno.test("the legend highlights one kind, the others dimmed; again clears; the panel says the kind", () => {
+Deno.test("a chosen quarter lights all its pieces; the legend highlights one mark, again clears", () => {
   const s = game();
   s.age = 2;
   const { ui, win } = window_(s);
   Object.assign(ui.map.viewport, { clientWidth: 876, clientHeight: 598 });
-  ui.open("peche");
-  assert(byClass(win, "sv-brings").textContent.includes("Plusieurs bâtiments"));
+  ui.open("greniers");
   const tiles = () => win.all().filter((e) => e.className.split(" ").includes("sv-node"));
+  const has = (cls: string) => tiles().filter((e) => e.className.split(" ").includes(cls)).map((e) => e.dataset.id);
+  const group = researchGroups(rules).find((g) => g.id === "greniers")!;
+  assertEquals(has("sv-sel"), ["greniers"]);
+  // pieces in other panels too, improvements among them
+  for (const m of group.members) if (tiles().some((e) => e.dataset.id === m.id)) assert(has("sv-chain").includes(m.id), m.id);
+  assert(has("sv-chain").includes("brouette") && has("sv-chain").includes("outils_fer"));
+  assert(has("sv-dim").includes("charbon"));
+  ui.map.light("");
+  assertEquals([has("sv-dim"), has("sv-sel")], [[], []]);
+  ui.open("brouette");
+  assert(byClass(win, "sv-side").textContent.includes("Fait partie de : Les greniers"));
+  ui.open("ferme");
+  assert(byClass(win, "sv-brings").textContent.includes("Un quartier"));
+  ui.map.light("");
   const lit = () => tiles().filter((e) => !e.className.split(" ").includes("sv-off")).map((e) => e.dataset.id);
   const better = rules.unlocks.filter((u) => kindOf(rules, u) === "better").map((u) => u.id);
   click(byData(win, "brings", "better"));
@@ -88,7 +113,9 @@ Deno.test("the legend highlights one kind, the others dimmed; again clears; the 
   // drawn again, and from far: still highlighted
   ui.map.showAll();
   assertEquals(lit().sort(), better.sort());
-  click(byData(win, "brings", "better"));
+  click(byData(win, "brings", "quarter"));
+  assert(lit().includes("brouette") && !lit().includes("charbon"));
+  click(byData(win, "brings", "quarter"));
   assertEquals(lit().length, tiles().length);
 });
 

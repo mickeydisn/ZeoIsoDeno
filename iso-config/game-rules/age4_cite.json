@@ -1671,7 +1671,7 @@
             "id": "sand4",
             "name": "Lavoir à sable",
             "text": "Le sable lavé dans ses bacs. Pas besoin de rivière ici. Chaque atelier de plus donne une place de travail de plus.",
-            "unlock": "verrerie",
+            "unlock": "lavoir_sable",
             "target": "sand4",
             "bias": "radial",
             "targetFirst": true,
@@ -1684,7 +1684,7 @@
             "id": "salt4",
             "name": "Saunerie",
             "text": "Le sel de l’eau qui bout. Pas besoin de rivière ici. Chaque atelier de plus donne une place de travail de plus.",
-            "unlock": "verrerie",
+            "unlock": "saunerie",
             "target": "salt4",
             "bias": "radial",
             "targetFirst": true,
@@ -1821,7 +1821,7 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 14 }, { "id": "cutstone", "n": 6 }],
             "seconds": 16,
-            "unlock": "forge_clous",
+            "unlock": "poutres",
             "gives": { "work": { "build": "framer", "speed": 0.25 } }
           },
           {
@@ -1921,7 +1921,7 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 4 }, { "id": "stone", "n": 2 }, { "id": "pot", "n": 1 }],
             "seconds": 12,
-            "unlock": "four_briques",
+            "unlock": "mortier",
             "gives": { "work": { "build": "grinder", "speed": 0.25 } }
           },
           {
@@ -2004,7 +2004,7 @@
     {
       "id": "m_sand",
       "line": "minute",
-      "text": "Recherche « Le verre », puis ajoute un lavoir à sable à tes Ateliers de la cité.",
+      "text": "Recherche « Le lavoir à sable », puis ajoute un lavoir à sable à tes Ateliers de la cité.",
       "when": { "type": "grown", "build": "grow_craft4", "n": 1, "kind": "sand4" },
       "next": "m_salt"
     },
@@ -2119,13 +2119,32 @@
   ],
   "unlocks": [
     {
-      "id": "verrerie",
-      "name": "Le verre",
-      "text": "Un lavoir à sable, une saunerie et une verrerie pour tes Ateliers de la cité.",
-      "cost": [{ "id": "book", "n": 16 }],
+      "id": "lavoir_sable",
+      "name": "Le lavoir à sable",
+      "text": "La pierre lavée donne du sable : un lavoir pour tes Ateliers de la cité.",
+      "cost": [{ "id": "book", "n": 5 }],
       "age": 4,
       "seconds": 3,
-      "effects": { "builds": ["sandwasher", "saltworks", "glassworks"] }
+      "effects": { "builds": ["sandwasher"] }
+    },
+    {
+      "id": "saunerie",
+      "name": "La saunerie",
+      "text": "L’eau qui bout laisse le sel : une saunerie pour tes Ateliers de la cité.",
+      "cost": [{ "id": "book", "n": 5 }],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "builds": ["saltworks"] }
+    },
+    {
+      "id": "verrerie",
+      "name": "Le verre",
+      "text": "Le sable et le sel fondent : une verrerie pour tes Ateliers de la cité.",
+      "cost": [{ "id": "book", "n": 6 }],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "builds": ["glassworks"] },
+      "needs": ["lavoir_sable", "saunerie"]
     },
     {
       "id": "moulin_vent",
@@ -2182,7 +2201,7 @@
       "text": "De grands ateliers autour d’une tour d’horloge. Le verre, l’acier et le moulin y ajoutent leurs morceaux.",
       "cost": [{ "id": "scroll", "n": 20 }],
       "needs": ["manufacture"],
-      "group": ["verrerie", "acier", "moulin_vent"],
+      "group": ["lavoir_sable", "saunerie", "verrerie", "acier", "moulin_vent"],
       "age": 4,
       "seconds": 3,
       "effects": { "builds": ["grow_craft4"] }

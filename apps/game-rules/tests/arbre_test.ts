@@ -100,7 +100,9 @@ Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, e
   s = { ...s, unlocks: ["terre_cuite"] };
   assert(open(s).includes("claypit") && !open(s).includes("kiln"));
   s = { ...s, unlocks: ["terre_cuite", "four_briques"] };
-  assert(open(s).includes("kiln") && open(s).includes("grinder"));
+  assert(open(s).includes("kiln") && !open(s).includes("grinder"));
+  s = { ...s, unlocks: ["terre_cuite", "four_briques", "mortier"] };
+  assert(open(s).includes("grinder"));
 });
 
 Deno.test("minerais : fer, charbon, argile et cuivre refusés à la main sans leur découverte ; la pierre reste libre ; m_ironfind se valide au premier refus", () => {

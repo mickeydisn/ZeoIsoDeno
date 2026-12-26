@@ -147,10 +147,9 @@ export class GroundHand {
     if (some) k.session.dispatch({ type: "ground", tool: k.tool, tiles, ...(level === undefined ? {} : { level }), ...(k.tool === "paint" ? { coat: k.coat } : {}) });
   }
 
-  private levelAt(st: GameSession["state"], rules: Rules, at: Point): number {
-    // a plan of one tile to a level far off tells where it stands now
-    const plan = groundPlan(st, rules, this.view, "raise", [at]);
-    return plan.change[0]?.from ?? groundPlan(st, rules, this.view, "lower", [at]).change[0]?.from ?? st.earth?.[tileKey(at.x, at.y)] ?? 0;
+  /** Where a tile stands now, as the tools read it: what may not change (a path, a building) has a level too. */
+  private levelAt(st: GameSession["state"], _rules: Rules, at: Point): number {
+    return this.view.growLand?.(st).level(at.x, at.y) ?? st.earth?.[tileKey(at.x, at.y)] ?? 0;
   }
 
   private preview(rules: Rules, st: GameSession["state"], hud: HudView, at: Point, size: number, mx: number, my: number): void {

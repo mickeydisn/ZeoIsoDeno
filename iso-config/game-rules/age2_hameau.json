@@ -1490,7 +1490,7 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 4 }, { "id": "stone", "n": 2 }, { "id": "pot", "n": 1 }],
             "seconds": 12,
-            "unlock": "four_briques",
+            "unlock": "mortier",
             "gives": { "work": { "build": "grinder", "speed": 0.25 } }
           },
           {
@@ -1731,7 +1731,7 @@
             "steps": 2,
             "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 1 }],
             "seconds": 8,
-            "unlock": "semailles",
+            "unlock": "moisson",
             "gives": { "work": { "build": "reaper", "radius": 3 } }
           },
           {
@@ -1757,7 +1757,7 @@
             "steps": 2,
             "cost": [{ "id": "plank", "n": 5 }, { "id": "rope", "n": 3 }],
             "seconds": 12,
-            "unlock": "elevage",
+            "unlock": "bergerie",
             "gives": { "work": { "build": "pen_sheep", "speed": 0.25 } }
           },
           {
@@ -1770,7 +1770,7 @@
             "steps": 2,
             "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 1 }],
             "seconds": 12,
-            "unlock": "elevage",
+            "unlock": "poulailler",
             "gives": { "work": { "build": "henhouse", "speed": 0.25 } }
           },
           {
@@ -1783,7 +1783,7 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 3 }],
             "seconds": 12,
-            "unlock": "elevage",
+            "unlock": "ecurie",
             "gives": { "work": { "build": "stable", "radius": 3 } }
           }
         ]
@@ -2305,7 +2305,7 @@
     {
       "id": "m_kiln",
       "line": "minute",
-      "text": "Ajoute un four à briques à ta Cour des artisans : 2 argiles et 1 charbon font 2 briques.",
+      "text": "Recherche « Le four à briques », puis ajoute un four à briques à ta Cour des artisans : 2 argiles et 1 charbon font 2 briques.",
       "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "kiln" },
       "next": "m_bloomery"
     },
@@ -2506,20 +2506,40 @@
     {
       "id": "peche",
       "name": "La pêche",
-      "text": "La rivière nourrit aussi le village.",
-      "cost": [{ "id": "tablet", "n": 4 }],
+      "text": "Une cabane au bord de l'eau : la rivière nourrit aussi le village.",
+      "cost": [{ "id": "tablet", "n": 2 }],
       "needs": ["cuisson"],
       "age": 2,
       "seconds": 3,
-      "effects": { "builds": ["fisher", "fish_smoker", "jetty", "fishing_quay"] }
+      "effects": { "builds": ["fisher"] }
+    },
+    {
+      "id": "quai_peche",
+      "name": "Le quai de pêche",
+      "text": "Un quai de planches : on pêche à deux.",
+      "cost": [{ "id": "tablet", "n": 1 }],
+      "needs": ["peche"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["fishing_quay"] }
+    },
+    {
+      "id": "fumoir_poisson",
+      "name": "Le fumoir à poisson",
+      "text": "Le poisson fumé sur le bois se garde longtemps.",
+      "cost": [{ "id": "tablet", "n": 1 }],
+      "needs": ["peche"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["fish_smoker"] }
     },
     {
       "id": "grenier",
       "name": "Le grenier",
       "text": "Un grenier à ajouter à tes Greniers, pour garder le surplus des ateliers.",
-      "cost": [{ "id": "bark", "n": 10 }],
+      "cost": [{ "id": "bark", "n": 7 }],
       "seconds": 3,
-      "effects": { "builds": ["granary", "pen_fence"] }
+      "effects": { "builds": ["granary"] }
     },
     {
       "id": "charbon",
@@ -2565,18 +2585,28 @@
     {
       "id": "four_briques",
       "name": "Le four à briques",
-      "text": "L'argile passe au feu : un four à briques et un mortier pour ta Cour des artisans.",
-      "cost": [{ "id": "bark", "n": 10 }],
+      "text": "L'argile passe au feu : un four à briques pour ta Cour des artisans.",
+      "cost": [{ "id": "bark", "n": 5 }],
       "needs": ["terre_cuite"],
       "seconds": 3,
-      "effects": { "builds": ["kiln", "grinder"] }
+      "effects": { "builds": ["kiln"] }
+    },
+    {
+      "id": "mortier",
+      "name": "Le mortier",
+      "text": "On broie charbon et argile : un mortier pour ta Cour des artisans fait l’ocre.",
+      "cost": [{ "id": "bark", "n": 5 }],
+      "needs": ["terre_cuite"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["grinder"] }
     },
     {
       "id": "brouette",
       "name": "La brouette",
       "text": "Les porteurs prennent 15 pièces par trajet.",
       "cost": [{ "id": "bark", "n": 20 }, { "id": "soot", "n": 10 }],
-      "needs": ["hotte", "four_briques"],
+      "needs": ["hotte", "mortier"],
       "age": 2,
       "seconds": 3,
       "effects": { "carry": 15 }
@@ -2605,7 +2635,7 @@
       "name": "Le bas fourneau",
       "text": "Le minerai de fer fond : un bas fourneau pour ta Cour des artisans sort des lingots.",
       "cost": [{ "id": "bark", "n": 10 }, { "id": "soot", "n": 10 }],
-      "needs": ["mines", "four_briques"],
+      "needs": ["mines", "four_briques", "mortier"],
       "seconds": 3,
       "effects": { "builds": ["smelter_iron"] }
     },
@@ -2623,7 +2653,7 @@
       "name": "Le goudron",
       "text": "La résine cuite rend tout étanche : une fosse à goudron pour ta Cour des artisans.",
       "cost": [{ "id": "bark", "n": 10 }, { "id": "soot", "n": 15 }],
-      "needs": ["goudron", "four_briques"],
+      "needs": ["goudron", "mortier"],
       "seconds": 3,
       "effects": { "builds": ["tarpit"] }
     },
@@ -2666,12 +2696,22 @@
     {
       "id": "semailles",
       "name": "Les semailles",
-      "text": "Un champ et un moissonneur pour ta Ferme : semer le blé et le moissonner.",
-      "cost": [{ "id": "tablet", "n": 6 }],
+      "text": "Un champ pour ta Ferme : le blé des réserves s'y sème.",
+      "cost": [{ "id": "tablet", "n": 3 }],
       "needs": ["graines"],
       "age": 2,
       "seconds": 3,
-      "effects": { "builds": ["field", "reaper"] }
+      "effects": { "builds": ["field"] }
+    },
+    {
+      "id": "moisson",
+      "name": "La moisson",
+      "text": "Un moissonneur pour ta Ferme coupe le blé mûr.",
+      "cost": [{ "id": "tablet", "n": 3 }],
+      "needs": ["semailles"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["reaper"] }
     },
     {
       "id": "fumage",
@@ -2686,12 +2726,52 @@
     {
       "id": "elevage",
       "name": "L'élevage",
-      "text": "Chèvres, moutons, poules et écurie à ajouter à ta Ferme.",
-      "cost": [{ "id": "tablet", "n": 4 }, { "id": "smoked_meat", "n": 6 }],
+      "text": "Des chèvres à ajouter à ta Ferme : du lait et du cuir.",
+      "cost": [{ "id": "tablet", "n": 1 }, { "id": "smoked_meat", "n": 2 }],
       "needs": ["semailles", "fumage"],
       "age": 2,
       "seconds": 3,
-      "effects": { "builds": ["pen_goat", "pen_sheep", "henhouse", "stable"] }
+      "effects": { "builds": ["pen_goat"] }
+    },
+    {
+      "id": "cloture",
+      "name": "La barrière d’enclos",
+      "text": "Bien gardées, les bêtes d’à côté donnent 20 % de plus.",
+      "cost": [{ "id": "bark", "n": 3 }],
+      "needs": ["elevage"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["pen_fence"] }
+    },
+    {
+      "id": "bergerie",
+      "name": "La bergerie",
+      "text": "Des moutons à ajouter à ta Ferme : de la laine.",
+      "cost": [{ "id": "tablet", "n": 1 }, { "id": "smoked_meat", "n": 2 }],
+      "needs": ["elevage"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["pen_sheep"] }
+    },
+    {
+      "id": "poulailler",
+      "name": "Le poulailler",
+      "text": "Des poules à ajouter à ta Ferme : le blé devient des œufs.",
+      "cost": [{ "id": "tablet", "n": 1 }, { "id": "smoked_meat", "n": 1 }],
+      "needs": ["elevage", "moisson"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["henhouse"] }
+    },
+    {
+      "id": "ecurie",
+      "name": "L’écurie",
+      "text": "Deux chevaux aident les porteurs : plus de pièces, plus vite.",
+      "cost": [{ "id": "tablet", "n": 1 }, { "id": "smoked_meat", "n": 1 }],
+      "needs": ["elevage"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["stable"] }
     },
     {
       "id": "lampes",

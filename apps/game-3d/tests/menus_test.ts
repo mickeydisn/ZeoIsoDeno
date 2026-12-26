@@ -166,9 +166,9 @@ Deno.test("arbre : cour_artisans holds the researches it asks for, with no link 
   const u = rules.unlocks.find((x) => x.id === "cour_artisans")!;
   const lay = layoutTree(rules);
   const inside = lay.nodes.filter((n) => n.frame === u.id);
-  assertEquals(inside.filter((n) => !n.build && n.id !== u.id).map((n) => n.id).sort(), ["bas_fourneau", "fosse_goudron", "four_briques", "sentier_dame", "tissage"]);
+  assertEquals(inside.filter((n) => !n.build && n.id !== u.id).map((n) => n.id).sort(), ["bas_fourneau", "fosse_goudron", "four_briques", "mortier", "sentier_dame", "tissage"]);
   assertEquals(inside.filter((n) => n.build).map((n) => n.build), ["carpenter", "ropewalk", "stonecutter", "engraver"]);
-  assertEquals(inside.find((n) => n.id === "four_briques")!.opens!.length, 2);
+  assertEquals(inside.find((n) => n.id === "four_briques")!.opens!.length, 1);
   // what they come after stands outside, each tied to the one inside
   for (const [from, to] of [["terre_cuite", "four_briques"], ["mines", "bas_fourneau"], ["goudron", "fosse_goudron"]]) {
     assertEquals(lay.nodes.find((n) => n.id === from)!.frame, undefined, from);
@@ -296,7 +296,7 @@ Deno.test("arbre : what a big building asks for (real rules)", () => {
   assertEquals([ids("charpente"), box("charpente").needs, box("charpente").group.map((u) => u.id)], [["cabane_a"], [], ["grande_cabane", "toits_goudron", "halle"]]);
   // the frames hold the researches they need, with no link to the big one
   const lay = layoutTree(rules), inside = (id: string) => lay.nodes.filter((n) => n.frame === id && !n.build && n.id !== id).map((n) => n.id).sort();
-  assertEquals(inside("ferme"), ["cuisson", "elevage", "fumage", "semailles"]);
+  assertEquals(inside("ferme"), ["bergerie", "cuisson", "ecurie", "elevage", "fumage", "moisson", "poulailler", "semailles"]);
   assertEquals(inside("charpente"), ["grande_cabane", "halle", "toits_goudron"]);
   assertEquals([inside("depot"), inside("greniers")], [["hotte", "pont"], ["brouette", "grenier", "lampes", "outils_fer"]]);
   assertEquals(lay.links.filter((l) => l.to === "ferme" || l.to === "charpente"), []);

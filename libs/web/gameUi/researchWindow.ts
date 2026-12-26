@@ -102,7 +102,8 @@ export class ResearchUi {
     this.draw(rules, s);
     const age = id ? nodeAge(rules, id, researchAge(rules)) ?? s.age : s.age;
     this.treeSign = this.treeOf(rules, s);
-    this.map.open(age, this.selected);
+    // the tree lights only what the player asked for: the one proposed in the panel dims nothing
+    this.map.open(age, id ?? "");
     this.scroll.scrollTop = 0;
     this.update();
   }

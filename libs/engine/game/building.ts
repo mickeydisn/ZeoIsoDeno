@@ -73,6 +73,7 @@ export function buildOn(c: Ctx, p: Placed, def: BuildDef, seconds: number): void
   if (p.progress < 1 - 1e-9) return;
   p.progress = 1;
   p.built = true;
+  delete p.first;
   c.events.push({ type: "built", id: p.id, build: p.build });
   if (def.ageUp !== undefined && def.ageUp > s.age) {
     s.age = def.ageUp;

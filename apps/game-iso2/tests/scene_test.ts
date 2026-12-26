@@ -210,6 +210,16 @@ Deno.test("the earth moved under a path is drawn, and drawn again after a load",
   assertEquals(land.levelAt(4, 5), 3);
 });
 
+Deno.test("a tile released by one owner keeps the level another holds: the drawing does not jump back", () => {
+  const { s, lands, land } = scene();
+  s.setLevels("earth", [{ x: 1, y: 1, level: 2 }]);
+  s.setLevels("bld-1", [{ x: 1, y: 1, level: 2 }]);
+  s.step(0);
+  s.setLevels("bld-1", []);
+  s.step(0);
+  assertEquals([lands.at(-1)!.level, land.levelAt(1, 1)], [[{ x: 1, y: 1, level: 2 }], 2]);
+});
+
 Deno.test("the areas not explored are told once, and again when one is found", () => {
   const { s, sent } = scene();
   s.mood.fog("a", (x) => x < 16);

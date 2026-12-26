@@ -346,7 +346,7 @@
     {
       "id": "m_food_res",
       "line": "minute",
-      "text": "Un repas qui voyage. Recherche la conserverie.",
+      "text": "Un repas qui voyage. Recherche le moulin à vapeur, puis la conserverie.",
       "when": { "type": "unlocked", "unlock": "conserverie" },
       "next": "m_canned"
     },
@@ -374,7 +374,7 @@
     {
       "id": "m_station",
       "line": "minute",
-      "text": "Pose une gare : le train a son quai.",
+      "text": "Recherche « La gare », puis pose-la : le train a son quai.",
       "when": { "type": "built", "build": "station", "n": 1 },
       "next": "m_viaduc_res"
     },
@@ -462,14 +462,24 @@
       "needs": ["traverses"]
     },
     {
-      "id": "conserverie",
-      "name": "La conserverie",
-      "text": "Le repas dans la boîte, et un moulin à vapeur.",
-      "cost": [{ "id": "dispatch", "n": 20 }],
+      "id": "moulin_vapeur",
+      "name": "Le moulin à vapeur",
+      "text": "La vapeur moud le blé et cuit le pain.",
+      "cost": [{ "id": "dispatch", "n": 10 }],
+      "needs": ["vapeur"],
       "age": 7,
       "seconds": 3,
-      "effects": { "builds": ["cannery", "steammill"] },
-      "needs": ["ferblanterie"]
+      "effects": { "builds": ["steammill"] }
+    },
+    {
+      "id": "conserverie",
+      "name": "La conserverie",
+      "text": "Le repas dans la boîte, prêt à voyager.",
+      "cost": [{ "id": "dispatch", "n": 10 }],
+      "age": 7,
+      "seconds": 3,
+      "effects": { "builds": ["cannery"] },
+      "needs": ["ferblanterie", "moulin_vapeur"]
     },
     {
       "id": "telegraphe",
@@ -483,12 +493,22 @@
     {
       "id": "locomotive",
       "name": "La locomotive",
-      "text": "La vapeur sur roues : des trains entre les villes.",
-      "cost": [{ "id": "dispatch", "n": 30 }],
+      "text": "La vapeur sur roues : une machine qui roule seule.",
+      "cost": [{ "id": "dispatch", "n": 15 }],
       "age": 7,
       "seconds": 3,
-      "effects": { "builds": ["locoworks", "station"] },
+      "effects": { "builds": ["locoworks"] },
       "needs": ["wagons"]
+    },
+    {
+      "id": "gare",
+      "name": "La gare",
+      "text": "Le train a son quai entre les villes.",
+      "cost": [{ "id": "dispatch", "n": 15 }],
+      "needs": ["locomotive"],
+      "age": 7,
+      "seconds": 3,
+      "effects": { "builds": ["station"] }
     },
     {
       "id": "gros_porteurs",
@@ -557,7 +577,7 @@
       "id": "station_quarter",
       "name": "Quartier de la gare",
       "age": 7,
-      "needs": "locomotive",
+      "needs": "gare",
       "builds": [{ "build": "station", "dx": 0, "dy": 0 }, { "build": "warehouse", "dx": 6, "dy": 0 }],
       "paths": [
         { "x": 0, "y": 5 },
