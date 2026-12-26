@@ -90,6 +90,7 @@ export function realWorld(rules: Rules, half = HALF, name = "bois-vallee", code 
   };
   return {
     view: {
+      growLand: () => ({ water, level: (x, y) => Math.round(land.fields.lvl[at(x, y)] ?? 0) }),
       near,
       amount: ore,
       blocked: (cells) => cells.some((c) => water(c.x, c.y)) ? "water_here" : cells.some((c) => { const p = plants.get(at(c.x, c.y)); return p && inTheWay(p); }) ? "plant_in_way" : null,

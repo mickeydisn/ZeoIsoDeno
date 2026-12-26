@@ -4,6 +4,8 @@
  * game can be taken up again from a save.
  */
 import { SHOP_AGE, SHOP_BUILDS } from "./street.ts";
+import { growCost, growMissing, growRoom } from "../../../../libs/engine/game/growing.ts";
+import { sizeOf } from "../../../../libs/engine/game/levels.ts";
 import { launchMissing } from "../../../../libs/engine/game/ending.ts";
 import { placeOf } from "../../../../libs/engine/game/parts.ts";
 import { placesOf } from "../../../../libs/engine/game/conf.ts";
@@ -23,6 +25,8 @@ const PEOPLE = [10, 30, 46, 60, 74, 88, 100, 112, 124];
 const ROOM = [120, 700, 1200, 1800, 2600, 3400, 4200, 5000, 6000];
 const SCHOOLS = [1, 2, 3, 3, 3, 3, 3, 3, 3];
 const LIGHT = 22;
+/** The home of age 1, which grows unit by unit (growing.ts). */
+const HOME = "grow_home1";
 
 export class Brain {
   bill!: Bill;
@@ -63,6 +67,7 @@ export class Brain {
       const now = p.s.placed.find((q) => q.id === site.id)!;
       if (now.built || `${now.progress} ${JSON.stringify(now.due)}` !== before) return "";
     }
+    if (this.grow()) return "";
     if (this.out.haul()) return "";
     if (this.sow()) return "";
     if (this.build()) return "";
@@ -95,14 +100,40 @@ export class Brain {
 
   // ---------- buildings ----------
 
+  /** Brings their pieces to the growing buildings that have an order. */
+  private grow(): boolean {
+    const { p } = this;
+    for (const q of p.s.placed.filter((x) => x.grow?.order && x.built && dist(x, p.land.camp) <= CAMP + 10)) {
+      const missing = growMissing(p.rules, q, q.input);
+      if (!missing.length || p.lacks(missing)) continue;
+      const before = JSON.stringify(missing);
+      p.supplyGrow(q);
+      const now = p.s.placed.find((x) => x.id === q.id)!;
+      if (JSON.stringify(growMissing(p.rules, now, now.input)) !== before) return true;
+    }
+    return false;
+  }
+
+  /** More beds in the homes that stand: "ordered", "waits" (some are coming already), or "place" another home. */
+  private enlarge(): "ordered" | "waits" | "place" {
+    const { p } = this, homes = p.all(HOME).filter((q) => dist(q, p.land.camp) <= CAMP + 10), def = p.def(HOME), units = [{ kind: "hut", n: 1 }];
+    // (a start the generator refused is asked again only when the game is read again: it is not waited for)
+    if (homes.some((q) => !q.built || (q.grow!.order && (q.grow!.grown.length || !q.grow!.order.asked)))) return "waits";
+    const q = homes.find((q) => q.grow!.grown.length && !p.full.has(q.id) && !growRoom(def.grows!, q.grow!.done, units, p.s.unlocks, sizeOf(def, q)).refused && !p.lacks(growCost(def.grows!, units, q.grow!.done)));
+    if (!q) return "place";
+    p.send({ type: "growOrder", id: q.id, units });
+    return "ordered";
+  }
+
   /** The buildings wanted, the most urgent first. */
   private wishes(): { id: string; at?: Point & { to?: Point } }[] {
     const { p, age } = this, out: { id: string; at?: Point & { to?: Point } }[] = [], n = (id: string) => p.all(id).length;
     const want = (id: string, at?: Point & { to?: Point }) => void out.push({ id, at });
-    for (const id of ["campfire", "hut", "slab", "woodpile"]) if (!n(id)) want(id);
+    for (const id of ["campfire", HOME, "slab", "woodpile"]) if (!n(id) && !(id === HOME && n("hut"))) want(id);
     if (p.depots().length && p.space() < 25) want("woodpile");
     if (p.s.ended) return out; // the rocket left: what is made now is for the hold (colony.ts)
-    if (age === 1) for (const [id, most] of [["hut", 2], ["gatherer", 1], ["fibrepicker", 1], ["hut", 3], ["gatherer", 2], ["hut", 4]] as const) if (n(id) < most) want(id);
+    // homes are counted in beds, the others in buildings
+    if (age === 1) for (const [id, most] of [[HOME, 4], ["gatherer", 1], ["fibrepicker", 1], [HOME, 6], ["gatherer", 2], [HOME, 8]] as const) if ((id === HOME ? this.beds() : n(id)) < most) want(id);
     if (age > 1) for (const id of ["carpenter", "fibrepicker"]) if (!n(id)) want(id);
     const shops = p.s.placed.filter((q) => p.def(q.build).workshop && !q.conf?.off).length;
     const relays = p.role("relay").length + p.s.placed.filter((q) => !q.built && p.def(q.build).role === "relay").length;
@@ -110,10 +141,10 @@ export class Brain {
     const goal = PEOPLE[age - 1];
     if (age >= SHOP_AGE) for (const id of SHOP_BUILDS) if (!n(id) && this.open(id)) want(id);
     for (const h of rankHomes(p.s, p.rules)) if (n(h.id) < h.most && this.open(h.id)) want(h.id, h.id === "grainpicker" ? p.all("field")[0] : undefined);
-    if (this.people() + 2 > this.beds() && this.beds() < goal && this.idle() < 4) want(this.best("houses", ["tower", "brickhouse", "timberhouse", "cabane_b", "hut"]));
+    if (this.people() + 2 > this.beds() && this.beds() < goal && this.idle() < 4) want(this.best("houses", ["tower", "brickhouse", "timberhouse", "cabane_b", HOME]));
     if (p.space() < 60 || p.capacity() < ROOM[age - 1] * Math.min(1, 0.12 + this.people() / goal)) want(this.best("capacity", ["sortinghouse", "coldroom", "warehouse", "granary", "woodpile"]));
     if (relays < Math.ceil(shops / 2.5) && relays * 2 < this.people() / 3) want("relay");
-    if (n("school") < Math.min(SCHOOLS[age - 1], 1 + this.people() / 10)) want("school");
+    if (n("school") + n("grow_research1") < Math.min(SCHOOLS[age - 1], 1 + this.people() / 10)) want("grow_research1");
     // light: a post out of every light works half at night
     if (age >= 2) {
       const dark = p.s.placed.find((q) => (p.def(q.build).extractor || p.def(q.build).workshop) && !p.s.placed.some((f) => p.def(f.build).light && dist(f, q) < LIGHT));
@@ -162,6 +193,12 @@ export class Brain {
     this.asked = [];
     this.lack = "";
     for (const w of this.wishes()) {
+      if (!this.open(w.id)) continue;
+      if (w.id === HOME) {
+        const how = this.enlarge();
+        if (how === "ordered") return true;
+        if (how === "waits") continue;
+      }
       const cost = p.cost(p.def(w.id));
       const no = p.lacks(cost, short);
       if (!no) {

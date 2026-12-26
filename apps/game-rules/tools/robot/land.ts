@@ -2,6 +2,11 @@
  * Where the robot builds: lots of 3 x 3 tiles between streets, every 4 tiles, so that every building
  * (with its real footprint) has a path beside it. A big one takes a block of lots.
  */
+import { grow } from "../../../../libs/engine/generator/building/grow/grow.ts";
+import { normalizeConfig } from "../../../../libs/engine/generator/building/config/normalize.ts";
+import { BUILDINGS } from "../../../../libs/engine/generator/building/tests/buildings.ts";
+import { startAsk } from "../../../../libs/engine/game/growing.ts";
+import type { GrowAsk } from "../../../../libs/engine/game/growTypes.ts";
 import { withFarm } from "../../../../libs/engine/game/nourriture.ts";
 import { givesItem, harvestRuleFor } from "../../../../libs/engine/game/rules.ts";
 import { footprintOf } from "../../../../libs/engine/game/footprints.ts";
@@ -12,6 +17,13 @@ import type { Player } from "./player.ts";
 const key = (x: number, y: number) => `${x},${y}`;
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const PITCH = 4;
+/** Tiles kept free round the start tile of a growing building: more while its start is not there. */
+const ROOM = 4, START = 6;
+/** The strip of land kept for the monuments. */
+const strip = (x: number, y: number) => x >= -56 && x < 4 && y >= -12 && y < -4;
+
+/** What the page's generator answers to a growing building. */
+export const generate = (def: BuildDef, ask: GrowAsk) => grow(normalizeConfig(structuredClone(BUILDINGS[def.grows!.config])), ask);
 
 export interface Spot extends Point {
   cells: Point[];
@@ -66,8 +78,13 @@ export class Land {
 
   spot(def: BuildDef, at: Point, outpost = false, to?: Point): Spot | null {
     const { p } = this, { w, h } = this.size(def), taken = new Set<string>();
-    for (const q of p.s.placed) for (const c of q.cells) taken.add(key(c.x, c.y));
+    for (const q of p.s.placed) {
+      for (const c of q.cells) taken.add(key(c.x, c.y));
+      const room = q.grow ? q.grow.grown.length ? ROOM : START : -1;
+      for (let a = -room; a <= room; a++) for (let b = -room; b <= room; b++) taken.add(key(q.x + a, q.y + b));
+    }
     if (to) return this.polePlace(def, at, to, taken);
+    if (def.grows) return this.growSpot(def, at, taken);
     const across = (n: number) => Math.ceil((n + 1) / PITCH), nx = across(w), ny = across(h);
     const near = def.near && p.all(def.near.of).find((q) => q.built);
     const from = near ? { x: near.x, y: near.y } : at;
@@ -110,6 +127,21 @@ export class Land {
     }
     // water or rocks may fill the strip and the lots of this land: the monument then goes wherever it fits
     return best ?? (monument ? this.anyPlace(def, from, reach, taken, outpost) : null);
+  }
+
+  /** A growing building: the nearest tile where the generator finds room for its start, as the ghost of the page shows. */
+  private growSpot(def: BuildDef, from: Point, taken: Set<string>): Spot | null {
+    const { p } = this, land = p.world.view.growLand!(p.s), found: Point[] = [];
+    for (let x = Math.floor(from.x) - 45; x <= from.x + 45; x++) for (let y = Math.floor(from.y) - 45; y <= from.y + 45; y++) found.push({ x, y });
+    const free = (x: number, y: number) => !taken.has(key(x, y)) && !p.s.paths[key(x, y)] && !strip(x, y) && !p.world.water(x, y) && revealed(p.s, p.rules, x, y);
+    for (const t of found.sort((a, b) => dist(a, from) - dist(b, from))) {
+      if (this.bad.has(`${def.id} ${t.x},${t.y}`) || p.world.view.blocked!([t])) continue;
+      if (![-1, 0, 1].every((a) => [-1, 0, 1].every((b) => free(t.x + a, t.y + b)))) continue;
+      const answer = generate(def, startAsk(p.s, p.rules, land, def.id, 0, [t])!);
+      if (answer.ok && [...answer.grown, ...answer.closed].every((c) => !strip(t.x + c[0], t.y + c[1]))) return { ...t, cells: [t], road: [] };
+      this.bad.add(`${def.id} ${t.x},${t.y}`);
+    }
+    return null;
   }
 
   /** The nearest free ground, tile by tile, as a player finds it: no lot, a street joined to one side. */

@@ -63,7 +63,7 @@ export class Outposts {
       const mines = Math.min(this.b.age >= 7 ? 5 : 3, Math.round(0.4 + need / (def.extractor!.perMin * placesOf(def) * 12)));
       for (let k = n(def.id); k < mines; k++) list.push(def.id);
       const beds = here.reduce((k, q) => k + (p.def(q.build).houses ?? 0), 0);
-      for (let k = beds; k < mines * placesOf(def); k += 2) list.push("hut");
+      for (let k = beds; k < mines * placesOf(def); k += 2) list.push("grow_home1");
       const full = p.capacity(p.depots(src, 20));
       for (let k = full; k < Math.min(need, 120 + 120 * this.b.age); k += 60) list.push("woodpile");
     }

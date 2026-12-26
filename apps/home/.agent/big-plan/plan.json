@@ -2933,7 +2933,7 @@
           "title": "Prototype de 10 minutes : ville vide, nœuds, 3–4 bâtiments, production → craft → recherche",
           "state": "done",
           "effort": "L",
-          "detail": "Preuve : partie_test.ts et essai jouer.ts."
+          "detail": "Preuve : full_game_test.ts et essai jouer.ts."
         }
       ],
       "agentNote": {

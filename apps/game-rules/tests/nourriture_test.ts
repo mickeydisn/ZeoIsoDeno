@@ -1,24 +1,33 @@
-/** The food lot on the real rules: wild trees are gone once cut, the seeds come with their research, a nursery plants, a planted tree grows back. */
+/** Wild and planted trees on the real rules: a wild one is gone once cut, its seeds come with their research, a planted one grows back. */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { playFirstGame } from "./game1.ts";
-import { playAge2 } from "./game2.ts";
+import { count } from "@iso-engine/game/inventory.ts";
+import { newGame, reduce } from "@iso-engine/game/state.ts";
+import type { GameState } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
-Deno.test("nourriture : arbre sauvage coupé pour de bon, graines après recherche, pépinière, arbre planté qui repousse", async () => {
-  const { rules, problems } = checkRules(JSON.parse(await readGameText()));
-  assertEquals(problems, []);
-  const bot = playFirstGame(rules);
-  const wild = bot.plants.filter((p) => p.sheet === "VoxTree" && p.label.startsWith("vox_tree_oak")).map((p) => `${p.x},${p.y}`);
-  const cut = wild.filter((k) => bot.s.harvested[k] !== undefined);
-  assert(cut.length > 0, "a wild tree was cut in the first game");
-  assert(cut.every((k) => bot.s.harvested[k] === null), "a wild tree cut does not grow back");
-  assert(!bot.s.unlocks.includes("graines") && !bot.s.inventory.slots.some((x) => x?.id === "seed_tree"), "no seeds before the research");
-  playAge2(bot);
-  assert(bot.s.unlocks.includes("graines"));
-  const planted = () => Object.keys(bot.s.planted ?? {});
-  assert(planted().length > 0, "the nursery plants");
-  const again = () => planted().filter((k) => typeof bot.s.harvested[k] === "number");
-  bot.waitUntil(() => again().length > 0, 2400);
-  assert(again().length > 0, "a planted tree that was cut will grow back");
+const { rules } = checkRules(JSON.parse(await readGameText()));
+const oak = { x: 1, y: 0, sheet: "VoxTree", label: "vox_tree_oak" };
+
+/** Cuts the tree at (1, 0) by hand, gesture after gesture, until it falls. */
+function cut(s: GameState): GameState {
+  for (let i = 0; i < 20 && s.harvested["1,0"] === undefined; i++) {
+    s = reduce(s, { type: "harvest", ...oak }, rules).state;
+    s = reduce(s, { type: "tick", dt: rules.settings.gestureSeconds }, rules).state;
+  }
+  return s;
+}
+
+const game = (more: Partial<GameState> = {}): GameState => ({ ...newGame(rules, { seed: 3, start: { x: 0, y: 0 }, arrival: { x: -90, y: 0 } }), ...more });
+
+Deno.test("trees: a wild one does not grow back and gives no seed before its research", () => {
+  const s = cut(game());
+  assertEquals(s.harvested["1,0"], null);
+  assertEquals(count(s.inventory, "seed_tree"), 0);
+});
+
+Deno.test("trees: with the research of the seeds a cut tree leaves one, and a planted tree grows back", () => {
+  const s = cut(game({ unlocks: ["graines"], planted: { "1,0": { t: 0, sheet: oak.sheet, label: oak.label } } }));
+  assert(typeof s.harvested["1,0"] === "number", `${s.harvested["1,0"]}`);
+  assert(count(s.inventory, "seed_tree") > 0, "a seed");
 });

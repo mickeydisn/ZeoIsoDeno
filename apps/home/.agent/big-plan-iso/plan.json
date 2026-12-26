@@ -3149,7 +3149,7 @@
           "effort": "S",
           "detail": "Rejouée dans les deux jeux, sans écran. Reste : aucun test ne rejoue la même suite d'actions dans les deux jeux.",
           "where": [
-            "apps/game-rules/tests/replay_test.ts"
+            "apps/game-rules/tests/full_game_test.ts"
           ]
         }
       ]

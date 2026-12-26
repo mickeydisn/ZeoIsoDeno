@@ -5,6 +5,7 @@
  */
 import { rankGoods, rankStudies } from "./city.ts";
 import { difficultyOf } from "../../../../libs/engine/game/difficulty.ts";
+import { growMissing } from "../../../../libs/engine/game/growing.ts";
 import { launchMissing } from "../../../../libs/engine/game/ending.ts";
 import { availableBuilds } from "../../../../libs/engine/game/state.ts";
 import { postsFactor } from "../../../../libs/engine/game/walking.ts";
@@ -101,6 +102,8 @@ export function billOf(p: Player, extra: Stack[]): Bill {
   for (const c of extra) add(c.id, c.n);
   // what a planned site still waits for must be made too, or it never stands
   for (const q of s.placed) if (!q.built && q.build !== monument.id && !p.def(q.build).salvage) for (const c of q.due ?? []) add(c.id, c.n);
+  // and what a growing building has ordered
+  for (const q of s.placed) for (const c of growMissing(rules, q, q.input)) add(c.id, c.n);
   const gate = rules.unlocks.find((u) => u.effects.builds?.includes(monument.id));
   if (gate) study(gate);
   const site = p.all(monument.id)[0], stages = monument.stages?.map((x) => x.cost) ?? [monument.cost];

@@ -20,9 +20,8 @@ or `sheet/label` URL-encoded for a harvest rule). `#<file>/<build id>` is the sh
 - Rule engine (pure): `libs/engine/game/` (format and checks: `rules.ts`, notes: `RULES.md`)
 - Page: `web/`; checks said in plain words: `libs/engine/game/rulesProblems.ts`
 - API: `libs/server/rules/gameRulesRoutes.ts` (`/game-rules/api/...`, saves are refused when the file changed meanwhile)
-- Tests: `tests/`. The robot player: `tools/longRobot.ts` (plays the real rules, step by step)
+- Tests: `tests/`. The robot player: `tools/robot/`, run by `tools/playthrough.ts` (`deno task game:play`)
 
 ## Reuse it
 One JSON file per age, each with the ages it depends on (`needs`): the engine puts
-them together. For another game, write other files in the folder. The replay test keeps a fingerprint (`tests/fixtures/replay.hash`):
-when a change of rules moves it on purpose, renew it in the same commit.
+them together. For another game, write other files in the folder.

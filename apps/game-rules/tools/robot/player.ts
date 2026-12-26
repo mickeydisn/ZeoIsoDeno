@@ -3,12 +3,13 @@
  * player's actions, on the real map (world.ts). Nothing is given and no state is edited.
  */
 import { difficultyOf } from "../../../../libs/engine/game/difficulty.ts";
+import { growMissing } from "../../../../libs/engine/game/growing.ts";
 import { takesHands } from "../../../../libs/engine/game/handHelp.ts";
 import { centerOf } from "../../../../libs/engine/game/graph.ts";
 import { count, room } from "../../../../libs/engine/game/inventory.ts";
 import { newGame, reduce } from "../../../../libs/engine/game/state.ts";
 import type { Action, BuildDef, GameEvent, GameState, Placed, Point, Rules, Stack } from "../../../../libs/engine/game/types.ts";
-import { Land } from "./land.ts";
+import { generate, Land } from "./land.ts";
 import type { RobotWorld } from "./world.ts";
 
 /** The pace of the page's player (iso-game/3d/player.ts), in tiles per second: 4.2 walking, 7.1 running. The robot runs on the long ways only, a little slower than the best. */
@@ -28,6 +29,8 @@ export class Player {
   readonly spent: Record<string, number> = {};
   private doing = "other";
   launched = false;
+  /** Growing buildings that could not take a unit. */
+  readonly full = new Set<number>();
   /** Every action sent, when asked for: played again from a new game, they must give the same game (no gift). */
   log?: Action[];
 
@@ -45,6 +48,12 @@ export class Player {
     for (const e of r.events) {
       if (e.type === "refused") this.refusals.set(`${e.action}: ${e.reason}`, (this.refusals.get(`${e.action}: ${e.reason}`) ?? 0) + 1);
       if (e.type === "launched") this.launched = true;
+    }
+    // a growing building asks for its next unit: the generator answers, as the page does (and `grown` is in the log)
+    for (const e of r.events) {
+      if (e.type === "growFailed") this.full.add(e.id);
+      if (e.type !== "growReady") continue;
+      this.send({ type: "grown", id: e.id, answer: generate(this.def(this.s.placed.find((q) => q.id === e.id)!.build), e.ask) });
     }
     return r.events;
   }
@@ -212,10 +221,13 @@ export class Player {
 
   /** Puts up one building at a good place: its site is planned, the bag brings the pieces, then hands work. */
   raise(id: string, at: Point = this.land.camp, outpost = false, to?: Point): boolean {
-    const def = this.def(id), spot = this.land.spot(def, at, outpost, to);
+    const def = this.def(id), find = () => this.land.spot(def, at, outpost, to);
+    let spot = find();
     if (!spot) return false;
     if (dist(at, this.land.camp) <= CAMP) this.empty(this.cost(def));
     for (const s of this.cost(def)) this.fetch(s.id, Math.min(s.n, 20 * Math.max(1, this.s.inventory.size - 3)));
+    // the start of a growing building depends on the number it will get: looked at again, now
+    if (def.grows && !(spot = find())) return false;
     const placed = this.send({ type: "place", build: id, x: spot.x, y: spot.y, r: 0, cells: spot.cells, plan: true }).find((e) => e.type === "placed");
     if (placed?.type !== "placed") {
       this.land.bad.add(`${id} ${spot.x},${spot.y}`);
@@ -229,6 +241,16 @@ export class Player {
       this.send({ type: "stock", id: placed.id, how: "buy" });
     }
     return true;
+  }
+
+  /** Brings to a growing building what its order still lacks. */
+  supplyGrow(q: Placed) {
+    for (const m of growMissing(this.rules, q, q.input)) {
+      this.fetch(m.id, Math.min(m.n, 240));
+      if (!this.held(m.id)) continue;
+      this.walkTo(q, 2);
+      this.send({ type: "deposit", id: q.id, item: m.id, n: Math.min(m.n, this.held(m.id)) });
+    }
   }
 
   /** The hands at a workshop for `seconds`, in a game that has it (handHelp.ts). False: it cannot be helped now. */
@@ -253,7 +275,9 @@ export class Player {
         if (!p || p.built) return;
         const due = p.due?.filter((d) => this.held(d.id) < d.n && (this.have(d.id) > this.held(d.id) || !!this.recipe(d.id)));
         if (due?.length && dist(p, this.land.camp) <= CAMP + 10) for (const d of due) this.fetch(d.id, Math.min(d.n, 240));
-        this.walkTo(p, 2);
+        // the generator takes no tile where somebody stands: the player waits on the way to the door, which is kept free
+        if (this.def(p.build).grows) this.walkTo({ x: p.x + 2.5, y: p.y + 0.5 }, 0);
+        else this.walkTo(p, 2);
         const before = p.progress, owed = p.due?.reduce((n, d) => n + d.n, 0) ?? 0;
         this.send({ type: "work", id, dt: 1 });
         this.wait(1);

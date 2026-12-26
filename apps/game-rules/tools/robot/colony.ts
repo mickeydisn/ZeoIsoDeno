@@ -2,6 +2,7 @@
  * After the rocket: ten minutes more at home to fill the hold, the flight to a planet, then its goals (the quarry, the
  * lenses or the lime, the beacon, and what isoRules.ts adds after it). The player's actions only, like the rest.
  */
+import { growMissing } from "../../../../libs/engine/game/growing.ts";
 import { rulesOn } from "../../../../libs/engine/game/planets.ts";
 import type { Rules, Stack } from "../../../../libs/engine/game/types.ts";
 import type { Brain } from "./brain.ts";
@@ -13,8 +14,8 @@ const OWN: Record<string, { ore: string; post: string; oven: string; made: strin
   lune: { ore: "selenite", post: "selenite_quarry", oven: "lens_oven", made: "moon_lens" },
   oceane: { ore: "coral", post: "coral_post", oven: "lime_kiln", made: "lime" },
 };
-/** What the hold takes: a small camp of three huts, the quarry, the oven, the flag, food for the first people. */
-export const KIT: Stack[] = [["wood", 80], ["stone", 30], ["fiber", 16], ["brick", 20], ["iron_ingot", 20], ["hull", 5], ["ration", 20]].map(([id, n]) => ({ id: String(id), n: Number(n) }));
+/** What the hold takes: two homes of huts, the quarry, the oven, the flag, food for the first people. */
+export const KIT: Stack[] = [["wood", 80], ["stone", 30], ["fiber", 24], ["brick", 20], ["iron_ingot", 20], ["hull", 5], ["ration", 20]].map(([id, n]) => ({ id: String(id), n: Number(n) }));
 
 /** Océane: iron only for the kiln, and the sand of its glass. */
 export const kitOf = (planet: string): Stack[] => planet === "oceane" ? [...KIT.map((x) => x.id === "iron_ingot" ? { ...x, n: 10 } : x), { id: "sand", n: 10 }] : KIT;
@@ -62,10 +63,10 @@ export function colony(rules: Rules, home: Player, brain: Brain, worldOf: (rules
   p.send({ type: "path", tiles: [{ x: at.x + 2, y: at.y }, { x: at.x + 3, y: at.y }], on: true });
   const src = p.land.source(own.ore);
   if (!src) return { ...out, result: `no ${own.ore} near the landing` };
-  const wishes = ["campfire", "hut", own.post, "hut", own.oven];
+  const wishes = ["campfire", "grow_home1", own.post, "grow_home1", own.oven];
   const done = () => !!p.s.flag && here.objectives.filter((o) => o.planet === planet && o.when.type !== "flags").every((o) => p.s.done.includes(o.id));
   while (!done()) {
-    if (p.s.flag && !out.goals.flag) out.goals.flag = minutes(p.s.time), wishes.push("hut");
+    if (p.s.flag && !out.goals.flag) out.goals.flag = minutes(p.s.time), wishes.push("grow_home1");
     if (p.s.time > most * 60) return { ...out, people: p.s.citizens.length, result: `stuck on ${planet}: ${wishes[0] ?? "flag"}, ${p.s.citizens.length} people, ${own.made} ${p.have(own.made)}` };
     const before = p.s.time;
     live(p, wishes, src, planet);
@@ -80,6 +81,9 @@ function live(p: Player, wishes: string[], src: { x: number; y: number }, planet
   const { ore, oven: ovenId, made } = OWN[planet], flag = `flag_${planet}`;
   const site = p.s.placed.find((q) => !q.built);
   if (site) return p.work(site.id);
+  // the units a home has ordered
+  const home = p.s.placed.find((q) => { const m = growMissing(p.rules, q, q.input); return m.length > 0 && !p.lacks(m); });
+  if (home) return p.supplyGrow(home);
   if (wishes.length) {
     const def = p.def(wishes[0]);
     if (!p.lacks(p.cost(def)) && p.raise(def.id, def.extractor ? src : undefined, !!def.extractor)) wishes.shift();
