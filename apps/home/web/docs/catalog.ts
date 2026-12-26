@@ -420,7 +420,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Game in progress", what: "Clock, actions, new game, saves kept and exported, free play.", where: ["libs/web/gameUi/session.ts", "libs/web/gameUi/saves.ts", "libs/web/gameUi/freePlay.ts"] },
           { name: "Play controller", what: "What the controller of a game asks to its view (GameScene), 3D or 2D iso.", where: ["libs/web/gameUi/play/"] },
           { name: "Screen and windows", what: "Bag, build list, workshops, research, journal, flows, orders.", where: ["libs/web/gameUi/hud.ts", "libs/web/gameUi/bagWindow.ts", "libs/web/gameUi/researchWindow.ts", "libs/web/gameUi/research/", "libs/web/gameUi/journal.ts", "libs/web/gameUi/flowsPanel.ts"] },
-          { name: "Menus and settings", what: "Title, pause, settings, the only list of the keys.", where: ["libs/web/gameUi/menus.ts", "libs/web/gameUi/settings.ts"] },
+          { name: "Menus and settings", what: "Title, pause, settings, the only list of the keys.", where: ["libs/web/gameUi/menus.ts", "libs/web/gameUi/menus/", "libs/web/gameUi/settings.ts"] },
           { name: "Building helpers", what: "Aiming, quick bar, routes of the paths, undo.", where: ["libs/web/gameUi/aim.ts", "libs/web/gameUi/hotbar.ts", "libs/web/gameUi/routing.ts", "libs/web/gameUi/undo.ts"] },
           { name: "Tutorial, book and sound", what: "The first steps, the book of the civilisation, the sounds.", where: ["libs/web/gameUi/tutorial.ts", "libs/web/gameUi/livre.ts", "libs/web/gameUi/sound.ts"] },
           { name: "New game and errors", what: "Difficulty and character of a new game, \"where I was\", the screen shown when something fails.", where: ["libs/web/gameUi/start/"] },
