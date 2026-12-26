@@ -1,0 +1,198 @@
+/**
+ * The first blocks of a rules file: settings, ages, items, recipes and harvest (checked in this order by rules.ts).
+ */
+import type { RulesCtx } from "./context.ts";
+import { TOOL_FAMILIES } from "../tools.ts";
+import { GROUND_TOOLS, type GroundTool } from "../terraform.ts";
+import { isObject } from "../../core/json.ts";
+import { checkMachineSettings } from "../rulesMachines.ts";
+import { type AgeDef, type HarvestRule, type ItemDef, type Recipe } from "../types.ts";
+import { lifeSettings } from "../lifeRules.ts";
+import { DEFAULT_SETTINGS } from "../rulesDefaults.ts";
+
+/** The settings of the file: reaches, speeds, the clock, arrivals and the machines' settings. */
+export function checkSettings(ctx: RulesCtx): void {
+  const { r, src, rules } = ctx;
+  if (isObject(src.settings)) {
+    const s = src.settings;
+    const d = DEFAULT_SETTINGS;
+    rules.settings = {
+      // life: night, weather, needs, far crowds (the items are not read yet: kept by name)
+      ...lifeSettings(r, s, () => new Set((Array.isArray(src.items) ? src.items : []).map((i) => isObject(i) ? String(i.id) : ""))),
+      pathKinds: isObject(s.pathKinds) ? { ...d.pathKinds, ...(s.pathKinds as typeof d.pathKinds) } : d.pathKinds,
+      bagSize: Math.floor(r.num(s.bagSize, "settings.bagSize", d.bagSize, 1, 200)),
+      harvestReach: r.num(s.harvestReach, "settings.harvestReach", d.harvestReach, 0.5, 50),
+      placeReach: r.num(s.placeReach, "settings.placeReach", d.placeReach, 0.5, 100),
+      tableReach: r.num(s.tableReach, "settings.tableReach", d.tableReach, 0.5, 50),
+      workReach: r.num(s.workReach, "settings.workReach", d.workReach, 0.5, 50),
+      gestureSeconds: r.num(s.gestureSeconds, "settings.gestureSeconds", d.gestureSeconds, 0.05, 30),
+      citizenSpeed: r.num(s.citizenSpeed, "settings.citizenSpeed", d.citizenSpeed, 0.1, 20),
+      carry: Math.floor(r.num(s.carry, "settings.carry", d.carry, 1, 1000)),
+      dropSeconds: r.num(s.dropSeconds, "settings.dropSeconds", d.dropSeconds, 0, 60),
+      arrivalFirst: r.num(s.arrivalFirst, "settings.arrivalFirst", d.arrivalFirst, 0, 3600),
+      arrivalEvery: r.num(s.arrivalEvery, "settings.arrivalEvery", d.arrivalEvery, 0, 3600),
+      arrivalDistance: r.num(s.arrivalDistance, "settings.arrivalDistance", d.arrivalDistance, 1, 500),
+      windowSeconds: r.num(s.windowSeconds, "settings.windowSeconds", d.windowSeconds, 5, 3600),
+      bridgeMax: Math.floor(r.num(s.bridgeMax, "settings.bridgeMax", d.bridgeMax, 1, 500)),
+      // these came later: a file without them takes the default quietly
+      appealCap: s.appealCap === undefined ? d.appealCap : r.num(s.appealCap, "settings.appealCap", d.appealCap, 0, 0.3),
+      teachSeconds: s.teachSeconds === undefined ? d.teachSeconds : r.num(s.teachSeconds, "settings.teachSeconds", d.teachSeconds, 0.5, 600),
+      mealSeconds: s.mealSeconds === undefined ? d.mealSeconds : r.num(s.mealSeconds, "settings.mealSeconds", d.mealSeconds, 10, 36000),
+      // the clock came later too
+      dayMinutes: s.dayMinutes === undefined ? d.dayMinutes : r.num(s.dayMinutes, "settings.dayMinutes", d.dayMinutes, 1, 120),
+      monthDays: Math.floor(s.monthDays === undefined ? d.monthDays : r.num(s.monthDays, "settings.monthDays", d.monthDays, 1, 100)),
+      startMonth: Math.floor(s.startMonth === undefined ? d.startMonth : r.num(s.startMonth, "settings.startMonth", d.startMonth, 1, 12)),
+      startHour: s.startHour === undefined ? d.startHour : r.num(s.startHour, "settings.startHour", d.startHour, 0, 24),
+      winterRegrow: s.winterRegrow === undefined ? d.winterRegrow : r.num(s.winterRegrow, "settings.winterRegrow", d.winterRegrow, 1, 10),
+      seasonNames: Array.isArray(s.seasonNames) && s.seasonNames.length === 4 && s.seasonNames.every((n) => typeof n === "string" && n)
+        ? s.seasonNames as string[]
+        : [...d.seasonNames],
+      monthNames: Array.isArray(s.monthNames) && s.monthNames.length === 12 && s.monthNames.every((n) => typeof n === "string" && n)
+        ? s.monthNames as string[]
+        : [...d.monthNames],
+      names: Array.isArray(s.names) && s.names.length && s.names.every((n) => typeof n === "string" && n)
+        ? s.names as string[]
+        : (r.bad("settings.names", "expected a list of names"), [...d.names]),
+      upgradeBack: d.upgradeBack, fuelCap: d.fuelCap, beltPerMin: d.beltPerMin, beltPower: d.beltPower, underMax: d.underMax, // machines
+    };
+    checkMachineSettings(r, s, rules.settings, d);
+  } else r.bad("settings", "missing");
+}
+
+/** The ages of the file: their ids and names, and the age the game starts in. */
+export function checkAges(ctx: RulesCtx): void {
+  const { r, src, rules } = ctx;
+  const ageIds = new Set<number>();
+  r.list(src.ages, "ages").forEach((e, i) => {
+    const w = `ages[${i}]`;
+    if (!isObject(e)) return r.bad(w, "expected an object");
+    const id = Math.floor(r.num(e.id, `${w}.id`, 1, 1, 99));
+    if (ageIds.has(id)) return r.bad(w, `age ${id} twice`);
+    ageIds.add(id);
+    const def: AgeDef = { id, name: r.str(e.name, `${w}.name`), text: r.optStr(e.text, `${w}.text`) };
+    rules.ages.push(def);
+  });
+  rules.age = Math.floor(r.num(src.age, "age", 1, 1, 99));
+  if (ageIds.size && !ageIds.has(rules.age)) r.bad("age", `age ${rules.age} is not in "ages"`);
+}
+
+/** The items: their names, stacks, tools and colours. */
+export function checkItems(ctx: RulesCtx): void {
+  const { r, src, rules, itemIds } = ctx;
+  r.list(src.items, "items").forEach((e, i) => {
+    const w = `items[${i}]`;
+    if (!isObject(e)) return r.bad(w, "expected an object");
+    const id = r.str(e.id, `${w}.id`);
+    if (!id || itemIds.has(id)) return r.bad(w, `item id "${id}" empty or twice`);
+    itemIds.add(id);
+    const tool = e.tool === true;
+    const item: ItemDef = {
+      id,
+      name: r.str(e.name, `${w}.name`, id),
+      stack: tool ? 1 : Math.floor(r.num(e.stack, `${w}.stack`, 20, 1, 9999)),
+      ...(tool ? { tool } : {}),
+    };
+    if (e.age !== undefined) item.age = Math.floor(r.num(e.age, `${w}.age`, 1, 1, 99));
+    if (e.fileAge !== undefined) item.fileAge = Math.floor(r.num(e.fileAge, `${w}.fileAge`, 1, 1, 99));
+    if (e.use !== undefined) {
+      const u = isObject(e.use) ? e.use : {};
+      const family = TOOL_FAMILIES.find((x) => x === u.family);
+      if (!family || !tool) r.bad(`${w}.use`, `a tool needs a family among ${TOOL_FAMILIES.join(", ")}`);
+      else {
+        item.use = { family, tier: Math.floor(r.num(u.tier, `${w}.use.tier`, 1, 1, 20)), speed: r.num(u.speed, `${w}.use.speed`, 2, 1, 100) };
+        if (u.more !== undefined) item.use.more = Math.floor(r.num(u.more, `${w}.use.more`, 1, 0, 100));
+        if (u.reach !== undefined) item.use.reach = r.num(u.reach, `${w}.use.reach`, 1, 0, 20);
+      }
+    }
+    if (e.ground !== undefined) {
+      const does = r.list(e.ground, `${w}.ground`).filter((t): t is GroundTool => GROUND_TOOLS.includes(t as GroundTool));
+      if (!tool || !does.length) r.bad(`${w}.ground`, `a ground tool is a tool that does some of ${GROUND_TOOLS.join(", ")}`);
+      else item.ground = does;
+    }
+    if (e.color !== undefined) {
+      if (typeof e.color === "string" && /^#[0-9A-Fa-f]{6}$/.test(e.color)) item.color = e.color;
+      else r.bad(`${w}.color`, `expected a colour like "#C9772B", got ${JSON.stringify(e.color)}`);
+    }
+    rules.items.push(item);
+  });
+}
+
+/** The recipes: what goes in, what comes out, and whether hand or a table makes them. */
+export function checkRecipes(ctx: RulesCtx): void {
+  const { r, src, rules, itemIds, recipeIds } = ctx;
+  // the tables: a recipe is made at hand or at one of them
+  const tableIds = new Set(rules.builds.filter((b) => b.role === "table").map((b) => b.id));
+  r.list(src.recipes, "recipes").forEach((e, i) => {
+    const w = `recipes[${i}]`;
+    if (!isObject(e)) return r.bad(w, "expected an object");
+    const id = r.str(e.id, `${w}.id`);
+    if (!id || recipeIds.has(id)) return r.bad(w, `recipe id "${id}" empty or twice`);
+    const at = r.str(e.at, `${w}.at`, "hand");
+    if (at !== "hand" && !tableIds.has(at)) return r.bad(`${w}.at`, `"${at}" is not "hand" or a table build`);
+    const inn = r.stacks(e.in, `${w}.in`, itemIds);
+    const out = r.stacks([e.out], `${w}.out`, itemIds)[0];
+    if (!out) return;
+    recipeIds.add(id);
+    const rec: Recipe = {
+      id,
+      name: r.str(e.name, `${w}.name`, id),
+      at,
+      in: inn,
+      out,
+      seconds: r.num(e.seconds, `${w}.seconds`, 1, 0, 3600),
+    };
+    if (e.needs !== undefined) rec.needs = r.str(e.needs, `${w}.needs`);
+    if (e.optional === true) rec.optional = true;
+    rules.recipes.push(rec);
+  });
+}
+
+/** The harvest rules: what a plant or a rock gives, how often, when it grows back, and what it asks for. */
+export function checkHarvest(ctx: RulesCtx): void {
+  const { r, src, rules, itemIds } = ctx;
+  const seen = new Set<string>();
+  r.list(src.harvest, "harvest").forEach((e, i) => {
+    const w = `harvest[${i}]`;
+    if (!isObject(e)) return r.bad(w, "expected an object");
+    const sheet = r.str(e.sheet, `${w}.sheet`);
+    const label = e.label === undefined ? undefined : r.str(e.label, `${w}.label`);
+    const key = `${sheet}/${label ?? ""}`;
+    if (seen.has(key)) return r.bad(w, `rule "${key}" twice`);
+    seen.add(key);
+    const gives = e.gives === null ? null : r.stacks([e.gives], `${w}.gives`, itemIds)[0] ?? null;
+    const rule: HarvestRule = {
+      sheet,
+      ...(label !== undefined ? { label } : {}),
+      gives,
+      hits: Math.floor(r.num(e.hits, `${w}.hits`, 1, 1, 1000)),
+      regrow: e.regrow === null ? null : r.num(e.regrow, `${w}.regrow`, 60, 1, 1e7),
+    };
+    if (e.wild !== undefined) rule.wild = e.wild === null ? null : r.num(e.wild, `${w}.wild`, 60, 1, 1e7);
+    if (e.also !== undefined) {
+      const also = r.stacks([e.also], `${w}.also`, itemIds)[0], back = isObject(e.also) ? e.also.regrow : undefined;
+      if (e.gives === null) r.bad(`${w}.also`, "a plant that gives nothing has nothing more to give");
+      if (also) rule.also = back === undefined ? also : { ...also, regrow: r.num(back, `${w}.also.regrow`, 60, 1, 1e7) };
+    }
+    if (e.bonus !== undefined) {
+      const bo = isObject(e.bonus) ? e.bonus : {};
+      const id = r.str(bo.id, `${w}.bonus.id`);
+      if (!itemIds.has(id)) r.bad(`${w}.bonus.id`, `unknown item "${id}"`);
+      rule.bonus = { id, n: Math.floor(r.num(bo.n, `${w}.bonus.n`, 1, 1, 100)), needs: r.str(bo.needs, `${w}.bonus.needs`) };
+      if (bo.most !== undefined) rule.bonus.most = Math.floor(r.num(bo.most, `${w}.bonus.most`, 20, 1, 1e6));
+    }
+    if (e.find !== undefined) {
+      const f = isObject(e.find) ? e.find : {};
+      const id = r.str(f.id, `${w}.find.id`);
+      if (!itemIds.has(id)) r.bad(`${w}.find.id`, `unknown item "${id}"`);
+      rule.find = { id, n: Math.floor(r.num(f.n, `${w}.find.n`, 1, 1, 100)), every: Math.floor(r.num(f.every, `${w}.find.every`, 10, 1, 1e6)) };
+    }
+    if (e.tool !== undefined) {
+      const t = isObject(e.tool) ? e.tool : {};
+      const item = r.str(t.item, `${w}.tool.item`);
+      if (!itemIds.has(item)) r.bad(`${w}.tool.item`, `unknown item "${item}"`);
+      rule.tool = { item, speed: r.num(t.speed, `${w}.tool.speed`, 2, 1, 100) };
+      if (t.tier !== undefined) rule.tool.tier = Math.floor(r.num(t.tier, `${w}.tool.tier`, 1, 1, 20));
+    }
+    rules.harvest.push(rule);
+  });
+}
