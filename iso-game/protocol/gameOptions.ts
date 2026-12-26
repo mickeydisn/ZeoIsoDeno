@@ -1,6 +1,6 @@
 /**
- * What a page asks the game to do, given once with `initWorker`. Left out, the worker behaves
- * as the page of apps/game-iso always did (version 1); Iso game 2 (version 2) sends `GAME2_OPTIONS`.
+ * What a page asks the game to do, given once with `initWorker`. Iso game 2 sends `GAME2_OPTIONS`, which the
+ * worker also has until then.
  */
 export interface GameOptions {
   /** Buildings and citizens stop the player. */
@@ -15,19 +15,7 @@ export interface GameOptions {
   inspect: boolean;
   /** The page hears `playerAt` and `gameError`. */
   pageNews: boolean;
-  /** "v1": the sheets and buildings version 1 was made with (iso-config/v1); "current": those of today. */
-  content: "v1" | "current";
 }
-
-export const GAME1_OPTIONS: Readonly<GameOptions> = {
-  collision: false,
-  settle: false,
-  citizenLife: false,
-  dayClock: false,
-  inspect: false,
-  pageNews: false,
-  content: "v1",
-};
 
 export const GAME2_OPTIONS: Readonly<GameOptions> = {
   collision: true,
@@ -36,5 +24,4 @@ export const GAME2_OPTIONS: Readonly<GameOptions> = {
   dayClock: true,
   inspect: true,
   pageNews: true,
-  content: "current",
 };

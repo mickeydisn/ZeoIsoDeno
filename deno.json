@@ -9,7 +9,6 @@
     "test": "deno test -A --no-check --parallel",
     "check": "deno run --allow-read --allow-run --allow-env ./apps/home/tools/checkApps.ts",
     "pages": "deno run -A ./apps/home/essai/pages.ts",
-    "build:player": "deno run -A --no-lock ./apps/game-3d/tools/build-player.ts",
     "building:check": "deno run --allow-read ./apps/building-config/check.ts",
     "building:recipes": "deno run --allow-read ./apps/generator-building-graph/tools/recipes.ts",
     "building:looks": "deno run --allow-read --allow-write=./iso-config ./apps/generator-building-graph/tools/recipes.ts --write --seeds 0",
@@ -20,7 +19,6 @@
     "preact": "https://cdn.skypack.dev/preact",
     "preact-dom": "https://cdn.skypack.dev/preact-dom",
     "@iso-game/": "./iso-game/",
-    "@iso-web/": "./apps/game-iso/web/",
     "@iso-engine/": "./libs/engine/",
     "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"

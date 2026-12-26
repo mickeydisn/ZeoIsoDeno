@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * The list of the worlds (worlds.ts) as Iso game, its creation mode and the title of Iso game 2 show it: one clean
+ * The list of the worlds (worlds.ts) as the creation mode and the title of Iso game 2 show it: one clean
  * row per world (press: open), small icons to rename and erase, and a line to make a new one.
  */
 import { h } from "../dom.ts";

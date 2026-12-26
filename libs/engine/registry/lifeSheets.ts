@@ -15,7 +15,7 @@ const KINDS: [RegExp, LifeKind, string][] = [
   [/^beast_/, "figures", `${ISO_LIFE}/animals.ts`],
   [/^veh_(locomotive|tender|wagon|electric)|^ramp_cars|^load_wagon|^ramp_loads/, "Vehicles", `${PLACEABLE}/trainFigures.ts`],
   [/^veh_robot_porteur|^veh_avion/, "Vehicles", `${ISO_LIFE}/machines.ts`],
-  [/^veh_|^load_/, "Vehicles", "apps/game-3d/tools/isoLife/vehicles.ts"],
+  [/^veh_|^load_/, "Vehicles", "apps/game-iso2/tools/isoLife/vehicles.ts"],
   [/^bridge_arches/, "Bridges", `${PLACEABLE}/isoViaduct.ts`],
   [/^bridge_viaduct/, "Bridges", `${ISO_LIFE}/viaduct.ts`],
   [/^bridge_/, "Bridges", `${ISO_LIFE}/bridges.ts`],

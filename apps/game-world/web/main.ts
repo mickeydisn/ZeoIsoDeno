@@ -192,7 +192,7 @@ function empty(problem: string): void {
     h("h2", null, "No saved world yet"),
     h("p", null, "Play a game, then come back: its save shows here. Saves belong to this browser and this address."),
     h("a", { class: "btn primary", href: "/game-iso2/" }, "Play Iso game 2"),
-    h("a", { class: "btn", href: "/game-iso/indexIso.html" }, "Play Iso game"),
+    h("a", { class: "btn", href: "/game-iso2/create.html" }, "Open the creation mode"),
   );
   if (problem) setStatusLine(status, problem, "error");
 }

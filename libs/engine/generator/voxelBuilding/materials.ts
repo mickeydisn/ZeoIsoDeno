@@ -1,8 +1,8 @@
 /**
  * What the parts of a building are made of. A kit names the material of its
  * colour roles (`"materials": { "wall": "plaster", "post": "wood" }`), over its
- * archetype's; the 3D world draws each material's pattern (game-world3d,
- * wallFx.ts). A role with no material keeps the plain bricks and tiles. The 2D
+ * archetype's; the 3D view draws each material's pattern
+ * (iso-game/3d/wallFx.ts). A role with no material keeps the plain bricks and tiles. The 2D
  * sheets ignore them.
  */
 export const MATERIALS = [

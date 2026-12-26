@@ -2,7 +2,7 @@
  * A whole building in 3D: its layout grown by the building generator (the same
  * seed gives the same layout as the game and the editors), each placed cell
  * drawn with its tile type's faces, turned with the cell and moved to it. For
- * the app's 3D view, and later game-world3d.
+ * the app's 3D view.
  */
 import { generateLayout, type GenerationSuccess } from "../building/generate/generator.ts";
 import { withSteps } from "../building/place.ts";

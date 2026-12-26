@@ -2,7 +2,7 @@
  * Type-checks the server and the entry of every app (what `deno test --no-check` does not see).
  *
  *   deno task check            all of them, three at a time
- *   deno task check game-3d    only the apps named
+ *   deno task check game-iso2   only the apps named
  *
  * An app's entries are the scripts its pages load (`<script type="module" src="./main.ts">`).
  */

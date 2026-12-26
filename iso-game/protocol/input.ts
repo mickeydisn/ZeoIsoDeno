@@ -1,6 +1,6 @@
 /**
  * Keyboard input sent by the web app to the worker (`updateKeyboard`).
- * The DOM listener stays in the web app (`apps/game-iso/web/js/main/keyboard.ts`).
+ * The DOM listener stays in the web app (`apps/game-iso2/web/js/main/keyboard.ts`).
  */
 
 /** Keys bound to each move. */

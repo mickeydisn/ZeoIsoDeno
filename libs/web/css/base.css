@@ -466,9 +466,7 @@ dl.stats dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
 .game-choice .count { color: var(--muted); font-size: 11px; }
 .game-badges { display: inline-flex; flex-wrap: wrap; gap: 3px; flex: none; }
 .game-badge { padding: 0 6px; border: 1px solid currentColor; border-radius: 999px; font-size: 10px; line-height: 16px; white-space: nowrap; color: var(--muted); }
-.game-badge[data-game="game-iso"] { color: var(--info); }
 .game-badge[data-game="game-iso2"] { color: var(--accent); }
-.game-badge[data-game="game-3d"] { color: var(--ok); }
 
 /* ---------- a sheet, picture by picture (libs/web/asset/groupView.ts) ---------- */
 .group-view { overflow: auto; background: #6f8a52; border-radius: var(--radius-sm); padding: 8px; }

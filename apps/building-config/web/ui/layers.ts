@@ -46,7 +46,7 @@ export function layersSection(s: S): HTMLElement {
   const state = new Map(layers.map((l) => [l.layer, l]));
   const cards = drawnLayers(s).map((layer) => layerCard(s, layer, state.get(layer)));
   return section("secLayers", "Layers", full3d ? "full 3D" : missing3d.length ? `no 3D: ${missing3d.join(", ")}` : "", true,
-    help("Each layer of the graph wears one kit. A 2D + 3D kit looks the same in the 2D game and in the 3D game. A building is full 3D when no layer wears a 2D only kit."),
+    help("Each layer of the graph wears one kit. A 2D + 3D kit looks the same in 2D and in 3D. A building is full 3D when no layer wears a 2D only kit."),
     ...(cards.length ? cards : [note("This graph has no layer to dress.")]));
 }
 

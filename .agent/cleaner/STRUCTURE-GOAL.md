@@ -1,5 +1,7 @@
 # ZeoIsoDeno: the structure goal
 
+> The first 2D game, the 3D game and its render page were removed on 26/12/2026; this target tree predates that.
+
 The shape the repo must reach. The rules that keep it are in
 [SKILL-clean-structure.md](SKILL-clean-structure.md); the steps to get there are in
 [REFACTOR-PLAN.md](REFACTOR-PLAN.md). The check is `deno run --allow-read .agent/cleaner/check-deps.ts`.
@@ -130,8 +132,7 @@ ZeoIsoDeno/
 │  │                            voxel editors: 2D apps with an OPTIONAL 3D preview (dynamic import of
 │  │                            libs/3d/); they open and save without it
 │  ├─ generator-map/  generator-city/  generator-building-graph/  building-config/  generator-animation/
-│  ├─ home/
-│  └─ other-tools/              kept as is (owner's choice); web/_archive/ skipped by the check
+│  └─ home/
 │     each app:  serve.ts · configFiles.ts · web/{index.html, main.ts, app.ts, api.ts, types.ts, ui/}
 │                tests/ (may read real iso-config) · tools/ (CLI, deno task) · README.md
 │

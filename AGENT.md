@@ -6,7 +6,7 @@ An isometric tile game (Deno, TypeScript) and the editor apps that make its data
 @iso-engine/   what the game AND the editors need: pure TS, data formats, generators
 iso-game/    the running game (web worker side): world, map, tools, render
 iso-config/    the JSON the two read and the editors write
-apps/          the editors, the game (apps/game-3d), the 2D creative mode (apps/game-iso), the full game in 2D iso (apps/game-iso2) and their servers
+apps/          the editors, the game in 2D iso with its creation mode (apps/game-iso2) and their servers
 libs/server/   server helpers for the apps (Deno-only)
 ```
 
@@ -46,7 +46,7 @@ Direction: `iso-game/` → `@iso-engine/`, never the other way.
 | `libs/tests/structure_test.ts` | the module rules of `.agent/cleaner/check-deps.ts`; its list of known broken imports (`KNOWN`) is empty |
 | `iso-game/tests/layers_test.ts` | layer import rules and no import cycle; runtime imports only go down the layers; its lists of known breaks are empty |
 | `iso-game/tests/protocol_border_test.ts` | the page reaches the engine only through `protocol/` |
-| `apps/game-iso/tests/protocol_test.ts` (same in `game-iso2`) | every worker→page event has a handler, every page→worker message has a handler |
+| `apps/game-iso2/tests/protocol_test.ts` | every worker→page event has a handler, every page→worker message has a handler |
 | `iso-game/.agent/check-border.sh` | no `Deno.`/DOM in the worker code |
 
 Plan and reasons: `iso-game/.agent/builder/Review_02.md`.

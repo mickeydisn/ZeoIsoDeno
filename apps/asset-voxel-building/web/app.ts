@@ -6,7 +6,7 @@ import { byId, readLocal, setStatusLine, writeLocal } from "../../../libs/web/do
 import { clampNum } from "@iso-engine/core/num.ts";
 import { BuildingList } from "./ui/list.ts";
 import { Stage } from "./ui/stage.ts";
-import { type Item, itemsOf, SHOWN_GAMES, type Wave } from "./items.ts";
+import { type Item, itemsOf, type Wave } from "./items.ts";
 import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
 import { VIEW_SCALE } from "../../../libs/web/asset/sheetRows.ts";
 import { renderDetails } from "./ui/details.ts";
@@ -27,7 +27,7 @@ export class VoxelBuildingApp {
   buildings: SingleBuilding[] = [];
   items: Item[] = [];
   /** The game chosen: it filters the list. */
-  readonly filter = new GameFilter(() => this.gameChanged(), SHOWN_GAMES);
+  readonly filter = new GameFilter(() => this.gameChanged());
   sources: Record<string, string> = {};
   current = "";
   /** The buildings exported to 2D: their sheet in the Asset Manager. */

@@ -81,13 +81,13 @@ export function mountWebApp(router: Router, { mount, webDir }: WebAppOptions): R
 
 /**
  * What the apps menu asks the server of its page. `main`: this server serves every app
- * (links stay on it). The 3D links: 204 "nothing here" when no 3D router answered before, not a 404.
+ * (links stay on it). Another server: 204 "nothing here", not a 404.
  */
 export function appsAnswers(main: boolean) {
   return async (ctx: Context, next: () => Promise<unknown>): Promise<void> => {
     const path = ctx.request.url.pathname;
     if (path === "/apps/server.json" && main) ctx.response.body = { main };
-    else if (path === "/apps/server.json" || path === "/apps/menu-3d.json") ctx.response.status = 204;
+    else if (path === "/apps/server.json") ctx.response.status = 204;
     else await next();
   };
 }

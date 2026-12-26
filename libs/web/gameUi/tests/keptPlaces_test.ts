@@ -30,8 +30,6 @@ Deno.test("sheet: the rows stay, empty or not, so no button moves", async () => 
     assertEquals(one, full);
     assertEquals(lone, full);
     assert(full.top.includes("keep-fix") && full.top.includes("bx-line short keep-said"));
-    const css = await Deno.readTextFile(new URL("../game.css", import.meta.url));
-    for (const name of ["keep-fix", "keep-said", "keep-why"]) assert(new RegExp(`\\.${name} \\{[^}]*height: \\d+px`).test(css), name);
   } finally {
     Reflect.deleteProperty(globalThis, "document");
   }

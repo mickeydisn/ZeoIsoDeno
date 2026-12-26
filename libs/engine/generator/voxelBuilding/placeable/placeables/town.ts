@@ -13,8 +13,4 @@ export const TOWN = specs("paris", [
   ["colonne_affiches", "Colonne à affiches", 1, "Advertising column", "Town of pale stone. 1 x 1."],
   ["caleche", "Calèche", 2, "Carriage", "Town of pale stone. 2 x 2."],
   ["cafe_terrasse", "Terrasse de café", 1, "Cafe tables", "Town of pale stone. 1 x 1."],
-  ["arbre_rue", "Arbre de rue", 1, "Street tree", "Town of pale stone. 1 x 1."],
-  ["arbre_taille", "Arbre taillé", 1, "Trimmed street tree", "Town of pale stone. 1 x 1."],
-  ["reverbere", "Réverbère", 1, "Cast iron lamp", "Town of pale stone. 1 x 1."],
-  ["banc_rue", "Banc", 1, "Street bench", "Town of pale stone. 1 x 1."],
 ]);

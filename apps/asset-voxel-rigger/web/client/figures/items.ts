@@ -1,5 +1,5 @@
 /**
- * What the list shows: the voxel species posed here, and the people and animals of the three games. The figures of Iso
+ * What the list shows: the voxel species posed here, and the people and animals of the game. The figures of Iso
  * game 2 are drawn by its own code (libs/engine/asset/isoLife), called here: no copy. Pure.
  */
 import { type Beast, BEAST_CELL, beastAnims, BEASTS } from "@iso-engine/asset/isoLife/animals.ts";
@@ -21,11 +21,10 @@ export interface FigureItem {
 
 export const speciesId = (name: string) => `species:${name}`;
 
-/** `rendered`: the species the saved look has, which "Render all" draws: Iso game's player is made of those sheets. */
-export function figureItems(species: { name: string; group: string }[], rendered: string, figures: Figure[], gameName: (id: GameId) => string): FigureItem[] {
+export function figureItems(species: { name: string; group: string }[], figures: Figure[], gameName: (id: GameId) => string): FigureItem[] {
   return [
-    ...species.map((s): FigureItem => ({ id: speciesId(s.name), label: s.name, games: s.name === rendered ? ["game-iso"] : [], heading: `Posed here: ${s.group.toLowerCase()}`, species: s.name })),
-    ...figures.map((f): FigureItem => ({ id: f.id, label: f.label, games: [f.game], heading: `${gameName(f.game)}: ${f.walks ? f.kind : "in its asset menu only"}`, figure: f })),
+    ...species.map((s): FigureItem => ({ id: speciesId(s.name), label: s.name, games: [], heading: `Posed here: ${s.group.toLowerCase()}`, species: s.name })),
+    ...figures.map((f): FigureItem => ({ id: f.id, label: f.label, games: [f.game], heading: `${gameName(f.game)}: ${f.kind}`, figure: f })),
   ];
 }
 

@@ -65,7 +65,7 @@ export class Stage {
 
   private async wave(item: Extract<Item, { kind: "wave" }>, seq: number): Promise<void> {
     void this.rows.show([]);
-    const url = `./api/${item.frozen ? "iso-building" : "wave"}/${item.config}`;
+    const url = `./api/wave/${item.config}`;
     const { config, sheets } = await fetchJson<{ config: BuildingConfig; sheets: TypeAssetGroupConfig[] }>(url, { cache: "no-store" });
     if (seq !== this.seq) return;
     this.images.setLabels(assetLabelIndex(sheets));

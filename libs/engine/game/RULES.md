@@ -41,7 +41,7 @@ The step of the reducer is measured by `tests/bench_test.ts` (it prints the mill
 1. Put the number or the text in the rules file, and read it in `rules.ts` (a default, and a problem listed when it is wrong).
 2. Write the rule in the reducer or in the module of its job, with no DOM and no clock.
 3. Write the test first in `tests/`, on a small state (`tests/helpers.ts`).
-4. Run the replay test. If the fingerprint moves and it should, renew it in the same commit (see `apps/game-3d/.agent/GAME.md`).
+4. Run the replay test. If the fingerprint moves and it should, renew it in the same commit.
 
 ## Other modules
 

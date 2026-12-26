@@ -1,14 +1,14 @@
 /**
  * The 2D runs without the 3D: nothing the 2D pages, the servers or the game worker load comes from a `3d/` folder,
- * a 3D page or three.js. It follows the real imports (`deno info`), all the way down.
+ * or three.js. It follows the real imports (`deno info`), all the way down.
  * Left out: the pages of the voxel editors, which show their models in 3D.
  */
 import { assertEquals } from "jsr:@std/assert";
 import { fromFileUrl } from "jsr:@std/path@1";
 
 const root = fromFileUrl(new URL("../../", import.meta.url));
-const APPS_3D = ["game-world3d", "game-3d", "asset-voxel-building"], VOXEL = ["asset-voxel-env", "asset-voxel-building-kit", "building-config", "asset-voxel-rigger"];
-const IS_3D = /\/(libs|iso-game)\/3d\/|\/apps\/(game-world3d|game-3d)\/|(npm:|\/)three[@/]/;
+const APPS_3D = ["asset-voxel-building"], VOXEL = ["asset-voxel-env", "asset-voxel-building-kit", "building-config", "asset-voxel-rigger"];
+const IS_3D = /\/(libs|iso-game)\/3d\/|(npm:|\/)three[@/]/;
 
 const exists = (path: string) => Deno.stat(root + path).then(() => true, () => false);
 

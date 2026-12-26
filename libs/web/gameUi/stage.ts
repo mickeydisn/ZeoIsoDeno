@@ -1,6 +1,6 @@
 /**
  * What the menus (menus.ts) need from the page: the drawing of the world and the game that runs in it.
- * Nothing here is 3D: apps/game-3d gives its scene (stage3d.ts), the iso page can give its own.
+ * Nothing here is 3D: each page gives its own scene.
  */
 import type { Rules } from "@iso-engine/game/types.ts";
 import type { GameSession } from "./session.ts";

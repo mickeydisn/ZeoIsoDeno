@@ -47,19 +47,11 @@ export const HOME_LINK = {
 
 export const APP_LINKS: readonly AppLink[] = [
   {
-    id: "game-iso",
-    icon: "🎮",
-    name: "Iso game",
-    path: "/game-iso/indexIso.html",
-    hint: "Version 1: the map, 2D canvas",
-    section: "Game",
-  },
-  {
     id: "game-iso2",
     icon: "🕹️",
     name: "Iso game 2",
     path: "/game-iso2/",
-    hint: "Version 2, in progress: the full game, in 2D iso",
+    hint: "The full game, in 2D iso",
     section: "Game",
   },
   {
@@ -148,7 +140,7 @@ export const APP_LINKS: readonly AppLink[] = [
     icon: "🛖",
     name: "Voxel Building",
     path: "/asset-voxel-building/",
-    hint: "Every single building of the 3D game: view, colours, 2D iso sheet",
+    hint: "Every single building: 3D view, colours, 2D iso sheet",
     section: "Asset Creator",
   },
   {
@@ -200,28 +192,7 @@ export const APP_LINKS: readonly AppLink[] = [
       "Character variants of the reference animations: colour, size, style of each body part",
     section: "Other",
   },
-  {
-    id: "other-tools",
-    icon: "🧰",
-    name: "Other Tools",
-    path: "/other-tools/",
-    hint: "Older sprite sheet tools (pallet)",
-    section: "Other",
-  },
 ];
-
-/** The 3D links, served only when the 3D is there (serve3d.ts). */
-export const MENU_3D_PATH = "/apps/menu-3d.json";
-
-/** APP_LINKS, with the links of the 3D first in their section when the server has it. */
-export async function allAppLinks(): Promise<readonly AppLink[]> {
-  // Asked to the server of this page; an app alone on its own port asks the main server.
-  const read = (url: string): Promise<AppLink[] | null> => fetch(url).then((r) => r.status === 200 ? r.json() : null).catch(() => null);
-  await askServer();
-  const main = appHref(MENU_3D_PATH);
-  const extra = await read(MENU_3D_PATH) ?? (main === MENU_3D_PATH ? null : await read(main)) ?? [];
-  return [...extra, ...APP_LINKS];
-}
 
 let servedHere = false;
 let asked: Promise<void> | null = null;
@@ -334,7 +305,8 @@ export function mountAppNav(current: string): void {
     }
   };
   fill(APP_LINKS);
-  void allAppLinks().then(fill);
+  // Filled again once the server has answered: the links of an app alone on its own port point to the main one.
+  void askServer().then(() => fill(APP_LINKS));
 
   const nav = h(
     "nav",

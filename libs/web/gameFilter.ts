@@ -10,12 +10,12 @@
  *   items.filter((i) => filter.shows(i.games)), gameBadges(item.games)
  */
 import { type GameId, GAMES } from "@iso-engine/registry/games.ts";
-import { allAppLinks, APP_LINKS } from "./appNav.ts";
+import { APP_LINKS } from "./appNav.ts";
 import { h } from "./dom.ts";
 
 export type GameChoice = GameId | "all";
 
-/** The names of the apps menu. The 3D's is read from the server: until then (or without the 3D) its id. */
+/** The names of the apps menu. */
 const names = new Map<string, string>(APP_LINKS.map((a) => [a.id, a.name]));
 export const gameName = (id: GameId): string => names.get(id) ?? id;
 
@@ -41,11 +41,6 @@ export class GameFilter {
   constructor(private readonly onChange: () => void, private readonly games: readonly GameId[] = GAMES) {
     if (this.choice !== "all" && !games.includes(this.choice)) this.choice = "all";
     this.render();
-    void allAppLinks().then((links) => {
-      links.forEach((a) => names.set(a.id, a.name));
-      this.render();
-      document.querySelectorAll<HTMLElement>(".game-badge").forEach((b) => b.textContent = gameName(b.dataset.game as GameId));
-    });
   }
 
   shows(games: readonly GameId[] = []): boolean {

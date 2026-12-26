@@ -1,6 +1,6 @@
 /**
  * The finished viaduct as things to draw, tile by tile, so that a train passes over it and a boat under it; and the tiles
- * of the bridges that go on from it, which wear the same arches (pictures: apps/game-3d/tools/isoLife/archRows.ts). Pure.
+ * of the bridges that go on from it, which wear the same arches (pictures: apps/game-iso2/tools/isoLife/archRows.ts). Pure.
  */
 import { ARCH_STOP, archLabel, viaductFoot } from "../../../../../libs/engine/registry/drawnLabels.ts";
 import type { SceneSprite } from "../../../../../iso-game/protocol/scene.ts";

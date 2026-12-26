@@ -55,13 +55,9 @@ export function setSpecies(name: string) {
 
 export const speciesSel = $("#species") as HTMLSelectElement;
 
-/** The menu's group: the new characters have a body of their own (sculpted or built). */
+/** The menu's group. */
 export const speciesGroup = (n: string) =>
-  SPECIES[n]?.body
-    ? "New characters"
-    : species.kindOf(n) === "human"
-    ? "Humans"
-    : "Animals";
+  species.kindOf(n) === "human" ? "Humans" : "Animals";
 
 // ── parts panel: show / color / size / round edges, per group or part ──
 export const pgGroup = $("#pgGroup") as HTMLSelectElement;
@@ -133,7 +129,7 @@ export function setStyle(patch: Partial<PartStyle>) {
 }
 
 export function bindParts() {
-  for (const label of ["New characters", "Humans", "Animals"]) {
+  for (const label of ["Humans", "Animals"]) {
     const og = document.createElement("optgroup");
     og.label = label;
     species.names

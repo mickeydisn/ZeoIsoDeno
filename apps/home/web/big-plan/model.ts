@@ -25,9 +25,9 @@ export const AREAS = {
   libs: { label: "Engine & libs", paths: "libs/engine, libs/web, libs/server", rank: 0 },
   "iso-game": { label: "Iso game engine", paths: "iso-game/", rank: 1 },
   apps: { label: "Tools (apps)", paths: "apps/* editors and generators", rank: 2 },
-  "game-iso": { label: "Game iso (2D)", paths: "apps/game-iso", rank: 2 },
+  "game-iso": { label: "Game iso (2D)", paths: "removed: the first 2D game", rank: 2 },
   "game-iso2": { label: "Game iso 2 (2D)", paths: "apps/game-iso2", rank: 2 },
-  "game-3d": { label: "Game 3D", paths: "apps/game-3d, apps/game-world3d, iso-game/3d, libs/3d", rank: 3 },
+  "game-3d": { label: "Game 3D", paths: "removed: the 3D game (iso-game/3d, libs/3d stay for the editors)", rank: 3 },
   project: { label: "Project", paths: "game design, structure, release", rank: null },
 } as const satisfies Record<string, { label: string; paths: string; rank: number | null }>;
 export type AreaId = keyof typeof AREAS;

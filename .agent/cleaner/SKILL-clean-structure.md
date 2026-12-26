@@ -29,12 +29,10 @@ In short:
   on the same `libs/`.
 
 > **The 3D is isolated** (owner, 19/12/2026). The 2D game must run without
-> the 3D. The 3D is built on top of the 2D: it may add modules or wrappers to
-> use what the 2D uses, never the other way. What only the 3D version needs is in a folder
-> named `3d/` (owner, 22/12/2026): `libs/3d/`, `iso-game/3d/`, and
-> `iso-config/3d-*` for its configs. Its two pages are `apps/game-world3d/`
-> (settings of the render) and `apps/game-3d/` (the game). A 2D
-> config never holds 3D settings.
+> the 3D: what only the 3D needs may use what the 2D uses, never the other way.
+> It is in a folder named `3d/` (owner, 22/12/2026): `libs/3d/`, `iso-game/3d/`,
+> and `iso-config/3d-*` for its configs. The 3D game is gone: what is left of
+> the 3D serves the voxel editors and the voxel cast of Iso game 2.
 
 See section 2.3.
 
@@ -51,7 +49,7 @@ The full target tree, folder by folder, and where each feature lives:
 | **libs/web**         | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ |
 | **libs/server**      | ✓ | ✗ | ✓ | ✗ | ✗ (reads files at run time) | ✗ |
 | **iso-game**         | ✓ | ✗ | ✗ | ✓ (its layers) | ✗ (fetch at run time) | ✗ |
-| **apps/<app>**       | ✓ | ✓ (web/) | ✓ (server side) | only `apps/game-iso` and `game-iso2`, only `protocol/` + `runtime/` | ✗ (reads through the store) | ✗ **never another app** |
+| **apps/<app>**       | ✓ | ✓ (web/) | ✓ (server side) | only `apps/game-iso2`, only `protocol/` + `runtime/` | ✗ (reads through the store) | ✗ **never another app** |
 | **webServer.ts**     | `config/paths` | ✗ | ✓ | ✗ | ✗ | ✓ (`serve.ts` only) |
 
 Nothing in this table may import the 3D side (`libs/3d/`, `iso-game/3d/`), with
@@ -70,17 +68,11 @@ goes up into `registry/`.
 ### 2.3 The 3D side: isolated on top of the 2D
 
 ```
-libs/3d/                 generic 3D: characters, light and sky, voxel models in three.js, the render config
-iso-game/3d/             the 3D side of the game engine, next to render/ (2D): scene, chunks, plants, buildings, player
-iso-config/3d-<name>/    configs read ONLY by the 3D (3d-render: ground, light, effects)
-apps/game-world3d/       the settings of the 3D render, with a free camera. Not the game.
-apps/game-3d/            the game in 3D: no setting of the render, no editor
-libs/web/gameUi/         the game's screen (bag, build list, menus, keys, saves): no 3D, for any version of the game
+libs/3d/                 generic 3D: characters, light, voxel models in three.js
+iso-game/3d/             the three.js models of the single buildings (Voxel Building)
+iso-config/3d-<name>/    configs read ONLY by the 3D (3d-rig: the look of the voxel rigger)
+libs/web/gameUi/         the game's screen (bag, build list, menus, keys, saves): no 3D
 ```
-
-The game page gives the screen what it draws through two interfaces of
-`libs/web/gameUi/stage.ts` (`GameStage`: the world drawn, `GameHost`: the game)
-and `useBuildModels` (pictures of the buildings). An iso page can do the same.
 
 The one-way rule: **3D → 2D, never 2D → 3D.**
 
@@ -89,17 +81,14 @@ The one-way rule: **3D → 2D, never 2D → 3D.**
 | **2D** (libs/, iso-game/, apps/) | as 2.1 | as 2.1 | ✗ (except the 3 voxel editors, below) | as 2.1 | ✗ |
 | **libs/3d** | ✓ | ✗ | ✓ | ✗ | ✗ |
 | **iso-game/3d** | ✓ | ✗ | ✓ | ✓ | ✓ |
-| **apps/game-world3d, apps/game-3d** | ✓ | ✓ | ✓ | only `iso-game/3d` | ✓ |
+| **apps/asset-voxel-building** | ✓ | ✓ | ✓ | only `iso-game/3d` | ✓ |
 
 What is 2D and what is 3D:
 
-- **The test:** delete `libs/3d/`, `iso-game/3d/`, the two 3D apps and `iso-config/3d-*`. The 2D
-  game, the 2D apps and the sprite pipeline must still type-check, start and
-  pass their tests. Whatever breaks was a 2D → 3D link.
 - **Voxel is a 2D asset source.** `libs/engine/asset/voxelEnv`, `libs/engine/generator/voxelBuilding`
   and the configs `asset-voxel-*` make the 2D sprite PNG (`VoxTree`,
   `vb_*.png`) with pure code, no three.js: they are **2D** and keep their
-  names. The 3D world may read the same models directly.
+  names.
 - **The voxel editors stay in `apps/`** (`asset-voxel-env`,
   `asset-voxel-building-kit`, `asset-voxel-rigger`, owner's choice 19/12/2026).
   Their three.js preview is an **optional module** from `libs/3d/`,
@@ -107,9 +96,7 @@ What is 2D and what is 3D:
   saves. They are the only 2D code allowed to import `libs/3d/` and
   `three`.
 - **three.js** (`import ... from "three"`) only in the `3d/` folders,
-  the two 3D pages and the 3 voxel editors.
-- **The 2D server does not need the 3D.** `webServer.ts` mounts the two 3D
-  pages only if they are there.
+  Voxel Building and the 3 voxel editors.
 - **Configs.** A config read only by the 3D goes in `iso-config/3d-<name>/`
   (domain id `3d-<name>`). A 2D config (`asset-*`, `generator-*`) never holds a
   3D-only setting (camera, light, mesh, mist, 3D scale...): split it into a
@@ -127,12 +114,12 @@ What is 2D and what is 3D:
 | **R2** | `libs/engine/` imports nothing outside `libs/engine/` and stays pure (no `Deno.`, DOM, `fetch`, canvas). |
 | **R3** | `iso-game/` imports only `iso-game/` and `libs/engine/`. |
 | **R4** | An app never imports another app. Code two apps need moves to `libs/`. |
-| **R5** | Only the game pages reach the game: `apps/game-iso` and `apps/game-iso2` (relative imports only, never `@game-page/`) through `iso-game/protocol/` and `iso-game/runtime/`, the two 3D pages through `iso-game/3d/`. An editor that needs game code means that code belongs in `libs/engine/`. |
+| **R5** | Only the game pages reach the game: `apps/game-iso2` (relative imports only, never `@game-page/`) through `iso-game/protocol/` and `iso-game/runtime/`, Voxel Building through `iso-game/3d/`. An editor that needs game code means that code belongs in `libs/engine/`. |
 | **R6** | No code `import`s a file of `iso-config/`. Configs are read at run time (config store on the server, `fetch` in the page or the worker). Only an app's own tests may read real configs. |
 | **R7** | `libs/web/` and `libs/server/` never import each other. |
 | **R8** | Inside `libs/engine/`, the layer order of 2.2. |
 | **R16** | 3D → 2D, never 2D → 3D (table of 2.3). Only the voxel editors may import `libs/3d/`. `libs/tests/no_3d_test.ts` follows the real imports. |
-| **R17** | `three` is imported only in the `3d/` folders, the two 3D pages and the 3 voxel editors. |
+| **R17** | `three` is imported only in the `3d/` folders, Voxel Building and the 3 voxel editors. |
 
 Rules the script cannot see, check them by hand:
 
@@ -158,7 +145,7 @@ Rules the script cannot see, check them by hand:
   name and two meanings (`world`, `map`, `core`, `generator`).
 - **R14 the root holds no code but `webServer.ts`**, and every data file
   (`*.db`, `*.sql`) lives in `data/` (kept in git, owner's choice).
-- **R15 archives.** `_archive/` folders (e.g. `apps/other-tools/web/_archive/`)
+- **R15 archives.** `_archive/` folders (e.g. `apps/asset-composer/_archive/`)
   are kept as they are and skipped by the check; nothing outside an archive
   may import from one.
 

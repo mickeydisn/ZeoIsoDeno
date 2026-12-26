@@ -14,7 +14,6 @@
 const ROOT = decodeURIComponent(new URL("../../", import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, "$1");
 const ALIAS: Record<string, string> = {
   "@iso-game/": "iso-game/",
-  "@iso-web/": "apps/game-iso/web/",
   "@iso-engine/": "libs/engine/",
 };
 const SKIP_DIRS = [".git", "img", "node_modules", "world_data", "documents", "__archive__", "_archive", ".agent"];
@@ -52,9 +51,9 @@ const isTest = (f: string) => /(^|\/)tests\//.test(f) || /_test\.ts$/.test(f);
 
 /** The 2D apps that may show a 3D preview, through libs/3d only (owner's choice, 19/12/2026). */
 const VOXEL_APPS = ["apps/asset-voxel-env", "apps/asset-voxel-building-kit", "apps/asset-voxel-rigger", "apps/building-config"];
-/** The pages of the 3D: the settings of the render, and the game. */
-const APPS_3D = ["apps/game-world3d", "apps/game-3d", "apps/asset-voxel-building"];
-/** The 3D: what only the 3D version needs is in a `3d/` folder of libs and iso-game, and in its two pages. */
+/** The page of the 3D: the editor of the single buildings. */
+const APPS_3D = ["apps/asset-voxel-building"];
+/** The 3D: what only the 3D needs is in a `3d/` folder of libs and iso-game, and in its page. */
 const is3d = (m: string) => m === "libs/3d" || m === "iso-game/3d" || APPS_3D.includes(m);
 
 /** R17: where `import ... from "three"` is allowed. */
@@ -83,7 +82,7 @@ function rule(a: string, b: string, f: string): string | null {
   if (top(a) === "apps" && top(b) === "apps") return "R4 no app -> app";
   // R5: only the game pages reach iso-game, and only protocol/ + runtime/.
   if (top(a) === "apps" && top(b) === "iso-game") {
-    const gameApp = a === "apps/game-iso" || a === "apps/game-iso2";
+    const gameApp = a === "apps/game-iso2";
     if (gameApp && ["iso-game/protocol", "iso-game/runtime"].includes(b)) return null;
     if (gameApp && isTest(f)) return null;
     return "R5 only the game pages reach the game: protocol/runtime (2D), 3d (3D)";

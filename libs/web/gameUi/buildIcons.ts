@@ -2,7 +2,7 @@
 /**
  * The icons of the buildings (quick bar, build menu): the painted picture `build_<id>` when there is one, else the
  * photo the drawing of the game takes of its own model. The screen does not know how the world is drawn: the page
- * says it once with `useBuildModels` (3D: apps/game-3d/web/buildPhoto.ts; the iso page can give its sprites).
+ * says it once with `useBuildModels` (the iso page can give its sprites).
  */
 import type { BuildDef } from "@iso-engine/game/types.ts";
 import { hasPicture, iconUrl } from "./icons.ts";

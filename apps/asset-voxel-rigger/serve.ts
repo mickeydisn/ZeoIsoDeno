@@ -15,10 +15,8 @@ import { configStore } from "../../libs/server/config/index.ts";
 import type { TypeAssetGroupConfig } from "../../libs/engine/asset/manager/types.ts";
 import { animFileIndex } from "../../libs/engine/asset/animFolder.ts";
 import { defineWebApp } from "../../libs/server/webApp.ts";
-import { addAnimalRoutes } from "../../libs/server/animals/animalRoutes.ts";
-import { addGameUseRoute, readIsoSheets } from "../../libs/server/asset/gameUse.ts";
+import { addGameUseRoute } from "../../libs/server/asset/gameUse.ts";
 import { addIsoExportRoutes } from "../../libs/server/asset/isoExportRoutes.ts";
-import { addPeopleRoutes } from "../../libs/server/people/peopleRoutes.ts";
 import { writeAssetConfig } from "../../libs/server/assetWrites.ts";
 
 export const VOXEL_RIGGER_MOUNT = "/asset-voxel-rigger";
@@ -99,18 +97,10 @@ const app = defineWebApp(import.meta.url, {
   mount: VOXEL_RIGGER_MOUNT,
   port: 8788,
   routes: (router) => {
-    // The characters of the games: who uses what, their sheets, and the files of the 3D ones.
+    // The characters of the game.
     addGameUseRoute(router, `${VOXEL_RIGGER_MOUNT}/api`);
     addIsoExportRoutes(router, `${VOXEL_RIGGER_MOUNT}/api`);
-    addAnimalRoutes(router, VOXEL_RIGGER_MOUNT);
-    addPeopleRoutes(router);
     router
-      .get(`${VOXEL_RIGGER_MOUNT}/api/iso-figure/:group`, async (ctx) => {
-        const { group } = (ctx as typeof ctx & { params: { group: string } }).params;
-        const found = (await readIsoSheets()).find((g) => g.group === group);
-        if (found) ctx.response.body = found;
-        else ctx.response.status = 404;
-      })
       .get(`${VOXEL_RIGGER_MOUNT}/config/appearance.json`, async (ctx) => {
         ctx.response.type = "application/json";
         ctx.response.body = await Deno.readTextFile(RIG_CONF_FILE);

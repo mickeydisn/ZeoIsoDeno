@@ -177,49 +177,9 @@ const cafe: Piece = (rng) => {
   return out;
 };
 
-/** A street tree in its iron grate: a full dull crown (the street trims some square, see streetSheet). */
-const tree: Piece = (rng) => {
-  const out: Primitive[] = [box("earthDark", 0.44, 0.44, 0.012, 0, 0, 0), cyl("log", 0.06, 0.66, 0, 0, 0, 6, 0.038)];
-  // the iron grid at the foot: its frame and bars
-  for (let v = -0.18; v <= 0.19; v += 0.09) out.push(box("iron", 0.018, 0.44, 0.01, v, 0, 0.012));
-  for (const y of [-0.22, 0.22]) out.push(box("iron", 0.46, 0.022, 0.014, 0, y, 0.012));
-  const leaf = () => (rng() < 0.5 ? "foliage" : "foliageB");
-  const clump = (x: number, y: number, z: number, rx: number, rz: number) =>
-    out.push({ shape: "blob", detail: 1, role: leaf(), pos: [x, y, z], scale: [rx, rx, rz], jitter: 0.26, seed: Math.floor(rng() * 999) });
-  clump(0, 0, 0.98, 0.42, 0.36);
-  for (let i = 0; i < 6; i++) clump(Math.cos(i * 1.05) * 0.245, Math.sin(i * 1.05) * 0.245, 0.82 + rng() * 0.3, 0.23, 0.19);
-  for (let i = 0; i < 9; i++) clump(Math.cos(i * 0.7 + 0.4) * 0.3 * rng(), Math.sin(i * 0.7 + 0.4) * 0.3, 1.02 + rng() * 0.22, 0.14, 0.12);
-  clump(0.03, -0.03, 1.27, 0.25, 0.2);
-  return out;
-};
-
-/** The same tree trimmed as along the avenues: a crown with straight sides, made of many small tufts. */
-const trimmedTree: Piece = (rng, hr, fill) => {
-  const out: Primitive[] = tree(rng, hr, fill).filter((p) => p.shape !== "blob");
-  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = 0; k < 3; k++) {
-    if (!i && !j && k < 2) continue;
-    const corner = i && j ? 0.92 : 1;
-    out.push({ shape: "blob", detail: 1, role: rng() < 0.55 ? "foliage" : "foliageB", pos: [i * 0.2 * corner + (rng() - 0.5) * 0.04, j * 0.2 * corner + (rng() - 0.5) * 0.04, 0.84 + k * 0.17 + rng() * 0.03], scale: [0.15, 0.15, 0.13], jitter: 0.3, seed: Math.floor(rng() * 999) });
-  }
-  return out;
-};
-
-/** A cast iron street lamp. */
-const lamp: Piece = () => [
-  cyl("kiosk", 0.07, 0.12, 0, 0, 0, 8, 0.045), cyl("kiosk", 0.032, 1.15, 0, 0, 0.12, 6, 0.022), box("kiosk", 0.24, 0.025, 0.025, 0, 0, 1.1),
-  cyl("lamp", 0.06, 0.17, 0, 0, 1.27, 6, 0.11), cyl("kiosk", 0.14, 0.09, 0, 0, 1.44, 6, 0.01),
-];
-
-/** A bench of wood slats on iron feet, facing south. */
-const bench: Piece = () => [
-  box("shopWood", 0.6, 0.16, 0.03, 0, 0, 0.14), box("shopWood", 0.6, 0.03, 0.12, 0, -0.09, 0.19),
-  ...[-0.25, 0.25].flatMap((x) => [box("iron", 0.03, 0.18, 0.14, x, 0, 0), box("iron", 0.03, 0.02, 0.2, x, -0.09, 0.12)]),
-];
-
 export const PARIS_PIECES: Record<string, Piece> = {
   immeuble_a: block(0), immeuble_b: block(1), immeuble_c: block(2), immeuble_d: block(3), immeuble_e: block(4), immeuble_coin: corner,
   fontaine_paris: fountain, kiosque: kiosk, colonne_affiches: column, caleche: carriage, cafe_terrasse: cafe,
-  arbre_rue: tree, arbre_taille: trimmedTree, reverbere: lamp, banc_rue: bench,
 };
 
 const PALETTE: Record<string, string> = {

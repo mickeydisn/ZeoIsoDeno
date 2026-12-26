@@ -30,7 +30,7 @@ export async function openPage(browser: Awaited<ReturnType<typeof launch>>, view
   await page.setViewport(VIEWS[view]);
   const errors: string[] = [];
   page.on("console", (m) => {
-    if (m.type() === "error" && !(m.location().url ?? "").endsWith("/apps/menu-3d.json")) errors.push(`${m.text()} ${m.location().url ?? ""}`);
+    if (m.type() === "error") errors.push(`${m.text()} ${m.location().url ?? ""}`);
   });
   page.on("pageerror", (e) => errors.push(String(e)));
   const touch = view === "phone";

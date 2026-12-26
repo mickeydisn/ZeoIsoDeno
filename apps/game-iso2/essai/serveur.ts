@@ -14,7 +14,6 @@ const { buildingConfigRouter } = await mod("apps/building-config/serve.ts");
 const { toolsCityRouter } = await mod("apps/generator-city/serve.ts");
 const { mapGeneratorRouter } = await mod("apps/generator-map/serve.ts");
 const { voxelEnvRouter } = await mod("apps/asset-voxel-env/serve.ts");
-const { game3dRouter } = await mod("apps/game-3d/serve.ts"); // its sounds, shared by the iso game
 const { addGameRulesRoutes } = await mod("apps/game-rules/configFiles.ts");
 const rules = new Router();
 addGameRulesRoutes(rules);
@@ -37,7 +36,7 @@ app.use(async (ctx: any, next: any) => {
   ctx.response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
   await next();
 });
-for (const r of [configStoreRouter(), assetConfigRouter, pages, gameIso2Router, buildingConfigRouter, toolsCityRouter, mapGeneratorRouter, voxelEnvRouter, rules, game3dRouter]) {
+for (const r of [configStoreRouter(), assetConfigRouter, pages, gameIso2Router, buildingConfigRouter, toolsCityRouter, mapGeneratorRouter, voxelEnvRouter, rules]) {
   app.use(r.routes());
 }
 app.addEventListener("listen", () => console.log(`PRET http://localhost:${port}/game-iso2/`));

@@ -1,10 +1,10 @@
-/** The list of the page by game: every building each game shows is there, with a picture that exists. */
+/** The list of the page: every building the game shows is there, with a picture that exists. */
 import { assert, assertEquals } from "jsr:@std/assert";
-import { assetSrcPath, assetImageSrc, type TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
+import { assetSrcPath, type TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
 import { modelsOfBuild } from "@iso-engine/game/eraLook.ts";
 import { singleGroup } from "@iso-engine/generator/voxelBuilding/singleSheet.ts";
 import { singleBuildings } from "../../../iso-game/3d/singleBuildings.ts";
-import { readGameUse, readIsoBuilding, sheetsDrawing } from "../../../libs/server/asset/gameUse.ts";
+import { readGameUse, sheetsDrawing } from "../../../libs/server/asset/gameUse.ts";
 import { itemAsset } from "@iso-engine/asset/assetLabel.ts";
 import { tilesOf } from "@iso-engine/generator/building/assets/model.ts";
 import { readBuildings } from "../../../libs/server/building/buildings.ts";
@@ -32,19 +32,6 @@ Deno.test("what Iso game 2 shows has its sheet on disk: its models, its own vehi
     assert(sheet.images.length, i.id);
     await picture(sheet.src);
   }
-});
-
-Deno.test("each building of Iso game has its layers, their pictures on disk, and none is lost", async () => {
-  const layers = items.filter((i) => i.kind === "wave").filter((i) => i.frozen);
-  assert(layers.length > 60);
-  for (const i of layers) {
-    const { config, sheets } = (await readIsoBuilding(i.config))!;
-    const have = new Set(sheets.flatMap((g) => g.images.map((im) => im.label)));
-    const asked = config.listFaceKey.flatMap((t) => t.variants.flatMap((v) => v.assets.map((a) => a.key)));
-    assertEquals(asked.filter((k) => !have.has(k)), [], i.id);
-    for (const g of sheets) for (const im of g.images) await picture(assetImageSrc(g, im));
-  }
-  assertEquals(await readIsoBuilding("gare"), null);
 });
 
 Deno.test("the game chosen is in the address, and nothing else of it is lost", () => {

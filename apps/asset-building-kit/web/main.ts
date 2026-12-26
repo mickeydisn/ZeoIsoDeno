@@ -35,7 +35,7 @@ await studio.start({
   },
   badge: (_, k) => k.from
     ? { label: "2D + 3D", kind: "used", title: `Drawn from the 3D kit ${k.from.kit}${k.from.colors ? `, colours ${k.from.colors}` : ""}` }
-    : { label: "2D only", kind: "unused", title: "Not in the 3D game" },
+    : { label: "2D only", kind: "unused", title: "Not drawn in 3D" },
   readOnly: (_, k) => k.from ? "It follows its 3D kit" : "",
   users: (name) => wornBy(studio, name),
   stage: (host) => stage.render(host),

@@ -3,7 +3,7 @@
  *
  * The worker sends them with `ctx.emit(name, payload)` (or
  * `GameMessageHandler.emit`), checked against `ToScreen`. The web app
- * implements `ScreenHandlers<…>` (apps/game-iso/web/js/screen/): an event
+ * implements `ScreenHandlers<…>` (apps/game-iso2/web/js/screen/): an event
  * with no handler is a type error there.
  */
 import type { Inventory, ItemsBox, Potion, TileInfo } from "./types.ts";

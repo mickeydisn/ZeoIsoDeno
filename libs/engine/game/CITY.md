@@ -51,7 +51,7 @@ Each content townsman adds 1/16 lesson a minute.
 | Artisans (brick) | 3 workshops | these workshops 10 % faster |
 
 The bubble of the mouse says the name and the effect in one line; the outline and its name (on the far side of
-it) show while a home is in hand (`apps/game-3d/web/quarterSign.ts`). The extra bed of a market is counted
+it) show while a home is in hand. The extra bed of a market is counted
 everywhere by `bedsOf` (walking.ts).
 
 Balance (`apps/game-rules/tests/quarters_balance_test.ts`): none is needed by a rank or an order.
@@ -75,7 +75,7 @@ start of age 6, Bourg 23 min and Ville 52 min. Small changes move these times by
 ## Not done yet
 Monuments, rocket asking for a capital.
 
-## Envoyer du monde (`settlers.ts`; window part `libs/web/gameUi/build/sendPeople.ts`; drawn by `apps/game-3d/web/villageView.ts`)
+## Envoyer du monde (`settlers.ts`; window part `libs/web/gameUi/build/sendPeople.ts`)
 The use of the people without work. In the window "Ville", one button for each neighbour village of the age:
 5 jobless (not on a building site) leave with 5 meals (any food, bag and reserves). At least 3 jobless stay.
 The village must be found on the map; it takes one group every 4 min.
@@ -109,7 +109,7 @@ a minute; at 42 it opens. With the three trades: 14 min. With one: 42 min. With 
 The groups go to the towns of the player too (`destination` in `settlers.ts`): they move in, the town asks
 planks for their houses by itself. The road walked: `roadTrips.ts` (along the paths, then straight on).
 
-## Second towns (`townLife.ts`; plan `townPlan.ts`, day `townDay.ts`; drawn by `apps/game-3d/web/townView.ts`)
+## Second towns (`townLife.ts`; plan `townPlan.ts`, day `townDay.ts`)
 Founded from the map with the goods of level 1; 6 inhabitants leave the camp (4 at least stay) with a cart (30 planks, 30 bread).
 One newcomer each 15 s while there is bread; a new house (10 planks) when all are full.
 | Rank | People |

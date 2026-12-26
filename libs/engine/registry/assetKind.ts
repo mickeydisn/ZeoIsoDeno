@@ -45,8 +45,6 @@ export function assetKind(path: string, config?: { group: string; mgroup: string
     if (life.kind !== "figures") return LIFE[life.kind];
     return of("animated", name.startsWith("life_beast_") ? "Animals" : "People");
   }
-  // the copies Iso game keeps (iso-config/v1)
-  if (folder === "v1") return of("other", "Old copies (v1)");
   if (folder.startsWith("perso")) return of("animated", "People");
   if (folder === "voxel-single" || mgroup.startsWith("4xBld")) return of("buildings", "Single buildings");
   if (folder === "voxel-kit") {

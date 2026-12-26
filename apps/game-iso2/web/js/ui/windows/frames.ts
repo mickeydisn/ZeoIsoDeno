@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * The dialogs of the game: the grey rounded panel of game-iso (head, body, foot), but several can be open, each is
+ * The dialogs of the game: the grey rounded panel of the creation mode (head, body, foot), but several can be open, each is
  * dragged by its head, the one touched comes in front, and Escape closes the one in front.
  */
 import { h } from "../../../../../../libs/web/dom.ts";

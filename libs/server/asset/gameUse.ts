@@ -1,5 +1,5 @@
 /**
- * Reads what the three games read, and answers which one uses each asset (@iso-engine/registry/gameUse.ts).
+ * Reads what the game reads, and answers which assets it uses (@iso-engine/registry/gameUse.ts).
  *
  *   GET <api>/games -> GameUse        (the tools' game selector: libs/web/gameFilter.ts)
  */
@@ -15,30 +15,7 @@ import { fail } from "../files.ts";
 import { readMapConfigs } from "../map/mapConfigs.ts";
 import { readGameText } from "../rules/gameRules.ts";
 import { readVoxelEnvState } from "../voxel/voxelFiles.ts";
-import { readAssetConfFiles, REPO_ROOT } from "./assetConfigFiles.ts";
-
-const conf = async <T>(path: string): Promise<T> => JSON.parse(await Deno.readTextFile(`${REPO_ROOT}/iso-config/${path}`));
-
-/** The figures of the 3D game; none when its files are not there (a copy of the site without the 3D). */
-async function figures3d(): Promise<Pick<GameReads, "people3d" | "animals3d">> {
-  try {
-    const parts = await conf<{ people: Record<string, { trade: string; sex: string }> }>("3d-people/parts.json");
-    // "facet" is a style for trials, not somebody of the game
-    return { people3d: Object.values(parts.people).filter((p) => p.trade !== "facet"), animals3d: await conf<string[]>("3d-animals/animals.json") };
-  } catch (e) {
-    if (e instanceof Deno.errors.NotFound) return { people3d: [], animals3d: [] };
-    throw e;
-  }
-}
-
-export const readIsoSheets = () => conf<TypeAssetGroupConfig[]>("v1/assets.json");
-
-/** A building of Iso game and the sheets its tiles are cut from; null: unknown. */
-export async function readIsoBuilding(id: string): Promise<{ config: BuildingConfig; sheets: TypeAssetGroupConfig[] } | null> {
-  const config = (await conf<BuildingConfig[]>("v1/buildings.json")).find((b) => b.id === id && b.game);
-  if (!config) return null;
-  return { config, sheets: sheetsDrawing(config, await readIsoSheets()) };
-}
+import { readAssetConfFiles } from "./assetConfigFiles.ts";
 
 /** The groups of `groups` a building draws from, each cut to the assets it names. */
 export function sheetsDrawing(config: BuildingConfig, groups: TypeAssetGroupConfig[]): TypeAssetGroupConfig[] {
@@ -47,25 +24,19 @@ export function sheetsDrawing(config: BuildingConfig, groups: TypeAssetGroupConf
 }
 
 export async function readGameReads(): Promise<GameReads> {
-  const [text, sheets, isoSheets, isoBuildings, maps, plants, figures] = await Promise.all([
+  const [text, sheets, maps, plants] = await Promise.all([
     readGameText(),
     readAssetConfFiles(),
-    readIsoSheets(),
-    conf<GameReads["isoBuildings"]>("v1/buildings.json"),
     readMapConfigs(),
     readVoxelEnvState(),
-    figures3d(),
   ]);
   const { rules, problems } = checkRules(JSON.parse(text));
   if (!rules) throw new Error(`the rules cannot be read: ${problems[0]}`);
   return {
     rules,
     sheets: sheets.map((f) => f.config),
-    isoSheets,
-    isoBuildings,
     maps: Object.fromEntries(Object.entries(maps).map(([name, files]) => [name, parseMapFiles(files).conf])),
     plants,
-    ...figures,
   };
 }
 

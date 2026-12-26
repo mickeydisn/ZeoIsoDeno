@@ -4,7 +4,7 @@ import { mergePhases } from "@iso-engine/game/phases.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { PLACEABLES } from "../placeable.ts";
 
-/** Looks the page turns into several models (see modelOf in apps/game-3d/web/works.ts). */
+/** Looks that are turned into several models. */
 const FAMILIES: Record<string, string> = { campement_a: "hutte" };
 
 Deno.test("looks: every build of the rules (ages 1 to 9) can be drawn", async () => {

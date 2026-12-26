@@ -1,6 +1,6 @@
 /**
  * The page and the worker of game-iso2 speak the same protocol (protocol/sceneMessages.ts), a sprite is at the same place
- * for both, and game-iso does not know any of it. deno test -A iso-game/tests
+ * for both, and the creation mode does not know any of it. deno test -A iso-game/tests
  */
 import { assertEquals } from "@std/assert";
 import type { SceneSprite } from "../protocol/scene.ts";
@@ -20,7 +20,7 @@ Deno.test("each message of the page is played by the worker, each message of the
   assertEquals(toPage.filter((n) => !page.includes(`${n}: (m)`)), []);
 });
 
-Deno.test("game-iso loads nothing of the scene", async () => {
+Deno.test("the creation mode loads nothing of the scene", async () => {
   for (const file of ["../render/canvasMapDrawer.ts", "../runtime/gameWorker.ts", "../protocol/index.ts"]) {
     assertEquals(/scene/i.test(await read(file)), false, file);
   }

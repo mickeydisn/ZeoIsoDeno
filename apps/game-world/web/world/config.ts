@@ -1,10 +1,11 @@
-/** What the games read from the server to draw their worlds: rules, maps, plants, camp, sheets of version 1. */
+/** What the games read from the server to draw their worlds: rules, maps, plants, camp, sheets. */
 import { fetchJson } from "../../../../libs/web/http.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import type { PlantFiles } from "@iso-engine/generator/map/plants.ts";
 import type { MapFiles } from "@iso-engine/generator/map/types.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
+import { ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
 import { ruleFiles, type RuleFiles } from "./links.ts";
 
 export interface Config {
@@ -15,7 +16,7 @@ export interface Config {
   towns: Record<string, string>;
   /** The building configs the villages are made of. */
   buildings: BuildingConfig[];
-  /** The sheet of each asset label of Iso game. */
+  /** The sheet of each asset label. */
   sheets: Map<string, string>;
 }
 
@@ -27,7 +28,7 @@ export async function readConfig(): Promise<Config> {
     get<PlantFiles>("/asset-voxel-env/api/state"),
     get<{ configs: Config["maps"] }>("/generator-map/api/state"),
     get<{ configs: Config["towns"] }>("/generator-city/api/state"),
-    get<{ src: string; images: { label: string }[] }[]>("/api/v1/asset-config").catch(() => []),
+    get<{ src: string; images: { label: string }[] }[]>(ASSET_CONFIG_URL).catch(() => []),
     get<BuildingConfig[]>("/building-config/api/buildings").catch(() => []),
   ]);
   return {

@@ -20,7 +20,7 @@ export class CodeSheetView {
     if (!sheet) return void this.view.show(null);
     byId("codeSheet").replaceChildren(
       h("div", { class: "stage-h" }, h("h2", null, sheet.label), gameBadges(["game-iso2"])),
-      h("p", { class: "hint" }, "The real sheet of Iso game 2. It is drawn by code, not from a voxel model: nothing to edit here. Drawn by ", h("code", null, sheet.source), ", baked by ", h("code", null, "apps/game-3d/tools/isoLife/bake.ts"), ". ", h("a", { href: managerHref(`life/${sheet.group}.png`), target: "_blank" }, "Open in the Asset Manager ↗")),
+      h("p", { class: "hint" }, "The real sheet of Iso game 2. It is drawn by code, not from a voxel model: nothing to edit here. Drawn by ", h("code", null, sheet.source), ", baked by ", h("code", null, "apps/game-iso2/tools/isoLife/bake.ts"), ". ", h("a", { href: managerHref(`life/${sheet.group}.png`), target: "_blank" }, "Open in the Asset Manager ↗")),
       this.view.el,
     );
     fetchJson<TypeAssetGroupConfig>(`./api/export-config/${sheet.group}`, { cache: "no-store" })

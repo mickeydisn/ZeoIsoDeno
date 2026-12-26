@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * The texture pack of the buildings (built by apps/game-3d/tools/texture-pack.py): one array of
+ * The texture pack of the buildings: one array of
  * neutral albedos and one of relief (normal x, normal y, occlusion). Loaded behind the title;
  * until it is there, or without it, the drawn patterns of wallFx.ts stay.
  */

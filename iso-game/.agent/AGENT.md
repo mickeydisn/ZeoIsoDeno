@@ -3,13 +3,12 @@
 Everything that runs in the game's web worker: the map model, the tools, the
 message handlers, the render code, the world and its entities. It has no DOM,
 no `Deno.*`, no oak and imports nothing from `apps/`. The page
-(`apps/game-iso/web/js/`) talks to it only through `protocol/`.
+(`apps/game-iso2/web/js/`) talks to it only through `protocol/`.
 
 Reviews and reasons: [builder/Review_01.md](builder/Review_01.md), [Review_02](builder/Review_02.md), [Review_03](builder/Review_03.md).
 
-**2D and 3D.** Everything here serves both versions of the game, except `3d/`:
-what only the 3D version needs (three.js, the page) is in that folder, and
-nothing outside it imports it (`libs/tests/no_3d_test.ts`).
+**2D and 3D.** The game is 2D. `3d/` holds what Voxel Building draws its 3D
+view with (three.js): only that app imports it (`libs/tests/no_3d_test.ts`).
 
 **Contract with `@iso-engine/`:** this folder is the *running game*: state,
 side effects, rendering, the worker. It calls the generators of `@iso-engine/`
@@ -30,7 +29,7 @@ iso-game/
   generators/  city/ (draws the plan of engine city/plan.ts) and building/: draw on the map through the actions
   map/         the game's tile, its actions, the items box, persistence (the model is in libs/engine/map/)
   render/scene/  the layers of game-iso2: ground pictures, sprites in strips, goods, marks, night (list: protocol/scene.ts)
-  3d/          the 3D version only: scene, chunks, plants, buildings, characters, player (runs in the page, not the worker)
+  3d/          three.js models of the single buildings, for Voxel Building (runs in the page, not the worker)
   protocol/    message TYPES shared with the page (no code that runs)
   core/        bus/ (typed message bus), constants.ts; no game knowledge
   tests/       border and layer tests

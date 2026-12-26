@@ -8,19 +8,15 @@ import { readGameUse } from "../../../libs/server/asset/gameUse.ts";
 import { assetConfPath, ASSET_IMG_ABS } from "../../../libs/server/asset/assetConfigFiles.ts";
 import { DIRS } from "../web/client/figures/lifeView.ts";
 import { figureItems, gestureOf, lifeAnims } from "../web/client/figures/items.ts";
-import { RIG_CONF_FILE } from "../serve.ts";
 
-const { figures } = await readGameUse(), rendered = JSON.parse(await Deno.readTextFile(RIG_CONF_FILE)).species as string;
-const items = figureItems(Object.keys(SPECIES).map((name) => ({ name, group: "Humans" })), rendered, figures, (id) => id);
+const { figures } = await readGameUse();
+const items = figureItems(Object.keys(SPECIES).map((name) => ({ name, group: "Humans" })), figures, (id) => id);
 const conf = async (group: string): Promise<TypeAssetGroupConfig> => JSON.parse(await Deno.readTextFile(assetConfPath(group)!));
 
-Deno.test("the list: ids said once, each game has people, the two games of the rules have animals", () => {
+Deno.test("the list: ids said once, the game has people and animals", () => {
   assertEquals(new Set(items.map((i) => i.id)).size, items.length);
-  assert(items.some((i) => i.species === rendered && i.games.includes("game-iso")));
-  for (const game of ["game-iso", "game-iso2", "game-3d"] as const) {
-    const kinds = new Set(items.filter((i) => i.figure && i.games.includes(game)).map((i) => i.figure!.kind));
-    assertEquals([...kinds].sort(), game === "game-iso" ? ["people"] : ["animals", "people"], game);
-  }
+  const kinds = new Set(items.filter((i) => i.figure && i.games.includes("game-iso2")).map((i) => i.figure!.kind));
+  assertEquals([...kinds].sort(), ["animals", "people"]);
 });
 
 Deno.test("each figure of Iso game 2 has its gestures from the code, the ones of its sheet", async () => {
@@ -29,7 +25,7 @@ Deno.test("each figure of Iso game 2 has its gestures from the code, the ones of
     assert(code, f.id);
     assertEquals(code.anims.map((a) => [a.label, a.frames]), sheet.images.map((i) => [i.label, i.frames]), f.id);
     assertEquals([code.cell.w, code.cell.h], [sheet.imgWidth, sheet.imgHeight], f.id);
-    assert(code.anims.some((a) => gestureOf(a.label, f.group!) === "walk"), f.id);
+    assert(code.anims.some((a) => gestureOf(a.label, f.group) === "walk"), f.id);
   }
   assertEquals(lifeAnims("life_man_nobody_f"), undefined);
 });

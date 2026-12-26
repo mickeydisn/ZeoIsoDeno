@@ -32,9 +32,9 @@ export function setBuildingConfs(list: BuildingConfig[]): void {
 }
 
 /** Fetches every building from the server. Keeps the old ones when the server cannot answer. */
-export async function loadBuildingConfs(baseUrl: string, url = "/building-config/api/buildings"): Promise<void> {
+export async function loadBuildingConfs(baseUrl: string): Promise<void> {
   try {
-    const response = await fetch(`${baseUrl}${url}`);
+    const response = await fetch(`${baseUrl}/building-config/api/buildings`);
     if (!response.ok) throw new Error(`status ${response.status}`);
     setBuildingConfs(await response.json() as BuildingConfig[]);
   } catch (e) {

@@ -1,4 +1,4 @@
-/** "Mondes" menu tab: the worlds of this browser, the same as in Iso game; open one, make, rename or erase. */
+/** "Mondes" menu tab: the worlds of this browser, those of the creation mode; open one, make, rename or erase. */
 import type { MenuTab } from "../head/types.ts";
 import { el } from "../head/dom.ts";
 import { dialogs } from "../dialog.ts";

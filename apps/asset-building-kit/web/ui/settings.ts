@@ -117,7 +117,7 @@ const usedBy = (s: S): HTMLElement => {
 export function madeSection(s: S): HTMLElement {
   const from = s.conf.from!, info = pieceInfo(openPiece(s))!, piece = s.conf.pieces[info.id];
   return section("secMade", "Made from a 3D kit", from.kit, true,
-    note("These pictures are drawn from the 3D kit, so the 2D game and the 3D game show the same thing. To change them, change the 3D kit."),
+    note("These pictures are drawn from the 3D kit, so the 2D pictures and the 3D view show the same thing. To change them, change the 3D kit."),
     link("Open the 3D kit", stepHref("asset-voxel-building-kit", from.kit, from.colors)),
     note(`Colours: ${from.colors ?? "own colours"}`),
     h("p", { class: "hint st-note" }, `${info.label}: ${info.what.toLowerCase()}, ${piece?.variants.length ?? 0} variants, on its four turns`),
@@ -132,6 +132,6 @@ export function kitSection(s: S): HTMLElement {
     row(
       field("For", select([...KIT_ROLES], conf.role, (v) => s.edit((k) => k.role = v as KitRole)), "Which layers it suits"),
       field("Description", text(conf.description, (v) => s.edit((k) => k.description = v, "description")))),
-    help("The 3D game cannot draw this kit. For a kit in both games, make a 3D kit: its pictures are made by themselves."),
+    help("This kit cannot be drawn in 3D. For a kit in 2D and 3D, make a 3D kit: its pictures are made by themselves."),
     usedBy(s));
 }

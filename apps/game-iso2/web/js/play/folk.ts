@@ -1,5 +1,5 @@
 /**
- * What the citizens do, as seen (the 3D is the reference: apps/game-3d/web/folk.ts): the way they face
+ * What the citizens do, as seen: the way they face
  * at work, the goods they carry, the pace of their legs, resting by a fire at night, and the chimneys
  * that smoke. Pure.
  */

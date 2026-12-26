@@ -21,9 +21,6 @@ import {
 import type { SheetItem, SheetStatus } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
-/** The "used by" filter: the games this tool speaks of. */
-const GAMES_SHOWN: readonly GameId[] = ["game-iso", "game-iso2"];
-
 const STATUS_TEXT: Record<SheetStatus, string> = {
   used: "every row has an asset",
   partial: "some rows have no asset",
@@ -39,7 +36,7 @@ export class SheetListView {
 
   /** Which game loads each group, and the game chosen. */
   private use: GameUse["sheets"] = {};
-  private readonly filter = new GameFilter(() => this.render(), GAMES_SHOWN);
+  private readonly filter = new GameFilter(() => this.render());
 
   constructor(private readonly ctx: AppContext) {
     fetchJson<GameUse>("./api/games", { cache: "no-store" }).then((use) => {
@@ -56,7 +53,7 @@ export class SheetListView {
   }
 
   private games(item: SheetItem): GameId[] {
-    return [...new Set(item.entries.flatMap((e) => this.use[e.config.group] ?? []))].filter((g) => GAMES_SHOWN.includes(g));
+    return [...new Set(item.entries.flatMap((e) => this.use[e.config.group] ?? []))];
   }
 
   /** How many of the sheet's assets the chosen save uses, of how many. */

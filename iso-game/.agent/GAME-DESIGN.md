@@ -62,7 +62,9 @@ Tools by age, crafted at the slab: flint (age 1), iron (2), bronze (3), steel (4
 
 ## The 2D page and the 3D page
 
-Decided 22/12/2026. `apps/game-3d` is the game. The rules live in `libs/engine/game` and the screen in
+Since 26/12/2026 `apps/game-iso2` is the only game (the 3D game and the first 2D one are gone).
+
+Decided 22/12/2026. `apps/game-3d` was the game. The rules live in `libs/engine/game` and the screen in
 `libs/web/gameUi`, both without 3D. `apps/game-iso` is the **creative mode**: the same maps, buildings and cities, drawn
 in 2D, to paint a world without costs; it opens and saves its own worlds. The 2D never loads the 3D.
 First and third person are kept: the wheel goes from the character to the view from above.

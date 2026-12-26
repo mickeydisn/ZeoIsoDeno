@@ -52,15 +52,12 @@ function otherSection(item: Exclude<Item, { kind: "model" }>): HTMLElement {
       h("p", null, "Drawn by:"),
       h("code", null, item.source),
       h("p", null, "Baked by:"),
-      h("code", null, "apps/game-3d/tools/isoLife/bake.ts"),
+      h("code", null, "apps/game-iso2/tools/isoLife/bake.ts"),
     ]
     : [
       h("p", null, "A wave collapse building: it grows by layers, drawn with pictures (walls, corners, roofs)."),
       h("p", null, "Used by:"),
       h("ul", null, ...(item.uses.length ? item.uses : ["No game"]).map((u) => h("li", null, u))),
-      ...item.frozen
-        ? [h("p", { class: "hint" }, "Iso game keeps its own frozen copy (iso-config/v1): a change made in Building Config is for the new worlds, it does not reach Iso game.")]
-        : [],
       appLink(`/building-config/#${item.config}`, "Open in Building Config ↗"),
     ];
   return h("div", { class: "vb-sec" }, h("h2", null, item.label), gameBadges(item.games), ...text);

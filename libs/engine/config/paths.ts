@@ -13,8 +13,6 @@ export const SERVER_PORT = 8090;
 
 /** Configuration root. */
 export const CONF_DIR = "iso-config";
-/** The people of the 3D game: meshes, clips, textures (apps/game-3d/tools/people writes them). */
-export const PEOPLE_DIR = `${CONF_DIR}/3d-people`;
 /** Game sounds: one recipe of the Atelier de sons per sound. */
 export const SOUND_CONF_DIR = `${CONF_DIR}/game-sounds`;
 /** Recorded music, named by age (1.ogg, 6.mp3...). The folder may be missing: the written pieces play. */
@@ -76,7 +74,7 @@ export const VOXEL_ENV_CONF_DIR = `${CONF_DIR}/asset-voxel-env`;
 export const VOXEL_ENV_MODELS_DIR = `${VOXEL_ENV_CONF_DIR}/models`;
 export const VOXEL_ENV_SHEETS_DIR = `${VOXEL_ENV_CONF_DIR}/sheets`;
 export const VOXEL_ENV_CONF_VERSION = 1;
-/** Voxel Building (apps/asset-voxel-building): the edits of the single buildings of the 3D game. */
+/** Voxel Building (apps/asset-voxel-building): the edits of the single buildings. */
 export const VOXEL_SINGLE_DIR = `${CONF_DIR}/asset-voxel-building`;
 /** 3D building kits: a shape (a recipe and its settings) and its sets of colours. */
 export const VOXEL_BUILDING_KITS_DIR = `${CONF_DIR}/asset-voxel-building-kit`;

@@ -1,6 +1,6 @@
 /**
  * A model + a seed -> its primitives and its mesh. The entry point of any app
- * that reuses the Voxel Environment (sprite sheets, game-world3d).
+ * that reuses the Voxel Environment (sprite sheets).
  */
 import { ARCHETYPES } from "./archetypes.ts";
 import { mergeParams, pick, sub, subRng } from "./params.ts";

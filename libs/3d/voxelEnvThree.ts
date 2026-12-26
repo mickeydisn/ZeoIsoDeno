@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * Voxel Environment meshes in three.js: `envGeometry` (EnvMesh -> BufferGeometry,
- * for any app that shows the models in 3D, e.g. game-world3d) and
+ * for any app that shows the models in 3D, e.g. Voxel Environment) and
  * `EnvOrbitView` (a canvas with an orbit camera over one tile, the Voxel
  * Environment app's 3D view).
  *

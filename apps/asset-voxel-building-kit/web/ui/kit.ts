@@ -13,7 +13,7 @@ type S = Studio<KitConf>;
 export function flatSection(s: S): HTMLElement {
   const { kits } = s.lib.parts;
   return section("secFlat", "2D version", "made by itself", false,
-    help("Each time the kit is saved, it is drawn for the 2D game, once in each of its colours. The 2D game and the 3D game then show the same kit."),
+    help("Each time the kit is saved, it is drawn for the game, once in each of its colours."),
     h("div", { class: "st-table" }, ...colorSets(s.conf).map((c) => {
       const name = kit2dName(s.current, c);
       return h("div", { class: "st-line" }, h("span", { class: "name", title: name }, c), h("span"),

@@ -11,7 +11,6 @@ import {
   TGameHandlerContext,
 } from "../contexts.ts";
 import { loadMapConf } from "../../../map/persistence/mapConf.ts";
-import { fetchV1Assets, V1_BUILDINGS_URL } from "@iso-game/generators/v1Content.ts";
 import type { GameOptions } from "@iso-game/protocol/gameOptions.ts";
 import { loadBuildingConfs } from "@iso-game/generators/building/buildingConfs.ts";
 import { IsoConfig } from "@iso-game/render/type.ts";
@@ -37,7 +36,7 @@ async function savedStrings(db: MapWebDatabase): Promise<Set<string>> {
 export interface EventInitWorker extends TBaseMessage<"initWorker"> {
   /** The map config to play (iso-config/generator-map/<map>); absent: "default". From the page's ?map= (e.g. default-max). */
   map?: string;
-  /** Left out: version 1 (apps/game-iso). */
+  /** Left out: GAME2_OPTIONS. */
   options?: GameOptions;
 }
 
@@ -49,7 +48,7 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   const options = Object.assign(_ctx.services.options, _data.options);
 
   log.debug("== Load Asset");
-  _ctx.gameloop.assetLoader = await AssetLoaderOpti.create(options.content === "v1" ? await fetchV1Assets(self.location.origin) : undefined);
+  _ctx.gameloop.assetLoader = await AssetLoaderOpti.create();
 
   const { world, map, mapGen, persistence, state, worldName } =
     _ctx.services;
@@ -63,12 +62,12 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   mapGen.setConf(await loadMapConf(self.location.origin, mapName));
 
   // The building configs (iso-config/building-config, `game: true`).
-  await loadBuildingConfs(self.location.origin, options.content === "v1" ? V1_BUILDINGS_URL : undefined);
+  await loadBuildingConfs(self.location.origin);
 
   log.debug("== Init Persistence");
   await persistence.init();
   map.getChunk(0, 0); // loads its saved tiles now
-  // What the world holds beyond the sheets loaded at start: version 1 lacks the newer ones, and no page loads
+  // What the world holds beyond the sheets loaded at start: no page loads
   // the lazy ones (the buildings of Iso game 2).
   try {
     await _ctx.gameloop.assetLoader.loadMissing(await savedStrings(persistence.db));

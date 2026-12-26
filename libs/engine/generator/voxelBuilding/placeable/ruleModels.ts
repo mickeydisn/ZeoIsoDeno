@@ -13,7 +13,7 @@ import { PLACEABLES } from "./placeableData.ts";
 
 /**
  * The small things of the town kit that no building of the rules shows, but a town or its port draws
- * (apps/game-3d/web/townView.ts and townPort.ts). Those a rule already shows are not listed twice.
+ * (apps/game-iso2/web/js/play/townThings.ts). Those a rule already shows are not listed twice.
  */
 export const TOWN_KIT = [
   "bourgade_well", "bourgade_stall", "bourgade_fence", "bourgade_gate", "bourgade_scarecrow", "bourgade_quay", "bourgade_nets", "bourgade_crane",

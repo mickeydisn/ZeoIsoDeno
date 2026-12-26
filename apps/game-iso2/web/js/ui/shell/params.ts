@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** The floating settings of a building in hand (turn, in a row, copy, undo), above the strip like those of a brush in game-iso. */
+/** The floating settings of a building in hand (turn, in a row, copy, undo), above the strip like those of a brush in the creation mode. */
 import { h } from "../../../../../../libs/web/dom.ts";
 import { icon } from "../icons.ts";
 import type { HandButton, ShellHost } from "../types.ts";

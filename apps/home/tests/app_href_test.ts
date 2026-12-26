@@ -18,6 +18,5 @@ Deno.test("appsAnswers: the main server says so, an app alone does not, no 404",
     const app = new Application().use(appsAnswers(main));
     const server = await app.handle(new Request("http://x/apps/server.json"));
     assertEquals([server!.status, await server!.text()], main ? [200, '{"main":true}'] : [204, ""]);
-    assertEquals((await app.handle(new Request("http://x/apps/menu-3d.json")))!.status, 204);
   }
 });

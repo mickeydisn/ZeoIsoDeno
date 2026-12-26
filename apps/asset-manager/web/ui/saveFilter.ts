@@ -72,13 +72,6 @@ function shownByRules({ required, optional }: ReturnType<typeof ruleAssets>, gro
   return new Map([...counts.keys()].map((label) => [label, required.get(label) ?? optional.get(label) ?? new Set(["comes with another of its figure or building"])]));
 }
 
-/** Iso game draws with its frozen copy of the sheets: says which of the missing keys are there. */
-async function tellFrozen(missing: MissingAsset[]): Promise<void> {
-  const frozen = await get<TypeAssetGroupConfig[]>("/api/v1/asset-config").catch(() => []);
-  const labels = new Set(frozen.flatMap((g) => g.images.map((i) => i.label)));
-  for (const m of missing) if (labels.has(m.key)) m.why += "; only in Iso game's frozen sheets (iso-config/v1)";
-}
-
 const missingNode = (m: MissingAsset) =>
   h("li", null, m.key, h("span", null, `${m.from.slice(0, 3).join("; ")}${m.from.length > 3 ? ` (+${m.from.length - 3})` : ""}`), h("span", null, m.why));
 
@@ -150,7 +143,6 @@ export class SaveFilterView {
         if (this.rules.checked) rules = shownByRules(game.assets, groups);
       }
       const missing = missingAssets(asked, groups, this.ctx.state.images);
-      if (entry.game === "iso1" && missing.length) await tellFrozen(missing);
       if (nature) note = note.replace(/ Not counted:.*/, "") + " With the map's nature: all its biomes can place, seen or not.";
       if (rules) note += " With the game rules: everything the current rules can show, goods, vehicles and bridges included (a save keeps none of its own).";
       if (seq !== this.seq) return;

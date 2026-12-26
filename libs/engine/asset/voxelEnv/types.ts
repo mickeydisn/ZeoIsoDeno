@@ -1,6 +1,6 @@
 /**
  * Voxel Environment: the types of the static asset generator (trees, rocks,
- * plants). Pure: no DOM, no Deno. Any app (sprite sheets, game-world3d)
+ * plants). Pure: no DOM, no Deno. Any app (sprite sheets)
  * imports `generateModel` and gets an `EnvMesh`.
  *
  * Frame: x, y on the ground, in map tiles (1 = one tile); z up, in levels

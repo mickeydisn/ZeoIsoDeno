@@ -41,9 +41,9 @@ await studio.start({
     label: "Where it can be drawn",
     options: [
       { value: "both", label: "2D + 3D", title: "Every layer is drawn in both games" },
-      { value: "2d", label: "2D only", title: "No layer is in the 3D game" },
+      { value: "2d", label: "2D only", title: "No layer has a 3D kit" },
       { value: "3d", label: "3D only", title: "No layer is in the 2D game" },
-      { value: "part", label: "Partly 3D", title: "Some layers are missing in the 3D game" },
+      { value: "part", label: "Partly 3D", title: "Some layers have no 3D kit" },
     ],
     of: (_, b) => drawnIn(b),
   }],

@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * The saves panel: three tables (Iso game 2 and Iso game in this browser, the project's files), and what can be
+ * The saves panel: three tables (Iso game 2 and the creation mode in this browser, the project's files), and what can be
  * done with each save. The page links ./lib/css/theme.css, base.css and ./lib/saves/saves.css, then:
  *
  *   const panel = mountSavesPanel(host, { detail, onOpen: (entry) => … });
@@ -43,15 +43,15 @@ export function mountSavesPanel(host: HTMLElement, options: SavesPanelOptions = 
   };
 
   const playable = (e: Entry) => (e.kind === "named" || e.kind === "file") && !e.problem && (e.game === "iso2" || validWorld(e.land!.id));
-  /** A world of Iso game (its row in this browser) opens as it is: the main one in Iso game, another in the creation page. */
+  /** A world (its row in this browser) opens as it is, in the creation page. */
   const openable = (e: Entry) => e.kind === "play" && e.game === "iso1" && validWorld(e.land!.id);
-  const worldPage = (id: string) => `${id === "default" ? GAMES.iso1.url : "/game-iso2/create.html"}?world=${id}`;
+  const worldPage = (id: string) => `${GAMES.iso1.url}?world=${id}`;
 
   function mark(): void {
     body.querySelectorAll<HTMLElement>(".sp-row").forEach((r) => r.toggleAttribute("aria-current", r.dataset.key === selected));
     const e = shown.entries.find((x) => x.key === selected) ?? null;
     if (!options.detail) return;
-    if (e && openable(e)) renderDetail(options.detail, e, () => location.assign(worldPage(e.land!.id)), e.land!.id === "default" ? "Open in Iso game" : "Open in the creation mode");
+    if (e && openable(e)) renderDetail(options.detail, e, () => location.assign(worldPage(e.land!.id)), "Open in the creation mode");
     else renderDetail(options.detail, e, e && playable(e) ? () => void act(() => play(e)) : undefined);
   }
 

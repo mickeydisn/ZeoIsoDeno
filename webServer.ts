@@ -8,9 +8,7 @@ import {
   send,
 } from "https://deno.land/x/oak/mod.ts";
 
-import { serveStatic as StaticRouterIso } from "./apps/game-iso/web/serveIso.ts";
 import { gameIso2Router } from "./apps/game-iso2/serve.ts";
-import { serveStatic as serveStaticPallet } from "./apps/other-tools/web/servePallet.ts";
 import { voxelRiggerRouter } from "./apps/asset-voxel-rigger/serve.ts";
 import { voxelEnvRouter } from "./apps/asset-voxel-env/serve.ts";
 import { voxelBuildingRouter } from "./apps/asset-voxel-building/serve.ts";
@@ -115,13 +113,6 @@ app.use(router.allowedMethods());
 app.use(homeRouter.routes());
 app.use(homeRouter.allowedMethods());
 
-// /game-iso/
-const isoStaticRouter = new Router();
-isoStaticRouter.get("/game-iso/(.*)", StaticRouterIso);
-
-app.use(isoStaticRouter.routes());
-app.use(isoStaticRouter.allowedMethods());
-
 // /game-iso2/  (the full game in 2D iso)
 app.use(gameIso2Router.routes());
 app.use(gameIso2Router.allowedMethods());
@@ -137,13 +128,6 @@ app.use(voxelBuildingRouter.routes());
 app.use(voxelBuildingRouter.allowedMethods());
 app.use(voxelEnvRouter.routes());
 app.use(voxelEnvRouter.allowedMethods());
-
-// /other-tools/
-const palletStaticRouter = new Router();
-palletStaticRouter.get("/other-tools/(.*)", serveStaticPallet);
-
-app.use(palletStaticRouter.routes());
-app.use(palletStaticRouter.allowedMethods());
 
 // The buildings, a tool for each layer of configs: the graph, the 3D kits, the 2D kits, then the building itself.
 for (const r of [buildingGraphRouter, voxelBuildingKitRouter, buildingKitRouter, buildingConfigRouter]) {
@@ -167,16 +151,6 @@ app.use(soundRouter.allowedMethods());
 // /game-world/  (the saved games, seen from above)
 app.use(worldRouter.routes());
 app.use(worldRouter.allowedMethods());
-// The 3D, only if it is there:  /game-world3d/  (settings of the 3D render)  and  /game-3d/  (the game)
-if (await Deno.stat(new URL("./apps/game-3d/serve.ts", import.meta.url)).catch(() => null)) {
-  const { world3dRouter } = await import("./apps/game-world3d/serve.ts");
-  const { game3dRouter } = await import("./apps/game-3d/serve.ts");
-  const { menu3dRouter } = await import("./serve3d.ts");
-  for (const r of [menu3dRouter, world3dRouter, game3dRouter]) {
-    app.use(r.routes());
-    app.use(r.allowedMethods());
-  }
-}
 app.use(appsAnswers(true));
 // /game-rules/  (Game Rules Editor) and /game-rules/api/state  (the rules of the game: iso-config/game-rules)
 app.use(gameRulesRouter.routes());

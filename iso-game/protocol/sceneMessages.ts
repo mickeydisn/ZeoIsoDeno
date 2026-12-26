@@ -1,6 +1,6 @@
 /**
  * Every message between the page of game-iso2 and its worker (`runtime/sceneWorker.ts`), with its types.
- * game-iso has its own lists (toScreen.ts, toWorker.ts): nothing here is shared with them.
+ * The creation mode has its own lists (toScreen.ts, toWorker.ts): nothing here is shared with them.
  *
  *   const send = sceneSender(worker);
  *   send("scene", { put: [forge], drop: ["tree-3"] });

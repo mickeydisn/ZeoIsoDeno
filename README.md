@@ -14,9 +14,8 @@ deno task pages        # opens every page in a browser (the site must run)
 
 | Go to | For |
 |---|---|
-| `/game-3d/` | the game |
-| `/game-iso/indexIso.html` | the creative mode, in 2D |
-| `/game-iso2/` | the full game in 2D iso (`apps/game-iso2`, own saved world) |
+| `/game-iso2/` | the game, in 2D iso (`apps/game-iso2`, own saved world) |
+| `/game-iso2/create.html` | the creation mode |
 | `/home/docs.html` | every module and app, with where its code is |
 | `/home/big-plan.html` | the plan: what is done, what comes next |
 | `/home/big-plan-iso.html` | the plan of the full game in 2D iso (`game-iso2`) |
@@ -24,10 +23,10 @@ deno task pages        # opens every page in a browser (the site must run)
 | Folder | Holds |
 |---|---|
 | `libs/engine/` | what the game and the editors both need: pure TypeScript, generators, the rules of the game |
-| `libs/web/`, `libs/3d/`, `libs/server/` | shared pieces of the pages, of the 3D, of the servers |
+| `libs/web/`, `libs/3d/`, `libs/server/` | shared pieces of the pages, of the 3D previews, of the servers |
 | `iso-game/` | the running game: world, map, tools, drawing |
 | `iso-config/` | the JSON the game reads and the editors write |
-| `apps/` | the game pages, the editors and their servers |
+| `apps/` | the game, the editors and their servers |
 
 Read next: [AGENT.md](AGENT.md) (rules of the code), [the game design](iso-game/.agent/GAME-DESIGN.md),
 [the rules of the game](libs/engine/game/RULES.md), [who may import whom](.agent/cleaner/SKILL-clean-structure.md).

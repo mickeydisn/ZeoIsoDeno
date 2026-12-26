@@ -1,8 +1,8 @@
 /**
  * The border between the worker and the web app is `iso-game/protocol/`.
  *
- * - iso-game/ never imports the web app (`@iso-web` or apps/game-iso/web).
- * - apps/game-iso/web/js/ and apps/game-iso2/web/js/ import the engine only from
+ * - iso-game/ never imports the web app (apps/).
+ * - apps/game-iso2/web/js/ imports the engine only from
  *   `protocol/`; the one exception is the bundler entry `gameWorker.ts`, which
  *   loads the worker.
  *
@@ -19,7 +19,7 @@ import { dirname, fromFileUrl, join, relative, resolve, SEPARATOR } from "jsr:@s
 
 const GAME = resolve(dirname(fromFileUrl(import.meta.url)), "..");
 const ROOT = resolve(GAME, "..");
-const PAGES = ["game-iso", "game-iso2"].map((app) => join(ROOT, "apps", app, "web/js"));
+const PAGES = [join(ROOT, "apps/game-iso2/web/js")];
 
 /** Import specifiers of a file: `from "x"`, `import "x"`, `import("x")`. */
 const SPECIFIER = /(?:\bfrom\s+|\bimport\s*\(?\s*)["']([^"']+)["']/g;
@@ -51,7 +51,7 @@ Deno.test("iso-game/ imports nothing from the web app", async () => {
   for await (const file of tsFiles(GAME)) {
     for (const spec of await imports(file)) {
       const t = target(file, spec);
-      if (t.startsWith("@iso-web/") || t.startsWith(join(ROOT, "apps"))) {
+      if (t.startsWith(join(ROOT, "apps"))) {
         bad.push(`${relative(ROOT, file)}: ${spec}`);
       }
     }

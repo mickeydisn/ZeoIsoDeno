@@ -15,7 +15,7 @@ Who may import whom: `.agent/cleaner/SKILL-clean-structure.md`.
 | An editor of one folder of configs | `apps/building-config/`, on the shared frame `libs/web/studio/` |
 | A config made of several files, a worker | `apps/generator-map/` |
 
-Not models: `apps/game-iso/`, `apps/game-iso2/`, `apps/other-tools/`.
+Not a model: `apps/game-iso2/`.
 
 An app's folder, mount and app-menu id are the same name, with a prefix for its kind:
 `game-`, `asset-`, `generator-`. `building-config` and `home` are the exceptions.

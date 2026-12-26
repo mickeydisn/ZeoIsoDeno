@@ -3,7 +3,7 @@
 import { h } from "../dom.ts";
 import { collect, type Entry, panelContext } from "./entries.ts";
 
-const GAME = { iso1: "Iso game", iso2: "Iso game 2" };
+const GAME = { iso1: "Creation mode", iso2: "Iso game 2" };
 
 /** Fills `select` (first option: `none`) and returns the saves by the value of their option. */
 export async function saveOptions(select: HTMLSelectElement, none: string): Promise<Map<string, Entry>> {

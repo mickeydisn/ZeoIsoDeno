@@ -5,12 +5,12 @@ import type { Entry, Kind, Sync, Table } from "./entries.ts";
 
 export const GAMES: Record<SaveGame, { name: string; short: string; url: string }> = {
   iso2: { name: "Iso game 2", short: "Iso 2", url: "/game-iso2/" },
-  iso1: { name: "Iso game", short: "Iso", url: "/game-iso/indexIso.html" },
+  iso1: { name: "Creation mode", short: "Creation", url: "/game-iso2/create.html" },
 };
 
 export const TABLES: { id: Table; title: string; empty: string }[] = [
   { id: "iso2", title: "Iso game 2", empty: "No game in this browser." },
-  { id: "iso1", title: "Worlds of Iso game and the creation mode", empty: "No world in this browser." },
+  { id: "iso1", title: "Worlds of the creation mode", empty: "No world in this browser." },
   { id: "server", title: "Saved on server", empty: "Nothing on the server." },
 ];
 

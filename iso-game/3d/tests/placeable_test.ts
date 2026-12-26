@@ -3,14 +3,14 @@ import { assert, assertEquals, assertNotEquals } from "@std/assert";
 import { generateWithRetries } from "@iso-engine/generator/building/place.ts";
 import { footprint, footprintSize, placeable, PLACEABLES, variantOf } from "../placeable.ts";
 import { AGE2, AGE3, PLACEABLE_DATA } from "@iso-engine/generator/voxelBuilding/placeable/placeableData.ts";
-import { LOOKS, type MoverLook } from "../moverLooks.ts";
+import { BOATS } from "@iso-engine/generator/voxelBuilding/placeable/placeables/boats.ts";
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 Deno.test("posables : chaque dessin reste dans son emprise, quelles que soient la graine et la rotation", () => {
   const out = new Map<string, number>();
-  // boats are longer than a cell, at the scale of the people: their size is checked in boats_test.ts
-  for (const p of PLACEABLES.filter((p) => !(p.id in LOOKS && LOOKS[p.id as MoverLook].boat))) {
+  // boats are longer than a cell, at the scale of the people
+  for (const p of PLACEABLES.filter((p) => !BOATS.some((b) => b.id === p.id))) {
     const { w, h } = footprintSize(p.id), W = Math.max(1, w), H = Math.max(1, h);
     for (const seed of SEEDS) {
       for (let r = 0; r < 4; r++) {

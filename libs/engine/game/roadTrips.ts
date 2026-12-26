@@ -1,7 +1,7 @@
 /**
  * Where the groups and carts of "Envoyer du monde" are (settlers.ts), from the game time alone: a cart with
  * bundles and a line of walkers leave the camp by the path toward their village or town, reach it, and a cart
- * brings the goods of a village back. Pure; the page draws it (apps/game-3d/web/villageView.ts).
+ * brings the goods of a village back. Pure.
  */
 import { homeOf } from "./fog.ts";
 import { tileKey } from "./graph.ts";

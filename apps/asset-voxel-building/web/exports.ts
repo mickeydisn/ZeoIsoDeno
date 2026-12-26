@@ -106,7 +106,7 @@ export class SingleExports {
     this.busy = true, this.error = "";
     void this.show();
     try {
-      // the 3D game reads the saved edit: the sheet must show the same
+      // the saved edit is what counts: the sheet must show the same
       if (this.app.dirty(id)) await this.app.save();
       if (this.app.dirty(id)) throw new Error("the edit could not be saved (see the status line)");
       const sheet = this.sheet(id);

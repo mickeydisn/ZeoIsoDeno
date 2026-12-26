@@ -9,8 +9,8 @@ import type { SheetRow } from "../web/types.ts";
 const use = await readGameUse(), files = (await readGameReads()).plants.sheets;
 const rows = Object.values(files).flatMap((text) => JSON.parse(text).rows as SheetRow[]);
 
-Deno.test("each game has rows of the app; a row switched off is in none", () => {
-  for (const game of ["game-iso", "game-iso2", "game-3d"] as const) assert(rows.some((r) => gamesOf(use, r).includes(game)), game);
+Deno.test("the game has rows of the app; a row switched off is in none", () => {
+  assert(rows.some((r) => gamesOf(use, r).includes("game-iso2")));
   const used = rows.find((r) => gamesOf(use, r).length)!;
   assertEquals(gamesOf(use, { ...used, off: true }), []);
   assertEquals(gamesOf(use, { label: "vox_nobody" }), []);

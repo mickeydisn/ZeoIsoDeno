@@ -8,13 +8,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { CharacterRig } from "./buildCharacter.ts";
-import type { Pose, Quat, Vec3 } from "./types.ts";
-import { sculptMeshes, skeletonOf } from "./sculpt/load.ts";
-import type { SculptData } from "./sculpt/load.ts";
-import { ASTRONAUT_HEIGHT, ASTRONAUT_PALETTE, ASTRONAUT_SKELETON, buildAstronaut } from "./astronaut.ts";
-import type { AstronautBuild, AstronautContext } from "./astronaut.ts";
-import { MAN } from "./sculpt/man.data.ts";
-import { WOMAN } from "./sculpt/woman.data.ts";
+import type { Pose, Quat } from "./types.ts";
 
 type OutfitItem =
   | "cap"
@@ -71,23 +65,6 @@ export interface SpeciesDef {
   hidePack?: boolean;
   /** Default edge rounding of every part, 0 (blocky) to 1 */
   round?: number;
-  /**
-   * "folk": the base boxes are removed and a sculpted body
-   * (`sculpt`) hangs on the same joints, with the same animations.
-   */
-  body?: "folk" | "built";
-  sculpt?: SculptData;
-  /**
-   * "built": a body drawn by hand (`character/astronaut.ts`) instead of a sculpture. It
-   * gives the skeleton (`skeleton`), the height of the character, and `build`, which
-   * makes the meshes on the joints and a `tick` for what moves by itself (the cape).
-   */
-  build?: (ctx: AstronautContext) => AstronautBuild;
-  height?: number;
-  /** Parts of the sculpture left out. */
-  hide?: string[];
-  /** New base positions of some joints (restored when the species changes) */
-  skeleton?: Record<string, Vec3>;
 }
 
 const seg = (
@@ -542,63 +519,6 @@ for (const [name, def] of Object.entries(HUMANS)) {
   SPECIES[name] = { ...def, kind: "human" };
 }
 
-/** The sculpted characters (`sculpt/`): colours of their roles. */
-const folkPalette = (more: Record<string, string>): Record<string, string> => ({
-  skin: "#c9956c",
-  lips: "#a8604e",
-  hair: "#3a271b",
-  white: "#e9e2d6",
-  iris: "#5b3a22",
-  pupil: "#0c0a09",
-  // the astronaut
-  suit: "#cbc3ae",
-  shell: "#d3cdbc",
-  boot: "#6f4229",
-  sole: "#2f241d",
-  belt: "#5f3f28",
-  accent: "#a04e2a",
-  metal: "#a9a69c",
-  pack: "#c9bd9f",
-  packD: "#a99a78",
-  glove: "#7a4a30",
-  visor: "#cfe0e8",
-  // the people of the first age
-  fur: "#7d5c3e",
-  furB: "#5a4632",
-  bone: "#e2d6bd",
-  ...more,
-});
-
-/** The town's inhabitants (the ones `actors.ts` picks first). */
-export const CITY_FOLK = ["Chasseur", "Cueilleuse", "Ancien", "Tanneuse"];
-/** The player. */
-export const PLAYER_SPECIES = "Astronaute";
-
-const sculpted = (sculpt: SculptData, palette: Record<string, string>, hide: string[] = []): SpeciesDef => ({
-  palette: folkPalette(palette),
-  body: "folk",
-  sculpt,
-  hide,
-  skeleton: skeletonOf(sculpt),
-});
-
-const FOLKS: Record<string, SpeciesDef> = {
-  Astronaute: {
-    palette: folkPalette(ASTRONAUT_PALETTE),
-    body: "built",
-    build: buildAstronaut,
-    skeleton: ASTRONAUT_SKELETON,
-    height: ASTRONAUT_HEIGHT,
-  },
-  Chasseur: sculpted(MAN, {}),
-  Cueilleuse: sculpted(WOMAN, { skin: "#c08a62", lips: "#a5604c", hair: "#2f2018", fur: "#a5835a", furB: "#6b523a" }),
-  Ancien: sculpted(MAN, { skin: "#b88460", hair: "#a39a8c", fur: "#5d5146", furB: "#8a7a64", iris: "#5a6a72" }),
-  Tanneuse: sculpted(WOMAN, { skin: "#d2a07a", hair: "#8a4a26", fur: "#6b4a32", furB: "#a08560", iris: "#4d6a48" }, ["teeth"]),
-};
-for (const [name, def] of Object.entries(FOLKS)) {
-  SPECIES[name] = { ...def, kind: "human", round: 0 };
-}
-
 /** Animals get softly rounded parts by default; humans only a little. */
 export const SPECIES_ROUND = 0.3;
 export const HUMAN_ROUND = 0.1;
@@ -624,17 +544,6 @@ export function createSpecies(
   const defaults = Object.fromEntries(
     EXTRA_JOINTS.map((n) => [n, [...(joints[n].userData.base as number[])]]),
   );
-  /** Base position of every joint, for the species that move the skeleton. */
-  const allBase: Record<string, number[]> = Object.fromEntries(
-    Object.keys(joints).map((n) => [n, [...(joints[n].userData.base as number[])]]),
-  );
-  /** Joints whose base was moved by the current species. */
-  const moved = new Set<string>();
-  /** Base meshes taken off by a "folk" species, and where they hung. */
-  const detached: [THREE.Mesh, THREE.Object3D][] = [];
-  /** What the present species does each frame (the cape), if anything. */
-  let ticker: ((dt: number) => void) | null = null;
-
   /** A mesh of any shape on a joint (or tool group); `add` below is the box version. */
   function addGeo(
     parent: THREE.Object3D,
@@ -674,16 +583,6 @@ export function createSpecies(
   }
 
   function clear() {
-    ticker = null;
-    // give the base body back
-    for (const [m, parent] of detached) parent.add(m);
-    rig.parts.unshift(...detached.map(([m]) => m));
-    detached.length = 0;
-    for (const n of moved) {
-      joints[n].userData.base = [...allBase[n]];
-      joints[n].position.set(allBase[n][0], allBase[n][1], allBase[n][2]);
-    }
-    moved.clear();
     for (const m of added) {
       m.parent?.remove(m);
       m.geometry.dispose();
@@ -877,40 +776,6 @@ export function createSpecies(
     if (d.hideHair) joints.hairF.visible = joints.hairB.visible = false;
     if (d.hidePack) joints.pack.visible = false;
 
-    if (d.body === "folk" || d.body === "built") {
-      // the base astronaut's boxes are taken off (not hidden: the parts panel
-      // would show them again); `clear` puts them back. A hand-built body has its
-      // own tool, so the rigger's stick is taken off too.
-      for (const m of [...rig.parts]) {
-        if (m.userData.species || (d.body === "folk" && m.parent?.name === "stick")) continue;
-        detached.push([m, m.parent!]);
-        m.parent!.remove(m);
-        rig.parts.splice(rig.parts.indexOf(m), 1);
-      }
-      for (const [n, b] of Object.entries(d.skeleton ?? {})) {
-        if (!joints[n]) continue;
-        joints[n].userData.base = [...b];
-        joints[n].position.set(b[0], b[1], b[2]);
-        moved.add(n);
-      }
-      if (d.body === "built" && d.build) {
-        const made = d.build({ joints, stick: rig.stick, palette: getPalette() });
-        for (const m of made.meshes) {
-          m.userData.species = true;
-          added.push(m as THREE.Mesh);
-        }
-        ticker = made.tick;
-      }
-      if (d.sculpt) {
-        for (const m of sculptMeshes(d.sculpt, joints, getPalette(), d.hide)) {
-          joints.hips.parent!.add(m);
-          m.userData.species = true;
-          added.push(m);
-        }
-      }
-      return [...EXTRA_JOINTS, ...moved];
-    }
-
     if (d.ears) {
       ear(joints.earL, -1, d.ears.kind, d.ears.scale, d.ears.role);
       ear(joints.earR, 1, d.ears.kind, d.ears.scale, d.ears.role);
@@ -1012,8 +877,6 @@ export function createSpecies(
   return {
     apply,
     decorate,
-    /** Moves what moves by itself (the cape); call it each frame, after the animation. */
-    tick: (dt: number) => ticker?.(dt),
     names: Object.keys(SPECIES),
     kindOf: (n: string) =>
       SPECIES[n]?.kind ?? (n === "Human" ? "human" : "animal"),

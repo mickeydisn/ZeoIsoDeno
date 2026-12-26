@@ -110,8 +110,7 @@
       "why": "Une structure propre (qui importe quoi) garde le code facile à changer quand le jeu grandit. C'est le travail du skill de structure.",
       "state": "Les tests de structure passent sans exception. Restent les apps qui importent le jeu en direct et la lecture des configs par les tests.",
       "ideas": [
-        "Une étape par séance, tests verts à chaque fois.",
-        "Trancher le sort de apps/other-tools (gardé pour l'instant)."
+        "Une étape par séance, tests verts à chaque fois."
       ],
       "nextStep": "Faire lire les vraies configs par le store dans un premier groupe de tests.",
       "where": [

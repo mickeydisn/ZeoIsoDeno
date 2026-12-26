@@ -86,7 +86,7 @@ export class GameIso extends PlayController {
       quickBar: false,
       pathKey: () => hud?.togglePaths(),
       // the sound files are those of the 3D game, asked of the server
-      sounds: () => readSounds("/game-3d", () => new Worker(new URL("./soundWorker.ts", import.meta.url), { type: "module" })),
+      sounds: () => readSounds("/game-iso2", () => new Worker(new URL("./soundWorker.ts", import.meta.url), { type: "module" })),
       bodies: [{ id: "Astronaute", name: "Astronaute" }],
     });
     this.client = client;
