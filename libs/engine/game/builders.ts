@@ -17,8 +17,11 @@ const wantedOf = (p: Placed) => p.due ?? p.rise?.due;
 /** How far (tiles, straight line) a builder goes when no path leads there. */
 const HAUL_REACH = 40;
 
+/** May `cit` go to `site` to bring it something? (near enough, or a path from its home; siteStatus.ts says the same) */
+export const haulerReaches = (c: Ctx, cit: Citizen, site: Placed): boolean => distance(cit, centerOf(site)) <= HAUL_REACH || !!routeBetween(c, cit.home, site.id);
+
 /** Pieces of `item` the builders already carry to this site, or are going to fetch. */
-function coming(c: Ctx, site: number, item: string): number {
+export function coming(c: Ctx, site: number, item: string): number {
   const load = carryOf(c.s, c.rules);
   let n = 0;
   for (const z of c.s.citizens) {
@@ -29,7 +32,7 @@ function coming(c: Ctx, site: number, item: string): number {
   return n;
 }
 
-const depotsOf = (c: Ctx) => c.s.placed.filter((p) => p.built && c.rules.builds.find((b) => b.id === p.build)?.role === "depot");
+export const depotsOf = (c: Ctx) => c.s.placed.filter((p) => p.built && c.rules.builds.find((b) => b.id === p.build)?.role === "depot");
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** A jobless citizen looks for a building that waits for pieces a reserve holds. True: it went. */
@@ -39,7 +42,7 @@ export function findHaul(c: Ctx, cit: Citizen): boolean {
   const here = { x: cit.x, y: cit.y };
   sites.sort((a, b) => distance(here, centerOf(a)) - distance(here, centerOf(b)));
   for (const site of sites) {
-    if (distance(here, centerOf(site)) > HAUL_REACH && !routeBetween(c, cit.home, site.id)) continue;
+    if (!haulerReaches(c, cit, site)) continue;
     for (const st of wantedOf(site)!) {
       if (st.n <= coming(c, site.id, st.id)) continue;
       const from = depotsOf(c).filter((d) => amountOf(d.store, st.id) > 0).sort((a, b) => distance(here, centerOf(a)) - distance(here, centerOf(b)))[0];

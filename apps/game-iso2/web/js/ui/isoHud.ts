@@ -94,6 +94,7 @@ export class IsoHud implements HudFace {
     this.messages = new Messages(rules, say);
     this.bag = new BagDialog(this.frames, rules, say, on, () => this.building.id);
     this.building = new BuildingDialog(this.frames, rules, say, on);
+    this.building.onBuilt = (id) => this.openDepot(id);
     this.journal = new QuestDialog(this.frames, rules, say);
     this.grow = new GrowDialog(this.frames, rules, say, on);
     this.queue = new CraftQueue(rules, (i) => on.cancel(i));
@@ -327,11 +328,18 @@ export class IsoHud implements HudFace {
   closeFlows(): void {
     if (this.town.tab === "production") this.frames.close("city");
   }
+  /** A click on a building site opens its window (controls.ts). */
+  readonly opensSites = true;
   openDepot(id: number): void {
     const p = this.state?.placed.find((q) => q.id === id);
     if (p?.built && this.rules.builds.find((b) => b.id === p.build)?.townHall) {
       this.closePanel();
       return this.openTown("apercu");
+    }
+    // a site not built yet, simple or composed: the window of the site
+    if (p && !p.built && !p.part && !this.rules.builds.find((b) => b.id === p.build)?.salvage) {
+      this.grow.close();
+      return this.building.open(id);
     }
     if (p && this.rules.builds.find((b) => b.id === p.build)?.grows) {
       this.building.close();

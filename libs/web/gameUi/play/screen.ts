@@ -18,7 +18,7 @@ import type { GameScene, Pinned } from "./scene.ts";
 /** The part of the hud the controller speaks to. */
 export type HudView = Pick<
   Hud,
-  | "aimTool" | "closePanel" | "closeTop" | "holding" | "message" | "openDepot" | "prompt" | "render"
+  | "aimTool" | "closePanel" | "closeTop" | "holding" | "message" | "openDepot" | "opensSites" | "prompt" | "render"
   | "setHotbar" | "setTool" | "tip" | "toggleBuilds" | "toggleFlows" | "toggleHelp" | "toggleJournal" | "togglePanel"
 >;
 

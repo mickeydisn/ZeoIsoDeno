@@ -9,7 +9,7 @@ import type { PlantSeen } from "./scene.ts";
 
 /** Work on a site is sent this often (seconds). */
 const WORK_EVERY = 0.1;
-/** Held longer than this (seconds) on a workshop the hands can help, a click is no more a click: its window stays shut. */
+/** Held longer than this (seconds) on a site, or on a workshop the hands can help, a click is no more a click: its window stays shut. */
 const HOLD = 0.3;
 
 export class Gather {
@@ -19,6 +19,8 @@ export class Gather {
   working: number | null = null;
   /** The workshop under the held button, and for how long; its window opens if the button is let go before HOLD. */
   private lent: { id: number; t: number; sent: number } | null = null;
+  /** The site under the held button, and for how long: let go before HOLD, its window opens and no work was sent. */
+  private tap: { id: number; t: number } | null = null;
   /** Gestures of the held click so far. */
   private row = 0;
   private held = 0;
@@ -29,6 +31,13 @@ export class Gather {
   release(): void {
     this.holding = false;
     this.working = null;
+    this.tap = null;
+  }
+
+  /** The button goes down on a site that has a window: its work waits HOLD, to tell a click from a hold. */
+  pressSite(id: number): void {
+    this.tap = { id, t: 0 };
+    this.workT = 0;
   }
 
   /** The button goes down on a building that has a window. True: the hands may help it, what it does is known when it is let go. */
@@ -41,8 +50,10 @@ export class Gather {
 
   /** The button is let go: the building whose window it opens, when it was a mere click. */
   clicked(): number | null {
-    const l = this.lent;
+    const l = this.lent, tap = this.tap;
     this.lent = null;
+    this.tap = null;
+    if (tap && tap.t < HOLD) return tap.id;
     if (l && l.t >= HOLD) this.play.screen.hud.holding(null);
     return l && l.t < HOLD ? l.id : null;
   }
@@ -88,13 +99,14 @@ export class Gather {
 
   /** Each frame: the work on the held site goes on. */
   build(dt: number, s: GameSession): void {
+    if (this.tap) this.tap.t += dt;
     const p = this.working === null ? null : this.reachable(this.working);
     if (!p) {
       this.working = null;
       return;
     }
     this.workT += dt;
-    if (this.workT < WORK_EVERY) return;
+    if (this.workT < WORK_EVERY || this.tap && this.tap.t < HOLD) return;
     s.dispatch({ type: "work", id: p.id, dt: this.workT });
     this.workT = 0;
   }

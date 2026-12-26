@@ -1020,6 +1020,8 @@ export type Action =
   | ({ type: "groundBack" } & GroundBack)
   | { type: "harvest"; x: number; y: number; sheet: string; label: string; near?: { x: number; y: number; sheet: string; label: string }[] }
   | { type: "equip"; id: number }
+  /** The bag gives what it can to a building site (siteStatus.ts). */
+  | { type: "siteBring"; id: number }
   /** An improvement that waits for its materials (rise.ts): the bag gives, or it is taken back. */
   | { type: "riseBring"; id: number }
   | { type: "riseCancel"; id: number }

@@ -57,11 +57,17 @@ export interface Tip {
   item: string | null;
   /** More lines: what the building reaches, the places to work. */
   more?: string[];
+  /** `gives` said with a picture for each thing (a page that does not draw them shows `gives`). */
+  goods?: { label: string; list: { id: string; text: string }[] };
+  /** Nothing moves by itself: the lines of `more` say why, in the colour of a warning. */
+  blocked?: boolean;
 }
 
 const MESSAGE_SECONDS = 4;
 
 export class Hud {
+  /** A click on a building site opens its window on this screen. */
+  readonly opensSites?: boolean;
   readonly root = h("div", { class: "jeu-hud", hidden: true });
   private queue = h("div", { class: "jeu-queue", hidden: true });
   private msg = h("div", { class: "jeu-msg" });

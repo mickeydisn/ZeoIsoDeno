@@ -59,9 +59,12 @@ export class AimCard {
     if (key !== this.key) {
       this.key = key;
       this.tip.classList.toggle("far", t.far);
+      this.tip.classList.toggle("blocked", !!t.blocked);
       this.tip.replaceChildren(...[
         t.item ? picture(iconUrl(t.item)) : null,
-        h("div", {}, h("b", {}, t.name), t.gives ? h("span", {}, t.gives) : null, ...(t.more ?? []).map((line) => h("small", {}, line)), t.hint ? h("em", {}, t.hint) : null),
+        h("div", {}, h("b", {}, t.name), t.goods
+          ? h("span", { class: "i2-goods" }, t.goods.label, ...t.goods.list.map((g) => h("span", {}, h("i", { style: { "background-image": `url(${iconUrl(g.id)})` } }), g.text)))
+          : t.gives ? h("span", {}, t.gives) : null, ...(t.more ?? []).map((line) => h("small", {}, line)), t.hint ? h("em", {}, t.hint) : null),
       ].filter((e): e is HTMLElement => !!e));
     }
     // never under the pointer, never out of the window

@@ -11,6 +11,8 @@ import { takesHands } from "@iso-engine/game/handHelp.ts";
 import { harvestRuleFor, nameOf, say, wordOf } from "@iso-engine/game/rules.ts";
 import { feteAsked, feteMinutes } from "@iso-engine/game/street.ts";
 import { missingInput } from "@iso-engine/game/workshops.ts";
+import { amount, lacking, peopleLine, siteMemo, stateLine } from "../build/siteWords.ts";
+import type { SiteStatus } from "@iso-engine/game/siteStatus.ts";
 import type { BuildDef, GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
 import type { Tip } from "../hud.ts";
 import { keyText } from "../keyTexts.ts";
@@ -41,6 +43,9 @@ export class Tips {
   private kept: { key: string; paths: GameSession["state"]["paths"] | null; ids: number[] } = { key: "", paths: null, ids: [] };
   /** How many times the links were searched (tests). */
   linkRuns = 0;
+
+  /** What is said of the site pointed at, asked again only when it changes. */
+  private site = siteMemo();
 
   constructor(private play: PlayContext) {}
 
@@ -106,6 +111,8 @@ export class Tips {
     } else this.dwell += dt;
     const def = rules.builds.find((b) => b.id === p.build)!, more = this.showReach(s.state, rules, def, p.cells, p);
     if (this.dwell < DELAY) return hud.tip(null);
+    const site = this.site(s.state, rules, p);
+    if (site) return this.siteTip(p, def, rules, s.state, site, hud);
     const f = flowsNow(s.state, rules).buildings.find((b) => b.id === p.id);
     const roadRole = def.role === "home" || def.role === "depot" || def.role === "post" || !!def.workshop;
     const noRoad = p.built && roadRole && !touches(p.cells, (c) => !!s.state.paths[tileKey(c.x, c.y)]);
@@ -113,7 +120,7 @@ export class Tips {
     let line = "", hint = say(rules, "ui_take_back");
     if (!p.built) {
       line = siteText(rules, p, s.state);
-      if (def.salvage) hint = ""; // a wreck is not taken back
+      hint = ""; // a wreck: it is not taken back
     }
     else if (def.role === "post" || def.workshop) {
       const item = def.extractor ? nameOf(rules, def.extractor.item) : def.workshop ? nameOf(rules, def.workshop.out[0]?.id ?? "") : "";
@@ -127,6 +134,22 @@ export class Tips {
     } else if (def.houses) line = say(rules, "ui_home", { n: s.state.citizens.filter((z) => z.home === p.id).length, need: bedsOf(s.state, rules, p) || def.houses });
     const { x, y } = this.play.pointer;
     hud.tip({ name: def.name, gives: line, hint, far: !!cause, item: null, more }, x, y);
+  }
+
+  /** A building site: its name, its state, who comes, and the gesture. */
+  private siteTip(p: Placed, def: BuildDef, rules: Rules, s: GameState, st: SiteStatus, hud: HudView): void {
+    const fete = st.state === "fete", lack = fete ? [] : lacking(st), people = peopleLine(rules, st);
+    const { x, y } = this.play.pointer;
+    hud.tip({
+      name: def.name,
+      gives: fete ? siteText(rules, p, s) : stateLine(rules, st),
+      ...(lack.length ? { goods: { label: "Il manque :", list: lack.map((g) => ({ id: g.id, text: amount(rules, g) })) } } : {}),
+      more: people ? [people] : [],
+      hint: hud.opensSites ? "Clic : ouvrir · tiens le clic : bâtir" : "Tiens le clic : bâtir toi-même",
+      far: false,
+      blocked: ["empty", "nobody", "busy", "far", "missing"].includes(st.state),
+      item: null,
+    }, x, y);
   }
 
   /** The tooltip of the aimed plant, after the pointer rested on it. */

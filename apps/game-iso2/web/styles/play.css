@@ -523,3 +523,26 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 .i2-step-brush:hover:not(.off) { background: var(--i2-raised-hover); }
 .i2-step-brush.off { cursor: not-allowed; opacity: .42; }
 .i2-bgroup > .i2-note { text-align: center; white-space: nowrap; }
+
+/* the window of a building site */
+.i2-site { display: flex; flex-direction: column; gap: 9px; padding: 12px 14px 14px; }
+.i2-site-n { font-variant-numeric: tabular-nums; }
+.i2-site-mats { display: flex; flex-direction: column; gap: 6px; }
+.i2-site-mat { display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 5px 13px 5px 8px; border-radius: 12px; background: var(--i2-raised); }
+.i2-site-mat i { flex: none; width: 42px; height: 42px; background: center / contain no-repeat; }
+.i2-site-mat span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.i2-site-mat b { flex: none; font-size: 1.12em; font-variant-numeric: tabular-nums; }
+.i2-site-mat.done b { color: var(--i2-green-light); }
+.i2-site-mat.short b { color: var(--i2-red); }
+.i2-win button.i2-site-give { align-self: stretch; }
+.i2-site-give + .i2-note { margin: -3px 0 0; text-align: center; }
+.i2-site .i2-note, .i2-site-none { margin: 0; }
+.i2-site-who { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.i2-site-none.bad { color: var(--i2-red); }
+.i2-site-down { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+.i2-site-down .why { color: var(--i2-red); }
+.i2-aim .i2-goods { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; }
+.i2-aim .i2-goods > span { display: inline-flex; align-items: center; gap: 3px; }
+.i2-aim .i2-goods, .i2-aim .i2-goods span { color: var(--i2-gold); }
+.i2-aim.blocked small { color: var(--i2-red); }
+.i2-aim .i2-goods i { width: 20px; height: 20px; background: center / contain no-repeat; }

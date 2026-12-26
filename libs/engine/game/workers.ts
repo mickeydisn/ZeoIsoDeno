@@ -116,17 +116,24 @@ function buildersOf(c: Ctx): number {
   return n;
 }
 
+/** How far (tiles, straight line) one goes to build when no path leads there (also read by siteStatus.ts). */
+export const siteReach = (c: Ctx): number => c.rules.settings.lively?.reach ?? (buildersOf(c) > 1 ? HELP_REACH_FAR : HELP_REACH);
+
+/** How many may work at this site at once. */
+export function siteRoom(c: Ctx, p: Placed): number {
+  const def = buildOf(c.rules, p.build);
+  // a great work that waits for its materials or its feast: one person is enough
+  return def?.stages && (waitingStage(def, p) || p.progress >= 0.99) ? 1 : c.rules.settings.lively?.sites ?? 1;
+}
+
 /** A citizen without a job goes to the nearest building site where nobody helps yet (or not enough people, see lively.ts). */
 function findSite(c: Ctx, cit: Citizen) {
   const s = c.s;
-  const lively = c.rules.settings.lively, most = lively?.sites ?? 1;
-  const reach = lively?.reach ?? (buildersOf(c) > 1 ? HELP_REACH_FAR : HELP_REACH);
-  // a great work that waits for its materials or its feast: one person is enough
-  const stopped = (p: Placed) => { const def = buildOf(c.rules, p.build); return !!def?.stages && (waitingStage(def, p) || p.progress >= 0.99); };
+  const reach = siteReach(c);
   let best: { p: Placed; route: Point[] } | null = null;
   let bestLen = Infinity;
   for (const p of s.placed) {
-    if (p.built || p.due || s.citizens.filter((z) => z.at === p.id && (z.phase === "toSite" || z.phase === "build")).length >= (stopped(p) ? 1 : most)) continue;
+    if (p.built || p.due || s.citizens.filter((z) => z.at === p.id && (z.phase === "toSite" || z.phase === "build")).length >= siteRoom(c, p)) continue;
     const to = centerOf(p), here = { x: cit.x, y: cit.y };
     const d = Math.hypot(to.x - here.x, to.y - here.y);
     const linked = routeBetween(c, cit.home, p.id);

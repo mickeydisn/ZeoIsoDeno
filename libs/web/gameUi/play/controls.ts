@@ -73,8 +73,10 @@ export class Controls {
     else if (button === 0) {
       // a held click builds the site under the mouse (on foot: the one at hand), else harvests
       const site = p ?? (top || this.play.aim.plant ? null : this.play.gather.site());
-      if (site) this.play.gather.working = site.id;
-      else this.play.gather.holding = true;
+      if (site) {
+        this.play.gather.working = site.id;
+        if (p && !p.built && this.play.screen.hud.opensSites && this.isSite(p)) this.play.gather.pressSite(p.id);
+      } else this.play.gather.holding = true;
     }
   }
 
@@ -147,6 +149,11 @@ export class Controls {
       player: this.play.scene.player,
       say: (text) => this.play.screen.hud.message(text, "info"),
     };
+  }
+
+  /** A building not built yet (not a wreck to search, not a piece of another): a click opens its window. */
+  private isSite(p: Placed): boolean {
+    return !p.part && !this.play.rules!.builds.find((b) => b.id === p.build)?.salvage;
   }
 
   /** A click on it opens its window. */

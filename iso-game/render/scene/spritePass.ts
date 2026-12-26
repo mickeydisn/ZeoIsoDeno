@@ -19,6 +19,7 @@ import type { Cell, SceneSheets } from "./sheets.ts";
 import { Tints } from "./tints.ts";
 import { depthOf, drawShape, type GrowPicture, type GrowShape } from "../../../libs/web/growEffect/mod.ts";
 import { Growths } from "./growths.ts";
+import { inside, type Patch } from "./patches.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
@@ -31,6 +32,10 @@ const HILL_REACH = 7;
 const HILL_ZOOM = 0.4;
 /** How many tiles in front of a sprite a plant may still cover it. */
 const PLANT_REACH = 5;
+/** A sprite that is not on the screen. */
+const NOWHERE: Patch = { l: 0, t: 0, r: 0, b: 0 };
+/** Room for what grows on a tile, px at zoom 1 round its front corner: beside, above, below. */
+const GROWTH_SIDE = 64, GROWTH_UP = 170, GROWTH_LOW = 8;
 /** Sheet px of a flat ground over the front corner of its tile (a tile is 64), and of its low edges. */
 const FLOOR_PX = 66, FLOOR_LIP = 14;
 /** Alpha of a building with the player behind it, and how fast it comes (per second). */
@@ -38,6 +43,14 @@ const FADED = 0.4, FADE_SPEED = 5;
 
 /** Px of the line round a sprite at zoom 1, and where its shape is drawn (the corners too, for a wider line). */
 const OUTLINE = 1.1, SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const, ROUND = [...SIDES, [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]] as const;
+
+/** Adds a patch to those of a tile; true when the tile had some already. */
+function mark(tiles: Map<number, Set<number>>, key: number, patch: number): boolean {
+  const known = tiles.get(key);
+  if (known) known.add(patch);
+  else tiles.set(key, new Set([patch]));
+  return !!known;
+}
 
 /** The things that stand still and must stay in sight. */
 function* clearOf(list: SceneList) {
@@ -87,15 +100,18 @@ export class SpritePass {
   private order = new Float64Array(4096);
   private count = 0;
   private hills = new Map<number, number[] | null>();
-  private hillsNow = new Set<number>();
+  /** The hills painted again, and far away the patches they are painted in. */
+  private hillsNow = new Map<number, Set<number>>();
   /** The least rise that counts at this zoom, by steps: the known hills are searched again when it changes. */
   private rise = HILL;
   private tints = new Tints();
   private veil = new Veil();
   private growths = new Growths();
   readonly atlas = new Atlas();
-  /** Far away: the tiles whose plants are drawn again, being in front of a sprite. */
-  private before = new Set<number>();
+  /** Far away: the tiles whose plants and walls are drawn again, being in front of a sprite, and in which patches. */
+  private before = new Map<number, Set<number>>();
+  /** Far away: the rectangle of each sprite drawn. */
+  private patches: Patch[] = [];
   /** The lit windows and fires of this picture: the night leaves them their light. */
   readonly glows: Glow[] = [];
   /** Something moves by itself: the next frame is not the same. */
@@ -118,6 +134,7 @@ export class SpritePass {
     this.glows.length = 0;
     this.hillsNow.clear();
     this.before.clear();
+    this.patches.length = 0;
     this.atlas.begin(screen.zoom / SHEET_SCALE, now);
     const rise = Math.max(HILL, Math.ceil(HILL_PX / (LEVEL_PX * screen.zoom) * 4) / 4);
     if (rise !== this.rise) this.rise = rise, this.hills.clear();
@@ -134,7 +151,7 @@ export class SpritePass {
       else if (m.shape === "growth" || m.shape === "site") this.growth(screen, m, now);
       else if (m.shape === "wire") this.next((m.from[0] + m.from[1] + m.to[0] + m.to[1]) / 2, 1).wire = m;
     }
-    for (const key of this.before) this.thingsOf(screen, Math.floor(key / 0x100000) - 0x80000, key % 0x100000 - 0x80000, spot);
+    this.landAgain(screen, spot);
     this.paint(ctx, screen);
   }
 
@@ -163,17 +180,53 @@ export class SpritePass {
     }
   }
 
-  private thingsOf(screen: SceneScreen, x: number, y: number, player: PlayerSpot | undefined): void {
-    const cx = Math.floor(x / LAND_SIDE), cy = Math.floor(y / LAND_SIDE);
-    // else drawn already with its square
-    const things = this.ground.holds(cx, cy) ? this.land.square(cx, cy)?.things ?? [] : [];
-    for (const t of things) if (Math.round(t.x) === x && Math.round(t.y) === y) this.landThing(screen, t, player, true);
+  /** What stands on the tiles before the sprites, from the squares held in pictures (the others are drawn already), in the order of these pictures. */
+  private landAgain(screen: SceneScreen, player: PlayerSpot | undefined): void {
+    const squares = new Map<number, [number, number]>();
+    for (const key of this.before.keys()) {
+      const cx = Math.floor((Math.floor(key / 0x100000) - 0x80000) / LAND_SIDE), cy = Math.floor((key % 0x100000 - 0x80000) / LAND_SIDE);
+      if (this.ground.holds(cx, cy)) squares.set(tileKey(cx, cy), [cx, cy]);
+    }
+    for (const [cx, cy] of [...squares.values()].sort((a, b) => b[0] + b[1] - a[0] - a[1] || a[0] - b[0])) {
+      for (const t of this.land.square(cx, cy)?.things ?? []) {
+        const patches = this.before.get(tileKey(Math.round(t.x), Math.round(t.y))), first = this.count;
+        if (!patches) continue;
+        this.landThing(screen, t, player, true);
+        this.keepInside(first, [...patches].map((i) => this.patches[i]));
+      }
+    }
   }
 
-  /** Marks the tiles in front of a footprint whose plants may cover it. */
-  private plantsBefore(x: number, y: number, w: number, h: number): void {
+  /** Marks the tiles in front of a footprint whose plants may cover it, in its patch. */
+  private plantsBefore(x: number, y: number, w: number, h: number, patch: number): void {
     for (let i = -PLANT_REACH; i < w; i++) {
-      for (let j = -PLANT_REACH; j < h; j++) if ((i < 0 || j < 0) && i - j <= w + 1 && j - i <= h + 1) this.before.add(tileKey(x + i, y + j));
+      for (let j = -PLANT_REACH; j < h; j++) if ((i < 0 || j < 0) && i - j <= w + 1 && j - i <= h + 1) mark(this.before, tileKey(x + i, y + j), patch);
+    }
+  }
+
+  /** The rectangle of the pictures queued since `first`. */
+  private patchSince(first: number): Patch {
+    const p = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
+    for (let i = first; i < this.count; i++) {
+      const j = this.jobs[i];
+      if (j.image) p.l = Math.min(p.l, j.dx), p.t = Math.min(p.t, j.dy), p.r = Math.max(p.r, j.dx + j.dw), p.b = Math.max(p.b, j.dy + j.dh);
+    }
+    return { l: Math.floor(p.l), t: Math.floor(p.t), r: Math.ceil(p.r), b: Math.ceil(p.b) };
+  }
+
+  /** Of the pictures queued since `first`, only what is inside the patches stays. */
+  private keepInside(first: number, patches: Patch[]): void {
+    for (let i = first, end = this.count; i < end; i++) {
+      const { image, sx, sy, sw, sh, dx, dy, dw, dh, alpha } = this.jobs[i], place = this.order[i] - i, kx = sw / dw, ky = sh / dh;
+      const parts = inside({ l: dx, t: dy, r: dx + dw, b: dy + dh }, patches);
+      if (!parts.length) this.jobs[i].dw = 0;
+      parts.forEach((p, k) => {
+        const j = k ? this.next(0, 1) : this.jobs[i];
+        if (k) this.order[this.count - 1] = place + this.count - 1;
+        j.image = image, j.alpha = alpha;
+        j.sx = sx + (p.l - dx) * kx, j.sy = sy + (p.t - dy) * ky, j.sw = (p.r - p.l) * kx, j.sh = (p.b - p.t) * ky;
+        j.dx = p.l, j.dy = p.t, j.dw = p.r - p.l, j.dh = p.b - p.t;
+      });
     }
   }
 
@@ -243,28 +296,31 @@ export class SpritePass {
     }
     if (s.tint) cell = this.tints.of(cell, s.tint);
     const z = this.groundLevel(x, y, s.w, s.h) + liftAt(t, now);
-    const sx = screen.x(x, y), sy = screen.y(x, y, z);
+    const sx = screen.x(x, y), sy = screen.y(x, y, z), first = this.count, patch = this.patches.push(NOWHERE) - 1;
     const alpha = (s.alpha ?? 1) * this.fade(t, cell, x, y, z, player, dt);
     if (s.outline) {
       const line = this.tints.of(cell, s.outline, 1), wide = s.outlineWidth ?? OUTLINE, px = Math.max(wide / OUTLINE, wide * screen.zoom);
       for (const [dx, dy] of s.outlineWidth ? ROUND : SIDES) this.picture(screen, line, sx + dx * px, sy + dy * px, s.w, s.h, x + y + 0.02, alpha, true);
     }
-    const far = s.behind ?? 0;
-    if (this.picture(screen, cell, sx, sy, s.w, s.h, x + y + far, alpha, true)) {
-      if (this.ground.far) this.plantsBefore(Math.round(x), Math.round(y), s.w, s.h);
-      for (let i = 0; i < s.w; i++) this.hillsBefore(screen, Math.round(x) + i, Math.round(y), z);
-      for (let j = 1; j < s.h; j++) this.hillsBefore(screen, Math.round(x), Math.round(y) + j, z);
+    const far = s.behind ?? 0, shown = this.picture(screen, cell, sx, sy, s.w, s.h, x + y + far, alpha, true);
+    if (shown) {
+      for (let i = 0; i < s.w; i++) this.hillsBefore(screen, Math.round(x) + i, Math.round(y), z, patch);
+      for (let j = 1; j < s.h; j++) this.hillsBefore(screen, Math.round(x), Math.round(y) + j, z, patch);
     }
     for (const part of over ?? []) {
-      const shown = part.glow ? alpha * night : alpha;
+      const seen = part.glow ? alpha * night : alpha;
       // not every building has something that shines
-      if (shown < 0.02 || (part.glow && !this.sheets.has(part.label))) continue;
+      if (seen < 0.02 || (part.glow && !this.sheets.has(part.label))) continue;
       const top = this.sheets.cell(part.label, part.dir ?? s.dir, part.frame ?? 0);
       if (!top) continue;
       // a part of the whole building (its stock, its lit windows) is cut in strips like it
       const whole = !part.dx && !part.dy, depth = (whole ? x + y : stripDepth(x, y, stripAt(s.w, s.h, part.dx / SX))) + far - 0.02;
-      if (part.glow) this.glow(screen, top, sx, sy, s.w, s.h, shown);
-      this.picture(screen, top, sx + part.dx * screen.zoom, sy + part.dy * screen.zoom, s.w, s.h, depth, shown, whole);
+      if (part.glow) this.glow(screen, top, sx, sy, s.w, s.h, seen);
+      this.picture(screen, top, sx + part.dx * screen.zoom, sy + part.dy * screen.zoom, s.w, s.h, depth, seen, whole);
+    }
+    if (shown && this.ground.far) {
+      this.patches[patch] = this.patchSince(first);
+      this.plantsBefore(Math.round(x), Math.round(y), s.w, s.h, patch);
     }
   }
 
@@ -301,7 +357,13 @@ export class SpritePass {
     if (!shown) return;
     if (shown.moving) this.moving = true;
     // far away the land holds its plants and walls in pictures: those before a tile that changes are drawn again
-    if (this.ground.far) for (const t of shown.plan?.turns ?? []) this.plantsBefore(t.x, t.y, 1, 1);
+    if (this.ground.far) {
+      for (const t of shown.plan?.turns ?? []) {
+        const x = screen.x(t.x, t.y), y = screen.y(t.x, t.y, z), q = screen.zoom;
+        const patch = this.patches.push({ l: Math.floor(x - GROWTH_SIDE * q), t: Math.floor(y - GROWTH_UP * q), r: Math.ceil(x + GROWTH_SIDE * q), b: Math.ceil(y + GROWTH_LOW * q) }) - 1;
+        this.plantsBefore(t.x, t.y, 1, 1, patch);
+      }
+    }
     for (const p of shown.pieces) {
       const x = screen.x(p.x, p.y), y = screen.y(p.x, p.y, z);
       if (p.kind === "picture") {
@@ -394,11 +456,12 @@ export class SpritePass {
   }
 
   /** The hills in front of a thing standing on tile (x, y) at level z. */
-  private hillsBefore(screen: SceneScreen, x: number, y: number, z: number): void {
+  private hillsBefore(screen: SceneScreen, x: number, y: number, z: number, patch: number): void {
     if (screen.zoom < HILL_ZOOM) return;
     for (const key of this.hillsOf(x, y, z) ?? []) {
-      if (this.hillsNow.has(key)) continue;
-      this.hillsNow.add(key);
+      // what stands on it is in the picture of the land: it comes back over it
+      if (this.ground.far) mark(this.before, key, patch);
+      if (mark(this.hillsNow, key, patch)) continue;
       const hx = Math.floor(key / 0x100000) - 0x80000, hy = key % 0x100000 - 0x80000;
       const j = this.next(hx + hy, 0);
       j.image = null;
@@ -446,6 +509,19 @@ export class SpritePass {
     return job;
   }
 
+  /** A hill over the sprites behind it, and over nothing else of the picture of the land. */
+  private hillInside(ctx: Ctx, screen: SceneScreen, x: number, y: number): void {
+    ctx.save();
+    ctx.beginPath();
+    for (const i of this.hillsNow.get(tileKey(x, y)) ?? []) {
+      const { l, t, r, b } = this.patches[i];
+      ctx.rect(l, t, r - l, b - t);
+    }
+    ctx.clip();
+    this.ground.paintOver(ctx, screen, x, y);
+    ctx.restore();
+  }
+
   private paint(ctx: Ctx, screen: SceneScreen): void {
     const order = this.order.subarray(0, this.count).sort();
     let alpha = 1;
@@ -465,9 +541,12 @@ export class SpritePass {
         // a hill in front of what must stay in sight is seen through
         const hill = this.veil.alpha(j.dx, j.dy) < 1 ? HILL_SEEN_THROUGH : 1;
         if (alpha !== hill) ctx.globalAlpha = alpha = hill;
-        this.ground.paintOver(ctx, screen, j.dx, j.dy);
+        if (this.ground.far) this.hillInside(ctx, screen, j.dx, j.dy);
+        else this.ground.paintOver(ctx, screen, j.dx, j.dy);
         continue;
       }
+      // nothing of it is in a patch
+      if (j.dw === 0) continue;
       if (j.alpha !== alpha) ctx.globalAlpha = alpha = j.alpha;
       ctx.drawImage(j.image, j.sx, j.sy, j.sw, j.sh, j.dx, j.dy, j.dw, j.dh);
     }

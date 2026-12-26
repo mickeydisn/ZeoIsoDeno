@@ -28,6 +28,7 @@ import { skillOf, takeSkill } from "./skills.ts";
 // life systems
 import { deletePlan, type LayHooks, savePlan, usePlan, usePrefab } from "./blueprint.ts";
 import { payFromBag } from "./builders.ts";
+import { bringSite } from "./siteStatus.ts";
 import { bringRise, cancelRise, orderRise } from "./rise.ts";
 import { difficultyOf, scaleCost } from "./difficulty.ts";
 import { stepMilestones } from "./milestones.ts";
@@ -260,6 +261,8 @@ function handle(c: Ctx, a: Action) {
       return levelUpAll(c, a.build);
     case "equip":
       return equip(c, a.id);
+    case "siteBring":
+      return bringSite(c, a.id);
     case "riseBring":
       return bringRise(c, a.id);
     case "riseCancel":
