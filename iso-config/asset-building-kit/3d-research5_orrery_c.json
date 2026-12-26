@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing research, ages 5 and 6: orrery, tiles from 24",
+  "pieces": { "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research5_orrery_c_wall_0_0", "keyR": 0, "h": 0 }] }] } },
+  "from": { "kit": "research5_orrery_c" }
+}

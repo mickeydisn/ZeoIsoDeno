@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing research, ages 5 and 6: brain6",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research5_brain_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research5_brain_wall_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research5_brain_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research5_brain_wall_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research5_brain_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research5_brain_wall_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research5_brain_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research5_brain_door_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_brain_door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_brain_door_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_brain_door_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_brain_door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_brain_door_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_brain_door_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_brain_corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_brain_corner_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_brain_corner_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_brain_corner_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_brain_corner_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_brain_corner_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_brain_corner_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_brain_corner_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_brain_corner_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_brain_inner-corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_brain_inner-corner_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_brain_inner-corner_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_brain_inner-corner_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_brain_inner-corner_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_brain_inner-corner_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research5_brain_inner-corner_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research5_brain_inner-corner_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research5_brain_inner-corner_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "research5_brain" }
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing research, ages 5 and 6: sign5",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research5_sign_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research5_sign_wall_0_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "research5_sign" }
+}

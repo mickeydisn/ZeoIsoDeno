@@ -37,6 +37,9 @@ const SITES: Record<string, string[]> = {
   grow_home1: ["hut", "patch", "thing1"], grow_home2: ["cabin2", "lodge2", "hall2", "garden2", "thing2"], grow_home3: ["wing3", "gate3", "house3", "turret3", "thing3"], grow_home4: ["town4", "gate4", "step4", "cafe4", "thing4"],
   grow_research1: ["elder"], grow_research2: ["long"], grow_research3: ["script"], grow_research4: ["wing"],
   grow_craft4: ["hall4", "paper4", "mill4", "canteen4", "forge3", "thing4"],
+  grow_craft5: ["hall5", "foundry5", "gate5", "draw5", "thing5"], grow_home5: ["block5", "brick5", "gate5", "cafe5", "thing5"],
+  grow_craft6: ["hall6", "dynamo6", "gate6", "crystal6", "thing6"], grow_home6: ["ring6", "wave6", "gate6", "pods6", "thing6"],
+  grow_research5: ["study5", "press5", "gate5", "lab6", "gadget6"], grow_store5: ["dock5", "cellar5", "gate5", "rack6", "gadget6"],
 };
 
 Deno.test("courts: the names tell the ways, for every growing building there is", () => {
@@ -160,4 +163,11 @@ Deno.test("courts: a trip by rail keeps its load up to the court of the building
   const s = { ...game(), paths: { "0,0": "rail" as const, "1,0": "rail" as const, "3,0": "rail" as const } };
   const at = (...xs: number[]) => loadFactor(s, r, xs.map((x) => ({ x, y: 0 })));
   assertEquals([at(-2, -1, 0, 1, 2), at(0, 1, 2, 3)], [4, 1]);
+});
+
+Deno.test("courts: the squares of ages 5 and 6 are walked all round what stands in their middle", () => {
+  for (const court of ["Turntable", "Plaza", "Loop", "Lagoon", "Orrery", "Depot"]) {
+    const open = Array.from({ length: 25 }, (_, i) => i).filter((i) => isWayTile(`${court}Lone${i}`));
+    assertEquals(open, Array.from({ length: 25 }, (_, i) => i).filter((i) => i % 5 === 0 || i % 5 === 4 || i < 5 || i > 19), court);
+  }
 });

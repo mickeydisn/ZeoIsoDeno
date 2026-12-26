@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters",
+  "style": "lowpoly",
+  "description": "Growing homes, age 6: bubble6",
+  "palette": {},
+  "params": {
+    "of": "home6",
+    "kind": "bubble6",
+    "from": 0,
+    "count": 12
+  }
+}

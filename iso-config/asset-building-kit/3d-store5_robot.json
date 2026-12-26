@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing storage, ages 5 and 6: robot6",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store5_robot_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_robot_wall_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store5_robot_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_robot_wall_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store5_robot_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_robot_wall_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "door": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-store5_robot_door_0_0", "keyR": 0, "h": 0 }] }] }
+  },
+  "from": { "kit": "store5_robot" }
+}

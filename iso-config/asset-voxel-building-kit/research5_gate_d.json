@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters",
+  "style": "lowpoly",
+  "description": "Growing research, ages 5 and 6: gate5, tiles from 36",
+  "palette": {},
+  "params": {
+    "of": "research5",
+    "kind": "gate5",
+    "from": 36,
+    "count": 12
+  }
+}

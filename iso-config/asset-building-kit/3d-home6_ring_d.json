@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing homes, age 6: ring6, tiles from 36",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home6_ring_d_wall_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home6_ring_d_wall_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home6_ring_d_wall_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-home6_ring_d_wall_0_3", "keyR": 0, "h": 3 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home6_ring_d_wall_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home6_ring_d_wall_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home6_ring_d_wall_1_2", "keyR": 0, "h": 2 },
+            { "key": "3d-home6_ring_d_wall_1_3", "keyR": 0, "h": 3 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home6_ring_d_wall_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home6_ring_d_wall_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home6_ring_d_wall_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-home6_ring_d_wall_2_3", "keyR": 0, "h": 3 }
+          ]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home6_ring_d_door_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home6_ring_d_door_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home6_ring_d_door_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-home6_ring_d_door_0_3", "keyR": 0, "h": 3 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home6_ring_d_door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home6_ring_d_door_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home6_ring_d_door_1_2", "keyR": 0, "h": 2 },
+            { "key": "3d-home6_ring_d_door_1_3", "keyR": 0, "h": 3 },
+            { "key": "3d-home6_ring_d_door_1_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home6_ring_d_door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home6_ring_d_door_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home6_ring_d_door_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-home6_ring_d_door_2_3", "keyR": 0, "h": 3 },
+            { "key": "3d-home6_ring_d_door_2_4", "keyR": 0, "h": 4 }
+          ]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home6_ring_d_corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home6_ring_d_corner_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home6_ring_d_corner_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-home6_ring_d_corner_0_3", "keyR": 0, "h": 3 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home6_ring_d_corner_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home6_ring_d_corner_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home6_ring_d_corner_1_2", "keyR": 0, "h": 2 },
+            { "key": "3d-home6_ring_d_corner_1_3", "keyR": 0, "h": 3 },
+            { "key": "3d-home6_ring_d_corner_1_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-home6_ring_d_corner_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-home6_ring_d_corner_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-home6_ring_d_corner_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-home6_ring_d_corner_2_3", "keyR": 0, "h": 3 },
+            { "key": "3d-home6_ring_d_corner_2_4", "keyR": 0, "h": 4 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "home6_ring_d" }
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "quarters",
+  "style": "lowpoly",
+  "description": "Growing storage, ages 5 and 6: depot",
+  "palette": {},
+  "params": {
+    "of": "store5",
+    "kind": "depot",
+    "from": 0,
+    "count": 12
+  }
+}

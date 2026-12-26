@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing works, age 6: gallery6",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft6_gallery_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft6_gallery_wall_0_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "craft6_gallery" }
+}

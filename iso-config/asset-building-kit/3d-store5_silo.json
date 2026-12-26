@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing storage, ages 5 and 6: silo6",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-store5_silo_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_silo_wall_0_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-store5_silo_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-store5_silo_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "door": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-store5_silo_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_silo_door_0_1", "keyR": 0, "h": 1 }] },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store5_silo_door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_silo_door_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store5_silo_door_1_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store5_silo_door_1_3", "keyR": 0, "h": 3 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store5_silo_door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_silo_door_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store5_silo_door_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store5_silo_door_2_3", "keyR": 0, "h": 3 },
+            { "key": "3d-store5_silo_door_2_4", "keyR": 0, "h": 4 }
+          ]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store5_silo_corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_silo_corner_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store5_silo_corner_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store5_silo_corner_0_3", "keyR": 0, "h": 3 },
+            { "key": "3d-store5_silo_corner_0_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store5_silo_corner_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_silo_corner_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store5_silo_corner_1_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store5_silo_corner_1_3", "keyR": 0, "h": 3 },
+            { "key": "3d-store5_silo_corner_1_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store5_silo_corner_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_silo_corner_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store5_silo_corner_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store5_silo_corner_2_3", "keyR": 0, "h": 3 }
+          ]
+        }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store5_silo_inner-corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_silo_inner-corner_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store5_silo_inner-corner_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store5_silo_inner-corner_0_3", "keyR": 0, "h": 3 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store5_silo_inner-corner_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_silo_inner-corner_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store5_silo_inner-corner_1_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store5_silo_inner-corner_1_3", "keyR": 0, "h": 3 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store5_silo_inner-corner_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_silo_inner-corner_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-store5_silo_inner-corner_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-store5_silo_inner-corner_2_3", "keyR": 0, "h": 3 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "store5_silo" }
+}

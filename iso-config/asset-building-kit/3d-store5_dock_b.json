@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing storage, ages 5 and 6: dock5, tiles from 12",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store5_dock_b_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_dock_b_wall_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store5_dock_b_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_dock_b_wall_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store5_dock_b_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_dock_b_wall_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store5_dock_b_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_dock_b_door_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store5_dock_b_door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_dock_b_door_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store5_dock_b_door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_dock_b_door_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store5_dock_b_corner_0_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_dock_b_corner_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store5_dock_b_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_dock_b_corner_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-store5_dock_b_corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-store5_dock_b_corner_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store5_dock_b_inner-corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_dock_b_inner-corner_0_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store5_dock_b_inner-corner_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_dock_b_inner-corner_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-store5_dock_b_inner-corner_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-store5_dock_b_inner-corner_2_1", "keyR": 0, "h": 1 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "store5_dock_b" }
+}

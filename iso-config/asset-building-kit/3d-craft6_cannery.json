@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing works, age 6: cannery6",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-craft6_cannery_wall_0_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft6_cannery_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft6_cannery_wall_1_1", "keyR": 0, "h": 1 }]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-craft6_cannery_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft6_cannery_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft6_cannery_door_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft6_cannery_door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft6_cannery_door_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft6_cannery_door_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft6_cannery_door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft6_cannery_door_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft6_cannery_door_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft6_cannery_corner_0_0", "keyR": 0, "h": 0 }, { "key": "3d-craft6_cannery_corner_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-craft6_cannery_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-craft6_cannery_corner_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft6_cannery_corner_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft6_cannery_corner_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft6_cannery_corner_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft6_cannery_inner-corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft6_cannery_inner-corner_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft6_cannery_inner-corner_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft6_cannery_inner-corner_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft6_cannery_inner-corner_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft6_cannery_inner-corner_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft6_cannery_inner-corner_2_1", "keyR": 0, "h": 1 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "craft6_cannery" }
+}
