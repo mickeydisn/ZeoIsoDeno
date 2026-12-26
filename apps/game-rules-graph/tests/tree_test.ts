@@ -41,7 +41,7 @@ Deno.test("what a tile needs and opens; a node that is no tile lights its resear
 Deno.test("the drawing has each tile and says the parts of a group", () => {
   const svg = treeSvg(scene, { tile: () => undefined, item: () => undefined });
   assertEquals(svg.match(/class="t-tile/g)?.length, scene.tiles.length);
-  for (const word of ["one workshop is enough", "parts are optional", "optional"]) assert(svg.includes(word), word);
+  for (const word of ["parts are optional", "optional"]) assert(svg.includes(word), word);
   assert(!scene.tiles.some((t) => t.role === "must"), "no frame holds a research its group requires");
   assertEquals(wrap("Le camp d’artisans"), ["Le camp", "d’artisans"]);
 });

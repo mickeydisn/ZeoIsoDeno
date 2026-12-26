@@ -7,7 +7,7 @@ import { boxCount, boxOf, choiceCount, frameRole, groupText, isGroup, layoutTree
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { growRoom, heldOf, stepGrow } from "../growing.ts";
 import { ageOf, ancestorsOf, missingBuilds, parentsOf } from "../research.ts";
-import { availableBuilds, checkRules } from "../rules.ts";
+import { availableBuilds, checkRules, openBuilds } from "../rules.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce } from "../state.ts";
 import type { BuildDef, GameState, Placed, Rules, UnlockDef } from "../types.ts";
@@ -19,25 +19,27 @@ const build = (id: string) => rules.builds.find((b) => b.id === id) as BuildDef;
 
 /** The group, its building, what it still needs (from outside its frame), what is only of its group. */
 const ALL: [string, string, string[], string[]][] = [
-  ["camp_recolte", "grow_harvest1", [], []],
+  ["camp_recolte", "grow_harvest1", [], ["gatherer", "stonepicker", "fibrepicker", "rootpicker", "hunter", "trapper", "camp_lin"]],
   ["camp_artisans", "grow_craft1", [], []],
-  ["depot", "grow_store1", [], ["hotte", "pont"]],
-  ["charpente", "grow_home2", [], ["grande_cabane", "toits_goudron", "halle"]],
-  ["cour_artisans", "grow_craft2", [], ["sentier_dame"]],
-  ["ferme", "grow_farm2", [], ["cuisson"]],
-  ["greniers", "grow_store2", [], ["grenier", "brouette", "lampes", "outils_fer"]],
-  ["maconnerie", "grow_stone", ["charpente"], ["entrepot", "charrette", "pont_pierre", "grand_sac"]],
-  ["pan_de_bois", "grow_home3", ["charpente", "poutres"], ["colombages", "batisseurs", "route_pavee"]],
-  ["manufacture", "grow_craft3", [], []],
-  ["magasins_cite", "grow_store4", ["maconnerie"], ["essieux_acier"]],
+  ["depot", "grow_store1", [], []],
+  ["charpente", "grow_home2", ["maison_savoir"], ["grande_cabane", "halle"]],
+  ["cour_artisans", "grow_craft2", [], ["tissage", "four_briques", "mortier", "fosse_goudron", "bas_fourneau"]],
+  ["ferme", "grow_farm2", ["maison_savoir"], ["cuisson", "fumage", "semailles", "moisson", "elevage", "bergerie", "poulailler", "ecurie"]],
+  ["greniers", "grow_store2", ["maison_savoir"], ["grenier", "lampes"]],
+  ["maconnerie", "grow_stone", ["charpente", "grand_scriptorium"], ["entrepot"]],
+  ["pan_de_bois", "grow_home3", ["charpente", "poutres"], ["colombages"]],
+  ["manufacture", "grow_craft3", [], ["four_cuivre", "ecritoire", "forge_clous", "poutres", "pain"]],
+  ["magasins_cite", "grow_store4", ["maconnerie", "academie"], []],
   ["ateliers_cite", "grow_craft4", ["manufacture"], ["lavoir_sable", "saunerie", "verrerie", "acier", "moulin_vent"]],
-  ["academie", "grow_research4", ["grand_scriptorium"], ["besace"]],
+  ["academie", "grow_research4", ["grand_scriptorium"], []],
 ];
+/** Those with nothing optional left: what only served the whole city is in no quarter. */
+const EMPTY = ["depot", "magasins_cite", "academie"];
 /** Those made of workshops. */
 const GROUPS = ALL.filter(([id]) => ["camp_recolte", "camp_artisans", "cour_artisans", "ferme", "manufacture"].includes(id));
 
 /** Everything drawn in the frame of a group but the big research. */
-const framed = (id: string) => layoutTree(rules).nodes.filter((n) => n.frame === id && n.id !== id && !n.build).map((n) => n.id);
+const framed = (id: string) => layoutTree(rules).nodes.filter((n) => n.frame === id && n.id !== id && !n.build && !unlock(n.id).start).map((n) => n.id);
 /** All that a research surely has before it, and nothing more. */
 const before = (id: string) => [...ancestorsOf(rules, unlock(id))].filter((x) => id !== "manufacture" || !framed(id).includes(x));
 
@@ -45,13 +47,13 @@ Deno.test("a group needs what comes from outside its frame only; its own researc
   assertEquals(problems, []);
   for (const [id, b, needs, group] of ALL) {
     const u = unlock(id);
-    assert(isGroup(u), id);
+    assertEquals(isGroup(u), !EMPTY.includes(id) || !!u.needsAny, id);
     assertEquals([u.needs ?? [], u.group ?? [], u.effects.builds], [needs, group, [b]], id);
     for (const x of group) assert(ageOf(rules, unlock(x)) === ageOf(rules, u), `${id}: ${x}`);
     // neither before it, nor in its parents (one workshop of the manufacture is still asked)
     if (id !== "manufacture") for (const x of framed(id)) assert(!ancestorsOf(rules, u).has(x) && !parentsOf(rules, u).includes(x), `${id}: ${x}`);
   }
-  assertEquals(rules.unlocks.filter(isGroup).map((u) => u.id).sort(), ALL.map(([id]) => id).sort());
+  assertEquals(rules.unlocks.filter(isGroup).map((u) => u.id).sort(), ALL.map(([id]) => id).filter((id) => !EMPTY.includes(id)).sort());
 });
 
 /** A game where only what a group must have is known; the manufacture has one workshop. */
@@ -65,7 +67,8 @@ Deno.test("every group is researched, offered and grown to its full size with no
     const s = bare(id), g = build(b).grows!;
     assertEquals(framed(id).filter((x) => s.unlocks.includes(x)), id === "manufacture" ? ["four_cuivre"] : [], id);
     assertEquals(reduce(s, { type: "research", unlock: id }, rules).state.research?.unlock, id);
-    s.unlocks.push(id);
+    // the researches of single big pieces can always be had: they stand behind their quarter alone
+    s.unlocks.push(id, ...rules.unlocks.filter((u) => u.id.startsWith("piece_")).map((u) => u.id));
     assert(availableBuilds(s, rules).some((x) => x.id === b), b);
     assert(g.tiers, `${b}: tiers kept`);
     // any order fills it: always the first kind that may come, then always the last one
@@ -92,7 +95,8 @@ Deno.test("what a group's building and its free pieces cost can be made without 
       const by = rules.unlocks.find((u) => u.effects.builds?.includes(m.id));
       if (by) s.unlocks.push(by.id, ...ancestorsOf(rules, by));
     }
-    const open = new Set(availableBuilds(s, rules).map((x) => x.id)), made = (item: string) => {
+    // a hidden single is had as a piece of a composed building
+    const open = new Set(openBuilds(s, rules).map((x) => x.id)), made = (item: string) => {
       const shops = rules.builds.filter((x) => x.workshop?.out.some((o) => o.id === item) && !x.tableOf);
       return !shops.length || rules.recipes.some((r) => r.out.id === item && !r.needs) || shops.some((x) => open.has(x.id));
     };
@@ -101,9 +105,9 @@ Deno.test("what a group's building and its free pieces cost can be made without 
 });
 
 Deno.test("in the real game each family is placed and grown with a free piece, a closed one waits for its research", () => {
-  for (const [id, b, free, shut, by] of [["greniers", "grow_store2", "reserve", "granary", "grenier"], ["charpente", "grow_home2", "cabin2", "lodge2", "grande_cabane"], ["ferme", "grow_farm2", "garden", "kitchen", "cuisson"], ["academie", "grow_research4", "wing", "scope", "observatoire"], ["ateliers_cite", "grow_craft4", "paper4", "steel4", "acier"]]) {
+  for (const [id, b, free, shut, by] of [["greniers", "grow_store2", "reserve", "granary", "grenier"], ["charpente", "grow_home2", "cabin2", "lodge2", "grande_cabane"], ["ferme", "grow_farm2", "garden", "kitchen", "cuisson"], ["academie", "grow_research4", "wing", "scope", "piece_scope"], ["ateliers_cite", "grow_craft4", "paper4", "steel4", "acier"]]) {
     const t = game(ageOf(rules, unlock(id)));
-    t.s.unlocks = [...before(id), id];
+    t.s.unlocks = [...before(id), id, ...rules.unlocks.filter((u) => u.id.startsWith("piece_") && u.id !== by).map((u) => u.id)];
     const at = t.put(b, 0, 0);
     t.finish(at);
     t.at(at).level = 3;
@@ -111,6 +115,7 @@ Deno.test("in the real game each family is placed and grown with a free piece, a
     // the free piece first, then whatever may come, until the closed one has its place
     for (let i = 0; i < 6; i++) {
       const next = growRoom(build(b).grows!, t.at(at).grow!.done, [], t.s.unlocks).next;
+      if (!next.length) break;
       t.order(at, n() < 1 && next.includes(free) ? free : next[i % next.length]);
     }
     assert(n() >= 1, b);
@@ -125,22 +130,22 @@ Deno.test("in the real game each family is placed and grown with a free piece, a
 
 Deno.test("a piece is closed by the research of its single building, in every building that grows it", () => {
   const PIECES: Record<string, string> = {
-    lodge2: "grande_cabane", hall2: "halle", house3: "colombages", granary: "grenier", lamp: "lampes",
-    timber: "entrepot", strong: "entrepot", barn: "entrepot", market: "verrerie", salt: "verrerie", ware: "acier", scope: "observatoire",
+    lodge2: "grande_cabane", hall2: "piece_hall2", house3: "colombages", granary: "grenier", loft: "piece_loft", lamp: "lampes",
+    timber: "entrepot", strong: "piece_strong", barn: "piece_barn", market: "piece_market", salt: "piece_salt", ware: "piece_ware", scope: "piece_scope",
   };
-  const gated = new Map(rules.unlocks.flatMap((u) => (u.effects.builds ?? []).map((b) => [b, u.id] as const)));
+  const gated = new Map(rules.unlocks.filter((u) => !u.start).flatMap((u) => (u.effects.builds ?? []).map((b) => [b, u.id] as const)));
   for (const b of rules.builds.filter((x) => x.grows && !x.hidden)) {
     for (const k of b.grows!.kinds) {
       const work = k.gives?.work?.build;
-      if (k.id in PIECES) assertEquals(k.unlock, PIECES[k.id], `${b.id} ${k.id}`);
+      if (k.id in PIECES && !(k.id === "loft" && b.id.startsWith("grow_research"))) assertEquals(k.unlock, PIECES[k.id], `${b.id} ${k.id}`);
       if (work && gated.has(work)) assertEquals(k.unlock, gated.get(work), `${b.id} ${k.id}`);
       // courts and the first piece are never closed
       if (k.target === "FP" || b.grows!.first === k.id) assertEquals(k.unlock, undefined, `${b.id} ${k.id}`);
     }
   }
   // the tall granary is a granary; the scriptorium's loft of the same name is not
-  for (const b of ["grow_store2", "grow_stone", "grow_store4"]) assertEquals(build(b).grows!.kinds.find((k) => k.id === "loft")!.unlock, "grenier");
-  assertEquals(build("grow_research3").grows!.kinds.find((k) => k.id === "loft")!.unlock, undefined);
+  for (const b of ["grow_store2", "grow_stone", "grow_store4"]) assertEquals(build(b).grows!.kinds.find((k) => k.id === "loft")!.unlock, "piece_loft");
+  assertEquals(build("grow_research3").grows!.kinds.find((k) => k.id === "loft")!.unlock, "piece_scrolls");
 });
 
 /** A building with closed pieces, from a save where nothing closed them. */
@@ -178,25 +183,19 @@ Deno.test("an order that already holds a closed piece goes on: it is not dropped
   assertEquals(refused(run([{ kind: "granary", n: 1 }])), []);
 });
 
-Deno.test("one workshop is enough where none is there from the start; elsewhere nothing is asked", () => {
+Deno.test("no single workshop is asked any more: the researches of a group are a choice, a need outside still stops it", () => {
   const s = newGame(rules);
   s.age = 3;
   s.unlocks = [];
+  assertEquals(rules.unlocks.filter((u) => u.needsAny).map((u) => u.id), ["camp_artisans", "greniers"]); // their single buildings stay placed alone
   const u = unlock("manufacture"), box = boxOf(rules, u)!;
-  assertEquals(missingBuilds(s, rules, u), u.needsBuilds);
-  assert(groupText(s, rules, u, box).startsWith("Un seul atelier suffit"));
-  s.unlocks = ["four_cuivre"];
   assertEquals(missingBuilds(s, rules, u), []);
-  // without `needsAny`, all of them as before
-  assertEquals(missingBuilds(s, rules, { ...u, needsAny: undefined }).length, u.needsBuilds!.length - 1);
   assertEquals(reduce(s, { type: "research", unlock: "manufacture" }, rules).state.research?.unlock, "manufacture");
-  assertEquals(boxCount(s, u, box), { done: 1, total: 1 });
   assertEquals(groupText(s, rules, u, box), "Tu peux l’ouvrir tout de suite. Chaque recherche du groupe ajoute ses morceaux.");
-  // the farm: none of its researches is asked
-  assertEquals(reduce({ ...s, unlocks: [] }, { type: "research", unlock: "ferme" }, rules).state.research?.unlock, "ferme");
+  assertEquals(choiceCount(s, box), { done: 0, total: 5 });
   // what is optional counts as a choice, never as a condition
   const store = unlock("greniers"), in_ = boxOf(rules, store)!;
-  assertEquals([boxCount({ ...s, unlocks: [] }, store, in_), choiceCount({ ...s, unlocks: ["brouette"] }, in_)], [{ done: 1, total: 1 }, { done: 1, total: 4 }]);
+  assertEquals([boxCount({ ...s, unlocks: [] }, store, in_), choiceCount({ ...s, unlocks: ["lampes"] }, in_)], [{ done: 1, total: 1 }, { done: 1, total: 2 }]);
   // a real need outside the frame still stops it
   const wall = reduce({ ...s, unlocks: [] }, { type: "research", unlock: "maconnerie" }, rules);
   assert(wall.events.some((e) => e.type === "refused" && e.reason === "needs_first"));
@@ -215,12 +214,12 @@ Deno.test("a group list is checked: it must exist, and nothing is both optional 
 Deno.test("the tree says each tile's part in a group", () => {
   const roles = new Map(layoutTree(rules).nodes.map((n) => [n.id, frameRole(rules, n)]));
   for (const [id] of ALL) {
-    assertEquals(roles.get(id), id === "manufacture" ? "one" : "free", id);
+    assertEquals(roles.get(id), EMPTY.includes(id) ? undefined : "free", id);
     for (const x of framed(id)) assertEquals(roles.get(x), "any", x);
   }
   // the upgrades and the lone researches are in no frame
   for (const x of ["grands_gestes", "jardins", "paysagistes", "observatoire", "beffroi"]) assertEquals(roles.get(x), undefined, x);
-  assertEquals([framed("cite_pierre"), framed("magasins_cite"), framed("ateliers_cite").sort()], [[], ["essieux_acier"], ["acier", "lavoir_sable", "moulin_vent", "saunerie", "verrerie"]]);
+  assertEquals([framed("cite_pierre"), framed("magasins_cite"), framed("ateliers_cite").sort()], [[], [], ["acier", "lavoir_sable", "moulin_vent", "saunerie", "verrerie"]]);
 });
 
 /** The most units: the parts with no work and the working kinds among `trades`, one unit at a time. */

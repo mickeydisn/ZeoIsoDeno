@@ -16,7 +16,7 @@ const piece = (id: string) => files[`morceau-${id}`] as Morceau;
 Deno.test("every piece is playable, and every age has music by day, by night and in the rain", () => {
   for (const p of pieces) assertEquals(pieceProblems(p, names), [], p.id);
   for (const n of names) if (n.startsWith("ins-")) assertEquals(soundProblems(files[n]), [], n);
-  for (let age = 1; age <= 10; age++) {
+  for (let age = 1; age <= 8; age++) {
     for (const m of ["jour", "nuit", "pluie"] as const) assert(piecesFor(pieces, age, m).some((p) => p.moment === m), `age ${age}, ${m}`);
   }
 });

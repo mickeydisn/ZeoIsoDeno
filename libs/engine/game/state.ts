@@ -33,7 +33,7 @@ import { searchSpot } from "./outings.ts";
 import { answerVisit, declineVisit } from "./visits.ts";
 import { updateObjectives } from "./objectives.ts";
 import { gesture } from "./tools.ts";
-import { availableBuilds, buildOf, say } from "./rules.ts";
+import { availableBuilds, buildOf, openBuilds, say } from "./rules.ts";
 import { bestCrew } from "./jobs.ts";
 // machines
 import { levelUp, levelUpAll, reconvert, upgrade } from "./upgrade.ts";
@@ -43,7 +43,7 @@ import { paths } from "./paths.ts";
 import { embark, land } from "./sailing.ts";
 import { railAction } from "./trainActions.ts";
 import { moveMonument } from "./move.ts";
-import { research, restudy, stopResearch, study, unstudy } from "./research.ts";
+import { research, restudy, stopResearch, study, unstudy, knowStart } from "./research.ts";
 import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts";
 
 export { lessonColour, researchStatus, STUDY_LINE } from "./research.ts";
@@ -60,7 +60,7 @@ import { deposit, take } from "./state/depot.ts";
 import { harvest } from "./state/harvest.ts";
 import { tick } from "./state/time.ts";
 
-export const STATE_VERSION = 9;
+export const STATE_VERSION = 11;
 
 export interface NewGameOptions {
   seed?: number;
@@ -78,6 +78,7 @@ export interface NewGameOptions {
 
 export function newGame(rules: Rules, options: NewGameOptions = {}): GameState {
   const state = freshState(rules, options);
+  knowStart(state, rules);
   if (fogOn(rules) && options.start) state.home = { ...options.start }; // the camp of the World systems
   if (options.difficulty) state.difficulty = options.difficulty;
   // the wreck (the capsule) beside the player: a free site that is searched, then gone
@@ -282,7 +283,7 @@ function handle(c: Ctx, a: Action) {
     case "search":
       return searchSpot(c, a.n);
     case "upgrade": // machines
-      return upgrade(c, a.id, a.build, a.cells, (id) => availableBuilds(c.s, c.rules).some((b) => b.id === id));
+      return upgrade(c, a.id, a.build, a.cells, (id) => openBuilds(c.s, c.rules).some((b) => b.id === id));
     case "growth":
       if (a.on) delete c.s.noGrowth;
       else c.s.noGrowth = true;
@@ -290,7 +291,7 @@ function handle(c: Ctx, a: Action) {
     case "city":
       return answerCity(c, a.give);
     case "reconvert":
-      return reconvert(c, a.id, a.into, a.cells, (id) => availableBuilds(c.s, c.rules).some((b) => b.id === id));
+      return reconvert(c, a.id, a.into, a.cells, (id) => openBuilds(c.s, c.rules).some((b) => b.id === id));
     // life systems
     case "difficulty": {
       const d = c.rules.difficulties?.find((x) => x.id === a.id);

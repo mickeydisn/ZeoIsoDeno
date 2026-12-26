@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The cards that make a building better (its level, what it may become, the tool of its post) and the one that takes it down. */
 import { dismantleWhy, refundOf } from "@iso-engine/game/takeDown.ts";
-import { availableBuilds, say } from "@iso-engine/game/rules.ts";
+import { openBuilds, say } from "@iso-engine/game/rules.ts";
 import { standingLevel } from "@iso-engine/game/levels.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { postOffer } from "@iso-engine/game/tools.ts";
@@ -41,7 +41,7 @@ export function improvements(v: Win, q: Placed, name = "", age?: number): { card
   }
   const changes = q.built ? actionsOf(s, rules, q.id).filter((a) => a.action === "upgrade" || a.action === "reconvert") : [];
   // a composed building it may become is offered once it is open
-  const open = new Set(changes.length ? availableBuilds(s, rules).map((b) => b.id) : []);
+  const open = new Set(changes.length ? openBuilds(s, rules).map((b) => b.id) : []);
   for (const a of changes) {
     const into = rules.builds.find((b) => b.id === a.build);
     if (!into || into.grows && !open.has(into.id)) continue;

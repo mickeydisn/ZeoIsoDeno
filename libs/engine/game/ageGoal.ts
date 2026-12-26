@@ -8,7 +8,7 @@ import { chain, type ChainResult } from "./chain.ts";
 import { difficultyOf, scaleCost } from "./difficulty.ts";
 import { count, missing } from "./inventory.ts";
 import { ancestorsOf, missingBuilds, waitsAge } from "./research.ts";
-import { availableBuilds, buildOf, nameOf, unlockOf } from "./rules.ts";
+import { availableBuilds, buildOf, monumentsOf, nameOf, unlockOf } from "./rules.ts";
 import type { BuildDef, GameState, Placed, Rules, Stack, UnlockDef } from "./types.ts";
 
 export type NeededState = "done" | "running" | "line" | "startable" | "waiting";
@@ -58,10 +58,12 @@ export interface AgeGoal {
   resources: NeededItem[];
 }
 
-/** The monument of the next age, or the launch pad after the last one; none: nothing more to reach. */
+/** A monument of the next age still to build, or the launch pad after the last one; none: nothing more to reach. */
 export function goalBuild(s: GameState, rules: Rules): BuildDef | undefined {
   if (s.ended || s.planet) return undefined;
-  return rules.builds.find((b) => b.ageUp === s.age + 1) ?? rules.builds.find((b) => b.role === "launchpad");
+  const next = monumentsOf(rules, s.age + 1);
+  const built = (b: BuildDef) => s.placed.some((p) => p.built && p.build === b.id);
+  return next.find((b) => !built(b)) ?? next[0] ?? rules.builds.find((b) => b.role === "launchpad");
 }
 
 /** The researches that must be done to do `target`, itself last: only one of those a `needsAny` lets choose. */
@@ -72,7 +74,7 @@ export function researchesFor(s: GameState, rules: Rules, target: UnlockDef): Un
   const cost = (u: UnlockDef) => s.unlocks.includes(u.id) ? 0 : s.research?.unlock === u.id || s.studies.includes(u.id) ? 1
     : 2 + [...ancestorsOf(rules, u)].filter((id) => !s.unlocks.includes(id)).length;
   const walk = (u: UnlockDef) => {
-    if (seen.has(u.id)) return;
+    if (seen.has(u.id) || u.start) return; // what is known from the start is no research to do
     seen.add(u.id);
     for (const id of u.needs ?? []) {
       const need = unlockOf(rules, id);
@@ -161,8 +163,9 @@ function neededItems(s: GameState, rules: Rules, def: BuildDef, p: Placed | unde
   });
 }
 
-export function ageGoal(s: GameState, rules: Rules): AgeGoal | null {
-  const def = goalBuild(s, rules);
+/** `of`: another monument of the same age than the one to do now (`monumentsOf`). */
+export function ageGoal(s: GameState, rules: Rules, of?: BuildDef): AgeGoal | null {
+  const def = of ?? goalBuild(s, rules);
   if (!def) return null;
   const p = s.placed.find((q) => q.build === def.id && !q.part);
   const open = availableBuilds(s, rules).some((b) => b.id === def.id);

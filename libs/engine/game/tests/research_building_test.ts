@@ -31,7 +31,7 @@ Deno.test("each research building orders its first study, then grows to its full
     g.at(id).level = 3;
     const count = () => g.at(id).grow!.done.reduce((n, u) => n + u.n, 0);
     for (let i = 0; count() < d.grows!.max && i < d.grows!.max; i++) {
-      const next = growRoom(d.grows!, g.at(id).grow!.done).next;
+      const next = growRoom(d.grows!, g.at(id).grow!.done, [], g.s.unlocks).next;
       g.order(id, next[i * 5 % next.length]);
     }
     assertEquals(count(), d.grows!.max, `age ${age}: ${g.events.filter((e) => e === "growFailed").length} units with no room`);

@@ -1,5 +1,5 @@
 /**
- * Belts: paths of the kind "strap" (steam, age 6, a quarter as fast) or "belt", directed by the way they were drawn. A belt takes from the
+ * Belts: paths of the kind "strap" (steam, age 5, a quarter as fast) or "belt", directed by the way they were drawn. A belt takes from the
  * building at its first tile (the output of a workshop or mine, a reserve), its pieces ride it (beltLine.ts) and
  * go into the workshops it passes beside and into the building at its last tile, `settings.beltPerMin` pieces a
  * minute at most, with no citizen. An electric belt needs power at one end.
@@ -186,7 +186,7 @@ export function beltState(s: GameState, rules: Rules, belt: Belt, sig = layoutSi
   }
   const split = from ? null : lineBeside(s, belt, 0);
   const join = ends.some((p) => p !== from) ? null : lineBeside(s, belt, 1);
-  // the strap asks for no current: steam comes at age 6, long before any electric network
+  // the strap asks for no current: steam comes at age 5, long before any electric network
   const power = s.paths[first] === "strap" ? 1 : Math.max(powerAt(s, rules, point(first)), powerAt(s, rules, point(last)));
   const { fed, drained } = here;
   const why: Why | null = !from && !split && !fed ? { code: "belt_no_source" } : !to && !join && !drained ? { code: "belt_no_target" } : power <= 0 ? { code: "no_power" } : null;

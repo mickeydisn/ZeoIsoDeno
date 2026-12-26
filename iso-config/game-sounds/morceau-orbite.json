@@ -3,7 +3,7 @@
  "format": 1,
  "id": "morceau-orbite",
  "nom": "Orbite",
- "note": "Âge 10. Plus de rythme : du verre, un grave, des voix très loin.",
+ "note": "Âge 8. Plus de rythme : du verre, un grave, des voix très loin.",
  "sections": 14,
  "mesures": 4,
  "salle": {
@@ -37,7 +37,7 @@
  ],
  "graine": 40,
  "ages": [
-  10
+  8
  ],
  "moment": "jour",
  "couches": [

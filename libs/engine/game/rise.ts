@@ -9,7 +9,7 @@ import { centerOf } from "./graph.ts";
 import { dist, placedOf, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { postOffer } from "./tools.ts";
-import { availableBuilds, buildOf, itemOf } from "./rules.ts";
+import { openBuilds, buildOf, itemOf } from "./rules.ts";
 import { stowList } from "./takeDown.ts";
 import { unused } from "./stats.ts";
 import { levelOf } from "./levels.ts";
@@ -45,7 +45,7 @@ function make(c: Ctx, p: Placed, rise: Rise): Why | null {
   }
   const into = buildOf(rules, rise.into!);
   if (!into || !targets(rules, p, rise.kind).includes(into.id)) return { code: `${rise.kind}_no`, vars: { build: def.name } };
-  if (!availableBuilds(s, rules).some((b) => b.id === into.id)) return { code: "age_low", vars: { build: into.name } };
+  if (!openBuilds(s, rules).some((b) => b.id === into.id)) return { code: "age_low", vars: { build: into.name } };
   try {
     const plot = changeCheck(c, p, into, rise.cells);
     // on a copy first: what the old one gives back must fit somewhere, else nothing happens

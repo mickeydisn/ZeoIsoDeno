@@ -528,6 +528,9 @@ export function growOrder(c: Ctx, id: number, units: { kind: string; n: number }
     const can = growRoom(g, had, merged(rest.slice(0, no.at)), c.s.unlocks, max).next;
     // in the first tier, with one kind only to begin with, it is said so
     const start = can.length === 1 && no.at + had.reduce((n, d) => n + d.n, 0) < (g.tiers?.[0].upTo ?? 0);
+    // nothing may stand there before more pieces are researched: name the first of them
+    const shut = can.length ? undefined : g.kinds.find((k) => k.unlock && !c.s.unlocks.includes(k.unlock));
+    if (shut) throw new Refusal("grow_locked", { name: shut.name, need: unlockOf(c.rules, shut.unlock!)?.name ?? shut.unlock! });
     throw new Refusal(start ? "grow_start" : "grow_ratio", { kinds: can.map((id) => `« ${kindOf(g, id)!.name} »`).join(" ou ") });
   }
   const paid = held ? o!.paid!.slice(0, 1) : [];

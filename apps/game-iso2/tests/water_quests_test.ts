@@ -6,7 +6,7 @@ import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import type { GameState, Rules } from "../../../libs/engine/game/types.ts";
 import { isoRules } from "../web/js/play/isoRules.ts";
 
-Deno.test("a first canal at age 3, a first high bridge at age 5, and the chain goes on", async () => {
+Deno.test("a first canal at age 3, a first high bridge after the lighthouse, and the chain goes on", async () => {
   const base = checkRules(JSON.parse(await readGameText())).rules, rules = isoRules(base), of = (id: string) => rules.objectives.find((o) => o.id === id)!;
   assertEquals(base.objectives.some((o) => o.id === "m_canal"), false);
   for (const [before, id] of [["m_bakery", "m_canal"], ["m_lighthouse", "m_high_bridge"], ["m_viaduct", "m_viaduct_train"]]) {
@@ -26,6 +26,6 @@ Deno.test("a first canal at age 3, a first high bridge at age 5, and the chain g
   assertEquals(progressOf(of("m_high_bridge").when, { decks: { "0,0": 3 } } as unknown as GameState, rules), { have: 1, need: 1 });
   // the age opens with the viaduct built, never with the train; an older save past it does not wait
   assertEquals(rules.ages, base.ages);
-  const train = of("m_viaduct_train").when, at = (more: object) => progressOf(train, { age: 8, done: [], placed: [], ...more } as unknown as GameState, rules).have;
-  assertEquals([at({}), at({ age: 9 }), at({ done: ["m_fil_res"] })], [0, 1, 1]);
+  const train = of("m_viaduct_train").when, at = (more: object) => progressOf(train, { age: 6, done: [], placed: [], ...more } as unknown as GameState, rules).have;
+  assertEquals([at({}), at({ age: 7 }), at({ done: ["m_fil_res"] })], [0, 1, 1]);
 });

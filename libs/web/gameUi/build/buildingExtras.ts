@@ -2,7 +2,7 @@
 /** The part of a building's window for the machines: lines of extrasInfo.ts, upgrade and reconversion. */
 import { postOffer } from "@iso-engine/game/tools.ts";
 import { h } from "../../dom.ts";
-import { availableBuilds, say, wordOf } from "@iso-engine/game/rules.ts";
+import { openBuilds, say, wordOf } from "@iso-engine/game/rules.ts";
 import { catchable, haulOf, headsOf, herdFactor, PAIR } from "@iso-engine/game/herds.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
 import { actionsOf } from "@iso-engine/game/upgrade.ts";
@@ -17,7 +17,7 @@ export function buildingExtras(s: GameState, rules: Rules, p: Placed, act: (a: A
   const lines = extrasLines(s, rules, p).map((t) => h("p", { class: "bx-line" }, t));
   const changes = p.built ? actionsOf(s, rules, p.id).filter((a) => a.action === "upgrade" || a.action === "reconvert") : [];
   // a growing building it may become is offered once it is open
-  const open = new Set(changes.length ? availableBuilds(s, rules).map((b) => b.id) : []), shut = (id?: string) => !open.has(id!) && !!rules.builds.find((b) => b.id === id)?.grows;
+  const open = new Set(changes.length ? openBuilds(s, rules).map((b) => b.id) : []), shut = (id?: string) => !open.has(id!) && !!rules.builds.find((b) => b.id === id)?.grows;
   const buttons = changes.filter((a) => !shut(a.build)).map((a) => {
     const name = rules.builds.find((b) => b.id === a.build)?.name ?? a.build!;
     const cost = (a.cost ?? []).map((c) => `${c.n} ${wordOf(rules, c.id)}`).join(", ") || "gratuit";

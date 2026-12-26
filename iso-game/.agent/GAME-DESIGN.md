@@ -87,7 +87,7 @@ says why. An old thing stays useful. A text is one short line. An optional thing
 | Difficulty | may change during the game; changes costs and needs, never the content | game accessibility guidelines |
 | Music | 60 to 90 s of theme, then 45 to 120 s of ambience alone | our choice |
 
-## After the rocket (`planets.ts`, `age10_ailleurs.json`)
+## After the rocket (`planets.ts`, `age8_ailleurs.json`)
 
 - Once the rocket has left, the pad offers "Partir vers...": **Lune rousse** or **Océane**. One world is played; the others wait **frozen**, with their own clock, in the same save.
 - The player keeps the bag, tools, researches, book, relics and done objectives. Buildings, people, reserves, orders and towns stay on their world.

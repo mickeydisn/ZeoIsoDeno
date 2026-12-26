@@ -114,15 +114,23 @@ export const recipeOf = (rules: Rules, id: string) => rules.recipes.find((x) => 
  * A build that some research opens is offered only after that research (even if its age came).
  */
 export function availableBuilds(s: GameState, rules: Rules): BuildDef[] {
-  const opened = new Set(rules.unlocks.filter((u) => s.unlocks.includes(u.id)).flatMap((u) => u.effects.builds ?? []));
+  return openBuilds(s, rules).filter((b) => !b.hidden);
+}
+
+/** As above, the hidden ones too: those the player has only as a piece of a composed building. */
+export function openBuilds(s: GameState, rules: Rules): BuildDef[] {
+  const opened = new Set(rules.unlocks.filter((u) => u.start || s.unlocks.includes(u.id)).flatMap((u) => u.effects.builds ?? []));
   const gated = new Set(rules.unlocks.flatMap((u) => u.effects.builds ?? []));
-  return rules.builds.filter((b) => !b.tableOf && !b.hidden && (opened.has(b.id) || (b.age <= s.age && !gated.has(b.id))));
+  return rules.builds.filter((b) => !b.tableOf && (opened.has(b.id) || (b.age <= s.age && !gated.has(b.id))));
 }
 
 /** This building is one of `build`, or the one of before that `build` took the place of. */
 export const standsAs = (rules: Rules, placed: string, build: string): boolean => placed === build || rules.builds.find((b) => b.id === placed)?.countsAs === build;
 
 export const unlockOf = (rules: Rules, id: string) => rules.unlocks.find((u) => u.id === id);
+/** The monuments that give the age `age`: it comes once every one of them stands. */
+export const monumentsOf = (rules: Rules, age: number): BuildDef[] => rules.builds.filter((b) => b.ageUp === age);
+
 export const orderOf = (rules: Rules, id: string) => rules.orders?.find((o) => o.id === id);
 export const objectiveOf = (rules: Rules, id: string) => rules.objectives.find((o) => o.id === id);
 

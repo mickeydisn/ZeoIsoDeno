@@ -71,7 +71,7 @@ export function openTabs(s: GameState, rules: Rules, map: boolean): string[] {
   const works = s.placed.some((p) => p.built && rules.builds.find((b) => b.id === p.build)?.role === "post"), later = s.age > 1;
   const open: Record<string, boolean> = {
     path: later || works || Object.keys(s.paths).length > 0,
-    know: later || s.unlocks.length > 0 || !!s.research,
+    know: later || s.unlocks.some((id) => !rules.unlocks.find((u) => u.id === id)?.start) || !!s.research,
     town: later || s.citizens.length > 0,
     // a tool of the ground, or a research about them: the bar then says what to make
     ground: rules.items.some((i) => i.ground && s.tools.includes(i.id)) || rules.unlocks.some((u) => u.effects.brush && s.unlocks.includes(u.id)),

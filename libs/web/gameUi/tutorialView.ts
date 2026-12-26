@@ -152,7 +152,7 @@ export class TutorialView {
   /** The first steps are being shown: nothing else calls for the player (no outing, no visitor, no order). */
   get learning(): boolean {
     const id = (this.now as { guide?: Guide } | null)?.guide?.id;
-    return this.on && !!id && id !== "crew" && id !== "stonepost";
+    return this.on && !!id;
   }
 
   /** From the pause menu: shows it again, from where the game is. */

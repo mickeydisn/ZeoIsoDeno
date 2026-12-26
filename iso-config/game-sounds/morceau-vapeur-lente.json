@@ -3,7 +3,7 @@
  "format": 1,
  "id": "morceau-vapeur-lente",
  "nom": "Vapeur lente",
- "note": "Âges 6 et 7, le jour. Des rouages tranquilles sous des nappes chaudes ; la première vraie séquence.",
+ "note": "Âge 5, le jour. Des rouages tranquilles sous des nappes chaudes ; la première vraie séquence.",
  "sections": 14,
  "mesures": 4,
  "salle": {
@@ -37,8 +37,8 @@
  ],
  "graine": 21,
  "ages": [
-  6,
-  7
+  5,
+  6
  ],
  "moment": "jour",
  "couches": [

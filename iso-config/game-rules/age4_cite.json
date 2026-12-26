@@ -125,6 +125,7 @@
       "seconds": 8,
       "cost": [{ "id": "beam", "n": 6 }, { "id": "brick", "n": 15 }, { "id": "cutstone", "n": 9 }],
       "places": 2,
+      "hidden": true,
       "needWater": true,
       "workshop": {
         "in": [{ "id": "cloth", "n": 1 }, { "id": "sawdust", "n": 2 }],
@@ -144,6 +145,7 @@
       "seconds": 8,
       "cost": [{ "id": "beam", "n": 8 }, { "id": "brick", "n": 12 }, { "id": "nail", "n": 15 }],
       "places": 2,
+      "hidden": true,
       "workshop": {
         "in": [{ "id": "paper", "n": 3 }, { "id": "cloth", "n": 1 }],
         "out": [{ "id": "book", "n": 2 }],
@@ -162,6 +164,7 @@
       "seconds": 8,
       "cost": [{ "id": "beam", "n": 6 }, { "id": "cutstone", "n": 12 }, { "id": "bucket", "n": 2 }],
       "places": 2,
+      "hidden": true,
       "needWater": true,
       "workshop": {
         "in": [{ "id": "stone", "n": 2 }],
@@ -181,6 +184,7 @@
       "seconds": 8,
       "cost": [{ "id": "brick", "n": 15 }, { "id": "cutstone", "n": 8 }, { "id": "pot", "n": 3 }],
       "places": 2,
+      "hidden": true,
       "needWater": true,
       "workshop": {
         "in": [{ "id": "wood", "n": 2 }],
@@ -200,6 +204,7 @@
       "seconds": 8,
       "cost": [{ "id": "brick", "n": 22 }, { "id": "cutstone", "n": 15 }, { "id": "iron_ingot", "n": 6 }],
       "places": 2,
+      "hidden": true,
       "workshop": {
         "in": [{ "id": "sand", "n": 3 }, { "id": "salt", "n": 1 }, { "id": "coal", "n": 1 }],
         "out": [{ "id": "glass", "n": 1 }],
@@ -223,6 +228,7 @@
         { "id": "beam", "n": 8 }
       ],
       "places": 2,
+      "hidden": true,
       "workshop": {
         "in": [{ "id": "iron_ingot", "n": 2 }, { "id": "coal", "n": 2 }],
         "out": [{ "id": "steel", "n": 2 }],
@@ -245,6 +251,7 @@
         { "id": "cutstone", "n": 24 },
         { "id": "wheel", "n": 2 }
       ],
+      "hidden": true,
       "boost": { "radius": 6, "bonus": 0.5 }
     },
     {
@@ -496,6 +503,7 @@
               { "id": "glass", "n": 4 }
             ],
             "seconds": 80,
+            "unlock": "piece_step4",
             "gives": { "beds": 9, "dweller": "townsman", "dwellerAge": 4 }
           },
           {
@@ -513,6 +521,7 @@
               { "id": "hinge", "n": 4 }
             ],
             "seconds": 110,
+            "unlock": "piece_tall4",
             "gives": { "beds": 12, "dweller": "townsman", "dwellerAge": 4 }
           },
           {
@@ -530,6 +539,7 @@
               { "id": "glass", "n": 2 }
             ],
             "seconds": 70,
+            "unlock": "piece_gate4",
             "gives": { "beds": 5, "dweller": "townsman", "dwellerAge": 4 }
           },
           {
@@ -542,6 +552,7 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 10 }, { "id": "beam", "n": 2 }, { "id": "glass", "n": 2 }],
             "seconds": 45,
+            "unlock": "piece_terrace4",
             "gives": { "beds": 2, "dweller": "townsman", "dwellerAge": 4 }
           },
           {
@@ -554,6 +565,7 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 10 }, { "id": "beam", "n": 2 }, { "id": "glass", "n": 1 }],
             "seconds": 45,
+            "unlock": "piece_turret4",
             "gives": { "beds": 1, "dweller": "townsman", "dwellerAge": 4 }
           },
           {
@@ -566,7 +578,8 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 2 }, { "id": "plank", "n": 4 }],
             "seconds": 12,
-            "seats": { "n": 2, "does": ["rest", "eat", "chat"] }
+            "seats": { "n": 2, "does": ["rest", "eat", "chat"] },
+            "unlock": "piece_cafe4"
           },
           {
             "id": "garden4",
@@ -578,7 +591,8 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 2 }, { "id": "wood", "n": 4 }],
             "seconds": 12,
-            "seats": { "n": 1, "does": ["rest", "eat", "chat"] }
+            "seats": { "n": 1, "does": ["rest", "eat", "chat"] },
+            "unlock": "piece_garden4"
           },
           {
             "id": "thing4",
@@ -641,6 +655,7 @@
               { "id": "hinge", "n": 2 }
             ],
             "seconds": 50,
+            "unlock": "piece_work3",
             "gives": { "beds": 4, "dweller": "craftsman", "dwellerAge": 3 }
           },
           {
@@ -653,7 +668,7 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 8 }, { "id": "beam", "n": 2 }, { "id": "plank", "n": 4 }],
             "seconds": 35,
-            "unlock": "maconnerie",
+            "unlock": "piece_turret3",
             "gives": { "beds": 1, "dweller": "craftsman", "dwellerAge": 3 }
           },
           {
@@ -666,7 +681,8 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
             "seconds": 12,
-            "seats": { "n": 1, "does": ["rest", "eat", "chat"] }
+            "seats": { "n": 1, "does": ["rest", "eat", "chat"] },
+            "unlock": "piece_orchard3"
           },
           {
             "id": "cabin2",
@@ -695,9 +711,9 @@
           },
           {
             "id": "hall2",
-            "name": "Grande halle",
+            "name": "Salle commune",
             "text": "Une longue halle de rondins sous le cèdre : 6 lits d’habitants.",
-            "unlock": "halle",
+            "unlock": "piece_hall2",
             "target": "hall2",
             "bias": "radial",
             "targetFirst": true,
@@ -721,7 +737,8 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 6 }, { "id": "fiber", "n": 4 }],
             "seconds": 10,
-            "seats": { "n": 2, "does": ["rest", "eat", "chat"] }
+            "seats": { "n": 2, "does": ["rest", "eat", "chat"] },
+            "unlock": "piece_porch2"
           },
           {
             "id": "shed2",
@@ -743,7 +760,8 @@
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "wood", "n": 3 }, { "id": "fiber", "n": 4 }],
-            "seconds": 10
+            "seconds": 10,
+            "unlock": "piece_garden2"
           },
           {
             "id": "orchard2",
@@ -755,7 +773,8 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
             "seconds": 12,
-            "seats": { "n": 1, "does": ["rest", "eat", "chat"] }
+            "seats": { "n": 1, "does": ["rest", "eat", "chat"] },
+            "unlock": "piece_orchard2"
           },
           {
             "id": "thing2",
@@ -802,6 +821,7 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 14 }, { "id": "thatch", "n": 4 }, { "id": "rope", "n": 2 }],
             "seconds": 25,
+            "unlock": "piece_twin",
             "gives": { "beds": 4, "dweller": "villager", "dwellerAge": 1 }
           },
           {
@@ -814,6 +834,7 @@
             "steps": 1,
             "cost": [{ "id": "wood", "n": 18 }, { "id": "thatch", "n": 6 }, { "id": "rope", "n": 3 }],
             "seconds": 30,
+            "unlock": "piece_longhut",
             "gives": { "beds": 5, "dweller": "villager", "dwellerAge": 1 }
           },
           {
@@ -997,15 +1018,15 @@
             "id": "loft",
             "name": "Grand grenier",
             "text": "Un grenier à deux étages sur pilotis : 480 pièces (8 piles) de plus pour les choses de l’âge 2.",
-            "unlock": "grenier",
             "target": "loft",
             "bias": "radial",
             "targetFirst": true,
             "steps": 2,
             "cost": [{ "id": "plank", "n": 14 }, { "id": "cutstone", "n": 8 }, { "id": "rope", "n": 2 }],
             "seconds": 30,
-            "gives": { "capacity": 480, "storeAge": 2 },
-            "perYard": 5
+            "perYard": 5,
+            "unlock": "piece_loft",
+            "gives": { "capacity": 480, "storeAge": 2 }
           },
           {
             "id": "timber",
@@ -1025,7 +1046,7 @@
             "id": "strong",
             "name": "Magasin de pierre",
             "text": "Un magasin aux murs épais : 540 pièces (9 piles) de plus pour les choses de l’âge 3.",
-            "unlock": "entrepot",
+            "unlock": "piece_strong",
             "target": "strong",
             "bias": "radial",
             "targetFirst": true,
@@ -1039,7 +1060,7 @@
             "id": "barn",
             "name": "Grande grange",
             "text": "Une haute grange : 780 pièces (13 piles) de plus pour les choses de l’âge 3.",
-            "unlock": "entrepot",
+            "unlock": "piece_barn",
             "target": "barn",
             "bias": "radial",
             "targetFirst": true,
@@ -1053,7 +1074,7 @@
             "id": "market",
             "name": "Halle marchande",
             "text": "Une halle de pierre et de verre : 960 pièces (16 piles) de plus pour les choses de l’âge 4.",
-            "unlock": "verrerie",
+            "unlock": "piece_market",
             "target": "market",
             "bias": "radial",
             "targetFirst": true,
@@ -1067,7 +1088,7 @@
             "id": "salt",
             "name": "Grenier à sel",
             "text": "Un haut grenier à sel : 960 pièces (16 piles) de plus pour les choses de l’âge 4.",
-            "unlock": "verrerie",
+            "unlock": "piece_salt",
             "target": "salt",
             "bias": "radial",
             "targetFirst": true,
@@ -1081,7 +1102,7 @@
             "id": "ware",
             "name": "Grand entrepôt",
             "text": "Un entrepôt à étages, avec ses palans : 1320 pièces (22 piles) de plus pour les choses de l’âge 4.",
-            "unlock": "acier",
+            "unlock": "piece_ware",
             "target": "ware",
             "bias": "radial",
             "targetFirst": true,
@@ -1138,6 +1159,7 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 6 }, { "id": "rope", "n": 2 }],
             "seconds": 10,
+            "unlock": "piece_well",
             "gives": { "work": { "build": "village_well" } }
           }
         ]
@@ -1326,6 +1348,7 @@
               { "id": "copper_ingot", "n": 4 }
             ],
             "seconds": 45,
+            "unlock": "piece_alchemy",
             "gives": { "work": { "build": "study3" } }
           },
           {
@@ -1362,6 +1385,7 @@
             "steps": 1,
             "cost": [{ "id": "plank", "n": 8 }, { "id": "clay", "n": 6 }],
             "seconds": 16,
+            "unlock": "piece_tablets",
             "gives": { "capacity": 180, "storeAge": 2 }
           },
           {
@@ -1374,6 +1398,7 @@
             "steps": 1,
             "cost": [{ "id": "beam", "n": 4 }, { "id": "cutstone", "n": 8 }, { "id": "nail", "n": 3 }],
             "seconds": 30,
+            "unlock": "piece_scrolls",
             "gives": { "capacity": 300, "storeAge": 3 }
           },
           {
@@ -1391,6 +1416,7 @@
               { "id": "nail", "n": 6 }
             ],
             "seconds": 60,
+            "unlock": "piece_library",
             "gives": { "capacity": 720, "storeAge": 3 }
           },
           {
@@ -1408,13 +1434,14 @@
               { "id": "book", "n": 4 }
             ],
             "seconds": 100,
+            "unlock": "piece_dome",
             "gives": { "capacity": 1800, "storeAge": 4 }
           },
           {
             "id": "scope",
-            "name": "Observatoire",
+            "name": "Coupole d'observation",
             "text": "Une coupole de cuivre et sa lunette.",
-            "unlock": "observatoire",
+            "unlock": "piece_scope",
             "target": "scope",
             "bias": "radial",
             "targetFirst": true,
@@ -1433,7 +1460,8 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 24 }, { "id": "paper", "n": 4 }],
             "seconds": 50,
-            "seats": { "n": 8, "does": ["sit", "chat", "rest"] }
+            "seats": { "n": 8, "does": ["sit", "chat", "rest"] },
+            "unlock": "piece_theatre"
           },
           {
             "id": "glass",
@@ -1445,6 +1473,7 @@
             "steps": 1,
             "cost": [{ "id": "glass", "n": 10 }, { "id": "steel", "n": 4 }, { "id": "cutstone", "n": 6 }],
             "seconds": 40,
+            "unlock": "piece_glass",
             "gives": { "work": { "build": "jardin" } }
           },
           {
@@ -1457,6 +1486,7 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 4 }, { "id": "plank", "n": 3 }],
             "seconds": 12,
+            "unlock": "piece_herbs",
             "gives": { "work": { "build": "jardin" } }
           },
           {
@@ -1469,7 +1499,8 @@
             "steps": 1,
             "cost": [{ "id": "cutstone", "n": 14 }, { "id": "beam", "n": 2 }],
             "seconds": 24,
-            "seats": { "n": 2, "does": ["rest", "chat"] }
+            "seats": { "n": 2, "does": ["rest", "chat"] },
+            "unlock": "piece_gallery4"
           },
           {
             "id": "thing4",
@@ -1747,7 +1778,8 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 6 }, { "id": "beam", "n": 4 }],
             "seconds": 20,
-            "seats": { "n": 4, "does": ["eat", "sit", "chat"] }
+            "seats": { "n": 4, "does": ["eat", "sit", "chat"] },
+            "unlock": "piece_canteen4"
           },
           {
             "id": "crane4",
@@ -1759,7 +1791,8 @@
             "steps": 1,
             "cost": [{ "id": "brick", "n": 6 }, { "id": "beam", "n": 4 }],
             "seconds": 20,
-            "seats": { "n": 2, "does": ["rest", "chat"] }
+            "seats": { "n": 2, "does": ["rest", "chat"] },
+            "unlock": "piece_crane4"
           },
           {
             "id": "thing4",
@@ -2123,6 +2156,7 @@
       "name": "Le lavoir à sable",
       "text": "La pierre lavée donne du sable : un lavoir pour tes Ateliers de la cité.",
       "cost": [{ "id": "book", "n": 5 }],
+      "needs": ["academie"],
       "age": 4,
       "seconds": 3,
       "effects": { "builds": ["sandwasher"] }
@@ -2132,6 +2166,7 @@
       "name": "La saunerie",
       "text": "L’eau qui bout laisse le sel : une saunerie pour tes Ateliers de la cité.",
       "cost": [{ "id": "book", "n": 5 }],
+      "needs": ["academie"],
       "age": 4,
       "seconds": 3,
       "effects": { "builds": ["saltworks"] }
@@ -2151,6 +2186,7 @@
       "name": "Le moulin à vent",
       "text": "Un moulin à vent pour tes Ateliers de la cité : les ateliers à 6 cases vont 50 % plus vite.",
       "cost": [{ "id": "book", "n": 10 }],
+      "needs": ["academie"],
       "age": 4,
       "seconds": 3,
       "effects": { "builds": ["windmill"] }
@@ -2211,8 +2247,7 @@
       "name": "Les magasins de la cité",
       "text": "De grands magasins autour d’une cour. Ceux de l’âge 4 s’y ajoutent avec le verre et l’acier.",
       "cost": [{ "id": "book", "n": 12 }, { "id": "scroll", "n": 8 }],
-      "needs": ["maconnerie"],
-      "group": ["essieux_acier"],
+      "needs": ["maconnerie", "academie"],
       "age": 4,
       "seconds": 3,
       "effects": { "builds": ["grow_store4"] }
@@ -2233,10 +2268,179 @@
       "text": "Des ailes de cours, un dôme plein de livres et un amphithéâtre pour les savants de la cité.",
       "cost": [{ "id": "scroll", "n": 20 }],
       "needs": ["grand_scriptorium"],
-      "group": ["besace"],
       "age": 4,
       "seconds": 3,
       "effects": { "builds": ["grow_research4"] }
+    },
+    {
+      "id": "piece_gallery4",
+      "name": "Colonnade",
+      "text": "Des colonnes autour de la cour de l’académie.",
+      "cost": [{ "id": "book", "n": 6 }],
+      "needs": ["academie"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_glass",
+      "name": "Serre",
+      "text": "Une serre où poussent les plantes rares.",
+      "cost": [{ "id": "book", "n": 8 }],
+      "needs": ["academie"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_theatre",
+      "name": "Amphithéâtre",
+      "text": "Des gradins pour écouter les savants.",
+      "cost": [{ "id": "book", "n": 12 }],
+      "needs": ["academie"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_dome",
+      "name": "Bibliothèque au dôme",
+      "text": "La grande bibliothèque sous son dôme de verre.",
+      "cost": [{ "id": "book", "n": 20 }],
+      "needs": ["academie"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_garden4",
+      "name": "Jardin de ville",
+      "text": "Un jardin entre les maisons de pierre.",
+      "cost": [{ "id": "book", "n": 4 }],
+      "needs": ["cite_pierre"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_cafe4",
+      "name": "Terrasse de café",
+      "text": "Des tables dehors pour les habitants.",
+      "cost": [{ "id": "book", "n": 5 }],
+      "needs": ["cite_pierre"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_step4",
+      "name": "Maison à pignon",
+      "text": "Une maison au pignon à degrés.",
+      "cost": [{ "id": "book", "n": 8 }],
+      "needs": ["cite_pierre"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_gate4",
+      "name": "Passage voûté",
+      "text": "Une maison qui enjambe la rue.",
+      "cost": [{ "id": "book", "n": 8 }],
+      "needs": ["cite_pierre"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_terrace4",
+      "name": "Toit-terrasse",
+      "text": "Un toit plat où l’on se repose.",
+      "cost": [{ "id": "book", "n": 8 }],
+      "needs": ["cite_pierre"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_turret4",
+      "name": "Tourelle de pierre",
+      "text": "Une tourelle de pierre au coin de la cité.",
+      "cost": [{ "id": "book", "n": 8 }],
+      "needs": ["cite_pierre"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_tall4",
+      "name": "Grande maison",
+      "text": "Une haute maison pour beaucoup de citadins.",
+      "cost": [{ "id": "book", "n": 12 }],
+      "needs": ["cite_pierre"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_canteen4",
+      "name": "Cantine",
+      "text": "On y mange près des ateliers.",
+      "cost": [{ "id": "book", "n": 6 }],
+      "needs": ["ateliers_cite", "academie"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_crane4",
+      "name": "Grue",
+      "text": "Une grue pour lever les charges.",
+      "cost": [{ "id": "book", "n": 8 }],
+      "needs": ["ateliers_cite", "academie"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_market",
+      "name": "Halle marchande",
+      "text": "Une halle vitrée pour les marchands.",
+      "cost": [{ "id": "book", "n": 12 }],
+      "needs": ["magasins_cite", "verrerie"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_salt",
+      "name": "Grenier à sel",
+      "text": "Le sel y reste au sec.",
+      "cost": [{ "id": "book", "n": 10 }],
+      "needs": ["magasins_cite", "verrerie"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_ware",
+      "name": "Grand entrepôt",
+      "text": "Des poutres d'acier portent un très grand toit.",
+      "cost": [{ "id": "book", "n": 15 }],
+      "needs": ["magasins_cite", "acier"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
+    },
+    {
+      "id": "piece_scope",
+      "name": "Coupole d'observation",
+      "text": "Une coupole dans la cour de l'académie.",
+      "cost": [{ "id": "book", "n": 10 }],
+      "needs": ["academie", "observatoire"],
+      "age": 4,
+      "seconds": 3,
+      "effects": {}
     }
   ],
   "orders": [

@@ -76,8 +76,8 @@ Deno.test("a link to an entry that does not exist is dangling, not an edge", () 
 Deno.test("real rules: every age, plausible counts, no dangling link", async () => {
   const g = buildGraph(await realFiles());
   const types = countBy(g.nodes, (n) => n.type);
-  assertEquals(g.order.length, 10);
-  assertEquals(new Set(g.nodes.map((n) => n.age)).size >= 10, true);
+  assertEquals(g.order.length, 8);
+  assertEquals(new Set(g.nodes.map((n) => n.age)).size >= 8, true);
   assert(types.item > 100 && types.recipe > 40 && types.build > 100 && types.unlock > 50, JSON.stringify(types));
   const kinds = countBy(g.edges, (e) => e.kind);
   assert(kinds.input > 50 && kinds.output > 50 && kinds.unlocks > 50 && kinds.requires > 30, JSON.stringify(kinds));
@@ -91,7 +91,7 @@ Deno.test("layout: ages left to right, inputs left of what they make, no overlap
   const nodes = g.nodes.filter((n) => ["age", "item", "recipe", "build", "unlock"].includes(n.type));
   const ids = new Set(nodes.map((n) => n.id));
   const l = layout(nodes, g.edges.filter((e) => ids.has(e.from) && ids.has(e.to)), "lanes");
-  assert(l.lanes.length >= 10); // the ten ages (and the capsule, age 99: never built)
+  assert(l.lanes.length >= 8); // the eight ages (and the capsule, age 99: never built)
   for (let i = 1; i < l.lanes.length; i++) assert(l.lanes[i].x >= l.lanes[i - 1].x + l.lanes[i - 1].w);
   // most links of an age go left to right (a cycle has to break somewhere)
   const inAge = g.edges.filter((e) => e.kind !== "age" && ids.has(e.from) && ids.has(e.to) && g.byId.get(e.from)!.age === g.byId.get(e.to)!.age && !e.from.startsWith("age:"));

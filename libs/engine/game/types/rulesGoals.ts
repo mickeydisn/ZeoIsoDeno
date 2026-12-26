@@ -90,6 +90,8 @@ export interface UnlockDef {
     /** The citizens who help on the building sites work this many times faster (2 = twice) and come from farther. */
     builders?: number;
   };
+  /** Known from the start (no cost, nothing before it): what the player has on arrival. Never researched, no event. */
+  start?: true;
   /** Researches that must be done first. */
   needs?: string[];
   /** Builds that must be available (their age reached, their own research done) before this research. */

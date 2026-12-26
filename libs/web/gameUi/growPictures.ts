@@ -1,7 +1,8 @@
 /// <reference lib="dom" />
 /**
  * The picture of a growing building (`BuildDef.grows`): its own start house, grown from its config with a fixed seed
- * and drawn from the sheets of its items. Made once for a config; a new growing build needs nothing by hand.
+ * and drawn from the sheets of its items. Made once for a config; a new growing build needs nothing by hand. The same
+ * for one kind grown in it: one whole unit of its tiles.
  */
 import { ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
 import { applySufixFilter, sufixFilter } from "@iso-engine/asset/sufix.ts";
@@ -10,6 +11,9 @@ import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { layoutOf } from "@iso-engine/generator/building/grow/layout.ts";
+import { cap } from "@iso-engine/generator/building/grow/researchTiles.ts";
+import { familyOf } from "@iso-engine/generator/building/grow/siteFamilies.ts";
+import type { GrowCell } from "@iso-engine/game/growTypes.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import type { BuildDef } from "@iso-engine/game/types.ts";
@@ -27,12 +31,63 @@ const layouts = new Map<string, Promise<LayoutTile[]>>();
 const known = new Map<string, LayoutTile[]>();
 const pictures = new Map<string, string | null>();
 
+const configList = () => configs ??= json<BuildingConfig[]>("/building-config/api/buildings");
+
+/**
+ * One whole unit of a kind, from its tiles in the config: `<Kind>Lone0…` (or look `A`) laid out on its width, else the
+ * one tile of `<Kind>Single`. Empty: the config has no tile of it. Pure.
+ */
+export function kindLayout(cfg: BuildingConfig, target: string): LayoutTile[] {
+  const tiles = new Set([...cfg.startTileOptions, ...cfg.listFaceKey].map((t) => t.name));
+  const look = ["Lone", "A"].find((l) => tiles.has(`${cap(target)}${l}0`) || tiles.has(`${cap(target)}${l}`));
+  const names: string[] = [];
+  const court = target === "FP";
+  // the court has no unit of its own: a square of its open tile
+  if (court) names.push(...Array<string>(4).fill("YardIn").filter((n) => tiles.has(n)));
+  else if (look) {
+    for (let i = 0; tiles.has(`${cap(target)}${look}${i}`); i++) names.push(`${cap(target)}${look}${i}`);
+    if (!names.length) names.push(`${cap(target)}${look}`);
+  } else if (tiles.has(`${cap(target)}Single`)) names.push(`${cap(target)}Single`);
+  const width = court ? 2 : familyOf(cfg)?.family.kinds[target]?.w ?? 1;
+  return layoutOf(cfg, names, names.map((_, i): GrowCell => [i % width, Math.floor(i / width), i, 0, 0]));
+}
+
+const walks = new Map<string, boolean | null>();
+const loaded = new Map<string, BuildingConfig>();
+
+/** The configs when they are at hand without the page asking for them (the tests). */
+export function knowConfigs(all: readonly BuildingConfig[]): void {
+  for (const c of all) loaded.set(c.id!, c);
+  walks.clear();
+}
+
+/** Can one walk on every tile of a kind's unit (`t.walk` of the layout: the ground the game lets people cross)? */
+const openUnit = (cfg: BuildingConfig | undefined, target: string): boolean | null => {
+  const tiles = cfg ? kindLayout(normalizeConfig(structuredClone(cfg)), target) : [];
+  return tiles.length ? tiles.every((t) => t.walk) : null;
+};
+
+/** The same for a config of the game; null while it is read (`arrived` is told once), or with no tile of the kind. */
+export function kindWalk(config: string, target: string, arrived: () => void): boolean | null {
+  const key = `${config}:${target}`;
+  if (walks.has(key)) return walks.get(key)!;
+  const here = loaded.get(config);
+  walks.set(key, here ? openUnit(here, target) : null);
+  if (!here) {
+    configList().then((all) => {
+      walks.set(key, openUnit(all.find((c) => c.id === config), target));
+      arrived();
+    }).catch((e) => console.warn("Piece ground not read:", e));
+  }
+  return walks.get(key)!;
+}
+
 /** The start house of a growing build, as it is when nothing was grown; null while it is being read. */
 export function startLayout(def: BuildDef): LayoutTile[] | null {
   const g = def.grows;
   if (!g) return null;
   if (!layouts.has(g.config)) {
-    layouts.set(g.config, (configs ??= json<BuildingConfig[]>("/building-config/api/buildings")).then((all) => {
+    layouts.set(g.config, configList().then((all) => {
       const found = all.find((c) => c.id === g.config);
       if (!found) return [];
       const cfg = normalizeConfig(structuredClone(found)), a = grow(cfg, { config: g.config, seed: 1, units: [], blocked: [], reach: g.reach });
@@ -130,4 +185,23 @@ export function growPicture(def: BuildDef, arrived: () => void): string | null {
     }, (e) => console.warn("Building picture not made:", e));
   }
   return pictures.get(g.config) ?? null;
+}
+
+/** The picture of one kind of a growing config, or null (being made, or no tile of it); `arrived` is told once. */
+export function kindPicture(config: string, target: string, arrived: () => void): string | null {
+  const key = `${config}:${target}`;
+  if (!pictures.has(key)) {
+    pictures.set(key, null);
+    // one picture after the other, so the window stays light
+    const made = last.catch(() => {}).then(configList).then((all) => {
+      const found = all.find((c) => c.id === config);
+      return found ? draw(kindLayout(normalizeConfig(structuredClone(found)), target)) : null;
+    });
+    last = made;
+    made.then((url) => {
+      pictures.set(key, url);
+      if (url) arrived();
+    }, (e) => console.warn("Piece picture not made:", e));
+  }
+  return pictures.get(key) ?? null;
 }

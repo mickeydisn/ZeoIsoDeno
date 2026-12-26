@@ -91,9 +91,9 @@ export function stepCity(c: Ctx, step: number) {
 export function breadStep(s: GameState, rules: Rules): string | null {
   const built = (keep: (b: BuildDef) => boolean) => s.placed.some((p) => p.built && rules.builds.some((b) => b.id === p.build && keep(b)));
   const stocked = s.placed.some((p) => (p.store ?? []).some((x) => x.id === "grain" && x.n > 0));
-  if (!built((b) => !!b.workshop?.out.some((o) => o.id === "bread"))) return "Pose un Four à pain (recherche « Le pain »).";
+  if (!built((b) => !!b.workshop?.out.some((o) => o.id === "bread"))) return "Ajoute un four à pain à ta Manufacture (recherche « Le pain »).";
   if (built((b) => b.extractor?.item === "grain")) return null;
-  if (!built((b) => b.planter?.item === "grain")) return "Il faut du blé : pose un Champ de blé.";
+  if (!built((b) => b.planter?.item === "grain")) return "Il faut du blé : ajoute un champ de blé à ta Ferme.";
   if (!stocked) return "Pose du blé dans une réserve : le champ le sème.";
   return "Quand le champ a poussé, pose un Cueilleur de blé à côté.";
 }

@@ -3,6 +3,7 @@
  * quests of the rules, and splits each into what the player lacks: a thing to gather, a building to place, a site
  * to build, a thing to make. A game that goes another way is never blocked: a step already done is passed.
  */
+import { growMissing } from "@iso-engine/game/growing.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
 import { difficultyOf } from "@iso-engine/game/difficulty.ts";
@@ -45,6 +46,10 @@ interface Step {
   /** Done when this quest is done (none: see `moved`). */
   quest?: string;
   build?: string;
+  /** `build` is had as this kind of that composed building (`GrowKind.id`), not put down alone. */
+  part?: { of: string; kind: string };
+  /** A post whose ground the arrow looks for when the building is put down. */
+  near?: string;
   recipe?: string;
   /** The tab of the bag where the recipe is. */
   tab?: string;
@@ -70,18 +75,18 @@ export const STEPS: readonly Step[] = [
   { id: "fire", quest: "m_fire", build: "campfire" },
   { id: "hut", quest: "m_hut", build: "grow_home1" },
   { id: "pile", quest: "m_pile", build: "woodpile" },
-  { id: "post", quest: "m_post", build: "gatherer" },
-  { id: "path", quest: "m_path" },
-  { id: "crew" },
-  { id: "stonepost", build: "stonepicker" },
   { id: "vials", quest: "m_tablet", recipe: "tablet", tab: "know", n: 5 },
+  { id: "camp", quest: "m_camp", unlock: "camp_recolte" },
+  { id: "harvest", quest: "g_camp", build: "grow_harvest1", near: "gatherer" },
+  { id: "post", quest: "m_post", build: "gatherer", part: { of: "grow_harvest1", kind: "wood" } },
+  { id: "path", quest: "m_path" },
   { id: "research", quest: "m_research", unlock: "hotte" },
   { id: "school", quest: "m_school", build: "grow_research1" },
   { id: "bridge", quest: "m_bridge", unlock: "pont" },
 ];
 
 /** The steps that depend on what grows around: the player may pass them. */
-export const SKIPPABLE: readonly string[] = ["post", "path", "crew", "stonepost"];
+export const SKIPPABLE: readonly string[] = ["post", "path"];
 
 /** How far the player walks before the first step is done, in tiles. */
 export const WALK = 6;
@@ -91,10 +96,9 @@ const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 function passed(st: Step, s: GameState, rules: Rules, walked: number, skipped: readonly string[]): boolean {
   if (skipped.includes(st.id)) return true;
   // without the wood post there is nothing to join nor to staff
-  if ((st.id === "path" || st.id === "crew") && skipped.includes("post") && !s.placed.some((p) => p.build === "gatherer" && p.built)) return true;
+  if (st.id === "path" && skipped.includes("post") && !s.placed.some((p) => p.build === "gatherer" && p.built)) return true;
   if (st.id === "capsule") return !s.placed.some((p) => p.build === rules.start?.wreck?.build && !p.built);
   if (st.id === "walk") return walked >= WALK || s.done.length > 0;
-  if (st.id === "crew") return s.placed.some((p) => (p.conf?.crew ?? 0) > 1) || s.unlocks.length > 0;
   if (st.quest && s.done.includes(st.quest)) return true;
   if (st.unlock) return s.unlocks.includes(st.unlock);
   // a quest waits for the one before it (the citizen on its way): what already stands is done all the same
@@ -103,7 +107,7 @@ function passed(st: Step, s: GameState, rules: Rules, walked: number, skipped: r
   if (st.recipe) {
     const out = recipeOf(rules, st.recipe)!.out.id;
     // the vials are spent by the research: once it is done they are not asked for again
-    return (s.stats.crafted[st.recipe] ?? 0) >= (st.n ?? 1) || s.tools.includes(out) || (st.id === "vials" && s.unlocks.includes("hotte"));
+    return (s.stats.crafted[st.recipe] ?? 0) >= (st.n ?? 1) || s.tools.includes(out) || (st.id === "vials" && s.unlocks.includes("camp_recolte"));
   }
   return s.citizens.some((c) => c.job !== null);
 }
@@ -146,7 +150,21 @@ export function guide(s: GameState, rules: Rules, walked: number, tool: string |
     const have = Math.min(st.gather.n, s.stats.produced[st.gather.id] ?? 0);
     return { ...g, keys: ["click"], hold: true, needs: [{ ...st.gather, have }], item: st.gather.id };
   }
-  if (st.id === "crew") return { ...g, keys: ["click"], place: standing("gatherer")?.id, marks: ["[data-crew]:last-of-type"] };
+  if (st.part) {
+    const home = standing(st.part.of);
+    // without its camp (taken down since): put it down again
+    if (!home) return { ...g, title: "tuto_harvest", text: "tuto_harvest_do", keys: ["construire"], marks: [`[data-build=${st.part.of}]`] };
+    if (home.grow?.order) {
+      const short = lacks(growMissing(rules, home, home.input));
+      if (short) return gather(short.id, short.n);
+      const bring = growMissing(rules, home, home.input).length > 0;
+      return { ...g, text: bring ? "tuto_post_where" : "tuto_wait", keys: bring ? ["click"] : [], place: home.id };
+    }
+    const kind = buildOf(rules, st.part.of)!.grows!.kinds.find((k) => k.id === st.part!.kind)!;
+    const short = lacks(kind.cost.map((c) => ({ id: c.id, n: Math.max(1, Math.round(c.n * difficultyOf(s, rules).cost)) })));
+    if (short) return { ...gather(short.id, short.n), place: undefined };
+    return { ...g, keys: ["click"], place: home.id, marks: [`[data-dialog=grow] [data-kind=${kind.id}]`] };
+  }
   if (st.build) {
     const site = s.placed.find((p) => p.build === st.build && !p.built);
     if (site) return { ...g, text: "tuto_site", keys: ["click"], hold: true, place: site.id, done: Math.floor(site.progress * 100) };
@@ -154,8 +172,8 @@ export function guide(s: GameState, rules: Rules, walked: number, tool: string |
     const missing = lacks(cost);
     if (missing) return gather(missing.id, missing.n);
     if (tool === st.build) {
-      const ex = buildOf(rules, st.build)?.extractor;
-      return { ...g, text: `tuto_${st.id}_where`, keys: ["click", "tourner"], item: ex?.item, post: ex ? st.build : undefined };
+      const ex = st.near ? buildOf(rules, st.near)?.extractor : buildOf(rules, st.build)?.extractor;
+      return { ...g, text: `tuto_${st.id}_where`, keys: ["click", "tourner"], item: ex?.item, post: ex ? st.near ?? st.build : undefined };
     }
     return { ...g, keys: ["construire"], marks: [`[data-build=${st.build}]`] };
   }

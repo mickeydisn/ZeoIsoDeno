@@ -1,14 +1,22 @@
 import { assert, assertEquals } from "@std/assert";
-import { ageOf } from "@iso-engine/game/research.ts";
+import { ageOf, ancestorsOf } from "@iso-engine/game/research.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
+import { readBuildings } from "../../../server/building/buildings.ts";
+import { knowConfigs } from "../growPictures.ts";
+import { openOf } from "@iso-engine/game/courts.ts";
+import type { Placed } from "@iso-engine/game/types.ts";
+import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
+import { grow } from "@iso-engine/generator/building/grow/grow.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { researchGroups } from "../research/groups.ts";
-import { kindOf, MARKS } from "../research/kinds.ts";
+import { groupOf, researchGroups } from "../research/groups.ts";
+import { givesOf, givesOfKind, isCityWide, kindOf, kindOfPiece, MARKS } from "../research/kinds.ts";
+import { homeOf, isMonument, isThing, isYard, pieceOf, placeOf, quarterPieces, researchPiece, sameKind } from "../research/pieces.ts";
 import { COLUMNS, panelOf, panelOfBuild, PANELS } from "../research/panels.ts";
-import { CARD_GAP, type Box, type Cards, quarterBuild, treeCards, treePlan } from "../research/treeLayout.ts";
-import { boxOf, unlockedBy } from "../researchTree.ts";
+import { CARD_GAP, type Box, type Cards, quarterBuild, SIZES, treeCards, treePlan } from "../research/treeLayout.ts";
+import { boxOf, directParents, piecesOf, unlockedBy } from "../researchTree.ts";
 import { frameAge } from "../treeView.ts";
 const rules = checkRules(JSON.parse(await readGameText())).rules;
+knowConfigs(Object.values((await readBuildings()).configs) as never);
 const groups = researchGroups(rules), plan = treePlan(rules);
 
 Deno.test("the groups are the composed buildings of the rules, with their pieces", () => {
@@ -52,20 +60,36 @@ function over(c: Cards, d: string): string[] {
   ).map(([id]) => id);
 }
 
-const panelBox = (c: Cards, id: string) => c.bands.find((b) => b.age === ageOf(rules, unlock(id)))!.panels.find((p) => p.id === panelOf(rules, unlock(id)))!;
+const pieces = quarterPieces(rules);
+const card = (id: string) => (ageOf(rules, pieceOf(rules, id)?.quarter ?? unlock(id)));
+/** A piece stands where its quarter does. */
+const panelBox = (c: Cards, id: string) => {
+  const u = pieceOf(rules, id)?.quarter ?? unlock(id);
+  return c.bands.find((b) => b.age === ageOf(rules, u))!.panels.find((p) => p.id === placeOf(rules, u))!;
+};
 
 Deno.test("every research is drawn once, in the card of its age and in its panel, over nothing", () => {
   for (const room of views) {
     for (const far of [false, true]) {
       const c = treeCards(rules, room, 1, far);
-      assertEquals(Object.keys(c.nodes).sort(), rules.unlocks.map((u) => u.id).sort());
+      assertEquals(Object.keys(c.nodes).sort(), [...rules.unlocks, ...pieces].map((u) => u.id).sort());
       const list = Object.entries(c.nodes);
       for (const [i, [id, a]] of list.entries()) {
         assert(inside(a, panelBox(c, id)), `${id} leaves its panel`);
         for (const [other, o] of list.slice(i + 1)) assert(a.x + a.w <= o.x || o.x + o.w <= a.x || a.y + a.h <= o.y || o.y + o.h <= a.y, `${id} over ${other}`);
       }
-      // a composed building is in the title, above the tiles
-      for (const u of rules.unlocks) assertEquals(!!c.nodes[u.id].head, !!quarterBuild(rules, u), u.id);
+      for (const u of rules.unlocks) {
+        const n = c.nodes[u.id], panel = panelBox(c, u.id);
+        assertEquals(!!n.quarter, !!quarterBuild(rules, u), u.id);
+        if (!n.quarter) continue;
+        // a composed building is as wide as its panel, under what it needs there; "one of these" puts nothing above it
+        assertEquals([n.x, n.w], [panel.x + SIZES.pad, panel.w - 2 * SIZES.pad], u.id);
+        const todo = [...u.needs ?? []];
+        for (const id of todo) {
+          todo.push(...unlock(id).needs ?? []);
+          if (card(id) === card(u.id) && placeOf(rules, unlock(id)) === panel.id && !homeOf(rules, id)) assert(c.nodes[id].y + c.nodes[id].h <= n.y, `${id} not over ${u.id}`);
+        }
+      }
     }
   }
 });
@@ -91,12 +115,14 @@ Deno.test("every age is a card of one size with the same panels, at the same pla
   }
 });
 
-Deno.test("an age is seen whole at 1280 x 800, and two of them from far", () => {
+Deno.test("an age is seen whole when it can be read so, else from its top and moved; two cards from far when they can", () => {
   for (const room of views.slice(0, 2)) {
     const near = treeCards(rules, room), far = treeCards(rules, room, 1, true);
     assert(near.z >= 0.9, String(near.z));
-    assert(near.card.w * near.z <= room.w + 1 && near.card.h * near.z <= room.h + 1, `${near.card.w} x ${near.card.h} at ${near.z}`);
-    assert((2 * far.card.h + CARD_GAP) * far.z <= room.h + 1 && far.card.w * far.z <= room.w + 1);
+    assert(near.card.w * near.z <= room.w + 1, `${near.card.w} at ${near.z}`);
+    assert(near.tall || near.card.h * near.z <= room.h + 1, `${near.card.h} at ${near.z}`);
+    assert(far.card.w * far.z <= room.w + 1 && far.z >= 0.45);
+    if (near.tall) continue;
     const port = { w: room.w + 16, h: room.h + 16 };
     for (const b of near.bands) {
       const v = frameAge(b, near, port);
@@ -134,14 +160,160 @@ Deno.test("every building and every research has a panel told by what it is, nev
 });
 
 Deno.test("a research is a building or an improvement, and apart from that part of a quarter or not", () => {
-  assertEquals(MARKS.map(([k]) => k), ["building", "better", "quarter"]);
+  assertEquals(MARKS.map(([k]) => k), ["building", "path", "better", "quarter"]);
   const groups = researchGroups(rules);
   const of = (id: string) => [kindOf(rules, unlock(id)), groups.some((g) => g.id === id || g.members.some((m) => m.id === id))];
-  assertEquals(of("brouette"), ["better", true]);
-  assertEquals(of("jardins"), ["better", false]);
-  assertEquals(of("grande_cabane"), ["building", true]);
-  assertEquals(of("charbon"), ["building", false]);
+  // a piece is built: a tree plantation in its camp blocks the way
+  assertEquals(of("cuisson"), ["building", true]);
+  assertEquals([kindOf(rules, unlock("piece_grove")), homeOf(rules, "piece_grove")?.quarter.id], ["building", "camp_recolte"]);
+  // the sign says whether one walks on it, as the game does: a gallery yes, a garden or a lamp no
+  assertEquals(["piece_gallery2", "piece_garden2", "lampes"].map((id) => kindOf(rules, unlock(id))), ["path", "building", "building"]);
+  // ways laid: bridges, the belts a path kind waits for; else an effect alone, walking faster too
+  for (const id of ["pont", "pont_pierre", "tapis", "rail_electrique"]) assertEquals(kindOf(rules, unlock(id)), "path", id);
+  for (const id of ["hotte", "sentier_dame", "route_pavee", "boussole"]) assertEquals(kindOf(rules, unlock(id)), "better", id);
   // the composed building itself
   assertEquals(of("greniers"), ["building", true]);
   for (const u of rules.unlocks) for (const text of unlockedBy(rules, u)) assert(!/^(brush|tools|towns) :/.test(text), `${u.id}: ${text}`);
+});
+
+Deno.test("the monuments of an age finish its town panel, side by side; every need met inside a card is a line of it", () => {
+  const c = treeCards(rules, views[0]);
+  const monuments = rules.unlocks.filter((u) => isMonument(rules, u));
+  assertEquals([5, 6].map((age) => monuments.filter((u) => ageOf(rules, u) === age).length), [2, 2]);
+  for (const u of monuments) {
+    const panel = panelBox(c, u.id), n = c.nodes[u.id];
+    assertEquals(panel.id, "town", u.id);
+    for (const [id, o] of Object.entries(c.nodes)) if (inside(o, panel)) assert(o.y <= n.y, `${id} under ${u.id}`);
+  }
+  for (const age of [5, 6]) {
+    const [a, b] = monuments.filter((u) => ageOf(rules, u) === age).map((u) => c.nodes[u.id]);
+    assert(a.y === b.y && a.x !== b.x, `age ${age}`);
+  }
+  const needs = rules.unlocks.flatMap((u) => directParents(rules, u).filter((p) => card(p) === card(u.id)).map((p) => `${p}>${u.id}`));
+  assertEquals(c.edges.map(([from, to]) => `${from}>${to}`).sort(), needs.sort());
+});
+
+Deno.test("every piece of every quarter is told once: its own tile, or the research that opens it or stands for it", () => {
+  const c = treeCards(rules, views[0]);
+  for (const u of rules.unlocks.filter((x) => quarterBuild(rules, x))) {
+    for (const k of quarterBuild(rules, u)!.grows!.kinds) {
+      const own = pieces.filter((p) => p.quarter === u && p.kind === k);
+      // a court and its ornaments: a tile in every quarter that has them
+      if (isYard(k) && !k.unlock) {
+        assertEquals(own.length, 1, `${u.id}: ${k.id}`);
+        continue;
+      }
+      if (k.unlock && rules.unlocks.some((x) => x.id === k.unlock)) {
+        assertEquals(own, [], `${u.id}: ${k.id} twice`);
+        assert(piecesOf(rules, unlock(k.unlock)).some((t) => t.includes(k.name)), `${u.id}: ${k.id} is not told by ${k.unlock}`);
+      } else {
+        // here or in an earlier quarter, as a piece or as the research of the thing
+        const tile = [...own, ...pieces.filter((p) => sameKind(p.kind) === sameKind(k))].some((p) => ageOf(rules, p.quarter) <= ageOf(rules, u));
+        const research = rules.unlocks.some((x) => homeOf(rules, x.id)?.alone && isThing(k, homeOf(rules, x.id)!.alone!));
+        assert(tile || research, `${u.id}: ${k.id} is nowhere`);
+      }
+    }
+  }
+  // one tile for a piece, unless one quarter has two alike
+  for (const p of pieces) assert(isYard(p.kind) || pieces.every((q) => q.quarter === p.quarter || sameKind(q.kind) !== sameKind(p.kind)), `${p.id} in two quarters`);
+  for (const p of pieces) {
+    const n = c.nodes[p.id], big = c.nodes[p.quarter.id];
+    assert(inside(n, panelBox(c, p.id)) && n.y >= big.y + big.h, `${p.id} is not under its quarter`);
+  }
+});
+
+Deno.test("no two tiles of a card mean the same thing", () => {
+  const names = new Map<string, string>();
+  const meet = (key: string, id: string) => {
+    assert(!names.has(key), `${id} and ${names.get(key)}: ${key}`);
+    names.set(key, id);
+  };
+  for (const u of rules.unlocks) meet(`${card(u.id)}:${u.name.replace(/^(Le |La |Les |L'|L’)/, "").toLowerCase()}`, u.id);
+  // two alike in one quarter are two pieces of it, told by their names
+  for (const p of pieces.filter((x) => !isYard(x.kind))) {
+    meet(`${card(p.id)}:${p.kind.name.toLowerCase()}`, p.id);
+    for (const u of rules.unlocks.filter((x) => card(x.id) === card(p.id) && !quarterBuild(rules, x) && !isMonument(rules, x))) {
+      const same = rules.builds.find((b) => u.effects.builds?.includes(b.id) && isThing(p.kind, b));
+      // a research stands for one piece: another one working the same, of another name, is another thing
+      assert(!same || homeOf(rules, u.id)?.alone === same, `${p.id} is ${u.id}`);
+    }
+  }
+});
+
+Deno.test("a research that is a piece stands under its quarter, in its panel", () => {
+  for (const room of views) {
+    const c = treeCards(rules, room);
+    let under = 0;
+    for (const u of rules.unlocks) {
+      const home = homeOf(rules, u.id);
+      if (!home) continue;
+      assertEquals(placeOf(rules, u), placeOf(rules, home.quarter), u.id);
+      if (card(u.id) !== card(home.quarter.id)) continue;
+      const n = c.nodes[u.id], big = c.nodes[home.quarter.id];
+      assert(inside(n, panelBox(c, home.quarter.id)) && n.y >= big.y + big.h, `${u.id} is not under ${home.quarter.id}`);
+      under++;
+    }
+    assert(under > 20, String(under));
+  }
+});
+
+Deno.test("what a research gives is read from what it opens: beds, work, room, a boost, or nothing", () => {
+  const of = (ids: string[]) => ids.map((id) => givesOf(rules, unlock(id)));
+  // one of each, then an ornament and a monument
+  assertEquals(of(["grow_home1", "camp_recolte", "depot", "hotte", "lampes", "totem"]), ["home", "work", "store", "global", "decor", undefined]);
+  // the fence helps the beasts of the farm alone; walking faster is everybody's
+  assertEquals(of(["cloture", "sentier_dame", "toits_goudron"]), ["quarter", "global", "global"]);
+  // the main thing it is for, not what it opens besides: the glass is a workshop, the great hall a monument
+  assertEquals(of(["verrerie", "halle"]), ["work", undefined]);
+  // only there to be looked at or sat in: a garden, a canteen with its tables; the shipyard halves the price of boats
+  assertEquals(of(["piece_garden2", "piece_canteen4"]), ["decor", "decor"]);
+  assertEquals(of(["chantier_naval"]), [undefined]);
+  // beds come first, work before room
+  assertEquals(of(["grande_cabane", "tissage", "grenier", "campfire"]), ["home", "work", "store", undefined]);
+});
+
+Deno.test("what serves the whole city stands in the knowledge panel, under its quarter, and is part of none", () => {
+  const u = unlock("sentier_dame");
+  assertEquals([isCityWide(rules, u), placeOf(rules, u), groupOf(rules, u.id), homeOf(rules, u.id)], [true, "school", undefined, undefined]);
+  const c = treeCards(rules, views[0]);
+  assert(c.nodes[u.id].y >= c.nodes.maison_savoir.y + c.nodes.maison_savoir.h);
+  // one that opens a building, and a quarter upgrade, stay where they were and in their quarter
+  for (const id of ["roue_eau", "cloture"]) assertEquals([isCityWide(rules, unlock(id)), placeOf(rules, unlock(id)) === "school"], [false, false]);
+  const piece = quarterPieces(rules).find((p) => p.quarter.id === "maison_savoir")!;
+  assertEquals(placeOf(rules, piece.quarter), "school");
+  assert(c.nodes[piece.id].y < c.nodes[u.id].y);
+  // real needs of the panel are arrows
+  for (const [from, to] of [["hotte", "pont"], ["route_pavee", "charrette"]]) assert(c.links.some((l) => l.from === from && l.to === to), `${from} > ${to}`);
+});
+
+Deno.test("every quarter shows its court, walked on, and its ornaments; a research tells the piece it opens", () => {
+  const yards = quarterPieces(rules).filter((p) => isYard(p.kind));
+  const has = (target: string) => rules.unlocks.filter((u) => quarterBuild(rules, u)?.grows!.kinds.some((k) => k.target === target && !k.gives));
+  for (const [target, sign] of [["FP", "path"], ["worker", "building"]]) {
+    const mine = yards.filter((p) => p.kind.target === target);
+    assertEquals(mine.map((p) => p.quarter.id).sort(), has(target).map((u) => u.id).sort());
+    for (const p of mine) assertEquals([kindOfPiece(p.build, p.kind), givesOfKind(rules, p.kind)], [sign, "decor"], p.id);
+  }
+  const [field, nursery] = ["semailles", "graines"].map((id) => researchPiece(rules, id)!);
+  assertEquals([field.kind.name, nursery.kind.name], ["Champ de blé", "Pépinière"]);
+});
+
+Deno.test("the sign tells what the game lets cross: a court yes, a garden no", async () => {
+  const configs = (await readBuildings()).configs;
+  for (const [quarter, target, open] of [["grow_farm2", "FP", true], ["grow_farm2", "garden", false]] as const) {
+    const def = rules.builds.find((b) => b.id === quarter)!, cfg = normalizeConfig(structuredClone(configs[def.grows!.config]));
+    const unit = { target, bias: "radial" as const, targetFirst: true, steps: 3 };
+    const a = grow(cfg, { config: def.grows!.config, seed: 1, units: [unit], blocked: [], reach: 10 });
+    assert(a.ok, target);
+    const all = [...a.grown, ...a.closed], cells = all.map(([x, y]) => ({ x, y }));
+    const p = { id: 1, build: quarter, x: 0, y: 0, r: 0, cells, progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { seed: 1, level: 0, names: a.names, grown: a.grown, closed: a.closed, done: [] } } as Placed;
+    // the last tile laid at each cell, of this kind
+    const top = new Map(all.map(([x, y, n]) => [`${x},${y}`, a.names[n]]));
+    const mine = [...top].filter(([, name]) => name.startsWith(target === "FP" ? "YardIn" : "Garden")).map(([key]) => key);
+    assert(mine.length > 0, target);
+    const people = openOf(p)!;
+    for (const key of mine) assertEquals(people.has(key), open, `${target} ${key}`);
+    const kind = def.grows!.kinds.find((k) => k.target === target)!;
+    assertEquals(kindOfPiece(def, kind), open ? "path" : "building", target);
+  }
 });

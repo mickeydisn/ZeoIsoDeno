@@ -221,7 +221,7 @@ function missingPicker(s: GameState, rules: Rules, item: string): string | null 
   const makes = (b?: BuildDef) => b?.extractor?.item === item || !!b?.workshop?.out.some((o) => o.id === item);
   if (s.placed.some((q) => makes(buildOf(rules, q.build)))) return null;
   // the post of the latest research wins (the better one)
-  const opened = rules.unlocks.filter((u) => s.unlocks.includes(u.id)).flatMap((u) => u.effects.builds ?? []).reverse();
+  const opened = rules.unlocks.filter((u) => !u.start && s.unlocks.includes(u.id)).flatMap((u) => u.effects.builds ?? []).reverse();
   const post = opened.map((id) => buildOf(rules, id)).find((b) => b?.extractor?.item === item);
   return post?.name ?? null;
 }

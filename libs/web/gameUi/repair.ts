@@ -6,7 +6,7 @@ import { reachTo } from "@iso-engine/game/graph.ts";
 import { placesOf, type BuildingFlow } from "@iso-engine/game/flows.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { wordOf } from "@iso-engine/game/rules.ts";
-import { availableBuilds } from "@iso-engine/game/state.ts";
+import { openBuilds } from "@iso-engine/game/rules.ts";
 import { inQuarter } from "@iso-engine/game/quarterOpen.ts";
 import { askedOf, wantedOf } from "@iso-engine/game/conf.ts";
 import { centerOf, route } from "@iso-engine/game/graph.ts";
@@ -87,14 +87,14 @@ const FAR_POST = 25;
 export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed): Repair | null {
   const def = rules.builds.find((b) => b.id === p.build);
   if (!def || f.status === "building") return null;
-  const open = availableBuilds(s, rules);
+  const open = openBuilds(s, rules);
   const place = (label: string, test: (b: BuildDef) => boolean): Repair | null => {
     const b = open.find(test);
     // a composed building does its work: that one, or its part; "à côté" wants it near a far building
     const q = b && !isFire(b) && !label.endsWith("à côté") ? inQuarter(s, rules, b.id) : null;
     if (q?.placed) return { label: `${q.quarter.name} : ajouter « ${q.kind.name} »`, fix: { do: "open", id: q.placed.id } };
     if (q) return { label: `Poser « ${q.quarter.name} »`, fix: { do: "build", build: q.quarter.id } };
-    return b ? { label, fix: { do: "build", build: b.id } } : null;
+    return b && !b.hidden ? { label, fix: { do: "build", build: b.id } } : null;
   };
   const crew = s.citizens.filter((z) => z.job === p.id).length, wanted = askedOf(rules, def, p, crew);
   const free = s.citizens.some((z) => z.job === null);

@@ -22,8 +22,17 @@ function reachedWith(rules: Rules, age: number): Set<string> {
   return out;
 }
 
+/**
+ * The researches of the composed buildings of the ages so far: a workshop is had only inside one of them, so they
+ * come before what its goods pay for, with no `needs` to say it.
+ */
+function quarters(rules: Rules, age: number, but: string): string[] {
+  return rules.unlocks.filter((u) => u.id !== but && ageOf(rules, u) <= age && u.effects.builds?.some((id) => rules.builds.find((b) => b.id === id)?.grows))
+    .flatMap((u) => [u.id, ...ancestorsOf(rules, u)]).filter((id) => id !== but);
+}
+
 function lacking(u: UnlockDef): string[] {
-  const age = ageOf(R, u), known = new Set([...reachedWith(R, age), ...ancestorsOf(R, u)]);
+  const age = ageOf(R, u), known = new Set([...reachedWith(R, age), ...ancestorsOf(R, u), ...quarters(R, age, u.id)]);
   const model = buildModel({ ...R, age }, {}, known);
   return u.cost.filter((c) => !model.reach.has(model.ask(c.id, c.n))).map((c) => c.id);
 }

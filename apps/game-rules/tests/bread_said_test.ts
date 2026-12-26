@@ -8,6 +8,8 @@ import type { GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
+// les bâtiments seuls d'avant les quartiers : toujours là dans les parties d'alors
+for (const b of rules.builds) delete b.hidden;
 const put = (id: number, build: string, store: Placed["store"] = []): Placed => ({ id, build, x: id * 4, y: 0, r: 0, cells: [{ x: id * 4, y: 0 }], progress: 1, built: true, store, input: [], worker: null, supply: null });
 
 function camp(...placed: Placed[]): GameState {
@@ -19,8 +21,8 @@ function camp(...placed: Placed[]): GameState {
 
 Deno.test("bread: the window says the next thing to do", () => {
   const say = (...placed: Placed[]) => breadStep(camp(...placed), rules);
-  assert(say()?.includes("Four à pain"));
-  assert(say(put(1, "bakery"))?.includes("Champ"));
+  assert(say()?.includes("four à pain"));
+  assert(say(put(1, "bakery"))?.includes("champ de blé"));
   assert(say(put(1, "bakery"), put(2, "field"))?.includes("réserve"));
   assertEquals(say(put(1, "bakery"), put(2, "grainpicker")), null);
 });

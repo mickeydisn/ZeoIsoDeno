@@ -21,6 +21,8 @@ raw.settings.arrivalEvery = 2;
 const checked = checkRules(raw);
 assertEquals(checked.problems, []);
 const R: Rules = checked.rules;
+// les bâtiments seuls d'avant les quartiers : toujours là dans les parties d'alors
+for (const b of R.builds) delete b.hidden;
 
 const sim = (s: GameState, a: Action, v?: WorldView) => reduce(s, a, R, v);
 

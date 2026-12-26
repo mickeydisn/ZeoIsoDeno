@@ -14,7 +14,7 @@ import { realWorld } from "./robot/world.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const world = realWorld(rules);
-for (const age of Deno.args.length ? Deno.args.map(Number) : [1, 2, 3, 4, 5, 6]) {
+for (const age of Deno.args.length ? Deno.args.map(Number) : [1, 2, 3, 4, 5]) {
   let rank = -1, start: number | null = null, said = 0;
   const run = playthrough(rules, world, {
     minutes: Number(Deno.env.get("MINUTES") ?? 30),

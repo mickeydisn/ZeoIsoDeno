@@ -7,7 +7,7 @@ import { ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
 import { modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import type { BuildDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl, useBuildModels } from "./buildIcons.ts";
-import { growPicture } from "./growPictures.ts";
+import { growPicture, kindPicture, kindWalk } from "./growPictures.ts";
 
 const SHEETS = "/img/asset-opti/voxel-single/";
 const DIRECTIONS = 4;
@@ -73,6 +73,12 @@ function photo(def: BuildDef, age = def.age): string | null {
   if (model && !found.has(model)) load(model);
   return (model && found.get(model)) || null;
 }
+
+/** The picture of one kind grown in a composed building, or null (none, or not made yet). */
+export const growKindPicture = (def: BuildDef, target: string): string | null => kindPicture(def.grows!.config, target, () => changes++);
+
+/** Can one walk on a piece grown in a composed building; null while its config is read. */
+export const growKindWalk = (def: BuildDef, target: string): boolean | null => kindWalk(def.grows!.config, target, () => changes++);
 
 /** The picture of a building of the rules, as an image address. */
 export const buildPicture = (def: BuildDef, age = def.age): string => photo(def, age) ?? buildIconUrl(def);

@@ -46,7 +46,7 @@ export const trainsWindow: WindowDef = {
 
     const rails = h("button", { type: "button", title: "Glisse la souris sur le sol.", onclick: () => host.tool("rail") }, "Tracer des rails");
     const out: HTMLElement[] = [row(rails)];
-    if (state.age < TRAIN_AGE) return [...out, row("La locomotive arrive à l'âge 7.")];
+    if (state.age < TRAIN_AGE) return [...out, row("La locomotive arrive à l'âge 6.")];
     const stationRow = row(input, button("Poser une gare", station), price(TRAIN_COSTS.station));
     out.push(stationRow);
     if (stations.length) {

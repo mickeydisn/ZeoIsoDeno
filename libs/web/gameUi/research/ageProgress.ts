@@ -4,7 +4,9 @@
  * full (over the tree, in a research building's tab, in the town window): what is still missing, one line each, what is
  * done as a count.
  */
-import { nameOf, unlockOf } from "@iso-engine/game/rules.ts";
+import { ageGoal } from "@iso-engine/game/ageGoal.ts";
+import { monumentsOf, nameOf, unlockOf } from "@iso-engine/game/rules.ts";
+import type { AgeGoal } from "@iso-engine/game/ageGoal.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { iconUrl } from "../../itemIcons.ts";
@@ -69,6 +71,17 @@ function row(url: string, name: string, note: string, doing: HTMLElement | null,
     doing);
 }
 
+const stateWord = ({ monument: m }: AgeGoal): string => m.state === "done" ? "Bâti" : m.stage ? "En chantier" : m.state === "closed" ? "Fermé" : m.place.ok ? "Prêt à poser" : "À préparer";
+
+function monumentRow(rules: Rules, g: AgeGoal, on: AgeActions): HTMLElement {
+  const m = g.monument;
+  // nothing to press while it cannot be placed: the line says why
+  const place = m.stage || m.state === "done" || !m.place.ok ? null : button("Poser le monument", () => on.build(m.id), "sv-go", { monument: m.id, k: `sv:monument:${m.id}` });
+  // closed: the row leads to the research that opens it
+  const gate = m.state === "closed" ? rules.unlocks.find((u) => u.effects.builds?.includes(m.id)) : undefined;
+  return row(buildPic(rules, m.id), m.name, m.state === "done" ? "Bâti." : placeText(g), place, gate ? () => on.open(gate.id) : undefined, place ? "sv-can" : "", gate ? { research: gate.id } : {});
+}
+
 function full(s: GameState, rules: Rules, v: AgeView, on: AgeActions): HTMLElement {
   const g = v.goal, m = g.monument;
   const todo = g.researches.filter((r) => r.state !== "done" && r.id !== on.shown);
@@ -82,16 +95,15 @@ function full(s: GameState, rules: Rules, v: AgeView, on: AgeActions): HTMLEleme
     const maker = makerOf(s, rules, i);
     return row(iconUrl(i.id), `${nameOf(rules, i.id)} ${i.have} / ${i.need}`, fromText(i), maker && maker.act.id !== on.shown ? act(on, maker.act) : null, undefined, maker?.act.do === "build" ? "sv-can" : "", { from: i.id });
   });
-  // nothing to press while it cannot be placed: the line says why
-  const place = m.stage || m.state === "done" || !m.place.ok ? null : button("Poser le monument", () => on.build(m.id), "sv-go", { monument: m.id, k: "sv:monument" });
-  // closed: the row leads to the research that opens it
-  const gate = m.state === "closed" ? rules.unlocks.find((u) => u.effects.builds?.includes(m.id)) : undefined;
-  const monument = row(buildPic(rules, m.id), m.name, placeText(g), place, gate ? () => on.open(gate.id) : undefined, place ? "sv-can" : "", gate ? { research: gate.id } : {});
+  // an age may ask several monuments, in any order: each has its row and its state
+  const monuments = [g, ...monumentsOf(rules, s.age + 1).filter((b) => b.id !== m.id).map((b) => ageGoal(s, rules, b)!)].sort((a, b) => a.monument.id.localeCompare(b.monument.id));
+  const rows = monuments.map((one) => monumentRow(rules, one, on));
+  const states = monuments.length > 1 ? monuments.map((one) => `${one.monument.name} : ${stateWord(one).toLowerCase()}`).join(" · ") : `Monument : ${v.monument.toLowerCase()}`;
   return h("section", { class: "sv sv-age sv-age-full" },
     h("div", { class: "sv-top" }, h("h3", { class: "sv-h2" }, title(v)), h("small", {}, v.name)),
     h("div", { class: "sv-top" }, ...progress(v)),
-    h("p", { class: "sv-says" }, `Recherches ${v.researches.done} / ${v.researches.all} · Ressources ${v.resources.met} / ${v.resources.all} · Monument : ${v.monument.toLowerCase()}`),
-    h("div", { class: "sv-list" }, ...researches, later ? h("p", { class: "sv-says" }, later === 1 ? "Puis 1 autre recherche." : `Puis ${later} autres recherches.`) : null, ...goods, monument));
+    h("p", { class: "sv-says" }, `Recherches ${v.researches.done} / ${v.researches.all} · Ressources ${v.resources.met} / ${v.resources.all} · ${states}`),
+    h("div", { class: "sv-list" }, ...researches, later ? h("p", { class: "sv-says" }, later === 1 ? "Puis 1 autre recherche." : `Puis ${later} autres recherches.`) : null, ...goods, ...rows));
 }
 
 export function ageProgress(s: GameState, rules: Rules, variant: "compact" | "full", on: AgeActions): HTMLElement {

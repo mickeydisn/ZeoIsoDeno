@@ -3,7 +3,7 @@
  "format": 1,
  "id": "morceau-signal-calme",
  "nom": "Signal calme",
- "note": "Âges 8 et 9, le jour. La séquence liquide, le verre, un grave profond : la musique la plus électronique.",
+ "note": "Âges 6 et 7, le jour. La séquence liquide, le verre, un grave profond : la musique la plus électronique.",
  "sections": 14,
  "mesures": 4,
  "salle": {
@@ -37,8 +37,8 @@
  ],
  "graine": 33,
  "ages": [
-  8,
-  9
+  6,
+  7
  ],
  "moment": "jour",
  "couches": [

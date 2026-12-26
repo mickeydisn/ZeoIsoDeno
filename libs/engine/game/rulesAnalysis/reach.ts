@@ -2,7 +2,9 @@
  * What can be had, age by age: a fixpoint from a new game. Each relation follows what the game code does
  * (state.ts, research.ts, objectives.ts, parts.ts, neighbours.ts, towns.ts, planets.ts).
  */
+import { monumentsOf } from "../rules.ts";
 import { ageOf } from "../research.ts";
+import { partsFor } from "./quarters.ts";
 import type { BuildDef, Condition, Stack } from "../types.ts";
 import type { AnalyzeOptions, Kind, Reach, Rules } from "./types.ts";
 
@@ -95,6 +97,10 @@ export function buildModel(rules: Rules, opts: AnalyzeOptions = {}, known?: Read
     if (u.effects.towns) add("has:towns", { needs: [key("unlock", u.id)] });
   }
 
+  /** A hidden single the player has as a piece of a composed building; a home: the piece of the same research. */
+  const piecesFor = (b: BuildDef) => !b.hidden ? [] : partsFor(rules, b.id)
+    .filter((p) => b.role !== "house" || (gated.has(b.id) ? gated.get(b.id)!.includes(p.kind.unlock!) : p.quarter.age >= (b.age ?? 1)));
+
   for (const b of rules.builds) {
     const self = key("build", b.id);
     node(self);
@@ -111,10 +117,15 @@ export function buildModel(rules: Rules, opts: AnalyzeOptions = {}, known?: Read
       ...(b.planet ? [`planet:${b.planet}`] : []),
     ];
     // an age opens the build, unless a research holds it: then the research opens it, whatever the age
-    const by = gated.get(b.id);
-    if (by) for (const u of by) add(self, { needs: [...needs, key("unlock", u)] });
+    const by = gated.get(b.id), pieces = piecesFor(b);
+    if (pieces.length) {
+      for (const { quarter, kind } of pieces) {
+        add(self, { needs: [key("build", quarter.id), ...ids(kind.cost), ...(kind.unlock ? [key("unlock", kind.unlock)] : [])], age: b.age });
+      }
+    } else if (by) for (const u of by) add(self, { needs: [...needs, key("unlock", u)] });
     else add(self, { needs, age: b.age });
-    if (b.ageUp !== undefined) add(key("age", b.ageUp), { needs: [self] });
+    // an age comes with all its monuments: said once, by the first of them
+    if (b.ageUp !== undefined && monumentsOf(rules, b.ageUp)[0].id === b.id) add(key("age", b.ageUp), { needs: monumentsOf(rules, b.ageUp).map((m) => key("build", m.id)) });
 
     const worked = [self, "has:people", ...(b.power?.needs ? [`grid:${b.power.grid}`] : [])];
     if (b.workshop) {
@@ -144,8 +155,13 @@ export function buildModel(rules: Rules, opts: AnalyzeOptions = {}, known?: Read
     else {
       // one way per build when one is enough
       const builds = u.needsBuilds ?? [];
+      // as missingBuilds: a hidden one is had once its research is known and its age come, not once it stands
+      const had = (id: string) => {
+        if (!rules.builds.find((b) => b.id === id)?.hidden) return [key("build", id)];
+        return gated.has(id) ? [key("unlock", gated.get(id)![0])] : [];
+      };
       for (const some of u.needsAny ? builds.map((b) => [b]) : [builds]) {
-        add(self, { needs: [...(u.needs ?? []).map((n) => key("unlock", n)), ...some.map((b) => key("build", b)), ...ids(u.cost)], age: ageOf(rules, u) });
+        add(self, { needs: [...(u.needs ?? []).map((n) => key("unlock", n)), ...some.flatMap(had), ...ids(u.cost)], age: ageOf(rules, u) });
       }
     }
   }
@@ -187,7 +203,7 @@ export function buildModel(rules: Rules, opts: AnalyzeOptions = {}, known?: Read
     add(key("objective", o.id), { needs: [...conditionNeeds(rules, o.when, ask), ...(o.planet ? [`planet:${o.planet}`] : [])], ...conditionAge(o.when) });
   }
 
-  if (known) { for (const u of rules.unlocks) if (!known.has(u.id)) ways.set(key("unlock", u.id), []); }
+  if (known) { for (const u of rules.unlocks) if (!known.has(u.id) && !u.start) ways.set(key("unlock", u.id), []); }
 
   return { ways, ask, ...fixpoint(rules, ways) };
 }

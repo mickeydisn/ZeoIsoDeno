@@ -57,7 +57,7 @@ for (const n of HOMES) {
     assertEquals(p().grow!.done, [{ kind: d.grows!.first!, n: 1 }]);
     p().level = 3; // its top size
     for (let i = 0, k = 0; units(p()) < d.grows!.max && i < d.grows!.max + 8; i++) {
-      const next = growRoom(growsOf(rules, p())!, p().grow!.done).next, before = bedsOf(g.s, rules, p(), true), kind = next[k++ * 5 % next.length], had = units(p());
+      const next = growRoom(growsOf(rules, p())!, p().grow!.done, [], g.s.unlocks).next, before = bedsOf(g.s, rules, p(), true), kind = next[k++ * 5 % next.length], had = units(p());
       g.order(id, kind);
       if (units(p()) > had) assertEquals(bedsOf(g.s, rules, p(), true) - before, def(`grow_home${n}`).grows!.kinds.find((q) => q.id === kind)!.gives?.beds ?? 0, kind);
     }
@@ -76,7 +76,7 @@ for (const n of HOMES) {
     const base = bedsOf(g.s, rules, p(), true);
     g.finish(id);
     for (let i = 0; i < 7; i++) {
-      const next = growRoom(growsOf(rules, p())!, p().grow!.done).next;
+      const next = growRoom(growsOf(rules, p())!, p().grow!.done, [], g.s.unlocks).next;
       g.order(id, next[i * 5 % next.length]);
     }
     for (let left = units(p()); left > 0; left--) {

@@ -97,7 +97,7 @@ export function arrange(age: number): Piece {
 
 /** The launch of the rocket: the wide version of the theme, a long build-up, then everything together. */
 export function launchPiece(): Piece {
-  const score: Score = { ...scoreOf(9), bpm: 100, second: "bell" };
+  const score: Score = { ...scoreOf(7), bpm: 100, second: "bell" };
   const beat = 60 / score.bpm, bars = [...rest(4, 0), ...themeBars(2), ...themeBars(3), ...rest(END_BARS, 3)];
   const piece = ending(write(score, bars, score.bpm), score, score.bpm);
   // the countdown: drum strokes closer and closer, and louder

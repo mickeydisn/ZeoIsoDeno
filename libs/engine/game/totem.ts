@@ -7,7 +7,7 @@
 import { footprintOf } from "./footprints.ts";
 import { keepGrade } from "./grade.ts";
 import { tileKey } from "./graph.ts";
-import { availableBuilds } from "./rules.ts";
+import { openBuilds } from "./rules.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, TotemSign, WorldView } from "./types.ts";
 
 /** The model of each stage, by the end of its name: the age 1 post, timber, brick and copper, stone and steel. */
@@ -32,7 +32,7 @@ export const isTownTotem = (def: BuildDef | undefined): boolean => !!def && def.
 const signsOf = (rules: Rules): TotemSign[] => rules.builds.find(isTownTotem)?.signs ?? [];
 
 export function totemLook(state: GameState, rules: Rules): TotemLook {
-  const open = new Set(availableBuilds(state, rules).map((b) => b.id));
+  const open = new Set(openBuilds(state, rules).map((b) => b.id));
   const signs = signsOf(rules);
   return { stage: Math.max(1, Math.min(TOTEM_STAGES.length, state.age)), signs: signs.filter((s) => s.builds.some((id) => open.has(id))) };
 }

@@ -63,12 +63,15 @@ Deno.test("the composed buildings alone in the first tab, by family, in the same
 
 Deno.test("a classic building goes apart only once a composed one open now holds it", () => {
   const early = tabs(menu(at(1, 0)));
-  for (const id of ["gatherer", "stonepicker", "woodpile", "campfire"]) assert(early.special.includes(id), id);
+  for (const id of ["slab", "woodpile", "campfire"]) assert(early.special.includes(id), id);
+  // the workshops and the posts are had only inside their composed building
+  assert(![...early.special, ...early.unit].includes("gatherer"));
   const one = tabs(menu(at(1)));
-  for (const id of ["gatherer", "stonepicker", "woodpile", "slab", "hearth"]) assert(one.unit.includes(id), id);
+  for (const id of ["woodpile", "slab", "hearth"]) assert(one.unit.includes(id), id);
   assert(one.special.includes("campfire") && one.special.includes("totem"));
   const four = tabs(menu(at(4)));
-  for (const id of ["gatherer", "carpenter", "cabane_a", "timberhouse", "warehouse", "granary", "windmill"]) assert(four.unit.includes(id), id);
+  for (const id of ["warehouse", "granary", "slab"]) assert(four.unit.includes(id), id);
+  for (const id of ["gatherer", "carpenter", "cabane_a", "timberhouse", "windmill"]) assert(!four.unit.includes(id) && !four.special.includes(id), id);
   for (const id of ["totem", "hall", "shipyard", "waterwheel", "campfire"]) assert(four.special.includes(id), id);
   assert(four.decor.includes("statue_bois"));
   // the homes and depots of later ages have no composed one
@@ -84,7 +87,7 @@ Deno.test("the special ones: transport, harvest, monuments with the village, the
   assertEquals(village.label, "Monuments et vie du village");
   assertEquals(village.open[0].role, "totem");
   assert(village.open.some((b) => b.role !== "totem"));
-  assertEquals(m.unit.map((g) => g.id), ["store", "gather", "craft", "home"]);
+  assertEquals(m.unit.map((g) => g.id), ["store", "craft"]);
 });
 
 /** The strip drawn on a stand-in page; the pictures cannot be drawn there, which is told and not tested. */
@@ -120,7 +123,7 @@ Deno.test("a family with nothing open shows its padlock and why", () => {
 
 Deno.test("a tab tells what it holds, so that a building asked for elsewhere lights it", () => {
   const d = draw(at(4)), holds = (id: string) => d.tabs.find((t) => t.dataset.cat === id)!.dataset.holds.split(" ");
-  assert(holds("unit").includes("gatherer") && holds("special").includes("totem") && holds("main").includes("grow_home1"));
+  assert(holds("unit").includes("woodpile") && holds("special").includes("totem") && holds("main").includes("grow_home1"));
 });
 
 Deno.test("the search looks in every tab and says where each one is", () => {

@@ -4,6 +4,10 @@ import { guide, STEPS, WALK } from "../../../libs/web/gameUi/tutorial.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import type { Action, GameState } from "../../../libs/engine/game/types.ts";
+import { growMissing } from "../../../libs/engine/game/growing.ts";
+import { normalizeConfig } from "../../../libs/engine/generator/building/config/normalize.ts";
+import { grow } from "../../../libs/engine/generator/building/grow/grow.ts";
+import { BUILDINGS } from "../../../libs/engine/generator/building/tests/buildings.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
@@ -20,8 +24,17 @@ for (const difficulty of rules!.difficulties?.map((d) => d.id) ?? ["normal" as c
       s = r.state;
       for (const e of r.events) if (e.type === "refused") why = `${a.type}: ${e.text}`;
     };
+    // a composed building grows with the real generator
     const wait = (seconds: number) => {
-      for (let i = 0; i < seconds * 2; i++) s = reduce(s, { type: "tick", dt: 0.5 } as Action, rules!).state;
+      for (let i = 0; i < seconds * 2; i++) {
+        const r = reduce(s, { type: "tick", dt: 0.5 } as Action, rules!);
+        s = r.state;
+        for (const e of r.events) {
+          if (e.type !== "growReady") continue;
+          const config = rules!.builds.find((b) => b.id === s.placed.find((p) => p.id === e.id)!.build)!.grows!.config;
+          act({ type: "grown", id: e.id, answer: grow(normalizeConfig(structuredClone(BUILDINGS[config])), e.ask) });
+        }
+      }
     };
     let tree = 0;
     for (let turn = 0; turn < 4000; turn++) {
@@ -45,6 +58,13 @@ for (const difficulty of rules!.difficulties?.map((d) => d.id) ?? ["normal" as c
       } else if (g.marks.some((m) => m.startsWith("[data-craft="))) {
         act({ type: "craft", recipe: g.marks.find((m) => m.startsWith("[data-craft="))!.slice(12, -1) });
         wait(8);
+      } else if (g.marks.some((m) => m.startsWith("[data-dialog=grow]"))) {
+        act({ type: "growOrder", id: g.place!, units: [{ kind: /data-kind=(\w+)/.exec(g.marks[0])![1], n: 1 }] });
+      } else if (g.text === "tuto_post_where") {
+        const p = s.placed.find((q) => q.id === g.place)!;
+        act({ type: "move", x: p.x, y: p.y });
+        for (const st of growMissing(rules!, p, p.input)) act({ type: "deposit", id: p.id, item: st.id, n: st.n });
+        wait(20);
       } else if (g.text === "tuto_wait" || g.text === "tuto_arriving") wait(10);
       else if (g.marks.some((m) => m.startsWith("[data-build="))) tool = g.marks[0].slice(12, -1);
       else if (g.text.endsWith("_where") && g.id !== "path") {
@@ -57,8 +77,7 @@ for (const difficulty of rules!.difficulties?.map((d) => d.id) ?? ["normal" as c
         const p = s.placed.find((q) => q.id === g.place)!;
         act({ type: "move", x: p.x, y: p.y });
         act({ type: "work", id: p.id, dt: 1 });
-      } else if (g.id === "crew") act({ type: "configure", id: g.place!, set: { crew: 2 } });
-      else if (g.id === "path" && tool === "path") {
+      } else if (g.id === "path" && tool === "path") {
         act({ type: "path", tiles: Array.from({ length: 40 }, (_, i) => ({ x: i - 4, y: -3 })), on: true });
         for (const p of s.placed) act({ type: "path", tiles: Array.from({ length: 12 }, (_, i) => ({ x: p.x + 1, y: p.y + 1 - i })), on: true });
         tool = null;
@@ -114,22 +133,22 @@ Deno.test("tutorial: a building goes from gathering to the menu, the place, the 
   assertEquals([guide({ ...s, placed }, rules!, 9, null)!.text, guide({ ...s, placed }, rules!, 9, null)!.place], ["tuto_site", 7]);
 });
 
-Deno.test("tutorial: the ropes of a post are asked by their fibres, then made", () => {
-  const s = fresh({ done: until("post"), inventory: bag({ wood: 20 }) });
+Deno.test("tutorial: the ropes of the harvest camp are asked by their fibres, then made", () => {
+  const s = fresh({ done: until("harvest"), inventory: bag({ wood: 20 }) });
   assertEquals(guide(s, rules!, 9, null)!.item, "fiber");
   assertEquals(guide({ ...s, inventory: bag({ wood: 20, fiber: 3 }) }, rules!, 9, null)!.text, "tuto_make");
 });
 
 Deno.test("tutorial: a building that stands is not asked again while its quest waits", () => {
   const placed = [{ id: 7, build: "woodpile", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null }];
-  assertEquals(guide(fresh({ done: until("pile"), placed }), rules!, 9, null)!.id, "post");
+  assertEquals(guide(fresh({ done: until("pile"), placed }), rules!, 9, null)!.id, "vials");
 });
 
-Deno.test("tutorial: then people are sent to the post, a second site is made, and it is over", () => {
-  const post = (build: string, conf?: { crew: number }) => ({ id: build.length, build, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: 9, conf });
-  const done = STEPS.flatMap((x) => (x.quest ? [x.quest] : []));
-  const g = guide(fresh({ done, placed: [post("gatherer")] }), rules!, 0, null)!;
-  assertEquals([g.id, g.place], ["crew", 8]);
-  assertEquals(guide(fresh({ done, placed: [post("gatherer", { crew: 2 })] }), rules!, 0, null)!.id, "stonepost");
-  assertEquals(guide(fresh({ done, placed: [post("gatherer", { crew: 2 }), post("stonepicker")] }), rules!, 0, null), null);
+Deno.test("tutorial: the woodcutters are asked inside their camp, and once they stand it goes on to the trail", () => {
+  const stand = (id: number, build: string, over = {}) => ({ id, build, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: 9, ...over });
+  const s = fresh({ done: until("post"), inventory: bag({ wood: 9, rope: 9 }), placed: [stand(5, "grow_harvest1")] });
+  const g = guide(s, rules!, 9, null)!;
+  assertEquals([g.id, g.place, g.marks], ["post", 5, ["[data-dialog=grow] [data-kind=wood]"]]);
+  const placed = [stand(5, "grow_harvest1"), stand(6, "gatherer", { part: { of: 5, kind: "wood", n: 1 } })];
+  assertEquals(guide({ ...s, placed }, rules!, 9, null)!.id, "path");
 });

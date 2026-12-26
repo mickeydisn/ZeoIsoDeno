@@ -21,6 +21,8 @@ import { History, HISTORY_SIZE, type Piece } from "../../../libs/web/gameUi/undo
 
 const text = await readGameText();
 const { rules } = checkRules(JSON.parse(text));
+// les bâtiments seuls d'avant les quartiers : toujours là dans les parties d'alors
+for (const b of rules.builds) delete b.hidden;
 const say = (code: string, vars?: Record<string, string | number>) => rules.texts[code]?.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? "")) ?? code;
 
 function fakeStore(): Store & { data: Map<string, string> } {

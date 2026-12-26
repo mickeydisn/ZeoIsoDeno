@@ -1,5 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { parse, serialize } from "../save.ts";
+import { newGame, STATE_VERSION } from "../state.ts";
 import { act, camp, give, game, pass, rules } from "./helpers.ts";
 
 /** A rich state: a camp at work, a craft queue, a research in progress, a plant cut. */
@@ -78,4 +79,20 @@ Deno.test("save: a post whose worker is gone is free again, a worker whose post 
   const r2 = parse(JSON.stringify(raw2)).state!;
   assertEquals(r2.citizens[0].job, null);
   assert(rules.items.length > 0);
+});
+
+Deno.test("save: an old save of the nine ages comes to the seven ages, once", () => {
+  const old = (age: number, version = 9) => JSON.stringify({ ...JSON.parse(serialize(newGame(rules))), version, age, ageAt: { 2: 10, 5: 50, 6: 60, 7: 70, 8: 80 }, placed: [{ id: 700, build: "totem", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], age, progress: 1, built: true, store: [], input: [], worker: null, supply: null }] });
+  assertEquals([1, 2, 4, 5, 6, 7, 8, 9].map((a) => parse(old(a)).state!.age), [1, 2, 4, 5, 5, 6, 6, 7]);
+  const got = parse(old(8)).state!;
+  assertEquals([got.version, got.placed[0].age, got.ageAt], [STATE_VERSION, 6, { 2: 10, 5: 50, 6: 70 }]);
+  // saved and read again: nothing moves
+  assertEquals(parse(serialize(got)).state!.age, 6);
+  assertEquals(parse(old(6, 10)).state!.age, 6);
+});
+
+Deno.test("save: the pieces an older research opened stay open", () => {
+  const old = (version: number) => JSON.stringify({ ...JSON.parse(serialize(newGame(rules))), version, unlocks: ["entrepot", "verrerie"] });
+  assertEquals(parse(old(10)).state!.unlocks, ["entrepot", "verrerie", "piece_strong", "piece_barn", "piece_market", "piece_salt"]);
+  assertEquals(parse(old(STATE_VERSION)).state!.unlocks, ["entrepot", "verrerie"]);
 });

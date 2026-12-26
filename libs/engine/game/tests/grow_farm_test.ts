@@ -28,13 +28,12 @@ Deno.test("the farm research is open at its age, with none of its own researches
   assertEquals(u.effects.builds, ["grow_farm2"]);
   const s = newGame(rules);
   s.age = 2;
-  // a group: the cooking is only of its frame
-  assert(u.needsAny);
-  assertEquals([u.needs, u.group], [undefined, ["cuisson"]]);
+  // a group: no single workshop is asked, its researches are a choice; the knowledge of the age comes first
+  assertEquals([u.needsBuilds, u.needs], [undefined, ["maison_savoir"]]);
+  assert(u.group!.includes("cuisson") && u.group!.includes("semailles"));
   assertEquals(missingBuilds(s, rules, u), []);
-  assert(missingBuilds(s, rules, { ...u, needsAny: undefined }).includes("field"));
+  s.unlocks = ["maison_savoir"];
   assertEquals(reduce(s, { type: "research", unlock: "ferme" }, rules).state.research?.unlock, "ferme");
-  assertEquals(missingBuilds(s, rules, u, rules.unlocks.filter((x) => (x.age ?? 1) <= 2 && x.id !== "ferme").map((x) => x.id)), []);
   assertEquals(rules.unlocks.find((x) => x.id === "cuisson")!.age, 2);
   // no research done: the yard, the workers and the garden can start it
   assertEquals(growRoom(farm.grows!, [], [], []).next, ["yard", "worker", "garden"]);

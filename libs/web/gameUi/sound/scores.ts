@@ -1,5 +1,5 @@
 /**
- * How each of the nine ages plays the theme: its scale, its tempo, its instruments. Data only.
+ * How each age plays the theme: its scale, its tempo, its instruments. Data only.
  */
 import type { Mode } from "./theme.ts";
 import type { VoiceName } from "./voices.ts";
@@ -62,5 +62,8 @@ export const SCORES: readonly Score[] = [
   },
 ];
 
-/** The score of an age (1 to 9; anything else is brought back inside). */
-export const scoreOf = (age: number): Score => SCORES[Math.min(SCORES.length, Math.max(1, Math.round(age) || 1)) - 1];
+/** The score of each age, 1 to 7 and the worlds after: the merged ages play the caravans, the railway, then the last one. */
+const OF_AGE = [1, 2, 3, 4, 5, 7, 9, 9];
+
+/** The score of an age (anything else is brought back inside). */
+export const scoreOf = (age: number): Score => SCORES[OF_AGE[Math.min(OF_AGE.length, Math.max(1, Math.round(age) || 1)) - 1] - 1];

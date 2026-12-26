@@ -99,8 +99,8 @@ export class SoundScape {
     // the cargo boats of the links pass when there is water around: sails, then paddle wheels, then engines
     if (place.water > 0 && state.links?.length) {
       const loud = 0.6 * place.water;
-      if (state.age >= 8) boats.engine = loud;
-      else if (state.age >= 6) boats.paddle = loud;
+      if (state.age >= 6) boats.engine = loud;
+      else if (state.age >= 5) boats.paddle = loud;
       else boats.sail = Math.max(boats.sail, loud);
     }
     return {

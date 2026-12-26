@@ -1,14 +1,17 @@
 /// <reference lib="dom" />
 /** The small pieces the research screens are made of: pictures, squares, badges, buttons, bars. */
 import { h } from "../../dom.ts";
-import { type Brings, markName } from "./kinds.ts";
+import { type Brings, type Gives, givesName, markName } from "./kinds.ts";
 import type { Kind } from "./status.ts";
 
 export const pic = (url: string, cls = ""): HTMLElement => h("i", { class: `sv-pic ${cls}`, style: { "background-image": `url("${url}")` } });
 
-/** The mark of a research: the shape says building or improvement, a frame round it says it is part of a quarter. */
+/** The mark of a research: the shape says building, path or improvement, a frame round it says it is part of a quarter. */
 export const sign = (k: Brings | null, quarter = false): HTMLElement =>
   h("i", { class: `sv-sign${k ? ` sv-sign-${k}` : ""}${quarter ? " sv-inq" : ""}`, title: [k ? markName(k) : "", quarter ? markName("quarter") : ""].filter(Boolean).join(" · ") });
+
+/** The second sign: what it gives, in a round of its own. */
+export const givesSign = (g: Gives): HTMLElement => h("i", { class: `sv-gives sv-gives-${g}`, title: givesName(g) });
 
 export type Badge = Kind | "lock";
 

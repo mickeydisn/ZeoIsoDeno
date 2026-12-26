@@ -4,7 +4,7 @@
  */
 import { chainsOf } from "../objectives.ts";
 import { growRoom } from "../growing.ts";
-import { standsAs, unlockOf } from "../rules.ts";
+import { standsAs, unlockOf, monumentsOf } from "../rules.ts";
 import type { GrowKind } from "../growTypes.ts";
 import { OBJECTIVE_LINES, type BuildDef, type Condition, type ObjectiveDef, type Rules, type Stack } from "../types.ts";
 
@@ -149,8 +149,7 @@ export function walk(rules: Rules, upTo = 4): string[] {
     step = s.o.id;
     // the monument of an age is raised before the next one begins
     while (age < s.age) {
-      const goal = rules.builds.find((b) => b.ageUp === age + 1);
-      if (goal) put(goal);
+      for (const goal of monumentsOf(rules, age + 1)) put(goal);
       age++;
     }
     const c = s.o.when;

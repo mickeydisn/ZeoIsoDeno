@@ -10,7 +10,7 @@ Read-only work. I ran no test, server or browser. "(unverified)" marks what I di
 - **`apps/game-iso` is a creative editor.** Its page starts tools, brushes and a worker (`web/js/main.ts:36-70`). A grep finds no GameSession, gameUi or engine/game import there. Copying it gives a renderer and a menu style, not a game.
 
 ## 1. Player-visible features
-Rule data is in the ten R files `age1_prehistoire.json` to `age10_ailleurs.json`. The view column shows what 2D must redraw.
+Rule data is in the eight R files `age1_prehistoire.json` to `age8_ailleurs.json`. The view column shows what 2D must redraw.
 
 | System | Engine (E) | UI | 3D view (V unless noted) |
 |---|---|---|---|

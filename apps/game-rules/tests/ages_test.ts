@@ -26,7 +26,9 @@ function upTo(age: number): Rules {
   assertEquals(problems, []);
   return rules;
 }
-const ALL = upTo(9);
+const ALL = upTo(7);
+/** Ages 5 and 6 hold what two ages held before: twice the steps, two monuments, two orders. */
+const halves = (age: number) => age === 5 || age === 6 ? 2 : 1;
 
 /** Everything a player of `age` can have, from nothing: items, built buildings, researches, recipes made. */
 function closure(r: Rules, age: number) {
@@ -68,18 +70,19 @@ function closure(r: Rules, age: number) {
 }
 
 Deno.test("ages: every file is valid with only the ages it needs", () => {
-  assertEquals(NAMES.length, 10); // the nine ages, then the other planets (age10_ailleurs)
-  for (let age = 1; age <= 9; age++) upTo(age);
+  assertEquals(NAMES.length, 8); // the seven ages, then the other planets (age8_ailleurs)
+  for (let age = 1; age <= 7; age++) upTo(age);
 });
 
 Deno.test("ages: each age is finished with itself and the ages before", () => {
-  for (let age = 1; age <= 9; age++) {
+  for (let age = 1; age <= 7; age++) {
     const r = upTo(age), c = closure(r, age);
     const opened = r.builds.filter((b) => b.age === age && b.id !== "capsule");
     for (const b of opened) assert(c.builds.has(b.id), `age ${age}: build ${b.id} cannot be built`);
     for (const u of r.unlocks) if ((u.age ?? 1) === age) assert(c.unlocks.has(u.id), `age ${age}: research ${u.id} cannot be paid`);
     for (const rec of r.recipes) assert(c.recipes.has(rec.id), `age ${age}: recipe ${rec.id} cannot be made`);
-    if (age < 9) assert(r.builds.some((b) => b.ageUp === age + 1 && c.builds.has(b.id)), `age ${age}: no way to age ${age + 1}`);
+    const monuments = r.builds.filter((b) => b.ageUp === age + 1);
+    if (age < 7) assert(monuments.length === halves(age) && monuments.every((b) => c.builds.has(b.id)), `age ${age}: no way to age ${age + 1}`);
     for (const o of r.objectives) {
       const w = o.when;
       if (w.type === "built") assert(c.builds.has(w.build), `${o.id}: ${w.build} never built at age ${age}`);
@@ -94,14 +97,15 @@ Deno.test("ages: each age is finished with itself and the ages before", () => {
   }
 });
 
-Deno.test("ages: ages 4 to 9 have the three lines of objectives and one order", () => {
-  for (let age = 4; age <= 9; age++) {
+Deno.test("ages: ages 4 to 7 have the three lines of objectives and their orders", () => {
+  for (let age = 4; age <= 7; age++) {
     const own = (FILES[NAMES[age - 1]].objectives as { id: string; line?: string }[]).filter((o) => o.line);
     const count = (line: string) => own.filter((o) => o.line === line).length;
-    assert(count("minute") >= 12 && count("minute") <= 18, `age ${age}: ${count("minute")} minute objectives`);
-    assert(count("long") >= 2 && count("long") <= 4, `age ${age}: long`);
-    assertEquals(count("phase"), 1, `age ${age}: phase`);
-    assertEquals((ALL.orders ?? []).filter((o) => o.age === age).length, 1, `age ${age}: order`);
+    const k = halves(age);
+    assert(count("minute") >= 12 * k && count("minute") <= 18 * k, `age ${age}: ${count("minute")} minute objectives`);
+    assert(count("long") >= 2 * k && count("long") <= 4 * k, `age ${age}: long`);
+    assertEquals(count("phase"), k, `age ${age}: phase`);
+    assertEquals((ALL.orders ?? []).filter((o) => o.age === age).length, k, `age ${age}: order`);
   }
   // every objective is reached from the first one of its line
   const next = new Set(ALL.objectives.map((o) => o.next));
@@ -165,7 +169,7 @@ Deno.test("ages: a monument asks no food that only the fields give", () => {
 });
 
 Deno.test("ages: everything the World asks exists and has a source", () => {
-  const c = closure(ALL, 9);
+  const c = closure(ALL, 7);
   const asked = [
     ...launchNeeds(ALL).map((s) => ({ id: s.id, by: "launch" })),
     ...(ALL.parts ?? []).flatMap((p) => [{ id: p.item, by: p.id }, { id: p.fixed, by: p.id }]),
@@ -188,10 +192,10 @@ Deno.test("ages: every workshop holds at least one batch of what it takes and ma
   }
 });
 
-Deno.test("ages: each age from 4 to 9 asks for 25 to 60 minutes of work", () => {
+Deno.test("ages: each age from 4 to 7 asks for 25 to 60 minutes of work, twice that where two ages are one", () => {
   // a count of the work without the walking and the waiting: the robot's real game takes longer
-  // (BALANCE.md), so the aim of 35 to 45 minutes to play is a lower count for ages 6 to 9
-  for (const row of balance(ALL)) assert(row.minutes >= 25 && row.minutes <= 60, `age ${row.age}: ${row.minutes} minutes`);
+  // (BALANCE.md), so the aim of 35 to 45 minutes to play is a lower count for ages 5 to 7
+  for (const row of balance(ALL)) assert(row.minutes >= 25 * halves(row.age) && row.minutes <= 60 * halves(row.age), `age ${row.age}: ${row.minutes} minutes`);
 });
 
 /** Inhabitants without work nor home, at the camp. */

@@ -15,6 +15,7 @@ import { nextUseful, runningProgress } from "./researchTree.ts";
 import { ageProgress } from "./research/ageProgress.ts";
 import { nodeAge } from "./research/groups.ts";
 import { SavoirMap } from "./research/map.ts";
+import { unlockPicture } from "./research/pictures.ts";
 import { sidePanel } from "./research/side.ts";
 import { researchAge } from "./research/status.ts";
 
@@ -173,8 +174,9 @@ export class ResearchUi {
       this.miniSign = mini;
       this.mini.hidden = !run;
       if (run) {
+        const u = rules!.unlocks.find((x) => x.id === run.id);
         this.mini.replaceChildren(
-          h("i", { class: "zr-pic", style: { "background-image": `url(${iconUrl(run.id)})` } }),
+          h("i", { class: "zr-pic", style: { "background-image": `url("${u ? unlockPicture(rules!, u) : iconUrl(run.id)}")` } }),
           h("span", { class: "zm-mini-t" }, run.name),
           h("span", { class: "zm-mini-n" }, `${run.fed} / ${run.need}`),
           h("span", { class: "zm-bar" }, h("i", { style: { width: `${Math.round(run.progress * 100)}%` } })),
@@ -202,7 +204,7 @@ export class ResearchUi {
 
   private draw(rules: Rules, s: GameState): void {
     this.sign = this.signOf(rules, s);
-    this.count.textContent = `${rules.unlocks.filter((u) => s.unlocks.includes(u.id)).length} / ${rules.unlocks.length} connues`;
+    this.count.textContent = `${rules.unlocks.filter((u) => !u.start && s.unlocks.includes(u.id)).length} / ${rules.unlocks.filter((u) => !u.start).length} connues`;
     const on = {
       open: (id: string) => this.pick(id),
       build: (id: string) => this.build(id),

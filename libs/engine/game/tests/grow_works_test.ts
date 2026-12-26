@@ -9,6 +9,9 @@ import { reduce } from "../state.ts";
 import type { GameState, Placed, WorldView } from "../types.ts";
 import { def, game, problems, rules } from "./growGame.ts";
 
+// les bâtiments seuls d'avant les quartiers : toujours là dans les parties d'alors
+for (const b of rules.builds.filter((b) => ["papermill", "sandwasher", "saltworks"].includes(b.id))) delete b.hidden;
+
 const works = def("grow_craft4"), kinds = works.grows!.kinds, TRADES = kinds.filter((k) => k.gives?.work && k.id !== "mill4");
 const partIn = (s: GameState, of: number, kind: string) => s.placed.find((p) => p.part?.of === of && p.part.kind === kind)!;
 const crewed = (id: number, job: number) => ({ id, name: `n${id}`, home: null, job, depot: null, phase: "work", x: 0, y: 0, carry: null, route: [], leg: 0, timer: 0, why: null }) as unknown as GameState["citizens"][number];
@@ -112,9 +115,9 @@ Deno.test("works: the mill helps its own trades wherever they stand and the work
 
 Deno.test("works: the pieces wait for their research only", () => {
   const { t, id } = start("paper4", "thing4", "book4");
-  t.s.unlocks = ["manufacture", "ateliers_cite"];
+  t.s.unlocks = ["manufacture", "ateliers_cite"]; // the big pieces wait for their own research
   const ask = (kind: string) => reduce(t.s, { type: "growOrder", id, units: [{ kind, n: 1 }] }, rules).events.flatMap((e) => e.type === "refused" ? [e.reason] : [])[0];
-  assertEquals(["sand4", "salt4", "cone4", "steel4", "mill4", "hall4", "book4", "canteen4"].map(ask), [...Array(5).fill("grow_locked"), undefined, undefined, undefined]);
+  assertEquals(["sand4", "salt4", "cone4", "steel4", "mill4", "hall4", "book4", "canteen4"].map(ask), [...Array(5).fill("grow_locked"), undefined, undefined, "grow_locked"]);
   t.s.unlocks.push("moulin_vent");
   assertEquals([ask("mill4"), ask("steel4")], [undefined, "grow_locked"]);
   assertEquals(growCost(works.grows!, [{ kind: "mill4", n: 1 }], []), def("windmill").cost);

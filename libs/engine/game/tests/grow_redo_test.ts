@@ -53,7 +53,7 @@ Deno.test("an old stone storage becomes halls at the same place, its goods kept"
   const back = parse(serialize(s)).state!;
   assertEquals(tick(back).events.filter((e) => e.type === "growReady").length, 0);
   assertEquals(back.placed[0].grow, p.grow);
-  back.unlocks.push("entrepot");
+  back.unlocks.push("entrepot", "piece_barn");
   const more = reduce(back, { type: "growOrder", id: 1, units: [{ kind: "barn", n: 1 }] }, rules, view);
   assertEquals(more.events.filter((e) => e.type === "refused"), []);
 });

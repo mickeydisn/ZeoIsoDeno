@@ -13,14 +13,15 @@ const builds = (id: string) => rules.builds.find((b) => b.id === id)!;
 
 Deno.test("every growing building has a research; one made of workshops names them, one is enough", () => {
   for (const b of rules.builds.filter((b) => b.grows)) {
-    const u = rules.unlocks.find((u) => u.effects.builds?.includes(b.id))!;
+    // what is known from the start is no research to do
+    const u = rules.unlocks.find((u) => !u.start && u.effects.builds?.includes(b.id))!;
     // the research buildings ask for no single building: the schools and the garden they work as come with their age,
     // under no research. The elders' circle has no research either: it is open from the start
     if (b.grows!.config.startsWith("grow_research")) {
       assertEquals(!!u, b.age > 1, b.id);
       for (const k of b.grows!.kinds) {
         const work = k.gives?.work?.build;
-        if (work) assert(builds(work).age <= b.age && !rules.unlocks.some((u) => u.effects.builds?.includes(work)), `${b.id}: ${work}`);
+        if (work) assert(builds(work).age <= b.age && !rules.unlocks.some((u) => !u.start && u.effects.builds?.includes(work)), `${b.id}: ${work}`);
       }
       continue;
     }
@@ -30,7 +31,7 @@ Deno.test("every growing building has a research; one made of workshops names th
       continue;
     }
     // the stone town has no optional research of its own: its glass is asked before it
-    assert(u?.needsBuilds?.length || u?.group?.length || (b.id === "grow_home4" && u.needs!.includes("verrerie")), b.id);
+    assert(u?.needsBuilds?.length || u?.group?.length || (b.id === "grow_home4" && u.needs!.includes("verrerie")) || (b.id === "grow_store4" && u.needs!.includes("maconnerie")), b.id);
     // several single buildings: one is enough, everywhere
     if ((u.needsBuilds?.length ?? 0) > 1) assert(u.needsAny, b.id);
     // the works of the city open with none of their trades: their halls stand alone, each trade waits for its own research
@@ -49,7 +50,9 @@ Deno.test("every growing building has a research; one made of workshops names th
       }
       // the relay is open from age 2 with no research: the storages of ages 3 and 4 do not ask for one again
       if (b.role === "depot" && b.age > 2 && work === "relay") continue;
-      if (work && builds(work).age <= b.age) assert(u.needsBuilds?.includes(work), `${b.id}: ${work}`);
+      // where a research gates the single building, the piece waits for the same one
+      const by = work ? rules.unlocks.find((x) => !x.start && x.effects.builds?.includes(work)) : undefined;
+      if (by) assertEquals(k.unlock, by.id, `${b.id}: ${work}`);
     }
   }
 });
@@ -60,7 +63,7 @@ Deno.test("locked until what comes from outside its frame is known, and not by i
   s.unlocks = ["entrepot", "charrette"];
   const run = () => reduce(s, { type: "research", unlock: "maconnerie" }, rules);
   assert(run().events.some((e) => e.type === "refused" && e.reason === "needs_first"));
-  s.unlocks = ["charpente"];
+  s.unlocks = ["charpente", "grand_scriptorium"];
   assertEquals(missingBuilds(s, rules, unlock("maconnerie")), []);
   assertEquals(run().state.research?.unlock, "maconnerie");
 });

@@ -150,5 +150,5 @@ Deno.test("who lives where: the kinds and what they give, the crew of the right 
   const home = s.placed.find((p) => p.build === "grow_timber")!;
   s = { ...s, placed: s.placed.map((p) => p === home ? { ...p, build: "grow_colombage", grow: { ...p.grow!, done: [{ kind: "stone", n: 1 }] } } : p) };
   const text = homeRows(s, rules, s.placed.find((p) => p.id === home.id)!).map((e) => (e as unknown as El).textContent).join("|");
-  assert(text.includes("lits d'artisans : +15 % aux métiers de l'âge 3 quand") && text.includes("5 lits de citadins : +15 % aux métiers des âges 4 et 5") && text.includes("Les lits d'artisans se ferment d'abord."), text);
+  assert(text.includes("lits d'artisans : +15 % aux métiers de l'âge 3 quand") && text.includes("5 lits de citadins : +15 % aux métiers de l'âge 4") && text.includes("Les lits d'artisans se ferment d'abord."), text);
 });

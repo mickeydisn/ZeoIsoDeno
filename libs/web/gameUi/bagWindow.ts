@@ -242,7 +242,7 @@ export class BagWindow {
       h("h3", {}, this.say("ui_numbers")),
       h("div", { class: "stats" },
         row("ui_n_time", minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`), row("ui_n_built", s.placed.filter((p) => p.built).length), row("ui_n_paths", Object.keys(s.paths).length),
-        row("ui_n_made", sum(s.stats.produced)), row("ui_n_crafted", sum(s.stats.crafted)), row("ui_n_known", `${s.unlocks.length} / ${this.rules.unlocks.length}`)),
+        row("ui_n_made", sum(s.stats.produced)), row("ui_n_crafted", sum(s.stats.crafted)), row("ui_n_known", `${this.rules.unlocks.filter((u) => !u.start && s.unlocks.includes(u.id)).length} / ${this.rules.unlocks.filter((u) => !u.start).length}`)),
     );
   }
 

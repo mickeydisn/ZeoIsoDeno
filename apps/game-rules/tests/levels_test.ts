@@ -87,7 +87,7 @@ Deno.test("levels: every growing building has sizes, each level raises the size,
       assertEquals(l.beds, d.houses ? l.level - 1 : undefined, d.id);
     }
     // with what is open from the start, the first size is reached (the manufacture opens with its researches)
-    const open = d.id === "grow_craft3" ? d.grows!.kinds.flatMap((k) => k.unlock ?? []) : [];
+    const open = d.grows!.kinds.flatMap((k) => k.unlock && (d.id === "grow_craft3" || k.unlock.startsWith("piece_")) ? [k.unlock] : []);
     let done: { kind: string; n: number }[] = [];
     for (let i = 0; i < sizes[0]; i++) {
       const next = growRoom(d.grows!, done, [], open, sizes[0]).next[0];

@@ -13,9 +13,11 @@ import { h } from "../../dom.ts";
 import { iconUrl } from "../../itemIcons.ts";
 import { directParents, firstToDo, piecesOf, unlockedBy } from "../researchTree.ts";
 import { type Group, groupOf, groupRule, isOpened, type Member, plainPiece } from "./groups.ts";
-import { kindOf, markName } from "./kinds.ts";
-import { badge, bar, button, pic, sign, square, squares } from "./parts.ts";
-import { buildUrl, unlockPicture } from "./pictures.ts";
+import { type Gives, givesName, givesOf, givesOfKind, kindOf, kindOfPiece, markName } from "./kinds.ts";
+import { badge, bar, button, givesSign, pic, sign, square, squares } from "./parts.ts";
+import { homeOf, type Piece, pieceOf, researchPiece } from "./pieces.ts";
+import { buildUrl, pieceBuild, piecePicture, unlockPicture } from "./pictures.ts";
+import { shortName } from "./map.ts";
 import { quarterBuild } from "./treeLayout.ts";
 import { blockers, KIND_NAME, researchAge, statusOf } from "./status.ts";
 import { time, relayWords, waitText } from "./text.ts";
@@ -167,20 +169,61 @@ function plainSide(s: GameState, rules: Rules, group: Group, b: BuildDef, on: Si
   };
 }
 
+/** What one of a piece gives, in words. */
+function gives(rules: Rules, p: Piece): string[] {
+  const g = p.kind.gives ?? {}, work = pieceBuild(rules, p), n = p.kind.seats;
+  return [
+    g.beds ? `${g.beds} lit${g.beds > 1 ? "s" : ""}` : "",
+    g.hands ? `${g.hands} place${g.hands > 1 ? "s" : ""} de travail` : "",
+    g.capacity ? `${g.capacity} places de réserve en plus` : "",
+    work ? `Travail : ${work.name}` : "",
+    g.grove ? "Des arbres à couper" : "",
+    typeof n === "number" ? `${n} place${n > 1 ? "s" : ""} assise${n > 1 ? "s" : ""}` : "",
+  ].filter(Boolean);
+}
+
+/** What it gives, said under what it is. */
+const givesLine = (g: Gives | undefined): HTMLElement | null => g ? h("p", { class: "sv-brings" }, givesSign(g), givesName(g)) : null;
+
+/** A piece with no research: what it is, its price in goods, what it gives, the quarter that opens it. */
+function pieceSide(s: GameState, rules: Rules, p: Piece, on: SideActions): Side {
+  const mark = kindOfPiece(p.build, p.kind);
+  const open = known(s, p.quarter.id), told = gives(rules, p);
+  return {
+    body: [
+      head(piecePicture(rules, p), p.kind.name, state(open ? "known" : "blocked", open ? `Morceau de ${p.build.name}` : `S’ouvre avec ${p.build.name}`)),
+      h("p", { class: "sv-brings" }, mark && sign(mark, true), "Un morceau de quartier, sans recherche"),
+      givesLine(givesOfKind(rules, p.kind)),
+      p.kind.text ? h("p", { class: "sv-desc", title: p.kind.text }, sentence(p.kind.text)) : null,
+      p.kind.cost.length ? squares(...p.kind.cost.map((c) => square({ url: iconUrl(c.id), text: String(c.n), title: `${nameOf(rules, c.id)} : ${c.n}` }))) : null,
+      told.length ? h("div", { class: "sv-gains" }, h("h3", { class: "sv-h3" }, "Donne"), ...told.map((t) => h("div", { class: "sv-gain" }, h("b", {}, t)))) : null,
+    ].filter((x) => !!x),
+    foot: [button("Voir le quartier", () => on.pick(p.quarter.id), "sv-main", { pick: p.quarter.id })],
+  };
+}
+
 export function sidePanel(s: GameState, rules: Rules, id: string, on: SideActions): Side {
+  const piece = pieceOf(rules, id);
+  if (piece) return pieceSide(s, rules, piece, on);
   const plain = plainPiece(rules, id);
   if (plain) return plainSide(s, rules, plain.group, plain.build, on);
   const u = unlockOf(rules, id);
   if (!u) return { body: [], foot: [] };
   const st = statusOf(s, rules, u), age = researchAge(rules)(u), home = groupOf(rules, u.id);
   const own = home?.id === u.id ? home : undefined, quarter = !!own || !!quarterBuild(rules, u);
-  const brings = kindOf(rules, u);
+  const brings = kindOf(rules, u), grown = homeOf(rules, u.id);
+  // the piece's name is what the player looks for; the quests quote the research's
+  const made = researchPiece(rules, u.id)?.kind.name, other = !!made && made.toLowerCase() !== shortName(u.name).toLowerCase();
+  // a thing placed alone or grown in its quarter says both
+  const where = !grown ? "" : !grown.alone ? `Fait partie de : ${grown.build.name}` : grown.alone.hidden ? `Pousse dans ${grown.build.name}.` : `Se pose seul, ou pousse dans ${grown.build.name}.`;
   const pieces = piecesOf(rules, u).map((t) => h("p", { class: "sv-says" }, `Nouveaux morceaux, ${t}`));
   return {
     body: [
-      head(unlockPicture(rules, u), u.name, state(st.kind, `Âge ${age} · ${KIND_NAME[st.kind]}`)),
-      h("p", { class: "sv-brings" }, sign(brings, quarter || !!home), quarter ? "Un quartier" : markName(brings)),
-      home && !quarter ? h("p", { class: "sv-says sv-partof" }, `Fait partie de : ${home.build.name}`) : null,
+      head(unlockPicture(rules, u), other ? made! : u.name, state(st.kind, `Âge ${age} · ${KIND_NAME[st.kind]}`)),
+      other ? h("p", { class: "sv-says" }, `Recherche : ${u.name}`) : null,
+      brings ? h("p", { class: "sv-brings" }, sign(brings, quarter || !!home || !!grown), quarter ? "Un quartier" : markName(brings)) : null,
+      givesLine(givesOf(rules, u)),
+      where || home && !quarter ? h("p", { class: "sv-says sv-partof" }, where || `Fait partie de : ${home!.build.name}`) : null,
       h("p", { class: "sv-desc", title: u.text }, sentence(u.text)),
       reason(s, rules, u),
       before(s, rules, u, age),

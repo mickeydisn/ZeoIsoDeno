@@ -1,7 +1,8 @@
 /** What the next age asks for, on the real rules: its monument, the researches, the materials, the placing. */
 import { assert, assertEquals } from "@std/assert";
 import { readGameText } from "../../../server/rules/gameRules.ts";
-import { ageGoal, researchesFor } from "../ageGoal.ts";
+import { ageGoal, goalBuild, researchesFor } from "../ageGoal.ts";
+import { buildOn } from "../building.ts";
 import { add } from "../inventory.ts";
 import { checkRules } from "../rules.ts";
 import { ancestorsOf } from "../research.ts";
@@ -33,7 +34,7 @@ Deno.test("ages 1 to 4: the monument of the next age, its whole cost and the res
     assertEquals(g.name, rules.ages.find((a) => a.id === i + 2)!.name);
     assertEquals(g.resources.map((x) => [x.id, x.need]).sort(), def.cost.map((c) => [c.id, c.n]).sort());
     assert(g.resources.every((x) => x.have === 0 && x.from), `${id}: every missing one says where it comes from`);
-    const opener = rules.unlocks.find((u) => u.effects.builds?.includes(id));
+    const opener = rules.unlocks.find((u) => !u.start && u.effects.builds?.includes(id)); // the totem is known from the start
     assertEquals(g.researches.at(-1)?.id, opener?.id);
     if (!opener) return;
     // only what is required, each after what it needs
@@ -48,7 +49,7 @@ Deno.test("needsAny: nothing more once one is there, else one way only, the one 
   const ids = (x: typeof u) => researchesFor(s, rules, x).map((r) => r.id);
   // a carpenter needs no research: the yard asks for no other
   assert(!ids(u).includes("tissage") && !ids(u).includes("four_briques"));
-  const two = { ...u, needsBuilds: ["loom", "kiln"] };
+  const two = { ...u, needsBuilds: ["loom", "kiln"], needsAny: true as const };
   assert(ids(two).includes("tissage") !== ids(two).includes("four_briques"));
   s.research = { unlock: "four_briques", fed: {}, acc: 0 };
   assert(ids(two).includes("four_briques") && !ids(two).includes("tissage"));
@@ -98,4 +99,18 @@ Deno.test("a placed monument: what is paid counts, then the bag and the stocks n
 Deno.test("nothing after the end", () => {
   assertEquals(ageGoal({ ...game(9), ended: { time: 1, figures: {} } } as unknown as GameState, rules), null);
   assertEquals(ageGoal(game(9), rules)?.age, null);
+});
+
+Deno.test("an age of two monuments comes when both stand, in either order", () => {
+  for (const order of [["lighthouse", "greatforge"], ["greatforge", "lighthouse"]]) {
+    const s = game(5);
+    for (const [i, id] of order.entries()) {
+      assertEquals(goalBuild(s, rules)!.ageUp, 6);
+      const p = { id: 800 + i, build: id, x: i * 20, y: 0, r: 0 as const, cells: [{ x: i * 20, y: 0 }], progress: 0.999999, built: false, store: [], input: [], worker: null, supply: null };
+      s.placed.push(p);
+      buildOn({ s, rules, events: [] } as unknown as Parameters<typeof buildOn>[0], p, rules.builds.find((b) => b.id === id)!, 9999);
+      assertEquals([p.built, s.age], [true, i ? 6 : 5], order.join(" then "));
+      if (!i) assertEquals(goalBuild(s, rules)!.id, order[1]);
+    }
+  }
 });

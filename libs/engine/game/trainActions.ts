@@ -10,10 +10,10 @@ import type { Rail, RailOp, Station, Train } from "./trainTypes.ts";
 import type { GameState, Rules, Stack, Why } from "./types.ts";
 
 /** The age of the first locomotive (steam). */
-export const TRAIN_AGE = 7;
+export const TRAIN_AGE = 6;
 export const MAX_WAGONS = 4;
 /** The age of the electric locomotive. */
-export const ELECTRIC_AGE = 9;
+export const ELECTRIC_AGE = 7;
 /** What the electric locomotive costs (the steam one: `TRAIN_COSTS.loco`). */
 export const ELECTRIC_COST: Stack[] = [{ id: "steel", n: 14 }, { id: "wire", n: 10 }];
 export const TRAIN_COSTS: Record<"station" | "loco" | "wagon", Stack[]> = {

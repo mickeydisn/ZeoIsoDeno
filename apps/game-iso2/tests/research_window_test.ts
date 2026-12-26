@@ -3,6 +3,8 @@ import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
 import type { Action, GameState, Placed } from "../../../libs/engine/game/types.ts";
+import { readBuildings } from "../../../libs/server/building/buildings.ts";
+import { knowConfigs } from "../../../libs/web/gameUi/growPictures.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { ageView } from "../../../libs/web/gameUi/research/ageModel.ts";
 import { ageProgress } from "../../../libs/web/gameUi/research/ageProgress.ts";
@@ -12,8 +14,10 @@ import { sidePanel } from "../../../libs/web/gameUi/research/side.ts";
 import { researchPanel } from "../../../libs/web/gameUi/researchPanel.ts";
 import { ResearchUi } from "../../../libs/web/gameUi/researchWindow.ts";
 import { El, page } from "./stand_in_page.ts";
+import { quarterPieces } from "../../../libs/web/gameUi/research/pieces.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;
+knowConfigs(Object.values((await readBuildings()).configs) as never);
 const tablet = rules.unlocks.find((u) => u.cost[0]?.id === "tablet" && !u.auto && !u.needs?.length && !u.needsBuilds?.length)!.id;
 
 const at = (id: number, build: string, more: Partial<Placed> = {}): Placed =>
@@ -31,8 +35,16 @@ const click = (e: El) => (e as unknown as { onclick(): void }).onclick();
 const byData = (root: El, key: string, value?: string) => root.all().find((e) => key in e.dataset && (value === undefined || e.dataset[key] === value))!;
 const byClass = (root: El, cls: string) => root.all().find((e) => e.className.split(" ").includes(cls))!;
 
-function window_(s: GameState) {
+/** The stand-in page, its canvas drawing nothing: the icon of a thing with no painted picture is drawn on one. */
+function canvasPage(): void {
   page();
+  const pen: object = new Proxy({}, { get: (_t, k) => k === "createRadialGradient" || k === "createLinearGradient" ? () => ({ addColorStop() {} }) : () => {}, set: () => true });
+  const doc = globalThis.document as unknown as { createElement(tag: string): object }, make = doc.createElement;
+  doc.createElement = (tag) => Object.assign(make(tag), tag === "canvas" ? { getContext: () => pen, toDataURL: () => "data:sack" } : {});
+}
+
+function window_(s: GameState) {
+  canvasPage();
   const built: string[] = [], sent: Action[] = [];
   const act = (a: Action) => {
     sent.push(a);
@@ -57,7 +69,7 @@ Deno.test("the window: the whole tree with its groups, the state of the age, the
   ui.open();
   const nodes = win.all().filter((e) => e.className.split(" ").includes("sv-node"));
   // every research once; a piece that needs none is told by the panel of its group
-  assertEquals(nodes.map((e) => e.dataset.id).sort(), rules.unlocks.map((u) => u.id).sort());
+  assertEquals(nodes.map((e) => e.dataset.id).sort(), [...rules.unlocks, ...quarterPieces(rules)].map((u) => u.id).sort());
   // the same panels in every card, the knowledge first
   const panels = win.all().filter((e) => e.className.split(" ").includes("sv-panel")).map((e) => e.dataset.panel);
   const cards = win.all().filter((e) => e.className.split(" ").includes("sv-band")).length;
@@ -65,8 +77,8 @@ Deno.test("the window: the whole tree with its groups, the state of the age, the
   assertEquals(panels, Array.from({ length: cards }, () => panels.slice(0, 7)).flat());
   // every tile carries its mark, the pieces of a quarter in a frame
   const marks = (id: string) => nodes.find((e) => e.dataset.id === id)!.all().find((e) => e.className.split(" ").includes("sv-sign"))!.className;
-  assertEquals(["brouette", "jardins", "grande_cabane", "charbon"].map(marks), [
-    "sv-sign sv-sign-better sv-inq", "sv-sign sv-sign-better", "sv-sign sv-sign-building sv-inq", "sv-sign sv-sign-building",
+  assertEquals(["pont", "jardins", "piece_grove", "charbon", "piece_gallery2"].map(marks), [
+    "sv-sign sv-sign-path", "sv-sign sv-sign-better", "sv-sign sv-sign-building sv-inq", "sv-sign sv-sign-building", "sv-sign sv-sign-path sv-inq",
   ]);
   // nothing is lit or dimmed before the player chooses
   assert(nodes.every((e) => !/sv-(sel|chain|dim)/.test(e.className)));
@@ -85,6 +97,25 @@ Deno.test("the window: the whole tree with its groups, the state of the age, the
   assertEquals([s.research?.unlock, built], [first.id, []]);
 });
 
+Deno.test("a piece with no research: green with its quarter, its panel tells price and gives, nothing to start", () => {
+  const s = game();
+  s.age = 2;
+  const { ui, win, sent } = window_(s);
+  Object.assign(ui.map.viewport, { clientWidth: 876, clientHeight: 598 });
+  const piece = quarterPieces(rules).find((p) => p.kind.gives?.work)!;
+  ui.open();
+  const tile = () => win.all().find((e) => e.dataset.id === piece.id)!;
+  assert(tile().className.includes("sv-k-blocked"));
+  click(tile());
+  const side = byClass(win, "sv-side");
+  for (const text of [piece.kind.name, `S’ouvre avec ${piece.build.name}`, "Donne"]) assert(side.textContent.includes(text), text);
+  click(byData(side, "pick", piece.quarter.id));
+  assertEquals([ui.chosen, sent], [piece.quarter.id, []]);
+  s.unlocks.push(piece.quarter.id);
+  ui.map.draw();
+  assert(tile().className.includes("sv-k-known"));
+});
+
 Deno.test("a chosen quarter lights all its pieces; the legend highlights one mark, again clears", () => {
   const s = game();
   s.age = 2;
@@ -97,7 +128,7 @@ Deno.test("a chosen quarter lights all its pieces; the legend highlights one mar
   assertEquals(has("sv-sel"), ["greniers"]);
   // pieces in other panels too, improvements among them
   for (const m of group.members) if (tiles().some((e) => e.dataset.id === m.id)) assert(has("sv-chain").includes(m.id), m.id);
-  assert(has("sv-chain").includes("brouette") && has("sv-chain").includes("outils_fer"));
+  assert(has("sv-chain").includes("grenier") && has("sv-chain").includes("lampes"));
   assert(has("sv-dim").includes("charbon"));
   ui.map.light("");
   assertEquals([has("sv-dim"), has("sv-sel")], [[], []]);
@@ -107,8 +138,11 @@ Deno.test("a chosen quarter lights all its pieces; the legend highlights one mar
   assertEquals(has("sv-in").filter((id) => has("sv-out").includes(id)), []);
   const ways = win.all().filter((e) => e.attrs["data-from"] && ["in", "out"].includes(e.attrs["data-way"])).map((e) => `${e.attrs["data-from"]}>${e.attrs["data-to"]} ${e.attrs["data-way"]}`);
   assert(ways.includes("mines>bas_fourneau in") && ways.includes("bas_fourneau>outils_fer out"), ways.join());
-  ui.open("brouette");
+  ui.open("grenier");
   assert(byClass(win, "sv-side").textContent.includes("Fait partie de : Les greniers"));
+  // what serves the whole city says no quarter
+  ui.open("brouette");
+  assert(!byClass(win, "sv-side").textContent.includes("Fait partie de"));
   ui.open("ferme");
   assert(byClass(win, "sv-brings").textContent.includes("Un quartier"));
   ui.map.light("");
@@ -120,7 +154,7 @@ Deno.test("a chosen quarter lights all its pieces; the legend highlights one mar
   ui.map.showAll();
   assertEquals(lit().sort(), better.sort());
   click(byData(win, "brings", "quarter"));
-  assert(lit().includes("brouette") && !lit().includes("charbon"));
+  assert(lit().includes("grenier") && !lit().includes("brouette") && !lit().includes("charbon"));
   click(byData(win, "brings", "quarter"));
   assertEquals(lit().length, tiles().length);
 });
@@ -154,7 +188,8 @@ Deno.test("a group is folded in the panel; a blocked square is grey, none carrie
   const s = game();
   s.age = 2;
   const g = researchGroups(rules).find((x) => x.age === 2 && x.choice && x.members.length)!;
-  s.unlocks.push(g.id);
+  const knowledge = rules.unlocks.find((u) => u.id === "maison_savoir")!.id;
+  s.unlocks.push(g.id, knowledge);
   const body = new El("div");
   body.append(...sidePanel(s, rules, g.id, { pick() {}, send() {}, build() {} }).body as unknown as El[]);
   const fold = byClass(body, "sv-fold");
@@ -188,6 +223,8 @@ Deno.test("the age's component: what to do now in each state", () => {
   s.age = 2;
   assertEquals([view().monument, view().next.act?.do], ["Fermé", "start"]);
   const first = view().next.act!.id;
+  // no tablet at hand: it cannot be fed
+  s.inventory.slots = [];
   s.research = { unlock: first, fed: {}, acc: 0 };
   assert(view().next.title.startsWith("Débloquer : "), view().next.title);
   assert(view().next.sub.startsWith("Nulle part : "), view().next.sub);

@@ -1,9 +1,10 @@
 /** The pictures of a research and of a building, as the window, the building tab and the tech tree app show them. */
 import type { BuildDef, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl } from "../buildIcons.ts";
-import { buildPicture } from "../buildPictures.ts";
+import { buildPicture, growKindPicture } from "../buildPictures.ts";
 import { hasPicture, iconUrl } from "../../itemIcons.ts";
 import type { PanelId } from "./panels.ts";
+import { type Piece, researchPiece } from "./pieces.ts";
 
 export const buildUrl = (b: BuildDef): string => b.grows ? buildPicture(b) : buildIconUrl(b);
 
@@ -37,8 +38,25 @@ function emblem(u: UnlockDef): string {
   return sign(SIGNS[e.bag ? "bag" : e.carry ? "carry" : e.walk ? "walk" : e.brush || e.tools ? "brush" : "other"]);
 }
 
-/** The picture of a research: what it opens (its first building, else its first ore), else its own, else a sign. */
+/** The picture of a research: what it opens (its first building, else its first ore), else its own, its piece, a sign. */
 export function unlockPicture(rules: Rules, u: UnlockDef): string {
+  // what stands for a piece of a quarter shows that piece, from the quarter's kit
+  const piece = researchPiece(rules, u.id), kit = piece && growKindPicture(piece.build, piece.kind.target);
+  if (kit) return kit;
   const b = rules.builds.find((x) => x.id === u.effects.builds?.[0]), ore = u.effects.ores?.[0];
-  return b ? buildUrl(b) : ore ? iconUrl(ore) : hasPicture(u.id) ? iconUrl(u.id) : emblem(u);
+  if (b || ore || hasPicture(u.id)) return b ? buildUrl(b) : ore ? iconUrl(ore) : iconUrl(u.id);
+  return emblem(u);
 }
+
+const HOUSE = sign(PANEL_SIGNS.home);
+
+/** The building a piece works as. */
+export const pieceBuild = (rules: Rules, p: Piece): BuildDef | undefined => rules.builds.find((b) => b.id === p.kind.gives?.work?.build);
+
+/** The piece's own tiles of the kit; with none, the building it works as, else a plain house sign. */
+export const piecePicture = (rules: Rules, p: Piece): string => {
+  const kit = growKindPicture(p.build, p.kind.target);
+  if (kit) return kit;
+  const b = pieceBuild(rules, p), url = b && buildUrl(b);
+  return url && url !== iconUrl("ui_build") ? url : HOUSE;
+};

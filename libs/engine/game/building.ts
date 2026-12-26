@@ -2,6 +2,7 @@
 import type { Ctx } from "./ctx.ts";
 import { scaleCost } from "./difficulty.ts";
 import { count, remove } from "./inventory.ts";
+import { monumentsOf } from "./rules.ts";
 import { used } from "./stats.ts";
 import type { BuildDef, GameState, Placed, Point, Stack } from "./types.ts";
 
@@ -75,7 +76,7 @@ export function buildOn(c: Ctx, p: Placed, def: BuildDef, seconds: number): void
   p.built = true;
   delete p.first;
   c.events.push({ type: "built", id: p.id, build: p.build });
-  if (def.ageUp !== undefined && def.ageUp > s.age) {
+  if (def.ageUp !== undefined && def.ageUp > s.age && monumentsOf(rules, def.ageUp).every((m) => s.placed.some((q) => q.built && q.build === m.id))) {
     s.age = def.ageUp;
     c.events.push({ type: "ageUp", age: s.age, builds: rules.builds.filter((b) => b.age === s.age).map((b) => b.id) });
   }

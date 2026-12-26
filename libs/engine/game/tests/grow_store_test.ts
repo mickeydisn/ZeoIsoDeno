@@ -77,7 +77,7 @@ Deno.test("the storage rules hold: capacities are whole stacks of 60", () => {
 
 Deno.test("the storage units cannot go past what the yards allow", () => {
   for (const [id, kind] of [["grow_store1", "reserve"], ["grow_store2", "granary"]]) {
-    const g = def(id).grows!, known = ["grenier", "lampes"];
+    const g = def(id).grows!, known = ["grenier", "lampes", "piece_loft", "piece_well", "piece_well_flower"];
     const limit = (yards: number) => growRoom(g, [{ kind: "yard", n: yards }, { kind, n: 5 * (yards + 1) }], [], known).kinds.find((k) => k.id === kind)!;
     assert(!growRoom(g, [{ kind, n: 2 }], [], known).next.includes(kind), "no yard: two only, the first tier");
     assert(growRoom(g, [{ kind, n: 2 }, { kind: "yard", n: 1 }, { kind: "bench", n: 1 }], [], known).next.includes(kind), "a yard: more");
@@ -119,6 +119,7 @@ for (const [id, unit, more] of [["grow_store1", "reserve", 240], ["grow_store2",
 
 Deno.test("age 1 has no carriers; in age 2 each relay brings two, and they carry", () => {
   assertEquals(def("grow_store1").grows!.kinds.map((k) => k.id), ["yard", "reserve", "bench", "well"]);
+  rules.builds.find((b) => b.id === "carpenter")!.hidden = undefined; // a lone carpenter, as in older games
   const t = game("grow_store2", 3);
   for (const k of ["yard", "relay"]) t.order(k);
   assertEquals(placesOf(def("relay"), t.part("relay")), 2);
@@ -246,7 +247,7 @@ function orders(id: string, n: number): string[] {
   const storage = id === "grow_store1" ? ["reserve"] : ["granary", "reserve", "stock", "loft"];
   const things = id === "grow_store1" ? ["bench", "well"] : ["relay", "bench", "lamp", "well"];
   for (let i = 0; out.length < n; i++) {
-    const next = growRoom(g, out.map((kind) => ({ kind, n: 1 })), [], ["grenier", "lampes"]).next;
+    const next = growRoom(g, out.map((kind) => ({ kind, n: 1 })), [], ["grenier", "lampes", "piece_loft", "piece_well", "piece_well_flower"]).next;
     const turn = (list: string[]) => list.map((_, j) => list[(i + j) % list.length]).find((k) => next.includes(k));
     out.push((i % 5 === 3 ? turn(things) : undefined) ?? turn(storage) ?? (next.includes("yard") ? "yard" : turn(things) ?? next[0]));
   }
@@ -273,8 +274,8 @@ function raise(id: string, list: string[], seed: number, each: (res: Extract<Gro
 Deno.test("the tall granary comes with the second tier, and a few only", () => {
   const g = def("grow_store2").grows!;
   assertEquals(g.tiers!.map((t) => t.most.loft), [0, 1, 3, 5]);
-  assert(!growRoom(g, [{ kind: "granary", n: 2 }], [], ["grenier"]).next.includes("loft"), "not before three storages");
-  assert(growRoom(g, [{ kind: "granary", n: 2 }, { kind: "reserve", n: 1 }], [], ["grenier"]).next.includes("loft"));
+  assert(!growRoom(g, [{ kind: "granary", n: 2 }], [], ["grenier", "piece_loft"]).next.includes("loft"), "not before three storages");
+  assert(growRoom(g, [{ kind: "granary", n: 2 }, { kind: "reserve", n: 1 }], [], ["grenier", "piece_loft"]).next.includes("loft"));
   const full = orders("grow_store2", g.max);
   assertEquals(full.filter((k) => k === "loft").length, 5);
 });

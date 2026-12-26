@@ -53,12 +53,12 @@ export const RANKS: Rank[] = [
     { people: 5, kind: "craftsman", text: "5 artisans ou mieux (logements à colombages)" },
     { made: "bread", n: 20, text: "20 pains cuits" },
   ] },
-  { name: "Ville", age: 6, gains: ["Les transports entre villes portent 25 % de plus", "Ateliers 10 % plus rapides", "1 leçon de recherche par minute"], gives: "Une ville réfléchit : elle avance tes recherches", arrival: 0.3, work: 0.1, know: 1, asks: [
+  { name: "Ville", age: 5, gains: ["Les transports entre villes portent 25 % de plus", "Ateliers 10 % plus rapides", "1 leçon de recherche par minute"], gives: "Une ville réfléchit : elle avance tes recherches", arrival: 0.3, work: 0.1, know: 1, asks: [
     { people: 32, text: "32 habitants" },
     { people: 16, kind: "townsman", text: "16 citadins (étages de pierre, immeubles)" },
     { made: "glass", n: 10, text: "10 verres fondus" },
   ] },
-  { name: "Capitale", age: 7, gains: ["Une commande toutes les 2 minutes", "Ateliers 15 % plus rapides", "2 leçons de recherche par minute"], gives: "La capitale mène le pays : tout va plus vite", arrival: 0.3, work: 0.15, know: 2, asks: [
+  { name: "Capitale", age: 6, gains: ["Une commande toutes les 2 minutes", "Ateliers 15 % plus rapides", "2 leçons de recherche par minute"], gives: "La capitale mène le pays : tout va plus vite", arrival: 0.3, work: 0.15, know: 2, asks: [
     { people: 80, text: "80 habitants" },
     { people: 48, kind: "townsman", text: "48 citadins (immeubles)" },
     { builds: ["station"], text: "Une gare" },
@@ -80,6 +80,6 @@ export const CITY_ORDERS: { age: number; want: Stack; give: Stack; know: number;
   { age: 3, want: { id: "bread", n: 10 }, give: { id: "beam", n: 6 }, know: 3, text: "pour la fête" },
   { age: 2, want: { id: "brick", n: 30 }, give: { id: "plank", n: 20 }, know: 3, text: "pour le pont" },
   { age: 4, want: { id: "glass", n: 10 }, give: { id: "book", n: 3 }, know: 4, text: "pour les fenêtres" },
-  { age: 6, want: { id: "cutstone", n: 40 }, give: { id: "blueprint", n: 3 }, know: 4, text: "pour la grande place" },
-  { age: 6, want: { id: "gear", n: 10 }, give: { id: "blueprint", n: 3 }, know: 5, text: "pour l'horloge" },
+  { age: 5, want: { id: "cutstone", n: 40 }, give: { id: "blueprint", n: 3 }, know: 4, text: "pour la grande place" },
+  { age: 5, want: { id: "gear", n: 10 }, give: { id: "blueprint", n: 3 }, know: 5, text: "pour l'horloge" },
 ];

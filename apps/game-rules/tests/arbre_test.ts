@@ -9,7 +9,7 @@ import { chainsOf } from "@iso-engine/game/objectives.ts";
 import { assert, assertEquals } from "@std/assert";
 import { balanceIssues } from "@iso-engine/game/chain.ts";
 import { add, count } from "@iso-engine/game/inventory.ts";
-import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
+import { checkRules, formatRules, openBuilds } from "@iso-engine/game/rules.ts";
 import { availableBuilds, newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
@@ -74,7 +74,7 @@ Deno.test("beffroi : le bâtiment fait passer à l'âge 4", () => {
   s = withBuilt(s, "hall", 9, 5); // le beffroi se pose près de la halle
   s = build(s, "belfry", 5, 5);
   assertEquals(s.age, 4);
-  assertEquals(R.ages.map((a) => a.id), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assertEquals(R.ages.map((a) => a.id), [1, 2, 3, 4, 5, 6, 7]);
 });
 
 Deno.test("sac : le coût de la halle et celui du beffroi tiennent dans le sac de leur époque", () => {
@@ -90,7 +90,9 @@ Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, e
     assert(!open(s).includes(id), `${id} est ouvert sans recherche`);
   }
   assert(!open(s).includes("flaxpicker"), "le lin attend sa recherche");
-  for (const id of ["carpenter", "engraver", "relay", "grow_research1"]) assert(open(s).includes(id), `${id} doit être ouvert`);
+  for (const id of ["relay", "grow_research1"]) assert(open(s).includes(id), `${id} doit être ouvert`);
+  // the workshops are had only inside their composed building
+  for (const id of ["carpenter", "engraver"]) assert(!open(s).includes(id) && R.builds.find((b) => b.id === id)!.hidden, id);
   // une recherche de l'âge 3 attend l'âge 3
   const early = sim({ ...s, age: 2 }, { type: "research", unlock: "cuivre" });
   assertEquals((early.events[0] as { reason: string }).reason, "needs_first");
@@ -100,9 +102,11 @@ Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, e
   s = { ...s, unlocks: ["terre_cuite"] };
   assert(open(s).includes("claypit") && !open(s).includes("kiln"));
   s = { ...s, unlocks: ["terre_cuite", "four_briques"] };
-  assert(open(s).includes("kiln") && !open(s).includes("grinder"));
+  // the kiln and the mortar are had as pieces: their research is what counts
+  const had = (st: GameState) => openBuilds(st, R).map((b) => b.id);
+  assert(had(s).includes("kiln") && !had(s).includes("grinder") && !open(s).includes("kiln"));
   s = { ...s, unlocks: ["terre_cuite", "four_briques", "mortier"] };
-  assert(open(s).includes("grinder"));
+  assert(had(s).includes("grinder"));
 });
 
 Deno.test("minerais : fer, charbon, argile et cuivre refusés à la main sans leur découverte ; la pierre reste libre ; m_ironfind se valide au premier refus", () => {

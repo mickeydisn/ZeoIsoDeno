@@ -3846,7 +3846,7 @@
       "where": [
         "libs/engine/game/planets.ts",
         "libs/engine/game/planetRules.ts",
-        "iso-config/game-rules/age10_ailleurs.json"
+        "iso-config/game-rules/age8_ailleurs.json"
       ],
       "tasks": [
         {
@@ -3954,7 +3954,7 @@
       "where": [
         "libs/engine/game/paths.ts",
         "libs/engine/game/towns.ts",
-        "iso-config/game-rules/age7_chemin_de_fer.json"
+        "iso-config/game-rules/age6_rail_signal.json"
       ],
       "tasks": [
         {

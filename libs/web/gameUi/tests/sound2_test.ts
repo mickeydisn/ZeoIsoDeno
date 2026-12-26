@@ -26,12 +26,12 @@ Deno.test("sound2: each tier of tool has its own head", () => {
 });
 
 Deno.test("sound2: every age has a slow sparse piece of 2 to 4 minutes, sparser at night", () => {
-  assertEquals([1, 3, 6, 8, 10].map((a) => moodOf(a).id), ["os", "bois", "fer", "courant", "vide"]);
-  for (let age = 1; age <= 10; age++) {
+  assertEquals([1, 3, 5, 6, 8].map((a) => moodOf(a).id), ["os", "bois", "fer", "courant", "vide"]);
+  for (let age = 1; age <= 8; age++) {
     const day = compose(age, false, seeded(age)), night = compose(age, true, seeded(age));
     assert(day.length > PIECE_SECONDS.min - 25 && day.length < PIECE_SECONDS.max + 25, `length ${day.length}`);
     assert(day.notes.length / day.length < 2.5, "sparse");
-    if (age < 10) assert(night.notes.length < day.notes.length, `age ${age}: ${night.notes.length} at night`); // age 10 is empty already
+    if (age < 8) assert(night.notes.length < day.notes.length, `age ${age}: ${night.notes.length} at night`); // the last age is empty already
     assert(night.notes.every((n) => n.part !== "drums"));
   }
   assertNotEquals(compose(1, false, seeded(1)).notes, compose(1, false, seeded(2)).notes);

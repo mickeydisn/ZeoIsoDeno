@@ -120,6 +120,38 @@ function splitResearches(raw: Obj, splits: Split[]): Obj {
   return { ...raw, unlocks, studies, research, ...(Object.keys(kept).length ? { kept } : {}) };
 }
 
+/** The pieces that had no research of their own, by the research that opened them. */
+const PIECES_11: Record<string, string[]> = {
+  graines: ["piece_grove"], halle: ["piece_hall2"], entrepot: ["piece_strong", "piece_barn"], maconnerie: ["piece_gate3", "piece_turret3"],
+  verrerie: ["piece_market", "piece_salt"], acier: ["piece_ware"], observatoire: ["piece_scope"],
+};
+
+/** What a known research opened stays open. */
+function ownPieces(raw: Obj): Obj {
+  if (!Array.isArray(raw.unlocks)) return raw;
+  const known = raw.unlocks.filter((e): e is string => typeof e === "string");
+  return { ...raw, unlocks: [...new Set([...known, ...known.flatMap((id) => PIECES_11[id] ?? [])])] };
+}
+
+/** Seven ages instead of nine: 5 and 6 are one, 7 and 8 are one, 9 is the seventh. Ages 1 to 4 stay. The worlds apart carry their own version. */
+function sevenAges(raw: Obj): Obj {
+  const to = (a: unknown) => !isNum(a) || a <= 4 ? a : a <= 6 ? 5 : a <= 8 ? 6 : a <= 10 ? a - 2 : a;
+  const aged = (v: unknown) => isObject(v) && v.age !== undefined ? { ...v, age: to(v.age) } : v;
+  const list = (v: unknown) => Array.isArray(v) ? v.map(aged) : v;
+  const out: Obj = { ...raw };
+  if (raw.age !== undefined) out.age = to(raw.age);
+  if (raw.placed !== undefined) out.placed = list(raw.placed);
+  if (raw.film !== undefined) out.film = list(raw.film);
+  if (raw.plansFound !== undefined) out.plansFound = to(raw.plansFound);
+  // when each age was reached: the first of the two it was made of
+  if (isObject(raw.ageAt)) {
+    const at: Record<string, number> = {};
+    for (const [a, t] of Object.entries(raw.ageAt)) if (isNum(t)) at[String(to(Number(a)))] = Math.min(t, at[String(to(Number(a)))] ?? Infinity);
+    out.ageAt = at;
+  }
+  return out;
+}
+
 /**
  * Old format -> next format, keyed by the old version.
  * 1 -> 2 (age 2, workshops and carriers): the new fields are all optional (`Placed.cycle`,
@@ -135,6 +167,8 @@ export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
   6: (raw) => splitResearches(raw, SPLIT_7), // version 7: three researches are each cut in two
   7: (raw) => splitResearches(raw, SPLIT_8), // version 8: copper and bread too
   8: (raw) => splitResearches(raw, SPLIT_9), // version 9: one research opens one thing
+  9: (raw) => sevenAges(raw), // version 10: seven ages instead of nine
+  10: (raw) => ownPieces(raw), // version 11: the pieces another research opened have their own
 };
 
 export const serialize = (state: GameState): string => JSON.stringify(state);

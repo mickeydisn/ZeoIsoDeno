@@ -3,7 +3,7 @@
  * (pas à pas, campement seul, âge suivant) en faits, en cours et à venir. Pas de récompense, pas de moteur neuf :
  * on lit seulement `s.done` et `progressOf` du moteur.
  */
-import { availableBuilds } from "@iso-engine/game/state.ts";
+import { openBuilds } from "@iso-engine/game/rules.ts";
 import { chainsOf, currentObjectives, progressOf } from "@iso-engine/game/objectives.ts";
 import { OBJECTIVE_LINES, type Condition, type GameState, type ObjectiveDef, type ObjectiveLine, type Rules } from "@iso-engine/game/types.ts";
 
@@ -35,7 +35,7 @@ export function isNextAge(o: ObjectiveDef, s: GameState, rules: Rules): boolean 
   if (c.type === "age") return c.n > s.age;
   if (c.type === "built" || c.type === "stage" || c.type === "grown") {
     const def = rules.builds.find((b) => b.id === c.build);
-    return !!def && !availableBuilds(s, rules).some((b) => b.id === def.id);
+    return !!def && !openBuilds(s, rules).some((b) => b.id === def.id);
   }
   return false;
 }

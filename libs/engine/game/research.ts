@@ -2,7 +2,7 @@
 import { finite, placedOf, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { count, remove, resize } from "./inventory.ts";
-import { availableBuilds, buildOf, nameOf, standsAs, unlockOf } from "./rules.ts";
+import { buildOf, nameOf, openBuilds, standsAs, unlockOf } from "./rules.ts";
 import { used } from "./stats.ts";
 import { crewFactor, isOff, keptOf } from "./conf.ts";
 import { roomFor, takes } from "./stacks.ts";
@@ -75,11 +75,11 @@ export const STUDY_LINE = 5;
 
 /**
  * The builds a research asks for that are not available yet, `known` being the researches counted as done.
- * With `needsAny`, none as soon as one of them is.
+ * With `needsAny`, none as soon as one of them is. A hidden one counts: its piece of a composed building is had.
  */
 export function missingBuilds(s: GameState, rules: Rules, u: UnlockDef, known: readonly string[] = s.unlocks): string[] {
   if (!u.needsBuilds?.length) return [];
-  const open = new Set(availableBuilds({ ...s, unlocks: [...known] }, rules).map((b) => b.id));
+  const open = new Set(openBuilds({ ...s, unlocks: [...known] }, rules).map((b) => b.id));
   const lack = u.needsBuilds.filter((id) => !open.has(id));
   return u.needsAny && lack.length < u.needsBuilds.length ? [] : lack;
 }
@@ -87,12 +87,13 @@ export function missingBuilds(s: GameState, rules: Rules, u: UnlockDef, known: r
 /**
  * What comes right before a research: what it `needs`, and for each building it asks for (`needsBuilds`) the
  * research that opens that building. A building that no research opens adds nothing; when one building is enough
- * (`needsAny`) and one of them is such, none of their researches comes before. What is only of its `group` never does.
+ * (`needsAny`) and one of them is such, none of their researches comes before. What is known from the start never does,
+ * nor what is only of its `group`.
  */
 export function parentsOf(rules: Rules, u: UnlockDef): string[] {
   const out = new Set((u.needs ?? []).filter((id) => unlockOf(rules, id)));
   const openers = (u.needsBuilds ?? []).map((b) => rules.unlocks.find((x) => x.effects.builds?.includes(b)));
-  if (!u.needsAny || openers.every((x) => x)) for (const by of openers) if (by) out.add(by.id);
+  if (!u.needsAny || openers.every((x) => x && !x.start)) for (const by of openers) if (by && !by.start) out.add(by.id);
   out.delete(u.id);
   return [...out];
 }
@@ -276,7 +277,7 @@ export function stepResearch(c: Ctx, dt: number) {
   const { s, rules } = c;
   // a growing building that stands keeps its research: it was placed before the research was asked for
   for (const u of rules.unlocks) {
-    if ((u.needsBuilds || u.group) && !s.unlocks.includes(u.id) && s.placed.some((p) => u.effects.builds?.some((b) => standsAs(rules, p.build, b)) && buildOf(rules, p.build)?.grows)) learn(c, u);
+    if (!s.unlocks.includes(u.id) && s.placed.some((p) => u.effects.builds?.some((b) => standsAs(rules, p.build, b)) && buildOf(rules, p.build)?.grows)) learn(c, u);
   }
   if (!s.research && s.studies.length) startNext(c);
   const r = s.research;
@@ -314,6 +315,11 @@ export function stepResearch(c: Ctx, dt: number) {
   s.research = null;
   learn(c, u);
   startNext(c);
+}
+
+/** The researches known from the start (`UnlockDef.start`), in a new game and in a save of before: no event. */
+export function knowStart(s: GameState, rules: Rules): void {
+  for (const u of rules.unlocks) if (u.start && !s.unlocks.includes(u.id)) s.unlocks.push(u.id);
 }
 
 /** A research is known: by the work of the village, or given by a plan of the capsule. */

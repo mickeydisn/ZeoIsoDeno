@@ -21,7 +21,10 @@ const FREE = ["jetty", "townfountain", "carriage", "streetlamp"];
 
 Deno.test("one research opens one building at most, and none is empty", () => {
   assertEquals(R.unlocks.filter((u) => (u.effects.builds?.length ?? 0) > 1).map((u) => u.id), []);
-  assertEquals(R.unlocks.filter((u) => !Object.keys(u.effects).length).map((u) => u.id), BY_NAME);
+  assertEquals(R.unlocks.filter((u) => !Object.keys(u.effects).length && !u.id.startsWith("piece_")).map((u) => u.id), BY_NAME);
+  // a research of one piece opens that piece, and only one kind of piece
+  const kinds = R.builds.flatMap((b) => b.grows?.kinds ?? []);
+  for (const u of R.unlocks.filter((u) => u.id.startsWith("piece_"))) assertEquals(new Set(kinds.filter((k) => k.unlock === u.id).map((k) => k.id)).size, 1, u.id);
 });
 
 Deno.test("every need exists, is not of a later age, and the tree has no circle", () => {
@@ -43,7 +46,7 @@ Deno.test("the buildings the split researches opened still have theirs; the pure
   ];
   assertEquals(builds.filter((b) => !opener(b)), []);
   assertEquals(FREE.filter((b) => opener(b) || !R.builds.some((x) => x.id === b)), []);
-  assertEquals(FREE.map((b) => R.builds.find((x) => x.id === b)!.age), [2, 6, 6, 8]);
+  assertEquals(FREE.map((b) => R.builds.find((x) => x.id === b)!.age), [2, 5, 5, 6]);
 });
 
 const old = (more: Record<string, unknown>) => parse(JSON.stringify({ ...JSON.parse(serialize(newGame(R))), version: 8, ...more }));
@@ -53,7 +56,7 @@ Deno.test("an older save that knows a research knows all those cut out of it", (
   assertEquals(problems, []);
   assertEquals(state!.unlocks.sort(), [
     "affiches", "aimants", "bergerie", "dynamos", "eclairage", "ecurie", "elevage", "fil", "fumoir_poisson", "gone", "immeuble_angle", "kiosque",
-    "lavoir_sable", "peche", "poulailler", "quai_peche", "saunerie", "terrasse", "verrerie", "ville_pierre",
+    "lavoir_sable", "peche", "piece_market", "piece_salt", "poulailler", "quai_peche", "saunerie", "terrasse", "verrerie", "ville_pierre",
   ]);
   // a game of today is left alone
   assertEquals(parse(serialize({ ...newGame(R), unlocks: ["peche"] })).state!.unlocks, ["peche"]);

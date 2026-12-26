@@ -21,8 +21,8 @@ export function bridgeLook({ kind, rail, age, hollow, wide, long }: Carried): Lo
   // the old materials cross a long way on stone arches
   const old = (look: Look): Look => long ? "viaduct" : look;
   if (rail) {
-    if (kind === "erail") return age >= 9 ? "concrete" : "steel";
-    return age >= 8 ? "steel" : age >= 6 ? "lattice" : old("wood");
+    if (kind === "erail") return age >= 7 ? "concrete" : "steel";
+    return age >= 6 ? "steel" : age >= 5 ? "lattice" : old("wood");
   }
   if (kind === "asphalt") return "concrete";
   if (kind === "flagstone") return old(age >= 5 ? "hump" : "stone");

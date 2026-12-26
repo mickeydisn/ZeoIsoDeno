@@ -99,11 +99,9 @@ Deno.test("flax is prehistory: its research, its post and the camp's kind, all w
   const u = rules.unlocks.find((x) => x.id === "camp_lin")!, post = rules.builds.find((b) => b.id === "flaxpicker")!;
   assertEquals([u.age, u.needs, post.age, post.cost.map((c) => c.id)], [1, undefined, 1, ["wood", "rope"]]);
   const s = newGame(rules);
-  // the camp is a group, one post is enough; the flax post itself waits for its research
-  const camp = rules.unlocks.find((x) => x.id === "camp_recolte")!, all = { ...camp, needsAny: undefined };
-  assertEquals([camp.needsAny, missingBuilds(s, rules, camp)], [true, []]);
-  assertEquals(missingBuilds(s, rules, all).includes("flaxpicker"), true);
-  assertEquals(missingBuilds(s, rules, all, ["camp_lin"]).includes("flaxpicker"), false);
+  // the camp is a group that asks for no single post; the flax post itself waits for its research
+  const camp = rules.unlocks.find((x) => x.id === "camp_recolte")!;
+  assertEquals([camp.needsBuilds, camp.group!.includes("camp_lin"), missingBuilds(s, rules, camp)], [undefined, true, []]);
   // an old save that knows the camp but not the flax: it loads with its camp and its flax picker
   s.age = 2;
   s.unlocks = ["camp_recolte"];

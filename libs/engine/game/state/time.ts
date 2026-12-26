@@ -11,7 +11,7 @@ import { stepRites } from "../building.ts";
 import type { Ctx } from "../ctx.ts";
 import { stepNurseries, stepRegrowth } from "../nourriture.ts";
 import { stepOrder } from "../objectives.ts";
-import { availableBuilds } from "../rules.ts";
+import { openBuilds } from "../rules.ts";
 import { prune } from "../stats.ts";
 import { pruneFlow } from "../conf.ts";
 import { fedFactor } from "../walking.ts";
@@ -55,7 +55,7 @@ export function tick(c: Ctx, dt: number) {
     stepNeeds(c); // life: needs, then production milestones
     stepMilestones(c, learn);
     stepGrowth(c, step, () => {
-      const open = new Set(availableBuilds(c.s, c.rules).map((b) => b.id));
+      const open = new Set(openBuilds(c.s, c.rules).map((b) => b.id));
       return (id) => open.has(id);
     });
     stepRites(c, step);

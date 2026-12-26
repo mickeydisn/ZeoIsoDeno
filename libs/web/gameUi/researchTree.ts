@@ -105,7 +105,9 @@ export function boxOf(rules: Rules, u: UnlockDef): Box | undefined {
   const small = build.grows!.kinds.some((k) => k.gives?.work) && !!u.needsBuilds?.length;
   // one that also opens a needed building is said by that building
   const said = (ids?: string[]) => (ids ?? []).map((id) => unlockOf(rules, id)).filter((x) => !!x && !x.effects.builds?.some((b) => u.needsBuilds?.includes(b))) as UnlockDef[];
-  const needs = said(u.needs), group = said(u.group);
+  // the knowledge of the age comes before everything in it: no quarter holds it
+  const lore = (x: UnlockDef) => ageOf(rules, x) === ageOf(rules, u) && !!x.effects.builds?.some((b) => find(b)?.grows?.config.startsWith("grow_research"));
+  const needs = said(u.needs).filter((x) => !lore(x)), group = said(u.group);
   // else a research of its age must stand in it: one it needs, or one that opens a building it asks for
   const gates = (u.needsBuilds ?? []).flatMap((id) => rules.unlocks.filter((x) => x.effects.builds?.includes(id)));
   if (!small && ![...group, ...needs, ...gates].some((x) => ageOf(rules, x) === ageOf(rules, u))) return undefined;
@@ -138,7 +140,7 @@ export function choiceCount(s: GameState, box: Box): { done: number; total: numb
 }
 
 /** Is one workshop still to be researched before the group opens? (none of them is there from the start) */
-export const asksOne = (u: UnlockDef, box: Box): boolean => !!u.needsAny && box.parts.length > 0 && box.parts.every((p) => p.gate);
+export const asksOne = (u: UnlockDef, box: Box): boolean => !!u.needsAny && box.parts.length > 0 && box.parts.every((p) => p.gate && !p.gate.start);
 
 /** The rule of a group, in a sentence for its card. */
 export function groupText(s: GameState, rules: Rules, u: UnlockDef, box: Box): string {
@@ -413,7 +415,7 @@ function lay(rules: Rules): TreeLayout {
   // of another age stays in its band, a big one keeps its own frame, and what is gathered its row on top: a plain link
   // tells these.
   const big = new Set(boxes.map((x) => x.u.id));
-  for (const of of [(x: typeof boxes[number]) => [...x.box.parts.flatMap((p) => p.gate ? [p.gate] : []), ...x.box.group.filter((r) => !gathers(rules, r))], (x: typeof boxes[number]) => x.box.needs.filter((r) => !gathers(rules, r))]) {
+  for (const of of [(x: typeof boxes[number]) => [...x.box.parts.flatMap((p) => p.gate ? [p.gate] : []), ...x.box.group.filter((r) => !gathers(rules, r) || !!r.effects.builds?.some((b) => x.box.build.grows!.kinds.some((k) => k.gives?.work?.build === b)))], (x: typeof boxes[number]) => x.box.needs.filter((r) => !gathers(rules, r))]) {
     for (const x of boxes) {
       for (const r of of(x)) {
         if (taken.has(r.id) || big.has(r.id) || age.get(r.id) !== age.get(x.u.id)) continue;

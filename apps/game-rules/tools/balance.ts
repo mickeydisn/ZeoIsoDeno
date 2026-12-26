@@ -3,7 +3,7 @@
  *
  *   deno run -A --no-lock apps/game-rules/tools/balance.ts
  *
- * What an age asks: its monument (the launch pad and its load at age 9), its researches, and two
+ * What an age asks: its monument (the launch pad and its load at age 7), its researches, and two
  * of each of its producing buildings (one for the others). The estimate is a simple one: 60 % of the
  * village produces, the rest carries and builds; then the monument is put up.
  */
@@ -14,7 +14,7 @@ import type { BuildDef, Rules, Stack } from "../../../libs/engine/game/types.ts"
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 /** A reasonable village for each age. */
-export const VILLAGE: Record<number, number> = { 4: 20, 5: 30, 6: 45, 7: 60, 8: 80, 9: 100 };
+export const VILLAGE: Record<number, number> = { 4: 20, 5: 45, 6: 80, 7: 100 };
 /** The share of the village that makes things. */
 export const PRODUCING = 0.6;
 
@@ -38,7 +38,8 @@ function bill(rules: Rules, age: number): Stack[] {
   const times = (b: BuildDef) => (b.workshop || b.extractor) ? 2 : 1;
   const all = [
     ...own.flatMap((b) => b.cost.map((s) => ({ id: s.id, n: s.n * times(b) }))),
-    ...rules.unlocks.filter((u) => (u.age ?? 1) === age).flatMap((u) => u.cost),
+    // a big piece of a quarter is a choice, not work the age asks for
+    ...rules.unlocks.filter((u) => (u.age ?? 1) === age && !u.id.startsWith("piece_")).flatMap((u) => u.cost),
     ...(own.some((b) => b.role === "launchpad") ? launchNeeds(rules) : []),
   ];
   const sum = new Map<string, number>();
@@ -61,9 +62,9 @@ if (import.meta.main) {
   const { rules } = checkRules(JSON.parse(await readGameText()));
   console.table(balance(rules));
   const pad = rules.builds.find((b) => b.role === "launchpad")!;
-  console.log("Launch pad stages (minutes of work of the village, age 9):");
+  console.log("Launch pad stages (minutes of work of the village, age 7):");
   for (const st of pad.stages ?? []) {
-    const min = st.cost.reduce((t, s) => t + s.n * work(rules, s.id), 0) / (VILLAGE[9] * PRODUCING);
+    const min = st.cost.reduce((t, s) => t + s.n * work(rules, s.id), 0) / (VILLAGE[7] * PRODUCING);
     console.log(`  ${st.name}: ${min.toFixed(1)}`);
   }
 }

@@ -4,7 +4,10 @@
  * step-by-step quest, else the monument of the next age) down to the first thing that can be done now.
  * A thing that stands still gives a second line: why, and how to repair.
  */
+import { goalBuild } from "@iso-engine/game/ageGoal.ts";
 import { missingBuilds } from "@iso-engine/game/research.ts";
+import { growMissing } from "@iso-engine/game/growing.ts";
+import { partsFor } from "@iso-engine/game/rulesAnalysis/quarters.ts";
 import { progressOf } from "@iso-engine/game/objectives.ts";
 import { isFire } from "@iso-engine/game/arrivals.ts";
 import { bedsOf } from "@iso-engine/game/walking.ts";
@@ -19,7 +22,7 @@ import { lessonColour } from "@iso-engine/game/research.ts";
 import { feteAsked, feteMinutes, shopClosed } from "@iso-engine/game/street.ts";
 import { stockOf } from "@iso-engine/game/roads.ts";
 import { missingInput } from "@iso-engine/game/workshops.ts";
-import { buildOf, givesItem, nameOf, unlockOf, wordOf } from "@iso-engine/game/rules.ts";
+import { buildOf, givesItem, nameOf, openBuilds, unlockOf, wordOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, Condition, GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import { depotsFull } from "./alerts.ts";
 import { campLacks, worldCards } from "./travel/travelData.ts";
@@ -65,9 +68,9 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
   const name = nameOf(rules, item), count = { have, need: n, icon: item, marks: [] as string[] };
   const byHand = rules.harvest.some((h) => givesItem(h, item));
   // those that make it first, then those that leave it as a by-product
-  const makers = rules.builds.filter((b) => !b.tableOf && !b.hidden && (b.extractor?.item === item || b.workshop?.out.some((o) => o.id === item)) && (!b.planet || b.planet === s.planet))
+  const makers = rules.builds.filter((b) => !b.tableOf && (!b.hidden || partsFor(rules, b.id).length > 0) && (b.extractor?.item === item || b.workshop?.out.some((o) => o.id === item)) && (!b.planet || b.planet === s.planet))
     .sort((a, b) => Number(!!a.workshop && a.workshop.out[0]?.id !== item) - Number(!!b.workshop && b.workshop.out[0]?.id !== item));
-  const open = availableBuilds(s, rules);
+  const open = openBuilds(s, rules);
   const maker = makers.find((b) => s.placed.some((p) => p.build === b.id && p.built)) ?? makers.find((b) => open.includes(b));
   // picked here and there while cutting or cueing something common: better told than one rare plant far away (roots)
   const common = rules.harvest.find((h) => h.find?.id === item)?.gives?.id;
@@ -110,9 +113,32 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
   return { ...count, ...parts(`Cherche : ${name}`, " (", "dehors, autour du village", ")") };
 }
 
+/** The first thing to do to have `def` as a piece of a composed building; null: none holds it. */
+function pieceOf(s: GameState, rules: Rules, def: BuildDef, depth: number): Todo | null {
+  const holding = partsFor(rules, def.id).filter((p) => def.role !== "house" || p.quarter.age >= def.age);
+  if (!holding.length || depth >= MAX_DEPTH) return null;
+  const known = holding.filter((p) => !p.kind.unlock || s.unlocks.includes(p.kind.unlock));
+  if (!known.length) return research(s, rules, holding[0].kind.unlock!, depth + 1);
+  const open = availableBuilds(s, rules);
+  const part = known.find((p) => s.placed.some((q) => q.build === p.quarter.id)) ?? known.find((p) => open.includes(p.quarter)) ?? known[0];
+  const home = s.placed.find((p) => p.build === part.quarter.id && p.built);
+  if (!home) return build(s, rules, part.quarter.id, depth + 1);
+  const ordered = home.grow?.order?.units.some((u) => u.kind === part.kind.id);
+  for (const c of ordered ? growMissing(rules, home, home.input) : scaled(s, rules, part.kind.cost)) {
+    const first = obtain(s, rules, c.id, c.n, depth + 1);
+    if (first) return first;
+  }
+  return { ...parts(ordered ? "Apporte de quoi faire" : "Ajoute", ` : ${part.kind.name}`, ", ", `dans : ${part.quarter.name}`), place: home.id, marks: [] };
+}
+
 /** The first thing to do to have the building `id` standing. */
 function build(s: GameState, rules: Rules, id: string, depth = 0): Todo {
   const def = buildOf(rules, id) as BuildDef, name = def.name;
+  // one the player no longer puts down alone: its piece of a composed building
+  if (def.hidden && !s.placed.some((p) => p.build === id)) {
+    const piece = pieceOf(s, rules, def, depth);
+    if (piece) return piece;
+  }
   const site = s.placed.find((p) => p.build === id && !p.built);
   if (site) {
     if (waitingStage(def, site)) {
@@ -284,7 +310,7 @@ export function todoOf(s: GameState, rules: Rules, say: (code: string, vars?: Re
   const skip = !quest || laterAge(s, rules, quest.when) || quest.when.type === "rate" || quest.when.type === "automated" || (quest.when.type === "seen" && (s.stats.produced[quest.when.item] ?? 0) > 0);
   let todo = skip ? null : condition(s, rules, quest!.when);
   if (!todo) {
-    const goal = rules.builds.find((b) => b.ageUp === s.age + 1) ?? rules.builds.find((b) => b.role === "launchpad");
+    const goal = goalBuild(s, rules);
     if (goal && !s.placed.some((p) => p.build === goal.id && p.built)) todo = build(s, rules, goal.id);
   }
   return { ...(todo ?? { line: "Répare la capsule et lance la fusée", marks: [] }) };

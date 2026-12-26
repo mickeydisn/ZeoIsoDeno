@@ -4,7 +4,7 @@
  */
 import { type Crew, crewOfPlaces, crewsByJob } from "./crewShown.ts";
 import { capacityByAge, capacityOf, extractorOf, itemAge, planterOf } from "./levels.ts";
-import { availableBuilds, buildOf } from "./rules.ts";
+import { availableBuilds, buildOf, openBuilds } from "./rules.ts";
 import { holdsAge, placesByAge, storeLines } from "./stacks.ts";
 import { tickedBuilds } from "./tableWork.ts";
 import type { GameState, Placed, Rules, Stack } from "./types.ts";
@@ -83,7 +83,7 @@ const toDo = (e: Evolution | undefined): boolean => !!e && (!!e.slots?.open || e
 export function evolutionOf(rules: Rules, s: GameState): Map<number, Evolution> {
   const out = new Map<number, Evolution>();
   let open: Set<string> | undefined;
-  const offered = (id: string) => (open ??= new Set(availableBuilds(s, rules).map((b) => b.id))).has(id);
+  const offered = (id: string) => (open ??= new Set(openBuilds(s, rules).map((b) => b.id))).has(id);
   const stock = new Map<string, number>();
   const have = (id: string) => stock.get(id) ?? (stock.set(id, stockOf(s, rules, id)), stock.get(id)!);
   const held = (cost: Stack[]) => cost.every((c) => have(c.id) >= c.n);

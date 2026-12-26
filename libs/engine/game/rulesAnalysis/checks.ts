@@ -1,4 +1,5 @@
 /** The checks on top of the fixpoint: references, items, what cannot be had, goals and tutorial. */
+import { monumentsOf } from "../rules.ts";
 import { isObject } from "../../core/json.ts";
 import { DEFAULT_SETTINGS } from "../rulesDefaults.ts";
 import { OBJECTIVE_LINES, type ObjectiveDef, type Stack } from "../types.ts";
@@ -175,9 +176,13 @@ export function goalChecks(emit: Emit, rules: Rules, m: Model, raw: unknown) {
       const had = new Map<string, number>();
       for (const chain of chains) {
         let top = 0;
+        const raised = new Set<string>();
         for (const o of chain) {
           had.set(o.id, top);
-          const w = o.when, opens = w.type === "built" ? rules.builds.find((b) => b.id === w.build)?.ageUp : undefined;
+          const w = o.when, up = w.type === "built" ? rules.builds.find((b) => b.id === w.build)?.ageUp : undefined;
+          if (w.type === "built") raised.add(w.build);
+          // an age comes once all its monuments stand
+          const opens = up !== undefined && monumentsOf(rules, up).every((m) => raised.has(m.id)) ? up : undefined;
           top = Math.max(top, ageOf(o) || 0, opens ?? 0);
         }
       }

@@ -3,6 +3,8 @@
  * the frames of researchTree.ts, so the window and the tech tree app tell the same groups. Pure.
  */
 import type { BuildDef, GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
+import { isCityWide } from "./kinds.ts";
+import { pieceOf } from "./pieces.ts";
 import { asksOne, boxOf, frameRole, isGroup, layoutTree } from "../researchTree.ts";
 
 export interface Member {
@@ -36,7 +38,9 @@ export function researchGroups(rules: Rules): Group[] {
   const tree = layoutTree(rules);
   out = tree.frames.map((f) => {
     const u = rules.unlocks.find((x) => x.id === f.id)!, box = boxOf(rules, u)!;
-    const members = tree.nodes.filter((n) => n.frame === f.id && n.id !== f.id).map((n): Member => {
+    // what serves the whole city is in no quarter, whatever the rules list it with
+    const city = new Set(rules.unlocks.filter((x) => isCityWide(rules, x)).map((x) => x.id));
+    const members = tree.nodes.filter((n) => n.frame === f.id && n.id !== f.id && !city.has(n.id)).map((n): Member => {
       const build = n.build ? rules.builds.find((b) => b.id === n.build) : undefined;
       return { id: n.id, ...(build ? { build } : {}), role: frameRole(rules, n), opens: n.opens ?? [] };
     });
@@ -63,7 +67,8 @@ export const plainPiece = (rules: Rules, id: string): { group: Group; build: Bui
 /** The age a node stands in: a piece is in its group's. */
 export const nodeAge = (rules: Rules, id: string, ageOf: (u: UnlockDef) => number): number | undefined => {
   const u = rules.unlocks.find((x) => x.id === id);
-  return u ? ageOf(u) : plainPiece(rules, id)?.group.age;
+  const piece = u ? undefined : pieceOf(rules, id);
+  return u ? ageOf(u) : piece ? ageOf(piece.quarter) : plainPiece(rules, id)?.group.age;
 };
 
 export const isOpened = (s: GameState, m: Member): boolean => m.build ? m.build.age <= s.age : s.unlocks.includes(m.id);

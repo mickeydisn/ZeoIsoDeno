@@ -1,7 +1,10 @@
 /** Houses that grow by themselves (growth.ts), on the real rules. */
 import { assertEquals } from "@std/assert";
 import { GROW_EVERY } from "../growth.ts";
-import { game } from "./growGame.ts";
+import { game, rules } from "./growGame.ts";
+
+// les bâtiments seuls d'avant les quartiers : toujours là dans les parties d'alors
+for (const b of rules.builds.filter((b) => b.id.startsWith("cabane"))) delete b.hidden;
 
 Deno.test("a house ready to grow while the player is far does not stop the time, and grows once the player is near", () => {
   const g = game(3);

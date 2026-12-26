@@ -67,6 +67,7 @@ export function checkUnlocks(ctx: RulesCtx): void {
       name: r.str(e.name, `${w}.name`, id),
       text: r.optStr(e.text, `${w}.text`),
       cost: r.stacks(e.cost, `${w}.cost`, itemIds),
+      ...(e.start === true ? { start: true as const } : {}),
       ...(needs.length ? { needs } : {}),
       ...(needsBuilds.length ? { needsBuilds } : {}),
       ...(e.needsAny === true && needsBuilds.length ? { needsAny: true } : {}),
@@ -75,6 +76,9 @@ export function checkUnlocks(ctx: RulesCtx): void {
       seconds: r.num(e.seconds, `${w}.seconds`, 3, 0.1, 600),
       effects,
     });
+    if (e.start !== undefined && (e.start !== true || rules.unlocks.at(-1)!.cost.length || needs.length || needsBuilds.length || e.auto !== undefined)) {
+      r.bad(`${w}.start`, "`true`, for a research with no cost, no need and no milestone");
+    }
     if (e.auto !== undefined) {
       // a production milestone (a build or an unlock it names must come before in the file)
       const when = checkCondition(r, e.auto, `${w}.auto`, { itemIds, recipeIds: new Set(), buildIds, unlockIds });

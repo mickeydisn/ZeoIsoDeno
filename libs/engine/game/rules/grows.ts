@@ -10,14 +10,20 @@ import { type BuildDef } from "../types.ts";
 
 /**
  * The researches surely done before the one that opens the build `id`: what it needs and what opens the builds it
- * asks for, and so on. When one of its builds is enough (`needsAny`), one such set per build: each may be all there is.
+ * asks for, and so on, then the researches of single pieces.
+ * One set per way of having the build: when one of its builds is enough (`needsAny`), per build; when all its working
+ * kinds (`working`) wait for a research, per research of its group that opens one of them.
  */
-function researchedWith(unlocks: unknown, id: string): Set<string>[] {
+function researchedWith(unlocks: unknown, id: string, working: (string | undefined)[]): Set<string>[] {
   const all = (Array.isArray(unlocks) ? unlocks : []).filter(isObject), list = (v: unknown) => Array.isArray(v) ? v as string[] : [];
+  const byId = (n: string) => all.find((x) => x.id === n);
   const opening = (build: string) => all.find((u) => isObject(u.effects) && list(u.effects.builds).includes(build));
-  const before = (u: Record<string, unknown> | undefined) => u ? [...list(u.needs).map((n) => all.find((x) => x.id === n)), ...(u.needsAny === true ? [] : list(u.needsBuilds).map(opening))] : [];
+  const before = (u: Record<string, unknown> | undefined) => u ? [...list(u.needs).map(byId), ...(u.needsAny === true ? [] : list(u.needsBuilds).map(opening))] : [];
   const root = opening(id);
-  const picks = root?.needsAny === true && list(root.needsBuilds).length ? list(root.needsBuilds).map((b) => [opening(b)]) : [[]];
+  const closed = working.length > 0 && working.every((u) => !!u);
+  const picks = root?.needsAny === true && list(root.needsBuilds).length ? list(root.needsBuilds).map((b) => [opening(b)])
+    : closed && list(root?.group).some((n) => working.includes(n)) ? list(root!.group).filter((n) => working.includes(n)).map((n) => [byId(n)])
+    : [[]];
   return picks.map((pick) => {
     const out = new Set<string>(), todo = [...before(root), ...pick];
     for (const u of todo) {
@@ -25,6 +31,8 @@ function researchedWith(unlocks: unknown, id: string): Set<string>[] {
       out.add(u.id as string);
       todo.push(...before(u));
     }
+    // a research with no effect of its own opens pieces only: it can always be had, it closes no tier for good
+    for (const u of all) if (list(u.needs).length && isObject(u.effects) && !Object.keys(u.effects).length) out.add(u.id as string);
     return out;
   });
 }
@@ -78,7 +86,7 @@ export function checkGrows(ctx: RulesCtx, e: Record<string, unknown>, w: string,
   if (x.tiers !== undefined) {
     // a tier that cannot be filled with the kinds open from the start would be a dead end: none is kept then.
     // In a group, from any one of its workshops alone
-    const given = researchedWith(src.unlocks, b.id);
+    const given = researchedWith(src.unlocks, b.id, b.grows.kinds.filter((q) => q.gives?.work).map((q) => q.unlock));
     const { kinds, max } = b.grows;
     let last = 0, sound = true;
     const wrong = (where: string, what: string) => (r.bad(where, what), sound = false);

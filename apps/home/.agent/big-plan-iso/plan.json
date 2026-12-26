@@ -2701,7 +2701,7 @@
       "nextStep": "Envoyer des gens dans un premier village voisin.",
       "where": [
         "iso-config/game-rules/age4_cite.json",
-        "iso-config/game-rules/age5_caravanes.json"
+        "iso-config/game-rules/age5_caravanes_machines.json"
       ],
       "tasks": [
         {
@@ -2773,7 +2773,7 @@
       "ideas": [],
       "nextStep": "Faire marcher un premier tapis entre deux ateliers.",
       "where": [
-        "iso-config/game-rules/age6_machines.json",
+        "iso-config/game-rules/age5_caravanes_machines.json",
         "libs/engine/game/quarters.ts",
         "libs/engine/game/belts.ts"
       ],
@@ -2868,8 +2868,7 @@
       "ideas": [],
       "nextStep": "Faire rouler un train entre deux gares.",
       "where": [
-        "iso-config/game-rules/age7_chemin_de_fer.json",
-        "iso-config/game-rules/age8_signal.json"
+        "iso-config/game-rules/age6_rail_signal.json"
       ],
       "tasks": [
         {
@@ -2940,7 +2939,7 @@
       "ideas": [],
       "nextStep": "Afficher le pas de tir et ses 5 étapes.",
       "where": [
-        "iso-config/game-rules/age10_ailleurs.json",
+        "iso-config/game-rules/age8_ailleurs.json",
         "libs/web/gameUi/launch",
         "libs/web/gameUi/travel"
       ],

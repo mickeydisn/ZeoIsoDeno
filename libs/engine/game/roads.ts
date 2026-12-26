@@ -12,11 +12,11 @@ export const PATH_KINDS: Record<PathKind, { speed: number; item?: string; n?: nu
   gravel: { speed: 1.45, item: "gravel", n: 1, age: 2 },
   stone: { speed: 1.6, item: "stone", n: 1, age: 3 },
   flagstone: { speed: 1.9, item: "cutstone", n: 1, age: 4 },
-  asphalt: { speed: 2.2, item: "concrete", n: 1, age: 9 },
-  rail: { speed: 3, load: 4, item: "iron_ingot", n: 1, age: 6 },
-  erail: { speed: 4, load: 5, item: "iron_ingot", n: 1, age: 8 },
-  strap: { speed: 1, item: "iron_ingot", n: 1, age: 6 },
-  belt: { speed: 1, item: "iron_ingot", n: 1, age: 6 },
+  asphalt: { speed: 2.2, item: "concrete", n: 1, age: 7 },
+  rail: { speed: 3, load: 4, item: "iron_ingot", n: 1, age: 5 },
+  erail: { speed: 4, load: 5, item: "iron_ingot", n: 1, age: 6 },
+  strap: { speed: 1, item: "iron_ingot", n: 1, age: 5 },
+  belt: { speed: 1, item: "iron_ingot", n: 1, age: 5 },
 };
 const RANK: Record<PathKind, number> = { earth: 0, planks: 1, gravel: 2, stone: 3, flagstone: 4, asphalt: 5, rail: 6, erail: 7, belt: 8, strap: 8 };
 /** The steam strap and the electric belt: both carry things. */
