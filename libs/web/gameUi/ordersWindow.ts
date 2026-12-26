@@ -9,7 +9,7 @@ import { offeredPlans, openOrders } from "@iso-engine/game/objectives.ts";
 import { nameOf, orderOf, unlockOf } from "@iso-engine/game/rules.ts";
 import { perMinute } from "@iso-engine/game/stats.ts";
 import type { Action, GameState, OrderDef, Rules } from "@iso-engine/game/types.ts";
-import { iconUrl } from "./icons.ts";
+import { iconUrl } from "../itemIcons.ts";
 
 export interface OrdersDeps {
   rules(): Rules | null;

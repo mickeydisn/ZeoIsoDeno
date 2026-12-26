@@ -4,7 +4,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf, wordOf } from "@iso-engine/game/rules.ts";
 import type { GameState, Rules, Stack } from "@iso-engine/game/types.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { icon, type IconName, picture } from "../icons.ts";
 
 export interface CardOptions {

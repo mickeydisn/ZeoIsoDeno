@@ -7,7 +7,7 @@
 import { nameOf, unlockOf } from "@iso-engine/game/rules.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
-import { iconUrl } from "../icons.ts";
+import { iconUrl } from "../../itemIcons.ts";
 import { type Act, type AgeView, ageView, makerOf, researchSays } from "./ageModel.ts";
 import { button, pic } from "./parts.ts";
 import { buildUrl, unlockPicture } from "./pictures.ts";

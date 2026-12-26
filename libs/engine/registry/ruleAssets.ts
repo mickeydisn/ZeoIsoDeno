@@ -18,9 +18,8 @@ import type { Rules } from "../game/types.ts";
 import { tilesOf } from "../generator/building/assets/model.ts";
 import type { BuildingConfig } from "../generator/building/types.ts";
 import { isOre } from "../generator/map/plants.ts";
-import { ROCKET } from "../generator/voxelBuilding/placeable/drawnApart.ts";
+import { ROCKET, ruleModels } from "../generator/voxelBuilding/placeable/ruleModels.ts";
 import { STAGED_MODELS } from "../generator/voxelBuilding/placeable/isoViaduct.ts";
-import { ruleModels } from "../generator/voxelBuilding/placeable/ruleModels.ts";
 import { voxLabel } from "./castLabels.ts";
 
 /** Label (or config name) -> what asks for it. */

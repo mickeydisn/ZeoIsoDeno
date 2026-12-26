@@ -7,7 +7,7 @@
  *   lvl_<id>_2, _3  over it: the roof and the pieces of levels 2 and 3 (buildings that rise)
  * and, for the building site, site_<size>_0..4: the progress of a site of 1, 2 or 3 tiles a side. Pure.
  */
-import { ROCKET } from "./drawnApart.ts";
+import { ROCKET } from "./ruleModels.ts";
 import type { CartoonFace } from "../../../asset/cartoon/render.ts";
 import { SMOKE_PART } from "../kits/worksMoving.ts";
 import { movingOf } from "../kits/hameau.ts";

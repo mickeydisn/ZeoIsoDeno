@@ -8,8 +8,10 @@ import { familyOf } from "./levelPlace.ts";
 import { BLOCKS, HUTS } from "../../../game/eraLook.ts";
 import { isTownTotem, TOTEM_STAGES, totemProps, totemSmall, totemSquare } from "../../../game/totem.ts";
 import { modelOf } from "./buildingModel.ts";
-import { ROCKET } from "./drawnApart.ts";
 import { PLACEABLES } from "./placeableData.ts";
+
+/** The rocket on its pad: a model no rule names. Pure. */
+export const ROCKET = "fusee";
 
 /**
  * The small things of the town kit that no building of the rules shows, but a town or its port draws

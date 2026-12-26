@@ -11,7 +11,7 @@ import { type Evolution, evolutionOf, type RecipeBox, recipeBoxes, shownOver, st
 import { buildOf } from "@iso-engine/game/rules.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
-import { iconUrl } from "../icons.ts";
+import { iconUrl } from "../../itemIcons.ts";
 import { detailMode } from "../settings.ts";
 import type { LandPlace, Pinned } from "./scene.ts";
 

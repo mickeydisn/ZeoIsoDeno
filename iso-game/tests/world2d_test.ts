@@ -4,10 +4,9 @@ import { assert, assertEquals } from "@std/assert";
 import { collide, isSolidTile } from "../handlers/game/handler/collision.ts";
 import { settle, tickUpdateKeyboard } from "../handlers/game/handler/tickUpdateKeyboard.ts";
 import { GameState } from "../runtime/state/gameState.ts";
-import { advanceClock, DAY_SETTINGS } from "../features/clock/dayClock.ts";
-import { buildingAt, citizenAt } from "../features/inspect/inspect.ts";
-import { inspectFeature } from "../features/inspect/index.ts";
-import { sampleMinimap } from "../features/minimap/minimap.ts";
+import { advanceClock, DAY_SETTINGS } from "../features/clock/index.ts";
+import { buildingAt, citizenAt, inspectFeature } from "../features/inspect/index.ts";
+import { sampleMinimap } from "../features/minimap/index.ts";
 
 const mark = (type: string) => ({ toJsonInfo: () => ({ isFaceConfiguredType: type }) });
 

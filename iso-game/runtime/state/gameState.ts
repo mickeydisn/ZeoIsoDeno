@@ -8,7 +8,7 @@ import {
 } from "@iso-game/runtime/state/playerState.ts";
 
 export class GameState {
-  /** The world's time in seconds and the hour of the day (features/clock/dayClock.ts). */
+  /** The world's time in seconds and the hour of the day (features/clock/index.ts). */
   clockTime = 0;
   clockHour = 8;
 

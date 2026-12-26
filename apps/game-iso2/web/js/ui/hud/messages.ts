@@ -4,7 +4,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
 import type { Tip } from "../../../../../../libs/web/gameUi/hud.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { icon, picture } from "../icons.ts";
 import type { Say } from "../types.ts";
 

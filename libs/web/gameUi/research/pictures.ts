@@ -2,7 +2,7 @@
 import type { BuildDef, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl } from "../buildIcons.ts";
 import { buildPicture } from "../buildPictures.ts";
-import { hasPicture, iconUrl } from "../icons.ts";
+import { hasPicture, iconUrl } from "../../itemIcons.ts";
 import type { PanelId } from "./panels.ts";
 
 export const buildUrl = (b: BuildDef): string => b.grows ? buildPicture(b) : buildIconUrl(b);

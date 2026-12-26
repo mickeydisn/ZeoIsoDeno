@@ -12,7 +12,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import { beastRows, buildingExtras } from "../../../../../../libs/web/gameUi/build/buildingExtras.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
 import { researchPanel } from "../../../../../../libs/web/gameUi/researchPanel.ts";
-import { buildPicture, picturesStamp } from "../buildPictures.ts";
+import { buildPicture, picturesStamp } from "../../../../../../libs/web/gameUi/buildPictures.ts";
 import { picture } from "../icons.ts";
 import { busy, morph } from "../shell/steady.ts";
 import type { Say } from "../types.ts";

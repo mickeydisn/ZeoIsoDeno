@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** Items as squares: the picture and the quantity, as in a bag. And the small lines every tab is made of. */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 
 export interface Square {
   id: string;

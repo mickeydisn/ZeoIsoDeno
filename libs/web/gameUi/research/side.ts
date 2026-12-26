@@ -10,7 +10,7 @@ import { count } from "@iso-engine/game/inventory.ts";
 import type { Action, BuildDef, GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { ageGoal } from "@iso-engine/game/ageGoal.ts";
 import { h } from "../../dom.ts";
-import { iconUrl } from "../icons.ts";
+import { iconUrl } from "../../itemIcons.ts";
 import { directParents, firstToDo, piecesOf, unlockedBy } from "../researchTree.ts";
 import { type Group, groupOf, groupRule, isOpened, type Member, plainPiece } from "./groups.ts";
 import { kindOf, markName } from "./kinds.ts";

@@ -11,8 +11,8 @@ import { BRING_NOTE, riseSaid } from "../../../../../../libs/web/gameUi/build/ri
 import { h, writeLocal } from "../../../../../../libs/web/dom.ts";
 import { arrowsOn } from "../../../../../../libs/web/gameUi/build/levelCard.ts";
 import { levelStars, levelWhy } from "../../../../../../libs/web/gameUi/build/levelText.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
-import { buildPicture } from "../buildPictures.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
+import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
 import { picture } from "../icons.ts";
 import { card, prices } from "./cards.ts";
 import type { Delayed } from "./delayed.ts";

@@ -9,7 +9,7 @@ import { loaded } from "@iso-engine/game/trainCargo.ts";
 import type { Stack } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import type { WindowDef, WindowHost } from "../dock/windows.ts";
-import { iconUrl } from "../icons.ts";
+import { iconUrl } from "../../itemIcons.ts";
 
 /** The train the player drives (the camera follows it). */
 export const cab = { driving: null as number | null };

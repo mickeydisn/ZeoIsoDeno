@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** Under the map: everything owned, by group, a picture and a count each. It folds, and scrolls inside. */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { gameStore } from "../../../../../../libs/web/gameUi/packedStore.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { itemTitle, shortNumber, type StockGroup, stockGroups, type StockItem } from "./stockModel.ts";

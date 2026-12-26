@@ -5,7 +5,7 @@ import { dwellerOf } from "@iso-engine/game/dwellers.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { buildIconUrl } from "../buildIcons.ts";
-import { iconUrl } from "../icons.ts";
+import { iconUrl } from "../../itemIcons.ts";
 
 /** The pictures of what is asked. */
 export function picturesOf(rules: Rules, a: Ask): string[] {

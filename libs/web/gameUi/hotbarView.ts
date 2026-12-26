@@ -9,7 +9,7 @@ import { count } from "@iso-engine/game/inventory.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { bestTool, TOOL_FAMILIES } from "@iso-engine/game/tools.ts";
 import { buildIconUrl } from "./buildIcons.ts";
-import { iconUrl } from "./icons.ts";
+import { iconUrl } from "../itemIcons.ts";
 import { type Hotbar, PATH, SLOTS } from "./hotbar.ts";
 
 export interface HotbarHandlers {

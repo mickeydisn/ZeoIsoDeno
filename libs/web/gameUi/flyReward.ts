@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** A reward seen leaving the thing and dropping into the bag, at the bottom of the screen. */
 import { h } from "../dom.ts";
-import { iconUrl } from "./icons.ts";
+import { iconUrl } from "../itemIcons.ts";
 
 /** `from`: where it starts, in pixels of `host`. `n`: how many pictures fly. */
 export function flyToBag(host: HTMLElement, from: { x: number; y: number }, item: string, n = 3): void {

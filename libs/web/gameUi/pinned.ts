@@ -4,7 +4,7 @@
  * in stock and the number aimed at. Click the chip: a bigger number. Right click: unpin.
  */
 import { h } from "../dom.ts";
-import { iconUrl } from "./icons.ts";
+import { iconUrl } from "../itemIcons.ts";
 
 export const GOALS = [20, 50, 100, 200, 500, 1000, 5000];
 

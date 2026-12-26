@@ -8,7 +8,7 @@ import { nameOf, say } from "@iso-engine/game/rules.ts";
 import { dismantleWhy, refundOf } from "@iso-engine/game/takeDown.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { adviceLine, amount, helperDoes, peopleLine } from "../../../../../../libs/web/gameUi/build/siteWords.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { siteText } from "../../../../../../libs/web/gameUi/play/tips.ts";
 import type { Delayed } from "./delayed.ts";
 import { bar, note, title } from "./squares.ts";

@@ -20,7 +20,7 @@ import { GrowDialog } from "./dialogs/growDialog.ts";
 import type { GrowBlocks } from "../play/growBlocks.ts";
 import type { GrowChoice } from "../play/growChoice.ts";
 import { QuestDialog } from "./dialogs/questDialog.ts";
-import { usePictures } from "./buildPictures.ts";
+import { usePictures } from "../../../../../libs/web/gameUi/buildPictures.ts";
 import { CraftQueue } from "./hud/craftQueue.ts";
 import { DayCard } from "./hud/dayCard.ts";
 import { PeopleCard } from "./hud/peopleCard.ts";

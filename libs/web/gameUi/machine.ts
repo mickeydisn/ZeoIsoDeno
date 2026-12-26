@@ -17,7 +17,7 @@ import { nameOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, GameState, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { postsFactor } from "@iso-engine/game/walking.ts";
 import { buildIconUrl } from "./buildIcons.ts";
-import { iconUrl } from "./icons.ts";
+import { iconUrl } from "../itemIcons.ts";
 import { detailMode, keyName } from "./settings.ts";
 import { researchPanel } from "./researchPanel.ts";
 import { lookOf, MOOD_COLOR } from "./status.ts";

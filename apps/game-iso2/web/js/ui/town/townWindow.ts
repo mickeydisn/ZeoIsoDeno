@@ -16,7 +16,7 @@ import { picturesOf } from "../../../../../../libs/web/gameUi/build/askPictures.
 import { feteRows, sendPeopleRows, sendPeopleStamp } from "../../../../../../libs/web/gameUi/build/sendPeople.ts";
 import { buildIconUrl } from "../../../../../../libs/web/gameUi/buildIcons.ts";
 import type { WindowDef, WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { type Fixer, type Repair, runFix } from "../../../../../../libs/web/gameUi/repair.ts";
 import { ageView } from "../../../../../../libs/web/gameUi/research/ageModel.ts";
 import { ageProgress } from "../../../../../../libs/web/gameUi/research/ageProgress.ts";

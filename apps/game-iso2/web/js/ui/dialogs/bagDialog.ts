@@ -11,7 +11,7 @@ import type { GameState, Recipe, Rules } from "@iso-engine/game/types.ts";
 import { clickAmount, type Tab, TABS, tabOf, useCode } from "../../../../../../libs/web/gameUi/bagLogic.ts";
 import { canMake, CRAFT_MANY } from "../../../../../../libs/web/gameUi/bagWindow.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { toolLadder } from "../../../../../../libs/web/gameUi/toolLadder.ts";
 import { icon, picture } from "../icons.ts";
 import { missing, price } from "../strips/card.ts";

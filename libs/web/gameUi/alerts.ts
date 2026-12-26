@@ -14,7 +14,7 @@ import { growthOf } from "@iso-engine/game/arrivals.ts";
 import { homesNow } from "@iso-engine/game/homes.ts";
 import { blockText, homelessLine } from "./growthText.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
-import { iconUrl } from "./icons.ts";
+import { iconUrl } from "../itemIcons.ts";
 import { lookOf, MOOD_COLOR, type Mood } from "./status.ts";
 
 export interface Alert {

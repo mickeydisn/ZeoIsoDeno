@@ -12,7 +12,7 @@ import type { BuildDef, Placed, Stack, WorkshopDef } from "@iso-engine/game/type
 import { missingInput, outputRoom } from "@iso-engine/game/workshops.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { flowsNow } from "../../../../../../libs/web/gameUi/flowsNow.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { type Repair, repairOf, runFix, shortWhy } from "../../../../../../libs/web/gameUi/repair.ts";
 import { limitText } from "./growOrder.ts";
 import { square, squares } from "./squares.ts";

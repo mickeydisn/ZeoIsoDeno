@@ -1,9 +1,9 @@
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
-import type { Potion } from "@iso-game/features/potion/potion.types.ts";
+import type { Potion } from "@iso-game/core/types.ts";
 import {
   removeStoredPotion,
   storePotion,
-} from "@iso-game/features/potion/potion.store.ts";
+} from "@iso-game/features/potion/potion.state.ts";
 import { gameAction } from "@iso-game/tools/gameAction.ts";
 import type {
   TGameHandlerAction,

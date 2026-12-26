@@ -10,7 +10,7 @@ import { say } from "@iso-engine/game/rules.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../dom.ts";
 import { picturesStamp } from "./buildPictures.ts";
-import { iconUrl } from "./icons.ts";
+import { iconUrl } from "../itemIcons.ts";
 import { nextUseful, runningProgress } from "./researchTree.ts";
 import { ageProgress } from "./research/ageProgress.ts";
 import { nodeAge } from "./research/groups.ts";

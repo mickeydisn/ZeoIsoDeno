@@ -2,7 +2,7 @@
 /** The tech tree view: the game's research tree (model/tree.ts) on screen, panned, zoomed and lit as the graph is. */
 import { buildIconUrl } from "../../../libs/web/gameUi/buildIcons.ts";
 import { buildPicture, picturesStamp } from "../../../libs/web/gameUi/buildPictures.ts";
-import { iconUrl } from "../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../libs/web/itemIcons.ts";
 import { unlockPicture } from "../../../libs/web/gameUi/research/pictures.ts";
 import type { Rules } from "../../../libs/engine/game/types.ts";
 import type { Graph } from "./model/graph.ts";

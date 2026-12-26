@@ -3,7 +3,7 @@
 import { stockOf } from "@iso-engine/game/roads.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../dom.ts";
-import { iconUrl } from "./icons.ts";
+import { iconUrl } from "../itemIcons.ts";
 import { nameOfItem, toolSteps, type ToolStep } from "./toolSteps.ts";
 
 /** The picture of a ladder when there is no tool to show (the bag, the carriers). */

@@ -2,7 +2,7 @@
 /** What the bag is making: one picture for each craft, the first one fills; a click cancels it. */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { icon, picture } from "../icons.ts";
 
 export class CraftQueue {

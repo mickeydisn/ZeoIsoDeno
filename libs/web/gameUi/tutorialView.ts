@@ -13,7 +13,7 @@ import { outingNow } from "@iso-engine/game/outings.ts";
 import { visitNow, type Visit } from "@iso-engine/game/visits.ts";
 import { lacking } from "@iso-engine/game/stock.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
-import { iconUrl } from "./icons.ts";
+import { iconUrl } from "../itemIcons.ts";
 import { keyName } from "./settings.ts";
 import type { Guide } from "./tutorial.ts";
 import { type Todo, todoOf } from "./todo.ts";

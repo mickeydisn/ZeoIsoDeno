@@ -4,7 +4,7 @@ import { linkBlocked } from "./linkState.ts";
 import { h } from "../../dom.ts";
 import { nameOf, wordOf } from "@iso-engine/game/rules.ts";
 import { count } from "@iso-engine/game/inventory.ts";
-import { iconUrl } from "../icons.ts";
+import { iconUrl } from "../../itemIcons.ts";
 import { townsOpen } from "@iso-engine/game/towns.ts";
 import { townAdvice } from "./townAdvice.ts";
 import { linkOffer } from "./linkState.ts";

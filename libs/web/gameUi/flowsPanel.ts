@@ -8,7 +8,7 @@ import { h } from "../dom.ts";
 import { type BuildingFlow, flows, type ItemFlow } from "@iso-engine/game/flows.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import { colorOf, iconUrl } from "./icons.ts";
+import { colorOf, iconUrl } from "../itemIcons.ts";
 import { lookOf, MOOD_COLOR, type Mood } from "./status.ts";
 import { buildIconUrl } from "./buildIcons.ts";
 import { type Fixer, repairOf, runFix, shortWhy } from "./repair.ts";

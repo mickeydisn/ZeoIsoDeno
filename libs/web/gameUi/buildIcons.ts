@@ -5,7 +5,7 @@
  * says it once with `useBuildModels` (the iso page can give its sprites).
  */
 import type { BuildDef } from "@iso-engine/game/types.ts";
-import { hasPicture, iconUrl } from "./icons.ts";
+import { hasPicture, iconUrl } from "../itemIcons.ts";
 
 export interface BuildModels {
   /** Whether the world can draw this building: without it, it is not offered. */

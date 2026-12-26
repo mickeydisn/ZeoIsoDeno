@@ -10,7 +10,7 @@ import { detailMode, ACTIONS, keyName } from "./settings.ts";
 import { h } from "../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import type { Action, BuildConfSet, GameState, Rules } from "@iso-engine/game/types.ts";
-import { colorOf, iconUrl } from "./icons.ts";
+import { colorOf, iconUrl } from "../itemIcons.ts";
 import { Alerts } from "./alerts.ts";
 import { BagWindow } from "./bagWindow.ts";
 import { Journal } from "./journal.ts";

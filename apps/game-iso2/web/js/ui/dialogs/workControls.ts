@@ -7,7 +7,7 @@ import { GRADE_NAMES, gradeOf } from "@iso-engine/game/skills.ts";
 import { tableRecipes } from "@iso-engine/game/tableWork.ts";
 import type { Placed } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { whyNobody } from "../../../../../../libs/web/gameUi/machine.ts";
 import { tickRecipe } from "./growOrder.ts";
 import { man } from "./growView.ts";

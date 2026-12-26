@@ -3,7 +3,7 @@
 import { h } from "../dom.ts";
 import type { Outing, OutingKind, OutingVerb } from "@iso-engine/game/outings.ts";
 import { flyToBag } from "./flyReward.ts";
-import { iconUrl } from "./icons.ts";
+import { iconUrl } from "../itemIcons.ts";
 
 export const OUTING_TEXT: Record<OutingKind, string> = {
   wreck: "Épave qui fume",

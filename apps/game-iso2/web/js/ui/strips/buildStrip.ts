@@ -8,7 +8,7 @@ import type { BuildDef, GameState, Rules } from "@iso-engine/game/types.ts";
 import { buildList, type ClosedBuild } from "../../../../../../libs/web/gameUi/build/buildList.ts";
 import { type GroupPieces, groupPieces, piecesLine, studyText } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
 import { canPlace } from "../../../../../../libs/web/gameUi/buildIcons.ts";
-import { buildPicture, picturesStamp } from "../buildPictures.ts";
+import { buildPicture, picturesStamp } from "../../../../../../libs/web/gameUi/buildPictures.ts";
 import { icon, type IconName, picture } from "../icons.ts";
 import type { StripDef } from "../shell/strip.ts";
 import type { Say, StripView } from "../types.ts";

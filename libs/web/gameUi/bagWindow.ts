@@ -15,7 +15,7 @@ import { availableBuilds } from "@iso-engine/game/state.ts";
 import type { Action, BuildConfSet, BuildDef, GameState, Placed, Recipe, Rules } from "@iso-engine/game/types.ts";
 import { type Tab, TABS, tabOf, useCode } from "./bagLogic.ts";
 import { buildIconUrl, canPlace } from "./buildIcons.ts";
-import { iconUrl } from "./icons.ts";
+import { iconUrl } from "../itemIcons.ts";
 import { buildCards, buildList } from "./build/buildList.ts";
 import { buildRates, itemRates } from "./build/rates.ts";
 import { beastRows, buildingExtras } from "./build/buildingExtras.ts";

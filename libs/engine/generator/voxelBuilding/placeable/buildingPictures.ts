@@ -7,7 +7,7 @@ import type { BuildDef, GameState, Placed, Rules } from "../../../game/types.ts"
 import { levelOf } from "../../../game/levels.ts";
 import { launchMissing } from "../../../game/ending.ts";
 import { modelOf } from "./buildingModel.ts";
-import { ROCKET } from "./drawnApart.ts";
+import { ROCKET } from "./ruleModels.ts";
 import { STAGED_MODELS } from "./isoViaduct.ts";
 import { PLACEABLES } from "./placeableData.ts";
 

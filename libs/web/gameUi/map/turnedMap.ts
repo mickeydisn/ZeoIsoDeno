@@ -6,7 +6,7 @@
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
 import type { SceneLand } from "../play/scene.ts";
 import { goodsOf, isShaped, middleTile } from "./growShape.ts";
-import { iconUrl } from "../icons.ts";
+import { iconUrl } from "../../itemIcons.ts";
 import { detailMode } from "../settings.ts";
 import { drawDots, drawName, drawPlayer, drawSign, INK, type SignKind, TOWN_FOLK } from "./followMarks.ts";
 import { fit, fromMap, toMap } from "./followMath.ts";

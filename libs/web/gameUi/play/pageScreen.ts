@@ -21,7 +21,7 @@ import { flyToBag } from "../flyReward.ts";
 import { freePanel } from "../freePanel.ts";
 import { HelpCard } from "../help/helpCards.ts";
 import { Hud, type HudHandlers, type Say } from "../hud.ts";
-import { iconUrl } from "../icons.ts";
+import { iconUrl } from "../../itemIcons.ts";
 import { keyText } from "../keyTexts.ts";
 import { EndScreen } from "../launch/endScreen.ts";
 import { launchWindow } from "../launch/launchWindow.ts";

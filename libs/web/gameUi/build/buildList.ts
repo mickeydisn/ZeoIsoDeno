@@ -7,7 +7,7 @@ import { h } from "../../dom.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, GameState, Rules } from "@iso-engine/game/types.ts";
-import { iconUrl } from "../icons.ts";
+import { iconUrl } from "../../itemIcons.ts";
 
 /** The order of the list: tables and fires, homes and reserves, posts, workshops, then the rest. */
 const ORDER: readonly (readonly BuildDef["role"][])[] = [["table", "fire", "totem", "relay"], ["home", "house", "depot", "decor"], ["post"], ["workshop"]];

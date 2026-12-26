@@ -5,7 +5,7 @@ import { nameOf } from "@iso-engine/game/rules.ts";
 import { levelOffer } from "@iso-engine/game/upgrade.ts";
 import type { Action, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { h, readLocal, writeLocal } from "../../dom.ts";
-import { iconUrl } from "../icons.ts";
+import { iconUrl } from "../../itemIcons.ts";
 import { levelStars, levelWhy, gainText } from "./levelText.ts";
 import { riseSaid } from "./riseText.ts";
 

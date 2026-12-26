@@ -4,7 +4,7 @@
  * one idea of the assistant, and the way to the journal and the book.
  */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { ACTIONS, keyName } from "../../../../../../libs/web/gameUi/settings.ts";
 import type { AdviceCard } from "../../../../../../libs/web/gameUi/build/adviceCard.ts";
 import { type Quest, questsOf } from "../../../../../../libs/web/gameUi/quests.ts";

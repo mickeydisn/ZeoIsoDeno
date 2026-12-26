@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** The visitor's offer: what is given, what is received, the time left, yes or no. A square tapped says its name. */
 import { h } from "../../../../../../libs/web/dom.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import type { TutorialView } from "../../../../../../libs/web/gameUi/tutorialView.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { lacking } from "@iso-engine/game/stock.ts";

@@ -6,7 +6,7 @@
 import { isOff } from "@iso-engine/game/conf.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { beastRows, buildingExtras } from "../../../../../../libs/web/gameUi/build/buildingExtras.ts";
-import { buildPicture } from "../buildPictures.ts";
+import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
 import { picture } from "../icons.ts";
 import type { GrowView } from "./growView.ts";
 import { columns, partBody, type PartModel, partModel } from "./recipeLine.ts";

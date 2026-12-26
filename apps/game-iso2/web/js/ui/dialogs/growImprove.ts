@@ -10,7 +10,7 @@ import { placesOf } from "@iso-engine/game/conf.ts";
 import { sizeOf } from "@iso-engine/game/levels.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
-import { buildPicture } from "../buildPictures.ts";
+import { buildPicture } from "../../../../../../libs/web/gameUi/buildPictures.ts";
 import { icon, type IconName, picture } from "../icons.ts";
 import type { GrowChoice } from "../../play/growChoice.ts";
 import { card, cards, prices } from "./cards.ts";

@@ -7,7 +7,7 @@ import { siteKey, siteStatus } from "@iso-engine/game/siteStatus.ts";
 import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
 import { homeView } from "../../../../../../libs/web/gameUi/build/homeRows.ts";
-import { buildPicture, picturesStamp } from "../buildPictures.ts";
+import { buildPicture, picturesStamp } from "../../../../../../libs/web/gameUi/buildPictures.ts";
 import { picture } from "../icons.ts";
 import { busy, morph } from "../shell/steady.ts";
 import type { Say } from "../types.ts";

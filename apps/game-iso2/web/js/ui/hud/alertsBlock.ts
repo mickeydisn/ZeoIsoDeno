@@ -6,7 +6,7 @@
  */
 import { h } from "../../../../../../libs/web/dom.ts";
 import { type Alert, alertDetail, alertsOf } from "../../../../../../libs/web/gameUi/alerts.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { icon, picture } from "../icons.ts";
 import type { Say } from "../types.ts";

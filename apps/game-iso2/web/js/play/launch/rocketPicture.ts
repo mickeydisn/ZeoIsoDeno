@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** The picture of the rocket that leaves: the same as on its pad, drawn by the code of the iso sheets. */
-import { ROCKET } from "../../../../../../libs/engine/generator/voxelBuilding/placeable/drawnApart.ts";
+import { ROCKET } from "../../../../../../libs/engine/generator/voxelBuilding/placeable/ruleModels.ts";
 import { isoSheet } from "../../../../../../libs/engine/generator/voxelBuilding/placeable/isoSheet.ts";
 import { ASSET_DIRS_4 } from "../../../../../../libs/engine/config/paths.ts";
 import { SHEET_SCALE } from "../../../../../../libs/engine/iso/cell.ts";

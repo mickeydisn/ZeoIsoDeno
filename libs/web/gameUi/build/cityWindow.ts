@@ -11,7 +11,7 @@ import { availableBuilds } from "@iso-engine/game/state.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { h } from "../../dom.ts";
 import type { WindowDef } from "../dock/windows.ts";
-import { iconUrl } from "../icons.ts";
+import { iconUrl } from "../../itemIcons.ts";
 import { askRow } from "./askPictures.ts";
 import { HOME_SPEED } from "@iso-engine/game/dwellers.ts";
 import { bedFree } from "../repair.ts";

@@ -5,7 +5,7 @@ import type { GrowKind, GrowsDef } from "@iso-engine/game/growTypes.ts";
 import type { GrowRoom } from "@iso-engine/game/growing.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import type { Placed, Rules, Stack } from "@iso-engine/game/types.ts";
-import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
+import { iconUrl } from "../../../../../../libs/web/itemIcons.ts";
 import { studyText } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
 import type { BlockedBy } from "../../play/growBlocks.ts";
 import type { Unit } from "./growOrder.ts";

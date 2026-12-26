@@ -11,7 +11,7 @@ import { SPECIALITY, TOWN_RANKS, townRank } from "@iso-engine/game/townLife.ts";
 import { feteAsked, feteMinutes, shopClosed, SHOPS } from "@iso-engine/game/street.ts";
 import { h } from "../../dom.ts";
 import type { WindowHost } from "../dock/windows.ts";
-import { iconUrl } from "../icons.ts";
+import { iconUrl } from "../../itemIcons.ts";
 import { buildIconUrl } from "../buildIcons.ts";
 
 /** What makes this part drawn again. */
