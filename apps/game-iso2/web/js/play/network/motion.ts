@@ -18,8 +18,11 @@ export interface Pose {
   fps?: number;
 }
 
-/** Longest motion sent (s), step of the search, how far a straight motion may stray (tiles, levels). */
+/** Longest motion sent (real seconds), step of the search, how far a straight motion may stray (tiles, levels). */
 const HORIZON = 0.3, STEP = 0.03, STRAY = 0.07, STRAY_Z = 0.08;
+
+/** A motion is sent again this long before its end (ms): the page may step 15 times a second and nothing waits for it. */
+const SPARE = 80;
 
 interface Kept {
   sprite: SceneSprite;
@@ -35,8 +38,16 @@ const between = (a: Pose, b: Pose, k: number): Pose => ({ ...a, x: a.x + (b.x - 
 
 export class Gliders {
   private kept = new Map<string, Kept>();
+  private speed = 1;
 
   constructor(private ground: () => Ground) {}
+
+  /** The game goes `speed` times as fast as the real time, which the motions sent are in. */
+  pace(speed: number): void {
+    if (!speed || speed === this.speed) return;
+    this.speed = speed;
+    this.kept.clear();
+  }
 
   /** The sprite of `id` now. `at(s)` is where the thing is in `s` seconds. */
   sprite(id: string, now: number, at: (seconds: number) => Pose): SceneSprite {
@@ -44,11 +55,11 @@ export class Gliders {
     if (old && picture(old.from) === picture(pose)) {
       const k = old.ms ? (now - old.since) / old.ms : 0;
       const still = !old.sprite.move;
-      if ((still || k < 1) && near(between(old.from, old.to, Math.max(0, Math.min(1, k))), pose)) return old.sprite;
+      if ((still || now - old.since < old.ms - Math.min(SPARE * this.speed, old.ms / 2)) && near(between(old.from, old.to, Math.max(0, Math.min(1, k))), pose)) return old.sprite;
     }
     // as far ahead as the picture stays the same and the straight line stays true
     let end = 0, to = pose;
-    for (let s = STEP; s <= HORIZON + 1e-9; s += STEP) {
+    for (let s = STEP; s <= HORIZON * this.speed + 1e-9; s += STEP) {
       const next = at(s);
       if (picture(next) !== picture(pose) || !near(between(pose, next, 0.5), at(s / 2))) break;
       end = s, to = next;
@@ -70,7 +81,7 @@ export class Gliders {
       ...(pose.behind ? { behind: pose.behind } : {}),
       ...(pose.fps ? { fps: pose.fps } : {}),
       ...(lift(pose) ? { lift: lift(pose) } : {}),
-      ...(moves ? { move: { x: round3(to.x), y: round3(to.y), ms: Math.round(end * 1000), lift: lift(to) } } : {}),
+      ...(moves ? { move: { x: round3(to.x), y: round3(to.y), ms: Math.round(end * 1000 / this.speed), lift: lift(to) } } : {}),
     };
     this.kept.set(id, { sprite, since: now, ms: moves ? end * 1000 : 0, from: pose, to: moves ? to : pose });
     return sprite;

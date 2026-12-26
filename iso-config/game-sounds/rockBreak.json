@@ -1,23 +1,34 @@
 {
  "level": "gesture",
- "variants": 3,
+ "variants": 4,
  "vary": true,
  "recipe": {
   "format": 1,
   "id": "rockBreak",
-  "nom": "La roche cède",
-  "cat": "Jeu 2",
-  "duree": 1.2,
+  "nom": "La roche éclate",
+  "cat": "Jeu 3",
+  "duree": 1.4,
   "graine": 11,
   "couches": [
    {
     "gen": "impact",
     "p": {
-     "sub": 65,
-     "poids": 0.8,
-     "claque": 1,
-     "corps": 1100,
-     "chute": 1.0
+     "sub": 95,
+     "poids": 0.25,
+     "claque": 0.6,
+     "corps": 900,
+     "chute": 1
+    },
+    "gain": -8
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 330,
+     "resonne": 1.6,
+     "durete": 0.75,
+     "casse": 0.7
     },
     "gain": 2
    },
@@ -25,62 +36,78 @@
     "gen": "matiere",
     "p": {
      "matiere": "pierre",
-     "freq": 260,
-     "resonne": 2.5,
-     "durete": 1,
-     "casse": 0.8
+     "freq": 620,
+     "resonne": 0.9,
+     "durete": 0.7,
+     "casse": 0.7
     },
-    "gain": 2
+    "debut": 0.05,
+    "gain": -3
    },
    {
-    "gen": "matiere",
+    "gen": "bruit",
     "p": {
-     "matiere": "pierre",
-     "freq": 700,
-     "resonne": 1.5,
-     "durete": 0.9,
-     "casse": 0.8
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.6,
+     "balaye": -1,
+     "largeur": 0
     },
-    "gain": -3,
-    "debut": 0.07
+    "att": 0.004,
+    "dec": 0.16,
+    "gain": -5
    },
    {
     "gen": "grains",
     "p": {
      "genre": "caillou",
-     "densite": 90,
-     "freq": 900,
-     "taille": 9,
+     "densite": 42,
+     "freq": 640,
+     "taille": 14,
      "ecart": 1.6,
      "finir": 1
     },
-    "gain": -7,
     "debut": 0.1,
-    "dec": 0.35
+    "dec": 0.45,
+    "gain": -3
    },
    {
     "gen": "grains",
     "p": {
-     "genre": "crepit",
-     "densite": 120,
-     "freq": 2600,
-     "taille": 3,
+     "genre": "caillou",
+     "densite": 60,
+     "freq": 1300,
+     "taille": 7,
      "ecart": 1.6,
      "finir": 1
     },
-    "gain": -18,
-    "debut": 0.08,
-    "dec": 0.3
+    "debut": 0.18,
+    "dec": 0.5,
+    "gain": -11
    }
   ],
   "fx": [
    {
-    "fx": "espace",
+    "fx": "filtre",
     "p": {
-     "dose": 0.18,
-     "duree": 1.0,
-     "taille": 0.45,
-     "sombre": 0.65
+     "type": "haut",
+     "freq": 80,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "sature",
+    "p": {
+     "force": 1.6
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 5000,
+     "q": 0.6
     }
    }
   ]
@@ -100,7 +127,7 @@
      "poids": 0.8,
      "claque": 1,
      "corps": 1100,
-     "chute": 1.0
+     "chute": 1
     },
     "gain": 2
    },
@@ -161,11 +188,13 @@
     "fx": "espace",
     "p": {
      "dose": 0.18,
-     "duree": 1.0,
+     "duree": 1,
      "taille": 0.45,
      "sombre": 0.65
     }
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": 3.5
 }

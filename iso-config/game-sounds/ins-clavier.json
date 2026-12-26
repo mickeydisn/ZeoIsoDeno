@@ -1,0 +1,64 @@
+{
+ "level": "music",
+ "note": 60,
+ "recipe": {
+  "format": 1,
+  "id": "ins-clavier",
+  "nom": "Clavier feutré",
+  "cat": "Instruments",
+  "note": "Des marteaux de laine sur des cordes.",
+  "duree": 6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "tintement",
+    "p": {
+     "freq": 261.63,
+     "verre": 0,
+     "tenue": 3.6,
+     "mou": 0.45,
+     "bat": 0.5
+    }
+   },
+   {
+    "gen": "corde",
+    "p": {
+     "freq": 261.63,
+     "tenue": 3.4,
+     "douceur": 0.85,
+     "place": 0.12,
+     "corps": 0.35
+    },
+    "gain": -8
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "type": "bas",
+     "freq": 500
+    },
+    "dec": 0.02,
+    "gain": -14
+   }
+  ],
+  "fx": [
+   {
+    "fx": "bande",
+    "p": {
+     "chaleur": 0.35,
+     "pleure": 0.35,
+     "sombre": 0.45
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 6,
+     "sombre": 0.6,
+     "dose": 0.4
+    }
+   }
+  ]
+ }
+}

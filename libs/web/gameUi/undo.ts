@@ -53,6 +53,13 @@ export interface Step {
   kind: "made" | "taken";
   pieces: Piece[];
   line?: LaidLine;
+  /** A monument set elsewhere: undone, it goes back where it was. */
+  move?: Move;
+}
+
+export interface Move {
+  from: Piece;
+  to: Piece;
 }
 
 export interface Outcome {
@@ -79,7 +86,7 @@ export class History {
 
   /** Une pose ou une reprise du joueur vient d'avoir lieu. Ce qu'on avait à refaire est perdu. */
   record(step: Step): void {
-    if (!step.pieces.length && !step.line) return;
+    if (!step.pieces.length && !step.line && !step.move) return;
     this.past.push(step);
     if (this.past.length > HISTORY_SIZE) this.past.shift();
     this.future = [];
@@ -112,11 +119,25 @@ export class History {
     return { done: 1, refused: "" };
   }
 
+  /** Back where it was (or there again, redoing), with the earth the move dug. */
+  private move(m: Move, from: Step[], to: Step[]): Outcome {
+    const { id, x, y, r, cells } = m.from;
+    const events = this.send({ type: "moveMonument", id, x, y, r, cells, back: true, ...(m.to.earth ? { earth: m.to.earth } : {}) });
+    const no = events.find((e) => e.type === "refused");
+    if (no?.type === "refused") {
+      from.push({ kind: "made", pieces: [], move: m });
+      return { done: 0, refused: no.text };
+    }
+    to.push({ kind: "made", pieces: [], move: { from: m.to, to: m.from } });
+    return { done: 1, refused: "" };
+  }
+
   /** Défait le dernier geste de `from` et le range dans `to`. Ce qui est refusé reste dans `from`. */
   private run(from: Step[], to: Step[]): Outcome {
     const step = from.pop();
     if (!step) return { done: 0, refused: "" };
     if (step.line) return this.line(step.kind, step.line, from, to);
+    if (step.move) return this.move(step.move, from, to);
     // le geste contraire : une pose se défait en reprenant, une reprise en reposant
     const back: Piece[] = [], left: Piece[] = [];
     let refused = "";

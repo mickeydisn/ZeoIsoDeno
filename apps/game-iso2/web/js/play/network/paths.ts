@@ -2,14 +2,15 @@
  * The ways laid on the ground: roads and rails by their joins, wide streets and their pavements, the ramps of the
  * rails, the steps of the paths, the level crossings and the bridges; the sides of the land that was graded. Pure.
  */
-import { archLabel, bridgeLabel, climbLabel, CROSSING, DECK_MOST, GROUND_FILL, groundCut, HIGH, LONG, PAVED, PAVEMENT, pillarsApart, rampLabel, stepLabel, wayLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
-import type { SceneGround } from "../../../../../../iso-game/protocol/scene.ts";
+import { archLabel, bridgeLabel, climbLabel, CROSSING, DECK_MOST, endLabel, GROUND_FILL, groundCut, HIGH, LONG, PAVED, PAVEMENT, pillarsApart, rampLabel, stepLabel, wayLabel } from "../../../../../../libs/engine/registry/drawnLabels.ts";
+import type { SceneGround, SceneSprite } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, PathTile, Point } from "../../../../../../libs/engine/game/types.ts";
 import { viaductParts } from "../../../../../../libs/engine/game/viaduct.ts";
 import { lowDeck } from "../../../../../../libs/engine/game/deck.ts";
 import { archTiles } from "../viaductThings.ts";
 import { bridgeLook, type BridgePart, bridgePart } from "../../../../../../libs/engine/asset/isoLife/bridgeLook.ts";
 import { climbShape, climbsOf } from "./climb.ts";
+import { type CourtLevels, courtSides, courtsOf, edges, openGround, spills } from "./courtSides.ts";
 import { type Ground, key, sideOf, SIDES, xy, levelAt, round3 } from "./geo.ts";
 
 /** A half of a ramp: `up` the side the rail climbs to (0 NE, 1 NW, 2 SW, 3 SE), `half` 0 the low one. */
@@ -105,6 +106,13 @@ export function earthSides(works: Earthworks, land: Land): SceneGround[] {
   return out;
 }
 
+/** The stairs of a path down to a court one or two levels lower. */
+function courtSteps(courts: CourtLevels, land: Ground, x: number, y: number, kind: string, under: string): SceneGround[] {
+  const z = land.level(x, y);
+  return courtSides(courts, x, y, z).filter((c) => c.level < z)
+    .map((c) => piece(`net:${x},${y}:${SIDES[c.side].dir}:${under}`, x, y, "road", stepLabel(kind, z - c.level, under.endsWith("_fill")), SIDES[c.side].dir));
+}
+
 /** A road tile inside a flat square of 2 x 2 road tiles: a wide street, painted whole. */
 function wide(paths: Paths, land: Ground, x: number, y: number): boolean {
   return [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([i, j]) =>
@@ -115,8 +123,8 @@ function wide(paths: Paths, land: Ground, x: number, y: number): boolean {
 const EDGES: [string, number, number, number, number][] = [
   ["NE", 1, 0, 0, 0], ["NW", 0, 1, 0, 0], ["SW", -1, 0, 0, 0], ["SE", 0, -1, 0, 0], ["N", 1, 0, 0, 1], ["W", -1, 0, 0, 1], ["S", -1, 0, 0, -1], ["E", 1, 0, 0, -1],
 ];
-function pavements(paths: Paths, x: number, y: number): SceneGround[] {
-  const road = (i: number, j: number) => family(paths, x + i, y + j) === "road";
+function pavements(paths: Paths, x: number, y: number, courts: CourtLevels): SceneGround[] {
+  const road = (i: number, j: number) => family(paths, x + i, y + j) === "road" || courts.has(key(x + i, y + j));
   return EDGES.flatMap(([dir, a, b, c, d]) => {
     const corner = c !== 0 || d !== 0;
     const bare = corner ? road(a, b) && road(c, d) && !road(a + c, b + d) : !road(a, b);
@@ -196,6 +204,7 @@ export function pathThings(s: GameState, land: Land, ramps = rampsOf(s.paths, la
   const built = new Set(s.placed.flatMap((p) => p.cells.map((c: Point) => key(c.x, c.y))));
   // the deck of a viaduct is drawn with it; the bridge that goes on from it wears its arches
   const own = viaductParts(s), arches = archTiles(s);
+  const courts = courtsOf(s), open = openGround(s), ground = deckGround(s, land);
   return Object.entries(s.paths).flatMap(([k, tile]): SceneGround[] => {
     if (own.has(k)) return [];
     const of = familyOf(tile), [x, y] = xy(k), kind = kindOf(tile), id = `net:${k}`;
@@ -214,18 +223,35 @@ export function pathThings(s: GameState, land: Land, ramps = rampsOf(s.paths, la
       if (built.has(near)) doors |= d.bit;
       else if (family(s.paths, x + d.dx, y + d.dy) === "rail" && crossing(s.paths, x + d.dx, y + d.dy)) joins |= d.bit;
     });
+    // a path opens on the court it touches, whatever else it joins
+    const z = ground.level(x, y), sides = courtSides(courts, x, y, z).map((c) => c.side);
+    for (const side of sides) joins |= SIDES[side].bit;
     if (!(joins & (joins - 1))) joins |= doors;
     // a bank under the deck of its bridge climbs to it
-    const ups = climbsOf(s.paths, deckGround(s, land), x, y);
+    const ups = climbsOf(s.paths, ground, x, y, courts);
+    const down = (label: string) => [...steps(s.paths, land, x, y, kind, label), ...courtSteps(courts, ground, x, y, kind, label)];
     const climb = (up: number, shape: "full" | "half" | "fill", pieceId: string) => piece(pieceId, x, y, "road", climbLabel(kind, shape), SIDES[up].dir);
     if (wide(s.paths, land, x, y)) {
-      if (ups.length) return [climb(ups[0], "fill", id), ...steps(s.paths, land, x, y, kind, wayLabel(kind, "fill"))];
+      if (ups.length) return [climb(ups[0], "fill", id), ...down(wayLabel(kind, "fill"))];
       const fill = wayLabel(kind, "fill");
-      return [piece(id, x, y, "road", fill), ...(PAVED.test(kind) ? pavements(s.paths, x, y) : []), ...steps(s.paths, land, x, y, kind, fill)];
+      return [piece(id, x, y, "road", fill), ...(PAVED.test(kind) ? pavements(s.paths, x, y, courts) : []), ...down(fill)];
     }
     const label = wayLabel(kind, joins);
-    if (ups.length && climbShape(joins, ups) === "full") return [climb(ups[0], "full", id), ...steps(s.paths, land, x, y, kind, label)];
+    if (ups.length && climbShape(joins, ups) === "full") return [climb(ups[0], "full", id), ...down(label)];
     const arms = ups.map((up) => climb(up, "half", `net:${k}:climb${up}:${label}`));
-    return [piece(id, x, y, "road", label, "NE", joins), ...arms, ...steps(s.paths, land, x, y, kind, label)];
+    // a bend at a court keeps its full width there
+    const turn = SIDES.findIndex((d, i) => joins === (d.bit | SIDES[(i + 1) % 4].bit));
+    if (turn >= 0 && sides.length && !ups.length) return [piece(id, x, y, "road", endLabel(kind, "corner"), SIDES[turn].dir, joins), ...down(label)];
+    return [piece(id, x, y, "road", label, "NE", joins), ...(ups.length ? [] : edges(open, x, y, z, kind, joins)), ...arms, ...down(label)];
+  });
+}
+
+/** What the roads spill on the first tile of the courts they open on. */
+export function spillThings(s: GameState, land: Land): SceneSprite[] {
+  const courts = courtsOf(s), ground = deckGround(s, land);
+  if (!courts.size) return [];
+  return Object.entries(s.paths).flatMap(([k, tile]) => {
+    const [x, y] = xy(k);
+    return familyOf(tile) === "road" && !(k in s.bridges) ? spills(courts, x, y, ground.level(x, y), kindOf(tile)) : [];
   });
 }

@@ -11,7 +11,10 @@
  * Pure: the editor app, the server and the game share it.
  */
 import { STORE_TEXTS } from "./stacks.ts";
+import { GROW_TEXTS } from "./growTexts.ts";
+import { FLOW_TEXTS } from "./storeFlow.ts";
 import { TOP_LEVEL } from "./levels.ts";
+import { SEAT_USES, type Seats, type SeatUse } from "./lifeTypes.ts";
 import type { GrowKind, GrowWork } from "./growTypes.ts";
 import { addTableWork } from "./tableWork.ts";
 import { fillFrench, small } from "./french.ts";
@@ -24,7 +27,7 @@ import { PATH_KINDS } from "./roads.ts";
 import { checkMachineLinks, checkMachines, checkMachineSettings } from "./rulesMachines.ts";
 import { checkPlanetRules } from "./planetRules.ts";
 import { checkWorldRules } from "./worldRules.ts";
-import { type AgeDef, type BuildDef, type BuildRole, type GameState, type ExtractorDef, type HarvestRule, type ItemDef, type ObjectiveDef, type OrderDef, OBJECTIVE_LINES, type ObjectiveLine, type Recipe, type Rules, type Settings, type UnlockDef, type Why, type WorkshopDef } from "./types.ts";
+import { DWELLERS, type Dweller, type AgeDef, type BuildDef, type BuildRole, type GameState, type ExtractorDef, type HarvestRule, type ItemDef, type ObjectiveDef, type OrderDef, OBJECTIVE_LINES, type ObjectiveLine, type Recipe, type Rules, type Settings, type UnlockDef, type Why, type WorkshopDef } from "./types.ts";
 
 // life systems
 import { lifeRules, lifeSettings } from "./lifeRules.ts";
@@ -96,30 +99,50 @@ export { pretty, formatRules } from "./rulesFormat.ts";
 
 // ---------- check ----------
 
+/** Who lives in the beds of a build or of a piece, and of what age (dwellers.ts). */
+function dwellerDef(r: Reader, e: Record<string, unknown>, w: string): { dweller?: Dweller; dwellerAge?: number } {
+  const known = (DWELLERS as readonly unknown[]).includes(e.dweller);
+  if (e.dweller !== undefined && !known) r.bad(`${w}.dweller`, `expected one of ${DWELLERS.join(", ")}`);
+  return { ...(known ? { dweller: e.dweller as Dweller } : {}), ...(e.dwellerAge !== undefined ? { dwellerAge: Math.floor(r.num(e.dwellerAge, `${w}.dwellerAge`, 1, 1, 99)) } : {}) };
+}
+
+/** `seats` of a build or of a kind of growth: how many people at once, and what they do there. */
+function seatsDef(r: Reader, raw: unknown, where: string): Seats {
+  const x = isObject(raw) ? raw : {};
+  const does = r.list(x.does, `${where}.does`).filter((v): v is SeatUse => SEAT_USES.includes(v as SeatUse) || (r.bad(`${where}.does`, `one of ${SEAT_USES.join(", ")}`), false));
+  return { n: Math.floor(r.num(x.n, `${where}.n`, 1, 1, 50)), does: does.length ? does : ["rest"] };
+}
+
 /** `gives.work` of a kind of growth: whose work it does, and what a further unit adds. */
 function workDef(r: Reader, raw: unknown, where: string): GrowWork {
   const w = isObject(raw) ? raw : {};
   return {
     build: r.str(w.build, `${where}.build`),
     ...(w.radius !== undefined ? { radius: r.num(w.radius, `${where}.radius`, 0, 0, 20) } : {}),
-    ...(w.speed !== undefined ? { speed: r.num(w.speed, `${where}.speed`, 0, 0, 5) } : {}),
     ...(w.worked !== undefined ? { worked: r.num(w.worked, `${where}.worked`, 0.5, 0.05, 4) } : {}),
     ...(w.porters !== undefined ? { porters: Math.floor(r.num(w.porters, `${where}.porters`, 2, 1, 10)) } : {}),
   };
 }
 
-/** The researches surely done before the one that opens the build `id`: what it needs and what opens the builds it asks for, and so on. */
-function researchedWith(unlocks: unknown, id: string): Set<string> {
+/**
+ * The researches surely done before the one that opens the build `id`: what it needs and what opens the builds it
+ * asks for, and so on. When one of its builds is enough (`needsAny`), one such set per build: each may be all there is.
+ */
+function researchedWith(unlocks: unknown, id: string): Set<string>[] {
   const all = (Array.isArray(unlocks) ? unlocks : []).filter(isObject), list = (v: unknown) => Array.isArray(v) ? v as string[] : [];
   const opening = (build: string) => all.find((u) => isObject(u.effects) && list(u.effects.builds).includes(build));
-  const before = (u: Record<string, unknown> | undefined) => u ? [...list(u.needs).map((n) => all.find((x) => x.id === n)), ...list(u.needsBuilds).map(opening)] : [];
-  const out = new Set<string>(), todo = before(opening(id));
-  for (const u of todo) {
-    if (!u || out.has(u.id as string)) continue;
-    out.add(u.id as string);
-    todo.push(...before(u));
-  }
-  return out;
+  const before = (u: Record<string, unknown> | undefined) => u ? [...list(u.needs).map((n) => all.find((x) => x.id === n)), ...(u.needsAny === true ? [] : list(u.needsBuilds).map(opening))] : [];
+  const root = opening(id);
+  const picks = root?.needsAny === true && list(root.needsBuilds).length ? list(root.needsBuilds).map((b) => [opening(b)]) : [[]];
+  return picks.map((pick) => {
+    const out = new Set<string>(), todo = [...before(root), ...pick];
+    for (const u of todo) {
+      if (!u || out.has(u.id as string)) continue;
+      out.add(u.id as string);
+      todo.push(...before(u));
+    }
+    return out;
+  });
 }
 
 export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
@@ -264,6 +287,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       seconds: r.num(e.seconds, `${w}.seconds`, 3, 0.1, 600),
     };
     if (e.houses !== undefined) b.houses = Math.floor(r.num(e.houses, `${w}.houses`, 1, 1, 100));
+    Object.assign(b, dwellerDef(r, e, w));
     if (e.grows !== undefined) {
       const x = isObject(e.grows) ? e.grows : {}, gw = `${w}.grows`;
       if (!isObject(e.grows)) r.bad(gw, "expected an object");
@@ -289,13 +313,18 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
             steps: Math.floor(r.num(v.steps, `${kw}.steps`, 3, 1, 200)),
             cost: r.stacks(v.cost ?? [], `${kw}.cost`, itemIds),
             seconds: r.num(v.seconds, `${kw}.seconds`, 10, 0, 3600),
+            ...(v.seats !== undefined ? { seats: seatsDef(r, v.seats, `${kw}.seats`) } : {}),
             ...(typeof v.unlock === "string" ? { unlock: v.unlock } : {}),
             ...(v.perYard !== undefined ? { perYard: Math.floor(r.num(v.perYard, `${kw}.perYard`, 2, 1, 20)) } : {}),
             ...(v.dearer !== undefined ? { dearer: r.num(v.dearer, `${kw}.dearer`, 0, 0, 2) } : {}),
-            ...(gives ? { gives: { ...(gives.work !== undefined ? { work: workDef(r, gives.work, `${kw}.gives.work`) } : {}), ...(gives.workers !== undefined ? { workers: Math.floor(r.num(gives.workers, `${kw}.gives.workers`, 1, 0, 5)) } : {}), ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}), ...(gives.storeAge !== undefined ? { storeAge: Math.floor(r.num(gives.storeAge, `${kw}.gives.storeAge`, 1, 1, 10)) } : {}), ...(gives.grove ? { grove: true as const } : {}) } } : {}),
+            ...(gives ? { gives: { ...(gives.work !== undefined ? { work: workDef(r, gives.work, `${kw}.gives.work`) } : {}), ...(gives.beds !== undefined ? { beds: Math.floor(r.num(gives.beds, `${kw}.gives.beds`, 1, 0, 100)) } : {}), ...(gives.hands !== undefined ? { hands: Math.floor(r.num(gives.hands, `${kw}.gives.hands`, 1, 1, 20)) } : {}), ...dwellerDef(r, gives, `${kw}.gives`), ...(gives.capacity !== undefined ? { capacity: Math.floor(r.num(gives.capacity, `${kw}.gives.capacity`, 20, 0, 100000)) } : {}), ...(gives.storeAge !== undefined ? { storeAge: Math.floor(r.num(gives.storeAge, `${kw}.gives.storeAge`, 1, 1, 10)) } : {}), ...(gives.grove ? { grove: true as const } : {}) } } : {}),
           }];
         }),
       };
+      if (x.first !== undefined) {
+        if (seen.has(x.first as string)) b.grows.first = x.first as string;
+        else r.bad(`${gw}.first`, `unknown kind ${JSON.stringify(x.first)}`);
+      }
       if (!b.grows.kinds.length) r.bad(`${gw}.kinds`, "a growing building needs at least one kind");
       if (x.sizes !== undefined) {
         const sizes = r.list(x.sizes, `${gw}.sizes`).map((n, k) => Math.floor(r.num(n, `${gw}.sizes[${k}]`, b.grows!.max, 1, 200)));
@@ -304,7 +333,8 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         } else b.grows.sizes = sizes;
       }
       if (x.tiers !== undefined) {
-        // a tier that cannot be filled with the kinds open from the start would be a dead end: none is kept then
+        // a tier that cannot be filled with the kinds open from the start would be a dead end: none is kept then.
+        // In a group, from any one of its workshops alone
         const given = researchedWith(src.unlocks, b.id);
         const { kinds, max } = b.grows;
         let last = 0, sound = true;
@@ -318,8 +348,10 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
             if (!kinds.some((q) => q.id === id)) wrong(`${tw}.most`, `unknown kind "${id}"`);
             else most[id] = Math.floor(r.num(n, `${tw}.most.${id}`, max, 0, 200));
           }
-          const open = (working: boolean) => kinds.reduce((sum, q) => sum + ((q.unlock && !given.has(q.unlock)) || !q.gives?.work === working ? 0 : most[q.id] ?? max), 0);
-          const room = open(false) + Math.min(open(true), Math.floor(Number(t.working ?? max)));
+          const room = Math.min(...given.map((done) => {
+            const open = (working: boolean) => kinds.reduce((sum, q) => sum + ((q.unlock && !done.has(q.unlock)) || !q.gives?.work === working ? 0 : most[q.id] ?? max), 0);
+            return open(false) + Math.min(open(true), Math.floor(Number(t.working ?? max)));
+          }));
           if (room < upTo) wrong(tw, `cannot be filled: the kinds open from the start allow ${room} of ${upTo}`);
           const working = t.working === undefined ? undefined : Math.floor(r.num(t.working, `${tw}.working`, max, 0, 200));
           return { upTo, most, ...(working !== undefined ? { working } : {}) };
@@ -331,6 +363,9 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     if (e.porters !== undefined) b.porters = Math.floor(r.num(e.porters, `${w}.porters`, 1, 1, 100));
     if (e.places !== undefined) b.places = Math.floor(r.num(e.places, `${w}.places`, 1, 1, 20));
     if (e.capacity !== undefined) b.capacity = Math.floor(r.num(e.capacity, `${w}.capacity`, 50, 1, 100000));
+    if (e.hidden === true) b.hidden = true;
+    if (e.countsAs !== undefined) b.countsAs = r.str(e.countsAs, `${w}.countsAs`);
+    if (e.archive !== undefined) b.archive = r.list(e.archive, `${w}.archive`).filter((x): x is string => typeof x === "string" && (itemIds.has(x) || (r.bad(`${w}.archive`, `unknown item ${JSON.stringify(x)}`), false)));
     if (e.storeAge !== undefined) b.storeAge = Math.floor(r.num(e.storeAge, `${w}.storeAge`, 1, 1, 10));
     if (e.max !== undefined) b.max = Math.floor(r.num(e.max, `${w}.max`, 1, 1, 1000));
     if (e.ageUp !== undefined) b.ageUp = Math.floor(r.num(e.ageUp, `${w}.ageUp`, 2, 1, 99));
@@ -435,6 +470,12 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       const x = isObject(e.near) ? e.near : {};
       b.near = { of: r.str(x.of, `${w}.near.of`), radius: r.num(x.radius, `${w}.near.radius`, 12, 1, 200) };
     }
+    if (e.signs !== undefined) {
+      b.signs = r.list(e.signs, `${w}.signs`).map((n, i) => {
+        const x = isObject(n) ? n : {}, at = `${w}.signs[${i}]`;
+        return { id: r.str(x.id, `${at}.id`), banner: r.str(x.banner, `${at}.banner`), builds: r.list(x.builds, `${at}.builds`).map((v, k) => r.str(v, `${at}.builds[${k}]`)) };
+      });
+    }
     if (e.aura !== undefined) {
       const x = isObject(e.aura) ? e.aura : {};
       b.aura = { radius: r.num(x.radius, `${w}.aura.radius`, 12, 1, 200), bonus: r.num(x.bonus, `${w}.aura.bonus`, 0.15, 0.01, 10) };
@@ -446,6 +487,11 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     if (e.appeal !== undefined) b.appeal = r.num(e.appeal, `${w}.appeal`, 1, 1, 100);
     if (e.light !== undefined) b.light = { radius: r.num(isObject(e.light) ? e.light.radius : undefined, `${w}.light.radius`, 10, 1, 200) };
     if (e.needWater !== undefined) b.needWater = e.needWater === true;
+    if (e.townHall === true) b.townHall = true;
+    if (e.fire === true) b.fire = true;
+    if (e.seats !== undefined) b.seats = seatsDef(r, e.seats, `${w}.seats`);
+    if (e.movable === true) b.movable = true;
+    if (e.removable === true) b.removable = true;
     if (e.salvage !== undefined) b.salvage = r.stacks(e.salvage, `${w}.salvage`, itemIds);
     checkMachines(r, e, w, b, itemIds);
     if (role === "school" && !b.school) r.bad(w, "a school needs `school`");
@@ -570,6 +616,13 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         return ok;
       });
     }
+    if (fx.tools !== undefined) {
+      effects.tools = r.list(fx.tools, `${w}.effects.tools`).filter((i): i is string => {
+        const ok = typeof i === "string" && !!rules.items.find((x) => x.id === i)?.tool;
+        if (!ok) r.bad(`${w}.effects.tools`, `not a tool ${JSON.stringify(i)}`);
+        return ok;
+      });
+    }
     if (fx.walk !== undefined) effects.walk = r.num(fx.walk, `${w}.effects.walk`, 0.4, 0.01, 10);
     if (fx.posts !== undefined) effects.posts = r.num(fx.posts, `${w}.effects.posts`, 0.5, 0.01, 10);
     if (fx.builds !== undefined) {
@@ -585,6 +638,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       if (!ok) r.bad(`${w}.needsBuilds`, `unknown build ${JSON.stringify(b)}`);
       return ok;
     });
+    const group = e.group === undefined ? [] : r.list(e.group, `${w}.group`).filter((n): n is string => typeof n === "string");
     rules.unlocks.push({
       id,
       name: r.str(e.name, `${w}.name`, id),
@@ -592,6 +646,8 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       cost: r.stacks(e.cost, `${w}.cost`, itemIds),
       ...(needs.length ? { needs } : {}),
       ...(needsBuilds.length ? { needsBuilds } : {}),
+      ...(e.needsAny === true && needsBuilds.length ? { needsAny: true } : {}),
+      ...(group.length ? { group } : {}),
       ...(e.age !== undefined ? { age: Math.floor(r.num(e.age, `${w}.age`, 1, 1, 99)) } : {}),
       seconds: r.num(e.seconds, `${w}.seconds`, 3, 0.1, 600),
       effects,
@@ -612,6 +668,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       if (k.gives?.work && (!of || of.grows)) r.bad(`build ${b.id}`, `kind "${k.id}" works as "${k.gives.work.build}", which is not a building that works`);
       else if (k.gives?.work?.worked && of && of.role !== "table") r.bad(`build ${b.id}`, `kind "${k.id}": \`worked\` is for a craft table, not "${of.id}"`);
     }
+    if (b.countsAs && !buildIds.has(b.countsAs)) r.bad(`build ${b.id}`, `countsAs "${b.countsAs}", which does not exist`);
     for (const k of b.grows?.kinds ?? []) if (k.unlock && !unlockIds.has(k.unlock)) r.bad(`build ${b.id}`, `kind "${k.id}" needs "${k.unlock}", which does not exist`);
   }
   // the researches that a research needs must exist, and not loop
@@ -619,6 +676,10 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     for (const n of u.needs ?? []) {
       if (!unlockIds.has(n)) r.bad(`unlock ${u.id}`, `needs "${n}", which does not exist`);
       else if (n === u.id) r.bad(`unlock ${u.id}`, "needs itself");
+    }
+    for (const n of u.group ?? []) {
+      if (!unlockIds.has(n)) r.bad(`unlock ${u.id}`, `group "${n}", which does not exist`);
+      else if (n === u.id || u.needs?.includes(n)) r.bad(`unlock ${u.id}`, `group "${n}": a research cannot be both optional and needed`);
     }
   }
   for (const u of rules.unlocks) {
@@ -757,8 +818,11 @@ export const recipeOf = (rules: Rules, id: string) => rules.recipes.find((x) => 
 export function availableBuilds(s: GameState, rules: Rules): BuildDef[] {
   const opened = new Set(rules.unlocks.filter((u) => s.unlocks.includes(u.id)).flatMap((u) => u.effects.builds ?? []));
   const gated = new Set(rules.unlocks.flatMap((u) => u.effects.builds ?? []));
-  return rules.builds.filter((b) => !b.tableOf && (opened.has(b.id) || (b.age <= s.age && !gated.has(b.id))));
+  return rules.builds.filter((b) => !b.tableOf && !b.hidden && (opened.has(b.id) || (b.age <= s.age && !gated.has(b.id))));
 }
+
+/** This building is one of `build`, or the one of before that `build` took the place of. */
+export const standsAs = (rules: Rules, placed: string, build: string): boolean => placed === build || rules.builds.find((b) => b.id === placed)?.countsAs === build;
 
 export const unlockOf = (rules: Rules, id: string) => rules.unlocks.find((u) => u.id === id);
 export const orderOf = (rules: Rules, id: string) => rules.orders?.find((o) => o.id === id);
@@ -815,6 +879,6 @@ export function harvestRuleFor(rules: Rules, sheet: string, label: string): Harv
 
 /** The text of a code with its `{name}` holes filled. A code the file lacks shows as itself. */
 export function say(rules: Rules, code: string, vars: Record<string, string | number> = {}): string {
-  const text = rules.texts[code] ?? ({ ...GRADE_TEXTS, ...BRIDGE_TEXTS, ...CANAL_TEXTS, ...STORE_TEXTS } as Record<string, string>)[code] ?? code;
+  const text = rules.texts[code] ?? ({ ...GRADE_TEXTS, ...BRIDGE_TEXTS, ...CANAL_TEXTS, ...STORE_TEXTS, ...FLOW_TEXTS, ...GROW_TEXTS } as Record<string, string>)[code] ?? code;
   return fillFrench(text, vars);
 }

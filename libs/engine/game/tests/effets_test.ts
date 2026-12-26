@@ -154,11 +154,10 @@ Deno.test("stamp : le plan de quartier copie bâtiments et chemins ailleurs, en 
   assert(r.state.paths["8,10"] === "earth" && r.state.paths["8,0"] === "earth"); // copied as the same kind
   // le coût est payé (réserve : 4 bois)
   assertEquals(count(r.state.inventory, "wood"), count(s.inventory, "wood") - 4);
-  // pas assez de bois : rien ne change du tout
+  // pas assez de bois : les copies attendent ce qui manque, que les villageois apportent
   const poor = { ...s, inventory: { ...s.inventory, slots: s.inventory.slots.filter((x) => x.id !== "wood") } };
-  const refused = sim(poor, { type: "stamp", ids, dx: 0, dy: 10 });
-  assertEquals(refused.events[0].type, "refused");
-  assertEquals(refused.state, poor);
+  const owed = sim(poor, { type: "stamp", ids, dx: 0, dy: 10 });
+  assert(owed.state.placed.slice(-2).some((p) => p.due?.some((d) => d.id === "wood")));
   // sur un autre bâtiment : refusé
   const clash = sim(s, { type: "stamp", ids, dx: 0, dy: 0 });
   assertEquals(clash.events[0].type, "refused");

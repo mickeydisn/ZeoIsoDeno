@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "group": "Single_totem_square_brick",
+  "mgroup": "4xBldAge3",
+  "src": "voxel-single/Single_totem_square_brick.png",
+  "imgType": "default",
+  "imgWidth": 768,
+  "imgHeight": 448,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_totem_square_brick","footprint":[5,5],"anchor":[384,280]},
+    {"row":1,"label":"floor_totem_square_brick","footprint":[5,5],"anchor":[384,280]},
+    {"row":2,"label":"core_totem_square_brick","footprint":[3,3],"anchor":[384,344]},
+    {"row":3,"label":"lit_core_totem_square_brick","footprint":[3,3],"anchor":[384,344]},
+    {"row":4,"label":"stage_totem_square_brick_1","footprint":[5,5],"anchor":[384,280]},
+    {"row":5,"label":"stage_totem_square_brick_2","footprint":[5,5],"anchor":[384,280]},
+    {"row":6,"label":"stage_totem_square_brick_3","footprint":[5,5],"anchor":[384,280]}
+  ]
+}

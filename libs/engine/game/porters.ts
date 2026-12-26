@@ -11,10 +11,12 @@
  *      with what a batch needs; the older building first on a tie), from the nearest reserve that
  *      holds the item;
  *   3. else a workshop with a load of finished pieces is emptied.
+ * Storages set to import or export are served by trips reserve -> reserve (storeFlow.ts), in the same order of
+ * priority: at equal priority the workshops come first.
  * A carrier takes the load of the `carry` rule (the hotte, the wheelbarrow make it bigger).
  * Everything goes along the path tiles: no path, no trip.
  */
-import { roomFor as storeRoom, takes } from "./stacks.ts";
+import { ageWhy, roomFor as storeRoom, takes } from "./stacks.ts";
 import { growMissing } from "./growing.ts";
 import { intakeOf, tableBuilds, tickedBuilds } from "./tableWork.ts";
 import { haulOf } from "./herds.ts";
@@ -23,6 +25,7 @@ import { carriers, isOff, keptOf, priorityOf, recordTrip } from "./conf.ts";
 import { buildOf, unlockOf } from "./rules.ts";
 import { outputRoom } from "./workshops.ts";
 import { beltDrains } from "./belts.ts";
+import { exchangeLevels, type Exchange, exchanges, loadNow } from "./storeFlow.ts";
 import { shouldMove } from "./jobs.ts";
 import { loadFactor } from "./traffic.ts";
 import {
@@ -36,6 +39,7 @@ import {
   placedOf,
   RETRY,
   release,
+  returnRoom,
   routeBetween,
   stockTotal,
   takeFrom,
@@ -80,14 +84,6 @@ function feedOf(c: Ctx, p: Placed): { in: Stack[]; inCap: number; caps?: Record<
   return { in: u.cost.filter((st) => (r.fed[st.id] ?? 0) < st.n).map((st) => ({ id: st.id, n: 1 })), inCap: def.school.inCap };
 }
 
-/** How many of `item` may go back to the output of the workshop `p`; null when it does not make it. */
-function returnRoom(c: Ctx, p: Placed, item: string): number | null {
-  const def = buildOf(c.rules, p.build), w = def?.workshop;
-  if (!w) return null;
-  const made = def.tableOf ? tableBuilds(c.rules, p).some((b) => b.workshop!.out.some((o) => o.id === item)) : w.out.some((o) => o.id === item);
-  return made ? Math.max(0, w.outCap - (def.tableOf ? amountOf(p.store, item) : stockTotal(p))) : null;
-}
-
 /** The output the carriers take next: of a table part, the first product that has somewhere to go. */
 function nextOutput(c: Ctx, p: Placed): Stack | undefined {
   return (buildOf(c.rules, p.build)?.tableOf ? p.store.find((st) => bestStoreDepot(c, p.id, p.id, st.id)) : undefined) ?? p.store[0];
@@ -124,6 +120,8 @@ export function stepPorter(c: Ctx, cit: Citizen, dt: number) {
       if (cit.timer < c.rules.settings.dropSeconds) return;
       const here = cit.at === undefined || cit.at === null ? undefined : placedOf(c.s, cit.at);
       if (!here) return backToWait(cit, relay.id);
+      // at the storage an exchange starts from
+      if (cit.trip?.store && !cit.carry && cit.trip.source === here.id) return loadStore(c, cit, here);
       // a growing reserve: what is brought for its order goes to the input
       const forOrder = !!here.grow?.order && !!cit.carry && cit.trip?.work === here.id && !!cit.trip.item && isFeed(c, here);
       if (forOrder) return atWorkshop(c, cit, here);
@@ -139,6 +137,12 @@ function backToWait(cit: Citizen, at: number) {
   cit.at = at;
   cit.timer = RETRY; // look for a trip at once
   delete cit.trip;
+}
+
+/** Empty hands: the next trip. Where people have a day (dailyLife.ts) it stops a moment first: it may be time to eat or to sleep. */
+function next(c: Ctx, cit: Citizen) {
+  if (c.rules.settings.lively?.day && !cit.robot && !cit.carry) return backToWait(cit, cit.at ?? cit.job!);
+  plan(c, cit);
 }
 
 // ---------- at a reserve ----------
@@ -159,7 +163,7 @@ function atDepot(c: Ctx, cit: Citizen, depot: Placed) {
   }
   cit.why = null;
   delete cit.trip;
-  plan(c, cit);
+  next(c, cit);
 }
 
 /**
@@ -184,7 +188,7 @@ function cannotStore(c: Ctx, cit: Citizen, here: Placed) {
     return;
   }
   if (goBack(c, cit, here.id)) return;
-  cit.why = fullWhy(c.rules, here);
+  cit.why = fullWhy(c.rules, here, cit.carry?.id);
   cit.stuck = true;
   cit.timer = c.rules.settings.dropSeconds - RETRY; // look again in a second
 }
@@ -230,7 +234,11 @@ function freeRoom(c: Ctx, d: Placed, item?: string): number {
   const coming = carriers(c.s).filter((z) => z.phase === "toStore" && z.depot === d.id && z.carry).map((z) => z.carry!);
   const sum = (list: { n: number }[]) => list.reduce((n, x) => n + x.n, 0);
   const room = depotRoom(d, buildOf(c.rules, d.build)) - sum(coming);
-  return item === undefined ? room : Math.min(room, storeRoom(c.rules, d, item) - sum(coming.filter((x) => x.id === item)));
+  if (item === undefined) return room;
+  // what is on its way takes the places of its age
+  const store = d.store.map((x) => ({ ...x }));
+  for (const x of coming) addTo(store, x.id, x.n);
+  return Math.min(room, storeRoom(c.rules, coming.length ? { ...d, store } : d, item));
 }
 
 // ---------- at a workshop ----------
@@ -252,7 +260,7 @@ function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
     delete cit.from;
     delete cit.trip;
     cit.why = null;
-    return plan(c, cit);
+    return next(c, cit);
   }
   if (carry) {
     // unload: the input stock of this item takes what fits
@@ -309,7 +317,7 @@ function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
     return go(c, cit, "toStore", work.id, depot.id);
   }
   cit.why = null;
-  plan(c, cit);
+  next(c, cit);
 }
 
 /** The reserve with room that a path links to `from`, nearest first (the older one on a tie). */
@@ -331,10 +339,10 @@ function bestStoreDepot(c: Ctx, from: number, _at: number, item?: string): Place
 /** Why nothing takes `item` from `from`: no reserve linked, the linked ones are set to take other things, or they are full. */
 function noStoreWhy(c: Ctx, from: number, item: string) {
   const linked = c.s.placed.filter((d) => isDepot(c, d) && distanceBetween(c, from, d.id) !== Infinity);
-  if (linked.length && linked.every((d) => !takes(c.rules, d, item))) return why("nowhere_to_store");
+  if (linked.length && linked.every((d) => !takes(c.rules, d, item))) return ageWhy(c.rules, linked, item) ?? why("nowhere_to_store");
   // the reserves that take it are linked but have no room left: say so (it is not a path problem)
   const taking = linked.find((d) => takes(c.rules, d, item));
-  return taking ? fullWhy(c.rules, taking) : why("no_path_reserve");
+  return taking ? fullWhy(c.rules, taking, item) : why("no_path_reserve");
 }
 
 /**
@@ -383,7 +391,7 @@ function go(c: Ctx, cit: Citizen, phase: Citizen["phase"], from: number, to: num
 function stocked(c: Ctx, p: Placed, item: string, self: Citizen): number {
   let n = amountOf(p.input, item);
   for (const z of carriers(c.s)) {
-    if (z === self || z.trip?.work !== p.id || z.trip.item !== item) continue;
+    if (z === self || z.trip?.work !== p.id || z.trip.item !== item || z.trip.store) continue;
     n += z.carry && z.carry.id === item ? z.carry.n : carryOf(c.s, c.rules);
   }
   return n;
@@ -415,15 +423,6 @@ function plan(c: Ctx, cit: Citizen) {
   // the buildings set to priority 2 come first, then 1, then 0
   const byPriority = (a: Placed, b: Placed) => priorityOf(b) - priorityOf(a);
   const works = c.s.placed.filter((p) => isWorkshop(c, p) || (isShop(c, p) && p.store.length > 0)).sort(byPriority);
-  // 1. a workshop that is stopped by its full output
-  for (const p of works) {
-    const def = buildOf(c.rules, p.build)!;
-    const full = (def.tableOf ? tickedBuilds(c.rules, p) : [def]).some((b) => !outputRoom(p, b.workshop!));
-    if (!full || !p.store.length) continue;
-    if (startCollect(c, cit, at, p)) return;
-  }
-  // 2. the workshop (or school) most short of an input, fed from the nearest reserve that has it
-  // (or from a school that has more of it than this one: the schools feed each other)
   const feeds = c.s.placed.filter((p) => isFeed(c, p));
   // worked out once each: asked at every comparison, it walked through all the carriers each time
   const ratios = new Map(feeds.map((p) => [p, stockRatio(c, feedOf(c, p)!, p, cit)]));
@@ -433,6 +432,35 @@ function plan(c: Ctx, cit: Citizen) {
   });
   // where something can be loaded at all, picked once (in the order of the camp)
   const sources = c.s.placed.filter((d) => isDepot(c, d) || isSchool(c, d) || (!!d.by?.length && d.built));
+  // the storages that import or export cut the work in bands of priority: those at this priority or above, then
+  // their exchanges, then what is below. Nobody set: one band with everything.
+  const levels = exchangeLevels(c);
+  const exchange = levels.length ? exchanges(c, cit, at, loadOf(c, cit)) : null;
+  let above = Infinity;
+  for (const level of [...levels, -1]) {
+    const inBand = (p: Placed) => priorityOf(p) >= level && priorityOf(p) < above;
+    if (serve(c, cit, at, carry, works.filter(inBand), order.filter(inBand), sources)) return;
+    const x = level < 0 ? null : exchange!(level);
+    if (x && startExchange(c, cit, at, x)) return;
+    above = level;
+  }
+  cit.why = why("nothing_to_carry");
+  waitHere(cit, at);
+  if (shouldMove(c, cit)) release(c, cit); // the second carrier is needed elsewhere
+}
+
+/** A trip for these workshops, in their order. True: started. */
+function serve(c: Ctx, cit: Citizen, at: number, carry: number, works: Placed[], order: Placed[], sources: Placed[]): boolean {
+  // 1. a workshop that is stopped by its full output
+  for (const p of works) {
+    const def = buildOf(c.rules, p.build)!;
+    const full = (def.tableOf ? tickedBuilds(c.rules, p) : [def]).some((b) => !outputRoom(p, b.workshop!));
+    if (!full || !p.store.length) continue;
+    if (startCollect(c, cit, at, p)) return true;
+  }
+  // 2. the workshop (or school) most short of an input, fed from the reserve nearest to it that has the item
+  // (where the carrier stands only breaks a tie)
+  // (or from a school that has more of it than this one: the schools feed each other)
   for (const p of order) {
     const w = feedOf(c, p)!;
     const items = [...w.in].sort((a, b) => stocked(c, p, a.id, cit) / a.n - stocked(c, p, b.id, cit) / b.n);
@@ -441,36 +469,64 @@ function plan(c: Ctx, cit: Citizen) {
       const room = (w.caps?.[need.id] ?? w.inCap) - stocked(c, p, need.id, cit);
       if (room < Math.min(carry, need.n)) continue;
       let src: Placed | null = null;
-      let srcLen = Infinity;
+      let srcLen = Infinity, srcFrom = Infinity;
       for (const d of sources) {
         const fromSchool = isSchool(c, d) && d.id !== p.id && amountOf(d.input, need.id) >= stocked(c, p, need.id, cit) + 2;
         // a reserve gives only what is above its `keep` for this item
         if (!(isDepot(c, d) && amountOf(d.store, need.id) - keptOf(d, need.id) > 0) && !fromSchool && !(isHeap(c, d, need.id) && amountOf(d.by!, need.id) >= Math.min(carry, need.n * 2))) continue;
         const toWork = distanceBetween(c, d.id, p.id);
         if (toWork === Infinity) continue;
-        const len = distanceBetween(c, at, d.id) + toWork;
-        if (len < srcLen) {
+        const from = distanceBetween(c, at, d.id);
+        if (from !== Infinity && (toWork < srcLen || (toWork === srcLen && from < srcFrom))) {
           src = d;
-          srcLen = len;
+          srcLen = toWork;
+          srcFrom = from;
         }
       }
       if (!src) continue;
       const trip: Trip = { work: p.id, source: src.id, item: need.id };
       cit.trip = trip;
       cit.why = null;
-      if (src.id === at) return load(c, cit, src);
-      if (go(c, cit, "toSource", at, src.id)) return;
+      if (src.id === at) {
+        load(c, cit, src);
+        return true;
+      }
+      if (go(c, cit, "toSource", at, src.id)) return true;
       delete cit.trip;
     }
   }
   // 3. a workshop with a load of finished pieces
   for (const p of works) {
     const w = buildOf(c.rules, p.build)!.workshop!;
-    if (stockTotal(p) >= (isOff(p) ? 1 : Math.min(carry, w.outCap)) && startCollect(c, cit, at, p)) return;
+    if (stockTotal(p) >= (isOff(p) ? 1 : Math.min(carry, w.outCap)) && startCollect(c, cit, at, p)) return true;
   }
-  cit.why = why("nothing_to_carry");
-  waitHere(cit, at);
-  if (shouldMove(c, cit)) release(c, cit); // the second carrier is needed elsewhere
+  return false;
+}
+
+/** Walks to the storage an exchange starts from, or loads there. True: on its way. */
+function startExchange(c: Ctx, cit: Citizen, at: number, x: Exchange): boolean {
+  cit.trip = { work: x.dest.id, source: x.source.id, item: x.item, store: true };
+  cit.why = null;
+  if (x.source.id === at) {
+    loadStore(c, cit, x.source);
+    return true;
+  }
+  if (go(c, cit, "toSource", at, x.source.id)) return true;
+  delete cit.trip;
+  return false;
+}
+
+/** At the source of an exchange: takes the load, if the trip still makes sense, and walks to the other storage. */
+function loadStore(c: Ctx, cit: Citizen, source: Placed) {
+  const { work, item } = cit.trip!;
+  const dest = placedOf(c.s, work);
+  const n = dest && item !== null ? loadNow(c, cit, loadOf(c, cit), source, dest, item) : 0;
+  if (n <= 0 || !go(c, cit, "toStore", source.id, work)) return waitHere(cit, source.id);
+  takeFrom(source.store, item!, n);
+  cit.carry = { id: item!, n };
+  cit.from = source.id;
+  cit.depot = work;
+  delete cit.trip;
 }
 
 function waitHere(cit: Citizen, at: number) {

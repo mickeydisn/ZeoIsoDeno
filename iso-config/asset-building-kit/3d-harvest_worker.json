@@ -1,7 +1,7 @@
 {
   "version": 1,
   "role": "house",
-  "description": "Age 1 growing harvest camp: one worker's place",
+  "description": "Age 1 growing harvest camp: a tile of decoration (baskets, drying rack, log pile)",
   "pieces": {
     "wall": {
       "variants": [

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "store3",
+  "style": "lowpoly",
+  "description": "Masonry warehouse: low stone wall with posts and an iron rail",
+  "palette": {},
+  "params": {
+    "kind": "fence"
+  }
+}

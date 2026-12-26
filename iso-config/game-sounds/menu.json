@@ -1,7 +1,66 @@
 {
  "level": "menu",
- "variants": 1,
+ "variants": 3,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "menu-ouvre",
+  "nom": "Panneau de bois",
+  "cat": "Jeu 3",
+  "duree": 0.3,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 620,
+     "q": 1,
+     "balaye": 1.2,
+     "largeur": 0
+    },
+    "att": 0.05,
+    "dec": 0.07,
+    "gain": -4
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 330,
+     "resonne": 0.4,
+     "durete": 0.2,
+     "casse": 0.3
+    },
+    "debut": 0.05,
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 520,
+     "resonne": 0.25,
+     "durete": 0.2,
+     "casse": 0.3
+    },
+    "debut": 0.052,
+    "gain": -11
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3500,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "menu-ouvre",
   "nom": "Ouvrir un menu",
@@ -30,5 +89,7 @@
     "gain": -4
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": 2.5
 }

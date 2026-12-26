@@ -1,9 +1,11 @@
 /**
  * The "store1" and "store2" kits: the parts of the growing storage buildings of age 1 (grow_store1, "Le dépôt": hides,
  * thatch, raw poles, rope, as the harvest camp) and of age 2 (grow_store2, "Les greniers": timber and shingle, as the
- * farm). The parameter `kind` names the part: reserve or granary (a joined block, `sign` its landmark), relay (the
+ * farm). The parameter `kind` names the part: reserve, granary or (age 2) loft, the tall
+ * granary (joined blocks, `sign` their landmark), relay (the
  * carriers' place, `sign` its marker), base, worker, yard, path, and the one-tile decors bench, well, lamp. Their fences are kits of the "fence" archetype.
  */
+import { subRng } from "../../../asset/voxelEnv/params.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { isOuter } from "../edges.ts";
 import { turnPrim } from "../parts.ts";
@@ -15,16 +17,12 @@ import { path, roof, wellCanopy } from "./craftHouse.ts";
 import { sub } from "../../../asset/voxelEnv/params.ts";
 import { farm2 } from "./farm.ts";
 import { barrel, box, cyl, gable, ladder, moved, post, sack, trunk, turned, type Rng } from "./hameauOutils.ts";
-import { harvest } from "./harvest.ts";
+import { harvest, sleeper } from "./harvest.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
+import { plot } from "./storeWays.ts";
 
 /** The camera's sides first: where a door or a way in is put. */
 const front = (shape: TileShape): number => [0, 3, 1, 2].find((s) => isOuter(shape.sides[s])) ?? -1;
-
-const ground = (role: string, speck: string, rng: Rng, n = 14): Primitive[] => [
-  box(role, 1, 1, 0.016, 0, 0, 0),
-  ...Array.from({ length: n }, () => rock(speck, rng() * 0.88 - 0.44, rng() * 0.88 - 0.44, 0.016, 0.025, 0.018, 0.009, rng, 0.2, 0)),
-];
 
 /** A pole with a small flag. */
 const flag = (x: number, y: number, h: number, role: string): Primitive[] => [
@@ -125,23 +123,25 @@ const reserve = (sign: boolean, v: number, rng: Rng): Primitive[] =>
   sign ? [...stiltHut(), ...basket(0.34, -0.32, 0.1, 0.14, "straw"), ...jar(-0.36, -0.32, 0.016)] : RESERVE_LOOKS[v](rng);
 
 function store1(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, v: number, rng: Rng, params: ParamTree): Primitive[] {
-  const trodden = () => ground("trodden", "stoneDark", rng);
+  const trodden = () => plot(shape, "trodden", "stoneDark", rng);
   switch (kind) {
     case "yard":
       return v === 0 ? trodden() : v === 1
         ? [...trodden(), ...Array.from({ length: 4 }, () => rock("leafB", rng() * 0.3 + 0.1, rng() * 0.3 + 0.1, 0.04, 0.06, 0.05, 0.05, rng, 0.35, 0))]
         : [...trodden(), rock("stone", -0.22, 0.18, 0.04, 0.09, 0.075, 0.06, rng), cyl("bark", 0.085, 0.09, 0.2, -0.2, 0, 9, 0.07), cyl("cut", 0.066, 0.012, 0.2, -0.2, 0.09, 9)];
     case "path":
-      return [box("trodden", 1, 1, 0.016, 0, 0, 0), ...Array.from({ length: 9 }, (_, i) => rock(i % 2 ? "stone" : "stoneDark", -0.3 + (i % 3) * 0.3 + (rng() - 0.5) * 0.1, -0.3 + Math.floor(i / 3) * 0.3 + (rng() - 0.5) * 0.1, 0.008, 0.1, 0.085, 0.018, rng, 0.2, 0))];
+      // the way, worn pale: it reads against the trodden earth of the yard and under the open stacks
+      return [box("worn", 1, 1, 0.016, 0, 0, 0), ...Array.from({ length: 9 }, (_, i) => rock(i % 2 ? "stone" : "stoneDark", -0.3 + (i % 3) * 0.3 + (rng() - 0.5) * 0.1, -0.3 + Math.floor(i / 3) * 0.3 + (rng() - 0.5) * 0.1, 0.008, 0.1, 0.085, 0.018, rng, 0.2, 0))];
     case "worker":
-      // the camp's sleeper, on the depot's earth to the tile's edges
-      return [...trodden(), ...harvest.generate({ ...params, kind: "worker" }, shape, ctx).slice(1)];
+      // the camp's sleeper, on the depot's earth
+      return [...trodden(), ...sleeper(subRng(ctx.seed, "harvest")).slice(1)];
     case "base":
       // the keeper's shelter: a thatched roof, his seat, the tally stick and what has come in
       return [...trodden(), ...moved(shelter("thatch", 0.66, 0.7), 0.02, 0.1), ...logBench(0, 0.24, 0.46), ...jar(-0.2, -0.04, 0.016), ...basket(0.22, -0.02, 0.1, 0.14, "straw"),
         ...flag(-0.38, -0.36, 1.25, "hideC"), rod([0.3, -0.3, 0], [0.3, -0.3, 0.5], 0.022, 0.018, "polePale", 5), ...[0.3, 0.36, 0.42].map((z) => box("dark", 0.05, 0.05, 0.012, 0.3, -0.3, z))];
     case "reserve":
-      return [...trodden(), ...reserve(sign, v, rng)];
+      // side by side with the ways: hardly any grass between
+      return [...plot(shape, "trodden", "stoneDark", rng, 14, 0.08, 0.2), ...reserve(sign, v, rng)];
     case "relay":
       return [...trodden(), ...(sign ? [...hotteRack(0.04, 0.14, rng), ...flag(-0.34, -0.3, 1.6, "paintRed"), ...coil(0.02, -0.26, 0.016), ...coil(0.02, -0.26, 0.06, 0.08), ...hotte(0.3, -0.24, 0.016, "fibre", rng)] : RELAY_LOOKS[v](rng))];
     case "bench":
@@ -294,6 +294,24 @@ function granary(sign: boolean, shape: TileShape, ctx: KitContext, v: number, rn
   return out;
 }
 
+/** How high each storey of the hall's loft stands: the second loft of the tall granary is one of them higher. */
+const STOREY = EAVE2 - TOP, EAVE3 = EAVE2 + STOREY;
+
+/** The tall granary: the hall with one loft more, the same pillars, plank roof and painted signs. */
+function loft(sign: boolean, shape: TileShape, ctx: KitContext, v: number, rng: Rng, params: ParamTree): Primitive[] {
+  const outer = [0, 1, 2, 3].filter((s) => isOuter(shape.sides[s]));
+  const out: Primitive[] = [...path(v ? 1 : 0), ...stilt(0, 0), box("plankB", 1, 1, 0.05, 0, 0, FLOOR - 0.05)];
+  const hung = sign ? front(shape) : -1, way = doorSide(shape, v === 1 && !sign);
+  for (const s of outer) {
+    const look = sign ? 2 : (v + s + (s > 1 ? 1 : 0)) % 3;
+    out.push(...[...bay(look, s === way, rng), ...attic(!sign && look === 1), ...moved(attic(!sign && look !== 1), 0, 0, STOREY),
+      ...(s === hung ? [...hoist(rng), ...moved(sun(-0.45, TOP + 0.4), 0, 0, STOREY)] : [])].map((p) => turnPrim(p, s)));
+  }
+  out.push(...roofed(shape, ctx, params, EAVE3, PITCH, CAP, "roof_loft"));
+  if (outer.length === 1) out.push(...ridge(outer[0], EAVE3 + 0.16 + PITCH, v === 1 ? ["paintCream", "paintRed"] : ["paintRed", "paintOchre"]));
+  return out;
+}
+
 const wheelDisc = (x: number, y: number, r: number): Primitive[] => [rod([x, y - 0.025, r], [x, y + 0.025, r], r, r, "woodDark", 14), rod([x, y - 0.035, r], [x, y + 0.035, r], r * 0.25, r * 0.25, "wOchre", 8)];
 
 const handcart = (x: number, y: number, rng: Rng): Primitive[] => [
@@ -328,12 +346,11 @@ const bench2 = (x: number, y: number): Primitive[] => [
 ];
 
 function store2(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, v: number, rng: Rng, params: ParamTree): Primitive[] {
-  const paved = () => ground("trodden", "stoneMid", rng);
-  // the laid earth of the paths, to the tile's edges
-  const earth = () => path(v ? 1 : 0);
+  const paved = () => plot(shape, "trodden", "stoneMid", rng);
+  const earth = paved;
   switch (kind) {
     case "yard":
-      // trodden earth to the tile's edges: no hole in the forecourt; on some tiles the farm's things
+      // on some tiles the farm's things
       return [...paved(), ...(v === 0 ? [] : farm2.generate({ ...params, kind }, shape, ctx))];
     case "path":
       return farm2.generate({ ...params, kind }, shape, ctx);
@@ -345,6 +362,8 @@ function store2(kind: string, sign: boolean, shape: TileShape, ctx: KitContext, 
       return grenier(sign, shape, ctx, v, rng, params);
     case "granary":
       return granary(sign, shape, ctx, v, rng, params);
+    case "loft":
+      return loft(sign, shape, ctx, v, rng, params);
     case "relay":
       return [...paved(), ...(sign ? [...stop(), ...handcart(-0.06, -0.24, rng), box("wTimber", 0.07, 0.07, 1.4, -0.4, -0.4, 0), box("wSawn", 0.34, 0.05, 0.14, -0.27, -0.4, 1.18), box("wSawn", 0.05, 0.3, 0.12, -0.4, -0.27, 1.02), box("clothRed", 0.1, 0.1, 0.1, -0.4, -0.4, 1.4)] : RELAY2[v](rng))];
     case "base":
@@ -377,7 +396,7 @@ export const storeAge1: BuildingArchetype = {
   id: "store1",
   label: "Growing depot of age 1: a tile of the storage (kind)",
   defaults: { ...harvest.defaults, kind: "base", sign: false },
-  palette: { ...harvest.palette, clay: "#a5663f", ropeDark: "#8f7444", paintRed: "#d0483a", water: "#5f8ea0" },
+  palette: { ...harvest.palette, clay: "#a5663f", ropeDark: "#8f7444", paintRed: "#d0483a", water: "#5f8ea0", worn: "#b49c74" },
   materials: { ...harvest.materials },
   generate: maker(1),
 };
@@ -388,7 +407,7 @@ export const storeAge2: BuildingArchetype = {
   defaults: { ...farm2.defaults, kind: "base", sign: false },
   palette: { ...harvest.palette, clay: "#a5663f", ropeDark: "#8f7444", paintRed: "#d0483a", water: "#5f8ea0", ...farm2.palette,
     // the colours of the two buildings it comes from: the hall's plank roof, the grenier's thatch and walls
-    roof_granary: "#8c6a42", roof_granaryB: "#7a5a37", thatch: "#bd9233", thatchB: "#a67f2b", wall: "#9c7648", log: "#5a4630", logC: "#675139", logCut: "#cdb07c", woodDark: "#46362a", woodCut: "#dcc08c",
+    roof_granary: "#8c6a42", roof_loft: "#6d574a", roof_granaryB: "#7a5a37", thatch: "#bd9233", thatchB: "#a67f2b", wall: "#9c7648", log: "#5a4630", logC: "#675139", logCut: "#cdb07c", woodDark: "#46362a", woodCut: "#dcc08c",
     plank: "#7a5f3f", plankB: "#6a5136", plankPale: "#957a52", stoneTop: "#b4b4ac", fibre: "#c9a85a", fibreB: "#a88a45", paintOchre: "#e8b23c", paintCream: "#e3d3ac" },
   materials: { ...harvest.materials, ...farm2.materials },
   generate: maker(2),

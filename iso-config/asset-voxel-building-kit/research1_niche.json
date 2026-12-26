@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "research",
+  "style": "lowpoly",
+  "description": "Growing research, age 1: niche",
+  "palette": {},
+  "params": {
+    "kind": "niche"
+  }
+}

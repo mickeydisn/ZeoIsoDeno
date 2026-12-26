@@ -2,6 +2,7 @@
  * Help around placing a building, pure: is a path near (only a warning, placing is never refused for that),
  * and which tiles would link two buildings by a path ("the same one next to it").
  */
+import { courtTiles } from "./courts.ts";
 import { isBelt } from "./roads.ts";
 import { AROUND } from "./field.ts";
 import { tileKey } from "./graph.ts";
@@ -21,11 +22,12 @@ const SIDES: readonly Point[] = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }
 /** Should the player be told that no path is near these cells? Never for decoration. */
 export function noPathNear(s: GameState, def: BuildDef, cells: readonly Point[], reach = PATH_NEAR): boolean {
   if (def.role === "decor") return false;
+  const courts = courtTiles(s);
   for (const c of cells) {
     for (let dx = -reach; dx <= reach; dx++) {
       for (let dy = -reach; dy <= reach; dy++) {
         const kind = s.paths[tileKey(c.x + dx, c.y + dy)];
-        if (kind && !isBelt(kind)) return false;
+        if ((kind && !isBelt(kind)) || courts.has(tileKey(c.x + dx, c.y + dy))) return false;
       }
     }
   }
@@ -65,13 +67,14 @@ export function linkTiles(from: readonly Point[], to: readonly Point[], free: (p
 
 /**
  * The short path a building just placed needs to join the paths of the village: [] when one touches it already
- * (sides or corners, as the graph of the rules says), null when no path that serves a building is near enough.
+ * (sides or corners, as the graph of the rules says), or a court such a path opens on; null when no path that serves a building is near enough.
  */
 export function joinTiles(s: GameState, rules: Rules, id: number, free: (p: Point) => boolean, max = JOIN_MAX): Point[] | null {
   const me = s.placed.find((p) => p.id === id);
   if (!me) return null;
   const road = (k: string) => !!s.paths[k] && !isBelt(s.paths[k]);
-  const around = (cells: readonly Point[]) => cells.flatMap((c) => AROUND.map((d) => ({ x: c.x + d.x, y: c.y + d.y }))).filter((p) => road(tileKey(p.x, p.y)));
+  const beside = (cells: readonly Point[], is: (k: string) => boolean) => cells.flatMap((c) => AROUND.map((d) => ({ x: c.x + d.x, y: c.y + d.y }))).filter((p) => is(tileKey(p.x, p.y)));
+  const around = (cells: readonly Point[]) => beside(cells, road), courts = courtTiles(s);
   const decor = new Set(rules.builds.filter((b) => b.role === "decor").map((b) => b.id));
   // the paths that serve the homes (else any other building): a piece of path left alone, or the one of another far post, joins nothing
   const served = new Map<string, Point>();
@@ -81,9 +84,9 @@ export function joinTiles(s: GameState, rules: Rules, id: number, free: (p: Poin
     const t = todo.pop()!, k = tileKey(t.x, t.y);
     if (served.has(k)) continue;
     served.set(k, t);
-    todo.push(...around([t]));
+    todo.push(...beside([t], (n) => road(n) || courts.has(n)));
   }
-  if (around(me.cells).some((t) => served.has(tileKey(t.x, t.y)))) return [];
+  if (beside(me.cells, (k) => served.has(k)).some((t) => served.has(tileKey(t.x, t.y)))) return [];
   return served.size ? linkTiles(me.cells, [...served.values()], free, max) : null;
 }
 

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "totem",
+  "style": "lowpoly",
+  "description": "Age 4: The town totem on its square. 5 x 5.",
+  "palette": {},
+  "params": {
+    "stage": 4,
+    "form": "square"
+  }
+}

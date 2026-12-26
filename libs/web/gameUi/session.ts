@@ -4,6 +4,7 @@
  * what it needs from the world comes through a `WorldView`, what it saves goes to a `Store`.
  * So it runs, and is tested, without a browser.
  */
+import { growTotem } from "@iso-engine/game/totem.ts";
 import { reduce, newGame, type NewGameOptions } from "@iso-engine/game/state.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
 import { AUTO_EVERY, dropAuto, dropOtherAuto, writeAuto } from "./saves.ts";
@@ -85,6 +86,7 @@ export class GameSession {
       this.keepRejected(text);
       return null;
     }
+    growTotem(state, this.rules, this.view); // an older totem takes its square when there is room
     return state;
   }
 

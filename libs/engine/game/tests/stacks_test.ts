@@ -20,7 +20,7 @@ const camp = () => {
 Deno.test("stacks: room for the chosen items only, and more than there is is refused", () => {
   const h = camp();
   const s = conf(h.s, h.id.near, { stacks: { wood: 1 } }).state, p = at(s, h.id.near);
-  assertEquals([roomFor(R, p, "wood"), roomFor(R, p, "fiber"), stacksUsed(p)], [20, 0, 1]);
+  assertEquals([roomFor(R, p, "wood"), roomFor(R, p, "fiber"), stacksUsed(p)], [60, 0, 1]);
   const no = conf(s, h.id.near, { stacks: { wood: h.total, stone: 1 } });
   assertEquals((no.events[0] as { reason?: string }).reason, "stacks_too_many");
   assertEquals(no.state, s);
@@ -29,11 +29,11 @@ Deno.test("stacks: room for the chosen items only, and more than there is is ref
 Deno.test("stacks: a carrier brings no more than allotted, lowering destroys nothing", () => {
   const h = camp();
   let s = conf(h.s, h.id.near, { stacks: { fiber: 1 } }).state;
-  s = pass(s, 400, FIBRE);
-  assertEquals(amountOf(at(s, h.id.near).store, "fiber"), 20);
+  s = pass(s, 1200, FIBRE);
+  assertEquals(amountOf(at(s, h.id.near).store, "fiber"), 60);
   assert(amountOf(at(s, h.id.far).store, "fiber") > 0);
   s = conf(s, h.id.near, { stacks: { wood: 1 } }).state;
-  assertEquals(storeLines(R, at(s, h.id.near)), [{ item: "wood", have: 0, max: 20 }, { item: "fiber", have: 20, max: 0 }]);
+  assertEquals(storeLines(R, at(s, h.id.near)), [{ item: "wood", have: 0, max: 60 }, { item: "fiber", have: 60, max: 0 }]);
 });
 
 Deno.test("stacks: the filter of an older save becomes equal shares", () => {

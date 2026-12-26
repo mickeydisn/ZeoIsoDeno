@@ -6,6 +6,7 @@
  */
 import { missingBuilds } from "@iso-engine/game/research.ts";
 import { progressOf } from "@iso-engine/game/objectives.ts";
+import { isFire } from "@iso-engine/game/arrivals.ts";
 import { bedsOf } from "@iso-engine/game/walking.ts";
 import { count as inBag } from "@iso-engine/game/inventory.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
@@ -56,7 +57,7 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
   const name = nameOf(rules, item), count = { have, need: n, icon: item, marks: [] as string[] };
   const byHand = rules.harvest.some((h) => givesItem(h, item));
   // those that make it first, then those that leave it as a by-product
-  const makers = rules.builds.filter((b) => !b.tableOf && (b.extractor?.item === item || b.workshop?.out.some((o) => o.id === item)) && (!b.planet || b.planet === s.planet))
+  const makers = rules.builds.filter((b) => !b.tableOf && !b.hidden && (b.extractor?.item === item || b.workshop?.out.some((o) => o.id === item)) && (!b.planet || b.planet === s.planet))
     .sort((a, b) => Number(!!a.workshop && a.workshop.out[0]?.id !== item) - Number(!!b.workshop && b.workshop.out[0]?.id !== item));
   const open = availableBuilds(s, rules);
   const maker = makers.find((b) => s.placed.some((p) => p.build === b.id && p.built)) ?? makers.find((b) => open.includes(b));
@@ -177,7 +178,7 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
       // on another world, one that its reserves can pay: the last one asks for what is not there
       const home = s.planet ? homes.find((b) => b.cost.every((c) => stockOf(s, rules, c.id) >= c.n)) ?? homes[0] : homes.at(-1);
       if (beds <= s.citizens.length && home) return build(s, rules, home.id, depth);
-      const fire = s.placed.find((p) => p.built && buildOf(rules, p.build)?.role === "fire");
+      const fire = s.placed.find((p) => p.built && isFire(buildOf(rules, p.build)));
       return { line: "Attends : un habitant arrive au feu du camp", have: s.citizens.length, need: c.n, place: fire?.id, marks: [] };
     }
     case "employed": {
@@ -233,7 +234,7 @@ function voyage(s: GameState, rules: Rules): Todo | null {
 export function planetTodo(s: GameState, rules: Rules): Todo | null {
   // nobody lives there yet: a post would have no one to work at it
   if (!s.flag) for (const role of ["fire", "house"]) {
-    const there = (b?: BuildDef) => role === "house" ? !!b?.houses : b?.role === role;
+    const there = (b?: BuildDef) => role === "house" ? !!b?.houses : isFire(b);
     const def = s.placed.some((p) => there(buildOf(rules, p.build))) ? undefined : availableBuilds(s, rules).find(there);
     if (def) return build(s, rules, def.id, 0);
   }
@@ -261,7 +262,7 @@ export function todoOf(s: GameState, rules: Rules, say: (code: string, vars?: Re
   }
   // no room left anywhere: a new reserve comes before everything else
   if (depotsFull(s, rules)) {
-    const store = availableBuilds(s, rules).filter((b) => b.role === "depot").at(-1);
+    const store = availableBuilds(s, rules).filter((b) => b.role === "depot" && !b.archive).at(-1);
     if (store) return build(s, rules, store.id);
   }
   if (s.ended) return (rules.settings.lively ? voyage(s, rules) : null) ?? { line: "Ta ville vit : bâtis ce que tu veux", marks: [] };

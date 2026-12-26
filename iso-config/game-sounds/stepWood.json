@@ -6,6 +6,94 @@
   "format": 1,
   "id": "stepWood",
   "nom": "Pas sur le plancher",
+  "cat": "Jeu 3",
+  "duree": 0.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 185,
+     "resonne": 0.55,
+     "durete": 0.25,
+     "casse": 0.3
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 350,
+     "resonne": 0.3,
+     "durete": 0.25,
+     "casse": 0.3
+    },
+    "gain": -6
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 700,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "dec": 0.02,
+    "gain": -10
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 225,
+     "resonne": 0.4,
+     "durete": 0.22,
+     "casse": 0.3
+    },
+    "debut": 0.085,
+    "gain": -5
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1000,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "dec": 0.02,
+    "gain": -15,
+    "debut": 0.085
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 120,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "stepWood",
+  "nom": "Pas sur le plancher",
   "cat": "Jeu 2",
   "duree": 0.3,
   "graine": 11,
@@ -17,7 +105,7 @@
      "poids": 0.25,
      "claque": 0.25,
      "corps": 500,
-     "chute": 1.0
+     "chute": 1
     },
     "gain": -3
    },
@@ -56,33 +144,6 @@
    }
   ]
  },
- "before": {
-  "format": 1,
-  "id": "pas-bois",
-  "nom": "Pas sur le bois",
-  "cat": "ZeoIso",
-  "duree": 0.3,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "bois",
-     "freq": 170,
-     "durete": 0.4,
-     "resonne": 0.8
-    }
-   },
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 85,
-     "poids": 0.2,
-     "claque": 0.25,
-     "corps": 500
-    },
-    "gain": -5
-   }
-  ]
- }
+ "round": 3,
+ "gain": 4
 }

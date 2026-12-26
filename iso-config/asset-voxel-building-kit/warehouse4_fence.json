@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "archetype": "fence",
+  "style": "lowpoly",
+  "description": "Age 4 growing storage: an iron rail on a stone foot, laid flags under it",
+  "palette": {
+    "base": "#c3b697",
+    "band": "#ddd3b8",
+    "post": "#36393e",
+    "rail": "#4a4f56",
+    "frame": "#36393e",
+    "ground": "#b9ae97"
+  },
+  "materials": {
+    "base": "rock",
+    "band": "rock"
+  },
+  "params": {
+    "kind": "bars",
+    "height": 0.46,
+    "thick": 0.035,
+    "post": {
+      "w": 0.06,
+      "every": 0.5,
+      "over": 0.05
+    },
+    "base": {
+      "h": 0.13,
+      "band": 0.03
+    },
+    "fill": {
+      "count": 1,
+      "h": 0.02,
+      "gap": 0.09
+    },
+    "gate": 0.6,
+    "ground": false
+  }
+}

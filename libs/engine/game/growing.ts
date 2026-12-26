@@ -4,16 +4,25 @@
  * off a building keeps off them. The flat ground under them is worked out from the state (`growGround`), never
  * written in `earth`. Pure.
  */
-import { give, placedOf, Refusal } from "./common.ts";
+import { placedOf, Refusal } from "./common.ts";
 import { keptOf, placesOf } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
+import { courtsChanged } from "./detour.ts";
+import { dismiss } from "./walking.ts";
+import { clearGround } from "./clearing.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { extractorOf, sizeOf } from "./levels.ts";
 import { zoneAt } from "./zones.ts";
 import { partBuild } from "./tableWork.ts";
+import { grownSeats } from "./seats.ts";
 import { supplyAround } from "./supply.ts";
-import type { GrowAnswer, GrowAsk, GrowCell, GrowKind, GrowsDef, GrowState, GrowTier } from "./growTypes.ts";
-import { itemOf, nameOf } from "./rules.ts";
+import type { GrowAnswer, GrowAsk, GrowCell, GrowKind, GrowOrder, GrowsDef, GrowState, GrowTier } from "./growTypes.ts";
+import { orderFirst, turnBack, turned } from "./growFrom.ts";
+import { cutDone, stepCut } from "./growRemove.ts";
+import { add } from "./inventory.ts";
+import { roomFor } from "./stacks.ts";
+import { redoDone, stepRedo } from "./growRedo.ts";
+import { itemOf, nameOf, unlockOf } from "./rules.ts";
 import { villageKeep } from "./terraform.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, Stack } from "./types.ts";
 
@@ -30,15 +39,26 @@ function laneOf(p: Placed, reach: number, gate = p.grow?.gate): string[] {
   return Array.from({ length: reach }, (_, i) => [fx * (i + 1), fy * (i + 1)]).filter(([x, y]) => !base.has(tileKey(p.x + x, p.y + y))).map(([x, y]) => `${x},${y}`);
 }
 
-const defOf = (rules: Rules, build: string): BuildDef | undefined => rules.builds.find((b) => b.id === build);
+export const defOf = (rules: Rules, build: string): BuildDef | undefined => rules.builds.find((b) => b.id === build);
 export const growsOf = (rules: Rules, p: Pick<Placed, "build">): GrowsDef | undefined => defOf(rules, p.build)?.grows;
-const kindOf = (g: GrowsDef, id: string): GrowKind | undefined => g.kinds.find((k) => k.id === id);
+export const kindOf = (g: GrowsDef, id: string): GrowKind | undefined => g.kinds.find((k) => k.id === id);
 
 const sum = (list: Stack[]): Stack[] => {
   const by = new Map<string, number>();
   for (const s of list) by.set(s.id, (by.get(s.id) ?? 0) + s.n);
   return [...by].map(([id, n]) => ({ id, n }));
 };
+/** Units one by one, and back to counts. */
+export const unitsOf = (units: { kind: string; n: number }[]): string[] => units.flatMap((u) => Array<string>(u.n).fill(u.kind));
+export function merged(kinds: readonly string[]): { kind: string; n: number }[] {
+  const out: { kind: string; n: number }[] = [];
+  for (const kind of kinds) {
+    if (out.at(-1)?.kind === kind) out.at(-1)!.n++;
+    else out.push({ kind, n: 1 });
+  }
+  return out;
+}
+
 /** What these units cost in all, ordered after `done` (a kind may grow dearer with each unit: `dearer`). */
 export function growCost(g: GrowsDef, units: { kind: string; n: number }[], done: { kind: string; n: number }[] = []): Stack[] {
   const had = new Map<string, number>(), out: Stack[] = [];
@@ -118,12 +138,152 @@ export function growRoom(g: GrowsDef, done: { kind: string; n: number }[], units
   return { total, max, ...(tier ? { tier } : {}), ...(tier?.working !== undefined ? { working: { count: working(), limit: tier.working } } : {}), kinds, next: kinds.filter((k) => k.can).map((k) => k.id), ...(refused ? { refused } : {}) };
 }
 
-/** What is still to bring for the order (nothing without one). `waiting`: what lies at the input already. */
+/** What is still to bring for the order (nothing without one), what its first units lack first. `waiting`: what lies at the input already. */
 export function growMissing(rules: Rules, p: Placed, waiting: Stack[] = []): Stack[] {
   const g = growsOf(rules, p), o = p.grow?.order;
+  // a save of before whose seconds run: paid as a whole, even if the price rose since
+  if (!g || !o || (o.since !== undefined && !o.paid)) return [];
+  const has = (id: string) => [...o.got, ...waiting].reduce((n, s) => n + (s.id === id ? s.n : 0), 0), all = unitsOf(o.units), paid = o.paid?.length ?? 0;
+  return growCost(g, merged(all.slice(paid)), merged([...unitsOf(p.grow!.done), ...all.slice(0, paid)])).map((s) => ({ id: s.id, n: s.n - has(s.id) })).filter((s) => s.n > 0);
+}
+
+/** One unit of the order, for the window: what it costs and has, and how far its seconds are. */
+export interface GrowStep {
+  kind: string;
+  state: "growing" | "paid" | "waits";
+  cost: { id: string; n: number; has: number }[];
+  seconds: number;
+  /** Seconds done. */
+  since: number;
+}
+
+/** The queue unit by unit: what was brought goes to the first ones. */
+export function growQueue(rules: Rules, p: Placed): GrowStep[] {
+  const g = growsOf(rules, p), o = p.grow?.order;
   if (!g || !o) return [];
-  const has = (id: string) => [...o.got, ...waiting].reduce((n, s) => n + (s.id === id ? s.n : 0), 0);
-  return growCost(g, o.units, p.grow!.done).map((s) => ({ id: s.id, n: s.n - has(s.id) })).filter((s) => s.n > 0);
+  const pool = new Map(sum([...o.got, ...p.input]).map((s) => [s.id, s.n])), before = unitsOf(p.grow!.done), all = unitsOf(o.units);
+  const paid = o.paid?.length ?? (o.since !== undefined ? all.length : 0);
+  let time = o.since ?? 0;
+  return all.map((kind, i) => {
+    const cost = growCost(g, [{ kind, n: 1 }], merged([...before, ...all.slice(0, i)])).map((s) => {
+      const has = i < paid ? s.n : Math.min(s.n, pool.get(s.id) ?? 0);
+      if (i >= paid) pool.set(s.id, (pool.get(s.id) ?? 0) - has);
+      return { ...s, has };
+    });
+    const seconds = kindOf(g, kind)?.seconds ?? 0, since = i < paid ? Math.min(seconds, time) : 0;
+    time -= since;
+    return { kind, state: i >= paid ? "waits" as const : i ? "paid" as const : "growing" as const, cost, seconds, since };
+  });
+}
+
+/** A save of before: the pieces of an order paid as a whole are shared between its units. */
+function settlePaid(g: GrowsDef, grow: GrowState): void {
+  const o = grow.order!;
+  if (o.paid) return;
+  o.paid = [];
+  if (o.since === undefined) return;
+  const all = unitsOf(o.units);
+  all.forEach((kind, i) => {
+    const cost = growCost(g, [{ kind, n: 1 }], merged([...unitsOf(grow.done), ...all.slice(0, i)]));
+    o.paid!.push(cost.flatMap((s) => take(o, s.id, s.n)));
+  });
+}
+
+/** Takes up to `n` pieces out of what was brought. */
+function take(o: GrowOrder, id: string, n: number): Stack[] {
+  const slot = o.got.find((s) => s.id === id), k = Math.min(n, slot?.n ?? 0);
+  if (k > 0) o.got = o.got.flatMap((s) => s !== slot ? [s] : s.n > k ? [{ id, n: s.n - k }] : []);
+  return k > 0 ? [{ id, n: k }] : [];
+}
+
+/** What was brought pays the units one after another, the first one first. */
+function payUnits(g: GrowsDef, grow: GrowState): void {
+  const o = grow.order!, all = unitsOf(o.units);
+  for (let i = (o.paid ??= []).length; i < all.length; i++) {
+    const cost = growCost(g, [{ kind: all[i], n: 1 }], merged([...unitsOf(grow.done), ...all.slice(0, i)]));
+    if (cost.some((s) => (o.got.find((x) => x.id === s.id)?.n ?? 0) < s.n)) return;
+    o.paid = [...o.paid, cost.flatMap((s) => take(o, s.id, s.n))];
+  }
+}
+
+/** The first unit is no longer in the order: the seconds that ran past its own are those of the next one. */
+function shiftUnit(g: GrowsDef, o: GrowOrder): void {
+  const [first, ...rest] = unitsOf(o.units);
+  o.units = merged(rest);
+  o.since = Math.max(0, (o.since ?? 0) - growSeconds(g, [{ kind: first, n: 1 }]));
+  if (!o.paid?.length) delete o.since;
+}
+
+/** The order is over: what is left of its pieces comes back. */
+function endOrder(c: Ctx, p: Placed): void {
+  const o = p.grow!.order!;
+  delete p.grow!.order;
+  giveBack(c, p, [...o.got, ...o.paid?.flat() ?? []]);
+}
+
+/**
+ * The researches as an order sees them: a kind closed since (or in an older save) keeps the units already ordered
+ * (`was`), it only takes no more of them.
+ */
+function openFor(g: GrowsDef, unlocks: string[], was: readonly string[], next: readonly string[]): string[] {
+  const n = (list: readonly string[], id: string) => list.filter((k) => k === id).length;
+  const kept = g.kinds.filter((k) => k.unlock && was.includes(k.id) && g.kinds.every((q) => q.unlock !== k.unlock || n(next, q.id) <= n(was, q.id)));
+  return [...unlocks, ...kept.map((k) => k.unlock!)];
+}
+
+/** Takes the first `n` units off the order with their price, then those the rules no longer allow without them. */
+function dropUnits(c: Ctx, p: Placed, n: number): { kind: string; n: number }[] {
+  const g = growsOf(c.rules, p)!, grow = p.grow!, o = grow.order!, all = unitsOf(o.units), gone = all.slice(0, n), back = o.paid?.slice(0, n).flat() ?? [];
+  o.paid = o.paid?.slice(n);
+  o.units = merged(all.slice(n));
+  o.since = Math.max(0, (o.since ?? 0) - growSeconds(g, merged(gone)));
+  for (;;) {
+    const no = growRoom(g, grow.done, o.units, openFor(g, c.s.unlocks, all, unitsOf(o.units)), sizeOf(defOf(c.rules, p.build), p)).refused;
+    if (!no) break;
+    const left = unitsOf(o.units);
+    gone.push(...left.splice(no.at, 1));
+    back.push(...o.paid?.[no.at] ?? []);
+    o.paid = o.paid?.filter((_, i) => i !== no.at);
+    o.units = merged(left);
+  }
+  if (!o.paid?.length) delete o.since;
+  // pieces brought for the units that left
+  const need = growCost(g, merged(unitsOf(o.units).slice(o.paid?.length ?? 0)), merged([...unitsOf(grow.done), ...unitsOf(o.units).slice(0, o.paid?.length ?? 0)]));
+  for (const s of o.got) back.push(...take(o, s.id, s.n - (need.find((x) => x.id === s.id)?.n ?? 0)));
+  if (!o.units.length) endOrder(c, p);
+  giveBack(c, p, back);
+  return merged(gone);
+}
+
+/** Into the bag, then into the reserves; `left`: what fits nowhere. */
+export function stowStacks(c: Ctx, list: Stack[], but?: Placed): { left: Stack[] } {
+  const left: Stack[] = [];
+  for (const s of sum(list.filter((x) => x.n > 0))) {
+    const r = add(c.s.inventory, c.rules.items, s.id, s.n);
+    c.s.inventory = r.inv;
+    let rest = r.left;
+    for (const d of c.s.placed) {
+      if (rest <= 0) break;
+      if (d === but || !d.built || defOf(c.rules, d.build)?.role !== "depot") continue;
+      const put = Math.min(rest, roomFor(c.rules, d, s.id)), slot = d.store.find((x) => x.id === s.id);
+      if (put <= 0) continue;
+      if (slot) slot.n += put;
+      else d.store.push({ id: s.id, n: put });
+      rest -= put;
+    }
+    if (s.n > rest) c.events.push({ type: "gain", item: s.id, n: s.n - rest });
+    if (rest > 0) left.push({ id: s.id, n: rest });
+  }
+  return { left };
+}
+
+/** Gives pieces back when nobody can be refused: what fits nowhere lies at the building's input, for its next orders. */
+export function giveBack(c: Ctx, p: Placed, list: Stack[]): void {
+  for (const s of stowStacks(c, list).left) {
+    const slot = p.input.find((x) => x.id === s.id);
+    if (slot) slot.n += s.n;
+    else p.input.push(s);
+  }
 }
 
 /** What the units grown give: beds of a house, room of a reserve. */
@@ -151,30 +311,42 @@ export interface GrowGround {
   kept?(x: number, y: number): boolean;
 }
 
+/** What forbids a tile to a building. `lane`: the way to its door, `player`: they stand there. */
+export type GrowCause = "building" | "path" | "canal" | "water" | "village" | "steep" | "lane" | "player";
+
 /**
- * The tiles forbidden to building `id`, as "x,y" from its start tile: what the generator may not use. `gate`: where the
- * lane goes (absent: as the building has it; null: no lane).
+ * The tiles forbidden to building `id`, as "x,y" from its start tile, each with all that forbids it. Rocks and plants
+ * do not: they go (`clearPlants`). `gate`: where the lane goes (absent: as the building has it; null: no lane).
  */
-export function growBlocked(s: GameState, rules: Rules, land: GrowGround | undefined, id: number, gate?: number | null): string[] {
-  const p = placedOf(s, id), g = p && growsOf(rules, p);
-  if (!p?.grow || !g) return [];
+export function growCauses(s: GameState, rules: Rules, land: GrowGround | undefined, id: number, gate?: number | null): Map<string, GrowCause[]> {
+  const out = new Map<string, GrowCause[]>(), p = placedOf(s, id), g = p && growsOf(rules, p);
+  if (!p?.grow || !g) return out;
   const own = new Set(p.cells.map((c) => tileKey(c.x, c.y))), base = new Set(baseCells(p).map((c) => tileKey(c.x, c.y)));
   const taken = new Set(s.placed.filter((q) => q.id !== id && q.part?.of !== id).flatMap((q) => q.cells.map((c) => tileKey(c.x, c.y))));
   const village = villageKeep(s, rules), me = s.player && tileKey(Math.floor(s.player.x), Math.floor(s.player.y));
   // there is always a way to the door
   const lane = new Set(gate === null ? [] : laneOf(p, g.reach, gate));
-  const out: string[] = [];
   for (let dx = -g.reach; dx <= g.reach; dx++) {
     for (let dy = -g.reach; dy <= g.reach; dy++) {
       const x = p.x + dx, y = p.y + dy, k = tileKey(x, y);
       if (base.has(k)) continue;
-      const no = taken.has(k) || lane.has(`${dx},${dy}`) || !!s.paths[k] || s.canals?.[k] !== undefined || s.banks?.[k] !== undefined || k === me || village(x, y) ||
-        !!land && (land.water(x, y) || !!land.kept?.(x, y) || (!own.has(k) && Math.abs(land.level(x, y) - p.grow.level) > GROW_GAP));
-      if (no) out.push(`${dx},${dy}`);
+      const why: GrowCause[] = [];
+      if (taken.has(k)) why.push("building");
+      if (lane.has(`${dx},${dy}`)) why.push("lane");
+      if (s.paths[k]) why.push("path");
+      if (s.canals?.[k] !== undefined || s.banks?.[k] !== undefined) why.push("canal");
+      else if (land?.water(x, y)) why.push("water");
+      if (village(x, y) || land?.kept?.(x, y)) why.push("village");
+      if (k === me) why.push("player");
+      if (land && !own.has(k) && Math.abs(land.level(x, y) - p.grow.level) > GROW_GAP) why.push("steep");
+      if (why.length) out.set(`${dx},${dy}`, why);
     }
   }
   return out;
 }
+
+/** The tiles forbidden to building `id`: what the generator may not use. */
+export const growBlocked = (s: GameState, rules: Rules, land: GrowGround | undefined, id: number, gate?: number | null): string[] => [...growCauses(s, rules, land, id, gate).keys()];
 
 /** The village paths a building at `p` may come by. */
 export function roadsOf(s: GameState, p: Pick<Placed, "x" | "y">, reach: number): { roads?: string[] } {
@@ -185,13 +357,23 @@ export function roadsOf(s: GameState, p: Pick<Placed, "x" | "y">, reach: number)
   return roads.length ? { roads } : {};
 }
 
-/** What the generator is asked for the order of `p`. */
-function askOf(c: Ctx, p: Placed): GrowAsk {
-  const g = growsOf(c.rules, p)!, grow = p.grow!;
-  const units = (grow.order?.units ?? []).flatMap((u) => {
-    const k = kindOf(g, u.kind)!;
-    return Array.from({ length: u.n }, () => ({ target: k.target, bias: k.bias ?? "radial" as const, targetFirst: !!k.targetFirst, steps: k.steps }));
+/** Units as the generator takes them. A kind the building no longer grows aims at nothing. */
+export const askUnits = (g: GrowsDef, kinds: readonly string[]): GrowAsk["units"] =>
+  kinds.map((id) => {
+    const k = kindOf(g, id);
+    return { target: k?.target ?? "", bias: k?.bias ?? "radial", targetFirst: !!k?.targetFirst, steps: k?.steps ?? 0 };
   });
+
+/** What will be asked for the first unit of the order, before it is paid: for the page, to mark the ground. Null: nothing to come. */
+export function nextAsk(s: GameState, rules: Rules, land: GrowGround | undefined, p: Placed): GrowAsk | null {
+  if (!p.grow?.order?.units.length || !p.grow.grown.length || !growsOf(rules, p)) return null;
+  return askOf({ s, rules, view: land && { growLand: () => land } } as unknown as Ctx, p);
+}
+
+/** What the generator is asked for the first unit of the order of `p`. */
+export function askOf(c: Ctx, p: Placed): GrowAsk {
+  const g = growsOf(c.rules, p)!, grow = p.grow!, first = grow.order?.units[0];
+  const units = first ? askUnits(g, [first.kind]) : [];
   return {
     config: g.config,
     seed: grow.seed,
@@ -215,7 +397,7 @@ export function startAsk(s: GameState, rules: Rules, land: GrowGround | undefine
   return askOf({ s: { ...s, placed: [...s.placed, p] }, rules, view: land && { growLand: () => land } } as unknown as Ctx, p);
 }
 
-/** The pieces brought to the input go to the order; once all are there, the seconds run, then the page is asked. */
+/** The pieces brought to the input pay the order unit by unit; the seconds of the first one run, then the page is asked for it alone. */
 export function stepGrow(c: Ctx, dt: number): void {
   for (const p of c.s.placed) {
     if (p.part) tune(c, p);
@@ -227,26 +409,42 @@ export function stepGrow(c: Ctx, dt: number): void {
     const g = p.grow && p.built ? growsOf(c.rules, p) : undefined;
     if (!g) continue;
     const grow = p.grow!;
+    if (grow.redo) {
+      stepRedo(c, p);
+      continue;
+    }
+    // a save of before, whose rocks and trees still lie under it
+    if (grow.grown.length && !grow.cleared && c.view?.near) clearPlants(c, p);
+    if (grow.cut && !grow.order?.asked && !grow.cut.after) stepCut(c, p, dt);
     // a building just finished grows its start: an order of nothing
     if (!grow.order && !grow.grown.length) grow.order = { units: [], got: [] };
     const o = grow.order;
     if (!o) continue;
+    if (!o.units.length) {
+      if (grow.grown.length) endOrder(c, p);
+      else if (!o.asked) o.asked = true, c.events.push({ type: "growReady", id: p.id, ask: askOf(c, p) });
+      continue;
+    }
+    settlePaid(g, grow);
     if (o.units.some((u) => !kindOf(g, u.kind))) {
       // a save ordered what the building no longer grows: it is taken out, its pieces given back
-      o.units = o.units.filter((u) => kindOf(g, u.kind));
-      const cost = growCost(g, o.units, grow.done);
-      o.got = o.got.flatMap((s) => {
-        const n = Math.min(s.n, cost.find((x) => x.id === s.id)?.n ?? 0);
-        if (s.n > n) give(c, s.id, s.n - n);
-        return n > 0 ? [{ id: s.id, n }] : [];
-      });
-      if (!o.units.length && grow.grown.length) {
-        delete grow.order;
+      const all = unitsOf(o.units), known = all.filter((k) => kindOf(g, k)), had = o.paid!;
+      const back = had.filter((_, i) => !kindOf(g, all[i])).flat();
+      if (!kindOf(g, all[0])) delete o.asked, had.length > 1 ? o.since = 0 : delete o.since;
+      o.paid = had.filter((_, i) => kindOf(g, all[i]));
+      o.units = merged(known);
+      if (!o.paid.length) delete o.since;
+      if (!known.length) {
+        endOrder(c, p);
+        giveBack(c, p, back);
         continue;
       }
+      const need = growCost(g, merged(known.slice(o.paid.length)), merged([...unitsOf(grow.done), ...known.slice(0, o.paid.length)]));
+      for (const s of o.got) back.push(...take(o, s.id, s.n - (need.find((x) => x.id === s.id)?.n ?? 0)));
+      giveBack(c, p, back);
     }
     // a reserve serves its own order first, but for what it is told to keep
-    for (const want of o.asked ? [] : growMissing(c.rules, p, p.input)) {
+    for (const want of growMissing(c.rules, p, p.input)) {
       const slot = p.store.find((s) => s.id === want.id), n = Math.min(want.n, (slot?.n ?? 0) - keptOf(p, want.id));
       if (n <= 0) continue;
       const input = p.input.find((s) => s.id === want.id);
@@ -264,58 +462,73 @@ export function stepGrow(c: Ctx, dt: number): void {
       slot.n -= n;
       if (slot.n <= 0) p.input = p.input.filter((s) => s !== slot);
     }
-    if (o.asked || growMissing(c.rules, p).length) continue;
-    const total = growSeconds(g, o.units);
-    o.since = Math.min(total, (o.since ?? 0) + (o.units.length ? dt : 0));
-    if (o.since < total) continue;
+    payUnits(g, grow);
+    if (!o.paid!.length) continue;
+    // the seconds of the paid units, one after another: with no page to grow them they are not lost
+    o.since = Math.min(growSeconds(g, merged(unitsOf(o.units).slice(0, o.paid!.length))), (o.since ?? 0) + dt);
+    if (o.asked || (grow.cut && !grow.cut.after) || o.since < growSeconds(g, [{ kind: o.units[0].kind, n: 1 }])) continue;
     o.asked = true;
     c.events.push({ type: "growReady", id: p.id, ask: askOf(c, p) });
   }
 }
 
+/** The unit that grows now, which nothing takes out of the order. */
+export const heldOf = (o: GrowOrder | undefined): string | undefined => o?.paid?.length || o?.since !== undefined || o?.asked ? o.units[0]?.kind : undefined;
+
+/** What the building will have once the unit that grows is there and those to take back are gone: what the rules judge. */
+export function settledOf(p: Placed): string[] {
+  const held = heldOf(p.grow!.order), all = [...unitsOf(p.grow!.done), ...held ? [held] : []];
+  const gone = new Set(p.grow!.cut?.units);
+  return all.filter((_, i) => !gone.has(i));
+}
+
 /**
- * The action `growOrder`: the whole order anew, in the player's order (edit, remove a unit, reorder; none: cancel).
- * What was brought and is no longer needed is given back.
+ * The action `growOrder`: the whole order anew, in the player's order (edit, remove a unit, reorder; none: cancel). The
+ * unit that grows stays its first one, whatever is asked. What was brought and is no longer needed is given back.
  */
 export function growOrder(c: Ctx, id: number, units: { kind: string; n: number }[]): void {
   const p = placedOf(c.s, id), g = p && growsOf(c.rules, p);
   if (!p?.grow || !g || !p.built || !Array.isArray(units)) throw new Refusal("unknown");
-  const o = p.grow.order;
-  if (o && o.units.length && (o.since !== undefined || o.asked)) throw new Refusal("grow_busy");
-  if (!p.grow.grown.length && !o?.asked) throw new Refusal("grow_busy"); // its start is not there yet
-  const clean: { kind: string; n: number }[] = [];
+  if (!p.grow.grown.length && !p.grow.order?.asked) throw new Refusal("grow_busy"); // its start is not there yet
   for (const u of units) {
     if (!kindOf(g, u?.kind) || !Number.isInteger(u.n) || u.n < 1) throw new Refusal("unknown");
     if (u.n > g.max) throw new Refusal("grow_full", { n: g.max });
-    const last = clean.at(-1);
-    if (last?.kind === u.kind) last.n += u.n;
-    else clean.push({ kind: u.kind, n: u.n });
   }
-  const max = sizeOf(defOf(c.rules, p.build), p);
-  const no = growRoom(g, p.grow.done, clean, c.s.unlocks, max).refused;
-  if (no?.why === "locked") throw new Refusal("grow_locked", { name: kindOf(g, no.kind)!.name });
+  const o = p.grow.order;
+  if (o) settlePaid(g, p.grow);
+  const held = heldOf(o), rest = unitsOf(units);
+  if (held && rest[0] === held) rest.shift();
+  const next = merged(rest), had = merged(settledOf(p)), max = sizeOf(defOf(c.rules, p.build), p);
+  const no = growRoom(g, had, next, openFor(g, c.s.unlocks, unitsOf(o?.units ?? []).slice(held ? 1 : 0), rest), max).refused;
+  if (no?.why === "locked") {
+    const k = kindOf(g, no.kind)!;
+    throw new Refusal("grow_locked", { name: k.name, need: unlockOf(c.rules, k.unlock!)?.name ?? k.unlock! });
+  }
   if (no?.why === "full") throw new Refusal(max < g.max ? "grow_level" : "grow_full", { n: max });
   if (no) {
     // what could stand at that place instead
-    const before = clean.flatMap((u) => Array<string>(u.n).fill(u.kind)).slice(0, no.at).map((kind) => ({ kind, n: 1 }));
-    const next = growRoom(g, p.grow.done, before, c.s.unlocks, max).next;
+    const can = growRoom(g, had, merged(rest.slice(0, no.at)), c.s.unlocks, max).next;
     // in the first tier, with one kind only to begin with, it is said so
-    const start = next.length === 1 && no.at + p.grow.done.reduce((n, d) => n + d.n, 0) < (g.tiers?.[0].upTo ?? 0);
-    throw new Refusal(start ? "grow_start" : "grow_ratio", { kinds: next.map((id) => `« ${kindOf(g, id)!.name} »`).join(" ou ") });
+    const start = can.length === 1 && no.at + had.reduce((n, d) => n + d.n, 0) < (g.tiers?.[0].upTo ?? 0);
+    throw new Refusal(start ? "grow_start" : "grow_ratio", { kinds: can.map((id) => `« ${kindOf(g, id)!.name} »`).join(" ou ") });
   }
-  const got = o?.got ?? [];
-  if (!clean.length) {
-    for (const s of got) give(c, s.id, s.n);
-    delete p.grow.order;
-  } else {
-    const cost = growCost(g, clean, p.grow.done), kept: Stack[] = [];
-    for (const s of got) {
-      const n = Math.min(s.n, cost.find((x) => x.id === s.id)?.n ?? 0);
-      if (n > 0) kept.push({ id: s.id, n });
-      if (s.n > n) give(c, s.id, s.n - n);
-    }
-    p.grow.order = { units: clean, got: kept };
+  const paid = held ? o!.paid!.slice(0, 1) : [];
+  // the units paid ahead are paid again in their new order, from the same pieces
+  let got = o ? sum([...o.got, ...o.paid!.slice(paid.length).flat()]) : [];
+  const all = [...held ? [held] : [], ...rest];
+  const cost = growCost(g, next, held ? [...p.grow.done, { kind: held, n: 1 }] : p.grow.done), back: Stack[] = [];
+  got = got.flatMap((s) => {
+    const n = Math.min(s.n, cost.find((x) => x.id === s.id)?.n ?? 0);
+    if (s.n > n) back.push({ id: s.id, n: s.n - n });
+    return n > 0 ? [{ id: s.id, n }] : [];
+  });
+  if (!all.length) delete p.grow.order;
+  else {
+    p.grow.order = { units: merged(all), got, ...(paid.length ? { paid } : {}), ...(o?.since !== undefined && held ? { since: o.since } : {}), ...(o?.asked && held ? { asked: true as const } : {}) };
+    if (held) payUnits(g, p.grow);
   }
+  const { left } = stowStacks(c, back);
+  if (left.length) throw new Refusal("bag_full");
   c.events.push({ type: "growOrdered", id });
 }
 
@@ -330,10 +543,10 @@ export function growDeposit(c: Ctx, p: Placed, item: string, n: number, have: nu
   return put;
 }
 
-const where = (p: Placed, cells: GrowCell[]): Point[] => cells.map((k) => ({ x: p.x + k[0], y: p.y + k[1] }));
+export const where = (p: Placed, cells: GrowCell[]): Point[] => cells.map((k) => ({ x: p.x + k[0], y: p.y + k[1] }));
 
-/** Is this answer one the building can take? */
-function fits(c: Ctx, p: Placed, a: GrowAnswer & { ok: true }): boolean {
+/** Is this answer one the building can take? `free`: what stood may have moved (a unit taken out). */
+export function fits(c: Ctx, p: Placed, a: GrowAnswer & { ok: true }, free = false): boolean {
   const g = growsOf(c.rules, p)!, grow = p.grow!;
   if (!Array.isArray(a.names) || !a.names.every((n) => typeof n === "string") || !Array.isArray(a.grown) || !Array.isArray(a.closed)) return false;
   const cell = (k: GrowCell) => Array.isArray(k) && k.length === 5 && k.every(Number.isInteger) && k[2] >= 0 && k[2] < a.names.length && Math.abs(k[0]) <= g.reach && Math.abs(k[1]) <= g.reach;
@@ -343,34 +556,15 @@ function fits(c: Ctx, p: Placed, a: GrowAnswer & { ok: true }): boolean {
     const n = a.grown[i];
     return !!n && n[0] === k[0] && n[1] === k[1] && a.names[n[2]] === grow.names[k[2]] && n[3] === k[3] && n[4] === k[4];
   };
-  if (!grow.grown.every(same) || !Array.isArray(a.steps)) return false;
+  if ((!free && !grow.grown.every(same)) || !Array.isArray(a.steps)) return false;
   const no = new Set(growBlocked(c.s, c.rules, c.view?.growLand?.(c.s), p.id, grow.grown.length ? undefined : a.gate));
   return [...a.grown, ...a.closed].every((k) => !no.has(`${k[0]},${k[1]}`));
-}
-
-/** The units of an order, one by one, as they are asked. */
-const unitsOf = (units: { kind: string; n: number }[]) => units.flatMap((u) => Array<string>(u.n).fill(u.kind));
-
-/** The units of an order, one by one (as they are asked), split: those that added tiles, those that found no room. */
-function split(units: { kind: string; n: number }[], steps: { unit: number }[]) {
-  const added = new Set(steps.map((s) => s?.unit)), done: { kind: string; n: number }[] = [], refunded: { kind: string; n: number }[] = [];
-  unitsOf(units).forEach((kind, i) => {
-    const list = added.has(i) ? done : refunded, last = list.at(-1);
-    if (last?.kind === kind) last.n++;
-    else list.push({ kind, n: 1 });
-  });
-  return { done, refunded };
 }
 
 /** The building at a tile: the part that holds it, else the building itself. */
 export function buildingAt(s: GameState, x: number, y: number): Placed | undefined {
   const here = s.placed.filter((p) => p.cells.some((k) => k.x === x && k.y === y));
   return here.find((p) => p.part) ?? here[0];
-}
-
-/** The people a building may put to work over all its parts: one, and those its worker units give. */
-function crewSize(g: GrowsDef | undefined, done: { kind: string; n: number }[]): number {
-  return done.reduce((n, d) => n + ((g && kindOf(g, d.kind)?.gives?.workers) ?? 0) * d.n, 1);
 }
 
 /** Keeps what a part gets from its building as the rules say it now. */
@@ -381,15 +575,24 @@ function tune(c: Ctx, p: Placed): void {
   if (!w) return;
   // a table that was worked by hand when it grew (an older save) is taken over by the workers
   if (w.worked && p.build === w.build) p.build = partBuild(c.rules, of!.build, p.part!.kind, w.build);
-  p.part!.crew = crewSize(g, of!.grow?.done ?? []);
   if (w.porters) p.part!.porters = w.porters * p.part!.n;
   else delete p.part!.porters;
   keepPlots(c, of!, g!, p);
-  for (const k of ["radius", "speed"] as const) {
-    if (w[k] && more) p.part![k] = w[k]! * more;
-    else delete p.part![k];
-  }
+  if (w.radius && more) p.part!.radius = w.radius * more;
+  else delete p.part!.radius;
   reachPlots(c, of!, g!, p);
+  trim(c, p);
+}
+
+/** More people, or a higher number, than the part has places (an older save): the number comes down, they are free. */
+function trim(c: Ctx, p: Placed): void {
+  const places = placesOf(defOf(c.rules, p.build)!, p);
+  // all the places is what a part has when no number is given
+  if (p.conf?.crew !== undefined && p.conf.crew > places) {
+    delete p.conf.crew;
+    if (!Object.keys(p.conf).length) delete p.conf;
+  }
+  dismiss(c, p, places);
 }
 
 /**
@@ -411,14 +614,6 @@ function reachPlots(c: Ctx, of: Placed, g: GrowsDef, p: Placed): void {
   if (far > (p.part!.radius ?? 0)) p.part!.radius = far;
 }
 
-/** The people at work in the building `id` (its parts), and how many may be: for the page. */
-export function growCrew(s: GameState, rules: Rules, id: number): { used: number; total: number } {
-  const p = placedOf(s, id), mine = s.placed.filter((q) => q.part?.of === id), parts = new Set(mine.map((q) => q.id));
-  // its relays' own carriers, and its workers when something else is worked there
-  const porters = mine.reduce((n, q) => n + (q.part!.porters ?? 0), 0), others = !porters || mine.some((q) => q.part!.porters === undefined && placesOf(rules.builds.find((b) => b.id === q.build)!, q) > 0);
-  return { used: s.citizens.filter((z) => z.job !== null && parts.has(z.job) && !z.stuck).length, total: porters + (others ? crewSize(p && growsOf(rules, p), p?.grow?.done ?? []) : 0) };
-}
-
 /**
  * The zone of a part, for the page (zones.ts). `units`: an order being made, `next` is the radius once it is grown.
  */
@@ -436,15 +631,12 @@ function resupply(c: Ctx, p: Placed): void {
 }
 
 /**
- * The units that work: the first of a kind opens a part (a building of its own, on the tiles it grew), the next ones
+ * A unit that works: the first of a kind opens a part (a building of its own, on the tiles it grew), the next ones
  * raise it and add their tiles.
  */
-function openParts(c: Ctx, p: Placed, units: { kind: string; n: number }[], steps: { cell: GrowCell; unit: number }[]): void {
-  const g = growsOf(c.rules, p)!, grownAt = new Set(p.grow!.grown.map((k) => `${k[0]},${k[1]}`));
-  unitsOf(units).forEach((kind, i) => {
-    const work = kindOf(g, kind)?.gives?.work;
-    const cells = where(p, steps.filter((t) => t.unit === i && grownAt.has(`${t.cell[0]},${t.cell[1]}`)).map((t) => t.cell));
-    if (!work || !cells.length) return;
+function openPart(c: Ctx, p: Placed, kind: string, tiles: GrowCell[]): void {
+  const work = kindOf(growsOf(c.rules, p)!, kind)?.gives?.work, cells = where(p, tiles);
+  if (work && cells.length) {
     let q = c.s.placed.find((q) => q.part?.of === p.id && q.part.kind === kind);
     if (q) {
       q.part!.n++;
@@ -454,54 +646,103 @@ function openParts(c: Ctx, p: Placed, units: { kind: string; n: number }[], step
       c.s.placed.push(q);
     }
     c.events.push(q.part!.n === 1 ? { type: "partOpened", id: q.id, of: p.id, kind } : { type: "partGrown", id: q.id, of: p.id, kind, n: q.part!.n });
-  });
-  // the worker units of this growth count for every part, those opened before too
-  for (const q of c.s.placed) {
-    if (q.part?.of === p.id) tune(c, q), resupply(c, q);
   }
+  tuneParts(c, p);
 }
 
-/** The action `grown`: the generator's answer to the `growReady` of building `id`. */
+/** Every part of the building gets again what its units give it. */
+export function tuneParts(c: Ctx, p: Placed): void {
+  for (const q of c.s.placed) if (q.part?.of === p.id) tune(c, q), resupply(c, q);
+  shareHands(c, p);
+}
+
+/** The places of its halls go to the workshops that ask for more people than they have places; what is left is offered to each. */
+export function shareHands(c: Ctx, p: Placed): void {
+  const g = growsOf(c.rules, p), shops = c.s.placed.filter((q) => q.part?.of === p.id && defOf(c.rules, q.build)?.workshop);
+  let left = (p.grow?.done ?? []).reduce((n, d) => n + d.n * (g && kindOf(g, d.kind)?.gives?.hands || 0), 0);
+  const used = shops.map((q) => {
+    const n = Math.min(left, Math.max(0, (q.conf?.crew ?? 0) - q.part!.n));
+    left -= n;
+    return n;
+  });
+  shops.forEach((q, i) => {
+    if (used[i] + left) q.part!.hands = used[i] + left;
+    else delete q.part!.hands;
+    trim(c, q);
+  });
+}
+
+/** The action `grown`: the generator's answer to the `growReady` of building `id`: one unit of its order, or one taken out. */
 export function grown(c: Ctx, id: number, answer: GrowAnswer): void {
   const p = placedOf(c.s, id), o = p?.grow?.order;
+  if (p?.grow?.redo && p.grow.asked) return redoDone(c, p, answer);
+  if (p?.grow?.cut?.asked) return cutDone(c, p, answer);
   if (!p?.grow || !o?.asked) throw new Refusal("unknown");
-  if (!answer?.ok || !fits(c, p, answer)) {
+  const defs = growsOf(c.rules, p)!, unit = o.units[0]?.kind;
+  delete o.asked;
+  if (p.grow.cut) delete p.grow.cut.after;
+  if (!answer?.ok || !fits(c, p, answer) || (unit && !answer.steps.length)) {
     const why = answer && !answer.ok ? answer.why : "no_room";
-    for (const s of o.got) give(c, s.id, s.n);
+    if (p.grow.was) return turnBack(c, p, why === "no_room");
     // a start that fails keeps its empty order: asked again when the game is read again, not at every step
-    if (o.units.length) delete p.grow.order;
-    else o.got = [];
-    c.events.push({ type: "growFailed", id, why });
+    if (!unit) o.asked = true, o.got = [];
+    // the unit leaves the order with its price, and those that needed it; the others go on
+    else c.events.push({ type: "growFailed", id, why, units: dropUnits(c, p, why === "config" ? unitsOf(o.units).length : 1) });
     return;
   }
-  const g = p.grow, base = baseCells(p), own = new Set(base.map((k) => tileKey(k.x, k.y)));
+  const g = p.grow, sat = g.grown.length ? grownSeats(c.rules, p) : [];
   if (!g.grown.length && answer.gate !== undefined && SIDES[answer.gate]) g.gate = answer.gate;
+  takeTiles(c, p, answer);
+  if (unit) {
+    const paid = o.paid?.shift() ?? [], used = growCost(defs, [{ kind: unit, n: 1 }], g.done);
+    // a saved order may have been paid at an older price
+    giveBack(c, p, paid.map((x) => ({ id: x.id, n: x.n - (used.find((y) => y.id === x.id)?.n ?? 0) })));
+    g.done = merged([...unitsOf(g.done), unit]);
+    // the count of a building grown before there was one covers its last units only
+    g.tiles = [...g.tiles ?? [], answer.steps.length];
+    shiftUnit(defs, o);
+    const cells = answer.steps.map((t): [number, number] => [t.cell[0], t.cell[1]]);
+    if (kindOf(defs, unit)?.gives?.grove) g.grove = [...g.grove ?? [], ...cells];
+    // where people will sit: the first tile of each unit (the older units first, as read from their tiles)
+    if (kindOf(defs, unit)?.seats) g.seats = [...sat, [unit, ...cells[0]]];
+    else if (g.seats) g.seats = sat;
+  }
+  if (!o.units.length) endOrder(c, p);
+  clearPlants(c, p);
+  if (unit) openPart(c, p, unit, answer.steps.map((t) => t.cell)), turned(c, p);
+  else orderFirst(p, defs);
+  c.events.push({ type: "grown", id, refunded: [] });
+}
+
+/** The tiles of an answer are the building's from now on. */
+export function takeTiles(c: Ctx, p: Placed, answer: GrowAnswer & { ok: true }): void {
+  const g = p.grow!, base = baseCells(p);
   g.base = base.length;
   g.names = [...answer.names];
   g.grown = answer.grown.map((k) => [...k] as GrowCell);
   g.closed = answer.closed.map((k) => [...k] as GrowCell);
-  // a unit that added nothing is not paid for, and counts for nothing
-  const { done, refunded } = split(o.units, answer.steps);
-  const defs = growsOf(c.rules, p)!, paid = growCost(defs, o.units, g.done), used = growCost(defs, done, g.done);
-  for (const s of paid) {
-    const back = s.n - (used.find((x) => x.id === s.id)?.n ?? 0);
-    if (back > 0) give(c, s.id, back);
-  }
-  g.done = [...g.done, ...done];
-  const cells = [...base];
+  setCells(p, base);
+  courtsChanged(c, p);
+}
+
+/** The ground a building holds: its first tiles, and all its growth covers now. */
+export function setCells(p: Placed, base = baseCells(p)): void {
+  const g = p.grow!, own = new Set(base.map((k) => tileKey(k.x, k.y))), cells = [...base];
   for (const t of where(p, [...g.grown, ...g.closed])) {
     const k = tileKey(t.x, t.y);
     if (!own.has(k)) own.add(k), cells.push(t);
   }
   p.cells = cells;
-  delete g.order;
-  const grove = unitsOf(o.units).flatMap((kind, i) => kindOf(defs, kind)?.gives?.grove ? answer.steps.filter((t) => t.unit === i).map((t): [number, number] => [t.cell[0], t.cell[1]]) : []);
-  if (grove.length) g.grove = [...g.grove ?? [], ...grove];
-  // what a nursery planted where the building now stands is gone, but on its plantations
-  const trees = new Set(groveOf(p).map((t) => tileKey(t.x, t.y)));
-  for (const t of cells) if (!trees.has(tileKey(t.x, t.y))) delete c.s.planted?.[tileKey(t.x, t.y)];
-  openParts(c, p, o.units, answer.steps);
-  c.events.push({ type: "grown", id, refunded });
+}
+
+/**
+ * What stood where the building now is, is gone: the rocks, trees and bushes of the wild for good (nothing is given, and
+ * they do not come back when a piece is taken down), what a nursery planted too, but on its plantations. A seam of ore
+ * stays under the floor, for the mines around.
+ */
+export function clearPlants(c: Ctx, p: Placed): void {
+  clearGround(c.s, c.view, p.cells, new Set(groveOf(p).map((t) => tileKey(t.x, t.y))));
+  if (c.view?.near) p.grow!.cleared = true;
 }
 
 /** The tiles a growing building keeps for trees: its nursery plants there and nowhere else. */
@@ -510,7 +751,7 @@ export const groveOf = (p: Placed): Point[] => (p.grow?.grove ?? []).map(([x, y]
 /** What a growing building took besides its own cost: given back when it is dismantled. */
 export function growSpent(rules: Rules, p: Placed): Stack[] {
   const g = growsOf(rules, p);
-  return g && p.grow ? sum([...growCost(g, p.grow.done), ...p.grow.order?.got ?? []]) : [];
+  return g && p.grow ? sum([...growCost(g, p.grow.done), ...p.grow.order?.got ?? [], ...p.grow.order?.paid?.flat() ?? []]) : [];
 }
 
 /** How far the ground round a grown building is eased, tiles. */
@@ -540,4 +781,4 @@ export function growGround(placed: readonly Placed[], under: (x: number, y: numb
 }
 
 /** Changes when `growGround` may: for those who keep its result. */
-export const growStamp = (placed: readonly Placed[]): string => placed.flatMap((p) => p.grow?.grown.length ? [`${p.id}:${p.grow.grown.length}:${p.grow.closed.length}:${p.cells.length}`] : []).join(";");
+export const growStamp = (placed: readonly Placed[]): string => placed.flatMap((p) => p.grow?.grown.length ? [`${p.id}:${p.grow.cuts ?? 0}:${p.grow.grown.length}:${p.grow.closed.length}:${p.cells.length}`] : []).join(";");

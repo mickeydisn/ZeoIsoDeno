@@ -1,0 +1,64 @@
+{
+ "level": "music",
+ "note": 57,
+ "recipe": {
+  "format": 1,
+  "id": "ins-corde",
+  "nom": "Corde pincée",
+  "cat": "Instruments",
+  "note": "Une lyre aux cordes de boyau.",
+  "duree": 6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "corde",
+    "p": {
+     "freq": 220,
+     "tenue": 4.5,
+     "douceur": 0.42,
+     "place": 0.32,
+     "corps": 0.5
+    }
+   },
+   {
+    "gen": "corde",
+    "p": {
+     "freq": 220.7,
+     "tenue": 3.6,
+     "douceur": 0.75,
+     "place": 0.45,
+     "corps": 0.3
+    },
+    "gain": -7,
+    "pan": 0.5
+   }
+  ],
+  "fx": [
+   {
+    "fx": "bande",
+    "p": {
+     "chaleur": 0.25,
+     "sombre": 0.3
+    }
+   },
+   {
+    "fx": "ping-pong",
+    "p": {
+     "tempo": 70,
+     "division": "0.75",
+     "retour": 0.55,
+     "sombre": 0.6,
+     "dose": 0.4
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 6,
+     "sombre": 0.6,
+     "dose": 0.35
+    }
+   }
+  ]
+ }
+}

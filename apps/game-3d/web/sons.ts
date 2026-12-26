@@ -1,6 +1,6 @@
 /** The listening page of the game's sounds (/game-3d/sons.html): before and after, and what the author keeps. */
 import { type ClipName, RENDER_ORDER } from "../../../libs/web/gameUi/sound/catalog.ts";
-import { type Clip, loudness, readSoundFile, renderSound } from "../../../libs/web/gameUi/sound/render.ts";
+import { type Clip, loudness, readSoundFile, renderBefore } from "../../../libs/web/gameUi/sound/render.ts";
 import { $, bank, db, player, soundsUrl, verdictButtons } from "./sonsShared.ts";
 import "./sonsPlaces.ts";
 
@@ -47,7 +47,7 @@ const wait = setInterval(() => {
     cell(name);
     // the old recipe is rendered on the first click only
     const before = file.before;
-    cell(before ? button("Before", () => olds.get(name) ?? olds.set(name, renderSound({ ...file, vary: false, recipe: before })).get(name)!, `old-${name}`) : "new sound");
+    cell(before ? button("Before", () => olds.get(name) ?? olds.set(name, renderBefore(file)!).get(name)!, `old-${name}`) : "new sound");
     cell(button("After", () => clip, name));
     cell(verdictButtons(name));
     [String(file.recipe.nom ?? file.recipe.id), String(clip.data.length), (x.length / clip.rate).toFixed(2), db(peak), db(loudness(x, clip.rate))].forEach(cell);

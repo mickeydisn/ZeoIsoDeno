@@ -5,6 +5,86 @@
  "recipe": {
   "format": 1,
   "id": "pickup",
+  "nom": "Prendre dans la main",
+  "cat": "Jeu 3",
+  "duree": 0.32,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1050,
+     "q": 0.8,
+     "balaye": -0.6,
+     "largeur": 0
+    },
+    "att": 0.015,
+    "dec": 0.045,
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 340,
+     "resonne": 0.35,
+     "durete": 0.2,
+     "casse": 0.3
+    },
+    "debut": 0.05,
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 610,
+     "resonne": 0.2,
+     "durete": 0.2,
+     "casse": 0.3
+    },
+    "debut": 0.055,
+    "gain": -9
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 45,
+     "freq": 1500,
+     "taille": 4,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 0.02,
+    "dec": 0.07,
+    "gain": -15
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 110,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4500,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "pickup",
   "nom": "Ramasser",
   "cat": "Jeu 2",
   "duree": 0.35,
@@ -43,7 +123,7 @@
      "poids": 0.1,
      "claque": 0.1,
      "corps": 400,
-     "chute": 1.0
+     "chute": 1
     },
     "gain": -16,
     "debut": 0.04
@@ -65,34 +145,6 @@
   ],
   "fx": []
  },
- "before": {
-  "format": 1,
-  "id": "ramasser",
-  "nom": "Ramasser",
-  "cat": "Gestes",
-  "duree": 0.28,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "ton",
-    "p": {
-     "forme": "triangle",
-     "freq": 520,
-     "saut": 7,
-     "quand": 0.25
-    },
-    "dec": 0.07,
-    "gain": -2
-   },
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "bois",
-     "freq": 620,
-     "durete": 0.4
-    },
-    "gain": -6
-   }
-  ]
- }
+ "round": 3,
+ "gain": 2.5
 }

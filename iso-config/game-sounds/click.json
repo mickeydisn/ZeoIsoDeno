@@ -1,8 +1,64 @@
 {
  "level": "menu",
- "variants": 1,
- "rate": 32000,
+ "rate": 22050,
+ "variants": 4,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "clic",
+  "nom": "Clic de bois",
+  "cat": "Jeu 3",
+  "duree": 0.09,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 620,
+     "resonne": 0.28,
+     "durete": 0.35,
+     "casse": 0.3
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 1240,
+     "resonne": 0.16,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "gain": -10
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bas",
+     "freq": 1500,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "dec": 0.006,
+    "gain": -8,
+    "att": 0.001
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "clic",
   "nom": "Clic",
@@ -30,5 +86,7 @@
     "gain": 2
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": 8
 }

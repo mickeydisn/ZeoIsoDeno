@@ -22,8 +22,16 @@ export interface HandButton {
 
 /** What the page can do for the shell. */
 export interface ShellHost {
-  /** The settings of what is in hand: turn, in a row, copy, undo... Asked at each drawing. */
+  /** The floating settings of a building in hand: turn, in a row, copy, undo... Asked at each drawing. */
   hand?(): HandButton[];
+  /** In the path bar: how the line is drawn (draw, erase, straight, bend, bridge, width). */
+  ways?(): HandButton[];
+  /** In the path and ground bars: copy a path, undo, redo. */
+  edits?(): HandButton[];
+  /** A bar opens: its tool in hand, the last one used. */
+  take?(bar: "path" | "ground"): void;
+  /** Empties the hand. */
+  drop?(): void;
   /** The kind of path in hand, and another one. */
   pathKind?(): PathKind | "canal" | "ground" | null;
   /** The ground tools: the one in hand, the paint, the brush and the widest known. */
@@ -58,4 +66,8 @@ export interface StripView {
   shell: ShellHost;
   /** The tool in hand: a building, "path" or null. */
   tool: string | null;
+  /** Says something on the screen. */
+  message?(text: string): void;
+  /** Opens the bag where tools are made. */
+  makeTool?(): void;
 }

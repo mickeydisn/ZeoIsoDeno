@@ -5,6 +5,98 @@
  "recipe": {
   "format": 1,
   "id": "dig",
+  "nom": "Bêche dans la terre",
+  "cat": "Jeu 3",
+  "duree": 0.62,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 120,
+     "poids": 0.2,
+     "claque": 0.15,
+     "corps": 520,
+     "chute": 1
+    },
+    "gain": -8
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 620,
+     "q": 0.7,
+     "balaye": -0.8,
+     "largeur": 0
+    },
+    "att": 0.006,
+    "dec": 0.08
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1400,
+     "q": 0.8,
+     "balaye": -1.2,
+     "largeur": 0
+    },
+    "debut": 0.08,
+    "att": 0.03,
+    "dec": 0.1,
+    "gain": -5
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 190,
+     "resonne": 0.25,
+     "durete": 0.2,
+     "casse": 0.3
+    },
+    "gain": -7
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 48,
+     "freq": 780,
+     "taille": 7,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 0.14,
+    "dec": 0.2,
+    "gain": -10
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 95,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4500,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "dig",
   "nom": "Pelle dans la terre mouillée",
   "cat": "Jeu 2",
   "duree": 0.6,
@@ -17,7 +109,7 @@
      "poids": 0.4,
      "claque": 0.25,
      "corps": 500,
-     "chute": 1.0
+     "chute": 1
     },
     "gain": -4
    },
@@ -77,49 +169,6 @@
    }
   ]
  },
- "before": {
-  "format": 1,
-  "id": "creuser",
-  "nom": "Creuser la terre",
-  "cat": "Gestes",
-  "duree": 0.6,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "bruit",
-    "p": {
-     "couleur": "rose",
-     "type": "bande",
-     "freq": 900,
-     "balaye": -1.5,
-     "q": 0.8
-    },
-    "att": 0.05,
-    "dec": 0.13
-   },
-   {
-    "gen": "grains",
-    "p": {
-     "genre": "crepit",
-     "densite": 200,
-     "freq": 1500,
-     "taille": 4,
-     "finir": 0.8
-    },
-    "att": 0.04,
-    "dec": 0.15,
-    "gain": -5
-   },
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 70,
-     "poids": 0.2,
-     "claque": 0.1,
-     "corps": 300
-    },
-    "gain": -6
-   }
-  ]
- }
+ "round": 3,
+ "gain": 2
 }

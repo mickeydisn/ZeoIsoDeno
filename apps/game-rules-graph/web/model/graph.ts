@@ -9,7 +9,8 @@
  * An edge comes from a field of LINK_FIELDS (links.ts), plus the derived ones: age -> next age,
  * and age -> every node of that age ("age" kind, membership).
  */
-import { entryKey, needsOf, phaseOrder, type PhaseFiles } from "@iso-engine/game/phases.ts";
+import { entryKey, grownMore, needsOf, phaseOrder, type PhaseFiles } from "@iso-engine/game/phases.ts";
+import { isObject } from "@iso-engine/core/json.ts";
 import { kindOf } from "../../../../libs/web/gameUi/names.ts";
 import { LINK_FIELDS, LIST_OF, NODE_TYPES, type NodeType, readLinkField } from "./links.ts";
 
@@ -96,7 +97,7 @@ export function buildGraph(files: PhaseFiles): Graph {
         const old = byId.get(id);
         if (old) {
           old.files.push(name);
-          Object.assign(old.entry, structuredClone(e));
+          Object.assign(old.entry, structuredClone(e), isObject(old.entry.grows) && isObject(e.grows) ? { grows: grownMore(old.entry.grows, structuredClone(e.grows)) } : {});
         } else {
           const n: GraphNode = { id, type, key, label: "", age: fileAge[name], files: [name], entry: structuredClone(e) };
           byId.set(id, n);

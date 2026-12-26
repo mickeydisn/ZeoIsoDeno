@@ -2,7 +2,7 @@
   "version": 1,
   "archetype": "craft1",
   "style": "lowpoly",
-  "description": "Age 1 growing craft: the tile of one worker",
+  "description": "Age 1 growing craft: a tile of decoration (flint bench, stacked wood, travois)",
   "palette": {},
   "params": {
     "kind": "worker"

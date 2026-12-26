@@ -1,7 +1,109 @@
 {
  "level": "gesture",
- "variants": 3,
+ "variants": 5,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "poser-batiment",
+  "nom": "Poser",
+  "cat": "Jeu 3",
+  "duree": 0.7,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 120,
+     "poids": 0.18,
+     "claque": 0.05,
+     "corps": 420,
+     "chute": 1
+    },
+    "gain": -9
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 520,
+     "q": 0.7,
+     "balaye": -0.7,
+     "largeur": 0
+    },
+    "att": 0.008,
+    "dec": 0.09
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 175,
+     "resonne": 0.35,
+     "durete": 0.2,
+     "casse": 0.3
+    },
+    "gain": -4
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 210,
+     "resonne": 0.8,
+     "durete": 0.35,
+     "casse": 0.3
+    },
+    "debut": 0.012,
+    "gain": 0
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 330,
+     "resonne": 0.5,
+     "durete": 0.35,
+     "casse": 0.3
+    },
+    "debut": 0.1,
+    "gain": -9
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 45,
+     "freq": 1100,
+     "taille": 6,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 0.05,
+    "dec": 0.14,
+    "gain": -15
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 95,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4500,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "poser-batiment",
   "nom": "Poser un bâtiment",
@@ -60,5 +162,7 @@
     }
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": 3.5
 }

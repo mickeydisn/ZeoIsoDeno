@@ -1,0 +1,53 @@
+{
+ "level": "music",
+ "variants": 3,
+ "recipe": {
+  "format": 1,
+  "id": "ins-peau",
+  "nom": "Tambour de peau",
+  "cat": "Instruments",
+  "note": "La main sur une peau tendue.",
+  "duree": 1.6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "caisse-douce",
+    "p": {
+     "freq": 84,
+     "chute": 0.5,
+     "tenue": 0.2,
+     "feutre": 0.6,
+     "peau": 0.85
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 112,
+     "resonne": 0.9,
+     "durete": 0.18,
+     "casse": 0.3
+    },
+    "gain": -8
+   }
+  ],
+  "fx": [
+   {
+    "fx": "bande",
+    "p": {
+     "chaleur": 0.35,
+     "sombre": 0.45
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 3,
+     "sombre": 0.6,
+     "dose": 0.25
+    }
+   }
+  ]
+ }
+}

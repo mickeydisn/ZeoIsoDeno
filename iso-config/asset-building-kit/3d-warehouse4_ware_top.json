@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Age 4 growing storage: the top of the roof of the brick warehouse, three floors",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse4_ware_top_wall_0_3", "keyR": 0, "h": 3 }, { "key": "3d-warehouse4_ware_top_wall_0_4", "keyR": 0, "h": 4 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse4_ware_top_wall_1_3", "keyR": 0, "h": 3 }, { "key": "3d-warehouse4_ware_top_wall_1_4", "keyR": 0, "h": 4 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse4_ware_top_wall_2_3", "keyR": 0, "h": 3 }, { "key": "3d-warehouse4_ware_top_wall_2_4", "keyR": 0, "h": 4 }]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse4_ware_top_door_0_3", "keyR": 0, "h": 3 }, { "key": "3d-warehouse4_ware_top_door_0_4", "keyR": 0, "h": 4 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse4_ware_top_door_1_3", "keyR": 0, "h": 3 }, { "key": "3d-warehouse4_ware_top_door_1_4", "keyR": 0, "h": 4 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse4_ware_top_door_2_3", "keyR": 0, "h": 3 }, { "key": "3d-warehouse4_ware_top_door_2_4", "keyR": 0, "h": 4 }]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_corner_0_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_corner_0_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_corner_1_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_corner_1_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_corner_2_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_corner_2_4", "keyR": 0, "h": 4 }
+          ]
+        }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_inner-corner_0_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_inner-corner_0_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_inner-corner_1_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_inner-corner_1_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_inner-corner_2_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_inner-corner_2_4", "keyR": 0, "h": 4 }
+          ]
+        }
+      ]
+    },
+    "inside": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_inside_0_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_inside_0_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_inside_1_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_inside_1_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_inside_2_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_inside_2_4", "keyR": 0, "h": 4 }
+          ]
+        }
+      ]
+    },
+    "single": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_single_0_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_single_0_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_single_1_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_single_1_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_single_2_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_single_2_4", "keyR": 0, "h": 4 }
+          ]
+        }
+      ]
+    },
+    "single-door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_single-door_0_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_single-door_0_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_single-door_1_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_single-door_1_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_single-door_2_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_single-door_2_4", "keyR": 0, "h": 4 }
+          ]
+        }
+      ]
+    },
+    "corner-door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_corner-door_0_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_corner-door_0_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_corner-door_1_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_corner-door_1_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse4_ware_top_corner-door_2_3", "keyR": 0, "h": 3 },
+            { "key": "3d-warehouse4_ware_top_corner-door_2_4", "keyR": 0, "h": 4 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "warehouse4_ware_top" }
+}

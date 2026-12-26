@@ -1,8 +1,108 @@
 {
  "level": "ambient",
  "variants": 5,
- "rate": 32000,
+ "vary": true,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "oiseau",
+  "nom": "Mésange",
+  "cat": "Jeu 3",
+  "duree": 1.3,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 2900,
+     "glisse": -2,
+     "vibre": 0
+    },
+    "debut": 0,
+    "duree": 0.1,
+    "att": 0.025,
+    "fin": 0.045000000000000005,
+    "gain": 0
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 2350,
+     "glisse": -1,
+     "vibre": 0
+    },
+    "debut": 0.13,
+    "duree": 0.13,
+    "att": 0.0325,
+    "fin": 0.0585,
+    "gain": -2
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 2900,
+     "glisse": -2,
+     "vibre": 0
+    },
+    "debut": 0.32,
+    "duree": 0.1,
+    "att": 0.025,
+    "fin": 0.045000000000000005,
+    "gain": -1
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 2350,
+     "glisse": -1,
+     "vibre": 0
+    },
+    "debut": 0.45,
+    "duree": 0.13,
+    "att": 0.0325,
+    "fin": 0.0585,
+    "gain": -3
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 2900,
+     "glisse": -2,
+     "vibre": 0
+    },
+    "debut": 0.64,
+    "duree": 0.1,
+    "att": 0.025,
+    "fin": 0.045000000000000005,
+    "gain": -3
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4500,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.35,
+     "duree": 1.2,
+     "taille": 0.85,
+     "sombre": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "oiseau",
   "nom": "Chant d'oiseau",
@@ -60,5 +160,7 @@
     }
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": -5.5
 }

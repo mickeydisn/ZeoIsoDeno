@@ -3,6 +3,7 @@
  * at work, the goods they carry, the pace of their legs, resting by a fire at night, and the chimneys
  * that smoke. Pure.
  */
+import { onBreak } from "../../../../../libs/engine/game/dailyLife.ts";
 import { nearestFree } from "../../../../../libs/engine/game/inside.ts";
 import { fxLabel, goodLabel } from "../../../../../libs/engine/registry/drawnLabels.ts";
 import type { Citizen, GameState, Placed, Rules } from "../../../../../libs/engine/game/types.ts";
@@ -33,12 +34,30 @@ export function facing(s: GameState, z: Citizen): SceneDir | undefined {
   return dirOf(to.x - z.x, to.y - z.y);
 }
 
+/** What one holds, as seen: its load, or on a break its meal (the load waits). */
+export const held = (z: Citizen): string | undefined => onBreak(z) ? z.day?.food : z.carry?.n ? z.carry.id : undefined;
+
 /** The goods seen on top of what a citizen holds (a small picture over the crate; their sheet has one view, NE). */
-export const goodsOver = (z: Citizen): ScenePart[] | undefined => z.carry?.n ? [{ label: goodLabel(z.carry.id), dx: 0, dy: -4, dir: "NE" }] : undefined;
+export function goodsOver(z: Citizen): ScenePart[] | undefined {
+  const id = held(z);
+  return id ? [{ label: goodLabel(id), dx: 0, dy: -4, dir: "NE" }] : undefined;
+}
+
+/** In bed, at home: nobody sees it. */
+export const abed = (z: Citizen): boolean => z.phase === "sleep" && z.day?.at === z.home && z.homeless === undefined;
+
+/** Eating, resting, or asleep at its post: it sits (one who drinks or chats stands), turned to what it came for. */
+export function resting(z: Citizen): { gesture: "sit" | "stand"; dir?: SceneDir } | undefined {
+  if (z.phase === "sleep") return { gesture: "sit" };
+  if (z.phase !== "seat") return undefined;
+  const at = z.day?.seat;
+  if (!at) return { gesture: "stand" }; // it eats beside the food
+  return { gesture: at.use === "drink" || at.use === "chat" ? "stand" : "sit", ...(Math.hypot(at.x - z.x, at.y - z.y) > 0.2 ? { dir: dirOf(at.x - z.x, at.y - z.y) } : {}) };
+}
 
 /** At night, one with nothing to do near a fire sits down, turned to it. */
 export function byTheFire(s: GameState, rules: Rules, z: Citizen): SceneDir | undefined {
-  if (working(z) || z.carry?.n || phaseOf(s.time, rules.settings, s.clockStart) !== "night") return undefined;
+  if (working(z) || onBreak(z) || z.carry?.n || phaseOf(s.time, rules.settings, s.clockStart) !== "night") return undefined;
   for (const p of s.placed) {
     const light = p.built && p.cells.length ? rules.builds.find((b) => b.id === p.build)?.light : undefined;
     if (!light) continue;

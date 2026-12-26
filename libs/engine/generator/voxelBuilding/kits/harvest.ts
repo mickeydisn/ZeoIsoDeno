@@ -14,6 +14,8 @@ import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { log, rock, rod } from "./camp.ts";
 import { box, cyl, type Rng, turned } from "./hameauOutils.ts";
 import { basket, sheaf } from "./age1More.ts";
+import { lookOf } from "./craft.ts";
+import { dryingRack, woodStack } from "./yardThings.ts";
 
 type Kind = "yard" | "worker" | "camp" | "gatherer" | "stonepicker" | "fibrepicker" | "rootpicker" | "hunter" | "trapper" | "flaxpicker" | "nursery";
 
@@ -370,11 +372,23 @@ function yardGround(rng: Rng, ctx: KitContext, out: readonly boolean[], shape: T
   return [...prims, ...turned(things, side * Math.PI / 2)];
 }
 
-/**
- * The place of one worker: a small tent over a sleeping hide, a stool, a tool and a basket. It keeps to the middle of
- * its tile whatever its neighbours are, so side by side each worker still reads as one.
- */
-function worker(rng: Rng): Primitive[] {
+/** A tile of decoration (layer `worker`): the baskets, the drying rack or the log pile. In the middle of its tile. */
+function decor(v: number, rng: Rng): Primitive[] {
+  const out: Primitive[] = [box("trodden", 0.78, 0.78, 0.016, 0, 0, 0)];
+  if (v === 0) {
+    out.push(...basket(-0.18, -0.14, 0.15, 0.2, "straw"), ...basket(0.2, -0.02, 0.12, 0.16, "bark"), ...basket(-0.08, 0.22, 0.1, 0.13, "straw"));
+    for (const [x, y, z] of [[-0.18, -0.14, 0.21], [0.2, -0.02, 0.17]]) for (let i = 0; i < 7; i++) out.push(rock(i % 3 ? "fruit" : "leaf", x + (rng() - 0.5) * 0.15, y + (rng() - 0.5) * 0.15, z + rng() * 0.02, 0.038, 0.038, 0.034, rng, 0.08));
+  } else if (v === 1) {
+    out.push(...dryingRack(0, -0.1, ["hideC", "pelt", "hide"]), ...basket(0.22, 0.2, 0.09, 0.12, "straw"), rock("stone", -0.22, 0.22, 0.04, 0.09, 0.075, 0.06, rng));
+  } else {
+    out.push(...woodStack(-0.14, -0.08), ...woodStack(0.14, -0.08), cyl("bark", 0.09, 0.11, 0.06, 0.24, 0, 8, 0.08), cyl("cut", 0.085, 0.015, 0.06, 0.24, 0.11, 8));
+    out.push(rod([0.07, 0.24, 0.13], [-0.1, 0.3, 0.36], 0.016, 0.014, "polePale", 5), box("flint", 0.1, 0.05, 0.08, 0.06, 0.24, 0.11));
+  }
+  return turned(out, Math.floor(rng() * 4) * Math.PI / 2);
+}
+
+/** Where a camp's sleeper lies (the depot's kits): a small tent over a sleeping hide, a stool, a tool and a basket. */
+export function sleeper(rng: Rng): Primitive[] {
   const hide = ["hideC", "pelt", "hide", "peltB"][Math.floor(rng() * 4)];
   const out: Primitive[] = [box("trodden", 0.78, 0.78, 0.016, 0, 0, 0)];
   const w = 0.17, h = 0.4;
@@ -400,7 +414,7 @@ function generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primiti
   const sides = shape.sides;
   const out = sides.map((s) => s === "out" || s === "door");
   if (kind === "yard") return yardGround(rng, ctx, out, shape);
-  if (kind === "worker") return worker(rng);
+  if (kind === "worker") return decor(lookOf(ctx.seed), rng);
   if (kind === "camp" || !THINGS[kind]) {
     const door = Math.max(0, sides.indexOf("door"));
     return [...ground({ ground: "trodden", speck: "stoneDark" } as Things, out, rng), ...camp(rng, door)];

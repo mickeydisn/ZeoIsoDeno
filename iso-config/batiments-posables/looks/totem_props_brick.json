@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "totem_props_brick",
+  "description": "Age 3: The seats, fire bowls and banners of the totem square. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "town_totem_props_brick",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

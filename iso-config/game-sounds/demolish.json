@@ -5,6 +5,140 @@
  "recipe": {
   "format": 1,
   "id": "demolish",
+  "nom": "Démonter",
+  "cat": "Jeu 3",
+  "duree": 1.6,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 105,
+     "poids": 0.28,
+     "claque": 0.35,
+     "corps": 620,
+     "chute": 1
+    },
+    "gain": -5
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 240,
+     "resonne": 1,
+     "durete": 0.55,
+     "casse": 0.8
+    },
+    "debut": 0.01
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 410,
+     "resonne": 0.7,
+     "durete": 0.5,
+     "casse": 0.8
+    },
+    "debut": 0.13,
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 480,
+     "resonne": 0.6,
+     "durete": 0.5,
+     "casse": 0.6
+    },
+    "debut": 0.27,
+    "gain": -5
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 175,
+     "resonne": 0.9,
+     "durete": 0.4,
+     "casse": 0.7
+    },
+    "debut": 0.42,
+    "gain": -3
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 650,
+     "q": 0.6,
+     "balaye": -1,
+     "largeur": 0
+    },
+    "att": 0.03,
+    "dec": 0.4,
+    "gain": -6
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 36,
+     "freq": 700,
+     "taille": 12,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 0.2,
+    "dec": 0.5,
+    "gain": -5
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 60,
+     "freq": 1300,
+     "taille": 6,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 0.1,
+    "dec": 0.45,
+    "gain": -12
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 85,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "sature",
+    "p": {
+     "force": 1.5
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4800,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "demolish",
   "nom": "Démolition",
   "cat": "Jeu 2",
   "duree": 1.3,
@@ -17,7 +151,7 @@
      "poids": 0.8,
      "claque": 0.7,
      "corps": 700,
-     "chute": 1.0
+     "chute": 1
     }
    },
    {
@@ -90,77 +224,13 @@
     "fx": "espace",
     "p": {
      "dose": 0.17,
-     "duree": 1.0,
+     "duree": 1,
      "taille": 0.45,
      "sombre": 0.65
     }
    }
   ]
  },
- "before": {
-  "format": 1,
-  "id": "demolir",
-  "nom": "Démolir",
-  "cat": "Gestes",
-  "duree": 1.8,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 50,
-     "poids": 0.8,
-     "claque": 0.6,
-     "corps": 700
-    }
-   },
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "bois",
-     "freq": 230,
-     "resonne": 1.4,
-     "casse": 0.7
-    },
-    "debut": 0.05,
-    "duree": 0.4,
-    "rep": 0.13,
-    "alea": 1,
-    "gain": -9
-   },
-   {
-    "gen": "grains",
-    "p": {
-     "genre": "caillou",
-     "densite": 70,
-     "freq": 900,
-     "ecart": 2.5,
-     "taille": 16,
-     "finir": 1
-    },
-    "dec": 0.4,
-    "gain": 0
-   },
-   {
-    "gen": "bruit",
-    "p": {
-     "freq": 1400,
-     "balaye": -3
-    },
-    "dec": 0.35,
-    "gain": -5
-   }
-  ],
-  "fx": [
-   {
-    "fx": "espace",
-    "p": {
-     "dose": 0.2,
-     "duree": 1,
-     "taille": 0.5,
-     "sombre": 0.6
-    }
-   }
-  ]
- }
+ "round": 3,
+ "gain": 1
 }

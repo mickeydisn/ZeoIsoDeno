@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing research, age 2: hives",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-research2_hives_wall_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research2_hives_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research2_hives_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "door": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_hives_door_0_0", "keyR": 0, "h": 0 }] }] }
+  },
+  "from": { "kit": "research2_hives" }
+}

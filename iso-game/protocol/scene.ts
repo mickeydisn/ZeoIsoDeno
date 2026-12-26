@@ -9,6 +9,8 @@
  * replaces the whole thing of the same id, `drop` removes. Nothing is sent for what did not change.
  */
 
+import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
+
 /** Where the front of a drawing looks. The buildings have the 4 two-letter ones, the living things all 8. */
 export type SceneDir = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
 
@@ -69,6 +71,11 @@ export interface SceneSprite {
   frame?: number;
   /** Frames per second: the worker turns the frames alone (then `frame` is the first one). */
   fps?: number;
+  /**
+   * Pictures shown one after another in the place of `label`, `fps` a second ("": nothing). They stand on the front edge
+   * of their tile: over what is on it, or behind it when that edge is the far one.
+   */
+  cycle?: string[];
   /** 0..1, 1 when absent. */
   alpha?: number;
   /** `#rrggbb` mixed over the picture (half strength): selected, refused, burnt. */
@@ -169,7 +176,32 @@ export interface MarkText extends MarkAbove {
   color?: string;
 }
 
-export type MarkShape = MarkGhost | MarkTiles | MarkRadius | MarkRoute | MarkWire | MarkSign | MarkBar | MarkText;
+/** A building that grows or loses parts, played once from when it is received; the tiles that do not change are not drawn. */
+export interface MarkGrowth {
+  shape: "growth";
+  /** The tile whose level the whole building stands on. */
+  x: number;
+  y: number;
+  from: LayoutTile[];
+  to: LayoutTile[];
+  seed: number;
+  calm?: boolean;
+}
+/** The ground marked for the tiles to come, with the pieces brought and the scaffolding (libs/web/growEffect, `GrowWait`). */
+export interface MarkSite {
+  shape: "site";
+  x: number;
+  y: number;
+  coming: { x: number; y: number; solid?: LayoutTile["solid"] }[];
+  standing: { x: number; y: number }[];
+  seed: number;
+  material?: "wood" | "timber" | "stone" | "brick";
+  piles: { material: "wood" | "timber" | "stone" | "brick"; share: number }[];
+  progress: number;
+  calm?: boolean;
+}
+
+export type MarkShape = MarkGrowth | MarkSite | MarkGhost | MarkTiles | MarkRadius | MarkRoute | MarkWire | MarkSign | MarkBar | MarkText;
 
 /** What helps the player and is not in the world: drawn over the ground or over everything, never in the way. */
 export type SceneMark = { kind: "mark"; id: string } & MarkShape;

@@ -1,7 +1,108 @@
 {
  "level": "ambient",
- "variants": 1,
+ "stereo": true,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "riviere",
+  "nom": "La rivière",
+  "cat": "Jeu 3",
+  "duree": 13,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 560,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -3
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1300,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -9
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 26,
+     "freq": 480,
+     "taille": 26,
+     "ecart": 1.5,
+     "finir": 0
+    },
+    "gain": 2,
+    "pan": -0.4
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 30,
+     "freq": 900,
+     "taille": 15,
+     "ecart": 1.5,
+     "finir": 0
+    },
+    "gain": -1,
+    "pan": 0.45
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 16,
+     "freq": 1700,
+     "taille": 9,
+     "ecart": 1.2,
+     "finir": 0
+    },
+    "gain": -9
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 140,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4800,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "vague",
+    "p": {
+     "cible": "filtre",
+     "periode": 6.5,
+     "force": 0.25,
+     "freq": 3200
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "riviere",
   "nom": "Rivière",
@@ -43,5 +144,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -4
 }

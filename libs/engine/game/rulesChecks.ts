@@ -159,7 +159,9 @@ export function checkKnowledgeCircle(r: Reader, rules: Rules) {
       changed = false;
       for (const x of rules.unlocks) {
         const shutBuild = (b: string) => rules.unlocks.some((y) => closed.has(y.id) && y.effects.builds?.includes(b));
-        if (!closed.has(x.id) && ((x.needs ?? []).some((n) => closed.has(n)) || (x.needsBuilds ?? []).some(shutBuild))) {
+        const builds = x.needsBuilds ?? [];
+        const noBuild = x.needsAny ? builds.length > 0 && builds.every(shutBuild) : builds.some(shutBuild);
+        if (!closed.has(x.id) && ((x.needs ?? []).some((n) => closed.has(n)) || noBuild)) {
           closed.add(x.id);
           changed = true;
         }

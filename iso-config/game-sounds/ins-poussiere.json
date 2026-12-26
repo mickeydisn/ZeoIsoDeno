@@ -1,0 +1,57 @@
+{
+ "level": "music",
+ "note": 69,
+ "stereo": true,
+ "recipe": {
+  "format": 1,
+  "id": "ins-poussiere",
+  "nom": "Poussière de sons",
+  "cat": "Instruments",
+  "note": "Des miettes de notes qui flottent.",
+  "duree": 11,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "poussiere",
+    "p": {
+     "freq": 440,
+     "accord": "suspendu",
+     "densite": 8,
+     "taille": 220,
+     "haut": 2.6,
+     "air": 0.4,
+     "envers": 0.45
+    }
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 7000,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "ping-pong",
+    "p": {
+     "tempo": 70,
+     "division": "0.75",
+     "retour": 0.55,
+     "sombre": 0.6,
+     "dose": 0.35
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 8,
+     "sombre": 0.6,
+     "dose": 0.5
+    }
+   }
+  ]
+ }
+}

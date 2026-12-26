@@ -85,6 +85,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       const no = events.find((e) => e.type === "refused");
       return no?.type === "refused" ? no.text : "";
     },
+    build: (id) => jeu.build?.(id),
   });
 
   const orders = new OrdersUi(root, {
@@ -160,7 +161,8 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
 
   /** Une fenêtre (ou un menu) cache le jeu : les touches du jeu ne passent plus. */
   let leaving = false;
-  globalThis.addEventListener("zeoiso-research", () => view === "none" && !modal && research.open());
+  globalThis.addEventListener("zeoiso-research", (e) => view === "none" && !modal && research.open((e as CustomEvent<string | undefined>).detail || undefined));
+  globalThis.addEventListener("zeoiso-research-close", () => research.isOpen && research.close());
   globalThis.addEventListener("zeoiso-orders", () => view === "none" && !modal && orders.toggle());
   globalThis.addEventListener("zeoiso-pause", () => view === "none" && !modal && stage.mode === "player" && openPause());
   /** The settings asked for from the game: paused meanwhile, and back to it when closed. */
@@ -688,7 +690,9 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   }
 
   function drawKeys(): void {
-    const warn = keyWarnings(settings.keys);
+    // a game with no quick bar does not list its keys
+    const listed = jeu.quickBar === false ? ACTIONS.filter((a) => a.group !== "Barre rapide") : ACTIONS;
+    const warn = keyWarnings(settings.keys, listed);
     const row = (a: (typeof ACTIONS)[number]) =>
       h("div", { class: `zs-key${warn[a.id] ? " warn" : ""}` },
         h("span", {}, a.label),
@@ -702,7 +706,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     keysBox.replaceChildren(
       ...(refused ? [h("p", { class: "zs-alert" }, refused)] : []),
       ...(clashes ? [h("p", { class: "zs-alert" }, `${clashes} touches en conflit : elles sont marquées en dessous.`)] : []),
-      ...KEY_GROUPS.flatMap((g) => [h("h4", {}, g), ...ACTIONS.filter((a) => a.group === g).map(row)]),
+      ...KEY_GROUPS.filter((g) => listed.some((a) => a.group === g)).flatMap((g) => [h("h4", {}, g), ...listed.filter((a) => a.group === g).map(row)]),
       ...(stage.own?.keys ?? []).map(([key, what]) => h("div", { class: "zs-key" }, h("span", {}, what), h("kbd", {}, key))),
       h("p", { class: "zs-note" }, `Fixes : ${detailMode.stays ? "Alt (filtres des réserves, puis recettes et habitants, puis rien)" : "Alt tenu (voir les réglages des bâtiments)"}, Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom).`),
     );
@@ -832,6 +836,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
 
   // ---------- each frame ----------
 
+  const LOOK_MS = 60;
   let prev = stage.mode;
   const frame = () => {
     if (stage.mode !== prev) {
@@ -846,7 +851,9 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     research.update();
     orders.update(stage.mode === "player" && view === "none" && !modal && !leaving && !research.isOpen);
     loadStep();
-    requestAnimationFrame(frame);
+    // only the bar of the start and the research window move by themselves; the rest is looked at a few times a second
+    if (view === "loading" || research.isOpen) requestAnimationFrame(frame);
+    else setTimeout(frame, LOOK_MS);
   };
   requestAnimationFrame(frame);
 

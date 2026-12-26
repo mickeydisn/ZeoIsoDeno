@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "crafts",
+  "style": "lowpoly",
+  "description": "Growing works, age 4: ground4",
+  "palette": {},
+  "params": {
+    "kind": "ground4",
+    "from": 0,
+    "count": 12
+  }
+}

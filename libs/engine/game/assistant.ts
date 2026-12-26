@@ -4,10 +4,13 @@
  *
  *   suggest(state, rules, view?) -> [{ why, prefab | build, x, y }]   (`why` is a text code)
  */
+import { siteRefused } from "./clearing.ts";
 import { phaseOf } from "./clock.ts";
+import { isFire } from "./arrivals.ts";
 import { bedsOf } from "./walking.ts";
 import { prefabSites, prefabsOpen } from "./blueprint.ts";
 import { centerOf, tileKey } from "./graph.ts";
+import { itemAge } from "./levels.ts";
 import { isLit } from "./light.ts";
 import { supplyAround } from "./supply.ts";
 import { availableBuilds } from "./state.ts";
@@ -27,7 +30,7 @@ export function suggest(s: GameState, rules: Rules, view?: WorldView): Suggestio
   const out: Suggestion[] = [];
   const open = availableBuilds(s, rules);
   const taken = new Set([...s.placed.flatMap((p) => p.cells.map((k) => tileKey(k.x, k.y))), ...Object.keys(s.paths)]);
-  const free = (cells: Point[]) => cells.every((k) => !taken.has(tileKey(k.x, k.y))) && !view?.blocked?.(cells);
+  const free = (cells: Point[]) => cells.every((k) => !taken.has(tileKey(k.x, k.y))) && !siteRefused(view, cells);
   /** The free place nearest to `from`, ring after ring. */
   const spot = (from: Point, fits: (x: number, y: number) => boolean): Point | null => {
     const cx = Math.round(from.x), cy = Math.round(from.y);
@@ -42,14 +45,14 @@ export function suggest(s: GameState, rules: Rules, view?: WorldView): Suggestio
     if (!def || out.length >= 3 || out.some((o) => o.build === def.id)) return;
     // a post goes only where it finds enough around it, or the advice could not be followed
     const ex = def.extractor;
-    const fed = (x: number, y: number) => !ex || !view?.near || supplyAround(s, rules, view, ex, { x: x + 0.5, y: y + 0.5 })! >= ex.need;
+    const fed = (x: number, y: number) => !ex || !view?.near || supplyAround(s, rules, view, ex, { x: x + 0.5, y: y + 0.5 }, [{ x, y }])! >= ex.need;
     const at = spot(centerOf(near), (x, y) => free([{ x, y }]) && fed(x, y));
     if (at) out.push({ why, build: def.id, ...at });
   };
   const defOf = (p: Placed) => rules.builds.find((b) => b.id === p.build);
 
   // no free bed: a row of houses, or one home
-  const fire = s.placed.find((p) => p.built && defOf(p)?.role === "fire");
+  const fire = s.placed.find((p) => p.built && isFire(defOf(p)));
   const beds = s.placed.reduce((n, p) => n + bedsOf(s, rules, p), 0);
   if (fire && s.citizens.length >= beds) {
     const row = prefabsOpen(s.age, s.unlocks, rules).find((p) => p.builds.length > 1 && p.builds.every((b) => open.some((o) => o.id === b.build && o.houses)));
@@ -58,9 +61,9 @@ export function suggest(s: GameState, rules: Rules, view?: WorldView): Suggestio
     else one("suggest_beds", open.filter((b) => b.houses).at(-1), fire);
   }
   // a full reserve: another one beside it
-  const full = s.citizens.find((z) => z.why?.code === "reserve_full" && z.depot !== null);
+  const full = s.citizens.find((z) => (z.why?.code === "reserve_full" || z.why?.code === "store_age_full") && z.depot !== null);
   const depot = full && s.placed.find((p) => p.id === full.depot);
-  if (depot) one("suggest_store", open.filter((b) => b.role === "depot").at(-1), depot);
+  if (depot) one("suggest_store", open.filter((b) => b.role === "depot" && !b.archive && (!b.storeAge || !full!.carry || b.storeAge === itemAge(rules, full!.carry.id))).at(-1), depot);
   // a workshop whose input nobody makes: its producer
   for (const p of s.placed) {
     for (const st of p.built ? defOf(p)?.workshop?.in ?? [] : []) {

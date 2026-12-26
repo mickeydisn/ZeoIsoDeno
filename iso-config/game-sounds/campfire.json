@@ -1,7 +1,69 @@
 {
  "level": "machine",
- "variants": 1,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "feu-camp",
+  "nom": "Feu de camp",
+  "cat": "Jeu 3",
+  "duree": 11,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "feu",
+    "p": {
+     "gronde": 0.18,
+     "souffle": 0.4,
+     "crepite": 0.7,
+     "claque": 0.35
+    }
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 9,
+     "freq": 1200,
+     "taille": 12,
+     "ecart": 1.5,
+     "finir": 0
+    },
+    "gain": -3
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 380,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -11
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 110,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 5200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "feu-camp",
   "nom": "Feu de camp",
@@ -20,5 +82,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -3.5
 }

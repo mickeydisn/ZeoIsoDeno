@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "warehouse4",
+  "style": "lowpoly",
+  "description": "Age 4 growing storage: the market hall on stone arches",
+  "palette": {},
+  "params": {
+    "kind": "market"
+  }
+}

@@ -1,7 +1,72 @@
 {
  "level": "machine",
- "variants": 1,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "tapis-roulant",
+  "nom": "Tapis roulant",
+  "cat": "Jeu 3",
+  "duree": 6,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 16,
+     "corps": 420,
+     "charge": 0.3,
+     "usure": 0.35,
+     "siffle": 0.02
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 310,
+     "resonne": 0.15,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "rep": 0.37,
+    "alea": 0.3,
+    "duree": 0.2,
+    "gain": -6
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 650,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -6
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 110,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 2800,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "tapis-roulant",
   "nom": "Tapis roulant",
@@ -42,5 +107,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -4.5
 }

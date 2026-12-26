@@ -58,8 +58,8 @@ export class BeastsIso {
     this.looked = -Infinity;
   }
 
-  /** `now` in ms, `me` the player's place. */
-  things(g: BeastGame, me: Point, now: number): SceneSprite[] {
+  /** `now` in ms, `me` the player's place, `way`: how the carrier `id` is drawn, for its horse to go with it. */
+  things(g: BeastGame, me: Point, now: number, way?: (id: number) => { x: number; y: number; dir: SceneSprite["dir"]; move?: { x: number; y: number; ms: number } } | undefined): SceneSprite[] {
     const out: SceneSprite[] = [];
     if (now - this.looked > LOOK * 1000) this.looked = now, this.look(g, me);
     for (const [tile, w] of this.wild) {
@@ -82,6 +82,12 @@ export class BeastsIso {
     const alive = new Set<number>();
     for (const c of g.carts) {
       alive.add(c.id);
+      const by = way?.(c.id);
+      if (by) {
+        const [fx, fy] = AHEAD[by.dir], front = (p: Point): Point => ({ x: p.x + fx * 0.45, y: p.y + fy * 0.45 });
+        out.push({ kind: "sprite", id: `cart-${c.id}`, label: "beast_horse_walk", ...front(by), w: 1, h: 1, dir: by.dir, fps: FPS.walk, ...(by.move ? { move: { ...front(by.move), ms: by.move.ms } } : {}) });
+        continue;
+      }
       const was = this.carts.get(c.id), dx = c.x - (was?.x ?? c.x), dy = c.y - (was?.y ?? c.y), moved = Math.hypot(dx, dy) > 1e-3;
       const dir = moved ? dirOf(dx, dy) : was?.dir ?? "S", [ax, ay] = AHEAD[dir];
       this.carts.set(c.id, { x: c.x, y: c.y, dir });

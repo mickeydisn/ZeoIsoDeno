@@ -66,7 +66,7 @@ export function buildModel(rules: Rules, opts: AnalyzeOptions = {}, known?: Read
 
   // people: somebody comes to a fire when a bed is free
   for (const b of rules.builds) {
-    if (b.role === "fire") add("has:fire", { needs: [key("build", b.id)] });
+    if (b.role === "fire" || b.fire) add("has:fire", { needs: [key("build", b.id)] });
     if (b.houses) add("has:home", { needs: [key("build", b.id)] });
     if (b.shop) add("has:shop", { needs: [key("build", b.id)] });
     if (b.power?.gives) add(`grid:${b.power.grid}`, { needs: [key("build", b.id), ...(b.power.fuel ? [`lasting:${b.power.fuel.item}`] : [])] });
@@ -141,7 +141,13 @@ export function buildModel(rules: Rules, opts: AnalyzeOptions = {}, known?: Read
     const self = key("unlock", u.id);
     node(self);
     if (u.auto) add(self, { needs: conditionNeeds(rules, u.auto, ask), ...conditionAge(u.auto) });
-    else add(self, { needs: [...(u.needs ?? []).map((n) => key("unlock", n)), ...(u.needsBuilds ?? []).map((b) => key("build", b)), ...ids(u.cost)], age: ageOf(rules, u) });
+    else {
+      // one way per build when one is enough
+      const builds = u.needsBuilds ?? [];
+      for (const some of u.needsAny ? builds.map((b) => [b]) : [builds]) {
+        add(self, { needs: [...(u.needs ?? []).map((n) => key("unlock", n)), ...some.map((b) => key("build", b)), ...ids(u.cost)], age: ageOf(rules, u) });
+      }
+    }
   }
   // a plan of the capsule gives a research at once
   for (const o of rules.orders ?? []) {

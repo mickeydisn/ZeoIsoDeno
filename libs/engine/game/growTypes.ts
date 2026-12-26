@@ -6,10 +6,13 @@
  * temporary: made again on a copy after each growth, only to show the building whole. The next growth starts from
  * `grown`, never from `closed`.
  *
- *   order (kinds and counts, in the player's order) -> its cost is brought by the carriers, as to a workshop
- *   -> all there: `growing` -> the page runs the generator off the page and dispatches `grown` -> shown, closed again
+ *   order: a queue of units (kinds and counts, in the player's order). What the carriers bring pays its first unit first
+ *   -> paid: the seconds of that unit run -> the page runs the generator off the page for it alone and dispatches `grown`
+ *   -> shown, closed again, its beds and places given -> the next unit
+ *   cut: units taken back, together (growRemove.ts) -> the generator takes the tiles out (grow/shrink.ts) -> `grown`
  */
-import type { Stack } from "./types.ts";
+import type { Seats } from "./lifeTypes.ts";
+import type { Dweller, Stack } from "./types.ts";
 
 /**
  * What a kind of growth DOES in the building: the work of an existing build (a post, a workshop, a table, a school...).
@@ -20,14 +23,12 @@ export interface GrowWork {
   build: string;
   /** Per further unit: tiles added to the radius of a post. */
   radius?: number;
-  /** Per further unit: 0.25 = 25 % faster. */
-  speed?: number;
   /**
    * `build` is a craft table: workers run its recipes in the part, at this share of the speed of the player's hands
    * (0.5: half as fast). The player picks the recipe (conf.recipe). Absent: worked by hand only. See tableWork.ts.
    */
   worked?: number;
-  /** The carriers each unit adds to the part: they do not come out of the building's workers. */
+  /** The carriers each unit adds to the part. */
   porters?: number;
 }
 
@@ -39,11 +40,10 @@ export interface GrowPart {
   n: number;
   /** What the further units add, in all (from the kind's `gives.work`, kept up to date). */
   radius?: number;
-  speed?: number;
-  /** People the whole building may have at work, over all its parts (1, and one per worker unit). */
-  crew?: number;
   /** Its carriers, for a part that brings its own (`gives.work.porters` × units). */
   porters?: number;
+  /** Places the halls of the building lend it now (`gives.hands`): those it uses and those nobody has taken yet. */
+  hands?: number;
 }
 
 /** One kind of growth offered by a build: a grow phase of its config, with a price. In the rules, `BuildDef.grows.kinds`. */
@@ -61,10 +61,15 @@ export interface GrowKind {
   cost: Stack[];
   /** Seconds of growth of one unit, once everything is there. */
   seconds: number;
+  /** People sit there: how many for one unit (dailyLife.ts). Not said when `gives.work` is a build that has its own. */
+  seats?: Seats;
   /** The research that opens it (absent: open with the build). */
   unlock?: string;
-  /** What one unit gives. */
-  gives?: { beds?: number; capacity?: number; storeAge?: number; work?: GrowWork; workers?: number; grove?: true };
+  /**
+   * What one unit gives. `hands`: places for people at any workshop of the building, one crew or another (a hall).
+   * `dweller`, `dwellerAge`: who lives in its beds, and of what age (absent: as in the building).
+   */
+  gives?: { beds?: number; hands?: number; dweller?: Dweller; dwellerAge?: number; capacity?: number; storeAge?: number; work?: GrowWork; grove?: true };
   /** At most this many units for each yard grown (the kind whose target is "FP"), and this many without one. */
   perYard?: number;
   /** Each further unit of this kind costs this much more of `cost` (0.15: +15 % for the second, +30 % for the third). */
@@ -88,6 +93,8 @@ export interface GrowsDef {
   /** Id in iso-config/building-config. */
   config: string;
   kinds: GrowKind[];
+  /** The kind of the unit a new building orders by itself, once its start stands. */
+  first?: string;
   /** Units in all, at most. */
   max: number;
   /** Units in all at level 1, 2, 3 of the building (the last one is `max`). Absent: `max` at every level. */
@@ -104,12 +111,29 @@ export type GrowCell = [x: number, y: number, name: number, turn: number, varian
 export interface GrowOrder {
   /** In the player's order; the first one grows first. */
   units: { kind: string; n: number }[];
-  /** Brought so far. */
+  /** Brought so far for the units not paid yet. */
   got: Stack[];
-  /** Everything is there: seconds of growth done. */
+  /**
+   * What the first units took, one list for each: they are paid. The very first one is held: it grows, the player
+   * cannot take it out any more. (Absent with `since`: a save of before, paid as a whole.)
+   */
+  paid?: Stack[][];
+  /** Seconds of growth done, for the paid units one after another (more than one: no page to grow them meanwhile). */
   since?: number;
   /** `growReady` was sent. Not read back from a save: it is sent again. */
   asked?: true;
+}
+
+/** Units the player takes back, all together. */
+export interface GrowCut {
+  /** Their places in the list of the units grown (`done`, one by one), in order. */
+  units: number[];
+  /** A unit was growing: it is finished first. */
+  after?: true;
+  /** `growReady` was sent. Not read back from a save. */
+  asked?: true;
+  /** Why it waits (a text code and its numbers): nowhere to put the goods. */
+  wait?: { code: string; vars: Record<string, string | number> };
 }
 
 /** `Placed.grow`: kept in the save. */
@@ -127,11 +151,26 @@ export interface GrowState {
   grown: GrowCell[];
   /** Temporary: what closes `grown` now, drawn on top of it (it never changes nor removes a grown tile; over a part that grows as a block it gives the shape, grow/blocks.ts). Replaced by each growth; never grown from. */
   closed: GrowCell[];
+  /** Units to grow again in one go: the graph of the building changed since the save (growRedo.ts). */
+  redo?: string[];
+  /** `growReady` was sent for `redo`. Not read back from a save. */
+  asked?: true;
   /** The tiles of the plantations (`gives.grove`), x and y from its start tile. */
   grove?: [number, number][];
+  /** The tiles where people sit (a kind with `seats`): the kind, x and y from its start tile, one for each unit. Absent: grown before there were any. */
+  seats?: [string, number, number][];
+  /** What it was before it was turned into this one, until its first unit stands: it comes back when there is no room (growFrom.ts). */
+  was?: { build: string; cells: { x: number; y: number }[]; tries: number; paid: Stack[]; back: Stack[] };
   /** Units grown so far, in order. */
   done: { kind: string; n: number }[];
+  /** How many tiles of `grown` each of the last units has, one number a unit (a building of before has none for its first ones). */
+  tiles?: number[];
   order?: GrowOrder;
+  cut?: GrowCut;
+  /** What grew wild on its ground is gone (absent: a save of before, cleared at its first step). */
+  cleared?: true;
+  /** How many times units were taken out: the tiles changed even when their number did not. */
+  cuts?: number;
 }
 
 /** What the generator is asked: grow `units` from `from` (absent: a new building), then close a copy. */
@@ -150,9 +189,24 @@ export interface GrowAsk {
   /** Village paths in reach, from its start tile: a building that starts with a court keeps its house walls off them. */
   roads?: string[];
   reach: number;
+  /**
+   * Take the units at the places `out` out of `from` (then `units` is empty): `units` are those it has, one by one,
+   * `tiles` as in the state. `same`: one unit only, and another of its kind does as well.
+   */
+  undo?: { out: number[]; same?: true; units: GrowAsk["units"]; tiles?: number[] };
 }
 
 /** `ok` false: nothing could be grown (no room); the building stays as it was. */
 export type GrowAnswer =
-  | { ok: true; names: string[]; grown: GrowCell[]; closed: GrowCell[]; steps: { cell: GrowCell; unit: number }[]; unresolved: number; gate?: number }
+  | {
+    ok: true;
+    names: string[];
+    grown: GrowCell[];
+    closed: GrowCell[];
+    steps: { cell: GrowCell; unit: number }[];
+    unresolved: number;
+    gate?: number;
+    /** To an `undo`: the units taken out, then the tiles of each one left, and which of those left were built again for it. */
+    undone?: { out: number[]; tiles: number[]; again: number[] };
+  }
   | { ok: false; why: "no_room" | "config" };

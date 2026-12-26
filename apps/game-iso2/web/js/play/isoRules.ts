@@ -40,4 +40,10 @@ function insert(objectives: ObjectiveDef[], [after, quest]: (typeof QUESTS)[numb
   return objectives.flatMap((o) => o.id !== after ? [o] : [{ ...o, next: quest.id }, { ...quest, ...(o.next ? { next: o.next } : {}) }]);
 }
 
-export const isoRules = (rules: Rules): Rules => ({ ...shorterGame(withHandHelp(livelyRules(rules))), objectives: QUESTS.reduce(insert, rules.objectives), planets: withLandings(rules).planets, settings: { ...withHandHelp(livelyRules(rules)).settings, carTiles: CAR_TILES, highBridge: HIGH_BRIDGE, canal: CANAL, viaduct: VIADUCT } });
+const land = (rules: Rules): Rules => ({ ...shorterGame(withHandHelp(livelyRules(rules))), objectives: QUESTS.reduce(insert, rules.objectives), planets: withLandings(rules).planets, settings: { ...withHandHelp(livelyRules(rules)).settings, carTiles: CAR_TILES, highBridge: HIGH_BRIDGE, canal: CANAL, viaduct: VIADUCT } });
+
+/** The words that differ on this screen: the path is chosen in its bar. */
+export const isoRules = (rules: Rules): Rules => {
+  const made = land(rules);
+  return { ...made, texts: { ...made.texts, ui_path_switch: "Choisis le chemin dans la barre du bas" } };
+};

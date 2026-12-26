@@ -8,7 +8,9 @@ import { icon, picture } from "../icons.ts";
 import type { Say } from "../types.ts";
 
 export class AlertCards {
-  readonly root = h("div", { class: "i2-alerts", hidden: true, attrs: { "aria-live": "polite" } });
+  /** The cards scroll in their list, the fold line stays under it. */
+  private list = h("div", { class: "i2-alert-list" });
+  readonly root = h("div", { class: "i2-alerts", hidden: true, attrs: { "aria-live": "polite" } }, this.list);
   private key = "";
   private turn = new Map<string, number>();
   private open = false;
@@ -20,9 +22,15 @@ export class AlertCards {
     if (key === this.key) return;
     this.key = key;
     this.root.hidden = !list.length;
-    const more = list.length - 1;
-    this.root.replaceChildren(...(this.open ? list : list.slice(0, 1)).map((a) => this.card(a)),
-      ...(more > 0 ? [h("button", { type: "button", class: "i2-more", onclick: () => (this.open = !this.open, this.update(s, rules)) }, this.open ? "Replier" : `Encore ${more}`)] : []));
+    const more = list.length - 1, top = this.list.scrollTop;
+    this.list.replaceChildren(...(this.open ? list : list.slice(0, 1)).map((a) => this.card(a)));
+    this.root.replaceChildren(this.list, ...(more > 0 ? [this.fold(more, () => (this.open = !this.open, this.update(s, rules)))] : []));
+    this.list.scrollTop = top;
+  }
+
+  private fold(more: number, flip: () => void): HTMLElement {
+    const text = this.open ? "Replier" : more > 1 ? `${more} autres alertes` : "1 autre alerte";
+    return h("button", { type: "button", class: "i2-more i2-panel", attrs: { "aria-expanded": String(this.open) }, onclick: flip }, h("span", {}, text), h("i", {}));
   }
 
   private card(a: Alert): HTMLElement {
@@ -36,7 +44,8 @@ export class AlertCards {
     return h("div", { class: `i2-alert i2-panel ${a.level}`, dataset: { code: a.code } },
       a.item ? picture(iconUrl(a.item)) : icon("warn"),
       h("div", { class: "i2-alert-text" }, h("b", {}, a.ids.length > 1 && !a.nobody ? `${cause} (${a.ids.length})` : cause), repair ? h("small", {}, `${repair[0].toUpperCase()}${repair.slice(1)}`) : null),
-      a.nobody ? h("button", { type: "button", class: "i2-btn small", onclick: () => this.send(a.ids) }, "Envoyer") : null,
-      h("button", { type: "button", class: "i2-btn small", dataset: { see: a.code }, onclick: see }, "Voir"));
+      h("div", { class: "i2-alert-do" },
+        a.nobody ? h("button", { type: "button", class: "i2-btn small", onclick: () => this.send(a.ids) }, "Envoyer") : null,
+        h("button", { type: "button", class: "i2-btn small", dataset: { see: a.code }, onclick: see }, "Voir")));
   }
 }

@@ -27,7 +27,8 @@ export interface LayoutTile {
   walk?: boolean;
 }
 
-const HOUSE = /house_|hut_|_Hut_|corridor_panel/;
+/** The pictures that stop who walks: houses (house_, house2_mid...), the warehouse of age 3, huts; not their yards or fences. */
+const HOUSE = /house_|house\d_(low|mid|high)|store3_(low|mid|high)|hut_|_Hut_|corridor_panel/;
 
 export const solidOf = (items: VillageItem[]): LayoutTile["solid"] => {
   if (items.some((i) => HOUSE.test(i.key))) return "house";

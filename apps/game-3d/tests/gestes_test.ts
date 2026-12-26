@@ -55,7 +55,7 @@ const put = (s: GameSession, build: string, x: number, y: number, size = 2): Pie
 
 Deno.test("panneau P : les chiffres sont ceux de flows()", () => {
   const s = game();
-  const ids = [put(s, "campfire", 3, 3, 1), put(s, "hut", 0, 0), put(s, "woodpile", 6, 6, 1), put(s, "gatherer", 8, 0)].map((p) => p!.id);
+  const ids = [put(s, "campfire", 3, 3, 1), put(s, "grow_home1", 0, 0), put(s, "woodpile", 6, 6, 1), put(s, "gatherer", 8, 0)].map((p) => p!.id);
   for (const p of ids) {
     near(s, s.state.placed.find((q) => q.id === p)!.x, s.state.placed.find((q) => q.id === p)!.y);
     s.dispatch({ type: "work", id: p, dt: 10 });
@@ -145,7 +145,7 @@ Deno.test("annuler : poser, Ctrl+Z, le sac est revenu au même compte ; refaire 
   const history = new History((a: Action) => s.dispatch(a));
   const bag = () => JSON.stringify(s.state.inventory);
   const before = bag();
-  const piece = put(s, "hut", 0, 0)!;
+  const piece = put(s, "grow_home1", 0, 0)!;
   history.record({ kind: "made", pieces: [piece] });
   assert(bag() !== before);
   assertEquals(history.undo().done, 1);
@@ -241,7 +241,7 @@ Deno.test("quêtes : les objectifs du fichier, faits, en cours, à venir ; l'âg
   // le texte de l'âge suivant : une quête à venir qui demande une cabane (âge 2) est cachée
   const cabin = { id: "x", line: "minute" as const, text: "Pose une cabane de bois", when: { type: "built" as const, build: "cabane_a", n: 1 } };
   assert(isNextAge(cabin, s.state, rules));
-  assert(!isNextAge({ ...cabin, when: { type: "built" as const, build: "hut", n: 1 } }, s.state, rules));
+  assert(!isNextAge({ ...cabin, when: { type: "built" as const, build: "grow_home1", n: 1 } }, s.state, rules));
 });
 
 // ---------- le tracé des chemins ----------

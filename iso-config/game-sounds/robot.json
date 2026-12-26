@@ -1,7 +1,87 @@
 {
  "level": "machine",
- "variants": 3,
+ "variants": 4,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "bras-robot",
+  "nom": "Bras de machine",
+  "cat": "Jeu 3",
+  "duree": 1,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 62,
+     "corps": 520,
+     "charge": 0.3,
+     "usure": 0.1,
+     "siffle": 0.25
+    },
+    "duree": 0.6,
+    "att": 0.08,
+    "fin": 0.12
+   },
+   {
+    "gen": "fm",
+    "p": {
+     "freq": 150,
+     "ratio": 2,
+     "indice": 1.2,
+     "chute": 3,
+     "glisse": 5
+    },
+    "duree": 0.6,
+    "att": 0.08,
+    "fin": 0.12,
+    "gain": -8
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 380,
+     "resonne": 0.15,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "debut": 0.63,
+    "gain": -7
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 240,
+     "resonne": 0.2,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "debut": 0.63,
+    "gain": -6
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 140,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3000,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "bras-robot",
   "nom": "Bras de robot",
@@ -45,5 +125,7 @@
     "debut": 0.56
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": -3.5
 }

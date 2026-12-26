@@ -20,16 +20,18 @@ export interface CardOptions {
   /** Closed, and why. */
   closed?: string;
   press?(): void;
+  /** A closed card that leads somewhere: what a press does. */
+  ask?(): void;
 }
 
 export function card(o: CardOptions): HTMLElement {
   const under = typeof o.under === "string" ? h("span", { class: "i2-card-line" }, o.under) : o.under;
   return h("button", {
     type: "button",
-    class: `i2-card${o.on ? " on" : ""}${o.poor ? " poor" : ""}${o.closed ? " closed" : ""}`,
+    class: `i2-card${o.on ? " on" : ""}${o.poor ? " poor" : ""}${o.closed ? " closed" : ""}${o.closed && o.ask ? " ask" : ""}`,
     dataset: { card: o.id },
-    attrs: { title: o.closed ? `${o.name} : ${o.closed}` : o.title ?? o.name, "aria-pressed": String(!!o.on), ...(o.closed || !o.press ? { "aria-disabled": "true" } : {}) },
-    onclick: () => !o.closed && o.press?.(),
+    attrs: { title: o.closed ? `${o.name} : ${o.closed}` : o.title ?? o.name, ...(o.closed && o.ask ? {} : { "aria-pressed": String(!!o.on) }), ...((o.closed ? o.ask : o.press) ? {} : { "aria-disabled": "true" }) },
+    onclick: () => o.closed ? o.ask?.() : o.press?.(),
   }, o.picture, h("b", {}, o.name), o.closed ? h("span", { class: "i2-card-line why" }, icon("lock"), h("span", {}, o.closed)) : under ?? null);
 }
 
@@ -52,11 +54,6 @@ export function price(s: GameState, rules: Rules, cost: Stack[]): HTMLElement {
 export function missing(s: GameState, rules: Rules, cost: Stack[]): string {
   const list = cost.map((c) => ({ id: c.id, n: c.n - count(s.inventory, c.id) })).filter((c) => c.n > 0);
   return list.length ? `Il manque ${list.map((c) => `${c.n} ${wordOf(rules, c.id)}`).join(", ")}` : "";
-}
-
-/** A big round button at the head of a strip. */
-export function bigButton(id: string, name: IconName, label: string, press: () => void, on = false): HTMLElement {
-  return h("button", { type: "button", class: `i2-lead${on ? " on" : ""}`, dataset: { lead: id }, attrs: { title: label }, onclick: press }, icon(name), h("small", {}, label));
 }
 
 export const bar = (part: number): HTMLElement => h("span", { class: "i2-bar" }, h("i", { style: { width: `${Math.round(Math.max(0, Math.min(1, part)) * 100)}%` } }));

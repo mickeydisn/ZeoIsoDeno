@@ -1,7 +1,69 @@
 {
  "level": "ambient",
- "variants": 2,
+ "variants": 3,
+ "vary": true,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "tonnerre-loin",
+  "nom": "Tonnerre lointain",
+  "cat": "Jeu 3",
+  "duree": 8,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "tonnerre",
+    "p": {
+     "distance": 0.8,
+     "eclats": 6,
+     "roule": 1
+    },
+    "fin": 3
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 260,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "att": 0.8,
+    "dec": 1.8,
+    "gain": -7
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 48,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 1200,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.35,
+     "duree": 4,
+     "taille": 1,
+     "sombre": 0.85
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "tonnerre-loin",
   "nom": "Tonnerre au loin",
@@ -30,5 +92,7 @@
     }
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": -0.5
 }

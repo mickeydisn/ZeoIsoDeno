@@ -1,36 +1,84 @@
-/** The inventory of a storage, drawn over the stand-in page of the growing window's tests. */
+/** The inventory and the filters of a storage, drawn over the stand-in page of the growing window's tests. */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame } from "../../../libs/engine/game/state.ts";
 import { itemAge } from "../../../libs/engine/game/levels.ts";
 import type { Action, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { overAge, roomFor, stackSorts } from "../../../libs/engine/game/stacks.ts";
-import { storageBody } from "../web/js/ui/dialogs/storageBody.ts";
+import { ageWhy, misplaced, overAge, roomFor, stackSorts, storageFor } from "../../../libs/engine/game/stacks.ts";
+import { filtersTab } from "../web/js/ui/dialogs/filtersTab.ts";
+import { inventoryTab } from "../web/js/ui/dialogs/inventoryTab.ts";
+import { newUi, type Win } from "../web/js/ui/dialogs/win.ts";
+import type { BuildDef, GameState, Rules } from "../../../libs/engine/game/types.ts";
 import { El, page } from "./stand_in_page.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules;
 
-Deno.test("a storage: rows keep their place, plus adds a stack, minus at one removes, plus stops when all is given", () => {
+type Pressed = El & { onclick(): void };
+
+function view(s: GameState, p: Placed, def: BuildDef, sent: unknown[] = []): Win {
+  const on = { act: (a: Action) => sent.push(a), deposit: (id: number, item: string, n: number) => sent.push({ deposit: id, item, n }) };
+  return { s, rules: rules as Rules, say: (c) => c, on: on as never, p, def, ui: newUi(), redraw() {}, close() {} };
+}
+const box = (list: HTMLElement[]): El => {
+  const e = new El("div");
+  e.append(...list as unknown as El[]);
+  return e;
+};
+const all = (e: El, test: (e: El) => boolean) => e.all().filter(test);
+const at = (e: El, cls: string) => all(e, (x) => x.classList.contains(cls));
+
+Deno.test("filters: squares keep their place; the one picked gets quantities that set the right conf", () => {
   page();
   const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 } });
   const def = rules.builds.find((b) => b.role === "depot")!;
   const p: Placed = { id: 7, build: def.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [{ id: "stone", n: 3 }], input: [], worker: null, supply: null, conf: { stacks: { wood: 1 } } };
   s.placed.push(p);
-  const sent: Action[] = [];
-  const draw = () => storageBody(s, rules, p, def, (a) => sent.push(a)) as unknown as El;
-  const rows = (e: El) => e.all().filter((x) => x.classList.contains("i2-store-row")).map((x) => x.dataset.item);
-  const press = (e: El, row: string, cls: string) => e.all().find((x) => x.dataset.item === row)!.all().find((x) => x.classList.contains(cls))!;
-  let body = draw();
-  assertEquals(rows(body), ["wood", "stone"]);
-  (press(body, "stone", "i2-store-more") as unknown as { onclick(): void }).onclick();
+  s.stats.produced.wood = 1;
+  const sent: unknown[] = [], v = view(s, p, def, sent);
+  const draw = () => box(filtersTab(v));
+  const ids = () => all(draw(), (e) => !!e.dataset.choose).map((e) => e.dataset.choose);
+  const order = ids();
+  assert(order.includes("wood") && order.includes("stone"));
+  const square = (id: string) => all(draw(), (e) => e.dataset.choose === id)[0];
+  assert(square("wood").classList.contains("yes") && square("stone").classList.contains("off"));
+  (square("stone") as Pressed).onclick();
+  assertEquals(v.ui.item, "stone");
+  const press = (cls: string, n = 0) => at(draw(), cls)[n] as Pressed;
+  press("more").onclick();
   assertEquals(sent, [{ type: "configure", id: 7, set: { stacks: { wood: 1, stone: 1 } } }]);
   p.conf = { stacks: { stone: 1, wood: 99 } };
-  body = draw();
-  assertEquals(rows(body), ["wood", "stone"]);
-  assert(press(body, "stone", "i2-store-more").disabled);
-  (press(body, "stone", "i2-store-less") as unknown as { onclick(): void }).onclick();
+  assertEquals(ids(), order);
+  assert(press("more").disabled);
+  press("less").onclick();
   assertEquals((sent[1] as { set: unknown }).set, { stacks: { wood: 99 } });
+  // what is always left: the next step up
+  press("more", 1).onclick();
+  assertEquals((sent[2] as { set: unknown }).set, { keep: { stone: 10 } });
+  // the carriers and the place in line are three buttons each, read by the window as anywhere
+  const sets = all(draw(), (e) => !!e.dataset.set).map((e) => e.dataset.set);
+  assertEquals(sets, ["flow:normal", "flow:in", "flow:out", "priority:0", "priority:1", "priority:2"]);
+  const text = draw().textContent;
+  assert(!text.includes("Servi") && !text.includes("Échanges"), text);
+  p.conf = {};
+  assert(draw().textContent.includes("Aucun choix : elle prend de tout."));
+});
+
+Deno.test("inventory: a square takes, the bag puts in, what is refused is grey with its reason", () => {
+  page();
+  const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 } });
+  const def = rules.builds.find((b) => b.role === "depot")!;
+  const p: Placed = { id: 7, build: def.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [{ id: "stone", n: 3 }], input: [], worker: null, supply: null, conf: { stacks: { wood: 1 } } };
+  s.placed.push(p);
+  s.inventory = { ...s.inventory, slots: [{ id: "wood", n: 4 }, { id: "stone", n: 2 }] as never };
+  const sent: unknown[] = [];
+  const body = box(inventoryTab(view(s, p, def, sent)));
+  assertEquals(all(body, (e) => !!e.dataset.take).map((e) => e.dataset.take), ["stone"]);
+  const [wood, stone] = all(body, (e) => !!e.dataset.deposit);
+  assert(!wood.disabled && stone.disabled);
+  assert(body.textContent.includes("Pierre : les filtres la refusent"), body.textContent);
+  (all(body, (e) => e.textContent === "Tout ranger ici" && e.tag === "button")[0] as Pressed).onclick();
+  assertEquals(sent, [{ deposit: 7, item: "wood", n: 4 }]);
 });
 
 Deno.test("a depot of age 1 offers items of age 1 only and has no line of carriers", () => {
@@ -40,27 +88,48 @@ Deno.test("a depot of age 1 offers items of age 1 only and has no line of carrie
   const p: Placed = { id: 7, build: def.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null };
   s.placed.push(p);
   for (const i of rules.items) s.stats.produced[i.id] = 1;
-  const body = storageBody(s, rules, p, def, () => {}) as unknown as El;
-  const offered = body.all().flatMap((e) => e.dataset.add ? [e.dataset.add] : []);
+  const filters = box(filtersTab(view(s, p, def)));
+  const offered = all(filters, (e) => !!e.dataset.choose).map((e) => e.dataset.choose!);
   assert(offered.length > 0);
   assert(offered.every((id) => itemAge(rules, id) === 1));
-  assert(body.textContent.includes("Âge 1 : 0 / 3 piles"), body.textContent);
+  const body = box(inventoryTab(view(s, p, def)));
+  assert(body.textContent.includes("Âge 1 : 0 / 180 pièces, 180 libres"), body.textContent);
   assert(!body.textContent.includes("Porteurs :"));
 });
 
-Deno.test("places of age 1 hold age 1 only, places of age 2 both, the age 1 ones filled first", () => {
+Deno.test("places of age N hold things of age N only; what is misplaced stays, and is said", () => {
+  page();
   const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 } });
   const g = rules.builds.find((b) => b.id === "grow_store2")!;
-  const old = rules.items.find((i) => !i.tool && itemAge(rules, i.id) === 2)!.id, later = rules.items.find((i) => !i.tool && itemAge(rules, i.id) > 2)!.id;
-  const wood = "wood";
-  const reserve = g.grows!.kinds.find((k) => k.gives?.storeAge === 1)!.id;
-  // the base places of age 2 (100) and one reserve of age 1 (40)
-  const p: Placed = { id: 7, build: g.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { done: [{ kind: reserve, n: 1 }] } as Placed["grow"] };
+  // the base places of age 2 (300) and one unit of age 1 (120)
+  const p: Placed = { id: 7, build: g.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { done: [{ kind: "stock", n: 1 }] } as Placed["grow"] };
   s.placed.push(p);
-  assertEquals([roomFor(rules, p, wood), roomFor(rules, p, old), roomFor(rules, p, later)], [140, g.storeAge === 2 ? 100 : 140, 0]);
-  p.store = [{ id: wood, n: 120 }];
-  assertEquals([roomFor(rules, p, wood), roomFor(rules, p, old)], [20, 20]);
-  assertEquals(overAge(rules, p, { [old]: 6 }), { over: 1, total: 5 });
-  assertEquals(overAge(rules, p, { [old]: 5, [wood]: 2 }), null);
-  assertEquals(stackSorts(rules, { ...p, conf: { stacks: { [wood]: 3, [old]: 1 } } }), [{ age: 1, used: 2, total: 2 }, { age: 2, used: 2, total: 5 }]);
+  assertEquals([roomFor(rules, p, "wood"), roomFor(rules, p, "plank"), roomFor(rules, p, "nail")], [120, 300, 0]);
+  p.store = [{ id: "wood", n: 110 }, { id: "plank", n: 290 }];
+  assertEquals([roomFor(rules, p, "wood"), roomFor(rules, p, "stone"), roomFor(rules, p, "cutstone")], [10, 10, 10]);
+  assertEquals(overAge(rules, p, { plank: 6 }), { age: 2, total: 5 });
+  assertEquals(overAge(rules, p, { plank: 5, wood: 2 }), null);
+  assertEquals(overAge(rules, p, { plank: 5, wood: 3 }), { age: 1, total: 2 });
+  assertEquals(stackSorts(rules, { ...p, conf: { stacks: { wood: 2, plank: 1 } } }), [{ age: 1, used: 2, total: 2 }, { age: 2, used: 1, total: 5 }]);
+  const draw = () => box(inventoryTab(view(s, p, g))).textContent;
+  assert(draw().includes("Âge 1 : 110 / 120 pièces, 10 libres") && draw().includes("Âge 2 : 290 / 300 pièces, 10 libres"), draw());
+  // a save of before: wood in a storage with no place of age 1
+  p.grow!.done = [{ kind: "granary", n: 1 }];
+  assertEquals(misplaced(rules, p), [{ id: "wood", n: 110 }]);
+  assertEquals([roomFor(rules, p, "wood"), roomFor(rules, p, "plank")], [0, 200]);
+  assert(draw().includes("à ranger ailleurs : Bois (110)"), draw());
+});
+
+Deno.test("a refusal says why: no place of that age and what to build, or the places of that age are full", () => {
+  const store = (build: string, store: Placed["store"], done: { kind: string; n: number }[] = []): Placed =>
+    ({ id: 7, build, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store, input: [], worker: null, supply: null, grow: { done } as unknown as Placed["grow"] });
+  const said = (d: Placed[], item: string) => { const w = ageWhy(rules, d, item); return w && [w.code, w.vars?.build]; };
+  // a town with the first depot only: what to build is said
+  assertEquals(said([store("grow_store1", [])], "plank"), ["store_no_age", "Les greniers"]);
+  assertEquals(said([store("grow_store2", [])], "wood"), ["store_no_age", "Tas couverts (Les greniers)"]);
+  assertEquals(said([store("grow_store2", [{ id: "wood", n: 120 }], [{ kind: "stock", n: 1 }])], "wood"), ["store_age_full", "Les greniers"]);
+  assertEquals(said([store("grow_store2", [])], "plank"), null);
+  // every age has a storage that takes it, whatever the plain ones hold
+  for (const i of rules.items) if (!i.tool) assert(storageFor(rules, itemAge(rules, i.id)), i.id);
+  for (const id of ["woodpile", "granary", "warehouse"]) assertEquals(said([{ ...store(id, []), grow: undefined }], "steel"), null);
 });

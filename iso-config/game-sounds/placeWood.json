@@ -1,7 +1,122 @@
 {
  "level": "gesture",
- "variants": 3,
+ "variants": 5,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "poser-wood",
+  "nom": "Poser : bois",
+  "cat": "Jeu 3",
+  "duree": 0.7,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 125,
+     "poids": 0.18,
+     "claque": 0.3,
+     "corps": 650,
+     "chute": 1
+    },
+    "gain": -8
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 225,
+     "resonne": 1.1,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "gain": 1
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 430,
+     "resonne": 0.65,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "debut": 0.004,
+    "gain": -5
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1200,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "dec": 0.02,
+    "gain": -10
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 225,
+     "resonne": 1.1,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "gain": -8,
+    "debut": 0.085
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 430,
+     "resonne": 0.65,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "debut": 0.089,
+    "gain": -14
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 700,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "debut": 0.02,
+    "att": 0.01,
+    "dec": 0.07,
+    "gain": -14
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 95,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 5000,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "poser-wood",
   "nom": "Poser (Wood)",
@@ -29,5 +144,7 @@
     "gain": -5
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": 3.5
 }

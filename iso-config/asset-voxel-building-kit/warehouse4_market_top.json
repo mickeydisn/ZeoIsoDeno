@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "warehouse4",
+  "style": "lowpoly",
+  "description": "Age 4 growing storage: the top of the roof of the market hall",
+  "palette": {},
+  "params": {
+    "kind": "market",
+    "top": true,
+    "age": 4
+  }
+}

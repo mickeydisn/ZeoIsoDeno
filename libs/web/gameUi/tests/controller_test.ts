@@ -152,12 +152,40 @@ Deno.test("hand: En ligne lays any building in a row and stays full, Copier take
 
 Deno.test("hand: a refused place shows a red ghost and says why", async () => {
   const { g, scene } = await rich();
-  g.state.inventory.slots = [];
   g.screen.asks!.hud.build("woodpile");
-  g.aim(28, 26);
+  g.aim(60, 60); // too far (lacking materials refuses nothing: they are brought)
   const [, model, , , ok] = scene.log.filter(([name]) => name === "ghost").at(-1)!;
   assertEquals([model, ok], ["tas_de_bois", false]);
   assert(g.play.hand.why);
+});
+
+Deno.test("hand: a monument taken to be moved: Escape changes nothing, a click sets it, Ctrl+Z puts it back", async () => {
+  const movable = { ...rules, builds: rules.builds.map((b) => b.id === "woodpile" ? { ...b, movable: true, removable: true } : b) };
+  const scene = fakeScene([]), g = fakePlay(movable, scene, memory());
+  scene.player.spawn(28, 24);
+  await g.enter();
+  g.state.inventory.slots = [{ id: "wood", n: 20 }];
+  build(g, "woodpile", 28, 26);
+  const before = structuredClone(g.state.placed), at = () => [g.state.placed[0].x, g.state.placed[0].y];
+  g.screen.asks!.hud.move!(before[0].id);
+  g.aim(30, 26);
+  assertEquals(g.play.hand.held(), "woodpile");
+  g.press("Escape");
+  assertEquals([g.play.hand.held(), g.state.placed], [null, before]);
+  g.screen.asks!.hud.move!(before[0].id);
+  g.click(30, 26);
+  assertEquals([g.play.hand.held(), at(), g.state.placed.length], [null, [30, 26], 1]);
+  g.press("KeyW", { key: "z", ctrlKey: true });
+  assertEquals(at(), [28, 26]);
+  g.press("KeyY", { key: "y", ctrlKey: true });
+  assertEquals(at(), [30, 26]);
+  // taken down: the right click asks first
+  g.walk(32, 26);
+  g.aim(30, 26);
+  g.play.controls.press(2, false);
+  assertEquals(g.state.placed.length, 1);
+  g.play.controls.press(2, false);
+  assertEquals(g.state.placed.length, 0);
 });
 
 Deno.test("the detail view lasts as long as Alt is held", async () => {

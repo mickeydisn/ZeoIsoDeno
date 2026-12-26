@@ -8,7 +8,9 @@ import { chosenItems } from "@iso-engine/game/stacks.ts";
 import { GRADE_NAMES, gradeOf } from "@iso-engine/game/skills.ts";
 import { CAFE_WORK, shopClosed, SHOW_BREAD } from "@iso-engine/game/street.ts";
 import { h } from "../dom.ts";
+import { firesOf } from "@iso-engine/game/arrivals.ts";
 import { askedOf, crewFactor, priorityOf, wantedOf } from "@iso-engine/game/conf.ts";
+import { carriersReach } from "@iso-engine/game/storeFlow.ts";
 import { flows, placesOf } from "@iso-engine/game/flows.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
@@ -17,13 +19,14 @@ import { postsFactor } from "@iso-engine/game/walking.ts";
 import { buildIconUrl } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
 import { detailMode, keyName } from "./settings.ts";
+import { researchPanel } from "./researchPanel.ts";
 import { lookOf, MOOD_COLOR } from "./status.ts";
 import { bedFree, type Fix, repairOf, shortWhy } from "./repair.ts";
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
 
 /** Has this building a window? (a hut or a fire has nothing to show) */
-export const hasWindow = (def: BuildDef | undefined): boolean => !!def && (def.role === "post" || def.role === "depot" || def.role === "relay" || !!def.workshop || !!def.shop || !!def.arm);
+export const hasWindow = (def: BuildDef | undefined): boolean => !!def && (def.role === "post" || def.role === "depot" || def.role === "relay" || def.role === "school" || !!def.workshop || !!def.shop || !!def.arm);
 
 /** What it makes per minute when nothing stops it, by item. */
 export function promised(s: GameState, rules: Rules, def: BuildDef): Stack[] {
@@ -67,6 +70,8 @@ export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed, fix
   const row = (k: string, v: string | number) => h("div", { class: "stat" }, h("span", {}, k), h("b", {}, typeof v === "number" ? v.toLocaleString("fr-FR") : v));
   const have = (list: Stack[], id: string) => list.find((x) => x.id === id)?.n ?? 0;
   const arrow = () => h("em", { class: "to" }, "\u2192");
+  // a place of research: the research running and the way to the next age come first
+  if (def.school) out.push(researchPanel(s, rules, (build) => fix?.({ do: "build", build })));
   const building = () => h("i", { class: "pic", title: def.name, style: { "background-image": `url(${buildIconUrl(def)})` } });
   if (w) {
     out.push(h("div", { class: "make" },
@@ -82,15 +87,13 @@ export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed, fix
       h("div", { class: "side" }, h("div", { class: "cell big" }, h("i", { style: { "background-image": `url(${iconUrl(def.extractor.item)})` } })))));
   }
   // asked for more people than are here: why nobody came, in five words
-  // a part of a growing building with no number given: what is here is what is shown, "+" and "−" go from there
-  const shared = p.part && p.conf?.crew === undefined ? people.length : null;
-  const missing = people.length < (shared ?? wantedOf(def, p));
+  const missing = people.length < wantedOf(def, p);
   const repair = fix ? repairOf(s, rules, f, p) : null;
   // nothing may move under the mouse: what comes and goes has its place kept, empty when there is nothing to say
   out.push(h("div", { class: "keep-fix" }, repair ? h("button", { type: "button", class: "bx-change fix", onclick: () => fix!(repair.fix) }, repair.label) : null));
   const rest: HTMLElement[] = [h("p", { class: "bx-line keep-why" }, f.why ? say(f.why.code, f.why.vars) : "")];
   // several people go faster: a post adds them up, a workshop a little less
-  const wanted = shared ?? askedOf(rules, def, p, people.length), speed = w ? crewFactor(Math.max(1, wanted)) : Math.max(1, wanted);
+  const wanted = askedOf(rules, def, p, people.length), speed = w ? crewFactor(Math.max(1, wanted)) : Math.max(1, wanted);
   const pace = promised(s, rules, def), most = Math.round((pace[0]?.n ?? 0) * speed * 10) / 10;
   if (most) {
     const now = f.producedPerMin, part = Math.min(1, now / most);
@@ -142,21 +145,35 @@ export const keysHint = () => h("p", { class: "keys-hint" }, `${keyName("copier"
 export function whyNobody(s: GameState, rules: Rules): string {
   const free = s.citizens.filter((z) => z.job === null);
   if (free.some((z) => z.phase === "build" || z.phase === "toSite")) return "Il finit un chantier.";
-  return free.length ? "Il ne peut pas venir." : bedFree(s, rules) ? "Un habitant arrive bientôt." : "Personne n'est libre.";
+  return free.length ? "Il ne peut pas venir." : bedFree(s, rules) ? !firesOf(s, rules).length ? "Aucun feu : personne ne vient." : "Un habitant arrive bientôt." : "Personne n'est libre.";
 }
 
 /** The numbers a workshop can stop at (0: never). */
 const STOPS = [0, 20, 50, 100, 200] as const;
 
+/** One setting: its name and a button for each choice. */
+const pick = (name: string, options: { value: string; text: string; on: boolean; tip?: string }[]) =>
+  h("div", { class: "pick" }, h("span", {}, name), ...options.map((o) => h("button", { type: "button", class: o.on ? "on" : "", dataset: { set: o.value }, ...(o.tip ? { title: o.tip } : {}) }, o.text)));
+
+/** Who is served first. */
+const firstPick = (say: Say, first: number) => pick(say("ui_first"), [0, 1, 2].map((n) => ({ value: `priority:${n}`, text: say(`ui_first_${n}`), on: first === n })));
+
+/** Of a storage: who is served first, and whether it imports or exports (with no carrier, why nothing moves). */
+export function storeFlowRows(s: GameState, rules: Rules, say: Say, p: Placed): HTMLElement[] {
+  return [
+    firstPick(say, priorityOf(p)),
+    pick(say("ui_flow"), (["normal", "in", "out"] as const).map((f) => ({ value: `flow:${f}`, text: say(`ui_flow_${f}`), on: (p.conf?.flow ?? "normal") === f, tip: say(`ui_flow_${f}_tip`) }))),
+    ...(carriersReach(s, rules, p) ? [] : [h("p", { class: "help" }, say("ui_flow_no_carrier"))]),
+  ];
+}
+
 /** What the player can set: on or off, who is served first, and when a workshop or a post has made enough. */
 function settings(s: GameState, rules: Rules, say: Say, p: Placed, def: BuildDef): HTMLElement[] {
-  const pick = (name: string, options: { value: string; text: string; on: boolean }[]) =>
-    h("div", { class: "pick" }, h("span", {}, name), ...options.map((o) => h("button", { type: "button", class: o.on ? "on" : "", dataset: { set: o.value } }, o.text)));
   const off = p.conf?.off === true, first = priorityOf(p), stop = p.conf?.stopAts ? -1 : p.conf?.stopAt ?? 0;
   return [
     h("h3", {}, say("ui_settings")),
     pick(say("ui_run"), [{ value: "off:0", text: say("ui_on"), on: !off }, { value: "off:1", text: say("ui_off"), on: off }]),
-    pick(say("ui_first"), [0, 1, 2].map((n) => ({ value: `priority:${n}`, text: say(`ui_first_${n}`), on: first === n }))),
+    firstPick(say, first),
     ...(def.workshop || def.extractor ? [pick(say("ui_stop_at"), STOPS.map((n) => ({ value: `stopAt:${n}`, text: n ? String(n) : say("ui_never"), on: stop === n })))] : []),
     keysHint(),
   ];
@@ -176,6 +193,7 @@ export function reserveSettings(s: GameState, rules: Rules, say: Say, p: Placed)
       return h("button", { type: "button", class: `cell ${yes ? "" : "closed"}`, dataset: { item: i.id, accept: i.id, keep: String(keep) } }, h("i", { style: { "background-image": `url(${iconUrl(i.id)})` } }), keep ? h("b", {}, `≥${keep}`) : null);
     })),
     h("p", { class: "help" }, say("ui_accepts_hint")),
+    ...storeFlowRows(s, rules, say, p),
     keysHint(),
   ];
 }

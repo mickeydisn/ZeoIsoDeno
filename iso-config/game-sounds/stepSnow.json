@@ -6,6 +6,76 @@
   "format": 1,
   "id": "stepSnow",
   "nom": "Pas dans la neige",
+  "cat": "Jeu 3",
+  "duree": 0.36,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 190,
+     "freq": 850,
+     "taille": 9,
+     "ecart": 0.9,
+     "finir": 0
+    },
+    "att": 0.02,
+    "dec": 0.09
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 700,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "att": 0.02,
+    "dec": 0.08,
+    "gain": -6
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 150,
+     "freq": 1100,
+     "taille": 7,
+     "ecart": 0.9,
+     "finir": 0
+    },
+    "att": 0.015,
+    "dec": 0.06,
+    "debut": 0.085,
+    "gain": -5
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 120,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "stepSnow",
+  "nom": "Pas dans la neige",
   "cat": "Jeu 2",
   "duree": 0.3,
   "graine": 11,
@@ -17,7 +87,7 @@
      "poids": 0.25,
      "claque": 0.05,
      "corps": 350,
-     "chute": 1.0
+     "chute": 1
     },
     "gain": -6
    },
@@ -62,47 +132,6 @@
    }
   ]
  },
- "before": {
-  "format": 1,
-  "id": "pas-neige",
-  "nom": "Pas dans la neige",
-  "cat": "ZeoIso",
-  "duree": 0.34,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "grains",
-    "p": {
-     "genre": "crepit",
-     "densite": 260,
-     "freq": 1700,
-     "taille": 4,
-     "finir": 1
-    },
-    "att": 0.02,
-    "dec": 0.1
-   },
-   {
-    "gen": "bruit",
-    "p": {
-     "couleur": "blanc",
-     "type": "bas",
-     "freq": 2200
-    },
-    "att": 0.02,
-    "dec": 0.09,
-    "gain": -6
-   },
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 60,
-     "poids": 0.3,
-     "claque": 0.05,
-     "corps": 300
-    },
-    "gain": -8
-   }
-  ]
- }
+ "round": 3,
+ "gain": -0.5
 }

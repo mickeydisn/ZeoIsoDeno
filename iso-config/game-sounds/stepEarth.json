@@ -6,6 +6,87 @@
   "format": 1,
   "id": "stepEarth",
   "nom": "Pas sur la terre",
+  "cat": "Jeu 3",
+  "duree": 0.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 480,
+     "q": 0.7,
+     "balaye": -0.5,
+     "largeur": 0
+    },
+    "att": 0.004,
+    "dec": 0.035
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 210,
+     "resonne": 0.16,
+     "durete": 0.15,
+     "casse": 0.3
+    },
+    "gain": -3
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 40,
+     "freq": 900,
+     "taille": 4,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 0.02,
+    "dec": 0.07,
+    "gain": -13
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 800,
+     "q": 0.8,
+     "balaye": -0.4,
+     "largeur": 0
+    },
+    "att": 0.008,
+    "dec": 0.035,
+    "debut": 0.085,
+    "gain": -5
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 120,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "stepEarth",
+  "nom": "Pas sur la terre",
   "cat": "Jeu 2",
   "duree": 0.3,
   "graine": 11,
@@ -17,7 +98,7 @@
      "poids": 0.3,
      "claque": 0.1,
      "corps": 420,
-     "chute": 1.0
+     "chute": 1
     }
    },
    {
@@ -76,45 +157,6 @@
    }
   ]
  },
- "before": {
-  "format": 1,
-  "id": "pas-terre",
-  "nom": "Pas sur la terre",
-  "cat": "ZeoIso",
-  "duree": 0.26,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 70,
-     "poids": 0.3,
-     "claque": 0.15,
-     "corps": 400
-    }
-   },
-   {
-    "gen": "bruit",
-    "p": {
-     "couleur": "brun",
-     "type": "bas",
-     "freq": 1100
-    },
-    "dec": 0.05,
-    "gain": -4
-   },
-   {
-    "gen": "grains",
-    "p": {
-     "genre": "caillou",
-     "densite": 50,
-     "freq": 1500,
-     "taille": 6,
-     "finir": 1
-    },
-    "dec": 0.04,
-    "gain": -16
-   }
-  ]
- }
+ "round": 3,
+ "gain": 2.5
 }

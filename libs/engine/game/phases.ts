@@ -66,7 +66,7 @@ function completed(old: Obj | undefined, add: Obj): Obj {
  * A growing building completed by a later phase: the kinds it adds (by id) and their limits in the tiers (by `upTo`).
  * So a kind that works as a building of a later age is written in the file of that age.
  */
-function grownMore(old: Obj, add: Obj): Obj {
+export function grownMore(old: Obj, add: Obj): Obj {
   const by = (list: unknown, key: string, more: unknown, join: (a: Obj, b: Obj) => Obj): unknown => {
     if (!Array.isArray(more)) return list;
     const out = Array.isArray(list) ? [...list] as Obj[] : [];

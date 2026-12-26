@@ -13,6 +13,8 @@ export class DrawList {
   private wanted = new Map<string, SceneThing>();
   /** id -> the text of the thing as the worker has it. */
   private sent = new Map<string, string>();
+  /** The very object sent: the same one again is not written out to be compared. A thing is replaced, never changed in place. */
+  private last = new Map<string, SceneThing>();
 
   /** All the things of one owner ("ghost", "zone", "bld"...): those of the last call that are not here go. */
   set(owner: string, things: SceneThing[]): void {
@@ -29,6 +31,8 @@ export class DrawList {
   flush(): SceneChange | null {
     const put: SceneThing[] = [], drop: string[] = [];
     for (const [id, thing] of this.wanted) {
+      if (this.last.get(id) === thing) continue;
+      this.last.set(id, thing);
       const text = JSON.stringify(thing);
       if (this.sent.get(id) === text) continue;
       this.sent.set(id, text);
@@ -36,7 +40,7 @@ export class DrawList {
     }
     for (const id of this.sent.keys()) {
       if (this.wanted.has(id)) continue;
-      this.sent.delete(id);
+      this.sent.delete(id), this.last.delete(id);
       drop.push(id);
     }
     if (!put.length && !drop.length) return null;

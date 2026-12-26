@@ -24,7 +24,7 @@ Deno.test("skills: the provider starts with goods", () => {
 });
 
 Deno.test("skills: the builder's hands work faster, the gatherer takes more a gesture", () => {
-  const hut = R.builds.find((b) => b.id === "hut")!;
+  const hut = R.builds.find((b) => b.id === "grow_home1")!;
   const progress = (id: string | null) => {
     let s = id ? chosen(id) : newGame(R);
     for (const st of hut.cost) s.inventory = add(s.inventory, R.items, st.id, st.n).inv;

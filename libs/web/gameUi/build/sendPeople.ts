@@ -29,7 +29,7 @@ const SAID: Record<string, string> = {
 };
 
 /** The feast the town asks before its great work opens (street.ts). */
-function feteRows({ state, rules }: WindowHost): HTMLElement[] {
+export function feteRows({ state, rules }: WindowHost): HTMLElement[] {
   const fete = feteAsked(state, rules);
   if (!fete) return [];
   const row = (...parts: (Node | string)[]) => h("div", { class: "dk-row" }, ...parts);
@@ -75,7 +75,7 @@ export function sendPeopleRows(host: WindowHost, again: () => void): { shown: HT
     // the bar to the next rank, then what comes back
     const spec = town && SPECIALITY[town.biome];
     const gift = village ? [...villageGoods(village, Math.max(1, rank)).flatMap((g) => [icon(g.id), h("b", {}, `${g.n} `)]), h("span", { class: "dk-muted" }, `/ ${Math.round(giftSeconds(rules) / 60)} min`)] : spec ? [icon(spec.item)] : [];
-    out.push(row(h("progress", { attrs: { max: String(step(d)), value: String(Math.min(d.people, step(d))) } }), h("span", {}, ` ${d.people}/${step(d)} `), h("span", { class: "grow" }, ""), ...gift));
+    out.push(row(h("progress", { attrs: { max: String(step(d)), value: String(Math.min(d.people, step(d))) } }), h("span", {}, ` ${d.people}/${step(d)} `), h("span", { class: "grow" }, ""), h("span", { class: "gift" }, ...gift)));
     if (away) out.push(row(h("span", { class: "grow" }, "Ils sont en route."), h("button", { type: "button", onclick: () => host.look(away.x, away.y) }, "Voir 👀")));
     else if (no?.code === "village_rest") out.push(row(h("span", { class: "dk-muted" }, `Ils s'installent : encore ${no.vars!.n} s.`)));
   }

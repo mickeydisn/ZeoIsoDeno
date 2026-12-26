@@ -4,6 +4,90 @@
  "recipe": {
   "format": 1,
   "id": "decouverte",
+  "nom": "Une idée",
+  "cat": "Jeu 3",
+  "duree": 3.2,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "tintement",
+    "p": {
+     "freq": 440,
+     "verre": 0.05,
+     "tenue": 2,
+     "mou": 0.5,
+     "bat": 1
+    },
+    "debut": 0,
+    "gain": -3
+   },
+   {
+    "gen": "tintement",
+    "p": {
+     "freq": 587,
+     "verre": 0.05,
+     "tenue": 2,
+     "mou": 0.5,
+     "bat": 1
+    },
+    "debut": 0.16,
+    "gain": -2
+   },
+   {
+    "gen": "tintement",
+    "p": {
+     "freq": 659,
+     "verre": 0.05,
+     "tenue": 2,
+     "mou": 0.5,
+     "bat": 1
+    },
+    "debut": 0.32,
+    "gain": -3
+   },
+   {
+    "gen": "tintement",
+    "p": {
+     "freq": 880,
+     "verre": 0.05,
+     "tenue": 2.6,
+     "mou": 0.5,
+     "bat": 1
+    },
+    "debut": 0.52,
+    "gain": -3
+   },
+   {
+    "gen": "nappe-chaude",
+    "p": {
+     "freq": 147,
+     "voix": 5,
+     "desaccord": 9,
+     "coupe": 900,
+     "ouvre": 1.4,
+     "lenteur": 2,
+     "creux": 0.2
+    },
+    "att": 0.5,
+    "fin": 1.6,
+    "gain": -9
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.3,
+     "duree": 2.2,
+     "taille": 0.7,
+     "sombre": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "decouverte",
   "nom": "Découverte",
   "cat": "Menus",
   "duree": 2.6,
@@ -69,5 +153,7 @@
     }
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": -4
 }

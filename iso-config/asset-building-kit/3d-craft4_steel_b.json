@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing works, age 4: steel4, tiles from 12",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft4_steel_b_wall_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft4_steel_b_wall_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft4_steel_b_wall_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft4_steel_b_wall_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft4_steel_b_wall_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft4_steel_b_wall_1_2", "keyR": 0, "h": 2 },
+            { "key": "3d-craft4_steel_b_wall_1_3", "keyR": 0, "h": 3 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft4_steel_b_wall_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft4_steel_b_wall_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft4_steel_b_wall_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-craft4_steel_b_wall_2_3", "keyR": 0, "h": 3 }
+          ]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-craft4_steel_b_door_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-craft4_steel_b_door_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-craft4_steel_b_door_0_2", "keyR": 0, "h": 2 },
+            { "key": "3d-craft4_steel_b_door_0_3", "keyR": 0, "h": 3 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "craft4_steel_b" }
+}

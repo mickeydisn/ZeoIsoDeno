@@ -189,7 +189,8 @@ export class Player {
     const open = await this.ask("!!document.querySelector('.i2-tab.on[data-tab=\"build\"]')");
     if (!open) await this.click('[data-tab="build"]');
     await wait(200);
-    await this.click(`[data-cat="${category}"]`);
+    // the tab that holds it, whatever `category` says
+    await this.click(`[data-cat][data-holds~="${id}"]`);
     await wait(150);
     await this.click(`[data-card="${id}"]`);
     await wait(150);

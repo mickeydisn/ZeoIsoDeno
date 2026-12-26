@@ -52,6 +52,8 @@ export class Frames {
   private open_: Frame[] = [];
   /** Where the player left each one. */
   private left = new Map<string, Box>();
+  /** Told when a dialog comes or goes, however it was asked. */
+  changed: (id: string, open: boolean) => void = () => {};
 
   /** `area`: the room between the bars, in the window. */
   constructor(private area: () => Box, private columns: () => [number, number] = () => [0, 0]) {
@@ -92,6 +94,7 @@ export class Frames {
     this.open_.push(frame);
     this.root.append(frame.root);
     this.order();
+    this.changed(id, true);
     return frame;
   }
 
@@ -102,6 +105,7 @@ export class Frames {
     frame.root.remove();
     this.order();
     frame.options.onClose?.();
+    this.changed(id, false);
     return true;
   }
 

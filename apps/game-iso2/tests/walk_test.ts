@@ -45,10 +45,31 @@ Deno.test("a citizen who walks is sent once for each goal, one in its hut is not
   assertEquals(people.things(s, rules, 0, out)[0].label, "man_none_m_stand");
   z.x = 0.4;
   const a = people.things(s, rules, 100, out)[0], b = people.things(s, rules, 200, out)[0];
-  assertEquals([a.label, a.move, a.dir], ["man_none_m_walk", { x: 0.4, y: 0, ms: 400 }, "NE"]);
+  assertEquals([a.label, a.move, a.dir], ["man_none_m_walk", { x: 0.4, y: 0, ms: 288 }, "NE"]);
   assertEquals(b, a);
   assertEquals(people.things(s, rules, 2000, out)[0].label, "man_none_m_stand");
   assertEquals(people.things(s, rules, 2000, () => true), []);
+});
+
+Deno.test("the citizens glide at every speed of the game: no jump, no stop, never far behind", () => {
+  const PACE = 1.8;
+  for (const speed of [1, 2, 4]) {
+    const z = { id: 2, x: 0, y: 0, home: 1, job: null, depot: null, phase: "idle", carry: null, route: [], leg: 0, timer: 0, why: null };
+    const s = { citizens: [z], placed: [], time: 0 } as unknown as GameState, rules = { settings: { citizenSpeed: 1.2 }, builds: [] } as unknown as Rules;
+    const people = new People(), want = PACE * speed / 60;
+    let clock = 0, was = 0, sent = "", sends = 0, most = 0, least = Infinity, late = 0;
+    for (let f = 1; f <= 600; f++) {
+      const now = f * 1000 / 60;
+      if ((clock += speed / 60) >= 0.25 - 1e-9) z.x += PACE * clock, s.time += clock, clock = 0;
+      const thing = people.things(s, rules, now, () => false)[0], x = [...people.places(now)][0].x - 0.5;
+      if (JSON.stringify(thing) !== sent) sent = JSON.stringify(thing), sends++;
+      if (f > 120) most = Math.max(most, x - was), least = Math.min(least, x - was), late = Math.max(late, z.x - x);
+      was = x;
+    }
+    assert(most < want * 1.35 && least > want * 0.65, `x${speed}: a frame moves ${least} to ${most}, ${want} wanted`);
+    assert(late < PACE * speed * 0.4, `x${speed}: ${late} tiles behind`);
+    assert(sends < 100, `x${speed}: sent ${sends} times in 10 s`);
+  }
 });
 
 Deno.test("a game starts on the green: past the snow and the water, and where he was when all is white", () => {

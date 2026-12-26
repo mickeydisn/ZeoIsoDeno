@@ -1,0 +1,93 @@
+{
+ "level": "ambient",
+ "variants": 5,
+ "vary": true,
+ "rate": 16000,
+ "recipe": {
+  "format": 1,
+  "id": "knock",
+  "nom": "Un travail au loin",
+  "cat": "Jeu 3",
+  "duree": 1.8,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 330,
+     "resonne": 0.4,
+     "durete": 0.4,
+     "casse": 0.3
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 350,
+     "resonne": 0.35,
+     "durete": 0.35,
+     "casse": 0.3
+    },
+    "debut": 0.36,
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 320,
+     "resonne": 0.4,
+     "durete": 0.4,
+     "casse": 0.3
+    },
+    "debut": 0.74,
+    "gain": -1
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 700,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "debut": 0.74,
+    "dec": 0.03,
+    "gain": -12
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 200,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 2400,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.45,
+     "duree": 1.5,
+     "taille": 0.85,
+     "sombre": 0.6
+    }
+   }
+  ]
+ },
+ "round": 3,
+ "gain": -3
+}

@@ -8,26 +8,31 @@ import { SoundBank } from "./bank.ts";
 import { type ClipName, LOOP_NAMES, type LoopName } from "./catalog.ts";
 import { compose } from "./compose.ts";
 import { Conductor, LONG_SILENCE, TICK_MS } from "./conductor.ts";
+import { isPiece, type Morceau, piecesFor, planOf } from "./piece.ts";
 import { INTERFACE_SOUNDS, RECIPES, soundFor, type SoundName, type Tone, TUNES } from "./effects.ts";
 import type { Bus, Levels, Synth } from "./engine.ts";
 import { loopLevels, type MachineKind, NOW_AND_THEN } from "./scene.ts";
 import { type Ground, MAX_STEPS, stepTones } from "./steps.ts";
+import { asksOf } from "./tones.ts";
 import { GESTURE_TOOLS, type ToolGesture, toolHead, type ToolTiers } from "./toolHeads.ts";
-import { type Life, muffleHz, NO_LIFE, wildCalls, wildLevels } from "./wild.ts";
+import { type Life, muffleHz, NO_LIFE, SONG, wildCalls, wildLevels } from "./wild.ts";
 
 /** Sounds at the same time, loops included, and at most this many of the same one. */
 export const MAX_SOUNDS = 24;
 export const MAX_SAME = 3;
 /** Each repeated sound is played up to this much higher or lower. */
 const PITCH = 0.04;
+/** And up to this much softer. */
+const VOLUME = 0.18;
 /** Seconds between two "refused" sounds (a held click asks again and again). */
 const ERROR_EVERY = 0.8;
 /** The whole game is never louder than this. */
 export const MASTER_CEILING = 0.8;
 /** The loops that follow the "ambience" volume. */
 const AMBIENT: ReadonlySet<LoopName> = new Set<LoopName>(["wind", "river", "crickets", "rain", "downpour", "storm", "leaves", "insects", "village", "hull", "sail"]);
-/** Seconds the music stays lower after an alert. */
-const DUCK = 6;
+/** Seconds the music stays lower after a sound that matters. */
+const DUCK = 5;
+const IMPORTANT: ReadonlySet<SoundName> = new Set<SoundName>(["alert", "wolf", "research", "bell", "treeFall"]);
 /** At night the music plays this much lower. */
 const NIGHT_MUSIC = 0.45;
 
@@ -60,11 +65,21 @@ export class Sound {
   private tiers: ToolTiers = {};
   private lastDraw = new Map<SoundName, number>();
   private ducked = 0;
+  /** The piece asked for; a newer number forgets the older one. */
+  private asked = 0;
+  private lastPiece = "";
   private readonly music: Conductor;
+
+  /** Where a place of the map is heard, -1 left to 1 right, from its distance in tiles to the player: the view decides. */
+  side: (dx: number, dy: number) => number = () => 0;
+
+  /** How high the place is seen from, 0 on the ground to 1: the ambience gets lower and duller. */
+  high: () => number = () => 0;
 
   constructor(private make: () => Synth | null, private every: Every = everyTimer, private random: () => number = Math.random) {
     this.music = new Conductor(random, compose, LONG_SILENCE);
     this.music.track = (url, ended) => this.synth?.track?.(url, ended);
+    this.music.workshop = (age, night, ended) => this.piece(age, night, ended);
   }
 
   /** To call on the player's first gesture: browsers refuse sound before it. */
@@ -89,8 +104,7 @@ export class Sound {
     if (on) return this.start();
     this.stopTimer?.();
     this.stopTimer = null;
-    this.music.stop();
-    this.synth?.stopMusic();
+    this.quiet();
     this.synth?.layers(null);
     this.synth?.stopSamples();
     this.looping.clear();
@@ -152,22 +166,49 @@ export class Sound {
 
   /** The rocket leaves: its music. */
   launched(): void {
-    if (this.synth && this.air) this.music.launch(this.synth.now());
+    if (!this.synth || !this.air) return;
+    this.quiet();
+    this.music.launch(this.synth.now());
   }
 
-  play(name: SoundName, gain = 1, delay = 0): boolean {
+  /** No more music, whatever plays it. */
+  private quiet(): void {
+    this.asked++;
+    this.music.stop();
+    this.synth?.stopMusic();
+  }
+
+  /** A piece of the Sound Workshop (morceau-*.json) for this age and this hour: its notes are computed, then it plays. */
+  private piece(age: number, night: boolean, ended: (failed?: boolean) => void): boolean {
+    const { synth } = this, files = this.bank.files, all = Object.values(files).filter(isPiece) as Morceau[];
+    if (!synth?.piece || !all.length) return false;
+    let mine = piecesFor(all, age, this.weather === "rain" ? "pluie" : night ? "nuit" : "jour");
+    if (mine.length > 1) mine = mine.filter((p) => p.id !== this.lastPiece);
+    if (!mine.length) return false;
+    const p = mine[Math.floor(this.random() * mine.length) % mine.length], plan = planOf(p, Math.floor(this.random() * 1e6)), turn = ++this.asked;
+    this.lastPiece = p.id;
+    void this.bank.tones(asksOf(plan, files, synth.rate ?? 44100)).then((tones) => {
+      if (turn === this.asked) synth.piece!(plan, tones, files, ended);
+    }).catch((e) => {
+      console.warn(`Music "${p.nom}" not played:`, e);
+      ended(true);
+    });
+    return true;
+  }
+
+  play(name: SoundName, gain = 1, delay = 0, pan = 0): boolean {
     const bus: Bus = INTERFACE_SOUNDS.has(name) ? "interface" : "effects";
     if (!this.synth || !this.heard(bus) || gain <= 0) return false;
     // the countdown is five draws of one bip: it is scheduled at once, so it is not held to three
     const bip = delay ? RECIPES[name].map((t) => ({ ...t, at: (t.at ?? 0) + delay })) : RECIPES[name];
-    return this.shot(name, bip, bus, gain, delay);
+    return this.shot(name, bip, bus, gain, delay, undefined, 1, pan);
   }
 
   /** A footstep on `ground`; `gain` small for the citizens. */
-  step(ground: Ground, gain = 1): boolean {
+  step(ground: Ground, gain = 1, pan = 0): boolean {
     if (!this.synth || !this.heard("effects") || gain <= 0 || this.stepping >= MAX_STEPS) return false;
     const name = `step${ground[0].toUpperCase()}${ground.slice(1)}` as SoundName;
-    if (!this.shot(name, stepTones(ground, this.random()), "effects", gain, 0, () => this.stepping--)) return false;
+    if (!this.shot(name, stepTones(ground, this.random()), "effects", gain, 0, () => this.stepping--, 1, pan)) return false;
     this.stepping++;
     return true;
   }
@@ -189,7 +230,7 @@ export class Sound {
     }
     for (const n of names) this.play(n);
     for (const n of names) if (n in GESTURE_TOOLS) this.head(n as ToolGesture);
-    if (names.has("alert") && this.synth) this.duck(now + DUCK);
+    if ([...names].some((n) => IMPORTANT.has(n)) && this.synth) this.duck(now + DUCK);
   }
 
   /** The tool on top of the body of the gesture. */
@@ -198,14 +239,14 @@ export class Sound {
     if (head && this.heard("effects") && this.bank.get(head.name)) this.shot(head.name, [], "effects", 1, 0, undefined, head.pitch);
   }
 
-  /** The music plays lower until `until`, so an alert is heard. */
+  /** The music plays lower until `until`, so what matters is heard. */
   private duck(until: number): void {
     this.ducked = until;
     this.apply();
   }
 
   /** The rendered sound if it is there, its bip otherwise; refused when too many are already heard. */
-  private shot(name: SoundName, tones: readonly Tone[], bus: Bus, gain: number, delay: number, ended: () => void = () => {}, tune = 1): boolean {
+  private shot(name: SoundName, tones: readonly Tone[], bus: Bus, gain: number, delay: number, ended: () => void = () => {}, tune = 1, pan = 0): boolean {
     const clip = this.bank.get(name), same = this.counts.get(name) ?? 0;
     let total = this.looping.size;
     for (const n of this.counts.values()) total += n;
@@ -215,7 +256,7 @@ export class Sound {
       this.counts.set(name, this.counts.get(name)! - 1);
       ended();
     };
-    const volume = Math.min(1, gain);
+    const volume = Math.min(1, gain) * (TUNES.has(name) ? 1 : 1 - VOLUME * this.random());
     if (!clip) this.synth.tones(tones, bus, volume, done);
     else {
       const pitch = TUNES.has(name) ? 1 : 1 + (this.random() * 2 - 1) * PITCH;
@@ -224,28 +265,30 @@ export class Sound {
       let draw = Math.floor(this.random() * count);
       if (draw === last) draw = (draw + 1) % count;
       this.lastDraw.set(name, draw);
-      this.synth.sample(clip, draw, bus, volume, pitch * tune, delay, done);
+      this.synth.sample(clip, draw, bus, volume, pitch * tune, delay, done, pan);
     }
     return true;
   }
 
-  /** Every 25 ms while in the world: the music's next notes and the ambience. */
+  /** Four times a second while in the world: the music's next notes and the ambience. */
   tick(): void {
     const synth = this.synth;
     if (!synth) return;
-    const now = synth.now(), dt = Math.min(0.2, Math.max(0, now - this.last));
+    const now = synth.now(), dt = Math.min(0.6, Math.max(0, now - this.last));
     this.last = now;
     if (this.heard("music")) this.music.tick(now, (note, at) => synth.note(note, at));
+    synth.pieceTick?.();
     const mix = ambienceMix(this.place, this.weather, this.night);
     const on = this.heard("ambience");
     const has = (n: ClipName) => !!this.bank.get(n);
     // the old noise layers only for what is not rendered yet
-    synth.layers(on ? { wind: has("wind") ? 0 : mix.wind, river: has("river") ? 0 : mix.river, rain: has("rain") ? 0 : mix.rain } : null);
+    const bare = !(has("wind") && has("river") && has("rain"));
+    synth.layers(on && bare ? { wind: has("wind") ? 0 : mix.wind, river: has("river") ? 0 : mix.river, rain: has("rain") ? 0 : mix.rain } : null);
     if (this.ducked && now >= this.ducked) this.duck(0);
     const weather = loopLevels(mix, this.power, this.near), wild = wildLevels(mix, this.life, this.night, now);
     this.loops(synth, { ...weather, ...wild, wind: (weather.wind ?? 0) * (mix.wind ? (wild.wind ?? 0) / mix.wind : 0) });
     synth.muffle?.(muffleHz(this.life.height));
-    if (on) for (const c of wildCalls(this.life, this.night, dt, this.random)) if (this.bank.get(c.name)) this.shot(c.name as SoundName, [], "ambience", c.gain, 0);
+    if (on) for (const c of wildCalls(this.life, this.night, dt, this.random)) if (this.bank.get(c.name)) this.shot(c.name as SoundName, [], "ambience", c.gain, 0, undefined, 1, this.random() * 1.6 - 0.8);
     if (on) for (const s of smallSounds(mix, dt, this.random)) this.ambientSound(s.kind, s.tones);
     for (const [kind, rate] of Object.entries(NOW_AND_THEN) as [keyof typeof NOW_AND_THEN, number][]) {
       const near = this.near[kind] ?? 0;
@@ -272,7 +315,7 @@ export class Sound {
     const name: SoundName = kind === "birds" ? "bird" : kind === "thunder" ? (this.random() < 0.3 ? "thunderNear" : "thunderFar") : "workshop";
     if (kind === "birds" || kind === "thunder") {
       const clip = this.bank.get(name);
-      if (clip) return void this.shot(name, tones, "ambience", 1, 0);
+      if (clip) return void this.shot(name, tones, "ambience", kind === "birds" ? (0.3 + 0.5 * this.random()) * SONG[this.life.season ?? 1] : 1, 0, undefined, 1, this.random() * 1.6 - 0.8);
     }
     this.synth?.tones(tones, "ambience", 1, () => {});
   }
@@ -292,10 +335,7 @@ export class Sound {
     const duck = this.ducked ? 0.4 : 1;
     const l = { ...this.levels, music: this.levels.music * (1 - NIGHT_MUSIC * this.night) * duck };
     this.synth.volumes(l, this.muted ? 0 : MASTER_CEILING);
-    if (!this.heard("music")) {
-      this.music.stop();
-      this.synth.stopMusic();
-    }
+    if (!this.heard("music")) this.quiet();
     if (!this.heard("ambience")) this.synth.layers(null);
   }
 }

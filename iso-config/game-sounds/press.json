@@ -1,7 +1,107 @@
 {
  "level": "machine",
- "variants": 1,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "presse",
+  "nom": "Presse",
+  "cat": "Jeu 3",
+  "duree": 7.2,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 90,
+     "poids": 0.4,
+     "claque": 0.3,
+     "corps": 420,
+     "chute": 1
+    },
+    "rep": 2.4,
+    "alea": 0.04,
+    "duree": 1.1,
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 210,
+     "resonne": 0.5,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "rep": 2.4,
+    "alea": 0.04,
+    "duree": 1.2,
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 180,
+     "resonne": 0.6,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "rep": 2.4,
+    "alea": 0.04,
+    "duree": 1,
+    "gain": -2
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1500,
+     "q": 0.8,
+     "balaye": -0.8,
+     "largeur": 0
+    },
+    "debut": 0.9,
+    "rep": 2.4,
+    "alea": 0.05,
+    "duree": 0.9,
+    "att": 0.08,
+    "dec": 0.25,
+    "gain": -7
+   },
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 11,
+     "corps": 260,
+     "charge": 0.2,
+     "usure": 0.2,
+     "siffle": 0
+    },
+    "gain": -9
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 80,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "presse",
   "nom": "Presse à vapeur",
@@ -69,5 +169,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": 2.5
 }

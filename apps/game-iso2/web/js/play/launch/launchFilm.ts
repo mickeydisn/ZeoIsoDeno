@@ -47,6 +47,10 @@ export class LaunchFilm {
 
   constructor(private host: HTMLElement, private view: FilmView, private now: () => number = () => performance.now()) {}
 
+  get playing(): boolean {
+    return this.stand !== null;
+  }
+
   /** Every frame, with the state of the game played (null: none). */
   frame(s: GameState | null, rules: Rules | null): void {
     const time = s && rules?.launch ? filmTime(s.launch, !!s.ended, this.time, rules.launch.seconds, this.now()) : null;

@@ -4,7 +4,7 @@
  */
 import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import type { IsoView } from "@iso-engine/iso/view.ts";
-import { turnPoint } from "@iso-engine/iso/turn.ts";
+import { turnedName, turnPoint } from "@iso-engine/iso/turn.ts";
 import type { LandChange, SceneChange } from "@iso-game/protocol/scene.ts";
 import type { SceneEffects as EffectsWanted, SceneStats, SceneToPage } from "@iso-game/protocol/sceneMessages.ts";
 import { Atlas } from "./atlas.ts";
@@ -17,13 +17,18 @@ import { darkOf, MoodPass } from "./mood.ts";
 import { SceneList } from "./sceneList.ts";
 import { SceneScreen } from "./screen.ts";
 import type { SceneSheets } from "./sheets.ts";
-import { SpritePass } from "./spritePass.ts";
+import { onWay, SpritePass } from "./spritePass.ts";
+import { StillGround } from "./stillGround.ts";
 import { TurnAnim } from "./turnAnim.ts";
 
 /** Behind the land (nothing is ever seen there but the first moments). */
 const EMPTY = "#22303a";
 /** Milliseconds the signs take to come back after a turn. */
 const SIGNS_BACK_MS = 120;
+/** Milliseconds between two looks at the pieces that move off the screen. */
+const LOOK_AWAY = 100;
+/** Seconds a picture counts for after a rest: a fade goes on from where it was. */
+const LONG = 0.1, SHORT = 1 / 30;
 
 type Layer = "ground" | "sprites" | "items" | "marks" | "night";
 
@@ -32,6 +37,7 @@ export class SceneDrawer {
   readonly list: SceneList;
   private ctx: OffscreenCanvasRenderingContext2D;
   private ground: GroundPictures;
+  private still: StillGround;
   private sprites: SpritePass;
   /** The pieces of the ground pictures, side by side. */
   private pieces = new Atlas(Infinity);
@@ -54,8 +60,17 @@ export class SceneDrawer {
   /** A turn is over, its picture is on the screen. */
   onTurned: (turn: number) => void = () => {};
   private ratio = 1;
-  private dirty = true;
+  /** When the next picture is wanted (ms): 0 as soon as may be, Infinity never while nothing changes. */
+  private at = 0;
   private last = 0;
+  /** The last picture asked for one more at once. */
+  private followed = false;
+  /** The screen of the last picture. */
+  private screen: SceneScreen | null = null;
+  private rest = false;
+  private pace = 0;
+  /** Milliseconds of all the pictures since the last `stats`. */
+  private whole = 0;
   private spent: Record<Layer, number> = { ground: 0, sprites: 0, items: 0, marks: 0, night: 0 };
   private pictures = 0;
 
@@ -66,12 +81,13 @@ export class SceneDrawer {
       changed: (x, y, shape) => {
         this.ground.tileChanged(x, y, shape);
         if (shape) this.sprites.shapeChanged();
-        this.dirty = true;
+        this.at = 0;
       },
     });
     this.land.terraced = cartoon;
     this.ground = new GroundPictures(this.land, (ctx, label, px, py) => this.paintLabel(ctx, label, px, py), cartoon);
     this.ground.onScale = (q) => this.pieces.begin(q, performance.now());
+    this.still = new StillGround(this.ground, EMPTY);
     this.sprites = new SpritePass(this.land, this.ground, sheets);
     this.items = new ItemPass(this.land, sheets);
     this.marks = new Marks(this.land, sheets);
@@ -83,7 +99,7 @@ export class SceneDrawer {
     this.canvas.width = Math.max(1, Math.round(w * ratio));
     this.canvas.height = Math.max(1, Math.round(h * ratio));
     this.ratio = ratio;
-    this.dirty = true;
+    this.at = 0;
   }
   /** `calm`: the player wants no moves on the screen. */
   look(view: IsoView & { player?: string; calm?: boolean }): void {
@@ -94,13 +110,13 @@ export class SceneDrawer {
     this.view = turn ? { ...view, x, y, turn: 0 } : view;
     this.land.unknown = view.z;
     this.player = view.player;
-    this.dirty = true;
+    this.at = 0;
   }
   /** A quarter turn: the same land and the same things, seen from another side. */
   private turnTo(turn: number, move: boolean): void {
     if (move && this.shown) {
       // the picture of before, without the player: never shown as it is, the turning one takes its place at once
-      this.bare = true, this.dirty = true;
+      this.bare = true, this.at = 0;
       this.frame(performance.now());
       this.bare = false;
       const way = (turn - this.turn + 4) % 4;
@@ -112,6 +128,8 @@ export class SceneDrawer {
     this.back = null;
     this.turn = turn;
     this.land.setTurn(turn);
+    this.sheets.turned();
+    this.sheets.expect(this.land.names());
     this.ground.reset();
     this.list.setTurn(turn);
     this.sprites.shapeChanged();
@@ -119,47 +137,78 @@ export class SceneDrawer {
     this.ground.rush = true;
   }
   change(change: SceneChange, now: number): void {
-    this.list.apply(change, now);
-    this.dirty = true;
+    const { ground, list } = this, { version } = ground;
+    const ids = [...change.drop ?? [], ...(change.put ?? []).map((t) => t.id)], before = ids.some((id) => this.shows(id));
+    list.apply(change, now);
+    for (const { id } of change.put ?? []) {
+      // as the view shows it
+      const t = list.marks.get(id);
+      if (t?.shape === "growth") this.sheets.bring(t.to.flatMap((tile) => tile.items.map((i) => i.key)));
+    }
+    // sprites that stay off the screen ask for no picture
+    if (before || change.mood || change.items || ground.version !== version || ids.some((id) => this.shows(id))) this.at = 0;
+  }
+  /** Is this thing of the list on the screen, now or on its way? A mark always is. */
+  private shows(id: string): boolean {
+    const t = this.list.sprites.get(id);
+    return t ? !this.screen || onWay(this.screen, t.s) : this.list.marks.has(id);
+  }
+  /** Pictures a second at most (0: all of them); `rest`: a pause, what moves by itself stands still. */
+  setPace(fps: number, rest: boolean): void {
+    if (this.rest && !rest) this.at = 0;
+    this.pace = fps, this.rest = rest;
   }
   useEffects(wanted: EffectsWanted): void {
     this.effects ??= new SceneEffects(this.tellEffects);
     this.effects.set(wanted);
-    this.dirty = true;
+    this.at = 0;
   }
   /** Another land: its squares are asked again, from the new one. */
   newLand(): void {
     this.turning.stop();
     this.shown = false;
     this.land.reset();
+    this.sheets.turned();
     this.ground.reset();
     this.sprites.shapeChanged();
-    this.dirty = true;
+    this.at = 0;
   }
   changeLand(change: LandChange): void {
     this.land.apply(change);
+    if (change.things) this.sheets.expect(new Set(change.things.flatMap((o) => o.things.map((t) => turnedName(this.turn, t.key)))));
   }
   sheetsLoaded(): void {
     this.ground.sheetsLoaded();
     this.items.sheetsLoaded();
-    this.dirty = true;
+    this.at = 0;
+  }
+
+  /** The time (ms) the next picture is wanted, Infinity: the last one is right until something changes. */
+  get next(): number {
+    return Math.min(this.at, this.rest ? Infinity : this.effects?.next ?? Infinity);
   }
 
   /** Draws when needed; false when the last picture is still right. */
   frame(now: number): boolean {
-    if (!this.dirty) return this.effectsOnly(now);
-    const { list, spent } = this, page = this.ctx, fx = this.effects?.begin(this.canvas.width, this.canvas.height), ctx = fx ?? page, dt = Math.min(0.1, (now - this.last) / 1000);
+    const start = performance.now(), drew = this.at <= now ? this.draw(now) : !this.rest && this.effectsOnly(now);
+    this.whole += performance.now() - start;
+    return drew;
+  }
+
+  private draw(now: number): true {
+    const { list, spent } = this, page = this.ctx, fx = this.effects?.begin(this.canvas.width, this.canvas.height), ctx = fx ?? page, gap = (now - this.last) / 1000, dt = gap > LONG ? SHORT : gap;
+    // slower than the loop asked for, when the two pictures followed each other: for the governor of the effects
+    const wait = this.followed ? now - this.last - (this.pace ? Math.max(0, 1000 / this.pace - 1000 / 60) : 0) : undefined;
     this.last = now;
     const screen = new SceneScreen(this.view, this.canvas.width, this.canvas.height, this.ratio);
+    this.screen = screen;
     let t = performance.now();
     const lap = (layer: Layer) => {
       const end = performance.now();
       spent[layer] += end - t;
       t = end;
     };
-    ctx.fillStyle = EMPTY;
-    ctx.fillRect(0, 0, screen.w, screen.h);
-    let more = this.ground.draw(ctx, screen);
+    let more = this.still.draw(ctx, screen);
     lap("ground");
     // in a turn, nothing that speaks of the mouse or stands over the world is part of the pictures
     const turning = this.bare || this.turning.running, ground = () => turning ? [...list.marks.values()].filter((m) => m.id !== "aim") : list.marks.values();
@@ -174,7 +223,7 @@ export class SceneDrawer {
     lap("sprites");
     this.mood.draw(ctx, screen, list.mood, now, this.sprites.glows);
     lap("night");
-    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light }, now);
+    if (fx) this.effects!.end(page, { screen, land: this.land, mood: list.mood, lamps: this.mood.light }, now, wait);
     if (!turning) this.signs(page, screen, now);
     lap("marks");
     this.pictures++;
@@ -186,7 +235,10 @@ export class SceneDrawer {
       more = true;
       if (!this.turning.running) this.back = now, this.onTurned(this.turn);
     }
-    this.dirty = more || this.back !== null || this.sprites.moving || this.items.moving || this.marks.moving || this.mood.moving;
+    // in a pause a step begun is still ended
+    const goes = more || this.back !== null || this.sprites.moving, moves = !this.rest && (this.items.moving || this.marks.moving || this.mood.moving);
+    this.followed = goes || moves;
+    this.at = this.followed ? 0 : this.rest ? Infinity : Math.min(this.sprites.wakeAt, this.items.away ? now + LOOK_AWAY : Infinity);
     return true;
   }
 
@@ -239,12 +291,13 @@ export class SceneDrawer {
       drawn: this.sprites.drawn + this.items.drawn,
       baked: this.ground.baked,
       sheets: this.sheets.count,
-      sheetMB: Math.round((this.sheets.bytes + this.sprites.atlas.bytes + this.pieces.bytes) / 1e6),
+      sheetMB: Math.round((this.sheets.bytes + this.sheets.cellBytes + this.sprites.atlas.bytes + this.pieces.bytes) / 1e6),
       effects: this.effects?.pictures ? Math.round(this.effects.spent / this.effects.pictures * 100) / 100 : 0,
-      groundMB: Math.round(this.ground.bytes / 1e6),
+      groundMB: Math.round((this.ground.bytes + this.still.bytes) / 1e6),
+      spent: Math.round(this.whole * 100) / 100,
     };
     if (this.effects) this.effects.spent = this.effects.pictures = 0;
-    this.pictures = this.ground.baked = 0;
+    this.pictures = this.ground.baked = this.whole = 0;
     for (const l of Object.keys(this.spent) as Layer[]) this.spent[l] = 0;
     return s;
   }

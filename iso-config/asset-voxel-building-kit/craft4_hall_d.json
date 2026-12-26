@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "crafts",
+  "style": "lowpoly",
+  "description": "Growing works, age 4: hall4, tiles from 36",
+  "palette": {},
+  "params": {
+    "kind": "hall4",
+    "from": 36,
+    "count": 12
+  }
+}

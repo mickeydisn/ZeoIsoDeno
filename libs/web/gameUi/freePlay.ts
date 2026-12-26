@@ -40,6 +40,7 @@ export function freeRules(base: Rules): Rules {
     u.cost = [];
     delete u.effects.fed; // no hunger
     delete u.needsBuilds;
+    delete u.needsAny;
     delete u.auto; // milestones are researched like the others
   }
   return rules;

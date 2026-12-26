@@ -12,8 +12,7 @@
  * the static route matches every path under <mount>/.
  */
 import { Application, type Context, Router, send } from "https://deno.land/x/oak/mod.ts";
-import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
-import * as esbuild from "npm:esbuild@0.20.2";
+import { bundle, serveBundle } from "./bundle.ts";
 import { configStoreRouter } from "./config/index.ts";
 
 /** Absolute path of a file or folder, relative to the calling module. */
@@ -24,16 +23,9 @@ export function pathFrom(moduleUrl: string, rel: string): string {
 /** libs/web: the shared browser files. */
 export const LIB_WEB_DIR = pathFrom(import.meta.url, "../web");
 
-/** Bundles one browser entry point (and its imports) into an ES module. */
+/** Bundles one browser entry point (and its imports) into an ES module (cached, see bundle.ts). */
 export async function bundleTs(entry: string): Promise<string> {
-  const result = await esbuild.build({
-    plugins: [...denoPlugins()],
-    entryPoints: [entry.replace(/^([A-Za-z]:)/, "file:///$1").replaceAll("\\", "/")],
-    write: false,
-    bundle: true,
-    format: "esm",
-  });
-  return result.outputFiles[0].text;
+  return (await bundle(entry)).code;
 }
 
 /** Sends `rel` from `root`: bundled if it is a .ts file, as is otherwise. */
@@ -45,9 +37,7 @@ async function sendFile(ctx: Context, root: string, rel: string, label: string):
   }
   if (file.endsWith(".ts")) {
     try {
-      ctx.response.headers.set("Content-Type", "application/javascript");
-      ctx.response.body = await bundleTs(`${root}/${file}`);
-      ctx.response.status = 200;
+      await serveBundle(ctx, `${root}/${file}`);
     } catch (error) {
       console.error(`${label} TS build error:`, error);
       ctx.response.status = 500;

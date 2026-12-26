@@ -1,0 +1,68 @@
+{
+ "level": "music",
+ "rate": 16000,
+ "note": 57,
+ "stereo": true,
+ "recipe": {
+  "format": 1,
+  "id": "ins-nappe-chaude",
+  "nom": "Nappe chaude",
+  "cat": "Instruments",
+  "note": "La grande nappe douce de tous les morceaux.",
+  "duree": 9.5,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "nappe-chaude",
+    "p": {
+     "freq": 220,
+     "voix": 6,
+     "desaccord": 12,
+     "coupe": 1000,
+     "ouvre": 1.7,
+     "lenteur": 8,
+     "creux": 0.35
+    }
+   },
+   {
+    "gen": "nappe-chaude",
+    "p": {
+     "freq": 110,
+     "voix": 3,
+     "desaccord": 7,
+     "coupe": 320,
+     "ouvre": 0.8,
+     "lenteur": 11,
+     "creux": 0.8
+    },
+    "gain": -9
+   }
+  ],
+  "fx": [
+   {
+    "fx": "ensemble",
+    "p": {
+     "dose": 0.45,
+     "lenteur": 4
+    }
+   },
+   {
+    "fx": "bande",
+    "p": {
+     "chaleur": 0.35,
+     "pleure": 0.3,
+     "sombre": 0.2
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 6,
+     "sombre": 0.6,
+     "dose": 0.3
+    }
+   }
+  ]
+ }
+}

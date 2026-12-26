@@ -25,8 +25,8 @@
   const hote = globalThis.claude && typeof globalThis.claude.use === "function" ? globalThis.claude : null;
 
   /* ---------- dessins ---------- */
-  const COULEURS = { "Mes sons": "#e2a53a", Gestes: "#d9925f", Menus: "#8fb0e6", Machines: "#c3bda9", Nature: "#8fbf6a", Film: "#d58aa0", "Rétro": "#e6cf5a" };
-  const ICONES = { "Mes sons": "M8 13.5 2.8 8.4a3.2 3.2 0 0 1 4.6-4.5l.6.6.6-.6a3.2 3.2 0 0 1 4.6 4.5z", Gestes: "M3 14 9.5 7.5M7 3.5c3-2 5.5-1 7 1.5l-3.2 3.2L7 4.5z", Menus: "M2.5 3h11v10h-11zM5 6h6M5 9h4", Machines: "M8 5.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4", Nature: "M13.5 2.5C6 2.5 3 6 3 10c0 1 .3 2 .8 2.8C8 13 13.5 11 13.5 2.5zM2.5 14 8 8", Film: "M2 4h12v8H2zM5 4v8M11 4v8M2 8h3M11 8h3", "Rétro": "M4.5 5h7a3 3 0 0 1 3 3.5c-.3 3-2.5 3.5-4 1.5h-5c-1.5 2-3.700 1.5-4-1.5a3 3 0 0 1 3-3.5zM5.5 6.800v2.400M4.300 8h2.400M10.800 8h.1",
+  const COULEURS = { "Mes sons": "#e2a53a", Gestes: "#d9925f", Menus: "#8fb0e6", Machines: "#c3bda9", Nature: "#8fbf6a", Film: "#d58aa0", "Rétro": "#e6cf5a", Instruments: "#b79be0", "Dans le jeu": "#7fc2b4" };
+  const ICONES = { Instruments: "M6 12.500V3.500l7-1.500v9M6 12.500a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM13 11a2 2 0 1 1-4 0 2 2 0 0 1 4 0z", "Dans le jeu": "M2 12.500 8 9l6 3.500L8 16zM4.500 8 8 6l3.500 2M8 1v5", "Mes sons": "M8 13.5 2.8 8.4a3.2 3.2 0 0 1 4.6-4.5l.6.6.6-.6a3.2 3.2 0 0 1 4.6 4.5z", Gestes: "M3 14 9.5 7.5M7 3.5c3-2 5.5-1 7 1.5l-3.2 3.2L7 4.5z", Menus: "M2.5 3h11v10h-11zM5 6h6M5 9h4", Machines: "M8 5.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4", Nature: "M13.5 2.5C6 2.5 3 6 3 10c0 1 .3 2 .8 2.8C8 13 13.5 11 13.5 2.5zM2.5 14 8 8", Film: "M2 4h12v8H2zM5 4v8M11 4v8M2 8h3M11 8h3", "Rétro": "M4.5 5h7a3 3 0 0 1 3 3.5c-.3 3-2.5 3.5-4 1.5h-5c-1.5 2-3.700 1.5-4-1.5a3 3 0 0 1 3-3.5zM5.5 6.800v2.400M4.300 8h2.400M10.800 8h.1",
     mots: "M3 13l1-3 7-7 2 2-7 7zM9.5 4.5l2 2", micro: "M8 1.5a2 2 0 0 1 2 2v4a2 2 0 0 1-4 0v-4a2 2 0 0 1 2-2zM3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5", de: "M3 3h10v10H3zM5.800 5.800h.1M10.200 10.200h.1M8 8h.1", eclat: "M8 1.5l1.600 4.900L14.5 8l-4.900 1.600L8 14.5 6.400 9.600 1.5 8l4.900-1.600z", retour: "M6 3 2.5 6.5 6 10M2.5 6.5H10a3.5 3.5 0 0 1 0 7H7", avant: "M10 3l3.5 3.5L10 10M13.5 6.5H6a3.5 3.5 0 0 0 0 7h3", coeur: "M8 2v8M4.5 7 8 10.5 11.5 7M2.5 13.5h11", garder: "M4 2h8v12l-4-3-4 3z" };
   const svg = (vue, classe, ...traits) => { const n = "http://www.w3.org/2000/svg", v = document.createElementNS(n, "svg"); v.setAttribute("viewBox", vue); v.setAttribute("aria-hidden", "true"); v.setAttribute("class", classe); for (const t of traits) { const p = document.createElementNS(n, "path"); for (const [k, x] of Object.entries(t)) p.setAttribute(k, x); v.append(p); } return v; };
   const icone = (nom) => svg("0 0 16 16", "ico", { d: ICONES[nom], fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" });
@@ -46,6 +46,9 @@
   };
   let scenes = new Map(Object.entries(lire("scenes", {})));
   const tous = () => new Map([...base, ...miens]);
+  // les sons et les instruments du jeu (iso-config/game-sounds), donnés par la page musique (jeu.ts)
+  const jeu = new Map();
+  let avantDuJeu = null;
   const attente = new Set(lire("attente", []));
   let db = null;
   const noter = () => { ecrire("sons", { ...lire("sons", {}), ...Object.fromEntries([...miens].filter(([id]) => !incomplets.has(id))) }); const g = lire("sons", {}); for (const id of Object.keys(g)) if (!miens.has(id)) delete g[id]; ecrire("sons", g); ecrire("scenes", Object.fromEntries(scenes)); ecrire("attente", [...attente]); };
@@ -362,6 +365,7 @@
   };
   const dessinerListe = () => {
     const q = $("cherche").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), t = [...tous().values()], cats = [...new Set(SONS_DEPART.map((s) => s.cat))];
+    cats.unshift(...new Set([...jeu.values()].map((x) => x.cat)));
     if (miens.size) cats.unshift("Mes sons");
     if (!cats.includes(cat)) cat = "Gestes";
     $("cats").replaceChildren(...cats.map((c) => h("button", { "aria-pressed": String(!q && c === cat), onclick: () => { cat = c; ecrire("cat", c); $("cherche").value = ""; dessinerListe(); $("liste").scrollLeft = 0; }, style: `--c:${COULEURS[c]}` }, icone(c), c)));
@@ -377,7 +381,16 @@
     $("titre").textContent = r.nom; $("badge").textContent = sale ? "modifié" : miens.has(r.id) ? "à moi" : "de départ"; $("badge").className = "badge " + (sale ? "or" : miens.has(r.id) ? "ok" : "");
     $("note").textContent = r.couches.map((c) => A.lister("gen").find((g) => g.id === c.gen).nom.toLowerCase()).join(" + "); $("annuler").disabled = ici <= 0; $("refaire").disabled = ici >= histo.length - 1;
   };
-  const dessinerSon = () => { entete(); dessinerRapides(); dessinerInsp(); };
+  const dessinerSon = () => { dessinerJeu(); entete(); dessinerRapides(); dessinerInsp(); };
+  /** Pour un son du jeu : l'enregistrer dans le jeu, et entendre celui d'avant. */
+  const dessinerJeu = () => {
+    const x = jeu.get(r.id); $("mettre").hidden = !x || onglet !== "sons"; $("avantJeu").hidden = !(x && x.avant) || onglet !== "sons";
+  };
+  const mettre = async () => {
+    const x = jeu.get(r.id); if (!x || !avantDuJeu) return;
+    try { await avantDuJeu(x.fichier, copie(r)); base.set(r.id, copie(r)); propre = JSON.stringify(r); entete(); dire("Enregistré dans le jeu : recharge le jeu pour l'entendre"); }
+    catch (e) { dire("Pas enregistré : " + (e && e.message ? e.message : e)); }
+  };
   const charger = (s) => { if (incomplets.has(s.id)) dire("Ce son utilise un vrai enregistrement resté sur l'autre appareil"); r = copie(s); propre = JSON.stringify(r); histo = [propre]; ici = 0; seule = -1; $("boucler").checked = r.boucle; $("lecture").textContent = ""; ecrire("brouillon", r); reglerLive(); dessinerSon(); [...$("liste").children].forEach((b) => b.removeAttribute("aria-current")); dessinerListeCourant(); demander(false, 0); };
   const dessinerListeCourant = () => { const g = $("liste").scrollLeft; dessinerListe(); $("liste").scrollLeft = g; };
 
@@ -600,16 +613,18 @@ ${modele ? "Voici le son à modifier, garde ce qui n'est pas concerné :\n" + JS
   for (const [id, n] of [["decrire", "mots"], ["importer", "micro"], ["tirage", "de"], ["surprise", "eclat"], ["annuler", "retour"], ["refaire", "avant"], ["exporter", "coeur"], ["garder", "garder"]]) $(id).prepend(icone(n));
 
   /* ---------- onglets et départ ---------- */
+  const ONGLETS = ["sons", "musique", "scene", "brancher"];
   const allerOnglet = (o) => {
     if (o !== onglet && ac) arreter();
-    onglet = o; for (const k of ["sons", "scene", "brancher"]) $("vue-" + k).hidden = k !== o;
+    onglet = o; for (const k of ONGLETS) $("vue-" + k).hidden = k !== o;
     document.querySelectorAll("[data-onglet]").forEach((b) => (b.dataset.onglet === o ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
-    document.body.classList.toggle("fixe", o === "sons"); $("barre").hidden = o === "brancher"; $("garder").hidden = o === "scene"; $("boucler").parentElement.hidden = o === "scene";
-    if (o === "scene") dessinerScene(); else if (o === "brancher") dessinerBrancher(); else peindre();
+    document.body.classList.toggle("fixe", o === "sons" || o === "musique"); $("barre").hidden = o === "brancher" || o === "musique"; dessinerJeu(); $("garder").hidden = o === "scene"; $("boucler").parentElement.hidden = o === "scene";
+    if (o === "scene") dessinerScene(); else if (o === "brancher") dessinerBrancher(); else if (o === "sons") peindre();
+    dispatchEvent(new CustomEvent("atelier-onglet", { detail: o }));
     scrollTo(0, 0);
   };
   document.querySelectorAll("[data-onglet]").forEach((b) => { b.onclick = () => { location.hash = b.dataset.onglet; allerOnglet(b.dataset.onglet); }; });
-  addEventListener("hashchange", () => { const o = location.hash.slice(1); if (["sons", "scene", "brancher"].includes(o) && o !== onglet) allerOnglet(o); });
+  addEventListener("hashchange", () => { const o = location.hash.slice(1); if (ONGLETS.includes(o) && o !== onglet) allerOnglet(o); });
   const taille = new ResizeObserver(() => peindre()); taille.observe($("spectre"));
   const chaud = globalThis.claude && globalThis.claude.hot;
   const demarrer = (d) => {
@@ -617,7 +632,21 @@ ${modele ? "Voici le son à modifier, garde ce qui n'est pas concerné :\n" + JS
     const b = A.valider(lire("brouillon", null)); if (b.ok) r = b.recette;
     if (d && d.r) { const v = A.valider(d.r); if (v.ok) r = v.recette; if (d.scene) scene = d.scene; }
     propre = JSON.stringify(tous().get(r.id) || null); histo = [JSON.stringify(r)]; ici = 0;
-    $("boucler").checked = r.boucle; dessinerListe(); dessinerSon(); allerOnglet(["scene", "brancher"].includes(location.hash.slice(1)) ? location.hash.slice(1) : (d && d.onglet) || "sons"); demander(false, 0);
+    $("boucler").checked = r.boucle; dessinerListe(); dessinerSon(); allerOnglet(ONGLETS.includes(location.hash.slice(1)) ? location.hash.slice(1) : (d && d.onglet) || "sons"); demander(false, 0);
+  };
+  $("mettre").onclick = mettre;
+  $("avantJeu").onclick = () => { const x = jeu.get(r.id); if (x && x.avant) { audio(); const v = A.valider(x.avant).recette; lancer(A.rendre(v, { sr: SR }), { boucle: v.boucle, direct: true }); } };
+  /* ---------- porte pour la page musique (musique.ts) ---------- */
+  globalThis.EcranSons = {
+    onglet: () => onglet, dire, arreter: () => { if (ac) arreter(); },
+    /** Liste de { id, fichier, cat, recette, avant } ; `enregistrer(fichier, recette)` écrit dans le jeu. */
+    sonsDuJeu: (liste, enregistrer) => {
+      avantDuJeu = enregistrer;
+      for (const x of liste) { const v = A.valider({ ...x.recette, id: x.id, cat: x.cat }); if (!v.ok) continue; v.recette.id = x.id; base.set(x.id, v.recette); jeu.set(x.id, x); }
+      if (jeu.has(r.id)) { propre = JSON.stringify(base.get(r.id)); entete(); }
+      dessinerListe(); dessinerJeu();
+    },
+    ouvrir: (id) => { const s = tous().get(id); if (!s) return dire("Son introuvable"); cat = s.cat; ecrire("cat", cat); location.hash = "sons"; allerOnglet("sons"); audio(); charger(s); dessinerListe(); demander(true, 0); },
   };
   if (chaud && chaud.snapshot) chaud.snapshot(() => ({ r, scene, onglet }));
   VraisSons.pret.then(() => { if (chaud && chaud.ready) chaud.ready(demarrer); else demarrer(null); });

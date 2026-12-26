@@ -6,6 +6,7 @@ import type { BuildDef, ItemDef } from "../../../game/types.ts";
 import type { Dress } from "./levelFaces.ts";
 import { familyOf } from "./levelPlace.ts";
 import { BLOCKS, HUTS } from "../../../game/eraLook.ts";
+import { isTownTotem, TOTEM_STAGES, totemProps, totemSmall, totemSquare } from "../../../game/totem.ts";
 import { modelOf } from "./buildingModel.ts";
 import { ROCKET } from "./drawnApart.ts";
 import { PLACEABLES } from "./placeableData.ts";
@@ -35,6 +36,10 @@ export function ruleModels(builds: BuildDef[], items: ItemDef[] = []): { model: 
     for (let age = def.age; age <= last; age++) {
       const many = def.building === "campement_a" ? HUTS.length : def.building === "immeuble_a" ? BLOCKS.length : 1;
       for (let n = 0; n < many; n++) take(modelOf(def, n, age), age, def);
+    }
+    // the town totem: every stage, its compact form and the things of its square (game/totem.ts)
+    if (isTownTotem(def)) {
+      for (let stage = 1; stage <= TOTEM_STAGES.length; stage++) for (const m of [totemSquare(stage), totemSmall(stage), totemProps(stage)]) take(m, stage);
     }
     // the rocket stands on it, drawn apart (Iso game 2)
     if (def.role === "launchpad") take(ROCKET, def.age);

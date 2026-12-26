@@ -1,7 +1,123 @@
 {
  "level": "gesture",
- "variants": 3,
+ "variants": 5,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "poser-stone",
+  "nom": "Poser : pierre",
+  "cat": "Jeu 3",
+  "duree": 0.7,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 125,
+     "poids": 0.2,
+     "claque": 0.35,
+     "corps": 800,
+     "chute": 1
+    },
+    "gain": -9
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 390,
+     "resonne": 0.8,
+     "durete": 0.55,
+     "casse": 0.3
+    },
+    "gain": 1
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 700,
+     "resonne": 0.45,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "debut": 0.004,
+    "gain": -5
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 32,
+     "freq": 900,
+     "taille": 8,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 0.03,
+    "dec": 0.12,
+    "gain": -11
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 390,
+     "resonne": 0.8,
+     "durete": 0.55,
+     "casse": 0.3
+    },
+    "gain": -8,
+    "debut": 0.085
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 700,
+     "resonne": 0.45,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "debut": 0.089,
+    "gain": -14
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 700,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "debut": 0.02,
+    "att": 0.01,
+    "dec": 0.07,
+    "gain": -14
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 95,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 5000,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "poser-stone",
   "nom": "Poser (Stone)",
@@ -42,5 +158,7 @@
     "gain": -12
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": 4.5
 }

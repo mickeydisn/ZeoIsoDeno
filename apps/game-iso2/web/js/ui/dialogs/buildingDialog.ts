@@ -1,21 +1,23 @@
 /// <reference lib="dom" />
 /**
- * The dialog of one building: a post or a workshop (its state, what goes in and out, its crew, its settings), a
- * reserve or a relay (what it holds, what it accepts), a house (its levels). The lines come from gameUi, drawn under
- * the iso skin; the clicks mean the same thing as in the 3D game (buildingClicks.ts).
+ * The window of one building that is not composed, in tabs (classicTabs.ts): what it does, how it is set, how to
+ * improve it. The clicks mean the same thing as in the 3D game (buildingClicks.ts).
  */
-import { h } from "../../../../../../libs/web/dom.ts";
-import type { Action, BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import { buildingClick } from "../../../../../../libs/web/gameUi/build/buildingClicks.ts";
-import { beastRows, buildingExtras } from "../../../../../../libs/web/gameUi/build/buildingExtras.ts";
+import type { BuildDef, GameState, Rules } from "@iso-engine/game/types.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
-import { cycleOf, hasWindow, machineBody, statusLine } from "../../../../../../libs/web/gameUi/machine.ts";
-import { runFix } from "../../../../../../libs/web/gameUi/repair.ts";
+import { cycleOf } from "../../../../../../libs/web/gameUi/machine.ts";
+import { homeView } from "../../../../../../libs/web/gameUi/build/homeRows.ts";
 import { buildPicture, picturesStamp } from "../buildPictures.ts";
 import { picture } from "../icons.ts";
+import { busy, morph } from "../shell/steady.ts";
 import type { Say } from "../types.ts";
-import { storageBody } from "./storageBody.ts";
 import type { Frames } from "../windows/frames.ts";
+import { classicTabs } from "./classicTabs.ts";
+import { buttonClick } from "./clicks.ts";
+import { Delayed } from "./delayed.ts";
+import { waitLine } from "./improve.ts";
+import { Tabs } from "./tabs.ts";
+import { newUi, type Ui, type Win } from "./win.ts";
 
 const ID = "building";
 
@@ -24,14 +26,22 @@ export class BuildingDialog {
   id: number | null = null;
   private key = "";
   private state: GameState | null = null;
+  /** The building, about to be taken down. */
+  wait = new Delayed();
+  private tabs = new Tabs();
+  private ui: Ui = newUi();
+  /** A limit is being typed: nothing is drawn again meanwhile. */
+  private editing = false;
 
   constructor(private frames: Frames, private rules: Rules, private say: Say, private on: HudHandlers) {
     for (const type of ["click", "contextmenu"] as const) {
       frames.root.addEventListener(type, (e) => {
         const b = (e.target as HTMLElement).closest<HTMLElement>("[data-dialog=building] button"), s = this.state;
-        if (!b || !s || this.id === null) return;
+        const p = s?.placed.find((q) => q.id === this.id);
+        if (!b || !s || !p) return;
         if (type === "contextmenu") e.preventDefault();
-        if (buildingClick(s, this.rules, this.id, b.dataset, e.shiftKey, type === "contextmenu", this.on)) this.key = "";
+        const host = { s, rules: this.rules, on: this.on, editing: (on: boolean) => (this.editing = on, this.key = ""), redraw: () => this.redraw() };
+        if (buttonClick(host, p, b, e as MouseEvent)) this.key = "";
       });
     }
   }
@@ -39,15 +49,34 @@ export class BuildingDialog {
   open(id: number): void {
     const def = this.defOf(id);
     if (!def) return;
+    // already shown: the tab and the place read stay
+    if (this.id === id && this.frames.get(ID)) {
+      this.frames.open(ID, { title: def.name, icon: "build", width: 480, height: 540 });
+      return this.redraw();
+    }
     this.frames.close(ID);
     this.id = id;
     this.key = "";
-    const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 440, height: 470, fit: true, onClose: () => (this.id = null) });
-    frame.body.classList.add("iso-skin", "i2-building");
+    this.ui = newUi();
+    this.tabs.reset();
+    this.editing = false;
+    const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 480, height: 540, onClose: () => this.closed() });
+    frame.body.classList.add("i2-win");
     this.render(this.state!);
   }
   close(): void {
     this.frames.close(ID);
+  }
+
+  /** What waits to be taken down leaves at once. */
+  private closed(): void {
+    this.id = null;
+    this.wait.flush();
+  }
+
+  private redraw(): void {
+    this.key = "";
+    if (this.state) this.render(this.state);
   }
 
   render(s: GameState): void {
@@ -55,38 +84,24 @@ export class BuildingDialog {
     const frame = this.frames.get(ID);
     if (!frame || this.id === null) return;
     const p = s.placed.find((q) => q.id === this.id);
-    if (!p) return this.close(); // it was taken back
+    if (!p) {
+      this.wait.cancel(); // it was taken back
+      return this.close();
+    }
+    if (this.editing) return;
     const def = this.rules.builds.find((b) => b.id === p.build)!;
-    frame.body.querySelectorAll<HTMLElement>("[data-cycle]").forEach((e) => (e.style.width = `${cycleOf(this.rules, p) * 100}%`));
-    const key = JSON.stringify([Math.floor(s.time), p.store, p.input, p.worker, p.conf, p.level, p.heads, s.inventory, picturesStamp()]);
-    if (key === this.key || frame.root.querySelector("button:active")) return;
+    frame.body.querySelectorAll?.<HTMLElement>("[data-cycle]").forEach((e) => (e.style.width = `${cycleOf(this.rules, p) * 100}%`));
+    const key = JSON.stringify([Math.floor(s.time), p.rise, p.store, p.input, p.worker, p.conf, p.level, p.heads, p.built, p.gear, homeView(s, this.rules, p), s.citizens.map((z) => [z.job, z.home, z.homeless]), s.inventory, s.unlocks, s.research, s.studies, this.ui, this.wait.waiting()?.left, picturesStamp()]);
+    // not under the player's hand; a `key` emptied (a click of his) is drawn at once
+    const held = busy(frame.root);
+    if (key === this.key || frame.root.querySelector("button:active") || this.key && held) return;
     this.key = key;
-    const top = frame.body.scrollTop;
-    frame.body.replaceChildren(...(def.role === "depot" ? this.storage(s, p, def) : this.machine(s, p, def)), ...beastRows(s, this.rules, p, (a) => this.on.act(a)));
-    frame.body.scrollTop = top;
+    const v: Win = { s, rules: this.rules, say: this.say, on: this.on, p, def, ui: this.ui, redraw: () => this.redraw(), close: () => this.close() };
+    this.tabs.draw(frame.body, classicTabs(v, this.wait), this.ui, () => this.redraw(), [], () => morph(frame.foot, waitLine(this.wait, () => this.redraw())));
   }
 
   private defOf(id: number): BuildDef | undefined {
     const p = this.state?.placed.find((q) => q.id === id);
     return p && this.rules.builds.find((b) => b.id === p.build);
-  }
-
-  private storage(s: GameState, p: Placed, def: BuildDef): HTMLElement[] {
-    const act = (a: Action) => this.on.act(a);
-    return [statusLine(s, this.rules, this.say, p), storageBody(s, this.rules, p, def, act), ...buildingExtras(s, this.rules, p, act)];
-  }
-
-  private machine(s: GameState, p: Placed, def: BuildDef): HTMLElement[] {
-    const extras = buildingExtras(s, this.rules, p, (a) => this.on.act(a));
-    if (def.houses || !hasWindow(def)) return this.house(s, p, def, extras);
-    return machineBody(s, this.rules, this.say, p, (f) => {
-      runFix(f, this.on);
-      // what is now in hand is used on the ground: the dialog leaves the way
-      if (f.do === "build" || f.do === "path") this.close();
-    }, extras);
-  }
-
-  private house(s: GameState, p: Placed, def: BuildDef, extras: HTMLElement[]): HTMLElement[] {
-    return [h("div", { class: "i2-house" }, picture(buildPicture(def, s.age)), h("div", {}, def.houses ? h("b", {}, this.say("ui_houses", { n: def.houses })) : null, h("small", {}, p.built ? "En bon état." : "En chantier."))), ...extras];
   }
 }

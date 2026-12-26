@@ -5,9 +5,12 @@
  */
 import { growGives } from "./growing.ts";
 import { capacityOf, levelBeds } from "./levels.ts";
+import { ageWhy, roomFor as storeRoom, takes } from "./stacks.ts";
+import { tableBuilds } from "./tableWork.ts";
 import { quarterOf } from "./quarters.ts";
 import type { Ctx } from "./ctx.ts";
 import { bumpTraffic } from "./conf.ts";
+import { paceOf } from "./dailyLife.ts";
 import { weatherFactor } from "./weather.ts";
 import { centerOf, nearest, newGraphIndex, route, routeSpan, tileKey } from "./graph.ts";
 import { buildOf, nameOf, unlockOf } from "./rules.ts";
@@ -56,9 +59,13 @@ export function housesBonus(s: GameState, rules: Rules): number {
   return more;
 }
 
-/** Beds of a home that stands: its `houses`, the research, and one more near a market. 0 for another building. */
-export function bedsOf(s: GameState, rules: Rules, p: Placed): number {
+/**
+ * Beds of a home that stands: its `houses`, the research, and one more near a market, but no more than the player left
+ * open (`conf.beds`; `all`: those too). 0 for another building.
+ */
+export function bedsOf(s: GameState, rules: Rules, p: Placed, all = false): number {
   const houses = buildOf(rules, p.build)?.houses ?? 0;
+  if (!all && p.conf?.beds !== undefined) return Math.min(p.conf.beds, bedsOf(s, rules, p, true));
   return houses && p.built ? houses + growGives(rules, p).beds + housesBonus(s, rules) + levelBeds(buildOf(rules, p.build), p) + (quarterOf(s, p) === "market" ? 1 : 0) : 0;
 }
 
@@ -87,7 +94,7 @@ export function bridgeLimit(s: GameState, rules: Rules): number {
   return n;
 }
 
-/** The speed bonus of the workshop `p`: the best built `boost` building (a water wheel) near enough. */
+/** The speed bonus of the workshop `p`: the best built `boost` building (a water wheel) near enough, or a part of the same growing building. */
 export function boostOf(s: GameState, rules: Rules, p: Placed): number {
   let best = 0;
   const here = centerOf(p);
@@ -96,7 +103,7 @@ export function boostOf(s: GameState, rules: Rules, p: Placed): number {
     const b = buildOf(rules, q.build)?.boost;
     if (!b || (b.only && !b.only.includes(p.build))) continue;
     const there = centerOf(q);
-    if (Math.hypot(here.x - there.x, here.y - there.y) <= b.radius) best = Math.max(best, b.bonus);
+    if ((p.part && q.part?.of === p.part.of) || Math.hypot(here.x - there.x, here.y - there.y) <= b.radius) best = Math.max(best, b.bonus);
   }
   return best;
 }
@@ -179,7 +186,7 @@ export function walk(c: Ctx, cit: Citizen, dt: number): boolean {
 }
 
 function walkRoute(c: Ctx, cit: Citizen, dt: number): boolean {
-  let reach = speedOf(c.s, c.rules) * dt; // tiles of a dirt track
+  let reach = speedOf(c.s, c.rules) * dt * (cit.job === null ? 1 : paceOf(c.rules, cit)); // tiles of a dirt track
   while (cit.leg < cit.route.length) {
     const to = cit.route[cit.leg];
     const dx = to.x - cit.x, dy = to.y - cit.y;
@@ -211,6 +218,55 @@ export function goTo(cit: Citizen, phase: Citizen["phase"], points: Point[]) {
   cit.timer = 0;
 }
 
+/**
+ * Only `keep` people stay at `p`: the last ones that came go, the ones the player sent last of all; one that carries
+ * something puts it down first.
+ */
+export function dismiss(c: Ctx, p: Placed, keep: number) {
+  const crew = c.s.citizens.filter((z) => z.job === p.id && !z.stuck && !z.quit);
+  if (crew.length <= keep) return;
+  const order = crew.sort((a, b) => Number(!!a.pinned) - Number(!!b.pinned) || (b.since ?? 0) - (a.since ?? 0) || b.id - a.id);
+  for (const z of order.slice(0, crew.length - keep)) {
+    if (z.carry && z.carry.n > 0) z.quit = true;
+    else release(c, z);
+  }
+}
+
+/** How many of `item` may go back to the output of the workshop `p`; null when it does not make it. */
+export function returnRoom(c: Ctx, p: Placed, item: string): number | null {
+  const def = buildOf(c.rules, p.build), w = def?.workshop;
+  if (!w) return null;
+  const made = def.tableOf ? tableBuilds(c.rules, p).some((b) => b.workshop!.out.some((o) => o.id === item)) : w.out.some((o) => o.id === item);
+  return made ? Math.max(0, w.outCap - (def.tableOf ? amountOf(p.store, item) : stockTotal(p))) : null;
+}
+
+/**
+ * Empties the hands of a citizen who is let go, so that no piece is lost: back into the reserve or the output it was
+ * taken from, else into the reserves with room (nearest first), else in excess into a reserve, and with no reserve at
+ * all into the building it came from or worked at.
+ */
+export function putDown(c: Ctx, cit: Citizen) {
+  const carry = cit.carry;
+  if (!carry) return;
+  const from = cit.from === undefined ? undefined : placedOf(c.s, cit.from);
+  const work = from ?? (cit.job === null ? undefined : placedOf(c.s, cit.job)) ?? placedOf(c.s, cit.home);
+  const depot = (p: Placed) => p.built && buildOf(c.rules, p.build)?.role === "depot";
+  const put = (p: Placed, room: number) => {
+    const n = Math.min(carry.n, room);
+    if (n > 0) addTo(p.store, carry.id, n);
+    carry.n -= Math.max(0, n);
+  };
+  if (from && depot(from)) put(from, carry.n);
+  else if (from) put(from, returnRoom(c, from, carry.id) ?? 0);
+  const at = work ? centerOf(work) : cit;
+  const far = (p: Placed) => Math.hypot(centerOf(p).x - at.x, centerOf(p).y - at.y);
+  const depots = carry.n > 0 ? c.s.placed.filter(depot).sort((a, b) => far(a) - far(b)) : [];
+  for (const d of depots) if (takes(c.rules, d, carry.id)) put(d, storeRoom(c.rules, d, carry.id));
+  const last = depots.find((d) => takes(c.rules, d, carry.id)) ?? depots[0] ?? work;
+  if (last) put(last, carry.n);
+  if (carry.n <= 0) cit.carry = null;
+}
+
 /** The citizen leaves its job (it was lost or the way is cut) and walks home. */
 export function release(c: Ctx, cit: Citizen) {
   const post = cit.job === null ? undefined : placedOf(c.s, cit.job);
@@ -221,6 +277,7 @@ export function release(c: Ctx, cit: Citizen) {
   delete cit.helps;
   delete cit.since;
   delete cit.stuck;
+  putDown(c, cit);
   delete cit.from;
   cit.job = null;
   cit.depot = null;
@@ -233,8 +290,10 @@ export function release(c: Ctx, cit: Citizen) {
   cit.timer = 0;
 }
 
-/** "Reserve full of X": the full reserve says what fills it (its biggest stack), so the player knows what to take out. */
-export function fullWhy(rules: Rules, depot: Placed): Why {
+/** "Reserve full of X": the full reserve says what fills it (its biggest stack), so the player knows what to take out; `item`: or its places of that age are. */
+export function fullWhy(rules: Rules, depot: Placed, item?: string): Why {
+  const aged = item === undefined ? null : ageWhy(rules, [depot], item);
+  if (aged) return aged;
   const big = [...depot.store].sort((a, b) => b.n - a.n)[0];
   return why("reserve_full", { item: big ? nameOf(rules, big.id) : "", build: buildOf(rules, depot.build)?.name ?? "" });
 }

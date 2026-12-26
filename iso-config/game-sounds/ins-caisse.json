@@ -1,0 +1,35 @@
+{
+ "level": "music",
+ "variants": 3,
+ "recipe": {
+  "format": 1,
+  "id": "ins-caisse",
+  "nom": "Grosse caisse douce",
+  "cat": "Instruments",
+  "note": "Un cœur sous une couverture.",
+  "duree": 1.8,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "caisse-douce",
+    "p": {
+     "freq": 47,
+     "chute": 1,
+     "tenue": 0.3,
+     "feutre": 0.8,
+     "peau": 0.2
+    }
+   }
+  ],
+  "fx": [
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 2,
+     "sombre": 0.6,
+     "dose": 0.12
+    }
+   }
+  ]
+ }
+}

@@ -6,6 +6,113 @@
   "format": 1,
   "id": "chop",
   "nom": "Hache dans le tronc",
+  "cat": "Jeu 3",
+  "duree": 0.6,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 120,
+     "poids": 0.22,
+     "claque": 0.45,
+     "corps": 900,
+     "chute": 1
+    },
+    "gain": -7
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 235,
+     "resonne": 1.3,
+     "durete": 0.6,
+     "casse": 0.3
+    },
+    "gain": 2
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 470,
+     "resonne": 0.8,
+     "durete": 0.65,
+     "casse": 0.3
+    },
+    "debut": 0.003,
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 910,
+     "resonne": 0.35,
+     "durete": 0.6,
+     "casse": 0.3
+    },
+    "debut": 0.005,
+    "gain": -10
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1700,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "dec": 0.022,
+    "gain": -7
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 60,
+     "freq": 1500,
+     "taille": 6,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 0.05,
+    "dec": 0.14,
+    "gain": -13
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 105,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "sature",
+    "p": {
+     "force": 1.5
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 6000,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "chop",
+  "nom": "Hache dans le tronc",
   "cat": "Jeu 2",
   "duree": 0.55,
   "graine": 11,
@@ -17,7 +124,7 @@
      "poids": 0.45,
      "claque": 0.7,
      "corps": 700,
-     "chute": 1.0
+     "chute": 1
     }
    },
    {
@@ -70,58 +177,6 @@
    }
   ]
  },
- "before": {
-  "format": 1,
-  "id": "couper-bois",
-  "nom": "Hache dans le bois",
-  "cat": "Gestes",
-  "duree": 0.5,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 85,
-     "poids": 0.3,
-     "claque": 0.8,
-     "corps": 900
-    }
-   },
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "bois",
-     "freq": 210,
-     "resonne": 1.6,
-     "durete": 0.8,
-     "casse": 0.3
-    },
-    "gain": 2
-   },
-   {
-    "gen": "grains",
-    "p": {
-     "genre": "crepit",
-     "densite": 90,
-     "freq": 2600,
-     "taille": 3,
-     "finir": 1
-    },
-    "debut": 0.03,
-    "dec": 0.07,
-    "gain": -12
-   }
-  ],
-  "fx": [
-   {
-    "fx": "espace",
-    "p": {
-     "dose": 0.15,
-     "duree": 0.6,
-     "taille": 0.4,
-     "sombre": 0.6
-    }
-   }
-  ]
- }
+ "round": 3,
+ "gain": 4
 }

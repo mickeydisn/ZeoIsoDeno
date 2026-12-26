@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { ICON_NAMES, iconSvg } from "../web/js/ui/icons.ts";
 import { TAB_DEFS } from "../web/js/ui/shell/tabs.ts";
-import { CATEGORIES } from "../web/js/ui/strips/buildStrip.ts";
+import { BUILD_TABS } from "../web/js/ui/strips/buildStrip.ts";
 
 Deno.test("each icon is a closed drawing in its box", () => {
   for (const name of ICON_NAMES) {
@@ -15,8 +15,8 @@ Deno.test("each icon is a closed drawing in its box", () => {
   }
 });
 
-Deno.test("each tab and each category of buildings has its own icon", () => {
-  for (const list of [TAB_DEFS, CATEGORIES]) {
+Deno.test("each tab and each tab of the build menu has its own icon", () => {
+  for (const list of [TAB_DEFS, BUILD_TABS]) {
     assertEquals(new Set(list.map((t) => t.icon)).size, list.length);
     for (const t of list) assert(ICON_NAMES.includes(t.icon), t.id);
   }

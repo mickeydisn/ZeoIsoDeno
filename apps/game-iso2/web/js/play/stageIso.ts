@@ -1,11 +1,12 @@
 /// <reference lib="dom" />
 /** The iso world as the menus see it (libs/web/gameUi/stage.ts): walking in, the pause, the settings, the bar of the start. */
-import { nextFrame, IDLE_FPS } from "../../../../../libs/engine/core/pace.ts";
+import { DrawLoop, type LoopClock, screenClock } from "../../../../../libs/engine/core/drawLoop.ts";
 import { ZOOM_MIN } from "../../../../../libs/engine/iso/camera.ts";
 import type { GameStage, StageMode } from "../../../../../libs/web/gameUi/stage.ts";
 import type { Settings } from "../../../../../libs/web/gameUi/settings.ts";
 import type { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import type { LandIso } from "./landIso.ts";
+import { MOVE_MS, paceOf, TOUCH_MS } from "./pacer.ts";
 import type { SceneIso } from "./sceneIso.ts";
 
 /** Chunks made round the player before he walks in, and kept ready while he walks (page side). */
@@ -20,27 +21,48 @@ export class StageIso implements GameStage {
   readonly flat = true;
   readonly busy = false;
   spin = false;
-  paused = false;
+  private stopped = false;
   private made = 0;
   private drawn = false;
   private limit = 0;
-  private due = 0;
   private last = 0;
+  private loop: DrawLoop;
+  private started = false;
+  /** When the player last touched the game, and when the camera or the hand last moved (ms). */
+  private touchedAt = -Infinity;
+  private movedAt = -Infinity;
+  private seen: unknown = null;
+  /** Something is in the player's hand; a film plays over the world. Set by the page. */
+  holds: () => boolean = () => false;
+  films: () => boolean = () => false;
+  /** After each step, a pause too. */
+  onStep: () => void = () => {};
+  /** Milliseconds of the steps and their number, for the meter (perfMeter.ts). */
+  readonly spent = { ms: 0, steps: 0, worst: 0 };
   private zoomed = START_ZOOM;
 
   /** `mode`: told of each change. */
-  constructor(private scene: SceneIso, private client: SceneClient, private land: () => LandIso, private changed: (mode: StageMode, from: StageMode) => void, readonly own?: GameStage["own"]) {
+  constructor(private scene: SceneIso, private client: SceneClient, private land: () => LandIso, private changed: (mode: StageMode, from: StageMode) => void, readonly own?: GameStage["own"], private clock: LoopClock = screenClock) {
+    this.loop = new DrawLoop(clock, () => 0, this.frame);
     client.camera.zoomTo(START_ZOOM);
   }
 
   get mode(): StageMode {
     return this.scene.mode;
   }
+  get paused(): boolean {
+    return this.stopped;
+  }
+  set paused(on: boolean) {
+    this.stopped = on;
+    this.pace();
+  }
   private set(mode: StageMode): void {
     if (mode === this.scene.mode) return;
     const from = this.scene.mode;
     this.scene.mode = mode;
     this.changed(mode, from);
+    this.pace();
   }
 
   gpuName = (): string => "";
@@ -71,6 +93,7 @@ export class StageIso implements GameStage {
   apply(s: Settings): void {
     document.documentElement.style.setProperty("--zt", String(s.textScale));
     this.limit = s.fps;
+    this.pace();
   }
 
   /** The view from high up and back. */
@@ -88,20 +111,53 @@ export class StageIso implements GameStage {
     }
   }
 
-  /** Called at each picture of the screen. */
-  frame = (now: number): void => {
-    requestAnimationFrame(this.frame);
-    const idle = this.paused || this.mode === "free" || !document.hasFocus() && this.mode !== "player";
-    const due = nextFrame(now, this.due, idle ? Math.min(IDLE_FPS * 2, this.limit || Infinity) : this.limit);
-    if (due === null) return;
-    this.due = due;
-    const dt = Math.min(0.1, (now - this.last) / 1000);
+  /** Starts the steps of the page. Called again (another game is opened), it starts nothing more. */
+  start(): void {
+    if (this.started) return;
+    this.started = true;
+    this.pace();
+  }
+  /** A hidden page: no step, and the worker draws nothing. */
+  show(on: boolean): void {
+    this.loop.run(on && this.started);
+    this.client.send("run", { on });
+    if (on) this.pace();
+  }
+  /** The mouse, a key, the wheel: the game answers at once. `moves`: what is in hand goes with it. */
+  touch(moves = false): void {
+    this.touchedAt = this.clock.now();
+    if (moves && this.holds()) this.movedAt = this.touchedAt;
+    this.pace();
+  }
+
+  private pace(): void {
+    if (!this.started) return;
+    const now = this.clock.now(), film = this.films();
+    const p = paceOf({
+      paused: this.stopped,
+      title: this.mode === "free",
+      focused: globalThis.document?.hasFocus() ?? true,
+      swift: film || this.mode !== "free" && now - this.movedAt < MOVE_MS,
+      lively: now - this.touchedAt < TOUCH_MS || this.scene.lively,
+    }, this.limit);
+    this.client.pace(p.scene, p.rest);
+    this.loop.pace(p.page);
+  }
+
+  /** One step of the page. */
+  private frame = (now: number): void => {
+    const dt = Math.min(0.1, (now - this.last) / 1000), from = performance.now();
     this.last = now;
     const { camera } = this.client, eye = this.mode === "free" ? camera.view : this.scene.walk.pos;
     // one chunk of land a picture: the walk never waits for one
     if (this.land().prepare(eye, REACH)) this.made++;
     else this.made = TOTAL;
     if (this.spin && this.mode === "free") camera.lookAt(camera.view.x + DRIFT * dt, camera.view.y - DRIFT * dt, this.land().levelAt(Math.floor(camera.view.x), Math.floor(camera.view.y)));
-    this.scene.step(dt, this.paused);
+    this.scene.step(dt, this.stopped);
+    this.onStep();
+    if (camera.view !== this.seen) this.seen = camera.view, this.movedAt = now;
+    const ms = performance.now() - from, { spent } = this;
+    spent.ms += ms, spent.steps++, spent.worst = Math.max(spent.worst, ms);
+    this.pace();
   };
 }

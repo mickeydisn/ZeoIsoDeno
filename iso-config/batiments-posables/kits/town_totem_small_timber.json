@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "totem",
+  "style": "lowpoly",
+  "description": "Age 2: The town totem without a square. 2 x 2.",
+  "palette": {},
+  "params": {
+    "stage": 2,
+    "form": "small"
+  }
+}

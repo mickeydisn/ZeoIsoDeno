@@ -2,7 +2,11 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #22303a; }
 #game { position: fixed; inset: 0; }
 #world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-.sky-button { position: fixed; right: 12px; bottom: calc(12px + var(--i2-low, 0px)); z-index: 1001; color: #fff; font: 700 15px "Segoe UI Variable Display", "Segoe UI", sans-serif; box-shadow: 0 3px 0 #232325; }
+/* "Vue du ciel": a card of the right column, at its foot */
+.sky-button { position: fixed; right: 10px; bottom: calc(10px + var(--i2-low, 0px)); z-index: 1001; display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; width: min(236px, 20vw); min-height: 44px; padding: 0 12px; border: 0; border-radius: 14px; background: var(--i2-panel-glass); color: var(--i2-ink); font: 700 calc(15px * var(--zt, 1)) var(--i2-font); white-space: nowrap; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); cursor: pointer; }
+.sky-button:hover { background: var(--i2-raised); box-shadow: inset 0 0 0 2px var(--i2-gold), 0 3px 0 rgba(0, 0, 0, .3); }
+.sky-button[hidden] { display: none; }
+.sky-button .i2-ico { width: 26px; height: 26px; }
 .scene-error { position: fixed; inset: auto 0 40% 0; z-index: 3000; text-align: center; color: #fff; font: 600 18px "Segoe UI", sans-serif; }
 
 /* the arrow of the tutorial, over what it speaks of (its place is set by libs/web/gameUi/tutorialView.ts) */

@@ -1,0 +1,123 @@
+{
+ "level": "ambient",
+ "variants": 5,
+ "vary": true,
+ "rate": 16000,
+ "recipe": {
+  "format": 1,
+  "id": "frog",
+  "nom": "Grenouilles",
+  "cat": "Jeu 3",
+  "duree": 1.6,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 210,
+     "voyelle": "o",
+     "vers": "a",
+     "taille": 0.6,
+     "souffle": 0.05,
+     "rauque": 0.5,
+     "glisse": 4
+    },
+    "debut": 0,
+    "duree": 0.15,
+    "att": 0.02,
+    "fin": 0.06,
+    "gain": 0,
+    "fx": [
+     {
+      "fx": "tremble",
+      "p": {
+       "vitesse": 34,
+       "force": 0.75
+      }
+     }
+    ]
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 218,
+     "voyelle": "o",
+     "vers": "a",
+     "taille": 0.6,
+     "souffle": 0.05,
+     "rauque": 0.5,
+     "glisse": 4
+    },
+    "debut": 0.28,
+    "duree": 0.15,
+    "att": 0.02,
+    "fin": 0.06,
+    "gain": -2,
+    "fx": [
+     {
+      "fx": "tremble",
+      "p": {
+       "vitesse": 34,
+       "force": 0.75
+      }
+     }
+    ]
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 226,
+     "voyelle": "o",
+     "vers": "a",
+     "taille": 0.6,
+     "souffle": 0.05,
+     "rauque": 0.5,
+     "glisse": 4
+    },
+    "debut": 0.62,
+    "duree": 0.15,
+    "att": 0.02,
+    "fin": 0.06,
+    "gain": -4,
+    "fx": [
+     {
+      "fx": "tremble",
+      "p": {
+       "vitesse": 34,
+       "force": 0.75
+      }
+     }
+    ]
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 250,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 2200,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.35,
+     "duree": 1.2,
+     "taille": 0.85,
+     "sombre": 0.6
+    }
+   }
+  ]
+ },
+ "round": 3,
+ "gain": -6
+}

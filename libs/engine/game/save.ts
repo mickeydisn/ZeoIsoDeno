@@ -318,11 +318,14 @@ export function parse(text: string): { state: GameState | null; problems: string
     bridges: {},
     citizens,
     arrivalAt: isNum(r.arrivalAt) ? r.arrivalAt : null,
+    ...(isNum(r.moveAt) ? { moveAt: r.moveAt } : {}),
+    ...(isNum(r.noFire) ? { noFire: r.noFire } : {}),
     queue,
     research,
     studies: strings(r.studies, "studies").filter((u, i, all) => all.indexOf(u) === i),
     seen: strings(r.seen, "seen"),
     ...(isNum(r.fedUntil) ? { fedUntil: r.fedUntil } : {}),
+    ...(isNum(r.lunches) && r.lunches > 0 ? { lunches: Math.floor(r.lunches) } : {}),
     ...(r.noGrowth === true ? { noGrowth: true } : {}),
     ...(isObject(r.city) ? { city: cleanCity(r.city) } : {}),
     ...(r.famine === true ? { famine: true as const } : {}),
@@ -382,7 +385,7 @@ export function parse(text: string): { state: GameState | null; problems: string
 /** A part of a growing building (its parent is looked for once every building is read). */
 function savedPart(raw: unknown): { part?: GrowPart } {
   if (!isObject(raw) || !isNum(raw.of) || typeof raw.kind !== "string" || !isNum(raw.n) || raw.n < 1) return {};
-  const more = Object.fromEntries((["radius", "crew", "speed"] as const).flatMap((k) => isNum(raw[k]) && (raw[k] as number) > 0 ? [[k, raw[k] as number]] : []));
+  const more = Object.fromEntries((["radius", "hands"] as const).flatMap((k) => isNum(raw[k]) && (raw[k] as number) > 0 ? [[k, raw[k] as number]] : []));
   return { part: { of: raw.of, kind: raw.kind, n: Math.floor(raw.n), ...more } };
 }
 
@@ -393,7 +396,8 @@ function savedGrow(v: unknown): { grow?: GrowState } {
   const cells = (l: unknown): GrowCell[] => (Array.isArray(l) ? l : []).filter((k): k is GrowCell => Array.isArray(k) && k.length === 5 && k.every(Number.isInteger) && k[2] >= 0 && k[2] < names.length);
   const counts = (l: unknown) => (Array.isArray(l) ? l : []).flatMap((u) => isObject(u) && typeof u.kind === "string" && Number.isInteger(u.n) && (u.n as number) > 0 ? [{ kind: u.kind, n: u.n as number }] : []);
   const o = isObject(v.order) ? v.order : null;
-  const got = (Array.isArray(o?.got) ? o!.got : []).flatMap((s) => isObject(s) && typeof s.id === "string" && isNum(s.n) && s.n > 0 ? [{ id: s.id, n: s.n }] : []);
+  const stacks = (l: unknown) => (Array.isArray(l) ? l : []).flatMap((s) => isObject(s) && typeof s.id === "string" && isNum(s.n) && s.n > 0 ? [{ id: s.id, n: s.n }] : []);
+  const cut = isObject(v.cut) && Array.isArray(v.cut.units) ? v.cut.units.filter((n) => Number.isInteger(n) && n >= 0) as number[] : [];
   return {
     grow: {
       seed: v.seed as number,
@@ -403,10 +407,16 @@ function savedGrow(v: unknown): { grow?: GrowState } {
       names,
       grown: cells(v.grown),
       closed: cells(v.closed),
+      ...(Array.isArray(v.seats) ? { seats: v.seats.filter((k): k is [string, number, number] => Array.isArray(k) && k.length === 3 && typeof k[0] === "string" && Number.isInteger(k[1]) && Number.isInteger(k[2])) } : {}),
       ...(Array.isArray(v.grove) ? { grove: v.grove.filter((k): k is [number, number] => Array.isArray(k) && k.length === 2 && k.every(Number.isInteger)) } : {}),
       done: counts(v.done),
+      ...(Array.isArray(v.tiles) && v.tiles.every((n) => Number.isInteger(n) && n >= 0) ? { tiles: v.tiles as number[] } : {}),
+      ...(Number.isInteger(v.cuts) ? { cuts: v.cuts as number } : {}),
+      ...(v.cleared === true ? { cleared: true as const } : {}),
+      ...(Array.isArray(v.redo) ? { redo: v.redo.filter((k): k is string => typeof k === "string") } : {}),
       // not `asked`: the page is asked again
-      ...(o ? { order: { units: counts(o.units), got, ...(isNum(o.since) ? { since: o.since } : {}) } } : {}),
+      ...(o ? { order: { units: counts(o.units), got: stacks(o.got), ...(Array.isArray(o.paid) ? { paid: o.paid.map(stacks) } : {}), ...(isNum(o.since) ? { since: o.since } : {}) } } : {}),
+      ...(cut.length ? { cut: { units: cut, ...((v.cut as { after?: unknown }).after ? { after: true as const } : {}) } } : {}),
     },
   };
 }

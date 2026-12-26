@@ -3,45 +3,47 @@
  * work helps by itself, unless the player said how many people a building gets or switched it off:
  *   1. a post that has nobody, as in every game (jobs.ts);
  *   2. what waits on a building site: up to `sites` people at one of them, from farther;
- *   3. a free place beside somebody at work, the nearest first. These helpers leave it (`Citizen.helps`) as soon as a
+ *   3. a free place beside somebody at work, of the age of its home first, then the nearest. These helpers leave it (`Citizen.helps`) as soon as a
  *      building has nobody, or a site waits;
  *   4. a post far away that has a home beside it with an empty bed: somebody without work moves there;
  *   5. else a walk in the village by day, from one door to another.
  */
-import { crewOf, isOff, placesOf, sharedRoom } from "./conf.ts";
+import { crewOf, isOff, placesOf } from "./conf.ts";
 import type { Ctx } from "./ctx.ts";
+import { DAY, onBreak } from "./dailyLife.ts";
 import { phaseOf } from "./clock.ts";
 import { centerOf } from "./graph.ts";
 import { cannotTake, jobsOf, placesOpen, takeJob } from "./jobs.ts";
 import { buildOf } from "./rules.ts";
+import { suits } from "./skills.ts";
 import type { Citizen, Placed, Rules } from "./types.ts";
 import { bedsOf, goTo, release, routeBetween, spanBetween } from "./walking.ts";
 
 /** People at one site, tiles they come from without a path, seconds between two walks of one person. */
-export const LIVELY = { sites: 4, reach: 40, walk: 9 };
+export const LIVELY = { sites: 4, reach: 40, walk: 9, day: DAY };
 
 /** The points of the feast asked before a great work opens (42 in the 3D game: 14 minutes with three shops, 84 with none). Here 1, 2 or 4: it is asked when all the rest is done, nothing else goes on meanwhile. */
 const FETE = 2;
 
 export const livelyRules = (rules: Rules): Rules => ({ ...rules, builds: rules.builds.map((b) => b.fete ? { ...b, fete: Math.min(FETE, b.fete) } : b), settings: { ...rules.settings, lively: LIVELY } });
 
-/** The free places beside people at work, where the player set no number. One that is stopped needs no help. */
+/** The free places beside people at work, where the player set no number (those of the halls are for the player to give). One that is stopped needs no help. */
 function sparePlaces(c: Ctx): Placed[] {
   return jobsOf(c).filter((p) => {
     if (p.conf?.crew !== undefined || p.empty) return false;
     const crew = crewOf(c.s, p);
-    return crew.length > 0 && crew.length < placesOf(buildOf(c.rules, p.build)!, p) && !crew.some((z) => z.why) && sharedRoom(c.s, p) > 0;
+    return crew.length > 0 && crew.length < placesOf(buildOf(c.rules, p.build)!, p) - (p.part?.hands ?? 0) && !crew.some((z) => z.why);
   });
 }
 
-/** Takes the nearest free place beside somebody at work. True: it went. */
+/** Takes a free place beside somebody at work: of the age of its home first, then the nearest. True: it went. */
 export function helpAtWork(c: Ctx, cit: Citizen): boolean {
-  let best: { p: Placed; depot: Placed | null } | null = null, bestSpan = Infinity;
+  let best: { p: Placed; depot: Placed | null } | null = null, bestSpan = Infinity, bestFit = -1;
   for (const p of sparePlaces(c)) {
-    const span = spanBetween(c, cit.home, p.id);
-    if (span === null || span >= bestSpan) continue;
+    const fit = suits(c.rules, cit, p), span = fit < bestFit ? null : spanBetween(c, cit.home, p.id);
+    if (span === null || (fit === bestFit && span >= bestSpan)) continue;
     const can = cannotTake(c, cit, p);
-    if (!("why" in can)) [best, bestSpan] = [{ p, depot: can.depot }, span];
+    if (!("why" in can)) [best, bestSpan, bestFit] = [{ p, depot: can.depot }, span, fit];
   }
   if (!best) return false;
   takeJob(c, cit, best.p, best.depot);
@@ -55,13 +57,13 @@ export function freeHelper(c: Ctx, findSite: (c: Ctx, cit: Citizen) => void): vo
   for (const z of c.s.citizens) manned.set(z.job, (manned.get(z.job) ?? 0) + 1);
   // one of each home and place, never the last one at work there
   const seen = new Set<string>(), helpers = c.s.citizens.filter((z) => {
-    if (!z.helps || z.pinned || z.quit || z.carry?.n || manned.get(z.job)! < 2 || seen.has(`${z.home}>${z.job}`)) return false;
+    if (!z.helps || onBreak(z) || z.pinned || z.quit || z.carry?.n || manned.get(z.job)! < 2 || seen.has(`${z.home}>${z.job}`)) return false;
     return !!seen.add(`${z.home}>${z.job}`);
   });
   if (!helpers.length) return;
   for (const p of placesOpen(c)) {
     if (manned.has(p.id) || isOff(p)) continue;
-    for (const z of helpers) {
+    for (const z of [...helpers].sort((a, b) => suits(c.rules, b, p) - suits(c.rules, a, p))) {
       const can = cannotTake(c, z, p);
       if ("why" in can) continue;
       release(c, z);
@@ -82,14 +84,17 @@ export function freeHelper(c: Ctx, findSite: (c: Ctx, cit: Citizen) => void): vo
 /** Once a second: for a building that has nobody, a person without work moves to an empty bed of a home joined to it, when no path leads there from its own home. */
 export function moveNear(c: Ctx): void {
   const { s, rules } = c, lodged = new Map<number, number>(), manned = new Set<number | null>();
-  for (const z of s.citizens) lodged.set(z.home, (lodged.get(z.home) ?? 0) + 1), manned.add(z.job);
+  for (const z of s.citizens) {
+    if (z.homeless === undefined) lodged.set(z.home, (lodged.get(z.home) ?? 0) + 1);
+    manned.add(z.job);
+  }
   const beds = s.placed.filter((p) => bedsOf(s, rules, p) > (lodged.get(p.id) ?? 0));
   if (!beds.length) return;
   for (const post of jobsOf(c)) {
     if (manned.has(post.id)) continue;
     const home = beds.find((p) => spanBetween(c, p.id, post.id) !== null);
     if (!home || s.citizens.some((z) => z.home === home.id && z.job === null)) continue; // its people are there, or on the way
-    const z = s.citizens.find((z) => (z.job === null ? z.phase === "idle" || z.phase === "home" : z.helps) && !z.pinned && !z.quit && !z.carry?.n && spanBetween(c, z.home, post.id) === null);
+    const z = s.citizens.find((z) => (z.job === null ? z.phase === "idle" || z.phase === "home" : z.helps && !onBreak(z)) && !z.pinned && !z.quit && !z.carry?.n && z.homeless === undefined && spanBetween(c, z.home, post.id) === null);
     if (!z) continue;
     if (z.job !== null) release(c, z);
     z.home = home.id;

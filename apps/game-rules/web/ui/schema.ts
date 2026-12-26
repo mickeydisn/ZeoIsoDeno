@@ -77,7 +77,7 @@ export type RefKind = "item" | "build" | "unlock" | "recipe" | "objective" | "pl
 const REF_FIELDS: Record<string, RefKind> = {
   item: "item", fixed: "item", saves: "item",
   build: "build", of: "build",
-  unlock: "unlock", needs: "unlock", needsBuilds: "build",
+  unlock: "unlock", needs: "unlock", needsBuilds: "build", group: "unlock",
   recipe: "recipe",
   next: "objective", past: "objective",
   planet: "planet",
@@ -88,7 +88,7 @@ const REF_FIELDS: Record<string, RefKind> = {
 const REF_LISTS: Record<string, RefKind> = {
   foods: "item", ores: "item", items: "item",
   builds: "build", needsBuilds: "build", upgrades: "build", reconvert: "build", only: "build",
-  needs: "unlock", plans: "unlock",
+  needs: "unlock", group: "unlock", plans: "unlock",
 };
 
 /**
@@ -225,7 +225,7 @@ export function conditionText(c: unknown, name: (kind: RefKind, id: string) => s
 const LABELS: Record<string, string> = {
   id: "Id", name: "Name", text: "Text", description: "Description", version: "Format version",
   age: "Age", ages: "Ages", cost: "Cost", seconds: "Seconds", n: "Count", item: "Item", items: "Items",
-  perMin: "Per minute", radius: "Radius (tiles)", needs: "Needs", sheet: "Plant sheet", label: "Asset label",
+  perMin: "Per minute", radius: "Radius (tiles)", needs: "Needs", needsBuilds: "Needs buildings", needsAny: "One of these buildings is enough", group: "Optional researches of its group", sheet: "Plant sheet", label: "Asset label",
   gives: "Gives", hits: "Gestures (bare hand)", regrow: "Grows back after (s)", wild: "Wild plant grows back after (s)",
   also: "Also holds", bonus: "Bonus", find: "Rare find", tool: "Tool", speed: "Speed", tier: "Tier",
   every: "Every", most: "At most", line: "Line", when: "Condition", next: "Next objective", planet: "Planet",
@@ -234,8 +234,8 @@ const LABELS: Record<string, string> = {
   biome: "Biome", home: "Home biome", builds: "Buildings", paths: "Paths", build: "Building", dx: "Offset x", dy: "Offset y",
   x: "x", y: "y", load: "Load", tripSeconds: "Trip (s)", water: "Over water", mult: "Multiplier", cap: "Cap",
   hunger: "Hunger", winter: "Winter", leave: "Citizens may leave", start: "Start", wreck: "Wreck",
-  places: "Workers", porters: "Carriers", houses: "Beds", capacity: "Capacity", appeal: "Appeal (%)",
-  needWater: "Only beside water", max: "Maximum", ageUp: "Gives age", stages: "Stages", near: "Near", of: "Of",
+  places: "Workers", porters: "Carriers", houses: "Beds", dweller: "Who lives there", dwellerAge: "Age of the home (faster at trades of that age)", capacity: "Capacity", appeal: "Appeal (%)",
+  needWater: "Only beside water", townHall: "Town hall (opens the town window)", fire: "Newcomers come to it", seats: "Seats", does: "What people do there", movable: "Can be moved once built", removable: "Can be taken down once built", max: "Maximum", ageUp: "Gives age", stages: "Stages", near: "Near", of: "Of",
   aura: "Aura", rite: "Rite", salvage: "Salvage", power: "Power", grid: "Grid", fuel: "Fuel", sun: "Solar",
   pole: "Pole", arm: "Arm", robots: "Robot carriers", upgrades: "Can become", reconvert: "Reconverts to",
   light: "Light", boost: "Boost", only: "Only these", herd: "Herd", haul: "Haul", school: "School",

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "role": "fence",
+  "description": "Age 4 growing storage: an iron rail on a stone foot, laid flags under it",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-warehouse4_fence_wall_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse4_fence_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse4_fence_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "door": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-warehouse4_fence_door_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse4_fence_door_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse4_fence_door_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-warehouse4_fence_corner_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse4_fence_corner_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse4_fence_corner_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    }
+  },
+  "from": { "kit": "warehouse4_fence" }
+}

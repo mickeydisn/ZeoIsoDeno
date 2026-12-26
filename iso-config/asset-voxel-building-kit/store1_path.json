@@ -3,7 +3,7 @@
   "archetype": "store1",
   "style": "lowpoly",
   "description": "Age 1 growing storage: path",
-  "palette": {},
+  "palette": {"worn": "#b49c74"},
   "params": {
     "kind": "path"
   }

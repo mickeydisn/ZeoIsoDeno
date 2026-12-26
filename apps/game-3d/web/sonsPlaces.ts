@@ -1,6 +1,9 @@
 /** The listening page: the ambience by hour and place, and the music by age, before and after. */
 import { ambienceMix, type Place } from "../../../libs/web/gameUi/sound/ambience.ts";
 import { arrange, type Piece } from "../../../libs/web/gameUi/sound/arrange.ts";
+import { type Clip, renderBefore } from "../../../libs/web/gameUi/sound/render.ts";
+import { isPiece, type Morceau, piecesFor, planOf } from "../../../libs/web/gameUi/sound/piece.ts";
+import { asksOf } from "../../../libs/web/gameUi/sound/tones.ts";
 import { LOOP_NAMES } from "../../../libs/web/gameUi/sound/catalog.ts";
 import { compose } from "../../../libs/web/gameUi/sound/compose.ts";
 import { moodOf } from "../../../libs/web/gameUi/sound/moods.ts";
@@ -34,11 +37,13 @@ $("after").onclick = () => {
   apply();
   game.ambient(true);
 };
-/** The ambience of the first round: the weather's loops alone, steady. */
+const oldLoops = new Map<string, Clip | null>();
+/** The ambience of the first round: the weather's loops alone, steady, with the sounds of before. */
 function oldAmbience(on: boolean): void {
   const levels = loopLevels(ambienceMix(place(), "clear", night()), 0, value("fire") ? { campfire: value("fire") } : {});
   for (const name of LOOP_NAMES) {
-    const clip = bank.get(name);
+    if (on && levels[name] && !oldLoops.has(name)) oldLoops.set(name, renderBefore(bank.files[name]));
+    const clip = oldLoops.get(name);
     if (clip) player().loop(name, clip, "ambience", on ? levels[name] ?? 0 : 0);
   }
 }
@@ -55,8 +60,23 @@ $("ambienceVerdict").append(verdictButtons("ambiance"));
 
 let timer: ReturnType<typeof setInterval> | undefined;
 function stopMusic(): void {
+  turn++;
   clearInterval(timer);
   player().stopMusic();
+}
+
+let turn = 0;
+/** A piece of the Sound Workshop, as the game plays it. */
+async function playNew(age: number, moment: Morceau["moment"]): Promise<void> {
+  stopMusic();
+  const mine = turn, p = piecesFor(Object.values(bank.files).filter(isPiece) as Morceau[], age, moment)[0], synth = player();
+  if (!p) return;
+  $("length").textContent = `${p.nom}: rendering...`;
+  const plan = planOf(p), tones = await bank.tones(asksOf(plan, bank.files, synth.rate ?? 44100));
+  if (mine !== turn) return;
+  synth.piece!(plan, tones, bank.files, stopMusic);
+  timer = setInterval(() => synth.pieceTick!(), 250);
+  $("length").textContent = `${p.nom}, ${plan.length.toFixed(0)} s`;
 }
 
 /** Plays a piece from its second bar of interest, note by note. */
@@ -80,9 +100,15 @@ for (let age = 1; age <= 10; age++) {
     return b;
   };
   cell(`Age ${age} (${moodOf(age).id})`);
-  cell(button("Before", () => arrange(age)));
-  cell(button("After, day", () => compose(age, false)));
-  cell(button("After, night", () => compose(age, true)));
+  for (const [label, moment] of [["New, day", "jour"], ["New, night", "nuit"], ["New, rain", "pluie"]] as const) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.onclick = () => void playNew(age, moment);
+    cell(b);
+  }
+  cell(button("Before, day", () => compose(age, false)));
+  cell(button("Before, night", () => compose(age, true)));
+  cell(button("First round", () => arrange(age)));
   cell(verdictButtons(`musique age ${age}`));
   $("music").append(row);
 }

@@ -5,9 +5,161 @@
  "recipe": {
   "format": 1,
   "id": "buildWood",
+  "nom": "Construire : bois",
+  "cat": "Jeu 3",
+  "duree": 1.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 125,
+     "poids": 0.18,
+     "claque": 0.3,
+     "corps": 650,
+     "chute": 1
+    },
+    "gain": -11,
+    "debut": 0
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 225,
+     "resonne": 1.1,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "gain": -2,
+    "debut": 0
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 430,
+     "resonne": 0.65,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "debut": 0.004,
+    "gain": -8
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 225,
+     "resonne": 1.1,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "gain": -5,
+    "debut": 0.21
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 430,
+     "resonne": 0.65,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "debut": 0.214,
+    "gain": -11
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 125,
+     "poids": 0.18,
+     "claque": 0.3,
+     "corps": 650,
+     "chute": 1
+    },
+    "gain": -8,
+    "debut": 0.47
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 225,
+     "resonne": 1.1,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "gain": 1,
+    "debut": 0.47
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 430,
+     "resonne": 0.65,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "debut": 0.474,
+    "gain": -5
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1200,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "dec": 0.02,
+    "gain": -10,
+    "debut": 0.47
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 40,
+     "freq": 1200,
+     "taille": 8,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 0.52,
+    "dec": 0.25,
+    "gain": -14
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 95,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 5000,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "buildWood",
   "nom": "Charpente",
   "cat": "Jeu 2",
-  "duree": 1.0,
+  "duree": 1,
   "graine": 11,
   "couches": [
    {
@@ -17,7 +169,7 @@
      "poids": 0.4,
      "claque": 0.6,
      "corps": 600,
-     "chute": 1.0
+     "chute": 1
     },
     "gain": -3
    },
@@ -53,7 +205,7 @@
      "poids": 0.4,
      "claque": 0.6,
      "corps": 600,
-     "chute": 1.0
+     "chute": 1
     },
     "gain": -5,
     "debut": 0.2
@@ -91,7 +243,7 @@
      "poids": 0.4,
      "claque": 0.6,
      "corps": 600,
-     "chute": 1.0
+     "chute": 1
     },
     "debut": 0.47
    },
@@ -134,80 +286,6 @@
    }
   ]
  },
- "before": {
-  "format": 1,
-  "id": "finir-wood",
-  "nom": "Bâtiment fini (Wood)",
-  "cat": "ZeoIso",
-  "duree": 1.1,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "bois",
-     "freq": 190,
-     "durete": 0.6,
-     "resonne": 1.4
-    },
-    "debut": 0,
-    "gain": -3
-   },
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 75,
-     "poids": 0.3,
-     "claque": 0.5,
-     "corps": 600
-    },
-    "gain": -8,
-    "debut": 0
-   },
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "bois",
-     "freq": 190,
-     "durete": 0.6,
-     "resonne": 1.4
-    },
-    "debut": 0.19,
-    "gain": -4
-   },
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 75,
-     "poids": 0.3,
-     "claque": 0.5,
-     "corps": 600
-    },
-    "gain": -9,
-    "debut": 0.19
-   },
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "bois",
-     "freq": 190,
-     "durete": 0.6,
-     "resonne": 1.4
-    },
-    "debut": 0.45,
-    "gain": 0
-   },
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 75,
-     "poids": 0.3,
-     "claque": 0.5,
-     "corps": 600
-    },
-    "gain": -5,
-    "debut": 0.45
-   }
-  ]
- }
+ "round": 3,
+ "gain": 2.5
 }

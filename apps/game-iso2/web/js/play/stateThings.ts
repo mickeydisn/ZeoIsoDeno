@@ -11,9 +11,13 @@ import { harvestRuleFor } from "../../../../../libs/engine/game/rules.ts";
 import { regrowOf } from "../../../../../libs/engine/game/nourriture.ts";
 import { buildingPicture, rocketOn } from "../../../../../libs/engine/generator/voxelBuilding/placeable/buildingPictures.ts";
 import { movingOf } from "../../../../../libs/engine/generator/voxelBuilding/kits/hameau.ts";
+import { isTownTotem, totemParts } from "../../../../../libs/engine/game/totem.ts";
 import { viaductThings } from "./viaductThings.ts";
 import { boxOf, turnDir } from "./marks.ts";
 import { cutHomes } from "../../../../../libs/web/gameUi/cutHomes.ts";
+
+/** A flat floor is drawn as if it stood this far: whoever walks on it is drawn over it. */
+const FLOOR_BEHIND = 8;
 
 /** The pictures a second of a model's parts at work: 4 pictures for a quarter turn, or for a whole swing. */
 const paces = new Map<string, number>();
@@ -60,6 +64,14 @@ function withRocket(thing: SceneSprite, s: GameState, rules: Rules, p: Placed, d
   return rocket ? { ...thing, over: [...thing.over ?? [], { label: rocket, dx: 0, dy: 0 }] } : thing;
 }
 
+/** The town totem and its square (game/totem.ts): the floor under all, the post, what stands round it. */
+function totemThings(s: GameState, rules: Rules, p: Placed): SceneThing[] {
+  return totemParts(s, rules, p).map((t): SceneThing => ({
+    kind: "sprite", id: `bld-${p.id}-${t.key}`, label: t.label, x: t.x, y: t.y, w: t.w, h: t.h, dir: turnDir(p.r, t.w, t.h), clear: !t.floor,
+    ...(t.floor ? { behind: FLOOR_BEHIND, fades: false } : {}), ...(t.over.length ? { over: t.over.map((o): ScenePart => ({ dx: 0, dy: 0, ...o })) } : {}),
+  }));
+}
+
 /** `busy`: the buildings at work. */
 export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<number> = new Set()): SceneThing[] {
   const defs = new Map(rules.builds.map((b) => [b.id, b]));
@@ -68,6 +80,7 @@ export function buildingThings(s: GameState, rules: Rules, busy: ReadonlySet<num
     // a grown building is drawn by its tiles (growings.ts)
     if (p.grow?.grown.length || p.part) return []; // a part is drawn with its building
     const def = defs.get(p.build);
+    if (def && isTownTotem(def)) return [...totemThings(s, rules, p), ...siteBar(p)];
     // finished, its start not there yet: still a site, never the model of the rules
     if (p.built && def?.grows) return [{ kind: "sprite", id: `bld-${p.id}`, label: "site_2_4", ...boxOf(p.cells), dir: "NE" }];
     const thing = def && buildingThing(p, def, busy.has(p.id));

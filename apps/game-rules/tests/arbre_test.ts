@@ -89,7 +89,7 @@ Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, e
     assert(!open(s).includes(id), `${id} est ouvert sans recherche`);
   }
   assert(!open(s).includes("flaxpicker"), "le lin attend sa recherche");
-  for (const id of ["carpenter", "engraver", "relay", "school"]) assert(open(s).includes(id), `${id} doit être ouvert`);
+  for (const id of ["carpenter", "engraver", "relay", "grow_research1"]) assert(open(s).includes(id), `${id} doit être ouvert`);
   // une recherche de l'âge 3 attend l'âge 3
   const early = sim({ ...s, age: 2 }, { type: "research", unlock: "cuivre" });
   assertEquals((early.events[0] as { reason: string }).reason, "needs_first");

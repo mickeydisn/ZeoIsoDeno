@@ -29,7 +29,7 @@ import { SIGN_SIZE, signMaterial } from "./stuckSign.ts";
 import { lookOf } from "../../../libs/web/gameUi/status.ts";
 import { levelGeometry, TALLER } from "./levelDress.ts";
 import { familyOf } from "@iso-engine/generator/voxelBuilding/placeable/levelPlace.ts";
-import { cellsAt, modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
+import { fitModel, cellsAt, modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
 import { BuildingModels } from "./buildingGeometry.ts";
 import { TownBatch } from "./townBatch.ts";
@@ -330,7 +330,7 @@ export class Works {
     this.pending = false;
     for (const p of s.placed) {
       seen.add(p.id);
-      const def = rules.builds.find((b) => b.id === p.build), model = def && modelOf(def, p.id, p.age ?? def.age);
+      const def = rules.builds.find((b) => b.id === p.build), shown = def && modelOf(def, p.id, p.age ?? def.age), model = shown && fitModel(shown, p.cells.length);
       if (!def || !model) continue;
       const fill = p.built
         ? def.role === "depot" || def.workshop

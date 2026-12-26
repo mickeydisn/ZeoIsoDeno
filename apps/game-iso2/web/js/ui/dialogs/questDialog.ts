@@ -5,6 +5,7 @@ import type { GameState, ObjectiveLine, Rules } from "@iso-engine/game/types.ts"
 import { type Quest, questsOf } from "../../../../../../libs/web/gameUi/quests.ts";
 import { icon } from "../icons.ts";
 import { bar } from "../strips/card.ts";
+import { anchor, busy, morph } from "../shell/steady.ts";
 import type { Say } from "../types.ts";
 import type { Frames } from "../windows/frames.ts";
 
@@ -28,16 +29,19 @@ export class QuestDialog {
     const frame = this.frames.get(ID);
     if (!frame) return;
     const all = questsOf(s, this.rules), key = JSON.stringify(all.map((q) => [q.id, q.state, q.have]));
-    if (key === this.key) return;
+    const held = busy(frame.root);
+    if (key === this.key || this.key && held) return;
     this.key = key;
     const done = all.filter((q) => q.state === "done").length;
     frame.extra.replaceChildren(h("span", { class: "i2-chip" }, `${done} faites`));
-    frame.body.replaceChildren(...LINES.flatMap(([line, name]) => {
+    const keep = anchor(frame.body);
+    morph(frame.body, LINES.flatMap(([line, name]) => {
       const list = all.filter((q) => q.line === line), now = list.filter((q) => q.state === "now"), next = list.filter((q) => q.state === "later" && !q.hidden).slice(0, line === "grow" ? 0 : 2), past = list.filter((q) => q.state === "done");
       if (!list.length) return [];
       return [h("h3", {}, name), ...now.map((q) => this.row(q)), ...next.map((q) => this.row(q)),
         ...(past.length ? [h("details", { class: "i2-past" }, h("summary", {}, `Déjà faites (${past.length})`), ...past.reverse().map((q) => this.row(q)))] : [])];
     }));
+    keep();
   }
 
   private row(q: Quest): HTMLElement {

@@ -1,7 +1,101 @@
 {
  "level": "machine",
- "variants": 1,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "atelier",
+  "nom": "Atelier de bois",
+  "cat": "Jeu 3",
+  "duree": 12,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 245,
+     "resonne": 0.7,
+     "durete": 0.45,
+     "casse": 0.3
+    },
+    "debut": 0.3,
+    "rep": 1.17,
+    "alea": 0.5,
+    "duree": 0.5
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 410,
+     "resonne": 0.45,
+     "durete": 0.45,
+     "casse": 0.3
+    },
+    "debut": 0.42,
+    "rep": 2.9,
+    "alea": 0.7,
+    "duree": 0.4,
+    "gain": -5,
+    "pan": 0.5
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 1,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "debut": 0.7,
+    "rep": 1.71,
+    "alea": 0.6,
+    "duree": 0.34,
+    "att": 0.1,
+    "fin": 0.13,
+    "gain": -7,
+    "pan": -0.5
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 560,
+     "resonne": 0.35,
+     "durete": 0.4,
+     "casse": 0.3
+    },
+    "debut": 1.6,
+    "rep": 4.3,
+    "alea": 0.8,
+    "duree": 0.3,
+    "gain": -10,
+    "pan": 0.3
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 110,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3600,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "atelier",
   "nom": "Atelier au travail",
@@ -48,5 +142,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": 1
 }

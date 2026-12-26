@@ -1,0 +1,84 @@
+{
+ "level": "gesture",
+ "variants": 3,
+ "vary": true,
+ "recipe": {
+  "format": 1,
+  "id": "wolf",
+  "nom": "Le loup",
+  "cat": "Jeu 3",
+  "duree": 4,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 290,
+     "voyelle": "u",
+     "vers": "o",
+     "taille": 0.75,
+     "souffle": 0.15,
+     "rauque": 0.04,
+     "glisse": 5
+    },
+    "att": 0.4,
+    "duree": 1.1,
+    "fin": 0.2
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 388,
+     "voyelle": "o",
+     "vers": "u",
+     "taille": 0.75,
+     "souffle": 0.15,
+     "rauque": 0.03,
+     "glisse": -4
+    },
+    "debut": 1,
+    "att": 0.25,
+    "duree": 2,
+    "fin": 1.1
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 330,
+     "voyelle": "u",
+     "vers": "u",
+     "taille": 0.7,
+     "souffle": 0.2,
+     "rauque": 0.05,
+     "glisse": 3
+    },
+    "debut": 1.7,
+    "att": 0.5,
+    "duree": 1.8,
+    "fin": 1,
+    "gain": -11
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 1700,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.5,
+     "duree": 3,
+     "taille": 0.85,
+     "sombre": 0.6
+    }
+   }
+  ]
+ },
+ "round": 3,
+ "gain": -5
+}

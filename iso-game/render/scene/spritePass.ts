@@ -7,7 +7,7 @@ import { cellAnchor, SHEET_SCALE } from "@iso-engine/iso/cell.ts";
 import { firstStrip, isBehind, lastStrip, stripAt, stripDepth } from "@iso-engine/iso/depth.ts";
 import { ISO_TILE_STEP_X as SX, ISO_TILE_STEP_Y as SY } from "@iso-engine/iso/placement.ts";
 import { LEVEL_PX } from "@iso-engine/iso/view.ts";
-import type { SceneMark, MarkWire } from "@iso-game/protocol/scene.ts";
+import type { MarkWire, SceneMark, SceneSprite } from "@iso-game/protocol/scene.ts";
 import { isMoving, liftAt, placeAt } from "@iso-game/protocol/sceneMotion.ts";
 import { Atlas } from "./atlas.ts";
 import type { GroundPictures } from "./groundPictures.ts";
@@ -17,6 +17,8 @@ import type { SceneScreen } from "./screen.ts";
 import { BEHIND_HILL, HILL_SEEN_THROUGH, Veil } from "./veil.ts";
 import type { Cell, SceneSheets } from "./sheets.ts";
 import { Tints } from "./tints.ts";
+import { depthOf, drawShape, type GrowPicture, type GrowShape } from "../../../libs/web/growEffect/mod.ts";
+import { Growths } from "./growths.ts";
 
 type Ctx = OffscreenCanvasRenderingContext2D;
 
@@ -40,6 +42,12 @@ function* clearOf(list: SceneList) {
   for (const t of list.sprites.values()) if (t.s.clear && !t.s.move) yield t.s;
 }
 
+/** May a sprite be seen somewhere on its way? */
+export function onWay(screen: SceneScreen, s: SceneSprite): boolean {
+  const to = s.move ?? s, x = Math.min(s.x, to.x), y = Math.min(s.y, to.y);
+  return screen.sees(x, y, Math.abs(to.x - s.x) + s.w, Math.abs(to.y - s.y) + s.h, 80, 40);
+}
+
 /** One drawImage, or one tile of hill. Kept from frame to frame: nothing is allocated while drawing. */
 interface Job {
   image: CanvasImageSource | null;
@@ -54,6 +62,8 @@ interface Job {
   alpha: number;
   /** A wire to draw instead of a picture. */
   wire: MarkWire | null;
+  /** A cloud, a stake, a pile... of a building that grows, its ground point at (dx, dy). */
+  shape: GrowShape | null;
 }
 
 export interface PlayerSpot {
@@ -80,6 +90,7 @@ export class SpritePass {
   private rise = HILL;
   private tints = new Tints();
   private veil = new Veil();
+  private growths = new Growths();
   readonly atlas = new Atlas();
   /** Far away: the tiles whose plants are drawn again, being in front of a sprite. */
   private before = new Set<number>();
@@ -87,6 +98,8 @@ export class SpritePass {
   readonly glows: Glow[] = [];
   /** Something moves by itself: the next frame is not the same. */
   moving = false;
+  /** When a picture that stands still shows its next step (ms); Infinity: never. */
+  wakeAt = Infinity;
   drawn = 0;
 
   constructor(private land: SceneLand, private ground: GroundPictures, private sheets: SceneSheets) {}
@@ -99,6 +112,7 @@ export class SpritePass {
   draw(ctx: Ctx, screen: SceneScreen, list: SceneList, player: string | undefined, now: number, dt: number, hide?: string): void {
     this.count = 0;
     this.moving = false;
+    this.wakeAt = Infinity;
     this.glows.length = 0;
     this.hillsNow.clear();
     this.before.clear();
@@ -112,8 +126,10 @@ export class SpritePass {
     this.veil.begin(clearOf(list), inSight);
     this.landThings(screen, spot);
     for (const t of list.sprites.values()) if (t.s.id !== hide) this.sprite(screen, t, spot, list.mood.night, now, dt);
+    this.growths.begin();
     for (const m of list.marks.values()) {
       if (m.shape === "ghost") this.ghost(screen, m);
+      else if (m.shape === "growth" || m.shape === "site") this.growth(screen, m, now);
       else if (m.shape === "wire") this.next((m.from[0] + m.from[1] + m.to[0] + m.to[1]) / 2, 1).wire = m;
     }
     for (const key of this.before) this.thingsOf(screen, Math.floor(key / 0x100000) - 0x80000, key % 0x100000 - 0x80000, spot);
@@ -177,13 +193,15 @@ export class SpritePass {
 
   private sprite(screen: SceneScreen, t: SceneThingState, player: PlayerSpot | undefined, night: number, now: number, dt: number): void {
     const s = t.s;
-    if (isMoving(t, now)) this.moving = true;
+    if (isMoving(t, now) && onWay(screen, s)) this.moving = true;
     const { x, y } = placeAt(t, now);
     if (!screen.sees(x, y, s.w, s.h, 80, 40)) return;
+    if (s.cycle) return this.cycle(screen, s, x, y, now);
     let frame = s.frame ?? 0;
     if (s.fps) {
-      this.moving = true;
-      frame = (frame + Math.floor(now / 1000 * s.fps)) % Math.max(1, this.sheets.frames(s.label));
+      const frames = Math.max(1, this.sheets.frames(s.label));
+      if (frames > 1) this.steps(now, s.fps);
+      frame = (frame + Math.floor(now / 1000 * s.fps)) % frames;
     }
     // its sheet is being opened: as it was drawn last
     let cell = this.sheets.cell(s.label, s.dir, frame) ?? t.cell, over = s.over;
@@ -195,7 +213,7 @@ export class SpritePass {
     else if (s.moves) {
       const anim = this.sheets.anim(s.label), base = anim && this.sheets.cell(anim.base, s.dir);
       if (base) {
-        this.moving = true;
+        this.steps(now, s.moves);
         cell = base, over = [{ label: `${anim.part}_${Math.floor(now / 1000 * s.moves) % anim.frames}`, dx: 0, dy: 0 }, ...over ?? []];
       }
     }
@@ -226,6 +244,20 @@ export class SpritePass {
     }
   }
 
+  /** Pictures one after another (the sails of a windmill); the first one, still, until all are there. */
+  private cycle(screen: SceneScreen, s: SceneSprite, x: number, y: number, now: number): void {
+    const cells = s.cycle!.map((l) => l ? this.sheets.cell(l, s.dir) : undefined), all = !cells.includes(null);
+    if (s.fps && all) this.steps(now, s.fps);
+    const cell = cells[s.fps && all ? Math.floor(now / 1000 * s.fps) % cells.length : 0];
+    const z = this.groundLevel(x, y, s.w, s.h) + (s.lift ?? 0), far = s.dir === "NW" || s.dir === "SW" ? 0.1 : -0.1;
+    if (cell) this.picture(screen, cell, screen.x(x, y), screen.y(x, y, z), s.w, s.h, x + y + far, s.alpha ?? 1, false);
+  }
+
+  /** An animation of `fps` steps a second: the next picture is wanted at its next step, not before. */
+  private steps(now: number, fps: number): void {
+    this.wakeAt = Math.min(this.wakeAt, (Math.floor(now / 1000 * fps) + 1) * 1000 / fps);
+  }
+
   private glow(screen: SceneScreen, cell: Cell, x: number, y: number, w: number, h: number, alpha: number): void {
     const [ax, ay] = cellAnchor(cell.shape, w, h), q = screen.zoom / SHEET_SCALE;
     this.glows.push({ cell, x: x + (cell.box.x0 - ax) * q, y: y + (cell.box.y0 - ay) * q, q, alpha });
@@ -237,6 +269,40 @@ export class SpritePass {
     if (!g.ok) cell = this.tints.of(cell, "#ff3020");
     const z = this.groundLevel(g.x, g.y, g.w, g.h);
     this.picture(screen, cell, screen.x(g.x, g.y), screen.y(g.x, g.y, z) - (g.up ?? 0) * screen.zoom, g.w, g.h, g.x + g.y, 0.75, true);
+  }
+
+  /** A building that grows, or the ground marked for it: its pictures and its smoke, each at its depth. */
+  private growth(screen: SceneScreen, m: Extract<SceneMark, { shape: "growth" | "site" }>, now: number): void {
+    const z = this.land.level(m.x, m.y), shown = this.growths.pieces(m, now, (b) => screen.sees(b.x - 1, b.y - 1, b.w + 2, b.h + 2, 40, 20));
+    if (!shown) return;
+    if (shown.moving) this.moving = true;
+    // far away the land holds its plants and walls in pictures: those before a tile that changes are drawn again
+    if (this.ground.far) for (const t of shown.plan?.turns ?? []) this.plantsBefore(t.x, t.y, 1, 1);
+    for (const p of shown.pieces) {
+      const x = screen.x(p.x, p.y), y = screen.y(p.x, p.y, z);
+      if (p.kind === "picture") {
+        const cell = this.sheets.named(p.key);
+        if (cell) this.part(screen, cell, x, y - p.up * screen.zoom, p);
+        continue;
+      }
+      // too small to be seen
+      if (p.look === "chip" && screen.zoom < 0.4) continue;
+      const j = this.next(depthOf(p), 1);
+      j.shape = p, j.dx = x, j.dy = y;
+    }
+  }
+
+  /** A picture of a growth: a slice of it, squashed about the middle of its foot (as `drawFrame` of the effect). */
+  private part(screen: SceneScreen, cell: Cell, x: number, y: number, p: GrowPicture): void {
+    const q = screen.zoom / SHEET_SCALE, { box } = cell, [ax, ay] = cellAnchor(cell.shape, 1, 1);
+    const tall = p.tall ?? 1, wide = tall === 1 ? 1 : 1 / Math.sqrt(Math.max(0.55, tall)), foot = y - SY * screen.zoom, high = box.y1 - box.y0;
+    const a = box.y1 - high * (p.to ?? 1), b = box.y1 - high * (p.from ?? 0), row = (r: number) => foot + (y + (r - ay) * q - foot) * tall;
+    const left = x + (box.x0 - ax) * q * wide, right = x + (box.x1 - ax) * q * wide, top = row(a), bottom = row(b);
+    if (right <= 0 || left >= screen.w || bottom <= 0 || top >= screen.h || b <= a) return;
+    this.job(cell, box.x0, box.x1, left, right, top, bottom, p.x + p.y, p.alpha);
+    if (a === box.y0 && b === box.y1) return;
+    const j = this.jobs[this.count - 1], k = j.sh / high;
+    j.sy += (a - box.y0) * k, j.sh = (b - a) * k;
   }
 
   /** A single tile follows the slope; a large footprint stands on the level of its middle. */
@@ -351,8 +417,8 @@ export class SpritePass {
     }
     // an integer: the depth in 1/64 tile, the rank, the number of the job
     this.order[i] = ((0x400000 - Math.round(depth * 64)) * 2 + rank) * 0x100000 + i;
-    const job = this.jobs[i] ??= { image: null, sx: 0, sy: 0, sw: 0, sh: 0, dx: 0, dy: 0, dw: 0, dh: 0, alpha: 1, wire: null };
-    job.wire = null;
+    const job = this.jobs[i] ??= { image: null, sx: 0, sy: 0, sw: 0, sh: 0, dx: 0, dy: 0, dw: 0, dh: 0, alpha: 1, wire: null, shape: null };
+    job.wire = job.shape = null;
     return job;
   }
 
@@ -364,6 +430,11 @@ export class SpritePass {
       if (j.wire) {
         if (alpha !== 1) ctx.globalAlpha = alpha = 1;
         paintWire(ctx, screen, this.land, j.wire);
+        continue;
+      }
+      if (j.shape) {
+        if (alpha !== 1) ctx.globalAlpha = alpha = 1;
+        drawShape(ctx, j.shape, j.dx, j.dy, screen.zoom);
         continue;
       }
       if (!j.image) {

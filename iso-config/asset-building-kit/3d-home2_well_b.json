@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing homes, age 2: well, tiles from 24",
+  "pieces": { "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-home2_well_b_wall_0_0", "keyR": 0, "h": 0 }] }] } },
+  "from": { "kit": "home2_well_b" }
+}

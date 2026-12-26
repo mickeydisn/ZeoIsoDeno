@@ -8,6 +8,9 @@ import { h } from "../dom.ts";
 import { beltFeeds } from "@iso-engine/game/belts.ts";
 import { flowsNow } from "./flowsNow.ts";
 import { cutHomes } from "./cutHomes.ts";
+import { growthOf } from "@iso-engine/game/arrivals.ts";
+import { homesNow } from "@iso-engine/game/homes.ts";
+import { blockText, homelessLine } from "./growthText.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { iconUrl } from "./icons.ts";
 import { lookOf, MOOD_COLOR, type Mood } from "./status.ts";
@@ -26,6 +29,8 @@ export interface Alert {
 }
 
 export const MAX_ALERTS = 3;
+/** Free beds and no fire for this long (seconds): it is said. */
+const NO_FIRE = 60;
 
 /** How to repair, by cause: said after the cause, in the same line. */
 const REPAIR: Record<string, string> = {
@@ -50,8 +55,19 @@ const NOBODY = new Set(["no_citizen", "crew_short", "switched_off"]);
 
 /** True when every reserve is full: one full pile among others is no problem. */
 export function depotsFull(s: GameState, rules: Rules): boolean {
-  const depots = flowsNow(s, rules).buildings.filter((f) => f.status !== "building" && rules.builds.find((d) => d.id === f.build)?.role === "depot");
+  const depots = flowsNow(s, rules).buildings.filter((f) => f.status !== "building" && rules.builds.some((d) => d.id === f.build && d.role === "depot" && !d.archive));
   return depots.length > 0 && depots.every((f) => f.why?.code === "depot_full");
+}
+
+/** The people without a home, and a village with free beds where nobody comes. */
+function peopleAlerts(s: GameState, rules: Rules): Alert[] {
+  const out: Alert[] = [], homeless = homelessLine(s);
+  if (homeless) out.push({ code: "homeless", level: "stuck", ids: s.placed.filter((p) => s.citizens.some((z) => z.homeless !== undefined && z.home === p.id)).map((p) => p.id), text: homeless, item: null });
+  if (s.noFire !== undefined && s.time - s.noFire >= NO_FIRE) {
+    const homes = homesNow(s, rules), [first] = growthOf(s, rules, homes).blocks;
+    if (first) out.push({ code: first.code, level: "stuck", ids: "id" in first ? [first.id] : [...homes.free.keys()], text: `Personne ne vient. ${blockText(s, rules, first)}`, item: null });
+  }
+  return out;
 }
 
 /** Les alertes du moment : rouges d'abord, puis par nombre de bâtiments touchés. */
@@ -75,8 +91,12 @@ export function alertsOf(s: GameState, rules: Rules, say: (code: string, vars?: 
   if (path && homes.length) path.ids = homes;
   const posts = by.get("nobody");
   if (posts && posts.ids.length > 1) posts.text = `Personne au travail : ${posts.ids.length} postes`;
+  for (const a of peopleAlerts(s, rules)) by.set(a.code, a);
   return [...by.values()].sort((a, b) => rank(a) - rank(b) || b.ids.length - a.ids.length).slice(0, MAX_ALERTS);
 }
+
+/** The causes whose line already counts. */
+const ONCE = new Set(["homeless", "no_fire", "fire_building"]);
 
 export class Alerts {
   readonly root = h("div", { class: "jeu-alerts", hidden: true });
@@ -94,6 +114,7 @@ export class Alerts {
       const b = (e.target as HTMLElement).closest<HTMLElement>("[data-code]");
       const a = b && this.list.find((x) => x.code === b.dataset.code);
       if (!a) return;
+      if (!a.ids.length) return;
       const i = (this.turn.get(a.code) ?? 0) % a.ids.length;
       this.turn.set(a.code, i + 1);
       this.goTo(a.ids[i]);
@@ -111,7 +132,7 @@ export class Alerts {
       const mood: Mood = a.level;
       return h("button", { type: "button", class: `alert ${a.level}`, dataset: { code: a.code }, style: { "--c": MOOD_COLOR[mood] }, title: this.say("ui_alert_go") },
         h("u", {}), a.item ? h("i", { style: { "background-image": `url(${iconUrl(a.item)})` } }) : null,
-        h("span", {}, a.ids.length > 1 && !a.nobody ? `${a.text} (×${a.ids.length})` : a.text));
+        h("span", {}, a.ids.length > 1 && !a.nobody && !ONCE.has(a.code) ? `${a.text} (×${a.ids.length})` : a.text));
     });
     const more = this.list.length - 1, nobody = (this.open ? this.list : this.list.slice(0, 1)).some((a) => a.nobody);
     this.root.replaceChildren(...rows,

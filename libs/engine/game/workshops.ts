@@ -8,7 +8,8 @@
  * `workshopWhy` says in a code of the rules' texts why a workshop stands still (nobody, no path,
  * no carrier, nothing to work on, output full), or null when it works.
  */
-import { roomFor as storeRoom, takes } from "./stacks.ts";
+import { ageWhy, roomFor as storeRoom, takes } from "./stacks.ts";
+import { crewPace } from "./dailyLife.ts";
 import { crewSkill } from "./skills.ts";
 import { handsAt } from "./handHelp.ts";
 import { levelSpeed } from "./levels.ts";
@@ -20,7 +21,7 @@ import { powerFactor, powerWhy } from "./power.ts";
 import { route } from "./graph.ts";
 import { buildOf } from "./rules.ts";
 import { made, used } from "./stats.ts";
-import { carriers, crewFactor, isOff, keptOf, sharedRoom } from "./conf.ts";
+import { carriers, crewFactor, isOff, keptOf } from "./conf.ts";
 import { growMissing } from "./growing.ts";
 import { nextTurn, tickedBuilds, turnOrder } from "./tableWork.ts";
 import { limitWhy, stockFor, updateLimits } from "./limits.ts";
@@ -80,7 +81,7 @@ export function stepWorkshops(c: Ctx, dt: number) {
     if (!w || isOff(p) || (!crew && !hands)) continue;
     const table = !!w.each;
     // a fed village and a water wheel near make the batch go faster
-    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p) + cityBoost(c.s, c.rules, p)) * crewFactor(Math.max(1, crew)) * (hands && crew ? c.rules.settings.handHelp?.times ?? 1 : 1) * powerFactor(c.s, c.rules, p) * nightFactor(c, p) * needsFactor(c.s, c.rules) * levelSpeed(buildOf(c.rules, p.build), p) * crewSkill(c.s, p);
+    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p) + cityBoost(c.s, c.rules, p)) * crewFactor(Math.max(1, crew)) * (hands && crew ? c.rules.settings.handHelp?.times ?? 1 : 1) * powerFactor(c.s, c.rules, p) * nightFactor(c, p) * needsFactor(c.s, c.rules) * levelSpeed(buildOf(c.rules, p.build), p) * crewSkill(c.s, c.rules, p) * crewPace(c.s, c.rules, p);
     const power = powerFactor(c.s, c.rules, p); // machines: no power, no work
     const def = buildOf(c.rules, p.build)!, herd = herdFactor(def, p);
     let left = power > 0 && herd > 0 ? dt : 0;
@@ -154,7 +155,6 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   const worker = s.citizens.find((z) => z.job === p.id && z.phase === "work") ?? s.citizens.find((z) => z.job === p.id);
   if (!worker) {
     // a part of a growing building whose people are all at its other parts
-    if (p.part && sharedRoom(s, p) <= 0) return why("part_no_worker");
     // the first citizen without a job tells why (no path to a hut...), else nobody lives here yet
     const idle = s.citizens.find((z) => z.job === null && z.why);
     return idle?.why ?? why("no_citizen");
@@ -169,10 +169,10 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
     // full: because no linked reserve takes what it makes, or only because the carriers are late
     const linked = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot" && routeOf(s, p.id, d.id));
     const waiting = p.store;
-    if (linked.length && waiting.every((st) => !linked.some((d) => takes(rules, d, st.id)))) return why("nowhere_to_store");
+    if (linked.length && waiting.every((st) => !linked.some((d) => takes(rules, d, st.id)))) return (waiting[0] && ageWhy(rules, linked, waiting[0].id)) ?? why("nowhere_to_store");
     // the reserves that take it are all full: say what fills the first of them
     const taking = linked.filter((d) => waiting.some((st) => takes(rules, d, st.id)));
-    if (taking.length && taking.every((d) => waiting.every((st) => !takes(rules, d, st.id) || storeRoom(rules, d, st.id) <= 0))) return fullWhy(rules, taking[0]);
+    if (taking.length && taking.every((d) => waiting.every((st) => !takes(rules, d, st.id) || storeRoom(rules, d, st.id) <= 0))) return fullWhy(rules, taking[0], waiting.find((st) => takes(rules, taking[0], st.id))?.id);
     return why("output_full");
   }
   const lacking = missingInput(p, w);

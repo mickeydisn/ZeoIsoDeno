@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "warehouse4",
+  "style": "lowpoly",
+  "description": "Age 4 growing storage: flagged yard",
+  "palette": {},
+  "params": {
+    "kind": "yard"
+  }
+}

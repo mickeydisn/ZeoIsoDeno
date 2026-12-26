@@ -7,6 +7,9 @@ const by = (w: number, h: number, ids: string) => ids.split(" ").map((id) => [id
 
 const SIZES = new Map<string, { w: number; h: number }>([
   ...by(3, 3, "cabane_peche chantier_naval"),
+  ...by(5, 5, "totem_square totem_square_timber totem_square_brick totem_square_stone"),
+  ...by(2, 2, "totem_small totem_small_timber totem_small_brick totem_small_stone"),
+  ...by(1, 1, "totem_props totem_props_timber totem_props_brick totem_props_stone"),
   ...by(2, 2, "ponton quai_pierre"),
   ...by(0, 0, "rondins_sieges panier meule porte_lances fusee charrette peniche radeau pirogue barque_peche voilier vapeur cargo locomotive wagon robot_porteur avion"),
   ...by(3, 3, "immeuble_a immeuble_b immeuble_c immeuble_d immeuble_e immeuble_coin"),

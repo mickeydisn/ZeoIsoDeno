@@ -1,7 +1,10 @@
 import { assert, assertEquals } from "@std/assert";
+import { readGameText } from "../../../server/rules/gameRules.ts";
+import { growRoom } from "../../game/growing.ts";
 import type { GrowsDef } from "../../game/growTypes.ts";
+import { checkRules } from "../../game/rules.ts";
 import type { Rules } from "../../game/types.ts";
-import { buildingUses, exampleOrder, savedBuildings } from "../saveBuildings.ts";
+import { buildingUses, exampleOrder, orderSizes, randomOrder, savedBuildings } from "../saveBuildings.ts";
 
 const grows: GrowsDef = {
   config: "grow_x", max: 6, reach: 4,
@@ -36,4 +39,33 @@ Deno.test("an example order follows the tiers", () => {
   const some = exampleOrder(grows, 6);
   assertEquals([some.units.length, some.over, some.units.slice(0, 2)], [6, 0, ["room", "room"]]);
   assert(exampleOrder(grows, 0, { room: 6 }).over === 2);
+});
+
+Deno.test("random orders of every growing building: allowed, of the size asked, few main kinds, not all alike", async () => {
+  const { rules } = checkRules(JSON.parse(await readGameText()));
+  for (const use of [...buildingUses(rules!).values()].flat()) {
+    if (use.by !== "build") continue;
+    const g = use.grows, unlocks = g.kinds.flatMap((k) => k.unlock ? [k.unlock] : []);
+    const main = g.kinds.filter((k) => k.target !== "FP" && k.target !== "worker" && !k.gives?.work?.porters && !use.decor.includes(k.id)).map((k) => k.id);
+    for (const size of [...orderSizes(g), undefined]) {
+      const seen = new Set<string>();
+      let top = 0, all = 0;
+      for (let seed = 0; seed < 200; seed++) {
+        const units = randomOrder(g, seed, size, use.decor), at = `${g.config} size ${size} seed ${seed}`;
+        const room = growRoom(g, [], units.map((kind) => ({ kind, n: 1 })), unlocks);
+        assertEquals(room.refused, undefined, at);
+        if (size) assertEquals(units.length, size, at);
+        else assert(units.length >= 3 && units.length <= g.max, at);
+        const counts = main.map((id) => units.filter((u) => u === id).length).sort((a, b) => b - a);
+        top += counts.slice(0, 3).reduce((a, n) => a + n, 0), all += counts.reduce((a, n) => a + n, 0);
+        seen.add(units.join());
+      }
+      // where the limits are low (workshops: 3 of a kind at 24) a fourth kind has to come in
+      // the sites round a court (research, homes) allow few of each kind: three kinds hold what their limits let them
+      const site = /^grow_(research|home)/.test(g.config), most = g.tiers?.find((t) => t.upTo >= (size ?? g.max))?.most ?? {};
+      const three = Math.min(1, main.map((id) => most[id] ?? g.max).sort((a, b) => b - a).slice(0, 3).reduce((a, n) => a + n, 0) / (size ?? g.max));
+      assert(top >= all * (site ? 0.75 * three : 0.8), `${g.config} size ${size}: ${top}/${all} in three main kinds`);
+      assert(seen.size > 1, `${g.config} size ${size}: always the same`);
+    }
+  }
 });

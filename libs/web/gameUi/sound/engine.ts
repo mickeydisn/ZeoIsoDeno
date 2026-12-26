@@ -5,10 +5,13 @@
  */
 import type { Note } from "./arrange.ts";
 import type { ClipName } from "./catalog.ts";
+import type { Plan } from "./piece.ts";
 import type { Tone } from "./effects.ts";
 import type { Clip } from "./render.ts";
 import { makeSamples } from "./samples.ts";
+import { PieceStage } from "./stage.ts";
 import { hertz } from "./theme.ts";
+import type { Tones } from "./tones.ts";
 import { playNote, VOICES } from "./voices.ts";
 
 export type Bus = "music" | "ambience" | "effects" | "interface";
@@ -20,7 +23,7 @@ export interface Synth {
   now(): number;
   tones(tones: readonly Tone[], bus: Bus, gain: number, done: () => void): void;
   /** A rendered sound, once, `delay` seconds from now. */
-  sample(clip: Clip, variant: number, bus: Bus, gain: number, pitch: number, delay: number, done: () => void): void;
+  sample(clip: Clip, variant: number, bus: Bus, gain: number, pitch: number, delay: number, done: () => void, pan?: number): void;
   /** A rendered loop at this loudness; 0 stops it. */
   loop(name: ClipName, clip: Clip, bus: Bus, gain: number): void;
   stopSamples(): void;
@@ -31,6 +34,12 @@ export interface Synth {
   layers(levels: { wind: number; river: number; rain: number } | null): void;
   /** Plays a recorded piece on the music bus; `ended` once it is over or cannot be played. */
   track?(url: string, ended: () => void): void;
+  /** Samples a second of the machine: the room of a piece is computed for it. */
+  rate?: number;
+  /** Plays a piece of the Sound Workshop on the music bus; `ended` after its last echo. */
+  piece?(plan: Plan, tones: Tones, files: Readonly<Record<string, unknown>>, ended: () => void): void;
+  /** Gives the next notes of the piece: call it a few times a second. */
+  pieceTick?(): void;
   /** Cuts the highs of the ambience (seen from high up). */
   muffle?(hz: number): void;
   /** The volume of each bus, and of everything. */
@@ -52,13 +61,32 @@ export function limitCurve(x: number): number {
   return a <= 0.7 ? x : Math.sign(x) * (0.7 + 0.25 * Math.tanh((a - 0.7) / 0.25));
 }
 
+/** The answer of a valley: seven returns that thin out, over 1.3 s of noise that gets darker. */
+function openAir(ctx: BaseAudioContext, random: () => number): AudioBuffer {
+  const { sampleRate } = ctx, b = ctx.createBuffer(2, Math.floor(sampleRate * 1.3), sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = b.getChannelData(c);
+    let low = 0, power = 0;
+    for (let i = 0; i < d.length; i++) {
+      const t = i / sampleRate, dark = 0.45 * Math.exp(-t * 3) + 0.04;
+      low += dark * (random() * 2 - 1 - low);
+      d[i] = low * Math.exp(-t * 5.2) * Math.min(1, t / 0.03);
+    }
+    for (let k = 0; k < 7; k++) d[Math.floor(sampleRate * (0.017 + 0.021 * k + 0.012 * random()))] += (random() < 0.5 ? -1 : 1) * 0.5 / (k + 1);
+    for (const v of d) power += v * v;
+    for (let i = 0; i < d.length; i++) d[i] /= Math.sqrt(power);
+  }
+  return b;
+}
+
 export function makeSynth(ctx: BaseAudioContext, random: () => number = Math.random): Synth {
   const master = ctx.createGain(), comp = ctx.createDynamicsCompressor(), clip = ctx.createWaveShaper();
-  comp.threshold.value = -10;
-  comp.knee.value = 8;
-  comp.ratio.value = 12;
-  comp.attack.value = 0.003;
-  comp.release.value = 0.25;
+  // a light hand on the whole, and the curve below for what still goes over
+  comp.threshold.value = -16;
+  comp.knee.value = 14;
+  comp.ratio.value = 3;
+  comp.attack.value = 0.012;
+  comp.release.value = 0.3;
   clip.curve = Float32Array.from({ length: 2049 }, (_, i) => limitCurve(i / 1024 - 1));
   master.connect(comp).connect(clip).connect(ctx.destination);
   const buses = Object.fromEntries(BUSES.map((b) => {
@@ -73,6 +101,16 @@ export function makeSynth(ctx: BaseAudioContext, random: () => number = Math.ran
   haze.frequency.value = 12000;
   buses.ambience.disconnect();
   buses.ambience.connect(haze).connect(master);
+
+  // everything done outside sounds in the same open place: some early returns, then a short dark tail
+  const outside = ctx.createConvolver();
+  outside.buffer = openAir(ctx, random);
+  outside.connect(master);
+  for (const [b, amount] of [["effects", 0.2], ["ambience", 0.12]] as const) {
+    const send = ctx.createGain();
+    send.gain.value = amount;
+    buses[b].connect(send).connect(outside);
+  }
 
   // two seconds of noise, shared by everything that needs it
   const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
@@ -134,10 +172,14 @@ export function makeSynth(ctx: BaseAudioContext, random: () => number = Math.ran
     return { level, stop };
   };
 
+  const stage = new PieceStage(ctx, buses.music);
   let recorded: HTMLAudioElement | null = null;
 
   return {
     now: () => ctx.currentTime,
+    rate: ctx.sampleRate,
+    piece: (plan, tones, files, ended) => stage.play(plan, tones, files, ended),
+    pieceTick: () => stage.tick(),
     track(url, ended) {
       if (typeof Audio === "undefined" || !(ctx instanceof AudioContext)) return ended();
       recorded?.pause();
@@ -192,6 +234,7 @@ export function makeSynth(ctx: BaseAudioContext, random: () => number = Math.ran
     stopMusic() {
       recorded?.pause();
       recorded = null;
+      stage.stop(2);
       for (const cut of notes) cut();
     },
     layers(want) {

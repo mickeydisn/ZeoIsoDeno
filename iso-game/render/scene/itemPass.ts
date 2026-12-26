@@ -34,6 +34,8 @@ export class ItemPass {
   private madeFor = "";
   drawn = 0;
   moving = false;
+  /** Some piece moves off the screen: it may come on it, looked at again a few times a second. */
+  away = false;
 
   constructor(private land: SceneLand, private sheets: SceneSheets) {}
 
@@ -44,7 +46,7 @@ export class ItemPass {
 
   draw(ctx: Ctx, screen: SceneScreen, list: SceneList, now: number): void {
     this.drawn = 0;
-    this.moving = false;
+    this.moving = this.away = false;
     const { at, labels } = list.items;
     if (!at.length || screen.zoom < MIN_ZOOM) return;
     this.make(labels, screen.zoom);
@@ -52,11 +54,12 @@ export class ItemPass {
     ctx.imageSmoothingEnabled = false;
     for (let i = 0; i < at.length; i += ITEM_STRIDE) {
       const vx = at[i + 3], vy = at[i + 4], x = at[i] + vx * t, y = at[i + 1] + vy * t;
-      if (vx || vy) this.moving = true;
+      if (vx || vy) this.away = true;
       const sx = screen.x(x, y);
       if (sx < -40 || sx > w + 40) continue;
       const sy = screen.y(x, y, land.level(Math.floor(x), Math.floor(y)));
       if (sy < -40 || sy > h + 60) continue;
+      if (vx || vy) this.moving = true;
       const s = smalls[at[i + 2]];
       if (!s) continue;
       ctx.drawImage(atlas, s.x, s.y, s.w, s.h, Math.round(sx + s.ox), Math.round(sy + s.oy), s.w, s.h);

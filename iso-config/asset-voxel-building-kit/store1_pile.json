@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "storeway",
+  "style": "lowpoly",
+  "description": "Age 1 growing storage: goods outside",
+  "palette": {},
+  "params": {
+    "kind": "pile",
+    "age": 1
+  }
+}

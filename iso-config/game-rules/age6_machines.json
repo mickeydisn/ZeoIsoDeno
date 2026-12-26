@@ -277,7 +277,8 @@
       "age": 6,
       "seconds": 10,
       "cost": [{ "id": "brick", "n": 40 }, { "id": "beam", "n": 10 }, { "id": "glass", "n": 4 }],
-      "houses": 8
+      "houses": 8,
+      "dweller": "craftsman"
     },
     {
       "id": "townblock",
@@ -288,7 +289,8 @@
       "age": 6,
       "seconds": 12,
       "cost": [{ "id": "cutstone", "n": 40 }, { "id": "beam", "n": 10 }, { "id": "glass", "n": 8 }],
-      "houses": 16
+      "houses": 16,
+      "dweller": "townsman"
     },
     {
       "id": "cornerblock",
@@ -299,7 +301,8 @@
       "age": 6,
       "seconds": 12,
       "cost": [{ "id": "cutstone", "n": 40 }, { "id": "beam", "n": 10 }, { "id": "glass", "n": 8 }],
-      "houses": 16
+      "houses": 16,
+      "dweller": "townsman"
     },
     {
       "id": "townfountain",
@@ -307,6 +310,7 @@
       "building": "fontaine_paris",
       "look": "fontaine_paris",
       "role": "decor",
+      "seats": { "n": 6, "does": ["drink", "rest", "eat"] },
       "age": 6,
       "seconds": 4,
       "cost": [{ "id": "cutstone", "n": 6 }],
@@ -318,6 +322,7 @@
       "building": "kiosque",
       "look": "kiosque",
       "role": "decor",
+      "seats": { "n": 4, "does": ["chat", "rest"] },
       "age": 6,
       "seconds": 4,
       "cost": [{ "id": "cutstone", "n": 6 }],
@@ -331,6 +336,7 @@
       "building": "colonne_affiches",
       "look": "colonne_affiches",
       "role": "decor",
+      "seats": { "n": 2, "does": ["chat"] },
       "age": 6,
       "seconds": 4,
       "cost": [{ "id": "cutstone", "n": 6 }],
@@ -355,6 +361,7 @@
       "building": "cafe_terrasse",
       "look": "cafe_terrasse",
       "role": "decor",
+      "seats": { "n": 6, "does": ["eat", "drink", "sit"] },
       "age": 6,
       "seconds": 4,
       "cost": [{ "id": "cutstone", "n": 6 }],

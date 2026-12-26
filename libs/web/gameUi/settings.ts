@@ -189,20 +189,20 @@ export const useLayout = (layout: Layout): void => void (liveLayout = layout);
 export const keyName = (id: string): string => keyLabel(live[id], liveLayout);
 
 /** Les touches utilisées plus d'une fois : code -> les actions qui s'en servent. */
-export function duplicates(keys: Keys): Record<string, string[]> {
+export function duplicates(keys: Keys, actions: readonly ActionDef[] = ACTIONS): Record<string, string[]> {
   const by: Record<string, string[]> = {};
-  for (const a of ACTIONS) (by[keys[a.id]] ??= []).push(a.id);
+  for (const a of actions) (by[keys[a.id]] ??= []).push(a.id);
   return Object.fromEntries(Object.entries(by).filter(([, ids]) => ids.length > 1));
 }
 
 /** Pour chaque action en défaut : le texte d'avertissement (touche prise deux fois, ou qu'on ne peut pas prendre). */
-export function keyWarnings(keys: Keys): Record<string, string> {
+export function keyWarnings(keys: Keys, actions: readonly ActionDef[] = ACTIONS): Record<string, string> {
   const out: Record<string, string> = {};
   const labelOf = (id: string) => ACTIONS.find((a) => a.id === id)?.label ?? id;
-  for (const ids of Object.values(duplicates(keys))) {
+  for (const ids of Object.values(duplicates(keys, actions))) {
     for (const id of ids) out[id] = `Cette touche sert aussi à : ${ids.filter((x) => x !== id).map(labelOf).join(", ")}.`;
   }
-  for (const a of ACTIONS) {
+  for (const a of actions) {
     const why = refusal(keys[a.id]);
     if (why) out[a.id] = why;
   }
@@ -261,8 +261,12 @@ export type VolumeKey = typeof VOLUME_KEYS[number];
 /** The four volumes, as `sound.setVolumes` takes them. */
 export const volumesOf = (s: Settings) => ({ music: s.musicVolume, ambience: s.ambienceVolume, effects: s.effectsVolume, interface: s.uiVolume });
 
+let firstFps: FpsLimit = 60;
+/** A page that needs fewer pictures says it before the settings are read (Iso game 2: its walks are played by a worker). */
+export const useFirstFps = (fps: FpsLimit): void => void (firstFps = fps);
+
 export function defaultSettings(): Settings {
-  return { version: SETTINGS_VERSION, quality: "moyenne", fps: 60, brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, musicVolume: 0.7, ambienceVolume: 0.7, effectsVolume: 0.7, uiVolume: 0.7, muted: false, calm: false, shapes: true, wood: "planches", keys: defaultKeys() };
+  return { version: SETTINGS_VERSION, quality: "moyenne", fps: firstFps, brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, musicVolume: 0.7, ambienceVolume: 0.7, effectsVolume: 0.7, uiVolume: 0.7, muted: false, calm: false, shapes: true, wood: "planches", keys: defaultKeys() };
 }
 
 /** Un nombre dans ses limites, arrondi à son pas ; sinon la valeur d'origine. */

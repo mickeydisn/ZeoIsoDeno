@@ -11,6 +11,7 @@ import { h } from "../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { outingNow } from "@iso-engine/game/outings.ts";
 import { visitNow, type Visit } from "@iso-engine/game/visits.ts";
+import { lacking } from "@iso-engine/game/stock.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { iconUrl } from "./icons.ts";
 import { keyName } from "./settings.ts";
@@ -37,10 +38,12 @@ const EDGE = 70;
 /** The arrow (px): half of its width, its height. */
 const ARROW = { half: 29, high: 58 };
 
-/** What a mark of the tutorial lights: in the bag of the 3D page, and the same button in the iso one (its pages and cards have other names). */
+/** What a mark of the tutorial lights: in the bag of the 3D page, and the same button in the iso one (its pages and cards have other names).
+ * A card may be in another tab of the iso "Bâtir": the tab that holds it (`data-holds`) is lit too. */
 export function markSelector(mark: string): string {
   if (/^\[data-(start|id)=/.test(mark)) return mark;
-  return `.jeu-bag ${mark}, [class^="i2-"] ${mark.replace("data-tab=", "data-page=").replace("data-build=", "data-card=")}`;
+  const build = /^\[data-(?:build|card)=(.+)\]$/.exec(mark)?.[1];
+  return `.jeu-bag ${mark}, [class^="i2-"] ${mark.replace("data-tab=", "data-page=").replace("data-build=", "data-card=")}${build ? `, [class^="i2-"] [data-holds~=${build}]:not(.on)` : ""}`;
 }
 
 export class TutorialView {
@@ -57,6 +60,9 @@ export class TutorialView {
   private last: { x: number; y: number } | null = null;
   private now: Todo | null = null;
   private visitor: Visit | null = null;
+  /** The visitor's own card, for a page that asked for it (`apart`). */
+  private card: HTMLElement | null = null;
+  private cardKey = "";
   /** The step whose text was put away with "?". */
   private folded = "";
 
@@ -65,7 +71,7 @@ export class TutorialView {
       const t = e.target as HTMLElement;
       if (t.closest("[data-leave]")) return this.leave();
       if (t.closest("[data-skip]")) return this.skip();
-      if (t.closest("[data-yes]")) return this.visitor && this.on_.visit(this.visitor.n);
+      if (t.closest("[data-yes]")) return this.yes();
       if (t.closest("[data-more]")) {
         const id = (this.now as { guide?: Guide } | null)?.guide?.id ?? "";
         this.folded = this.folded === id ? "" : id;
@@ -75,6 +81,26 @@ export class TutorialView {
       if (t.closest("[data-todo]") && this.now) this.on_.go(this.now);
     });
     document.head.append(this.light);
+  }
+
+  private yes(): void {
+    if (this.visitor) this.on_.visit(this.visitor.n);
+  }
+
+  /** A page that shows the visitor in a card of its own: it places the element given, the line no longer says it. */
+  apart(): HTMLElement {
+    if (this.card) return this.card;
+    const card = this.card = h("div", { class: "jeu-visit", hidden: true });
+    card.addEventListener("click", (e) => {
+      if ((e.target as HTMLElement).closest("[data-yes]")) this.yes();
+    });
+    this.key = "";
+    return card;
+  }
+
+  /** The card apart goes with the line when the page puts it away. */
+  away(on: boolean): void {
+    this.card?.classList.toggle("away", on);
   }
 
   /** The tutorial cards are still on (the line itself always is). */
@@ -131,7 +157,9 @@ export class TutorialView {
     this.now = t;
     // one offer at a time: the visitor waits while an outing is being played
     this.visitor = this.learning || outingNow(s, this.rules)?.done ? null : visitNow(s);
-    const key = JSON.stringify([t, this.visitor && [this.visitor.n, Math.ceil(this.visitor.left / 30)], this.folded]);
+    const visit = this.visitor && [this.visitor.n, Math.ceil(this.visitor.left / 30)];
+    if (this.card) this.drawCard(s, visit);
+    const key = JSON.stringify([t, this.card ? null : visit, this.folded]);
     if (key !== this.key) {
       this.key = key;
       this.draw(t);
@@ -154,6 +182,9 @@ export class TutorialView {
     const key = JSON.stringify([s.planet, nextLine(s, this.rules), planetGoals(s, this.rules)]);
     this.arrow.hidden = true;
     this.root.hidden = false;
+    // nobody visits on a planet
+    this.visitor = null;
+    if (this.card) this.drawCard(s, null);
     if (key === this.key) return;
     this.key = key;
     this.light.textContent = "";
@@ -187,14 +218,38 @@ export class TutorialView {
       ...(g && g.needs.length > 1 ? [h("div", { class: "needs" }, ...g!.needs.map((n) => h("span", { class: n.have >= n.n ? "ok" : "no" }, this.picture(n.id), `${Math.min(n.have, n.n)} / ${n.n}`)))] : []),
       ...(keys.length || g ? [h("div", { class: "foot" }, h("span", {}, ...keys.flatMap((k) => this.keyOf(k)).map((k) => h("kbd", {}, k))), g ? h("button", { type: "button", dataset: { more: "1" } }, "?") : null, g ? h("button", { type: "button", dataset: { leave: "1" } }, this.say("tuto_leave")) : null)] : []),
       ...(g?.skippable ? [h("button", { type: "button", class: "skip", dataset: { skip: "1" } }, "Passer cette étape")] : []),
-      ...(this.visitor ? [this.visitRow(this.visitor)] : []),
+      ...(this.visitor && !this.card ? [this.visitRow(this.visitor)] : []),
     );
     this.light.textContent = t.marks.length ? `${t.marks.map(markSelector).join(", ")} { outline: 3px solid #ffd36b; outline-offset: -1px; z-index: 2; animation: tuto-mark .9s ease-in-out infinite alternate; }` : "";
   }
 
+  private who(v: Visit): string {
+    return v.kind === "wish" ? "Un habitant voudrait" : v.kind === "trade" ? "Un marchand propose" : "Un voyageur offre";
+  }
+
+  /** The card apart: drawn again when the visitor, its half minute or what is missing changes. */
+  private drawCard(s: GameState, visit: number[] | null): void {
+    const card = this.card!, v = this.visitor;
+    // what the engine would refuse to pay
+    const short = v?.give ? lacking({ s, rules: this.rules, events: [] }, [v.give]) : null;
+    const key = JSON.stringify([visit, short?.have]);
+    if (key === this.cardKey) return;
+    this.cardKey = key;
+    card.hidden = !v;
+    if (!v) return card.replaceChildren();
+    const side = (label: string, st: { id: string; n: number }) =>
+      h("div", { class: "side" }, h("small", {}, label), this.picture(st.id), h("b", {}, `${st.n}`), h("span", {}, nameOf(this.rules, st.id)));
+    card.replaceChildren(
+      h("div", { class: "top" }, h("small", {}, this.who(v)), h("span", {}, `${Math.ceil(v.left / 60)} min`)),
+      h("div", { class: v.give ? "deal" : "deal one" }, ...(v.give ? [side("Tu donnes", v.give), h("em", {}, "→")] : []), side("Tu reçois", v.get)),
+      ...(short ? [h("p", {}, `Tu en as ${short.have} / ${short.need}`)] : []),
+      h("button", { type: "button", class: "i2-btn small primary", disabled: !!short, dataset: { yes: "1" } }, v.give ? "Donner" : "Merci !"),
+    );
+  }
+
   /** The visitor: who, what for what (pictures), and yes. Saying nothing is fine. */
   private visitRow(v: Visit) {
-    const who = v.kind === "wish" ? "Un habitant voudrait" : v.kind === "trade" ? "Un marchand propose" : "Un voyageur offre";
+    const who = this.who(v);
     const stack = (st: { id: string; n: number }) => h("span", { title: nameOf(this.rules, st.id) }, `${st.n}`, this.picture(st.id));
     return h("div", { class: "visit" }, h("small", {}, `${who} (${Math.ceil(v.left / 60)} min, au choix)`),
       h("div", {}, v.give ? stack(v.give) : null, v.give ? "→" : null, stack(v.get), h("button", { type: "button", dataset: { yes: "1" } }, v.give ? "Donner" : "Merci !")));

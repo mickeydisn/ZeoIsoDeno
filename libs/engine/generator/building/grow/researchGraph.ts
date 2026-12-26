@@ -1,0 +1,120 @@
+/**
+ * The sites laid out by research.ts, written once: the graph and the building of age N hold the kinds of ages 1 to N of
+ * their family. The research buildings are named here, the homes in homesGraph.ts. The files of iso-config are written
+ * from here. Pure.
+ */
+import { ASSEMBLE_VERSION, type BuildingGraph, type BuildingLayer, type BuildingRecipe, type BuildingTile, type GraphTile } from "../assemble/types.ts";
+import type { Face, Phase } from "../types.ts";
+import { pieceFace } from "../assemble/pieces.ts";
+import { turnSides } from "../../voxelBuilding/edges.ts";
+import { cap, GROUND_SHAPES } from "./researchTiles.ts";
+import { COURT_SIZE, type Family, HALL_PARTS, LOOKS, RESEARCH, type ResearchAge } from "./researchKinds.ts";
+
+/** How a family is written: its kits are `<kit><age>_<kind>`, its files `<id><age>`. */
+export interface SiteNames {
+  family: Family;
+  kit: string;
+  id: string;
+  /** `does`: the kind its growth aims at by itself. */
+  ages: Readonly<Record<number, { name: string; text: string; does: string }>>;
+  /** The colour of what a kind gives, in the graph. */
+  hues: Readonly<Record<string, string>>;
+  /** Covered ways laid between halls of an age, when they are no kind of the family. */
+  links?: number[];
+  /** Tiles in one kit, when its sheets would be too high with all an album holds. */
+  album?: number;
+  /** The tiles of the court that are walked. */
+  paved?: readonly number[];
+  /** The age whose paving and plants are laid whatever the age of what stands there. */
+  ground?: number;
+  /** A kind drawn with the pieces of older kits: for each of its tiles the kit, the piece and its turn. */
+  old?: (kind: string) => readonly { kit: string; piece: string; turn: number }[] | null;
+  /** Pictures laid over a tile (`<Kind><part><i>`), as `[kit, place in it]`; in 3D it draws them itself, told by `also`. */
+  over?: Readonly<Record<string, readonly [string, number]>>;
+}
+const NAMES: Record<ResearchAge, { name: string; text: string; does: string }> = {
+  1: { name: "Le cercle des anciens", text: "Age 1: standing stones about a fire, the elder's hut, painted hides and drying herbs.", does: "elder" },
+  2: { name: "La maison du savoir", text: "Age 2: carved halls and a covered gallery about a garden of simples, a tower to watch the stars.", does: "long" },
+  3: { name: "Le scriptorium", text: "Age 3: a cloister, writing halls with tall windows, the library and its bell, the alchemist's tower.", does: "script" },
+  4: { name: "L'académie", text: "Age 4: a paved court with colonnades, the domed library, lecture wings, the amphitheatre and the glasshouse.", does: "wing" },
+};
+const SITES: SiteNames = { family: RESEARCH, kit: "research", id: "grow_research", ages: NAMES, hues: { place: "#4a3fa0", archive: "#d9b05a", garden: "#6fae5a", study: "#8a7fd0", link: "#a59478", thing: "#8a6a50" } };
+/** Tiles in one kit (voxelBuilding/kits/research.ts), and its pieces in order. */
+const ALBUM = 24, PIECES = ["wall", "door", "corner", "inner-corner", "inside", "single", "single-door", "corner-door"];
+const SHEETS = ["", "_b", "_c", "_d"], albumOf = (of: SiteNames) => of.album ?? ALBUM;
+const kitOf = (of: SiteNames, age: number, kind: string, i: number) => `${of.kit}${of.ground && /^(ground|plants)/.test(kind) ? of.ground : age}_${kind.replace(/\d$/, "")}${SHEETS[Math.floor(i / albumOf(of))]}`;
+
+const phases = (target: string): Phase[] => [{ kind: "grow", count: 0, target, bias: "reach", targetFirst: true }, { kind: "close", maxSteps: 750, select: "nearestToNull", margin: 3, repairs: 50, repairRadius: 4 }];
+const tile = (name: string, layer: string, face: Face, weight = 0): GraphTile => ({ name, layer, face, weight, allowMove: true, isFrise: true, functions: [{ func: "lvlAvgSquare", size: 5 }, { func: "lvlAvgSquare", size: 7 }] });
+const all = (label: string): Face => [label, label, label, label];
+
+/** The way in and between the parts. */
+const PAVED = /^ground/;
+/** The way through a passage house: the middle row of its tiles, when it stands in a row. */
+const PASSAGE = [3, 4, 5];
+interface One { name: string; layer: string; kit: string; at: number; old?: { piece: string; turn: number } }
+/** Every tile of the models of an age and before: its name, and which tile of which kit draws it. */
+function models(site: SiteNames, age: number): One[] {
+  const { kinds, courts } = site.family, out: One[] = [], add = (kind: string, of: number, w: number, d: number, parts: string[]) => {
+    const older = site.old?.(kind);
+    // its layer wears its kit, and its sides say which piece each tile is
+    if (older) return older.forEach((o, i) => out.push({ name: `${cap(kind)}Lone${i}`, layer: /_sign$/.test(o.kit) ? `${kind}Sign` : kind, kit: o.kit, at: 0, old: o }));
+    parts.forEach((part, p) => {
+      for (let i = 0; i < w * d; i++) out.push({ name: `${cap(kind)}${part}${w * d > 1 ? i : ""}`, layer: PAVED.test(kind) || (kind === courts[age] && site.paved?.includes(i)) || (kinds[kind]?.between && part === "Line" && PASSAGE.includes(i)) ? "path" : kind, kit: kitOf(site, of, kind, p * w * d + i), at: (p * w * d + i) % albumOf(site) });
+    });
+  };
+  add(courts[age], age, COURT_SIZE, COURT_SIZE, ["Lone"]);
+  for (const [kind, k] of Object.entries(kinds)) {
+    if (k.age > age) continue;
+    add(kind, k.age, k.w, k.d, k.how === "hall" ? Object.keys(HALL_PARTS) : k.how === "side" ? ["Lone", "Turn"] : k.how === "thing" ? LOOKS : ["Lone"]);
+  }
+  for (const a of site.links ?? []) if (a <= age) add(`gallery${a}`, a, 1, 1, ["Lone"]);
+  for (let a = 1; a <= age; a++) add(`plants${a}`, a, 1, 1, LOOKS), add(`ground${a}`, a, 1, 1, Object.keys(GROUND_SHAPES).flatMap((s) => LOOKS.map((l) => `${s}${l}`)));
+  return out;
+}
+
+/** The graph of the site of this age. */
+export function siteGraph(site: SiteNames, age: number): BuildingGraph {
+  const own = models(site, age), { name, text, does } = site.ages[age];
+  const listFaceKey: GraphTile[] = [
+    { ...tile("X1", "X", ["X", null, null, null], 4), isFrise: false }, { ...tile("X4", "X", all("X"), 1), isFrise: false },
+    tile("Grass", "grass", all("0_all")), ...LOOKS.map((l) => tile(`Grove${l}`, "grove", all("0_all"))),
+    ...own.map((o) => tile(o.name, o.layer, o.old ? turnSides(pieceFace(o.old.piece), o.old.turn).map((f) => f && f.replace("K_", `${o.layer}_`)) as Face : all(/^(path|gallery)/.test(o.layer) ? "path" : `${o.layer}_out`))),
+  ];
+  const startTileOptions = [tile("HouseStart", "H", ["H_outD", "H_out", "H_out", "H_out"], 1)];
+  const labels = [...new Set([...startTileOptions, ...listFaceKey].flatMap((t) => t.face).filter((f) => f !== null))];
+  const faceLinks: [string, string][] = [
+    ...labels.map((l): [string, string] => ["X", l]), ["path", "path"], ["0_all", "0_all"],
+  ];
+  const hue = (l: string) => ({ path: "#c8b48c", grass: "#8fb56a", grove: "#6f9a4a", H: "#d9b05a", X: "#5c6b7a" })[l] ?? site.hues[site.family.kinds[l.replace(/Sign$/, "")]?.gives] ?? "#8fb56a";
+  return {
+    version: ASSEMBLE_VERSION, name, description: text,
+    layerColor: Object.fromEntries([...new Set([...startTileOptions, ...listFaceKey].map((t) => t.layer!))].map((l) => [l, hue(l)])),
+    edgeColor: { out: "#d9534f", r: "#4a90d9", l: "#e0a030", in: "#3fa34d", outD: "#a64ca6", all: "#3baece", eq: "#ce453b" },
+    edgeFactor: Object.fromEntries(labels.map((l) => [l, l === "X" ? 0 : 1])),
+    phases: phases(does), startTileOptions, listFaceKey, faceLinks, retryUnresolved: 3, blockUnits: 2, blockGap: 0,
+  };
+}
+
+/** The building of this age: the picture of each tile. `levels`: the levels a tile of a 2D kit has pictures of ("wall_0"). */
+export function siteRecipe(site: SiteNames, age: number, levels: (kit: string, tile: string) => number[] = () => [0]): BuildingRecipe {
+  const { name, text, does } = site.ages[age], layers: Record<string, BuildingLayer> = {}, tiles: Record<string, BuildingTile> = {};
+  const draw = (kit: string, pieces: string[]) => ({ variants: pieces.map((p) => ({ weight: 1, assets: levels(kit, p).map((h) => ({ key: `3d-${kit}_${p}_${h}`, keyR: 0, h })) })) });
+  const one = (kit: string, at: number): BuildingTile => ({ draw: draw(kit, [`${PIECES[Math.floor(at / 3)]}_${at % 3}`]), look3d: { kit, overrides: { cell: at + albumOf(site) * Math.max(0, SHEETS.indexOf(kit.slice(-2))) } } });
+  for (const o of models(site, age)) {
+    layers[o.layer] ??= { kit3d: { kit: o.kit } };
+    if (!o.old) tiles[o.name] = one(o.kit, o.at);
+  }
+  for (const [name, [kit, at]] of Object.entries(site.over ?? {})) {
+    const t = tiles[name], more = one(kit, at).draw!.variants[0].assets;
+    if (t) t.draw!.variants[0].assets.push(...more), t.look3d!.overrides!.also = at;
+  }
+  LOOKS.forEach((l, i) => tiles[`Grove${l}`] = one("research1_trees", i));
+  tiles.HouseStart = one(`${site.kit}${age}_sign`, 0);
+  layers.path = { kit3d: { kit: `${site.kit}${age}_ground` } }, layers.H = { kit3d: { kit: `${site.kit}${age}_sign` } };
+  layers.grove = { kit3d: { kit: "research1_trees" } };
+  return { version: ASSEMBLE_VERSION, name, description: text, graph: `${site.id}${age}`, layers, tiles, growth: { phases: phases(does), sizes: [{ name: "small", grow: 1 }] }, seed3d: 1 };
+}
+
+export const researchGraph = (age: ResearchAge): BuildingGraph => siteGraph(SITES, age);
+export const researchRecipe = (age: ResearchAge, levels?: (kit: string, tile: string) => number[]): BuildingRecipe => siteRecipe(SITES, age, levels);

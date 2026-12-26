@@ -9,6 +9,7 @@ import { wordOf } from "@iso-engine/game/rules.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
 import { askedOf, wantedOf } from "@iso-engine/game/conf.ts";
 import { centerOf, route } from "@iso-engine/game/graph.ts";
+import { firesOf, isFire } from "@iso-engine/game/arrivals.ts";
 import { dist } from "@iso-engine/game/common.ts";
 import { homeAway } from "@iso-engine/game/placeAdvice.ts";
 import { bedsOf } from "@iso-engine/game/walking.ts";
@@ -50,6 +51,8 @@ const SHORT: Record<string, string> = {
   plot_full: "Le champ est plein.",
   depot_full: "La réserve est pleine.",
   reserve_full: "La réserve est pleine.",
+  store_no_age: "Aucune place pour cet âge.",
+  store_age_full: "Les places de cet âge sont pleines.",
   output_full: "La sortie est pleine.",
   byproduct_full: "La sortie est pleine.",
   enough_stock: "Tu en as assez.",
@@ -95,9 +98,9 @@ export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed)
   if (!code) return free && crew >= wanted && wanted < placesOf(def, p) ? more : null;
   if (code === "switched_off") return { label: "Rallumer", fix: { do: "set", id: p.id, set: { off: false } } };
   // nobody free: a hut, unless a bed is already empty (then somebody is on the way: nothing to do)
-  const hut = () => bedFree(s, rules) ? null : place("Poser une hutte", (b) => !!b.houses);
+  const hut = () => bedFree(s, rules) ? firesOf(s, rules).length ? null : place("Bâtir un feu", isFire) : place("Poser une hutte", (b) => !!b.houses);
   if (code === "crew_short" || code === "no_citizen") {
-    if (!free) return bedFree(s, rules) ? null : lend(s, rules, p) ?? hut();
+    if (!free) return bedFree(s, rules) ? hut() : lend(s, rules, p) ?? hut();
     if (crew >= wanted) return wanted < placesOf(def, p) ? more : null;
     return trail; // somebody is free and asked for, yet does not come
   }
@@ -106,12 +109,12 @@ export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed)
   const lodged = code === "no_path_home" ? s.citizens.filter((z) => homes.some((q) => q.id === z.home)) : [];
   if (code === "no_path_depot" || lodged.some((z) => z.why?.code === "no_path_depot")) {
     const near = s.placed.some((q) => rules.builds.find((b) => b.id === q.build)?.role === "depot" && dist(q, p) <= FAR_POST);
-    return near ? trail : place("Poser une réserve à côté", (b) => b.role === "depot") ?? trail;
+    return near ? trail : place("Poser une réserve à côté", (b) => b.role === "depot" && !b.archive) ?? trail;
   }
   if (code === "no_path_home" && homes.length) return hut(); // its people are on their way, or it needs one more home
   if (code === "no_path_home" && homeAway(s, rules, p) > FAR_POST) return place("Poser une hutte à côté", (b) => !!b.houses) ?? trail;
   if (/^no_path|not_linked/.test(code)) return trail;
-  if (/depot|reserve|output_full|byproduct_full/.test(code)) return place("Poser une réserve", (b) => b.role === "depot");
+  if (/depot|reserve|output_full|byproduct_full/.test(code)) return place("Poser une réserve", (b) => b.role === "depot" && !b.archive);
   const relay = s.placed.find((q) => q.built && rules.builds.find((b) => b.id === q.build)?.role === "relay");
   if (code === "no_porter" && relay) {
     const its = rules.builds.find((b) => b.id === relay.build)!;

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "warehouse4",
+  "style": "lowpoly",
+  "description": "Age 4 growing storage: the top of the roof of the salt store",
+  "palette": {},
+  "params": {
+    "kind": "salt",
+    "top": true,
+    "age": 4
+  }
+}

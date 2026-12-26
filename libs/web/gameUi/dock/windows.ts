@@ -36,6 +36,8 @@ export interface WindowDef {
   action?: string;
   /** False while the game has not opened this system: no button. */
   visible(host: WindowHost): boolean;
+  /** Its body keeps its own elements and may be drawn again while a field of it has the focus. */
+  live?: boolean;
   /** Drawn again when this changes. */
   stamp(host: WindowHost): unknown;
   body(host: WindowHost, again: () => void): (HTMLElement | null)[];

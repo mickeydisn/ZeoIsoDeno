@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /** Where the thing the tutorial speaks of is: the place in the world, then on the screen. */
+import { siteRefused } from "@iso-engine/game/clearing.ts";
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
 import { givesItem, harvestRuleFor, postRule } from "@iso-engine/game/rules.ts";
 import { supplyAround } from "@iso-engine/game/supply.ts";
@@ -87,7 +88,7 @@ export class GuideSpot {
         if (seen.has(key)) continue;
         seen.add(key);
         // the cheap checks first: the rules copy the whole game to answer
-        if (hidden(s, cells[0].x, cells[0].y) || view.blocked?.(cells) || supplyAround(s, rules, view, ex, mid)! < ex.need) continue;
+        if (hidden(s, cells[0].x, cells[0].y) || siteRefused(view, cells) || supplyAround(s, rules, view, ex, mid, cells)! < ex.need) continue;
         const no = reduce({ ...s, player: mid }, { type: "place", build: id, x: cells[0].x, y: cells[0].y, r: 0, cells }, rules, view).events.find((e) => e.type === "refused");
         // what is missing in the bag does not change the place
         if (!no || (no.type === "refused" && no.reason === "not_enough")) return mid;

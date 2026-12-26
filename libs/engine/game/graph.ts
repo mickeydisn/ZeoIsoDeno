@@ -7,10 +7,13 @@
  * Path tiles are joined by their sides and corners too, so a path drawn with a
  * brush, with a few diagonal steps, stays in one piece. A step through a corner
  * is 1.41 times longer, and never squeezes between two obstacles (buildings, water).
+ *
+ * The courts of the growing buildings are ways too (courts.ts): what touches one is linked as by a path.
  */
+import { courtTiles, opensOn, pathLevels } from "./courts.ts";
 import { wayFrom } from "./inside.ts";
 import { isBelt } from "./roads.ts";
-import { AROUND, type Field, type Grid, grow, newField, newGrid, tileKey } from "./field.ts";
+import { AROUND, type Courts, type Field, type Grid, grow, newField, newGrid, tileKey } from "./field.ts";
 import { PATH_KINDS } from "./roads.ts";
 import type { GameState, Placed, Point, Rules, WorldView } from "./types.ts";
 
@@ -48,6 +51,22 @@ function doorsOf(paths: GameState["paths"], p: Placed): string[] {
   return [...out];
 }
 
+/** The court tiles that touch a building, its own first. */
+function courtDoors(courts: Courts, p: Placed): string[] {
+  if (!courts.tiles.size) return [];
+  const own: string[] = [], out = new Set<string>(), cells = new Set(p.cells.map((c) => tileKey(c.x, c.y)));
+  for (const k of cells) if (courts.tiles.has(k)) own.push(k);
+  for (const c of p.cells) {
+    for (const d of AROUND) {
+      const k = tileKey(c.x + d.x, c.y + d.y), at = cells.has(k) ? undefined : courts.tiles.get(k);
+      if (at === undefined) continue;
+      const level = p.grow?.level ?? courts.level?.(c.x, c.y);
+      if (level === undefined || courts.opens(level, at)) out.add(k);
+    }
+  }
+  return [...own, ...out];
+}
+
 /**
  * What the questions share while the paths and the buildings do not change: the grid of the path
  * tiles, the doors and the distance fields already worked out. It only saves time, a way found with
@@ -59,6 +78,7 @@ export interface GraphIndex {
   kinds?: typeof PATH_KINDS;
   water?: WorldView["water"];
   buildings: Map<number, Placed>;
+  courts?: Courts;
   grid?: Grid;
   doors: Map<number, number[]>;
   fields: Map<number, Field>;
@@ -66,9 +86,16 @@ export interface GraphIndex {
 
 export const newGraphIndex = (): GraphIndex => ({ buildings: new Map(), doors: new Map(), fields: new Map() });
 
-function refresh(g: GraphIndex, s: GameState, kinds: typeof PATH_KINDS, water: WorldView["water"]) {
+function courtsOf(s: GameState, view: WorldView | undefined): Courts {
+  const tiles = courtTiles(s);
+  // the land is read only when there is a court to join
+  return { tiles, ...(tiles.size ? { level: pathLevels(s, view) } : {}), opens: opensOn };
+}
+
+function refresh(g: GraphIndex, s: GameState, kinds: typeof PATH_KINDS, view: WorldView | undefined) {
+  const water = view?.water;
   if (g.paths === s.paths && g.count === s.placed.length && g.kinds === kinds && g.water === water) return;
-  Object.assign(g, newGraphIndex(), { paths: s.paths, count: s.placed.length, kinds, water, grid: undefined });
+  Object.assign(g, newGraphIndex(), { paths: s.paths, count: s.placed.length, kinds, water, grid: undefined, courts: courtsOf(s, view) });
   for (const p of s.placed) g.buildings.set(p.id, p);
 }
 
@@ -76,7 +103,7 @@ function gridOf(g: GraphIndex): Grid {
   if (g.grid) return g.grid;
   const built = new Set<string>();
   for (const p of g.buildings.values()) for (const c of p.cells) built.add(tileKey(c.x, c.y));
-  return g.grid = newGrid(g.paths!, built, g.kinds!, g.water);
+  return g.grid = newGrid(g.paths!, built, g.kinds!, g.water, g.courts);
 }
 
 function doorsAt(g: GraphIndex, p: Placed): number[] {
@@ -85,14 +112,14 @@ function doorsAt(g: GraphIndex, p: Placed): number[] {
     const grid = gridOf(g);
     // a part of a growing building is reached by the doors of the whole
     const host = p.part ? g.buildings.get(p.part.of) ?? p : p;
-    g.doors.set(p.id, d = doorsOf(g.paths!, host).map((k) => grid.id.get(k)!));
+    g.doors.set(p.id, d = [...doorsOf(g.paths!, host), ...courtDoors(g.courts!, host)].map((k) => grid.id.get(k)!));
   }
   return d;
 }
 
-/** The field of the building `a` (kept), with the grid; null when no path tile touches it. */
+/** The field of the building `a` (kept), with the grid; null when no path nor court tile touches it. */
 function fieldOf(s: GameState, a: number, rules: Rules | undefined, view: WorldView | undefined, index: GraphIndex) {
-  refresh(index, s, rules?.settings.pathKinds ?? PATH_KINDS, view?.water);
+  refresh(index, s, rules?.settings.pathKinds ?? PATH_KINDS, view);
   const pa = index.buildings.get(a);
   const starts = pa && doorsAt(index, pa);
   if (!pa || !starts?.length) return null;
@@ -171,8 +198,24 @@ export function route(s: GameState, a: number, b: number, rules?: Rules, view?: 
   for (let i = way.end; i >= 0; i = way.field.from[i]) tiles.push({ x: way.grid.x[i], y: way.grid.y[i] });
   tiles.reverse();
   // a growing building is left and entered by its courts and paths
-  const out = wayFrom(s, view, way.pa, centerOf(way.pa), tiles[0], true), into = wayFrom(s, view, way.pb, centerOf(way.pb), tiles[tiles.length - 1], true);
+  const out = wayFrom(s, way.pa, centerOf(way.pa), tiles[0], true), into = wayFrom(s, way.pb, centerOf(way.pb), tiles[tiles.length - 1], true);
   return [...out ?? [centerOf(way.pa)], ...tiles, ...into?.reverse() ?? [centerOf(way.pb)]];
+}
+
+/**
+ * From the tile `from` (or a way beside it) to the last way among the points `to`, then on by the points after it.
+ * Null: it stands on no way, or none leads there. For a route that was cut (detour.ts).
+ */
+export function detour(s: GameState, from: Point, to: readonly Point[], rules?: Rules, view?: WorldView, index: GraphIndex = newGraphIndex()): Point[] | null {
+  refresh(index, s, rules?.settings.pathKinds ?? PATH_KINDS, view);
+  const grid = gridOf(index), at = (p: Point) => grid.id.get(tileKey(p.x, p.y)), end = to.findLastIndex((p) => at(p) !== undefined);
+  const start = [{ x: 0, y: 0 }, ...AROUND].map((d) => at({ x: from.x + d.x, y: from.y + d.y })).find((i) => i !== undefined);
+  if (end < 0 || start === undefined) return null;
+  const field = newField(grid, from, [start]), goal = at(to[end])!;
+  while (field.rank[goal] < 0) if (!grow(grid, field)) return null;
+  const tiles: Point[] = [];
+  for (let i = goal; i >= 0; i = field.from[i]) tiles.push({ x: grid.x[i], y: grid.y[i] });
+  return [...tiles.reverse(), ...to.slice(end + 1)];
 }
 
 /** `routeLength(route(...))` without building the points; null when they are not linked. */

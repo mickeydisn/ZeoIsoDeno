@@ -1,11 +1,14 @@
 /** The researches: the one that runs, the line of the next ones, the lessons, and what a research gives. */
-import { finite, Refusal } from "./common.ts";
+import { finite, placedOf, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { count, remove, resize } from "./inventory.ts";
-import { availableBuilds, buildOf, nameOf, unlockOf } from "./rules.ts";
+import { availableBuilds, buildOf, nameOf, standsAs, unlockOf } from "./rules.ts";
 import { used } from "./stats.ts";
-import { crewFactor } from "./conf.ts";
-import { amountOf } from "./walking.ts";
+import { crewFactor, isOff, keptOf } from "./conf.ts";
+import { roomFor, takes } from "./stacks.ts";
+import { crewPace } from "./dailyLife.ts";
+import { crewHome } from "./dwellers.ts";
+import { addTo, amountOf } from "./walking.ts";
 import { isWorking, workingCount } from "./workshops.ts";
 import type { GameState, ResearchRun, Rules, Stack, UnlockDef } from "./types.ts";
 
@@ -31,6 +34,26 @@ export function lessonColour(u: UnlockDef, r: ResearchRun): Stack | null {
 const teachingSchools = (s: GameState, rules: Rules) =>
   s.placed.filter((p) => p.built && buildOf(rules, p.build)?.school && isWorking(s, p));
 
+/**
+ * The studies of a research building take their vials from its archive, and give back those the research no longer
+ * takes: what is read as "in the school" is then the whole building's.
+ */
+function stepArchives(s: GameState, rules: Rules, asks: (item: string) => boolean): void {
+  for (const p of s.placed) {
+    const def = p.part && buildOf(rules, p.build), of = def?.school && placedOf(s, p.part!.of);
+    if (!def?.school || !of || !buildOf(rules, of.build)?.archive) continue;
+    const move = (from: Stack[], to: Stack[], id: string, n: number): Stack[] => (addTo(to, id, n), from.flatMap((x) => x.id !== id ? [x] : x.n > n ? [{ id, n: x.n - n }] : []));
+    for (const x of [...p.input]) {
+      const n = asks(x.id) ? 0 : Math.min(x.n, takes(rules, of, x.id) ? roomFor(rules, of, x.id) : 0);
+      if (n > 0) p.input = move(p.input, of.store, x.id, n);
+    }
+    for (const x of isOff(p) ? [] : [...of.store]) {
+      const n = asks(x.id) ? Math.min(x.n - keptOf(of, x.id), def.school.inCap - amountOf(p.input, x.id)) : 0;
+      if (n > 0) of.store = move(of.store, p.input, x.id, n);
+    }
+  }
+}
+
 /** Where a research stands, and what it waits for (the colour that is missing, when one is). */
 export function researchStatus(s: GameState, rules: Rules) {
   const r = s.research;
@@ -50,23 +73,26 @@ export function researchStatus(s: GameState, rules: Rules) {
 /** The most research waiting in the line. */
 export const STUDY_LINE = 5;
 
-/** The builds a research asks for that are not available yet, `known` being the researches counted as done. */
+/**
+ * The builds a research asks for that are not available yet, `known` being the researches counted as done.
+ * With `needsAny`, none as soon as one of them is.
+ */
 export function missingBuilds(s: GameState, rules: Rules, u: UnlockDef, known: readonly string[] = s.unlocks): string[] {
   if (!u.needsBuilds?.length) return [];
   const open = new Set(availableBuilds({ ...s, unlocks: [...known] }, rules).map((b) => b.id));
-  return u.needsBuilds.filter((id) => !open.has(id));
+  const lack = u.needsBuilds.filter((id) => !open.has(id));
+  return u.needsAny && lack.length < u.needsBuilds.length ? [] : lack;
 }
 
 /**
  * What comes right before a research: what it `needs`, and for each building it asks for (`needsBuilds`) the
- * research that opens that building. A building that no research opens adds nothing.
+ * research that opens that building. A building that no research opens adds nothing; when one building is enough
+ * (`needsAny`) and one of them is such, none of their researches comes before. What is only of its `group` never does.
  */
 export function parentsOf(rules: Rules, u: UnlockDef): string[] {
   const out = new Set((u.needs ?? []).filter((id) => unlockOf(rules, id)));
-  for (const b of u.needsBuilds ?? []) {
-    const by = rules.unlocks.find((x) => x.effects.builds?.includes(b));
-    if (by) out.add(by.id);
-  }
+  const openers = (u.needsBuilds ?? []).map((b) => rules.unlocks.find((x) => x.effects.builds?.includes(b)));
+  if (!u.needsAny || openers.every((x) => x)) for (const by of openers) if (by) out.add(by.id);
   out.delete(u.id);
   return [...out];
 }
@@ -92,7 +118,8 @@ export function ageOf(rules: Rules, u: UnlockDef): number {
   let age = 1;
   for (const x of [u, ...[...ancestorsOf(rules, u)].map((id) => unlockOf(rules, id)!)]) {
     const opened = (x.effects.builds ?? []).map((id) => builds.get(id) ?? 1);
-    age = Math.max(age, x.age ?? 1, opened.length ? Math.min(...opened) : 1, ...(x.needsBuilds ?? []).map((id) => builds.get(id) ?? 1));
+    const asked = (x.needsBuilds ?? []).map((id) => builds.get(id) ?? 1);
+    age = Math.max(age, x.age ?? 1, opened.length ? Math.min(...opened) : 1, ...(x.needsAny && asked.length ? [Math.min(...asked)] : asked));
   }
   return age;
 }
@@ -104,7 +131,7 @@ export function waitsAge(s: GameState, rules: Rules, u: UnlockDef): number {
   return age > s.age ? age : 0;
 }
 
-const buildsRefusal = (rules: Rules, u: UnlockDef, lack: string[]) => new Refusal("needs_first", { name: u.name, need: lack.map((id) => buildOf(rules, id)?.name ?? id).join(", ") });
+const buildsRefusal = (rules: Rules, u: UnlockDef, lack: string[]) => new Refusal("needs_first", { name: u.name, need: lack.map((id) => buildOf(rules, id)?.name ?? id).join(u.needsAny ? " ou " : ", ") });
 
 /** Does a research start now? (its needs are done, and the age is there.) Says why not. */
 function startRefusal(c: Ctx, u: UnlockDef): Refusal | null {
@@ -232,7 +259,7 @@ export function startNext(c: Ctx) {
 export function lessonSeconds(s: GameState, rules: Rules, u: UnlockDef): number {
   const schools = teachingSchools(s, rules);
   return u.cost.reduce((sum, c) => {
-    const taught = schools.filter((p) => amountOf(p.input, c.id) >= 1).reduce((n, p) => n + crewFactor(workingCount(s, p)) / buildOf(rules, p.build)!.school!.seconds, 0);
+    const taught = schools.filter((p) => amountOf(p.input, c.id) >= 1).reduce((n, p) => n + crewFactor(workingCount(s, p)) * crewPace(s, rules, p) * crewHome(s, rules, p) / buildOf(rules, p.build)!.school!.seconds, 0);
     // nobody holds the colour yet: the player will teach it
     const bag = !taught || count(s.inventory, c.id) >= 1;
     return sum + c.n / ((bag ? 1 / rules.settings.teachSeconds : 0) + taught);
@@ -249,7 +276,7 @@ export function stepResearch(c: Ctx, dt: number) {
   const { s, rules } = c;
   // a growing building that stands keeps its research: it was placed before the research was asked for
   for (const u of rules.unlocks) {
-    if (u.needsBuilds && !s.unlocks.includes(u.id) && s.placed.some((p) => u.effects.builds?.includes(p.build) && buildOf(rules, p.build)?.grows)) learn(c, u);
+    if ((u.needsBuilds || u.group) && !s.unlocks.includes(u.id) && s.placed.some((p) => u.effects.builds?.some((b) => standsAs(rules, p.build, b)) && buildOf(rules, p.build)?.grows)) learn(c, u);
   }
   if (!s.research && s.studies.length) startNext(c);
   const r = s.research;
@@ -260,13 +287,14 @@ export function stepResearch(c: Ctx, dt: number) {
     return;
   }
   const teach = rules.settings.teachSeconds;
+  stepArchives(s, rules, (id) => u.cost.some((x) => x.id === id && x.n > (r.fed[id] ?? 0)));
   r.acc = Math.min(Math.max(0, r.acc), 1);
   for (let left = dt; left > 1e-9;) {
     const col = lessonColour(u, r);
     if (!col) break;
     const schools = teachingSchools(s, rules).filter((p) => amountOf(p.input, col.id) >= 1);
     const bag = count(s.inventory, col.id) >= 1;
-    const rate = (bag ? 1 / teach : 0) + schools.reduce((n, p) => n + crewFactor(workingCount(s, p)) / buildOf(rules, p.build)!.school!.seconds, 0);
+    const rate = (bag ? 1 / teach : 0) + schools.reduce((n, p) => n + crewFactor(workingCount(s, p)) * crewPace(s, rules, p) * crewHome(s, rules, p) / buildOf(rules, p.build)!.school!.seconds, 0);
     if (rate <= 0) break; // the colour is missing: the lesson stops
     const toNext = (1 - r.acc) / rate;
     if (toNext > left + 1e-12) {

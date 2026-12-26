@@ -6,6 +6,75 @@
   "format": 1,
   "id": "stepWater",
   "nom": "Pas dans l'eau",
+  "cat": "Jeu 3",
+  "duree": 0.5,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 800,
+     "q": 0.7,
+     "balaye": -1,
+     "largeur": 0
+    },
+    "att": 0.012,
+    "dec": 0.09
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 40,
+     "freq": 620,
+     "taille": 18,
+     "ecart": 1.4,
+     "finir": 1
+    },
+    "debut": 0.03,
+    "dec": 0.16,
+    "gain": -3
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 34,
+     "freq": 900,
+     "taille": 14,
+     "ecart": 1.4,
+     "finir": 1
+    },
+    "debut": 0.135,
+    "dec": 0.15,
+    "gain": -3
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 120,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "stepWater",
+  "nom": "Pas dans l'eau",
   "cat": "Jeu 2",
   "duree": 0.45,
   "graine": 11,
@@ -17,7 +86,7 @@
      "poids": 0.3,
      "claque": 0.05,
      "corps": 500,
-     "chute": 1.0
+     "chute": 1
     },
     "gain": -5
    },
@@ -62,39 +131,6 @@
    }
   ]
  },
- "before": {
-  "format": 1,
-  "id": "pas-eau",
-  "nom": "Pas dans l'eau",
-  "cat": "ZeoIso",
-  "duree": 0.4,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "bruit",
-    "p": {
-     "couleur": "blanc",
-     "type": "bande",
-     "freq": 1500,
-     "q": 1,
-     "balaye": -1.5
-    },
-    "att": 0.008,
-    "dec": 0.09
-   },
-   {
-    "gen": "grains",
-    "p": {
-     "genre": "goutte",
-     "densite": 45,
-     "freq": 1100,
-     "taille": 14,
-     "finir": 1
-    },
-    "debut": 0.05,
-    "dec": 0.12,
-    "gain": -6
-   }
-  ]
- }
+ "round": 3,
+ "gain": 0.5
 }

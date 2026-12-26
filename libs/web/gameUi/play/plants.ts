@@ -48,15 +48,16 @@ export class PlantKeeper {
   syncCovered(s: GameState): void {
     const { land, draw } = this.scene, want = new Set([...Object.keys(s.paths), ...Object.keys(s.canals ?? {})]);
     for (const p of s.placed) for (const c of p.cells) want.add(tileKey(c.x, c.y));
+    // asked with the hidden ones: one hidden here must be found again, or it comes and goes at every look
     // a shrub stands on the corner of its tile: the ones on the far corners lean over what was built
     for (const k of [...want]) {
       const [x, y] = xy(k);
-      for (const [ax, ay] of [[x + 1, y], [x, y + 1], [x + 1, y + 1]]) if (isShrub(land.plantAt(ax, ay))) want.add(tileKey(ax, ay));
+      for (const [ax, ay] of [[x + 1, y], [x, y + 1], [x + 1, y + 1]]) if (isShrub(land.plantAt(ax, ay, true))) want.add(tileKey(ax, ay));
     }
     // the slabs of ore beside a paved street spread over its pavement
     for (const k of draw.streets(s)) {
       const [x, y] = xy(k);
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (isOre(land.plantAt(x + dx, y + dy)?.label ?? "")) want.add(tileKey(x + dx, y + dy));
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (isOre(land.plantAt(x + dx, y + dy, true)?.label ?? "")) want.add(tileKey(x + dx, y + dy));
     }
     // nor any tree inside the houses of the other towns
     for (const k of draw.covered(s)) want.add(k);

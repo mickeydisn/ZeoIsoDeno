@@ -194,6 +194,7 @@
       "building": "lampadaire",
       "look": "lampadaire",
       "role": "decor",
+      "seats": { "n": 2, "does": ["chat"] },
       "age": 8,
       "seconds": 3,
       "cost": [{ "id": "iron_ingot", "n": 2 }, { "id": "bulb", "n": 1 }, { "id": "wire", "n": 1 }],
@@ -282,7 +283,7 @@
         { "id": "pipe", "n": 6 },
         { "id": "wire", "n": 6 }
       ],
-      "capacity": 800
+      "capacity": 2400
     },
     {
       "id": "antenna",

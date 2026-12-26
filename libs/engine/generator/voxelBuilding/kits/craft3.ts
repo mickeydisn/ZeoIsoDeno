@@ -301,7 +301,7 @@ function generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primiti
   if (kind === "yard") return yard(v, rng, params, shape, ctx);
   if (kind === "path") return [...paving(-0.5, 0.5, -0.5, 0.5, v), box("paveC", 0.16, 1.0, 0.006, v === 1 ? 0.2 : -0.2, 0, 0.022)];
   if (kind === "base") return heart();
-  // one worker's place: the things of the workshops' age 2 places, on a paved square
+  // decoration: the things of the workshops' age 2 squares, on a paved square
   if (kind === "worker") return [...paving(-0.47, 0.47, -0.47, 0.47, v), ...moved(decor(v + (shape.sides.includes("door") ? 3 : 0)).slice(1), 0, 0, 0.022), ...(v === 2 ? mug(0.3, -0.3, 0.02) : [])];
   return cell(params, shape, ctx, v, rng, kind);
 }

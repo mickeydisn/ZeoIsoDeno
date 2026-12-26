@@ -1,7 +1,70 @@
 {
  "level": "machine",
- "variants": 1,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "foreuse",
+  "nom": "Foreuse",
+  "cat": "Jeu 3",
+  "duree": 6,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 34,
+     "corps": 480,
+     "charge": 0.8,
+     "usure": 0.4,
+     "siffle": 0.06
+    }
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 40,
+     "freq": 700,
+     "taille": 12,
+     "ecart": 1.8,
+     "finir": 0
+    },
+    "gain": -4
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 560,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -4
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 95,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3000,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "foreuse",
   "nom": "Foreuse",
@@ -40,5 +103,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -3
 }

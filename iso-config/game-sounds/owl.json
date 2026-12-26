@@ -1,53 +1,82 @@
 {
  "level": "ambient",
- "variants": 2,
+ "variants": 3,
  "vary": true,
- "gain": -3,
+ "rate": 16000,
  "recipe": {
   "format": 1,
   "id": "owl",
-  "nom": "La chouette",
-  "cat": "Jeu 2",
-  "duree": 2.2,
+  "nom": "Chouette",
+  "cat": "Jeu 3",
+  "duree": 3,
   "graine": 11,
   "couches": [
    {
     "gen": "gorge",
     "p": {
-     "freq": 390,
+     "freq": 360,
      "voyelle": "u",
      "vers": "u",
      "taille": 0.9,
-     "souffle": 0.25,
+     "souffle": 0.18,
      "rauque": 0,
      "glisse": -1
     },
-    "dec": 0.3
+    "duree": 0.42,
+    "att": 0.08,
+    "fin": 0.15
    },
    {
     "gen": "gorge",
     "p": {
-     "freq": 370,
+     "freq": 345,
      "voyelle": "u",
      "vers": "u",
      "taille": 0.9,
-     "souffle": 0.25,
+     "souffle": 0.18,
      "rauque": 0,
-     "glisse": -3
+     "glisse": 0
     },
-    "gain": -2,
-    "debut": 0.75,
-    "dec": 0.6
+    "debut": 0.85,
+    "duree": 0.16,
+    "att": 0.04,
+    "fin": 0.08,
+    "gain": -4
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 352,
+     "voyelle": "u",
+     "vers": "u",
+     "taille": 0.9,
+     "souffle": 0.18,
+     "rauque": 0.03,
+     "glisse": -2
+    },
+    "debut": 1.1,
+    "duree": 0.75,
+    "att": 0.09,
+    "fin": 0.4,
+    "gain": -1
    }
   ],
   "fx": [
    {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 1600,
+     "q": 0.6
+    }
+   },
+   {
     "fx": "espace",
     "p": {
-     "dose": 0.4,
-     "duree": 2.0,
-     "taille": 0.8,
-     "sombre": 0.5
+     "dose": 0.45,
+     "duree": 2.4,
+     "taille": 0.85,
+     "sombre": 0.6
     }
    }
   ]
@@ -94,11 +123,14 @@
     "fx": "espace",
     "p": {
      "dose": 0.4,
-     "duree": 2.0,
+     "duree": 2,
      "taille": 0.8,
      "sombre": 0.5
     }
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": -4,
+ "beforeGain": -3
 }

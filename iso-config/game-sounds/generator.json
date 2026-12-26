@@ -1,7 +1,71 @@
 {
  "level": "machine",
- "variants": 1,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "generateur",
+  "nom": "Générateur",
+  "cat": "Jeu 3",
+  "duree": 8,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 42,
+     "corps": 380,
+     "charge": 0.45,
+     "usure": 0.15,
+     "siffle": 0.08
+    }
+   },
+   {
+    "gen": "nappe-chaude",
+    "p": {
+     "freq": 100,
+     "voix": 4,
+     "desaccord": 6,
+     "coupe": 500,
+     "ouvre": 0.6,
+     "lenteur": 4,
+     "creux": 0.3
+    },
+    "gain": -9
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 500,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -10
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 80,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 2600,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "generateur",
   "nom": "Générateur",
@@ -31,5 +95,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -5
 }

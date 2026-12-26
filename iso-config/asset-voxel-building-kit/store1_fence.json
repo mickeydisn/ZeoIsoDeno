@@ -30,6 +30,6 @@
       "h": 0.018,
       "gap": 0.11
     },
-    "ground": true
+    "ground": false
   }
 }

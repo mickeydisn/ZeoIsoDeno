@@ -418,9 +418,9 @@ Deno.test("card of every node: no error, no raw value, related ids exist, links 
   assertEquals(buildCard(src, "item:nothing"), null);
 });
 
-Deno.test("columns, the default view: first of the selector, one hidden link per box at rest, nothing to edit", async () => {
+Deno.test("columns: after the tech tree in the selector, one hidden link per box at rest, nothing to edit", async () => {
   const page = await Deno.readTextFile(new URL("../web/index.html", import.meta.url));
-  assert(page.includes('<select id="mode" title="View"><option value="columns">'));
+  assert(page.includes('<select id="mode" title="View"><option value="tree">Tech tree</option><option value="columns">'));
   assertEquals([...page.matchAll(/<(textarea|input type="(text|number)")/g)], []);
   const g = buildGraph(await realFiles());
   const rest = drawLinks(g, visibleIds(g, defaultFilters()), "backbone").filter((l) => l.derived && !l.common);

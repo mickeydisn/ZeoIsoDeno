@@ -1,67 +1,94 @@
 import { assert, assertEquals } from "@std/assert";
 import type { BuildingConfig } from "../../../libs/engine/generator/building/types.ts";
-import type { LayoutTile } from "../../../libs/engine/generator/building/villageLayout.ts";
 import type { GameState } from "../../../libs/engine/game/types.ts";
 import { Growings } from "../web/js/play/growings.ts";
-import { LONGEST, SHORTEST, waveAt, waveSeconds } from "../web/js/play/wave.ts";
+import type { MarkGrowth, SceneMark, SceneSprite } from "../../../iso-game/protocol/scene.ts";
 import { addUnit, dropUnit } from "../web/js/ui/dialogs/growOrder.ts";
 
-const cfg = { id: "c", startTileOptions: [{ name: "a", face: [], variants: [{ assets: [{ key: "house_x" }] }] }], listFaceKey: [], layers: {} } as unknown as BuildingConfig;
-const state = (n: number) => ({
+const cfg = { id: "c", startTileOptions: [{ name: "a", face: [], variants: [{ assets: [{ key: "house_x" }] }] }, { name: "b", face: [], variants: [{ assets: [{ key: "house_y" }] }] }], listFaceKey: [], layers: {} } as unknown as BuildingConfig;
+const state = (n: number, cuts = 0, at = 0) => ({
   paths: {},
-  placed: [{ id: 1, build: "g", x: 0, y: 0, grow: { names: ["a"], grown: Array.from({ length: n }, (_, i) => [i, 0, 0, 0, 0]), closed: [[0, 1, 0, 0, 0]], done: [] } }],
+  placed: [{ id: 1, build: "g", x: 0, y: 0, grow: { seed: 1, cuts, names: ["a", "b"], grown: Array.from({ length: n }, (_, i) => [i + at, 0, i === 1 ? 1 : 0, 0, 0]), closed: [[0, 1, 0, 0, 0]], done: [] } }],
 }) as unknown as GameState;
-
-Deno.test("a growth is shown as a wave over the building, which stays whole", async () => {
+async function shownFirst(n: number) {
   const g = new Growings(() => "c", () => Promise.resolve(new Map([["c", cfg]])));
-  const shown = () => g.things()?.[0].things.length;
-  g.update(state(1), 0);
+  g.update(state(n), 0);
   await Promise.resolve();
   await Promise.resolve();
-  g.update(state(1), 0.1);
-  assertEquals(shown(), 2); // as it is, at once
+  g.update(state(n), 0.1);
+  return g;
+}
+const scene = (g: Growings) => g.sprites()[0] as SceneMark & MarkGrowth;
+const run = (g: Growings, s: GameState, seconds: number) => {
+  for (let t = 0; t < seconds; t += 0.1) g.update(s, 0.1);
+};
+
+Deno.test("a step is played by the drawing: what does not change stays, the walls do not wait, then all is as it is", async () => {
+  const g = await shownFirst(1), shown = () => g.things()?.[0].things.length, heard: number[] = [];
+  g.onScene = (_, beats) => heard.push(beats.length);
+  assertEquals([shown(), g.sprites()], [2, []]); // as it is, at once
   g.update(state(4), 0.1);
-  assertEquals(shown(), 0); // drawn by the sprites of the wave
-  assert(g.sprites().length >= 2);
-  assert(g.solids(0.5, 0.5).length > 0); // the walls do not wait
-  for (let i = 0; i < 20; i++) g.update(state(4), 0.5);
-  assertEquals(shown(), 5);
+  assertEquals([shown(), g.sprites().length, scene(g).shape, scene(g).from.length, scene(g).to.length, heard], [2, 1, "growth", 2, 5, [5]]);
+  assert(g.solids(3.5, 0.5).length > 0);
+  const mark = scene(g);
+  g.update(state(4), 0.1);
+  assert(scene(g) === mark, "sent once");
+  run(g, state(4), 2);
+  assertEquals([shown(), g.sprites()], [5, []]);
+});
+
+Deno.test("steps that follow each other wait for the scene of now, then play as one", async () => {
+  const g = await shownFirst(1);
+  g.update(state(2), 0.1);
+  const first = scene(g);
+  g.update(state(3), 0.1);
+  g.update(state(5), 0.1);
+  assert(scene(g) === first);
+  run(g, state(5), 1.2);
+  assertEquals([scene(g).from.length, scene(g).to.length], [3, 6]);
+  run(g, state(5), 1.3);
   assertEquals(g.sprites(), []);
 });
 
-Deno.test("the wave lasts a few seconds; new tiles drop, a yard has its earth first", () => {
-  const tile = (x: number, key: string): [string, LayoutTile] => [`${x},0`, { x, y: 0, solid: null, items: [{ key, up: 0, ox: 0, oy: 0 }] }];
-  const wave = { from: new Map([tile(0, "a"), tile(1, "wall")]), to: new Map([tile(0, "a"), tile(1, "room"), tile(2, "wall")]), added: [{ x: 1, y: 0 }] };
-  const keys = (at: number) => waveAt(wave, at)!.map((w) => w.tile.items[0].key);
-  assertEquals(waveSeconds(wave), SHORTEST);
-  const start = waveAt(wave, 0)!;
-  assertEquals(keys(0), ["a", "room"]);
-  assert(start[1].lift > 0 && start[1].dark);
-  assertEquals(keys(SHORTEST - 0.01), ["a", "room", "wall"]);
-  assertEquals(waveAt(wave, SHORTEST), null);
-  const yard = { from: new Map(), to: new Map([tile(0, "3d-yard_crates")]), added: [{ x: 0, y: 0 }] };
-  assertEquals(waveAt(yard, 0)![0].alpha, 0);
-  assertEquals(waveAt(yard, 2)![0].alpha, 1);
-  const long = { ...wave, added: Array.from({ length: 80 }, (_, i) => ({ x: i, y: 0 })), to: new Map(Array.from({ length: 80 }, (_, i) => tile(i, "room"))) };
-  assertEquals(waveSeconds(long), LONGEST);
+Deno.test("units taken out play too, even when as many tiles are there as before", async () => {
+  const g = await shownFirst(4);
+  g.update(state(4, 1, 1), 0.1);
+  assertEquals([scene(g).from.length, scene(g).to.length], [5, 5]);
+  run(g, state(4, 1, 1), 2);
+  g.things();
+  g.update(state(2, 2), 0.1);
+  assert(scene(g).to.length < scene(g).from.length);
 });
 
-Deno.test("each ring closes the building round the tiles grown so far", () => {
-  const tile = (x: number, key: string): [string, LayoutTile] => [`${x},0`, { x, y: 0, solid: null, items: [{ key, up: 0, ox: 0, oy: 0 }] }];
-  const wave = {
-    from: new Map([tile(0, "a"), tile(1, "wall")]),
-    to: new Map([tile(0, "a"), tile(1, "room"), tile(2, "corner"), tile(3, "room"), tile(4, "wall")]),
-    added: [{ x: 1, y: 0 }, { x: 3, y: 0 }],
-    after: [new Map([tile(0, "a"), tile(1, "room"), tile(2, "wall")])],
-  };
-  const at = (s: number) => Object.fromEntries(waveAt(wave, s)!.map((w) => [w.tile.x, w.tile.items[0].key]));
-  // the first ring: closed round one new tile, not the final outline
-  assertEquals(at(1.2), { 0: "a", 1: "room", 2: "wall", 3: "room" });
-  assertEquals(at(SHORTEST - 0.01), { 0: "a", 1: "room", 2: "corner", 3: "room", 4: "wall" });
+Deno.test("lit tiles are tinted sprites in the place of their pictures", async () => {
+  const g = await shownFirst(3);
+  g.things();
+  g.lit(1, new Map([["0,0", "#ff3020"]]));
+  assertEquals(g.things()![0].things.length, 3);
+  assertEquals(g.sprites().map((s) => (s as SceneSprite).tint), ["#ff3020"]);
+  g.lit(1, null);
+  assertEquals([g.things()![0].things.length, g.sprites()], [4, []]);
 });
 
 Deno.test("the order keeps the player's order", () => {
   const u = addUnit(addUnit(addUnit([], "a"), "a"), "b");
   assertEquals(u, [{ kind: "a", n: 2 }, { kind: "b", n: 1 }]);
   assertEquals(dropUnit(u, 1), [{ kind: "a", n: 2 }]);
+});
+
+Deno.test("the sails of a grown windmill turn over it; they are still when less movement is asked", async () => {
+  const sail = "3d-craft4_sails_wall_1_3", mill = { ...cfg, startTileOptions: [{ name: "a", face: [], variants: [{ assets: [{ key: "mill" }, { key: sail, h: 3 }] }] }] } as unknown as BuildingConfig;
+  for (const calm of [false, true]) {
+    const g = new Growings(() => "c", () => Promise.resolve(new Map([["c", mill]]))), s = state(1);
+    s.placed[0].grow!.closed = [];
+    g.calm = () => calm;
+    g.update(s, 0);
+    await Promise.resolve();
+    await Promise.resolve();
+    g.update(s, 0.1);
+    const keys = g.things()![0].things.map((t) => (t as { key: string }).key), over = g.sprites() as SceneSprite[];
+    assertEquals(keys.some((k) => k.startsWith(sail)), calm);
+    assertEquals([over.length, over.every((o) => o.cycle!.length === 4 && o.fps! > 0)], [calm ? 0 : 4, true]);
+    assertEquals(g.sprites()[0], over[0], "the same ones, sent once");
+  }
 });

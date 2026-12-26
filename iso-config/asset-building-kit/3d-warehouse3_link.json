@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "role": "corridor",
+  "description": "Age 3 growing storage: a covered link from hall to hall",
+  "pieces": {
+    "inside": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_inside_0_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_inside_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_inside_1_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_inside_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_inside_2_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_inside_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "single": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_single_0_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_single_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_single_1_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_single_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_single_2_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_single_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "path": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_path_0_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_path_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_path_1_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_path_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_path_2_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_path_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "turn": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_turn_0_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_turn_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_turn_1_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_turn_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_turn_2_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_turn_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "junction": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_junction_0_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_junction_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_junction_1_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_junction_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_junction_2_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_junction_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "entrance": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_entrance_0_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_entrance_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_entrance_1_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_entrance_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_link_entrance_2_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_link_entrance_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "warehouse3_link" }
+}

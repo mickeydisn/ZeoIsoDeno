@@ -1,7 +1,7 @@
 {
   "version": 1,
   "role": "house",
-  "description": "Age 2 growing farm: the tile of one worker",
+  "description": "Age 2 growing farm: a tile of decoration",
   "pieces": {
     "wall": {
       "variants": [

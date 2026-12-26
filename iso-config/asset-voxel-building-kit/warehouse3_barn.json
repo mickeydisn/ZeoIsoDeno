@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "warehouse3",
+  "style": "lowpoly",
+  "description": "Age 3 growing storage: the great barn, buttresses and a cart door",
+  "palette": {},
+  "params": {
+    "kind": "barn"
+  }
+}

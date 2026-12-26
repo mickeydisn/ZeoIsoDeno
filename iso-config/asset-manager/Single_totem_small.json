@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "group": "Single_totem_small",
+  "mgroup": "4xBldAge1",
+  "src": "voxel-single/Single_totem_small.png",
+  "imgType": "default",
+  "imgWidth": 384,
+  "imgHeight": 288,
+  "scall": true,
+  "lazy": true,
+  "images": [
+    {"row":0,"label":"bld_totem_small","footprint":[2,2],"anchor":[192,216]},
+    {"row":1,"label":"sign_red_totem_small","footprint":[2,2],"anchor":[192,216]},
+    {"row":2,"label":"sign_ochre_totem_small","footprint":[2,2],"anchor":[192,216]},
+    {"row":3,"label":"sign_blue_totem_small","footprint":[2,2],"anchor":[192,216]},
+    {"row":4,"label":"sign_green_totem_small","footprint":[2,2],"anchor":[192,216]},
+    {"row":5,"label":"sign_violet_totem_small","footprint":[2,2],"anchor":[192,216]},
+    {"row":6,"label":"sign_brown_totem_small","footprint":[2,2],"anchor":[192,216]},
+    {"row":7,"label":"stage_totem_small_1","footprint":[2,2],"anchor":[192,216]},
+    {"row":8,"label":"stage_totem_small_2","footprint":[2,2],"anchor":[192,216]},
+    {"row":9,"label":"stage_totem_small_3","footprint":[2,2],"anchor":[192,216]}
+  ]
+}

@@ -62,6 +62,8 @@ export interface GameHost {
   readonly tutorial: TutorialView | null;
   /** The "Tout débloqué" mode. */
   readonly free: boolean;
+  /** false: this game has no quick bar, and no keys for it. */
+  readonly quickBar?: boolean;
   /** A tool (build, path) is in hand. */
   readonly hasTool: boolean;
   worldId(): string;
@@ -73,6 +75,8 @@ export interface GameHost {
   setFree(free: boolean): void;
   /** Puts the game away without losing it. */
   forget(): void;
+  /** Takes a build in hand, as the build menu does. */
+  build?(id: string): void;
   /** Closes the windows of the game; false when none was open. */
   closeTop(): boolean;
 }

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "totem_small_brick",
+  "description": "Age 3: The town totem without a square. 2 x 2.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "town_totem_small_brick",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

@@ -1,7 +1,8 @@
 /** The levels of the buildings, with the game's own rules. */
 import { assert, assertEquals } from "@std/assert";
 import { add, count } from "@iso-engine/game/inventory.ts";
-import { capacityOf, levelSpeed } from "@iso-engine/game/levels.ts";
+import { capacityOf, levelBeds, levelSpeed, nextLevel, sizeOf } from "@iso-engine/game/levels.ts";
+import { growRoom } from "@iso-engine/game/growing.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
@@ -63,6 +64,53 @@ Deno.test("levels: all of one kind rise while the materials last", () => {
   const s = game(2, "hut", "hut", "hut");
   const t = reduce(s, { type: "levelUpAll", build: "hut" }, R).state;
   assertEquals(t.placed.map((p) => p.level), [2, 2, 2]);
+  // with an empty bag each one is ordered and waits for its materials
   s.inventory = newGame(R).inventory;
-  assertEquals(reduce(s, { type: "levelUpAll", build: "hut" }, R).state, s);
+  const u = reduce(s, { type: "levelUpAll", build: "hut" }, R).state;
+  assertEquals(u.placed.map((p) => [p.level, p.rise?.kind, p.rise?.due.length]), [[undefined, "level", 2], [undefined, "level", 2], [undefined, "level", 2]]);
+});
+
+const grown = (id: number, build: string, n: number, level?: number): Placed => ({
+  ...stand(id, build), level: level as Placed["level"], grow: { seed: 1, done: n ? [{ kind: def(build).grows!.first ?? def(build).grows!.kinds[0].id, n }] : [], grown: [], names: [], closed: [] } as unknown as Placed["grow"],
+});
+
+Deno.test("levels: every growing building has sizes, each level raises the size, and its price exists at its age", () => {
+  const growing = R.builds.filter((b) => b.grows);
+  assert(growing.length >= 20);
+  for (const d of growing) {
+    const sizes = d.grows!.sizes!;
+    assert(sizes?.length === 3 && sizes[2] === d.grows!.max, d.id);
+    assert(sizes[0] < sizes[1] && sizes[1] < sizes[2], d.id);
+    assertEquals(d.levels?.map((l) => [l.level, l.age, l.gain, l.bonus]), [[2, d.age + 1, "size", sizes[1]], [3, d.age + 2, "size", sizes[2]]], d.id);
+    for (const l of d.levels!) {
+      assertEquals(l.cost, R.levelCosts!.find((c) => Number(c.id) === l.age)!.cost.map((c) => ({ id: c.id, n: c.n * (l.level - 1) })), d.id);
+      assertEquals(l.beds, d.houses ? l.level - 1 : undefined, d.id);
+    }
+    // with what is open from the start, the first size is reached (the manufacture opens with its researches)
+    const open = d.id === "grow_craft3" ? d.grows!.kinds.flatMap((k) => k.unlock ?? []) : [];
+    let done: { kind: string; n: number }[] = [];
+    for (let i = 0; i < sizes[0]; i++) {
+      const next = growRoom(d.grows!, done, [], open, sizes[0]).next[0];
+      if (!next) break;
+      done = [...done, { kind: next, n: 1 }];
+    }
+    assertEquals(done.length, sizes[0], d.id);
+  }
+});
+
+Deno.test("levels: a saved home keeps its beds and all that stands, whatever its level and size", () => {
+  for (const d of R.builds.filter((b) => b.grows && b.houses)) {
+    const s = game(9, d.id);
+    for (const level of [1, 2, 3]) {
+      for (let n = 1; n <= d.grows!.max; n++) {
+        const p = grown(1, d.id, n, level);
+        // as before the sizes: the beds of the level really bought
+        assertEquals(levelBeds(d, p), level - 1, `${d.id} ${level} ${n}`);
+        assert(sizeOf(d, p) >= n, `${d.id} ${level} ${n}`);
+        assertEquals(bedsOf(s, R, p), bedsOf(s, R, { ...p, level: undefined }) + level - 1);
+        const next = nextLevel(d, p);
+        if (next) assert(next.bonus > sizeOf(d, p) && next.beds! >= levelBeds(d, p), `${d.id} ${level} ${n}`);
+      }
+    }
+  }
 });

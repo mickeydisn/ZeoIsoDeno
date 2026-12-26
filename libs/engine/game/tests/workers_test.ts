@@ -224,3 +224,35 @@ Deno.test("beds of a depot that houses (grow_stone): its citizens move in, and k
   assertEquals(s.citizens.length, 2);
   assert(s.citizens.every((z) => z.home === lodge.id));
 });
+
+Deno.test("an old save whose building no longer houses: its people are kept and move to a real home", () => {
+  const hut = rules.builds.find((b) => b.id === "hut")!;
+  const store = { ...hut, id: "grow_stone", role: "depot", capacity: 60, houses: 2 } as Rules["builds"][number];
+  const before = { ...rules, builds: [...rules.builds, store] } as Rules;
+  const after = { ...rules, builds: [...rules.builds, { ...store, houses: undefined }] } as Rules;
+  const run = (s: GameState, seconds: number, r: Rules) => {
+    for (let t = 0; t < seconds; t += 0.25) s = reduce(s, { type: "tick", dt: 0.25 }, r).state;
+    return s;
+  };
+  const build = (s: GameState, id: string, x: number, y: number) => {
+    const near = reduce(s, { type: "move", x: x + 1, y }, before).state;
+    const p = reduce(near, { type: "place", build: id, x, y, r: 0, cells: [{ x, y }] }, before);
+    const placed = p.events.find((e) => e.type === "placed");
+    if (!placed || placed.type !== "placed") throw new Error(`place ${id}`);
+    return { state: reduce(p.state, { type: "work", id: placed.id, dt: 100 }, before).state, id: placed.id };
+  };
+  let s = give(game(), { wood: 200, stone: 100, fiber: 100, rope: 20, plank: 50, cutstone: 50 });
+  s = build(s, "campfire", -2, 3).state;
+  const depot = build(s, "grow_stone", 0, 0);
+  s = run(depot.state, 600, before);
+  const names = s.citizens.map((z) => z.name);
+  assertEquals(names.length, 2);
+  // loaded with the new rules and no home at all: they stay, nobody is lost
+  s = run(parse(serialize(s)).state!, 60, after);
+  assertEquals(s.citizens.map((z) => z.name), names);
+  // a hut is built: they move into it, and the depot can be taken back
+  const home = build(s, "hut", 6, 0);
+  s = run(home.state, 60, after);
+  assertEquals(s.citizens.filter((z) => names.includes(z.name)).map((z) => z.home), names.map(() => home.id));
+  assert(!s.citizens.some((z) => z.home === depot.id));
+});

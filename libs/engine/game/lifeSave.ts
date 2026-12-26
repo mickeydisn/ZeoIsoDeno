@@ -1,15 +1,33 @@
 /** Reading back the save fields of the life systems (all optional: an old save has none). */
 import { isObject, isNum } from "../core/json.ts";
 import type { LifePlaced, LifeState, QuarterPlan } from "./lifeTypes.ts";
-import type { Point, Stack } from "./types.ts";
+import type { Point, Rise, Stack } from "./types.ts";
 
 const stacks = (v: unknown): Stack[] =>
   (Array.isArray(v) ? v : []).filter((e) => isObject(e) && typeof e.id === "string" && isNum(e.n) && e.n > 0).map((e) => ({ id: e.id as string, n: Math.floor(e.n as number) }));
 const points = (v: unknown): Point[] => (Array.isArray(v) ? v : []).filter((p): p is Point => isObject(p) && isNum(p.x) && isNum(p.y));
 
+/** An improvement that waits for its materials (rise.ts). */
+function savedRise(v: unknown): { rise?: Rise } {
+  if (!isObject(v) || (v.kind !== "level" && v.kind !== "upgrade" && v.kind !== "reconvert" && v.kind !== "equip")) return {};
+  const cells = points(v.cells), back = stacks(v.back);
+  return {
+    rise: {
+      kind: v.kind,
+      ...(v.level === 2 || v.level === 3 ? { level: v.level } : {}),
+      ...(typeof v.into === "string" ? { into: v.into } : {}),
+      ...(typeof v.tool === "string" ? { tool: v.tool } : {}),
+      ...(cells.length ? { cells } : {}),
+      ...(back.length ? { back } : {}),
+      due: stacks(v.due),
+      got: stacks(v.got),
+    },
+  };
+}
+
 export function savedSite(e: Record<string, unknown>): LifePlaced {
   const due = stacks(e.due);
-  return { ...(due.length ? { due } : {}), ...(isNum(e.costFactor) && e.costFactor > 0 ? { costFactor: e.costFactor } : {}) };
+  return { ...savedRise(e.rise), ...(due.length ? { due } : {}), ...(isNum(e.costFactor) && e.costFactor > 0 ? { costFactor: e.costFactor } : {}) };
 }
 
 export function savedLife(r: Record<string, unknown>): LifeState {

@@ -1,40 +1,68 @@
 {
  "level": "machine",
- "variants": 1,
+ "rate": 16000,
  "recipe": {
   "format": 1,
   "id": "boatEngine",
-  "nom": "Le moteur du bateau",
-  "cat": "Jeu 2",
-  "duree": 3.2,
+  "nom": "Moteur de bateau",
+  "cat": "Jeu 3",
+  "duree": 8,
   "graine": 11,
+  "boucle": true,
   "couches": [
    {
     "gen": "moteur",
     "p": {
-     "regime": 23,
-     "corps": 170,
-     "charge": 0.6,
+     "regime": 14,
+     "corps": 320,
+     "charge": 0.5,
      "usure": 0.3,
-     "siffle": 0.05
+     "siffle": 0
     }
    },
    {
     "gen": "bruit",
     "p": {
-     "couleur": "brun",
-     "type": "bas",
-     "freq": 600,
-     "q": 0.8,
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 560,
+     "q": 0.6,
      "balaye": 0,
-     "largeur": 0
+     "largeur": 1
     },
-    "gain": -10,
-    "att": 0.2
+    "gain": -6
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 10,
+     "freq": 480,
+     "taille": 24,
+     "ecart": 1.4,
+     "finir": 0
+    },
+    "gain": -8
    }
   ],
-  "fx": [],
-  "boucle": true
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 75,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 2400,
+     "q": 0.6
+    }
+   }
+  ]
  },
  "before": {
   "format": 1,
@@ -70,5 +98,7 @@
   ],
   "fx": [],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -4
 }

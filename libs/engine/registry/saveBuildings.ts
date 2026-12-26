@@ -1,20 +1,23 @@
 /**
  * The generated buildings of Iso game 2: which configs the rules name and who uses them, which of them stand in a
- * saved game (growing buildings and the buildings of the trade villages), and an example order for a growing one.
+ * saved game (growing buildings and the buildings of the trade villages), and example and random orders for a growing one.
  * Read only, pure.
  */
+import { createRng } from "../core/rng.ts";
 import { growRoom } from "../game/growing.ts";
-import type { GrowsDef } from "../game/growTypes.ts";
+import type { GrowKind, GrowsDef } from "../game/growTypes.ts";
 import type { GameState, Placed, Rules } from "../game/types.ts";
 import type { NeighbourDef, VillageBuilding } from "../game/worldTypes.ts";
 
-export type ConfigUse = { by: "build"; id: string; name: string; age: number; grows: GrowsDef } | { by: "village"; id: string; name: string; age: number; spec: VillageBuilding };
+export type ConfigUse = { by: "build"; id: string; name: string; age: number; grows: GrowsDef; decor: string[] } | { by: "village"; id: string; name: string; age: number; spec: VillageBuilding };
 
 /** Config id -> the rules that name it. */
 export function buildingUses(rules: Rules): Map<string, ConfigUse[]> {
   const out = new Map<string, ConfigUse[]>();
   const add = (config: string, use: ConfigUse) => out.set(config, [...out.get(config) ?? [], use]);
-  for (const b of rules.builds) if (b.grows) add(b.grows.config, { by: "build", id: b.id, name: b.name, age: b.age ?? 1, grows: b.grows });
+  // the kinds that work as a decor build does
+  const decor = new Set(rules.builds.flatMap((b) => b.role === "decor" ? [b.id] : []));
+  for (const b of rules.builds) if (b.grows) add(b.grows.config, { by: "build", id: b.id, name: b.name, age: b.age ?? 1, grows: b.grows, decor: b.grows.kinds.flatMap((k) => k.gives?.work && decor.has(k.gives.work.build) ? [k.id] : []) });
   for (const n of rules.neighbours ?? []) for (const spec of n.buildings ?? []) add(spec.config, { by: "village", id: n.id, name: n.name, age: n.age, spec });
   return out;
 }
@@ -95,4 +98,42 @@ export function exampleOrder(grows: GrowsDef, total: number, want?: Record<strin
     count.set(pick.id, (count.get(pick.id) ?? 0) + 1);
   }
   return { units, over };
+}
+
+/** The sizes a growing building is tried at: its own, else where its tiers end. */
+export const orderSizes = (grows: GrowsDef): number[] => grows.sizes ?? grows.tiers?.map((t) => t.upTo) ?? [...new Set([1, 2, 3].map((i) => Math.ceil((grows.max * i) / 3)))];
+
+/**
+ * An order as a player makes one: 1 to 3 main kinds (those that work, store or house; mostly 1 or 2), the yards and
+ * decorations (layer `worker`) they ask for, now and then a decor. Every unit is one `growRoom` allows, research done. When the chosen
+ * kinds are full: a yard or a decoration, then a decor, and only then one more main kind. `size`: absent, drawn too.
+ */
+export function randomOrder(grows: GrowsDef, seed: number, size?: number, decor: readonly string[] = []): string[] {
+  const rng = createRng(seed), int = (n: number) => Math.floor(rng() * n);
+  const least = Math.min(3, grows.max), target = Math.min(size ?? least + int(grows.max - least + 1), grows.max);
+  const isYard = (k: GrowKind) => k.target === "FP", /* the decoration a size asks for, and a relay's carriers */ isHand = (k: GrowKind) => k.target === "worker" || !!k.gives?.work?.porters;
+  const isDecor = (k: GrowKind) => decor.includes(k.id);
+  const rest = grows.kinds.filter((k) => !isYard(k) && !isHand(k) && !isDecor(k));
+  const chosen: GrowKind[] = [], r = rng();
+  for (let n = r < 0.45 ? 1 : r < 0.85 ? 2 : 3; n > 0 && rest.length; n--) chosen.push(...rest.splice(int(rest.length), 1));
+
+  const units: string[] = [], unlocks = grows.kinds.flatMap((k) => k.unlock ? [k.unlock] : []);
+  const count = (is: (k: GrowKind) => boolean) => units.filter((id) => is(grows.kinds.find((k) => k.id === id)!)).length;
+  while (units.length < target) {
+    const next = growRoom(grows, units.map((kind) => ({ kind, n: 1 })), [], unlocks).next;
+    const open = grows.kinds.filter((k) => next.includes(k.id));
+    const any = (list: GrowKind[]): GrowKind | undefined => list[int(list.length)];
+    const yards = open.filter(isYard), hands = open.filter(isHand), pretty = open.filter(isDecor), mine = open.filter((k) => chosen.includes(k));
+    const pick = (rng() < 0.06 && count(isDecor) <= target / 12 && units.length >= 3 ? any(pretty) : undefined) ??
+      (count((k) => !!k.gives?.work && !isDecor(k)) >= 3 * (1 + count(isHand)) ? any(hands) : undefined) ??
+      (count(isYard) < Math.floor(units.length / 6) ? any(yards) : undefined) ??
+      any(mine) ?? any([...yards, ...hands]) ?? any(pretty) ?? any(open);
+    if (!pick) break;
+    if (!isYard(pick) && !isHand(pick) && !isDecor(pick) && !chosen.includes(pick)) {
+      chosen.push(pick);
+      rest.splice(rest.indexOf(pick), 1);
+    }
+    units.push(pick.id);
+  }
+  return units;
 }

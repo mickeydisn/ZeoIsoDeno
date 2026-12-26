@@ -1,7 +1,67 @@
 {
  "level": "menu",
- "variants": 1,
+ "variants": 4,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "sac",
+  "nom": "Ranger, un froissement",
+  "cat": "Jeu 3",
+  "duree": 0.4,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.8,
+     "balaye": 0.8,
+     "largeur": 0
+    },
+    "att": 0.07,
+    "dec": 0.09
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 40,
+     "freq": 520,
+     "taille": 9,
+     "ecart": 1.2,
+     "finir": 1
+    },
+    "att": 0.04,
+    "dec": 0.14,
+    "gain": -9
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 300,
+     "resonne": 0.3,
+     "durete": 0.15,
+     "casse": 0.3
+    },
+    "debut": 0.16,
+    "gain": -6
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3600,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "sac",
   "nom": "Ouvrir le sac",
@@ -34,5 +94,7 @@
     "gain": -6
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": 1
 }

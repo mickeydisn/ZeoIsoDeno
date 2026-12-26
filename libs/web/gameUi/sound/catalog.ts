@@ -17,9 +17,9 @@ export type ClipName = SoundName | LoopName;
 export const RENDER_ORDER: readonly ClipName[] = [
   "click", "hover", "stepGrass", "stepEarth", "stepStone", "pickup", "chop", "pick", "wind", "stepWood", "stepWater", "stepSand",
   "place", "placeWood", "placeStone", "confirm", "error", "menu", "notify", "research", "alert", "dig", "flint", "treeFall", "bird",
-  "river", "crickets", "placeSoft", "placeMetal", "buildWood", "buildStone", "buildSoft", "buildMetal", "demolish", "sort",
+  "river", "crickets", "placeSoft", "placeMetal", "buildWood", "buildStone", "buildSoft", "buildMetal", "demolish", "sort", "puff", "thud",
   "campfire", "workshop", "saw", "rain", "downpour", "thunderFar", "thunderNear", "storm", "stepSnow",
   "forge", "furnace", "belt", "drill", "press", "steam", "train", "whistle", "generator", "robot", "countdown", "rocket", "orbit",
-  "headFlint", "headMetal", "headPower", "rockBreak", "leaves", "insects", "village", "owl", "crow", "gull", "animal",
+  "headFlint", "headMetal", "headPower", "rockBreak", "leaves", "blackbird", "warbler", "insects", "village", "talk", "knock", "owl", "frog", "crow", "gull", "animal", "wolf",
   "hull", "sail", "paddle", "boatEngine", "bell",
 ];

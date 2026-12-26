@@ -1,64 +1,90 @@
 {
  "level": "ambient",
- "variants": 1,
+ "rate": 16000,
  "recipe": {
   "format": 1,
   "id": "hull",
   "nom": "L'eau contre la coque",
-  "cat": "Jeu 2",
-  "duree": 6.9,
+  "cat": "Jeu 3",
+  "duree": 13,
   "graine": 11,
+  "boucle": true,
   "couches": [
    {
     "gen": "bruit",
     "p": {
-     "couleur": "brun",
-     "type": "bas",
+     "couleur": "rose",
+     "type": "bande",
      "freq": 420,
-     "q": 0.8,
+     "q": 0.6,
      "balaye": 0,
-     "largeur": 0
+     "largeur": 1
     },
-    "gain": -4,
-    "att": 0.2
+    "rep": 3.7,
+    "alea": 0.4,
+    "duree": 3,
+    "att": 1.2,
+    "fin": 1.5
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 5,
+     "freq": 460,
+     "taille": 30,
+     "ecart": 1.3,
+     "finir": 0
+    },
+    "gain": -2
    },
    {
     "gen": "grains",
     "p": {
      "genre": "goutte",
      "densite": 7,
-     "freq": 520,
-     "taille": 14,
-     "ecart": 1.6,
+     "freq": 820,
+     "taille": 18,
+     "ecart": 1.3,
      "finir": 0
     },
-    "gain": -6
+    "gain": -8
    },
    {
-    "gen": "grains",
+    "gen": "matiere",
     "p": {
-     "genre": "goutte",
-     "densite": 3,
-     "freq": 240,
-     "taille": 30,
-     "ecart": 1.6,
-     "finir": 0
+     "matiere": "bois",
+     "freq": 150,
+     "resonne": 0.8,
+     "durete": 0.12,
+     "casse": 0.3
     },
-    "gain": -9
+    "debut": 2.2,
+    "rep": 5.9,
+    "alea": 0.7,
+    "duree": 1,
+    "gain": -8,
+    "pan": 0.4
    }
   ],
   "fx": [
    {
-    "fx": "espace",
+    "fx": "filtre",
     "p": {
-     "dose": 0.12,
-     "duree": 0.6,
-     "taille": 0.45,
-     "sombre": 0.65
+     "type": "haut",
+     "freq": 90,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 2800,
+     "q": 0.6
     }
    }
-  ],
-  "boucle": true
+  ]
  },
  "before": {
   "format": 1,
@@ -118,5 +144,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -1.5
 }

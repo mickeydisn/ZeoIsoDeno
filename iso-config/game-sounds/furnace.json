@@ -1,7 +1,74 @@
 {
  "level": "machine",
- "variants": 1,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "four",
+  "nom": "Le four",
+  "cat": "Jeu 3",
+  "duree": 9,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "feu",
+    "p": {
+     "gronde": 0.55,
+     "souffle": 0.8,
+     "crepite": 0.35,
+     "claque": 0.15
+    }
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 420,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -6
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "rep": 3.1,
+    "alea": 0.4,
+    "duree": 2.2,
+    "att": 0.9,
+    "fin": 1,
+    "gain": -9
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 90,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3600,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "four",
   "nom": "Four de forge",
@@ -42,5 +109,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -3.5
 }

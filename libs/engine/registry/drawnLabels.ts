@@ -15,6 +15,8 @@ import { VIADUCT_FEET } from "../generator/voxelBuilding/placeable/isoViaduct.ts
 
 /** The tile by its joins (a bit for each side: 1 NE, 2 NW, 4 SW, 8 SE), or painted whole. */
 export const wayLabel = (kind: string, joins: number | "fill"): string => `path_${kind}_${joins}`;
+/** Where a path meets the court of a growing building (libs/engine/asset/isoLife/pathEnds.ts). */
+export const endLabel = (kind: string, part: "spill" | "edge" | "corner"): string => `path_${kind}_${part}`;
 /** Stairs down to a path `down` levels lower. */
 export const stepLabel = (kind: string, down: number, fill: boolean): string => `path_${kind}_step${down > 1 ? down : ""}${fill ? "_fill" : ""}`;
 export const climbLabel = (kind: string, shape: "full" | "half" | "fill"): string => `path_${kind}_climb${shape === "full" ? "" : `_${shape}`}`;
@@ -114,6 +116,7 @@ export function drawnLabels(rules: Rules): [label: string, from: string][] {
       for (const half of [0, 1] as const) add(rampLabel(kind, half), `${kind}, ramp ${half ? "high" : "low"} half`);
     } else {
       add(wayLabel(kind, "fill"), `${kind}, wide street`);
+      for (const part of ["spill", "edge", "corner"] as const) add(endLabel(kind, part), `${kind}, at a court (${part})`);
       for (const shape of ["full", "half", "fill"] as const) add(climbLabel(kind, shape), `${kind}, way up (${shape})`);
       for (const down of [1, 2]) for (const fill of [false, true]) add(stepLabel(kind, down, fill), `${kind}, stairs ${down} down${fill ? ", wide street" : ""}`);
     }

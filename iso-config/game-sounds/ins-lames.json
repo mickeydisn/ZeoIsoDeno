@@ -1,0 +1,62 @@
+{
+ "level": "music",
+ "note": 69,
+ "recipe": {
+  "format": 1,
+  "id": "ins-lames",
+  "nom": "Petites lames",
+  "cat": "Instruments",
+  "note": "Des lames qu'on pince avec le pouce.",
+  "duree": 4,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "tintement",
+    "p": {
+     "freq": 440,
+     "verre": 0.08,
+     "tenue": 2.2,
+     "mou": 0.35,
+     "bat": 1.1
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 440,
+     "resonne": 0.9,
+     "durete": 0.3
+    },
+    "gain": -9
+   }
+  ],
+  "fx": [
+   {
+    "fx": "bande",
+    "p": {
+     "chaleur": 0.3,
+     "sombre": 0.35
+    }
+   },
+   {
+    "fx": "ping-pong",
+    "p": {
+     "tempo": 70,
+     "division": "0.75",
+     "retour": 0.55,
+     "sombre": 0.6,
+     "dose": 0.4
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 6,
+     "sombre": 0.6,
+     "dose": 0.35
+    }
+   }
+  ]
+ }
+}

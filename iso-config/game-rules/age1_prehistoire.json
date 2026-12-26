@@ -400,9 +400,194 @@
       "building": "feu_de_camp",
       "look": "feu_de_camp",
       "role": "fire",
+      "seats": { "n": 6, "does": ["warm", "eat", "chat"] },
       "age": 1,
       "seconds": 3,
       "cost": [{ "id": "wood", "n": 3 }, { "id": "stone", "n": 2 }]
+    },
+    {
+      "id": "grow_home1",
+      "name": "Le hameau de huttes",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "role": "home",
+      "age": 1,
+      "seconds": 5,
+      "cost": [{ "id": "wood", "n": 8 }, { "id": "fiber", "n": 6 }, { "id": "stone", "n": 4 }],
+      "houses": 2,
+      "dweller": "villager",
+      "dwellerAge": 1,
+      "grows": {
+        "config": "grow_home1",
+        "first": "hut",
+        "max": 16,
+        "sizes": [6, 11, 16],
+        "reach": 15,
+        "tiers": [
+          {
+            "upTo": 3,
+            "most": {
+              "hut": 2,
+              "oval": 0,
+              "twin": 0,
+              "longhut": 0,
+              "pit": 1,
+              "racks": 1,
+              "patch": 1,
+              "shade": 0,
+              "thing1": 1
+            }
+          },
+          {
+            "upTo": 6,
+            "most": {
+              "hut": 3,
+              "oval": 2,
+              "twin": 0,
+              "longhut": 0,
+              "pit": 1,
+              "racks": 1,
+              "patch": 2,
+              "shade": 1,
+              "thing1": 3
+            }
+          },
+          {
+            "upTo": 11,
+            "most": {
+              "hut": 5,
+              "oval": 3,
+              "twin": 2,
+              "longhut": 1,
+              "pit": 2,
+              "racks": 2,
+              "patch": 3,
+              "shade": 2,
+              "thing1": 5
+            }
+          },
+          {
+            "upTo": 16,
+            "most": {
+              "hut": 6,
+              "oval": 4,
+              "twin": 3,
+              "longhut": 2,
+              "pit": 3,
+              "racks": 3,
+              "patch": 4,
+              "shade": 2,
+              "thing1": 8
+            }
+          }
+        ],
+        "kinds": [
+          {
+            "id": "hut",
+            "name": "Hutte ronde",
+            "text": "Une hutte de peaux sur ses perches : 2 lits d’habitants.",
+            "target": "hut",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 8 }, { "id": "fiber", "n": 6 }],
+            "seconds": 15,
+            "gives": { "beds": 2, "dweller": "villager", "dwellerAge": 1 }
+          },
+          {
+            "id": "oval",
+            "name": "Hutte ovale",
+            "text": "Une hutte plus longue, à deux foyers : 3 lits d’habitants.",
+            "target": "oval",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 10 }, { "id": "fiber", "n": 8 }, { "id": "hide", "n": 1 }],
+            "seconds": 20,
+            "gives": { "beds": 3, "dweller": "villager", "dwellerAge": 1 }
+          },
+          {
+            "id": "twin",
+            "name": "Huttes jumelles",
+            "text": "Deux huttes sous un même passage : 4 lits d’habitants.",
+            "target": "twin",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 14 }, { "id": "thatch", "n": 4 }, { "id": "rope", "n": 2 }],
+            "seconds": 25,
+            "gives": { "beds": 4, "dweller": "villager", "dwellerAge": 1 }
+          },
+          {
+            "id": "longhut",
+            "name": "Longue hutte",
+            "text": "Un long toit de chaume pour toute une famille : 5 lits d’habitants.",
+            "target": "longhut",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 18 }, { "id": "thatch", "n": 6 }, { "id": "rope", "n": 3 }],
+            "seconds": 30,
+            "gives": { "beds": 5, "dweller": "villager", "dwellerAge": 1 }
+          },
+          {
+            "id": "pit",
+            "name": "Fosse à provisions",
+            "text": "Une fosse couverte, avec ses paniers.",
+            "target": "pit",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "stone", "n": 2 }],
+            "seconds": 8
+          },
+          {
+            "id": "racks",
+            "name": "Séchoir",
+            "text": "Des claies où sèchent les peaux et le poisson.",
+            "target": "racks",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 2 }],
+            "seconds": 8
+          },
+          {
+            "id": "patch",
+            "name": "Carré de plantes",
+            "text": "Un petit carré de plantes près des huttes.",
+            "target": "patch",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 2 }, { "id": "fiber", "n": 4 }],
+            "seconds": 8
+          },
+          {
+            "id": "shade",
+            "name": "Abri de peaux",
+            "text": "Un toit de peaux, des nattes : on s’y repose à deux.",
+            "target": "shade",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 4 }],
+            "seconds": 8,
+            "seats": { "n": 2, "does": ["rest", "eat", "chat"] }
+          },
+          {
+            "id": "thing1",
+            "name": "Bûches ou paniers",
+            "text": "De petites choses entre les huttes.",
+            "target": "thing1",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 2 }, { "id": "fiber", "n": 2 }],
+            "seconds": 5
+          }
+        ]
+      }
     },
     {
       "id": "hut",
@@ -413,7 +598,11 @@
       "age": 1,
       "seconds": 4,
       "cost": [{ "id": "wood", "n": 10 }, { "id": "fiber", "n": 6 }, { "id": "stone", "n": 4 }],
-      "houses": 2
+      "houses": 2,
+      "dweller": "villager",
+      "hidden": true,
+      "upgrades": ["grow_home1"],
+      "countsAs": "grow_home1"
     },
     {
       "id": "woodpile",
@@ -424,7 +613,7 @@
       "age": 1,
       "seconds": 3,
       "cost": [{ "id": "wood", "n": 4 }],
-      "capacity": 60
+      "capacity": 180
     },
     {
       "id": "gatherer",
@@ -436,7 +625,7 @@
       "seconds": 3,
       "cost": [{ "id": "wood", "n": 5 }, { "id": "rope", "n": 2 }],
       "places": 3,
-      "extractor": { "item": "wood", "perMin": 12, "regrowPerMin": 4, "need": 6, "radius": 5 }
+      "extractor": { "item": "wood", "perMin": 8, "regrowPerMin": 3, "need": 6, "radius": 5 }
     },
     {
       "id": "stonepicker",
@@ -477,14 +666,150 @@
         { "id": "tablet", "n": 3 }
       ],
       "places": 2,
+      "school": { "seconds": 3, "inCap": 10 },
+      "hidden": true,
+      "upgrades": ["grow_research1"]
+    },
+    {
+      "id": "study1",
+      "name": "Salle d’étude",
+      "building": "ecole",
+      "look": "ecole",
+      "role": "school",
+      "age": 1,
+      "seconds": 6,
+      "cost": [],
+      "places": 2,
+      "hidden": true,
       "school": { "seconds": 3, "inCap": 10 }
+    },
+    {
+      "id": "grow_research1",
+      "name": "Le cercle des anciens",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "role": "depot",
+      "age": 1,
+      "seconds": 8,
+      "cost": [{ "id": "wood", "n": 8 }, { "id": "stone", "n": 6 }, { "id": "rope", "n": 2 }],
+      "capacity": 180,
+      "storeAge": 1,
+      "archive": ["tablet"],
+      "grows": {
+        "config": "grow_research1",
+        "first": "elder",
+        "max": 16,
+        "sizes": [6, 11, 16],
+        "reach": 12,
+        "tiers": [
+          {
+            "upTo": 3,
+            "most": { "elder": 1, "niche": 1, "stars": 0, "rack": 1, "hides": 1, "thing1": 1 }
+          },
+          {
+            "upTo": 6,
+            "most": { "elder": 2, "niche": 1, "stars": 1, "rack": 1, "hides": 1, "thing1": 2 }
+          },
+          {
+            "upTo": 11,
+            "most": { "elder": 2, "niche": 2, "stars": 1, "rack": 2, "hides": 2, "thing1": 4 }
+          },
+          {
+            "upTo": 16,
+            "most": { "elder": 3, "niche": 3, "stars": 1, "rack": 4, "hides": 2, "thing1": 6 }
+          }
+        ],
+        "kinds": [
+          {
+            "id": "elder",
+            "name": "Hutte des anciens",
+            "text": "Deux places pour chercher, un métier de l’âge 1.",
+            "target": "elder",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [
+              { "id": "wood", "n": 8 },
+              { "id": "fiber", "n": 4 },
+              { "id": "rope", "n": 2 },
+              { "id": "tablet", "n": 1 }
+            ],
+            "seconds": 20,
+            "gives": { "work": { "build": "study1" } }
+          },
+          {
+            "id": "niche",
+            "name": "Niches à fioles",
+            "text": "Des archives : 120 pièces (2 piles) de plus pour le savoir de l’âge 1.",
+            "target": "niche",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "stone", "n": 8 }, { "id": "wood", "n": 4 }, { "id": "rope", "n": 1 }],
+            "seconds": 12,
+            "gives": { "capacity": 120, "storeAge": 1 }
+          },
+          {
+            "id": "stars",
+            "name": "Pierre des étoiles",
+            "text": "Des poteaux et une pierre pour suivre les étoiles : on s’y repose.",
+            "target": "stars",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 8 }, { "id": "stone", "n": 4 }, { "id": "rope", "n": 3 }],
+            "seconds": 14,
+            "seats": { "n": 2, "does": ["rest", "chat"] }
+          },
+          {
+            "id": "rack",
+            "name": "Séchoir à herbes",
+            "text": "Des herbes qui sèchent : les habitants arrivent plus tôt.",
+            "target": "rack",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 2 }],
+            "seconds": 8,
+            "gives": { "work": { "build": "jardin" } }
+          },
+          {
+            "id": "hides",
+            "name": "Peaux peintes",
+            "text": "Les histoires du clan, peintes sur des peaux : on s’y assoit.",
+            "target": "hides",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 4 }, { "id": "hide", "n": 2 }, { "id": "rope", "n": 1 }],
+            "seconds": 10,
+            "seats": { "n": 2, "does": ["sit", "chat"] }
+          },
+          {
+            "id": "thing1",
+            "name": "Totem ou tambour",
+            "text": "De petites choses sacrées autour du cercle.",
+            "target": "thing1",
+            "bias": "radial",
+            "targetFirst": true,
+            "steps": 1,
+            "cost": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 2 }],
+            "seconds": 5
+          }
+        ]
+      }
     },
     {
       "id": "totem",
       "name": "Totem du clan",
-      "building": "totem_clan",
-      "look": "totem_clan",
+      "building": "totem_square",
+      "look": "totem_square",
       "role": "totem",
+      "fire": true,
+      "seats": { "n": 8, "does": ["chat", "rest", "eat"] },
+      "townHall": true,
+      "movable": true,
+      "removable": true,
       "age": 1,
       "seconds": 60,
       "cost": [
@@ -503,7 +828,26 @@
           "cost": [{ "id": "wood", "n": 8 }, { "id": "rope", "n": 2 }, { "id": "tablet", "n": 5 }]
         }
       ],
-      "near": { "of": "campfire", "radius": 12 },
+      "near": { "of": "campfire", "radius": 14 },
+      "signs": [
+        {
+          "id": "storage",
+          "banner": "ochre",
+          "builds": ["grow_store1", "grow_store2", "grow_stone", "grow_store4"]
+        },
+        { "id": "harvest", "banner": "violet", "builds": ["grow_harvest1"] },
+        {
+          "id": "workshops",
+          "banner": "blue",
+          "builds": ["grow_craft1", "grow_craft2", "grow_craft3"]
+        },
+        {
+          "id": "housing",
+          "banner": "red",
+          "builds": ["grow_timber", "grow_colombage", "grow_home3", "grow_home4", "grow_home2"]
+        },
+        { "id": "farm", "banner": "green", "builds": ["grow_farm2"] }
+      ],
       "aura": { "radius": 12, "bonus": 0.15 },
       "rite": { "every": 90 }
     },
@@ -530,6 +874,7 @@
       "building": "totem_clan",
       "look": "totem_clan",
       "role": "decor",
+      "seats": { "n": 2, "does": ["chat"] },
       "age": 1,
       "seconds": 6,
       "cost": [{ "id": "wood", "n": 16 }, { "id": "rope", "n": 2 }],
@@ -552,6 +897,7 @@
       "building": "tas_de_bois",
       "look": "tas_de_bois",
       "role": "decor",
+      "seats": { "n": 2, "does": ["sit", "eat", "rest"] },
       "age": 1,
       "seconds": 3,
       "cost": [{ "id": "wood", "n": 6 }],
@@ -563,6 +909,7 @@
       "building": "cueilleur_lin",
       "look": "cueilleur_lin",
       "role": "decor",
+      "seats": { "n": 3, "does": ["rest", "eat", "chat"] },
       "age": 1,
       "seconds": 5,
       "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 12 }],
@@ -574,6 +921,7 @@
       "building": "glaisiere",
       "look": "glaisiere",
       "role": "decor",
+      "seats": { "n": 3, "does": ["drink", "chat"] },
       "age": 1,
       "seconds": 8,
       "cost": [
@@ -590,6 +938,7 @@
       "building": "pierre_plate",
       "look": "pierre_plate",
       "role": "decor",
+      "seats": { "n": 4, "does": ["drink", "rest", "eat"] },
       "age": 1,
       "seconds": 10,
       "cost": [{ "id": "stone", "n": 30 }, { "id": "rope", "n": 3 }],
@@ -601,6 +950,7 @@
       "building": "relais",
       "look": "relais",
       "role": "decor",
+      "seats": { "n": 2, "does": ["chat"] },
       "age": 1,
       "seconds": 10,
       "cost": [{ "id": "wood", "n": 30 }, { "id": "stone", "n": 12 }, { "id": "rope", "n": 4 }],
@@ -648,6 +998,8 @@
       "building": "pierre_plate",
       "look": "pierre_plate",
       "role": "table",
+      "fire": true,
+      "seats": { "n": 3, "does": ["eat", "warm"] },
       "age": 1,
       "seconds": 3,
       "cost": [{ "id": "stone", "n": 4 }, { "id": "wood", "n": 2 }]
@@ -765,24 +1117,25 @@
             "targetFirst": true,
             "steps": 4,
             "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 1 }],
-            "seconds": 6
+            "seconds": 6,
+            "seats": { "n": 1, "does": ["rest", "eat", "chat"] }
           },
           {
             "id": "worker",
-            "name": "Travailleurs",
-            "text": "Une tuile pour un travailleur : une personne de plus au travail dans le bâtiment.",
+            "name": "Décoration",
+            "text": "Des paniers, un séchoir, du bois empilé : le décor du camp.",
             "target": "worker",
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 1 }],
             "seconds": 8,
-            "gives": { "workers": 1 }
+            "seats": { "n": 2, "does": ["sit", "eat"] }
           },
           {
             "id": "wood",
             "name": "Bûcherons",
-            "text": "Ramasse le bois. Chaque agrandissement : 3 tuiles plus loin.",
+            "text": "Ramasse le bois. Chaque agrandissement : une place de travail de plus, 3 tuiles plus loin.",
             "target": "gatherer",
             "bias": "radial",
             "targetFirst": true,
@@ -795,7 +1148,7 @@
           {
             "id": "stone",
             "name": "Carriers",
-            "text": "Ramasse les pierres. Chaque agrandissement : 3 tuiles plus loin.",
+            "text": "Ramasse les pierres. Chaque agrandissement : une place de travail de plus, 3 tuiles plus loin.",
             "target": "stonepicker",
             "bias": "radial",
             "targetFirst": true,
@@ -808,7 +1161,7 @@
           {
             "id": "fibre",
             "name": "Fibres",
-            "text": "Cueille les fibres. Chaque agrandissement : 3 tuiles plus loin.",
+            "text": "Cueille les fibres. Chaque agrandissement : une place de travail de plus, 3 tuiles plus loin.",
             "target": "fibrepicker",
             "bias": "radial",
             "targetFirst": true,
@@ -821,7 +1174,7 @@
           {
             "id": "roots",
             "name": "Racines",
-            "text": "Cueille les racines. Chaque agrandissement : 3 tuiles plus loin.",
+            "text": "Cueille les racines. Chaque agrandissement : une place de travail de plus, 3 tuiles plus loin.",
             "target": "rootpicker",
             "bias": "radial",
             "targetFirst": true,
@@ -834,7 +1187,7 @@
           {
             "id": "hunt",
             "name": "Chasse",
-            "text": "Un poste de chasse. Chaque agrandissement : 3 tuiles plus loin.",
+            "text": "Un poste de chasse. Chaque agrandissement : une place de travail de plus, 3 tuiles plus loin.",
             "target": "hunter",
             "bias": "radial",
             "targetFirst": true,
@@ -847,7 +1200,7 @@
           {
             "id": "trap",
             "name": "Trappe",
-            "text": "Des pièges. Chaque agrandissement : 3 tuiles plus loin.",
+            "text": "Des pièges. Chaque agrandissement : une place de travail de plus, 3 tuiles plus loin.",
             "target": "trapper",
             "bias": "radial",
             "targetFirst": true,
@@ -860,7 +1213,7 @@
           {
             "id": "flax",
             "name": "Lin",
-            "text": "Cueille le lin. Chaque agrandissement : 3 tuiles plus loin.",
+            "text": "Cueille le lin. Chaque agrandissement : une place de travail de plus, 3 tuiles plus loin.",
             "target": "flaxpicker",
             "bias": "radial",
             "targetFirst": true,
@@ -886,6 +1239,7 @@
       "grows": {
         "config": "grow_craft1",
         "max": 8,
+        "sizes": [4, 6, 8],
         "reach": 12,
         "tiers": [
           { "upTo": 3, "most": { "yard": 1, "worker": 1, "slab": 1, "hearth": 1, "school": 1 } },
@@ -901,19 +1255,20 @@
             "targetFirst": true,
             "steps": 2,
             "cost": [{ "id": "wood", "n": 1 }, { "id": "stone", "n": 1 }],
-            "seconds": 6
+            "seconds": 6,
+            "seats": { "n": 1, "does": ["rest", "eat", "chat"] }
           },
           {
             "id": "worker",
-            "name": "Travailleurs",
-            "text": "Une tuile pour un travailleur : une personne de plus au travail dans le bâtiment.",
+            "name": "Décoration",
+            "text": "Des établis, du bois et des caisses : le décor des ateliers.",
             "target": "worker",
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "wood", "n": 1 }, { "id": "fiber", "n": 1 }],
             "seconds": 8,
-            "gives": { "workers": 1 }
+            "seats": { "n": 2, "does": ["sit", "eat"] }
           },
           {
             "id": "slab",
@@ -968,7 +1323,7 @@
       "age": 1,
       "seconds": 8,
       "cost": [{ "id": "wood", "n": 8 }, { "id": "fiber", "n": 4 }],
-      "capacity": 60,
+      "capacity": 180,
       "grows": {
         "config": "grow_store1",
         "max": 24,
@@ -990,19 +1345,20 @@
             "targetFirst": true,
             "steps": 1,
             "cost": [{ "id": "wood", "n": 2 }, { "id": "fiber", "n": 1 }],
-            "seconds": 6
+            "seconds": 6,
+            "seats": { "n": 1, "does": ["rest", "eat", "chat"] }
           },
           {
             "id": "reserve",
             "name": "Réserve",
-            "text": "Des piles de plus : 40 pièces (2 piles) de plus en réserve. Deux par cour, et une.",
+            "text": "Des tas de plus : 120 pièces (2 piles) de plus pour les choses de l’âge 1. Cinq par cour, et cinq de plus.",
             "target": "reserve",
             "bias": "radial",
             "targetFirst": true,
             "steps": 2,
             "cost": [{ "id": "wood", "n": 6 }, { "id": "rope", "n": 1 }],
             "seconds": 10,
-            "gives": { "capacity": 40, "storeAge": 1 },
+            "gives": { "capacity": 120, "storeAge": 1 },
             "perYard": 5
           },
           {
@@ -1038,7 +1394,7 @@
     {
       "id": "m_capsule",
       "line": "minute",
-      "text": "Fouille ta capsule écrasée : approche-toi et tiens E. Il y a des pièces de métal, de la corde, des torches et des rations.",
+      "text": "Fouille ta capsule écrasée : approche-toi et tiens le clic dessus. Il y a des pièces de métal, de la corde, des torches et des rations.",
       "when": { "type": "salvaged", "build": "capsule" },
       "next": "m_wood"
     },
@@ -1059,7 +1415,7 @@
     {
       "id": "m_slab",
       "line": "minute",
-      "text": "Pose la pierre plate (touche B) puis tiens E pour la bâtir : c'est ton établi.",
+      "text": "Pose la pierre plate (touche B) puis tiens le clic dessus pour la bâtir : c'est ton établi.",
       "when": { "type": "built", "build": "slab", "n": 1 },
       "next": "m_rope"
     },
@@ -1101,8 +1457,8 @@
     {
       "id": "m_hut",
       "line": "minute",
-      "text": "Pose une hutte : un abri pour 2 habitants.",
-      "when": { "type": "built", "build": "hut", "n": 1 },
+      "text": "Pose le hameau de huttes : 2 habitants y dorment dès le premier jour.",
+      "when": { "type": "built", "build": "grow_home1", "n": 1 },
       "next": "m_citizen"
     },
     {
@@ -1129,7 +1485,7 @@
     {
       "id": "m_path",
       "line": "minute",
-      "text": "Trace un sentier de la hutte au poste, puis du poste à la réserve.",
+      "text": "Trace un sentier des huttes au poste, puis du poste à la réserve.",
       "when": { "type": "employed", "n": 1 },
       "next": "m_tablet"
     },
@@ -1175,21 +1531,21 @@
     {
       "id": "m_school",
       "line": "minute",
-      "text": "Bâtis une école (touche B) : tes habitants y apprennent, et tu débloques de nouvelles choses.",
-      "when": { "type": "built", "build": "school", "n": 1 },
+      "text": "Bâtis le cercle des anciens (touche B) : tes habitants y cherchent, et tu débloques de nouvelles choses.",
+      "when": { "type": "built", "build": "grow_research1", "n": 1 },
       "next": "m_bridge"
     },
     {
       "id": "l_schools",
       "line": "long",
-      "text": "Une école ne suffit pas. Bâtis-en une seconde.",
-      "when": { "type": "built", "build": "school", "n": 2 },
+      "text": "Une hutte des anciens ne suffit pas. Ajoutes-en une seconde.",
+      "when": { "type": "grown", "build": "grow_research1", "n": 2, "kind": "elder" },
       "next": "l_rope"
     },
     {
       "id": "g_lin_savoir",
       "line": "grow",
-      "text": "Recherche « Le lin » : le camp de récolte en a besoin.",
+      "text": "Recherche « Le lin » : un métier de plus pour le camp de récolte.",
       "when": { "type": "unlocked", "unlock": "camp_lin" },
       "next": "g_camp_savoir"
     },
@@ -1210,7 +1566,7 @@
     {
       "id": "g_camp_worker",
       "line": "grow",
-      "text": "Ajoute un travailleur au camp de récolte.",
+      "text": "Ajoute une décoration au camp de récolte.",
       "when": { "type": "grown", "build": "grow_harvest1", "n": 1, "kind": "worker" }
     },
     {
@@ -1237,7 +1593,7 @@
     {
       "id": "g_craft_worker",
       "line": "grow",
-      "text": "Ajoute un travailleur au camp d’artisans.",
+      "text": "Ajoute une décoration au camp d’artisans.",
       "when": { "type": "grown", "build": "grow_craft1", "n": 1, "kind": "worker" }
     },
     {
@@ -1300,9 +1656,10 @@
     {
       "id": "camp_recolte",
       "name": "Le camp de récolte",
-      "text": "Un seul camp pour tous tes postes : il grandit d’un métier à la fois.",
+      "text": "Un seul camp pour tes postes : un seul métier suffit pour l’ouvrir, les autres s’y ajoutent.",
       "cost": [{ "id": "tablet", "n": 4 }],
       "needsBuilds": ["gatherer", "stonepicker", "fibrepicker", "rootpicker", "hunter", "trapper", "flaxpicker"],
+      "needsAny": true,
       "age": 1,
       "seconds": 3,
       "effects": { "builds": ["grow_harvest1"] }
@@ -1310,9 +1667,10 @@
     {
       "id": "camp_artisans",
       "name": "Le camp d’artisans",
-      "text": "La pierre plate, le foyer et l’école dans un même camp qui grandit.",
+      "text": "Une cour d’artisans qui grandit : un seul atelier suffit pour l’ouvrir, les autres s’y ajoutent.",
       "cost": [{ "id": "tablet", "n": 6 }],
       "needsBuilds": ["slab", "hearth", "school"],
+      "needsAny": true,
       "age": 1,
       "seconds": 3,
       "effects": { "builds": ["grow_craft1"] }
@@ -1322,8 +1680,8 @@
       "name": "Le dépôt",
       "text": "La réserve qui grandit : des piles, des porteurs et une cour.",
       "cost": [{ "id": "tablet", "n": 5 }],
-      "needs": ["hotte", "pont"],
       "needsBuilds": ["woodpile"],
+      "group": ["hotte", "pont"],
       "age": 1,
       "seconds": 3,
       "effects": { "builds": ["grow_store1"] }
@@ -1357,6 +1715,7 @@
     "have_tool": "Tu as déjà : {item}.",
     "level_age": "Il faut l'âge {n}.",
     "level_no": "Déjà au plus haut.",
+    "rise_busy": "Une amélioration est déjà en cours ici.",
     "age_low": "{build} n'est pas encore disponible.",
     "ground_taken": "Le sol est déjà pris ici.",
     "no_power": "Pas de courant.",
@@ -1384,7 +1743,6 @@
     "post_taken": "Tous les postes ont déjà un habitant.",
     "table_bring": "Il manque : {item}. Apporte-le à la main, ou bâtis un relais de porteurs.",
     "table_busy": "Un travailleur fabrique à la {build} : attends la fin de sa pièce, ou mets la partie en arrêt.",
-    "part_no_worker": "Tous les travailleurs de la cour sont pris : ajoute une partie Travailleurs.",
     "no_path_home": "Pas de sentier entre ma hutte et le poste.",
     "no_depot_built": "Aucune réserve n'est bâtie.",
     "no_path_depot": "Pas de sentier entre le poste et une réserve.",
@@ -1462,7 +1820,8 @@
     "ui_rite": "Un rite tous les {n} secondes : le clan se rassemble.",
     "ui_rite_now": "Le clan se rassemble autour de : {build}.",
     "keep_totem": "{build} : le clan y tient, il reste.",
-    "lived_in": "{build} : des habitants y vivent.",
+    "no_bed": "Il n'a plus de lit.",
+    "lived_in": "{build} : {n} y vivent encore. Vide la maison d'abord (0 lit ouvert).",
     "ui_build": "Construire",
     "ui_path": "Sentier",
     "ui_free": "Gratuit",
@@ -1521,7 +1880,7 @@
     "item_use_stone": "Sert à bâtir, tailler et graver.",
     "item_use_fiber": "Se tresse en corde.",
     "item_use_rope": "Sert aux postes et aux outils.",
-    "item_use_tablet": "Une fiole d'ocre : l'école s'en sert pour chercher.",
+    "item_use_tablet": "Une fiole d'ocre : les anciens s'en servent pour chercher.",
     "item_use_axe": "Coupe les arbres 2 fois plus vite.",
     "item_use_default": "Une ressource du monde.",
     "ui_journal": "Quêtes",
@@ -1533,7 +1892,7 @@
     "ui_line_phase": "L'âge suivant",
     "quest_help_produced": "Va près d'un arbre ou d'un rocher et tiens le clic.",
     "quest_help_crafted": "Touche E : ouvre le sac, puis clique sur Fabriquer.",
-    "quest_help_built": "Touche B : choisis le bâtiment, clique pour le poser, tiens E pour le bâtir.",
+    "quest_help_built": "Touche B : choisis le bâtiment, clique pour le poser, tiens le clic dessus pour le bâtir.",
     "quest_help_stage": "Tiens E sur le chantier. Quand il s'arrête, apporte ce qui manque.",
     "quest_help_population": "Un feu et une hutte attirent un habitant.",
     "quest_help_employed": "Touche C : trace un sentier du poste à la hutte.",
@@ -1646,7 +2005,7 @@
     "tuto_fire_do": "Appuie sur {key}, puis clique sur le feu de camp. Sa lumière attire des habitants.",
     "tuto_fire_where": "Clique sur l'herbe, là où sera ton camp.",
     "tuto_hut": "Loger du monde",
-    "tuto_hut_do": "Appuie sur {key}, puis clique sur la hutte. Elle loge 2 habitants.",
+    "tuto_hut_do": "Appuie sur {key}, puis clique sur « Le hameau de huttes ». Deux habitants y dorment. Apporte ensuite de quoi bâtir sa première hutte.",
     "tuto_hut_where": "Clique sur l'herbe, près du feu.",
     "tuto_pile": "La réserve",
     "tuto_pile_do": "Appuie sur {key}, puis clique sur la réserve. Les habitants y rangent ce qu'ils rapportent.",
@@ -1672,8 +2031,8 @@
     "tuto_vials_do": "Près de la pierre plate, appuie sur {key}, onglet Savoir. Clique 5 fois sur la fiole. Elles servent à apprendre.",
     "tuto_research": "Ta première recherche",
     "tuto_research_do": "Appuie sur {key}, puis clique sur « Chercher » (La hotte). Tu porteras plus de choses.",
-    "tuto_school": "Bâtir une école",
-    "tuto_school_do": "Appuie sur {key}, clique sur « École ». Tes habitants y apprennent sans tes fioles.",
+    "tuto_school": "Bâtir le cercle des anciens",
+    "tuto_school_do": "Appuie sur {key}, clique sur « Le cercle des anciens ». Tes habitants y cherchent pour toi. Apporte ensuite de quoi bâtir sa première hutte.",
     "tuto_school_where": "Clique sur l'herbe, près du camp, là où le carré est vert.",
     "tuto_bridge": "Le pont de rondins",
     "tuto_bridge_do": "Appuie sur {key}, choisis « Le pont de rondins » et clique sur « Chercher ». Tes sentiers passeront la rivière.",
@@ -1705,6 +2064,7 @@
     "ui_linked": "Bâtiments reliés par un sentier : {n}",
     "ui_places": "Places de travail : {n} sur {max}",
     "ui_places_max": "Places de travail : {n}",
+    "no_better_crew": "Personne d'autre ne ferait mieux ici.",
     "post_full": "{build} est complet : {n} personnes au plus.",
     "crew_too_big": "{build} n'a que {n} places.",
     "crew_short": "Il manque du monde : tous les habitants ont déjà un travail.",
@@ -1736,7 +2096,7 @@
     "order_choose": "Choisis d'abord un plan du futur.",
     "plan_unknown": "Ce plan n'est pas proposé.",
     "few_game": "Pas assez de gibier autour : {n} sur {need}.",
-    "quest_help_salvaged": "Approche-toi de la capsule et tiens E : elle donne ton premier équipement.",
+    "quest_help_salvaged": "Approche-toi de la capsule et tiens le clic dessus : elle donne ton premier équipement.",
     "byproduct_full": "Plein de {item} : construis ou relance ce qui l'utilise (four à briques pour la sciure, métier à tisser pour la cendre).",
     "byproduct_near": "Le tas de {item} est presque plein.",
     "item_use_pickaxe": "Casse la pierre et les minerais 2 fois plus vite.",

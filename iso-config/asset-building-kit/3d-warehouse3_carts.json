@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Age 3 growing storage: the wheelwright's shed, wheels and carts",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_carts_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_carts_wall_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_carts_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_carts_wall_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_carts_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_carts_wall_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_carts_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_carts_door_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_carts_door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_carts_door_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_carts_door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_carts_door_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_carts_corner_0_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_carts_corner_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_carts_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_carts_corner_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_carts_corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_carts_corner_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_carts_inner-corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-warehouse3_carts_inner-corner_0_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_carts_inner-corner_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-warehouse3_carts_inner-corner_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_carts_inner-corner_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-warehouse3_carts_inner-corner_2_1", "keyR": 0, "h": 1 }
+          ]
+        }
+      ]
+    },
+    "inside": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_inside_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_inside_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_inside_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "single": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_carts_single_0_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_carts_single_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_carts_single_1_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_carts_single_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-warehouse3_carts_single_2_0", "keyR": 0, "h": 0 }, { "key": "3d-warehouse3_carts_single_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "single-door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_carts_single-door_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-warehouse3_carts_single-door_0_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_carts_single-door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-warehouse3_carts_single-door_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_carts_single-door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-warehouse3_carts_single-door_2_1", "keyR": 0, "h": 1 }
+          ]
+        }
+      ]
+    },
+    "corner-door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_carts_corner-door_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-warehouse3_carts_corner-door_0_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_carts_corner-door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-warehouse3_carts_corner-door_1_1", "keyR": 0, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_carts_corner-door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-warehouse3_carts_corner-door_2_1", "keyR": 0, "h": 1 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "warehouse3_carts" }
+}

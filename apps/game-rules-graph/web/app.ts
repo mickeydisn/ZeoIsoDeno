@@ -24,11 +24,13 @@ import { layout } from "./model/layout.ts";
 import { TYPE_LABEL } from "./model/links.ts";
 import { DEFAULT_SETTINGS, LiveView, type Settings } from "./live.ts";
 import { type Order, regionLayout } from "./model/regions.ts";
+import { TreeView } from "./tree.ts";
+import { rulesOf } from "./model/tree.ts";
 import { GraphView, type Marks, type Scene, TYPE_COLOR } from "./view.ts";
 
 const WARNINGS_KEY = "game-rules-graph.warnings";
 // a new key when the default view changes: nothing stored before forces another
-const VIEW_KEY = "game-rules-graph.view.v3";
+const VIEW_KEY = "game-rules-graph.view.v4";
 
 const labelOf = (t: Category): string => t === GROWING ? "Growing building" : TYPE_LABEL[t];
 const colorOf = (t: Category): string => TYPE_COLOR[t === GROWING ? "build" : t];
@@ -55,18 +57,21 @@ export class GraphPage {
   private degree = new Map<string, number>();
   private live = new LiveView(document.querySelector("#live")!, (id) => this.pick(id));
   private svgView = new GraphView(document.querySelector("#svg")!, (id) => this.pick(id));
+  private treeView = new TreeView(document.querySelector("#tree")!, (id) => this.pick(id));
+  /** The local graph was asked from the tree: "Back" goes there again. */
+  private fromTree = false;
   /** The local graph: only this node and what is around it, whatever the filters. */
   private local: { id: string; depth: number } | null = null;
 
   /** The map is only computed again when what it shows changed. */
   private mapCache: { key: string } & ReturnType<typeof regionLayout> = { key: "", pos: new Map(), regions: [] };
 
-  private get mode(): Scene["mode"] {
-    return byId<HTMLSelectElement>("mode").value as Scene["mode"];
+  private get mode(): Scene["mode"] | "tree" {
+    return byId<HTMLSelectElement>("mode").value as Scene["mode"] | "tree";
   }
 
-  private get view(): LiveView | GraphView {
-    return this.mode === "live" ? this.live : this.svgView;
+  private get view(): LiveView | GraphView | TreeView {
+    return this.mode === "live" ? this.live : this.mode === "tree" ? this.treeView : this.svgView;
   }
 
   async start(): Promise<void> {
@@ -137,6 +142,8 @@ export class GraphPage {
 
   /** The nodes the filters (or "Problems only") let through, without the revealed ones. */
   private filtered(): Set<string> {
+    // the tree is the game's: the filters of the graph hide nothing in it
+    if (this.mode === "tree") return new Set(this.graph.byId.keys());
     if (this.local) return neighbourhood(this.graph, this.local.id, this.local.depth);
     if (!byId<HTMLInputElement>("problemsOnly").checked) return visibleIds(this.graph, this.filters);
     return withNeighbours(this.graph, new Set(this.problems.keys()));
@@ -155,7 +162,7 @@ export class GraphPage {
   private scene(): Scene {
     const ids = new Set([...this.filtered(), ...this.revealed]);
     const nodes = this.graph.nodes.filter((n) => ids.has(n.id));
-    const mode = this.mode;
+    const mode = this.mode as Scene["mode"];
     const links = drawLinks(this.graph, ids, mode === "map" ? "common" : "backbone");
     const ageName = (age: number) => this.graph.byId.get(`age:${age}`)?.label ?? `Age ${age}`;
     const base = { mode, nodes, links, radius: (id: string) => this.radius(id), icon: (n: GraphNode) => this.icon(n) };
@@ -190,8 +197,11 @@ export class GraphPage {
   }
 
   private redraw(): void {
-    const mode = this.mode, live = mode === "live";
-    document.querySelector("#svg")!.toggleAttribute("hidden", live);
+    const mode = this.mode, live = mode === "live", tree = mode === "tree";
+    document.querySelector("#tree")!.toggleAttribute("hidden", !tree);
+    for (const el of document.querySelectorAll<HTMLElement>(".graph-only")) el.hidden = tree;
+    byId("legend").classList.toggle("in-tree", tree);
+    document.querySelector("#svg")!.toggleAttribute("hidden", live || tree);
     byId("live").hidden = !live;
     byId("settings").hidden = !live;
     byId("btnResetLayout").hidden = byId("order").hidden = mode !== "map";
@@ -199,8 +209,9 @@ export class GraphPage {
     if (!live) this.live.stop();
     byId("localBar").hidden = !this.local;
     if (this.local) byId("localName").textContent = this.graph.byId.get(this.local.id)?.label ?? "";
+    if (tree) return this.redrawTree();
     const scene = this.scene();
-    this.view.draw(scene);
+    (this.view as LiveView | GraphView).draw(scene);
     const empty = byId("emptyMsg");
     empty.hidden = !(byId<HTMLInputElement>("problemsOnly").checked && !this.local && !scene.nodes.length);
     empty.textContent = noProblemText(this.warnings, warningCount(this.analysis?.issues ?? []));
@@ -213,10 +224,18 @@ export class GraphPage {
     this.highlight();
   }
 
-  /** The view last chosen; the map on a first visit (a new key: nothing older forces another). */
+  private redrawTree(): void {
+    const rules = rulesOf(this.files);
+    this.treeView.draw(rules, this.graph);
+    byId("emptyMsg").hidden = true;
+    byId("counts").textContent = `${rules.unlocks.length} researches, as the game shows them`;
+    this.highlight();
+  }
+
+  /** The view last chosen; the tech tree on a first visit (a new key: nothing older forces another). */
   private restoreMode(): void {
     const saved = localStorage.getItem(VIEW_KEY);
-    byId<HTMLSelectElement>("mode").value = saved === "live" || saved === "map" ? saved : "columns";
+    byId<HTMLSelectElement>("mode").value = saved === "live" || saved === "map" || saved === "columns" ? saved : "tree";
   }
 
   private highlight(): void {
@@ -348,6 +367,10 @@ export class GraphPage {
 
   /** The local graph of a node (button, key F, search). */
   private enterLocal(id: string): void {
+    if (this.mode === "tree") {
+      this.fromTree = true;
+      byId<HTMLSelectElement>("mode").value = "columns";
+    }
     this.local = { id, depth: Number(byId<HTMLInputElement>("localDepth").value) };
     this.selected = id;
     this.focus = [];
@@ -361,9 +384,12 @@ export class GraphPage {
   private leaveLocal(): void {
     if (!this.local) return;
     this.local = null;
+    if (this.fromTree) byId<HTMLSelectElement>("mode").value = "tree";
+    this.fromTree = false;
     this.check();
     this.redraw();
     this.view.fit();
+    if (this.selected) this.view.show([this.selected]);
   }
 
   private bindSettings(): void {
@@ -442,13 +468,18 @@ export class GraphPage {
         h("dd", null, `${counts[t]}${this.filters.types.has(t) ? "" : " (hidden)"}`),
       ])),
       h("h2", null, "How to read it"),
-      h("ul", { class: "help-list" }, ...[
+      h("ul", { class: "help-list" }, ...(this.mode === "tree" ? [
+        "The research tree as the game shows it: a band per age, harvest on top, big buildings in their frames, upgrades at the side.",
+        "A frame is a group: its tiles are optional, each one opens its own parts of the big building. When none of its workshops is there from the start, one of them is enough.",
+        "Click a tile for its card: blue is what it needs, amber what it opens. Drag, wheel to zoom, Fit for the whole.",
+        "Items, recipes and the other entries are in the Columns, Map and Live graph views.",
+      ] : [
         "Left to right: what is needed first, then what depends on it. Drag to see the rest, Fit for the whole.",
         "Colour: the type. Dashed line: through nodes the filters hide.",
         "Hover a node: blue comes in, amber goes out.",
         "Click a node for its card; F (or Focus) keeps only its neighbours.",
         `${this.warnings ? "Red or orange halo: an error or a warning" : "Red halo: an error"} of the tree check below.`,
-      ].map((t) => h("li", null, t))),
+      ]).map((t) => h("li", null, t))),
     );
   }
 
@@ -494,7 +525,7 @@ export class GraphPage {
   }
 
   private bind(): void {
-    byId("btnFit").onclick = () => this.view === this.svgView ? this.svgView.fit(true) : this.live.fit();
+    byId("btnFit").onclick = () => this.view === this.live ? this.live.fit() : (this.view as GraphView | TreeView).fit(true);
     byId("btnCheck").onclick = () => {
       this.check();
       this.highlight();
@@ -542,7 +573,7 @@ export class GraphPage {
     addEventListener("resize", () => {
       clearTimeout(resize);
       // the live view follows its canvas by itself
-      resize = setTimeout(() => this.view === this.svgView && (this.redraw(), this.view.fit()), 200);
+      resize = setTimeout(() => this.view !== this.live && (this.redraw(), this.view.fit()), 200);
     });
     byId("order").onchange = () => {
       // another order: the dots put by hand go back in it
@@ -556,9 +587,13 @@ export class GraphPage {
       this.view.fit();
     };
     byId("mode").onchange = () => {
+      this.fromTree = false;
+      if (this.mode === "tree") this.local = null;
       localStorage.setItem(VIEW_KEY, this.mode);
+      this.check();
       this.redraw();
       this.view.fit();
+      this.renderDetails();
     };
     byId("depth").onchange = () => this.highlight();
     byId<HTMLInputElement>("search").onkeydown = (e) => {

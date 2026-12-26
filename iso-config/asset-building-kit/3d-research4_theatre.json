@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing research, age 4: theatre",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-research4_theatre_wall_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research4_theatre_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research4_theatre_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "door": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-research4_theatre_door_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research4_theatre_door_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research4_theatre_door_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-research4_theatre_corner_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research4_theatre_corner_1_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research4_theatre_corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_theatre_corner_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-research4_theatre_inner-corner_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research4_theatre_inner-corner_1_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research4_theatre_inner-corner_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research4_theatre_inner-corner_2_1", "keyR": 0, "h": 1 }
+          ]
+        }
+      ]
+    },
+    "inside": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research4_theatre_inside_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_theatre_inside_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research4_theatre_inside_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_theatre_inside_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research4_theatre_inside_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_theatre_inside_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "single": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-research4_theatre_single_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_theatre_single_0_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "research4_theatre" }
+}

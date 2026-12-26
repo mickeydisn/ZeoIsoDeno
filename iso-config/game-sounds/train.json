@@ -1,7 +1,131 @@
 {
  "level": "machine",
- "variants": 1,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "train",
+  "nom": "Le train sur les rails",
+  "cat": "Jeu 3",
+  "duree": 9,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 250,
+     "resonne": 0.22,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "debut": 0,
+    "rep": 0.9,
+    "alea": 0.05,
+    "duree": 0.35,
+    "gain": -4
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 250,
+     "resonne": 0.22,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "debut": 0.17,
+    "rep": 0.9,
+    "alea": 0.05,
+    "duree": 0.35,
+    "gain": -7
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 100,
+     "poids": 0.3,
+     "claque": 0.3,
+     "corps": 480,
+     "chute": 1
+    },
+    "debut": 0,
+    "rep": 0.9,
+    "alea": 0.05,
+    "duree": 0.3,
+    "gain": 0
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 100,
+     "poids": 0.3,
+     "claque": 0.3,
+     "corps": 480,
+     "chute": 1
+    },
+    "debut": 0.17,
+    "rep": 0.9,
+    "alea": 0.05,
+    "duree": 0.3,
+    "gain": -3
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "type": "bas",
+     "freq": 700,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -3
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -14
+   },
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 18,
+     "corps": 300,
+     "charge": 0.5,
+     "usure": 0.3,
+     "siffle": 0.03
+    },
+    "gain": -6
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 75,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3000,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "train",
   "nom": "Train sur les rails",
@@ -67,5 +191,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -0.5
 }

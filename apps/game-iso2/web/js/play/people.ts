@@ -6,10 +6,16 @@ import type { Citizen, GameState, Placed, Rules } from "../../../../../libs/engi
 import { citizenTrade, type Trade } from "../../../../../libs/engine/game/trades.ts";
 import type { SceneDir, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
 import { dirOf } from "./walk.ts";
-import { byTheFire, facing, goodsOver, standAt, walkFps, working } from "./folk.ts";
+import { abed, byTheFire, facing, goodsOver, held, resting, standAt, walkFps, working } from "./folk.ts";
 
-/** Farther than this from where it is drawn, it is put there at once (tiles). */
+/** Farther than this from where it is drawn, it is put there at once (tiles, for a game at its plain speed). */
 const JUMP = 4;
+/** Real time between two ticks of a game at its plain speed (ms), and the longest one believed: more is a pause. */
+const BEAT = 250, PAUSE = 600;
+/** A walker takes a new way at most this often (ms): at speed x4 the ticks come 15 times a second. */
+const AIM = 100;
+/** A way lasts a little more than the time to the next one: it never stops between two. */
+const OVER = 1.15;
 /** Seconds between two looks at the trade of a citizen (finding its work place takes a search). */
 const TRADE_EVERY = 2;
 /** A walker stops this long after its last way ends (ms): between two ticks it does not mark time. */
@@ -34,6 +40,8 @@ const placeOf = (w: Shown, now: number) => {
 
 export class People {
   private shown = new Map<number, Shown>();
+  /** The last tick seen, and the real time between two of them: how fast the game goes. */
+  private tick = { time: -1, at: 0, beat: BEAT };
 
   clear(): void {
     this.shown.clear();
@@ -47,36 +55,49 @@ export class People {
     }
   }
 
+  /** The way a citizen is drawn on, for what goes with it (the horse of a carrier). */
+  wayOf(id: number, now: number): { x: number; y: number; dir: SceneDir; move?: { x: number; y: number; ms: number } } | undefined {
+    const w = this.shown.get(id);
+    return w && (w.ms > 0 && now < w.at + w.ms + REST ? { ...w.from, dir: w.dir, move: { ...w.to, ms: Math.round(w.ms) } } : { ...w.to, dir: w.dir });
+  }
+
   /** `now` in ms. `inside`: gone into its hut, not drawn. `deck`: the levels a bridge raises who is there. */
   things(s: GameState, rules: Rules, now: number, inside: (z: Citizen) => boolean, deck: (x: number, y: number) => number = () => 0, walkable?: (p: Placed) => ReadonlySet<string> | null): SceneSprite[] {
-    const speed = rules.settings.citizenSpeed, out: SceneSprite[] = [], alive = new Set<number>();
+    const out: SceneSprite[] = [], alive = new Set<number>(), { tick } = this;
+    if (s.time !== tick.time) {
+      const gap = now - tick.at;
+      if (gap > 0 && gap < PAUSE) tick.beat += (gap - tick.beat) * 0.3;
+      tick.time = s.time, tick.at = now;
+    }
+    // the ways taken: one for each tick, or for a few when they come fast
+    const span = tick.beat * Math.max(1, Math.ceil(AIM / tick.beat - 0.05));
     for (const z of s.citizens) {
       alive.add(z.id);
       let w = this.shown.get(z.id);
       const goal = standAt(s, z, walkable);
       if (!w) this.shown.set(z.id, w = { trade: "none", tradeAt: -Infinity, from: goal, to: goal, at: now, ms: 0, dir: "S" });
       if (now - w.tradeAt > TRADE_EVERY * 1000) w.trade = citizenTrade(s, rules, z), w.tradeAt = now + (z.id % 10) * 50;
-      if (goal.x !== w.to.x || goal.y !== w.to.y) this.go(w, goal, now, speed);
-      if (inside(z)) continue;
+      if ((goal.x !== w.to.x || goal.y !== w.to.y) && (now >= w.at + w.ms || now - w.at > span - tick.beat / 2)) this.go(w, goal, now, span);
+      if (abed(z) || inside(z)) continue;
       out.push(this.sprite(w, z, s, rules, now, deck));
     }
     for (const id of this.shown.keys()) if (!alive.has(id)) this.shown.delete(id);
     return out;
   }
 
-  private go(w: Shown, z: { x: number; y: number }, now: number, speed: number): void {
+  private go(w: Shown, z: { x: number; y: number }, now: number, span: number): void {
     const from = placeOf(w, now), dx = z.x - from.x, dy = z.y - from.y, far = Math.hypot(dx, dy);
-    const jump = far > JUMP;
-    // a little faster when it is late, so it never lags far behind
-    Object.assign(w, { from: jump ? { x: z.x, y: z.y } : from, to: { x: z.x, y: z.y }, at: now, ms: jump ? 0 : far / (speed * (far > 0.5 ? 1.5 : 1)) * 1000 });
+    const jump = far > JUMP * Math.max(1, span / this.tick.beat, BEAT / this.tick.beat);
+    // it is there when the next way comes: the pace is the one of the rules, whatever the speed of the game
+    Object.assign(w, { from: jump ? { x: z.x, y: z.y } : from, to: { x: z.x, y: z.y }, at: now, ms: jump ? 0 : span * OVER });
     if (far > 0.05) w.dir = dirOf(dx, dy);
   }
 
   private sprite(w: Shown, z: Citizen, s: GameState, rules: Rules, now: number, deck: (x: number, y: number) => number): SceneSprite {
     const walks = w.ms > 0 && now < w.at + w.ms + REST;
-    const fire = walks ? undefined : byTheFire(s, rules, z);
-    const gesture = walks ? (z.carry?.n ? "carry" : "walk") : fire ? "sit" : working(z) ? "work" : "stand";
-    const dir = fire ?? (gesture === "work" ? facing(s, { ...z, ...w.to }) : undefined) ?? w.dir;
+    const rest = walks ? undefined : resting(z), fire = walks || rest ? undefined : byTheFire(s, rules, z);
+    const gesture = walks ? (held(z) ? "carry" : "walk") : rest ? rest.gesture : fire ? "sit" : working(z) ? "work" : "stand";
+    const dir = rest?.dir ?? fire ?? (gesture === "work" ? facing(s, { ...z, ...w.to }) : undefined) ?? w.dir;
     // the legs go at the pace of the ground covered
     const way = Math.hypot(w.to.x - w.from.x, w.to.y - w.from.y), fps = gesture === "walk" || gesture === "carry" ? walkFps(w.ms > 0 ? way / w.ms * 1000 : 0) : FPS[gesture];
     const over = goodsOver(z);

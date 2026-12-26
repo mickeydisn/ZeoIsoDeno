@@ -80,23 +80,35 @@ export interface BoxPart {
   gate?: UnlockDef;
 }
 
+/** What a big research holds: its building, the small ones it is made of, what it needs, and what is only of its group. */
+export interface Box {
+  build: BuildDef;
+  parts: BoxPart[];
+  needs: UnlockDef[];
+  /** Researches of its frame it does not ask for (`group`); one that opens a part is said by that part. */
+  group: UnlockDef[];
+}
+
+/** A big research whose frame is a choice: nothing in it is asked for, or one workshop only. */
+export const isGroup = (u: UnlockDef): boolean => !!u.needsAny || !!u.group?.length;
+
 /**
- * What a big research holds, drawn in its frame: the buildings it asks for (`needsBuilds`, in the order of the
- * building's kinds) and the researches it `needs`. It is one that opens a growing building and either asks for the
- * small buildings it is made of, or holds a research of its own age. Undefined for the other researches.
+ * What a big research holds, drawn in its frame: the buildings it is made of (`needsBuilds`, in the order of the
+ * building's kinds), the researches of its `group` and those it `needs`. It is one that opens a growing building and
+ * either names the small buildings it is made of, or holds a research of its own age. Undefined for the other researches.
  */
-export function boxOf(rules: Rules, u: UnlockDef): { build: BuildDef; parts: BoxPart[]; needs: UnlockDef[] } | undefined {
+export function boxOf(rules: Rules, u: UnlockDef): Box | undefined {
   const find = (id: string) => rules.builds.find((b) => b.id === id);
   const grown = (u.effects.builds ?? []).map(find).filter((b) => !!b?.grows) as BuildDef[];
   const build = grown.find((b) => b.grows!.kinds.some((k) => k.gives?.work)) ?? grown[0];
   if (!build) return undefined;
   const small = build.grows!.kinds.some((k) => k.gives?.work) && !!u.needsBuilds?.length;
   // one that also opens a needed building is said by that building
-  const needs = (u.needs ?? []).map((id) => unlockOf(rules, id)).filter((x) => !!x)
-    .filter((x) => !x.effects.builds?.some((b) => u.needsBuilds?.includes(b))) as UnlockDef[];
+  const said = (ids?: string[]) => (ids ?? []).map((id) => unlockOf(rules, id)).filter((x) => !!x && !x.effects.builds?.some((b) => u.needsBuilds?.includes(b))) as UnlockDef[];
+  const needs = said(u.needs), group = said(u.group);
   // else a research of its age must stand in it: one it needs, or one that opens a building it asks for
   const gates = (u.needsBuilds ?? []).flatMap((id) => rules.unlocks.filter((x) => x.effects.builds?.includes(id)));
-  if (!small && ![...needs, ...gates].some((x) => ageOf(rules, x) === ageOf(rules, u))) return undefined;
+  if (!small && ![...group, ...needs, ...gates].some((x) => ageOf(rules, x) === ageOf(rules, u))) return undefined;
   const names = new Map<string, string>();
   for (const k of build.grows!.kinds) {
     // a craft table worked in a growing building counts as the table
@@ -110,7 +122,53 @@ export function boxOf(rules: Rules, u: UnlockDef): { build: BuildDef; parts: Box
     const gate = rules.unlocks.find((x) => x.effects.builds?.includes(id));
     return [{ build: b, name: names.get(id) ?? b.name, ...(gate ? { gate } : {}) }];
   });
-  return { build, parts, needs };
+  return { build, parts, needs, group };
+}
+
+/** How many conditions of a big research are met, of how many. With `needsAny` the workshops count for one; its `group` counts for nothing. */
+export function boxCount(s: GameState, u: UnlockDef, box: Box): { done: number; total: number } {
+  const open = box.parts.filter((x) => !partWait(s, x)).length, known = box.needs.filter((x) => s.unlocks.includes(x.id)).length;
+  return u.needsAny ? { done: known + Math.min(1, open), total: box.needs.length + 1 } : { done: known + open, total: box.needs.length + box.parts.length };
+}
+
+/** The researches of a group that are a choice, and how many are done. */
+export function choiceCount(s: GameState, box: Box): { done: number; total: number } {
+  const ids = new Set([...box.group, ...box.parts.flatMap((p) => p.gate ? [p.gate] : [])].map((x) => x.id));
+  return { done: [...ids].filter((id) => s.unlocks.includes(id)).length, total: ids.size };
+}
+
+/** Is one workshop still to be researched before the group opens? (none of them is there from the start) */
+export const asksOne = (u: UnlockDef, box: Box): boolean => !!u.needsAny && box.parts.length > 0 && box.parts.every((p) => p.gate);
+
+/** The rule of a group, in a sentence for its card. */
+export function groupText(s: GameState, rules: Rules, u: UnlockDef, box: Box): string {
+  const adds = "Chaque recherche du groupe ajoute ses morceaux.";
+  if (s.unlocks.includes(u.id)) return adds;
+  if (asksOne(u, box) && missingBuilds(s, rules, u).length) return `Un seul atelier suffit pour l’ouvrir. ${adds}`;
+  const waits = waitsAge(s, rules, u) || (u.needs ?? []).some((id) => !s.unlocks.includes(id));
+  return `${waits ? "Pas besoin de tout chercher avant." : "Tu peux l’ouvrir tout de suite."} ${adds}`;
+}
+
+/**
+ * What a tile is in the frame of a group, undefined elsewhere: the big research itself ("one": it asks for one
+ * workshop, "free": for nothing of the frame), a research it does need ("must"), or a choice ("any").
+ */
+export function frameRole(rules: Rules, n: Pick<TreeNode, "id" | "frame" | "build">): "one" | "free" | "must" | "any" | undefined {
+  const u = n.frame ? unlockOf(rules, n.frame) : undefined, box = u && isGroup(u) ? boxOf(rules, u) : undefined;
+  if (!u || !box) return undefined;
+  if (n.id === u.id) return asksOne(u, box) ? "one" : "free";
+  return !n.build && box.needs.some((x) => x.id === n.id) ? "must" : "any";
+}
+
+/** The word a tile says for its role in a group. */
+export const ROLE_WORD = { one: "1 atelier suffit", free: "Morceaux au choix", must: "Obligatoire", any: "Au choix" } as const;
+
+/** The pieces of growing buildings a research opens, by building. */
+export function piecesOf(rules: Rules, u: UnlockDef): string[] {
+  return rules.builds.filter((b) => b.grows && !b.hidden).flatMap((b) => {
+    const names = b.grows!.kinds.filter((k) => k.unlock === u.id).map((k) => k.name);
+    return names.length ? [`${b.name} : ${names.join(", ")}`] : [];
+  });
 }
 
 /** Why a needed building is not open yet ("": it is). */
@@ -351,10 +409,11 @@ function lay(rules: Rules): TreeLayout {
     const box = boxOf(rules, u);
     return box ? [{ u, box, inner: [] as UnlockDef[] }] : [];
   });
-  // a research goes into one frame: first those that open a needed building, then those a big one needs. A research
-  // of another age stays in its band, and a big one keeps its own frame: both are told by a plain link.
+  // a research goes into one frame: first those that open a needed building or are of the group, then those a big one needs. A research
+  // of another age stays in its band, a big one keeps its own frame, and what is gathered its row on top: a plain link
+  // tells these.
   const big = new Set(boxes.map((x) => x.u.id));
-  for (const of of [(x: typeof boxes[number]) => x.box.parts.flatMap((p) => p.gate ? [p.gate] : []), (x: typeof boxes[number]) => x.box.needs]) {
+  for (const of of [(x: typeof boxes[number]) => [...x.box.parts.flatMap((p) => p.gate ? [p.gate] : []), ...x.box.group.filter((r) => !gathers(rules, r))], (x: typeof boxes[number]) => x.box.needs.filter((r) => !gathers(rules, r))]) {
     for (const x of boxes) {
       for (const r of of(x)) {
         if (taken.has(r.id) || big.has(r.id) || age.get(r.id) !== age.get(x.u.id)) continue;
@@ -436,6 +495,9 @@ export interface TreeSizes {
   gy: number;
   title: number;
 }
+
+/** The sizes the tree is drawn at, for a text at 100 %: the game's window and the tech tree app place it alike. */
+export const TREE_SIZES: TreeSizes = { w: 104, h: 144, gx: 32, gy: 48, title: 30 };
 
 export interface Rect {
   x: number;
@@ -723,9 +785,9 @@ export function cardStatus(
     return { kind: "blocked", reason: say("needs_first", { name: u.name, need: unlockOf(rules, first)!.name }), missing, have, canStart: false, progress: 0 };
   }
   const lack = missingBuilds(s, rules, u);
-  if (lack.length && boxOf(rules, u)) return { kind: "blocked", reason: say("ui_all_green"), missing, have, canStart: false, progress: 0 };
+  if (lack.length && !u.needsAny && boxOf(rules, u)) return { kind: "blocked", reason: say("ui_all_green"), missing, have, canStart: false, progress: 0 };
   if (lack.length) {
-    const need = lack.map((id) => rules.builds.find((b) => b.id === id)?.name ?? id).join(", ");
+    const need = lack.map((id) => rules.builds.find((b) => b.id === id)?.name ?? id).join(u.needsAny ? " ou " : ", ");
     return { kind: "blocked", reason: say("needs_first", { name: u.name, need }), missing, have, canStart: false, progress: 0 };
   }
   return { kind: "possible", reason: "", missing, have, canStart: true, progress: 0 };

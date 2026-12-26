@@ -1,37 +1,31 @@
 /// <reference lib="dom" />
-/** The window of a growing building: what its pieces (growGauges, growRows, growFoot) share. */
+/** The window of a growing building: what its pieces (growImprove, growRows, growFoot) share. */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { GrowKind, GrowsDef } from "@iso-engine/game/growTypes.ts";
 import type { GrowRoom } from "@iso-engine/game/growing.ts";
-import { nameOf, unlockOf } from "@iso-engine/game/rules.ts";
-import type { BuildDef, GameState, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
-import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
+import { nameOf } from "@iso-engine/game/rules.ts";
+import type { Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
-import type { Say } from "../types.ts";
+import { studyText } from "../../../../../../libs/web/gameUi/build/groupPieces.ts";
+import type { BlockedBy } from "../../play/growBlocks.ts";
 import type { Unit } from "./growOrder.ts";
+import type { Win } from "./win.ts";
 
-/** What one drawing of the window reads. */
-export interface GrowView {
-  s: GameState;
-  rules: Rules;
-  say: Say;
-  on: HudHandlers;
-  /** The building, its build and what it may grow. */
-  p: Placed;
-  def: BuildDef;
+/** What one drawing of the window of a composed building reads. */
+export interface GrowView extends Win {
+  /** What it may grow. */
   g: GrowsDef;
   parts: Placed[];
   units: Unit[];
-  /** The order is paid and grows: nothing of it changes. */
-  busy: boolean;
   /** Its first pieces are still going up. */
   starting: boolean;
   room: GrowRoom;
   /** The kinds that can never be added again. */
   final: Set<string>;
+  /** The kinds the ground leaves no room for, and why, in words. */
+  blocked: ReadonlyMap<string, string>;
   /** The kind highlighted. */
   picked: string | null;
-  close(): void;
 }
 
 export const sumUnits = (list: Unit[]): number => list.reduce((n, u) => n + u.n, 0);
@@ -52,27 +46,21 @@ export const item = (rules: Rules, id: string, cls = "", title = nameOf(rules, i
 export const costs = (rules: Rules, list: Stack[]): HTMLElement =>
   h("span", { class: "i2-grow-cost" }, ...list.map((c) => h("span", {}, item(rules, c.id, "small"), String(c.n))));
 
-/** What one unit gives, from the rules; empty: decoration only. */
-export function gives(rules: Rules, k: GrowKind): string {
-  const { beds, capacity, workers, work } = k.gives ?? {}, def = work && rules.builds.find((b) => b.id === work.build);
-  // a table that workers run: the rules say it in a sentence
-  if (work?.worked && k.text) return k.text;
-  const made = def?.extractor?.item ?? def?.workshop?.out[0]?.id;
-  return [
-    work?.porters ? `+${work.porters} porteurs` : "",
-    workers ? `+${workers} travailleur${workers > 1 ? "s" : ""}` : "",
-    def ? made ? nameOf(rules, made) : def.name : "",
-    work?.radius ? `portée +${work.radius}` : "",
-    work?.speed ? `vitesse +${Math.round(work.speed * 100)} %` : "",
-    beds ? `+${beds} habitant${beds > 1 ? "s" : ""}` : "",
-    capacity ? `+${capacity / 20} pile${capacity > 20 ? "s" : ""}${k.gives!.storeAge ? `, âge ${k.gives!.storeAge}` : ""}` : "",
-  ].filter(Boolean).join(", ");
-}
+/** What is in the way of one more piece (play/growBlocks.ts); `room`: no single thing. */
+export const BLOCKED_TEXT: Record<BlockedBy, string> = {
+  building: "Un autre bâtiment gêne",
+  path: "Un sentier gêne",
+  canal: "Un canal gêne",
+  water: "L'eau gêne",
+  village: "Un village est trop près",
+  steep: "Le terrain est trop en pente",
+  room: "Plus de place autour",
+};
 
 /** Why one more of this kind cannot be ordered now; empty: it can, or the building is full (the foot says so). */
 export function closedWhy(rules: Rules, g: GrowsDef, room: GrowRoom, id: string): string {
   const at = room.kinds.find((x) => x.id === id)!, k = g.kinds.find((x) => x.id === id)!;
-  if (at.locked) return `Recherche : ${unlockOf(rules, k.unlock!)?.name ?? k.unlock}`;
+  if (at.locked) return studyText(rules, k.unlock!);
   if (at.can || room.total >= room.max) return "";
   if (!at.limit) return at.opens ? `À partir de ${at.opens} parties` : "Plus tard";
   // closed by the ratio of the tier: another kind first

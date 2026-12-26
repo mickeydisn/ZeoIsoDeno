@@ -4,6 +4,7 @@
  */
 import { roomFor as storeRoom } from "./stacks.ts";
 import type { Ctx } from "./ctx.ts";
+import { paceOf } from "./dailyLife.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { bestDepot, noDepotWhy } from "./jobs.ts";
 import { isOff } from "./conf.ts";
@@ -19,7 +20,7 @@ const GATHERING = ["gather", "toPlant", "cut", "fromPlant", "toDepot", "drop", "
 
 export interface FarHooks {
   /** Seconds of one piece at this post. */
-  piece(c: Ctx, ex: ExtractorDef, post: Placed): number;
+  piece(c: Ctx, ex: ExtractorDef, post: Placed, cit: Citizen): number;
   /** One piece off the plants around the post. */
   take(c: Ctx, post: Placed, ex: ExtractorDef): "ok" | "regrow" | "gone";
 }
@@ -75,7 +76,7 @@ export function stepFar(c: Ctx, cit: Citizen, dt: number, hooks: FarHooks): bool
   }
   cit.depot = depot.id;
   const load = carryOf(c.s, c.rules);
-  const loop = load * hooks.piece(c, ex, post) + 2 * walkSeconds(c, route) + c.rules.settings.dropSeconds + OVERHEAD;
+  const loop = load * hooks.piece(c, ex, post, cit) + 2 * walkSeconds(c, route) / paceOf(c.rules, cit) + c.rules.settings.dropSeconds + OVERHEAD;
   if (cit.timer < loop) return true;
   const carry = cit.carry ?? (cit.carry = { id: ex.item, n: 0 });
   while (carry.n < load) {
@@ -98,7 +99,7 @@ export function stepFar(c: Ctx, cit: Citizen, dt: number, hooks: FarHooks): bool
     carry.n -= put;
   }
   if (carry.n > 0) {
-    cit.why = fullWhy(c.rules, depot);
+    cit.why = fullWhy(c.rules, depot, carry.id);
     cit.depot = null; // another reserve may have room
     cit.timer = 0;
     return true;

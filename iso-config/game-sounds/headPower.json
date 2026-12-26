@@ -2,8 +2,77 @@
  "level": "gesture",
  "variants": 5,
  "vary": true,
- "gain": -1,
  "recipe": {
+  "format": 1,
+  "id": "headPower",
+  "nom": "Outil à moteur",
+  "cat": "Jeu 3",
+  "duree": 0.7,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 58,
+     "corps": 540,
+     "charge": 0.7,
+     "usure": 0.4,
+     "siffle": 0.12
+    },
+    "att": 0.04,
+    "fin": 0.15
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1000,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "att": 0.03,
+    "dec": 0.3,
+    "fin": 0.12,
+    "gain": -7
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 70,
+     "freq": 1000,
+     "taille": 6,
+     "ecart": 1.6,
+     "finir": 0
+    },
+    "debut": 0.03,
+    "dec": 0.3,
+    "fin": 0.1,
+    "gain": -10
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 110,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "headPower",
   "nom": "Outil à moteur",
@@ -52,53 +121,7 @@
   ],
   "fx": []
  },
- "before": {
-  "format": 1,
-  "id": "headPower",
-  "nom": "Outil à moteur",
-  "cat": "Jeu 2",
-  "duree": 0.6,
-  "graine": 11,
-  "couches": [
-   {
-    "gen": "moteur",
-    "p": {
-     "regime": 62,
-     "corps": 330,
-     "charge": 0.85,
-     "usure": 0.4,
-     "siffle": 0.12
-    }
-   },
-   {
-    "gen": "bruit",
-    "p": {
-     "couleur": "brun",
-     "type": "bas",
-     "freq": 700,
-     "q": 0.8,
-     "balaye": 0,
-     "largeur": 0
-    },
-    "gain": -8,
-    "dec": 0.25,
-    "att": 0.002
-   },
-   {
-    "gen": "grains",
-    "p": {
-     "genre": "caillou",
-     "densite": 110,
-     "freq": 2200,
-     "taille": 3,
-     "ecart": 1.6,
-     "finir": 0
-    },
-    "gain": -10,
-    "debut": 0.02,
-    "dec": 0.3
-   }
-  ],
-  "fx": []
- }
+ "round": 3,
+ "gain": -2,
+ "beforeGain": -1
 }

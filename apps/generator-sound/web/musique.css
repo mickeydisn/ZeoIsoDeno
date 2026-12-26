@@ -1,0 +1,27 @@
+/* The Musique tab: the list of pieces, the tracks and their slow curves. */
+.m-liste{display:flex;flex-direction:column;gap:4px;padding:0 12px 14px}.sidebar>.help{padding:0 12px 8px}
+.m-liste h3{margin:12px 0 2px;font-size:13px;color:var(--muted)}
+.m-liste button{justify-content:space-between;gap:10px;min-height:44px;background:transparent;box-shadow:none}
+.m-liste button small{color:var(--muted);font:12px var(--mono)}
+.m-liste [aria-current]{border-color:#b79be0;background:color-mix(in srgb,#b79be0 14%,transparent)}
+.m-haut{display:flex;flex-wrap:wrap;gap:8px 14px;padding:4px 16px 12px;align-items:center}
+.m-haut label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.m-haut input[type=number]{width:78px}.m-haut select{width:auto}
+.m-grille{display:flex;flex-direction:column;gap:6px;padding:0 16px 20px}
+.m-rang{display:grid;grid-template-columns:210px minmax(0,1fr);gap:10px;align-items:stretch}
+.m-accords{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+.m-accords select{padding:0 2px;min-width:0;text-align:center;font:12px var(--mono);min-height:32px}
+.m-nom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;text-align:left}
+.m-nom b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.m-nom small{grid-column:1/-1;color:var(--muted);font-size:12px}
+.m-nom button{min-height:28px;padding:0 8px;font-size:12px}
+.m-rang.choisi .m-nom{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--surface))}
+.m-rang.muet .m-courbe{opacity:.35}
+.m-courbe{position:relative;height:58px;border-radius:var(--radius-sm);background:rgba(12,14,9,.7);border:1px solid var(--line);touch-action:none;cursor:crosshair;overflow:hidden}
+.m-courbe svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.m-courbe i{position:absolute;top:0;bottom:0;width:2px;background:var(--text);pointer-events:none}
+.m-rang.choisi .m-courbe{border-color:var(--c)}
+#mInsp{padding:0 0 14px}#mInsp .st-card{margin:12px;display:flex;flex-direction:column;gap:6px}
+#mPlace{flex:1 1 120px;min-width:80px}#mTemps{font:13px var(--mono);color:var(--muted);white-space:nowrap}
+#mJouer{min-width:122px;min-height:44px;border-radius:999px}
+#barre[hidden],#mBarre[hidden],.workspace[hidden]{display:none}
+@media(max-width:999px){.m-rang{grid-template-columns:minmax(0,1fr)}.m-courbe{height:52px}.barre{flex-wrap:wrap}}

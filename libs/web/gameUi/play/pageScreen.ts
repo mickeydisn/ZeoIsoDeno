@@ -83,8 +83,9 @@ export class PageScreen implements PlayScreen {
 
   build(rules: Rules, asks: ScreenAsks): void {
     this.asks = asks;
-    // the first photos of the build menu compile their own shaders: done while the world loads, not when it first opens
-    for (const d of rules.builds) if ((d.age ?? 1) === 1) buildIconUrl(d);
+    // the first photos of the build menu compile their own shaders: done while the world loads, not when it first opens.
+    // a page with its own look cuts its pictures from sheets, each when it is shown: none is opened at the start
+    if (!this.look) for (const d of rules.builds) if ((d.age ?? 1) === 1) buildIconUrl(d);
     if (this.look) this.follow = new FollowMap(asks.scene, () => this.openMap());
     const words = (code: string, vars?: Record<string, string | number>) => keyText(code, say(rules, code, vars), vars);
     this.panel = freePanel(this.host, asks.session, () => {
@@ -96,11 +97,12 @@ export class PageScreen implements PlayScreen {
     else this.hud = new Hud(this.host, rules, words, asks.hud);
     this.tutorial = new TutorialView(rules, words, this.store, { go: (t) => asks.goToThing(t), visit: (n) => asks.visited(n) });
     this.trips = new OutingView(() => asks.goToOuting(), () =>
-      [...this.host.querySelectorAll(".jeu-tuto, .i2-right > *")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0));
+      [...this.host.querySelectorAll(".jeu-tuto, .i2-left > *, .i2-right > *")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0));
     this.advice = new AdviceCard((s) => asks.plan(s));
     if (own?.hud.cards) this.keepOff(own.hud.cards.bind(own.hud));
-    this.hud.root.append(this.trips.root, this.tutorial.root, this.tutorial.arrow, ...(own ? [] : [this.day.root]), this.windows.root, this.advice.root, (this.follow ?? this.mini).root, this.ending.root, this.cards.root);
+    this.hud.root.append(this.trips.root, this.tutorial.root, this.tutorial.arrow, ...(own ? [this.tutorial.apart()] : [this.day.root]), this.windows.root, this.advice.root, (this.follow ?? this.mini).root, this.ending.root, this.cards.root);
     this.rules = rules;
+    window.addEventListener("zeoiso-town", () => this.windows.toggle("city"));
     window.addEventListener("keydown", (e) => {
       if (!this.playing || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
       if (this.windows.key(e)) e.preventDefault(), sound.play("menu");
@@ -151,6 +153,7 @@ export class PageScreen implements PlayScreen {
 
   setFree(free: boolean): void {
     if (this.tutorial) this.tutorial.root.hidden = this.tutorial.arrow.hidden = free;
+    this.tutorial?.away(free);
     this.panel?.show(false);
   }
 

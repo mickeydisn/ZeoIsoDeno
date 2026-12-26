@@ -110,7 +110,7 @@ export class GameLand {
       };
       this.view.growLand = (s) => {
         const town = this.townTiles(s), land = this.gradeLand(s);
-        return { level: (x, y) => land.level(x, y), water: (x, y) => this.wetOnMap(x, y), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)) || this.plantAt(x, y)?.sheet === "VoxRock" };
+        return { level: (x, y) => land.level(x, y), water: (x, y) => this.wetOnMap(x, y), kept: (x, y) => town.has(key(x, y)) || this.village.kept.has(key(x, y)) };
       };
       this.view.plot = (cells, s, r) => {
         const plot = gradePlot(cells, this.gradeLand(s), { r });
@@ -462,7 +462,7 @@ export class GameLand {
     });
   }
 
-  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand" | "walkable">> & Pick<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand" | "walkable"> = {
+  readonly view: Required<Omit<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand">> & Pick<WorldView, "grade" | "plot" | "town" | "canal" | "cold" | "ground" | "tradeAt" | "growLand"> = {
     near: (x, y, radius) => {
       const out: ReturnType<NonNullable<WorldView["near"]>> = [];
       for (let ty = Math.floor(y - radius); ty <= Math.ceil(y + radius); ty++) {

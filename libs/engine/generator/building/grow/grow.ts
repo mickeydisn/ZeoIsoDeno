@@ -24,6 +24,9 @@ import { type Cell, Grid } from "../generate/grid.ts";
 import { runGrowPhase } from "../generate/growPhase.ts";
 import { Solver } from "../generate/solver.ts";
 import { denseGrow } from "./dense.ts";
+import { researchGrow } from "./research.ts";
+import { familyOf } from "./siteFamilies.ts";
+import { shrink } from "./shrink.ts";
 import { blockMoves, blocksOf, drawBlocks, shapesOf, SIGN, type Spot } from "./blocks.ts";
 import { type TileConf, Tileset } from "../generate/tileset.ts";
 import { type Yard, yardBlocks, yardCourt, yardFence, yardFill, yardFree, yardGroves, yardKeeps, yardPaths, yardWorker } from "./yard.ts";
@@ -213,8 +216,8 @@ const YARD = "FP";
 const YARD_TILE = "YardIn";
 /** The tile that only decorates: the trees round a building. */
 const PROP = "Prop";
-/** The three-storey layer: it stands at the back, away from the camera. */
-const TOWER = "H3";
+/** The three-storey layers: they stand at the back, away from the camera. */
+const TOWERS = ["H3", "H4"];
 /** One free tile in this many beside the shown building carries a tree. */
 const TREE_IN = 3;
 /** Rooms side by side before the next house starts a tile further. */
@@ -267,7 +270,7 @@ function worth(kit: Kit, tiles: readonly Tile[], layers: Map<string, string>, x:
   // round the court, its back and its sides first: not strung out away from it
   // where parts stand apart, a path between them is no distance
   const away = yard8 || house4 || (kit.lane && near([{ x, y, name: "", turn: 0 }], 2).some(([a, b]) => layers.has(`${a},${b}`))) ? 0 : 4;
-  const back = target === TOWER ? 0.8 * Math.max(-3, Math.min(x + y, 3)) : 0;
+  const back = TOWERS.includes(target) ? 0.8 * Math.max(-3, Math.min(x + y, 3)) : 0;
   return back + court + 3 * Math.min(house4, 1) - 5 * big - away - Math.min(0.7 * hides, 4) - 0.3 * Math.hypot(x, y) + seen;
 }
 
@@ -610,6 +613,10 @@ function frontage(kit: Kit, grown: readonly Tile[]): { tiles: Tile[]; gate: numb
 }
 
 export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
+  if (ask.undo) return shrink(config, ask);
+  // the research buildings and the homes about a court are laid out by their own rules (research.ts)
+  const site = familyOf(config);
+  if (site) return researchGrow(site.age, ask, site.family);
   const kit = kitOf(config);
   if (!kit) return { ok: false, why: "config" };
   const roads = new Set(kit.home ? ask.roads ?? [] : []);
@@ -682,8 +689,10 @@ export function grow(config: BuildingConfig, ask: GrowAsk): GrowAnswer {
   ];
   const onPath = new Set(trod.map(at));
   const shownNow = [...closed.tiles.filter((t) => !onPath.has(at(t))), ...trod];
-  const around = kit.defs.has(PROP) ? trees([...grown, ...shownNow], ground, ask.seed) : [];
   const front = frontage(kit, grown);
+  // the lane before the gate is kept free by the rules: a tree there would refuse the start of a new building
+  const [gx, gy] = front ? WAYS[front.gate] : [0, 0], inLane = (x: number, y: number) => x * gx + y * gy > 0 && !(x * gy) && !(y * gx);
+  const around = (kit.defs.has(PROP) ? trees([...grown, ...shownNow], ground, ask.seed) : []).filter((t) => !inLane(t.x, t.y));
   const signed = new Set((ask.from?.closed ?? []).filter((c) => names[c[2]] && kit.defs.get(names[c[2]]) && tileLayer(kit.defs.get(names[c[2]])!).endsWith(SIGN)).map(([x, y]) => `${x},${y}`));
   return { ok: true, names, grown: kept, closed: [...shownNow, ...around, ...shaped(kit, grown, signed), ...front?.tiles ?? []].map(encode), steps, unresolved: closed.unresolved, ...(!ask.from && front ? { gate: front.gate } : {}) };
 }

@@ -7,8 +7,10 @@
 import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
 import { ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
 import type { MsgOf, SceneToPage, SceneToWorker } from "@iso-game/protocol/sceneMessages.ts";
+import type { LandSquare } from "@iso-game/render/scene/land.ts";
 import { SceneDrawer } from "@iso-game/render/scene/sceneDrawer.ts";
 import { SceneSheets } from "@iso-game/render/scene/sheets.ts";
+import { DrawLoop, screenClock } from "@iso-engine/core/drawLoop.ts";
 import { askGameLand, type GameLandAsk } from "./gameLandRole.ts";
 import { askLandFrom, isLandRole, landRole } from "./landRole.ts";
 
@@ -23,31 +25,43 @@ class SceneWorker {
   private sheets: SceneSheets | null = null;
   /** Messages received while the land is being prepared. */
   private early: MsgOf<SceneToWorker>[] = [];
-  private on = true;
-  private wantStats = false;
-  private asked = false;
+  private stats: ReturnType<typeof setInterval> | undefined;
+  private loop = new DrawLoop(
+    screenClock,
+    () => this.drawer?.next ?? Infinity,
+    () => {
+      try {
+        this.frame(this.drawer!);
+      } catch (e) {
+        failed(e);
+      }
+    },
+  );
   /** The land of a game just asked for is not on the screen yet. */
   private landing = false;
   /** The pictures still on their way, as last told. */
   private left = 0;
   private gameLand: GameLandAsk | null = null;
   private second = { start: 0, pictures: 0, last: 0, worst: 0 };
+  private tidied = 0;
 
   receive(m: MsgOf<SceneToWorker>): void {
     if (m.action === "start") return void this.start(m).catch(failed);
     if (!this.drawer) return void this.early.push(m);
     this.play(m, this.drawer);
+    this.loop.wake();
   }
 
   private async start(m: SceneToWorker["start"]): Promise<void> {
     const origin = self.location.origin, world = new URLSearchParams(self.location.search).get("world") ?? "";
-    if (m.game) (this.gameLand = askGameLand((square) => this.drawer?.land.receive(square), failed)).make(m.game), this.landing = true;
-    const land = this.gameLand?.square ?? askLandFrom(m.map, (square) => this.drawer?.land.receive(square), failed);
+    const receive = (square: LandSquare): void => (this.drawer?.land.receive(square), this.loop.wake());
+    if (m.game) (this.gameLand = askGameLand(receive, failed)).make(m.game), this.landing = true;
+    const land = this.gameLand?.square ?? askLandFrom(m.map, receive, failed);
     const reply = await fetch(`${origin}${ASSET_CONFIG_URL}`);
     if (!reply.ok) throw new Error(`${ASSET_CONFIG_URL}: status ${reply.status}`);
     const configs = await reply.json() as TypeAssetGroupConfig[];
     const sheets = this.sheets = new SceneSheets(origin, {
-      loaded: () => this.drawer?.sheetsLoaded(),
+      loaded: () => (this.drawer?.sheetsLoaded(), this.loop.wake()),
       missing: (label) => send("missing", { label }),
       outline: (label, dir, outline) => send("outline", { label, dir, outline }),
     });
@@ -57,7 +71,7 @@ class SceneWorker {
     for (const e of this.early) this.play(e, this.drawer);
     this.early = [];
     send("ready", { world: world || "default" });
-    this.ask();
+    this.loop.wake();
   }
 
   private play(m: MsgOf<SceneToWorker>, drawer: SceneDrawer): void {
@@ -77,30 +91,19 @@ class SceneWorker {
       case "preload":
         return this.sheets?.preload(m.labels);
       case "stats":
-        this.wantStats = m.on;
+        clearInterval(this.stats);
         this.second = { start: performance.now(), pictures: 0, last: 0, worst: 0 };
+        // by the clock: a scene that rests says 0
+        this.stats = m.on ? setInterval(() => this.tell(drawer), 1000) : undefined;
         return;
       case "effects":
         return drawer.useEffects(m);
+      case "pace":
+        drawer.setPace(m.fps, m.rest);
+        return this.loop.pace(m.fps);
       case "run":
-        this.on = m.on;
-        this.ask();
+        return this.loop.run(m.on);
     }
-  }
-
-  private ask(): void {
-    if (this.asked || !this.on) return;
-    this.asked = true;
-    requestAnimationFrame(() => {
-      this.asked = false;
-      if (!this.on || !this.drawer) return;
-      try {
-        this.frame(this.drawer);
-      } catch (e) {
-        failed(e);
-      }
-      this.ask();
-    });
   }
 
   private frame(drawer: SceneDrawer): void {
@@ -114,9 +117,12 @@ class SceneWorker {
       if (left !== this.left) send("sheets", { left: this.left = left });
       if (this.landing && drawer.land.whole) this.landing = false, send("landed", {});
     }
-    if (now - s.start < 1000) return;
-    if (this.wantStats) send("stats", { fps: Math.round(s.pictures * 1000 / (now - s.start)), worst: Math.round(s.worst), ...drawer.stats() });
-    this.sheets?.tidy(now);
+    if (now - this.tidied > 1000) this.tidied = now, this.sheets?.tidy();
+  }
+
+  private tell(drawer: SceneDrawer): void {
+    const now = performance.now(), s = this.second;
+    send("stats", { fps: Math.round(s.pictures * 1000 / (now - s.start)), worst: Math.round(s.worst), ...drawer.stats() });
     this.second = { start: now, pictures: 0, last: s.last, worst: 0 };
   }
 }

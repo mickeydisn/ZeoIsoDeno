@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing research, age 2: plants2",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-research2_plants_wall_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research2_plants_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-research2_plants_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    }
+  },
+  "from": { "kit": "research2_plants" }
+}

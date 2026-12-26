@@ -1,0 +1,4555 @@
+{
+  "version": 1,
+  "name": "L'académie",
+  "description": "Age 4: a paved court with colonnades, the domed library, lecture wings, the amphitheatre and the glasshouse.",
+  "graph": "grow_research4",
+  "layers": {
+    "court": { "kit3d": { "kit": "research4_court" } },
+    "elder": { "kit3d": { "kit": "research1_elder" } },
+    "stars": { "kit3d": { "kit": "research1_stars" } },
+    "rack": { "kit3d": { "kit": "research1_rack" } },
+    "niche": { "kit3d": { "kit": "research1_niche" } },
+    "hides": { "kit3d": { "kit": "research1_hides" } },
+    "thing1": { "kit3d": { "kit": "research1_thing" } },
+    "long": { "kit3d": { "kit": "research2_long" } },
+    "tower": { "kit3d": { "kit": "research2_tower" } },
+    "tablets": { "kit3d": { "kit": "research2_tablets" } },
+    "inks": { "kit3d": { "kit": "research2_inks" } },
+    "hives": { "kit3d": { "kit": "research2_hives" } },
+    "gallery2": { "kit3d": { "kit": "research2_gallery" } },
+    "thing2": { "kit3d": { "kit": "research2_thing" } },
+    "script": { "kit3d": { "kit": "research3_script" } },
+    "library": { "kit3d": { "kit": "research3_library" } },
+    "alchemy": { "kit3d": { "kit": "research3_alchemy" } },
+    "loft": { "kit3d": { "kit": "research3_loft" } },
+    "desks": { "kit3d": { "kit": "research3_desks" } },
+    "herbs": { "kit3d": { "kit": "research3_herbs" } },
+    "gallery3": { "kit3d": { "kit": "research3_gallery" } },
+    "thing3": { "kit3d": { "kit": "research3_thing" } },
+    "wing": { "kit3d": { "kit": "research4_wing" } },
+    "dome": { "kit3d": { "kit": "research4_dome" } },
+    "scope": { "kit3d": { "kit": "research4_scope" } },
+    "theatre": { "kit3d": { "kit": "research4_theatre" } },
+    "glass": { "kit3d": { "kit": "research4_glass" } },
+    "gallery4": { "kit3d": { "kit": "research4_gallery" } },
+    "thing4": { "kit3d": { "kit": "research4_thing" } },
+    "plants1": { "kit3d": { "kit": "research1_plants" } },
+    "path": { "kit3d": { "kit": "research4_ground" } },
+    "plants2": { "kit3d": { "kit": "research2_plants" } },
+    "plants3": { "kit3d": { "kit": "research3_plants" } },
+    "plants4": { "kit3d": { "kit": "research4_plants" } },
+    "H": { "kit3d": { "kit": "research4_sign" } },
+    "grove": { "kit3d": { "kit": "research1_trees" } }
+  },
+  "tiles": {
+    "CourtLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_court_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_court_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 0 } }
+    },
+    "CourtLone1": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 1 } }
+    },
+    "CourtLone2": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 2 } }
+    },
+    "CourtLone3": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_door_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 3 } }
+    },
+    "CourtLone4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_court_door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_court_door_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 4 } }
+    },
+    "CourtLone5": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_door_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 5 } }
+    },
+    "CourtLone6": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_corner_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 6 } }
+    },
+    "CourtLone7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_court_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_court_corner_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 7 } }
+    },
+    "CourtLone8": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_corner_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 8 } }
+    },
+    "CourtLone9": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_inner-corner_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 9 } }
+    },
+    "CourtLone10": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_inner-corner_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 10 } }
+    },
+    "CourtLone11": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_court_inner-corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_court_inner-corner_2_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 11 } }
+    },
+    "CourtLone12": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_court_inside_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_court_inside_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_court_inside_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 12 } }
+    },
+    "CourtLone13": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_court_inside_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_court_inside_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 13 } }
+    },
+    "CourtLone14": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_inside_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 14 } }
+    },
+    "CourtLone15": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_single_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 15 } }
+    },
+    "CourtLone16": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_single_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 16 } }
+    },
+    "CourtLone17": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_court_single_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_court_single_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 17 } }
+    },
+    "CourtLone18": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_single-door_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 18 } }
+    },
+    "CourtLone19": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_single-door_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 19 } }
+    },
+    "CourtLone20": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_court_single-door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_court_single-door_2_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 20 } }
+    },
+    "CourtLone21": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_corner-door_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 21 } }
+    },
+    "CourtLone22": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_corner-door_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 22 } }
+    },
+    "CourtLone23": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_court_corner-door_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_court", "overrides": { "cell": 23 } }
+    },
+    "CourtLone24": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_court_b_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_court_b_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_court_b", "overrides": { "cell": 24 } }
+    },
+    "ElderLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_elder_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_elder_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_elder", "overrides": { "cell": 0 } }
+    },
+    "ElderLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_elder_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_elder_wall_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_elder", "overrides": { "cell": 1 } }
+    },
+    "ElderLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_elder_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_elder_wall_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_elder", "overrides": { "cell": 2 } }
+    },
+    "ElderLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_elder_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_elder_door_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_elder", "overrides": { "cell": 3 } }
+    },
+    "ElderLone4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research1_elder_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research1_elder_door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research1_elder_door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_elder", "overrides": { "cell": 4 } }
+    },
+    "ElderLone5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_elder_door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_elder_door_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_elder", "overrides": { "cell": 5 } }
+    },
+    "ElderLone6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_elder_corner_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_elder_corner_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_elder", "overrides": { "cell": 6 } }
+    },
+    "ElderLone7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_elder_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_elder_corner_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_elder", "overrides": { "cell": 7 } }
+    },
+    "ElderLone8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_elder_corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_elder_corner_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_elder", "overrides": { "cell": 8 } }
+    },
+    "StarsLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_stars_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_stars_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_stars", "overrides": { "cell": 0 } }
+    },
+    "StarsLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_stars_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_stars_wall_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_stars", "overrides": { "cell": 1 } }
+    },
+    "StarsLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_stars_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_stars_wall_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_stars", "overrides": { "cell": 2 } }
+    },
+    "StarsLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_stars_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_stars_door_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_stars", "overrides": { "cell": 3 } }
+    },
+    "StarsLone4": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_stars_door_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_stars", "overrides": { "cell": 4 } }
+    },
+    "StarsLone5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_stars_door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_stars_door_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_stars", "overrides": { "cell": 5 } }
+    },
+    "StarsLone6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_stars_corner_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_stars_corner_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_stars", "overrides": { "cell": 6 } }
+    },
+    "StarsLone7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_stars_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_stars_corner_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_stars", "overrides": { "cell": 7 } }
+    },
+    "StarsLone8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_stars_corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_stars_corner_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_stars", "overrides": { "cell": 8 } }
+    },
+    "RackLone0": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_rack_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_rack", "overrides": { "cell": 0 } }
+    },
+    "RackLone1": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_rack_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_rack", "overrides": { "cell": 1 } }
+    },
+    "RackLone2": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_rack_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_rack", "overrides": { "cell": 2 } }
+    },
+    "RackLone3": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_rack_door_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_rack", "overrides": { "cell": 3 } }
+    },
+    "NicheLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_niche_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_niche_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_niche", "overrides": { "cell": 0 } }
+    },
+    "NicheLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_niche_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_niche_wall_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_niche", "overrides": { "cell": 1 } }
+    },
+    "NicheLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_niche_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_niche_wall_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_niche", "overrides": { "cell": 2 } }
+    },
+    "NicheLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_niche_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_niche_door_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_niche", "overrides": { "cell": 3 } }
+    },
+    "HidesLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_hides_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_hides_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_hides", "overrides": { "cell": 0 } }
+    },
+    "HidesLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_hides_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_hides_wall_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_hides", "overrides": { "cell": 1 } }
+    },
+    "HidesLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_hides_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_hides_wall_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_hides", "overrides": { "cell": 2 } }
+    },
+    "HidesLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_hides_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_hides_door_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_hides", "overrides": { "cell": 3 } }
+    },
+    "Thing1A": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_thing_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_thing_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_thing", "overrides": { "cell": 0 } }
+    },
+    "Thing1B": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_thing_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_thing", "overrides": { "cell": 1 } }
+    },
+    "Thing1C": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_thing_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_thing_wall_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_thing", "overrides": { "cell": 2 } }
+    },
+    "LongLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_wall_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 0 } }
+    },
+    "LongLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_wall_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research2_long_wall_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 1 } }
+    },
+    "LongLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_wall_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 2 } }
+    },
+    "LongLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 3 } }
+    },
+    "LongLone4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 4 } }
+    },
+    "LongLone5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 5 } }
+    },
+    "LongLone6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 6 } }
+    },
+    "LongLone7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_corner_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research2_long_corner_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 7 } }
+    },
+    "LongLone8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 8 } }
+    },
+    "LongEnd0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_inner-corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_inner-corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_inner-corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 9 } }
+    },
+    "LongEnd1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_inner-corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_inner-corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_inner-corner_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research2_long_inner-corner_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 10 } }
+    },
+    "LongEnd2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_inner-corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_inner-corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_inner-corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 11 } }
+    },
+    "LongEnd3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_inside_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_inside_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_inside_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 12 } }
+    },
+    "LongEnd4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_inside_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_inside_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_inside_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 13 } }
+    },
+    "LongEnd5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_inside_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_inside_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_inside_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 14 } }
+    },
+    "LongEnd6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_single_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_single_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_single_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 15 } }
+    },
+    "LongEnd7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_single_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_single_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_single_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 16 } }
+    },
+    "LongEnd8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_single_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_single_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_single_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 17 } }
+    },
+    "LongLine0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_single-door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_single-door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_single-door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 18 } }
+    },
+    "LongLine1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_single-door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_single-door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_single-door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 19 } }
+    },
+    "LongLine2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_single-door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_single-door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_single-door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 20 } }
+    },
+    "LongLine3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_corner-door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_corner-door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_corner-door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 21 } }
+    },
+    "LongLine4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_corner-door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_corner-door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_corner-door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 22 } }
+    },
+    "LongLine5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_corner-door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_corner-door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_corner-door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long", "overrides": { "cell": 23 } }
+    },
+    "LongLine6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_wall_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 24 } }
+    },
+    "LongLine7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_wall_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 25 } }
+    },
+    "LongLine8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_wall_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 26 } }
+    },
+    "LongTurn0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 27 } }
+    },
+    "LongTurn1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_door_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research2_long_b_door_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 28 } }
+    },
+    "LongTurn2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 29 } }
+    },
+    "LongTurn3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_corner_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research2_long_b_corner_0_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 30 } }
+    },
+    "LongTurn4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_corner_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research2_long_b_corner_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 31 } }
+    },
+    "LongTurn5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 32 } }
+    },
+    "LongTurn6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_inner-corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_inner-corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_inner-corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 33 } }
+    },
+    "LongTurn7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_inner-corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_inner-corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_inner-corner_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 34 } }
+    },
+    "LongTurn8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_inner-corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_inner-corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_inner-corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 35 } }
+    },
+    "LongFork0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_inside_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_inside_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_inside_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 36 } }
+    },
+    "LongFork1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_inside_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_inside_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_inside_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 37 } }
+    },
+    "LongFork2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_inside_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_inside_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_inside_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 38 } }
+    },
+    "LongFork3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_single_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_single_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_single_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research2_long_b_single_0_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 39 } }
+    },
+    "LongFork4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_single_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_single_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_single_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research2_long_b_single_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 40 } }
+    },
+    "LongFork5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_single_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_single_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_single_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 41 } }
+    },
+    "LongFork6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_single-door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_single-door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_single-door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 42 } }
+    },
+    "LongFork7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_single-door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_single-door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_single-door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 43 } }
+    },
+    "LongFork8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_long_b_single-door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_long_b_single-door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_long_b_single-door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_long_b", "overrides": { "cell": 44 } }
+    },
+    "TowerLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_tower_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_tower_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_tower_wall_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research2_tower_wall_0_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research2_tower_wall_0_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_tower", "overrides": { "cell": 0 } }
+    },
+    "TowerLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_tower_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_tower_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_tower_wall_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research2_tower_wall_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research2_tower_wall_1_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_tower", "overrides": { "cell": 1 } }
+    },
+    "TowerLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_tower_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_tower_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_tower_wall_2_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research2_tower_wall_2_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research2_tower_wall_2_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_tower", "overrides": { "cell": 2 } }
+    },
+    "TowerLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research2_tower_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research2_tower_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research2_tower_door_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research2_tower_door_0_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research2_tower_door_0_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_tower", "overrides": { "cell": 3 } }
+    },
+    "TabletsLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research2_tablets_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research2_tablets_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_tablets", "overrides": { "cell": 0 } }
+    },
+    "TabletsLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research2_tablets_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research2_tablets_wall_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_tablets", "overrides": { "cell": 1 } }
+    },
+    "TabletsLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research2_tablets_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research2_tablets_wall_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_tablets", "overrides": { "cell": 2 } }
+    },
+    "TabletsLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research2_tablets_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research2_tablets_door_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_tablets", "overrides": { "cell": 3 } }
+    },
+    "InksLone0": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_inks_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_inks", "overrides": { "cell": 0 } }
+    },
+    "InksLone1": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_inks_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_inks", "overrides": { "cell": 1 } }
+    },
+    "InksLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research2_inks_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research2_inks_wall_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_inks", "overrides": { "cell": 2 } }
+    },
+    "InksLone3": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_inks_door_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_inks", "overrides": { "cell": 3 } }
+    },
+    "HivesLone0": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_hives_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_hives", "overrides": { "cell": 0 } }
+    },
+    "HivesLone1": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_hives_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_hives", "overrides": { "cell": 1 } }
+    },
+    "HivesLone2": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_hives_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_hives", "overrides": { "cell": 2 } }
+    },
+    "HivesLone3": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_hives_door_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_hives", "overrides": { "cell": 3 } }
+    },
+    "Gallery2Lone": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research2_gallery_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research2_gallery_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_gallery", "overrides": { "cell": 0 } }
+    },
+    "Gallery2Turn": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research2_gallery_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research2_gallery_wall_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_gallery", "overrides": { "cell": 1 } }
+    },
+    "Thing2A": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research2_thing_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research2_thing_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research2_thing", "overrides": { "cell": 0 } }
+    },
+    "Thing2B": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_thing_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_thing", "overrides": { "cell": 1 } }
+    },
+    "Thing2C": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_thing_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_thing", "overrides": { "cell": 2 } }
+    },
+    "ScriptLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_wall_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 0 } }
+    },
+    "ScriptLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_wall_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_script_wall_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 1 } }
+    },
+    "ScriptLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_wall_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 2 } }
+    },
+    "ScriptLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 3 } }
+    },
+    "ScriptLone4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_script_door_1_1", "keyR": 0, "h": 1 }, { "key": "3d-research3_script_door_1_2", "keyR": 0, "h": 2 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 4 } }
+    },
+    "ScriptLone5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 5 } }
+    },
+    "ScriptLone6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 6 } }
+    },
+    "ScriptLone7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_corner_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_script_corner_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 7 } }
+    },
+    "ScriptLone8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 8 } }
+    },
+    "ScriptEnd0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_inner-corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_inner-corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_inner-corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 9 } }
+    },
+    "ScriptEnd1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_inner-corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_inner-corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_inner-corner_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_script_inner-corner_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 10 } }
+    },
+    "ScriptEnd2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_inner-corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_inner-corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_inner-corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 11 } }
+    },
+    "ScriptEnd3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_inside_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_inside_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_inside_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 12 } }
+    },
+    "ScriptEnd4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_script_inside_1_1", "keyR": 0, "h": 1 }, { "key": "3d-research3_script_inside_1_2", "keyR": 0, "h": 2 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 13 } }
+    },
+    "ScriptEnd5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_inside_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_inside_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_inside_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 14 } }
+    },
+    "ScriptEnd6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_single_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_single_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_single_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 15 } }
+    },
+    "ScriptEnd7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_single_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_single_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_single_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 16 } }
+    },
+    "ScriptEnd8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_single_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_single_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_single_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 17 } }
+    },
+    "ScriptLine0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_single-door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_single-door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_single-door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 18 } }
+    },
+    "ScriptLine1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_single-door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_single-door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_single-door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 19 } }
+    },
+    "ScriptLine2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_single-door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_single-door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_single-door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 20 } }
+    },
+    "ScriptLine3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_corner-door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_corner-door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_corner-door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 21 } }
+    },
+    "ScriptLine4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_corner-door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_corner-door_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_script_corner-door_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 22 } }
+    },
+    "ScriptLine5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_corner-door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_corner-door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_corner-door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script", "overrides": { "cell": 23 } }
+    },
+    "ScriptLine6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_wall_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 24 } }
+    },
+    "ScriptLine7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_wall_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_script_b_wall_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 25 } }
+    },
+    "ScriptLine8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_wall_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 26 } }
+    },
+    "ScriptTurn0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 27 } }
+    },
+    "ScriptTurn1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_door_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_script_b_door_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 28 } }
+    },
+    "ScriptTurn2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 29 } }
+    },
+    "ScriptTurn3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_corner_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_script_b_corner_0_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 30 } }
+    },
+    "ScriptTurn4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_corner_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_script_b_corner_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research3_script_b_corner_1_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 31 } }
+    },
+    "ScriptTurn5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 32 } }
+    },
+    "ScriptTurn6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_inner-corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_inner-corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_inner-corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 33 } }
+    },
+    "ScriptTurn7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_inner-corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_inner-corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_inner-corner_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 34 } }
+    },
+    "ScriptTurn8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_inner-corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_inner-corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_inner-corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 35 } }
+    },
+    "ScriptFork0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_inside_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_inside_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_inside_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 36 } }
+    },
+    "ScriptFork1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_inside_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_inside_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_inside_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 37 } }
+    },
+    "ScriptFork2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_inside_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_inside_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_inside_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 38 } }
+    },
+    "ScriptFork3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_single_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_single_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_single_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_script_b_single_0_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 39 } }
+    },
+    "ScriptFork4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_single_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_single_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_script_b_single_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research3_script_b_single_1_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 40 } }
+    },
+    "ScriptFork5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_single_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_single_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_single_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 41 } }
+    },
+    "ScriptFork6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_single-door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_single-door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_single-door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 42 } }
+    },
+    "ScriptFork7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_single-door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_single-door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_single-door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 43 } }
+    },
+    "ScriptFork8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_script_b_single-door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_script_b_single-door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_script_b_single-door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_script_b", "overrides": { "cell": 44 } }
+    },
+    "LibraryLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_library_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_library_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_library_wall_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_library", "overrides": { "cell": 0 } }
+    },
+    "LibraryLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_library_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_library_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_library_wall_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_library_wall_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research3_library_wall_1_4", "keyR": 0, "h": 4 },
+              { "key": "3d-research3_library_wall_1_5", "keyR": 0, "h": 5 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_library", "overrides": { "cell": 1 } }
+    },
+    "LibraryLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_library_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_library_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_library_wall_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_library", "overrides": { "cell": 2 } }
+    },
+    "LibraryLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_library_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_library_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_library_door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_library", "overrides": { "cell": 3 } }
+    },
+    "LibraryLone4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_library_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_library_door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_library_door_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_library_door_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research3_library_door_1_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_library", "overrides": { "cell": 4 } }
+    },
+    "LibraryLone5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_library_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_library_door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_library_door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_library", "overrides": { "cell": 5 } }
+    },
+    "LibraryLone6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_library_corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_library_corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_library_corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_library", "overrides": { "cell": 6 } }
+    },
+    "LibraryLone7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_library_corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_library_corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_library_corner_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_library_corner_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_library", "overrides": { "cell": 7 } }
+    },
+    "LibraryLone8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_library_corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_library_corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_library_corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_library", "overrides": { "cell": 8 } }
+    },
+    "LibraryLone9": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_library_inner-corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_library_inner-corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_library_inner-corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_library", "overrides": { "cell": 9 } }
+    },
+    "LibraryLone10": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_library_inner-corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_library_inner-corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_library_inner-corner_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_library_inner-corner_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_library", "overrides": { "cell": 10 } }
+    },
+    "LibraryLone11": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_library_inner-corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_library_inner-corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_library_inner-corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_library", "overrides": { "cell": 11 } }
+    },
+    "AlchemyLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_alchemy_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_alchemy_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_alchemy_wall_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_alchemy", "overrides": { "cell": 0 } }
+    },
+    "AlchemyLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_alchemy_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_alchemy_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_alchemy_wall_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_alchemy", "overrides": { "cell": 1 } }
+    },
+    "AlchemyLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_alchemy_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_alchemy_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_alchemy_wall_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_alchemy", "overrides": { "cell": 2 } }
+    },
+    "AlchemyLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_alchemy_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_alchemy_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_alchemy_door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_alchemy", "overrides": { "cell": 3 } }
+    },
+    "AlchemyLone4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_alchemy_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_alchemy_door_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_alchemy_door_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research3_alchemy_door_1_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_alchemy", "overrides": { "cell": 4 } }
+    },
+    "AlchemyLone5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_alchemy_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_alchemy_door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_alchemy_door_2_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_alchemy_door_2_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_alchemy", "overrides": { "cell": 5 } }
+    },
+    "AlchemyLone6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_alchemy_corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_alchemy_corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_alchemy_corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_alchemy", "overrides": { "cell": 6 } }
+    },
+    "AlchemyLone7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_alchemy_corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_alchemy_corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_alchemy_corner_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_alchemy", "overrides": { "cell": 7 } }
+    },
+    "AlchemyLone8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_alchemy_corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_alchemy_corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_alchemy_corner_2_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_alchemy_corner_2_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_alchemy", "overrides": { "cell": 8 } }
+    },
+    "LoftLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_loft_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_loft_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_loft_wall_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_loft_wall_0_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_loft", "overrides": { "cell": 0 } }
+    },
+    "LoftLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_loft_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_loft_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_loft_wall_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_loft_wall_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_loft", "overrides": { "cell": 1 } }
+    },
+    "LoftLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_loft_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_loft_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_loft_wall_2_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_loft_wall_2_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_loft", "overrides": { "cell": 2 } }
+    },
+    "LoftLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research3_loft_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research3_loft_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research3_loft_door_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research3_loft_door_0_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_loft", "overrides": { "cell": 3 } }
+    },
+    "DesksLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_desks_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research3_desks_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_desks", "overrides": { "cell": 0 } }
+    },
+    "DesksLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_desks_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research3_desks_wall_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_desks", "overrides": { "cell": 1 } }
+    },
+    "DesksLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_desks_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research3_desks_wall_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_desks", "overrides": { "cell": 2 } }
+    },
+    "DesksLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_desks_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research3_desks_door_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_desks", "overrides": { "cell": 3 } }
+    },
+    "HerbsLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_herbs_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research3_herbs_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_herbs", "overrides": { "cell": 0 } }
+    },
+    "HerbsLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_herbs_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research3_herbs_wall_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_herbs", "overrides": { "cell": 1 } }
+    },
+    "HerbsLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_herbs_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research3_herbs_wall_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_herbs", "overrides": { "cell": 2 } }
+    },
+    "HerbsLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_herbs_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research3_herbs_door_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_herbs", "overrides": { "cell": 3 } }
+    },
+    "Gallery3Lone": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_gallery_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research3_gallery_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_gallery", "overrides": { "cell": 0 } }
+    },
+    "Gallery3Turn": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_gallery_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research3_gallery_wall_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_gallery", "overrides": { "cell": 1 } }
+    },
+    "Thing3A": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_thing_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research3_thing_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_thing", "overrides": { "cell": 0 } }
+    },
+    "Thing3B": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research3_thing_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research3_thing_wall_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research3_thing", "overrides": { "cell": 1 } }
+    },
+    "Thing3C": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_thing_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_thing", "overrides": { "cell": 2 } }
+    },
+    "WingLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_wall_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 0 } }
+    },
+    "WingLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_wall_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 1 } }
+    },
+    "WingLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_wall_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 2 } }
+    },
+    "WingLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 3 } }
+    },
+    "WingLone4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_wing_door_1_1", "keyR": 0, "h": 1 }, { "key": "3d-research4_wing_door_1_2", "keyR": 0, "h": 2 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 4 } }
+    },
+    "WingLone5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 5 } }
+    },
+    "WingLone6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 6 } }
+    },
+    "WingLone7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_corner_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 7 } }
+    },
+    "WingLone8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 8 } }
+    },
+    "WingEnd0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_inner-corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_inner-corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_inner-corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 9 } }
+    },
+    "WingEnd1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_inner-corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_inner-corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_inner-corner_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 10 } }
+    },
+    "WingEnd2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_inner-corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_inner-corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_inner-corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 11 } }
+    },
+    "WingEnd3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_inside_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_inside_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_inside_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 12 } }
+    },
+    "WingEnd4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_wing_inside_1_1", "keyR": 0, "h": 1 }, { "key": "3d-research4_wing_inside_1_2", "keyR": 0, "h": 2 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 13 } }
+    },
+    "WingEnd5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_inside_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_inside_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_inside_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 14 } }
+    },
+    "WingEnd6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_single_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_single_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_single_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 15 } }
+    },
+    "WingEnd7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_single_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_single_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_single_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 16 } }
+    },
+    "WingEnd8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_single_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_single_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_single_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 17 } }
+    },
+    "WingLine0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_single-door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_single-door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_single-door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 18 } }
+    },
+    "WingLine1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_single-door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_single-door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_single-door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 19 } }
+    },
+    "WingLine2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_single-door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_single-door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_single-door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 20 } }
+    },
+    "WingLine3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_corner-door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_corner-door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_corner-door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 21 } }
+    },
+    "WingLine4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_corner-door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_corner-door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 22 } }
+    },
+    "WingLine5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_corner-door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_corner-door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_corner-door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing", "overrides": { "cell": 23 } }
+    },
+    "WingLine6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_wall_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 24 } }
+    },
+    "WingLine7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_wall_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 25 } }
+    },
+    "WingLine8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_wall_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 26 } }
+    },
+    "WingTurn0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 27 } }
+    },
+    "WingTurn1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 28 } }
+    },
+    "WingTurn2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 29 } }
+    },
+    "WingTurn3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 30 } }
+    },
+    "WingTurn4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_corner_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_wing_b_corner_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 31 } }
+    },
+    "WingTurn5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 32 } }
+    },
+    "WingTurn6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_inner-corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_inner-corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_inner-corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 33 } }
+    },
+    "WingTurn7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_inner-corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_inner-corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_inner-corner_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 34 } }
+    },
+    "WingTurn8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_inner-corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_inner-corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_inner-corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 35 } }
+    },
+    "WingFork0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_inside_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_inside_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_inside_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 36 } }
+    },
+    "WingFork1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_inside_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_inside_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_inside_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 37 } }
+    },
+    "WingFork2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_inside_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_inside_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_inside_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 38 } }
+    },
+    "WingFork3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_single_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_single_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_single_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 39 } }
+    },
+    "WingFork4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_single_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_single_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_wing_b_single_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 40 } }
+    },
+    "WingFork5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_single_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_single_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_single_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 41 } }
+    },
+    "WingFork6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_single-door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_single-door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_single-door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 42 } }
+    },
+    "WingFork7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_single-door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_single-door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_single-door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 43 } }
+    },
+    "WingFork8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_wing_b_single-door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_wing_b_single-door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_wing_b_single-door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_wing_b", "overrides": { "cell": 44 } }
+    },
+    "DomeLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_wall_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 0 } }
+    },
+    "DomeLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_wall_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 1 } }
+    },
+    "DomeLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_wall_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 2 } }
+    },
+    "DomeLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 3 } }
+    },
+    "DomeLone4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 4 } }
+    },
+    "DomeLone5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 5 } }
+    },
+    "DomeLone6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_corner_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_dome_corner_0_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research4_dome_corner_0_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 6 } }
+    },
+    "DomeLone7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_corner_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_dome_corner_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research4_dome_corner_1_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 7 } }
+    },
+    "DomeLone8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_corner_2_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_dome_corner_2_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research4_dome_corner_2_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 8 } }
+    },
+    "DomeLone9": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_inner-corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_inner-corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_inner-corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 9 } }
+    },
+    "DomeLone10": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_inner-corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_inner-corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_inner-corner_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 10 } }
+    },
+    "DomeLone11": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_inner-corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_inner-corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_inner-corner_2_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_dome_inner-corner_2_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research4_dome_inner-corner_2_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 11 } }
+    },
+    "DomeLone12": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_inside_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_inside_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_inside_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_dome_inside_0_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research4_dome_inside_0_4", "keyR": 0, "h": 4 },
+              { "key": "3d-research4_dome_inside_0_5", "keyR": 0, "h": 5 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 12 } }
+    },
+    "DomeLone13": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_inside_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_inside_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_inside_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_dome_inside_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research4_dome_inside_1_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 13 } }
+    },
+    "DomeLone14": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_inside_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_inside_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_inside_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 14 } }
+    },
+    "DomeLone15": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_single_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_single_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_single_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 15 } }
+    },
+    "DomeLone16": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_single_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_single_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_single_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_dome_single_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research4_dome_single_1_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 16 } }
+    },
+    "DomeLone17": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_single_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_single_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_single_2_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_dome_single_2_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research4_dome_single_2_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 17 } }
+    },
+    "DomeLone18": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_single-door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_single-door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_single-door_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_dome_single-door_0_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research4_dome_single-door_0_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 18 } }
+    },
+    "DomeLone19": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_single-door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_single-door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_single-door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 19 } }
+    },
+    "DomeLone20": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_single-door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_single-door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_single-door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 20 } }
+    },
+    "DomeLone21": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_corner-door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_corner-door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_corner-door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 21 } }
+    },
+    "DomeLone22": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_corner-door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_corner-door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_corner-door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 22 } }
+    },
+    "DomeLone23": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_corner-door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_corner-door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_corner-door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome", "overrides": { "cell": 23 } }
+    },
+    "DomeLone24": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_dome_b_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_dome_b_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_dome_b_wall_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_dome_b", "overrides": { "cell": 24 } }
+    },
+    "ScopeLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_scope_wall_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_scope_wall_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_scope_wall_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_scope_wall_0_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_scope", "overrides": { "cell": 0 } }
+    },
+    "ScopeLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_scope_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_scope_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_scope_wall_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_scope_wall_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research4_scope_wall_1_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_scope", "overrides": { "cell": 1 } }
+    },
+    "ScopeLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_scope_wall_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_scope_wall_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_scope_wall_2_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_scope_wall_2_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_scope", "overrides": { "cell": 2 } }
+    },
+    "ScopeLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_scope_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_scope_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_scope_door_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_scope_door_0_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_scope", "overrides": { "cell": 3 } }
+    },
+    "ScopeLone4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_scope_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_scope_door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_scope_door_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_scope_door_1_3", "keyR": 0, "h": 3 },
+              { "key": "3d-research4_scope_door_1_4", "keyR": 0, "h": 4 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_scope", "overrides": { "cell": 4 } }
+    },
+    "ScopeLone5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_scope_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_scope_door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_scope_door_2_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_scope_door_2_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_scope", "overrides": { "cell": 5 } }
+    },
+    "ScopeLone6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_scope_corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_scope_corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_scope_corner_0_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_scope_corner_0_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_scope", "overrides": { "cell": 6 } }
+    },
+    "ScopeLone7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_scope_corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_scope_corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_scope_corner_1_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_scope_corner_1_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_scope", "overrides": { "cell": 7 } }
+    },
+    "ScopeLone8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_scope_corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_scope_corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_scope_corner_2_2", "keyR": 0, "h": 2 },
+              { "key": "3d-research4_scope_corner_2_3", "keyR": 0, "h": 3 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_scope", "overrides": { "cell": 8 } }
+    },
+    "TheatreLone0": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_theatre_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 0 } }
+    },
+    "TheatreLone1": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_theatre_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 1 } }
+    },
+    "TheatreLone2": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_theatre_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 2 } }
+    },
+    "TheatreLone3": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_theatre_door_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 3 } }
+    },
+    "TheatreLone4": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_theatre_door_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 4 } }
+    },
+    "TheatreLone5": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_theatre_door_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 5 } }
+    },
+    "TheatreLone6": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_theatre_corner_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 6 } }
+    },
+    "TheatreLone7": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_theatre_corner_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 7 } }
+    },
+    "TheatreLone8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_theatre_corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_theatre_corner_2_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 8 } }
+    },
+    "TheatreLone9": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_theatre_inner-corner_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 9 } }
+    },
+    "TheatreLone10": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_theatre_inner-corner_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 10 } }
+    },
+    "TheatreLone11": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_theatre_inner-corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_theatre_inner-corner_2_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 11 } }
+    },
+    "TheatreLone12": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_theatre_inside_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_theatre_inside_0_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 12 } }
+    },
+    "TheatreLone13": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_theatre_inside_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_theatre_inside_1_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 13 } }
+    },
+    "TheatreLone14": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_theatre_inside_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_theatre_inside_2_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 14 } }
+    },
+    "TheatreLone15": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_theatre_single_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_theatre_single_0_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_theatre", "overrides": { "cell": 15 } }
+    },
+    "GlassLone0": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_glass_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_glass_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_glass", "overrides": { "cell": 0 } }
+    },
+    "GlassLone1": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_glass_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_glass_wall_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_glass", "overrides": { "cell": 1 } }
+    },
+    "GlassLone2": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_glass_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_glass_wall_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_glass", "overrides": { "cell": 2 } }
+    },
+    "GlassLone3": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_glass_door_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_glass_door_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_glass_door_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_glass", "overrides": { "cell": 3 } }
+    },
+    "GlassLone4": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_glass_door_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_glass_door_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_glass_door_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_glass", "overrides": { "cell": 4 } }
+    },
+    "GlassLone5": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_glass_door_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_glass_door_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_glass_door_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_glass", "overrides": { "cell": 5 } }
+    },
+    "GlassLone6": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_glass_corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_glass_corner_0_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_glass_corner_0_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_glass", "overrides": { "cell": 6 } }
+    },
+    "GlassLone7": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_glass_corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_glass_corner_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_glass_corner_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_glass", "overrides": { "cell": 7 } }
+    },
+    "GlassLone8": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_glass_corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_glass_corner_2_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research4_glass_corner_2_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_glass", "overrides": { "cell": 8 } }
+    },
+    "GlassLone9": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_glass_inner-corner_0_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_glass_inner-corner_0_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_glass", "overrides": { "cell": 9 } }
+    },
+    "GlassLone10": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_glass_inner-corner_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_glass_inner-corner_1_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_glass", "overrides": { "cell": 10 } }
+    },
+    "GlassLone11": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research4_glass_inner-corner_2_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research4_glass_inner-corner_2_1", "keyR": 0, "h": 1 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_glass", "overrides": { "cell": 11 } }
+    },
+    "Gallery4Lone": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_gallery_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_gallery_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_gallery", "overrides": { "cell": 0 } }
+    },
+    "Gallery4Turn": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_gallery_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_gallery_wall_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_gallery", "overrides": { "cell": 1 } }
+    },
+    "Thing4A": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_thing_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_thing_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_thing", "overrides": { "cell": 0 } }
+    },
+    "Thing4B": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_thing_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_thing_wall_1_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_thing", "overrides": { "cell": 1 } }
+    },
+    "Thing4C": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_thing_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_thing", "overrides": { "cell": 2 } }
+    },
+    "Plants1A": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_plants_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_plants", "overrides": { "cell": 0 } }
+    },
+    "Plants1B": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_plants_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_plants", "overrides": { "cell": 1 } }
+    },
+    "Plants1C": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_plants_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_plants", "overrides": { "cell": 2 } }
+    },
+    "Ground1InA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 0 } }
+    },
+    "Ground1InB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 1 } }
+    },
+    "Ground1InC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 2 } }
+    },
+    "Ground1WallA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_door_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 3 } }
+    },
+    "Ground1WallB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_door_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 4 } }
+    },
+    "Ground1WallC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_door_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 5 } }
+    },
+    "Ground1CornerA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_corner_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 6 } }
+    },
+    "Ground1CornerB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_corner_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 7 } }
+    },
+    "Ground1CornerC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_corner_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 8 } }
+    },
+    "Ground1LineA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_inner-corner_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 9 } }
+    },
+    "Ground1LineB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_inner-corner_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 10 } }
+    },
+    "Ground1LineC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_inner-corner_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 11 } }
+    },
+    "Ground1EndA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_inside_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 12 } }
+    },
+    "Ground1EndB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_inside_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 13 } }
+    },
+    "Ground1EndC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_inside_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 14 } }
+    },
+    "Ground1SingleA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_single_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 15 } }
+    },
+    "Ground1SingleB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_single_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 16 } }
+    },
+    "Ground1SingleC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research1_ground_single_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research1_ground", "overrides": { "cell": 17 } }
+    },
+    "Plants2A": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_plants_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_plants", "overrides": { "cell": 0 } }
+    },
+    "Plants2B": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_plants_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_plants", "overrides": { "cell": 1 } }
+    },
+    "Plants2C": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_plants_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_plants", "overrides": { "cell": 2 } }
+    },
+    "Ground2InA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 0 } }
+    },
+    "Ground2InB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 1 } }
+    },
+    "Ground2InC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 2 } }
+    },
+    "Ground2WallA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_door_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 3 } }
+    },
+    "Ground2WallB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_door_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 4 } }
+    },
+    "Ground2WallC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_door_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 5 } }
+    },
+    "Ground2CornerA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_corner_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 6 } }
+    },
+    "Ground2CornerB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_corner_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 7 } }
+    },
+    "Ground2CornerC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_corner_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 8 } }
+    },
+    "Ground2LineA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_inner-corner_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 9 } }
+    },
+    "Ground2LineB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_inner-corner_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 10 } }
+    },
+    "Ground2LineC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_inner-corner_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 11 } }
+    },
+    "Ground2EndA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_inside_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 12 } }
+    },
+    "Ground2EndB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_inside_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 13 } }
+    },
+    "Ground2EndC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_inside_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 14 } }
+    },
+    "Ground2SingleA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_single_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 15 } }
+    },
+    "Ground2SingleB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_single_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 16 } }
+    },
+    "Ground2SingleC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research2_ground_single_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research2_ground", "overrides": { "cell": 17 } }
+    },
+    "Plants3A": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_plants_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_plants", "overrides": { "cell": 0 } }
+    },
+    "Plants3B": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_plants_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_plants", "overrides": { "cell": 1 } }
+    },
+    "Plants3C": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_plants_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_plants", "overrides": { "cell": 2 } }
+    },
+    "Ground3InA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 0 } }
+    },
+    "Ground3InB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 1 } }
+    },
+    "Ground3InC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 2 } }
+    },
+    "Ground3WallA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_door_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 3 } }
+    },
+    "Ground3WallB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_door_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 4 } }
+    },
+    "Ground3WallC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_door_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 5 } }
+    },
+    "Ground3CornerA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_corner_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 6 } }
+    },
+    "Ground3CornerB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_corner_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 7 } }
+    },
+    "Ground3CornerC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_corner_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 8 } }
+    },
+    "Ground3LineA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_inner-corner_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 9 } }
+    },
+    "Ground3LineB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_inner-corner_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 10 } }
+    },
+    "Ground3LineC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_inner-corner_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 11 } }
+    },
+    "Ground3EndA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_inside_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 12 } }
+    },
+    "Ground3EndB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_inside_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 13 } }
+    },
+    "Ground3EndC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_inside_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 14 } }
+    },
+    "Ground3SingleA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_single_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 15 } }
+    },
+    "Ground3SingleB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_single_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 16 } }
+    },
+    "Ground3SingleC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research3_ground_single_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research3_ground", "overrides": { "cell": 17 } }
+    },
+    "Plants4A": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_plants_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_plants", "overrides": { "cell": 0 } }
+    },
+    "Plants4B": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_plants_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_plants", "overrides": { "cell": 1 } }
+    },
+    "Plants4C": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_plants_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_plants", "overrides": { "cell": 2 } }
+    },
+    "Ground4InA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_wall_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 0 } }
+    },
+    "Ground4InB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_wall_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 1 } }
+    },
+    "Ground4InC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_wall_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 2 } }
+    },
+    "Ground4WallA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_door_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 3 } }
+    },
+    "Ground4WallB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_door_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 4 } }
+    },
+    "Ground4WallC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_door_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 5 } }
+    },
+    "Ground4CornerA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_corner_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 6 } }
+    },
+    "Ground4CornerB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_corner_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 7 } }
+    },
+    "Ground4CornerC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_corner_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 8 } }
+    },
+    "Ground4LineA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_inner-corner_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 9 } }
+    },
+    "Ground4LineB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_inner-corner_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 10 } }
+    },
+    "Ground4LineC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_inner-corner_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 11 } }
+    },
+    "Ground4EndA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_inside_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 12 } }
+    },
+    "Ground4EndB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_inside_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 13 } }
+    },
+    "Ground4EndC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_inside_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 14 } }
+    },
+    "Ground4SingleA": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_single_0_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 15 } }
+    },
+    "Ground4SingleB": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_single_1_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 16 } }
+    },
+    "Ground4SingleC": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-research4_ground_single_2_0", "keyR": 0, "h": 0 }] }] },
+      "look3d": { "kit": "research4_ground", "overrides": { "cell": 17 } }
+    },
+    "GroveA": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_trees_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_trees_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_trees", "overrides": { "cell": 0 } }
+    },
+    "GroveB": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [
+              { "key": "3d-research1_trees_wall_1_0", "keyR": 0, "h": 0 },
+              { "key": "3d-research1_trees_wall_1_1", "keyR": 0, "h": 1 },
+              { "key": "3d-research1_trees_wall_1_2", "keyR": 0, "h": 2 }
+            ]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_trees", "overrides": { "cell": 1 } }
+    },
+    "GroveC": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research1_trees_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-research1_trees_wall_2_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research1_trees", "overrides": { "cell": 2 } }
+    },
+    "HouseStart": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "3d-research4_sign_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-research4_sign_wall_0_1", "keyR": 0, "h": 1 }]
+          }
+        ]
+      },
+      "look3d": { "kit": "research4_sign", "overrides": { "cell": 0 } }
+    }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 0, "target": "wing", "bias": "reach", "targetFirst": true },
+      { "kind": "close", "maxSteps": 750, "select": "nearestToNull", "margin": 3, "repairs": 50, "repairRadius": 4 }
+    ],
+    "sizes": [{ "name": "small", "grow": 1 }]
+  },
+  "seed3d": 1
+}

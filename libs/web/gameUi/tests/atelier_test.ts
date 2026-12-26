@@ -7,6 +7,7 @@ import type { GameEvent } from "@iso-engine/game/types.ts";
 import { fingerprint } from "../sound/atelier/atelier.ts";
 import { type ClipName, LOOP_NAMES, RENDER_ORDER } from "../sound/catalog.ts";
 import { type Clip, loudness, PEAK, readSoundFile, renderSound, soundProblems, TARGET_DB } from "../sound/render.ts";
+import { alike, bands } from "../sound/measure.ts";
 import { loopLevels, machineKind } from "../sound/scene.ts";
 import { RECIPES, Sound, type Synth } from "../sound.ts";
 import { ambienceMix, OPEN_PLACE } from "../sound/ambience.ts";
@@ -17,7 +18,8 @@ function check(ok: boolean, what: string): void {
 
 const DIR = new URL(`../../../../${SOUND_CONF_DIR}/`, import.meta.url);
 const files = new Map<string, unknown>();
-for await (const e of Deno.readDir(DIR)) files.set(e.name.replace(".json", ""), JSON.parse(await Deno.readTextFile(new URL(e.name, DIR))));
+// the instruments and the pieces of music have their own test (piece_test.ts)
+for await (const e of Deno.readDir(DIR)) if (!/^(ins|morceau)-/.test(e.name)) files.set(e.name.replace(".json", ""), JSON.parse(await Deno.readTextFile(new URL(e.name, DIR))));
 const clips = new Map<string, Clip>();
 const clip = (name: string) => clips.get(name) ?? clips.set(name, renderSound(files.get(name))).get(name)!;
 
@@ -40,7 +42,7 @@ Deno.test("atelier: levels, peaks, offset and loop seams of every sound", () => 
   let bytes = 0;
   for (const name of files.keys()) {
     const c = clip(name), f = readSoundFile(files.get(name));
-    for (const x of c.data) {
+    for (const [k, x] of [...c.data, ...(c.right ?? [])].entries()) {
       bytes += x.byteLength;
       let peak = 0, mean = 0, step = 0;
       for (let i = 0; i < x.length; i++) {
@@ -48,7 +50,9 @@ Deno.test("atelier: levels, peaks, offset and loop seams of every sound", () => 
         mean += x[i] / x.length;
         if (i) step = Math.max(step, Math.abs(x[i] - x[i - 1]));
       }
-      const db = 20 * Math.log10(loudness(x, c.rate)) - TARGET_DB[f.level] - (f.gain ?? 0);
+      // a wide sound has one loudness for its two sides
+      const heard = c.right ? Math.hypot(loudness(c.data[k % c.data.length], c.rate), loudness(c.right[k % c.data.length], c.rate)) / Math.SQRT2 : loudness(x, c.rate);
+      const db = 20 * Math.log10(heard) - TARGET_DB[f.level] - (f.gain ?? 0);
       if (!(peak <= PEAK + 1e-4)) bad.push(`${name}: peak ${peak}`);
       // a very short, sharp knock is held back by its peak: a few dB under, never over
       if (!(db < 0.5 && db > -5)) bad.push(`${name}: ${db.toFixed(1)} dB from its family`);
@@ -57,7 +61,16 @@ Deno.test("atelier: levels, peaks, offset and loop seams of every sound", () => 
     }
   }
   check(!bad.length, bad.join("; "));
-  check(bytes < 40e6, `${bytes} bytes of samples`);
+  check(bytes < 60e6, `${bytes} bytes of samples`);
+});
+
+Deno.test("atelier: the hands and the steps are heard on small speakers, and no draw is a copy", () => {
+  for (const name of ["chop", "pick", "dig", "pickup", "placeWood", "placeStone", "placeSoft", "buildWood", "demolish", "stepGrass", "stepEarth", "stepStone", "click", "confirm"]) {
+    const c = clip(name), b = bands(c.data[0], c.rate);
+    check(b.low < 0.35, `${name}: ${b.low} of it under 150 Hz`);
+    check(b.harsh + b.air < 0.35, `${name}: ${b.harsh + b.air} of it is sharp`);
+    check(c.data.length >= 3 && c.data.slice(1).every((d) => alike(c.data[0], d, c.rate) < 0.9), `${name}: the draws are copies`);
+  }
 });
 
 Deno.test("atelier: a variant is another draw of the same recipe", () => {

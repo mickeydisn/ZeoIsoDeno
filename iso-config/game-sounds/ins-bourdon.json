@@ -1,0 +1,46 @@
+{
+ "level": "music",
+ "rate": 16000,
+ "note": 38,
+ "stereo": true,
+ "recipe": {
+  "format": 1,
+  "id": "ins-bourdon",
+  "nom": "Bourdon",
+  "cat": "Instruments",
+  "note": "La note grave qui tient tout, avec un chant de gorge dedans.",
+  "duree": 12,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "bourdon",
+    "p": {
+     "freq": 73.42,
+     "harmoniques": 9,
+     "sombre": 0.3,
+     "lenteur": 6,
+     "souffle": 0.4,
+     "frotte": 7
+    }
+   }
+  ],
+  "fx": [
+   {
+    "fx": "bande",
+    "p": {
+     "chaleur": 0.45,
+     "sombre": 0.3
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 6,
+     "sombre": 0.6,
+     "dose": 0.25
+    }
+   }
+  ]
+ }
+}

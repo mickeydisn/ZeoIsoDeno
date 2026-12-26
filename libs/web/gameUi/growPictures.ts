@@ -45,23 +45,27 @@ export function startLayout(def: BuildDef): LayoutTile[] | null {
   return known.get(g.config) ?? null;
 }
 
+/** Cuts the cell of each part, one sheet after the other: open together, those of one house take hundreds of megabytes. */
+async function cutParts(parts: { src: string; img?: HTMLCanvasElement; sx: number; sy: number; w: number; h: number }[]): Promise<void> {
+  for (const src of new Set(parts.map((p) => p.src))) {
+    const r = await fetch(`/${assetSrcPath(src)}`);
+    if (!r.ok) throw new Error(`${src}: status ${r.status}`);
+    // decoded beside the page, not during a picture
+    const sheet = await createImageBitmap(await r.blob());
+    for (const p of parts) {
+      if (p.src !== src) continue;
+      p.img = Object.assign(document.createElement("canvas"), { width: p.w, height: p.h });
+      p.img.getContext("2d", { willReadFrequently: true })!.drawImage(sheet, p.sx, p.sy, p.w, p.h, 0, 0, p.w, p.h);
+    }
+    sheet.close();
+  }
+}
+
 async function draw(tiles: LayoutTile[]): Promise<string | null> {
   const all = await (groups ??= json<Group[]>(ASSET_CONFIG_URL));
   const labels = new Map<string, { g: Group; image: Image_; i: number }>();
   for (const g of all) (g.images ?? []).forEach((image: Image_, i) => labels.set(image.label, { g, image, i }));
-  const files = new Map<string, Promise<HTMLImageElement>>();
-  const file = (src: string) => {
-    let got = files.get(src);
-    if (!got) {
-      files.set(src, got = new Promise((done, failed) => {
-        const img = new Image();
-        img.onload = () => done(img), img.onerror = () => failed(new Error(src));
-        img.src = `/${assetSrcPath(src)}`;
-      }));
-    }
-    return got;
-  };
-  const parts: { img: HTMLImageElement; sx: number; sy: number; w: number; h: number; x: number; y: number; filter: string }[] = [];
+  const parts: { src: string; img?: HTMLCanvasElement; sx: number; sy: number; w: number; h: number; x: number; y: number; filter: string }[] = [];
   // the far tiles first, and each pile from the ground up
   for (const t of [...tiles].sort((a, b) => b.x + b.y - (a.x + a.y))) {
     for (const item of t.items) {
@@ -74,26 +78,24 @@ async function draw(tiles: LayoutTile[]): Promise<string | null> {
       const [ax, ay] = cellAnchor(centre ? { cw: w, ch: h, centre } : { cw: w, ch: h }, 1, 1);
       const x = t.x + item.ox, y = t.y + item.oy;
       parts.push({
-        img: await file(assetImageSrc(g, image)), sx: at.col * w, sy: at.row * h, w, h, filter,
+        src: assetImageSrc(g, image), sx: at.col * w, sy: at.row * h, w, h, filter,
         x: (x - y) * SX * SHEET_SCALE - ax, y: (-(x + y) * SY - item.up * UP) * SHEET_SCALE - ay,
       });
     }
   }
   if (!parts.length) return null;
+  await cutParts(parts);
   const x0 = Math.min(...parts.map((p) => p.x)), y0 = Math.min(...parts.map((p) => p.y));
   const whole = document.createElement("canvas");
   whole.width = Math.ceil(Math.max(...parts.map((p) => p.x + p.w)) - x0), whole.height = Math.ceil(Math.max(...parts.map((p) => p.y + p.h)) - y0);
   const g = whole.getContext("2d", { willReadFrequently: true })!;
   for (const p of parts) {
-    let from: CanvasImageSource = p.img, sx = p.sx, sy = p.sy;
     // a tint of the config (`#h30_s80`): on its own cell, as the scene does
     if (p.filter) {
-      const own = Object.assign(document.createElement("canvas"), { width: p.w, height: p.h }), o = own.getContext("2d", { willReadFrequently: true })!;
-      o.drawImage(p.img, p.sx, p.sy, p.w, p.h, 0, 0, p.w, p.h);
-      const px = o.getImageData(0, 0, p.w, p.h);
-      if (applySufixFilter(px.data, sufixFilter(p.filter))) o.putImageData(px, 0, 0), from = own, sx = sy = 0;
+      const o = p.img!.getContext("2d", { willReadFrequently: true })!, px = o.getImageData(0, 0, p.w, p.h);
+      if (applySufixFilter(px.data, sufixFilter(p.filter))) o.putImageData(px, 0, 0);
     }
-    g.drawImage(from, sx, sy, p.w, p.h, p.x - x0, p.y - y0, p.w, p.h);
+    g.drawImage(p.img!, p.x - x0, p.y - y0);
   }
   // cut to what is drawn, in a square, standing on its bottom
   const data = g.getImageData(0, 0, whole.width, whole.height).data;
@@ -112,13 +114,17 @@ async function draw(tiles: LayoutTile[]): Promise<string | null> {
   return out.toDataURL();
 }
 
+let last: Promise<unknown> = Promise.resolve();
 /** The picture of a growing build, or null while it is made; `arrived` is told once. */
 export function growPicture(def: BuildDef, arrived: () => void): string | null {
   const g = def.grows!;
   if (!pictures.has(g.config)) {
     pictures.set(g.config, null);
     startLayout(def);
-    layouts.get(g.config)!.then(draw).then((url) => {
+    // one house after the other
+    const made = Promise.all([layouts.get(g.config)!, last.catch(() => {})]).then(([tiles]) => draw(tiles));
+    last = made;
+    made.then((url) => {
       pictures.set(g.config, url);
       arrived();
     }, (e) => console.warn("Building picture not made:", e));

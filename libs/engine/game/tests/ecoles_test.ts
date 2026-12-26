@@ -15,6 +15,8 @@ import { arbreRaw, arbreRules, harness } from "./arbre.ts";
 
 /** The rules: the hotte (5 tablets), a research of 2 colours, 6 small ones for the line, the ore of iron closed by `mines`. */
 const R = arbreRules((raw) => {
+  // the speed of the lessons alone: homes too far in age to help (dwellers_test.ts)
+  raw.builds.find((b: { id: string }) => b.id === "hut").dwellerAge = 9;
   raw.unlocks.push({ id: "duo", name: "Le duo", text: "", cost: [{ id: "tablet", n: 4 }, { id: "bark", n: 4 }], seconds: 3, effects: {} });
   raw.unlocks.push({ id: "gros", name: "Le gros", text: "", cost: [{ id: "tablet", n: 40 }], seconds: 3, effects: {} });
   for (let i = 1; i <= 6; i++) raw.unlocks.push({ id: `x${i}`, name: `Petit ${i}`, text: "", cost: [{ id: "bark", n: 1 }], seconds: 3, effects: {} });

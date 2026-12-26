@@ -1,4 +1,5 @@
 /** What the player asks from the screen: its buttons, its windows, and the places it sends the camera to. */
+import { monumentModel } from "@iso-engine/game/totem.ts";
 import type { Suggestion } from "@iso-engine/game/assistant.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
 import { tileOf } from "@iso-engine/game/roads.ts";
@@ -27,6 +28,14 @@ export class Asks {
         cancel: (index) => void this.play.act({ type: "cancel", index }),
         newGame: () => this.play.newGame(),
         build: (id) => this.play.hand.pickBuild(id),
+        remove: (id) => {
+          const p = this.play.session?.state.placed.find((q) => q.id === id);
+          if (p) this.play.hand.takeDown(p, true);
+        },
+        move: (id) => {
+          const { session, rules } = this.play, p = session?.state.placed.find((q) => q.id === id);
+          if (p && rules) this.play.hand.pickMove(id, monumentModel(session!.state, rules, p));
+        },
         path: () => this.play.hand.pickPath(),
         research: (unlock) => void this.play.act({ type: "research", unlock }),
         take: (id, item, n) => void this.play.act({ type: "take", id, item, n }),

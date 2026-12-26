@@ -8,14 +8,16 @@
  */
 import type { SceneItems, SceneMark, SceneThing } from "../../../../../../iso-game/protocol/scene.ts";
 import type { GameState, Rules } from "../../../../../../libs/engine/game/types.ts";
+import { courtStamp } from "../../../../../../libs/engine/game/courts.ts";
 import { footLift } from "./climb.ts";
+import { courtsOf } from "./courtSides.ts";
 import { polesOf, wiresOf } from "../../../../../../libs/engine/game/wires.ts";
 import { armThings, BeltGoods, beltThings } from "./belts.ts";
 import { liftDecks } from "./decks.ts";
 import { key, xy } from "./geo.ts";
 import { Gliders } from "./motion.ts";
 import { Movers } from "./movers.ts";
-import { deckBeyond, deckGround, type Earthworks, earthSides, familyOf, type Land, pathThings, type Ramp, rampsOf } from "./paths.ts";
+import { deckBeyond, deckGround, type Earthworks, earthSides, familyOf, type Land, pathThings, type Ramp, rampsOf, spillThings } from "./paths.ts";
 import { platformThings, type Tails } from "./platforms.ts";
 import { lineThings, TrainThings } from "./trains.ts";
 
@@ -95,14 +97,25 @@ export class NetworkScene {
     return this.madeWorks = new Map(Object.entries(earth).map(([k, to]) => [k, { from: natural.level(...xy(k)), to }]));
   }
 
-  update(s: GameState, rules: Rules, now: number): NetworkFrame {
+  private laidFrom: unknown[] = [];
+  private laidNow = "";
+  /** What is laid, in one text. Its lists are replaced and not changed (clone.ts): the same ones give the same text. */
+  private laidOf(s: GameState): string {
+    const from = [s.paths, s.age, s.bridges, s.placed.length, s.belts, s.earth, s.decks, s.canals, courtsOf(s)];
+    if (from.every((v, i) => v === this.laidFrom[i])) return this.laidNow;
+    this.laidFrom = from;
+    return this.laidNow = `${Object.entries(s.paths).join(";")}|${s.age}|${Object.keys(s.bridges).join()}|${s.placed.length}|${s.belts?.map((b) => `${b.tiles.length}/${b.under?.join() ?? ""}`).join()}|${this.idOf(s.earth)}|${Object.entries(s.decks ?? {}).join()}|${Object.keys(s.canals ?? {}).join()}|${courtStamp(s)}`;
+  }
+
+  /** `now`: the clock of the game (ms), which goes `speed` times as fast as the `real` one. */
+  update(s: GameState, rules: Rules, now: number, speed = 1, real = now): NetworkFrame {
+    this.gliders.pace(speed);
     const groups: Record<string, SceneThing[]> = {};
-    const paths = Object.entries(s.paths).join(";"), works = this.graded(s);
-    const laid = `${paths}|${s.age}|${Object.keys(s.bridges).join()}|${s.placed.length}|${s.belts?.map((b) => `${b.tiles.length}/${b.under?.join() ?? ""}`).join()}|${this.idOf(s.earth)}|${Object.entries(s.decks ?? {}).join()}|${Object.keys(s.canals ?? {}).join()}`;
+    const works = this.graded(s), laid = this.laidOf(s);
     if (laid !== this.laid) {
       this.laid = laid;
       this.ramps = rampsOf(s.paths, this.land, s.ramps);
-      groups["net:paths"] = [...liftDecks(pathThings(s, this.land, this.ramps), s.decks, (x, y) => deckBeyond(s, this.land, x, y)), ...beltThings(s, this.land), ...this.sides ? earthSides(works, this.land) : []];
+      groups["net:paths"] = [...liftDecks(pathThings(s, this.land, this.ramps), s.decks, (x, y) => deckBeyond(s, this.land, x, y)), ...spillThings(s, this.land), ...beltThings(s, this.land), ...this.sides ? earthSides(works, this.land) : []];
     }
     // stations, signals (red while a train holds them), poles and wires
     const held = s.rail?.trains.map((t) => `${Math.floor(t.at)}:${t.clear}`).join() ?? "";
@@ -117,6 +130,6 @@ export class NetworkScene {
     const moving = [...this.trains.things(s, this.ramps, this.line, now), ...this.movers.things(s, rules, now)];
     this.gliders.keep(moving.map((m) => m.id));
     groups["net:moving"] = moving;
-    return { groups, items: this.goods.update(s, now) };
+    return { groups, items: this.goods.update(s, real, speed) };
   }
 }

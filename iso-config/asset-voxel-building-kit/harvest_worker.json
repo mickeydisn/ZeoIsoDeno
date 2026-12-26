@@ -2,7 +2,7 @@
   "version": 1,
   "archetype": "harvest",
   "style": "lowpoly",
-  "description": "Age 1 growing harvest camp: one worker's place",
+  "description": "Age 1 growing harvest camp: a tile of decoration (baskets, drying rack, log pile)",
   "palette": {},
   "params": {
     "kind": "worker"

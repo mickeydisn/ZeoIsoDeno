@@ -278,7 +278,7 @@ export function path(v: number): Primitive[] {
 export const pad = (role: string, r: number): Primitive => cyl(role, r, 0.025, 0, 0, 0, 9);
 export const stool = (x: number, y: number): Primitive[] => [cyl("wTimber", 0.075, 0.03, x, y, 0.13, 8), ...[-0.04, 0.04].map((d) => box("woodDark", 0.025, 0.025, 0.13, x + d, y, 0))];
 export const mug = (x: number, y: number, z: number): Primitive[] => [cyl("clay", 0.028, 0.06, x, y, z, 7), cyl("linen", 0.022, 0.008, x, y, z + 0.06, 7)];
-/** A pole with a small pennant: what a worker's place was bought by is seen from far. */
+/** A pole with a small pennant: a square of decoration is seen from far. */
 const pennant = (x: number, y: number, h: number, cloth: string): Primitive[] => [
   box("woodDark", 0.035, 0.035, h, x, y, 0), box(cloth, 0.2, 0.02, 0.07, x + 0.11, y, h - 0.09), box(cloth, 0.11, 0.022, 0.05, x + 0.07, y, h - 0.14),
 ];
@@ -286,7 +286,7 @@ export const crate = (x: number, y: number, z: number, s: number, rz = 0): Primi
   box("plankPale", s, s, s * 0.8, x, y, z, rz), box("woodDark", s + 0.015, s + 0.015, 0.03, x, y, z + s * 0.8 - 0.03, rz), box("woodDark", s + 0.015, s + 0.015, 0.03, x, y, z + 0.02, rz),
 ];
 
-/** One worker's place: low things of the trades, no house; six of them. Cloths in the crafts' roof tints. */
+/** One worker's place: low things of the trades, no house (decoration); six of them. Cloths in the crafts' roof tints. */
 export function decor(n: number): Primitive[] {
   const tint = `roof_${["loom", "carpenter", "engraver", "ropewalk", "kiln", "loom"][n]}`;
   const out: Primitive[] = [pad(n % 2 ? "plankB" : "stoneMid", 0.46)];
@@ -367,7 +367,7 @@ function well(): Primitive[] {
 export function craftCell(params: ParamTree, shape: TileShape, ctx: KitContext, v: number, rng: Rng): Primitive[] {
   const kind = String(params.kind);
   if (kind === "path") return path(v);
-  // no house on the single tiles: the start's well, the workers' things (three by the door shape, three without)
+  // no house on the single tiles: the start's well, the decoration (three by the door shape, three without)
   if (kind === "worker") return decor(v + (shape.sides.includes("door") ? 3 : 0));
   if (kind === "base") return well();
   return houseCell(params, shape, ctx, v, {

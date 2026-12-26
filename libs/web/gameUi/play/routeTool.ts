@@ -27,6 +27,8 @@ export class RouteTool implements RouteHand {
   /** By default the trail follows the mouse. R: the game draws a bend, R again: the other bend. Shift held: a straight line. */
   bend: "hand" | "one" | "other" = "hand";
   straight = false;
+  /** A page's "Effacer" switch: the left button takes off, as the right one does. */
+  erasing = false;
   /** The kind of path the tool lays. */
   private kind: PathKind = "earth";
   /** Le dernier tracé calculé (pour le poser au relâchement) et sa clé. */
@@ -79,9 +81,9 @@ export class RouteTool implements RouteHand {
 
   /** The button goes down on `tile`; the right one during a stroke undoes it. */
   start(button: number, tile: Point | null): void {
-    if (this.stroke?.on && button === 2) return this.cancel();
+    if (this.stroke && (this.stroke.on || this.erasing) && button === 2) return this.cancel();
     if (!tile) return;
-    this.stroke = { on: button === 0, start: tile, trail: [tile] };
+    this.stroke = { on: button === 0 && !this.erasing, start: tile, trail: [tile] };
   }
 
   /** R: by hand, a bend, the other bend. */
@@ -146,6 +148,7 @@ export class RouteTool implements RouteHand {
       this.plan = { route: null, erase: [], key: "" };
       this.scene.draw.route(null);
       this.scene.draw.squares(tile ? [tile] : [], GOLD);
+      if (this.erasing) return hud.tip(tile ? { name: "Effacer", gives: "Tiens le clic et glisse sur le chemin", hint: "", far: false, item: null } : null, mx, my);
       const def = rules.settings.pathKinds[this.kind]!;
       const each = def.item ? [{ id: def.item, n: def.n ?? 0 }, ...(def.also ?? [])] : [];
       const cost = each.length ? each.map((e) => say(rules, "ui_path_each", { n: e.n, item: nameOf(rules, e.id) })).join(" · ") : say(rules, "ui_path_free");

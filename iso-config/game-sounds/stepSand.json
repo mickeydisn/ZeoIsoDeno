@@ -5,6 +5,76 @@
  "recipe": {
   "format": 1,
   "id": "stepSand",
+  "nom": "Pas dans le sable",
+  "cat": "Jeu 3",
+  "duree": 0.36,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1150,
+     "q": 0.6,
+     "balaye": -0.6,
+     "largeur": 0
+    },
+    "att": 0.028,
+    "dec": 0.07
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bas",
+     "freq": 500,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "att": 0.01,
+    "dec": 0.04,
+    "gain": -7
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1500,
+     "q": 0.7,
+     "balaye": -0.5,
+     "largeur": 0
+    },
+    "att": 0.03,
+    "dec": 0.06,
+    "debut": 0.085,
+    "gain": -5
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 120,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "stepSand",
   "nom": "Pas sur le sable",
   "cat": "Jeu 2",
   "duree": 0.3,
@@ -17,7 +87,7 @@
      "poids": 0.2,
      "claque": 0,
      "corps": 300,
-     "chute": 1.0
+     "chute": 1
     },
     "gain": -8
    },
@@ -62,38 +132,6 @@
    }
   ]
  },
- "before": {
-  "format": 1,
-  "id": "pas-sable",
-  "nom": "Pas sur le sable",
-  "cat": "ZeoIso",
-  "duree": 0.3,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "bruit",
-    "p": {
-     "couleur": "rose",
-     "type": "bande",
-     "freq": 2400,
-     "q": 0.7,
-     "balaye": -1
-    },
-    "att": 0.02,
-    "dec": 0.08
-   },
-   {
-    "gen": "grains",
-    "p": {
-     "genre": "clic",
-     "densite": 200,
-     "freq": 3200,
-     "taille": 1,
-     "finir": 1
-    },
-    "dec": 0.05,
-    "gain": -12
-   }
-  ]
- }
+ "round": 3,
+ "gain": -1.5
 }

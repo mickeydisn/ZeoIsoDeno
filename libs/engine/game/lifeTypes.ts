@@ -2,7 +2,7 @@
  * The types of the "life" systems: difficulty, weather, night, needs, ghosts and haulers,
  * prefabs and saved quarter plans. `types.ts` adds them to Rules, GameState, Action and GameEvent.
  */
-import type { PathKind, Point, Stack } from "./types.ts";
+import type { PathKind, Point, Stack, Rise } from "./types.ts";
 
 export type DifficultyId = "easy" | "normal" | "hard" | "expert";
 
@@ -53,6 +53,44 @@ export interface LifeSettings {
   nearRadius?: number;
 }
 
+/** What people do at a decoration. */
+export type SeatUse = "sit" | "eat" | "drink" | "chat" | "rest" | "warm";
+export const SEAT_USES: readonly SeatUse[] = ["sit", "eat", "drink", "chat", "rest", "warm"];
+/** A thing people come to: how many at once, and what they do there. */
+export interface Seats {
+  n: number;
+  does: SeatUse[];
+}
+
+/** The day of one inhabitant (dailyLife.ts). */
+export interface CitizenDay {
+  /** The building it is at, or last was: the ways start from there. */
+  at?: number;
+  /** The seat it holds (phases `toSeat` and `seat`): the building, its place in the list, where it sits, what it does. */
+  seat?: { id: number; spot: string; i: number; use: SeatUse; x: number; y: number };
+  /** The piece of food in its hands. */
+  food?: string;
+  /** The day it last ate, and what it ate lately (the last one first). */
+  ate?: number;
+  last?: string[];
+  /** Looked for food today and found none. */
+  hungry?: true;
+  /** Ate beside this building: no free seat near it. */
+  stood?: number;
+  /** Sat at a decoration for its last meal. */
+  cosy?: true;
+  /** Not before this game time: the next look for a meal or a seat. */
+  next?: number;
+  /** The evening it last went out. */
+  eve?: number;
+  /** The night it went to bed (or stayed up for), when it lay down, when it gets up. */
+  night?: number;
+  bed?: number;
+  wake?: number;
+  /** How well it slept, 0 to 1 (absent: well). */
+  rest?: number;
+}
+
 export interface Needs {
   food: number;
   sleep: number;
@@ -100,6 +138,11 @@ export type LifeAction =
 export type LifeEvent =
   /** A citizen left the village: `why` is a text code. */
   | { type: "citizenLeft"; id: number; why: string }
+  /** It has another home / none any more (homes.ts). */
+  | { type: "citizenMoved"; id: number; home: number }
+  | { type: "homeless"; id: number }
+  /** The last fire was taken down: nobody comes any more. */
+  | { type: "lastFire" }
   /** A builder took pieces from a reserve / brought them to a site. */
   | { type: "hauled"; id: number; site: number; item: string; n: number };
 
@@ -144,5 +187,7 @@ export interface LifeState {
 /** Fields a building gets: the pieces still to bring to a ghost site, the cost factor paid. */
 export interface LifePlaced {
   due?: Stack[];
+  /** An improvement ordered, waiting for its materials (rise.ts). */
+  rise?: Rise;
   costFactor?: number;
 }

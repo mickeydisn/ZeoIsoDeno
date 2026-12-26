@@ -1,0 +1,39 @@
+/**
+ * What the growing works of age 4 may grow: the models of voxelBuilding/kits/crafts4.ts, of the same size, laid out by
+ * research.ts as the homes and the research are. The trades of the ages before stand in it too, two tiles by two, made
+ * of the tiles they already have (3d-craft1_* to 3d-craft3_*): no picture more. Pure.
+ */
+import type { Family, SiteKind } from "./researchKinds.ts";
+
+export interface CraftKind extends SiteKind {
+  /** The single building whose work, or whose boost, it does (builds of game-rules). */
+  work?: string;
+  /** An older trade: the 3D kit whose corners draw it, and the one of its signed corner. */
+  kit?: string;
+  sign?: string;
+  gives: "work" | "boost" | "hall" | "seats" | "thing";
+}
+const old = (age: number, work: string, name: string, sign = true): CraftKind => ({ age, w: 2, d: 2, tall: age === 3 ? 3 : 2, gives: "work", work, kit: `craft${age}_${name}`, ...(sign ? { sign: `craft${age}_${name}_sign` } : {}) });
+
+export const CRAFT_KINDS: Readonly<Record<string, CraftKind>> = {
+  hall4: { age: 4, w: 3, d: 3, tall: 2, how: "hall", join: "works", gives: "hall" },
+  paper4: { age: 4, w: 4, d: 3, tall: 2.5, how: "lean", joint: 0.5, gives: "work", work: "papermill" },
+  book4: { age: 4, w: 3, d: 3, tall: 2.5, how: "lean", joint: -0.55, gives: "work", work: "bindery" },
+  sand4: { age: 4, w: 3, d: 3, tall: 1.5, gives: "work", work: "sandwasher" },
+  salt4: { age: 4, w: 4, d: 3, tall: 2, how: "lean", joint: -1.4, gives: "work", work: "saltworks" },
+  cone4: { age: 4, w: 4, d: 4, tall: 4, gives: "work", work: "glassworks" },
+  steel4: { age: 4, w: 4, d: 4, tall: 4, gives: "work", work: "steelworks" },
+  mill4: { age: 4, w: 3, d: 3, tall: 5, gives: "boost", work: "windmill" },
+  canteen4: { age: 4, w: 2, d: 2, tall: 1, gives: "seats" },
+  crane4: { age: 4, w: 2, d: 2, tall: 1.5, gives: "thing" },
+  thing4: { age: 4, w: 1, d: 1, tall: 1, how: "thing", gives: "thing" },
+  smelter3: old(3, "smelter_copper", "smelter"), alchemist3: old(3, "scriptorium", "alchemist"), forge3: old(3, "forge", "forge"), framer3: old(3, "framer", "framer"), bakery3: old(3, "bakery", "bakery"),
+  carpenter2: old(2, "carpenter", "carpenter"), ropewalk2: old(2, "ropewalk", "ropewalk"), stonecutter2: old(2, "stonecutter", "stonecutter"), engraver2: old(2, "engraver", "engraver"), loom2: old(2, "loom", "loom"), kiln2: old(2, "kiln", "kiln"), grinder2: old(2, "grinder", "grinder"), tarpit2: old(2, "tarpit", "tarpit"), smelter2: old(2, "smelter_iron", "smelter"),
+  slab1: old(1, "slab", "slab", false), hearth1: old(1, "hearth", "hearth", false),
+};
+/** The shared ground each one starts with, five tiles by five. */
+export const CRAFT_COURT: Readonly<Record<number, string>> = { 4: "works" };
+export const CRAFTS: Family = { kinds: CRAFT_KINDS, courts: CRAFT_COURT, manners: { row: 5, trees: 0.62, varied: true, winding: true, bends: true, lean: 6, trails: true } };
+
+/** The four tiles of an older trade in reading order: the piece of its kit and its turn; the signed corner stands behind. */
+export const OLD_TILES: readonly { piece: string; turn: number; sign?: true }[] = [{ piece: "corner", turn: 1 }, { piece: "corner-door", turn: 2 }, { piece: "corner", turn: 0 }, { piece: "corner", turn: 3, sign: true }];

@@ -166,7 +166,7 @@ Deno.test("arbre : cour_artisans holds the researches it asks for, with no link 
   const u = rules.unlocks.find((x) => x.id === "cour_artisans")!;
   const lay = layoutTree(rules);
   const inside = lay.nodes.filter((n) => n.frame === u.id);
-  assertEquals(inside.filter((n) => !n.build && n.id !== u.id).map((n) => n.id).sort(), ["bas_fourneau", "fosse_goudron", "four_briques", "tissage"]);
+  assertEquals(inside.filter((n) => !n.build && n.id !== u.id).map((n) => n.id).sort(), ["bas_fourneau", "fosse_goudron", "four_briques", "sentier_dame", "tissage"]);
   assertEquals(inside.filter((n) => n.build).map((n) => n.build), ["carpenter", "ropewalk", "stonecutter", "engraver"]);
   assertEquals(inside.find((n) => n.id === "four_briques")!.opens!.length, 2);
   // what they come after stands outside, each tied to the one inside
@@ -270,13 +270,18 @@ Deno.test("arbre : three zones in an age: harvest on top, frames side by side, t
   }
   const yard = lay.frames.find((f) => f.id === "cour_artisans")!;
   for (const id of ["charbon", "terre_cuite", "mines", "goudron", "peche"]) assert(at(id).row < yard.row, id);
-  for (const id of ["jardins"]) assert(at(id).col >= lay.others.find((o) => o.age === 2)!.col, id);
+  for (const id of ["graines"]) assert(at(id).row < yard.row, id);
+  // the ground tools are upgrades: in no frame, at the right of their age
+  for (const id of ["grands_gestes", "jardins", "paysagistes"]) {
+    const n = at(id);
+    assert(!n.frame && n.col >= lay.others.find((o) => o.age === n.age)!.col, id);
+  }
   // age 3: the harvest over the three frames, the upgrades and lone buildings at their right
   const three = lay.frames.filter((f) => f.age === 3);
-  assertEquals(three.map((f) => f.id).sort(), ["maconnerie", "manufacture", "pan_de_bois"]);
+  assertEquals(three.map((f) => f.id).sort(), ["grand_scriptorium", "maconnerie", "manufacture", "pan_de_bois"]);
   for (const id of ["cuivre", "cueillette_ble"]) assert(at(id).row < three[0].row && !at(id).frame, id);
   const beside = lay.others.find((o) => o.age === 3)!;
-  for (const id of ["beffroi", "route_pavee", "grand_sac"]) assert(at(id).col >= beside.col, id);
+  for (const id of ["beffroi", "roue_eau"]) assert(at(id).col >= beside.col, id);
 });
 
 Deno.test("arbre : what a big building asks for (real rules)", () => {
@@ -285,15 +290,20 @@ Deno.test("arbre : what a big building asks for (real rules)", () => {
   assertEquals(ids("camp_recolte"), ["gatherer", "stonepicker", "fibrepicker", "rootpicker", "hunter", "trapper", "flaxpicker"]);
   assertEquals(ids("camp_artisans"), ["slab", "hearth", "school"]);
   assertEquals(ids("cour_artisans"), ["carpenter", "ropewalk", "stonecutter", "engraver", "loom", "kiln", "grinder", "tarpit", "smelter_iron"]);
-  assertEquals([ids("maconnerie"), ids("pan_de_bois")], [["warehouse"], ["timberhouse"]]);
+  // these name no single building: their pieces wait for their own researches
+  assertEquals([ids("maconnerie"), ids("pan_de_bois")], [[], []]);
   assertEquals(ids("manufacture").length, 5);
-  assertEquals([ids("charpente"), box("charpente").needs.map((u) => u.id)], [["cabane_a"], ["grande_cabane", "toits_goudron", "halle"]]);
+  assertEquals([ids("charpente"), box("charpente").needs, box("charpente").group.map((u) => u.id)], [["cabane_a"], [], ["grande_cabane", "toits_goudron", "halle"]]);
   // the frames hold the researches they need, with no link to the big one
   const lay = layoutTree(rules), inside = (id: string) => lay.nodes.filter((n) => n.frame === id && !n.build && n.id !== id).map((n) => n.id).sort();
   assertEquals(inside("ferme"), ["cuisson", "elevage", "fumage", "semailles"]);
   assertEquals(inside("charpente"), ["grande_cabane", "halle", "toits_goudron"]);
   assertEquals([inside("depot"), inside("greniers")], [["hotte", "pont"], ["brouette", "grenier", "lampes", "outils_fer"]]);
   assertEquals(lay.links.filter((l) => l.to === "ferme" || l.to === "charpente"), []);
+  // the two houses of age 3, each with its improvements; a research stands in one frame only
+  assertEquals(inside("pan_de_bois"), ["batisseurs", "colombages", "plan_quartier", "route_pavee"]);
+  assertEquals(inside("maconnerie"), ["charrette", "entrepot", "grand_sac", "pont_pierre"]);
+  for (const id of ["charrette", "pont_pierre"]) assert(lay.links.some((l) => l.from === "route_pavee" && l.to === id), id);
   const loom = box("cour_artisans").parts[4];
   assert(partWait({ ...newGame(rules), age: 2 }, loom).includes("recherche"));
   assertEquals(partWait({ ...newGame(rules), age: 2, unlocks: ["tissage"] }, loom), "");
@@ -328,7 +338,7 @@ Deno.test("cartes : découverte, en cours, possible, bloquée, avec la raison et
   st = cardStatus(run, rules, hotte, say_);
   assertEquals(st.kind, "running");
   assert(st.progress > 0.4 && st.progress < 0.5, String(st.progress)); // (2 + 0,25) / 5 : acc est la part de la leçon en cours
-  const cuisson = rules.unlocks.find((u) => u.id === "camp_artisans")!; // of age 1, as the hotte
+  const cuisson = rules.unlocks.find((u) => u.id === "camp_recolte")!; // of age 1, as the hotte
   const other = cardStatus(run, rules, cuisson, say_);
   assertEquals([other.kind, other.canStart], ["possible", true]);
   assertEquals(cardStatus({ ...s, kept: { hotte: { tablet: 2 } } }, rules, hotte, say_).missing, [{ id: "tablet", n: 3 }]);
@@ -347,7 +357,7 @@ Deno.test("cartes : ce qu'elle débloque, et ce qu'elle ouvre ensuite", () => {
   // (les effets neufs « ores », « fed », « houses »... sont montrés tels quels par unlockedBy : à rédiger côté fenêtre)
   assertEquals(unlockedBy(rules, find("mines")).slice(0, names.length), names);
   assert(unlockedBy(rules, find("hotte")).join().includes("16 cases"));
-  assertEquals(opensNext(rules, "hotte").map((u) => u.id).sort(), ["brouette", "depot", "grands_gestes", "pont"]);
+  assertEquals(opensNext(rules, "hotte").map((u) => u.id).sort(), ["brouette", "grands_gestes", "pont"]);
   // un effet inconnu est montré quand même
   assert(unlockedBy(rules, { ...find("hotte"), effects: { vol: 3 } as never }).includes("vol : 3"));
 });

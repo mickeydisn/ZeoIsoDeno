@@ -1,5 +1,9 @@
 /// <reference lib="dom" />
-/** The head tabs of a game: big icons with one word. A tab comes when the player needs it, with a dot until it is opened once. */
+/**
+ * The head tabs of a game: big icons with one word. A tab comes when the player needs it, with a dot until it is opened once.
+ * One rule (kept by IsoHud): a tab is a bar at the bottom or a window, and only one of them is open at a time. Opening one
+ * closes the others and puts away the tool of another bar; a click on the open one closes it; its key does the same.
+ */
 import { h } from "../../../../../../libs/web/dom.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { icon, type IconName } from "../icons.ts";
@@ -8,30 +12,32 @@ export interface TabDef {
   id: string;
   label: string;
   icon: IconName;
+  /** It opens this window (a dialog of frames.ts, or "research"); none: its bar at the bottom. */
+  window?: string;
 }
 
 export class Tabs {
   readonly root = h("nav", { class: "i2-tabs", attrs: { "aria-label": "Menu du jeu" } });
+  /** The tab whose bar or window is open. */
   active: string | null = null;
   private shown: string[] | null = null;
   private fresh = new Set<string>();
 
-  constructor(private defs: TabDef[], private pick: (id: string | null) => void) {
+  constructor(private defs: TabDef[], pick: (id: string) => void) {
     this.root.addEventListener("click", (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]");
       if (!b) return;
-      const id = b.dataset.tab!;
-      this.select(this.active === id ? null : id);
+      pick(b.dataset.tab!);
       b.blur();
     });
   }
 
-  select(id: string | null): void {
-    if (id && !this.shown?.includes(id)) return;
+  /** Which tab is lit, whatever opened its bar or window. */
+  light(id: string | null): void {
+    if (id === this.active) return;
     this.active = id;
     if (id) this.fresh.delete(id);
     this.draw();
-    this.pick(id);
   }
 
   /** The tabs open now; those that come during the game get a dot. */
@@ -39,7 +45,6 @@ export class Tabs {
     if (this.shown && open.join() === this.shown.join()) return;
     if (this.shown) for (const id of open) if (!this.shown.includes(id)) this.fresh.add(id);
     this.shown = open;
-    if (this.active && !open.includes(this.active)) this.select(null);
     this.draw();
   }
 
@@ -54,11 +59,10 @@ export const TAB_DEFS: TabDef[] = [
   { id: "build", label: "Bâtir", icon: "build" },
   { id: "path", label: "Chemins", icon: "path" },
   { id: "ground", label: "Terrain", icon: "terrain" },
-  { id: "bag", label: "Sac", icon: "bag" },
-  { id: "know", label: "Savoir", icon: "know" },
-  { id: "quest", label: "Quêtes", icon: "quest" },
-  { id: "town", label: "Ville", icon: "town" },
-  { id: "map", label: "Carte", icon: "map" },
+  { id: "bag", label: "Sac", icon: "bag", window: "bag" },
+  { id: "know", label: "Savoir", icon: "know", window: "research" },
+  { id: "town", label: "Ville", icon: "town", window: "city" },
+  { id: "map", label: "Carte", icon: "map", window: "map" },
   { id: "view", label: "Réglages", icon: "gear" },
 ];
 
@@ -69,7 +73,8 @@ export function openTabs(s: GameState, rules: Rules, map: boolean): string[] {
     path: later || works || Object.keys(s.paths).length > 0,
     know: later || s.unlocks.length > 0 || !!s.research,
     town: later || s.citizens.length > 0,
-    ground: rules.items.some((i) => i.ground && s.tools.includes(i.id)),
+    // a tool of the ground, or a research about them: the bar then says what to make
+    ground: rules.items.some((i) => i.ground && s.tools.includes(i.id)) || rules.unlocks.some((u) => u.effects.brush && s.unlocks.includes(u.id)),
     map,
   };
   return TAB_DEFS.map((t) => t.id).filter((id) => open[id] ?? true);

@@ -3,6 +3,7 @@
 import { h } from "../../../../../../libs/web/dom.ts";
 import { icon } from "../icons.ts";
 import type { StripView } from "../types.ts";
+import { busy, morph } from "./steady.ts";
 
 export interface StripDef {
   id: string;
@@ -23,7 +24,6 @@ export class Strip {
   private def: StripDef | null = null;
   private view: StripView | null = null;
   private stamp = "";
-  private held = false;
 
   constructor() {
     for (const a of this.arrows) a.replaceChildren(h("b", {}, a.classList.contains("left") ? "‹" : "›"));
@@ -33,9 +33,6 @@ export class Strip {
       e.preventDefault();
     }, { passive: false });
     new ResizeObserver(() => this.fades()).observe(this.line);
-    // a redraw between the press and the release would lose the click
-    this.root.addEventListener("pointerdown", () => (this.held = true));
-    for (const up of ["pointerup", "pointercancel", "blur"]) globalThis.addEventListener(up, () => setTimeout(() => (this.held = false)));
   }
 
   show(def: StripDef | null): void {
@@ -44,26 +41,26 @@ export class Strip {
     this.root.hidden = !def;
     this.root.dataset.strip = def?.id ?? "";
     this.stamp = "";
-    this.held = false;
-    if (other) this.line.scrollLeft = 0;
+    if (other) this.line.replaceChildren(), this.lead.replaceChildren(), this.line.scrollLeft = 0;
     if (this.view) this.render(this.view);
   }
 
   render(v: StripView): void {
     this.view = v;
-    if (!this.def || this.held) return;
-    const stamp = JSON.stringify([v.tool, this.def.stamp(v)]);
-    if (stamp === this.stamp) return;
+    if (!this.def) return;
+    // not while it is pressed or slid; a stamp emptied (a click in it) is drawn at once
+    const held = busy(this.root), stamp = JSON.stringify([v.tool, this.def.stamp(v)]);
+    if (stamp === this.stamp || this.stamp && held) return;
     this.stamp = stamp;
     const again = () => {
       this.stamp = "";
-      this.held = false;
       if (this.view) this.render(this.view);
     };
     const at = this.line.scrollLeft, field = this.lead.querySelector("input"), typing = document.activeElement === field && field;
-    this.lead.replaceChildren(...kept(this.def.lead?.(v, again) ?? []));
-    this.line.replaceChildren(...kept(this.def.body(v, again)));
-    this.line.scrollLeft = at;
+    morph(this.lead, kept(this.def.lead?.(v, again) ?? []));
+    morph(this.line, kept(this.def.body(v, again)));
+    // written only when it moved: writing it stops a slide
+    if (this.line.scrollLeft !== at) this.line.scrollLeft = at;
     if (typing) this.lead.querySelector("input")?.focus({ preventScroll: true });
     this.fades();
   }

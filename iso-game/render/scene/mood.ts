@@ -50,6 +50,7 @@ export class MoodPass {
   private unknown(ctx: Ctx, screen: SceneScreen, e: Explored): void {
     const key = `${e.cx},${e.cy},${e.n},${e.size},${e.areas}`;
     if (key !== this.cloudsOf) this.cloudsOf = key, this.makeClouds(e);
+    if (allKnown(screen, e)) return;
     const x = e.cx * e.size, y = e.cy * e.size, side = e.n * e.size, { clouds } = this, q = screen.zoom * HAZE;
     const left = screen.x(x, y + side) - EDGE * q, top = screen.y(x + side, y + side, screen.view.z) - EDGE * q;
     const right = left + clouds.width * q, bottom = top + clouds.height * q;
@@ -123,6 +124,27 @@ export class MoodPass {
     }
     return s;
   }
+}
+
+/** Px at zoom 1 the soft edge of the clouds goes over a known area. */
+const SOFT_EDGE = 140;
+
+/** Is no cloud on the screen, its soft edge neither? Then the picture of the clouds, as large as the canvas, is not drawn. */
+export function allKnown(screen: SceneScreen, e: Explored): boolean {
+  const soft = SOFT_EDGE * screen.zoom, { z } = screen.view, x0 = e.cx * e.size, y0 = e.cy * e.size, side = e.n * e.size;
+  // the map of the known areas is a diamond: the four corners of the screen must be in it
+  const flat = (sx: number, sy: number): [number, number] => {
+    const a = (sx - screen.x(0, 0)) / (SX * screen.zoom), b = (screen.y(0, 0, z) - sy) / (SY * screen.zoom);
+    return [(a + b) / 2, (b - a) / 2];
+  };
+  const corners = [flat(-soft, -soft), flat(screen.w + soft, -soft), flat(-soft, screen.h + soft), flat(screen.w + soft, screen.h + soft)];
+  if (corners.some(([x, y]) => x < x0 || y < y0 || x > x0 + side || y > y0 + side)) return false;
+  for (let k = 0; k < e.areas.length; k++) {
+    if (e.areas[k] === "1") continue;
+    const x = x0 + Math.floor(k / e.n) * e.size, y = y0 + k % e.n * e.size;
+    if (screen.x(x + e.size, y) > -soft && screen.x(x, y + e.size) < screen.w + soft && screen.y(x, y, z) > -soft && screen.y(x + e.size, y + e.size, z) < screen.h + soft) return false;
+  }
+  return true;
 }
 
 /** What the scene is multiplied by, 0..255 each. */

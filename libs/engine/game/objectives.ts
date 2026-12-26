@@ -12,9 +12,9 @@ import { crosses } from "./viaduct.ts";
 import type { Ctx } from "./ctx.ts";
 import { createRng } from "../core/rng.ts";
 import { ageOf, missingBuilds } from "./research.ts";
-import { objectiveOf, orderOf, unlockOf } from "./rules.ts";
+import { objectiveOf, orderOf, standsAs, unlockOf } from "./rules.ts";
 import { perMinute } from "./stats.ts";
-import { OBJECTIVE_LINES, type Condition, type GameState, type ObjectiveDef, type OrderDef, type Rules } from "./types.ts";
+import { OBJECTIVE_LINES, type Condition, type GameState, type ObjectiveDef, type OrderDef, type Placed, type Rules } from "./types.ts";
 
 /**
  * Whether what a recipe makes was already spent in another one: the capsule gives some (the rope of the axe), so a
@@ -27,16 +27,20 @@ function usedUp(id: string, s: GameState, rules: Rules): boolean {
 
 /** How far a condition is: `have` out of `need`, in the unit of the condition. */
 export function progressOf(cond: Condition, s: GameState, rules: Rules): { have: number; need: number } {
-  const built = (id: string) => s.placed.filter((p) => p.build === id && p.built).length;
+  const built = (id: string) => s.placed.filter((p) => standsAs(rules, p.build, id) && p.built).length;
+  // a place of knowledge: the school of before counts as well as the research buildings
+  const school = (p: Placed) => p.built && !!rules.builds.find((b) => b.id === p.build)?.school, learns = "build" in cond && !!rules.builds.find((b) => b.id === cond.build)?.archive;
   switch (cond.type) {
     case "produced":
       return { have: s.stats.produced[cond.item] ?? 0, need: cond.n };
     case "crafted":
       return { have: usedUp(cond.recipe, s, rules) ? cond.n : s.stats.crafted[cond.recipe] ?? 0, need: cond.n };
     case "built":
+      if (learns) return { have: s.placed.filter((p) => p.built && (rules.builds.find((b) => b.id === p.build)?.archive || (school(p) && !p.part))).length, need: cond.n };
       return { have: built(cond.build), need: cond.n };
     case "grown": {
-      const units = s.placed.filter((p) => p.build === cond.build).map((p) => (p.grow?.done ?? []).reduce((n, d) => n + (!cond.kind || d.kind === cond.kind ? d.n : 0), 0));
+      if (learns) return { have: s.placed.reduce((n, p) => n + (school(p) ? p.part?.n ?? 1 : 0), 0), need: cond.n };
+      const units = s.placed.filter((p) => standsAs(rules, p.build, cond.build)).map((p) => (p.grow?.done ?? []).reduce((n, d) => n + (!cond.kind || d.kind === cond.kind ? d.n : 0), 0));
       return { have: Math.max(0, ...units), need: cond.n };
     }
     case "stage": {

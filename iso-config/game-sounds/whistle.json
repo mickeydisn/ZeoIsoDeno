@@ -1,7 +1,92 @@
 {
  "level": "machine",
  "variants": 3,
+ "vary": false,
  "recipe": {
+  "format": 1,
+  "id": "sifflet-train",
+  "nom": "Sifflet du train",
+  "cat": "Jeu 3",
+  "duree": 1.8,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "triangle",
+     "freq": 523
+    },
+    "debut": 0,
+    "duree": 1.1,
+    "att": 0.1,
+    "dec": 0.6,
+    "fin": 0.3,
+    "gain": 0
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "triangle",
+     "freq": 622
+    },
+    "debut": 0.012,
+    "duree": 1.1,
+    "att": 0.1,
+    "dec": 0.6,
+    "fin": 0.3,
+    "gain": -2
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "triangle",
+     "freq": 740
+    },
+    "debut": 0.024,
+    "duree": 1.1,
+    "att": 0.1,
+    "dec": 0.6,
+    "fin": 0.3,
+    "gain": -4
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1300,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "duree": 1.1,
+    "att": 0.05,
+    "dec": 0.5,
+    "fin": 0.3,
+    "gain": -9
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 2600,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.25,
+     "duree": 2,
+     "taille": 0.8,
+     "sombre": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "sifflet-train",
   "nom": "Sifflet de locomotive",
@@ -15,7 +100,7 @@
      "forme": "triangle",
      "freq": 523
     },
-    "debut": 0.0,
+    "debut": 0,
     "duree": 0.75,
     "att": 0.07,
     "dec": 0.35,
@@ -95,5 +180,7 @@
     }
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": 0
 }

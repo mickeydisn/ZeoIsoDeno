@@ -113,7 +113,7 @@ Lines added and removed since your first commit. The new files are not listed he
 
 - `deno task build:player` (`--zip`) writes `dist-player/`: this page without editors or server (`tools/build-player.ts`,
   the adapter in `player/`). Hosting: `apps/home/.agent/doc/hosting.md`. Trials: `essai/joueur.ts`, `essai/grande-ville.ts`.
-- Placing: eye on the ground (water, slope, rocks refuse) and a warning when no path is near (`libs/engine/game/placeAdvice.ts`).
+- Placing: eye on the ground (water and slope refuse; rocks and trees are destroyed, `clearing.ts`) and a warning when no path is near (`libs/engine/game/placeAdvice.ts`).
   Key N on a building takes the same one in hand; once placed, the path to it draws itself (`libs/web/gameUi/build/extend.ts`).
 - The wall, bench, fountain and lamp change model along the ages (`libs/web/gameUi/build/eraLook.ts`); a placed one keeps
   the age it was built in (`Placed.age`). Paved paths are dark asphalt from age 9. The 2D page keeps the player's place.

@@ -29,8 +29,9 @@ export function loadFactor(s: GameState, rules: Rules, route: readonly Point[] |
   if (loads === undefined) LOADS.set(rules, loads = Object.values(rules.settings.pathKinds).some((k) => (k.load ?? 1) > 1));
   if (!loads) return 1;
   let best = 0;
-  // the ends are the middles of the buildings: only the tiles between them count
-  for (const p of route?.slice(1, -1) ?? []) {
+  // the ends, inside the two buildings (their middles, their courts), do not count: only what is between the paths
+  const on = (p: Point) => !!s.paths[tileKey(p.x, p.y)], all = route ?? [];
+  for (const p of all.slice(Math.max(0, all.findIndex(on)), all.findLastIndex(on) + 1)) {
     const v = s.paths[tileKey(p.x, p.y)];
     const load = v ? rules.settings.pathKinds[kindOf(v)].load ?? 1 : 1;
     best = best ? Math.min(best, load) : load;

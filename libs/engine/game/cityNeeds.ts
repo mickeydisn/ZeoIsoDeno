@@ -1,9 +1,11 @@
 /** What each kind of inhabitant asks for. A lack punishes nobody: the bonus of that kind simply sleeps. Pure. */
-import { FOUNTAINS, type Kind, KIND_OF_HOME, LAMPS, PARKS } from "./cityRules.ts";
+import { FOUNTAINS, type Kind, LAMPS, PARKS } from "./cityRules.ts";
 import { tileKey } from "./graph.ts";
 import { count } from "./inventory.ts";
 import { amountOf } from "./walking.ts";
-import type { GameState, Placed, Rules } from "./types.ts";
+import { buildOf } from "./rules.ts";
+import type { SeatUse } from "./lifeTypes.ts";
+import type { BuildDef, GameState, Placed, Rules } from "./types.ts";
 
 /** Pieces of `item` in the bag and in every reserve. */
 export function inReserve(s: GameState, rules: Rules, item: string): number {
@@ -13,13 +15,20 @@ export function inReserve(s: GameState, rules: Rules, item: string): number {
 
 export const hasBuilt = (s: GameState, ids: string[]) => s.placed.some((p) => p.built && ids.includes(p.build));
 
-export const kindOfHome = (build: string): Kind => KIND_OF_HOME[build] ?? "villager";
+/** Something built whose rules pass this test, a part of a composed building too. */
+const hasSuch = (s: GameState, rules: Rules, test: (b: BuildDef) => boolean) => {
+  const ids = rules.builds.filter(test).map((b) => b.id);
+  return hasBuilt(s, ids);
+};
 
-/** The citizens of each kind, by the home they live in. */
+/** People can drink, or rest, at a decoration grown inside a composed building (a court with its trees, a garden). */
+const hasSeat = (s: GameState, rules: Rules, use: SeatUse) =>
+  s.placed.some((p) => p.built && p.grow?.done.some((u) => u.n > 0 && buildOf(rules, p.build)?.grows?.kinds.find((k) => k.id === u.kind)?.seats?.does.includes(use)));
+
+/** The citizens of each kind, by the piece of the home they live in (`Citizen.lives`). */
 export function peopleByKind(s: GameState): Record<Kind, number> {
-  const homes = new Map(s.placed.map((p) => [p.id, kindOfHome(p.build)]));
   const out = { villager: 0, craftsman: 0, townsman: 0 };
-  for (const z of s.citizens) out[homes.get(z.home) ?? "villager"]++;
+  for (const z of s.citizens) out[z.lives?.kind ?? "villager"]++;
   return out;
 }
 
@@ -39,15 +48,16 @@ export function lacks(s: GameState, rules: Rules, kind: Kind): string[] {
     need((s.needs?.warmth ?? 1) >= 1, "du chaud");
     need((s.needs?.sleep ?? 1) >= 1, "une maison près du travail");
   } else if (kind === "craftsman") {
-    need(inReserve(s, rules, "bread") > 0 || hasBuilt(s, ["bakery"]), "du pain");
+    need(inReserve(s, rules, "bread") > 0 || hasSuch(s, rules, (b) => !!b.workshop?.out.some((o) => o.id === "bread")), "du pain");
     need(inReserve(s, rules, "cloth") > 0, "du tissu");
-    need(hasBuilt(s, FOUNTAINS), "une fontaine");
+    need(hasBuilt(s, FOUNTAINS) || hasSeat(s, rules, "drink"), "une fontaine");
   } else {
     need((rules.settings.foods ?? []).filter((id) => inReserve(s, rules, id) > 0).length >= 3, "3 sortes de repas");
     need(hasBuilt(s, LAMPS), "un réverbère");
-    need(hasBuilt(s, ["school"]), "une école");
-    need(hasBuilt(s, PARKS), "un jardin");
-    need(s.placed.filter((p) => p.built && kindOfHome(p.build) === "townsman").every((p) => paved(s, p)), "une rue pavée");
+    need(hasSuch(s, rules, (b) => !!b.school), "un lieu de savoir");
+    need(hasBuilt(s, PARKS) || hasSeat(s, rules, "rest"), "un jardin");
+    const homes = new Set(s.citizens.flatMap((z) => z.lives?.kind === "townsman" ? [z.lives.home] : []));
+    need(s.placed.every((p) => !homes.has(p.id) || paved(s, p)), "une rue pavée devant chez eux");
   }
   return out;
 }

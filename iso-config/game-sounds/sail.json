@@ -1,84 +1,77 @@
 {
  "level": "ambient",
- "variants": 1,
+ "stereo": true,
+ "rate": 16000,
  "recipe": {
   "format": 1,
   "id": "sail",
-  "nom": "La toile et les cordages",
-  "cat": "Jeu 2",
-  "duree": 9.1,
+  "nom": "La voile et le vent",
+  "cat": "Jeu 3",
+  "duree": 14,
   "graine": 11,
+  "boucle": true,
   "couches": [
    {
     "gen": "vent",
     "p": {
-     "force": 0.5,
-     "rafales": 0.9,
-     "couleur": 500,
-     "aigu": 0.3
-    },
-    "gain": -6
+     "freq": 520,
+     "force": 0.45,
+     "rafales": 0.28,
+     "siffle": 0.03
+    }
    },
    {
     "gen": "bruit",
     "p": {
      "couleur": "rose",
      "type": "bande",
-     "freq": 900,
-     "q": 0.8,
+     "freq": 700,
+     "q": 0.6,
      "balaye": 0,
-     "largeur": 0
+     "largeur": 1
     },
-    "gain": -6,
-    "debut": 1.7,
+    "rep": 4.3,
+    "alea": 0.6,
+    "duree": 0.4,
+    "att": 0.06,
     "dec": 0.12,
-    "att": 0.03
-   },
-   {
-    "gen": "bruit",
-    "p": {
-     "couleur": "rose",
-     "type": "bande",
-     "freq": 800,
-     "q": 0.8,
-     "balaye": 0,
-     "largeur": 0
-    },
-    "gain": -9,
-    "debut": 2.0,
-    "dec": 0.1,
-    "att": 0.02
-   },
-   {
-    "gen": "bruit",
-    "p": {
-     "couleur": "rose",
-     "type": "bande",
-     "freq": 1000,
-     "q": 0.8,
-     "balaye": 0,
-     "largeur": 0
-    },
-    "gain": -8,
-    "debut": 6.1,
-    "dec": 0.14,
-    "att": 0.04
+    "gain": -6
    },
    {
     "gen": "matiere",
     "p": {
-     "matiere": "bois",
-     "freq": 130,
-     "resonne": 2,
-     "durete": 0.2,
-     "casse": 0.8
+     "matiere": "peau",
+     "freq": 150,
+     "resonne": 0.4,
+     "durete": 0.12,
+     "casse": 0.3
     },
-    "gain": -12,
-    "debut": 4.4
+    "debut": 1.9,
+    "rep": 6.1,
+    "alea": 0.7,
+    "duree": 0.6,
+    "gain": -6,
+    "pan": -0.4
    }
   ],
-  "fx": [],
-  "boucle": true
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 110,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 2600,
+     "q": 0.6
+    }
+   }
+  ]
  },
  "before": {
   "format": 1,
@@ -124,7 +117,7 @@
      "largeur": 0
     },
     "gain": -9,
-    "debut": 2.0,
+    "debut": 2,
     "dec": 0.1,
     "att": 0.02
    },
@@ -158,5 +151,7 @@
   ],
   "fx": [],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -4.5
 }

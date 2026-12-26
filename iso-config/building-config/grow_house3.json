@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "Growing House 3",
+  "description": "Kept for saved games, replaced by grow_home3. Age 3: a half-timbered house that grows: a low longère, jettied upper floors, a tall town house, a garden and a picket fence.",
+  "graph": "grow_house_stone",
+  "layers": {
+    "H": {"kit3d": {"kit": "house3_low"}},
+    "H2": {"kit3d": {"kit": "house3_mid"}},
+    "H3": {"kit3d": {"kit": "house3_high"}},
+    "H4": {"kit3d": {"kit": "house4_high"}},
+    "FP": {"kit3d": {"kit": "house3_yard"}},
+    "F": {"kit3d": {"kit": "house3_fence"}},
+    "0": {"kit3d": {"kit": "house3_yard"}}
+  },
+  "growth": {
+    "phases": [
+      {"kind": "grow", "count": 0, "target": "H", "bias": "reach", "targetFirst": true},
+      {"kind": "close", "maxSteps": 750, "select": "nearestToNull", "margin": 3, "repairs": 50, "repairRadius": 4}
+    ],
+    "sizes": [{"name": "small", "grow": 1}]
+  },
+  "seed3d": 1
+}

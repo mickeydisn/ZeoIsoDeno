@@ -63,8 +63,8 @@ export class WaysTool extends RouteTool {
   override start(button: number, tile: Point | null): void {
     if (this.ground.tool) return this.ground.start(button, tile);
     if (!this.canal) return super.start(button, tile);
-    if (this.dug?.on && button === 2) return this.cancel();
-    if (tile) this.dug = { on: button === 0, start: tile, trail: [tile] };
+    if (this.dug && (this.dug.on || this.erasing) && button === 2) return this.cancel();
+    if (tile) this.dug = { on: button === 0 && !this.erasing, start: tile, trail: [tile] };
   }
 
   override cancel(): void {
@@ -86,7 +86,7 @@ export class WaysTool extends RouteTool {
       draw.route(null);
       draw.squares(tile ? widen([tile], this.canalWidth) : [], BLUE);
       const def = rules.settings.canal, each = (def?.cost ?? []).map((c) => say(rules, "ui_path_each", { n: c.n, item: nameOf(rules, c.id) })).join(" · ");
-      return hud.tip(tile ? { name: "Canal", gives: each, more: ["Pars de l'eau et tire jusqu'où tu veux. Clic droit : reboucher."], hint: "", far: false, item: null } : null, mx, my);
+      return hud.tip(tile ? { name: this.erasing ? "Reboucher" : "Canal", gives: this.erasing ? "" : each, more: ["Pars de l'eau et tire jusqu'où tu veux. Clic droit : reboucher."], hint: "", far: false, item: null } : null, mx, my);
     }
     this.dug.trail = this.straight ? straightLine(this.dug.start, tile) : follow(this.dug.trail, tile);
     const { on, trail } = this.dug, key = JSON.stringify([on, trail, this.canalWidth, this.high, st.placed.length, Object.keys(st.paths).length, Object.keys(st.canals ?? {}).length, (rules.settings.canal?.cost ?? []).map((c) => stockOf(st, rules, c.id))]);

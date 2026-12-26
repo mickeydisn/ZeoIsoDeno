@@ -168,3 +168,14 @@ Deno.test("a boat keeps off the quay by half its length, a boat of the fishers t
   assertEquals(quayRoom("barque_peche", way), 0.5 / 20);
   assertEquals(quayRoom("cargo", [{ x: 0, y: 0 }, { x: 4, y: 0 }]), 0.25);
 });
+
+Deno.test("at speed x4 a motion covers four times the way in the same real time, and a pause keeps it", () => {
+  const gliders = new Gliders(() => flat), run = (from: number) => (s: number) => ({ x: from + s, y: 0, z: 0, label: "c", dir: "NE" as const });
+  const pace = (m: { x: number; ms: number }, from: number) => (m.x - from) / m.ms * 1000;
+  assert(Math.abs(pace(gliders.sprite("t", 0, run(0)).move!, 0) - 1) < 0.02);
+  gliders.pace(4);
+  const fast = gliders.sprite("t", 0, run(0));
+  assert(Math.abs(pace(fast.move!, 0) - 4) < 0.1 && fast.move!.ms > 200, JSON.stringify(fast.move));
+  gliders.pace(0);
+  assertStrictEquals(gliders.sprite("t", 0, run(0)), fast);
+});

@@ -45,15 +45,18 @@ import { withRoute } from "./paths.ts";
 import { People } from "./people.ts";
 import { smokeThings } from "./folk.ts";
 import { clockOf } from "../../../../../libs/engine/game/clock.ts";
+import { isTownTotem, totemLook, totemSolidTiles } from "../../../../../libs/engine/game/totem.ts";
 import { buildingThings, leftThings } from "./stateThings.ts";
 import { Towns, WALK_STEP } from "./townThings.ts";
 import { growInWorker, Villages } from "./villages.ts";
+import { GrowBlocks } from "./growBlocks.ts";
+import { CHOICE_COLORS, GrowChoice } from "./growChoice.ts";
 import { Growings, growOffPage } from "./growings.ts";
 import { freeSpot } from "../../../../../libs/engine/game/inside.ts";
 import { growZones, zoneTiles } from "../../../../../libs/web/gameUi/growZones.ts";
 import { COATS } from "../../../../../libs/engine/game/terraform.ts";
-import { growSeconds, growsOf, roadsOf, startAsk } from "../../../../../libs/engine/game/growing.ts";
-import type { GrowAnswer, GrowCell } from "../../../../../libs/engine/game/growTypes.ts";
+import { nextAsk, startAsk } from "../../../../../libs/engine/game/growing.ts";
+import type { GrowAnswer } from "../../../../../libs/engine/game/growTypes.ts";
 import { keyName } from "../../../../../libs/web/gameUi/settings.ts";
 import { dirOf, Walk } from "./walk.ts";
 import { deckView } from "./network/decks.ts";
@@ -82,6 +85,8 @@ const LEFT_REACH = 40;
 const SLOW = 0.5;
 /** The lit pool of a lamp, part of the reach of its light in the rules. */
 const POOL = 0.3;
+/** Tiles from the player or the middle of the view where the grounds of the units to come are marked. */
+const SITES = 45;
 /** Tiles of a side of the areas asked to the fog, and how many on each side of the player's own. */
 const AREA = 16, AREAS = 14;
 /** The gesture of the player, by the family of the tool in hand. */
@@ -102,6 +107,9 @@ export class SceneIso implements GameScene {
   private list = new DrawList();
   private effects = new Effects();
   private people = new People();
+  /** How fast the game goes (0: paused), and its own clock (ms): the trains and boats go by it. */
+  speed: () => number = () => 1;
+  private gameNow = 0;
   private beasts = new BeastsIso((x, y) => this.open(x, y));
   private outing = new OutingIso();
   readonly towns = new Towns({
@@ -114,21 +122,41 @@ export class SceneIso implements GameScene {
   readonly villages = new Villages(() => this.gradedLand, growInWorker());
   private villageLights: SceneLight[] = [];
   /** The growing buildings. */
-  readonly growings = new Growings((build) => this.rules?.builds.find((b) => b.id === build)?.grows?.config, undefined, (p, grown, done) => this.closeOf(p, grown, done));
+  readonly growings = new Growings((build) => this.rules?.builds.find((b) => b.id === build)?.grows?.config);
   private growOff = growOffPage();
+  /** What the player wants to take down of the building whose window is open. */
+  readonly choice = new GrowChoice({
+    state: () => this.state(),
+    rules: () => this.rules,
+    ground: (s) => this.gradedLand.view.growLand?.(s),
+    config: (build) => this.growings.config(build),
+    tiles: (id) => this.growings.tiles(id),
+    layout: (config, a) => this.growings.layout(config, a),
+    grow: (ask, done) => this.growOff(ask, done),
+  });
+  /** The pieces of that building the ground leaves no room for. */
+  readonly blocks = new GrowBlocks({
+    state: () => this.state(),
+    rules: () => this.rules,
+    ground: (s) => this.gradedLand.view.growLand?.(s),
+    grow: (ask, done) => this.growOff(ask, done),
+  });
   /** The starts asked for the ghost, and how to draw the one in hand again. */
   private starts = new Map<string, LayoutTile[] | null>();
   private startWanted: (() => void) | null = null;
   /** The growing building whose zones are shown, and one kind of it; set by the page. */
   zoneOf: () => { id: number; kind: string | null } | null = () => null;
   private zonesKey = "";
+  private siteWait = 0;
   /** The build in hand, if any; set by the page. */
   inHand: () => BuildDef | undefined = () => undefined;
   /** The yard tiles whose earth is drawn. */
   private yards = new Set<string>();
   /** The answer of the generator, for the rules; set by the page. */
   grown: (id: number, answer: GrowAnswer) => void = () => {};
-  growFailed: (id: number) => void = () => {};
+  growFailed: (id: number, units?: { kind: string; n: number }[]) => void = () => {};
+  /** Units could not be taken down: why, as a text of the rules. */
+  cutFailed: (id: number, code: string, vars?: Record<string, string | number>) => void = () => {};
   /** Units of an order that found no room. */
   growRefunded: (id: number, units: { kind: string; n: number }[]) => void = () => {};
   /** Reeds and foam, and what they were last sent for. */
@@ -264,6 +292,11 @@ export class SceneIso implements GameScene {
     }
   }
 
+  /** The page moves something itself, step by step: it must step often. */
+  get lively(): boolean {
+    return this.effects.playing || this.doing.left > 0;
+  }
+
   /** The player does a gesture for a moment, turned to a place. */
   act(name: string, seconds: number, at?: Point): void {
     this.doing = { name, left: seconds };
@@ -284,6 +317,9 @@ export class SceneIso implements GameScene {
     return !land.wetTile(x, y) && !this.gradedLand.inVillage(x, y) && !(p && (p.tree || p.sheet === "VoxRock")) && !this.state()?.placed.some((b) => b.cells.some((c) => c.x === x && c.y === y));
   }
 
+  /** The town totem last seen and its look. */
+  private totemKey = "";
+
   /** What nobody walks through near a point: trunks, buildings, people. */
   private solids(x: number, y: number): Solids {
     const { land } = this.parts, discs = land.land.trunksNear(x - 0.5, y - 0.5, 1.5).map((d) => ({ x: d.x + 0.5, z: d.y + 0.5, r: d.r }));
@@ -291,7 +327,9 @@ export class SceneIso implements GameScene {
     for (const p of s?.placed ?? []) {
       const b = boxOf(p.cells);
       if (this.growings.has(p.id) || p.part || !p.built || x < b.x - 2 || x > b.x + b.w + 2 || y < b.y - 2 || y > b.y + b.h + 2) continue;
-      boxes.push({ x0: b.x + m, z0: b.y + m, x1: b.x + b.w - m, z1: b.y + b.h - m });
+      // the town totem: its square is walked, not what stands on it
+      const stands = this.rules && isTownTotem(this.rules.builds.find((d) => d.id === p.build)) ? totemSolidTiles(s!, this.rules, p) : [b];
+      for (const t of stands) boxes.push({ x0: t.x + m, z0: t.y + m, x1: t.x + t.w - m, z1: t.y + t.h - m });
     }
     boxes.push(...this.towns.solids(x, y));
     boxes.push(...this.villages.solids(x, y, s?.paths ?? {}));
@@ -436,9 +474,12 @@ export class SceneIso implements GameScene {
     for (const p of s.placed) {
       if (p.part) continue; // on its building's ground
       const owner = `bld-${p.id}`;
-      if (gone.delete(owner) || !p.cells.length) continue;
+      const drawn = gone.delete(owner) && this.flats.get(owner);
+      if (!p.cells.length) continue;
       // the water under a viaduct keeps its own level
       const dry = p.cells.filter((c) => canals[tileKey(c.x, c.y)] === undefined);
+      // drawn already, unless it is a monument that was moved
+      if (drawn && !(rules.builds.find((b) => b.id === p.build)?.movable && (drawn.length !== dry.length || drawn[0].x !== dry[0]?.x || drawn[0].y !== dry[0]?.y))) continue;
       // a grown building stands on one level, that of its start
       const level = p.grow?.grown.length ? p.grow.level : dry.length < p.cells.length ? this.parts.land.groundAt(dry[0].x, dry[0].y) : this.parts.land.middle(p.cells);
       this.setLevels(owner, dry.map(({ x, y }) => ({ x, y, level })));
@@ -451,15 +492,40 @@ export class SceneIso implements GameScene {
   private drawGrowings(s: GameState, rules: Rules, dt: number): void {
     this.drawZones(s, rules);
     this.growings.update(s, dt);
+    this.choice.update();
+    const { id } = this.choice, kind = this.zoneOf()?.kind ?? null;
+    if (id !== null) this.growings.lit(id, this.choice.colors(kind));
+    else this.growings.lit(-1, null);
+    const freed = this.choice.freed();
+    this.list.set("freed", freed.length ? [{ kind: "mark", id: "grow-freed", shape: "tiles", tiles: freed, color: CHOICE_COLORS.gone, alpha: 0.3, edge: true, dashed: true }] : []);
     const things = this.growings.things();
     if (things) this.parts.view.changeLand({ things }), this.freePlayer(s);
-    this.list.set("wave", this.growings.sprites());
-    // each frame: in a wave the earth of a yard comes before its props
+    this.list.set("growth", this.growings.sprites());
+    // each frame: in a scene the earth of a yard comes under the smoke
     const yards = this.growings.yards(), earth = COATS.find((c) => c.name === "Terre")!.id;
-    for (const k of yards) if (!this.yards.has(k)) this.coatChanges.push([...xy(k), earth]);
-    for (const k of this.yards) if (!yards.has(k)) this.coatChanges.push([...xy(k), s.paint?.[k] ?? 0]);
+    if (yards !== this.yards) for (const k of yards) if (!this.yards.has(k)) this.coatChanges.push([...xy(k), earth]);
+    if (yards !== this.yards) for (const k of this.yards) if (!yards.has(k)) this.coatChanges.push([...xy(k), s.paint?.[k] ?? 0]);
     this.yards = yards;
-    this.list.set("growing", this.growings.marks(s, (p) => growSeconds(growsOf(rules, p)!, p.grow!.order!.units)));
+    if ((this.siteWait -= dt) > 0) return;
+    // the bars and the marked grounds a few times a second: each change is a picture to draw
+    this.siteWait = 0.25;
+    this.list.set("growing", this.growings.marks(s, rules));
+    const near = (p: Point) => [this.walk.pos, this.middle].some((c) => Math.hypot(c.x - p.x, c.y - p.y) < SITES);
+    this.list.set("sites", this.growings.sites(s, rules, near, (p, done) => {
+      const ask = nextAsk(s, rules, this.gradedLand.view.growLand?.(s), p);
+      if (ask) this.growOff(ask, async (a) => a.ok && done(await this.growings.layout(ask.config, a)));
+    }));
+  }
+
+  /** The town totem changed its look in play: dust and stars, as for what rises. The first look seen is not a change. */
+  private totemRises(s: GameState, rules: Rules): void {
+    const totem = s.placed.find((p) => p.built && isTownTotem(rules.builds.find((d) => d.id === p.build)));
+    const look = totem && totemLook(s, rules), key = look ? `${totem!.id}:${look.stage}:${look.signs.map((x) => x.id)}` : "";
+    if (totem && this.totemKey && this.totemKey !== key && this.totemKey.startsWith(`${totem.id}:`)) {
+      const b = boxOf(totem.cells), x = b.x + Math.floor(b.w / 2), y = b.y + Math.floor(b.h / 2);
+      this.effects.puff("dust", x, y, 1), this.effects.puff("star", x, y, 4);
+    }
+    this.totemKey = key;
   }
 
   /** A growth closed the player in, or built where they stand: to the nearest free tile. */
@@ -497,13 +563,16 @@ export class SceneIso implements GameScene {
       this.list.set("towns", this.towns.things(s, rules, [me, middle], now / 1000));
     }
     // the horses of the carriers and the beasts take the ways up and the bridges as people do
-    this.list.set("beasts", this.beasts.things(beastsOf(s, rules), me, now).map((b) => lifted(b, (x, y) => this.deck(x, y))));
-    this.network(s, rules);
+    this.list.set("beasts", this.beasts.things(beastsOf(s, rules), me, now, (id) => this.people.wayOf(id, now)).map((b) => lifted(b, (x, y) => this.deck(x, y))));
+    const speed = this.speed();
+    this.gameNow += dt * 1000 * speed;
+    this.network(s, rules, speed);
     if ((this.slow -= dt) > 0) return;
     this.slow = SLOW;
     this.waterside(s);
     // at work: nothing stops it, and a workshop has a batch going (as the 3D)
     this.busy = new Set(flowsNow(s, rules).buildings.filter((b) => b.status === "ok" && (!b.workshop || b.workshop.progress > 0)).map((b) => b.id));
+    this.totemRises(s, rules);
     this.list.set("buildings", buildingThings(s, rules, this.busy));
     this.list.set("left", leftThings(s, rules, me, LEFT_REACH, (x, y) => this.parts.land.plantAt(x, y, true)));
     const lights: SceneLight[] = s.placed.flatMap((p) => {
@@ -534,16 +603,6 @@ export class SceneIso implements GameScene {
     return null;
   }
 
-  /** The building closed round its first grown tiles, for the wave: no growth, only a close. */
-  private closeOf(p: Placed, grown: GrowCell[], done: (answer: GrowAnswer) => void): void {
-    const def = this.rules?.builds.find((b) => b.id === p.build)?.grows, s = this.state();
-    if (!def || !s) return;
-    // not over the other buildings nor the paths, even for a moment
-    const taken = [...s.placed.filter((q) => q.id !== p.id).flatMap((q) => q.cells.map((c) => [c.x, c.y])), ...Object.keys(s.paths).map(xy)];
-    const blocked = taken.filter(([x, y]) => Math.abs(x - p.x) <= def.reach && Math.abs(y - p.y) <= def.reach).map(([x, y]) => `${x - p.x},${y - p.y}`);
-    this.growOff({ config: def.config, seed: p.grow!.seed, from: { names: p.grow!.names, grown, done: [] }, units: [], blocked, ...roadsOf(s, p, def.reach), reach: def.reach }, done);
-  }
-
   /** The villages' buildings, and no plant on their ground. */
   private drawVillages(s: GameState): void {
     const things = this.villages.things(s);
@@ -570,11 +629,17 @@ export class SceneIso implements GameScene {
   private events(events: GameEvent[], s: GameState, rules: Rules): void {
     for (const e of events) {
       if (e.type === "growReady") {
-        const game = s.seed;
+        const game = s.seed, seen = this.choice.reply(e.id, e.ask);
+        // what the player was shown is what is done
+        if (seen) {
+          queueMicrotask(() => this.state()?.seed === game && this.grown(e.id, seen));
+          continue;
+        }
         // every tick makes a new state: the game is told by its seed; the rules refuse an answer nobody waits for
         this.growOff(e.ask, (answer) => this.state()?.seed === game && this.grown(e.id, answer));
       }
-      if (e.type === "growFailed") this.growFailed(e.id);
+      if (e.type === "growFailed") this.growFailed(e.id, e.units);
+      if (e.type === "growCutFailed") this.cutFailed(e.id, e.code, e.vars), this.choice.clear();
       if (e.type === "grown" && e.refunded.length) this.growRefunded(e.id, e.refunded);
       // the rocket left: the pad is drawn without it at once
       if (e.type === "launched") this.slow = 0;
@@ -614,8 +679,8 @@ export class SceneIso implements GameScene {
   }
 
   /** The ways, the wires and all that runs on them, with the line in hand as it will be laid. */
-  private network(s: GameState, rules: Rules): void {
-    const { groups, items } = this.net.update(withRoute(s, this.route), rules, this.now());
+  private network(s: GameState, rules: Rules, speed: number): void {
+    const { groups, items } = this.net.update(withRoute(s, this.route), rules, this.gameNow, speed, this.now());
     for (const [owner, things] of Object.entries(groups)) this.list.set(owner, things);
     if (items) this.goods = items;
   }
@@ -678,6 +743,16 @@ export class SceneIso implements GameScene {
     open: () => {}, // the worker already makes what hides the player half transparent
   };
 
+  /** The tile of a growing building whose picture is under a point of the window. */
+  pieceAt(id: number, x: number, y: number): Point | null {
+    const { view } = this.parts, box = this.parts.box(), tiles = new Map(this.growings.tiles(id).map((t) => [tileKey(t.x, t.y), t]));
+    for (const up of UPS) {
+      const { tile } = view.pick(x - box.left, y - box.top + up * view.camera.view.zoom), t = tile && tiles.get(tileKey(tile.x, tile.y));
+      if (t && (up <= 8 || t.solid)) return { x: t.x, y: t.y };
+    }
+    return null;
+  }
+
   private pick(mouse: { x: number; y: number; inside: boolean }, me: Point, reach: number, walls: boolean): Aim {
     const none: Aim = { plant: null, tile: null, point: null, far: false };
     if (!mouse.inside) return none;
@@ -702,6 +777,9 @@ export class SceneIso implements GameScene {
     return { plant, tile, point, far: !!plant && Math.hypot(plant.x - me.x, plant.y - me.y) > reach };
   }
 }
+
+/** Px above the ground of the parts of a wall a pointer may be on, the highest first: its tile is the nearest one. */
+const UPS = [56, 48, 40, 32, 24, 16, 8, 0];
 
 /** The start house of a growing building as a ghost, from the first of its cells. */
 function startGhost(start: LayoutTile[], cells: Point[], ok: boolean): SceneThing[] {

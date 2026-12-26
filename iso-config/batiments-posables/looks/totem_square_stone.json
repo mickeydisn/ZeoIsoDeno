@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "totem_square_stone",
+  "description": "Age 4: The town totem on its square. 5 x 5.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "town_totem_square_stone",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

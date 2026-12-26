@@ -7,12 +7,12 @@ import type { GameEvent, Rules } from "@iso-engine/game/types.ts";
 export type Material = "Wood" | "Stone" | "Metal" | "Soft";
 
 export type SoundName =
-  | "pickup" | "chop" | "pick" | "dig" | "flint" | "treeFall" | "place" | "demolish" | "sort"
+  | "pickup" | "chop" | "pick" | "dig" | "flint" | "treeFall" | "place" | "demolish" | "sort" | "puff" | "thud"
   | "click" | "hover" | "confirm" | "error" | "menu" | "notify" | "research" | "alert"
   | "workshop" | "forge" | "steam" | "robot" | "bird" | "thunderNear" | "thunderFar" | "countdown" | "whistle" | "rocket" | "orbit"
   | `step${"Grass" | "Earth" | "Wood" | "Stone" | "Water" | "Snow" | "Sand"}`
   | `place${Material}` | `build${Material}`
-  | "rockBreak" | "headFlint" | "headMetal" | "headPower" | "owl" | "crow" | "gull" | "animal" | "bell";
+  | "rockBreak" | "headFlint" | "headMetal" | "headPower" | "owl" | "crow" | "gull" | "animal" | "bell" | "blackbird" | "warbler" | "frog" | "wolf" | "talk" | "knock";
 
 /** One note or one burst of filtered noise. `from`/`to` are in hertz, `dur`/`at` in seconds. */
 export interface Tone {
@@ -58,6 +58,9 @@ export const RECIPES: Record<SoundName, readonly Tone[]> = {
   dig: KNOCKS.Soft,
   flint: KNOCKS.Stone,
   treeFall: [{ wave: "noise", from: 900, to: 100, dur: 0.8, peak: 0.26, at: 0.2 }],
+  // a building that grows: a soft puff at each beat, a thud when the roof lands
+  puff: [{ wave: "noise", from: 900, to: 260, dur: 0.12, peak: 0.09 }],
+  thud: [{ wave: "sine", from: 95, to: 45, dur: 0.24, peak: 0.18 }, { wave: "noise", from: 420, to: 90, dur: 0.3, peak: 0.13 }],
   sort: [{ wave: "noise", from: 1500, to: 700, dur: 0.12, peak: 0.12 }],
   hover: NONE,
   confirm: PING,
@@ -85,6 +88,12 @@ export const RECIPES: Record<SoundName, readonly Tone[]> = {
   crow: NONE,
   gull: NONE,
   animal: NONE,
+  blackbird: NONE,
+  warbler: NONE,
+  frog: NONE,
+  wolf: NONE,
+  talk: NONE,
+  knock: NONE,
   countdown: PING,
   whistle: [{ wave: "sine", from: 620, to: 600, dur: 0.9, peak: 0.12 }, { wave: "sine", from: 740, to: 715, dur: 0.9, peak: 0.08 }, { wave: "noise", from: 2200, to: 1500, dur: 0.9, peak: 0.05 }],
   rocket: RUMBLE,
@@ -149,6 +158,8 @@ export function soundFor(e: GameEvent, rules?: Rules): SoundName | null {
     }
     case "dismantled":
       return "demolish";
+    case "moved":
+      return "place";
     case "pathChanged":
     case "canalChanged":
       return e.on ? "place" : "demolish";
@@ -162,6 +173,44 @@ export function soundFor(e: GameEvent, rules?: Rules): SoundName | null {
       return "notify";
     case "refused":
       return "error";
+    case "deposited":
+      return "placeSoft";
+    case "wolvesNear":
+    case "wolvesCame":
+      return "wolf";
+    case "beastsIn":
+    case "beastBorn":
+      return "animal";
+    case "growOrdered":
+    case "queued":
+      return "confirm";
+    case "cancelled":
+    case "freed":
+      return "menu";
+    case "growReady":
+    case "orderDone":
+      return "notify";
+    case "growFailed":
+    case "growCutFailed":
+      return "error";
+    case "growCut":
+      return "demolish";
+    case "rankUp":
+      return "research"; // the new age, the visits and the outings are cheered by messages.ts
+    case "objectiveDone":
+      return "confirm";
+    case "stage":
+    case "upgraded":
+    case "leveled":
+    case "graded":
+    case "reconverted": {
+      const m = "build" in e ? material(e.build) : null;
+      return `build${m ?? "Wood"}`;
+    }
+    case "stamped":
+      return "place";
+    case "rite":
+      return "bell";
     default:
       return null;
   }

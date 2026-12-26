@@ -1,0 +1,95 @@
+/** A stone storage of an older save (`grow_stone`, house tiles) is grown again as halls: same place, goods kept. */
+import { assert, assertEquals } from "@std/assert";
+import { readGameText } from "../../../server/rules/gameRules.ts";
+import { normalizeConfig } from "../../generator/building/config/normalize.ts";
+import { grow } from "../../generator/building/grow/grow.ts";
+import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
+import type { GrowAnswer, GrowAsk } from "../growTypes.ts";
+import { capacityOf } from "../levels.ts";
+import { checkRules } from "../rules.ts";
+import { parse, serialize } from "../save.ts";
+import { newGame, reduce } from "../state.ts";
+import type { GameState, Placed, WorldView } from "../types.ts";
+import { stockTotal } from "../walking.ts";
+
+const { rules } = checkRules(JSON.parse(await readGameText()));
+const view: WorldView = { near: () => [] };
+const def = rules.builds.find((b) => b.id === "grow_stone")!;
+
+/** A save with the storage of before: `done` its old units, `store` its goods. */
+function older(done: { kind: string; n: number }[], store: Placed["store"], more: object = {}): GameState {
+  const s = newGame(rules, { seed: 5, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
+  Object.assign(s, { age: 3, calm: true, placed: [], paths: {}, player: { x: -60, y: 0 } });
+  const cells = Array.from({ length: 49 }, (_, i) => ({ x: i % 7 - 3, y: Math.floor(i / 7) - 3 }));
+  s.placed.push({
+    id: 1, build: "grow_stone", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }, ...cells.filter((c) => c.x || c.y)], progress: 1, built: true, store, input: [], worker: null, supply: null, level: 2,
+    grow: { seed: 77, level: 0, base: 1, names: ["HouseStart", "House1", "YardIn"], grown: [[0, 0, 0, 0, 0], [1, 0, 1, 0, 0]], closed: [[0, 1, 2, 0, 0]], done, ...more },
+  } as unknown as Placed);
+  s.nextId = 2;
+  return parse(serialize(s)).state!;
+}
+
+const tick = (s: GameState) => reduce(s, { type: "tick", dt: 0.25 }, rules, view);
+const units = (p: Placed) => Object.fromEntries(p.grow!.done.reduce((m, d) => m.set(d.kind, (m.get(d.kind) ?? 0) + d.n), new Map<string, number>()));
+
+function redo(s: GameState): { s: GameState; ask: GrowAsk } {
+  const r = tick(s), ready = r.events.flatMap((e) => e.type === "growReady" ? [e.ask] : []);
+  assertEquals(ready.length, 1);
+  assertEquals(tick(r.state).events.filter((e) => e.type === "growReady").length, 0, "asked once");
+  const answer: GrowAnswer = grow(normalizeConfig(structuredClone(BUILDINGS[ready[0].config])), ready[0]);
+  return { s: reduce(r.state, { type: "grown", id: 1, answer }, rules, view).state, ask: ready[0] };
+}
+
+Deno.test("an old stone storage becomes halls at the same place, its goods kept", () => {
+  const goods = [{ id: "nail", n: 900 }, { id: "wood", n: 200 }];
+  const { s, ask } = redo(older([{ kind: "yard", n: 6 }, { kind: "rooms", n: 9 }, { kind: "wing", n: 4 }, { kind: "tall", n: 2 }], goods));
+  const p = s.placed[0];
+  assertEquals([p.x, p.y, p.level, p.store, p.grow!.redo], [0, 0, 2, goods, undefined]);
+  // nine rooms: six stores at most, the others as halls of another kind
+  assertEquals(units(p), { yard: 6, strong: 6, timber: 7, barn: 2 });
+  assertEquals([p.grow!.tiles!.length, p.grow!.tiles!.every((n) => n > 0)], [ask.units.length, true]);
+  assert(p.grow!.names.includes("PathIn"));
+  // it goes on growing, from the save too
+  const back = parse(serialize(s)).state!;
+  assertEquals(tick(back).events.filter((e) => e.type === "growReady").length, 0);
+  assertEquals(back.placed[0].grow, p.grow);
+  back.unlocks.push("entrepot");
+  const more = reduce(back, { type: "growOrder", id: 1, units: [{ kind: "barn", n: 1 }] }, rules, view);
+  assertEquals(more.events.filter((e) => e.type === "refused"), []);
+});
+
+Deno.test("never less room than what is stored, and an order on its way gives its pieces back", () => {
+  const goods = [{ id: "plank", n: 700 }, { id: "nail", n: 380 }];
+  const first = older([{ kind: "yard", n: 12 }], goods, { order: { units: [{ kind: "rooms", n: 1 }], got: [{ id: "cutstone", n: 8 }] } });
+  const { s } = redo(first), p = s.placed[0];
+  assertEquals(p.store, goods);
+  assert(capacityOf(def, p) >= stockTotal(p), `${capacityOf(def, p)}`);
+  assert(units(p).loft > 0, "places of age 2 for the planks");
+  assertEquals(p.grow!.order, undefined);
+  assertEquals([...s.inventory.slots, ...p.input].filter((x) => x.id === "cutstone").reduce((n, x) => n + x.n, 0), 8);
+});
+
+Deno.test("while it waits for the page nothing is lost, and it is asked again after a load", () => {
+  const goods = [{ id: "nail", n: 50 }], s = tick(older([{ kind: "yard", n: 1 }, { kind: "rooms", n: 1 }], goods)).state;
+  assertEquals([s.placed[0].store, s.placed[0].cells.length, units(s.placed[0])], [goods, 49, { yard: 1, strong: 1 }]);
+  const again = reduce(s, { type: "grown", id: 1, answer: { ok: false, why: "no_room" } }, rules, view).state;
+  assertEquals(again.placed[0].store, goods);
+  assert(redo(parse(serialize(again)).state!).s.placed[0].grow!.grown.length > 0);
+});
+
+Deno.test("a storage that still has its fence loses it when the save is read: its tiles are free, the rest stays", () => {
+  const names = ["HouseStart", "ReserveSingle", "PathIn", "FenceWall", "FenceGate", "Grass", "ReserveCorner"];
+  for (const build of ["grow_store1", "grow_store2", "grow_stone", "grow_store4"]) {
+    const s = older([{ kind: rules.builds.find((b) => b.id === build)!.grows!.kinds.find((k) => k.gives?.capacity)!.id, n: 1 }], [{ id: "wood", n: 40 }]);
+    const p = s.placed[0], grown = [[0, 0, 0, 0, 0], ...[[1, 1], [2, 1], [1, 2], [2, 2]].map(([x, y]) => [x, y, 1, 0, 0])] as [number, number, number, number, number][];
+    const closed = [[0, -1, 2, 0, 0], [0, -2, 4, 2, 0], [1, -2, 3, 0, 0], [1, 0, 5, 0, 0], ...[[1, 1], [2, 1], [1, 2], [2, 2]].map(([x, y]) => [x, y, 6, 0, 0])] as typeof grown;
+    Object.assign(p, { build, cells: [{ x: 0, y: 0 }, ...[...grown.slice(1), ...closed.slice(0, 4)].map(([x, y]) => ({ x, y }))] });
+    Object.assign(p.grow!, { names, grown, closed });
+    const after = tick(parse(serialize(s)).state!), q = after.state.placed[0], g = q.grow!;
+    assertEquals([g.grown, q.store, after.events.filter((e) => e.type === "growReady").length], [grown, p.store, 0], build);
+    assertEquals(g.closed.map((c) => g.names[c[2]]).filter((n) => /^(Fence|Grass)/.test(n)), []);
+    assertEquals(g.closed.filter((c) => g.names[c[2]] === "Entry").map((c) => [c[0], c[1], c[3]]), [[0, -2, 2]]);
+    assertEquals(q.cells.map((c) => `${c.x},${c.y}`).sort(), ["0,-1", "0,-2", "0,0", "1,1", "1,2", "2,1", "2,2"]);
+    assertEquals(tick(after.state).state.placed[0].grow, g, "once");
+  }
+});

@@ -2,8 +2,95 @@
  "level": "gesture",
  "variants": 5,
  "vary": true,
- "rate": 32000,
  "recipe": {
+  "format": 1,
+  "id": "flint",
+  "nom": "Deux silex",
+  "cat": "Jeu 3",
+  "duree": 0.42,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 1050,
+     "resonne": 0.5,
+     "durete": 0.75,
+     "casse": 0.3
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 1730,
+     "resonne": 0.25,
+     "durete": 0.7,
+     "casse": 0.3
+    },
+    "debut": 0.002,
+    "gain": -6
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 430,
+     "resonne": 0.35,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "gain": -5
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 2200,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "dec": 0.01,
+    "gain": -6
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 30,
+     "freq": 1500,
+     "taille": 5,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 0.05,
+    "dec": 0.1,
+    "gain": -14
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 180,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 6000,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "flint",
   "nom": "Silex taillé",
@@ -74,45 +161,6 @@
    }
   ]
  },
- "before": {
-  "format": 1,
-  "id": "silex",
-  "nom": "Tailler le silex",
-  "cat": "Gestes",
-  "duree": 0.35,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "pierre",
-     "freq": 1900,
-     "resonne": 2.2,
-     "durete": 1
-    }
-   },
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "verre",
-     "freq": 3100,
-     "resonne": 0.12
-    },
-    "gain": -9
-   },
-   {
-    "gen": "grains",
-    "p": {
-     "genre": "caillou",
-     "densite": 60,
-     "freq": 4200,
-     "taille": 4,
-     "finir": 1
-    },
-    "debut": 0.03,
-    "dec": 0.06,
-    "gain": -10
-   }
-  ]
- }
+ "round": 3,
+ "gain": 8
 }

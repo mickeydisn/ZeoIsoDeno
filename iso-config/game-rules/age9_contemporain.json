@@ -391,7 +391,8 @@
         { "id": "glass", "n": 20 },
         { "id": "cutstone", "n": 20 }
       ],
-      "houses": 20
+      "houses": 20,
+      "dweller": "townsman"
     },
     {
       "id": "launchpad",

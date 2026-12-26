@@ -3,11 +3,10 @@
  * Kept in the code like the growth chain: a rank names builds and items of several ages, which the
  * file of one age may not do. Pure data.
  */
-import type { Stack } from "./types.ts";
+import type { Dweller, Stack } from "./types.ts";
 
-/** Who lives in a home: a hut gives a villager, a timbered or brick house a craftsman, a Paris block a townsman. */
-export type Kind = "villager" | "craftsman" | "townsman";
-export const KIND_OF_HOME: Record<string, Kind> = { timberhouse: "craftsman", brickhouse: "craftsman", townblock: "townsman", cornerblock: "townsman", tower: "townsman" };
+/** Who lives in a home: the rules say it for each home and each piece of one (dwellers.ts). */
+export type Kind = Dweller;
 
 export const FOUNTAINS = ["fontaine", "puits_fleuri", "village_well", "townfountain", "kiosk", "cafetables"];
 export const PARKS = ["jardin", "banc", ...FOUNTAINS];
@@ -46,17 +45,17 @@ export const RANKS: Rank[] = [
   ] },
   { name: "Village", age: 2, gains: ["Ateliers 5 % plus rapides", "Les visiteurs apportent encore plus"], gives: "Un village sait travailler : tes ateliers vont plus vite", arrival: 0.2, work: 0.05, know: 0, asks: [
     { people: 8, text: "8 habitants" },
-    { builds: ["school"], text: "Une école" },
+    { builds: ["school", "study1", "study2", "study3", "study4"], text: "Un lieu de savoir où étudier" },
     { item: "plank", n: 20, text: "20 planches en réserve" },
   ] },
   { name: "Bourg", age: 3, gains: ["Tout de suite : une commande avec un cadeau", "La ville passe des commandes : cadeaux et savoir", "Plus de passants dans les rues", "1 leçon de recherche toutes les 2 minutes"], gives: "Un bourg commande des choses et te fait des cadeaux", arrival: 0.25, work: 0.05, know: 0.5, asks: [
     { people: 16, text: "16 habitants" },
-    { people: 5, kind: "craftsman", text: "5 artisans (maison à colombages)" },
+    { people: 5, kind: "craftsman", text: "5 artisans ou mieux (logements à colombages)" },
     { made: "bread", n: 20, text: "20 pains cuits" },
   ] },
   { name: "Ville", age: 6, gains: ["Les transports entre villes portent 25 % de plus", "Ateliers 10 % plus rapides", "1 leçon de recherche par minute"], gives: "Une ville réfléchit : elle avance tes recherches", arrival: 0.3, work: 0.1, know: 1, asks: [
     { people: 32, text: "32 habitants" },
-    { people: 16, kind: "townsman", text: "16 citadins (immeuble)" },
+    { people: 16, kind: "townsman", text: "16 citadins (étages de pierre, immeubles)" },
     { made: "glass", n: 10, text: "10 verres fondus" },
   ] },
   { name: "Capitale", age: 7, gains: ["Une commande toutes les 2 minutes", "Ateliers 15 % plus rapides", "2 leçons de recherche par minute"], gives: "La capitale mène le pays : tout va plus vite", arrival: 0.3, work: 0.15, know: 2, asks: [
@@ -70,8 +69,6 @@ export const RANKS: Rank[] = [
 export const VISIT_BONUS = 0.1, CARRY_RANK = 4, CARRY_BONUS = 0.25;
 /** The Capitale asks its orders sooner. */
 export const ORDER_EVERY_CAPITAL = 120;
-/** A machine of these ages works `KIND_BONUS` faster with a happy worker of the right kind (nobody is refused). */
-export const KIND_BONUS = 0.2;
 /** A happy townsman gives this many free lessons a minute. */
 export const TOWNSMAN_KNOW = 1 / 16;
 /** Orders of the city: from this rank, one at a time, this long after the last one. */

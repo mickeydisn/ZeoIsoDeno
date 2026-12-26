@@ -1,31 +1,38 @@
 /// <reference lib="dom" />
 /**
- * The window of a growing building (libs/engine/game/growing.ts). No tabs, nothing unfolds: the gauges of its people
- * and size (growGauges.ts), one row for each work part and the kinds that could be added (growRows.ts), and in the
- * fixed foot the order (growFoot.ts).
+ * The window of a composed building (libs/engine/game/growing.ts), in tabs: what it does and how it is set (its storage,
+ * its workshops, its people, its research), how to improve it. In the fixed foot the queue and what is about to be
+ * taken down (growFoot.ts).
  */
-import { h } from "../../../../../../libs/web/dom.ts";
 import { growRoom } from "@iso-engine/game/growing.ts";
 import { growFinal } from "@iso-engine/game/growLimits.ts";
-import { count } from "@iso-engine/game/inventory.ts";
 import { sizeOf } from "@iso-engine/game/levels.ts";
-import { limitSet, productLimits } from "@iso-engine/game/limits.ts";
-import { nameOf } from "@iso-engine/game/rules.ts";
-import { tableRecipes } from "@iso-engine/game/tableWork.ts";
-import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
-import { buildingClick } from "../../../../../../libs/web/gameUi/build/buildingClicks.ts";
+import type { Action, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
+import { h } from "../../../../../../libs/web/dom.ts";
 import { beastRows, buildingExtras } from "../../../../../../libs/web/gameUi/build/buildingExtras.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
-import { buildPicture } from "../buildPictures.ts";
+import { researchPanel } from "../../../../../../libs/web/gameUi/researchPanel.ts";
+import { buildPicture, picturesStamp } from "../buildPictures.ts";
 import { picture } from "../icons.ts";
+import { busy, morph } from "../shell/steady.ts";
 import type { Say } from "../types.ts";
-import { storageBody } from "./storageBody.ts";
 import type { Frames } from "../windows/frames.ts";
-import { foot } from "./growFoot.ts";
-import { gauges } from "./growGauges.ts";
-import { addUnit, crewClick, dropUnit, readLimit, tickRecipe } from "./growOrder.ts";
-import { addList, partRow } from "./growRows.ts";
-import type { GrowView } from "./growView.ts";
+import type { GrowBlocks } from "../../play/growBlocks.ts";
+import type { GrowChoice } from "../../play/growChoice.ts";
+import { buttonClick } from "./clicks.ts";
+import { Delayed } from "./delayed.ts";
+import { filtersTab } from "./filtersTab.ts";
+import { cutLines, foot } from "./growFoot.ts";
+import { growImprove } from "./growImprove.ts";
+import { addUnit, dropUnit } from "./growOrder.ts";
+import { partRow } from "./growRows.ts";
+import { BLOCKED_TEXT, type GrowView } from "./growView.ts";
+import { homeTab } from "./homeTab.ts";
+import { waitLine } from "./improve.ts";
+import { inventoryTab } from "./inventoryTab.ts";
+import { note, title } from "./squares.ts";
+import { type Tab, Tabs } from "./tabs.ts";
+import { newUi, type Ui } from "./win.ts";
 
 const ID = "grow";
 
@@ -39,6 +46,14 @@ export class GrowDialog {
   /** The edge away from the building, as the page sees it. */
   side: (p: Placed) => "left" | "right" = () => "right";
   private failed = "";
+  /** What the player wants to take down; set by the page that draws the building. */
+  choice: GrowChoice | null = null;
+  /** Which pieces the ground leaves no room for; set by the page that knows the ground. */
+  blocks: GrowBlocks | null = null;
+  /** The whole building, about to be taken down. */
+  wait = new Delayed();
+  private tabs = new Tabs();
+  private ui: Ui = newUi();
   /** A limit is being typed: nothing is drawn again meanwhile. */
   private editing = false;
   /** The row picked on the map is still to be brought into sight. */
@@ -66,62 +81,19 @@ export class GrowDialog {
     }
     if (right) e.preventDefault();
     this.failed = "";
-    // of the part whose row it is in, else of the building
-    const id = Number(b.closest<HTMLElement>("[data-part]")?.dataset.part ?? p.id), q = s.placed.find((x) => x.id === id);
+    const host = { s, rules: this.rules, on: this.on, editing: (on: boolean) => (this.editing = on, this.key = ""), redraw: () => this.redraw() };
     const [what, arg] = b.dataset.do?.split(":") ?? [];
-    if (!what) {
-      if (buildingClick(s, this.rules, id, b.dataset, e.shiftKey, right, this.on)) this.key = "";
-      return;
+    if (buttonClick(host, p, b, e)) return void (this.key = "");
+    if (!what || right) return;
+    const { choice } = this;
+    if (what === "minus") choice?.less(arg);
+    else if (what === "unpick") choice?.clear();
+    else if (what === "undemolish") choice?.clear(), this.on.act({ type: "growRemove", id: p.id, units: [] });
+    else {
+      const units = p.grow.order?.units ?? [];
+      this.on.act({ type: "growOrder", id: p.id, units: what === "add" ? addUnit(units, arg) : what === "less" ? dropUnit(units, Number(arg)) : [] });
     }
-    if (right || !q) return;
-    this.key = "";
-    if (what === "bring") return this.on.deposit(p.id, arg, count(s.inventory, arg));
-    if (what === "limit") return this.edit(b, q, arg);
-    if (what === "takeall") return q.store.filter((x) => x.n > 0).forEach((x) => this.on.take(id, x.id, x.n));
-    if (what === "crew") return this.on.set(id, { crew: crewClick(q.conf?.crew ?? s.citizens.filter((z) => z.job === id && !z.stuck).length, Number(arg)) });
-    if (what === "tick") {
-      const recipes = tickRecipe(tableRecipes(this.rules, s, q), arg);
-      if (recipes) this.on.set(id, { recipes });
-      return;
-    }
-    const units = p.grow.order?.units ?? [];
-    this.on.act({ type: "growOrder", id: p.id, units: what === "add" ? addUnit(units, arg) : what === "less" ? dropUnit(units, Number(arg)) : [] });
-  }
-
-  /** The limit clicked becomes a field, with a button for "no limit". Enter or leaving it sets it, Escape cancels. */
-  private edit(b: HTMLElement, q: Placed, item: string): void {
-    const now = productLimits(this.state!, this.rules, q, undefined, true).find((l) => l.item === item)?.limit ?? null;
-    const name = `Limite de ${nameOf(this.rules, item).toLowerCase()}`;
-    const input = h("input", { type: "number", min: "1", step: "1", value: now === null ? "" : String(now), placeholder: "∞", attrs: { "aria-label": name, inputmode: "numeric" } });
-    let over = false;
-    const end = (limit: number | null | undefined) => {
-      if (over) return;
-      over = true;
-      this.editing = false;
-      this.key = "";
-      if (limit !== undefined && limit !== now) this.on.act({ type: "configure", id: q.id, set: limitSet(this.rules, q, item, limit) });
-    };
-    const typed = () => readLimit(input.value) ?? undefined;
-    const none = h("button", { type: "button", title: "Sans limite", attrs: { "aria-label": "Sans limite" }, onclick: (e: Event) => (e.stopPropagation(), end(null), this.redraw()) }, "∞");
-    // the field keeps the focus, so that leaving it does not set what was typed first
-    none.addEventListener("pointerdown", (e) => e.preventDefault());
-    none.addEventListener("mousedown", (e) => e.preventDefault());
-    const box = h("span", { class: "i2-grow-edit" }, input, none);
-    input.addEventListener("keydown", (e) => {
-      // the keys of the game hear nothing, and Escape does not shut the window
-      e.stopPropagation();
-      if (e.key !== "Enter" && e.key !== "Escape") return;
-      e.preventDefault();
-      end(e.key === "Enter" ? typed() : undefined);
-      this.redraw();
-    });
-    box.addEventListener("focusout", (e) => {
-      if (!box.contains((e as FocusEvent).relatedTarget as Node | null)) end(typed());
-    });
-    this.editing = true;
-    b.replaceWith(box);
-    input.focus();
-    input.select();
+    this.redraw();
   }
 
   private redraw(): void {
@@ -137,20 +109,40 @@ export class GrowDialog {
   open(id: number, kind: string | null = null): void {
     const p = this.state?.placed.find((q) => q.id === id), def = p && this.rules.builds.find((b) => b.id === p.build);
     if (!def) return;
+    // already shown (its building clicked again): the tab and the place read stay
+    if (this.id === id && this.frames.get(ID)) {
+      this.frames.open(ID, { title: def.name, icon: "build", width: 600, height: 620 });
+      if (kind) this.picked = kind, this.reveal = true;
+      return this.redraw();
+    }
     this.frames.close(ID);
     this.id = id;
+    this.choice?.open(id);
+    if (this.choice) this.choice.send = (a: Action) => void this.on.act(a);
+    this.blocks?.clear();
     this.key = this.failed = "";
     this.picked = kind;
     this.reveal = !!kind;
     this.over = null;
     this.editing = false;
-    const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 640, height: 640, fit: true, aside: this.side(p!), onClose: () => (this.id = null, this.over = null, this.editing = false) });
+    this.ui = newUi();
+    this.tabs.reset();
+    const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 600, height: 620, aside: this.side(p!), onClose: () => this.closed() });
+    frame.body.classList.add("i2-win");
     frame.body.classList.add("i2-grow");
     frame.foot.classList.add("i2-grow-foot");
     this.render(this.state!);
   }
   close(): void {
     this.frames.close(ID);
+  }
+
+  /** What waits to be taken down leaves at once. */
+  private closed(): void {
+    this.id = null, this.over = null, this.editing = false;
+    this.blocks?.clear();
+    this.choice?.close();
+    this.wait.flush();
   }
 
   /** The order could not be grown: said in the dialog, if it is that building's. */
@@ -163,42 +155,83 @@ export class GrowDialog {
     const frame = this.frames.get(ID);
     if (!frame || this.id === null) return;
     const p = s.placed.find((q) => q.id === this.id), def = p && this.rules.builds.find((b) => b.id === p.build), g = def?.grows;
-    if (!p?.grow || !g) return this.close();
+    if (!p?.grow || !g) {
+      this.wait.cancel(); // it is gone already
+      return this.close();
+    }
     if (this.editing) return;
-    const o = p.grow.order;
+    const o = p.grow.order, ui = this.ui;
     const parts = s.placed.filter((q) => q.part?.of === p.id).sort((a, b) => g.kinds.findIndex((k) => k.id === a.part!.kind) - g.kinds.findIndex((k) => k.id === b.part!.kind));
-    const key = JSON.stringify([Math.floor(s.time), o, p.grow.done, p.grow.grown.length, p.input, p.store, p.conf, p.level, p.heads, parts.map((q) => [q.build, q.conf, q.level, q.input, q.store, q.gear, q.heads, q.enough, q.stopped, q.part]), s.citizens.map((z) => [z.job, z.home]), s.inventory, s.unlocks, this.failed, this.picked]);
-    if (key === this.key || frame.root.querySelector("button:active")) return;
+    // while the player looks at what to take down, a click on the building chooses a piece
+    const picking = ui.tab === "amelioration" && ui.mode === "down" && this.choice?.id === p.id;
+    if (this.choice && this.choice.picking !== picking) this.choice.pick(picking);
+    const key = JSON.stringify([Math.floor(s.time), p.rise, parts.map((q) => q.rise), o, p.grow.done, p.grow.grown.length, p.input, p.store, p.conf, p.level, p.heads, parts.map((q) => [q.build, q.conf, q.level, q.input, q.store, q.gear, q.heads, q.enough, q.stopped, q.part]), s.citizens.map((z) => [z.job, z.home, z.homeless]), s.inventory, s.unlocks, this.failed, this.picked, p.grow.cut, this.choice?.version, this.choice?.left(), this.wait.waiting()?.left, this.blocks?.version, s.research, s.studies, ui, picturesStamp()]);
+    // not under the player's hand; a `key` emptied (a click of his) is drawn at once
+    const held = busy(frame.root);
+    if (key === this.key || frame.root.querySelector("button:active") || this.key && held) return;
     this.key = key;
     const units = o?.units ?? [], starting = !p.grow.grown.length;
+    const room = growRoom(g, p.grow.done, units, s.unlocks, sizeOf(def, p)), final = growFinal(g, p.grow.done, units);
+    // what the player could buy is tried on the ground, off the page (again only when something changed)
+    this.blocks?.look(p, room.next.filter((k) => !final.has(k)));
     const v: GrowView = {
-      s, rules: this.rules, say: this.say, on: this.on, p, def: def!, g, parts, units, starting,
-      busy: !!units.length && (o!.since !== undefined || !!o!.asked),
-      room: growRoom(g, p.grow.done, units, s.unlocks, sizeOf(def, p)),
-      final: growFinal(g, p.grow.done, units),
+      s, rules: this.rules, say: this.say, on: this.on, p, def: def!, g, parts, units, starting, ui,
+      room,
+      final,
+      blocked: new Map([...this.blocks?.why ?? []].map(([kind, why]) => [kind, BLOCKED_TEXT[why]])),
       picked: this.picked,
+      redraw: () => this.redraw(),
       close: () => this.close(),
     };
-    const top = frame.body.scrollTop;
-    const rows = parts.map((q) => partRow(v, q));
-    frame.body.replaceChildren(
-      ...(this.failed ? [h("p", { class: "i2-grow-failed", attrs: { role: "alert" } }, this.failed)] : []),
-      gauges(v),
-      ...(def!.role === "depot" ? [storageBody(s, this.rules, p, def!, (a) => this.on.act(a))] : []),
-      h("div", { class: "i2-grow-list" }, ...rows, ...addList(v), ...this.building(v)),
-    );
-    frame.foot.replaceChildren(...foot(v));
-    frame.body.scrollTop = top;
+    const list = this.list(v);
+    if (this.reveal) ui.tab = list.find((t) => t.body().some((e) => holds(e, this.picked!)))?.id ?? ui.tab;
+    frame.root.classList.toggle("is-picking", picking);
+    const failed = this.failed ? [h("p", { class: "i2-grow-failed", attrs: { role: "alert" } }, this.failed)] : [];
+    this.tabs.draw(frame.body, list, ui, () => this.redraw(), failed, () => morph(frame.foot, [...waitLine(this.wait, () => this.redraw()), ...cutLines(v, this.choice), ...foot(v)]));
     if (this.reveal) {
-      rows.find((_, i) => parts[i].part!.kind === this.picked)?.scrollIntoView({ block: "nearest" });
+      frame.body.querySelector<HTMLElement>(`.i2-grow-row[data-kind="${this.picked}"]`)?.scrollIntoView({ block: "nearest" });
       this.reveal = false;
     }
   }
 
-  /** What is of the building itself: the other lines of a normal window. */
-  private building(v: GrowView): HTMLElement[] {
-    const { s, p } = v, act = (a: Parameters<HudHandlers["act"]>[0]) => this.on.act(a);
-    const lines = [...buildingExtras(s, this.rules, p, act), ...beastRows(s, this.rules, p, act)].filter((e) => !e.classList.contains("bx-level"));
-    return lines.length ? [h("div", { class: "iso-skin i2-building i2-grow-own" }, ...lines)] : [];
+  /** The tabs of this building: only those that have something. */
+  private list(v: GrowView): Tab[] {
+    const { s, p, def, g, parts, rules } = v, act = (a: Action) => v.on.act(a);
+    const schools = parts.filter((q) => rules.builds.find((b) => b.id === q.build)?.school);
+    const teaches = !!def.archive || schools.length > 0 || !!rules.builds.find((b) => b.id === p.build)?.school;
+    const depot = def.role === "depot", home = !!def.houses;
+    const work = parts.filter((q) => !schools.includes(q));
+    // the lines of the building itself: power, beasts, what is left to bring
+    const own = [...beastRows(s, rules, p, act), ...buildingExtras(s, rules, p, act).filter((e) => !e.classList.contains("bx-level") && !e.dataset.change)];
+    const mine = own.length ? [h("div", { class: "iso-skin i2-building" }, ...own)] : [];
+    const rows = (list: Placed[], tools = false) => list.map((q) => partRow(v, q, tools));
+    const out: Tab[] = [];
+    if (home) out.push({ id: "habitants", label: "Habitants", body: () => homeTab(v) });
+    const research: Tab[] = !teaches ? [] : [{
+        id: "recherche", label: "Recherche", body: () => [h("div", { class: "iso-skin i2-building" }, researchPanel(s, rules, (build) => {
+          v.on.build(build);
+          // what is now in hand is used on the ground: the window leaves the way
+          v.close();
+        })), ...rows(schools, true)],
+    }];
+    // a place of research first says what is searched; a building that also teaches says it after its workshops
+    if (def.archive) out.push(...research);
+    if (depot) {
+      const porters = (): HTMLElement[] => {
+        const relays = parts.filter((q) => q.part!.porters !== undefined);
+        const places = relays.reduce((n, q) => n + q.part!.porters!, 0), at = relays.reduce((n, q) => n + s.citizens.filter((z) => z.job === q.id && !z.stuck).length, 0);
+        return [...(places ? [note(`Porteurs : ${at} / ${places}`)] : []), ...rows(work, true)];
+      };
+      out.push({ id: "inventaire", label: "Inventaire", body: () => [...mine, ...inventoryTab(v)] });
+      out.push({ id: "filtres", label: "Filtres", body: () => filtersTab(v, porters()) });
+    } else if (work.length || !home && !teaches) {
+      out.push({ id: "ateliers", label: "Ateliers", body: () => [...mine, ...(work.length ? rows(work) : [note("Aucun atelier : ajoutes-en dans l'onglet Amélioration.")])] });
+    }
+    if (!def.archive) out.push(...research);
+    if (mine.length && !out.some((t) => t.id === "inventaire" || t.id === "ateliers")) out.push({ id: "infos", label: "Infos", body: () => [title("Ce bâtiment"), ...mine] });
+    out.push({ id: "amelioration", label: "Amélioration", body: () => growImprove(v, this.choice, this.wait) });
+    return out;
   }
 }
+
+const holds = (e: HTMLElement, kind: string): boolean => e.dataset?.kind === kind || [...e.children ?? []].some((c) => typeof c !== "string" && holds(c as HTMLElement, kind));

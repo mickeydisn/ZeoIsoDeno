@@ -6,6 +6,7 @@
  * test of apps/game-iso2 compares the rest with what the game draws on flat ground). Not counted: what the map grows
  * by itself (nature, towns), goods, vehicles, bridges other than a viaduct's.
  */
+import { isTownTotem, totemParts } from "../game/totem.ts";
 import { itemAsset } from "../asset/assetLabel.ts";
 import type { TypeAssetGroupConfig } from "../asset/sheetConfig.ts";
 import { haulOf } from "../game/herds.ts";
@@ -115,6 +116,13 @@ export function iso2AssetCounts(save: Record<string, unknown>, rules: Rules): Is
     if (!def || !p.cells.length) continue;
     if (p.built && p.build === rules.settings.viaduct?.build && p.cells.length === 25) {
       viaduct(s, p, out.counts);
+      continue;
+    }
+    if (isTownTotem(def)) {
+      for (const t of totemParts(s, rules, p)) {
+        countAsset(out.counts, t.label);
+        for (const { label } of t.over) out.optional.add(label), countAsset(out.counts, label);
+      }
       continue;
     }
     const xs = p.cells.map((c) => c.x), ys = p.cells.map((c) => c.y);

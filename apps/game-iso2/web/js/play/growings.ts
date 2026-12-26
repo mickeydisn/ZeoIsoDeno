@@ -1,38 +1,61 @@
 /**
- * The growing buildings (libs/engine/game/growing.ts) as the page shows them: their tiles, walls and lamps, the
- * closed part set aside while one grows, and the new tiles that come one by one once it has grown.
+ * The growing buildings (libs/engine/game/growing.ts) as the page shows them: their tiles, walls and lamps, the scene
+ * of each step and of each removal (libs/web/growEffect, played by the drawing), the ground marked for the next unit,
+ * and the tiles lit while the player chooses what to take down.
  */
 import { tileKey } from "../../../../../libs/engine/game/graph.ts";
-import type { GrowAnswer, GrowAsk, GrowCell } from "../../../../../libs/engine/game/growTypes.ts";
+import type { GrowAnswer, GrowAsk } from "../../../../../libs/engine/game/growTypes.ts";
 import type { Solids } from "../../../../../libs/engine/game/solids.ts";
-import type { GameState, Placed, Point } from "../../../../../libs/engine/game/types.ts";
+import type { GameState, Placed, Point, Rules } from "../../../../../libs/engine/game/types.ts";
 import { LEVEL_PX } from "../../../../../libs/engine/iso/view.ts";
-import { isYard, type Wave, waveAt, waveSeconds } from "./wave.ts";
+import { growQueue } from "../../../../../libs/engine/game/growing.ts";
+import { earthTiles, growBeats, type GrowMaterial, type GrowPlan, materialOf, newTiles, planGrowth } from "../../../../../libs/web/growEffect/mod.ts";
 import { normalizeConfig } from "../../../../../libs/engine/generator/building/config/normalize.ts";
+import { isSail, SAILS, sailsOver } from "../../../../../libs/engine/generator/building/grow/sails.ts";
 import { layoutOf } from "../../../../../libs/engine/generator/building/grow/layout.ts";
 import type { BuildingConfig } from "../../../../../libs/engine/generator/building/types.ts";
 import type { LayoutTile } from "../../../../../libs/engine/generator/building/villageLayout.ts";
-import type { LandChange, SceneLight, SceneMark, SceneSprite } from "../../../../../iso-game/protocol/scene.ts";
+import type { LandChange, SceneLight, SceneMark, SceneSprite, SceneThing } from "../../../../../iso-game/protocol/scene.ts";
 
 /** Px at zoom 1 of one level of an item (render/utils/drawAsset.ts). */
 const ITEM_PX = 39;
 
 interface Shown {
-  total: number;
   key: string;
-  /** As the state has it: what is walked into, lit, and drawn when no wave runs. */
+  /** As the state has it: what is walked into, lit, and drawn when no scene runs. */
   tiles: LayoutTile[];
-  /** `wait`: seconds it still holds for its closes; `asked`: how many are not there yet. */
-  wave?: Wave & { t: number; wait: number; asked: number; after: (Map<string, LayoutTile> | undefined)[] };
+  /** The step or the removal that plays. Another one that comes meanwhile waits for its end. */
+  scene?: { plan: GrowPlan; to: LayoutTile[]; t: number; mark: SceneMark; earth: boolean };
+  /** What is drawn when no scene runs: the tiles of the last scene, or of the save. */
+  drawn: LayoutTile[];
+  /** The tiles of the unit to come, and what they were asked for. */
+  next?: { key: string; coming: LayoutTile[] };
+  site?: { key: string; mark: SceneMark };
+  /** What turns over it (the sails of its windmills), in the place of its still pictures. */
+  turning?: SceneSprite[];
 }
 
-/** The closes shown in a wave, at most, and the seconds it waits for them. */
-const STAGES = 12, WAIT = 1.5;
+/** Seconds after which the ground of the courts is the new one: under the smoke. */
+const EARTH = 0.2;
 
-/** Closes a copy of the first `grown` cells of a building, off the page; `done` once, or never if it failed. */
-export type CloseOff = (p: Placed, grown: GrowCell[], done: (answer: GrowAnswer) => void) => void;
+/** A pile looks like what it is made of. */
+const pileOf = (item: string): GrowMaterial => /brick|tile|clay/.test(item) ? "brick" : /stone|rock|flint|cement|glass|iron|ore/.test(item) ? "stone" : /plank|beam/.test(item) ? "timber" : "wood";
 
-const byTile = (tiles: LayoutTile[]) => new Map(tiles.map((t) => [tileKey(t.x, t.y), t]));
+/** A plan where nothing changes. */
+const still = (tiles: LayoutTile[]): GrowPlan => ({ seconds: 0, removal: false, material: "wood", seed: 0, calm: true, still: tiles, turns: [] });
+
+const spritesOf = (t: LayoutTile, id: string, tint: string): SceneSprite[] =>
+  t.items.map((i, n) => {
+    const m = /^(.*)_(NE|NW|SE|SW)$/.exec(i.key), lift = Math.round(i.up * ITEM_PX / LEVEL_PX * 100) / 100;
+    return { kind: "sprite", id: `${id}:${t.x},${t.y}:${n}`, label: m?.[1] ?? i.key, dir: (m?.[2] ?? "NE") as "NE", x: t.x + i.ox, y: t.y + i.oy, w: 1, h: 1, fades: false, tint, ...(lift ? { lift } : {}) };
+  });
+
+/** The sails over these tiles, that turn. */
+const turningOf = (tiles: readonly LayoutTile[], id: number): SceneSprite[] =>
+  tiles.flatMap((t) => {
+    const over = t.items.flatMap((i) => sailsOver(i.key) ?? [])[0];
+    return over?.levels.map(({ up, labels }): SceneSprite => ({ kind: "sprite", id: `sails-${id}:${t.x},${t.y}:${up}`, label: labels.find(Boolean)!, cycle: labels, fps: SAILS.fps, dir: over.dir, x: t.x, y: t.y, w: 1, h: 1, fades: false, lift: Math.round(up * ITEM_PX / LEVEL_PX * 100) / 100 })) ?? [];
+  });
 
 /** The tiles of a config, asked once of the server. */
 export function fetchConfigs(): Promise<Map<string, BuildingConfig>> {
@@ -66,8 +89,17 @@ export class Growings {
   /** Seen with nothing grown yet: their start comes with a wave. */
   private bare = new Set<number>();
 
+  /** Tiles tinted, for the choice of what to take down: the building, and a colour for each "x,y". */
+  private light: { id: number; colors: ReadonlyMap<string, string> } | null = null;
+  /** Less movement: asked anew for each scene. */
+  calm: () => boolean = () => false;
+  /** A scene starts: when its beats fall, for the sounds. */
+  onScene: (p: Point, beats: { at: number; big: boolean }[]) => void = () => {};
+  private scenes = 0;
+  private earth: Set<string> | null = null;
+
   /** `configOf`: the building config of a build (`BuildDef.grows.config`). */
-  constructor(private configOf: (build: string) => string | undefined, private load: () => Promise<Map<string, BuildingConfig>> = fetchConfigs, private close?: CloseOff) {}
+  constructor(private configOf: (build: string) => string | undefined, private load: () => Promise<Map<string, BuildingConfig>> = fetchConfigs) {}
 
   /** Forgets the game: the change to send takes the pictures away. */
   clear(): LandChange["things"] {
@@ -76,6 +108,7 @@ export class Growings {
     this.dirty.clear();
     this.bare.clear();
     this.gone = [];
+    this.light = this.earth = null;
     return out;
   }
 
@@ -95,73 +128,101 @@ export class Growings {
         continue;
       }
       alive.add(p.id);
-      const total = g.grown.length, key = `${total},${g.closed.length}`, was = this.shown.get(p.id);
-      const now: Shown = was ?? { total: this.bare.has(p.id) ? 0 : total, key: "", tiles: [] };
-      if (now.wave && now.wave.asked && now.wave.wait > 0) now.wave.wait -= dt;
-      else if (now.wave) {
-        now.wave.t += dt;
-        if (now.wave.t >= waveSeconds(now.wave)) delete now.wave, this.dirty.add(p.id);
-      }
+      const key = `${g.cuts ?? 0},${g.grown.length},${g.closed.length}`, was = this.shown.get(p.id);
+      const now: Shown = was ?? { key: "", tiles: [], drawn: [] };
       if (key !== now.key) {
-        const tiles = layoutOf(cfg, g.names, g.grown, g.closed).map((t) => ({ ...t, x: t.x + p.x, y: t.y + p.y }));
-        // grown since it was last seen: a wave; seen for the first time (a game read again): as it is
-        if (total > now.total) now.wave = { from: byTile(now.tiles), to: byTile(tiles), added: g.grown.slice(now.total).map((c) => ({ x: p.x + c[0], y: p.y + c[1] })), after: [], t: 0, wait: WAIT, asked: 0 };
-        if (total > now.total) this.stages(cfg, p, now.total, now.wave!);
-        now.key = key, now.total = total, now.tiles = tiles;
+        now.tiles = layoutOf(cfg, g.names, g.grown, g.closed).map((t) => ({ ...t, x: t.x + p.x, y: t.y + p.y }));
+        now.key = key;
+        // seen for the first time (a game read again): as it is
+        if (!was && !this.bare.has(p.id)) now.drawn = now.tiles;
         this.dirty.add(p.id);
       }
+      if (now.scene) {
+        now.scene.t += dt;
+        if (now.scene.t >= EARTH && !now.scene.earth) now.scene.earth = true, this.earth = null;
+        if (now.scene.t >= now.scene.plan.seconds) now.drawn = now.scene.to, delete now.scene, this.dirty.add(p.id);
+      }
+      if (!now.scene && now.drawn !== now.tiles) this.play(p, now, g.seed);
       this.bare.delete(p.id);
       this.shown.set(p.id, now);
     }
     for (const id of this.shown.keys()) {
       if (alive.has(id)) continue;
       this.shown.delete(id);
+      this.earth = null;
       this.gone.push(id);
     }
   }
 
-  /** The buildings in a wave, one sprite for each of their pictures. */
-  sprites(): SceneSprite[] {
-    const out: SceneSprite[] = [];
-    for (const [id, { wave }] of this.shown) {
-      for (const w of wave ? waveAt(wave, wave.t) ?? [] : []) {
-        if (!w.alpha) continue;
-        w.tile.items.forEach((i, n) => {
-          const m = /^(.*)_(NE|NW|SE|SW)$/.exec(i.key), lift = Math.round((i.up * ITEM_PX / LEVEL_PX + w.lift) * 100) / 100;
-          out.push({
-            kind: "sprite", id: `wave-${id}:${w.tile.x},${w.tile.y}:${n}`, label: m?.[1] ?? i.key, dir: (m?.[2] ?? "NE") as "NE",
-            x: w.tile.x + i.ox, y: w.tile.y + i.oy, w: 1, h: 1, fades: false,
-            ...(lift ? { lift } : {}), ...(w.dark ? { tint: "#000000" } : w.dim ? { tint: "#70707c" } : {}), ...(w.alpha < 1 ? { alpha: Math.round(w.alpha * 20) / 20 } : {}),
-          });
-        });
+  /** The scene from what is drawn to what is there. */
+  private play(p: Placed, now: Shown, seed: number): void {
+    const from = now.drawn, to = now.tiles, calm = this.calm(), plan = planGrowth({ from, to, seed: seed + this.scenes, calm });
+    this.dirty.add(p.id);
+    if (!plan.seconds) return void (now.drawn = to);
+    now.scene = { plan, to, t: 0, earth: false, mark: { kind: "mark", id: `growth-${p.id}-${++this.scenes}`, shape: "growth", x: p.x, y: p.y, from, to, seed: seed + this.scenes - 1, ...(calm ? { calm } : {}) } };
+    this.onScene({ x: p.x, y: p.y }, growBeats(plan));
+  }
+
+  /** The scenes that play, and the tiles tinted one sprite for each of their pictures. */
+  sprites(): SceneThing[] {
+    const out: SceneThing[] = [];
+    for (const [id, { scene, drawn, turning }] of this.shown) {
+      if (turning) out.push(...turning);
+      if (scene) out.push(scene.mark);
+      else if (this.light?.id === id) for (const t of drawn) {
+        const tint = this.light.colors.get(tileKey(t.x, t.y));
+        if (tint) out.push(...spritesOf(t, `lit-${id}`, tint));
       }
     }
     return out;
+  }
+
+  /** Tints tiles of a building ("x,y" of the map); null: none. */
+  lit(id: number, colors: ReadonlyMap<string, string> | null): void {
+    const was = this.light;
+    if (!colors?.size && !was) return;
+    if (was && was.id === id && colors && was.colors.size === colors.size && [...colors].every(([k, c]) => was.colors.get(k) === c)) return;
+    if (was) this.dirty.add(was.id);
+    this.light = colors?.size ? { id, colors } : null;
+    if (this.light) this.dirty.add(id);
+  }
+
+  /** The config of a build and the tiles of a building of it, once they are read. */
+  config(build: string): BuildingConfig | undefined {
+    return this.configs.get(this.configOf(build) ?? "");
+  }
+  tiles(id: number): readonly LayoutTile[] {
+    return this.shown.get(id)?.tiles ?? [];
+  }
+
+  /**
+   * The ground marked for the unit to come, with its piles and its scaffolding. `ask`: asks the generator what the unit
+   * will take, `done` once; the marks wait for it.
+   */
+  sites(s: GameState, rules: Rules, near: (p: Point) => boolean, ask: (p: Placed, done: (tiles: LayoutTile[]) => void) => void): SceneMark[] {
+    return s.placed.flatMap((p): SceneMark[] => {
+      const now = this.shown.get(p.id), g = p.grow, unit = g?.order?.units[0]?.kind;
+      if (!now || !unit || now.scene || g!.cut?.asked || !near(p)) return [];
+      const key = `${now.key}:${unit}`;
+      if (now.next?.key !== key) {
+        const next = now.next = { key, coming: [] as LayoutTile[] };
+        ask(p, (tiles) => (next.coming = newTiles(now.tiles, tiles.map((t) => ({ ...t, x: t.x + p.x, y: t.y + p.y }))), delete now.site));
+      }
+      if (!now.next.coming.length) return [];
+      const step = growQueue(rules, p)[0], piles = step.cost.map((c) => ({ material: pileOf(c.id), share: Math.round(c.has / c.n * 6) / 6 }));
+      const progress = step.seconds ? Math.round(step.since / step.seconds * 16) / 16 : 0, look = JSON.stringify([key, piles, progress]);
+      if (now.site?.key !== look) {
+        const { coming } = now.next, place = ({ x, y }: LayoutTile) => ({ x, y });
+        now.site = { key: look, mark: { kind: "mark", id: `site-${p.id}`, shape: "site", x: p.x, y: p.y, coming: coming.map((t) => ({ ...place(t), solid: t.solid })), standing: now.tiles.map(place), seed: g!.seed, material: materialOf(coming), piles, progress, ...(this.calm() ? { calm: true } : {}) } };
+      }
+      return [now.site.mark];
+    });
   }
 
   /** The tiles of an answer, from the start tile; once the configs are read. */
   async layout(config: string, a: GrowAnswer & { ok: true }): Promise<LayoutTile[]> {
     const cfg = this.configs.get(config) ?? (await this.load()).get(config);
     return cfg ? layoutOf(cfg, a.names, a.grown, a.closed) : [];
-  }
-
-  /** Asks the close after each new tile, a few at a time for a long order; the last one is the state's own. */
-  private stages(cfg: BuildingConfig, p: Placed, old: number, wave: NonNullable<Shown["wave"]>): void {
-    const n = p.grow!.grown.length - old, k = Math.min(STAGES, n);
-    if (!this.close) return;
-    for (let s = 1; s < k; s++) {
-      const upTo = Math.ceil(n * s / k), next = Math.ceil(n * (s + 1) / k);
-      wave.asked++;
-      this.close(p, p.grow!.grown.slice(0, old + upTo), (a) => {
-        wave.asked--;
-        if (!a.ok) return;
-        const tiles = byTile(layoutOf(cfg, a.names, a.grown, a.closed).map((t) => ({ ...t, x: t.x + p.x, y: t.y + p.y })));
-        // until the next close: the new tiles of this group stand on this one
-        for (let i = upTo - 1; i < next - 1; i++) wave.after[i] = tiles;
-      });
-    }
-    // the first tiles of a group have no close of their own yet: the one before them
-    for (let i = 0; i < Math.ceil(n / k) - 1; i++) wave.after[i] = wave.from as Map<string, LayoutTile>;
   }
 
   private fetch(): void {
@@ -173,10 +234,13 @@ export class Growings {
   /** The pictures that changed since the last call. */
   things(): LandChange["things"] {
     const out: NonNullable<LandChange["things"]> = this.gone.map((id) => ({ owner: `grow-${id}`, things: [] }));
+    if (this.dirty.size) this.earth = null;
     for (const id of this.dirty) {
-      // during a wave the sprites draw it
-      const shown = this.shown.get(id);
-      const things = (shown?.wave ? [] : shown?.tiles)?.flatMap((t) => t.items.map((i) => ({ key: i.key, x: t.x + i.ox, y: t.y + i.oy, up: i.up * ITEM_PX, full: true })));
+      // what changes in a scene is drawn by it, and the tinted tiles by their sprites
+      const shown = this.shown.get(id), light = this.light?.id === id && !shown?.scene ? this.light.colors : null;
+      const tiles = (shown?.scene ? shown.scene.plan.still : shown?.drawn)?.filter((t) => !light?.has(tileKey(t.x, t.y))), calm = this.calm();
+      if (shown) shown.turning = calm ? [] : turningOf(tiles ?? [], id);
+      const things = tiles?.flatMap((t) => t.items.filter((i) => calm || !isSail(i.key)).map((i) => ({ key: i.key, x: t.x + i.ox, y: t.y + i.oy, up: i.up * ITEM_PX, full: true })));
       if (things) out.push({ owner: `grow-${id}`, things });
     }
     this.dirty.clear();
@@ -212,9 +276,10 @@ export class Growings {
     return out;
   }
 
-  /** The tiles of the yards, that lie on packed earth; in a wave, those whose earth has come. */
+  /** The tiles of the yards, that lie on packed earth; in a scene the new ones come under its smoke. */
   yards(): Set<string> {
-    return new Set([...this.shown.values()].flatMap(({ tiles, wave }) => (wave ? waveAt(wave, wave.t)?.map((w) => w.tile) ?? tiles : tiles).filter(isYard).map((t) => tileKey(t.x, t.y))));
+    // the same set while nothing changes: asked at each frame
+    return this.earth ??= new Set([...this.shown.values()].flatMap(({ scene, drawn }) => earthTiles(scene?.plan ?? still(drawn), scene?.earth ? Infinity : 0)).map((t) => tileKey(t.x, t.y)));
   }
 
   /** A lamp in each, lit with the night. */
@@ -225,11 +290,11 @@ export class Growings {
     });
   }
 
-  /** The bar over those that are growing. `seconds`: how long the order of `p` takes. */
-  marks(s: GameState, seconds: (p: Placed) => number): SceneMark[] {
+  /** The bar over those that are growing: the unit of now. */
+  marks(s: GameState, rules: Rules): SceneMark[] {
     return s.placed.flatMap((p): SceneMark[] => {
-      const o = p.grow?.order, total = o?.units.length && o.since !== undefined ? seconds(p) : 0;
-      return total ? [{ kind: "mark", id: `grow-bar-${p.id}`, shape: "bar", x: p.x, y: p.y, w: 1, h: 1, up: 70, value: Math.min(1, o!.since! / total), color: "#ffc94a" }] : [];
+      const step = p.grow?.order?.since === undefined ? undefined : growQueue(rules, p)[0];
+      return step?.seconds ? [{ kind: "mark", id: `grow-bar-${p.id}`, shape: "bar", x: p.x, y: p.y, w: 1, h: 1, up: 70, value: Math.min(1, Math.round(step.since / step.seconds * 100) / 100), color: "#ffc94a" }] : [];
     });
   }
 

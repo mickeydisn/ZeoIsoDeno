@@ -1,0 +1,280 @@
+{
+ "type": "morceau",
+ "format": 1,
+ "id": "morceau-orbite",
+ "nom": "Orbite",
+ "note": "Âge 10. Plus de rythme : du verre, un grave, des voix très loin.",
+ "sections": 14,
+ "mesures": 4,
+ "salle": {
+  "duree": 8.5,
+  "sombre": 0.5
+ },
+ "echo": {
+  "division": 1.5,
+  "retour": 0.6,
+  "sombre": 0.5
+ },
+ "volume": -4,
+ "tempo": 58,
+ "tonique": 36,
+ "gamme": "lydien",
+ "accords": [
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  0,
+  0,
+  4,
+  4,
+  1,
+  1,
+  0,
+  0
+ ],
+ "graine": 40,
+ "ages": [
+  10
+ ],
+ "moment": "jour",
+ "couches": [
+  {
+   "instrument": "ins-nappe-verre",
+   "jeu": "tenu",
+   "gain": -7,
+   "hauteur": 24,
+   "notes": [
+    0,
+    4,
+    8
+   ],
+   "salle": 0.7,
+   "volume": [
+    0.22,
+    0.44,
+    0.67,
+    0.78,
+    0.78,
+    0.67,
+    0.67,
+    0.67,
+    0.78,
+    0.78,
+    0.78,
+    0.67,
+    0.56,
+    0.44,
+    0.22
+   ]
+  },
+  {
+   "instrument": "ins-nappe-chaude",
+   "jeu": "tenu",
+   "gain": 2,
+   "hauteur": 12,
+   "notes": [
+    0,
+    4
+   ],
+   "salle": 0.6,
+   "volume": [
+    0.11,
+    0.33,
+    0.56,
+    0.67,
+    0.67,
+    0.67,
+    0.67,
+    0.78,
+    0.78,
+    0.78,
+    0.67,
+    0.67,
+    0.56,
+    0.33,
+    0.11
+   ],
+   "filtre": [
+    0.22,
+    0.22,
+    0.33,
+    0.33,
+    0.44,
+    0.44,
+    0.56,
+    0.56,
+    0.56,
+    0.56,
+    0.44,
+    0.44,
+    0.33,
+    0.33,
+    0.22
+   ]
+  },
+  {
+   "instrument": "ins-bourdon",
+   "jeu": "tenu",
+   "gain": 5,
+   "hauteur": 0,
+   "notes": [
+    0
+   ],
+   "suit": false,
+   "salle": 0.4,
+   "volume": [
+    0.44,
+    0.56,
+    0.67,
+    0.67,
+    0.56,
+    0.56,
+    0.56,
+    0.56,
+    0.56,
+    0.56,
+    0.56,
+    0.67,
+    0.67,
+    0.56,
+    0.44
+   ]
+  },
+  {
+   "instrument": "ins-choeur",
+   "jeu": "tenu",
+   "gain": 0,
+   "hauteur": 24,
+   "notes": [
+    0,
+    2,
+    4
+   ],
+   "salle": 0.75,
+   "volume": [
+    0,
+    0,
+    0,
+    0.22,
+    0.44,
+    0.56,
+    0.56,
+    0.56,
+    0.44,
+    0.44,
+    0.56,
+    0.67,
+    0.56,
+    0.22,
+    0
+   ]
+  },
+  {
+   "instrument": "ins-cloche",
+   "jeu": "rare",
+   "gain": 7,
+   "hauteur": 24,
+   "notes": [
+    0,
+    4,
+    6,
+    8
+   ],
+   "densite": 0.6,
+   "longueur": 6,
+   "salle": 0.8,
+   "echo": 0.5,
+   "volume": [
+    0,
+    0,
+    0.22,
+    0.44,
+    0.56,
+    0.56,
+    0.56,
+    0.56,
+    0.56,
+    0.56,
+    0.56,
+    0.44,
+    0.44,
+    0.33,
+    0
+   ]
+  },
+  {
+   "instrument": "ins-sequence-lente",
+   "jeu": "boucle",
+   "gain": 3,
+   "hauteur": 12,
+   "salle": 0.5,
+   "echo": 0.5,
+   "volume": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.33,
+    0.56,
+    0.67,
+    0.67,
+    0.56,
+    0.22,
+    0,
+    0
+   ],
+   "filtre": [
+    0.11,
+    0.11,
+    0.11,
+    0.11,
+    0.11,
+    0.11,
+    0.22,
+    0.33,
+    0.44,
+    0.44,
+    0.33,
+    0.22,
+    0.11,
+    0.11,
+    0.11
+   ]
+  },
+  {
+   "instrument": "ins-poussiere",
+   "jeu": "tenu",
+   "gain": 10,
+   "hauteur": 24,
+   "notes": [
+    0
+   ],
+   "suit": false,
+   "salle": 0.7,
+   "echo": 0.4,
+   "volume": [
+    0.33,
+    0.44,
+    0.44,
+    0.44,
+    0.33,
+    0.33,
+    0.33,
+    0.44,
+    0.44,
+    0.44,
+    0.44,
+    0.33,
+    0.33,
+    0.44,
+    0.44
+   ]
+  }
+ ]
+}

@@ -1,8 +1,120 @@
 {
  "level": "ambient",
- "variants": 1,
- "rate": 32000,
+ "stereo": true,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "nuit-grillons",
+  "nom": "Les grillons",
+  "cat": "Jeu 3",
+  "duree": 14,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 3350
+    },
+    "rep": 1.13,
+    "alea": 0.35,
+    "duree": 0.36,
+    "att": 0.07,
+    "fin": 0.16,
+    "pan": -0.6,
+    "fx": [
+     {
+      "fx": "tremble",
+      "p": {
+       "vitesse": 27,
+       "force": 0.85
+      }
+     }
+    ]
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 3720
+    },
+    "debut": 0.4,
+    "rep": 1.7,
+    "alea": 0.45,
+    "duree": 0.44,
+    "att": 0.09,
+    "fin": 0.2,
+    "pan": 0.7,
+    "gain": -5,
+    "fx": [
+     {
+      "fx": "tremble",
+      "p": {
+       "vitesse": 31,
+       "force": 0.85
+      }
+     }
+    ]
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 2900
+    },
+    "debut": 2.1,
+    "rep": 4.6,
+    "alea": 0.7,
+    "duree": 1.6,
+    "att": 0.5,
+    "fin": 0.7,
+    "pan": 0.1,
+    "gain": -11,
+    "fx": [
+     {
+      "fx": "tremble",
+      "p": {
+       "vitesse": 22,
+       "force": 0.8
+      }
+     }
+    ]
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 500,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -17
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4200,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.35,
+     "duree": 1.8,
+     "taille": 0.8,
+     "sombre": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "nuit-grillons",
   "nom": "Nuit aux grillons",
@@ -79,5 +191,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -12
 }

@@ -1,0 +1,117 @@
+/**
+ * A growing building of a save whose graph is another one now (`grow_stone`: stone house tiles, then halls of its
+ * own): its tiles mean nothing to the generator any more. It is grown again from its units, in one go, at the same
+ * place; its goods, its cells and its settings stay as they are until the generator answered.
+ *
+ *   convertGrown (older save) -> `grow.redo` -> stepRedo asks the page once -> redoDone takes the whole building
+ *
+ * A storage of a save that still has its fence loses it at once (`dropFence`): nothing is asked, nothing else moves.
+ *
+ * Pure.
+ */
+import type { Ctx } from "./ctx.ts";
+import type { GrowAnswer, GrowCell, GrowsDef } from "./growTypes.ts";
+import { askOf, askUnits, clearPlants, defOf, fits, growCost, growsOf, kindOf, merged, setCells, stowStacks, takeTiles, tuneParts, unitsOf } from "./growing.ts";
+import { growSequence } from "./growRemove.ts";
+import { capacityOf, itemAge } from "./levels.ts";
+import type { GameState, Placed, Rules } from "./types.ts";
+import { stockTotal } from "./walking.ts";
+
+/** By build: a tile every building of the new graph names, and what the kinds of before became. */
+const REMADE: Record<string, { tile: string; kinds: Record<string, string> }> = {
+  grow_stone: { tile: "PathIn", kinds: { rooms: "strong", wing: "timber", tall: "barn" } },
+};
+
+/** The units of before as units of today: no kind above its limit, and places enough for what lies inside. */
+function unitsToday(rules: Rules, p: Placed, g: GrowsDef, kinds: Record<string, string>): string[] {
+  const last = g.tiers?.at(-1)?.most ?? {}, halls = [...new Set(Object.values(kinds))], units: string[] = [];
+  const count = (id: string) => units.filter((k) => k === id).length, open = (id: string) => units.length < g.max && count(id) < (last[id] ?? g.max);
+  for (const u of unitsOf(p.grow!.done)) {
+    const want = kinds[u] ?? u;
+    const to = kindOf(g, want) && open(want) ? want : kinds[u] && halls.find(open);
+    if (to) units.push(to);
+  }
+  const at = () => ({ ...p, grow: { ...p.grow!, done: merged(units) } }), def = defOf(rules, p.build);
+  // room for the goods: first for the age most in want of places
+  while (capacityOf(def, at()) < stockTotal(p)) {
+    const places = (age: number) => (def?.storeAge === age ? def.capacity ?? 0 : 0) + units.reduce((n, k) => n + (kindOf(g, k)?.gives?.storeAge === age ? kindOf(g, k)!.gives!.capacity ?? 0 : 0), 0);
+    const lack = (age = 0) => p.store.reduce((n, x) => n + (itemAge(rules, x.id) === age ? x.n : 0), 0) - places(age);
+    const court = g.kinds.find((k) => k.target === "FP");
+    const yards = court ? count(court.id) : 0, held = g.kinds.filter((k) => k.perYard).reduce((n, k) => n + count(k.id), 0);
+    const best = g.kinds.filter((k) => k.gives?.capacity && open(k.id)).sort((a, b) => lack(b.gives!.storeAge) - lack(a.gives!.storeAge) || b.gives!.capacity! - a.gives!.capacity!)[0];
+    if (!best) break;
+    if (court && best.perYard && held >= best.perYard * (1 + yards) && open(court.id)) units.push(court.id);
+    else units.push(best.id);
+  }
+  // in an order the rules allow; what they never allow keeps its place at the end
+  const { order, left } = growSequence(g, units);
+  return [...order, ...left];
+}
+
+/** The storages, whose fence is no more. */
+const UNFENCED = ["grow_store1", "grow_store2", "grow_stone", "grow_store4"];
+
+/** The fence goes, and the grass and the trees only it held: their tiles are free. Its first gate stays as the start of the way in. */
+function dropFence(p: Placed): void {
+  const g = p.grow!, name = (c: GrowCell) => g.names[c[2]];
+  // the storages of today name the start of their way in
+  if (g.names.includes("Entry")) return;
+  const gate = g.closed.find((c) => name(c) === "FenceGate"), left = g.closed.filter((c) => c === gate || !/^(Fence|Grass$)/.test(name(c)));
+  const entry = g.names.push("Entry") - 1;
+  const about = new Set([...g.grown, ...left.filter((c) => name(c) !== "Tree")].map((c) => `${c[0]},${c[1]}`));
+  g.closed = left.filter((c) => name(c) !== "Tree" || [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([x, y]) => about.has(`${c[0] + x},${c[1] + y}`)))
+    .map((c): GrowCell => c === gate ? [c[0], c[1], entry, c[3], 0] : c);
+  g.cuts = (g.cuts ?? 0) + 1;
+  setCells(p);
+}
+
+/** An older save: the fences of the storages go, the buildings whose graph changed wait to be grown again. */
+export function convertGrown(s: GameState, rules: Rules): void {
+  for (const p of s.placed) {
+    const to = REMADE[p.build], grow = p.grow, g = to && grow && growsOf(rules, p);
+    if (!g || !grow!.grown.length || grow!.names.includes(to.tile)) continue;
+    const redo = unitsToday(rules, p, g, to.kinds);
+    // its units count at once: people and goods never see a smaller building
+    p.grow = { seed: grow!.seed, level: grow!.level, ...(grow!.base ? { base: grow!.base } : {}), names: [], grown: [], closed: [], done: merged(redo), cuts: (grow!.cuts ?? 0) + 1, redo };
+    // an order on its way gives its pieces back
+    for (const x of [...grow!.order?.got ?? [], ...grow!.order?.paid?.flat() ?? []]) {
+      const slot = p.input.find((y) => y.id === x.id);
+      if (slot) slot.n += x.n;
+      else p.input.push({ ...x });
+    }
+  }
+  for (const p of s.placed) if (UNFENCED.includes(p.build) && p.grow?.grown.length) dropFence(p);
+}
+
+/** Asks the page for the whole building, once. */
+export function stepRedo(c: Ctx, p: Placed): void {
+  const grow = p.grow!, g = growsOf(c.rules, p)!;
+  if (grow.asked) return;
+  grow.asked = true;
+  p.input = stowStacks(c, p.input).left;
+  c.events.push({ type: "growReady", id: p.id, ask: { ...askOf(c, p), units: askUnits(g, grow.redo!) } });
+}
+
+/** The generator's answer: the building as it stands from now on. A unit that found no room gives its price back. */
+export function redoDone(c: Ctx, p: Placed, answer: GrowAnswer): void {
+  const grow = p.grow!, g = growsOf(c.rules, p)!, redo = grow.redo!;
+  // nothing can stand there: it stays as it is, asked again when the game is read again
+  if (!answer?.ok || !fits(c, p, answer)) return;
+  const cells = redo.map((_, i): GrowCell[] => answer.steps.flatMap((t) => t.unit === i ? [t.cell] : []));
+  const kept = redo.flatMap((kind, i) => cells[i].length ? [{ kind, cells: cells[i] }] : []);
+  const lost = redo.filter((_, i) => !cells[i].length);
+  delete grow.redo;
+  delete grow.asked;
+  if (answer.gate !== undefined && answer.gate >= 0 && answer.gate < 4) grow.gate = answer.gate;
+  takeTiles(c, p, answer);
+  grow.done = merged(kept.map((k) => k.kind));
+  grow.tiles = kept.map((k) => k.cells.length);
+  grow.cuts = (grow.cuts ?? 0) + 1;
+  grow.seats = kept.flatMap((k): [string, number, number][] => kindOf(g, k.kind)?.seats ? [[k.kind, k.cells[0][0], k.cells[0][1]]] : []);
+  if (lost.length) {
+    for (const x of stowStacks(c, growCost(g, merged(lost)), p).left) p.input.push(x);
+  }
+  clearPlants(c, p);
+  tuneParts(c, p);
+  c.events.push({ type: "grown", id: p.id, refunded: [] });
+}

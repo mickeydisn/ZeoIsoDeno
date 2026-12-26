@@ -1,0 +1,92 @@
+{
+ "level": "ambient",
+ "variants": 5,
+ "vary": true,
+ "rate": 16000,
+ "recipe": {
+  "format": 1,
+  "id": "blackbird",
+  "nom": "Merle",
+  "cat": "Jeu 3",
+  "duree": 2.2,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 1480,
+     "glisse": 3,
+     "vibre": 5,
+     "ampleur": 0.4
+    },
+    "duree": 0.26,
+    "att": 0.05,
+    "fin": 0.1
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 1980,
+     "glisse": -3
+    },
+    "debut": 0.32,
+    "duree": 0.2,
+    "att": 0.04,
+    "fin": 0.08,
+    "gain": -2
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 1660,
+     "glisse": 5,
+     "vibre": 9,
+     "ampleur": 0.6
+    },
+    "debut": 0.6,
+    "duree": 0.34,
+    "att": 0.06,
+    "fin": 0.14,
+    "gain": -1
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 2500,
+     "vibre": 24,
+     "ampleur": 3
+    },
+    "debut": 1,
+    "duree": 0.3,
+    "att": 0.05,
+    "fin": 0.18,
+    "gain": -10
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4000,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.4,
+     "duree": 1.6,
+     "taille": 0.85,
+     "sombre": 0.6
+    }
+   }
+  ]
+ },
+ "round": 3,
+ "gain": -4.5
+}

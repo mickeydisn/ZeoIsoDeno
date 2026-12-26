@@ -8,7 +8,7 @@ import { isOff } from "./conf.ts";
 import { stepPorter } from "./porters.ts";
 import { powerFactor } from "./power.ts";
 import { buildOf } from "./rules.ts";
-import { addTo } from "./walking.ts";
+import { putDown } from "./walking.ts";
 import type { GameState, Rules } from "./types.ts";
 
 const USES = new WeakMap<Rules, boolean>();
@@ -40,8 +40,7 @@ export function stepRobots(c: Ctx, dt: number) {
   // a relay taken back or switched off: its robots go, what they carried returns to a reserve
   s.robots = robots.filter((z) => {
     if (relays.some((p) => p.id === z.job)) return true;
-    const depot = s.placed.find((p) => p.built && buildOf(rules, p.build)?.role === "depot");
-    if (z.carry && depot) addTo(depot.store, z.carry.id, z.carry.n);
+    putDown(c, z);
     return false;
   });
   if (!s.robots.length) delete s.robots;

@@ -15,7 +15,7 @@ export class El {
   style = { setProperty() {}, width: "" };
   constructor(public tag: string) {}
   get classList() {
-    return { contains: (c: string) => this.className.split(" ").includes(c), add: (c: string) => (this.className += ` ${c}`) };
+    return { contains: (c: string) => this.className.split(" ").includes(c), add: (c: string) => (this.className += ` ${c}`), toggle() {} };
   }
   set textContent(t: string) {
     this.children = [t];
@@ -30,6 +30,24 @@ export class El {
   replaceChildren(...list: (El | string)[]) {
     this.children = [];
     this.append(...list);
+  }
+  get childNodes(): (El | string)[] {
+    return this.children;
+  }
+  removeChild(c: El | string) {
+    this.children.splice(this.children.indexOf(c), 1);
+  }
+  insertBefore(c: El | string, ref: El | string | null) {
+    const old = this.children.indexOf(c);
+    if (old >= 0) this.children.splice(old, 1);
+    this.children.splice(ref === null ? this.children.length : this.children.indexOf(ref), 0, c);
+    if (typeof c !== "string") c.parent = this;
+  }
+  getAttributeNames() {
+    return Object.keys(this.attrs);
+  }
+  removeAttribute(n: string) {
+    delete this.attrs[n];
   }
   replaceWith(e: El) {
     e.parent = this.parent;
@@ -53,6 +71,8 @@ export class El {
   /** The selectors the window uses. */
   private is(sel: string): boolean {
     if (sel.startsWith("[data-dialog=grow]")) return sel.includes(" ") ? !!this.dataset.kind : this.dataset.dialog === "grow";
+    if (sel === "[data-dialog=building] button") return this.tag === "button" && !!this.parent?.closest("[data-dialog=building]");
+    if (sel === "[data-dialog=building]") return this.dataset.dialog === "building";
     if (sel.startsWith(".")) return this.classList.contains(sel.slice(1));
     if (sel.startsWith("[data-")) return sel.slice(6, -1) in this.dataset;
     return this.tag === sel;

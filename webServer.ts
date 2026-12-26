@@ -7,8 +7,6 @@ import {
   Router,
   send,
 } from "https://deno.land/x/oak/mod.ts";
-import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
-import * as esbuild from "npm:esbuild@0.20.2";
 
 import { serveStatic as StaticRouterIso } from "./apps/game-iso/web/serveIso.ts";
 import { gameIso2Router } from "./apps/game-iso2/serve.ts";
@@ -35,6 +33,7 @@ import { assetConfigRouter } from "./libs/server/asset/assetConfigFiles.ts";
 import { configStoreRouter } from "./libs/server/config/index.ts";
 import { savesRouter } from "./libs/server/saves/routes.ts";
 import { appsAnswers } from "./libs/server/webApp.ts";
+import { serveBundle } from "./libs/server/bundle.ts";
 import { SERVER_PORT } from "@iso-engine/config/paths.ts";
 
 export const serveStatic = async (context: Context) => {
@@ -56,16 +55,7 @@ export const serveStatic2 = async (ctx: Context) => {
 
   if (filename.endsWith(".ts")) {
     console.log("TS", filename);
-    const result = await esbuild.build({
-      plugins: [...denoPlugins()],
-      entryPoints: ["." + filename],
-      write: false,
-      bundle: true,
-      format: "esm",
-    });
-    ctx.response.headers.set("Content-Type", "application/javascript");
-    ctx.response.body = result.outputFiles[0].text;
-    ctx.response.status = 200;
+    await serveBundle(ctx, "." + filename);
   } else {
     // Remove leading slash for send() to work correctly with root
     const cleanPath = filename.replace(/^\//, "");

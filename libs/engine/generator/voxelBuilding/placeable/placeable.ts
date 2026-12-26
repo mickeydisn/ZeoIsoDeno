@@ -38,6 +38,8 @@ export interface PlaceOpts {
   lvl?: number;
   /** Numéro du bâtiment pour la page (0 par défaut). */
   uid?: number;
+  /** A kit drawn part by part (the town totem): which one. */
+  part?: string;
   /** Keep the moving parts (see MOVING in the hameau kit) apart in `moving`, for the page to turn them; else everything is one fixed mesh. */
   split?: boolean;
 }
@@ -74,6 +76,7 @@ export const variantOf = (seed: number, id: string): number => ((Math.imul(seed 
 
 /** Les paramètres du kit que la pose change (remplissage, côté du chantier). */
 function overridesFor(id: string, o: PlaceOpts): ParamTree | undefined {
+  if (o.part !== undefined) return { part: o.part };
   if (id === "tas_de_bois") return { fill: fillLevel(o.fill ?? 100) * 25 };
   if (id === "chantier") return { fill: Math.max(0, Math.min(100, o.fill ?? 0)), span: siteSize(o.size) };
   // âge 2 : le remplissage (0 à 100) fait grandir le tas de sortie ; sans `fill`, le kit prend 60

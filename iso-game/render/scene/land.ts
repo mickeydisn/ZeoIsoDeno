@@ -172,6 +172,11 @@ export class SceneLand {
     }
   }
 
+  /** The pictures of all the things the game stands on the land, as the view shows them. */
+  names(): Set<string> {
+    return new Set([...this.owned.values()].flatMap((things) => things.map((t) => turnedName(this.turn, t.key))));
+  }
+
   private stand(changes: NonNullable<LandChange["things"]>): void {
     const stale: Omit<LandThing, "z">[] = [];
     for (const { owner, things } of changes) {

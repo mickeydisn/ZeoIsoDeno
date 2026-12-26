@@ -1,7 +1,68 @@
 {
  "level": "loud",
- "variants": 2,
+ "variants": 3,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "tonnerre-proche",
+  "nom": "Tonnerre proche",
+  "cat": "Jeu 3",
+  "duree": 6.5,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "tonnerre",
+    "p": {
+     "distance": 0.18,
+     "eclats": 5,
+     "roule": 0.9
+    },
+    "fin": 2.5
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 500,
+     "q": 0.6,
+     "balaye": -1,
+     "largeur": 0
+    },
+    "att": 0.02,
+    "dec": 0.9,
+    "gain": -8
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 42,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3200,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.3,
+     "duree": 3.5,
+     "taille": 1,
+     "sombre": 0.8
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "tonnerre-proche",
   "nom": "Tonnerre proche",
@@ -39,5 +100,7 @@
     }
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": -3
 }

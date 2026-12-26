@@ -1,7 +1,69 @@
 {
  "level": "machine",
- "variants": 3,
+ "variants": 4,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "vapeur",
+  "nom": "Souffle de vapeur",
+  "cat": "Jeu 3",
+  "duree": 1.8,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1500,
+     "q": 0.6,
+     "balaye": -0.7,
+     "largeur": 0
+    },
+    "att": 0.06,
+    "dec": 0.5
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 2800,
+     "q": 0.7,
+     "balaye": -0.4,
+     "largeur": 0
+    },
+    "att": 0.05,
+    "dec": 0.3,
+    "gain": -10
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bas",
+     "freq": 420,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "att": 0.04,
+    "dec": 0.3,
+    "gain": -8
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4500,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "vapeur",
   "nom": "Jet de vapeur",
@@ -33,5 +95,7 @@
     "gain": -10
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": -6
 }

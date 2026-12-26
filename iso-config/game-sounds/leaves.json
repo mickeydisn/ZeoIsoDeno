@@ -1,39 +1,92 @@
 {
  "level": "ambient",
- "variants": 1,
+ "stereo": true,
+ "rate": 16000,
  "recipe": {
   "format": 1,
   "id": "leaves",
-  "nom": "Feuillage",
-  "cat": "Jeu 2",
-  "duree": 7.3,
+  "nom": "Le vent dans les feuilles",
+  "cat": "Jeu 3",
+  "duree": 15,
   "graine": 11,
+  "boucle": true,
   "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1500,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "rep": 6.3,
+    "alea": 0.5,
+    "duree": 5.4,
+    "att": 2.4,
+    "fin": 2.6,
+    "gain": 0
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 2700,
+     "q": 0.7,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "debut": 1.4,
+    "rep": 7.7,
+    "alea": 0.5,
+    "duree": 6,
+    "att": 2.6,
+    "fin": 3,
+    "gain": -7
+   },
    {
     "gen": "vent",
     "p": {
-     "force": 0.25,
-     "rafales": 0.8,
-     "couleur": 2400,
-     "aigu": 0.7
+     "freq": 700,
+     "force": 0.3,
+     "rafales": 0.2,
+     "siffle": 0
     },
-    "gain": -2
+    "gain": -6
    },
    {
     "gen": "grains",
     "p": {
      "genre": "crepit",
-     "densite": 35,
-     "freq": 3200,
-     "taille": 2,
-     "ecart": 1.6,
+     "densite": 24,
+     "freq": 1900,
+     "taille": 5,
+     "ecart": 1.5,
      "finir": 0
     },
-    "gain": -16
+    "gain": -17
    }
   ],
-  "fx": [],
-  "boucle": true
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 260,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 5000,
+     "q": 0.6
+    }
+   }
+  ]
  },
  "before": {
   "format": 1,
@@ -68,5 +121,7 @@
   ],
   "fx": [],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -7
 }

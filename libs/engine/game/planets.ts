@@ -116,7 +116,7 @@ function land(c: Ctx, to: string): GameState {
     world.placed.push({ id: world.nextId++, build, x, y, r: 0, cells, progress: 1, built: true, store: [], input: [], worker: null, supply: null });
   };
   const pad = rules.builds.find((b) => b.role === "launchpad");
-  const depot = rules.builds.filter((b) => b.role === "depot").sort((a, b) => (b.capacity ?? 0) - (a.capacity ?? 0))[0];
+  const depot = rules.builds.filter((b) => b.role === "depot" && !b.archive).sort((a, b) => (b.capacity ?? 0) - (a.capacity ?? 0))[0];
   if (pad) put(pad.id, at.x - 1, at.y - 1, 3);
   if (depot) put(depot.id, at.x + 4, at.y, 1);
   return world;

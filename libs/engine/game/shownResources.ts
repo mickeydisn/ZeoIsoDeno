@@ -67,7 +67,7 @@ export interface RecipeBox {
 /** One box for each building that has something to say: a growing building and its parts make one, on the building. */
 export function recipeBoxes(rules: Rules, s: GameState): RecipeBox[] {
   const lived = new Map<number, number>();
-  for (const z of s.citizens) lived.set(z.home, (lived.get(z.home) ?? 0) + 1);
+  for (const z of s.citizens) if (z.homeless === undefined) lived.set(z.home, (lived.get(z.home) ?? 0) + 1);
   const boxes = new Map<number, RecipeBox>();
   for (const p of s.placed) if (!p.part) boxes.set(p.id, { p, items: [], homes: null, need: p.grow?.order ? growMissing(rules, p, p.input).slice(0, 3).map((x) => x.id) : [] });
   for (const p of s.placed) {

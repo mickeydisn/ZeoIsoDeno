@@ -73,7 +73,8 @@ Deno.test("crew : plus de monde appelle tout de suite le plus proche relié, un 
     for (let i = 0; i < 100; i++) t = refill(pass(t, 1));
     return (t.stats.produced.plank ?? 0) - before;
   };
-  assertEquals([planks(false), planks(true)], [20, 36]);
+  // 20 and 36, 15 % faster: the crew lives in a home of the age of the trade (dwellers.ts)
+  assertEquals([planks(false), planks(true)], [23, 41]);
 });
 
 Deno.test("crew : avec moins de monde, le dernier arrivé part, après avoir posé ce qu'il porte", () => {

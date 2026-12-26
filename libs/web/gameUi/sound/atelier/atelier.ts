@@ -5,6 +5,7 @@
 import "./open.js";
 import "./bloc-sons.js";
 import "./modules.js";
+import "./modules-ambiance.js";
 import "./mes-modules.js";
 import "./close.js";
 
@@ -22,6 +23,8 @@ export interface Recipe {
 
 export interface Rendered {
   samples: Float32Array;
+  /** The right channel, when stereo was asked. */
+  right?: Float32Array;
   rate: number;
   loop: boolean;
   /** What the engine found wrong, in French (empty: all is well). */
@@ -31,7 +34,7 @@ export interface Rendered {
 interface Block {
   empreinte: string;
   valider(recipe: unknown): { ok: boolean; erreurs: string[] };
-  rendre(recipe: unknown, options: { sr: number; canaux: 1; graine?: number }): { canaux: Float32Array[]; sr: number; boucle: boolean; rapport: string[] };
+  rendre(recipe: unknown, options: { sr: number; canaux: 1 | 2; graine?: number }): { canaux: Float32Array[]; sr: number; boucle: boolean; rapport: string[] };
 }
 
 const block = () => (globalThis as unknown as { Atelier: Block }).Atelier;
@@ -41,8 +44,8 @@ export const fingerprint = (): string => block().empreinte;
 /** The problems of a recipe (unknown generator, no layer); empty when it can be played. */
 export const recipeProblems = (recipe: unknown): string[] => block().valider(recipe).erreurs;
 
-/** One mono draw of a recipe. Another `seed` gives another variant of the same sound. */
-export function renderRecipe(recipe: Recipe, rate: number, seed?: number): Rendered {
-  const r = block().rendre(recipe, { sr: rate, canaux: 1, graine: seed });
-  return { samples: r.canaux[0], rate: r.sr, loop: r.boucle, report: r.rapport };
+/** One draw of a recipe. Another `seed` gives another variant of the same sound. */
+export function renderRecipe(recipe: Recipe, rate: number, seed?: number, stereo = false): Rendered {
+  const r = block().rendre(recipe, { sr: rate, canaux: stereo ? 2 : 1, graine: seed });
+  return { samples: r.canaux[0], ...(stereo ? { right: r.canaux[1] } : {}), rate: r.sr, loop: r.boucle, report: r.rapport };
 }

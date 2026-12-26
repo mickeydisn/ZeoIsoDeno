@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "archetype": "storeway",
+  "style": "lowpoly",
+  "description": "Age 2 growing storage: goods outside",
+  "palette": {
+    "way": "#b89e6c",
+    "wayPale": "#c6ae7e"
+  },
+  "params": {
+    "kind": "pile",
+    "age": 2
+  }
+}

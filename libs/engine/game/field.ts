@@ -23,6 +23,16 @@ export const AROUND: readonly Point[] = [
   { x: -1, y: -1 },
 ];
 
+/** The courts of the growing buildings (courts.ts): their tiles with their level, and which paths open on them. */
+export interface Courts {
+  tiles: ReadonlyMap<string, number>;
+  /** The level of a path tile; undefined: not known, it joins. */
+  level?(x: number, y: number): number | undefined;
+  opens(path: number, court: number): boolean;
+}
+/** Half a straight step on a court: walked as plain earth, so that it never beats a path worth laying. */
+const COURT_HALF = 50;
+
 /** The walkable tiles (belts are not), with the up to 8 ways out of each one and their cost. */
 export interface Grid {
   id: Map<string, number>;
@@ -37,8 +47,10 @@ export interface Grid {
   perLen: number;
 }
 
-export function newGrid(paths: GameState["paths"], built: Set<string>, kinds: typeof PATH_KINDS, water: WorldView["water"]): Grid {
-  const keys = Object.keys(paths).filter((k) => paths[k] && !isBelt(paths[k]));
+export function newGrid(paths: GameState["paths"], built: Set<string>, kinds: typeof PATH_KINDS, water: WorldView["water"], courts?: Courts): Grid {
+  const keys = Object.keys(paths).filter((k) => paths[k] && !isBelt(paths[k])), laid = keys.length;
+  // the courts after the paths: with equal costs the paths are found first, as without them
+  if (courts) for (const k of courts.tiles.keys()) if (!paths[k]) keys.push(k);
   const n = keys.length;
   const g: Grid = { id: new Map(), x: new Int32Array(n), y: new Int32Array(n), next: new Int32Array(n * 8).fill(-1), cost: new Int32Array(n * 8), max: 1, perLen: 1 };
   /** Half a straight step on a tile: the time it takes, in whole numbers. */
@@ -48,10 +60,18 @@ export function newGrid(paths: GameState["paths"], built: Set<string>, kinds: ty
     const at = k.indexOf(",");
     g.x[i] = Number(k.slice(0, at));
     g.y[i] = Number(k.slice(at + 1));
-    half[i] = Math.round(50 / kinds[kindOf(paths[k])].speed);
+    half[i] = i < laid ? Math.round(50 / kinds[kindOf(paths[k])].speed) : COURT_HALF;
   });
+  /** Do the tiles i and j join, one of them a court at least? Two courts: on the same level. */
+  const joined = (i: number, j: number) => {
+    const at = (t: number) => courts!.tiles.get(keys[t])!;
+    if (i >= laid && j >= laid) return at(i) === at(j);
+    const [path, court] = i < laid ? [i, j] : [j, i], level = courts!.level?.(g.x[path], g.y[path]);
+    return level === undefined || courts!.opens(level, at(court));
+  };
   const blocked = (x: number, y: number) => {
     const k = tileKey(x, y);
+    if (courts?.tiles.has(k)) return false;
     return built.has(k) || (!paths[k] && !!water?.([{ x, y }]).length);
   };
   for (let i = 0; i < n; i++) {
@@ -59,7 +79,7 @@ export function newGrid(paths: GameState["paths"], built: Set<string>, kinds: ty
     for (let d = 0; d < 8; d++) {
       const { x: dx, y: dy } = AROUND[d];
       const j = g.id.get(tileKey(x + dx, y + dy));
-      if (j === undefined) continue;
+      if (j === undefined || ((i >= laid || j >= laid) && !joined(i, j))) continue;
       const corner = dx !== 0 && dy !== 0;
       if (corner && blocked(x + dx, y) && blocked(x, y + dy)) continue;
       const step = half[i] + half[j];

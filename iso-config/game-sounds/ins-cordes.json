@@ -1,0 +1,59 @@
+{
+ "level": "music",
+ "rate": 16000,
+ "note": 57,
+ "stereo": true,
+ "recipe": {
+  "format": 1,
+  "id": "ins-cordes",
+  "nom": "Cordes frottées",
+  "cat": "Instruments",
+  "note": "Des archets lents, un peu de bois.",
+  "duree": 8.5,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "nappe-chaude",
+    "p": {
+     "freq": 220,
+     "voix": 7,
+     "desaccord": 16,
+     "coupe": 1700,
+     "ouvre": 1.2,
+     "lenteur": 5,
+     "creux": 0.05
+    }
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1500,
+     "q": 1.2,
+     "largeur": 0.8
+    },
+    "gain": -30
+   }
+  ],
+  "fx": [
+   {
+    "fx": "bande",
+    "p": {
+     "chaleur": 0.3,
+     "pleure": 0.35,
+     "sombre": 0.45
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 6,
+     "sombre": 0.6,
+     "dose": 0.35
+    }
+   }
+  ]
+ }
+}

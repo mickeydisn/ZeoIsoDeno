@@ -1,7 +1,96 @@
 {
  "level": "machine",
- "variants": 1,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "scie",
+  "nom": "La scie va et vient",
+  "cat": "Jeu 3",
+  "duree": 8.4,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1150,
+     "q": 1.4,
+     "balaye": 0.5,
+     "largeur": 0
+    },
+    "rep": 1.4,
+    "alea": 0.18,
+    "duree": 0.6,
+    "att": 0.14,
+    "fin": 0.2
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 850,
+     "q": 1.4,
+     "balaye": -0.4,
+     "largeur": 0
+    },
+    "debut": 0.7,
+    "rep": 1.4,
+    "alea": 0.18,
+    "duree": 0.58,
+    "att": 0.16,
+    "fin": 0.2,
+    "gain": -4
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 230,
+     "resonne": 0.5,
+     "durete": 0.2,
+     "casse": 0.3
+    },
+    "rep": 1.4,
+    "alea": 0.3,
+    "duree": 0.4,
+    "gain": -11
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 40,
+     "freq": 1500,
+     "taille": 5,
+     "ecart": 1.6,
+     "finir": 0
+    },
+    "gain": -16
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 130,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3400,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "scie",
   "nom": "Scie d'atelier",
@@ -47,5 +136,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -2.5
 }

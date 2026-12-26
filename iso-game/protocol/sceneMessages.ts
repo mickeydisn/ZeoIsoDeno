@@ -61,6 +61,8 @@ export interface SceneToWorker {
   effects: SceneEffects;
   /** Draw (true) or rest (false: the tab is hidden). */
   run: { on: boolean };
+  /** Pictures a second at most (0: as many as the screen shows). `rest`: a pause, what moves by itself stands still. */
+  pace: { fps: number; rest: boolean };
   /** `stats` is sent every second while on. */
   stats: { on: boolean };
 }
@@ -75,11 +77,13 @@ export interface SceneStats {
   items: number;
   marks: number;
   night: number;
+  /** Milliseconds of the pictures of the last second, all layers together with what is between them. */
+  spent: number;
   /** drawImage calls and things kept after leaving out what is off the screen, last picture. */
   drawn: number;
   /** Pictures of the ground made again during the second. */
   baked: number;
-  /** Sheets in memory, and the megabytes of the sheets and of the ground pictures. */
+  /** Sheets open, and the megabytes of the sheets, of what was cut from them and of the ground pictures. */
   sheets: number;
   sheetMB: number;
   groundMB: number;

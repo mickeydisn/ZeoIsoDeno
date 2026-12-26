@@ -6,7 +6,7 @@
 import { count } from "@iso-engine/game/inventory.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
 import { difficultyOf } from "@iso-engine/game/difficulty.ts";
-import { buildOf, recipeOf, unlockOf } from "@iso-engine/game/rules.ts";
+import { buildOf, recipeOf, standsAs, unlockOf } from "@iso-engine/game/rules.ts";
 import { tabOf } from "./bagLogic.ts";
 import type { GameState, Point, Recipe, Rules, Stack } from "@iso-engine/game/types.ts";
 
@@ -68,7 +68,7 @@ export const STEPS: readonly Step[] = [
   { id: "pick", quest: "m_pick", recipe: "pickaxe", tab: "tools" },
   { id: "knife", quest: "m_knife", recipe: "knife", tab: "tools" },
   { id: "fire", quest: "m_fire", build: "campfire" },
-  { id: "hut", quest: "m_hut", build: "hut" },
+  { id: "hut", quest: "m_hut", build: "grow_home1" },
   { id: "pile", quest: "m_pile", build: "woodpile" },
   { id: "post", quest: "m_post", build: "gatherer" },
   { id: "path", quest: "m_path" },
@@ -76,7 +76,7 @@ export const STEPS: readonly Step[] = [
   { id: "stonepost", build: "stonepicker" },
   { id: "vials", quest: "m_tablet", recipe: "tablet", tab: "know", n: 5 },
   { id: "research", quest: "m_research", unlock: "hotte" },
-  { id: "school", quest: "m_school", build: "school" },
+  { id: "school", quest: "m_school", build: "grow_research1" },
   { id: "bridge", quest: "m_bridge", unlock: "pont" },
 ];
 
@@ -98,7 +98,7 @@ function passed(st: Step, s: GameState, rules: Rules, walked: number, skipped: r
   if (st.quest && s.done.includes(st.quest)) return true;
   if (st.unlock) return s.unlocks.includes(st.unlock);
   // a quest waits for the one before it (the citizen on its way): what already stands is done all the same
-  if (st.build) return s.placed.some((p) => p.build === st.build && p.built);
+  if (st.build) return s.placed.some((p) => p.built && (standsAs(rules, p.build, st.build!) || (st.id === "school" && !!rules.builds.find((b) => b.id === p.build)?.school)));
   if (st.gather) return (s.stats.produced[st.gather.id] ?? 0) >= st.gather.n;
   if (st.recipe) {
     const out = recipeOf(rules, st.recipe)!.out.id;

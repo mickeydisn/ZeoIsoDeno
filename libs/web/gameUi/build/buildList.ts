@@ -30,7 +30,7 @@ export function buildList(rules: Rules, age: number, open: readonly BuildDef[], 
   const known = new Set(open.map((b) => b.id)), asked = plain(search);
   const match = (b: BuildDef) => !asked || plain(b.name).includes(asked);
   const now = open.filter(match).sort((a, b) => rank(a) - rank(b));
-  const closed = rules.builds.filter((b) => !known.has(b.id) && match(b)).map((def) => ({ def, why: why(def) })).filter((c) => c.why);
+  const closed = rules.builds.filter((b) => !b.hidden && !known.has(b.id) && match(b)).map((def) => ({ def, why: why(def) })).filter((c) => c.why);
   const later = closed.filter((c) => c.def.age <= age + 1 || asked).sort((a, b) => a.def.age - b.def.age || rank(a.def) - rank(b.def));
   return { now, later, far: closed.length - later.length };
 }

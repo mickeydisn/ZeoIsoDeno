@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing homes, age 4: garden4",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-home4_garden_wall_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home4_garden_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home4_garden_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "door": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-home4_garden_door_0_0", "keyR": 0, "h": 0 }] }] }
+  },
+  "from": { "kit": "home4_garden" }
+}

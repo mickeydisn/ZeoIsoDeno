@@ -20,6 +20,7 @@ import { isoBlock } from "./isoBlocks.ts";
 import { isoWork } from "./isoWorks.ts";
 import { heighten, stretched } from "./isoHeights.ts";
 import { finished } from "./isoHomes.ts";
+import { BANNERS } from "../../../game/totem.ts";
 import { footprintSize, placeableFaces, type PlaceOpts, variantOf } from "./placeable.ts";
 
 const SEED = 1;
@@ -59,7 +60,30 @@ function siteRows(): SheetRow[] {
   );
 }
 
+/**
+ * The pictures of the town totem (game/totem.ts), by the parts its kit draws: the square and the post on it, the small
+ * one and its pennants, or what stands round the square. Every part is centred on its own footprint.
+ */
+function totemRows(id: string): SheetRow[] {
+  const [, form] = id.split("_"), side = footprintSize(id).w;
+  const at = (part: string, w = side): CartoonFace[] => {
+    const faces = placeableFaces(id, { x: 0, y: 0, r: 0, seed: SEED, part });
+    const off = (w - side) / 2;
+    return off ? faces.map((f) => ({ ...f, pts: f.pts.map((p): Vec3 => [p[0] + off, p[1] + off, p[2]]) })) : faces;
+  };
+  const row = (label: string, part: string, w = side, more: Partial<SheetRow> = {}): SheetRow => ({ label: `${label}_${id}`, faces: at(part, w), w, h: w, ...more });
+  const lit = (label: string, of: SheetRow): SheetRow => ({ ...of, label: `lit_${label}`, faces: of.faces.map(shine), keep: (f) => !!f.glow, over: undefined });
+  if (form === "props") {
+    const fire = row("fire", "fire");
+    return [row("bld", "thing"), row("seat", "seat"), fire, lit(`fire_${id}`, fire), row("thing", "thing"), ...BANNERS.map((c) => row(`banner_${c}`, `banner_${c}`))];
+  }
+  const bld = row("bld", "whole"), stages = [1, 2, 3].map((n): SheetRow => ({ ...row("stage", `build${n}`), label: `stage_${id}_${n}` }));
+  if (form === "square") return [bld, row("floor", "floor"), row("core", "core", 3), lit(`core_${id}`, row("core", "core", 3)), ...stages];
+  return [bld, ...BANNERS.map((c) => row(`sign_${c}`, `sign_${c}`, side, { over: `bld_${id}` })), ...stages];
+}
+
 function modelRows(id: string, dress?: Dress): SheetRow[] {
+  if (/^totem_(square|small|props)/.test(id)) return totemRows(id);
   const { w, h } = footprintSize(id === ROCKET ? PAD : id), at = (fill?: number) => facesOf(id, { fill });
   const fills = id !== "chantier" && JSON.stringify(at(0)) !== JSON.stringify(at(100));
   const faces = at(fills ? 0 : undefined), bld = `bld_${id}`;

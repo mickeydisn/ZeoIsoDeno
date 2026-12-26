@@ -2,7 +2,7 @@
   "version": 1,
   "archetype": "craft2",
   "style": "lowpoly",
-  "description": "Age 2 growing craft: the tile of one worker",
+  "description": "Age 2 growing craft: a tile of decoration",
   "palette": {},
   "params": {
     "kind": "worker"

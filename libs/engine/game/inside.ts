@@ -1,10 +1,10 @@
 /**
- * The ways inside a growing building: people walk by its courts and paths, not through its walls. The page tells which
- * of its cells are free (`WorldView.walkable`, from the layout); without it, or with no way, they go straight, as
- * into any building. Pure.
+ * The ways inside a growing building: people walk by its courts and paths, not through its walls (courts.ts, from the
+ * save). With no way they go straight, as into any building. Pure.
  */
+import { openOf } from "./courts.ts";
 import { tileKey } from "./field.ts";
-import type { GameState, Placed, Point, WorldView } from "./types.ts";
+import type { GameState, Placed, Point } from "./types.ts";
 
 const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
 /** A door tile is reached from a free cell beside it (a corner counts). */
@@ -59,8 +59,8 @@ export function wayOut(walk: ReadonlySet<string>, own: ReadonlySet<string>, from
  * The way from the place of `p` (a growing building or a part of one) toward `toward`: it starts on the free cell
  * nearest its middle (`mid`). Null: another building, or no way.
  */
-export function wayFrom(s: GameState, view: WorldView | undefined, p: Placed, mid: Point, toward: Point, door = false): Point[] | null {
-  const of = host(s, p), walk = view?.walkable?.(of);
+export function wayFrom(s: GameState, p: Placed, mid: Point, toward: Point, door = false): Point[] | null {
+  const of = host(s, p), walk = openOf(of);
   if (!walk) return null;
   const spot = nearestFree(walk, mid);
   return spot && wayOut(walk, new Set(of.cells.map((c) => tileKey(c.x, c.y))), spot, toward, door);

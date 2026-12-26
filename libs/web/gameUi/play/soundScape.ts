@@ -37,7 +37,7 @@ export class SoundScape {
     }
     for (const z of state.citizens) {
       const far = Math.hypot(z.x - me.x, z.y - me.y);
-      if (this.steps.moved(z.id, z.x, z.y) && far < HEAR) this.sound.step(this.groundUnder(state, z.x + 0.5, z.y + 0.5, winter), SOFT * (1 - far / HEAR));
+      if (this.steps.moved(z.id, z.x, z.y) && far < HEAR) this.sound.step(this.groundUnder(state, z.x + 0.5, z.y + 0.5, winter), SOFT * (1 - far / HEAR), this.sound.side(z.x - me.x, z.y - me.y));
     }
     this.wait -= dt;
     if (this.wait > 0) return;
@@ -45,9 +45,9 @@ export class SoundScape {
     const k = clockOf(state.time, rules.settings);
     this.sound.setNight(this.scene.mood.night(k.hour, k.season + k.seasonT));
     this.sound.setAge(state.age);
-    const place = { ...this.around(state, feet.x, feet.y, me), height };
+    const place = { ...this.around(state, feet.x, feet.y, me), height: Math.max(height, this.sound.high()) };
     this.sound.setPlace(place);
-    this.sound.setLife(this.life(state, place, me));
+    this.sound.setLife(this.life(state, place, me, k.season));
     this.sound.setTools(this.tools(state, rules));
   }
 
@@ -91,7 +91,7 @@ export class SoundScape {
   }
 
   /** People and beasts around, and the boats on the water (the player's, and those of the links). */
-  private life(state: GameState, place: { forest: number; water: number; height: number }, me: { x: number; y: number }): Life {
+  private life(state: GameState, place: { forest: number; water: number; height: number }, me: { x: number; y: number }, season: number): Life {
     const near = state.citizens.filter((c) => Math.hypot(c.x - me.x, c.y - me.y) < 16).length;
     const aboard = state.sail?.aboard;
     const beasts = state.placed.filter((p) => p.built && /pasture|stable|barn|coop|sheepfold|farm/.test(p.build));
@@ -110,6 +110,7 @@ export class SoundScape {
       water: place.water,
       height: place.height,
       boats,
+      season,
     };
   }
 

@@ -1,0 +1,117 @@
+/// <reference lib="dom" />
+/**
+ * The tab of improvement of a composed building: its size, then what it may get (only when it has something), what may
+ * be added, and what may be taken down, all as cards. Taking down is one click; the order leaves a moment later.
+ */
+import { growRemovable, cutLoss } from "@iso-engine/game/growRemove.ts";
+import { settledOf } from "@iso-engine/game/growing.ts";
+import type { GrowKind } from "@iso-engine/game/growTypes.ts";
+import { placesOf } from "@iso-engine/game/conf.ts";
+import { sizeOf } from "@iso-engine/game/levels.ts";
+import { say } from "@iso-engine/game/rules.ts";
+import { h } from "../../../../../../libs/web/dom.ts";
+import { buildPicture } from "../buildPictures.ts";
+import { icon, type IconName, picture } from "../icons.ts";
+import type { GrowChoice } from "../../play/growChoice.ts";
+import { card, cards, prices } from "./cards.ts";
+import type { Delayed } from "./delayed.ts";
+import { gainLines, kindGains, type Line, lossLines } from "./gains.ts";
+import { closedWhy, type GrowView, sumUnits } from "./growView.ts";
+import { demolishCard, improveCards, levelNotes } from "./improve.ts";
+import { note } from "./squares.ts";
+import { choices } from "./three.ts";
+
+/** The picture of a kind of piece: the building whose work it does, else what it gives. */
+function art(v: GrowView, k: GrowKind): HTMLElement {
+  const work = v.rules.builds.find((b) => b.id === k.gives?.work?.build);
+  if (work) return picture(buildPicture(work, v.s.age));
+  const g = k.gives ?? {};
+  const name: IconName = g.beds ? "town" : g.capacity ? "bag" : g.hands ? "people" : k.target === "FP" ? "terrain" : "build";
+  return icon(name);
+}
+
+/** One segment for each unit it could ever have: done, ordered, free, and dim for what its level still blocks. */
+function size(v: GrowView): HTMLElement {
+  const done = sumUnits(v.p.grow!.done), ordered = sumUnits(v.units), cap = sizeOf(v.def, v.p);
+  return h("div", { class: "i2-grow-gauge" }, h("div", { class: "i2-line" }, h("span", {}, "Taille"), h("small", {}, `${done}${ordered ? ` + ${ordered}` : ""} / ${cap} morceaux`)),
+    h("div", { class: "i2-grow-size" }, ...Array.from({ length: v.g.max }, (_, i) => h("i", { class: i < done ? "done" : i < done + ordered ? "ordered" : i >= cap ? "locked" : "" }))));
+}
+
+const standing = (v: GrowView, kind: string) => settledOf(v.p).filter((k) => k === kind).length;
+
+function build(v: GrowView): HTMLElement[] {
+  const kinds = v.g.kinds.filter((k) => !v.final.has(k.id));
+  const at = (id: string) => v.room.kinds.find((x) => x.id === id)!;
+  const open = kinds.filter((k) => !at(k.id).locked), shut = kinds.filter((k) => at(k.id).locked);
+  if (!kinds.length) return [note("Agrandi au maximum")];
+  // as many pieces as its level allows: the cards lead to the level
+  const full = v.p.built && v.room.max < v.g.max && v.room.total >= v.room.max;
+  return [
+    ...(open.length ? [h("h3", {}, "Disponibles"), cards(open.map((k) => {
+      const { can } = at(k.id), no = can ? v.blocked.get(k.id) : undefined, why = no ?? (can ? "" : closedWhy(v.rules, v.g, v.room, k.id) || "Plus de place");
+      const shown = { name: k.name, picture: art(v, k), lines: gainLines(kindGains(v, v.def, k, standing(v, k.id))), cost: prices(v.rules, k.cost, v.s, k.cost.length ? "Coût :" : "") };
+      if (full) return card({ ...shown, reason: "Améliore le bâtiment pour continuer", title: "Voir l'amélioration", data: { improve: "1", kind: k.id }, press: () => (v.ui.mode = "level", v.redraw()) });
+      return card({
+        ...shown, reason: why,
+        cls: no ? "blocked" : "", title: no ?? k.text ?? k.name, disabled: !can || v.starting || !!no, data: { do: `add:${k.id}`, kind: k.id },
+      });
+    }))] : []),
+    ...(shut.length ? [h("h3", {}, "À rechercher"), cards(shut.map((k) => {
+      const why = closedWhy(v.rules, v.g, v.room, k.id);
+      return card({ name: k.name, picture: art(v, k), lines: gainLines(kindGains(v, v.def, k, standing(v, k.id))), locked: true, reason: why, cls: "unsearched", title: `${why} : voir la recherche`, data: { study: k.unlock!, kind: k.id } });
+    }))] : []),
+  ];
+}
+
+/** One card for each kind that stands, with how many; then the whole building. */
+function down(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElement[] {
+  const mine = choice?.id === v.p.id ? choice : null;
+  const view = mine?.view(), all = settledOf(v.p);
+  const kinds = growRemovable(v.rules, v.p);
+  return [
+    note("Un clic sur une carte, ou sur une partie du bâtiment, la démolit."),
+    cards(kinds.map(({ kind, n, why }) => {
+      const k = v.g.kinds.find((x) => x.id === kind)!;
+      const chosen = view?.loss?.kinds.find((x) => x.kind === kind)?.n ?? 0, units = view?.units ?? [];
+      // one more of this kind, with what is chosen already
+      const next = all.findLastIndex((x, i) => x === kind && !units.includes(i));
+      const loss = next < 0 ? null : cutLoss(v.s, v.rules, v.p, [...units, next]);
+      const no = loss ? loss.why ?? (units.length ? null : why) : null;
+      const one = next < 0 || no ? [] : cutLoss(v.s, v.rules, v.p, [next]).back;
+      // one unit: what it gave when it came, over those that stay
+      const left = next < 0 ? 0 : n - chosen - 1, closes = left === 0 && kindGains(v, v.def, k, 0).some((g) => ["places", "porters", "research"].includes(g.key));
+      const gone = lossLines(kindGains(v, v.def, k, Math.max(0, left)));
+      const alone = next < 0 ? null : cutLoss(v.s, v.rules, v.p, [next]);
+      const part = v.parts.find((q) => q.part!.kind === kind);
+      const at = part ? v.s.citizens.filter((z) => z.job === part.id).length : 0;
+      const freed = part && !closes && part.part!.porters === undefined && at > placesOf(v.rules.builds.find((b) => b.id === part.build)!, part) - 1;
+      const moved = alone?.goods.reduce((a, x) => a + x.n, 0) ?? 0;
+      const more: Line[] = [
+        ...(closes ? [{ text: at ? `Le métier ferme : ${at} libéré${at > 1 ? "s" : ""}` : "Le métier ferme", down: true }] : []),
+        ...(freed ? [{ text: "− 1 habitant au travail (libéré)", down: true }] : []),
+        ...(alone?.moving ? [{ text: `${alone.moving} habitant${alone.moving > 1 ? "s" : ""} à reloger`, down: true }] : []),
+        ...(moved ? [{ text: `${moved} pièces à ranger ailleurs`, down: true }] : []),
+      ];
+      return card({
+        name: k.name, picture: art(v, k), count: n, lines: [...gone.slice(0, 1), ...more, ...gone.slice(1)], note: chosen ? `${chosen} à démolir` : "",
+        cost: no || next < 0 ? null : prices(v.rules, one, undefined, one.length ? "Rendu :" : "Rien à rendre") ?? h("span", { class: "i2-prices" }, "Rien à rendre"),
+        reason: no ? say(v.rules, no.code, no.vars) : "", cls: `down${chosen ? " going" : ""}`,
+        title: no ? say(v.rules, no.code, no.vars) : `Démolir : ${k.name}`, disabled: !!no || next < 0 || !mine, data: { do: `minus:${kind}`, kind },
+      });
+    })),
+    ...(v.def.removable ? [] : [cards(demolishCard(v, wait, "Tout le bâtiment"))]),
+  ];
+}
+
+export function growImprove(v: GrowView, choice: GrowChoice | null, wait: Delayed): HTMLElement[] {
+  const { p, ui } = v;
+  const better = [...improveCards(v, p), ...v.parts.flatMap((q) => improveCards(v, q, v.g.kinds.find((k) => k.id === q.part!.kind)?.name ?? ""))];
+  const more = levelNotes(v);
+  if (ui.mode === "level" && !better.length) ui.mode = "build";
+  const mode = (m: typeof ui.mode, label: string) => ({ label, on: ui.mode === m, data: { mode: m }, press: () => (ui.mode = m, v.redraw()) });
+  return [
+    size(v),
+    choices("Amélioration", [...(better.length ? [mode("level", "Améliorer")] : []), mode("build", "Construire"), mode("down", "Démolir")], "modes"),
+    ...(ui.mode === "level" ? [cards(better), ...more] : ui.mode === "down" ? down(v, choice, wait) : build(v)),
+  ];
+}

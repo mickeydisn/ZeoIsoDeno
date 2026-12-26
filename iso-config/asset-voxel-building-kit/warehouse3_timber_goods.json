@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "warehouse3",
+  "style": "lowpoly",
+  "description": "Age 3 growing storage: goods beside the open timber hall",
+  "palette": {},
+  "params": {
+    "kind": "timber",
+    "goods": true
+  }
+}

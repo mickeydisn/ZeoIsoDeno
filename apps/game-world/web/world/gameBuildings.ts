@@ -5,7 +5,7 @@ import { isShaped, lighter, openTiles } from "../../../../libs/web/gameUi/map/gr
 import { buildPicture } from "../../../../libs/web/gameUi/buildPictures.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { shownOrHeld } from "@iso-engine/game/shownResources.ts";
-import { modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
+import { fitModel, modelOf } from "@iso-engine/generator/voxelBuilding/placeable/buildingModel.ts";
 import { contentsOf } from "./contents.ts";
 import { ruleLink, type RuleFiles } from "./links.ts";
 import type { Entity } from "./model.ts";
@@ -29,7 +29,7 @@ export function buildingEntity(p: Placed, s: GameState, rules: Rules, files: Rul
       return open!.has(`${c.x},${c.y}`) ? lighter(color) : color;
     })
     : undefined;
-  const model = def && modelOf(def, p.id, p.age ?? def.age);
+  const shown = def && modelOf(def, p.id, p.age ?? def.age), model = shown && fitModel(shown, p.cells.length);
   const facts: [string, string][] = [
     ["Kind", CATEGORY[family]],
     ["Position", `${at.x}, ${at.y}`],

@@ -3,7 +3,7 @@ import { assert, assertEquals, assertStrictEquals } from "@std/assert";
 import { GroundPictures } from "../render/scene/groundPictures.ts";
 import { LAND_SIDE, SceneLand, type LandSquare } from "../render/scene/land.ts";
 import { SceneScreen } from "../render/scene/screen.ts";
-import { SceneSheets } from "../render/scene/sheets.ts";
+import { pngSize, SceneSheets } from "../render/scene/sheets.ts";
 
 /** A canvas that draws nothing and counts its calls. */
 class FakeCanvas {
@@ -82,33 +82,126 @@ Deno.test("while the zoom changes nothing is made for squares that have a pictur
     assertEquals([ground.holds(0, 0), pictures.has("0,0,2")], [false, true]);
   }));
 
-Deno.test("too many sheets open: those no longer cut from are closed, their cells stay, and they open again", () =>
-  pretend(async (pass) => {
-    let opened = 0;
-    wide.fetch = () => Promise.resolve(new Response("x"));
-    wide.createImageBitmap = (_from: unknown, small?: unknown) => {
-      if (!small) opened++;
-      return Promise.resolve({ width: 6000, height: 5000, close() {} });
-    };
-    const sheets = new SceneSheets("", { loaded() {}, missing() {}, outline() {} });
-    const group = (name: string) => ({ group: name, mgroup: "m", src: `${name}.png`, imgWidth: 192, imgHeight: 224, images: [{ label: name, row: 0 }] });
-    sheets.learn([group("a"), group("b")] as never);
-    const later = () => new Promise((r) => setTimeout(r, 5));
+interface Fake { width: number; height: number; close(): void }
+/** Sheets of 6000 x 5000 px (120 MB) unless a name says else, and how many are open. */
+function fakeSheets(more: { size?: (url: string) => [number, number]; png?: boolean } = {}) {
+  const seen = { opened: 0, closed: 0, most: 0, solids: [] as unknown[], cut: 0 }, size = more.size ?? (() => [6000, 5000]);
+  let open = 0;
+  wide.fetch = (url: string) => {
+    const [w, h] = size(url), head = new DataView(new ArrayBuffer(24));
+    head.setUint32(0, 0x89504e47), head.setUint32(16, w), head.setUint32(20, h);
+    return Promise.resolve(new Response(more.png ? head.buffer : url));
+  };
+  wide.createImageBitmap = async (from: Blob, small?: { resizeWidth: number; resizeHeight: number }): Promise<Fake> => {
+    if (small) return seen.solids.push([small.resizeWidth, small.resizeHeight]), { width: 1, height: 1, close() {} };
+    let [width, height] = size(more.png ? "" : await from.text());
+    if (more.png) [width, height] = [new DataView(await from.arrayBuffer()).getUint32(16), new DataView(await from.arrayBuffer()).getUint32(20)];
+    seen.opened++, seen.most = Math.max(seen.most, open += width * height * 4 / 1e6);
+    return { width, height, close: () => void (seen.closed++, open -= width * height * 4 / 1e6) };
+  };
+  const loaded: number[] = [], sheets = new SceneSheets("", { loaded: () => loaded.push(1), missing: (l) => assert(false, l), outline: () => void seen.cut++ });
+  return { seen, sheets, loaded, open: () => open };
+}
+const sheetOf = (name: string, more: Record<string, unknown> = {}) => ({ group: name, mgroup: "m", src: `${name}.png`, imgWidth: 192, imgHeight: 224, images: [{ label: name, row: 0 }], ...more });
+const later = (ms = 5) => new Promise((r) => setTimeout(r, ms));
+
+Deno.test("a large sheet is closed as soon as what was asked of it is cut; its cells stay, another one opens it again", () =>
+  pretend(async () => {
+    const { seen, sheets, loaded } = fakeSheets();
+    sheets.learn([sheetOf("a"), sheetOf("b")] as never);
     sheets.preload(["a", "b"]);
     await later();
-    assertEquals([sheets.count, opened], [0, 0], "brought, not opened");
+    assertEquals([sheets.count, seen.opened], [0, 0], "brought, not opened");
     sheets.cell("a", "NE"), sheets.cell("b", "NE");
     await later();
-    assertEquals([sheets.count, Math.round(sheets.bytes / 1e6)], [2, 240]);
+    assertEquals([sheets.count, sheets.bytes, seen.opened, seen.closed, loaded.length], [0, 0, 2, 2, 2]);
     const cell = sheets.cell("a", "NE");
-    assert(cell);
-    pass(5000);
-    sheets.cell("b", "NE");
-    sheets.tidy(performance.now());
-    assertEquals([sheets.count, Math.round(sheets.bytes / 1e6)], [1, 120]);
-    assertStrictEquals(sheets.cell("a", "NE"), cell);
+    assert(cell && sheets.cell("b", "NE"));
+    assertEquals(seen.opened, 2, "cut, though its sheet is closed");
     assertEquals(sheets.cell("a", "NW"), null);
     await later();
     assert(sheets.cell("a", "NW"));
-    assertEquals(opened, 3);
+    assertStrictEquals(sheets.cell("a", "NE"), cell);
+    assertEquals([seen.opened, sheets.cellBytes], [3, 3 * 192 * 224 * 4]);
+  }));
+
+Deno.test("small sheets stay open, up to a few megabytes", () =>
+  pretend(async () => {
+    const { seen, sheets } = fakeSheets({ size: () => [1000, 2500] }), names = [..."abcdefgh"];
+    sheets.learn(names.map((n) => sheetOf(n)) as never);
+    for (const n of names) sheets.cell(n, "NE");
+    await later(30);
+    for (const n of names) assert(sheets.cell(n, "NE"));
+    assertEquals([seen.opened, sheets.count, sheets.bytes / 1e6], [8, 4, 40]);
+  }));
+
+Deno.test("a whole town asked at once never holds more than a few sheets", () =>
+  pretend(async () => {
+    const { seen, sheets, open } = fakeSheets({ size: () => [768, 25536] }), names = Array.from({ length: 40 }, (_, i) => `s${i}`);
+    sheets.learn(names.map((n) => sheetOf(n, { images: [{ label: n, row: 113 }] })) as never);
+    for (const n of names) sheets.cell(n, "NE");
+    for (let i = 0; i < 40 && sheets.left; i++) await later();
+    for (const n of names) assert(sheets.cell(n, "NE"), n);
+    assertEquals([seen.opened, open()], [40, 0]);
+    assert(seen.most <= 2 * 79, `${seen.most} MB open`);
+  }));
+
+Deno.test("what stands elsewhere in the town is cut with the rest, opens nothing by itself, and is not opened again for", () =>
+  pretend(async () => {
+    const { seen, sheets } = fakeSheets(), image = (label: string, row: number) => ({ label, row });
+    sheets.learn([sheetOf("walls", { images: [image("w1", 0), image("w2", 1), image("w3", 2)] })] as never);
+    sheets.expect(["w1_NE", "w2_NW", "w2_SE", "nothing_NE"]);
+    await later();
+    assertEquals(seen.opened, 0);
+    assertEquals(sheets.named("w1_NE"), null);
+    await later();
+    assert(sheets.named("w1_NE") && sheets.named("w2_NW") && sheets.named("w2_SE"));
+    assertEquals([seen.opened, seen.cut], [1, 3]);
+    sheets.bring(["w3_NE", "w1_NE"]);
+    await later();
+    assert(sheets.named("w3_NE"));
+    assertEquals([seen.opened, seen.cut], [2, 4]);
+  }));
+
+Deno.test("a step of a walk brings all of them, on every side", () =>
+  pretend(async () => {
+    const { seen, sheets } = fakeSheets();
+    sheets.learn([sheetOf("man", { imgWidth: 144, imgHeight: 176, imgType: "anim", images: [{ label: "man", row: 0, frames: 4 }] })] as never);
+    assertEquals(sheets.cell("man", "SE", 2), null);
+    await later();
+    for (const dir of ["NE", "NW", "SE", "SW"] as const) for (let f = 0; f < 4; f++) assert(sheets.named(`man_${dir}_${f}`), `${dir} ${f}`);
+    assertEquals(seen.opened, 1);
+  }));
+
+Deno.test("how solid a sheet is comes from its size in the file, once, before the sheet is opened", () =>
+  pretend(async () => {
+    const { seen, sheets } = fakeSheets({ png: true, size: () => [768, 25530] });
+    sheets.learn([sheetOf("a")] as never);
+    sheets.cell("a", "NE"), await later();
+    sheets.cell("a", "NW"), await later();
+    assertEquals([seen.opened, seen.solids], [2, [[96, 3192]]]);
+    assertEquals(await pngSize(new Blob(["x"])), null);
+  }));
+
+Deno.test("too many cells: those of the buildings not seen for two turns go, never one of this side nor of the people", () =>
+  pretend(async () => {
+    const { sheets } = fakeSheets({ size: () => [768, 224000] }), n = 1000, images = Array.from({ length: n }, (_, row) => ({ label: `w${row}`, row }));
+    const names = (dir: string) => images.map((i) => `${i.label}_${dir}`);
+    sheets.learn([sheetOf("walls", { images }), sheetOf("man")] as never);
+    sheets.expect(names("NE")), sheets.named("w0_NE"), sheets.named("man_NE");
+    await later();
+    const mb = () => Math.round(sheets.cellBytes / 1e6);
+    assertEquals(mb(), 172);
+    const turn = async (dir: string) => {
+      sheets.turned(), sheets.expect(names(dir));
+      for (const name of names(dir)) sheets.named(name);
+      await later();
+      sheets.tidy();
+    };
+    await turn("NW");
+    assertEquals(mb(), 344, "the side of before is kept: the player turns back");
+    await turn("SW");
+    assertEquals(mb(), 344);
+    for (const dir of ["NW", "SW"]) for (const name of names(dir)) assert(sheets.named(name));
+    assert(sheets.named("man_NE"));
   }));

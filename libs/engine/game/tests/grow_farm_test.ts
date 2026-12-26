@@ -13,6 +13,7 @@ import { missingBuilds } from "../research.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Placed, WorldView } from "../types.ts";
+import { oldHut } from "./helpers.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const farm = rules.builds.find((b) => b.id === "grow_farm2")!;
@@ -22,17 +23,22 @@ const amount = (l: readonly { id: string; n: number }[], id: string) => l.reduce
 const wheat: { x: number; y: number; sheet: string; label: string }[] = [];
 const view: WorldView = { near: (x, y, r) => wheat.filter((p) => Math.hypot(p.x - x, p.y - y) <= r) };
 
-Deno.test("the farm research comes within reach: what it asks for is opened by its researches", () => {
+Deno.test("the farm research is open at its age, with none of its own researches", () => {
   const u = rules.unlocks.find((u) => u.id === "ferme")!;
   assertEquals(u.effects.builds, ["grow_farm2"]);
   const s = newGame(rules);
   s.age = 2;
-  assert(missingBuilds(s, rules, u).includes("field"));
+  // a group: the cooking is only of its frame
+  assert(u.needsAny);
+  assertEquals([u.needs, u.group], [undefined, ["cuisson"]]);
+  assertEquals(missingBuilds(s, rules, u), []);
+  assert(missingBuilds(s, rules, { ...u, needsAny: undefined }).includes("field"));
+  assertEquals(reduce(s, { type: "research", unlock: "ferme" }, rules).state.research?.unlock, "ferme");
   assertEquals(missingBuilds(s, rules, u, rules.unlocks.filter((x) => (x.age ?? 1) <= 2 && x.id !== "ferme").map((x) => x.id)), []);
   assertEquals(rules.unlocks.find((x) => x.id === "cuisson")!.age, 2);
-  // no research done: the yard and the workers can start it
-  assertEquals(growRoom(farm.grows!, [], [], []).next, ["yard", "worker"]);
-  assertEquals(growRoom(farm.grows!, [], [], []).kinds.filter((k) => k.locked).map((k) => k.id), KINDS);
+  // no research done: the yard, the workers and the garden can start it
+  assertEquals(growRoom(farm.grows!, [], [], []).next, ["yard", "worker", "garden"]);
+  assertEquals(growRoom(farm.grows!, [], [], []).kinds.filter((k) => k.locked).map((k) => k.id), KINDS.filter((k) => k !== "garden"));
 });
 
 Deno.test("the farm grows every kind, and each part does its job", () => {
@@ -60,7 +66,7 @@ Deno.test("the farm grows every kind, and each part does its job", () => {
     act({ type: "work", id, dt: 1000 });
     return id;
   };
-  const huts = [0, -2, -4, -6, -8, -10].map((x) => put("hut", x, -1));
+  const huts = [0, -2, -4, -6, -8, -10].map((x) => oldHut(s, x, -1));
   const pile = put("woodpile", -12, 1), relay = put("relay", 14, 2), id = put("grow_farm2", 20, 1);
   act({ type: "path", tiles: Array.from({ length: 33 }, (_, i) => ({ x: i - 12, y: 0 })), on: true });
   const placed = (n: number) => s.placed.find((p) => p.id === n)!;

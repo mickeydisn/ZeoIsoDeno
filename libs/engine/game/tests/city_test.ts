@@ -6,9 +6,12 @@ import { parse, serialize } from "../save.ts";
 import { quarterAt } from "../quarters.ts";
 import { act, game, give, pass, rules } from "./helpers.ts";
 import type { Ctx } from "../ctx.ts";
-import type { GameState, Placed } from "../types.ts";
+import { settleBeds } from "../dwellers.ts";
+import type { BuildDef, GameState, Placed, Rules } from "../types.ts";
 
 const home = (id: number, build: string, x: number): Placed => ({ id, build, x, y: 0, r: 0, cells: [{ x, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null });
+
+const withHome = (id: string, set: Partial<BuildDef>): Rules => ({ ...rules, builds: [...rules.builds, { ...rules.builds.find((b) => b.id === "hut")!, id, ...set }] });
 
 function hamlet(): GameState {
   const s = give(game(), { wood: 20 });
@@ -36,8 +39,11 @@ Deno.test("city: the kinds come from the home, and a lack only puts the bonus to
   const s = hamlet();
   s.placed.push(home(3, "townblock", 5));
   s.citizens[0].home = 3;
+  // the fixture has no block: one made like its hut
+  const rules = withHome("townblock", { houses: 16, dweller: "townsman" });
+  settleBeds(s, rules);
   assertEquals(peopleByKind(s), { villager: 3, craftsman: 0, townsman: 1 });
-  assert(lacks(s, rules, "townsman").includes("une école"));
+  assert(lacks(s, rules, "townsman").includes("un lieu de savoir"));
   s.city = { rank: 0, know: 0, done: 0, next: 0 };
   assertEquals(knowledgeRate(s), 0);
   assertEquals(cityBoost(s, rules, s.placed[0]), 0);
@@ -46,8 +52,7 @@ Deno.test("city: the kinds come from the home, and a lack only puts the bonus to
 Deno.test("city: inhabitants move up into a better home, one a second; bread counts once baked", () => {
   const s = hamlet();
   s.placed.push(home(3, "timberhouse", 5));
-  // the fixture has no timbered house: one made like its hut
-  const more = { ...rules, builds: [...rules.builds, { ...rules.builds.find((b) => b.id === "hut")!, id: "timberhouse", houses: 5 }] };
+  const more = withHome("timberhouse", { houses: 5, dweller: "craftsman" });
   stepCity({ s, rules: more, events: [] } as unknown as Ctx, 1.1);
   assertEquals(peopleByKind(s).craftsman, 1);
   s.stats.produced.bread = 20;

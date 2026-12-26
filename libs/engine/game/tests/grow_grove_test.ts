@@ -13,6 +13,7 @@ import { newGame, reduce } from "../state.ts";
 import { supplyAround } from "../supply.ts";
 import { withFarm } from "../nourriture.ts";
 import type { Action, GameState, WorldView } from "../types.ts";
+import { oldHut } from "./helpers.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const view: WorldView = { near: () => [] };
@@ -39,7 +40,7 @@ Deno.test("the nursery plants on the plantations only; the trees are cut, saved 
     act({ type: "work", id, dt: 1000 });
     return id;
   };
-  const hut = put("hut", 0, -1), pile = put("woodpile", -12, 1), id = put("grow_harvest1", 20, 1);
+  const hut = oldHut(s, 0, -1), pile = put("woodpile", -12, 1), id = put("grow_harvest1", 20, 1);
   const camp = () => s.placed.find((p) => p.id === id)!;
   const step = () => {
     act({ type: "tick", dt: 0.25 });

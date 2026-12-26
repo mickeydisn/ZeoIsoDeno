@@ -1,0 +1,32 @@
+/** What every tab of a building's window reads, and what the player is looking at in it. */
+import type { BuildDef, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
+import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
+import type { Say } from "../types.ts";
+
+/** Kept while the window is open, whatever the game redraws. */
+export interface Ui {
+  tab: string;
+  /** In the tab of improvement: level up, add a piece, take one down. */
+  mode: "level" | "build" | "down";
+  /** The age shown in an inventory; null: all. */
+  age: number | null;
+  /** The item picked among the filters. */
+  item: string | null;
+  /** The last inhabitant of the village was asked to leave once: the next click does it. */
+  sure: string | null;
+}
+
+export const newUi = (): Ui => ({ tab: "", mode: "build", age: null, item: null, sure: null });
+
+export interface Win {
+  s: GameState;
+  rules: Rules;
+  say: Say;
+  on: HudHandlers;
+  p: Placed;
+  def: BuildDef;
+  ui: Ui;
+  /** The player changed what he looks at. */
+  redraw(): void;
+  close(): void;
+}

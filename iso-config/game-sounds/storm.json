@@ -1,7 +1,70 @@
 {
  "level": "ambient",
- "variants": 1,
+ "stereo": true,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "tempete",
+  "nom": "Le vent d'orage",
+  "cat": "Jeu 3",
+  "duree": 16,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "vent",
+    "p": {
+     "freq": 380,
+     "force": 0.9,
+     "rafales": 0.3,
+     "siffle": 0.12
+    },
+    "pan": -0.4
+   },
+   {
+    "gen": "vent",
+    "p": {
+     "freq": 720,
+     "force": 0.8,
+     "rafales": 0.22,
+     "siffle": 0.08
+    },
+    "pan": 0.5,
+    "gain": -4
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bas",
+     "freq": 380,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -10
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 80,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3000,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "tempete",
   "nom": "Tempête",
@@ -37,5 +100,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -2.5
 }

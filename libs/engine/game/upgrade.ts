@@ -2,11 +2,15 @@
  * The actions on a building that stands: `upgrade` (extend, improve) and `reconvert` (a mine whose
  * vein is empty), and `actionsOf`: what the player may do with a building now.
  */
+import { clearGround, siteRefused } from "./clearing.ts";
+import { lodgedAt } from "./homes.ts";
 import { keepGrade } from "./grade.ts";
 import { type BuildLevel, capacityOf, levelOf, nextLevel, sizeOf, standingLevel } from "./levels.ts";
-import { dist, give, placedOf, Refusal, spend } from "./common.ts";
-import { stockOf } from "./roads.ts";
+import { dist, placedOf, Refusal } from "./common.ts";
+import { stowStacks } from "./growing.ts";
+import { orderRise } from "./rise.ts";
 import { isOff, placesOf } from "./conf.ts";
+import { turnInto } from "./growFrom.ts";
 import type { Ctx } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { missing, pay } from "./inventory.ts";
@@ -30,7 +34,7 @@ export function upgradeBill(rules: Rules, from: BuildDef, to: BuildDef): { pay: 
 const isMonument = (d: BuildDef) => !!(d.stages || d.aura || d.near || d.ageUp !== undefined || d.salvage);
 
 /** The builds this one may become: by upgrade, or by reconversion when its vein is empty. */
-function targets(rules: Rules, p: Placed, kind: "upgrade" | "reconvert"): string[] {
+export function targets(rules: Rules, p: Placed, kind: "upgrade" | "reconvert"): string[] {
   if (p.part) return []; // a part of a growing building is not changed alone
   const def = buildOf(rules, p.build);
   if (!def || !p.built || isMonument(def)) return [];
@@ -39,29 +43,54 @@ function targets(rules: Rules, p: Placed, kind: "upgrade" | "reconvert"): string
   return empty ? def.reconvert ?? [] : [];
 }
 
-/** Puts `into` in the place of `p`: pays the difference, keeps the people, the stock and the settings. */
-export function change(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | undefined) {
-  const { s, rules } = c;
-  const old = buildOf(rules, p.build)!;
-  if (s.player && dist(s.player, centerOf(p)) > rules.settings.placeReach) throw new Refusal("far", { n: rules.settings.placeReach });
+/** Whether `into` can take the place of `p` there now (materials apart); the plot it would be graded on. */
+export function changeCheck(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | undefined) {
+  const { s } = c;
   if (cells?.length) {
     const taken = new Set<string>();
     for (const q of s.placed) if (q !== p) for (const k of q.cells) taken.add(tileKey(k.x, k.y));
     if (cells.some((k) => taken.has(tileKey(k.x, k.y)) || s.paths[tileKey(k.x, k.y)])) throw new Refusal("ground_taken");
-    const blocked = c.view?.blocked?.(cells);
+    const blocked = siteRefused(c.view, cells);
     if (blocked) throw new Refusal(blocked);
   }
   // a wider footprint is graded again, with the same limits
   const wider = cells?.some((k) => !p.cells.some((o) => o.x === k.x && o.y === k.y));
   const plot = wider ? c.view?.plot?.(cells!, { ...s, placed: s.placed.filter((q) => q !== p) }, p.r) : undefined;
   if (plot?.refused) throw new Refusal(plot.refused, { gap: plot.gap, allowed: plot.allowed });
-  const bill = upgradeBill(rules, old, into);
+  if (!into.grows && into.role === "depot" && stockTotal(p) > capacityOf(into, p)) throw new Refusal("depot_full", { build: into.name });
+  return plot;
+}
+
+const tooFar = (c: Ctx, p: Placed) => !!c.s.player && dist(c.s.player, centerOf(p)) > c.rules.settings.placeReach;
+
+/** Puts `into` in the place of `p` at once, paid from the bag (a town that grows, growth.ts). */
+export function change(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | undefined) {
+  const { s, rules } = c;
+  if (tooFar(c, p)) throw new Refusal("far", { n: rules.settings.placeReach });
+  const plot = changeCheck(c, p, into, cells);
+  const bill = upgradeBill(rules, buildOf(rules, p.build)!, into);
   const miss = missing(s.inventory, bill.pay);
   if (miss) throw new Refusal("not_enough", { item: nameOf(rules, miss.id), need: miss.need, have: miss.have });
   s.inventory = pay(s.inventory, bill.pay)!;
   for (const st of bill.pay) used(c, st.id, st.n);
-  if (into.role === "depot" && stockTotal(p) > capacityOf(into, p)) throw new Refusal("depot_full", { build: into.name });
-  for (const st of bill.back) give(c, st.id, st.n);
+  changeApply(c, p, into, cells, plot, bill);
+}
+
+/** The change itself, paid already: keeps the people, the stock and the settings. */
+export function changeApply(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | undefined, plot: ReturnType<typeof changeCheck>, bill: { pay: Stack[]; back: Stack[] }) {
+  const { s, rules } = c;
+  const old = buildOf(rules, p.build)!;
+  // what goes back: the bag, then the reserves
+  const back = (item: string, n: number) => {
+    if (stowStacks(c, [{ id: item, n }], p).left.length) throw new Refusal("bag_full");
+  };
+  if (cells?.length) clearGround(s, c.view, cells);
+  if (into.grows) {
+    // it grows where the old one stands; the people come back to its places as soon as there are some
+    for (const z of s.citizens.filter((z) => z.job === p.id)) release(c, z);
+    return turnInto(c, p, into, bill);
+  }
+  for (const st of bill.back) back(st.id, st.n);
   // the batch in progress goes back to the input
   if (p.cycle !== undefined) for (const st of old.workshop?.in ?? []) addTo(p.input, st.id, st.n);
   delete p.cycle;
@@ -71,10 +100,10 @@ export function change(c: Ctx, p: Placed, into: BuildDef, cells: Point[] | undef
   delete p.stage;
   // what the new building cannot hold goes back to the bag
   const takes = new Set([...(into.workshop?.in.map((x) => x.id) ?? []), ...(into.power?.fuel ? [into.power.fuel.item] : [])]);
-  for (const st of p.input) if (!into.school && !takes.has(st.id)) give(c, st.id, st.n);
+  for (const st of p.input) if (!into.school && !takes.has(st.id)) back(st.id, st.n);
   p.input = p.input.filter((x) => into.school || takes.has(x.id));
   if (into.role !== "depot" && !into.workshop) {
-    for (const st of p.store) give(c, st.id, st.n);
+    for (const st of p.store) back(st.id, st.n);
     p.store = [];
   }
   if (plot) keepGrade(s, plot);
@@ -101,8 +130,19 @@ export function upgrade(c: Ctx, id: number, build: string, cells: Point[] | unde
   const into = buildOf(rules, build);
   if (!into || !targets(rules, p, "upgrade").includes(build)) throw new Refusal("upgrade_no", { build: def.name });
   if (!available(build)) throw new Refusal("age_low", { build: into.name });
-  change(c, p, into, cells);
-  c.events.push({ type: "upgraded", id, build });
+  orderChange(c, p, "upgrade", into, cells);
+}
+
+/** The change is ordered: checked now as before, made when its price is brought (rise.ts). */
+function orderChange(c: Ctx, p: Placed, kind: "upgrade" | "reconvert", into: BuildDef, cells: Point[] | undefined) {
+  if (p.rise) throw new Refusal("rise_busy");
+  if (tooFar(c, p)) throw new Refusal("far", { n: c.rules.settings.placeReach });
+  changeCheck(c, p, into, cells);
+  const bill = upgradeBill(c.rules, buildOf(c.rules, p.build)!, into);
+  orderRise(c, p, { kind, into: into.id, ...(cells?.length ? { cells: cells.map((k) => ({ x: k.x, y: k.y })) } : {}), back: bill.back }, bill.pay);
+  // made at once from the bag, or not at all for another reason than its materials
+  const now = placedOf(c.s, p.id)?.rise, why = now && !now.due.length ? now.why : undefined;
+  if (why) throw new Refusal(why.code, why.vars);
 }
 
 export function reconvert(c: Ctx, id: number, build: string, cells: Point[] | undefined, available: (id: string) => boolean) {
@@ -113,8 +153,7 @@ export function reconvert(c: Ctx, id: number, build: string, cells: Point[] | un
   const into = buildOf(rules, build);
   if (!into || !targets(rules, p, "reconvert").includes(build)) throw new Refusal("reconvert_no", { build: def.name });
   if (!available(build)) throw new Refusal("age_low", { build: into.name });
-  change(c, p, into, cells);
-  c.events.push({ type: "reconverted", id, build });
+  orderChange(c, p, "reconvert", into, cells);
 }
 
 export interface BuildingAction {
@@ -123,7 +162,7 @@ export interface BuildingAction {
   cost?: Stack[];
 }
 
-/** What the next level of a building asks, or why it cannot rise now; null when it has none left. */
+/** What the next level of a building asks, or why it cannot be ordered now; null when it has none left. */
 export function levelOffer(s: GameState, rules: Rules, p: Placed): { next: BuildLevel; why: Why | null } | null {
   const def = buildOf(rules, p.build);
   const rise = nextLevel(def, p);
@@ -131,9 +170,9 @@ export function levelOffer(s: GameState, rules: Rules, p: Placed): { next: Build
   // a growing building pays for its size: once more for every 6 units grown
   const size = def?.grows ? Math.max(1, Math.ceil((p.grow?.done ?? []).reduce((n, u) => n + u.n, 0) / 6)) : 1;
   const next = size > 1 ? { ...rise, cost: rise.cost.map((st) => ({ id: st.id, n: st.n * size })) } : rise;
-  if (s.age < next.age) return { next, why: { code: "level_age", vars: { n: next.age } } };
-  const short = next.cost.find((st) => stockOf(s, rules, st.id) < st.n);
-  return { next, why: short ? { code: "not_enough", vars: { item: nameOf(rules, short.id), need: short.n, have: stockOf(s, rules, short.id) } } : null };
+  // lacking materials is no reason: they are brought (rise.ts)
+  if (p.rise) return { next, why: { code: "rise_busy" } };
+  return { next, why: s.age < next.age ? { code: "level_age", vars: { n: next.age } } : null };
 }
 
 /** The size of a growing building: what it may have now, what its next level opens and asks. */
@@ -157,14 +196,12 @@ export function growSize(s: GameState, rules: Rules, p: Placed): GrowSize | null
   };
 }
 
-/** Raises one building where it stands: paid from the bag then the reserves; people, stock and settings stay. */
+/** Orders the next level of one building: the bag pays what it can, the rest is brought; people, stock and settings stay. */
 function raise(c: Ctx, p: Placed): Why | null {
   const offer = levelOffer(c.s, c.rules, p);
   if (!offer) return { code: "level_no" };
   if (offer.why) return offer.why;
-  for (const st of offer.next.cost) spend(c, st.id, st.n);
-  p.level = offer.next.level;
-  c.events.push({ type: "leveled", id: p.id, level: p.level });
+  orderRise(c, p, { kind: "level", level: offer.next.level }, offer.next.cost);
   return null;
 }
 
@@ -175,7 +212,7 @@ export function levelUp(c: Ctx, id: number) {
   if (no) throw new Refusal(no.code, no.vars);
 }
 
-/** Every building of this kind that can rise now, the lowest level first, as long as the materials last. */
+/** Every building of this kind that can rise is ordered to, the lowest level first. */
 export function levelUpAll(c: Ctx, build: string) {
   const all = c.s.placed.filter((p) => p.build === build).sort((a, b) => levelOf(a) - levelOf(b));
   let done = 0, why: Why | null = { code: "level_no" };
@@ -199,6 +236,6 @@ export function actionsOf(s: GameState, rules: Rules, id: number): BuildingActio
       if (into) out.push({ action: kind, build: t, cost: upgradeBill(rules, def, into).pay });
     }
   }
-  if (!def.salvage && !(p.built && def.ageUp !== undefined) && !s.citizens.some((z) => z.home === id)) out.push({ action: "dismantle" });
+  if (!def.salvage && !(p.built && def.ageUp !== undefined && !def.removable) && !lodgedAt(s, id)) out.push({ action: "dismantle" });
   return out;
 }

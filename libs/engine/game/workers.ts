@@ -1,6 +1,6 @@
 import { groveOf } from "./growing.ts";
 /**
- * The citizens: they arrive when there is a fire and a free bed, take a post that a path
+ * The citizens: they arrive when there is a fire and a free bed (arrivals.ts, homes.ts), take a post that a path
  * links to their hut and to a depot, then go, pick, carry and drop, again and again.
  *
  *   arriving -> idle -> toPost -> gather -> toDepot -> drop -> toPost -> ...
@@ -14,26 +14,27 @@ import { groveOf } from "./growing.ts";
 import { roomFor as storeRoom } from "./stacks.ts";
 import { limitWhy } from "./limits.ts";
 import { wayFrom } from "./inside.ts";
-import { quarterOf, WATER_ARRIVAL } from "./quarters.ts";
-import { rankOf } from "./city.ts";
+import { stepArrivals } from "./arrivals.ts";
+import { stepHomes } from "./homes.ts";
 import type { Ctx } from "./ctx.ts";
 // life systems
 import { freeHelper, helpAtWork, moveNear, stroll } from "./lively.ts";
+import { nowOf, paceOf, stepDaily } from "./dailyLife.ts";
 import { gearFactor } from "./tools.ts";
 import { crewSkill, stepTrades } from "./skills.ts";
 import { extractorOf, levelSpeed } from "./levels.ts";
 import { findHaul, stepHauler } from "./builders.ts";
+import { stepRises } from "./rise.ts";
 import { stepFar } from "./far.ts";
 import { nightFactor } from "./light.ts";
 import { needsFactor } from "./needs.ts";
 import { buildOn, waitingStage } from "./building.ts";
-import { random } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { regrowOf, seedComing, seedsOf } from "./nourriture.ts";
 import { isOff } from "./conf.ts";
 import { powerFactor } from "./power.ts";
 import { beltDrains } from "./belts.ts";
-import { bestDepot, findJob, noDepotWhy, placesOpen } from "./jobs.ts";
+import { bestDepot, findJob, noDepotWhy } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
 import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rules.ts";
 import { made, picked } from "./stats.ts";
@@ -44,13 +45,11 @@ import {
   MAX_STEP,
   placedOf,
   fedFactor,
-  bedsOf,
   postsFactor,
   release,
   RETRY,
   speedOf,
   routeBetween,
-  spanBetween,
   fullWhy,
   addTo,
   stockTotal,
@@ -81,109 +80,24 @@ export function tickCitizens(state: GameState, dt: number, rules: Rules): { stat
 
 /** One step of at most MAX_STEP seconds, on the private copy. */
 export function stepCitizens(c: Ctx, dt: number) {
-  arrivals(c);
+  stepHomes(c, dt);
+  stepArrivals(c);
   // life: the post workers far from a crowd are computed by rate
   const far = { piece: pieceSeconds, take: takeFromGround };
   const before = c.s.time - dt, lively = c.rules.settings.lively;
   if (lively && Math.floor(c.s.time) !== Math.floor(before)) freeHelper(c, findSite), moveNear(c);
-  for (const cit of c.s.citizens) if (!stepFar(c, cit, dt, far)) stepCitizen(c, cit, dt);
+  // the day of each one: its meal, its evening, its night
+  const now = lively?.day ? nowOf(c.s, c.rules) : null;
+  const look = (cit: Citizen) => {
+    findJob(c, cit);
+    const was = cit.phase;
+    if (cit.job === null && !findHaul(c, cit)) findSite(c, cit);
+    if (cit.job === null && cit.phase === was) helpAtWork(c, cit);
+  };
+  for (const cit of c.s.citizens) if (!stepDaily(c, cit, dt, now, look) && !stepFar(c, cit, dt, far)) stepCitizen(c, cit, dt);
+  stepRises(c, dt);
   stepTrades(c, dt);
   stepWorkshops(c, dt);
-}
-
-// ---------- arrivals ----------
-
-/** The beds of a home: the research adds some, a market beside it one more. */
-
-
-function beds(c: Ctx): number {
-  let n = 0;
-  for (const p of c.s.placed) {
-    if (!p.built) continue;
-    n += bedsOf(c.s, c.rules, p); // any building with beds (a home, or a depot that houses), 0 for the rest
-  }
-  return n;
-}
-
-/**
- * A hut of the camp with a free bed. Preferably one that a path links to a building that lacks people
- * (first one with nobody at all), so the newcomer can work there; else the first free one.
- */
-function freeHome(c: Ctx): Placed | null {
-  const free = freeHomes(c);
-  if (free.length < 2) return free[0] ?? null;
-  const lacking = jobsLacking(c);
-  for (const p of lacking) {
-    const home = free.find((h) => spanBetween(c, h.id, p.id) !== null);
-    if (home) return home;
-  }
-  return free[0];
-}
-
-/** The buildings that still have a free place, those with nobody first. */
-function jobsLacking(c: Ctx): Placed[] {
-  return placesOpen(c);
-}
-
-/** The huts with a free bed, in the order of the camp. */
-function freeHomes(c: Ctx): Placed[] {
-  const out: Placed[] = [];
-  for (const p of c.s.placed) {
-    if (!p.built) continue;
-    const beds = bedsOf(c.s, c.rules, p);
-    if (!beds) continue;
-    const used = c.s.citizens.filter((z) => z.home === p.id).length;
-    if (used < beds) out.push(p);
-  }
-  return out;
-}
-
-/** Seconds until the next citizen: the appeal of the built decorations (not kept in the state) shortens it. */
-function arrivalDelay(c: Ctx): number {
-  const set = c.rules.settings;
-  const appeal = c.s.placed.reduce((n, p) => n + (p.built ? (buildOf(c.rules, p.build)?.appeal ?? 0) * (p.part?.n ?? 1) : 0), 0);
-  const shore = c.s.placed.some((p) => p.built && buildOf(c.rules, p.build)?.houses && quarterOf(c.s, p) === "water");
-  return set.arrivalEvery * (shore ? 1 - WATER_ARRIVAL : 1) * (1 - rankOf(c.s).arrival) * (1 - Math.min(set.appealCap, appeal / 100));
-}
-
-function arrivals(c: Ctx) {
-  const s = c.s;
-  const fire = s.placed.some((p) => p.built && buildOf(c.rules, p.build)?.role === "fire");
-  const free = fire && s.citizens.length < beds(c);
-  if (!free) {
-    s.arrivalAt = null;
-    return;
-  }
-  const set = c.rules.settings;
-  if (s.arrivalAt === null) s.arrivalAt = s.time + (s.citizens.length === 0 ? set.arrivalFirst : arrivalDelay(c));
-  if (s.time < s.arrivalAt) return;
-  const home = freeHome(c);
-  s.arrivalAt = null;
-  if (!home) return;
-  const h = centerOf(home);
-  const dx = s.world.arrival.x - h.x, dy = s.world.arrival.y - h.y;
-  const len = Math.hypot(dx, dy);
-  const d = Math.min(len, set.arrivalDistance);
-  const ux = len > 1e-6 ? dx / len : -1, uy = len > 1e-6 ? dy / len : 0;
-  const start = { x: h.x + ux * d, y: h.y + uy * d };
-  const names = set.names;
-  const cit: Citizen = {
-    id: s.nextId++,
-    name: names[Math.floor(random(s) * names.length) % names.length],
-    home: home.id,
-    job: null,
-    depot: null,
-    phase: "arriving",
-    x: start.x,
-    y: start.y,
-    carry: null,
-    route: [h],
-    leg: 0,
-    timer: 0,
-    why: null,
-  };
-  s.citizens.push(cit);
-  c.events.push({ type: "citizenArrived", id: cit.id, x: cit.x, y: cit.y });
 }
 
 // ---------- helping on the building sites ----------
@@ -323,7 +237,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
         if (!c.view?.near) {
           // no world to walk in (a test without plants): the piece comes at once, the worker stays at the post
           cit.timer += dt;
-          const unit = pieceSeconds(c, ex, post);
+          const unit = pieceSeconds(c, ex, post, cit);
           while (cit.timer >= unit && carry.n < cap) {
             const took = takeFromGround(c, post, ex);
             if (took !== "ok") {
@@ -345,7 +259,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
               delete post.empty;
               cit.target = { x: pick.x, y: pick.y };
               // out of a growing building by its paths
-              const out = wayFrom(s, c.view, post, centerOf(post), pick, false);
+              const out = wayFrom(s, post, centerOf(post), pick, false);
               goTo(cit, "toPlant", [{ x: cit.x, y: cit.y }, ...out?.slice(1) ?? [], { x: pick.x, y: pick.y }]);
               return;
             }
@@ -398,7 +312,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       if (!walk(c, cit, dt)) return;
       // arrived: the cut lasts what is left of the piece's time once the way back is taken off (at least MIN_CUT)
       cit.phase = "cut";
-      cit.timer = Math.min(cit.timer, pieceSeconds(c, ex, post) - backSeconds(c, cit, post) - MIN_CUT);
+      cit.timer = Math.min(cit.timer, pieceSeconds(c, ex, post, cit) - backSeconds(c, cit, post) - MIN_CUT);
       return;
     }
     case "cut": {
@@ -406,7 +320,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       const ex = post && extractorOf(buildOf(c.rules, post.build), post);
       if (!post || !ex || isOff(post)) return release(c, cit);
       cit.timer += dt;
-      if (cit.timer < pieceSeconds(c, ex, post) - backSeconds(c, cit, post)) return;
+      if (cit.timer < pieceSeconds(c, ex, post, cit) - backSeconds(c, cit, post)) return;
       // the piece is taken from the plant (if another taker or a regrow did not remove it meanwhile), and carried back
       const got = cit.target ? takeAt(c, post, ex, cit.target) : false;
       if (got) {
@@ -415,12 +329,12 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
         picked(c, ex.item, post.id);
         // the plant still has pieces and the hands are not full: cut again before walking back (the walk is shared by the pieces)
         if (got === "more" && carry.n < carryOf(s, c.rules) && !cit.quit) {
-          cit.timer -= pieceSeconds(c, ex, post);
+          cit.timer -= pieceSeconds(c, ex, post, cit);
           return;
         }
       }
       delete cit.target;
-      const into = wayFrom(s, c.view, post, centerOf(post), cit, false)?.reverse();
+      const into = wayFrom(s, post, centerOf(post), cit, false)?.reverse();
       goTo(cit, "fromPlant", [{ x: cit.x, y: cit.y }, ...into ?? [centerOf(post)]]);
       return;
     }
@@ -457,7 +371,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
           goTo(cit, "toDepot", way);
           return;
         }
-        cit.why = fullWhy(c.rules, depot);
+        cit.why = fullWhy(c.rules, depot, carry.id);
         cit.timer = set.dropSeconds - RETRY; // look again in a second
         return;
       }
@@ -468,7 +382,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       c.events.push({ type: "delivered", id: cit.id, item: carry.id, n: put, depot: depot.id });
       carry.n -= put;
       if (carry.n > 0) {
-        cit.why = fullWhy(c.rules, depot);
+        cit.why = fullWhy(c.rules, depot, carry.id);
         cit.timer = set.dropSeconds - RETRY;
         return;
       }
@@ -484,14 +398,14 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
 }
 
 /** Game seconds of one piece at a post (the walk out, the cut and the walk back together). */
-function pieceSeconds(c: Ctx, ex: ExtractorDef, post: Placed): number {
-  return 60 / (ex.perMin * postsFactor(c.s, c.rules, post) * gearFactor(c.rules, post) * levelSpeed(buildOf(c.rules, post.build), post) * crewSkill(c.s, post) * fedFactor(c.s, c.rules) * nightFactor(c, post) * needsFactor(c.s, c.rules));
+function pieceSeconds(c: Ctx, ex: ExtractorDef, post: Placed, cit: Citizen): number {
+  return 60 / (ex.perMin * postsFactor(c.s, c.rules, post) * gearFactor(c.rules, post) * levelSpeed(buildOf(c.rules, post.build), post) * crewSkill(c.s, c.rules, post) * fedFactor(c.s, c.rules) * nightFactor(c, post) * needsFactor(c.s, c.rules) * paceOf(c.rules, cit));
 }
 
 /** Seconds the worker needs to walk from where it stands back to its post. */
 function backSeconds(c: Ctx, cit: Citizen, post: Placed): number {
   const mid = centerOf(post);
-  return Math.hypot(cit.x - mid.x, cit.y - mid.y) / speedOf(c.s, c.rules);
+  return Math.hypot(cit.x - mid.x, cit.y - mid.y) / (speedOf(c.s, c.rules) * paceOf(c.rules, cit));
 }
 
 /** The plants in reach of the post that give the post's item and are alive (the nearest first, then by place). */

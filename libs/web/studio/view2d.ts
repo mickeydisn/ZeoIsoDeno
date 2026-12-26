@@ -10,7 +10,7 @@ import { noSync } from "@iso-engine/map/sync.ts";
 import { type PlacedCell, placeBuilding } from "@iso-engine/generator/building/place.ts";
 import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
-import { type AssetImages, drawSprites, itemSprites, paintOrder, type Sprite, spriteAt, spritesBox, tileDiamond } from "../asset/assetStack.ts";
+import { type AssetImages, drawSprites, type DrawView, itemSprites, paintOrder, type Sprite, spriteAt, spritesBox, tileDiamond } from "../asset/assetStack.ts";
 import { h } from "../dom.ts";
 
 export class BuildingView2d {
@@ -24,8 +24,10 @@ export class BuildingView2d {
   private marked = "";
   private frame = 0;
   private fitted = "";
+  /** Drawn in place of the building while it is set (an animation), at the same zoom and place. */
+  scene: ((c: CanvasRenderingContext2D, view: Readonly<DrawView>) => void) | null = null;
 
-  constructor(private readonly images: () => AssetImages, onPick: (tile: string) => void = () => {}) {
+  constructor(private readonly images: () => AssetImages, onPick: (tile: string, at: { x: number; y: number }) => void = () => {}) {
     this.el = h("div", { class: "st-view" }, this.canvas);
     new ResizeObserver(() => (this.fit(), this.redraw())).observe(this.el);
     this.bind(onPick);
@@ -56,10 +58,10 @@ export class BuildingView2d {
   }
 
   /** Draws a building already made, as tiles of items (generator/building/villageLayout.ts). */
-  showTiles(tiles: readonly LayoutTile[], key: string): void {
+  showTiles(tiles: readonly LayoutTile[], key: string, ground: (t: LayoutTile) => string = () => "#6f8456"): void {
     this.cells = [...tiles].sort((a, b) => (b.x + b.y) - (a.x + a.y)).map((t) => ({ x: t.x, y: t.y, tile: "" }));
     const at = new Map(tiles.map((t) => [`${t.x},${t.y}`, t]));
-    this.colors = this.cells.map(() => "#6f8456"), this.marked = "";
+    this.colors = this.cells.map((c) => ground(at.get(`${c.x},${c.y}`)!)), this.marked = "";
     this.sprites = paintOrder(this.cells.flatMap((c, i) => itemSprites(at.get(`${c.x},${c.y}`)!.items.map((it) => ({ key: it.key, lvl: it.up, off: { x: it.ox, y: it.oy } })), c, i)));
     if (this.fitted !== key) this.fitted = key, this.fit();
     this.redraw();
@@ -94,6 +96,7 @@ export class BuildingView2d {
     this.canvas.width = Math.round(w * dpr), this.canvas.height = Math.round(hgt * dpr);
     const c = this.canvas.getContext("2d")!;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (this.scene) return this.scene(c, this.view);
     this.cells.forEach((cell, i) => (this.outline(c, cell), c.fillStyle = this.colors[i], c.fill()));
     drawSprites(c, this.images(), this.sprites, this.view);
     if (!this.marked) return;
@@ -101,7 +104,7 @@ export class BuildingView2d {
     for (const cell of this.cells) if (cell.tile === this.marked) this.outline(c, cell), c.stroke();
   }
 
-  private bind(onPick: (tile: string) => void): void {
+  private bind(onPick: (tile: string, at: { x: number; y: number }) => void): void {
     let from: { x: number; y: number; moved: boolean } | null = null;
     const el = this.canvas;
     el.addEventListener("pointerdown", (e) => (el.setPointerCapture(e.pointerId), from = { x: e.clientX, y: e.clientY, moved: false }));
@@ -123,7 +126,7 @@ export class BuildingView2d {
         const dpr = devicePixelRatio || 1;
         return el.getContext("2d")!.isPointInPath(x * dpr, y * dpr);
       });
-      if (cell) onPick(cell.tile);
+      if (cell) onPick(cell.tile, cell);
     });
     el.addEventListener("wheel", (e) => {
       e.preventDefault();

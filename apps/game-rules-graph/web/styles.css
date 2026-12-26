@@ -174,3 +174,36 @@ body.no-warnings .legend .warn-only { display: none; }
 .kit-cost { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .kit-limits { opacity: .65; font-size: 11px; }
 .kit-missing { color: #c0392b; }
+
+/* the tech tree view (model/tree.ts): the game's tree in the colours of this page */
+#tree { width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; }
+.t-band { fill: rgba(255,255,255,.025); stroke: var(--line); }
+.t-age { fill: var(--accent); font-size: 14px; font-weight: 700; }
+.t-frame { fill: rgba(226,165,58,.05); stroke: rgba(226,165,58,.55); stroke-width: 2.5; }
+.t-rule { fill: none; stroke: var(--line); }
+.t-note { fill: var(--muted); font-size: 11px; }
+.t-link { fill: none; stroke: #9aa389; stroke-width: 2; opacity: .6; pointer-events: none; }
+.t-link.ref { display: none; }
+.t-link.up, .t-link.down { display: inline; opacity: 1; stroke-width: 3; }
+.t-link.up { stroke: var(--info); }
+.t-link.down { stroke: var(--accent); }
+.t-tile { cursor: pointer; }
+.t-tile image { pointer-events: none; }
+.t-tile text { pointer-events: none; text-anchor: middle; }
+.t-box { fill: var(--surface-2); stroke: #c08ad6; stroke-width: 1.2; }
+.t-tile.plain .t-box { stroke: #d9885a; }
+.t-tile.one .t-box { stroke: var(--accent); stroke-width: 2; }
+.t-name { fill: var(--text); font-size: 11px; }
+.t-after { fill: var(--muted); font-size: 9px; }
+.t-chip { fill: var(--bg); opacity: .85; }
+.t-role { fill: var(--text); font-size: 9px; }
+.t-role.must, .t-role.one, .t-role.free { fill: var(--accent); font-weight: 700; }
+.t-tile text.t-cost { fill: var(--muted); font-size: 10px; text-anchor: start; }
+#tree.has-focus .t-tile:not(.selected, .up, .down) { opacity: .35; }
+#tree.has-focus .t-link:not(.up, .down) { opacity: .15; }
+.t-tile.up .t-box { stroke: var(--info); stroke-width: 2.5; }
+.t-tile.down .t-box { stroke: var(--accent); stroke-width: 2.5; }
+.t-tile.selected .t-box { stroke: #fff; stroke-width: 4; }
+.t-tile.error .t-box { stroke: #ff4d3d; stroke-width: 3.5; }
+.t-tile.warning .t-box { stroke: #ff9d1f; stroke-width: 3.5; }
+.in-tree#legend { display: none; }

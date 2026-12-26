@@ -39,6 +39,7 @@ export class SceneClient {
   private outlines = new Map<string, CellOutline>();
   private levelAt: LevelAt;
   private viewSent = "";
+  private paceSent = "";
   private turnSent = 0;
   private turnWait: ReturnType<typeof setTimeout> | undefined;
   /** The view starts a turn, or is done with it: what the page lays over the world hides meanwhile. */
@@ -75,6 +76,11 @@ export class SceneClient {
     for (const id of c.drop ?? []) this.sprites.delete(id);
     for (const t of c.put ?? []) if (t.kind === "sprite") this.sprites.set(t.id, { s: t, since: now });
     this.send("scene", c);
+  }
+  /** Pictures a second of the drawing at most; `rest`: a pause. Said when it changes only. */
+  pace(fps: number, rest: boolean): void {
+    const key = `${fps} ${rest}`;
+    if (key !== this.paceSent) this.paceSent = key, this.send("pace", { fps, rest });
   }
   /** Fetches the sheets of these labels before they are first drawn. */
   preload(labels: string[]): void {

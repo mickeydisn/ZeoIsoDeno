@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "role": "corridor",
+  "description": "Age 3 growing storage: the top of the roof of the open timber hall",
+  "pieces": {
+    "inside": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_inside_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_inside_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_inside_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_inside_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_inside_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_inside_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "single": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_single_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_single_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_single_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_single_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_single_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_single_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "path": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_path_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_path_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_path_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_path_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_path_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_path_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "turn": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_turn_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_turn_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_turn_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_turn_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_turn_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_turn_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "junction": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_junction_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_junction_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_junction_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_junction_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_junction_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_junction_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "entrance": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_entrance_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_entrance_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_entrance_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_entrance_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_timber_top_entrance_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_timber_top_entrance_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "warehouse3_timber_top" }
+}

@@ -5,6 +5,156 @@
  "recipe": {
   "format": 1,
   "id": "buildMetal",
+  "nom": "Construire : métal",
+  "cat": "Jeu 3",
+  "duree": 1.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 130,
+     "poids": 0.15,
+     "claque": 0.25,
+     "corps": 800,
+     "chute": 1
+    },
+    "gain": -14,
+    "debut": 0
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 410,
+     "resonne": 0.55,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "gain": -5,
+    "debut": 0
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 930,
+     "resonne": 0.3,
+     "durete": 0.45,
+     "casse": 0.3
+    },
+    "debut": 0.003,
+    "gain": -13
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 410,
+     "resonne": 0.55,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "gain": -8,
+    "debut": 0.21
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 930,
+     "resonne": 0.3,
+     "durete": 0.45,
+     "casse": 0.3
+    },
+    "debut": 0.213,
+    "gain": -16
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 130,
+     "poids": 0.15,
+     "claque": 0.25,
+     "corps": 800,
+     "chute": 1
+    },
+    "gain": -11,
+    "debut": 0.47
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 410,
+     "resonne": 0.55,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "gain": -2,
+    "debut": 0.47
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 930,
+     "resonne": 0.3,
+     "durete": 0.45,
+     "casse": 0.3
+    },
+    "debut": 0.473,
+    "gain": -10
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 240,
+     "resonne": 0.7,
+     "durete": 0.4,
+     "casse": 0.3
+    },
+    "gain": -4,
+    "debut": 0.47
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 40,
+     "freq": 1200,
+     "taille": 8,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 0.52,
+    "dec": 0.25,
+    "gain": -14
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 95,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4600,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "buildMetal",
   "nom": "Rivetage",
   "cat": "Jeu 2",
   "duree": 1.2,
@@ -17,7 +167,7 @@
      "poids": 0.35,
      "claque": 0.8,
      "corps": 1200,
-     "chute": 1.0
+     "chute": 1
     },
     "gain": -3
    },
@@ -50,7 +200,7 @@
      "poids": 0.35,
      "claque": 0.8,
      "corps": 1200,
-     "chute": 1.0
+     "chute": 1
     },
     "gain": -5,
     "debut": 0.2
@@ -86,7 +236,7 @@
      "poids": 0.35,
      "claque": 0.8,
      "corps": 1200,
-     "chute": 1.0
+     "chute": 1
     },
     "debut": 0.47
    },
@@ -120,120 +270,13 @@
     "fx": "espace",
     "p": {
      "dose": 0.18,
-     "duree": 1.0,
+     "duree": 1,
      "taille": 0.55,
      "sombre": 0.5
     }
    }
   ]
  },
- "before": {
-  "format": 1,
-  "id": "finir-metal",
-  "nom": "Bâtiment fini (Metal)",
-  "cat": "ZeoIso",
-  "duree": 1.1,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "metal",
-     "freq": 640,
-     "durete": 0.8,
-     "resonne": 1.2
-    },
-    "debut": 0,
-    "gain": -3
-   },
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "metal",
-     "freq": 1520,
-     "durete": 0.9,
-     "resonne": 0.6
-    },
-    "debut": 0,
-    "gain": -3
-   },
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 80,
-     "poids": 0.25,
-     "claque": 0.4,
-     "corps": 900
-    },
-    "gain": -13,
-    "debut": 0
-   },
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "metal",
-     "freq": 640,
-     "durete": 0.8,
-     "resonne": 1.2
-    },
-    "debut": 0.19,
-    "gain": -4
-   },
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "metal",
-     "freq": 1520,
-     "durete": 0.9,
-     "resonne": 0.6
-    },
-    "debut": 0.19,
-    "gain": -4
-   },
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 80,
-     "poids": 0.25,
-     "claque": 0.4,
-     "corps": 900
-    },
-    "gain": -14,
-    "debut": 0.19
-   },
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "metal",
-     "freq": 640,
-     "durete": 0.8,
-     "resonne": 1.2
-    },
-    "debut": 0.45,
-    "gain": 0
-   },
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "metal",
-     "freq": 1520,
-     "durete": 0.9,
-     "resonne": 0.6
-    },
-    "debut": 0.45,
-    "gain": 0
-   },
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 80,
-     "poids": 0.25,
-     "claque": 0.4,
-     "corps": 900
-    },
-    "gain": -10,
-    "debut": 0.45
-   }
-  ]
- }
+ "round": 3,
+ "gain": 1
 }

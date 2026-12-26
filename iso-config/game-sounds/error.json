@@ -1,7 +1,73 @@
 {
  "level": "menu",
- "variants": 1,
+ "variants": 3,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "erreur",
+  "nom": "Bois sourd, non",
+  "cat": "Jeu 3",
+  "duree": 0.34,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 196,
+     "resonne": 0.45,
+     "durete": 0.3,
+     "casse": 0.3
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 156,
+     "resonne": 0.55,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "debut": 0.11
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 130,
+     "poids": 0.12,
+     "claque": 0.05,
+     "corps": 420,
+     "chute": 1
+    },
+    "gain": -10
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bas",
+     "freq": 900,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "dec": 0.02,
+    "gain": -14
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 2600,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "erreur",
   "nom": "Refusé",
@@ -36,5 +102,7 @@
     "gain": -4
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": 4.5
 }

@@ -28,10 +28,10 @@
         <input type="search" id="search" list="searchList" placeholder="Search name or id, then Enter">
         <datalist id="searchList"></datalist>
         <button id="btnSearchFocus" title="Show only what is around the node searched for">Focus</button>
-        <select id="mode" title="View"><option value="columns">Columns</option><option value="map">Map</option><option value="live">Live graph</option></select>
+        <select id="mode" title="View"><option value="tree">Tech tree</option><option value="columns">Columns</option><option value="map">Map</option><option value="live">Live graph</option></select>
         <select id="order" title="Order by (inside each age)"><option value="step">Order by: production step</option><option value="type">Order by: type</option><option value="name">Order by: name</option><option value="linked">Order by: most linked</option></select>
         <select id="depth" title="Highlight depth"><option value="1">1 step</option><option value="2">2 steps</option><option value="99">All links</option></select>
-        <label class="check" title="Only the nodes with a problem and their neighbours"><input type="checkbox" id="problemsOnly">Problems only</label>
+        <label class="check graph-only" title="Only the nodes with a problem and their neighbours"><input type="checkbox" id="problemsOnly">Problems only</label>
         <button id="btnResetLayout" title="Put the dots moved by hand back">Reset layout</button>
         <button id="btnFit">Fit</button>
         <button id="btnCheck">Check tree</button>
@@ -41,11 +41,12 @@
     </div>
   </header>
   <aside class="g-filters">
-    <h2>Ages</h2><div id="ageFilter"></div>
+    <div class="graph-only"><h2>Ages</h2><div id="ageFilter"></div></div>
     <h2>Growing buildings</h2><div id="growingList"></div>
-    <h2>Types</h2><div id="typeFilter"></div>
+    <div class="graph-only"><h2>Types</h2><div id="typeFilter"></div></div>
   </aside>
   <main class="g-stage"><svg id="svg"></svg>
+    <svg id="tree" hidden></svg>
     <p id="emptyMsg" hidden></p>
     <canvas id="live" hidden></canvas>
     <div id="localBar" hidden>

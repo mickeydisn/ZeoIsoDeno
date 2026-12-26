@@ -50,7 +50,7 @@ Deno.test("detail view: a building and its parts make one box, homes count who l
 Deno.test("list of a storage: chosen items as have / max, what is no longer chosen last and dimmed", () => {
   const depot = rules.builds.find((b) => b.role === "depot")!.id;
   const p = building(depot, { store: [{ id: "clay", n: 3 }, { id: "wood", n: 37 }], conf: { stacks: { wood: 3, stone: 1 } } });
-  assertEquals(storeRows(rules, [p]).map((r) => [r.item, r.text, r.dim]), [["wood", "37 / 60", false], ["stone", "0 / 20", false], ["clay", "3", true]]);
+  assertEquals(storeRows(rules, [p]).map((r) => [r.item, r.text, r.dim]), [["wood", "37 / 180", false], ["stone", "0 / 60", false], ["clay", "3", true]]);
 });
 
 Deno.test("list of a storage: nothing chosen, the five biggest then the total; empty, the total alone", () => {
@@ -67,5 +67,5 @@ Deno.test("list of a storage: a long choice keeps every line, one list for a bui
   const stacks = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`i${i}`, 1]));
   const at = (id: number, more: Partial<Placed>) => building(depot, { id, cells: [{ x: id, y: 0 }], ...more });
   const lists = storeLists(rules, [at(1, { conf: { stacks } }), at(2, { part: { of: 1, kind: "k", n: 1 }, store: [{ id: "i0", n: 4 }] })]);
-  assertEquals([lists.length, lists[0].rows.length, lists[0].rows[0].text, lists[0].cells.length], [1, 12, "4 / 20", 2]);
+  assertEquals([lists.length, lists[0].rows.length, lists[0].rows[0].text, lists[0].cells.length], [1, 12, "4 / 60", 2]);
 });

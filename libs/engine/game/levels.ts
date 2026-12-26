@@ -33,6 +33,8 @@ export interface BuildLevel {
   /** "size": `bonus` is the units a growing building may then have in all. */
   gain: "speed" | "capacity" | "beds" | "size";
   bonus: number;
+  /** A home that rises in size: the beds its level adds as well. */
+  beds?: number;
 }
 
 export const TOP_LEVEL = 3;
@@ -67,10 +69,9 @@ export function setLevels(builds: BuildDef[], rules: LevelRules | undefined, cos
   if (!rules || !costs.length) return;
   const top = Math.max(...costs.map((c) => Number(c.id)));
   for (const def of builds) {
-    // a growing building that lodges rises in beds, a reserve too
-    // one that does not lodge and has `sizes` rises in size
-    const sizes = def.grows && !def.houses ? def.grows.sizes : undefined;
-    const gain = sizes ? "size" : def.grows && def.houses ? "beds" : FAMILY[def.role];
+    // a growing building with `sizes` rises in size; one that lodges gets the beds of its level too
+    const sizes = def.grows?.sizes, lodges = !!def.grows && !!def.houses;
+    const gain = sizes ? "size" : lodges ? "beds" : FAMILY[def.role];
     if (!gain || def.ageUp !== undefined || def.shop || def.salvage || def.robots) continue;
     const list: BuildLevel[] = [];
     for (let level = 2; level <= (rules.except?.[def.id] ?? sizes?.length ?? TOP_LEVEL); level++) {
@@ -78,7 +79,8 @@ export function setLevels(builds: BuildDef[], rules: LevelRules | undefined, cos
       const cost = costs.find((c) => Number(c.id) === age)?.cost;
       const bonus = gain === "size" ? sizes![level - 1] : rules[gain][level - 2];
       if (!cost || !bonus) break;
-      list.push({ level, age, bonus, gain, cost: cost.map((c) => ({ id: c.id, n: c.n * (level - 1) })) });
+      const beds = gain === "size" && lodges ? rules.beds[level - 2] : 0;
+      list.push({ level, age, bonus, gain, cost: cost.map((c) => ({ id: c.id, n: c.n * (level - 1) })), ...(beds ? { beds } : {}) });
     }
     if (list.length) def.levels = list;
   }
@@ -114,7 +116,7 @@ export const nextLevel = (def: BuildDef | undefined, p: Placed): BuildLevel | un
 /** 1, or 1.25 / 1.5 for a post or a workshop that rose. */
 export const levelSpeed = (def: BuildDef | undefined, p: Placed): number => {
   const l = current(def, p);
-  return (l?.gain === "speed" ? 1 + l.bonus : 1) * (1 + (p.part?.speed ?? 0));
+  return l?.gain === "speed" ? 1 + l.bonus : 1;
 };
 
 /** The extractor of a post as it stands: a part of a growing building reaches farther with its units. */
@@ -137,14 +139,14 @@ export const capacityOf = (def: BuildDef | undefined, p: Placed): number => {
   return Math.round((def?.capacity ?? 0) * (l?.gain === "capacity" ? 1 + l.bonus : 1)) + more;
 };
 
-/** Beds added by the level of a home. */
+/** Beds added by the level of a home: the level really bought, whatever size it stands at. */
 export const levelBeds = (def: BuildDef | undefined, p: Placed): number => {
   const l = current(def, p);
-  return l?.gain === "beds" ? l.bonus : 0;
+  return l?.gain === "beds" ? l.bonus : l?.beds ?? 0;
 };
 
 /**
- * The places of a storage by the age of what they may hold (`itemAge`), oldest first: its base capacity at the build's
+ * The places of a storage by the age of what they hold (`itemAge`, that age only), oldest first: its base capacity at the build's
  * `storeAge` and each grown unit at its own. `Infinity`: places for any item.
  */
 export function capacityByAge(def: BuildDef | undefined, p: Placed): { age: number; places: number }[] {

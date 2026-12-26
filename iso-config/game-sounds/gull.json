@@ -1,54 +1,84 @@
 {
  "level": "ambient",
- "variants": 3,
+ "variants": 4,
  "vary": true,
- "rate": 32000,
- "gain": -5,
+ "rate": 16000,
  "recipe": {
   "format": 1,
   "id": "gull",
-  "nom": "Une mouette",
-  "cat": "Jeu 2",
-  "duree": 1.4,
+  "nom": "Mouette",
+  "cat": "Jeu 3",
+  "duree": 2,
   "graine": 11,
   "couches": [
    {
     "gen": "gorge",
     "p": {
-     "freq": 900,
+     "freq": 760,
      "voyelle": "i",
      "vers": "a",
-     "taille": 0.45,
+     "taille": 0.5,
      "souffle": 0.15,
-     "rauque": 0.35,
-     "glisse": -7
+     "rauque": 0.25,
+     "glisse": -6
     },
-    "dec": 0.2
+    "debut": 0,
+    "duree": 0.34,
+    "att": 0.04,
+    "fin": 0.15,
+    "gain": 0
    },
    {
     "gen": "gorge",
     "p": {
-     "freq": 860,
+     "freq": 730,
      "voyelle": "i",
      "vers": "a",
-     "taille": 0.45,
+     "taille": 0.5,
      "souffle": 0.15,
-     "rauque": 0.35,
-     "glisse": -8
+     "rauque": 0.25,
+     "glisse": -6
     },
-    "gain": -4,
-    "debut": 0.42,
-    "dec": 0.2
+    "debut": 0.45,
+    "duree": 0.29000000000000004,
+    "att": 0.04,
+    "fin": 0.15,
+    "gain": -3
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 700,
+     "voyelle": "i",
+     "vers": "a",
+     "taille": 0.5,
+     "souffle": 0.15,
+     "rauque": 0.25,
+     "glisse": -6
+    },
+    "debut": 0.8,
+    "duree": 0.24000000000000002,
+    "att": 0.04,
+    "fin": 0.15,
+    "gain": -6
    }
   ],
   "fx": [
    {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3400,
+     "q": 0.6
+    }
+   },
+   {
     "fx": "espace",
     "p": {
-     "dose": 0.3,
-     "duree": 1.4,
-     "taille": 0.7,
-     "sombre": 0.4
+     "dose": 0.45,
+     "duree": 1.8,
+     "taille": 0.85,
+     "sombre": 0.6
     }
    }
   ]
@@ -101,5 +131,8 @@
     }
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": -7,
+ "beforeGain": -5
 }

@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing research, age 3: alchemy",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research3_alchemy_wall_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research3_alchemy_wall_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research3_alchemy_wall_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research3_alchemy_wall_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research3_alchemy_wall_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research3_alchemy_wall_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research3_alchemy_wall_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research3_alchemy_wall_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research3_alchemy_wall_2_2", "keyR": 0, "h": 2 }
+          ]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research3_alchemy_door_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research3_alchemy_door_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research3_alchemy_door_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research3_alchemy_door_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research3_alchemy_door_1_2", "keyR": 0, "h": 2 },
+            { "key": "3d-research3_alchemy_door_1_3", "keyR": 0, "h": 3 },
+            { "key": "3d-research3_alchemy_door_1_4", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research3_alchemy_door_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research3_alchemy_door_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research3_alchemy_door_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-research3_alchemy_door_2_3", "keyR": 0, "h": 3 }
+          ]
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research3_alchemy_corner_0_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research3_alchemy_corner_0_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research3_alchemy_corner_0_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research3_alchemy_corner_1_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research3_alchemy_corner_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research3_alchemy_corner_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-research3_alchemy_corner_2_0", "keyR": 0, "h": 0 },
+            { "key": "3d-research3_alchemy_corner_2_1", "keyR": 0, "h": 1 },
+            { "key": "3d-research3_alchemy_corner_2_2", "keyR": 0, "h": 2 },
+            { "key": "3d-research3_alchemy_corner_2_3", "keyR": 0, "h": 3 }
+          ]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "research3_alchemy" }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "warehouseline",
+  "style": "lowpoly",
+  "description": "Age 3 growing storage: the top of the roof of the wheelwright's shed",
+  "palette": {},
+  "params": {
+    "kind": "carts",
+    "top": true,
+    "age": 3
+  }
+}

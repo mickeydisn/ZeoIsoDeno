@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "archetype": "fence",
+  "style": "lowpoly",
+  "description": "Age 3 growing storage: a rail on posts between stone feet",
+  "palette": {
+    "base": "#8d8574",
+    "band": "#a39b8a",
+    "post": "#5b4230",
+    "rail": "#75563c",
+    "frame": "#5b4230",
+    "ground": "#8d8069"
+  },
+  "materials": {
+    "base": "rock",
+    "band": "rock"
+  },
+  "params": {
+    "kind": "bars",
+    "height": 0.46,
+    "thick": 0.035,
+    "post": {
+      "w": 0.06,
+      "every": 0.5,
+      "over": 0.05
+    },
+    "base": {
+      "h": 0.13,
+      "band": 0.03
+    },
+    "fill": {
+      "count": 1,
+      "h": 0.02,
+      "gap": 0.09
+    },
+    "gate": 0.6,
+    "ground": false
+  }
+}

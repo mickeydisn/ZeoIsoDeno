@@ -1,8 +1,105 @@
 {
  "level": "ambient",
- "variants": 1,
- "rate": 32000,
+ "stereo": true,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "averse",
+  "nom": "La grosse pluie",
+  "cat": "Jeu 3",
+  "duree": 12,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1100,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": 0
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 2600,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -9
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bas",
+     "freq": 420,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -6
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 150,
+     "freq": 1200,
+     "taille": 9,
+     "ecart": 1.8,
+     "finir": 0
+    },
+    "gain": 0
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 16,
+     "freq": 560,
+     "taille": 24,
+     "ecart": 1,
+     "finir": 0
+    },
+    "gain": -3
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 130,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 5000,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "vague",
+    "p": {
+     "cible": "volume",
+     "periode": 6,
+     "force": 0.2
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "averse",
   "nom": "Averse",
@@ -40,5 +137,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -2.5
 }

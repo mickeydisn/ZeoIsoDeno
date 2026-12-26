@@ -7,6 +7,7 @@ import { GRADE_NAMES } from "@iso-engine/game/skills.ts";
 import { SETTLERS, TOWN_RANKS } from "@iso-engine/game/townLife.ts";
 import type { GameEvent, GameState, Rules } from "@iso-engine/game/types.ts";
 import type { SoundName } from "../sound.ts";
+import { leftText } from "../growthText.ts";
 import { momentsOf } from "../moments.ts";
 
 export type Said =
@@ -44,6 +45,12 @@ export function saidOf(e: GameEvent, s: GameState, rules: Rules): Said[] {
       return [line(say(rules, "ui_beast_born"), "good")];
     case "citizenArrived":
       return [line(say(rules, "ui_new_citizen", { name: s.citizens.find((z) => z.id === e.id)?.name ?? "" }), "good")];
+    case "lastFire":
+      return [line("Plus aucun feu : personne ne viendra. Bâtis un feu de camp.", "bad")];
+    case "homeless":
+      return [line(`${s.citizens.find((z) => z.id === e.id)?.name ?? "Un habitant"} n'a plus de lit : bâtis ou agrandis une maison.`, "bad")];
+    case "citizenLeft":
+      return [line(leftText(e.why), "bad")];
     case "gain":
       return [{ kind: "gain", item: e.item, n: e.n }];
     case "refused":

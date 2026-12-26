@@ -219,6 +219,10 @@
 .zr-pay small { align-self: center; font-size: calc(11px * var(--zt, 1)); color: var(--zm-dim); }
 .zr-which, .zr-count { position: absolute; left: 2px; right: 2px; bottom: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; font-size: calc(10px * var(--zt, 1)); background: rgba(0, 0, 0, .6); color: #fff; border-radius: 3px; }
 .zr-count { left: auto; bottom: auto; top: 2px; padding: 0 6px; font-weight: 700; font-size: calc(13px * var(--zt, 1)); }
+.zr-role { position: absolute; left: 2px; top: 2px; padding: 0 4px; border-radius: 3px; background: rgba(0, 0, 0, .6); color: #fff; font-size: calc(9px * var(--zt, 1)); }
+.zr-role.must { color: #ffb54a; }
+.zr-role.one, .zr-role.free { left: 2px; right: 2px; top: auto; bottom: 2px; text-align: center; }
+.zr-builds .zr-sub { margin-top: 4px; font-weight: 700; }
 .zr-link.ref { display: none; }
 .zr-link.ref.near { display: inline; stroke: #ffb54a; }
 .zr-tree.focus .zr-link.ref.near { opacity: 1; }
@@ -258,3 +262,15 @@
 .ng-map { image-rendering: pixelated; border-radius: 6px; }
 .ng-code { text-transform: uppercase; max-width: 9em; }
 .ng-game { justify-content: space-between; gap: 12px; }
+.zr-wait[hidden] { display: none; }
+.zr-wait p { margin: 0 0 2px; }
+.bx-line.research-wait.bad { color: #ffb4a4; }
+.zr-goal[hidden] { display: none; }
+.zr-goal { flex: none; max-height: 55%; overflow: auto; padding: 6px 12px; background: #262526; border-radius: 2px; }
+.zr-goal summary { cursor: pointer; }
+.zr-goal p { margin: 3px 0; }
+.zr-goal .pace { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; }
+.zr-goal .fill { flex: 1; height: 9px; border-radius: 5px; background: #14130f; overflow: hidden; }
+.zr-goal .fill i { display: block; height: 100%; background: #8ecf5a; }
+.zr-goal .bx-change { display: block; width: 100%; margin-bottom: 3px; text-align: left; cursor: pointer; }
+.zr-goal .bx-change:disabled { opacity: .45; cursor: default; }

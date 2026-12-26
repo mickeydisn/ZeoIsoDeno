@@ -45,8 +45,17 @@ export function brushTiles(at: Point, size: number): Point[] {
 export const brushMax = (s: Pick<GameState, "unlocks">, rules: Rules): number =>
   rules.unlocks.reduce((most, u) => s.unlocks.includes(u.id) ? Math.max(most, u.effects.brush ?? 1) : most, 1);
 
+/** The tools of the player: those made, then those a known research gives (read each time, so that older games have them). */
+export function ownedTools(s: Pick<GameState, "tools" | "unlocks">, rules: Rules): string[] {
+  const given = rules.unlocks.flatMap((u) => u.effects.tools && s.unlocks.includes(u.id) ? u.effects.tools : []);
+  return given.length ? [...new Set([...s.tools, ...given])] : s.tools;
+}
+
 /** The tool of the player that does this work, or undefined. */
-export const groundItem = (s: Pick<GameState, "tools">, rules: Rules, tool: GroundTool) => rules.items.find((i) => i.ground?.includes(tool) && s.tools.includes(i.id));
+export function groundItem(s: Pick<GameState, "tools" | "unlocks">, rules: Rules, tool: GroundTool) {
+  const mine = ownedTools(s, rules);
+  return rules.items.find((i) => i.ground?.includes(tool) && mine.includes(i.id));
+}
 
 /** Why a tool cannot be used, in words, naming the thing to make. */
 export const needsTool = (rules: Rules, tool: GroundTool): string => rules.items.find((i) => i.ground?.includes(tool))?.name ?? tool;

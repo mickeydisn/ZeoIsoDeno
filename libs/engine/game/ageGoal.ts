@@ -1,0 +1,194 @@
+/**
+ * What the next age asks for, read from the rules: its monument (`ageUp`), the researches that open it, its
+ * materials and where it may stand. Pure: the windows draw it (web/gameUi/researchPanel.ts).
+ */
+import { nearsOf } from "./move.ts";
+import { held, reservesNear, waitingStage } from "./building.ts";
+import { chain, type ChainResult } from "./chain.ts";
+import { difficultyOf, scaleCost } from "./difficulty.ts";
+import { count, missing } from "./inventory.ts";
+import { ancestorsOf, missingBuilds, waitsAge } from "./research.ts";
+import { availableBuilds, buildOf, nameOf, unlockOf } from "./rules.ts";
+import type { BuildDef, GameState, Placed, Rules, Stack, UnlockDef } from "./types.ts";
+
+export type NeededState = "done" | "running" | "line" | "startable" | "waiting";
+
+export interface NeededResearch {
+  id: string;
+  name: string;
+  state: NeededState;
+  /** Its place in the line, from 1. */
+  line?: number;
+  /** Why it cannot start now. */
+  why?: { age: number } | { auto: true } | { needs: string[] };
+}
+
+export interface NeededItem {
+  id: string;
+  name: string;
+  /** What is already paid and what can be used, never more than `need`. */
+  have: number;
+  need: number;
+  /** For a missing one: who gives it. */
+  from?: { kind: "made" | "recipe" | "bag" | "picked"; name: string };
+  /** Held in a stock too far from the placed monument to pay it. */
+  far?: number;
+}
+
+export interface MonumentGoal {
+  id: string;
+  name: string;
+  state: "closed" | "ready" | "placed" | "done";
+  /** Placed: the stage being built, the progress of the whole, and whether it waits for materials. */
+  stage?: { n: number; of: number; progress: number; waiting: boolean };
+  /** It goes near a built one of these. */
+  near?: { name: string; radius: number; built: boolean };
+  /** May it be placed now? Else why not (the first thing that stops it). */
+  place: { ok: boolean; why?: { code: "closed" } | { code: "near" } | { code: "bag"; item: string; have: number; need: number } | { code: "placed" } };
+}
+
+export interface AgeGoal {
+  /** The age the monument opens; null at the last age (the launch pad). */
+  age: number | null;
+  /** The name of that age. */
+  name: string;
+  monument: MonumentGoal;
+  /** The researches that open the monument, what comes first before. */
+  researches: NeededResearch[];
+  resources: NeededItem[];
+}
+
+/** The monument of the next age, or the launch pad after the last one; none: nothing more to reach. */
+export function goalBuild(s: GameState, rules: Rules): BuildDef | undefined {
+  if (s.ended || s.planet) return undefined;
+  return rules.builds.find((b) => b.ageUp === s.age + 1) ?? rules.builds.find((b) => b.role === "launchpad");
+}
+
+/** The researches that must be done to do `target`, itself last: only one of those a `needsAny` lets choose. */
+export function researchesFor(s: GameState, rules: Rules, target: UnlockDef): UnlockDef[] {
+  const out: UnlockDef[] = [], seen = new Set<string>();
+  const opener = (build: string) => rules.unlocks.find((x) => x.effects.builds?.includes(build));
+  // the one already on its way, else the one with the least left to do
+  const cost = (u: UnlockDef) => s.unlocks.includes(u.id) ? 0 : s.research?.unlock === u.id || s.studies.includes(u.id) ? 1
+    : 2 + [...ancestorsOf(rules, u)].filter((id) => !s.unlocks.includes(id)).length;
+  const walk = (u: UnlockDef) => {
+    if (seen.has(u.id)) return;
+    seen.add(u.id);
+    for (const id of u.needs ?? []) {
+      const need = unlockOf(rules, id);
+      if (need) walk(need);
+    }
+    const builds = u.needsBuilds ?? [];
+    if (!u.needsAny) {
+      for (const b of builds) {
+        const by = opener(b);
+        if (by) walk(by);
+      }
+    } else if (missingBuilds(s, rules, u).length) {
+      const by = builds.map(opener).filter((x) => !!x).sort((a, b) => cost(a) - cost(b))[0];
+      if (by) walk(by);
+    }
+    out.push(u);
+  };
+  walk(target);
+  return out;
+}
+
+function neededResearch(s: GameState, rules: Rules, u: UnlockDef): NeededResearch {
+  const base = { id: u.id, name: u.name };
+  if (s.unlocks.includes(u.id)) return { ...base, state: "done" };
+  if (s.research?.unlock === u.id) return { ...base, state: "running" };
+  const at = s.studies.indexOf(u.id);
+  if (at >= 0) return { ...base, state: "line", line: at + 1 };
+  const age = waitsAge(s, rules, u);
+  if (age) return { ...base, state: "waiting", why: { age } };
+  if (u.auto) return { ...base, state: "waiting", why: { auto: true } };
+  const needs = [
+    ...(u.needs ?? []).filter((id) => !s.unlocks.includes(id)).map((id) => unlockOf(rules, id)?.name ?? id),
+    ...missingBuilds(s, rules, u).map((id) => buildOf(rules, id)?.name ?? id),
+  ];
+  return needs.length ? { ...base, state: "waiting", why: { needs } } : { ...base, state: "startable" };
+}
+
+const chains = new WeakMap<Rules, ChainResult>();
+
+/** Who gives this item, the simplest to tell: a building, a recipe, else the hands. */
+function sourceOf(s: GameState, rules: Rules, item: string): NeededItem["from"] {
+  let c = chains.get(rules);
+  if (!c) chains.set(rules, c = chain(rules));
+  const sources = c.items.find((i) => i.id === item)?.sources ?? [];
+  const open = new Set(availableBuilds(s, rules).map((b) => b.id));
+  const made = sources.filter((x) => x.kind === "post" || x.kind === "workshop");
+  const maker = made.find((x) => s.placed.some((p) => p.built && p.build === x.ref)) ?? made.find((x) => open.has(x.ref!)) ?? made[0];
+  if (maker) return { kind: "made", name: maker.label };
+  const recipe = rules.recipes.find((r) => r.out.id === item && !r.optional);
+  if (recipe) return recipe.at === "hand" ? { kind: "bag", name: "" } : { kind: "recipe", name: buildOf(rules, recipe.at)?.name ?? recipe.at };
+  return sources.length ? { kind: "picked", name: "" } : undefined;
+}
+
+const total = (lists: Stack[][]): Stack[] => {
+  const out = new Map<string, number>();
+  for (const list of lists) for (const st of list) out.set(st.id, (out.get(st.id) ?? 0) + st.n);
+  return [...out].map(([id, n]) => ({ id, n }));
+};
+
+/** The stages of a monument as it is paid here (one, for a building without stages). */
+const bills = (s: GameState, rules: Rules, def: BuildDef, p?: Placed): Stack[][] => {
+  const factor = p ? p.costFactor : difficultyOf(s, rules).cost;
+  return (def.stages?.length ? def.stages.map((x) => x.cost) : [def.cost]).map((c) => scaleCost(c, factor));
+};
+
+/** The whole cost of the monument, what of it is paid, and what can be used for the rest (the rule of building.ts). */
+function neededItems(s: GameState, rules: Rules, def: BuildDef, p: Placed | undefined, anchor: Placed | undefined): NeededItem[] {
+  const stages = bills(s, rules, def, p), all = total(stages);
+  const paid = new Map(p ? total(def.stages?.length ? stages.slice(0, p.stage ?? 0) : stages).map((x) => [x.id, x.n]) : []);
+  // a ghost still waits for a part of what its first stage asks
+  for (const st of p?.due ?? []) paid.set(st.id, (paid.get(st.id) ?? 0) - st.n);
+  // not placed: it will stand near its anchor, where there is one; with none, every reserve counts
+  const stocks = p ? reservesNear(s, p) : anchor ? reservesNear(s, anchor) : s.placed.filter((q) => q.built && buildOf(rules, q.build)?.role === "depot");
+  return all.map(({ id, n }) => {
+    const done = paid.get(id) ?? 0, can = held(s, stocks, id), have = p?.built ? n : Math.min(n, done + can);
+    const out: NeededItem = { id, name: nameOf(rules, id), have, need: n };
+    if (have < n) {
+      out.from = sourceOf(s, rules, id);
+      if (p) {
+        const everywhere = held(s, s.placed.filter((q) => q.built && buildOf(rules, q.build)?.role === "depot" && !stocks.includes(q)), id);
+        const far = everywhere - count(s.inventory, id);
+        if (far > 0) out.far = far;
+      }
+    }
+    return out;
+  });
+}
+
+export function ageGoal(s: GameState, rules: Rules): AgeGoal | null {
+  const def = goalBuild(s, rules);
+  if (!def) return null;
+  const p = s.placed.find((q) => q.build === def.id && !q.part);
+  const open = availableBuilds(s, rules).some((b) => b.id === def.id);
+  const nears = def.near ? nearsOf(s, rules, def) : null, anchor = nears?.list[0];
+  const openers = rules.unlocks.filter((u) => u.effects.builds?.includes(def.id));
+  const target = openers.find((u) => s.unlocks.includes(u.id)) ?? openers[0];
+  const age = def.ageUp ?? null;
+  const first = bills(s, rules, def, p)[0], lack = missing(s.inventory, first);
+  const why: MonumentGoal["place"]["why"] = p ? { code: "placed" }
+    : !open ? { code: "closed" }
+    : def.near && !anchor ? { code: "near" }
+    : lack ? { code: "bag", item: nameOf(rules, lack.id), have: lack.have, need: lack.need }
+    : undefined;
+  const stages = def.stages?.length ?? 0;
+  return {
+    age,
+    name: age === null ? "La fusée" : rules.ages.find((a) => a.id === age)?.name ?? `Âge ${age}`,
+    monument: {
+      id: def.id,
+      name: def.name,
+      state: p?.built ? "done" : p ? "placed" : open ? "ready" : "closed",
+      ...(p && !p.built ? { stage: { n: p.stage ?? 1, of: stages || 1, progress: p.progress, waiting: !!p.due || waitingStage(def, p) } } : {}),
+      ...(def.near ? { near: { name: nears!.name, radius: def.near.radius, built: !!anchor } } : {}),
+      place: { ok: !why, ...(why ? { why } : {}) },
+    },
+    researches: target ? researchesFor(s, rules, target).map((u) => neededResearch(s, rules, u)) : [],
+    resources: neededItems(s, rules, def, p, anchor),
+  };
+}

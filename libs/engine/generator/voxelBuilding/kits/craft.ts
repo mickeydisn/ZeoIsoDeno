@@ -150,23 +150,23 @@ function start(shape: TileShape, age: 1 | 2, rng: Rng): Primitive[] {
   return turned(out, ((door - 2 + 4) % 4) * (Math.PI / 2));
 }
 
-/** The tile of one worker: the same small home on every tile, so that side by side they read as one each. */
-function worker(v: number): Primitive[] {
-  const cloth = ["paintRed", "paintOchre", "paintBlue"][v];
-  // a hide shelter: a low cone on its poles, its dark way in to the south
-  const home: Primitive[] = [
-    { shape: "frustum", r0: 0.27, r1: 0.05, h: 0.5, sides: 8, role: "hide", pos: [0, -0.1, 0] },
-    { shape: "frustum", r0: 0.275, r1: 0.22, h: 0.1, sides: 8, role: "hideB", pos: [0, -0.1, 0] },
-    box("dark", 0.14, 0.06, 0.22, 0, 0.14, 0),
-    ...[[-0.06, -0.02], [0.06, 0.01], [0, -0.05]].map(([x, y]) => rod([x, y - 0.1, 0.42], [-x, -y - 0.1, 0.66], 0.012, 0.01, "pole", 4)),
-  ];
+/** A tile of decoration (layer `worker`): a flint bench, the stacked wood, or a loaded travois. No home, nobody lives here. */
+function decor(v: number, rng: Rng): Primitive[] {
+  if (v === 0) {
+    return [
+      ...table(-0.02, -0.08, 0.56, 0.26),
+      box("stone", 0.12, 0.09, 0.06, -0.18, -0.08, 0.26), rod([-0.02, -0.12, 0.27], [0.18, -0.04, 0.29], 0.018, 0.018, "polePale", 5), box("stoneTop", 0.06, 0.11, 0.06, 0.2, -0.04, 0.26), box("stoneDark", 0.05, 0.09, 0.02, 0.02, 0.01, 0.26, 0.7),
+      cyl("log", 0.075, 0.12, -0.06, 0.25, 0, 8), cyl("logCut", 0.07, 0.014, -0.06, 0.25, 0.12, 8),
+      sack("fibre", 0.3, 0.22, 0, 0.17, rng), ...stones(-0.3, 0.24, rng, 5),
+    ];
+  }
+  if (v === 1) return [...logs(-0.12, -0.08, 0.46, 3), ...woodStack(0.27, 0.16, HAMLET), ...logBench(-0.14, 0.33, HAMLET)];
   return [
-    ...home,
-    // the stool or bench, the apron hung on its peg, the tools
-    cyl("log", 0.065, 0.11, -0.24, 0.25, 0, 8), cyl("logCut", 0.06, 0.012, -0.24, 0.25, 0.11, 8),
-    post(0.3, 0.14, 0.36, 0.018, "pole"), box(cloth, 0.11, 0.025, 0.19, 0.3, 0.17, 0.14),
-    rod([0.12, 0.3, 0.02], [0.32, 0.34, 0.04], 0.015, 0.015, "polePale", 5), box("stoneTop", 0.05, 0.11, 0.06, 0.32, 0.34, 0.01),
-    rod([0.06, 0.37, 0.02], [0.24, 0.24, 0.03], 0.012, 0.012, "pole", 4),
+    // the travois: two poles to the ground, their cross sticks and the load lashed on them
+    ...[-0.17, 0.17].map((x) => rod([x * 0.35, -0.4, 0.3], [x * 1.5, 0.38, 0.03], 0.026, 0.022, "pole", 6)),
+    ...[-0.02, 0.2].map((y) => rod([-0.19, y, 0.17 - y * 0.35], [0.19, y, 0.17 - y * 0.35], 0.018, 0.018, "polePale", 5)),
+    sack("hide", -0.05, -0.04, 0.17, 0.24, rng), sack("hideB", 0.08, 0.14, 0.12, 0.18, rng), sack("fibre", 0.02, -0.19, 0.22, 0.16, rng),
+    ...pot(0.3, -0.18, 1.1), ...barks(-0.3, 0.14, 0.3),
   ];
 }
 
@@ -193,8 +193,8 @@ function make(age: 1 | 2, params: ParamTree, shape: TileShape, ctx: KitContext):
   if (kind === "yard") return green(age, lookOf(ctx.seed), rng, ctx);
   if (age === 2) return craftCell(params, shape, ctx, lookOf(ctx.seed), rng);
   const ground = floor(shape, "earth");
-  // the start and the workers' homes fill their tile, whatever is beside it
-  if (kind === "worker") return [box("earth", 0.96, 0.96, 0.018, 0, 0, 0), ...shadeHollows(worker(lookOf(ctx.seed)), 0.45)];
+  // the start and the decoration fill their tile, whatever is beside it
+  if (kind === "worker") return [box("earth", 0.96, 0.96, 0.018, 0, 0, 0), ...shadeHollows(decor(lookOf(ctx.seed), rng), 0.45)];
   if (kind === "base") return [box("earth", 1, 1, 0.018, 0, 0, 0), ...shadeHollows(start(shape, age, rng), 0.45)];
   const looks = KINDS[kind] ?? KINDS.slab;
   // a tile alone shows the big object of its trade

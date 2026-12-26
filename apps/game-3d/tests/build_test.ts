@@ -26,7 +26,7 @@ Deno.test("dismantle: the cost and the content come back; a lived-in hut and the
   assert(act({ type: "dismantle", id: pile }).some((e) => e.type === "dismantled"));
   assertEquals([count(s.inventory, "wood"), s.placed.length], [40, 0]);
 
-  act({ type: "place", build: "hut", x: 2, y: 0, r: 0, cells: [{ x: 2, y: 0 }] });
+  act({ type: "place", build: "grow_home1", x: 2, y: 0, r: 0, cells: [{ x: 2, y: 0 }] });
   const hut = s.placed[0].id;
   s.citizens.push({ id: 99, name: "Ama", home: hut, job: null, depot: null, phase: "idle", x: 2, y: 0, carry: null, route: [], leg: 0, timer: 0, why: null });
   const no = act({ type: "dismantle", id: hut })[0];

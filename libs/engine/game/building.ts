@@ -3,10 +3,18 @@ import type { Ctx } from "./ctx.ts";
 import { scaleCost } from "./difficulty.ts";
 import { count, remove } from "./inventory.ts";
 import { used } from "./stats.ts";
-import type { BuildDef, Placed, Stack } from "./types.ts";
+import type { BuildDef, GameState, Placed, Point, Stack } from "./types.ts";
 
 /** Reserves farther than this from a monument do not send it materials (the carriers' round trip). */
 export const DELIVERY_RADIUS = 30;
+
+/** The stocks that can pay a monument standing at `here`: the built ones within DELIVERY_RADIUS. */
+export const reservesNear = (s: GameState, here: Point): Placed[] =>
+  s.placed.filter((q) => q.built && q.store.length && Math.hypot(q.x - here.x, q.y - here.y) <= DELIVERY_RADIUS);
+
+/** What a stage can be paid with: the bag and the stocks `depots`. */
+export const held = (s: GameState, depots: readonly Placed[], id: string): number =>
+  count(s.inventory, id) + depots.reduce((n, q) => n + (q.store.find((x) => x.id === id)?.n ?? 0), 0);
 
 /**
  * The materials of the next stage of a monument: first from the player's bag, then from the built
@@ -14,10 +22,8 @@ export const DELIVERY_RADIUS = 30;
  */
 function deliver(c: Ctx, p: Placed, cost: readonly Stack[]): boolean {
   const { s } = c;
-  const here = { x: p.x, y: p.y };
-  const depots = s.placed.filter((q) => q.built && q.store.length && Math.hypot(q.x - here.x, q.y - here.y) <= DELIVERY_RADIUS);
-  const held = (id: string) => count(s.inventory, id) + depots.reduce((n, q) => n + (q.store.find((x) => x.id === id)?.n ?? 0), 0);
-  if (cost.some((st) => held(st.id) < st.n)) return false;
+  const depots = reservesNear(s, p);
+  if (cost.some((st) => held(s, depots, st.id) < st.n)) return false;
   for (const st of cost) {
     let left = st.n;
     const fromBag = Math.min(left, count(s.inventory, st.id));

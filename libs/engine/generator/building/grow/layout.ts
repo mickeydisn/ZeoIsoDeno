@@ -7,7 +7,7 @@ import { type LayoutTile, solidOf, type VillageItem } from "../villageLayout.ts"
 
 /** Open ground of the building: the court. It is kept even bare (the page lays earth under it). */
 const COURT = "YardIn";
-/** Layers a person can walk on: the court, the paths, what only decorates. */
+/** Layers a person can walk on: the court, the paths, what only decorates (and the galleries, "gallery2"). */
 const OPEN_GROUND = ["FP", "path", "0"];
 
 /**
@@ -86,7 +86,7 @@ export function layoutOf(cfg: BuildingConfig, names: readonly string[], grown: r
     else if (items.length) {
       const layer = tileLayer(def), solid = solidOf(items);
       // a gate (a fence layer that draws nothing solid) lets through
-      const walk = OPEN_GROUND.includes(layer) || (layer === "F" && !solid);
+      const walk = OPEN_GROUND.includes(layer) || layer.startsWith("gallery") || (layer === "F" && !solid);
       // a fence drawn over the court (the front of a start court): the ground stays walked
       if (layer === "F" && court0.has(`${x},${y}`)) out.push({ x, y, items, solid: null, walk: true });
       else out.push({ x, y, items, solid: walk ? null : solid, ...(walk ? { walk } : {}) });

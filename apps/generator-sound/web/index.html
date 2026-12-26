@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier de sons</title>
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./musique.css">
 <link rel="stylesheet" href="./nav.css">
 </head>
 <body>
@@ -12,7 +13,7 @@
   <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 34 24 24l20 10-20 10z" fill="#65894b"/><path d="M4 34v3l20 10v-3zM44 34v3L24 47v-3z" fill="#3d5630"/><path d="m9 22 6-3 6 3-6 3z" fill="#8fb0e6"/><path d="M9 22v11l6 3V25z" fill="#5a75a6"/><path d="M21 22v11l-6 3V25z" fill="#3e5379"/><path d="m18 7 6-3 6 3-6 3z" fill="#f0b64a"/><path d="M18 7v26l6 3V10z" fill="#b07d26"/><path d="M30 7v26l-6 3V10z" fill="#7b5618"/><path d="m27 16 6-3 6 3-6 3z" fill="#f3e3c3"/><path d="M27 16v17l6 3V19z" fill="#b3a07c"/><path d="M39 16v17l-6 3V19z" fill="#81735a"/></svg><div class="brand"><h1>Atelier de sons</h1><p>Chaque son est une recette : des couches, des fréquences, un tirage.</p>
     <label class="check help-toggle"><input type="checkbox" id="aide"> Aide</label></div>
   <nav class="st-steps" aria-label="Étapes">
-    <button data-onglet="sons"><b>1</b>Sons</button><button data-onglet="scene"><b>2</b>Scène</button><button data-onglet="brancher"><b>3</b>Brancher</button>
+    <button data-onglet="sons"><b>1</b>Sons</button><button data-onglet="musique"><b>2</b>Musique</button><button data-onglet="scene"><b>3</b>Scène</button><button data-onglet="brancher"><b>4</b>Brancher</button>
   </nav>
 </header>
 
@@ -45,6 +46,11 @@
   <aside class="inspector" id="insp"></aside>
 </main>
 
+<main id="vue-musique" class="workspace" hidden>
+  <aside class="sidebar"><div class="list-tools"><h2>Morceaux</h2><button id="mCopie">Dupliquer</button></div><p class="help">Un morceau est fait de pistes. Chaque piste joue un instrument de l'onglet Sons, et chaque courbe avance d'une section à l'autre.</p><div id="mListe" class="m-liste"></div></aside>
+  <section class="main" id="mPlan"></section>
+  <aside class="inspector" id="mInsp"></aside>
+</main>
 <main id="vue-scene" hidden><div class="page" id="scene"></div></main>
 <main id="vue-brancher" hidden><div class="page" id="brancher"></div></main>
 
@@ -52,13 +58,20 @@
   <button id="jouer" class="primary"><svg viewBox="0 0 16 16" class="ico" aria-hidden="true"><path id="icoJouer" fill="currentColor" d="M3 1.5v13l11-6.5z"/></svg><span id="txtJouer">Écouter</span></button>
   <label class="check"><input type="checkbox" id="boucler"> En boucle</label>
   <span class="pousse"></span>
-  <button id="garder">Garder</button><button id="exporter">Exporter</button>
+  <button id="avantJeu" hidden title="Le son du jeu avant cette version">Avant</button><button id="mettre" hidden>Mettre dans le jeu</button><button id="garder">Garder</button><button id="exporter">Exporter</button>
+</footer>
+<footer class="barre" id="mBarre" hidden>
+  <button id="mJouer" class="primary">Écouter</button>
+  <input type="range" id="mPlace" min="0" max="1000" value="0" aria-label="Endroit du morceau"><output id="mTemps">0:00</output>
+  <button id="mAvant" title="Ce que le jeu jouait avant, au même âge">Avant</button>
+  <button id="mMettre">Mettre dans le jeu</button><button id="mWav">Exporter WAV</button>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog class="st-dialog" id="dlg"></dialog>
 
 <script src="./lib/gameUi/sound/atelier/bloc-sons.js"></script>
 <script src="./lib/gameUi/sound/atelier/modules.js"></script>
+<script src="./lib/gameUi/sound/atelier/modules-ambiance.js"></script>
 <script src="./sons.js"></script>
 <script src="./lib/gameUi/sound/atelier/mes-modules.js"></script>
 <script src="./branchements.js"></script>

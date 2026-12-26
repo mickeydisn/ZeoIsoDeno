@@ -50,7 +50,7 @@ function hamlet(parts: [name: string, build: string, x: number, view?: WorldView
   // l'âge 2, la hotte et les mines sont déjà là
   s = { ...s, age: 2, unlocks: ["hotte", "grenier", "charbon", "terre_cuite", "mines", "tissage", "goudron", "camp_lin", "four_briques", "bas_fourneau", "fosse_goudron"] };
   const id: Record<string, number> = {};
-  for (const [name, build, x, view] of [["hut1", "hut", 0], ["hut2", "hut", -2], ["hut3", "hut", -4], ["fire", "campfire", -6], ...parts] as [string, string, number, WorldView?][]) {
+  for (const [name, build, x, view] of [["hut1", "grow_home1", 0], ["hut2", "grow_home1", -2], ["hut3", "grow_home1", -4], ["fire", "campfire", -6], ...parts] as [string, string, number, WorldView?][]) {
     const y = name.startsWith("hut") || name === "fire" ? -1 : 1;
     const r = put(s, build, x, y, view);
     s = r.s;

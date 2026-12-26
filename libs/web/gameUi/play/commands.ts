@@ -18,7 +18,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
     p.hand.set(null);
     p.screen.hud.toggleBuilds();
   },
-  sentier: (p) => p.hand.set(p.hand.tool?.kind === "path" ? null : { kind: "path" }),
+  sentier: (p) => p.pathKey ? p.pathKey() : p.hand.set(p.hand.tool?.kind === "path" ? null : { kind: "path" }),
   tourner: (p, held) => p.hand.rotate(held.shift),
   pipette: (p) => p.hand.pipette(),
   etendre: (p) => p.hand.extend(),

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "warehouse4",
+  "style": "lowpoly",
+  "description": "Age 4 growing storage: goods beside the market hall",
+  "palette": {},
+  "params": {
+    "kind": "market",
+    "goods": true
+  }
+}

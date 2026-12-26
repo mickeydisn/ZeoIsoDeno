@@ -21,10 +21,10 @@ Deno.test("craft levels: from the camp's land alone up to several biomes", () =>
 });
 
 Deno.test("taking a building back gives all its materials", () => {
-  const hut = R.builds.find((b) => b.id === "hut")!;
+  const hut = R.builds.find((b) => b.id === "grow_home1")!;
   let s = newGame(R);
   for (const st of hut.cost) s.inventory = add(s.inventory, R.items, st.id, st.n).inv;
-  s = reduce(s, { type: "place", build: "hut", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }] }, R).state;
+  s = reduce(s, { type: "place", build: "grow_home1", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }] }, R).state;
   for (const st of hut.cost) assertEquals(count(s.inventory, st.id), 0);
   s = reduce(s, { type: "dismantle", id: s.placed[0].id }, R).state;
   for (const st of hut.cost) assertEquals(count(s.inventory, st.id), st.n);

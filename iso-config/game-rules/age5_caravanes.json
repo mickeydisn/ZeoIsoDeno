@@ -179,7 +179,7 @@
         { "id": "crate", "n": 10 },
         { "id": "pulley", "n": 6 }
       ],
-      "capacity": 2000
+      "capacity": 6000
     },
     {
       "id": "port",

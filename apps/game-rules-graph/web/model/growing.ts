@@ -57,12 +57,10 @@ const LAYER_NAMES: Record<string, string> = { H: "Start and walls", F: "Fence", 
 /** What one unit of a kind gives; `buildName` names the building it works as. */
 function givesOf(kind: Obj, buildName: (id: string) => string): string[] {
   const g = obj(kind.gives), w = obj(g.work), out: string[] = [];
-  if (g.beds) out.push(`+${g.beds} beds`);
+  if (g.beds) out.push(`+${g.beds} beds${g.dweller ? ` (${g.dweller}${g.dwellerAge ? `, age ${g.dwellerAge}` : ""})` : ""}`);
   if (g.capacity) out.push(`+${g.capacity} stored`);
-  if (g.workers) out.push(`+${g.workers} worker`);
   if (w.build) out.push(`works as ${buildName(String(w.build))}`);
   if (w.radius) out.push(`range +${w.radius} per further unit`);
-  if (w.speed) out.push(`+${Math.round(Number(w.speed) * 100)} % speed per further unit`);
   return out;
 }
 

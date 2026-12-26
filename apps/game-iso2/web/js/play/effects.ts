@@ -41,6 +41,11 @@ export class Effects {
     this.all.set(id, { from: this.clock, seconds, thing, end });
   }
 
+  /** One of them is on its way. */
+  get playing(): boolean {
+    return this.all.size > 0;
+  }
+
   clear(): void {
     this.all.clear();
   }

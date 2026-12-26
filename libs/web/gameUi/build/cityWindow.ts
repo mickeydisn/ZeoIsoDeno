@@ -3,7 +3,7 @@
 import { askState, breadStep, knowledgeRate, rankOf } from "@iso-engine/game/city.ts";
 import { lacks, peopleByKind } from "@iso-engine/game/cityNeeds.ts";
 import { orderNow } from "@iso-engine/game/cityOrders.ts";
-import { KIND_BONUS, type Kind, RANKS } from "@iso-engine/game/cityRules.ts";
+import { type Kind, RANKS } from "@iso-engine/game/cityRules.ts";
 import { homeOf } from "@iso-engine/game/fog.ts";
 import { SPECIALITY, TOWN_RANKS, townLacks, townPeople, townRank } from "@iso-engine/game/townLife.ts";
 import { count } from "@iso-engine/game/inventory.ts";
@@ -13,6 +13,7 @@ import { h } from "../../dom.ts";
 import type { WindowDef } from "../dock/windows.ts";
 import { iconUrl } from "../icons.ts";
 import { askRow } from "./askPictures.ts";
+import { HOME_SPEED } from "@iso-engine/game/dwellers.ts";
 import { bedFree } from "../repair.ts";
 import { sendPeopleRows, sendPeopleStamp } from "./sendPeople.ts";
 
@@ -81,7 +82,7 @@ export const cityWindow: WindowDef = {
       out.push(row(h("b", {}, `${people[kind]} ${label.toLowerCase()} `), h("span", { class: "grow" }, no.length ? `il manque : ${no.join(", ")}` : "contents ✔")));
     }
     if (rank >= 3 || people.craftsman || people.townsman) {
-      rest.push(row(h("span", { class: "dk-muted" }, `Contents, les artisans et citadins font aller les machines plus vite (+${KIND_BONUS * 100} %).`)));
+      rest.push(row(h("span", { class: "dk-muted" }, `Contents, ils travaillent plus vite aux métiers de l'âge de leur logement (+${HOME_SPEED[0] * 100} %).`)));
     }
     // every place of the land, one click to go and see it
     if (state.towns?.length) {

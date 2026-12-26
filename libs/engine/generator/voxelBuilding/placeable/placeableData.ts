@@ -29,6 +29,14 @@ export interface PlaceableDef {
   deco?: boolean;
 }
 
+/** The town totem (game/totem.ts): its square, its small form and the things of its square, age by age. */
+const TOTEM_AGES = ["", "_timber", "_brick", "_stone"];
+const TOTEMS = TOTEM_AGES.flatMap((end, i) => ([
+  ["totem_square", "Place du totem", 5, "The town totem on its square. 5 x 5."],
+  ["totem_small", "Totem de ville", 2, "The town totem without a square. 2 x 2."],
+  ["totem_props", "Objets de la place", 1, "The seats, fire bowls and banners of the totem square. 1 x 1."],
+] as const).map(([base, name, side, desc]) => ({ id: `${base}${end}`, name: `${name} (age ${i + 1})`, side, desc: `Age ${i + 1}: ${desc}`, stage: i + 1 })));
+
 export const PLACEABLES: PlaceableDef[] = [
   { id: "pierre_plate", label: "Pierre plate", w: 1, h: 1 },
   { id: "feu_de_camp", label: "Feu de camp", w: 1, h: 1 },
@@ -39,6 +47,7 @@ export const PLACEABLES: PlaceableDef[] = [
   { id: "poste_fibres", label: "Poste de fibres", w: 2, h: 2 },
   { id: "totem_clan", label: "Totem du clan", w: 2, h: 2 },
   { id: "chantier", label: "Chantier", w: 2, h: 2 },
+  ...TOTEMS.map((t) => ({ id: t.id, label: t.name, w: t.side, h: t.side })),
   { id: "hutte_chef", label: "Hutte du chef", w: 3, h: 3 },
   { id: "rondins_sieges", label: "Rondins-sièges", w: 0, h: 0, deco: true },
   { id: "panier", label: "Panier", w: 0, h: 0, deco: true },
@@ -250,6 +259,9 @@ const ENTRIES: Entry[] = [
     kit("age1", "Age 1: an A-frame rack of golden sheaves, baskets. 2 x 2.", { piece: "fibrePicker", fill: 100 })),
   entry("totem_clan", "Clan totem", "Age 1: a great carved and painted post with horns and a skull. 2 x 2.", "age1_totem",
     kit("age1", "Age 1: a great carved and painted post with horns and a skull. 2 x 2.", { piece: "totem", fill: 100 })),
+  ...TOTEMS.map((t) =>
+    entry(t.id, t.name, t.desc, `town_${t.id}`,
+      kit("totem", t.desc, { stage: t.stage, form: t.side === 2 ? "small" : "square", ...(t.side === 1 ? { part: "thing" } : {}) }))),
   entry("capsule", "Crashed capsule", "The start: a dented metal capsule half sunk in the earth, a porthole, the hatch open, a scorched furrow and debris. 2 x 2.", "camp_capsule",
     kit("camp", "A crashed space capsule in its furrow", { piece: "capsule" })),
   entry("chantier", "Building site", "Age 1: four blue stakes and a blue rope that fills with progress. 2 x 2 by default (1 to 3).", "camp_site",

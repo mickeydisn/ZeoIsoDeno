@@ -16,6 +16,7 @@ import type { GroundBack, GroundPlan, GroundTool } from "./terraform.ts";
 import type { GrowAnswer, GrowAsk, GrowPart, GrowsDef, GrowState } from "./growTypes.ts";
 import type { GrowGround } from "./growing.ts";
 import type { CanalPlan } from "./canal.ts";
+import type { DayRules } from "./dailyLife.ts";
 import type { Grade, GradeOptions } from "./grade.ts";
 import type { Plot } from "./plot.ts";
 import type { BuildLevel, LevelCost, LevelRules } from "./levels.ts";
@@ -23,7 +24,7 @@ import type { Rail, RailOp } from "./trainTypes.ts";
 import type { Sailing } from "./sailing.ts";
 import type { PATH_KINDS } from "./roads.ts";
 // life systems (difficulty, weather, night, needs, ghosts, prefabs)
-import type { DifficultyDef, LifeAction, LifeEvent, LifePlaced, LifeSettings, LifeState, PrefabDef, SkillDef, WeatherRules } from "./lifeTypes.ts";
+import type { CitizenDay, DifficultyDef, LifeAction, LifeEvent, LifePlaced, LifeSettings, LifeState, PrefabDef, Seats, SkillDef, WeatherRules } from "./lifeTypes.ts";
 
 /** A path tile in the state: `true` is planks (every path of an older save). */
 import type { WorldAction, WorldBuildDef, WorldEvent, WorldRules, WorldSettings, WorldState } from "./worldTypes.ts";
@@ -228,9 +229,20 @@ export interface HaulDef {
   speed: number;
 }
 
+/** A sign the town totem shows (totem.ts): a banner of this colour once one of these builds is open. */
+export interface TotemSign {
+  id: string;
+  banner: string;
+  builds: string[];
+}
+
 export interface BuildDef extends WorldBuildDef {
   /** Made by tableWork.ts, never written: the workshop of this craft table as a worked part of a growing building. */
   tableOf?: string;
+  /** Never offered to place: a build of before kept for the saves, or one that only works as a part of a growing building. */
+  hidden?: true;
+  /** A build of before: the one that took its place. What asks for that one (a quest, the tutorial) is done with this one too. */
+  countsAs?: string;
   /** A growing building (growing.ts): what the player may order to make it larger. */
   grows?: GrowsDef;
   id: string;
@@ -245,6 +257,9 @@ export interface BuildDef extends WorldBuildDef {
   /** Seconds the player holds E to build it by hand. */
   seconds: number;
   houses?: number;
+  /** Who lives in its own beds (absent: villagers), and of what age (absent: its `age`). See dwellers.ts. */
+  dweller?: Dweller;
+  dwellerAge?: number;
   /** Relay: how many citizens work as carriers from it. */
   porters?: number;
   /** How many citizens can work here at once (a post, a workshop, a school; a relay: its `porters`). Default 1. */
@@ -263,8 +278,10 @@ export interface BuildDef extends WorldBuildDef {
   needWater?: boolean;
   /** Total pieces the depot holds. */
   capacity?: number;
-  /** A storage whose base places only hold items of this age or an older one (`itemAge`). Absent: any item. */
+  /** A storage whose base places only hold items of this age (`itemAge`). Absent: any item. */
   storeAge?: number;
+  /** A research building: its reserve is an archive that takes these things only. */
+  archive?: string[];
   /** A shop of the paved street: it takes people without work (street.ts). */
   shop?: "cafe" | "news" | "theatre";
   /** A great work that opens only after the feast of the town: its points (street.ts). */
@@ -273,10 +290,22 @@ export interface BuildDef extends WorldBuildDef {
   max?: number;
   /** Once built, the age becomes this. */
   ageUp?: number;
+  /** The town hall: a click on it, built, opens the window of the town. It changes nothing in the game. */
+  townHall?: boolean;
+  /** People gather round it: newcomers come while one stands. The role "fire" is one by itself (arrivals.ts). */
+  fire?: boolean;
+  /** People sit, eat or rest there (dailyLife.ts). A part of a growing building: `n` for each unit grown. */
+  seats?: Seats;
+  /** Built, it can be set elsewhere for free (move.ts). */
+  movable?: boolean;
+  /** A monument of an age that may still be taken down once built: the age stays (move.ts). */
+  removable?: boolean;
   /** A monument: the work is cut in stages. Only the first stage is paid at the placing; the next ones when the work reaches them (`cost` is the total). */
   stages?: { name: string; cost: Stack[] }[];
   /** A monument goes near the camp: a built `of` (a build id) within `radius` tiles. */
   near?: { of: string; radius: number };
+  /** The town totem: the signs it wins with the town (totem.ts). */
+  signs?: TotemSign[];
   /** A monument lasts: the posts and the workshops within `radius` tiles work `bonus` faster (0.15 = 15 %). It adds up with the other monuments. */
   aura?: { radius: number; bonus: number };
   /** A rite every `every` seconds once built (an event for the page: bell, smoke, gathering). */
@@ -361,6 +390,8 @@ export interface UnlockDef {
   effects: {
     /** The brush of the ground tools reaches this many tiles across. */
     brush?: number;
+    /** These tools are owned as soon as it is known: nothing to make. */
+    tools?: string[];
     /** Second towns may be founded (towns.ts). */
     towns?: boolean;
     carry?: number;
@@ -389,6 +420,13 @@ export interface UnlockDef {
   needs?: string[];
   /** Builds that must be available (their age reached, their own research done) before this research. */
   needsBuilds?: string[];
+  /** One of `needsBuilds` is enough (a group of workshops); everything in `needs` is still asked. */
+  needsAny?: boolean;
+  /**
+   * The researches drawn in its frame that it does not ask for: each one opens its pieces (`GrowKind.unlock`) or brings
+   * an upgrade, before or after. No rule waits for them.
+   */
+  group?: string[];
   /** Life: a production milestone. The research is given by itself once this holds. */
   auto?: Condition;
 }
@@ -426,7 +464,7 @@ export interface Settings extends WorldSettings, LifeSettings {
   /** Tiles of one car of a train (2 by default): a game that draws its trains bigger passes more. */
   carTiles?: number;
   /** People without work help by themselves, in a game that has it (off when absent, see lively.ts). */
-  lively?: { sites: number; reach: number; walk: number };
+  lively?: { sites: number; reach: number; walk: number; day?: DayRules };
   /** The button held on a workshop makes it go faster (off when absent, see handHelp.ts). */
   handHelp?: { times: number; hold: number };
   bagSize: number;
@@ -566,15 +604,19 @@ export interface Why {
 export interface BuildConf {
   off?: true;
   priority?: 0 | 2;
+  /** A storage: "in" fetches from the others, "out" sends to them; absent: it starts nothing (storeFlow.ts). */
+  flow?: "in" | "out";
   only?: string[];
   keep?: Record<string, number>;
-  /** A storage: the stacks of 20 it keeps of each item, in the chosen order (stacks.ts). */
+  /** A storage: the stacks of 60 it keeps of each item, in the chosen order (stacks.ts). */
   stacks?: Record<string, number>;
   stopAt?: number;
   /** A worked table part: the limit of each product (limits.ts). */
   stopAts?: Record<string, number>;
   /** How many people are wanted here, from 0 to the places (normally 1; a relay: all its places). */
   crew?: number;
+  /** A building with beds: the places the player leaves open, from 0 (absent: all). Those above it move out (homes.ts). */
+  beds?: number;
   /** A worked table part: the recipes ticked (absent: the one of its build). */
   recipes?: string[];
 }
@@ -585,6 +627,8 @@ export interface BuildConfSet {
   recipes?: string[];
   off?: boolean;
   priority?: 0 | 1 | 2;
+  /** A storage; null: normal again. */
+  flow?: "in" | "out" | null;
   only?: string[] | null;
   keep?: Record<string, number> | null;
   /** A storage: the whole choice anew (null or empty: it takes anything again). */
@@ -593,6 +637,8 @@ export interface BuildConfSet {
   /** Only the items named change. */
   stopAts?: Record<string, number | null>;
   crew?: number | null;
+  /** The beds left open; null: all of them. */
+  beds?: number | null;
 }
 
 /** A building put on the map. `built` stays false until the player has held E long enough. */
@@ -681,16 +727,40 @@ export type CitizenPhase =
   | "build"
   // a builder who carries pieces from a reserve to a ghost site
   | "fetch"
-  | "haul";
+  | "haul"
+  // the daily life (dailyLife.ts): the job is kept meanwhile
+  | "toFood" // walking to a building that holds food
+  | "take" // taking its piece there
+  | "toSeat" // walking to a decoration
+  | "seat" // sitting, eating, resting there
+  | "toBed"
+  | "sleep";
 
 /** What a carrier is doing: feed `work` with `item` from the reserve `source`, or only collect. */
 export interface Trip {
   work: number;
   source: number | null;
   item: string | null;
+  /** An exchange between storages: `work` is the one that receives. */
+  store?: true;
+}
+
+/** The three kinds of inhabitants. */
+export const DWELLERS = ["villager", "craftsman", "townsman"] as const;
+export type Dweller = typeof DWELLERS[number];
+
+/** The bed of an inhabitant. */
+export interface Lives {
+  home: number;
+  /** The kind of growth it is in, "" for the building itself. */
+  piece: string;
+  kind: Dweller;
+  age: number;
 }
 
 export interface Citizen {
+  /** Its bed: the piece of its home, who lives there and of what age (dwellers.ts). Replaced, never changed in place. */
+  lives?: Lives;
   /** Seconds worked in each trade (a build id): its grade (skills.ts). */
   xp?: Record<string, number>;
   id: number;
@@ -732,6 +802,10 @@ export interface Citizen {
   robot?: true;
   /** Life: far from the player, computed by rate (see far.ts). */
   far?: true;
+  /** Without a bed since this game time: it leaves the village after `HOMELESS` seconds (homes.ts). */
+  homeless?: number;
+  /** Its meals, its night and where it sits (dailyLife.ts). Replaced, never changed in place. */
+  day?: CitizenDay;
 }
 
 /** One thing made or used, for the "last minute" numbers. */
@@ -812,6 +886,10 @@ export interface GameState extends WorldState, LifeState {
   citizens: Citizen[];
   /** The next arrival, in game time, or null. */
   arrivalAt: number | null;
+  /** The next one to go out of a home that has too few beds, in game time (homes.ts). */
+  moveAt?: number;
+  /** There are free beds and no fire since this game time (arrivals.ts). */
+  noFire?: number;
   /** The hand craft queue; the first is running. */
   queue: Job[];
   research: ResearchRun | null;
@@ -839,6 +917,8 @@ export interface GameState extends WorldState, LifeState {
   seen: string[];
   /** The village is fed until this game time (see the effect `fed`). */
   fedUntil?: number;
+  /** Pieces eaten one by one that the next meal of the village has not counted yet (dailyLife.ts). */
+  lunches?: number;
   /** The player stopped the houses from growing by themselves (growth.ts). */
   noGrowth?: boolean;
   /** The last meal had to take food that a workshop or the rocket was waiting for. */
@@ -885,8 +965,6 @@ export interface GameState extends WorldState, LifeState {
 
 /** What the rules may ask the page's world. Optional: without it, the checks that need it pass. */
 export interface WorldView {
-  /** The cells of a growing building a person can walk on ("x,y"); null: not one (inside.ts). */
-  walkable?(p: Placed): ReadonlySet<string> | null;
   /** The plants within `radius` tiles of (x, y), alive or not (the rules skip the ones taken). */
   near?(x: number, y: number, radius: number): { x: number; y: number; sheet: string; label: string; n?: number }[];
   /** The pieces a plant of the map holds when it has its own number (an ore tile), or undefined: the rule's. */
@@ -934,11 +1012,16 @@ export type Action =
   /** A growing building: its whole order anew, and the generator's answer to `growReady` (growing.ts). */
   | { type: "growOrder"; id: number; units: { kind: string; n: number }[] }
   | { type: "grown"; id: number; answer: GrowAnswer }
+  /** The units to take back together, by their places in the list of units grown (none: those not taken out yet stay). */
+  | { type: "growRemove"; id: number; units: number[] }
   /** One gesture of a ground tool (terraform.ts), and its undo. */
   | { type: "ground"; tool: GroundTool; tiles: Point[]; level?: number; coat?: number }
   | ({ type: "groundBack" } & GroundBack)
   | { type: "harvest"; x: number; y: number; sheet: string; label: string; near?: { x: number; y: number; sheet: string; label: string }[] }
   | { type: "equip"; id: number }
+  /** An improvement that waits for its materials (rise.ts): the bag gives, or it is taken back. */
+  | { type: "riseBring"; id: number }
+  | { type: "riseCancel"; id: number }
   | { type: "levelUp"; id: number }
   | { type: "levelUpAll"; build: string }
   | { type: "craft"; recipe: string; n?: number }
@@ -951,8 +1034,10 @@ export type Action =
   | { type: "assign"; citizen: number; post: number }
   /** Takes the citizen off its job; it goes home and the automatic choice may give it another. */
   | { type: "free"; citizen: number }
+  /** `n` (1) inhabitants of the home `id`, of this kind or any, move elsewhere or leave; their beds close (homes.ts). */
+  | { type: "sendAway"; id: number; kind?: Dweller; n?: number }
   /** Takes a building back: its cost and what it holds return to the bag. */
-  | { type: "dismantle"; id: number; earth?: [number, number, number | null][] } // earth: ground given back (undo)
+  | { type: "dismantle"; id: number; earth?: [number, number, number | null][]; remote?: boolean; lose?: boolean } // earth: ground given back (undo); remote, lose: takeDown.ts
   /** `kind` (when laying): the dirt track by default; a better one improves the tiles that are worse. */
   | ({ type: "rail" } & RailOp)
   | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind; high?: boolean; earth?: [number, number, number | null][] } // high: on a high bridge; earth: ground given back (undo)
@@ -982,7 +1067,11 @@ export type Action =
   // machines (`cells`: the new footprint, when the building needs another one)
   | { type: "growth"; on: boolean }
   | { type: "city"; give: boolean }
+  /** Exchanges people of `id` with others whose home is of the age of its trade: no place is left empty, and those the player sent stay (jobs.ts). */
+  | { type: "bestCrew"; id: number }
   | { type: "upgrade"; id: number; build: string; cells?: Point[] }
+  /** A movable monument, set elsewhere. `back`: undone, with the earth to give back. */
+  | { type: "moveMonument"; id: number; x: number; y: number; r: number; cells: Point[]; back?: boolean; earth?: [number, number, number | null][] }
   | { type: "reconvert"; id: number; into: string; cells?: Point[] };
 
 export type GameEvent =
@@ -1012,13 +1101,18 @@ export type GameEvent =
   | { type: "placed"; id: number; build: string }
   | { type: "built"; id: number; build: string }
   | { type: "dismantled"; id: number; build: string }
+  | { type: "moved"; id: number; build: string }
   | { type: "groundChanged"; n: number }
   | { type: "partOpened"; id: number; of: number; kind: string }
   | { type: "partGrown"; id: number; of: number; kind: string; n: number }
   | { type: "growOrdered"; id: number }
   | { type: "growReady"; id: number; ask: GrowAsk }
   | { type: "grown"; id: number; refunded: { kind: string; n: number }[] }
-  | { type: "growFailed"; id: number; why: "no_room" | "config" }
+  /** `units`: taken off the order, their price given back; the others go on. */
+  | { type: "growFailed"; id: number; why: "no_room" | "config"; units: { kind: string; n: number }[] }
+  /** Units were taken out (`moved`: how many were built again for it), or could not be (a text code). */
+  | { type: "growCut"; id: number; kinds: string[]; moved: number }
+  | { type: "growCutFailed"; id: number; code: string; vars?: Record<string, string | number> }
   | { type: "pathChanged"; on: boolean; n: number; water?: number }
   | { type: "canalChanged"; on: boolean; n: number }
   | { type: "deposited"; id: number; item: string; n: number }
@@ -1057,3 +1151,19 @@ export type GameEvent =
   /** The grass wore into a dirt path. */
   | { type: "trail"; x: number; y: number }
   | { type: "freed"; citizen: number };
+
+/** An improvement that waits for its materials: what is still due, and what was brought, held apart (rise.ts). */
+export interface Rise {
+  kind: "level" | "upgrade" | "reconvert" | "equip";
+  level?: number;
+  into?: string;
+  /** A change on other tiles. */
+  cells?: Point[];
+  tool?: string;
+  /** What the old building gives back once changed. */
+  back?: Stack[];
+  due: Stack[];
+  got: Stack[];
+  /** All is there and it still waits. */
+  why?: Why;
+}

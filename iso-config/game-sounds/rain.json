@@ -1,8 +1,99 @@
 {
  "level": "ambient",
- "variants": 1,
- "rate": 32000,
+ "stereo": true,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "pluie-fine",
+  "nom": "La pluie douce",
+  "cat": "Jeu 3",
+  "duree": 13,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1600,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -6
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 520,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -9
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 60,
+     "freq": 1100,
+     "taille": 9,
+     "ecart": 1.7,
+     "finir": 0
+    },
+    "gain": 0,
+    "pan": -0.4
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 50,
+     "freq": 1700,
+     "taille": 6,
+     "ecart": 1.6,
+     "finir": 0
+    },
+    "gain": -3,
+    "pan": 0.5
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 7,
+     "freq": 520,
+     "taille": 26,
+     "ecart": 1,
+     "finir": 0
+    },
+    "gain": -3
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 170,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 5200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "pluie-fine",
   "nom": "Pluie fine",
@@ -50,5 +141,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -5
 }

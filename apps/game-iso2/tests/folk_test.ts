@@ -2,7 +2,7 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import type { Citizen, GameState } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { byTheFire, facing, goodsOver, smokeThings, standAt, walkFps } from "../web/js/play/folk.ts";
+import { abed, held, resting, byTheFire, facing, goodsOver, smokeThings, standAt, walkFps } from "../web/js/play/folk.ts";
 import { People } from "../web/js/play/people.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
@@ -46,4 +46,13 @@ Deno.test("on a building's ground, one stands before it, not under its picture",
   const s = state([], [build(3, fire.id, 2)]);
   assertEquals(standAt(s, who({ x: 5 })), { x: 5, y: 0 });
   assertEquals([standAt(s, who({ id: 1, x: 2 })), standAt(s, who({ id: 2, x: 2 }))], [{ x: 2, y: -0.55 }, { x: 1.45, y: 0 }]);
+});
+
+Deno.test("a break as seen: the sleeper at home is not drawn, one who eats sits turned to the seat with its meal, one who chats stands", () => {
+  const z = { id: 1, home: 3, x: 5, y: 5, phase: "seat", carry: { id: "wood", n: 4 }, day: { food: "root", seat: { id: 9, spot: "9:0", i: 0, use: "eat", x: 6, y: 5 } } } as unknown as Citizen;
+  assertEquals([held(z), resting(z)?.gesture, !!resting(z)?.dir], ["root", "sit", true]);
+  assertEquals(resting({ ...z, day: { seat: { ...z.day!.seat!, use: "chat" } } })?.gesture, "stand");
+  assertEquals(held({ ...z, day: {} }), undefined);
+  assertEquals([abed({ ...z, phase: "sleep", day: { at: 3 } }), abed({ ...z, phase: "sleep", day: { at: 9 } })], [true, false]);
+  assertEquals(held({ ...z, phase: "toDepot" }), "wood");
 });

@@ -1,8 +1,53 @@
 {
  "level": "menu",
- "variants": 1,
- "rate": 32000,
+ "rate": 22050,
+ "variants": 3,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "survol",
+  "nom": "Effleurement",
+  "cat": "Jeu 3",
+  "duree": 0.07,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1100,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "att": 0.008,
+    "dec": 0.018
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 880,
+     "resonne": 0.12,
+     "durete": 0.15,
+     "casse": 0.3
+    },
+    "gain": -12
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3000,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "survol",
   "nom": "Survol",
@@ -20,5 +65,7 @@
    }
   ],
   "volume": -8
- }
+ },
+ "round": 3,
+ "gain": -1.5
 }

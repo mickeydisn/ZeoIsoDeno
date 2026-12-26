@@ -25,11 +25,13 @@ import { fetchJson } from "../../../../../libs/web/http.ts";
 import { sound } from "../../../../../libs/web/gameUi/sound.ts";
 import { SceneClient } from "../../../../../iso-game/protocol/sceneClient.ts";
 import { initTooltips } from "../hud/tooltip.ts";
+import { icon } from "../ui/icons.ts";
 import { GameIso } from "./gameIso.ts";
 import { EFFECTS_LABEL, NiceEffects, SWITCH_KEY, SWITCH_NAME } from "./niceEffects.ts";
 import { Curtain } from "./curtain.ts";
 import { LandIso } from "./landIso.ts";
 import { TRAIN_PICTURES } from "./network/network.ts";
+import { PerfMeter } from "./perfMeter.ts";
 import { saveMenu, takeUpLoaded } from "./saveMenu/saveMenu.ts";
 import { SceneIso } from "./sceneIso.ts";
 import { StageIso } from "./stageIso.ts";
@@ -87,7 +89,7 @@ async function start(): Promise<void> {
     canvas,
     levelAt: (x, y) => land.levelAt(x, y),
     start: { cartoon: true, game: { conf, files, town: camp } },
-    on: { landed: () => stage.landed(), sheets: (m) => curtain.left(m.left), failed: (m) => showError(new Error(m.message)), missing: (m) => missing.add(m.label), effects: (m) => effects.told(m) },
+    on: { landed: () => stage.landed(), sheets: (m) => curtain.left(m.left), failed: (m) => showError(new Error(m.message)), missing: (m) => missing.add(m.label), effects: (m) => effects.told(m), stats: (m) => meter.hear(m) },
   });
   const missing = new Set<string>();
   const curtain = new Curtain(host);
@@ -158,7 +160,8 @@ async function start(): Promise<void> {
 
   listenView(client);
   listenWalk(scene.walk, () => scene.mode === "player");
-  const button = Object.assign(document.createElement("button"), { className: "i2-btn small sky-button", type: "button", textContent: "Vue du ciel", hidden: true });
+  const button = Object.assign(document.createElement("button"), { className: "sky-button", type: "button", hidden: true });
+  button.append(icon("view"), "Vue du ciel");
   button.addEventListener("click", () => (stage.sky(), button.blur()));
   host.append(button);
   setInterval(() => (button.hidden = scene.mode === "free"), 250);
@@ -176,9 +179,16 @@ async function start(): Promise<void> {
 
   const frame = scene.onFrame;
   scene.onFrame = (dt) => (frame(dt), jeu.hands());
-  requestAnimationFrame(stage.frame);
-  const watch = (): void => (jeu.watchLaunch(), void requestAnimationFrame(watch));
-  requestAnimationFrame(watch);
+  stage.onStep = () => jeu.watchLaunch();
+  stage.holds = () => jeu.hasTool;
+  stage.films = () => jeu.filming;
+  for (const type of ["pointerdown", "pointerup", "keydown", "wheel"]) addEventListener(type, () => stage.touch(), { capture: true, passive: true });
+  addEventListener("pointermove", () => stage.touch(true), { capture: true, passive: true });
+  addEventListener("focus", () => stage.touch());
+  document.addEventListener("visibilitychange", () => stage.show(!document.hidden));
+  stage.start();
+  if (document.hidden) stage.show(false);
+  const meter = new PerfMeter({ stage, jeu, client });
   menus.start();
   void takeUpLoaded(jeu, menus, () => scene.mode);
   // for the browser trials

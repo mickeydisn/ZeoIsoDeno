@@ -104,11 +104,19 @@ export class SceneEffects {
     this.small.drawImage(stand!.canvas, 0, 0, w / THINGS, h / THINGS);
   }
 
-  /** The scene is drawn: makes the picture and puts it on the page's canvas. */
-  end(to: Ctx, drawn: Drawn, now: number): void {
+  /**
+   * The scene is drawn: makes the picture and puts it on the page's canvas. `wait`: the time since the picture before,
+   * when the two followed each other as fast as they could.
+   */
+  end(to: Ctx, drawn: Drawn, now: number, wait?: number): void {
     this.drawn = drawn;
     this.look = lookAt(drawn.mood, this.wanted.strength);
-    this.present(to, now, true);
+    this.present(to, now, true, wait);
+  }
+
+  /** When the effects alone want their next picture (ms); Infinity: nothing of them moves. */
+  get next(): number {
+    return this.pass && this.drawn && this.governor.detail > 0 ? this.last + REST : Infinity;
   }
 
   /** Nothing of the scene changed: only the effects move. The view of the picture made, or null when it is not time. */
@@ -118,7 +126,7 @@ export class SceneEffects {
     return this.present(to, now, false) ? drawn.screen : null;
   }
 
-  private present(to: Ctx, now: number, whole: boolean): boolean {
+  private present(to: Ctx, now: number, whole: boolean, wait?: number): boolean {
     const { pass, scene, small, drawn, look } = this;
     if (!pass || !scene || !small || !drawn || !look) return false;
     const start = performance.now(), dark = darkOf(drawn.mood.night).map((c) => c / 255) as [number, number, number];
@@ -134,7 +142,7 @@ export class SceneEffects {
     }
     const cost = performance.now() - start + (pass.cost ?? 0);
     this.spent += cost, this.pictures++;
-    if (this.governor.picture(cost, whole ? now - this.last : undefined)) this.say();
+    if (this.governor.picture(cost, wait)) this.say();
     this.last = now;
     return true;
   }

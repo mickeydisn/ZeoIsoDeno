@@ -8,6 +8,7 @@
  */
 import { clockOf, phaseOf } from "./clock.ts";
 import type { Ctx } from "./ctx.ts";
+import { eatenShare } from "./dailyLife.ts";
 import { difficultyOf } from "./difficulty.ts";
 import { centerOf } from "./graph.ts";
 import type { Needs } from "./lifeTypes.ts";
@@ -19,6 +20,11 @@ import type { GameState, Rules } from "./types.ts";
 const LEAVE_UNDER = 0.25;
 
 const active = (s: GameState, rules: Rules) => s.age >= (rules.settings.needsFrom ?? Infinity);
+/** Before that age, in a game with days (dailyLife.ts): only the food counts, and little: those who found nothing to eat. */
+const early = (s: GameState, rules: Rules) => {
+  const d = rules.settings.lively?.day;
+  return !!d && !active(s, rules) && s.age >= d.hungryFrom;
+};
 const isWinter = (s: GameState, rules: Rules) => clockOf(s.time, rules.settings, s.clockStart).season === 3;
 
 /** Pieces of food one meal takes: one per citizen, more when hungry or in a hard winter. */
@@ -65,6 +71,7 @@ const solid = (rules: Rules, build: string): boolean => {
 
 /** 1, or down to 0.7 on normal (less on a harder difficulty) when a need is not met. */
 export function needsFactor(s: GameState, rules: Rules): number {
+  if (s.needs && early(s, rules)) return 1 - 0.3 * rules.settings.lively!.day!.hungry * (1 - s.needs.food);
   if (!s.needs || !active(s, rules)) return 1;
   const floor = Math.max(0.3, 1 - 0.3 * difficultyOf(s, rules).hunger);
   return floor + (1 - floor) * Math.min(s.needs.food, s.needs.sleep, s.needs.warmth);
@@ -81,6 +88,10 @@ export function needsWhy(s: GameState): ("famine" | "need_food" | "need_sleep" |
 
 export function stepNeeds(c: Ctx) {
   const { s, rules } = c;
+  if (early(s, rules)) {
+    if (!s.needs || s.time >= s.needs.at) s.needs = { food: eatenShare(s), sleep: 1, warmth: 1, at: s.time + 1 };
+    return;
+  }
   if (!active(s, rules) || (s.needs && s.time < s.needs.at)) return;
   const now = countNeeds(s, rules);
   const next: Needs = { ...now, at: s.time + 1 };

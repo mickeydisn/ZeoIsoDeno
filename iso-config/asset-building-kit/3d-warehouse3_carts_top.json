@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "role": "corridor",
+  "description": "Age 3 growing storage: the top of the roof of the wheelwright's shed",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_inside_0_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_inside_1_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_inside_2_1", "keyR": 0, "h": 1 }] }
+      ]
+    },
+    "single": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_single_0_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_single_1_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_single_2_1", "keyR": 0, "h": 1 }] }
+      ]
+    },
+    "path": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_path_0_1", "keyR": 0, "h": 1 }] },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_carts_top_path_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_carts_top_path_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_path_2_1", "keyR": 0, "h": 1 }] }
+      ]
+    },
+    "turn": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_turn_0_1", "keyR": 0, "h": 1 }] },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "3d-warehouse3_carts_top_turn_1_1", "keyR": 0, "h": 1 },
+            { "key": "3d-warehouse3_carts_top_turn_1_2", "keyR": 0, "h": 2 }
+          ]
+        },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_turn_2_1", "keyR": 0, "h": 1 }] }
+      ]
+    },
+    "junction": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_junction_0_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_junction_1_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_junction_2_1", "keyR": 0, "h": 1 }] }
+      ]
+    },
+    "entrance": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_entrance_0_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_entrance_1_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-warehouse3_carts_top_entrance_2_1", "keyR": 0, "h": 1 }] }
+      ]
+    }
+  },
+  "from": { "kit": "warehouse3_carts_top" }
+}

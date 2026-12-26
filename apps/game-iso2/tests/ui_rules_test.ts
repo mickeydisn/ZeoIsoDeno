@@ -5,7 +5,7 @@ import { checkRules, say as sayRule } from "../../../libs/engine/game/rules.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { openTabs } from "../web/js/ui/shell/tabs.ts";
 import { categoryOf } from "../../../libs/web/gameUi/build/category.ts";
-import { CATEGORIES, openBuilds, opener } from "../web/js/ui/strips/buildStrip.ts";
+import { openBuilds, opener } from "../web/js/ui/strips/buildStrip.ts";
 import { missing } from "../web/js/ui/strips/card.ts";
 import { mainQuest } from "../web/js/ui/hud/questCard.ts";
 
@@ -15,16 +15,15 @@ const start = () => newGame(rules, { seed: 1, start: { x: 0, y: 0 } });
 
 Deno.test("a new game shows only the tabs it needs; an age later, all but the map", () => {
   const s = start();
-  assertEquals(openTabs(s, rules, false), ["build", "bag", "quest", "view"]);
+  assertEquals(openTabs(s, rules, false), ["build", "bag", "view"]);
   s.age = 2;
-  assertEquals(openTabs(s, rules, false), ["build", "path", "bag", "know", "quest", "town", "view"]);
+  assertEquals(openTabs(s, rules, false), ["build", "path", "bag", "know", "town", "view"]);
   assertEquals(openTabs(s, rules, true).at(-2), "map");
 });
 
-Deno.test("every building is in a category, and none of the categories is empty", () => {
+Deno.test("every building is in a category, and none of the categories is empty (the map colours them)", () => {
   const used = new Set(rules.builds.map((b) => categoryOf(b, rules.builds)));
-  assertEquals([...used].filter((c) => !CATEGORIES.some((k) => k.id === c)), []);
-  assertEquals(CATEGORIES.filter((c) => !used.has(c.id)), []);
+  assertEquals([...used].sort(), ["camp", "gather", "home", "make", "move", "town"]);
 });
 
 Deno.test("a building that can be placed has no reason to be closed; the others say one", () => {

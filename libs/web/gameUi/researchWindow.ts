@@ -9,11 +9,14 @@ import { buildPicture, picturesStamp } from "./buildPictures.ts";
 import { h } from "../dom.ts";
 import { lessonSeconds } from "@iso-engine/game/research.ts";
 import { nameOf, say } from "@iso-engine/game/rules.ts";
+import { researchWait } from "@iso-engine/game/researchWait.ts";
+import { goalLine, goalRows, goalTitle, waitText } from "./researchPanel.ts";
+import { ageGoal } from "@iso-engine/game/ageGoal.ts";
 import type { BuildDef, GameState, Rules, UnlockDef } from "@iso-engine/game/types.ts";
 import { buildIconUrl } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
 import { clampView, fitZoom, lookAt, type View, zoomAt } from "./treeView.ts";
-import { ageOf, ancestorsOf, boxOf, partWait, cardStatus, type BoxPart, type CardKind, type CardStatus, type Rect, type TreeNode, firstToDo, layoutTree, looseBuilds, nextUseful, opensNext, placeTree, runningProgress, unlockedBy } from "./researchTree.ts";
+import { ageOf, ancestorsOf, boxOf, partWait, cardStatus, type BoxPart, type CardKind, type CardStatus, type Rect, type TreeNode, firstToDo, layoutTree, TREE_SIZES, looseBuilds, boxCount, type Box, choiceCount, groupText, isGroup, piecesOf, frameRole, ROLE_WORD, nextUseful, opensNext, placeTree, runningProgress, unlockedBy } from "./researchTree.ts";
 
 /** Ce que la fenêtre demande au jeu. */
 export interface ResearchDeps {
@@ -21,21 +24,19 @@ export interface ResearchDeps {
   state(): GameState | null;
   /** Lance la recherche ; rend le texte du refus, ou "" si c'est parti. */
   start(id: string): string;
+  /** Takes this build in hand, as the build menu does. */
+  build(id: string): void;
 }
 
 const KIND_NAME: Record<CardKind, string> = { known: "Découverte", running: "En cours", possible: "Possible", blocked: "Bloquée" };
 
-/** How many of the conditions of a big research are met. */
-const done = (s: GameState, box: { parts: BoxPart[]; needs: UnlockDef[] }) =>
-  box.parts.filter((x) => !partWait(s, x)).length + box.needs.filter((x) => s.unlocks.includes(x.id)).length;
-
 /** The picture of a research: what it opens (its first building, else its first ore), else the research's own. */
-function unlockPicture(rules: Rules, u: UnlockDef): string {
+export function unlockPicture(rules: Rules, u: UnlockDef): string {
   const b = rules.builds.find((x) => x.id === u.effects.builds?.[0]), ore = u.effects.ores?.[0];
   return b ? (b.grows ? buildPicture(b) : buildIconUrl(b)) : iconUrl(ore ?? u.id);
 }
 /** A tile of the tree and the room between two tiles, in pixels, for a text at 100 %. */
-const TILE_W = 104, TILE_H = 144, GAP_X = 32, GAP_Y = 48, BAND_TITLE = 30;
+const { w: TILE_W, h: TILE_H, gx: GAP_X, gy: GAP_Y, title: BAND_TITLE } = TREE_SIZES;
 
 /**
  * The window of the researches (key T). It opens on the one research to do next: the picture of what it opens, its
@@ -56,6 +57,11 @@ export class ResearchUi {
   private dragged = false;
   private detail = h("div", { class: "zr-detail" });
   private note = h("div", { class: "zr-note" });
+  /** Why the research running waits, and the vials of each colour. */
+  private wait = h("div", { class: "zr-wait", hidden: true });
+  private waitSign = "";
+  /** The way to the next age, one line until it is opened (the same part as in a school's window). */
+  private goal = h("details", { class: "zr-goal", hidden: true });
   private selected = "";
   private all = false;
   private more = false;
@@ -68,7 +74,7 @@ export class ResearchUi {
     const close = h("button", { type: "button", class: "zr-x", dataset: { close: "1" }, attrs: { "aria-label": "Fermer" } }, "✕");
     this.win.append(h("section", { class: "zm-panel zr-panel", attrs: { role: "dialog", "aria-label": "Recherche" } },
       h("header", { class: "zr-head" }, h("h2", {}, "Recherche"), h("u", {}), this.allButton, close),
-      h("div", { class: "zr-body" }, h("div", { class: "zr-side" }, this.now, this.detail, this.note), this.scroll)));
+      h("div", { class: "zr-body" }, h("div", { class: "zr-side" }, this.now, this.wait, this.goal, this.detail, this.note), this.scroll)));
     this.win.addEventListener("click", (e) => this.click(e.target as HTMLElement));
     this.win.addEventListener("dblclick", (e) => {
       const t = e.target as HTMLElement;
@@ -93,19 +99,23 @@ export class ResearchUi {
     this.sign = "";
   }
 
-  open(): void {
+  /** `id`: opened on this research (from a building's window). */
+  open(id?: string): void {
     const rules = this.d.rules(), s = this.d.state();
     if (!rules || !s) return;
     this.win.hidden = false;
+    // a page whose tabs show what is open listens
+    globalThis.dispatchEvent(new CustomEvent("zeoiso-research-shown", { detail: true }));
     this.note.textContent = "";
-    this.sign = "";
+    this.sign = this.waitSign = "";
     this.all = false;
-    this.selected = nextUseful(s, rules, (c, v) => say(rules, c, v))?.id ?? this.selected;
+    this.selected = id ?? nextUseful(s, rules, (c, v) => say(rules, c, v))?.id ?? this.selected;
     this.update();
   }
 
   close(): void {
     this.win.hidden = true;
+    globalThis.dispatchEvent(new CustomEvent("zeoiso-research-shown", { detail: false }));
     (document.activeElement as HTMLElement | null)?.blur();
   }
 
@@ -229,6 +239,7 @@ export class ResearchUi {
       }
     }
     if (!this.isOpen || !rules || !s) return;
+    this.drawLive(rules, s);
     const sign = JSON.stringify([s.inventory, s.unlocks, s.research?.unlock, s.research?.fed, s.kept, rules.unlocks.map((u) => u.id), this.scale, this.all, s.age, picturesStamp()]);
     if (sign !== this.sign) {
       this.sign = sign;
@@ -238,6 +249,34 @@ export class ResearchUi {
     this.win.querySelectorAll<HTMLElement>("[data-live]").forEach((el) => {
       el.style.width = `${Math.round((run?.progress ?? 0) * 100)}%`;
     });
+  }
+
+  /** Looked at once a second of game, and when the research or the bag changes: not each frame. */
+  private drawLive(rules: Rules, s: GameState): void {
+    const sign = JSON.stringify([Math.floor(s.time), s.research?.unlock, s.research?.fed, s.studies, s.unlocks, s.age, s.inventory]);
+    // a button being pressed is not taken away from under the pointer
+    if (sign === this.waitSign || this.goal.querySelector("button:active")) return;
+    this.waitSign = sign;
+    this.drawGoal(rules, s);
+    const w = researchWait(s, rules);
+    this.wait.hidden = !w;
+    if (!w) return this.wait.replaceChildren();
+    const { text, bad } = waitText(w);
+    this.wait.replaceChildren(
+      h("p", { class: bad ? "zr-note bad" : "zr-note" }, text),
+      ...w.colours.map((c) => h("p", { class: "zr-note" }, `${c.name} ${c.used} / ${c.need} · études ${c.school} · sac ${c.bag} · réserves ${c.depot}`)),
+    );
+  }
+
+  private drawGoal(rules: Rules, s: GameState): void {
+    const g = ageGoal(s, rules);
+    this.goal.hidden = !g;
+    if (!g) return this.goal.replaceChildren();
+    const place = (build: string) => {
+      this.close();
+      this.d.build(build);
+    };
+    this.goal.replaceChildren(h("summary", {}, goalLine(g)), h("h3", {}, goalTitle(g)), ...goalRows(s, rules, g, place));
   }
 
   private icon(id: string, cls: string): HTMLElement {
@@ -309,12 +348,14 @@ export class ResearchUi {
     const asks = box ? [] : looseBuilds(rules, u).map((id) => rules.builds.find((b) => b.id === id)).filter((b) => !!b);
     const asked = asks.length ? `Demande : ${asks.map((b) => b.name).join(", ")}` : "";
     const which = (n.opens?.length ?? 0) > 1 ? n.opens!.join(", ") : "";
-    const count = big ? `${done(s, box)} / ${box.parts.length + box.needs.length}` : "";
-    // a research that opens no building in a frame: it is there as a condition of the big one
+    // a group counts what was chosen in it, never as something asked for
+    const got = !big ? undefined : isGroup(u) ? choiceCount(s, box) : boxCount(s, u, box), count = got?.total ? `${got.done} / ${got.total}${isGroup(u) ? " au choix" : ""}` : "";
+    const role = frameRole(rules, n);
+    // a research that opens no building in a frame: it is of the big one
     const holder = n.frame && !big && !n.opens?.length ? rules.unlocks.find((x) => x.id === n.frame) : undefined;
     const title = u.auto && kind !== "known" ? `${u.name} · vient toute seule` : `${u.name} · ${KIND_NAME[kind]}`;
     return h("article", { class: `zr-card ${kind}${big ? " zr-big-one" : ""}${later && kind !== "known" ? " later" : ""}${u.id === this.selected ? " sel" : ""}`, dataset: { id: u.id }, tabIndex: 0,
-      title: [title, which && `Ouvre : ${which}`, refs.length && `Après : ${refs.map((x) => x.name).join(", ")}`, holder && `Demandée par ${holder.name}`, big && kind === "blocked" ? st.reason : ""].filter(Boolean).join(" · "),
+      title: [title, which && `Ouvre : ${which}`, refs.length && `Après : ${refs.map((x) => x.name).join(", ")}`, holder && (role === "any" ? `Au choix dans ${holder.name}` : `Demandée par ${holder.name}`), big && kind === "blocked" ? st.reason : ""].filter(Boolean).join(" · "),
       style: { left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` } },
       h("div", { class: "zr-face" },
         // a parent too far for a line is named here
@@ -323,6 +364,7 @@ export class ResearchUi {
         asks.length ? h("div", { class: "zr-asks", title: asked }, ...asks.map((b) => h("i", { style: { "background-image": `url(${b.grows ? buildPicture(b) : buildIconUrl(b)})` } }))) : null,
         which ? h("span", { class: "zr-which" }, which) : null,
         count ? h("span", { class: "zr-count" }, count) : null,
+        role ? h("span", { class: `zr-role ${role}` }, ROLE_WORD[role]) : null,
         kind === "known" ? h("em", {}, "✓") : null, kind === "running" ? h("span", { class: "zm-bar" }, h("i", { dataset: { live: "1" } })) : null),
       h("div", { class: "zr-name" }, u.name),
       h("div", { class: "zr-pay" }, ...u.cost.map((c) => this.icon(c.id, "zr-in"))));
@@ -331,10 +373,23 @@ export class ResearchUi {
   /** A needed building that no research opens: a tile with no price. */
   private plainTile(s: GameState, b: BuildDef, p: Rect, frame: string): HTMLElement {
     const open = b.age <= s.age, state = open ? "Déjà ouvert" : `Âge ${b.age}`;
+    const role = frameRole(this.d.rules()!, { id: `${frame}:${b.id}`, frame, build: b.id });
     return h("article", { class: `zr-card plain ${open ? "known" : "blocked"}`, dataset: { part: frame }, title: `${b.name} · ${state}`, style: { left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` } },
-      h("div", { class: "zr-face" }, h("i", { class: "zr-icon", style: { "background-image": `url(${buildIconUrl(b)})` } }), open ? h("em", {}, "✓") : null),
+      h("div", { class: "zr-face" }, h("i", { class: "zr-icon", style: { "background-image": `url(${buildIconUrl(b)})` } }), open ? h("em", {}, "✓") : null, role ? h("span", { class: `zr-role ${role}` }, ROLE_WORD[role]) : null),
       h("div", { class: "zr-name" }, b.name),
       h("div", { class: "zr-pay" }, h("small", {}, state)));
+  }
+
+  /** The conditions of a big research. A group says its rule, what it does need, and what is a choice. */
+  private boxed(s: GameState, u: UnlockDef, box: Box): HTMLElement {
+    if (!isGroup(u)) {
+      const { done, total } = boxCount(s, u, box);
+      return h("div", { class: "zr-builds" }, h("p", {}, `${box.build.name} · ${done} / ${total}`), this.parts(s, box.parts, box.needs));
+    }
+    const { done, total } = choiceCount(s, box);
+    return h("div", { class: "zr-builds" }, h("p", {}, box.build.name), h("p", { class: "zr-rule" }, groupText(s, this.d.rules()!, u, box)),
+      ...(box.needs.length ? [h("p", { class: "zr-sub" }, "Il faut d’abord"), this.parts(s, [], box.needs)] : []),
+      h("p", { class: "zr-sub" }, `Au choix${total ? ` : ${done} / ${total}` : ""}`), this.parts(s, box.parts, box.group));
   }
 
   /** What a big building asks for, in the detail pane. One not open yet is dimmed, and a click shows its research. */
@@ -356,10 +411,12 @@ export class ResearchUi {
     const rules = this.d.rules(), u = rules?.unlocks.find((x) => x.id === id);
     const way = rules && u ? ancestorsOf(rules, u) : new Set<string>();
     const next = new Set(rules && u ? opensNext(rules, u.id).map((x) => x.id) : []);
+    // what a group holds is lit with it, asked for or not
+    const inside = new Set(rules ? layoutTree(rules).nodes.filter((n) => n.frame === id && !n.build).map((n) => n.id) : []);
     this.tree.classList.toggle("focus", way.size > 0 || next.size > 0 || !!(rules && u && boxOf(rules, u)));
     this.tree.querySelectorAll<HTMLElement>(".zr-card").forEach((c) => {
       // the plain tiles of a frame are on the way when the big one is
-      c.classList.toggle("anc", way.has(c.dataset.id!) || next.has(c.dataset.id!) || c.dataset.part === id || way.has(c.dataset.part!));
+      c.classList.toggle("anc", way.has(c.dataset.id!) || next.has(c.dataset.id!) || c.dataset.part === id || way.has(c.dataset.part!) || inside.has(c.dataset.id!));
       c.classList.toggle("lit", c.dataset.id === id);
     });
     this.tree.querySelectorAll(".zr-link").forEach((p) => {
@@ -390,14 +447,14 @@ export class ResearchUi {
       : need && !u.auto ? [h("button", { type: "button", dataset: { id: need.id }, title: st.reason }, "Voir d'abord ça"), this.picture(need, "zr-pic")]
       : [h("p", { title: st.reason }, later ? st.reason : u.auto ? "Elle vient toute seule." : box && lack.length ? st.reason : lack.length ? "Ouvre d’abord ces bâtiments." : "Pas encore possible.")];
     const more = h("details", { class: "zr-more", open: this.more }, h("summary", {}, "Plus"),
-      h("p", {}, u.text), ...unlockedBy(rules, u).map((t) => h("p", {}, t)), u.auto && st.reason ? h("p", {}, st.reason) : null);
+      h("p", {}, u.text), ...unlockedBy(rules, u).map((t) => h("p", {}, t)), ...piecesOf(rules, u).map((t) => h("p", {}, `Morceaux en plus, ${t}`)), u.auto && st.reason ? h("p", {}, st.reason) : null);
     more.addEventListener("toggle", () => (this.more = more.open));
     this.detail.replaceChildren(
       h("h3", { class: st.kind, title: KIND_NAME[st.kind] }, u.name),
       h("div", { class: "zr-opens" }, ...(builds.length ? builds.map((b) => pic(b.grows ? buildPicture(b) : buildIconUrl(b), "zr-big", b.name)) : [this.picture(u, "zr-big")])),
       h("div", { class: "zr-price" }, ...price, h("span", {}, pic(iconUrl("ui_time"), "zr-pic", "Temps"), h("b", {}, `${Math.ceil(lessonSeconds(s, rules, u))} s`))),
       // the single buildings it is made of: each one done or still to open
-      ...(box ? [h("div", { class: "zr-builds" }, h("p", {}, `${box.build.name} · ${done(s, box)} / ${box.parts.length + box.needs.length}`), this.parts(s, box.parts, box.needs))]
+      ...(box ? [this.boxed(s, u, box)]
         : (u.needsBuilds?.length || u.needs?.length) && st.kind !== "known" ? [h("div", { class: "zr-builds" }, h("p", {}, "Il faut d’abord :"), ...(u.needs ?? []).map((id) => {
         const ok = s.unlocks.includes(id);
         return h("p", { class: ok ? "ok" : "no" }, `${ok ? "✓" : "✗"} ${rules.unlocks.find((x) => x.id === id)?.name ?? id}`);

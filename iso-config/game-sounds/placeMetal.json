@@ -1,7 +1,120 @@
 {
  "level": "gesture",
- "variants": 3,
+ "variants": 5,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "poser-metal",
+  "nom": "Poser : métal",
+  "cat": "Jeu 3",
+  "duree": 0.7,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 130,
+     "poids": 0.15,
+     "claque": 0.25,
+     "corps": 800,
+     "chute": 1
+    },
+    "gain": -11
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 410,
+     "resonne": 0.55,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "gain": -2
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 930,
+     "resonne": 0.3,
+     "durete": 0.45,
+     "casse": 0.3
+    },
+    "debut": 0.003,
+    "gain": -10
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 240,
+     "resonne": 0.7,
+     "durete": 0.4,
+     "casse": 0.3
+    },
+    "gain": -4
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 410,
+     "resonne": 0.55,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "gain": -11,
+    "debut": 0.085
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 930,
+     "resonne": 0.3,
+     "durete": 0.45,
+     "casse": 0.3
+    },
+    "debut": 0.088,
+    "gain": -19
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 700,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "debut": 0.02,
+    "att": 0.01,
+    "dec": 0.07,
+    "gain": -14
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 95,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4600,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "poser-metal",
   "nom": "Poser (Metal)",
@@ -38,5 +151,7 @@
     "gain": -10
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": 1
 }

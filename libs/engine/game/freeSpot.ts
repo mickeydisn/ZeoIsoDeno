@@ -2,6 +2,7 @@
  * The place beside: when the ground under the mouse refuses a building, the nearest
  * place where the rules accept it, so that one click still sets it down.
  */
+import { siteRefused } from "./clearing.ts";
 import { standing } from "./viaduct.ts";
 import { tileKey } from "./field.ts";
 import { reduce } from "./state.ts";
@@ -10,7 +11,7 @@ import type { Action, GameState, Point, Rules, WorldView } from "./types.ts";
 export type PlaceAction = Extract<Action, { type: "place" }>;
 
 /** The refusals that another place can lift. */
-export const GROUND_REFUSALS: string[] = ["ground_taken", "plant_in_way", "water_here", "too_steep", "grade_gap", "grade_edge"];
+export const GROUND_REFUSALS: string[] = ["ground_taken", "water_here", "too_steep", "grade_gap", "grade_edge"];
 
 /** How far (in tiles) the place beside is looked for. */
 const REACH = 8;
@@ -27,7 +28,7 @@ export function freeSpot(s: GameState, rules: Rules, a: PlaceAction, view?: Worl
   for (const d of SHIFTS) {
     const cells = from.map((c) => ({ x: c.x + d.x, y: c.y + d.y }));
     // the cheap checks first: the rules copy the whole game to answer
-    if (cells.some((c) => taken.has(tileKey(c.x, c.y))) || (view && view.blocked?.(standing(rules, a.build, cells, view))) || view?.plot?.(cells, s, a.r).refused) continue;
+    if (cells.some((c) => taken.has(tileKey(c.x, c.y))) || (view && siteRefused(view, standing(rules, a.build, cells, view))) || view?.plot?.(cells, s, a.r).refused) continue;
     const moved = { ...a, x: a.x + d.x, y: a.y + d.y, cells };
     const no = reduce(s, moved, rules, view).events.find((e) => e.type === "refused");
     if (!no) return moved;

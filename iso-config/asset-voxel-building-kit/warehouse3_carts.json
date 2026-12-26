@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "warehouse3",
+  "style": "lowpoly",
+  "description": "Age 3 growing storage: the wheelwright's shed, wheels and carts",
+  "palette": {},
+  "params": {
+    "kind": "carts"
+  }
+}

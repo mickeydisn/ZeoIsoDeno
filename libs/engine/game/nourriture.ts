@@ -255,10 +255,12 @@ export function stepRegrowth(c: Ctx, dt: number) {
     const pace = ex?.regrowPerMin ?? ex?.restPerMin;
     if (!ex || !pace || p.empty !== goneCode(ex)) continue;
     const mid = centerOf(p);
+    // what a building cleared does not come back under it; a seam does
+    const floor = new Set(s.placed.flatMap((q) => q.cells.map((t) => tileKey(t.x, t.y))));
     const stumps = c.view.near(mid.x, mid.y, ex.radius)
       .flatMap((pl) => {
         const rule = postRule(rules, ex, pl.sheet, pl.label), k = tileKey(pl.x, pl.y);
-        return rule?.gives && s.harvested[k] === null ? [{ x: pl.x, y: pl.y, k, n: ex.restPerMin ? POCKET : rule.gives.n, whole: pl.n ?? rule.gives.n }] : [];
+        return rule?.gives && s.harvested[k] === null && (ex.restPerMin || !floor.has(k)) ? [{ x: pl.x, y: pl.y, k, n: ex.restPerMin ? POCKET : rule.gives.n, whole: pl.n ?? rule.gives.n }] : [];
       })
       .sort((a, b) => Math.hypot(a.x - mid.x, a.y - mid.y) - Math.hypot(b.x - mid.x, b.y - mid.y) || a.x - b.x || a.y - b.y);
     const stump = stumps.at(0);

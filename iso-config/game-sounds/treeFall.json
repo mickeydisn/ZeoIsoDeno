@@ -5,6 +5,159 @@
  "recipe": {
   "format": 1,
   "id": "treeFall",
+  "nom": "L'arbre tombe",
+  "cat": "Jeu 3",
+  "duree": 3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 280,
+     "resonne": 1.2,
+     "durete": 0.6,
+     "casse": 0.9
+    },
+    "gain": -3
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 30,
+     "freq": 760,
+     "taille": 16,
+     "ecart": 1.4,
+     "finir": 0
+    },
+    "dec": 0.5,
+    "gain": -3
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.7,
+     "balaye": 1.6,
+     "largeur": 0
+    },
+    "debut": 0.35,
+    "att": 0.6,
+    "dec": 0.4,
+    "gain": -6
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 90,
+     "freq": 1700,
+     "taille": 6,
+     "ecart": 1.6,
+     "finir": 0
+    },
+    "debut": 0.7,
+    "att": 0.3,
+    "dec": 0.35,
+    "gain": -12
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 78,
+     "poids": 0.6,
+     "claque": 0.35,
+     "corps": 420,
+     "chute": 1
+    },
+    "debut": 1.2,
+    "gain": -1
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 150,
+     "resonne": 1.3,
+     "durete": 0.4,
+     "casse": 0.3
+    },
+    "debut": 1.21,
+    "gain": 2
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 290,
+     "resonne": 0.8,
+     "durete": 0.4,
+     "casse": 0.3
+    },
+    "debut": 1.23,
+    "gain": -4
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 800,
+     "q": 0.6,
+     "balaye": -1.4,
+     "largeur": 0
+    },
+    "debut": 1.22,
+    "att": 0.01,
+    "dec": 0.3,
+    "gain": -4
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 55,
+     "freq": 1100,
+     "taille": 9,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 1.3,
+    "dec": 0.5,
+    "gain": -9
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 62,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "sature",
+    "p": {
+     "force": 1.5
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 5500,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "treeFall",
   "nom": "L'arbre craque et tombe",
   "cat": "Jeu 2",
   "duree": 2.4,
@@ -56,7 +209,7 @@
      "poids": 1,
      "claque": 0.6,
      "corps": 500,
-     "chute": 1.0
+     "chute": 1
     },
     "gain": 3,
     "debut": 1.15
@@ -99,90 +252,6 @@
    }
   ]
  },
- "before": {
-  "format": 1,
-  "id": "arbre-tombe",
-  "nom": "Arbre qui tombe",
-  "cat": "Gestes",
-  "duree": 3.6,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "grains",
-    "p": {
-     "genre": "crepit",
-     "densite": 26,
-     "freq": 900,
-     "taille": 12,
-     "ecart": 2
-    },
-    "duree": 1.9,
-    "att": 0.9,
-    "gain": -2
-   },
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "bois",
-     "freq": 130,
-     "resonne": 3,
-     "casse": 0.6
-    },
-    "debut": 0.2,
-    "rep": 0.42,
-    "alea": 0.9,
-    "duree": 0.5,
-    "gain": -14
-   },
-   {
-    "gen": "bruit",
-    "p": {
-     "freq": 900,
-     "balaye": 1.4,
-     "type": "bande",
-     "q": 0.7
-    },
-    "debut": 0.9,
-    "duree": 1.3,
-    "att": 1,
-    "fin": 0.25,
-    "gain": -6
-   },
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 42,
-     "poids": 1,
-     "claque": 0.4,
-     "corps": 420
-    },
-    "debut": 2.05,
-    "gain": 6
-   },
-   {
-    "gen": "grains",
-    "p": {
-     "genre": "crepit",
-     "densite": 70,
-     "freq": 2500,
-     "taille": 10,
-     "finir": 1
-    },
-    "debut": 2.05,
-    "dec": 0.4,
-    "gain": -6
-   }
-  ],
-  "fx": [
-   {
-    "fx": "espace",
-    "p": {
-     "dose": 0.25,
-     "duree": 1.4,
-     "taille": 0.7,
-     "sombre": 0.6
-    }
-   }
-  ]
- }
+ "round": 3,
+ "gain": -3.5
 }

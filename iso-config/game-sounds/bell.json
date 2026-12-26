@@ -1,7 +1,85 @@
 {
  "level": "menu",
- "variants": 1,
+ "variants": 2,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "cloche",
+  "nom": "La cloche du village",
+  "cat": "Jeu 3",
+  "duree": 3.4,
+  "graine": 5,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "cloche",
+     "freq": 392,
+     "resonne": 1.8,
+     "durete": 0.35,
+     "casse": 0.3
+    },
+    "debut": 0,
+    "gain": 0
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 784,
+     "resonne": 0.7,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "debut": 0,
+    "gain": -14
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "cloche",
+     "freq": 392,
+     "resonne": 1.8,
+     "durete": 0.35,
+     "casse": 0.3
+    },
+    "debut": 0.95,
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 784,
+     "resonne": 0.7,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "debut": 0.95,
+    "gain": -17
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4200,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.25,
+     "duree": 2,
+     "taille": 0.7,
+     "sombre": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "cloche",
   "nom": "Cloche du village",
@@ -14,7 +92,7 @@
     "p": {
      "matiere": "metal",
      "freq": 520,
-     "resonne": 1.0,
+     "resonne": 1,
      "durete": 0.6
     },
     "debut": 0,
@@ -47,7 +125,7 @@
     "p": {
      "matiere": "metal",
      "freq": 520,
-     "resonne": 1.0,
+     "resonne": 1,
      "durete": 0.6
     },
     "debut": 0.55,
@@ -80,7 +158,7 @@
     "p": {
      "matiere": "metal",
      "freq": 520,
-     "resonne": 1.0,
+     "resonne": 1,
      "durete": 0.6
     },
     "debut": 1.1,
@@ -120,5 +198,7 @@
     }
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": 0.5
 }

@@ -7,22 +7,26 @@
 import { h } from "../../../../../libs/web/dom.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { stockOf } from "@iso-engine/game/roads.ts";
-import { FlowsPanel } from "../../../../../libs/web/gameUi/flowsPanel.ts";
-import type { Hotbar } from "../../../../../libs/web/gameUi/hotbar.ts";
-import { HotbarView } from "../../../../../libs/web/gameUi/hotbarView.ts";
 import type { Hud, HudHandlers, Tip } from "../../../../../libs/web/gameUi/hud.ts";
 import { PinnedGoal } from "../../../../../libs/web/gameUi/pinned.ts";
 import { ACTIONS, keyName } from "../../../../../libs/web/gameUi/settings.ts";
 import { mapOpen } from "../../../../../libs/web/gameUi/map/mapWindow.ts";
+import type { WindowDef } from "../../../../../libs/web/gameUi/dock/windows.ts";
+import { offeredPlans, openOrders } from "@iso-engine/game/objectives.ts";
+import { TownWindow, type TownTab } from "./town/townWindow.ts";
 import { BagDialog } from "./dialogs/bagDialog.ts";
 import { BuildingDialog } from "./dialogs/buildingDialog.ts";
 import { GrowDialog } from "./dialogs/growDialog.ts";
+import type { GrowBlocks } from "../play/growBlocks.ts";
+import type { GrowChoice } from "../play/growChoice.ts";
 import { QuestDialog } from "./dialogs/questDialog.ts";
-import { picturesStamp, usePictures } from "./buildPictures.ts";
+import { usePictures } from "./buildPictures.ts";
 import { type Card, CardStack } from "./hud/cardStack.ts";
 import { AlertCards } from "./hud/alertCards.ts";
 import { CraftQueue } from "./hud/craftQueue.ts";
 import { DayCard } from "./hud/dayCard.ts";
+import { PeopleCard } from "./hud/peopleCard.ts";
+import { StockCard } from "./hud/stockCard.ts";
 import { AimCard, Messages } from "./hud/messages.ts";
 import { QuestCard } from "./hud/questCard.ts";
 import { icon, type IconName, picture } from "./icons.ts";
@@ -30,16 +34,17 @@ import { HandParams } from "./shell/params.ts";
 import { Strip, type StripDef } from "./shell/strip.ts";
 import { openTabs, TAB_DEFS, Tabs } from "./shell/tabs.ts";
 import { BuildStrip } from "./strips/buildStrip.ts";
-import { bagStrip, knowStrip, groundStrip, mapStrip, type Openers, pathStrip, questStrip, townStrip, viewStrip } from "./strips/otherStrips.ts";
+import { viewStrip } from "./strips/otherStrips.ts";
+import { groundStrip, pathStrip } from "./strips/toolStrips.ts";
 import type { Say, ShellHost, StripView } from "./types.ts";
 import { Frames } from "./windows/frames.ts";
-import { iconOf, type IsoWindows } from "./windows/isoWindows.ts";
+import type { IsoWindows } from "./windows/isoWindows.ts";
 
 /** What the controller calls. */
 export type HudFace = Pick<Hud, keyof Hud>;
 
 /** Where the pieces the controller adds to `root` go: in a column, so that nothing covers anything. */
-const COLUMN: Record<string, "left" | "right" | "top"> = { "jeu-outing": "top", "jeu-rank": "top", "jeu-tuto": "left", "dk-card": "left", "hp-card": "left", "mp-mini": "right" };
+const COLUMN: Record<string, "left" | "right" | "top"> = { "jeu-outing": "top", "jeu-rank": "top", "jeu-tuto": "left", "jeu-visit": "left", "dk-card": "left", "hp-card": "left", "mp-mini": "right" };
 /** The alerts and the slow panels are read again this often (seconds). */
 const SLOW = 0.25;
 const CHEER_MS = 2500;
@@ -52,7 +57,7 @@ const STACK: { id: string; cls: string; name: string; icon: IconName }[] = [
 /** A phone lying down: room for one card. */
 const LOW = "(max-height: 520px)";
 /** Px kept for "Vue du ciel" at the right edge. */
-const SKY_WIDE = 140;
+const SKY_WIDE = 250;
 
 export class IsoHud implements HudFace {
   readonly root = h("div", { class: "i2-hud", hidden: true });
@@ -74,20 +79,26 @@ export class IsoHud implements HudFace {
   private quest: QuestCard;
   private queue: CraftQueue;
   private alerts: AlertCards;
-  private hotbarView: HotbarView;
-  private hotbar: Hotbar | null = null;
+  private people = new PeopleCard(() => this.openTown("habitants"));
+  private stock = new StockCard();
   private bag: BagDialog;
   private building: BuildingDialog;
   private journal: QuestDialog;
   private grow: GrowDialog;
-  private flows: FlowsPanel;
+  private town: TownWindow;
   private pinned = new PinnedGoal();
   private windows: IsoWindows | null = null;
   private tool: string | null = null;
+  /** The bar shown at the bottom, the bar the tool in hand belongs to, and the researches open. */
+  private bar: string | null = null;
+  private held: string | null = null;
+  private research = false;
+  private journalButton = this.side("quest", "quest", "Journal", "journal", () => this.journal.toggle());
+  private bookButton = this.side("book", "book", "Livre", "livre", () => this.windows?.toggle("book"));
+  private books = h("div", { class: "i2-fold i2-books" }, this.journalButton, this.bookButton);
   private state: GameState | null = null;
   private lastT = performance.now();
   private slowT = SLOW;
-  private pictures = 0;
   private found = new Map<string, HTMLElement>();
   private cardStack: CardStack | null = null;
 
@@ -101,28 +112,30 @@ export class IsoHud implements HudFace {
     this.quest = new QuestCard(() => this.journal.toggle());
     this.queue = new CraftQueue(rules, (i) => on.cancel(i));
     this.alerts = new AlertCards(say, (id) => on.goTo(id), (ids) => this.sendPeople(ids));
-    this.flows = new FlowsPanel(rules, say, (r) => this.pinned.pin(r.item, r.name, stockOf(this.state!, rules, r.item)), on);
-    this.hotbarView = new HotbarView(rules, say, { use: (i) => on.slot(i), clear: (i) => on.clearSlot(i) });
-    this.tabs = new Tabs(TAB_DEFS, (id) => this.showStrip(id));
-    const open: Openers = {
-      bag: () => this.togglePanel(),
-      research: () => globalThis.dispatchEvent(new Event("zeoiso-research")),
-      journal: () => this.journal.toggle(),
-      windows: () => (this.windows?.available() ?? []).map((d) => ({ id: d.id, label: d.label, icon: iconOf(d.id), on: this.windows!.isShown(d.id) })),
-      toggle: (id) => this.windows?.toggle(id),
-      help: () => this.toggleHelp(),
-      flows: () => this.toggleFlows(),
-      orders: () => globalThis.dispatchEvent(new Event("zeoiso-orders")),
-    };
-    this.strips = { build: new BuildStrip(), path: pathStrip, ground: groundStrip, bag: bagStrip(open), know: knowStrip(open), quest: questStrip(open), town: townStrip(open), map: mapStrip(open), view: viewStrip(open) };
+    this.town = new TownWindow({
+      say,
+      fixer: on,
+      pin: (item, name) => this.pinned.pin(item, name, stockOf(this.state!, rules, item)),
+      open: (what) => (what === "bag" ? this.togglePanel() : this.journal.toggle()),
+      others: () => this.townOthers(),
+      move: (id) => on.move?.(id),
+      remove: (id) => on.remove?.(id),
+      close: () => void this.frames.close("city"),
+    });
+    this.tabs = new Tabs(TAB_DEFS, (id) => this.toggleTab(id));
+    this.strips = { build: new BuildStrip(), path: pathStrip, ground: groundStrip, view: viewStrip(() => this.toggleHelp()) };
+    this.frames.changed = (id, open) => this.shown(id, open);
+    globalThis.addEventListener("zeoiso-research-shown", (e) => this.shown("research", !!(e as CustomEvent<boolean>).detail));
     this.top.append(this.tabs.root, this.messages.message);
-    this.left.append(this.quest.root);
-    this.right.append(this.day.root, this.alerts.root);
-    this.bottom.append(this.messages.gains, this.queue.root, this.prompt_, this.params.root, h("div", { class: "i2-hotbar iso-skin" }, this.hotbarView.root), this.strip.root);
+    this.bookButton.hidden = true;
+    this.left.append(this.quest.root, this.alerts.root, this.books);
+    this.right.append(this.day.root, this.people.root, this.stock.root);
+    this.bottom.append(this.messages.gains, this.queue.root, this.prompt_, this.params.root, this.strip.root);
     this.root.append(this.left, this.right, this.top, this.bottom, this.frames.root, h("div", { class: "i2-flows iso-skin" }, this.pinned.root), this.aim.tip, this.aim.hold);
     host.append(this.root);
     // the dialogs follow the room the bars leave
     new ResizeObserver(() => (this.frames.fit(), this.tellLow())).observe(this.bottom);
+    globalThis.addEventListener("resize", () => this.tellLow());
     // the page clicks the ground: not through a card
     for (const type of ["pointerdown", "mousedown", "wheel"]) for (const el of [this.top, this.left, this.right, this.bottom]) el.addEventListener(type, (e) => e.target !== el && e.stopPropagation());
   }
@@ -140,11 +153,15 @@ export class IsoHud implements HudFace {
     this.left.append(this.cardStack.root);
   }
 
-  /** How high the bars at the bottom reach at the right edge: the button of the page stands over them. */
+  /** How high the bars at the bottom reach at the right edge (the button of the page stands over them), and under each column. */
   private tellLow(): void {
-    const bars = [...this.bottom.children].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.right > innerWidth - SKY_WIDE);
+    const shown = [...this.bottom.children].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+    const high = (from: number) => Math.round(Math.max(0, ...shown.filter((r) => r.right > from).map((r) => innerHeight - r.top)));
+    document.documentElement.style.setProperty("--i2-under", `${high(this.right.getBoundingClientRect().left)}px`);
+    const edge = this.left.getBoundingClientRect().right;
+    document.documentElement.style.setProperty("--i2-beside", `${Math.round(Math.max(0, ...shown.filter((r) => r.left < edge).map((r) => innerHeight - r.top)))}px`);
     document.documentElement.style.setProperty("--i2-bar", `${Math.round(this.bottom.getBoundingClientRect().height)}px`);
-    document.documentElement.style.setProperty("--i2-low", `${Math.round(bars.length ? innerHeight - Math.min(...bars.map((r) => r.top)) : 0)}px`);
+    document.documentElement.style.setProperty("--i2-low", `${high(innerWidth - SKY_WIDE)}px`);
   }
 
   /** The boxes of the bars and the cards shown, and of the button of the page: no mark over them. */
@@ -158,6 +175,35 @@ export class IsoHud implements HudFace {
     this.windows = windows;
   }
 
+  /** The windows of the page, the town's own in the place of the shared one. */
+  windowDefs(defs: WindowDef[]): WindowDef[] {
+    return defs.map((d) => (d.id === "city" ? this.town.def : d));
+  }
+
+  /** What else the town opens: plans, trains, travel, launch, and the orders of the capsule. */
+  private townOthers(): { id: string; label: string; go(): void }[] {
+    const s = this.state, rules = this.rules;
+    const windows = (this.windows?.available() ?? []).filter((d) => !["city", "book", "map"].includes(d.id))
+      .map((d) => ({ id: d.id, label: d.label, go: () => this.windows!.toggle(d.id) }));
+    const orders = s && (s.order || openOrders(s, rules).length || offeredPlans(s, rules).length);
+    return [...windows, ...(orders ? [{ id: "orders", label: "Commandes", go: () => void globalThis.dispatchEvent(new Event("zeoiso-orders")) }] : [])];
+  }
+
+  /** The window "Ville" on a tab; without one: opens on "Aperçu", or closes. */
+  toggleTown(tab: TownTab = "apercu"): void {
+    if (!this.windows) return;
+    if (!this.windows.isShown("city")) {
+      this.town.tab = tab;
+      this.windows.toggle("city");
+    } else this.windows.toggle("city");
+  }
+
+  openTown(tab: TownTab): void {
+    if (!this.windows) return;
+    if (this.windows.isShown("city")) return this.town.show(tab);
+    this.toggleTown(tab);
+  }
+
   /** The room between the bars, in the window. */
   private room(): { x: number; y: number; w: number; h: number } {
     const gap = 8, tabs = this.tabs.root.getBoundingClientRect(), y = Math.round(tabs.bottom) + gap, bottom = Math.round(this.bottom.getBoundingClientRect().top) - gap;
@@ -169,14 +215,87 @@ export class IsoHud implements HudFace {
     if (!on) this.closeTop();
   }
 
+  // ---------- one thing at a time (the rule: shell/tabs.ts) ----------
+
+  /** The tab whose bar or window is open. */
+  private openNow(): string | null {
+    return TAB_DEFS.find((d) => d.window && (d.window === "research" ? this.research : this.frames.has(d.window)))?.id ?? this.bar;
+  }
+
+  /** A click on a tab, or its key: opens it, or closes it when it is the one open. */
+  toggleTab(id: string): void {
+    if (this.openNow() === id) return this.closeTab();
+    if (id === "bag") return this.bag.open();
+    if (id === "town") return this.toggleTown();
+    if (id === "map") return void this.windows?.toggle("map");
+    // the researches belong to the menus (menus.ts), which say when they show
+    if (id === "know") return void globalThis.dispatchEvent(new Event("zeoiso-research"));
+    this.only(id);
+    this.showStrip(id);
+    if (id === "path" || id === "ground") this.shell.take?.(id);
+  }
+
+  private closeTab(): void {
+    const open = this.openNow(), window = TAB_DEFS.find((d) => d.id === open)?.window;
+    if (window === "research") return void globalThis.dispatchEvent(new Event("zeoiso-research-close"));
+    if (window) return void this.frames.close(window);
+    this.showStrip(null);
+    if (open && this.held === open) this.shell.drop?.();
+  }
+
+  /** Closes what another tab than `id` had opened, and puts its tool away. */
+  private only(id: string): void {
+    if (this.bar && this.bar !== id) this.showStrip(null);
+    for (const d of TAB_DEFS) {
+      if (!d.window || d.id === id) continue;
+      if (d.window !== "research") this.frames.close(d.window);
+      else if (this.research) globalThis.dispatchEvent(new Event("zeoiso-research-close"));
+    }
+    if (this.held && this.held !== id) this.shell.drop?.();
+  }
+
+  /** A dialog or the researches came or went: by a tab, a key, its cross, Escape, the tutorial... */
+  private shown(window: string, open: boolean): void {
+    if (window === "research") this.research = open;
+    const tab = TAB_DEFS.find((d) => d.window === window);
+    if (tab && open) this.only(tab.id);
+    this.light();
+  }
+
+  private light(): void {
+    this.tabs.light(this.openNow());
+    this.journalButton.classList.toggle("on", this.frames.has("quests"));
+    this.bookButton.classList.toggle("on", this.frames.has("book"));
+  }
+
   private showStrip(id: string | null): void {
+    this.bar = id;
     this.strip.show(id ? this.strips[id] : null);
     this.root.classList.toggle("has-strip", !!id);
     if (this.state) this.strip.render(this.view(this.state));
+    this.light();
+  }
+
+  /** The path and ground bars go with their tool: taken another way (pipette...) they open, put away they close. */
+  private follow(): void {
+    const held = this.tool === "path" ? (this.shell.pathKind?.() === "ground" ? "ground" : "path") : this.tool ? "build" : null;
+    if (held === this.held) return;
+    this.held = held;
+    const tooled = this.bar === "path" || this.bar === "ground";
+    if (held === "path" || held === "ground") {
+      if (this.bar === held) return;
+      this.only(held);
+      this.showStrip(held);
+    } else if (tooled) this.showStrip(null);
+  }
+
+  /** A button of the left column, under the quest. */
+  private side(lead: string, name: IconName, label: string, key: string, press: () => void): HTMLButtonElement {
+    return h("button", { type: "button", dataset: { lead }, attrs: { title: `${label} (${keyName(key)})` }, onclick: press }, icon(name), h("span", {}, label));
   }
 
   private view(s: GameState): StripView {
-    return { s, rules: this.rules, say: this.say, on: this.on, shell: this.shell, tool: this.tool };
+    return { s, rules: this.rules, say: this.say, on: this.on, shell: this.shell, tool: this.tool, message: (text) => this.message(text, "bad"), makeTool: () => this.bag.open("tools") };
   }
 
   /** "Envoyer": turns the switched off posts on, as many as there are people free; else shows one. */
@@ -204,7 +323,10 @@ export class IsoHud implements HudFace {
     else this.bag.open();
   }
   toggleBuilds(): void {
-    this.tabs.select(this.tabs.active === "build" ? null : "build");
+    this.toggleTab("build");
+  }
+  togglePaths(): void {
+    this.toggleTab("path");
   }
   toggleJournal(): void {
     this.journal.toggle();
@@ -213,17 +335,18 @@ export class IsoHud implements HudFace {
     this.frames.close("quests");
   }
   toggleFlows(): void {
-    if (this.frames.close("flows")) return;
-    this.flows.toggle(this.state);
-    const frame = this.frames.open("flows", { title: "Production", icon: "chart", width: 460, height: 460, fit: true, onClose: () => this.flows.close() });
-    frame.body.classList.add("iso-skin");
-    frame.body.append(this.flows.root);
+    if (this.town.tab === "production" && this.frames.close("city")) return;
+    this.openTown("production");
   }
   closeFlows(): void {
-    this.frames.close("flows");
+    if (this.town.tab === "production") this.frames.close("city");
   }
   openDepot(id: number): void {
     const p = this.state?.placed.find((q) => q.id === id);
+    if (p?.built && this.rules.builds.find((b) => b.id === p.build)?.townHall) {
+      this.closePanel();
+      return this.openTown("apercu");
+    }
     if (p && this.rules.builds.find((b) => b.id === p.build)?.grows) {
       this.building.close();
       return this.grow.open(id);
@@ -239,6 +362,18 @@ export class IsoHud implements HudFace {
   set growSide(side: (p: { x: number; y: number }) => "left" | "right") {
     this.grow.side = side;
   }
+  set growChoice(choice: GrowChoice) {
+    this.grow.choice = choice;
+  }
+  set growBlocks(blocks: GrowBlocks) {
+    this.grow.blocks = blocks;
+  }
+  /** Units could not be taken down. */
+  cutRefused(id: number, code: string, vars: Record<string, string | number> = {}): void {
+    const text = this.say(code, vars);
+    this.grow.refused(id, text);
+    this.message(text, "bad");
+  }
   growFocus(): { id: number; kind: string | null } | null {
     return this.grow.focus();
   }
@@ -247,12 +382,12 @@ export class IsoHud implements HudFace {
     this.building.close();
     this.grow.close();
   }
-  /** Escape: the dialog in front, else the strip. False when nothing was open. */
+  /** Escape: the dialog in front, else the bar. False when nothing was open. */
   closeTop(): boolean {
     if (this.root.hidden) return this.frames.closeAll(), false;
     if (this.frames.closeTop()) return true;
-    if (!this.tabs.active) return false;
-    this.tabs.select(null);
+    if (!this.bar) return false;
+    this.closeTab();
     return true;
   }
 
@@ -263,7 +398,6 @@ export class IsoHud implements HudFace {
     frame.body.classList.add("i2-keys");
     frame.body.append(
       row("Clic tenu", "Récolter, bâtir, poser"), row("Clic droit", "Retirer"), row("Molette", "Zoom"), row("Échap", "Fermer, pause"),
-      row(`${keyName("case1")} à ${keyName("case9")}`, "Barre rapide"),
       ...ACTIONS.filter((a) => !/^case/.test(a.id)).map((a) => row(keyName(a.id), a.label)),
       ...(this.shell.keys ?? []).map(([key, what]) => row(key, what)));
   }
@@ -278,7 +412,7 @@ export class IsoHud implements HudFace {
   /** A growing building could not take its order, or only a part of it (`units`: what found no room). */
   growRefused(id: number, units?: { kind: string; n: number }[]): void {
     const build = this.state?.placed.find((p) => p.id === id)?.build, kinds = this.rules.builds.find((b) => b.id === build)?.grows?.kinds;
-    const text = units
+    const text = units?.length
       ? `Pas de place pour ${units.map((u) => `${u.n} ${kinds?.find((k) => k.id === u.kind)?.name ?? u.kind}`).join(", ")} : ressources rendues.`
       : "Pas de place pour agrandir : libère du terrain autour. Les ressources sont rendues.";
     this.grow.refused(id, text);
@@ -289,15 +423,12 @@ export class IsoHud implements HudFace {
 
   setTool(tool: string | null): void {
     this.tool = tool;
+    this.follow();
     if (this.state) this.render(this.state);
   }
-  aimTool(tool: string | undefined): void {
-    this.hotbarView.aim(tool);
-  }
-  setHotbar(bar: Hotbar | null): void {
-    this.hotbar = bar;
-    if (this.state) this.hotbarView.render(bar, this.tool, this.state);
-  }
+  /** No quick bar on this screen. */
+  aimTool(): void {}
+  setHotbar(): void {}
   prompt(text: string): void {
     this.prompt_.hidden = !text;
     if (this.prompt_.textContent !== text) this.prompt_.textContent = text;
@@ -333,26 +464,29 @@ export class IsoHud implements HudFace {
     }
     if (!this.cardStack && this.found.size) this.stackCards();
     this.cardStack?.update();
+    // the folded quest has its chip: not two buttons that say the same, "Livre" joins its line
+    const chip = !!this.cardStack?.folded("quest"), line = chip ? this.cardStack!.root : this.books;
+    this.journalButton.hidden = chip;
+    if (!line.contains(this.bookButton)) line.append(this.bookButton);
     const now = performance.now(), dt = Math.min(1, (now - this.lastT) / 1000);
     this.lastT = now;
     this.slowT += dt;
     this.queue.update(s);
+    this.follow();
     this.strip.render(this.view(s));
     this.params.render();
-    if (this.pictures !== picturesStamp()) {
-      this.pictures = picturesStamp();
-      this.hotbarView.refresh();
-    }
-    this.hotbarView.render(this.hotbar, this.tool, s);
     this.bag.render(s);
     this.building.render(s);
     this.grow.render(s);
-    this.flows.update(dt, s);
     if (this.slowT < SLOW) return;
     this.slowT = 0;
     this.tabs.update(openTabs(s, this.rules, mapOpen(s, this.rules)));
+    this.people.update(s);
+    this.stock.update(s, this.rules);
     this.alerts.update(s, this.rules);
     this.quest.update(s, this.rules);
+    this.bookButton.hidden = !this.windows?.available().some((d) => d.id === "book");
+    this.books.hidden = chip || (this.journalButton.hidden && this.bookButton.hidden);
     this.journal.render(s);
     this.pinned.update((item) => stockOf(s, this.rules, item));
   }

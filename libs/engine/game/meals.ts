@@ -15,7 +15,7 @@ import { amountOf, fedEffect, nearestOf, takeFrom } from "./walking.ts";
 import type { Placed } from "./types.ts";
 
 /** Pieces of `item` kept for work: what the linked workshops still want at their input, and what the launch pad lacks. */
-function reserved(c: Ctx, item: string, depots: Placed[]): number {
+export function reserved(c: Ctx, item: string, depots: Placed[]): number {
   const holding = depots.filter((d) => amountOf(d.store, item) > 0);
   if (!holding.length) return 0;
   let n = 0;
@@ -36,7 +36,8 @@ export function stepMeal(c: Ctx) {
   if (!f || (s.fedUntil ?? 0) > s.time || !s.citizens.length) return;
   const depots = s.placed.filter((p) => p.built && buildOf(rules, p.build)?.role === "depot");
   const stock = (item: string) => depots.reduce((n, p) => n + amountOf(p.store, item), 0);
-  const need = mealSize(s, rules);
+  // what people ate by themselves since the last one counts (dailyLife.ts)
+  const need = Math.max(0, mealSize(s, rules) - (s.lunches ?? 0));
   const foods = [f.item, ...(rules.settings.foods ?? []).filter((id) => id !== f.item)];
   const all = foods.map((item) => ({ item, n: stock(item) })).filter((x) => x.n > 0);
   if (all.reduce((n, x) => n + x.n, 0) < need) return;
@@ -63,5 +64,9 @@ export function stepMeal(c: Ctx) {
   }
   if (famine) s.famine = true;
   else delete s.famine;
+  if (s.lunches) {
+    s.lunches = Math.max(0, s.lunches - mealSize(s, rules));
+    if (!s.lunches) delete s.lunches;
+  }
   s.fedUntil = s.time + rules.settings.mealSeconds;
 }

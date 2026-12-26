@@ -1,37 +1,61 @@
 {
  "level": "ambient",
- "variants": 3,
+ "variants": 5,
  "vary": true,
- "gain": -3,
+ "rate": 16000,
  "recipe": {
   "format": 1,
   "id": "animal",
-  "nom": "Une bête du troupeau",
-  "cat": "Jeu 2",
-  "duree": 1.4,
+  "nom": "Bêtes au pré",
+  "cat": "Jeu 3",
+  "duree": 1.9,
   "graine": 11,
   "couches": [
    {
     "gen": "gorge",
     "p": {
-     "freq": 135,
-     "voyelle": "o",
+     "freq": 150,
+     "voyelle": "u",
      "vers": "a",
-     "taille": 0.6,
+     "taille": 0.65,
      "souffle": 0.2,
-     "rauque": 0.45,
-     "glisse": -4
+     "rauque": 0.3,
+     "glisse": -3
     },
-    "dec": 0.4
+    "att": 0.12,
+    "duree": 0.95,
+    "fin": 0.4
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 420,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "att": 0.1,
+    "dec": 0.4,
+    "gain": -14
    }
   ],
   "fx": [
    {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 1500,
+     "q": 0.6
+    }
+   },
+   {
     "fx": "espace",
     "p": {
-     "dose": 0.35,
-     "duree": 1.5,
-     "taille": 0.8,
+     "dose": 0.4,
+     "duree": 1.6,
+     "taille": 0.85,
      "sombre": 0.6
     }
    }
@@ -70,5 +94,8 @@
     }
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": -3.5,
+ "beforeGain": -3
 }

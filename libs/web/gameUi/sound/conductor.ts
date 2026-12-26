@@ -1,12 +1,13 @@
 /**
  * When the music plays. It is rare: one piece, then 45 to 120 seconds with the ambience alone.
- * `tick` is called every 25 ms with the audio clock and gives each note up to 100 ms before its time.
+ * `tick` is called four times a second with the audio clock and gives each note a little before its time.
  * No timer and no WebAudio here: the caller gives the clock and the random numbers.
  */
 import { arrange, launchPiece, type Note, type Piece } from "./arrange.ts";
 
-export const TICK_MS = 25;
-export const AHEAD = 0.1;
+export const TICK_MS = 250;
+/** More than two ticks: a late timer never leaves a hole. */
+export const AHEAD = 0.6;
 /** The first piece comes soon after entering the world. */
 export const FIRST_WAIT = 8;
 export const SILENCE = { min: 45, max: 120 };
@@ -26,6 +27,9 @@ export class Conductor {
   /** Recorded pieces by age (iso-config/game-music/): played instead of the written ones. */
   recorded: Readonly<Record<string, string>> = {};
   track: Track | null = null;
+  /** Starts a piece of the Sound Workshop for this age; false: there is none, the written notes are played. */
+  workshop: ((age: number, night: boolean, ended: (failed?: boolean) => void) => boolean) | null = null;
+  private broken = false;
 
   constructor(
     private random: () => number = Math.random,
@@ -54,8 +58,8 @@ export class Conductor {
       this.waitUntil ??= now + FIRST_WAIT;
       if (now + AHEAD < this.waitUntil) return;
       const url = this.recorded[String(this.age)];
-      if (url && this.track) this.record(url);
-      else this.begin(this.write(this.age, this.night, this.random), this.waitUntil);
+      if (url && this.track) this.outside((ended) => this.track!(url, ended));
+      else if (!this.workshop || this.broken || !this.outside((ended) => this.workshop!(this.age, this.night, ended))) this.begin(this.write(this.age, this.night, this.random), this.waitUntil);
     }
     const piece = this.piece!, notes = piece.notes;
     while (this.index < notes.length && this.start + notes[this.index].t < now + AHEAD) {
@@ -68,13 +72,15 @@ export class Conductor {
     }
   }
 
-  /** A recorded piece: no note, and its end is told by the player of it. */
-  private record(url: string): void {
+  /** A piece played elsewhere: no note here, and its end is told by the player of it. `failed`: the written notes next time. */
+  private outside(play: (ended: (failed?: boolean) => void) => boolean | void): boolean {
     const piece = { notes: [], length: Infinity };
-    this.begin(piece, this.waitUntil!);
-    this.track!(url, () => {
+    const started = play((failed) => {
+      this.broken ||= !!failed;
       if (this.piece === piece) piece.length = 0;
     });
+    if (started !== false) this.begin(piece, this.waitUntil!);
+    return started !== false;
   }
 
   private begin(piece: Piece, at: number): void {

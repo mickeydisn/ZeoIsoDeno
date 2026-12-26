@@ -4,6 +4,39 @@
  "recipe": {
   "format": 1,
   "id": "decompte",
+  "nom": "Compte à rebours",
+  "cat": "Jeu 3",
+  "duree": 0.6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "tintement",
+    "p": {
+     "freq": 587,
+     "verre": 0.05,
+     "tenue": 0.7,
+     "mou": 0.5,
+     "bat": 1
+    },
+    "debut": 0,
+    "gain": 0
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 290,
+     "resonne": 0.3,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "gain": -9
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "decompte",
   "nom": "Décompte",
   "cat": "ZeoIso",
   "duree": 0.35,
@@ -30,5 +63,7 @@
     "gain": -8
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": -1.5
 }

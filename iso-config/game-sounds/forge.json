@@ -1,7 +1,91 @@
 {
  "level": "machine",
- "variants": 3,
+ "variants": 4,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "marteau-forge",
+  "nom": "Marteau de forge",
+  "cat": "Jeu 3",
+  "duree": 1.8,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 560,
+     "resonne": 0.8,
+     "durete": 0.5,
+     "casse": 0.3
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 1180,
+     "resonne": 0.4,
+     "durete": 0.45,
+     "casse": 0.3
+    },
+    "gain": -9
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 220,
+     "resonne": 0.6,
+     "durete": 0.4,
+     "casse": 0.3
+    },
+    "gain": -3
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 120,
+     "poids": 0.2,
+     "claque": 0.3,
+     "corps": 700,
+     "chute": 1
+    },
+    "gain": -9
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 560,
+     "resonne": 0.35,
+     "durete": 0.35,
+     "casse": 0.3
+    },
+    "debut": 0.19,
+    "gain": -13
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 110,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "marteau-forge",
   "nom": "Marteau de forge",
@@ -50,5 +134,7 @@
     }
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": 1.5
 }

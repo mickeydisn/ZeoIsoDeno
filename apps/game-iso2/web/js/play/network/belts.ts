@@ -63,8 +63,8 @@ export class BeltGoods {
   private sent = -1;
   private last = "";
 
-  /** The goods to send, or null when what the worker has is still right. */
-  update(s: GameState, now: number): SceneItems | null {
+  /** The goods to send, or null when what the worker has is still right. `now` is real (ms), the game goes `speed` times as fast. */
+  update(s: GameState, now: number, speed = 1): SceneItems | null {
     const belts = s.belts ?? [];
     if (this.sent >= 0 && now - this.sent < SEND * 1000) return null;
     const signature = belts.map((b) => b.line?.map((p) => `${p[0]}${p[1].toFixed(2)}`).join() ?? "").join("|");
@@ -78,7 +78,7 @@ export class BeltGoods {
       const before = this.read.get(belt.tiles[0]), jammed = before === text || before === "still";
       const stands = jammed && line.length > 0 && (before === "still" || before === text);
       this.read.set(belt.tiles[0], stands ? "still" : text);
-      const under = new Set(belt.under ?? []), pace = stands ? 0 : PACE[kind];
+      const under = new Set(belt.under ?? []), pace = stands ? 0 : PACE[kind] * speed;
       for (const [item, pos] of line) {
         const u = pos - 0.5;
         if (under.has(belt.tiles[Math.max(0, Math.round(u))])) continue;

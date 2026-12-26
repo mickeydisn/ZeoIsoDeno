@@ -11,21 +11,28 @@
  *
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
-import { convertFilters, roomFor as storeRoom, takes } from "./stacks.ts";
-import { addTo } from "./walking.ts";
+import { clearGround, siteRefused } from "./clearing.ts";
+import { ageWhy, convertFilters, roomFor as storeRoom, takes } from "./stacks.ts";
+import { addTo, dismiss } from "./walking.ts";
 import { intakeOf } from "./tableWork.ts";
 import { giveBack, keepGrade } from "./grade.ts";
 import { ground, groundBack } from "./terraform.ts";
-import { baseCells, growDeposit, growOrder, grown, growSpent, newGrow, stepGrow } from "./growing.ts";
+import { baseCells, growDeposit, growOrder, grown, newGrow, shareHands, stepGrow } from "./growing.ts";
+import { growRemove } from "./growRemove.ts";
+import { sendAway } from "./homes.ts";
+import { convertGrown } from "./growRedo.ts";
 import { shoreTiles } from "./quarters.ts";
 import { kindOf, stockOf } from "./roads.ts";
 import { skillOf, takeSkill } from "./skills.ts";
 // life systems
 import { deletePlan, type LayHooks, savePlan, usePlan, usePrefab } from "./blueprint.ts";
 import { payFromBag } from "./builders.ts";
+import { bringRise, cancelRise, orderRise } from "./rise.ts";
 import { difficultyOf, scaleCost } from "./difficulty.ts";
 import { stepMilestones } from "./milestones.ts";
 import { rulesOn } from "./planets.ts";
+import { firesOf, isFire } from "./arrivals.ts";
+import { dismantleWhy, refundOf, stow, withParts } from "./takeDown.ts";
 import { stepMeal } from "./meals.ts";
 import { stepNeeds } from "./needs.ts";
 import { stepGrowth } from "./growth.ts";
@@ -49,10 +56,10 @@ import { workingCount } from "./workshops.ts";
 import { supplyAround } from "./supply.ts";
 import { made, prune, unused, used } from "./stats.ts";
 import { extractorOf } from "./levels.ts";
-import { applyConf, crewOf, isOff, placesOf, pruneFlow, sharedRoom, wantedOf } from "./conf.ts";
+import { applyConf, crewOf, isOff, placesOf, pruneFlow, usualOf, wantedOf } from "./conf.ts";
 import { takesHands } from "./handHelp.ts";
-import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
-import { amountOf, fedEffect, fedFactor, release } from "./walking.ts";
+import { bestCrew, bestDepotAny, callCrew, takeJob } from "./jobs.ts";
+import { amountOf, bedsOf, fedEffect, fedFactor, release } from "./walking.ts";
 // machines
 import { stepBelts } from "./belts.ts";
 import { stepArms } from "./arms.ts";
@@ -65,6 +72,7 @@ import { paths } from "./paths.ts";
 import { embark, land } from "./sailing.ts";
 import { railAction } from "./trainActions.ts";
 import { stepTrains } from "./trains.ts";
+import { moveMonument, nearOk, nearsOf } from "./move.ts";
 import { closeViaduct, spanned, standing, stepViaducts } from "./viaduct.ts";
 import { learn, research, restudy, stepResearch, stopResearch, study, unstudy } from "./research.ts";
 import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts";
@@ -200,6 +208,7 @@ export function reduce(
   // time changes little of the state: a tick copies only that (see clone.ts); the other actions copy everything
   const c: Ctx = { s: action.type === "tick" && TICK_CLONE.fast ? cloneForTick(state) : structuredClone(state), rules: rulesOn(rules, state.planet), events: [], view: withFarm(view, state) };
   convertFilters(c.s, c.rules); // an older save
+  convertGrown(c.s, c.rules);
   const memory = ROUTE_MEMORY.get(state.paths);
   if (memory && memory.placed === state.placed) [c.routes, c.graph] = [memory.routes, memory.graph];
   try {
@@ -242,22 +251,32 @@ function handle(c: Ctx, a: Action) {
       return cancel(c, a.index);
     case "place":
       return place(c, a);
+    case "moveMonument":
+      return moveMonument(c, a);
     case "levelUp":
       return levelUp(c, a.id);
     case "levelUpAll":
       return levelUpAll(c, a.build);
     case "equip":
       return equip(c, a.id);
+    case "riseBring":
+      return bringRise(c, a.id);
+    case "riseCancel":
+      return cancelRise(c, a.id);
     case "work":
       return work(c, a.id, a.dt);
     case "dismantle":
-      return dismantle(c, a.id, a.earth);
+      return dismantle(c, a);
     case "path":
       return paths(c, a.tiles, a.on, a.kind, a.earth, a.high);
     case "growOrder":
       return growOrder(c, a.id, a.units);
     case "grown":
       return grown(c, a.id, a.answer);
+    case "growRemove":
+      return growRemove(c, a.id, a.units);
+    case "sendAway":
+      return sendAway(c, a.id, a.kind, a.n);
     case "ground":
       return ground(c, a.tool, a.tiles, a.level, a.coat);
     case "groundBack":
@@ -280,6 +299,11 @@ function handle(c: Ctx, a: Action) {
       return configure(c, a.id, a.set);
     case "assign":
       return assign(c, a.citizen, a.post);
+    case "bestCrew": {
+      const p = placedOf(c.s, a.id);
+      if (!p?.built || !bestCrew(c, p)) throw new Refusal("no_better_crew");
+      return;
+    }
     case "free":
       return free(c, a.citizen);
     case "deposit":
@@ -440,7 +464,7 @@ function takePlant(c: Ctx, a: { x: number; y: number }, rule: HarvestRule, total
 
 // ---------- tools of the posts ----------
 
-/** Gives a post a spare set of the player's best tool of its family: paid like the tool, from the bag then the reserves. */
+/** Orders for a post a spare set of the player's best tool of its family: paid like the tool, brought if lacking (rise.ts). */
 function equip(c: Ctx, id: number) {
   const { s, rules } = c;
   const p = placedOf(s, id);
@@ -448,12 +472,7 @@ function equip(c: Ctx, id: number) {
   const tool = postOffer(s, rules, p);
   const bill = rules.recipes.find((r) => r.out.id === tool?.id)?.in;
   if (!tool || !bill) throw new Refusal("no_gear");
-  for (const st of bill) {
-    const have = stockOf(s, rules, st.id);
-    if (have < st.n) throw new Refusal("not_enough", { item: nameOf(rules, st.id), need: st.n, have });
-  }
-  for (const st of bill) spend(c, st.id, st.n);
-  p.gear = tool.id;
+  orderRise(c, p, { kind: "equip", tool: tool.id }, bill);
 }
 
 // ---------- craft ----------
@@ -603,7 +622,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
   for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
   if (!cells.every((p) => revealed(s, rules, p.x, p.y))) throw new Refusal("in_fog");
   if (cells.some((p) => taken.has(tileKey(p.x, p.y)) || s.paths[tileKey(p.x, p.y)])) throw new Refusal("ground_taken");
-  const blocked = c.view?.blocked?.(c.view ? standing(rules, def.id, cells, c.view) : cells);
+  const blocked = siteRefused(c.view, c.view ? standing(rules, def.id, cells, c.view) : cells);
   if (blocked) throw new Refusal(blocked);
   // a page that grades its land: the building gets a flat plot, or the place is refused
   const plot = c.view?.plot?.(cells, s, a.r);
@@ -622,6 +641,8 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
     }
     if (!c.view.water([...ring.values()]).length) throw new Refusal("need_water", { build: def.name });
   }
+  // what grew there is gone: a post does not count what it stands on
+  clearGround(s, c.view, cells);
   let supply: number | null = null;
   if (def.extractor && c.view?.near) {
     const ex = def.extractor;
@@ -632,18 +653,18 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
   if (def.near) {
     // a monument goes near the camp: a built `near.of` within the radius
     const spot = centerOf({ x: a.x, y: a.y, cells } as Placed);
-    const ok = s.placed.some((q) => q.built && q.build === def.near!.of && Math.hypot(centerOf(q).x - spot.x, centerOf(q).y - spot.y) <= def.near!.radius);
-    if (!ok) throw new Refusal("near_camp", { build: def.name, of: buildOf(rules, def.near.of)?.name ?? def.near.of, n: def.near.radius });
+    if (!nearOk(s, rules, def, spot)) throw new Refusal("near_camp", { build: def.name, of: nearsOf(s, rules, def).name, n: def.near.radius });
   }
   // a monument in stages pays only its first stage now
   const factor = difficultyOf(s, rules).cost;
   const first = scaleCost(def.stages?.length ? def.stages[0].cost : def.cost, factor);
-  const miss = a.plan ? null : missing(s.inventory, first); // a ghost is paid by deliveries
-  if (miss) throw new Refusal("not_enough", { item: nameOf(rules, miss.id), need: miss.need, have: miss.have });
-  if (!a.plan) {
-    s.inventory = pay(s.inventory, first)!;
-    for (const st of first) used(c, st.id, st.n);
+  // a plan is paid by deliveries alone; else the bag gives what it has and the rest is brought (builders.ts)
+  const paid = a.plan ? [] : first.map((st) => ({ id: st.id, n: Math.min(st.n, count(s.inventory, st.id)) })).filter((st) => st.n > 0);
+  if (paid.length) {
+    s.inventory = pay(s.inventory, paid)!;
+    for (const st of paid) used(c, st.id, st.n);
   }
+  const owed = first.map((st) => ({ id: st.id, n: st.n - (paid.find((x) => x.id === st.id)?.n ?? 0) })).filter((st) => st.n > 0);
   const p: Placed = {
     id: s.nextId++,
     build: def.id,
@@ -661,7 +682,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
     supply,
     ...(def.stages?.length ? { stage: 1 } : {}),
     ...(factor !== 1 ? { costFactor: factor } : {}),
-    ...(a.plan && first.some((st) => st.n > 0) ? { due: first } : {}),
+    ...(owed.length ? { due: owed } : {}),
   };
   if (def.houses && c.view?.water?.(shoreTiles(cells[0] ?? a)).length) p.shore = true;
   const over = c.view && spanned(rules, def.id, cells, s, c.view);
@@ -771,12 +792,6 @@ function configure(c: Ctx, id: number, set: BuildConfSet) {
   const { s, rules } = c;
   const p = placedOf(s, id);
   if (!p) throw new Refusal("unknown");
-  // the parts of a growing building share its people: the numbers given may not pass them
-  if (p.part && typeof set?.crew === "number") {
-    const given = s.placed.filter((q) => q.id !== p.id && q.part?.of === p.part!.of && !isOff(q)).reduce((n, q) => n + (q.conf?.crew ?? 0), 0);
-    const left = Math.max(0, (p.part.crew ?? 1) - given);
-    if (set.crew > left) throw new Refusal("crew_too_big", { build: buildOf(rules, p.build)?.name ?? "", n: left });
-  }
   const before = buildOf(rules, p.build);
   for (const id of Array.isArray(set?.recipes) ? set.recipes : []) {
     const r = recipeOf(rules, id), needs = r?.needs;
@@ -784,6 +799,11 @@ function configure(c: Ctx, id: number, set: BuildConfSet) {
   }
   const no = applyConf(rules, p, set);
   if (no) throw new Refusal(no.code, no.vars);
+  // all the beds open is the same as no limit
+  if (p.conf?.beds !== undefined && p.conf.beds >= bedsOf(s, rules, p, true)) {
+    delete p.conf.beds;
+    if (!Object.keys(p.conf).length) delete p.conf;
+  }
   // a table part whose recipes change: a batch of a recipe unticked goes back to the input, and what no ticked
   // recipe needs goes back to the player (what was made stays for the porters)
   if (before?.tableOf && set.recipes !== undefined) {
@@ -797,10 +817,17 @@ function configure(c: Ctx, id: number, set: BuildConfSet) {
     delete p.enough;
     delete p.stopped;
   }
+  if (set.crew !== undefined) shareOf(c, p);
   if (isOff(p)) {
     for (const z of s.citizens) if (z.job === p.id) release(c, z);
   } else if (set.crew !== undefined) adjustCrew(c, p);
   c.events.push({ type: "configured", id });
+}
+
+/** The crew of a workshop in a growing building changed: the places of the halls go round. */
+function shareOf(c: Ctx, p: Placed) {
+  const of = p.part && placedOf(c.s, p.part.of);
+  if (of) shareHands(c, of);
 }
 
 /**
@@ -813,30 +840,10 @@ function adjustCrew(c: Ctx, p: Placed) {
   if (!def) return;
   const want = wantedOf(def, p);
   const crew = crewOf(c.s, p).filter((z) => !z.quit);
-  if (crew.length > want) {
-    const order = [...crew].sort((a, b) => Number(!!a.pinned) - Number(!!b.pinned) || (b.since ?? 0) - (a.since ?? 0) || b.id - a.id);
-    for (const z of order.slice(0, crew.length - want)) {
-      if (z.carry && z.carry.n > 0) z.quit = true;
-      else release(c, z);
-    }
-  } else if (crew.length < want) {
+  if (crew.length > want) dismiss(c, p, want);
+  else if (crew.length < want) {
     for (const z of crewOf(c.s, p)) delete z.quit; // one that was leaving stays: the crew grew again
-    if (p.part) lendCrew(c, p, want - crew.length);
     callCrew(c, p);
-  }
-}
-
-/** A part asks for `more` people and its building has none free: the parts without a number give theirs. */
-function lendCrew(c: Ctx, p: Placed, more: number) {
-  let need = more - sharedRoom(c.s, p);
-  for (const q of c.s.placed) {
-    if (need <= 0) return;
-    if (q.id === p.id || q.part?.of !== p.part!.of || q.conf?.crew !== undefined) continue;
-    for (const z of crewOf(c.s, q).filter((z) => !z.pinned).slice(0, need)) {
-      if (z.carry && z.carry.n > 0) z.quit = true;
-      else release(c, z);
-      need--;
-    }
   }
 }
 
@@ -849,9 +856,6 @@ function assign(c: Ctx, id: number, postId: number) {
   if (!cit || !post || !def || !post.built || placesOf(def, post) < 1 || isOff(post)) throw new Refusal("unknown");
   const crew = crewOf(s, post).filter((z) => z !== cit);
   if (crew.length >= placesOf(def, post)) throw new Refusal("post_full", { build: def.name, n: placesOf(def, post) });
-  // one already at work in another part of the same building moves: it takes no new place
-  const moves = cit.job !== null && post.part !== undefined && placedOf(s, cit.job)?.part?.of === post.part.of;
-  if (cit.job !== post.id && !moves && sharedRoom(s, post) <= 0) throw new Refusal("post_full", { build: def.name, n: post.part!.crew ?? 1 });
   if (!route(s, cit.home, post.id, rules, c.view)) throw new Refusal("no_path_home", { build: def.name });
   if (cit.job !== null && cit.job !== post.id) release(c, cit);
   if (cit.job !== post.id) {
@@ -862,11 +866,12 @@ function assign(c: Ctx, id: number, postId: number) {
   cit.pinned = true;
   // one more person is wanted here now (the crew the player asked for may be smaller)
   if (crewOf(s, post).length > wantedOf(def, post)) {
-    const normal = def.role === "relay" || post.part ? placesOf(def, post) : Math.min(1, placesOf(def, post));
+    const normal = usualOf(def, post);
     const crewNow = crewOf(s, post).length;
     if (crewNow === normal) delete post.conf?.crew;
     else (post.conf ??= {}).crew = crewNow;
     if (post.conf && !Object.keys(post.conf).length) delete post.conf;
+    shareOf(c, post);
   }
   c.events.push({ type: "assigned", citizen: id, post: postId });
 }
@@ -880,30 +885,28 @@ function free(c: Ctx, id: number) {
 }
 
 /** Takes a building back, whole or not: what it cost and what it holds go to the bag, or nothing changes. */
-function dismantle(c: Ctx, id: number, earth?: [number, number, number | null][]) {
+function dismantle(c: Ctx, { id, earth, remote, lose }: Extract<Action, { type: "dismantle" }>) {
   const { s, rules } = c;
   const p = placedOf(s, id);
   const def = p && buildOf(rules, p.build);
-  if (!p || !def || def.salvage) throw new Refusal("unknown"); // a wreck is searched, not taken back
-  if (p.part) throw new Refusal("part_of", { name: buildOf(rules, placedOf(s, p.part.of)?.build ?? "")?.name ?? "" });
-  if (s.player && reachTo(p, s.player) > rules.settings.placeReach) throw new Refusal("far", { n: rules.settings.placeReach });
-  if (p.built && def.ageUp !== undefined) throw new Refusal("keep_totem", { build: def.name });
-  if (s.citizens.some((z) => z.home === id)) throw new Refusal("lived_in", { build: def.name });
-  // a monument in stages gives back only the stages already paid
-  const paid = def.stages?.length && p.stage !== undefined ? def.stages.slice(0, p.stage).flatMap((x) => x.cost) : def.cost;
-  // (a ghost gives back only the pieces that were brought)
-  const back = scaleCost(paid, p.costFactor).map((st) => {
-    const owed = p.due?.find((x) => x.id === st.id)?.n ?? 0;
-    return { id: st.id, n: st.n - owed };
-  });
-  // the parts of a growing building go with it, with what they hold
-  const parts = s.placed.filter((q) => q.part?.of === p.id);
-  for (const st of [...back, ...growSpent(rules, p), ...[p, ...parts].flatMap((q) => [...q.store, ...q.input])]) if (st.n > 0) give(c, st.id, st.n);
+  if (!p || !def) throw new Refusal("unknown");
+  const no = dismantleWhy(s, rules, p, { remote, lose });
+  if (no) throw new Refusal(no.code, no.vars);
+  // the parts of a growing building go with it, with what they hold; the bag takes it all, then the reserves
+  const parts = withParts(s, p), back = refundOf(s, rules, p), put = stow(s, rules, p);
+  s.inventory = put.inventory;
+  for (const d of put.stores) placedOf(s, d.id)!.store = d.store;
+  for (const st of back) {
+    const n = st.n - (put.lost.find((x) => x.id === st.id)?.n ?? 0);
+    if (n > 0) c.events.push({ type: "gain", item: st.id, n });
+  }
+  const fire = p.built && isFire(def);
   closeViaduct(s, p);
-  s.placed = s.placed.filter((q) => q !== p && !parts.includes(q)); // its worker sees that the post is gone and walks home
+  s.placed = s.placed.filter((q) => !parts.includes(q)); // its worker sees that the post is gone and walks home
   // the ground stays flat, unless the placing is being undone
   if (earth?.every(([x, y]) => finite(x, y))) giveBack(s, earth);
   c.events.push({ type: "dismantled", id, build: p.build });
+  if (fire && !firesOf(s, rules).length) c.events.push({ type: "lastFire" });
 }
 
 // ---------- depot ----------
@@ -948,6 +951,8 @@ function deposit(c: Ctx, id: number, item: string, n: number) {
     space = Math.max(0, rules.settings.fuelCap - amountOf(p.input, item));
   } else if (def.role === "launchpad") space = padRoom(rules, p, item);
   else if (def.role === "depot") {
+    const aged = ageWhy(rules, [p], item);
+    if (aged) throw new Refusal(aged.code, aged.vars);
     if (!takes(rules, p, item)) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
     space = storeRoom(rules, p, item);
   } else space = depotRoom(p, def);

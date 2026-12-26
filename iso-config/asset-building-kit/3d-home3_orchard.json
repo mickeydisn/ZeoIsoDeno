@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing homes, age 3: orchard3",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-home3_orchard_wall_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home3_orchard_wall_1_0", "keyR": 0, "h": 0 }] },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-home3_orchard_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-home3_orchard_wall_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-home3_orchard_door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-home3_orchard_door_0_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "home3_orchard" }
+}

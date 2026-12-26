@@ -77,5 +77,5 @@ export function groundOfCells(cells: Point[], corner: (x: number, y: number) => 
 export function refusal(ground: { slope: number; dry: boolean } | null, cells: Point[], rock: (x: number, y: number) => boolean): string | null {
   if (!ground || !ground.dry) return "water_here";
   if (ground.slope > MAX_SLOPE) return "too_steep";
-  return cells.some((c) => rock(c.x, c.y)) ? "plant_in_way" : null; // a tree is felled by the building, a rock is not
+  return cells.some((c) => rock(c.x, c.y)) ? "plant_in_way" : null; // for a path; a building destroys it (game/clearing.ts)
 }

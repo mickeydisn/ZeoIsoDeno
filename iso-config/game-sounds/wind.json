@@ -1,7 +1,78 @@
 {
  "level": "ambient",
- "variants": 1,
+ "stereo": true,
+ "rate": 16000,
  "recipe": {
+  "format": 1,
+  "id": "vent-plaine",
+  "nom": "Le vent",
+  "cat": "Jeu 3",
+  "duree": 17,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "vent",
+    "p": {
+     "freq": 420,
+     "force": 0.45,
+     "rafales": 0.13,
+     "siffle": 0.02
+    },
+    "pan": -0.5
+   },
+   {
+    "gen": "vent",
+    "p": {
+     "freq": 640,
+     "force": 0.4,
+     "rafales": 0.21,
+     "siffle": 0.01
+    },
+    "pan": 0.6,
+    "gain": -3
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 380,
+     "q": 0.6,
+     "balaye": 0,
+     "largeur": 1
+    },
+    "gain": -14
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 95,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 3200,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "vague",
+    "p": {
+     "cible": "volume",
+     "periode": 8.5,
+     "force": 0.35
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "vent-plaine",
   "nom": "Vent de plaine",
@@ -18,5 +89,7 @@
    }
   ],
   "boucle": true
- }
+ },
+ "round": 3,
+ "gain": -4
 }

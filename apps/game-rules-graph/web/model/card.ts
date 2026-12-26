@@ -105,6 +105,7 @@ const TITLES: Record<string, [string, string]> = {
   "build.planet": ["On the planet", "Buildings there"],
   "unlock.cost": ["Research cost", "Spent on research"],
   "unlock.needs": ["Prerequisites", "Leads to"],
+  "unlock.group": ["In its group (optional)", "Optional part of"],
   "unlock.needsBuilds": ["Needs these buildings", "Needed by the research"],
   "unlock.effects.builds": ["Unlocks buildings", "Unlocked by"],
   "unlock.effects.ores": ["Unlocks ores", "Unlocked by"],
@@ -282,7 +283,7 @@ function facts(src: CardSource, n: GraphNode, game: Obj): Card["facts"] {
       add("Building time", has("seconds") && seconds(e.seconds as number));
       add("Workers", has("places") && plural(e.places, "place"));
       add("Carriers", has("porters") && plural(e.porters, "carrier"));
-      add("Houses", has("houses") && plural(e.houses, "citizen"));
+      add("Houses", has("houses") && `${plural(e.houses, String(e.dweller ?? "villager"))}, home of age ${num(e.dwellerAge ?? e.age ?? 1)}`);
       add("Stores", has("capacity") && plural(e.capacity, "piece"));
       add("Limit", has("max") && `at most ${num(e.max)}`);
       add("Appeal", has("appeal") && `+${num(e.appeal)} % (new citizens come sooner)`);
@@ -334,6 +335,7 @@ function facts(src: CardSource, n: GraphNode, game: Obj): Card["facts"] {
     }
     case "unlock":
       add("Research time", has("seconds") && seconds(e.seconds as number));
+      add("Of the needed buildings", e.needsAny === true && "any one is enough (all the prerequisites are needed)");
       add("From age", has("age") && num(e.age));
       add("Given by itself", obj(e.auto) && conditionText(e.auto, name));
       {

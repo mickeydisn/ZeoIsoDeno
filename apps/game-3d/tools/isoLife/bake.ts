@@ -10,6 +10,7 @@ import { GROUND_CELL, GROUND_GROUP, groundImages } from "@iso-engine/asset/isoLi
 import { NATURE, NATURE_GROUP } from "@iso-engine/asset/isoLife/nature.ts";
 import { ASTRONAUT, astronautAnims, PERSON_CELL, tradeAnims, TRADES } from "@iso-engine/asset/isoLife/people.ts";
 import { type Cell, lifeGroup, lifeSheet, renderCell } from "@iso-engine/asset/isoLife/sheet.ts";
+import { pathEndImages } from "@iso-engine/asset/isoLife/pathEnds.ts";
 import { beltImages, pathImages, railImages } from "@iso-engine/asset/isoLife/track.ts";
 import { RAMP_CELL, rampImages, SIDE_CELL, sideImages } from "@iso-engine/asset/isoLife/relief.ts";
 import { climbImages } from "@iso-engine/asset/isoLife/climbs.ts";
@@ -121,6 +122,7 @@ export const FAMILIES: Record<string, () => Promise<number>> = {
   },
   ground: rows(GROUND_GROUP, GROUND_CELL, groundImages),
   paths: rows("life_paths", GROUND_CELL, pathImages),
+  pathEnds: rows("life_path_ends", GROUND_CELL, pathEndImages),
   rails: rows("life_rails", GROUND_CELL, railImages),
   belts: rows("life_belts", GROUND_CELL, beltImages),
   // hung below their tile: the cell has its room under the centre

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "storeway",
+  "style": "lowpoly",
+  "description": "Age 3 growing storage: the ways, their edge in the grass",
+  "palette": {},
+  "params": {
+    "kind": "way",
+    "age": 3
+  }
+}

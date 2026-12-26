@@ -1,0 +1,64 @@
+{
+ "level": "music",
+ "stereo": true,
+ "recipe": {
+  "format": 1,
+  "id": "ins-rouages",
+  "nom": "Rouages lents",
+  "cat": "Instruments",
+  "note": "Une machine tranquille, au loin : elle respire en mesure.",
+  "duree": 6.9,
+  "graine": 7,
+  "boucle": true,
+  "couches": [
+   {
+    "gen": "balais",
+    "p": {
+     "tempo": 70,
+     "motif": 23,
+     "pas": 8,
+     "balance": 0.05,
+     "densite": 0.75,
+     "bois": 0.65,
+     "graines": 0.25,
+     "hauteur": 230
+    }
+   },
+   {
+    "gen": "sequence",
+    "p": {
+     "freq": 55,
+     "tempo": 70,
+     "division": "2",
+     "pas": 8,
+     "motif": 4,
+     "mode": "octaves",
+     "trous": 0.4,
+     "coupe": 160,
+     "resonne": 0.2,
+     "balaye": 0.8,
+     "chute": 0.12,
+     "glisse": 0
+    },
+    "gain": -6
+   }
+  ],
+  "fx": [
+   {
+    "fx": "bande",
+    "p": {
+     "chaleur": 0.6,
+     "sombre": 0.5
+    }
+   },
+   {
+    "fx": "grande-salle",
+    "p": {
+     "duree": 4,
+     "sombre": 0.6,
+     "dose": 0.35
+    }
+   }
+  ]
+ }
+}

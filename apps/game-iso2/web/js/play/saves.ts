@@ -7,10 +7,30 @@
  * (GameSession, games(), settings, help, end screen, mini map) its prefix.
  */
 import { gameStore, useGamePrefix } from "../../../../../libs/web/gameUi/packedStore.ts";
+import { SETTINGS_KEY, type SettingsStore, useFirstFps } from "../../../../../libs/web/gameUi/settings.ts";
 
 export const SAVE_PREFIX = "iso2.";
 
 useGamePrefix(SAVE_PREFIX);
 
+/** Pictures a second at first. The settings kept before had 60, never chosen: it is lowered once, then the choice stays. */
+const FPS = 30, FPS_KEY = "zeoiso-fps-30";
+useFirstFps(FPS);
+
+export function calmFps(store: SettingsStore): void {
+  try {
+    if (store.getItem(FPS_KEY)) return;
+    const text = store.getItem(SETTINGS_KEY), kept = text === null ? null : JSON.parse(text);
+    if (kept?.fps === 60) store.setItem(SETTINGS_KEY, JSON.stringify({ ...kept, fps: FPS }));
+    store.setItem(FPS_KEY, "1");
+  } catch (e) {
+    console.warn("Settings: the pictures a second stay as they were", e);
+  }
+}
+
 /** The store of the game page, asked when needed (a test has no localStorage). */
-export const iso2Store = () => gameStore();
+export const iso2Store = () => {
+  const store = gameStore();
+  calmFps(store);
+  return store;
+};

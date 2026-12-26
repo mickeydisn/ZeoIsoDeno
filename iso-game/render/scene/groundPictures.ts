@@ -64,6 +64,8 @@ export class GroundPictures {
   /** Pictures made or repaired since the last look (stats). */
   baked = 0;
   bytes = 0;
+  /** Goes up when what lies on the ground may look different (stillGround.ts). */
+  version = 0;
   /** Said before each picture is painted: device px for one px of a sheet. */
   onScale?: (q: number) => void;
 
@@ -72,6 +74,7 @@ export class GroundPictures {
   /** Another land: every picture goes, what the page laid on the ground stays. */
   reset(): void {
     this.pictures.clear();
+    this.version++;
     this.bytes = 0;
   }
 
@@ -91,6 +94,7 @@ export class GroundPictures {
 
   /** `shape`: the level changed, so the walls of the tiles behind change too, and the size of the pictures may. */
   tileChanged(x: number, y: number, shape: boolean): void {
+    this.version++;
     const squares = new Set([`${sq(x)},${sq(y)}`]);
     if (shape) squares.add(`${sq(x + 1)},${sq(y)}`).add(`${sq(x)},${sq(y + 1)}`);
     for (const at of squares) {
@@ -103,7 +107,7 @@ export class GroundPictures {
 
   /** Pieces that waited for a sheet are tried again. */
   sheetsLoaded(): void {
-    for (const p of this.pictures.values()) if (p.incomplete) p.stale = null;
+    for (const p of this.pictures.values()) if (p.incomplete) p.stale = null, this.version++;
   }
 
   // ---------- the frame ----------
@@ -156,7 +160,8 @@ export class GroundPictures {
     }
     if (this.bytes > MAX_MB * 1e6) this.forgetOld();
     if (this.pictures.size) this.rush = false;
-    return more;
+    // the land around waits for the zoom to settle: it is still to be painted
+    return more || zooming;
   }
 
   /** The picture of this square, as last drawn, held its plants: they are not to be drawn again. */

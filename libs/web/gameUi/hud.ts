@@ -31,6 +31,10 @@ export interface HudHandlers {
   cancel(index: number): void;
   newGame(): void;
   build(id: string): void;
+  /** Takes a built monument in hand, to set it elsewhere. */
+  move?(id: number): void;
+  /** Takes a monument down, the player having confirmed it. */
+  remove?(id: number): void;
   path(): void;
   research(id: string): void;
   take(id: number, item: string, n: number): void;
@@ -228,6 +232,9 @@ export class Hud {
   }
 
   openDepot(id: number): void {
+    const p = this.state?.placed.find((q) => q.id === id);
+    // the town hall opens the window of the town (pageScreen.ts listens)
+    if (p?.built && this.rules.builds.find((b) => b.id === p.build)?.townHall) return void globalThis.dispatchEvent(new Event("zeoiso-town"));
     this.bagWin.open(id);
   }
 

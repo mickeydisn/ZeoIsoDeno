@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "archetype": "storeway",
+  "style": "lowpoly",
+  "description": "Age 4 growing storage: the ways, their edge in the grass",
+  "palette": {
+    "mortar": "#8d8574",
+    "pave": "#b9ae97",
+    "paveB": "#ada28b",
+    "paveC": "#c5baa3"
+  },
+  "params": {
+    "kind": "way",
+    "age": 4
+  }
+}

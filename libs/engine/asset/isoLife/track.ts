@@ -21,7 +21,7 @@ export interface Image {
   cells: Raster[];
 }
 
-const noise = (a: number, b: number): number => {
+export const noise = (a: number, b: number): number => {
   const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
   return n - Math.floor(n);
 };
@@ -94,7 +94,7 @@ function roadShape(mask: number): { outside: (u: number, v: number) => number; l
 }
 
 /** Where a point is by the nearest line, `s` counted on past its ends so the boards go on to the edge. */
-function along(u: number, v: number, lines: Line[]): Near {
+export function along(u: number, v: number, lines: Line[]): Near {
   const found = lines.map((line) => ({ line, at: near(u, v, line) })).reduce((a, b) => (b.at.d < a.at.d ? b : a));
   const [[ax, ay], [bx, by]] = found.line, dx = bx - ax, dy = by - ay, square = dx * dx + dy * dy;
   // whole boards on each line, so two pieces meet on a joint

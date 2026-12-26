@@ -297,7 +297,7 @@ function reaper(v: number, rng: Rng): Primitive[] {
 }
 const heapEars = (x: number, y: number, rng: Rng): Primitive[] => Array.from({ length: 6 }, () => box("ear", 0.04, 0.1, 0.035, x + (rng() - 0.5) * 0.15, y + (rng() - 0.5) * 0.15, 0.15, rng() * 3));
 
-/** One worker's place: a thing of the farm, no house; six of them. */
+/** Decoration (layer `worker`): a thing of the farm, no house; six of them. */
 function worker(n: number): Primitive[] {
   const rng: Rng = () => 0.4;
   const out: Primitive[] = [pad(n % 2 ? "plankB" : "stoneMid", 0.46)];

@@ -6,6 +6,87 @@
   "format": 1,
   "id": "stepGrass",
   "nom": "Pas dans l'herbe",
+  "cat": "Jeu 3",
+  "duree": 0.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1000,
+     "q": 0.7,
+     "balaye": 0.5,
+     "largeur": 0
+    },
+    "att": 0.018,
+    "dec": 0.05
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 200,
+     "resonne": 0.12,
+     "durete": 0.1,
+     "casse": 0.3
+    },
+    "gain": -8
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 60,
+     "freq": 1900,
+     "taille": 3,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 0.02,
+    "dec": 0.08,
+    "gain": -14
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1500,
+     "q": 0.7,
+     "balaye": -0.6,
+     "largeur": 0
+    },
+    "att": 0.02,
+    "dec": 0.045,
+    "debut": 0.085,
+    "gain": -5
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 120,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 4200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "stepGrass",
+  "nom": "Pas dans l'herbe",
   "cat": "Jeu 2",
   "duree": 0.3,
   "graine": 11,
@@ -17,7 +98,7 @@
      "poids": 0.2,
      "claque": 0.05,
      "corps": 300,
-     "chute": 1.0
+     "chute": 1
     },
     "gain": -6
    },
@@ -77,36 +158,6 @@
    }
   ]
  },
- "before": {
-  "format": 1,
-  "id": "pas-herbe",
-  "nom": "Pas dans l'herbe",
-  "cat": "Gestes",
-  "duree": 0.32,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "bruit",
-    "p": {
-     "couleur": "rose",
-     "type": "bande",
-     "freq": 2600,
-     "balaye": -1,
-     "q": 0.6
-    },
-    "att": 0.03,
-    "dec": 0.06
-   },
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 80,
-     "poids": 0.1,
-     "claque": 0,
-     "corps": 260
-    },
-    "gain": -9
-   }
-  ]
- }
+ "round": 3,
+ "gain": 0.5
 }

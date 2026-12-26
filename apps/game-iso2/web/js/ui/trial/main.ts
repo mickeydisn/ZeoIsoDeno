@@ -20,7 +20,6 @@ import { trainsWindow } from "../../../../../../libs/web/gameUi/build/trainsWind
 import { dayInfo } from "../../../../../../libs/web/gameUi/day/dayText.ts";
 import type { Tip } from "../../../../../../libs/web/gameUi/hud.ts";
 import type { WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
-import { Hotbar } from "../../../../../../libs/web/gameUi/hotbar.ts";
 import { keyText } from "../../../../../../libs/web/gameUi/keyTexts.ts";
 import { launchWindow } from "../../../../../../libs/web/gameUi/launch/launchWindow.ts";
 import { mapWindow } from "../../../../../../libs/web/gameUi/map/mapWindow.ts";
@@ -63,7 +62,6 @@ class TrialGame {
   readonly create: CreateMode;
   private mini: MiniMap;
   private tutorial: TutorialView;
-  private hotbar: Hotbar;
   private hand: string | null = null;
   private kind: PathKind = "earth";
   private turned = 0;
@@ -97,19 +95,17 @@ class TrialGame {
         const p = this.session.state.placed.find((q) => q.id === id);
         if (p) this.land.eye = { ...p.cells[0] };
       },
-      slot: (i) => this.hotbar.slots[i] && this.take(this.hotbar.slots[i]!),
-      clearSlot: (i) => this.hotbar.clear(i),
+      slot: () => {},
+      clearSlot: () => {},
     });
-    this.hotbar = new Hotbar(this.store, "essai");
-    if (state !== "debut") ["campfire", "hut", "path", "woodpile", "gatherer", "carpenter"].forEach((id) => this.hotbar.put(id));
-    this.hud.setHotbar(this.hotbar);
-    this.windows = new IsoWindows([plansWindow, mapWindow, bookWindow, launchWindow, travelWindow, trainsWindow, cityWindow], this.hud.frames);
+    this.windows = new IsoWindows(this.hud.windowDefs([plansWindow, mapWindow, bookWindow, launchWindow, travelWindow, trainsWindow, cityWindow]), this.hud.frames);
     this.hud.useWindows(this.windows);
     this.mini = new MiniMap(() => this.windows.toggle("map"));
     this.tutorial = new TutorialView(rules, say, this.store, { go: () => this.hud.message("La caméra y va"), visit: () => {} });
     this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.mini.root, this.windows.root);
     this.hud.shell = {
       hand: () => this.handButtons(),
+      drop: () => this.take(null),
       pathKind: () => (this.hand === "path" ? this.kind : null),
       pickPath: (kind) => (this.kind = kind, this.take("path", true)),
       look: (x, y) => (this.land.eye = { x, y }),
@@ -209,9 +205,8 @@ class TrialGame {
       if ((e.target as HTMLElement).closest?.("input, select, textarea")) return;
       if (e.key === "Escape") return void (this.hud.closeTop() || this.take(null));
       if (this.windows.key(e)) return;
-      const action = actionOf(liveKeys(), e), slot = /^case([1-9])$/.exec(action ?? "");
-      if (slot) this.hotbar.slots[Number(slot[1]) - 1] && this.take(this.hotbar.slots[Number(slot[1]) - 1]);
-      else if (action === "sac") this.hud.togglePanel();
+      const action = actionOf(liveKeys(), e);
+      if (action === "sac") this.hud.togglePanel();
       else if (action === "construire") this.hud.toggleBuilds();
       else if (action === "aide") this.hud.toggleHelp();
     });

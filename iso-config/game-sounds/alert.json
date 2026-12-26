@@ -1,7 +1,91 @@
 {
  "level": "gesture",
- "variants": 1,
+ "variants": 3,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "alerte",
+  "nom": "Trompe et peau",
+  "cat": "Jeu 3",
+  "duree": 1.3,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 196,
+     "voyelle": "o",
+     "vers": "a",
+     "taille": 0.75,
+     "souffle": 0.12,
+     "rauque": 0.12,
+     "glisse": 0.5
+    },
+    "att": 0.04,
+    "duree": 0.34,
+    "fin": 0.12
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 147,
+     "voyelle": "o",
+     "vers": "o",
+     "taille": 0.75,
+     "souffle": 0.12,
+     "rauque": 0.12,
+     "glisse": 0
+    },
+    "debut": 0.36,
+    "att": 0.04,
+    "duree": 0.55,
+    "fin": 0.25
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 150,
+     "resonne": 0.5,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "gain": -5
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 120,
+     "resonne": 0.6,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "debut": 0.36,
+    "gain": -6
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 2400,
+     "q": 0.6
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.22,
+     "duree": 1.4,
+     "taille": 0.6,
+     "sombre": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "alerte",
   "nom": "Alerte douce",
@@ -47,5 +131,7 @@
     }
    }
   ]
- }
+ },
+ "round": 3,
+ "gain": 1
 }

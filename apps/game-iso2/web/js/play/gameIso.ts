@@ -7,8 +7,7 @@ import { facing, rowPlaces, snap } from "../../../../../libs/engine/game/townLay
 import { kindRefused } from "../../../../../libs/engine/generator/map/townKind.ts";
 import { openForTown, townAdvice } from "../../../../../libs/web/gameUi/map/townAdvice.ts";
 import { CANAL_WIDTHS, WaysTool } from "./waysTool.ts";
-import { GROUND_NAMES } from "./groundHand.ts";
-import { brushMax, COATS, groundItem, type GroundTool } from "../../../../../libs/engine/game/terraform.ts";
+import { brushMax, COATS, GROUND_TOOLS, groundItem, type GroundTool } from "../../../../../libs/engine/game/terraform.ts";
 import { STREET_UNLOCK, widen } from "../../../../../libs/engine/game/streetWidth.ts";
 import { say, unlockOf } from "../../../../../libs/engine/game/rules.ts";
 import type { GameState, PathKind, Rules } from "../../../../../libs/engine/game/types.ts";
@@ -30,6 +29,11 @@ import type { HandButton, ShellHost } from "../ui/types.ts";
 import { IsoWindows } from "../ui/windows/isoWindows.ts";
 import { EFFECTS_LABEL, type NiceEffects, SWITCH_NAME } from "./niceEffects.ts";
 import type { SceneIso } from "./sceneIso.ts";
+import { reducedMotion } from "../../../../../libs/web/gameUi/launch/endScreen.ts";
+import { sound } from "../../../../../libs/web/gameUi/sound.ts";
+
+/** Tiles from the player where a building that grows is still heard. */
+const HEARD = 40;
 
 export interface GameIsoParts {
   scene: SceneIso;
@@ -47,6 +51,8 @@ const highRefused = (s: GameState, rules: Rules): string => {
   return needs && !s.unlocks.includes(needs) ? say(rules, "bridge_high_needs", { need: unlockOf(rules, needs)?.name ?? needs }) : "";
 };
 
+const BEND_NAMES = { hand: "À la main", one: "Coude", other: "Autre coude" };
+
 /** The streets of several tiles come with a later age: one tile until the iso page has their buttons. */
 const ONE_TILE = { width: 1, grow: { on: true, set: () => {} }, show: () => {} };
 
@@ -54,6 +60,8 @@ export class GameIso extends PlayController {
   readonly client: SceneClient;
   private trail: WaysTool;
   isoHud: IsoHud | null = null;
+  /** The ground tool the Terrain bar takes back. */
+  private lastGround: GroundTool | null = null;
   private film: LaunchFilm;
 
   constructor({ scene, client, host, canvas, store, worldId, effects }: GameIsoParts) {
@@ -62,7 +70,7 @@ export class GameIso extends PlayController {
     let hud: IsoHud | null = null;
     const screen = new PageScreen(host, store, (host, rules, words, on, defs) => {
       hud = new IsoHud(host, rules, words, on);
-      const windows = new IsoWindows(defs, hud.frames);
+      const windows = new IsoWindows(hud.windowDefs(defs), hud.frames);
       hud.useWindows(windows);
       return { hud, windows, day: hud.day };
     });
@@ -75,6 +83,8 @@ export class GameIso extends PlayController {
       rules: () => readRules().then(isoRules),
       route,
       laying: { facing, snap, rowPlaces },
+      quickBar: false,
+      pathKey: () => hud?.togglePaths(),
       // the sound files are those of the 3D game, asked of the server
       sounds: () => readSounds("/game-3d", () => new Worker(new URL("./soundWorker.ts", import.meta.url), { type: "module" })),
       bodies: [{ id: "Astronaute", name: "Astronaute" }],
@@ -121,7 +131,7 @@ export class GameIso extends PlayController {
     this.view.town = (site, s) => scene.gradedLand.view.town!(site, s);
     this.view.tradeAt = (id) => scene.gradedLand.view.tradeAt!(id);
     this.view.growLand = (s) => scene.gradedLand.view.growLand!(s);
-    this.view.walkable = (p) => scene.growings.walkable(p);
+    scene.speed = () => this.screen.speed;
     scene.inHand = () => this.rules?.builds.find((b) => b.id === this.hand.held() && b.grows);
     scene.grown = (id, answer) => void this.act({ type: "grown", id, answer });
     scene.zoneOf = () => {
@@ -130,7 +140,21 @@ export class GameIso extends PlayController {
       const p = !this.hand.tool && scene.player.top && tile && s ? buildingAt(s, tile.x, tile.y) : undefined;
       return p && this.rules ? growOwner(this.rules, p) : null;
     };
-    scene.growFailed = (id) => this.isoHud?.growRefused(id);
+    scene.growFailed = (id, units) => this.isoHud?.growRefused(id, units);
+    scene.cutFailed = (id, code, vars) => this.isoHud?.cutRefused(id, code, vars);
+    scene.growings.calm = reducedMotion;
+    // heard from where the player is, and not one by one when many grow
+    scene.growings.onScene = (at, beats) => {
+      const far = Math.hypot(at.x - scene.player.pos.x, at.y - scene.player.pos.y), gain = Math.max(0, 1 - far / HEARD) * 0.8;
+      if (gain > 0) for (const b of beats) sound.play(b.big ? "thud" : "puff", gain, b.at, sound.side(at.x - scene.player.pos.x, at.y - scene.player.pos.y));
+    };
+    // left and right as on the screen; far away (zoomed out), the ambience is lower and duller
+    sound.side = (dx, dy) => {
+      const { x, y } = scene.player.pos, here = client.screenOf(x, y, 0).sx, there = client.screenOf(x + dx, y + dy, 0).sx;
+      return Math.max(-0.85, Math.min(0.85, (there - here) / Math.max(300, canvas.clientWidth / 2)));
+    };
+    sound.high = () => Math.max(0, Math.min(0.8, (1 - client.camera.view.zoom) * 1.2));
+    this.listenChoice(canvas);
     scene.growRefunded = (id, units) => this.isoHud?.growRefused(id, units);
     listenPlay(canvas, this);
     // hands empty, the key that turns a building turns the view (with Shift, the other way)
@@ -169,10 +193,32 @@ export class GameIso extends PlayController {
     });
     this.ready.then(() => {
       this.isoHud = hud;
+      if (hud) hud.growChoice = scene.choice, hud.growBlocks = scene.blocks;
       if (hud) hud.shell = this.shell(effects);
       // a building's window opens on the side of the screen the building is not
       if (hud) hud.growSide = (p) => scene.camera.screenOf({ x: p.x + 0.5, y: p.y + 0.5 }).x + scene.camera.box().left >= innerWidth * 0.42 ? "left" : "right";
     });
+  }
+
+  /** While the player chooses what to take down, the building answers to the pointer by its pieces: nothing else hears it. */
+  private listenChoice(canvas: HTMLElement): void {
+    const { choice } = this.scene as SceneIso;
+    const unitAt = (e: PointerEvent): number | null => {
+      const at = choice.id === null ? null : (this.scene as SceneIso).pieceAt(choice.id, e.clientX, e.clientY);
+      return at && choice.unitAt(at.x, at.y);
+    };
+    canvas.addEventListener("pointermove", (e) => choice.picking && e.pointerType !== "touch" && choice.hover(unitAt(e)), { capture: true });
+    canvas.addEventListener("pointerleave", () => choice.hover(null));
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!choice.picking || e.button !== 0) return;
+      const unit = unitAt(e);
+      // beside the building: the game hears it as always
+      if (unit === null) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      choice.hover(unit);
+      choice.toggle(unit);
+    }, { capture: true });
   }
 
   /** What the interface can ask besides the handlers of the hud. */
@@ -188,6 +234,10 @@ export class GameIso extends PlayController {
       highBridge: () => this.trail.high,
       raiseBridges: (on) => this.raiseBridges(on),
       pickPath: (kind) => this.pickPath(kind),
+      take: (bar) => this.take(bar),
+      drop: () => this.hand.set(null),
+      ways: () => this.wayButtons(),
+      edits: () => this.editButtons(),
       look: (x, y) => this.scene.camera.lookAt({ x: x + 0.5, y: y + 0.5 }, 600),
       zoom: (step) => camera.zoomBy(step > 0 ? 1.25 : 0.8),
       menu: () => globalThis.dispatchEvent(new Event("zeoiso-pause")),
@@ -224,10 +274,25 @@ export class GameIso extends PlayController {
 
   private pickGround(tool: GroundTool): void {
     if (!this.session || !this.rules || !groundItem(this.session.state, this.rules, tool)) return;
-    if (this.hand.tool?.kind !== "path") this.hand.set({ kind: "path" });
     this.trail.cancel();
     this.trail.canal = false;
-    this.trail.ground.tool = tool;
+    this.trail.erasing = false;
+    this.trail.ground.tool = this.lastGround = tool;
+    // the tool said first: the screen reads which bar the hand belongs to
+    this.hand.set({ kind: "path" });
+  }
+
+  /** A bar opens: the path tool on the last kind, or the last ground tool still owned. */
+  private take(bar: "path" | "ground"): void {
+    if (bar === "path") {
+      this.trail.ground.tool = null;
+      if (this.hand.tool?.kind !== "path") this.hand.pickPath();
+      return;
+    }
+    const s = this.session?.state, rules = this.rules;
+    if (!s || !rules) return;
+    const tool = [this.lastGround, ...GROUND_TOOLS].find((t) => t && groundItem(s, rules, t));
+    if (tool) this.pickGround(tool);
   }
 
   /** What the Terrain tab shows. */
@@ -238,6 +303,7 @@ export class GameIso extends PlayController {
 
   private pickPath(kind: PathKind | "canal"): void {
     this.trail.ground.tool = null;
+    this.trail.erasing = false;
     if (this.hand.tool?.kind !== "path") this.hand.pickPath();
     this.trail.cancel();
     this.trail.canal = kind === "canal";
@@ -251,22 +317,12 @@ export class GameIso extends PlayController {
     else this.trail.high = on;
   }
 
+  /** The floating settings: of a building only, the path and ground bars have theirs. */
   private handButtons(): HandButton[] {
     const { hand } = this;
-    if (!hand.tool) return [];
-    const { ground } = this.trail;
-    if (hand.tool.kind === "path" && ground.tool && this.session && this.rules) {
-      const size = ground.size(this.session.state, this.rules), max = brushMax(this.session.state, this.rules);
-      return [
-        { id: "smaller", icon: "minus" as const, label: "Plus petit", key: "-", ...(size > 1 ? {} : { off: "la plus petite brosse" }), press: () => this.resizeBrush(-1) },
-        { id: "bigger", icon: "plus" as const, label: `${GROUND_NAMES[ground.tool]} ${size} × ${size}`, key: "+", ...(size < max ? {} : { off: "cherche une brosse plus large" }), press: () => this.resizeBrush(1) },
-        { id: "undo", icon: "undo" as const, label: "Annuler", key: "Ctrl Z", ...(hand.history.undoable ? {} : { off: "rien à annuler" }), press: () => hand.undo(false) },
-        { id: "drop", icon: "close" as const, label: "Ranger", press: () => hand.set(null) },
-      ];
-    }
+    if (hand.tool?.kind !== "build") return [];
     return [
-      ...(hand.tool.kind === "build" ? [{ id: "rotate", icon: "rotate" as const, label: "Tourner", key: "R", press: () => hand.rotate(false) }] : []),
-      ...(hand.tool.kind === "path" ? this.wayButtons() : []),
+      { id: "rotate", icon: "rotate", label: "Tourner", key: "R", press: () => hand.rotate(false) },
       { id: "row", icon: "line", label: "En ligne", key: "Maj", on: hand.row, press: () => void (hand.row = !hand.row) },
       { id: "copy", icon: "copy", label: "Copier", on: hand.copying, press: () => void (hand.copying = !hand.copying) },
       { id: "undo", icon: "undo", label: "Annuler", key: "Ctrl Z", ...(hand.history.undoable ? {} : { off: "rien à annuler" }), press: () => hand.undo(false) },
@@ -274,13 +330,30 @@ export class GameIso extends PlayController {
     ];
   }
 
-  /** With a path or a canal in hand: how high its bridges are, and how wide the canal. */
+  /** In the path bar: draw or erase, straight, the bend, and for water the bridges and the canal. */
   private wayButtons(): HandButton[] {
-    const { trail } = this, s = this.session?.state, canal = this.rules?.settings.canal, no = s && this.rules ? highRefused(s, this.rules) : "";
+    const { trail, hand } = this, s = this.session?.state, rules = this.rules;
+    if (!s || !rules) return [];
+    const { canal, highBridge: tall } = rules.settings, no = highRefused(s, rules);
     const next = CANAL_WIDTHS[(CANAL_WIDTHS.indexOf(trail.canalWidth) + 1) % CANAL_WIDTHS.length];
     return [
-      { id: "high", icon: "bridge", label: trail.high ? "Pont haut" : "Pont bas", key: "U", on: trail.high, ...(no ? { off: no } : {}), press: () => this.raiseBridges(!trail.high) },
-      ...(trail.canal ? [{ id: "width", icon: "canal" as const, label: `Largeur ${trail.canalWidth}`, on: trail.canalWidth > 1, ...(s && canal && s.age < canal.wideAge ? { off: `à partir de l'âge ${canal.wideAge}` } : {}), press: () => void (trail.canalWidth = next) }] : []),
+      { id: "draw", icon: "path", label: "Tracer", on: !trail.erasing, press: () => void (trail.erasing = false) },
+      { id: "erase", icon: "erase", label: "Effacer", key: "clic droit", on: trail.erasing, press: () => void (trail.erasing = true) },
+      { id: "straight", icon: "line", label: "Tout droit", key: "Maj", on: hand.row, press: () => void (trail.straight = hand.row = !hand.row) },
+      // a canal follows the mouse or runs straight: no bend
+      ...(trail.canal ? [] : [{ id: "bend", icon: "rotate" as const, label: BEND_NAMES[trail.bend], key: keyName("tourner"), on: trail.bend !== "hand", press: () => trail.turn() }]),
+      ...(tall && (!tall.needs || s.unlocks.includes(tall.needs)) ? [{ id: "high", icon: "bridge" as const, label: trail.high ? "Pont haut" : "Pont bas", key: "U", on: trail.high, ...(no ? { off: no } : {}), press: () => this.raiseBridges(!trail.high) }] : []),
+      ...(trail.canal && canal ? [{ id: "width", icon: "canal" as const, label: `Largeur ${trail.canalWidth}`, on: trail.canalWidth > 1, ...(s.age < canal.wideAge ? { off: `à partir de l'âge ${canal.wideAge}` } : {}), press: () => void (trail.canalWidth = next) }] : []),
+    ];
+  }
+
+  /** In the path and ground bars: undo, redo, and for paths the pipette. */
+  private editButtons(): HandButton[] {
+    const { hand } = this;
+    return [
+      { id: "undo", icon: "undo", label: "Annuler", key: "Ctrl Z", ...(hand.history.undoable ? {} : { off: "rien à annuler" }), press: () => hand.undo(false) },
+      { id: "redo", icon: "redo", label: "Refaire", key: "Ctrl Y", ...(hand.history.redoable ? {} : { off: "rien à refaire" }), press: () => hand.undo(true) },
+      ...(this.trail.ground.tool ? [] : [{ id: "copy", icon: "copy" as const, label: "Copier un chemin", key: keyName("pipette"), on: hand.copying, press: () => void (hand.copying = !hand.copying) }]),
     ];
   }
 
@@ -288,11 +361,14 @@ export class GameIso extends PlayController {
   watchLaunch(): void {
     this.film.frame(this.session?.state ?? null, this.rules ?? null);
   }
+  get filming(): boolean {
+    return this.film.playing;
+  }
 
   /** Each frame, after the controller: the work of the hands is seen on the body. */
   hands(): void {
     // the hand put away, or holding something else: the next path is a path again
-    if (this.hand.tool?.kind !== "path") this.trail.ground.tool = null;
+    if (this.hand.tool?.kind !== "path") this.trail.ground.tool = null, this.trail.erasing = false;
     const id = this.gather.working, site = id === null ? null : this.session?.state.placed.find((p) => p.id === id);
     if (site) (this.scene as SceneIso).act("build", 0.25, { x: site.x + 0.5, y: site.y + 0.5 });
   }

@@ -9,35 +9,33 @@ import { normalizeConfig } from "../../generator/building/config/normalize.ts";
 import { grow } from "../../generator/building/grow/grow.ts";
 import { layoutOf } from "../../generator/building/grow/layout.ts";
 import { BUILDINGS } from "../../generator/building/tests/buildings.ts";
-import { growCrew, growMissing } from "../growing.ts";
+import { growMissing } from "../growing.ts";
 import { limitSet, productLimits } from "../limits.ts";
 import type { GrowAsk } from "../growTypes.ts";
 import { availableBuilds, checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import { intakeOf, tableRecipes } from "../tableWork.ts";
 import { growSize } from "../upgrade.ts";
-import type { Action, GameState, Placed, Rules, WorldView } from "../types.ts";
+import type { Action, GameState, Placed, Rules } from "../types.ts";
+import { oldHut } from "./helpers.ts";
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText()));
 
 const amount = (l: readonly { id: string; n: number }[], id: string) => l.reduce((n, s) => n + (s.id === id ? s.n : 0), 0);
 const config = (p: Placed) => normalizeConfig(structuredClone(BUILDINGS[rules.builds.find((b) => b.id === p.build)!.grows!.config]));
 
-/** As the page sees a yard (growings.ts): its cells but those where something solid stands. */
-const view: WorldView = {
-  walkable(p) {
-    if (!p.grow?.grown.length) return null;
-    const solid = new Set(layoutOf(config(p), p.grow.names, p.grow.grown, p.grow.closed).filter((t) => !t.walk).map((t) => `${t.x + p.x},${t.y + p.y}`));
-    return new Set(p.cells.map((c) => `${c.x},${c.y}`).filter((k) => !solid.has(k)));
-  },
-};
+/** What the pictures of a yard leave free: its cells but those where something solid stands. The rules find it by themselves (courts.ts). */
+function walkable(p: Placed): Set<string> {
+  const solid = new Set(layoutOf(config(p), p.grow!.names, p.grow!.grown, p.grow!.closed).filter((t) => !t.walk).map((t) => `${t.x + p.x},${t.y + p.y}`));
+  return new Set(p.cells.map((c) => `${c.x},${c.y}`).filter((k) => !solid.has(k)));
+}
 
 function village(build: string, units: { kind: string; n: number }[]) {
   let s: GameState = newGame(rules, { seed: 5, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
   Object.assign(s, { age: 3, unlocks: rules.unlocks.map((u) => u.id), placed: [], paths: {} });
   const asks: GrowAsk[] = [];
   const act = (a: Action) => {
-    const r = reduce(s, a, rules, view);
+    const r = reduce(s, a, rules);
     s = r.state;
     for (const e of r.events) {
       if (e.type === "refused") throw new Error(`${a.type}: ${e.text}`);
@@ -56,7 +54,7 @@ function village(build: string, units: { kind: string; n: number }[]) {
     act({ type: "work", id, dt: 1000 });
     return id;
   };
-  const huts = [0, -2, -4, -6].map((x) => put("hut", x, -1));
+  const huts = [0, -2, -4, -6].map((x) => oldHut(s, x, -1));
   const pile = put("woodpile", 6, 1), relay = put("relay", 10, 1), yard = put(build, 20, 1);
   act({ type: "path", tiles: Array.from({ length: 41 }, (_, i) => ({ x: i - 8, y: 0 })), on: true });
   const placed = (id: number) => s.placed.find((p) => p.id === id)!;
@@ -95,7 +93,7 @@ function run(v: ReturnType<typeof village>, kind: string) {
   const part = () => v.s().placed.find((p) => p.part?.of === v.yard && p.build === kind)!;
   for (let i = 0; i < 4 * 600; i++) {
     v.act({ type: "tick", dt: 0.25 });
-    const s = v.s(), yard = v.placed(v.yard), own = new Set(yard.cells.map((c) => `${c.x},${c.y}`)), walk = view.walkable!(yard)!;
+    const s = v.s(), yard = v.placed(v.yard), own = new Set(yard.cells.map((c) => `${c.x},${c.y}`)), walk = walkable(yard);
     seen.wood ||= amount(part().input, "wood") > 0;
     seen.made ||= amount(part().store, "plank") > 0;
     seen.stored = Math.max(seen.stored, amount(v.placed(v.pile).store, "plank"));
@@ -109,7 +107,7 @@ function run(v: ReturnType<typeof village>, kind: string) {
     }
   }
   const s = v.s();
-  const report = () => JSON.stringify({ ...seen, walls: [...seen.walls], crew: growCrew(s, rules, v.yard), part: part(), jobs: s.citizens.map((z) => [z.job, z.phase, z.why?.code]) });
+  const report = () => JSON.stringify({ ...seen, walls: [...seen.walls], part: part(), jobs: s.citizens.map((z) => [z.job, z.phase, z.why?.code]) });
   return { seen, report };
 }
 

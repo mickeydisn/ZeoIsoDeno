@@ -9,7 +9,7 @@ import { renderSheet } from "@iso-engine/asset/voxelEnv/sheet.ts";
 import { sheetOutput } from "@iso-engine/asset/voxelEnv/exports.ts";
 import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
 import { checkKit } from "@iso-engine/generator/voxelBuilding/conf.ts";
-import { colorSets } from "@iso-engine/generator/voxelBuilding/relations.ts";
+import { colorSets, kitEnvModels } from "@iso-engine/generator/voxelBuilding/relations.ts";
 import { kit2dOutput, renderKitSheet } from "@iso-engine/generator/building/assemble/kit2d.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
 import type { Raster } from "@iso-engine/raster/raster.ts";
@@ -39,8 +39,10 @@ Deno.test("3D kits: every committed 2D picture is up to date", async () => {
   const stale: string[] = [];
   for (const [name, text] of await read(VOXEL_BUILDING_KITS_DIR)) {
     const kit = checkKit(JSON.parse(text)).conf;
+    // only the models the kit declares, as the pipeline draws it (builders.ts)
+    const own = Object.fromEntries(kitEnvModels(kit).flatMap((m) => models[m] ? [[m, models[m]]] : []));
     for (const colors of colorSets(kit)) {
-      if (!await upToDate(kit2dOutput(name, colors), renderKitSheet(name, kit, colors, models).image)) stale.push(`${name} ${colors ?? ""}`);
+      if (!await upToDate(kit2dOutput(name, colors), renderKitSheet(name, kit, colors, own).image)) stale.push(`${name} ${colors ?? ""}`);
     }
   }
   assertEquals(stale, []);

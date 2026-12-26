@@ -51,7 +51,8 @@ class Page {
 
 /** Every cell kept at one size. */
 class Shelf {
-  slots = new Map<Cell, Slot>();
+  /** Weak: a cell let go by the sheets is not kept for its copy. */
+  slots = new WeakMap<Cell, Slot>();
   pages: Page[] = [];
   used = 0;
   full = false;

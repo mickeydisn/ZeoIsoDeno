@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Growing homes, age 1: shade",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-home1_shade_wall_0_0", "keyR": 0, "h": 0 }, { "key": "3d-home1_shade_wall_0_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home1_shade_wall_1_0", "keyR": 0, "h": 0 }, { "key": "3d-home1_shade_wall_1_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "3d-home1_shade_wall_2_0", "keyR": 0, "h": 0 }] }
+      ]
+    },
+    "door": { "variants": [{ "weight": 1, "assets": [{ "key": "3d-home1_shade_door_0_0", "keyR": 0, "h": 0 }] }] }
+  },
+  "from": { "kit": "home1_shade" }
+}

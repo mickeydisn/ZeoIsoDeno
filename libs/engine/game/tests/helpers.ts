@@ -98,3 +98,10 @@ export function forest(x: number, y: number, n: number): WorldView {
   }));
   return { near: () => trees };
 }
+
+/** A hut of an older save, already standing: it is no longer offered, and only lodges the crew of a test. Its id. */
+export function oldHut(s: GameState, x: number, y: number): number {
+  const id = s.nextId++;
+  s.placed = [...s.placed, { id, build: "hut", x, y, r: 0, cells: [{ x, y }], age: 1, progress: 1, built: true, store: [], input: [], worker: null, supply: null }];
+  return id;
+}

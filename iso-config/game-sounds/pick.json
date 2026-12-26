@@ -5,6 +5,113 @@
  "recipe": {
   "format": 1,
   "id": "pick",
+  "nom": "Pic sur la roche",
+  "cat": "Jeu 3",
+  "duree": 0.7,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 130,
+     "poids": 0.2,
+     "claque": 0.5,
+     "corps": 1300,
+     "chute": 1
+    },
+    "gain": -9
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 460,
+     "resonne": 1,
+     "durete": 0.7,
+     "casse": 0.3
+    },
+    "gain": 1
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 890,
+     "resonne": 0.65,
+     "durete": 0.65,
+     "casse": 0.3
+    },
+    "debut": 0.003,
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 1640,
+     "resonne": 0.3,
+     "durete": 0.6,
+     "casse": 0.3
+    },
+    "debut": 0.005,
+    "gain": -12
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1500,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "dec": 0.018,
+    "gain": -8
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 34,
+     "freq": 980,
+     "taille": 8,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "debut": 0.07,
+    "dec": 0.2,
+    "gain": -10
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "haut",
+     "freq": 110,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "sature",
+    "p": {
+     "force": 1.4
+    }
+   },
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 5200,
+     "q": 0.6
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "pick",
   "nom": "Pioche dans la roche",
   "cat": "Jeu 2",
   "duree": 0.65,
@@ -17,7 +124,7 @@
      "poids": 0.35,
      "claque": 0.9,
      "corps": 2400,
-     "chute": 1.0
+     "chute": 1
     },
     "gain": -6
    },
@@ -71,68 +178,6 @@
    }
   ]
  },
- "before": {
-  "format": 1,
-  "id": "pioche-pierre",
-  "nom": "Pioche sur la pierre",
-  "cat": "Gestes",
-  "duree": 0.7,
-  "graine": 7,
-  "couches": [
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "pierre",
-     "freq": 740,
-     "resonne": 1.6,
-     "durete": 1
-    },
-    "gain": 3
-   },
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "metal",
-     "freq": 1650,
-     "resonne": 0.35,
-     "durete": 0.9
-    },
-    "gain": -12
-   },
-   {
-    "gen": "impact",
-    "p": {
-     "sub": 95,
-     "poids": 0.25,
-     "claque": 0.7,
-     "corps": 1300
-    },
-    "gain": -2
-   },
-   {
-    "gen": "grains",
-    "p": {
-     "genre": "caillou",
-     "densite": 40,
-     "freq": 2300,
-     "taille": 8,
-     "finir": 1
-    },
-    "debut": 0.08,
-    "dec": 0.16,
-    "gain": -10
-   }
-  ],
-  "fx": [
-   {
-    "fx": "espace",
-    "p": {
-     "dose": 0.18,
-     "duree": 0.8,
-     "taille": 0.5,
-     "sombre": 0.3
-    }
-   }
-  ]
- }
+ "round": 3,
+ "gain": 4.5
 }

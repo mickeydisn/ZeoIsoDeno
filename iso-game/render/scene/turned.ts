@@ -1,5 +1,6 @@
 /** What the page asks to draw (places of the world) as it lies in the turned view (@iso-engine/iso/turn.ts). Pure. */
 import { turnedDir, turnPoint, turnRect, turnSides, turnTile } from "@iso-engine/iso/turn.ts";
+import type { LayoutTile } from "@iso-engine/generator/building/villageLayout.ts";
 import { type Explored, ITEM_STRIDE, type SceneItems, type SceneMood, type SceneThing } from "@iso-game/protocol/scene.ts";
 
 export function turnedThing(turn: number, t: SceneThing): SceneThing {
@@ -20,7 +21,23 @@ export function turnedThing(turn: number, t: SceneThing): SceneThing {
       ...(t.over ? { over: t.over.map((o) => o.dir ? { ...o, dir: turnedDir(turn, o.dir) } : o) } : {}),
     };
   }
+  // a tile with its pictures, each at its own place on it
+  const spot = <T extends { x: number; y: number }>(p: T): T => {
+    const [x, y] = tile([p.x, p.y]);
+    return { ...p, x, y };
+  };
+  const built = (l: LayoutTile): LayoutTile => {
+    const at = spot(l);
+    return { ...at, items: l.items.map((i) => {
+      const r = rect({ x: l.x + i.ox, y: l.y + i.oy, w: 1, h: 1 }), m = /^(.*)_(NE|NW|SE|SW)(#.*)?$/.exec(i.key);
+      return { ...i, ox: r.x - at.x, oy: r.y - at.y, ...(m ? { key: `${m[1]}_${turnedDir(turn, m[2] as "NE")}${m[3] ?? ""}` } : {}) };
+    }) };
+  };
   switch (t.shape) {
+    case "growth":
+      return { ...spot(t), from: t.from.map(built), to: t.to.map(built) };
+    case "site":
+      return { ...spot(t), coming: t.coming.map(spot), standing: t.standing.map(spot) };
     case "ghost":
       return { ...t, ...rect(t), dir: turnedDir(turn, t.dir) };
     case "tiles":

@@ -21,10 +21,11 @@ export function buildingClick(s: GameState, rules: Rules, id: number, d: DOMStri
   if (!p) return false;
   const stored = (item: string) => p.store.find((x) => x.id === item)?.n ?? 0;
   if (d.crew) on.set(id, { crew: Number(d.crew) });
+  else if (d.beds) on.set(id, { beds: Number(d.beds) });
   else if (d.filter !== undefined) on.set(id, { only: d.filter ? [d.filter] : null });
   else if (d.set) {
     const [what, n] = d.set.split(":");
-    on.set(id, what === "off" ? { off: n === "1" } : what === "priority" ? { priority: Number(n) as 0 | 1 | 2 } : { stopAt: Number(n) || null });
+    on.set(id, what === "off" ? { off: n === "1" } : what === "priority" ? { priority: Number(n) as 0 | 1 | 2 } : what === "flow" ? { flow: n === "in" || n === "out" ? n : null } : { stopAt: Number(n) || null });
   } else if (d.all) on.set(id, { only: null, keep: null });
   else if (d.accept) {
     if (right) on.set(id, { keep: Object.fromEntries(Object.entries({ ...p.conf?.keep, [d.accept]: nextKeep(Number(d.keep)) }).filter(([, n]) => n > 0)) });

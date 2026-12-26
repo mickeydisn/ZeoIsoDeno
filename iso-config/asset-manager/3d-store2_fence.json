@@ -16,9 +16,6 @@
     {"row":5,"label":"3d-store2_fence_door_2_0"},
     {"row":6,"label":"3d-store2_fence_corner_0_0"},
     {"row":7,"label":"3d-store2_fence_corner_1_0"},
-    {"row":8,"label":"3d-store2_fence_corner_2_0"},
-    {"row":9,"label":"3d-store2_fence_inner-corner_0_0"},
-    {"row":10,"label":"3d-store2_fence_inner-corner_1_0"},
-    {"row":11,"label":"3d-store2_fence_inner-corner_2_0"}
+    {"row":8,"label":"3d-store2_fence_corner_2_0"}
   ]
 }

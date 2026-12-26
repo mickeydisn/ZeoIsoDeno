@@ -132,7 +132,7 @@ Deno.test("craft: far from the slab, or without the means, is refused and nothin
 
 // ---------- place and build ----------
 
-Deno.test("place: pays the cost, refuses what cannot be paid with the missing thing named", () => {
+Deno.test("place: pays the cost, what cannot be paid is awaited", () => {
   const s = give(game(), { wood: 3, stone: 2 });
   const p = act(s, { type: "place", build: "campfire", x: 1, y: 1, r: 0, cells: [{ x: 1, y: 1 }] });
   assertEquals(p.state.placed.length, 1);
@@ -141,7 +141,8 @@ Deno.test("place: pays the cost, refuses what cannot be paid with the missing th
   assertEquals(wood(s), 3); // the old state is untouched
   assertEquals(s.placed.length, 0);
   const poor = act(give(game(), { wood: 1 }), { type: "place", build: "campfire", x: 1, y: 1, r: 0, cells: [] });
-  assertEquals(refused(poor.events)?.text, "Pas assez de bois : il en faut 3, tu en as 1.");
+  // without all it costs, the bag gives what it has and the rest is awaited (builders.ts)
+  assertEquals([wood(poor.state), poor.state.placed[0].due?.find((d) => d.id === "wood")], [0, { id: "wood", n: 2 }]);
 });
 
 Deno.test("place: taken ground, a far site, an age not reached, a second totem are refused", () => {

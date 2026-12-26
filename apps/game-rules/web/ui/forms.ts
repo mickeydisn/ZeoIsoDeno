@@ -5,6 +5,7 @@
  * « Calculé » à chaque frappe (le formulaire garde sa place, le curseur aussi).
  */
 import { h } from "../../../../libs/web/dom.ts";
+import { DWELLERS } from "../../../../libs/engine/game/types.ts";
 import type { Row, SectionId } from "../types.ts";
 import type { Ctx } from "./context.ts";
 import { itemName, shownSources } from "./context.ts";
@@ -96,7 +97,6 @@ function workParts(ctx: Ctx, k: Row): Node[] {
     field("Works as", selectField(ctx, work, "build", builds)),
     h("div", { class: "field-row" },
       field("Reach", numberField(ctx, work, "radius", { min: 0, optional: true }), "Tiles more per further part."),
-      field("Speed", numberField(ctx, work, "speed", { min: 0, step: 0.05, optional: true }), "0.25 = 25 % faster per further part."),
       field("Worked", numberField(ctx, work, "worked", { min: 0.05, step: 0.05, optional: true }), "Craft table only: workers run it at this share of the hand speed."),
       h("button", { type: "button", class: "add-btn", onclick: () => (delete k.gives.work, ctx.rerender()) }, "No work")),
   ];
@@ -120,8 +120,7 @@ function growsParts(ctx: Ctx, g: Row): Node[] {
         field("Time", numberField(ctx, k, "seconds", { min: 0.5, step: 0.5 }), "Seconds to grow."),
         field("Waits for", selectField(ctx, k, "unlock", unlocks, { blank: "Nothing" }))),
       h("div", { class: "field-row" },
-        field("Dearer", numberField(ctx, k, "dearer", { min: 0, step: 0.05, optional: true }), "Added to the price per further part (0.15 = +15 %)."),
-        field("Workers", numberField(ctx, k.gives ??= {}, "workers", { min: 0, optional: true }), "People this part adds to the building.")),
+        field("Dearer", numberField(ctx, k, "dearer", { min: 0, step: 0.05, optional: true }), "Added to the price per further part (0.15 = +15 %).")),
       ...workParts(ctx, k),
       moreFields(ctx, k, ["name", "cost", "seconds", "unlock", "dearer"], ["builds", "[]", "grows", "kinds", "[]"]),
     ]),
@@ -156,10 +155,13 @@ function buildForm(ctx: Ctx, r: Row): Form {
   ];
   if (role === "home" || role === "house" || r.houses !== undefined) {
     parts.push(field("Beds", numberField(ctx, r, "houses", { min: 1, optional: true })));
+    parts.push(h("div", { class: "field-row" },
+      field("Who lives there", selectField(ctx, r, "dweller", DWELLERS.map((k): [string, string] => [k, k[0].toUpperCase() + k.slice(1)]), { blank: "Villager (default)" }), "In its own beds. The parts that give beds say theirs under Growth, Parts, Gives."),
+      field("Age of the home", numberField(ctx, r, "dwellerAge", { min: 1, max: 99, optional: true }), "Its people are faster at trades of that age. Empty: the age above.")));
   }
   if (role === "depot" || r.capacity !== undefined) {
     parts.push(field("Capacity", numberField(ctx, r, "capacity", { min: 1, optional: true }), "Total number of pieces."));
-    parts.push(field("Stores up to age", numberField(ctx, r, "storeAge", { min: 1, optional: true }), "Items of this age or older only. Empty: any item."));
+    parts.push(field("Stores age", numberField(ctx, r, "storeAge", { min: 1, optional: true }), "Items of this age only. Empty: any item."));
   }
   if (role === "post" && !r.extractor) {
     parts.push(h("button", {
@@ -223,7 +225,7 @@ function buildForm(ctx: Ctx, r: Row): Form {
     kids.push(row("Cost in raw materials", stackLine(ctx, c?.raw)));
     box.replaceChildren(...kids);
   };
-  parts.push(h("div", { class: "sec" }, "Computed"), box, moreFields(ctx, r, ["id", "name", "building", "look", "cost", "role", "age", "seconds", "houses", "capacity", "storeAge", "max", "ageUp", "extractor", "workshop", "grows"], ["builds", "[]"]));
+  parts.push(h("div", { class: "sec" }, "Computed"), box, moreFields(ctx, r, ["id", "name", "building", "look", "cost", "role", "age", "seconds", "houses", "dweller", "dwellerAge", "capacity", "storeAge", "max", "ageUp", "extractor", "workshop", "grows"], ["builds", "[]"]));
   return { el: h("div", { class: "form" }, ...parts), calc };
 }
 

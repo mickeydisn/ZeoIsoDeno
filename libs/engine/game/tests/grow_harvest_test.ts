@@ -11,6 +11,7 @@ import type { GrowAsk } from "../growTypes.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Action, GameState, Placed, WorldView } from "../types.ts";
+import { oldHut } from "./helpers.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const camp = rules.builds.find((b) => b.id === "grow_harvest1")!;
@@ -44,7 +45,7 @@ Deno.test("flax and nursery: locked before their research, then the flax is pick
     act({ type: "work", id, dt: 1000 });
     return id;
   };
-  const huts = [0, -2, -4].map((x) => put("hut", x, -1));
+  const huts = [0, -2, -4].map((x) => oldHut(s, x, -1));
   const pile = put("woodpile", 6, 1), id = put("grow_harvest1", 20, 1);
   act({ type: "path", tiles: Array.from({ length: 33 }, (_, i) => ({ x: i - 8, y: 0 })), on: true });
   const placed = (n: number) => s.placed.find((p) => p.id === n)!;
@@ -98,8 +99,11 @@ Deno.test("flax is prehistory: its research, its post and the camp's kind, all w
   const u = rules.unlocks.find((x) => x.id === "camp_lin")!, post = rules.builds.find((b) => b.id === "flaxpicker")!;
   assertEquals([u.age, u.needs, post.age, post.cost.map((c) => c.id)], [1, undefined, 1, ["wood", "rope"]]);
   const s = newGame(rules);
-  assertEquals(missingBuilds(s, rules, rules.unlocks.find((x) => x.id === "camp_recolte")!).includes("flaxpicker"), true);
-  assertEquals(missingBuilds(s, rules, rules.unlocks.find((x) => x.id === "camp_recolte")!, ["camp_lin"]).includes("flaxpicker"), false);
+  // the camp is a group, one post is enough; the flax post itself waits for its research
+  const camp = rules.unlocks.find((x) => x.id === "camp_recolte")!, all = { ...camp, needsAny: undefined };
+  assertEquals([camp.needsAny, missingBuilds(s, rules, camp)], [true, []]);
+  assertEquals(missingBuilds(s, rules, all).includes("flaxpicker"), true);
+  assertEquals(missingBuilds(s, rules, all, ["camp_lin"]).includes("flaxpicker"), false);
   // an old save that knows the camp but not the flax: it loads with its camp and its flax picker
   s.age = 2;
   s.unlocks = ["camp_recolte"];

@@ -1,4 +1,5 @@
 /** The window of a growing building, drawn over a small stand-in for the page: rows, recipes, limits, crew. */
+import { itemAge } from "@iso-engine/game/levels.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { newGame, reduce } from "../../../libs/engine/game/state.ts";
@@ -8,6 +9,8 @@ import type { BuildConfSet, Placed } from "../../../libs/engine/game/types.ts";
 import { closedWhy } from "../web/js/ui/dialogs/growView.ts";
 import { crewClick, readLimit, tickRecipe } from "../web/js/ui/dialogs/growOrder.ts";
 import { GrowDialog } from "../web/js/ui/dialogs/growDialog.ts";
+import { kindGains, levelLines, intoLines } from "../web/js/ui/dialogs/gains.ts";
+import { improveCards } from "../web/js/ui/dialogs/improve.ts";
 import { El, page } from "./stand_in_page.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
@@ -24,7 +27,7 @@ function setup() {
   s.placed.push(at(100, "grow_craft1", { grow: { ...newGrow(1, 0, 1), grown: [[0, 0, 0, 0, 0]], done } }));
   done.slice(0, 2).forEach((d, i) => {
     const w = g.kinds.find((k) => k.id === d.kind)!.gives!.work!;
-    s.placed.push(at(101 + i, partBuild(rules, "grow_craft1", d.kind, w.build), { part: { of: 100, kind: d.kind, n: 1, crew: 3 }, conf: { crew: 1 } }));
+    s.placed.push(at(101 + i, partBuild(rules, "grow_craft1", d.kind, w.build), { part: { of: 100, kind: d.kind, n: i ? 1 : 3 }, conf: { crew: 1 } }));
   });
   const calls: unknown[] = [];
   const root = new El("div"), dialog = new El("section"), body = new El("div"), foot = new El("footer");
@@ -40,28 +43,45 @@ function setup() {
   const click = (e: El) => root.fire("click", { target: e, shiftKey: false });
   const part = (id: number) => find((e) => e.dataset.part === String(id))[0];
   const does = (id: number, what: string) => part(id).all().find((e) => e.dataset.do === what)!;
-  return { s, d, calls, find, click, part, does, slab: s.placed.find((p) => p.id === 101)! };
+  const press = (test: (e: El) => boolean) => (find(test)[0] as unknown as { onclick(): void }).onclick();
+  const tab = (name: string) => press((e) => e.dataset.tab === name);
+  return { s, d, calls, find, click, part, does, press, tab, slab: s.placed.find((p) => p.id === 101)! };
 }
 
-Deno.test("the window has one row for each work part, the gauges, and nothing that unfolds", () => {
-  const { find, part } = setup();
+Deno.test("the window has its tabs, one row for each work part, and nothing that unfolds", () => {
+  const { find, part, tab } = setup();
+  assertEquals(find((e) => e.attrs.role === "tab").map((e) => e.textContent), ["Ateliers", "Amélioration"]);
   assertEquals(find((e) => e.classList.contains("i2-grow-row")).length, 2);
   assert(part(101) && part(102));
-  assertEquals(find((e) => e.classList.contains("i2-grow-gauge")).length, 2);
-  assertEquals(find((e) => e.tag === "details"), []);
-  for (const b of find((e) => e.tag === "button" && !e.textContent.trim())) assert(b.attrs["aria-label"], b.className);
+  const named = () => {
+    assertEquals(find((e) => e.tag === "details"), []);
+    for (const b of find((e) => e.tag === "button" && !e.textContent.trim())) assert(b.attrs["aria-label"], b.className);
+  };
+  named();
+  // the size only, in its own tab: no number of workers for the whole building
+  tab("amelioration");
+  named();
+  assertEquals(find((e) => e.classList.contains("i2-grow-gauge")).length, 1);
 });
 
 Deno.test("recipes are ticked one by one, and one stays", () => {
   assertEquals(tickRecipe([{ id: "a", on: true }, { id: "b", on: false }], "b"), ["a", "b"]);
   assertEquals(tickRecipe([{ id: "a", on: true }, { id: "b", on: false }], "a"), null);
-  const { s, d, part, click, calls, slab: kiln } = setup();
+  const { s, d, part, click, calls, find, slab: kiln } = setup();
   const lines = () => part(101).all().filter((e) => e.dataset.recipe);
   const ids = () => lines().map((e) => e.dataset.recipe);
-  const all = tableBuilds(rules, kiln).map((b) => b.id.split("~")[1]).filter((id) => !rules.recipes.find((r) => r.id === id)!.needs);
+  const all = tableBuilds(rules, kiln).map((b) => b.id.split("~")[1]).filter((id) => !rules.recipes.find((r) => r.id === id)!.needs)
+    .filter((id) => { // nothing of a later age
+      const r = rules.recipes.find((r) => r.id === id)!;
+      return Math.max(itemAge(rules, r.out.id), ...r.in.map((i) => itemAge(rules, i.id))) <= s.age;
+    });
+  assert(!all.includes("solar_fixed"));
   assert(all.length > 1);
   assertEquals(ids(), all);
-  const tick = (i: number) => lines()[i].all().find((e) => e.dataset.do?.startsWith("tick:"))!;
+  const tick = (i: number) => lines()[i];
+  // the name and what it takes are said
+  assert(tick(0).attrs["aria-label"].includes(rules.recipes.find((r) => r.id === all[0])!.name));
+  assert(/\(\d+ /.test(tick(0).attrs["aria-label"]));
   assertEquals(tick(0).attrs["aria-disabled"], "true");
   click(tick(0)); // the only one ticked
   assertEquals(calls, []);
@@ -73,22 +93,28 @@ Deno.test("recipes are ticked one by one, and one stays", () => {
   d.render(s);
   assertEquals(ids(), all);
   assertEquals(tick(0).attrs["aria-disabled"], "false");
+  // the row was not picked by these clicks
+  assertEquals(find((e) => e.classList.contains("i2-grow-row") && e.classList.contains("on")), []);
 });
 
-Deno.test("an unticked recipe shows its limit, and unticking keeps it", () => {
+Deno.test("the limits shown are those of the recipes made, and one that is set stays when its recipe is unticked", () => {
   const { s, d, part, click, calls, slab: kiln } = setup();
-  const second = () => part(101).all().filter((e) => e.dataset.recipe)[1];
-  const limit = () => second().all().find((e) => e.dataset.do?.startsWith("limit:"))!;
-  const made = limit().dataset.do!.split(":")[1];
-  assert(second().classList.contains("unticked"));
+  const second = part(101).all().filter((e) => e.dataset.recipe)[1], other = second.dataset.recipe!;
+  assert(!second.classList.contains("on"));
+  const made = rules.recipes.find((r) => r.id === other)!.out.id;
+  const limit = () => part(101).all().find((e) => e.dataset.do === `limit:${made}`)!;
+  assertEquals(limit(), undefined);
+  kiln.conf = { ...kiln.conf, recipes: [tableBuilds(rules, kiln)[0].id.split("~")[1], other] };
+  s.time += 2;
+  d.render(s);
   click(limit());
-  const input = second().all().find((e) => e.tag === "input")!;
+  const input = part(101).all().find((e) => e.tag === "input")!;
   input.value = "30";
   input.fire("keydown", { key: "Enter" });
   const set = (calls[0] as { set: BuildConfSet }).set;
   const run = (more: BuildConfSet) => reduce(s, { type: "configure", id: kiln.id, set: more }, rules).state;
   let after = run(set);
-  const first = tableBuilds(rules, kiln)[0].id.split("~")[1], other = second().dataset.recipe!;
+  const first = tableBuilds(rules, kiln)[0].id.split("~")[1];
   for (const recipes of [[first, other], [first]]) after = reduce(after, { type: "configure", id: kiln.id, set: { recipes } }, rules).state;
   assertEquals(after.placed.find((p) => p.id === kiln.id)!.conf!.stopAts, { [made]: 30 });
   d.render(after);
@@ -117,11 +143,12 @@ Deno.test("a product's limit is typed in its place; Enter sets it, Escape does n
   assertEquals(Object.values((calls[0] as { set: { stopAts: Record<string, number> } }).set.stopAts), [100]);
 });
 
-Deno.test("a click on a person sets how many work there, never above those left", () => {
+Deno.test("a click on a person sets how many work there, up to the places of its trade", () => {
   assertEquals([crewClick(1, 2), crewClick(2, 2), crewClick(1, 1)], [2, 1, 0]);
-  const { does, click, calls } = setup();
-  // three in all, one is at the other part: the third cannot be had
-  assertEquals([does(101, "crew:2").disabled, does(101, "crew:3").disabled], [false, true]);
+  const { does, part, click, calls } = setup();
+  // three units of the first trade, one of the second: each has its own places, whatever the other holds
+  const places = (id: number) => part(id).all().filter((e) => e.dataset.do?.startsWith("crew:"));
+  assertEquals([places(101).length, places(102).length, places(101).some((e) => e.disabled)], [3, 1, false]);
   click(does(101, "crew:2"));
   click(does(101, "crew:1"));
   assertEquals(calls, [{ id: 101, set: { crew: 2 } }, { id: 101, set: { crew: 0 } }]);
@@ -132,4 +159,105 @@ Deno.test("why a kind is closed is said in words", () => {
   const room = (at: object) => ({ total: 1, max: 9, next: [], kinds: [{ id, count: 0, limit: 0, locked: false, can: false, ...at }] });
   assertEquals(closedWhy(rules, g, room({ opens: 9 }), id), "À partir de 9 parties");
   assertEquals(closedWhy(rules, g, room({ can: true }), id), "");
+});
+
+Deno.test("the foot: the unit of now with its pieces and seconds, then those to come, which can be taken out while it grows", () => {
+  const { s, d, find, click, calls, tab } = setup(), p = s.placed.find((q) => q.id === 100)!, g = rules.builds.find((b) => b.id === "grow_craft1")!.grows!, [a, b] = g.kinds;
+  p.grow!.order = { units: [{ kind: a.id, n: 1 }, { kind: b.id, n: 2 }], got: [], paid: [a.cost], since: a.seconds / 2 };
+  d.render(s);
+  tab("amelioration");
+  const does = (what: string) => find((e) => e.dataset.do === what), bars = () => find((e) => e.attrs.role === "progressbar").length, count = bars();
+  assertEquals(count, a.cost.length + 1);
+  assertEquals([does("less:0").length, does("less:1").length, does("cancel").length], [0, 1, 1]);
+  assert(find((e) => e.dataset.do?.startsWith("add:") === true).some((e) => !e.disabled), "more can be ordered while it grows");
+  click(does("less:1")[0]);
+  assertEquals(calls, [{ type: "growOrder", id: 100, units: [{ kind: a.id, n: 1 }, { kind: b.id, n: 1 }] }]);
+});
+
+/** The window of the building `build` on « Amélioration », with these units grown: its cards' lines, by what they do. */
+function cardsOf(build: string, done: { kind: string; n: number }[], mode: "build" | "down") {
+  page();
+  const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
+  Object.assign(s, { age: 9, unlocks: rules.unlocks.map((u) => u.id), placed: [{ id: 1, build, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], age: 2, progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { ...newGrow(1, 0, 1), grown: [[0, 0, 0, 0, 0]], done } }] });
+  const root = new El("div"), dialog = new El("section"), body = new El("div"), foot = new El("footer");
+  dialog.dataset.dialog = "grow";
+  root.append(dialog);
+  dialog.append(body, foot);
+  const d = new GrowDialog({ root, get: () => ({ root: dialog, body, foot }), close: () => {} } as never, rules, (c) => c, { act() {} } as never);
+  d.id = 1;
+  d.render(s);
+  const press = (test: (e: El) => boolean) => (dialog.all().find(test) as unknown as { onclick(): void }).onclick();
+  press((e) => e.dataset.tab === "amelioration");
+  press((e) => e.dataset.mode === mode);
+  return new Map(dialog.all().filter((e) => e.dataset.kind && e.classList.contains("i2-pick")).map((e) => {
+    const shown = e.all().filter((x) => x.classList.contains("i2-delta")).map((x) => x.textContent);
+    assert(shown.length <= 4);
+    return [e.dataset.kind!, { why: e.all().find((x) => x.classList.contains("why"))?.textContent, shown, all: [...shown, ...(e as unknown as { title: string }).title.split("\n").slice(1)] }];
+  }));
+}
+
+Deno.test("every kind of every growing building says what it gives, and what is lost with it", () => {
+  for (const def of rules.builds.filter((b) => b.grows && !b.hidden)) {
+    const g = def.grows!, add = cardsOf(def.id, [], "build"), less = cardsOf(def.id, g.kinds.map((k) => ({ kind: k.id, n: 1 })), "down");
+    for (const k of g.kinds) {
+      const won = add.get(k.id)!, lost = less.get(k.id)!;
+      assert(won?.shown.some((l) => l.startsWith("+ ")), `${def.id} ${k.id}`);
+      for (const line of won.all) assert(lost.all.includes(line.replace(/^\+/, "−")), `${def.id} ${k.id}: ${line} / ${lost.all}`);
+    }
+  }
+});
+
+Deno.test("a storage, a home, a craft and a classic building in detail", () => {
+  assertEquals(cardsOf("grow_store2", [], "build").get("granary")!.shown, ["+ 5 piles, âge 2 (300 pièces)"]);
+  assert(cardsOf("grow_home3", [], "build").get("house3")!.shown.includes("+ 7 lits d'artisans"));
+  const carpenter = cardsOf("grow_craft2", [], "build").get("carpenter")!.shown;
+  assertEquals(carpenter, ["+ 1 place de charpentier", "+ 12 planche/min"]);
+  assert(cardsOf("grow_craft2", [{ kind: "carpenter", n: 1 }], "down").get("carpenter")!.shown.some((l) => l.startsWith("Le métier ferme")));
+  // the next one of the same trade counts for 80 %
+  assert(cardsOf("grow_craft2", [{ kind: "carpenter", n: 1 }], "build").get("carpenter")!.shown.includes("+ 9,6 planche/min"));
+  page();
+  const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
+  const v = { s, rules }, p = { id: 1, build: "carpenter", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], age: 2, progress: 1, built: true, store: [], input: [], worker: null, supply: null } as Placed;
+  assertEquals(levelLines(v, p, 2).map((l) => l.text), ["12 → 15 planche/min"]);
+  const into = intoLines(v, p, rules.builds.find((b) => b.id === "mur")!);
+  assert(into.some((l) => l.text === "− 2 places de travail"), JSON.stringify(into));
+  assertEquals(kindGains(v, rules.builds.find((b) => b.id === "grow_home1")!, rules.builds.find((b) => b.id === "grow_home1")!.grows!.kinds.find((k) => k.id === "pit")!, 0).map((g) => g.text), ["Décor"]);
+});
+
+Deno.test("a full composed building sends to its level, which says the pieces and the beds it adds", () => {
+  for (const def of rules.builds.filter((b) => b.grows && !b.hidden)) {
+    const g = def.grows!, cards = cardsOf(def.id, [{ kind: g.first ?? g.kinds[0].id, n: g.sizes![0] }], "build");
+    const open = [...cards].filter(([id]) => !g.kinds.find((k) => k.id === id)!.unlock).map(([, c]) => c.why);
+    assert(open.length && open.every((w) => w === "Améliore le bâtiment pour continuer"), `${def.id} ${open}`);
+    page();
+    const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
+    const p = { id: 1, build: def.id, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], age: 2, progress: 1, built: true, store: [], input: [], worker: null, supply: null, grow: { ...newGrow(1, 0, 1), done: [] } } as Placed;
+    const lines = levelLines({ s, rules }, p, 2).map((l) => l.text);
+    assertEquals(lines[0], `${g.sizes![0]} → ${g.sizes![1]} morceaux à bâtir`, def.id);
+    assertEquals(lines.some((l) => l.endsWith(" lits")), !!def.houses, def.id);
+  }
+});
+
+Deno.test("the level card can be clicked without the materials; once ordered it shows what is brought", () => {
+  const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
+  s.age = 3;
+  const def = rules.builds.find((b) => b.id === "woodpile")!, cost = def.levels![0].cost;
+  const p = { id: 1, build: "woodpile", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], age: 1, progress: 1, built: true, store: [], input: [], worker: null, supply: null } as Placed;
+  Object.assign(s, { placed: [p], inventory: { ...s.inventory, slots: [] } });
+  const acts: unknown[] = [];
+  page();
+  const v = { s, rules, p, def, on: { act: (a: unknown) => acts.push(a) } } as never;
+  const all = () => improveCards(v, p).flatMap((e) => [e as unknown as El, ...(e as unknown as El).all()]);
+  const text = () => all().map((e) => e.textContent).join(" | ");
+  const level = all().find((e) => e.dataset.change === "level")!;
+  assert(!(level as unknown as { disabled?: boolean }).disabled);
+  assert(text().includes("Les villageois apporteront le reste"));
+  p.rise = { kind: "level", level: 2, due: [{ id: cost[0].id, n: cost[0].n - 1 }], got: [{ id: cost[0].id, n: 1 }] };
+  assert(text().includes(`: 1 / ${cost[0].n}`) && text().includes("Aucune réserve n'a de "), text());
+  assert(!all().some((e) => e.dataset.change === "level" || e.dataset.change === "rise-bring"));
+  s.inventory = { ...s.inventory, slots: [{ id: cost[0].id, n: 2 }] };
+  const press = (what: string) => (all().find((e) => e.dataset.change === what) as unknown as { onclick(): void }).onclick();
+  press("rise-bring");
+  press("rise-cancel");
+  assertEquals(acts, [{ type: "riseBring", id: 1 }, { type: "riseCancel", id: 1 }]);
 });

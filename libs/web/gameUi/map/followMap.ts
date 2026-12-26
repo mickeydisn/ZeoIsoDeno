@@ -19,6 +19,8 @@ import { miniOn } from "./mapWindow.ts";
 const ZOOM_KEY = "zeoiso-minicarte-zoom";
 /** Seconds between two looks at the page, and at the places found. */
 const LOOK = 0.5, PLACES = 3;
+/** Seconds between two drawings of the map, at least. */
+const EVERY = 1 / 32;
 
 export type FollowScene = Pick<GameScene, "land" | "camera" | "player" | "mode" | "shift">;
 
@@ -33,6 +35,7 @@ export class FollowMap {
   /** The picture of the world: asked of the page twice a second, not each frame. */
   private box = { width: 0, height: 0 };
   private lookIn = 0;
+  private waited = EVERY;
   private placesIn = 0;
   private places: Thing[] = [];
   private last: Point | null = null;
@@ -85,7 +88,10 @@ export class FollowMap {
   }
 
   /** Every frame of a game shown. */
-  frame(dt: number, s: GameState, rules: Rules): void {
+  frame(since: number, s: GameState, rules: Rules): void {
+    const dt = this.waited += since;
+    if (dt < EVERY) return;
+    this.waited = 0;
     if ((this.lookIn -= dt) <= 0) this.look();
     const { w, h: height, ratio } = this.size;
     if (this.root.hidden || !w) return;

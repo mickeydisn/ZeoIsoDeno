@@ -20,10 +20,11 @@ function placed(p: Placed): Placed {
   const q: Placed = { ...p, store: stack(p.store), input: stack(p.input) };
   if (p.by) q.by = stack(p.by);
   if (p.due) q.due = stack(p.due);
+  if (p.rise) q.rise = { ...p.rise, due: stack(p.rise.due), got: stack(p.rise.got) };
   if (p.conf) q.conf = structuredClone(p.conf);
   // its cells and tiles are replaced, never changed in place; the order is filled as time passes
   if (p.part) q.part = { ...p.part };
-  if (p.grow) q.grow = { ...p.grow, ...(p.grow.order ? { order: { ...p.grow.order, got: stack(p.grow.order.got) } } : {}) };
+  if (p.grow) q.grow = { ...p.grow, ...(p.grow.order ? { order: { ...p.grow.order, got: stack(p.grow.order.got) } } : {}), ...(p.grow.cut ? { cut: { ...p.grow.cut } } : {}) };
   return q;
 }
 
@@ -37,8 +38,8 @@ function citizen(z: Citizen): Citizen {
 
 const KNOWN = new Set([
   "version", "world", "seed", "draws", "time", "age", "player", "inventory", "tools", "placed", "nextId", "harvested", "hits",
-  "paths", "bridges", "citizens", "arrivalAt", "queue", "research", "studies", "kept", "stats", "done", "unlocks", "lastGesture",
-  "seen", "fedUntil", "famine", "planet", "worlds", "flag", "traffic", "trips", "planted", "order", "offer", "ordersDone", "plansRefused",
+  "paths", "bridges", "citizens", "arrivalAt", "moveAt", "noFire", "queue", "research", "studies", "kept", "stats", "done", "unlocks", "lastGesture",
+  "seen", "fedUntil", "lunches", "famine", "planet", "worlds", "flag", "traffic", "trips", "planted", "order", "offer", "ordersDone", "plansRefused",
   "belts", "wear", "robots",
   "home", "spots", "seen_areas", "found", "neighbours", "ageAt", "bestPerMin", "ended", "launch", "film",
   "paint", "earth", "ramps", "decks", "canals", "banks", // replaced, never changed in place (grade.ts)

@@ -8,6 +8,7 @@ import { h } from "../../../../../../libs/web/dom.ts";
 import type { WindowDef, WindowHost, Windows } from "../../../../../../libs/web/gameUi/dock/windows.ts";
 import { actionOf, liveKeys } from "../../../../../../libs/web/gameUi/settings.ts";
 import type { IconName } from "../icons.ts";
+import { busy } from "../shell/steady.ts";
 import type { Frames } from "./frames.ts";
 
 /** What the controller calls. */
@@ -16,14 +17,13 @@ export type WindowsFace = Pick<Windows, keyof Windows>;
 const LOOK: Record<string, { icon: IconName; w: number; h: number }> = {
   map: { icon: "map", w: 1000, h: 640 },
   book: { icon: "book", w: 760, h: 500 },
-  city: { icon: "town", w: 640, h: 480 },
+  city: { icon: "town", w: 960, h: 640 },
   trains: { icon: "train", w: 470, h: 460 },
   plans: { icon: "plan", w: 700, h: 460 },
   launch: { icon: "rocket", w: 700, h: 480 },
   travel: { icon: "rocket", w: 760, h: 480 },
 };
 const LOOK_ELSE = { icon: "book" as IconName, w: 700, h: 460 };
-export const iconOf = (id: string): IconName => (LOOK[id] ?? LOOK_ELSE).icon;
 
 interface Shown {
   def: WindowDef;
@@ -103,8 +103,9 @@ export class IsoWindows implements WindowsFace {
     if (!host) return;
     for (const [id, w] of this.open_) {
       const body = this.frames.get(id)?.body, stamp = JSON.stringify(w.def.stamp(host));
-      // not while the player types or holds a button in it
-      if (!body || (!w.dirty && (stamp === w.stamp || body.querySelector("input:focus, button:active")))) continue;
+      // not while the player types, holds or scrolls in it
+      const held = !!body && busy(body);
+      if (!body || (!w.dirty && (held || stamp === w.stamp || body.querySelector(w.def.live ? "button:active" : "input:focus, button:active")))) continue;
       w.stamp = stamp;
       w.dirty = false;
       const again = () => {
@@ -112,7 +113,9 @@ export class IsoWindows implements WindowsFace {
         this.draw();
       };
       const top = body.scrollTop;
-      body.replaceChildren(...w.def.body(host, again).filter((e): e is HTMLElement => !!e));
+      const next = w.def.body(host, again).filter((e): e is HTMLElement => !!e);
+      // a body that keeps its elements is left where it is: its focus and its scroll with it
+      if (!w.def.live || next.some((e, i) => body.children[i] !== e)) body.replaceChildren(...next);
       withoutEmoji(body);
       body.scrollTop = top;
     }

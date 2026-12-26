@@ -1,0 +1,163 @@
+/* The window "Ville" of a game (js/ui/town/): tabs over one dialog, each scrolls on its own. */
+.i2-dlg-body[data-window=city] { display: flex; flex-direction: column; overflow: hidden; container-type: inline-size; }
+.i2-town { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+.i2-town-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.i2-town-rank { font-size: 1.5em; color: var(--i2-gold); }
+.i2-town-dots { margin-right: auto; color: var(--i2-gold); letter-spacing: 3px; }
+.i2-town-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--i2-well); }
+.i2-town .i2-town-tabs button { flex: 1; min-height: 40px; background: transparent; font-weight: 700; }
+.i2-town .i2-town-tabs button.on { background: #000; }
+.i2-town-panel { flex: 1; min-height: 0; overflow: auto; }
+.i2-town h3 { margin: 6px 0; }
+.i2-town p { margin: 4px 0; }
+.i2-town-small, .i2-town small { color: var(--i2-dim); }
+.i2-town .lack { color: var(--i2-gold); }
+.i2-town-pic { width: 30px; height: 30px; flex: none; object-fit: contain; }
+
+.i2-town-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; align-items: start; align-content: start; }
+.i2-town-col { min-width: 0; padding: 4px 12px 12px; border-radius: 14px; background: rgba(0, 0, 0, .16); }
+
+.i2-town-line { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.i2-town-do { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; padding: 6px 6px 6px 12px; min-height: 52px; border-left: 5px solid var(--i2-blue); border-radius: 12px; background: var(--i2-well); }
+.i2-town-do.bad { border-left-color: #e0573f; }
+.i2-town .i2-town-do button { flex: none; max-width: 46%; background: #357f47; font-weight: 700; line-height: 1.15; }
+
+/* the way to the next age (researchPanel.ts): one thing under the other, the bars with their words */
+.i2-town-col .bx-change { display: block; width: 100%; margin-bottom: 4px; text-align: left; }
+.i2-town-col .pace { display: flex; flex-direction: row-reverse; align-items: center; gap: 10px; margin: 3px 0; }
+.i2-town-col .pace .fill { flex: 1; height: 9px; border-radius: 5px; background: #1b1b1d; overflow: hidden; }
+.i2-town-col .pace .fill i { display: block; height: 100%; background: var(--i2-green-light); }
+.i2-town-col .pace b { flex: none; width: 62%; font-weight: 600; }
+
+/* ---- Production ---- */
+.i2-town-production { display: grid; grid-template-columns: minmax(0, 1fr) 230px; grid-template-rows: minmax(0, 1fr); gap: 12px; height: 100%; overflow: hidden; }
+.i2-town-main { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.i2-town-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.i2-town .i2-town-search { flex: 0 1 170px; width: 170px; min-height: 40px; padding: 4px 14px; border: 0; border-radius: 12px; background: var(--i2-well); color: #fff; font: inherit; }
+.i2-town-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.i2-town .i2-town-chips button { min-height: 34px; padding: 2px 11px; border-radius: 17px; }
+.i2-town-relays:empty { display: none; }
+.i2-town-table { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.i2-town-columns, .i2-town-good .sel { display: grid; grid-template-columns: 30px minmax(0, 1fr) 40px 40px 44px 74px; align-items: center; column-gap: 6px; }
+.i2-town-columns { flex: none; overflow: hidden; scrollbar-gutter: stable; padding: 0 159px 4px 8px; color: var(--i2-dim); font-size: max(13px, .84em); text-align: right; }
+.i2-town-columns span:last-child { white-space: nowrap; }
+.i2-town-columns span:first-child { grid-column: 1 / 3; text-align: left; }
+.i2-town-list { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; }
+.i2-town-good { display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; gap: 6px; min-height: 46px; margin-bottom: 3px; padding-right: 3px; border-radius: 12px; background: var(--i2-well); }
+.i2-town-good.stopped { background: #55302a; }
+.i2-town-good.idle { opacity: .72; }
+.i2-town-good.on { box-shadow: inset 0 0 0 2px var(--i2-gold); }
+.i2-town .i2-town-good .sel { width: 100%; height: auto; min-height: 46px; padding: 2px 0 2px 8px; background: transparent; text-align: right; font-variant-numeric: tabular-nums; }
+.i2-town-good .who { display: flex; flex-direction: column; min-width: 0; text-align: left; line-height: 1.15; }
+.i2-town-good .gauge { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-right: 9px; line-height: 1.1; }
+.i2-town-good .gauge .i2-bar { flex: none; width: 100%; }
+.i2-town-good .gauge.brim .i2-bar i { background: var(--i2-gold); }
+.i2-town-good .gauge small:empty { display: none; }
+.i2-town-good [hidden] { display: none; }
+.i2-town .i2-town-good .who small { color: var(--i2-red); }
+.i2-town-good .who small:empty { display: none; }
+.i2-town-good .balance.up { color: var(--i2-green-light); }
+.i2-town-good .balance.down { color: var(--i2-gold); }
+.i2-town .i2-town-good .fix { grid-column: 2; min-height: 40px; max-height: 42px; padding: 0 6px; overflow: hidden; background: #357f47; font-size: max(12px, .82em); font-weight: 700; line-height: 1.15; }
+.i2-town-empty { padding: 20px; color: var(--i2-dim); text-align: center; }
+.i2-town-side { min-height: 0; overflow: auto; padding: 4px 10px 10px; border-radius: 14px; background: rgba(0, 0, 0, .16); }
+.i2-town-side > button { width: 100%; }
+.i2-town-title { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 1.15em; }
+.i2-town-place { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 5px 5px 5px 8px; border-radius: 12px; background: var(--i2-well); }
+.i2-town-place > span { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.2; }
+.i2-town-place.bad { background: #55302a; }
+.i2-town .i2-town-place button { flex: none; padding: 2px 9px; }
+
+/* ---- Rang, Villes ---- */
+.i2-town-ask { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 6px 10px; border-radius: 12px; background: var(--i2-well); }
+.i2-town-ask .pics { display: flex; flex: none; width: 62px; justify-content: center; }
+.i2-town-ask .what { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; line-height: 1.2; }
+.i2-town-ask .what .i2-bar { flex: none; }
+.i2-town-ask.done { opacity: .7; }
+.i2-town-ask .count { flex: none; min-width: 52px; text-align: right; }
+.i2-town-wait { color: var(--i2-gold); }
+.i2-town-order, .i2-town-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 6px; }
+.i2-town-step { display: flex; justify-content: space-between; padding: 1px 0; color: var(--i2-dim); }
+.i2-town-step.done { color: var(--i2-ink); }
+.i2-town-send .dk-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.i2-town-send .grow { flex: 1; min-width: 0; }
+.i2-town-send .dk-row { padding: 0; background: transparent; }
+.i2-town-send progress { width: 80px; height: 9px; accent-color: var(--i2-green-light); }
+.i2-town-send .gift { display: inline-flex; flex: none; align-items: center; gap: 4px; margin-left: auto; white-space: nowrap; }
+.i2-town-send .dk-row .grow:empty { flex: 1 1 0; }
+.i2-town-send img { width: 24px; height: 24px; object-fit: contain; }
+
+.i2-town-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 8px; border-top: 2px solid var(--i2-edge); }
+.i2-town .i2-town-foot button { min-height: 36px; }
+
+/* the researches on the way to the next age: one short line each (ageColumn.ts) */
+.i2-town-study { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; padding: 3px 4px 3px 8px; border-radius: 12px; background: var(--i2-well); line-height: 1.2; }
+.i2-town-study > img { width: 26px; height: 26px; }
+.i2-town-study > span { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.i2-town-study .cost { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+.i2-town-study .cost img { width: 16px; height: 16px; object-fit: contain; }
+.i2-town .i2-town-study button { flex: none; min-height: 32px; padding: 2px 10px; }
+
+/* a narrow window: the good picked goes under the table, and the whole tab scrolls */
+@container (max-width: 760px) {
+  .i2-town-production { display: block; overflow: auto; }
+  .i2-town-list { max-height: 46vh; }
+}
+/* a phone: one column */
+@container (max-width: 640px) {
+  .i2-town-two { grid-template-columns: minmax(0, 1fr); }
+  .i2-town-columns { display: none; }
+  .i2-town-good { grid-template-columns: minmax(0, 1fr); }
+  .i2-town-good .sel { grid-template-columns: 30px minmax(0, 1fr) 44px 74px; }
+  .i2-town-good .made, .i2-town-good .used, .i2-town-good .gauge { display: none; }
+  .i2-town .i2-town-good .fix { grid-column: 1; margin: 0 6px 6px; }
+}
+
+
+/* ---- Habitants (peopleTab.ts) ---- */
+.i2-people { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 18px; align-items: start; }
+.i2-people-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.i2-people .good { color: var(--i2-green-light); }
+.i2-people-count { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; }
+.i2-people-count b { font-size: 1.6em; font-variant-numeric: tabular-nums; }
+.i2-people-need { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; padding: 8px 12px; border-radius: 12px; background: var(--i2-well); line-height: 1.25; }
+.i2-people-need .head { display: flex; align-items: center; gap: 10px; }
+.i2-people-need .head b { flex: 1; }
+.i2-people-need .i2-bar { flex: 0 0 38%; }
+.i2-people-group { margin-bottom: 6px; padding: 5px 6px 6px 10px; border-radius: 12px; background: var(--i2-well); }
+.i2-people-group.short { box-shadow: inset 5px 0 0 var(--i2-gold); }
+.i2-people-group .head { display: flex; align-items: center; gap: 8px; }
+.i2-people-group .head b { flex: 1; min-width: 0; }
+.i2-people-group .count { flex: none; color: var(--i2-dim); }
+.i2-people-group.short .count { color: var(--i2-gold); }
+.i2-town .i2-people-group .head button { flex: none; min-height: 34px; padding: 2px 9px; }
+.i2-people-place { display: grid; grid-template-columns: minmax(0, 1fr) 36px 54px 36px; align-items: center; gap: 2px 4px; min-height: 44px; }
+.i2-people .who { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; text-align: left; overflow-wrap: anywhere; }
+.i2-people .who small:empty { display: none; }
+.i2-people-place.long .who { display: contents; }
+.i2-people-place.long > * { grid-row: 1; }
+.i2-people-place.long .who > b { grid-column: 1; grid-row: 1; text-align: left; }
+.i2-people-place.long .who > small { grid-column: 1 / -1; grid-row: 2; text-align: left; line-height: 1.2; }
+.i2-people-place .age { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; line-height: 1.2; }
+.i2-people-place.long .age { grid-row: 3; }
+.i2-town .i2-people-place .age button { flex: none; min-height: 34px; padding: 2px 10px; background: #357f47; font-size: .9em; font-weight: 700; }
+.i2-people-place [hidden] { display: none; }
+.i2-people-one .bonus { flex: none; min-width: 46px; text-align: right; color: var(--i2-green-light); font-variant-numeric: tabular-nums; }
+.i2-people-place .n { text-align: center; font-variant-numeric: tabular-nums; }
+.i2-town .i2-people-place button { min-height: 36px; padding: 0; font-size: 1.3em; line-height: 1; }
+/* a building with one trade: all on one line */
+.i2-people-group.one { display: flex; align-items: center; gap: 8px; }
+.i2-people-group.one .head, .i2-people-group.one .rows { display: contents; }
+.i2-people-group.one .head b, .i2-people-group.one .count { display: none; }
+.i2-people-group.one .i2-people-place { flex: 1; min-width: 0; }
+.i2-people-group.one .head button { order: 1; }
+.i2-people-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.i2-town .i2-people-why { margin: 6px 0 0; font-weight: 700; line-height: 1.25; }
+.i2-town p.i2-people-why:not(.lack) { color: var(--i2-green-light); }
+.i2-town .i2-people-one { display: flex; align-items: center; gap: 8px; height: auto; min-height: 40px; padding: 3px 10px; background: var(--i2-well); text-align: left; font-weight: 500; }
+.i2-people-one .who { flex: 1.3; }
+.i2-people-one .now { flex: 1; }
+.i2-people-one [hidden] { display: none; }
+@container (max-width: 760px) {
+  .i2-people { grid-template-columns: minmax(0, 1fr); }
+}

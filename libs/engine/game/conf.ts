@@ -2,7 +2,7 @@
  * The settings of a building (Placed.conf) and the flow counters.
  *
  *   applyConf(rules, p, set)   -> the refusal (code and numbers) or null; changes `p.conf` when it is fine
- *   isOff / priorityOf / accepts / keptOf    what the citizens and the carriers read
+ *   isOff / priorityOf / accepts / keptOf    what the citizens and the carriers read (`flow`: storeFlow.ts)
  *   bumpTraffic / recordTrip   the counters behind the flow view (tiles, relays)
  *
  * Pure and small: the reducer (state.ts) turns a refusal into the player's message, and frees the
@@ -21,33 +21,14 @@ export const placesOf = (def: BuildDef, p?: Placed): number => {
   const own = def.robots ? 0 : def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.workshop ? 1 : def.shop ? 2 : 0);
   // the carriers a relay part brings itself
   if (p?.part?.porters !== undefined) return p.part.porters;
-  // a part of a growing building has no place of its own: it may take all the people of the building (`sharedRoom`)
-  return own && p?.part ? p.part.crew ?? own : own;
+  // a part of a growing building: one place for each unit grown (a school: the places of one school for each)
+  if (!own || !p?.part) return own;
+  // and what the halls lend it
+  return def.role === "school" ? own * p.part.n : p.part.n + (p.part.hands ?? 0);
 };
 
-/** The people wanted when the player said nothing: one (a relay, a part of a growing building: all its places). */
-const usualOf = (def: BuildDef, p: Placed): number => def.role === "relay" || p.part ? placesOf(def, p) : Math.min(1, placesOf(def, p));
-
-/** How many more the building of the part `p` may put to work (no limit for another building). */
-export function sharedRoom(s: GameState, p: Placed): number {
-  if (!p.part) return Infinity;
-  if (p.part.porters !== undefined) return Math.max(0, p.part.porters - crewOf(s, p).length);
-  // the others share the workers of the building (not the carriers a relay part brings itself)
-  const parts = new Set(s.placed.filter((q) => q.part?.of === p.part!.of && q.part.porters === undefined).map((q) => q.id));
-  return Math.max(0, (p.part.crew ?? 1) - s.citizens.filter((z) => z.job !== null && parts.has(z.job) && !z.stuck).length);
-}
-
-/**
- * `sharedRoom` as the automatic choice sees it: a part without a number leaves the places that the other parts of the
- * building were given a number for, and have not filled yet.
- */
-export function freeRoom(s: GameState, p: Placed): number {
-  const room = sharedRoom(s, p);
-  if (!p.part || p.conf?.crew !== undefined) return room;
-  const owed = s.placed.filter((q) => q.id !== p.id && q.part?.of === p.part!.of && !isOff(q) && q.conf?.crew !== undefined)
-    .reduce((n, q) => n + Math.max(0, q.conf!.crew! - crewOf(s, q).length), 0);
-  return room - owed;
-}
+/** The people wanted when the player said nothing: one (a relay, a part of a growing building: all its own places, none of the halls'). */
+export const usualOf = (def: BuildDef, p: Placed): number => def.role === "relay" || p.part ? placesOf(def, p) - (p.part?.hands ?? 0) : Math.min(1, placesOf(def, p));
 
 /** The citizens working at the building `p` (a carrier has its relay as its job too). */
 export const crewOf = (s: GameState, p: Placed): Citizen[] => s.citizens.filter((z) => z.job === p.id && !z.stuck);
@@ -99,9 +80,15 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
   }
   if ("priority" in set && set.priority !== undefined) {
     if (set.priority !== 0 && set.priority !== 1 && set.priority !== 2) return { code: "unknown", vars: {} };
-    if (!WORKING.includes(def.role) && !def.shop) return notFor(def);
+    if (!WORKING.includes(def.role) && !def.shop && def.role !== "depot") return notFor(def);
     if (set.priority === 1) delete conf.priority;
     else conf.priority = set.priority;
+  }
+  if ("flow" in set && set.flow !== undefined) {
+    if (def.role !== "depot") return notFor(def);
+    if (set.flow === null) delete conf.flow;
+    else if (set.flow !== "in" && set.flow !== "out") return { code: "unknown", vars: {} };
+    else conf.flow = set.flow;
   }
   if ("only" in set && set.only !== undefined) {
     // a reserve takes these items; a sorting arm takes only these
@@ -126,7 +113,7 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
     // fewer is always accepted, even where the building shrank under what was chosen
     if (sum > total && sum > stacksUsed(p)) return { code: "stacks_too_many", vars: { n: total } };
     const aged = overAge(rules, p, Object.fromEntries(entries));
-    if (aged) return { code: "stacks_age", vars: { n: aged.total, age: aged.over + 1 } };
+    if (aged) return { code: "stacks_age", vars: { n: aged.total, age: aged.age } };
     if (entries.length) conf.stacks = Object.fromEntries(entries);
     else delete conf.stacks;
   }
@@ -150,8 +137,14 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
     if (set.crew === null) delete conf.crew;
     else if (typeof set.crew !== "number" || !Number.isInteger(set.crew) || set.crew < 0) return { code: "unknown", vars: {} };
     else if (set.crew > places) return { code: "crew_too_big", vars: { build: def.name, n: places } };
-    else if (set.crew === normal && !rules.settings.lively && !p.part) delete conf.crew; // the normal value clears it; where people help by themselves it says "no more than that"
+    else if (set.crew === normal && (p.part || !rules.settings.lively)) delete conf.crew; // the normal value clears it (a part: all its places, those it grows later too); where people help by themselves it says "no more than that"
     else conf.crew = set.crew;
+  }
+  if ("beds" in set && set.beds !== undefined) {
+    if (!def.houses) return notFor(def);
+    if (set.beds === null) delete conf.beds;
+    else if (typeof set.beds !== "number" || !Number.isInteger(set.beds) || set.beds < 0) return { code: "unknown", vars: {} };
+    else conf.beds = set.beds;
   }
   let turn: string | undefined;
   if ("recipes" in set && set.recipes !== undefined) {
@@ -203,6 +196,7 @@ export function cleanConf(raw: unknown, itemIds: (id: string) => boolean = () =>
   const conf: BuildConf = {};
   if (r.off === true) conf.off = true;
   if (r.priority === 0 || r.priority === 2) conf.priority = r.priority;
+  if (r.flow === "in" || r.flow === "out") conf.flow = r.flow;
   if (Array.isArray(r.only)) {
     const only = r.only.filter((x): x is string => typeof x === "string" && itemIds(x));
     if (only.length) conf.only = [...new Set(only)];
@@ -217,7 +211,8 @@ export function cleanConf(raw: unknown, itemIds: (id: string) => boolean = () =>
     for (const [id, n] of Object.entries(r.stacks)) if (typeof n === "number" && Number.isFinite(n) && n >= 1 && itemIds(id)) stacks[id] = Math.floor(n);
     if (Object.keys(stacks).length) conf.stacks = stacks;
   }
-  if (typeof r.crew === "number" && Number.isInteger(r.crew) && r.crew >= 0 && r.crew <= 20) conf.crew = r.crew;
+  if (typeof r.crew === "number" && Number.isInteger(r.crew) && r.crew >= 0 && r.crew <= 200) conf.crew = r.crew;
+  if (typeof r.beds === "number" && Number.isInteger(r.beds) && r.beds >= 0) conf.beds = r.beds;
   if (typeof r.stopAt === "number" && Number.isFinite(r.stopAt) && r.stopAt >= 1) conf.stopAt = Math.floor(r.stopAt);
   if (r.stopAts && typeof r.stopAts === "object" && !Array.isArray(r.stopAts)) {
     const stopAts: Record<string, number> = {};

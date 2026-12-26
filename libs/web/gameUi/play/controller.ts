@@ -74,6 +74,10 @@ export interface PlayOptions {
   /** The bodies offered in "Nouvelle partie", and their pictures. */
   bodies?: { id: string; name: string }[];
   portrait?: (look: NewGameChoice["look"]) => string | null;
+  /** false: no quick bar, its keys do nothing. */
+  quickBar?: boolean;
+  /** A page with a path bar: the path key opens and closes it. */
+  pathKey?: () => void;
 }
 
 export class PlayController implements PlayContext, GameHost {
@@ -83,6 +87,12 @@ export class PlayController implements PlayContext, GameHost {
   readonly laying: TownLaying;
   readonly view: WorldView;
   readonly bodies: { id: string; name: string }[];
+  get pathKey(): (() => void) | undefined {
+    return this.o.pathKey;
+  }
+  get quickBar(): boolean {
+    return this.o.quickBar !== false;
+  }
   readonly portrait: (look: NewGameChoice["look"]) => string | null;
   readonly hand: Hand;
   readonly gather: Gather;
@@ -162,6 +172,10 @@ export class PlayController implements PlayContext, GameHost {
   }
 
   /** A tool (build, path) is in hand. */
+  build(id: string): void {
+    this.hand.pickBuild(id);
+  }
+
   get hasTool(): boolean {
     return !!this.hand.tool;
   }
@@ -259,13 +273,13 @@ export class PlayController implements PlayContext, GameHost {
     if (!this.rules || this.mode === "free") return;
     this.o.sounds?.();
     const id = this.worldId(), store = this.free ? freeStore(this.o.store) : this.o.store;
-    if (this.session?.worldId !== id) this.open(id, store);
-    const s = this.session!, look = readLook(this.o.store, id), { player } = this.scene;
-    player.dress(look.species, look.suit, look.accent);
-    if (this.hand.hotbar?.worldId !== id) {
-      this.hand.hotbar = new Hotbar(store, id);
+    if (this.session?.worldId !== id) {
+      this.open(id, store);
       this.hand.history.clear();
     }
+    const s = this.session!, look = readLook(this.o.store, id), { player } = this.scene;
+    player.dress(look.species, look.suit, look.accent);
+    if (this.quickBar && this.hand.hotbar?.worldId !== id) this.hand.hotbar = new Hotbar(store, id);
     this.screen.hud.setHotbar(this.hand.hotbar);
     // the camera of the game, and the player where the game left it
     player.goTop();
@@ -359,7 +373,7 @@ export class PlayController implements PlayContext, GameHost {
     }
     for (const e of events) if (e.type === "outingDone") screen.flyOuting(e.item);
     momentsSaid(events, this.session.state, rules).forEach((x) => screen.tell(x));
-    if (events.some((e) => e.type === "placed" || e.type === "built" || e.type === "dismantled" || e.type === "pathChanged" || e.type === "canalChanged" || e.type === "groundChanged" || e.type === "grown")) this.syncBuilt(0, true);
+    if (events.some((e) => e.type === "placed" || e.type === "built" || e.type === "dismantled" || e.type === "moved" || e.type === "pathChanged" || e.type === "canalChanged" || e.type === "groundChanged" || e.type === "grown")) this.syncBuilt(0, true);
     if (events.some((e) => e.type !== "refused")) screen.hud.render(this.session.state);
   }
 

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "homes",
+  "style": "lowpoly",
+  "description": "Growing homes, age 2: cabin2, tiles from 24",
+  "palette": {},
+  "params": {
+    "kind": "cabin2",
+    "from": 24
+  }
+}

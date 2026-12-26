@@ -2,42 +2,48 @@
  "level": "gesture",
  "variants": 5,
  "vary": true,
- "rate": 32000,
- "gain": -4,
  "recipe": {
   "format": 1,
   "id": "headFlint",
-  "nom": "Outil de silex : sec",
-  "cat": "Jeu 2",
+  "nom": "Tranchant de silex",
+  "cat": "Jeu 3",
   "duree": 0.2,
   "graine": 11,
   "couches": [
    {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 1250,
+     "resonne": 0.28,
+     "durete": 0.6,
+     "casse": 0.3
+    }
+   },
+   {
     "gen": "bruit",
     "p": {
-     "couleur": "blanc",
+     "couleur": "rose",
      "type": "bande",
-     "freq": 2800,
+     "freq": 2000,
      "q": 0.8,
      "balaye": 0,
      "largeur": 0
     },
-    "dec": 0.01,
-    "att": 0.002
-   },
-   {
-    "gen": "matiere",
-    "p": {
-     "matiere": "pierre",
-     "freq": 1500,
-     "resonne": 0.4,
-     "durete": 1,
-     "casse": 0.3
-    },
+    "dec": 0.012,
     "gain": -4
    }
   ],
-  "fx": []
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 5200,
+     "q": 0.6
+    }
+   }
+  ]
  },
  "before": {
   "format": 1,
@@ -73,5 +79,8 @@
    }
   ],
   "fx": []
- }
+ },
+ "round": 3,
+ "gain": 1,
+ "beforeGain": -4
 }

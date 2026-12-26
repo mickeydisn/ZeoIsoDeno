@@ -1,5 +1,5 @@
 /**
- * The "charpente" kit: the growing timber house of age 2 (grow_timber, "La charpente"), after the buildings of its
+ * The "charpente" kit: the growing timber house of age 2 (grow_house2, "La charpente"), after the buildings of its
  * research. The parameter `kind` names the part: cabin (one storey, the Cabane de bois: round logs, straw), lodge (two
  * storeys, the Grande cabane: dark logs, a plank floor, grey shingles), hall (three storeys, the Grande halle: painted
  * pillars, the painted sun, a tarred roof), yard and fence. A storey is one level, as in the house kit.

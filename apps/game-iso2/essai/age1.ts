@@ -130,7 +130,7 @@ try {
       const before = await p.ask("__jeu.session.state.placed.length");
       await p.click('[data-tab="build"]');
       await wait(200);
-      await p.click('[data-cat="camp"]');
+      await p.click('[data-cat][data-holds~="woodpile"]');
       await wait(150);
       await p.click('[data-card="woodpile"]');
       await wait(200);
