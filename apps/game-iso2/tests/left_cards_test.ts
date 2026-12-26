@@ -49,9 +49,9 @@ function column(store: Record<string, string> = {}, tutorial = false) {
   const view = new TutorialView(rules, say, { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => void kept.set(k, v), removeItem: (k) => void kept.delete(k) }, { go: () => said.push("go"), visit: (n) => said.push({ type: "visit", n }) });
   const col = new LeftColumn(say, { goTo: (id) => said.push(["goTo", id]), send: (ids) => said.push(["send", ids]), decline: (n) => said.push({ type: "declineVisit", n }) });
   col.take({ tutorial: view });
-  const [todo, offer, alerts] = col.blocks as unknown as (El & { hidden: boolean })[];
+  const [perf, todo, offer, alerts] = col.blocks as unknown as (El & { hidden: boolean })[];
   const look = (s: GameState) => (view.update(s, null, () => null), col.update(s, rules));
-  return { col, view, said, todo, offer, alerts, look };
+  return { col, view, said, perf, todo, offer, alerts, look };
 }
 
 const find = (root: El, what: string) => root.all().find((e) => e.dataset.do === what) as El & { onclick(): void; attrs: Record<string, string> };
@@ -191,4 +191,18 @@ Deno.test("visitor apart: oneBox does not know it, so the help speaks with it", 
   oneBox(false);
   assertEquals(waiting, false);
   assert(seen.every((sel) => !sel.includes("jeu-visit")));
+});
+
+Deno.test("performance: the first line, always there, folded; opened, the spikes and Copier, kept open", () => {
+  const c = column(), now = { at: 1000, fps: 30, followed: 30, wait: 17, late: 20, page: 5, heap: 400, drawing: 200, context: "hors bâtiment" };
+  c.col.perf.hear(now, ["détail"]);
+  const head = () => find(c.perf, "fold");
+  assert(!c.perf.hidden && c.perf.textContent.includes("30 img/s · 20 ms · 400 Mo"));
+  assertEquals([head().attrs["aria-expanded"], c.perf.textContent.includes("ok")], ["false", true]);
+  c.col.perf.hear({ ...now, at: 2000, page: 180, context: "souris sur un bâtiment" }, ["détail"]);
+  assert(c.perf.textContent.includes("! lent"));
+  head().onclick();
+  assert(c.perf.textContent.includes("page bloquée 180 ms (souris sur un bâtiment)"));
+  assert(!!find(c.perf, "copy") && c.col.perf.report().endsWith("détail"));
+  assert(JSON.parse(stored.get(COLUMN_KEY)!).perf);
 });

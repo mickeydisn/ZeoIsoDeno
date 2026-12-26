@@ -1,7 +1,8 @@
 /// <reference lib="dom" />
 /**
- * The tree of the research window: an age at a time at a readable size, or all of them as squares. It is dragged,
- * stepped with the wheel and the buttons, pinched; drawing it again keeps where it was looked at.
+ * The tree of the research window: a card per age, one under another; one card at a readable size, or (all of them) the
+ * same cards further away. It is dragged, stepped with the wheel and the buttons, pinched; drawing it again keeps where
+ * it was looked at.
  */
 import { ancestorsOf } from "@iso-engine/game/research.ts";
 import { unlockOf } from "@iso-engine/game/rules.ts";
@@ -9,11 +10,11 @@ import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
 import { clampView, frameAge, LEVELS, nextLevel, type Size, type View, zoomAt } from "../treeView.ts";
 import { groupOf, nodeAge, plainPiece } from "./groups.ts";
-import { type Overview, overview } from "./overview.ts";
-import { badge, pic } from "./parts.ts";
+import { BRINGS, type Brings, bringsName, kindOf } from "./kinds.ts";
+import { badge, pic, sign } from "./parts.ts";
 import { buildUrl, unlockPicture } from "./pictures.ts";
 import { researchAge, statusOf } from "./status.ts";
-import { type Box, treeBands } from "./treeLayout.ts";
+import { type Box, CARD_GAP, type Cards, treeCards } from "./treeLayout.ts";
 
 export interface MapDeps {
   rules(): Rules | null;
@@ -21,8 +22,8 @@ export interface MapDeps {
   pick(id: string): void;
 }
 
-/** Between two ages. */
-const BETWEEN = 20;
+/** All the ages: how many cards stand in the height of the view, and the least zoom a finger can still use. */
+const SEEN = 2.05, TOUCH = 0.45, MARGIN = 8;
 const NS = "http://www.w3.org/2000/svg";
 
 /** A group's name in a small square: without its article. */
@@ -43,36 +44,32 @@ function crossesTile(nodes: Record<string, Box>, from: string, to: string): bool
   });
 }
 
-interface Drawn {
-  nodes: Record<string, Box>;
-  frames: (Box & { id: string })[];
-  bands: { age: number; x: number; y: number; w: number; h: number; own: number }[];
-  links: { from: string; to: string; d: string; dx: number }[];
-  w: number;
-  h: number;
-  fit: number;
-}
-
 export class SavoirMap {
   private world = h("div", { class: "sv-world" });
   readonly viewport = h("div", { class: "sv-map" }, this.world);
   private tabs = h("div", { class: "sv-tabs" });
   private tools = h("div", { class: "sv-zoom" });
-  private legend = h("div", { class: "sv-legend", hidden: true },
-    ...([["known", "Connue"], ["running", "En cours / file"], ["possible", "À lancer"], ["blocked", "Bloquée"], ["plain", "Sans recherche"]] as const)
+  /** What is highlighted from the legend: the others are dimmed. */
+  private only: Brings | null = null;
+  private keys = BRINGS.map(([k, text]) => h("button", { type: "button", dataset: { brings: k }, attrs: { "aria-pressed": "false" }, onclick: () => this.highlight(k) }, sign(k), text));
+  private legend = h("div", { class: "sv-legend" }, ...this.keys,
+    ...([["known", "Connue"], ["running", "En cours"], ["possible", "À lancer"], ["blocked", "Bloquée"]] as const)
       .map(([k, text]) => h("span", {}, h("u", { class: `sv-k-${k}` }), text)));
   readonly el = h("div", { class: "sv-mapbox" }, h("div", { class: "sv-toolbar" }, this.tabs, this.tools), this.viewport, this.legend);
-  /** "age": one age framed; "all": the squares. */
+  /** "age": one card framed; "all": the cards from further away. */
   mode: "age" | "all" = "age";
   age = 1;
   view: View = { x: 0, y: 0, z: 1 };
-  private tree: Drawn | null = null;
+  private tree: Cards | null = null;
+  /** The view the cards were sized for. */
+  private sized = "";
   private selected = "";
   private scale = 1;
   private seen = "";
   /** A drag or a pinch just moved the view: its click chooses nothing. */
   private dragged = false;
   private nodes = new Map<string, HTMLElement>();
+  private titles: HTMLElement[] = [];
   private frameEls = new Map<string, HTMLElement>();
   private paths: { from: string; to: string; el: Element }[] = [];
 
@@ -98,28 +95,12 @@ export class SavoirMap {
     if (id) this.reveal(id);
   }
 
-  private seenAll?: { key: string; o: Overview };
+  private get room(): Size {
+    return { w: this.port.w - 2 * MARGIN, h: this.port.h - 2 * MARGIN };
+  }
 
-  private shape(rules: Rules): Drawn {
-    if (this.mode === "all") {
-      // searching the arrangement costs: kept while the view keeps its size
-      const port = this.port, key = `${port.w}x${port.h}`;
-      if (this.seenAll?.key !== key) this.seenAll = { key, o: overview(rules, port) };
-      const o = this.seenAll.o;
-      return { ...o, bands: o.bands.map((b) => ({ ...b, own: b.h })), links: [] };
-    }
-    const bands = treeBands(rules), height = Math.max(...bands.map((b) => b.h));
-    const out: Drawn = { nodes: {}, frames: [], bands: [], links: [], w: 0, h: height, fit: 1 };
-    let x = 0;
-    for (const b of bands) {
-      for (const [id, p] of Object.entries(b.nodes)) out.nodes[id] = { ...p, x: p.x + x };
-      out.frames.push(...b.frames.map((f) => ({ ...f, x: f.x + x })));
-      out.links.push(...b.links.map((l) => ({ ...l, dx: x })));
-      out.bands.push({ age: b.age, x, y: 0, w: b.w, h: height, own: b.h });
-      x += b.w + BETWEEN;
-    }
-    out.w = x - BETWEEN;
-    return out;
+  private get portKey(): string {
+    return `${this.port.w}x${this.port.h}`;
   }
 
   /** A tile: a picture, a name, the colour of its state and one corner mark. The rest is said by the panel. */
@@ -142,24 +123,33 @@ export class SavoirMap {
     const run = st.kind === "running" ? h("span", { class: "sv-fill" }, h("i", { dataset: { live: "1" }, style: { width: `${Math.round(st.progress * 100)}%` } })) : null;
     // a lock on every closed one would be a wall of locks: their grey says it
     const mark = st.kind === "blocked" ? null : badge(st.kind, st.line);
-    const home = p.head ? groupOf(rules, id) : undefined;
-    if (home) return make(cls, `${home.build.name} · ${u.name}`, art(buildUrl(home.build), mark), name(mini ? short(home.build.name) : home.build.name), run);
-    return make(cls, u.name, art(unlockPicture(rules, u), mark), name(u.name), run);
+    const home = p.head ? groupOf(rules, id) : undefined, brings = kindOf(rules, u), type = sign(brings);
+    if (home) return make(cls, `${home.build.name} · ${u.name} · ${bringsName(brings)}`, art(buildUrl(home.build), mark), name(mini ? short(home.build.name) : home.build.name), type, run);
+    return make(cls, `${u.name} · ${bringsName(brings)}`, art(unlockPicture(rules, u), mark), name(u.name), type, run);
   }
 
   /** Makes the tree again, where it was looked at. */
   draw(): void {
     const rules = this.d.rules(), s = this.d.state();
     if (!rules || !s) return;
-    const tree = this.tree = this.shape(rules), mini = this.mode === "all";
+    const tree = this.tree = treeCards(rules, this.port.w ? this.room : { w: 0, h: 0 }, this.scale), mini = this.mode === "all";
+    this.sized = this.portKey;
     this.drawTools(rules, s);
     this.nodes.clear();
     this.frameEls.clear();
+    this.titles = [];
     const bands = tree.bands.map((b) => {
       const name = rules.ages.find((a) => a.id === b.age)?.name.replace(/^Âge \d+ : /, "") ?? "";
-      return h("div", { class: `sv-band ${b.age === s.age ? "sv-now" : b.age < s.age ? "sv-done" : "sv-later"}`, style: { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` } },
-        h("button", { type: "button", class: "sv-bandname", dataset: { band: String(b.age) }, onclick: () => this.dragged ? void (this.dragged = false) : this.fitAge(b.age) },
-          mini ? `Âge ${b.age}` : `Âge ${b.age} · ${name.replace(/^./, (c) => c.toUpperCase())}`));
+      const open = () => this.dragged ? void (this.dragged = false) : this.fitAge(b.age);
+      const title = h("button", { type: "button", class: "sv-bandname", dataset: { band: String(b.age) }, onclick: (e: Event) => (e?.stopPropagation(), open()) },
+        `Âge ${b.age} · ${name.replace(/^./, (c) => c.toUpperCase())}`);
+      this.titles.push(title);
+      return h("div", {
+        class: `sv-band ${b.age === s.age ? "sv-now" : b.age < s.age ? "sv-done" : "sv-later"}${mini ? " sv-far" : ""}`,
+        dataset: { card: String(b.age) }, style: { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` },
+        // from far, the empty of a card opens its age
+        ...(mini ? { onclick: open } : {}),
+      }, title);
     });
     const frames = tree.frames.map((f) => {
       const el = h("div", { class: "sv-frame", dataset: { group: f.id }, style: { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` } });
@@ -173,7 +163,7 @@ export class SavoirMap {
     this.paths = tree.links.filter((l) => !crossesTile(tree.nodes, l.from, l.to)).map((l) => {
       const el = document.createElementNS(NS, "path");
       el.setAttribute("d", l.d);
-      el.setAttribute("transform", `translate(${l.dx},0)`);
+      el.setAttribute("transform", `translate(${l.dx},${l.dy})`);
       el.setAttribute("data-from", l.from);
       el.setAttribute("data-to", l.to);
       svg.append(el);
@@ -192,7 +182,7 @@ export class SavoirMap {
   }
 
   private drawTools(rules: Rules, s: GameState): void {
-    const ages = [...new Set(treeBands(rules).map((b) => b.age))];
+    const ages = this.tree!.bands.map((b) => b.age);
     this.tabs.replaceChildren(...ages.map((a) => h("button", {
       type: "button", class: `${a === s.age ? "sv-now" : a < s.age ? "sv-past" : ""}${this.mode === "age" && a === this.age ? " sv-on" : ""}`,
       title: rules.ages.find((x) => x.id === a)?.name ?? `Âge ${a}`, dataset: { age: String(a) }, onclick: () => this.fitAge(a),
@@ -205,52 +195,76 @@ export class SavoirMap {
       tool("out", "−", "Dézoomer", () => this.step(-1), this.mode === "all"),
       tool("in", "+", "Zoomer", () => this.step(1), this.mode === "age" && !nextLevel(this.view.z, 1, this.scale)),
     );
-    this.legend.hidden = this.mode !== "all";
   }
 
   private show(v: View, smooth = false): void {
     if (!this.tree || !this.port.w) return;
     this.view = clampView(v, this.tree, this.port);
-    this.seen = `${this.port.w}x${this.port.h}`;
+    this.seen = this.portKey;
     this.world.className = smooth ? "sv-world sv-smooth" : "sv-world";
     this.world.style.transform = `translate(${this.view.x}px, ${this.view.y}px) scale(${this.view.z})`;
+    // a card wider than the view (a phone): its title stays in sight
+    const hidden = Math.max(0, -this.view.x / this.view.z);
+    for (const t of this.titles) t.style.setProperty("padding-left", `${Math.round(hidden) + 14}px`);
   }
 
-  /** The viewport changed its size: framed again. */
+  /** The viewport changed its size: the cards are made again and framed. */
   resized(): void {
-    if (!this.port.w || this.seen === `${this.port.w}x${this.port.h}`) return;
+    if (!this.port.w || this.seen === this.portKey) return;
     if (this.mode === "all") this.showAll();
     else this.fitAge(this.age, false);
   }
 
   fitAge(age: number, smooth = true): void {
-    const redraw = this.mode !== "age" || !this.tree;
+    const redraw = this.mode !== "age" || !this.tree || this.sized !== this.portKey;
     this.mode = "age";
     this.age = age;
     if (redraw) this.draw();
     const rules = this.d.rules(), tree = this.tree, band = tree?.bands.find((b) => b.age === age);
     if (!rules || !tree || !band || !this.port.w) return;
     const chosen = nodeAge(rules, this.selected, researchAge(rules)) === age ? tree.nodes[this.selected] : undefined;
-    this.show(frameAge({ x: band.x, w: band.w, h: band.own }, tree, this.port, this.scale, chosen), smooth && !redraw);
+    // a card wider than the view (a phone): on the one chosen, else from where its tiles begin
+    const focus = chosen ?? { x: band.content.x, w: Math.min(band.content.w, this.room.w / tree.z) };
+    this.show(frameAge(band, tree, this.port, this.scale, focus), smooth && !redraw);
     const s = this.d.state();
     if (s) this.drawTools(rules, s);
   }
 
+  /** All the ages, one under another, opened on the current one. */
   showAll(): void {
     this.mode = "all";
     this.draw();
     const rules = this.d.rules(), s = this.d.state(), tree = this.tree;
     if (!rules || !s || !tree || !this.port.w) return;
-    // a phone: the squares stay big enough for a finger, the view opens on the current age and is dragged
-    const z = Math.max(tree.fit, 0.55), band = tree.bands.find((b) => b.age === s.age) ?? tree.bands[0];
-    const at = z > tree.fit ? { x: this.port.w / 2 - (band.x + band.w / 2) * z, y: this.port.h / 2 - (band.y + band.h / 2) * z } : { x: 0, y: 0 };
-    this.show({ ...at, z });
+    const fit = Math.min(this.room.w / tree.card.w, this.room.h / (SEEN * (tree.card.h + CARD_GAP)));
+    const z = Math.min(tree.z, Math.max(fit, Math.min(TOUCH, this.port.h / tree.card.h)));
+    const band = tree.bands.find((b) => b.age === s.age) ?? tree.bands[0];
+    this.age = band.age;
+    this.show({ x: this.port.w / 2 - (band.content.x + band.content.w / 2) * z, y: MARGIN - band.y * z, z });
     this.drawTools(rules, s);
   }
 
   private ageAt(x: number, y: number): number | undefined {
     const wx = (x - this.view.x) / this.view.z, wy = (y - this.view.y) / this.view.z;
-    return this.tree?.bands.find((b) => wx >= b.x && wx <= b.x + b.w + BETWEEN && wy >= b.y && wy <= b.y + b.h + 10)?.age;
+    return this.tree?.bands.find((b) => wx >= b.x && wx <= b.x + b.w && wy >= b.y && wy <= b.y + b.h + CARD_GAP)?.age;
+  }
+
+  /** Dragged or scrolled: the tabs show the age under the middle. */
+  private move(x: number, y: number): void {
+    this.show({ ...this.view, x, y });
+    const mid = this.ageAt(this.port.w / 2, this.port.h / 2), rules = this.d.rules(), s = this.d.state();
+    if (mid && mid !== this.age && rules && s) this.age = mid, this.drawTools(rules, s);
+  }
+
+  /** Highlights one kind of research; again: all of them. */
+  highlight(k: Brings): void {
+    this.only = this.only === k ? null : k;
+    for (const key of this.keys) {
+      const on = key.dataset.brings === this.only;
+      key.className = on ? "sv-on" : "";
+      key.setAttribute("aria-pressed", String(on));
+    }
+    this.light(this.selected);
   }
 
   /** One step in or out, the point (x, y) of the viewport staying where it is; past the first step, all the ages. */
@@ -289,7 +303,9 @@ export class SavoirMap {
     const u = unlockOf(rules, id), way = u ? ancestorsOf(rules, u) : new Set<string>();
     for (const [i, el] of this.nodes) {
       const marks = i === id ? ["sv-sel"] : way.has(i) ? ["sv-chain"] : [];
-      el.className = [...el.className.split(" ").filter((c) => c && c !== "sv-sel" && c !== "sv-chain"), ...marks].join(" ");
+      const found = this.only ? unlockOf(rules, i) : undefined;
+      if (this.only && (!found || kindOf(rules, found) !== this.only)) marks.push("sv-off");
+      el.className = [...el.className.split(" ").filter((c) => c && c !== "sv-sel" && c !== "sv-chain" && c !== "sv-off"), ...marks].join(" ");
     }
     for (const [i, el] of this.frameEls) el.dataset.sel = i === id ? "1" : "";
     for (const p of this.paths) p.el.setAttribute("data-way", way.has(p.from) && (way.has(p.to) || p.to === id) ? "chain" : "");
@@ -304,10 +320,13 @@ export class SavoirMap {
     let wheel = 0, wheelAt = 0;
     this.viewport.addEventListener("wheel", (e) => {
       e.preventDefault();
+      const unit = e.deltaMode ? 16 : 1;
+      // all the ages: the plain wheel goes through them, Ctrl (or a pinch of the trackpad) zooms
+      if (this.mode === "all" && !e.ctrlKey) return this.move(this.view.x - e.deltaX * unit, this.view.y - e.deltaY * unit);
       const now = performance.now();
       if (now - wheelAt > 300) wheel = 0;
       wheelAt = now;
-      wheel += e.deltaY * (e.deltaMode ? 16 : 1) * (e.ctrlKey ? 8 : 1);
+      wheel += e.deltaY * unit * (e.ctrlKey ? 8 : 1);
       if (Math.abs(wheel) < 60) return;
       this.step(wheel < 0 ? 1 : -1, ...local(e.clientX, e.clientY));
       wheel = 0;
@@ -349,10 +368,7 @@ export class SavoirMap {
       if (!this.dragged && Math.hypot(dx, dy) < 6) return;
       if (!this.dragged) this.viewport.setPointerCapture(e.pointerId);
       this.dragged = true;
-      this.show({ ...this.view, x: from.view.x + dx, y: from.view.y + dy });
-      // the age under the middle is the one the tabs show
-      const mid = this.mode === "age" ? this.ageAt(this.port.w / 2, this.port.h / 2) : undefined, rules = this.d.rules(), s = this.d.state();
-      if (mid && mid !== this.age && rules && s) this.age = mid, this.drawTools(rules, s);
+      this.move(from.view.x + dx, from.view.y + dy);
     });
     for (const type of ["pointerup", "pointercancel"] as const) {
       this.viewport.addEventListener(type, (e) => {

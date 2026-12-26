@@ -3,8 +3,8 @@ import { ageOf } from "@iso-engine/game/research.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { readGameText } from "../../../server/rules/gameRules.ts";
 import { researchGroups } from "../research/groups.ts";
-import { overview } from "../research/overview.ts";
-import { treeBands } from "../research/treeLayout.ts";
+import { BRINGS, kindOf } from "../research/kinds.ts";
+import { CARD_GAP, treeBands, treeCards } from "../research/treeLayout.ts";
 import { boxOf, layoutTree, unlockedBy } from "../researchTree.ts";
 import { frameAge } from "../treeView.ts";
 
@@ -41,23 +41,49 @@ Deno.test("the tree shows every research and piece once per age, groups inside t
   }
 });
 
-Deno.test("the opening frame: the second age at 85 % or more in a 1280 x 800 window, the same every time", () => {
-  // the tree's view in that window
-  const port = { w: 876, h: 598 }, height = Math.max(...bands.map((b) => b.h));
-  let x = 0;
-  for (const b of bands) {
-    const tree = { w: bands.reduce((n, o) => n + o.w + 20, -20), h: height };
-    const v = frameAge({ x, w: b.w, h: b.h }, tree, port);
-    assert(v.z >= 0.7 && v.z <= 1.25, `age ${b.age}: ${v.z}`);
-    if (b.age === 2) assert(v.z >= 0.85, `age 2: ${v.z}`);
-    assertEquals(frameAge({ x, w: b.w, h: b.h }, tree, port), v);
-    x += b.w + 20;
+// the tree's view (its margins taken off) in windows of 1280 x 800, 1440 x 900 and a phone
+const views = [{ w: 910, h: 590 }, { w: 1070, h: 690 }, { w: 358, h: 320 }];
+
+Deno.test("every age is a card of one size, one under another, what it holds inside it and over nothing", () => {
+  for (const room of views) {
+    const c = treeCards(rules, room);
+    assertEquals(c.bands.map((b) => b.age), bands.map((b) => b.age));
+    for (const [i, b] of c.bands.entries()) assertEquals([b.x, b.y, b.w, b.h], [0, i * (c.card.h + CARD_GAP), c.card.w, c.card.h]);
+    assertEquals(Object.keys(c.nodes).length, layoutTree(rules).nodes.length);
+    for (const [i, b] of bands.entries()) {
+      const card = c.bands[i];
+      for (const id of Object.keys(b.nodes)) {
+        const n = c.nodes[id];
+        assert(n.x >= 0 && n.y >= card.y + 34 && n.x + n.w <= card.w && n.y + n.h <= card.y + card.h, `${b.age} ${id} leaves its card`);
+        // the same tile in every view
+        assertEquals([n.w, n.h], [b.nodes[id].w, b.nodes[id].h]);
+      }
+      for (const f of c.frames.filter((f) => b.frames.some((x) => x.id === f.id))) assert(f.y >= card.y + 34 && f.y + f.h <= card.y + card.h && f.x >= 0 && f.x + f.w <= card.w, f.id);
+    }
   }
 });
 
-Deno.test("all the ages at once hold every node and every group, and the effects are said in words", () => {
-  const o = overview(rules, { w: 876, h: 560 });
-  assertEquals(Object.keys(o.nodes).length, layoutTree(rules).nodes.length);
-  assertEquals([o.frames.length, o.bands.length], [groups.length, bands.length]);
+Deno.test("an age opens at a readable size, its card framed the same way for all of them", () => {
+  for (const room of views) {
+    const port = { w: room.w + 16, h: room.h + 16 }, c = treeCards(rules, room);
+    assert(c.z >= 0.85 && c.z <= 1.2, String(c.z));
+    const framed = c.bands.map((b) => {
+      const v = frameAge(b, c, port);
+      assertEquals(v.z, c.z);
+      return [Math.round(v.x), Math.round(v.y + b.y * v.z)];
+    });
+    if (room.w > 700) {
+      assert(c.card.w * c.z <= room.w + 0.001 && c.card.h * c.z <= room.h + 0.001);
+      for (const at of framed) assert(Math.abs(at[0] - framed[0][0]) <= 1 && Math.abs(at[1] - framed[0][1]) <= 2, `${at} ${framed[0]}`);
+    }
+  }
+});
+
+Deno.test("every research brings one of the four kinds, buildings first; the effects are said in words", () => {
+  const of = (id: string) => kindOf(rules, rules.unlocks.find((u) => u.id === id)!);
+  assertEquals(["camp_lin", "peche", "ferme", "charbon", "tissage"].map(of), ["one", "several", "several", "one", "one"]);
+  assertEquals(["hotte", "cuisson", "jardins", "pont_pierre", "pain"].map(of), ["better", "better", "better", "better", "one"]);
+  assertEquals(["pont", "plan_quartier", "seconde_ville", "tapis"].map(of), ["other", "other", "other", "other"]);
+  for (const u of rules.unlocks) assert(BRINGS.some(([k]) => k === kindOf(rules, u)), u.id);
   for (const u of rules.unlocks) for (const text of unlockedBy(rules, u)) assert(!/^(brush|tools|towns) :/.test(text), `${u.id}: ${text}`);
 });

@@ -6,6 +6,7 @@ import { SETTINGS_KEY } from "../../../libs/web/gameUi/settings.ts";
 import { memory } from "../../../libs/web/gameUi/tests/fakeScene.ts";
 import { type Doing, paceOf } from "../web/js/play/pacer.ts";
 import { perfLines } from "../web/js/play/perfMeter.ts";
+import { lineOf, type PerfSample, remember, spikesOf } from "../web/js/play/perfSpikes.ts";
 import { calmFps } from "../web/js/play/saves.ts";
 import { StageIso } from "../web/js/play/stageIso.ts";
 
@@ -105,4 +106,28 @@ Deno.test("the settings kept with 60 pictures come down to 30 once; a choice mad
 Deno.test("the meter says a share of a core", () => {
   const text = perfLines({ steps: 15, ms: 30, hud: 15, worst: 9 }, null, { workers: 0, sounds: 75, kept: 75, total: 0, done: true }, "x").join("\n");
   assert(text.includes("15 pas/s, 2.00 ms par pas (interface 1.00 ms)") && text.includes("3.0 % d'un cœur") && text.includes("75 gardés"));
+});
+
+Deno.test("spikes: slow pictures, drops and memory jumps, not a scene at rest", () => {
+  const calmly: PerfSample = { at: 1000, fps: 30, followed: 30, wait: 17, late: 20, page: 5, heap: 400, drawing: 200, context: "hors bâtiment" };
+  assertEquals(spikesOf(null, calmly), []);
+  // nothing moves: no picture is no fault
+  const rest = { ...calmly, fps: 0, followed: 0, wait: 0, late: 0 };
+  assertEquals(spikesOf(null, rest), []);
+  assert(lineOf(rest, []).text.startsWith("au repos"));
+  const kinds = (s: Partial<PerfSample>) => spikesOf(calmly, { ...calmly, at: 2000, ...s }).map((x) => x.kind);
+  assertEquals(kinds({ late: 150 }), ["slow"]);
+  assertEquals(kinds({ page: 150 }), ["slow"]);
+  assertEquals(kinds({ fps: 14, wait: 55 }), ["drop"]);
+  assertEquals(kinds({ heap: 445 }), ["memory"]);
+  assertEquals(kinds({ heap: 350 }), ["memory"]);
+  assertEquals(kinds({ heap: 420, drawing: 240 }), ["memory"]);
+  assertEquals(kinds({ heap: null }), []);
+  // far apart: the page was hidden
+  assertEquals(spikesOf(calmly, { ...calmly, at: 60_000, heap: 500 }), []);
+  // ten at most, two minutes at most
+  const one = spikesOf(null, { ...calmly, late: 150 })[0];
+  const many = remember([], Array.from({ length: 14 }, (_, i) => ({ ...one, at: i * 1000 })), 14_000);
+  assertEquals([many.length, many[0].at, remember(many, [], 200_000).length], [10, 4000, 0]);
+  assertEquals(lineOf({ ...calmly, at: 2000 }, [{ ...one, at: 1000 }]).tone, "bad");
 });

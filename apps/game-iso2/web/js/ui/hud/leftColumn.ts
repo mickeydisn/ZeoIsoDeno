@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** The left column of the play screen: "À faire", the visitor's offer, the alerts, the help. */
+/** The left column of the play screen: the performance line, "À faire", the visitor's offer, the alerts, the help. */
 import type { AdviceCard } from "../../../../../../libs/web/gameUi/build/adviceCard.ts";
 import type { HelpCard } from "../../../../../../libs/web/gameUi/help/helpCards.ts";
 import type { TutorialView } from "../../../../../../libs/web/gameUi/tutorialView.ts";
@@ -9,6 +9,7 @@ import { AlertsBlock } from "./alertsBlock.ts";
 import { Folds } from "./block.ts";
 import { HelpBlock } from "./helpBlock.ts";
 import { OfferBlock } from "./offerBlock.ts";
+import { PerfBlock } from "./perfBlock.ts";
 import { TodoBlock } from "./todoBlock.ts";
 
 export interface ColumnAsks {
@@ -32,6 +33,7 @@ export class LeftColumn {
   private offer: OfferBlock;
   private alerts: AlertsBlock;
   private help = new HelpBlock(this.folds);
+  readonly perf = new PerfBlock(this.folds);
 
   constructor(say: Say, asks: ColumnAsks) {
     this.todo = new TodoBlock(say, this.folds);
@@ -41,7 +43,7 @@ export class LeftColumn {
 
   /** The blocks, from the top: each is a box of its own, that no mark over the map may cover. */
   get blocks(): HTMLElement[] {
-    return [this.todo.root, this.offer.root, this.alerts.root, this.help.root];
+    return [this.perf.root, this.todo.root, this.offer.root, this.alerts.root, this.help.root];
   }
 
   /** Under "À faire" when it is open. */

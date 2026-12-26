@@ -65,6 +65,7 @@ export class SceneDrawer {
   private last = 0;
   /** The last picture asked for one more at once. */
   private followed = false;
+  private waits = { n: 0, sum: 0, max: 0 };
   /** The screen of the last picture. */
   private screen: SceneScreen | null = null;
   private rest = false;
@@ -200,6 +201,7 @@ export class SceneDrawer {
     // slower than the loop asked for, when the two pictures followed each other: for the governor of the effects
     const wait = this.followed ? now - this.last - (this.pace ? Math.max(0, 1000 / this.pace - 1000 / 60) : 0) : undefined;
     this.last = now;
+    if (wait !== undefined) this.waits.n++, this.waits.sum += wait, this.waits.max = Math.max(this.waits.max, wait);
     const screen = new SceneScreen(this.view, this.canvas.width, this.canvas.height, this.ratio);
     this.screen = screen;
     let t = performance.now();
@@ -295,9 +297,13 @@ export class SceneDrawer {
       effects: this.effects?.pictures ? Math.round(this.effects.spent / this.effects.pictures * 100) / 100 : 0,
       groundMB: Math.round((this.ground.bytes + this.still.bytes) / 1e6),
       spent: Math.round(this.whole * 100) / 100,
+      followed: this.waits.n,
+      wait: this.waits.n ? Math.round(this.waits.sum / this.waits.n) : 0,
+      late: Math.round(this.waits.max),
     };
     if (this.effects) this.effects.spent = this.effects.pictures = 0;
     this.pictures = this.ground.baked = this.whole = 0;
+    this.waits = { n: 0, sum: 0, max: 0 };
     for (const l of Object.keys(this.spent) as Layer[]) this.spent[l] = 0;
     return s;
   }

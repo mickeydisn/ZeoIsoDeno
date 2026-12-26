@@ -38,10 +38,10 @@ export function zoomAt(v: View, z: number, px: number, py: number): View {
 }
 
 /**
- * The view an age opens on, the same every time: the age (`band`, in a tree of size `tree`) fills the viewport, never
+ * The view an age opens on, the same every time: its card (`band`, in a tree of size `tree`) fills the viewport, never
  * too small to read. Too wide for it, it is centred on `focus` when given, else shown from its left.
  */
-export function frameAge(band: { x: number; w: number; h: number }, tree: Size, port: Size, scale = 1, focus?: { x: number; w: number }): View {
+export function frameAge(band: { x: number; y?: number; w: number; h: number }, tree: Size, port: Size, scale = 1, focus?: { x: number; w: number }): View {
   const room = { w: port.w - 2 * MARGIN, h: port.h - 2 * MARGIN };
   const z = Math.max(LEVELS[0] * scale, Math.min(1.2 * scale, room.w / band.w, room.h / band.h));
   let x = band.w * z <= room.w ? port.w / 2 - (band.x + band.w / 2) * z : MARGIN - band.x * z;
@@ -49,5 +49,5 @@ export function frameAge(band: { x: number; w: number; h: number }, tree: Size, 
     x = port.w / 2 - (focus.x + focus.w / 2) * z;
     x = Math.min(MARGIN - band.x * z, Math.max(port.w - MARGIN - (band.x + band.w) * z, x));
   }
-  return clampView({ x, y: MARGIN + Math.max(0, (room.h - band.h * z) / 2), z }, tree, port);
+  return clampView({ x, y: MARGIN - (band.y ?? 0) * z + Math.max(0, (room.h - band.h * z) / 2), z }, tree, port);
 }

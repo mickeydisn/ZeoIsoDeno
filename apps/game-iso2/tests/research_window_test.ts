@@ -6,6 +6,7 @@ import type { Action, GameState, Placed } from "../../../libs/engine/game/types.
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { ageView } from "../../../libs/web/gameUi/research/ageModel.ts";
 import { ageProgress } from "../../../libs/web/gameUi/research/ageProgress.ts";
+import { kindOf } from "../../../libs/web/gameUi/research/kinds.ts";
 import { researchGroups } from "../../../libs/web/gameUi/research/groups.ts";
 import { sidePanel } from "../../../libs/web/gameUi/research/side.ts";
 import { researchPanel } from "../../../libs/web/gameUi/researchPanel.ts";
@@ -70,6 +71,25 @@ Deno.test("the window: the whole tree with its groups, the state of the age, the
   assertEquals(byData(byClass(win, "sv-strip"), "act"), undefined);
   click(byData(byClass(win, "sv-side"), "start", first.id));
   assertEquals([s.research?.unlock, built], [first.id, []]);
+});
+
+Deno.test("the legend highlights one kind, the others dimmed; again clears; the panel says the kind", () => {
+  const s = game();
+  s.age = 2;
+  const { ui, win } = window_(s);
+  Object.assign(ui.map.viewport, { clientWidth: 876, clientHeight: 598 });
+  ui.open("peche");
+  assert(byClass(win, "sv-brings").textContent.includes("Plusieurs bâtiments"));
+  const tiles = () => win.all().filter((e) => e.className.split(" ").includes("sv-node"));
+  const lit = () => tiles().filter((e) => !e.className.split(" ").includes("sv-off")).map((e) => e.dataset.id);
+  const better = rules.unlocks.filter((u) => kindOf(rules, u) === "better").map((u) => u.id);
+  click(byData(win, "brings", "better"));
+  assertEquals(lit().sort(), better.sort());
+  // drawn again, and from far: still highlighted
+  ui.map.showAll();
+  assertEquals(lit().sort(), better.sort());
+  click(byData(win, "brings", "better"));
+  assertEquals(lit().length, tiles().length);
 });
 
 Deno.test("the queue: searched after, taken out, through study and unstudy; stopping loses nothing", () => {

@@ -13,7 +13,8 @@ import { h } from "../../dom.ts";
 import { iconUrl } from "../icons.ts";
 import { firstToDo, piecesOf, unlockedBy } from "../researchTree.ts";
 import { type Group, groupOf, groupRule, isOpened, type Member, plainPiece } from "./groups.ts";
-import { badge, bar, button, pic, square, squares } from "./parts.ts";
+import { bringsName, kindOf } from "./kinds.ts";
+import { badge, bar, button, pic, sign, square, squares } from "./parts.ts";
 import { buildUrl, unlockPicture } from "./pictures.ts";
 import { blockers, KIND_NAME, researchAge, statusOf } from "./status.ts";
 import { time, relayWords, waitText } from "./text.ts";
@@ -163,10 +164,12 @@ export function sidePanel(s: GameState, rules: Rules, id: string, on: SideAction
   if (!u) return { body: [], foot: [] };
   const st = statusOf(s, rules, u), age = researchAge(rules)(u), home = groupOf(rules, u.id);
   const own = home?.id === u.id ? home : undefined;
+  const brings = kindOf(rules, u);
   const pieces = piecesOf(rules, u).map((t) => h("p", { class: "sv-says" }, `Nouveaux morceaux, ${t}`));
   return {
     body: [
       head(unlockPicture(rules, u), u.name, state(st.kind, `Âge ${age} · ${KIND_NAME[st.kind]}`)),
+      h("p", { class: "sv-brings" }, sign(brings), bringsName(brings)),
       h("p", { class: "sv-desc", title: u.text }, sentence(u.text)),
       reason(s, rules, u),
       ...(st.kind === "running" ? runningBlock(s, rules) : st.kind === "known" ? [] : [costSquares(s, rules, u)]),

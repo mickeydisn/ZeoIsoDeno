@@ -62,11 +62,19 @@
 .i2-col-answer .i2-btn.small { flex: 1; padding: 0 4px; white-space: nowrap; }
 .i2-col-answer .i2-btn[data-do=no] { background: var(--i2-well); color: var(--i2-dim); }
 
+/* the performance line: thin, first in the column */
+.i2-col-perf .i2-line { min-height: 30px; padding-block: 2px; font-size: max(12px, .84em); font-variant-numeric: tabular-nums; }
+.i2-col-perf .i2-col-count { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.i2-col-perf .i2-line > b { flex: none; }
+.i2-col-perf p { margin: 0 0 4px; font-size: max(12px, .8em); line-height: 1.25; color: var(--i2-dim); }
+.i2-line.ok { --tone: var(--i2-dim); }
+
 /* the alerts */
 .i2-col-count { flex: 1; }
 .i2-line.bad, .i2-col-alert.bad { --tone: var(--i2-red); }
 .i2-line.warn, .i2-col-alert.warn { --tone: var(--i2-gold); }
 .i2-line.calm { --tone: var(--i2-dim); }
+.i2-col-perf .i2-line:is(.warn, .bad) > b { color: var(--tone); }
 .i2-line.bad > :is(.i2-col-count, .i2-ico), .i2-line.warn > :is(.i2-col-count, .i2-ico), .i2-line.calm > .i2-col-count { color: var(--tone); }
 .i2-line.pulse > :not(.i2-chev) { animation: i2-col-pulse .7s ease-in-out 3; }
 @keyframes i2-col-pulse { 50% { opacity: .2; } }

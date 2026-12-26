@@ -1,5 +1,5 @@
 /**
- * Where everything of the research window's tree goes: a band per age from left to right, in a band one block per
+ * Where everything of the research window's tree goes: a card per age, all of one size, one under another; in a card one block per
  * group (researchGroups) and one for the lone researches, the blocks in stacks chosen so the band fills the screen at
  * a readable size. In a block what comes first is on the left, and the pieces that need no research are small squares
  * under it. A link is a plain curve from a research to the one after it, drawn behind everything. Pure, found once per
@@ -8,6 +8,7 @@
 import { ageOf } from "@iso-engine/game/research.ts";
 import type { Rules } from "@iso-engine/game/types.ts";
 import { directParents } from "../researchTree.ts";
+import { LEVELS, type Size } from "../treeView.ts";
 import { type Group, researchGroups } from "./groups.ts";
 
 export interface Box {
@@ -29,10 +30,10 @@ export interface Band {
 }
 
 /** A research, the gaps, a block's padding, a group's header, between blocks, the age's title, a piece's square. */
-export const SIZES = { w: 152, h: 52, gx: 14, gy: 10, pad: 8, head: 50, between: 16, title: 40, piece: 42, pieceGap: 6 };
+export const SIZES = { w: 138, h: 52, gx: 10, gy: 10, pad: 8, head: 50, between: 16, title: 40, piece: 42, pieceGap: 6 };
 const { w: W, h: H, gx: GX, gy: GY, pad: PAD, head: HH, between: BG, title: TITLE, piece: PS, pieceGap: PG } = SIZES;
-/** The room a band should fill: the tree's view in a 1280 x 800 window, at full size. */
-const AIM = { w: 950, h: 650 };
+/** The room a band should fill: the card of an age in a 1280 x 800 window. */
+const AIM = { w: 1068, h: 690 };
 
 interface Block {
   head?: Group;
@@ -257,5 +258,43 @@ const laid = new WeakMap<Rules, Band[]>();
 export function treeBands(rules: Rules): Band[] {
   let out = laid.get(rules);
   if (!out) laid.set(rules, out = [...new Set(rules.unlocks.map((u) => ageOf(rules, u)))].sort((a, b) => a - b).map((a) => band(rules, a)));
+  return out;
+}
+
+/** Between two cards. */
+export const CARD_GAP = 28;
+
+export interface Cards {
+  /** The zoom at which a card fills the view: the same for every age. */
+  z: number;
+  /** The size of every card. */
+  card: Size;
+  /** `content`: from where to where its tiles go, across. */
+  bands: { age: number; x: number; y: number; w: number; h: number; content: { x: number; w: number } }[];
+  nodes: Record<string, Box>;
+  frames: (Box & { id: string })[];
+  links: { from: string; to: string; d: string; dx: number; dy: number }[];
+  w: number;
+  h: number;
+}
+
+/**
+ * The cards of the ages for a view this big (its margins taken off): as wide and high as the fullest age asks, stretched
+ * to the shape of the view; what an age holds is centred in its card, at the same tile size everywhere. Pure.
+ */
+export function treeCards(rules: Rules, room: Size, scale = 1): Cards {
+  const list = treeBands(rules);
+  const base = { w: Math.max(...list.map((b) => b.w)), h: Math.max(...list.map((b) => b.h)) };
+  const z = Math.max(LEVELS[0] * scale, Math.min(1.2 * scale, room.w / base.w, room.h / base.h));
+  const card = { w: Math.max(base.w, Math.floor(room.w / z)), h: Math.max(base.h, Math.floor(room.h / z)) };
+  const out: Cards = { z, card, bands: [], nodes: {}, frames: [], links: [], w: card.w, h: list.length * (card.h + CARD_GAP) - CARD_GAP };
+  list.forEach((b, i) => {
+    const y = i * (card.h + CARD_GAP), dx = Math.round((card.w - b.w) / 2), dy = y + Math.round((card.h - b.h) / 2);
+    for (const [id, p] of Object.entries(b.nodes)) out.nodes[id] = { ...p, x: p.x + dx, y: p.y + dy };
+    out.frames.push(...b.frames.map((f) => ({ ...f, x: f.x + dx, y: f.y + dy })));
+    out.links.push(...b.links.map((l) => ({ ...l, dx, dy })));
+    const across = Object.values(b.nodes), left = Math.min(...across.map((n) => n.x));
+    out.bands.push({ age: b.age, x: 0, y, w: card.w, h: card.h, content: { x: dx + left, w: Math.max(...across.map((n) => n.x + n.w)) - left } });
+  });
   return out;
 }

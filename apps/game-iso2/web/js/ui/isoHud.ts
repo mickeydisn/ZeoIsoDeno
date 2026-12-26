@@ -36,6 +36,7 @@ import { viewStrip } from "./strips/otherStrips.ts";
 import { groundStrip, pathStrip } from "./strips/toolStrips.ts";
 import type { Say, ShellHost, StripView } from "./types.ts";
 import { Frames } from "./windows/frames.ts";
+import type { PerfSample } from "../play/perfSpikes.ts";
 import type { IsoWindows } from "./windows/isoWindows.ts";
 
 /** What the controller calls. */
@@ -126,6 +127,11 @@ export class IsoHud implements HudFace {
     globalThis.addEventListener("resize", () => this.tellLow());
     // the page clicks the ground: not through a card
     for (const type of ["pointerdown", "mousedown", "wheel"]) for (const el of [this.top, this.left, this.right, this.bottom]) el.addEventListener(type, (e) => e.target !== el && e.stopPropagation());
+  }
+
+  /** The figures of the last second, for the first line of the left column. */
+  perf(sample: PerfSample, detail: string[]): void {
+    this.column.perf.hear(sample, detail);
   }
 
   /** The page hands over the cards this screen draws itself, in its left column. */

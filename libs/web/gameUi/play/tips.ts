@@ -5,7 +5,7 @@ import { bedsOf } from "@iso-engine/game/walking.ts";
 import { flowsNow } from "../flowsNow.ts";
 import { placesOf, reachOf } from "@iso-engine/game/flows.ts";
 import { extractorOf } from "@iso-engine/game/levels.ts";
-import { centerOf, linked, tileKey } from "@iso-engine/game/graph.ts";
+import { centerOf, newGraphIndex, routeSpan, tileKey } from "@iso-engine/game/graph.ts";
 import { gesture } from "@iso-engine/game/tools.ts";
 import { takesHands } from "@iso-engine/game/handHelp.ts";
 import { harvestRuleFor, nameOf, say, wordOf } from "@iso-engine/game/rules.ts";
@@ -37,7 +37,27 @@ export class Tips {
   /** What `showReach` shows now. */
   private reach: { key: string; lines: string[] } = { key: "", lines: [] };
 
+  /** The count of linked buildings kept, and what it was counted on. */
+  private kept: { key: string; paths: GameSession["state"]["paths"] | null; ids: number[] } = { key: "", paths: null, ids: [] };
+  /** How many times the links were searched (tests). */
+  linkRuns = 0;
+
   constructor(private play: PlayContext) {}
+
+  /** The buildings linked to `p` by the paths: searched again only when a building or a path changed. */
+  private linkedTo(s: GameSession["state"], rules: Rules, p: Placed): number[] {
+    let built = 0, grown = 0, where = 0;
+    for (const q of s.placed) built += q.built ? 1 : 0, grown += q.grow?.grown.length ?? 0, where += q.x * 31 + q.y;
+    const key = `${p.id}|${s.placed.length}|${built}|${grown}|${where}|${Object.keys(s.paths).length}`;
+    if (key !== this.kept.key || s.paths !== this.kept.paths) {
+      // one grid and one search for all of them
+      const index = newGraphIndex();
+      const ids = s.placed.filter((q) => q.id !== p.id && q.built && (rules.builds.find((b) => b.id === q.build)?.role ?? "other") !== "totem" && routeSpan(s, p.id, q.id, undefined, undefined, index) !== null).map((q) => q.id);
+      this.kept = { key, paths: s.paths, ids };
+      this.linkRuns++;
+    }
+    return this.kept.ids;
+  }
 
   /**
    * Shows on the ground what a building reaches (`p`: it stands; else it is in hand over `cells`), and says it: the
@@ -65,8 +85,9 @@ export class Tips {
       const at = p ?? { build: def.id, x: cells[0].x, y: cells[0].y, cells } as Placed, zone = zoneAt(s, rules, at);
       if (!(p?.part && this.play.scene.draw.kindZones)) area.push(...zone?.tiles ?? tilesWithin(zone!.mid, zone!.radius));
     } else if (p && (def.role === "relay" || def.role === "depot" || def.workshop)) {
-      const near = s.placed.filter((q) => q.id !== p.id && q.built && (rules.builds.find((b) => b.id === q.build)?.role ?? "other") !== "totem" && linked(s, p.id, q.id));
-      links.push(...near.map((q) => q.cells));
+      const near = this.linkedTo(s, rules, p);
+      if (this.play.scene.draw.lightLinks) links.push(p.cells);
+      else links.push(...near.map((id) => s.placed.find((q) => q.id === id)!.cells));
       lines.push(say(rules, "ui_linked", { n: near.length }));
     }
     const places = placesOf(def, p ?? undefined);

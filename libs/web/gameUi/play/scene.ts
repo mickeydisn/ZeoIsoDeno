@@ -146,6 +146,8 @@ export interface SceneDrawing {
   quarter(q: QuarterId | null, at?: Point): void;
   /** The scene draws the zones of the parts of growing buildings itself (growZones.ts). */
   readonly kindZones?: boolean;
+  /** Pointing a building outlines it alone; the linked ones are only counted (white on all of them is heavy to draw). */
+  readonly lightLinks?: boolean;
   /** What a building reaches; null: nothing. */
   zone(zone: ZoneShown | null): void;
   /** Tiles tinted with a colour (0xrrggbb). The next call replaces them. */

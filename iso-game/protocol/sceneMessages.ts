@@ -89,6 +89,10 @@ export interface SceneStats {
   groundMB: number;
   /** The effects, milliseconds per picture (0: off). */
   effects: number;
+  /** Pictures that followed each other in the second, their mean and longest wait (ms): a resting scene has none. */
+  followed?: number;
+  wait?: number;
+  late?: number;
 }
 
 /** Worker to page. */
