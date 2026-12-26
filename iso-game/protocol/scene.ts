@@ -286,6 +286,7 @@ export interface LandChange {
   /**
    * Sheet pictures standing on tiles (a village's buildings), by owner: the list replaces the one before, empty: gone.
    * `full`: a built wall, never see-through but where it hides the player.
+   * `floor`: a ground one walks on (a court, a path): it never covers who goes over it, only what stands on it may.
    */
-  things?: { owner: string; things: { key: string; x: number; y: number; up: number; full?: boolean }[] }[];
+  things?: { owner: string; things: { key: string; x: number; y: number; up: number; full?: boolean; floor?: boolean }[] }[];
 }

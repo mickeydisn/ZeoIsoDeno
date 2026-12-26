@@ -20,6 +20,9 @@ import type { LandChange, SceneLight, SceneMark, SceneSprite, SceneThing } from 
 /** Px at zoom 1 of one level of an item (render/utils/drawAsset.ts). */
 const ITEM_PX = 39;
 
+/** The pictures of the ground of the courts and paths (not the galleries and gates, that stand over who goes through). */
+const FLOOR = /_(yard|ground|path|way)_/;
+
 interface Shown {
   key: string;
   /** As the state has it: what is walked into, lit, and drawn when no scene runs. */
@@ -240,7 +243,7 @@ export class Growings {
       const shown = this.shown.get(id), light = this.light?.id === id && !shown?.scene ? this.light.colors : null;
       const tiles = (shown?.scene ? shown.scene.plan.still : shown?.drawn)?.filter((t) => !light?.has(tileKey(t.x, t.y))), calm = this.calm();
       if (shown) shown.turning = calm ? [] : turningOf(tiles ?? [], id);
-      const things = tiles?.flatMap((t) => t.items.filter((i) => calm || !isSail(i.key)).map((i) => ({ key: i.key, x: t.x + i.ox, y: t.y + i.oy, up: i.up * ITEM_PX, full: true })));
+      const things = tiles?.flatMap((t) => t.items.filter((i) => calm || !isSail(i.key)).map((i) => ({ key: i.key, x: t.x + i.ox, y: t.y + i.oy, up: i.up * ITEM_PX, full: true, ...(t.walk && !i.up && FLOOR.test(i.key) ? { floor: true } : {}) })));
       if (things) out.push({ owner: `grow-${id}`, things });
     }
     this.dirty.clear();

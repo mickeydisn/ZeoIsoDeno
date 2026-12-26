@@ -23,6 +23,8 @@ export interface LandThing {
   up: number;
   /** A built wall: never see-through but where it hides the player. */
   full?: boolean;
+  /** A ground one walks on: under everybody, but for what stands on it. */
+  floor?: boolean;
 }
 
 export interface LandSquare {

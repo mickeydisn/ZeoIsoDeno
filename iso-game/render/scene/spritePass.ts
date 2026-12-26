@@ -31,6 +31,8 @@ const HILL_REACH = 7;
 const HILL_ZOOM = 0.4;
 /** How many tiles in front of a sprite a plant may still cover it. */
 const PLANT_REACH = 5;
+/** Sheet px of a flat ground over the front corner of its tile (a tile is 64), and of its low edges. */
+const FLOOR_PX = 66, FLOOR_LIP = 14;
 /** Alpha of a building with the player behind it, and how fast it comes (per second). */
 const FADED = 0.4, FADE_SPEED = 5;
 
@@ -165,7 +167,7 @@ export class SpritePass {
     const cx = Math.floor(x / LAND_SIDE), cy = Math.floor(y / LAND_SIDE);
     // else drawn already with its square
     const things = this.ground.holds(cx, cy) ? this.land.square(cx, cy)?.things ?? [] : [];
-    for (const t of things) if (Math.round(t.x) === x && Math.round(t.y) === y) this.landThing(screen, t, player);
+    for (const t of things) if (Math.round(t.x) === x && Math.round(t.y) === y) this.landThing(screen, t, player, true);
   }
 
   /** Marks the tiles in front of a footprint whose plants may cover it. */
@@ -175,7 +177,8 @@ export class SpritePass {
     }
   }
 
-  private landThing(screen: SceneScreen, t: LandThing, player: PlayerSpot | undefined): void {
+  /** `again`: it is in the picture of the land already, drawn once more before a sprite. */
+  private landThing(screen: SceneScreen, t: LandThing, player: PlayerSpot | undefined, again = false): void {
     const q = screen.zoom, x = screen.x(t.x, t.y), y = screen.y(t.x, t.y, t.z) - t.up * q;
     if (x < -100 * q || x > screen.w + 100 * q || y < -20 || y > screen.h + 170 * q) return;
     const cell = this.sheets.named(t.key);
@@ -183,12 +186,33 @@ export class SpritePass {
     const tx = Math.round(t.x), ty = Math.round(t.y);
     if (t.full) {
       const alpha = player && this.covers(cell, t.x, t.y, t.z + t.up / LEVEL_PX, 1, 1, player) ? FADED : 1;
+      if (t.floor) return this.floor(screen, cell, x, y, t.x + t.y, alpha, again);
       this.picture(screen, cell, x, y, 1, 1, t.x + t.y, alpha, false);
       return;
     }
     // a plant behind a hill is not covered tile by tile (that cut its crown in two): it is faded as a whole
     const behind = q >= HILL_ZOOM && this.hillsOf(tx, ty, t.z) ? BEHIND_HILL : 1;
     this.picture(screen, cell, x, y, 1, 1, t.x + t.y, Math.min(behind, this.veil.alpha(tx, ty)), false);
+  }
+
+  /**
+   * A ground one walks on. Its flat part comes before whoever is on it or steps on it from the tile behind (a whole tile
+   * of depth more); what stands on it (a tree, crates) stays at its place.
+   */
+  private floor(screen: SceneScreen, cell: Cell, x: number, y: number, depth: number, alpha: number, again: boolean): void {
+    const q = screen.zoom / SHEET_SCALE, { box } = cell, [ax, ay] = cellAnchor(cell.shape, 1, 1);
+    const left = x + (box.x0 - ax) * q, right = x + (box.x1 - ax) * q, top = y + (box.y0 - ay) * q, bottom = y + (box.y1 - ay) * q;
+    if (right <= 0 || left >= screen.w || bottom <= 0 || top >= screen.h) return;
+    // whole px between the two parts, or a light line would show
+    const cut = ay - FLOOR_PX, stands = box.y0 < cut - FLOOR_LIP, line = stands ? Math.min(bottom, Math.round(y + (cut - ay) * q)) : top;
+    const part = (from: number, to: number, deep: number, rank: number, seen: number) => {
+      if (to <= from) return;
+      this.job(cell, box.x0, box.x1, left, right, from, to, deep, seen, rank);
+      const j = this.jobs[this.count - 1], k = j.sh / (bottom - top);
+      j.sy += (from - top) * k, j.sh = (to - from) * k;
+    };
+    if (!again) part(line, bottom, depth + 1, 0, 1);
+    if (stands) part(top, line, depth, 1, alpha);
   }
 
   private sprite(screen: SceneScreen, t: SceneThingState, player: PlayerSpot | undefined, night: number, now: number, dt: number): void {
@@ -355,8 +379,8 @@ export class SpritePass {
     return true;
   }
 
-  private job(cell: Cell, a: number, b: number, left: number, right: number, top: number, bottom: number, depth: number, alpha: number): void {
-    const j = this.next(depth, 1), slot = this.atlas.slot(cell), k = slot ? this.atlas.level : 1;
+  private job(cell: Cell, a: number, b: number, left: number, right: number, top: number, bottom: number, depth: number, alpha: number, rank = 1): void {
+    const j = this.next(depth, rank), slot = this.atlas.slot(cell), k = slot ? this.atlas.level : 1;
     j.image = slot ? slot.canvas : cell.image;
     j.sx = slot ? slot.x + (a - cell.box.x0) * k : cell.sx + a;
     j.sy = slot ? slot.y : cell.sy + cell.box.y0;
