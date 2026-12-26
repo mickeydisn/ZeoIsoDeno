@@ -28,18 +28,26 @@ function usedUp(id: string, s: GameState, rules: Rules): boolean {
 /** How far a condition is: `have` out of `need`, in the unit of the condition. */
 export function progressOf(cond: Condition, s: GameState, rules: Rules): { have: number; need: number } {
   const built = (id: string) => s.placed.filter((p) => standsAs(rules, p.build, id) && p.built).length;
-  // a place of knowledge: the school of before counts as well as the research buildings
-  const school = (p: Placed) => p.built && !!rules.builds.find((b) => b.id === p.build)?.school, learns = "build" in cond && !!rules.builds.find((b) => b.id === cond.build)?.archive;
+  // a place of knowledge: the research buildings of its age or later count, and for the first one the school of before too.
+  // A later age asks for its own: the circle of the elders does not put down the house of knowledge
+  const school = (p: Placed) => p.built && !!rules.builds.find((b) => b.id === p.build)?.school;
+  const asked = "build" in cond ? rules.builds.find((b) => b.id === cond.build) : undefined, learns = !!asked?.archive, first = learns && asked!.age === 1;
   switch (cond.type) {
     case "produced":
       return { have: s.stats.produced[cond.item] ?? 0, need: cond.n };
     case "crafted":
       return { have: usedUp(cond.recipe, s, rules) ? cond.n : s.stats.crafted[cond.recipe] ?? 0, need: cond.n };
     case "built":
-      if (learns) return { have: s.placed.filter((p) => p.built && (rules.builds.find((b) => b.id === p.build)?.archive || (school(p) && !p.part))).length, need: cond.n };
+      if (learns) {
+        const counts = (p: Placed) => {
+          const b = rules.builds.find((x) => x.id === p.build);
+          return !!b?.archive && b.age >= asked!.age || first && school(p) && !p.part;
+        };
+        return { have: s.placed.filter((p) => p.built && counts(p)).length, need: cond.n };
+      }
       return { have: built(cond.build), need: cond.n };
     case "grown": {
-      if (learns) return { have: s.placed.reduce((n, p) => n + (school(p) ? p.part?.n ?? 1 : 0), 0), need: cond.n };
+      if (first) return { have: s.placed.reduce((n, p) => n + (school(p) ? p.part?.n ?? 1 : 0), 0), need: cond.n };
       const units = s.placed.filter((p) => standsAs(rules, p.build, cond.build)).map((p) => (p.grow?.done ?? []).reduce((n, d) => n + (!cond.kind || d.kind === cond.kind ? d.n : 0), 0));
       return { have: Math.max(0, ...units), need: cond.n };
     }
@@ -100,10 +108,14 @@ export function chainsOf(rules: Rules, line: ObjectiveDef["line"]): ObjectiveDef
   });
 }
 
-/** A side chain that begins with a research waits for its age, the researches it needs and the buildings it asks for. */
+/**
+ * A side chain that grows a composed building waits for it to stand (the step-by-step line puts it down). One that
+ * begins with a research waits for its age, the researches it needs and the buildings it asks for. */
 function started(s: GameState, rules: Rules, chain: ObjectiveDef[]): boolean {
   const first = chain[0].when;
-  if (chain[0].line !== "grow" || first.type !== "unlocked" || chain.some((o) => s.done.includes(o.id)) || s.unlocks.includes(first.unlock)) return true;
+  if (chain[0].line !== "grow" || chain.some((o) => s.done.includes(o.id))) return true;
+  if (first.type === "grown") return s.placed.some((p) => p.built && standsAs(rules, p.build, first.build));
+  if (first.type !== "unlocked" || s.unlocks.includes(first.unlock)) return true;
   const u = unlockOf(rules, first.unlock);
   return !u || ageOf(rules, u) <= s.age && (u.needs ?? []).every((id) => s.unlocks.includes(id)) && !missingBuilds(s, rules, u).length;
 }
@@ -151,11 +163,19 @@ function ageOfStep(rules: Rules, id: string): number {
     let age = 1;
     for (let o = steps.find((x) => !next.has(x.id)); o && !ages.has(o.id); o = o.next ? objectiveOf(rules, o.next) : undefined) {
       const w = o.when;
-      const own = w.type === "built" || w.type === "stage" ? rules.builds.find((b) => b.id === w.build)?.age : w.type === "unlocked" ? unlockOf(rules, w.unlock)?.age : undefined;
+      const own = w.type === "built" || w.type === "stage" || w.type === "grown" ? rules.builds.find((b) => b.id === w.build)?.age : w.type === "unlocked" ? unlockOf(rules, w.unlock)?.age : undefined;
       ages.set(o.id, age = Math.max(age, own ?? 1));
     }
   }
   return ages.get(id) ?? Infinity;
+}
+
+/** Whether a step that comes after `o` in its chain is already done. */
+function laterDone(s: GameState, rules: Rules, o: ObjectiveDef): boolean {
+  for (let n = o.next ? objectiveOf(rules, o.next) : undefined, i = 0; n && i < 300; n = n.next ? objectiveOf(rules, n.next) : undefined, i++) {
+    if (s.done.includes(n.id)) return true;
+  }
+  return false;
 }
 
 /**
@@ -169,8 +189,10 @@ export function updateObjectives(c: Ctx) {
       const all = currentObjectives(c.s, c.rules, line);
       const o = line === "grow" ? all.find((x) => holds(x.when, c.s, c.rules)) : all[0];
       if (!o) break;
-      // a small step two ages behind is passed without a word: one never done hid all the steps of the new ages
-      if (line === "minute" && ageOfStep(c.rules, o.id) < c.s.age - 1) {
+      // a small step two ages behind is passed without a word: one never done hid all the steps of the new ages. So is
+      // one of a past age with a later step already done: it was put in the chain after the player had gone by
+      const past = line === "minute" ? c.s.age - ageOfStep(c.rules, o.id) : 0;
+      if (past > 1 || past === 1 && laterDone(c.s, c.rules, o)) {
         c.s.done.push(o.id);
         continue;
       }

@@ -651,7 +651,7 @@
     },
     {
       "id": "grow_home3",
-      "name": "La cour des artisans",
+      "name": "Le quartier à colombages",
       "building": "campement_a",
       "look": "hutte_a",
       "role": "house",
@@ -1453,12 +1453,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [
-              { "id": "cutstone", "n": 14 },
-              { "id": "beam", "n": 4 },
-              { "id": "nail", "n": 4 },
-              { "id": "cloth", "n": 2 }
-            ],
+            "cost": [{ "id": "cutstone", "n": 14 }, { "id": "plank", "n": 8 }, { "id": "cloth", "n": 2 }],
             "seconds": 45,
             "gives": { "work": { "build": "study3" } }
           },
@@ -1590,7 +1585,7 @@
       "line": "minute",
       "text": "Le métal orange dort au fond de la forêt de pins. Apprends à le reconnaître.",
       "when": { "type": "unlocked", "unlock": "cuivre" },
-      "next": "m_torch"
+      "next": "m_script"
     },
     {
       "id": "m_torch",
@@ -1604,89 +1599,26 @@
       "line": "minute",
       "text": "Pose une mine de cuivre sur le filon orange.",
       "when": { "type": "built", "build": "coppermine", "n": 1 },
-      "next": "m_four_cuivre"
-    },
-    {
-      "id": "m_four_cuivre",
-      "line": "minute",
-      "text": "Le minerai veut le feu. Recherche le four à cuivre.",
-      "when": { "type": "unlocked", "unlock": "four_cuivre" },
-      "next": "m_copperbloom"
+      "next": "g_manu"
     },
     {
       "id": "m_copperbloom",
       "line": "minute",
-      "text": "Pose un bas fourneau de cuivre, avec 10 briques.",
-      "when": { "type": "built", "build": "smelter_copper", "n": 1 },
-      "next": "m_ingot_cu"
-    },
-    {
-      "id": "m_ingot_cu",
-      "line": "minute",
-      "text": "Sors ton premier lingot de cuivre.",
-      "when": { "type": "produced", "item": "copper_ingot", "n": 1 },
-      "next": "m_ecritoire"
-    },
-    {
-      "id": "m_ecritoire",
-      "line": "minute",
-      "text": "Une fiole de métal, ça se prépare. Recherche l'alchimiste.",
-      "when": { "type": "unlocked", "unlock": "ecritoire" },
+      "text": "Ajoute un fourneau à cuivre à ta Manufacture, avec ses briques : voici tes premiers lingots.",
+      "when": { "type": "grown", "build": "grow_craft3", "n": 1, "kind": "smelter" },
       "next": "m_alchimiste"
     },
     {
       "id": "m_alchimiste",
       "line": "minute",
-      "text": "Le métal coule dans la fiole. Pose un alchimiste.",
-      "when": { "type": "built", "build": "scriptorium", "n": 1 },
-      "next": "m_metal"
-    },
-    {
-      "id": "m_metal",
-      "line": "minute",
-      "text": "5 fioles de métal. Elles brillent plus que prévu.",
-      "when": { "type": "produced", "item": "scroll", "n": 5 },
-      "next": "m_forge"
-    },
-    {
-      "id": "m_forge",
-      "line": "minute",
-      "text": "Les clous tiennent le bois. Recherche la forge.",
-      "when": { "type": "unlocked", "unlock": "forge_clous" },
-      "next": "m_moisson"
-    },
-    {
-      "id": "m_moisson",
-      "line": "minute",
-      "text": "Du blé pousse dans les prés. Recherche la cueillette du blé.",
-      "when": { "type": "unlocked", "unlock": "cueillette_ble" },
-      "next": "m_pain"
-    },
-    {
-      "id": "m_pain",
-      "line": "minute",
-      "text": "Un ventre plein travaille mieux. Recherche le pain.",
-      "when": { "type": "unlocked", "unlock": "pain" },
-      "next": "m_bread"
-    },
-    {
-      "id": "m_bread",
-      "line": "minute",
-      "text": "10 pains : le village mangera.",
-      "when": { "type": "produced", "item": "bread", "n": 10 },
-      "next": "m_cloche_res"
-    },
-    {
-      "id": "m_cloche_res",
-      "line": "minute",
-      "text": "Une cloche pour tout le bourg. Recherche le beffroi.",
-      "when": { "type": "unlocked", "unlock": "beffroi" },
-      "next": "m_cloche"
+      "text": "Recherche « L’alchimiste », puis ajoute-le à ta Manufacture : les fioles de métal.",
+      "when": { "type": "grown", "build": "grow_craft3", "n": 1, "kind": "alchemist" },
+      "next": "g_manu_worker"
     },
     {
       "id": "m_cloche",
       "line": "minute",
-      "text": "Rassemble le nécessaire et bâtis le beffroi.",
+      "text": "Recherche « Le beffroi », puis rassemble le nécessaire et bâtis-le.",
       "when": { "type": "built", "build": "belfry", "n": 1 }
     },
     {
@@ -1696,64 +1628,86 @@
       "when": { "type": "age", "n": 4 }
     },
     {
-      "id": "g_stone_savoir",
-      "line": "grow",
-      "text": "Recherche la maçonnerie : l'entrepôt de pierre.",
-      "when": { "type": "unlocked", "unlock": "maconnerie" },
-      "next": "g_stone"
-    },
-    {
       "id": "g_stone",
-      "line": "grow",
-      "text": "Pose un entrepôt de pierre.",
+      "line": "minute",
+      "text": "Recherche « La maçonnerie », puis pose ton Entrepôt de pierre.",
       "when": { "type": "built", "build": "grow_stone", "n": 1 },
-      "next": "g_stone_grow"
+      "next": "m_torch"
     },
     {
       "id": "g_stone_grow",
       "line": "grow",
-      "text": "Agrandis ton entrepôt de pierre : 3 parties.",
+      "text": "Agrandis ton Entrepôt de pierre : 3 parties.",
       "when": { "type": "grown", "build": "grow_stone", "n": 3 }
     },
     {
-      "id": "g_longere_savoir",
-      "line": "grow",
-      "text": "Recherche le pan de bois : la cour des artisans.",
-      "when": { "type": "unlocked", "unlock": "pan_de_bois" },
-      "next": "g_longere"
-    },
-    {
       "id": "g_longere",
-      "line": "grow",
-      "text": "Pose la cour des artisans.",
+      "line": "minute",
+      "text": "Recherche « Le pan de bois », puis pose Le quartier à colombages.",
       "when": { "type": "built", "build": "grow_home3", "n": 1 },
-      "next": "g_longere_grow"
+      "next": "m_bakery"
     },
     {
       "id": "g_longere_grow",
       "line": "grow",
-      "text": "Agrandis la cour des artisans : 3 parties.",
+      "text": "Agrandis ton Quartier à colombages : 3 parties.",
       "when": { "type": "grown", "build": "grow_home3", "n": 3 }
     },
     {
-      "id": "g_manu_savoir",
-      "line": "grow",
-      "text": "Recherche la manufacture.",
-      "when": { "type": "unlocked", "unlock": "manufacture" },
-      "next": "g_manu"
-    },
-    {
       "id": "g_manu",
-      "line": "grow",
-      "text": "Pose une manufacture.",
+      "line": "minute",
+      "text": "Recherche « Le four à cuivre » et « La manufacture », puis pose-la.",
       "when": { "type": "built", "build": "grow_craft3", "n": 1 },
-      "next": "g_manu_worker"
+      "next": "m_copperbloom"
     },
     {
       "id": "g_manu_worker",
-      "line": "grow",
-      "text": "Ajoute une décoration à la manufacture.",
-      "when": { "type": "grown", "build": "grow_craft3", "n": 1, "kind": "worker" }
+      "line": "minute",
+      "text": "Ajoute une décoration à ta Manufacture : elle fait de la place pour un métier de plus.",
+      "when": { "type": "grown", "build": "grow_craft3", "n": 1, "kind": "worker" },
+      "next": "m_forge_part"
+    },
+    {
+      "id": "m_script",
+      "line": "minute",
+      "text": "Recherche « Le scriptorium », puis pose-le : copistes et alchimistes y apprennent.",
+      "when": { "type": "built", "build": "grow_research3", "n": 1 },
+      "next": "m_script_part"
+    },
+    {
+      "id": "m_script_part",
+      "line": "minute",
+      "text": "Ajoute une salle des copistes à ton Scriptorium : des pierres taillées, des planches et de la toile.",
+      "when": { "type": "grown", "build": "grow_research3", "n": 1, "kind": "script" },
+      "next": "g_stone"
+    },
+    {
+      "id": "m_forge_part",
+      "line": "minute",
+      "text": "Recherche « La forge », puis ajoute-la à ta Manufacture : des clous pour les poutres.",
+      "when": { "type": "grown", "build": "grow_craft3", "n": 1, "kind": "forge" },
+      "next": "m_framer_part"
+    },
+    {
+      "id": "m_framer_part",
+      "line": "minute",
+      "text": "Ajoute un charpentier de poutres à ta Manufacture.",
+      "when": { "type": "grown", "build": "grow_craft3", "n": 1, "kind": "framer" },
+      "next": "g_longere"
+    },
+    {
+      "id": "m_bakery",
+      "line": "minute",
+      "text": "Recherche « La cueillette du blé » et « Le pain », puis ajoute un four à pain à ta Manufacture.",
+      "when": { "type": "grown", "build": "grow_craft3", "n": 1, "kind": "bakery" },
+      "next": "m_timber"
+    },
+    {
+      "id": "m_timber",
+      "line": "minute",
+      "text": "Ajoute une halle de bois à ton Entrepôt de pierre : de la place pour le beffroi.",
+      "when": { "type": "grown", "build": "grow_stone", "n": 1, "kind": "timber" },
+      "next": "m_cloche"
     }
   ],
   "unlocks": [
@@ -1837,7 +1791,7 @@
     {
       "id": "pain",
       "name": "Le pain",
-      "text": "Un village nourri travaille 25 % plus vite : un four à pain.",
+      "text": "Un village nourri travaille 25 % plus vite : un four à pain pour ta Manufacture.",
       "cost": [{ "id": "scroll", "n": 10 }],
       "needs": ["forge_clous", "cueillette_ble"],
       "seconds": 3,
@@ -1959,7 +1913,7 @@
       "id": "manufacture",
       "name": "La manufacture",
       "text": "Une manufacture qui grandit : un seul atelier suffit pour l’ouvrir, les autres s’y ajoutent.",
-      "cost": [{ "id": "scroll", "n": 20 }, { "id": "soot", "n": 15 }],
+      "cost": [{ "id": "bark", "n": 20 }, { "id": "soot", "n": 15 }],
       "needsBuilds": ["smelter_copper", "scriptorium", "forge", "framer", "bakery"],
       "needsAny": true,
       "age": 3,

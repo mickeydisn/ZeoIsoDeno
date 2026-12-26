@@ -38,13 +38,15 @@ function open(p: Placed, more: Partial<GameState> = {}) {
   const d = grows ? new GrowDialog(frames as never, rules, (c) => c, on as never) : new BuildingDialog(frames as never, rules, (c) => c, on as never);
   (d as unknown as { state: GameState }).state = s;
   const find = (test: (e: El) => boolean) => dialog.all().filter(test);
+  /** The panel of a limit, outside the tab. */
+  const pop = () => root.all().find((e) => e.classList.contains("i2-limitpop"));
   const press = (test: (e: El) => boolean) => {
-    const b = find(test)[0];
+    const b = find(test)[0] ?? pop()?.all().find(test);
     assert(b, "no such button");
     (b as unknown as { onclick?(): void }).onclick?.();
     root.fire("click", { target: b, shiftKey: false });
   };
-  return { s, d, sent, find, press, body, foot, draw: () => d.render(s), tabs: () => find((e) => e.attrs.role === "tab").map((e) => e.textContent), tab: (id: string) => press((e) => e.dataset.tab === id) };
+  return { s, d, sent, find, pop, press, body, foot, draw: () => d.render(s), tabs: () => find((e) => e.attrs.role === "tab").map((e) => e.textContent), tab: (id: string) => press((e) => e.dataset.tab === id) };
 }
 
 function tabsOf(build: string, work = ""): string[] {
@@ -100,16 +102,15 @@ const switches = (t: ReturnType<typeof open>) => t.find((e) => e.attrs.role === 
 
 Deno.test("each trade has its switch in « Ateliers »: one click, the row is not picked, the scroll stays", () => {
   const t = camp();
-  assertEquals(switches(t).map((e) => [e.attrs["aria-checked"], e.textContent]), [["true", "En marche"]]);
+  assertEquals(switches(t).map((e) => [e.attrs["aria-checked"], e.attrs["aria-label"].split(" : ")[1]]), [["true", "en marche, arrêter"]]);
   t.body.scrollTop = 40;
   t.press((e) => e.attrs.role === "switch");
   assertEquals(t.sent, [{ id: 6, set: { off: true } }]);
   t.part.conf = { off: true };
   t.s.time += 2, t.draw();
-  assertEquals(switches(t).map((e) => [e.attrs["aria-checked"], e.textContent]), [["false", "Arrêté"]]);
+  assertEquals(switches(t).map((e) => [e.attrs["aria-checked"], e.attrs["aria-label"].split(" : ")[1]]), [["false", "arrêté, reprendre"]]);
   assert(!t.find((e) => e.classList.contains("i2-grow-row"))[0].classList.contains("on"));
   assert(t.find((e) => e.classList.contains("i2-grow-part"))[0].classList.contains("off"));
-  assert(t.find((e) => e.classList.contains("i2-grow-name"))[0].textContent.includes("Arrêté"));
   assertEquals(t.body.scrollTop, 40);
   t.sent.length = 0;
   t.press((e) => e.attrs.role === "switch");
@@ -146,21 +147,24 @@ function setAll(t: ReturnType<typeof open>, id: number) {
   }
   assertEquals(seen.length, 3);
   const limit = () => c.limit().textContent.split("/ ")[1];
+  const step = (n: string) => {
+    t.press((e) => e.dataset.do?.startsWith("limit:") === true);
+    t.press((e) => e.dataset.step === n);
+    assertEquals(t.pop(), undefined, "a choice shuts the panel");
+    c.take();
+  };
   assertEquals(limit(), "∞");
-  assert(c.named(": limite plus haute").disabled);
-  t.press((e) => e.attrs["aria-label"]?.endsWith(": limite plus basse") === true);
-  c.take();
+  step("100");
   assertEquals(limit(), "100");
-  t.press((e) => e.attrs["aria-label"]?.endsWith(": limite plus haute") === true);
-  c.take();
-  assertEquals(limit(), "200");
+  step("");
+  assertEquals(limit(), "∞");
   t.press((e) => e.dataset.do?.startsWith("limit:") === true);
-  const input = t.find((e) => e.tag === "input")[0];
+  assert(t.pop()!.textContent.includes("copier les réglages"));
+  const input = t.pop()!.all().find((e) => e.tag === "input")!;
   input.value = "30";
   input.fire("keydown", { key: "Enter" });
   c.take();
   assertEquals(limit(), "30");
-  assert(t.body.textContent.includes("Assez à"));
 }
 
 Deno.test("one tab holds it all: each trade is switched, ranked and limited in its row of « Ateliers »", () => {
@@ -169,11 +173,10 @@ Deno.test("one tab holds it all: each trade is switched, ranked and limited in i
   assert(!t.find((e) => e.classList.contains("i2-grow-row"))[0].classList.contains("on"));
 });
 
-Deno.test("a single workshop is switched, ranked and limited in « Travail », with the keys to copy it", () => {
+Deno.test("a single workshop is switched, ranked and limited in « Travail », with the keys to copy it in the panel of a limit", () => {
   const t = open(placed(5, "carpenter"));
   t.d.open(5);
   setAll(t, 5);
-  assert(t.body.textContent.includes("copier les réglages"));
   t.press((e) => e.attrs.role === "switch");
   assertEquals(t.sent, [{ id: 5, set: { off: true } }]);
 });

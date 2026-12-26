@@ -2044,7 +2044,7 @@
       "role": "depot",
       "age": 2,
       "seconds": 12,
-      "cost": [{ "id": "plank", "n": 14 }, { "id": "cutstone", "n": 10 }, { "id": "cloth", "n": 2 }],
+      "cost": [{ "id": "plank", "n": 14 }, { "id": "cutstone", "n": 10 }, { "id": "rope", "n": 4 }],
       "capacity": 180,
       "storeAge": 2,
       "archive": ["tablet", "bark", "soot"],
@@ -2138,12 +2138,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [
-              { "id": "plank", "n": 12 },
-              { "id": "cutstone", "n": 6 },
-              { "id": "rope", "n": 2 },
-              { "id": "lamp", "n": 1 }
-            ],
+            "cost": [{ "id": "plank", "n": 12 }, { "id": "cutstone", "n": 6 }, { "id": "rope", "n": 3 }],
             "seconds": 30,
             "gives": { "work": { "build": "study2" } }
           },
@@ -2242,125 +2237,83 @@
   ],
   "objectives": [
     { "id": "l_rope", "next": "l_iron" },
-    { "id": "m_bridge", "next": "m_ironfind" },
+    { "id": "m_store1_reserve", "next": "m_ironfind" },
     { "id": "p_totem", "next": "p_hall" },
     {
       "id": "m_ironfind",
       "line": "minute",
       "text": "Passe la rivière vers l'est. Touche le minerai bleu.",
       "when": { "type": "seen", "item": "iron_ore" },
-      "next": "m_cabane"
-    },
-    {
-      "id": "m_cabane",
-      "line": "minute",
-      "text": "Bâtis une cabane de bois : 3 habitants de plus.",
-      "when": { "type": "built", "build": "cabane_a", "n": 1 },
-      "next": "m_carpenter"
+      "next": "g_cour"
     },
     {
       "id": "m_carpenter",
       "line": "minute",
-      "text": "Pose un charpentier : il fait des planches avec le bois (dépose-y du bois à la main pour la première).",
-      "when": { "type": "built", "build": "carpenter", "n": 1 },
-      "next": "m_relay"
+      "text": "Ajoute un charpentier à ta Cour des artisans : il fait des planches avec le bois.",
+      "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "carpenter" },
+      "next": "m_stonecutter"
     },
     {
       "id": "m_relay",
       "line": "minute",
-      "text": "Pose un relais de porteurs près de la réserve : ils nourrissent les ateliers.",
-      "when": { "type": "built", "build": "relay", "n": 1 },
-      "next": "m_plank"
-    },
-    {
-      "id": "m_plank",
-      "line": "minute",
-      "text": "Obtiens 10 planches sans les porter toi-même.",
-      "when": { "type": "produced", "item": "plank", "n": 10 },
+      "text": "Ajoute un relais de porteurs à tes Greniers : ils nourrissent les ateliers.",
+      "when": { "type": "grown", "build": "grow_store2", "n": 1, "kind": "relay" },
       "next": "m_ropemaker"
     },
     {
       "id": "m_ropemaker",
       "line": "minute",
-      "text": "Pose un cordier : fini la corde à la main.",
-      "when": { "type": "built", "build": "ropewalk", "n": 1 },
-      "next": "m_lin5"
+      "text": "Ajoute un cordier à ta Cour des artisans : fini la corde à la main.",
+      "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "ropewalk" },
+      "next": "g_house"
     },
     {
       "id": "m_engraver",
       "line": "minute",
-      "text": "Pose un préparateur : il fait les fioles de sève.",
-      "when": { "type": "built", "build": "engraver", "n": 1 },
-      "next": "m_vial2"
+      "text": "Ajoute un préparateur à ta Cour des artisans : avec des planches et du lin (fleurs bleues), il fait les fioles de sève.",
+      "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "engraver" },
+      "next": "g_store2"
     },
     {
       "id": "m_granary",
       "line": "minute",
-      "text": "Recherche le grenier, puis bâtis-en un.",
-      "when": { "type": "built", "build": "granary", "n": 1 },
-      "next": "m_charbon"
-    },
-    {
-      "id": "m_mines",
-      "line": "minute",
-      "text": "Recherche les mines.",
-      "when": { "type": "unlocked", "unlock": "mines" },
-      "next": "m_mine"
+      "text": "Recherche « Le grenier », puis ajoute un grenier à tes Greniers.",
+      "when": { "type": "grown", "build": "grow_store2", "n": 1, "kind": "granary" },
+      "next": "g_farm"
     },
     {
       "id": "m_mine",
       "line": "minute",
-      "text": "Pose une mine de fer sur le minerai, avec une hutte et une réserve à côté.",
+      "text": "Recherche « Les mines », puis pose une mine de fer sur le minerai, avec un logement et une réserve tout près.",
       "when": { "type": "built", "build": "ironmine", "n": 1 },
       "next": "m_kiln"
     },
     {
       "id": "m_coal",
       "line": "minute",
-      "text": "Pose une mine de charbon sur le charbon, tout près.",
+      "text": "Recherche « Le charbon », puis pose un charbonnage sur la pierre noire.",
       "when": { "type": "built", "build": "coalmine", "n": 1 },
-      "next": "m_terre"
+      "next": "m_clay"
     },
     {
       "id": "m_clay",
       "line": "minute",
-      "text": "Trouve l'argile, dans la prairie fleurie : pose une glaisière dessus.",
+      "text": "Recherche « La terre cuite », puis pose une glaisière sur l’argile, dans la prairie fleurie.",
       "when": { "type": "built", "build": "claypit", "n": 1 },
-      "next": "m_four_savoir"
-    },
-    {
-      "id": "m_four_savoir",
-      "line": "minute",
-      "text": "L'argile veut le feu. Recherche le four à briques.",
-      "when": { "type": "unlocked", "unlock": "four_briques" },
-      "next": "m_grinder"
+      "next": "m_cour_yard"
     },
     {
       "id": "m_kiln",
       "line": "minute",
-      "text": "Pose un four à briques : 2 argiles et 1 charbon font 2 briques.",
-      "when": { "type": "built", "build": "kiln", "n": 1 },
-      "next": "m_brick"
-    },
-    {
-      "id": "m_brick",
-      "line": "minute",
-      "text": "Fais 10 briques : il en faut pour le bas fourneau.",
-      "when": { "type": "produced", "item": "brick", "n": 10 },
-      "next": "m_fourneau_savoir"
-    },
-    {
-      "id": "m_fourneau_savoir",
-      "line": "minute",
-      "text": "Le fer veut plus chaud. Recherche le bas fourneau.",
-      "when": { "type": "unlocked", "unlock": "bas_fourneau" },
+      "text": "Ajoute un four à briques à ta Cour des artisans : 2 argiles et 1 charbon font 2 briques.",
+      "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "kiln" },
       "next": "m_bloomery"
     },
     {
       "id": "m_bloomery",
       "line": "minute",
-      "text": "Pose un bas fourneau à moins de 10 cases de la réserve.",
-      "when": { "type": "built", "build": "smelter_iron", "n": 1 },
+      "text": "Recherche « Le bas fourneau », puis ajoute-le à ta Cour des artisans : il fondra le fer.",
+      "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "smelter" },
       "next": "m_iron"
     },
     {
@@ -2375,75 +2328,47 @@
       "line": "minute",
       "text": "Recherche les outils de fer : tous les postes vont plus vite.",
       "when": { "type": "unlocked", "unlock": "outils_fer" },
-      "next": "m_tissage"
+      "next": "m_resin"
     },
     {
       "id": "m_flax",
       "line": "minute",
-      "text": "Recherche « Le lin », puis pose un cueilleur de lin au milieu des fleurs violettes.",
-      "when": { "type": "built", "build": "flaxpicker", "n": 1 },
+      "text": "Ajoute du lin à ton Camp de récolte, près des fleurs violettes (une cour d'abord, s'il est à l'étroit).",
+      "when": { "type": "grown", "build": "grow_harvest1", "n": 1, "kind": "flax" },
       "next": "m_loom"
     },
     {
       "id": "m_loom",
       "line": "minute",
-      "text": "Pose un métier à tisser : 3 lins font 1 toile.",
-      "when": { "type": "built", "build": "loom", "n": 1 },
-      "next": "m_cloth"
-    },
-    {
-      "id": "m_cloth",
-      "line": "minute",
-      "text": "Fais 10 toiles : la Grande halle en demandera.",
-      "when": { "type": "produced", "item": "cloth", "n": 10 },
-      "next": "m_barrow"
-    },
-    {
-      "id": "m_barrow",
-      "line": "minute",
-      "text": "Recherche la brouette : les porteurs prennent 15 pièces.",
-      "when": { "type": "unlocked", "unlock": "brouette" },
-      "next": "m_goudron"
+      "text": "Ajoute un métier à tisser à ta Cour des artisans : 3 lins font 1 toile.",
+      "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "loom" },
+      "next": "m_granary"
     },
     {
       "id": "m_resin",
       "line": "minute",
-      "text": "Pose un résinier au milieu des pins.",
+      "text": "Recherche « La résine », puis pose un résinier au milieu des pins.",
       "when": { "type": "built", "build": "resintap", "n": 1 },
-      "next": "m_fosse_savoir"
-    },
-    {
-      "id": "m_fosse_savoir",
-      "line": "minute",
-      "text": "Cuis cette résine. Recherche le goudron.",
-      "when": { "type": "unlocked", "unlock": "fosse_goudron" },
       "next": "m_tarpit"
     },
     {
       "id": "m_tarpit",
       "line": "minute",
-      "text": "Pose une fosse à goudron : 2 résines et 1 charbon font 1 goudron.",
-      "when": { "type": "built", "build": "tarpit", "n": 1 },
-      "next": "m_tar"
-    },
-    {
-      "id": "m_tar",
-      "line": "minute",
-      "text": "Sors ton premier goudron.",
-      "when": { "type": "produced", "item": "tar", "n": 1 },
-      "next": "m_halle"
+      "text": "Recherche « Le goudron », puis ajoute une fosse à goudron à ta Cour des artisans.",
+      "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "tarpit" },
+      "next": "m_hall"
     },
     {
       "id": "l_iron",
       "line": "long",
-      "text": "5 lingots de fer par minute : une mine, du charbon, un fourneau.",
+      "text": "5 lingots de fer par minute : une mine de fer, un charbonnage et un bas fourneau dans ta Cour des artisans.",
       "when": { "type": "rate", "item": "iron_ingot", "perMin": 5 },
       "next": "l_brick"
     },
     {
       "id": "l_brick",
       "line": "long",
-      "text": "8 briques par minute sans toi.",
+      "text": "8 briques par minute sans toi : des fours à briques dans ta Cour des artisans.",
       "when": { "type": "rate", "item": "brick", "perMin": 8 },
       "next": "l_people"
     },
@@ -2455,79 +2380,16 @@
       "next": "l_bread"
     },
     {
-      "id": "m_lin5",
-      "line": "minute",
-      "text": "La sève veut du lin. Les fleurs bleues, au nord. Rapportes-en 5.",
-      "when": { "type": "produced", "item": "flax", "n": 5 },
-      "next": "m_engraver"
-    },
-    {
-      "id": "m_vial2",
-      "line": "minute",
-      "text": "L'ocre ne suffit plus. Prépare 5 fioles de sève.",
-      "when": { "type": "produced", "item": "bark", "n": 5 },
-      "next": "m_basket"
-    },
-    {
-      "id": "m_basket",
-      "line": "minute",
-      "text": "Fabrique 2 paniers sur la pierre plate : le grenier en demande, pour ranger le grain.",
-      "when": { "type": "crafted", "recipe": "basket", "n": 2 },
-      "next": "m_granary"
-    },
-    {
-      "id": "m_charbon",
-      "line": "minute",
-      "text": "Cette pierre noire brûle. Apprends pourquoi.",
-      "when": { "type": "unlocked", "unlock": "charbon" },
-      "next": "m_coal"
-    },
-    {
-      "id": "m_terre",
-      "line": "minute",
-      "text": "Ma terre se fend. Apprends la bonne.",
-      "when": { "type": "unlocked", "unlock": "terre_cuite" },
-      "next": "m_clay"
-    },
-    {
       "id": "m_grinder",
       "line": "minute",
-      "text": "Le noir s'écrase et se garde. Pose un mortier.",
-      "when": { "type": "built", "build": "grinder", "n": 1 },
-      "next": "m_soot"
-    },
-    {
-      "id": "m_soot",
-      "line": "minute",
-      "text": "5 fioles de suie. Tu vas te salir.",
-      "when": { "type": "produced", "item": "soot", "n": 5 },
-      "next": "m_mines"
-    },
-    {
-      "id": "m_tissage",
-      "line": "minute",
-      "text": "Le lin devient toile. Recherche le tissage.",
-      "when": { "type": "unlocked", "unlock": "tissage" },
-      "next": "m_flax"
-    },
-    {
-      "id": "m_goudron",
-      "line": "minute",
-      "text": "Les pins pleurent de la résine. Recherche la résine.",
-      "when": { "type": "unlocked", "unlock": "goudron" },
-      "next": "m_resin"
-    },
-    {
-      "id": "m_halle",
-      "line": "minute",
-      "text": "Un toit commun pour tout le monde. Recherche la Grande halle.",
-      "when": { "type": "unlocked", "unlock": "halle" },
-      "next": "m_hall"
+      "text": "Recherche « Le four à briques », puis ajoute un mortier à ta Cour des artisans.",
+      "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "grinder" },
+      "next": "m_mine"
     },
     {
       "id": "m_hall",
       "line": "minute",
-      "text": "Rassemble le nécessaire et bâtis la Grande halle.",
+      "text": "Recherche « La Grande halle », puis bâtis-la : le hameau devient bourg.",
       "when": { "type": "built", "build": "hall", "n": 1 }
     },
     {
@@ -2539,88 +2401,96 @@
     {
       "id": "l_bread",
       "line": "long",
-      "text": "10 pains par minute : un village qui mange, c'est un village qui reste.",
+      "text": "10 pains par minute, avec des fours à pain dans ta Manufacture : un village qui mange, c'est un village qui reste.",
       "when": { "type": "rate", "item": "bread", "perMin": 10 }
     },
     {
-      "id": "g_house_savoir",
-      "line": "grow",
-      "text": "Recherche la charpente : une maison qui grandit.",
-      "when": { "type": "unlocked", "unlock": "charpente" },
-      "next": "g_house"
-    },
-    {
       "id": "g_house",
-      "line": "grow",
-      "text": "Pose le village de rondins.",
+      "line": "minute",
+      "text": "Recherche « La charpente », puis pose Le village de rondins : des lits autour d’un puits.",
       "when": { "type": "built", "build": "grow_home2", "n": 1 },
-      "next": "g_house_grow"
+      "next": "m_flax"
     },
     {
       "id": "g_house_grow",
       "line": "grow",
-      "text": "Agrandis le village de rondins : 3 parties.",
+      "text": "Agrandis ton Village de rondins : 3 parties.",
       "when": { "type": "grown", "build": "grow_home2", "n": 3 }
     },
     {
-      "id": "g_cour_savoir",
-      "line": "grow",
-      "text": "Recherche la cour des artisans.",
-      "when": { "type": "unlocked", "unlock": "cour_artisans" },
-      "next": "g_cour"
-    },
-    {
       "id": "g_cour",
-      "line": "grow",
-      "text": "Pose une cour des artisans.",
+      "line": "minute",
+      "text": "Recherche « La cour des artisans » (avec tes fioles d’ocre), puis pose ta Cour des artisans.",
       "when": { "type": "built", "build": "grow_craft2", "n": 1 },
-      "next": "g_cour_worker"
+      "next": "m_carpenter"
     },
     {
       "id": "g_cour_worker",
-      "line": "grow",
-      "text": "Ajoute une décoration à la cour des artisans.",
-      "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "worker" }
-    },
-    {
-      "id": "g_farm_savoir",
-      "line": "grow",
-      "text": "Recherche la ferme.",
-      "when": { "type": "unlocked", "unlock": "ferme" },
-      "next": "g_farm"
+      "line": "minute",
+      "text": "Ajoute une décoration à ta Cour des artisans : elle fait de la place pour un métier de plus.",
+      "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "worker" },
+      "next": "m_engraver"
     },
     {
       "id": "g_farm",
-      "line": "grow",
-      "text": "Pose une ferme.",
+      "line": "minute",
+      "text": "Recherche « La ferme », puis pose-la.",
       "when": { "type": "built", "build": "grow_farm2", "n": 1 },
-      "next": "g_farm_worker"
+      "next": "m_farm_garden"
     },
     {
       "id": "g_farm_worker",
       "line": "grow",
-      "text": "Ajoute une décoration à la ferme.",
+      "text": "Ajoute une décoration à ta Ferme.",
       "when": { "type": "grown", "build": "grow_farm2", "n": 1, "kind": "worker" }
     },
     {
-      "id": "g_store2_savoir",
-      "line": "grow",
-      "text": "Recherche les greniers.",
-      "when": { "type": "unlocked", "unlock": "greniers" },
-      "next": "g_store2"
-    },
-    {
       "id": "g_store2",
-      "line": "grow",
-      "text": "Pose des greniers.",
+      "line": "minute",
+      "text": "Recherche « Les greniers », puis pose-les : des réserves avec leurs porteurs.",
       "when": { "type": "built", "build": "grow_store2", "n": 1 },
-      "next": "g_store2_grow"
+      "next": "m_relay"
     },
     {
       "id": "g_store2_grow",
       "line": "grow",
-      "text": "Ajoute une cour, puis de quoi ranger : 3 parties.",
+      "text": "Agrandis tes Greniers : une cour, puis de quoi ranger, 3 parties.",
       "when": { "type": "grown", "build": "grow_store2", "n": 3 }
+    },
+    {
+      "id": "m_stonecutter",
+      "line": "minute",
+      "text": "Ajoute un tailleur de pierre à ta Cour des artisans : il faut des blocs taillés pour bâtir.",
+      "when": { "type": "grown", "build": "grow_craft2", "n": 1, "kind": "stonecutter" },
+      "next": "m_savoir2"
+    },
+    {
+      "id": "m_savoir2",
+      "line": "minute",
+      "text": "Recherche « La maison du savoir », puis pose-la : tes habitants y apprennent plus, et plus vite.",
+      "when": { "type": "built", "build": "grow_research2", "n": 1 },
+      "next": "m_savoir2_long"
+    },
+    {
+      "id": "m_savoir2_long",
+      "line": "minute",
+      "text": "Ajoute une maison longue à ta Maison du savoir : de nouvelles places pour apprendre.",
+      "when": { "type": "grown", "build": "grow_research2", "n": 1, "kind": "long" },
+      "next": "g_cour_worker"
+    },
+    {
+      "id": "m_farm_garden",
+      "line": "minute",
+      "text": "Ajoute un jardin à ta Ferme.",
+      "when": { "type": "grown", "build": "grow_farm2", "n": 1, "kind": "garden" },
+      "next": "m_coal"
+    },
+    {
+      "id": "m_cour_yard",
+      "line": "minute",
+      "text": "Ajoute 2 cours à ta Cour des artisans : il faut de la place pour d’autres métiers.",
+      "when": { "type": "grown", "build": "grow_craft2", "n": 2, "kind": "yard" },
+      "next": "m_grinder"
     }
   ],
   "unlocks": [
@@ -2646,7 +2516,7 @@
     {
       "id": "grenier",
       "name": "Le grenier",
-      "text": "Un grand magasin de 600 pièces pour garder le surplus des ateliers.",
+      "text": "Un grenier à ajouter à tes Greniers, pour garder le surplus des ateliers.",
       "cost": [{ "id": "bark", "n": 10 }],
       "seconds": 3,
       "effects": { "builds": ["granary", "pen_fence"] }
@@ -2662,7 +2532,7 @@
     {
       "id": "tissage",
       "name": "Le tissage",
-      "text": "Le lin devient de la toile : un métier à tisser.",
+      "text": "Le lin devient de la toile : un métier à tisser pour ta Cour des artisans.",
       "cost": [{ "id": "bark", "n": 12 }],
       "seconds": 3,
       "effects": { "builds": ["loom"] }
@@ -2695,7 +2565,7 @@
     {
       "id": "four_briques",
       "name": "Le four à briques",
-      "text": "L'argile passe au feu : un four à briques et un mortier.",
+      "text": "L'argile passe au feu : un four à briques et un mortier pour ta Cour des artisans.",
       "cost": [{ "id": "bark", "n": 10 }],
       "needs": ["terre_cuite"],
       "seconds": 3,
@@ -2733,7 +2603,7 @@
     {
       "id": "bas_fourneau",
       "name": "Le bas fourneau",
-      "text": "Le minerai de fer fond : un bas fourneau sort des lingots.",
+      "text": "Le minerai de fer fond : un bas fourneau pour ta Cour des artisans sort des lingots.",
       "cost": [{ "id": "bark", "n": 10 }, { "id": "soot", "n": 10 }],
       "needs": ["mines", "four_briques"],
       "seconds": 3,
@@ -2751,7 +2621,7 @@
     {
       "id": "fosse_goudron",
       "name": "Le goudron",
-      "text": "La résine cuite rend tout étanche : une fosse à goudron.",
+      "text": "La résine cuite rend tout étanche : une fosse à goudron pour ta Cour des artisans.",
       "cost": [{ "id": "bark", "n": 10 }, { "id": "soot", "n": 15 }],
       "needs": ["goudron", "four_briques"],
       "seconds": 3,
@@ -2787,7 +2657,7 @@
     {
       "id": "graines",
       "name": "Les graines",
-      "text": "Les arbres coupés laissent des graines. La pépinière les plante : les arbres ne repoussent que là.",
+      "text": "Les arbres coupés laissent des graines. La pépinière de ton Camp de récolte les plante : les arbres ne repoussent que là.",
       "cost": [{ "id": "tablet", "n": 6 }],
       "age": 2,
       "seconds": 3,
@@ -2796,7 +2666,7 @@
     {
       "id": "semailles",
       "name": "Les semailles",
-      "text": "Semer le blé dans un champ et le moissonner.",
+      "text": "Un champ et un moissonneur pour ta Ferme : semer le blé et le moissonner.",
       "cost": [{ "id": "tablet", "n": 6 }],
       "needs": ["graines"],
       "age": 2,
@@ -2806,7 +2676,7 @@
     {
       "id": "fumage",
       "name": "Le fumage",
-      "text": "Un fumoir garde la viande : elle se conserve des semaines.",
+      "text": "Un fumoir pour ta Ferme garde la viande des semaines.",
       "cost": [{ "id": "tablet", "n": 5 }],
       "needs": ["cuisson"],
       "age": 2,
@@ -2816,7 +2686,7 @@
     {
       "id": "elevage",
       "name": "L'élevage",
-      "text": "Un enclos de chèvres, un fumoir : la viande et le lait se gardent.",
+      "text": "Chèvres, moutons, poules et écurie à ajouter à ta Ferme.",
       "cost": [{ "id": "tablet", "n": 4 }, { "id": "smoked_meat", "n": 6 }],
       "needs": ["semailles", "fumage"],
       "age": 2,
@@ -2838,7 +2708,7 @@
       "needsBuilds": ["cabane_a"],
       "name": "La charpente",
       "text": "Un village de rondins autour de son puits. Les grandes maisons s’y ajoutent avec leurs recherches.",
-      "cost": [{ "id": "bark", "n": 12 }],
+      "cost": [{ "id": "bark", "n": 20 }],
       "group": ["grande_cabane", "toits_goudron", "halle"],
       "age": 2,
       "seconds": 3,
@@ -2848,7 +2718,7 @@
       "id": "cour_artisans",
       "name": "La cour des artisans",
       "text": "Une cour autour des ateliers. Les métiers s’y ajoutent avec leurs recherches.",
-      "cost": [{ "id": "bark", "n": 30 }],
+      "cost": [{ "id": "tablet", "n": 10 }],
       "needsBuilds": [
         "carpenter",
         "ropewalk",
@@ -2870,7 +2740,7 @@
       "id": "ferme",
       "name": "La ferme",
       "text": "Une ferme qui grandit. Les métiers s’y ajoutent avec leurs recherches.",
-      "cost": [{ "id": "bark", "n": 25 }, { "id": "tablet", "n": 5 }],
+      "cost": [{ "id": "bark", "n": 35 }, { "id": "tablet", "n": 5 }],
       "needsBuilds": ["hearth", "smokehouse", "field", "reaper", "pen_goat", "pen_sheep", "henhouse", "stable"],
       "needsAny": true,
       "group": ["cuisson"],
@@ -2882,7 +2752,7 @@
       "id": "greniers",
       "name": "Les greniers",
       "text": "Des réserves autour d’une cour, avec leurs porteurs. Les greniers et les lampes s’y ajoutent avec leurs recherches.",
-      "cost": [{ "id": "bark", "n": 20 }, { "id": "tablet", "n": 5 }],
+      "cost": [{ "id": "bark", "n": 30 }, { "id": "tablet", "n": 5 }],
       "needsBuilds": ["granary", "relay"],
       "group": ["grenier", "brouette", "lampes", "outils_fer"],
       "age": 2,
@@ -2894,8 +2764,7 @@
       "id": "maison_savoir",
       "name": "La maison du savoir",
       "text": "Un lieu de savoir qui grandit : maisons longues, encres et tablettes autour d’un jardin.",
-      "cost": [{ "id": "bark", "n": 15 }, { "id": "tablet", "n": 5 }],
-      "needs": ["terre_cuite"],
+      "cost": [{ "id": "tablet", "n": 10 }],
       "age": 2,
       "seconds": 3,
       "effects": { "builds": ["grow_research2"] }

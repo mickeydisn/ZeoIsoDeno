@@ -42,13 +42,6 @@
   .i2-params { max-width: 98vw; overflow-x: auto; scrollbar-width: none; }
   .i2-param small { display: none; }
   .i2-param { flex: none; padding: 0 9px; }
-  .i2-alert { padding: 5px 8px; }
-  .i2-alert > .i2-pic, .i2-alert small { display: none; }
-  .i2-alert-text { min-width: 80px; }
-  .i2-alerts { gap: 4px; }
-  .i2-alerts .i2-more { min-height: 34px; }
-  .i2-left > .i2-alerts:has(.i2-more) { min-height: 92px; }
-  .i2-fold button { min-height: 40px; }
   .sky-button { right: 6px; width: 196px; }
   .i2-dlg-head { min-height: 46px; padding-top: 2px; padding-bottom: 2px; }
   .i2-dlg-body.i2-bag { gap: 9px; padding: 8px; }
@@ -63,26 +56,13 @@
   .i2-right > .i2-stock { display: none; }
 }
 
-/* lying: what to do, the visitor and one alert; the map has its tab */
+/* lying: the left column; the map has its tab */
 @media (max-height: 520px) {
-  .i2-right .mp-mini:not(.mp-follow), .i2-left .jeu-tuto p { display: none !important; }
+  .i2-right .mp-mini:not(.mp-follow) { display: none !important; }
   /* the day and the map fill the height */
   .i2-right > .i2-village { display: none; }
-  .i2-left .hp-card p { font-size: 13px; margin: 4px 0; }
   /* beside the column of the map, not under it */
   .sky-button { right: 208px; width: auto; }
-  /* the visitor, lower: each side on one line, without its caption */
-  .i2-left .i2-fold { padding: 3px; }
-  .i2-fold button span:not(.i2-ico) { display: none; }
-  .jeu-visit { padding: 4px 8px 6px; }
-  .jeu-visit .top small, .jeu-visit .top span { font-size: 12px; }
-  .jeu-visit .deal { margin: 3px 0 4px; }
-  .jeu-visit .side { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; padding: 2px 4px; }
-  .jeu-visit .side small, .jeu-visit .side span { display: none; }
-  .jeu-visit .side i { width: 26px; height: 26px; }
-  .jeu-visit p { margin: -1px 0 4px; }
-  .jeu-visit button { min-height: 34px; }
-  .i2-left .jeu-tuto { padding: 6px 10px; }
   .zm-title { flex-direction: row; justify-content: center; align-items: center; gap: 26px; padding: 10px; }
   .zm-title .zm-brand h1 { font-size: 58px; }
   .zm-title .zm-menu { width: min(460px, 56vw); max-height: calc(100vh - 24px); padding: 12px 14px 14px; overflow-y: auto; }
@@ -99,9 +79,6 @@
   .i2-top > .jeu-outing { position: fixed; left: 50%; bottom: calc(var(--i2-bar, 60px) + 118px); transform: translateX(-50%); max-width: 92vw; }
   .i2-left, .i2-right { top: 62px; }
   .i2-left { width: calc(100vw - 214px); }
-  .jeu-visit .deal { gap: 3px; }
-  .jeu-visit .side small { font-size: 12px; white-space: nowrap; }
-  .jeu-visit .deal em { font-size: 16px; }
   .i2-right .mp-mini:not(.mp-follow) { display: none !important; }
   .i2-bottom { max-width: 100vw; }
   .ng-hero.ng-land { padding: 12px; grid-template-columns: 1fr; flex-direction: column; align-items: center; }
@@ -119,8 +96,6 @@
   .ng-cards { grid-template-columns: 1fr 1fr; }
   .zs-row { grid-template-columns: 1fr; }
   .zs-row .zs-note { grid-column: 1; }
-  .zr-body { flex-direction: column; }
-  .zr-side { width: 100%; max-width: none; }
 }
 
 /* a finger */
@@ -133,5 +108,4 @@
   .ng-swatch { width: 42px; height: 42px; }
   .zm-root input[type=range], #HeadMenuRoot .hm-param input[type="range"] { height: 42px; }
   .zm-root input[type=checkbox] { width: 26px; height: 26px; }
-  .zr-next button { min-width: 44px; min-height: 44px; }
 }

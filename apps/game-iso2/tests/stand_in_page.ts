@@ -91,4 +91,4 @@ export class El {
   scrollIntoView() {}
 }
 
-export const page = (): void => void Object.assign(globalThis, { document: { createElement: (tag: string) => new El(tag) } });
+export const page = (): void => void Object.assign(globalThis, { document: { createElement: (tag: string) => new El(tag), createElementNS: (_ns: string, tag: string) => new El(tag) } });

@@ -41,6 +41,21 @@ export function nextHelp(s: GameState, rules: Rules, seen: ReadonlySet<string>):
 export class HelpCard {
   readonly root = h("div", { class: "hp-card", hidden: true });
   private wait = 0;
+  private help: Help | null = null;
+  private seen = new Set<string>();
+
+  /** The card asking to be read, or null: for a screen that draws it itself. */
+  get current(): Help | null {
+    return this.root.hidden || this.root.classList.contains("quiet") ? null : this.help;
+  }
+
+  /** "Compris": not shown again. */
+  understood(): void {
+    if (!this.help) return;
+    gameStore().setItem(HELP_KEY, [...this.seen, this.help.id].join(","));
+    this.root.hidden = true;
+    this.wait = 0;
+  }
 
   constructor() {
     this.root.addEventListener("pointerdown", (e) => e.stopPropagation());
@@ -56,11 +71,9 @@ export class HelpCard {
     const seen = new Set<string>((gameStore().getItem(HELP_KEY) ?? "").split(",").filter(Boolean));
     const help = nextHelp(s, rules, seen);
     if (!help) return;
-    this.root.replaceChildren(h("h3", {}, help.title), h("p", {}, help.text), h("button", { type: "button", onclick: () => {
-      gameStore().setItem(HELP_KEY, [...seen, help.id].join(","));
-      this.root.hidden = true;
-      this.wait = 0;
-    } }, "Compris"));
+    this.help = help;
+    this.seen = seen;
+    this.root.replaceChildren(h("h3", {}, help.title), h("p", {}, help.text), h("button", { type: "button", onclick: () => this.understood() }, "Compris"));
     this.root.dataset.help = help.id;
     this.root.hidden = false;
   }

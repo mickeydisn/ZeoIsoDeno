@@ -13,6 +13,7 @@ import { centerOf, tileKey } from "./graph.ts";
 import { itemAge } from "./levels.ts";
 import { isLit } from "./light.ts";
 import { supplyAround } from "./supply.ts";
+import { inQuarter } from "./quarterOpen.ts";
 import { availableBuilds } from "./state.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, WorldView } from "./types.ts";
 
@@ -20,6 +21,8 @@ export interface Suggestion {
   why: "suggest_beds" | "suggest_store" | "suggest_supply" | "suggest_light";
   build?: string;
   prefab?: string;
+  /** A composed building that stands and takes the part: its window is what to open. */
+  open?: number;
   x: number;
   y: number;
 }
@@ -41,8 +44,12 @@ export function suggest(s: GameState, rules: Rules, view?: WorldView): Suggestio
     }
     return null;
   };
-  const one = (why: Suggestion["why"], def: BuildDef | undefined, near: Placed) => {
-    if (!def || out.length >= 3 || out.some((o) => o.build === def.id)) return;
+  const one = (why: Suggestion["why"], solo: BuildDef | undefined, near: Placed) => {
+    if (!solo || out.length >= 3) return;
+    // a composed building does its work: that one is advised, or its window when it stands
+    const q = isFire(solo) ? null : inQuarter(s, rules, solo.id), def = q?.quarter ?? solo;
+    if (out.some((o) => o.build === def.id)) return;
+    if (q?.placed) return void out.push({ why, build: def.id, open: q.placed.id, ...centerOf(q.placed) });
     // a post goes only where it finds enough around it, or the advice could not be followed
     const ex = def.extractor;
     const fed = (x: number, y: number) => !ex || !view?.near || supplyAround(s, rules, view, ex, { x: x + 0.5, y: y + 0.5 }, [{ x, y }])! >= ex.need;

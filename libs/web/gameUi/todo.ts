@@ -41,11 +41,19 @@ export interface Todo {
   research?: string;
   /** Squares of the windows to light up. */
   marks: string[];
+  /** The line in two, for a screen that says them apart: what to do, and where or how (absent: the line is the act). */
+  act?: string;
+  where?: string;
 }
 
 const MAX_DEPTH = 8;
 /** Under this many pieces, picking by hand is quicker than building a post. */
 const BY_HAND = 30;
+
+/** The line, and its two parts. */
+const parts = (act: string, sep: string, where: string, end = "") => ({ line: `${act}${sep}${where}${end}`, act, where: `${where[0].toUpperCase()}${where.slice(1)}` });
+/** The same with words before it: they go with the place. */
+const led = (lead: string, todo: Todo): Todo => ({ ...todo, line: `${lead} ${todo.line}`, ...(todo.act ? { where: `${lead} ${todo.where}` } : { act: todo.line, where: lead }) });
 
 const scaled = (s: GameState, rules: Rules, list: Stack[]) =>
   list.map((c) => ({ id: c.id, n: Math.max(1, Math.round(c.n * difficultyOf(s, rules).cost)) }));
@@ -63,8 +71,8 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
   const maker = makers.find((b) => s.placed.some((p) => p.build === b.id && p.built)) ?? makers.find((b) => open.includes(b));
   // picked here and there while cutting or cueing something common: better told than one rare plant far away (roots)
   const common = rules.harvest.find((h) => h.find?.id === item)?.gives?.id;
-  if (common && (!maker || n - have <= BY_HAND)) return { ...count, line: `Ramasse : ${wordOf(rules, common)}, pour trouver : ${name}`, item: common, key: "click" };
-  if (byHand && (!maker || n - have <= BY_HAND)) return { ...count, line: `Ramasse : ${name} (suis la flèche)`, item, key: "click" };
+  if (common && (!maker || n - have <= BY_HAND)) return { ...count, ...parts(`Ramasse : ${wordOf(rules, common)}`, ", ", `pour trouver : ${name}`), item: common, key: "click" };
+  if (byHand && (!maker || n - have <= BY_HAND)) return { ...count, ...parts(`Ramasse : ${name}`, " (", "suis la flèche", ")"), item, key: "click" };
   const recipe = rules.recipes.find((r) => r.out.id === item && !r.optional && (!r.needs || s.unlocks.includes(r.needs)));
   if (recipe && depth < MAX_DEPTH) {
     if (s.queue.some((j) => j.recipe === recipe.id)) return { ...count, line: `Attends : ${name} se fabrique dans ton sac` };
@@ -75,8 +83,8 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
       const first = obtain(s, rules, c.id, c.n * Math.min(batches, 5), depth + 1);
       if (first) return first;
     }
-    const where = table ? ` près de : ${rules.builds.find((b) => b.id === table.build)?.name}` : " dans ton sac";
-    return { ...count, line: `Fabrique : ${name}${where}`, key: "sac", place: table?.id, marks: [`[data-craft=${recipe.id}]`] };
+    const where = table ? `près de : ${rules.builds.find((b) => b.id === table.build)?.name}` : "dans ton sac";
+    return { ...count, ...parts(`Fabrique : ${name}`, " ", where), key: "sac", place: table?.id, marks: [`[data-craft=${recipe.id}]`] };
   }
   if (maker && depth < MAX_DEPTH) {
     const placed = s.placed.find((p) => p.build === maker.id && p.built);
@@ -90,16 +98,16 @@ function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0):
     // on another world few people dig: what the workshop lacks comes first
     const lack = s.planet && rules.settings.lively && maker.workshop ? missingInput(placed, maker.workshop) : null;
     if (lack && !stockOf(s, rules, lack)) return obtain(s, rules, lack, maker.workshop!.inCap, depth + 1);
-    return { ...count, line: `Attends : ${name}, fait à : ${maker.name}`, place: placed.id };
+    return { ...count, ...parts(`Attends : ${name}`, ", ", `fait à : ${maker.name}`), place: placed.id };
   }
   // closed by a research
   const gate = rules.unlocks.find((u) => !s.unlocks.includes(u.id) && (u.effects.ores?.includes(item) || makers.some((b) => u.effects.builds?.includes(b.id))));
   if (gate && depth < MAX_DEPTH) return research(s, rules, gate.id, depth + 1);
-  if (byHand) return { ...count, line: `Ramasse : ${name} (suis la flèche)`, item, key: "click" };
+  if (byHand) return { ...count, ...parts(`Ramasse : ${name}`, " (", "suis la flèche", ")"), item, key: "click" };
   if (makers[0] && depth < MAX_DEPTH) return build(s, rules, makers[0].id, depth + 1);
   const found = rules.harvest.find((h) => h.find?.id === item)?.gives?.id;
-  if (found) return { ...count, line: `Ramasse : ${wordOf(rules, found)}, pour trouver : ${name}`, item: found, key: "click" };
-  return { ...count, line: `Cherche : ${name} (dehors, autour du village)` };
+  if (found) return { ...count, ...parts(`Ramasse : ${wordOf(rules, found)}`, ", ", `pour trouver : ${name}`), item: found, key: "click" };
+  return { ...count, ...parts(`Cherche : ${name}`, " (", "dehors, autour du village", ")") };
 }
 
 /** The first thing to do to have the building `id` standing. */
@@ -152,7 +160,7 @@ function research(s: GameState, rules: Rules, id: string, depth = 0): Todo {
     const first = obtain(s, rules, colour.id, Math.min(left, 5), depth + 1);
     if (first) return first;
   }
-  if (!run) return { line: `Recherche : ${u.name} (ouvre les recherches)`, key: "recherche", research: id, marks: [`[data-start=${id}]`, `[data-id=${id}]`] };
+  if (!run) return { ...parts(`Recherche : ${u.name}`, " (", "ouvre les recherches", ")"), key: "recherche", research: id, marks: [`[data-start=${id}]`, `[data-id=${id}]`] };
   // lessons are given with a vial in the bag, or by a school
   return { line: `Attends : la recherche « ${u.name} » avance seule`, research: id, marks: [] };
 }
@@ -163,8 +171,12 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
     case "built":
     case "stage": return build(s, rules, c.build, depth);
     case "grown": {
+      const def = buildOf(rules, c.build)!, kind = def.grows?.kinds.find((k) => k.id === c.kind);
+      if (kind?.unlock && !s.unlocks.includes(kind.unlock)) return research(s, rules, kind.unlock, depth);
       const p = s.placed.find((p) => p.build === c.build && p.built);
-      return p ? { line: `Agrandis : ${buildOf(rules, c.build)!.name}`, ...progressOf(c, s, rules), place: p.id, marks: [] } : build(s, rules, c.build, depth);
+      if (!p) return build(s, rules, c.build, depth);
+      const what = kind ? parts(`Ajoute : ${kind.name}`, ", ", `dans : ${def.name}`) : { line: `Agrandis : ${def.name}` };
+      return { ...what, ...progressOf(c, s, rules), place: p.id, marks: [] };
     }
     case "produced": return obtain(s, rules, c.item, stockOf(s, rules, c.item) + c.n - (s.stats.produced[c.item] ?? 0), depth);
     case "crafted": {
@@ -185,7 +197,7 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
       const post = s.placed.find((p) => p.built && buildOf(rules, p.build)?.role === "post");
       return { line: "Trace : un sentier de ta hutte à un poste", have: s.citizens.filter((z) => z.job !== null).length, need: c.n, key: "sentier", place: post?.id, marks: [] };
     }
-    case "seen": return { line: `Marche jusqu'à : ${wordOf(rules, c.item)} (suis la flèche)`, icon: c.item, item: c.item, marks: [] };
+    case "seen": return { ...parts(`Marche jusqu'à : ${wordOf(rules, c.item)}`, " (", "suis la flèche", ")"), icon: c.item, item: c.item, marks: [] };
     case "flags": return { line: "Repars avec la fusée : Ville, puis Partir", marks: [] };
     case "canal": return { line: "Chemins, puis Canal : pars de l'eau et tire", marks: [] };
     case "viaductTrain": return { line: "Relie des rails aux deux bouts du viaduc, puis fais partir un train", marks: [] };
@@ -210,12 +222,12 @@ export function laterAge(s: GameState, rules: Rules, c: Condition): boolean {
 function handsOn(s: GameState, rules: Rules, maker: BuildDef, name: string): Partial<Todo> & { line: string } | null {
   if (!maker.workshop) return null;
   const all = s.placed.filter((p) => p.build === maker.id && p.built), on = all.filter((p) => takesHands(rules, maker, p));
-  if (!on.length) return { line: `Rallume : ${maker.name} (${name})`, place: all[0].id };
+  if (!on.length) return { ...parts(`Rallume : ${maker.name}`, " (", name, ")"), place: all[0].id };
   const ready = on.find((p) => p.cycle !== undefined || !missingInput(p, maker.workshop!));
-  if (ready) return { line: `Aide : ${maker.name}, garde appuyé dessus (${name})`, key: "click", place: ready.id };
+  if (ready) return { ...parts(`Aide : ${maker.name}`, ", ", `garde appuyé dessus (${name})`), key: "click", place: ready.id };
   const lack = missingInput(on[0], maker.workshop)!, what = nameOf(rules, lack);
-  if (inBag(s.inventory, lack)) return { line: `Verse : ${what}, dans : ${maker.name}`, place: on[0].id };
-  return stockOf(s, rules, lack) ? { line: `Porte : ${what}, de la réserve à : ${maker.name}`, place: on[0].id } : null;
+  if (inBag(s.inventory, lack)) return { ...parts(`Verse : ${what}`, ", ", `dans : ${maker.name}`), place: on[0].id };
+  return stockOf(s, rules, lack) ? { ...parts(`Porte : ${what}`, ", ", `de la réserve à : ${maker.name}`), place: on[0].id } : null;
 }
 
 /** After the launch, at home: what the hold of a first camp still lacks, then the way there; null once every world has its beacon. */
@@ -225,7 +237,7 @@ function voyage(s: GameState, rules: Rules): Todo | null {
   if (!to) return null;
   if (!to.visited) for (const c of campLacks(s, rules, to.id)) {
     const first = obtain(s, rules, c.id, stockOf(s, rules, c.id) + c.n);
-    if (first) return { ...first, line: `Pour la soute. ${first.line}` };
+    if (first) return led("Pour la soute.", first);
   }
   return { line: `La soute est prête : Ville, puis Partir (${to.name})`, marks: ["[data-card=travel]"] };
 }
@@ -258,7 +270,7 @@ export function todoOf(s: GameState, rules: Rules, say: (code: string, vars?: Re
   const gate = bridge ? rules.unlocks.find((u) => u.effects.bridge !== undefined) : undefined;
   if (gate && !s.unlocks.some((id) => unlockOf(rules, id)?.effects.bridge !== undefined)) {
     const todo = research(s, rules, gate.id);
-    return { ...todo, line: `Pour passer l'eau. ${todo.line}`, research: gate.id };
+    return { ...led("Pour passer l'eau.", todo), research: gate.id };
   }
   // no room left anywhere: a new reserve comes before everything else
   if (depotsFull(s, rules)) {

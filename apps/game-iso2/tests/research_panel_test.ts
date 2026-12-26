@@ -31,14 +31,14 @@ Deno.test("a school's window: the research and why it waits, the way to the next
   };
   const button = (e: El) => e.all().find((x) => x.dataset.monument === "totem")!;
   let body = draw();
-  for (const text of ["Recherche en cours", "Nulle part : ", "Monument à bâtir : Totem du clan", "Vers l'âge suivant", "Totem du clan", "Bois 0 / 28"]) assert(body.textContent.includes(text), text);
-  assert(button(body).disabled);
+  for (const text of ["Recherche en cours", "Nulle part : ", "Âge 1 → 2", "Totem du clan", "0 / 28"]) assert(body.textContent.includes(text), text);
+  assert(!button(body)); // no dead button: the line says why
   assert(body.textContent.includes("Pose d'abord : "));
   at(2, "campfire", 0);
   s.inventory.size = 40;
   s.inventory.slots = [{ id: "wood", n: 8 }, { id: "stone", n: 10 }];
   body = draw();
-  assert(!button(body).disabled);
+  assert(button(body));
   (button(body) as unknown as { onclick(): void }).onclick();
   assertEquals(fixes, [{ do: "build", build: "totem" }]);
   // age 2: closed until its research, each research a button that opens the research window on it
@@ -48,7 +48,7 @@ Deno.test("a school's window: the research and why it waits, the way to the next
   const opened: unknown[] = [];
   const listen = (e: Event) => opened.push((e as CustomEvent).detail);
   globalThis.addEventListener("zeoiso-research", listen);
-  const halle = body.all().find((x) => x.dataset.research === "halle")!;
+  const halle = body.all().find((x) => x.dataset.research === "halle" && x.tag === "button")!;
   (halle as unknown as { onclick(): void }).onclick();
   globalThis.removeEventListener("zeoiso-research", listen);
   assertEquals(opened, ["halle"]);
@@ -72,5 +72,5 @@ Deno.test("a growing building with a school part shows the same panel in its win
   d.id = 100;
   d.render(s);
   (dialog.all().find((e) => e.dataset.tab === "recherche") as unknown as { onclick(): void }).onclick();
-  for (const text of ["Recherche en cours", "Choisir une recherche", "Vers l'âge suivant", "Grande halle"]) assert(dialog.textContent.includes(text), text);
+  for (const text of ["Choisir une recherche", "À chercher", "Âge 2 → 3", "Grande halle"]) assert(dialog.textContent.includes(text), text);
 });

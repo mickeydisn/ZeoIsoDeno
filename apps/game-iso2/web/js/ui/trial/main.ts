@@ -102,7 +102,8 @@ class TrialGame {
     this.hud.useWindows(this.windows);
     this.mini = new MiniMap(() => this.windows.toggle("map"));
     this.tutorial = new TutorialView(rules, say, this.store, { go: () => this.hud.message("La caméra y va"), visit: () => {} });
-    this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.mini.root, this.windows.root);
+    this.hud.takeCards({ tutorial: this.tutorial });
+    this.hud.root.append(this.tutorial.arrow, this.mini.root, this.windows.root);
     this.hud.shell = {
       hand: () => this.handButtons(),
       drop: () => this.take(null),

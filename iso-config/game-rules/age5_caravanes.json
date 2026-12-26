@@ -314,7 +314,7 @@
     {
       "id": "m_orchard",
       "line": "minute",
-      "text": "Pose un verger près d'un four à briques.",
+      "text": "Pose un verger près d'un four à briques de tes quartiers d'artisans.",
       "when": { "type": "built", "build": "orchard", "n": 1 },
       "next": "m_caisses_res"
     },

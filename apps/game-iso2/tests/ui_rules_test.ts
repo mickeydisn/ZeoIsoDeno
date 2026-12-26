@@ -7,7 +7,7 @@ import { openTabs } from "../web/js/ui/shell/tabs.ts";
 import { categoryOf } from "../../../libs/web/gameUi/build/category.ts";
 import { openBuilds, opener } from "../web/js/ui/strips/buildStrip.ts";
 import { missing } from "../web/js/ui/strips/card.ts";
-import { mainQuest } from "../web/js/ui/hud/questCard.ts";
+import { mainQuest } from "../web/js/ui/hud/todoBlock.ts";
 
 const rules = checkRules(JSON.parse(await readGameText())).rules!;
 const say = (code: string, vars?: Record<string, string | number>) => sayRule(rules, code, vars);

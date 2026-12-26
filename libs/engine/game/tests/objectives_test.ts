@@ -1,5 +1,11 @@
 import { assert, assertEquals } from "@std/assert";
-import { currentObjective, holds, progressOf, visibleObjectives } from "../objectives.ts";
+import { currentObjective, holds, progressOf, updateObjectives, visibleObjectives } from "../objectives.ts";
+import { checkRules } from "../rules.ts";
+import { minuteSteps, orderedObjectives, partsBeforeQuarter, quartersOf, soloSteps, walk } from "../rulesAnalysis/quarters.ts";
+import { STEPS } from "../../../web/gameUi/tutorial.ts";
+import { newGame } from "../state.ts";
+import type { Ctx } from "../ctx.ts";
+import { readGameText } from "../../../server/rules/gameRules.ts";
 import type { Action, GameState } from "../types.ts";
 import { act, buildAt, camp, game, give, pass, rules, run } from "./helpers.ts";
 
@@ -93,4 +99,66 @@ Deno.test("objectives: the phase objective is done by the totem, the new age sho
   s = act(s, { type: "tick", dt: 0 }).state;
   assert(s.done.includes("p_totem"));
   assertEquals(ids(s).includes("p_totem"), false);
+});
+
+// ---------- the composed buildings, on the rules on disk ----------
+
+const disk = checkRules(JSON.parse(await readGameText()));
+
+Deno.test("objectives on disk: no building on its own once a quarter has it", () => {
+  assertEquals(disk.problems, []);
+  const taught = new Set(STEPS.flatMap((s) => s.quest ? [s.quest] : []));
+  assertEquals(soloSteps(disk.rules, taught).filter((s) => !s.taught).map((s) => `${s.id}: ${s.build}`), []);
+  assertEquals(partsBeforeQuarter(disk.rules), []);
+});
+
+Deno.test("objectives on disk: every quarter is spoken of, its research one is put down at its age", () => {
+  const steps = minuteSteps(disk.rules);
+  for (const q of quartersOf(disk.rules)) {
+    const first = steps.find((s) => s.o.when.type === "built" && s.o.when.build === q.id);
+    assert(first, `${q.id} is never put down`);
+    if (!q.archive) continue;
+    assertEquals(first.age, q.age, q.id);
+    // the research one is among the first: at most four steps of its age come before (the first age is taught by hand)
+    if (q.age > 1) assert(steps.filter((s) => s.age === q.age).indexOf(first) <= 4, `${q.id} comes late`);
+  }
+});
+
+Deno.test("objectives on disk: every one is in a chain, once, and a part asked exists", () => {
+  const all = orderedObjectives(disk.rules);
+  assertEquals(disk.rules.objectives.filter((o) => !o.planet && !all.includes(o)).map((o) => o.id), []);
+  assertEquals(new Set(all.map((o) => o.id)).size, all.length);
+  for (const { when: c, id } of disk.rules.objectives) {
+    if (c.type === "grown" && c.kind) assert(disk.rules.builds.find((b) => b.id === c.build)?.grows?.kinds.some((k) => k.id === c.kind), id);
+  }
+  const conditions = minuteSteps(disk.rules).map((s) => JSON.stringify(s.o.when));
+  assertEquals(conditions.filter((c, i) => conditions.indexOf(c) !== i), []);
+});
+
+Deno.test("objectives on disk: a step put in the chain behind the player is passed, never one of his age", () => {
+  const steps = minuteSteps(disk.rules), s = newGame(disk.rules);
+  const at = steps.findIndex((x) => x.age === 2);
+  s.age = 2;
+  // all done but the last step of age 1
+  s.done = steps.slice(0, at + 1).map((x) => x.o.id).filter((id) => id !== steps[at - 1].o.id);
+  updateObjectives({ s, rules: disk.rules, events: [] } as unknown as Ctx);
+  assert(s.done.includes(steps[at - 1].o.id));
+  assert(!s.done.includes(steps[at + 1].o.id));
+});
+
+Deno.test("objectives on disk: the circle of the elders does not put down the research quarters of later ages", () => {
+  const s = newGame(disk.rules);
+  s.placed.push({ id: 900, build: "grow_research1", built: true } as GameState["placed"][number]);
+  for (const q of quartersOf(disk.rules).filter((q) => q.archive)) {
+    assertEquals(holds({ type: "built", build: q.id, n: 1 }, s, disk.rules), q.age === 1, q.id);
+  }
+});
+
+Deno.test("no two composed buildings show the same name", () => {
+  const names = quartersOf(disk.rules).map((q) => q.name.replace(/^(Le |La |Les |L’)/, "").toLowerCase());
+  assertEquals(names.filter((n, i) => names.indexOf(n) !== i), []);
+});
+
+Deno.test("objectives on disk: each step of the line can be done with what the steps before it gave", () => {
+  assertEquals(walk(disk.rules), []);
 });

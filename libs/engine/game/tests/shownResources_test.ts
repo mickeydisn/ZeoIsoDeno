@@ -1,7 +1,7 @@
 import { assertEquals } from "@std/assert";
 import { stateOf } from "../crewShown.ts";
 import { outlineCentre, outlineOf } from "../../iso/pick.ts";
-import { loadMode, madeBy, nextMode, recipeBoxes, savedMode, shownOrHeld, storeLists, storeRows, storeShown } from "../shownResources.ts";
+import { evolutionOf, loadMode, madeBy, nextMode, recipeBoxes, savedMode, shownOrHeld, storeLists, storeRows, storeShown } from "../shownResources.ts";
 import type { Citizen, GameState, Placed } from "../types.ts";
 import { parse, serialize } from "../save.ts";
 import { game, rules } from "./helpers.ts";
@@ -140,4 +140,57 @@ Deno.test("a relay that is part of a storage keeps its places when the game is r
   s.placed = [{ ...at, id: 1, build: "woodpile", x: 0, y: 0, cells: [{ x: 0, y: 0 }] }, { ...at, id: 2, build: "relay", x: 1, y: 0, cells: [{ x: 1, y: 0 }], part: { of: 1, kind: "relay", n: 2, porters: 4 } }];
   s.nextId = 3;
   assertEquals(parse(serialize(s)).state!.placed.find((p) => p.id === 2)?.part?.porters, 4);
+});
+
+// a composed building of one kind of piece, and two buildings of one size with something better
+const grows = { config: "c", max: 8, sizes: [4, 8], reach: 3, kinds: [{ id: "k", name: "k", target: "H", steps: 1, cost: [], seconds: 1 }] };
+const plank = [{ id: "plank", n: 2 }];
+const evolving = {
+  ...rules,
+  builds: [
+    ...rules.builds,
+    def("evo_big", { grows, levels: [{ level: 2, age: 1, cost: plank, gain: "size", bonus: 8 }] }),
+    def("evo_small", { levels: [{ level: 2, age: 1, cost: plank, gain: "speed", bonus: 0.25 }, { level: 3, age: 9, cost: plank, gain: "speed", bonus: 0.5 }] }),
+    def("evo_store", { role: "depot", capacity: 10, upgrades: ["evo_better"], cost: [] }),
+    def("evo_better", { role: "depot", capacity: 20, age: 1, cost: plank }),
+  ],
+} as unknown as typeof rules;
+const town = (placed: Placed[], planks = 0) => ({ placed, citizens: [], unlocks: [], age: 1, inventory: { size: 9, slots: planks ? [{ id: "plank", n: planks }] : [] } }) as unknown as GameState;
+const grown = (n: number, order?: number, more: Partial<Placed> = {}) =>
+  building("evo_big", { id: 1, cells: [], grow: { done: [{ kind: "k", n }], grown: [[0, 0, 0, 0, -1]], ...(order ? { order: { units: [{ kind: "k", n: order }], got: [] } } : {}) } as unknown as Placed["grow"], ...more });
+const evo = (s: GameState) => evolutionOf(evolving, s).get(1);
+
+Deno.test("evolution: a composed building with a free slot, full, with an order under way", () => {
+  assertEquals(evo(town([grown(2)], 2)), { slots: { done: 2, ordered: 0, max: 4, open: true }, rise: "ready", busy: false });
+  // full until its size rises: the arrow says it, hollow while the bag does not hold the price
+  assertEquals(evo(town([grown(4)])), { slots: { done: 4, ordered: 0, max: 4, open: false }, rise: "lacking", busy: false });
+  assertEquals(evo(town([grown(2, 1)]))!.busy, true);
+  assertEquals(evo(town([grown(2, 1)]))!.slots, { done: 2, ordered: 1, max: 4, open: false });
+});
+
+Deno.test("evolution: a single building has the arrow alone, none for an age not reached, a sign while ordered", () => {
+  const small = (more: Partial<Placed> = {}) => building("evo_small", { id: 1, cells: [], ...more });
+  assertEquals(evo(town([small()], 2)), { slots: null, rise: "ready", busy: false });
+  assertEquals(evo(town([small()])), { slots: null, rise: "lacking", busy: false });
+  // the builders take it from the reserves: the bag may be empty, or hold a part of it
+  const reserve = (n: number) => building("evo_better", { id: 2, cells: [], store: [{ id: "plank", n }] });
+  assertEquals([evo(town([small(), reserve(2)]))!.rise, evo(town([small(), reserve(1)], 1))!.rise, evo(town([small(), reserve(1)]))!.rise], ["ready", "ready", "lacking"]);
+  assertEquals(evo(town([small({ level: 2 })], 2)), undefined);
+  assertEquals(evo(town([small({ rise: { kind: "level", level: 2, due: plank, got: [] } })], 2)), { slots: null, rise: null, busy: true });
+  assertEquals(evo(town([small({ built: false })], 2)), undefined);
+});
+
+Deno.test("evolution: a storage gets the line alone, a part none of its own, nothing to do gives no box", () => {
+  const store = building("evo_store", { id: 1, cells: [] });
+  const [box] = recipeBoxes(evolving, town([store]), evolutionOf(evolving, town([store])));
+  assertEquals([box.lines, box.evo], [[], { slots: null, rise: "lacking", busy: false }]);
+  // the storages view is as before, and without the evolution there is no box
+  assertEquals(recipeBoxes(evolving, town([store])), []);
+  const s = town([grown(4, 0, { level: 2 }), building("evo_store", { id: 2, cells: [], part: { of: 1, kind: "k", n: 1 } })], 2);
+  const all = evolutionOf(evolving, s);
+  assertEquals([...all.keys()], [1]);
+  // as in the tab: a part is not changed alone
+  assertEquals(all.get(1)!.rise, null);
+  const full = town([grown(8, 0, { level: 2 })]);
+  assertEquals(recipeBoxes(evolving, full, evolutionOf(evolving, full)), []);
 });

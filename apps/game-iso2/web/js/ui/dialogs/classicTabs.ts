@@ -33,7 +33,7 @@ export function classicTabs(v: Win, wait: Delayed): Tab[] {
       id: "recherche", label: "Recherche", body: () => [...skin([researchPanel(s, rules, (build) => {
         v.on.build(build);
         v.close();
-      })]), ...workTab(v, lines)],
+      }, act)]), ...workTab(v, lines)],
     });
   }
   if (depot) {

@@ -104,6 +104,7 @@ export class Hud {
       act: (a) => this.on.act(a),
     });
     this.journal = new Journal(rules, say);
+    globalThis.addEventListener("zeoiso-building", (e) => this.openDepot((e as CustomEvent<number>).detail));
     this.alerts = new Alerts(say, (id) => this.on.goTo(id), (ids) => this.sendPeople(ids));
     this.flowsPanel = new FlowsPanel(rules, say, (r) => this.pinned.pin(r.item, r.name, stockOf(this.state!, this.rules, r.item)), {
       build: (id) => this.on.build(id),
@@ -204,7 +205,7 @@ export class Hud {
       ...row("Clic tenu", "Récolter, bâtir, poser"),
       ...row("Clic droit", "Retirer"),
       ...row("Ctrl + clic", "Remplir ou vider un bâtiment"),
-      ...row(detailMode.stays ? "Alt" : "Alt tenu", detailMode.stays ? "Un appui : contenu des réserves ; un autre : fabrications et ouvriers, lits occupés, porteurs ; un troisième : rien" : "Voir ce que trie et fabrique chaque bâtiment"),
+      ...row(detailMode.stays ? "Alt" : "Alt tenu", detailMode.stays ? "Un appui : contenu des réserves ; un autre : fabrications, ouvriers, lits, porteurs, et en haut les places de construction et les améliorations ; un troisième : rien" : "Voir ce que trie et fabrique chaque bâtiment"),
       ...row("Molette", "Zoom"),
       ...row("Échap", "Fermer, pause"),
     );

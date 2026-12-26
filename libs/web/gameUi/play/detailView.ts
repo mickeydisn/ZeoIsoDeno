@@ -7,7 +7,7 @@
  */
 import { type Crew, WORKER_STATES, type WorkerState } from "@iso-engine/game/crewShown.ts";
 import { growMissing } from "@iso-engine/game/growing.ts";
-import { type RecipeBox, recipeBoxes, shownOver, storeLists, type StoreRow, storeShown } from "@iso-engine/game/shownResources.ts";
+import { type Evolution, evolutionOf, type RecipeBox, recipeBoxes, shownOver, storeLists, type StoreRow, storeShown } from "@iso-engine/game/shownResources.ts";
 import { buildOf } from "@iso-engine/game/rules.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { h } from "../../dom.ts";
@@ -18,8 +18,24 @@ import { detailMode } from "../settings.ts";
 export type ScreenOf = (p: Placed) => { x: number; y: number; size?: number } | null;
 
 const MAX = 80;
+/** The evolution of the buildings is worked out again after this many milliseconds. */
+const EVOLUTION_MS = 300;
 /** A bed (there is no such picture among the items). */
 const BED = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#5a3d1c" d="M2 5h2v9h18v6h-2v-2H4v2H2z"/><path fill="#8a6a3a" d="M10 8h10a2 2 0 0 1 2 2v3H10z"/><circle fill="#8a6a3a" cx="7" cy="10.5" r="2.5"/></svg>')}`;
+
+const svg = (body: string, box = "0 0 24 24") => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${body}</svg>`)}`;
+const HOUSE_SHAPE = "M12 3 2 12h3v9h14v-9h3z";
+const ARROW_SHAPE = "M12 3 3 13h5v8h8v-8h5z";
+/** The signs of the evolution line. The shape tells them apart, not only the colour. */
+const SIGN = {
+  /** A piece can be added: a full house with a plus, white on green. */
+  add: svg(`<path fill="#fff" d="${HOUSE_SHAPE}"/><path stroke="#2f7a14" stroke-width="2.6" d="M12 10v8M8 14h8"/>`),
+  /** No piece to add now: a hollow house. */
+  house: svg(`<path fill="none" stroke="#7c6a4a" stroke-width="2.2" stroke-linejoin="round" d="${HOUSE_SHAPE}"/>`),
+  ready: svg(`<path fill="#2f7a14" d="${ARROW_SHAPE}"/>`),
+  lacking: svg(`<path fill="none" stroke="#a85800" stroke-width="2.4" stroke-linejoin="round" d="${ARROW_SHAPE}"/>`),
+  busy: svg('<path fill="none" stroke="#5a3d1c" stroke-width="2.2" stroke-linejoin="round" d="M6 3h12M6 21h12M7 3v3l5 6-5 6v3M17 3v3l-5 6 5 6v3"/><path fill="#5a3d1c" d="M9 20l3-4 3 4z"/>'),
+};
 
 /** The dot of a worker, strong enough on the parchment; a free place is hollow. */
 const DOT: Record<WorkerState, string> = { work: "#3f8a22", walk: "#2766b8", wait: "#e08a12", stuck: "#c4261d", rest: "#8d887c", empty: "transparent" };
@@ -45,6 +61,7 @@ export class DetailView {
   private lists: HTMLElement[] = [];
   private rings: { id: number; el: HTMLElement; left: number }[] = [];
   on = false;
+  private evolution: { at: number; of: GameState; map: Map<number, Evolution> } | null = null;
 
   constructor() {
     this.root.className = "jeu-detail";
@@ -78,7 +95,9 @@ export class DetailView {
     let n = 0, b = 0, l = 0;
     if (this.on && detailMode.stays && detailMode.mode === "recipes") {
       const seen: { el: HTMLElement; x: number; bottom: number }[] = [];
-      for (const box of recipeBoxes(rules, s)) {
+      const now = performance.now();
+      if (!this.evolution || this.evolution.of !== s || now - this.evolution.at >= EVOLUTION_MS) this.evolution = { at: now, of: s, map: evolutionOf(rules, s) };
+      for (const box of recipeBoxes(rules, s, this.evolution.map)) {
         if (b >= MAX) break;
         const at = screen(box.p);
         if (!at || at.x < 0 || at.y < 0 || at.x > innerWidth || at.y > innerHeight) continue;
@@ -124,10 +143,11 @@ export class DetailView {
   }
 }
 
-/** The lines of a box: the products and their workers, the carriers, the beds, then what a growth waits for. Rebuilt only when they change. */
+/** The lines of a box: its evolution on top, then the products and their workers, the carriers, the beds, then what a growth waits for. Rebuilt only when they change. */
 function fill(el: HTMLElement, box: RecipeBox, size: number): void {
   const said = (c: Crew | null) => c && `${c.here}/${c.places}${c.off ? "-" : ""}${c.dots}`;
-  const key = `${size}|${box.lines.map((l) => `${l.items}:${said(l.crew)}`).join(";")}|${said(box.carriers)}|${box.homes?.lived},${box.homes?.beds}|${box.need}`;
+  const e = box.evo, evolved = e ? `${e.slots?.done},${e.slots?.ordered},${e.slots?.max},${e.slots?.open},${e.rise},${e.busy}` : "";
+  const key = `${size}|${evolved}|${box.lines.map((l) => `${l.items}:${said(l.crew)}`).join(";")}|${said(box.carriers)}|${box.homes?.lived},${box.homes?.beds}|${box.need}`;
   if (el.dataset.key === key) return;
   el.dataset.key = key;
   const icon = (url: string, side = size) => h("i", { style: { display: "block", width: `${side}px`, height: `${side}px`, background: `url("${url.replaceAll('"', "%22")}") center / contain no-repeat` } });
@@ -155,6 +175,19 @@ function fill(el: HTMLElement, box: RecipeBox, size: number): void {
   if (box.homes) lines.push(...cells([icon(BED)], `${box.homes.lived} / ${box.homes.beds}`));
   if (box.need.length) {
     lines.push(row({ gap: "1px", padding: "1px", background: "#ffc37a", border: "1px dashed #a8480a", "border-radius": "3px", "grid-column": "1 / -1", "justify-self": "center" }, ...box.need.map((item) => icon(iconUrl(item), small))));
+  }
+  // a single building with only an order waiting has its sign; nothing to say, no line
+  if (e && (e.slots || e.rise || e.busy)) {
+    const top: HTMLElement[] = [], sign = (url: string) => icon(url, small + 1);
+    if (e.slots) {
+      const { done, ordered, max, open } = e.slots;
+      const said = h("span", {}, `${done}${ordered ? ` + ${ordered}` : ""} / ${max}`);
+      top.push(row({ gap: "3px", ...(open ? { background: "#2f7a14", color: "#fff", "border-radius": "3px", padding: "1px 4px" } : { color: "#7c6a4a" }) }, sign(open ? SIGN.add : SIGN.house), said));
+    }
+    if (e.busy) top.push(sign(SIGN.busy));
+    if (e.rise) top.push(sign(SIGN[e.rise]));
+    const rule: Record<string, string> = lines.length ? { "border-bottom": "1px solid #b59a66", "padding-bottom": "3px", "margin-bottom": "1px", "align-self": "stretch" } : {};
+    lines.unshift(row({ gap: "5px", "justify-content": "center", "grid-column": "1 / -1", "font-size": `${small}px`, ...rule }, ...top));
   }
   el.replaceChildren(...lines);
   el.dataset.w = String(el.offsetWidth), el.dataset.h = String(el.offsetHeight);

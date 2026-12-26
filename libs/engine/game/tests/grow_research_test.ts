@@ -73,22 +73,16 @@ Deno.test("a growing building already standing keeps its research; its grown uni
   assertEquals(progressOf({ type: "grown", build: "grow_timber", n: 3, kind: "yard" }, s, rules).have, 1);
 });
 
-Deno.test("one side chain per building: each starts on its own, a skipped one hides nothing", () => {
+Deno.test("one side chain per composed building: it starts once the building stands", () => {
   const s = newGame(rules);
   const ids = () => currentObjectives(s, rules, "grow").map((o) => o.id);
-  assertEquals(ids(), ["g_lin_savoir", "g_craft_savoir", "g_store1_savoir"]);
-  s.age = 2;
-  // every group is told at its age: its own researches come before or after
-  const age2 = ids();
-  assertEquals(age2.slice(0, 2), ["g_lin_savoir", "g_craft_savoir"]);
-  for (const id of ["g_house_savoir", "g_cour_savoir", "g_farm_savoir", "g_store2_savoir"]) assert(age2.includes(id), id);
-  // one that needs another group waits for it
-  s.age = 3;
-  assert(!ids().includes("g_stone_savoir"));
-  s.unlocks.push("charpente");
-  assert(ids().includes("g_stone_savoir"));
-  s.unlocks.pop();
-  s.age = 2;
-  s.done.push("g_craft_savoir", "g_craft");
-  assertEquals(ids(), age2.map((id) => id === "g_craft_savoir" ? "g_craft_slab" : id));
+  assertEquals(ids(), []);
+  const put = (build: string) => s.placed.push({ id: 900 + s.placed.length, build, built: true } as GameState["placed"][number]);
+  put("grow_craft1");
+  assertEquals(ids(), ["g_craft_worker"]);
+  put("grow_store1");
+  assertEquals(ids(), ["g_craft_worker", "g_store1_grow"]);
+  // one done hides nothing of the others, and a chain already begun stays
+  s.done.push("g_craft_worker");
+  assertEquals(ids(), ["g_store1_grow"]);
 });

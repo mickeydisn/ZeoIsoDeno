@@ -3,7 +3,7 @@
  * to it hold that many, and starts again 10 % lower. One number for a building with one product (`conf.stopAt`), one by
  * product for a worked table part (`conf.stopAts`). A by-product never stops the work. Pure.
  */
-import { route } from "./graph.ts";
+import { type GraphIndex, newGraphIndex, routeSpan } from "./graph.ts";
 import { buildOf, nameOf } from "./rules.ts";
 import { STORE_STACK } from "./stacks.ts";
 import { tableBuilds, tickedBuilds } from "./tableWork.ts";
@@ -70,8 +70,16 @@ export function limitWhy(rules: Rules, p: Placed): Why {
   return why("enough_stock", { list: list.join(", ") });
 }
 
+/** The ways already worked out for one state: a window asks the same ones for each recipe and each reserve. */
+const known = new WeakMap<GameState, GraphIndex>();
+function linkedIn(s: GameState, rules: Rules): (a: number, b: number) => boolean {
+  let index = known.get(s);
+  if (!index) known.set(s, index = newGraphIndex());
+  return (a, b) => routeSpan(s, a, b, rules, undefined, index) !== null;
+}
+
 /** The products of a placed building and their limits, for its window. `all`: those of the unticked recipes too. */
-export function productLimits(s: GameState, rules: Rules, p: Placed, linked: (a: number, b: number) => boolean = (a, b) => !!route(s, a, b, rules), all = false): ProductLimit[] {
+export function productLimits(s: GameState, rules: Rules, p: Placed, linked: (a: number, b: number) => boolean = linkedIn(s, rules), all = false): ProductLimit[] {
   const table = !!buildOf(rules, p.build)?.tableOf;
   const items = all && table ? tableBuilds(rules, p).map((b) => b.workshop!.out[0].id) : productsOf(rules, p);
   return items.map((item) => ({ item, limit: limitOf(p, item), have: stockFor(s, rules, p, item, linked), enough: isStopped(p, item, table) }));

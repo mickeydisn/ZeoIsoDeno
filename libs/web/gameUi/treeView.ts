@@ -15,23 +15,39 @@ export interface Size {
   h: number;
 }
 
-export const ZOOM_MAX = 2;
+/** The zoom steps of an age, for a text at 100 %. */
+export const LEVELS = [0.85, 1, 1.2, 1.45];
+const MARGIN = 8;
 
-/** The zoom that shows the whole tree. */
-export const fitZoom = (tree: Size, port: Size): number => Math.min(1, port.w / tree.w, port.h / tree.h);
+/** The step before or after this zoom; undefined past the last one. */
+export function nextLevel(z: number, dir: 1 | -1, scale = 1): number | undefined {
+  const levels = LEVELS.map((l) => l * scale);
+  return dir > 0 ? levels.find((l) => l > z + 0.001) : levels.reverse().find((l) => l < z - 0.001);
+}
 
 /** Keeps the tree in sight: centred where it is smaller than the viewport, else never an empty side. */
 export function clampView(v: View, tree: Size, port: Size): View {
-  const axis = (at: number, size: number, room: number) => size <= room ? (room - size) / 2 : Math.min(0, Math.max(room - size, at));
+  const axis = (at: number, size: number, room: number) => size <= room - 2 * MARGIN ? (room - size) / 2 : Math.min(MARGIN, Math.max(room - MARGIN - size, at));
   return { x: axis(v.x, tree.w * v.z, port.w), y: axis(v.y, tree.h * v.z, port.h), z: v.z };
 }
 
-/** Zooms by `factor` round the point (px, py) of the viewport, which stays on the same place of the tree. */
-export function zoomAt(v: View, factor: number, px: number, py: number, tree: Size, port: Size): View {
-  const z = Math.min(ZOOM_MAX, Math.max(Math.min(0.5, fitZoom(tree, port)), v.z * factor)), k = z / v.z;
-  return clampView({ x: px - (px - v.x) * k, y: py - (py - v.y) * k, z }, tree, port);
+/** Zoom to `z` round the point (px, py) of the viewport, which stays on the same place of the tree. */
+export function zoomAt(v: View, z: number, px: number, py: number): View {
+  const k = z / v.z;
+  return { x: px - (px - v.x) * k, y: py - (py - v.y) * k, z };
 }
 
-/** The view with a point of the tree in the middle. */
-export const lookAt = (x: number, y: number, z: number, tree: Size, port: Size): View =>
-  clampView({ x: port.w / 2 - x * z, y: port.h / 2 - y * z, z }, tree, port);
+/**
+ * The view an age opens on, the same every time: the age (`band`, in a tree of size `tree`) fills the viewport, never
+ * too small to read. Too wide for it, it is centred on `focus` when given, else shown from its left.
+ */
+export function frameAge(band: { x: number; w: number; h: number }, tree: Size, port: Size, scale = 1, focus?: { x: number; w: number }): View {
+  const room = { w: port.w - 2 * MARGIN, h: port.h - 2 * MARGIN };
+  const z = Math.max(LEVELS[0] * scale, Math.min(1.2 * scale, room.w / band.w, room.h / band.h));
+  let x = band.w * z <= room.w ? port.w / 2 - (band.x + band.w / 2) * z : MARGIN - band.x * z;
+  if (band.w * z > room.w && focus) {
+    x = port.w / 2 - (focus.x + focus.w / 2) * z;
+    x = Math.min(MARGIN - band.x * z, Math.max(port.w - MARGIN - (band.x + band.w) * z, x));
+  }
+  return clampView({ x, y: MARGIN + Math.max(0, (room.h - band.h * z) / 2), z }, tree, port);
+}

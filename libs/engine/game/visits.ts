@@ -49,6 +49,12 @@ export function visitNow(s: GameState): Visit | null {
   return { n, kind, give: { id: first, n: size }, get: { id: second, n: Math.round(size * (kind === "trade" ? 1.5 : 1) * more) }, left };
 }
 
+/** Says no to the visitor `n`: nothing is paid and the visitor goes; the next one still comes. */
+export function declineVisit(c: Ctx, n: number): void {
+  if (visitNow(c.s)?.n !== n) throw new Refusal("visit_gone");
+  c.s.visited = n;
+}
+
 /** Says yes to the visitor `n`: pays, receives, and the visitor goes. */
 export function answerVisit(c: Ctx, n: number): void {
   const v = visitNow(c.s);

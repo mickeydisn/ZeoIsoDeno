@@ -3,12 +3,14 @@
  * choice is shared: each view places them its own way). Pure.
  */
 import { type Crew, crewOfPlaces, crewsByJob } from "./crewShown.ts";
-import { growMissing } from "./growing.ts";
 import { capacityByAge, capacityOf, extractorOf, itemAge, planterOf } from "./levels.ts";
-import { buildOf } from "./rules.ts";
+import { availableBuilds, buildOf } from "./rules.ts";
 import { holdsAge, placesByAge, storeLines } from "./stacks.ts";
 import { tickedBuilds } from "./tableWork.ts";
 import type { GameState, Placed, Rules, Stack } from "./types.ts";
+import { growSize, levelOffer, targets, upgradeBill } from "./upgrade.ts";
+import { growMissing, growRoom } from "./growing.ts";
+import { stockOf } from "./roads.ts";
 import { bedsOf } from "./walking.ts";
 
 /** What it is set to (the sorting arm, the reserve) or what it makes, if there is such a thing. */
@@ -64,8 +66,59 @@ export interface MadeLine {
 }
 
 /**
+ * Where a building stands in its evolution, as its tab "Amélioration" tells it. `slots`: the pieces of a composed one
+ * (`open`: one can be added now). `rise`: a level or a better building can be ordered, "lacking" while the bag and
+ * the reserves together do not hold its price (the builders bring it from there). `busy`: an order of growth or of improvement is under way. The ground is not looked at.
+ */
+export interface Evolution {
+  slots: { done: number; ordered: number; max: number; open: boolean } | null;
+  rise: "ready" | "lacking" | null;
+  busy: boolean;
+}
+
+/** Something the player can do about it: what gives a box to a building with nothing else to say. */
+const toDo = (e: Evolution | undefined): boolean => !!e && (!!e.slots?.open || e.rise !== null);
+
+/** By building (a composed one with its parts), those with something to tell. Not for every frame: the view keeps it. */
+export function evolutionOf(rules: Rules, s: GameState): Map<number, Evolution> {
+  const out = new Map<number, Evolution>();
+  let open: Set<string> | undefined;
+  const offered = (id: string) => (open ??= new Set(availableBuilds(s, rules).map((b) => b.id))).has(id);
+  const stock = new Map<string, number>();
+  const have = (id: string) => stock.get(id) ?? (stock.set(id, stockOf(s, rules, id)), stock.get(id)!);
+  const held = (cost: Stack[]) => cost.every((c) => have(c.id) >= c.n);
+  for (const p of s.placed) {
+    const def = buildOf(rules, p.build), id = p.part?.of ?? p.id;
+    if (!def || !p.built) continue;
+    const e = out.get(id) ?? { slots: null, rise: null, busy: false };
+    const offers: boolean[] = [];
+    // one improvement at a time: while one waits, nothing else is offered for this building
+    if (p.rise) e.busy = true;
+    else {
+      // a level of an age not reached is not offered yet
+      const level = levelOffer(s, rules, p);
+      if (level && !level.why) offers.push(held(level.next.cost));
+      for (const t of targets(rules, p, "upgrade")) if (offered(t)) offers.push(held(upgradeBill(rules, def, buildOf(rules, t)!).pay));
+    }
+    if (offers.includes(true)) e.rise = "ready";
+    else if (offers.length) e.rise ??= "lacking";
+    const size = def.grows && p.grow ? growSize(s, rules, p) : null;
+    if (size) {
+      const units = p.grow!.order?.units ?? [], room = growRoom(def.grows!, p.grow!.done, units, s.unlocks, size.max);
+      const done = p.grow!.done.reduce((n, u) => n + u.n, 0), ordered = room.total - done;
+      // its first pieces still going up count as an order
+      const busy = ordered > 0 || !p.grow!.grown.length;
+      if (busy) e.busy = true;
+      e.slots = { done, ordered, max: size.max, open: !busy && room.next.length > 0 };
+    }
+    if (e.slots || e.rise || e.busy) out.set(id, e);
+  }
+  return out;
+}
+
+/**
  * One box of the recipes view. `carriers`: those who carry from it. `homes`: the beds and who lives in them, null for a
- * building with no bed. `need`: what an order of growth still waits for.
+ * building with no bed. `need`: what an order of growth still waits for. `evo`: the line at its top.
  */
 export interface RecipeBox {
   p: Placed;
@@ -73,10 +126,14 @@ export interface RecipeBox {
   carriers: Crew | null;
   homes: { lived: number; beds: number } | null;
   need: string[];
+  evo?: Evolution;
 }
 
-/** One box for each building that has something to say: a growing building and its parts make one, on the building. */
-export function recipeBoxes(rules: Rules, s: GameState): RecipeBox[] {
+/**
+ * One box for each building that has something to say: a growing building and its parts make one, on the building.
+ * `evolution` (from `evolutionOf`): adds the line at the top, alone when there is something to do.
+ */
+export function recipeBoxes(rules: Rules, s: GameState, evolution?: ReadonlyMap<number, Evolution>): RecipeBox[] {
   const lived = new Map<number, number>();
   for (const z of s.citizens) if (z.homeless === undefined) lived.set(z.home, (lived.get(z.home) ?? 0) + 1);
   const crews = crewsByJob(s);
@@ -105,7 +162,9 @@ export function recipeBoxes(rules: Rules, s: GameState): RecipeBox[] {
   return [...boxes.values()].flatMap(({ box, made, relays }) => {
     box.lines = [...made.values()].map((l) => ({ items: l.items, crew: crewOfPlaces(l.places, crews) }));
     box.carriers = crewOfPlaces(relays, crews);
-    return box.lines.length || box.carriers || box.homes || box.need.length ? [box] : [];
+    const evo = evolution?.get(box.p.id);
+    if (evo) box.evo = evo;
+    return box.lines.length || box.carriers || box.homes || box.need.length || toDo(evo) ? [box] : [];
   });
 }
 

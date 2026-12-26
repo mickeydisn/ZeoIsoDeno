@@ -405,7 +405,7 @@
     {
       "id": "m_gearworks",
       "line": "minute",
-      "text": "Pose une taillerie : des roues qui mordent.",
+      "text": "Pose une taillerie d'engrenages : des roues qui mordent.",
       "when": { "type": "built", "build": "gearworks", "n": 1 },
       "next": "m_gear"
     },
@@ -447,7 +447,7 @@
     {
       "id": "m_beltarm",
       "line": "minute",
-      "text": "Pose un bras : il prend derrière et pose devant.",
+      "text": "Pose un bras mécanique : il prend derrière et pose devant.",
       "when": { "type": "built", "build": "beltarm", "n": 1 },
       "next": "m_pipe"
     },

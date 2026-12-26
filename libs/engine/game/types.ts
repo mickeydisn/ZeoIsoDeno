@@ -1003,6 +1003,7 @@ export type Action =
   | { type: "stock"; id: number; how: "catch" | "buy" }
   | { type: "search"; n: number } // on the spot of an outing (outings.ts)
   | { type: "visit"; n: number } // says yes to a visitor (visits.ts)
+  | { type: "declineVisit"; n: number } // says no: the visitor goes at once
   /** Take a boat at the shore, leave it (sailing.ts). */
   | { type: "embark" }
   | { type: "land" }

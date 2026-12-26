@@ -5,7 +5,6 @@
  */
 import type { BuildDef, GameState, Rules } from "@iso-engine/game/types.ts";
 import type { HudHandlers } from "../../../../../../libs/web/gameUi/hud.ts";
-import { cycleOf } from "../../../../../../libs/web/gameUi/machine.ts";
 import { homeView } from "../../../../../../libs/web/gameUi/build/homeRows.ts";
 import { buildPicture, picturesStamp } from "../buildPictures.ts";
 import { picture } from "../icons.ts";
@@ -16,6 +15,7 @@ import { classicTabs } from "./classicTabs.ts";
 import { buttonClick } from "./clicks.ts";
 import { Delayed } from "./delayed.ts";
 import { waitLine } from "./improve.ts";
+import { LimitPopover } from "./limitEdit.ts";
 import { Tabs } from "./tabs.ts";
 import { newUi, type Ui, type Win } from "./win.ts";
 
@@ -30,17 +30,20 @@ export class BuildingDialog {
   wait = new Delayed();
   private tabs = new Tabs();
   private ui: Ui = newUi();
-  /** A limit is being typed: nothing is drawn again meanwhile. */
-  private editing = false;
+  private pop: LimitPopover;
 
   constructor(private frames: Frames, private rules: Rules, private say: Say, private on: HudHandlers) {
+    this.pop = new LimitPopover(frames.root);
     for (const type of ["click", "contextmenu"] as const) {
       frames.root.addEventListener(type, (e) => {
         const b = (e.target as HTMLElement).closest<HTMLElement>("[data-dialog=building] button"), s = this.state;
         const p = s?.placed.find((q) => q.id === this.id);
         if (!b || !s || !p) return;
         if (type === "contextmenu") e.preventDefault();
-        const host = { s, rules: this.rules, on: this.on, editing: (on: boolean) => (this.editing = on, this.key = ""), redraw: () => this.redraw() };
+        const host = { s, rules: this.rules, on: this.on, limit: (anchor: HTMLElement, id: number, item: string) => {
+          const within = this.frames.get(ID)!.body;
+          this.pop.show({ anchor, within, id, item, s, rules: this.rules, on: this.on, redraw: () => this.redraw() });
+        } };
         if (buttonClick(host, p, b, e as MouseEvent)) this.key = "";
       });
     }
@@ -59,7 +62,6 @@ export class BuildingDialog {
     this.key = "";
     this.ui = newUi();
     this.tabs.reset();
-    this.editing = false;
     const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 480, height: 540, onClose: () => this.closed() });
     frame.body.classList.add("i2-win");
     this.render(this.state!);
@@ -71,6 +73,7 @@ export class BuildingDialog {
   /** What waits to be taken down leaves at once. */
   private closed(): void {
     this.id = null;
+    this.pop.close();
     this.wait.flush();
   }
 
@@ -88,9 +91,7 @@ export class BuildingDialog {
       this.wait.cancel(); // it was taken back
       return this.close();
     }
-    if (this.editing) return;
     const def = this.rules.builds.find((b) => b.id === p.build)!;
-    frame.body.querySelectorAll?.<HTMLElement>("[data-cycle]").forEach((e) => (e.style.width = `${cycleOf(this.rules, p) * 100}%`));
     const key = JSON.stringify([Math.floor(s.time), p.rise, p.store, p.input, p.worker, p.conf, p.level, p.heads, p.built, p.gear, homeView(s, this.rules, p), s.citizens.map((z) => [z.job, z.home, z.homeless]), s.inventory, s.unlocks, s.research, s.studies, this.ui, this.wait.waiting()?.left, picturesStamp()]);
     // not under the player's hand; a `key` emptied (a click of his) is drawn at once
     const held = busy(frame.root);
@@ -98,6 +99,7 @@ export class BuildingDialog {
     this.key = key;
     const v: Win = { s, rules: this.rules, say: this.say, on: this.on, p, def, ui: this.ui, redraw: () => this.redraw(), close: () => this.close() };
     this.tabs.draw(frame.body, classicTabs(v, this.wait), this.ui, () => this.redraw(), [], () => morph(frame.foot, waitLine(this.wait, () => this.redraw())));
+    this.pop.update(s);
   }
 
   private defOf(id: number): BuildDef | undefined {

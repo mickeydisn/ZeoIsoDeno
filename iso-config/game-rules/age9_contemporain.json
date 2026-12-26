@@ -437,7 +437,7 @@
     {
       "id": "m_oilwell",
       "line": "minute",
-      "text": "Pose un puits sur le filon noir, avec du courant.",
+      "text": "Pose un puits de pétrole sur le filon noir, avec du courant.",
       "when": { "type": "built", "build": "oilwell", "n": 1 },
       "next": "m_plastic_res"
     },

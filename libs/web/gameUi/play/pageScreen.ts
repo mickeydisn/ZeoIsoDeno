@@ -47,7 +47,11 @@ const FLY_EVERY = 450;
 
 type Face<T> = Pick<T, keyof T>;
 /** What a hud of its own also tells: the boxes of its cards, that no mark may cover. */
-type CardsFace = { cards?(): Box[] };
+type CardsFace = {
+  cards?(): Box[];
+  /** A hud that draws "À faire", the visitor, the advice and the help itself takes them: their own cards stay off the page. */
+  takeCards?(from: { tutorial: TutorialView; advice?: AdviceCard; help?: HelpCard }): void;
+};
 /** The hud of a page that has its own look, with the windows and the strip of the day it places itself. */
 export interface ScreenLook {
   hud: Face<Hud> & CardsFace;
@@ -100,7 +104,9 @@ export class PageScreen implements PlayScreen {
       [...this.host.querySelectorAll(".jeu-tuto, .i2-left > *, .i2-right > *")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0));
     this.advice = new AdviceCard((s) => asks.plan(s));
     if (own?.hud.cards) this.keepOff(own.hud.cards.bind(own.hud));
-    this.hud.root.append(this.trips.root, this.tutorial.root, this.tutorial.arrow, ...(own ? [this.tutorial.apart()] : [this.day.root]), this.windows.root, this.advice.root, (this.follow ?? this.mini).root, this.ending.root, this.cards.root);
+    const taken = own?.hud.takeCards ? own.hud : null;
+    taken?.takeCards!({ tutorial: this.tutorial, advice: this.advice, help: this.cards });
+    this.hud.root.append(this.trips.root, ...(taken ? [this.tutorial.arrow] : [this.tutorial.root, this.tutorial.arrow]), ...(own ? (taken ? [] : [this.tutorial.apart()]) : [this.day.root]), this.windows.root, ...(taken ? [] : [this.advice.root]), (this.follow ?? this.mini).root, this.ending.root, ...(taken ? [] : [this.cards.root]));
     this.rules = rules;
     window.addEventListener("zeoiso-town", () => this.windows.toggle("city"));
     window.addEventListener("keydown", (e) => {

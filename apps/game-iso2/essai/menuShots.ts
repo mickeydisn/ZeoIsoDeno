@@ -105,6 +105,7 @@ const SCENES: Record<string, Scene> = {
   savoir: { size: [1280, 720], query: "", run: (p) => tab(p, "know") },
   quetes: { size: [1280, 720], query: "", run: async (p) => {
     await tab(p, "quest");
+    await p.click(".i2-col-todo .i2-line");
     await p.click("[data-lead=quest]");
   } },
   ville: { size: [1366, 768], query: "state=ville", run: (p) => tab(p, "town") },

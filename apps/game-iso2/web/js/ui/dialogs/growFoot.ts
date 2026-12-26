@@ -8,6 +8,7 @@ import { growMissing, growQueue, heldOf } from "@iso-engine/game/growing.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf, unlockOf } from "@iso-engine/game/rules.ts";
 import { orderWhy } from "@iso-engine/game/workshops.ts";
+import { inQuarter, quarterSays } from "@iso-engine/game/quarterOpen.ts";
 import { say } from "@iso-engine/game/rules.ts";
 import type { Stack } from "@iso-engine/game/types.ts";
 import { bedsText } from "../../../../../../libs/web/gameUi/dwellerText.ts";
@@ -57,6 +58,15 @@ export function cutLines(v: GrowView, choice: GrowChoice | null): HTMLElement[] 
   return [h("div", { class: "i2-line i2-wait" }, hint(text), ...(pending.asked ? [] : [button("undemolish", "Garder")]))];
 }
 
+/** The reason said, with the composed building to use when the player has one. */
+function nothing(v: GrowView, code: string): string {
+  const solo = code === "no_depot_built" ? "woodpile" : code === "no_relay" ? "relay" : null;
+  const q = solo ? inQuarter(v.s, v.rules, solo) : null;
+  if (!q) return NOTHING[code];
+  const does = quarterSays(q);
+  return `${does[0].toUpperCase()}${does.slice(1)}.`;
+}
+
 /** The queue; empty: nothing is ordered. */
 export function foot(v: GrowView): HTMLElement[] {
   const hint = (text: string) => h("p", { class: "i2-grow-hint" }, text);
@@ -89,7 +99,7 @@ export function foot(v: GrowView): HTMLElement[] {
   return [
     h("div", { class: "i2-grow-line" }, h("b", {}, name(now.kind)), ...due, ...(held ? [] : [h("button", { type: "button", class: "i2-grow-chip", title: "Retirer un", attrs: { "aria-label": `Retirer : ${name(now.kind)}` }, dataset: { do: "less:0" } }, "×")])),
     h("div", { class: "i2-grow-line" }, bar(now.seconds ? now.since / now.seconds : 0, "Travaux", "i2-grow-bar"), h("span", { class: "i2-grow-time" }, `${left} s`)),
-    hint(held ? "Cette partie se construit, puis la suivante." : now.cost.every((c) => c.has >= c.n) ? "Tout est là." : why ? NOTHING[why.code] : "Les porteurs l'apportent."),
+    hint(held ? "Cette partie se construit, puis la suivante." : now.cost.every((c) => c.has >= c.n) ? "Tout est là." : why ? nothing(v, why.code) : "Les porteurs l'apportent."),
     h("div", { class: "i2-grow-line" }, h("span", {}, "Ensuite"), ...(chips.length ? chips : [h("small", {}, "rien d'autre")]), ...(later.length ? [h("span", { class: "i2-grow-later" }, "il manque", costs(v.rules, later))] : []),
       ...(!held || chips.length ? [h("button", { type: "button", class: "i2-grow-cancel", dataset: { do: "cancel" } }, "Tout annuler")] : [])),
   ];

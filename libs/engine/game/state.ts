@@ -49,7 +49,7 @@ import { add, canAdd, count, emptyInventory, missing, pay, remove, room } from "
 import { centerOf, reachTo, route, tileKey } from "./graph.ts";
 import { bonusOf, regrowOf, stepNurseries, stepRegrowth, withFarm } from "./nourriture.ts";
 import { searchSpot } from "./outings.ts";
-import { answerVisit } from "./visits.ts";
+import { answerVisit, declineVisit } from "./visits.ts";
 import { stepOrder, updateObjectives } from "./objectives.ts";
 import { gesture, hammerFactor, postOffer } from "./tools.ts";
 import { availableBuilds, buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
@@ -186,7 +186,7 @@ const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<C
 
 /** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
 const KEEPS_ROUTES = new Set<Action["type"]>([
-  "tick", "work", "harvest", "stock", "calm", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city",
+  "tick", "work", "harvest", "stock", "calm", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans", "city", "declineVisit",
 ]);
 
 /** `fast: false` makes a tick copy the whole state like the other actions (the test compares the two). */
@@ -323,6 +323,8 @@ function handle(c: Ctx, a: Action) {
       return refusePlans(c);
     case "visit":
       return answerVisit(c, a.n);
+    case "declineVisit":
+      return declineVisit(c, a.n);
     case "search":
       return searchSpot(c, a.n);
     case "upgrade": // machines

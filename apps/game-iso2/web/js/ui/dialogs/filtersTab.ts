@@ -6,6 +6,7 @@ import { itemAge } from "@iso-engine/game/levels.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { holdsAge, overAge, STORE_STACK, stacksTotal, stacksUsed, storageFor } from "@iso-engine/game/stacks.ts";
 import { carriersReach } from "@iso-engine/game/storeFlow.ts";
+import { relayWords } from "../../../../../../libs/web/gameUi/research/text.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { nextKeep } from "../../../../../../libs/web/gameUi/machine.ts";
 import { note, square, squares, title } from "./squares.ts";
@@ -84,7 +85,7 @@ export function filtersTab(v: Win, carriers: HTMLElement[] = []): HTMLElement[] 
     h("h3", {}, "Les porteurs"),
     choices("Les porteurs", (["normal", "in", "out"] as const).map((f) => ({ label: FLOW[f][0], on: flow === f, drawing: FLOW_ART[f], data: { set: `flow:${f}` } }))),
     note(FLOW[flow][1]),
-    ...(carriersReach(s, rules, p) ? [] : [note("Aucun porteur ne passe ici : bâtis un relais de porteurs.", "bad")]),
+    ...(carriersReach(s, rules, p) ? [] : [note(`Aucun porteur ne passe ici : ${relayWords(s, rules) ?? "bâtis un relais de porteurs"}.`, "bad")]),
     ...carriers,
     ...rankChoice(priorityOf(p)),
   ];

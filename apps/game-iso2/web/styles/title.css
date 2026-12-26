@@ -60,40 +60,12 @@
 
 /* researches and orders: their small buttons are in the tabs Savoir and Ville */
 .zm-root .zm-mini, .zm-root .zo-mini { display: none; }
-.zr-panel, .zo-panel { padding: 14px; gap: 12px; }
+.zo-panel { padding: 14px; gap: 12px; }
 .zr-head h2 { flex: 1; }
 .zr-head u { display: none; }
 .zr-x { width: 42px; height: 42px; border: 0; border-radius: 50%; background: #000; font-weight: 800; }
-.zr-all { height: 42px; padding: 0 16px; border: 0; border-radius: 21px; background: #000; font-weight: 700; }
-.zr-now, .zr-detail, .zr-scroll, .zo-row, .zo-card { border-radius: 14px; background: #2a2a2c; box-shadow: none; }
-.zr-detail h3 { border-radius: 14px 14px 0 0; background: var(--zm-gold); color: #26262b; font-weight: 800; }
-.zr-detail h3.known { background: #8fe08a; }
-.zr-detail h3.running { background: #8fd0ee; }
-.zr-detail h3.blocked { background: #e79a86; }
-.zr-big { border-radius: 14px; background-color: #4b4b4e; box-shadow: none; }
-.zr-next button { border: 0; border-radius: 10px; background: #4b4b4e; }
-.zr-go button { border: 0; border-radius: 22px; background: #357f47; color: #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); font-family: var(--i2-font); font-weight: 800; }
-.zr-go button:hover { background: #3f9354; }
-.zr-go button:disabled { background: #55555a; color: #a9a9ae; box-shadow: none; }
+.zo-row, .zo-card { border-radius: 14px; background: #2a2a2c; box-shadow: none; }
 .zr-note.bad { border-radius: 14px; background: #7a3527; color: #fff; }
-.zr-card { overflow: hidden; border: 0; border-radius: 14px; background: #4b4b4e; box-shadow: 0 0 0 2px #1b1b1d, 0 4px 0 1px rgba(0, 0, 0, .35); }
-.zr-card.sel { box-shadow: 0 0 0 4px var(--zm-gold); }
-.zr-face { background: #6b6250; box-shadow: none; }
-.zr-card.known .zr-face { background: #357f47; }
-.zr-card.running .zr-face { background: #33708f; }
-.zr-card.blocked .zr-face { background: #55555a; }
-.zr-pay { border: 0; background: #1f1f21; }
-.zr-price .ok b { color: var(--zm-ok); }
-.zr-price .no b { color: var(--zm-bad); }
-.zr-link { stroke: #7b7b80; stroke-width: 4; }
-.zr-link.on { stroke: var(--zm-ok); }
-.zr-link.anc { stroke: var(--zm-gold); }
-.zr-link.on.anc { stroke: var(--zm-ok); }
-.zr-card.anc { box-shadow: 0 0 0 3px var(--zm-gold); }
-.zr-name, .zr-age { background: #1f1f21; }
-.zr-part { background: #39393c; border-radius: 8px; }
-.zr-band { border-color: #4b4b4e; border-radius: 14px; }
-.zr-band.now { border-color: var(--zm-gold); }
 
 /* a screen not high enough for every entry of the title: the menu scrolls under the name */
 @media (min-height: 521px) {

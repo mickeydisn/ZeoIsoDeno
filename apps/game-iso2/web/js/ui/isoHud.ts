@@ -21,14 +21,12 @@ import type { GrowBlocks } from "../play/growBlocks.ts";
 import type { GrowChoice } from "../play/growChoice.ts";
 import { QuestDialog } from "./dialogs/questDialog.ts";
 import { usePictures } from "./buildPictures.ts";
-import { type Card, CardStack } from "./hud/cardStack.ts";
-import { AlertCards } from "./hud/alertCards.ts";
 import { CraftQueue } from "./hud/craftQueue.ts";
 import { DayCard } from "./hud/dayCard.ts";
 import { PeopleCard } from "./hud/peopleCard.ts";
 import { StockCard } from "./hud/stockCard.ts";
 import { AimCard, Messages } from "./hud/messages.ts";
-import { QuestCard } from "./hud/questCard.ts";
+import { type ColumnSources, LeftColumn } from "./hud/leftColumn.ts";
 import { icon, type IconName, picture } from "./icons.ts";
 import { HandParams } from "./shell/params.ts";
 import { Strip, type StripDef } from "./shell/strip.ts";
@@ -44,18 +42,10 @@ import type { IsoWindows } from "./windows/isoWindows.ts";
 export type HudFace = Pick<Hud, keyof Hud>;
 
 /** Where the pieces the controller adds to `root` go: in a column, so that nothing covers anything. */
-const COLUMN: Record<string, "left" | "right" | "top"> = { "jeu-outing": "top", "jeu-rank": "top", "jeu-tuto": "left", "jeu-visit": "left", "dk-card": "left", "hp-card": "left", "mp-mini": "right" };
+const COLUMN: Record<string, "left" | "right" | "top"> = { "jeu-outing": "top", "jeu-rank": "top", "mp-mini": "right" };
 /** The alerts and the slow panels are read again this often (seconds). */
 const SLOW = 0.25;
 const CHEER_MS = 2500;
-/** The cards of the left column made by the shared code, the most important first. */
-const STACK: { id: string; cls: string; name: string; icon: IconName }[] = [
-  { id: "todo", cls: "jeu-tuto", name: "À faire", icon: "build" },
-  { id: "advice", cls: "dk-card", name: "Conseil", icon: "town" },
-  { id: "help", cls: "hp-card", name: "Aide", icon: "help" },
-];
-/** A phone lying down: room for one card. */
-const LOW = "(max-height: 520px)";
 /** Px kept for "Vue du ciel" at the right edge. */
 const SKY_WIDE = 250;
 
@@ -76,9 +66,8 @@ export class IsoHud implements HudFace {
   private params = new HandParams(() => this.shell);
   private messages: Messages;
   private aim = new AimCard();
-  private quest: QuestCard;
   private queue: CraftQueue;
-  private alerts: AlertCards;
+  private column: LeftColumn;
   private people = new PeopleCard(() => this.openTown("habitants"));
   private stock = new StockCard();
   private bag: BagDialog;
@@ -95,12 +84,9 @@ export class IsoHud implements HudFace {
   private research = false;
   private journalButton = this.side("quest", "quest", "Journal", "journal", () => this.journal.toggle());
   private bookButton = this.side("book", "book", "Livre", "livre", () => this.windows?.toggle("book"));
-  private books = h("div", { class: "i2-fold i2-books" }, this.journalButton, this.bookButton);
   private state: GameState | null = null;
   private lastT = performance.now();
   private slowT = SLOW;
-  private found = new Map<string, HTMLElement>();
-  private cardStack: CardStack | null = null;
 
   constructor(host: HTMLElement, private rules: Rules, private say: Say, private on: HudHandlers) {
     usePictures(() => this.state?.age ?? 1);
@@ -109,12 +95,12 @@ export class IsoHud implements HudFace {
     this.building = new BuildingDialog(this.frames, rules, say, on);
     this.journal = new QuestDialog(this.frames, rules, say);
     this.grow = new GrowDialog(this.frames, rules, say, on);
-    this.quest = new QuestCard(() => this.journal.toggle());
     this.queue = new CraftQueue(rules, (i) => on.cancel(i));
-    this.alerts = new AlertCards(say, (id) => on.goTo(id), (ids) => this.sendPeople(ids));
+    this.column = new LeftColumn(say, { goTo: (id) => on.goTo(id), send: (ids) => this.sendPeople(ids), decline: (n) => on.act({ type: "declineVisit", n }) });
     this.town = new TownWindow({
       say,
       fixer: on,
+      act: (a) => on.act(a),
       pin: (item, name) => this.pinned.pin(item, name, stockOf(this.state!, rules, item)),
       open: (what) => (what === "bag" ? this.togglePanel() : this.journal.toggle()),
       others: () => this.townOthers(),
@@ -126,9 +112,11 @@ export class IsoHud implements HudFace {
     this.strips = { build: new BuildStrip(), path: pathStrip, ground: groundStrip, view: viewStrip(() => this.toggleHelp()) };
     this.frames.changed = (id, open) => this.shown(id, open);
     globalThis.addEventListener("zeoiso-research-shown", (e) => this.shown("research", !!(e as CustomEvent<boolean>).detail));
+    globalThis.addEventListener("zeoiso-building", (e) => this.openDepot((e as CustomEvent<number>).detail));
     this.top.append(this.tabs.root, this.messages.message);
     this.bookButton.hidden = true;
-    this.left.append(this.quest.root, this.alerts.root, this.books);
+    this.column.foot.append(this.journalButton, this.bookButton);
+    this.left.append(...this.column.blocks);
     this.right.append(this.day.root, this.people.root, this.stock.root);
     this.bottom.append(this.messages.gains, this.queue.root, this.prompt_, this.params.root, this.strip.root);
     this.root.append(this.left, this.right, this.top, this.bottom, this.frames.root, h("div", { class: "i2-flows iso-skin" }, this.pinned.root), this.aim.tip, this.aim.hold);
@@ -140,17 +128,9 @@ export class IsoHud implements HudFace {
     for (const type of ["pointerdown", "mousedown", "wheel"]) for (const el of [this.top, this.left, this.right, this.bottom]) el.addEventListener(type, (e) => e.target !== el && e.stopPropagation());
   }
 
-  /** The page adds its cards after the hud is made: two stay open, the rest is folded in a line. */
-  private stackCards(): void {
-    const says = (root: HTMLElement) => !root.hidden && !root.classList.contains("quiet"), quest = { id: "quest", name: "Quête", icon: "quest" as const, root: this.quest.root };
-    const cards: Card[] = STACK.flatMap(({ id, name, icon }) => {
-      const root = this.found.get(id);
-      return root ? [{ id, name, icon, root, wants: () => says(root) }] : [];
-    });
-    // the first steps say the quest already
-    cards.splice(2, 0, { ...quest, wants: () => says(quest.root) && !this.found.get("todo")?.querySelector("p") });
-    this.cardStack = new CardStack(cards, () => (matchMedia(LOW).matches ? 1 : 2));
-    this.left.append(this.cardStack.root);
+  /** The page hands over the cards this screen draws itself, in its left column. */
+  takeCards(from: ColumnSources): void {
+    this.column.take(from);
   }
 
   /** How high the bars at the bottom reach at the right edge (the button of the page stands over them), and under each column. */
@@ -289,7 +269,7 @@ export class IsoHud implements HudFace {
     } else if (tooled) this.showStrip(null);
   }
 
-  /** A button of the left column, under the quest. */
+  /** A button of the left column, under "À faire". */
   private side(lead: string, name: IconName, label: string, key: string, press: () => void): HTMLButtonElement {
     return h("button", { type: "button", dataset: { lead }, attrs: { title: `${label} (${keyName(key)})` }, onclick: press }, icon(name), h("span", {}, label));
   }
@@ -459,15 +439,7 @@ export class IsoHud implements HudFace {
     for (const el of [...this.root.children, ...document.querySelectorAll("body > .jeu-rank")]) {
       const column = Object.keys(COLUMN).find((c) => el.classList.contains(c));
       if (column) this[COLUMN[column]].append(el);
-      const card = STACK.find((c) => el.classList.contains(c.cls));
-      if (card) this.found.set(card.id, el as HTMLElement);
     }
-    if (!this.cardStack && this.found.size) this.stackCards();
-    this.cardStack?.update();
-    // the folded quest has its chip: not two buttons that say the same, "Livre" joins its line
-    const chip = !!this.cardStack?.folded("quest"), line = chip ? this.cardStack!.root : this.books;
-    this.journalButton.hidden = chip;
-    if (!line.contains(this.bookButton)) line.append(this.bookButton);
     const now = performance.now(), dt = Math.min(1, (now - this.lastT) / 1000);
     this.lastT = now;
     this.slowT += dt;
@@ -483,10 +455,8 @@ export class IsoHud implements HudFace {
     this.tabs.update(openTabs(s, this.rules, mapOpen(s, this.rules)));
     this.people.update(s);
     this.stock.update(s, this.rules);
-    this.alerts.update(s, this.rules);
-    this.quest.update(s, this.rules);
     this.bookButton.hidden = !this.windows?.available().some((d) => d.id === "book");
-    this.books.hidden = chip || (this.journalButton.hidden && this.bookButton.hidden);
+    this.column.update(s, this.rules);
     this.journal.render(s);
     this.pinned.update((item) => stockOf(s, this.rules, item));
   }

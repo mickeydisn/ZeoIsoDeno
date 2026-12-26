@@ -363,7 +363,3 @@ body:has(.jeu-bag:not([hidden]), .zm-modal-layer:not([hidden]), .dk-panel:not([h
 .jeu-bag .ladder .bx-price { font-size: 14px; }
 .jeu-bag .ladder .bx-price i { width: 24px; height: 24px; }
 
-/* the single buildings a research asks for */
-.zm-research .zr-builds p { margin: 0; padding: 0 12px; font-size: 0.85em; line-height: 1.35; }
-.zr-builds .ok { opacity: 0.7; }
-.zr-builds .no { color: #e07a5f; }

@@ -17,9 +17,15 @@ import { iconUrl } from "./icons.ts";
 import { keyName } from "./settings.ts";
 import type { Guide } from "./tutorial.ts";
 import { type Todo, todoOf } from "./todo.ts";
-import { nextLine, planetCard, planetGoals } from "./travel/planetGoals.ts";
+import { nextLine, planetCard, type PlanetGoal, planetGoals } from "./travel/planetGoals.ts";
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
+/** What a planet says in the place of the line. */
+export interface PlanetSaid {
+  name: string;
+  next: string | null;
+  goals: PlanetGoal[];
+}
 type Spot = { x: number; y: number; width: number; height: number } | null;
 
 export interface TodoHandlers {
@@ -58,8 +64,10 @@ export class TutorialView {
   private seed?: number;
   private walked = 0;
   private last: { x: number; y: number } | null = null;
-  private now: Todo | null = null;
+  private now: (Todo & { guide?: Guide }) | null = null;
   private visitor: Visit | null = null;
+  /** On a planet: its name, what to do and its goals, in the place of the line. */
+  private planet: PlanetSaid | null = null;
   /** The visitor's own card, for a page that asked for it (`apart`). */
   private card: HTMLElement | null = null;
   private cardKey = "";
@@ -83,8 +91,41 @@ export class TutorialView {
     document.head.append(this.light);
   }
 
-  private yes(): void {
+  yes(): void {
     if (this.visitor) this.on_.visit(this.visitor.n);
+  }
+
+  // ---------- for a screen that draws the cards itself (the iso one): what `update` found ----------
+
+  /** The line of the moment; null on a planet. */
+  get todo(): (Todo & { guide?: Guide }) | null {
+    return this.now;
+  }
+
+  get offer(): Visit | null {
+    return this.visitor;
+  }
+
+  get world(): PlanetSaid | null {
+    return this.planet;
+  }
+
+  /** "Voir": the camera goes to what the line is about. */
+  see(): void {
+    if (this.now) this.on_.go(this.now);
+  }
+
+  /** The text of a step of the tutorial, the thing and the key named. */
+  guideText(g: Guide): string {
+    const [key = ""] = g.keys.filter((k) => k !== "click" && k !== "move").flatMap((k) => this.keyOf(k));
+    const lacking = g.item ?? g.needs.find((n) => n.have < n.n)?.id;
+    return this.say(g.text, { item: lacking ? nameOf(this.rules, lacking) : "", key });
+  }
+
+  /** The names of the keys of the line: a click is said by the text itself, only real keys are shown as keys. */
+  keys(): string[] {
+    const t = this.now, g = t?.guide;
+    return (g ? g.keys : t?.key ? [t.key] : []).filter((k) => k !== "click").flatMap((k) => this.keyOf(k));
   }
 
   /** A page that shows the visitor in a card of its own: it places the element given, the line no longer says it. */
@@ -126,7 +167,7 @@ export class TutorialView {
     return of === String(seed) ? ids.split(",") : [];
   }
 
-  private skip(): void {
+  skip(): void {
     const id = (this.now as { guide?: Guide } | null)?.guide?.id;
     if (!id || this.seed === undefined) return;
     this.store.setItem(SKIP_KEY, `${this.seed}:${[...this.skipped(this.seed), id].join(",")}`);
@@ -151,6 +192,7 @@ export class TutorialView {
       if (this.last) this.walked += Math.min(1, Math.hypot(s.player.x - this.last.x, s.player.y - this.last.y));
       this.last = { ...s.player };
     }
+    this.planet = null;
     const t = todoOf(s, this.rules, this.say, this.walked, tool, this.on, this.store.getItem(BRIDGE_KEY) === String(s.seed), this.skipped(this.seed = s.seed));
     // past the last step: the tutorial is over, the line stays
     if (this.on && !t.guide) this.store.setItem(TUTORIAL_KEY, "1");
@@ -179,7 +221,10 @@ export class TutorialView {
 
   /** On a planet: its goals in the place of the line; drawn again only when one moves. */
   private goals(s: GameState): void {
-    const key = JSON.stringify([s.planet, nextLine(s, this.rules), planetGoals(s, this.rules)]);
+    const next = nextLine(s, this.rules), goals = planetGoals(s, this.rules);
+    const key = JSON.stringify([s.planet, next, goals]);
+    this.now = null;
+    this.planet = { name: this.rules.planets?.find((p) => p.id === s.planet)?.name ?? "Ce monde", next, goals };
     this.arrow.hidden = true;
     this.root.hidden = false;
     // nobody visits on a planet
@@ -202,12 +247,9 @@ export class TutorialView {
 
   private draw(t: Todo & { guide?: Guide }): void {
     const g = t.guide, count = t.need ? ` ${Math.min(t.have ?? 0, t.need)}/${t.need}` : "";
-    // a click is said by the text itself: only real keys are shown as keys
-    const keys = (g ? g.keys : t.key ? [t.key] : []).filter((k) => !g || k !== "click");
+    const keys = this.keys();
     const folded = !!g && this.folded === g.id;
-    const [key = ""] = keys.filter((k) => k !== "click" && k !== "move").flatMap((k) => this.keyOf(k));
-    const lacking = g?.item ?? g?.needs.find((n) => n.have < n.n)?.id;
-    const full = g ? this.say(g.text, { item: lacking ? nameOf(this.rules, lacking) : "", key }) : "";
+    const full = g ? this.guideText(g) : "";
     this.root.hidden = false;
     const see = t.place !== undefined || t.item || t.research;
     this.root.replaceChildren(
@@ -216,7 +258,7 @@ export class TutorialView {
       ...(g?.hold ? [h("div", { class: "hold" }, h("i", { class: "mouse" }), this.say("tuto_hold"))] : []),
       ...(g?.done !== undefined ? [h("div", { class: "progress" }, h("i", { style: { width: `${g.done}%` } }))] : []),
       ...(g && g.needs.length > 1 ? [h("div", { class: "needs" }, ...g!.needs.map((n) => h("span", { class: n.have >= n.n ? "ok" : "no" }, this.picture(n.id), `${Math.min(n.have, n.n)} / ${n.n}`)))] : []),
-      ...(keys.length || g ? [h("div", { class: "foot" }, h("span", {}, ...keys.flatMap((k) => this.keyOf(k)).map((k) => h("kbd", {}, k))), g ? h("button", { type: "button", dataset: { more: "1" } }, "?") : null, g ? h("button", { type: "button", dataset: { leave: "1" } }, this.say("tuto_leave")) : null)] : []),
+      ...(keys.length || g ? [h("div", { class: "foot" }, h("span", {}, ...keys.map((k) => h("kbd", {}, k))), g ? h("button", { type: "button", dataset: { more: "1" } }, "?") : null, g ? h("button", { type: "button", dataset: { leave: "1" } }, this.say("tuto_leave")) : null)] : []),
       ...(g?.skippable ? [h("button", { type: "button", class: "skip", dataset: { skip: "1" } }, "Passer cette étape")] : []),
       ...(this.visitor && !this.card ? [this.visitRow(this.visitor)] : []),
     );

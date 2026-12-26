@@ -809,9 +809,12 @@ export function unlockedBy(rules: Rules, u: UnlockDef): string[] {
   if (typeof e.builders === "number") out.push("Bâtisseurs ×2");
   if (e.stamp) out.push("Copier un quartier");
   if (e.fed) out.push(`Nourri : +${Math.round((e.fed as { bonus: number }).bonus * 100)} % de vitesse`);
+  if (typeof e.brush === "number") out.push(`Outils de sol : ${e.brush} cases`);
+  if (Array.isArray(e.tools)) out.push("Râteau et pinceau offerts");
+  if (e.towns) out.push("Fonder d’autres villes");
   // un effet que cette fenêtre ne connaît pas encore : on le montre quand même
   for (const [k, v] of Object.entries(e)) {
-    if (!["builds", "carry", "bag", "walk", "posts", "bridge", "ores", "houses", "bridgeMax", "builders", "stamp", "fed"].includes(k)) out.push(`${k} : ${JSON.stringify(v)}`);
+    if (!["builds", "carry", "bag", "walk", "posts", "bridge", "ores", "houses", "bridgeMax", "builders", "stamp", "fed", "brush", "tools", "towns"].includes(k)) out.push(`${k} : ${JSON.stringify(v)}`);
   }
   return out;
 }

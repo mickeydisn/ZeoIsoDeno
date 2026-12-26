@@ -41,14 +41,11 @@ async function bars() {
   await look("message");
   await p.ask("__jeu.screen.tell({ kind: 'banner', name: 'Bourg', gives: 'Tu gagnes 20 planches' })");
   await look("rank");
-  // two cards open at most; a folded one opens in the place of the second
-  const cards = () => p.ask("[...document.querySelectorAll('.i2-left > *:not(.i2-fold)')].filter((e) => e.checkVisibility()).length");
-  check(`${size}: two cards open at most on the left`, await cards() <= 2, await cards());
-  const folded: string[] = await p.ask("[...document.querySelectorAll('.i2-fold button')].filter((e) => e.checkVisibility()).map((e) => e.dataset.card)");
-  if (folded.length) {
-    await p.click(`.i2-fold [data-card=${folded.at(-1)}]`);
-    await look("card");
-    check(`${size}: the folded card opens, still two at most`, await cards() <= 2 && !await p.ask(`!!document.querySelector('.i2-fold [data-card=${folded.at(-1)}]')`), folded);
+  // every block of the left column opens in its place
+  const folds: string[] = await p.ask("[...document.querySelectorAll('.i2-left .i2-line')].filter((e) => e.checkVisibility()).map((e) => e.closest('.i2-col').className.split(' ')[1])");
+  for (const block of folds) {
+    await p.click(`.${block} .i2-line`);
+    await look(`left-${block}`);
   }
 }
 

@@ -1,6 +1,6 @@
 /** The small steps on the real rules: one never done must not hide those of the later ages. */
 import { assert, assertEquals } from "@std/assert";
-import { visibleObjectives } from "@iso-engine/game/objectives.ts";
+import { chainsOf, visibleObjectives } from "@iso-engine/game/objectives.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { parse } from "@iso-engine/game/save.ts";
 import { reduce } from "@iso-engine/game/state.ts";
@@ -25,7 +25,9 @@ Deno.test("steps: an ore the village digs already is known, nobody has to go and
   const s = parse(recall(rules, "age3").save).state!;
   s.age = 2;
   s.seen = [];
-  s.done = s.done.filter((id) => id !== "m_ironfind");
+  // every step before it is done (the composed buildings of the first age are among them)
+  const chain = chainsOf(rules, "minute")[0].map((o) => o.id);
+  s.done = [...new Set([...s.done.filter((id) => id !== "m_ironfind"), ...chain.slice(0, chain.indexOf("m_ironfind"))])];
   s.stats.produced.iron_ore = 5;
   assertEquals(reduce(s, { type: "tick", dt: 0.1 }, rules).state.done.includes("m_ironfind"), true);
 });

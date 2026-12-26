@@ -8,7 +8,6 @@ import type { GameState, Placed } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { filterGoods, goodsOf, MAX_DOING, doingNow, rankView, townsView, townSummary } from "../web/js/ui/town/model.ts";
 import { TownWindow } from "../web/js/ui/town/townWindow.ts";
-import { MAX_STUDIES } from "../web/js/ui/town/ageColumn.ts";
 import type { TownTabDef } from "../web/js/ui/town/tabs.ts";
 import { IsoHud } from "../web/js/ui/isoHud.ts";
 import { El, page } from "./stand_in_page.ts";
@@ -174,10 +173,10 @@ Deno.test("the built totem, the tab Ville and the key P open the window of the t
   assertEquals([shown.has("city"), hud.town.tab], [true, "production"]);
 });
 
-Deno.test("Aperçu: three researches at most, then all of them behind one button; production says what reserves hold", () => {
+Deno.test("Aperçu: the state of the age, whole; production says what reserves hold", () => {
   const { panel, find } = setup();
-  assert(find((e) => !!e.dataset.study).length <= MAX_STUDIES);
-  assert(panel("apercu").textContent.includes("Monument à bâtir"));
+  assert(find((e) => !!e.dataset.monument).length === 0); // the totem cannot be placed yet
+  for (const text of ["Âge 1 → 2", "Recherches", "Ressources", "Monument"]) assert(panel("apercu").textContent.includes(text), text);
   const wood = goodsOf(camp(), rules).find((g) => g.item === "wood")!;
   assert(wood.held === 12 && wood.cap > 12, `${wood.held} / ${wood.cap}`);
 });

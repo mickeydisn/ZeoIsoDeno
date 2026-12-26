@@ -41,11 +41,13 @@ function setup() {
   d.render(s);
   const find = (test: (e: El) => boolean) => dialog.all().filter(test);
   const click = (e: El) => root.fire("click", { target: e, shiftKey: false });
+  /** The field of the panel of a limit, outside the tab. */
+  const field = () => root.all().find((e) => e.tag === "input");
   const part = (id: number) => find((e) => e.dataset.part === String(id))[0];
   const does = (id: number, what: string) => part(id).all().find((e) => e.dataset.do === what)!;
   const press = (test: (e: El) => boolean) => (find(test)[0] as unknown as { onclick(): void }).onclick();
   const tab = (name: string) => press((e) => e.dataset.tab === name);
-  return { s, d, calls, find, click, part, does, press, tab, slab: s.placed.find((p) => p.id === 101)! };
+  return { s, d, calls, find, field, click, part, does, press, tab, slab: s.placed.find((p) => p.id === 101)! };
 }
 
 Deno.test("the window has its tabs, one row for each work part, and nothing that unfolds", () => {
@@ -97,8 +99,8 @@ Deno.test("recipes are ticked one by one, and one stays", () => {
   assertEquals(find((e) => e.classList.contains("i2-grow-row") && e.classList.contains("on")), []);
 });
 
-Deno.test("the limits shown are those of the recipes made, and one that is set stays when its recipe is unticked", () => {
-  const { s, d, part, click, calls, slab: kiln } = setup();
+Deno.test("the limits shown are those of the recipes made, and one that is set is kept when its recipe is unticked", () => {
+  const { s, d, part, click, field, calls, slab: kiln } = setup();
   const second = part(101).all().filter((e) => e.dataset.recipe)[1], other = second.dataset.recipe!;
   assert(!second.classList.contains("on"));
   const made = rules.recipes.find((r) => r.id === other)!.out.id;
@@ -108,7 +110,7 @@ Deno.test("the limits shown are those of the recipes made, and one that is set s
   s.time += 2;
   d.render(s);
   click(limit());
-  const input = part(101).all().find((e) => e.tag === "input")!;
+  const input = field()!;
   input.value = "30";
   input.fire("keydown", { key: "Enter" });
   const set = (calls[0] as { set: BuildConfSet }).set;
@@ -118,21 +120,23 @@ Deno.test("the limits shown are those of the recipes made, and one that is set s
   for (const recipes of [[first, other], [first]]) after = reduce(after, { type: "configure", id: kiln.id, set: { recipes } }, rules).state;
   assertEquals(after.placed.find((p) => p.id === kiln.id)!.conf!.stopAts, { [made]: 30 });
   d.render(after);
+  assertEquals(limit(), undefined);
+  d.render(reduce(after, { type: "configure", id: kiln.id, set: { recipes: [first, other] } }, rules).state);
   assertEquals(limit().textContent, "0 / 30");
 });
 
-Deno.test("a product's limit is typed in its place; Enter sets it, Escape does not, the redraw leaves the field", () => {
+Deno.test("a product's limit is typed in its place; Enter sets it, Escape does not, the redraw leaves the field alone", () => {
   assertEquals([readLimit("40"), readLimit(""), readLimit("0"), readLimit("x")], [40, null, null, null]);
-  const { s, d, part, click, calls, find } = setup();
+  const { s, d, part, click, calls, field } = setup();
   const open = () => {
     click(part(101).all().find((e) => e.dataset.do?.startsWith("limit:"))!);
-    return find((e) => e.tag === "input")[0];
+    return field()!;
   };
   assert(part(101).textContent.includes("0 / ∞"));
   let input = open();
   s.time += 5;
   d.render(s);
-  assertEquals(find((e) => e.tag === "input"), [input]);
+  assertEquals(field(), input);
   input.value = "100";
   input.fire("keydown", { key: "Escape" });
   assertEquals(calls, []);

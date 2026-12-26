@@ -169,7 +169,7 @@ Deno.test("a closed card opens the researches on its research; with none, on the
   assertEquals(asked, ["pan_de_bois"]);
   const chip = young.cards.find((c) => c.dataset.card === "grow_home3")!;
   assert(chip.classList.contains("ask") && !chip.attrs["aria-disabled"]);
-  assert((chip as unknown as { title: string }).title === "La cour des artisans : voir la recherche" && young.taken.length === 0);
+  assert((chip as unknown as { title: string }).title === "Le quartier à colombages : voir la recherche" && young.taken.length === 0);
   const start = play(at(1, 0));
   start.press("grow_harvest1");
   assertEquals(asked.at(-1), "camp_recolte");

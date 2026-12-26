@@ -80,9 +80,8 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   const research = new ResearchUi(root, {
     rules: () => jeu.rules,
     state: () => jeu.session?.state ?? null,
-    start: (id) => {
-      const events = jeu.session?.dispatch({ type: "research", unlock: id }) ?? [];
-      const no = events.find((e) => e.type === "refused");
+    act: (a) => {
+      const no = (jeu.session?.dispatch(a) ?? []).find((e) => e.type === "refused");
       return no?.type === "refused" ? no.text : "";
     },
     build: (id) => jeu.build?.(id),
@@ -708,7 +707,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       ...(clashes ? [h("p", { class: "zs-alert" }, `${clashes} touches en conflit : elles sont marquées en dessous.`)] : []),
       ...KEY_GROUPS.filter((g) => listed.some((a) => a.group === g)).flatMap((g) => [h("h4", {}, g), ...listed.filter((a) => a.group === g).map(row)]),
       ...(stage.own?.keys ?? []).map(([key, what]) => h("div", { class: "zs-key" }, h("span", {}, what), h("kbd", {}, key))),
-      h("p", { class: "zs-note" }, `Fixes : ${detailMode.stays ? "Alt (contenu des réserves, puis ouvriers, lits et porteurs, puis rien)" : "Alt tenu (voir les réglages des bâtiments)"}, Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom).`),
+      h("p", { class: "zs-note" }, `Fixes : ${detailMode.stays ? "Alt (contenu des réserves, puis ouvriers, lits, porteurs et améliorations possibles, puis rien)" : "Alt tenu (voir les réglages des bâtiments)"}, Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom).`),
     );
   }
 
@@ -757,7 +756,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       return true;
     }
     if (research.isOpen) {
-      research.close();
+      if (!research.back()) research.close();
       return true;
     }
     if (view === "pause") {

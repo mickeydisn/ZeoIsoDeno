@@ -1,0 +1,92 @@
+/*
+ * What a workshop or post makes (js/ui/dialogs/recipeLine.ts, workControls.ts, growRows.ts) and the panel of a limit
+ * (limitEdit.ts): one thin line for each product, the same columns all down the window.
+ */
+.i2-rows { display: flex; flex-direction: column; }
+.i2-grow-part + .i2-grow-part { border-top: 1px solid rgb(255 255 255 / .1); }
+.i2-grow-row { display: flex; flex-direction: column; gap: 8px; margin: 0 -6px; padding: 12px 6px; border-radius: 12px; cursor: pointer; }
+.i2-grow-row.on { box-shadow: inset 0 0 0 2px var(--i2-gold); }
+.i2-rows > .i2-head, .i2-rows > .i2-rline, .i2-rows > .i2-picker, .i2-rows > .i2-say, .i2-rows > .i2-sqs { margin-bottom: 8px; }
+.i2-grow-part.off .i2-grow-name, .i2-grow-part.off .i2-pic { opacity: .5; }
+.i2-grow-extra p { margin: 2px 0; }
+
+/* the head: who it is, its people, its place in line, on or off */
+.i2-head { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+.i2-head > .i2-pic { width: 32px; height: 32px; }
+.i2-gap, .i2-grow-name { flex: 1; min-width: 0; }
+.i2-grow-name b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.i2-grow-name em { font-style: normal; color: var(--i2-gold); }
+.i2-head .i2-grow-crew { flex-wrap: wrap; justify-content: flex-end; max-width: 156px; gap: 0; }
+.i2-rows > .i2-head .i2-grow-crew { justify-content: flex-start; max-width: 70%; }
+.i2-win .i2-head .i2-grow-crew button { width: 24px; height: 32px; padding: 4px; background: none; }
+.i2-grow-crew .i2-grow-man { width: 16px; height: 22px; }
+.i2-win .i2-head .i2-grow-mini { background: none; }
+/* the usual place in line is not said: the button comes under the hand */
+.i2-head .i2-grow-mini.usual { opacity: 0; }
+.i2-head:hover .i2-grow-mini.usual, .i2-head:focus-within .i2-grow-mini.usual { opacity: .7; }
+@media (hover: none) { .i2-head .i2-grow-mini.usual { opacity: .35; } }
+.i2-win .i2-switch { display: grid; flex: none; place-items: center; width: 44px; height: 32px; padding: 0; background: none; }
+
+/* the recipes to choose from */
+.i2-picker { display: flex; flex-wrap: wrap; gap: 4px; }
+.i2-win .i2-tick { width: 40px; height: 40px; padding: 5px; border-radius: 10px; background: var(--i2-well); }
+.i2-win .i2-tick.on { box-shadow: inset 0 0 0 2px var(--i2-green-light); }
+.i2-win .i2-tick[aria-disabled="true"] { cursor: default; }
+.i2-tick > i { display: block; width: 100%; height: 100%; background: center / contain no-repeat; }
+.i2-tick:not(.on) > i { filter: grayscale(1); opacity: .45; }
+
+/* one line: what it takes, what it gives, the reserves against the limit */
+.i2-rline { display: grid; grid-template-columns: max(0px, calc(var(--n, 1) * 44px - 4px)) 14px 40px minmax(0, 1fr); column-gap: 8px; align-items: center; }
+.i2-rins { display: flex; justify-content: flex-end; gap: 4px; }
+.i2-rto { color: var(--i2-dim); text-align: center; }
+.i2-win .i2-rsq { position: relative; display: block; flex: none; width: 40px; height: 40px; padding: 0; border-radius: 10px; background: var(--i2-well); }
+.i2-rsq > i { position: absolute; inset: 4px 6px 9px; background: center / contain no-repeat; }
+.i2-rsq.out > i:last-child { inset: 5px; }
+.i2-rsq > b { position: absolute; right: 4px; bottom: 0; font-size: 12px; text-shadow: 0 0 3px #000, 0 1px 2px #000; }
+.i2-win button.i2-rsq:hover:not(:disabled) { background: var(--i2-raised-hover); }
+/* what is short is marked only where it stops the work */
+.i2-win .is-miss .i2-rsq.short { box-shadow: inset 0 0 0 2px var(--i2-red); }
+.is-miss .i2-rsq.short > b { color: var(--i2-red); }
+.i2-win .i2-gauge { display: flex; align-items: center; gap: 10px; min-width: 0; height: 34px; padding: 0 2px; border-radius: 8px; background: none; }
+.i2-win button.i2-gauge:hover { background: rgb(255 255 255 / .07); }
+/* the track is tinted by the state: an empty reserve still says how it goes */
+.i2-rline { --tone: var(--i2-green-light); }
+.i2-rline.is-full { --tone: var(--i2-gold); }
+.i2-rline.is-miss { --tone: var(--i2-red); }
+.i2-rline.is-off { --tone: #84848a; }
+.i2-track { flex: 1; height: 8px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--tone) 22%, var(--i2-well)); }
+.i2-track > i { display: block; height: 100%; background: var(--tone); }
+/* without a limit there is nothing to fill: a striped bar, moving on with the work */
+.i2-rline.none .i2-track > i { background: repeating-linear-gradient(115deg, color-mix(in srgb, var(--tone) 65%, transparent) 0 7px, color-mix(in srgb, var(--tone) 30%, transparent) 7px 14px); }
+.i2-gauge em { flex: none; min-width: 66px; font-style: normal; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.i2-rline:is(.is-full, .is-miss, .is-off) .i2-gauge em { color: var(--tone); }
+.i2-say { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; color: var(--i2-red); font-size: max(13px, .87em); }
+.i2-rline > .i2-say { grid-column: 4; }
+.i2-win .i2-fix { margin-left: auto; min-height: 28px; padding: 2px 10px; border-radius: 8px; background: var(--i2-well); color: var(--i2-ink); font-size: max(13px, .87em); }
+.i2-win .i2-fix:hover { background: var(--i2-raised-hover); }
+
+/* the panel of a limit, over the windows */
+.i2-limitpop { position: fixed; z-index: 100; display: flex; flex-direction: column; gap: 8px; width: min(300px, calc(100vw - 16px)); max-height: calc(100vh - 8px); overflow: auto; box-sizing: border-box; padding: 10px; border-radius: 14px; background: #1e1e20; color: var(--i2-ink); box-shadow: 0 0 0 2px var(--i2-edge), 0 10px 28px rgb(0 0 0 / .55); pointer-events: auto; }
+.i2-limitpop > b { text-align: center; }
+.i2-limitpop small { color: var(--i2-dim); font-size: 12px; text-align: center; }
+.i2-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.i2-steps > button, .i2-steps > input, .i2-popmore > button { height: 40px; box-sizing: border-box; border: 0; border-radius: 10px; background: var(--i2-panel); color: var(--i2-ink); font: inherit; }
+.i2-steps > button, .i2-popmore > button { cursor: pointer; }
+.i2-steps > button:hover, .i2-popmore > button:hover { background: var(--i2-raised-hover); }
+.i2-steps > button.on { background: var(--i2-gold); color: #26262b; font-weight: 700; }
+.i2-steps > input { width: 100%; min-width: 0; margin: 0; padding: 0 4px; text-align: center; appearance: textfield; user-select: text; }
+.i2-steps > input::-webkit-inner-spin-button { appearance: none; }
+.i2-steps > input:focus { outline: 2px solid var(--i2-gold); }
+.i2-popmore { display: flex; flex-direction: column; gap: 4px; }
+.i2-popmore:empty { display: none; }
+@media (pointer: coarse) { .i2-keyhint { display: none; } }
+
+@container (max-width: 420px) {
+  .i2-rline { grid-template-columns: max(0px, calc(var(--n, 1) * 38px - 3px)) 10px 36px minmax(0, 1fr); column-gap: 5px; }
+  .i2-rins { gap: 3px; }
+  .i2-win .i2-rsq { width: 35px; height: 36px; }
+  .i2-gauge { gap: 6px; }
+  .i2-gauge em { min-width: 56px; }
+  .i2-head { gap: 6px; }
+  .i2-head .i2-grow-crew { max-width: 100px; }
+}

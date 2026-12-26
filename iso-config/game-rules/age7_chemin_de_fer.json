@@ -283,7 +283,7 @@
     {
       "id": "m_inkmaker",
       "line": "minute",
-      "text": "La suie et la résine font de l'encre. Pose l'atelier.",
+      "text": "La suie et la résine font de l'encre. Pose une fabrique d'encre.",
       "when": { "type": "built", "build": "inkmaker", "n": 1 },
       "next": "m_telegraph"
     },

@@ -30,7 +30,7 @@ export interface NeededItem {
   have: number;
   need: number;
   /** For a missing one: who gives it. */
-  from?: { kind: "made" | "recipe" | "bag" | "picked"; name: string };
+  from?: { kind: "made" | "recipe" | "bag" | "picked"; name: string; /** The building that gives it, to show or place it. */ ref?: string };
   /** Held in a stock too far from the placed monument to pay it. */
   far?: number;
 }
@@ -120,9 +120,9 @@ function sourceOf(s: GameState, rules: Rules, item: string): NeededItem["from"] 
   const open = new Set(availableBuilds(s, rules).map((b) => b.id));
   const made = sources.filter((x) => x.kind === "post" || x.kind === "workshop");
   const maker = made.find((x) => s.placed.some((p) => p.built && p.build === x.ref)) ?? made.find((x) => open.has(x.ref!)) ?? made[0];
-  if (maker) return { kind: "made", name: maker.label };
+  if (maker) return { kind: "made", name: maker.label, ref: maker.ref };
   const recipe = rules.recipes.find((r) => r.out.id === item && !r.optional);
-  if (recipe) return recipe.at === "hand" ? { kind: "bag", name: "" } : { kind: "recipe", name: buildOf(rules, recipe.at)?.name ?? recipe.at };
+  if (recipe) return recipe.at === "hand" ? { kind: "bag", name: "" } : { kind: "recipe", name: buildOf(rules, recipe.at)?.name ?? recipe.at, ref: recipe.at };
   return sources.length ? { kind: "picked", name: "" } : undefined;
 }
 

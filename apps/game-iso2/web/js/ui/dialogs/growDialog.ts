@@ -25,7 +25,8 @@ import { filtersTab } from "./filtersTab.ts";
 import { cutLines, foot } from "./growFoot.ts";
 import { growImprove } from "./growImprove.ts";
 import { addUnit, dropUnit } from "./growOrder.ts";
-import { partRow } from "./growRows.ts";
+import { partRows } from "./growRows.ts";
+import { LimitPopover } from "./limitEdit.ts";
 import { BLOCKED_TEXT, type GrowView } from "./growView.ts";
 import { homeTab } from "./homeTab.ts";
 import { waitLine } from "./improve.ts";
@@ -54,12 +55,12 @@ export class GrowDialog {
   wait = new Delayed();
   private tabs = new Tabs();
   private ui: Ui = newUi();
-  /** A limit is being typed: nothing is drawn again meanwhile. */
-  private editing = false;
+  private pop: LimitPopover;
   /** The row picked on the map is still to be brought into sight. */
   private reveal = false;
 
   constructor(private frames: Frames, private rules: Rules, private say: Say, private on: HudHandlers) {
+    this.pop = new LimitPopover(frames.root);
     const kindAt = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>("[data-dialog=grow] [data-kind]")?.dataset.kind ?? null;
     frames.root.addEventListener("pointerover", (e) => (this.over = kindAt(e)));
     for (const type of ["click", "contextmenu"] as const) {
@@ -81,7 +82,10 @@ export class GrowDialog {
     }
     if (right) e.preventDefault();
     this.failed = "";
-    const host = { s, rules: this.rules, on: this.on, editing: (on: boolean) => (this.editing = on, this.key = ""), redraw: () => this.redraw() };
+    const host = { s, rules: this.rules, on: this.on, limit: (anchor: HTMLElement, id: number, item: string) => {
+      const within = this.frames.get(ID)!.body;
+      this.pop.show({ anchor, within, id, item, s, rules: this.rules, on: this.on, redraw: () => this.redraw() });
+    } };
     const [what, arg] = b.dataset.do?.split(":") ?? [];
     if (buttonClick(host, p, b, e)) return void (this.key = "");
     if (!what || right) return;
@@ -124,7 +128,6 @@ export class GrowDialog {
     this.picked = kind;
     this.reveal = !!kind;
     this.over = null;
-    this.editing = false;
     this.ui = newUi();
     this.tabs.reset();
     const frame = this.frames.open(ID, { title: def.name, icon: picture(buildPicture(def, this.state?.age)), width: 600, height: 620, aside: this.side(p!), onClose: () => this.closed() });
@@ -139,7 +142,8 @@ export class GrowDialog {
 
   /** What waits to be taken down leaves at once. */
   private closed(): void {
-    this.id = null, this.over = null, this.editing = false;
+    this.id = null, this.over = null;
+    this.pop.close();
     this.blocks?.clear();
     this.choice?.close();
     this.wait.flush();
@@ -159,7 +163,6 @@ export class GrowDialog {
       this.wait.cancel(); // it is gone already
       return this.close();
     }
-    if (this.editing) return;
     const o = p.grow.order, ui = this.ui;
     const parts = s.placed.filter((q) => q.part?.of === p.id).sort((a, b) => g.kinds.findIndex((k) => k.id === a.part!.kind) - g.kinds.findIndex((k) => k.id === b.part!.kind));
     // while the player looks at what to take down, a click on the building chooses a piece
@@ -188,6 +191,7 @@ export class GrowDialog {
     frame.root.classList.toggle("is-picking", picking);
     const failed = this.failed ? [h("p", { class: "i2-grow-failed", attrs: { role: "alert" } }, this.failed)] : [];
     this.tabs.draw(frame.body, list, ui, () => this.redraw(), failed, () => morph(frame.foot, [...waitLine(this.wait, () => this.redraw()), ...cutLines(v, this.choice), ...foot(v)]));
+    this.pop.update(s);
     if (this.reveal) {
       frame.body.querySelector<HTMLElement>(`.i2-grow-row[data-kind="${this.picked}"]`)?.scrollIntoView({ block: "nearest" });
       this.reveal = false;
@@ -204,7 +208,7 @@ export class GrowDialog {
     // the lines of the building itself: power, beasts, what is left to bring
     const own = [...beastRows(s, rules, p, act), ...buildingExtras(s, rules, p, act).filter((e) => !e.classList.contains("bx-level") && !e.dataset.change)];
     const mine = own.length ? [h("div", { class: "iso-skin i2-building" }, ...own)] : [];
-    const rows = (list: Placed[], tools = false) => list.map((q) => partRow(v, q, tools));
+    const rows = (list: Placed[]) => partRows(v, list);
     const out: Tab[] = [];
     if (home) out.push({ id: "habitants", label: "Habitants", body: () => homeTab(v) });
     const research: Tab[] = !teaches ? [] : [{
@@ -212,7 +216,7 @@ export class GrowDialog {
           v.on.build(build);
           // what is now in hand is used on the ground: the window leaves the way
           v.close();
-        })), ...rows(schools, true)],
+        }, act)), ...rows(schools)],
     }];
     // a place of research first says what is searched; a building that also teaches says it after its workshops
     if (def.archive) out.push(...research);
@@ -220,7 +224,7 @@ export class GrowDialog {
       const porters = (): HTMLElement[] => {
         const relays = parts.filter((q) => q.part!.porters !== undefined);
         const places = relays.reduce((n, q) => n + q.part!.porters!, 0), at = relays.reduce((n, q) => n + s.citizens.filter((z) => z.job === q.id && !z.stuck).length, 0);
-        return [...(places ? [note(`Porteurs : ${at} / ${places}`)] : []), ...rows(work, true)];
+        return [...(places ? [note(`Porteurs : ${at} / ${places}`)] : []), ...rows(work)];
       };
       out.push({ id: "inventaire", label: "Inventaire", body: () => [...mine, ...inventoryTab(v)] });
       out.push({ id: "filtres", label: "Filtres", body: () => filtersTab(v, porters()) });

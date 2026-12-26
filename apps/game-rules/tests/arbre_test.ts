@@ -5,6 +5,7 @@
  *
  *   deno test -A apps/game-rules/tests/arbre_test.ts
  */
+import { chainsOf } from "@iso-engine/game/objectives.ts";
 import { assert, assertEquals } from "@std/assert";
 import { balanceIssues } from "@iso-engine/game/chain.ts";
 import { add, count } from "@iso-engine/game/inventory.ts";
@@ -113,7 +114,8 @@ Deno.test("minerais : fer, charbon, argile et cuivre refusés à la main sans le
   assertEquals(hit(s, "vox_ore_stone").events.some((e) => e.type === "gesture"), true);
   // m_ironfind : on est allé toucher le fer
   let t = s;
-  for (const id of ["m_capsule", "m_wood", "m_stone", "m_slab", "m_rope", "m_axe", "m_pick", "m_knife", "m_fire", "m_hut", "m_citizen", "m_pile", "m_post", "m_path", "m_tablet", "m_research", "m_school", "m_bridge"]) t = { ...t, done: [...t.done, id] };
+  const chain = chainsOf(R, "minute")[0].map((o) => o.id);
+  t = { ...t, done: chain.slice(0, chain.indexOf("m_ironfind")) };
   assert(!t.done.includes("m_ironfind"));
   t = hit(t, "vox_ore_iron").state;
   t = sim(t, { type: "move", x: 0, y: 0 }).state; // une action quelconque : les quêtes se relisent

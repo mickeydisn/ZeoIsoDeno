@@ -9,7 +9,7 @@ const SITES: SiteNames = {
   ages: {
     1: { name: "Le hameau de huttes", text: "Age 1: round, oval and long huts about a shared hearth, a drying rack, a store pit, a small patch.", does: "hut" },
     2: { name: "Le village de rondins", text: "Age 2: log cabins and two-storey lodges joined in L and T, a great hall under cedar shingles, a green with its sweep well, gardens and an orchard.", does: "cabin2" },
-    3: { name: "La cour des artisans", text: "Age 3: half-timbered wings joined about a court with its well, a passage under a house, a turret, orchards.", does: "house3" },
+    3: { name: "Le quartier à colombages", text: "Age 3: half-timbered wings joined about a court with its well, a passage under a house, a turret, orchards.", does: "house3" },
     4: { name: "La cité de pierre", text: "Age 4: townhouses of stone and brick about a square with its fountain, stepped gables, a passage, roof terraces.", does: "town4" },
   },
   hues: { beds: "#d98a4a", garden: "#6fae5a", seats: "#8a7fd0", thing: "#8a6a50" },

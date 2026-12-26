@@ -7,6 +7,7 @@ import { placesOf, type BuildingFlow } from "@iso-engine/game/flows.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { wordOf } from "@iso-engine/game/rules.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
+import { inQuarter } from "@iso-engine/game/quarterOpen.ts";
 import { askedOf, wantedOf } from "@iso-engine/game/conf.ts";
 import { centerOf, route } from "@iso-engine/game/graph.ts";
 import { firesOf, isFire } from "@iso-engine/game/arrivals.ts";
@@ -19,6 +20,8 @@ import type { BuildConfSet, BuildDef, GameState, Placed, Rules } from "@iso-engi
 export type Fix =
   | { do: "build"; build: string }
   | { do: "path" }
+  /** Opens the window of a composed building, where the part is ordered. */
+  | { do: "open"; id: number }
   | { do: "set"; id: number; set: BuildConfSet }
   | { do: "deposit"; id: number; item: string; n: number };
 
@@ -87,6 +90,10 @@ export function repairOf(s: GameState, rules: Rules, f: BuildingFlow, p: Placed)
   const open = availableBuilds(s, rules);
   const place = (label: string, test: (b: BuildDef) => boolean): Repair | null => {
     const b = open.find(test);
+    // a composed building does its work: that one, or its part; "à côté" wants it near a far building
+    const q = b && !isFire(b) && !label.endsWith("à côté") ? inQuarter(s, rules, b.id) : null;
+    if (q?.placed) return { label: `${q.quarter.name} : ajouter « ${q.kind.name} »`, fix: { do: "open", id: q.placed.id } };
+    if (q) return { label: `Poser « ${q.quarter.name} »`, fix: { do: "build", build: q.quarter.id } };
     return b ? { label, fix: { do: "build", build: b.id } } : null;
   };
   const crew = s.citizens.filter((z) => z.job === p.id).length, wanted = askedOf(rules, def, p, crew);
@@ -150,8 +157,12 @@ function lend(s: GameState, rules: Rules, to: Placed): Repair | null {
 /** Is a bed of the camp still empty? */
 export const bedFree = (s: GameState, rules: Rules): boolean => s.placed.reduce((n, p) => n + bedsOf(s, rules, p), 0) > s.citizens.length;
 
+/** The window of a building that stands (the HUD listens). */
+export const openBuilding = (id: number): void => void globalThis.dispatchEvent(new CustomEvent("zeoiso-building", { detail: id }));
+
 export function runFix(f: Fix, on: Fixer): void {
-  if (f.do === "build") on.build(f.build);
+  if (f.do === "open") openBuilding(f.id);
+  else if (f.do === "build") on.build(f.build);
   else if (f.do === "path") on.path();
   else if (f.do === "set") on.set(f.id, f.set);
   else on.deposit(f.id, f.item, f.n);

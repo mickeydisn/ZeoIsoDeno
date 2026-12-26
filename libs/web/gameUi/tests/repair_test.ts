@@ -73,3 +73,14 @@ Deno.test("repair: a post far from the village gets a hut, then a reserve beside
   const close = at(2, "post", 10);
   assertEquals(label([village, close], {}, [out], close), "Tracer un sentier");
 });
+
+Deno.test("repair: a composed building that stands is opened for the part; not put down yet, it is proposed", () => {
+  const rules = { ...world, builds: [
+    ...world.builds, { id: "woodpile", age: 1, role: "depot", cost: [] },
+    { id: "store", name: "Dépôt", age: 1, cost: [], grows: { max: 9, kinds: [{ id: "reserve", name: "Réserve", cost: [], gives: { capacity: 4 } }] } },
+  ] } as unknown as Rules;
+  const fix = (placed: unknown[]) => repairOf(camp([], placed), rules, { why: { code: "output_full" }, status: "blocked" } as never, post);
+  assertEquals(fix([])?.fix, { do: "build", build: "store" });
+  const standing = { id: 9, build: "store", built: true, x: 0, y: 0, cells: [], store: [] };
+  assertEquals(fix([standing]), { label: "Dépôt : ajouter « Réserve »", fix: { do: "open", id: 9 } });
+});

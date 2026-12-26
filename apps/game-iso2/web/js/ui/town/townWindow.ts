@@ -6,9 +6,9 @@
  * It keeps its own elements and only writes what changed, once a game second: the focus, the scroll and the line
  * under the mouse stay. The data: model.ts.
  */
+import type { Action as GameAction } from "@iso-engine/game/types.ts";
 import { h } from "../../../../../../libs/web/dom.ts";
 import { removalWarning } from "@iso-engine/game/move.ts";
-import { ageGoal } from "@iso-engine/game/ageGoal.ts";
 import { centerOf } from "@iso-engine/game/graph.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
@@ -18,10 +18,11 @@ import { buildIconUrl } from "../../../../../../libs/web/gameUi/buildIcons.ts";
 import type { WindowDef, WindowHost } from "../../../../../../libs/web/gameUi/dock/windows.ts";
 import { iconUrl } from "../../../../../../libs/web/gameUi/icons.ts";
 import { type Fixer, type Repair, runFix } from "../../../../../../libs/web/gameUi/repair.ts";
-import { goalTitle, showResearch } from "../../../../../../libs/web/gameUi/researchPanel.ts";
+import { ageView } from "../../../../../../libs/web/gameUi/research/ageModel.ts";
+import { ageProgress } from "../../../../../../libs/web/gameUi/research/ageProgress.ts";
+import { showResearch } from "../../../../../../libs/web/gameUi/research/text.ts";
 import { growthLine, homelessLine } from "../../../../../../libs/web/gameUi/growthText.ts";
 import { growthOf } from "@iso-engine/game/arrivals.ts";
-import { ageRows } from "./ageColumn.ts";
 import { EXTRA_TABS, type TownTabDef } from "./tabs.ts";
 import { type Action, doingNow, filterGoods, type Good, type GoodFilter, goodsOf, type Place, rankView, type Say, stoppedRelays, townSummary, townsView } from "./model.ts";
 
@@ -33,6 +34,8 @@ const FAMILIES: [string, string][] = [["all", "Tout"], ["look", "À voir"], ["po
 export interface TownHooks {
   say: Say;
   fixer: Fixer;
+  /** The game's actions. */
+  act?(action: GameAction): void;
   /** Pins a good on the screen. */
   pin(item: string, name: string): void;
   open(what: "bag" | "quest"): void;
@@ -233,8 +236,8 @@ export class TownWindow {
         totem && this.removing ? h("p", { class: "i2-town-small lack" }, removalWarning(s, rules, totem)) : null,
       ];
     });
-    const g = ageGoal(s, rules);
-    this.part(this.age, g, () => g ? [h("h3", {}, goalTitle(g)), ...ageRows(s, rules, g, (id) => this.build(id))] : [h("p", {}, "Le dernier âge est atteint.")]);
+    const send = this.hooks.act;
+    this.part(this.age, ageView(s, rules), () => [ageProgress(s, rules, "full", { open: showResearch, build: (id) => this.build(id), ...(send ? { send } : {}) })]);
   }
 
   /** The first click asks, the second takes it down; null: it is kept. */
@@ -270,7 +273,7 @@ export class TownWindow {
   private repair(r: Repair): void {
     runFix(r.fix, this.hooks.fixer);
     // what is now in hand is used on the ground: the window leaves the way
-    if (r.fix.do === "build" || r.fix.do === "path") this.hooks.close();
+    if (r.fix.do !== "set" && r.fix.do !== "deposit") this.hooks.close();
     else this.again();
   }
 

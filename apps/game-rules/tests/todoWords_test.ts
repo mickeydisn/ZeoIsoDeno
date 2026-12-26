@@ -1,4 +1,5 @@
 /** The "to do" line says a verb, a thing and where; the river brings the bridge forward. */
+import { chainsOf } from "@iso-engine/game/objectives.ts";
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { todoOf } from "../../../libs/web/gameUi/todo.ts";
 import { guide } from "../../../libs/web/gameUi/tutorial.ts";
@@ -35,7 +36,7 @@ Deno.test("tutorial: a step the land cannot give can be passed, the next ones fo
 Deno.test("to do: a table is told by its name, never by its id", () => {
   const s = start();
   s.placed = [{ id: 1, build: "slab", x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], built: true, progress: 1, store: [] } as never];
-  const steps = rules!.objectives.filter((o) => o.line === "minute").map((o) => o.id);
+  const steps = chainsOf(rules!, "minute")[0].map((o) => o.id); // in the order they are played, not of the files
   s.done = steps.slice(0, steps.indexOf("m_torch"));
   s.age = 3;
   for (const r of rules!.recipes.find((x) => x.out.id === "torch")!.in) s.inventory.slots.push({ id: r.id, n: 20 });

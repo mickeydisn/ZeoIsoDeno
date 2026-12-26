@@ -1506,7 +1506,7 @@
     {
       "id": "l_rate",
       "line": "long",
-      "text": "Un campement qui tourne seul : un poste de bois, un de pierres et un de fibres, tous trois reliés à la réserve.",
+      "text": "Un campement qui tourne seul : du bois, des pierres et des fibres rentrent à la réserve sans toi.",
       "when": { "type": "automated", "items": ["wood", "stone", "fiber"], "perMin": 3 },
       "next": "l_schools"
     },
@@ -1520,7 +1520,8 @@
       "id": "m_bridge",
       "line": "minute",
       "text": "Recherche le pont de rondins : le fer est de l'autre côté de la rivière.",
-      "when": { "type": "unlocked", "unlock": "pont" }
+      "when": { "type": "unlocked", "unlock": "pont" },
+      "next": "g_camp"
     },
     {
       "id": "l_rope",
@@ -1538,83 +1539,76 @@
     {
       "id": "l_schools",
       "line": "long",
-      "text": "Une hutte des anciens ne suffit pas. Ajoutes-en une seconde.",
+      "text": "Ajoute une deuxième hutte des anciens à ton Cercle des anciens.",
       "when": { "type": "grown", "build": "grow_research1", "n": 2, "kind": "elder" },
       "next": "l_rope"
     },
     {
-      "id": "g_lin_savoir",
-      "line": "grow",
-      "text": "Recherche « Le lin » : un métier de plus pour le camp de récolte.",
-      "when": { "type": "unlocked", "unlock": "camp_lin" },
-      "next": "g_camp_savoir"
-    },
-    {
-      "id": "g_camp_savoir",
-      "line": "grow",
-      "text": "Recherche le camp de récolte : tous tes postes en un seul.",
-      "when": { "type": "unlocked", "unlock": "camp_recolte" },
-      "next": "g_camp"
-    },
-    {
       "id": "g_camp",
-      "line": "grow",
-      "text": "Pose un camp de récolte.",
+      "line": "minute",
+      "text": "Recherche « Le camp de récolte », puis pose-le près des arbres et des rochers.",
       "when": { "type": "built", "build": "grow_harvest1", "n": 1 },
-      "next": "g_camp_worker"
+      "next": "m_camp_wood"
     },
     {
       "id": "g_camp_worker",
-      "line": "grow",
-      "text": "Ajoute une décoration au camp de récolte.",
-      "when": { "type": "grown", "build": "grow_harvest1", "n": 1, "kind": "worker" }
-    },
-    {
-      "id": "g_craft_savoir",
-      "line": "grow",
-      "text": "Recherche le camp d’artisans.",
-      "when": { "type": "unlocked", "unlock": "camp_artisans" },
-      "next": "g_craft"
+      "line": "minute",
+      "text": "Ajoute une décoration à ton Camp de récolte : elle fait de la place pour d'autres métiers.",
+      "when": { "type": "grown", "build": "grow_harvest1", "n": 1, "kind": "worker" },
+      "next": "m_camp_yard"
     },
     {
       "id": "g_craft",
-      "line": "grow",
-      "text": "Pose un camp d’artisans.",
+      "line": "minute",
+      "text": "Recherche « Le camp d’artisans », puis pose-le : tes ateliers réunis.",
       "when": { "type": "built", "build": "grow_craft1", "n": 1 },
       "next": "g_craft_slab"
     },
     {
       "id": "g_craft_slab",
-      "line": "grow",
-      "text": "Ajoute une pierre plate au camp d’artisans : un travailleur y taillera pour toi.",
+      "line": "minute",
+      "text": "Ajoute une pierre plate à ton Camp d’artisans : un habitant y taille pour toi.",
       "when": { "type": "grown", "build": "grow_craft1", "n": 1, "kind": "slab" },
-      "next": "g_craft_worker"
+      "next": "g_store1"
     },
     {
       "id": "g_craft_worker",
       "line": "grow",
-      "text": "Ajoute une décoration au camp d’artisans.",
+      "text": "Ajoute une décoration à ton Camp d’artisans.",
       "when": { "type": "grown", "build": "grow_craft1", "n": 1, "kind": "worker" }
     },
     {
-      "id": "g_store1_savoir",
-      "line": "grow",
-      "text": "Recherche le dépôt.",
-      "when": { "type": "unlocked", "unlock": "depot" },
-      "next": "g_store1"
-    },
-    {
       "id": "g_store1",
-      "line": "grow",
-      "text": "Pose un dépôt.",
+      "line": "minute",
+      "text": "Recherche « Le dépôt », puis pose-le : des réserves qui grandissent ensemble.",
       "when": { "type": "built", "build": "grow_store1", "n": 1 },
-      "next": "g_store1_grow"
+      "next": "m_store1_reserve"
     },
     {
       "id": "g_store1_grow",
       "line": "grow",
-      "text": "Ajoute une cour, puis de quoi ranger : 3 parties.",
+      "text": "Agrandis ton Dépôt : une cour, puis de quoi ranger, 3 parties.",
       "when": { "type": "grown", "build": "grow_store1", "n": 3 }
+    },
+    {
+      "id": "m_camp_wood",
+      "line": "minute",
+      "text": "Ajoute des bûcherons à ton Camp de récolte : ils coupent le bois des arbres autour.",
+      "when": { "type": "grown", "build": "grow_harvest1", "n": 1, "kind": "wood" },
+      "next": "g_camp_worker"
+    },
+    {
+      "id": "m_store1_reserve",
+      "line": "minute",
+      "text": "Ajoute une réserve à ton Dépôt : plus de place pour le bois et la pierre.",
+      "when": { "type": "grown", "build": "grow_store1", "n": 1, "kind": "reserve" }
+    },
+    {
+      "id": "m_camp_yard",
+      "line": "minute",
+      "text": "Ajoute une cour à ton Camp de récolte : il aura la place pour un 2e métier.",
+      "when": { "type": "grown", "build": "grow_harvest1", "n": 1, "kind": "yard" },
+      "next": "g_craft"
     }
   ],
   "unlocks": [
@@ -1647,7 +1641,7 @@
     {
       "id": "camp_lin",
       "name": "Le lin",
-      "text": "Un poste cueille le lin, seul ou dans le camp de récolte.",
+      "text": "Ton Camp de récolte peut cueillir le lin.",
       "cost": [{ "id": "tablet", "n": 4 }],
       "age": 1,
       "seconds": 3,
@@ -1678,7 +1672,7 @@
     {
       "id": "depot",
       "name": "Le dépôt",
-      "text": "La réserve qui grandit : des piles, des porteurs et une cour.",
+      "text": "Le dépôt grandit : des réserves autour d’une cour.",
       "cost": [{ "id": "tablet", "n": 5 }],
       "needsBuilds": ["woodpile"],
       "group": ["hotte", "pont"],
@@ -1698,8 +1692,8 @@
     "waiting_pieces": "Il manque encore {n} {item}.",
     "auto_only": "{name} vient tout seul, en produisant.",
     "plans_full": "Tu as déjà {n} plans : efface-en un.",
-    "suggest_beds": "Plus de lit libre : construis des maisons.",
-    "suggest_store": "Une réserve est pleine : ajoutes-en une.",
+    "suggest_beds": "Plus de lit libre : agrandis tes logis ou pose-en de nouveaux.",
+    "suggest_store": "Une réserve est pleine : agrandis ton Dépôt ou tes Greniers, ou pose une réserve.",
     "suggest_supply": "Un atelier attend : produis ce qui lui manque.",
     "suggest_light": "Il fait noir ici : ajoute une lampe.",
     "far": "Trop loin : approche-toi (à moins de {n} cases).",
@@ -1741,7 +1735,7 @@
     "no_citizen": "Aucun habitant ne travaille ici.",
     "no_post": "Aucun poste n'est bâti.",
     "post_taken": "Tous les postes ont déjà un habitant.",
-    "table_bring": "Il manque : {item}. Apporte-le à la main, ou bâtis un relais de porteurs.",
+    "table_bring": "Il manque : {item}. Apporte-le à la main, ou ajoute un relais de porteurs à tes Greniers (ou pose-en un).",
     "table_busy": "Un travailleur fabrique à la {build} : attends la fin de sa pièce, ou mets la partie en arrêt.",
     "no_path_home": "Pas de sentier entre ma hutte et le poste.",
     "no_depot_built": "Aucune réserve n'est bâtie.",
@@ -1750,7 +1744,7 @@
     "research_wait": "La leçon s'arrête : il manque une fiole de {item} ({n} sur {need}).",
     "input_empty": "Il manque à l'entrée : {item}.",
     "output_full": "La sortie est pleine.",
-    "no_relay": "Aucun relais de porteurs : bâtis-en un. Il manque : {item}.",
+    "no_relay": "Aucun relais de porteurs : ajoutes-en un à tes Greniers (ou pose-en un). Il manque : {item}.",
     "no_picker": "Personne ne ramasse : {item}. Pose un {build} près d'un champ ou de plantes.",
     "no_seed": "Pose {item} dans une réserve : le champ le sème.",
     "no_porter": "Aucun porteur ne travaille au relais. Il manque : {item}.",
@@ -2097,7 +2091,7 @@
     "plan_unknown": "Ce plan n'est pas proposé.",
     "few_game": "Pas assez de gibier autour : {n} sur {need}.",
     "quest_help_salvaged": "Approche-toi de la capsule et tiens le clic dessus : elle donne ton premier équipement.",
-    "byproduct_full": "Plein de {item} : construis ou relance ce qui l'utilise (four à briques pour la sciure, métier à tisser pour la cendre).",
+    "byproduct_full": "Plein de {item} : relance ce qui l'utilise, ou ajoute-le à ta Cour des artisans (four à briques pour la sciure, métier à tisser pour la cendre).",
     "byproduct_near": "Le tas de {item} est presque plein.",
     "item_use_pickaxe": "Casse la pierre et les minerais 2 fois plus vite.",
     "item_use_knife": "Coupe les plantes 2 fois plus vite.",

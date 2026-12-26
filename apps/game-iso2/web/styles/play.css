@@ -70,14 +70,10 @@
 /* the right column ends above the bars and the button of the page: the stocks take the room left, and scroll */
 .i2-right { bottom: max(calc(var(--i2-low, 0px) + 62px), calc(var(--i2-under, 0px) + 8px)); }
 .i2-right > * { flex: none; }
-/* the left column ends above the bars under it: the alerts scroll, and on a small screen the column too */
+/* the left column ends above the bars under it, and scrolls; its blocks are in left.css */
 .i2-left { bottom: calc(var(--i2-beside, var(--i2-bar, 0px)) + 8px); padding-bottom: 3px; overflow-y: auto; scrollbar-width: none; }
 .i2-left > * { flex: none; }
 .i2-left > *, .i2-right > * { pointer-events: auto; box-sizing: border-box; max-width: 100%; }
-.i2-quest { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 13px 10px 10px; border: 0; text-align: left; cursor: pointer; }
-.i2-quest:hover { background: var(--i2-raised); }
-.i2-quest .i2-ico { width: 38px; height: 38px; }
-.i2-quest > span > small:first-child { color: var(--i2-gold); }
 .i2-wide-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .i2-run { display: flex; align-items: center; gap: 8px; }
 .i2-run small { white-space: nowrap; }
@@ -133,22 +129,6 @@
 .i2-day-speed .i2-ico { width: 17px; height: 17px; }
 .i2-day-speed button:hover { background: var(--i2-raised-hover); }
 .i2-day-speed button.on { background: #000; box-shadow: inset 0 0 0 2px var(--i2-gold); }
-.i2-alerts { order: 5; display: flex; flex-direction: column; gap: 6px; width: 100%; }
-.i2-alerts[hidden] { display: none; }
-/* many opened: the list scrolls, the line under it stays */
-.i2-left > .i2-alerts:has(.i2-more) { flex: 0 1 auto; min-height: 112px; }
-.i2-alert-list { display: flex; flex-direction: column; gap: 6px; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 3px; scrollbar-width: thin; scrollbar-color: var(--i2-raised-hover) transparent; }
-.i2-alert { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 6px 8px; width: 100%; box-sizing: border-box; padding: 7px 8px 7px 9px; border-left: 5px solid var(--i2-gold); }
-.i2-alert.stuck { border-left-color: #e0573f; }
-.i2-alert-text { flex: 1; min-width: 118px; display: flex; flex-direction: column; line-height: 1.22; }
-.i2-alert-text small { color: var(--i2-dim); }
-.i2-alert-do { display: flex; gap: 5px; margin-left: auto; }
-.i2-alert-do .i2-btn.small { min-height: 36px; padding: 0 12px; }
-.i2-alerts .i2-more { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 8px; width: 100%; box-sizing: border-box; min-height: 36px; padding: 0 14px 0 12px; border: 0; color: var(--i2-dim); font-size: max(13px, .9em); text-align: left; cursor: pointer; }
-.i2-alerts .i2-more:hover { background: var(--i2-raised); color: var(--i2-ink); }
-/* a chevron, as on the stocks */
-.i2-more i { width: 7px; height: 7px; margin-top: -4px; border: solid var(--i2-dim); border-width: 2px 0 0 2px; transform: rotate(225deg); }
-.i2-more[aria-expanded=true] i { margin-top: 4px; transform: rotate(45deg); }
 
 /* ---- the bottom: settings of the hand, quick bar, strip ---- */
 .i2-bottom { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 7px; max-width: 98vw; padding-bottom: 8px; }
@@ -343,7 +323,7 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 .i2-box .i2-step button { background: var(--i2-raised-hover); }
 .i2-win .i2-minus { background: #8a3d31; }
 .i2-win .i2-minus.on { box-shadow: inset 0 0 0 3px var(--i2-gold); }
-.i2-win .i2-step button:disabled, .i2-win .i2-limit button:disabled, .i2-win .i2-minus:disabled { opacity: .35; }
+.i2-win .i2-step button:disabled, .i2-win .i2-minus:disabled { opacity: .35; }
 
 /* cards (cards.ts) */
 .i2-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
@@ -373,68 +353,25 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
 .i2-prices i { display: inline-block; width: 20px; height: 20px; background: center / contain no-repeat; }
 .i2-prices .no { color: var(--i2-red); }
 
-/* the rows of the work parts (growRows.ts) */
-.i2-grow-part.off .i2-grow-name, .i2-grow-part.off .i2-grow-crew, .i2-grow-part.off .i2-grow-row > :is(.i2-pic, .i2-sqs, .i2-recipes, .i2-limits) { opacity: .45; }
-.i2-grow-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: 6px 9px; align-items: center; padding: 8px 10px; border-left: 5px solid var(--edge); border-radius: 12px; background: var(--i2-raised); cursor: pointer; }
-.i2-grow-row.on { box-shadow: inset 0 0 0 2px var(--i2-gold); }
-.i2-grow-row > .i2-pic { width: 40px; height: 40px; }
-.i2-grow-name { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-.i2-grow-name em { font-style: normal; color: var(--i2-gold); }
 /* room for the reason and its repair, which come and go: the rows under do not move */
-.i2-grow-row:has(.i2-grow-side) .i2-grow-name { min-height: 5.2em; }
-.i2-grow-row > .i2-sqs, .i2-grow-row > .i2-recipes, .i2-grow-row > .i2-limits, .i2-grow-extra { grid-column: 2 / -1; }
-.i2-grow-side { display: flex; grid-column: 3 / -1; flex-direction: column; align-items: flex-end; align-self: start; gap: 4px; }
-.i2-grow-side .i2-grow-crew { justify-content: flex-end; }
-.i2-run-line { display: flex; align-items: center; gap: 8px; }
-/* on or off, and the recipes (workControls.ts) */
-.i2-win .i2-switch { display: inline-flex; flex: none; align-items: center; justify-content: flex-end; gap: 6px; min-height: 32px; padding: 2px 0; background: none; font-size: max(13px, .87em); font-weight: 700; white-space: nowrap; }
+/* the sheet of the bag; the switch, the persons and the place in line: their sizes and rows in recipes.css */
 .i2-switch > i { position: relative; width: 36px; height: 20px; border-radius: 10px; background: var(--i2-well); box-shadow: inset 0 0 0 2px var(--i2-dim); }
 .i2-switch > i::after { content: ""; position: absolute; top: 4px; left: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--i2-dim); }
 .i2-switch.on > i { background: var(--i2-green-light); box-shadow: none; }
 .i2-switch.on > i::after { left: 20px; background: #fff; }
 .i2-recipes { display: flex; flex-wrap: wrap; gap: 6px; }
-.i2-win .i2-recipe { width: 40px; height: 40px; padding: 4px; border-radius: 10px; background: var(--i2-well); box-shadow: inset 0 0 0 2px #77777d; }
-.i2-win .i2-recipe.on { background: var(--i2-raised-hover); box-shadow: inset 0 0 0 3px var(--i2-green-light); }
-.i2-win .i2-recipe[aria-disabled="true"] { cursor: default; }
-.i2-recipe > i { display: block; width: 100%; height: 100%; background: center / contain no-repeat; }
-.i2-recipe:not(.on) > i { filter: grayscale(1); opacity: .5; }
-.i2-work-head { display: flex; align-items: center; gap: 10px; }
-.i2-work-head > .i2-building { flex: 1; min-width: 0; }
-.i2-grow-extra p { margin: 2px 0; }
-.i2-win .i2-fix { padding: 2px 0; background: none; color: var(--i2-gold); text-align: left; text-decoration: underline; }
-.i2-grow-crew { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; max-width: 110px; }
-.i2-win .i2-grow-crew button { height: 30px; padding: 4px 2px; background: none; }
-.i2-win .i2-grow-crew button:disabled { opacity: .35; }
-.i2-grow-crew.big { justify-content: flex-start; max-width: none; gap: 6px; }
-.i2-win .i2-grow-crew.big button { height: 40px; padding: 4px; }
-.i2-grow-crew.big .i2-grow-man { width: 24px; height: 32px; }
 .i2-grow-man { display: inline-block; width: 15px; height: 20px; }
 .i2-grow-man svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 .i2-grow-man.free svg { fill: none; stroke: var(--i2-ink); stroke-width: 1.6; }
 .i2-grow-man.coming { opacity: .45; }
-.i2-grow-tools { display: flex; flex-direction: column; gap: 3px; }
-.i2-win .i2-grow-mini, .i2-win .i2-grow-run { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border-radius: 8px; background: var(--i2-well); }
+.i2-win .i2-grow-mini { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border-radius: 8px; background: var(--i2-well); }
 .i2-grow-prio { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
 .i2-grow-prio i { width: 4px; height: 6px; background: var(--i2-dim); opacity: .3; }
 .i2-grow-prio i:nth-child(2) { height: 10px; }
 .i2-grow-prio i:nth-child(3) { height: 14px; }
 .i2-grow-prio.p0 i:nth-child(1), .i2-grow-prio.p1 i:nth-child(-n+2), .i2-grow-prio.p2 i { opacity: 1; }
 .i2-grow-prio.p2 i { background: var(--i2-gold); }
-.i2-grow-run::before { content: ""; display: block; width: 8px; height: 10px; margin: auto; border: solid var(--i2-ink); border-width: 0 3px; box-sizing: border-box; }
-.i2-grow-run.off::before { width: 0; border-width: 5px 0 5px 9px; border-color: transparent transparent transparent var(--i2-gold); }
 
-/* how much is enough, one small group for each product (limits.ts) */
-.i2-limits { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.i2-limits > small { color: var(--i2-dim); }
-.i2-limit { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 10px; background: var(--i2-well); }
-.i2-limit > .i2-pic-it { width: 22px; height: 22px; }
-.i2-win .i2-limit button.less, .i2-win .i2-limit button.more { flex: none; width: 28px; height: 32px; padding: 0; border-radius: 8px; background: var(--i2-raised-hover); font-size: 1.2em; line-height: 1; }
-.i2-win button.i2-grow-limit { flex: none; min-width: 58px; height: 32px; padding: 0 3px; border-radius: 8px; background: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.i2-win button.i2-grow-limit.enough { color: var(--i2-gold); }
-.i2-grow-edit { display: inline-flex; flex: none; align-items: center; gap: 2px; width: 92px; }
-.i2-grow-edit input { flex: 1; min-width: 0; height: 32px; box-sizing: border-box; margin: 0; padding: 0 5px; border: 2px solid var(--i2-gold); border-radius: 6px; background: var(--i2-well); color: var(--i2-ink); font: inherit; appearance: textfield; user-select: text; }
-.i2-grow-edit input::-webkit-inner-spin-button { appearance: none; }
-.i2-win .i2-grow-edit button { flex: none; width: 30px; height: 30px; border-radius: 6px; background: var(--i2-well); }
 
 /* the size, and what goes on in the foot (growImprove.ts, growFoot.ts) */
 .i2-grow-gauge { display: flex; flex-direction: column; gap: 6px; }
@@ -478,15 +415,8 @@ button.i2-square:hover { background: var(--i2-raised-hover); box-shadow: inset 0
   .i2-tabbar { padding: 6px 6px 0; gap: 3px; }
   .i2-tabbar button { font-size: max(13px, .87em); padding: 0 2px; }
   .i2-panel-tab { padding: 12px 9px; }
-  .i2-grow-row { grid-template-columns: 34px minmax(0, 1fr) auto; }
-  .i2-grow-row > .i2-pic { width: 34px; height: 34px; }
-  .i2-grow-crew { grid-column: 2 / -1; justify-content: flex-start; max-width: none; }
-  .i2-grow-tools { grid-row: 1; grid-column: 3; }
   .i2-picks { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
   .i2-three .art svg { width: 52px; height: 26px; }
-  /* the switch and the people under the name, the limits on the whole width */
-  .i2-grow-side { grid-column: 2 / -1; flex-flow: row-reverse wrap; justify-content: space-between; align-items: center; }
-  .i2-grow-row > .i2-limits { grid-column: 1 / -1; }
 }
 
 /* "Bâtir": tabs one under the other, then groups under their heading */

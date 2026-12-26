@@ -276,7 +276,7 @@
         },
         {
           "name": "Lunettes",
-          "cost": [{ "id": "glass", "n": 12 }, { "id": "book", "n": 12 }, { "id": "paper", "n": 20 }]
+          "cost": [{ "id": "glass", "n": 19 }, { "id": "book", "n": 12 }, { "id": "paper", "n": 24 }]
         }
       ]
     },
@@ -1164,7 +1164,7 @@
       "role": "depot",
       "age": 4,
       "seconds": 20,
-      "cost": [{ "id": "cutstone", "n": 28 }, { "id": "beam", "n": 8 }, { "id": "glass", "n": 3 }],
+      "cost": [{ "id": "cutstone", "n": 28 }, { "id": "beam", "n": 8 }, { "id": "nail", "n": 6 }],
       "capacity": 300,
       "storeAge": 4,
       "archive": ["tablet", "bark", "soot", "scroll", "book", "paper"],
@@ -1336,12 +1336,7 @@
             "bias": "radial",
             "targetFirst": true,
             "steps": 1,
-            "cost": [
-              { "id": "cutstone", "n": 18 },
-              { "id": "beam", "n": 4 },
-              { "id": "glass", "n": 4 },
-              { "id": "paper", "n": 4 }
-            ],
+            "cost": [{ "id": "cutstone", "n": 18 }, { "id": "beam", "n": 4 }, { "id": "nail", "n": 6 }],
             "seconds": 60,
             "gives": { "work": { "build": "study4" } }
           },
@@ -1989,111 +1984,55 @@
     }
   ],
   "objectives": [
-    { "id": "m_cloche", "next": "m_paper" },
+    { "id": "m_cloche", "next": "m_academie" },
     { "id": "p_belfry", "next": "p_observatory" },
     { "id": "l_bread", "next": "l_paper" },
     {
       "id": "m_paper",
       "line": "minute",
-      "text": "La toile et la sciure font du papier. Pose une papeterie.",
-      "when": { "type": "built", "build": "papermill", "n": 1 },
-      "next": "m_paper10"
-    },
-    {
-      "id": "m_paper10",
-      "line": "minute",
-      "text": "Sors 10 feuilles : les savants veulent tout noter.",
-      "when": { "type": "produced", "item": "paper", "n": 10 },
+      "text": "Ajoute une papeterie à tes Ateliers de la cité : la toile et la sciure font du papier.",
+      "when": { "type": "grown", "build": "grow_craft4", "n": 1, "kind": "paper4" },
       "next": "m_bindery"
     },
     {
       "id": "m_bindery",
       "line": "minute",
-      "text": "Des feuilles cousues deviennent un livre. Pose un relieur.",
-      "when": { "type": "built", "build": "bindery", "n": 1 },
-      "next": "m_book"
-    },
-    {
-      "id": "m_book",
-      "line": "minute",
-      "text": "5 livres : la cité peut commencer à étudier.",
-      "when": { "type": "produced", "item": "book", "n": 5 },
-      "next": "m_verre_res"
-    },
-    {
-      "id": "m_verre_res",
-      "line": "minute",
-      "text": "Le sable lavé peut devenir verre. Recherche le verre.",
-      "when": { "type": "unlocked", "unlock": "verrerie" },
+      "text": "Ajoute un atelier du relieur à tes Ateliers de la cité : des livres pour le savoir.",
+      "when": { "type": "grown", "build": "grow_craft4", "n": 1, "kind": "book4" },
       "next": "m_sand"
     },
     {
       "id": "m_sand",
       "line": "minute",
-      "text": "Pose un lavoir à sable au bord de l'eau.",
-      "when": { "type": "built", "build": "sandwasher", "n": 1 },
+      "text": "Recherche « Le verre », puis ajoute un lavoir à sable à tes Ateliers de la cité.",
+      "when": { "type": "grown", "build": "grow_craft4", "n": 1, "kind": "sand4" },
       "next": "m_salt"
     },
     {
       "id": "m_salt",
       "line": "minute",
-      "text": "Le sel vient de l'eau qui bout. Pose une saunerie.",
-      "when": { "type": "built", "build": "saltworks", "n": 1 },
+      "text": "Le sel vient de l'eau qui bout. Ajoute une saunerie à tes Ateliers de la cité.",
+      "when": { "type": "grown", "build": "grow_craft4", "n": 1, "kind": "salt4" },
       "next": "m_glassworks"
     },
     {
       "id": "m_glassworks",
       "line": "minute",
-      "text": "Pose la verrerie : un grand feu, un peu de sel.",
-      "when": { "type": "built", "build": "glassworks", "n": 1 },
-      "next": "m_glass"
-    },
-    {
-      "id": "m_glass",
-      "line": "minute",
-      "text": "10 verres clairs : on pourra bientôt voir loin.",
-      "when": { "type": "produced", "item": "glass", "n": 10 },
-      "next": "m_mill_res"
-    },
-    {
-      "id": "m_mill_res",
-      "line": "minute",
-      "text": "Loin de la rivière, le vent travaille aussi. Recherche le moulin.",
-      "when": { "type": "unlocked", "unlock": "moulin_vent" },
-      "next": "m_steel_res"
-    },
-    {
-      "id": "m_steel_res",
-      "line": "minute",
-      "text": "Un métal plus dur que le fer. Recherche l'acier.",
-      "when": { "type": "unlocked", "unlock": "acier" },
-      "next": "m_steelworks"
+      "text": "Ajoute une verrerie à tes Ateliers de la cité : un grand feu, un peu de sel.",
+      "when": { "type": "grown", "build": "grow_craft4", "n": 1, "kind": "cone4" },
+      "next": "m_cite"
     },
     {
       "id": "m_steelworks",
       "line": "minute",
-      "text": "Pose une aciérie, avec ses briques et ses gonds.",
-      "when": { "type": "built", "build": "steelworks", "n": 1 },
-      "next": "m_steel"
-    },
-    {
-      "id": "m_steel",
-      "line": "minute",
-      "text": "10 lingots d'acier, lourds et brillants.",
-      "when": { "type": "produced", "item": "steel", "n": 10 },
-      "next": "m_obs_res"
-    },
-    {
-      "id": "m_obs_res",
-      "line": "minute",
-      "text": "La cité veut regarder les étoiles. Recherche l'observatoire.",
-      "when": { "type": "unlocked", "unlock": "observatoire" },
+      "text": "Recherche « L’acier », puis ajoute une aciérie à tes Ateliers de la cité.",
+      "when": { "type": "grown", "build": "grow_craft4", "n": 1, "kind": "steel4" },
       "next": "m_obs"
     },
     {
       "id": "m_obs",
       "line": "minute",
-      "text": "Bâtis l'observatoire : des lentilles pointées vers le ciel.",
+      "text": "Recherche « L’observatoire », puis bâtis-le : des lentilles pointées vers le ciel.",
       "when": { "type": "built", "build": "observatory", "n": 1 }
     },
     {
@@ -2123,39 +2062,67 @@
       "when": { "type": "age", "n": 5 }
     },
     {
-      "id": "g_ateliers_savoir",
-      "line": "grow",
-      "text": "Recherche les ateliers de la cité.",
-      "when": { "type": "unlocked", "unlock": "ateliers_cite" },
-      "next": "g_ateliers"
-    },
-    {
       "id": "g_ateliers",
-      "line": "grow",
-      "text": "Pose les ateliers de la cité.",
+      "line": "minute",
+      "text": "Recherche « Les ateliers de la cité », puis pose-les.",
       "when": { "type": "built", "build": "grow_craft4", "n": 1 },
-      "next": "g_ateliers_paper"
-    },
-    {
-      "id": "g_ateliers_paper",
-      "line": "grow",
-      "text": "Ajoute une papeterie à tes ateliers : pas besoin de rivière.",
-      "when": { "type": "grown", "build": "grow_craft4", "n": 1, "kind": "paper4" },
-      "next": "g_ateliers_grow"
+      "next": "m_paper"
     },
     {
       "id": "g_ateliers_grow",
       "line": "grow",
-      "text": "Agrandis les ateliers de la cité : 6 parties.",
+      "text": "Agrandis tes Ateliers de la cité : 6 parties.",
       "when": { "type": "grown", "build": "grow_craft4", "n": 6 }
+    },
+    {
+      "id": "m_academie",
+      "line": "minute",
+      "text": "Recherche « L’académie » (avec tes fioles de métal), puis pose-la.",
+      "when": { "type": "built", "build": "grow_research4", "n": 1 },
+      "next": "m_academie_wing"
+    },
+    {
+      "id": "m_academie_wing",
+      "line": "minute",
+      "text": "Ajoute une aile des cours à ton Académie.",
+      "when": { "type": "grown", "build": "grow_research4", "n": 1, "kind": "wing" },
+      "next": "g_ateliers"
+    },
+    {
+      "id": "m_cite",
+      "line": "minute",
+      "text": "Recherche « La cité de pierre », puis pose-la : des logis pour les citadins.",
+      "when": { "type": "built", "build": "grow_home4", "n": 1 },
+      "next": "m_magasins"
+    },
+    {
+      "id": "m_magasins",
+      "line": "minute",
+      "text": "Recherche « Les magasins de la cité », puis pose-les.",
+      "when": { "type": "built", "build": "grow_store4", "n": 1 },
+      "next": "m_magasins_market"
+    },
+    {
+      "id": "m_magasins_market",
+      "line": "minute",
+      "text": "Ajoute une halle marchande à tes Magasins de la cité.",
+      "when": { "type": "grown", "build": "grow_store4", "n": 1, "kind": "market" },
+      "next": "m_mill"
+    },
+    {
+      "id": "m_mill",
+      "line": "minute",
+      "text": "Recherche « Le moulin à vent », puis ajoute-le à tes Ateliers de la cité.",
+      "when": { "type": "grown", "build": "grow_craft4", "n": 1, "kind": "mill4" },
+      "next": "m_steelworks"
     }
   ],
   "unlocks": [
     {
       "id": "verrerie",
       "name": "Le verre",
-      "text": "Du sable lavé, du sel et un grand feu : un lavoir, une saunerie et une verrerie.",
-      "cost": [{ "id": "book", "n": 10 }],
+      "text": "Un lavoir à sable, une saunerie et une verrerie pour tes Ateliers de la cité.",
+      "cost": [{ "id": "book", "n": 16 }],
       "age": 4,
       "seconds": 3,
       "effects": { "builds": ["sandwasher", "saltworks", "glassworks"] }
@@ -2163,7 +2130,7 @@
     {
       "id": "moulin_vent",
       "name": "Le moulin à vent",
-      "text": "Loin de la rivière aussi : les ateliers à 6 cases vont 50 % plus vite.",
+      "text": "Un moulin à vent pour tes Ateliers de la cité : les ateliers à 6 cases vont 50 % plus vite.",
       "cost": [{ "id": "book", "n": 10 }],
       "age": 4,
       "seconds": 3,
@@ -2172,8 +2139,8 @@
     {
       "id": "acier",
       "name": "L'acier",
-      "text": "Le fer recuit au charbon, plus dur que tout : l'aciérie.",
-      "cost": [{ "id": "book", "n": 14 }],
+      "text": "Le fer recuit au charbon, plus dur que tout : une aciérie pour tes Ateliers de la cité.",
+      "cost": [{ "id": "book", "n": 20 }],
       "needs": ["moulin_vent"],
       "age": 4,
       "seconds": 3,
@@ -2203,7 +2170,7 @@
       "id": "observatoire",
       "name": "L'observatoire",
       "text": "Des lentilles pour regarder loin, très loin.",
-      "cost": [{ "id": "book", "n": 18 }],
+      "cost": [{ "id": "book", "n": 24 }],
       "needs": ["verrerie", "acier"],
       "age": 4,
       "seconds": 3,
@@ -2213,7 +2180,7 @@
       "id": "ateliers_cite",
       "name": "Les ateliers de la cité",
       "text": "De grands ateliers autour d’une tour d’horloge. Le verre, l’acier et le moulin y ajoutent leurs morceaux.",
-      "cost": [{ "id": "book", "n": 12 }, { "id": "scroll", "n": 8 }],
+      "cost": [{ "id": "scroll", "n": 20 }],
       "needs": ["manufacture"],
       "group": ["verrerie", "acier", "moulin_vent"],
       "age": 4,
@@ -2245,8 +2212,8 @@
       "id": "academie",
       "name": "L’académie",
       "text": "Des ailes de cours, un dôme plein de livres et un amphithéâtre pour les savants de la cité.",
-      "cost": [{ "id": "book", "n": 12 }, { "id": "scroll", "n": 8 }],
-      "needs": ["grand_scriptorium", "verrerie"],
+      "cost": [{ "id": "scroll", "n": 20 }],
+      "needs": ["grand_scriptorium"],
       "group": ["besace"],
       "age": 4,
       "seconds": 3,
